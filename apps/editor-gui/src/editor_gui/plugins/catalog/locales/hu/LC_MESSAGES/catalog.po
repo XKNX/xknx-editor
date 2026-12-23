@@ -106,9 +106,6 @@ msgstr "Készülék hozzáadásához előbb nyisson meg vagy hozzon létre egy p
 msgid "This product has no usable application program."
 msgstr "Ennek a terméknek nincs használható alkalmazási programja."
 
-msgid "The product is in the local catalog now, but no device was added: the project it was chosen for has been closed."
-msgstr "A termék már a helyi katalógusban van, de nem lett készülék hozzáadva: a projektet, amelyhez kiválasztották, bezárták."
-
 msgid "Adding device…"
 msgstr "Eszköz hozzáadása…"
 

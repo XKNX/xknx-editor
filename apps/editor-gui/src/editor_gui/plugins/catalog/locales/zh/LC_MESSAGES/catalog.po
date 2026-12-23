@@ -106,9 +106,6 @@ msgstr "请先打开或创建项目，然后再添加设备。"
 msgid "This product has no usable application program."
 msgstr "此产品没有可用的应用程序。"
 
-msgid "The product is in the local catalog now, but no device was added: the project it was chosen for has been closed."
-msgstr "该产品现已在本地目录中，但未添加设备：选择该产品时所用的项目已关闭。"
-
 msgid "Adding device…"
 msgstr "正在添加设备…"
 

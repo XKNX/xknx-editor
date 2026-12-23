@@ -106,9 +106,6 @@ msgstr "Cihaz eklemek için önce bir proje açın veya oluşturun."
 msgid "This product has no usable application program."
 msgstr "Bu ürünün kullanılabilir bir uygulama programı yok."
 
-msgid "The product is in the local catalog now, but no device was added: the project it was chosen for has been closed."
-msgstr "Ürün artık yerel katalogda, ancak cihaz eklenmedi: seçildiği proje kapatıldı."
-
 msgid "Adding device…"
 msgstr "Cihaz ekleniyor…"
 

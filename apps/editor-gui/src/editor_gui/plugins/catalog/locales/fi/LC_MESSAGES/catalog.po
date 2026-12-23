@@ -106,9 +106,6 @@ msgstr "Avaa tai luo ensin projekti, jotta voit lisätä laitteen."
 msgid "This product has no usable application program."
 msgstr "Tällä tuotteella ei ole käyttökelpoista sovellusohjelmaa."
 
-msgid "The product is in the local catalog now, but no device was added: the project it was chosen for has been closed."
-msgstr "Tuote on nyt paikallisessa luettelossa, mutta laitetta ei lisätty: projekti, johon se valittiin, on suljettu."
-
 msgid "Adding device…"
 msgstr "Lisätään laitetta…"
 

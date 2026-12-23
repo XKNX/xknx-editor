@@ -49,9 +49,6 @@ msgstr "Open of maak eerst een project om een apparaat toe te voegen."
 msgid "This product has no usable application program."
 msgstr "Dit product heeft geen bruikbaar applicatieprogramma."
 
-msgid "The product is in the local catalog now, but no device was added: the project it was chosen for has been closed."
-msgstr "Het product staat nu in de lokale catalogus, maar er is geen apparaat toegevoegd: het project waarvoor het was gekozen, is gesloten."
-
 msgid "Adding device…"
 msgstr "Apparaat wordt toegevoegd…"
 

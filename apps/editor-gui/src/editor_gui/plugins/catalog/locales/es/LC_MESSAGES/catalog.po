@@ -106,9 +106,6 @@ msgstr "Abra o cree primero un proyecto para añadir un dispositivo."
 msgid "This product has no usable application program."
 msgstr "Este producto no tiene un programa de aplicación utilizable."
 
-msgid "The product is in the local catalog now, but no device was added: the project it was chosen for has been closed."
-msgstr "El producto está ahora en el catálogo local, pero no se ha añadido ningún dispositivo: el proyecto para el que se eligió se ha cerrado."
-
 msgid "Adding device…"
 msgstr "Añadiendo dispositivo…"
 

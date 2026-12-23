@@ -106,9 +106,6 @@ msgstr "Pro přidání zařízení nejprve otevřete nebo vytvořte projekt."
 msgid "This product has no usable application program."
 msgstr "Tento produkt nemá žádný použitelný aplikační program."
 
-msgid "The product is in the local catalog now, but no device was added: the project it was chosen for has been closed."
-msgstr "Produkt je nyní v místním katalogu, ale žádné zařízení nebylo přidáno: projekt, pro který byl vybrán, byl zavřen."
-
 msgid "Adding device…"
 msgstr "Přidává se zařízení…"
 

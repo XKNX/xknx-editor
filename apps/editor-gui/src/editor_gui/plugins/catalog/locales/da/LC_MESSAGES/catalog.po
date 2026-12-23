@@ -106,9 +106,6 @@ msgstr "Åbn eller opret først et projekt for at tilføje en enhed."
 msgid "This product has no usable application program."
 msgstr "Dette produkt har intet anvendeligt applikationsprogram."
 
-msgid "The product is in the local catalog now, but no device was added: the project it was chosen for has been closed."
-msgstr "Produktet er nu i det lokale katalog, men der blev ikke tilføjet nogen enhed: projektet, det blev valgt til, er blevet lukket."
-
 msgid "Adding device…"
 msgstr "Tilføjer enhed…"
 

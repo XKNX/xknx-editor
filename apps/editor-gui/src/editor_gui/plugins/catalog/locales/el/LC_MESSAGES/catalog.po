@@ -106,9 +106,6 @@ msgstr "Ανοίξτε ή δημιουργήστε πρώτα ένα έργο γ
 msgid "This product has no usable application program."
 msgstr "Αυτό το προϊόν δεν έχει χρησιμοποιήσιμο πρόγραμμα εφαρμογής."
 
-msgid "The product is in the local catalog now, but no device was added: the project it was chosen for has been closed."
-msgstr "Το προϊόν βρίσκεται τώρα στον τοπικό κατάλογο, αλλά δεν προστέθηκε συσκευή: το έργο για το οποίο επιλέχθηκε έχει κλείσει."
-
 msgid "Adding device…"
 msgstr "Προσθήκη συσκευής…"
 
