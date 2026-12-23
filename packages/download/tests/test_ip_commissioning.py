@@ -338,7 +338,9 @@ async def test_an_ip_device_through_programming_mode(
     _path(monkeypatch, calls)
     written: list[IndividualAddress] = []
 
-    async def via_programming_mode(xknx: XKNX, address: IndividualAddress) -> None:
+    async def via_programming_mode(
+        xknx: XKNX, address: IndividualAddress, mask_check: object
+    ) -> None:
         written.append(address)
 
     monkeypatch.setattr(

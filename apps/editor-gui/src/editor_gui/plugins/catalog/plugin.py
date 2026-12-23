@@ -82,7 +82,7 @@ class CatalogPlugin:
                 name="catalog",
                 label=S.PANEL_CATALOG,
                 dock="LeftSpace",
-                render=self._render,
+                render=self._panel.render,
             ),
         ]
 
@@ -94,13 +94,9 @@ class CatalogPlugin:
         self._api.project.refresh_catalog_resolution()
         return len(added)
 
-    def _render(self) -> None:
-        self._alternative.poll()
-        self._panel.render()
-
     def poll(self) -> None:
-        """Add what was downloaded for the project, every frame: also while the catalog is behind
-        another tab, where it is not drawn."""
+        """Import alternative products and add online downloads even when the tab is hidden."""
+        self._alternative.poll()
         self._panel.add_downloaded()
 
     def stop_alternative(self) -> None:
@@ -487,8 +483,24 @@ class CatalogPlugin:
                 else:
                     self._log.warning("no online product for application", ref=ref)
         if item_ids:
-            with self._api.catalog.io_lock:
-                added = self._api.catalog.download_online_products(item_ids)
+
+            def failed(item_id: str, exc: Exception) -> None:
+                self._log.error(
+                    "online product download failed", item=item_id, error=str(exc)
+                )
+
+            try:
+                with self._api.catalog.io_lock:
+                    added = self._api.catalog.download_online_products(
+                        item_ids, on_failure=failed
+                    )
+            except Exception as exc:
+                self._log.error(
+                    "fetching missing applications failed",
+                    items=item_ids,
+                    error=str(exc),
+                )
+                raise
             self._log.info(
                 "fetched missing applications", products=len(item_ids), added=len(added)
             )

@@ -14,6 +14,7 @@ from imgui_bundle import hello_imgui, imgui
 from editor_gui import main
 from editor_gui.dock_proportions import SectionProportions, stored_dock_size
 from editor_gui.main import KnxGuiApp
+from editor_gui.tests.app_patch import patch_app_global
 
 # pyright: reportPrivateUsage=false
 
@@ -265,8 +266,8 @@ def test_the_app_starts_with_the_stored_size(
     app.bottom_expanded = False
     params.docking_params = hello_imgui.DockingParams()
     monkeypatch.setattr("sys.argv", ["xknx-editor", "--new-instance"])
-    monkeypatch.setattr(main, "config_dir", lambda: tmp_path)
-    monkeypatch.setattr(main, "load_settings", lambda _name: dict(settings))
+    patch_app_global(monkeypatch, "config_dir", lambda: tmp_path)
+    patch_app_global(monkeypatch, "load_settings", lambda _name: dict(settings))
     monkeypatch.setattr(main, "KnxGuiApp", lambda _catalog: app)
     monkeypatch.setattr(main, "create_dockable_windows", lambda _app: [])
     for name in (

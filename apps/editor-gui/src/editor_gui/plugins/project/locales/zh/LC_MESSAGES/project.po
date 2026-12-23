@@ -1521,6 +1521,9 @@ msgstr "此设备需要 KNX 主数据，但尚未能下载。请在编辑器连�
 msgid "Incompatible mask version: {found} instead of {expected}"
 msgstr "掩码版本不兼容：{found}，应为 {expected}"
 
+msgid "The device that answered is of another type than the one in the project. Its application was not changed. Check that it is the right device and that no other device uses its address."
+msgstr "响应的设备与项目中的设备类型不同。其应用程序未被更改。请检查设备是否正确，以及是否没有其他设备使用其地址。"
+
 msgid "Waiting"
 msgstr "等待中"
 
@@ -3121,6 +3124,12 @@ msgstr[0] "{count} 个条目"
 msgid "{count} pair"
 msgid_plural "{count} pairs"
 msgstr[0] "{count} 对"
+
+msgid "Pasted configuration"
+msgstr "已粘贴配置"
+
+msgid "Pasted group objects"
+msgstr "已粘贴组对象"
 
 msgid "Linked {count} object to a group address"
 msgid_plural "Linked {count} objects to group addresses"

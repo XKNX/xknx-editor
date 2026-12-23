@@ -2022,6 +2022,14 @@ class ProjectStrings:
     def ML_RESULT_TITLE(self) -> str:
         return _("Mass Linker Result")
 
+    @property
+    def HISTORY_EV_PASTED_CONFIG(self) -> str:
+        return _("Pasted configuration")
+
+    @property
+    def HISTORY_EV_PASTED_GROUP_OBJECTS(self) -> str:
+        return _("Pasted group objects")
+
     def ML_LINK_GA_CO_DONE(self, count: int) -> str:
         return _.plural(
             "Linked {count} object to a group address",
@@ -6264,6 +6272,14 @@ class ProjectStrings:
     @property
     def INCOMPATIBLE_MASK_VERSION(self) -> str:
         return _("Incompatible mask version: {found} instead of {expected}")
+
+    @property
+    def OTHER_DEVICE_TYPE_HINT(self) -> str:
+        return _(
+            "The device that answered is of another type than the one in the project. Its "
+            "application was not changed. Check that it is the right device and that no "
+            "other device uses its address."
+        )
 
     @property
     def DEVICE_NOT_RESPONDING(self) -> str:

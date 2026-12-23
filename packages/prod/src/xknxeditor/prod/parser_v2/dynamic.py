@@ -87,6 +87,7 @@ from .encode import (
     build_memory_param_map,
     build_property_param_map,
     collect_writes,
+    decode_memory_fields,
     decode_memory_parameters,
     decode_memory_values,
     decode_module_parameters,
@@ -1915,6 +1916,15 @@ class DynamicUI:
                 if parameter in decoded
             }
         return found
+
+    def decode_memory_fields(
+        self, segments: Mapping[str, bytes], parameter_ids: Collection[str]
+    ) -> dict[str, str | None]:
+        """The value of each of ``parameter_ids`` read at its field whatever the state (see
+        :func:`~xknxeditor.prod.parser_v2.encode.decode_memory_fields`)."""
+        return decode_memory_fields(
+            self._app, self._idx, segments, parameter_ids, self.text_encoding
+        )
 
     def decode_module_parameters(
         self,

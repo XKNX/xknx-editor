@@ -7,6 +7,7 @@ from collections.abc import Callable
 from concurrent.futures import Future
 from pathlib import Path
 from typing import Any
+from unittest.mock import MagicMock
 
 import httpx
 import pytest
@@ -17,6 +18,7 @@ from editor_gui.plugins.catalog.alternative import (
     AlternativeCatalogClient,
     AlternativeSettings,
 )
+from editor_gui.plugins.catalog.plugin import CatalogPlugin
 from editor_gui.plugins.catalog.strings import S
 from editor_gui.plugins.catalog.ui import alternative as alternative_ui
 from editor_gui.plugins.catalog.ui.alternative import (
@@ -593,3 +595,17 @@ def test_the_tab_starts_loading_when_it_is_first_shown(tmp_path: Path) -> None:
         imgui.destroy_context(context)
         client.close()
     assert started == [True]
+
+
+def test_download_imported_with_catalog_hidden() -> None:
+    api = MagicMock()
+    plugin = CatalogPlugin(api)
+    panel = plugin._alternative
+    panel._action = "download"
+    panel._future = Future()
+    panel._future.set_result(b"product")
+
+    plugin.poll()
+
+    api.catalog.import_alternative_product.assert_called_once_with(b"product")
+    api.project.refresh_catalog_resolution.assert_called_once_with()

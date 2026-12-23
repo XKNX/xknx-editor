@@ -1525,6 +1525,9 @@ msgstr "Questo dispositivo richiede i dati master KNX, che non è stato ancora p
 msgid "Incompatible mask version: {found} instead of {expected}"
 msgstr "Versione maschera incompatibile: {found} invece di {expected}"
 
+msgid "The device that answered is of another type than the one in the project. Its application was not changed. Check that it is the right device and that no other device uses its address."
+msgstr "Il dispositivo che ha risposto è di un tipo diverso da quello del progetto. La sua applicazione non è stata modificata. Verificare che sia il dispositivo giusto e che nessun altro dispositivo usi il suo indirizzo."
+
 msgid "Waiting"
 msgstr "In attesa"
 
@@ -3173,6 +3176,12 @@ msgid_plural "{count} pairs"
 msgstr[0] "{count} coppia"
 msgstr[1] "{count} di coppie"
 msgstr[2] "{count} coppie"
+
+msgid "Pasted configuration"
+msgstr "Configurazione incollata"
+
+msgid "Pasted group objects"
+msgstr "Oggetti di comunicazione incollati"
 
 msgid "Linked {count} object to a group address"
 msgid_plural "Linked {count} objects to group addresses"

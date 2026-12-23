@@ -1524,6 +1524,9 @@ msgstr "Toto zařízení potřebuje kmenová data KNX, která se zatím nepodař
 msgid "Incompatible mask version: {found} instead of {expected}"
 msgstr "Nekompatibilní verze masky: {found} místo {expected}"
 
+msgid "The device that answered is of another type than the one in the project. Its application was not changed. Check that it is the right device and that no other device uses its address."
+msgstr "Zařízení, které odpovědělo, je jiného typu než zařízení v projektu. Jeho aplikace nebyla změněna. Zkontrolujte, zda jde o správné zařízení a zda jeho adresu nepoužívá jiné zařízení."
+
 msgid "Waiting"
 msgstr "Čekání"
 
@@ -3172,6 +3175,12 @@ msgid_plural "{count} pairs"
 msgstr[0] "{count} pár"
 msgstr[1] "{count} páry"
 msgstr[2] "{count} párů"
+
+msgid "Pasted configuration"
+msgstr "Konfigurace vložena"
+
+msgid "Pasted group objects"
+msgstr "Skupinové objekty vloženy"
 
 msgid "Linked {count} object to a group address"
 msgid_plural "Linked {count} objects to group addresses"

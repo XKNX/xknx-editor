@@ -13,7 +13,11 @@ from editor_gui.plugins.connection.service import DeviceCertificateRequired
 from editor_gui.plugins.project.operations_service import OperationsService
 from editor_gui.plugins.project.program_queue import ORIGIN_MCP, OperationState
 from editor_gui.plugins.project.strings import S
-from xknxeditor.download.errors import SerialNumberTakenOver
+from xknxeditor.download.errors import (
+    DownloadError,
+    PartialDownloadError,
+    SerialNumberTakenOver,
+)
 from xknxeditor.download.scope import DownloadScope, PartialDownload
 
 
@@ -101,3 +105,75 @@ def test_download_hints_reach_the_caller(error: Exception, hint: str) -> None:
     future.set_exception(error)
     message = item.ended.result(timeout=0).message
     assert message is not None and message.endswith(hint)
+
+
+@pytest.mark.parametrize("key_loaded", [True, False])
+def test_a_download_interrupted_while_writing_is_recorded(key_loaded: bool) -> None:
+    service, project, connection = _setup()
+    future: Future[Any] = Future()
+    connection.program_device.return_value = future
+    item = service.enqueue_program(7, DownloadScope.FULL, origin=ORIGIN_MCP)
+    assert item is not None
+    future.set_exception(
+        PartialDownloadError(
+            "failed after ...", tool_key_loaded=key_loaded, tool_key_sent=True
+        )
+    )
+    service.tick()
+    assert item.state is OperationState.FAILED
+    project.record_interrupted_download.assert_called_once_with(
+        7,
+        "full",
+        medium_config=False,
+        tool_key_loaded=key_loaded,
+        tool_key_sent=True,
+    )
+    project.record_download.assert_not_called()
+
+
+@pytest.mark.parametrize("error", [DownloadError("no answer"), None])
+def test_a_download_that_wrote_nothing_is_not_recorded_as_interrupted(
+    error: Exception | None,
+) -> None:
+    service, project, connection = _setup()
+    future: Future[Any] = Future()
+    connection.program_device.return_value = future
+    service.enqueue_program(7, DownloadScope.FULL, origin=ORIGIN_MCP)
+    if error is None:
+        future.cancel()
+    else:
+        future.set_exception(error)
+    service.tick()
+    project.record_interrupted_download.assert_not_called()
+    # Nothing runs any more when the project closes.
+    _close(project)
+    project.record_interrupted_download.assert_not_called()
+
+
+def test_an_interruption_is_not_recorded_for_another_project() -> None:
+    service, project, connection = _setup()
+    future: Future[Any] = Future()
+    connection.program_device.return_value = future
+    service.enqueue_program(7, DownloadScope.FULL, origin=ORIGIN_MCP)
+    project.download_generation = 2
+    future.set_exception(PartialDownloadError("failed after ..."))
+    service.tick()
+    project.record_interrupted_download.assert_not_called()
+
+
+def test_closing_the_project_during_a_download_records_the_interruption() -> None:
+    service, project, connection = _setup()
+    connection.program_device.return_value = Future[Any]()
+    service.enqueue_program(7, DownloadScope.FULL, origin=ORIGIN_MCP)
+    _close(project)
+    project.record_interrupted_download.assert_called_once_with(
+        7, "full", medium_config=False, tool_key_loaded=False, tool_key_sent=False
+    )
+
+
+def _close(project: Mock) -> None:
+    """What the project tells its listeners when it closes."""
+    for call in project.subscribe.call_args_list:
+        event, handler = call.args
+        if event == "closing":
+            handler()

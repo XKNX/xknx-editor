@@ -212,7 +212,6 @@ class AlternativeCatalogPanel:
 
     def render(self) -> None:
         self.start()
-        self.poll()
         settings_key = self._client.settings.base_url, self._client.settings.user
         if settings_key != self._settings_key:
             self._base_url, self._user = settings_key

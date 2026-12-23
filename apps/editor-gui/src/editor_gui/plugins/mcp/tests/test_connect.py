@@ -22,7 +22,7 @@ from .test_server import _build_ctx, _data
 
 _IP = "192.0.2.1"
 _OTHER = "192.0.2.2"
-_CONNECTED = {"state": "connected", "connected": True}
+_CONNECTED = {"state": "connected", "connected": True, "interrupted": False}
 
 
 @pytest.fixture

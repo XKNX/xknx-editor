@@ -1,0 +1,304 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: xknx-editor carel 1.0\n"
+"Language: sq\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "Carel"
+msgstr "Carel"
+
+msgid "General Settings"
+msgstr "Cilësimet e përgjithshme"
+
+msgid "Datapoints Settings"
+msgstr "Cilësimet e pikave të të dhënave"
+
+msgid "String Tables"
+msgstr "Tabelat e teksteve"
+
+msgid "Modbus Settings"
+msgstr "Cilësimet Modbus"
+
+msgid "KNX Settings"
+msgstr "Cilësimet KNX"
+
+msgid "Slave Address"
+msgstr "Adresa slave"
+
+msgid "Baud"
+msgstr "Baud"
+
+msgid "Max Multiple Coils"
+msgstr "Maks. coils të shumëfishta"
+
+msgid "Max Multiple Regs"
+msgstr "Maks. regjistra të shumëfishtë"
+
+msgid "Selected Crosstable"
+msgstr "Crosstable i zgjedhur"
+
+msgid "Transmission Delay (Seconds) After Bus Voltage Recovery"
+msgstr "Vonesa e transmetimit (sekonda) pas rikthimit të tensionit të busit"
+
+msgid "Max Number of Telegrams per Second (0 = Unlimited)"
+msgstr "Numri maks. i telegrameve në sekondë (0 = pa kufi)"
+
+msgid "Import 2CF…"
+msgstr "Importo 2CF…"
+
+msgid "Carel variable files (*.2cf *.2ct)"
+msgstr "Skedarë variablash Carel (*.2cf *.2ct)"
+
+msgid "Import a variable file (.2cf) in General Settings to add datapoints."
+msgstr "Importoni një skedar variablash (.2cf) te Cilësimet e përgjithshme për të shtuar pika të dhënash."
+
+msgid "Obj #"
+msgstr "Obj. #"
+
+msgid "Variable"
+msgstr "Variabla"
+
+msgid "Description"
+msgstr "Përshkrimi"
+
+msgid "Add…"
+msgstr "Shto…"
+
+msgid "Delete"
+msgstr "Fshi"
+
+msgid "Select a datapoint to edit it."
+msgstr "Zgjidhni një pikë të dhënash për ta ndryshuar."
+
+msgid "Modbus Datapoint"
+msgstr "Pika e të dhënave Modbus"
+
+msgid "Name"
+msgstr "Emri"
+
+msgid "Type"
+msgstr "Lloji"
+
+msgid "Address Read"
+msgstr "Adresa e leximit"
+
+msgid "Address Write"
+msgstr "Adresa e shkrimit"
+
+msgid "Number of Regs"
+msgstr "Numri i regjistrave"
+
+msgid "Endianness"
+msgstr "Renditja e bajteve"
+
+msgid "Value Conversion"
+msgstr "Konvertimi i vlerës"
+
+msgid "Value"
+msgstr "Vlera"
+
+msgid "Bit Position"
+msgstr "Pozicioni i bitit"
+
+msgid "Number of Bits"
+msgstr "Numri i biteve"
+
+msgid "A"
+msgstr "A"
+
+msgid "B"
+msgstr "B"
+
+msgid "Rounding"
+msgstr "Rrumbullakimi"
+
+msgid "Truth Value"
+msgstr "Vlera e vërtetësisë"
+
+msgid "Invert Boolean"
+msgstr "Përmbys booleanin"
+
+msgid "KNX Datapoint"
+msgstr "Pika e të dhënave KNX"
+
+msgid "KNX Type"
+msgstr "Lloji KNX"
+
+msgid "Mapping Table"
+msgstr "Tabela e përputhjes"
+
+msgid "Not used"
+msgstr "Pa përdorur"
+
+msgid "Sending Condition"
+msgstr "Kushti i dërgimit"
+
+msgid "No send"
+msgstr "Pa dërgim"
+
+msgid "On change"
+msgstr "Kur ndryshon"
+
+msgid "On difference"
+msgstr "Sipas diferencës"
+
+msgid "Sending Difference"
+msgstr "Diferenca e dërgimit"
+
+msgid "Cyclic Sending"
+msgstr "Dërgim ciklik"
+
+msgid "Interval [s]"
+msgstr "Intervali [s]"
+
+msgid "Yes"
+msgstr "Po"
+
+msgid "No"
+msgstr "Jo"
+
+msgid "Add Datapoint"
+msgstr "Shto pikë të dhënash"
+
+msgid "Filter"
+msgstr "Filtri"
+
+msgid "OK"
+msgstr "OK"
+
+msgid "Cancel"
+msgstr "Anulo"
+
+msgid "Every object of the gateway is used."
+msgstr "Të gjitha objektet e portës janë në përdorim."
+
+msgid "Select Crosstable"
+msgstr "Zgjidh crosstable"
+
+msgid "The file asks where the integer variables are in the controller's address range."
+msgstr "Skedari pyet ku ndodhen variablat me numra të plotë në diapazonin e adresave të kontrolluesit."
+
+msgid "#"
+msgstr "#"
+
+msgid "Number of Entries"
+msgstr "Numri i hyrjeve"
+
+msgid "Text"
+msgstr "Tekst"
+
+msgid "Warning"
+msgstr "Paralajmërim"
+
+msgid "Importing a new 2CF file deletes all configured datapoints. Do you want to continue?"
+msgstr "Importimi i një skedari të ri 2CF fshin të gjitha pikat e të dhënave të konfiguruara. Dëshironi të vazhdoni?"
+
+msgid "Remove Group Associations"
+msgstr "Hiq lidhjet e grupit"
+
+msgid "This change removes group associations. Do you really want to delete them?"
+msgstr "Ky ndryshim heq lidhje grupi. Dëshironi vërtet t'i fshini?"
+
+msgid "The device is no Carel Modbus-KNX gateway."
+msgstr "Pajisja nuk është portë Modbus-KNX e Carel."
+
+msgid "No variable file is imported."
+msgstr "Nuk është importuar asnjë skedar variablash."
+
+msgid "The imported variable file has no variable {index}."
+msgstr "Skedari i importuar i variablave nuk ka variablën {index}."
+
+msgid "The variable file cannot be read: {error}"
+msgstr "Skedari i variablave nuk mund të lexohet: {error}"
+
+msgid "Import Carel variables"
+msgstr "Importo variablat Carel"
+
+msgid "Add Carel datapoint"
+msgstr "Shto pikë të dhënash Carel"
+
+msgid "Delete Carel datapoint"
+msgstr "Fshi pikën e të dhënave Carel"
+
+msgid "Change Carel datapoint"
+msgstr "Ndrysho pikën e të dhënave Carel"
+
+msgid "Change Carel settings"
+msgstr "Ndrysho cilësimet Carel"
+
+msgid "Change Carel string table"
+msgstr "Ndrysho tabelën e teksteve Carel"
+
+msgid "Coil"
+msgstr "Coil"
+
+msgid "Discrete input"
+msgstr "Discrete input"
+
+msgid "Holding register"
+msgstr "Holding register"
+
+msgid "Input register"
+msgstr "Input register"
+
+msgid "Boolean"
+msgstr "Boolean"
+
+msgid "Integer signed"
+msgstr "Numër i plotë me shenjë"
+
+msgid "Integer unsigned"
+msgstr "Numër i plotë pa shenjë"
+
+msgid "Floating point"
+msgstr "Pikë lundruese"
+
+msgid "To nearest"
+msgstr "Te vlera më e afërt"
+
+msgid "Down"
+msgstr "Poshtë"
+
+msgid "Up"
+msgstr "Lart"
+
+msgid "Towards zero"
+msgstr "Drejt zeros"
+
+msgid "Away from zero"
+msgstr "Larg zeros"
+
+msgid "Big (2,1)"
+msgstr "Big (2,1)"
+
+msgid "Little (1,2)"
+msgstr "Little (1,2)"
+
+msgid "Big (4,3,2,1)"
+msgstr "Big (4,3,2,1)"
+
+msgid "Little (1,2,3,4)"
+msgstr "Little (1,2,3,4)"
+
+msgid "Big swapped (3,4,1,2)"
+msgstr "Big i ndërruar (3,4,1,2)"
+
+msgid "Little swapped (2,1,4,3)"
+msgstr "Little i ndërruar (2,1,4,3)"
+
+msgid "{rate} Baud"
+msgstr "{rate} Baud"
+
+msgid "Table {number}"
+msgstr "Tabela {number}"
+
+msgid "{count} variable imported"
+msgid_plural "{count} variables imported"
+msgstr[0] "{count} variabël u importua"
+msgstr[1] "{count} variabla u importuan"
+
+msgid "The group associations of the following datapoints cannot be moved, so the datapoint is not deleted."
+msgstr "Lidhjet e grupit për pikat e mëposhtme të të dhënave nuk mund të zhvendosen, prandaj pika e të dhënave nuk fshihet."

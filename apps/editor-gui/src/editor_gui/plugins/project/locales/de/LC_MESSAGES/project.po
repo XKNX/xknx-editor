@@ -1164,6 +1164,9 @@ msgstr "Dieses Gerät benötigt die KNX-Masterdaten, die noch nicht heruntergela
 msgid "Incompatible mask version: {found} instead of {expected}"
 msgstr "Inkompatible Maskenversion: {found} statt {expected}"
 
+msgid "The device that answered is of another type than the one in the project. Its application was not changed. Check that it is the right device and that no other device uses its address."
+msgstr "Das Gerät, das geantwortet hat, ist von einem anderen Typ als das im Projekt. Seine Applikation wurde nicht verändert. Prüfen Sie, ob es das richtige Gerät ist und ob kein anderes Gerät seine Adresse verwendet."
+
 msgid "Change Application Program"
 msgstr "Applikationsprogramm ändern"
 
@@ -3279,6 +3282,12 @@ msgid "{count} pair"
 msgid_plural "{count} pairs"
 msgstr[0] "{count} Paar"
 msgstr[1] "{count} Paare"
+
+msgid "Pasted configuration"
+msgstr "Konfiguration eingefügt"
+
+msgid "Pasted group objects"
+msgstr "Kommunikationsobjekte eingefügt"
 
 msgid "Linked {count} object to a group address"
 msgid_plural "Linked {count} objects to group addresses"

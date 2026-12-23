@@ -325,6 +325,9 @@ if connection.load_master is not None:
         while app._master_info is None and time.monotonic() < end:
             app._poll_background()
             time.sleep(0.01)
+        # The master data is there before its thread ends. Python aborts when it exits while
+        # that thread still writes its log line to stdout.
+        connection.load_master(True).result(timeout=20)
     else:
         online = True
         connection.load_master(True).result(timeout=20)
@@ -369,8 +372,9 @@ def _start(tmp_path: Path, cache: str) -> list[dict[str, Any]]:
         capture_output=True,
         text=True,
         timeout=60,
-        check=True,
+        check=False,
     )
+    assert result.returncode == 0, f"exit code {result.returncode}\n{result.stderr}"
     return cast(
         "list[dict[str, Any]]", json.loads(result.stdout.strip().splitlines()[-1])
     )

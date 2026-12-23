@@ -37,9 +37,9 @@ async def _run(
     """Run ``download`` with the network stack faked out, returning the event trace."""
     trace: list[str] = []
 
-    async def fake_present(xknx: XKNX, address: Any, security: Any) -> bool:
+    async def fake_descriptor(xknx: XKNX, address: Any, security: Any) -> int | None:
         trace.append("probe")
-        return present
+        return 0x07B0 if present else None
 
     async def fake_program(
         xknx: XKNX,
@@ -51,6 +51,7 @@ async def _run(
         ip_system_broadcast: bool = False,
         serial_number_known: bool = False,
         confirm_serial_number: Any = None,
+        mask_check: Any = None,
     ) -> None:
         trace.append(f"assign:{address}")
         if domain_address is not None:
@@ -69,6 +70,8 @@ async def _run(
         reset_unconfirmed = False
         reset_sent = False
         state_mutated = False
+        tool_key_loaded = False
+        tool_key_sent = False
 
         async def run(self, progress: Any = None, memory_progress: Any = None) -> None:
             trace.append("run")
@@ -87,7 +90,7 @@ async def _run(
     async def same_scope(*args: Any) -> Any:
         return dl._ScopeCheck(args[5])  # pyright: ignore[reportPrivateUsage]
 
-    monkeypatch.setattr(dl, "_device_present", fake_present)
+    monkeypatch.setattr(dl, "_device_descriptor", fake_descriptor)
     monkeypatch.setattr(commissioning, "program_individual_address", fake_program)
     monkeypatch.setattr(dl, "_after_unload_procedure", fake_after_unload)
     monkeypatch.setattr(dl, "_resolve_controls", fake_resolve)
@@ -102,7 +105,7 @@ async def _run(
             "Any",
             SimpleNamespace(
                 program=SimpleNamespace(
-                    mask_version="MV-07B0", is_secure_enabled=secure
+                    mask_version="MV-07B0", is_secure_enabled=secure, linkable=False
                 )
             ),
         ),

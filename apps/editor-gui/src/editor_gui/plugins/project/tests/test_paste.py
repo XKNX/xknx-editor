@@ -4,6 +4,7 @@ lines and segments, with the group address options, one undo step each."""
 from __future__ import annotations
 
 from pathlib import Path
+from typing import Any
 
 import pytest
 
@@ -353,3 +354,130 @@ def test_segment_and_line_copies(setup: tuple[ProjectService, CatalogService]) -
         if proj.device_segments()[d.node_id] == segment_copy
     }
     assert numbers == {f"{area.area_number}.{new_line.line_number}.2"}
+
+
+def _state(proj: ProjectService) -> tuple[object, ...]:
+    return (
+        proj.get_trade_tree(),
+        proj.get_space_tree(),
+        proj.get_group_range_tree(),
+        _addresses(proj),
+        [entry.id for entry in proj.history()],
+        proj.can_redo,
+    )
+
+
+def _redo_branch(proj: ProjectService) -> None:
+    """Leave an undone step, which a refused paste has to keep."""
+    proj.set_project_name("undone")
+    assert proj.undo()
+
+
+@pytest.mark.parametrize("below", [False, True])
+def test_a_trade_is_not_pasted_into_itself(
+    setup: tuple[ProjectService, CatalogService], below: bool
+) -> None:
+    """Its copy would be copied again without end."""
+    proj, _ = setup
+    trade = proj.create_trade(None, "Light")
+    assert trade is not None
+    child = proj.create_trade(trade, "Dimmers")
+    _redo_branch(proj)
+    before = _state(proj)
+    target = PasteTarget("trade", child if below else trade)
+    with pytest.raises(PasteError, match="into itself"):
+        proj.paste("trade", [trade], target, PasteOptions())
+    assert _state(proj) == before
+    # Beside itself it goes.
+    assert len(proj.paste("trade", [trade], PasteTarget("trade", None), PasteOptions()))
+
+
+def test_a_building_part_is_not_pasted_into_itself(
+    setup: tuple[ProjectService, CatalogService],
+) -> None:
+    proj, _ = setup
+    building = proj.get_space_tree()[0].id
+    part = proj.create_space(building, "BuildingPart", "Wing")
+    assert part is not None
+    before = _state(proj)
+    with pytest.raises(PasteError, match="child building part"):
+        proj.paste("space", [part], PasteTarget("space", part), PasteOptions())
+    assert _state(proj) == before
+
+
+def test_a_building_part_that_may_not_go_there_changes_nothing(
+    setup: tuple[ProjectService, CatalogService],
+) -> None:
+    """Also not the copies made before it, and no group for new group addresses."""
+    proj, _ = setup
+    building = proj.get_space_tree()[0].id
+    room = proj.create_space(building, "Room", "Kitchen")
+    floor = proj.create_space(building, "Floor", "Upstairs")
+    cabinet = proj.create_space(room, "DistributionBoard", "Cabinet")
+    assert room is not None and floor is not None and cabinet is not None
+    _redo_branch(proj)
+    before = _state(proj)
+    options = PasteOptions(
+        group_addresses=GroupAddressCopy.CREATE_NEW, target_range="9/1"
+    )
+    with pytest.raises(PasteError, match="cannot be added here"):
+        proj.paste("space", [cabinet, floor], PasteTarget("space", room), options)
+    assert _state(proj) == before
+
+
+def test_a_group_is_only_pasted_on_its_own_level(
+    setup: tuple[ProjectService, CatalogService],
+) -> None:
+    proj, _ = setup
+    main = proj.create_group_range(None, "Main")
+    other = proj.create_group_range(None, "Other")
+    assert main is not None and other is not None
+    middle = proj.create_group_range(main, "Middle")
+    assert middle is not None
+    before = _state(proj)
+    for source, target, reason in (
+        (main, main, "into itself"),
+        (main, middle, "into itself"),
+        (main, other, "only a middle group"),
+        (middle, None, "only a middle group"),
+    ):
+        with pytest.raises(PasteError, match=reason):
+            proj.paste(
+                "group_range",
+                [source],
+                PasteTarget("group_range", target),
+                PasteOptions(),
+            )
+        assert _state(proj) == before
+    assert proj.paste(
+        "group_range", [middle], PasteTarget("group_range", other), PasteOptions()
+    )
+
+
+def test_a_paste_that_fails_halfway_changes_nothing(
+    setup: tuple[ProjectService, CatalogService], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from editor_gui.plugins.project.paste import Paster
+
+    proj, cat = setup
+    node = _add(proj, cat, "Button")
+    _redo_branch(proj)
+    before, devices = _state(proj), [d.node_id for d in proj.devices]
+    copy, made = Paster._device_copy, 0  # pyright: ignore[reportPrivateUsage]
+
+    def second_fails(self: Paster, *args: Any) -> int | None:
+        nonlocal made
+        made += 1
+        if made == 2:
+            raise OSError("disk full")
+        return copy(self, *args)
+
+    monkeypatch.setattr(Paster, "_device_copy", second_fails)
+    options = PasteOptions(
+        count=2, group_addresses=GroupAddressCopy.CREATE_NEW, target_range="9/1"
+    )
+    with pytest.raises(OSError, match="disk full"):
+        proj.paste("device", [node], PasteTarget("trade", None), options)
+    assert made == 2
+    assert _state(proj) == before
+    assert [d.node_id for d in proj.devices] == devices

@@ -1,0 +1,303 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: xknx-editor carel 1.0\n"
+"Language: zh\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "Carel"
+msgstr "Carel"
+
+msgid "General Settings"
+msgstr "常规设置"
+
+msgid "Datapoints Settings"
+msgstr "数据点设置"
+
+msgid "String Tables"
+msgstr "字符串表"
+
+msgid "Modbus Settings"
+msgstr "Modbus 设置"
+
+msgid "KNX Settings"
+msgstr "KNX 设置"
+
+msgid "Slave Address"
+msgstr "从站地址"
+
+msgid "Baud"
+msgstr "Baud"
+
+msgid "Max Multiple Coils"
+msgstr "最大批量线圈数"
+
+msgid "Max Multiple Regs"
+msgstr "最大批量寄存器数"
+
+msgid "Selected Crosstable"
+msgstr "所选交叉表"
+
+msgid "Transmission Delay (Seconds) After Bus Voltage Recovery"
+msgstr "总线电压恢复后的发送延迟（秒）"
+
+msgid "Max Number of Telegrams per Second (0 = Unlimited)"
+msgstr "每秒最大报文数（0 = 不限）"
+
+msgid "Import 2CF…"
+msgstr "导入 2CF…"
+
+msgid "Carel variable files (*.2cf *.2ct)"
+msgstr "Carel 变量文件 (*.2cf *.2ct)"
+
+msgid "Import a variable file (.2cf) in General Settings to add datapoints."
+msgstr "要添加数据点，请在“常规设置”中导入变量文件（.2cf）。"
+
+msgid "Obj #"
+msgstr "对象 #"
+
+msgid "Variable"
+msgstr "变量"
+
+msgid "Description"
+msgstr "说明"
+
+msgid "Add…"
+msgstr "添加…"
+
+msgid "Delete"
+msgstr "删除"
+
+msgid "Select a datapoint to edit it."
+msgstr "选择一个数据点进行编辑。"
+
+msgid "Modbus Datapoint"
+msgstr "Modbus 数据点"
+
+msgid "Name"
+msgstr "名称"
+
+msgid "Type"
+msgstr "类型"
+
+msgid "Address Read"
+msgstr "读取地址"
+
+msgid "Address Write"
+msgstr "写入地址"
+
+msgid "Number of Regs"
+msgstr "寄存器数"
+
+msgid "Endianness"
+msgstr "字节序"
+
+msgid "Value Conversion"
+msgstr "值转换"
+
+msgid "Value"
+msgstr "值"
+
+msgid "Bit Position"
+msgstr "位位置"
+
+msgid "Number of Bits"
+msgstr "位数"
+
+msgid "A"
+msgstr "A"
+
+msgid "B"
+msgstr "B"
+
+msgid "Rounding"
+msgstr "舍入"
+
+msgid "Truth Value"
+msgstr "真值"
+
+msgid "Invert Boolean"
+msgstr "布尔值取反"
+
+msgid "KNX Datapoint"
+msgstr "KNX 数据点"
+
+msgid "KNX Type"
+msgstr "KNX 类型"
+
+msgid "Mapping Table"
+msgstr "映射表"
+
+msgid "Not used"
+msgstr "未使用"
+
+msgid "Sending Condition"
+msgstr "发送条件"
+
+msgid "No send"
+msgstr "不发送"
+
+msgid "On change"
+msgstr "变化时"
+
+msgid "On difference"
+msgstr "差值时"
+
+msgid "Sending Difference"
+msgstr "发送差值"
+
+msgid "Cyclic Sending"
+msgstr "周期发送"
+
+msgid "Interval [s]"
+msgstr "间隔 [秒]"
+
+msgid "Yes"
+msgstr "是"
+
+msgid "No"
+msgstr "否"
+
+msgid "Add Datapoint"
+msgstr "添加数据点"
+
+msgid "Filter"
+msgstr "过滤"
+
+msgid "OK"
+msgstr "确定"
+
+msgid "Cancel"
+msgstr "取消"
+
+msgid "Every object of the gateway is used."
+msgstr "网关的所有对象均已使用。"
+
+msgid "Select Crosstable"
+msgstr "选择交叉表"
+
+msgid "The file asks where the integer variables are in the controller's address range."
+msgstr "该文件需要指定整数变量在控制器地址范围中的位置。"
+
+msgid "#"
+msgstr "#"
+
+msgid "Number of Entries"
+msgstr "条目数"
+
+msgid "Text"
+msgstr "文本"
+
+msgid "Warning"
+msgstr "警告"
+
+msgid "Importing a new 2CF file deletes all configured datapoints. Do you want to continue?"
+msgstr "导入新的 2CF 文件将删除所有已配置的数据点。是否继续？"
+
+msgid "Remove Group Associations"
+msgstr "删除组关联"
+
+msgid "This change removes group associations. Do you really want to delete them?"
+msgstr "此更改将删除组关联。确定要删除吗？"
+
+msgid "The device is no Carel Modbus-KNX gateway."
+msgstr "该设备不是 Carel Modbus-KNX 网关。"
+
+msgid "No variable file is imported."
+msgstr "尚未导入变量文件。"
+
+msgid "The imported variable file has no variable {index}."
+msgstr "导入的变量文件中没有变量 {index}。"
+
+msgid "The variable file cannot be read: {error}"
+msgstr "无法读取变量文件：{error}"
+
+msgid "Import Carel variables"
+msgstr "导入 Carel 变量"
+
+msgid "Add Carel datapoint"
+msgstr "添加 Carel 数据点"
+
+msgid "Delete Carel datapoint"
+msgstr "删除 Carel 数据点"
+
+msgid "Change Carel datapoint"
+msgstr "更改 Carel 数据点"
+
+msgid "Change Carel settings"
+msgstr "更改 Carel 设置"
+
+msgid "Change Carel string table"
+msgstr "更改 Carel 字符串表"
+
+msgid "Coil"
+msgstr "线圈"
+
+msgid "Discrete input"
+msgstr "离散输入"
+
+msgid "Holding register"
+msgstr "保持寄存器"
+
+msgid "Input register"
+msgstr "输入寄存器"
+
+msgid "Boolean"
+msgstr "布尔"
+
+msgid "Integer signed"
+msgstr "有符号整数"
+
+msgid "Integer unsigned"
+msgstr "无符号整数"
+
+msgid "Floating point"
+msgstr "浮点"
+
+msgid "To nearest"
+msgstr "就近"
+
+msgid "Down"
+msgstr "向下"
+
+msgid "Up"
+msgstr "向上"
+
+msgid "Towards zero"
+msgstr "向零"
+
+msgid "Away from zero"
+msgstr "远离零"
+
+msgid "Big (2,1)"
+msgstr "大端 (2,1)"
+
+msgid "Little (1,2)"
+msgstr "小端 (1,2)"
+
+msgid "Big (4,3,2,1)"
+msgstr "大端 (4,3,2,1)"
+
+msgid "Little (1,2,3,4)"
+msgstr "小端 (1,2,3,4)"
+
+msgid "Big swapped (3,4,1,2)"
+msgstr "大端交换 (3,4,1,2)"
+
+msgid "Little swapped (2,1,4,3)"
+msgstr "小端交换 (2,1,4,3)"
+
+msgid "{rate} Baud"
+msgstr "{rate} Baud"
+
+msgid "Table {number}"
+msgstr "表 {number}"
+
+msgid "{count} variable imported"
+msgid_plural "{count} variables imported"
+msgstr[0] "已导入 {count} 个变量"
+
+msgid "The group associations of the following datapoints cannot be moved, so the datapoint is not deleted."
+msgstr "以下数据点的组关联无法移动，因此不会删除该数据点。"

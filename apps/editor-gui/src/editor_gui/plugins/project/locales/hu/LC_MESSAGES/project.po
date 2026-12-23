@@ -1065,6 +1065,9 @@ msgstr "Ehhez a készülékhez szükség van a KNX törzsadatokra, amelyeket mé
 msgid "Incompatible mask version: {found} instead of {expected}"
 msgstr "Inkompatibilis maszkverzió: {found} a várt {expected} helyett"
 
+msgid "The device that answered is of another type than the one in the project. Its application was not changed. Check that it is the right device and that no other device uses its address."
+msgstr "A válaszoló készülék más típusú, mint a projektben lévő. Az alkalmazása nem változott. Ellenőrizze, hogy ez-e a megfelelő készülék, és hogy más készülék nem használja-e a címét."
+
 msgid "Change Application Program"
 msgstr "Alkalmazási program módosítása"
 
@@ -3175,6 +3178,12 @@ msgid "{count} pair"
 msgid_plural "{count} pairs"
 msgstr[0] "{count} pár"
 msgstr[1] "{count} pár"
+
+msgid "Pasted configuration"
+msgstr "Konfiguráció beillesztve"
+
+msgid "Pasted group objects"
+msgstr "Kommunikációs objektumok beillesztve"
 
 msgid "Linked {count} object to a group address"
 msgid_plural "Linked {count} objects to group addresses"

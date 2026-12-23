@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import threading
+from dataclasses import replace
+from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
 
@@ -61,6 +63,8 @@ class Catalog:
     def __init__(self, *items: tuple[ProductSummary, ProductFacts]) -> None:
         self.items = list(items)
         self.io_lock = threading.RLock()
+        # The names in the product language, by the product's own name.
+        self.translations: dict[str, str] = {}
 
     def find_products_for_application(self, **query: Any) -> list[ProductSummary]:
         return [
@@ -72,6 +76,10 @@ class Catalog:
 
     def product_facts(self, program_id: str) -> ProductFacts:
         return next(f for p, f in self.items if p.hardware2program_ref_id == program_id)
+
+    def product_name(self, product: ProductSummary) -> str:
+        name = product.name or ""
+        return self.translations.get(name, name)
 
     def get_application(self, app_id: str) -> Any:
         return SimpleNamespace(id=app_id)
@@ -208,3 +216,82 @@ def test_candidate_change_guards() -> None:
     entry.applied = True
     with pytest.raises(ValueError, match="scan again"):
         service.choose_candidate(entry.address, 0)
+
+
+def test_candidates_are_named_in_the_product_language_in_an_order_of_their_own() -> (
+    None
+):
+    catalog = Catalog(product("Actuator"), product("Button"))
+    _, before = identify(catalog, master=master_data())
+    # Sorted by these names, the button would be first and preselected.
+    catalog.translations = {"Actuator": "Schaltaktor", "Button": "Drucktaster"}
+    _, entry = identify(catalog, master=master_data())
+    assert [c.product_name for c in entry.catalog_candidates] == [
+        "Schaltaktor",
+        "Drucktaster",
+    ]
+    assert [c.product_ref_id for c in entry.catalog_candidates] == [
+        c.product_ref_id for c in before.catalog_candidates
+    ]
+    assert entry.product_name == "Schaltaktor"
+    assert entry.catalog_candidates[0].label.startswith("Schaltaktor | ")
+
+
+def test_a_product_without_a_name_shows_its_order_number() -> None:
+    summary, facts = product("one")
+    _, entry = identify(
+        Catalog((replace(summary, name=None), facts)), master=master_data()
+    )
+    assert entry.product_name == "one"
+
+
+def test_a_recovered_device_gets_the_name_in_the_product_language(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from editor_gui import languages
+    from editor_gui.plugins.catalog.tests.test_delete_product import (
+        _project_with_device,  # pyright: ignore[reportPrivateUsage]
+    )
+    from xknxeditor.recover import RecoveredDevice, RecoveredParameters
+
+    catalog, project, _ = _project_with_device(tmp_path)
+    try:
+        texts = {"de-DE": "Tasterschnittstelle 2fach"}
+        monkeypatch.setattr(
+            catalog._service,  # pyright: ignore[reportPrivateUsage]
+            "product_text",
+            lambda _program, _product, language: texts.get(language),
+        )
+        monkeypatch.setattr(languages, "_product_language", "de-DE")
+        service = RecoverService(
+            SimpleNamespace(
+                catalog=catalog,
+                project=project,
+                connection=SimpleNamespace(master=None),
+            )
+        )
+        entry = RecoverEntry("1.1.50", 0x07B0, app_id=AppId("M-0008", 0x7072, 0x21))
+        service.entries = [entry]
+        service._identify_catalog(entry)
+        assert entry.application is not None
+        entry.recovered = RecoveredDevice(
+            address="1.1.50",
+            application_id=entry.application.id,
+            device_address=0x1132,
+            group_addresses=[],
+            links=[],
+            group_objects={},
+            parameters=RecoveredParameters(values={}, unknown=[]),
+        )
+        assert service._add_recovered(entry), entry.error
+        device = project.find_device_by_address("1.1.50")
+        assert device is not None and device.name == "Tasterschnittstelle 2fach"
+        # It also has the product's data, as a device added from the catalog.
+        info = project.get_device_info(device.node_id)
+        (product,) = catalog.get_products()
+        assert info is not None and product.order_number and product.manufacturer_name
+        assert info.product_name == "Tasterschnittstelle 2fach"
+        assert info.order_number == product.order_number
+        assert info.manufacturer_name == product.manufacturer_name
+    finally:
+        project.close()
