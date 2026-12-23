@@ -1593,6 +1593,18 @@ msgstr "Dezactivată"
 msgid "A secured group address can only be linked to devices that are commissioned securely."
 msgstr "O adresă de grup securizată poate fi legată numai de dispozitive puse în funcțiune securizat."
 
+msgid "These secured group addresses will be removed from the device's tunnels:"
+msgstr "Aceste adrese de grup securizate vor fi eliminate din tunelurile dispozitivului:"
+
+msgid "Deactivate Secure Tunneling"
+msgstr "Dezactivare tunelare securizată"
+
+msgid "Deactivate secure tunneling of {target}"
+msgstr "Dezactivare tunelare securizată: {target}"
+
+msgid "A secured group address can only be assigned to a secured tunnel of a device that is commissioned securely."
+msgstr "O adresă de grup securizată poate fi atribuită numai unui tunel securizat al unui dispozitiv pus în funcțiune securizat."
+
 msgid "Not every device linked to this group address is commissioned securely, so it cannot be secured."
 msgstr "Nu toate dispozitivele legate de această adresă de grup sunt puse în funcțiune securizat, așa că ea nu poate fi securizată."
 
@@ -2074,6 +2086,9 @@ msgstr "Setare adresă de grup de transmisie"
 
 msgid "Set sending group address of {target} to {address}"
 msgstr "Setare adresă de grup de transmisie: {target} → {address}"
+
+msgid "Change group addresses of the tunnels of {target}"
+msgstr "Schimbare adrese de grup ale tunelurilor: {target}"
 
 msgid "The device's plug-in configuration decides on which address this object sends. Change it there, in Plugin Config."
 msgstr "Configurația pluginului dispozitivului stabilește pe ce adresă transmite acest obiect. Modificați acolo, în Configurație plugin."

@@ -1275,6 +1275,18 @@ msgstr "Автоматически"
 msgid "A secured group address can only be linked to devices that are commissioned securely."
 msgstr "Защищённый групповой адрес можно связать только с устройствами, вводимыми в эксплуатацию с защитой."
 
+msgid "These secured group addresses will be removed from the device's tunnels:"
+msgstr "Эти защищённые групповые адреса будут удалены из туннелей устройства:"
+
+msgid "Deactivate Secure Tunneling"
+msgstr "Отключить защиту туннелирования"
+
+msgid "Deactivate secure tunneling of {target}"
+msgstr "Отключить защиту туннелирования: {target}"
+
+msgid "A secured group address can only be assigned to a secured tunnel of a device that is commissioned securely."
+msgstr "Защищённый групповой адрес можно назначить только защищённому туннелю устройства, вводимого в эксплуатацию с защитой."
+
 msgid "Not every device linked to this group address is commissioned securely, so it cannot be secured."
 msgstr "Не все устройства, связанные с этим групповым адресом, вводятся в эксплуатацию с защитой, поэтому его нельзя защитить."
 
@@ -2035,6 +2047,9 @@ msgstr "Задать передающий групповой адрес"
 
 msgid "Set sending group address of {target} to {address}"
 msgstr "Задать передающий групповой адрес: {target} → {address}"
+
+msgid "Change group addresses of the tunnels of {target}"
+msgstr "Изменить групповые адреса туннелей: {target}"
 
 msgid "The device's plug-in configuration decides on which address this object sends. Change it there, in Plugin Config."
 msgstr "На какой адрес передаёт этот объект, определяет настройка плагина устройства. Измените это там, в разделе «Настройка плагина»."

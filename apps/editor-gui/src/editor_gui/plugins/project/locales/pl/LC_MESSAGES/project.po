@@ -1275,6 +1275,18 @@ msgstr "Automatycznie"
 msgid "A secured group address can only be linked to devices that are commissioned securely."
 msgstr "Zabezpieczony adres grupowy można połączyć tylko z urządzeniami uruchamianymi w trybie bezpiecznym."
 
+msgid "These secured group addresses will be removed from the device's tunnels:"
+msgstr "Te zabezpieczone adresy grupowe zostaną usunięte z tuneli urządzenia:"
+
+msgid "Deactivate Secure Tunneling"
+msgstr "Wyłącz bezpieczne tunelowanie"
+
+msgid "Deactivate secure tunneling of {target}"
+msgstr "Wyłącz bezpieczne tunelowanie: {target}"
+
+msgid "A secured group address can only be assigned to a secured tunnel of a device that is commissioned securely."
+msgstr "Zabezpieczony adres grupowy można przypisać tylko do zabezpieczonego tunelu urządzenia uruchamianego w trybie bezpiecznym."
+
 msgid "Not every device linked to this group address is commissioned securely, so it cannot be secured."
 msgstr "Nie wszystkie urządzenia połączone z tym adresem grupowym są uruchamiane w trybie bezpiecznym, więc nie można go zabezpieczyć."
 
@@ -2035,6 +2047,9 @@ msgstr "Ustaw nadający adres grupowy"
 
 msgid "Set sending group address of {target} to {address}"
 msgstr "Ustaw nadający adres grupowy: {target} → {address}"
+
+msgid "Change group addresses of the tunnels of {target}"
+msgstr "Zmień adresy grupowe tuneli: {target}"
 
 msgid "The device's plug-in configuration decides on which address this object sends. Change it there, in Plugin Config."
 msgstr "Konfiguracja wtyczki urządzenia decyduje o tym, na który adres nadaje ten obiekt. Zmień to tam, w sekcji Konfiguracja wtyczki."

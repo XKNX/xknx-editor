@@ -1275,6 +1275,18 @@ msgstr "Automaticky"
 msgid "A secured group address can only be linked to devices that are commissioned securely."
 msgstr "Zabezpečenou skupinovou adresu lze propojit jen se zařízeními, která jsou uváděna do provozu zabezpečeně."
 
+msgid "These secured group addresses will be removed from the device's tunnels:"
+msgstr "Tyto zabezpečené skupinové adresy budou odebrány z tunelů zařízení:"
+
+msgid "Deactivate Secure Tunneling"
+msgstr "Deaktivovat bezpečné tunelování"
+
+msgid "Deactivate secure tunneling of {target}"
+msgstr "Deaktivovat bezpečné tunelování: {target}"
+
+msgid "A secured group address can only be assigned to a secured tunnel of a device that is commissioned securely."
+msgstr "Zabezpečenou skupinovou adresu lze přiřadit jen zabezpečenému tunelu zařízení, které je uváděno do provozu zabezpečeně."
+
 msgid "Not every device linked to this group address is commissioned securely, so it cannot be secured."
 msgstr "Ne všechna zařízení propojená s touto skupinovou adresou jsou uváděna do provozu zabezpečeně, proto ji nelze zabezpečit."
 
@@ -2035,6 +2047,9 @@ msgstr "Nastavit vysílací skupinovou adresu"
 
 msgid "Set sending group address of {target} to {address}"
 msgstr "Nastavit vysílací skupinovou adresu: {target} → {address}"
+
+msgid "Change group addresses of the tunnels of {target}"
+msgstr "Změnit skupinové adresy tunelů: {target}"
 
 msgid "The device's plug-in configuration decides on which address this object sends. Change it there, in Plugin Config."
 msgstr "O tom, na kterou adresu tento objekt vysílá, rozhoduje konfigurace pluginu zařízení. Změňte to tam, v části Konfigurace pluginu."

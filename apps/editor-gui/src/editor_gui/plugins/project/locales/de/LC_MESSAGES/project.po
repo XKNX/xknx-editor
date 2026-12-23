@@ -1685,6 +1685,18 @@ msgstr "Deaktiviert"
 msgid "A secured group address can only be linked to devices that are commissioned securely."
 msgstr "Eine gesicherte Gruppenadresse kann nur mit Geräten verbunden werden, die sicher in Betrieb genommen werden."
 
+msgid "These secured group addresses will be removed from the device's tunnels:"
+msgstr "Diese gesicherten Gruppenadressen werden von den Tunneln des Geräts entfernt:"
+
+msgid "Deactivate Secure Tunneling"
+msgstr "Sicheres Tunneling deaktivieren"
+
+msgid "Deactivate secure tunneling of {target}"
+msgstr "Sicheres Tunneling von {target} deaktivieren"
+
+msgid "A secured group address can only be assigned to a secured tunnel of a device that is commissioned securely."
+msgstr "Eine gesicherte Gruppenadresse kann nur einem gesicherten Tunnel eines Geräts zugeordnet werden, das sicher in Betrieb genommen wird."
+
 msgid "Not every device linked to this group address is commissioned securely, so it cannot be secured."
 msgstr "Nicht alle mit dieser Gruppenadresse verbundenen Geräte werden sicher in Betrieb genommen, daher kann sie nicht gesichert werden."
 
@@ -2171,6 +2183,9 @@ msgstr "Sendende Gruppenadresse festlegen"
 
 msgid "Set sending group address of {target} to {address}"
 msgstr "Sendende Gruppenadresse von {target} auf {address} festlegen"
+
+msgid "Change group addresses of the tunnels of {target}"
+msgstr "Gruppenadressen der Tunnel von {target} ändern"
 
 msgid "The device's plug-in configuration decides on which address this object sends. Change it there, in Plugin Config."
 msgstr "Die Plugin-Konfiguration des Geräts bestimmt, auf welcher Adresse dieses Objekt sendet. Ändern Sie es dort, unter Plugin-Konfiguration."
