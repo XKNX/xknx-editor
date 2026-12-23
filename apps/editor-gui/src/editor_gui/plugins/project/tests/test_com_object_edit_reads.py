@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import gc
 from collections.abc import Callable, Iterator
 from dataclasses import astuple
 from pathlib import Path
@@ -102,11 +103,16 @@ def _statements(proj: ProjectService, edit: Edit) -> int:
     device, ref = _ids(proj)
     assert proj.pid is not None
     engine = proj._svc._state(proj.pid).engine
+    # The session reads a row nobody uses again once it was collected. Only before the edit, so
+    # that the count is always the same.
+    gc.collect()
+    gc.disable()
     event.listen(engine, "before_cursor_execute", count)
     try:
         edit(proj, device, ref)
     finally:
         event.remove(engine, "before_cursor_execute", count)
+        gc.enable()
     return statements
 
 
