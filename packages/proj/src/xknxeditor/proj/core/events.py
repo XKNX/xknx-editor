@@ -793,6 +793,8 @@ class UpdateDeviceApplication(Event):
     old_hardware2program_ref_id: str | None = None
     old_display: dict[str, str] | None = None
     renamed: list[list[str]] = field(default_factory=list[list[str]])
+    # [id, ref_id, value, customized_text, grant_use_by_customer] per row; a step stored by an
+    # older version has only the first three.
     deleted_params: list[list[Any]] = field(default_factory=list[list[Any]])
     deleted_com_objects: list[dict[str, Any]] = field(
         default_factory=list[dict[str, Any]]
@@ -864,7 +866,15 @@ class UpdateDeviceApplication(Event):
             if new_ref in kept:
                 new_ref = None
             if new_ref is None:
-                self.deleted_params.append([param.id, param.ref_id, param.value])
+                self.deleted_params.append(
+                    [
+                        param.id,
+                        param.ref_id,
+                        param.value,
+                        param.customized_text,
+                        param.grant_use_by_customer,
+                    ]
+                )
                 session.delete(param)
                 continue
             kept.add(new_ref)
@@ -921,8 +931,15 @@ class UpdateDeviceApplication(Event):
             else:
                 co.ref_id = old_ref
 
-        for pid, ref_id, value in self.deleted_params:
-            param = Parameter(device_id=self.device_id, ref_id=ref_id, value=value)
+        for pid, ref_id, value, *later in self.deleted_params:
+            customized_text, grant_use_by_customer = later or (None, None)
+            param = Parameter(
+                device_id=self.device_id,
+                ref_id=ref_id,
+                value=value,
+                customized_text=customized_text,
+                grant_use_by_customer=grant_use_by_customer,
+            )
             param.id = pid
             session.add(param)
 
