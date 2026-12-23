@@ -2,7 +2,10 @@
 
 from __future__ import annotations
 
+import shutil
 import sqlite3
+import tempfile
+from collections.abc import Iterator
 from contextlib import closing
 from pathlib import Path
 from types import SimpleNamespace
@@ -12,6 +15,7 @@ import pytest
 
 from editor_gui.plugins.project.plugin import ProjectPlugin
 from editor_gui.plugins.project.project_diff import (
+    DiffJob,
     DiffOutcome,
     DiffResult,
     diff_projects,
@@ -38,8 +42,15 @@ def _project(path: Path, password: str | None, *, secure: bool = False) -> Path:
     return path
 
 
-def _diff(path: Path, password: str | None) -> DiffOutcome:
-    """Run the plugin's comparison on a stand-in that has only what it uses."""
+def _diff(
+    path: Path,
+    password: str | None,
+    *,
+    network: bool = False,
+    job: DiffJob | None = None,
+) -> DiffOutcome:
+    """Run the plugin's comparison on a stand-in that has only what it uses. ``network``: the
+    other project is on a network drive."""
     plugin = cast(Any, SimpleNamespace())
     # The open project is an empty one: everything of the other one is added.
     opened = path.with_name("open.xknx")
@@ -75,9 +86,10 @@ def _diff(path: Path, password: str | None) -> DiffOutcome:
             working_path=opened,
             project_password=None,
             compare_projects=compare_projects,
+            is_on_network_drive=lambda _path: network,
         ),
     )
-    return ProjectPlugin.tools_diff_projects(plugin, str(path), password)  # pyright: ignore[reportPrivateUsage]
+    return ProjectPlugin.tools_diff_projects(plugin, str(path), password, job)  # pyright: ignore[reportPrivateUsage]
 
 
 def _protected_archive(tmp_path: Path) -> Path:
@@ -104,6 +116,144 @@ def test_reading_a_project_leaves_its_file_unchanged(
     else:
         export_knxproj(path, tmp_path / "export.knxproj")
     assert path.read_bytes() == before
+
+
+def _as_saved_by_an_older_editor(path: Path) -> None:
+    """Take the project file back to an earlier schema, which opening it brings up to date."""
+    with closing(sqlite3.connect(path)) as db, db:
+        db.execute("ALTER TABLE group_addresses DROP COLUMN unfiltered")
+        db.execute("PRAGMA user_version = 5")
+
+
+@pytest.fixture(autouse=True)
+def _nothing_stays_in_the_temporary_folder(  # pyright: ignore[reportUnusedFunction]
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> Iterator[None]:
+    """However a comparison ends, its copy of the other project is removed."""
+    folder = tmp_path / "temporary"
+    folder.mkdir()
+    monkeypatch.setattr(tempfile, "tempdir", str(folder))
+    yield
+    assert list(folder.iterdir()) == []
+
+
+@pytest.mark.parametrize("network", [False, True])
+@pytest.mark.parametrize("write_protected", [False, True])
+@pytest.mark.parametrize("password", [None, "geheim"])
+def test_comparing_leaves_a_file_of_an_older_editor_unchanged(
+    tmp_path: Path, password: str | None, write_protected: bool, network: bool
+) -> None:
+    folder = tmp_path / "other"
+    folder.mkdir()
+    path = _project(folder / "other.xknx", password)
+    expected = _diff(path, password).result
+    _as_saved_by_an_older_editor(path)
+    before = path.read_bytes()
+    if write_protected:
+        path.chmod(0o444)
+    try:
+        outcome = _diff(path, password, network=network)
+        assert path.read_bytes() == before
+    finally:
+        path.chmod(0o644)
+    assert expected is not None
+    assert outcome.result == expected
+    assert not outcome.error
+
+
+def test_comparing_leaves_a_password_kept_in_the_clear_in_the_file(
+    tmp_path: Path,
+) -> None:
+    """Early versions kept the project's password in the clear. Opening such a project protects
+    it with that password, comparing with it must not."""
+    path = _project(tmp_path / "other.xknx", None)
+    expected = _diff(path, None).result
+    with closing(sqlite3.connect(path)) as db, db:
+        db.execute("ALTER TABLE projects ADD COLUMN password VARCHAR")
+        db.execute("UPDATE projects SET password = 'geheim'")
+    before = path.read_bytes()
+    outcome = _diff(path, None)
+    assert path.read_bytes() == before
+    assert expected is not None
+    assert outcome.result == expected
+
+
+def test_a_project_another_editor_changes_is_compared_as_last_saved(
+    tmp_path: Path,
+) -> None:
+    path = _project(tmp_path / "other.xknx", None)
+    with closing(sqlite3.connect(path)) as editor:
+        editor.execute("UPDATE group_addresses SET name = 'Unfinished'")
+        outcome = _diff(path, None)
+        editor.rollback()
+    assert outcome.result is not None
+    assert [e.detail for e in outcome.result.group_addresses] == ["GA One"]
+
+
+@pytest.mark.parametrize("network", [False, True])
+def test_a_project_whose_editor_crashed_is_restored_only_in_the_copy(
+    tmp_path: Path, network: bool
+) -> None:
+    source = _project(tmp_path / "source.xknx", None)
+    path = tmp_path / "other.xknx"
+    journal = tmp_path / "other.xknx-journal"
+    with closing(sqlite3.connect(source)) as editor:
+        # So little memory that the unfinished change is written to the file already.
+        editor.execute("PRAGMA cache_size = 1")
+        editor.execute("UPDATE group_addresses SET name = 'Unfinished'")
+        editor.execute("CREATE TABLE filler (x)")
+        editor.executemany("INSERT INTO filler VALUES (?)", [("x" * 4000,)] * 50)
+        shutil.copyfile(source, path)
+        shutil.copyfile(f"{source}-journal", journal)
+        editor.rollback()
+    before = path.read_bytes(), journal.read_bytes()
+    assert b"Unfinished" in before[0]
+    outcome = _diff(path, None, network=network)
+    assert outcome.result is not None, outcome.error
+    assert [e.detail for e in outcome.result.group_addresses] == ["GA One"]
+    assert (path.read_bytes(), journal.read_bytes()) == before
+
+
+def test_a_file_another_program_keeps_locked_is_reported(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    path = _project(tmp_path / "other.xknx", None)
+    connect = sqlite3.connect
+
+    def impatient(*args: Any, **kwargs: Any) -> sqlite3.Connection:
+        return connect(*args, **{"timeout": 0.05} | kwargs)
+
+    with closing(connect(path)) as program:
+        program.execute("BEGIN EXCLUSIVE")
+        monkeypatch.setattr(sqlite3, "connect", impatient)
+        outcome = _diff(path, None)
+        program.rollback()
+    assert outcome.result is None
+    assert "locked" in outcome.error
+
+
+@pytest.mark.parametrize("network", [False, True])
+def test_a_canceled_comparison_stops_while_the_file_is_copied(
+    tmp_path: Path, network: bool
+) -> None:
+    path = _project(tmp_path / "other.xknx", None)
+    job = DiffJob()
+    job.cancel()
+    assert _diff(path, None, network=network, job=job).canceled
+
+
+@pytest.mark.parametrize("network", [False, True])
+@pytest.mark.parametrize("content", [None, b"", b"no project" * 1000])
+def test_a_file_that_is_no_project_is_reported(
+    tmp_path: Path, content: bytes | None, network: bool
+) -> None:
+    path = tmp_path / "other.xknx"
+    if content is not None:
+        path.write_bytes(content)
+    outcome = _diff(path, None, network=network)
+    assert outcome.result is None and not outcome.needs_password
+    assert ("not a database" if content else str(path)) in outcome.error
+    assert (path.read_bytes() if path.exists() else None) == content
 
 
 @pytest.mark.parametrize("kind", ["xknx", "knxproj"])

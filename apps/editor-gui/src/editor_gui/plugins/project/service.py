@@ -1760,6 +1760,10 @@ class ProjectService(
         happens inside open/import."""
         return self._needs_mirror(path if path.suffix else path.with_suffix(".xknx"))
 
+    def is_on_network_drive(self, path: Path) -> bool:
+        """Whether ``path`` is on a network drive, as far as the system tells."""
+        return self._is_network_fs(path)
+
     def can_open(self, path: Path) -> bool:
         """Whether opening ``path`` can succeed — the home file exists, OR a local mirror exists for
         it (a mirrored project whose home was not yet written back, e.g. after a crash)."""

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import sqlite3
+from contextlib import closing
 from pathlib import Path
 from typing import Any
 
@@ -568,6 +569,24 @@ async def test_compare_projects(tmp_path: Path) -> None:
             client, "project_compare_projects", path=str(tmp_path / "p.xknx")
         )
         assert same == {"devices": [], "group_addresses": []}
+
+
+async def test_compare_projects_only_reads_a_file_of_an_older_editor(
+    tmp_path: Path,
+) -> None:
+    mcp, project = _server(tmp_path)
+    other = tmp_path / "old.xknx"
+    async with Client(mcp) as client:
+        await _data(client, "project_new", path=str(other))
+        await _device(client, "1.1.40")
+        assert project.save_as(tmp_path / "new.xknx") is not None
+        with closing(sqlite3.connect(other)) as db, db:
+            db.execute("ALTER TABLE group_addresses DROP COLUMN unfiltered")
+            db.execute("PRAGMA user_version = 5")
+        before = other.read_bytes()
+        same = await _data(client, "project_compare_projects", path=str(other))
+    assert same == {"devices": [], "group_addresses": []}
+    assert other.read_bytes() == before
 
 
 async def test_generic_plugin_parameters(
