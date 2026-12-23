@@ -706,6 +706,8 @@ class _Master(_Editor):
         else:
             data = bytes(payload.value)
             raw_bits, total = int.from_bytes(data, "big"), len(data) * 8
+        if total < sum(f.fmt.width for f in self.fields if f.fmt.kind != "string"):
+            return
         position = 0
         for item in self.fields:
             if item.fmt.kind == "string":
