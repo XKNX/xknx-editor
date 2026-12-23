@@ -615,6 +615,9 @@ msgstr "Najdene naprave DALI in njihove dodelitve"
 msgid "Not copied: {items}"
 msgstr "Ni kopirano: {items}"
 
+msgid "Group object flags"
+msgstr "Zastavice komunikacijskih objektov"
+
 msgid "Device to Replace"
 msgstr "Naprava za zamenjavo"
 

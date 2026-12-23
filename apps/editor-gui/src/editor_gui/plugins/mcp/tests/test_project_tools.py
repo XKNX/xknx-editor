@@ -1744,6 +1744,13 @@ async def test_a_replacement_and_copies_keep_the_object_settings(
             await _data(client, "project_undo")
             assert len(project.devices) == 2
 
+        def reads(node: int) -> bool:
+            device = project.find_device_by_node_id(node)
+            return device.get_visible_com_objects()[0].flags.read
+
+        device = project.find_device_by_node_id(node_id)
+        read = not reads(template)
+        project.set_flag(device, obj.id, "read", read)
         for include in (False, True):
             pasted = await _data(
                 client,
@@ -1751,12 +1758,14 @@ async def test_a_replacement_and_copies_keep_the_object_settings(
                 source_node_id=node_id,
                 target_node_ids=[template],
                 include_links=False,
-                include_object_settings=include,
+                include_object_flags=include,
             )
-            assert pasted["items"][0]["settings_refused"] == []
-            assert priority(template) == ("High" if include else before)
+            assert pasted["items"][0]["flags_refused"] == []
+            assert reads(template) is (read if include else not read)
+            # Only the flags: the priority stays as it is on the target.
+            assert priority(template) == before
         await _data(client, "project_undo")
-        assert priority(template) == before
+        assert reads(template) is not read
 
         # The new device has no channel names of its own.
         row = project._svc.row(project._pid, DeviceRow, node_id)

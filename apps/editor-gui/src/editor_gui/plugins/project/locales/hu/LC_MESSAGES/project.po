@@ -615,6 +615,9 @@ msgstr "A megtalált DALI-eszközök és hozzárendeléseik"
 msgid "Not copied: {items}"
 msgstr "Nem lett átmásolva: {items}"
 
+msgid "Group object flags"
+msgstr "Kommunikációs objektumok flagjei"
+
 msgid "Device to Replace"
 msgstr "Cserélendő készülék"
 

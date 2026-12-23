@@ -1115,8 +1115,9 @@ class DeviceConfigClipboard:
     (com_object_number, com_object_size, group_address_id, is_sending) tuples, re-attached to a
     target's com-objects matched by number (guarded by object size). Their group addresses are
     ids of the project copied from: they are only linked in its ``session``
-    (:attr:`ProjectService.download_generation`). ``objects`` are the settings of the group
-    objects, matched like the links."""
+    (:attr:`ProjectService.download_generation`). ``objects`` are the flags of the group
+    objects, matched like the links: their texts, priority and datapoint type are the target's
+    own."""
 
     app_id: str
     source_label: str
@@ -4789,7 +4790,7 @@ class ProjectService(
         return segment_id
 
     def copy_device_config(self, node_id: int) -> DeviceConfigClipboard | None:
-        """Snapshot a device's parameter values, group object settings and group-address links for
+        """Snapshot a device's parameter values, group object flags and group-address links for
         pasting onto another device of the same application."""
         if self._pid is None:
             return None
@@ -4812,7 +4813,7 @@ class ProjectService(
             )
             if row
             else (),
-            objects=tuple(self.object_settings(device)),
+            objects=tuple(s.flags_only() for s in self.object_settings(device)),
             plugin_data=self.plugin_data(node_id),
         )
 
@@ -4829,11 +4830,11 @@ class ProjectService(
     ) -> tuple[bool, int, int]:
         """Apply a copied configuration onto a device running the same application: its parameter
         values with the data of its configuration plug-ins (see :meth:`copy_plugin_data`,
-        ``on_lost`` is told what the device does not get), the settings of its group objects (see
+        ``on_lost`` is told what the device does not get), the flags of its group objects (see
         :meth:`apply_object_settings`) and its links, as one undo step. Returns
         (ok, params_changed, links_mapped); ``ok`` is False when the target's application differs,
         or when a device being programmed does not allow it. ``refused`` gets the names of the
-        group objects that do not take all of their settings.
+        group objects that do not take all of their flags.
         The links of a configuration copied in another project are left out: their ids are other
         group addresses here."""
         if self._pid is None or self._edit_blocked(node_id):
@@ -4843,6 +4844,7 @@ class ProjectService(
             return (False, 0, 0)
         include_links = include_links and clip.session == self.download_generation
         pid = self._pid
+        kept: list[ObjectSettings] = []
 
         def paste() -> tuple[bool, int, int]:
             # All or nothing when a device being programmed can end it in the middle.
@@ -4855,9 +4857,9 @@ class ProjectService(
                     node_id, clip.plugin_data, on_lost, links=include_links
                 )
                 if include_objects:
-                    kept = self.apply_object_settings(node_id, clip.objects, reset=True)
-                    if refused is not None:
-                        refused.extend(settings.label for settings in kept)
+                    kept.extend(
+                        self.apply_object_settings(node_id, clip.objects, reset=True)
+                    )
                 links_mapped = 0
                 if include_links:
                     device = self.find_device_by_node_id(node_id)
@@ -4912,6 +4914,8 @@ class ProjectService(
         done, params_changed, links_mapped = self._checked_steps(paste, (False, 0, 0))
         if not done:
             return (False, 0, 0)
+        if refused is not None:
+            refused.extend(settings.label for settings in kept)
         self._bump(structural=False)
         self._log.info(
             "paste device config",

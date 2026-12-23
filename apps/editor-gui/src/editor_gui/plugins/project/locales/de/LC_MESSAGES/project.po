@@ -694,6 +694,9 @@ msgstr "Gefundene DALI-Geräte und ihre Zuordnungen"
 msgid "Not copied: {items}"
 msgstr "Nicht kopiert: {items}"
 
+msgid "Group object flags"
+msgstr "Flags der Kommunikationsobjekte"
+
 msgid "Device to Replace"
 msgstr "Zu ersetzendes Gerät"
 

@@ -289,6 +289,9 @@ msgstr "Hittade DALI-enheter och deras tilldelningar"
 msgid "Not copied: {items}"
 msgstr "Inte kopierat: {items}"
 
+msgid "Group object flags"
+msgstr "Gruppobjektens flaggor"
+
 msgid "Device to Replace"
 msgstr "Apparat att ersätta"
 

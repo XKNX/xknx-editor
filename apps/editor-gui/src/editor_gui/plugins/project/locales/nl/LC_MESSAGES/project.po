@@ -352,6 +352,9 @@ msgstr "Gevonden DALI-apparaten en hun toewijzingen"
 msgid "Not copied: {items}"
 msgstr "Niet gekopieerd: {items}"
 
+msgid "Group object flags"
+msgstr "Vlaggen van groepsobjecten"
+
 msgid "Device to Replace"
 msgstr "Te vervangen apparaat"
 

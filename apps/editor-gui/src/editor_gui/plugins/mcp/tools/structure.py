@@ -193,27 +193,26 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         target_device_addresses: list[str] | None = None,
         include_parameters: bool = True,
         include_links: bool = True,
-        include_object_settings: bool = True,
+        include_object_flags: bool = True,
     ) -> dict[str, Any]:
         """Copy a device's configuration onto other devices with the same application: its
         parameter values and the data of configuration plug-ins (``include_parameters``), group
-        address links (``include_links``) and the
-        flags, priorities, datapoint types and texts set on its group objects
-        (``include_object_settings``; a flag, priority or datapoint type the source leaves to the
-        application is reset on the target unless a plug-in configures the device, a text of the
-        target stays when the source has none),
-        like Copy and Paste Configuration in the device tree. Identify the source by
-        ``source_node_id`` OR ``source_device_address`` (an individual address like "1.0.30"),
-        the targets by ``target_node_ids`` and/or ``target_device_addresses``. All targets are
-        one undo step; when one refuses it (e.g. a device being programmed), none is changed.
-        Returns {items, count}; each item has {node_id, ok, parameters_changed,
-        links_mapped, settings_refused, not_copied}, ok false for a target with another
-        application; settings_refused names the group objects that do not take all their settings
-        (e.g. because a plug-in decides on them); the plug-in data of the
+        address links (``include_links``) and the flags of its group objects
+        (``include_object_flags``; a flag the source leaves to the application is reset on the
+        target unless a plug-in configures the device), like Copy and Paste Configuration in the
+        device tree. The names, descriptions, priorities and datapoint types of the target's
+        group objects stay as they are, except those a plug-in's data gives them. Identify the
+        source by ``source_node_id`` OR ``source_device_address`` (an individual address like
+        "1.0.30"), the targets by ``target_node_ids`` and/or ``target_device_addresses``. All
+        targets are one undo step; when one refuses it (e.g. a device being programmed), none is
+        changed. Returns {items, count}; each item has {node_id, ok, parameters_changed,
+        links_mapped, flags_refused, not_copied}, ok false for a target with another application;
+        flags_refused names the group objects that do not take all their flags (e.g. because a
+        plug-in decides on them), which does not keep the rest back; the plug-in data of the
         source replaces that of the target (entries only the target has are removed, unless the
-        source has none at all), and not_copied names what the target did
-        not get ({device, what}): a DALI gateway that has such data keeps its own, which names the
-        DALI devices on its line, and so does an RCP panel without ``include_links``."""
+        source has none at all), and not_copied names what the target did not get
+        ({device, what}): a DALI gateway that has such data keeps its own, which names the DALI
+        devices on its line, and so does an RCP panel without ``include_links``."""
         require_project(ctx)
         if not target_node_ids and not target_device_addresses:
             raise ToolError("pass at least one target node id or device address")
@@ -246,7 +245,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                         clip,
                         include_params=include_parameters,
                         include_links=include_links,
-                        include_objects=include_object_settings,
+                        include_objects=include_object_flags,
                         refused=refused,
                         on_lost=on_lost,
                     )
@@ -256,7 +255,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                             "ok": ok,
                             "parameters_changed": params,
                             "links_mapped": links,
-                            "settings_refused": refused,
+                            "flags_refused": refused,
                             "not_copied": lost,
                         }
                     )

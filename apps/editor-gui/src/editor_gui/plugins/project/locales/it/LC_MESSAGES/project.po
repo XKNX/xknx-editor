@@ -289,6 +289,9 @@ msgstr "Dispositivi DALI trovati e relative assegnazioni"
 msgid "Not copied: {items}"
 msgstr "Non copiato: {items}"
 
+msgid "Group object flags"
+msgstr "Flag degli oggetti di comunicazione"
+
 msgid "Device to Replace"
 msgstr "Dispositivo da sostituire"
 

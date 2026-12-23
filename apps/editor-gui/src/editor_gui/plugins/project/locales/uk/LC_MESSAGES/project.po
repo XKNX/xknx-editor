@@ -289,6 +289,9 @@ msgstr "Знайдені пристрої DALI та їхні призначен�
 msgid "Not copied: {items}"
 msgstr "Не скопійовано: {items}"
 
+msgid "Group object flags"
+msgstr "Прапорці групових об'єктів"
+
 msgid "Device to Replace"
 msgstr "Пристрій для заміни"
 

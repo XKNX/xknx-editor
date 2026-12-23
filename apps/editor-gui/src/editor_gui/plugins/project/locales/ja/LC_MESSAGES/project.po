@@ -289,6 +289,9 @@ msgstr "検出された DALI デバイスとその割り当て"
 msgid "Not copied: {items}"
 msgstr "コピーされなかったもの: {items}"
 
+msgid "Group object flags"
+msgstr "グループ・オブジェクトのフラグ"
+
 msgid "Device to Replace"
 msgstr "置換するデバイス"
 

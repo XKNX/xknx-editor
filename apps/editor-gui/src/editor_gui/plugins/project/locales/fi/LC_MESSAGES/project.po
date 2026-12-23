@@ -289,6 +289,9 @@ msgstr "Löydetyt DALI-laitteet ja niiden määritykset"
 msgid "Not copied: {items}"
 msgstr "Ei kopioitu: {items}"
 
+msgid "Group object flags"
+msgstr "Ryhmäobjektien merkit"
+
 msgid "Device to Replace"
 msgstr "Vaihdettava laite"
 
