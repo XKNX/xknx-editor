@@ -7,6 +7,8 @@ from concurrent.futures import Future
 from types import SimpleNamespace
 from typing import Any
 
+import pytest
+
 from editor_gui.plugins.project.operations_service import OperationsService
 from editor_gui.plugins.project.plugin import ProjectPlugin
 from editor_gui.plugins.project.program_queue import DownloadTarget
@@ -86,14 +88,17 @@ def test_no_serial_number_without_one_read() -> None:
     assert _recorded(serial) == [(7, "full", serial)]
 
 
-def test_a_taken_over_serial_number_queues_the_download_again() -> None:
+@pytest.mark.parametrize("at_address", [False, True])
+def test_a_taken_over_serial_number_queues_the_download_again(at_address: bool) -> None:
     from xknxeditor.download.errors import SerialNumberTakenOver
 
     serial = bytes.fromhex("00FAD6B25D85")
     plugin: Any = OperationsService.__new__(OperationsService)
-    again: list[tuple[object, bytes]] = []
+    again: list[tuple[object, bytes, dict[str, object]]] = []
     done: Future[Any] = Future()
-    done.set_exception(SerialNumberTakenOver(serial))
+    done.set_exception(
+        SerialNumberTakenOver(serial, has_address=at_address, key=b"key")
+    )
     device = SimpleNamespace(
         app=None, node_id=7, individual_address="1.0.58", name="IP-Interface"
     )
@@ -116,7 +121,9 @@ def test_a_taken_over_serial_number_queues_the_download_again() -> None:
         ),
     )
     plugin._group_communication_for = lambda d: None
-    plugin._program_again_with = lambda item, taken: again.append((item, taken))
+    plugin._program_again_with = lambda item, taken, **how: again.append(
+        (item, taken, how)
+    )
     item = SimpleNamespace(
         script=None,
         read_serial=None,
@@ -137,7 +144,8 @@ def test_a_taken_over_serial_number_queues_the_download_again() -> None:
     )
     assert plugin._start_queued(item) is done
     item.finish_download(done)
-    assert again == [(item, serial)]
+    how = {"has_address": at_address, "key": b"key"}
+    assert again == [(item, serial, how)]
     assert item.message is not None and "00FA:D6B25D85" in item.message
 
 

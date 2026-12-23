@@ -812,6 +812,12 @@ msgstr "Het apparaat in programmeermodus heeft serienummer {found}, het project 
 msgid "Do you want to take over its serial number? The download then starts again with it and asks for its device certificate if the project does not have it."
 msgstr "Wilt u het serienummer overnemen? De programmering begint dan opnieuw met dat nummer en vraagt om het apparaatcertificaat als het project dat niet heeft."
 
+msgid "The device at the address {address} has the serial number {found}, the project has {stored} for this device."
+msgstr "Het apparaat met adres {address} heeft serienummer {found}, het project heeft {stored} voor dit apparaat."
+
+msgid "Do you want to take over its serial number and load this device? The download then starts again and overwrites it. With No, nothing is written."
+msgstr "Wilt u het serienummer overnemen en dit apparaat programmeren? De programmering begint dan opnieuw en overschrijft het. Bij Nee wordt niets geschreven."
+
 msgid "Serial number {serial} taken over: the download starts again with it."
 msgstr "Serienummer {serial} overgenomen: de programmering begint opnieuw met dat nummer."
 

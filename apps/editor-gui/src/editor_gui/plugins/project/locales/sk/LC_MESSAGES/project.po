@@ -1122,6 +1122,12 @@ msgstr "Zariadenie v programovacom režime má sériové číslo {found}, projek
 msgid "Do you want to take over its serial number? The download then starts again with it and asks for its device certificate if the project does not have it."
 msgstr "Chcete prevziať jeho sériové číslo? Programovanie potom začne znova s ním a vyžiada si certifikát zariadenia, ak ho projekt nemá."
 
+msgid "The device at the address {address} has the serial number {found}, the project has {stored} for this device."
+msgstr "Zariadenie na adrese {address} má sériové číslo {found}, projekt má pre toto zariadenie {stored}."
+
+msgid "Do you want to take over its serial number and load this device? The download then starts again and overwrites it. With No, nothing is written."
+msgstr "Chcete prevziať jeho sériové číslo a naprogramovať toto zariadenie? Programovanie potom začne znova a zariadenie prepíše. Pri voľbe Nie sa nič nezapíše."
+
 msgid "Serial number {serial} taken over: the download starts again with it."
 msgstr "Sériové číslo {serial} prevzaté: programovanie začína znova s ním."
 

@@ -1576,6 +1576,12 @@ msgstr "O dispositivo em modo de programação tem o número de série {found}, 
 msgid "Do you want to take over its serial number? The download then starts again with it and asks for its device certificate if the project does not have it."
 msgstr "Pretende adotar o seu número de série? A programação recomeça então com ele e pede o certificado do dispositivo se o projeto não o tiver."
 
+msgid "The device at the address {address} has the serial number {found}, the project has {stored} for this device."
+msgstr "O dispositivo com o endereço {address} tem o número de série {found}, o projeto tem {stored} para este dispositivo."
+
+msgid "Do you want to take over its serial number and load this device? The download then starts again and overwrites it. With No, nothing is written."
+msgstr "Pretende adotar o seu número de série e programar este dispositivo? A programação recomeça então e substitui o conteúdo dele. Com Não, nada é escrito."
+
 msgid "Serial number {serial} taken over: the download starts again with it."
 msgstr "Número de série {serial} adotado: a programação recomeça com ele."
 

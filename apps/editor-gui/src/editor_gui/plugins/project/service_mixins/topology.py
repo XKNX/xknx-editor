@@ -418,7 +418,7 @@ class TopologyMixin(Declared):
     def serial_number_known(self, device: Device) -> bool:
         """Whether the serial number stored for ``device`` is known to be its own: a KNX IP
         device with KNX IP Secure that was downloaded securely (it uses its Tool Key). Its address
-        then goes to it by serial number without looking for a device in programming mode first."""
+        then goes to it by serial number, also while it is in programming mode."""
         if device.app is None or not device.app.facts.is_secure_enabled:
             return False
         if self.device_ip_domain_address(device)[0] is None:

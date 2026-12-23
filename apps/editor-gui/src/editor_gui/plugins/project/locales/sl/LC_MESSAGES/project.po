@@ -1124,6 +1124,12 @@ msgstr "Naprava v programirnem načinu ima serijsko številko {found}, projekt i
 msgid "Do you want to take over its serial number? The download then starts again with it and asks for its device certificate if the project does not have it."
 msgstr "Ali želite prevzeti njeno serijsko številko? Programiranje se nato znova začne z njo in zahteva certifikat naprave, če ga projekt nima."
 
+msgid "The device at the address {address} has the serial number {found}, the project has {stored} for this device."
+msgstr "Naprava na naslovu {address} ima serijsko številko {found}, projekt ima za to napravo {stored}."
+
+msgid "Do you want to take over its serial number and load this device? The download then starts again and overwrites it. With No, nothing is written."
+msgstr "Ali želite prevzeti njeno serijsko številko in programirati to napravo? Programiranje se nato začne znova in jo prepiše. Z Ne se nič ne zapiše."
+
 msgid "Serial number {serial} taken over: the download starts again with it."
 msgstr "Serijska številka {serial} prevzeta: programiranje se znova začne z njo."
 

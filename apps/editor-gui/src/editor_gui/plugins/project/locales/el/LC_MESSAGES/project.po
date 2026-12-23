@@ -1573,6 +1573,12 @@ msgstr "Η συσκευή σε κατάσταση προγραμματισμού
 msgid "Do you want to take over its serial number? The download then starts again with it and asks for its device certificate if the project does not have it."
 msgstr "Θέλετε να υιοθετήσετε τον σειριακό της αριθμό; Ο προγραμματισμός ξεκινά τότε ξανά με αυτόν και ζητά το πιστοποιητικό συσκευής της, αν δεν το έχει το έργο."
 
+msgid "The device at the address {address} has the serial number {found}, the project has {stored} for this device."
+msgstr "Η συσκευή στη διεύθυνση {address} έχει τον σειριακό αριθμό {found}, το έργο έχει τον {stored} για αυτή τη συσκευή."
+
+msgid "Do you want to take over its serial number and load this device? The download then starts again and overwrites it. With No, nothing is written."
+msgstr "Θέλετε να υιοθετήσετε τον σειριακό της αριθμό και να προγραμματίσετε αυτή τη συσκευή; Ο προγραμματισμός ξεκινά τότε ξανά και την αντικαθιστά. Με Όχι δεν γράφεται τίποτα."
+
 msgid "Serial number {serial} taken over: the download starts again with it."
 msgstr "Ο σειριακός αριθμός {serial} υιοθετήθηκε: ο προγραμματισμός ξεκινά ξανά με αυτόν."
 
