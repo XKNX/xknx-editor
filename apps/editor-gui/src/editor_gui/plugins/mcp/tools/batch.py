@@ -866,7 +866,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
           repair).
         - set_parameter: device, optional confirm=true to approve a reported native association loss,
           (parameter_ref_id | parameter_id | label [subtree_id tree_token]
-          [value_label]), value? -> {node_id, ref_id, requested, value, active, tree_token,
+          [value_label]), value? -> {node_id, ref_id, requested, value, value_text?, active, tree_token,
           changed?, lost_links?} (tree_token as for project_set_parameter: the tree after this op).
           Address the parameter by parameter_ref_id; by parameter_id (the ref_id without its
           trailing "_R-…", resolved AT THIS OP'S TURN to the ref the device shows the parameter

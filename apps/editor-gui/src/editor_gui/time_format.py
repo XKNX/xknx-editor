@@ -32,6 +32,31 @@ def unit_ms(unit: str) -> int | None:
     return _UNIT_MS.get(unit)
 
 
+_UNIT_TEXTS = {
+    3_600_000: "hours",
+    60_000: "minutes",
+    1_000: "seconds",
+    100: "x 100 ms",
+    10: "x 10 ms",
+    1: "ms",
+}
+
+
+def unit_text(unit: str) -> str:
+    """What the stored count counts, in English, e.g. "seconds": for the MCP tools (the parameter
+    view names it in the user's language)."""
+    return _UNIT_TEXTS.get(unit_ms(unit) or 0, unit)
+
+
+def time_text(stored: str, unit: str, hint: str | None) -> str:
+    """The stored count with its unit, and as it is shown in the hint's format: "240 seconds
+    (00:04 hh:mm)". The shown time alone can be taken for minutes and seconds, and it leaves out
+    what the format has no field for."""
+    text = f"{stored} {unit_text(unit)}"
+    pattern = time_pattern(hint)
+    return f"{text} ({format_time(stored, unit, hint)} {pattern})" if pattern else text
+
+
 def time_fields(hint: str | None) -> tuple[list[str], int] | None:
     """The whole fields and the number of fraction digits a hint shows; None without one."""
     if not hint or "_" not in hint:
