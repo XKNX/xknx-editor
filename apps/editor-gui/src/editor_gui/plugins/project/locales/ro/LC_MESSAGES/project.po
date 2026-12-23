@@ -822,6 +822,21 @@ msgstr "Ștergeți acest folder și toate adresele de grup din el? Operația poa
 msgid "Apply Changes to All Channels"
 msgstr "Aplicare modificări la toate canalele"
 
+msgid "Also changed in {count} other channel"
+msgid_plural "Also changed in {count} other channels"
+msgstr[0] "Modificat și în {count} alt canal"
+msgstr[1] "Modificat și în alte {count} canale"
+msgstr[2] "Modificat și în alte {count} de canale"
+
+msgid "Not changed in {count} channel: {channels}"
+msgid_plural "Not changed in {count} channels: {channels}"
+msgstr[0] "Nemodificat în {count} canal: {channels}"
+msgstr[1] "Nemodificat în {count} canale: {channels}"
+msgstr[2] "Nemodificat în {count} de canale: {channels}"
+
+msgid "No matching parameter found in other channels"
+msgstr "Nu s-a găsit niciun parametru corespunzător în alte canale"
+
 msgid "S"
 msgstr "T"
 

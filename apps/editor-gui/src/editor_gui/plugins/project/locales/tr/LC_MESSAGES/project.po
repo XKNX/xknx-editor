@@ -1030,6 +1030,19 @@ msgstr "Parametreleri filtrele…"
 msgid "Apply Changes to All Channels"
 msgstr "Değişiklikleri Tüm Kanallara Uygula"
 
+msgid "Also changed in {count} other channel"
+msgid_plural "Also changed in {count} other channels"
+msgstr[0] "{count} kanalda daha değiştirildi"
+msgstr[1] "{count} kanalda daha değiştirildi"
+
+msgid "Not changed in {count} channel: {channels}"
+msgid_plural "Not changed in {count} channels: {channels}"
+msgstr[0] "{count} kanalda değiştirilmedi: {channels}"
+msgstr[1] "{count} kanalda değiştirilmedi: {channels}"
+
+msgid "No matching parameter found in other channels"
+msgstr "Diğer kanallarda karşılık gelen parametre bulunamadı"
+
 msgid "Hardware"
 msgstr "Donanım"
 

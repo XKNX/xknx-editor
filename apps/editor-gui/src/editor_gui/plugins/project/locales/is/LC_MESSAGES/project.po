@@ -821,6 +821,19 @@ msgstr "Eyða þessari möppu og öllum hópvistföngum í henni? Hægt er að a
 msgid "Apply Changes to All Channels"
 msgstr "Nota breytingar á allar rásir"
 
+msgid "Also changed in {count} other channel"
+msgid_plural "Also changed in {count} other channels"
+msgstr[0] "Einnig breytt í {count} annarri rás"
+msgstr[1] "Einnig breytt í {count} öðrum rásum"
+
+msgid "Not changed in {count} channel: {channels}"
+msgid_plural "Not changed in {count} channels: {channels}"
+msgstr[0] "Ekki breytt í {count} rás: {channels}"
+msgstr[1] "Ekki breytt í {count} rásum: {channels}"
+
+msgid "No matching parameter found in other channels"
+msgstr "Engin samsvarandi færibreyta fannst í öðrum rásum"
+
 msgid "S"
 msgstr "S"
 

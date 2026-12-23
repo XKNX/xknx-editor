@@ -496,6 +496,19 @@ msgstr "Deze map en alle groepsadressen erin verwijderen? Dit kan ongedaan worde
 msgid "Apply Changes to All Channels"
 msgstr "Wijzigingen op alle kanalen toepassen"
 
+msgid "Also changed in {count} other channel"
+msgid_plural "Also changed in {count} other channels"
+msgstr[0] "Ook gewijzigd in {count} ander kanaal"
+msgstr[1] "Ook gewijzigd in {count} andere kanalen"
+
+msgid "Not changed in {count} channel: {channels}"
+msgid_plural "Not changed in {count} channels: {channels}"
+msgstr[0] "Niet gewijzigd in {count} kanaal: {channels}"
+msgstr[1] "Niet gewijzigd in {count} kanalen: {channels}"
+
+msgid "No matching parameter found in other channels"
+msgstr "Geen overeenkomstige parameter gevonden in andere kanalen"
+
 msgid "Duplicate"
 msgstr "Dupliceren"
 
