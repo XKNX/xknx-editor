@@ -1,0 +1,370 @@
+import contextlib
+from collections.abc import Callable, Generator, Sequence
+from pathlib import Path
+
+from imgui_bundle import hello_imgui, imgui
+
+from editor_gui import feedback, host, web
+from editor_gui.app._declared import Declared
+from editor_gui.app.lifecycle import _any_popup_open  # pyright: ignore[reportPrivateUsage]
+from editor_gui.app.settings_pages import _MCP_SETTINGS_PAGE  # pyright: ignore[reportPrivateUsage]
+from editor_gui.cache import cache_dir
+from editor_gui.settings import config_dir
+from editor_gui.strings import S
+from editor_gui.theme import theme_menu_groups
+from editor_gui.widgets.dpi import px
+
+# The one menu that holds the menus that do not fit side by side (Font Awesome "bars").
+_ICON_MENU = ""
+
+
+# The button at the right end of the menu bar that opens the Settings window (Font Awesome "gear").
+_ICON_SETTINGS = ""
+
+
+def _view_menu_windows() -> list[hello_imgui.DockableWindow]:
+    """The panels the View menu shows and hides."""
+    docking = hello_imgui.get_runner_params().docking_params
+    return [w for w in docking.dockable_windows if w.include_in_view_menu]
+
+
+def menus_shown(widths: Sequence[float], room: float, overflow: float) -> int:
+    """How many menus ``widths`` wide fit side by side in ``room``: all, or as many as fit
+    beside the one menu ``overflow`` wide that holds the others."""
+    if sum(widths) <= room:
+        return len(widths)
+    used, shown = overflow, 0
+    for width in widths:
+        if used + width > room:
+            break
+        used += width
+        shown += 1
+    return shown
+
+
+def _menu_width(label: str) -> float:
+    """About as wide as a menu ``label`` is in the menu bar, with the spacing after it."""
+    return (
+        imgui.calc_text_size(label, hide_text_after_double_hash=True).x
+        + 2 * imgui.get_style().item_spacing.x
+    )
+
+
+@contextlib.contextmanager
+def _bar_item_spacing() -> Generator[None]:
+    """The spacing for an entry of the menu bar: its highlight reaches half the item spacing
+    past the text, and so down to the bar's lower edge (one pixel stays free at the top, as
+    imgui rounds the upper half down)."""
+    style = imgui.get_style()
+    reach = style.frame_padding.y * 2 - 1.0
+    imgui.push_style_var(
+        imgui.StyleVar_.item_spacing, imgui.ImVec2(style.item_spacing.x, reach)
+    )
+    try:
+        yield
+    finally:
+        imgui.pop_style_var()
+
+
+def _bar_menu(label: str) -> bool:
+    """``imgui.begin_menu`` for a menu of the menu bar, highlighted down to the bar's edge; its
+    contents keep the usual spacing."""
+    with _bar_item_spacing():
+        return imgui.begin_menu(label)
+
+
+class MenusMixin(Declared):
+    def _handle_shortcuts(self) -> None:
+        io = imgui.get_io()
+        ctrl = io.key_ctrl or io.key_super
+        # Command palette opens even from a focused text field (Ctrl+P is not a printable char).
+        if ctrl and imgui.is_key_pressed(imgui.Key.p):
+            self._open_palette()
+        # The project is saved with every change: Ctrl+S (also from a text field) says so, or asks
+        # where to keep a project that has no name yet.
+        if (
+            ctrl
+            and not io.key_shift
+            and imgui.is_key_pressed(imgui.Key.s, False)
+            and self._project_service.is_open
+        ):
+            if not self._project_service.is_untitled:
+                self._flash_toast(S.SAVED_AUTOMATICALLY)
+            elif self._save_as_dialog is None and not _any_popup_open():
+                self._save_as()
+        if imgui.get_io().want_text_input:
+            return  # don't steal typing in text fields
+        if ctrl and imgui.is_key_pressed(imgui.Key.comma):
+            self._settings_window.open()
+        if ctrl and imgui.is_key_pressed(imgui.Key.z):
+            self._redo() if io.key_shift else self._undo()
+        elif ctrl and imgui.is_key_pressed(imgui.Key.y):
+            self._redo()
+        elif ctrl and imgui.is_key_pressed(imgui.Key.n):
+            self._new_project()
+        elif ctrl and imgui.is_key_pressed(imgui.Key.o):
+            self._open_project()
+        elif (
+            ctrl and imgui.is_key_pressed(imgui.Key.e) and self._project_service.is_open
+        ):
+            self._export_knxproj()
+
+    def _render_menu_separator(self) -> None:
+        """The line between the menu bar and the docked panels, drawn from the menu bar like the
+        line above the status bar: 1 px in the border color over the window background. A menu
+        bar in a theme with window borders ends in its own 1 px border, which the line covers; the
+        panels start below the rest of it."""
+        style = imgui.get_style()
+        gap = 1.0
+        own = 1.0 if style.window_border_size > 0 else 0.0
+        window_params = hello_imgui.get_runner_params().imgui_window_params
+        # The margin is in units of the font size.
+        window_params.full_screen_window_margin_top_left = imgui.ImVec2(
+            0.0, (gap - own) / imgui.get_font_size()
+        )
+        pos, size = imgui.get_window_pos(), imgui.get_window_size()
+        top = pos.y + size.y - own
+        top_left = imgui.ImVec2(pos.x, top)
+        bottom_right = imgui.ImVec2(pos.x + size.x, top + gap)
+        draw_list = imgui.get_window_draw_list()
+        draw_list.push_clip_rect(top_left, bottom_right, False)
+        draw_list.add_rect_filled(
+            top_left, bottom_right, imgui.get_color_u32(imgui.Col_.window_bg)
+        )
+        draw_list.add_rect_filled(
+            top_left, bottom_right, imgui.get_color_u32(imgui.Col_.border)
+        )
+        draw_list.pop_clip_rect()
+
+    def gui_menu(self) -> None:
+        # The menu bar is not a window to switch to with Ctrl+Tab (it would be listed there with
+        # an untranslated name).
+        imgui.internal.get_current_window().flags |= imgui.WindowFlags_.no_nav_focus
+        self._render_menu_separator()
+        self._render_menus()
+        self._poll_background()
+        self._poll_dialogs()
+        self._count_idle_frames()
+        self._catalog_plugin.poll()
+        self._handle_shortcuts()
+
+    def _menus(self) -> list[tuple[str, Callable[[], None]]]:
+        """The menus of the menu bar, in their order: their labels and contents (Home Assistant
+        only inside Home Assistant)."""
+        home_assistant = self._home_assistant_plugin
+        return [
+            (S.MENU_FILE, self._render_file_menu),
+            (S.MENU_EDIT, self._render_edit_menu),
+            (S.MENU_VIEW, self._render_view_menu),
+            (self._connection_plugin.menu_label, self._connection_plugin.render_menu),
+            (S.MENU_MCP, self._render_mcp_menu),
+            *(
+                [(home_assistant.menu_label, home_assistant.render_menu)]
+                if home_assistant.active
+                else []
+            ),
+            (self._keyring_plugin.menu_label, self._keyring_plugin.render_menu),
+            (S.MENU_HELP, self._render_help_menu),
+        ]
+
+    def _render_menus(self) -> None:
+        """The menus side by side, and the Settings button at the right end. The menus that do
+        not fit (a narrow window, a phone) are in one menu after the others, from the right."""
+        menus = self._menus()
+        style = imgui.get_style()
+        settings_width = _menu_width(_ICON_SETTINGS)
+        room = imgui.get_window_width() - 2 * style.window_padding.x - settings_width
+        widths = [
+            self._menu_widths.get(label) or _menu_width(label) for label, _ in menus
+        ]
+        shown = menus_shown(widths, room, _menu_width(_ICON_MENU))
+        left = imgui.get_cursor_screen_pos().x
+        for label, render in menus[:shown]:
+            if _bar_menu(label):
+                render()
+                imgui.end_menu()
+            right = imgui.get_item_rect_max().x + style.item_spacing.x
+            self._menu_widths[label] = right - left
+            left = right
+        if shown < len(menus) and _bar_menu(f"{_ICON_MENU}##all_menus"):
+            for label, render in menus[shown:]:
+                if imgui.begin_menu(label):
+                    render()
+                    imgui.end_menu()
+            imgui.end_menu()
+        settings_x = imgui.get_window_width() - style.window_padding.x - settings_width
+        imgui.set_cursor_pos_x(max(settings_x, imgui.get_cursor_pos_x()))
+        with _bar_item_spacing():
+            settings = imgui.menu_item(f"{_ICON_SETTINGS}##settings", "", False)[0]
+        if settings:
+            self._settings_window.open()
+        if imgui.is_item_hovered():
+            imgui.set_tooltip(f"{S.SETTINGS_TITLE} ({S.SHORTCUT_SETTINGS})")
+
+    def _render_file_menu(self) -> None:
+        if imgui.menu_item(S.MENU_NEW_PROJECT, S.SHORTCUT_NEW, False)[0]:
+            self._new_project()
+        if imgui.menu_item(S.MENU_OPEN_PROJECT, S.SHORTCUT_OPEN, False)[0]:
+            self._open_project()
+        recent = self._recent_files()
+        if imgui.begin_menu(S.MENU_OPEN_RECENT, bool(recent)):
+            for path in recent:
+                # Append the full path as a hidden id part: two recents can share a filename
+                # (e.g. the same project on a share and locally), and a bare label would give
+                # them the same imgui ID ("conflicting ID" warning, see _render_welcome).
+                if imgui.menu_item(f"{Path(path).name}##{path}", "", False)[0]:
+                    self._do_open_project(path)
+                if imgui.is_item_hovered():
+                    imgui.set_tooltip(path)
+            imgui.end_menu()
+        if imgui.menu_item(S.MENU_SAVE_AS, "", False, self._project_service.is_open)[0]:
+            self._save_as()
+        if imgui.menu_item(
+            S.MENU_EXPORT_KNXPROJ,
+            S.SHORTCUT_EXPORT,
+            False,
+            self._project_service.is_open,
+        )[0]:
+            self._export_knxproj()
+        if imgui.menu_item(S.MENU_COMPACT_PROJECT, "", False, self._can_compact())[0]:
+            self._start_compact_analysis()
+        self._backups_plugin.render_file_menu()
+        imgui.separator()
+        if imgui.menu_item(
+            S.MENU_EXPORT_GA_EXPORT,
+            "",
+            False,
+            self._can_export_ga(),
+        )[0]:
+            self._export_ga_export()
+        if imgui.menu_item(
+            S.MENU_IMPORT_GA,
+            "",
+            False,
+            self._project_service.is_open,
+        )[0]:
+            self._import_group_addresses()
+        imgui.separator()
+        if imgui.menu_item(S.MENU_LOAD_PRODUCT, "", False)[0]:
+            self._choose_product_file()
+        load_from_url = (
+            S.MENU_LOAD_FROM_URL_FILES
+            if web.active_hub is not None
+            else S.MENU_LOAD_FROM_URL
+        )
+        if imgui.menu_item(load_from_url, "", False)[0]:
+            self._url_input = ""
+            self._url_prompt_requested = True
+        imgui.separator()
+        if imgui.menu_item(S.MENU_SETTINGS, S.SHORTCUT_SETTINGS, False)[0]:
+            self._settings_window.open()
+        # On the desktop only: the browser UI is stopped from the tray icon or by the program
+        # that started it (Home Assistant, a service, Ctrl+C), not from a browser.
+        if web.active_hub is None:
+            imgui.separator()
+            if imgui.menu_item(S.MENU_EXIT, "", False)[0]:
+                self._exit()
+
+    def _render_edit_menu(self) -> None:
+        if imgui.menu_item(S.MENU_UNDO, S.SHORTCUT_UNDO, False, self._can_undo())[0]:
+            self._undo()
+        if imgui.menu_item(S.MENU_REDO, S.SHORTCUT_REDO, False, self._can_redo())[0]:
+            self._redo()
+        imgui.separator()
+        if imgui.menu_item(S.MENU_COMMAND_PALETTE, S.SHORTCUT_PALETTE, False)[0]:
+            self._open_palette()
+
+    def _render_help_menu(self) -> None:
+        if imgui.menu_item(S.MENU_CHECK_UPDATES, "", False)[0]:
+            self._start_update_check(manual=True)
+        imgui.separator()
+        if imgui.menu_item(S.MENU_REPORT_BUG, "", False)[0]:
+            self._open_feedback(feedback.bug_report_url())
+        if imgui.menu_item(S.MENU_SUGGEST_FEATURE, "", False)[0]:
+            self._open_feedback(feedback.feature_request_url())
+        if imgui.menu_item(S.MENU_SHOW_ISSUES, "", False)[0]:
+            self._open_feedback(feedback.ISSUES_URL)
+        imgui.separator()
+        if imgui.menu_item(S.SETTING_CONFIG_FOLDER, "", False)[0]:
+            self._open_folder(config_dir())
+        if imgui.menu_item(S.SETTING_CACHE_FOLDER, "", False)[0]:
+            self._open_folder(cache_dir())
+        imgui.separator()
+        if imgui.menu_item(S.MENU_ABOUT, "", False)[0]:
+            self._about_requested = True
+
+    def _render_view_menu(self) -> None:
+        """View menu: the default layout, which panels are shown, the status bar, and the light
+        and the dark theme."""
+        params = hello_imgui.get_runner_params()
+        if imgui.menu_item(S.MENU_RESTORE_LAYOUT, "", False)[0]:
+            self._restore_default_layout()
+        zoom = web.zoom()
+        if zoom is not None:
+            imgui.separator()
+            if imgui.menu_item(
+                S.MENU_ZOOM_IN, S.SHORTCUT_ZOOM_IN, False, zoom < web.ZOOMS[-1]
+            )[0]:
+                web.zoom_step(1)
+            if imgui.menu_item(
+                S.MENU_ZOOM_OUT, S.SHORTCUT_ZOOM_OUT, False, zoom > web.ZOOMS[0]
+            )[0]:
+                web.zoom_step(-1)
+            reset = f"{S.MENU_ZOOM_RESET} ({round(zoom * 100)} %)"
+            if imgui.menu_item(
+                reset, S.SHORTCUT_ZOOM_RESET, False, abs(zoom - 1.0) > 0.001
+            )[0]:
+                web.zoom_step(0)
+        imgui.separator()
+        windows = _view_menu_windows()
+        # The panels in a submenu of their own: they are many.
+        if imgui.begin_menu(S.MENU_PANELS):
+            if imgui.menu_item(S.MENU_SHOW_ALL, "", False)[0]:
+                for w in windows:
+                    w.is_visible = True
+            if imgui.menu_item(S.MENU_HIDE_ALL, "", False)[0]:
+                for w in windows:
+                    if w.can_be_closed:
+                        w.is_visible = False
+            imgui.separator()
+            for w in windows:
+                changed, visible = imgui.menu_item(
+                    w.label, "", w.is_visible, w.can_be_closed
+                )
+                if changed:
+                    w.is_visible = visible
+            imgui.end_menu()
+        imgui.separator()
+        if imgui.menu_item(S.MENU_HIGHLIGHT_CHANGES, "", self._highlight_changes)[0]:
+            self._set_highlight_changes(not self._highlight_changes)
+        context_help = self._project_plugin.show_context_help
+        if imgui.menu_item(S.MENU_CONTEXT_HELP, "", context_help)[0]:
+            self._set_context_help(not context_help)
+        changed, shown = imgui.menu_item(S.MENU_STATUS_BAR, "", self._show_status_bar)
+        if changed:
+            self._show_status_bar = shown
+        # The light and the dark theme at hand; the others in the settings.
+        imgui.separator()
+        current = params.imgui_window_params.tweaked_theme.theme
+        for label, theme in theme_menu_groups()[0]:
+            if imgui.menu_item(label, "", theme == current)[0] and theme != current:
+                self._set_theme(theme.name)
+        if imgui.menu_item(S.MENU_MORE_THEMES, "", False)[0]:
+            self._settings_window.open("general")
+
+    def _render_mcp_menu(self) -> None:
+        """The MCP menu's content (the app draws the menu itself): whether the embedded server
+        runs, Start/Stop, its address, and its settings (the AI/MCP page of the Settings window)."""
+        running = self._mcp_plugin.is_running
+        managed = host.current().mcp_managed
+        self._render_mcp_status_row(running)
+        self._render_mcp_error()
+        if managed:
+            imgui.push_text_wrap_pos(imgui.get_cursor_pos_x() + px(360.0))
+            imgui.text_disabled(self._mcp_managed_text())
+            imgui.pop_text_wrap_pos()
+        if running or managed:
+            imgui.text_disabled(self._mcp_url())
+        imgui.separator()
+        if imgui.menu_item(S.MENU_SETTINGS, "", False)[0]:
+            self._settings_window.open(_MCP_SETTINGS_PAGE)

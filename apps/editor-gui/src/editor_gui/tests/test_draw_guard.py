@@ -276,7 +276,7 @@ def start_desktop(
     patch_app_global(monkeypatch, "load_settings", lambda _name: {})
     patch_app_global(monkeypatch, "save_settings", lambda *_: None)
     for name in ("set_locale", "set_product_language", "move_product_cache"):
-        monkeypatch.setattr(main, name, lambda _value: None)
+        patch_app_global(monkeypatch, name, lambda _value: None)
     monkeypatch.setattr(main, "_detect_locale", lambda: "en")
     monkeypatch.setattr(main, "install_bidi", lambda: None)
     monkeypatch.setattr(main.mac_open, "supported", lambda **_: False)
