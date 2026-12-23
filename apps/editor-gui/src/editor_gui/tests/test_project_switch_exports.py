@@ -19,6 +19,7 @@ from sqlalchemy.orm import Session
 from editor_gui import file_dialogs, main, settings
 from editor_gui.plugins.project.tests._clicks import Clicks
 from editor_gui.strings import S
+from editor_gui.tests.app_patch import patch_app_global
 from editor_gui.tests.test_project_switch_dialogs import _App, _FileDialog
 from xknxeditor.proj.core.knxproj_export import ExportResult
 from xknxeditor.proj.core.project_store import StoreFormat
@@ -119,11 +120,13 @@ class _ExportApp(_App):
 
 @pytest.fixture
 def app(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[_ExportApp]:
+    # Use the fake file picker directly unless the test installs a fake Linux portal.
+    patch_app_global(monkeypatch, "sys", SimpleNamespace(platform="win32"))
     config = tmp_path / "config"
     config.mkdir()
     monkeypatch.setattr(settings, "config_dir", lambda: config)
-    monkeypatch.setattr(main, "config_dir", lambda: config)
-    monkeypatch.setattr(main, "signing_key_is_placeholder", lambda: False)
+    patch_app_global(monkeypatch, "config_dir", lambda: config)
+    patch_app_global(monkeypatch, "signing_key_is_placeholder", lambda: False)
     monkeypatch.setenv("PROGRAMDATA", str(tmp_path / "ProgramData"))
     context = imgui.create_context()
     io = imgui.get_io()
@@ -152,9 +155,9 @@ def app(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[_ExportApp]
         made.exported.append(project.name)
         return SimpleNamespace(pid=folder.name)
 
-    monkeypatch.setattr(main, "export_knxproj", export)
-    monkeypatch.setattr(main, "ets_local_sign", sign)
-    monkeypatch.setattr(main, "write_project_store", write_store)
+    patch_app_global(monkeypatch, "export_knxproj", export)
+    patch_app_global(monkeypatch, "ets_local_sign", sign)
+    patch_app_global(monkeypatch, "write_project_store", write_store)
     buttons = main.dialog_buttons
 
     def dialog_buttons(*labels: str, **options: Any) -> int | None:
@@ -167,7 +170,7 @@ def app(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[_ExportApp]
             made.switch_in_background()
         return clicked
 
-    monkeypatch.setattr(main, "dialog_buttons", dialog_buttons)
+    patch_app_global(monkeypatch, "dialog_buttons", dialog_buttons)
     yield made
     made._project_service.close()
     imgui.destroy_context(context)
@@ -320,7 +323,7 @@ def _warned(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     """The warning about the signing key is open."""
-    monkeypatch.setattr(main, "signing_key_is_placeholder", lambda: True)
+    patch_app_global(monkeypatch, "signing_key_is_placeholder", lambda: True)
     _choose(app, dialog, target)
     assert app.press(S.MYKNX_SIGN_SKIP)
     app.frames()
@@ -374,8 +377,8 @@ def test_the_dialog_after_a_portal_error_belongs_to_the_same_project(
     monkeypatch: pytest.MonkeyPatch,
     switch: bool,
 ) -> None:
-    monkeypatch.setattr(main, "PortalSaveDialog", _Portal)
-    monkeypatch.setattr(main.sys, "platform", "linux")
+    patch_app_global(monkeypatch, "PortalSaveDialog", _Portal)
+    patch_app_global(monkeypatch, "sys", SimpleNamespace(platform="linux"))
     app._export_knxproj()
     portal = app._export_knxproj_dialog
     assert isinstance(portal, _Portal)
@@ -394,8 +397,8 @@ def test_the_dialog_after_a_portal_error_belongs_to_the_same_project(
 def test_no_second_file_dialog_for_a_project_that_is_not_open_any_more(
     app: _ExportApp, dialog: _FileDialog, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.setattr(main, "PortalSaveDialog", _Portal)
-    monkeypatch.setattr(main.sys, "platform", "linux")
+    patch_app_global(monkeypatch, "PortalSaveDialog", _Portal)
+    patch_app_global(monkeypatch, "sys", SimpleNamespace(platform="linux"))
     app._export_knxproj()
     portal = app._export_knxproj_dialog
     assert isinstance(portal, _Portal)
@@ -406,6 +409,34 @@ def test_no_second_file_dialog_for_a_project_that_is_not_open_any_more(
     assert _refused(Path("A.knxproj"))[0] in app.told
 
 
+@pytest.mark.parametrize("switch", [True, False])
+def test_a_file_chosen_in_the_portal_is_exported_only_from_its_project(
+    app: _ExportApp,
+    target: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    switch: bool,
+) -> None:
+    target.write_bytes(b"kept")
+    monkeypatch.setattr(_Portal, "error", "")
+    monkeypatch.setattr(_Portal, "selected_filter", S.FILE_DIALOG_ETS5_FILTER)
+    patch_app_global(monkeypatch, "PortalSaveDialog", _Portal)
+    patch_app_global(monkeypatch, "sys", SimpleNamespace(platform="linux"))
+    app._export_knxproj()
+    portal = app._export_knxproj_dialog
+    assert isinstance(portal, _Portal)
+    if switch:
+        app.switch()
+    portal.answer = str(target)
+    app.frames()
+    # The portal has asked already whether to replace the file.
+    assert app.press(S.MYKNX_SIGN_SKIP) is not switch
+    assert app.exported == ([] if switch else ["A"])
+    assert (target.read_bytes() == b"kept") is switch
+    assert (_refused(target)[0] in app.told) is switch
+    if not switch:
+        assert app._export_schema == "20"
+
+
 # --- Export Complete (opened later: see test_project_switch_dialogs.py) -------------------------
 
 
@@ -414,7 +445,7 @@ def removed(app: _ExportApp, monkeypatch: pytest.MonkeyPatch) -> list[int]:
     """The devices removed. The export says that the ETS version chosen cannot read device 7."""
     ids: list[int] = []
     monkeypatch.setattr(app._project_service, "remove_device", ids.append)
-    monkeypatch.setattr(main, "devices_of_manufacturers", lambda *_: [(7, "1.1.7")])
+    patch_app_global(monkeypatch, "devices_of_manufacturers", lambda *_: [(7, "1.1.7")])
     export = main.export_knxproj
 
     def incompatible(*args: Any, **options: Any) -> ExportResult:
@@ -422,7 +453,7 @@ def removed(app: _ExportApp, monkeypatch: pytest.MonkeyPatch) -> list[int]:
         result.schema_incompatible_products = ["M-0001"]
         return result
 
-    monkeypatch.setattr(main, "export_knxproj", incompatible)
+    patch_app_global(monkeypatch, "export_knxproj", incompatible)
     return ids
 
 

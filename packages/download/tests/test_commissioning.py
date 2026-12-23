@@ -118,7 +118,9 @@ async def test_program_not_via_a_serial_number_devices_share(
     async def fake_serial(*args: object) -> None:
         calls.append("serial")
 
-    async def fake_programming_mode(xknx: XKNX, address: IndividualAddress) -> None:
+    async def fake_programming_mode(
+        xknx: XKNX, address: IndividualAddress, mask_check: object
+    ) -> None:
         calls.append(("programming_mode", address))
 
     monkeypatch.setattr(
@@ -185,7 +187,9 @@ async def test_a_device_in_programming_mode_gets_the_address_not_the_serial_numb
     async def fake_serial(*args: object) -> None:
         calls.append("serial")
 
-    async def fake_programming_mode(xknx: XKNX, address: IndividualAddress) -> None:
+    async def fake_programming_mode(
+        xknx: XKNX, address: IndividualAddress, mask_check: object
+    ) -> None:
         calls.append(("programming_mode", address))
 
     _in_programming_mode(monkeypatch, [IndividualAddress("15.15.255")])

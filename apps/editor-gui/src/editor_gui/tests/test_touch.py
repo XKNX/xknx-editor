@@ -15,6 +15,7 @@ from editor_gui.main import (
     compact_section,
     form_factor,
 )
+from editor_gui.tests.app_patch import patch_app_global
 from editor_gui.web.touch import SLOP, TouchGestures
 
 
@@ -302,8 +303,10 @@ def test_new_layout_forgets_the_remembered_usual_layout(
         "locale": "de",
     }
     saved: list[dict[str, Any]] = []
-    monkeypatch.setattr(main, "load_settings", lambda _name: dict(stored))
-    monkeypatch.setattr(main, "save_settings", lambda _name, data: saved.append(data))
+    patch_app_global(monkeypatch, "load_settings", lambda _name: dict(stored))
+    patch_app_global(
+        monkeypatch, "save_settings", lambda _name, data: saved.append(data)
+    )
     params = hello_imgui.DockingParams()
     _apply_new_layout_once(params)
     # The version is saved at the end of the app, with the new layout.

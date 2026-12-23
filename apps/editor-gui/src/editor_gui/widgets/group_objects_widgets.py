@@ -54,6 +54,8 @@ GroupLinkResolver = Callable[[int], list[GroupLink]]
 GroupAddressCatalog = Callable[[], list[tuple[int, str]]]
 # Paste a com-object's copied links onto a target: (target_db_id, [(ga_id, is_sending)], replace).
 PasteLinks = Callable[[int, list[tuple[int, bool]], bool], None]
+# Run a paste made of many edits as one.
+PasteWhole = Callable[[Callable[[], None]], None]
 
 
 @dataclass
@@ -250,6 +252,7 @@ class GroupObjectsTable:
         get_ga_range_tree: Callable[[], list[Any]] | None = None,
         on_navigate_ga: Callable[[int], None] | None = None,
         on_paste_links: PasteLinks | None = None,
+        paste_whole: PasteWhole = lambda paste: paste(),
         on_set_dpt: Callable[[Device, str, str | None], None] | None = None,
         on_set_priority: Callable[[Device, str, str | None], None] | None = None,
         on_set_description: Callable[[Device, str, str | None], None] | None = None,
@@ -283,6 +286,7 @@ class GroupObjectsTable:
         self._get_ga_range_tree = get_ga_range_tree
         self._on_navigate_ga = on_navigate_ga
         self._on_paste_links = on_paste_links
+        self._paste_whole = paste_whole
         # Edit the per-instance DatapointType ("Data Type") / Priority via a dropdown of the valid
         # values; ``None`` clears the override (inherit the application default).
         self._on_set_dpt = on_set_dpt
@@ -628,8 +632,18 @@ class GroupObjectsTable:
     def _paste_to_checked(self, device: Device, com_objects: list[ComObject]) -> None:
         """Map the clipboard onto the checked targets positionally (1st to 1st, 2nd to 2nd, …)."""
         targets = self._checked_targets(com_objects)
-        for target, copied in zip(targets, self._link_clipboard, strict=False):
-            self._apply(device, target, copied)
+
+        def paste() -> None:
+            for target, copied in zip(targets, self._link_clipboard, strict=False):
+                self._apply(device, target, copied)
+
+        self._paste_whole(paste)
+
+    def _paste_to_object(self, device: Device, com_object: ComObject) -> None:
+        """Paste the first copied object onto one object ("Paste" in its context menu)."""
+        self._paste_whole(
+            lambda: self._apply(device, com_object, self._link_clipboard[0])
+        )
 
     def _handle_copy_paste_shortcuts(
         self, device: Device, com_objects: list[ComObject], get_links: GroupLinkResolver
@@ -957,7 +971,7 @@ class GroupObjectsTable:
             False,
             bool(self._link_clipboard) and not other_project,
         )[0]:
-            self._apply(device, com_object, self._link_clipboard[0])
+            self._paste_to_object(device, com_object)
         if other_project and imgui.is_item_hovered(
             imgui.HoveredFlags_.allow_when_disabled
         ):

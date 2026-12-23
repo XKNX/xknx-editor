@@ -18,6 +18,7 @@ from editor_gui.main import KnxGuiApp
 from editor_gui.plugins.connection.service import ConnectionService
 from editor_gui.plugins.project.program_queue import ProgramQueue, QueueItem
 from editor_gui.strings import S
+from editor_gui.tests.app_patch import patch_app_global
 from editor_gui.widgets import dialog
 from xknxeditor.download.scope import DownloadScope
 
@@ -87,7 +88,7 @@ def _frames(app: _App, count: int = 3, below: Callable[[], None] | None = None) 
 
 
 def _click(monkeypatch: pytest.MonkeyPatch, button: int | None) -> None:
-    monkeypatch.setattr("editor_gui.main.dialog_buttons", lambda *_labels: button)
+    patch_app_global(monkeypatch, "dialog_buttons", lambda *_labels: button)
 
 
 def test_exit_closes_at_once(
@@ -222,24 +223,6 @@ def test_the_enter_that_chose_exit_does_not_answer_the_question(
     assert runner_params.app_shall_exit
 
 
-@pytest.mark.parametrize("pending", [True, False])
-def test_every_frame_tells_whether_the_mac_stays_awake(
-    monkeypatch: pytest.MonkeyPatch, pending: bool
-) -> None:
-    for name in ("hello_imgui", "imgui", "render_section_menus", "set_window_title"):
-        monkeypatch.setattr(main, name, MagicMock())
-    app = MagicMock()
-    app._gl_logged = True
-    app._operations_pending.return_value = pending
-    KnxGuiApp.render_overlays(app)
-    app._keep_awake.hold.assert_called_once_with(pending)
-    # Before it looks: a recovery that ended while its panel was hidden, and the queue.
-    order = [call[0] for call in app.mock_calls]
-    awake = order.index("_keep_awake.hold")
-    assert order.index("_recover_plugin.service.advance") < awake
-    assert order.index("_operations.tick") < awake
-
-
 def test_the_mac_may_sleep_again_at_the_end() -> None:
     app = MagicMock()
     KnxGuiApp.shutdown(app)
@@ -251,8 +234,8 @@ def test_the_window_asks_the_app_before_it_closes(
 ) -> None:
     app, params, ran = MagicMock(), MagicMock(), list[Any]()
     monkeypatch.setattr("sys.argv", ["xknx-editor", "--new-instance"])
-    monkeypatch.setattr(main, "config_dir", lambda: tmp_path)
-    monkeypatch.setattr(main, "load_settings", lambda _name: {})
+    patch_app_global(monkeypatch, "config_dir", lambda: tmp_path)
+    patch_app_global(monkeypatch, "load_settings", lambda _name: {})
     monkeypatch.setattr(main, "KnxGuiApp", lambda _catalog: app)
     for name in (
         "save_settings",

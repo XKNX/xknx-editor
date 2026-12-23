@@ -15,6 +15,7 @@ import datetime
 import hashlib
 import io
 import ipaddress
+import itertools
 import re
 import secrets
 import sqlite3
@@ -187,6 +188,7 @@ from xknxeditor.proj.core.ga_security import (
     group_address_security,
     is_secured,
     linked_devices,
+    modes_changed_by_move,
     project_security,
     secure_commissioned,
     secured_group_addresses,
@@ -285,6 +287,7 @@ from xknxeditor.proj.models import Event as EventModel
 _CENTRAL_GA_MIN_DEVICES = 4
 # The key of free access (no access protection).
 _FREE_ACCESS_KEY = 0xFFFFFFFF
+_BACKBONE_KEY_NEEDS_PASSWORD = "a backbone key is stored with the project password"
 # The KNXnet/IP routing multicast address a backbone has unless it sets another.
 DEFAULT_MULTICAST_ADDRESS = "224.0.23.12"
 
@@ -1065,12 +1068,23 @@ class GroupAddressSecurityError(ValueError):
     """A link or Security mode would put a device that is not commissioned securely on a
     secured group address, or a group object that requires security on one in the clear.
     ``mode`` is the refused Security mode ("On" or "Off"), ``by_group`` whether a group forces it
-    on the address."""
+    on the address; ``group_address_id`` and ``device_id`` are the (first) group address and
+    device it is refused for, where known."""
 
-    def __init__(self, message: str, *, mode: str = "On", by_group: bool = False):
+    def __init__(
+        self,
+        message: str,
+        *,
+        mode: str = "On",
+        by_group: bool = False,
+        group_address_id: int | None = None,
+        device_id: int | None = None,
+    ):
         super().__init__(message)
         self.mode = mode
         self.by_group = by_group
+        self.group_address_id = group_address_id
+        self.device_id = device_id
 
 
 class ReservedGroupAddressError(ValueError):
@@ -2232,8 +2246,8 @@ class ProjectService:
         state.store.append(event)
         return event
 
-    @staticmethod
     def _check_import_security(
+        self,
         state: _Open,
         event: ImportGroupAddresses,
         requires_security: Callable[[int], bool] | None,
@@ -2260,29 +2274,75 @@ class ProjectService:
             }
         finally:
             session.rollback()
-        linked = linked_devices(session)
-        commissioned = commissioned_devices(session)
-        for ga_id, mode in changed.items():
-            if mode == "On" and not linked.get(ga_id, set()) <= commissioned:
-                raise GroupAddressSecurityError(
-                    "a secured group address can only be linked to devices commissioned securely",
-                    by_group=ga_id in by_group,
+        self._check_modes(session, changed, requires_security, by_group)
+
+    @staticmethod
+    def _check_modes(
+        session: Session,
+        modes: Mapping[int, str | None],
+        requires_security: Callable[[int], bool] | None,
+        by_group: Collection[int],
+    ) -> None:
+        """Refuse (``GroupAddressSecurityError``) a step after which the Security ``modes`` count
+        for group addresses (by id; ``by_group``: those a group forces it on) when a device linked
+        to one with ``On`` is not commissioned securely, or a group object linked to one with
+        ``Off`` requires security (``requires_security(com object id)``)."""
+        secure: dict[int, bool] = {}
+
+        def is_secure(device_id: int) -> bool:
+            if device_id not in secure:
+                device = session.get(Device, device_id)
+                secure[device_id] = device is None or secure_commissioned(device)
+            return secure[device_id]
+
+        checked = [
+            ga_id
+            for ga_id, mode in modes.items()
+            if mode == "On" or (mode == "Off" and requires_security is not None)
+        ]
+        # In portions: SQLite takes a limited number of values in a statement.
+        for ids in itertools.batched(checked, 10_000, strict=False):
+            for ga_id, com_object_id, device_id in (
+                session.query(
+                    ComObjectLink.group_address_id,
+                    ComObjectLink.com_object_id,
+                    ComObject.device_id,
                 )
-            if (
-                mode == "Off"
-                and requires_security is not None
-                and any(
-                    requires_security(com_object_id)
-                    for (com_object_id,) in session.query(
-                        ComObjectLink.com_object_id
-                    ).filter_by(group_address_id=ga_id)
-                )
+                .join(ComObject, ComObject.id == ComObjectLink.com_object_id)
+                .filter(ComObjectLink.group_address_id.in_(ids))
+                .order_by(ComObjectLink.id)
             ):
+                if modes[ga_id] == "On":
+                    if is_secure(device_id):
+                        continue
+                    message = "a secured group address can only be linked to devices commissioned securely"
+                elif requires_security is not None and requires_security(com_object_id):
+                    message = "a group object on the group address requires secure communication"
+                else:
+                    continue
                 raise GroupAddressSecurityError(
-                    "a group object on the group address requires secure communication",
-                    mode="Off",
+                    message,
+                    mode=modes[ga_id] or "On",
                     by_group=ga_id in by_group,
+                    group_address_id=ga_id,
+                    device_id=device_id,
                 )
+
+    def _check_new_place(
+        self,
+        state: _Open,
+        moving: GroupAddress | GroupRange,
+        place: GroupRange | None,
+        requires_security: Callable[[int], bool] | None,
+    ) -> None:
+        """Refuse putting a group address, or a group with all below it, into the group ``place``
+        (None: to the top) when the Security that counts there is one the linked devices cannot
+        take, as :meth:`set_group_range_security` does. Only what the step changes counts, and
+        undoing or redoing one is never refused."""
+        changed = modes_changed_by_move(moving, place)
+        if changed:
+            by_group = changed if forcing_range(place) is not None else ()
+            self._check_modes(state.session, changed, requires_security, by_group)
 
     def link_com_object(
         self,
@@ -3765,8 +3825,9 @@ class ProjectService:
 
     def set_backbone_security(self, project_id: str, mode: str | None) -> None:
         """Set the installation's KNX IP Secure routing (``"On"``/``"Off"``/``None`` = Auto). On
-        gives it a backbone key when it has none (see :meth:`ensure_backbone_key`). Stored directly:
-        devices may hold the key. It changes the project's "Last Modified"."""
+        gives it a backbone key when it has none (see :meth:`ensure_backbone_key`), so without a
+        project password it is refused. Stored directly: devices may hold the key. It changes the
+        project's "Last Modified"."""
         if mode not in (None, "Auto", "On", "Off"):
             raise ValueError(f"Unknown backbone security {mode!r}")
         state = self._state(project_id)
@@ -3774,6 +3835,12 @@ class ProjectService:
         if installation is None:
             raise KeyError("The project has no installation")
         attributes = dict(installation.extra_attributes or {})
+        if (
+            mode == "On"
+            and state.cipher is None
+            and not attributes.get("IPRoutingBackboneKey")
+        ):
+            raise ProjectPasswordRequired(_BACKBONE_KEY_NEEDS_PASSWORD)
         if mode in (None, "Auto"):
             attributes.pop("IPRoutingBackboneSecurity", None)
         else:
@@ -3798,9 +3865,7 @@ class ProjectService:
         if attributes.get("IPRoutingBackboneSecurity") == "Off":
             return False
         if state.cipher is None:
-            raise ProjectPasswordRequired(
-                "a backbone key is stored with the project password"
-            )
+            raise ProjectPasswordRequired(_BACKBONE_KEY_NEEDS_PASSWORD)
         attributes["IPRoutingBackboneKey"] = state.cipher.seal(
             base64.b64encode(secrets.token_bytes(16)).decode("ascii")
         )
@@ -5026,13 +5091,19 @@ class ProjectService:
         )
 
     def set_group_address_address(
-        self, project_id: str, group_address_id: int, new_address: int
+        self,
+        project_id: str,
+        group_address_id: int,
+        new_address: int,
+        *,
+        requires_security: Callable[[int], bool] | None = None,
     ) -> None:
         """Renumber a group address to ``new_address``, moving it (and its com-object links) under
         the range chain for the new address. Mirrors ETS's "change address": links are preserved
         because they reference the group address by id. Raises ``ValueError`` if the group address
         is unknown, ``new_address`` is outside the valid 1..65535 range, or another group address in
-        the same installation already uses it.
+        the same installation already uses it, and ``GroupAddressSecurityError`` when its devices
+        cannot take the Security of its new groups (see :meth:`move_group_address`).
         """
         state = self._state(project_id)
         ga = state.session.get(GroupAddress, group_address_id)
@@ -5066,14 +5137,40 @@ class ProjectService:
             if style is GroupAddressStyle.FREE
             else ranges_for(new_address, style, self.range_names())
         )
+        stored = self._stored_levels(state, installation_id, levels)
+        if stored:
+            place = self._last_range(state.session, installation_id, stored)
+            self._check_new_place(state, ga, place, requires_security)
         state.store.append(
             SetGroupAddressAddress(
                 group_address_id=group_address_id,
                 installation_id=installation_id,
                 address=new_address,
-                levels=self._stored_levels(state, installation_id, levels),
+                levels=stored,
             )
         )
+
+    @staticmethod
+    def _last_range(
+        session: Session, installation_id: int, levels: Iterable[Sequence[Any]]
+    ) -> GroupRange | None:
+        """The last group range of the chain ``levels`` (see :meth:`_stored_levels`) that the
+        project has; those a step would make below it leave its Security as it is."""
+        found: GroupRange | None = None
+        for start, *_ in levels:
+            child = (
+                session.query(GroupRange)
+                .filter_by(
+                    installation_id=installation_id,
+                    parent_id=None if found is None else found.id,
+                    range_start=start,
+                )
+                .first()
+            )
+            if child is None:
+                break
+            found = child
+        return found
 
     def set_device_name(self, project_id: str, device_id: int, name: str) -> None:
         self._state(project_id).store.append(
@@ -5218,7 +5315,12 @@ class ProjectService:
         )
 
     def move_group_range(
-        self, project_id: str, range_id: int, main_group_id: int | None
+        self,
+        project_id: str,
+        range_id: int,
+        main_group_id: int | None,
+        *,
+        requires_security: Callable[[int], bool] | None = None,
     ) -> None:
         """Put a middle group below another main group (three-level style), with its group
         addresses: it keeps its number when that is free there, else it gets the lowest free
@@ -5227,11 +5329,12 @@ class ProjectService:
         (see :meth:`_move_free_range`). Undoable.
 
         Raises ``ValueError`` when it is no middle group, the target no main group, no middle
-        group is free there or a group address it moves to is taken; ``KeyError`` for an unknown
-        range."""
+        group is free there or a group address it moves to is taken, ``GroupAddressSecurityError``
+        when the devices of a group address in it cannot take the Security there (see
+        :meth:`move_group_address`); ``KeyError`` for an unknown range."""
         state = self._state(project_id)
         if self._style(state) is GroupAddressStyle.FREE:
-            self._move_free_range(state, range_id, main_group_id)
+            self._move_free_range(state, range_id, main_group_id, requires_security)
             return
         group_range = state.session.get(GroupRange, range_id)
         target = (
@@ -5258,6 +5361,7 @@ class ProjectService:
         start = (target.range_start & ~0x7FF) | (free[0] << 8)
         offset = start - old_start
         self._check_moved_addresses(state, group_range, offset)
+        self._check_new_place(state, group_range, target, requires_security)
         state.store.append(
             MoveGroupRange(
                 range_id=range_id,
@@ -5268,7 +5372,11 @@ class ProjectService:
         )
 
     def _move_free_range(
-        self, state: _Open, range_id: int, parent_id: int | None
+        self,
+        state: _Open,
+        range_id: int,
+        parent_id: int | None,
+        requires_security: Callable[[int], bool] | None,
     ) -> None:
         """Put a Free style range into the range ``parent_id`` (None: to the top), with the
         ranges and group addresses in it: it keeps its addresses when they fit there (within
@@ -5319,6 +5427,7 @@ class ProjectService:
             raise ValueError("the group range does not fit there")
         offset = start - old_start
         self._check_moved_addresses(state, group_range, offset)
+        self._check_new_place(state, group_range, parent, requires_security)
         state.store.append(
             MoveGroupRange(
                 range_id=range_id,
@@ -5358,15 +5467,23 @@ class ProjectService:
             raise ValueError("a group address it moves to is taken")
 
     def move_group_address(
-        self, project_id: str, group_address_id: int, range_id: int
+        self,
+        project_id: str,
+        group_address_id: int,
+        range_id: int,
+        *,
+        requires_security: Callable[[int], bool] | None = None,
     ) -> None:
         """Put a group address into another group (a middle group, or a main group in the
         two-level style): it keeps its number within the group when that is free there (0/0/0
         never is), else it gets the lowest free one; its links move with it. In the Free style it
         goes into any range and keeps its address when the range spans it. Undoable.
 
-        Raises ``ValueError`` when the group holds no group addresses or has none free;
-        ``KeyError`` for an unknown group address or range."""
+        Raises ``ValueError`` when the group holds no group addresses or has none free,
+        ``GroupAddressSecurityError`` when it would be secured there (Security ``On``) while a
+        linked device is not commissioned securely, or put in the clear (``Off``) with a group
+        object on it that requires security (``requires_security(com object id)``); ``KeyError``
+        for an unknown group address or range."""
         state = self._state(project_id)
         ga = state.session.get(GroupAddress, group_address_id)
         target = state.session.get(GroupRange, range_id)
@@ -5374,7 +5491,7 @@ class ProjectService:
             raise KeyError(f"No group address {group_address_id} or range {range_id}")
         style = self._style(state)
         if style is GroupAddressStyle.FREE:
-            self._move_free_group_address(state, ga, target)
+            self._move_free_group_address(state, ga, target, requires_security)
             return
         holds = (
             style is GroupAddressStyle.THREE_LEVEL and target.parent is not None
@@ -5408,6 +5525,7 @@ class ProjectService:
         address = next((a for a in candidates if a not in used), None)
         if address is None:
             raise ValueError("the group has no free group address")
+        self._check_new_place(state, ga, target, requires_security)
         state.store.append(
             SetGroupAddressAddress(
                 group_address_id=ga.id,
@@ -5418,7 +5536,11 @@ class ProjectService:
         )
 
     def _move_free_group_address(
-        self, state: _Open, ga: GroupAddress, target: GroupRange
+        self,
+        state: _Open,
+        ga: GroupAddress,
+        target: GroupRange,
+        requires_security: Callable[[int], bool] | None,
     ) -> None:
         """A group address into the Free style range ``target``: at its address when the range
         spans it, else at the range's lowest free one."""
@@ -5440,6 +5562,7 @@ class ProjectService:
         address = next((a for a in candidates if a not in used), None)
         if address is None:
             raise ValueError("the group has no free group address")
+        self._check_new_place(state, ga, target, requires_security)
         state.store.append(
             SetGroupAddressAddress(
                 group_address_id=ga.id,

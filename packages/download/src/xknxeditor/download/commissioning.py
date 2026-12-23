@@ -78,6 +78,7 @@ if TYPE_CHECKING:
     from xknxeditor.prod import MasterData
 
     from .data_secure import DeviceSecurity
+    from .mask_check import DeviceMaskCheck
     from .programmer import DeviceProgrammer
     from .resources import MaskResources
 
@@ -100,6 +101,8 @@ _PROGRAMMING_MODE_POLL_S = 1.0
 _PID_SERIAL_NUMBER = 11
 # BCU 1 masks (001xh) have no interface objects to read the serial number from.
 _BCU1_MASK = 0x0010
+# The masks of System B, on each medium (MV-07B0, MV-17B0, …).
+_SYSTEM_B_SUFFIX = "7B0"
 
 # Programming mode in memory: prog_mode is bit 0, p_parity bit 7 inverts with every change.
 _PROG_MODE_BIT = 0x01
@@ -116,6 +119,7 @@ async def program_individual_address(
     ip_system_broadcast: bool = False,
     serial_number_known: bool = False,
     confirm_serial_number: ConfirmSerialNumber | None = None,
+    mask_check: DeviceMaskCheck | None = None,
 ) -> bytes | None:
     """Program ``individual_address`` into a device. Returns the serial number read from the
     device in programming mode (to record it, also over another one stored for the device),
@@ -132,6 +136,10 @@ async def program_individual_address(
     :func:`distinct_serial_number`), nor one while a device is in programming mode (see
     :func:`_serial_number_unless_programming_mode`, with ``serial_number_known`` and
     ``confirm_serial_number``).
+
+    ``mask_check`` refuses a device of another type than the application's before its address
+    is written, where the device can be asked (see :func:`_refuse_other_type`); a KNX RF or
+    KNX IP device is only reached once it has its domain address.
     """
     address = IndividualAddress(individual_address)
     serial_number = distinct_serial_number(serial_number)
@@ -169,12 +177,82 @@ async def program_individual_address(
                 xknx, address, domain_address, serial_number, security, path
             )
         elif serial_number is not None:
+            if mask_check is not None and not mask_check.any_device:
+                current = await nm_individual_address_serial_number_read(
+                    xknx, serial_number
+                )
+                if current is not None:
+                    await _refuse_other_type(xknx, address, current, mask_check)
             await nm_individual_address_serial_number_write(
                 xknx, serial_number, address
             )
         else:
-            return await _write_address_via_programming_mode(xknx, address)
+            return await _write_address_via_programming_mode(xknx, address, mask_check)
     return None
+
+
+def _same_line(first: IndividualAddress, second: IndividualAddress) -> bool:
+    return (first.area, first.main) == (second.area, second.main)
+
+
+async def _refuse_other_type(
+    xknx: XKNX,
+    address: IndividualAddress,
+    current: IndividualAddress,
+    mask_check: DeviceMaskCheck,
+) -> None:
+    """Refuse the device that is about to get ``address`` when it is of another type than the
+    application's (:class:`.mask_check.IncompatibleMaskVersion`), asked at its ``current``
+    address. When it cannot be asked it gets the address; the download then reads its mask
+    before it writes anything else.
+
+    The device is on the line of ``address``. Couplers route by the address, so one with an
+    address of another line is only reached from the same line.
+    """
+    if mask_check.any_device:
+        return
+    here = _same_line(xknx.current_address, address)
+    if not _same_line(current, DEFAULT_INDIVIDUAL_ADDRESS):
+        if here or _same_line(current, address):
+            descriptor = await _plain_descriptor(xknx, current)
+            if descriptor is not None and mask_check.refuses(descriptor):
+                raise mask_check.error(descriptor)
+        return
+    # All new devices have the same address and answer together. One that does not answer
+    # connectionless would go unnoticed among them, which only System B applications rule out.
+    if not here or not mask_check.expected.endswith(_SYSTEM_B_SUFFIX):
+        return
+    answers: list[int] = []
+    with contextlib.suppress(ManagementConnectionError):
+        async with xknx.management.connectionless(current, rate_limit=0) as devices:
+            await devices.send(apci.DeviceDescriptorRead(descriptor=0))
+            async with contextlib.aclosing(
+                devices.receive(
+                    apci.DeviceDescriptorResponse, timeout=_PROGRAMMING_MODE_POLL_S
+                )
+            ) as telegrams:
+                async for telegram in telegrams:
+                    if not mask_check.refuses(telegram.payload.value):
+                        return
+                    answers.append(telegram.payload.value)
+    if answers:
+        raise mask_check.error(answers[0])
+
+
+async def _plain_descriptor(xknx: XKNX, address: IndividualAddress) -> int | None:
+    """The device descriptor of the device at ``address``, read in the clear; None when it
+    cannot be read."""
+    from .errors import DownloadError
+    from .programmer import DeviceProgrammer
+    from .session import management_session
+
+    manager = management_session(xknx, address, None)
+    try:
+        return await DeviceProgrammer(await manager.open()).read_device_descriptor()
+    except (ManagementConnectionError, DownloadError):
+        return None
+    finally:
+        await manager.close()
 
 
 def _rf_domain(domain_address: bytes | None) -> bool:
@@ -470,7 +548,7 @@ async def _ip_addresses(
 
 
 async def _write_address_via_programming_mode(
-    xknx: XKNX, address: IndividualAddress
+    xknx: XKNX, address: IndividualAddress, mask_check: DeviceMaskCheck | None = None
 ) -> bytes | None:
     """Write ``address`` to the single device in programming mode, without restarting it, and
     return its serial number (None when it cannot be read).
@@ -482,11 +560,13 @@ async def _write_address_via_programming_mode(
     download's first point-to-point connect ("No ACK received"). The address is
     therefore written directly and the device is left running. Occupancy is not
     re-checked here: commissioning only runs when no device already answers at
-    ``address``.
+    ``address``. ``mask_check`` refuses a device of another type before.
     """
     devices = await nm_individual_address_read(xknx, raise_if_multiple=True)
     if not devices:
         raise ManagementConnectionError("No device in programming mode detected.")
+    if mask_check is not None:
+        await _refuse_other_type(xknx, address, devices[0], mask_check)
 
     await xknx.management.broadcast.send(
         payload=apci.IndividualAddressWrite(address=address),

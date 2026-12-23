@@ -5,7 +5,9 @@ its own: a refused download of several items is repeated per item."""
 from __future__ import annotations
 
 import io
+import threading
 import urllib.error
+from types import SimpleNamespace
 from typing import Any
 
 import pytest
@@ -15,7 +17,9 @@ from editor_gui.plugins.catalog.online_catalog import (
     OnlineCatalogError,
     OnlineCatalogHTTPError,
 )
+from editor_gui.plugins.catalog.plugin import CatalogPlugin
 from editor_gui.plugins.catalog.service import CatalogService
+from xknxeditor.prod.errors import ArchiveError
 
 _POWER_SUPPLY = "M-0083_H-83-1_HP_CI-STV.2D0640.2E02-1"
 
@@ -156,3 +160,52 @@ def test_items_already_in_the_catalog_are_no_failure() -> None:
     assert (
         service.download_online_products([_POWER_SUPPLY, "CI-BOGUS", "CI-ROUTER"]) == []
     )
+
+
+def test_an_unreadable_archive_does_not_stop_the_others() -> None:
+    client = _Client()
+    service = _service(client)
+    store = service._import_knxprod_bytes
+
+    def _import(data: bytes) -> list[str]:
+        if data == b"CI-BROKEN":
+            raise ArchiveError("Invalid ZIP archive")
+        return store(data)
+
+    service._import_knxprod_bytes = _import
+    failed: list[tuple[str, str]] = []
+    added = service.download_online_products(
+        [_POWER_SUPPLY, "CI-BROKEN", "CI-DALI"],
+        on_failure=lambda item, exc: failed.append((item, str(exc))),
+    )
+    assert added == [f"version of {_POWER_SUPPLY}", "version of CI-DALI"]
+    assert failed == [("CI-BROKEN", "Invalid ZIP archive")]
+    with pytest.raises(ArchiveError):
+        service.download_online_products(["CI-BROKEN"])
+
+
+def test_fetching_missing_applications_logs_the_product_that_failed() -> None:
+    router = "M-0083_H-136_HP-0139_CI-SCN-1"
+    client = _Flaky({router}, OnlineCatalogError("DownloadProduct: timed out"))
+    catalog = _service(client)
+    catalog._io_lock = threading.RLock()
+    catalog.online_catalog_items = lambda _mid: [
+        SimpleNamespace(id=i, downloadable=True) for i in (router, _POWER_SUPPLY)
+    ]
+    errors: list[dict[str, Any]] = []
+    plugin: Any = CatalogPlugin.__new__(CatalogPlugin)
+    plugin._api = SimpleNamespace(
+        catalog=catalog,
+        project=SimpleNamespace(
+            missing_program_refs=lambda: [router, _POWER_SUPPLY],
+            refresh_catalog_resolution=lambda **_: None,
+        ),
+    )
+    plugin._log = SimpleNamespace(
+        debug=lambda *_, **__: None,
+        info=lambda *_, **__: None,
+        warning=lambda *_, **__: None,
+        error=lambda _message, **fields: errors.append(fields),
+    )
+    plugin._fetch_missing_apps()
+    assert errors == [{"item": router, "error": "DownloadProduct: timed out"}]

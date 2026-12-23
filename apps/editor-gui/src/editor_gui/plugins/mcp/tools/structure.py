@@ -182,11 +182,12 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         Paste Configuration in the device tree. The names, descriptions, priorities and datapoint
         types of the target's group objects stay as they are. Identify the source by
         ``source_node_id`` OR ``source_device_address`` (an individual address like "1.0.30"),
-        the targets by ``target_node_ids`` and/or ``target_device_addresses``. Each target is one
-        undo step. Returns {items, count}; each item has {node_id, ok, parameters_changed,
-        links_mapped, flags_refused}, ok false for a target with another application;
-        flags_refused names the group objects that do not take all their flags (e.g. because a
-        plug-in decides on them)."""
+        the targets by ``target_node_ids`` and/or ``target_device_addresses``. All targets are
+        one undo step; when one refuses it (e.g. a device being programmed), none is changed.
+        Returns {items, count}; each item has {node_id, ok, parameters_changed, links_mapped,
+        flags_refused}, ok false for a target with another application; flags_refused names the
+        group objects that do not take all their flags (e.g. because a plug-in decides on
+        them), which does not keep the rest back."""
         require_project(ctx)
         if not target_node_ids and not target_device_addresses:
             raise ToolError("pass at least one target node id or device address")
@@ -210,25 +211,26 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 ),
             ]
             results: list[dict[str, Any]] = []
-            for target in targets:
-                refused: list[str] = []
-                ok, params, links = project.paste_device_config(
-                    target,
-                    clip,
-                    include_params=include_parameters,
-                    include_links=include_links,
-                    include_objects=include_object_flags,
-                    refused=refused,
-                )
-                results.append(
-                    {
-                        "node_id": target,
-                        "ok": ok,
-                        "parameters_changed": params,
-                        "links_mapped": links,
-                        "flags_refused": refused,
-                    }
-                )
+            with project.one_undo_step(PROJECT_S.HISTORY_EV_PASTED_CONFIG, atomic=True):
+                for target in targets:
+                    refused: list[str] = []
+                    ok, params, links = project.paste_device_config(
+                        target,
+                        clip,
+                        include_params=include_parameters,
+                        include_links=include_links,
+                        include_objects=include_object_flags,
+                        refused=refused,
+                    )
+                    results.append(
+                        {
+                            "node_id": target,
+                            "ok": ok,
+                            "parameters_changed": params,
+                            "links_mapped": links,
+                            "flags_refused": refused,
+                        }
+                    )
             return results
 
         rows = ctx.run_locked(_paste)

@@ -18,6 +18,7 @@ from imgui_bundle import hello_imgui, imgui
 from editor_gui import draw_guard, main, web
 from editor_gui.log_file import set_session_log
 from editor_gui.plugins.logger.service import LogRecord, LogService
+from editor_gui.tests.app_patch import patch_app_global
 from editor_gui.widgets.toasts import log_toast
 from xknxeditor.proj import ProjectWriteError, WriteProblem
 
@@ -271,9 +272,9 @@ def start_desktop(
     app.protect_drawing = lambda params: protect_drawing(app, params)
     monkeypatch.setattr(sys, "argv", ["editor"])
     monkeypatch.setattr(main, "KnxGuiApp", lambda _catalog: app)
-    monkeypatch.setattr(main, "config_dir", lambda: tmp_path)
-    monkeypatch.setattr(main, "load_settings", lambda _name: {})
-    monkeypatch.setattr(main, "save_settings", lambda *_: None)
+    patch_app_global(monkeypatch, "config_dir", lambda: tmp_path)
+    patch_app_global(monkeypatch, "load_settings", lambda _name: {})
+    patch_app_global(monkeypatch, "save_settings", lambda *_: None)
     for name in ("set_locale", "set_product_language", "move_product_cache"):
         monkeypatch.setattr(main, name, lambda _value: None)
     monkeypatch.setattr(main, "_detect_locale", lambda: "en")
