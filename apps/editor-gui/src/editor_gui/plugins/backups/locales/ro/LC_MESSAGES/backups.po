@@ -193,6 +193,9 @@ msgstr "Proiectul {name} nu a putut fi deschis: {error}"
 msgid "The project file {name} no longer exists."
 msgstr "Fișierul de proiect {name} nu mai există."
 
+msgid "The project file {name} was replaced while it was copied. Try again."
+msgstr "Fișierul de proiect {name} a fost înlocuit în timpul copierii. Încercați din nou."
+
 msgid "Its newest backup is from {created}. Restore the project from it? A file that is there now is kept under another name."
 msgstr "Cea mai nouă copie de rezervă a lui este din {created}. Restaurați proiectul din ea? Un fișier aflat acum acolo se păstrează sub alt nume."
 

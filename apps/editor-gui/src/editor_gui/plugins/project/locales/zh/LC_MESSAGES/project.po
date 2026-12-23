@@ -3375,6 +3375,10 @@ msgstr "设置Plugin"
 msgid "The change removed these group address links:"
 msgstr "此更改移除了以下组地址链接："
 
+msgid "The change removed {count} group address link. Undo brings it back."
+msgid_plural "The change removed {count} group address links. Undo brings them back."
+msgstr[0] "此更改移除了 {count} 个组地址链接。“撤消”可将其恢复。"
+
 msgid "Import Plugin Configuration…"
 msgstr "导入Plugin配置…"
 

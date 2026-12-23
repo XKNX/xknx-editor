@@ -75,6 +75,22 @@ class ConnectionStrings:
         )
 
     @property
+    def STARTUP_QUESTION_TITLE(self) -> str:
+        return _("Connect to the KNX Bus at Startup?")
+
+    @property
+    def STARTUP_QUESTION_TEXT(self) -> str:
+        return _(
+            "The editor can look for KNX interfaces and connect to one, now and at every start. "
+            "Otherwise it connects only when you choose. You can change both answers later in "
+            "the settings."
+        )
+
+    @property
+    def BTN_DONT_CONNECT(self) -> str:
+        return _("Don't Connect")
+
+    @property
     def SETTING_PROTECTED_GAS(self) -> str:
         return _("Protected Group Addresses")
 

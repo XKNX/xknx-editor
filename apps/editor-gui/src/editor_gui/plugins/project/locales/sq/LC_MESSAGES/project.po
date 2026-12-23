@@ -3433,6 +3433,11 @@ msgstr "Konfiguro plugin-in"
 msgid "The change removed these group address links:"
 msgstr "Ndryshimi hoqi këto lidhje të adresave të grupeve:"
 
+msgid "The change removed {count} group address link. Undo brings it back."
+msgid_plural "The change removed {count} group address links. Undo brings them back."
+msgstr[0] "Ndryshimi hoqi {count} lidhje të adresës së grupit. Zhbëj e rikthen."
+msgstr[1] "Ndryshimi hoqi {count} lidhje të adresave të grupeve. Zhbëj i rikthen."
+
 msgid "Import Plugin Configuration…"
 msgstr "Importo konfigurimin e plugin-it…"
 

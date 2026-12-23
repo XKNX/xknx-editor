@@ -3433,6 +3433,11 @@ msgstr "Konfigurer Plugin"
 msgid "The change removed these group address links:"
 msgstr "Ændringen fjernede disse gruppeadresseforbindelser:"
 
+msgid "The change removed {count} group address link. Undo brings it back."
+msgid_plural "The change removed {count} group address links. Undo brings them back."
+msgstr[0] "Ændringen fjernede {count} gruppeadresseforbindelse. Fortryd gendanner den."
+msgstr[1] "Ændringen fjernede {count} gruppeadresseforbindelser. Fortryd gendanner dem."
+
 msgid "Import Plugin Configuration…"
 msgstr "Importer Plugin-konfiguration…"
 

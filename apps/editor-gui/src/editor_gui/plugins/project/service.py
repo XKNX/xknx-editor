@@ -417,6 +417,14 @@ def _without_objects_of(
 
 
 @dataclass(frozen=True)
+class RemovedLink:
+    """A group address link a parameter change removed with its group object, as shown."""
+
+    group_object: str  # as the history names it, e.g. "1.1.5 #1 Step"
+    group_address: str  # e.g. "0/0/1 Light"
+
+
+@dataclass(frozen=True)
 class ChannelEdit[PrimaryResult]:
     """What "Apply Changes to All Channels" did, besides the edit of the parameter itself."""
 
@@ -1259,6 +1267,8 @@ class ProjectService(
         self._listeners: dict[str, list[Callable[..., Any]]] = {}
         # Messages about the local copy of a project on a network drive: (level, text).
         self._notices: list[tuple[str, str]] = []
+        # Where the running edit collects the links it removes (see collect_removed_links).
+        self._removed_links_seen: list[RemovedLink] | None = None
         # What became of the local copy of the project closed last; None without one.
         self.last_write_back: WriteBack | None = None
         self._app_cache: dict[str, Application] = {}
@@ -1849,6 +1859,15 @@ class ProjectService(
             own is not None and _same_file(path, own)
             for own in (self._path, self._working_path)
         )
+
+    def copy_to(self, dest: Path) -> None:
+        """Write the open project as it is now to the new file ``dest``, also when its own file is
+        not in its place any more (raises ``sqlite3.Error`` when that fails). Called where the
+        project may be read."""
+        if self._pid is None:
+            raise ValueError("no project is open")
+        with self._io_lock:
+            self._svc.copy_to(self._pid, dest)
 
     @property
     def read_only_notice(self) -> str | None:
@@ -4119,8 +4138,10 @@ class ProjectService(
         """A user edit of one parameter; raises ``ValueError`` when it is rejected."""
         if self._pid is None or self._edit_blocked(device.node_id):
             return
-        self._submit_input(device, param_id, value)
-        self._retry_rejected_inputs(device.node_id)
+        # One undo takes back the edit together with the inputs accepted because of it.
+        with self.one_undo_step(structural=False):
+            self._submit_input(device, param_id, value)
+            self._retry_rejected_inputs(device.node_id)
 
     def _submit_input(self, device: Device, param_id: str, value: str) -> None:
         """Make a user edit of one parameter, or keep its input for the red field when it is
@@ -4471,6 +4492,7 @@ class ProjectService(
         if target is not None:
             device.last_lost_links = self._removed_links(device, target)
         step()
+        self._report_removed_links(device)
         self._forget_replaced_inputs(device, changes)
         # Rebuild the device so that subsequent reads of ``parameter_instance_refs`` and
         # ``module_instances`` reflect the just-committed state. Without this, panels that
@@ -4505,6 +4527,40 @@ class ProjectService(
                     }
                 )
         return lost
+
+    @contextlib.contextmanager
+    def collect_removed_links(self) -> Generator[list[RemovedLink]]:
+        """Collect the group address links that the parameter changes made inside remove, of all
+        devices together. After an exception the list says nothing about the project: an atomic
+        edit has taken its changes back."""
+        outer, collected = self._removed_links_seen, list[RemovedLink]()
+        self._removed_links_seen = collected
+        try:
+            yield collected
+        finally:
+            self._removed_links_seen = outer
+
+    def _report_removed_links(self, device: Device) -> None:
+        """Log the links the change just stored removed, and add them to those collected."""
+        if not device.last_lost_links:
+            return
+        objects = {co.id: co for co in device.com_objects}
+        removed: list[RemovedLink] = []
+        for link in device.last_lost_links:
+            group = self.get_group_address(link["group_address_id"])
+            removed.append(
+                RemovedLink(
+                    _object_history_target(device, objects[link["com_object_ref_id"]]),
+                    f"{group.address} {group.name}".strip() if group else "?",
+                )
+            )
+        self._log.info(
+            "parameter change removed links",
+            device=device.node_id,
+            links=[f"{link.group_object}: {link.group_address}" for link in removed],
+        )
+        if self._removed_links_seen is not None:
+            self._removed_links_seen.extend(removed)
 
     def _log_param_tree(self, device: Device, param_id: str) -> None:
         """Debug: dump the (pruned) parameter tree the device now renders — total parameter count and

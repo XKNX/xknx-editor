@@ -1,0 +1,282 @@
+import platform
+import tempfile
+import threading
+from pathlib import Path
+
+from imgui_bundle import hello_imgui, imgui
+
+from editor_gui import __version__, build_info, host, self_update
+from editor_gui.app._declared import Declared
+from editor_gui.os_open import open_url
+from editor_gui.settings import load_settings, save_settings
+from editor_gui.strings import S
+from editor_gui.update_check import (
+    ReleaseAsset,
+    UpdateCheckError,
+    UpdateInfo,
+    fetch_update,
+)
+from editor_gui.widgets.dialog import begin_dialog, dialog_buttons, end_dialog
+from editor_gui.widgets.dpi import px_vec2
+from editor_gui.widgets.markdown import COMPACT as COMPACT_MARKDOWN
+from editor_gui.widgets.markdown import render_markdown
+from editor_gui.widgets.text_util import fit_text
+
+_REPO_URL = "https://github.com/xknx/xknx-editor"
+
+
+def _link(url: str) -> None:
+    """``url`` as a link that opens it, with a menu to copy it (the built-in one is untranslated).
+    A URL longer than the room left on the line is shown shortened with "…"; opening, the tooltip
+    and copying keep the whole URL."""
+    shown = fit_text(url, imgui.get_content_region_avail().x)
+    if imgui.text_link(f"{shown}###{url}"):
+        open_url(url)
+    if imgui.is_item_hovered():
+        imgui.set_tooltip(S.LINK_OPEN.format(url=url))
+    if imgui.begin_popup_context_item(f"##link_{url}"):
+        if imgui.menu_item(S.LINK_COPY, "", False)[0]:
+            imgui.set_clipboard_text(url)
+        imgui.end_popup()
+
+
+class UpdatesMixin(Declared):
+    # --- update check (GitHub releases) -----------------------------------
+
+    def _update_check_enabled(self) -> bool:
+        return bool(load_settings("app").get("update_check_enabled", True))
+
+    def _set_update_check_enabled(self, enabled: bool) -> None:
+        data = load_settings("app")
+        data["update_check_enabled"] = enabled
+        save_settings("app", data)
+
+    def _skipped_update_version(self) -> str:
+        return str(load_settings("app").get("skipped_update_version", ""))
+
+    def _skip_update_version(self, version: str) -> None:
+        data = load_settings("app")
+        data["skipped_update_version"] = version
+        save_settings("app", data)
+
+    def _open_feedback(self, url: str) -> None:
+        """Open a page of the project's GitHub issues in the default browser: a new report with
+        what the editor knows about itself filled in (see :mod:`editor_gui.feedback`), or the list."""
+        try:
+            open_url(url)
+        except Exception as e:
+            self._log.error("could not open feedback page", url=url, error=str(e))
+
+    def _render_about_modal(self) -> None:
+        if self._about_requested:
+            imgui.open_popup(S.ABOUT_TITLE)
+            self._about_requested = False
+        if not begin_dialog(S.ABOUT_TITLE, width=420.0):
+            return
+        imgui.text(S.APP_TITLE)
+        imgui.text_disabled(S.ABOUT_VERSION.format(version=build_info.version_text()))
+        imgui.spacing()
+        imgui.text_wrapped(S.ABOUT_TEXT)
+        imgui.spacing()
+        imgui.text_disabled(S.ABOUT_LICENSE)
+        imgui.text(S.ABOUT_WEBSITE)
+        imgui.same_line()
+        _link(_REPO_URL)
+        clicked = dialog_buttons(S.MENU_CHECK_UPDATES, S.BTN_OK)
+        if clicked == 0:
+            self._start_update_check(manual=True)
+        elif clicked == 1:
+            imgui.close_current_popup()
+        # The check's dialogs open on top of this one, which stays open behind them.
+        self._render_update_check_modal()
+        self._render_update_modal()
+        end_dialog()
+
+    def _render_update_check_modal(self) -> None:
+        """A user-triggered update check: running, then up to date or why it failed. A found update
+        replaces it with the update dialog."""
+        if self._update_check_open_requested:
+            imgui.open_popup(S.MENU_CHECK_UPDATES)
+            self._update_check_open_requested = False
+        if not begin_dialog(S.MENU_CHECK_UPDATES, width=420.0):
+            return
+        state = self._update_check_state
+        if state is None:
+            imgui.close_current_popup()
+            end_dialog()
+            return
+        if state == "checking":
+            imgui.text(S.UPDATE_CHECKING)
+        elif state == "current":
+            imgui.text_wrapped(S.UPDATE_UP_TO_DATE.format(version=__version__))
+        else:
+            imgui.text_wrapped(
+                S.UPDATE_CHECK_FAILED.format(error=self._update_check_error)
+            )
+        label = S.BTN_CANCEL if state == "checking" else S.BTN_OK
+        if dialog_buttons(label) == 0:
+            self._update_check_state = None
+            imgui.close_current_popup()
+        end_dialog()
+
+    def _render_update_modal(self) -> None:
+        if self._update_prompt_requested:
+            imgui.open_popup(S.UPDATE_TITLE)
+            self._update_prompt_requested = False
+        if not begin_dialog(S.UPDATE_TITLE, width=460.0):
+            return
+        info = self._update_info
+        if info is None:
+            end_dialog()
+            return
+        imgui.text_wrapped(
+            S.UPDATE_AVAILABLE.format(latest=info.version, current=__version__)
+        )
+        if info.notes:
+            imgui.spacing()
+            imgui.separator()
+            imgui.text_disabled(S.UPDATE_NOTES_HEADER)
+            if imgui.begin_child("##update-notes", px_vec2(0.0, 220.0), True):
+                # The release notes are Markdown: short sections of short items, laid out closer
+                # than help pages.
+                render_markdown(
+                    info.notes, COMPACT_MARKDOWN, self._update_notes_selection
+                )
+            imgui.end_child()
+        if host.home_assistant():
+            # Home Assistant updates the editor with its integration.
+            imgui.spacing()
+            imgui.text_wrapped(S.UPDATE_HOME_ASSISTANT_INTEGRATION)
+            # Nothing to choose: the dialog only informs. Seen once, the check at start does not
+            # show this version again (Help > Check for Updates still does).
+            if dialog_buttons(S.BTN_CLOSE) == 0:
+                self._skip_update_version(info.version)
+                imgui.close_current_popup()
+            end_dialog()
+            return
+        installer = self._update_installer(info)
+        if installer is not None:
+            imgui.spacing()
+            imgui.text_wrapped(S.UPDATE_INSTALL_HINT)
+        clicked = dialog_buttons(
+            S.UPDATE_INSTALL if installer is not None else S.UPDATE_DOWNLOAD,
+            S.UPDATE_SKIP,
+            S.UPDATE_LATER,
+        )
+        if clicked == 0 and installer is not None:
+            self._install_update(installer)
+            imgui.close_current_popup()
+        elif clicked == 0:
+            try:
+                open_url(info.url)
+            except Exception as e:
+                self._log.error(
+                    "could not open release page", url=info.url, error=str(e)
+                )
+            imgui.close_current_popup()
+        elif clicked == 1:
+            self._skip_update_version(info.version)
+            imgui.close_current_popup()
+        elif clicked == 2:
+            imgui.close_current_popup()
+        end_dialog()
+
+    def _update_installer(self, info: UpdateInfo) -> ReleaseAsset | None:
+        """The release's installer for this machine, when this installation updates in place."""
+        if self._update_scope is None:
+            return None
+        return self_update.pick_installer(info.assets, platform.machine())
+
+    def _install_update(self, installer: ReleaseAsset) -> None:
+        """Download ``installer`` behind the progress modal, then run it and exit; it restarts the
+        app with the project that is open now."""
+        scope = self._update_scope
+        if scope is None:
+            return
+        target = Path(tempfile.mkdtemp(prefix="xknx-update-")) / installer.name
+        project = self._project_service.path if self._project_service.is_open else None
+        open_project = str(project) if project is not None else None
+        megabyte = 1024 * 1024
+
+        def report(done: int, total: int) -> None:
+            self.set_progress(
+                done / total if total else None,
+                S.UPDATE_DOWNLOAD_PROGRESS.format(
+                    done=done // megabyte, total=total // megabyte
+                )
+                if total
+                else "",
+            )
+
+        def worker() -> None:
+            try:
+                self_update.download(installer, target, report)
+            except Exception as e:
+                self._log.error(
+                    "update could not be downloaded", url=installer.url, error=str(e)
+                )
+                return
+            self._ui_executor.submit(
+                lambda: self._start_update(target, scope, open_project)
+            )
+
+        self._run_bg(S.PROGRESS_DOWNLOAD_UPDATE, worker)
+
+    def _start_update(
+        self, installer: Path, scope: str, open_project: str | None
+    ) -> None:
+        try:
+            self_update.start_installer(
+                installer, self_update.installer_arguments(scope, open_project)
+            )
+        except OSError as e:
+            self._log.error(
+                "could not start the installer", path=str(installer), error=str(e)
+            )
+            return
+        self._log.info("update installer started", path=str(installer))
+        # The updated app opens it again.
+        self._fresh_untitled = None
+        hello_imgui.get_runner_params().app_shall_exit = True
+
+    def _start_update_check(self, *, manual: bool) -> None:
+        if manual:
+            # A dialog shows the check running and then its result (or the update found).
+            self._update_check_state = "checking"
+            self._update_check_open_requested = True
+        if self._update_thread is not None and self._update_thread.is_alive():
+            self._update_manual = self._update_manual or manual
+            return
+        self._update_manual = manual
+
+        def worker() -> None:
+            error = ""
+            try:
+                info = fetch_update(__version__)
+            except UpdateCheckError as e:
+                info, error = None, str(e)
+            # Marshal the result back onto the UI thread (touches settings + popups).
+            self._ui_executor.submit(lambda: self._on_update_result(info, error))
+
+        self._update_thread = threading.Thread(
+            target=worker, daemon=True, name="update-check"
+        )
+        self._update_thread.start()
+
+    def _on_update_result(self, info: UpdateInfo | None, error: str = "") -> None:
+        self._update_thread = None
+        manual, self._update_manual = self._update_manual, False
+        # A user-triggered check ignores a previously skipped version and tells when up to date or
+        # when the check failed; the startup check stays silent then.
+        if info is not None and (
+            manual or info.version != self._skipped_update_version()
+        ):
+            self._update_check_state = None
+            self._update_info = info
+            self._update_prompt_requested = True
+        elif manual and error:
+            self._log.warning("update check failed", error=error)
+            self._update_check_state = "failed"
+            self._update_check_error = error
+        elif manual:
+            self._update_check_state = "current"

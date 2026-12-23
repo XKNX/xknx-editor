@@ -4,8 +4,11 @@ project changed, restored (the state before kept as a backup), exported, and exp
 from __future__ import annotations
 
 import base64
+import os
 import re
+import shutil
 import sqlite3
+import sys
 import zipfile
 from collections.abc import Callable, Iterator
 from contextlib import closing
@@ -28,6 +31,7 @@ from editor_gui.plugins.backups.store import (
     KIND_RESTORE,
     Backup,
     BackupError,
+    extract_project,
     list_backups,
 )
 from editor_gui.plugins.base import Logger
@@ -351,6 +355,256 @@ def test_the_state_key_follows_edits_and_undo(env: Env) -> None:
     assert env.project.state_key() == first
     env.project.set_project_password("secret")
     assert env.project.state_key() != first
+
+
+# --- another program put a file in the place of the open project's ------------------------
+
+_not_on_windows = pytest.mark.skipif(
+    sys.platform == "win32", reason="Windows keeps an open file in its place"
+)
+
+
+def _change_and_replace(env: Env) -> str:
+    """Rename the project to "Changed", then put its file of before in the place of the open one,
+    as a sync service does; returns the state key of the open project."""
+    older = env.path.with_name("older.xknx")
+    shutil.copyfile(env.path, older)
+    env.project.set_project_name("Changed")
+    older.replace(env.path)
+    assert not env.project.file_in_place
+    return env.project.state_key()
+
+
+def _saved_name(backup: Backup, tmp_path: Path) -> str:
+    """The name of the project in the file that ``backup`` holds."""
+    file = tmp_path / "saved.xknx"
+    extract_project(backup.path, file)
+    with closing(sqlite3.connect(file)) as db:
+        return db.execute("SELECT name FROM projects").fetchone()[0]
+
+
+@pytest.fixture
+def temporary(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+    """The folder the temporary files are made in, empty at first."""
+    folder = tmp_path / "temporary"
+    folder.mkdir()
+    monkeypatch.setattr(service_mod.tempfile, "tempdir", str(folder))
+    return folder
+
+
+def _errors(env: Env) -> list[str]:
+    return [r.event for r in env.log.get_records() if r.level == "error"]
+
+
+@_not_on_windows
+def test_a_backup_of_a_replaced_file_holds_the_open_project(
+    env: Env, tmp_path: Path, temporary: Path
+) -> None:
+    state = _change_and_replace(env)
+    backup = _wait(env.backups.create())
+    assert list(temporary.iterdir()) == []
+    assert backup.info.state == state
+    assert _saved_name(backup, tmp_path) == "Changed"
+    assert env.backups.check(backup) is None
+
+
+@_not_on_windows
+def test_a_backup_of_a_deleted_file_holds_the_open_project(
+    env: Env, tmp_path: Path
+) -> None:
+    env.project.set_project_name("Changed")
+    env.path.unlink()
+    assert _saved_name(_wait(env.backups.create()), tmp_path) == "Changed"
+    assert not env.path.exists()
+
+
+@_not_on_windows
+def test_an_interval_backup_of_a_replaced_file_holds_the_open_project(
+    env: Env, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    copies: list[Path] = []
+    copy_to = ProjectService.copy_to
+
+    def counted(project: ProjectService, dest: Path) -> None:
+        copies.append(dest)
+        copy_to(project, dest)
+
+    monkeypatch.setattr(ProjectService, "copy_to", counted)
+    env.backups.set_settings(
+        BackupSettings(folder=str(env.root), interval=True, interval_minutes=60)
+    )
+    env.backups.tick()
+    env.backups.wait_idle(30)
+    _change_and_replace(env)
+
+    def frames(minutes: int) -> list[Backup]:
+        env.later(minutes=minutes)
+        env.clock[0] += 61
+        for _ in range(3):
+            env.backups.tick()
+            env.backups.wait_idle(30)
+        return env.made()
+
+    # The project is only copied once a backup is due.
+    assert frames(10) == []
+    assert copies == []
+    made = frames(60)
+    assert [b.info.kind for b in made] == [KIND_INTERVAL]
+    assert _saved_name(made[0], tmp_path) == "Changed"
+    assert len(frames(61)) == 1
+    assert len(copies) == 1
+
+
+@_not_on_windows
+def test_a_due_interval_backup_is_not_made_of_the_next_project(
+    env: Env, tmp_path: Path
+) -> None:
+    env.backups.set_settings(
+        BackupSettings(folder=str(env.root), interval=True, interval_minutes=60)
+    )
+    env.backups.tick()
+    env.backups.wait_idle(30)
+    _change_and_replace(env)
+    env.later(minutes=61)
+    env.clock[0] += 61
+    env.backups.tick()
+    env.backups.wait_idle(30)
+    # Due, but another project is opened before the next frame.
+    env.project.new(tmp_path / "other.xknx", name="Other")
+    for _ in range(2):
+        env.backups.tick()
+        env.backups.wait_idle(30)
+    assert list_backups(env.root, env.project.ensure_guid()) == []
+    assert env.backups.take_finished()[-1].future.exception() is None
+
+
+@_not_on_windows
+def test_another_project_opened_meanwhile_is_not_copied(
+    env: Env, tmp_path: Path, temporary: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _change_and_replace(env)
+    meta = env.backups.meta()
+    env.project.new(tmp_path / "other.xknx", name="Other")
+    monkeypatch.setattr(env.backups, "meta", lambda: meta)
+    monkeypatch.setattr(ProjectService, "file_in_place", False)
+    with pytest.raises(BackupError, match="closed"):
+        env.backups.create()
+    assert list(temporary.iterdir()) == []
+
+
+@_not_on_windows
+def test_a_restore_keeps_the_open_project_of_a_replaced_file(
+    env: Env, tmp_path: Path
+) -> None:
+    backup = _wait(env.backups.create())
+    env.later(minutes=5)
+    state = _change_and_replace(env)
+    env.backups.restore(backup)
+    assert _name(env) == "Home"
+    before = next(b for b in env.made() if b.info.kind == KIND_RESTORE)
+    assert before.info.state == state
+    assert _saved_name(before, tmp_path) == "Changed"
+
+
+@_not_on_windows
+def test_a_backup_on_close_of_a_replaced_file_holds_the_open_project(
+    env: Env, tmp_path: Path, temporary: Path
+) -> None:
+    env.backups.set_settings(BackupSettings(folder=str(env.root), on_close=True))
+    state = _change_and_replace(env)
+    env.project.close()
+    (backup,) = env.made()
+    assert list(temporary.iterdir()) == []
+    assert backup.info.kind == KIND_CLOSE
+    assert backup.info.state == state
+    assert _saved_name(backup, tmp_path) == "Changed"
+
+
+@_not_on_windows
+def test_save_as_over_the_file_in_its_place_makes_its_backup_on_close(
+    env: Env, tmp_path: Path
+) -> None:
+    env.backups.set_settings(BackupSettings(folder=str(env.root), on_close=True))
+    state = _change_and_replace(env)
+    env.project.save_as(env.path)
+    (backup,) = env.made()
+    assert backup.info.kind == KIND_CLOSE
+    assert backup.info.state == state
+    assert _saved_name(backup, tmp_path) == "Changed"
+    assert _name(env) == "Changed"
+    assert _errors(env) == []
+
+
+@_not_on_windows
+@pytest.mark.parametrize("deleted", [False, True], ids=["replaced", "deleted"])
+def test_no_backup_of_a_file_replaced_while_it_is_copied(
+    env: Env, monkeypatch: pytest.MonkeyPatch, deleted: bool
+) -> None:
+    snapshot = service_mod.snapshot
+    older = env.path.with_name("older.xknx")
+    shutil.copyfile(env.path, older)
+    env.project.set_project_name("Changed")
+
+    def replaced_before(source: Path, *args: Any) -> None:
+        os.replace(older, source)
+        snapshot(source, *args)
+        if deleted:
+            source.unlink()
+
+    monkeypatch.setattr(service_mod, "snapshot", replaced_before)
+    job = env.backups.create()
+    with pytest.raises(BackupError, match=r"home\.xknx was replaced"):
+        job.future.result(timeout=30)
+    assert env.made() == []
+
+
+@_not_on_windows
+@pytest.mark.parametrize("step", ["folder", "copy"])
+def test_a_replaced_file_that_cannot_be_copied_is_reported(
+    env: Env, temporary: Path, monkeypatch: pytest.MonkeyPatch, step: str
+) -> None:
+    earlier = _wait(env.backups.create())
+    env.later(minutes=5)
+
+    def fail(*_args: Any, **_kwargs: Any) -> None:
+        raise (OSError if step == "folder" else sqlite3.OperationalError)("disk full")
+
+    env.backups.set_settings(
+        BackupSettings(
+            folder=str(env.root), interval=True, interval_minutes=60, on_close=True
+        )
+    )
+    env.backups.tick()
+    env.backups.wait_idle(30)
+    _change_and_replace(env)
+    if step == "copy":
+        monkeypatch.setattr(ProjectService, "copy_to", fail)
+    else:
+        monkeypatch.setattr(service_mod.tempfile, "mkdtemp", fail)
+    with pytest.raises(BackupError, match="disk full"):
+        env.backups.create()
+    if step == "copy":
+        # The project is only left in the open connection: it stays open.
+        with pytest.raises(BackupError, match="disk full"):
+            env.backups.restore(earlier)
+        assert _name(env) == "Changed"
+
+    env.later(minutes=61)
+    env.clock[0] += 61
+    for _ in range(2):
+        env.backups.tick()
+        env.backups.wait_idle(30)
+    interval = env.backups.take_finished()[-1]
+    assert interval.kind == KIND_INTERVAL
+    assert isinstance(interval.future.exception(), BackupError)
+
+    env.project.close()
+    assert "no backup on close" in _errors(env)
+    (close,) = env.backups.take_finished()
+    assert close.kind == KIND_CLOSE
+    assert isinstance(close.future.exception(), BackupError)
+    assert [b.path for b in env.made()] == [earlier.path]
+    assert list(temporary.iterdir()) == []
 
 
 # --- changes that are stored directly, not as an undo step -------------------------------

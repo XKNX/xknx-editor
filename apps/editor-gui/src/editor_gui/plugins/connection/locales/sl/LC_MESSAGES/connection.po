@@ -79,6 +79,15 @@ msgstr "Poveži ob zagonu"
 msgid "At start, the editor looks for KNX interfaces and connects to the one used last. Turned off, it connects only when you choose."
 msgstr "Ob zagonu urejevalnik poišče vmesnike KNX in se poveže z nazadnje uporabljenim. Če je izklopljeno, se poveže le, ko to izberete."
 
+msgid "Connect to the KNX Bus at Startup?"
+msgstr "Povezava z vodilom KNX ob zagonu?"
+
+msgid "The editor can look for KNX interfaces and connect to one, now and at every start. Otherwise it connects only when you choose. You can change both answers later in the settings."
+msgstr "Urejevalnik lahko poišče vmesnike KNX in se poveže z enim od njih, zdaj in ob vsakem zagonu. Sicer se poveže le, ko to izberete. Oba odgovora lahko pozneje spremenite v nastavitvah."
+
+msgid "Don't Connect"
+msgstr "Ne poveži"
+
 msgid "Block Bus Writes"
 msgstr "Blokiraj pisanje na vodilo"
 

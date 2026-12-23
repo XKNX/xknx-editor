@@ -193,6 +193,9 @@ msgstr "プロジェクト {name} を開けませんでした：{error}"
 msgid "The project file {name} no longer exists."
 msgstr "プロジェクトファイル {name} はもう存在しません。"
 
+msgid "The project file {name} was replaced while it was copied. Try again."
+msgstr "プロジェクトファイル {name} はコピー中に置き換えられました。もう一度お試しください。"
+
 msgid "Its newest backup is from {created}. Restore the project from it? A file that is there now is kept under another name."
 msgstr "最新のバックアップは {created} のものです。このバックアップからプロジェクトを復元しますか？現在そこにあるファイルは別の名前で保存されます。"
 

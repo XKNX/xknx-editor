@@ -22,6 +22,15 @@ msgstr "起動時に接続"
 msgid "At start, the editor looks for KNX interfaces and connects to the one used last. Turned off, it connects only when you choose."
 msgstr "起動時にエディターは KNX インターフェースを検索し、前回使用したものに接続します。オフにすると、選択したときだけ接続します。"
 
+msgid "Connect to the KNX Bus at Startup?"
+msgstr "起動時に KNX バスへ接続しますか？"
+
+msgid "The editor can look for KNX interfaces and connect to one, now and at every start. Otherwise it connects only when you choose. You can change both answers later in the settings."
+msgstr "エディターは今すぐ、および起動するたびに KNX インターフェースを検索して接続できます。そうしない場合は、選択したときだけ接続します。どちらの回答も後で設定で変更できます。"
+
+msgid "Don't Connect"
+msgstr "接続しない"
+
 msgid "Block Bus Writes"
 msgstr "バスへの書き込みをブロック"
 

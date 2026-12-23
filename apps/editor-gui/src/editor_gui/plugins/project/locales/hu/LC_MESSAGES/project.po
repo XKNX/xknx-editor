@@ -3460,6 +3460,11 @@ msgstr "Plugin beállítása"
 msgid "The change removed these group address links:"
 msgstr "A módosítás eltávolította ezeket a csoportcím-kapcsolatokat:"
 
+msgid "The change removed {count} group address link. Undo brings it back."
+msgid_plural "The change removed {count} group address links. Undo brings them back."
+msgstr[0] "A módosítás {count} csoportcím-kapcsolatot távolított el. A Visszavonás visszaállítja."
+msgstr[1] "A módosítás {count} csoportcím-kapcsolatot távolított el. A Visszavonás visszaállítja őket."
+
 msgid "Import Plugin Configuration…"
 msgstr "Plugin-konfiguráció importálása…"
 
