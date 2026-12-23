@@ -742,8 +742,18 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
     def connection_connect(timeout: float = 15.0) -> dict[str, Any]:
         """Open the configured IP connection (a tunnel, or routing when connection_configure set
         it) or reuse an active one matching the saved settings. Disconnect first to change
-        interface or transport. Waits for the result."""
-        return start_connect(ctx, timeout, conn.connect, conn.matches_settings)
+        interface or transport. Waits for the result. A tunnel needs a gateway address:
+        ``controller_ip`` of connection_status is empty before the first one is set."""
+
+        def start() -> None:
+            if conn.connection_type != "routing" and not conn.controller_ip.strip():
+                raise ToolError(
+                    "no gateway address is set; set one with connection_configure, or run "
+                    "connection_scan and use connection_connect_gateway"
+                )
+            conn.connect()
+
+        return start_connect(ctx, timeout, start, conn.matches_settings)
 
     @tool("write", open_world=True)
     def connection_connect_gateway(

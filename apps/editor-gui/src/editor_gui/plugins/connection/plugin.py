@@ -923,6 +923,14 @@ class ConnectionPlugin:
             return
         if self._busmonitor_blocks("connect"):
             return
+        routing = (
+            not startup
+            and connection_type not in _TUNNEL_TYPES
+            and self._connection_type == ConnectionType.ROUTING
+        )
+        if not routing and not self._controller_ip.strip():
+            self._log.warning("connect refused: no gateway address is set")
+            return
         self._chosen_connection(startup)
         if connection_type in _TUNNEL_TYPES:
             self._connection_type = connection_type
@@ -959,7 +967,11 @@ class ConnectionPlugin:
         self._connection_type = connection_type or default_transport(gateway)
         if self._connection_type == ConnectionType.ROUTING:
             self._multicast_group = gateway.multicast_address or DEFAULT_MCAST_GRP
-        else:
+        # With routing only when none is set, for a later change to tunnelling.
+        if (
+            self._connection_type != ConnectionType.ROUTING
+            or not self._controller_ip.strip()
+        ):
             self._controller_ip = join_endpoint(gateway.ip_addr, gateway.port)
         self._selected_gateway = gateway
         self._preferred_gateway_ip = gateway.ip_addr
@@ -1464,9 +1476,24 @@ class ConnectionPlugin:
             return f"{self._multicast_group} (routing)"
         return self._controller_ip
 
+    @property
+    def _has_target(self) -> bool:
+        """Whether the next connection has something to connect to: a USB interface, routing or
+        a gateway address."""
+        if self._usb_target is not None and not self._ip_after_usb:
+            return True
+        return self._connection_type == ConnectionType.ROUTING or bool(
+            self._controller_ip.strip()
+        )
+
     async def _connect_async(self, reopen: bool = False) -> None:
         """Open the connection; ``reopen`` replaces a lost or outdated one, so the open
         recordings go on."""
+        if not self._has_target:
+            # An empty host would be this computer.
+            self._log.warning("not connected: no gateway address is set")
+            self._state = ConnectionState.DISCONNECTED
+            return
         usb = self._usb_target
         self._log.info(
             "connecting",
@@ -2203,12 +2230,11 @@ class ConnectionPlugin:
         imgui.set_next_item_width(px(180))
         _, self._select_ip = imgui.input_text("IP##select_ip", self._select_ip)
         imgui.same_line()
-        if (
-            imgui.button(f"{S.MENU_CONNECT}##select_connect")
-            and self._select_ip.strip()
-        ):
-            host = self._select_ip.strip()
+        host = self._select_ip.strip()
+        imgui.begin_disabled(not host)
+        if imgui.button(f"{S.MENU_CONNECT}##select_connect"):
             self._connect_for_operation(host, host, None)
+        imgui.end_disabled()
         imgui.end_disabled()
         if dialog_buttons(S.SELECT_CONNECTION_CANCEL) == 0:
             self._cancel_select_connection()
@@ -2373,7 +2399,7 @@ class ConnectionPlugin:
             await self._connect_async(reopen=True)
             if self.connected:
                 return
-            if not retry:
+            if not retry or not self._has_target:
                 break
             await asyncio.sleep(_REOPEN_SECONDS)
         if not self.connected:
@@ -2452,6 +2478,9 @@ class ConnectionPlugin:
         if self.local_device_chosen:
             # The interface's own device is all the connection reaches.
             service.set_busmonitor_state(BusmonitorState.OFF, error="local_device")
+            return
+        if not self._has_target:
+            service.set_busmonitor_state(BusmonitorState.OFF, error="no_address")
             return
         service.set_busmonitor_state(BusmonitorState.STARTING)
         self._run_async(self._start_busmonitor_async())
@@ -3983,7 +4012,8 @@ class ConnectionPlugin:
             manual_type == ConnectionType.TUNNELING,
         ):
             self._connection_type = ConnectionType.TUNNELING
-        if imgui.menu_item(retry_label, "", False)[0]:
+        has_address = bool(self._controller_ip.strip())
+        if imgui.menu_item(retry_label, "", False, has_address)[0]:
             self.connect(connection_type=manual_type)
 
     def _usb_option_label(self, device: USBDeviceInfo) -> str:

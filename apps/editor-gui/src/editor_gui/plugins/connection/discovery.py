@@ -9,9 +9,11 @@ from typing import Any
 from xknx import XKNX
 from xknx.io.gateway_scanner import GatewayDescriptor, GatewayScanner
 
-# The initial controller IP before any save or scan. It is a placeholder, not a
-# configured fallback address, unless a previous connection selected it.
-DEFAULT_CONTROLLER_IP = "192.168.1.1"
+# The controller IP before any save or scan: none.
+DEFAULT_CONTROLLER_IP = ""
+# What earlier versions had there. Their settings may still hold it without the user having
+# entered it, so the start only connects to it when a previous connection selected it.
+OLD_PLACEHOLDER_IP = "192.168.1.1"
 
 
 def scan_addresses(adapters: Iterable[Any] | None = None) -> list[str]:
@@ -88,6 +90,6 @@ def startup_gateway(
 
 def fallback_ip(*, preferred_ip: str | None, controller_ip: str) -> str | None:
     """The address to try when discovery found no gateways."""
-    return preferred_ip or (
-        controller_ip if controller_ip != DEFAULT_CONTROLLER_IP else None
-    )
+    if controller_ip == OLD_PLACEHOLDER_IP:
+        controller_ip = ""
+    return preferred_ip or controller_ip or None

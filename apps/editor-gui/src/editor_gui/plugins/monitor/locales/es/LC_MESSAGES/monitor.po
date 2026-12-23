@@ -156,6 +156,9 @@ msgstr "El monitor del bus conecta la interfaz en modo monitor del bus. La conex
 msgid "The bus monitor is not supported for this connection type. It needs a tunnelling connection."
 msgstr "El monitor del bus no es compatible con este tipo de conexión. Requiere una conexión de tunnelling."
 
+msgid "No gateway address is set."
+msgstr "No se ha configurado ninguna dirección de pasarela."
+
 msgid "The interface does not support bus monitor mode."
 msgstr "La interfaz no soporta el modo monitor del bus."
 

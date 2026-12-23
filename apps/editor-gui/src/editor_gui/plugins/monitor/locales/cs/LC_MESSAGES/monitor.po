@@ -157,6 +157,9 @@ msgstr "Sběrnicový monitor připojí rozhraní v režimu sběrnicového monito
 msgid "The bus monitor is not supported for this connection type. It needs a tunnelling connection."
 msgstr "Sběrnicový monitor není pro tento typ připojení podporován. Vyžaduje tunelovací připojení."
 
+msgid "No gateway address is set."
+msgstr "Není nastavena žádná adresa brány."
+
 msgid "The interface does not support bus monitor mode."
 msgstr "Rozhraní nepodporuje režim sběrnicového monitoru."
 

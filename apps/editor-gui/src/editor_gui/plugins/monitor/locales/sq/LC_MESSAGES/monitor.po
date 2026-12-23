@@ -156,6 +156,9 @@ msgstr "Monitori i busit e lidh ndërfaqen në modalitetin e monitorit të busit
 msgid "The bus monitor is not supported for this connection type. It needs a tunnelling connection."
 msgstr "Monitori i busit nuk mbështetet për këtë lloj lidhjeje. Ai kërkon një lidhje tunneling."
 
+msgid "No gateway address is set."
+msgstr "Nuk është caktuar asnjë adresë gateway-i."
+
 msgid "The interface does not support bus monitor mode."
 msgstr "Ndërfaqja nuk e mbështet modalitetin e monitorit të busit."
 
