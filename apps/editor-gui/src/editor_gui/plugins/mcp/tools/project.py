@@ -5360,7 +5360,11 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 {
                     "date": t.date,
                     "user_name": t.user_name,
-                    "comment": None if t.encrypted else t.comment_plain or t.comment,
+                    "comment": None
+                    if t.encrypted
+                    else (
+                        t.comment_plain if t.comment_plain is not None else t.comment
+                    ),
                     "decrypted": t.comment_plain is not None,
                     "encrypted": t.encrypted,
                 }
