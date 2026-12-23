@@ -64,6 +64,12 @@ msgstr "{device}: {address} es la dirección de difusión de su subred (máscara
 msgid "{device}: default gateway {gateway} is outside the subnet of {address} (subnet mask {mask})"
 msgstr "{device}: la pasarela predeterminada {gateway} está fuera de la subred de {address} (máscara de subred {mask})"
 
+msgid "{device}: cut off from the routers that use secured routing on the IP backbone; activate its secure commissioning, or turn off the security of the backbone"
+msgstr "{device}: aislado de los routers que usan enrutamiento seguro en la red troncal IP; active su puesta en marcha segura o desactive la seguridad de la red troncal"
+
+msgid "{device}: cut off from the routers that use secured routing on the IP backbone, which it does not support; replace it, or turn off the security of the backbone"
+msgstr "{device}: aislado de los routers que usan enrutamiento seguro en la red troncal IP, que no admite; sustitúyalo o desactive la seguridad de la red troncal"
+
 msgid "{device}: group object {object} ({size}) does not fit {address} {name} ({type}, {type_size})"
 msgstr "{device}: el objeto de grupo {object} ({size}) no encaja con {address} {name} ({type}, {type_size})"
 
@@ -135,6 +141,9 @@ msgstr "Máscara de Subred no Válida"
 
 msgid "Default Gateway Outside the Subnet"
 msgstr "Pasarela Predeterminada Fuera de la Subred"
+
+msgid "Router Without Secured Routing"
+msgstr "Router sin enrutamiento seguro"
 
 msgid "Group Object Size Mismatch"
 msgstr "El Tamaño del Objeto de Grupo no Coincide"

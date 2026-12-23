@@ -64,6 +64,12 @@ msgstr "{device}: {address} a saját alhálózatának szórási címe (alhálóz
 msgid "{device}: default gateway {gateway} is outside the subnet of {address} (subnet mask {mask})"
 msgstr "{device}: az alapértelmezett átjáró ({gateway}) kívül esik a következő cím alhálózatán: {address} (alhálózati maszk: {mask})"
 
+msgid "{device}: cut off from the routers that use secured routing on the IP backbone; activate its secure commissioning, or turn off the security of the backbone"
+msgstr "{device}: el van vágva az IP gerincvonalon biztonságos útválasztást használó routerektől; kapcsolja be a biztonságos üzembe helyezését, vagy kapcsolja ki a gerincvonal biztonságát"
+
+msgid "{device}: cut off from the routers that use secured routing on the IP backbone, which it does not support; replace it, or turn off the security of the backbone"
+msgstr "{device}: el van vágva az IP gerincvonalon biztonságos útválasztást használó routerektől, és nem támogatja azt; cserélje ki, vagy kapcsolja ki a gerincvonal biztonságát"
+
 msgid "{device}: group object {object} ({size}) does not fit {address} {name} ({type}, {type_size})"
 msgstr "{device}: a(z) {object} ({size}) kommunikációs objektum nem illik ehhez: {address} {name} ({type}, {type_size})"
 
@@ -132,6 +138,9 @@ msgstr "Érvénytelen alhálózati maszk"
 
 msgid "Default Gateway Outside the Subnet"
 msgstr "Alapértelmezett átjáró az alhálózaton kívül"
+
+msgid "Router Without Secured Routing"
+msgstr "Router biztonságos útválasztás nélkül"
 
 msgid "Group Object Size Mismatch"
 msgstr "A kommunikációs objektum mérete nem egyezik"

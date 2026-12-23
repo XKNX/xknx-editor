@@ -64,6 +64,12 @@ msgstr "{device}: {address} ist die Broadcast-Adresse des eigenen Subnetzes (Sub
 msgid "{device}: default gateway {gateway} is outside the subnet of {address} (subnet mask {mask})"
 msgstr "{device}: Standardgateway {gateway} liegt außerhalb des Subnetzes von {address} (Subnetzmaske {mask})"
 
+msgid "{device}: cut off from the routers that use secured routing on the IP backbone; activate its secure commissioning, or turn off the security of the backbone"
+msgstr "{device}: abgeschnitten von den Routern, die auf dem IP-Backbone gesichertes Routing verwenden; sichere Inbetriebnahme aktivieren oder die Sicherheit des Backbones ausschalten"
+
+msgid "{device}: cut off from the routers that use secured routing on the IP backbone, which it does not support; replace it, or turn off the security of the backbone"
+msgstr "{device}: abgeschnitten von den Routern, die auf dem IP-Backbone gesichertes Routing verwenden, und unterstützt es nicht; Gerät ersetzen oder die Sicherheit des Backbones ausschalten"
+
 msgid "{device}: group object {object} ({size}) does not fit {address} {name} ({type}, {type_size})"
 msgstr "{device}: Kommunikationsobjekt {object} ({size}) passt nicht zu {address} {name} ({type}, {type_size})"
 
@@ -132,6 +138,9 @@ msgstr "Ungültige Subnetzmaske"
 
 msgid "Default Gateway Outside the Subnet"
 msgstr "Standardgateway außerhalb des Subnetzes"
+
+msgid "Router Without Secured Routing"
+msgstr "Router ohne gesichertes Routing"
 
 msgid "Group Object Size Mismatch"
 msgstr "Größe des Kommunikationsobjekts passt nicht"

@@ -64,6 +64,12 @@ msgstr "{device}: {address} é o endereço de difusão da sua sub-rede (máscara
 msgid "{device}: default gateway {gateway} is outside the subnet of {address} (subnet mask {mask})"
 msgstr "{device}: o gateway predefinido {gateway} está fora da sub-rede de {address} (máscara de sub-rede {mask})"
 
+msgid "{device}: cut off from the routers that use secured routing on the IP backbone; activate its secure commissioning, or turn off the security of the backbone"
+msgstr "{device}: isolado dos roteadores que usam roteamento seguro no backbone IP; ative o comissionamento seguro dele ou desligue a segurança do backbone"
+
+msgid "{device}: cut off from the routers that use secured routing on the IP backbone, which it does not support; replace it, or turn off the security of the backbone"
+msgstr "{device}: isolado dos roteadores que usam roteamento seguro no backbone IP, ao qual não oferece suporte; substitua-o ou desligue a segurança do backbone"
+
 msgid "{device}: group object {object} ({size}) does not fit {address} {name} ({type}, {type_size})"
 msgstr "{device}: o objeto de grupo {object} ({size}) não é compatível com {address} {name} ({type}, {type_size})"
 
@@ -135,6 +141,9 @@ msgstr "Máscara de Sub-rede Inválida"
 
 msgid "Default Gateway Outside the Subnet"
 msgstr "Gateway Predefinido Fora da Sub-rede"
+
+msgid "Router Without Secured Routing"
+msgstr "Roteador sem roteamento seguro"
 
 msgid "Group Object Size Mismatch"
 msgstr "Tamanho do Objeto de Grupo Incompatível"

@@ -64,6 +64,12 @@ msgstr "{device}: {address} este adresa de difuzare a propriei subrețele (masc�
 msgid "{device}: default gateway {gateway} is outside the subnet of {address} (subnet mask {mask})"
 msgstr "{device}: gateway-ul implicit {gateway} este în afara subrețelei adresei {address} (mască de subrețea {mask})"
 
+msgid "{device}: cut off from the routers that use secured routing on the IP backbone; activate its secure commissioning, or turn off the security of the backbone"
+msgstr "{device}: izolat de routerele care folosesc rutare securizată pe backbone-ul IP; activați punerea sa în funcțiune securizată sau dezactivați securitatea backbone-ului"
+
+msgid "{device}: cut off from the routers that use secured routing on the IP backbone, which it does not support; replace it, or turn off the security of the backbone"
+msgstr "{device}: izolat de routerele care folosesc rutare securizată pe backbone-ul IP, pe care nu o acceptă; înlocuiți-l sau dezactivați securitatea backbone-ului"
+
 msgid "{device}: group object {object} ({size}) does not fit {address} {name} ({type}, {type_size})"
 msgstr "{device}: obiectul de comunicare {object} ({size}) nu se potrivește cu {address} {name} ({type}, {type_size})"
 
@@ -135,6 +141,9 @@ msgstr "Mască de subrețea nevalidă"
 
 msgid "Default Gateway Outside the Subnet"
 msgstr "Gateway implicit în afara subrețelei"
+
+msgid "Router Without Secured Routing"
+msgstr "Router fără rutare securizată"
 
 msgid "Group Object Size Mismatch"
 msgstr "Dimensiunea obiectului de comunicare nu se potrivește"
