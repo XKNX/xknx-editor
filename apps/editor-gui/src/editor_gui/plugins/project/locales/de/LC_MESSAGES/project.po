@@ -235,6 +235,9 @@ msgstr ""
 "{menu}) und stellen Sie sicher, dass das Gerät unter seiner "
 "physikalischen Adresse erreichbar ist."
 
+msgid "Not loaded: the device does not run this configuration, even if its memory matches. A full download loads these parts:"
+msgstr "Nicht geladen: Das Gerät führt diese Konfiguration nicht aus, auch wenn sein Speicher übereinstimmt. Eine vollständige Programmierung lädt diese Teile:"
+
 msgid "Match: all compared memory bytes and properties match the device."
 msgstr "Übereinstimmung: Alle verglichenen Speicherbytes und Eigenschaften stimmen mit dem Gerät überein."
 
@@ -992,6 +995,24 @@ msgstr "Start: {time}"
 
 msgid "End: {time}"
 msgstr "Ende: {time}"
+
+msgid "Report Problem…"
+msgstr "Problem melden…"
+
+msgid "Report Problem"
+msgstr "Problem melden"
+
+msgid "The log of this operation is on the clipboard. Paste it into the \"Log\" field of the bug report form."
+msgstr "Das Log dieses Vorgangs ist in der Zwischenablage. Fügen Sie es im Formular für den Fehlerbericht in das Feld „Log“ ein."
+
+msgid "The log has no entries for this operation. Nothing was copied."
+msgstr "Das Log hat keine Einträge zu diesem Vorgang. Es wurde nichts kopiert."
+
+msgid "The report will be public. Check it and the log for private details first. Nothing is sent automatically."
+msgstr "Der Bericht wird öffentlich sein. Prüfen Sie ihn und das Log zuerst auf private Angaben. Nichts wird automatisch gesendet."
+
+msgid "Open Bug Report Form"
+msgstr "Fehlerbericht öffnen"
 
 msgid "The product data of this device is missing - its application program is not in the catalog. Import its product to edit the device."
 msgstr "Die Produktdaten dieses Geräts fehlen - sein Applikationsprogramm ist nicht im Katalog. Importieren Sie das Produkt, um das Gerät zu bearbeiten."

@@ -6,7 +6,7 @@ import time
 from collections.abc import Callable, Coroutine, Iterable
 from concurrent.futures import Future
 from dataclasses import replace
-from typing import TYPE_CHECKING, Any, cast
+from typing import TYPE_CHECKING, Any
 
 from imgui_bundle import imgui
 from xknx import XKNX
@@ -28,6 +28,7 @@ from editor_gui.cemi_diagnostics import DiagnosticCEMIHandler
 from editor_gui.color import color_u32
 from editor_gui.device_info import application_version_text
 from editor_gui.plugins.base import Logger, PanelDefinition, PluginAPI
+from editor_gui.plugins.connection import settings_store
 from editor_gui.plugins.connection.busmonitor import (
     DEFAULT_GATEWAY_PORT,
     BusmonitorConnection,
@@ -107,7 +108,6 @@ from editor_gui.programming import (
     DeviceOverview,
     ScannedDevice,
 )
-from editor_gui.settings import load_settings, save_settings
 from editor_gui.settings_model import Setting
 from editor_gui.strings import S as app_strings
 from editor_gui.theme import status_color
@@ -132,30 +132,17 @@ from editor_gui.widgets.text_util import (
     text_clipped_tooltip,
 )
 from editor_gui.widgets.tree import collapsing_header
-from xknxeditor.download.timeouts import BusTimeouts, bus_timeouts, set_bus_timeouts
+from xknxeditor.download.timeouts import bus_timeouts, set_bus_timeouts
 from xknxeditor.prod.app_id import parse_app_id
 from xknxeditor.proj.core.medium import MEDIUM_RF, format_domain_address
 
 if TYPE_CHECKING:
     from xknxeditor.catalog import ProductSummary
 
-_SETTINGS = "connection"
 # The page of the Settings window with the connection settings.
 SETTINGS_PAGE = "connection"
 # How far the connected gateway's details are indented in the Gateway menu (unscaled pixels).
 _DETAILS_INDENT = 10.0
-# The waits of the bus exchanges in Settings > Connection (``BusTimeouts`` fields), kept as
-# "<name>_timeout", and the seconds they may take.
-_TIMEOUTS = ("confirmation", "acknowledgement", "response")
-_TIMEOUT_BOUNDS = (1, 60)
-
-
-def _timeout_seconds(value: object, default: float) -> float:
-    """``value`` as a wait in seconds within ``_TIMEOUT_BOUNDS``; ``default`` when it is no
-    number (a missing or broken setting)."""
-    if isinstance(value, bool) or not isinstance(value, int | float):
-        return default
-    return float(min(max(value, _TIMEOUT_BOUNDS[0]), _TIMEOUT_BOUNDS[1]))
 
 
 def gateway_services(gateway: GatewayDescriptor) -> list[str]:
@@ -832,56 +819,23 @@ class ConnectionPlugin:
         asyncio.run_coroutine_threadsafe(coro, loop)
 
     def _load_saved_settings(self) -> None:
-        data = load_settings(_SETTINGS)
-        ip = data.get("controller_ip")
-        if isinstance(ip, str) and ip:
-            self._controller_ip = ip
-        mcast = data.get("multicast_group")
-        if isinstance(mcast, str) and mcast:
-            self._multicast_group = mcast
-        ctype = data.get("connection_type")
-        if ctype is not None:
-            with contextlib.suppress(ValueError):
-                self._connection_type = ConnectionType(ctype)
-        pref = data.get("preferred_gateway_ip")
-        if isinstance(pref, str) and pref:
-            self._preferred_gateway_ip = pref
-        self._usb_target = UsbTarget.from_settings(data.get("usb_interface"))
-        self._usb_local_device = data.get("usb_local_device") is True
-        self._ip_settings = IpServerSettings.from_settings(data.get("ip_server"))
-        addresses = data.get("usb_interface_addresses")
-        if isinstance(addresses, dict):
-            self._usb_addresses = {
-                str(key): str(value)
-                for key, value in cast(dict[object, object], addresses).items()
-            }
-        self._api.connection.use_serial_number = bool(
-            data.get("serial_number_downloads", True)
-        )
-        self._connect_at_startup = bool(data.get("connect_at_startup", True))
-        self._use_project_bus = bool(data.get("use_project_bus_connection", False))
-        stored = data.get("configured_connections")
-        if isinstance(stored, list):
-            self._configured = tuple(
-                connection
-                for text in cast(list[object], stored)
-                if isinstance(text, str)
-                and (connection := parse_parameter(text)) is not None
-            )
-        self._block_bus_writes_setting = bool(data.get("block_bus_writes", False))
+        settings = settings_store.load()
+        self._controller_ip = settings.controller_ip
+        self._multicast_group = settings.multicast_group
+        self._connection_type = settings.connection_type
+        self._preferred_gateway_ip = settings.preferred_gateway_ip
+        self._usb_target = settings.usb_target
+        self._usb_addresses = settings.usb_addresses
+        self._usb_local_device = settings.usb_local_device
+        self._ip_settings = settings.ip_settings
+        self._api.connection.use_serial_number = settings.use_serial_number
+        self._connect_at_startup = settings.connect_at_startup
+        self._use_project_bus = settings.use_project_bus
+        self._configured = settings.configured
+        self._block_bus_writes_setting = settings.block_bus_writes
         self._apply_block_bus_writes()
-        self._load_protected(str(data.get("protected_group_addresses", "")))
-        defaults = BusTimeouts()
-        set_bus_timeouts(
-            BusTimeouts(
-                **{
-                    name: _timeout_seconds(
-                        data.get(f"{name}_timeout"), getattr(defaults, name)
-                    )
-                    for name in _TIMEOUTS
-                }
-            )
-        )
+        self._load_protected(settings.protected_group_addresses)
+        set_bus_timeouts(settings.timeouts)
 
     def _save_current_settings(self) -> None:
         # The settings of their own, not those a connection through the project's Bus
@@ -896,30 +850,24 @@ class ConnectionPlugin:
                 self._multicast_group,
                 None if self._ip_after_usb else self._usb_target,
             )
-        save_settings(
-            _SETTINGS,
-            {
-                "controller_ip": controller_ip,
-                "multicast_group": multicast_group,
-                "connection_type": connection_type.value,
-                "preferred_gateway_ip": self._preferred_gateway_ip,
-                "usb_interface": (
-                    usb_target.to_settings() if usb_target is not None else None
-                ),
-                "usb_interface_addresses": dict(self._usb_addresses),
-                "usb_local_device": self._usb_local_device,
-                "ip_server": self._ip_settings.to_settings(),
-                "serial_number_downloads": self._api.connection.use_serial_number,
-                "connect_at_startup": self._connect_at_startup,
-                "use_project_bus_connection": self._use_project_bus,
-                "configured_connections": [c.to_parameter() for c in self._configured],
-                "block_bus_writes": self._block_bus_writes_setting,
-                "protected_group_addresses": " ".join(protected_patterns()),
-                **{
-                    f"{name}_timeout": getattr(bus_timeouts(), name)
-                    for name in _TIMEOUTS
-                },
-            },
+        settings_store.save(
+            settings_store.ConnectionSettings(
+                controller_ip=controller_ip,
+                multicast_group=multicast_group,
+                connection_type=connection_type,
+                preferred_gateway_ip=self._preferred_gateway_ip,
+                usb_target=usb_target,
+                usb_addresses=self._usb_addresses,
+                usb_local_device=self._usb_local_device,
+                ip_settings=self._ip_settings,
+                use_serial_number=self._api.connection.use_serial_number,
+                connect_at_startup=self._connect_at_startup,
+                use_project_bus=self._use_project_bus,
+                configured=self._configured,
+                block_bus_writes=self._block_bus_writes_setting,
+                protected_group_addresses=" ".join(protected_patterns()),
+                timeouts=bus_timeouts(),
+            )
         )
 
     def connect(
@@ -1649,12 +1597,18 @@ class ConnectionPlugin:
                         length=interface_apdu,
                     )
             self._api.connection.interface_max_apdu_length = interface_apdu
+            typed_address = (
+                self._connection_target
+                if usb is None and self._gateway_info is None
+                else None
+            )
+            self._api.connection.typed_address = typed_address
             self._api.connection.interface_name = (
                 self._gateway_info.name
                 if self._gateway_info
                 else usb.name
                 if usb is not None
-                else self._connection_target
+                else typed_address
             )
             # Before the connection is offered: an operation then finds only the own device.
             self._api.connection.local_device = (
@@ -3678,12 +3632,12 @@ class ConnectionPlugin:
             "int",
             get=lambda: round(getattr(bus_timeouts(), name)),
             set=lambda value: self._set_timeout(name, value),
-            bounds=_TIMEOUT_BOUNDS,
+            bounds=settings_store.TIMEOUT_BOUNDS,
             hint=hint,
         )
 
     def _set_timeout(self, name: str, value: object) -> None:
-        seconds = _timeout_seconds(value, getattr(bus_timeouts(), name))
+        seconds = settings_store.timeout_seconds(value, getattr(bus_timeouts(), name))
         set_bus_timeouts(replace(bus_timeouts(), **{name: seconds}))
         self._save_current_settings()
 

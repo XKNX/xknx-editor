@@ -1057,6 +1057,9 @@ msgstr "No se puede ejecutar: el proyecto ha cambiado desde que se abrió y pued
 msgid "Cannot run: no KNX connection. Connect to a gateway ({menu} menu) and make sure the device is reachable at its individual address."
 msgstr "No se puede ejecutar: no hay conexión KNX. Conéctese a una pasarela (menú {menu}) y asegúrese de que el dispositivo es accesible en su dirección individual."
 
+msgid "Not loaded: the device does not run this configuration, even if its memory matches. A full download loads these parts:"
+msgstr "No cargado: el dispositivo no ejecuta esta configuración, aunque su memoria coincida. Una programación completa carga estas partes:"
+
 msgid "Match: all compared memory bytes and properties match the device."
 msgstr "Coincidencia: todos los bytes de memoria y propiedades comparados coinciden con el dispositivo."
 
@@ -1562,6 +1565,24 @@ msgstr "Inicio: {time}"
 
 msgid "End: {time}"
 msgstr "Fin: {time}"
+
+msgid "Report Problem…"
+msgstr "Informar del problema…"
+
+msgid "Report Problem"
+msgstr "Informar del problema"
+
+msgid "The log of this operation is on the clipboard. Paste it into the \"Log\" field of the bug report form."
+msgstr "El registro de esta operación está en el portapapeles. Péguelo en el campo «Log» del formulario de informe de errores."
+
+msgid "The log has no entries for this operation. Nothing was copied."
+msgstr "El registro no tiene entradas de esta operación. No se ha copiado nada."
+
+msgid "The report will be public. Check it and the log for private details first. Nothing is sent automatically."
+msgstr "El informe será público. Compruebe antes que ni el informe ni el registro contengan datos privados. No se envía nada automáticamente."
+
+msgid "Open Bug Report Form"
+msgstr "Abrir formulario de informe"
 
 msgid "The product data of this device is missing - its application program is not in the catalog. Import its product to edit the device."
 msgstr "Faltan los datos de producto de este dispositivo: su programa de aplicación no está en el catálogo. Importe su producto para editar el dispositivo."

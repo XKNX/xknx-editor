@@ -8,12 +8,17 @@ procedure's own compare controls, which act as a fingerprint gate.
 
 The resulting :class:`PreflightReport` lists, per memory segment and per property,
 how many bytes would change (and the changed ranges), so an operator can confirm a
-download does what they expect before committing it to hardware.
+download does what they expect before committing it to hardware. It also tells the load
+states of the device's parts: after an unload, or a download that ended before its end, the
+device can hold every byte and still not run them.
 """
 
 from __future__ import annotations
 
 from dataclasses import dataclass
+from enum import Enum
+
+from .load_state import LoadState
 
 
 @dataclass(frozen=True, slots=True)
@@ -195,6 +200,29 @@ class PropertyDiff:
         return self.changed_bytes > 0
 
 
+class LoadablePart(Enum):
+    """The parts of a device whose load state a preview tells, in the order it lists them."""
+
+    APPLICATION_PROGRAM = "application_program"
+    ADDRESS_TABLE = "address_table"
+    ASSOCIATION_TABLE = "association_table"
+    GROUP_OBJECT_TABLE = "group_object_table"
+
+    @property
+    def label(self) -> str:
+        """The part as plain text for a summary or an export."""
+        return self.value.replace("_", " ")
+
+
+@dataclass(frozen=True, slots=True)
+class PartLoadState:
+    """The load state of a part the full download loads; ``None`` when the device did not
+    tell it (no answer, or a mask that keeps it elsewhere than in a property)."""
+
+    part: LoadablePart
+    state: LoadState | None
+
+
 @dataclass(frozen=True, slots=True)
 class PreflightReport:
     """The full set of changes a download would make, without making them."""
@@ -206,6 +234,22 @@ class PreflightReport:
     # not a real configuration change and should be classified as device-managed. A user
     # memory address is kept by its :func:`memory_key`.
     device_written: frozenset[int] = frozenset()
+    # The parts the full download loads, with the load state the device tells. Empty for an
+    # unload, and for a device without load states (BCU 1).
+    load_states: tuple[PartLoadState, ...] = ()
+
+    @property
+    def not_loaded(self) -> tuple[PartLoadState, ...]:
+        """The parts the device tells are not loaded: it does not run the configuration, even
+        with every byte as planned. A full download loads them."""
+        return tuple(
+            p for p in self.load_states if p.state not in (None, LoadState.LOADED)
+        )
+
+    @property
+    def load_state_unknown(self) -> tuple[LoadablePart, ...]:
+        """The parts the device did not tell the load state of."""
+        return tuple(p.part for p in self.load_states if p.state is None)
 
     @property
     def changed_segments(self) -> tuple[SegmentDiff, ...]:
@@ -226,7 +270,8 @@ class PreflightReport:
 
     @property
     def has_changes(self) -> bool:
-        """Whether the download would change anything on the device."""
+        """Whether the download would change any byte on the device. A device without changes
+        still needs a full download when a part is :attr:`not_loaded`."""
         return self.total_changed_bytes > 0
 
     def summary(self) -> str:
@@ -243,6 +288,16 @@ class PreflightReport:
             f"({len(changed_segments)} memory segment(s), "
             f"{len(changed_properties)} property write(s))."
         ]
+        if self.not_loaded:
+            parts = ", ".join(
+                f"{p.part.label} ({p.state.name.lower().replace('_', ' ')})"
+                for p in self.not_loaded
+                if p.state is not None
+            )
+            lines.append(f"  not loaded: {parts}; the device needs a full download")
+        if self.load_state_unknown:
+            unknown = ", ".join(part.label for part in self.load_state_unknown)
+            lines.append(f"  load state unknown: {unknown}")
         for segment in changed_segments:
             lines.append(
                 f"  {segment.space} {segment.address:#06x}: "

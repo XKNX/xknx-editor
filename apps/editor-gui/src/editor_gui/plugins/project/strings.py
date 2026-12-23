@@ -5104,6 +5104,14 @@ class ProjectStrings:
         return _("Match: all compared memory bytes and properties match the device.")
 
     @property
+    def PREFLIGHT_NOT_LOADED(self) -> str:
+        # The parts with their load states follow in the next lines.
+        return _(
+            "Not loaded: the device does not run this configuration, even if its "
+            "memory matches. A full download loads these parts:"
+        )
+
+    @property
     def PREFLIGHT_WOULD_CHANGE(self) -> str:
         # {bytes}: PREFLIGHT_BYTES_DIFFER, {locations}: PREFLIGHT_LOCATIONS.
         return _("Mismatch: {bytes} from the device in {locations}.")
@@ -6433,6 +6441,34 @@ class ProjectStrings:
     @property
     def OPERATION_END(self) -> str:
         return _("End: {time}")
+
+    @property
+    def PROBLEM_REPORT(self) -> str:
+        return _("Report Problem…")
+
+    @property
+    def PROBLEM_REPORT_TITLE(self) -> str:
+        return _("Report Problem")
+
+    @property
+    def PROBLEM_REPORT_LOG_COPIED(self) -> str:
+        return _(
+            'The log of this operation is on the clipboard. Paste it into the "Log" field of the bug report form.'
+        )
+
+    @property
+    def PROBLEM_REPORT_NO_LOG(self) -> str:
+        return _("The log has no entries for this operation. Nothing was copied.")
+
+    @property
+    def PROBLEM_REPORT_PUBLIC(self) -> str:
+        return _(
+            "The report will be public. Check it and the log for private details first. Nothing is sent automatically."
+        )
+
+    @property
+    def PROBLEM_REPORT_OPEN(self) -> str:
+        return _("Open Bug Report Form")
 
     @property
     def DEVICE_PRODUCT_DATA_MISSING(self) -> str:

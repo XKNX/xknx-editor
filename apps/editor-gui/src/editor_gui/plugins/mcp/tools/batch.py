@@ -842,7 +842,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         Supported ops with required params (optional params in brackets) and success result fields:
         - add_device: product_ref_id [name, space_id] -> {node_id}; uses the first matching
-          catalog product; with space_id it is added to that space, on its Current Line.
+          catalog product; with space_id it is added to that space, on its Current Line. Its
+          address is the one project_add_device gives it.
         - rename_device: device, [name] [description] (at least one) -> {node_id}.
           For each field being written, pass [expected_name] or [expected_description] from
           project_get_device to reject both changes on a mismatch. Null skips that check.

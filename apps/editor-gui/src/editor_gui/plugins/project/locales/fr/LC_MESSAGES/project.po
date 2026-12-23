@@ -1057,6 +1057,9 @@ msgstr "Impossible de lancer le test : le projet a été modifié depuis son ouv
 msgid "Cannot run: no KNX connection. Connect to a gateway ({menu} menu) and make sure the device is reachable at its individual address."
 msgstr "Exécution impossible : aucune connexion KNX. Connectez-vous à une passerelle (menu {menu}) et assurez-vous que le participant est accessible à son adresse individuelle."
 
+msgid "Not loaded: the device does not run this configuration, even if its memory matches. A full download loads these parts:"
+msgstr "Non chargé : l’appareil n’exécute pas cette configuration, même si sa mémoire correspond. Un téléchargement complet charge ces parties :"
+
 msgid "Match: all compared memory bytes and properties match the device."
 msgstr "Correspondance : tous les octets de mémoire et propriétés comparés correspondent à l’appareil."
 
@@ -1562,6 +1565,24 @@ msgstr "Début : {time}"
 
 msgid "End: {time}"
 msgstr "Fin : {time}"
+
+msgid "Report Problem…"
+msgstr "Signaler le problème…"
+
+msgid "Report Problem"
+msgstr "Signaler le problème"
+
+msgid "The log of this operation is on the clipboard. Paste it into the \"Log\" field of the bug report form."
+msgstr "Le journal de cette opération est dans le presse-papiers. Collez-le dans le champ « Log » du formulaire de rapport de bogue."
+
+msgid "The log has no entries for this operation. Nothing was copied."
+msgstr "Le journal ne contient aucune entrée pour cette opération. Rien n'a été copié."
+
+msgid "The report will be public. Check it and the log for private details first. Nothing is sent automatically."
+msgstr "Le rapport sera public. Vérifiez d'abord que ni le rapport ni le journal ne contiennent de données privées. Rien n'est envoyé automatiquement."
+
+msgid "Open Bug Report Form"
+msgstr "Ouvrir le formulaire de rapport"
 
 msgid "The product data of this device is missing - its application program is not in the catalog. Import its product to edit the device."
 msgstr "Les données produit de ce participant sont manquantes - son programme d'application n'est pas dans le catalogue. Importez son produit pour modifier le participant."

@@ -21,7 +21,7 @@ import asyncio
 import datetime
 import math
 import time
-from collections.abc import Callable, Collection
+from collections.abc import Callable, Collection, Sequence
 from concurrent.futures import Future
 from dataclasses import dataclass, field
 from enum import Enum
@@ -128,6 +128,8 @@ class BusAction:
     finish: Callable[[Any], Any] | None = field(default=None, repr=False)
     writes: bool = False
     ended: Callable[[], None] | None = field(default=None, repr=False)
+    # ``text`` in English, for a bug report ("": as ``text``).
+    english: str = ""
 
 
 class OperationState(Enum):
@@ -193,6 +195,14 @@ class QueueItem:
     # Resolved with the item once it has ended (finished, failed or canceled), for a caller that
     # waits for the outcome (an MCP tool).
     ended: Future[QueueItem] | None = field(default=None, repr=False)
+    # What a bug report says about the failed operation, as it was when it failed: the device can
+    # be changed or deleted and the project closed before the user reports it.
+    report_fields: dict[str, str] | None = field(default=None, repr=False)
+    # The part of ``connection`` that is an address the user typed; a bug report leaves it out.
+    typed_address: str | None = field(default=None, repr=False)
+    # The names a bug report leaves out, as they were when the operation started; dropped at its
+    # end.
+    private_names: Sequence[str] = field(default=(), repr=False)
     # A bus operation the queue had no entry for (a recovery, a scan …), kept in the history as
     # it ended: its kind and address (see ``ConnectionService.begin_operation``).
     bus_operation: tuple[str, str] | None = None
@@ -303,8 +313,9 @@ class ProgramQueue:
     """Serialises programmings. ``is_busy() -> bool`` reports whether any bus op is running;
     ``start(item) -> Future | None`` starts one programming (``None`` = could not start); ``submit``
     marshals a callable onto the UI thread (``None`` runs it inline, for tests); ``connection``
-    names the bus connection an item runs on; ``cancel(future)`` stops a running operation so its
-    future ends only once the operation has unwound (``None`` cancels the future itself)."""
+    names the bus connection an item runs on; ``report_fields`` describes a failed one for a bug
+    report, ``private_names`` what that leaves out; ``cancel(future)`` stops a running operation
+    so its future ends only once the operation has unwound (``None`` cancels the future itself)."""
 
     def __init__(
         self,
@@ -321,8 +332,12 @@ class ProgramQueue:
         error_text: Callable[[BaseException], str | None] | None = None,
         cancel: Callable[[Future[Any]], None] | None = None,
         io_lock: threading.RLock | None = None,
+        report_fields: Callable[[QueueItem], dict[str, str]] | None = None,
+        private_names: Callable[[QueueItem], Sequence[str]] | None = None,
     ) -> None:
         self._io_lock = io_lock
+        self._report_fields = report_fields
+        self._private_names = private_names
         self._completed: tuple[QueueItem, Future[Any]] | None = None
         self._is_busy = is_busy
         self._cancel = cancel
@@ -604,6 +619,7 @@ class ProgramQueue:
         ):
             item.message = S.OPERATION_CANCELED_BY_USER
         item.ended_at = datetime.datetime.now()
+        self._keep_report_fields(item)
         if item.background:
             self._history = [
                 h
@@ -613,6 +629,11 @@ class ProgramQueue:
         self._history.insert(0, item)
         if item.ended is not None and not item.ended.done():
             item.ended.set_result(item)
+
+    def _keep_report_fields(self, item: QueueItem) -> None:
+        if item.state is OperationState.FAILED and self._report_fields is not None:
+            item.report_fields = self._report_fields(item)
+        item.private_names = ()
 
     def clear_history(self) -> None:
         if self._history:
@@ -627,20 +648,19 @@ class ProgramQueue:
             "failed": OperationState.FAILED,
         }.get(ended.outcome, OperationState.FINISHED)
         self._revision += 1
-        self._history.insert(
-            0,
-            QueueItem(
-                node_id=0,
-                address="",
-                name="",
-                scope=None,
-                state=state,
-                message=ended.message,
-                started_at=ended.started_at,
-                ended_at=ended.ended_at,
-                bus_operation=(ended.kind, ended.address),
-            ),
+        item = QueueItem(
+            node_id=0,
+            address="",
+            name="",
+            scope=None,
+            state=state,
+            message=ended.message,
+            started_at=ended.started_at,
+            ended_at=ended.ended_at,
+            bus_operation=(ended.kind, ended.address),
         )
+        self._keep_report_fields(item)
+        self._history.insert(0, item)
 
     def cancel_current(self) -> None:
         """Cancel the running operation. A parameter script is asked to stop and decides itself
@@ -691,6 +711,8 @@ class ProgramQueue:
             else:
                 if self._connection is not None:
                     item.connection = self._connection(item)
+                if self._private_names is not None:
+                    item.private_names = self._private_names(item)
                 future = self._start(item)
         except Exception as exc:
             # Synchronous preparation can fail before the bus operation returns a future.
@@ -707,6 +729,9 @@ class ProgramQueue:
     def _on_done(self, item: QueueItem, future: Future[Any]) -> None:
         # Fires on the async loop thread -> marshal the advance onto the UI thread.
         def complete() -> None:
+            # A connection opened for the operation: known since, and closed right after it.
+            if item.connection is None and self._connection is not None:
+                item.connection = self._connection(item)
             self._completed = item, future
             self.tick()
 

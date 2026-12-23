@@ -10,7 +10,6 @@ from unittest.mock import MagicMock
 import pytest
 
 from editor_gui import settings as app_settings
-from editor_gui.plugins.connection import plugin as plugin_module
 from editor_gui.plugins.connection.plugin import ConnectionPlugin
 
 
@@ -23,7 +22,7 @@ def test_a_started_plugin_keeps_the_saved_setting(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, saved: bool
 ) -> None:
     monkeypatch.setattr(app_settings, "config_dir", lambda: tmp_path)
-    plugin_module.save_settings("connection", {"use_project_bus_connection": saved})
+    app_settings.save_settings("connection", {"use_project_bus_connection": saved})
     plugin = _started(MagicMock())
     setting = {s.key: s for s in plugin.settings()}["use_project_bus_connection"]
     assert setting.get() is saved
@@ -44,11 +43,13 @@ def test_a_started_plugin_keeps_the_configured_connections(
 ) -> None:
     monkeypatch.setattr(app_settings, "config_dir", lambda: tmp_path)
     stored = "Type=IpTunneling;HostAddress=100.64.0.1;ProtocolType=Tcp;Name=Site"
-    plugin_module.save_settings("connection", {"configured_connections": [stored]})
+    app_settings.save_settings("connection", {"configured_connections": [stored]})
     plugin = _started(MagicMock())
     assert [c.to_parameter() for c in plugin.configured_connections] == [stored]
+    settings = {s.key: s for s in plugin.settings()}
+    assert settings["configured_connections"].get() == [stored]
     # Saving any setting keeps them in the file.
-    {s.key: s for s in plugin.settings()}["use_project_bus_connection"].set(True)
-    assert plugin_module.load_settings("connection")["configured_connections"] == [
+    settings["use_project_bus_connection"].set(True)
+    assert app_settings.load_settings("connection")["configured_connections"] == [
         stored
     ]

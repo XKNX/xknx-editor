@@ -6,15 +6,14 @@ from __future__ import annotations
 import asyncio
 from collections.abc import Iterator
 from pathlib import Path
-from types import SimpleNamespace
-from typing import Any
+from typing import Any, cast
+from unittest.mock import MagicMock
 
 import pytest
 from xknx.dpt import DPTBinary
 from xknx.telegram import apci
 
 from editor_gui import settings as app_settings
-from editor_gui.plugins.connection import plugin as plugin_module
 from editor_gui.plugins.connection.plugin import ConnectionPlugin
 from editor_gui.plugins.connection.write_guard import (
     ProtectedRefused,
@@ -24,7 +23,7 @@ from editor_gui.plugins.connection.write_guard import (
     set_protected,
 )
 
-from .test_write_guard import _frame, _interface, _plugin
+from .test_write_guard import _frame, _interface
 
 
 @pytest.fixture(autouse=True)
@@ -59,31 +58,20 @@ def test_the_interface_refuses_reads_and_writes_to_them(
     assert len(sent) == 2
 
 
-def _protecting_plugin() -> Any:
-    plugin = _plugin()
-    plugin._log = SimpleNamespace(
-        info=lambda *_a, **_k: None, warning=lambda *_a, **_k: None
-    )
-    plugin._api = SimpleNamespace(
-        connection=SimpleNamespace(use_serial_number=True, block_bus_writes=False)
-    )
-    return plugin
-
-
 def test_the_setting_is_kept_and_mcp_may_only_add(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     monkeypatch.setattr(app_settings, "config_dir", lambda: tmp_path)
-    plugin = _protecting_plugin()
+    plugin = ConnectionPlugin(MagicMock())
     setting = {s.key: s for s in plugin.settings()}["protected_group_addresses"]
     setting.set("7/0/ 1/7/101")
     assert setting.get() == "1/7/101 7/0/"
-    stored = plugin_module.load_settings("connection")["protected_group_addresses"]
+    stored = app_settings.load_settings("connection")["protected_group_addresses"]
     assert stored == "1/7/101 7/0/"
     assert setting.mcp_may_set("1/7/101 7/0/ 6/0/")
     assert not setting.mcp_may_set("7/0/")
     set_protected([])
-    ConnectionPlugin._load_saved_settings(_protecting_plugin())  # pyright: ignore[reportPrivateUsage]
+    ConnectionPlugin(MagicMock())
     assert protected_patterns() == ["1/7/101", "7/0/"]
 
 
@@ -128,7 +116,7 @@ def test_an_entry_that_is_no_group_address_is_refused(
     # "7/0" is the two-level spelling of 7/0/0.
     assert parse_protected("7/0") == ["7/0/0"]
     monkeypatch.setattr(app_settings, "config_dir", lambda: tmp_path)
-    plugin = _protecting_plugin()
+    plugin = ConnectionPlugin(MagicMock())
     setting = {s.key: s for s in plugin.settings()}["protected_group_addresses"]
     setting.set("7/0/")
     with pytest.raises(ValueError, match="1/2/3x"):
@@ -143,10 +131,10 @@ def test_a_saved_entry_that_is_no_group_address_is_left_out(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     monkeypatch.setattr(app_settings, "config_dir", lambda: tmp_path)
-    plugin_module.save_settings(
+    app_settings.save_settings(
         "connection", {"protected_group_addresses": "7/0/ 1/2/3x 4/0/1"}
     )
-    ConnectionPlugin._load_saved_settings(_protecting_plugin())  # pyright: ignore[reportPrivateUsage]
+    ConnectionPlugin(MagicMock())
     assert protected_patterns() == ["4/0/1", "7/0/"]
 
 
@@ -156,7 +144,7 @@ def test_the_settings_field_names_wrong_entries_and_applies_only_valid_ones(
     from imgui_bundle import imgui
 
     monkeypatch.setattr(app_settings, "config_dir", lambda: tmp_path)
-    plugin = _protecting_plugin()
+    plugin = cast(Any, ConnectionPlugin(MagicMock()))
     plugin._protected_draft = None
     shown: list[str] = []
     real_button, real_text_colored = imgui.button, imgui.text_colored

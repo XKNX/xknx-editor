@@ -5,7 +5,7 @@ import sys
 import time
 import traceback
 from collections import deque
-from collections.abc import MutableMapping
+from collections.abc import Iterable, MutableMapping
 from dataclasses import dataclass, field
 from datetime import datetime
 from functools import cached_property
@@ -106,6 +106,23 @@ class LogRecord:
         """The local time of the record in the regional time format; made once (the log renders
         every frame)."""
         return time_text(datetime.fromtimestamp(self.timestamp))
+
+    def as_text(self) -> str:
+        """The record as a line of the copied log, with its traceback below."""
+        line = f"{self.timestamp_str} {self.level.upper()} [{self.plugin}] {self.event}"
+        if self.payload:
+            line += "  " + "  ".join(f"{k}={v}" for k, v in self.payload.items())
+        if self.traceback:
+            line += "\n" + self.traceback
+        return line
+
+
+def log_text(records: Iterable[LogRecord]) -> str:
+    """``records`` as text for the clipboard."""
+    text = "\n".join(record.as_text() for record in records)
+    # Strip control chars (esp. NUL, which some payloads like a gateway name carry): a NUL
+    # terminates the C string in set_clipboard_text and would truncate the whole copy.
+    return "".join(c for c in text if c in "\n\t" or c.isprintable())
 
 
 class LogService:
@@ -269,6 +286,10 @@ class LogService:
 
     def get_records(self) -> list[LogRecord]:
         return list(self._records)
+
+    def records_between(self, start: float, end: float) -> list[LogRecord]:
+        """The records from ``start`` to ``end`` (timestamps, both included)."""
+        return [r for r in self.get_records() if start <= r.timestamp <= end]
 
     def records_version(self) -> int:
         return self._version

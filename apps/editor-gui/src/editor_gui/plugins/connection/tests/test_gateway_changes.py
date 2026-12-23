@@ -11,7 +11,7 @@ from typing import Any, cast
 import pytest
 from xknx.io.connection import ConnectionType
 
-from editor_gui.plugins.connection import plugin as plugin_module
+from editor_gui.plugins.connection import settings_store
 from editor_gui.plugins.connection.plugin import (
     ConnectionPlugin,
     ConnectionState,
@@ -72,7 +72,7 @@ def _plugin(
 
     plugin._run_async = run_async
     monkeypatch.setattr(
-        plugin_module, "save_settings", lambda name, data: plugin.saved.append(data)
+        settings_store, "save_settings", lambda name, data: plugin.saved.append(data)
     )
     return plugin
 
