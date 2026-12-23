@@ -3489,6 +3489,12 @@ msgstr "Configura Plugin"
 msgid "The change removed these group address links:"
 msgstr "La modifica ha rimosso questi collegamenti agli indirizzi di gruppo:"
 
+msgid "The change removed {count} group address link. Undo brings it back."
+msgid_plural "The change removed {count} group address links. Undo brings them back."
+msgstr[0] "La modifica ha rimosso {count} collegamento agli indirizzi di gruppo. Annulla lo ripristina."
+msgstr[1] "La modifica ha rimosso {count} di collegamenti agli indirizzi di gruppo. Annulla li ripristina."
+msgstr[2] "La modifica ha rimosso {count} collegamenti agli indirizzi di gruppo. Annulla li ripristina."
+
 msgid "Import Plugin Configuration…"
 msgstr "Importa configurazione Plugin…"
 

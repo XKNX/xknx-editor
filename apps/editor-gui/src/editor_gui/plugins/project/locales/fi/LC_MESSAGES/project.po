@@ -3433,6 +3433,11 @@ msgstr "Määritä Plugin"
 msgid "The change removed these group address links:"
 msgstr "Muutos poisti nämä ryhmäosoitelinkit:"
 
+msgid "The change removed {count} group address link. Undo brings it back."
+msgid_plural "The change removed {count} group address links. Undo brings them back."
+msgstr[0] "Muutos poisti {count} ryhmäosoitelinkin. Peru palauttaa sen."
+msgstr[1] "Muutos poisti {count} ryhmäosoitelinkkiä. Peru palauttaa ne."
+
 msgid "Import Plugin Configuration…"
 msgstr "Tuo Plugin-määritys…"
 

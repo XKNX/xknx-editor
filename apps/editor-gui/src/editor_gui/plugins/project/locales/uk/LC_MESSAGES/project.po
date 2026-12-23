@@ -3488,6 +3488,12 @@ msgstr "Налаштувати Plugin"
 msgid "The change removed these group address links:"
 msgstr "Зміна видалила ці зв’язки групових адрес:"
 
+msgid "The change removed {count} group address link. Undo brings it back."
+msgid_plural "The change removed {count} group address links. Undo brings them back."
+msgstr[0] "Зміна видалила {count} зв’язок групової адреси. Команда «Відмінити» відновить його."
+msgstr[1] "Зміна видалила {count} зв’язки групових адрес. Команда «Відмінити» відновить їх."
+msgstr[2] "Зміна видалила {count} зв’язків групових адрес. Команда «Відмінити» відновить їх."
+
 msgid "Import Plugin Configuration…"
 msgstr "Імпортувати конфігурацію Plugin…"
 

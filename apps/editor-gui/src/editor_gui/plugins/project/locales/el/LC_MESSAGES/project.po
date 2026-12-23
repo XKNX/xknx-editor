@@ -3433,6 +3433,11 @@ msgstr "Ρύθμιση Plugin"
 msgid "The change removed these group address links:"
 msgstr "Η αλλαγή αφαίρεσε αυτές τις συνδέσεις διευθύνσεων ομάδων:"
 
+msgid "The change removed {count} group address link. Undo brings it back."
+msgid_plural "The change removed {count} group address links. Undo brings them back."
+msgstr[0] "Η αλλαγή αφαίρεσε {count} σύνδεση διεύθυνσης ομάδας. Η Αναίρεση την επαναφέρει."
+msgstr[1] "Η αλλαγή αφαίρεσε {count} συνδέσεις διευθύνσεων ομάδων. Η Αναίρεση τις επαναφέρει."
+
 msgid "Import Plugin Configuration…"
 msgstr "Εισαγωγή διαμόρφωσης Plugin…"
 

@@ -1113,6 +1113,17 @@ class ProjectStrings:
     def PLUGIN_NATIVE_LOST_LINKS(self) -> str:
         return _("The change removed these group address links:")
 
+    def PARAMETER_REMOVED_LINKS(self, count: int) -> str:
+        return _.plural(
+            "The change removed {count} group address link. Undo brings it back.",
+            "The change removed {count} group address links. Undo brings them back.",
+            count,
+        )
+
+    @property
+    def PARAMETER_REMOVED_LINKS_MORE(self) -> str:
+        return _("+ {count} more")
+
     @property
     def PANEL_DEVICE(self) -> str:
         return _("Device")
