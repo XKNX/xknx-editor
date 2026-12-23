@@ -677,8 +677,10 @@ class LoadProcedureRunner:
         # failure that touched nothing from one that may have left the device
         # with partially rewritten or unloaded tables.
         self.state_mutated = False
-        # Set once the device has confirmed the new Tool Key, or uses it already.
+        # Set once the device has confirmed the new Tool Key, or uses it already; and once the
+        # key is on its way.
         self.tool_key_loaded = False
+        self.tool_key_sent = False
         self._programmer = programmer
         self._manager = connection_manager
         self._max_apdu_length = (
@@ -3287,6 +3289,7 @@ class LoadProcedureRunner:
             )
         await self._initialize_sequence_number()
         change(key)
+        self.tool_key_sent = True
         logger.info("download: writing the Tool Key of %s", self._target())
         return True
 

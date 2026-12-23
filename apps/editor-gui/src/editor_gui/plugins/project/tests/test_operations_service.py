@@ -115,12 +115,18 @@ def test_a_download_interrupted_while_writing_is_recorded(key_loaded: bool) -> N
     item = service.enqueue_program(7, DownloadScope.FULL, origin=ORIGIN_MCP)
     assert item is not None
     future.set_exception(
-        PartialDownloadError("failed after ...", tool_key_loaded=key_loaded)
+        PartialDownloadError(
+            "failed after ...", tool_key_loaded=key_loaded, tool_key_sent=True
+        )
     )
     service.tick()
     assert item.state is OperationState.FAILED
     project.record_interrupted_download.assert_called_once_with(
-        7, "full", medium_config=False, tool_key_loaded=key_loaded
+        7,
+        "full",
+        medium_config=False,
+        tool_key_loaded=key_loaded,
+        tool_key_sent=True,
     )
     project.record_download.assert_not_called()
 
@@ -161,7 +167,7 @@ def test_closing_the_project_during_a_download_records_the_interruption() -> Non
     service.enqueue_program(7, DownloadScope.FULL, origin=ORIGIN_MCP)
     _close(project)
     project.record_interrupted_download.assert_called_once_with(
-        7, "full", medium_config=False, tool_key_loaded=False
+        7, "full", medium_config=False, tool_key_loaded=False, tool_key_sent=False
     )
 
 

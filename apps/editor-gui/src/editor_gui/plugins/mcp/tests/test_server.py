@@ -2248,7 +2248,15 @@ async def test_programming_tools_record_the_download(
         with pytest.raises(Exception, match="failed after"):
             await client.call_tool("connection_program_device", {"node_id": node_id})
         assert interrupted == [
-            (node_id, "full", {"medium_config": False, "tool_key_loaded": True})
+            (
+                node_id,
+                "full",
+                {
+                    "medium_config": False,
+                    "tool_key_loaded": True,
+                    "tool_key_sent": True,
+                },
+            )
         ]
 
         # The headless server has no queue. Never apply the first project's results

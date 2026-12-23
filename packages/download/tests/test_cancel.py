@@ -178,7 +178,7 @@ async def test_an_interrupted_download_tells_whether_the_tool_key_was_written(
     async def run(self: Any, *args: Any) -> None:
         nonlocal attempts
         attempts += 1
-        self.tool_key_loaded = attempts == 1
+        self.tool_key_loaded = self.tool_key_sent = attempts == 1
         await begin(self, *args)
 
     monkeypatch.setattr(procedure.LoadProcedureRunner, "run", run)
@@ -193,10 +193,10 @@ async def test_an_interrupted_download_tells_whether_the_tool_key_was_written(
     with pytest.raises(PartialDownloadError) as error:
         await (_cancel if canceled else _download)(monkeypatch, bus)
     assert attempts == 2
-    assert error.value.tool_key_loaded
+    assert error.value.tool_key_loaded and error.value.tool_key_sent
 
 
 async def test_no_tool_key_without_one_written(monkeypatch: pytest.MonkeyPatch) -> None:
     with pytest.raises(PartialDownloadError) as error:
         await _cancel(monkeypatch, _Bus(_memory_write))
-    assert not error.value.tool_key_loaded
+    assert not error.value.tool_key_loaded and not error.value.tool_key_sent

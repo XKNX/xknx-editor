@@ -419,9 +419,12 @@ def test_an_interrupted_download_leaves_its_parts_not_loaded(
     assert pending() == set()
 
 
-@pytest.mark.parametrize("key_loaded", [True, False])
+@pytest.mark.parametrize(
+    ("loaded_key", "sent", "kept"),
+    [(True, True, True), (False, True, True), (False, False, False)],
+)
 def test_a_tool_key_written_before_the_interruption_is_kept(
-    loaded: tuple[ProjectService, Any], key_loaded: bool
+    loaded: tuple[ProjectService, Any], loaded_key: bool, sent: bool, kept: bool
 ) -> None:
     service, device = loaded
     service.set_project_password("test")
@@ -429,10 +432,33 @@ def test_a_tool_key_written_before_the_interruption_is_kept(
     keys = service.device_keys(device)
     assert keys is not None and keys.loaded_tool_key is None
     service.record_interrupted_download(
-        device.node_id, "full", tool_key_loaded=key_loaded
+        device.node_id, "full", tool_key_loaded=loaded_key, tool_key_sent=sent
     )
     # Even without secure commissioning the project still reaches the device with its key.
     service.set_secure_commissioning(device, False)
     after = service.device_keys(device)
-    assert (after and after.loaded_tool_key) == (keys.tool_key if key_loaded else None)
-    assert service.download_disables_security(device) is key_loaded
+    assert (after and after.loaded_tool_key) == (keys.tool_key if kept else None)
+    assert service.download_disables_security(device) is kept
+
+
+@pytest.mark.parametrize("confirmed", [True, False])
+def test_an_unconfirmed_tool_key_does_not_replace_the_one_the_device_held(
+    loaded: tuple[ProjectService, Any], confirmed: bool
+) -> None:
+    service, device = loaded
+    service.set_project_password("test")
+    service.set_secure_commissioning(device, True)
+    service.set_tool_key_loaded(device)
+    first = service.device_keys(device)
+    service.set_secure_commissioning(device, False)
+    service.set_secure_commissioning(device, True)
+    second = service.device_keys(device)
+    assert first is not None and second is not None
+    assert second.tool_key != second.loaded_tool_key == first.tool_key
+    service.record_interrupted_download(
+        device.node_id, "full", tool_key_loaded=confirmed, tool_key_sent=True
+    )
+    after = service.device_keys(device)
+    assert after is not None and after.tool_key == second.tool_key
+    held = second.tool_key if confirmed else first.tool_key
+    assert after.loaded_tool_key == held

@@ -246,16 +246,18 @@ async def test_a_device_with_its_tool_key_gets_only_the_tables() -> None:
 
 
 @pytest.mark.parametrize(
-    ("active_key", "fails_at", "loaded"),
+    ("active_key", "fails_at", "sent", "loaded"),
     [
         # The security mode comes before the Tool Key.
-        (_FDSK, FunctionPropertyCommand, False),
-        (_FDSK, LdCtrlRestart, True),
-        (_TOOL_KEY, LdCtrlRestart, True),
+        (_FDSK, FunctionPropertyCommand, False, False),
+        (_FDSK, PropertyExtValueWriteCon, True, False),
+        (_FDSK, LdCtrlRestart, True, True),
+        # Nothing to write.
+        (_TOOL_KEY, LdCtrlRestart, False, True),
     ],
 )
 async def test_the_runner_knows_whether_the_device_took_the_tool_key(
-    active_key: bytes, fails_at: type[object], loaded: bool
+    active_key: bytes, fails_at: type[object], sent: bool, loaded: bool
 ) -> None:
     """Also when the download ends before it is complete: the device needs that key then."""
 
@@ -281,7 +283,7 @@ async def test_the_runner_knows_whether_the_device_took_the_tool_key(
     )
     with contextlib.suppress(ManagementConnectionError):
         await runner.run()
-    assert runner.tool_key_loaded is loaded
+    assert (runner.tool_key_sent, runner.tool_key_loaded) == (sent, loaded)
 
 
 def test_p2p_partners_join_the_address_table() -> None:

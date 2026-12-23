@@ -1307,7 +1307,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 future.exception() if future.done() and not future.cancelled() else None
             )
             if isinstance(error, PartialDownloadError):
-                key_loaded = error.tool_key_loaded
+                key_loaded, key_sent = error.tool_key_loaded, error.tool_key_sent
                 # Why the download failed is what the client has to know.
                 with contextlib.suppress(ToolError):
                     _for_target(
@@ -1317,6 +1317,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                             resolved.value,
                             medium_config=parts.medium_config,
                             tool_key_loaded=key_loaded,
+                            tool_key_sent=key_sent,
                         ),
                         completed=True,
                     )

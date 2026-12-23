@@ -1071,7 +1071,10 @@ class OperationsService:
                 self._program_again_with(item, error.serial_number)
             if isinstance(error, PartialDownloadError):
                 self._record_interrupted(
-                    item, scope_value, tool_key_loaded=error.tool_key_loaded
+                    item,
+                    scope_value,
+                    tool_key_loaded=error.tool_key_loaded,
+                    tool_key_sent=error.tool_key_sent,
                 )
             if f.cancelled() or error is not None:
                 self._api.log.debug(
@@ -1155,7 +1158,12 @@ class OperationsService:
             self._find_ip_after_download(node_id)
 
     def _record_interrupted(
-        self, item: QueueItem, scope_value: str, *, tool_key_loaded: bool = False
+        self,
+        item: QueueItem,
+        scope_value: str,
+        *,
+        tool_key_loaded: bool = False,
+        tool_key_sent: bool = False,
     ) -> None:
         """Record that the download ``item`` ended after it had begun to write the device; not
         when the device is no longer the one it was started for."""
@@ -1167,6 +1175,7 @@ class OperationsService:
             scope_value,
             medium_config=item.medium_config,
             tool_key_loaded=tool_key_loaded,
+            tool_key_sent=tool_key_sent,
         )
 
     def _on_project_closing(self) -> None:
