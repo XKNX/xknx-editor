@@ -22,7 +22,7 @@ msgstr "Σάρωση"
 msgid "Stop"
 msgstr "Διακοπή"
 
-msgid "Add to Open Project When Read"
+msgid "Add to open project when read"
 msgstr "Προσθήκη στο Ανοιχτό Έργο κατά την Ανάγνωση"
 
 msgid "Recover Selected"

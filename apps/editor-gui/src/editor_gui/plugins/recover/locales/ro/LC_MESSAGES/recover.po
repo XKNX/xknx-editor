@@ -28,7 +28,7 @@ msgstr "Scanare"
 msgid "Stop"
 msgstr "Oprire"
 
-msgid "Add to Open Project When Read"
+msgid "Add to open project when read"
 msgstr "Adăugare la proiectul deschis la citire"
 
 msgid "Recover Selected"

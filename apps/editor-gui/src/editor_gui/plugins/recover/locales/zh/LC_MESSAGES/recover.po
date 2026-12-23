@@ -22,7 +22,7 @@ msgstr "扫描"
 msgid "Stop"
 msgstr "停止"
 
-msgid "Add to Open Project When Read"
+msgid "Add to open project when read"
 msgstr "读取时添加到打开的项目"
 
 msgid "Recover Selected"
