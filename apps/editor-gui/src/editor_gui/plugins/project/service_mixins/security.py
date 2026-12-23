@@ -288,6 +288,18 @@ class SecurityMixin(Declared):
         security tables of a device larger than its application allows; the user is told."""
         return self._refuse_edit(self._tables_full_reason(step))
 
+    def _place_full(self, step: Callable[[], object]) -> bool:
+        """As :meth:`_tables_full` for a ``step`` that gives devices another place or address: a
+        device sends only once it has an individual address, and its line decides which group
+        addresses are secured for it. Without a device commissioned securely nothing is
+        counted."""
+        with self._io_lock:
+            if self._pid is None or not self._svc.secure_commissioned_devices(
+                self._pid
+            ):
+                return False
+        return self._tables_full(step)
+
     def _tables_full_reason(self, step: Callable[[], object]) -> str | None:
         """Why the security tables of the project's devices have no room for ``step``, or
         ``None``. The step is tried out and taken back; one that is refused for another reason

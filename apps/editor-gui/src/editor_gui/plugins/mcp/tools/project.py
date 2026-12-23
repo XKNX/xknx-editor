@@ -3938,7 +3938,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         device by ``node_id`` OR ``device_address`` (its CURRENT individual address); pass exactly
         one. The target area/line must exist in project_topology and the address must be unused in
         the project; moved into another line, the device goes on its main segment, whose medium
-        its hardware must support. Returns {node_id, name, individual_address, description}.
+        its hardware must support. Refused when a KNX Secure table of a device would outgrow what
+        its application allows, e.g. because a device without an address so far becomes a sender
+        (the error names the full device).
+        Returns {node_id, name, individual_address, description}.
         Undoable with project_undo. This does not check or write the bus; use
         connection_assign_individual_address to assign it to hardware."""
 
@@ -4622,7 +4625,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         individual address like "1.0.30"). Within its line it keeps its address, into another
         line it gets that line's lowest free one. A coupler moved to a main segment, also within
         its line, gets x.y.0 when that is free. Its hardware must support the segment's medium.
-        Undoable with project_undo. Returns {node_id, name, individual_address, description}."""
+        Refused when a KNX Secure table of a device would outgrow what its application allows,
+        e.g. because a device on no line so far becomes a sender (the error names the full
+        device). Undoable with project_undo. Returns {node_id, name, individual_address,
+        description}."""
         require_project(ctx)
 
         def _move() -> dict[str, Any]:
@@ -4692,8 +4698,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         line takes only lines of its medium, an IP or IoT line needs an IP main line (or IP
         backbone in area 0); an area has at most 16 lines. Its main segment takes the domain
         address of the area's main line when it has the same medium, else gets a new one (none
-        on TP or IP). Couplers on it are checked where they end up. Undoable with project_undo
-        (one step). Returns the line as project_topology lists it, with ``area_id`` and its
+        on TP or IP). Couplers on it are checked where they end up. Refused when a KNX Secure
+        table of a device would outgrow what its application allows (the error names the
+        device). Undoable with project_undo (one step). Returns the line as project_topology lists it, with ``area_id`` and its
         ``address`` ("area.line")."""
         require_project(ctx)
 
@@ -4714,8 +4721,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         taken gets the line's lowest free one (none when the line is full); devices with
         additional addresses get them again there. The line must allow the segment's medium (TP
         or RF below TP, TP, RF or IoT below IP, nothing below RF, PL or IoT) and hold at most
-        128 segments; segment couplers on it are checked where they end up. Nothing changes on
-        its own line. Undoable with project_undo (one step). Returns the target line as
+        128 segments; segment couplers on it are checked where they end up. Refused when a KNX
+        Secure table of a device would outgrow what its application allows (the error names the
+        device). Nothing changes on its own line. Undoable with project_undo (one step). Returns the target line as
         project_topology lists it, with ``area_id`` and its ``address``."""
         require_project(ctx)
 
