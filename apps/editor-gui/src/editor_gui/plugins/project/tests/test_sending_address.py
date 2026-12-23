@@ -4,6 +4,7 @@ step, checked like a new link, and the download writes it into the device."""
 from __future__ import annotations
 
 from collections.abc import Callable, Iterator
+from dataclasses import replace
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
@@ -17,6 +18,7 @@ from editor_gui.plugins.project.service import ProjectService
 from editor_gui.widgets.strings import S as WIDGET_S
 from packages.download.tests.conftest import FakeDevice
 from packages.download.tests.test_group_communication import MAPPING, mask_fixture
+from xknxeditor.prod import Application
 
 from .test_bulk_undo import (
     _join_group,
@@ -33,6 +35,28 @@ def proj(tmp_path: Path) -> Iterator[ProjectService]:
     _, service, _ = _project_with_device(tmp_path)
     yield service
     service.close()
+
+
+def _limit(name: str) -> property:
+    def write(limits: _TableLimits, value: int) -> None:
+        app = limits.app
+        app._facts = replace(app.facts, **{name: value})  # pyright: ignore[reportPrivateUsage]
+
+    return property(lambda limits: getattr(limits.app.facts, name), write)
+
+
+class _TableLimits:
+    """How large an application lets the security tables be, to be read and set."""
+
+    max_security_group_key_table_entries = _limit(
+        "max_security_group_key_table_entries"
+    )
+    max_security_individual_address_entries = _limit(
+        "max_security_individual_address_entries"
+    )
+
+    def __init__(self, app: Application) -> None:
+        self.app = app
 
 
 def _output(proj: ProjectService, node_id: int) -> Any:
@@ -204,7 +228,7 @@ def test_a_full_security_table_refuses_the_sender(
     assert proj.link_com_object_to_ga(_output(proj, third).db_id, shared) is not None
     receiver = proj.find_device_by_node_id(second)
     assert receiver is not None and receiver.app is not None
-    program = receiver.app.program
+    program = _TableLimits(receiver.app)
     limit = program.max_security_individual_address_entries
     try:
         # The third device fills the receiver's table.
@@ -232,7 +256,7 @@ def test_a_table_too_large_already_is_no_obstacle_unless_it_grows(
     assert proj.set_com_object_sending(co_id, shared)
     device = proj.find_device_by_node_id(first)
     assert device is not None and device.app is not None
-    program = device.app.program
+    program = _TableLimits(device.app)
     limit = program.max_security_group_key_table_entries
     try:
         program.max_security_group_key_table_entries = 1
@@ -267,7 +291,7 @@ def _full_receiver(
     _join_group(proj, receiver, shared)
     assert _security_table(proj, receiver) == (2, 1)
     monkeypatch.setattr(
-        device.app.program, "max_security_individual_address_entries", 1
+        _TableLimits(device.app), "max_security_individual_address_entries", 1
     )
     return receiver, shared, _output(proj, first).db_id
 
@@ -304,7 +328,7 @@ def test_a_full_security_table_refuses_the_first_link_of_an_object(
     device = proj.find_device_by_node_id(receiver)
     assert device is not None and device.app is not None
     monkeypatch.setattr(
-        device.app.program, "max_security_individual_address_entries", 2
+        _TableLimits(device.app), "max_security_individual_address_entries", 2
     )
     assert proj.link_com_object_to_ga(co_id, shared) is not None
     assert _senders(proj, co_id) == [shared]
@@ -440,7 +464,9 @@ def test_links_made_again_need_no_room_for_a_passing_sender(
     assert device.app is not None
     (own,) = _addresses(proj, "Own")
     with monkeypatch.context() as patch:
-        patch.setattr(device.app.program, "max_security_individual_address_entries", 2)
+        patch.setattr(
+            _TableLimits(device.app), "max_security_individual_address_entries", 2
+        )
         assert proj.link_com_object_to_ga(co_id, shared) is not None
         assert proj.link_com_object_to_ga(co_id, own, is_sending=True) is not None
     target = proj.clone_device(device.node_id)[0]

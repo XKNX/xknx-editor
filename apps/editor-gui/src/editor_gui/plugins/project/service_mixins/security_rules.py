@@ -1,4 +1,3 @@
-import re
 from collections.abc import (
     Mapping,
     Sequence,
@@ -10,13 +9,13 @@ from editor_gui.device import (
     ComObjectFlags,
     Device,
 )
-from xknxeditor.namespaces.intermediate.enable_t import Enable
 from xknxeditor.prod import Application
 from xknxeditor.proj.core.ga_security import SecurityContext
 
 if TYPE_CHECKING:
     from editor_gui.plugins.keyring.service import KeyringIpSecrets
     from editor_gui.plugins.project.service import ProjectService
+    from xknxeditor.proj.core.application_digest import SecurityDigest
     from xknxeditor.proj.core.service import (
         IpSecrets,
     )
@@ -97,8 +96,8 @@ class _ProductSecurity(SecurityContext):
 
     def __init__(self, service: "ProjectService") -> None:
         self._service = service
-        # The flags a group object of an application starts with, by application and object.
-        self._flags: dict[tuple[str, str], dict[str, bool]] = {}
+        # What the applications say of their group objects, by application.
+        self._digests: dict[Application, SecurityDigest] = {}
 
     def can_send(self, com_object: "ComObjectRow") -> bool:
         device = com_object.device
@@ -107,18 +106,27 @@ class _ProductSecurity(SecurityContext):
         )
         default: dict[str, bool] = {}
         if app is not None:
-            key = (app.id, com_object.ref_id)
-            if key not in self._flags:
-                self._flags[key] = _application_flags(app, com_object.ref_id)
-            default = self._flags[key]
+            digest = self._digests.get(app)
+            if digest is None:
+                from xknxeditor.proj.core.application_digest import security_digest
+
+                # Not from the program: those of a whole project may not fit in memory
+                # together and would then be loaded again and again.
+                digest = self._digests[app] = security_digest(app)
+            default = digest.flags(com_object.ref_id)
 
         def on(flag: str) -> bool:
-            stored = cast("bool | None", getattr(com_object, flag))
+            stored = cast("bool | None", getattr(com_object, f"{flag}_flag"))
             # One the application does not tell counts as set, as for an unknown object.
             return default.get(flag, True) if stored is None else stored
 
-        return on("communication_flag") and (
-            on("transmit_flag") or on("read_flag") or on("read_on_init_flag")
+        return flags_let_send(
+            ComObjectFlags(
+                communication=on("communication"),
+                read=on("read"),
+                transmit=on("transmit"),
+                read_on_init=on("read_on_init"),
+            )
         )
 
     def coupler(self, device: "DeviceRow") -> tuple[bool, bool]:
@@ -177,31 +185,6 @@ class _ProductSecurity(SecurityContext):
         if access != "Internal":
             return stored
         return bool(app.facts.is_secure_enabled)
-
-
-def _application_flags(app: Application, ref_id: str) -> dict[str, bool]:
-    """The flags that decide whether a group object sends, as the application sets them; empty
-    for an object it does not have."""
-    idx = app.tree_builder().idx
-    # An object of a module has the module instance in its id when it was made in the editor.
-    ref = idx.com_object_refs.get(ref_id) or idx.com_object_refs.get(
-        re.sub(r"_M-[^_]+_MI-[^_]+", "", ref_id)
-    )
-    if ref is None:
-        return {}
-    base = idx.com_objects.get(ref.ref_id)
-    flags: dict[str, bool] = {}
-    for name in (
-        "communication_flag",
-        "transmit_flag",
-        "read_flag",
-        "read_on_init_flag",
-    ):
-        value = getattr(ref, name)
-        if value is None and base is not None:
-            value = getattr(base, name)
-        flags[name] = value is Enable.ENABLED
-    return flags
 
 
 def _secure_sender_score(

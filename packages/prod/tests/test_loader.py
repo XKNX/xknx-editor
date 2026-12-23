@@ -376,6 +376,8 @@ def test_facts_survive_eviction(fixture: Path) -> None:
             tuple(program.replaces_versions),
             program.context_help_file,
             program.icon_file,
+            program.max_security_group_key_table_entries,
+            program.max_security_individual_address_entries,
         )
 
         def unexpected_reload() -> None:
