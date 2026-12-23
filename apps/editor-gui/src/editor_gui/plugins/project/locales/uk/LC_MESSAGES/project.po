@@ -1707,11 +1707,8 @@ msgstr "Таблиці захисту {device} не можуть вмістит�
 msgid "The security tables of {device} have no room for this change."
 msgstr "У таблицях захисту {device} немає місця для цієї зміни."
 
-msgid "{count} link was not copied, because the security tables of {device} are full."
-msgid_plural "{count} links were not copied, because the security tables of {device} are full."
-msgstr[0] "{count} зв'язок не скопійовано, оскільки таблиці захисту {device} заповнені."
-msgstr[1] "{count} зв'язки не скопійовано, оскільки таблиці захисту {device} заповнені."
-msgstr[2] "{count} зв'язків не скопійовано, оскільки таблиці захисту {device} заповнені."
+msgid "The copy “{device}” needs larger security tables than its application allows."
+msgstr "Копії «{device}» потрібні більші таблиці захисту, ніж дозволяє її застосунок."
 
 msgid "Point-to-Point and Broadcast"
 msgstr "Точка-точка та широкомовлення"

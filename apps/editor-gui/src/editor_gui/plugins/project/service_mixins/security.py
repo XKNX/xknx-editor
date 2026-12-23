@@ -1,6 +1,6 @@
 import datetime
 import functools
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Collection, Mapping
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, cast
 
@@ -45,7 +45,7 @@ if TYPE_CHECKING:
         SecureCommissioningImpact,
     )
 
-__all__ = ["FACTORY_RESET", "SecurityMixin", "table_owner"]
+__all__ = ["FACTORY_RESET", "SecurityMixin", "SecurityTablesFull"]
 
 
 # The erase code of a factory reset with the individual address, and the parts of a device a Master
@@ -66,7 +66,12 @@ _LOST_BY_RESET: dict[int, tuple[str, ...]] = {
 }
 
 
-def table_owner(device: Device) -> str:
+class SecurityTablesFull(ValueError):
+    """Copies were not made: a device has no room for them in its security tables, which the
+    text says."""
+
+
+def _table_owner(device: Device) -> str:
     """How a message names the device whose security tables are full."""
     return f"{device.individual_address or '-'} {device.display_name}".strip()
 
@@ -224,7 +229,7 @@ class SecurityMixin(Declared):
         device = self._device_without_room(
             com_object_id, ga, sending_link, is_sending=is_sending
         )
-        return None if device is None else table_owner(device)
+        return None if device is None else _table_owner(device)
 
     def _device_without_room(
         self,
@@ -237,7 +242,7 @@ class SecurityMixin(Declared):
         """The device :meth:`_security_tables_overflow` names."""
         # With the lock: while another thread has it, the devices read as none.
         with self._io_lock:
-            if self._pid is None:
+            if self._pid is None or self._tables_checked_later:
                 return None
             objects = self._objects_by_id()
             devices: dict[int, Device] = {}
@@ -287,7 +292,7 @@ class SecurityMixin(Declared):
         ``None``. The step is tried out and taken back; one that is refused for another reason
         is not told here."""
         with self._io_lock:
-            if self._pid is None:
+            if self._pid is None or self._tables_checked_later:
                 return None
             before = self._svc.security_table_sizes(self._pid)
             with self._svc.trial(self._pid):
@@ -300,7 +305,25 @@ class SecurityMixin(Declared):
             device = _outgrown(devices, before, after)
         if device is None:
             return None
-        return S.SECURE_TABLES_NO_ROOM.format(device=table_owner(device))
+        return S.SECURE_TABLES_NO_ROOM.format(device=_table_owner(device))
+
+    def _copies_full_reason(
+        self, before: Mapping[int, tuple[int, int]], existing: Collection[int]
+    ) -> str | None:
+        """Why the security tables have no room for the copies made since they had the sizes
+        ``before`` and the project the devices ``existing``, or ``None``."""
+        with self._io_lock:
+            if self._pid is None:
+                return None
+            after = self._svc.security_table_sizes(self._pid)
+            devices = {device.node_id: device for device in self.devices}
+            device = _outgrown(devices, before, after)
+        if device is None:
+            return None
+        if device.node_id not in existing:
+            # A copy, which is taken back: its address would tell nothing.
+            return S.SECURE_TABLES_COPY_NO_ROOM.format(device=device.display_name)
+        return S.SECURE_TABLES_NO_ROOM.format(device=_table_owner(device))
 
     def _new_place_refused(self, error: "GroupAddressSecurityError") -> str:
         """Why a group address, or a group, cannot be put where its Security would change: the

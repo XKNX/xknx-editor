@@ -11,7 +11,6 @@ what the options say (see :class:`_Links`).
 
 from __future__ import annotations
 
-from collections import Counter
 from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any, Literal
@@ -69,14 +68,6 @@ TargetKind = Literal["space", "trade", "segment", "line", "area", "group_range"]
 # none), in the building part; returns its id, None when its application is not known. Raises
 # ``MediumError`` when the segment's medium does not suit it.
 CopyDevice = Callable[[Device, int | None, int | None, int | None], int | None]
-
-# The device (id) whose security tables have no room for a link of the group object to the group
-# address (ids), as its sending one or not; None when they have.
-WithoutRoom = Callable[[int, int, bool], int | None]
-
-# Links not made yet: the device without room, the group object, and the group addresses with
-# whether it sends on them.
-_WaitingLinks = tuple[int, int, list[tuple[int, bool]]]
 
 # The fields a copy takes over from its source, per kind.
 _DEVICE_FIELDS = (
@@ -218,9 +209,7 @@ def _lowest_free(used: set[int], numbers: range) -> int | None:
 class Paster:
     """Makes the copies of one paste (see the module) through the project service ``core``.
     ``pid`` is the open project, ``installation`` its installation, ``style`` its group
-    address style; ``copy_device`` makes a device (see :data:`CopyDevice`) and
-    ``without_room`` checks a link of one (see :data:`WithoutRoom`; None: all have room).
-    ``dropped`` counts the links left out because of it, by the device without room."""
+    address style; ``copy_device`` makes a device (see :data:`CopyDevice`)."""
 
     def __init__(
         self,
@@ -229,16 +218,12 @@ class Paster:
         installation: int,
         style: GroupAddressStyle,
         copy_device: CopyDevice,
-        without_room: WithoutRoom | None = None,
     ) -> None:
         self._core = core
         self._pid = pid
         self._installation = installation
         self._style = style
         self._copy_device = copy_device
-        self._without_room = without_room
-        self.dropped: Counter[int] = Counter()
-        self._waiting: list[_WaitingLinks] = []
 
     # -- reading --------------------------------------------------------------------------------
 
@@ -425,17 +410,6 @@ class Paster:
         ids of the copies. Raises ``PasteError`` when the paste cannot be made (nothing is
         changed then)."""
         self._check_target(kind, ids, target)
-        created = self._paste(kind, ids, target, options)
-        self._link_waiting()
-        return created
-
-    def _paste(
-        self,
-        kind: PasteKind,
-        ids: Sequence[int],
-        target: PasteTarget,
-        options: PasteOptions,
-    ) -> list[int]:
         count = max(1, options.count)
         if kind == "device":
             return self._paste_devices(ids, target, options, count)
@@ -594,11 +568,7 @@ class Paster:
                 name=planned_ga.name,
             )
             ga_ids[index] = ga_id
-            if source_ga.security_mode == "Off":
-                # At once: linked with the default Security, it would count as secured.
-                self.copy_security(source_ga, ga_id)
-            else:
-                fresh.append((source_ga, ga_id))
+            fresh.append((source_ga, ga_id))
         links = _PlannedLinks(self, plan, ga_ids)
         devices: list[int] = []
         for device in plan.devices:
@@ -628,7 +598,6 @@ class Paster:
             if trade_id is not None:
                 self._core.add_trade_device(self._pid, trade_id, new_id)
             devices.append(new_id)
-        self._link_waiting()
         self._make_functions(plan, made, ga_ids)
         # Secured once the copies link them.
         for source_ga, ga_id in fresh:
@@ -864,50 +833,18 @@ class Paster:
         ]
         self._core.set_fields(self._pid, rows)
         for origin, target in pairs:
-            wanted = [
-                (ga_id, link.is_sending)
-                for link in sorted(origin.links, key=lambda link: not link.is_sending)
-                if (ga_id := links.target(link.group_address_id)) is not None
-            ]
-            self._waiting += self._link(target.id, wanted)
+            for link in sorted(origin.links, key=lambda link: not link.is_sending):
+                ga_id = links.target(link.group_address_id)
+                if ga_id is None:
+                    continue
+                try:
+                    self._core.link_com_object(
+                        self._pid, target.id, ga_id, sending=link.is_sending
+                    )
+                except (ValueError, KeyError):
+                    continue  # e.g. a secured group address: not linked
         links.secure_new()
         return new_id
-
-    def _link(
-        self, com_object_id: int, wanted: list[tuple[int, bool]]
-    ) -> list[_WaitingLinks]:
-        """Link a group object to the group addresses ``wanted`` (each with whether it sends on
-        it, that one first). Returns those a security table has no room for now."""
-        waiting: list[_WaitingLinks] = []
-        for index, (ga_id, sending) in enumerate(wanted):
-            full = (
-                self._without_room(com_object_id, ga_id, sending)
-                if self._without_room is not None
-                else None
-            )
-            if full is not None and sending:
-                # Without it the object would send on the next one, which it only listens to in
-                # its source: they all wait.
-                return [(full, com_object_id, wanted[index:])]
-            if full is not None:
-                waiting.append((full, com_object_id, [(ga_id, sending)]))
-                continue
-            try:
-                self._core.link_com_object(
-                    self._pid, com_object_id, ga_id, sending=sending
-                )
-            except (ValueError, KeyError):
-                continue  # e.g. a secured group address: not linked
-        return waiting
-
-    def _link_waiting(self) -> None:
-        """Once all copies are made: link what a security table had no room for. A new group
-        address can be in the clear now that the copy of another device is on it too. What still
-        does not fit is ``dropped``."""
-        waiting, self._waiting = self._waiting, []
-        for _full, com_object_id, wanted in waiting:
-            for full, _object, left in self._link(com_object_id, wanted):
-                self.dropped[full] += len(left)
 
     @staticmethod
     def _device_addresses(devices: Iterable[Device]) -> list[int]:
@@ -1446,12 +1383,7 @@ class _Links:
                 source, self._range, address, fields=fields
             )
             self._new[source.id] = ga_id
-            if self._for_functions:
-                continue
-            if source.security_mode == "Off":
-                # At once: linked with the default Security, it would count as secured.
-                self._paster.copy_security(source, ga_id)
-            else:
+            if not self._for_functions:
                 self._fresh.append((source, ga_id))
 
     def target(self, source_ga_id: int) -> int | None:

@@ -1708,11 +1708,8 @@ msgstr "As tabelas de segurança de {device} não comportam esta vinculação."
 msgid "The security tables of {device} have no room for this change."
 msgstr "As tabelas de segurança de {device} não têm espaço para esta alteração."
 
-msgid "{count} link was not copied, because the security tables of {device} are full."
-msgid_plural "{count} links were not copied, because the security tables of {device} are full."
-msgstr[0] "{count} vinculação não foi copiada porque as tabelas de segurança de {device} estão cheias."
-msgstr[1] "{count} de vinculações não foram copiadas porque as tabelas de segurança de {device} estão cheias."
-msgstr[2] "{count} vinculações não foram copiadas porque as tabelas de segurança de {device} estão cheias."
+msgid "The copy “{device}” needs larger security tables than its application allows."
+msgstr "A cópia “{device}” precisa de tabelas de segurança maiores do que a sua aplicação permite."
 
 msgid "Point-to-Point and Broadcast"
 msgstr "Ponto a Ponto e Broadcast"

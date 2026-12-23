@@ -1707,11 +1707,8 @@ msgstr "Tabulky zabezpečení zařízení {device} toto propojení nepojmou."
 msgid "The security tables of {device} have no room for this change."
 msgstr "Tabulky zabezpečení zařízení {device} nemají pro tuto změnu místo."
 
-msgid "{count} link was not copied, because the security tables of {device} are full."
-msgid_plural "{count} links were not copied, because the security tables of {device} are full."
-msgstr[0] "{count} propojení nebylo zkopírováno, protože tabulky zabezpečení zařízení {device} jsou plné."
-msgstr[1] "{count} propojení nebyla zkopírována, protože tabulky zabezpečení zařízení {device} jsou plné."
-msgstr[2] "{count} propojení nebylo zkopírováno, protože tabulky zabezpečení zařízení {device} jsou plné."
+msgid "The copy “{device}” needs larger security tables than its application allows."
+msgstr "Kopie „{device}“ potřebuje větší tabulky zabezpečení, než její aplikace dovoluje."
 
 msgid "Point-to-Point and Broadcast"
 msgstr "Bod-bod a broadcast"

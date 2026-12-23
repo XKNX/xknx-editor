@@ -1,9 +1,10 @@
 """Every step that would make the security tables of a device larger than its application allows
-is refused, not only a new link; a pasted device comes without the links that do not fit."""
+is refused, not only a new link; a copy is refused as a whole."""
 
 from __future__ import annotations
 
 from collections.abc import Callable, Iterator
+from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
@@ -13,7 +14,7 @@ from editor_gui.concurrency import raise_on_refusal
 from editor_gui.plugins.catalog.tests.test_delete_product import _project_with_device
 from editor_gui.plugins.project.extended_copy import ExtendedCopyOptions, SourceKind
 from editor_gui.plugins.project.paste import PasteTarget
-from editor_gui.plugins.project.service import ProjectService
+from editor_gui.plugins.project.service import ProjectService, SecurityTablesFull
 from xknxeditor.proj.core.paste import GroupAddressCopy, PasteOptions
 
 from .test_bulk_undo import _interface, _plugin, _secure_pair
@@ -364,7 +365,7 @@ def test_the_tunnel_of_an_interface_takes_a_place(
     assert reasons and reasons[0].startswith("The security tables of ")
 
 
-# -- paste --------------------------------------------------------------------------------------
+# -- copies -------------------------------------------------------------------------------------
 
 
 @pytest.fixture
@@ -408,105 +409,93 @@ def _keep(count: int = 1) -> PasteOptions:
     return PasteOptions(count=count, group_addresses=GroupAddressCopy.KEEP)
 
 
-def test_a_pasted_device_comes_without_the_links_that_do_not_fit(
-    proj: ProjectService, full: tuple[int, int, int], source: int
-) -> None:
-    receiver = full[0]
-    told: list[str] = []
-    history = len(proj.history())
-    (copy,) = proj.paste(
-        "device",
-        [source],
-        PasteTarget("segment", _segment(proj, source)),
-        _keep(),
-        on_dropped=told.append,
+def _create_new() -> PasteOptions:
+    return PasteOptions(group_addresses=GroupAddressCopy.CREATE_NEW, target_range="3/1")
+
+
+def _state(proj: ProjectService) -> tuple[Any, ...]:
+    """What a refused copy leaves as it was."""
+    return (
+        proj.history(),
+        {device.node_id: _links(proj, device.node_id) for device in proj.devices},
+        [(ga.id, ga.address, ga.security_mode) for ga in proj.group_addresses],
+        [main.id for main in proj.get_group_range_tree()],
     )
-    # The object sends on none of its addresses then, rather than on one it listens to.
-    assert sorted(_links(proj, copy).values()) == [["Other"]]
-    device = proj.find_device_by_node_id(receiver)
+
+
+def _full_text(proj: ProjectService, node_id: int) -> str:
+    device = proj.find_device_by_node_id(node_id)
     assert device is not None
-    ((text),) = told
-    assert text.startswith("2 links were not copied")
-    assert f"{device.individual_address} {device.display_name}" in text
-    assert _table(proj, receiver) == (2, 2)
-    assert len(proj.history()) == history + 1
+    return (
+        f"The security tables of {device.individual_address} {device.display_name} "
+        "have no room for this change."
+    )
+
+
+@pytest.mark.parametrize("count", [1, 2])
+def test_a_paste_that_does_not_fit_is_refused_as_a_whole(
+    proj: ProjectService, full: tuple[int, int, int], source: int, count: int
+) -> None:
+    """Also when only the second copy has no room."""
+    program = _program(proj, full[0])
+    program.max_security_individual_address_entries = 1 + count
+    before = _state(proj)
+    target = PasteTarget("segment", _segment(proj, source))
+    with pytest.raises(SecurityTablesFull) as refused:
+        proj.paste("device", [source], target, _keep(count))
+    assert str(refused.value) == _full_text(proj, full[0])
+    assert _state(proj) == before
     assert proj.undo() and proj.redo()
 
-
-def test_a_pasted_device_keeps_its_links_while_there_is_room(
-    proj: ProjectService, full: tuple[int, int, int], source: int
-) -> None:
-    """Two copies, room for one more sender: the second one goes without."""
-    _program(proj, full[0]).max_security_individual_address_entries = 3
-    told: list[str] = []
-    first, second = proj.paste(
-        "device",
-        [source],
-        PasteTarget("segment", _segment(proj, source)),
-        _keep(2),
-        on_dropped=told.append,
-    )
-    assert _links(proj, first) == _links(proj, source)
-    assert sorted(_links(proj, second).values()) == [["Other"]]
-    assert len(told) == 1 and _table(proj, full[0]) == (2, 3)
+    program.max_security_individual_address_entries = 2 + count
+    copies = proj.paste("device", [source], target, _keep(count))
+    assert len(copies) == count
+    assert all(_links(proj, copy) == _links(proj, source) for copy in copies)
+    assert len(proj.history()) == len(before[0]) + 1
 
 
-def test_a_listening_link_that_does_not_fit_is_dropped_alone(
-    proj: ProjectService, full: tuple[int, int, int], source: int
-) -> None:
-    """Here the copy's own table of keys has no room: the object keeps its sending link."""
-    _program(proj, full[0]).max_security_individual_address_entries = 0
+def test_a_refused_paste_leaves_no_new_group(proj: ProjectService, source: int) -> None:
+    """The main and middle group for the new group addresses are made first."""
     _program(proj, source).max_security_group_key_table_entries = 1
-    told: list[str] = []
-    (copy,) = proj.paste(
-        "device",
-        [source],
-        PasteTarget("segment", _segment(proj, source)),
-        _keep(),
-        on_dropped=told.append,
-    )
-    linked = [names for names in _links(proj, copy).values()]
-    assert len(linked) == 1 and len(linked[0]) == 1
-    device = proj.find_device_by_node_id(copy)
-    assert device is not None
-    assert len(told) == 1 and told[0].startswith("2 links were not copied")
-    assert device.individual_address in told[0]
+    before = _state(proj)
+    target = PasteTarget("segment", _segment(proj, source))
+    with pytest.raises(SecurityTablesFull):
+        proj.paste("device", [source], target, _create_new())
+    assert _state(proj) == before
+
+
+def test_undone_steps_can_be_made_again_after_a_refused_paste(
+    proj: ProjectService, source: int
+) -> None:
+    assert proj.create_group_address(None, "Undone") is not None
+    assert proj.undo()
+    before = _state(proj)
+    with pytest.raises(SecurityTablesFull):
+        proj.paste(
+            "device", [source], PasteTarget("segment", _segment(proj, source)), _keep()
+        )
+    assert _state(proj) == before
+    assert proj.redo()
+    assert "Undone" in {ga.name for ga in proj.group_addresses}
 
 
 def test_new_group_addresses_in_the_clear_need_no_room(
     proj: ProjectService, source: int
 ) -> None:
-    """A new address is set to its source's Off before the copy links it."""
+    """A new address gets its source's Off only once the copy is linked to it."""
     for ga in proj.group_addresses:
         proj.set_group_address_security(ga.id, "Off")
     _program(proj, source).max_security_group_key_table_entries = 1
-    told: list[str] = []
     (copy,) = proj.paste(
         "device",
         [source],
         PasteTarget("segment", _segment(proj, source)),
-        PasteOptions(group_addresses=GroupAddressCopy.CREATE_NEW, target_range="3/1"),
-        on_dropped=told.append,
+        _create_new(),
     )
-    assert not told
     assert _links(proj, copy) == _links(proj, source)
 
 
-def test_the_dialog_and_extended_copy_tell_the_dropped_links(
-    proj: ProjectService, source: int
-) -> None:
-    plugin = _plugin(proj)
-    text = plugin._paste(  # pyright: ignore[reportPrivateUsage]
-        "device", [source], PasteTarget("segment", _segment(proj, source)), _keep()
-    )
-    assert text is not None and text.startswith("2 links were not copied")
-    copied, errors = plugin.tools_extended_copy(
-        [source], ExtendedCopyOptions(source=SourceKind.DEVICES)
-    )
-    assert copied == 1 and errors == [text]
-
-
-def test_a_link_is_checked_against_what_the_paste_leaves(
+def test_a_paste_is_checked_once_it_is_complete(
     proj: ProjectService, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """The copy of the secure device comes first and is alone on the new address, which counts
@@ -528,31 +517,65 @@ def test_a_link_is_checked_against_what_the_paste_leaves(
     monkeypatch.setattr(
         _program(proj, first), "max_security_group_key_table_entries", 1
     )
-    options = PasteOptions(
-        group_addresses=GroupAddressCopy.CREATE_NEW, target_range="3/1"
-    )
-    told: list[str] = []
     target = PasteTarget("segment", _segment(proj, first))
-    copies = proj.paste(
-        "device", [first, plain], target, options, on_dropped=told.append
-    )
-    assert not told
+    copies = proj.paste("device", [first, plain], target, _create_new())
     for copy, node in zip(copies, (first, plain), strict=True):
         assert _links(proj, copy) == _links(proj, node)
         assert _table(proj, copy) == (0, 0)
-    # Alone, the copy of the secure device is left with secured addresses, one too many.
-    (alone,) = proj.paste("device", [first], target, options, on_dropped=told.append)
-    assert len(told) == 1 and told[0].startswith("1 link was not copied")
-    assert _table(proj, alone) == (1, 0)
+    # Alone, the copy of the secure device would be on two secured addresses. It is gone then,
+    # so its address would tell nothing.
+    secure = proj.find_device_by_node_id(first)
+    assert secure is not None
+    with pytest.raises(SecurityTablesFull) as refused:
+        proj.paste("device", [first], target, _create_new())
+    assert str(refused.value) == (
+        f"The copy “{secure.display_name}” needs larger security tables than its"
+        " application allows."
+    )
 
 
-def test_a_duplicate_does_not_send_on_an_address_its_source_listens_to(
-    proj: ProjectService, source: int
+def test_the_dialog_and_extended_copy_tell_why_nothing_was_copied(
+    proj: ProjectService, full: tuple[int, int, int], source: int
 ) -> None:
-    refused: list[str] = []
-    (copy,) = proj.clone_device(source, include_links=True, on_refused=refused.append)
-    assert sorted(_links(proj, copy).values()) == [["Other"]]
-    assert len(refused) == 1 and refused[0].startswith("The security tables of ")
+    plugin = _plugin(proj)
+    before, text = _state(proj), _full_text(proj, full[0])
+    target = PasteTarget("segment", _segment(proj, source))
+    assert (
+        plugin._paste("device", [source], target, _keep())  # pyright: ignore[reportPrivateUsage]
+        == text
+    )
+    options = ExtendedCopyOptions(source=SourceKind.DEVICES)
+    assert plugin.tools_extended_copy([source], options) == (0, [text])
+    assert _state(proj) == before
+
+
+def test_a_duplicate_that_does_not_fit_is_refused(
+    proj: ProjectService, full: tuple[int, int, int], source: int
+) -> None:
+    before, told = _state(proj), _refusals(proj)
+    assert proj.clone_device(source, include_links=True) == []
+    assert told == [_full_text(proj, full[0])] and _state(proj) == before
+    # Without its links it takes no room.
+    assert len(proj.clone_device(source)) == 1
+    _program(proj, full[0]).max_security_individual_address_entries = 3
+    (copy,) = proj.clone_device(source, include_links=True)
+    assert _links(proj, copy) == _links(proj, source)
+
+
+def test_a_paste_counts_the_tables_only_before_and_after(
+    proj: ProjectService, source: int, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    core, counted = proj._svc, []  # pyright: ignore[reportPrivateUsage]
+    sizes = core.security_table_sizes
+
+    def count(*args: Any, **kwargs: Any) -> dict[int, tuple[int, int]]:
+        counted.append(args)
+        return sizes(*args, **kwargs)
+
+    monkeypatch.setattr(core, "security_table_sizes", count)
+    target = PasteTarget("segment", _segment(proj, source))
+    proj.paste("device", [source], target, _create_new())
+    assert len(counted) == 2
 
 
 # -- what is asked for ---------------------------------------------------------------------------
@@ -602,66 +625,77 @@ def test_a_link_far_from_the_limits_needs_no_count(
 # -- the group objects table --------------------------------------------------------------------
 
 
-def test_a_copied_object_is_linked_between_its_flags(
-    proj: ProjectService, full: tuple[int, int, int]
+def _paste_objects(
+    proj: ProjectService,
+    node_id: int,
+    copied: list[tuple[int, list[tuple[int, bool]], dict[str, bool]]],
+    *,
+    merge: bool = False,
 ) -> None:
-    """An object that only listens fits onto one that sends, and with a mix of both objects'
-    flags none sends in between."""
+    """Paste onto the device's objects (by row id) the links and flags copied for each."""
     from editor_gui.device import FLAG_LABELS
     from editor_gui.widgets.group_objects_widgets import (
         GroupObjectsTable,
         _CopiedObject,
     )
 
-    _receiver, shared, co_id = full
-    device = _device_of(proj, co_id)
-    ref = _output(proj, device.node_id).id
-    inner: Any = GroupObjectsTable.__new__(GroupObjectsTable)
-    steps: list[object] = []
-
-    def set_flag(_device: Any, reference: str, flag: str, value: bool) -> None:
-        steps.append((flag, value))
-        proj.set_flag(_device_of(proj, co_id), reference, flag, value)
-
-    def paste_links(target: int, links: list[tuple[int, bool]], _replace: bool) -> None:
-        steps.append("links")
-        assert proj.replace_com_object_links(target, links)
-
-    inner._on_paste_links = paste_links
-    inner._paste_merge = False
-    inner._set_flag = set_flag
-    proj.set_flag(device, ref, "update", False)
-    device = _device_of(proj, co_id)
-    target = device.find_com_object(ref)
-    flags = {name: False for name, _letter, _text in FLAG_LABELS}
-    told = _refusals(proj)
-    inner._apply(
-        device,
-        target,
-        _CopiedObject(
-            links=[(shared, True)],
-            flags={**flags, "communication": True, "update": True},
-        ),
-    )
-    assert not told and _senders(proj, co_id) == [shared]
-    assert ("transmit", False) in steps[: steps.index("links")]
-    assert steps[-1] == ("update", True) and steps[-2] == "links"
+    plugin = _plugin(proj)
+    plugin._api.tell_refused = proj._refuse_edit  # pyright: ignore[reportPrivateUsage, reportAttributeAccessIssue]
+    device = proj.find_device_by_node_id(node_id)
+    assert device is not None
+    table: Any = GroupObjectsTable.__new__(GroupObjectsTable)
+    table._on_paste_links = plugin._paste_com_object_links  # pyright: ignore[reportPrivateUsage]
+    table._paste_whole = plugin._paste_whole  # pyright: ignore[reportPrivateUsage]
+    table._set_flag = plugin._handle_flag_change  # pyright: ignore[reportPrivateUsage]
+    table._paste_merge = merge
+    objects = {co.db_id: co for co in device.com_objects}
+    targets = [objects[co_id] for co_id, _links, _flags in copied]
+    table._selected = {co.id for co in targets}
+    none = {name: False for name, _letter, _text in FLAG_LABELS}
+    table._link_clipboard = [
+        _CopiedObject(links=links, flags={**none, **flags})
+        for _co_id, links, flags in copied
+    ]
+    table._paste_to_checked(device, targets)
 
 
-def test_links_merged_into_an_object_do_not_make_it_send_elsewhere(
+def test_a_copied_object_that_only_listens_fits_onto_one_that_sends(
     proj: ProjectService, full: tuple[int, int, int]
 ) -> None:
+    """In between, it would send with its old flags."""
+    receiver, shared, co_id = full
+    told = _refusals(proj)
+    node = _device_of(proj, co_id).node_id
+    _paste_objects(proj, node, [(co_id, [(shared, True)], {"communication": True})])
+    assert not told and _senders(proj, co_id) == [shared]
+    assert _table(proj, receiver) == (2, 1)
+
+
+@pytest.mark.parametrize("merge", [False, True])
+def test_pasted_group_objects_that_do_not_fit_change_nothing(
+    proj: ProjectService, full: tuple[int, int, int], merge: bool
+) -> None:
+    """Neither the links nor the flags, of none of the objects."""
     _receiver, shared, co_id = full
-    own, before = _addresses(proj, "Own", "Before")
-    plugin = _plugin(proj)
-    copied = [(own, False), (shared, True)]
-    plugin._paste_com_object_links(co_id, copied, False)  # pyright: ignore[reportPrivateUsage]
-    assert not proj.get_links_for_com_object(co_id)
-    # An object that sends on an address of its own only listens to the copied ones.
-    assert proj.link_com_object_to_ga(co_id, before) is not None
-    plugin._paste_com_object_links(co_id, copied, False)  # pyright: ignore[reportPrivateUsage]
-    assert _senders(proj, co_id) == [before]
-    assert len(proj.get_links_for_com_object(co_id)) == 3
+    (own,) = _addresses(proj, "Own")
+    device = _device_of(proj, co_id)
+    other = next(
+        co.db_id
+        for co in device.get_visible_com_objects()
+        if co.db_id not in (None, co_id)
+    )
+    before, told = _state(proj), _refusals(proj)
+    # Setting a flag changes them in place.
+    flags = [replace(co.flags) for co in device.com_objects]
+    sends = {"communication": True, "transmit": True}
+    copied = [
+        (other, [(own, True)], {"communication": True, "write": True}),
+        (co_id, [(own, False), (shared, True)], sends),
+    ]
+    _paste_objects(proj, device.node_id, copied, merge=merge)
+    assert told == [_full_text(proj, full[0])]
+    assert _state(proj) == before
+    assert [co.flags for co in _device_of(proj, co_id).com_objects] == flags
 
 
 # -- a device configured through a plug-in ------------------------------------------------------

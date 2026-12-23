@@ -198,6 +198,7 @@ def test_table_limits_include_the_current_links_and_the_proposed_link() -> None:
     }
     service._objects_by_id = lambda: {n: (d, None) for n, d in devices.items()}
     service._io_lock = contextlib.nullcontext()
+    service._tables_checked_later = False
     service._device_without_room = functools.partial(
         ProjectService._device_without_room, service
     )

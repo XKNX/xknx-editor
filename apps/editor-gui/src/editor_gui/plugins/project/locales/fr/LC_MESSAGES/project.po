@@ -1707,11 +1707,8 @@ msgstr "Les tables de sécurité de {device} ne peuvent pas contenir cette liais
 msgid "The security tables of {device} have no room for this change."
 msgstr "Les tables de sécurité de {device} n'ont pas de place pour cette modification."
 
-msgid "{count} link was not copied, because the security tables of {device} are full."
-msgid_plural "{count} links were not copied, because the security tables of {device} are full."
-msgstr[0] "{count} liaison n'a pas été copiée, car les tables de sécurité de {device} sont pleines."
-msgstr[1] "{count} de liaisons n'ont pas été copiées, car les tables de sécurité de {device} sont pleines."
-msgstr[2] "{count} liaisons n'ont pas été copiées, car les tables de sécurité de {device} sont pleines."
+msgid "The copy “{device}” needs larger security tables than its application allows."
+msgstr "La copie « {device} » a besoin de tables de sécurité plus grandes que ne le permet son application."
 
 msgid "Point-to-Point and Broadcast"
 msgstr "Point à point et diffusion"

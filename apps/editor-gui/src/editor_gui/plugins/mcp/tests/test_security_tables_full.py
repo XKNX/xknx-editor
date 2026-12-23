@@ -1,5 +1,5 @@
-"""The tools name the device whose KNX Secure tables have no room for a step, and tell the links
-a copied device came without."""
+"""The tools name the device whose KNX Secure tables have no room for a step or a copy, which
+changes nothing then."""
 
 from __future__ import annotations
 
@@ -119,7 +119,7 @@ async def test_a_flag_that_lets_an_object_send(
         assert "The security tables of " in str(batch)
 
 
-async def test_copies_tell_the_links_left_out(
+async def test_copies_that_do_not_fit_are_refused_as_a_whole(
     tmp_path: Path, proj: ProjectService, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     receiver, shared, co_id = _full_receiver(proj, monkeypatch)
@@ -128,18 +128,23 @@ async def test_copies_tell_the_links_left_out(
     monkeypatch.setattr(app.program, "max_security_individual_address_entries", 2)
     assert proj.link_com_object_to_ga(co_id, shared) is not None
     node = proj._objects_by_id()[co_id][0].node_id  # pyright: ignore[reportPrivateUsage]
+    paste: dict[str, Any] = {
+        "kind": "device",
+        "ids": [node],
+        "target_kind": "segment",
+        "target_id": proj.device_segments()[node],
+        "links": "keep",
+    }
+    history = proj.history()
     async with Client(_server(tmp_path, proj)) as client:
-        pasted = await _data(
-            client,
-            "project_paste_special",
-            kind="device",
-            ids=[node],
-            target_kind="segment",
-            target_id=proj.device_segments()[node],
-            links="keep",
-        )
-        assert len(pasted["created"]) == 1
-        (text,) = pasted["dropped_links"]
-        assert text.startswith("1 link was not copied")
+        await _refused(client, "project_paste_special", **paste)
+        await _refused(client, "project_copy_device", node_id=node, include_links=True)
         copied = await _data(client, "project_extended_copy", node_ids=[node])
-        assert copied["copied"] == 1 and copied["errors"] == [text]
+        assert copied["copied"] == 0 and not copied["ids"]
+        (text,) = copied["errors"]
+        assert text.startswith("The security tables of 1.1.")
+        assert proj.history() == history and len(proj.devices) == 3
+
+        monkeypatch.setattr(app.program, "max_security_individual_address_entries", 3)
+        pasted = await _data(client, "project_paste_special", **paste)
+        assert len(pasted["created"]) == 1

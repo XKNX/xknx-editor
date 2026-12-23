@@ -1707,10 +1707,8 @@ msgstr "Οι πίνακες ασφαλείας της συσκευής {device} 
 msgid "The security tables of {device} have no room for this change."
 msgstr "Οι πίνακες ασφαλείας της συσκευής {device} δεν έχουν χώρο για αυτή την αλλαγή."
 
-msgid "{count} link was not copied, because the security tables of {device} are full."
-msgid_plural "{count} links were not copied, because the security tables of {device} are full."
-msgstr[0] "{count} σύνδεση δεν αντιγράφηκε, επειδή οι πίνακες ασφαλείας της συσκευής {device} είναι γεμάτοι."
-msgstr[1] "{count} συνδέσεις δεν αντιγράφηκαν, επειδή οι πίνακες ασφαλείας της συσκευής {device} είναι γεμάτοι."
+msgid "The copy “{device}” needs larger security tables than its application allows."
+msgstr "Το αντίγραφο «{device}» χρειάζεται μεγαλύτερους πίνακες ασφαλείας από όσους επιτρέπει η εφαρμογή του."
 
 msgid "Point-to-Point and Broadcast"
 msgstr "Σημείο προς Σημείο και Broadcast"

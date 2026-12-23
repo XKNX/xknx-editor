@@ -1593,10 +1593,8 @@ msgstr "De beveiligingstabellen van {device} kunnen deze koppeling niet bevatten
 msgid "The security tables of {device} have no room for this change."
 msgstr "De beveiligingstabellen van {device} hebben geen ruimte voor deze wijziging."
 
-msgid "{count} link was not copied, because the security tables of {device} are full."
-msgid_plural "{count} links were not copied, because the security tables of {device} are full."
-msgstr[0] "{count} koppeling is niet gekopieerd, omdat de beveiligingstabellen van {device} vol zijn."
-msgstr[1] "{count} koppelingen zijn niet gekopieerd, omdat de beveiligingstabellen van {device} vol zijn."
+msgid "The copy “{device}” needs larger security tables than its application allows."
+msgstr "De kopie “{device}” heeft grotere beveiligingstabellen nodig dan de applicatie toestaat."
 
 msgid "Point-to-Point and Broadcast"
 msgstr "Punt-naar-punt en broadcast"

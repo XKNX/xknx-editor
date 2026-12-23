@@ -1705,9 +1705,8 @@ msgstr "{device}のセキュリティ・テーブルにはこのリンクを格�
 msgid "The security tables of {device} have no room for this change."
 msgstr "{device}のセキュリティ・テーブルには、この変更のための空きがありません。"
 
-msgid "{count} link was not copied, because the security tables of {device} are full."
-msgid_plural "{count} links were not copied, because the security tables of {device} are full."
-msgstr[0] "{device}のセキュリティ・テーブルがいっぱいのため、{count}件のリンクはコピーされませんでした。"
+msgid "The copy “{device}” needs larger security tables than its application allows."
+msgstr "コピー「{device}」には、アプリケーションで許可されているよりも大きいセキュリティ・テーブルが必要です。"
 
 msgid "Point-to-Point and Broadcast"
 msgstr "ポイント・ツー・ポイントとブロードキャスト"

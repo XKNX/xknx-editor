@@ -62,6 +62,7 @@ from editor_gui.plugins.project.project_diff import (
 from editor_gui.plugins.project.service import (
     DeviceConfigClipboard,
     ElementDetails,
+    SecurityTablesFull,
     additional_address_error_text,
     interface_bus_access,
 )
@@ -1997,11 +1998,19 @@ class ProjectPlugin:
         self._api.project.link_com_object_to_ga(com_object_db_id, group_address_id)
 
     def _paste_whole(self, paste: Callable[[], None]) -> None:
-        """Run ``paste``, which pastes copied group objects, as one undo step."""
-        with self._api.project.one_undo_step(
-            S.HISTORY_EV_PASTED_GROUP_OBJECTS, structural=False
-        ):
-            paste()
+        """Run ``paste``, which pastes copied group objects, as one undo step; none of them when
+        the security tables of a device have no room for them, which is told."""
+        project = self._api.project
+        try:
+            with (
+                project.whole_copy(),
+                project.one_undo_step(
+                    S.HISTORY_EV_PASTED_GROUP_OBJECTS, structural=False
+                ),
+            ):
+                paste()
+        except SecurityTablesFull as exc:
+            self._api.tell_refused(str(exc))
 
     def _paste_com_object_links(
         self, target_db_id: int, links: list[tuple[int, bool]], replace: bool
@@ -2019,13 +2028,9 @@ class ProjectPlugin:
             if ga_id in linked_gas:
                 continue
             sending = is_sending and not has_sender
-            link_id = self._api.project.link_com_object_to_ga(
+            self._api.project.link_com_object_to_ga(
                 target_db_id, ga_id, is_sending=sending
             )
-            if link_id is None and sending:
-                # Refused, which is told: else it would send on the next one, which the copied
-                # object only listens to.
-                return
             linked_gas.add(ga_id)
             has_sender = has_sender or sending
 
@@ -2196,22 +2201,22 @@ class ProjectPlugin:
         """Copy the elements ``ids`` of ``options.source`` (devices by node id) with what is
         in them and their group addresses as ``options`` say (see :mod:`.extended_copy`), as
         the preview shows it. Without ``accept_losses`` nothing is made when some element
-        cannot get an address (the error says so). The texts beside the copies made tell the
-        links they came without (see :meth:`.ProjectService.paste`)."""
+        cannot get an address (the error says so)."""
         self.extended_copy_ids = ()
-        dropped: list[str] = []
         try:
             new_ids = self._api.project.extended_copy(
-                ids, options, accept_losses=accept_losses, on_dropped=dropped.append
+                ids, options, accept_losses=accept_losses
             )
         except PasteError as exc:
             return 0, [paste_error_text(exc)]
+        except SecurityTablesFull as exc:
+            return 0, [str(exc)]
         except MediumError as exc:
             return 0, [medium_error_text(exc)]
         except (CopyOptionsError, KeyError) as exc:
             return 0, [copy_options_error_text(exc)]
         self.extended_copy_ids = tuple(new_ids)
-        return len(new_ids), dropped
+        return len(new_ids), []
 
     def tools_extended_copy_preview(
         self, ids: list[int], options: ExtendedCopyOptions
@@ -3027,16 +3032,14 @@ class ProjectPlugin:
         target: PasteTarget,
         options: PasteOptions,
     ) -> str | None:
-        """Paste the copies the Paste Special dialog asked for; the reason when it cannot, or
-        what they came without."""
-        dropped: list[str] = []
+        """Paste the copies the Paste Special dialog asked for; the reason when it cannot."""
         try:
-            self._api.project.paste(
-                kind, ids, target, options, on_dropped=dropped.append
-            )
+            self._api.project.paste(kind, ids, target, options)
         except PasteError as exc:
             return paste_error_text(exc)
-        return " ".join(dropped) or None
+        except SecurityTablesFull as exc:
+            return str(exc)
+        return None
 
     def _handle_name_change(
         self, device: "Device", old_name: str, new_name: str
