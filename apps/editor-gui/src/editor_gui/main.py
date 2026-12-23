@@ -118,7 +118,7 @@ from editor_gui.plugins.backups.plugin import SETTINGS_PAGE as BACKUPS_SETTINGS_
 from editor_gui.plugins.base import API_VERSION, Logger, PanelDefinition, PluginAPI
 from editor_gui.plugins.bus_diagram import BusDiagramPlugin
 from editor_gui.plugins.catalog import CatalogPlugin, CatalogService
-from editor_gui.plugins.cockpit import CockpitPlugin
+from editor_gui.plugins.cockpit.plugin import CockpitPlugin
 from editor_gui.plugins.connection.configured_ui import connection_label
 from editor_gui.plugins.connection.plugin import (
     SETTINGS_PAGE as CONNECTION_SETTINGS_PAGE,
@@ -156,8 +156,8 @@ from editor_gui.plugins.project.schema_products import (
 from editor_gui.plugins.project.space_text import space_type_name
 from editor_gui.plugins.project.strings import S as PROJECT_S
 from editor_gui.plugins.project.ui.program_queue import operation_status
-from editor_gui.plugins.recover import RecoverPlugin
-from editor_gui.plugins.signing import SigningPlugin
+from editor_gui.plugins.recover.plugin import RecoverPlugin
+from editor_gui.plugins.signing.plugin import SigningPlugin
 from editor_gui.plugins.timeline import TimelinePlugin
 from editor_gui.portal_save import PortalSaveDialog
 from editor_gui.ports import PortInUseError
