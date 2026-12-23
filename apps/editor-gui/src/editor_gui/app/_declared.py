@@ -10,7 +10,7 @@ if TYPE_CHECKING:
     from editor_gui.plugins.base import Logger
     from editor_gui.plugins.catalog import CatalogService
     from editor_gui.plugins.project import ProjectPlugin, ProjectService
-    from editor_gui.plugins.signing import SigningPlugin
+    from editor_gui.plugins.signing.plugin import SigningPlugin
     from editor_gui.portal_save import PortalSaveDialog
     from xknxeditor.proj import EtsDetection, EtsInstall, ExportResult, MyKnxSession
     from xknxeditor.proj.core import project_store

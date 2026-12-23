@@ -1524,6 +1524,9 @@ msgstr "Den här apparaten behöver KNX-masterdata, som ännu inte har kunnat h�
 msgid "Incompatible mask version: {found} instead of {expected}"
 msgstr "Inkompatibel maskversion: {found} i stället för {expected}"
 
+msgid "The device that answered is of another type than the one in the project. Its application was not changed. Check that it is the right device and that no other device uses its address."
+msgstr "Enheten som svarade är av en annan typ än enheten i projektet. Dess applikation ändrades inte. Kontrollera att det är rätt enhet och att ingen annan enhet använder dess adress."
+
 msgid "Waiting"
 msgstr "Väntande"
 

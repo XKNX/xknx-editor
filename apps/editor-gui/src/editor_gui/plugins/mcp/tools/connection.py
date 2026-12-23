@@ -1155,6 +1155,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
           currently answering at ``current_address`` (required), switching it to programming mode
           remotely.
 
+        A device of another type than the project's (its mask version does not fit the application)
+        is not loaded or unloaded: the call fails with the mask version that answered and the
+        expected one. Check which device uses the address before retrying.
+
         ``use_serial_number`` addresses the device by its project serial (project_set_serial_number)
         instead of programming mode — for INDIVIDUAL_ADDRESS, or a FULL commissioning download of a
         device that does not answer at its address yet. A device on a KNX RF line gets the line's

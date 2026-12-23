@@ -43,6 +43,7 @@ from .ip_config import (
 )
 from .ip_config import applies as ip_config_applies
 from .ip_secure import IpSecureConfig, ip_secure_controls
+from .mask_check import DeviceMaskCheck, IncompatibleMaskVersion
 from .merge import (
     device_mask_version,
     learn_device_mask,
@@ -351,9 +352,10 @@ async def _partial_scope(
     scope: DownloadScope,
     confirm_full_download: Callable[[str], Awaitable[bool]] | None,
     application2: Application | None = None,
+    mask_check: DeviceMaskCheck | None = None,
 ) -> _ScopeCheck:
     """The scope to download after checking the device's application (and the product's second
-    application program ``application2``)."""
+    application program ``application2``), and its mask with ``mask_check``."""
     from .partial import (
         DifferentProgramLoaded,
         FullDownloadDeclined,
@@ -382,7 +384,7 @@ async def _partial_scope(
         programmer = DeviceProgrammer(await manager.open())
         memory_services(application, master).apply(programmer)
         reason = await partial_download_mismatch(
-            programmer, application, resources, application2
+            programmer, application, resources, application2, mask_check
         )
     except ManagementConnectionError as exc:
         if not prefer:
@@ -675,10 +677,11 @@ def _reject_address_scope(scope: DownloadScope) -> None:
         )
 
 
-async def _device_present(
+async def _device_descriptor(
     xknx: XKNX, address: IndividualAddress, security: DeviceSecurity | None
-) -> bool:
-    """Whether a device already answers at ``address``.
+) -> int | None:
+    """The device descriptor (mask version) of the device at ``address``, or ``None`` when
+    none answers there.
 
     Opens a point-to-point connection (secured when ``security`` is set) and reads
     the device descriptor. Any connection or verification failure means nothing is
@@ -694,8 +697,7 @@ async def _device_present(
     manager = _connection_manager(xknx, address, security)
     try:
         connection = await manager.open()
-        await DeviceProgrammer(connection).read_device_descriptor()
-        return True
+        return await DeviceProgrammer(connection).read_device_descriptor()
     except (ManagementConnectionError, DownloadError) as exc:
         if confirmation_timed_out(exc):
             raise InterfaceNotConfirming(
@@ -703,7 +705,7 @@ async def _device_present(
                 f"{bus_timeouts().confirmation:g} s (L_Data.con), so whether the device "
                 "is there is unknown"
             ) from exc
-        return False
+        return None
     finally:
         await manager.close()
 
@@ -713,19 +715,24 @@ async def _learn_device_mask(
     individual_address: IndividualAddressableType,
     security: DeviceSecurity | None,
     application: Application,
+    mask_check: DeviceMaskCheck | None = None,
 ) -> None:
     """For a System 300 application that does not name its configuration, read the device's
     management descriptor (PID 72), which selects it: the mask's procedures and resources
-    are those of the configuration."""
+    are those of the configuration. ``mask_check`` refuses a device of another type first,
+    whose descriptor says nothing about the application."""
     if not system300_mask_unresolved(application):
         return
     from .programmer import DeviceProgrammer
 
     manager = _connection_manager(xknx, IndividualAddress(individual_address), security)
     try:
-        descriptor = await DeviceProgrammer(await manager.open()).read_property(
-            0, _PID_MANAGEMENT_DESCRIPTOR
-        )
+        programmer = DeviceProgrammer(await manager.open())
+        if mask_check is not None:
+            await mask_check.read(programmer)
+        descriptor = await programmer.read_property(0, _PID_MANAGEMENT_DESCRIPTOR)
+    except IncompatibleMaskVersion:
+        raise
     except (ManagementConnectionError, DownloadError) as exc:
         logger.debug("download: management descriptor not readable: %s", exc)
         return
@@ -810,7 +817,9 @@ async def download(
     ``max_apdu_length`` defaults to ``None``, which negotiates the length from the
     device (reading its maximum APDU length once, for larger and fewer telegrams),
     within ``interface_max_apdu_length`` (the connecting interface's maximum) when
-    given; pass a fixed integer to override. ``expected_descriptor`` (the device
+    given; pass a fixed integer to override. A device whose mask version does not fit the
+    application (see :mod:`.mask_check`) gets nothing written: the download fails with
+    :class:`~.mask_check.IncompatibleMaskVersion`. ``expected_descriptor`` (the device
     descriptor type 0, e.g. ``0x07B0`` for a System B device) is checked against
     the device before any write when given, guarding against programming the wrong
     device.
@@ -911,7 +920,10 @@ async def download(
             scope,
         )
     _reject_address_scope(scope)
-    await _learn_device_mask(xknx, individual_address, security, application)
+    mask_check = DeviceMaskCheck(application, master)
+    await _learn_device_mask(
+        xknx, individual_address, security, application, mask_check
+    )
     if image is None:
         logger.debug("download: assembling image (scope=%s)", scope.name)
         image = build_image(
@@ -943,11 +955,14 @@ async def download(
         controls = prepared_steps
     address = IndividualAddress(individual_address)
     commissioned_serial: bytes | None = None
-    if (
-        commission
-        and scope is DownloadScope.FULL
-        and not await _device_present(xknx, address, security)
-    ):
+    found = (
+        await _device_descriptor(xknx, address, security)
+        if commission and scope is DownloadScope.FULL
+        else None
+    )
+    if found is not None:
+        mask_check.check(found)
+    elif commission and scope is DownloadScope.FULL:
         from .commissioning import distinct_serial_number, program_individual_address
 
         serial_number = distinct_serial_number(commission_serial_number)
@@ -966,6 +981,7 @@ async def download(
             ip_system_broadcast=commission_ip_system_broadcast,
             serial_number_known=commission_serial_number_known,
             confirm_serial_number=confirm_serial_number,
+            mask_check=mask_check,
         )
     if prepared is not None:
         await _check_prepared_association_format(xknx, address, security, prepared)
@@ -991,6 +1007,7 @@ async def download(
             scope,
             confirm_full_download,
             application2,
+            mask_check,
         )
     )
     application_loaded = checked.application_loaded
@@ -1072,6 +1089,7 @@ async def download(
                 object_types=object_types,
                 scope=scope,
                 expected_descriptor=expected_descriptor,
+                mask_check=mask_check,
                 negotiate_apdu=negotiate_apdu,
                 apdu_overhead=_apdu_overhead(security),
                 authorize_levels=authorize_levels,
@@ -1103,6 +1121,9 @@ async def download(
                     f"device, so it may be left in an inconsistent, partially loaded "
                     f"state - re-download it to restore a working state. Cause: {exc}"
                 ) from exc
+            except IncompatibleMaskVersion:
+                # Found on the first connection, before anything was written.
+                raise
             except Exception as exc:
                 # A failure after the procedure began writing the device may leave it in a
                 # partially loaded, inconsistent state. Flag that for load scopes so the

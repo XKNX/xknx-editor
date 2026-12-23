@@ -743,12 +743,13 @@ class OperationsService:
         self, item: QueueItem, error: BaseException
     ) -> str | None:
         """For a failed device check, the project devices the reported value belongs to; for a
-        device that did not respond, what to check. A download that found the device's
+        device that did not respond or is of another type, what to check. A download that found the device's
         certificate missing only once it had connected for it asks for the certificate, as one
         that found it before."""
         from xknx.exceptions import ManagementConnectionTimeout
 
         from editor_gui.plugins.connection.service import DeviceCertificateRequired
+        from xknxeditor.download.mask_check import IncompatibleMaskVersion
         from xknxeditor.download.scope import DownloadScope
         from xknxeditor.download.timeouts import confirmation_timed_out
 
@@ -761,6 +762,8 @@ class OperationsService:
             ):
                 self.ask_certificate(device, item)
             return None
+        if isinstance(error, IncompatibleMaskVersion):
+            return S.OTHER_DEVICE_TYPE_HINT
         if confirmation_timed_out(error):
             return S.SLOW_CONNECTION_HINT
         if isinstance(error, ManagementConnectionTimeout):

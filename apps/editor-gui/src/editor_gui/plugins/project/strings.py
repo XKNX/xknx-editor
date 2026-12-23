@@ -6266,6 +6266,14 @@ class ProjectStrings:
         return _("Incompatible mask version: {found} instead of {expected}")
 
     @property
+    def OTHER_DEVICE_TYPE_HINT(self) -> str:
+        return _(
+            "The device that answered is of another type than the one in the project. Its "
+            "application was not changed. Check that it is the right device and that no "
+            "other device uses its address."
+        )
+
+    @property
     def DEVICE_NOT_RESPONDING(self) -> str:
         return _("The device did not respond ({detail}).")
 

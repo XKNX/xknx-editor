@@ -1524,6 +1524,9 @@ msgstr "Denne enhed kræver KNX-stamdata, som endnu ikke kunne downloades. Start
 msgid "Incompatible mask version: {found} instead of {expected}"
 msgstr "Inkompatibel maskeversion: {found} i stedet for {expected}"
 
+msgid "The device that answered is of another type than the one in the project. Its application was not changed. Check that it is the right device and that no other device uses its address."
+msgstr "Enheden, der svarede, er af en anden type end enheden i projektet. Dens applikation blev ikke ændret. Kontrollér, at det er den rigtige enhed, og at ingen anden enhed bruger dens adresse."
+
 msgid "Waiting"
 msgstr "Ventende"
 
