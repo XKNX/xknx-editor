@@ -1630,6 +1630,19 @@ msgid_plural "Exported {count} group addresses"
 msgstr[0] "Vietiin {count} ryhmäosoite"
 msgstr[1] "Vietiin {count} ryhmäosoitetta"
 
+msgid "Some characters became question marks, as the CSV file (Windows-1252) cannot hold them. Affected: {items}. Export as XML to keep them."
+msgstr "Jotkin merkit muuttuivat kysymysmerkeiksi, koska CSV-tiedosto (Windows-1252) ei tue niitä. Tämä koskee: {items}. XML-viennissä ne säilyvät."
+
+msgid "{count} group address"
+msgid_plural "{count} group addresses"
+msgstr[0] "{count} ryhmäosoite"
+msgstr[1] "{count} ryhmäosoitetta"
+
+msgid "{count} group"
+msgid_plural "{count} groups"
+msgstr[0] "{count} ryhmä"
+msgstr[1] "{count} ryhmää"
+
 msgid "The original file had {count} installation. It was combined into one."
 msgid_plural "The original file had {count} installations. They were combined into one."
 msgstr[0] "Alkuperäisessä tiedostossa oli {count} asennus. Se yhdistettiin yhdeksi."

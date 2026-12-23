@@ -44,11 +44,13 @@ from editor_gui.plugins.project.element_status import usage_label, usage_options
 from editor_gui.plugins.project.local_copy import Choice, LocalCopyConflict
 from editor_gui.plugins.project.paste import PasteTarget
 from editor_gui.plugins.project.plugin_export import binary_data_for_export
+from editor_gui.plugins.project.schema_products import devices_of_manufacturers
 from editor_gui.plugins.project.service import DeviceProduct
 from editor_gui.plugins.project.space_text import default_name, space_error_text
 from editor_gui.plugins.project.space_usages import SPACE_USAGES
 from editor_gui.plugins.project.strings import S as PROJECT_S
 from editor_gui.settings import config_dir, export_schema
+from xknxeditor.proj.core.ga_export import CSV_SEPARATORS, GaCsvExport
 from xknxeditor.proj.core.medium import (
     MEDIUM_NAMES,
     MediumError,
@@ -1955,6 +1957,55 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         return {"status": "closed", "network_file": network_file, "notices": notices}
 
     @tool("destructive")
+    def project_export_group_addresses(
+        dest: str,
+        file_format: Literal["xml", "csv"] = "xml",
+        csv_layout: Literal["3/1", "1/3", "1/1", "3/3"] = "3/1",
+        csv_separator: Literal["tab", "comma", "semicolon"] = "tab",
+        csv_header: bool = False,
+    ) -> dict[str, Any]:
+        """Export the group addresses of the open project with their main and middle groups to
+        ``dest``, as the XML or CSV file ETS imports. An existing file is overwritten.
+
+        ``csv_layout`` is the number of columns for the names / for the address; ``csv_header``
+        adds a line with the column names. A CSV file is Windows-1252: other characters (e.g.
+        Polish, Greek or Cyrillic) become question marks. XML keeps every character.
+        Returns {status, dest, count}, count being the group addresses written. Only when a CSV
+        lost characters also lossy_group_addresses and lossy_groups (how many group addresses,
+        and main and middle groups, are affected) and a ``warning``."""
+        require_project(ctx)
+        target = Path(dest)
+        if not target.suffix:
+            target = target.with_suffix(f".{file_format}")
+
+        def _export() -> GaCsvExport:
+            if not project.group_addresses:
+                raise ToolError("the project has no group addresses to export")
+            if file_format == "xml":
+                return GaCsvExport(project.export_ga_export(target))
+            return project.export_ga_csv(
+                target,
+                layout=csv_layout,
+                separator=CSV_SEPARATORS[csv_separator],
+                header=csv_header,
+            )
+
+        written = ctx.run_locked(_export, timeout=_SLOW)
+        out: dict[str, Any] = {
+            "status": "exported",
+            "dest": str(target),
+            "count": written.addresses,
+        }
+        if written.lossy_addresses or written.lossy_groups:
+            out["lossy_group_addresses"] = written.lossy_addresses
+            out["lossy_groups"] = written.lossy_groups
+            out["warning"] = (
+                "characters the CSV file (Windows-1252) cannot hold became question marks; "
+                "export with file_format xml to keep them"
+            )
+        return out
+
+    @tool("destructive")
     def project_export_knxproj(dest: str) -> dict[str, Any]:
         """Export the open project to a .knxproj archive at ``dest`` (with manufacturer bundle), in
         the format of the ``export_format`` setting (project/23 by default, or project/20).
@@ -1964,11 +2015,15 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         manufacturer references are missing — ETS may reject the archive, so inspect the warning.
         ``unsigned_files`` (only when not empty) lists files of the archive whose names have
         characters (e.g. Cyrillic or Japanese) the file order, and so the folder signature, could
-        not be determined for: the archive is complete, but ETS may reject its signature."""
+        not be determined for: the archive is complete, but ETS may reject its signature.
+        ``incompatible_devices`` (only when not empty) lists {node_id, name} of the devices whose
+        product data only exists for a newer ETS than the export format is for: that ETS rejects
+        the whole project. Remove them or export for the newer ETS."""
         require_project(ctx)
         warnings: list[str] = []
         missing_refs: list[str] = []
         unsigned_files: list[str] = []
+        incompatible_devices: list[dict[str, Any]] = []
 
         def _export() -> None:
             from editor_gui.plugins.project.knxproj_manufacturer import (
@@ -2011,6 +2066,20 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                     "references missing from the manufacturer bundle: "
                     + ", ".join(result.missing_references)
                 )
+            if result.schema_incompatible_products:
+                incompatible_devices.extend(
+                    {"node_id": node_id, "name": name}
+                    for node_id, name in devices_of_manufacturers(
+                        source, result.schema_incompatible_products
+                    )
+                )
+                warnings.append(
+                    "the product data of these manufacturers only exists for a newer ETS than "
+                    f"the chosen format (project/{result.schema}), so that ETS rejects the whole "
+                    "project: "
+                    + ", ".join(result.schema_incompatible_products)
+                    + " (remove the incompatible_devices or export for the newer ETS)"
+                )
 
         ctx.run_locked(_export, timeout=_SLOW)
         # Missing references mean ETS aborts the import ("key not present"), so the archive is not a
@@ -2021,6 +2090,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         }
         if unsigned_files:
             out["unsigned_files"] = unsigned_files
+        if incompatible_devices:
+            out["incompatible_devices"] = incompatible_devices
         if warnings:
             out["warning"] = "ETS may reject the import — " + "; ".join(warnings)
         return out
