@@ -1064,6 +1064,9 @@ msgstr "Þetta tæki þarf KNX-grunngögnin, sem ekki hefur enn tekist að sækj
 msgid "Incompatible mask version: {found} instead of {expected}"
 msgstr "Ósamhæf útgáfa masks: {found} í stað {expected}"
 
+msgid "The device that answered is of another type than the one in the project. Its application was not changed. Check that it is the right device and that no other device uses its address."
+msgstr "Tækið sem svaraði er af annarri gerð en tækið í verkefninu. Forriti þess var ekki breytt. Athugaðu hvort þetta sé rétta tækið og að ekkert annað tæki noti vistfang þess."
+
 msgid "Change Application Program"
 msgstr "Skipta um verkforrit"
 

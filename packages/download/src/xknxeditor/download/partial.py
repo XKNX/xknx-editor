@@ -15,6 +15,8 @@ from xknxeditor.namespaces.intermediate.resource_addr_space_t import ResourceAdd
 from xknxeditor.namespaces.intermediate.resource_name_t import ResourceName
 
 from .errors import DownloadError, PropertyAccessRejected
+from .mask_check import DeviceMaskCheck
+from .mask_check import IncompatibleMaskVersion as IncompatibleMaskVersion
 
 if TYPE_CHECKING:
     from xknxeditor.prod import Application
@@ -42,15 +44,6 @@ class DifferentProgramLoaded(DownloadError):
             "partial download."
         )
         self.reason = reason
-
-
-class IncompatibleMaskVersion(DownloadError):
-    """The device's mask version does not fit the application."""
-
-    def __init__(self, found: str, expected: str) -> None:
-        super().__init__(f"Incompatible mask version: {found} instead of {expected}")
-        self.found = found
-        self.expected = expected
 
 
 class FullDownloadDeclined(DownloadError):
@@ -107,19 +100,23 @@ async def partial_download_mismatch(
     application: Application,
     resources: MaskResources | None,
     application2: Application | None = None,
+    mask_check: DeviceMaskCheck | None = None,
 ) -> str | None:
     """Why the device cannot take a partial download of ``application``, or ``None``.
 
     ``application2`` is the product's second application program (its PEI program), which the
     device has to run as well. Raises :class:`IncompatibleMaskVersion` when the device's mask
-    version does not fit; that error stops any download.
+    version does not fit; that error stops any download. ``mask_check`` is the download's own
+    check: a mask it has read already is not read again.
     """
     program = application.program
-    mask = f"MV-{await programmer.read_device_descriptor():04X}"
-    # A System 300 application names its mask with the configuration
-    # (MV-0300-01000001000000000000); the device descriptor is the mask alone (0300).
-    if not program.mask_version.startswith(mask) and not program.linkable:
-        raise IncompatibleMaskVersion(mask, program.mask_version)
+    if mask_check is None:
+        mask_check = DeviceMaskCheck(application)
+    if mask_check.descriptor is None:
+        mask_check.check(await programmer.read_device_descriptor())
+    # Also a device that does not tell its mask is no device for a partial download.
+    if mask_check.descriptor is not None and not mask_check.fits(mask_check.descriptor):
+        raise mask_check.error(mask_check.descriptor)
     if resources is None:
         return None
     status = await read_resource(

@@ -1524,6 +1524,9 @@ msgstr "Kjo pajisje ka nevojë për të dhënat master KNX, të cilat ende nuk m
 msgid "Incompatible mask version: {found} instead of {expected}"
 msgstr "Version i papërputhshëm i maskës: {found} në vend të {expected}"
 
+msgid "The device that answered is of another type than the one in the project. Its application was not changed. Check that it is the right device and that no other device uses its address."
+msgstr "Pajisja që u përgjigj është e një lloji tjetër nga ajo në projekt. Aplikacioni i saj nuk u ndryshua. Kontrolloni që të jetë pajisja e duhur dhe që asnjë pajisje tjetër të mos përdorë adresën e saj."
+
 msgid "Waiting"
 msgstr "Në pritje"
 
