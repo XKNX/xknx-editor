@@ -701,7 +701,7 @@ class GiraGatewayPanel:
             )
         if state.import_data is not None:
             imgui.text_wrapped(
-                "\n".join(state.values.get(n, "") for n in MESSAGE_IMPORT)
+                "\n".join(state.values.get(n, "") for n in MESSAGE_IMPORT).strip()
                 or S.GIRA_GATEWAY_IMPORT_CONFIRM
             )
             _, state.include_associations = checkbox(
@@ -723,7 +723,9 @@ class GiraGatewayPanel:
                 return
             if emergency:
                 imgui.text_wrapped(
-                    "\n".join(state.values.get(n, "") for n in MESSAGE_IMPORT_EMERGENCY)
+                    "\n".join(
+                        state.values.get(n, "") for n in MESSAGE_IMPORT_EMERGENCY
+                    ).strip()
                     or S.GIRA_GATEWAY_IMPORT_EMERGENCY
                 )
             if imgui.button(S.E64_APPLY + "###gira-gateway-import-apply"):
