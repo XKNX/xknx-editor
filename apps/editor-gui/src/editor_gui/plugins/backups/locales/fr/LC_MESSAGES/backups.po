@@ -184,14 +184,26 @@ msgstr "La sauvegarde est endommagée : {error}"
 msgid "Backup of {created}"
 msgstr "Sauvegarde du {created}"
 
-msgid "Restore from Backup"
-msgstr "Restaurer depuis une sauvegarde"
+msgid "Project Not Opened"
+msgstr "Projet non ouvert"
 
-msgid "The project {name} could not be opened: {error}"
-msgstr "Le projet {name} n'a pas pu être ouvert : {error}"
+msgid "The project {name} could not be opened. The file is damaged or is not a project file."
+msgstr "Le projet {name} n'a pas pu être ouvert. Le fichier est endommagé ou n'est pas un fichier de projet."
+
+msgid "The project {name} could not be opened. Its local copy is damaged."
+msgstr "Le projet {name} n'a pas pu être ouvert. Sa copie locale est endommagée."
 
 msgid "The project file {name} no longer exists."
 msgstr "Le fichier de projet {name} n'existe plus."
+
+msgid "The project {name} could not be opened. The reason is in the log."
+msgstr "Le projet {name} n'a pas pu être ouvert. La raison figure dans le journal."
+
+msgid "No backup of this file was found in the backup folder."
+msgstr "Aucune sauvegarde de ce fichier n'a été trouvée dans le dossier de sauvegarde."
+
+msgid "The project {name} that was open before is now closed."
+msgstr "Le projet {name}, ouvert auparavant, est maintenant fermé."
 
 msgid "The project file {name} was replaced while it was copied. Try again."
 msgstr "Le fichier de projet {name} a été remplacé pendant sa copie. Réessayez."

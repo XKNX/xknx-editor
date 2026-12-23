@@ -40,6 +40,8 @@ class _App:
         parts: dict[str, Any] = {
             "_project_service": SimpleNamespace(
                 open=self._open,
+                path=None,
+                generation=0,
                 mirroring_active=False,
                 read_only_notice=None,
                 location_needs_local_copy=lambda _path: False,

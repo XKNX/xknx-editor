@@ -22,6 +22,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any, Literal, overload
 
 from fastmcp.exceptions import ToolError
+from sqlalchemy.exc import SQLAlchemyError
 
 from editor_gui.device import (
     collect_ui_parameters as _collect_ui_parameters,
@@ -1738,7 +1739,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         """Open an existing .xknx project at path on the editor host, closing the current project.
         Returns {open, path, read_only, notices}: ``read_only`` tells why every change will fail
         when the project file is write-protected, else null; ``notices`` as in project_close.
-        Switching projects is outside project_undo history.
+        Switching projects is outside project_undo history. The call fails for a file too damaged
+        to open. The current project may be closed by then, see project_status. Damage in parts
+        that opening does not read is not noticed.
 
         ``password`` is required for a password-protected project.
 
@@ -1757,14 +1760,46 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         the user, and close it in one of the two before changing it: once one editor has changed
         the project, every change in the other fails until the project is opened there again."""
 
+        from xknxeditor.proj import InvalidProjectPassword, ProjectPasswordRequired
+
         def _open() -> None:
+            generation = project.generation
             try:
                 project.open(Path(path), password, on_conflict=on_conflict)
+            except (ProjectPasswordRequired, InvalidProjectPassword):
+                raise
             except LocalCopyConflict as exc:
                 raise ToolError(
                     f"LocalCopyConflict: {exc}. Nothing was changed. Call project_open again "
                     'with on_conflict="local" or "network" to choose the version to open; the '
                     "other one is kept as a separate file."
+                ) from exc
+            except (ValueError, SQLAlchemyError, OSError) as exc:
+                ctx.log.error(
+                    "could not open project", path=path, error=str(exc), shown=True
+                )
+                # The same generation: it failed before the open project was closed.
+                switched = project.generation != generation
+                if switched:
+                    # Damage further inside the file is found only after it was opened. A damaged
+                    # local copy must not replace the file on the drive.
+                    project.close(write_back=False)
+                # As the project service completes it.
+                file = Path(path)
+                if not file.suffix:
+                    file = file.with_suffix(".xknx")
+                if isinstance(exc, OSError):
+                    reason = f"{exc}."
+                else:
+                    reason = {
+                        "missing": "The file does not exist.",
+                        "damaged": "The file is damaged or is not a project file.",
+                        "damaged copy": "The editor's local copy of it is damaged.",
+                        "other": "The reason is in the editor's log.",
+                    }[project.why_not_opened(file)]
+                closed = " No project is open now." if switched else ""
+                raise ToolError(
+                    f"{file} could not be opened. {reason}{closed}"
                 ) from exc
 
         # Not on the UI thread: it asks the other editors.

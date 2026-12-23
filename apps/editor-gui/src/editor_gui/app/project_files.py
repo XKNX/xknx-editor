@@ -440,13 +440,13 @@ class ProjectFilesMixin(Declared):
         )
 
         # A recent entry (or a startup default) may point at a file that was moved or deleted. Report
-        # it clearly (a red toast via the error log) and drop it from the recent list, instead of
-        # failing later on the opaque SQLite "unable to open database file" error. can_open() also
-        # accepts a network home whose file is missing but has a local mirror (crash recovery).
+        # it clearly (in a dialog) and drop it from the recent list, instead of failing later on the
+        # opaque SQLite "unable to open database file" error. can_open() also accepts a network home
+        # whose file is missing but has a local mirror (crash recovery).
         if not self._project_service.can_open(Path(path)):
-            self._log.error("project file no longer exists", path=path)
+            self._log.error("project file no longer exists", path=path, shown=True)
             self._remove_recent(path)
-            self._backups_plugin.offer_restore(path, "")
+            self._backups_plugin.offer_restore(path)
             return
         # Another editor has it open: ask first, as only one of the two can change it then.
         if not open_anyway:
@@ -521,6 +521,8 @@ class ProjectFilesMixin(Declared):
             self._project_service.build_progress = report
             self._project_service.product_import_progress = products
             self._project_service.product_import_share = products_parsed
+            service = self._project_service
+            before, generation = service.path, service.generation
             try:
                 self._project_service.open(
                     Path(path), password, on_conflict=on_conflict
@@ -540,12 +542,20 @@ class ProjectFilesMixin(Declared):
             except ProjectStorageError as e:
                 # The file lives somewhere SQLite can't operate (network share, read-only dir).
                 self._log.error("Cannot open the project here", path=path, error=str(e))
-            except (ValueError, SQLAlchemyError, FileNotFoundError) as e:
+            except (ValueError, SQLAlchemyError, OSError) as e:
                 # A missing/stale/corrupt file must not take down the app (e.g. the demo project
-                # opened at startup, or a bad file picked via "Open Project"). Its newest backup
-                # is offered.
-                self._log.error("could not open project", path=path, error=str(e))
-                self._backups_plugin.offer_restore(path, str(e))
+                # opened at startup, or a bad file picked via "Open Project"). A dialog says so and
+                # offers its newest backup. The full error is in the log.
+                self._log.error(
+                    "could not open project", path=path, error=str(e), shown=True
+                )
+                # The same generation: it failed before the open project was closed.
+                switched = service.generation != generation
+                self._backups_plugin.offer_restore(path, before if switched else None)
+                if switched:
+                    # Damage further inside the file is found only after it was opened. A damaged
+                    # local copy must not replace the file on the drive.
+                    service.close(write_back=False)
             finally:
                 self._project_service.build_progress = None
                 self._project_service.product_import_progress = None
