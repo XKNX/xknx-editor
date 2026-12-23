@@ -431,7 +431,8 @@ class SetSegmentBusAccess(Event):
 @dataclass
 class SetInstallationAttribute(Event):
     """Set one attribute of the installation (``IPRoutingLatencyTolerance``, ...), or remove it
-    with ``value`` None."""
+    with ``value`` None. ``devices`` get it with their medium configuration, which is marked as
+    not loaded."""
 
     event_type: ClassVar[str] = "SetInstallationAttribute"
 
@@ -440,11 +441,14 @@ class SetInstallationAttribute(Event):
     value: str | None
     old_value: str | None = None
     captured: bool = False
+    devices: list[int] = field(default_factory=list[int])
+    medium_loaded: dict[str, Any] = field(default_factory=dict[str, Any])
 
     def apply(self, session: Session) -> None:
         installation = session.get(Installation, self.installation_id)
         if installation is None:
             return
+        self.medium_loaded = mark_not_loaded(session, self.devices, _MEDIUM)
         attributes = dict(installation.extra_attributes or {})
         self.old_value = attributes.get(self.name)
         self.captured = True
@@ -458,15 +462,19 @@ class SetInstallationAttribute(Event):
         attributes = dict(installation.extra_attributes or {})
         _set_attribute(attributes, self.name, self.old_value)
         installation.extra_attributes = attributes or None
+        restore_loaded(session, self.medium_loaded, _MEDIUM, also=self.devices)
 
     def to_dict(self) -> dict[str, Any]:
-        return {
+        data: dict[str, Any] = {
             "installation_id": self.installation_id,
             "name": self.name,
             "value": self.value,
             "old_value": self.old_value,
             "captured": self.captured,
         }
+        if self.devices:
+            data |= {"devices": self.devices, "medium_loaded": self.medium_loaded}
+        return data
 
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> SetInstallationAttribute:

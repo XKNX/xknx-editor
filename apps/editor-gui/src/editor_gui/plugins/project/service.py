@@ -280,6 +280,7 @@ from xknxeditor.proj.core.space_rules import SpaceRuleError
 if TYPE_CHECKING:
     from editor_gui.plugins.base import Logger
     from editor_gui.plugins.catalog.service import CatalogService
+    from editor_gui.plugins.keyring.service import KeyringService
     from editor_gui.plugins.project.project_diff import (
         DetailRow,
     )
@@ -1395,6 +1396,8 @@ class ProjectService(
         self._ip_secure_cache: dict[
             int, tuple[tuple[int, int], IpSecureSettings | None]
         ] = {}
+        # The loaded keyring a download takes the keys and passwords from that the project lacks.
+        self.keyring: KeyringService | None = None
         self._selected_node_id: int | None = None
         # A space selected in the Buildings tree: its details replace the device's until a device
         # is selected again.
@@ -6610,14 +6613,20 @@ class ProjectService(
         self, *, latency: int | None = None, multicast_address: str | None = None
     ) -> str | None:
         """Set the backbone's network latency (ms) or routing multicast address; the reason it
-        cannot be, or None."""
+        cannot be, or None. The devices whose download writes it have to be downloaded."""
         if self._pid is None:
             return None
         if self._refuse_edit(self._routing_conflict()):
             return None
         try:
             self._svc.set_ip_routing(
-                self._pid, latency=latency, multicast_address=multicast_address
+                self._pid,
+                latency=latency,
+                multicast_address=multicast_address,
+                latency_devices=self.latency_devices() if latency is not None else (),
+                multicast_devices=self.multicast_address_devices()
+                if multicast_address is not None
+                else (),
             )
         except ValueError:
             return (

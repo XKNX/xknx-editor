@@ -17,6 +17,7 @@ def use_project_lookups(
     # Data Secure: programming/testing take a device's tool key from the project, else from the
     # loaded keyring.
     connection.keyring = keyring
+    project.keyring = keyring
     connection.project_keys = project.device_keys
     connection.project_access_key = project.access_key
     connection.project_rf_domain_address = project.device_rf_domain_address

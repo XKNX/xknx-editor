@@ -232,36 +232,95 @@ class DownloadsMixin(Declared):
     @revision_cached
     def fixed_ip_configs(self) -> dict[int, dict[str, str]]:
         """The stored IP settings (``IPConfig``) of the devices, by node id, that a download gives
-        a fixed address: IP devices on a line whose application leaves its IP configuration to
-        the tool. A program whose product file cannot be read is left out: who sets it is not
-        known then."""
-        from xknxeditor.prod.errors import ArchiveError
+        a fixed address (see :meth:`_tool_sets_ip`)."""
         from xknxeditor.proj.core.ip_settings import ASSIGN_FIXED
 
         if self._pid is None:
             return {}
         written: dict[str, bool] = {}
-        configs: dict[int, dict[str, str]] = {}
+        return {
+            row.id: row.ip_config
+            for row in self._svc.devices(self._pid)
+            if row.ip_config
+            and row.ip_config.get("Assign") == ASSIGN_FIXED
+            and self._tool_sets_ip(row, written)
+        }
+
+    def _tool_sets_ip(self, row: "DeviceRow", known: dict[str, bool]) -> bool:
+        """Whether a download writes the device's IP settings: that of an IP device on a line
+        whose application leaves its IP configuration to the tool. Not for a program whose
+        product file cannot be read: who sets it is not known then. ``known``: the answers of
+        the programs asked for before."""
+        from xknxeditor.prod.errors import ArchiveError
+
+        program = row.hardware2program_ref_id
+        if not program or row.segment_id is None:
+            return False
+        if program not in known:
+            try:
+                known[program] = (
+                    self._catalog.hardware_is_ip_enabled(program)
+                    and self._catalog.ip_config(program) == "Tool"
+                )
+            except (OSError, ArchiveError, zipfile.BadZipFile):
+                known[program] = False
+        return known[program]
+
+    def multicast_address_devices(self) -> list[int]:
+        """The devices whose download writes the routing multicast address of the backbone: it is
+        one of the IP settings (:meth:`ip_download_config`)."""
+        if self._pid is None:
+            return []
+        known: dict[str, bool] = {}
+        return [
+            row.id
+            for row in self._svc.devices(self._pid)
+            if self._tool_sets_ip(row, known)
+        ]
+
+    def latency_devices(self) -> list[int]:
+        """The devices whose download writes the network latency of the backbone: it goes with the
+        KNX IP Secure settings (:meth:`ip_secure_config`)."""
+        return [
+            device.node_id
+            for device in self._secured_ip_devices()
+            if self.ip_secure_config(device, self.keyring) is not None
+        ]
+
+    def backbone_key_devices(self) -> list[int]:
+        """The devices whose download writes the backbone key once the backbone is secured: those
+        with KNX IP Secure settings that route (as :meth:`_routing_key` tells)."""
+        return [
+            device.node_id
+            for device in self._secured_ip_devices()
+            if _routes_secured(device)
+        ]
+
+    def _secured_ip_devices(self) -> list[Device]:
+        """The IP devices on a line that support KNX IP Secure and are downloaded secured: with
+        their Tool Key of the project or, without keys in it, of the loaded keyring."""
+        if self._pid is None:
+            return []
+        devices: list[Device] = []
         for row in self._svc.devices(self._pid):
-            config, program = row.ip_config, row.hardware2program_ref_id
-            if (
-                not config
-                or not program
-                or row.segment_id is None
-                or config.get("Assign") != ASSIGN_FIXED
-            ):
+            # The hardware first: the catalog tells it without loading the application program.
+            if not self._is_ip_device_on_line(row):
                 continue
-            if program not in written:
-                try:
-                    written[program] = (
-                        self._catalog.hardware_is_ip_enabled(program)
-                        and self._catalog.ip_config(program) == "Tool"
-                    )
-                except (OSError, ArchiveError, zipfile.BadZipFile):
-                    written[program] = False
-            if written[program]:
-                configs[row.id] = config
-        return configs
+            device = self.find_device_by_node_id(row.id)
+            if device is None or not self._takes_ip_secure_settings(device, row):
+                continue
+            keys = self.device_keys(device)
+            if keys is not None:
+                secured = keys.tool_key is not None
+            else:
+                secured = (
+                    self.keyring is not None
+                    and self.keyring.device_security(device.individual_address)
+                    is not None
+                )
+            if secured:
+                devices.append(device)
+        return devices
 
     @io_guarded(lambda: None)
     def ip_download_config(self, device: Device) -> "IpDeviceConfig | None":
@@ -608,11 +667,17 @@ class DownloadsMixin(Declared):
         """Whether a secured download writes KNX IP Secure settings to ``device`` (``row``: as
         stored): an IP device on a line whose application supports KNX Secure."""
         return (
-            row.segment is not None
-            and bool(row.hardware2program_ref_id)
-            and self._catalog.hardware_is_ip_enabled(row.hardware2program_ref_id)
+            self._is_ip_device_on_line(row)
             and device.app is not None
             and device.app.facts.is_secure_enabled
+        )
+
+    def _is_ip_device_on_line(self, row: "DeviceRow") -> bool:
+        """Whether the device's hardware is an IP device, and it is on a line."""
+        return (
+            row.segment_id is not None
+            and bool(row.hardware2program_ref_id)
+            and self._catalog.hardware_is_ip_enabled(row.hardware2program_ref_id)
         )
 
     def _routing_key(self, device: Device, row: "DeviceRow") -> bytes | None:
