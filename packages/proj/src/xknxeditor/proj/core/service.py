@@ -287,6 +287,7 @@ from xknxeditor.proj.models import Event as EventModel
 _CENTRAL_GA_MIN_DEVICES = 4
 # The key of free access (no access protection).
 _FREE_ACCESS_KEY = 0xFFFFFFFF
+_BACKBONE_KEY_NEEDS_PASSWORD = "a backbone key is stored with the project password"
 # The KNXnet/IP routing multicast address a backbone has unless it sets another.
 DEFAULT_MULTICAST_ADDRESS = "224.0.23.12"
 
@@ -3788,8 +3789,9 @@ class ProjectService:
 
     def set_backbone_security(self, project_id: str, mode: str | None) -> None:
         """Set the installation's KNX IP Secure routing (``"On"``/``"Off"``/``None`` = Auto). On
-        gives it a backbone key when it has none (see :meth:`ensure_backbone_key`). Stored directly:
-        devices may hold the key. It changes the project's "Last Modified"."""
+        gives it a backbone key when it has none (see :meth:`ensure_backbone_key`), so without a
+        project password it is refused. Stored directly: devices may hold the key. It changes the
+        project's "Last Modified"."""
         if mode not in (None, "Auto", "On", "Off"):
             raise ValueError(f"Unknown backbone security {mode!r}")
         state = self._state(project_id)
@@ -3797,6 +3799,12 @@ class ProjectService:
         if installation is None:
             raise KeyError("The project has no installation")
         attributes = dict(installation.extra_attributes or {})
+        if (
+            mode == "On"
+            and state.cipher is None
+            and not attributes.get("IPRoutingBackboneKey")
+        ):
+            raise ProjectPasswordRequired(_BACKBONE_KEY_NEEDS_PASSWORD)
         if mode in (None, "Auto"):
             attributes.pop("IPRoutingBackboneSecurity", None)
         else:
@@ -3821,9 +3829,7 @@ class ProjectService:
         if attributes.get("IPRoutingBackboneSecurity") == "Off":
             return False
         if state.cipher is None:
-            raise ProjectPasswordRequired(
-                "a backbone key is stored with the project password"
-            )
+            raise ProjectPasswordRequired(_BACKBONE_KEY_NEEDS_PASSWORD)
         attributes["IPRoutingBackboneKey"] = state.cipher.seal(
             base64.b64encode(secrets.token_bytes(16)).decode("ascii")
         )
