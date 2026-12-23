@@ -15,7 +15,8 @@ from editor_gui.widgets.dialog import begin_dialog, dialog_buttons, end_dialog
 class DeviceConfigDialog:
     """Deferred-open modal offering Parameters / GA-links checkboxes for a paste or a duplicate.
 
-    ``on_paste`` / ``on_duplicate`` receive (node_id, include_params, include_links). The dialog is
+    ``on_paste`` / ``on_duplicate`` receive (node_id, include_params, include_links);
+    ``why_no_links`` tells why a paste cannot take the links along ("": it can). The dialog is
     embedded per panel (imgui popup state is panel-local) but shared so every device tree renders an
     identical dialog. ``popup_key`` keeps the two panels' modals from colliding on the same title."""
 
@@ -25,11 +26,13 @@ class DeviceConfigDialog:
         on_paste: Callable[[int, bool, bool], None],
         on_duplicate: Callable[[int, bool, bool], None],
         count_paste_targets: Callable[[int], int] = lambda _n: 1,
+        why_no_links: Callable[[], str] = lambda: "",
     ) -> None:
         self._popup_id = f"{S.CONFIG_DIALOG_TITLE}##{popup_key}"
         self._on_paste = on_paste
         self._on_duplicate = on_duplicate
         self._count_paste_targets = count_paste_targets
+        self._why_no_links = why_no_links
         self._mode: str | None = None  # "paste" | "duplicate"
         self._node_id: int | None = None
         self._label = ""
@@ -44,6 +47,11 @@ class DeviceConfigDialog:
         self._include_params = True
         self._include_links = True
         self._open = True
+
+    def cancel(self) -> None:
+        """Ask nothing (more): the device it is about is gone."""
+        self._close()
+        self._open = False
 
     def render(self) -> None:
         # Open deferred at the panel's top-level scope: open_popup issued inside a context menu
@@ -68,7 +76,14 @@ class DeviceConfigDialog:
         _, self._include_params = checkbox(
             S.CONFIG_INCLUDE_PARAMS, self._include_params
         )
+        no_links = self._why_no_links() if is_paste else ""
+        if no_links:
+            self._include_links = False
+        imgui.begin_disabled(bool(no_links))
         _, self._include_links = checkbox(S.CONFIG_INCLUDE_LINKS, self._include_links)
+        imgui.end_disabled()
+        if no_links:
+            imgui.text_wrapped(no_links)
         clicked = dialog_buttons(
             S.CONFIG_PASTE_BTN if is_paste else S.CONFIG_DUPLICATE_BTN,
             S.BTN_CANCEL,

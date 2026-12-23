@@ -2756,6 +2756,12 @@ msgstr "Wprowadź grupę główną, np. 1."
 msgid "The group has too few free group addresses for the copies."
 msgstr "Grupa ma za mało wolnych adresów grupowych dla kopii."
 
+msgid "This was copied in another project, or before this project was opened again. Copy it in this project to paste it."
+msgstr "To zostało skopiowane w innym projekcie lub przed ponownym otwarciem tego projektu. Aby to wkleić, skopiuj to w tym projekcie."
+
+msgid "The configuration was copied in another project, or before this project was opened again: only its parameters can be pasted."
+msgstr "Konfiguracja została skopiowana w innym projekcie lub przed ponownym otwarciem tego projektu: można wkleić tylko jej parametry."
+
 msgid "The maximum number of group ranges has been reached."
 msgstr "Osiągnięto maksymalną liczbę zakresów grup."
 

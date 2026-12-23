@@ -40,6 +40,9 @@ msgstr "Bashko"
 msgid "Keep each target's existing links and only add the copied ones."
 msgstr "Ruaj lidhjet ekzistuese të secilit objekt dhe shto vetëm lidhjet e kopjuara."
 
+msgid "This was copied in another project, or before this project was opened again. Copy it in this project to paste it."
+msgstr "Kjo u kopjua në një projekt tjetër ose para se ky projekt të hapej përsëri. Kopjojeni në këtë projekt për ta ngjitur."
+
 msgid "Copy Links"
 msgstr "Kopjo lidhjet"
 

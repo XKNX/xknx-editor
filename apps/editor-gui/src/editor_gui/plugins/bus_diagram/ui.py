@@ -35,6 +35,7 @@ from editor_gui.widgets.description import (
     wrapped_tooltip,
 )
 from editor_gui.widgets.dpi import px
+from editor_gui.widgets.project_session import GetSession, SessionWatch, one_session
 
 # Unscaled layout metrics (multiplied by the zoom factor at draw time), as in the Links view.
 _ROW_H = 30.0
@@ -87,9 +88,11 @@ class BusDiagramPanel:
         get_group_objects: Callable[[int], Mapping[int, GroupObject]] | None = None,
         take_request: Callable[[], tuple[int, str] | None] | None = None,
         get_revision: Callable[[], int] = lambda: 0,
+        get_session: GetSession = one_session,
     ) -> None:
         """``take_request`` gives the device and channel (its id, or ``""``) the Links view was
         asked to show from elsewhere ("Show in Bus Diagram"), once."""
+        self._session = SessionWatch(get_session)
         self._get_devices = get_devices
         self._get_space_tree = get_space_tree
         self._get_revision = get_revision
@@ -124,6 +127,8 @@ class BusDiagramPanel:
         )
 
     def render(self) -> None:
+        if self._session.switched() and self._links is not None:
+            self._links.reset()
         if not self._is_open():
             imgui.text_disabled(S.BUS_DIAGRAM_EMPTY)
             return

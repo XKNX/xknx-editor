@@ -2756,6 +2756,12 @@ msgstr "Введите главную группу, например 1."
 msgid "The group has too few free group addresses for the copies."
 msgstr "В группе слишком мало свободных групповых адресов для копий."
 
+msgid "This was copied in another project, or before this project was opened again. Copy it in this project to paste it."
+msgstr "Это было скопировано в другом проекте или до повторного открытия этого проекта. Чтобы вставить, скопируйте это в этом проекте."
+
+msgid "The configuration was copied in another project, or before this project was opened again: only its parameters can be pasted."
+msgstr "Конфигурация была скопирована в другом проекте или до повторного открытия этого проекта: можно вставить только её параметры."
+
 msgid "The maximum number of group ranges has been reached."
 msgstr "Достигнуто максимальное количество диапазонов групп."
 

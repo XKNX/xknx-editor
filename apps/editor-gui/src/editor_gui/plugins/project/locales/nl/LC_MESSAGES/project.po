@@ -2785,6 +2785,12 @@ msgstr "Voer een hoofdgroep in, bijv. 1."
 msgid "The group has too few free group addresses for the copies."
 msgstr "De groep heeft te weinig vrije groepsadressen voor de kopieën."
 
+msgid "This was copied in another project, or before this project was opened again. Copy it in this project to paste it."
+msgstr "Dit is gekopieerd in een ander project of voordat dit project opnieuw werd geopend. Kopieer het in dit project om het te plakken."
+
+msgid "The configuration was copied in another project, or before this project was opened again: only its parameters can be pasted."
+msgstr "De configuratie is gekopieerd in een ander project of voordat dit project opnieuw werd geopend: alleen de parameters kunnen worden geplakt."
+
 msgid "The maximum number of group ranges has been reached."
 msgstr "Het maximale aantal groepsbereiken is bereikt."
 

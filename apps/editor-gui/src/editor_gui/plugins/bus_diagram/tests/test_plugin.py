@@ -21,6 +21,7 @@ def test_group_objects_get_their_channels_once_the_application_is_loaded(
     project = SimpleNamespace(
         loading=False,
         revision=1,
+        download_generation=1,
         devices=[device],
         find_device_by_node_id=lambda nid: device if nid == 1 else None,
         ready=False,

@@ -40,6 +40,9 @@ msgstr "Birleştir"
 msgid "Keep each target's existing links and only add the copied ones."
 msgstr "Her hedefin mevcut bağlantılarını koru ve yalnızca kopyalananları ekle."
 
+msgid "This was copied in another project, or before this project was opened again. Copy it in this project to paste it."
+msgstr "Bu, başka bir projede veya bu proje yeniden açılmadan önce kopyalandı. Yapıştırmak için bu projede kopyalayın."
+
 msgid "Copy Links"
 msgstr "Bağlantıları Kopyala"
 

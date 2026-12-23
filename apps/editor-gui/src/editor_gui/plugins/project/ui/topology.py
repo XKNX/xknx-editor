@@ -33,7 +33,6 @@ from editor_gui.plugins.project.ui.paste_special import (
     ShortcutRow,
     handle_row_keys,
     render_copy_device_address_item,
-    render_copy_item,
     render_copy_name_path_items,
     render_delete_item,
 )
@@ -46,8 +45,14 @@ from editor_gui.plugins.project.ui.tree_drag import (
 from editor_gui.strings import S as APP_S
 from editor_gui.theme import status_color
 from editor_gui.widgets.description import render_description, render_device_marks
-from editor_gui.widgets.dialog import begin_dialog, dialog_buttons, end_dialog
+from editor_gui.widgets.dialog import (
+    begin_dialog,
+    close_dialogs_here,
+    dialog_buttons,
+    end_dialog,
+)
 from editor_gui.widgets.filter_box import filter_box
+from editor_gui.widgets.project_session import GetSession, SessionWatch, one_session
 from editor_gui.widgets.tree import (
     begin_tree_area,
     context_menu,
@@ -218,6 +223,8 @@ class TopologyPanel:
         on_add_devices: Callable[[int | None], None] | None = None,
         is_coupler: Callable[[int], bool] = lambda _n: False,
         get_filter_table: "Callable[[int], CouplerFilterTable | None] | None" = None,
+        why_no_pasted_links: Callable[[], str] = lambda: "",
+        get_session: GetSession = one_session,
     ) -> None:
         """``on_park_device`` clears a device's (by id) device number, keeping it on its line
         ("Park"). ``on_add_devices`` opens the catalog to add devices to a segment (by id; None:
@@ -230,7 +237,10 @@ class TopologyPanel:
         undo step; ``paste_dialog`` asks how to copy what is dropped with Ctrl held (no copies
         without it); ``on_unlink_device`` takes a device (by id) off its line ("Unlink");
         ``on_show_links`` shows a device (by id) in the Bus Diagram's Links view.
-        ``notify`` tells why something was not added."""
+        ``notify`` tells why something was not added. ``why_no_pasted_links`` tells why a
+        configuration is pasted without its links ("": with them). In another ``get_session``
+        no dialog asks about a device of the project before."""
+        self._session = SessionWatch(get_session)
         self._get_devices = get_devices
         self._get_new_line_media = get_new_line_media
         self._notify = notify
@@ -276,7 +286,11 @@ class TopologyPanel:
         self._on_copy_config = on_copy_config
         self._can_paste_config_cb = can_paste_config
         self._config_dialog = DeviceConfigDialog(
-            "topology", on_paste_config, on_duplicate_config, count_paste_targets
+            "topology",
+            on_paste_config,
+            on_duplicate_config,
+            count_paste_targets,
+            why_no_pasted_links,
         )
         self._on_move_device = on_move_device
         self._on_create_area = on_create_area
@@ -300,7 +314,23 @@ class TopologyPanel:
         # The selected device pressed while several are selected (see _handle_device_click).
         self._press_in_selection: Device | None = None
 
+    def _forget_project(self) -> None:
+        """Another project is open: no dialog asks about an element of the one before, and a
+        Shift+click or the button let go selects none by its id."""
+        close_dialogs_here()
+        self._adder.cancel()
+        self._config_dialog.cancel()
+        if self._paste_dialog is not None:
+            self._paste_dialog.cancel()
+        self._delete_targets = []
+        self._open_delete_device_popup = False
+        self._press_in_selection = None
+        self._last_selected = None
+        self._shortcut_row = None
+
     def render(self) -> None:
+        if self._session.switched():
+            self._forget_project()
         self._settle_press_in_selection()
         devices: list[TreeDevice] = sorted(
             [*self._get_devices(), *self._get_unloaded_devices()],
@@ -1345,7 +1375,7 @@ class TopologyPanel:
             return
         imgui.separator()
         if copied is not None:
-            render_copy_item(copied)
+            self._paste_dialog.render_copy_item(copied)
         self._paste_dialog.render_paste_items(target_for)
 
     def _render_line_drop_target(

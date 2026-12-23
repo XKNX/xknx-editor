@@ -2756,6 +2756,12 @@ msgstr "Bir ana grup girin, örn. 1."
 msgid "The group has too few free group addresses for the copies."
 msgstr "Grupta kopyalar için yeterli boş grup adresi yok."
 
+msgid "This was copied in another project, or before this project was opened again. Copy it in this project to paste it."
+msgstr "Bu, başka bir projede veya bu proje yeniden açılmadan önce kopyalandı. Yapıştırmak için bu projede kopyalayın."
+
+msgid "The configuration was copied in another project, or before this project was opened again: only its parameters can be pasted."
+msgstr "Yapılandırma başka bir projede veya bu proje yeniden açılmadan önce kopyalandı: yalnızca parametreleri yapıştırılabilir."
+
 msgid "The maximum number of group ranges has been reached."
 msgstr "Azami grup aralığı sayısına ulaşıldı."
 

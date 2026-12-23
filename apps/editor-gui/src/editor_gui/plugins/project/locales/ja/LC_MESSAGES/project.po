@@ -2754,6 +2754,12 @@ msgstr "メイン・グループを入力してください (例: 1)。"
 msgid "The group has too few free group addresses for the copies."
 msgstr "このグループにはコピーに必要な空きグループ・アドレスが足りません。"
 
+msgid "This was copied in another project, or before this project was opened again. Copy it in this project to paste it."
+msgstr "これは別のプロジェクトで、またはこのプロジェクトを開き直す前にコピーされました。貼り付けるには、このプロジェクトでコピーしてください。"
+
+msgid "The configuration was copied in another project, or before this project was opened again: only its parameters can be pasted."
+msgstr "この構成は別のプロジェクトで、またはこのプロジェクトを開き直す前にコピーされました。貼り付けられるのはパラメータだけです。"
+
 msgid "The maximum number of group ranges has been reached."
 msgstr "グループ範囲の最大数に達しました。"
 
