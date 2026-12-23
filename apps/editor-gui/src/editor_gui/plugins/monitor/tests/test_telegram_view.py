@@ -611,8 +611,15 @@ def test_an_unsupported_connection_gets_the_reason_instead_of_the_question(
 
 def _copied(monitor: Monitor) -> list[dict[str, str]]:
     """The clipboard's rows by their column headers."""
+    # Not the clipboard of the machine the tests run on: other processes use it too.
+    clipboard = [""]
+
+    def set_text(_context: object, text: str) -> None:
+        clipboard[0] = text
+
+    imgui.get_platform_io().platform_set_clipboard_text_fn = set_text
     monitor.press(table.ICON_COPY, S.TOOL_COPY)
-    header, *rows = imgui.get_clipboard_text().split("\n")
+    header, *rows = clipboard[0].split("\n")
     return [dict(zip(header.split("\t"), row.split("\t"), strict=True)) for row in rows]
 
 
