@@ -32,7 +32,12 @@ from xml.etree import ElementTree as ET
 from sqlalchemy import String, func, inspect, or_, text
 from sqlalchemy.dialects.sqlite import insert as sqlite_insert
 from sqlalchemy.engine import Engine
-from sqlalchemy.orm import Session, joinedload, selectinload
+from sqlalchemy.orm import (
+    InstrumentedAttribute,
+    Session,
+    joinedload,
+    selectinload,
+)
 
 from xknxeditor.namespaces.ids import unpadded_id
 from xknxeditor.namespaces.intermediate.text_encoding_t import TextEncoding
@@ -116,6 +121,7 @@ from xknxeditor.proj.core.events import (
     RenameLine,
     RenameSegment,
     RenameSpace,
+    SetBusInterfaceGroupAddresses,
     SetComment,
     SetComObjectDatapointType,
     SetComObjectDescription,
@@ -147,6 +153,7 @@ from xknxeditor.proj.core.events import (
     SetParameter,
     SetProjectCodePage,
     SetProjectName,
+    SetSecureTunnelling,
     SetSegmentBusAccess,
     SetSegmentDomainAddress,
     SetSegmentMedium,
@@ -182,6 +189,8 @@ from xknxeditor.proj.core.ga_security import (
     FORCED_MODES,
     ProjectSecurity,
     SecurityContext,
+    assignments_lost,
+    bus_interface_secured,
     commissioned_devices,
     effective_mode,
     effective_modes,
@@ -196,6 +205,8 @@ from xknxeditor.proj.core.ga_security import (
     secured_group_addresses,
     security_attributes,
     set_security_context,
+    takes_secured,
+    unsecured_assignment,
 )
 from xknxeditor.proj.core.identity import qualified_com_object_ref
 from xknxeditor.proj.core.ip_settings import (
@@ -670,11 +681,16 @@ class SecureCommissioningImpact:
     """What deactivating a device's secure commissioning changes: the group addresses that then
     communicate in the clear (``Auto`` ones it is secured with now) and the links that are
     removed, as they may not communicate in the clear (see
-    :meth:`ProjectService.secure_commissioning_impact`), with those group addresses."""
+    :meth:`ProjectService.secure_commissioning_impact`), with those group addresses.
+    ``removed_assignments``: the group addresses its bus interfaces (tunnels) lose, as
+    ``(@RefId, group address id)``."""
 
     unsecured: list[int]
     removed_links: list[int]
     removed_from: list[int]
+    removed_assignments: list[tuple[str, int]] = field(
+        default_factory=list[tuple[str, int]]
+    )
 
 
 @dataclass(frozen=True)
@@ -1128,12 +1144,19 @@ class GroupAddressInUseError(ValueError):
         self.name = name
 
 
+_UNSECURED_ASSIGNMENT = (
+    "a secured group address can only be assigned to a secured bus interface of a device "
+    "commissioned securely"
+)
+
+
 class GroupAddressSecurityError(ValueError):
     """A link or Security mode would put a device that is not commissioned securely on a
     secured group address, or a group object that requires security on one in the clear.
     ``mode`` is the refused Security mode ("On" or "Off"), ``by_group`` whether a group forces it
     on the address; ``group_address_id`` and ``device_id`` are the (first) group address and
-    device it is refused for, where known."""
+    device it is refused for, where known. ``bus_interface``: not a link of the device is the
+    reason but the assignment to one of its bus interfaces (a tunnel)."""
 
     def __init__(
         self,
@@ -1143,12 +1166,14 @@ class GroupAddressSecurityError(ValueError):
         by_group: bool = False,
         group_address_id: int | None = None,
         device_id: int | None = None,
+        bus_interface: bool = False,
     ):
         super().__init__(message)
         self.mode = mode
         self.by_group = by_group
         self.group_address_id = group_address_id
         self.device_id = device_id
+        self.bus_interface = bus_interface
 
 
 class ReservedGroupAddressError(ValueError):
@@ -2349,8 +2374,9 @@ class ProjectService:
     ) -> None:
         """Refuse (``GroupAddressSecurityError``) a step after which the Security ``modes`` count
         for group addresses (by id; ``by_group``: those a group forces it on) when a device linked
-        to one with ``On`` is not commissioned securely, or a group object linked to one with
-        ``Off`` requires security (``requires_security(com object id)``)."""
+        to one with ``On`` is not commissioned securely, one with ``On`` is assigned to a bus
+        interface that cannot take it (see :meth:`_check_assignments`), or a group object linked
+        to one with ``Off`` requires security (``requires_security(com object id)``)."""
         secure: dict[int, bool] = {}
 
         def is_secure(device_id: int) -> bool:
@@ -2391,6 +2417,27 @@ class ProjectService:
                     group_address_id=ga_id,
                     device_id=device_id,
                 )
+        ProjectService._check_assignments(
+            session, {ga_id for ga_id, mode in modes.items() if mode == "On"}, by_group
+        )
+
+    @staticmethod
+    def _check_assignments(
+        session: Session, secured: Collection[int], by_group: Collection[int] = ()
+    ) -> None:
+        """Refuse (``GroupAddressSecurityError``) Security ``On`` for the group addresses
+        ``secured`` while one is assigned to a bus interface that is not secured or whose device
+        is not commissioned securely, as assigning it there is."""
+        found = unsecured_assignment(session, secured)
+        if found is not None:
+            ga_id, device_id = found
+            raise GroupAddressSecurityError(
+                _UNSECURED_ASSIGNMENT,
+                by_group=ga_id in by_group,
+                group_address_id=ga_id,
+                device_id=device_id,
+                bus_interface=True,
+            )
 
     def _check_new_place(
         self,
@@ -2512,14 +2559,7 @@ class ProjectService:
         rows: list[list[Any]] = []
         token = ga.source_id.rsplit("_", 1)[-1]
         if not token:
-            used = {
-                address.source_id.rsplit("_", 1)[-1]
-                for address in state.session.query(GroupAddress)
-            }
-            number = 1
-            while f"GA-{number}" in used:
-                number += 1
-            token = f"GA-{number}"
+            token = f"GA-{self._last_group_address_number(state.session) + 1}"
             rows.append(["group_address", ga.id, {"source_id": token}])
         for obj in co.device.com_objects:
             if obj is not co and not enabled:
@@ -2748,7 +2788,8 @@ class ProjectService:
         key, stored encrypted, so the project needs a password (:class:`ProjectPasswordRequired`
         otherwise); the key is kept once made, so toggling the mode does not change it across the
         installation. ``On`` is refused (``GroupAddressSecurityError``) while a linked device is
-        not commissioned securely. Below a group that forces its Security, the mode is kept for
+        not commissioned securely, or the group address is assigned to a bus interface that is not
+        secured. Below a group that forces its Security, the mode is kept for
         when the group no longer does, and changes nothing until then."""
         if mode not in AUTO_MODES and mode not in FORCED_MODES:
             raise ValueError(f"Unknown group address security mode {mode!r}")
@@ -2764,6 +2805,8 @@ class ProjectService:
             raise GroupAddressSecurityError(
                 "a secured group address can only be linked to devices commissioned securely"
             )
+        if forcing is None and mode == "On":
+            self._check_assignments(state.session, {ga.id})
         secured = is_secured(effective, devices, commissioned)
         key = ga.security_key
         if secured and key is None:
@@ -2811,6 +2854,8 @@ class ProjectService:
             raise GroupAddressSecurityError(
                 "a secured group address can only be linked to devices commissioned securely"
             )
+        forced = {ga.id for ga in addresses if after[ga.id] == "On"}
+        self._check_assignments(session, forced, forced)
         keys = {
             ga.id: self._new_group_key(state)
             for ga in addresses
@@ -3983,8 +4028,7 @@ class ProjectService:
             IpBusInterface(
                 ref_id=element.get("RefId", ""),
                 password=clear(element.get("Password")),
-                secure=element.get("IsSecureEnabled", "true").lower()
-                not in ("false", "0"),
+                secure=ip_secure.stored_secure(element),
             )
             for element in ip_secure.bus_interfaces(
                 (device.extra_subtrees or {}).get("BusInterfaces")
@@ -4142,6 +4186,27 @@ class ProjectService:
     ) -> dict[str, list[int]]:
         """The group addresses (raw) assigned to each of the device's bus interfaces (its
         ``<Connector>`` elements), by the bus interface's ``@RefId``."""
+        return self._bus_interface_links(project_id, device_id, GroupAddress.address)
+
+    def bus_interface_group_address_ids(
+        self, project_id: str, device_id: int
+    ) -> dict[str, list[int]]:
+        """As :meth:`bus_interface_group_addresses`, with the ids of the group addresses."""
+        return self._bus_interface_links(project_id, device_id, GroupAddress.id)
+
+    def bus_interface_secured(
+        self, project_id: str, device_id: int, ref_id: str
+    ) -> bool:
+        """Whether the bus interface ``ref_id`` of the device is secured by its own setting,
+        whatever the device's secure commissioning. ``KeyError`` for an unknown device."""
+        state = self._state(project_id)
+        device = self._require_device(state, device_id)
+        return bus_interface_secured(state.session, device, ref_id)
+
+    def _bus_interface_links(
+        self, project_id: str, device_id: int, column: InstrumentedAttribute[int]
+    ) -> dict[str, list[int]]:
+        """``column`` of the group addresses assigned to each of the device's bus interfaces."""
         state = self._state(project_id)
         device = state.session.get(Device, device_id)
         if device is None:
@@ -4158,23 +4223,136 @@ class ProjectService:
             # Most devices: a coupler's filter table asks this of every device of the project.
             return {}
         by_source = {
-            token: address
-            for source_id, address in state.session.query(
-                GroupAddress.source_id, GroupAddress.address
-            )
+            token: value
+            for source_id, value in state.session.query(GroupAddress.source_id, column)
             if source_id and (token := source_id.rsplit("_", 1)[-1]) in wanted
         }
         result: dict[str, list[int]] = {}
         for element in root.iter("BusInterface"):
-            addresses = [
-                by_source[ref.rsplit("_", 1)[-1]]
-                for connector in element.iter("Connector")
-                if (ref := connector.get("GroupAddressRefId"))
-                and ref.rsplit("_", 1)[-1] in by_source
+            ref_id = element.get("RefId", "")
+            values = [
+                by_source[token]
+                for ref in ip_secure.connected_refs(root, ref_id)
+                if (token := ref.rsplit("_", 1)[-1]) in by_source
             ]
-            if addresses:
-                result[element.get("RefId", "")] = addresses
+            if values:
+                result[ref_id] = values
         return result
+
+    def change_bus_interface_group_addresses(
+        self,
+        project_id: str,
+        device_id: int,
+        ref_id: str,
+        *,
+        add: Collection[int] = (),
+        remove: Collection[int] = (),
+    ) -> set[int] | None:
+        """Assign the group addresses ``add`` to the bus interface ``ref_id`` (its ``@RefId``)
+        of the device, after those it has, and take ``remove`` from it; one undo step. Returns
+        the devices whose group communication the step marks as not loaded, with KNX Data Secure
+        those that get another sender; ``None`` when there is nothing to change (no step).
+        ``KeyError`` for an unknown device or group address; ``GroupAddressSecurityError``, as for a link, when one with Security ``On``
+        would get an interface that is not secured or whose device is not commissioned
+        securely."""
+        state = self._state(project_id)
+        session = state.session
+        device = self._require_device(state, device_id)
+        root = ip_secure.bus_interfaces(
+            (device.extra_subtrees or {}).get("BusInterfaces")
+        )
+        # One whose group address was deleted stays: the undo of that brings it back.
+        old = ip_secure.connected_refs(root, ref_id)
+        tokens = [ref.rsplit("_", 1)[-1] for ref in old]
+        wanted = [*dict.fromkeys(add)]
+        source_ids: dict[int, str] = {
+            ga_id: source_id
+            for ga_id, source_id in session.query(
+                GroupAddress.id, GroupAddress.source_id
+            )
+        }
+        if missing := {*wanted, *remove} - source_ids.keys():
+            raise KeyError(f"No group address with id {min(missing)}")
+        gone = {
+            source_ids[ga_id].rsplit("_", 1)[-1]
+            for ga_id in remove
+            if source_ids[ga_id]
+        }
+        refs = [
+            ref for ref, token in zip(old, tokens, strict=True) if token not in gone
+        ]
+        kept = {ref.rsplit("_", 1)[-1] for ref in refs}
+        made: list[list[Any]] = []
+        new: list[int] = []
+        number: int | None = None
+        for ga_id in wanted:
+            source_id = source_ids[ga_id]
+            if not source_id:
+                if number is None:
+                    number = self._last_group_address_number(session)
+                number += 1
+                source_id = f"GA-{number}"
+                made.append([ga_id, source_id])
+            if source_id.rsplit("_", 1)[-1] not in kept:
+                refs.append(source_id)
+                new.append(ga_id)
+        if refs == old:
+            return None
+        if new and not takes_secured(session, device, ref_id):
+            modes = effective_modes(session)
+            for ga_id in new:
+                if modes[ga_id] == "On":
+                    raise GroupAddressSecurityError(
+                        _UNSECURED_ASSIGNMENT,
+                        group_address_id=ga_id,
+                        device_id=device_id,
+                        bus_interface=True,
+                    )
+        event = SetBusInterfaceGroupAddresses(
+            device_id=device_id,
+            ref_id=ref_id,
+            refs=refs,
+            tokens=made,
+        )
+        state.store.append(event)
+        return set(map(int, event.cleared))
+
+    @staticmethod
+    def _last_group_address_number(session: Session) -> int:
+        """The highest ``n`` of the ids ``GA-n`` the project's group addresses have or a stored
+        reference names: a reference to a deleted group address must not find a new one."""
+        texts = [
+            *(source for (source,) in session.query(GroupAddress.source_id)),
+            *(tokens for (tokens,) in session.query(ComObject.acknowledges) if tokens),
+            *(
+                (subtrees or {}).get("BusInterfaces", "")
+                for (subtrees,) in session.query(Device.extra_subtrees)
+            ),
+            *(
+                xml
+                for (devices,) in session.query(Installation.unassigned_devices_xml)
+                for xml in devices or ()
+            ),
+        ]
+        return max(
+            (
+                int(number)
+                for stored in texts
+                for number in re.findall(r"(?<![A-Za-z])GA-(\d+)", stored)
+            ),
+            default=0,
+        )
+
+    def group_range_address_ids(
+        self, project_id: str, group_range_id: int
+    ) -> list[int]:
+        """The ids of the group addresses in a main or middle group and the groups below it, in
+        address order. ``KeyError`` for an unknown one."""
+        group_range = self._state(project_id).session.get(GroupRange, group_range_id)
+        if group_range is None:
+            raise KeyError(f"No group range with id {group_range_id}")
+        found = sorted(addresses_below(group_range), key=lambda ga: ga.address)
+        return [ga.id for ga in found]
 
     def device_additional_addresses(
         self, project_id: str, device_id: int
@@ -4486,12 +4664,17 @@ class ProjectService:
         management_password: str | None = None,
         bus_interface_passwords: Mapping[str, str] | None = None,
         secure_tunnelling: bool | None = None,
+        requires_security: Callable[[int], bool] | None = None,
     ) -> None:
         """Change a secure IP device's KNX IP Secure settings (``None`` keeps one): its device
         authentication code, its commissioning password, the passwords of bus interfaces (by
         ``@RefId``) and whether its tunnels are secured. Stored directly like the generated ones;
         the next download writes them (they mark the medium configuration as not loaded).
-        ``ValueError`` for a password the device cannot take."""
+        ``ValueError`` for a password the device cannot take.
+
+        Tunnels that are no longer secured lose the group addresses that have to be (see
+        :meth:`secure_tunnelling_impact`, also for ``requires_security``). Then this switch is an
+        undo step, together with these assignments."""
         state = self._state(project_id)
         if state.cipher is None:
             raise ProjectPasswordRequired(
@@ -4537,28 +4720,87 @@ class ProjectService:
                 "PasswordHash",
                 cipher.seal(ip_secure.encoded(ip_secure.password_hash(value))),
             )
-        tunnels = False
-        if secure_tunnelling is not None:
+        tunnels = secure_tunnelling is not None and any(
+            ip_secure.stored_secure(element) != secure_tunnelling
+            for element in root.iter("BusInterface")
+        )
+        lost = (
+            self.secure_tunnelling_impact(project_id, device_id, requires_security)
+            if tunnels and not secure_tunnelling
+            else []
+        )
+        if tunnels and not lost:
             for element in root.iter("BusInterface"):
-                secured = element.get("IsSecureEnabled", "true").lower()
-                tunnels = tunnels or (secured in ("false", "0")) == secure_tunnelling
-                if secure_tunnelling:
-                    element.attrib.pop("IsSecureEnabled", None)
-                else:
-                    element.set("IsSecureEnabled", "false")
+                ip_secure.set_stored_secure(element, bool(secure_tunnelling))
         # A tunnel that is no longer secured puts the group addresses assigned to it in the clear.
         with (
             state.store.unrecorded_change(senders=True)
-            if tunnels
+            if tunnels and not lost
             else contextlib.nullcontext()
         ):
-            if changed or tunnels:
+            if changed or (tunnels and not lost):
                 self._ip_secure_changed(device)
             subtrees = dict(device.extra_subtrees or {})
             if len(root):
                 subtrees["BusInterfaces"] = ET.tostring(root, encoding="unicode")
             device.extra_subtrees = subtrees
         self._store_security(state, device_id, security)
+        if lost:
+            state.store.append(
+                CompositeEvent(
+                    events=[
+                        SetSecureTunnelling(device_id=device_id, secured=False),
+                        *self._without_assignments(state, device_id, lost),
+                    ]
+                )
+            )
+
+    def secure_tunnelling_impact(
+        self,
+        project_id: str,
+        device_id: int,
+        requires_security: Callable[[int], bool] | None = None,
+    ) -> list[tuple[str, int]]:
+        """The group addresses the device's bus interfaces (tunnels) lose once they are not
+        secured, as ``(@RefId, group address id)``: those with Security ``On``, and those with a
+        group object that requires security (``requires_security(com object id)``), which such an
+        interface would put in the clear."""
+        state = self._state(project_id)
+        device = self._require_device(state, device_id)
+        return assignments_lost(
+            state.session,
+            device,
+            commissioned=secure_commissioned(device),
+            stored=False,
+            requires_security=requires_security,
+        )
+
+    @staticmethod
+    def _without_assignments(
+        state: _Open, device_id: int, lost: Iterable[tuple[str, int]]
+    ) -> list[Event]:
+        """The events that take the group addresses ``lost`` (``(@RefId, group address id)``) from
+        the device's bus interfaces."""
+        device = state.session.get(Device, device_id)
+        root = ip_secure.bus_interfaces(
+            ((device and device.extra_subtrees) or {}).get("BusInterfaces")
+        )
+        gone: dict[str, set[str]] = {}
+        for ref_id, ga_id in lost:
+            source_id = state.session.get_one(GroupAddress, ga_id).source_id
+            gone.setdefault(ref_id, set()).add(source_id.rsplit("_", 1)[-1])
+        return [
+            SetBusInterfaceGroupAddresses(
+                device_id=device_id,
+                ref_id=ref_id,
+                refs=[
+                    ref
+                    for ref in ip_secure.connected_refs(root, ref_id)
+                    if ref.rsplit("_", 1)[-1] not in tokens
+                ],
+            )
+            for ref_id, tokens in gone.items()
+        ]
 
     @staticmethod
     def _ip_secure_changed(device: Device) -> None:
@@ -4622,8 +4864,10 @@ class ProjectService:
         """What :meth:`set_secure_commissioning` with ``False`` would change for the device. A
         link is removed when it may not communicate in the clear: to a group address with Security
         ``On``, of a group object that requires security, or to a group address one of whose group
-        objects requires it (``requires_security(com object id)``, from the application)."""
+        objects requires it (``requires_security(com object id)``, from the application). Its bus
+        interfaces lose the group addresses with Security ``On``."""
         session = self._state(project_id).session
+        device = session.get(Device, device_id)
         secured = secured_group_addresses(session)
         rows = (
             session.query(ComObjectLink.id, ComObjectLink.com_object_id, GroupAddress)
@@ -4655,7 +4899,12 @@ class ProjectService:
             elif ga.id in secured and ga.id not in unsecured:
                 unsecured.append(ga.id)
         return SecureCommissioningImpact(
-            unsecured=unsecured, removed_links=removed, removed_from=removed_from
+            unsecured=unsecured,
+            removed_links=removed,
+            removed_from=removed_from,
+            removed_assignments=assignments_lost(session, device, commissioned=False)
+            if device is not None
+            else [],
         )
 
     def set_secure_commissioning(
@@ -4671,7 +4920,8 @@ class ProjectService:
 
         Activating gives the device a new random Tool Key, stored encrypted, so the project needs
         a password (:class:`ProjectPasswordRequired` otherwise). Deactivating removes it; the
-        device's links that may not communicate in the clear are removed with it (see
+        device's links that may not communicate in the clear are removed with it, and so are the
+        group addresses of its bus interfaces that have to be secured (see
         :meth:`secure_commissioning_impact`), and its other ``Auto`` group addresses communicate in
         the clear. The key the device holds is kept: the next download switches the device to plain
         communication with it. A KNX IP Secure device (``ip_secure``) does not have its passwords
@@ -4704,6 +4954,9 @@ class ProjectService:
             SetDeviceSecureCommissioning(
                 device_id=device_id, tool_key=None, ip_secure=ip_secure
             )
+        )
+        events += self._without_assignments(
+            state, device_id, impact.removed_assignments
         )
         state.store.append(
             events[0] if len(events) == 1 else CompositeEvent(events=events)

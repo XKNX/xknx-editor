@@ -14,6 +14,7 @@ import pytest
 from editor_gui import main
 from editor_gui.concurrency import MainThreadExecutor
 from editor_gui.main import KnxGuiApp
+from editor_gui.tests.app_patch import patch_app_global
 
 # pyright: reportPrivateUsage=false
 
@@ -23,7 +24,7 @@ class _App:
 
     def __init__(self, monkeypatch: pytest.MonkeyPatch) -> None:
         self.popup = self.asked = self.file_dialog = self.free = False
-        monkeypatch.setattr(main, "_any_popup_open", lambda: self.popup)
+        patch_app_global(monkeypatch, "_any_popup_open", lambda: self.popup)
         monkeypatch.setattr(main.file_dialogs, "any_open", lambda: self.file_dialog)
         monkeypatch.setattr(
             main.imgui.internal, "get_current_window", lambda: SimpleNamespace(flags=0)

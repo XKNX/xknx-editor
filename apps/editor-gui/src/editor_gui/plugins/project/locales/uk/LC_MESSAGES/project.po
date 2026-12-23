@@ -1275,6 +1275,18 @@ msgstr "Автоматично"
 msgid "A secured group address can only be linked to devices that are commissioned securely."
 msgstr "Захищену групову адресу можна зв'язати лише з пристроями, для яких виконується захищене налагодження."
 
+msgid "These secured group addresses will be removed from the device's tunnels:"
+msgstr "Ці захищені групові адреси буде видалено з тунелів пристрою:"
+
+msgid "Deactivate Secure Tunneling"
+msgstr "Вимкнути захищений тунелінг"
+
+msgid "Deactivate secure tunneling of {target}"
+msgstr "Вимкнути захищений тунелінг: {target}"
+
+msgid "A secured group address can only be assigned to a secured tunnel of a device that is commissioned securely."
+msgstr "Захищену групову адресу можна призначити лише захищеному тунелю пристрою, для якого виконується захищене налагодження."
+
 msgid "Not every device linked to this group address is commissioned securely, so it cannot be secured."
 msgstr "Не всі пристрої, зв'язані з цією груповою адресою, налагоджуються захищено, тому її неможливо захистити."
 
@@ -2035,6 +2047,9 @@ msgstr "Задати передавальну групову адресу"
 
 msgid "Set sending group address of {target} to {address}"
 msgstr "Задати передавальну групову адресу: {target} → {address}"
+
+msgid "Change group addresses of the tunnels of {target}"
+msgstr "Змінити групові адреси тунелів: {target}"
 
 msgid "The device's plug-in configuration decides on which address this object sends. Change it there, in Plugin Config."
 msgstr "На яку адресу передає цей об’єкт, визначає налаштування плагіна пристрою. Змініть це там, у розділі «Налаштування плагіна»."
@@ -5712,6 +5727,9 @@ msgstr "Файл проєкту {path} захищений від запису, �
 
 msgid "The reset was sent, but the device did not confirm it. Some devices ignore this command, others restart without confirming it, so check the device."
 msgstr "Скидання надіслано, але пристрій його не підтвердив. Деякі пристрої ігнорують цю команду, інші перезавантажуються без підтвердження, тому перевірте пристрій."
+
+msgid "The restart was sent, but the device did not confirm it. Some devices ignore this command, others restart without confirming it, so check the device. If it did not restart, use “{button}”."
+msgstr "Команду перезавантаження надіслано, але пристрій її не підтвердив. Деякі пристрої ігнорують цю команду, інші перезавантажуються без підтвердження, тому перевірте пристрій. Якщо пристрій не перезавантажився, скористайтеся «{button}»."
 
 msgid "The device refused the reset (error code {code})."
 msgstr "Пристрій відхилив скидання (код помилки {code})."

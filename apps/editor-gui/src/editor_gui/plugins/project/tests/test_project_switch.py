@@ -717,7 +717,9 @@ def test_secure_commissioning_is_not_deactivated_in_another_project(
     monkeypatch.setattr(
         project,
         "secure_commissioning_impact",
-        lambda _d: SimpleNamespace(unsecured=[_FIRST], removed_from=[]),
+        lambda _d: SimpleNamespace(
+            unsecured=[_FIRST], removed_from=[], removed_assignments=[]
+        ),
     )
     monkeypatch.setattr(
         project, "set_secure_commissioning", lambda _d, on: deactivated.append(on)
@@ -725,7 +727,7 @@ def test_secure_commissioning_is_not_deactivated_in_another_project(
     monkeypatch.setattr(
         editor.plugin._secure_commissioning_dialog,
         "open",
-        lambda _label, _unsecured, _removed, confirm: asked.append(confirm),
+        lambda _label, _unsecured, _removed, confirm, _lost: asked.append(confirm),
     )
     device = project.find_device_by_node_id(_FIRST)
     editor.plugin._change_secure_commissioning(device, False)

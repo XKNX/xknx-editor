@@ -130,6 +130,8 @@ class BusAction:
     ended: Callable[[], None] | None = field(default=None, repr=False)
     # ``text`` in English, for a bug report ("": as ``text``).
     english: str = ""
+    # The erase code of a master reset.
+    erase_code: int | None = None
 
 
 class OperationState(Enum):

@@ -3343,7 +3343,10 @@ class ProjectPlugin:
         project = self._api.project
         try:
             if field == "secure_tunnelling":
-                project.set_ip_secure_settings(device, secure_tunnelling=bool(value))
+                if value:
+                    project.set_ip_secure_settings(device, secure_tunnelling=True)
+                else:
+                    self._deactivate_secure_tunnelling(device)
             elif field == "interface_password" and isinstance(value, tuple):
                 ref, password = cast("tuple[str, str]", value)
                 project.set_ip_secure_settings(
@@ -3416,22 +3419,69 @@ class ProjectPlugin:
             if done and then is not None:
                 then()
 
-        if impact is None or not (impact.unsecured or impact.removed_from):
+        if impact is None or not (
+            impact.unsecured or impact.removed_from or impact.removed_assignments
+        ):
             deactivate()
             return
 
         def names(ids: list[int]) -> list[str]:
-            labels: list[str] = []
-            for ga_id in ids:
-                ga = self._api.project.get_group_address(ga_id)
-                if ga is not None:
-                    labels.append(f"{ga.address} {ga.name}".strip())
-            return labels
+            return [name for ga_id in ids if (name := self._address_label(ga_id))]
 
         label = f"{device.individual_address or '-'} {device.display_name}".strip()
         self._secure_commissioning_dialog.open(
-            label, names(impact.unsecured), names(impact.removed_from), deactivate
+            label,
+            names(impact.unsecured),
+            names(impact.removed_from),
+            deactivate,
+            self._assignment_labels(device, impact.removed_assignments),
         )
+
+    def _deactivate_secure_tunnelling(self, device: "Device") -> None:
+        """Take the security from the device's tunnels, after confirming which group addresses
+        they lose with it, if any."""
+        project = self._api.project
+        lost = project.secure_tunnelling_impact(device)
+        asked_for = DownloadTarget.capture(project, device)
+
+        def deactivate() -> None:
+            if not asked_for.matches(project):
+                self._api.log.error(S.DEVICE_CHANGED, plugin="project")
+                return
+            project.set_ip_secure_settings(device, secure_tunnelling=False)
+
+        if not lost:
+            project.set_ip_secure_settings(device, secure_tunnelling=False)
+            return
+        label = f"{device.individual_address or '-'} {device.display_name}".strip()
+        self._secure_commissioning_dialog.open(
+            label,
+            [],
+            [],
+            deactivate,
+            self._assignment_labels(device, lost),
+            tunnelling=True,
+        )
+
+    def _address_label(self, ga_id: int) -> str:
+        """A group address with its name; "" for one the project lacks."""
+        ga = self._api.project.get_group_address(ga_id)
+        return "" if ga is None else f"{ga.address} {ga.name}".strip()
+
+    def _assignment_labels(
+        self, device: "Device", assignments: list[tuple[str, int]]
+    ) -> list[str]:
+        """Group addresses assigned to tunnels, each with the address of its tunnel."""
+        if not assignments:
+            return []
+        tunnels = {
+            interface.ref_id: interface.address
+            for interface in self._api.project.bus_interfaces(device.node_id)
+        }
+        return [
+            f"{tunnels.get(ref_id) or '-'}: {self._address_label(ga_id)}"
+            for ref_id, ga_id in assignments
+        ]
 
     def _add_certificate(self, code: str) -> str | None:
         """Store the entered FDSK for the device it was asked for; an error message otherwise.
