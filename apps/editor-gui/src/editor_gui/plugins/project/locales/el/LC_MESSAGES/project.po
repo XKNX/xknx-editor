@@ -256,8 +256,32 @@ msgstr "Μια συσκευή δεν μπορεί να αντικατασταθ�
 msgid "Nothing was changed: {reason}"
 msgstr "Δεν άλλαξε τίποτα: {reason}"
 
-msgid "Swap a device for another model (a template device already in the project), keeping its group-address links. Group objects are matched by number and size; unmatched ones are reported. Parameters are not carried over."
-msgstr "Αντικατάσταση μιας συσκευής με άλλο μοντέλο (μια συσκευή-πρότυπο που υπάρχει ήδη στο έργο), διατηρώντας τις συνδέσεις διευθύνσεων ομάδων. Τα αντικείμενα επικοινωνίας αντιστοιχίζονται κατά αριθμό και μέγεθος· όσα δεν αντιστοιχίζονται αναφέρονται. Οι παράμετροι δεν μεταφέρονται."
+msgid "Swap a device for a copy of another one in the project (the template). It takes over the room, trade, texts, status and addresses, and the links and settings of the group objects with the same number and size. Its parameters are those of the template. What it cannot take over is listed afterwards."
+msgstr "Αντικατάσταση μιας συσκευής με αντίγραφο μιας άλλης του έργου (του προτύπου). Παίρνει τον χώρο, τη λειτουργία, τα κείμενα, την κατάσταση και τις διευθύνσεις, καθώς και τις συνδέσεις και τις ρυθμίσεις των αντικειμένων επικοινωνίας με ίδιο αριθμό και μέγεθος. Οι παράμετροι είναι του προτύπου. Ό,τι δεν μπορεί να μεταφερθεί εμφανίζεται μετά σε λίστα."
+
+msgid "Not taken over:"
+msgstr "Δεν μεταφέρθηκαν:"
+
+msgid "{object}: no matching group object"
+msgstr "{object}: κανένα αντίστοιχο αντικείμενο επικοινωνίας"
+
+msgid "{object}: some of its settings"
+msgstr "{object}: μέρος των ρυθμίσεων"
+
+msgid "Channel names"
+msgstr "Ονόματα καναλιών"
+
+msgid "Settings of the tunnels"
+msgstr "Ρυθμίσεις των σηράγγων"
+
+msgid "Secure point-to-point links"
+msgstr "Ασφαλείς συνδέσεις σημείου προς σημείο"
+
+msgid "Group object settings"
+msgstr "Ρυθμίσεις αντικειμένων επικοινωνίας"
+
+msgid "Group object flags"
+msgstr "Flags αντικειμένων επικοινωνίας"
 
 msgid "Device to Replace"
 msgstr "Συσκευή προς Αντικατάσταση"
@@ -2804,8 +2828,8 @@ msgstr "Η ομάδα έχει πολύ λίγες ελεύθερες διευθ
 msgid "This was copied in another project, or before this project was opened again. Copy it in this project to paste it."
 msgstr "Αυτό αντιγράφηκε σε άλλο έργο ή πριν ανοίξει ξανά αυτό το έργο. Αντιγράψτε το σε αυτό το έργο για να το επικολλήσετε."
 
-msgid "The configuration was copied in another project, or before this project was opened again: only its parameters can be pasted."
-msgstr "Η διαμόρφωση αντιγράφηκε σε άλλο έργο ή πριν ανοίξει ξανά αυτό το έργο: μπορούν να επικολληθούν μόνο οι παράμετροί της."
+msgid "The configuration was copied in another project, or before this project was opened again: its group address links cannot be pasted."
+msgstr "Η διαμόρφωση αντιγράφηκε σε άλλο έργο ή πριν ανοίξει ξανά αυτό το έργο: οι συνδέσεις της με διευθύνσεις ομάδων δεν μπορούν να επικολληθούν."
 
 msgid "The maximum number of group ranges has been reached."
 msgstr "Έχει επιτευχθεί ο μέγιστος αριθμός ευρών ομάδων."

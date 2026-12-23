@@ -256,8 +256,32 @@ msgstr "En enhed kan ikke udskiftes med sig selv. Vælg en anden enhed."
 msgid "Nothing was changed: {reason}"
 msgstr "Intet blev ændret: {reason}"
 
-msgid "Swap a device for another model (a template device already in the project), keeping its group-address links. Group objects are matched by number and size; unmatched ones are reported. Parameters are not carried over."
-msgstr "Udskift en enhed med en anden model (en skabelonenhed, der allerede findes i projektet), og bevar dens gruppeadressesammenkædninger. Gruppeobjekter matches efter nummer og størrelse; dem uden match rapporteres. Parametre overføres ikke."
+msgid "Swap a device for a copy of another one in the project (the template). It takes over the room, trade, texts, status and addresses, and the links and settings of the group objects with the same number and size. Its parameters are those of the template. What it cannot take over is listed afterwards."
+msgstr "Udskift en enhed med en kopi af en anden i projektet (skabelonen). Den overtager rum, fag, tekster, status og adresser samt sammenkædninger og indstillinger for gruppeobjekter med samme nummer og størrelse. Parametrene er skabelonens. Det, den ikke kan overtage, vises bagefter."
+
+msgid "Not taken over:"
+msgstr "Ikke overtaget:"
+
+msgid "{object}: no matching group object"
+msgstr "{object}: intet tilsvarende gruppeobjekt"
+
+msgid "{object}: some of its settings"
+msgstr "{object}: nogle af indstillingerne"
+
+msgid "Channel names"
+msgstr "Kanalnavne"
+
+msgid "Settings of the tunnels"
+msgstr "Tunnelernes indstillinger"
+
+msgid "Secure point-to-point links"
+msgstr "Sikre punkt-til-punkt-forbindelser"
+
+msgid "Group object settings"
+msgstr "Gruppeobjekternes indstillinger"
+
+msgid "Group object flags"
+msgstr "Gruppeobjekternes flag"
 
 msgid "Device to Replace"
 msgstr "Enhed, der skal udskiftes"
@@ -2804,8 +2828,8 @@ msgstr "Gruppen har for få ledige gruppeadresser til kopierne."
 msgid "This was copied in another project, or before this project was opened again. Copy it in this project to paste it."
 msgstr "Dette blev kopieret i et andet projekt, eller før dette projekt blev åbnet igen. Kopier det i dette projekt for at sætte det ind."
 
-msgid "The configuration was copied in another project, or before this project was opened again: only its parameters can be pasted."
-msgstr "Konfigurationen blev kopieret i et andet projekt, eller før dette projekt blev åbnet igen: kun dens parametre kan sættes ind."
+msgid "The configuration was copied in another project, or before this project was opened again: its group address links cannot be pasted."
+msgstr "Konfigurationen blev kopieret i et andet projekt, eller før dette projekt blev åbnet igen: dens gruppeadressesammenkædninger kan ikke sættes ind."
 
 msgid "The maximum number of group ranges has been reached."
 msgstr "Det maksimale antal gruppeområder er nået."

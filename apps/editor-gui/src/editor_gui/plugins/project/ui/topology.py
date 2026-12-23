@@ -185,9 +185,11 @@ class TopologyPanel:
         get_selected_node_ids: Callable[[], set[int]] = lambda: set(),
         on_delete_device: Callable[[TreeDevice], None] = lambda _d: None,
         on_copy_config: Callable[[int], None] = lambda _n: None,
-        on_paste_config: Callable[[int, bool, bool], None] = lambda _n, _p, _l: None,
-        on_duplicate_config: Callable[[int, bool, bool], None] = (
-            lambda _n, _p, _l: None
+        on_paste_config: Callable[
+            [int, bool, bool, bool], None
+        ] = lambda _n, _p, _l, _o: None,
+        on_duplicate_config: Callable[[int, bool, bool, bool], None] = (
+            lambda _n, _p, _l, _o: None
         ),
         can_paste_config: Callable[[int], bool] = lambda _n: False,
         count_paste_targets: Callable[[int], int] = lambda _n: 1,

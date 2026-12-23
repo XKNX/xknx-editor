@@ -2617,6 +2617,33 @@ class ProjectService:
         )
         return True
 
+    def set_com_object_flags(
+        self, project_id: str, changes: Iterable[tuple[int, str, bool | None, str]]
+    ) -> None:
+        """Force or restore several flags as :meth:`set_com_object_flag` does, in one undo step:
+        ``(com-object id, flag, value, target)`` each. The security tables, which each step
+        works out again, are so only once."""
+        state = self._state(project_id)
+        events: list[Event] = []
+        for com_object_id, flag, value, target in changes:
+            if flag not in COM_OBJECT_FLAGS:
+                raise ValueError(f"Unknown com-object flag {flag!r}")
+            row = state.session.get(ComObject, com_object_id)
+            if row is None or (
+                getattr(row, flag) == value
+                and getattr(row, f"{flag}_override") == value
+            ):
+                continue
+            events.append(
+                SetComObjectFlag(
+                    com_object_id=com_object_id, flag=flag, value=value, target=target
+                )
+            )
+        if events:
+            state.store.append(
+                events[0] if len(events) == 1 else CompositeEvent(events)
+            )
+
     def set_com_object_datapoint_type(
         self,
         project_id: str,
@@ -3309,10 +3336,18 @@ class ProjectService:
         """Delete a trade with its sub-trades; their devices stay in the project."""
         self._state(project_id).store.append(RemoveTrade(target_id=trade_id))
 
-    def add_trade_device(self, project_id: str, trade_id: int, device_id: int) -> None:
+    def add_trade_device(
+        self,
+        project_id: str,
+        trade_id: int,
+        device_id: int,
+        *,
+        order: int | None = None,
+    ) -> None:
         """Put a device into a trade, out of the one it was in (a device is in one trade at
-        most); one undo step, nothing when it is in that trade already. Raises ``KeyError``
-        for an unknown trade or device."""
+        most); one undo step, nothing when it is in that trade already. It comes last, or at
+        ``order``, the place of a device it replaces. Raises ``KeyError`` for an unknown trade
+        or device."""
         state = self._state(project_id)
         trade = state.session.get(Trade, trade_id)
         if trade is None:
@@ -3322,7 +3357,8 @@ class ProjectService:
             raise KeyError(f"No device with id {device_id}")
         if any(link.device_id == device_id for link in trade.devices):
             return
-        order = max((link.order for link in trade.devices), default=-1) + 1
+        if order is None:
+            order = max((link.order for link in trade.devices), default=-1) + 1
         events: list[Event] = [
             RemoveTradeDevice(target_id=link.id) for link in device.trade_links
         ]
@@ -4323,6 +4359,45 @@ class ProjectService:
                 )
             )
         return self._additional_infos(device)
+
+    def take_over_additional_addresses(
+        self,
+        project_id: str,
+        device_id: int,
+        entries: Sequence[Mapping[str, Any]],
+        count: int = 0,
+    ) -> None:
+        """Give the additional addresses of a device the device numbers and the texts of
+        ``entries``, those of a device it replaces (see :func:`additional_address_entries`), as
+        far as it has as many; undoable. On a line, one that was added without entries (too few
+        free numbers for all) gets up to ``count``, the application's number. A number in use in
+        its line is replaced by the highest free one. On no line it gets the texts only."""
+        state = self._state(project_id)
+        device = self._require_device(state, device_id)
+        own = additional_address_entries(device)
+        room = len(own)
+        if device.segment is not None:
+            room = max(room, min(count, len(entries)))
+        taken = [dict(entry) for entry in entries[:room]]
+        new = [*taken, *own[len(taken) :]]
+        if device.segment is None:
+            for entry in new:
+                entry["address"] = None
+        else:
+            used = self._line_numbers_in_use(
+                state, device.segment.line_id, without_device=device_id
+            )
+            for entry in new:
+                if entry["address"] in used:
+                    entry["address"] = None
+                elif entry["address"] is not None:
+                    used.add(entry["address"])
+            with contextlib.suppress(AdditionalAddressError):
+                _fill_additional_entries(new, used)
+        if new != own:
+            state.store.append(
+                SetDeviceAdditionalAddresses(device_id=device_id, entries=new)
+            )
 
     def set_additional_address(
         self,

@@ -174,8 +174,8 @@ class SpacesPanel:
         on_remove_space: Callable[[int], None] | None = None,
         on_set_device_space: Callable[[int, int | None], str | None] | None = None,
         on_copy_config: Callable[[int], None] | None = None,
-        on_paste_config: Callable[[int, bool, bool], None] | None = None,
-        on_duplicate_config: Callable[[int, bool, bool], None] | None = None,
+        on_paste_config: Callable[[int, bool, bool, bool], None] | None = None,
+        on_duplicate_config: Callable[[int, bool, bool, bool], None] | None = None,
         can_paste_config: Callable[[int], bool] | None = None,
         count_paste_targets: Callable[[int], int] | None = None,
         on_device_info: Callable[[int], None] | None = None,
@@ -275,8 +275,8 @@ class SpacesPanel:
         self._get_selected_node_id = get_selected_node_id
         self._config_dialog = DeviceConfigDialog(
             "spaces",
-            on_paste_config or (lambda _n, _p, _l: None),
-            on_duplicate_config or (lambda _n, _p, _l: None),
+            on_paste_config or (lambda _n, _p, _l, _o: None),
+            on_duplicate_config or (lambda _n, _p, _l, _o: None),
             count_paste_targets or (lambda _n: 1),
             why_no_pasted_links,
         )

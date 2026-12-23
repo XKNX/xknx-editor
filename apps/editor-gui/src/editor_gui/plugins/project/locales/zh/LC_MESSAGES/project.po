@@ -256,8 +256,32 @@ msgstr "设备不能替换其自身。请选择其他设备。"
 msgid "Nothing was changed: {reason}"
 msgstr "未进行任何更改：{reason}"
 
-msgid "Swap a device for another model (a template device already in the project), keeping its group-address links. Group objects are matched by number and size; unmatched ones are reported. Parameters are not carried over."
-msgstr "将设备更换为另一型号（项目中已有的模板设备），并保留其组地址链接。组对象按编号和大小匹配；无法匹配的将会报告。参数不会转移。"
+msgid "Swap a device for a copy of another one in the project (the template). It takes over the room, trade, texts, status and addresses, and the links and settings of the group objects with the same number and size. Its parameters are those of the template. What it cannot take over is listed afterwards."
+msgstr "用项目中另一台设备（模板）的副本替换设备。它会沿用房间、工程作业、文本、状态和地址，以及编号和大小相同的组对象的链接和设置。参数采用模板的参数。无法沿用的内容会在之后列出。"
+
+msgid "Not taken over:"
+msgstr "未沿用："
+
+msgid "{object}: no matching group object"
+msgstr "{object}：没有匹配的组对象"
+
+msgid "{object}: some of its settings"
+msgstr "{object}：部分设置"
+
+msgid "Channel names"
+msgstr "通道名称"
+
+msgid "Settings of the tunnels"
+msgstr "隧道设置"
+
+msgid "Secure point-to-point links"
+msgstr "安全点对点链接"
+
+msgid "Group object settings"
+msgstr "组对象设置"
+
+msgid "Group object flags"
+msgstr "组对象标志"
 
 msgid "Device to Replace"
 msgstr "要更换的设备"
@@ -2801,8 +2825,8 @@ msgstr "该组空闲的组地址不足以容纳副本。"
 msgid "This was copied in another project, or before this project was opened again. Copy it in this project to paste it."
 msgstr "此内容是在其他项目中复制的，或在重新打开本项目之前复制的。请在本项目中复制后再粘贴。"
 
-msgid "The configuration was copied in another project, or before this project was opened again: only its parameters can be pasted."
-msgstr "该配置是在其他项目中复制的，或在重新打开本项目之前复制的：只能粘贴其参数。"
+msgid "The configuration was copied in another project, or before this project was opened again: its group address links cannot be pasted."
+msgstr "该配置是在其他项目中复制的，或在重新打开本项目之前复制的：无法粘贴其组地址链接。"
 
 msgid "The maximum number of group ranges has been reached."
 msgstr "已达到组范围的最大数量。"

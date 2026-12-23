@@ -64,6 +64,32 @@ def test_the_flag_already_forced_is_no_edit(tmp_path: Path) -> None:
     assert len(svc.history(pid)) == steps + 2
 
 
+def test_several_flags_are_one_edit_without_those_already_forced(
+    tmp_path: Path,
+) -> None:
+    svc, pid, co = _project(tmp_path)
+    svc.set_com_object_flag(pid, co, "read_flag", True)
+    steps = len(svc.history(pid))
+    svc.set_com_object_flags(
+        pid, [(co, "read_flag", True, ""), (99, "read_flag", True, "")]
+    )
+    assert len(svc.history(pid)) == steps
+    changes = [(co, "transmit_flag", True, ""), (co, "read_flag", None, "")]
+    svc.set_com_object_flags(pid, changes)
+    assert len(svc.history(pid)) == steps + 1
+
+    def flags() -> tuple[bool | None, bool | None]:
+        row = svc.row(pid, ComObject, co)
+        assert row is not None
+        return row.read_flag_override, row.transmit_flag_override
+
+    assert flags() == (None, True)
+    assert svc.undo(pid)
+    assert flags() == (True, None)
+    with pytest.raises(ValueError, match="Unknown"):
+        svc.set_com_object_flags(pid, [(co, "colour", True, "")])
+
+
 def test_the_group_address_type_already_set_is_no_edit(tmp_path: Path) -> None:
     svc, pid, _ = _project(tmp_path)
     ga = svc.create_group_address(pid, 0, 0x0A03, "GA")

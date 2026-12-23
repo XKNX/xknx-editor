@@ -15,6 +15,7 @@ from editor_gui.plugins.catalog.tests.test_delete_product import _project_with_d
 from editor_gui.plugins.project.extended_copy import ExtendedCopyOptions, SourceKind
 from editor_gui.plugins.project.paste import PasteTarget
 from editor_gui.plugins.project.service import ProjectService, SecurityTablesFull
+from editor_gui.plugins.project.service_mixins.security_rules import flags_let_send
 from editor_gui.plugins.project.strings import S
 from xknxeditor.proj.core.paste import GroupAddressCopy, PasteOptions
 
@@ -669,6 +670,59 @@ def test_a_link_far_from_the_limits_needs_no_count(
     monkeypatch.setattr(program, "max_security_group_key_table_entries", 100)
     assert proj.link_com_object_to_ga(co_id, shared) is not None
     assert not counted
+
+
+# -- a pasted configuration ---------------------------------------------------------------------
+
+
+def _silent_with_a_sending_copy(
+    proj: ProjectService, full: tuple[int, int, int]
+) -> tuple[int, int]:
+    """The other device, whose object is linked to the address the full device listens to but
+    cannot send, and a copy of it without links whose object can."""
+    _receiver, shared, co_id = full
+    target = _device_of(proj, co_id).node_id
+    ref = _output(proj, target).id
+    (copy,) = proj.clone_device(target)
+    for name in _SENDING_FLAGS:
+        proj.set_flag(_device_of(proj, co_id), ref, name, False)
+    assert proj.link_com_object_to_ga(co_id, shared) is not None
+    return target, copy
+
+
+def test_pasted_flags_that_let_an_object_send_are_refused(
+    proj: ProjectService, full: tuple[int, int, int], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    target, copy = _silent_with_a_sending_copy(proj, full)
+    clip = proj.copy_device_config(copy)
+    assert clip is not None
+    ref = _output(proj, copy).id
+
+    def sends() -> bool:
+        return flags_let_send(_device_of(proj, full[2]).find_com_object(ref).flags)
+
+    def step() -> None:
+        proj.paste_device_config(target, clip)
+
+    assert flags_let_send(_output(proj, copy).flags) and not sends()
+    _refused_then_made(proj, full, step, monkeypatch)
+    assert sends()
+
+
+def test_a_pasted_configuration_is_checked_once_it_is_complete(
+    proj: ProjectService, full: tuple[int, int, int]
+) -> None:
+    """With the pasted flags but its old link, the object would send to the full device."""
+    receiver, _shared, co_id = full
+    target, copy = _silent_with_a_sending_copy(proj, full)
+    (own,) = _addresses(proj, "Own")
+    assert proj.link_com_object_to_ga(_output(proj, copy).db_id, own) is not None
+    clip = proj.copy_device_config(copy)
+    assert clip is not None
+    told, before = _refusals(proj), _table(proj, receiver)
+    assert proj.paste_device_config(target, clip)[0]
+    assert not told and _senders(proj, co_id) == [own]
+    assert _table(proj, receiver) == before
 
 
 # -- the group objects table --------------------------------------------------------------------

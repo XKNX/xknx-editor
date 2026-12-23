@@ -988,12 +988,19 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         """The Tools window's replace device: replace a device by a copy of a template device.
         Identify the replaced device by ``node_id`` OR ``device_address`` (an individual address
         like "1.0.30"), the template by ``template_node_id`` OR ``template_device_address``; one
-        of each pair. The copy gets the replaced device's name and individual address, and its
-        group objects the group address links of the replaced device's objects with the same
-        number and size. Undoable with project_undo (one step). Returns {replaced, mapped, errors}:
+        of each pair. The copy has the parameters of the template. It gets what belongs to the
+        place of the replaced device: name, description, comment, installation hints, completion
+        status, room, trade, individual address, additional addresses and IP settings; and its
+        group objects get the group address links and the settings (flags, priority, datapoint
+        type, texts) of the replaced device's objects with the same number and size. The serial
+        number, the MAC address and what was downloaded are not taken over: the new device has to
+        be programmed. Undoable with project_undo (one step). Returns {replaced, mapped, errors}:
         replaced is false when nothing was changed, e.g. because KNX Secure does not allow one
         of the links (errors then names the group object, the group address and the reason);
-        mapped counts the objects whose links moved, errors lists the objects without a match."""
+        mapped counts the objects whose links moved. When it was replaced, errors lists what was
+        not taken over: linked or changed objects without a match, and e.g. channel names,
+        additional addresses the new device does not have, or "Plugin Config" when the template
+        has data of a configuration plug-in, which is not copied."""
         require_project(ctx)
         plugin = _plugin()
         if (template_node_id is None) == (template_device_address is None):

@@ -256,8 +256,32 @@ msgstr "Urządzenia nie można zastąpić nim samym. Wybierz inne urządzenie."
 msgid "Nothing was changed: {reason}"
 msgstr "Niczego nie zmieniono: {reason}"
 
-msgid "Swap a device for another model (a template device already in the project), keeping its group-address links. Group objects are matched by number and size; unmatched ones are reported. Parameters are not carried over."
-msgstr "Zamiana urządzenia na inny model (urządzenie wzorcowe istniejące już w projekcie) z zachowaniem powiązań z adresami grupowymi. Obiekty grupy są dopasowywane według numeru i rozmiaru; niedopasowane są zgłaszane. Parametry nie są przenoszone."
+msgid "Swap a device for a copy of another one in the project (the template). It takes over the room, trade, texts, status and addresses, and the links and settings of the group objects with the same number and size. Its parameters are those of the template. What it cannot take over is listed afterwards."
+msgstr "Zastępuje urządzenie kopią innego urządzenia z projektu (szablonu). Przejmuje ono pomieszczenie, zakład, teksty, stan i adresy oraz powiązania i ustawienia obiektów grupy o tym samym numerze i rozmiarze. Parametry pochodzą z szablonu. To, czego nie można przejąć, jest potem wyświetlane na liście."
+
+msgid "Not taken over:"
+msgstr "Nie przejęto:"
+
+msgid "{object}: no matching group object"
+msgstr "{object}: brak pasującego obiektu grupy"
+
+msgid "{object}: some of its settings"
+msgstr "{object}: część ustawień"
+
+msgid "Channel names"
+msgstr "Nazwy kanałów"
+
+msgid "Settings of the tunnels"
+msgstr "Ustawienia tuneli"
+
+msgid "Secure point-to-point links"
+msgstr "Zabezpieczone połączenia punkt-punkt"
+
+msgid "Group object settings"
+msgstr "Ustawienia obiektów grupy"
+
+msgid "Group object flags"
+msgstr "Flagi obiektów grupy"
 
 msgid "Device to Replace"
 msgstr "Urządzenie do zastąpienia"
@@ -2804,8 +2828,8 @@ msgstr "Grupa ma za mało wolnych adresów grupowych dla kopii."
 msgid "This was copied in another project, or before this project was opened again. Copy it in this project to paste it."
 msgstr "To zostało skopiowane w innym projekcie lub przed ponownym otwarciem tego projektu. Aby to wkleić, skopiuj to w tym projekcie."
 
-msgid "The configuration was copied in another project, or before this project was opened again: only its parameters can be pasted."
-msgstr "Konfiguracja została skopiowana w innym projekcie lub przed ponownym otwarciem tego projektu: można wkleić tylko jej parametry."
+msgid "The configuration was copied in another project, or before this project was opened again: its group address links cannot be pasted."
+msgstr "Konfiguracja została skopiowana w innym projekcie lub przed ponownym otwarciem tego projektu: nie można wkleić jej powiązań z adresami grupowymi."
 
 msgid "The maximum number of group ranges has been reached."
 msgstr "Osiągnięto maksymalną liczbę zakresów grup."
