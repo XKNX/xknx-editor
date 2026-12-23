@@ -1193,7 +1193,9 @@ class RecoverService:
     def _download_online(self, manufacturer_id: str, item_ids: list[str]) -> int | None:
         """Download and import the online catalog products; how many product versions were
         added, None when none could be downloaded. A failed download or import of several
-        products is tried again product by product, so one failure leaves the others."""
+        products is tried again product by product, so one failure leaves the others: by the
+        catalog when the service refuses to bundle them, which then reports each failure."""
+        failures: list[tuple[str, Exception]] = []
         batches = (
             [item_ids] if len(item_ids) == 1 else [item_ids, *([i] for i in item_ids)]
         )
@@ -1209,12 +1211,18 @@ class RecoverService:
                     if self._cancel:
                         break
                     added = (added or 0) + len(
-                        self._api.catalog.download_online_products(batch)
+                        self._api.catalog.download_online_products(
+                            batch,
+                            on_failure=lambda item, exc: failures.append((item, exc)),
+                        )
                     )
             except Exception as exc:
                 if len(batch) == 1:
                     self._catalog_error(batch[0], exc)
-                continue
+                if not failures:
+                    continue
+            for item, error in failures:
+                self._catalog_error(item, error)
             if len(batch) > 1:
                 break
         return added

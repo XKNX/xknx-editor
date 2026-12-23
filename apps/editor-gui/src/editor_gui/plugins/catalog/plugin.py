@@ -487,8 +487,24 @@ class CatalogPlugin:
                 else:
                     self._log.warning("no online product for application", ref=ref)
         if item_ids:
-            with self._api.catalog.io_lock:
-                added = self._api.catalog.download_online_products(item_ids)
+
+            def failed(item_id: str, exc: Exception) -> None:
+                self._log.error(
+                    "online product download failed", item=item_id, error=str(exc)
+                )
+
+            try:
+                with self._api.catalog.io_lock:
+                    added = self._api.catalog.download_online_products(
+                        item_ids, on_failure=failed
+                    )
+            except Exception as exc:
+                self._log.error(
+                    "fetching missing applications failed",
+                    items=item_ids,
+                    error=str(exc),
+                )
+                raise
             self._log.info(
                 "fetched missing applications", products=len(item_ids), added=len(added)
             )
