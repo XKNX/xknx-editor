@@ -269,6 +269,35 @@ def test_a_connection_opened_for_the_operation_is_in_the_report(
     assert query["connection"] == "1.1.250 MDT SCN-IP100.03"
 
 
+@pytest.mark.parametrize("opened_for_it", [False, True])
+@pytest.mark.parametrize(
+    ("label", "shown"),
+    [("1.1.250 knx.miller.example", "1.1.250"), ("knx.miller.example", None)],
+)
+def test_the_address_the_user_typed_is_not_in_the_link(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    label: str,
+    shown: str | None,
+    opened_for_it: bool,
+) -> None:
+    plugin = _plugin(tmp_path, monkeypatch)
+    connection = plugin._api.connection  # pyright: ignore[reportPrivateUsage]
+    # The interface reports no name: the editor shows the address instead.
+    labels: list[str | None] = [None if opened_for_it else label]
+    monkeypatch.setattr(connection, "connection_label", lambda **_: labels[0])
+    connection.typed_address = None if opened_for_it else "knx.miller.example"
+    item, bus = _run(plugin)
+    labels[0], connection.typed_address = label, "knx.miller.example"
+    bus.set_exception(RuntimeError("No answer"))
+    connection.typed_address = None
+    # The panel still shows it.
+    assert item.connection == label
+    report = plugin.operations.problem_report(item)
+    assert _query(report.url).get("connection") == shown
+    assert "miller" not in report.url
+
+
 def test_the_report_keeps_the_device_as_it_was_when_it_failed(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

@@ -354,6 +354,9 @@ class ConnectionService(ConnectionStateMonitor):
         self.interface_max_apdu_length: int | None = None
         # Display name of the connected interface.
         self.interface_name: str | None = None
+        # The address the user typed, when it stands in for the name of an interface that does
+        # not report one. It can be a private host name.
+        self.typed_address: str | None = None
         # The individual address of the interface the connection runs through.
         self.interface_address: str | None = None
         self._reopen: Callable[[], None] | None = None
@@ -965,6 +968,7 @@ class ConnectionService(ConnectionStateMonitor):
             self.local_device = None
             self.interface_max_apdu_length = None
             self.interface_name = None
+            self.typed_address = None
             self.interface_address = None
             self.link_info = None
 

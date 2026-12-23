@@ -53,15 +53,19 @@ def without_names(text: str, names: Iterable[str]) -> str:
     return re.sub(rf"(?<!{_WORD})(?:{words})(?!{_WORD})", NAME_REMOVED, text)
 
 
-def _connection(label: str, names: Iterable[str]) -> str:
-    """The connection's ``label`` (its address and the interface's name) without a name the user
-    gave: a full download writes the device's name, cut to what fits, into an IP interface."""
+def _connection(item: QueueItem, names: Iterable[str]) -> str:
+    """The connection of ``item`` (its address and the interface's name) without a name the user
+    gave: a full download writes the device's name, cut to what fits, into an IP interface. The
+    address the user typed, shown for an interface without a name, is left out."""
     from xknxeditor.download.ip_config import friendly_name
 
     names = tuple(names)
+    label = item.connection or ""
     start = re.match(r"\d+\.\d+\.\d+(?: |$)", label)
     address = start[0] if start else ""
     interface = label[len(address) :]
+    if interface == item.typed_address:
+        return address.strip()
     stored = {friendly_name(n).rstrip(b"\0").decode("latin-1").strip() for n in names}
     # A longer name with a private one in it is one the user gave too, e.g. before renaming it.
     if interface and (
@@ -86,7 +90,7 @@ def report_fields(
     fields = {
         "what-happened": what,
         "devices": devices,
-        "connection": _connection(item.connection or "", names),
+        "connection": _connection(item, names),
     }
     return {field: text for field, text in fields.items() if text}
 

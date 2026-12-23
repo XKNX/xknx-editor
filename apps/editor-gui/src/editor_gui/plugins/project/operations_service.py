@@ -171,9 +171,7 @@ class OperationsService:
             refused=api.tell_refused,
             running_script=lambda node: self.running_script(node),
             submit=api.main_thread.submit if api.main_thread is not None else None,
-            connection=lambda item: api.connection.connection_label(
-                with_address=item.script is None
-            ),
+            connection=self._connection_label,
             on_finished=self._on_operation_finished,
             describe_error=self._describe_program_error,
             error_text=self.program_error_text,
@@ -189,6 +187,12 @@ class OperationsService:
         api.queue_program = self.enqueue_program
         api.queue_action = self.enqueue_action
         api.cancel_operation = self.cancel
+
+    def _connection_label(self, item: QueueItem) -> str | None:
+        """The connection ``item`` runs on; the item keeps whether the user typed its name."""
+        connection = self._api.connection
+        item.typed_address = connection.typed_address
+        return connection.connection_label(with_address=item.script is None)
 
     def problem_report(self, item: QueueItem) -> ProblemReport:
         """The failed ``item`` as a bug report: the link to the filled in form and its log."""

@@ -198,6 +198,8 @@ class QueueItem:
     # What a bug report says about the failed operation, as it was when it failed: the device can
     # be changed or deleted and the project closed before the user reports it.
     report_fields: dict[str, str] | None = field(default=None, repr=False)
+    # The part of ``connection`` that is an address the user typed; a bug report leaves it out.
+    typed_address: str | None = field(default=None, repr=False)
     # The names a bug report leaves out, as they were when the operation started; dropped at its
     # end.
     private_names: Sequence[str] = field(default=(), repr=False)

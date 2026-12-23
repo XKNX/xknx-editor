@@ -1649,12 +1649,18 @@ class ConnectionPlugin:
                         length=interface_apdu,
                     )
             self._api.connection.interface_max_apdu_length = interface_apdu
+            typed_address = (
+                self._connection_target
+                if usb is None and self._gateway_info is None
+                else None
+            )
+            self._api.connection.typed_address = typed_address
             self._api.connection.interface_name = (
                 self._gateway_info.name
                 if self._gateway_info
                 else usb.name
                 if usb is not None
-                else self._connection_target
+                else typed_address
             )
             # Before the connection is offered: an operation then finds only the own device.
             self._api.connection.local_device = (
