@@ -2438,7 +2438,9 @@ class ProjectPlugin:
         out-of-range values and collisions (against moving and stationary addresses alike), and
         nothing is written if any conflict is found. Com-object links are preserved because the
         project renumbers via its change-address command. Moves are applied in the order that
-        frees each target before it is used, so no intermediate write clashes."""
+        frees each target before it is used, so no intermediate write clashes. When a linked
+        device cannot take the Security of the group an address would be in, none is moved."""
+        from xknxeditor.proj import GroupAddressSecurityError
         from xknxeditor.proj.core.addressing import format_ga
 
         gas = self._api.project.group_addresses
@@ -2479,7 +2481,11 @@ class ProjectPlugin:
         changed = 0
         for ga in movers:
             address = format_ga(targets[ga.id], style)
-            if not self._api.project.set_group_address_address(ga.id, address):
+            try:
+                moved = self._api.project.set_group_address_address(ga.id, address)
+            except GroupAddressSecurityError as exc:
+                raise _BulkEditFailed(str(exc)) from exc
+            if not moved:
                 raise _BulkEditFailed(f"could not assign group address {address}")
             changed += 1
         self._api.log.info(

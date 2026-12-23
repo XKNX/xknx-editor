@@ -4824,10 +4824,11 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         from project_list_group_ranges). It keeps its number within the group when that is free
         there (in the Free style its address, when the range spans it), else it gets the lowest
         free one; its links move with it and, when its address changes, the linked devices
-        need a download of their group communication. Identify the group address by
-        ``group_address_id`` OR ``group_address`` (a printed address like "10/1/2"). Undoable
-        with project_undo. Returns the fields project_list_group_addresses lists, with the new
-        address."""
+        need a download of their group communication. Refused, naming the device, when the
+        Security forced there (see project_set_group_range_security) does not allow its links.
+        Identify the group address by ``group_address_id`` OR ``group_address`` (a printed
+        address like "10/1/2"). Undoable with project_undo. Returns the fields
+        project_list_group_addresses lists, with the new address."""
         require_project(ctx)
 
         def _move() -> dict[str, Any]:
@@ -4852,8 +4853,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         free one. Free style: a range into the range ``parent_id``, or to the top without it;
         it keeps its addresses when they fit there (within the new parent, beside its ranges),
         else it goes to the next place it fits. Its group addresses change with it and the
-        linked devices need a download of their group communication. Undoable with
-        project_undo. Returns the moved group as project_list_group_ranges lists it."""
+        linked devices need a download of their group communication. Refused, naming the
+        device, when the Security forced there (see project_set_group_range_security) does not
+        allow a link below it. Undoable with project_undo. Returns the moved group as
+        project_list_group_ranges lists it."""
         require_project(ctx)
 
         def _move() -> dict[str, Any]:
