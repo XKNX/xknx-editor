@@ -184,6 +184,18 @@ msgstr "Los telegramas no se han exportado. ¿Borrarlos de todos modos?"
 msgid "The telegrams have not been exported. Loading a recording replaces them and stops the recording. Continue?"
 msgstr "Los telegramas no se han exportado. Cargar una grabación los reemplaza y detiene la grabación. ¿Continuar?"
 
+msgid "The telegrams saved for this project are removed too. Clear them anyway?"
+msgstr "También se eliminan los telegramas guardados para este proyecto. ¿Borrarlos de todos modos?"
+
+msgid "Loading a recording replaces the telegrams, also those saved for this project, and stops the recording. Continue?"
+msgstr "Cargar una grabación reemplaza los telegramas, también los guardados para este proyecto, y detiene la grabación. ¿Continuar?"
+
+msgid "The saved telegrams of the Group Monitor could not be read. Their file was kept as {path}."
+msgstr "No se pudieron leer los telegramas guardados del monitor de grupos. Su archivo se ha conservado como {path}."
+
+msgid "Not sent: Block Bus Writes is on (Settings > Connection)"
+msgstr "No enviado: «Bloquear Escrituras en el Bus» está activado (Ajustes > Conexión)"
+
 msgid "Loading a recording replaces the telegrams and stops the recording. Continue?"
 msgstr "Cargar una grabación reemplaza los telegramas y detiene la grabación. ¿Continuar?"
 

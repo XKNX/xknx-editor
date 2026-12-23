@@ -30,6 +30,8 @@ class ReplayPlan:
     # Why the replay did not start ("" when it did or had nothing to send), e.g. a telegram to a
     # protected group address among them.
     refused: str = ""
+    # It did not start because Block Bus Writes is on.
+    blocked: bool = False
 
 
 def build_plan(records: Iterable[MonitorRecord]) -> ReplayPlan:
@@ -60,14 +62,15 @@ def build_plan(records: Iterable[MonitorRecord]) -> ReplayPlan:
 
 
 class Replayer:
-    """Sends a plan's frames at their offsets until done or cancelled.
+    """Sends a plan's frames at their offsets until done or cancelled. ``send`` returns ``False``
+    for a frame that was not sent, which does not count.
 
     ``clock`` and ``wait`` can be replaced for tests; ``wait(seconds)`` returns ``True`` when
     the replay was cancelled while waiting."""
 
     def __init__(
         self,
-        send: Callable[[bytes], object],
+        send: Callable[[bytes], bool | None],
         clock: Callable[[], float] = time.monotonic,
         wait: Callable[[float], bool] | None = None,
     ) -> None:
@@ -97,6 +100,6 @@ class Replayer:
                 break
             if self._cancel.is_set():
                 break
-            self._send(item.raw)
-            self.sent += 1
+            if self._send(item.raw) is not False:
+                self.sent += 1
         return self.sent

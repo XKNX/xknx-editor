@@ -182,6 +182,18 @@ msgstr "テレグラムはエクスポートされていません。それでも
 msgid "The telegrams have not been exported. Loading a recording replaces them and stops the recording. Continue?"
 msgstr "テレグラムはエクスポートされていません。記録を読み込むとテレグラムが置き換えられ、記録が停止します。続行しますか？"
 
+msgid "The telegrams saved for this project are removed too. Clear them anyway?"
+msgstr "このプロジェクト用に保存されたテレグラムも削除されます。それでも削除しますか？"
+
+msgid "Loading a recording replaces the telegrams, also those saved for this project, and stops the recording. Continue?"
+msgstr "記録を読み込むと、このプロジェクト用に保存されたものも含めてテレグラムが置き換えられ、記録が停止します。続行しますか？"
+
+msgid "The saved telegrams of the Group Monitor could not be read. Their file was kept as {path}."
+msgstr "グループ・モニターの保存されたテレグラムを読み取れませんでした。ファイルは {path} として保存されました。"
+
+msgid "Not sent: Block Bus Writes is on (Settings > Connection)"
+msgstr "送信されませんでした: 「バスへの書き込みをブロック」がオンです（設定 > 接続）"
+
 msgid "Loading a recording replaces the telegrams and stops the recording. Continue?"
 msgstr "記録を読み込むとテレグラムが置き換えられ、記録が停止します。続行しますか？"
 

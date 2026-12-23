@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<CommunicationLog xmlns="http://knx.org/xml/telegrams/01">
+  <Telegram Timestamp="1970-01-01T00:00:00Z" Service="L_Data.ind" FrameFormat="CommonEmi" RawData="2900BCE011050A03010081" />
+</CommunicationLog>
