@@ -1560,6 +1560,24 @@ msgstr "开始：{time}"
 msgid "End: {time}"
 msgstr "结束：{time}"
 
+msgid "Report Problem…"
+msgstr "报告问题…"
+
+msgid "Report Problem"
+msgstr "报告问题"
+
+msgid "The log of this operation is on the clipboard. Paste it into the \"Log\" field of the bug report form."
+msgstr "此操作的日志已在剪贴板中。请将其粘贴到错误报告表单的“Log”字段。"
+
+msgid "The log has no entries for this operation. Nothing was copied."
+msgstr "日志中没有此操作的条目。未复制任何内容。"
+
+msgid "The report will be public. Check it and the log for private details first. Nothing is sent automatically."
+msgstr "报告将是公开的。请先检查报告和日志中是否包含私人信息。不会自动发送任何内容。"
+
+msgid "Open Bug Report Form"
+msgstr "打开错误报告表单"
+
 msgid "The product data of this device is missing - its application program is not in the catalog. Import its product to edit the device."
 msgstr "此设备的产品数据缺失，其应用程序不在产品目录中。请导入其产品以编辑该设备。"
 

@@ -25,7 +25,14 @@ def _setup() -> tuple[OperationsService, Mock, Mock]:
     device = SimpleNamespace(
         node_id=7, name="Dimmer", individual_address="1.1.7", app=None
     )
-    project = Mock(io_lock=None, download_generation=1, devices=[device])
+    project = Mock(
+        io_lock=None,
+        download_generation=1,
+        devices=[device],
+        path=None,
+        working_path=None,
+    )
+    project.get_project_metadata.return_value = None
     project.find_device_by_node_id.return_value = device
     project.download_parts.return_value = PartialDownload(DownloadScope.FULL)
     connection = Mock()

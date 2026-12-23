@@ -897,6 +897,24 @@ msgstr "Začiatok: {time}"
 msgid "End: {time}"
 msgstr "Koniec: {time}"
 
+msgid "Report Problem…"
+msgstr "Nahlásiť problém…"
+
+msgid "Report Problem"
+msgstr "Nahlásiť problém"
+
+msgid "The log of this operation is on the clipboard. Paste it into the \"Log\" field of the bug report form."
+msgstr "Denník tejto operácie je v schránke. Vložte ho do poľa „Log“ vo formulári hlásenia chyby."
+
+msgid "The log has no entries for this operation. Nothing was copied."
+msgstr "Denník nemá pre túto operáciu žiadne záznamy. Nič sa neskopírovalo."
+
+msgid "The report will be public. Check it and the log for private details first. Nothing is sent automatically."
+msgstr "Hlásenie bude verejné. Najprv skontrolujte, či hlásenie ani denník neobsahujú súkromné údaje. Nič sa neodosiela automaticky."
+
+msgid "Open Bug Report Form"
+msgstr "Otvoriť formulár hlásenia chyby"
+
 msgid "The product data of this device is missing - its application program is not in the catalog. Import its product to edit the device."
 msgstr "Chýbajú produktové údaje tohto zariadenia – jeho aplikačný program nie je v katalógu. Na úpravu zariadenia importujte jeho produkt."
 

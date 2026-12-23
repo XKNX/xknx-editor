@@ -24,6 +24,7 @@ from editor_gui.device_info import (
 from editor_gui.dpt_formats import cached_master_formats, cached_master_names
 from editor_gui.languages import product_language
 from editor_gui.memory_read import MemoryReadResult
+from editor_gui.os_open import open_url
 from editor_gui.plugins.base import Logger, PanelDefinition, PluginAPI
 from editor_gui.plugins.connection.strings import S as CONNECTION_S
 from editor_gui.plugins.project.button_runner import ButtonOutcome, ButtonRunner
@@ -93,6 +94,7 @@ from editor_gui.plugins.project.ui.mdt_dca import MdtDcaPanel
 from editor_gui.plugins.project.ui.memory_preview import MemoryPreviewWindow
 from editor_gui.plugins.project.ui.paste_special import PasteSpecialDialog
 from editor_gui.plugins.project.ui.preflight_result import PreflightResultWindow
+from editor_gui.plugins.project.ui.problem_report import ProblemReportDialog
 from editor_gui.plugins.project.ui.program_queue import (
     ProgramQueuePanel,
 )
@@ -245,7 +247,9 @@ class ProjectPlugin:
             on_cancel_all=self.operations.program_queue.cancel_all,
             on_clear_history=self.operations.program_queue.clear_history,
             get_bus_operation=self.operations.unqueued_bus_operation,
+            on_report=self._report_problem,
         )
+        self._problem_report_dialog = ProblemReportDialog(self._open_bug_report)
 
         self._memory_preview = MemoryPreviewWindow(
             get_devices=lambda: api.project.devices,
@@ -3557,6 +3561,20 @@ class ProjectPlugin:
     def show_context_help(self, shown: bool) -> None:
         self._configure_panel.show_help = shown
 
+    def _report_problem(self, item: QueueItem) -> None:
+        self._problem_report_dialog.open(self.operations.problem_report(item))
+
+    def _open_bug_report(self, url: str) -> None:
+        error = "no browser"
+        try:
+            if open_url(url):
+                return
+        except Exception as e:
+            error = str(e)
+        self._api.log.error(
+            "could not open the bug report form", plugin="project", url=url, error=error
+        )
+
     def reset_layout(self) -> None:
         """Sizes the user dragged in the panels back to their defaults (Restore Default Layout)."""
         self._configure_panel.reset_help_height()
@@ -3572,6 +3590,7 @@ class ProjectPlugin:
             self._object_group_value.cancel()
         self._group_addresses_panel.render_import()
         self._read_device_dialog.render()
+        self._problem_report_dialog.render()
         self._certificate_dialog.render()
         self._secure_commissioning_dialog.render()
         self._object_group_value.render()

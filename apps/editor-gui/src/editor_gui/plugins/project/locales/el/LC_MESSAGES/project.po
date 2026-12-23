@@ -1563,6 +1563,24 @@ msgstr "Έναρξη: {time}"
 msgid "End: {time}"
 msgstr "Λήξη: {time}"
 
+msgid "Report Problem…"
+msgstr "Αναφορά προβλήματος…"
+
+msgid "Report Problem"
+msgstr "Αναφορά προβλήματος"
+
+msgid "The log of this operation is on the clipboard. Paste it into the \"Log\" field of the bug report form."
+msgstr "Η καταγραφή αυτής της λειτουργίας είναι στο πρόχειρο. Επικολλήστε την στο πεδίο «Log» της φόρμας αναφοράς σφάλματος."
+
+msgid "The log has no entries for this operation. Nothing was copied."
+msgstr "Η καταγραφή δεν έχει εγγραφές για αυτή τη λειτουργία. Δεν αντιγράφηκε τίποτα."
+
+msgid "The report will be public. Check it and the log for private details first. Nothing is sent automatically."
+msgstr "Η αναφορά θα είναι δημόσια. Ελέγξτε πρώτα την αναφορά και την καταγραφή για προσωπικά στοιχεία. Τίποτα δεν αποστέλλεται αυτόματα."
+
+msgid "Open Bug Report Form"
+msgstr "Άνοιγμα φόρμας αναφοράς σφάλματος"
+
 msgid "The product data of this device is missing - its application program is not in the catalog. Import its product to edit the device."
 msgstr "Τα δεδομένα προϊόντος αυτής της συσκευής λείπουν - το πρόγραμμα εφαρμογής της δεν υπάρχει στον κατάλογο. Εισαγάγετε το προϊόν της για να επεξεργαστείτε τη συσκευή."
 

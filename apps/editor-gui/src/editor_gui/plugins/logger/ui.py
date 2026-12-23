@@ -5,7 +5,7 @@ from collections.abc import Callable
 from imgui_bundle import imgui
 
 from editor_gui.local_time import WIDEST, time_text
-from editor_gui.plugins.logger.service import LogRecord
+from editor_gui.plugins.logger.service import LogRecord, log_text
 from editor_gui.plugins.logger.strings import S
 from editor_gui.theme import status_color
 from editor_gui.widgets.combo import combo
@@ -148,15 +148,7 @@ class LogPanel:
         ]
 
     def _record_as_text(self, record: LogRecord) -> str:
-        line = (
-            f"{record.timestamp_str} {record.level.upper()} "
-            f"[{record.plugin}] {record.event}"
-        )
-        if record.payload:
-            line += "  " + "  ".join(f"{k}={v}" for k, v in record.payload.items())
-        if record.traceback:
-            line += "\n" + record.traceback
-        return line
+        return record.as_text()
 
     def _render_toolbar(self) -> None:
         records = self._get_records()
@@ -195,11 +187,7 @@ class LogPanel:
         # Copy the COMPLETE log (all records, ignoring the current filter) so nothing is lost.
         # Both off while there is nothing to copy or clear.
         if icon_button(ICON_COPY, "copy_log", S.COPY_LOG, enabled=bool(records)):
-            text = "\n".join(self._record_as_text(r) for r in records)
-            # Strip control chars (esp. NUL, which some payloads like a gateway name carry): a NUL
-            # terminates the C string in set_clipboard_text and would truncate the whole copy.
-            text = "".join(c for c in text if c in "\n\t" or c.isprintable())
-            imgui.set_clipboard_text(text)
+            imgui.set_clipboard_text(log_text(records))
         same_line_if_fits(icon_button_width(ICON_CLEAR))
         if icon_button(ICON_CLEAR, "clear_log", S.BTN_CLEAR, enabled=bool(records)):
             self._on_clear()

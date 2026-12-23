@@ -1563,6 +1563,24 @@ msgstr "Начало: {time}"
 msgid "End: {time}"
 msgstr "Конец: {time}"
 
+msgid "Report Problem…"
+msgstr "Сообщить о проблеме…"
+
+msgid "Report Problem"
+msgstr "Сообщить о проблеме"
+
+msgid "The log of this operation is on the clipboard. Paste it into the \"Log\" field of the bug report form."
+msgstr "Журнал этой операции находится в буфере обмена. Вставьте его в поле «Log» формы отчёта об ошибке."
+
+msgid "The log has no entries for this operation. Nothing was copied."
+msgstr "В журнале нет записей об этой операции. Ничего не скопировано."
+
+msgid "The report will be public. Check it and the log for private details first. Nothing is sent automatically."
+msgstr "Отчёт будет общедоступным. Сначала проверьте, нет ли в нём и в журнале личных данных. Ничего не отправляется автоматически."
+
+msgid "Open Bug Report Form"
+msgstr "Открыть форму отчёта"
+
 msgid "The product data of this device is missing - its application program is not in the catalog. Import its product to edit the device."
 msgstr "Отсутствуют данные продукта этого устройства — его прикладной программы нет в каталоге. Импортируйте его продукт, чтобы редактировать устройство."
 

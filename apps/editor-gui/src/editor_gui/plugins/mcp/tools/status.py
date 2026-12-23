@@ -11,15 +11,37 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, Any
 
+from fastmcp.exceptions import ToolError
+
 from editor_gui.plugins.mcp.context import McpContext, make_tool
 from editor_gui.plugins.mcp.tools.network import capture_state
 
 if TYPE_CHECKING:
     from fastmcp import FastMCP
 
+    from editor_gui.plugins.project.problem_report import ProblemReport
+
 
 def register(mcp: FastMCP, ctx: McpContext) -> None:
     tool = make_tool(mcp, ctx)
+
+    def _problem_report(ended_at: str) -> ProblemReport:
+        from editor_gui.plugins.project.program_queue import OperationState
+
+        operations = ctx.api.operations
+        if operations is None:
+            raise ToolError("the Operations panel is not available here")
+        for item in operations.program_queue.history:
+            if (
+                item.state is OperationState.FAILED
+                and item.ended_at is not None
+                and item.ended_at.isoformat() == ended_at
+            ):
+                return operations.problem_report(item)
+        raise ToolError(
+            f"no failed operation ended at {ended_at!r}: pass the ended_at of a failed entry "
+            "in the history of connection_operations"
+        )
 
     @tool("read")
     def status() -> dict[str, Any]:
@@ -89,7 +111,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         }
 
     @tool("read")
-    def feedback_links() -> dict[str, Any]:
+    def feedback_links(failed_operation_ended_at: str | None = None) -> dict[str, Any]:
         """Links to report a problem with XKNX Editor or to suggest a feature, as its Help menu
         opens them.
 
@@ -99,15 +121,31 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         window, interface language, Python and xknx versions) filled in; the reporter still picks
         the installation and the area in the form's drop-downs. ``feature_request_url`` opens the
         feature request form with the version filled in; ``issues_url`` lists the existing issues
-        (search them first). Nothing is sent: hand the link to the user."""
+        (search them first). Nothing is sent: hand the link to the user.
+
+        To report a failed operation, as "Report Problem…" in the Operations panel does, pass
+        ``failed_operation_ended_at``: the ``ended_at`` of a failed entry in the history of
+        connection_operations. ``bug_report_url`` then also has the operation with its error
+        message, the device's product (manufacturer, name, order number, application ID) and the
+        bus connection filled in, as far as they are known, and the result has ``log``: the log
+        lines from the operation's start to its end ("" when the log has none), for the form's
+        Log field. The project's and the device's name are left out of the link, but the log can
+        contain them. The report will be public: tell the user to check both for private details
+        first."""
         from editor_gui import __version__, feedback
 
+        report = (
+            None
+            if failed_operation_ended_at is None
+            else ctx.run_on_ui(lambda: _problem_report(failed_operation_ended_at))
+        )
         return {
-            "bug_report_url": feedback.bug_report_url(),
+            "bug_report_url": report.url if report else feedback.bug_report_url(),
             "feature_request_url": feedback.feature_request_url(),
             "issues_url": feedback.ISSUES_URL,
             "version": __version__,
             "installation": feedback.installation(),
             "operating_system": feedback.operating_system(),
             "environment": feedback.environment(),
+            **({"log": report.log} if report else {}),
         }

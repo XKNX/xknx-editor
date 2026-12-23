@@ -1563,6 +1563,24 @@ msgstr "Fillimi: {time}"
 msgid "End: {time}"
 msgstr "Mbarimi: {time}"
 
+msgid "Report Problem…"
+msgstr "Raporto problemin…"
+
+msgid "Report Problem"
+msgstr "Raporto problemin"
+
+msgid "The log of this operation is on the clipboard. Paste it into the \"Log\" field of the bug report form."
+msgstr "Regjistri i këtij veprimi është në kujtesën e fragmenteve. Ngjiteni në fushën \"Log\" të formularit të raportimit të gabimit."
+
+msgid "The log has no entries for this operation. Nothing was copied."
+msgstr "Regjistri nuk ka hyrje për këtë veprim. Nuk u kopjua asgjë."
+
+msgid "The report will be public. Check it and the log for private details first. Nothing is sent automatically."
+msgstr "Raporti do të jetë publik. Kontrolloni më parë nëse raporti dhe regjistri përmbajnë të dhëna private. Asgjë nuk dërgohet automatikisht."
+
+msgid "Open Bug Report Form"
+msgstr "Hap formularin e raportimit"
+
 msgid "The product data of this device is missing - its application program is not in the catalog. Import its product to edit the device."
 msgstr "Mungojnë të dhënat e produktit të kësaj pajisjeje - programi i saj aplikativ nuk është në katalog. Importoni produktin e saj për ta ndryshuar pajisjen."
 

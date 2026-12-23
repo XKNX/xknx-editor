@@ -6436,6 +6436,34 @@ class ProjectStrings:
         return _("End: {time}")
 
     @property
+    def PROBLEM_REPORT(self) -> str:
+        return _("Report Problem…")
+
+    @property
+    def PROBLEM_REPORT_TITLE(self) -> str:
+        return _("Report Problem")
+
+    @property
+    def PROBLEM_REPORT_LOG_COPIED(self) -> str:
+        return _(
+            'The log of this operation is on the clipboard. Paste it into the "Log" field of the bug report form.'
+        )
+
+    @property
+    def PROBLEM_REPORT_NO_LOG(self) -> str:
+        return _("The log has no entries for this operation. Nothing was copied.")
+
+    @property
+    def PROBLEM_REPORT_PUBLIC(self) -> str:
+        return _(
+            "The report will be public. Check it and the log for private details first. Nothing is sent automatically."
+        )
+
+    @property
+    def PROBLEM_REPORT_OPEN(self) -> str:
+        return _("Open Bug Report Form")
+
+    @property
     def DEVICE_PRODUCT_DATA_MISSING(self) -> str:
         return _(
             "The product data of this device is missing - its application program is not in the catalog. Import its product to edit the device."
