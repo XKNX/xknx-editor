@@ -799,9 +799,12 @@ class OperationsService:
 
     def _on_operation_finished(self, item: QueueItem, result: Any) -> None:
         from editor_gui.device_info import DeviceInfo
+        from xknxeditor.download.download import DownloadResult
         from xknxeditor.download.master_reset import MasterResetResult
 
-        if isinstance(result, MasterResetResult) and not result.confirmed:
+        if (isinstance(result, MasterResetResult) and not result.confirmed) or (
+            isinstance(result, DownloadResult) and result.reset_unconfirmed
+        ):
             item.unconfirmed = True
             item.message = S.RESET_NOT_CONFIRMED
             return

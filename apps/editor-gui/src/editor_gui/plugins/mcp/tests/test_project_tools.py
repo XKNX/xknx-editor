@@ -138,6 +138,23 @@ async def test_replace_says_why_nothing_was_changed(tmp_path: Path) -> None:
         assert project.history() == before
 
 
+async def test_the_newest_device_can_be_replaced(tmp_path: Path) -> None:
+    mcp, project = _server(tmp_path)
+    async with Client(mcp) as client:
+        await _data(client, "project_new", path=str(tmp_path / "p.xknx"))
+        template = await _device(client, "1.1.20")
+        newest = await _device(client, "1.1.10")
+        result = await _data(
+            client,
+            "project_replace_device",
+            node_id=newest,
+            template_node_id=template,
+        )
+        assert result == {"replaced": True, "mapped": 0, "errors": []}
+        assert project.find_device_by_node_id(newest) is None
+        assert {d.individual_address for d in project.devices} == {"1.1.10", "1.1.20"}
+
+
 async def test_change_application_returns_what_was_removed(tmp_path: Path) -> None:
     mcp, project = _server(tmp_path)
     async with Client(mcp) as client:

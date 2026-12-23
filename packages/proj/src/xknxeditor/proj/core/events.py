@@ -706,6 +706,60 @@ class AddDevice(Event):
         return cls(**data)
 
 
+def _snapshot_com_object(co: ComObject) -> dict[str, Any]:
+    """Everything set on a group object and its links, for :func:`_restore_com_object`."""
+    snap: dict[str, Any] = {
+        "id": co.id,
+        "ref_id": co.ref_id,
+        "instance_ref_id": co.instance_ref_id,
+        "channel_id": co.channel_id,
+        "links": [
+            [link.id, link.group_address_id, link.is_sending] for link in co.links
+        ],
+        "text_override": co.text_override,
+        "function_text_override": co.function_text_override,
+        "description_override": co.description_override,
+        "priority": co.priority,
+        "datapoint_type_override": co.datapoint_type_override,
+        "acknowledges": co.acknowledges,
+    }
+    for flag in COM_OBJECT_FLAGS:
+        snap[flag] = getattr(co, flag)
+        snap[f"{flag}_override"] = getattr(co, f"{flag}_override")
+    return snap
+
+
+def _restore_com_object(session: Session, device_id: int, snap: dict[str, Any]) -> None:
+    """Add a removed group object again as :func:`_snapshot_com_object` captured it. A step stored
+    by an older version may lack the fields read with ``get``."""
+    co = ComObject(
+        device_id=device_id,
+        ref_id=snap["ref_id"],
+        instance_ref_id=snap.get("instance_ref_id", ""),
+        channel_id=snap["channel_id"],
+        text_override=snap.get("text_override"),
+        function_text_override=snap.get("function_text_override"),
+        description_override=snap.get("description_override"),
+        priority=snap.get("priority"),
+        datapoint_type_override=snap.get("datapoint_type_override"),
+        acknowledges=snap.get("acknowledges"),
+    )
+    co.id = snap["id"]
+    for flag in COM_OBJECT_FLAGS:
+        setattr(co, flag, snap[flag])
+        setattr(co, f"{flag}_override", snap.get(f"{flag}_override"))
+    session.add(co)
+    session.flush()
+    for link_id, group_address_id, is_sending in snap["links"]:
+        link = ComObjectLink(
+            com_object_id=co.id,
+            group_address_id=group_address_id,
+            is_sending=is_sending,
+        )
+        link.id = link_id
+        session.add(link)
+
+
 @_register
 @dataclass
 class UpdateDeviceApplication(Event):
@@ -739,20 +793,14 @@ class UpdateDeviceApplication(Event):
     old_hardware2program_ref_id: str | None = None
     old_display: dict[str, str] | None = None
     renamed: list[list[str]] = field(default_factory=list[list[str]])
+    # [id, ref_id, value, customized_text, grant_use_by_customer] per row; a step stored by an
+    # older version has only the first three.
     deleted_params: list[list[Any]] = field(default_factory=list[list[Any]])
     deleted_com_objects: list[dict[str, Any]] = field(
         default_factory=list[dict[str, Any]]
     )
     old_loaded: list[Any] | None = None
 
-    _CO_FLAGS: ClassVar[tuple[str, ...]] = (
-        "read_flag",
-        "write_flag",
-        "communication_flag",
-        "transmit_flag",
-        "update_flag",
-        "read_on_init_flag",
-    )
     _DISPLAY_COLS: ClassVar[tuple[str, ...]] = (
         "order_number",
         "hardware_name",
@@ -773,23 +821,6 @@ class UpdateDeviceApplication(Event):
         if candidate in valid:
             return candidate
         return valid_unpadded.get(unpadded_id(candidate))
-
-    def _snapshot_co(self, co: ComObject) -> dict[str, Any]:
-        snap: dict[str, Any] = {
-            "id": co.id,
-            "ref_id": co.ref_id,
-            "instance_ref_id": co.instance_ref_id,
-            "channel_id": co.channel_id,
-            "links": [
-                [link.id, link.group_address_id, link.is_sending] for link in co.links
-            ],
-            "text_override": co.text_override,
-            "function_text_override": co.function_text_override,
-            "description_override": co.description_override,
-        }
-        for flag in self._CO_FLAGS:
-            snap[flag] = getattr(co, flag)
-        return snap
 
     def apply(self, session: Session) -> None:
         device = session.get(Device, self.device_id)
@@ -835,7 +866,15 @@ class UpdateDeviceApplication(Event):
             if new_ref in kept:
                 new_ref = None
             if new_ref is None:
-                self.deleted_params.append([param.id, param.ref_id, param.value])
+                self.deleted_params.append(
+                    [
+                        param.id,
+                        param.ref_id,
+                        param.value,
+                        param.customized_text,
+                        param.grant_use_by_customer,
+                    ]
+                )
                 session.delete(param)
                 continue
             kept.add(new_ref)
@@ -846,7 +885,7 @@ class UpdateDeviceApplication(Event):
         for co in list(device.com_objects):
             new_ref = self._remap(co.ref_id, valid, {})
             if new_ref is None:
-                self.deleted_com_objects.append(self._snapshot_co(co))
+                self.deleted_com_objects.append(_snapshot_com_object(co))
                 session.delete(co)
                 continue
             # ETS4 can store a fully app-prefixed instance_ref_id; re-prefix it to the new
@@ -892,34 +931,20 @@ class UpdateDeviceApplication(Event):
             else:
                 co.ref_id = old_ref
 
-        for pid, ref_id, value in self.deleted_params:
-            param = Parameter(device_id=self.device_id, ref_id=ref_id, value=value)
+        for pid, ref_id, value, *later in self.deleted_params:
+            customized_text, grant_use_by_customer = later or (None, None)
+            param = Parameter(
+                device_id=self.device_id,
+                ref_id=ref_id,
+                value=value,
+                customized_text=customized_text,
+                grant_use_by_customer=grant_use_by_customer,
+            )
             param.id = pid
             session.add(param)
 
         for snap in self.deleted_com_objects:
-            co = ComObject(
-                device_id=self.device_id,
-                ref_id=snap["ref_id"],
-                instance_ref_id=snap.get("instance_ref_id", ""),
-                channel_id=snap["channel_id"],
-                text_override=snap.get("text_override"),
-                function_text_override=snap.get("function_text_override"),
-                description_override=snap.get("description_override"),
-            )
-            co.id = snap["id"]
-            for flag in self._CO_FLAGS:
-                setattr(co, flag, snap[flag])
-            session.add(co)
-            session.flush()
-            for lid, ga_id, is_sending in snap["links"]:
-                link = ComObjectLink(
-                    com_object_id=co.id,
-                    group_address_id=ga_id,
-                    is_sending=is_sending,
-                )
-                link.id = lid
-                session.add(link)
+            _restore_com_object(session, self.device_id, snap)
         session.flush()
         session.expire(device, ["parameters", "com_objects"])
 
@@ -1201,27 +1226,6 @@ class SyncDeviceComObjects(Event):
     removed: list[dict[str, Any]] = field(default_factory=list[dict[str, Any]])
     cleared: dict[str, Any] = field(default_factory=dict[str, Any])
 
-    def _snapshot_co(self, co: ComObject) -> dict[str, Any]:
-        snap: dict[str, Any] = {
-            "id": co.id,
-            "ref_id": co.ref_id,
-            "instance_ref_id": co.instance_ref_id,
-            "channel_id": co.channel_id,
-            "links": [
-                [link.id, link.group_address_id, link.is_sending] for link in co.links
-            ],
-            "text_override": co.text_override,
-            "function_text_override": co.function_text_override,
-            "description_override": co.description_override,
-            "priority": co.priority,
-            "datapoint_type_override": co.datapoint_type_override,
-            "acknowledges": co.acknowledges,
-        }
-        for flag in COM_OBJECT_FLAGS:
-            snap[flag] = getattr(co, flag)
-            snap[f"{flag}_override"] = getattr(co, f"{flag}_override")
-        return snap
-
     def apply(self, session: Session) -> None:
         device = session.get(Device, self.device_id)
         if device is None:
@@ -1249,7 +1253,7 @@ class SyncDeviceComObjects(Event):
         self.cleared = mark_not_loaded(session, affected)
         self.removed = []
         for co in gone:
-            self.removed.append(self._snapshot_co(co))
+            self.removed.append(_snapshot_com_object(co))
             session.delete(co)
         session.flush()
 
@@ -1278,38 +1282,32 @@ class SyncDeviceComObjects(Event):
                 session.delete(co)  # links cascade
         session.flush()
         for snap in self.removed:
-            co = ComObject(
-                device_id=self.device_id,
-                ref_id=snap["ref_id"],
-                instance_ref_id=snap.get("instance_ref_id", ""),
-                channel_id=snap["channel_id"],
-                text_override=snap.get("text_override"),
-                function_text_override=snap.get("function_text_override"),
-                description_override=snap.get("description_override"),
-                priority=snap.get("priority"),
-                datapoint_type_override=snap.get("datapoint_type_override"),
-                acknowledges=snap.get("acknowledges"),
-            )
-            co.id = snap["id"]
-            for flag in COM_OBJECT_FLAGS:
-                setattr(co, flag, snap[flag])
-                setattr(co, f"{flag}_override", snap.get(f"{flag}_override"))
-            session.add(co)
-            session.flush()
-            for lid, ga_id, is_sending in snap["links"]:
-                link = ComObjectLink(
-                    com_object_id=co.id,
-                    group_address_id=ga_id,
-                    is_sending=is_sending,
-                )
-                link.id = lid
-                session.add(link)
+            _restore_com_object(session, self.device_id, snap)
         session.flush()
         session.expire(device, ["com_objects"])
         restore_loaded(
             session,
             self.cleared,
             also=(self.device_id,) if self.added_ids or self.removed else (),
+        )
+
+    def changes_links(self, session: Session, *, undo: bool) -> bool:
+        """Whether applying (or undoing) the event now changes a link: it removes a linked
+        object or brings one back. An object it added can have a link too when it is undone, by
+        a change that is no undo step."""
+        if undo and any(snap["links"] for snap in self.removed):
+            return True
+        linked = session.query(ComObject.ref_id, ComObject.instance_ref_id).filter(
+            ComObject.links.any()
+        )
+        if undo:
+            linked = linked.filter(ComObject.id.in_(self.added_ids))
+            return linked.first() is not None
+        target_refs = {row[0] for row in self.target}
+        return any(
+            qualified_com_object_ref(ref_id, instance_ref_id, self.app_program_id)
+            not in target_refs
+            for ref_id, instance_ref_id in linked.filter_by(device_id=self.device_id)
         )
 
     def to_dict(self) -> dict[str, Any]:
@@ -1508,6 +1506,15 @@ class SetParameter(Event):
         return cls(**data)
 
 
+def _reread(session: Session) -> None:
+    """Between two events of a step: write what the one did, and let the next read the rows anew,
+    as after the commit between two steps. An event moves, adds and deletes rows by their key, so
+    a list loaded before (``segment.devices``) would still have a device that has left, and the
+    delete of the segment would take it along."""
+    session.flush()
+    session.expire_all()
+
+
 @_register
 @dataclass
 class CompositeEvent(Event):
@@ -1531,6 +1538,7 @@ class CompositeEvent(Event):
         with share_group_address_style(session):
             for event in self.events:
                 event.apply(session)
+                _reread(session)
 
     def revert(self, session: Session) -> None:
         for event in reversed(self.events):
@@ -1538,6 +1546,7 @@ class CompositeEvent(Event):
             # Here, not after the whole step: an event before it can bring back what was loaded
             # before it cleared that itself.
             restore_loaded(session, getattr(event, "cleared", None) or {})
+            _reread(session)
 
     def to_dict(self) -> dict[str, Any]:
         data: dict[str, Any] = {

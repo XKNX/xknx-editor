@@ -1320,6 +1320,18 @@ msgstr "Margó fent/balra (mm)"
 msgid "No .NET runtime found (install the .NET SDK, or run on Windows with ETS)."
 msgstr "Nem található .NET-futtatókörnyezet (telepítse a .NET SDK-t, vagy futtassa Windowson az ETS-sel)."
 
+msgid "Unfiltered"
+msgstr "Szűretlen"
+
+msgid "Comment formatted differently"
+msgstr "A megjegyzés formázása eltér"
+
+msgid "Security key differs"
+msgstr "A biztonsági kulcs eltér"
+
+msgid "Stored settings differ (not shown as a parameter or group object)"
+msgstr "A tárolt beállítások eltérnek (paraméterként vagy kommunikációs objektumként nem jelennek meg)"
+
 msgid "No differences in devices or group addresses."
 msgstr "Nincs eltérés a készülékekben és a csoportcímekben."
 
