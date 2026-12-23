@@ -61,6 +61,27 @@ def test_new_mirrored_uses_local_working(
     assert not home.exists()  # nothing written to the "share" until close
 
 
+@pytest.mark.parametrize("folder", ["net", "local"])
+@pytest.mark.parametrize(("given", "shown"), [(None, "My House"), ("Villa", "Villa")])
+def test_the_building_of_a_new_project_is_named_after_its_file(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    folder: str,
+    given: str | None,
+    shown: str,
+) -> None:
+    # Regression: on a network drive it was named after the local copy, a hash.
+    proj, _net = _setup(tmp_path, monkeypatch)
+    (tmp_path / "local").mkdir()
+    home = tmp_path / folder / "My House.xknx"
+    proj.new(home, building_name=given)
+    assert proj.mirroring_active is (folder == "net")
+    assert [space.name for space in proj.get_space_tree()] == [shown]
+    proj.close()
+    proj.open(home)
+    assert [space.name for space in proj.get_space_tree()] == [shown]
+
+
 def test_close_writes_back_to_home(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
