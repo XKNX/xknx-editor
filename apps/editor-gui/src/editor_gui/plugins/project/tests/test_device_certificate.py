@@ -3,17 +3,25 @@
 from __future__ import annotations
 
 import threading
+from collections.abc import Iterator
+from pathlib import Path
 from types import SimpleNamespace
 from typing import Any, cast
 
 import pytest
+from imgui_bundle import imgui
 
+from editor_gui.plugins.base import Logger
+from editor_gui.plugins.catalog.service import CatalogService
+from editor_gui.plugins.logger.service import LogService
 from editor_gui.plugins.project.service import ProjectService
 from editor_gui.plugins.project.strings import S
+from editor_gui.plugins.project.ui import device_certificate as ui
 from editor_gui.plugins.project.ui.device_certificate import (
     CertificateState,
     certificate_prompt,
 )
+from xknxeditor.proj.core.fdsk import Fdsk
 from xknxeditor.proj.core.service import DeviceKeys
 
 _SERIAL = bytes.fromhex("00fa12345678")
@@ -91,3 +99,56 @@ def test_certificate_state_is_read_once_per_revision() -> None:
     project._version += 1  # pyright: ignore[reportPrivateUsage]
     project.device_certificate_state(_DEVICE)
     assert reads == [7, 7]
+
+
+@pytest.fixture
+def project(tmp_path: Path) -> Iterator[ProjectService]:
+    service = ProjectService(CatalogService(tmp_path / "catalog.xknxcatalog"))
+    service.set_logger(Logger(LogService(), "project"))
+    service.new(tmp_path / "test.xknx")
+    service.set_project_password("test")
+    yield service
+    service.close()
+
+
+@pytest.fixture
+def context() -> Iterator[None]:
+    ctx = imgui.create_context()
+    io = imgui.get_io()
+    io.display_size = imgui.ImVec2(800, 600)
+    io.backend_flags |= imgui.BackendFlags_.renderer_has_textures
+    yield
+    imgui.destroy_context(ctx)
+
+
+def _frame(dialog: ui.DeviceCertificateDialog) -> None:
+    imgui.new_frame()
+    dialog.render()
+    imgui.end_frame()
+
+
+@pytest.mark.usefixtures("context")
+def test_refused_removal_keeps_the_certificate_visible(
+    project: ProjectService, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    project.add_device_certificate(Fdsk(_SERIAL, _KEY).label)
+    refused: list[str] = []
+    project.set_programming_guard(
+        lambda _: "busy", refused.append, certificate=lambda *_: "busy"
+    )
+    dialog = ui.DeviceCertificateDialog(
+        lambda _: None, project.remove_device_certificate
+    )
+    dialog.open("Switch", state=ui.CertificateState(_SERIAL, False))
+    prompts: list[str] = []
+    monkeypatch.setattr(imgui, "text_wrapped", prompts.append)
+    monkeypatch.setattr(
+        imgui, "button", lambda label: label == S.PROJECT_CERTIFICATES_REMOVE
+    )
+    monkeypatch.setattr(ui, "dialog_buttons", lambda *labels, **kwargs: 0)
+    _frame(dialog)
+    assert refused == ["busy"]
+    assert project.device_certificate_list() == [(_SERIAL, "")]
+    monkeypatch.setattr(imgui, "button", lambda label: False)
+    _frame(dialog)
+    assert S.DEVICE_CERTIFICATE_REPLACE in prompts
