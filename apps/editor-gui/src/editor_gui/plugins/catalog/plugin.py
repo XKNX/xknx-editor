@@ -82,7 +82,7 @@ class CatalogPlugin:
                 name="catalog",
                 label=S.PANEL_CATALOG,
                 dock="LeftSpace",
-                render=self._render,
+                render=self._panel.render,
             ),
         ]
 
@@ -94,13 +94,9 @@ class CatalogPlugin:
         self._api.project.refresh_catalog_resolution()
         return len(added)
 
-    def _render(self) -> None:
-        self._alternative.poll()
-        self._panel.render()
-
     def poll(self) -> None:
-        """Add what was downloaded for the project, every frame: also while the catalog is behind
-        another tab, where it is not drawn."""
+        """Import alternative products and add online downloads even when the tab is hidden."""
+        self._alternative.poll()
         self._panel.add_downloaded()
 
     def stop_alternative(self) -> None:
