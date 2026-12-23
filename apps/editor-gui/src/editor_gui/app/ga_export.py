@@ -1,0 +1,242 @@
+import threading
+from pathlib import Path
+
+from imgui_bundle import imgui
+from imgui_bundle import portable_file_dialogs as pfd
+from sqlalchemy.exc import SQLAlchemyError
+
+from editor_gui import file_dialogs
+from editor_gui.app._declared import Declared
+from editor_gui.settings import load_settings, save_settings
+from editor_gui.strings import S
+from editor_gui.widgets.checkbox import checkbox, radio_button
+from editor_gui.widgets.dialog import begin_dialog, dialog_buttons, end_dialog
+from xknxeditor.prod.errors import ImportCancelled
+from xknxeditor.proj import ProjectStorageError
+from xknxeditor.proj.core.ga_export import CSV_LAYOUTS, CSV_SEPARATORS, GaCsvExport
+
+
+class GaExportMixin(Declared):
+    def _import_group_addresses(self) -> None:
+        if self._can_launch_file_dialog():
+            self._project_plugin.import_group_addresses()
+
+    def _can_export_ga(self) -> bool:
+        """Whether the open project has group addresses to export (while it loads, its reads come
+        back empty: then it may)."""
+        service = self._project_service
+        return service.is_open and (service.loading or bool(service.group_addresses))
+
+    def _export_ga_export(self) -> None:
+        if not self._project_service.is_open or not self._can_launch_file_dialog():
+            return
+        self._ga_export_options_session = self._project_service.download_generation
+        # While a project loads its reads come back empty; then the export goes on as usual.
+        if (
+            not self._project_service.loading
+            and not self._project_service.group_addresses
+        ):
+            self._ga_export_empty_requested = True
+            return
+        saved = load_settings("app").get("ga_export", {})
+        options = {
+            "format": "xml",
+            "csv_layout": CSV_LAYOUTS[0],
+            "csv_header": False,
+            "csv_separator": "tab",
+        }
+        if isinstance(saved, dict):
+            options.update(
+                (key, value)
+                for key, value in saved.items()  # type: ignore[reportUnknownVariableType]
+                if key in options
+            )
+        if options["format"] not in ("xml", "csv"):
+            options["format"] = "xml"
+        if options["csv_layout"] not in CSV_LAYOUTS:
+            options["csv_layout"] = CSV_LAYOUTS[0]
+        if options["csv_separator"] not in CSV_SEPARATORS:
+            options["csv_separator"] = "tab"
+        options["csv_header"] = bool(options["csv_header"])
+        self._ga_export_options = options
+        self._ga_export_options_requested = True
+
+    def _render_ga_export_options_modal(self) -> None:
+        # Another project is open than the one whose group addresses were to be exported.
+        session = self._ga_export_options_session
+        other = session != self._project_service.download_generation
+        if self._ga_export_options_requested:
+            if not other:
+                imgui.open_popup(S.GA_EXPORT_OPTIONS_TITLE)
+            self._ga_export_options_requested = False
+        if not begin_dialog(S.GA_EXPORT_OPTIONS_TITLE, width=520.0):
+            return
+        if other:
+            imgui.close_current_popup()
+            end_dialog()
+            return
+        options = self._ga_export_options
+        imgui.text_disabled(S.GA_EXPORT_OUTPUT_FORMAT)
+        for index, (value, label) in enumerate((("xml", "XML"), ("csv", "CSV"))):
+            if index:
+                imgui.same_line()
+            if radio_button(label, options["format"] == value):
+                options["format"] = value
+        imgui.spacing()
+        imgui.begin_disabled(options["format"] != "csv")
+        imgui.text_disabled(S.GA_EXPORT_CSV_FORMAT)
+        layouts = dict(
+            zip(
+                CSV_LAYOUTS,
+                (
+                    S.GA_EXPORT_CSV_3_1,
+                    S.GA_EXPORT_CSV_1_3,
+                    S.GA_EXPORT_CSV_1_1,
+                    S.GA_EXPORT_CSV_3_3,
+                ),
+                strict=True,
+            )
+        )
+        for layout, label in layouts.items():
+            if radio_button(label, options["csv_layout"] == layout):
+                options["csv_layout"] = layout
+        imgui.spacing()
+        _, options["csv_header"] = checkbox(
+            S.GA_EXPORT_CSV_HEADER, options["csv_header"]
+        )
+        imgui.spacing()
+        imgui.text_disabled(S.GA_EXPORT_CSV_SEPARATOR)
+        separators = (
+            ("tab", S.GA_EXPORT_SEPARATOR_TAB),
+            ("comma", S.GA_EXPORT_SEPARATOR_COMMA),
+            ("semicolon", S.GA_EXPORT_SEPARATOR_SEMICOLON),
+        )
+        for index, (key, label) in enumerate(separators):
+            if index:
+                imgui.same_line()
+            if radio_button(f"{label}##ga_sep", options["csv_separator"] == key):
+                options["csv_separator"] = key
+        imgui.end_disabled()
+        clicked = dialog_buttons(S.BTN_EXPORT, S.BTN_CANCEL)
+        if clicked == 0:
+            imgui.close_current_popup()
+            data = load_settings("app")
+            data["ga_export"] = dict(options)
+            save_settings("app", data)
+            self._open_ga_export_save_dialog(session)
+        elif clicked == 1:
+            imgui.close_current_popup()
+        end_dialog()
+
+    def _render_ga_export_empty_modal(self) -> None:
+        title = f"{S.FILE_DIALOG_GA_EXPORT_SAVE_TITLE}###ga_export_empty"
+        if self._ga_export_empty_requested:
+            imgui.open_popup(title)
+            self._ga_export_empty_requested = False
+        if not begin_dialog(title, width=420.0):
+            return
+        imgui.text_wrapped(S.GA_EXPORT_EMPTY)
+        if dialog_buttons(S.BTN_OK) == 0:
+            imgui.close_current_popup()
+        end_dialog()
+
+    def _open_ga_export_save_dialog(self, session: int) -> None:
+        if not self._project_service.is_open or not self._can_launch_file_dialog():
+            return
+        suffix = ".csv" if self._ga_export_options.get("format") == "csv" else ".xml"
+        default = f"group-addresses{suffix}"
+        if self._project_service.path is not None:
+            default = f"{self._project_service.path.stem}-ga{suffix}"
+        name = (
+            S.FILE_DIALOG_GA_EXPORT_CSV_FILTER
+            if suffix == ".csv"
+            else S.FILE_DIALOG_GA_EXPORT_FILTER
+        )
+        self._export_ga_export_session = session
+        self._export_ga_export_dialog = file_dialogs.save_file(
+            S.FILE_DIALOG_GA_EXPORT_SAVE_TITLE,
+            default,
+            [name, f"*{suffix}", S.FILE_DIALOG_ALL_FILES, "*"],
+            pfd.opt.force_overwrite,
+        )
+
+    def _do_export_ga_export(self, dest: str, session: int) -> None:
+        """Write the group-address tree of the project of ``session`` to ``dest`` (.xml or .csv),
+        not that of one opened since the file was asked for."""
+        options = self._ga_export_options
+        try:
+            with self._catalog_service.io_lock:
+                if self._project_service.download_generation != session:
+                    self._refuse_export(dest)
+                    return
+                if options.get("format") == "csv":
+                    written = self._project_service.export_ga_csv(
+                        Path(dest),
+                        layout=str(options["csv_layout"]),
+                        separator=CSV_SEPARATORS[str(options["csv_separator"])],
+                        header=bool(options["csv_header"]),
+                    )
+                else:
+                    written = GaCsvExport(
+                        self._project_service.export_ga_export(Path(dest))
+                    )
+        except Exception as e:  # surfaced as an error toast via the log
+            self._log.error("ga export failed", dest=dest, error=str(e))
+            return
+        self._last_export_path = dest
+        count = written.addresses
+        self._flash_toast(S.GA_EXPORT_OK(count).format(count=count))
+        lossy = [
+            text(number).format(count=number)
+            for text, number in (
+                (S.GA_EXPORT_LOSSY_ADDRESSES, written.lossy_addresses),
+                (S.GA_EXPORT_LOSSY_GROUPS, written.lossy_groups),
+            )
+            if number
+        ]
+        if lossy:
+            self._warn_toast(S.GA_EXPORT_LOSSY.format(items=", ".join(lossy)))
+
+    def _prompt_ga_export_dest(self, source: str) -> None:
+        """Remember the GA-export source and ask where to save the imported .xknx project."""
+        if not self._can_launch_file_dialog():
+            return
+        self._import_ga_export_source = source
+        self._import_ga_export_save_dialog = file_dialogs.save_file(
+            S.FILE_DIALOG_PROJECT_SAVE_TITLE,
+            Path(source).with_suffix(".xknx").name,
+            [S.FILE_DIALOG_PROJECT_FILTER, "*.xknx", S.FILE_DIALOG_ALL_FILES, "*"],
+            pfd.opt.force_overwrite,
+        )
+
+    def _do_import_ga_export(self, source: str, dest: str) -> None:
+        # A network destination asks for consent (work on a local copy) before the import runs.
+        cancel = threading.Event()
+
+        def worker() -> None:
+            self._log.info("importing ga export", source=source, dest=dest)
+            try:
+                self._project_service.import_ga_export(
+                    Path(source),
+                    Path(dest),
+                    cancel=cancel,
+                    committing=self._cancel_no_longer_possible,
+                )
+                # Import opens the freshly built .xknx; record it in Open Recent like a normal open.
+                self._add_recent(dest)
+                if self._project_service.mirroring_active:
+                    self._mirror_notice = str(self._project_service.mirror_home)
+            except ImportCancelled:
+                self._log.info("ga export import cancelled", source=source)
+                self._knxprod_result = S.IMPORT_CANCELLED
+            except ProjectStorageError as e:
+                self._log.error(
+                    "Cannot save the project here", source=source, error=str(e)
+                )
+            except (OSError, ValueError, SQLAlchemyError) as e:
+                self._log.error("ga export import failed", source=source, error=str(e))
+
+        self._maybe_consent_then(
+            dest,
+            lambda: self._run_bg(S.PROGRESS_IMPORT_GA_EXPORT, worker, cancel=cancel),
+        )

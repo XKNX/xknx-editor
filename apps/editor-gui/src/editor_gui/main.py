@@ -22,8 +22,8 @@ import time
 import unicodedata
 from collections.abc import Callable, Generator, Sequence
 from dataclasses import dataclass
-from datetime import datetime
-from functools import partial
+from datetime import datetime as datetime
+from functools import partial as partial
 from pathlib import Path
 from typing import Any, cast
 
@@ -34,7 +34,7 @@ _screenshot_patch._get_caller_filename = lambda depth: ""  # type: ignore[assign
 from imgui_bundle import hello_imgui, imgui
 from imgui_bundle import portable_file_dialogs as pfd
 from sqlalchemy.exc import SQLAlchemyError
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session as Session
 
 from editor_gui import (
     __version__,
@@ -48,6 +48,19 @@ from editor_gui import (
 )
 from editor_gui import signing_key as signing_key_store
 from editor_gui import trace_key as trace_key_store
+from editor_gui.app._declared import Declared
+from editor_gui.app.export_signing import (
+    ExportSigningMixin,
+    _keep_popup_open,  # pyright: ignore[reportPrivateUsage]
+)
+from editor_gui.app.export_signing import (
+    resolve_oauth_credentials as resolve_oauth_credentials,
+)
+from editor_gui.app.export_signing import (
+    save_myknx_oauth_credentials as save_myknx_oauth_credentials,
+)
+from editor_gui.app.ga_export import GaExportMixin
+from editor_gui.app.knxproj_export import KnxprojExportMixin
 from editor_gui.cache import (
     cache_dir,
     cache_has_files,
@@ -62,7 +75,8 @@ from editor_gui.device import device_label
 from editor_gui.dock_menus import render_section_menus
 from editor_gui.dock_proportions import SectionProportions, stored_dock_size
 from editor_gui.draw_guard import protect_drawing
-from editor_gui.export_snapshot import OtherProjectOpen, capture_export
+from editor_gui.export_snapshot import OtherProjectOpen as OtherProjectOpen
+from editor_gui.export_snapshot import capture_export as capture_export
 from editor_gui.import_note_texts import note_text, notes_intro, notes_title
 from editor_gui.instances import (
     BROWSER,
@@ -99,12 +113,6 @@ from editor_gui.master_data import (
 from editor_gui.myknx_oauth import (
     load_cached_credentials as load_myknx_oauth_credentials,
 )
-from editor_gui.myknx_oauth import (
-    resolve_credentials as resolve_oauth_credentials,
-)
-from editor_gui.myknx_oauth import (
-    save_credentials as save_myknx_oauth_credentials,
-)
 from editor_gui.os_open import open_url
 from editor_gui.plugins.backups import BackupsPlugin
 from editor_gui.plugins.backups.plugin import SETTINGS_PAGE as BACKUPS_SETTINGS_PAGE
@@ -132,14 +140,20 @@ from editor_gui.plugins.mcp.plugin import advertise_url as _mcp_advertise_url
 from editor_gui.plugins.monitor import MonitorPlugin, persistence
 from editor_gui.plugins.project import ProjectPlugin, ProjectService
 from editor_gui.plugins.project.knxproj_manufacturer import (
-    catalog_export_sources,
-    collect_manufacturer_bundle,
+    catalog_export_sources as catalog_export_sources,
+)
+from editor_gui.plugins.project.knxproj_manufacturer import (
+    collect_manufacturer_bundle as collect_manufacturer_bundle,
 )
 from editor_gui.plugins.project.local_copy import Choice, LocalCopyConflict
 from editor_gui.plugins.project.operations_service import OperationsService
-from editor_gui.plugins.project.plugin_export import binary_data_for_export
+from editor_gui.plugins.project.plugin_export import (
+    binary_data_for_export as binary_data_for_export,
+)
 from editor_gui.plugins.project.program_queue import operations_pending
-from editor_gui.plugins.project.schema_products import devices_of_manufacturers
+from editor_gui.plugins.project.schema_products import (
+    devices_of_manufacturers as devices_of_manufacturers,
+)
 from editor_gui.plugins.project.space_text import space_type_name
 from editor_gui.plugins.project.strings import S as PROJECT_S
 from editor_gui.plugins.project.ui.program_queue import operation_status
@@ -170,34 +184,49 @@ from editor_gui.update_check import (
 from editor_gui.web import enable_web_mode, wake_frame, web_options
 from editor_gui.widgets import dialog
 from editor_gui.widgets.bidi import install as install_bidi
-from editor_gui.widgets.checkbox import checkbox, radio_button
+from editor_gui.widgets.checkbox import checkbox
+from editor_gui.widgets.checkbox import radio_button as radio_button
 from editor_gui.widgets.combo import begin_combo, end_combo
 from editor_gui.widgets.description import set_pending_downloads, set_secure_devices
 from editor_gui.widgets.dialog import (
     begin_dialog,
     closed_from_tab,
     dialog_buttons,
-    dialog_room,
     end_dialog,
     floating_window_border,
     focus_when_appearing,
     follow_screen,
-    outlined_tabs,
     screen_room,
-    tab_page,
+)
+from editor_gui.widgets.dialog import (
+    dialog_room as dialog_room,
+)
+from editor_gui.widgets.dialog import (
+    outlined_tabs as outlined_tabs,
+)
+from editor_gui.widgets.dialog import (
+    tab_page as tab_page,
 )
 from editor_gui.widgets.dpi import px, px_vec2
 from editor_gui.widgets.filter_box import filter_box
 from editor_gui.widgets.fonts import (
-    fitted_heading,
+    fitted_heading as fitted_heading,
+)
+from editor_gui.widgets.fonts import (
     follow_language,
     heading,
     load_fonts,
 )
 from editor_gui.widgets.icon_button import (
-    ICON_COPY,
-    copy_button,
-    icon_button_width,
+    ICON_COPY as ICON_COPY,
+)
+from editor_gui.widgets.icon_button import (
+    copy_button as copy_button,
+)
+from editor_gui.widgets.icon_button import (
+    icon_button_width as icon_button_width,
+)
+from editor_gui.widgets.icon_button import (
     text_with_copy_button,
 )
 from editor_gui.widgets.markdown import COMPACT as COMPACT_MARKDOWN
@@ -211,7 +240,7 @@ from editor_gui.widgets.tables import (
     reset_all_tables,
     text_table_height,
 )
-from editor_gui.widgets.tabs import begin_tab_bar
+from editor_gui.widgets.tabs import begin_tab_bar as begin_tab_bar
 from editor_gui.widgets.text_selection import TextSelection
 from editor_gui.widgets.text_util import fit_text, human_size, text_clipped_tooltip
 from editor_gui.widgets.toasts import Toasts, log_toast
@@ -229,52 +258,93 @@ from xknxeditor.prod.errors import (
 from xknxeditor.prod.gc_pause import keep_long_lived
 from xknxeditor.prod.parse_cache import set_tree_code
 from xknxeditor.proj import (
-    MYKNX_DLL_NAME,
+    MYKNX_DLL_NAME as MYKNX_DLL_NAME,
+)
+from xknxeditor.proj import (
     CompactCancelled,
     CompactResult,
     EtsDetection,
-    EtsExportError,
     EtsInstall,
-    ExportCancelled,
     ExportResult,
     InvalidProjectPassword,
-    MyKnxError,
     MyKnxSession,
     ProjectPasswordRequired,
     ProjectStorageError,
     ProjectWriteError,
-    default_myknx_dll_path,
-    detect_local_ets,
-    ets5_local_sign,
-    ets_local_sign,
-    export_knxproj,
-    extract_oauth_credentials,
-    fetch_myknx_products,
-    myknx_certificate_signer,
-    session_certificate_signer,
-    session_products,
-    signing_key_is_placeholder,
+)
+from xknxeditor.proj import (
+    EtsExportError as EtsExportError,
+)
+from xknxeditor.proj import (
+    ExportCancelled as ExportCancelled,
+)
+from xknxeditor.proj import (
+    MyKnxError as MyKnxError,
+)
+from xknxeditor.proj import (
+    default_myknx_dll_path as default_myknx_dll_path,
+)
+from xknxeditor.proj import (
+    detect_local_ets as detect_local_ets,
+)
+from xknxeditor.proj import (
+    ets5_local_sign as ets5_local_sign,
+)
+from xknxeditor.proj import (
+    ets_local_sign as ets_local_sign,
+)
+from xknxeditor.proj import (
+    export_knxproj as export_knxproj,
+)
+from xknxeditor.proj import (
+    extract_oauth_credentials as extract_oauth_credentials,
+)
+from xknxeditor.proj import (
+    fetch_myknx_products as fetch_myknx_products,
+)
+from xknxeditor.proj import (
+    myknx_certificate_signer as myknx_certificate_signer,
+)
+from xknxeditor.proj import (
+    session_certificate_signer as session_certificate_signer,
+)
+from xknxeditor.proj import (
+    session_products as session_products,
+)
+from xknxeditor.proj import (
+    signing_key_is_placeholder as signing_key_is_placeholder,
 )
 from xknxeditor.proj.core import project_store
 from xknxeditor.proj.core.addressing import GroupAddressStyle
-from xknxeditor.proj.core.ga_export import CSV_LAYOUTS, CSV_SEPARATORS, GaCsvExport
+from xknxeditor.proj.core.ga_export import CSV_LAYOUTS as CSV_LAYOUTS
+from xknxeditor.proj.core.ga_export import CSV_SEPARATORS as CSV_SEPARATORS
+from xknxeditor.proj.core.ga_export import GaCsvExport as GaCsvExport
 from xknxeditor.proj.core.import_notes import ImportLoss
-from xknxeditor.proj.core.product_data import stored_members
+from xknxeditor.proj.core.product_data import stored_members as stored_members
 from xknxeditor.proj.core.product_prune import (
     STEP_DEVICES,
     STEP_MANUFACTURER,
     STEP_STORE,
     STEP_VACUUM,
 )
-from xknxeditor.proj.core.project_secrets import ProjectCipher
+from xknxeditor.proj.core.project_secrets import ProjectCipher as ProjectCipher
 from xknxeditor.proj.core.project_store_serialize import (
-    next_free_pid,
-    store_pid_exists,
-    unzip_members,
-    write_project_store,
+    next_free_pid as next_free_pid,
 )
-from xknxeditor.proj.db import frame_db_profiler, make_engine, url_for
-from xknxeditor.proj.models import Installation, Project
+from xknxeditor.proj.core.project_store_serialize import (
+    store_pid_exists as store_pid_exists,
+)
+from xknxeditor.proj.core.project_store_serialize import (
+    unzip_members as unzip_members,
+)
+from xknxeditor.proj.core.project_store_serialize import (
+    write_project_store as write_project_store,
+)
+from xknxeditor.proj.db import frame_db_profiler
+from xknxeditor.proj.db import make_engine as make_engine
+from xknxeditor.proj.db import url_for as url_for
+from xknxeditor.proj.models import Installation as Installation
+from xknxeditor.proj.models import Project as Project
 
 if _collecting:
     gc.enable()
@@ -314,17 +384,6 @@ def _any_popup_open() -> bool:
 
 # The part of the exit question's title that stays the same in every language.
 _EXIT_QUESTION = "###exit-pending"
-
-
-def _keep_popup_open(title: str) -> bool:
-    """Open the dialog ``title``, and again when another one has closed it: for a question that
-    has to be answered. ``False`` while another popup is open, which this one would close."""
-    if imgui.is_popup_open(title):
-        return True
-    if imgui.is_popup_open("", imgui.PopupFlags_.any_popup):
-        return False
-    imgui.open_popup(title)
-    return True
 
 
 def _in_topmost_dialog(but: str) -> bool:
@@ -548,12 +607,6 @@ def _download_bytes(
     return bytes(data)
 
 
-def _file_name(name: str) -> str:
-    """``name`` usable as a file name on every operating system."""
-    cleaned = "".join("_" if ch in '<>:"/\\|?*' or ord(ch) < 32 else ch for ch in name)
-    return cleaned.strip().rstrip(". ")
-
-
 def _link(url: str) -> None:
     """``url`` as a link that opens it, with a menu to copy it (the built-in one is untranslated).
     A URL longer than the room left on the line is shown shortened with "…"; opening, the tooltip
@@ -598,27 +651,6 @@ def _named_keys() -> tuple[imgui.Key, ...]:
     """Every key ImGui knows by name (keyboard, gamepad and mouse buttons)."""
     begin, end = int(imgui.Key.named_key_begin), int(imgui.Key.named_key_end)
     return tuple(imgui.Key(value) for value in range(begin, end))
-
-
-def _myknx_product_name(product: dict[str, object], pid: str) -> str:
-    """Best-effort human-readable name for a MyKnx product/license, else the id.
-
-    The exact field name depends on the account's products, so try the known keys first and then
-    any string-valued field whose key looks like a name/description (case-insensitive) and differs
-    from the id. Returns ``pid`` when nothing usable is found (the caller renders the id alone)."""
-    for key in ("name", "productName", "productType", "product_type", "description"):
-        value = product.get(key)
-        if isinstance(value, str) and value.strip() and value != pid:
-            return value
-    for key, value in product.items():
-        if (
-            ("name" in key.lower() or "description" in key.lower())
-            and isinstance(value, str)
-            and value.strip()
-            and value != pid
-        ):
-            return value
-    return pid
 
 
 def _log_gl_renderer(log: Logger) -> None:
@@ -708,22 +740,7 @@ class PaletteItem:
     shortcut: str = ""
 
 
-def _bullet_list(list_id: str, labels: Sequence[str]) -> None:
-    """A list in a dialog. Only the list scrolls when it is long: the dialog with its buttons stays
-    on screen."""
-    line_h = imgui.get_text_line_height_with_spacing()
-    height = min(len(labels) * line_h, dialog_room(3 * line_h / px(1.0)))
-    imgui.push_style_color(imgui.Col_.child_bg, imgui.ImVec4(0.0, 0.0, 0.0, 0.0))
-    if imgui.begin_child(
-        list_id, imgui.ImVec2(0.0, height), imgui.ChildFlags_.auto_resize_x
-    ):
-        for label in labels:
-            imgui.bullet_text(label)
-    imgui.end_child()
-    imgui.pop_style_color()
-
-
-class KnxGuiApp:
+class KnxGuiApp(KnxprojExportMixin, ExportSigningMixin, GaExportMixin, Declared):
     def __init__(self, catalog_path: Path) -> None:
         self._catalog_service_path = catalog_path
         self._catalog_service = CatalogService(
@@ -1859,145 +1876,6 @@ class KnxGuiApp:
             imgui.close_current_popup()
         end_dialog()
 
-    def _import_group_addresses(self) -> None:
-        if self._can_launch_file_dialog():
-            self._project_plugin.import_group_addresses()
-
-    def _export_knxproj(self) -> None:
-        if not self._project_service.is_open or not self._can_launch_file_dialog():
-            return
-        # The project's name, as a file name.
-        info = self._project_service.get_project_metadata()
-        name = _file_name(info.name) if info is not None else ""
-        default = f"{name or 'project'}.knxproj"
-        self._export_knxproj_default = default
-        self._export_knxproj_session = self._project_service.download_generation
-        # On Linux the file-type list is the ETS version. The portal returns which
-        # entry was confirmed; ETS 6 is the initial selection.
-        if sys.platform == "linux" and web.active_hub is None:
-            ets6 = S.FILE_DIALOG_ETS6_FILTER
-            ets5 = S.FILE_DIALOG_ETS5_FILTER
-            self._export_knxproj_dialog = PortalSaveDialog(
-                S.FILE_DIALOG_KNXPROJ_SAVE_TITLE,
-                default,
-                [(ets6, "*.knxproj"), (ets5, "*.knxproj")],
-                current=ets5 if self._export_schema == "20" else ets6,
-            )
-            return
-        self._export_knxproj_dialog = file_dialogs.save_file(
-            S.FILE_DIALOG_KNXPROJ_SAVE_TITLE,
-            default,
-            [S.FILE_DIALOG_KNXPROJ_FILTER, "*.knxproj", S.FILE_DIALOG_ALL_FILES, "*"],
-            pfd.opt.force_overwrite,
-        )
-
-    def _can_export_ga(self) -> bool:
-        """Whether the open project has group addresses to export (while it loads, its reads come
-        back empty: then it may)."""
-        service = self._project_service
-        return service.is_open and (service.loading or bool(service.group_addresses))
-
-    def _export_ga_export(self) -> None:
-        if not self._project_service.is_open or not self._can_launch_file_dialog():
-            return
-        self._ga_export_options_session = self._project_service.download_generation
-        # While a project loads its reads come back empty; then the export goes on as usual.
-        if (
-            not self._project_service.loading
-            and not self._project_service.group_addresses
-        ):
-            self._ga_export_empty_requested = True
-            return
-        saved = load_settings("app").get("ga_export", {})
-        options = {
-            "format": "xml",
-            "csv_layout": CSV_LAYOUTS[0],
-            "csv_header": False,
-            "csv_separator": "tab",
-        }
-        if isinstance(saved, dict):
-            options.update(
-                (key, value)
-                for key, value in saved.items()  # type: ignore[reportUnknownVariableType]
-                if key in options
-            )
-        if options["format"] not in ("xml", "csv"):
-            options["format"] = "xml"
-        if options["csv_layout"] not in CSV_LAYOUTS:
-            options["csv_layout"] = CSV_LAYOUTS[0]
-        if options["csv_separator"] not in CSV_SEPARATORS:
-            options["csv_separator"] = "tab"
-        options["csv_header"] = bool(options["csv_header"])
-        self._ga_export_options = options
-        self._ga_export_options_requested = True
-
-    def _render_ga_export_options_modal(self) -> None:
-        # Another project is open than the one whose group addresses were to be exported.
-        session = self._ga_export_options_session
-        other = session != self._project_service.download_generation
-        if self._ga_export_options_requested:
-            if not other:
-                imgui.open_popup(S.GA_EXPORT_OPTIONS_TITLE)
-            self._ga_export_options_requested = False
-        if not begin_dialog(S.GA_EXPORT_OPTIONS_TITLE, width=520.0):
-            return
-        if other:
-            imgui.close_current_popup()
-            end_dialog()
-            return
-        options = self._ga_export_options
-        imgui.text_disabled(S.GA_EXPORT_OUTPUT_FORMAT)
-        for index, (value, label) in enumerate((("xml", "XML"), ("csv", "CSV"))):
-            if index:
-                imgui.same_line()
-            if radio_button(label, options["format"] == value):
-                options["format"] = value
-        imgui.spacing()
-        imgui.begin_disabled(options["format"] != "csv")
-        imgui.text_disabled(S.GA_EXPORT_CSV_FORMAT)
-        layouts = dict(
-            zip(
-                CSV_LAYOUTS,
-                (
-                    S.GA_EXPORT_CSV_3_1,
-                    S.GA_EXPORT_CSV_1_3,
-                    S.GA_EXPORT_CSV_1_1,
-                    S.GA_EXPORT_CSV_3_3,
-                ),
-                strict=True,
-            )
-        )
-        for layout, label in layouts.items():
-            if radio_button(label, options["csv_layout"] == layout):
-                options["csv_layout"] = layout
-        imgui.spacing()
-        _, options["csv_header"] = checkbox(
-            S.GA_EXPORT_CSV_HEADER, options["csv_header"]
-        )
-        imgui.spacing()
-        imgui.text_disabled(S.GA_EXPORT_CSV_SEPARATOR)
-        separators = (
-            ("tab", S.GA_EXPORT_SEPARATOR_TAB),
-            ("comma", S.GA_EXPORT_SEPARATOR_COMMA),
-            ("semicolon", S.GA_EXPORT_SEPARATOR_SEMICOLON),
-        )
-        for index, (key, label) in enumerate(separators):
-            if index:
-                imgui.same_line()
-            if radio_button(f"{label}##ga_sep", options["csv_separator"] == key):
-                options["csv_separator"] = key
-        imgui.end_disabled()
-        clicked = dialog_buttons(S.BTN_EXPORT, S.BTN_CANCEL)
-        if clicked == 0:
-            imgui.close_current_popup()
-            data = load_settings("app")
-            data["ga_export"] = dict(options)
-            save_settings("app", data)
-            self._open_ga_export_save_dialog(session)
-        elif clicked == 1:
-            imgui.close_current_popup()
-        end_dialog()
-
     def _cache_holds_files(self) -> bool:
         """Whether the cache folder holds files, looked up at most once a second."""
         now = time.monotonic()
@@ -2079,1062 +1957,6 @@ class KnxGuiApp:
             self._exit_requested = False
             imgui.close_current_popup()
         end_dialog()
-
-    def _render_ga_export_empty_modal(self) -> None:
-        title = f"{S.FILE_DIALOG_GA_EXPORT_SAVE_TITLE}###ga_export_empty"
-        if self._ga_export_empty_requested:
-            imgui.open_popup(title)
-            self._ga_export_empty_requested = False
-        if not begin_dialog(title, width=420.0):
-            return
-        imgui.text_wrapped(S.GA_EXPORT_EMPTY)
-        if dialog_buttons(S.BTN_OK) == 0:
-            imgui.close_current_popup()
-        end_dialog()
-
-    def _open_ga_export_save_dialog(self, session: int) -> None:
-        if not self._project_service.is_open or not self._can_launch_file_dialog():
-            return
-        suffix = ".csv" if self._ga_export_options.get("format") == "csv" else ".xml"
-        default = f"group-addresses{suffix}"
-        if self._project_service.path is not None:
-            default = f"{self._project_service.path.stem}-ga{suffix}"
-        name = (
-            S.FILE_DIALOG_GA_EXPORT_CSV_FILTER
-            if suffix == ".csv"
-            else S.FILE_DIALOG_GA_EXPORT_FILTER
-        )
-        self._export_ga_export_session = session
-        self._export_ga_export_dialog = file_dialogs.save_file(
-            S.FILE_DIALOG_GA_EXPORT_SAVE_TITLE,
-            default,
-            [name, f"*{suffix}", S.FILE_DIALOG_ALL_FILES, "*"],
-            pfd.opt.force_overwrite,
-        )
-
-    def _do_export_ga_export(self, dest: str, session: int) -> None:
-        """Write the group-address tree of the project of ``session`` to ``dest`` (.xml or .csv),
-        not that of one opened since the file was asked for."""
-        options = self._ga_export_options
-        try:
-            with self._catalog_service.io_lock:
-                if self._project_service.download_generation != session:
-                    self._refuse_export(dest)
-                    return
-                if options.get("format") == "csv":
-                    written = self._project_service.export_ga_csv(
-                        Path(dest),
-                        layout=str(options["csv_layout"]),
-                        separator=CSV_SEPARATORS[str(options["csv_separator"])],
-                        header=bool(options["csv_header"]),
-                    )
-                else:
-                    written = GaCsvExport(
-                        self._project_service.export_ga_export(Path(dest))
-                    )
-        except Exception as e:  # surfaced as an error toast via the log
-            self._log.error("ga export failed", dest=dest, error=str(e))
-            return
-        self._last_export_path = dest
-        count = written.addresses
-        self._flash_toast(S.GA_EXPORT_OK(count).format(count=count))
-        lossy = [
-            text(number).format(count=number)
-            for text, number in (
-                (S.GA_EXPORT_LOSSY_ADDRESSES, written.lossy_addresses),
-                (S.GA_EXPORT_LOSSY_GROUPS, written.lossy_groups),
-            )
-            if number
-        ]
-        if lossy:
-            self._warn_toast(S.GA_EXPORT_LOSSY.format(items=", ".join(lossy)))
-
-    def _refuse_export(self, dest: str) -> None:
-        """Say that nothing was exported to ``dest``: the project it was chosen for is not open
-        any more."""
-        self._log.warning(
-            "export refused: another project is open", path=dest, shown=True
-        )
-        self._warn_toast(S.EXPORT_OTHER_PROJECT.format(path=dest))
-
-    def _begin_export_sign_prompt(self, dest: str, session: int) -> None:
-        """Ask about MyKnx certificate signing before running the export of the project of
-        ``session`` to ``dest``."""
-        self._export_pending = (dest, session)
-        self._myknx_prompt_requested = True
-        # Re-probe for a local ETS each time the dialog opens, so installing ETS (or the .NET SDK)
-        # between opens is picked up without restarting the app.
-        self._ets_install_checked = False
-
-    def _do_export_knxproj(
-        self,
-        dest: str,
-        session: int,
-        signer: Callable[[str, bytes, str], bytes | None] | None = None,
-    ) -> None:
-        """Export the project of ``session`` to ``dest`` on a worker thread, not one opened since
-        the file was asked for.
-
-        When ``signer`` is given (the MyKnx certificate signer), the export also requests a project
-        certificate and embeds it. Runs off the UI thread because signing does blocking network I/O.
-        """
-        if self._myknx_thread and self._myknx_thread.is_alive():
-            return
-        # Warn once per session before signing with a placeholder key: the folder signature would
-        # be invalid and ETS rejects the import. Defer this export until the warning is confirmed.
-        if signing_key_is_placeholder() and not self._signing_warning_acknowledged:
-            self._signing_warning_pending = (dest, session, signer)
-            return
-        try:
-            prepared = capture_export(
-                self._project_service, self._catalog_service.io_lock, session
-            )
-        except OtherProjectOpen:
-            self._refuse_export(dest)
-            return
-        except Exception as e:
-            self._log.error("export preparation failed", path=dest, error=str(e))
-            self._show_export_failure(dest, str(e) or type(e).__name__)
-            return
-        remove_unused = self._export_remove_unused
-        schema = self._export_schema
-        # Set by the progress window's Cancel; the export stops at its next step.
-        cancel_requested = threading.Event()
-
-        def stage(text: str) -> None:
-            if not cancel_requested.is_set():
-                self.set_progress(None, text)
-
-        # The signer shows its step in the progress window.
-        certificate_signer: Callable[[str, bytes, str], bytes | None] | None = None
-        if signer is not None:
-            sign = signer
-
-            def sign_with_stage(pid: str, signature: bytes, name: str) -> bytes | None:
-                stage(S.EXPORT_STAGE_CERTIFICATE)
-                return sign(pid, signature, name)
-
-            certificate_signer = sign_with_stage
-
-        def cancel_export() -> None:
-            cancel_requested.set()
-            self.set_progress(None, S.EXPORT_STAGE_CANCELLING)
-
-        def _run() -> None:
-            try:
-                _export()
-            finally:
-                self._progress_running = False
-                prepared.cleanup()
-
-        def _export() -> None:
-            stage(S.EXPORT_STAGE_BUNDLE)
-            self._log.debug(
-                "export knxproj",
-                dest=dest,
-                schema=schema,
-                signed=signer is not None,
-                remove_unused_products=remove_unused,
-            )
-            try:
-                result = export_knxproj(
-                    prepared.source,
-                    Path(dest),
-                    password=prepared.password,
-                    schema=schema,
-                    catalog_sources=partial(
-                        catalog_export_sources,
-                        catalog=self._catalog_service,
-                        log=self._log,
-                        on_collected=lambda: stage(S.EXPORT_STAGE_WRITE),
-                    ),
-                    # The current signed master, cached with the app's master data for exports
-                    # without a download.
-                    fetch_master=True,
-                    master_cache_dir=config_dir(),
-                    certificate_signer=certificate_signer,
-                    remove_unused_products=remove_unused,
-                    cancelled=cancel_requested.is_set,
-                    module_arguments=prepared.module_arguments,
-                    group_object_trees=prepared.group_object_trees,
-                    binary_data_transform=binary_data_for_export,
-                )
-                used_schema = result.schema
-                self._last_export_path = dest
-                # Read from what was exported, another project may be open by now.
-                incompatible = result.schema_incompatible_products
-                self._export_summary_incompat_rows = (
-                    devices_of_manufacturers(prepared.source, incompatible)
-                    if incompatible
-                    else []
-                )
-                self._export_summary_session = session
-                # Report the schema actually written (it follows the device product data, so it may
-                # differ from the selection -- e.g. project/20 when the catalog is schema-20-era).
-                labels = {
-                    "14": "ETS4",
-                    "20": "ETS5/6 (project/20)",
-                    "22": "ETS6",
-                    "23": "ETS6 (project/23)",
-                }
-                # An export that references manufacturer data missing from the bundle is not a
-                # usable archive (ETS aborts the import); do not report it as a success. The error
-                # below surfaces the reason. Otherwise show the success summary window (set state
-                # here on the worker thread; the modal opens on the next UI frame via the flag).
-                if not result.missing_references:
-                    self._export_summary = result
-                    self._export_summary_path = dest
-                    self._export_summary_schema = labels.get(
-                        used_schema, f"project/{used_schema}"
-                    )
-                    self._export_summary_at = date_time_text(datetime.now())
-                    self._export_summary_signer = signer
-                    self._export_summary_requested = True
-                if result.import_notes:
-                    # Remind the user what the source .knxproj carried that this export omits. Set
-                    # state here (worker thread); the modal opens on the next UI frame via the flag.
-                    self._import_notes = result.import_notes
-                    self._import_notes_intro = notes_intro(
-                        result.import_notes, exported=True
-                    )
-                    self._import_notes_requested = True
-                self._log.info(
-                    "project exported", path=dest, certificate=result.certificate
-                )
-                if result.product_prune is not None:
-                    self._log.info(
-                        "export: unused product data left out",
-                        applications=len(result.product_prune.application_programs),
-                        manufacturers=len(result.product_prune.manufacturers),
-                        size_before=result.product_prune.size_before,
-                        size_after=result.product_prune.size_after,
-                    )
-                if result.unverifiable_folders:
-                    # The export succeeded, but the file order of one or more folders depends on
-                    # characters we have no Windows-NLS sort key for, so their signature is a
-                    # best-effort one. Surface as an error log record -> the toast system alerts the
-                    # user; the export-complete window names the files.
-                    self._log.error(
-                        "export: folders without a verifiable signature; ETS may reject the import",
-                        folders=", ".join(result.unverifiable_folders),
-                        files=", ".join(result.unverifiable_files),
-                        path=dest,
-                    )
-                if result.missing_references:
-                    # The installation references manufacturer data absent from the bundle; the
-                    # import converter aborts with "The given key was not present in the dictionary".
-                    # Surface as an error log record -> the toast system alerts the user.
-                    self._log.error(
-                        "export: references missing from the manufacturer bundle; ETS will reject "
-                        "the import (add the missing product to the catalog)",
-                        references=", ".join(result.missing_references),
-                        path=dest,
-                        shown="dialog",
-                    )
-                    self._show_export_failure(
-                        dest,
-                        S.EXPORT_FAILED_MISSING.format(
-                            references=", ".join(result.missing_references)
-                        ),
-                        heading=S.EXPORT_FAILED_NOT_IMPORTABLE,
-                    )
-                if result.schema_incompatible_products:
-                    # A product is only available at a newer schema than the chosen ETS version
-                    # (e.g. an ETS6 product in an ETS5 export). The target ETS rejects the whole
-                    # archive as "created with a newer version". Logged here; the export-complete
-                    # window shows the warning and offers to remove the device(s) and re-export.
-                    self._log.error(
-                        "export: products have no data for the chosen ETS version; that ETS will "
-                        "reject the import (remove the device, or export for the newer ETS)",
-                        products=", ".join(result.schema_incompatible_products),
-                        path=dest,
-                    )
-                    # Ensure the export-complete window opens even if it was gated out above.
-                    self._export_summary = result
-                    self._export_summary_path = dest
-                    self._export_summary_schema = labels.get(
-                        used_schema, f"project/{used_schema}"
-                    )
-                    self._export_summary_at = date_time_text(datetime.now())
-                    self._export_summary_signer = signer
-                    self._export_summary_requested = True
-            except ExportCancelled:
-                self._log.info("export cancelled", path=dest)
-                self._flash_toast(S.EXPORT_CANCELLED)
-            except MyKnxError as e:
-                # Clean, actionable text goes to the toast (error=); full server detail + HTTP
-                # status stay in the Log record for debugging.
-                self._log.error(
-                    "export signing failed",
-                    path=dest,
-                    error=e.user_message,
-                    status=e.status,
-                    detail=e.detail,
-                    exception=f"{type(e).__name__}: {e}",
-                    shown="dialog",
-                )
-                self._show_export_failure(dest, e.user_message, signing=True)
-            except (
-                Exception
-            ) as e:  # OSError/ValueError from export, or other HTTP errors
-                self._log.error(
-                    "export failed",
-                    path=dest,
-                    error=f"{type(e).__name__}: {e}",
-                    shown="dialog",
-                )
-                self._show_export_failure(dest, str(e) or type(e).__name__)
-
-        try:
-            self._begin_progress(S.EXPORT_PROGRESS_TEXT.format(name=Path(dest).name))
-            self._progress_cancel = cancel_export
-            self._myknx_thread = threading.Thread(target=_run, daemon=True)
-            self._myknx_thread.start()
-        except Exception as e:
-            self._progress_running = False
-            prepared.cleanup()
-            self._log.error("export start failed", path=dest, error=str(e))
-            self._show_export_failure(dest, str(e) or type(e).__name__)
-
-    def _show_export_failure(
-        self,
-        dest: str,
-        reason: str,
-        signing: bool = False,
-        heading: str | None = None,
-    ) -> None:
-        """Open the Export Failed window for ``dest`` with ``reason`` on the next frame (called on
-        the export worker thread). ``heading`` (with ``{name}``) defaults to "could not be
-        exported"."""
-        name = Path(dest).name
-        text = (heading or S.EXPORT_FAILED_TEXT).format(name=name)
-        self._export_failure = (text, reason, signing)
-        self._export_failure_requested = True
-
-    def _show_ets_result(self, message: str) -> None:
-        """Open the Export Complete window for an ETS export with ``message`` on the next frame
-        (called on the export worker thread), instead of a toast."""
-        self._ets_result = message
-        self._ets_result_requested = True
-
-    def _set_export_schema(self, code: str) -> None:
-        """Set and persist the .knxproj export schema (ETS version format), so it sticks."""
-        self._export_schema = code
-        data = load_settings("app")
-        data["export_schema"] = code
-        save_settings("app", data)
-
-    def _set_export_method(self, method: str) -> None:
-        """Set and persist the preferred export way (sign-dialog tab); empty = by availability."""
-        method = method if method in ("ets", "myknx", "dongle") else ""
-        if method == self._export_method:
-            return
-        self._export_method = method
-        data = load_settings("app")
-        data["export_method"] = method
-        save_settings("app", data)
-
-    def _ets_projectstore_dir(self, store_format: project_store.StoreFormat) -> Path:
-        """Default project store for ``store_format``: %ProgramData%\\KNX\\ETS{5,6}\\ProjectStore."""
-        base = os.environ.get("PROGRAMDATA") or r"C:\ProgramData"
-        return Path(base) / "KNX" / store_format.app_dir / "ProjectStore"
-
-    def _begin_projectstore_export(
-        self, store_format: project_store.StoreFormat, session: int
-    ) -> None:
-        """Resolve the ProjectStore folder for ``store_format`` (default, else ask), then export
-        the project of ``session``."""
-        self._projectstore_format = store_format
-        store = self._ets_projectstore_dir(store_format)
-        if store.parent.exists():
-            self._resolve_installer_guid_then_export(store, session)
-        else:
-            # ETS not at the default location (or non-Windows): ask the user for the store folder.
-            ets = "ETS 5" if store_format is project_store.StoreFormat.ETS5 else "ETS 6"
-            self._projectstore_session = session
-            self._projectstore_dialog = file_dialogs.select_folder(
-                S.MYKNX_DONGLE_PICK_STORE.format(ets=ets), ""
-            )
-
-    def _resolve_installer_guid_then_export(self, store: Path, session: int) -> None:
-        """Resolve the target ETS installation GUID (read it locally, else let the user pick it)."""
-        if self._project_service.download_generation != session:
-            # Not asked for the GUID first.
-            self._refuse_export(str(store))
-            return
-        guid = project_store.read_installer_guid(self._projectstore_format, store=store)
-        if guid:
-            self._prepare_projectstore_export(store, guid, session)
-        else:
-            # The .store descriptor binds the project to the target ETS installation; on a machine
-            # without ETS (e.g. a Mac exporting for a Windows ETS), ask for the installer.guid file
-            # copied from that ETS version's %ProgramData%/KNX/ETS{5,6}/Installer. ETS 5 and ETS 6
-            # do not share a GUID.
-            self._pending_store = (store, session)
-            self._installer_guid_dialog = file_dialogs.open_file(
-                S.MYKNX_DONGLE_PICK_INSTALLER,
-                "",
-                [
-                    S.MYKNX_DONGLE_INSTALLER_FILTER,
-                    "installer.guid *.guid",
-                    S.FILE_DIALOG_ALL_FILES,
-                    "*",
-                ],
-            )
-
-    def _prepare_projectstore_export(
-        self, store: Path, installer_guid: str, session: int
-    ) -> None:
-        """Export now, or ask the user when a folder for this project id already exists."""
-        pid = self._project_service.pid
-        if pid is not None and store_pid_exists(store, pid):
-            # Let the user decide: replace that folder or write a separate, renamed copy.
-            self._projectstore_confirm = (store, installer_guid, session)
-        else:
-            self._export_to_ets6_projectstore(
-                store, installer_guid, session, create_copy=False
-            )
-
-    def _export_to_ets6_projectstore(
-        self, store: Path, installer_guid: str, session: int, *, create_copy: bool
-    ) -> None:
-        """Write the ``P-XXXX`` store folder of the project of ``session`` into ``store``,
-        not that of one opened since the export was chosen.
-
-        The shape follows ``self._projectstore_format``: ETS 5 and ETS 6 do not read each other's
-        topology. ``store`` is that version's ProjectStore.
-
-        ETS loads a project from its store without an import signature/certificate check; the user
-        then copies/clones it in ETS, which re-signs and re-licenses it with their dongle. The
-        folder uses ETS' internal stream format (not a ``.knxproj``), bound to ``installer_guid``.
-
-        ``create_copy`` writes to a fresh id with a tagged name instead of replacing the existing
-        folder, so an export can sit next to the original in the store.
-        """
-        if self._myknx_thread and self._myknx_thread.is_alive():
-            return
-        try:
-            prepared = capture_export(
-                self._project_service, self._catalog_service.io_lock, session
-            )
-        except OtherProjectOpen:
-            self._refuse_export(str(store))
-            return
-        except Exception as e:
-            self._log.error("ProjectStore export preparation failed", error=str(e))
-            return
-        store_format = self._projectstore_format
-
-        def _run() -> None:
-            try:
-                catalog_members: dict[str, bytes] = {}
-                try:
-                    bundle = collect_manufacturer_bundle(
-                        prepared.program_refs, self._catalog_service
-                    )
-                    catalog_members = {
-                        name: data
-                        for name, data in bundle.extra_files.items()
-                        if "/" in name and name.split("/", 1)[0].startswith("M-")
-                    }
-                except Exception as e:
-                    self._log.warning(
-                        "manufacturer bundle failed",
-                        error=f"{type(e).__name__}: {e}",
-                    )
-                engine = make_engine(url_for(prepared.source))
-                try:
-                    with Session(engine, autoflush=False) as session:
-                        project = session.query(Project).first()
-                        if project is None:
-                            self._log.error("ProjectStore export: no project row")
-                            return
-                        reveal = None
-                        if project.password_salt:
-                            if not prepared.password:
-                                raise ProjectPasswordRequired(
-                                    "the project is password-protected"
-                                )
-                            cipher = ProjectCipher.derive(
-                                prepared.password, project.password_salt
-                            )
-                            if not cipher.verify(project.password_check or ""):
-                                raise InvalidProjectPassword("wrong project password")
-                            reveal = cipher.reveal
-                        installation = (
-                            session.query(Installation)
-                            .order_by(Installation.index)
-                            .first()
-                        )
-                        # Imported manufacturer data (ETS-reissued ids) wins; catalog members fill gaps
-                        # for devices added from the catalog rather than imported.
-                        members = unzip_members(project.imported_product_members)
-                        # The product data the project stores for added devices before the catalog's.
-                        added = stored_members(session)
-                        for name, data in [
-                            *added.items(),
-                            *catalog_members.items(),
-                        ]:
-                            members.setdefault(name, data)
-                        if create_copy:
-                            # A separate copy: free id, name tagged so it is distinguishable in ETS.
-                            pid = next_free_pid(store)
-                            project_name = (
-                                f"{project.name} ({S.MYKNX_DONGLE_COPY_SUFFIX})"
-                            )
-                        else:
-                            pid, project_name = project.id, None
-                        built = write_project_store(
-                            store / pid,
-                            project,
-                            installation,
-                            installer_guid,
-                            pid=pid,
-                            project_name=project_name,
-                            product_members=members,
-                            overwrite=not create_copy,
-                            reveal=reveal,
-                            store_format=store_format,
-                            group_object_trees=prepared.group_object_trees,
-                            binary_data_transform=binary_data_for_export,
-                        )
-                finally:
-                    engine.dispose()
-                ets = (
-                    "ETS 5"
-                    if store_format is project_store.StoreFormat.ETS5
-                    else "ETS 6"
-                )
-                self._log.info(
-                    "exported to ETS ProjectStore",
-                    ets=ets,
-                    path=str(store / built.pid),
-                    pid=built.pid,
-                )
-            except Exception as e:
-                self._log.error(
-                    "ProjectStore export failed", error=f"{type(e).__name__}: {e}"
-                )
-            finally:
-                prepared.cleanup()
-
-        try:
-            self._myknx_thread = threading.Thread(target=_run, daemon=True)
-            self._myknx_thread.start()
-        except Exception as e:
-            prepared.cleanup()
-            self._log.error("ProjectStore export start failed", error=str(e))
-
-    def _start_myknx_login(self) -> None:
-        """Log into MyKnx and fetch the account's licenses on a worker thread."""
-        if self._myknx_login_thread and self._myknx_login_thread.is_alive():
-            return
-        self._myknx_login_error = ""
-        self._myknx_products = None
-        self._myknx_oauth_session = None
-        self._myknx_2fa_prompt = False
-        self._myknx_login_thread = threading.Thread(
-            target=self._run_myknx_login, daemon=True
-        )
-        self._myknx_login_thread.start()
-
-    def _start_myknx_oauth_login(self) -> None:
-        """Run the OAuth device-code (2FA) sign-in on a worker thread (opens the browser)."""
-        if self._myknx_login_thread and self._myknx_login_thread.is_alive():
-            return
-        self._myknx_login_error = ""
-        self._myknx_products = None
-        self._myknx_oauth_session = None
-        self._myknx_oauth_user_code = ""
-        self._myknx_oauth_url = ""
-        self._myknx_login_thread = threading.Thread(
-            target=self._run_myknx_oauth_fallback, daemon=True
-        )
-        self._myknx_login_thread.start()
-
-    def _run_myknx_login(self) -> None:
-        # Worker thread: network only, never imgui. Result is read on the UI thread next frame.
-        try:
-            products = fetch_myknx_products(self._myknx_username, self._myknx_password)
-        except MyKnxError as e:
-            # HTTP 401 is ambiguous: the server returns the same generic message for a wrong
-            # password and for a 2FA account (which cannot use the username/password login). Ask the
-            # user which it is instead of guessing.
-            if e.status == 401:
-                self._myknx_2fa_prompt = True
-                self._myknx_products = []
-                return
-            self._myknx_login_error = str(e)
-            self._myknx_products = []
-        except Exception as e:  # network/other errors
-            self._myknx_login_error = str(e)
-            self._myknx_products = []
-        else:
-            self._set_myknx_products(products)
-
-    def _run_myknx_oauth_fallback(self) -> None:
-        # Worker thread: run the device-code flow (opens the browser via on_verification), then fetch
-        # the licenses from the session.
-        self._myknx_oauth_user_code = ""
-        try:
-            client_id, client_secret = resolve_oauth_credentials()
-        except Exception as e:
-            # No credentials configured and none extractable: point the user at the config modal.
-            self._myknx_login_error = str(e)
-            self._myknx_products = []
-            return
-        try:
-            session = MyKnxSession(access_token="")
-            session.oauth_login(client_id, client_secret, self._on_oauth_verification)
-            products = session_products(session)
-        except Exception as e:
-            self._myknx_login_error = str(e)
-            self._myknx_products = []
-            return
-        self._myknx_oauth_session = session
-        self._set_myknx_products(products)
-
-    def _on_oauth_verification(self, url: str, user_code: str) -> None:
-        # Called from the login worker: open the sign-in page and surface the code for the modal.
-        self._myknx_oauth_user_code = user_code
-        self._myknx_oauth_url = url
-        try:
-            opened = open_url(url)
-        except Exception as e:
-            opened = False
-            self._log.warning("myknx 2fa browser open failed", url=url, error=str(e))
-        self._log.info(
-            "myknx 2fa verification url", url=url, user_code=user_code, opened=opened
-        )
-
-    def _set_myknx_products(self, products: list[dict[str, object]]) -> None:
-        # Login succeeded: remember the username (not the password) for next time.
-        if self._myknx_username:
-            data = load_settings("app")
-            if data.get("myknx_username") != self._myknx_username:
-                data["myknx_username"] = self._myknx_username
-                save_settings("app", data)
-        items: list[tuple[str, str, bool]] = []
-        if products:
-            # The label falls back to the raw id when no name field is recognized; log the actual
-            # keys once so an unrecognized schema can be mapped without a live capture.
-            self._log.info(
-                "myknx products", count=len(products), keys=sorted(products[0])
-            )
-        for p in products:
-            pid = str(p.get("id") or p.get("productId") or "")
-            if not pid:
-                continue
-            name = _myknx_product_name(p, pid)
-            lic = str(p.get("licenseNumber") or "")
-            # A product has no unique name (several share a product-type name), so pair the name
-            # with the license number; fall back to the raw id when neither is available.
-            label = (
-                "  -  ".join(x for x in (name if name != pid else "", lic) if x) or pid
-            )
-            # Only cloud-capable, non-expired licenses can produce an online certificate (the cloud
-            # filter). The others stay visible but disabled, with the reason appended to the label.
-            expired = bool(p.get("isExpired"))
-            cloud = bool(p.get("cloud_capable"))
-            enabled = cloud and not expired
-            if not enabled:
-                reason = S.MYKNX_SIGN_EXPIRED if expired else S.MYKNX_SIGN_NO_CLOUD
-                label = f"{label}  ({reason})"
-            items.append((pid, label, enabled))
-        self._myknx_products = items
-        enabled_pids = {pid for pid, _, enabled in items if enabled}
-        if self._myknx_selected_pid not in enabled_pids:
-            # Prefer the first signable license; leave empty (Sign disabled) when none qualifies.
-            self._myknx_selected_pid = (
-                next(iter(enabled_pids), "") if enabled_pids else ""
-            )
-
-    def _render_myknx_sign_modal(self) -> None:
-        """After the save dialog, ask whether to also sign the export with a MyKnx certificate.
-
-        The user logs in first; we fetch the account's licenses and let them pick one (they need
-        not know the product id). 'Export without certificate' always saves a normally-signed file.
-        """
-        pending = self._export_pending
-        if (
-            pending is not None
-            and self._project_service.download_generation != pending[1]
-        ):
-            # Another project is open than the one to export.
-            self._refuse_export(pending[0])
-            self._export_pending = pending = None
-        if pending is not None and not _keep_popup_open(S.MYKNX_SIGN_TITLE):
-            return
-        if self._myknx_prompt_requested:
-            self._myknx_prompt_requested = False
-            self._myknx_products = None  # fresh login each export
-            self._myknx_login_error = ""
-            self._export_preselect = True  # select the preferred way once, this opening
-        # Fixed width so the wrapped text actually wraps and labels aren't pushed off-screen
-        # (auto-resize + full-width inputs made this window span the whole screen before).
-        if not begin_dialog(S.MYKNX_SIGN_TITLE, width=700.0):
-            return
-        if pending is None:
-            imgui.close_current_popup()
-            end_dialog()
-            return
-        dest, session = pending
-        fitted_heading(S.MYKNX_SIGN_PROMPT)
-        imgui.spacing()
-        # The fields' titles in front of them, every field from the same column, also the ones on
-        # the login tab's page (inside its padding).
-        style = imgui.get_style()
-        self._sign_title_w = (
-            max(
-                imgui.calc_text_size(label).x
-                for label in (
-                    S.EXPORT_FORMAT,
-                    S.MYKNX_SIGN_USERNAME,
-                    S.MYKNX_SIGN_PASSWORD,
-                    S.MYKNX_SIGN_LICENSE,
-                )
-            )
-            + style.item_spacing.x
-        )
-        # Target format: schema 23 (the default) or schema 20.
-        _title_in_front(
-            S.EXPORT_FORMAT,
-            imgui.get_cursor_start_pos().x
-            + style.window_padding.x
-            + style.child_border_size
-            + self._sign_title_w,
-        )
-        formats = [("23", S.EXPORT_FORMAT_ETS6), ("20", S.EXPORT_FORMAT_ETS5)]
-        current = next(lbl for code, lbl in formats if code == self._export_schema)
-        imgui.set_next_item_width(-1)
-        if begin_combo("##export_schema", current):
-            for code, lbl in formats:
-                if imgui.selectable(lbl, code == self._export_schema)[0]:
-                    self._set_export_schema(code)
-            end_combo()
-        changed, self._export_remove_unused = checkbox(
-            S.EXPORT_REMOVE_UNUSED, self._export_remove_unused
-        )
-        if changed:
-            data = load_settings("app")
-            data["export_remove_unused_products"] = self._export_remove_unused
-            save_settings("app", data)
-        # The note next to the checkbox; it wraps below its start where the line is too short.
-        imgui.same_line()
-        imgui.push_style_color(
-            imgui.Col_.text, imgui.get_style_color_vec4(imgui.Col_.text_disabled)
-        )
-        imgui.text_wrapped(S.EXPORT_REMOVE_UNUSED_HELP)
-        imgui.pop_style_color()
-        imgui.spacing()
-        # Lock the credential fields while a login is in flight so an in-flight response for old
-        # credentials can't populate licenses after the fields changed (which would sign with new
-        # credentials against the old account's product id).
-        logging_in = bool(
-            self._myknx_login_thread and self._myknx_login_thread.is_alive()
-        )
-        # The two ways to license the export: signing online with a MyKnx login, or through the
-        # user's own ETS with a dongle.
-        selected_pid = ""
-        dongle = False
-        # Both tabs share one height so the dialog does not jump on switch, sized to the dongle steps
-        # (the taller tab) so they show without an inner scrollbar. The dongle box's text width is the
-        # tab page's content width (page padding + the box's own frame padding/border), without the
-        # copy button right of the box.
-        style = imgui.get_style()
-        steps_w = (
-            imgui.get_content_region_avail().x
-            - 2 * style.window_padding.x
-            - 2 * style.frame_padding.x
-            - 2 * style.frame_border_size
-            - icon_button_width(ICON_COPY)
-            - style.item_spacing.x
-        )
-        steps_key = (S.MYKNX_DONGLE_STEPS, steps_w)
-        if self._dongle_steps_wrapped[0] != steps_key:
-            self._dongle_steps_wrapped = (steps_key, _wrap_text(steps_key[0], steps_w))
-        steps_lines = self._dongle_steps_wrapped[1].count("\n") + 1
-        tab_page_h = (
-            steps_lines * imgui.get_text_line_height()
-            + 2 * style.frame_padding.y  # the steps box's own padding
-            + 2 * style.window_padding.y  # the tab page's own padding
-        )
-        # Local-ETS re-export drives the installed tool, so it makes no sense on a server (web mode):
-        # hidden there. On a desktop the tab always shows -- first and default when an installation
-        # was found, otherwise last with a hint why. Detection is independent of the build backend so
-        # the message can tell "no ETS" apart from "ETS found but no .NET SDK" and "not Windows".
-        if not self._ets_install_checked:
-            self._ets_install_checked = True
-            self._probe_ets()
-        ets_found = self._ets_install is not None
-        ets_available = ets_found and web.active_hub is None
-        ets_unavailable = web.active_hub is None and not ets_found
-        ets_local = False
-        active_tab = ""
-
-        def _tab_flags(key: str) -> int:
-            # Select the preferred way once, the frame the dialog opens.
-            if self._export_preselect and self._export_method == key:
-                return int(imgui.TabItemFlags_.set_selected)
-            return 0
-
-        with outlined_tabs():
-            if begin_tab_bar("##export_license"):
-                if (
-                    ets_available
-                    and imgui.begin_tab_item(S.MYKNX_ETS_TAB, None, _tab_flags("ets"))[
-                        0
-                    ]
-                ):
-                    ets_local = True
-                    active_tab = "ets"
-                    with tab_page("##ets_page", tab_page_h):
-                        self._render_ets_local_tab()
-                    imgui.end_tab_item()
-                if imgui.begin_tab_item(S.MYKNX_SIGN_TAB, None, _tab_flags("myknx"))[0]:
-                    active_tab = "myknx"
-                    with tab_page("##myknx_page", tab_page_h):
-                        selected_pid = self._render_myknx_login_tab(logging_in)
-                    imgui.end_tab_item()
-                if imgui.begin_tab_item(S.MYKNX_DONGLE_TAB, None, _tab_flags("dongle"))[
-                    0
-                ]:
-                    dongle = True
-                    active_tab = "dongle"
-                    with tab_page("##dongle_page", tab_page_h):
-                        self._render_dongle_tab()
-                    imgui.end_tab_item()
-                if (
-                    ets_unavailable
-                    and imgui.begin_tab_item(S.MYKNX_ETS_TAB, None, _tab_flags("ets"))[
-                        0
-                    ]
-                ):
-                    ets_local = True
-                    active_tab = "ets"
-                    with tab_page("##ets_page", tab_page_h):
-                        self._render_ets_local_tab()
-                    imgui.end_tab_item()
-                imgui.end_tab_bar()
-        self._export_preselect = False
-        # Remember the way the user settled on, so the next export preselects it.
-        if active_tab:
-            self._set_export_method(active_tab)
-        imgui.spacing()
-        # The folder-signing key signs plain .knxproj exports. The button is shown on every tab;
-        # on the ETS tab a note says the primary Export Through ETS needs no key (ETS re-signs the
-        # project itself), so the key only matters for Export Without Certificate there. Child
-        # modal: closing it returns to the export dialog.
-        if ets_local:
-            imgui.text_wrapped(
-                S.MYKNX_ETS_KEY_NOTE.format(
-                    action=S.MYKNX_ETS_CONFIRM, skip=S.MYKNX_SIGN_SKIP
-                )
-            )
-        if signing_key_is_placeholder():
-            imgui.push_style_color(imgui.Col_.text, status_color("warning"))
-            imgui.text_wrapped(S.SIGNING_KEY_PLACEHOLDER_HINT)
-            imgui.pop_style_color()
-        if imgui.button(S.SIGNING_KEY_BUTTON, imgui.ImVec2(-1, 0)):
-            imgui.open_popup(S.SIGNING_KEY_TITLE)
-        self._render_signing_key_modal()
-        # OAuth-credentials config modal: opened automatically from "Start 2FA sign-in" when no
-        # credentials are available yet (no manual button).
-        if self._myknx_open_oauth_config:
-            imgui.open_popup(S.MYKNX_OAUTH_TITLE)
-            self._myknx_open_oauth_config = False
-        self._render_myknx_oauth_modal()
-
-        if ets_local:
-            # The installed tool imports and re-exports the project, so it writes the certificate.
-            # Confirm is disabled unless an install was found AND its build backend is present.
-            # Read after the tab render so a changed ETS 6/5 choice applies on the same frame.
-            ets_ready = self._ets_install is not None and self._ets_backend_ok
-            # "Export Without Certificate" is the plain .knxproj route (folder-signed, no
-            # certificate), the same as on the other tabs and the fast way out of the slow ETS run.
-            clicked = dialog_buttons(
-                S.MYKNX_ETS_CONFIRM,
-                S.MYKNX_SIGN_SKIP,
-                S.BTN_CANCEL,
-                enabled=[ets_ready, True, True],
-            )
-            if clicked == 0 and ets_ready:
-                self._do_export_via_ets(
-                    dest, session, accept_untested=self._ets_accept_untested
-                )
-                self._export_pending = None
-                imgui.close_current_popup()
-            elif clicked == 1:
-                self._do_export_knxproj(dest, session)
-                self._export_pending = None
-                imgui.close_current_popup()
-            elif clicked == 2:
-                self._export_pending = None
-                imgui.close_current_popup()
-            end_dialog()
-            return
-        if dongle:
-            # The dongle way writes the project into the ETS 6 ProjectStore instead of a file.
-            clicked = dialog_buttons(
-                S.MYKNX_DONGLE_EXPORT_STORE, S.MYKNX_SIGN_SKIP, S.BTN_CANCEL
-            )
-            if clicked == 0:
-                # ETS 5 ProjectStore export is disabled for now: a fresh ETS 5 store still needs
-                # the split manufacturer cache (H/C/A + binary COC/PC/CPC) this writer does not
-                # produce yet, without which ETS 5 can crash opening an area with devices. For
-                # ETS 5 use the "Export without Certificate" .knxproj route instead (see the
-                # steps). Re-enable when the cache is produced:
-                # self._begin_projectstore_export(project_store.StoreFormat.ETS5, session)
-                self._begin_projectstore_export(project_store.StoreFormat.ETS6, session)
-                self._export_pending = None
-                imgui.close_current_popup()
-                end_dialog()
-                return
-        else:
-            clicked = dialog_buttons(
-                S.MYKNX_SIGN_CONFIRM,
-                S.MYKNX_SIGN_SKIP,
-                S.BTN_CANCEL,
-                enabled=[bool(selected_pid) and not logging_in, True, True],
-            )
-        sign, skip, cancel = clicked == 0, clicked == 1, clicked == 2
-        if sign and selected_pid:
-            # An OAuth (2FA) session is already authenticated; otherwise sign with username/password.
-            if self._myknx_oauth_session is not None:
-                signer = session_certificate_signer(
-                    self._myknx_oauth_session, selected_pid
-                )
-            else:
-                signer = myknx_certificate_signer(
-                    self._myknx_username, self._myknx_password, selected_pid
-                )
-            self._do_export_knxproj(dest, session, signer)
-            self._export_pending = None
-            imgui.close_current_popup()
-        elif skip:
-            self._do_export_knxproj(dest, session)
-            self._export_pending = None
-            imgui.close_current_popup()
-        elif cancel:
-            self._export_pending = None
-            imgui.close_current_popup()
-        end_dialog()
-
-    def _render_myknx_login_tab(self, logging_in: bool) -> str:
-        """Credentials, login and license choice. Returns the selected product id ("" if none)."""
-        # An ETS running with the same account claims the license for its own session.
-        imgui.push_style_color(imgui.Col_.text, status_color("error"))
-        imgui.text_wrapped(S.MYKNX_SIGN_ETS_RUNNING)
-        imgui.pop_style_color()
-        imgui.spacing()
-        # Titles in front of the fields. Editing credentials invalidates a previous login.
-        if logging_in:
-            imgui.begin_disabled()
-        _title_in_front(S.MYKNX_SIGN_USERNAME, self._sign_value_x())
-        imgui.set_next_item_width(-1)
-        user_changed, self._myknx_username = imgui.input_text(
-            "##myknx_user", self._myknx_username
-        )
-        _title_in_front(S.MYKNX_SIGN_PASSWORD, self._sign_value_x())
-        imgui.set_next_item_width(-1)
-        pw_changed, self._myknx_password = imgui.input_text(
-            "##myknx_pw", self._myknx_password, imgui.InputTextFlags_.password
-        )
-        if logging_in:
-            imgui.end_disabled()
-        if (user_changed or pw_changed) and self._myknx_products is not None:
-            self._myknx_products = None  # credentials changed -> require re-login
-            self._myknx_login_error = ""
-            self._myknx_oauth_session = None
-            self._myknx_2fa_prompt = False
-        return self._render_myknx_license_section(logging_in)
-
-    def _sign_value_x(self) -> float:
-        """Where the Sign Export fields start in the current window (page)."""
-        return imgui.get_cursor_start_pos().x + self._sign_title_w
-
-    def _render_myknx_license_section(self, logging_in: bool) -> str:
-        """Login button / license dropdown. Returns the selected product id ("" if none)."""
-        if logging_in:
-            imgui.text_disabled(S.MYKNX_SIGN_LOGGING_IN)
-            if self._myknx_oauth_user_code:
-                # Device-code flow: the browser is open; show the code the user must confirm.
-                imgui.text_wrapped(
-                    S.MYKNX_SIGN_2FA_WAITING.format(code=self._myknx_oauth_user_code)
-                )
-                if self._myknx_oauth_url:
-                    # Show the URL too (selectable), in case the browser did not open.
-                    imgui.set_next_item_width(-1)
-                    imgui.input_text(
-                        "##oauth_url",
-                        self._myknx_oauth_url,
-                        imgui.InputTextFlags_.read_only,
-                    )
-            return ""
-        if self._myknx_2fa_prompt:
-            # 401 is ambiguous (wrong password vs. 2FA account); let the user decide.
-            imgui.text_colored(status_color("warning"), S.MYKNX_2FA_PROMPT)
-            if imgui.button(S.MYKNX_2FA_REENTER, px_vec2(240, 0)):
-                self._myknx_2fa_prompt = False
-                self._myknx_products = None  # back to the credential fields
-            imgui.same_line()
-            if imgui.button(S.MYKNX_2FA_START, px_vec2(200, 0)):
-                self._myknx_2fa_prompt = False
-                # Need the OAuth client credentials first; if none are cached and ETS is not in a
-                # standard path, open the config modal so the user can enter/extract them.
-                if (
-                    load_myknx_oauth_credentials() is None
-                    and not default_myknx_dll_path()
-                ):
-                    self._myknx_open_oauth_config = True
-                else:
-                    self._start_myknx_oauth_login()
-            return ""
-        if self._myknx_products is None:
-            can_login = bool(self._myknx_username and self._myknx_password)
-            if not can_login:
-                imgui.begin_disabled()
-            imgui.set_cursor_pos_x(self._sign_value_x())
-            if imgui.button(S.MYKNX_SIGN_LOGIN, px_vec2(150, 0)):
-                self._start_myknx_login()
-            if not can_login:
-                imgui.end_disabled()
-            return ""
-        if self._myknx_login_error:
-            imgui.text_colored(
-                status_color("error"),
-                S.MYKNX_SIGN_LOGIN_FAILED.format(error=self._myknx_login_error),
-            )
-            return ""
-        if not self._myknx_products:
-            imgui.text_disabled(S.MYKNX_SIGN_NO_LICENSES)
-            return ""
-        _title_in_front(S.MYKNX_SIGN_LICENSE, self._sign_value_x())
-        current = next(
-            (
-                lbl
-                for pid, lbl, _enabled in self._myknx_products
-                if pid == self._myknx_selected_pid
-            ),
-            self._myknx_products[0][1],
-        )
-        imgui.set_next_item_width(-1)
-        if begin_combo("##myknx_license", current):
-            for pid, lbl, enabled in self._myknx_products:
-                # Non-cloud/expired licenses stay visible but greyed out and unselectable, so the
-                # user sees the whole account and why a license cannot sign online.
-                if not enabled:
-                    imgui.begin_disabled()
-                    imgui.selectable(lbl, False)
-                    imgui.end_disabled()
-                elif imgui.selectable(lbl, pid == self._myknx_selected_pid)[0]:
-                    self._myknx_selected_pid = pid
-            end_combo()
-        if not any(enabled for _pid, _lbl, enabled in self._myknx_products):
-            imgui.push_style_color(imgui.Col_.text, status_color("warning"))
-            imgui.text_wrapped(S.MYKNX_SIGN_NO_CLOUD_HINT)
-            imgui.pop_style_color()
-        return self._myknx_selected_pid
 
     def _do_import_knxproj(self, source: str, dest: str) -> None:
         self._log.info("knxproj import requested", source=source, dest=dest)
@@ -4408,50 +3230,6 @@ class KnxGuiApp:
         )
         self._log.debug("knxproj import destination dialog opened", source=source)
 
-    def _prompt_ga_export_dest(self, source: str) -> None:
-        """Remember the GA-export source and ask where to save the imported .xknx project."""
-        if not self._can_launch_file_dialog():
-            return
-        self._import_ga_export_source = source
-        self._import_ga_export_save_dialog = file_dialogs.save_file(
-            S.FILE_DIALOG_PROJECT_SAVE_TITLE,
-            Path(source).with_suffix(".xknx").name,
-            [S.FILE_DIALOG_PROJECT_FILTER, "*.xknx", S.FILE_DIALOG_ALL_FILES, "*"],
-            pfd.opt.force_overwrite,
-        )
-
-    def _do_import_ga_export(self, source: str, dest: str) -> None:
-        # A network destination asks for consent (work on a local copy) before the import runs.
-        cancel = threading.Event()
-
-        def worker() -> None:
-            self._log.info("importing ga export", source=source, dest=dest)
-            try:
-                self._project_service.import_ga_export(
-                    Path(source),
-                    Path(dest),
-                    cancel=cancel,
-                    committing=self._cancel_no_longer_possible,
-                )
-                # Import opens the freshly built .xknx; record it in Open Recent like a normal open.
-                self._add_recent(dest)
-                if self._project_service.mirroring_active:
-                    self._mirror_notice = str(self._project_service.mirror_home)
-            except ImportCancelled:
-                self._log.info("ga export import cancelled", source=source)
-                self._knxprod_result = S.IMPORT_CANCELLED
-            except ProjectStorageError as e:
-                self._log.error(
-                    "Cannot save the project here", source=source, error=str(e)
-                )
-            except (OSError, ValueError, SQLAlchemyError) as e:
-                self._log.error("ga export import failed", source=source, error=str(e))
-
-        self._maybe_consent_then(
-            dest,
-            lambda: self._run_bg(S.PROGRESS_IMPORT_GA_EXPORT, worker, cancel=cancel),
-        )
-
     def _undo(self) -> None:
         self._project_service.undo()
 
@@ -5717,211 +4495,6 @@ class KnxGuiApp:
             imgui.close_current_popup()
         end_dialog()
 
-    def _render_export_summary_modal(self) -> None:
-        """A success window shown after a completed .knxproj export, listing the archive's details:
-        file size, device/building/group-address counts, bundled manufacturer folders, and whether
-        it carries a folder signature and a MyKnx certificate."""
-        if self._export_summary_requested:
-            imgui.open_popup(S.EXPORT_SUMMARY_TITLE)
-            self._export_summary_requested = False
-        if not begin_dialog(S.EXPORT_SUMMARY_TITLE, min_width=420.0):
-            return
-        summary = self._export_summary
-        if summary is None:
-            end_dialog()
-            return
-        imgui.text_wrapped(
-            S.EXPORT_SUMMARY_INTRO.format(name=Path(self._export_summary_path).name)
-        )
-        imgui.spacing()
-        yes, no = S.EXPORT_SUMMARY_YES, S.EXPORT_SUMMARY_NO
-        rows = [
-            (S.EXPORT_SUMMARY_PROJECT, summary.project_name),
-            (S.EXPORT_SUMMARY_FILE_SIZE, human_size(summary.file_size)),
-            (S.EXPORT_SUMMARY_FORMAT, self._export_summary_schema),
-            (S.EXPORT_SUMMARY_MASTER_VERSION, str(summary.master_version)),
-            (S.EXPORT_SUMMARY_EXPORTED_AT, self._export_summary_at),
-            (S.EXPORT_SUMMARY_DEVICES, str(summary.device_count)),
-            (
-                S.EXPORT_SUMMARY_TOPOLOGY,
-                f"{summary.area_count} / {summary.line_count}",
-            ),
-            (S.EXPORT_SUMMARY_BUILDINGS, str(summary.building_count)),
-            (
-                S.EXPORT_SUMMARY_FLOORS_ROOMS,
-                f"{summary.floor_count} / {summary.room_count}",
-            ),
-            (S.EXPORT_SUMMARY_GROUP_ADDRESSES, str(summary.group_address_count)),
-            (S.EXPORT_SUMMARY_GROUP_OBJECT_LINKS, str(summary.com_object_link_count)),
-            (S.EXPORT_SUMMARY_FUNCTIONS, str(summary.function_count)),
-            (S.EXPORT_SUMMARY_MANUFACTURERS, str(summary.manufacturer_count)),
-            (S.EXPORT_SUMMARY_SIGNED, yes if summary.signed else no),
-            (S.EXPORT_SUMMARY_CERTIFICATE, yes if summary.certificate else no),
-        ]
-        if imgui.begin_table("##export_summary", 2, imgui.TableFlags_.sizing_fixed_fit):
-            for label, value in rows:
-                imgui.table_next_row()
-                imgui.table_next_column()
-                imgui.text_disabled(label)
-                imgui.table_next_column()
-                imgui.text(value)
-            imgui.end_table()
-        if summary.unverifiable_folders:
-            # The signature is a best-effort one the importer may reject: say why and name the files.
-            imgui.spacing()
-            imgui.push_style_color(imgui.Col_.text, status_color("error"))
-            text = S.EXPORT_SUMMARY_UNSIGNED
-            if self._export_summary_signer is not None and not summary.certificate:
-                text += f" {S.EXPORT_SUMMARY_NOT_CERTIFIED}"
-            imgui.text_wrapped(text)
-            imgui.pop_style_color()
-            _bullet_list("##export_unsigned_files", summary.unverifiable_files)
-        incompatible = bool(summary.schema_incompatible_products)
-        # Only offered while the exported project is open.
-        removable = incompatible and (
-            self._export_summary_session == self._project_service.download_generation
-        )
-        if incompatible:
-            # The chosen ETS version cannot read some device's product data; this file will not
-            # import. Flag it in red and list the affected devices, with a remove-and-re-export
-            # action below.
-            imgui.spacing()
-            imgui.push_style_color(imgui.Col_.text, status_color("error"))
-            text = S.EXPORT_SUMMARY_INCOMPAT
-            if removable:
-                count = len(self._export_summary_incompat_rows)
-                text += f" {S.EXPORT_SUMMARY_INCOMPAT_REMOVE(count)}"
-            imgui.text_wrapped(text)
-            imgui.pop_style_color()
-            _bullet_list(
-                "##export_incompat_devices",
-                [label for _nid, label in self._export_summary_incompat_rows],
-            )
-        if removable:
-            labels = [
-                S.EXPORT_INCOMPAT_REMOVE(len(self._export_summary_incompat_rows)),
-                S.BTN_OPEN_FOLDER,
-                S.EXPORT_SUMMARY_CLOSE,
-            ]
-            clicked = dialog_buttons(*labels)
-            if clicked == 0:
-                imgui.close_current_popup()
-                self._remove_incompat_devices_and_export()
-            elif clicked == 1:
-                self._open_folder(Path(self._export_summary_path).parent)
-            elif clicked == 2:
-                imgui.close_current_popup()
-        else:
-            clicked = dialog_buttons(S.BTN_OPEN_FOLDER, S.EXPORT_SUMMARY_CLOSE)
-            if clicked == 0:
-                self._open_folder(Path(self._export_summary_path).parent)
-            elif clicked == 1:
-                imgui.close_current_popup()
-        end_dialog()
-
-    def _remove_incompat_devices_and_export(self) -> None:
-        """Remove the devices the export summary names from the project exported, not from one
-        opened since then, and export it again."""
-        removed = self._export_summary_incompat_rows
-        dest, session = self._export_summary_path, self._export_summary_session
-        if not removed:
-            return
-        with self._catalog_service.io_lock:
-            if self._project_service.download_generation != session:
-                self._refuse_export(dest)
-                return
-            for nid, _label in removed:
-                self._project_service.remove_device(nid)
-        self._flash_toast(
-            S.EXPORT_INCOMPAT_REMOVED(len(removed)).format(count=len(removed))
-        )
-        self._do_export_knxproj(dest, session, self._export_summary_signer)
-
-    def _render_export_failure_modal(self) -> None:
-        """The Export Failed window: which file, why, and for a certificate that could not be
-        obtained the ways to export without one."""
-        if self._export_failure_requested:
-            imgui.open_popup(S.EXPORT_FAILED_TITLE)
-            self._export_failure_requested = False
-        if not begin_dialog(S.EXPORT_FAILED_TITLE, width=520.0):
-            return
-        failure = self._export_failure
-        if failure is None:
-            imgui.close_current_popup()
-            end_dialog()
-            return
-        text, reason, signing = failure
-        with heading():
-            imgui.text_wrapped(text)
-        imgui.spacing()
-        if signing:
-            imgui.text_wrapped(S.EXPORT_FAILED_CERTIFICATE)
-        imgui.text_wrapped(reason)
-        if signing:
-            imgui.spacing()
-            imgui.text_wrapped(S.EXPORT_FAILED_CERTIFICATE_HINT)
-        if dialog_buttons(S.EXPORT_SUMMARY_CLOSE) == 0:
-            self._export_failure = None
-            imgui.close_current_popup()
-        end_dialog()
-
-    def _render_ets_result_modal(self) -> None:
-        """The Export Complete window for an export through the installed ETS: whether it was
-        certified, or exported without a certificate."""
-        # The same title as the export summary, but a window of its own: closing this one
-        # (nothing to show) must not close the summary.
-        title = f"{S.EXPORT_SUMMARY_TITLE}###installed_tool_export_result"
-        if self._ets_result_requested:
-            imgui.open_popup(title)
-            self._ets_result_requested = False
-        if not begin_dialog(title, width=520.0):
-            return
-        message = self._ets_result
-        if message is None:
-            imgui.close_current_popup()
-            end_dialog()
-            return
-        imgui.text_wrapped(message)
-        if dialog_buttons(S.EXPORT_SUMMARY_CLOSE) == 0:
-            self._ets_result = None
-            imgui.close_current_popup()
-        end_dialog()
-
-    def _render_signing_warning_modal(self) -> None:
-        """One-time warning before an export whose folder signature would use a placeholder key:
-        ETS rejects such a file on import. Shown once per session; confirming re-runs the export."""
-        pending = self._signing_warning_pending
-        if (
-            pending is not None
-            and self._project_service.download_generation != pending[1]
-        ):
-            # Another project is open than the one to export.
-            self._refuse_export(pending[0])
-            self._signing_warning_pending = pending = None
-        if pending is not None and not _keep_popup_open(S.SIGNING_WARNING_TITLE):
-            return
-        if not begin_dialog(S.SIGNING_WARNING_TITLE, width=520.0):
-            return
-        if pending is None:
-            imgui.close_current_popup()
-            end_dialog()
-            return
-        imgui.push_style_color(imgui.Col_.text, imgui.ImVec4(0.85, 0.7, 0.3, 1.0))
-        imgui.text_wrapped(S.SIGNING_WARNING_TEXT)
-        imgui.pop_style_color()
-        clicked = dialog_buttons(S.SIGNING_WARNING_EXPORT_ANYWAY, S.BTN_CANCEL)
-        if clicked == 0:
-            self._signing_warning_acknowledged = True
-            self._signing_warning_pending = None
-            imgui.close_current_popup()
-            end_dialog()
-            self._do_export_knxproj(*pending)
-            return
-        if clicked == 1:
-            self._signing_warning_pending = None
-            imgui.close_current_popup()
-        end_dialog()
-
     # --- compact project ---------------------------------------------------
 
     def _can_compact(self) -> bool:
@@ -6509,401 +5082,6 @@ class KnxGuiApp:
                 if _dock_window_name(window) in self._focus_after_dialog:
                     window.focus_window_at_next_frame = True
             self._focus_after_dialog = []
-
-    def _render_projectstore_confirm_modal(self) -> None:
-        """Ask whether to overwrite an existing store folder or add a separate, renamed copy."""
-        pending = self._projectstore_confirm
-        if (
-            pending is not None
-            and self._project_service.download_generation != pending[2]
-        ):
-            # Another project is open than the one to export.
-            self._refuse_export(str(pending[0]))
-            self._projectstore_confirm = pending = None
-        if pending is not None and not _keep_popup_open(S.MYKNX_DONGLE_EXISTS_TITLE):
-            return
-        if not begin_dialog(S.MYKNX_DONGLE_EXISTS_TITLE, width=480.0):
-            return
-        if pending is None:
-            imgui.close_current_popup()
-            end_dialog()
-            return
-        store, installer_guid, session = pending
-        imgui.text_wrapped(
-            S.MYKNX_DONGLE_EXISTS_PROMPT.format(pid=self._project_service.pid or "")
-        )
-        clicked = dialog_buttons(
-            S.MYKNX_DONGLE_OVERWRITE, S.MYKNX_DONGLE_NEW_COPY, S.BTN_CANCEL
-        )
-        if clicked is not None:
-            self._projectstore_confirm = None
-            imgui.close_current_popup()
-            if clicked == 0:
-                self._export_to_ets6_projectstore(
-                    store, installer_guid, session, create_copy=False
-                )
-            elif clicked == 1:
-                self._export_to_ets6_projectstore(
-                    store, installer_guid, session, create_copy=True
-                )
-        end_dialog()
-
-    def _render_dongle_tab(self) -> None:
-        """Step-by-step 'license with a dongle' in its tab of the export dialog; the dialog's first
-        button writes the project into the ETS 6 ProjectStore."""
-        # Read-only multiline input so the text stays selectable/copyable inline (mouse-drag +
-        # Ctrl/Cmd+C). It does NOT word-wrap, so hard-wrap to the box width first (long paths and
-        # P-XXXX_M-dummy stay intact) — otherwise long lines are clipped on the right.
-        style = imgui.get_style()
-        # The box's text width: inside its padding and the border (sized to its full content below,
-        # so there is no scrollbar to leave room for), with the copy button right of the box.
-        button_slot = icon_button_width(ICON_COPY) + style.item_spacing.x
-        width = (
-            imgui.get_content_region_avail().x
-            - 2 * style.frame_padding.x
-            - 2 * style.frame_border_size
-            - button_slot
-        )
-        key = (S.MYKNX_DONGLE_STEPS, width)
-        if self._dongle_steps_wrapped[0] != key:
-            self._dongle_steps_wrapped = (key, _wrap_text(key[0], width))
-        wrapped = self._dongle_steps_wrapped[1]
-        # Size the box to its wrapped line count so every step shows without an inner scrollbar. The
-        # read-only multiline advances one font line (no item spacing) per line, so use the plain line
-        # height; the surrounding tab page was sized to fit exactly this box.
-        lines = wrapped.count("\n") + 1
-        height = lines * imgui.get_text_line_height() + 2 * style.frame_padding.y
-        imgui.input_text_multiline(
-            "##dongle_steps",
-            wrapped,
-            imgui.ImVec2(-button_slot, height),
-            imgui.InputTextFlags_.read_only,
-        )
-        imgui.same_line()
-        if copy_button("dongle_steps", S.MYKNX_DONGLE_STEPS):
-            self._flash_toast(S.COPIED)
-
-    def _probe_ets(self) -> None:
-        """Detect a local ETS install (backend-independent) and record the outcome + a log line.
-
-        Skipped in the browser UI (the server has no local ETS). The probe details go to the log so
-        the reason for an unavailable export (not Windows / no ETS / missing .NET SDK) is visible.
-        """
-        if web.active_hub is not None:
-            self._ets_install, self._ets_is5, self._ets_detection = None, False, None
-            self._ets_backend_ok = False
-            return
-        det = detect_local_ets()
-        self._ets_detection = det
-        self._apply_ets_choice(det.ets6 is None)
-        self._log.info(
-            "local ETS detection",
-            windows=det.is_windows,
-            found=self._ets_install.directory if self._ets_install else None,
-            backend=self._ets_backend_ok,
-            detail=" | ".join(det.probed),
-        )
-
-    def _apply_ets_choice(self, use5: bool) -> None:
-        """Select ETS 6 or ETS 5 from the probe, clamping to what was actually found."""
-        det = self._ets_detection
-        if det is None:
-            self._ets_install, self._ets_is5, self._ets_backend_ok = None, False, False
-            return
-        if use5 and det.ets5 is None:
-            use5 = False
-        if not use5 and det.ets6 is None:
-            use5 = det.ets5 is not None
-        self._ets_is5 = use5
-        self._ets_install = det.ets5 if use5 else det.ets6
-        self._ets_backend_ok = det.ets5_backend if use5 else det.ets6_backend
-
-    def _render_ets_local_tab(self) -> None:
-        """'License through the installed ETS' tab: show the detected install and run the re-export."""
-        amber = status_color("warning")
-        green = status_color("success")
-        det = self._ets_detection
-        install = self._ets_install
-        if install is None:
-            imgui.push_style_color(imgui.Col_.text, amber)
-            if det is not None and not det.is_windows:
-                imgui.text_wrapped(S.MYKNX_ETS_NOT_WINDOWS)
-            else:
-                imgui.text_wrapped(S.MYKNX_ETS_NONE_FOUND)
-            imgui.pop_style_color()
-            # Debug detail: the probed locations and why each failed (raw paths, not translated).
-            if det is not None:
-                for line in det.probed:
-                    imgui.text_disabled(line)
-            return
-        # When both ETS 6 and ETS 5 are installed, let the user pick which one signs.
-        if det is not None and det.ets6 is not None and det.ets5 is not None:
-            imgui.text_wrapped(S.MYKNX_ETS_PICK)
-            if radio_button(
-                S.MYKNX_ETS_PICK_ETS6.format(version=det.ets6.version or "?"),
-                not self._ets_is5,
-            ):
-                self._apply_ets_choice(False)
-            imgui.same_line()
-            if radio_button(
-                S.MYKNX_ETS_PICK_ETS5.format(version=det.ets5.version or "?"),
-                self._ets_is5,
-            ):
-                self._apply_ets_choice(True)
-        else:
-            version = install.version or S.MYKNX_ETS_VERSION_UNKNOWN
-            imgui.text_colored(green, S.MYKNX_ETS_FOUND.format(version=version))
-        imgui.text_wrapped(S.MYKNX_ETS_HINT)
-        if self._ets_is5:
-            imgui.text_wrapped(S.MYKNX_ETS5_SLOW_HINT.format(tab=S.MYKNX_DONGLE_TAB))
-        if not self._ets_backend_ok:
-            imgui.push_style_color(imgui.Col_.text, amber)
-            imgui.text_wrapped(S.MYKNX_ETS_NO_BACKEND)
-            imgui.pop_style_color()
-        if not install.tested:
-            _, self._ets_accept_untested = checkbox(
-                S.MYKNX_ETS_ACCEPT_UNTESTED, self._ets_accept_untested
-            )
-
-    def _do_export_via_ets(
-        self, dest: str, session: int, *, accept_untested: bool
-    ) -> None:
-        """Export the project of ``session`` to a temp file, then re-export it through the installed
-        ETS to ``dest``.
-
-        The installed tool uses the user's licence and must produce a validated certificate.
-        Runs off the UI thread because a run can take minutes.
-        """
-        if self._myknx_thread and self._myknx_thread.is_alive():
-            return
-        try:
-            prepared = capture_export(
-                self._project_service, self._catalog_service.io_lock, session
-            )
-        except OtherProjectOpen:
-            self._refuse_export(dest)
-            return
-        except Exception as e:
-            self._log.error("export preparation failed", path=dest, error=str(e))
-            self._show_export_failure(dest, str(e) or type(e).__name__)
-            return
-        remove_unused = self._export_remove_unused
-        # ETS 5 reads only project/20; stage at 20 for it regardless of the chosen export format.
-        schema = "20" if self._ets_is5 else self._export_schema
-        # Pick the matching helper for the detected version (captured on the UI thread).
-        sign_local = ets5_local_sign if self._ets_is5 else ets_local_sign
-        cancel_requested = threading.Event()
-
-        def stage(text: str) -> None:
-            if not cancel_requested.is_set():
-                self.set_progress(None, text)
-
-        def cancel_export() -> None:
-            cancel_requested.set()
-            self.set_progress(None, S.EXPORT_STAGE_CANCELLING)
-
-        def _run() -> None:
-            try:
-                _export()
-            finally:
-                self._progress_running = False
-                prepared.cleanup()
-
-        def _export() -> None:
-            stage(S.EXPORT_STAGE_BUNDLE)
-            work: Path | None = None
-            unsigned_files: list[str] = []
-            try:
-                work = Path(tempfile.mkdtemp(prefix="xknx_etsexport_"))
-                staged = work / Path(dest).name
-                result = export_knxproj(
-                    prepared.source,
-                    staged,
-                    password=prepared.password,
-                    schema=schema,
-                    catalog_sources=partial(
-                        catalog_export_sources,
-                        catalog=self._catalog_service,
-                        log=self._log,
-                        on_collected=lambda: stage(S.EXPORT_STAGE_WRITE),
-                    ),
-                    fetch_master=True,
-                    master_cache_dir=config_dir(),
-                    remove_unused_products=remove_unused,
-                    cancelled=cancel_requested.is_set,
-                    module_arguments=prepared.module_arguments,
-                    group_object_trees=prepared.group_object_trees,
-                    binary_data_transform=binary_data_for_export,
-                )
-                if result.missing_references:
-                    self._log.error(
-                        "export: references missing from the manufacturer bundle; ETS will reject "
-                        "the import (add the missing product to the catalog)",
-                        references=", ".join(result.missing_references),
-                        path=dest,
-                        shown="dialog",
-                    )
-                    self._show_export_failure(
-                        dest,
-                        S.EXPORT_FAILED_MISSING.format(
-                            references=", ".join(result.missing_references)
-                        ),
-                        heading=S.EXPORT_FAILED_NOT_IMPORTABLE,
-                    )
-                    return
-                unsigned_files = result.unverifiable_files
-                # The ETS run itself cannot be interrupted; honour a cancel issued during the
-                # staging export before it starts.
-                if cancel_requested.is_set():
-                    raise ExportCancelled
-                sign = sign_local(
-                    staged,
-                    dest,
-                    password=prepared.password or None,
-                    accept_untested=accept_untested,
-                    progress=stage,
-                )
-                self._last_export_path = dest
-                self._log.info(
-                    "project exported through the installed ETS",
-                    path=dest,
-                    certificate=sign.certificate_written,
-                    validation=sign.validation_ok,
-                    license=sign.license_name,
-                    devices=sign.licensed_devices,
-                    notes="; ".join(sign.notes),
-                )
-                self._show_ets_result(
-                    S.MYKNX_ETS_DONE_CERT.format(name=sign.license_name)
-                )
-            except ExportCancelled:
-                self._log.info("export cancelled", path=dest)
-                self._flash_toast(S.EXPORT_CANCELLED)
-            except EtsExportError as e:
-                self._log.error(
-                    "ETS export failed",
-                    path=dest,
-                    error=str(e),
-                    unsigned_files=", ".join(unsigned_files),
-                    shown="dialog",
-                )
-                reason = str(e)
-                if unsigned_files:
-                    # The likely cause: the file handed to ETS had no reliable signature.
-                    reason += (
-                        f"\n\n{S.EXPORT_SUMMARY_UNSIGNED}\n{', '.join(unsigned_files)}"
-                    )
-                self._show_export_failure(dest, reason)
-            except Exception as e:
-                self._log.error(
-                    "export failed",
-                    path=dest,
-                    error=f"{type(e).__name__}: {e}",
-                    shown="dialog",
-                )
-                self._show_export_failure(dest, str(e) or type(e).__name__)
-            finally:
-                if work is not None:
-                    shutil.rmtree(work, ignore_errors=True)
-
-        try:
-            self._begin_progress(S.EXPORT_PROGRESS_TEXT.format(name=Path(dest).name))
-            self._progress_cancel = cancel_export
-            self._myknx_thread = threading.Thread(target=_run, daemon=True)
-            self._myknx_thread.start()
-        except Exception as e:
-            self._progress_running = False
-            prepared.cleanup()
-            self._log.error("export start failed", path=dest, error=str(e))
-            self._show_export_failure(dest, str(e) or type(e).__name__)
-
-    def _render_signing_key_modal(self) -> None:
-        """Signing-key manager (view/edit/save/extract) as a dialog, opened from the Signing menu
-        or from the export dialog.
-
-        From the export dialog it is rendered inside that modal's scope so it stacks on top;
-        closing it returns to the export dialog without cancelling the export."""
-        if not begin_dialog(S.SIGNING_KEY_TITLE, width=40.0 * 16.0):
-            return
-        self._signing_plugin.render_contents()
-        if dialog_buttons(S.SIGNING_KEY_CLOSE) == 0:
-            imgui.close_current_popup()
-        end_dialog()
-
-    def _render_myknx_oauth_modal(self) -> None:
-        """Configure the OAuth client credentials for the 2FA sign-in.
-
-        Child modal of the export dialog: enter the client id/secret by hand, or extract them from
-        the user's own ``Knx.Ets.MyKnx.dll``. Cached per-user so this is a one-time setup."""
-        if not begin_dialog(S.MYKNX_OAUTH_TITLE, width=40.0 * 16.0):
-            return
-        imgui.text_wrapped(S.MYKNX_OAUTH_HELP)
-        imgui.spacing()
-        extracting = bool(
-            self._myknx_oauth_extract_thread
-            and self._myknx_oauth_extract_thread.is_alive()
-        )
-        if extracting:
-            imgui.begin_disabled()
-        imgui.text_disabled(S.MYKNX_OAUTH_CLIENT_ID)
-        imgui.set_next_item_width(-1)
-        _, self._myknx_client_id = imgui.input_text(
-            "##oauth_cid", self._myknx_client_id
-        )
-        imgui.text_disabled(S.MYKNX_OAUTH_CLIENT_SECRET)
-        imgui.set_next_item_width(-1)
-        _, self._myknx_client_secret = imgui.input_text(
-            "##oauth_secret", self._myknx_client_secret, imgui.InputTextFlags_.password
-        )
-        if extracting:
-            imgui.end_disabled()
-            imgui.text_disabled(S.MYKNX_OAUTH_EXTRACTING)
-        elif imgui.button(S.MYKNX_OAUTH_EXTRACT, imgui.ImVec2(-1, 0)):
-            self._myknx_oauth_dll_dialog = file_dialogs.open_file(
-                S.MYKNX_OAUTH_EXTRACT,
-                default_myknx_dll_path(),
-                [MYKNX_DLL_NAME, "*.dll", S.MYKNX_OAUTH_ALL_FILES, "*"],
-            )
-        self._poll_myknx_oauth_dialog()
-        if self._myknx_oauth_extract_error:
-            imgui.text_colored(status_color("error"), self._myknx_oauth_extract_error)
-        clicked = dialog_buttons(S.MYKNX_OAUTH_SAVE, S.SIGNING_KEY_CLOSE)
-        if clicked == 0:
-            client_id = self._myknx_client_id.strip()
-            client_secret = self._myknx_client_secret.strip()
-            save_myknx_oauth_credentials(client_id, client_secret)
-            imgui.close_current_popup()
-            # Continue straight into the browser sign-in once credentials are set.
-            if client_id and client_secret:
-                self._start_myknx_oauth_login()
-        elif clicked == 1:
-            imgui.close_current_popup()
-        end_dialog()
-
-    def _poll_myknx_oauth_dialog(self) -> None:
-        if (
-            self._myknx_oauth_dll_dialog is not None
-            and self._myknx_oauth_dll_dialog.ready()
-        ):
-            result = self._myknx_oauth_dll_dialog.result()
-            self._myknx_oauth_dll_dialog = None
-            if result:
-                self._start_myknx_oauth_extract(result[0])
-
-    def _start_myknx_oauth_extract(self, dll_path: str) -> None:
-        self._myknx_oauth_extract_error = ""
-
-        def _work() -> None:
-            try:
-                client_id, client_secret = extract_oauth_credentials(dll_path)
-                self._myknx_client_id = client_id
-                self._myknx_client_secret = client_secret
-                save_myknx_oauth_credentials(client_id, client_secret)
-            except Exception as e:
-                self._myknx_oauth_extract_error = f"{type(e).__name__}: {e}"
-
-        self._myknx_oauth_extract_thread = threading.Thread(target=_work, daemon=True)
-        self._myknx_oauth_extract_thread.start()
 
     def _palette_items(self) -> list[PaletteItem]:
         """What the command palette offers: the commands of the menus that can run now, the
@@ -8650,49 +6828,6 @@ def _product_language_items() -> list[tuple[str, str]]:
             label = S.LANGUAGE_ITEM.format(name=label, native=language.native)
         items.append((language.culture, label))
     return sorted(items, key=lambda item: _alphabetical(item[1]))
-
-
-def _title_in_front(label: str, value_x: float, *, dim: bool = True) -> None:
-    """``label`` as the title of the field that follows, which starts at ``value_x``. ``dim`` greys
-    the label (the default for secondary fields); pass ``dim=False`` to keep it at full contrast."""
-    imgui.align_text_to_frame_padding()
-    if dim:
-        imgui.text_disabled(label)
-    else:
-        imgui.text(label)
-    imgui.same_line(value_x)
-
-
-def _wrap_text(text: str, width: float) -> str:
-    """Hard-wrap each line to ``width`` pixels of the current font, preserving blank lines and
-    indentation. The continuation lines of a numbered step ("1. …") start under its text.
-
-    imgui's read-only multiline input keeps the text selectable/copyable but does NOT word-wrap,
-    so long lines get clipped on the right. Pre-wrapping here gives readable, non-clipped text while
-    staying copyable. Long tokens (Windows paths, ``P-XXXX_M-dummy``) are never split.
-    """
-    space = imgui.calc_text_size(" ").x or 1.0
-    out: list[str] = []
-    for line in text.split("\n"):
-        if not line.strip():
-            out.append("")
-            continue
-        indent = line[: len(line) - len(line.lstrip())]
-        hanging = indent
-        marker = re.match(r"\s*\d+\.\s+", line)
-        if marker is not None:
-            # Spaces as wide as the indentation and the number in front of the text.
-            hanging = " " * round(imgui.calc_text_size(marker.group(0)).x / space)
-        current = indent
-        for word in line.split():
-            candidate = f"{current} {word}" if current.strip() else current + word
-            if current.strip() and imgui.calc_text_size(candidate).x > width:
-                out.append(current)
-                current = hanging + word
-            else:
-                current = candidate
-        out.append(current)
-    return "\n".join(out)
 
 
 def _detect_locale() -> str:

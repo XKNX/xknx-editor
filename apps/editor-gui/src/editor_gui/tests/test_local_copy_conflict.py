@@ -11,10 +11,10 @@ from typing import Any
 import pytest
 from imgui_bundle import imgui
 
-from editor_gui import main
 from editor_gui.main import KnxGuiApp
 from editor_gui.plugins.project.local_copy import LocalCopyConflict
 from editor_gui.strings import S
+from editor_gui.tests.app_patch import patch_app_global
 from editor_gui.widgets.toasts import Toasts
 from xknxeditor.proj import ProjectPasswordRequired
 
@@ -87,7 +87,7 @@ def _answer(monkeypatch: pytest.MonkeyPatch, button: int | None) -> list[list[st
         shown.append(list(labels))
         return button
 
-    monkeypatch.setattr(main, "dialog_buttons", buttons)
+    patch_app_global(monkeypatch, "dialog_buttons", buttons)
     return shown
 
 

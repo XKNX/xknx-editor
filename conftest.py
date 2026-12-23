@@ -1,8 +1,10 @@
 """Shared by the tests of all packages and the app: the same application XML is
-parsed only once per process."""
+parsed only once per process, and no test uses the data folder of the user."""
 
 import hashlib
+import os
 import pickle
+import tempfile
 from pathlib import Path
 
 import pytest
@@ -19,6 +21,22 @@ _PARSER_TESTS = [
 ]
 # The pickled parses by the hash of their XML and its schema version.
 _parsed: dict[tuple[bytes, str], bytes] = {}
+
+
+def pytest_configure(config: pytest.Config) -> None:
+    """The editor's data folder (``editor_gui.settings.config_dir``) is a temporary one, one per
+    test process: many tests open a project or the catalog, which read and write there.
+
+    Set in the environment, it also holds for modules that imported ``config_dir`` themselves and
+    for the processes a test starts. A test can still replace ``config_dir`` with a folder of its own.
+    """
+    folder = tempfile.TemporaryDirectory(
+        prefix="xknx-editor-tests-", ignore_cleanup_errors=True
+    )
+    config.add_cleanup(folder.cleanup)
+    # What platformdirs asks first: on Linux and macOS, and on Windows.
+    for name in ("XDG_DATA_HOME", "WIN_PD_OVERRIDE_LOCAL_APPDATA"):
+        os.environ[name] = folder.name
 
 
 def _parse_once(xml_bytes: bytes, version: str) -> Knx:
