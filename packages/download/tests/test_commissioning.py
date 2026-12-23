@@ -255,6 +255,26 @@ async def test_the_serial_number_only_without_a_device_in_programming_mode() -> 
     )
 
 
+@pytest.mark.parametrize("known", [False, True])
+async def test_a_replacement_is_asked_about_without_a_serial_number_to_go_by(
+    known: bool,
+) -> None:
+    """The download is not told to use the serial number, also for a known IP Secure device."""
+
+    async def read(_address: IndividualAddress) -> bytes:
+        return _FOUND
+
+    with pytest.raises(SerialNumberMismatchError):
+        await _unless(
+            None,
+            cast("Any", object()),
+            in_programming_mode=_looked_for([IndividualAddress("15.15.255")]),
+            read_serial_number=read,
+            known=known,
+            project_serial_number=_STORED,
+        )
+
+
 async def test_a_known_serial_number_is_used_without_looking() -> None:
     async def look() -> list[IndividualAddress]:
         raise AssertionError("not looked for")
@@ -292,8 +312,10 @@ _SHARED = b"\xff" * 6
     ],
 )
 @pytest.mark.parametrize("answer", [True, False, None])
+@pytest.mark.parametrize("system_broadcast", [True, False])
 async def test_a_replaced_ip_secure_device_is_asked_about(
     monkeypatch: pytest.MonkeyPatch,
+    system_broadcast: bool,
     devices: list[str],
     found: bytes | None,
     told: list[bytes],
@@ -303,7 +325,9 @@ async def test_a_replaced_ip_secure_device_is_asked_about(
     async def read(*_: Any) -> bytes | None:
         return found
 
-    async def tell(*_: Any) -> set[bytes]:
+    async def tell(_xknx: Any, by_system_broadcast: bool) -> set[bytes]:
+        # Without one from here the router on the way makes it one.
+        assert by_system_broadcast is system_broadcast
         return set(told)
 
     async def look(_xknx: Any) -> list[IndividualAddress]:
@@ -319,7 +343,7 @@ async def test_a_replaced_ip_secure_device_is_asked_about(
     call = commissioning._ask_about_replaced_ip_device(  # pyright: ignore[reportPrivateUsage]
         cast("XKNX", object()),
         _STORED,
-        cast("Any", SimpleNamespace(system_broadcast=True)),
+        cast("Any", SimpleNamespace(system_broadcast=system_broadcast)),
         None if answer is None else confirm,
     )
     if not asked:
@@ -354,6 +378,39 @@ async def test_a_device_of_another_type_is_no_replacement(
         None,
         cast("Any", SimpleNamespace(any_device=False, refuses=lambda d: d == 0x0701)),
     )
+
+
+async def test_an_address_download_ignores_a_waiting_device_of_another_type(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Of a KNX IP Secure device that is addressed by its known serial number."""
+    written: list[bytes] = []
+
+    async def look(_xknx: Any) -> list[IndividualAddress]:
+        return [IndividualAddress("1.1.9")]
+
+    async def descriptor(*_: Any) -> int:
+        return 0x0701
+
+    async def write(*args: Any, **_: Any) -> None:
+        written.append(args[3])
+
+    monkeypatch.setattr(commissioning, "devices_in_programming_mode", look)
+    monkeypatch.setattr(commissioning, "_plain_descriptor", descriptor)
+    monkeypatch.setattr(commissioning, "_plain_serial_number", _no_serial_number)
+    monkeypatch.setattr(commissioning, "_ip_addresses", write)
+    await commissioning.download_individual_address(
+        cast("XKNX", SimpleNamespace(current_address=IndividualAddress("1.1.250"))),
+        "1.1.5",
+        security=cast("Any", object()),
+        serial_number=_STORED,
+        domain_address=bytes(21),
+        serial_number_known=True,
+        mask_check=cast(
+            "Any", SimpleNamespace(any_device=False, refuses=lambda d: d == 0x0701)
+        ),
+    )
+    assert written == [_STORED]
 
 
 async def test_the_serial_numbers_told_in_programming_mode(

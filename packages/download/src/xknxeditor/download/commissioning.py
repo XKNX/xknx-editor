@@ -301,7 +301,7 @@ async def _serial_number_unless_programming_mode(
     Without ``serial_number`` the address goes to the device in programming mode anyway. When a
     secured one tells another number than ``project_serial_number`` it is asked about as well,
     unless it cannot be the device's replacement (``may_replace``)."""
-    if known:
+    if known and serial_number is not None:
         return serial_number
     if serial_number is None:
         if security is not None and project_serial_number is not None:
@@ -381,16 +381,18 @@ async def _ask_about_replaced_ip_device(
     """A KNX IP Secure device downloaded securely before gets its addresses by its known
     ``serial_number``. The one device in programming mode may be its replacement: then it is
     asked about before anything is written. It may not hear the broadcasts of the
-    installation yet (another multicast address, a secured backbone), and is asked for its serial
-    number by system broadcast then."""
+    installation yet (another multicast address, a secured backbone): then it is asked for its
+    serial number as ``path`` says, by system broadcast or for the KNXnet/IP router on the way to
+    route it on as one. On a connection by KNXnet/IP Routing xknx sends a system broadcast like
+    any other telegram, so a device that missed the first question misses this one too."""
     devices = set(await devices_in_programming_mode(xknx))
     found: bytes | None = None
     if len(devices) == 1:
         (device,) = devices
         if await _may_replace(xknx, mask_check, device):
             found = await _plain_serial_number(xknx, device)
-    elif not devices and path.system_broadcast:
-        numbers = await serial_numbers_in_programming_mode(xknx)
+    elif not devices:
+        numbers = await serial_numbers_in_programming_mode(xknx, path.system_broadcast)
         if len(numbers) == 1:
             (found,) = numbers
     await _ask_about_replacement(found, serial_number, confirm)
@@ -745,6 +747,7 @@ async def download_individual_address(
     ip_system_broadcast: bool = False,
     serial_number_known: bool = False,
     confirm_serial_number: ConfirmSerialNumber | None = None,
+    mask_check: DeviceMaskCheck | None = None,
 ) -> bytes | None:
     """Download ``individual_address`` to the single device in programming mode.
 
@@ -761,7 +764,9 @@ async def download_individual_address(
     instead, without programming mode and without a restart; not with one that cannot tell the
     device apart (see :func:`distinct_serial_number`), nor while a device is in programming mode,
     which then gets the address (see :func:`_serial_number_unless_programming_mode`, with
-    ``serial_number_known`` and ``confirm_serial_number``).
+    ``serial_number_known`` and ``confirm_serial_number``). A device in programming mode that
+    ``mask_check`` finds to be of another type is not taken for the replacement of a device whose
+    serial number is known.
 
     A KNX RF device gets ``domain_address`` as well, and is reached by system
     broadcasts, also with another or no domain address (see :mod:`.rf_commissioning`). By
@@ -809,7 +814,7 @@ async def download_individual_address(
                 and security is not None
             ):
                 await _ask_about_replaced_ip_device(
-                    xknx, serial_number, path, confirm_serial_number
+                    xknx, serial_number, path, confirm_serial_number, mask_check
                 )
             return await _download_ip(
                 xknx,

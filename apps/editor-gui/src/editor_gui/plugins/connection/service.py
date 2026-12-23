@@ -1808,6 +1808,7 @@ class ConnectionService(ConnectionStateMonitor):
         confirm_serial_number: Callable[[bytes, bytes], Awaitable[bool]] | None = None,
     ) -> Future[Any] | None:
         from xknxeditor.download.commissioning import download_individual_address
+        from xknxeditor.download.mask_check import DeviceMaskCheck
 
         if overwrite and not current_address:
             self._log.error(
@@ -1833,6 +1834,7 @@ class ConnectionService(ConnectionStateMonitor):
         )
         domain_address = self._rf_domain_address(device)
         ip_domain_address, ip_system_broadcast = self._ip_domain_address(device)
+        app = getattr(device, "app", None)
         future = self.run_async(
             _in_rf_domain(
                 self._connected_xknx,
@@ -1850,6 +1852,9 @@ class ConnectionService(ConnectionStateMonitor):
                     ip_system_broadcast=ip_system_broadcast,
                     serial_number_known=self._serial_number_known(device),
                     confirm_serial_number=confirm_serial_number,
+                    mask_check=DeviceMaskCheck(app, self.master)
+                    if app is not None
+                    else None,
                 ),
             )
         )

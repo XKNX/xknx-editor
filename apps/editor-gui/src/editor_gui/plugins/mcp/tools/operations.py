@@ -425,8 +425,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         number the user confirmed: it may be the wrong device. For a secured device the project
         needs its certificate: a download started over MCP then fails with that message in
         connection_operations, so add it with project_add_device_certificate and start the
-        download again. When the number belongs to another secured device of the project that only
-        takes its own Tool Key, nothing is stored and the message names that device. Returns
+        download again. When the device at the address (at_address) is another secured one of the
+        project, which only takes its own Tool Key, nothing is stored and the message names it. Returns
         {answered: true}."""
         service = _operations()
 
