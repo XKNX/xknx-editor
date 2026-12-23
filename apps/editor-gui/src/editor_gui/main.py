@@ -1211,6 +1211,7 @@ class KnxGuiApp:
         self._wide_measured = 0.0
         # The sections beside the main one keep their share when the app's size changes.
         self._section_proportions = SectionProportions()
+        self._stored_layout_replaced = False
         self._monitor_plugin.set_monitor_extended(self.bottom_expanded)
         self._monitor_plugin.set_layout_toggler(self._toggle_bottom_expanded)
 
@@ -6060,9 +6061,10 @@ class KnxGuiApp:
             self._form_since = None
             now = time.monotonic()
             if wanted == "wide" and now - self._wide_measured >= 1.0:
-                self._wide_measured = now
                 params = hello_imgui.get_runner_params().docking_params
                 self._wide_ratios = _current_ratios(params, self.bottom_expanded)
+                if self._wide_ratios:
+                    self._wide_measured = now
             return
         if io.want_text_input or any(imgui.is_mouse_down(b) for b in range(3)):
             return
@@ -6111,10 +6113,16 @@ class KnxGuiApp:
         self._show_compact_layout(form, from_wide=from_wide)
 
     def start_with_stored_sections(self, size: tuple[float, float] | None) -> None:
-        """Before the first frame: the stored section sizes belong to a dock space of ``size``."""
+        """Before the first frame: the stored section sizes belong to a dock space of ``size``, or
+        the layout is built anew (None)."""
         self._section_proportions = SectionProportions(size)
+        self._stored_layout_replaced = size is None
 
     def _keep_section_shares(self) -> None:
+        if self._stored_layout_replaced:
+            # The first frame still has the stored sections, the next one those of the new layout.
+            self._stored_layout_replaced = False
+            return
         params = hello_imgui.get_runner_params().docking_params
 
         def node(name: str) -> imgui.internal.DockNode | None:
@@ -8244,12 +8252,15 @@ def _current_ratios(
     params: hello_imgui.DockingParams, bottom_expanded: bool
 ) -> dict[str, float]:
     """Split ratios that give the layout for ``bottom_expanded`` the current section sizes, or
-    none if a section is missing."""
+    none if a section is missing or not laid out yet (the first frame with a stored layout)."""
     nodes: dict[str, imgui.internal.DockNode] = {}
     for name in _SECTIONS:
         node_id = params.dock_space_id_from_name(name)
         node = imgui.internal.dock_builder_get_node(node_id) if node_id else None
         if node is None:
+            return {}
+        # One without panels has no size either, but stays that way.
+        if not node.is_empty() and not (node.size.x and node.size.y):
             return {}
         nodes[name] = node
     root = nodes["RightSpace"]

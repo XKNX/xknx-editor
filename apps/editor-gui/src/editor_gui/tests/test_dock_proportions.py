@@ -5,14 +5,17 @@ from __future__ import annotations
 
 from collections.abc import Iterator
 from pathlib import Path
+from typing import Any
+from unittest.mock import MagicMock
 
 import pytest
 from imgui_bundle import hello_imgui, imgui
 
+from editor_gui import main
 from editor_gui.dock_proportions import SectionProportions, stored_dock_size
-from editor_gui.main import (
-    _stored_layout_size,  # pyright: ignore[reportPrivateUsage]
-)
+from editor_gui.main import KnxGuiApp
+
+# pyright: reportPrivateUsage=false
 
 
 def _new_context() -> imgui.internal.Context:
@@ -235,6 +238,118 @@ def test_a_layout_built_anew_at_start_has_no_stored_size(tmp_path: Path) -> None
     ini = tmp_path / "layout.ini"
     ini.write_text("DockSpace ID=0x1 Pos=0,23 Size=1500,848 Split=X\n")
     params = hello_imgui.DockingParams()
-    assert _stored_layout_size(params, ini) == (1500, 848)
+    assert main._stored_layout_size(params, ini) == (1500, 848)
     params.layout_condition = hello_imgui.DockingLayoutCondition.application_start
-    assert _stored_layout_size(params, ini) is None
+    assert main._stored_layout_size(params, ini) is None
+
+
+@pytest.mark.parametrize(
+    ("settings", "expected"),
+    [
+        ({"layout_version": main._LAYOUT_VERSION}, (1500.0, 848.0)),
+        # Built anew: a new default layout, or the usual one after a smaller one.
+        ({"layout_version": main._LAYOUT_VERSION - 1}, None),
+        ({"layout_version": main._LAYOUT_VERSION, "wide_layout": {"docks": {}}}, None),
+    ],
+)
+def test_the_app_starts_with_the_stored_size(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+    settings: dict[str, Any],
+    expected: tuple[float, float] | None,
+) -> None:
+    (tmp_path / "XKNX_Editor.ini").write_text(
+        "DockSpace ID=0x1 Pos=0,23 Size=1500,848 Split=X\n"
+    )
+    app, params = MagicMock(), MagicMock()
+    app.bottom_expanded = False
+    params.docking_params = hello_imgui.DockingParams()
+    monkeypatch.setattr("sys.argv", ["xknx-editor", "--new-instance"])
+    monkeypatch.setattr(main, "config_dir", lambda: tmp_path)
+    monkeypatch.setattr(main, "load_settings", lambda _name: dict(settings))
+    monkeypatch.setattr(main, "KnxGuiApp", lambda _catalog: app)
+    monkeypatch.setattr(main, "create_dockable_windows", lambda _app: [])
+    for name in (
+        "save_settings",
+        "set_locale",
+        "set_product_language",
+        "move_product_cache",
+        "install_bidi",
+        "configure_app_window",
+    ):
+        monkeypatch.setattr(main, name, MagicMock())
+    monkeypatch.setattr(main.dialog, "nested_content", None)
+    monkeypatch.setattr(main.hello_imgui, "RunnerParams", lambda: params)
+    monkeypatch.setattr(main.hello_imgui, "set_assets_folder", MagicMock())
+    monkeypatch.setattr(main.hello_imgui, "run", MagicMock())
+    main._main()
+    app.start_with_stored_sections.assert_called_once_with(expected)
+
+
+def _app_with(monkeypatch: pytest.MonkeyPatch, layout: _Layout) -> KnxGuiApp:
+    """An app whose sections are the ones of ``layout``."""
+    names = {
+        "RightSpace": "right",
+        "LeftSpace": "left",
+        "BottomSpace": "bottom",
+        "MainDockSpace": "main",
+    }
+    params = MagicMock()
+    params.docking_params.dock_space_id_from_name = lambda name: layout.ids.get(
+        names.get(name, "right"), 0
+    )
+    monkeypatch.setattr(main.hello_imgui, "get_runner_params", lambda: params)
+    app = KnxGuiApp.__new__(KnxGuiApp)
+    app._form = "wide"
+    app._form_since = None
+    app._wide_measured = 0.0
+    app._wide_ratios = {}
+    app.bottom_expanded = False
+    return app
+
+
+@pytest.mark.usefixtures("context")
+def test_a_layout_built_anew_does_not_get_the_stored_widths(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The first frame still has the sections of the stored layout, the next one those of the new
+    one: with other sizes, under the same ids, and a little less high (the status bar)."""
+    layout = _Layout(None)
+    layout.run(1920, 1057)
+    app = _app_with(monkeypatch, layout)
+    app.start_with_stored_sections(None)
+    right = layout.node("right")
+    imgui.internal.dock_builder_set_node_size(right.id_, imgui.ImVec2(220, 1057))
+    layout.run(1920, 1057, 1)
+    app._keep_section_shares()
+    imgui.internal.dock_builder_set_node_size(right.id_, imgui.ImVec2(384, 1028))
+    for _ in range(3):
+        layout.run(1920, 1028, 1)
+        app._keep_section_shares()
+    assert layout.width("right") == pytest.approx(384, abs=1)
+
+
+def test_sections_not_laid_out_yet_are_not_measured(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """In the first frame with a stored layout its sections have no size: a phone that shows up
+    right then made the app remember side sections of 5 % for the usual layout."""
+    ini = tmp_path / "layout.ini"
+    ids, first = _first_run(ini, 1500)
+    ctx = _new_context()
+    try:
+        imgui.load_ini_settings_from_memory(ini.read_text())
+        layout = _Layout(None)
+        layout.ids = ids
+        app = _app_with(monkeypatch, layout)
+        layout.run(1500, 900, 1)
+        assert layout.width("right") == 0 or layout.node("left").size.x == 0
+        app._update_web_layout()
+        assert app._wide_ratios == {}
+        layout.run(1500, 900, 1)
+        app._update_web_layout()
+        assert app._wide_ratios["right"] == pytest.approx(
+            first["right"] / 1500, abs=0.01
+        )
+    finally:
+        imgui.destroy_context(ctx)
