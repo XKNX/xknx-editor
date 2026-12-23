@@ -121,7 +121,7 @@ def _plugin(monkeypatch: pytest.MonkeyPatch, *, secure: bool = True) -> Any:
     plugin._log = _Log()
     plugin._api = SimpleNamespace(
         connection=service,
-        project=SimpleNamespace(is_open=False, revision=0),
+        project=SimpleNamespace(is_open=False, generation=0, revision=0),
     )
     plugin._link_info = lambda: None
     plugin._on_main_thread = _inline

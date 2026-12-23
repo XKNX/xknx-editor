@@ -152,6 +152,7 @@ class TestDomainAddress:
 def _project(lines: dict[int, list[Any]]) -> Any:
     areas = [SimpleNamespace(id=area_id, area_number=area_id) for area_id in lines]
     return SimpleNamespace(
+        generation=0,
         revision=0,
         loading=False,
         is_open=True,
