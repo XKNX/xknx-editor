@@ -99,6 +99,9 @@ def _crash(computer: Computer, home: Path) -> None:
     crashed = computer("A")
     crashed.open(home)
     _add(crashed, "A")
+    # The end of a process closes its files, and Windows replaces no open one.
+    assert crashed.pid is not None
+    crashed._svc.close(crashed.pid)  # pyright: ignore[reportPrivateUsage]
 
 
 def _other_name(project: ProjectService, net: Path) -> Path:
