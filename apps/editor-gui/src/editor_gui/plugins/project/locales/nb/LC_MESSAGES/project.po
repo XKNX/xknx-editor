@@ -1527,6 +1527,9 @@ msgstr "Denne enheten trenger KNX-masterdataene, som ennå ikke kunne lastes ned
 msgid "Incompatible mask version: {found} instead of {expected}"
 msgstr "Inkompatibel maskeversjon: {found} i stedet for {expected}"
 
+msgid "The device that answered is of another type than the one in the project. Its application was not changed. Check that it is the right device and that no other device uses its address."
+msgstr "Enheten som svarte, er av en annen type enn enheten i prosjektet. Applikasjonen dens ble ikke endret. Kontroller at det er riktig enhet, og at ingen annen enhet bruker adressen dens."
+
 msgid "Waiting"
 msgstr "Venter"
 
@@ -2125,6 +2128,9 @@ msgstr "Adressen er et tall fra 0 til 15."
 
 msgid "Address {address} is already in use."
 msgstr "Adressen {address} er allerede i bruk."
+
+msgid "The project has no line {line}."
+msgstr "Prosjektet har ingen linje {line}."
 
 msgid "Set area description"
 msgstr "Angi beskrivelse for område"
@@ -3155,6 +3161,12 @@ msgid_plural "{count} pairs"
 msgstr[0] "{count} par"
 msgstr[1] "{count} par"
 
+msgid "Pasted configuration"
+msgstr "Limte inn konfigurasjon"
+
+msgid "Pasted group objects"
+msgstr "Limte inn gruppeobjekter"
+
 msgid "Linked {count} object to a group address"
 msgid_plural "Linked {count} objects to group addresses"
 msgstr[0] "Koblet {count} objekt til en gruppeadresse"
@@ -3287,6 +3299,17 @@ msgid "{count} group address could not be placed in a group."
 msgid_plural "{count} group addresses could not be placed in a group."
 msgstr[0] "{count} gruppeadresse kunne ikke plasseres i en gruppe."
 msgstr[1] "{count} gruppeadresser kunne ikke plasseres i en gruppe."
+
+msgid "{count} entry left out, as its address is not valid: {addresses}"
+msgid_plural "{count} entries left out, as their addresses are not valid: {addresses}"
+msgstr[0] "{count} oppføring utelatt fordi adressen ikke er gyldig: {addresses}"
+msgstr[1] "{count} oppføringer utelatt fordi adressene ikke er gyldige: {addresses}"
+
+msgid "More than once in the file (later entries overwrite earlier ones): {addresses}"
+msgstr "Flere ganger i filen (senere oppføringer overskriver tidligere): {addresses}"
+
+msgid "+ {count} more"
+msgstr "+ {count} til"
 
 msgid "{count} ECG present"
 msgid_plural "{count} ECGs present"
@@ -5567,8 +5590,8 @@ msgstr "Endringen ble ikke lagret: det var ikke mulig å skrive til prosjektfile
 msgid "The project file {path} is write-protected, so changes cannot be saved. To edit the project, save it somewhere else with {save_as}."
 msgstr "Prosjektfilen {path} er skrivebeskyttet, så endringer kan ikke lagres. Lagre prosjektet et annet sted med {save_as} for å redigere det."
 
-msgid "The reset was sent, but the device did not confirm it. Some devices restart without confirming a reset, so check the device."
-msgstr "Tilbakestillingen ble sendt, men enheten bekreftet den ikke. Noen enheter starter på nytt uten å bekrefte en tilbakestilling, så kontroller enheten."
+msgid "The reset was sent, but the device did not confirm it. Some devices ignore this command, others restart without confirming it, so check the device."
+msgstr "Tilbakestillingen ble sendt, men enheten bekreftet den ikke. Noen enheter ignorerer denne kommandoen, andre starter på nytt uten å bekrefte den, så kontroller enheten."
 
 msgid "The device refused the reset (error code {code})."
 msgstr "Enheten avviste tilbakestillingen (feilkode {code})."
@@ -5584,6 +5607,9 @@ msgstr "Ikke bekreftet"
 
 msgid "The other version of the project is kept as {path}."
 msgstr "Den andre versjonen av prosjektet er lagret som {path}."
+
+msgid "The editor's local copy of {home} is damaged, so the file on the network drive was opened. It may lack your last changes. The damaged copy is kept as {path}."
+msgstr "Editorens lokale kopi av {home} er skadet, så filen på nettverksstasjonen ble åpnet. Den kan mangle de siste endringene dine. Den skadede kopien er lagret som {path}."
 
 msgid "{home} cannot be reached. The editor's local copy was opened instead."
 msgstr "{home} kan ikke nås. Editorens lokale kopi ble åpnet i stedet."

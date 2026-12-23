@@ -12,6 +12,7 @@ from editor_gui import host, main
 from editor_gui.host import HostOptions, host_options
 from editor_gui.main import KnxGuiApp
 from editor_gui.strings import S
+from editor_gui.tests.app_patch import patch_app_global
 from editor_gui.widgets.markdown import COMPACT, Layout
 from editor_gui.widgets.text_selection import TextSelection
 
@@ -105,8 +106,8 @@ def test_mcp_token_of_another_launcher(monkeypatch: pytest.MonkeyPatch) -> None:
 
 def test_managed_mcp_settings_are_not_stored(monkeypatch: pytest.MonkeyPatch) -> None:
     saved: list[tuple[str, dict[str, Any]]] = []
-    monkeypatch.setattr(
-        "editor_gui.main.save_settings", lambda name, value: saved.append((name, value))
+    patch_app_global(
+        monkeypatch, "save_settings", lambda name, value: saved.append((name, value))
     )
     stub = _app()
     KnxGuiApp._save_mcp_settings(stub, running=True)  # type: ignore[arg-type]
@@ -135,8 +136,9 @@ def test_session_starts_the_managed_mcp_server(
 ) -> None:
     if managed:
         host.set_current(HostOptions(mcp_host="127.0.0.1", mcp_port=41000))
-    monkeypatch.setattr(
-        "editor_gui.main.load_settings",
+    patch_app_global(
+        monkeypatch,
+        "load_settings",
         lambda name: {"running": stored} if name == "mcp" else {},
     )
     started: list[bool] = []
@@ -166,10 +168,10 @@ def test_update_found_inside_home_assistant(monkeypatch: pytest.MonkeyPatch) -> 
         buttons.append(labels)
         return 0
 
-    monkeypatch.setattr(main, "begin_dialog", lambda *a, **k: True)
-    monkeypatch.setattr(main, "end_dialog", lambda: None)
-    monkeypatch.setattr(main, "dialog_buttons", dialog_buttons)
-    monkeypatch.setattr(main, "px_vec2", lambda *a: None)
+    patch_app_global(monkeypatch, "begin_dialog", lambda *a, **k: True)
+    patch_app_global(monkeypatch, "end_dialog", lambda: None)
+    patch_app_global(monkeypatch, "dialog_buttons", dialog_buttons)
+    patch_app_global(monkeypatch, "px_vec2", lambda *a: None)
     for name in (
         "open_popup",
         "close_current_popup",
@@ -230,8 +232,8 @@ def test_tool_discovery_is_stored_on_its_own(
     monkeypatch: pytest.MonkeyPatch, managed: bool, mode: str
 ) -> None:
     saved: list[tuple[str, dict[str, Any]]] = []
-    monkeypatch.setattr(
-        "editor_gui.main.save_settings", lambda name, value: saved.append((name, value))
+    patch_app_global(
+        monkeypatch, "save_settings", lambda name, value: saved.append((name, value))
     )
     if managed:
         host.set_current(HostOptions(mcp_host="127.0.0.1", mcp_port=41000))

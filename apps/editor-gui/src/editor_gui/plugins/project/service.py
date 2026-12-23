@@ -14,6 +14,7 @@ import threading
 import time
 import xml.etree.ElementTree as ET
 import zipfile
+from collections import Counter
 from collections.abc import (
     Callable,
     Collection,
@@ -41,6 +42,7 @@ from editor_gui.device import (
     flag_letter,
     priority_text,
 )
+from editor_gui.device_channels import find_parameter
 from editor_gui.device_info import device_app_version_text
 from editor_gui.device_plugins import ConfigurationApp, configuration_apps
 from editor_gui.device_snapshot import (
@@ -51,7 +53,9 @@ from editor_gui.device_snapshot import (
     snapshot_state,
 )
 from editor_gui.dpt import dpt_from_token
+from editor_gui.parameter_search import value_display
 from editor_gui.plugin_providers import fixed_priority, native_blob_names
+from editor_gui.plugins.connection.strings import S as CONNECTION_S
 from editor_gui.plugins.project.code_page import code_page_text
 from editor_gui.plugins.project.element_status import status_label, usage_label
 from editor_gui.plugins.project.extended_copy import (
@@ -83,6 +87,7 @@ from editor_gui.plugins.project.service_mixins.app_change import AppChangeMixin
 from editor_gui.plugins.project.service_mixins.app_change import (
     UpdateApplicationResult as UpdateApplicationResult,
 )
+from editor_gui.plugins.project.service_mixins.carel import CarelMixin
 from editor_gui.plugins.project.service_mixins.dali import DaliMixin
 from editor_gui.plugins.project.service_mixins.downloads import (
     DownloadsMixin,
@@ -192,6 +197,7 @@ from xknxeditor.prod.parser_v2.calculation import VALIDATION_FAILED
 from xknxeditor.prod.parser_v2.ui.channel_parameters import channel_apply_targets
 from xknxeditor.proj import (
     AdditionalAddressError,
+    IndividualAddressInUseError,
     ProjectStorageError,
     ProjectWriteError,
     ReservedGroupAddressError,
@@ -243,6 +249,7 @@ if TYPE_CHECKING:
     from xknxeditor.catalog import ProductSummary
     from xknxeditor.dali.report import DiagnosticReport
     from xknxeditor.prod.parser_v2.calculation import ChangeSet
+    from xknxeditor.prod.parser_v2.ui import UiNode
     from xknxeditor.proj.core.service import (
         AdditionalAddressInfo,
         ForcedSecurity,
@@ -711,6 +718,22 @@ def _object_history_target(device: Device, co: ComObject) -> str:
     )
 
 
+def _parameter_as_shown(
+    device: Device, ref_id: str, value: str, ui: "list[UiNode]"
+) -> tuple[str, str]:
+    """A parameter and its value as the history names them, from the parameter view ``ui``:
+    "1.1.5 Dimmer: Channel 1 > Function" and the text of the option. A parameter without a text
+    there has its name in the application."""
+    param, pages = find_parameter(ui, ref_id) or (None, ())
+    name = param.label if param is not None else ""
+    if not name.strip() and (dyn := device.dynamic_ui) is not None:
+        name = dyn.indexer.parameter_name(dyn.local_ref_id(ref_id)) or ref_id
+    text = f"{device_label(device)}: {' > '.join((*pages, name))}"
+    shown = value if param is None else value_display(param, value)
+    # On one line: a label can have line breaks.
+    return " ".join(text.split()), shown
+
+
 def _dpt_text(token: str) -> str:
     """A datapoint type as the history shows it: ``5.001``, a main type alone as ``5``."""
     code = dpt_from_token(token).code
@@ -775,14 +798,12 @@ _HISTORY_LABELS: dict[str, Callable[[dict[str, Any]], str]] = {
         name=_quoted(d, "filename")
     ),
     "SetParameter": lambda d: S.HISTORY_EV_SET_PARAMETER.format(
-        ref=d.get("ref_id", ""), value=_quoted(d, "value")
+        ref=d.get("target") or d.get("ref_id", ""),
+        value=_quoted(d, "detail" if d.get("detail") else "value"),
     ),
     "CreateArea": lambda d: S.HISTORY_EV_CREATE_AREA.format(address=d.get("address")),
     "CreateLine": lambda d: S.HISTORY_EV_CREATE_LINE.format(address=d.get("address")),
     "CreateSegment": lambda d: S.HISTORY_EV_ADD_SEGMENT,
-    "CreateGroupAddress": lambda d: S.HISTORY_EV_CREATE_GA.format(
-        address=d.get("address")
-    ),
     "ImportGroupAddresses": lambda d: str(d.get("label") or S.HISTORY_EV_IMPORT_GAS),
     "LinkComObject": _named("HISTORY_EV_LINK", "HISTORY_EV_LINK_OF", second=True),
     "UnlinkComObject": _named("HISTORY_EV_UNLINK", "HISTORY_EV_UNLINK_OF", second=True),
@@ -946,13 +967,18 @@ _HISTORY_LABELS: dict[str, Callable[[dict[str, Any]], str]] = {
 }
 
 
-def _history_label(event_type: str, data: dict[str, Any]) -> str:
+def _history_label(
+    event_type: str,
+    data: dict[str, Any],
+    style: GroupAddressStyle = GroupAddressStyle.THREE_LEVEL,
+) -> str:
+    """The text of a step in the history, a new group address in the notation ``style``."""
     if event_type == "Composite":
         # A step named as one event, worded when shown (see CompositeEvent.label_as).
         label_as = cast("dict[str, Any] | None", data.get("label_as"))
         if label_as and label_as.get("type"):
             return _history_label(
-                str(label_as["type"]), dict(label_as.get("data") or {})
+                str(label_as["type"]), dict(label_as.get("data") or {}), style
             )
         if data.get("label"):
             return str(data["label"])
@@ -960,8 +986,12 @@ def _history_label(event_type: str, data: dict[str, Any]) -> str:
         # it by its first sub-event (the SetParameter) so the history reads naturally.
         for sub in data.get("events", []):
             if sub.get("data"):
-                return _history_label(str(sub.get("type", "")), sub["data"])
+                return _history_label(str(sub.get("type", "")), sub["data"], style)
         return S.HISTORY_EV_CHANGE
+    if event_type == "CreateGroupAddress":
+        return S.HISTORY_EV_CREATE_GA.format(
+            address=format_ga(int(data.get("address", 0)), style)
+        )
     label = _HISTORY_LABELS.get(event_type)
     if label is not None:
         return label(data)
@@ -1104,6 +1134,7 @@ class DeviceProduct:
 
 
 class ProjectService(
+    CarelMixin,
     DaliMixin,
     MdtMixin,
     SmartTouchMixin,
@@ -1958,8 +1989,20 @@ class ProjectService(
         ):
             self._notice_kept(self._local_copy(home, mirror).release())
 
-    def _notice_kept(self, kept: Path | None) -> None:
-        if kept is not None:
+    def _notice_kept(self, kept: Path | None, damaged_of: Path | None = None) -> None:
+        """Tell where the version of the project not opened is ``kept``. ``damaged_of``: it is the
+        damaged local copy of that file."""
+        if kept is not None and damaged_of is not None:
+            self._log.warning(
+                "the local copy is damaged: opened the file on the network drive",
+                home=str(damaged_of),
+                kept=str(kept),
+                shown=True,
+            )
+            self._notices.append(
+                ("warning", S.LOCAL_COPY_DAMAGED.format(home=damaged_of, path=kept))
+            )
+        elif kept is not None:
             self._log.info("kept the other version of the project", path=str(kept))
             self._notices.append(("warning", S.LOCAL_COPY_KEPT.format(path=kept)))
 
@@ -2193,8 +2236,11 @@ class ProjectService(
         For a project on a network drive, the newer one of the file there and its local copy is
         opened. When both changed, ``on_conflict`` names the one to open, and the other is kept as
         a file of its own; without it, ``LocalCopyConflict`` is raised, with the open project
-        kept. ``placed``: this editor has just put the project there, so its version is the one to
-        open, and its file may not be on the drive before the project is closed."""
+        kept. A damaged local copy is kept as a file of its own too, and the file on the drive
+        opened, when that is intact and has not changed. "network" opens the file on the drive also
+        when only the copy changed. ``placed``: this editor has just put the project there, so its
+        version is the one to open, and its file may not be on the drive before the project is
+        closed."""
         if placed:
             on_conflict = "local"
         # Hold the shared lock for the whole open (incl. the device-view build) so per-frame UI reads
@@ -2231,7 +2277,9 @@ class ProjectService(
                         home=str(path),
                         working=str(working),
                     )
-                    self._notice_kept(copy.settle(incoming))
+                    self._notice_kept(
+                        copy.settle(incoming), path if incoming.damaged else None
+                    )
             finally:
                 if incoming is not None:
                     incoming.file.unlink(missing_ok=True)
@@ -4118,6 +4166,9 @@ class ProjectService(
             if self._co_reconcile_enabled
             else set[str]()
         )
+        # Read before the edit: a channel that gets another function is not shown until its group
+        # objects are stored.
+        ui = device.get_ui() if label is None else None
         if mode == "raw":
             changes: ChangeSet = {
                 ref_id: (device.get_param_value(ref_id), value)
@@ -4146,7 +4197,7 @@ class ProjectService(
                 )
                 if message:
                     raise NativeConfirmationRequired(message)
-            self._persist_param_changes(device, changes, old_active, label=label)
+            self._persist_param_changes(device, changes, old_active, label=label, ui=ui)
         except Exception:
             device.apply_param_values({ref: old for ref, (old, _) in changes.items()})
             self._refresh_device(device.node_id)
@@ -4265,11 +4316,19 @@ class ProjectService(
         label: str | None = None,
         binary_data: dict[str, bytes] | None = None,
         sync_navigation: bool = True,
+        ui: "list[UiNode] | None" = None,
     ) -> None:
+        """Store ``changes`` as one undo step. Without a ``label`` the history names the first
+        parameter as ``ui`` shows it (the parameter view before the edit, else the one now)."""
         device.last_lost_links = []
         values = [(ref, new) for ref, (_, new) in changes.items() if new is not None]
         if self._pid is None or (not values and not binary_data) or device.app is None:
             return
+        shown_as = None
+        if label is None and values:
+            shown_as = _parameter_as_shown(
+                device, *values[0], device.get_ui() if ui is None else ui
+            )
         binary_data = self._synced_binary_data(
             device, dict(values), binary_data, sync_navigation=sync_navigation
         )
@@ -4289,6 +4348,7 @@ class ProjectService(
             module_instances=new_instances,
             removed_module_instances=ended_instances,
             binary_data=binary_data,
+            shown_as=shown_as,
         )
         # A group object that goes takes its links with it, also from the tables of others.
         if target is not None and (reason := self._step_conflict(step)):
@@ -4429,13 +4489,15 @@ class ProjectService(
         """Set a parameter on every device running the same application (multi-fill).
 
         Same-application devices share parameter ref-ids (they come from the one application
-        program), so the same ``param_id`` applies. Returns how many devices were changed."""
+        program), so the same ``param_id`` applies. ``device`` comes first, because the history
+        names the step after the first change. Returns how many devices were changed."""
         if self._pid is None:
             return 0
         app_id = getattr(device.app, "id", None)
         targets = [
             d.node_id for d in self.devices if getattr(d.app, "id", None) == app_id
         ]
+        targets.sort(key=lambda node_id: node_id != device.node_id)
         return self.set_param_on_selected(targets, param_id, value)
 
     def set_param_on_selected(
@@ -4842,8 +4904,9 @@ class ProjectService(
         new_address: str,
     ) -> bool:
         """Persist a new individual address. Returns ``True`` on success, ``False`` when rejected
-        (e.g. the address is already used) so the caller can avoid mutating its live device object
-        with an address the project never accepted. Raises ``MediumError`` when the address
+        (e.g. the address is already used), after the user was told why (an MCP call gets a
+        ``ValueError`` with the reason instead), so the caller can avoid mutating its live device
+        object with an address the project never accepted. Raises ``MediumError`` when the address
         moves the device to a line whose medium its hardware does not support."""
         if (
             self._pid is None
@@ -4864,12 +4927,30 @@ class ProjectService(
         try:
             step()
         except (KeyError, ValueError) as e:
+            # shown: the user gets the reason below instead of a toast of this record.
             self._log.warning(
-                "could not set individual address", address=new_address, error=str(e)
+                "could not set individual address",
+                address=new_address,
+                error=str(e),
+                shown=True,
             )
+            self._refuse_edit(self._address_refusal(new_address, e))
             return False
         self._bump()
         return True
+
+    def _address_refusal(self, address: str, error: Exception) -> str:
+        """The message for an individual address the project did not accept."""
+        if isinstance(error, IndividualAddressInUseError):
+            devices = (*self.devices, *self.unloaded_devices)
+            used = (device_label(d) for d in devices if d.individual_address == address)
+            return S.TOPOLOGY_ADDRESS_IN_USE.format(address=next(used, address))
+        if isinstance(error, AdditionalAddressError):
+            return additional_address_error_text(error)
+        if isinstance(error, KeyError):
+            return S.ADDRESS_NO_LINE.format(line=address.rpartition(".")[0])
+        # In quotes, as the text can be empty.
+        return CONNECTION_S.USB_ADDRESS_INVALID.format(address=f"'{address}'")
 
     def next_free_device_number(self, area_number: int, line_number: int) -> int | None:
         """The lowest device number of the line ``area_number.line_number`` that no device and no
@@ -5260,7 +5341,11 @@ class ProjectService(
     def set_group_address_address(self, ga_id: int, address: str) -> bool:
         """Renumber a group address (ETS-style change-address): its com-object links move with it.
         ``address`` is a style-formatted string (e.g. ``"1/2/3"``). Returns False on an invalid
-        address or when another group address already uses it."""
+        address or when another group address already uses it; raises
+        ``GroupAddressSecurityError``, with the reason to show, when a linked device cannot take
+        the Security of the group it would be in."""
+        from xknxeditor.proj import GroupAddressSecurityError
+
         if self._pid is None or self._address_blocked(ga_id):
             return False
         style = GroupAddressStyle(self._svc.project(self._pid).group_address_style)
@@ -5276,13 +5361,21 @@ class ProjectService(
             self._log.warning("malformed group address", address=address)
             return False
         step = functools.partial(
-            self._svc.set_group_address_address, self._pid, ga_id, value
+            self._svc.set_group_address_address,
+            self._pid,
+            ga_id,
+            value,
+            requires_security=self.com_object_requires_security,
         )
         if self._step_blocked(step):
             return False
         try:
             with self._native_group_edit():
                 step()
+        except GroupAddressSecurityError as exc:
+            raise GroupAddressSecurityError(
+                self._new_place_refused(exc), mode=exc.mode
+            ) from exc
         except ValueError:
             return False
         self._bump(structural=True)
@@ -5292,11 +5385,17 @@ class ProjectService(
         """Put a group address into another group ("Move to"): it keeps its number within the
         group when free, else gets the lowest free one; undoable. The reason it cannot be, or
         None."""
+        from xknxeditor.proj import GroupAddressSecurityError
+
         if self._pid is None or self._address_blocked(ga_id):
             return None
         try:
             step = functools.partial(
-                self._svc.move_group_address, self._pid, ga_id, range_id
+                self._svc.move_group_address,
+                self._pid,
+                ga_id,
+                range_id,
+                requires_security=self.com_object_requires_security,
             )
             if self._step_blocked(step):
                 return None
@@ -5304,6 +5403,8 @@ class ProjectService(
                 step()
         except KeyError as exc:
             return str(exc.args[0])
+        except GroupAddressSecurityError as exc:
+            return self._new_place_refused(exc)
         except ValueError as exc:
             # The menu offers only groups that hold group addresses; others come from MCP.
             return S.GA_MOVE_NO_FREE if "no free" in str(exc) else str(exc)
@@ -5315,13 +5416,19 @@ class ProjectService(
         it keeps its number when free, else gets the lowest free one. A Free style range goes
         into the range ``parent_id`` (None: to the top), keeping its addresses when they fit
         there. Undoable. The reason it cannot be, or None."""
+        from xknxeditor.proj import GroupAddressSecurityError
+
         if self._range_blocked(range_id):
             return
         if self._pid is None:
             return None
         try:
             step = functools.partial(
-                self._svc.move_group_range, self._pid, range_id, parent_id
+                self._svc.move_group_range,
+                self._pid,
+                range_id,
+                parent_id,
+                requires_security=self.com_object_requires_security,
             )
             if self._step_blocked(step):
                 return None
@@ -5329,6 +5436,8 @@ class ProjectService(
                 step()
         except KeyError as exc:
             return str(exc.args[0])
+        except GroupAddressSecurityError as exc:
+            return self._new_place_refused(exc)
         except ValueError as exc:
             # The menu offers only the places it may go; others come from MCP.
             text = str(exc)
@@ -5544,12 +5653,16 @@ class ProjectService(
         self._svc.rename_group_range(self._pid, range_id, name)
         self._bump(structural=False)
 
-    def import_group_addresses(self, path: Path) -> tuple[int, int, int]:
+    def import_group_addresses(
+        self, path: Path
+    ) -> tuple[int, int, int, list[str], list[str]]:
         """Import a group address export (XML or CSV) into the open project as one undo step.
 
-        Returns ``(added, updated, skipped)``. Raises ``ValueError`` for a file that cannot be read
-        or uses another address style than the project, and for one whose Security the devices
-        linked to its group addresses cannot take: nothing of it is imported then."""
+        Returns ``(added, updated, skipped, invalid, repeated)``: three counts, the addresses left
+        out because they are not valid, and the addresses that are in the file more than once.
+        Raises ``ValueError`` for a file that cannot be read or uses another address style than the
+        project, and for one whose Security the devices linked to its group addresses cannot take:
+        nothing of it is imported then."""
         from xknxeditor.proj import GroupAddressSecurityError
         from xknxeditor.proj.core.ga_export import read_group_address_file
 
@@ -5598,7 +5711,23 @@ class ProjectService(
                 S.GROUP_SECURE_ON_REFUSED if exc.by_group else S.GA_SECURE_ON_REFUSED
             ) from exc
         self._bump(structural=False)
-        return event.added, event.updated, event.skipped
+        if export.invalid:
+            # The dialog names the first ones, the log has all of them.
+            self._log.warning(
+                "group addresses left out, as they are not valid",
+                file=path.name,
+                addresses=", ".join(export.invalid),
+                shown=True,
+            )
+        rows = Counter(ga.address for ga in export.addresses)
+        repeated = [format_ga(a, export.style) for a, n in rows.items() if n > 1]
+        return (
+            event.added,
+            event.updated,
+            event.skipped,
+            list(export.invalid),
+            repeated,
+        )
 
     def remove_group_range(self, range_id: int) -> None:
         if self._range_blocked(range_id):
@@ -6277,13 +6406,18 @@ class ProjectService(
 
     def set_element_address(self, kind: str, element_id: int, text: str) -> str | None:
         """Give the element another address; the reason it cannot be, or None."""
+        from xknxeditor.proj import GroupAddressSecurityError
+
         if kind in ("area", "line"):
             return self.set_topology_address(kind, element_id, text)
         details = self.element_details(kind, element_id)
         if self._pid is None or details is None or details.address == text.strip():
             return None
         if kind == "group_address":
-            ok = self.set_group_address_address(element_id, text.strip())
+            try:
+                ok = self.set_group_address_address(element_id, text.strip())
+            except GroupAddressSecurityError as error:
+                return str(error)
             return None if ok else S.GA_RENUMBER_FAILED
         if self._range_blocked(element_id):
             return None
@@ -6769,19 +6903,19 @@ class ProjectService(
         """Paste Special: ``options.count`` copies of the elements ``ids`` of ``kind`` in
         ``target`` (see :mod:`.paste`), one undo step named after them; the ids of the copies.
         A group typed for new group addresses that does not exist yet is made first, an undo
-        step of its own. Raises ``PasteError`` when the paste cannot be made."""
+        step of its own. Raises ``PasteError`` when the paste cannot be made. Whatever ends it,
+        nothing is changed then."""
         paster = self._paster()
         if paster is None or not ids:
             return []
-        if options.group_addresses is GroupAddressCopy.CREATE_NEW:
-            with self.one_undo_step():
-                paster.target_range(options, create=True)
 
         def paste() -> list[int]:
-            # All or nothing when a device being programmed can end it in the middle.
-            atomic = self.programming_conflict(None) is not None
-            with self.one_undo_step(paster.label(kind, ids, target), atomic=atomic):
-                return paster.paste(kind, ids, target, options)
+            with self.rollback_on_error():
+                if options.group_addresses is GroupAddressCopy.CREATE_NEW:
+                    with self.one_undo_step():
+                        paster.target_range(options, create=True)
+                with self.one_undo_step(paster.label(kind, ids, target)):
+                    return paster.paste(kind, ids, target, options)
 
         created = self._checked_steps(paste, [])
         self._log.info("pasted", kind=kind, sources=len(ids), copies=len(created))
@@ -7069,10 +7203,11 @@ class ProjectService(
         # stall) and can raise "database is locked" straight out of the frame.
         if self._pid is None:
             return []
+        style = self.group_address_style
         return [
             HistoryEntry(
                 id=entry.id,
-                display_text=_history_label(entry.event_type, entry.data),
+                display_text=_history_label(entry.event_type, entry.data, style),
                 reverted=entry.reverted,
                 timestamp=entry.timestamp,
             )

@@ -11,14 +11,15 @@ import pytest
 
 from editor_gui.main import KnxGuiApp
 from editor_gui.plugins.project.service import ProjectService, ProjectTrace
+from editor_gui.tests.app_patch import patch_app_global
 
 
 @pytest.fixture
 def settings(monkeypatch: pytest.MonkeyPatch) -> dict[str, Any]:
     stored: dict[str, Any] = {}
-    monkeypatch.setattr("editor_gui.main.load_settings", lambda name: dict(stored))
-    monkeypatch.setattr(
-        "editor_gui.main.save_settings", lambda name, data: stored.update(data)
+    patch_app_global(monkeypatch, "load_settings", lambda name: dict(stored))
+    patch_app_global(
+        monkeypatch, "save_settings", lambda name, data: stored.update(data)
     )
     return stored
 

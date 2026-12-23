@@ -1,0 +1,304 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: xknx-editor carel 1.0\n"
+"Language: is\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "Carel"
+msgstr "Carel"
+
+msgid "General Settings"
+msgstr "Almennar stillingar"
+
+msgid "Datapoints Settings"
+msgstr "Stillingar gagnapunkta"
+
+msgid "String Tables"
+msgstr "Textatöflur"
+
+msgid "Modbus Settings"
+msgstr "Modbus-stillingar"
+
+msgid "KNX Settings"
+msgstr "KNX-stillingar"
+
+msgid "Slave Address"
+msgstr "Slave-vistfang"
+
+msgid "Baud"
+msgstr "Baud"
+
+msgid "Max Multiple Coils"
+msgstr "Hámark coils í beiðni"
+
+msgid "Max Multiple Regs"
+msgstr "Hámark gista í beiðni"
+
+msgid "Selected Crosstable"
+msgstr "Valin crosstable"
+
+msgid "Transmission Delay (Seconds) After Bus Voltage Recovery"
+msgstr "Sendingartöf (sekúndur) eftir að brautarspenna kemur aftur"
+
+msgid "Max Number of Telegrams per Second (0 = Unlimited)"
+msgstr "Hámarksfjöldi skeyta á sekúndu (0 = ótakmarkað)"
+
+msgid "Import 2CF…"
+msgstr "Flytja inn 2CF…"
+
+msgid "Carel variable files (*.2cf *.2ct)"
+msgstr "Carel-breytuskrár (*.2cf *.2ct)"
+
+msgid "Import a variable file (.2cf) in General Settings to add datapoints."
+msgstr "Flyttu inn breytuskrá (.2cf) í \"Almennar stillingar\" til að bæta við gagnapunktum."
+
+msgid "Obj #"
+msgstr "Hlutur #"
+
+msgid "Variable"
+msgstr "Breyta"
+
+msgid "Description"
+msgstr "Lýsing"
+
+msgid "Add…"
+msgstr "Bæta við…"
+
+msgid "Delete"
+msgstr "Eyða"
+
+msgid "Select a datapoint to edit it."
+msgstr "Veldu gagnapunkt til að breyta honum."
+
+msgid "Modbus Datapoint"
+msgstr "Modbus-gagnapunktur"
+
+msgid "Name"
+msgstr "Heiti"
+
+msgid "Type"
+msgstr "Gerð"
+
+msgid "Address Read"
+msgstr "Lesvistfang"
+
+msgid "Address Write"
+msgstr "Skrifvistfang"
+
+msgid "Number of Regs"
+msgstr "Fjöldi gista"
+
+msgid "Endianness"
+msgstr "Bætaröð"
+
+msgid "Value Conversion"
+msgstr "Umreikningur gilda"
+
+msgid "Value"
+msgstr "Gildi"
+
+msgid "Bit Position"
+msgstr "Bitastaða"
+
+msgid "Number of Bits"
+msgstr "Fjöldi bita"
+
+msgid "A"
+msgstr "A"
+
+msgid "B"
+msgstr "B"
+
+msgid "Rounding"
+msgstr "Námundun"
+
+msgid "Truth Value"
+msgstr "Sanngildi"
+
+msgid "Invert Boolean"
+msgstr "Snúa rökgildi við"
+
+msgid "KNX Datapoint"
+msgstr "KNX-gagnapunktur"
+
+msgid "KNX Type"
+msgstr "KNX-gerð"
+
+msgid "Mapping Table"
+msgstr "Vörpunartafla"
+
+msgid "Not used"
+msgstr "Ekki notað"
+
+msgid "Sending Condition"
+msgstr "Sendingarskilyrði"
+
+msgid "No send"
+msgstr "Engin sending"
+
+msgid "On change"
+msgstr "Við breytingu"
+
+msgid "On difference"
+msgstr "Við mismun"
+
+msgid "Sending Difference"
+msgstr "Sendingarmismunur"
+
+msgid "Cyclic Sending"
+msgstr "Lotubundin sending"
+
+msgid "Interval [s]"
+msgstr "Bil [s]"
+
+msgid "Yes"
+msgstr "Já"
+
+msgid "No"
+msgstr "Nei"
+
+msgid "Add Datapoint"
+msgstr "Bæta við gagnapunkti"
+
+msgid "Filter"
+msgstr "Sía"
+
+msgid "OK"
+msgstr "OK"
+
+msgid "Cancel"
+msgstr "Hætta við"
+
+msgid "Every object of the gateway is used."
+msgstr "Allir hlutir gáttarinnar eru í notkun."
+
+msgid "Select Crosstable"
+msgstr "Velja crosstable"
+
+msgid "The file asks where the integer variables are in the controller's address range."
+msgstr "Skráin spyr hvar heiltölubreyturnar eru á vistfangasviði stýringarinnar."
+
+msgid "#"
+msgstr "#"
+
+msgid "Number of Entries"
+msgstr "Fjöldi færslna"
+
+msgid "Text"
+msgstr "Texti"
+
+msgid "Warning"
+msgstr "Viðvörun"
+
+msgid "Importing a new 2CF file deletes all configured datapoints. Do you want to continue?"
+msgstr "Innflutningur nýrrar 2CF-skrár eyðir öllum stilltum gagnapunktum. Viltu halda áfram?"
+
+msgid "Remove Group Associations"
+msgstr "Fjarlægja hóptengingar"
+
+msgid "This change removes group associations. Do you really want to delete them?"
+msgstr "Þessi breyting fjarlægir hóptengingar. Viltu örugglega eyða þeim?"
+
+msgid "The device is no Carel Modbus-KNX gateway."
+msgstr "Tækið er ekki Carel Modbus-KNX-gátt."
+
+msgid "No variable file is imported."
+msgstr "Engin breytuskrá hefur verið flutt inn."
+
+msgid "The imported variable file has no variable {index}."
+msgstr "Innflutta breytuskráin hefur enga breytu {index}."
+
+msgid "The variable file cannot be read: {error}"
+msgstr "Ekki er hægt að lesa breytuskrána: {error}"
+
+msgid "Import Carel variables"
+msgstr "Flytja inn Carel-breytur"
+
+msgid "Add Carel datapoint"
+msgstr "Bæta við Carel-gagnapunkti"
+
+msgid "Delete Carel datapoint"
+msgstr "Eyða Carel-gagnapunkti"
+
+msgid "Change Carel datapoint"
+msgstr "Breyta Carel-gagnapunkti"
+
+msgid "Change Carel settings"
+msgstr "Breyta Carel-stillingum"
+
+msgid "Change Carel string table"
+msgstr "Breyta Carel-textatöflu"
+
+msgid "Coil"
+msgstr "Coil"
+
+msgid "Discrete input"
+msgstr "Discrete input"
+
+msgid "Holding register"
+msgstr "Holding register"
+
+msgid "Input register"
+msgstr "Input register"
+
+msgid "Boolean"
+msgstr "Rökgildi"
+
+msgid "Integer signed"
+msgstr "Heiltala með formerki"
+
+msgid "Integer unsigned"
+msgstr "Heiltala án formerkis"
+
+msgid "Floating point"
+msgstr "Fleytitala"
+
+msgid "To nearest"
+msgstr "Að næsta gildi"
+
+msgid "Down"
+msgstr "Niður"
+
+msgid "Up"
+msgstr "Upp"
+
+msgid "Towards zero"
+msgstr "Að núlli"
+
+msgid "Away from zero"
+msgstr "Frá núlli"
+
+msgid "Big (2,1)"
+msgstr "Big (2,1)"
+
+msgid "Little (1,2)"
+msgstr "Little (1,2)"
+
+msgid "Big (4,3,2,1)"
+msgstr "Big (4,3,2,1)"
+
+msgid "Little (1,2,3,4)"
+msgstr "Little (1,2,3,4)"
+
+msgid "Big swapped (3,4,1,2)"
+msgstr "Big, víxlað (3,4,1,2)"
+
+msgid "Little swapped (2,1,4,3)"
+msgstr "Little, víxlað (2,1,4,3)"
+
+msgid "{rate} Baud"
+msgstr "{rate} Baud"
+
+msgid "Table {number}"
+msgstr "Tafla {number}"
+
+msgid "{count} variable imported"
+msgid_plural "{count} variables imported"
+msgstr[0] "{count} breyta flutt inn"
+msgstr[1] "{count} breytur fluttar inn"
+
+msgid "The group associations of the following datapoints cannot be moved, so the datapoint is not deleted."
+msgstr "Ekki er hægt að færa hóptengingar eftirfarandi gagnapunkta, svo gagnapunktinum er ekki eytt."

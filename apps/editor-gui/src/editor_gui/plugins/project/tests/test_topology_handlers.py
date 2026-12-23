@@ -37,13 +37,19 @@ def _plugin(
     project = _Project(outcome)
     notices: list[str] = []
     warnings: list[str] = []
+
+    def warning(message: str, **details: Any) -> None:
+        # A record marked as shown makes no toast of its own.
+        shown = " (shown)" if details.get("shown") else ""
+        warnings.append(f"{message}{shown}")
+
     plugin = ProjectPlugin.__new__(ProjectPlugin)
     plugin._api = SimpleNamespace(  # pyright: ignore[reportPrivateUsage, reportAttributeAccessIssue]
         project=project,
         notify=notices.append,
         # What was refused, and why, goes to the toast that stands out.
         tell_refused=notices.append,
-        log=SimpleNamespace(warning=lambda message, **_k: warnings.append(message)),
+        log=SimpleNamespace(warning=warning),
     )
     return plugin, project, notices, warnings
 
@@ -70,7 +76,7 @@ def test_what_cannot_be_added_gives_the_reason() -> None:
         plugin, project, notices, warnings = _plugin(error)
         # The Topology view tells the reason.
         assert handler(plugin) == medium_error_text(error)
-        assert (notices, warnings) == ([], ["rejected by the medium"])
+        assert (notices, warnings) == ([], ["rejected by the medium (shown)"])
         assert project.selected == []
     for handler in (
         lambda p: p._on_create_area(1, "", "MT-0"),
@@ -93,7 +99,7 @@ def test_what_the_media_do_not_allow_is_told() -> None:
         plugin, project, notices, warnings = _plugin(error)
         handler(plugin)
         assert notices == [medium_error_text(error)]
-        assert warnings == ["rejected by the medium"]
+        assert warnings == ["rejected by the medium (shown)"]
         assert project.selected == []
     assert _DEVICE.individual_address == "1.1.5"
 

@@ -96,6 +96,8 @@ _MAIN_GROUPS = 32
 _MIDDLE_GROUPS = 8
 # How many addresses a new Free style range at the top spans.
 _FREE_RANGE_CAPACITY = 1024
+# How many addresses a line of the import's result lists.
+_IMPORT_ADDRESS_LIMIT = 10
 
 # Accent colour for the last value a group address was seen carrying on the bus, as (on dark
 # themes, on light themes).
@@ -244,7 +246,8 @@ class GroupAddressesPanel:
         on_select_device_id: Callable[[int], None] | None = None,
         on_select_element: Callable[[str, int], None] = lambda _k, _i: None,
         bus: GroupValueBus | None = None,
-        on_import: Callable[[Path], tuple[int, int, int]] | None = None,
+        on_import: Callable[[Path], tuple[int, int, int, list[str], list[str]]]
+        | None = None,
         on_export: Callable[[], None] | None = None,
         get_latest_value: Callable[[str, str | None], tuple[str, str, float] | None]
         | None = None,
@@ -260,6 +263,7 @@ class GroupAddressesPanel:
         get_project_generation: Callable[[], int] = lambda: 0,
         get_revision: Callable[[], int] = lambda: 0,
         get_session: GetSession = one_session,
+        is_open: Callable[[], bool] = lambda: True,
     ) -> None:
         """``on_create_range`` adds a main group (parent None) or a middle group below a main
         group, with a name and a number (None: the next free one), giving its id or None;
@@ -273,6 +277,7 @@ class GroupAddressesPanel:
         ``paste_dialog`` asks how to copy what is dropped with Ctrl held (no copies without
         it). In another ``get_session`` nothing of the project before stays selected."""
         self._session = SessionWatch(get_session)
+        self._is_open = is_open
         self._one_undo_step = one_undo_step
         # The "Add …" dialog of main groups, middle groups and group addresses.
         self._adder = AddDialog("group_addresses")
@@ -423,7 +428,9 @@ class GroupAddressesPanel:
 
         if not tree:
             self._update_matches(tree, "")
-            imgui.text_disabled(S.GA_NO_PROJECT)
+            imgui.text_disabled(
+                S.TOOLS_SHIFT_NO_GAS if self._is_open() else S.GA_NO_PROJECT
+            )
             return
 
         self._filter_text = filter_box(
@@ -515,7 +522,7 @@ class GroupAddressesPanel:
         from xknxeditor.proj.core.ga_export import GroupAddressStyleMismatch
 
         try:
-            added, updated, skipped = self._on_import(Path(paths[0]))
+            added, updated, skipped, invalid, repeated = self._on_import(Path(paths[0]))
         except GroupAddressStyleMismatch as exc:
             self._import_message = S.GA_IMPORT_STYLE_MISMATCH.format(
                 file=_style_text(exc.file_style),
@@ -530,6 +537,14 @@ class GroupAddressesPanel:
             if skipped:
                 self._import_message += "\n" + S.GA_IMPORT_SKIPPED(skipped).format(
                     count=skipped
+                )
+            if invalid:
+                self._import_message += "\n" + S.GA_IMPORT_INVALID(len(invalid)).format(
+                    count=len(invalid), addresses=_address_list(invalid)
+                )
+            if repeated:
+                self._import_message += "\n" + S.GA_IMPORT_REPEATED.format(
+                    addresses=_address_list(repeated)
                 )
         self._open_import_result = True
 
@@ -1567,3 +1582,10 @@ def _style_text(style: "GroupAddressStyle") -> str:
         GroupAddressStyle.TWO_LEVEL: S.GA_STYLE_TWO_LEVEL,
         GroupAddressStyle.FREE: S.GA_STYLE_FREE,
     }[style]
+
+
+def _address_list(addresses: list[str]) -> str:
+    """The first of ``addresses`` and how many more there are."""
+    text = ", ".join(addresses[:_IMPORT_ADDRESS_LIMIT])
+    more = len(addresses) - _IMPORT_ADDRESS_LIMIT
+    return f"{text} {S.GA_IMPORT_MORE.format(count=more)}" if more > 0 else text

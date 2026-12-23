@@ -86,11 +86,14 @@ class GaAddress:
 
 @dataclass
 class GaExport:
-    """A parsed GA export: the detected style plus the range tree and flat address list."""
+    """A parsed GA export: the detected style plus the range tree and flat address list.
+    ``invalid`` are the addresses, as written in the file, of the entries left out because
+    their address is not valid."""
 
     style: GroupAddressStyle
     ranges: tuple[GaRange, ...] = ()
     addresses: tuple[GaAddress, ...] = field(default=())
+    invalid: tuple[str, ...] = ()
 
 
 def is_ga_export(path: Path | str) -> bool:
@@ -120,8 +123,10 @@ def read_ga_export(path: Path | str) -> GaExport:
 
     style = _detect_style(root)
     ranges = tuple(_read_range(child) for child in root.findall(_RANGE_TAG))
-    addresses = tuple(_read_addresses(root, style))
-    return GaExport(style=style, ranges=ranges, addresses=addresses)
+    addresses, invalid = _read_addresses(root, style)
+    return GaExport(
+        style=style, ranges=ranges, addresses=tuple(addresses), invalid=tuple(invalid)
+    )
 
 
 def read_group_address_file(path: Path | str) -> GaExport:
@@ -138,7 +143,7 @@ def read_ga_csv(path: Path | str) -> GaExport:
     the others are group addresses. A header line is skipped. Raises ``ValueError`` for a
     file without any group address.
     """
-    rows = _csv_canonical_rows(_csv_rows(Path(path).read_bytes()))
+    rows, invalid = _csv_canonical_rows(_csv_rows(Path(path).read_bytes()))
     addresses_text = [row[3] for row in rows if not row[3].endswith("-")]
     if not addresses_text:
         raise ValueError(f"{path} contains no group addresses")
@@ -173,10 +178,7 @@ def read_ga_csv(path: Path | str) -> GaExport:
         try:
             value = parse_ga(text, style)
         except ValueError:
-            logger.warning("ga csv: skipping unparsable address %r", text)
-            continue
-        if format_ga(value, style) != text:
-            logger.warning("ga csv: skipping out-of-range address %r", text)
+            invalid.append(text)
             continue
         addresses.append(
             GaAddress(
@@ -217,7 +219,12 @@ def read_ga_csv(path: Path | str) -> GaExport:
                     description=own.description,
                 )
             )
-    return GaExport(style=style, ranges=tuple(ranges), addresses=tuple(addresses))
+    return GaExport(
+        style=style,
+        ranges=tuple(ranges),
+        addresses=tuple(addresses),
+        invalid=tuple(invalid),
+    )
 
 
 @dataclass(frozen=True)
@@ -269,15 +276,46 @@ def _csv_layout_of(row: list[str]) -> str | None:
     return None
 
 
-def _csv_canonical_rows(rows: list[list[str]]) -> list[list[str]]:
+def _csv_canonical_rows(rows: list[list[str]]) -> tuple[list[list[str]], list[str]]:
     """The data rows as ``main name, middle name, address name, address text, central,
-    unfiltered, description, datapoint type, security`` whatever the file's layout."""
+    unfiltered, description, datapoint type, security`` whatever the file's layout.
+
+    Also the addresses of the rows that do not fit this layout. Rows without a digit there
+    are a header or empty."""
     layouts = [_csv_layout_of(row) for row in rows]
+    # Free style in layout 1/1: its empty flags look like the empty levels of 1/3. Other
+    # layouts can have 7 columns too, but then some row has numbers or an address there, or
+    # a description in the last column, which is Security in 1/1.
+    numbered = [row for row in rows if len(row) > 1 and row[1].strip().isdigit()]
+    if (
+        "3/1" not in layouts
+        and not any(
+            cell.strip().isdigit() or "/" in cell
+            for row in numbered
+            for cell in row[2:4]
+        )
+        and all(
+            row[6].strip().capitalize() in ("", "Auto", "On", "Off")
+            for row in numbered
+            if len(row) == 7
+        )
+    ):
+        layouts = [
+            "1/1" if layout == "1/3" and len(row) == 7 else layout
+            for row, layout in zip(rows, layouts, strict=True)
+        ]
     found = [layout for layout in layouts if layout is not None]
     if not found:
-        return []
+        return [], []
     layout = max(CSV_LAYOUTS, key=found.count)
     width = {"3/1": 4, "1/3": 4, "1/1": 2, "3/3": 6}[layout]
+    first = width - (3 if layout.endswith("/3") else 1)
+    others = [
+        "/".join(cell.strip() for cell in row[first:width])
+        for row, row_layout in zip(rows, layouts, strict=True)
+        if row_layout != layout
+    ]
+    invalid = [text for text in others if any(c.isdigit() for c in text)]
     data = [
         [cell.strip() for cell in row]
         for row, row_layout in zip(rows, layouts, strict=True)
@@ -309,7 +347,7 @@ def _csv_canonical_rows(rows: list[list[str]]) -> list[list[str]]:
             else:
                 names[1] = cells[0]
         canonical.append([*names, text, *(cells[width:] + [""] * 5)[:5]])
-    return canonical
+    return canonical, invalid
 
 
 def _csv_numbers(cells: list[str]) -> list[str]:
@@ -363,6 +401,8 @@ def import_ga_export(
     may be a temp file whose stem is not meaningful (see the GUI facade's atomic swap).
     """
     export = read_group_address_file(source)
+    for text in export.invalid:
+        logger.warning("ga-export: skipping unparsable address %r", text)
     pid = project_id or f"P-{uuid4().hex[:4].upper()}"
     dest_path = Path(dest)
     dest_path.unlink(missing_ok=True)
@@ -680,22 +720,20 @@ def _read_range(elem: ET.Element) -> GaRange:
     )
 
 
-def _read_addresses(root: ET.Element, style: GroupAddressStyle) -> list[GaAddress]:
+def _read_addresses(
+    root: ET.Element, style: GroupAddressStyle
+) -> tuple[list[GaAddress], list[str]]:
+    """The group addresses, and the texts of those that are not valid."""
     addresses: list[GaAddress] = []
+    invalid: list[str] = []
     for ga in root.iter(_ADDRESS_TAG):
-        text = ga.get("Address")
+        text = (ga.get("Address") or "").strip()
         if not text:
             continue
         try:
             value = parse_ga(text, style)
         except ValueError:
-            logger.warning("ga-export: skipping unparsable address %r", text)
-            continue
-        # Guard against out-of-bounds components silently aliasing a valid address (e.g. a
-        # three-level 1/8/0 overflowing the 3-bit middle group onto 1/0/0): re-format and
-        # require an exact round-trip, otherwise skip the address rather than store a wrong one.
-        if format_ga(value, style) != text.strip():
-            logger.warning("ga-export: skipping out-of-range address %r", text)
+            invalid.append(text)
             continue
         central, unfiltered = ga.get("Central"), ga.get("Unfiltered")
         addresses.append(
@@ -709,7 +747,7 @@ def _read_addresses(root: ET.Element, style: GroupAddressStyle) -> list[GaAddres
                 unfiltered=None if unfiltered is None else _flag(unfiltered),
             )
         )
-    return addresses
+    return addresses, invalid
 
 
 def _normalize_dpt(token: str | None) -> str | None:

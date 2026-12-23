@@ -26,6 +26,7 @@ from editor_gui.plugins.project.paste import (
 )
 from editor_gui.plugins.project.plugin import ProjectPlugin
 from editor_gui.plugins.project.service import ProjectService
+from editor_gui.plugins.project.strings import S
 
 
 @pytest.fixture
@@ -44,6 +45,14 @@ def _plugin(proj: ProjectService) -> ProjectPlugin:
 
 def _device(proj: ProjectService) -> Any:
     return proj.devices[0]
+
+
+def _links_of(proj: ProjectService) -> Callable[[int], list[Any]]:
+    """The links of a group object as the table gets them."""
+    return lambda db_id: [
+        (a.id, a.group_address_id, "", a.is_sending)
+        for a in proj.get_links_for_com_object(db_id)
+    ]
 
 
 def _linked(proj: ProjectService, objects: list[Any]) -> int:
@@ -1059,6 +1068,136 @@ def test_a_pasted_configuration_that_is_refused_is_told(proj: ProjectService) ->
     _reserve(proj, second)
     plugin._on_paste_config(first, True, False)
     assert told == ["busy"] and proj.cursor == before
+
+
+def test_a_configuration_pasted_to_several_devices_is_undone_in_one_step(
+    proj: ProjectService,
+) -> None:
+    source = _device(proj).node_id
+    targets = proj.clone_device(source, 2)
+    device = proj.find_device_by_node_id(source)
+    assert device is not None
+    old = device.get_param_value(_COMBINE)
+    proj.edit_params(device, [(_COMBINE, "1")])
+    plugin: Any = _plugin(proj)
+    plugin._device_config_clipboard = proj.copy_device_config(source)
+    plugin._paste_config_targets = lambda _node: targets
+    before = len(proj.history())
+
+    def values() -> list[str | None]:
+        devices = [proj.find_device_by_node_id(node) for node in targets]
+        return [device and device.get_param_value(_COMBINE) for device in devices]
+
+    plugin._on_paste_config(targets[0], True, True)
+    assert values() == ["1", "1"]
+    assert len(proj.history()) == before + 1
+    assert proj.history()[0].display_text == S.HISTORY_EV_PASTED_CONFIG
+    assert proj.undo()
+    assert values() == [old, old]
+    assert proj.redo()
+    assert values() == ["1", "1"]
+
+
+def test_a_refused_device_keeps_the_configuration_pasted_to_the_others(
+    proj: ProjectService,
+) -> None:
+    first, second = _pair_on_a_group_address(proj)
+    source, free = proj.clone_device(first, 2)
+    device = proj.find_device_by_node_id(source)
+    assert device is not None
+    proj.edit_params(device, [(_COMBINE, "1")])
+    plugin: Any = _plugin(proj)
+    told: list[str] = []
+    plugin._api.tell_refused = told.append
+    plugin._device_config_clipboard = proj.copy_device_config(source)
+    plugin._paste_config_targets = lambda _node: [first, free]
+    before = len(proj.history())
+    _reserve(proj, second)
+    plugin._on_paste_config(first, True, False)
+    assert told == ["busy"]
+    pasted = proj.find_device_by_node_id(free)
+    assert pasted is not None and pasted.get_param_value(_COMBINE) == "1"
+    assert len(proj.history()) == before + 1
+
+
+def test_a_configuration_pasted_to_one_device_is_named_so(
+    proj: ProjectService,
+) -> None:
+    source = _device(proj)
+    target = proj.clone_device(source.node_id)[0]
+    ga = proj.create_group_address("1/1/1", "Light")
+    assert ga is not None
+    for co in source.get_visible_com_objects()[:2]:
+        assert proj.link_com_object_to_ga(co.db_id, ga)
+    plugin: Any = _plugin(proj)
+    plugin._device_config_clipboard = proj.copy_device_config(source.node_id)
+    plugin._paste_config_targets = lambda _node: [target]
+    before = len(proj.history())
+    plugin._on_paste_config(target, True, True)
+    assert len(proj.history()) == before + 1
+    assert proj.history()[0].display_text == S.HISTORY_EV_PASTED_CONFIG
+
+
+@pytest.mark.parametrize("merge", [False, True])
+@pytest.mark.parametrize("count", [1, 2])
+def test_pasted_group_objects_are_undone_in_one_step(
+    tmp_path_factory: pytest.TempPathFactory,
+    proj: ProjectService,
+    merge: bool,
+    count: int,
+) -> None:
+    from dataclasses import replace
+
+    from editor_gui.plugins.mcp.tests.test_server import _build_ctx
+
+    api = replace(_build_ctx(tmp_path_factory.mktemp("editor")).api, project=proj)
+    api.operations = OperationsService(api)
+    table: Any = ProjectPlugin(api)._configure_panel._group_objects_table  # pyright: ignore[reportPrivateUsage]
+    table._paste_merge = merge
+    source = _device(proj)
+    target_id = proj.clone_device(source.node_id)[0]
+    objects = [co for co in source.get_visible_com_objects() if co.db_id is not None]
+    copied = objects[:count]
+    for number, co in enumerate(copied, 1):
+        ga = proj.create_group_address(f"1/1/{number}", f"Light {number}")
+        assert ga is not None and proj.link_com_object_to_ga(co.db_id, ga)
+        for flag in ("read", "update"):
+            proj.set_flag(source, co.id, flag, not getattr(co.flags, flag))
+
+    def state() -> list[tuple[int, bool, bool]]:
+        device = proj.find_device_by_node_id(target_id)
+        assert device is not None
+        found = [device.find_com_object(co.id) for co in copied]
+        return [
+            (
+                len(proj.get_links_for_com_object(co.db_id)),
+                co.flags.read,
+                co.flags.update,
+            )  # type: ignore[union-attr, arg-type]  # pyright: ignore[reportOptionalMemberAccess, reportArgumentType]
+            for co in found
+        ]
+
+    before, history = state(), len(proj.history())
+    table._selected = {co.id for co in copied}
+    table._copy_checked(source.get_visible_com_objects(), _links_of(proj))
+    target = proj.find_device_by_node_id(target_id)
+    assert target is not None
+    devices = proj.devices
+    if count == 1:
+        # "Paste" in the object's context menu.
+        table._paste_to_object(target, target.find_com_object(copied[0].id))
+    else:
+        table._paste_to_checked(target, target.get_visible_com_objects())
+    # The devices are not built again, which is slow in a large project.
+    assert proj.devices is devices
+    after = state()
+    assert after == [(1, co.flags.read, co.flags.update) for co in copied]
+    assert len(proj.history()) == history + 1
+    assert proj.history()[0].display_text == S.HISTORY_EV_PASTED_GROUP_OBJECTS
+    assert proj.undo()
+    assert state() == before
+    assert proj.redo()
+    assert state() == after
 
 
 def test_links_are_replaced_all_or_none(proj: ProjectService) -> None:

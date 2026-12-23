@@ -1065,6 +1065,9 @@ msgstr "Acest dispozitiv are nevoie de datele master KNX, care nu au putut fi de
 msgid "Incompatible mask version: {found} instead of {expected}"
 msgstr "Versiune de mască incompatibilă: {found} în loc de {expected}"
 
+msgid "The device that answered is of another type than the one in the project. Its application was not changed. Check that it is the right device and that no other device uses its address."
+msgstr "Dispozitivul care a răspuns este de alt tip decât cel din proiect. Aplicația lui nu a fost modificată. Verificați dacă este dispozitivul corect și dacă niciun alt dispozitiv nu îi folosește adresa."
+
 msgid "Change Application Program"
 msgstr "Schimbare program de aplicație"
 
@@ -2156,6 +2159,9 @@ msgstr "Adresa este un număr de la 0 la 15."
 msgid "Address {address} is already in use."
 msgstr "Adresa {address} este deja folosită."
 
+msgid "The project has no line {line}."
+msgstr "Proiectul nu are linia {line}."
+
 msgid "Set area description"
 msgstr "Setare descriere zonă"
 
@@ -3206,6 +3212,12 @@ msgstr[0] "{count} pereche"
 msgstr[1] "{count} perechi"
 msgstr[2] "{count} de perechi"
 
+msgid "Pasted configuration"
+msgstr "Configurație lipită"
+
+msgid "Pasted group objects"
+msgstr "Obiecte de comunicare lipite"
+
 msgid "Linked {count} object to a group address"
 msgid_plural "Linked {count} objects to group addresses"
 msgstr[0] "{count} obiect legat de o adresă de grup"
@@ -3364,6 +3376,18 @@ msgid_plural "{count} group addresses could not be placed in a group."
 msgstr[0] "{count} adresă de grup nu a putut fi plasată într-un grup."
 msgstr[1] "{count} adrese de grup nu au putut fi plasate într-un grup."
 msgstr[2] "{count} de adrese de grup nu au putut fi plasate într-un grup."
+
+msgid "{count} entry left out, as its address is not valid: {addresses}"
+msgid_plural "{count} entries left out, as their addresses are not valid: {addresses}"
+msgstr[0] "{count} intrare omisă, deoarece adresa ei nu este validă: {addresses}"
+msgstr[1] "{count} intrări omise, deoarece adresele lor nu sunt valide: {addresses}"
+msgstr[2] "{count} de intrări omise, deoarece adresele lor nu sunt valide: {addresses}"
+
+msgid "More than once in the file (later entries overwrite earlier ones): {addresses}"
+msgstr "De mai multe ori în fișier (intrările ulterioare le suprascriu pe cele anterioare): {addresses}"
+
+msgid "+ {count} more"
+msgstr "+ încă {count}"
 
 msgid "{count} ECG present"
 msgid_plural "{count} ECGs present"
@@ -5649,8 +5673,8 @@ msgstr "Modificarea nu a fost salvată: nu s-a putut scrie în fișierul de proi
 msgid "The project file {path} is write-protected, so changes cannot be saved. To edit the project, save it somewhere else with {save_as}."
 msgstr "Fișierul de proiect {path} este protejat la scriere, deci modificările nu pot fi salvate. Pentru a edita proiectul, salvați-l în altă parte cu {save_as}."
 
-msgid "The reset was sent, but the device did not confirm it. Some devices restart without confirming a reset, so check the device."
-msgstr "Resetarea a fost trimisă, dar dispozitivul nu a confirmat-o. Unele dispozitive repornesc fără să confirme o resetare, așa că verificați dispozitivul."
+msgid "The reset was sent, but the device did not confirm it. Some devices ignore this command, others restart without confirming it, so check the device."
+msgstr "Resetarea a fost trimisă, dar dispozitivul nu a confirmat-o. Unele dispozitive ignoră această comandă, altele repornesc fără să o confirme, așa că verificați dispozitivul."
 
 msgid "The device refused the reset (error code {code})."
 msgstr "Dispozitivul a refuzat resetarea (cod de eroare {code})."
@@ -5666,6 +5690,9 @@ msgstr "Neconfirmată"
 
 msgid "The other version of the project is kept as {path}."
 msgstr "Cealaltă versiune a proiectului este păstrată ca {path}."
+
+msgid "The editor's local copy of {home} is damaged, so the file on the network drive was opened. It may lack your last changes. The damaged copy is kept as {path}."
+msgstr "Copia locală a editorului pentru {home} este deteriorată, așa că a fost deschis fișierul de pe unitatea de rețea. Este posibil să lipsească ultimele dumneavoastră modificări. Copia deteriorată este păstrată ca {path}."
 
 msgid "{home} cannot be reached. The editor's local copy was opened instead."
 msgstr "{home} nu poate fi accesat. În schimb a fost deschisă copia locală a editorului."

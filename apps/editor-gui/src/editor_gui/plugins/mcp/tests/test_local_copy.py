@@ -7,10 +7,11 @@ import shutil
 from pathlib import Path
 
 import pytest
-from fastmcp import Client
+from fastmcp import Client, FastMCP
 from fastmcp.exceptions import ToolError
 
 from editor_gui.plugins.project.service import ProjectService
+from editor_gui.plugins.project.tests._damage import damaged_page
 
 from .test_server import _build, _data
 
@@ -62,3 +63,37 @@ async def test_a_client_settles_two_changed_versions(
         (kept,) = [p for p in home.parent.iterdir() if p != home]
         assert str(kept) in opened["notices"][0]
         assert [ga.address for ga in project.group_addresses] == [address]
+
+
+def _on_a_drive(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> tuple[FastMCP, ProjectService, Path]:
+    """The server, the project and the path of a project file on a network drive."""
+    mcp, project = _build(tmp_path)
+    home, copies = tmp_path / "net" / "p.xknx", tmp_path / "copies"
+    home.parent.mkdir()
+    copies.mkdir()
+    monkeypatch.setattr(project, "_mirror_dir", lambda: copies)
+    monkeypatch.setattr(project, "_needs_mirror", lambda path: path == home)
+    return mcp, project, home
+
+
+async def test_a_client_is_told_that_the_local_copy_is_damaged(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    mcp, project, home = _on_a_drive(tmp_path, monkeypatch)
+    async with Client(mcp) as client:
+        await _data(client, "project_new", path=str(home))
+        copy = project.working_path
+        assert copy is not None
+        await _data(client, "project_close")
+        damaged_page(copy)
+        damaged = copy.read_bytes()
+        opened = await _data(client, "project_open", path=str(home))
+        status = await _data(client, "project_status")
+    assert status["open"]
+    (kept,) = [p for p in home.parent.iterdir() if p != home]
+    assert kept.read_bytes() == damaged
+    (notice,) = opened["notices"]
+    assert "is damaged" in notice
+    assert str(kept) in notice

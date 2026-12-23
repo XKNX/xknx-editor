@@ -12,6 +12,7 @@ from unittest.mock import MagicMock
 import pytest
 from xknx.telegram import GroupAddress
 
+from editor_gui import main
 from editor_gui.plugins.catalog.service import CatalogService
 from editor_gui.plugins.connection.group_security import ConnectionDataSecure
 from editor_gui.plugins.connection.plugin import ConnectionState
@@ -155,3 +156,42 @@ async def test_a_project_opened_while_connecting_brings_its_keys(
         assert _sent_secured(plugin) == {GroupAddress(_IN_B)}
     finally:
         await plugin._disconnect_async()
+
+
+@pytest.fixture
+def app(monkeypatch: pytest.MonkeyPatch) -> MagicMock:
+    for name in ("hello_imgui", "imgui", "render_section_menus", "set_window_title"):
+        monkeypatch.setattr(main, name, MagicMock())
+    app = MagicMock()
+    app._gl_logged = True
+    app._render_status_bar.side_effect = lambda: main.KnxGuiApp._render_status_bar(app)
+    return app
+
+
+async def test_project_keys_follow_with_status_bar_hidden(
+    fake_hid: FakeHIDModule,
+    project: ProjectService,
+    paths: tuple[Path, Path],
+    app: MagicMock,
+) -> None:
+    first, second = paths
+    project.open(first, _PASSWORD)
+    plugin = await _connected(project)
+    try:
+        app._show_status_bar = False
+        app._connection_plugin = plugin
+        plugin.render_window = MagicMock()
+        assert _sent_secured(plugin) == {GroupAddress(_IN_A)}
+        project.open(second, _PASSWORD)
+        main.KnxGuiApp.render_overlays(app)
+        assert _sent_secured(plugin) == {GroupAddress(_IN_B)}
+    finally:
+        await plugin._disconnect_async()
+
+
+@pytest.mark.parametrize("visible", [True, False])
+def test_connection_ticks_once_per_frame(app: MagicMock, visible: bool) -> None:
+    app._show_status_bar = visible
+    main.KnxGuiApp.render_overlays(app)
+    app._connection_plugin.tick.assert_called_once_with()
+    assert app.gui_status_bar.called == visible

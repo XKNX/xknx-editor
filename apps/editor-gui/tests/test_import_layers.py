@@ -111,6 +111,29 @@ for name in ("backups", "bus_diagram", "health", "keyring", "monitor"):
     subprocess.run([sys.executable, "-c", code], check=True, timeout=30)
 
 
+def test_services_import_without_imgui() -> None:
+    """Catch transitive UI imports, including those in package initializers."""
+    services = sorted(
+        path.parent.name for path in (_GUI / "plugins").glob("*/service.py")
+    )
+    code = """
+import sys
+from importlib import import_module
+
+sys.modules["imgui_bundle"] = None
+for name in sys.argv[1:]:
+    import_module(f"editor_gui.plugins.{name}.service")
+
+import editor_gui.plugins.signing.strings
+import editor_gui.signing_key
+from editor_gui.concurrency import MainThreadExecutor
+from editor_gui.web import wake_frame
+
+wake_frame()
+"""
+    subprocess.run([sys.executable, "-c", code, *services], check=True, timeout=30)
+
+
 def test_editor_imports() -> None:
     errors: list[str] = []
     unused = _EXCEPTIONS.copy()

@@ -11,6 +11,7 @@ from editor_gui.concurrency import (
 from editor_gui.device import (
     ComObject,
     Device,
+    UnloadedDevice,
 )
 from editor_gui.plugins.project.service_mixins._declared import Declared
 from editor_gui.plugins.project.service_mixins.downloads import (
@@ -28,6 +29,7 @@ from editor_gui.plugins.project.service_mixins.security_rules import (
     _tunnelling_interfaces,
     tunnelling_users,
 )
+from editor_gui.plugins.project.strings import S
 from xknxeditor.prod import Application
 from xknxeditor.proj.core.ip_secure import PASSWORD_ACCESS_TYPES
 
@@ -37,6 +39,7 @@ if TYPE_CHECKING:
     from xknxeditor.proj.core.fdsk import Fdsk
     from xknxeditor.proj.core.service import (
         DeviceKeys,
+        GroupAddressSecurityError,
         LinkAddress,
         SecureCommissioningImpact,
     )
@@ -224,6 +227,25 @@ class SecurityMixin(Declared):
                     f"{device.individual_address or '-'} {device.display_name}".strip()
                 )
         return None
+
+    def _new_place_refused(self, error: "GroupAddressSecurityError") -> str:
+        """Why a group address, or a group, cannot be put where its Security would change: the
+        device and the group address it is refused for, and the reason a link gives."""
+        reason = (
+            S.GA_SECURE_LINK_REFUSED if error.mode == "On" else S.GA_SECURE_REQUIRED
+        )
+        devices: list[Device | UnloadedDevice] = [
+            *self.devices,
+            *self.unloaded_devices,
+        ]
+        device = next((d for d in devices if d.node_id == error.device_id), None)
+        ga = next(
+            (ga for ga in self.group_addresses if ga.id == error.group_address_id), None
+        )
+        if device is None or ga is None:
+            return reason
+        name = f"{device.individual_address or '-'} {device.display_name}".strip()
+        return f"{name}, {ga.address}: {reason}"
 
     def _link_would_unsecure(self, com_object_id: int, ga: "LinkAddress") -> bool:
         """Whether linking the group object would put a group object that requires security on a

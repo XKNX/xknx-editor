@@ -1527,6 +1527,9 @@ msgstr "Kjo pajisje ka nevojë për të dhënat master KNX, të cilat ende nuk m
 msgid "Incompatible mask version: {found} instead of {expected}"
 msgstr "Version i papërputhshëm i maskës: {found} në vend të {expected}"
 
+msgid "The device that answered is of another type than the one in the project. Its application was not changed. Check that it is the right device and that no other device uses its address."
+msgstr "Pajisja që u përgjigj është e një lloji tjetër nga ajo në projekt. Aplikacioni i saj nuk u ndryshua. Kontrolloni që të jetë pajisja e duhur dhe që asnjë pajisje tjetër të mos përdorë adresën e saj."
+
 msgid "Waiting"
 msgstr "Në pritje"
 
@@ -2125,6 +2128,9 @@ msgstr "Adresa është një numër nga 0 deri në 15."
 
 msgid "Address {address} is already in use."
 msgstr "Adresa {address} është tashmë në përdorim."
+
+msgid "The project has no line {line}."
+msgstr "Projekti nuk ka linjë {line}."
 
 msgid "Set area description"
 msgstr "Vendos përshkrimin e zonës"
@@ -3155,6 +3161,12 @@ msgid_plural "{count} pairs"
 msgstr[0] "{count} çift"
 msgstr[1] "{count} çifte"
 
+msgid "Pasted configuration"
+msgstr "U ngjit konfigurimi"
+
+msgid "Pasted group objects"
+msgstr "U ngjitën objektet e grupit"
+
 msgid "Linked {count} object to a group address"
 msgid_plural "Linked {count} objects to group addresses"
 msgstr[0] "U lidh {count} objekt me një adresë grupi"
@@ -3287,6 +3299,17 @@ msgid "{count} group address could not be placed in a group."
 msgid_plural "{count} group addresses could not be placed in a group."
 msgstr[0] "{count} adresë grupi nuk u vendos dot në një grup."
 msgstr[1] "{count} adresa grupi nuk u vendosën dot në një grup."
+
+msgid "{count} entry left out, as its address is not valid: {addresses}"
+msgid_plural "{count} entries left out, as their addresses are not valid: {addresses}"
+msgstr[0] "{count} zë u la jashtë, sepse adresa e tij nuk është e vlefshme: {addresses}"
+msgstr[1] "{count} zëra u lanë jashtë, sepse adresat e tyre nuk janë të vlefshme: {addresses}"
+
+msgid "More than once in the file (later entries overwrite earlier ones): {addresses}"
+msgstr "Më shumë se një herë në skedar (zërat e mëvonshëm mbishkruajnë të mëparshmit): {addresses}"
+
+msgid "+ {count} more"
+msgstr "+ {count} të tjera"
 
 msgid "{count} ECG present"
 msgid_plural "{count} ECGs present"
@@ -5570,8 +5593,8 @@ msgstr "Ndryshimi nuk u ruajt: nuk mund të shkruhej në skedarin e projektit {p
 msgid "The project file {path} is write-protected, so changes cannot be saved. To edit the project, save it somewhere else with {save_as}."
 msgstr "Skedari i projektit {path} është i mbrojtur nga shkrimi, prandaj ndryshimet nuk mund të ruhen. Për ta redaktuar projektin, ruajeni diku tjetër me {save_as}."
 
-msgid "The reset was sent, but the device did not confirm it. Some devices restart without confirming a reset, so check the device."
-msgstr "Rivendosja u dërgua, por pajisja nuk e konfirmoi. Disa pajisje rinisen pa e konfirmuar rivendosjen, prandaj kontrolloni pajisjen."
+msgid "The reset was sent, but the device did not confirm it. Some devices ignore this command, others restart without confirming it, so check the device."
+msgstr "Rivendosja u dërgua, por pajisja nuk e konfirmoi. Disa pajisje e shpërfillin këtë komandë, të tjera rinisen pa e konfirmuar, prandaj kontrolloni pajisjen."
 
 msgid "The device refused the reset (error code {code})."
 msgstr "Pajisja e refuzoi rivendosjen (kodi i gabimit {code})."
@@ -5587,6 +5610,9 @@ msgstr "E pakonfirmuar"
 
 msgid "The other version of the project is kept as {path}."
 msgstr "Versioni tjetër i projektit është ruajtur si {path}."
+
+msgid "The editor's local copy of {home} is damaged, so the file on the network drive was opened. It may lack your last changes. The damaged copy is kept as {path}."
+msgstr "Kopja lokale e redaktuesit për {home} është e dëmtuar, prandaj u hap skedari në diskun e rrjetit. Atij mund t'i mungojnë ndryshimet tuaja të fundit. Kopja e dëmtuar është ruajtur si {path}."
 
 msgid "{home} cannot be reached. The editor's local copy was opened instead."
 msgstr "{home} nuk mund të arrihet. Në vend të tij u hap kopja lokale e redaktuesit."
