@@ -22,7 +22,7 @@ msgstr "Buscar"
 msgid "Stop"
 msgstr "Detener"
 
-msgid "Add to Open Project When Read"
+msgid "Add to open project when read"
 msgstr "Añadir al Proyecto Abierto al Leer"
 
 msgid "Recover Selected"

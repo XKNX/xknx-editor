@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import time
 from collections.abc import Callable
+from pathlib import Path
 from typing import Any, cast
 
 from imgui_bundle import imgui
@@ -60,11 +61,15 @@ class MonitorPlugin:
         # The project whose telegrams the log currently holds (its file is the flush target).
         self._owner_guid = ""
         self._owner_name = ""
+        # Unreadable files that were kept under another name, to tell the user about.
+        self._kept_files: list[Path] = []
+        self._logger = logger
         self._saver = persistence.LogSaver(
             self._group_log(),
             lambda path, error: logger.warning(
                 "telegrams of the group monitor not saved", path=str(path), error=error
             ),
+            self._on_damaged_file,
         )
         self._last_autosave = 0.0
         self._unsubscribe_closing = api.project.subscribe(
@@ -79,6 +84,7 @@ class MonitorPlugin:
             get_index=self._project_index,
             notify=api.tell_refused,
             on_select_device=self._select_device,
+            saved_with_project=self._saved_with_project,
         )
         connection = api.connection
         connection.add_raw_cemi_listener(self._service.on_raw_cemi)
@@ -281,6 +287,20 @@ class MonitorPlugin:
             self._max_file_mb,
         )
 
+    def _saved_with_project(self) -> bool:
+        """Whether the Group Monitor's log is written to a project's file."""
+        return self._persist and bool(self._owner_guid)
+
+    def _on_damaged_file(self, kept: Path, error: str) -> None:
+        """Maybe on the thread that writes: the next frame tells the user."""
+        self._logger.warning(
+            "saved telegrams of the group monitor not readable",
+            path=str(kept),
+            error=error,
+            shown=True,
+        )
+        self._kept_files.append(kept)
+
     def _on_project_closing(self) -> None:
         self.flush_current()
 
@@ -288,6 +308,9 @@ class MonitorPlugin:
         """Called each frame from the app loop: load a newly-opened project's file, write it
         periodically in the background. Does nothing while a project is loading, so a transient
         import does not make the log reload and drop telegrams recorded since."""
+        while self._kept_files:
+            path = self._kept_files.pop(0)
+            self._api.tell_refused(S.SAVED_UNREADABLE.format(path=path))
         current = self._current_project()
         if current is None:
             return

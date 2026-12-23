@@ -132,12 +132,15 @@ class ProjectInfoMixin(Declared):
         return self._svc.model_source(self._pid)
 
     @io_guarded(lambda: None)
-    def model_source_as_exported(self) -> "tuple[ModelSource, ExportInputs] | None":
-        """Read model rows and evaluated export inputs in one hold of the project."""
+    def model_source_as_exported(
+        self, before_each: "Callable[[Device], None] | None" = None
+    ) -> "tuple[ModelSource, ExportInputs] | None":
+        """Read model rows and evaluated export inputs in one hold of the project
+        (``before_each``: see :meth:`export_inputs`)."""
         source = self.model_source()
         if source is None:
             return None
-        return source, self.export_inputs(trees_first=True)
+        return source, self.export_inputs(before_each)
 
     @io_guarded(lambda: None)
     @revision_cached

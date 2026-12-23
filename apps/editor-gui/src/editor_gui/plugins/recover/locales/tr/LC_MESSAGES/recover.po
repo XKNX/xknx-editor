@@ -22,7 +22,7 @@ msgstr "Tara"
 msgid "Stop"
 msgstr "Durdur"
 
-msgid "Add to Open Project When Read"
+msgid "Add to open project when read"
 msgstr "Okunduğunda Açık Projeye Ekle"
 
 msgid "Recover Selected"

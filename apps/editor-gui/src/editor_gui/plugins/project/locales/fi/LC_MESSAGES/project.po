@@ -289,6 +289,9 @@ msgstr "Löydetyt DALI-laitteet ja niiden määritykset"
 msgid "Not copied: {items}"
 msgstr "Ei kopioitu: {items}"
 
+msgid "New fixed IP: {items}. Only checked within the project, not in the network."
+msgstr "Uusi kiinteä IP: {items}. Tarkistettu vain projektissa, ei verkossa."
+
 msgid "Group object flags"
 msgstr "Ryhmäobjektien merkit"
 

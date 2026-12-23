@@ -289,6 +289,9 @@ msgstr "Συσκευές DALI που βρέθηκαν και οι αντιστο
 msgid "Not copied: {items}"
 msgstr "Δεν αντιγράφηκαν: {items}"
 
+msgid "New fixed IP: {items}. Only checked within the project, not in the network."
+msgstr "Νέα σταθερή IP: {items}. Ελέγχθηκε μόνο στο έργο, όχι στο δίκτυο."
+
 msgid "Group object flags"
 msgstr "Flags αντικειμένων επικοινωνίας"
 

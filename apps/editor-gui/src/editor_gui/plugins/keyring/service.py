@@ -10,6 +10,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING
+from xml.etree import ElementTree
 
 from xknx.exceptions import CouldNotParseAddress
 from xknx.telegram.address import IndividualAddress
@@ -47,6 +48,9 @@ class KeyringService:
         self._decrypted: DecryptedKeyring | None = None
         self._password: str | None = None
         self._path: Path | None = None
+        # The keyring's date as its file has it, which its secrets are encrypted with; the model
+        # may write the same time in another form ("Z" for "+00:00").
+        self._created: str | None = None
 
     def set_logger(self, log: Logger) -> None:
         self._log = log
@@ -82,6 +86,7 @@ class KeyringService:
         data = path.read_bytes()
         decrypted = load_and_decrypt(data, password)  # raises KeyringSignatureError
         self._model = load_keyring(data)
+        self._created = ElementTree.fromstring(data).get("Created")
         self._decrypted = decrypted
         self._password = password
         self._path = path
@@ -98,7 +103,11 @@ class KeyringService:
         if self._model is None or self._password is None:
             raise KeyringSignatureError("no keyring loaded to export")
         converted = reencrypt_keyring(
-            self._model, self._password, password, new_created=new_created
+            self._model,
+            self._password,
+            password,
+            created=self._created,
+            new_created=new_created,
         )
         path.write_bytes(serialize_keyring(converted))
         self._log.info("keyring exported", path=str(path))
@@ -108,6 +117,7 @@ class KeyringService:
         self._decrypted = None
         self._password = None
         self._path = None
+        self._created = None
 
     def device_security(self, individual_address: str) -> DeviceSecurity | None:
         """KNX Data Secure Tool-Key material for ``individual_address`` from the loaded keyring, or

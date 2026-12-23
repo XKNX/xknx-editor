@@ -225,6 +225,18 @@ msgstr "Sürgős"
 msgid "The telegrams have not been exported. Clear them anyway?"
 msgstr "A táviratok nincsenek exportálva. Ennek ellenére törli őket?"
 
+msgid "The telegrams saved for this project are removed too. Clear them anyway?"
+msgstr "Az ehhez a projekthez mentett táviratok is törlődnek. Ennek ellenére törli őket?"
+
+msgid "Loading a recording replaces the telegrams, also those saved for this project, and stops the recording. Continue?"
+msgstr "Felvétel betöltésekor a táviratok, az ehhez a projekthez mentettek is, lecserélődnek, és a felvétel leáll. Folytatja?"
+
+msgid "The saved telegrams of the Group Monitor could not be read. Their file was kept as {path}."
+msgstr "A csoportmonitor mentett táviratait nem sikerült beolvasni. A fájljuk megmaradt ezen a néven: {path}"
+
+msgid "Not sent: Block Bus Writes is on (Settings > Connection)"
+msgstr "Nincs elküldve: „Busz írásának tiltása” be van kapcsolva (Beállítások > Kapcsolat)"
+
 msgid "Loading a recording replaces the telegrams and stops the recording. Continue?"
 msgstr "Felvétel betöltésekor a táviratok lecserélődnek, és a felvétel leáll. Folytatja?"
 

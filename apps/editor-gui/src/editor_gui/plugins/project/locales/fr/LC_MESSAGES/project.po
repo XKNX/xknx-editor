@@ -289,6 +289,9 @@ msgstr "Appareils DALI trouvés et leurs affectations"
 msgid "Not copied: {items}"
 msgstr "Non copié : {items}"
 
+msgid "New fixed IP: {items}. Only checked within the project, not in the network."
+msgstr "Nouvelle IP fixe : {items}. Vérification faite uniquement dans le projet, pas sur le réseau."
+
 msgid "Group object flags"
 msgstr "Indicateurs des objets de groupe"
 

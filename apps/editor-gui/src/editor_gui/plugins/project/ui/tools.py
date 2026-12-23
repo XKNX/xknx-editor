@@ -39,7 +39,7 @@ from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui import label_render
 from editor_gui.plugins.project.ui.extended_copy import ExtendedCopyTab, Preview
 from editor_gui.theme import status_color
-from editor_gui.widgets.checkbox import checkbox, radio_button
+from editor_gui.widgets.checkbox import checkbox, checkbox_row_height, radio_button
 from editor_gui.widgets.dpi import px, px_vec2
 from editor_gui.widgets.filter_box import filter_box
 from editor_gui.widgets.flow import button_width, checkbox_width, same_line_if_fits
@@ -458,13 +458,17 @@ class ToolsPanel:
         )
         needle = self._copy_filter.strip().lower()
         if tab.kind is SourceKind.DEVICES:
-            rows: list[tuple[int, Device | str]] = [
+            rows: Sequence[tuple[int, Device | str]] = [
                 (d.node_id, d) for d in devices if self._matches(d, needle)
             ]
             total = len(devices)
         else:
             choices = tab.get_sources(tab.kind)
-            rows = [(i, text) for i, text in choices if needle in text.lower()]
+            rows = (
+                [(i, text) for i, text in choices if needle in text.lower()]
+                if needle
+                else choices
+            )
             total = len(choices)
         if not total:
             imgui.text_disabled(
@@ -478,22 +482,31 @@ class ToolsPanel:
         chosen = len(tab.source_ids(devices))
         imgui.text_disabled(S.TOOLS_SELECTED_COUNT.format(sel=chosen, total=total))
         if imgui.begin_child("##copy_list", px_vec2(0.0, 150.0), True):
-            for ident, row in rows:
-                selected = ident in tab.selected
-                if isinstance(row, str):
-                    changed, now = checkbox(f"{row}##cp{ident}", selected)
-                else:
-                    changed, now = checkbox(f"##cp{ident}", selected)
-                    self._device_row_label(row)
-                if changed and now:
-                    tab.selected.add(ident)
-                elif changed:
-                    tab.selected.discard(ident)
+            # Only the rows in view: a project can have many thousand group addresses.
+            clipper = imgui.ListClipper()
+            clipper.begin(len(rows), checkbox_row_height())
+            if rows:
+                clipper.include_item_by_index(0)  # where Tab goes from the last one
+            while clipper.step():
+                for index in range(clipper.display_start, clipper.display_end):
+                    self._render_copy_source(*rows[index])
         imgui.end_child()
         status = tab.render(devices)
         if status is not None:
             self._status = status
         self._render_status()
+
+    def _render_copy_source(self, ident: int, row: Device | str) -> None:
+        """One row of the list, one line high like all of them."""
+        chosen = self._copy_tab.selected
+        text = row.replace("\n", " ") if isinstance(row, str) else ""
+        changed, now = checkbox(f"{text}##cp{ident}", ident in chosen)
+        if not isinstance(row, str):
+            self._device_row_label(row)
+        if changed and now:
+            chosen.add(ident)
+        elif changed:
+            chosen.discard(ident)
 
     # -- Replace Device ----------------------------------------------------
 
@@ -757,13 +770,14 @@ class ToolsPanel:
         return [d for d in devices if self._matches(d, flt)]
 
     def _device_row_label(self, device: Device) -> None:
-        """Render '<ia>  <name>' after a row's checkbox, an unnamed device's description after it."""
+        """Render '<ia>  <name>' after a row's checkbox, an unnamed device's description after
+        it, all on one line."""
         imgui.same_line()
-        imgui.text(device_label(device))
+        imgui.text(device_label(device).replace("\n", " "))
         desc = self._unnamed_description(device)
         if desc:
             imgui.same_line()
-            imgui.text_disabled(f" · {desc}")
+            imgui.text_disabled(f" · {desc}".replace("\n", " "))
 
     def _device_toolbar(self, devices: list[Device], shown: list[Device]) -> None:
         """All / None (acting on the filtered ``shown`` set) + a 'N of M selected' counter."""

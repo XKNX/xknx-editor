@@ -671,6 +671,21 @@ class TopologyMixin(Declared):
             and self._catalog.ip_config(hardware2program_ref_id) != "Custom",
         )
 
+    def _can_feed_segment(
+        self, hardware2program_ref_id: str | None, number: int | None
+    ) -> bool:
+        """Whether a device with this number can feed the segment it is on, which decides the
+        security domains (see :class:`.ga_security.ProjectSecurity`): any device numbered 0, on
+        a sub-segment a coupler with any number."""
+        if number is None:
+            return False
+        if number == 0:
+            return True
+        # With the lock: while another thread has it, the catalog knows no coupler.
+        with self._io_lock:
+            found = self._coupler_device(hardware2program_ref_id)
+        return found is not None and found.is_coupler
+
     def _coupler_medium(self, segment_id: int) -> str | None:
         """The medium of the segment when it is where a line (or area) is coupled to the one
         above: a line's main segment, not the backbone's; None for any other segment."""

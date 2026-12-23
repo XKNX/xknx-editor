@@ -47,13 +47,23 @@ class MonitorPanel:
         get_index: Callable[[], ProjectIndex],
         notify: Callable[[str], None] | None = None,
         on_select_device: Callable[[int], None] | None = None,
+        saved_with_project: Callable[[], bool] | None = None,
     ) -> None:
+        """``saved_with_project``: whether the Group Monitor's telegrams are kept in a file of the
+        project."""
         self._service = service
         self._connection = connection
         self._get_group_addresses = get_group_addresses
         self._get_index = get_index
         self._views = {
-            kind: TelegramView(kind, service, connection, notify, on_select_device)
+            kind: TelegramView(
+                kind,
+                service,
+                connection,
+                notify,
+                on_select_device,
+                saved_with_project if kind is MonitorKind.GROUP else None,
+            )
             for kind in MonitorKind
         }
         # Group Objects tab.

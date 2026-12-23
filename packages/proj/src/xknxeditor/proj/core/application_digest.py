@@ -11,6 +11,10 @@ their SHA3-256 content hash and assigns that identity and the product-language p
 loading a program. Like the parse cache, the digest cache has no global byte budget. An entry
 typically takes a few KiB and has an individual size limit. The subfolder is outside parse-cache
 version sweeps and product deletion; stale digests are safe to remove along with the cache.
+
+What decides about KNX Data Secure is kept apart in a :class:`SecurityDigest`: an edit asks it of
+all programs of a project at once, and reading a whole digest takes about as long as loading the
+program.
 """
 
 from __future__ import annotations
@@ -46,13 +50,19 @@ from xknxeditor.namespaces.intermediate.module_def_static_t_com_objects_com_obje
 from xknxeditor.namespaces.intermediate.module_t_numeric_arg import ModuleNumericArg
 
 if TYPE_CHECKING:
-    from collections.abc import Callable
+    from collections.abc import Callable, Sequence
 
+    from xknxeditor.namespaces.intermediate.application_program_static_t_com_object_refs import (
+        ApplicationProgramStaticComObjectRefs,
+    )
     from xknxeditor.namespaces.intermediate.application_program_t import (
         ApplicationProgram,
     )
     from xknxeditor.namespaces.intermediate.com_object_ref_t import ComObjectRef
     from xknxeditor.namespaces.intermediate.com_object_t import ComObject
+    from xknxeditor.namespaces.intermediate.module_def_static_t_com_object_refs import (
+        ModuleDefStaticComObjectRefs,
+    )
     from xknxeditor.namespaces.intermediate.module_def_t import ModuleDef
 
 
@@ -96,6 +106,10 @@ _CACHE_SIZE = 256
 # Bump with changes to the digest schema or to digest_program's extraction (the parser's own
 # changes are covered by the parser version in the key).
 _DIGEST_VERSION = 3
+# The same for the security digest and its extraction.
+_SECURITY_VERSION = "security-1"
+# In SecurityDigest.refs, above the bits of the flags.
+_REQUIRES_SECURITY = 1 << len(FLAG_NAMES)
 # Cap both the compressed file and the decoded JSON of a single derived entry.
 _MAX_ENTRY_BYTES = 16 * 1024 * 1024
 # The names in a field's type, and those of plain values.
@@ -189,18 +203,57 @@ class ApplicationDigest:
     bus_interfaces: tuple[BusInterfaceDef, ...] = ()
 
 
-type _DigestKey = tuple[int, str, str, str, str, str]
+@dataclass(frozen=True, slots=True)
+class SecurityDigest:
+    """What the group objects of one application program are to KNX Data Secure: whether they
+    can send and whether they have to be secured."""
 
-_cache: dict[tuple[Path | None, _DigestKey], ApplicationDigest] = {}
+    application_id: str
+    # ComObjectRef id -> a bit for each flag it has set (in the order of FLAG_NAMES), and
+    # _REQUIRES_SECURITY; what the ref does not set is that of its ComObject
+    refs: dict[str, int]
+
+    def flags(self, ref_id: str) -> dict[str, bool]:
+        """The flags of a group object by their FLAG_NAMES; empty for one the application does
+        not have."""
+        found = self.refs.get(ref_id)
+        if found is None:
+            # An object of a module has the module instance in its id when it was made in the
+            # editor.
+            found = self.refs.get(re.sub(r"_M-[^_]+_MI-[^_]+", "", ref_id))
+        if found is None:
+            return {}
+        return {name: bool(found >> bit & 1) for bit, name in enumerate(FLAG_NAMES)}
+
+    def requires_security(self, ref_id: str) -> bool:
+        """Whether a group object must be secured (its ``SecurityRequired``, 3/5/1). ``ref_id``
+        is matched directly and, for a module instance, by its trailing ``O-…_R-…`` segment; an
+        unknown object need not be."""
+        found = self.refs.get(ref_id)
+        if found is None:
+            match = re.search(r"(O-[^_]+_R-[^_]+)$", ref_id)
+            if match is not None:
+                found = next(
+                    (v for i, v in self.refs.items() if i.endswith(match.group(1))),
+                    None,
+                )
+        return found is not None and bool(found & _REQUIRES_SECURITY)
+
+
+type _DigestKey = tuple[int | str, str, str, str, str, str]
+type _Entry = tuple[Path | None, _DigestKey]
+
+_cache: dict[_Entry, ApplicationDigest] = {}
+_security_cache: dict[_Entry, SecurityDigest] = {}
 _cache_lock = threading.Lock()
 
 
 def _cache_entry(
-    app: DigestApplication, language: str
-) -> tuple[Path | None, _DigestKey]:
+    app: DigestApplication, language: str, version: int | str | None = None
+) -> _Entry:
     source = app.source
     key = (
-        _DIGEST_VERSION,
+        _DIGEST_VERSION if version is None else version,
         # The digest is extracted from the parsed program: a parser fix makes it stale too.
         source.parser_version if source is not None else "",
         source.archive_hash if source is not None else "",
@@ -271,6 +324,19 @@ def _shared[T](step: Callable[[], T]) -> T:
 
 
 def _read_digest(path: Path, key: _DigestKey) -> ApplicationDigest | None:
+    digest = _read_entry(path, key, ApplicationDigest)
+    if digest is not None and all(
+        len(definition.flags) == len(FLAG_NAMES)
+        for definitions in (digest.objects, digest.refs)
+        for definition in definitions.values()
+    ):
+        return digest
+    return None
+
+
+def _read_entry[D: (ApplicationDigest, SecurityDigest)](
+    path: Path, key: _DigestKey, kind: type[D]
+) -> D | None:
     try:
         if path.stat().st_size > _MAX_ENTRY_BYTES:
             return None
@@ -284,12 +350,8 @@ def _read_digest(path: Path, key: _DigestKey) -> ApplicationDigest | None:
         entry = json.loads(raw)
         if entry["key"] != list(key):
             return None
-        digest = cast(ApplicationDigest, _decode(entry["digest"], ApplicationDigest))
-        if digest.application_id == key[3] and all(
-            len(definition.flags) == len(FLAG_NAMES)
-            for definitions in (digest.objects, digest.refs)
-            for definition in definitions.values()
-        ):
+        digest = cast(D, _decode(entry["digest"], kind))
+        if digest.application_id == key[3]:
             return digest
     except (
         OSError,
@@ -304,7 +366,9 @@ def _read_digest(path: Path, key: _DigestKey) -> ApplicationDigest | None:
     return None
 
 
-def _write_digest(path: Path, key: _DigestKey, digest: ApplicationDigest) -> None:
+def _write_digest(
+    path: Path, key: _DigestKey, digest: ApplicationDigest | SecurityDigest
+) -> None:
     temporary: Path | None = None
     try:
         raw = json.dumps(
@@ -337,30 +401,55 @@ def _identified(source: DigestSource | None) -> bool:
 
 def application_digest(app: DigestApplication, language: str) -> ApplicationDigest:
     """Read the digest from memory, disk, or the program on a full cache miss."""
+    return _cached(app, language, _DIGEST_VERSION, _cache, _read_digest, digest_program)
+
+
+def security_digest(app: DigestApplication) -> SecurityDigest:
+    """Read the security digest from memory, disk, or the program on a full cache miss."""
+
+    def read(path: Path, key: _DigestKey) -> SecurityDigest | None:
+        return _read_entry(path, key, SecurityDigest)
+
+    # It has no texts, but the key names the language the program is read in, like that of the
+    # application digest.
+    language = (app.source.language or "") if app.source is not None else ""
+    return _cached(
+        app, language, _SECURITY_VERSION, _security_cache, read, digest_security
+    )
+
+
+def _cached[D: (ApplicationDigest, SecurityDigest)](
+    app: DigestApplication,
+    language: str,
+    version: int | str,
+    cache: dict[_Entry, D],
+    read: Callable[[Path, _DigestKey], D | None],
+    extract: Callable[[ApplicationProgram], D],
+) -> D:
     if not _identified(app.source):
         # Without the archive's content hash, two programs with the same ID and version can
         # differ: their digests are not kept.
-        return digest_program(app.program)
-    entry = _cache_entry(app, language)
+        return extract(app.program)
+    entry = _cache_entry(app, language, version)
     with _cache_lock:
-        cached = _cache.get(entry)
+        cached = cache.get(entry)
     if cached is not None:
         return cached
     path, key = entry
-    digest = _read_digest(path, key) if path is not None else None
+    digest = read(path, key) if path is not None else None
     if digest is None:
-        digest = digest_program(app.program)
+        digest = extract(app.program)
         # A lazy loader can resolve to a newer catalog source than its snapshot.
         if not _identified(app.source):
             return digest
-        entry = _cache_entry(app, language)
+        entry = _cache_entry(app, language, version)
         path, key = entry
         if path is not None:
             _write_digest(path, key, digest)
     with _cache_lock:
-        if len(_cache) >= _CACHE_SIZE:
-            _cache.pop(next(iter(_cache)))
-        _cache[entry] = digest
+        if len(cache) >= _CACHE_SIZE:
+            cache.pop(next(iter(cache)))
+        cache[entry] = digest
     return digest
 
 
@@ -437,6 +526,49 @@ def digest_program(program: ApplicationProgram) -> ApplicationDigest:
             )
         ),
     )
+
+
+def digest_security(program: ApplicationProgram) -> SecurityDigest:
+    """Read the security digest of a parsed application program."""
+    objects: dict[str, ComObject] = {}
+    refs: dict[str, ComObjectRef] = {}
+
+    def add(
+        com_objects: Sequence[ComObject],
+        com_object_refs: ApplicationProgramStaticComObjectRefs
+        | ModuleDefStaticComObjectRefs
+        | None,
+    ) -> None:
+        objects.update((co.id, co) for co in com_objects)
+        if com_object_refs is not None:
+            refs.update((ref.id, ref) for ref in com_object_refs.com_object_ref)
+
+    def add_modules(module_defs: Sequence[ModuleDef]) -> None:
+        for md in module_defs:
+            objects_of = md.static.com_objects
+            add(objects_of.com_object if objects_of else (), md.static.com_object_refs)
+            add_modules(md.sub_module_defs.module_def if md.sub_module_defs else ())
+
+    static = program.static
+    table = static.com_object_table
+    add(table.com_object if table else (), static.com_object_refs)
+    add_modules(program.module_defs.module_def if program.module_defs else ())
+
+    def bits(ref: ComObjectRef) -> int:
+        base = objects.get(ref.ref_id)
+        of_base = _flags(base) if base is not None else (None,) * len(FLAG_NAMES)
+        found = 0
+        for bit, (own, inherited) in enumerate(zip(_flags(ref), of_base, strict=True)):
+            if inherited if own is None else own:
+                found |= 1 << bit
+        required = ref.security_required
+        if required is None and base is not None:
+            required = base.security_required
+        if required is not None and required.value != "None":
+            found |= _REQUIRES_SECURITY
+        return found
+
+    return SecurityDigest(program.id, {i: bits(ref) for i, ref in refs.items()})
 
 
 def _value(value: object) -> str | None:

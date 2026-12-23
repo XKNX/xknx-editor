@@ -161,10 +161,11 @@ class ConfiguredConnectionsDialog:
 
     def toggle_project(self) -> None:
         """Make the selected connection the project's connection, or none when it is it."""
-        if not self.can_be_project_connection():
+        if self._selected is None:
             return
-        assert self._selected is not None
         entry = self._entries[self._selected]
+        if not entry.project and not self.can_be_project_connection():
+            return
         marked = not entry.project
         for other in self._entries:
             other.project = False
