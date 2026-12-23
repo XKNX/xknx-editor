@@ -295,6 +295,18 @@ msgstr "KNX projesi (*.knxproj *.xknx *.zip)"
 msgid "Compared with {name}:"
 msgstr "{name} ile karşılaştırma:"
 
+msgid "Unfiltered"
+msgstr "Filtrelenmemiş"
+
+msgid "Comment formatted differently"
+msgstr "Yorumun biçimlendirmesi farklı"
+
+msgid "Security key differs"
+msgstr "Güvenlik anahtarı farklı"
+
+msgid "Stored settings differ (not shown as a parameter or group object)"
+msgstr "Kayıtlı ayarlar farklı (parametre veya grup nesnesi olarak gösterilmez)"
+
 msgid "No differences in devices or group addresses."
 msgstr "Cihazlarda veya grup adreslerinde fark yok."
 

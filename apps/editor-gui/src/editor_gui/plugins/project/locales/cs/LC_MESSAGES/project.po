@@ -295,6 +295,18 @@ msgstr "Projekt KNX (*.knxproj *.xknx *.zip)"
 msgid "Compared with {name}:"
 msgstr "Porovnáno s {name}:"
 
+msgid "Unfiltered"
+msgstr "Nefiltrováno"
+
+msgid "Comment formatted differently"
+msgstr "Komentář je jinak formátován"
+
+msgid "Security key differs"
+msgstr "Bezpečnostní klíč se liší"
+
+msgid "Stored settings differ (not shown as a parameter or group object)"
+msgstr "Uložená nastavení se liší (nezobrazují se jako parametr ani skupinový objekt)"
+
 msgid "No differences in devices or group addresses."
 msgstr "Žádné rozdíly v zařízeních ani skupinových adresách."
 

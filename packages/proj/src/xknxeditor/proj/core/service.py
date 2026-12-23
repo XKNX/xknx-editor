@@ -28,7 +28,7 @@ from typing import Any, cast
 from uuid import uuid4
 from xml.etree import ElementTree as ET
 
-from sqlalchemy import func, inspect, or_, text
+from sqlalchemy import String, func, inspect, or_, text
 from sqlalchemy.dialects.sqlite import insert as sqlite_insert
 from sqlalchemy.engine import Engine
 from sqlalchemy.orm import Session, joinedload, selectinload
@@ -277,6 +277,7 @@ from xknxeditor.proj.models import (
     Trade,
     TradeDevice,
 )
+from xknxeditor.proj.models import Event as EventModel
 
 # A group address linked across at least this many devices is treated as a central/shared function
 # (time, date, day/night, weather) rather than part of a single load, and is excluded from function
@@ -344,6 +345,8 @@ class GroupAddressInfo:
     forced_by: ForcedSecurity | None = None
     # Marked as central (``@Central``).
     central: bool = False
+    # Passed through line couplers unconditionally (``@Unfiltered``), marked on itself.
+    unfiltered: bool = False
     # Marked as written by another program itself, and the main or middle group above it that
     # marks everything below it so (None for none): it has a sender when either is set.
     written_by_another_program: bool = False
@@ -2407,6 +2410,61 @@ class ProjectService:
                 )
         rows.append(["device", co.device_id, {"communication_part_loaded": False}])
         self.set_fields(project_id, rows)
+
+    def com_object_flags_set(self, project_id: str) -> dict[int, set[str]]:
+        """The flags the history says were set on a group object, by its id. Early versions
+        stored only the flag itself, not that it was set (its ``_override``)."""
+        found: dict[int, set[str]] = {}
+
+        def read(kind: str, data: dict[str, Any]) -> None:
+            for event in data.get("events", ()):
+                read(event.get("type", ""), event.get("data", {}))
+            if kind == SetComObjectFlag.event_type and "com_object_id" in data:
+                flags = found.setdefault(data["com_object_id"], set())
+                if data["value"] is None:
+                    flags.discard(data["flag"])
+                else:
+                    flags.add(data["flag"])
+
+        # Only the steps that set a flag, alone or together with others, are read.
+        for kind, data in (
+            self._state(project_id)
+            .session.query(EventModel.type, EventModel.data)
+            .filter(
+                EventModel.reverted.is_(False),
+                or_(
+                    EventModel.type == SetComObjectFlag.event_type,
+                    EventModel.data.cast(String).contains(SetComObjectFlag.event_type),
+                ),
+            )
+            .order_by(EventModel.id)
+        ):
+            read(kind, data)
+        return {com_object_id: flags for com_object_id, flags in found.items() if flags}
+
+    def acknowledged_links(self, project_id: str) -> set[tuple[int, int]]:
+        """The links whose group object acknowledges the group address, as (group object id,
+        group address id)."""
+        from xknxeditor.proj.core.acknowledgements import names_address
+
+        rows = (
+            self._state(project_id)
+            .session.query(
+                ComObject.id,
+                ComObject.acknowledges,
+                GroupAddress.id,
+                GroupAddress.source_id,
+            )
+            .join(ComObjectLink, ComObjectLink.com_object_id == ComObject.id)
+            .join(GroupAddress, GroupAddress.id == ComObjectLink.group_address_id)
+            .filter(ComObject.acknowledges.is_not(None))
+            .all()
+        )
+        return {
+            (co_id, ga_id)
+            for co_id, tokens, ga_id, source_id in rows
+            if names_address(tokens, source_id)
+        }
 
     def set_com_object_flag(
         self,
@@ -4621,6 +4679,20 @@ class ProjectService:
             if key is not None:
                 keys[ga.address] = key
         return keys
+
+    def group_key_digests(self, project_id: str) -> dict[int, str]:
+        """A digest of the stored key of every group address that has one, by the group address's
+        id: tells whether two keys are the same without handing them out. Only reads the project
+        (:meth:`group_keys` makes the keys that are missing)."""
+        state = self._state(project_id)
+        digests: dict[int, str] = {}
+        for ga_id, stored in state.session.query(
+            GroupAddress.id, GroupAddress.security_key
+        ).filter(GroupAddress.security_key.is_not(None)):
+            key = _key(state.cipher.value(stored) if state.cipher else stored)
+            if key is not None:
+                digests[ga_id] = hashlib.sha256(key).hexdigest()
+        return digests
 
     def security_proxy_table(
         self,
@@ -6881,6 +6953,7 @@ class ProjectService:
             effective_security_mode=effective_mode(ga),
             forced_by=_forced_by(ga.group_range),
             central=ga.central,
+            unfiltered=ga.unfiltered,
             written_by_another_program=ga.written_by_another_program,
             written_by_another_program_from=_written_from(ga.group_range),
         )
@@ -6912,6 +6985,7 @@ class ProjectService:
             comment,
             security_mode,
             central,
+            unfiltered,
             written_by_another_program,
         ) in session.query(
             GroupAddress.id,
@@ -6923,6 +6997,7 @@ class ProjectService:
             GroupAddress.comment,
             GroupAddress.security_mode,
             GroupAddress.central,
+            GroupAddress.unfiltered,
             GroupAddress.written_by_another_program,
         ).order_by(GroupAddress.id):
             forced_by = forced[range_id]
@@ -6942,6 +7017,7 @@ class ProjectService:
                 ),
                 forced_by=forced_by,
                 central=central,
+                unfiltered=unfiltered,
                 written_by_another_program=written_by_another_program,
                 written_by_another_program_from=written[range_id],
             )
