@@ -172,6 +172,15 @@ msgstr "Gateway-i është i lidhur në modalitetin e monitorit të busit. Asgjë
 msgid "Not possible while the bus monitor is running"
 msgstr "Nuk është e mundur ndërkohë që monitori i busit është në punë"
 
+msgid "Not possible while an operation uses the connection: {operation}"
+msgstr "Nuk është e mundur ndërkohë që një veprim përdor lidhjen: {operation}"
+
+msgid "Operations on the bus are still running or waiting. If you disconnect now, a running download stops partway and can leave its device partially loaded, and waiting operations need a new connection."
+msgstr "Në bus ka ende veprime në ekzekutim ose në pritje. Nëse shkëputeni tani, programimi në vazhdim ndërpritet në mes dhe pajisja mund të mbetet e ngarkuar vetëm pjesërisht, ndërsa veprimet në pritje kanë nevojë për një lidhje të re."
+
+msgid "Disconnect Anyway"
+msgstr "Shkëputu gjithsesi"
+
 msgid "Stop Bus Monitor"
 msgstr "Ndalo monitorin e busit"
 

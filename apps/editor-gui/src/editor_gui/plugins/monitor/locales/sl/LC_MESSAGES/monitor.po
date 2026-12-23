@@ -278,6 +278,9 @@ msgstr "Izbrani telegrami ({count})"
 msgid "Bus monitor mode: the normal connection is closed. Nothing can be sent or downloaded until the bus monitor is stopped."
 msgstr "Način monitorja vodila: običajna povezava je zaprta. Dokler monitorja vodila ne ustavite, ni mogoče ničesar poslati ali programirati."
 
+msgid "The bus monitor closes the normal connection, so it can't start while an operation uses it: {operation}"
+msgstr "Monitor vodila zapre običajno povezavo, zato ga ni mogoče zagnati, dokler jo uporablja operacija: {operation}"
+
 msgid "Connecting in bus monitor mode…"
 msgstr "Povezovanje v načinu monitorja vodila…"
 

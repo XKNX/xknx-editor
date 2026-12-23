@@ -172,6 +172,15 @@ msgstr "Gatewayen er tilkoblet i busmonitormodus. Ingenting kan sendes eller las
 msgid "Not possible while the bus monitor is running"
 msgstr "Ikke mulig mens busmonitoren kjører"
 
+msgid "Not possible while an operation uses the connection: {operation}"
+msgstr "Ikke mulig mens en operasjon bruker tilkoblingen: {operation}"
+
+msgid "Operations on the bus are still running or waiting. If you disconnect now, a running download stops partway and can leave its device partially loaded, and waiting operations need a new connection."
+msgstr "Det kjører eller venter fortsatt operasjoner på bussen. Hvis du kobler fra nå, stopper en pågående nedlasting midtveis og kan etterlate enheten bare delvis lastet, og ventende operasjoner trenger en ny tilkobling."
+
+msgid "Disconnect Anyway"
+msgstr "Koble fra likevel"
+
 msgid "Stop Bus Monitor"
 msgstr "Stopp busmonitor"
 

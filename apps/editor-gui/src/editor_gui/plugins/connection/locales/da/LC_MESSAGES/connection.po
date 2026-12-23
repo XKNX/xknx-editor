@@ -172,6 +172,15 @@ msgstr "Gatewayen er forbundet i busovervågningstilstand. Intet kan sendes elle
 msgid "Not possible while the bus monitor is running"
 msgstr "Ikke muligt, mens busovervågningen kører"
 
+msgid "Not possible while an operation uses the connection: {operation}"
+msgstr "Ikke muligt, mens en handling bruger forbindelsen: {operation}"
+
+msgid "Operations on the bus are still running or waiting. If you disconnect now, a running download stops partway and can leave its device partially loaded, and waiting operations need a new connection."
+msgstr "Der kører eller venter stadig handlinger på bussen. Hvis du afbryder forbindelsen nu, stopper en igangværende download midtvejs og kan efterlade enheden delvist indlæst, og ventende handlinger skal bruge en ny forbindelse."
+
+msgid "Disconnect Anyway"
+msgstr "Afbryd forbindelse alligevel"
+
 msgid "Stop Bus Monitor"
 msgstr "Stop busovervågning"
 

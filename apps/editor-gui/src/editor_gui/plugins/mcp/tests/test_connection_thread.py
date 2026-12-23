@@ -26,7 +26,7 @@ async def test_connection_commands_on_ui_thread(tmp_path: Path) -> None:
         calls["connect"] = get_ident()
         ctx.api.connection.state = ConnectionState.CONNECTED
 
-    def disconnect() -> None:
+    def disconnect(*, interrupt: bool) -> None:
         calls["disconnect"] = get_ident()
         ctx.api.connection.state = ConnectionState.DISCONNECTING
 
@@ -67,7 +67,7 @@ async def test_connection_settings_on_ui_thread(tmp_path: Path) -> None:
     conn.offered_transports = lambda: record(
         "offers", [(ConnectionType.TUNNELING, "UDP")]
     )
-    conn.switch_connection_type = lambda kind: record("switch", None)
+    conn.switch_connection_type = lambda kind, *, interrupt: record("switch", None)
     conn.set_usb_interface_address = lambda address: record("address", conn.outcome)
     conn.set_usb_interface_domain_address = lambda address: record(
         "domain", conn.outcome

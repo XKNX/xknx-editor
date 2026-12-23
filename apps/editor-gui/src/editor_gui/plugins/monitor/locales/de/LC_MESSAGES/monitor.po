@@ -276,6 +276,9 @@ msgstr "Ausgewählte Telegramme ({count})"
 msgid "Bus monitor mode: the normal connection is closed. Nothing can be sent or downloaded until the bus monitor is stopped."
 msgstr "Busmonitor-Modus: die normale Verbindung ist geschlossen. Bis der Busmonitor beendet ist, kann nichts gesendet oder programmiert werden."
 
+msgid "The bus monitor closes the normal connection, so it can't start while an operation uses it: {operation}"
+msgstr "Der Busmonitor schließt die normale Verbindung und kann deshalb nicht starten, solange ein Vorgang sie nutzt: {operation}"
+
 msgid "Connecting in bus monitor mode…"
 msgstr "Verbindung im Busmonitor-Modus wird aufgebaut…"
 

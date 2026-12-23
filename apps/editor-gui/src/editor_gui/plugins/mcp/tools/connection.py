@@ -1068,14 +1068,32 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             raise ToolError(str(err)) from err
         return ctx.run_locked(_ip_server_state)
 
+    def _refuse_during_operation(interrupt_operation: bool) -> None:
+        """Refuse to close the connection a bus operation runs on, unless the client asked
+        for that."""
+        operation = conn.operation_on_connection
+        if operation is not None and not interrupt_operation:
+            raise ToolError(
+                f"a bus operation uses the connection ({operation}): closing it now would cut "
+                "the operation off, and a download would leave its device partially loaded. "
+                "Wait until it has ended (connection_operations) or cancel it "
+                "(connection_cancel_operations); interrupt_operation=true closes the "
+                "connection all the same"
+            )
+
     @tool("write", open_world=True)
     def connection_switch_type(
-        connection_type: str, timeout: float = 15.0
+        connection_type: str,
+        timeout: float = 15.0,
+        interrupt_operation: bool = False,
     ) -> dict[str, Any]:
         """Reconnect the open connection to the same gateway over another connection type, as
         the Gateway menu's radio buttons do: "tunneling" (UDP), "tunneling_tcp" (TCP) or
         "routing", one of the gateway's ``transports`` in connection_status. Waits for the
-        result; switching to the type in use changes nothing."""
+        result; switching to the type in use changes nothing. Refused while bus operations run
+        or wait (see connection_operations), as in the menu; ``interrupt_operation`` true
+        switches all the same, which cuts a running download off partway and can leave its
+        device partially loaded."""
         from editor_gui.plugins.connection.plugin import (
             connection_type_name,
             parse_connection_type,
@@ -1097,17 +1115,22 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 raise ToolError(f"the gateway offers only: {names}")
             if connection_type_name(parsed) == conn.connection_type:
                 return
-            conn.switch_connection_type(parsed)
+            _refuse_during_operation(interrupt_operation)
+            conn.switch_connection_type(parsed, interrupt=True)
 
         ctx.run_on_ui(switch)
         return _await_connect(ctx, timeout)
 
     @tool("write", open_world=True)
-    def connection_disconnect() -> dict[str, Any]:
-        """Disconnect from the bus. Returns the resulting connection state."""
+    def connection_disconnect(interrupt_operation: bool = False) -> dict[str, Any]:
+        """Disconnect from the bus. Returns the resulting connection state. Refused while bus
+        operations run or wait (see connection_operations), where the editor asks the user;
+        ``interrupt_operation`` true disconnects all the same, e.g. when an operation hangs. That
+        cuts a running download off partway and can leave its device partially loaded."""
 
         def disconnect() -> ConnectionState:
-            conn.disconnect()
+            _refuse_during_operation(interrupt_operation)
+            conn.disconnect(interrupt=True)
             return service.state
 
         return {"status": "disconnecting", "state": ctx.run_on_ui(disconnect).value}

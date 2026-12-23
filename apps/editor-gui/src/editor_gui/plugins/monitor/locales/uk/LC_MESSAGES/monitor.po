@@ -148,6 +148,9 @@ msgstr "Закриття з'єднання монітора шини…"
 msgid "Bus monitor mode: the normal connection is closed. Nothing can be sent or downloaded until the bus monitor is stopped."
 msgstr "Режим монітора шини: звичайне з'єднання закрито. Нічого не можна надіслати чи завантажити, доки монітор шини не зупинено."
 
+msgid "The bus monitor closes the normal connection, so it can't start while an operation uses it: {operation}"
+msgstr "Монітор шини закриває звичайне з'єднання, тому його не можна запустити, поки це з'єднання використовує операція: {operation}"
+
 msgid "Start Bus Monitor"
 msgstr "Запустити монітор шини"
 
