@@ -55,7 +55,7 @@ type _SuggestionInputs = tuple[
     GroupAddressStyle,
     str,
     str,
-    tuple[tuple[str, str, str | None], ...],
+    tuple[tuple[str, str, str, str | None], ...],
     tuple[tuple[int, str], ...],
 ]
 
@@ -757,6 +757,7 @@ class MassLinkerPanel:
         rows = tuple(
             (
                 row.ga_addr,
+                row.ga_name,
                 row.co.name,
                 row.target_co.name if row.target_co is not None else None,
             )
@@ -780,8 +781,10 @@ class MassLinkerPanel:
             key = name.strip().lower()
             if key:
                 name_counts[key] = name_counts.get(key, 0) + 1
-        # A user-typed address on any row blocks that value for other rows' suggestions.
+        # Reserve manual overrides before suggesting values for any row.
         for row in self._rows2:
+            if row.target_co is not None and (name := row.ga_name.strip()):
+                name_counts[name.lower()] = 1
             typed = row.ga_addr.strip()
             if typed:
                 with contextlib.suppress(ValueError, IndexError):
@@ -806,11 +809,14 @@ class MassLinkerPanel:
         for slot, i in enumerate(paired):
             row = self._rows2[i]
             assert row.target_co is not None
+            if row.ga_name.strip():
+                out[i] = (addr_by_row.get(i, ""), "")
+                continue
             try:
                 base = (self._name_template or "{source}").format(
                     source=row.co.name, target=row.target_co.name, n=slot + 1
                 )
-            except (KeyError, IndexError):
+            except (KeyError, IndexError, ValueError, AttributeError, TypeError):
                 base = row.co.name or f"GA {slot + 1}"
             # Make the name unique vs existing GAs AND earlier batch rows: suffix "(2)", "(3)",
             # ... and skip any suffix that is itself already taken (e.g. an existing "Foo (2)").
