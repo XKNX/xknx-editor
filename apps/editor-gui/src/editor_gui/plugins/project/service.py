@@ -2703,17 +2703,23 @@ class ProjectService(
     def replace_with(self, source: Path, password: str | None) -> None:
         """Replace the open project by the project file ``source`` (a restored backup) at the
         same location, and open it: with ``password`` when it is protected (raises
-        ``ProjectPasswordRequired``/``InvalidProjectPassword`` before anything changes)."""
+        ``ProjectPasswordRequired``/``InvalidProjectPassword`` before anything changes). When
+        ``source`` cannot be written there, the project as it was is opened again."""
         if self._pid is None or self._path is None or self._working_path is None:
             raise ValueError("no project is open")
         check_project_password(source, password)
         home, working = self._path, self._working_path
+        password_before = self.project_password
         with self._io_lock:
             self._teardown_current(write_back=False)
-            if working == home:
-                self._copy_atomic(source, working)
-            else:
-                self._local_copy(home, working).replace(source)
+            try:
+                if working == home:
+                    self._copy_atomic(source, working)
+                else:
+                    self._local_copy(home, working).replace(source)
+            except OSError:
+                self.open(home, password_before, placed=True)
+                raise
             self.open(home, password, placed=True)
         self._log.info("project replaced", path=str(home), source=str(source))
 
