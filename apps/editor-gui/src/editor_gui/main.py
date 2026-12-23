@@ -63,6 +63,7 @@ from editor_gui.dock_menus import render_section_menus
 from editor_gui.dock_proportions import SectionProportions, stored_dock_size
 from editor_gui.draw_guard import protect_drawing
 from editor_gui.export_snapshot import OtherProjectOpen, capture_export
+from editor_gui.import_note_texts import note_text, notes_intro, notes_title
 from editor_gui.instances import (
     BROWSER,
     DESKTOP,
@@ -254,7 +255,7 @@ from xknxeditor.proj import (
     session_products,
     signing_key_is_placeholder,
 )
-from xknxeditor.proj.core import import_notes, project_store
+from xknxeditor.proj.core import project_store
 from xknxeditor.proj.core.addressing import GroupAddressStyle
 from xknxeditor.proj.core.ga_export import CSV_LAYOUTS, CSV_SEPARATORS, GaCsvExport
 from xknxeditor.proj.core.import_notes import ImportLoss
@@ -2293,7 +2294,9 @@ class KnxGuiApp:
                     # Remind the user what the source .knxproj carried that this export omits. Set
                     # state here (worker thread); the modal opens on the next UI frame via the flag.
                     self._import_notes = result.import_notes
-                    self._import_notes_intro = S.IMPORT_NOTES_INTRO_EXPORT
+                    self._import_notes_intro = notes_intro(
+                        result.import_notes, exported=True
+                    )
                     self._import_notes_requested = True
                 self._log.info(
                     "project exported", path=dest, certificate=result.certificate
@@ -3218,7 +3221,9 @@ class KnxGuiApp:
         else:
             self._clear_import_prompt()
             if self._import_notes:
-                self._import_notes_intro = S.IMPORT_NOTES_INTRO_IMPORT
+                self._import_notes_intro = notes_intro(
+                    self._import_notes, exported=False
+                )
                 self._import_notes_requested = True
 
     def _begin_progress(self, text: str) -> None:
@@ -5695,36 +5700,19 @@ class KnxGuiApp:
         self._fresh_untitled = None
         hello_imgui.get_runner_params().app_shall_exit = True
 
-    def _import_note_text(self, note: ImportLoss) -> str:
-        """Localized, human-readable line for one import-loss note (code -> message)."""
-        template = {
-            import_notes.MULTIPLE_INSTALLATIONS: S.IMPORT_NOTE_MULTIPLE_INSTALLATIONS,
-            import_notes.UNASSIGNED_DEVICES: S.IMPORT_NOTE_UNASSIGNED_DEVICES,
-            import_notes.COM_OBJECT_TEXT_OVERRIDES: S.IMPORT_NOTE_COM_OBJECT_TEXT_OVERRIDES,
-            import_notes.IP_CONFIG: S.IMPORT_NOTE_IP_CONFIG,
-            import_notes.MULTI_SEGMENT: S.IMPORT_NOTE_MULTI_SEGMENT,
-            import_notes.DROPPED_DUPLICATE_LINES: S.IMPORT_NOTE_DROPPED_DUPLICATE_LINES,
-        }.get(note.code)
-        if template is None:
-            # Unknown code (forward-compat): fall back to the raw code + count so nothing is hidden.
-            return f"{note.code} ({note.count})"
-        text = template(note.count).format(count=note.count)
-        if note.detail:
-            return f"{text} {S.IMPORT_NOTE_EXAMPLES.format(examples=note.detail)}"
-        return text
-
     def _render_import_notes_modal(self) -> None:
+        title = notes_title(self._import_notes)
         if self._import_notes_requested:
-            imgui.open_popup(S.IMPORT_NOTES_TITLE)
+            imgui.open_popup(title)
             self._import_notes_requested = False
-        if not begin_dialog(S.IMPORT_NOTES_TITLE, min_width=520.0):
+        if not begin_dialog(title, min_width=520.0):
             return
         if self._import_notes_intro:
             imgui.text_wrapped(self._import_notes_intro)
             imgui.spacing()
         for note in self._import_notes:
             imgui.bullet()
-            imgui.text_wrapped(self._import_note_text(note))
+            imgui.text_wrapped(note_text(note))
         if dialog_buttons(S.IMPORT_NOTES_CLOSE) == 0:
             imgui.close_current_popup()
         end_dialog()

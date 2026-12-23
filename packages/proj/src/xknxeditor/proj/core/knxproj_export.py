@@ -38,6 +38,9 @@ round-trip merges or drops:
   xknxproject flattens every ``<Installation>/Topology`` into one areas list, discarding the
   installation boundary, so true per-installation separation is unrecoverable. Import merges the
   topology by address (no duplicate rows); a line that would collide is dropped and counted.
+  Installations in files of their own (``1.xml``, …) are not read at all.
+- **Newer schema than the editor knows**: the project is read as far as it is understood, its
+  product data not at all.
 - **Unassigned devices** (``<Topology>/<UnassignedDevices>``): the devices the editor has on no
   line are written there; those of an imported project are kept verbatim (not editable).
 - **IP interface/routing device config** and **``Function`` ``@Number``/``@Implements``**: rarely set

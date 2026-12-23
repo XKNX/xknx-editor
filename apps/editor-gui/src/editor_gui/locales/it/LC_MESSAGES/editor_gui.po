@@ -367,6 +367,27 @@ msgstr "Il progetto è stato aperto correttamente e tutto ciò che serve per lav
 msgid "This project came from a file with a few extra details this editor does not use. The export leaves these out:"
 msgstr "Questo progetto proviene da un file con alcuni dettagli aggiuntivi che questo editor non usa. L'esportazione li tralascia:"
 
+msgid "Not Everything Was Imported"
+msgstr "Non tutto è stato importato"
+
+msgid "The project is open, but parts of the original file are missing:"
+msgstr "Il progetto è aperto, ma mancano parti del file originale:"
+
+msgid "This project was imported without some parts of the original file. They can be missing in this export too:"
+msgstr "Questo progetto è stato importato senza alcune parti del file originale. Possono mancare anche in questa esportazione:"
+
+msgid "The original file has project format {version}, which was too new for this editor. Some of its data can be missing. If your ETS can export the project in format {supported}, import that file instead."
+msgstr "Il file originale ha il formato di progetto {version}, troppo recente per questo editor. Alcuni dei suoi dati possono mancare. Se il tuo ETS può esportare il progetto nel formato {supported}, importa invece quel file."
+
+msgid "The product data in the original file has format {version} and could not be read. Devices whose products are not in the catalog cannot be edited. Import the .knxprod files of these products and open the project again."
+msgstr "I dati dei prodotti nel file originale hanno il formato {version} e non è stato possibile leggerli. I dispositivi i cui prodotti non sono nel catalogo non possono essere modificati. Importa i file .knxprod di questi prodotti e riapri il progetto."
+
+msgid "{count} more installation of the original file was not imported ({files}). Its devices and group addresses are missing here and in every export. Keep the original file."
+msgid_plural "{count} more installations of the original file were not imported ({files}). Their devices and group addresses are missing here and in every export. Keep the original file."
+msgstr[0] "{count} altra installazione del file originale non è stata importata ({files}). I suoi dispositivi e indirizzi di gruppo mancano qui e in ogni esportazione. Conserva il file originale."
+msgstr[1] "{count} di altre installazioni del file originale non sono state importate ({files}). I loro dispositivi e indirizzi di gruppo mancano qui e in ogni esportazione. Conserva il file originale."
+msgstr[2] "{count} altre installazioni del file originale non sono state importate ({files}). I loro dispositivi e indirizzi di gruppo mancano qui e in ogni esportazione. Conserva il file originale."
+
 msgid "For example: {examples}"
 msgstr "Ad esempio: {examples}"
 

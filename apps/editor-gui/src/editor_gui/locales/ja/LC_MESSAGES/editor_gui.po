@@ -367,6 +367,25 @@ msgstr "プロジェクトは正常に開かれ、作業に必要なものはす
 msgid "This project came from a file with a few extra details this editor does not use. The export leaves these out:"
 msgstr "このプロジェクトは、このエディターでは使用しない追加情報を含むファイルから作成されました。エクスポートではこれらは省略されます："
 
+msgid "Not Everything Was Imported"
+msgstr "一部がインポートされませんでした"
+
+msgid "The project is open, but parts of the original file are missing:"
+msgstr "プロジェクトは開いていますが、元のファイルの一部が欠けています："
+
+msgid "This project was imported without some parts of the original file. They can be missing in this export too:"
+msgstr "このプロジェクトは、元のファイルの一部が欠けた状態でインポートされました。このエクスポートでも欠けている可能性があります："
+
+msgid "The original file has project format {version}, which was too new for this editor. Some of its data can be missing. If your ETS can export the project in format {supported}, import that file instead."
+msgstr "元のファイルのプロジェクト形式は{version}で、このエディターには新しすぎました。一部のデータが欠けている可能性があります。お使いのETSでプロジェクトを形式{supported}でエクスポートできる場合は、代わりにそのファイルをインポートしてください。"
+
+msgid "The product data in the original file has format {version} and could not be read. Devices whose products are not in the catalog cannot be edited. Import the .knxprod files of these products and open the project again."
+msgstr "元のファイルの製品データは形式{version}のため、読み取れませんでした。製品がカタログにないデバイスは編集できません。これらの製品の.knxprodファイルをインポートし、プロジェクトを開き直してください。"
+
+msgid "{count} more installation of the original file was not imported ({files}). Its devices and group addresses are missing here and in every export. Keep the original file."
+msgid_plural "{count} more installations of the original file were not imported ({files}). Their devices and group addresses are missing here and in every export. Keep the original file."
+msgstr[0] "元のファイルにある他の{count}個のインストレーションはインポートされませんでした（{files}）。そのデバイスとグループアドレスは、ここにもエクスポートにも含まれません。元のファイルを保管しておいてください。"
+
 msgid "For example: {examples}"
 msgstr "例：{examples}"
 
