@@ -1,16 +1,23 @@
-"""Capture the database and evaluated export inputs before starting a worker."""
+"""Copy the project for an export at the click, and evaluate the copy on the export's worker."""
 
 from __future__ import annotations
 
 import tempfile
 from contextlib import AbstractContextManager
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import TYPE_CHECKING
 
 from editor_gui.plugins.backups.store import snapshot as snapshot_project
+from editor_gui.strings import S
+from xknxeditor.proj import ExportCancelled, ExportInputs
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
+    from threading import Event
+
+    from editor_gui.concurrency import MainThreadExecutor
+    from editor_gui.plugins.project.project_model import ProjectModelSnapshot
     from editor_gui.plugins.project.service import ProjectService
 
 
@@ -22,10 +29,47 @@ class OtherProjectOpen(Exception):
 class ExportSnapshot:
     source: Path
     program_refs: set[str]
-    module_arguments: dict[int, dict[str, list[tuple[str, str]]]]
-    group_object_trees: dict[int, str]
     password: str | None = field(repr=False)
     directory: tempfile.TemporaryDirectory[str] = field(repr=False)
+    model: ProjectModelSnapshot = field(repr=False)
+    project: ProjectService = field(repr=False)
+    session: int
+
+    def evaluate(
+        self,
+        cancel: Event,
+        report: Callable[[float | None, str], None],
+        main_thread: MainThreadExecutor,
+    ) -> ExportInputs:
+        """Evaluate the devices of the copy, on the export's worker. Raises
+        :class:`ExportCancelled` once ``cancel`` is set. The open project takes over what an
+        evaluation of its own would have left in it, while it is still the one exported."""
+
+        def progress(done: int, total: int) -> None:
+            if total and not cancel.is_set():
+                text = S.PROGRESS_DEVICES.format(done=done, total=total)
+                report(done / total, text)
+
+        try:
+            evaluated = self.model.evaluate_export(cancel, progress)
+        except Exception as exc:
+            # The build of the copy stops with exceptions of its own.
+            if cancel.is_set():
+                raise ExportCancelled from exc
+            raise
+
+        def take_over(action: Callable[[ProjectService], None]) -> None:
+            def run() -> None:
+                if self.project.download_generation == self.session:
+                    action(self.project)
+
+            main_thread.submit(run)
+
+        take_over(lambda p: p.store_model_export_cache(evaluated.export_cache))
+        # One device a request: a frame does not wait for all of them.
+        for node_id in evaluated.calculated:
+            take_over(lambda p, node_id=node_id: p.calculate_first(node_id))
+        return evaluated.inputs
 
     def cleanup(self) -> None:
         self.directory.cleanup()
@@ -34,7 +78,7 @@ class ExportSnapshot:
 def capture_export(
     project: ProjectService, lock: AbstractContextManager[object], session: int
 ) -> ExportSnapshot:
-    """Read evaluated inputs and copy their database under the shared project lock. ``session``
+    """Copy the database, with what evaluating it needs, under the shared project lock. ``session``
     is the project session (``ProjectService.download_generation``) the export was asked for in:
     raises :class:`OtherProjectOpen` when it is over."""
     directory = tempfile.TemporaryDirectory(prefix="xknx_export_")
@@ -46,17 +90,20 @@ def capture_export(
             if source is None:
                 raise ValueError("No project open")
             refs = project.program_refs()
-            inputs = project.export_inputs()
+            model = project.capture_model_snapshot()
+            if model is None:
+                raise ValueError("No project open")
             password = project.project_password
             database = Path(directory.name) / "project.xknx"
             snapshot_project(source, database)
         return ExportSnapshot(
             database,
             refs,
-            inputs.module_arguments,
-            inputs.group_object_trees,
             password,
             directory,
+            replace(model, path=database),
+            project,
+            session,
         )
     except BaseException:
         directory.cleanup()

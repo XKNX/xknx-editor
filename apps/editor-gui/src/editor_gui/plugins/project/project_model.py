@@ -21,7 +21,7 @@ if TYPE_CHECKING:
     from editor_gui.plugins.catalog.service import CatalogService
     from editor_gui.plugins.project.service import ProjectService
     from xknxeditor.proj.core.application_digest import ApplicationDigest
-    from xknxeditor.proj.core.export_inputs import ExportCacheRows
+    from xknxeditor.proj.core.export_inputs import ExportCacheRows, ExportInputs
 
 
 class ProjectModelUnavailable(Exception):
@@ -35,6 +35,16 @@ class BuiltProjectModel:
 
 
 @dataclass(frozen=True)
+class EvaluatedExport:
+    """What an archive export needs of the devices, with what the open project takes over."""
+
+    inputs: ExportInputs
+    export_cache: ExportCacheRows
+    # The devices whose first evaluation changed values (see ``Device.calculate_anew``).
+    calculated: frozenset[int]
+
+
+@dataclass(frozen=True)
 class ProjectModelSnapshot:
     """The committed project to copy and evaluate with private sessions and devices."""
 
@@ -45,23 +55,69 @@ class ProjectModelSnapshot:
     calculated_devices: frozenset[int]
 
     def build(self, cancel: Event) -> BuiltProjectModel:
-        """The model of a private copy of the project, which is freed again: unlike the open
-        project, it is not left out of the garbage collections."""
+        """The project model."""
+        from editor_gui import __version__
+        from xknxeditor.proj.core.project_model import CREATED_BY
+
+        def build(project: ProjectService) -> dict[str, Any]:
+            return dict(
+                build_project_model(
+                    project,
+                    tool_version=f"{CREATED_BY} {__version__}",
+                    product_languages=self.language,
+                    cancel=cancel,
+                )
+            )
+
+        return BuiltProjectModel(*self._evaluate(cancel, build))
+
+    def evaluate_export(
+        self, cancel: Event, progress: Callable[[int, int], None]
+    ) -> EvaluatedExport:
+        """The evaluated inputs for an archive export. ``progress`` is told how many devices are
+        evaluated, of how many."""
+
+        def evaluate(
+            project: ProjectService,
+        ) -> tuple[ExportInputs, frozenset[int]]:
+            # Building the devices can store calculated values, which the rows read next then
+            # have.
+            total = len(project.devices)
+            done = 0
+
+            def before_each(_device: Device) -> None:
+                nonlocal done
+                progress(done, total)
+                done += 1
+
+            inputs = project.export_inputs(before_each)
+            progress(total, total)
+            return inputs, project.calculated_devices()
+
+        (inputs, calculated), updates = self._evaluate(cancel, evaluate)
+        return EvaluatedExport(inputs, updates, calculated)
+
+    def _evaluate[T](
+        self, cancel: Event, evaluate: Callable[[ProjectService], T]
+    ) -> tuple[T, ExportCacheRows]:
+        """What ``evaluate`` gives for a private copy of the project, and the export inputs
+        evaluated for it. The copy is freed again: unlike the open project, it is not left out
+        of the garbage collections."""
         with short_lived():
             try:
-                return self._build(cancel)
+                return self._evaluate_copy(cancel, evaluate)
             except Exception as exc:
                 # The traceback refers to the copy, which would then outlast the collection.
                 failure = exc.with_traceback(None)
         raise failure
 
-    def _build(self, cancel: Event) -> BuiltProjectModel:
-        from editor_gui import __version__
+    def _evaluate_copy[T](
+        self, cancel: Event, evaluate: Callable[[ProjectService], T]
+    ) -> tuple[T, ExportCacheRows]:
         from editor_gui.plugins.backups.store import snapshot
         from editor_gui.plugins.base import Logger
         from editor_gui.plugins.logger.service import LogService
         from editor_gui.plugins.project.service import ProjectService
-        from xknxeditor.proj.core.project_model import CREATED_BY
 
         with TemporaryDirectory(prefix="xknx_model_") as folder:
             path = Path(folder) / "project.xknx"
@@ -79,18 +135,13 @@ class ProjectModelSnapshot:
                     path, self.password, self.calculated_devices
                 )
                 previous = project.model_export_cache()
-                model = build_project_model(
-                    project,
-                    tool_version=f"{CREATED_BY} {__version__}",
-                    product_languages=self.language,
-                    cancel=cancel,
-                )
+                result = evaluate(project)
                 updates = {
                     device: row
                     for device, row in project.model_export_cache().items()
                     if previous.get(device) != row
                 }
-                return BuiltProjectModel(dict(model), updates)
+                return result, updates
             finally:
                 try:
                     project.close_model_snapshot()

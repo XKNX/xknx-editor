@@ -2551,6 +2551,19 @@ class ProjectService(
             except Exception as exc:
                 self._log.debug("export inputs not cached", error=str(exc))
 
+    def calculated_devices(self) -> frozenset[int]:
+        """The devices whose calculation anew changed values that are not stored yet."""
+        with self._calculated_lock:
+            return frozenset(self._calculated_pending)
+
+    @io_guarded(lambda: None)
+    def calculate_first(self, node_id: int) -> None:
+        """Evaluate a device that was not evaluated since the project opened, whose calculation
+        anew changes values: they are then stored (see ``take_calculated_values``)."""
+        device = self.find_device_by_node_id(node_id)
+        if device is not None and device.calculate_anew:
+            _ = device.dynamic_ui
+
     def prepare_views(self) -> None:
         """Read what the views show right after a project opened, on the worker that opened it
         (behind its progress dialog): the first frame then finds it in the caches instead of
