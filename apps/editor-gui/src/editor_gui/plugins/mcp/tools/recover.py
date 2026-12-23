@@ -116,7 +116,9 @@ def _entry(service: RecoverService, entry: RecoverEntry) -> dict[str, Any]:
     }
 
 
-def _state(service: RecoverService, connected: bool) -> dict[str, Any]:
+def _state(
+    service: RecoverService, connected: bool, interrupted: bool
+) -> dict[str, Any]:
     from xknxeditor.proj.core.addressing import GroupAddressStyle, format_ga
 
     progress: dict[str, Any] | None = None
@@ -141,6 +143,7 @@ def _state(service: RecoverService, connected: bool) -> dict[str, Any]:
         }
     return {
         "connected": connected,
+        "interrupted": interrupted,
         "phase": service.phase,
         "busy": service.busy,
         "progress": progress,
@@ -180,7 +183,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         def _read() -> dict[str, Any]:
             recover.advance()
-            return _state(recover, recover.connected())
+            return _state(recover, recover.connected(), ctx.api.connection.interrupted)
 
         return ctx.run_on_ui(_read)
 
@@ -227,7 +230,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
     @tool("read")
     def recover_status() -> dict[str, Any]:
         """The state of the recovery from the bus, as the Recover window shows it. Returns
-        {connected, phase (idle | scanning | scanned | recovering | verifying | recovered),
+        {connected, interrupted (the open connection is lost at the moment, see
+        connection_status), phase (idle | scanning | scanned | recovering | verifying | recovered),
         busy, progress ({done, total, address, stage?} while scanning or reading back, else
         null), error, auto_apply, catalog_fetch (the online-catalog fetch after a scan, or
         null), apply_status, apply_error (the outcome of the last add to a project), totals

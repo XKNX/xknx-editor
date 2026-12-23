@@ -180,6 +180,10 @@ _REOPEN_SECONDS = 5.0
 # teardown and reconnect is forced (the recovery a manual disconnect/connect does). xknx retries
 # every few seconds; a wedged tunnel (e.g. after a heartbeat timeout) never recovers on its own.
 _RECONNECT_GRACE_SECONDS = 20.0
+# How long a connection has to be lost before the status bar and the Gateway menu show it. xknx
+# tries to reconnect a tunnel at once and then every 3 seconds, so an interruption the first
+# attempt ends does not make them flicker, and one that lasts shows before the second attempt.
+_SHOW_LOST_SECONDS = 2.0
 # How often an interface that was just downloaded is asked what connection it requires.
 _REOPEN_ATTEMPTS = 12
 # Seconds between the checks whether the credentials an interface requires are available now.
@@ -1477,6 +1481,12 @@ class ConnectionPlugin:
         return S.STATUS_LOCAL_DEVICE.format(target=target, address=address)
 
     @property
+    def _shown_as_lost(self) -> bool:
+        """Whether the open connection is shown as lost: once it is for a moment."""
+        lost_for = self._api.connection.interrupted_for
+        return lost_for is not None and lost_for >= _SHOW_LOST_SECONDS
+
+    @property
     def _connection_target(self) -> str:
         if self._usb_target is not None:
             return self._usb_target.label
@@ -2746,7 +2756,12 @@ class ConnectionPlugin:
         text_height = imgui.get_text_line_height()
         center = imgui.ImVec2(cursor.x + px(5), cursor.y + text_height / 2)
 
-        if self.busmonitor_active:
+        if self._shown_as_lost:
+            draw_list.add_circle_filled(center, px(4), color_u32(0.95, 0.6, 0.15, 1.0))
+            imgui.dummy(px_vec2(12, 0))
+            imgui.same_line()
+            imgui.text_colored(status_color("warning"), app_strings.WEB_RECONNECTING)
+        elif self.busmonitor_active:
             draw_list.add_circle_filled(center, px(4), color_u32(0.95, 0.6, 0.15, 1.0))
             imgui.dummy(px_vec2(12, 0))
             imgui.same_line()
@@ -3426,6 +3441,9 @@ class ConnectionPlugin:
 
     def render_menu(self) -> None:
         """The Gateway menu's content (the app draws the menu itself, see ``menu_label``)."""
+        lost = self._shown_as_lost
+        if lost:
+            imgui.text_colored(status_color("warning"), app_strings.WEB_RECONNECTING)
         if self.busmonitor_active:
             imgui.text(S.STATUS_BUSMONITOR.format(ip=self._busmonitor_target))
             imgui.text_disabled(S.STATUS_BUSMONITOR_HINT)
@@ -3436,7 +3454,11 @@ class ConnectionPlugin:
         elif self._state == ConnectionState.CONNECTED:
             # The gateway connected to: its address as the heading, what it is below it, and the
             # connection types it offers to switch between.
-            imgui.text(S.STATUS_CONNECTED_TO.format(ip=self.shown_target))
+            imgui.text(
+                self.shown_target
+                if lost
+                else S.STATUS_CONNECTED_TO.format(ip=self.shown_target)
+            )
             imgui.indent(px(_DETAILS_INDENT))
             self._render_gateway_details()
             self._render_connected_transport()
