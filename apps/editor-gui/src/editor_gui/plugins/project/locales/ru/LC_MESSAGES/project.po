@@ -1997,6 +1997,30 @@ msgstr "Назначить дополнительные адреса"
 msgid "Change additional addresses"
 msgstr "Изменить дополнительные адреса"
 
+msgid "Assigned Group Addresses"
+msgstr "Назначенные групповые адреса"
+
+msgid "The group addresses used by programs connected through this device, such as Home Assistant. The couplers let them through."
+msgstr "Групповые адреса, которые используют программы, подключённые через это устройство, например Home Assistant. Соединители их пропускают."
+
+msgid "Without an individual address the tunnel is not in use, and its group addresses do not count for the filter tables."
+msgstr "Без индивидуального адреса туннель не используется, и его групповые адреса не учитываются в таблицах фильтрации."
+
+msgid "No group addresses assigned"
+msgstr "Групповые адреса не назначены"
+
+msgid "Assign Group Addresses…"
+msgstr "Назначить групповые адреса…"
+
+msgid "Assign Group Addresses"
+msgstr "Назначить групповые адреса"
+
+msgid "A main or middle group assigns the group addresses it has now, not the ones created in it later."
+msgstr "Главная или средняя группа назначает групповые адреса, которые в ней есть сейчас, но не созданные в ней позже."
+
+msgid "Internal"
+msgstr "Внутренний"
+
 msgid "Add device {name}"
 msgstr "Добавить устройство {name}"
 

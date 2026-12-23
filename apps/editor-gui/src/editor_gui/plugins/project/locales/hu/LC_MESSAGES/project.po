@@ -1959,6 +1959,30 @@ msgstr "További címek kiosztása"
 msgid "Change additional addresses"
 msgstr "További címek módosítása"
 
+msgid "Assigned Group Addresses"
+msgstr "Hozzárendelt csoportcímek"
+
+msgid "The group addresses used by programs connected through this device, such as Home Assistant. The couplers let them through."
+msgstr "Azok a csoportcímek, amelyeket az ezen a készüléken keresztül csatlakozó programok használnak, például a Home Assistant. A csatolók átengedik őket."
+
+msgid "Without an individual address the tunnel is not in use, and its group addresses do not count for the filter tables."
+msgstr "Fizikai cím nélkül a tunnel nincs használatban, és a csoportcímei nem számítanak bele a szűrőtáblákba."
+
+msgid "No group addresses assigned"
+msgstr "Nincs hozzárendelt csoportcím"
+
+msgid "Assign Group Addresses…"
+msgstr "Csoportcímek hozzárendelése…"
+
+msgid "Assign Group Addresses"
+msgstr "Csoportcímek hozzárendelése"
+
+msgid "A main or middle group assigns the group addresses it has now, not the ones created in it later."
+msgstr "Egy fő- vagy középcsoport a most benne lévő csoportcímeket rendeli hozzá, a később létrehozottakat nem."
+
+msgid "Internal"
+msgstr "Belső"
+
 msgid "Started by an MCP client."
 msgstr "Egy MCP-kliens indította."
 

@@ -3,7 +3,7 @@ import secrets
 import tempfile
 import threading
 import zipfile
-from collections.abc import Callable
+from collections.abc import Callable, Collection
 from dataclasses import replace
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, Concatenate, cast
@@ -11,6 +11,7 @@ from typing import TYPE_CHECKING, Any, Concatenate, cast
 from xknx.telegram.apci import GroupValueRead, GroupValueWrite
 
 from editor_gui import file_dialogs
+from editor_gui.concurrency import raise_on_refusal
 from editor_gui.device import (
     ComObject,
     address_order,
@@ -448,6 +449,8 @@ class ProjectPlugin:
             get_additional_address_count=api.project.additional_address_count,
             on_additional_address_change=self._change_additional_address,
             on_assign_additional_addresses=self._assign_additional_addresses,
+            get_bus_interfaces=api.project.bus_interfaces,
+            on_change_tunnel_group_addresses=self._change_tunnel_group_addresses,
             get_ip_settings=api.project.ip_settings,
             on_ip_settings_change=api.project.set_ip_settings,
             use_serial_number_default=lambda: api.connection.use_serial_number,
@@ -3346,6 +3349,22 @@ class ProjectPlugin:
                 project.set_additional_address_description(device.node_id, index, value)
         except AdditionalAddressError as exc:
             return additional_address_error_text(exc)
+        return None
+
+    def _change_tunnel_group_addresses(
+        self, node_id: int, ref_id: str, add: Collection[int], remove: Collection[int]
+    ) -> str | None:
+        """Assign group addresses to a tunnel of the device and take others from it, in one undo
+        step; the message to show where it was changed when refused."""
+        token = raise_on_refusal.set(True)
+        try:
+            self._api.project.change_bus_interface_group_addresses(
+                node_id, ref_id, add=add, remove=remove
+            )
+        except ValueError as exc:
+            return str(exc)
+        finally:
+            raise_on_refusal.reset(token)
         return None
 
     def _assign_additional_addresses(self, device: "Device") -> str | None:

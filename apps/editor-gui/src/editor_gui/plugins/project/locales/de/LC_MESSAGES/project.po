@@ -2056,6 +2056,30 @@ msgstr "Zusätzliche Adressen zuweisen"
 msgid "Change additional addresses"
 msgstr "Zusätzliche Adressen ändern"
 
+msgid "Assigned Group Addresses"
+msgstr "Zugeordnete Gruppenadressen"
+
+msgid "The group addresses used by programs connected through this device, such as Home Assistant. The couplers let them through."
+msgstr "Die Gruppenadressen, die über dieses Gerät verbundene Programme verwenden, zum Beispiel Home Assistant. Die Koppler lassen sie durch."
+
+msgid "Without an individual address the tunnel is not in use, and its group addresses do not count for the filter tables."
+msgstr "Ohne physikalische Adresse ist der Tunnel nicht in Gebrauch, und seine Gruppenadressen zählen nicht für die Filtertabellen."
+
+msgid "No group addresses assigned"
+msgstr "Keine Gruppenadressen zugeordnet"
+
+msgid "Assign Group Addresses…"
+msgstr "Gruppenadressen zuordnen…"
+
+msgid "Assign Group Addresses"
+msgstr "Gruppenadressen zuordnen"
+
+msgid "A main or middle group assigns the group addresses it has now, not the ones created in it later."
+msgstr "Eine Haupt- oder Mittelgruppe ordnet die Gruppenadressen zu, die sie jetzt hat, nicht die später darin angelegten."
+
+msgid "Internal"
+msgstr "Intern"
+
 msgid "Started by an MCP client."
 msgstr "Von einem MCP-Client gestartet."
 

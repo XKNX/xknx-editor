@@ -1995,6 +1995,30 @@ msgstr "Εκχώρηση επιπλέον διευθύνσεων"
 msgid "Change additional addresses"
 msgstr "Αλλαγή επιπλέον διευθύνσεων"
 
+msgid "Assigned Group Addresses"
+msgstr "Εκχωρημένες Διευθύνσεις Ομάδων"
+
+msgid "The group addresses used by programs connected through this device, such as Home Assistant. The couplers let them through."
+msgstr "Οι διευθύνσεις ομάδων που χρησιμοποιούν προγράμματα συνδεδεμένα μέσω αυτής της συσκευής, όπως το Home Assistant. Οι συζεύκτες τις αφήνουν να περάσουν."
+
+msgid "Without an individual address the tunnel is not in use, and its group addresses do not count for the filter tables."
+msgstr "Χωρίς ατομική διεύθυνση το tunnel δεν χρησιμοποιείται και οι διευθύνσεις ομάδων του δεν υπολογίζονται στους πίνακες φίλτρου."
+
+msgid "No group addresses assigned"
+msgstr "Δεν έχουν εκχωρηθεί διευθύνσεις ομάδων"
+
+msgid "Assign Group Addresses…"
+msgstr "Εκχώρηση Διευθύνσεων Ομάδων…"
+
+msgid "Assign Group Addresses"
+msgstr "Εκχώρηση Διευθύνσεων Ομάδων"
+
+msgid "A main or middle group assigns the group addresses it has now, not the ones created in it later."
+msgstr "Μια κύρια ή μεσαία ομάδα εκχωρεί τις διευθύνσεις ομάδων που έχει τώρα, όχι όσες δημιουργηθούν σε αυτήν αργότερα."
+
+msgid "Internal"
+msgstr "Εσωτερικό"
+
 msgid "Add device {name}"
 msgstr "Προσθήκη συσκευής {name}"
 

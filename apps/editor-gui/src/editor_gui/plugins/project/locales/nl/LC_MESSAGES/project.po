@@ -1961,6 +1961,30 @@ msgstr "Aanvullende adressen toewijzen"
 msgid "Change additional addresses"
 msgstr "Aanvullende adressen wijzigen"
 
+msgid "Assigned Group Addresses"
+msgstr "Toegewezen groepsadressen"
+
+msgid "The group addresses used by programs connected through this device, such as Home Assistant. The couplers let them through."
+msgstr "De groepsadressen die programma's gebruiken die via dit apparaat verbonden zijn, zoals Home Assistant. De koppelaars laten ze door."
+
+msgid "Without an individual address the tunnel is not in use, and its group addresses do not count for the filter tables."
+msgstr "Zonder individueel adres is de tunnel niet in gebruik en tellen de groepsadressen ervan niet mee voor de filtertabellen."
+
+msgid "No group addresses assigned"
+msgstr "Geen groepsadressen toegewezen"
+
+msgid "Assign Group Addresses…"
+msgstr "Groepsadressen toewijzen…"
+
+msgid "Assign Group Addresses"
+msgstr "Groepsadressen toewijzen"
+
+msgid "A main or middle group assigns the group addresses it has now, not the ones created in it later."
+msgstr "Een hoofd- of middengroep wijst de groepsadressen toe die er nu in staan, niet de groepsadressen die er later in worden gemaakt."
+
+msgid "Internal"
+msgstr "Intern"
+
 msgid "Started by an MCP client."
 msgstr "Gestart door een MCP-client."
 

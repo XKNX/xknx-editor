@@ -1961,6 +1961,30 @@ msgstr "Priradiť ďalšie adresy"
 msgid "Change additional addresses"
 msgstr "Zmeniť ďalšie adresy"
 
+msgid "Assigned Group Addresses"
+msgstr "Priradené skupinové adresy"
+
+msgid "The group addresses used by programs connected through this device, such as Home Assistant. The couplers let them through."
+msgstr "Skupinové adresy, ktoré používajú programy pripojené cez toto zariadenie, napríklad Home Assistant. Spojky ich prepúšťajú."
+
+msgid "Without an individual address the tunnel is not in use, and its group addresses do not count for the filter tables."
+msgstr "Bez individuálnej adresy sa tunel nepoužíva a jeho skupinové adresy sa nezapočítavajú do filtrovacích tabuliek."
+
+msgid "No group addresses assigned"
+msgstr "Nie sú priradené žiadne skupinové adresy"
+
+msgid "Assign Group Addresses…"
+msgstr "Priradiť skupinové adresy…"
+
+msgid "Assign Group Addresses"
+msgstr "Priradiť skupinové adresy"
+
+msgid "A main or middle group assigns the group addresses it has now, not the ones created in it later."
+msgstr "Hlavná alebo stredná skupina priradí skupinové adresy, ktoré má teraz, nie tie, ktoré v nej vzniknú neskôr."
+
+msgid "Internal"
+msgstr "Interné"
+
 msgid "Started by an MCP client."
 msgstr "Spustené klientom MCP."
 

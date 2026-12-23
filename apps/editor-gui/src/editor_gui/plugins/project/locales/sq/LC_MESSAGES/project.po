@@ -1995,6 +1995,30 @@ msgstr "Cakto adresat shtesë"
 msgid "Change additional addresses"
 msgstr "Ndrysho adresat shtesë"
 
+msgid "Assigned Group Addresses"
+msgstr "Adresat e caktuara të grupit"
+
+msgid "The group addresses used by programs connected through this device, such as Home Assistant. The couplers let them through."
+msgstr "Adresat e grupit që përdorin programet e lidhura përmes kësaj pajisjeje, për shembull Home Assistant. Bashkuesit i lënë të kalojnë."
+
+msgid "Without an individual address the tunnel is not in use, and its group addresses do not count for the filter tables."
+msgstr "Pa një adresë individuale tuneli nuk është në përdorim dhe adresat e tij të grupit nuk llogariten për tabelat e filtrit."
+
+msgid "No group addresses assigned"
+msgstr "Nuk është caktuar asnjë adresë grupi"
+
+msgid "Assign Group Addresses…"
+msgstr "Cakto adresa grupi…"
+
+msgid "Assign Group Addresses"
+msgstr "Cakto adresa grupi"
+
+msgid "A main or middle group assigns the group addresses it has now, not the ones created in it later."
+msgstr "Një grup kryesor ose i mesëm cakton adresat e grupit që ka tani, jo ato që krijohen në të më vonë."
+
+msgid "Internal"
+msgstr "I brendshëm"
+
 msgid "Add device {name}"
 msgstr "Shto pajisjen {name}"
 
