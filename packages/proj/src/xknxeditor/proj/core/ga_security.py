@@ -105,7 +105,8 @@ def modes_changed_by_move(
 _IN_ONE_STATEMENT = 10_000
 
 
-def _portions(ids: Collection[int]) -> Iterator[tuple[int, ...]]:
+def portions(ids: Collection[int]) -> Iterator[tuple[int, ...]]:
+    """The ids in portions that fit into a statement."""
     return itertools.batched(ids, _IN_ONE_STATEMENT, strict=False)
 
 
@@ -136,7 +137,7 @@ def effective_modes(
     found = (
         [rows]
         if group_address_ids is None
-        else [rows.filter(GroupAddress.id.in_(p)) for p in _portions(group_address_ids)]
+        else [rows.filter(GroupAddress.id.in_(p)) for p in portions(group_address_ids)]
     )
     return {
         ga_id: forced_by(range_id) or mode
@@ -794,7 +795,7 @@ def device_security_tables(session: Session) -> dict[int, frozenset[Any]]:
     }
     objects = {
         com_object.id: com_object
-        for ids in _portions(sending)
+        for ids in portions(sending)
         for com_object in session.query(ComObject).filter(ComObject.id.in_(ids))
     }
     sends_now: dict[int, bool] = {}
@@ -860,7 +861,7 @@ def device_security_tables(session: Session) -> dict[int, frozenset[Any]]:
     }
     addresses = {
         ga_id: address
-        for ids in _portions(security.secured_anywhere if proxies else ())
+        for ids in portions(security.secured_anywhere if proxies else ())
         for ga_id, address in session.query(
             GroupAddress.id, GroupAddress.address
         ).filter(GroupAddress.id.in_(ids))
