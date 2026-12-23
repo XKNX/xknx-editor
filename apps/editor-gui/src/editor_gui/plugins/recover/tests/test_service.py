@@ -69,6 +69,7 @@ class _FakeProject:
         self.segments_for: list[str] = []
         self.programs_for: list[str | None] = []
         self.path = Path("site.xknx")
+        self.download_generation = 1
         # The error the next ``add_device`` calls raise (None: they add the device).
         self.add_error: Exception | None = None
         self.add_calls = 0
