@@ -6762,8 +6762,8 @@ class ProjectService(
         """Paste Special: ``options.count`` copies of the elements ``ids`` of ``kind`` in
         ``target`` (see :mod:`.paste`), one undo step named after them; the ids of the copies.
         A group typed for new group addresses that does not exist yet is made first, an undo
-        step of its own. Raises ``PasteError`` when the paste cannot be made, ``ValueError`` when
-        the elements may not go into ``target``. Whatever ends it, nothing is changed then."""
+        step of its own. Raises ``PasteError`` when the paste cannot be made. Whatever ends it,
+        nothing is changed then."""
         paster = self._paster()
         if paster is None or not ids:
             return []

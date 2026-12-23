@@ -385,7 +385,7 @@ def test_a_trade_is_not_pasted_into_itself(
     _redo_branch(proj)
     before = _state(proj)
     target = PasteTarget("trade", child if below else trade)
-    with pytest.raises(ValueError, match="into itself"):
+    with pytest.raises(PasteError, match="into itself"):
         proj.paste("trade", [trade], target, PasteOptions())
     assert _state(proj) == before
     # Beside itself it goes.
@@ -400,7 +400,7 @@ def test_a_building_part_is_not_pasted_into_itself(
     part = proj.create_space(building, "BuildingPart", "Wing")
     assert part is not None
     before = _state(proj)
-    with pytest.raises(ValueError, match="child building part"):
+    with pytest.raises(PasteError, match="child building part"):
         proj.paste("space", [part], PasteTarget("space", part), PasteOptions())
     assert _state(proj) == before
 
@@ -420,7 +420,7 @@ def test_a_building_part_that_may_not_go_there_changes_nothing(
     options = PasteOptions(
         group_addresses=GroupAddressCopy.CREATE_NEW, target_range="9/1"
     )
-    with pytest.raises(ValueError, match="cannot be added here"):
+    with pytest.raises(PasteError, match="cannot be added here"):
         proj.paste("space", [cabinet, floor], PasteTarget("space", room), options)
     assert _state(proj) == before
 
@@ -441,7 +441,7 @@ def test_a_group_is_only_pasted_on_its_own_level(
         (main, other, "only a middle group"),
         (middle, None, "only a middle group"),
     ):
-        with pytest.raises(ValueError, match=reason):
+        with pytest.raises(PasteError, match=reason):
             proj.paste(
                 "group_range",
                 [source],

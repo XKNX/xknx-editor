@@ -17,6 +17,7 @@ from typing import TYPE_CHECKING, Any, Literal
 
 from editor_gui.plugins.project.extended_copy import device_order
 from editor_gui.plugins.project.medium_text import medium_error_text
+from editor_gui.plugins.project.space_text import space_error_text
 from editor_gui.plugins.project.strings import S
 from xknxeditor.proj import ProjectService as CoreService
 from xknxeditor.proj.core.addressing import GroupAddressStyle, format_ga
@@ -163,18 +164,23 @@ class PasteError(Exception):
     not accepted "lost_group_addresses" (not every new group address finds an address, the
     copies would not link those), "lost_devices" (on Powerline, a group address a copy would link is too high),
     "lost_segments" (a line has room for no further segment), "lost_lines" or "lost_areas"
-    (no line or area number left)."""
+    (no line or area number left). "target": the elements may not go there, ``text`` says why."""
 
-    def __init__(self, reason: str, medium: MediumError | None = None) -> None:
-        super().__init__(reason if medium is None else str(medium))
+    def __init__(
+        self, reason: str, medium: MediumError | None = None, text: str = ""
+    ) -> None:
+        super().__init__(text or (reason if medium is None else str(medium)))
         self.reason = reason
         self.medium = medium
+        self.text = text
 
 
 def paste_error_text(error: PasteError) -> str:
     """What ``error`` tells the user, in the language shown."""
     if error.medium is not None:
         return medium_error_text(error.medium)
+    if error.text:
+        return error.text
     if error.reason == "group_ranges":
         return S.PASTE_NO_RANGE_ROOM
     if error.reason == "target_range":
@@ -401,8 +407,8 @@ class Paster:
         options: PasteOptions,
     ) -> list[int]:
         """Make ``options.count`` copies of each element ``ids`` of ``kind`` in ``target``; the
-        ids of the copies. Raises ``PasteError`` when the paste cannot be made, ``ValueError``
-        when the elements may not go into ``target`` (nothing is changed then)."""
+        ids of the copies. Raises ``PasteError`` when the paste cannot be made (nothing is
+        changed then)."""
         self._check_target(kind, ids, target)
         count = max(1, options.count)
         if kind == "device":
@@ -428,25 +434,31 @@ class Paster:
     def _check_target(
         self, kind: PasteKind, ids: Sequence[int], target: PasteTarget
     ) -> None:
-        """Raise ``ValueError`` when the elements ``ids`` may not go into ``target``: a building
+        """Raise ``PasteError`` when the elements ``ids`` may not go into ``target``: a building
         part, a trade or a group into itself or one below it (its copy would be copied again
         without end), a building part where its type may not go, or a group on a level that is
         not its own."""
         if kind == "space":
             into = self._ancestry(Space, target.element_id)
             for source in (self.row(Space, ident) for ident in ids):
-                if source in into:
-                    raise SpaceRuleError("target_is_child")
-                check_child(into[0].space_type if into else None, source.space_type)
+                try:
+                    if source in into:
+                        raise SpaceRuleError("target_is_child")
+                    check_child(into[0].space_type if into else None, source.space_type)
+                except SpaceRuleError as exc:
+                    raise PasteError("target", text=space_error_text(exc)) from exc
         elif kind == "trade":
             if set(ids) & {
                 trade.id for trade in self._ancestry(Trade, target.element_id)
             }:
-                raise ValueError("cannot paste a trade into itself or a trade below it")
+                raise PasteError(
+                    "target",
+                    text="cannot paste a trade into itself or a trade below it",
+                )
         elif kind == "group_range":
             into = self._ancestry(GroupRange, target.element_id)
             if set(ids) & {group.id for group in into}:
-                raise ValueError(S.GROUP_MOVE_INTO_ITSELF)
+                raise PasteError("target", text=S.GROUP_MOVE_INTO_ITSELF)
             if self._style is not GroupAddressStyle.FREE and (
                 len(into) > 1
                 or any(
@@ -454,7 +466,9 @@ class Paster:
                     for ident in ids
                 )
             ):
-                raise ValueError("only a middle group goes below a main group")
+                raise PasteError(
+                    "target", text="only a middle group goes below a main group"
+                )
 
     def _ancestry[T: (Space, Trade, GroupRange)](
         self, model: type[T], ident: int | None
