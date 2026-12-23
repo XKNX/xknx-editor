@@ -17,7 +17,9 @@ from xknx.telegram.apci import (
 )
 
 from xknxeditor.download.errors import (
+    ConnectionNotTaken,
     DownloadError,
+    FrameNotSent,
     ImageError,
     InsufficientApduLength,
     LoadStateError,
@@ -41,9 +43,9 @@ from xknxeditor.download.load_state import (
     start_loading,
     unload,
 )
+from xknxeditor.download.master_reset import UNCONFIRMED_MASTER_RESET_COOLDOWN
 from xknxeditor.download.merge import resolve_download_controls
 from xknxeditor.download.procedure import (
-    UNCONFIRMED_MASTER_RESET_COOLDOWN,
     LoadProcedureRunner,
 )
 from xknxeditor.download.programmer import ApduRestriction, DeviceProgrammer
@@ -1728,7 +1730,14 @@ async def test_restart_tears_down_and_next_control_reconnects() -> None:
 
 
 @pytest.mark.parametrize(
-    "unanswered", [ManagementConnectionRefused, ManagementConnectionTimeout]
+    "unanswered",
+    [
+        ManagementConnectionRefused,
+        ManagementConnectionTimeout,
+        # not sent, as the device restarts still from the control before
+        ConnectionNotTaken,
+        FrameNotSent,
+    ],
 )
 async def test_master_reset_without_response_continues_after_the_restart(
     unanswered: type[Exception], monkeypatch: pytest.MonkeyPatch

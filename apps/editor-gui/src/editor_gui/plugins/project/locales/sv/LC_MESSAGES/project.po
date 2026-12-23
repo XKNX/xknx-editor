@@ -5497,3 +5497,18 @@ msgstr "Ändringen sparades inte: det gick inte att skriva till projektfilen {pa
 
 msgid "The project file {path} is write-protected, so changes cannot be saved. To edit the project, save it somewhere else with {save_as}."
 msgstr "Projektfilen {path} är skrivskyddad, så ändringar kan inte sparas. Spara projektet på en annan plats med {save_as} för att redigera det."
+
+msgid "The reset was sent, but the device did not confirm it. Some devices restart without confirming a reset, so check the device."
+msgstr "Återställningen skickades, men enheten bekräftade den inte. Vissa enheter startar om utan att bekräfta en återställning, så kontrollera enheten."
+
+msgid "The device refused the reset (error code {code})."
+msgstr "Enheten avvisade återställningen (felkod {code})."
+
+msgid "The device refused the reset: access denied."
+msgstr "Enheten avvisade återställningen: åtkomst nekad."
+
+msgid "The device refused the reset: it does not support this reset type."
+msgstr "Enheten avvisade återställningen: den stöder inte denna återställningstyp."
+
+msgid "Not confirmed"
+msgstr "Inte bekräftad"

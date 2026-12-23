@@ -5500,3 +5500,18 @@ msgstr "Ndryshimi nuk u ruajt: nuk mund të shkruhej në skedarin e projektit {p
 
 msgid "The project file {path} is write-protected, so changes cannot be saved. To edit the project, save it somewhere else with {save_as}."
 msgstr "Skedari i projektit {path} është i mbrojtur nga shkrimi, prandaj ndryshimet nuk mund të ruhen. Për ta redaktuar projektin, ruajeni diku tjetër me {save_as}."
+
+msgid "The reset was sent, but the device did not confirm it. Some devices restart without confirming a reset, so check the device."
+msgstr "Rivendosja u dërgua, por pajisja nuk e konfirmoi. Disa pajisje rinisen pa e konfirmuar rivendosjen, prandaj kontrolloni pajisjen."
+
+msgid "The device refused the reset (error code {code})."
+msgstr "Pajisja e refuzoi rivendosjen (kodi i gabimit {code})."
+
+msgid "The device refused the reset: access denied."
+msgstr "Pajisja e refuzoi rivendosjen: qasja u refuzua."
+
+msgid "The device refused the reset: it does not support this reset type."
+msgstr "Pajisja e refuzoi rivendosjen: nuk e mbështet këtë lloj rivendosjeje."
+
+msgid "Not confirmed"
+msgstr "E pakonfirmuar"

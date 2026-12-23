@@ -839,9 +839,15 @@ class SecurityMixin(Declared):
             self._svc.set_tool_key_unloaded(self._pid, device.node_id)
         self._bump(structural=False)
 
-    def record_master_reset(self, device: Device, erase_code: int) -> None:
+    def record_master_reset(
+        self, device: Device, erase_code: int, *, confirmed: bool = True
+    ) -> None:
         """Record what a Master Reset with ``erase_code`` (an erase code of A_Restart) took from
-        the device; a confirmed restart takes nothing."""
+        the device; a confirmed restart takes nothing.
+
+        One the device did not confirm (``confirmed``) may have taken it: the parts count as not
+        loaded, which costs a needless download at worst. The Tool Key stays: the device is
+        reached with it, else with its FDSK, while a key given up here could be lost for good."""
         lost = _LOST_BY_RESET.get(erase_code)
         if self._pid is None or lost is None:
             return
@@ -852,7 +858,7 @@ class SecurityMixin(Declared):
             clear_load_data="application_program_loaded" in lost,
             **flags,
         )
-        if erase_code == FACTORY_RESET:
+        if erase_code == FACTORY_RESET and confirmed:
             self.record_factory_reset(device)
 
     def record_secure_download(self, device: Device, result: object) -> None:

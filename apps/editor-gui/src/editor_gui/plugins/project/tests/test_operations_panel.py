@@ -21,6 +21,7 @@ from editor_gui.plugins.project.operations_service import (
 from editor_gui.plugins.project.plugin import ProjectPlugin
 from editor_gui.plugins.project.program_queue import (
     OperationProgress,
+    OperationState,
     QueueItem,
     operation_progress,
 )
@@ -145,6 +146,43 @@ def test_running_bus_operation_shows_with_its_progress() -> None:
     _frames(_panel(operation, reads), 3)
     # The Active tab shows the operation with a progress bar every frame.
     assert len(reads) >= 2
+
+
+@pytest.mark.usefixtures("context")
+@pytest.mark.parametrize(
+    ("state", "unconfirmed", "kind", "text"),
+    [
+        (OperationState.FINISHED, True, "warning", "OPERATION_NOT_CONFIRMED"),
+        (OperationState.FAILED, False, "error", "OPERATION_FAILED"),
+        (OperationState.FINISHED, False, None, "OPERATION_FINISHED"),
+    ],
+)
+def test_the_history_marks_what_failed_or_was_not_confirmed(
+    monkeypatch: pytest.MonkeyPatch,
+    state: OperationState,
+    unconfirmed: bool,
+    kind: str | None,
+    text: str,
+) -> None:
+    from editor_gui.plugins.project.operation_text import state_text
+    from editor_gui.plugins.project.ui import program_queue as ui
+
+    colors: list[str] = []
+    icons: list[int] = []
+    status_color = ui.status_color
+    monkeypatch.setattr(
+        ui, "status_color", lambda name: colors.append(name) or status_color(name)
+    )
+    monkeypatch.setattr(ui, "_warning_icon", lambda: icons.append(1))
+    item = QueueItem(node_id=1, address="1.1.5", name="Sensor", scope=None, state=state)
+    item.unconfirmed = unconfirmed
+    panel = _panel([None], [])
+    panel._get_history = lambda: [item]
+    panel._select = False
+    _frames(panel, 3)
+    assert set(colors) == ({kind} if kind else set())
+    assert bool(icons) is (kind is not None)
+    assert state_text(item) == getattr(S, text)
 
 
 @pytest.mark.usefixtures("context")

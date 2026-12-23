@@ -5634,3 +5634,18 @@ msgstr "Sprememba ni bila shranjena: v projektno datoteko {path} ni bilo mogoče
 
 msgid "The project file {path} is write-protected, so changes cannot be saved. To edit the project, save it somewhere else with {save_as}."
 msgstr "Projektna datoteka {path} je zaščitena pred pisanjem, zato sprememb ni mogoče shraniti. Če želite urejati projekt, ga shranite drugam z ukazom {save_as}."
+
+msgid "The reset was sent, but the device did not confirm it. Some devices restart without confirming a reset, so check the device."
+msgstr "Ponastavitev je bila poslana, vendar je naprava ni potrdila. Nekatere naprave se znova zaženejo brez potrditve ponastavitve, zato preverite napravo."
+
+msgid "The device refused the reset (error code {code})."
+msgstr "Naprava je zavrnila ponastavitev (koda napake {code})."
+
+msgid "The device refused the reset: access denied."
+msgstr "Naprava je zavrnila ponastavitev: dostop zavrnjen."
+
+msgid "The device refused the reset: it does not support this reset type."
+msgstr "Naprava je zavrnila ponastavitev: te vrste ponastavitve ne podpira."
+
+msgid "Not confirmed"
+msgstr "Ni potrjeno"

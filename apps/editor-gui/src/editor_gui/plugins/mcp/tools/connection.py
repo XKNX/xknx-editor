@@ -39,6 +39,7 @@ if TYPE_CHECKING:
     from editor_gui.plugins.connection.service import ConnectionService
     from editor_gui.plugins.project.program_queue import DownloadTarget, QueueItem
     from xknxeditor.download.ip_secure import IpSecureConfig
+    from xknxeditor.download.master_reset import MasterResetResult
     from xknxeditor.download.preflight import ByteRange, PreflightReport
 
 # Download scopes (schema enum); maps to xknxeditor.download.scope.DownloadScope in _resolve_scope.
@@ -190,9 +191,9 @@ def await_operation(
                     f"{what} timed out" + (f": {own}" if str(own) else "")
                 ) from own
         service.cancel_operation(future)
-        # Canceled (or it ended just now): either way it no longer holds the bus.
+        # Canceled: it no longer holds the bus. One that ended all the same tells how.
         with contextlib.suppress(Exception):
-            future.result(timeout=_UNWIND_TIMEOUT)
+            return future.result(timeout=_UNWIND_TIMEOUT)
         raise ToolError(
             f"{what} did not finish within {timeout} s and was canceled"
         ) from exc
@@ -203,10 +204,13 @@ def wait_for_operation(
     item: QueueItem,
     timeout: float,
     on_tick: Callable[[], None] | None = None,
+    *,
+    unwind: float = 0.0,
 ) -> QueueItem:
     """The operation of the queue once it has ended. One that does not end within ``timeout`` s
-    is canceled (ToolError). ``on_tick`` (if given) runs every poll interval while waiting, to push
-    a progress update to the client."""
+    is canceled (ToolError), unless it finishes within ``unwind`` s after that all the same (a
+    master reset that was sent already). ``on_tick`` (if given) runs every poll interval while
+    waiting, to push a progress update to the client."""
     assert item.ended is not None
     try:
         return _await_result(item.ended, timeout, on_tick)
@@ -234,6 +238,20 @@ def wait_for_operation(
 
         if (ended := ctx.run_on_ui(cancel_if_running)) is not None:
             return ended
+        if unwind:
+            from editor_gui.plugins.project.program_queue import OperationState
+
+            try:
+                last = item.ended.result(timeout=unwind)
+            except TimeoutError:
+                # A lost tunnel holds the closing back: how it ends is not known yet.
+                raise ToolError(
+                    f"the operation did not finish within {timeout} s and is being canceled, "
+                    "but it may have reached the device already; see connection_operations "
+                    "for how it ends"
+                ) from exc
+            if last.state is OperationState.FINISHED:
+                return last
         raise ToolError(
             f"the operation did not finish within {timeout} s and was canceled"
         ) from exc
@@ -268,7 +286,8 @@ def run_queued_action(
     item = ctx.run_locked(lambda: queue(node_id, kind, origin=ORIGIN_MCP, **options))
     if item is None or item.ended is None:
         raise ToolError(f"no device with node_id {node_id}")
-    return finished(wait_for_operation(ctx, item, timeout))
+    unwind = _UNWIND_TIMEOUT if kind == "reset" else 0.0
+    return finished(wait_for_operation(ctx, item, timeout, unwind=unwind))
 
 
 def _resolve_scope(scope: str | None) -> Any:
@@ -1462,8 +1481,18 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         device has to be programmed again afterwards: what the reset took counts as not loaded
         (pending_download_parts), which project_undo does not take back. Run it only when the user asked for this
         reset of this device. It runs in the editor's Operations queue (after the operations
-        already waiting there) and shows in its history. Returns {status: "reset", node_id,
-        reset}."""
+        already waiting there) and shows in its history.
+
+        Returns {status, node_id, reset, process_time}. ``status`` is "reset" when the device
+        confirmed the reset; ``process_time`` is then how many seconds it needs until it can be
+        reached again (0: it named none). "not_confirmed": the reset was sent, but the device did
+        not confirm it, also because ``timeout`` ended the wait for its answer, so it may have
+        been reset or not (some devices restart without confirming; ``process_time`` is null). The
+        next operation on the device waits for its process time (5 s when it named none, 60 s at
+        most), which counts toward that operation's ``timeout``. After "not_confirmed"
+        check the device, e.g. with connection_read_device_info; what it may have lost counts as
+        not loaded then too. A device that refuses the reset gives an error with the reason; it
+        was not reset, and nothing counts as lost."""
         _ensure_connected()
         device = _device(node_id, device_address)
         if not device.individual_address:
@@ -1471,22 +1500,29 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         erase_code = _ERASE_CODES[reset]
         generation = ctx.api.project.generation
         # Queued, the editor records the reset itself.
-        if (
-            run_queued_action(
-                ctx, device.node_id, "reset", timeout, erase_code=erase_code
-            )
-            is None
-        ):
+        item = run_queued_action(
+            ctx, device.node_id, "reset", timeout, erase_code=erase_code
+        )
+        if item is not None:
+            result: MasterResetResult = item.result
+        else:
             future = ctx.run_locked(
                 lambda: service.master_reset_device(device, erase_code)
             )
             if future is None:
                 raise _not_started("the reset")
-            _await(future, timeout, "the reset")
+            result = _await(future, timeout, "the reset")
 
             def record() -> None:
                 if ctx.api.project.generation == generation:
-                    ctx.api.project.record_master_reset(device, erase_code)
+                    ctx.api.project.record_master_reset(
+                        device, erase_code, confirmed=result.confirmed
+                    )
 
             ctx.run_locked(record)
-        return {"status": "reset", "node_id": device.node_id, "reset": reset}
+        return {
+            "status": "reset" if result.confirmed else "not_confirmed",
+            "node_id": device.node_id,
+            "reset": reset,
+            "process_time": result.process_time,
+        }

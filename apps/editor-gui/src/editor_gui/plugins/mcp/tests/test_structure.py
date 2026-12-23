@@ -23,6 +23,8 @@ from xknxeditor.dali.model import (
     Template,
     TemplateCommand,
 )
+from xknxeditor.download.errors import MasterResetRefused
+from xknxeditor.download.master_reset import MasterResetResult
 
 from .test_server import _FIXTURE, _build, _build_ctx, _data
 
@@ -223,8 +225,9 @@ async def test_restart_and_master_reset_go_to_the_connection(
         monkeypatch.setattr(
             service,
             "master_reset_device",
-            lambda device, code: calls.append(("reset", code)) or _done(),
+            lambda device, code: calls.append(("reset", code)) or outcome[0],
         )
+        outcome = [_done(MasterResetResult(confirmed=True, process_time=3))]
         recorded: list[int] = []
         monkeypatch.setattr(
             ctx.api.project,
@@ -249,6 +252,41 @@ async def test_restart_and_master_reset_go_to_the_connection(
         assert calls == [("restart", node_id), ("reset", 5), ("reset", 2)]
         # Only a factory reset gives a secure device its certificate key back.
         assert recorded == [node_id]
+
+        # Not one the device did not confirm, or refused.
+        async def factory_reset() -> Any:
+            return await _data(
+                client,
+                "connection_master_reset_device",
+                node_id=node_id,
+                reset="FACTORY_RESET",
+            )
+
+        assert await factory_reset() == {
+            "status": "reset",
+            "node_id": node_id,
+            "reset": "FACTORY_RESET",
+            "process_time": 3,
+        }
+        assert recorded == [node_id, node_id]
+        outcome[0] = _done(MasterResetResult(confirmed=False))
+        assert await factory_reset() == {
+            "status": "not_confirmed",
+            "node_id": node_id,
+            "reset": "FACTORY_RESET",
+            "process_time": None,
+        }
+        refused: Future[Any] = Future()
+        refused.set_exception(MasterResetRefused(2, 0, 2))
+        outcome[0] = refused
+        await _error(
+            client,
+            "connection_master_reset_device",
+            "refused master reset .*unsupported erase code",
+            node_id=node_id,
+            reset="FACTORY_RESET",
+        )
+        assert recorded == [node_id, node_id]
 
 
 class _Commissioner:
@@ -727,6 +765,8 @@ async def test_restart_reset_and_dali_run_in_the_operations_queue(
             item.result = asyncio.run(options["op"](commissioner))
         elif kind == "siemens_dca":
             item.result = 4
+        elif kind == "reset":
+            item.result = MasterResetResult(confirmed=False)
         item.state = outcome["state"]
         item.message = outcome["message"]
         assert item.ended is not None
@@ -737,12 +777,13 @@ async def test_restart_reset_and_dali_run_in_the_operations_queue(
     async with Client(mcp) as client:
         restarted = await _data(client, "connection_restart_device", node_id=7)
         assert restarted == {"status": "restarted", "node_id": 7}
-        await _data(
+        reset = await _data(
             client,
             "connection_master_reset_device",
             node_id=7,
             reset="FACTORY_RESET",
         )
+        assert reset["status"] == "not_confirmed"
         scan = await _data(client, "connection_dali_scan", node_id=7)
         assert scan["firmware"] == "1.2.3"
         await _data(client, "connection_dali_identify", node_id=7, action="on")

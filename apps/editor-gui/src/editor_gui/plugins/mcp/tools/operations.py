@@ -56,6 +56,7 @@ def item_dict(item: QueueItem, connection: ConnectionService) -> dict[str, Any]:
         "state_text": state_text(item, progress.connecting),
         "origin": item.origin,
         "message": item.message,
+        "unconfirmed": item.unconfirmed,
         "details": [
             {"section": title, "rows": [_row(k, v) for k, v in rows]}
             for title, rows in item.details
@@ -151,7 +152,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         (left out with history=false). Each entry: {node_id, device_address, name, operation (e.g.
         "Download (Parameters)"), state (waiting, running, finished, canceled, failed),
         state_text (e.g. "Connecting" while a running one waits for the connection opened for
-        it through the backbone's Bus Connection), origin ("MCP" when an MCP client started it), message (the error), details
+        it through the backbone's Bus Connection), origin ("MCP" when an MCP client started it), message (the error, or
+        the note of an unconfirmed one), unconfirmed (true for a finished master reset the device
+        did not confirm: it may have been reset or not), details
         (the result sections of a device info: [{section, rows: [{label, value, tone?}]}], tone
         "ok" or "differs" where the value is compared with the project), connection, started_at, ended_at,
         canceled_by_user, awaiting_overwrite_answer (a download asks whether to overwrite the

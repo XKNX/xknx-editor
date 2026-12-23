@@ -2,11 +2,21 @@
 
 from __future__ import annotations
 
-from xknx.exceptions import ManagementConnectionTimeout
+from xknx.exceptions import ManagementConnectionError, ManagementConnectionTimeout
 
 
 class ManagementAckTimeout(ManagementConnectionTimeout):
     """Transport ACK retries were exhausted and the connection was closed."""
+
+
+class ConnectionNotTaken(ManagementAckTimeout):
+    """No device on the bus took the connection (a negative L_Data.con of its T_Connect), so
+    nothing was sent over it."""
+
+
+class FrameNotSent(ManagementConnectionError):
+    """The interface confirmed no transmission of a frame, so the device did not get it, as far
+    as the interface can tell."""
 
 
 class DownloadError(Exception):
@@ -15,6 +25,27 @@ class DownloadError(Exception):
 
 class LoadStateError(DownloadError):
     """A Load State Machine did not reach the expected state."""
+
+
+# A_Restart_Response error codes (KNX 3/5/2 section 3.7.1.2.3.1, Table 5).
+_MASTER_RESET_ERRORS = {
+    1: "access denied",
+    2: "unsupported erase code",
+    3: "invalid channel number",
+}
+
+
+class MasterResetRefused(LoadStateError):
+    """The device answered a Master Reset with an error code: it was not reset."""
+
+    def __init__(self, erase_code: int, channel_number: int, error_code: int) -> None:
+        reason = _MASTER_RESET_ERRORS.get(error_code)
+        super().__init__(
+            f"device refused master reset (erase code {erase_code}, channel "
+            f"{channel_number}): error code {error_code:#04x}"
+            + (f" ({reason})" if reason else "")
+        )
+        self.error_code = error_code
 
 
 class LoadStateMachineInError(LoadStateError):

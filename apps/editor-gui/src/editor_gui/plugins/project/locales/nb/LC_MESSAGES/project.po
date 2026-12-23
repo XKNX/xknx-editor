@@ -5497,3 +5497,18 @@ msgstr "Endringen ble ikke lagret: det var ikke mulig å skrive til prosjektfile
 
 msgid "The project file {path} is write-protected, so changes cannot be saved. To edit the project, save it somewhere else with {save_as}."
 msgstr "Prosjektfilen {path} er skrivebeskyttet, så endringer kan ikke lagres. Lagre prosjektet et annet sted med {save_as} for å redigere det."
+
+msgid "The reset was sent, but the device did not confirm it. Some devices restart without confirming a reset, so check the device."
+msgstr "Tilbakestillingen ble sendt, men enheten bekreftet den ikke. Noen enheter starter på nytt uten å bekrefte en tilbakestilling, så kontroller enheten."
+
+msgid "The device refused the reset (error code {code})."
+msgstr "Enheten avviste tilbakestillingen (feilkode {code})."
+
+msgid "The device refused the reset: access denied."
+msgstr "Enheten avviste tilbakestillingen: ingen tilgang."
+
+msgid "The device refused the reset: it does not support this reset type."
+msgstr "Enheten avviste tilbakestillingen: den støtter ikke denne tilbakestillingstypen."
+
+msgid "Not confirmed"
+msgstr "Ikke bekreftet"
