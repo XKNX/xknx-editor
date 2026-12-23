@@ -397,6 +397,26 @@ msgstr "A projekt rendben megnyílt, és minden megvan, ami a munkához kell. Az
 msgid "This project came from a file with a few extra details this editor does not use. The export leaves these out:"
 msgstr "Ez a projekt olyan fájlból származik, amely néhány olyan további adatot tartalmaz, amelyet ez a szerkesztő nem használ. Az exportálás ezeket kihagyja:"
 
+msgid "Not Everything Was Imported"
+msgstr "Nem minden lett importálva"
+
+msgid "The project is open, but parts of the original file are missing:"
+msgstr "A projekt meg van nyitva, de az eredeti fájl egyes részei hiányoznak:"
+
+msgid "This project was imported without some parts of the original file. They can be missing in this export too:"
+msgstr "Ez a projekt az eredeti fájl egyes részei nélkül lett importálva. Ezek ebből az exportból is hiányozhatnak:"
+
+msgid "The original file has project format {version}, which was too new for this editor. Some of its data can be missing. If your ETS can export the project in format {supported}, import that file instead."
+msgstr "Az eredeti fájl projektformátuma {version}, amely túl új volt ennek a szerkesztőnek. Egyes adatai hiányozhatnak. Ha az ETS a projektet {supported} formátumban is tudja exportálni, inkább azt a fájlt importálja."
+
+msgid "The product data in the original file has format {version} and could not be read. Devices whose products are not in the catalog cannot be edited. Import the .knxprod files of these products and open the project again."
+msgstr "Az eredeti fájl termékadatainak formátuma {version}, ezért nem lehetett beolvasni őket. Azok a készülékek, amelyek termékei nincsenek a katalógusban, nem szerkeszthetők. Importálja e termékek .knxprod fájljait, majd nyissa meg újra a projektet."
+
+msgid "{count} more installation of the original file was not imported ({files}). Its devices and group addresses are missing here and in every export. Keep the original file."
+msgid_plural "{count} more installations of the original file were not imported ({files}). Their devices and group addresses are missing here and in every export. Keep the original file."
+msgstr[0] "Az eredeti fájl {count} további telepítése nem lett importálva ({files}). Ennek készülékei és csoportcímei itt és minden exportból hiányoznak. Őrizze meg az eredeti fájlt."
+msgstr[1] "Az eredeti fájl {count} további telepítése nem lett importálva ({files}). Ezek készülékei és csoportcímei itt és minden exportból hiányoznak. Őrizze meg az eredeti fájlt."
+
 msgid "{count} device(s) had no place in the original file, so they were left out."
 msgstr "Az eredeti fájlban ennyi készüléknek nem volt helye, ezért kimaradtak: {count}"
 

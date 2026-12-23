@@ -251,8 +251,7 @@ def _security_table(proj: ProjectService, node_id: int) -> tuple[int, int]:
     return len(security.keys), len(security.senders)
 
 
-@pytest.fixture
-def full_receiver(
+def _full_receiver(
     proj: ProjectService, monkeypatch: pytest.MonkeyPatch
 ) -> tuple[int, int, int]:
     """A device whose table has room for one sender and holds one already, the group address
@@ -271,6 +270,13 @@ def full_receiver(
         device.app.program, "max_security_individual_address_entries", 1
     )
     return receiver, shared, _output(proj, first).db_id
+
+
+@pytest.fixture
+def full_receiver(
+    proj: ProjectService, monkeypatch: pytest.MonkeyPatch
+) -> tuple[int, int, int]:
+    return _full_receiver(proj, monkeypatch)
 
 
 def _refused_as_full(proj: ProjectService, step: Callable[[], object]) -> None:

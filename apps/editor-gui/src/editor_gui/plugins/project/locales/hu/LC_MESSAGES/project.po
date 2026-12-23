@@ -1617,6 +1617,12 @@ msgstr "A projektben nincsenek készüléktanúsítványok."
 msgid "The security tables of {device} cannot hold this link."
 msgstr "A készülék biztonsági táblái nem tudják befogadni ezt az összekapcsolást: {device}"
 
+msgid "The security tables of {device} have no room for this change."
+msgstr "A készülék biztonsági tábláiban nincs hely ehhez a módosításhoz: {device}"
+
+msgid "The copy “{device}” needs larger security tables than its application allows."
+msgstr "A másolatnak nagyobb biztonsági táblákra van szüksége, mint amit az alkalmazása megenged: „{device}”"
+
 msgid "Point-to-Point and Broadcast"
 msgstr "Pont-pont és üzenetszórás"
 

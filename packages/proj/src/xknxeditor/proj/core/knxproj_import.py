@@ -55,11 +55,16 @@ from xknxproject.models.models import (
 from xknxproject.xml import XMLParser
 from xknxproject.zip.extractor import extract
 
+from xknxeditor.namespaces import VersionError, detect_version
 from xknxeditor.proj.core.addressing import GroupAddressStyle
 from xknxeditor.proj.core.import_notes import (
     DROPPED_DUPLICATE_LINES,
     MULTI_SEGMENT,
     MULTIPLE_INSTALLATIONS,
+    NEWER_PRODUCT_SCHEMA,
+    NEWER_PROJECT_SCHEMA,
+    NEWEST_SCHEMA,
+    SKIPPED_INSTALLATIONS,
     UNASSIGNED_DEVICES,
     ImportLoss,
     dumps,
@@ -489,8 +494,10 @@ ModuleArgsMap = dict[str, ModuleArgs]
 
 
 class _ProjectContents(Protocol):
-    """The slice of xknxproject's ``KNXProjContents`` that ``_read_device_extras`` needs."""
+    """The slice of xknxproject's ``KNXProjContents`` the raw-XML readers need."""
 
+    # The archive itself: the master data and the manufacturer folders, never encrypted.
+    root: zipfile.ZipFile
     # The project folder (in the root archive, or the root of a protected project's archive).
     project_path: Traversable
 
@@ -763,6 +770,10 @@ def _parse(
         # re-emit module-based devices on export, so read both from the raw installation XML while the
         # archive is still open.
         extras = _read_device_extras(contents)
+        # What is missing comes before the details.
+        extras.losses[:0] = _best_effort(
+            "missing data", lambda: _detect_missing_data(contents), []
+        )
         _populate_project_metadata(contents, extras)
         extras.project_files = _best_effort(
             "project files", lambda: _capture_project_files(contents), None
@@ -1176,6 +1187,61 @@ def _detect_import_losses(root: ET.Element, extras: _RawExtras) -> list[ImportLo
     return losses
 
 
+# The XML files of an archive the catalog reads a manufacturer's products from.
+_PRODUCT_XML = re.compile(r"M-[^/]+/(Hardware|Catalog|M-[^/]+_A-[^/]+)\.xml")
+
+
+def _newer_schema(stream: IO[bytes]) -> int | None:
+    """The project schema of the XML document ``stream`` when it is newer than the editor knows,
+    else None. Reads only the start of the document."""
+    with stream:
+        try:
+            schema = int(detect_version(stream.read(2000)))
+        except VersionError:
+            return None
+    return schema if schema > NEWEST_SCHEMA else None
+
+
+def _detect_missing_data(contents: _ProjectContents) -> list[ImportLoss]:
+    """Whole parts of the archive the import cannot read: a project or product data in a newer
+    schema than the editor knows, and further installations in files of their own."""
+    losses: list[ImportLoss] = []
+    root = contents.root
+    master = _newer_schema(root.open("knx_master.xml"))
+    project = max(master or 0, _newer_schema(contents.open_project_0()) or 0)
+    if project:
+        losses.append(ImportLoss(NEWER_PROJECT_SCHEMA, 1, detail=str(project)))
+
+    names = [name for name in root.namelist() if _PRODUCT_XML.fullmatch(name)]
+    schemas = [schema for name in names if (schema := _newer_schema(root.open(name)))]
+    if names and master:
+        # The catalog reads the master data with the products. One file it cannot read is enough
+        # for it to take none of them.
+        schemas.append(master)
+    if schemas:
+        losses.append(
+            ImportLoss(NEWER_PRODUCT_SCHEMA, len(schemas), detail=str(max(schemas)))
+        )
+
+    installations = sorted(
+        (
+            file.name
+            for file in contents.project_path.iterdir()
+            if _INSTALLATION_FILE.fullmatch(file.name) and file.name.lower() != "0.xml"
+        ),
+        key=lambda name: int(name.split(".")[0]),
+    )
+    if installations:
+        losses.append(
+            ImportLoss(
+                SKIPPED_INSTALLATIONS,
+                len(installations),
+                detail=", ".join(installations),
+            )
+        )
+    return losses
+
+
 # The element of a building part: ``BuildingPart`` up to project/13 (before ETS 5.6).
 _SPACE_ELEMENTS = frozenset({"Space", "BuildingPart"})
 
@@ -1586,8 +1652,10 @@ def _binary_payload(
     return b""  # a RefId-only entry (content borrowed from the application program) has no file
 
 
+# The files of the installations in the project folder; only ``0.xml`` is read.
+_INSTALLATION_FILE = re.compile(r"(?i)\d+\.xml")
 # Project folder files the export writes itself.
-_GENERATED_PROJECT_FILE = re.compile(r"(?i)(project|\d+)\.xml")
+_GENERATED_PROJECT_FILE = re.compile(rf"{_INSTALLATION_FILE.pattern}|project\.xml")
 
 
 def _project_folder_files(folder: Traversable, prefix: str = "") -> Iterator[str]:

@@ -1709,6 +1709,12 @@ msgstr "Das Projekt hat keine Gerätezertifikate."
 msgid "The security tables of {device} cannot hold this link."
 msgstr "Die Sicherheitstabellen von {device} fassen diese Verbindung nicht."
 
+msgid "The security tables of {device} have no room for this change."
+msgstr "Die Sicherheitstabellen von {device} haben für diese Änderung keinen Platz."
+
+msgid "The copy “{device}” needs larger security tables than its application allows."
+msgstr "Die Kopie „{device}“ braucht größere Sicherheitstabellen, als ihre Applikation erlaubt."
+
 msgid "Point-to-Point and Broadcast"
 msgstr "Punkt-zu-Punkt und Broadcast"
 

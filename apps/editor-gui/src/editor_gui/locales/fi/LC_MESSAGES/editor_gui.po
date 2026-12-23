@@ -367,6 +367,26 @@ msgstr "Projektisi avautui ongelmitta, ja kaikki työskentelyyn tarvittava on t�
 msgid "This project came from a file with a few extra details this editor does not use. The export leaves these out:"
 msgstr "Tämä projekti on peräisin tiedostosta, jossa on muutama lisätieto, jota tämä editori ei käytä. Vienti jättää ne pois:"
 
+msgid "Not Everything Was Imported"
+msgstr "Kaikkea ei tuotu"
+
+msgid "The project is open, but parts of the original file are missing:"
+msgstr "Projekti on avattu, mutta osia alkuperäisestä tiedostosta puuttuu:"
+
+msgid "This project was imported without some parts of the original file. They can be missing in this export too:"
+msgstr "Tämä projekti tuotiin ilman joitakin alkuperäisen tiedoston osia. Ne voivat puuttua myös tästä viennistä:"
+
+msgid "The original file has project format {version}, which was too new for this editor. Some of its data can be missing. If your ETS can export the project in format {supported}, import that file instead."
+msgstr "Alkuperäisen tiedoston projektimuoto on {version}, joka oli liian uusi tälle editorille. Osa sen tiedoista voi puuttua. Jos ETS-ohjelmasi voi viedä projektin muodossa {supported}, tuo sen sijaan se tiedosto."
+
+msgid "The product data in the original file has format {version} and could not be read. Devices whose products are not in the catalog cannot be edited. Import the .knxprod files of these products and open the project again."
+msgstr "Alkuperäisen tiedoston tuotetietojen muoto on {version}, eikä niitä voitu lukea. Laitteita, joiden tuotteet eivät ole luettelossa, ei voi muokata. Tuo näiden tuotteiden .knxprod-tiedostot ja avaa projekti uudelleen."
+
+msgid "{count} more installation of the original file was not imported ({files}). Its devices and group addresses are missing here and in every export. Keep the original file."
+msgid_plural "{count} more installations of the original file were not imported ({files}). Their devices and group addresses are missing here and in every export. Keep the original file."
+msgstr[0] "{count} muu alkuperäisen tiedoston asennus jäi tuomatta ({files}). Sen laitteet ja ryhmäosoitteet puuttuvat täältä ja jokaisesta viennistä. Säilytä alkuperäinen tiedosto."
+msgstr[1] "{count} muuta alkuperäisen tiedoston asennusta jäi tuomatta ({files}). Niiden laitteet ja ryhmäosoitteet puuttuvat täältä ja jokaisesta viennistä. Säilytä alkuperäinen tiedosto."
+
 msgid "For example: {examples}"
 msgstr "Esimerkiksi: {examples}"
 

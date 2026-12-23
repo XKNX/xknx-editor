@@ -1728,6 +1728,12 @@ msgstr "Projede cihaz sertifikası yok."
 msgid "The security tables of {device} cannot hold this link."
 msgstr "{device} cihazının güvenlik tabloları bu bağlantıyı alamıyor."
 
+msgid "The security tables of {device} have no room for this change."
+msgstr "{device} cihazının güvenlik tablolarında bu değişiklik için yer yok."
+
+msgid "The copy “{device}” needs larger security tables than its application allows."
+msgstr "“{device}” kopyası, uygulamasının izin verdiğinden daha büyük güvenlik tablolarına ihtiyaç duyuyor."
+
 msgid "Point-to-Point and Broadcast"
 msgstr "Noktadan Noktaya ve Yayın"
 

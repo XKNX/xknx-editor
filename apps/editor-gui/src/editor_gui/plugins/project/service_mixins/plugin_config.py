@@ -12,6 +12,7 @@ from editor_gui.device import (
     device_label,
 )
 from editor_gui.plugins.project.service_mixins._declared import Declared
+from editor_gui.plugins.project.service_mixins.security_rules import SENDING_FLAGS
 from editor_gui.plugins.project.strings import S
 from xknxeditor.proj.core.dpt import normalize_datapoint_type
 from xknxeditor.proj.core.identity import qualified_com_object_ref
@@ -581,7 +582,14 @@ class PluginConfigMixin(Declared):
             + (label or S.HISTORY_EV_STORE_PLUGIN_DATA.format(name=provider.id)),
             label_as=label_as,
         )
-        if self._step_blocked(step):
+        # Its group objects may send with other flags, which takes a place in the security tables
+        # of the devices that hear them.
+        sends = any(
+            fields.get(flag)
+            for fields in (object_changes or {}).values()
+            for flag in SENDING_FLAGS
+        )
+        if self._step_blocked(step) or (sends and self._tables_full(step)):
             return []
         step()
         self._refresh_device(current.node_id)

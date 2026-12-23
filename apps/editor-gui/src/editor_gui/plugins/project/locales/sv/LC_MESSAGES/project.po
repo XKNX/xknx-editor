@@ -1728,6 +1728,12 @@ msgstr "Projektet har inga apparatcertifikat."
 msgid "The security tables of {device} cannot hold this link."
 msgstr "Säkerhetstabellerna i {device} rymmer inte den här kopplingen."
 
+msgid "The security tables of {device} have no room for this change."
+msgstr "Säkerhetstabellerna i {device} har inte plats för den här ändringen."
+
+msgid "The copy “{device}” needs larger security tables than its application allows."
+msgstr "Kopian ”{device}” behöver större säkerhetstabeller än vad dess applikation tillåter."
+
 msgid "Point-to-Point and Broadcast"
 msgstr "Punkt-till-punkt och broadcast"
 

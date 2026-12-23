@@ -106,6 +106,19 @@ def test_joint_devices_filters_by_app_and_includes_primary():
     assert {d.node_id for d in joint} == {1, 2}  # OTHER app ignored
 
 
+def test_joint_devices_start_with_the_shown_one():
+    # The history names a step after the first device it changes.
+    a, b, c = (_device(n, "APP", {"p": "0"}) for n in (1, 2, 3))
+    for selected, shown, order in (
+        ({1, 2, 3}, a, [1, 2, 3]),
+        ({1, 2, 3}, b, [2, 1, 3]),
+        ({1, 2, 3}, c, [3, 1, 2]),
+        ({1, 2}, c, [3, 1, 2]),
+    ):
+        joint = _panel([a, b, c], selected)._joint_devices(shown)
+        assert [d.node_id for d in joint] == order
+
+
 def test_joint_devices_single_selection_is_primary_only():
     a = _device(1, "APP", {"p": "0"})
     panel = _panel([a], {1})

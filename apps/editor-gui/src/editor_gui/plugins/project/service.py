@@ -23,7 +23,7 @@ from collections.abc import (
     Iterator,
     Mapping,
 )
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, cast
 
@@ -42,6 +42,7 @@ from editor_gui.device import (
     flag_letter,
     priority_text,
 )
+from editor_gui.device_channels import find_parameter
 from editor_gui.device_info import device_app_version_text
 from editor_gui.device_plugins import ConfigurationApp, configuration_apps
 from editor_gui.device_snapshot import (
@@ -52,6 +53,7 @@ from editor_gui.device_snapshot import (
     snapshot_state,
 )
 from editor_gui.dpt import dpt_from_token
+from editor_gui.parameter_search import value_display
 from editor_gui.plugin_providers import fixed_priority, native_blob_names
 from editor_gui.plugins.connection.strings import S as CONNECTION_S
 from editor_gui.plugins.project.code_page import code_page_text
@@ -156,6 +158,9 @@ from editor_gui.plugins.project.service_mixins.security import (
     FACTORY_RESET as FACTORY_RESET,
 )
 from editor_gui.plugins.project.service_mixins.security import SecurityMixin
+from editor_gui.plugins.project.service_mixins.security import (
+    SecurityTablesFull as SecurityTablesFull,
+)
 from editor_gui.plugins.project.service_mixins.security_rules import (
     IpSecureInterface as IpSecureInterface,
 )
@@ -165,6 +170,7 @@ from editor_gui.plugins.project.service_mixins.security_rules import (
 from editor_gui.plugins.project.service_mixins.security_rules import (
     _int_or,
     _ProductSecurity,
+    flags_let_send,
 )
 from editor_gui.plugins.project.service_mixins.security_rules import (
     ip_secure_users as ip_secure_users,
@@ -258,6 +264,7 @@ if TYPE_CHECKING:
     from xknxeditor.catalog import ProductSummary
     from xknxeditor.dali.report import DiagnosticReport
     from xknxeditor.prod.parser_v2.calculation import ChangeSet
+    from xknxeditor.prod.parser_v2.ui import UiNode
     from xknxeditor.proj.core.service import (
         AdditionalAddressInfo,
         ForcedSecurity,
@@ -725,6 +732,22 @@ def _object_history_target(device: Device, co: ComObject) -> str:
     )
 
 
+def _parameter_as_shown(
+    device: Device, ref_id: str, value: str, ui: "list[UiNode]"
+) -> tuple[str, str]:
+    """A parameter and its value as the history names them, from the parameter view ``ui``:
+    "1.1.5 Dimmer: Channel 1 > Function" and the text of the option. A parameter without a text
+    there has its name in the application."""
+    param, pages = find_parameter(ui, ref_id) or (None, ())
+    name = param.label if param is not None else ""
+    if not name.strip() and (dyn := device.dynamic_ui) is not None:
+        name = dyn.indexer.parameter_name(dyn.local_ref_id(ref_id)) or ref_id
+    text = f"{device_label(device)}: {' > '.join((*pages, name))}"
+    shown = value if param is None else value_display(param, value)
+    # On one line: a label can have line breaks.
+    return " ".join(text.split()), shown
+
+
 def _dpt_text(token: str) -> str:
     """A datapoint type as the history shows it: ``5.001``, a main type alone as ``5``."""
     code = dpt_from_token(token).code
@@ -789,14 +812,12 @@ _HISTORY_LABELS: dict[str, Callable[[dict[str, Any]], str]] = {
         name=_quoted(d, "filename")
     ),
     "SetParameter": lambda d: S.HISTORY_EV_SET_PARAMETER.format(
-        ref=d.get("ref_id", ""), value=_quoted(d, "value")
+        ref=d.get("target") or d.get("ref_id", ""),
+        value=_quoted(d, "detail" if d.get("detail") else "value"),
     ),
     "CreateArea": lambda d: S.HISTORY_EV_CREATE_AREA.format(address=d.get("address")),
     "CreateLine": lambda d: S.HISTORY_EV_CREATE_LINE.format(address=d.get("address")),
     "CreateSegment": lambda d: S.HISTORY_EV_ADD_SEGMENT,
-    "CreateGroupAddress": lambda d: S.HISTORY_EV_CREATE_GA.format(
-        address=d.get("address")
-    ),
     "ImportGroupAddresses": lambda d: str(d.get("label") or S.HISTORY_EV_IMPORT_GAS),
     "LinkComObject": _named("HISTORY_EV_LINK", "HISTORY_EV_LINK_OF", second=True),
     "UnlinkComObject": _named("HISTORY_EV_UNLINK", "HISTORY_EV_UNLINK_OF", second=True),
@@ -957,13 +978,18 @@ _HISTORY_LABELS: dict[str, Callable[[dict[str, Any]], str]] = {
 }
 
 
-def _history_label(event_type: str, data: dict[str, Any]) -> str:
+def _history_label(
+    event_type: str,
+    data: dict[str, Any],
+    style: GroupAddressStyle = GroupAddressStyle.THREE_LEVEL,
+) -> str:
+    """The text of a step in the history, a new group address in the notation ``style``."""
     if event_type == "Composite":
         # A step named as one event, worded when shown (see CompositeEvent.label_as).
         label_as = cast("dict[str, Any] | None", data.get("label_as"))
         if label_as and label_as.get("type"):
             return _history_label(
-                str(label_as["type"]), dict(label_as.get("data") or {})
+                str(label_as["type"]), dict(label_as.get("data") or {}), style
             )
         if data.get("label"):
             return str(data["label"])
@@ -971,8 +997,12 @@ def _history_label(event_type: str, data: dict[str, Any]) -> str:
         # it by its first sub-event (the SetParameter) so the history reads naturally.
         for sub in data.get("events", []):
             if sub.get("data"):
-                return _history_label(str(sub.get("type", "")), sub["data"])
+                return _history_label(str(sub.get("type", "")), sub["data"], style)
         return S.HISTORY_EV_CHANGE
+    if event_type == "CreateGroupAddress":
+        return S.HISTORY_EV_CREATE_GA.format(
+            address=format_ga(int(data.get("address", 0)), style)
+        )
     label = _HISTORY_LABELS.get(event_type)
     if label is not None:
         return label(data)
@@ -1143,6 +1173,8 @@ class ProjectService(
             Callable[[bytes, Collection[int]], str | None] | None
         ) = None
         self._refused: Callable[[str], None] | None = None
+        # Whether the edits made now are checked together at their end (see whole_copy).
+        self._tables_checked_later = False
         self._svc = _ProjectService()
         # The main and middle groups made for a new group address are named in the UI language.
         self._svc.range_names = lambda: RangeNames(
@@ -4151,6 +4183,9 @@ class ProjectService(
             if self._co_reconcile_enabled
             else set[str]()
         )
+        # Read before the edit: a channel that gets another function is not shown until its group
+        # objects are stored.
+        ui = device.get_ui() if label is None else None
         if mode == "raw":
             changes: ChangeSet = {
                 ref_id: (device.get_param_value(ref_id), value)
@@ -4179,7 +4214,7 @@ class ProjectService(
                 )
                 if message:
                     raise NativeConfirmationRequired(message)
-            self._persist_param_changes(device, changes, old_active, label=label)
+            self._persist_param_changes(device, changes, old_active, label=label, ui=ui)
         except Exception:
             device.apply_param_values({ref: old for ref, (old, _) in changes.items()})
             self._refresh_device(device.node_id)
@@ -4298,11 +4333,19 @@ class ProjectService(
         label: str | None = None,
         binary_data: dict[str, bytes] | None = None,
         sync_navigation: bool = True,
+        ui: "list[UiNode] | None" = None,
     ) -> None:
+        """Store ``changes`` as one undo step. Without a ``label`` the history names the first
+        parameter as ``ui`` shows it (the parameter view before the edit, else the one now)."""
         device.last_lost_links = []
         values = [(ref, new) for ref, (_, new) in changes.items() if new is not None]
         if self._pid is None or (not values and not binary_data) or device.app is None:
             return
+        shown_as = None
+        if label is None and values:
+            shown_as = _parameter_as_shown(
+                device, *values[0], device.get_ui() if ui is None else ui
+            )
         binary_data = self._synced_binary_data(
             device, dict(values), binary_data, sync_navigation=sync_navigation
         )
@@ -4322,6 +4365,7 @@ class ProjectService(
             module_instances=new_instances,
             removed_module_instances=ended_instances,
             binary_data=binary_data,
+            shown_as=shown_as,
         )
         # A group object that goes takes its links with it, also from the tables of others.
         if target is not None and (reason := self._step_conflict(step)):
@@ -4462,13 +4506,15 @@ class ProjectService(
         """Set a parameter on every device running the same application (multi-fill).
 
         Same-application devices share parameter ref-ids (they come from the one application
-        program), so the same ``param_id`` applies. Returns how many devices were changed."""
+        program), so the same ``param_id`` applies. ``device`` comes first, because the history
+        names the step after the first change. Returns how many devices were changed."""
         if self._pid is None:
             return 0
         app_id = getattr(device.app, "id", None)
         targets = [
             d.node_id for d in self.devices if getattr(d.app, "id", None) == app_id
         ]
+        targets.sort(key=lambda node_id: node_id != device.node_id)
         return self.set_param_on_selected(targets, param_id, value)
 
     def set_param_on_selected(
@@ -4590,7 +4636,8 @@ class ProjectService(
         :meth:`_segment_for_copy` says, with the device number ``address``, else the next free
         one; with ``unassigned`` on no line. ``require_additional_addresses``: see :meth:`add_device`. Raises ``MediumError``
         when the device may not go there, ``IndividualAddressInUseError`` for a taken
-        ``address``. Returns the new device node ids."""
+        ``address``. Refused, with nothing changed, when the security tables of a device have
+        no room for the links. Returns the new device node ids."""
         if self._pid is None:
             return []
         row = next((r for r in self._svc.devices(self._pid) if r.id == node_id), None)
@@ -4673,14 +4720,20 @@ class ProjectService(
         def copies() -> list[int]:
             # All or nothing when a device being programmed can end it in the middle.
             atomic = self.programming_conflict(None) is not None
-            with self.one_undo_step(atomic=atomic):
+            # Without links it takes no place in a security table.
+            checked = self.whole_copy() if source_links else contextlib.nullcontext()
+            with checked, self.one_undo_step(atomic=atomic):
                 made = [
                     copy(" (copy)" if count <= 1 else f" (copy {i + 1})")
                     for i in range(max(1, count))
                 ]
             return [new_id for new_id in made if new_id is not None]
 
-        created = self._checked_steps(copies, [])
+        try:
+            created = self._checked_steps(copies, [])
+        except SecurityTablesFull as exc:
+            self._refuse_edit(str(exc))
+            return []
         self._log.info("device cloned", source=node_id, copies=len(created))
         return created
 
@@ -4765,7 +4818,8 @@ class ProjectService(
         values, the flags of its group objects (see :meth:`apply_object_settings`) and its
         links, as one undo step. Returns
         (ok, params_changed, links_mapped); ``ok`` is False when the target's application differs,
-        or when a device being programmed does not allow it. ``refused`` gets the names of the
+        when a device being programmed does not allow it, or when the security tables of a device
+        have no room for it; nothing is changed then. ``refused`` gets the names of the
         group objects that do not take all of their flags.
         The links of a configuration copied in another project are left out: their ids are other
         group addresses here."""
@@ -4781,7 +4835,8 @@ class ProjectService(
         def paste() -> tuple[bool, int, int]:
             # All or nothing when a device being programmed can end it in the middle.
             atomic = self.programming_conflict(None) is not None
-            with self.one_undo_step(atomic=atomic):
+            # Its flags can let objects send that are linked already.
+            with self.whole_copy(), self.one_undo_step(atomic=atomic):
                 params_changed = (
                     self._apply_params(node_id, clip.params) if include_params else 0
                 )
@@ -4825,7 +4880,13 @@ class ProjectService(
                         )
             return (True, params_changed, links_mapped)
 
-        done, params_changed, links_mapped = self._checked_steps(paste, (False, 0, 0))
+        try:
+            done, params_changed, links_mapped = self._checked_steps(
+                paste, (False, 0, 0)
+            )
+        except SecurityTablesFull as exc:
+            self._refuse_edit(str(exc))
+            return (False, 0, 0)
         if not done:
             return (False, 0, 0)
         if refused is not None:
@@ -5134,7 +5195,15 @@ class ProjectService(
             value,
             target=target,
         )
-        if self._step_blocked(step) or not step():
+        # Once it can send, the object takes a place in the tables of the devices that hear it.
+        starts_sending = not flags_let_send(co.flags) and flags_let_send(
+            replace(co.flags, **{flag_name: value})
+        )
+        if (
+            self._step_blocked(step)
+            or (starts_sending and self._tables_full(step))
+            or not step()
+        ):
             return
         # In place instead of a full rebuild (which would reset the Configure panel's tree/edit
         # state): reflect on the live com-object and push the com-object's full override set into the
@@ -5524,7 +5593,7 @@ class ProjectService(
             step = functools.partial(
                 self._svc.set_group_address_security, self._pid, ga_id, mode
             )
-            if self._step_blocked(step):
+            if self._step_blocked(step) or self._tables_full(step):
                 return
             step()
         self._bump(structural=False)
@@ -5556,7 +5625,7 @@ class ProjectService(
             step = functools.partial(
                 self._svc.set_group_range_security, self._pid, range_id, mode
             )
-            if self._step_blocked(step):
+            if self._step_blocked(step) or self._tables_full(step):
                 return
             step()
         self._bump(structural=False)
@@ -5729,7 +5798,7 @@ class ProjectService(
             label=S.HISTORY_EV_IMPORT_GAS_FROM.format(file=path.name),
             requires_security=self.com_object_requires_security,
         )
-        if reason := self._step_conflict(step):
+        if reason := self._step_conflict(step) or self._tables_full_reason(step):
             raise ValueError(reason)
         try:
             with self._native_group_edit():
@@ -6885,6 +6954,31 @@ class ProjectService(
             raise
 
     @contextlib.contextmanager
+    def whole_copy(self) -> Generator[None]:
+        """For copies made in many edits: either all of them or none. The security tables are
+        not checked for each edit inside but once all are made, when it is clear which group
+        addresses are secured. When a device has no room there, ``SecurityTablesFull`` names it.
+        On an exception the edits made inside are undone and the history is left as it was."""
+        if self._pid is None or self._tables_checked_later:
+            yield
+            return
+        pid = self._pid
+        with (
+            self._svc.keep_security_tables(pid),
+            self.rollback_on_error(group=True),
+        ):
+            before = self._svc.security_table_sizes(pid)
+            existing = {device.id for device in self._svc.devices(pid)}
+            self._tables_checked_later = True
+            try:
+                yield
+            finally:
+                self._tables_checked_later = False
+            # A device that is not commissioned securely has no copies that are.
+            if before and (reason := self._copies_full_reason(before, existing)):
+                raise SecurityTablesFull(reason)
+
+    @contextlib.contextmanager
     def one_undo_step(
         self,
         label: str | Callable[[], str] | None = None,
@@ -6933,14 +7027,15 @@ class ProjectService(
         """Paste Special: ``options.count`` copies of the elements ``ids`` of ``kind`` in
         ``target`` (see :mod:`.paste`), one undo step named after them; the ids of the copies.
         A group typed for new group addresses that does not exist yet is made first, an undo
-        step of its own. Raises ``PasteError`` when the paste cannot be made. Whatever ends it,
-        nothing is changed then."""
+        step of its own. Raises ``PasteError`` when the paste cannot be made and
+        ``SecurityTablesFull`` when the security tables of a device have no room for it.
+        Whatever ends it, nothing is changed then."""
         paster = self._paster()
         if paster is None or not ids:
             return []
 
         def paste() -> list[int]:
-            with self.rollback_on_error():
+            with self.whole_copy():
                 if options.group_addresses is GroupAddressCopy.CREATE_NEW:
                     with self.one_undo_step():
                         paster.target_range(options, create=True)
@@ -6977,7 +7072,8 @@ class ProjectService(
         "lost_lines", "lost_areas") when not everything can be created and ``accept_losses``
         is not set (nothing is changed then), ``CopyOptionsError`` for options that cannot be
         used, ``KeyError`` for an unknown element or target, ``MediumError`` when the medium
-        rules refuse a copy (nothing is changed then)."""
+        rules refuse a copy and ``SecurityTablesFull`` when the security tables of a device
+        have no room for it (nothing is changed then)."""
         paster = self._paster()
         if paster is None or not ids:
             return []
@@ -7000,7 +7096,7 @@ class ProjectService(
 
         def copy() -> list[int]:
             nonlocal created
-            with self.one_undo_step(label, atomic=True):
+            with self.whole_copy(), self.one_undo_step(label):
                 created = paster.copy_planned(plan)
             return created
 
@@ -7233,10 +7329,11 @@ class ProjectService(
         # stall) and can raise "database is locked" straight out of the frame.
         if self._pid is None:
             return []
+        style = self.group_address_style
         return [
             HistoryEntry(
                 id=entry.id,
-                display_text=_history_label(entry.event_type, entry.data),
+                display_text=_history_label(entry.event_type, entry.data, style),
                 reverted=entry.reverted,
                 timestamp=entry.timestamp,
             )

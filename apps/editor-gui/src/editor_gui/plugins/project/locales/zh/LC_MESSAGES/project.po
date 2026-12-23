@@ -1725,6 +1725,12 @@ msgstr "项目中没有设备证书。"
 msgid "The security tables of {device} cannot hold this link."
 msgstr "{device} 的安全表无法容纳此链接。"
 
+msgid "The security tables of {device} have no room for this change."
+msgstr "{device} 的安全表没有空间容纳此更改。"
+
+msgid "The copy “{device}” needs larger security tables than its application allows."
+msgstr "副本“{device}”需要的安全表大于其应用程序所允许的大小。"
+
 msgid "Point-to-Point and Broadcast"
 msgstr "点对点和广播"
 

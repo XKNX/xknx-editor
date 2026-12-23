@@ -367,6 +367,25 @@ msgstr "您的项目已正常打开，工作所需的一切都在这里。原始
 msgid "This project came from a file with a few extra details this editor does not use. The export leaves these out:"
 msgstr "此项目来自一个包含一些本编辑器不使用的额外细节的文件。导出时将省略这些内容："
 
+msgid "Not Everything Was Imported"
+msgstr "部分内容未导入"
+
+msgid "The project is open, but parts of the original file are missing:"
+msgstr "项目已打开，但缺少原始文件的部分内容："
+
+msgid "This project was imported without some parts of the original file. They can be missing in this export too:"
+msgstr "此项目导入时缺少原始文件的部分内容。此次导出中也可能缺少这些内容："
+
+msgid "The original file has project format {version}, which was too new for this editor. Some of its data can be missing. If your ETS can export the project in format {supported}, import that file instead."
+msgstr "原始文件的项目格式为 {version}，对本编辑器来说过新。部分数据可能缺失。如果您的 ETS 可以将项目导出为格式 {supported}，请改为导入该文件。"
+
+msgid "The product data in the original file has format {version} and could not be read. Devices whose products are not in the catalog cannot be edited. Import the .knxprod files of these products and open the project again."
+msgstr "原始文件中的产品数据格式为 {version}，无法读取。产品不在产品目录中的设备无法编辑。请导入这些产品的 .knxprod 文件，然后重新打开项目。"
+
+msgid "{count} more installation of the original file was not imported ({files}). Its devices and group addresses are missing here and in every export. Keep the original file."
+msgid_plural "{count} more installations of the original file were not imported ({files}). Their devices and group addresses are missing here and in every export. Keep the original file."
+msgstr[0] "原始文件中另有 {count} 个安装未导入（{files}）。其设备和组地址在此处以及所有导出中都会缺失。请保留原始文件。"
+
 msgid "For example: {examples}"
 msgstr "例如：{examples}"
 

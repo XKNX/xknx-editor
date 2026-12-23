@@ -397,6 +397,26 @@ msgstr "Verkefnið opnaðist án vandræða og allt sem þú þarft til að vinn
 msgid "This project came from a file with a few extra details this editor does not use. The export leaves these out:"
 msgstr "Þetta verkefni kom úr skrá með nokkrum viðbótaratriðum sem þessi ritill notar ekki. Útflutningurinn sleppir þeim:"
 
+msgid "Not Everything Was Imported"
+msgstr "Ekki var allt flutt inn"
+
+msgid "The project is open, but parts of the original file are missing:"
+msgstr "Verkefnið er opið en hluta af upprunalegu skránni vantar:"
+
+msgid "This project was imported without some parts of the original file. They can be missing in this export too:"
+msgstr "Þetta verkefni var flutt inn án sumra hluta upprunalegu skrárinnar. Þá getur einnig vantað í þennan útflutning:"
+
+msgid "The original file has project format {version}, which was too new for this editor. Some of its data can be missing. If your ETS can export the project in format {supported}, import that file instead."
+msgstr "Upprunalega skráin er með verkefnissnið {version}, sem var of nýtt fyrir þennan ritil. Sum gögn hennar getur vantað. Ef ETS hjá þér getur flutt verkefnið út með sniði {supported} skaltu flytja þá skrá inn í staðinn."
+
+msgid "The product data in the original file has format {version} and could not be read. Devices whose products are not in the catalog cannot be edited. Import the .knxprod files of these products and open the project again."
+msgstr "Vörugögnin í upprunalegu skránni eru með snið {version} og ekki var hægt að lesa þau. Ekki er hægt að breyta tækjum ef vörur þeirra eru ekki í vörulistanum. Flyttu inn .knxprod-skrár þessara vara og opnaðu verkefnið aftur."
+
+msgid "{count} more installation of the original file was not imported ({files}). Its devices and group addresses are missing here and in every export. Keep the original file."
+msgid_plural "{count} more installations of the original file were not imported ({files}). Their devices and group addresses are missing here and in every export. Keep the original file."
+msgstr[0] "{count} önnur uppsetning úr upprunalegu skránni var ekki flutt inn ({files}). Tæki hennar og hópvistföng vantar hér og í hvern útflutning. Geymdu upprunalegu skrána."
+msgstr[1] "{count} aðrar uppsetningar úr upprunalegu skránni voru ekki fluttar inn ({files}). Tæki þeirra og hópvistföng vantar hér og í hvern útflutning. Geymdu upprunalegu skrána."
+
 msgid "{count} device(s) had no place in the original file, so they were left out."
 msgstr "Tæki sem höfðu engan stað í upprunalegu skránni og var því sleppt: {count}"
 

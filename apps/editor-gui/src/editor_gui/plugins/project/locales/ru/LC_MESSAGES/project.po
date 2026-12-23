@@ -1728,6 +1728,12 @@ msgstr "В проекте нет сертификатов устройств."
 msgid "The security tables of {device} cannot hold this link."
 msgstr "Таблицы защиты {device} не могут вместить эту связь."
 
+msgid "The security tables of {device} have no room for this change."
+msgstr "В таблицах защиты {device} нет места для этого изменения."
+
+msgid "The copy “{device}” needs larger security tables than its application allows."
+msgstr "Копии «{device}» нужны таблицы защиты большего размера, чем допускает её приложение."
+
 msgid "Point-to-Point and Broadcast"
 msgstr "Точка-точка и широковещательные"
 

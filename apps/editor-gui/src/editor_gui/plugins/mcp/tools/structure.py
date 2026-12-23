@@ -23,6 +23,7 @@ from editor_gui.plugins.project.paste import (
     TargetKind,
     paste_error_text,
 )
+from editor_gui.plugins.project.service_mixins.security import SecurityTablesFull
 from editor_gui.plugins.project.space_text import default_function_name
 from editor_gui.plugins.project.strings import S as PROJECT_S
 from xknxeditor.proj.core.medium import MediumError
@@ -139,8 +140,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         description, comment, installation hints and completion status, and its name with
         " (copy)"; it is in no building part and no trade (project_paste_special copies into
         one). The copies go on the first TP line, or beside the device when its hardware may not
-        go there (e.g. an RF device), with the next free individual addresses. Undoable with
-        project_undo (one step). Returns {node_ids} of the copies."""
+        go there (e.g. an RF device), with the next free individual addresses. Refused, with
+        nothing changed, when a KNX Secure table of a device would outgrow what its application
+        allows (the error names the device). Undoable with project_undo (one step). Returns
+        {node_ids} of the copies."""
         require_project(ctx)
         if not 1 <= count <= _MAX_COPIES:
             raise ToolError(f"count must be 1 to {_MAX_COPIES}")
@@ -183,7 +186,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         types of the target's group objects stay as they are. Identify the source by
         ``source_node_id`` OR ``source_device_address`` (an individual address like "1.0.30"),
         the targets by ``target_node_ids`` and/or ``target_device_addresses``. All targets are
-        one undo step; when one refuses it (e.g. a device being programmed), none is changed.
+        one undo step; when one refuses it (e.g. a device being programmed, or a KNX Secure table
+        of a device that would outgrow what its application allows), none is changed.
         Returns {items, count}; each item has {node_id, ok, parameters_changed, links_mapped,
         flags_refused}, ok false for a target with another application; flags_refused names the
         group objects that do not take all their flags (e.g. because a plug-in decides on
@@ -282,6 +286,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         highest used, "start_with" the first free from ``start_with`` on, "offset" at the
         source's own place plus ``offset``.
 
+        Refused, with nothing changed, when a KNX Secure table of a device would outgrow what its
+        application allows (the error names the device).
+
         Returns {created: ids of the copies, label: the history entry}."""
         require_project(ctx)
         if not 1 <= copies <= _MAX_COPIES:
@@ -318,6 +325,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 )
             except PasteError as exc:
                 raise ToolError(paste_error_text(exc)) from exc
+            except SecurityTablesFull as exc:
+                raise ToolError(str(exc)) from exc
             except KeyError as exc:
                 raise ToolError(f"no such element: {exc}") from exc
             return {"created": created, "label": project.history()[0].display_text}

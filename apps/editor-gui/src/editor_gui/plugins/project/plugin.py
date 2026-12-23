@@ -61,6 +61,7 @@ from editor_gui.plugins.project.project_diff import (
 from editor_gui.plugins.project.service import (
     DeviceConfigClipboard,
     ElementDetails,
+    SecurityTablesFull,
     additional_address_error_text,
     interface_bus_access,
 )
@@ -2016,11 +2017,19 @@ class ProjectPlugin:
         self._api.project.link_com_object_to_ga(com_object_db_id, group_address_id)
 
     def _paste_whole(self, paste: Callable[[], None]) -> None:
-        """Run ``paste``, which pastes copied group objects, as one undo step."""
-        with self._api.project.one_undo_step(
-            S.HISTORY_EV_PASTED_GROUP_OBJECTS, structural=False
-        ):
-            paste()
+        """Run ``paste``, which pastes copied group objects, as one undo step; none of them when
+        the security tables of a device have no room for them, which is told."""
+        project = self._api.project
+        try:
+            with (
+                project.whole_copy(),
+                project.one_undo_step(
+                    S.HISTORY_EV_PASTED_GROUP_OBJECTS, structural=False
+                ),
+            ):
+                paste()
+        except SecurityTablesFull as exc:
+            self._api.tell_refused(str(exc))
 
     def _paste_com_object_links(
         self, target_db_id: int, links: list[tuple[int, bool]], replace: bool
@@ -2219,6 +2228,8 @@ class ProjectPlugin:
             )
         except PasteError as exc:
             return 0, [paste_error_text(exc)]
+        except SecurityTablesFull as exc:
+            return 0, [str(exc)]
         except MediumError as exc:
             return 0, [medium_error_text(exc)]
         except (CopyOptionsError, KeyError) as exc:
@@ -3057,6 +3068,8 @@ class ProjectPlugin:
             self._api.project.paste(kind, ids, target, options)
         except PasteError as exc:
             return paste_error_text(exc)
+        except SecurityTablesFull as exc:
+            return str(exc)
         return None
 
     def _handle_name_change(
@@ -3306,8 +3319,8 @@ class ProjectPlugin:
             if not asked_for.matches(self._api.project):
                 self._api.log.error(S.DEVICE_CHANGED, plugin="project")
                 return
-            self._api.project.set_secure_commissioning(device, False)
-            if then is not None:
+            done = self._api.project.set_secure_commissioning(device, False)
+            if done and then is not None:
                 then()
 
         if impact is None or not (impact.unsecured or impact.removed_from):

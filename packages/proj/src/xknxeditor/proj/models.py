@@ -128,9 +128,9 @@ class Project(Base):
     # attached file bytes are not round-tripped).
     extra_subtrees: Mapped[dict[str, str] | None] = mapped_column(JSON)
     # Import-loss notes (JSON list, see core.import_notes): data the source .knxproj carried that our
-    # store cannot fully represent (merged installations, unassigned devices, per-instance com-object
-    # texts, IP config, multi-segment lines). Echoed at export so the user is reminded. Empty for a
-    # freshly created project or a lossless import.
+    # store cannot fully represent (merged or skipped installations, a newer schema, unassigned
+    # devices, per-instance com-object texts, IP config, multi-segment lines). Echoed at export so
+    # the user is reminded. Empty for a freshly created project or a lossless import.
     import_notes: Mapped[str] = mapped_column(Text, nullable=False, default="")
     # Password protection (see core.project_secrets): the salt of the key derived from the project
     # password and a value encrypted with that key, to detect a wrong password. The password itself

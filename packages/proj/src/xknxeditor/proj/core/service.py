@@ -957,6 +957,34 @@ def _p2p_links(xml: str) -> list[tuple[str | None, list[tuple[str, list[str]]]]]
     return links
 
 
+# A point-to-point link: its key and its endpoints, each with the device (None: not in the
+# project) and the security roles it lists.
+_P2PLink = tuple[bytes, list[tuple[Device | None, list[str]]]]
+
+
+def _p2p_partners(
+    links: Iterable[_P2PLink], device_id: int, role_masks: Mapping[str, int]
+) -> list[tuple[int, bytes, int]]:
+    """The partners of the device in ``links``, see :meth:`ProjectService.p2p_security`."""
+    result: list[tuple[int, bytes, int]] = []
+    for key, endpoints in links:
+        if not any(d is not None and d.id == device_id for d, _ in endpoints):
+            continue
+        no_partner: tuple[Device | None, list[str]] = (None, [])
+        partner, listed = next(
+            ((d, r) for d, r in endpoints if d is not None and d.id != device_id),
+            no_partner,
+        )
+        address = None if partner is None else _individual_address(partner)
+        if address is None:
+            continue
+        roles = 0
+        for role in listed:
+            roles |= role_masks.get(role, 0)
+        result.append((address, key, roles & 0xFFFF))
+    return result
+
+
 def _last_valid_sequence_number(device: Device) -> int:
     """The last valid Sequence Number of a sender for a receiver's Security Individual Address
     Table: one below the device's ``<Security @SequenceNumber>`` (its next Sequence Number
@@ -4928,22 +4956,29 @@ class ProjectService:
     def security_table_sizes(
         self,
         project_id: str,
-        device_ids: Sequence[int],
+        device_ids: Sequence[int] | None = None,
         can_send: Callable[[int], bool] | None = None,
         with_link: tuple[int, int] | None = None,
         sending_link: int | None = None,
         *,
         link_sends: bool = False,
     ) -> dict[int, tuple[int, int]]:
-        """How many group keys and senders the devices' security tables hold (see
-        :meth:`group_security`), with the link ``(com object id, group address id)`` counted in
-        as :meth:`link_com_object` makes it (``link_sends`` is its ``sending``), or as if the
+        """How many group keys and individual addresses the devices' security tables hold (of
+        every device commissioned securely without ``device_ids``): what :meth:`group_security`
+        gives with the tunnels of the project's bus interfaces, and the partners of
+        :meth:`p2p_security`, which are in the same table as the senders. Not the entries a
+        Security Proxy has for the group addresses it translates. ``can_send`` is that of
+        :meth:`group_security`; without it the flags stored now decide (see
+        :meth:`.ga_security.SecurityContext.can_send`), also inside a :meth:`trial`.
+
+        With the link ``(com object id, group address id)`` counted in as well as
+        :meth:`link_com_object` makes it (``link_sends`` is its ``sending``), or as if the
         group object of the link with the id ``sending_link`` sent on that one (neither is
         stored)."""
-        session = self._state(project_id).session
+        state = self._state(project_id)
+        session = state.session
         tried = with_link is not None or sending_link is not None
-        nested = session.begin_nested() if tried else None
-        try:
+        with state.store.taken_back() if tried else contextlib.nullcontext():
             if sending_link is not None:
                 SetComObjectSending(link_id=sending_link).apply(session)
                 session.flush()
@@ -4957,30 +4992,101 @@ class ProjectService:
                 ).apply(session)
                 session.flush()
             security = project_security(session)
+            if device_ids is None:
+                device_ids = sorted(security.commissioned)
+            linked: dict[int, dict[int, int]] = {}
+            for device_id, ga_id, address in (
+                session.query(
+                    ComObject.device_id, GroupAddress.id, GroupAddress.address
+                )
+                .join(ComObjectLink, ComObject.id == ComObjectLink.com_object_id)
+                .join(GroupAddress, ComObjectLink.group_address_id == GroupAddress.id)
+                .filter(ComObject.device_id.in_(device_ids))
+                .distinct()
+            ):
+                linked.setdefault(device_id, {})[ga_id] = address
+            if can_send is None:
+                can_send = self._stored_flags_let_send(
+                    session, security, {ga for gas in linked.values() for ga in gas}
+                )
+            p2p = self._resolved_p2p_links(state)
             sizes: dict[int, tuple[int, int]] = {}
             for device_id in device_ids:
                 domain = security.domain_of(device_id)
-                group_addresses = {
-                    ga_id
-                    for (ga_id,) in session.query(ComObjectLink.group_address_id)
-                    .join(ComObject, ComObject.id == ComObjectLink.com_object_id)
-                    .filter(ComObject.device_id == device_id)
+                secured = {
+                    ga_id: address
+                    for ga_id, address in linked.get(device_id, {}).items()
                     if security.secured_in(ga_id, domain)
                 }
-                senders: set[int] = set()
-                for ga_id in group_addresses:
-                    if domain is None:
-                        break
-                    devices, _interfaces, proxies = security.senders(
-                        ga_id, domain, can_send
-                    )
-                    senders |= devices | set(proxies)
-                senders.discard(device_id)
-                sizes[device_id] = (len(group_addresses), len(senders))
+                senders: dict[int, int] = {}
+                if domain is not None:
+                    for ga_id, address in secured.items():
+                        self._add_senders(
+                            senders,
+                            security,
+                            (ga_id, address, domain, None),
+                            device_id,
+                            can_send,
+                            {address: security.tunnels.get(ga_id, ())},
+                        )
+                partners = _p2p_partners(p2p, device_id, {})
+                addresses = {*senders, *(address for address, _key, _roles in partners)}
+                sizes[device_id] = (len(secured), len(addresses))
             return sizes
-        finally:
-            if nested is not None:
-                nested.rollback()
+
+    def security_table_bounds(
+        self, project_id: str, device_ids: Collection[int]
+    ) -> tuple[dict[int, int], int]:
+        """What :meth:`security_table_sizes` cannot exceed, much faster: how many group
+        addresses each of the devices is linked to, and how many individual addresses can
+        send in the project."""
+        session = self._state(project_id).session
+        linked = dict.fromkeys(device_ids, 0)
+        for device_id, count in (
+            session.query(
+                ComObject.device_id,
+                func.count(ComObjectLink.group_address_id.distinct()),
+            )
+            .join(ComObjectLink, ComObject.id == ComObjectLink.com_object_id)
+            .filter(ComObject.device_id.in_(device_ids))
+            .group_by(ComObject.device_id)
+        ):
+            linked[device_id] = count
+        partners = any(xml for (xml,) in session.query(Installation.p2p_links_xml))
+        senders = (
+            session.query(func.count(Device.id)).scalar() or 0
+            if partners
+            else len(commissioned_devices(session))
+        )
+        tunnels = session.query(func.count(DeviceAdditionalAddress.id)).scalar() or 0
+        return linked, senders + tunnels
+
+    @staticmethod
+    def _stored_flags_let_send(
+        session: Session, security: ProjectSecurity, group_addresses: Collection[int]
+    ) -> Callable[[int], bool]:
+        """Whether a group object sending on one of the group addresses (ids) can send, by its
+        flags as stored now."""
+        sending = {
+            com_object_id
+            for com_object_id, _device_id, ga_id, sends in security.links
+            if sends and ga_id in group_addresses
+        }
+        # In portions: SQLite takes a limited number of values in a statement.
+        rows = {
+            com_object.id: com_object
+            for ids in itertools.batched(sending, 10_000, strict=False)
+            for com_object in session.query(ComObject).filter(ComObject.id.in_(ids))
+        }
+        known: dict[int, bool] = {}
+
+        def can_send(com_object_id: int) -> bool:
+            if com_object_id not in known:
+                row = rows.get(com_object_id)
+                known[com_object_id] = row is None or security.context.can_send(row)
+            return known[com_object_id]
+
+        return can_send
 
     def set_device_sequence_number(
         self, project_id: str, device_id: int, sequence_number: int
@@ -5007,52 +5113,36 @@ class ProjectService:
         the partner's endpoint lists, ORed; roles of other applications are not this device's.
         Endpoints resolve by the device's source ``@Id``; a link whose partner cannot be resolved
         is skipped."""
-        state = self._state(project_id)
-        device = state.session.get(Device, device_id)
-        if device is None or not device.source_id:
+        return _p2p_partners(
+            self._resolved_p2p_links(self._state(project_id)),
+            device_id,
+            role_masks or {},
+        )
+
+    @staticmethod
+    def _resolved_p2p_links(state: _Open) -> list[_P2PLink]:
+        """The installation's ``<P2PLinks>`` with their devices, those with a key only."""
+        stored = [
+            xml for (xml,) in state.session.query(Installation.p2p_links_xml) if xml
+        ]
+        if not stored:
             return []
         owner_of = {
             other.source_id: other
             for other in state.session.query(Device)
             if other.source_id
         }
-        masks = role_masks or {}
-        result: list[tuple[int, bytes, int]] = []
-        for installation in state.session.query(Installation):
-            for link_key, endpoints in _p2p_links(installation.p2p_links_xml):
-                resolved = [(owner_of.get(ref), roles) for ref, roles in endpoints]
-                if not any(d is device for d, _ in resolved):
-                    continue
-                no_partner: tuple[Device | None, list[str]] = (None, [])
-                partner, partner_roles = next(
-                    (
-                        (d, roles)
-                        for d, roles in resolved
-                        if d is not None and d.id != device_id
-                    ),
-                    no_partner,
-                )
-                if (
-                    partner is None
-                    or partner.address is None
-                    or partner.segment is None
-                ):
-                    continue
-                value = link_key
+        links: list[_P2PLink] = []
+        for xml in stored:
+            for value, endpoints in _p2p_links(xml):
                 if value and state.cipher is not None:
                     value = state.cipher.value(value)
                 key = _key(value)
-                if key is None:
-                    continue
-                line = partner.segment.line
-                address = (
-                    (line.area.address << 12) | (line.address << 8) | partner.address
-                )
-                roles = 0
-                for role in partner_roles:
-                    roles |= masks.get(role, 0)
-                result.append((address, key, roles & 0xFFFF))
-        return result
+                if key is not None:
+                    links.append(
+                        (key, [(owner_of.get(ref), roles) for ref, roles in endpoints])
+                    )
+        return links
 
     def device_keys(self, project_id: str, device_id: int) -> DeviceKeys | None:
         """The device's tool keys from its ``<Security>`` and its FDSK from the device certificate
@@ -5777,14 +5867,19 @@ class ProjectService:
         module_instances: Sequence[tuple[str, str]] | None = None,
         removed_module_instances: Sequence[str] | None = None,
         binary_data: Mapping[str, bytes] | None = None,
+        shown_as: tuple[str, str] | None = None,
     ) -> None:
         """Persist several parameter values, optionally with a com-object reconcile and the module
         instances the change created (``(instance_id, ref_id)``) and ended (saved instance ids), as
-        one undo step."""
-        events: list[Event] = [
+        one undo step. ``shown_as`` is the first parameter and its value as the history shows
+        them."""
+        parameters = [
             SetParameter(device_id=device_id, ref_id=ref_id, value=value)
             for ref_id, value in changes
         ]
+        if parameters and shown_as is not None:
+            parameters[0].target, parameters[0].detail = shown_as
+        events: list[Event] = [*parameters]
         if module_instances or removed_module_instances:
             events.append(
                 SyncDeviceModuleInstances(
