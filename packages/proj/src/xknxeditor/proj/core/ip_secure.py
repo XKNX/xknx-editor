@@ -14,7 +14,7 @@ import base64
 import hashlib
 import secrets
 import xml.etree.ElementTree as ET
-from collections.abc import Iterable
+from collections.abc import Iterable, Mapping
 
 #: The passwords and codes are this long (as in exported projects), at most 20 characters.
 PASSWORD_LENGTH = 8
@@ -71,14 +71,42 @@ def bus_interfaces(raw: str | None) -> ET.Element:
     return ET.Element("BusInterfaces")
 
 
+def ref_ids(raw: str | None) -> list[str]:
+    """The ``@RefId`` of each bus interface in the stored ``<BusInterfaces>``."""
+    if not raw:
+        return []
+    return [e.get("RefId", "") for e in bus_interfaces(raw).iter("BusInterface")]
+
+
 def bus_interface(root: ET.Element, ref_id: str) -> ET.Element | None:
     return next(
         (bi for bi in root.iter("BusInterface") if bi.get("RefId") == ref_id), None
     )
 
 
+def rename_bus_interfaces(root: ET.Element, names: Mapping[str, str]) -> dict[str, str]:
+    """Give each ``<BusInterface>`` the ``@RefId`` that ``names`` has for its own, with all its
+    settings; one whose new id the device has already keeps its own. Returns what was renamed."""
+    taken = {element.get("RefId", "") for element in root.iter("BusInterface")}
+    renamed: dict[str, str] = {}
+    for element in root.iter("BusInterface"):
+        old = element.get("RefId", "")
+        new = names.get(old)
+        if new is None or new in taken:
+            continue
+        element.set("RefId", new)
+        taken.add(new)
+        renamed[old] = new
+    return renamed
+
+
 def add_bus_interfaces(root: ET.Element, ref_ids: Iterable[str]) -> None:
-    """Append a ``<BusInterface>`` for each of ``ref_ids`` the device has none for, in order."""
+    """Append a ``<BusInterface>`` for each of ``ref_ids`` the device has none for, in order. While
+    none of the device's is secured (its tunnels are not), the new ones are not either."""
+    stored = [element.get("IsSecureEnabled", "true") for element in root]
+    unsecured = bool(stored) and all(s.lower() in ("false", "0") for s in stored)
     for ref_id in ref_ids:
         if bus_interface(root, ref_id) is None:
-            ET.SubElement(root, "BusInterface", RefId=ref_id)
+            element = ET.SubElement(root, "BusInterface", RefId=ref_id)
+            if unsecured:
+                element.set("IsSecureEnabled", "false")

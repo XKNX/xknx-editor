@@ -1555,8 +1555,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         device by ``node_id`` OR ``device_address`` (an individual address like "1.0.30"); pass
         exactly one. Use hardware2program_ref_id from project_list_application_programs for that
         device. Parameters, group-object links and flags reset to the new application's
-        defaults; address, name and serial number stay. The change is made at once, without a
-        question: read what it would remove with project_list_application_programs before.
+        defaults; address, name, serial number and the settings of an IP interface's tunnels
+        stay. The change is made at once, without a question: read what it would remove with project_list_application_programs before.
 
         Undoable with project_undo. Apply it on the bus with connection_program_device(scope="FULL").
         Returns {node_id, application_id, version, removed, note}; removed is what the device
