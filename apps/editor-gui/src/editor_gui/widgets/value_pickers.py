@@ -99,9 +99,16 @@ def parse_date(
             year = 2000 + int(match["yy"])
         else:
             year = _date_of(stored).year
-        if match["name"]:
-            names = [name.casefold() for name in regional.months]
-            month = names.index(match["name"].casefold()) + 1
+        if name := match["name"] or match["abbr"]:
+            names = regional.months
+            if match["abbr"] and len(name) <= 3:
+                names = tuple(m[:3] for m in names)
+            matches = [
+                i for i, m in enumerate(names, 1) if m.casefold() == name.casefold()
+            ]
+            if len(matches) != 1:
+                return None
+            month = matches[0]
         else:
             month = int(match["m"])
         try:
@@ -114,11 +121,12 @@ def parse_date(
 @cache
 def _date_regex(pattern: str, months: Sequence[str]) -> re.Pattern[str]:
     names = "|".join(re.escape(name) for name in months)
+    abbreviations = "|".join(re.escape(name[:3]) for name in months)
     groups = {
         "yyyy": r"(?P<y>\d{4})",
         "yy": r"(?P<yy>\d{2})",
         "MMMM": rf"(?P<name>{names})",
-        "MMM": rf"(?P<name>{names})",
+        "MMM": rf"(?P<abbr>{abbreviations}|{names})",
         "MM": r"(?P<m>\d{1,2})",
         "M": r"(?P<m>\d{1,2})",
         "dd": r"(?P<d>\d{1,2})",
@@ -135,7 +143,7 @@ def _date_regex(pattern: str, months: Sequence[str]) -> re.Pattern[str]:
         position = token.end()
     parts.append(re.escape(pattern[position:]))
     regex = "".join(parts).replace(r"\ ", r"\s*")
-    for name in ("y", "yy", "name", "m"):
+    for name in ("y", "yy", "name", "abbr", "m"):
         if f"(?P<{name}>" not in regex:
             regex += f"(?P<{name}>)"
     return re.compile(regex, re.IGNORECASE)

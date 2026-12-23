@@ -111,3 +111,9 @@ def test_pick_swatch(monkeypatch: pytest.MonkeyPatch, color: str) -> None:
     changes: list[str] = []
     render_color_param("color", "#123456", changes.append, False)
     assert changes == [color]
+
+
+def test_enter_displayed_month_abbreviation() -> None:
+    regional = RegionalFormat(short_date="d MMM yyyy")
+    shown = format_date("2026-12-24", True, regional)
+    assert parse_date(shown, True, "2026-01-01", regional) == "2026-12-24"
