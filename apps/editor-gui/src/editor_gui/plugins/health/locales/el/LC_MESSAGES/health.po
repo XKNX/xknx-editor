@@ -31,6 +31,30 @@ msgstr "{address} {name}: διπλότυπη διεύθυνση ομάδας"
 msgid "{address} {name}: invalid group address"
 msgstr "{address} {name}: μη έγκυρη διεύθυνση ομάδας"
 
+msgid "{device}: static IP address missing"
+msgstr "{device}: λείπει η στατική διεύθυνση IP"
+
+msgid "{device}: subnet mask missing"
+msgstr "{device}: λείπει η μάσκα υποδικτύου"
+
+msgid "{device}: duplicate IP address {address}"
+msgstr "{device}: διπλότυπη διεύθυνση IP {address}"
+
+msgid "{device}: {reason}"
+msgstr "{device}: {reason}"
+
+msgid "{device}: invalid IP address {address}"
+msgstr "{device}: μη έγκυρη διεύθυνση IP {address}"
+
+msgid "{device}: {address} is the network address of its subnet (subnet mask {mask})"
+msgstr "{device}: η {address} είναι η διεύθυνση δικτύου του υποδικτύου της (μάσκα υποδικτύου {mask})"
+
+msgid "{device}: {address} is the broadcast address of its subnet (subnet mask {mask})"
+msgstr "{device}: η {address} είναι η διεύθυνση broadcast του υποδικτύου της (μάσκα υποδικτύου {mask})"
+
+msgid "{device}: default gateway {gateway} is outside the subnet of {address} (subnet mask {mask})"
+msgstr "{device}: η προεπιλεγμένη πύλη {gateway} είναι εκτός του υποδικτύου της {address} (μάσκα υποδικτύου {mask})"
+
 msgid "{device}: group object {object} ({size}) does not fit {address} {name} ({type}, {type_size})"
 msgstr "{device}: το αντικείμενο επικοινωνίας {object} ({size}) δεν ταιριάζει με {address} {name} ({type}, {type_size})"
 
@@ -81,6 +105,21 @@ msgstr "Διπλότυπη Διεύθυνση Ομάδας"
 
 msgid "Invalid Group Address"
 msgstr "Μη Έγκυρη Διεύθυνση Ομάδας"
+
+msgid "Incomplete IP Configuration"
+msgstr "Ελλιπής Διαμόρφωση IP"
+
+msgid "Duplicate IP Address"
+msgstr "Διπλότυπη Διεύθυνση IP"
+
+msgid "Invalid IP Address"
+msgstr "Μη Έγκυρη Διεύθυνση IP"
+
+msgid "Invalid Subnet Mask"
+msgstr "Μη Έγκυρη Μάσκα Υποδικτύου"
+
+msgid "Default Gateway Outside the Subnet"
+msgstr "Προεπιλεγμένη Πύλη Εκτός του Υποδικτύου"
 
 msgid "Group Object Size Mismatch"
 msgstr "Ασυμφωνία Μεγέθους Αντικειμένου Επικοινωνίας"

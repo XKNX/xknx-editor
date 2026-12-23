@@ -1257,6 +1257,21 @@ msgstr "Kiosztott IP-cím"
 msgid "An invalid IP address was specified."
 msgstr "Érvénytelen IP-címet adott meg."
 
+msgid "{address} is a multicast address, not a device address"
+msgstr "{address}: multicast cím, nem eszközcím"
+
+msgid "{address} is a loopback address, not a device address"
+msgstr "{address}: visszacsatolási cím, nem eszközcím"
+
+msgid "{address} is a broadcast address, not a device address"
+msgstr "{address}: szórási cím, nem eszközcím"
+
+msgid "{address} is not a device address"
+msgstr "{address}: nem eszközcím"
+
+msgid "{mask} is not a valid subnet mask"
+msgstr "{mask}: nem érvényes alhálózati maszk"
+
 msgid "Change assigned IP address of '{0}' to '{1}'."
 msgstr "Kiosztott IP-cím módosítva („{0}”): „{1}”."
 
@@ -1975,6 +1990,12 @@ msgstr "Leírás beállítása"
 
 msgid "Set sending group address"
 msgstr "Küldő csoportcím beállítása"
+
+msgid "Set sending group address of {target} to {address}"
+msgstr "Küldő csoportcím beállítása: {target} → {address}"
+
+msgid "The device's plug-in configuration decides on which address this object sends. Change it there, in Plugin Config."
+msgstr "Az eszköz beépülő moduljának konfigurációja határozza meg, hogy ez az objektum melyik címre küld. Módosítsa ott, a Beépülő modul konfigurációja alatt."
 
 msgid "Add installation"
 msgstr "Telepítés hozzáadása"
@@ -5506,3 +5527,15 @@ msgstr "A készülék elutasította az alaphelyzetbe állítást: nem támogatja
 
 msgid "Not confirmed"
 msgstr "Nincs megerősítve"
+
+msgid "The other version of the project is kept as {path}."
+msgstr "A projekt másik változata itt található: {path}"
+
+msgid "{home} cannot be reached. The editor's local copy was opened instead."
+msgstr "Nem érhető el: {home}. Helyette a szerkesztő helyi másolata lett megnyitva."
+
+msgid "The project could not be written to {home}: {error}\nYour changes are kept in the editor's local copy. To try again, open the project and close it."
+msgstr "A projektet nem sikerült ide írni: {home}: {error}\nA módosításai megmaradnak a szerkesztő helyi másolatában. Az újabb próbálkozáshoz nyissa meg, majd zárja be a projektet."
+
+msgid "{home} was changed elsewhere while the project was open, so it was not overwritten. Your changes are kept in the editor's local copy. Open the project again to choose between the two versions."
+msgstr "Ez a fájl máshol módosult, miközben a projekt nyitva volt, ezért nem lett felülírva: {home}. A módosításai megmaradnak a szerkesztő helyi másolatában. Nyissa meg újra a projektet, és válasszon a két változat közül."

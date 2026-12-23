@@ -43,6 +43,18 @@ msgstr "Kjo vendndodhje ndodhet në një disk rrjeti:\n{home}\n\nSkedarët e pro
 msgid "Use a Local Copy"
 msgstr "Përdor një kopje lokale"
 
+msgid "Two Versions of the Project"
+msgstr "Dy versione të projektit"
+
+msgid "{name} on the network drive and the editor's local copy of it are different, and each may have changes the other one lacks.\n\nNetwork file, last changed: {network}\nLocal copy, last changed: {local}\n\nChoose the version to go on with. The other one is kept as a separate file."
+msgstr "{name} në diskun e rrjetit dhe kopja lokale e redaktuesit janë të ndryshme, dhe secila mund të ketë ndryshime që i mungojnë tjetrës.\n\nSkedari në rrjet, ndryshuar së fundi: {network}\nKopja lokale, ndryshuar së fundi: {local}\n\nZgjidhni versionin me të cilin doni të vazhdoni. Tjetri ruhet si skedar më vete."
+
+msgid "Use Local Copy"
+msgstr "Përdor kopjen lokale"
+
+msgid "Use Network File"
+msgstr "Përdor skedarin në rrjet"
+
 msgid "Working on a local copy; written back to {home} when you close the project."
 msgstr "Po punohet me një kopje lokale; do të shkruhet përsëri në {home} kur ta mbyllni projektin."
 

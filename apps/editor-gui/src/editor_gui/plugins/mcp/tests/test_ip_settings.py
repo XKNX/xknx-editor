@@ -7,6 +7,9 @@ from typing import Any
 
 import pytest
 from fastmcp import Client
+from fastmcp.exceptions import ToolError
+
+from editor_gui.plugins.project.strings import S
 
 from .test_details import _device
 from .test_server import _FIXTURE, _build, _data
@@ -90,3 +93,68 @@ async def test_unreadable_addresses_change_nothing(
         settings = await _data(client, "project_get_ip_settings", node_id=node)
         assert settings["tool_managed"] is False
         assert settings["ip_address"] is None
+
+
+async def test_a_value_that_is_never_right_is_refused_with_its_reason(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    mcp, project = _build(tmp_path)
+    _ip_device(monkeypatch, project)
+    async with Client(mcp) as client:
+        await _data(client, "project_new", path=str(tmp_path / "p.xknx"))
+        node = await _device(client)
+        for args, message in (
+            ({"ip_address": "224.0.23.12"}, S.IP_MULTICAST),
+            ({"subnet_mask": "1.2.3.4"}, S.IP_INVALID_MASK),
+        ):
+            (value,) = args.values()
+            with pytest.raises(ToolError) as refused:
+                await client.call_tool(
+                    "project_set_ip_settings",
+                    {"node_id": node, "assign": "Fixed", **args},
+                )
+            assert str(refused.value) == message.format(address=value, mask=value)
+        settings = await _data(client, "project_get_ip_settings", node_id=node)
+        assert (settings["assign"], settings["ip_address"]) == ("Auto", None)
+
+
+async def test_health_reports_what_is_missing_or_does_not_fit_together(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr("editor_gui.settings.config_dir", lambda: tmp_path / "settings")
+    mcp, project = _build(tmp_path)
+    _ip_device(monkeypatch, project)
+    checks = [
+        "incomplete_ip_settings",
+        "duplicate_ip_address",
+        "invalid_ip_address",
+        "invalid_subnet_mask",
+        "gateway_outside_network",
+    ]
+
+    async def _found(client: Client) -> list[tuple[str, str, int]]:
+        health = await _data(client, "project_health", checks=checks)
+        return [
+            (i["check"], i["severity"], i["device_node_id"]) for i in health["items"]
+        ]
+
+    async with Client(mcp) as client:
+        await _data(client, "project_new", path=str(tmp_path / "p.xknx"))
+        node = await _device(client)
+        assert await _found(client) == []
+        await _data(client, "project_set_ip_settings", node_id=node, assign="Fixed")
+        assert await _found(client) == [("incomplete_ip_settings", "error", node)] * 2
+        await _data(
+            client,
+            "project_set_ip_settings",
+            node_id=node,
+            ip_address="192.168.1.255",
+            subnet_mask="255.255.255.0",
+            default_gateway="10.0.0.1",
+        )
+        assert await _found(client) == [
+            ("invalid_ip_address", "error", node),
+            ("gateway_outside_network", "warning", node),
+        ]
+        health = await _data(client, "project_health", category="ip-settings")
+        assert health["count"] == 2

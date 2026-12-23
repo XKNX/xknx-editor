@@ -1257,6 +1257,21 @@ msgstr "Adresă IP alocată"
 msgid "An invalid IP address was specified."
 msgstr "S-a specificat o adresă IP nevalidă."
 
+msgid "{address} is a multicast address, not a device address"
+msgstr "{address} este o adresă multicast, nu o adresă de dispozitiv"
+
+msgid "{address} is a loopback address, not a device address"
+msgstr "{address} este o adresă loopback, nu o adresă de dispozitiv"
+
+msgid "{address} is a broadcast address, not a device address"
+msgstr "{address} este o adresă de difuzare, nu o adresă de dispozitiv"
+
+msgid "{address} is not a device address"
+msgstr "{address} nu este o adresă de dispozitiv"
+
+msgid "{mask} is not a valid subnet mask"
+msgstr "{mask} nu este o mască de subrețea validă"
+
 msgid "Change assigned IP address of '{0}' to '{1}'."
 msgstr "Schimbare adresă IP alocată a '{0}' la '{1}'."
 
@@ -1975,6 +1990,12 @@ msgstr "Setare descriere"
 
 msgid "Set sending group address"
 msgstr "Setare adresă de grup de transmisie"
+
+msgid "Set sending group address of {target} to {address}"
+msgstr "Setare adresă de grup de transmisie: {target} → {address}"
+
+msgid "The device's plug-in configuration decides on which address this object sends. Change it there, in Plugin Config."
+msgstr "Configurația pluginului dispozitivului stabilește pe ce adresă transmite acest obiect. Modificați acolo, în Configurație plugin."
 
 msgid "Add installation"
 msgstr "Adăugare instalație"
@@ -5612,3 +5633,15 @@ msgstr "Dispozitivul a refuzat resetarea: nu acceptă acest tip de resetare."
 
 msgid "Not confirmed"
 msgstr "Neconfirmată"
+
+msgid "The other version of the project is kept as {path}."
+msgstr "Cealaltă versiune a proiectului este păstrată ca {path}."
+
+msgid "{home} cannot be reached. The editor's local copy was opened instead."
+msgstr "{home} nu poate fi accesat. În schimb a fost deschisă copia locală a editorului."
+
+msgid "The project could not be written to {home}: {error}\nYour changes are kept in the editor's local copy. To try again, open the project and close it."
+msgstr "Proiectul nu a putut fi scris în {home}: {error}\nModificările dumneavoastră sunt păstrate în copia locală a editorului. Pentru a încerca din nou, deschideți proiectul și închideți-l."
+
+msgid "{home} was changed elsewhere while the project was open, so it was not overwritten. Your changes are kept in the editor's local copy. Open the project again to choose between the two versions."
+msgstr "{home} a fost modificat în altă parte cât timp proiectul era deschis, așa că nu a fost suprascris. Modificările dumneavoastră sunt păstrate în copia locală a editorului. Deschideți din nou proiectul pentru a alege între cele două versiuni."

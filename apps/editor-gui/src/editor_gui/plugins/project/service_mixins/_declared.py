@@ -414,7 +414,10 @@ class Declared:
         def _objects_by_id(self) -> dict[int, tuple[Device, ComObject]]: ...
         def com_object_requires_security(self, com_object_id: int) -> bool: ...
         def _security_tables_overflow(
-            self, com_object_id: int, ga: "LinkAddress"
+            self,
+            com_object_id: int,
+            ga: "LinkAddress",
+            sending_link: int | None = None,
         ) -> str | None: ...
         def _link_would_unsecure(
             self, com_object_id: int, ga: "LinkAddress"

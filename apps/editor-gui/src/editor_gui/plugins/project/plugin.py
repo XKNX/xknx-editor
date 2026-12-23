@@ -110,6 +110,7 @@ from editor_gui.widgets.icons import (
     load_icon,
     load_picture,
 )
+from editor_gui.widgets.strings import S as WIDGET_S
 from xknxeditor.prod.baggage import Baggages
 from xknxeditor.prod.errors import ArchiveError
 from xknxeditor.proj import GroupAddressInUseError
@@ -1898,8 +1899,9 @@ class ProjectPlugin:
         return result
 
     def _group_object_ga_menu(self, ga_id: int, com_object: "ComObject") -> None:
-        """Read/Write Value on a group address of a group object; a group address without a data
-        type is written as the object's type."""
+        """The menu of a group address of a group object: whether the object sends on it (checked
+        where it does, a click on another one moves it there), Read/Write Value. A group address
+        without a data type is written as the object's type."""
         from imgui_bundle import imgui
 
         ga = self._api.project.get_group_address(ga_id)
@@ -1917,6 +1919,13 @@ class ProjectPlugin:
                     self._api.project.set_com_object_acknowledgement(
                         com_object.db_id, ga_id, not acknowledged
                     )
+            sending = any(
+                link.is_sending and link.group_address_id == ga_id
+                for link in self._api.project.get_links_for_com_object(com_object.db_id)
+            )
+            clicked, _ = imgui.menu_item(WIDGET_S.GA_SENDING, "", sending, not sending)
+            if clicked:
+                self._api.project.set_com_object_sending(com_object.db_id, ga_id)
         self._object_group_value.render_menu_items(
             ga.address, ga.name, ga.datapoint_type or com_object.dpt.token
         )

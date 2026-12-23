@@ -197,6 +197,7 @@ from xknxeditor.proj.core.ip_settings import (
     ASSIGN_AUTO,
     ASSIGN_FIXED,
     ASSIGNMENTS,
+    check_values,
     parse_ipv4,
 )
 from xknxeditor.proj.core.manufacturer_xml import (
@@ -2344,9 +2345,14 @@ class ProjectService:
                 "a secured group address can only be linked to devices commissioned securely"
             )
 
-    def set_com_object_sending(self, project_id: str, link_id: int) -> None:
-        """Set this link as the com-object's sender, clearing the bit on its siblings."""
-        self._state(project_id).store.append(SetComObjectSending(link_id=link_id))
+    def set_com_object_sending(
+        self, project_id: str, link_id: int, *, target: str = ""
+    ) -> None:
+        """Set this link as the com-object's sender, clearing the bit on its siblings;
+        ``target`` names the group object in the history."""
+        self._state(project_id).store.append(
+            SetComObjectSending(link_id=link_id, target=target)
+        )
 
     def set_com_object_acknowledgement(
         self, project_id: str, com_object_id: int, group_address_id: int, enabled: bool
@@ -3248,7 +3254,9 @@ class ProjectService:
         tool_managed: bool = True,
         label: str | None = None,
     ) -> bool:
-        """Change the IP settings of an IP device in one undo step; ``None`` leaves a value.
+        """Change the IP settings of an IP device in one undo step; ``None`` leaves a value. One
+        that is never right raises ``IpSettingsError``, a ``ValueError`` (see
+        :func:`~xknxeditor.proj.core.ip_settings.check_values`).
 
         ``assign`` is "Auto" or "Fixed"; the addresses are read by
         :func:`~xknxeditor.proj.core.ip_settings.parse_ipv4` and stored dotted. Changing
@@ -3263,13 +3271,24 @@ class ProjectService:
             raise ValueError(f"unknown IP assignment: {assign!r}")
         old_assign = current.get("Assign") or ASSIGN_AUTO
         new_assign = assign or old_assign
-        addresses: dict[str, str | None] = {}
-        for key, value in (
-            ("IPAddress", ip_address),
-            ("SubnetMask", subnet_mask),
-            ("DefaultGateway", default_gateway),
-        ):
-            addresses[key] = current.get(key) if value is None else parse_ipv4(value)
+        new = {
+            key: None if value is None else parse_ipv4(value)
+            for key, value in (
+                ("IPAddress", ip_address),
+                ("SubnetMask", subnet_mask),
+                ("DefaultGateway", default_gateway),
+            )
+        }
+        check_values(
+            ip_address=new["IPAddress"],
+            subnet_mask=new["SubnetMask"],
+            default_gateway=new["DefaultGateway"],
+            fixed=tool_managed and new_assign == ASSIGN_FIXED,
+        )
+        addresses = {
+            key: current.get(key) if value is None else value
+            for key, value in new.items()
+        }
         if new_assign == old_assign and all(
             addresses[key] == current.get(key) for key in addresses
         ):
@@ -4693,13 +4712,19 @@ class ProjectService:
         device_ids: Sequence[int],
         can_send: Callable[[int], bool] | None = None,
         with_link: tuple[int, int] | None = None,
+        sending_link: int | None = None,
     ) -> dict[int, tuple[int, int]]:
         """How many group keys and senders the devices' security tables hold (see
         :meth:`group_security`), with the link ``(com object id, group address id)`` counted in
-        as well (it is not stored)."""
+        as well, or as if the group object of the link with the id ``sending_link`` sent on that
+        one (neither is stored)."""
         session = self._state(project_id).session
-        nested = session.begin_nested() if with_link is not None else None
+        tried = with_link is not None or sending_link is not None
+        nested = session.begin_nested() if tried else None
         try:
+            if sending_link is not None:
+                SetComObjectSending(link_id=sending_link).apply(session)
+                session.flush()
             if with_link is not None:
                 session.add(
                     ComObjectLink(

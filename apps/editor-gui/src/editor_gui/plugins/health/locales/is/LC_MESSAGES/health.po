@@ -31,6 +31,30 @@ msgstr "{address} {name}: tvítekið hópvistfang"
 msgid "{address} {name}: invalid group address"
 msgstr "{address} {name}: ógilt hópvistfang"
 
+msgid "{device}: static IP address missing"
+msgstr "{device}: fasta IP-tölu vantar"
+
+msgid "{device}: subnet mask missing"
+msgstr "{device}: netmaska vantar"
+
+msgid "{device}: duplicate IP address {address}"
+msgstr "{device}: tvítekin IP-tala {address}"
+
+msgid "{device}: {reason}"
+msgstr "{device}: {reason}"
+
+msgid "{device}: invalid IP address {address}"
+msgstr "{device}: ógild IP-tala {address}"
+
+msgid "{device}: {address} is the network address of its subnet (subnet mask {mask})"
+msgstr "{device}: {address} er netvistfang eigin undirnets (netmaski {mask})"
+
+msgid "{device}: {address} is the broadcast address of its subnet (subnet mask {mask})"
+msgstr "{device}: {address} er útvarpsvistfang eigin undirnets (netmaski {mask})"
+
+msgid "{device}: default gateway {gateway} is outside the subnet of {address} (subnet mask {mask})"
+msgstr "{device}: sjálfgefna gáttin {gateway} er utan undirnets {address} (netmaski {mask})"
+
 msgid "{device}: group object {object} ({size}) does not fit {address} {name} ({type}, {type_size})"
 msgstr "{device}: samskiptahluturinn {object} ({size}) passar ekki við {address} {name} ({type}, {type_size})"
 
@@ -81,6 +105,21 @@ msgstr "Tvítekið hópvistfang"
 
 msgid "Invalid Group Address"
 msgstr "Ógilt hópvistfang"
+
+msgid "Incomplete IP Configuration"
+msgstr "Ófullnægjandi IP-stillingar"
+
+msgid "Duplicate IP Address"
+msgstr "Tvítekin IP-tala"
+
+msgid "Invalid IP Address"
+msgstr "Ógild IP-tala"
+
+msgid "Invalid Subnet Mask"
+msgstr "Ógildur netmaski"
+
+msgid "Default Gateway Outside the Subnet"
+msgstr "Sjálfgefin gátt utan undirnets"
 
 msgid "Group Object Size Mismatch"
 msgstr "Stærð samskiptahlutar passar ekki"

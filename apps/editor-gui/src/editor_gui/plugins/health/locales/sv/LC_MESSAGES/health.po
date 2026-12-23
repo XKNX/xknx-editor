@@ -31,6 +31,30 @@ msgstr "{address} {name}: dubblerad gruppadress"
 msgid "{address} {name}: invalid group address"
 msgstr "{address} {name}: ogiltig gruppadress"
 
+msgid "{device}: static IP address missing"
+msgstr "{device}: statisk IP-adress saknas"
+
+msgid "{device}: subnet mask missing"
+msgstr "{device}: subnätmask saknas"
+
+msgid "{device}: duplicate IP address {address}"
+msgstr "{device}: dubblerad IP-adress {address}"
+
+msgid "{device}: {reason}"
+msgstr "{device}: {reason}"
+
+msgid "{device}: invalid IP address {address}"
+msgstr "{device}: ogiltig IP-adress {address}"
+
+msgid "{device}: {address} is the network address of its subnet (subnet mask {mask})"
+msgstr "{device}: {address} är nätverksadressen för sitt eget subnät (subnätmask {mask})"
+
+msgid "{device}: {address} is the broadcast address of its subnet (subnet mask {mask})"
+msgstr "{device}: {address} är broadcast-adressen för sitt eget subnät (subnätmask {mask})"
+
+msgid "{device}: default gateway {gateway} is outside the subnet of {address} (subnet mask {mask})"
+msgstr "{device}: standardgateway {gateway} ligger utanför subnätet för {address} (subnätmask {mask})"
+
 msgid "{device}: group object {object} ({size}) does not fit {address} {name} ({type}, {type_size})"
 msgstr "{device}: gruppobjekt {object} ({size}) passar inte till {address} {name} ({type}, {type_size})"
 
@@ -81,6 +105,21 @@ msgstr "Dubblerad gruppadress"
 
 msgid "Invalid Group Address"
 msgstr "Ogiltig gruppadress"
+
+msgid "Incomplete IP Configuration"
+msgstr "Ofullständig IP-konfiguration"
+
+msgid "Duplicate IP Address"
+msgstr "Dubblerad IP-adress"
+
+msgid "Invalid IP Address"
+msgstr "Ogiltig IP-adress"
+
+msgid "Invalid Subnet Mask"
+msgstr "Ogiltig subnätmask"
+
+msgid "Default Gateway Outside the Subnet"
+msgstr "Standardgateway utanför subnätet"
 
 msgid "Group Object Size Mismatch"
 msgstr "Gruppobjektets storlek passar inte"

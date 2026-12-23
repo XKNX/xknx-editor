@@ -892,6 +892,21 @@ msgstr "Endereço IP Atribuído"
 msgid "An invalid IP address was specified."
 msgstr "Foi especificado um endereço IP inválido."
 
+msgid "{address} is a multicast address, not a device address"
+msgstr "{address} é um endereço multicast, não um endereço de dispositivo"
+
+msgid "{address} is a loopback address, not a device address"
+msgstr "{address} é um endereço de loopback, não um endereço de dispositivo"
+
+msgid "{address} is a broadcast address, not a device address"
+msgstr "{address} é um endereço de difusão, não um endereço de dispositivo"
+
+msgid "{address} is not a device address"
+msgstr "{address} não é um endereço de dispositivo"
+
+msgid "{mask} is not a valid subnet mask"
+msgstr "{mask} não é uma máscara de sub-rede válida"
+
 msgid "Change assigned IP address of '{0}' to '{1}'."
 msgstr "Endereço IP atribuído de '{0}' alterado para '{1}'."
 
@@ -1937,6 +1952,12 @@ msgstr "Definir descrição"
 
 msgid "Set sending group address"
 msgstr "Definir endereço de grupo emissor"
+
+msgid "Set sending group address of {target} to {address}"
+msgstr "Definir o endereço de grupo emissor de {target} como {address}"
+
+msgid "The device's plug-in configuration decides on which address this object sends. Change it there, in Plugin Config."
+msgstr "A configuração do plugin do dispositivo determina em que endereço este objeto envia. Altere-o aí, em Configuração do plugin."
 
 msgid "Add installation"
 msgstr "Adicionar instalação"
@@ -5539,3 +5560,15 @@ msgstr "O dispositivo recusou a reposição: não suporta este tipo de reposiç�
 
 msgid "Not confirmed"
 msgstr "Não confirmado"
+
+msgid "The other version of the project is kept as {path}."
+msgstr "A outra versão do projeto foi mantida como {path}."
+
+msgid "{home} cannot be reached. The editor's local copy was opened instead."
+msgstr "Não é possível aceder a {home}. Em alternativa, foi aberta a cópia local do editor."
+
+msgid "The project could not be written to {home}: {error}\nYour changes are kept in the editor's local copy. To try again, open the project and close it."
+msgstr "Não foi possível escrever o projeto em {home}: {error}\nAs suas alterações são mantidas na cópia local do editor. Para tentar novamente, abra o projeto e feche-o."
+
+msgid "{home} was changed elsewhere while the project was open, so it was not overwritten. Your changes are kept in the editor's local copy. Open the project again to choose between the two versions."
+msgstr "{home} foi alterado noutro local enquanto o projeto estava aberto, por isso não foi substituído. As suas alterações são mantidas na cópia local do editor. Abra o projeto novamente para escolher entre as duas versões."

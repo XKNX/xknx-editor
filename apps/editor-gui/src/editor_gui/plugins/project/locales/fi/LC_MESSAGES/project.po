@@ -892,6 +892,21 @@ msgstr "Määritetty IP-osoite"
 msgid "An invalid IP address was specified."
 msgstr "Annettiin virheellinen IP-osoite."
 
+msgid "{address} is a multicast address, not a device address"
+msgstr "{address} on monilähetysosoite, ei laitteen osoite"
+
+msgid "{address} is a loopback address, not a device address"
+msgstr "{address} on silmukkaosoite, ei laitteen osoite"
+
+msgid "{address} is a broadcast address, not a device address"
+msgstr "{address} on yleislähetysosoite, ei laitteen osoite"
+
+msgid "{address} is not a device address"
+msgstr "{address} ei ole laitteen osoite"
+
+msgid "{mask} is not a valid subnet mask"
+msgstr "{mask} ei ole kelvollinen aliverkon peite"
+
 msgid "Change assigned IP address of '{0}' to '{1}'."
 msgstr "Laitteen '{0}' määritetty IP-osoite muutettu: '{1}'."
 
@@ -1936,6 +1951,12 @@ msgstr "Aseta kuvaus"
 
 msgid "Set sending group address"
 msgstr "Aseta lähettävä ryhmäosoite"
+
+msgid "Set sending group address of {target} to {address}"
+msgstr "Aseta lähettävä ryhmäosoite: {target} → {address}"
+
+msgid "The device's plug-in configuration decides on which address this object sends. Change it there, in Plugin Config."
+msgstr "Laitteen plugin-asetukset määräävät, mihin osoitteeseen tämä objekti lähettää. Muuta se siellä, kohdassa Plugin-asetukset."
 
 msgid "Add installation"
 msgstr "Lisää asennus"
@@ -5530,3 +5551,15 @@ msgstr "Laite hylkäsi nollauksen: se ei tue tätä nollauksen tyyppiä."
 
 msgid "Not confirmed"
 msgstr "Ei vahvistettu"
+
+msgid "The other version of the project is kept as {path}."
+msgstr "Projektin toinen versio säilytetään tiedostona {path}."
+
+msgid "{home} cannot be reached. The editor's local copy was opened instead."
+msgstr "{home} ei ole tavoitettavissa. Sen sijaan avattiin editorin paikallinen kopio."
+
+msgid "The project could not be written to {home}: {error}\nYour changes are kept in the editor's local copy. To try again, open the project and close it."
+msgstr "Projektia ei voitu kirjoittaa kohteeseen {home}: {error}\nMuutoksesi säilyvät editorin paikallisessa kopiossa. Yritä uudelleen avaamalla projekti ja sulkemalla se."
+
+msgid "{home} was changed elsewhere while the project was open, so it was not overwritten. Your changes are kept in the editor's local copy. Open the project again to choose between the two versions."
+msgstr "{home} muuttui muualla projektin ollessa auki, joten sitä ei korvattu. Muutoksesi säilyvät editorin paikallisessa kopiossa. Avaa projekti uudelleen ja valitse toinen versioista."

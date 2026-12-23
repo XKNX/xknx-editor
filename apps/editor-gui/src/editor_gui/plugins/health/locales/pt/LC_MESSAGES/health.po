@@ -31,6 +31,30 @@ msgstr "{address} {name}: endereço de grupo duplicado"
 msgid "{address} {name}: invalid group address"
 msgstr "{address} {name}: endereço de grupo inválido"
 
+msgid "{device}: static IP address missing"
+msgstr "{device}: falta o endereço IP estático"
+
+msgid "{device}: subnet mask missing"
+msgstr "{device}: falta a máscara de sub-rede"
+
+msgid "{device}: duplicate IP address {address}"
+msgstr "{device}: endereço IP {address} duplicado"
+
+msgid "{device}: {reason}"
+msgstr "{device}: {reason}"
+
+msgid "{device}: invalid IP address {address}"
+msgstr "{device}: endereço IP {address} inválido"
+
+msgid "{device}: {address} is the network address of its subnet (subnet mask {mask})"
+msgstr "{device}: {address} é o endereço de rede da sua sub-rede (máscara de sub-rede {mask})"
+
+msgid "{device}: {address} is the broadcast address of its subnet (subnet mask {mask})"
+msgstr "{device}: {address} é o endereço de difusão da sua sub-rede (máscara de sub-rede {mask})"
+
+msgid "{device}: default gateway {gateway} is outside the subnet of {address} (subnet mask {mask})"
+msgstr "{device}: o gateway predefinido {gateway} está fora da sub-rede de {address} (máscara de sub-rede {mask})"
+
 msgid "{device}: group object {object} ({size}) does not fit {address} {name} ({type}, {type_size})"
 msgstr "{device}: o objeto de grupo {object} ({size}) não é compatível com {address} {name} ({type}, {type_size})"
 
@@ -81,6 +105,21 @@ msgstr "Endereço de Grupo Duplicado"
 
 msgid "Invalid Group Address"
 msgstr "Endereço de Grupo Inválido"
+
+msgid "Incomplete IP Configuration"
+msgstr "Configuração IP Incompleta"
+
+msgid "Duplicate IP Address"
+msgstr "Endereço IP Duplicado"
+
+msgid "Invalid IP Address"
+msgstr "Endereço IP Inválido"
+
+msgid "Invalid Subnet Mask"
+msgstr "Máscara de Sub-rede Inválida"
+
+msgid "Default Gateway Outside the Subnet"
+msgstr "Gateway Predefinido Fora da Sub-rede"
 
 msgid "Group Object Size Mismatch"
 msgstr "Tamanho do Objeto de Grupo Incompatível"

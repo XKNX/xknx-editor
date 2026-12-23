@@ -1,5 +1,6 @@
 import base64
 import binascii
+import zipfile
 from collections.abc import (
     Mapping,
 )
@@ -161,8 +162,11 @@ class DownloadsMixin(Declared):
     ) -> str | None:
         """Change the IP settings of an IP device in one undo step; ``None`` leaves a value. The
         addresses are read like :func:`~xknxeditor.proj.core.ip_settings.parse_ipv4`. Returns
-        the message for an address that cannot be read (nothing changes then), else None."""
-        from xknxeditor.proj.core.ip_settings import parse_ipv4
+        the message for an address that cannot be read, or for a value that is never right
+        (nothing changes then), else None. What is missing or does not fit together is taken,
+        so that the fields can be filled in one after the other: Health reports it."""
+        from editor_gui.plugins.project.ip_text import ip_fault_text
+        from xknxeditor.proj.core.ip_settings import IpSettingsError, parse_ipv4
 
         if self._edit_blocked(node_id):
             return None
@@ -186,11 +190,48 @@ class DownloadsMixin(Declared):
                 tool_managed=settings.tool_managed,
                 label=label,
             )
+        except IpSettingsError as error:
+            return ip_fault_text(error.fault, error.value) or S.CONFIGURE_IP_INVALID
         except ValueError:
             return S.CONFIGURE_IP_INVALID
         if changed:
             self._bump(structural=False)
         return None
+
+    @io_guarded(dict)
+    @revision_cached
+    def fixed_ip_configs(self) -> dict[int, dict[str, str]]:
+        """The stored IP settings (``IPConfig``) of the devices, by node id, that a download gives
+        a fixed address: IP devices on a line whose application leaves its IP configuration to
+        the tool. A program whose product file cannot be read is left out: who sets it is not
+        known then."""
+        from xknxeditor.prod.errors import ArchiveError
+        from xknxeditor.proj.core.ip_settings import ASSIGN_FIXED
+
+        if self._pid is None:
+            return {}
+        written: dict[str, bool] = {}
+        configs: dict[int, dict[str, str]] = {}
+        for row in self._svc.devices(self._pid):
+            config, program = row.ip_config, row.hardware2program_ref_id
+            if (
+                not config
+                or not program
+                or row.segment_id is None
+                or config.get("Assign") != ASSIGN_FIXED
+            ):
+                continue
+            if program not in written:
+                try:
+                    written[program] = (
+                        self._catalog.hardware_is_ip_enabled(program)
+                        and self._catalog.ip_config(program) == "Tool"
+                    )
+                except (OSError, ArchiveError, zipfile.BadZipFile):
+                    written[program] = False
+            if written[program]:
+                configs[row.id] = config
+        return configs
 
     @io_guarded(lambda: None)
     def ip_download_config(self, device: Device) -> "IpDeviceConfig | None":

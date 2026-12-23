@@ -892,6 +892,21 @@ msgstr "Призначена IP-адреса"
 msgid "An invalid IP address was specified."
 msgstr "Вказано недійсну IP-адресу."
 
+msgid "{address} is a multicast address, not a device address"
+msgstr "{address} — мультикаст-адреса, а не адреса пристрою"
+
+msgid "{address} is a loopback address, not a device address"
+msgstr "{address} — адреса зворотної петлі, а не адреса пристрою"
+
+msgid "{address} is a broadcast address, not a device address"
+msgstr "{address} — широкомовна адреса, а не адреса пристрою"
+
+msgid "{address} is not a device address"
+msgstr "{address} не є адресою пристрою"
+
+msgid "{mask} is not a valid subnet mask"
+msgstr "{mask} не є дійсною маскою підмережі"
+
 msgid "Change assigned IP address of '{0}' to '{1}'."
 msgstr "Призначену IP-адресу '{0}' змінено на '{1}'."
 
@@ -1936,6 +1951,12 @@ msgstr "Задати опис"
 
 msgid "Set sending group address"
 msgstr "Задати передавальну групову адресу"
+
+msgid "Set sending group address of {target} to {address}"
+msgstr "Задати передавальну групову адресу: {target} → {address}"
+
+msgid "The device's plug-in configuration decides on which address this object sends. Change it there, in Plugin Config."
+msgstr "На яку адресу передає цей об’єкт, визначає налаштування плагіна пристрою. Змініть це там, у розділі «Налаштування плагіна»."
 
 msgid "Add installation"
 msgstr "Додати інсталяцію"
@@ -5586,3 +5607,15 @@ msgstr "Пристрій відхилив скидання: цей тип ски
 
 msgid "Not confirmed"
 msgstr "Не підтверджено"
+
+msgid "The other version of the project is kept as {path}."
+msgstr "Іншу версію проєкту збережено як {path}."
+
+msgid "{home} cannot be reached. The editor's local copy was opened instead."
+msgstr "Немає доступу до {home}. Натомість відкрито локальну копію редактора."
+
+msgid "The project could not be written to {home}: {error}\nYour changes are kept in the editor's local copy. To try again, open the project and close it."
+msgstr "Не вдалося записати проєкт у {home}: {error}\nВаші зміни збережено в локальній копії редактора. Щоб спробувати ще раз, відкрийте проєкт і закрийте його."
+
+msgid "{home} was changed elsewhere while the project was open, so it was not overwritten. Your changes are kept in the editor's local copy. Open the project again to choose between the two versions."
+msgstr "Файл {home} було змінено в іншому місці, поки проєкт був відкритий, тому його не перезаписано. Ваші зміни збережено в локальній копії редактора. Відкрийте проєкт знову, щоб вибрати одну з двох версій."

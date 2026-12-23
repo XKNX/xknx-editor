@@ -1983,7 +1983,10 @@ class ConfigurePanel:
             buffer,
         )
         self._ip_buffers[field] = buffer
-        if imgui.is_item_deactivated_after_edit() and buffer != value:
+        left = imgui.is_item_deactivated_after_edit()
+        if left and self._ip_error is not None and self._ip_error[0] == field:
+            self._ip_error = None
+        if left and buffer != value:
             if field != "assigned":
                 self._ip_edit(device, field, buffer)
             elif buffer.strip() or value:

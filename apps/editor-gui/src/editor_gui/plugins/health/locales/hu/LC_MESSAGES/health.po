@@ -31,6 +31,30 @@ msgstr "{address} {name}: ismétlődő csoportcím"
 msgid "{address} {name}: invalid group address"
 msgstr "{address} {name}: érvénytelen csoportcím"
 
+msgid "{device}: static IP address missing"
+msgstr "{device}: hiányzik a statikus IP-cím"
+
+msgid "{device}: subnet mask missing"
+msgstr "{device}: hiányzik az alhálózati maszk"
+
+msgid "{device}: duplicate IP address {address}"
+msgstr "{device}: ismétlődő IP-cím: {address}"
+
+msgid "{device}: {reason}"
+msgstr "{device}: {reason}"
+
+msgid "{device}: invalid IP address {address}"
+msgstr "{device}: érvénytelen IP-cím: {address}"
+
+msgid "{device}: {address} is the network address of its subnet (subnet mask {mask})"
+msgstr "{device}: {address} a saját alhálózatának hálózati címe (alhálózati maszk: {mask})"
+
+msgid "{device}: {address} is the broadcast address of its subnet (subnet mask {mask})"
+msgstr "{device}: {address} a saját alhálózatának szórási címe (alhálózati maszk: {mask})"
+
+msgid "{device}: default gateway {gateway} is outside the subnet of {address} (subnet mask {mask})"
+msgstr "{device}: az alapértelmezett átjáró ({gateway}) kívül esik a következő cím alhálózatán: {address} (alhálózati maszk: {mask})"
+
 msgid "{device}: group object {object} ({size}) does not fit {address} {name} ({type}, {type_size})"
 msgstr "{device}: a(z) {object} ({size}) kommunikációs objektum nem illik ehhez: {address} {name} ({type}, {type_size})"
 
@@ -78,6 +102,21 @@ msgstr "Ismétlődő csoportcím"
 
 msgid "Invalid Group Address"
 msgstr "Érvénytelen csoportcím"
+
+msgid "Incomplete IP Configuration"
+msgstr "Hiányos IP-konfiguráció"
+
+msgid "Duplicate IP Address"
+msgstr "Ismétlődő IP-cím"
+
+msgid "Invalid IP Address"
+msgstr "Érvénytelen IP-cím"
+
+msgid "Invalid Subnet Mask"
+msgstr "Érvénytelen alhálózati maszk"
+
+msgid "Default Gateway Outside the Subnet"
+msgstr "Alapértelmezett átjáró az alhálózaton kívül"
 
 msgid "Group Object Size Mismatch"
 msgstr "A kommunikációs objektum mérete nem egyezik"
