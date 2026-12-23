@@ -1524,6 +1524,9 @@ msgstr "Αυτή η συσκευή χρειάζεται τα βασικά δεδ
 msgid "Incompatible mask version: {found} instead of {expected}"
 msgstr "Μη συμβατή έκδοση μάσκας: {found} αντί για {expected}"
 
+msgid "The device that answered is of another type than the one in the project. Its application was not changed. Check that it is the right device and that no other device uses its address."
+msgstr "Η συσκευή που απάντησε είναι άλλου τύπου από αυτήν του έργου. Η εφαρμογή της δεν άλλαξε. Ελέγξτε ότι είναι η σωστή συσκευή και ότι καμία άλλη συσκευή δεν χρησιμοποιεί τη διεύθυνσή της."
+
 msgid "Waiting"
 msgstr "Σε αναμονή"
 

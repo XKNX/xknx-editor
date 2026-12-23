@@ -1524,6 +1524,9 @@ msgstr "Цьому пристрою потрібні майстер-дані KNX
 msgid "Incompatible mask version: {found} instead of {expected}"
 msgstr "Несумісна версія маски: {found} замість {expected}"
 
+msgid "The device that answered is of another type than the one in the project. Its application was not changed. Check that it is the right device and that no other device uses its address."
+msgstr "Пристрій, що відповів, іншого типу, ніж пристрій у проєкті. Його застосунок не змінено. Перевірте, що це потрібний пристрій і що його адресу не використовує інший пристрій."
+
 msgid "Waiting"
 msgstr "Очікування"
 

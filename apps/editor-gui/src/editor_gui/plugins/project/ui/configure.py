@@ -29,7 +29,9 @@ from editor_gui.local_time import stamp_text
 from editor_gui.native_pages import native_pages
 from editor_gui.os_open import open_url
 from editor_gui.plugins.project.abb_ibus.strings import S as IBUS
+from editor_gui.plugins.project.carel.strings import S as CAREL
 from editor_gui.plugins.project.operation_text import reset_presets
+from editor_gui.plugins.project.service_mixins.carel import is_carel
 from editor_gui.plugins.project.smarttouch import is_smarttouch
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui import name_focus
@@ -348,6 +350,7 @@ class ConfigurePanel:
         render_gira_dali: Callable[[Device], None] | None = None,
         render_siemens_dali: Callable[[Device], None] | None = None,
         render_abb_ibus: Callable[[Device], None] | None = None,
+        render_carel: Callable[[Device], None] | None = None,
         render_plugin_params: Callable[[Device], None] | None = None,
         has_plugin_params: Callable[[Device], bool] | None = None,
         plugin_capabilities: Callable[[Device], PluginCapabilities | None]
@@ -562,6 +565,7 @@ class ConfigurePanel:
         self._render_gira_dali = render_gira_dali
         self._render_siemens_dali = render_siemens_dali
         self._render_abb_ibus = render_abb_ibus
+        self._render_carel = render_carel
         self._render_plugin_params = render_plugin_params
         self._has_plugin_params = has_plugin_params
         self._plugin_capabilities = plugin_capabilities
@@ -1507,6 +1511,14 @@ class ConfigurePanel:
                 and imgui.begin_tab_item(f"{IBUS.TAB}###editor_tab_abb_ibus")[0]
             ):
                 self._render_abb_ibus(device)
+                imgui.end_tab_item()
+
+            if (
+                self._render_carel is not None
+                and is_carel(device)
+                and imgui.begin_tab_item(f"{CAREL.TAB}###editor_tab_carel")[0]
+            ):
+                self._render_carel(device)
                 imgui.end_tab_item()
 
             if (

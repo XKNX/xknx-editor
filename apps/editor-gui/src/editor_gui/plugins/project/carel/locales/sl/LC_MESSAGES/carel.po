@@ -1,0 +1,306 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: xknx-editor carel 1.0\n"
+"Language: sl\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "Carel"
+msgstr "Carel"
+
+msgid "General Settings"
+msgstr "Splošne nastavitve"
+
+msgid "Datapoints Settings"
+msgstr "Nastavitve podatkovnih točk"
+
+msgid "String Tables"
+msgstr "Tabele besedil"
+
+msgid "Modbus Settings"
+msgstr "Nastavitve Modbus"
+
+msgid "KNX Settings"
+msgstr "Nastavitve KNX"
+
+msgid "Slave Address"
+msgstr "Naslov slave"
+
+msgid "Baud"
+msgstr "Baud"
+
+msgid "Max Multiple Coils"
+msgstr "Največ coilov na zahtevo"
+
+msgid "Max Multiple Regs"
+msgstr "Največ registrov na zahtevo"
+
+msgid "Selected Crosstable"
+msgstr "Izbrana navzkrižna tabela"
+
+msgid "Transmission Delay (Seconds) After Bus Voltage Recovery"
+msgstr "Zakasnitev pošiljanja (sekunde) po povrnitvi napetosti vodila"
+
+msgid "Max Number of Telegrams per Second (0 = Unlimited)"
+msgstr "Največje število telegramov na sekundo (0 = neomejeno)"
+
+msgid "Import 2CF…"
+msgstr "Uvozi 2CF…"
+
+msgid "Carel variable files (*.2cf *.2ct)"
+msgstr "Datoteke spremenljivk Carel (*.2cf *.2ct)"
+
+msgid "Import a variable file (.2cf) in General Settings to add datapoints."
+msgstr "Za dodajanje podatkovnih točk uvozite datoteko spremenljivk (.2cf) v razdelku Splošne nastavitve."
+
+msgid "Obj #"
+msgstr "Obj. #"
+
+msgid "Variable"
+msgstr "Spremenljivka"
+
+msgid "Description"
+msgstr "Opis"
+
+msgid "Add…"
+msgstr "Dodaj…"
+
+msgid "Delete"
+msgstr "Izbriši"
+
+msgid "Select a datapoint to edit it."
+msgstr "Izberite podatkovno točko, ki jo želite urediti."
+
+msgid "Modbus Datapoint"
+msgstr "Podatkovna točka Modbus"
+
+msgid "Name"
+msgstr "Ime"
+
+msgid "Type"
+msgstr "Vrsta"
+
+msgid "Address Read"
+msgstr "Naslov za branje"
+
+msgid "Address Write"
+msgstr "Naslov za pisanje"
+
+msgid "Number of Regs"
+msgstr "Število registrov"
+
+msgid "Endianness"
+msgstr "Vrstni red bajtov"
+
+msgid "Value Conversion"
+msgstr "Pretvorba vrednosti"
+
+msgid "Value"
+msgstr "Vrednost"
+
+msgid "Bit Position"
+msgstr "Položaj bita"
+
+msgid "Number of Bits"
+msgstr "Število bitov"
+
+msgid "A"
+msgstr "A"
+
+msgid "B"
+msgstr "B"
+
+msgid "Rounding"
+msgstr "Zaokroževanje"
+
+msgid "Truth Value"
+msgstr "Vrednost za resnično"
+
+msgid "Invert Boolean"
+msgstr "Obrni logično vrednost"
+
+msgid "KNX Datapoint"
+msgstr "Podatkovna točka KNX"
+
+msgid "KNX Type"
+msgstr "Vrsta KNX"
+
+msgid "Mapping Table"
+msgstr "Tabela preslikav"
+
+msgid "Not used"
+msgstr "Ni v uporabi"
+
+msgid "Sending Condition"
+msgstr "Pogoj pošiljanja"
+
+msgid "No send"
+msgstr "Ne pošiljaj"
+
+msgid "On change"
+msgstr "Ob spremembi"
+
+msgid "On difference"
+msgstr "Ob razliki"
+
+msgid "Sending Difference"
+msgstr "Razlika za pošiljanje"
+
+msgid "Cyclic Sending"
+msgstr "Ciklično pošiljanje"
+
+msgid "Interval [s]"
+msgstr "Interval [s]"
+
+msgid "Yes"
+msgstr "Da"
+
+msgid "No"
+msgstr "Ne"
+
+msgid "Add Datapoint"
+msgstr "Dodaj podatkovno točko"
+
+msgid "Filter"
+msgstr "Filter"
+
+msgid "OK"
+msgstr "OK"
+
+msgid "Cancel"
+msgstr "Prekliči"
+
+msgid "Every object of the gateway is used."
+msgstr "Vsi objekti prehoda so v uporabi."
+
+msgid "Select Crosstable"
+msgstr "Izbira navzkrižne tabele"
+
+msgid "The file asks where the integer variables are in the controller's address range."
+msgstr "Datoteka zahteva podatek, kje v naslovnem območju krmilnika so celoštevilske spremenljivke."
+
+msgid "#"
+msgstr "#"
+
+msgid "Number of Entries"
+msgstr "Število vnosov"
+
+msgid "Text"
+msgstr "Besedilo"
+
+msgid "Warning"
+msgstr "Opozorilo"
+
+msgid "Importing a new 2CF file deletes all configured datapoints. Do you want to continue?"
+msgstr "Uvoz nove datoteke 2CF izbriše vse nastavljene podatkovne točke. Ali želite nadaljevati?"
+
+msgid "Remove Group Associations"
+msgstr "Odstrani skupinske povezave"
+
+msgid "This change removes group associations. Do you really want to delete them?"
+msgstr "Ta sprememba odstrani skupinske povezave. Ali jih res želite izbrisati?"
+
+msgid "The device is no Carel Modbus-KNX gateway."
+msgstr "Naprava ni prehod Carel Modbus-KNX."
+
+msgid "No variable file is imported."
+msgstr "Uvožena ni nobena datoteka spremenljivk."
+
+msgid "The imported variable file has no variable {index}."
+msgstr "Uvožena datoteka spremenljivk nima spremenljivke {index}."
+
+msgid "The variable file cannot be read: {error}"
+msgstr "Datoteke spremenljivk ni mogoče prebrati: {error}"
+
+msgid "Import Carel variables"
+msgstr "Uvoz spremenljivk Carel"
+
+msgid "Add Carel datapoint"
+msgstr "Dodajanje podatkovne točke Carel"
+
+msgid "Delete Carel datapoint"
+msgstr "Brisanje podatkovne točke Carel"
+
+msgid "Change Carel datapoint"
+msgstr "Sprememba podatkovne točke Carel"
+
+msgid "Change Carel settings"
+msgstr "Sprememba nastavitev Carel"
+
+msgid "Change Carel string table"
+msgstr "Sprememba tabele besedil Carel"
+
+msgid "Coil"
+msgstr "Coil"
+
+msgid "Discrete input"
+msgstr "Discrete input"
+
+msgid "Holding register"
+msgstr "Holding register"
+
+msgid "Input register"
+msgstr "Input register"
+
+msgid "Boolean"
+msgstr "Logična vrednost"
+
+msgid "Integer signed"
+msgstr "Celo število s predznakom"
+
+msgid "Integer unsigned"
+msgstr "Celo število brez predznaka"
+
+msgid "Floating point"
+msgstr "Število s plavajočo vejico"
+
+msgid "To nearest"
+msgstr "Na najbližje"
+
+msgid "Down"
+msgstr "Navzdol"
+
+msgid "Up"
+msgstr "Navzgor"
+
+msgid "Towards zero"
+msgstr "Proti ničli"
+
+msgid "Away from zero"
+msgstr "Stran od ničle"
+
+msgid "Big (2,1)"
+msgstr "Big (2,1)"
+
+msgid "Little (1,2)"
+msgstr "Little (1,2)"
+
+msgid "Big (4,3,2,1)"
+msgstr "Big (4,3,2,1)"
+
+msgid "Little (1,2,3,4)"
+msgstr "Little (1,2,3,4)"
+
+msgid "Big swapped (3,4,1,2)"
+msgstr "Big, zamenjano (3,4,1,2)"
+
+msgid "Little swapped (2,1,4,3)"
+msgstr "Little, zamenjano (2,1,4,3)"
+
+msgid "{rate} Baud"
+msgstr "{rate} Baud"
+
+msgid "Table {number}"
+msgstr "Tabela {number}"
+
+msgid "{count} variable imported"
+msgid_plural "{count} variables imported"
+msgstr[0] "Uvožena {count} spremenljivka"
+msgstr[1] "Uvoženi {count} spremenljivki"
+msgstr[2] "Uvožene {count} spremenljivke"
+msgstr[3] "Uvoženih {count} spremenljivk"
+
+msgid "The group associations of the following datapoints cannot be moved, so the datapoint is not deleted."
+msgstr "Skupinskih povezav naslednjih podatkovnih točk ni mogoče premakniti, zato podatkovna točka ne bo izbrisana."

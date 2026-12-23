@@ -43,6 +43,7 @@ if TYPE_CHECKING:
 
     from editor_gui.device import Device
     from editor_gui.plugins.base import Logger, PluginAPI
+    from editor_gui.plugins.project.service import DeviceProduct
     from xknxeditor.download.factory_image import FactoryImage
     from xknxeditor.prod import Application
     from xknxeditor.recover import LinkWarning, RecoveredDevice
@@ -63,6 +64,8 @@ class RecoverEntry:
     product_ref_id: str | None = None
     hardware2program_ref_id: str | None = None
     product_name: str | None = None
+    # What the new device shows of its product.
+    product: DeviceProduct | None = None
     application: Application | None = None
     recovered: RecoveredDevice | None = None
     state: str = ""
@@ -186,15 +189,17 @@ def _search_hooks(application: Application) -> _SearchHooks:
     """What the search of the parameters of a device of ``application`` takes from the families
     with a configuration of their own (see ``recover_parameters``)."""
     from editor_gui.plugin_providers import ParameterReader, device_reader
-    from editor_gui.plugins.recover import mdt, smarttouch
+    from editor_gui.plugins.recover import carel, mdt, smarttouch
 
     reader = device_reader(application)
 
     return {
         "editable_parameter_refs": mdt.editable_parameter_refs(application)
-        | smarttouch.editable_parameter_refs(application),
+        | smarttouch.editable_parameter_refs(application)
+        | carel.editable_parameter_refs(application),
         "parameter_candidates": mdt.parameter_candidates(application),
-        "known_values": smarttouch.known_values(application),
+        "known_values": smarttouch.known_values(application)
+        or carel.known_values(application),
         "parameter_decoder": reader.decoder
         if isinstance(reader, ParameterReader)
         else None,
@@ -374,6 +379,7 @@ class RecoverService:
         entry.candidates = 0
         entry.application = None
         entry.product_ref_id = entry.hardware2program_ref_id = entry.product_name = None
+        entry.product = None
         entry.product_mask_version = None
         entry.match_reason = ""
         entry.ambiguous = False
@@ -401,6 +407,7 @@ class RecoverService:
             self._use_candidate(entry, entry.catalog_candidates[0])
 
     def _use_candidate(self, entry: RecoverEntry, candidate: CatalogCandidate) -> None:
+        from editor_gui.plugins.project.service import DeviceProduct
         from editor_gui.plugins.recover.strings import S
 
         application = self._api.catalog.get_application(candidate.application_id)
@@ -408,6 +415,12 @@ class RecoverService:
         entry.product_ref_id = candidate.product_ref_id
         entry.hardware2program_ref_id = candidate.hardware2program_ref_id
         entry.product_name = candidate.product_name
+        entry.product = DeviceProduct(
+            candidate.product_name,
+            candidate.hardware_name,
+            candidate.order_number,
+            candidate.manufacturer_name,
+        )
         entry.product_mask_version = candidate.mask_version
         entry.match_reason = candidate.match_reason
         entry.ambiguous = len(
@@ -1193,7 +1206,9 @@ class RecoverService:
     def _download_online(self, manufacturer_id: str, item_ids: list[str]) -> int | None:
         """Download and import the online catalog products; how many product versions were
         added, None when none could be downloaded. A failed download or import of several
-        products is tried again product by product, so one failure leaves the others."""
+        products is tried again product by product, so one failure leaves the others: by the
+        catalog when the service refuses to bundle them, which then reports each failure."""
+        failures: list[tuple[str, Exception]] = []
         batches = (
             [item_ids] if len(item_ids) == 1 else [item_ids, *([i] for i in item_ids)]
         )
@@ -1209,12 +1224,18 @@ class RecoverService:
                     if self._cancel:
                         break
                     added = (added or 0) + len(
-                        self._api.catalog.download_online_products(batch)
+                        self._api.catalog.download_online_products(
+                            batch,
+                            on_failure=lambda item, exc: failures.append((item, exc)),
+                        )
                     )
             except Exception as exc:
                 if len(batch) == 1:
                     self._catalog_error(batch[0], exc)
-                continue
+                if not failures:
+                    continue
+            for item, error in failures:
+                self._catalog_error(item, error)
             if len(batch) > 1:
                 break
         return added
@@ -1436,6 +1457,7 @@ class RecoverService:
                     application,
                     segment_id=segment_id,
                     address=device_octet,
+                    product=entry.product,
                     # Recovered values are applied as instance overrides at creation, so
                     # an inactive/conditional parameter is stored (and ignored by the
                     # evaluator) rather than raising mid-device via a live set.
@@ -1461,6 +1483,7 @@ class RecoverService:
                 if device_id is None or device is None:
                     raise RuntimeError(f"{entry.address} was not added")
                 from editor_gui.plugins.recover import (
+                    carel,
                     siemens,
                     siemens_dali2,
                     smarttouch,
@@ -1530,7 +1553,18 @@ class RecoverService:
                     # object table.
                     device, number_to_ref = native
                 else:
-                    self._apply_flags(device, recovered, number_to_ref)
+                    # The download switches the communication of an unlinked object off,
+                    # the gateway's configuration tool on.
+                    self._apply_flags(
+                        device,
+                        recovered,
+                        number_to_ref,
+                        unlinked_communication=not carel.supports(application),
+                    )
+                if carel.supports(application):
+                    # Before the links: a group address takes its type from the object.
+                    carel.apply_recovered(project, device_id)
+                    device = project.find_device_by_node_id(device_id) or device
                 self._apply_links(device, recovered, number_to_ref)
                 project.recalculate_params(
                     device_id, list(recovered.parameters.values), stored=True

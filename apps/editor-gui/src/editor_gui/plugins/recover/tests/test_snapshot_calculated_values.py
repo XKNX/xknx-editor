@@ -108,6 +108,8 @@ def test_a_snapshot_gets_the_calculated_values_before_its_objects() -> None:
     import computes it, so the objects of all three channels have their references."""
     application = parse_application_xml(_XML.encode(), "M-00FA")[0]
     product = SimpleNamespace(
+        hardware_name=None,
+        manufacturer_name=None,
         product_ref_id="P-1",
         hardware2program_ref_id="HP-1",
         name="Channels",
@@ -122,6 +124,7 @@ def test_a_snapshot_gets_the_calculated_values_before_its_objects() -> None:
         find_products_for_application=lambda **_kwargs: [product],
         get_application=lambda _id: application,
         factory_image=lambda _id: None,
+        product_name=lambda product: product.name or "",
         product_facts=lambda _id: ProductFacts(
             application.program.mask_version, False, None, None, ()
         ),

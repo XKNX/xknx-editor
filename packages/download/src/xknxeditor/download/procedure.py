@@ -176,6 +176,7 @@ if TYPE_CHECKING:
     from xknxeditor.prod import Application, MasterData
 
     from .image import DownloadImage, PackedGroupTables, PropertyValue
+    from .mask_check import DeviceMaskCheck
     from .programmer import ConnectionManager
 
 logger = logging.getLogger(__name__)
@@ -588,6 +589,7 @@ class LoadProcedureRunner:
         scope: DownloadScope = DownloadScope.FULL,
         object_types: Mapping[int, int] | None = None,
         expected_descriptor: int | None = None,
+        mask_check: DeviceMaskCheck | None = None,
         negotiate_apdu: bool = False,
         apdu_overhead: int = 0,
         authorize_levels: int = 0,
@@ -612,9 +614,10 @@ class LoadProcedureRunner:
         With a ``connection_manager``, when ``expected_descriptor`` is given the
         device's mask version (device descriptor type 0) is read once on the first
         connection and must match, guarding against programming the wrong device;
-        when ``negotiate_apdu`` is set the device's maximum APDU length is read
+        ``mask_check`` compares it with the application's mask, unless it has read it
+        before; when ``negotiate_apdu`` is set the device's maximum APDU length is read
         once and used for the rest of the run (chunked writes then use larger
-        telegrams). Both are skipped for a fixed ``programmer``.
+        telegrams). All are skipped for a fixed ``programmer``.
 
         ``application_loaded`` runs a full procedure on a device that already has
         the application loaded (``PreferPartialDownloadIfApplicationLoaded``): the
@@ -677,6 +680,10 @@ class LoadProcedureRunner:
         # failure that touched nothing from one that may have left the device
         # with partially rewritten or unloaded tables.
         self.state_mutated = False
+        # Set once the device has confirmed the new Tool Key, or uses it already; and once the
+        # key is on its way.
+        self.tool_key_loaded = False
+        self.tool_key_sent = False
         self._programmer = programmer
         self._manager = connection_manager
         self._max_apdu_length = (
@@ -691,6 +698,7 @@ class LoadProcedureRunner:
         # (used when a Master Reset reports a longer device process time).
         self._pending_cooldown: float | None = None
         self._expected_descriptor = expected_descriptor
+        self._mask_check = mask_check
         self._negotiate_apdu = negotiate_apdu
         self._descriptor_checked = False
         self._negotiated_apdu: int | None = None
@@ -1281,8 +1289,8 @@ class LoadProcedureRunner:
         """Guard the device mask, negotiate the APDU length, and authorize.
 
         Runs on the first opened connection: reads the device descriptor to
-        confirm the mask matches ``expected_descriptor`` (guarding against
-        programming the wrong device) and reads the device's maximum APDU length
+        confirm the mask matches ``expected_descriptor`` or fits the application
+        (``mask_check``, guarding against programming the wrong device) and reads the device's maximum APDU length
         to use larger telegrams. The negotiated length is remembered and reapplied
         after a reconnect, so it is read only once. When the mask uses access
         protection (``authorize_levels`` greater than zero) an A_Authorize
@@ -1299,6 +1307,10 @@ class LoadProcedureRunner:
                 )
             self._descriptor_checked = True
             logger.info("device mask confirmed: descriptor %#06x", actual)
+            if self._mask_check is not None:
+                self._mask_check.check(actual)
+        if self._mask_check is not None:
+            await self._mask_check.read(programmer)
         if self._negotiate_apdu:
             if self._negotiated_apdu is None:
                 if self._property_services:
@@ -3258,22 +3270,25 @@ class LoadProcedureRunner:
                 start_index=control.start_element,
                 verify=control.verify,
             )
-            return
-        await programmer.write_property(
-            await self._object_index(index),
-            control.prop_id,
-            data,
-            count=control.count,
-            start_index=control.start_element,
-            # The Tool Key is write-only: its response carries no elements (3/5/1 6.3.10).
-            verify=control.verify and not tool_key,
-        )
+        else:
+            await programmer.write_property(
+                await self._object_index(index),
+                control.prop_id,
+                data,
+                count=control.count,
+                start_index=control.start_element,
+                # The Tool Key is write-only: its response carries no elements (3/5/1 6.3.10).
+                verify=control.verify and not tool_key,
+            )
+        if tool_key:
+            self.tool_key_loaded = True
 
     async def _announce_tool_key(self, key: bytes) -> bool:
         """Prepare the secured connection for a Tool Key write; ``False`` when the device already
         uses ``key``, so there is nothing to write."""
         if getattr(self._manager, "active_key", None) == key:
             logger.info("download: %s already uses its Tool Key", self._target())
+            self.tool_key_loaded = True
             return False
         change = getattr(self._manager, "change_tool_key", None)
         if change is None:
@@ -3282,6 +3297,7 @@ class LoadProcedureRunner:
             )
         await self._initialize_sequence_number()
         change(key)
+        self.tool_key_sent = True
         logger.info("download: writing the Tool Key of %s", self._target())
         return True
 

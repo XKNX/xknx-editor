@@ -73,6 +73,33 @@ def effective_mode(group_address: GroupAddress) -> str | None:
     return forcing.security_mode if forcing is not None else group_address.security_mode
 
 
+def modes_changed_by_move(
+    moving: GroupAddress | GroupRange, place: GroupRange | None
+) -> dict[int, str | None]:
+    """The Security modes that would count (see :func:`effective_mode`) once a group address, or a
+    group with all below it, is in the group ``place`` (None: at the top), by group address id:
+    only those that are others than now."""
+    above = moving.group_range if isinstance(moving, GroupAddress) else moving.parent
+    now, then = forcing_range(above), forcing_range(place)
+    old = None if now is None else now.security_mode
+    new = None if then is None else then.security_mode
+    if old == new:
+        return {}
+    found = [moving] if isinstance(moving, GroupAddress) else []
+    groups = [] if isinstance(moving, GroupAddress) else [moving]
+    while groups:
+        group = groups.pop()
+        # One that forces its own Security does so anywhere.
+        if group.security_mode not in FORCED_MODES:
+            found.extend(group.group_addresses)
+            groups.extend(group.children)
+    return {
+        ga.id: new or ga.security_mode
+        for ga in found
+        if (new or ga.security_mode) != (old or ga.security_mode)
+    }
+
+
 def effective_modes(session: Session) -> dict[int, str | None]:
     """The Security mode that counts for every group address (see :func:`effective_mode`)."""
     ranges = {

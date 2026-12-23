@@ -1524,6 +1524,9 @@ msgstr "Este dispositivo necesita los datos maestros KNX, que todavía no se han
 msgid "Incompatible mask version: {found} instead of {expected}"
 msgstr "Versión de máscara incompatible: {found} en lugar de {expected}"
 
+msgid "The device that answered is of another type than the one in the project. Its application was not changed. Check that it is the right device and that no other device uses its address."
+msgstr "El dispositivo que respondió es de otro tipo que el del proyecto. Su aplicación no se modificó. Compruebe que es el dispositivo correcto y que ningún otro dispositivo usa su dirección."
+
 msgid "Waiting"
 msgstr "Esperando"
 

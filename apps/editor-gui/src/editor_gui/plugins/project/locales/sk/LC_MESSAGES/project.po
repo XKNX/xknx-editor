@@ -1065,6 +1065,9 @@ msgstr "Toto zariadenie potrebuje kmeňové údaje KNX, ktoré sa zatiaľ nepoda
 msgid "Incompatible mask version: {found} instead of {expected}"
 msgstr "Nekompatibilná verzia masky: {found} namiesto {expected}"
 
+msgid "The device that answered is of another type than the one in the project. Its application was not changed. Check that it is the right device and that no other device uses its address."
+msgstr "Zariadenie, ktoré odpovedalo, je iného typu ako zariadenie v projekte. Jeho aplikácia nebola zmenená. Skontrolujte, či ide o správne zariadenie a či jeho adresu nepoužíva iné zariadenie."
+
 msgid "Change Application Program"
 msgstr "Zmeniť aplikačný program"
 

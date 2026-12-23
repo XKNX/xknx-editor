@@ -590,7 +590,7 @@ def test_free_style_ranges_are_copied_and_cut(free: ProjectService) -> None:
     # Not into itself or a range in it.
     assert (
         paste("group_range", [lights], PasteTarget("group_range", hall), PasteOptions())
-        == S.PASTE_NO_RANGE_ROOM
+        == S.GROUP_MOVE_INTO_ITSELF
     )
     # Cut and pasted at the top: moved there.
     assert (
