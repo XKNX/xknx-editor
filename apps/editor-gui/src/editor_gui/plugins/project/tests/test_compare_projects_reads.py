@@ -21,7 +21,6 @@ from editor_gui.plugins.mcp.tests.test_server import (
     _build_ctx,  # pyright: ignore[reportPrivateUsage]
     _build_project_plugin,  # pyright: ignore[reportPrivateUsage]
 )
-from editor_gui.plugins.project import service as service_module
 from editor_gui.plugins.project.device_diff import diff_devices, snapshot_device
 from editor_gui.plugins.project.project_diff import (
     HIDDEN_SETTINGS,
@@ -33,6 +32,7 @@ from editor_gui.plugins.project.project_diff import (
 )
 from editor_gui.plugins.project.project_snapshot import read_project_snapshot
 from editor_gui.plugins.project.service import ProjectService
+from editor_gui.plugins.project.service_mixins import device_views
 from editor_gui.plugins.project.tests import test_application_update_loads as products
 from xknxeditor.prod import application as applications
 from xknxeditor.prod.parser_v2.dynamic import DynamicUI
@@ -181,7 +181,7 @@ class _Compared:
             )
             if app is None:
                 return None
-            device = service_module._compute_device(  # pyright: ignore[reportPrivateUsage]
+            device = device_views._compute_device(  # pyright: ignore[reportPrivateUsage]
                 project._device_inputs(  # pyright: ignore[reportPrivateUsage]
                     row,
                     app.id,
@@ -307,7 +307,7 @@ def test_no_evaluated_device_is_kept(
     before = _go_on_in_a_copy(project, tmp_path)
     for node_id in nodes:
         _set(project, node_id, 1, "2")
-    compute = service_module._compute_device  # pyright: ignore[reportPrivateUsage]
+    compute = device_views._compute_device  # pyright: ignore[reportPrivateUsage]
     computed: list[Any] = []
 
     def counted(*args: Any, **options: Any) -> Any:
@@ -315,7 +315,7 @@ def test_no_evaluated_device_is_kept(
         computed.append(compute(*args, **options))
         return computed[-1]
 
-    monkeypatch.setattr(service_module, "_compute_device", counted)
+    monkeypatch.setattr(device_views, "_compute_device", counted)
     with _Compared(project, before) as compare:
         assert len(compare().devices) == 3
     assert len(computed) == 6
