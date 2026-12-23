@@ -1379,7 +1379,7 @@ class DynamicUI:
         self._selector_tested_values = builder.selector_tested_values
         self._union_competitors = builder.union_competitors
         self._page_for = builder.page_param_for
-        self._state = GlobalState.from_project(
+        self._state: GlobalState = GlobalState.from_project(
             parameter_instance_refs=parameter_instance_refs,
             module_instances=module_instances,
             com_object_instance_refs=com_object_instance_refs,
@@ -2598,7 +2598,8 @@ class DynamicUI:
     def _apply_direct_edit(
         self, journal: Journal, ref_id: str, value: str, *, validate: bool
     ) -> tuple[ParameterState, str]:
-        """Strict-check, validate and journal one user edit (no calculations)."""
+        """Strict-check, validate and journal one user edit (no calculations). The caller
+        invalidates the evaluated tree."""
         scope, local = self._locate(ref_id)
         tc = self._idx.type_of(local)
         if local not in self._idx.parameter_refs or tc is None:
@@ -2619,7 +2620,6 @@ class DynamicUI:
         if validate:
             self._validate(scope, local, ref_id, value)
         journal.set(ref_id, value)
-        self._invalidate()
         return scope, local
 
     def edit_parameters(
@@ -2628,18 +2628,25 @@ class DynamicUI:
         *,
         validate: bool = True,
         skip_invalid: bool = False,
+        together: bool = False,
     ) -> ChangeSet:
         """Apply a batch of user edits, then run each affected calculation once.
 
         All direct edits are applied before any calculation runs, so a calculation reached by more
         than one edit's chain is evaluated a single time over the final input values instead of once
         per edit. ``skip_invalid`` drops the edits that fail (each applied and calculated on its own,
-        so one rejected edit does not discard the rest); otherwise the batch is all-or-nothing."""
+        so one rejected edit does not discard the rest); otherwise the batch is all-or-nothing.
+
+        The tree is evaluated after each edit, as one can show the parameter of the next.
+        ``together`` evaluates it once for all, for edits that do not depend on each other (the
+        same parameter of many channels), and rejects the batch when they turn out to (see
+        :meth:`_check_independent`)."""
         if skip_invalid:
             return self._edit_best_effort(edits, validate=validate)
         journal = self._journal()
         groups: dict[int, tuple[ParameterState, list[str]]] = {}
-        before: ParameterState | None = None
+        edited: dict[str, str | None] = {}
+        before: GlobalState | None = None
         try:
             # The state settled before the edit (see _change and _store_assigns).
             self.ui()
@@ -2648,7 +2655,12 @@ class DynamicUI:
                 scope, local = self._apply_direct_edit(
                     journal, ref_id, value, validate=validate
                 )
+                if together:
+                    edited[ref_id] = self.get_value(ref_id)
+                else:
+                    self._invalidate()
                 groups.setdefault(id(scope), (scope, []))[1].append(local)
+            self._invalidate()
             for scope, locals_ in groups.values():
                 run_calculations_many(
                     self._idx,
@@ -2663,6 +2675,8 @@ class DynamicUI:
             self._invalidate()
             self._build_ui(capture_active=True)
             self._store_assigns(journal, before, (ref for ref, _ in edits))
+            if together:
+                self._check_independent(journal, edited)
         except AllocatorOverflow as exc:
             journal.rollback()
             if before is not None:
@@ -2671,9 +2685,30 @@ class DynamicUI:
             raise self._overflow_rejection(exc, edits[-1][0]) from exc
         except BaseException:
             journal.rollback()
+            # The values of module instances an evaluated edit ended are gone from the state.
+            if before is not None:
+                self._state = before
             self._invalidate()
             raise
         return journal.changes()
+
+    def _check_independent(
+        self, journal: Journal, edited: Mapping[str, str | None]
+    ) -> None:
+        """Raise ``ValueError`` when edits made together may give something else than one after
+        another: one hides the parameter of another or changes its value, or a validation read
+        a value before the calculations and Assigns of the edits wrote it (a total of all
+        channels, say). ``edited``: the value each edit set."""
+        active = self._state.active_param_refs()
+        written = journal.before.keys() - edited.keys()
+        for ref_id, value in edited.items():
+            if ref_id not in active or self.get_value(ref_id) != value:
+                raise ValueError(f"another edit hides or changes {ref_id!r}")
+            scope, local = self._locate(ref_id)
+            for validation in self._idx.validations_for(local):
+                for read in validation.parameters.parameter_ref_ref:
+                    if scope.qualify_local(read.ref_id) in written:
+                        raise ValueError(f"another edit changes what {ref_id!r} allows")
 
     def _edit_best_effort(
         self, edits: Sequence[tuple[str, str]], *, validate: bool
