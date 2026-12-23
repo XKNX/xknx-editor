@@ -17,7 +17,10 @@ if TYPE_CHECKING:
     from threading import Event
 
     from editor_gui.concurrency import MainThreadExecutor
-    from editor_gui.plugins.project.project_model import ProjectModelSnapshot
+    from editor_gui.plugins.project.project_model import (
+        EvaluatedExport,
+        ProjectModelSnapshot,
+    )
     from editor_gui.plugins.project.service import ProjectService
 
 
@@ -35,15 +38,15 @@ class ExportSnapshot:
     project: ProjectService = field(repr=False)
     session: int
 
+    # The devices the open project could not load either.
+    unloaded: frozenset[int] = frozenset()
+    evaluated: EvaluatedExport | None = field(default=None, init=False, repr=False)
+
     def evaluate(
-        self,
-        cancel: Event,
-        report: Callable[[float | None, str], None],
-        main_thread: MainThreadExecutor,
+        self, cancel: Event, report: Callable[[float | None, str], None]
     ) -> ExportInputs:
         """Evaluate the devices of the copy, on the export's worker. Raises
-        :class:`ExportCancelled` once ``cancel`` is set. The open project takes over what an
-        evaluation of its own would have left in it, while it is still the one exported."""
+        :class:`ExportCancelled` once ``cancel`` is set."""
 
         def progress(done: int, total: int) -> None:
             if total and not cancel.is_set():
@@ -57,6 +60,21 @@ class ExportSnapshot:
             if cancel.is_set():
                 raise ExportCancelled from exc
             raise
+        if evaluated.unloaded - self.unloaded:
+            # The copy reads the catalog later than the open project did.
+            raise ValueError(
+                "a product of the project was deleted from the catalog meanwhile"
+            )
+        self.evaluated = evaluated
+        return evaluated.inputs
+
+    def finish(self, main_thread: MainThreadExecutor) -> None:
+        """Remove the copy at the end of the export. The open project takes over what an
+        evaluation of its own would have left in it, while it is still the one exported: only
+        now, because its lock would hide the products from the export."""
+        self.cleanup()
+        if (evaluated := self.evaluated) is None:
+            return
 
         def take_over(action: Callable[[ProjectService], None]) -> None:
             def run() -> None:
@@ -69,7 +87,6 @@ class ExportSnapshot:
         # One device a request: a frame does not wait for all of them.
         for node_id in evaluated.calculated:
             take_over(lambda p, node_id=node_id: p.calculate_first(node_id))
-        return evaluated.inputs
 
     def cleanup(self) -> None:
         self.directory.cleanup()
@@ -93,6 +110,7 @@ def capture_export(
             model = project.capture_model_snapshot()
             if model is None:
                 raise ValueError("No project open")
+            unloaded = frozenset(d.node_id for d in project.unloaded_devices)
             password = project.project_password
             database = Path(directory.name) / "project.xknx"
             snapshot_project(source, database)
@@ -104,6 +122,7 @@ def capture_export(
             replace(model, path=database),
             project,
             session,
+            unloaded,
         )
     except BaseException:
         directory.cleanup()

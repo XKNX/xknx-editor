@@ -3091,6 +3091,9 @@ class ProjectService(
                     ),
                 )
             except Exception as e:
+                # A copy or a rebuild starts from the values before the calculation.
+                with self._calculated_lock:
+                    self._calculated_anew.discard(node_id)
                 self._log.warning(
                     "calculated values not stored",
                     device_id=node_id,

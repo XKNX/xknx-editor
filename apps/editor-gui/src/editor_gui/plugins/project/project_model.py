@@ -42,6 +42,8 @@ class EvaluatedExport:
     export_cache: ExportCacheRows
     # The devices whose first evaluation changed values (see ``Device.calculate_anew``).
     calculated: frozenset[int]
+    # The devices whose application could not be loaded.
+    unloaded: frozenset[int] = frozenset()
 
 
 @dataclass(frozen=True)
@@ -79,7 +81,7 @@ class ProjectModelSnapshot:
 
         def evaluate(
             project: ProjectService,
-        ) -> tuple[ExportInputs, frozenset[int]]:
+        ) -> tuple[ExportInputs, frozenset[int], frozenset[int]]:
             # Building the devices can store calculated values, which the rows read next then
             # have.
             total = len(project.devices)
@@ -92,10 +94,11 @@ class ProjectModelSnapshot:
 
             inputs = project.export_inputs(before_each)
             progress(total, total)
-            return inputs, project.calculated_devices()
+            unloaded = frozenset(d.node_id for d in project.unloaded_devices)
+            return inputs, project.calculated_devices(), unloaded
 
-        (inputs, calculated), updates = self._evaluate(cancel, evaluate)
-        return EvaluatedExport(inputs, updates, calculated)
+        (inputs, calculated, unloaded), updates = self._evaluate(cancel, evaluate)
+        return EvaluatedExport(inputs, updates, calculated, unloaded)
 
     def _evaluate[T](
         self, cancel: Event, evaluate: Callable[[ProjectService], T]

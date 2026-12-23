@@ -16,6 +16,7 @@ def _app(tmp_path: Path, *, acknowledged: bool) -> SimpleNamespace:
         working_path=tmp_path / "project.xknx",
         program_refs=Mock(return_value={}),
         capture_model_snapshot=NoDevices,
+        unloaded_devices=[],
         project_password=None,
         download_generation=1,
     )

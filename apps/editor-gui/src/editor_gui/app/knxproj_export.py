@@ -178,7 +178,7 @@ class KnxprojExportMixin(Declared):
                 _export()
             finally:
                 self._progress_running = False
-                prepared.cleanup()
+                prepared.finish(self._ui_executor)
 
         def _export() -> None:
             self._log.debug(
@@ -189,9 +189,7 @@ class KnxprojExportMixin(Declared):
                 remove_unused_products=remove_unused,
             )
             try:
-                inputs = prepared.evaluate(
-                    cancel_requested, self.set_progress, self._ui_executor
-                )
+                inputs = prepared.evaluate(cancel_requested, self.set_progress)
                 stage(S.EXPORT_STAGE_BUNDLE)
                 result = export_knxproj(
                     prepared.source,
@@ -481,6 +479,12 @@ class KnxprojExportMixin(Declared):
             return
         store_format = self._projectstore_format
         cancel_requested = threading.Event()
+        # Another task can have started while the folder picker was open: it keeps the window.
+        window = not self._progress_running
+
+        def show(fraction: float | None, text: str) -> None:
+            if window:
+                self.set_progress(fraction, text)
 
         def cancel_export() -> None:
             cancel_requested.set()
@@ -488,14 +492,13 @@ class KnxprojExportMixin(Declared):
 
         def _run() -> None:
             try:
-                inputs = prepared.evaluate(
-                    cancel_requested, self.set_progress, self._ui_executor
-                )
+                inputs = prepared.evaluate(cancel_requested, show)
                 # From here on it runs to the end.
-                self._progress_cancel = None
+                if window:
+                    self._progress_cancel = None
                 if cancel_requested.is_set():
                     raise ExportCancelled
-                self.set_progress(None, S.EXPORT_STAGE_BUNDLE)
+                show(None, S.EXPORT_STAGE_BUNDLE)
                 catalog_members: dict[str, bytes] = {}
                 try:
                     bundle = collect_manufacturer_bundle(
@@ -588,16 +591,19 @@ class KnxprojExportMixin(Declared):
                     "ProjectStore export failed", error=f"{type(e).__name__}: {e}"
                 )
             finally:
-                self._progress_running = False
-                prepared.cleanup()
+                if window:
+                    self._progress_running = False
+                prepared.finish(self._ui_executor)
 
         try:
-            self._begin_progress(S.EXPORT_PROGRESS_TEXT.format(name=store.name))
-            self._progress_cancel = cancel_export
+            if window:
+                self._begin_progress(S.EXPORT_PROGRESS_TEXT.format(name=store.name))
+                self._progress_cancel = cancel_export
             self._myknx_thread = threading.Thread(target=_run, daemon=True)
             self._myknx_thread.start()
         except Exception as e:
-            self._progress_running = False
+            if window:
+                self._progress_running = False
             prepared.cleanup()
             self._log.error("ProjectStore export start failed", error=str(e))
 
@@ -851,15 +857,13 @@ class KnxprojExportMixin(Declared):
                 _export()
             finally:
                 self._progress_running = False
-                prepared.cleanup()
+                prepared.finish(self._ui_executor)
 
         def _export() -> None:
             work: Path | None = None
             unsigned_files: list[str] = []
             try:
-                inputs = prepared.evaluate(
-                    cancel_requested, self.set_progress, self._ui_executor
-                )
+                inputs = prepared.evaluate(cancel_requested, self.set_progress)
                 stage(S.EXPORT_STAGE_BUNDLE)
                 work = Path(tempfile.mkdtemp(prefix="xknx_etsexport_"))
                 staged = work / Path(dest).name
