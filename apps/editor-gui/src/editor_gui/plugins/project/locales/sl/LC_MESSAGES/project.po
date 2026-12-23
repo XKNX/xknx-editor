@@ -1963,6 +1963,30 @@ msgstr "Dodelitev dodatnih naslovov"
 msgid "Change additional addresses"
 msgstr "Sprememba dodatnih naslovov"
 
+msgid "Assigned Group Addresses"
+msgstr "Dodeljeni skupinski naslovi"
+
+msgid "The group addresses used by programs connected through this device, such as Home Assistant. The couplers let them through."
+msgstr "Skupinski naslovi, ki jih uporabljajo programi, povezani prek te naprave, na primer Home Assistant. Spojniki jih prepuščajo."
+
+msgid "Without an individual address the tunnel is not in use, and its group addresses do not count for the filter tables."
+msgstr "Brez fizičnega naslova tunel ni v uporabi in njegovi skupinski naslovi se ne upoštevajo v filtrirnih tabelah."
+
+msgid "No group addresses assigned"
+msgstr "Ni dodeljenih skupinskih naslovov"
+
+msgid "Assign Group Addresses…"
+msgstr "Dodeli skupinske naslove…"
+
+msgid "Assign Group Addresses"
+msgstr "Dodeli skupinske naslove"
+
+msgid "A main or middle group assigns the group addresses it has now, not the ones created in it later."
+msgstr "Glavna ali srednja skupina dodeli skupinske naslove, ki jih ima zdaj, ne tistih, ki bodo v njej ustvarjeni pozneje."
+
+msgid "Internal"
+msgstr "Notranji"
+
 msgid "Started by an MCP client."
 msgstr "Zagnal odjemalec MCP."
 

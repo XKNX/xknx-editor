@@ -1995,6 +1995,30 @@ msgstr "Ek adresleri ata"
 msgid "Change additional addresses"
 msgstr "Ek adresleri değiştir"
 
+msgid "Assigned Group Addresses"
+msgstr "Atanan Grup Adresleri"
+
+msgid "The group addresses used by programs connected through this device, such as Home Assistant. The couplers let them through."
+msgstr "Home Assistant gibi bu cihaz üzerinden bağlanan programların kullandığı grup adresleri. Birleştiriciler bunları geçirir."
+
+msgid "Without an individual address the tunnel is not in use, and its group addresses do not count for the filter tables."
+msgstr "Bireysel adresi olmayan tünel kullanılmaz ve grup adresleri filtre tablolarında sayılmaz."
+
+msgid "No group addresses assigned"
+msgstr "Atanmış grup adresi yok"
+
+msgid "Assign Group Addresses…"
+msgstr "Grup Adresleri Ata…"
+
+msgid "Assign Group Addresses"
+msgstr "Grup Adresleri Ata"
+
+msgid "A main or middle group assigns the group addresses it has now, not the ones created in it later."
+msgstr "Bir ana veya orta grup, şu anda içerdiği grup adreslerini atar, sonradan oluşturulanları atamaz."
+
+msgid "Internal"
+msgstr "Dahili"
+
 msgid "Add device {name}"
 msgstr "Cihaz ekle: {name}"
 

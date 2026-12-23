@@ -201,7 +201,9 @@ def test_an_object_that_requires_security_stays_secured(
     _secure_tunnel(site, False)
     with pytest.raises(ValueError) as error:
         site.change(add=[site.ga("1/0/3")])
-    assert str(error.value) == S.GA_SECURE_REQUIRED
+    # It names the interface and the address, which may be one of a whole group.
+    assert str(error.value).startswith("1.1.5 ")
+    assert str(error.value).endswith(f", 1/0/3: {S.GA_SECURE_REQUIRED}")
     assert site.table() == ["1/0/1"]
     # One that nothing is linked to is free.
     free = site.project.create_group_address("1/0/9", "Free")
@@ -229,7 +231,7 @@ def test_a_secured_address_needs_a_secured_tunnel(site: _Site) -> None:
     cursor = project.cursor
     with pytest.raises(ValueError) as error:
         site.change(add=[site.ga("1/0/3"), ga])
-    assert str(error.value) == S.GA_SECURE_TUNNEL_REFUSED
+    assert str(error.value).endswith(f", 1/0/9: {S.GA_SECURE_TUNNEL_REFUSED}")
     assert project.cursor == cursor
     assert site.table() == ["1/0/1"]
 

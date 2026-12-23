@@ -1997,6 +1997,30 @@ msgstr "Attribuer des adresses additionnelles"
 msgid "Change additional addresses"
 msgstr "Modifier les adresses additionnelles"
 
+msgid "Assigned Group Addresses"
+msgstr "Adresses de groupe attribuées"
+
+msgid "The group addresses used by programs connected through this device, such as Home Assistant. The couplers let them through."
+msgstr "Les adresses de groupe utilisées par les programmes connectés via ce participant, par exemple Home Assistant. Les coupleurs les laissent passer."
+
+msgid "Without an individual address the tunnel is not in use, and its group addresses do not count for the filter tables."
+msgstr "Sans adresse individuelle, le tunnel n'est pas utilisé et ses adresses de groupe ne comptent pas pour les tables de filtrage."
+
+msgid "No group addresses assigned"
+msgstr "Aucune adresse de groupe attribuée"
+
+msgid "Assign Group Addresses…"
+msgstr "Attribuer des adresses de groupe…"
+
+msgid "Assign Group Addresses"
+msgstr "Attribuer des adresses de groupe"
+
+msgid "A main or middle group assigns the group addresses it has now, not the ones created in it later."
+msgstr "Un groupe principal ou médian attribue les adresses de groupe qu'il contient maintenant, pas celles qui y seront créées plus tard."
+
+msgid "Internal"
+msgstr "Interne"
+
 msgid "Add device {name}"
 msgstr "Ajouter le participant {name}"
 

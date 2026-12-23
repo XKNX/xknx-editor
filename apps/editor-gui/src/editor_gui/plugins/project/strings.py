@@ -7341,6 +7341,61 @@ class ProjectStrings:
     def HISTORY_ADDITIONAL_ADDRESSES(self) -> str:
         return _("Change additional addresses")
 
+    # The group addresses assigned to the tunnels of an IP interface (and its USB port).
+    @property
+    def TUNNEL_GAS_SECTION(self) -> str:
+        return _("Assigned Group Addresses")
+
+    @property
+    def TUNNEL_GAS_HINT(self) -> str:
+        return _(
+            "The group addresses used by programs connected through this device, such as Home"
+            " Assistant. The couplers let them through."
+        )
+
+    @property
+    def TUNNEL_GAS_NOT_IN_USE(self) -> str:
+        return _(
+            "Without an individual address the tunnel is not in use, and its group addresses do"
+            " not count for the filter tables."
+        )
+
+    @property
+    def TUNNEL_GAS_NONE(self) -> str:
+        return _("No group addresses assigned")
+
+    @property
+    def TUNNEL_GAS_ASSIGN(self) -> str:
+        return _("Assign Group Addresses…")
+
+    @property
+    def TUNNEL_GAS_TITLE(self) -> str:
+        return _("Assign Group Addresses")
+
+    @property
+    def TUNNEL_GAS_SNAPSHOT(self) -> str:
+        return _(
+            "A main or middle group assigns the group addresses it has now, not the ones created"
+            " in it later."
+        )
+
+    @property
+    def TUNNEL_GAS_APPLY(self) -> str:
+        return _("Apply")
+
+    @property
+    def TUNNEL_GAS_REMOVE(self) -> str:
+        return _("Remove")
+
+    @property
+    def TUNNEL_GAS_USB(self) -> str:
+        return "USB"
+
+    @property
+    def TUNNEL_GAS_INTERNAL(self) -> str:
+        # A bus interface inside the device itself (its own visualisation).
+        return _("Internal")
+
     @property
     def ADDITIONAL_ADDRESS_INDEX(self) -> str:
         return "#"

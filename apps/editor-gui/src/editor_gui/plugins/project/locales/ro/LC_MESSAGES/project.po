@@ -1961,6 +1961,30 @@ msgstr "Alocare adrese suplimentare"
 msgid "Change additional addresses"
 msgstr "Schimbare adrese suplimentare"
 
+msgid "Assigned Group Addresses"
+msgstr "Adrese de grup alocate"
+
+msgid "The group addresses used by programs connected through this device, such as Home Assistant. The couplers let them through."
+msgstr "Adresele de grup folosite de programele conectate prin acest dispozitiv, de exemplu Home Assistant. Cuploarele le lasă să treacă."
+
+msgid "Without an individual address the tunnel is not in use, and its group addresses do not count for the filter tables."
+msgstr "Fără o adresă fizică, tunelul nu este folosit, iar adresele sale de grup nu contează pentru tabelele de filtrare."
+
+msgid "No group addresses assigned"
+msgstr "Nicio adresă de grup alocată"
+
+msgid "Assign Group Addresses…"
+msgstr "Alocare adrese de grup…"
+
+msgid "Assign Group Addresses"
+msgstr "Alocare adrese de grup"
+
+msgid "A main or middle group assigns the group addresses it has now, not the ones created in it later."
+msgstr "O grupă principală sau mediană alocă adresele de grup pe care le are acum, nu pe cele create în ea mai târziu."
+
+msgid "Internal"
+msgstr "Intern"
+
 msgid "Started by an MCP client."
 msgstr "Pornit de un client MCP."
 
