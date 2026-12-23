@@ -1,0 +1,304 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: xknx-editor carel 1.0\n"
+"Language: el\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "Carel"
+msgstr "Carel"
+
+msgid "General Settings"
+msgstr "Γενικές ρυθμίσεις"
+
+msgid "Datapoints Settings"
+msgstr "Ρυθμίσεις datapoints"
+
+msgid "String Tables"
+msgstr "Πίνακες συμβολοσειρών"
+
+msgid "Modbus Settings"
+msgstr "Ρυθμίσεις Modbus"
+
+msgid "KNX Settings"
+msgstr "Ρυθμίσεις KNX"
+
+msgid "Slave Address"
+msgstr "Διεύθυνση slave"
+
+msgid "Baud"
+msgstr "Baud"
+
+msgid "Max Multiple Coils"
+msgstr "Μέγ. coils ανά αίτημα"
+
+msgid "Max Multiple Regs"
+msgstr "Μέγ. καταχωρητές ανά αίτημα"
+
+msgid "Selected Crosstable"
+msgstr "Επιλεγμένο crosstable"
+
+msgid "Transmission Delay (Seconds) After Bus Voltage Recovery"
+msgstr "Καθυστέρηση μετάδοσης (δευτ.) μετά την επαναφορά τάσης bus"
+
+msgid "Max Number of Telegrams per Second (0 = Unlimited)"
+msgstr "Μέγ. αριθμός τηλεγραφημάτων ανά δευτερόλεπτο (0 = απεριόριστα)"
+
+msgid "Import 2CF…"
+msgstr "Εισαγωγή 2CF…"
+
+msgid "Carel variable files (*.2cf *.2ct)"
+msgstr "Αρχεία μεταβλητών Carel (*.2cf *.2ct)"
+
+msgid "Import a variable file (.2cf) in General Settings to add datapoints."
+msgstr "Για να προσθέσετε datapoints, εισαγάγετε ένα αρχείο μεταβλητών (.2cf) στις Γενικές ρυθμίσεις."
+
+msgid "Obj #"
+msgstr "Αντ. #"
+
+msgid "Variable"
+msgstr "Μεταβλητή"
+
+msgid "Description"
+msgstr "Περιγραφή"
+
+msgid "Add…"
+msgstr "Προσθήκη…"
+
+msgid "Delete"
+msgstr "Διαγραφή"
+
+msgid "Select a datapoint to edit it."
+msgstr "Επιλέξτε ένα datapoint για να το επεξεργαστείτε."
+
+msgid "Modbus Datapoint"
+msgstr "Datapoint Modbus"
+
+msgid "Name"
+msgstr "Όνομα"
+
+msgid "Type"
+msgstr "Τύπος"
+
+msgid "Address Read"
+msgstr "Διεύθυνση ανάγνωσης"
+
+msgid "Address Write"
+msgstr "Διεύθυνση εγγραφής"
+
+msgid "Number of Regs"
+msgstr "Αριθμός καταχωρητών"
+
+msgid "Endianness"
+msgstr "Σειρά byte"
+
+msgid "Value Conversion"
+msgstr "Μετατροπή τιμής"
+
+msgid "Value"
+msgstr "Τιμή"
+
+msgid "Bit Position"
+msgstr "Θέση bit"
+
+msgid "Number of Bits"
+msgstr "Αριθμός bit"
+
+msgid "A"
+msgstr "A"
+
+msgid "B"
+msgstr "B"
+
+msgid "Rounding"
+msgstr "Στρογγυλοποίηση"
+
+msgid "Truth Value"
+msgstr "Τιμή αληθείας"
+
+msgid "Invert Boolean"
+msgstr "Αντιστροφή λογικής τιμής"
+
+msgid "KNX Datapoint"
+msgstr "Datapoint KNX"
+
+msgid "KNX Type"
+msgstr "Τύπος KNX"
+
+msgid "Mapping Table"
+msgstr "Πίνακας αντιστοίχισης"
+
+msgid "Not used"
+msgstr "Δεν χρησιμοποιείται"
+
+msgid "Sending Condition"
+msgstr "Συνθήκη αποστολής"
+
+msgid "No send"
+msgstr "Χωρίς αποστολή"
+
+msgid "On change"
+msgstr "Σε αλλαγή"
+
+msgid "On difference"
+msgstr "Σε διαφορά"
+
+msgid "Sending Difference"
+msgstr "Διαφορά αποστολής"
+
+msgid "Cyclic Sending"
+msgstr "Κυκλική αποστολή"
+
+msgid "Interval [s]"
+msgstr "Διάστημα [s]"
+
+msgid "Yes"
+msgstr "Ναι"
+
+msgid "No"
+msgstr "Όχι"
+
+msgid "Add Datapoint"
+msgstr "Προσθήκη datapoint"
+
+msgid "Filter"
+msgstr "Φίλτρο"
+
+msgid "OK"
+msgstr "ΟΚ"
+
+msgid "Cancel"
+msgstr "Άκυρο"
+
+msgid "Every object of the gateway is used."
+msgstr "Όλα τα αντικείμενα της πύλης χρησιμοποιούνται."
+
+msgid "Select Crosstable"
+msgstr "Επιλογή crosstable"
+
+msgid "The file asks where the integer variables are in the controller's address range."
+msgstr "Το αρχείο ζητά πού βρίσκονται οι ακέραιες μεταβλητές στο εύρος διευθύνσεων του ελεγκτή."
+
+msgid "#"
+msgstr "#"
+
+msgid "Number of Entries"
+msgstr "Αριθμός καταχωρίσεων"
+
+msgid "Text"
+msgstr "Κείμενο"
+
+msgid "Warning"
+msgstr "Προειδοποίηση"
+
+msgid "Importing a new 2CF file deletes all configured datapoints. Do you want to continue?"
+msgstr "Η εισαγωγή νέου αρχείου 2CF διαγράφει όλα τα διαμορφωμένα datapoints. Θέλετε να συνεχίσετε;"
+
+msgid "Remove Group Associations"
+msgstr "Αφαίρεση συσχετίσεων ομάδας"
+
+msgid "This change removes group associations. Do you really want to delete them?"
+msgstr "Αυτή η αλλαγή αφαιρεί συσχετίσεις ομάδας. Θέλετε πράγματι να τις διαγράψετε;"
+
+msgid "The device is no Carel Modbus-KNX gateway."
+msgstr "Η συσκευή δεν είναι πύλη Carel Modbus-KNX."
+
+msgid "No variable file is imported."
+msgstr "Δεν έχει εισαχθεί αρχείο μεταβλητών."
+
+msgid "The imported variable file has no variable {index}."
+msgstr "Το εισαγόμενο αρχείο μεταβλητών δεν έχει μεταβλητή {index}."
+
+msgid "The variable file cannot be read: {error}"
+msgstr "Δεν είναι δυνατή η ανάγνωση του αρχείου μεταβλητών: {error}"
+
+msgid "Import Carel variables"
+msgstr "Εισαγωγή μεταβλητών Carel"
+
+msgid "Add Carel datapoint"
+msgstr "Προσθήκη datapoint Carel"
+
+msgid "Delete Carel datapoint"
+msgstr "Διαγραφή datapoint Carel"
+
+msgid "Change Carel datapoint"
+msgstr "Αλλαγή datapoint Carel"
+
+msgid "Change Carel settings"
+msgstr "Αλλαγή ρυθμίσεων Carel"
+
+msgid "Change Carel string table"
+msgstr "Αλλαγή πίνακα συμβολοσειρών Carel"
+
+msgid "Coil"
+msgstr "Coil"
+
+msgid "Discrete input"
+msgstr "Discrete input"
+
+msgid "Holding register"
+msgstr "Holding register"
+
+msgid "Input register"
+msgstr "Input register"
+
+msgid "Boolean"
+msgstr "Boolean"
+
+msgid "Integer signed"
+msgstr "Ακέραιος με πρόσημο"
+
+msgid "Integer unsigned"
+msgstr "Ακέραιος χωρίς πρόσημο"
+
+msgid "Floating point"
+msgstr "Κινητής υποδιαστολής"
+
+msgid "To nearest"
+msgstr "Στον πλησιέστερο"
+
+msgid "Down"
+msgstr "Προς τα κάτω"
+
+msgid "Up"
+msgstr "Προς τα πάνω"
+
+msgid "Towards zero"
+msgstr "Προς το μηδέν"
+
+msgid "Away from zero"
+msgstr "Μακριά από το μηδέν"
+
+msgid "Big (2,1)"
+msgstr "Big (2,1)"
+
+msgid "Little (1,2)"
+msgstr "Little (1,2)"
+
+msgid "Big (4,3,2,1)"
+msgstr "Big (4,3,2,1)"
+
+msgid "Little (1,2,3,4)"
+msgstr "Little (1,2,3,4)"
+
+msgid "Big swapped (3,4,1,2)"
+msgstr "Big με εναλλαγή (3,4,1,2)"
+
+msgid "Little swapped (2,1,4,3)"
+msgstr "Little με εναλλαγή (2,1,4,3)"
+
+msgid "{rate} Baud"
+msgstr "{rate} Baud"
+
+msgid "Table {number}"
+msgstr "Πίνακας {number}"
+
+msgid "{count} variable imported"
+msgid_plural "{count} variables imported"
+msgstr[0] "Εισήχθη {count} μεταβλητή"
+msgstr[1] "Εισήχθησαν {count} μεταβλητές"
+
+msgid "The group associations of the following datapoints cannot be moved, so the datapoint is not deleted."
+msgstr "Οι συσχετίσεις ομάδας των παρακάτω datapoints δεν μπορούν να μετακινηθούν, επομένως το datapoint δεν διαγράφεται."
