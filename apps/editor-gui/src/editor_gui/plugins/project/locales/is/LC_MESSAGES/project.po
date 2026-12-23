@@ -3076,6 +3076,12 @@ msgstr "Dulritað"
 msgid "The device did not respond ({detail})."
 msgstr "Tækið svaraði ekki ({detail})."
 
+msgid "The device at {address} refused the connection. Another program may be connected to it. Try again in a moment."
+msgstr "Tækið á vistfanginu {address} hafnaði tengingunni. Annað forrit gæti verið tengt við það. Reyndu aftur eftir smástund."
+
+msgid "A device already uses the address {address}, but it cannot be programmed ({detail}). Check which device it is."
+msgstr "Tæki notar nú þegar vistfangið {address} en ekki er hægt að forrita það ({detail}). Athugaðu hvaða tæki þetta er."
+
 msgid "Check that the device is powered and can be reached from this interface (line, coupler)."
 msgstr "Athugaðu hvort tækið fái straum og náist frá þessu skili (lína, tengir)."
 

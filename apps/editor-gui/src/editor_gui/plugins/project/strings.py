@@ -6359,6 +6359,20 @@ class ProjectStrings:
         return _("The device did not respond ({detail}).")
 
     @property
+    def DEVICE_BUSY(self) -> str:
+        return _(
+            "The device at {address} refused the connection. Another program may be "
+            "connected to it. Try again in a moment."
+        )
+
+    @property
+    def ADDRESS_USED_BY_OTHER_DEVICE(self) -> str:
+        return _(
+            "A device already uses the address {address}, but it cannot be programmed "
+            "({detail}). Check which device it is."
+        )
+
+    @property
     def INTERFACE_NOT_CONFIRMING(self) -> str:
         return _("The interface did not confirm sending in time ({detail}).")
 

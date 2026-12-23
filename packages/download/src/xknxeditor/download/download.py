@@ -16,7 +16,11 @@ from collections.abc import Awaitable, Callable, Mapping
 from dataclasses import dataclass, field, replace
 from typing import TYPE_CHECKING, Any, NamedTuple
 
-from xknx.exceptions import ManagementConnectionError
+from xknx.exceptions import (
+    ManagementConnectionError,
+    ManagementConnectionRefused,
+    ManagementConnectionTimeout,
+)
 from xknx.profile.const import ResourceObjectType
 from xknx.telegram import IndividualAddress
 
@@ -24,8 +28,11 @@ from xknxeditor.namespaces.intermediate.ld_ctrl_master_reset_t import LdCtrlMast
 from xknxeditor.namespaces.intermediate.resource_addr_space_t import ResourceAddrSpace
 
 from .errors import (
+    AddressUsedByOtherDevice,
+    DeviceBusyError,
     DownloadError,
     ImageError,
+    ManagementAckTimeout,
     MemoryReadNotAnswered,
     MemoryWriteNotAcknowledged,
     PartialDownloadError,
@@ -681,16 +688,22 @@ async def _device_descriptor(
     xknx: XKNX, address: IndividualAddress, security: DeviceSecurity | None
 ) -> int | None:
     """The device descriptor (mask version) of the device at ``address``, or ``None`` when
-    none answers there.
+    a full download may assign the address: no device is there.
 
     Opens a point-to-point connection (secured when ``security`` is set) and reads
-    the device descriptor. Any connection or verification failure means nothing is
-    reachable there, so a full download may assign the address instead of failing;
-    but not a frame the interface did not confirm in time (a slow or broken
-    connection): that tells nothing about the device and raises
-    :class:`InterfaceNotConfirming`.
+    the device descriptor. Only a device that acknowledges nothing is not there. One that
+    refuses the connection (:class:`DeviceBusyError`) or does not answer as expected
+    (:class:`AddressUsedByOtherDevice`) uses the address; any other failure is raised as it
+    is. A frame the interface did not confirm in time (a slow or broken connection) tells
+    nothing about the device and raises :class:`InterfaceNotConfirming`.
+
+    A device that answers none of the keys may be the one in programming mode, with the
+    address already: it can be assigned the address again (its serial number may be taken over
+    then).
     """
-    from .errors import DownloadError, InterfaceNotConfirming
+    from .commissioning import devices_in_programming_mode
+    from .data_secure import SecureProgrammingError
+    from .errors import InterfaceNotConfirming
     from .programmer import DeviceProgrammer
     from .timeouts import bus_timeouts, confirmation_timed_out
 
@@ -698,6 +711,8 @@ async def _device_descriptor(
     try:
         connection = await manager.open()
         return await DeviceProgrammer(connection).read_device_descriptor()
+    except ManagementAckTimeout:
+        return None
     except (ManagementConnectionError, DownloadError) as exc:
         if confirmation_timed_out(exc):
             raise InterfaceNotConfirming(
@@ -705,9 +720,21 @@ async def _device_descriptor(
                 f"{bus_timeouts().confirmation:g} s (L_Data.con), so whether the device "
                 "is there is unknown"
             ) from exc
-        return None
+        if isinstance(exc, ManagementConnectionRefused):
+            raise DeviceBusyError(address) from exc
+        if isinstance(exc, ManagementConnectionTimeout):
+            raise AddressUsedByOtherDevice(address, str(exc)) from exc
+        if security is None or not isinstance(exc, SecureProgrammingError):
+            raise
+        key_error = exc
     finally:
         await manager.close()
+    # Asked in the clear, whether a device is there at all.
+    if await _device_descriptor(xknx, address, None) is None:
+        return None
+    if set(await devices_in_programming_mode(xknx)) == {address}:
+        return None
+    raise AddressUsedByOtherDevice(address, str(key_error)) from key_error
 
 
 async def _learn_device_mask(
@@ -954,6 +981,39 @@ async def download(
     if prepared is not None:
         controls = prepared_steps
     address = IndividualAddress(individual_address)
+    apdu_ceiling, negotiate_apdu = _apdu_settings(
+        max_apdu_length, interface_max_apdu_length
+    )
+    object_types = _object_types(application, master)
+    authorize_levels = _authorize_levels(application, master, security)
+
+    def new_runner(
+        image: DownloadImage,
+        manager: ConnectionManager,
+        memory_cap: int | None,
+        application_loaded: bool = False,
+    ) -> LoadProcedureRunner:
+        """A runner of the procedure as resolved so far."""
+        return LoadProcedureRunner(
+            application,
+            image,
+            connection_manager=manager,
+            max_apdu_length=apdu_ceiling,
+            controls=controls,
+            object_types=object_types,
+            scope=scope,
+            expected_descriptor=expected_descriptor,
+            mask_check=mask_check,
+            negotiate_apdu=negotiate_apdu,
+            apdu_overhead=_apdu_overhead(security),
+            authorize_levels=authorize_levels,
+            memory_service_count=memory_cap,
+            property_services=_property_services(application, master),
+            application_loaded=application_loaded,
+            application2=application2,
+            access_key=access_key,
+        )
+
     commissioned_serial: bytes | None = None
     found = (
         await _device_descriptor(xknx, address, security)
@@ -965,6 +1025,10 @@ async def download(
     elif commission and scope is DownloadScope.FULL:
         from .commissioning import distinct_serial_number, program_individual_address
 
+        # A procedure that cannot run is found before the device gets the address.
+        new_runner(
+            image, _connection_manager(xknx, address, security), None
+        ).prevalidate()
         serial_number = distinct_serial_number(commission_serial_number)
         logger.info(
             "download: no device answered at %s; assigning the address to the "
@@ -1046,9 +1110,6 @@ async def download(
             routing_blocking if security is not None else None,
             application2,
         )
-    apdu_ceiling, negotiate_apdu = _apdu_settings(
-        max_apdu_length, interface_max_apdu_length
-    )
     logger.debug(
         "download: %s -> %d load controls, apdu=%s secure=%s",
         address,
@@ -1057,8 +1118,6 @@ async def download(
         security is not None,
     )
 
-    object_types = _object_types(application, master)
-    authorize_levels = _authorize_levels(application, master, security)
     # Size memory writes from the negotiated APDU first; if a device leaves a classic
     # memory write unacknowledged (some firmwares advertise more than they accept),
     # retry the whole download with progressively smaller memory-service caps. A caller
@@ -1083,25 +1142,7 @@ async def download(
     try:
         for attempt, memory_cap in enumerate(memory_caps):
             manager = _connection_manager(xknx, address, security)
-            runner = LoadProcedureRunner(
-                application,
-                image,
-                connection_manager=manager,
-                max_apdu_length=apdu_ceiling,
-                controls=controls,
-                object_types=object_types,
-                scope=scope,
-                expected_descriptor=expected_descriptor,
-                mask_check=mask_check,
-                negotiate_apdu=negotiate_apdu,
-                apdu_overhead=_apdu_overhead(security),
-                authorize_levels=authorize_levels,
-                memory_service_count=memory_cap,
-                property_services=_property_services(application, master),
-                application_loaded=application_loaded,
-                application2=application2,
-                access_key=access_key,
-            )
+            runner = new_runner(image, manager, memory_cap, application_loaded)
             try:
                 await runner.run(progress, memory_progress)
                 used_memory_cap = memory_cap
