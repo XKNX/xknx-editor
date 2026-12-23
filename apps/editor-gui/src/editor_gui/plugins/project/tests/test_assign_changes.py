@@ -332,6 +332,38 @@ def test_a_cached_export_follows_the_calculation_after_opening(
     again.close()
 
 
+def test_a_project_model_has_the_links_left_by_calculated_values_not_stored_yet(
+    proj: ProjectService, tmp_path: Path
+) -> None:
+    """Building the devices stores the values calculated after opening, which can end a linked
+    group object: the model reads its rows after that."""
+    from editor_gui.plugins.project.project_model import build_project_model
+
+    fourth_object = f'<ComObjectRefRef RefId="{APP}_O-4_R-4" />'
+    xml = _fixture().read_text().replace(fourth_object, "")
+    # Object 4 is there while Type is 1, which the Assign of Lock 1 sets to 0.
+    xml = xml.replace('<when test="1 2">', f'<when test="1 2">{fourth_object}')
+    app = parse_application_xml(xml.encode(), "M-00FA")[0]
+    node_id = proj.add_device("P-1", "HP-1", "Fan Coil", app)
+    assert node_id is not None
+    for ref, value in ((ENABLED, "1"), (f"{APP}_P-6_R-6", "1"), (TYPE, "1")):
+        _set(proj, node_id, ref, value)
+    device = proj.find_device_by_node_id(node_id)
+    assert device is not None
+    linked = next(co for co in device.com_objects if co.id == f"{APP}_O-4_R-4")
+    assert linked.db_id is not None and proj._pid is not None
+    address = proj._svc.create_group_address(proj._pid, 0, 0x0801, "Light")
+    proj.link_com_object_to_ga(linked.db_id, address, is_sending=True)
+
+    proj = _reopened(proj, app, tmp_path / "p.xknx")
+    assert _value(proj, node_id, TYPE) == "0"
+    # Any other edit: the devices are read again.
+    proj._bump()
+    model = build_project_model(proj, tool_version="test")
+    assert model["communication_objects"] == {}
+    assert "O-4" not in _objects(proj, node_id)
+
+
 def test_an_undo_of_a_composite_step_calculates_the_device_anew(
     proj: ProjectService, app: Application
 ) -> None:

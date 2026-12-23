@@ -1,7 +1,6 @@
 import threading
 from collections.abc import (
     Callable,
-    Iterator,
 )
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any, cast
@@ -24,7 +23,6 @@ from xknxeditor.proj.core.export_inputs import (
     ExportInputCache,
     ExportInputs,
     ModuleArguments,
-    TreeRow,
     evaluate_export_inputs,
     export_input_key,
 )
@@ -104,8 +102,12 @@ class ProductDataMixin(Declared):
             self._retain_tree_evaluator,
         )
 
-    def export_inputs(self, *, trees_first: bool = False) -> ExportInputs:
-        """Compute the evaluated inputs for the archive or project model under the project guard."""
+    def export_inputs(
+        self, before_each: Callable[[Device], None] | None = None
+    ) -> ExportInputs:
+        """Compute the evaluated inputs for the archive or project model under the project guard.
+        ``before_each`` is called with every device right before its evaluation: what else needs
+        the device's application then finds it loaded."""
         with self._io_lock:
             if self._pid is None:
                 return ExportInputs()
@@ -133,19 +135,17 @@ class ProductDataMixin(Declared):
                     self._code_page,
                 )
 
-            committed: dict[int, Device | None] = {}
-
-            def readable(device: Device | None) -> Device | None:
+            def readable(device: Device) -> Device | None:
+                if self.build_cancelled is not None and self.build_cancelled():
+                    raise BuildCancelled
+                if before_each is not None:
+                    before_each(device)
                 # A button script owns its device's evaluator until it ends (see
                 # Device.begin_script): the export evaluates the stored values instead.
-                if device is None or not device.script_running:
+                if not device.script_running:
                     return device
-                if device.node_id not in committed:
-                    row = rows.get(device.node_id)
-                    committed[device.node_id] = (
-                        None if row is None else self._committed_device(row)
-                    )
-                return committed[device.node_id]
+                row = rows.get(device.node_id)
+                return None if row is None else self._committed_device(row)
 
             def anew(device: ExportDevice) -> bool:
                 return isinstance(device, Device) and device.calculate_anew
@@ -172,25 +172,14 @@ class ProductDataMixin(Declared):
                 settled=settled,
             )
 
-            def tree_rows() -> Iterator[TreeRow]:
-                for row in rows.values():
-                    if self.build_cancelled is not None and self.build_cancelled():
-                        raise BuildCancelled
-                    yield row.id, row.group_object_tree, list(row.com_objects)
-
-            def devices_for_export() -> Iterator[Device]:
-                for device in self.devices:
-                    if self.build_cancelled is not None and self.build_cancelled():
-                        raise BuildCancelled
-                    if (export_device := readable(device)) is not None:
-                        yield export_device
-
             inputs = evaluate_export_inputs(
-                tree_rows,
-                devices_for_export,
-                lambda node_id: readable(self.find_device_by_node_id(node_id)),
+                lambda: [
+                    (row.id, row.group_object_tree, list(row.com_objects))
+                    for row in rows.values()
+                ],
+                lambda: self.devices,
+                readable,
                 self._retain_tree_evaluator,
-                trees_first=trees_first,
                 cache=cache,
             )
             try:

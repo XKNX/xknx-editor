@@ -207,38 +207,65 @@ class ExportInputCache:
         }
 
 
-def module_arguments(
-    devices: Iterable[ExportDevice], cache: ExportInputCache | None = None
-) -> ModuleArguments:
+def _device_inputs(
+    device: ExportDevice,
+    row: TreeRow | None,
+    retain_evaluator: Callable[[int], bool],
+    cache: ExportInputCache | None = None,
+    *,
+    with_arguments: bool = True,
+) -> CachedDeviceInputs:
+    """The inputs the export may need of ``device``, all from one evaluation: the arguments of
+    its module instances, and its tree when the stored one of ``row`` leaves out active
+    objects."""
+    needs_arguments = with_arguments and bool(
+        device.module_instances
+        or any(
+            "_MI-" in (ref.ref_id or "")
+            for ref in (
+                *device.parameter_instance_refs,
+                *device.com_object_instance_refs,
+            )
+        )
+    )
+    stored, com_objects = ("", []) if row is None else row[1:]
+    needs_tree = bool(com_objects) and not tree_covers(stored, com_objects)
+    if device.app is None or not (needs_arguments or needs_tree):
+        return {}
+    key, saved = (
+        cache.read(device) if cache is not None else (None, CachedDeviceInputs())
+    )
+    needs_arguments = needs_arguments and "arguments" not in saved
+    needs_tree = needs_tree and "tree" not in saved
+    if not (needs_arguments or needs_tree):
+        return saved
+    resident = device.evaluated
+    try:
+        ui = device.dynamic_ui
+        if needs_arguments:
+            saved["arguments"] = (
+                None if ui is None else device.get_module_instance_arguments()
+            )
+        if needs_tree:
+            saved["tree"] = (
+                None
+                if ui is None
+                else group_object_tree_xml(ui.group_object_tree(), stored)
+            )
+        if cache is not None:
+            cache.put(device, key, saved)
+    finally:
+        if not resident and not retain_evaluator(device.node_id):
+            device.release_dynamic_ui()
+    return saved
+
+
+def module_arguments(devices: Iterable[ExportDevice]) -> ModuleArguments:
     """Evaluate the module instances whose arguments or instance rows the export may need."""
     result: ModuleArguments = {}
     for device in devices:
-        if not (
-            device.module_instances
-            or any(
-                "_MI-" in (ref.ref_id or "")
-                for ref in (
-                    *device.parameter_instance_refs,
-                    *device.com_object_instance_refs,
-                )
-            )
-        ):
-            continue
-        if device.app is None:
-            continue
-        key, saved = (
-            cache.read(device) if cache is not None else (None, CachedDeviceInputs())
-        )
-        if "arguments" not in saved:
-            resident = device.evaluated
-            saved["arguments"] = None
-            if device.dynamic_ui is not None:
-                saved["arguments"] = device.get_module_instance_arguments()
-            if cache is not None:
-                cache.put(device, key, saved)
-            if not resident:
-                device.release_dynamic_ui()
-        if (arguments := saved["arguments"]) is not None:
+        inputs = _device_inputs(device, None, lambda _: False)
+        if (arguments := inputs.get("arguments")) is not None:
             result[device.node_id] = arguments
     return result
 
@@ -247,56 +274,55 @@ def group_object_trees(
     rows: Iterable[TreeRow],
     lookup: Callable[[int], ExportDevice | None],
     retain_evaluator: Callable[[int], bool],
-    cache: ExportInputCache | None = None,
 ) -> dict[int, str]:
     """Regenerate trees whose stored XML leaves out active objects, retaining stored node text."""
     result: dict[int, str] = {}
-    for device_id, stored, com_objects in rows:
-        if not com_objects or tree_covers(stored, com_objects):
+    for row in rows:
+        if (device := lookup(row[0])) is None:
             continue
-        device = lookup(device_id)
-        if device is None or device.app is None:
-            continue
-        key, saved = (
-            cache.read(device) if cache is not None else (None, CachedDeviceInputs())
-        )
-        if "tree" in saved:
-            if (tree := saved["tree"]) is not None:
-                result[device_id] = tree
-            continue
-        resident = device.evaluated
-        tree = None
-        try:
-            ui = device.dynamic_ui
-            if ui is not None:
-                tree = group_object_tree_xml(ui.group_object_tree(), stored)
-            if cache is not None:
-                saved["tree"] = tree
-                cache.put(device, key, saved)
-        finally:
-            if not resident and not retain_evaluator(device_id):
-                device.release_dynamic_ui()
-            # Drop the reference before considering the next device.
-            ui = None
-        if tree is not None:
-            result[device_id] = tree
+        inputs = _device_inputs(device, row, retain_evaluator, with_arguments=False)
+        if (tree := inputs.get("tree")) is not None:
+            result[row[0]] = tree
     return result
 
 
-def evaluate_export_inputs(
+def evaluate_export_inputs[D: ExportDevice](
     rows: Callable[[], Iterable[TreeRow]],
-    devices: Callable[[], Iterable[ExportDevice]],
-    lookup: Callable[[int], ExportDevice | None],
+    devices: Callable[[], Iterable[D]],
+    readable: Callable[[D], ExportDevice | None],
     retain_evaluator: Callable[[int], bool],
     *,
-    trees_first: bool = False,
     cache: ExportInputCache | None = None,
 ) -> ExportInputs:
-    """Capture each set of evaluated export inputs once in the caller's evaluation order."""
-    if trees_first:
-        trees = group_object_trees(rows(), lookup, retain_evaluator, cache)
-        return ExportInputs(trees, module_arguments(devices(), cache))
-    arguments = module_arguments(devices(), cache)
+    """Capture both export inputs of ``devices``, each evaluated once and next to the others of
+    its application: only the applications used last stay in memory, so in project order nearly
+    every device would load its application again. The results are in the order of ``devices``
+    and ``rows``.
+
+    ``readable`` is asked for each device right before its evaluation, and gives the one to
+    evaluate for it (``None``: none)."""
+    order: list[int] = []
+    by_application: dict[int, list[D]] = {}
+    for device in devices():
+        order.append(device.node_id)
+        by_application.setdefault(id(device.app), []).append(device)
+    stored = {row[0]: row for row in rows()}
+    inputs: dict[int, CachedDeviceInputs] = {}
+    for same_application in by_application.values():
+        for device in same_application:
+            if (source := readable(device)) is not None:
+                inputs[device.node_id] = _device_inputs(
+                    source, stored.get(device.node_id), retain_evaluator, cache
+                )
     return ExportInputs(
-        group_object_trees(rows(), lookup, retain_evaluator, cache), arguments
+        {
+            node_id: tree
+            for node_id in stored
+            if (tree := inputs.get(node_id, {}).get("tree")) is not None
+        },
+        {
+            node_id: arguments
+            for node_id in order
+            if (arguments := inputs.get(node_id, {}).get("arguments")) is not None
+        },
     )
