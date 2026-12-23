@@ -30,6 +30,16 @@ def confirmed_native_changes(confirmed: bool = True) -> Generator[None]:
         _confirmed.reset(token)
 
 
+@contextmanager
+def unconfirmed_native_changes() -> Generator[None]:
+    """Ask again inside a confirmed edit: its approval is not for the edits made here."""
+    token = _confirmed.set(False)
+    try:
+        yield
+    finally:
+        _confirmed.reset(token)
+
+
 def native_changes_confirmed() -> bool:
     return _confirmed.get()
 

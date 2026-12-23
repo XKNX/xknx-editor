@@ -113,6 +113,32 @@ def test_rejected_peer_keeps_its_field_feedback(
     assert service.param_error(device_id, _SECOND) == "This channel refuses the value"
 
 
+def test_rejected_inputs_are_submitted_again_once_after_all_channels(
+    project: tuple[ProjectService, int],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    service, device_id = project
+    device = service.find_device_by_node_id(device_id)
+    assert device is not None
+    with pytest.raises(ValueError):
+        service.set_param(device, _DEBOUNCE, "not a number")
+    submitted: list[tuple[str, str]] = []
+    original = service.edit_params
+
+    def edit(
+        current: Device, edits: list[tuple[str, str]], *, mode: ParamMode
+    ) -> ChangeSet:
+        submitted.extend(edits)
+        return original(current, edits, mode=mode)
+
+    monkeypatch.setattr(service, "edit_params", edit)
+    assert service.set_param_in_channels(device, _FIRST, "1") == [_SECOND]
+    assert submitted == [(_FIRST, "1"), (_SECOND, "1"), (_DEBOUNCE, "not a number")]
+    assert service.undo()
+    assert _value(service, device_id, _FIRST) == "0"
+    assert _value(service, device_id, _SECOND) == "0"
+
+
 def test_confirmation_required_by_peer_reverts_primary_edit(
     project: tuple[ProjectService, int],
 ) -> None:

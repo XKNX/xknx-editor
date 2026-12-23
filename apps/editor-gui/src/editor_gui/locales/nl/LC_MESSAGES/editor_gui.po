@@ -1687,6 +1687,19 @@ msgid_plural "Exported {count} group addresses"
 msgstr[0] "{count} groepsadres geëxporteerd"
 msgstr[1] "{count} groepsadressen geëxporteerd"
 
+msgid "Some characters became question marks, as the CSV file (Windows-1252) cannot hold them. Affected: {items}. Export as XML to keep them."
+msgstr "Sommige tekens zijn vraagtekens geworden, omdat het CSV-bestand (Windows-1252) ze niet kan bevatten. Betreft: {items}. Exporteer als XML om ze te behouden."
+
+msgid "{count} group address"
+msgid_plural "{count} group addresses"
+msgstr[0] "{count} groepsadres"
+msgstr[1] "{count} groepsadressen"
+
+msgid "{count} group"
+msgid_plural "{count} groups"
+msgstr[0] "{count} groep"
+msgstr[1] "{count} groepen"
+
 msgid "The original file had {count} installation. It was combined into one."
 msgid_plural "The original file had {count} installations. They were combined into one."
 msgstr[0] "Het originele bestand bevatte {count} installatie. Deze is samengevoegd tot één."

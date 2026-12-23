@@ -2,14 +2,21 @@
 
 from __future__ import annotations
 
+import math
+import threading
+from collections.abc import Callable, Iterator
 from pathlib import Path
 
+import pytest
+
 from editor_gui.plugins.monitor import persistence
+from editor_gui.plugins.monitor.persistence import LogSaver
 from editor_gui.plugins.monitor.records import (
     MonitorRecord,
     RecordKind,
     TelegramLog,
 )
+from editor_gui.plugins.monitor.xmlio import export_row, export_xml
 
 _RAW = bytes.fromhex("2900BCE0102F1820010081")
 
@@ -19,6 +26,13 @@ def _telegrams(count: int) -> list[MonitorRecord]:
         MonitorRecord(kind=RecordKind.TELEGRAM, ticks=i * 10_000_000, raw=_RAW)
         for i in range(count)
     ]
+
+
+def _log(count: int) -> TelegramLog:
+    log = TelegramLog(max_records=0)
+    for record in _telegrams(count):
+        log.append(record)
+    return log
 
 
 def test_count_cap_zero_is_unlimited() -> None:
@@ -46,52 +60,142 @@ def test_flush_and_load_round_trip(tmp_path: Path) -> None:
     for record in _telegrams(20):
         log.append(record)
     path = tmp_path / "group.xml"
-    persistence.flush(log, path, max_file_mb=0)
+    assert LogSaver(log).save(path, max_file_mb=0)
     assert not log.has_unsaved  # marked saved
+    assert path.read_bytes() == export_xml(log.snapshot())  # the format of an export
     loaded = persistence.load(path)
     assert len(loaded) == 20
     assert all(r.raw == _RAW for r in loaded)
 
 
-def test_flush_trims_to_max_mb(tmp_path: Path, monkeypatch) -> None:
-    # Shrink the "MB" unit so a modest log exceeds a 1-unit limit and gets trimmed.
-    monkeypatch.setattr(persistence, "_MB", 200)
+@pytest.mark.parametrize("limit", [1, 3, 20, 1000])
+def test_the_file_holds_the_newest_telegrams_that_fit(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, limit: int
+) -> None:
+    """Shorter and longer rows, over several blocks, are cut exactly at the limit, and no record
+    is written more than once for it."""
+    monkeypatch.setattr(persistence, "_MB", 1000)
+    monkeypatch.setattr(persistence, "_BLOCK", 7)
+    exported: list[int] = []
+
+    def counted(record: MonitorRecord) -> bytes:
+        exported.append(record.number)
+        return export_row(record)
+
+    monkeypatch.setattr(persistence, "export_row", counted)
     log = TelegramLog(max_records=0)
-    for record in _telegrams(200):
+    for index, record in enumerate(_telegrams(200)):
+        record.connection_name = "ü" * (index % 5)
         log.append(record)
     path = tmp_path / "group.xml"
-    assert persistence.flush(log, path, max_file_mb=1)
-    loaded = persistence.load(path)
-    assert 1 <= len(loaded) < 200  # oldest dropped to fit (floor is 1, not 10)
+    assert LogSaver(log).save(path, max_file_mb=limit)
+    records = log.snapshot()
+    kept = len(persistence.load(path))
+    assert path.read_bytes() == export_xml(records[-kept:])
+    assert path.stat().st_size <= limit * 1000
+    assert len(exported) == len(set(exported)) <= kept + 1
+    if limit == 1000:
+        assert kept == 200
+    else:
+        assert 1 <= kept < 200
+        assert len(export_xml(records[-kept - 1 :])) > limit * 1000
+
+
+def test_a_telegram_larger_than_the_limit_is_kept(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(persistence, "_MB", 10)
+    log = _log(3)
+    path = tmp_path / "group.xml"
+    assert LogSaver(log).save(path, max_file_mb=1)
+    assert [r.ticks for r in persistence.load(path)] == [20_000_000]
+
+
+def test_an_empty_log_is_written_as_an_empty_document(tmp_path: Path) -> None:
+    path = tmp_path / "group.xml"
+    assert LogSaver(TelegramLog(0)).save(path, max_file_mb=1)
+    assert path.read_bytes() == export_xml([])
+    assert persistence.load(path) == []
 
 
 def test_flush_failure_keeps_previous_file(tmp_path: Path) -> None:
     # A failed write (here: the temp path is blocked by a directory) returns False and leaves the
     # previously saved file intact, rather than truncating it to an unreadable stub.
-    log = TelegramLog(max_records=0)
-    for record in _telegrams(3):
-        log.append(record)
+    log = _log(3)
     path = tmp_path / "group.xml"
-    assert persistence.flush(log, path, max_file_mb=0)
-    (tmp_path / "group.xml.tmp").mkdir()  # block the atomic temp write
+    failed: list[Path] = []
+    saver = LogSaver(log, lambda path, _error: failed.append(path))
+    assert saver.save(path, max_file_mb=0)
+    blocked = tmp_path / "group.xml.tmp"
+    blocked.mkdir()  # block the atomic temp write
     for record in _telegrams(2):
         log.append(record)
-    assert persistence.flush(log, path, max_file_mb=0) is False
+    assert saver.save(path, max_file_mb=0) is False
+    assert saver.save(path, max_file_mb=0) is False
     assert len(persistence.load(path)) == 3  # old save preserved
+    assert log.has_unsaved and saver.changed(0)  # and it is tried again
+    assert failed == [path]  # reported once
+    blocked.rmdir()
+    assert saver.save(path, max_file_mb=0)
+    assert len(persistence.load(path)) == 5
 
 
-def test_mark_saved_token_guards_concurrent_append() -> None:
-    log = TelegramLog(max_records=0)
-    for record in _telegrams(3):
-        log.append(record)
-    token = log.sequence
+def test_a_text_that_cannot_be_written_is_a_failed_save(tmp_path: Path) -> None:
+    log = _log(1)
+    path = tmp_path / "group.xml"
+    failed: list[Path] = []
+    saver = LogSaver(log, lambda path, _error: failed.append(path))
+    assert saver.save(path, 0)
+    log.append(MonitorRecord(kind=RecordKind.COMMENT, ticks=0, text="\ud800"))
+    assert not saver.save(path, 0)
+    assert failed == [path]
+    assert len(persistence.load(path)) == 1
+
+
+def test_an_unchanged_log_is_not_written_again(tmp_path: Path) -> None:
+    log = _log(3)
+    path = tmp_path / "group.xml"
+    saver = LogSaver(log)
+    assert saver.save(path, 0)
+    path.unlink()  # a write would bring it back
+    assert not saver.changed(0)
+    assert saver.save(path, 0)
+    saver.start(path, 0)
+    assert not saver.writing and not path.exists()
+    # Another size limit or another file is a reason to write it.
+    assert saver.changed(5)
+    assert saver.save(path, 5) and path.exists()
+    assert saver.save(tmp_path / "other.xml", 5) and (tmp_path / "other.xml").exists()
+
+
+def test_a_loaded_log_is_not_written_again(tmp_path: Path) -> None:
+    path = tmp_path / "group.xml"
+    LogSaver(_log(3)).save(path, 0)
+    log = TelegramLog(0)
+    saver = LogSaver(log)
+    saver.restore(path, 0)
+    assert len(log) == 3 and not saver.changed(0)
+    log.append(_telegrams(1)[0])
+    assert saver.changed(0)
+
+
+def test_mark_saved_state_guards_concurrent_changes() -> None:
+    log = _log(3)
+    _records, state = log.snapshot_state()
     # A telegram arriving between the snapshot and mark_saved keeps the log dirty.
     log.append(_telegrams(1)[0])
-    log.mark_saved(token)
+    log.mark_saved(state)
     assert log.has_unsaved
-    # With a matching token (nothing appended since) it clears.
-    log.mark_saved(log.sequence)
+    # With a matching state (nothing changed since) it clears.
+    log.mark_saved(log.state)
     assert not log.has_unsaved
+    # Cleared and filled up to the same number of records again: not what was written.
+    _records, state = log.snapshot_state()
+    log.clear()
+    for record in _telegrams(4):
+        log.append(record)
+    log.mark_saved(state)
+    assert log.has_unsaved
 
 
 def test_missing_file_loads_empty(tmp_path: Path) -> None:
@@ -120,9 +224,9 @@ def _fake_plugin(tmp_path, monkeypatch, *, guid: str, name: str):
     plugin._max_file_mb = 0
     plugin._owner_guid = ""
     plugin._owner_name = ""
-    plugin._flushed_generation = -1
     plugin._last_autosave = 0.0
     channel = SimpleNamespace(log=TelegramLog(0))
+    plugin._saver = LogSaver(channel.log)
     plugin._service = SimpleNamespace(channels={MonitorKind.GROUP: channel})
     plugin._api = SimpleNamespace(
         project=SimpleNamespace(
@@ -138,10 +242,7 @@ def _fake_plugin(tmp_path, monkeypatch, *, guid: str, name: str):
 def test_autosave_tick_loads_the_open_projects_file(tmp_path, monkeypatch) -> None:
     plugin, log = _fake_plugin(tmp_path, monkeypatch, guid="guid-a", name="Haus A")
     # Seed a persisted file for this project.
-    seed = TelegramLog(0)
-    for record in _telegrams(7):
-        seed.append(record)
-    persistence.flush(seed, persistence.group_file("guid-a", "Haus A"), 0)
+    LogSaver(_log(7)).save(persistence.group_file("guid-a", "Haus A"), 0)
 
     plugin.autosave_tick()  # first tick sees the project and loads its file
     assert len(log) == 7
@@ -181,3 +282,187 @@ def test_enabling_persist_keeps_current_recording(tmp_path, monkeypatch) -> None
     assert plugin._persist and len(log) == 4  # kept
     # ...and written to this project's file.
     assert len(persistence.load(persistence.group_file("guid-c", "Haus C"))) == 4
+
+
+# --- writing in the background --------------------------------------------
+
+
+class _Gate:
+    """Holds the background write before its first record until it is opened."""
+
+    def __init__(self) -> None:
+        self.reached = threading.Event()
+        self.opened = threading.Event()
+
+    def row(self, record: MonitorRecord) -> bytes:
+        if threading.current_thread().name == "Monitor-Save":
+            self.reached.set()
+            assert self.opened.wait(30)
+        return export_row(record)
+
+
+@pytest.fixture
+def gate(monkeypatch: pytest.MonkeyPatch) -> Iterator[_Gate]:
+    gate = _Gate()
+    monkeypatch.setattr(persistence, "export_row", gate.row)
+    yield gate
+    gate.opened.set()
+
+
+def _autosave(plugin) -> None:
+    """A frame in which the next autosave is due."""
+    plugin._last_autosave = -math.inf
+    plugin.autosave_tick()
+
+
+def _written(plugin) -> None:
+    """Wait for the write in the background."""
+    thread = plugin._saver._thread
+    assert thread is not None
+    thread.join(30)
+    assert not plugin._saver.writing
+
+
+def _while_writing(gate: _Gate, action: Callable[[], None]) -> None:
+    """Run ``action``, which waits for the write in the background, and let that go on."""
+    thread = threading.Thread(target=action)
+    thread.start()
+    gate.opened.set()
+    thread.join(30)
+    assert not thread.is_alive()
+
+
+def _open(plugin, guid: str, name: str) -> None:
+    """Another project is open now, as after its load."""
+    plugin._api.project.ensure_guid = lambda: guid
+    plugin._api.project.get_project_metadata = lambda: type("Info", (), {"name": name})
+
+
+def _recording(tmp_path, monkeypatch, count: int):
+    """A plugin with project A open and ``count`` telegrams recorded."""
+    plugin, log = _fake_plugin(tmp_path, monkeypatch, guid="guid-a", name="Haus A")
+    plugin.autosave_tick()
+    for record in _telegrams(count):
+        log.append(record)
+    return plugin, log, persistence.group_file("guid-a", "Haus A")
+
+
+def test_autosave_writes_in_the_background(tmp_path, monkeypatch, gate) -> None:
+    plugin, log, file = _recording(tmp_path, monkeypatch, 5)
+    plugin.autosave_tick()
+    assert not plugin._saver.writing  # not due yet
+    _autosave(plugin)
+    assert gate.reached.wait(30)  # another thread writes, and the frame is over
+    assert plugin._saver.writing and not file.exists()
+    # Telegrams go on arriving, and the frames start no second write meanwhile.
+    writer = plugin._saver._thread
+    log.append(_telegrams(1)[0])
+    _autosave(plugin)
+    assert plugin._saver._thread is writer
+    gate.opened.set()
+    _written(plugin)
+    assert len(persistence.load(file)) == 5
+    assert log.has_unsaved  # the sixth is not in the file
+    _autosave(plugin)
+    _written(plugin)
+    assert len(persistence.load(file)) == 6
+    assert not log.has_unsaved
+    # Nothing new: no write.
+    writer = plugin._saver._thread
+    _autosave(plugin)
+    assert plugin._saver._thread is writer
+
+
+def test_closing_during_a_write_saves_everything(tmp_path, monkeypatch, gate) -> None:
+    """At the exit and when a project closes, also the telegrams since the write began."""
+    plugin, log, file = _recording(tmp_path, monkeypatch, 5)
+    _autosave(plugin)
+    assert gate.reached.wait(30)
+    log.append(_telegrams(1)[0])
+    _while_writing(gate, plugin._on_project_closing)
+    assert len(persistence.load(file)) == 6
+    assert not plugin._saver.writing and not log.has_unsaved
+
+
+def test_clearing_during_a_write_empties_the_file(tmp_path, monkeypatch, gate) -> None:
+    plugin, log, file = _recording(tmp_path, monkeypatch, 5)
+    _autosave(plugin)
+    assert gate.reached.wait(30)
+    log.clear()
+    log.append(_telegrams(1)[0])
+    _while_writing(gate, plugin.flush_current)
+    assert len(persistence.load(file)) == 1
+
+
+def test_a_project_switch_during_a_write_keeps_the_recordings_apart(
+    tmp_path, monkeypatch, gate
+) -> None:
+    plugin, log, file_a = _recording(tmp_path, monkeypatch, 5)
+    file_b = persistence.group_file("guid-b", "Haus B")
+    LogSaver(_log(2)).save(file_b, 0)
+    _autosave(plugin)
+    assert gate.reached.wait(30)
+    _open(plugin, "guid-b", "Haus B")
+    _while_writing(gate, plugin.autosave_tick)
+    assert len(log) == 2
+    assert len(persistence.load(file_a)) == 5
+    log.append(_telegrams(1)[0])
+    _autosave(plugin)
+    _written(plugin)
+    assert len(persistence.load(file_a)) == 5
+    assert len(persistence.load(file_b)) == 3
+
+
+def test_telegrams_after_closing_stay_with_the_project_they_were_shown_for(
+    tmp_path, monkeypatch
+) -> None:
+    """While the next project loads, the log still is the last one's."""
+    plugin, log, file_a = _recording(tmp_path, monkeypatch, 5)
+    plugin._on_project_closing()
+    plugin._api.project.loading = True
+    log.append(_telegrams(1)[0])
+    _autosave(plugin)
+    plugin._api.project.loading = False
+    _open(plugin, "guid-b", "Haus B")
+    plugin.autosave_tick()
+    assert len(persistence.load(file_a)) == 6
+    assert len(log) == 0
+    assert not persistence.group_file("guid-b", "Haus B").exists()
+
+
+def test_a_recording_loaded_without_a_project_replaces_no_saved_one(
+    tmp_path, monkeypatch
+) -> None:
+    plugin, log, file_a = _recording(tmp_path, monkeypatch, 5)
+    plugin._on_project_closing()
+    log.replace(_telegrams(1))  # a file loaded into the monitor
+    _open(plugin, "guid-b", "Haus B")
+    plugin.autosave_tick()
+    assert len(persistence.load(file_a)) == 5
+
+
+def test_save_as_goes_on_with_the_same_recording(tmp_path, monkeypatch) -> None:
+    """It closes the project and opens the copy, which has the same GUID."""
+    plugin, log, file = _recording(tmp_path, monkeypatch, 5)
+    plugin._on_project_closing()
+    log.append(_telegrams(1)[0])
+    _open(plugin, "guid-a", "Copy")
+    _autosave(plugin)
+    _written(plugin)
+    assert len(log) == 6
+    assert len(persistence.load(file)) == 6
+
+
+def test_a_failed_autosave_is_tried_again(tmp_path, monkeypatch) -> None:
+    plugin, log, file = _recording(tmp_path, monkeypatch, 5)
+    plugin.flush_current()
+    log.append(_telegrams(1)[0])
+    blocked = file.with_name("group.xml.tmp")
+    blocked.mkdir()
+    _autosave(plugin)
+    _written(plugin)
+    assert len(persistence.load(file)) == 5
+    blocked.rmdir()
+    _autosave(plugin)
+    _written(plugin)
+    assert len(persistence.load(file)) == 6

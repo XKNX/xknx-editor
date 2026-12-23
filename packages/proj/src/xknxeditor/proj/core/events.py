@@ -123,6 +123,10 @@ def cleared_devices(event: Event) -> dict[str, Any]:
 
 
 class Event(ABC):
+    """One change of the project. The events of a step share one transaction: an event that adds or
+    deletes rows by their key, past a list of them that may be loaded (``device.com_objects``),
+    expires that list, so that the next event reads the rows as they are."""
+
     event_type: ClassVar[str]
     # The devices whose group communication the step marked as not loaded, by id (see
     # ``mark_not_loaded``). The event store adds the devices whose security tables the step
@@ -858,6 +862,7 @@ class UpdateDeviceApplication(Event):
                 self.renamed.append(["O", str(co.id), co.ref_id, new_ref])
                 co.ref_id = new_ref
         session.flush()
+        session.expire(device, ["parameters", "com_objects"])
 
     def revert(self, session: Session) -> None:
         device = session.get(Device, self.device_id)
@@ -916,6 +921,7 @@ class UpdateDeviceApplication(Event):
                 link.id = lid
                 session.add(link)
         session.flush()
+        session.expire(device, ["parameters", "com_objects"])
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -1258,6 +1264,7 @@ class SyncDeviceComObjects(Event):
             session.add(co)
             new_cos.append(co)
         session.flush()
+        session.expire(device, ["com_objects"])
         if not self.added_ids:
             self.added_ids = [co.id for co in new_cos]
 
@@ -1298,6 +1305,7 @@ class SyncDeviceComObjects(Event):
                 link.id = lid
                 session.add(link)
         session.flush()
+        session.expire(device, ["com_objects"])
         restore_loaded(
             session,
             self.cleared,
@@ -1371,9 +1379,13 @@ class SyncDeviceModuleInstances(Event):
             session.add(row)
             rows.append(row)
         session.flush()
+        session.expire(device, ["module_instances"])
         self.added_ids = [row.id for row in rows]
 
     def revert(self, session: Session) -> None:
+        device = session.get(Device, self.device_id)
+        if device is None:
+            return
         for row_id in self.added_ids:
             row = session.get(ModuleInstance, row_id)
             if row is not None:
@@ -1391,6 +1403,7 @@ class SyncDeviceModuleInstances(Event):
                 )
             )
         session.flush()
+        session.expire(device, ["module_instances"])
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -4082,7 +4095,8 @@ def _add_links(
                     is_sending=is_sending,
                 )
             )
-    session.flush()
+        session.flush()
+        session.expire(co, ["links"])
 
 
 def _restore_rows(session: Session, rows: list[dict[str, Any]]) -> None:

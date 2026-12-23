@@ -1627,6 +1627,17 @@ msgid "Exported {count} group address"
 msgid_plural "Exported {count} group addresses"
 msgstr[0] "{count}件のグループ・アドレスをエクスポートしました"
 
+msgid "Some characters became question marks, as the CSV file (Windows-1252) cannot hold them. Affected: {items}. Export as XML to keep them."
+msgstr "CSVファイル（Windows-1252）で表せない文字は疑問符に置き換えられました。対象: {items}。XMLでエクスポートすると文字は保持されます。"
+
+msgid "{count} group address"
+msgid_plural "{count} group addresses"
+msgstr[0] "グループ・アドレス{count}件"
+
+msgid "{count} group"
+msgid_plural "{count} groups"
+msgstr[0] "グループ{count}件"
+
 msgid "The original file had {count} installation. It was combined into one."
 msgid_plural "The original file had {count} installations. They were combined into one."
 msgstr[0] "元のファイルには{count}個のインストレーションがありました。1つに統合されました。"

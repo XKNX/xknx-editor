@@ -12,6 +12,11 @@ from fastmcp import Client
 
 from editor_gui.plugins.catalog.strings import S as CatalogS
 from editor_gui.plugins.mcp.server import build_server
+from editor_gui.plugins.project.tests.test_filter_table_unloaded_devices import (
+    _as_coupler,
+    _lose_product,
+    _two_lines,
+)
 
 from .test_server import _FIXTURE, _build, _data
 
@@ -57,6 +62,26 @@ async def test_coupler_filter_table_errors_for_a_non_coupler(tmp_path: Path) -> 
         await _error(
             client, "coupler_filter_table", "no coupler", device_address=address
         )
+
+
+@_needs_fixture
+async def test_coupler_filter_table_counts_devices_without_product_data(
+    tmp_path: Path,
+) -> None:
+    lines = _two_lines(tmp_path)
+    _lose_product(lines.path, lines.outside)
+    mcp, project = _build(tmp_path)
+    _as_coupler(project._catalog)  # pyright: ignore[reportPrivateUsage]
+    project.open(lines.path)
+    assert [d.node_id for d in project.unloaded_devices] == [lines.outside]
+    async with Client(mcp) as client:
+        table = await _data(client, "coupler_filter_table", device_address="1.1.0")
+        assert [e["address"] for e in table["entries"]] == ["1/0/1"]
+        assert table["needs_download"] is False
+        project.set_device_commissioning(lines.outside, communication_part_loaded=False)
+        table = await _data(client, "coupler_filter_table", node_id=lines.coupler)
+        assert table["needs_download"] is True
+    project.close()
 
 
 async def test_project_comment_as_text_and_paragraphs(tmp_path: Path) -> None:

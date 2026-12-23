@@ -15,6 +15,7 @@ from fastmcp import Client
 from fastmcp.exceptions import ToolError
 
 from editor_gui.plugins.mcp.server import build_server
+from packages.proj.tests.project_model_fixture import knxproj_fixture
 from xknxeditor.proj import EtsExportError, export_knxproj
 
 from .test_server import _build_ctx, _data
@@ -28,7 +29,11 @@ async def test_export_uses_the_export_format(
     project = ctx.api.project
     project.new(tmp_path / "project.xknx")
     export = Mock(
-        return_value=SimpleNamespace(unverifiable_folders=[], missing_references=[])
+        return_value=SimpleNamespace(
+            unverifiable_folders=[],
+            missing_references=[],
+            schema_incompatible_products=[],
+        )
     )
     monkeypatch.setattr("xknxeditor.proj.export_knxproj", export)
     monkeypatch.setattr(
@@ -135,6 +140,51 @@ async def test_export_names_files_without_a_reliable_signature(
     assert "unsigned_files" in result["warning"]
     with zipfile.ZipFile(dest) as archive:
         assert set(result["unsigned_files"]) <= set(archive.namelist())
+
+
+@pytest.mark.parametrize(("chosen", "readable"), [("20", False), ("23", True)])
+async def test_export_names_devices_whose_product_data_is_too_new(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, chosen: str, readable: bool
+) -> None:
+    """The product data of the project's device exists for project/23 only."""
+    source = tmp_path / "newer.knxproj"
+    with (
+        zipfile.ZipFile(knxproj_fixture()) as original,
+        zipfile.ZipFile(source, "w") as copy,
+    ):
+        for info in original.infolist():
+            data = original.read(info)
+            if info.filename.startswith("M-"):
+                data = data.replace(
+                    b"knx.org/xml/project/20", b"knx.org/xml/project/23"
+                )
+            copy.writestr(info, data)
+    ctx = _build_ctx(tmp_path)
+    project = ctx.api.project
+    project.import_knxproj(source, tmp_path / "project.xknx")
+    (device,) = project.devices
+    monkeypatch.setattr(
+        "xknxeditor.proj.export_knxproj", partial(_export_offline, export_knxproj)
+    )
+    monkeypatch.setattr(
+        "editor_gui.plugins.mcp.tools.project.export_schema", lambda: chosen
+    )
+    dest = tmp_path / "out.knxproj"
+    try:
+        async with Client(build_server(ctx)) as client:
+            result = await _data(client, "project_export_knxproj", dest=str(dest))
+    finally:
+        project.close()
+
+    assert result["status"] == "exported"
+    if readable:
+        assert result == {"status": "exported", "dest": str(dest)}
+        return
+    (incompatible,) = result["incompatible_devices"]
+    assert incompatible["node_id"] == device.node_id
+    assert device.name in incompatible["name"]
+    assert "newer ETS" in result["warning"]
+    assert "M-0002" in result["warning"]
 
 
 def _export_offline(export: Any, *args: Any, **kwargs: Any) -> Any:

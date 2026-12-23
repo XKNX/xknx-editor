@@ -1633,6 +1633,21 @@ msgstr[0] "Exportována {count} skupinová adresa"
 msgstr[1] "Exportovány {count} skupinové adresy"
 msgstr[2] "Exportováno {count} skupinových adres"
 
+msgid "Some characters became question marks, as the CSV file (Windows-1252) cannot hold them. Affected: {items}. Export as XML to keep them."
+msgstr "Některé znaky byly nahrazeny otazníky, protože je soubor CSV (Windows-1252) nedokáže uložit. Týká se: {items}. Při exportu do XML zůstanou zachovány."
+
+msgid "{count} group address"
+msgid_plural "{count} group addresses"
+msgstr[0] "{count} skupinová adresa"
+msgstr[1] "{count} skupinové adresy"
+msgstr[2] "{count} skupinových adres"
+
+msgid "{count} group"
+msgid_plural "{count} groups"
+msgstr[0] "{count} skupina"
+msgstr[1] "{count} skupiny"
+msgstr[2] "{count} skupin"
+
 msgid "The original file had {count} installation. It was combined into one."
 msgid_plural "The original file had {count} installations. They were combined into one."
 msgstr[0] "Původní soubor obsahoval {count} instalaci. Byla sloučena do jedné."
