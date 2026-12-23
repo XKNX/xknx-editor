@@ -3,7 +3,7 @@ step, checked like a new link, and the download writes it into the device."""
 
 from __future__ import annotations
 
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
@@ -21,6 +21,7 @@ from packages.download.tests.test_group_communication import MAPPING, mask_fixtu
 from .test_bulk_undo import (
     _join_group,
     _loaded_groups,
+    _plugin,
     _refused_both_ways,
     _reserve,
     _secure_pair,
@@ -239,6 +240,211 @@ def test_a_table_too_large_already_is_no_obstacle_unless_it_grows(
         assert _senders(proj, co_id) == [own]
     finally:
         program.max_security_group_key_table_entries = limit
+
+
+def _security_table(proj: ProjectService, node_id: int) -> tuple[int, int]:
+    """How many group keys and senders a download writes into the device."""
+    device = proj.find_device_by_node_id(node_id)
+    assert device is not None
+    security = proj._group_security(device)  # pyright: ignore[reportPrivateUsage]
+    assert security is not None
+    return len(security.keys), len(security.senders)
+
+
+@pytest.fixture
+def full_receiver(
+    proj: ProjectService, monkeypatch: pytest.MonkeyPatch
+) -> tuple[int, int, int]:
+    """A device whose table has room for one sender and holds one already, the group address
+    it listens to besides, and an object without links of another device that can send."""
+    first, receiver = _secure_pair(proj)
+    other = proj.clone_device(receiver)[0]
+    device = proj.find_device_by_node_id(other)
+    assert device is not None and device.app is not None
+    proj.set_secure_commissioning(device, True)
+    heard, shared = _addresses(proj, "Heard", "Shared")
+    assert proj.link_com_object_to_ga(_output(proj, other).db_id, heard) is not None
+    _join_group(proj, receiver, heard)
+    _join_group(proj, receiver, shared)
+    assert _security_table(proj, receiver) == (2, 1)
+    monkeypatch.setattr(
+        device.app.program, "max_security_individual_address_entries", 1
+    )
+    return receiver, shared, _output(proj, first).db_id
+
+
+def _refused_as_full(proj: ProjectService, step: Callable[[], object]) -> None:
+    """``step`` is refused because of a full security table and leaves nothing behind."""
+    history, errors = proj.history(), Mock()
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(proj._log, "error", errors)  # pyright: ignore[reportPrivateUsage]
+        assert step() is None
+    ((reason,), _) = errors.call_args
+    assert reason.startswith("The security tables of ")
+    assert proj.history() == history
+    assert proj.undo() and proj.redo()
+
+
+def test_a_full_security_table_refuses_the_first_link_of_an_object(
+    proj: ProjectService,
+    full_receiver: tuple[int, int, int],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The object sends on its first group address without being asked to."""
+    receiver, shared, co_id = full_receiver
+    _refused_as_full(proj, lambda: proj.link_com_object_to_ga(co_id, shared))
+    assert not proj.get_links_for_com_object(co_id)
+
+    device = proj.find_device_by_node_id(receiver)
+    assert device is not None and device.app is not None
+    monkeypatch.setattr(
+        device.app.program, "max_security_individual_address_entries", 2
+    )
+    assert proj.link_com_object_to_ga(co_id, shared) is not None
+    assert _senders(proj, co_id) == [shared]
+    assert _security_table(proj, receiver) == (2, 2)
+
+
+def test_a_full_security_table_refuses_a_further_link_only_if_it_sends(
+    proj: ProjectService, full_receiver: tuple[int, int, int]
+) -> None:
+    receiver, shared, co_id = full_receiver
+    (own,) = _addresses(proj, "Own")
+    assert proj.link_com_object_to_ga(co_id, own) is not None
+    _refused_as_full(
+        proj, lambda: proj.link_com_object_to_ga(co_id, shared, is_sending=True)
+    )
+    assert _senders(proj, co_id) == [own]
+    # Listening there takes no place in the table.
+    assert proj.link_com_object_to_ga(co_id, shared) is not None
+    assert _senders(proj, co_id) == [own]
+    assert _security_table(proj, receiver) == (2, 1)
+
+
+def test_a_link_of_an_object_that_cannot_send_needs_no_room(
+    proj: ProjectService, full_receiver: tuple[int, int, int]
+) -> None:
+    """Its first link is its sending one too, but no telegram comes from it."""
+    receiver, shared, co_id = full_receiver
+    device, _ = proj._objects_by_id()[co_id]  # pyright: ignore[reportPrivateUsage]
+    silent = next(
+        co.db_id
+        for co in device.get_visible_com_objects()
+        if not (co.flags.transmit or co.flags.read or co.flags.read_on_init)
+    )
+    assert silent is not None
+    assert proj.link_com_object_to_ga(silent, shared) is not None
+    assert _senders(proj, silent) == [shared]
+    assert _security_table(proj, receiver) == (2, 1)
+
+
+def _replace_links(proj: ProjectService, source: int, _target: int) -> int:
+    co_id = _output(proj, source).db_id
+    links = proj.get_links_for_com_object(co_id)
+    assert proj.replace_com_object_links(
+        co_id, [(link.group_address_id, link.is_sending) for link in links]
+    )
+    return source
+
+
+def _paste_config(proj: ProjectService, source: int, target: int) -> int:
+    clip = proj.copy_device_config(source)
+    assert clip is not None
+    assert proj.paste_device_config(target, clip) == (True, 0, 1)
+    return target
+
+
+def _clone(proj: ProjectService, source: int, _target: int) -> int:
+    return proj.clone_device(source, include_links=True)[0]
+
+
+def _merge_links(proj: ProjectService, source: int, target: int) -> int:
+    links = proj.get_links_for_com_object(_output(proj, source).db_id)
+    _plugin(proj)._paste_com_object_links(  # pyright: ignore[reportPrivateUsage]
+        _output(proj, target).db_id,
+        [(link.group_address_id, link.is_sending) for link in links],
+        False,
+    )
+    return target
+
+
+def _replace_device(proj: ProjectService, source: int, target: int) -> int:
+    before = {device.node_id for device in proj.devices}
+    assert _plugin(proj).tools_replace_device(source, target) == (1, [])
+    (node,) = {device.node_id for device in proj.devices} - before
+    return node
+
+
+def _raw_links(proj: ProjectService, source: int) -> list[tuple[int, bool]]:
+    raw = {ga.id: ga.raw for ga in proj.group_addresses}
+    return [
+        (raw[link.group_address_id], link.is_sending)
+        for link in proj.get_links_for_com_object(_output(proj, source).db_id)
+    ]
+
+
+def _import_panel(proj: ProjectService, source: int, target: int) -> int:
+    from xknxeditor.vendor.smarttouch.blob import Connector, GroupObjectRefValue
+
+    connectors = tuple(Connector(ga, send) for ga, send in _raw_links(proj, source))
+    entry = GroupObjectRefValue(_output(proj, target).id, connectors)
+    counts = proj._smarttouch_assign(target, [entry])  # pyright: ignore[reportPrivateUsage]
+    assert counts["linked"] == 2
+    return target
+
+
+def _recover(proj: ProjectService, source: int, target: int) -> int:
+    from editor_gui.plugins.recover.service import RecoverService
+    from xknxeditor.recover.tables_decode import DecodedLink
+
+    links = [DecodedLink(ga, 1, sending) for ga, sending in _raw_links(proj, source)]
+    service: Any = SimpleNamespace(_api=SimpleNamespace(project=proj), _log=None)
+    recovered: Any = SimpleNamespace(address="1.1.9", links=links)
+    RecoverService._apply_links(  # pyright: ignore[reportPrivateUsage]
+        service,
+        proj.find_device_by_node_id(target),
+        recovered,
+        {1: _output(proj, target).id},
+        {ga.raw: ga.id for ga in proj.group_addresses},
+    )
+    return target
+
+
+@pytest.mark.parametrize(
+    "link_again",
+    [
+        _replace_links,
+        _paste_config,
+        _clone,
+        _merge_links,
+        _replace_device,
+        _import_panel,
+        _recover,
+    ],
+)
+def test_links_made_again_need_no_room_for_a_passing_sender(
+    proj: ProjectService,
+    full_receiver: tuple[int, int, int],
+    monkeypatch: pytest.MonkeyPatch,
+    link_again: Callable[[ProjectService, int, int], int],
+) -> None:
+    """The object was linked to the shared group address first and sends on its own one: made
+    again in this order, it would send on the shared one until the next link."""
+    receiver, shared, co_id = full_receiver
+    device, _ = proj._objects_by_id()[co_id]  # pyright: ignore[reportPrivateUsage]
+    assert device.app is not None
+    (own,) = _addresses(proj, "Own")
+    with monkeypatch.context() as patch:
+        patch.setattr(device.app.program, "max_security_individual_address_entries", 2)
+        assert proj.link_com_object_to_ga(co_id, shared) is not None
+        assert proj.link_com_object_to_ga(co_id, own, is_sending=True) is not None
+    target = proj.clone_device(device.node_id)[0]
+
+    linked = _output(proj, link_again(proj, device.node_id, target)).db_id
+    links = proj.get_links_for_com_object(linked)
+    assert {link.group_address_id for link in links} == {shared, own}
+    assert _senders(proj, linked) == [own]
+    assert _security_table(proj, receiver) == (2, 1)
 
 
 # -- the download -----------------------------------------------------------------------------

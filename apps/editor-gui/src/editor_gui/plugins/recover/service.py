@@ -1566,7 +1566,8 @@ class RecoverService:
         ga_ids: dict[int, int],
     ) -> None:
         project = self._api.project
-        for link in recovered.links:
+        # The sending ones first (see object_linking.sending_first).
+        for link in sorted(recovered.links, key=lambda link: not link.sending):
             ref_id = number_to_ref.get(link.group_object_number)
             com_object = device.find_com_object(ref_id) if ref_id is not None else None
             db_id = (
