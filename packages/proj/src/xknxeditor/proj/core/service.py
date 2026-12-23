@@ -5417,9 +5417,11 @@ class ProjectService:
                     or self._sends_nowhere(session, com_object_id),
                 ).apply(session)
                 session.flush()
-            security = project_security(session)
+            security = project_security(session, for_tables=True)
             if device_ids is None:
                 device_ids = sorted(security.commissioned)
+            elif not security.commissioned.issuperset(device_ids):
+                security = project_security(session)
             linked: dict[int, dict[int, int]] = {}
             for device_id, ga_id, address in (
                 session.query(
