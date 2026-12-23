@@ -618,6 +618,9 @@ msgstr "Najdene naprave DALI in njihove dodelitve"
 msgid "Not copied: {items}"
 msgstr "Ni kopirano: {items}"
 
+msgid "New fixed IP: {items}. Only checked within the project, not in the network."
+msgstr "Nov stalni IP: {items}. Preverjeno samo v projektu, ne v omrežju."
+
 msgid "Group object flags"
 msgstr "Zastavice komunikacijskih objektov"
 

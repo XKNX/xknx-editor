@@ -617,6 +617,9 @@ msgstr "DALI-tæki sem fundust og úthlutanir þeirra"
 msgid "Not copied: {items}"
 msgstr "Ekki afritað: {items}"
 
+msgid "New fixed IP: {items}. Only checked within the project, not in the network."
+msgstr "Ný föst IP-tala: {items}. Aðeins athugað í verkefninu, ekki á netinu."
+
 msgid "Group object flags"
 msgstr "Flögg samskiptahluta"
 

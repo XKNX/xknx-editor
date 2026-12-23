@@ -618,6 +618,9 @@ msgstr "A megtalált DALI-eszközök és hozzárendeléseik"
 msgid "Not copied: {items}"
 msgstr "Nem lett átmásolva: {items}"
 
+msgid "New fixed IP: {items}. Only checked within the project, not in the network."
+msgstr "Új rögzített IP: {items}. Csak a projektben ellenőrizve, a hálózatban nem."
+
 msgid "Group object flags"
 msgstr "Kommunikációs objektumok flagjei"
 

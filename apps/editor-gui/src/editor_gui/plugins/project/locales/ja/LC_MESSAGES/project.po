@@ -289,6 +289,9 @@ msgstr "検出された DALI デバイスとその割り当て"
 msgid "Not copied: {items}"
 msgstr "コピーされなかったもの: {items}"
 
+msgid "New fixed IP: {items}. Only checked within the project, not in the network."
+msgstr "新しい固定IP: {items}。プロジェクト内でのみ確認済みで、ネットワーク上では未確認です。"
+
 msgid "Group object flags"
 msgstr "グループ・オブジェクトのフラグ"
 

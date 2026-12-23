@@ -289,6 +289,9 @@ msgstr "DALI-enheter som ble funnet, og tildelingene deres"
 msgid "Not copied: {items}"
 msgstr "Ikke kopiert: {items}"
 
+msgid "New fixed IP: {items}. Only checked within the project, not in the network."
+msgstr "Ny fast IP: {items}. Bare kontrollert i prosjektet, ikke i nettverket."
+
 msgid "Group object flags"
 msgstr "Flagg for gruppeobjekter"
 

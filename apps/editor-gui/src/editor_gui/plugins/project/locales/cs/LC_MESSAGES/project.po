@@ -289,6 +289,9 @@ msgstr "Nalezená zařízení DALI a jejich přiřazení"
 msgid "Not copied: {items}"
 msgstr "Nezkopírováno: {items}"
 
+msgid "New fixed IP: {items}. Only checked within the project, not in the network."
+msgstr "Nová pevná IP: {items}. Ověřeno jen v projektu, ne v síti."
+
 msgid "Group object flags"
 msgstr "Příznaky skupinových objektů"
 

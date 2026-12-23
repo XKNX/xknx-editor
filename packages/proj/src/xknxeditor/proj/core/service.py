@@ -1875,6 +1875,8 @@ class ProjectService:
         manufacturer_name: str = "",
         secure_commissioning: bool = False,
         additional_addresses: int = 0,
+        additional_texts: Sequence[Mapping[str, str]] = (),
+        channel_instances: str = "",
         space_id: int | None = None,
     ) -> int:
         """Add a device, to the space ``space_id`` when given, on no line (and without an
@@ -1887,7 +1889,10 @@ class ProjectService:
         :meth:`set_secure_commissioning`). ``additional_addresses`` entries (the application's
         additional individual addresses) are created with the addresses
         :meth:`assign_additional_addresses` picks, in the same undo step; too few free numbers in
-        the line raise :class:`AdditionalAddressError`."""
+        the line raise :class:`AdditionalAddressError`. A copy of a device has what its source
+        gives it in the same undo step: ``additional_texts`` (``name``, ``description`` and
+        ``comment`` of each additional address) and ``channel_instances`` (its
+        ``<ChannelInstances>``)."""
         state = self._state(project_id)
         if segment_id is None:
             address = None
@@ -1900,6 +1905,10 @@ class ProjectService:
             if not holds_devices(space.space_type):
                 raise SpaceRuleError("no_devices")
         entries = [_empty_additional_entry() for _ in range(additional_addresses)]
+        for entry, texts in zip(entries, additional_texts, strict=False):
+            entry.update(
+                {key: texts.get(key, "") for key in ("name", "description", "comment")}
+            )
         if entries and segment_id is not None:
             segment = state.session.get(Segment, segment_id)
             if segment is None:
@@ -1937,6 +1946,9 @@ class ProjectService:
             manufacturer_name=manufacturer_name,
             tool_key=tool_key,
             additional_addresses=entries,
+            security={"ChannelInstances": channel_instances}
+            if channel_instances
+            else {},
             space_id=space_id,
         )
         state.store.append(event)

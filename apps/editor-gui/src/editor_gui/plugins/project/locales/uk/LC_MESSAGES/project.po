@@ -289,6 +289,9 @@ msgstr "Знайдені пристрої DALI та їхні призначен�
 msgid "Not copied: {items}"
 msgstr "Не скопійовано: {items}"
 
+msgid "New fixed IP: {items}. Only checked within the project, not in the network."
+msgstr "Нова статична IP: {items}. Перевірено лише в проєкті, але не в мережі."
+
 msgid "Group object flags"
 msgstr "Прапорці групових об'єктів"
 
