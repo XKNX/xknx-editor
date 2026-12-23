@@ -64,6 +64,12 @@ msgstr "{device}：{address} 是所在子网的广播地址（子网掩码 {mask
 msgid "{device}: default gateway {gateway} is outside the subnet of {address} (subnet mask {mask})"
 msgstr "{device}：默认网关 {gateway} 不在 {address} 的子网内（子网掩码 {mask}）"
 
+msgid "{device}: cut off from the routers that use secured routing on the IP backbone; activate its secure commissioning, or turn off the security of the backbone"
+msgstr "{device}：与在 IP 主干上使用安全路由的路由器断开；请启用其安全调试，或关闭主干的安全性"
+
+msgid "{device}: cut off from the routers that use secured routing on the IP backbone, which it does not support; replace it, or turn off the security of the backbone"
+msgstr "{device}：与在 IP 主干上使用安全路由的路由器断开，且不支持安全路由；请更换该设备，或关闭主干的安全性"
+
 msgid "{device}: group object {object} ({size}) does not fit {address} {name} ({type}, {type_size})"
 msgstr "{device}：组对象 {object}（{size}）与 {address} {name}（{type}，{type_size}）不匹配"
 
@@ -129,6 +135,9 @@ msgstr "子网掩码无效"
 
 msgid "Default Gateway Outside the Subnet"
 msgstr "默认网关不在子网内"
+
+msgid "Router Without Secured Routing"
+msgstr "没有安全路由的路由器"
 
 msgid "Group Object Size Mismatch"
 msgstr "组对象大小不匹配"

@@ -64,6 +64,12 @@ msgstr "{device}: {address} on aliverkkonsa yleislähetysosoite (aliverkon peite
 msgid "{device}: default gateway {gateway} is outside the subnet of {address} (subnet mask {mask})"
 msgstr "{device}: oletusyhdyskäytävä {gateway} on osoitteen {address} aliverkon ulkopuolella (aliverkon peite {mask})"
 
+msgid "{device}: cut off from the routers that use secured routing on the IP backbone; activate its secure commissioning, or turn off the security of the backbone"
+msgstr "{device}: erotettu reitittimistä, jotka käyttävät suojattua reititystä IP-runkoverkossa; ota sen turvallinen käyttöönotto käyttöön tai poista runkoverkon turvallisuus käytöstä"
+
+msgid "{device}: cut off from the routers that use secured routing on the IP backbone, which it does not support; replace it, or turn off the security of the backbone"
+msgstr "{device}: erotettu reitittimistä, jotka käyttävät suojattua reititystä IP-runkoverkossa, eikä tue sitä; vaihda laite tai poista runkoverkon turvallisuus käytöstä"
+
 msgid "{device}: group object {object} ({size}) does not fit {address} {name} ({type}, {type_size})"
 msgstr "{device}: ryhmäobjekti {object} ({size}) ei sovi osoitteeseen {address} {name} ({type}, {type_size})"
 
@@ -132,6 +138,9 @@ msgstr "Virheellinen aliverkon peite"
 
 msgid "Default Gateway Outside the Subnet"
 msgstr "Oletusyhdyskäytävä aliverkon ulkopuolella"
+
+msgid "Router Without Secured Routing"
+msgstr "Reititin ilman suojattua reititystä"
 
 msgid "Group Object Size Mismatch"
 msgstr "Ryhmäobjektin koko ei täsmää"

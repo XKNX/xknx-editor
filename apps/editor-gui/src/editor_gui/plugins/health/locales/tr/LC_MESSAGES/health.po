@@ -64,6 +64,12 @@ msgstr "{device}: {address} kendi alt ağının yayın adresidir (alt ağ maskes
 msgid "{device}: default gateway {gateway} is outside the subnet of {address} (subnet mask {mask})"
 msgstr "{device}: varsayılan ağ geçidi {gateway}, {address} adresinin alt ağının dışında (alt ağ maskesi {mask})"
 
+msgid "{device}: cut off from the routers that use secured routing on the IP backbone; activate its secure commissioning, or turn off the security of the backbone"
+msgstr "{device}: IP omurgasında güvenli yönlendirme kullanan yönlendiricilerden koptu; güvenli devreye almasını etkinleştirin veya omurganın güvenliğini kapatın"
+
+msgid "{device}: cut off from the routers that use secured routing on the IP backbone, which it does not support; replace it, or turn off the security of the backbone"
+msgstr "{device}: IP omurgasında güvenli yönlendirme kullanan yönlendiricilerden koptu ve bunu desteklemiyor; değiştirin veya omurganın güvenliğini kapatın"
+
 msgid "{device}: group object {object} ({size}) does not fit {address} {name} ({type}, {type_size})"
 msgstr "{device}: {object} ({size}) grup nesnesi {address} {name} ({type}, {type_size}) ile uyuşmuyor"
 
@@ -132,6 +138,9 @@ msgstr "Geçersiz Alt Ağ Maskesi"
 
 msgid "Default Gateway Outside the Subnet"
 msgstr "Alt Ağ Dışındaki Varsayılan Ağ Geçidi"
+
+msgid "Router Without Secured Routing"
+msgstr "Güvenli Yönlendirmesi Olmayan Yönlendirici"
 
 msgid "Group Object Size Mismatch"
 msgstr "Grup Nesnesi Boyutu Uyuşmuyor"

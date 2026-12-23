@@ -93,6 +93,8 @@ class RichTextEdit:
         self._preferred_x: float | None = None
         self._scroll_to_caret = False
         self._button_id = 0
+        # Whether the mouse is over the field's own context menu.
+        self._menu_hovered = False
 
     # --- the stored text -------------------------------------------------------------------
 
@@ -101,10 +103,23 @@ class RichTextEdit:
         self._source = stored
         self._doc = RichDocument.from_rich_text(parse_rich_text(stored))
         self._dirty = False
-        self._focused = False
+        if self._focused:
+            self._unfocus()
         self._changed()
 
-    def _commit(self) -> tuple[Hashable, str] | None:
+    def _reload(self, stored: str) -> None:
+        """Show the text stored elsewhere meanwhile; the caret stays where it was."""
+        focused, caret = self._focused, self._doc.caret
+        self._load(self._key, stored)
+        self._doc.move_to(caret)
+        self._focused = focused
+
+    def _edited(self) -> bool:
+        return self._dirty and self._doc.rich_text() != parse_rich_text(self._source)
+
+    def commit(self) -> tuple[Hashable, str] | None:
+        """Hand back the edit so far, if there is one. The field may still have the focus: its
+        project is about to be closed or copied."""
         if not self._dirty:
             return None
         self._dirty = False
@@ -119,7 +134,7 @@ class RichTextEdit:
         """End the edit of a field that was not drawn in the last frame (its tab was left)."""
         if self._focused and self._last_frame < imgui.get_frame_count() - 1:
             self._unfocus()
-            return self._commit()
+            return self.commit()
         return None
 
     def _unfocus(self) -> None:
@@ -141,11 +156,12 @@ class RichTextEdit:
         its ``title`` and, on the right, the formatting buttons (that row comes on top)."""
         commit = None
         if key != self._key:
-            commit = self._commit()
+            commit = self.commit()
             self._load(key, stored)
-        elif not self._focused and stored != self._source:
-            self._load(key, stored)
+        elif stored != self._source and not self._edited():
+            self._reload(stored)
         self._last_frame = imgui.get_frame_count()
+        self._menu_hovered = False
 
         imgui.begin_group()
         # The buttons belong to the field (the group): a click on them keeps it focused. The
@@ -176,13 +192,14 @@ class RichTextEdit:
             imgui.pop_style_color()
         imgui.end_group()
 
-        inside = imgui.is_item_hovered(
+        # A click on an item of its context menu belongs to the field too.
+        inside = self._menu_hovered or imgui.is_item_hovered(
             imgui.HoveredFlags_.allow_when_blocked_by_active_item
         )
         clicked = imgui.is_mouse_clicked(0) or imgui.is_mouse_clicked(1)
         if self._focused and ((clicked and not inside) or self._other_field_active()):
             self._unfocus()
-            commit = commit or self._commit()
+            commit = commit or self.commit()
         if self._focused:
             context = imgui.get_current_context()
             context.want_text_input_next_frame = 1
@@ -492,6 +509,7 @@ class RichTextEdit:
                 doc.move_to(pos)
             imgui.open_popup(f"##{self._id}_menu")
         if imgui.begin_popup(f"##{self._id}_menu"):
+            self._menu_hovered = imgui.is_window_hovered()
             if imgui.menu_item(
                 S.RICH_TEXT_CUT, S.SHORTCUT_CUT, False, doc.has_selection()
             )[0]:

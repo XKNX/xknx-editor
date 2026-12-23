@@ -11,7 +11,7 @@ from __future__ import annotations
 import base64
 import xml.etree.ElementTree as ET
 from abc import ABC, abstractmethod
-from collections.abc import Collection, Iterable, Mapping, Sequence
+from collections.abc import Collection, Iterable, Iterator, Mapping, Sequence
 from dataclasses import dataclass, field, fields
 from typing import Any, ClassVar, cast
 
@@ -6205,6 +6205,20 @@ class SetFields(Event):
                     restore_loaded(session, {str(row.id): saved}, name)
                 elif name != "loaded_revision":
                     setattr(row, name, value)
+
+    def changes(
+        self, session: Session, *, undo: bool
+    ) -> Iterator[tuple[str, Base | None, set[str]]]:
+        """Each row's kind, the row (None: not there) and the fields that applying (or undoing)
+        the event now gives another value."""
+        for number, (kind, row_id, values) in enumerate(self.rows):
+            row = session.get(_FIELD_ROWS[kind], row_id)
+            wanted = cast("dict[str, Any]", self.old[number] if undo else values)
+            yield (
+                kind,
+                row,
+                {n for n, value in wanted.items() if getattr(row, n, None) != value},
+            )
 
     def to_dict(self) -> dict[str, Any]:
         return {"rows": self.rows, "old": self.old}

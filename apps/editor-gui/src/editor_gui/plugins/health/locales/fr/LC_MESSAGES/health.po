@@ -64,6 +64,12 @@ msgstr "{device} : {address} est l'adresse de diffusion de son sous-réseau (ma
 msgid "{device}: default gateway {gateway} is outside the subnet of {address} (subnet mask {mask})"
 msgstr "{device} : la passerelle par défaut {gateway} est en dehors du sous-réseau de {address} (masque de sous-réseau {mask})"
 
+msgid "{device}: cut off from the routers that use secured routing on the IP backbone; activate its secure commissioning, or turn off the security of the backbone"
+msgstr "{device} : coupé des routeurs qui utilisent le routage sécurisé sur la ligne réseau IP ; activez sa mise en service sécurisée ou désactivez la sécurité de la ligne réseau"
+
+msgid "{device}: cut off from the routers that use secured routing on the IP backbone, which it does not support; replace it, or turn off the security of the backbone"
+msgstr "{device} : coupé des routeurs qui utilisent le routage sécurisé sur la ligne réseau IP, qu'il ne prend pas en charge ; remplacez-le ou désactivez la sécurité de la ligne réseau"
+
 msgid "{device}: group object {object} ({size}) does not fit {address} {name} ({type}, {type_size})"
 msgstr "{device} : l'objet de groupe {object} ({size}) ne correspond pas à {address} {name} ({type}, {type_size})"
 
@@ -135,6 +141,9 @@ msgstr "Masque de sous-réseau non valide"
 
 msgid "Default Gateway Outside the Subnet"
 msgstr "Passerelle par défaut hors du sous-réseau"
+
+msgid "Router Without Secured Routing"
+msgstr "Routeur sans routage sécurisé"
 
 msgid "Group Object Size Mismatch"
 msgstr "Taille de l'objet de groupe incompatible"

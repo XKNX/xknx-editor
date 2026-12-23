@@ -21,6 +21,7 @@ from editor_gui.plugins.connection.usb import UsbTarget
 from editor_gui.plugins.keyring.service import KeyringService
 from editor_gui.plugins.project.service import ProjectService
 from editor_gui.runtime.wiring import use_project_lookups
+from editor_gui.tests.app_patch import patch_app_global
 
 from .conftest import FakeHIDModule
 from .test_usb_connection import _DEVICE, _plugin
@@ -163,7 +164,7 @@ async def test_a_project_opened_while_connecting_brings_its_keys(
 @pytest.fixture
 def app(monkeypatch: pytest.MonkeyPatch) -> MagicMock:
     for name in ("hello_imgui", "imgui", "render_section_menus", "set_window_title"):
-        monkeypatch.setattr(main, name, MagicMock())
+        patch_app_global(monkeypatch, name, MagicMock())
     app = MagicMock()
     app._gl_logged = True
     app._render_status_bar.side_effect = lambda: main.KnxGuiApp._render_status_bar(app)

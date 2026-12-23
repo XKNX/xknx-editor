@@ -55,6 +55,7 @@ def _render(kind: str) -> tuple[float, float]:
         comment=lambda kind, element_id, field="comment": "",
         set_comment=lambda *_: None,
         download_generation=1,
+        subscribe=lambda *_: None,
     )
     panel = CommentPanel(project)  # type: ignore[arg-type]
     imgui.new_frame()

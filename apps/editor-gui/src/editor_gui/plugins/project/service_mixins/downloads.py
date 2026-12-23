@@ -7,7 +7,7 @@ from collections.abc import (
     Mapping,
 )
 from dataclasses import dataclass
-from typing import TYPE_CHECKING, cast
+from typing import TYPE_CHECKING, NamedTuple, cast
 
 from editor_gui.concurrency import (
     io_guarded,
@@ -15,6 +15,7 @@ from editor_gui.concurrency import (
 )
 from editor_gui.device import (
     Device,
+    UnloadedDevice,
 )
 from editor_gui.device_info import serial_to_project
 from editor_gui.plugins.project.commissioning import LOADED_PARTS, pending_download_text
@@ -37,7 +38,13 @@ if TYPE_CHECKING:
     from xknxeditor.download.scope import DownloadScope, PartialDownload
     from xknxeditor.proj.models import Device as DeviceRow
 
-__all__ = ["_ALL_LOADED", "DownloadsMixin", "IpSettings", "_parse_individual_address"]
+__all__ = [
+    "_ALL_LOADED",
+    "DownloadsMixin",
+    "IpSettings",
+    "RouterWithoutSecuredRouting",
+    "_parse_individual_address",
+]
 
 # Which commissioning "loaded" flags a successful download of each scope sets (keyed by
 # DownloadScope.value). FULL/UNLOAD_ALL set all true/false, UNLOAD clears the application's part
@@ -70,6 +77,19 @@ _COMMISSIONING_BY_SCOPE: dict[str, dict[str, bool]] = {
 
 def _filter_table_digest(table: bytes) -> str:
     return hashlib.sha256(table).hexdigest()
+
+
+class RouterWithoutSecuredRouting(NamedTuple):
+    """A KNXnet/IP router that is cut off once the routing on the IP backbone is secured, and
+    whether its application supports secured routing."""
+
+    node_id: int
+    supports_it: bool
+
+
+def _routes_secured(device: Device) -> bool:
+    """Whether the application has a bus interface for the routing, which can be secured."""
+    return any(access == "Routing" for _ref, access, _index in _bus_interfaces(device))
 
 
 def _parse_individual_address(text: str) -> int | None:
@@ -613,11 +633,7 @@ class DownloadsMixin(Declared):
         when the device is not such a device or nothing is known for it."""
         from xknxeditor.download.ip_secure import IpSecureConfig
 
-        if (
-            self._pid is None
-            or device.app is None
-            or not device.app.facts.is_secure_enabled
-        ):
+        if self._pid is None:
             return None
         row = next(
             (r for r in self._svc.devices(self._pid) if r.id == device.node_id), None
@@ -625,20 +641,12 @@ class DownloadsMixin(Declared):
         if (
             row is None
             or row.segment is None
-            or not row.hardware2program_ref_id
-            or not self._catalog.hardware_is_ip_enabled(row.hardware2program_ref_id)
+            or not self._takes_ip_secure_settings(device, row)
         ):
             return None
         installation = row.segment.line.area.installation.extra_attributes or {}
         kinds = {access for _ref, access, _index in _bus_interfaces(device)}
-        # The backbone key is the routing one: only a device that routes takes it, and not while
-        # the installation's backbone security is switched off.
-        backbone = (
-            self._svc.ip_backbone_key(self._pid)
-            if "Routing" in kinds
-            and installation.get("IPRoutingBackboneSecurity") != "Off"
-            else None
-        )
+        backbone = self._routing_key(device, row)
         project = self._svc.ip_secrets(self._pid, device.node_id)
         ring = (
             keyring.ip_secrets(device.individual_address)
@@ -665,6 +673,91 @@ class DownloadsMixin(Declared):
             # PID_SYNC_LATENCY_FRACTION is a DPT 5.001 scaling: 0..255 for 0..100 %.
             sync_latency_fraction=max(0, min(255, round(fraction * 255))),
         )
+
+    def _takes_ip_secure_settings(self, device: Device, row: "DeviceRow") -> bool:
+        """Whether a secured download writes KNX IP Secure settings to ``device`` (``row``: as
+        stored): an IP device on a line whose application supports KNX Secure."""
+        return (
+            row.segment is not None
+            and bool(row.hardware2program_ref_id)
+            and self._catalog.hardware_is_ip_enabled(row.hardware2program_ref_id)
+            and device.app is not None
+            and device.app.facts.is_secure_enabled
+        )
+
+    def _routing_key(self, device: Device, row: "DeviceRow") -> bytes | None:
+        """The backbone key a secured download writes to ``device``, which secures its routing;
+        ``None`` when it writes none. Only a device that routes takes it, and not while the
+        installation's backbone security is switched off."""
+        if (
+            self._pid is None
+            or row.segment is None
+            or not self._takes_ip_secure_settings(device, row)
+            or not _routes_secured(device)
+        ):
+            return None
+        installation = row.segment.line.area.installation.extra_attributes or {}
+        if installation.get("IPRoutingBackboneSecurity") == "Off":
+            return None
+        return self._svc.ip_backbone_key(self._pid)
+
+    @io_guarded(list)
+    @revision_cached
+    def routers_without_secured_routing(self) -> list[RouterWithoutSecuredRouting]:
+        """The KNXnet/IP routers that can no longer take part in the routing on the IP backbone
+        once every device is downloaded, because the download secures it for others (see
+        :meth:`_routing_key`) but not for them; none when it secures it for no device.
+
+        A router that is not at x.y.0 is only an interface (see
+        :meth:`couplers_without_filter_table`), so it counts on neither side. Nor does a device
+        commissioned securely whose application is not known."""
+        from xknxeditor.download.filter_table import is_coupler_address
+
+        if self._pid is None:
+            return []
+        secure = self.secure_device_ids()
+        if not secure:
+            return []
+        couplers, ip_masks = self._device_roles()
+        routers: list[Device | UnloadedDevice] = []
+        others: list[Device] = []
+        for device in (*self.devices, *self.unloaded_devices):
+            if device.node_id in couplers and device.node_id in ip_masks:
+                address = _parse_individual_address(device.individual_address)
+                if address is not None and is_coupler_address(address):
+                    routers.append(device)
+            elif isinstance(device, Device):
+                others.append(device)
+        if not routers:
+            return []
+        rows = {row.id: row for row in self._svc.devices(self._pid)}
+        # Only a device commissioned securely is downloaded secured. The application, which may
+        # have to be loaded, is asked for no other.
+        secured = {
+            device.node_id
+            for device in (*routers, *others)
+            if device.node_id in secure
+            and isinstance(device, Device)
+            and device.node_id in rows
+            and self._routing_key(device, rows[device.node_id]) is not None
+        }
+        if not secured:
+            return []
+        return [
+            RouterWithoutSecuredRouting(
+                device.node_id,
+                supports_it=isinstance(device, Device)
+                and device.app is not None
+                and device.app.facts.is_secure_enabled
+                and _routes_secured(device),
+            )
+            for device in routers
+            if device.node_id not in secured
+            and not (
+                device.node_id in secure
+                and (not isinstance(device, Device) or device.app is None)
+            )
+        ]
 
     def record_ip_secure_download(
         self, device: Device, config: "IpSecureConfig"

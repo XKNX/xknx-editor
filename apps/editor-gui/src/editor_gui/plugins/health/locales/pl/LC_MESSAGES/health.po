@@ -64,6 +64,12 @@ msgstr "{device}: {address} to adres rozgłoszeniowy własnej podsieci (maska po
 msgid "{device}: default gateway {gateway} is outside the subnet of {address} (subnet mask {mask})"
 msgstr "{device}: brama domyślna {gateway} leży poza podsiecią adresu {address} (maska podsieci {mask})"
 
+msgid "{device}: cut off from the routers that use secured routing on the IP backbone; activate its secure commissioning, or turn off the security of the backbone"
+msgstr "{device}: odcięty od routerów, które używają bezpiecznego routingu w szkielecie IP; włącz jego bezpieczne uruchamianie lub wyłącz bezpieczeństwo szkieletu"
+
+msgid "{device}: cut off from the routers that use secured routing on the IP backbone, which it does not support; replace it, or turn off the security of the backbone"
+msgstr "{device}: odcięty od routerów, które używają bezpiecznego routingu w szkielecie IP, którego nie obsługuje; wymień go lub wyłącz bezpieczeństwo szkieletu"
+
 msgid "{device}: group object {object} ({size}) does not fit {address} {name} ({type}, {type_size})"
 msgstr "{device}: obiekt grupy {object} ({size}) nie pasuje do {address} {name} ({type}, {type_size})"
 
@@ -135,6 +141,9 @@ msgstr "Nieprawidłowa maska podsieci"
 
 msgid "Default Gateway Outside the Subnet"
 msgstr "Brama domyślna poza podsiecią"
+
+msgid "Router Without Secured Routing"
+msgstr "Router bez bezpiecznego routingu"
 
 msgid "Group Object Size Mismatch"
 msgstr "Niezgodny rozmiar obiektu grupy"

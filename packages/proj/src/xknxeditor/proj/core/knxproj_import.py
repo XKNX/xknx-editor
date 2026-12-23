@@ -56,6 +56,7 @@ from xknxproject.xml import XMLParser
 from xknxproject.zip.extractor import extract
 
 from xknxeditor.namespaces import VersionError, detect_version
+from xknxeditor.proj.core import schema_attributes
 from xknxeditor.proj.core.addressing import GroupAddressStyle
 from xknxeditor.proj.core.import_notes import (
     DROPPED_DUPLICATE_LINES,
@@ -106,9 +107,6 @@ from xknxeditor.proj.models import (
 
 logger = logging.getLogger(__name__)
 
-# DeviceInstance attributes xknxproject does not surface but that we round-trip verbatim. Restricted
-# to attributes defined in BOTH project/20 and project/23 so re-emitting them never invalidates an
-# export to the older schema.
 # DeviceInstance attributes the export emits from dedicated columns. Everything else on the element
 # is captured verbatim into Device.extra_attributes and re-emitted, so attributes we don't model
 # (CheckSums, LoadedImage, IsActivityCalculated, LastUsedAPDULength, and any future additions)
@@ -135,40 +133,6 @@ _DEVICE_MANAGED_ATTRS = frozenset(
         "ParametersLoaded",
         "Puid",
     }
-)
-
-# Installation attributes xknxproject does not surface, round-tripped verbatim. Restricted to
-# attributes defined in project/14, /20 and /23. The keys (BCUKey, IPRoutingBackboneKey) are kept like
-# the group-address and device keys, so a re-imported project can still reach its secured devices.
-# DefaultLine is kept separately (``Installation.default_line``, a line id); CompletionStatus is
-# omitted as regenerated runtime state.
-_INSTALLATION_EXTRA_ATTRS = (
-    "InstallationId",
-    "IPRoutingMulticastAddress",
-    "MulticastTTL",
-    "IPRoutingLatencyTolerance",
-    "IPSyncLatencyFraction",
-    "SplitType",
-    "IPRoutingBackboneSecurity",
-    "IPRoutingBackboneKey",
-    "BCUKey",
-)
-
-# ProjectInformation attributes xknxproject does not surface, round-tripped verbatim. All of them are
-# defined in project/14 to /23, except ProjectType and ArchivedVersion (project/21+), which the export
-# writes only to the schemas that define them.
-_PROJECT_EXTRA_ATTRS = (
-    "ProjectStart",
-    "ProjectNumber",
-    "ContractNumber",
-    "ProjectEnd",
-    "ProjectId",
-    "CompletionStatus",
-    "ProjectTracingPassword",
-    "ProjectType",
-    "ArchivedVersion",
-    "CodePage",
-    "BusAccessLegacyMode",
 )
 
 _INSTALLATION_INDEX = 0
@@ -885,7 +849,7 @@ def _read_device_extras(contents: _ProjectContents) -> _RawExtras:
         extras.installation_default_line = installation.get("DefaultLine") or ""
         extras.installation_extra_attributes = {
             name: value
-            for name in _INSTALLATION_EXTRA_ATTRS
+            for name in schema_attributes.INSTALLATION
             if (value := installation.get(name)) is not None
         }
         extras.installation_p2p_links = _read_named_subtree(installation, "P2PLinks")
@@ -1571,7 +1535,9 @@ def _read_project_meta(
         if _localname(elem.tag) == "ProjectInformation":
             comment = elem.get("Comment") or ""
             extra = {
-                k: v for k in _PROJECT_EXTRA_ATTRS if (v := elem.get(k)) is not None
+                k: v
+                for k in schema_attributes.PROJECT_INFORMATION
+                if (v := elem.get(k)) is not None
             }
             subtrees = {
                 name: xml

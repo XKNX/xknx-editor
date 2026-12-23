@@ -248,7 +248,7 @@ def test_the_window_asks_the_app_before_it_closes(
         "create_dockable_windows",
         "_apply_new_layout_once",
     ):
-        monkeypatch.setattr(main, name, MagicMock())
+        patch_app_global(monkeypatch, name, MagicMock())
     monkeypatch.setattr(main.hello_imgui, "RunnerParams", lambda: params)
     monkeypatch.setattr(main.hello_imgui, "set_assets_folder", MagicMock())
     monkeypatch.setattr(main.hello_imgui, "run", ran.append)

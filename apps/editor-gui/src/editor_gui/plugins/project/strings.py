@@ -5360,6 +5360,10 @@ class ProjectStrings:
         return _("Filter devices (name, address)…")
 
     @property
+    def TOPOLOGY_FILTER_HINT(self) -> str:
+        return _("Filter devices by address, name or description…")
+
+    @property
     def DEVICE_EMPTY_HINT(self) -> str:
         # {menu}: the label of the File menu
         return _(
@@ -5372,8 +5376,12 @@ class ProjectStrings:
         return _("Filter group addresses (address, name)…")
 
     @property
+    def GA_TREE_FILTER_HINT(self) -> str:
+        return _("Filter group addresses by address, name or description…")
+
+    @property
     def SPACES_FILTER_HINT(self) -> str:
-        return _("Filter rooms, devices, functions…")
+        return _("Filter rooms, devices, functions, descriptions…")
 
     @property
     def BACKBONE_LINE_NAME(self) -> str:
