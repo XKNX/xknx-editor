@@ -6,6 +6,7 @@ import time
 import pytest
 
 from editor_gui.concurrency import MainThreadExecutor
+from editor_gui.tests.app_patch import patch_app_global
 
 
 def test_a_request_returns_the_result_the_main_thread_produced():
@@ -139,7 +140,7 @@ def test_desktop_keeps_drawing_at_the_active_rate_while_requests_wait(
         lambda: SimpleNamespace(fps_idling=idling),
     )
     monkeypatch.setattr(main, "screen_room", lambda: None)
-    monkeypatch.setattr(main, "begin_dialog", lambda *args, **kwargs: False)
+    patch_app_global(monkeypatch, "begin_dialog", lambda *args, **kwargs: False)
     monkeypatch.setattr(main.web, "active_hub", None)
 
     def rate() -> float:

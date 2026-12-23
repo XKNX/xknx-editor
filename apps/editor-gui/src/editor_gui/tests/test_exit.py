@@ -18,6 +18,7 @@ from editor_gui.main import KnxGuiApp
 from editor_gui.plugins.connection.service import ConnectionService
 from editor_gui.plugins.project.program_queue import ProgramQueue, QueueItem
 from editor_gui.strings import S
+from editor_gui.tests.app_patch import patch_app_global
 from editor_gui.widgets import dialog
 from xknxeditor.download.scope import DownloadScope
 
@@ -87,7 +88,7 @@ def _frames(app: _App, count: int = 3, below: Callable[[], None] | None = None) 
 
 
 def _click(monkeypatch: pytest.MonkeyPatch, button: int | None) -> None:
-    monkeypatch.setattr("editor_gui.main.dialog_buttons", lambda *_labels: button)
+    patch_app_global(monkeypatch, "dialog_buttons", lambda *_labels: button)
 
 
 def test_exit_closes_at_once(
@@ -251,8 +252,8 @@ def test_the_window_asks_the_app_before_it_closes(
 ) -> None:
     app, params, ran = MagicMock(), MagicMock(), list[Any]()
     monkeypatch.setattr("sys.argv", ["xknx-editor", "--new-instance"])
-    monkeypatch.setattr(main, "config_dir", lambda: tmp_path)
-    monkeypatch.setattr(main, "load_settings", lambda _name: {})
+    patch_app_global(monkeypatch, "config_dir", lambda: tmp_path)
+    patch_app_global(monkeypatch, "load_settings", lambda _name: {})
     monkeypatch.setattr(main, "KnxGuiApp", lambda _catalog: app)
     for name in (
         "save_settings",
