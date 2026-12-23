@@ -327,10 +327,15 @@ class SecurityMixin(Declared):
         return S.SECURE_TABLES_NO_ROOM.format(device=_table_owner(device))
 
     def _new_place_refused(self, error: "GroupAddressSecurityError") -> str:
-        """Why a group address, or a group, cannot be put where its Security would change: the
-        device and the group address it is refused for, and the reason a link gives."""
+        """Why a group address, or a group, cannot be put where its Security would change, or
+        cannot be secured because of a tunnel: the device and the group address it is refused
+        for, and the reason a link, or an assignment to a tunnel, gives."""
         reason = (
-            S.GA_SECURE_LINK_REFUSED if error.mode == "On" else S.GA_SECURE_REQUIRED
+            S.GA_SECURE_TUNNEL_REFUSED
+            if error.bus_interface
+            else S.GA_SECURE_LINK_REFUSED
+            if error.mode == "On"
+            else S.GA_SECURE_REQUIRED
         )
         devices: list[Device | UnloadedDevice] = [
             *self.devices,
@@ -344,6 +349,20 @@ class SecurityMixin(Declared):
             return reason
         name = f"{device.individual_address or '-'} {device.display_name}".strip()
         return f"{name}, {ga.address}: {reason}"
+
+    def _make_secured(self, step: Callable[[], object]) -> None:
+        """Make ``step``, which sets a Security mode. ``GroupAddressSecurityError`` when it is
+        refused; because of a tunnel, with the reason to show, which names its device."""
+        from xknxeditor.proj import GroupAddressSecurityError
+
+        try:
+            step()
+        except GroupAddressSecurityError as exc:
+            if not exc.bus_interface:
+                raise
+            raise GroupAddressSecurityError(
+                self._new_place_refused(exc), by_group=exc.by_group, bus_interface=True
+            ) from exc
 
     def _link_would_unsecure(self, com_object_id: int, ga: "LinkAddress") -> bool:
         """Whether linking the group object would put a group object that requires security on a
@@ -372,6 +391,32 @@ class SecurityMixin(Declared):
         if mode not in ("On", "Off") and not secure(device):
             return any(self.com_object_requires_security(link) for link in ga.links)
         return False
+
+    def _interface_would_unsecure(
+        self, device: Device, ref_id: str, group_address_ids: Collection[int]
+    ) -> bool:
+        """Whether assigning the group addresses to the device's bus interface would put a group
+        object that requires security on one in the clear, as linking a device commissioned in
+        the clear to them would (see :meth:`_link_would_unsecure`): the interface is not secured.
+        Only its own setting counts, not the secure commissioning of its device. One with
+        Security ``On`` stays secured; the core service refuses it for such an interface."""
+        if self._pid is None or self._svc.bus_interface_secured(
+            self._pid, device.node_id, ref_id
+        ):
+            return False
+        wanted = {
+            ga.id
+            for ga in self.group_addresses
+            if ga.id in group_address_ids
+            # The mode that counts: a group above the address may force it.
+            and (ga.forced_by.mode if ga.forced_by is not None else ga.security_mode)
+            not in ("On", "Off")
+        }
+        return any(
+            self.com_object_requires_security(link.com_object_id)
+            for link in self.device_links()
+            if link.group_address_id in wanted
+        )
 
     def _tunnel_senders(self) -> dict[int, list[tuple[int, int]]]:
         """The tunnels of the project's KNX IP Secure interfaces by the group addresses assigned
@@ -782,6 +827,15 @@ class SecurityMixin(Declared):
             interfaces=interfaces,
         )
 
+    def secure_tunnelling_impact(self, device: Device) -> list[tuple[str, int]]:
+        """The group addresses the device's tunnels lose once they are not secured, as they have
+        to be: ``(ref_id of the bus interface, group address id)``."""
+        if self._pid is None:
+            return []
+        return self._svc.secure_tunnelling_impact(
+            self._pid, device.node_id, self.com_object_requires_security
+        )
+
     def set_ip_secure_settings(
         self,
         device: Device,
@@ -792,7 +846,8 @@ class SecurityMixin(Declared):
         secure_tunnelling: bool | None = None,
     ) -> None:
         """Change one of the device's KNX IP Secure settings (see the core ``set_ip_secrets``);
-        ``ValueError`` for a password the device cannot take."""
+        ``ValueError`` for a password the device cannot take. Tunnels no longer secured lose the
+        group addresses of :meth:`secure_tunnelling_impact`, as one undo step with the switch."""
         if self._pid is None or self._edit_blocked(device.node_id):
             return
         step = functools.partial(
@@ -805,6 +860,7 @@ class SecurityMixin(Declared):
             if interface_password
             else None,
             secure_tunnelling=secure_tunnelling,
+            requires_security=self.com_object_requires_security,
         )
         if self._step_blocked(step):
             return

@@ -1275,6 +1275,18 @@ msgstr "Automatike"
 msgid "A secured group address can only be linked to devices that are commissioned securely."
 msgstr "Një adresë grupi e siguruar mund të lidhet vetëm me pajisje që vihen në punë në mënyrë të sigurt."
 
+msgid "These secured group addresses will be removed from the device's tunnels:"
+msgstr "Këto adresa grupi të siguruara do të hiqen nga tunelet e pajisjes:"
+
+msgid "Deactivate Secure Tunneling"
+msgstr "Çaktivizo tunneling-un e sigurt"
+
+msgid "Deactivate secure tunneling of {target}"
+msgstr "Çaktivizo tunneling-un e sigurt: {target}"
+
+msgid "A secured group address can only be assigned to a secured tunnel of a device that is commissioned securely."
+msgstr "Një adresë grupi e siguruar mund t'i caktohet vetëm një tuneli të siguruar të një pajisjeje që vihet në punë në mënyrë të sigurt."
+
 msgid "Not every device linked to this group address is commissioned securely, so it cannot be secured."
 msgstr "Jo të gjitha pajisjet e lidhura me këtë adresë grupi vihen në punë në mënyrë të sigurt, prandaj ajo nuk mund të sigurohet."
 
@@ -2035,6 +2047,9 @@ msgstr "Cakto adresën dërguese të grupit"
 
 msgid "Set sending group address of {target} to {address}"
 msgstr "Cakto adresën dërguese të grupit: {target} → {address}"
+
+msgid "Change group addresses of the tunnels of {target}"
+msgstr "Ndrysho adresat e grupit të tuneleve: {target}"
 
 msgid "The device's plug-in configuration decides on which address this object sends. Change it there, in Plugin Config."
 msgstr "Konfigurimi i plugin-it të pajisjes përcakton se në cilën adresë dërgon ky objekt. Ndryshojeni atje, te Konfigurimi i plugin-it."
@@ -5652,6 +5667,9 @@ msgstr "Skedari i projektit {path} është i mbrojtur nga shkrimi, prandaj ndrys
 
 msgid "The reset was sent, but the device did not confirm it. Some devices ignore this command, others restart without confirming it, so check the device."
 msgstr "Rivendosja u dërgua, por pajisja nuk e konfirmoi. Disa pajisje e shpërfillin këtë komandë, të tjera rinisen pa e konfirmuar, prandaj kontrolloni pajisjen."
+
+msgid "The restart was sent, but the device did not confirm it. Some devices ignore this command, others restart without confirming it, so check the device. If it did not restart, use “{button}”."
+msgstr "Rinisja u dërgua, por pajisja nuk e konfirmoi. Disa pajisje e shpërfillin këtë komandë, të tjera rinisen pa e konfirmuar, prandaj kontrolloni pajisjen. Nëse pajisja nuk u rinis, përdorni “{button}”."
 
 msgid "The device refused the reset (error code {code})."
 msgstr "Pajisja e refuzoi rivendosjen (kodi i gabimit {code})."

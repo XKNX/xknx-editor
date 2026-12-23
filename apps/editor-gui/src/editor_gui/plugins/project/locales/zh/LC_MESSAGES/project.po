@@ -1272,6 +1272,18 @@ msgstr "自动"
 msgid "A secured group address can only be linked to devices that are commissioned securely."
 msgstr "安全组地址只能链接到以安全方式调试的设备。"
 
+msgid "These secured group addresses will be removed from the device's tunnels:"
+msgstr "这些安全组地址将从设备的隧道中移除："
+
+msgid "Deactivate Secure Tunneling"
+msgstr "停用安全隧道"
+
+msgid "Deactivate secure tunneling of {target}"
+msgstr "停用安全隧道：{target}"
+
+msgid "A secured group address can only be assigned to a secured tunnel of a device that is commissioned securely."
+msgstr "安全组地址只能分配给以安全方式调试的设备的安全隧道。"
+
 msgid "Not every device linked to this group address is commissioned securely, so it cannot be secured."
 msgstr "并非所有链接到此组地址的设备都以安全方式调试，因此无法将其设为安全。"
 
@@ -2032,6 +2044,9 @@ msgstr "设置发送组地址"
 
 msgid "Set sending group address of {target} to {address}"
 msgstr "设置发送组地址：{target} → {address}"
+
+msgid "Change group addresses of the tunnels of {target}"
+msgstr "更改隧道的组地址：{target}"
 
 msgid "The device's plug-in configuration decides on which address this object sends. Change it there, in Plugin Config."
 msgstr "该对象在哪个地址上发送由设备的插件配置决定。请在“插件配置”中更改。"
@@ -5588,6 +5603,9 @@ msgstr "项目文件 {path} 受写保护，因此无法保存更改。要编辑�
 
 msgid "The reset was sent, but the device did not confirm it. Some devices ignore this command, others restart without confirming it, so check the device."
 msgstr "复位已发送，但设备未确认。有些设备会忽略此命令，另一些设备会在不确认的情况下重启，因此请检查设备。"
+
+msgid "The restart was sent, but the device did not confirm it. Some devices ignore this command, others restart without confirming it, so check the device. If it did not restart, use “{button}”."
+msgstr "重启已发送，但设备未确认。有些设备会忽略此命令，另一些设备会在不确认的情况下重启，因此请检查设备。如果设备没有重启，请使用“{button}”。"
 
 msgid "The device refused the reset (error code {code})."
 msgstr "设备拒绝了复位（错误代码 {code}）。"

@@ -41,8 +41,10 @@ class _Frames:
         self.popup = False
         self.opened: list[Any] = []
         monkeypatch.setattr(main.web, "active_hub", None)
-        monkeypatch.setattr(main, "bring_to_front", lambda: self.opened.append("front"))
-        monkeypatch.setattr(main, "_any_popup_open", lambda: self.popup)
+        patch_app_global(
+            monkeypatch, "bring_to_front", lambda: self.opened.append("front")
+        )
+        patch_app_global(monkeypatch, "_any_popup_open", lambda: self.popup)
         self.app = _app(started=True)
         self.app._registry = None
         self.app._project_service = SimpleNamespace(path=None)

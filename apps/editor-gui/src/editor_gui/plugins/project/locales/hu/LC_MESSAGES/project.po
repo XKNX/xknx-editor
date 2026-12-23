@@ -1593,6 +1593,18 @@ msgstr "Kikapcsolva"
 msgid "A secured group address can only be linked to devices that are commissioned securely."
 msgstr "Biztonságos csoportcím csak biztonságosan üzembe helyezett készülékekkel kapcsolható össze."
 
+msgid "These secured group addresses will be removed from the device's tunnels:"
+msgstr "Ezek a biztonságos csoportcímek eltávolításra kerülnek a készülék tunneljeiből:"
+
+msgid "Deactivate Secure Tunneling"
+msgstr "Biztonságos tunneling kikapcsolása"
+
+msgid "Deactivate secure tunneling of {target}"
+msgstr "Biztonságos tunneling kikapcsolása: {target}"
+
+msgid "A secured group address can only be assigned to a secured tunnel of a device that is commissioned securely."
+msgstr "Biztonságos csoportcím csak biztonságosan üzembe helyezett készülék biztonságos tunneljéhez rendelhető hozzá."
+
 msgid "Not every device linked to this group address is commissioned securely, so it cannot be secured."
 msgstr "Nem minden, ehhez a csoportcímhez kapcsolt készülék van biztonságosan üzembe helyezve, ezért a csoportcím nem tehető biztonságossá."
 
@@ -2074,6 +2086,9 @@ msgstr "Küldő csoportcím beállítása"
 
 msgid "Set sending group address of {target} to {address}"
 msgstr "Küldő csoportcím beállítása: {target} → {address}"
+
+msgid "Change group addresses of the tunnels of {target}"
+msgstr "Tunnelek csoportcímeinek módosítása: {target}"
 
 msgid "The device's plug-in configuration decides on which address this object sends. Change it there, in Plugin Config."
 msgstr "Az eszköz beépülő moduljának konfigurációja határozza meg, hogy ez az objektum melyik címre küld. Módosítsa ott, a Beépülő modul konfigurációja alatt."
@@ -5677,6 +5692,9 @@ msgstr "A(z) {path} projektfájl írásvédett, ezért a módosítások nem ment
 
 msgid "The reset was sent, but the device did not confirm it. Some devices ignore this command, others restart without confirming it, so check the device."
 msgstr "Az alaphelyzetbe állítás elküldve, de a készülék nem erősítette meg. Egyes készülékek figyelmen kívül hagyják ezt a parancsot, mások megerősítés nélkül indulnak újra, ezért ellenőrizze a készüléket."
+
+msgid "The restart was sent, but the device did not confirm it. Some devices ignore this command, others restart without confirming it, so check the device. If it did not restart, use “{button}”."
+msgstr "Az újraindítás elküldve, de a készülék nem erősítette meg. Egyes készülékek figyelmen kívül hagyják ezt a parancsot, mások megerősítés nélkül indulnak újra, ezért ellenőrizze a készüléket. Ha a készülék nem indult újra, használja a következőt: „{button}”."
 
 msgid "The device refused the reset (error code {code})."
 msgstr "A készülék elutasította az alaphelyzetbe állítást (hibakód: {code})."

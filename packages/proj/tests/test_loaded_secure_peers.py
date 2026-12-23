@@ -497,6 +497,24 @@ def test_a_tunnel_is_a_sender_like_any_other(site: _Site) -> None:
     assert site.marked() == {"A", "I"}
 
 
+def test_an_assignment_makes_the_tunnel_a_sender(site: _Site) -> None:
+    """The devices on a secured group address take telegrams only from the senders they know."""
+    _tunnel(site)
+    site.add("B", 3)
+    site.link("B", "G2")
+    svc, pid, interface = site.svc, site.pid, site.devices["I"]
+
+    def change(**change: list[int]) -> None:
+        marked = svc.change_bus_interface_group_addresses(
+            pid, interface, "BI-1", **change
+        )
+        assert marked == {site.devices["B"]}
+
+    site.check(lambda: change(add=[site.gas["G2"]]), {"B"})
+    change(add=[site.gas["G2"]])
+    site.check(lambda: change(remove=[site.gas["G2"]]), {"B"})
+
+
 def test_secure_tunnelling_decides_for_the_group_addresses(site: _Site) -> None:
     _tunnel(site)
     svc, pid, interface = site.svc, site.pid, site.devices["I"]

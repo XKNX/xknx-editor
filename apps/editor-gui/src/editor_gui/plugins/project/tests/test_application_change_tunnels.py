@@ -295,3 +295,33 @@ def test_without_the_old_application_the_passwords_stay_stored(
     interface.reopen()
     assert interface.tunnels() == {}
     assert interface.entries().keys() == stored
+
+
+def test_a_group_address_assigned_to_a_tunnel_goes_with_it(
+    interface: _Interface,
+) -> None:
+    project = interface.project
+    project.set_ip_secure_settings(interface.device, secure_tunnelling=False)
+    ga = project.create_group_address_value(0x0801, "Hall")
+    assert ga is not None
+    node = interface.device.node_id
+
+    def assigned() -> dict[str, list[int]]:
+        assert project._pid is not None
+        return project._svc.bus_interface_group_address_ids(project._pid, node)
+
+    # One of the tunnels the old application has, and later the one only the new one has.
+    project.change_bus_interface_group_addresses(node, f"{_OLD}_BI-3", add=[ga])
+    assert assigned() == {f"{_OLD}_BI-3": [ga]}
+    interface.change(_NEW)
+    assert assigned() == {f"{_NEW}_BI-1": [ga]}
+    project.change_bus_interface_group_addresses(node, f"{_NEW}_BI-5", add=[ga])
+    both = {f"{_NEW}_BI-1": [ga], f"{_NEW}_BI-5": [ga]}
+    assert assigned() == both
+
+    assert project.undo() and assigned() == {f"{_NEW}_BI-1": [ga]}
+    assert project.undo() and assigned() == {f"{_OLD}_BI-3": [ga]}
+    assert project.undo() and assigned() == {}
+    while project.redo():
+        pass
+    assert assigned() == both
