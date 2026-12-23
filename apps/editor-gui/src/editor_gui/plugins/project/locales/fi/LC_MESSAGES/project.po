@@ -1664,8 +1664,38 @@ msgstr "Reititetty"
 
 msgid ""
 "XKNX Editor only reads this gateway so far. Use ETS to change its DALI "
-"configuration. The values shown are not verified yet, compare them with ETS."
-msgstr "XKNX Editor vain lukee tätä yhdyskäytävää toistaiseksi. Muuta sen DALI-määrityksiä ETS:ssä. Näytettyjä arvoja ei ole vielä varmistettu, joten vertaa niitä ETS:ään."
+"configuration."
+msgstr "XKNX Editor vain lukee tätä yhdyskäytävää toistaiseksi. Muuta sen DALI-määrityksiä ETS:ssä."
+
+msgid "Read Time Control"
+msgstr "Lue aikaohjaus"
+
+msgid "reading the time control"
+msgstr "luetaan aikaohjausta"
+
+msgid "Template {number}"
+msgstr "Malli {number}"
+
+msgid "Same as in the project"
+msgstr "Sama kuin projektissa"
+
+msgid "Differs from the project"
+msgstr "Poikkeaa projektista"
+
+msgid "The project has no saved time control of this channel to compare with."
+msgstr "Projektiin ei ole tallennettu tämän kanavan aikaohjausta, johon verrata."
+
+msgid "In the project: {settings}"
+msgstr "Projektissa: {settings}"
+
+msgid "In both"
+msgstr "Molemmissa"
+
+msgid "Only in the gateway"
+msgstr "Vain yhdyskäytävässä"
+
+msgid "Only in the project"
+msgstr "Vain projektissa"
 
 msgid "Connect to a KNX interface to commission the DALI bus."
 msgstr "Yhdistä KNX-rajapintaan DALI-väylän käyttöönottoa varten."

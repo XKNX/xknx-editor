@@ -12,7 +12,7 @@ from editor_gui.plugins.mcp.server import build_server
 from editor_gui.plugins.project.plugin import ProjectPlugin
 from editor_gui.plugins.project.strings import S
 
-from .test_server import _FIXTURE, _build_ctx, _data
+from .test_server import _FIXTURE, _build_ctx, _build_project_plugin, _data
 
 pytestmark = pytest.mark.skipif(not _FIXTURE.exists(), reason="knxprod fixture missing")
 
@@ -25,7 +25,7 @@ async def _error(client: Client, tool: str, match: str, **args: Any) -> None:
 def _server(tmp_path: Path, *, with_plugin: bool = True) -> tuple[Any, Any]:
     ctx = _build_ctx(tmp_path)
     if with_plugin:
-        ctx.project_plugin = ProjectPlugin(ctx.api)
+        ctx.project_plugin = _build_project_plugin(ctx.api)
     return build_server(ctx), ctx.api.project
 
 
@@ -1146,7 +1146,7 @@ async def test_triton_setup_long_name_is_refused_not_crashing(tmp_path: Path) ->
     from editor_gui.plugin_blob_readers.triton_lcd import BLOB_NAME
 
     ctx = _build_ctx(tmp_path)
-    plugin = ProjectPlugin(ctx.api)
+    plugin = _build_project_plugin(ctx.api)
     ctx.project_plugin = plugin
     project = ctx.api.project
     refused: list[str] = []
@@ -1197,7 +1197,7 @@ async def test_triton_import_dropped_when_project_swapped(
     )
 
     ctx = _build_ctx(tmp_path)
-    plugin = ProjectPlugin(ctx.api)
+    plugin = _build_project_plugin(ctx.api)
     ctx.project_plugin = plugin
     project = ctx.api.project
     async with Client(build_server(ctx)) as client:
@@ -1224,7 +1224,7 @@ async def test_triton_first_edit_atomic_and_undoable(tmp_path: Path) -> None:
     from xknxeditor.vendor.triton import from_json_bytes
 
     ctx = _build_ctx(tmp_path)
-    plugin = ProjectPlugin(ctx.api)
+    plugin = _build_project_plugin(ctx.api)
     ctx.project_plugin = plugin
     project = ctx.api.project
     async with Client(build_server(ctx)) as client:

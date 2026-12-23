@@ -1601,8 +1601,38 @@ msgstr "O parte din datele dispozitivului nu este disponibilă."
 
 msgid ""
 "XKNX Editor only reads this gateway so far. Use ETS to change its DALI "
-"configuration. The values shown are not verified yet, compare them with ETS."
-msgstr "Deocamdată, XKNX Editor doar citește acest gateway. Folosiți ETS pentru a-i modifica configurația DALI. Valorile afișate nu sunt încă verificate, comparați-le cu ETS."
+"configuration."
+msgstr "Deocamdată, XKNX Editor doar citește acest gateway. Folosiți ETS pentru a-i modifica configurația DALI."
+
+msgid "Read Time Control"
+msgstr "Citește controlul orar"
+
+msgid "reading the time control"
+msgstr "se citește controlul orar"
+
+msgid "Template {number}"
+msgstr "Șablon {number}"
+
+msgid "Same as in the project"
+msgstr "La fel ca în proiect"
+
+msgid "Differs from the project"
+msgstr "Diferă de proiect"
+
+msgid "The project has no saved time control of this channel to compare with."
+msgstr "Proiectul nu are salvat un control orar al acestui canal cu care să se compare."
+
+msgid "In the project: {settings}"
+msgstr "În proiect: {settings}"
+
+msgid "In both"
+msgstr "În ambele"
+
+msgid "Only in the gateway"
+msgstr "Doar în gateway"
+
+msgid "Only in the project"
+msgstr "Doar în proiect"
 
 msgid "Connect to a KNX interface to commission the DALI bus."
 msgstr "Conectați-vă la o interfață KNX pentru a pune în funcțiune magistrala DALI."

@@ -7,6 +7,7 @@ from concurrent.futures import Future
 from types import SimpleNamespace
 from typing import Any
 
+from editor_gui.plugins.project.operations_service import OperationsService
 from editor_gui.plugins.project.plugin import ProjectPlugin
 from editor_gui.plugins.project.program_queue import DownloadTarget
 from xknxeditor.download.download import DownloadResult
@@ -24,7 +25,7 @@ def _recorded(
         done.cancel()
     else:
         done.set_result(result)
-    plugin: Any = ProjectPlugin.__new__(ProjectPlugin)
+    plugin: Any = OperationsService.__new__(OperationsService)
     plugin._api = SimpleNamespace(
         connection=SimpleNamespace(
             keyring=None, program_device=lambda *args, **kwargs: done
@@ -88,7 +89,7 @@ def test_a_taken_over_serial_number_queues_the_download_again() -> None:
     from xknxeditor.download.errors import SerialNumberTakenOver
 
     serial = bytes.fromhex("00FAD6B25D85")
-    plugin: Any = ProjectPlugin.__new__(ProjectPlugin)
+    plugin: Any = OperationsService.__new__(OperationsService)
     again: list[tuple[object, bytes]] = []
     done: Future[Any] = Future()
     done.set_exception(SerialNumberTakenOver(serial))
@@ -180,7 +181,7 @@ def test_delayed_download_result_only_updates_the_original_project() -> None:
     from editor_gui.plugins.project.strings import S
 
     writes: list[str] = []
-    plugin: Any = ProjectPlugin.__new__(ProjectPlugin)
+    plugin: Any = OperationsService.__new__(OperationsService)
     project = SimpleNamespace(
         download_generation=1,
         get_device_info=lambda n: None,
@@ -262,7 +263,9 @@ def test_certificate_retry_accepts_only_the_serial_added_by_the_dialog() -> None
         ),
     )
     plugin._api = SimpleNamespace(project=project, main_thread=None)
-    plugin._program_queue = SimpleNamespace(enqueue=queued.append)
+    plugin.operations = OperationsService.__new__(OperationsService)
+    plugin.operations._api = plugin._api
+    plugin.operations.program_queue = SimpleNamespace(enqueue=queued.append)
     plugin._certificate_dialog = SimpleNamespace(
         open=lambda label, then, *a, **k: callbacks.append(then)
     )

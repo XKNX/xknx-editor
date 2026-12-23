@@ -121,7 +121,7 @@ def _slots(root: ET.Element, section: str, tag: str) -> dict[int, ET.Element]:
     return result
 
 
-def _target(root: ET.Element, item: ET.Element) -> int:
+def _target(root: ET.Element, item: ET.Element, *, grouped_ecgs: bool = False) -> int:
     kind = item.get("itemtype", "").rsplit(".", 1)[-1]
     section = {"Group": "groups", "ECG": "ecgs"}.get(kind)
     if section is None:
@@ -130,7 +130,11 @@ def _target(root: ET.Element, item: ET.Element) -> int:
     found = [e for e in root.findall(section + "/*") if e.get("index") == str(index)]
     if len(found) != 1:
         raise DaliCommissioningError("target missing from configuration")
-    if kind == "ECG" and integer(found[0].get("groupindex", "255"), 255) & 63 < 16:
+    if (
+        kind == "ECG"
+        and not grouped_ecgs
+        and integer(found[0].get("groupindex", "255"), 255) & 63 < 16
+    ):
         raise DaliCommissioningError(
             f"ECG {index + 1} belongs to a group; select its group instead"
         )
@@ -249,7 +253,11 @@ def template_command(item: ET.Element) -> TemplateCommand:
     )
 
 
-def templates_from_xml(root: ET.Element) -> list[Template]:
+def templates_from_xml(
+    root: ET.Element, *, grouped_ecgs: bool = False
+) -> list[Template]:
+    """The saved templates. An ECG of a group as a member of its own is refused, as it must not be
+    programmed; ``grouped_ecgs`` keeps it, to show what is saved."""
     result: list[Template] = []
     for index, slot in _slots(root, "templates", "Tpl").items():
         mode = MODES.get(slot.get("mode", "Disabled"))
@@ -261,7 +269,10 @@ def templates_from_xml(root: ET.Element) -> list[Template]:
         )
         if overwrite not in ("True", "False") or reset not in ("True", "False"):
             raise DaliCommissioningError("invalid template option")
-        targets = [_target(root, item) for item in slot.findall("Members/TplItem")]
+        targets = [
+            _target(root, item, grouped_ecgs=grouped_ecgs)
+            for item in slot.findall("Members/TplItem")
+        ]
         if len(targets) != len(set(targets)):
             raise DaliCommissioningError("duplicate template member")
         result.append(

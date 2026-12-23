@@ -20,6 +20,8 @@ from xknxeditor.dali.model import (
     GroupState,
     Scene,
     SceneValue,
+    Template,
+    TemplateCommand,
 )
 
 from .test_server import _FIXTURE, _build, _build_ctx, _data
@@ -306,6 +308,16 @@ class _Commissioner:
         )
         return scenes
 
+    async def read_templates(self) -> list[Template]:
+        self.calls.append(("read_templates",))
+        templates = [Template(index, mode=1) for index in range(16)]
+        templates[0].groups = (2,)
+        templates[0].commands = [
+            TemplateCommand(16, 6, 0, bytes((76, 0, 0, 0)), 200, 31),
+            TemplateCommand(4, 7, 0, (3000).to_bytes(2, "little") + bytes(2), 15, 127),
+        ]
+        return templates
+
     async def write_scenes(
         self, scenes: list[Any], *, levels_only: bool = False
     ) -> None:
@@ -323,6 +335,33 @@ class _Commissioner:
                 ],
             )
         )
+
+
+def _saved_templates() -> bytes:
+    """A gc16 backup whose first template has one command."""
+    from xml.etree import ElementTree as ET
+
+    from xknxeditor.dali.backup_store import BackupStore, backup_store_element
+
+    root = backup_store_element(BackupStore.defaults(individual_address="1.1.20"))
+    slot = root.find("templates/Tpl[@index='0']")
+    assert slot is not None
+    for child in list(slot):
+        slot.remove(child)
+    slot.set("mode", "Enabled")
+    slot.set("description", "Hall")
+    slot.append(
+        ET.fromstring(
+            '<Members><TplItem itemtype="Dali.DcaApp.Group" itemindex="2"/></Members>'
+        )
+    )
+    slot.append(
+        ET.fromstring(
+            '<Commands><TplCmd func="SetMaxOnValue" value="30" fadeIn="VFadeIn200" '
+            'time="06:00" weekdays="0011111"/></Commands>'
+        )
+    )
+    return ET.tostring(root, encoding="unicode").encode("utf-16-le")
 
 
 async def test_a_read_only_dali_gateway_is_scanned_but_not_changed(
@@ -363,6 +402,26 @@ async def test_a_read_only_dali_gateway_is_scanned_but_not_changed(
         scan = await _data(client, "connection_dali_scan", node_id=7, channel=1)
         assert len(scan["ecgs"]) == 2
         await _data(client, "connection_dali_read_scenes", node_id=7, channel=1)
+        alone = await _data(
+            client, "connection_dali_read_templates", node_id=7, channel=1
+        )
+        assert not alone["compared"] and "same" not in alone["templates"][0]
+        gateway.binary_data = [
+            SimpleNamespace(name="DaliGC16-Backup-Store.1", data=_saved_templates())
+        ]
+        result = await _data(
+            client, "connection_dali_read_templates", node_id=7, channel=1
+        )
+        assert result["compared"] and result["comparison_error"] is None
+        (template,) = result["templates"]
+        assert (template["name"], template["mode"]) == ("Hall", "Enabled")
+        assert template["groups"] == [2] and template["project"]["groups"] == [2]
+        assert template["same"] is False
+        assert [(c["time"], c["value"], c["in"]) for c in template["commands"]] == [
+            ("06:00", "30", "both"),
+            ("07:00", "3000", "gateway"),
+        ]
+        assert template["commands"][0]["weekdays"] == "0011111"
         read = list(commissioner.calls)
         for tool, options in (
             ("connection_dali_identify", {"action": "blink", "slot": 0}),

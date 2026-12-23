@@ -8,7 +8,8 @@ import pytest
 from editor_gui.plugins.base import Logger
 from editor_gui.plugins.catalog.service import CatalogService
 from editor_gui.plugins.logger.service import LogService
-from editor_gui.plugins.project.plugin import ProjectPlugin, _unqueued
+from editor_gui.plugins.project.operations_service import OperationsService, _unqueued
+from editor_gui.plugins.project.plugin import ProjectPlugin
 from editor_gui.plugins.project.program_queue import ProgramQueue
 from editor_gui.plugins.project.service import ProjectService
 from editor_gui.plugins.project.ui.mdt_firmware import MdtFirmwarePanel
@@ -137,10 +138,10 @@ def test_queue_result_is_shared_and_stale_queue_never_starts(firmware_project, c
     queue = ProgramQueue(is_busy=lambda: busy, start=lambda item: item.action.start())
     plugin = SimpleNamespace(
         _api=SimpleNamespace(project=project, connection=connection),
-        _program_queue=queue,
+        program_queue=queue,
     )
     cursor = project.cursor
-    item = ProjectPlugin._queue_bus_action(plugin, 1, "mdt_firmware")
+    item = OperationsService.enqueue_action(plugin, 1, "mdt_firmware")
     if changed:
         device.individual_address = "1.1.2"
     busy = False

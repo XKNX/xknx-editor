@@ -352,7 +352,7 @@ def build_server(ctx: McpContext, auth: Any = None) -> FastMCP:
 
     @asynccontextmanager
     async def lifespan(server: FastMCP) -> AsyncGenerator[None]:
-        if ctx.project_plugin is None:
+        if ctx.api.operations is None:
             yield
             return
         loop = asyncio.get_running_loop()
@@ -369,7 +369,7 @@ def build_server(ctx: McpContext, auth: Any = None) -> FastMCP:
 
         async with asyncio.TaskGroup() as group:
             publisher = group.create_task(publish())
-            unsubscribe = ctx.project_plugin.program_queue.subscribe(wake)
+            unsubscribe = ctx.api.operations.program_queue.subscribe(wake)
             try:
                 yield
             finally:
