@@ -5716,6 +5716,9 @@ msgstr "Ni potrjeno"
 msgid "The other version of the project is kept as {path}."
 msgstr "Druga različica projekta je shranjena kot {path}."
 
+msgid "The editor's local copy of {home} is damaged, so the file on the network drive was opened. It may lack your last changes. The damaged copy is kept as {path}."
+msgstr "Lokalna kopija urejevalnika za {home} je poškodovana, zato je bila odprta datoteka na omrežnem pogonu. V njej morda manjkajo vaše zadnje spremembe. Poškodovana kopija je shranjena kot {path}."
+
 msgid "{home} cannot be reached. The editor's local copy was opened instead."
 msgstr "{home} ni dosegljiva. Namesto nje je bila odprta lokalna kopija urejevalnika."
 

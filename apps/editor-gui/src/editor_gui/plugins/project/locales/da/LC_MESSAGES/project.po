@@ -5579,6 +5579,9 @@ msgstr "Ikke bekræftet"
 msgid "The other version of the project is kept as {path}."
 msgstr "Den anden version af projektet er gemt som {path}."
 
+msgid "The editor's local copy of {home} is damaged, so the file on the network drive was opened. It may lack your last changes. The damaged copy is kept as {path}."
+msgstr "Editorens lokale kopi af {home} er beskadiget, så filen på netværksdrevet blev åbnet. Den mangler muligvis dine seneste ændringer. Den beskadigede kopi er gemt som {path}."
+
 msgid "{home} cannot be reached. The editor's local copy was opened instead."
 msgstr "{home} kan ikke nås. Editorens lokale kopi blev åbnet i stedet."
 

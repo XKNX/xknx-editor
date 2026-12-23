@@ -5519,6 +5519,9 @@ msgstr "未确认"
 msgid "The other version of the project is kept as {path}."
 msgstr "项目的另一个版本已保留为 {path}。"
 
+msgid "The editor's local copy of {home} is damaged, so the file on the network drive was opened. It may lack your last changes. The damaged copy is kept as {path}."
+msgstr "编辑器的 {home} 本地副本已损坏，因此打开了网络驱动器上的文件。其中可能缺少您最近的更改。损坏的副本已保留为 {path}。"
+
 msgid "{home} cannot be reached. The editor's local copy was opened instead."
 msgstr "无法访问 {home}。已改为打开编辑器的本地副本。"
 
