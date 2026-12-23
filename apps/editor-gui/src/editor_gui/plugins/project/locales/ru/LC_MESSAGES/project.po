@@ -1524,6 +1524,9 @@ msgstr "Этому устройству нужны основные данные
 msgid "Incompatible mask version: {found} instead of {expected}"
 msgstr "Несовместимая версия маски: {found} вместо {expected}"
 
+msgid "The device that answered is of another type than the one in the project. Its application was not changed. Check that it is the right device and that no other device uses its address."
+msgstr "Ответившее устройство другого типа, чем устройство в проекте. Его приложение не изменено. Проверьте, что это нужное устройство и что его адрес не используется другим устройством."
+
 msgid "Waiting"
 msgstr "В ожидании"
 

@@ -1524,6 +1524,9 @@ msgstr "Tämä laite tarvitsee KNX-perustiedot, joita ei ole vielä voitu ladata
 msgid "Incompatible mask version: {found} instead of {expected}"
 msgstr "Yhteensopimaton maskiversio: {found}, odotettiin {expected}"
 
+msgid "The device that answered is of another type than the one in the project. Its application was not changed. Check that it is the right device and that no other device uses its address."
+msgstr "Vastannut laite on eri tyyppiä kuin projektissa oleva laite. Sen sovellusta ei muutettu. Tarkista, että laite on oikea ja ettei mikään muu laite käytä sen osoitetta."
+
 msgid "Waiting"
 msgstr "Odottaa"
 

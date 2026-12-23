@@ -760,6 +760,9 @@ msgstr "Dit apparaat heeft de KNX-masterdata nodig, die nog niet kon worden gedo
 msgid "Incompatible mask version: {found} instead of {expected}"
 msgstr "Incompatibele maskerversie: {found} in plaats van {expected}"
 
+msgid "The device that answered is of another type than the one in the project. Its application was not changed. Check that it is the right device and that no other device uses its address."
+msgstr "Het apparaat dat heeft geantwoord, is van een ander type dan het apparaat in het project. De applicatie ervan is niet gewijzigd. Controleer of het het juiste apparaat is en of geen ander apparaat het adres ervan gebruikt."
+
 msgid "Change Application Program"
 msgstr "Applicatieprogramma wijzigen"
 

@@ -1065,6 +1065,9 @@ msgstr "Ta naprava potrebuje matične podatke KNX, ki jih še ni bilo mogoče pr
 msgid "Incompatible mask version: {found} instead of {expected}"
 msgstr "Nezdružljiva različica maske: {found} namesto {expected}"
 
+msgid "The device that answered is of another type than the one in the project. Its application was not changed. Check that it is the right device and that no other device uses its address."
+msgstr "Naprava, ki se je odzvala, je druge vrste kot naprava v projektu. Njena aplikacija ni bila spremenjena. Preverite, ali je to prava naprava in ali njenega naslova ne uporablja druga naprava."
+
 msgid "Change Application Program"
 msgstr "Spremeni aplikacijski program"
 
