@@ -216,6 +216,7 @@ class FakeReplaceProject:
         self.target = SimpleNamespace(
             node_id=1,
             name="Old",
+            display_name="Old",
             individual_address="1.1.1",
             get_visible_com_objects=lambda: [_co(1, 1, "1 Bit", "on/off")],
         )
@@ -234,15 +235,42 @@ class FakeReplaceProject:
         self.links = {1: [SimpleNamespace(group_address_id=10, is_sending=True)]}
         self.linked: list[tuple[int, int, bool]] = []
         self.removed: list[int] = []
-        self.ia_set: list[tuple[int, str, str]] = []
+        self.unlinked: list[int] = []
+        self.cloned: list[tuple[int, int | None, int | None]] = []
 
     def find_device_by_node_id(self, nid):
+        if nid in self.removed:
+            return None
         return {1: self.target, 2: self.template, 100: self.new_dev}.get(nid)
+
+    def device_segments(self):
+        return {n: s for n, s in {1: 7, 2: 8}.items() if n not in self.unlinked}
 
     def get_links_for_com_object(self, db_id):
         return self.links.get(db_id, [])
 
-    def clone_device(self, node_id, count=1):
+    def additional_address_count(self, device):
+        return 0
+
+    def additional_addresses(self, nid):
+        return []
+
+    def unlink_device(self, nid):
+        self.unlinked.append(nid)
+
+    def clone_device(
+        self,
+        node_id,
+        count=1,
+        *,
+        segment_id=None,
+        address=None,
+        require_additional_addresses=False,
+        unassigned=False,
+    ):
+        # The address is free, and the target still there, so the copy gets another id.
+        assert (self.unlinked, self.removed) == ([1], [])
+        self.cloned.append((node_id, segment_id, address))
         return [100]
 
     def set_device_name(self, nid, old, new):
@@ -251,10 +279,6 @@ class FakeReplaceProject:
 
     def remove_device(self, nid):
         self.removed.append(nid)
-
-    def set_device_individual_address(self, nid, old, new, *, on_refused=None):
-        self.ia_set.append((nid, old, new))
-        return True
 
     def link_com_object_to_ga(self, co, ga, is_sending=False, *, on_refused=None):
         self.linked.append((co, ga, is_sending))
@@ -267,7 +291,8 @@ def test_replace_device_keeps_links_and_reuses_address():
     assert mapped == 1
     assert errors == []
     assert proj.removed == [1]  # old device gone
-    assert proj.ia_set == [(100, "", "1.1.1")]  # replacement took the target's address
+    # The replacement took the target's segment and device number.
+    assert proj.cloned == [(2, 7, 1)]
     assert (
         3,
         10,

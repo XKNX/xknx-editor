@@ -38,7 +38,7 @@ from editor_gui.plugins.project.ga_name_template import (
     render_name_template,
 )
 from editor_gui.plugins.project.medium_text import medium_error_text
-from editor_gui.plugins.project.object_linking import link_object_pairs
+from editor_gui.plugins.project.object_linking import link_object_pairs, sending_first
 from editor_gui.plugins.project.operation_text import scope_label
 from editor_gui.plugins.project.paste import (
     PasteError,
@@ -114,7 +114,12 @@ from editor_gui.widgets.project_session import SessionWatch
 from editor_gui.widgets.strings import S as WIDGET_S
 from xknxeditor.prod.baggage import Baggages
 from xknxeditor.prod.errors import ArchiveError
-from xknxeditor.proj import GroupAddressInUseError
+from xknxeditor.proj import (
+    AdditionalAddressError,
+    GroupAddressInUseError,
+    IndividualAddressInUseError,
+)
+from xknxeditor.proj.core.addressing import parse_ia
 from xknxeditor.proj.core.medium import MediumError
 from xknxeditor.proj.core.paste import PasteOptions
 from xknxeditor.vendor.siemens_generic import (
@@ -870,12 +875,15 @@ class ProjectPlugin:
     def _on_duplicate_config(
         self, node_id: int, include_params: bool, include_links: bool
     ) -> None:
-        self._api.project.clone_device(
-            node_id,
-            1,
-            include_params=include_params,
-            include_links=include_links,
-        )
+        try:
+            self._api.project.clone_device(
+                node_id,
+                1,
+                include_params=include_params,
+                include_links=include_links,
+            )
+        except MediumError as error:
+            self._medium_error(error)
 
     def _on_delete_device(self, device: "Device | UnloadedDevice") -> None:
         self._delete_device(device.node_id)
@@ -1980,7 +1988,7 @@ class ProjectPlugin:
             return
         linked_gas = {a.group_address_id for a in existing}
         has_sender = any(a.is_sending for a in existing)
-        for ga_id, is_sending in links:
+        for ga_id, is_sending in sending_first(links):
             if ga_id in linked_gas:
                 continue
             sending = is_sending and not has_sender
@@ -2221,11 +2229,12 @@ class ProjectPlugin:
         self, target_node_id: int, template_node_id: int
     ) -> tuple[int, list[str]]:
         """Replace a device by a template (another project device), keeping its group-address
-        links. Composition: capture the target's links, clone the template, remove the target,
-        move the clone to the target's individual address, then re-attach the links to the clone's
-        com-objects matched by number + object size. Roll back if a matched link cannot be restored:
-        the target is then still in the project, and the error says why. A device cannot replace
-        itself, that would only lose what a clone does not take over (its room, serial number, ...).
+        links. Composition: capture the target's links, take the target off its line, clone the
+        template to the target's segment and individual address, remove the target, then
+        re-attach the links to the clone's com-objects matched by number + object size. Roll back
+        if a matched link cannot be restored: the target is then still in the project, and the
+        error says why. A device cannot replace itself, that would only lose what a clone does
+        not take over (its room, serial number, ...).
         """
         if target_node_id == template_node_id:
             return 0, [S.TOOLS_REPLACE_ITSELF]
@@ -2239,13 +2248,11 @@ class ProjectPlugin:
         ):
             return 0, [reason]
         errors: list[str] = []
-        # Why the project refused the step that ends the replacement.
+        # Why the project refused the link that ends the replacement.
         reasons: list[str] = []
         target_ia = target.individual_address
-        parked_segment = (
-            None if target_ia else project.device_segments().get(target_node_id)
-        )
-        target_name = target.name
+        segment = project.device_segments().get(target_node_id)
+        target_name, target_label = target.name, device_label(target)
         # number -> (object, [(ga_id, is_sending)]) for the target's linked objects.
         old_links: dict[int, tuple[ComObject, list[tuple[int, bool]]]] = {}
         for co in target.get_visible_com_objects():
@@ -2257,32 +2264,47 @@ class ProjectPlugin:
                     co,
                     [(link.group_address_id, link.is_sending) for link in links],
                 )
-        new_ids = self._api.project.clone_device(template_node_id, 1)
+        # The replacement has to get all its additional addresses, unless the target lacks some
+        # itself or has no address.
+        has_all_addresses = project.additional_address_count(target) <= sum(
+            1 for entry in project.additional_addresses(target_node_id) if entry.address
+        )
+        # Its addresses are free then. It is removed only once the copy is there, which would
+        # get its id otherwise.
+        project.unlink_device(target_node_id)
+        if project.device_segments().get(target_node_id) is not None:
+            raise _BulkEditFailed(f"{target_label}: {S.OPERATION_FAILED}")
+        try:
+            new_ids = project.clone_device(
+                template_node_id,
+                1,
+                segment_id=segment,
+                address=parse_ia(target_ia)[2] if target_ia else None,
+                require_additional_addresses=bool(target_ia) and has_all_addresses,
+                unassigned=segment is None,
+            )
+        except IndividualAddressInUseError as exc:
+            raise _BulkEditFailed(
+                S.TOPOLOGY_ADDRESS_IN_USE.format(address=target_ia)
+            ) from exc
+        except AdditionalAddressError as exc:
+            raise _BulkEditFailed(
+                f"{target_label}: {additional_address_error_text(exc)}"
+            ) from exc
         if not new_ids:
-            return 0, [f"{device_label(template)}: {S.DEVICE_PRODUCT_DATA_MISSING}"]
+            raise _BulkEditFailed(
+                f"{device_label(template)}: {S.DEVICE_PRODUCT_DATA_MISSING}"
+            )
         new_id = new_ids[0]
-        new_dev = self._api.project.find_device_by_node_id(new_id)
+        new_dev = project.find_device_by_node_id(new_id)
         if new_dev is None:
             raise _BulkEditFailed(f"{device_label(template)}: {S.OPERATION_FAILED}")
+        project.remove_device(target_node_id)
+        if project.find_device_by_node_id(target_node_id) is not None:
+            raise _BulkEditFailed(f"{target_label}: {S.OPERATION_FAILED}")
         project.set_device_name(new_id, new_dev.name, target_name)
-        project.remove_device(target_node_id)  # frees the individual address
-        if not target_ia:
-            if parked_segment is None:
-                project.unlink_device(new_id)
-            else:
-                project.move_device_to_segment(new_id, parked_segment)
-                project.park_device(new_id)
-        elif (
-            new_dev.individual_address != target_ia
-            and not project.set_device_individual_address(
-                new_id,
-                new_dev.individual_address or "",
-                target_ia,
-                on_refused=reasons.append,
-            )
-        ):
-            reason = " ".join(reasons) or S.OPERATION_FAILED
-            raise _BulkEditFailed(f"{target_ia}: {reason}")
+        if segment is not None and not target_ia:
+            project.park_device(new_id)
         new_by_number = {
             co.number: co
             for co in new_dev.get_visible_com_objects()
@@ -2298,7 +2320,7 @@ class ProjectPlugin:
             assert (
                 nco.db_id is not None
             )  # new_by_number only holds objects with a db_id
-            for ga_id, is_sending in gas:
+            for ga_id, is_sending in sending_first(gas):
                 if (
                     project.link_com_object_to_ga(
                         nco.db_id,
@@ -3157,8 +3179,6 @@ class ProjectPlugin:
     ) -> str | None:
         """An edit of the device's additional address ``index`` (``field`` ``"address"``,
         ``"name"`` or ``"description"``); the message to show when rejected."""
-        from xknxeditor.proj import AdditionalAddressError
-
         project = self._api.project
         try:
             if field == "address":
@@ -3174,8 +3194,6 @@ class ProjectPlugin:
     def _assign_additional_addresses(self, device: "Device") -> str | None:
         """Assign the device's missing additional addresses; the message when the line has too
         few free."""
-        from xknxeditor.proj import AdditionalAddressError
-
         try:
             self._api.project.assign_additional_addresses(device)
         except AdditionalAddressError as exc:

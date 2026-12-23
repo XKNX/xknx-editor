@@ -161,7 +161,8 @@ class QueueItem:
     test: bool = False
     # What a finished operation returned (the report of a test).
     result: Any = field(default=None, repr=False)
-    # It ran to its end, but the device did not confirm it (a master reset); ``message`` says so.
+    # It ran to its end, but the device did not confirm it (a master reset, or an unload by one);
+    # ``message`` says so.
     unconfirmed: bool = False
     # Result rows shown in the details: (section, [(label, value), ...]).
     details: list[tuple[str, list[tuple[str, str]]]] = field(
