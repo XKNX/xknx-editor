@@ -5721,6 +5721,9 @@ msgstr "Plik projektu {path} jest chroniony przed zapisem, więc zmian nie możn
 msgid "The reset was sent, but the device did not confirm it. Some devices ignore this command, others restart without confirming it, so check the device."
 msgstr "Reset został wysłany, ale urządzenie go nie potwierdziło. Niektóre urządzenia ignorują to polecenie, inne uruchamiają się ponownie bez potwierdzenia, dlatego sprawdź urządzenie."
 
+msgid "The restart was sent, but the device did not confirm it. Some devices ignore this command, others restart without confirming it, so check the device. If it did not restart, use “{button}”."
+msgstr "Polecenie ponownego uruchomienia zostało wysłane, ale urządzenie go nie potwierdziło. Niektóre urządzenia ignorują to polecenie, inne uruchamiają się ponownie bez potwierdzenia, dlatego sprawdź urządzenie. Jeśli urządzenie nie uruchomiło się ponownie, użyj „{button}”."
+
 msgid "The device refused the reset (error code {code})."
 msgstr "Urządzenie odrzuciło reset (kod błędu {code})."
 

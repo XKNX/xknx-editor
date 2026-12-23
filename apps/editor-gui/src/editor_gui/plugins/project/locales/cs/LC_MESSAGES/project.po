@@ -5721,6 +5721,9 @@ msgstr "Soubor projektu {path} je chráněn proti zápisu, změny proto nelze ul
 msgid "The reset was sent, but the device did not confirm it. Some devices ignore this command, others restart without confirming it, so check the device."
 msgstr "Reset byl odeslán, ale zařízení ho nepotvrdilo. Některá zařízení tento příkaz ignorují, jiná se restartují bez potvrzení, proto zařízení zkontrolujte."
 
+msgid "The restart was sent, but the device did not confirm it. Some devices ignore this command, others restart without confirming it, so check the device. If it did not restart, use “{button}”."
+msgstr "Restart byl odeslán, ale zařízení ho nepotvrdilo. Některá zařízení tento příkaz ignorují, jiná se restartují bez potvrzení, proto zařízení zkontrolujte. Pokud se zařízení nerestartovalo, použijte „{button}“."
+
 msgid "The device refused the reset (error code {code})."
 msgstr "Zařízení reset odmítlo (kód chyby {code})."
 

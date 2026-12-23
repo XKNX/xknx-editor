@@ -22,6 +22,7 @@ from editor_gui.plugins.logger.service import LogService
 from editor_gui.plugins.monitor import persistence
 from editor_gui.plugins.project import service as service_module
 from editor_gui.plugins.project.service import ProjectService
+from editor_gui.tests.app_patch import patch_app_global
 
 # pyright: reportPrivateUsage=false
 
@@ -40,7 +41,7 @@ def data_folder(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
 def running(monkeypatch: pytest.MonkeyPatch) -> list[Any]:
     """The other editors running."""
     found: list[Any] = []
-    monkeypatch.setattr(main, "others", lambda: found)
+    patch_app_global(monkeypatch, "others", lambda: found)
     return found
 
 

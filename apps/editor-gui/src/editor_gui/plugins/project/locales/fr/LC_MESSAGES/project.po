@@ -5728,6 +5728,9 @@ msgstr "Le fichier de projet {path} est protégé en écriture : les modificatio
 msgid "The reset was sent, but the device did not confirm it. Some devices ignore this command, others restart without confirming it, so check the device."
 msgstr "La réinitialisation a été envoyée, mais l'appareil ne l'a pas confirmée. Certains appareils ignorent cette commande, d'autres redémarrent sans la confirmer ; vérifiez donc l'appareil."
 
+msgid "The restart was sent, but the device did not confirm it. Some devices ignore this command, others restart without confirming it, so check the device. If it did not restart, use “{button}”."
+msgstr "Le redémarrage a été envoyé, mais l'appareil ne l'a pas confirmé. Certains appareils ignorent cette commande, d'autres redémarrent sans la confirmer ; vérifiez donc l'appareil. Si l'appareil n'a pas redémarré, utilisez « {button} »."
+
 msgid "The device refused the reset (error code {code})."
 msgstr "L'appareil a refusé la réinitialisation (code d'erreur {code})."
 

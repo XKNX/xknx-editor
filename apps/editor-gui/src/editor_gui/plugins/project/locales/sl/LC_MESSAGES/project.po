@@ -5804,6 +5804,9 @@ msgstr "Projektna datoteka {path} je zaščitena pred pisanjem, zato sprememb ni
 msgid "The reset was sent, but the device did not confirm it. Some devices ignore this command, others restart without confirming it, so check the device."
 msgstr "Ponastavitev je bila poslana, vendar je naprava ni potrdila. Nekatere naprave ta ukaz prezrejo, druge se znova zaženejo brez potrditve, zato preverite napravo."
 
+msgid "The restart was sent, but the device did not confirm it. Some devices ignore this command, others restart without confirming it, so check the device. If it did not restart, use “{button}”."
+msgstr "Ponovni zagon je bil poslan, vendar ga naprava ni potrdila. Nekatere naprave ta ukaz prezrejo, druge se znova zaženejo brez potrditve, zato preverite napravo. Če se naprava ni znova zagnala, uporabite »{button}«."
+
 msgid "The device refused the reset (error code {code})."
 msgstr "Naprava je zavrnila ponastavitev (koda napake {code})."
 

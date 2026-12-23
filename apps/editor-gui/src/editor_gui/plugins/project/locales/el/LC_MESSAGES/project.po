@@ -5668,6 +5668,9 @@ msgstr "Το αρχείο έργου {path} έχει προστασία εγγρ
 msgid "The reset was sent, but the device did not confirm it. Some devices ignore this command, others restart without confirming it, so check the device."
 msgstr "Η επαναφορά στάλθηκε, αλλά η συσκευή δεν την επιβεβαίωσε. Ορισμένες συσκευές αγνοούν αυτήν την εντολή, άλλες επανεκκινούν χωρίς να την επιβεβαιώσουν, γι' αυτό ελέγξτε τη συσκευή."
 
+msgid "The restart was sent, but the device did not confirm it. Some devices ignore this command, others restart without confirming it, so check the device. If it did not restart, use “{button}”."
+msgstr "Η επανεκκίνηση στάλθηκε, αλλά η συσκευή δεν την επιβεβαίωσε. Ορισμένες συσκευές αγνοούν αυτήν την εντολή, άλλες επανεκκινούν χωρίς να την επιβεβαιώσουν, γι' αυτό ελέγξτε τη συσκευή. Αν η συσκευή δεν επανεκκίνησε, χρησιμοποιήστε την «{button}»."
+
 msgid "The device refused the reset (error code {code})."
 msgstr "Η συσκευή απέρριψε την επαναφορά (κωδικός σφάλματος {code})."
 
