@@ -6251,15 +6251,10 @@ class ProjectService(
         if not targets or self._pid is None:
             yield
             return
-        before = {
-            ga.id: (ga.address, ga.name) for ga in self._svc.group_addresses(self._pid)
-        }
+        before = self._svc.group_address_labels(self._pid)
         with self.one_undo_step(atomic=True):
             yield
-            after = {
-                ga.id: (ga.address, ga.name)
-                for ga in self._svc.group_addresses(self._pid)
-            }
+            after = self._svc.group_address_labels(self._pid)
             changes = {
                 old[0]: after.get(key)
                 for key, old in before.items()
