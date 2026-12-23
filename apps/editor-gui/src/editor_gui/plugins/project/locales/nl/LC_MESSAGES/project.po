@@ -2875,6 +2875,9 @@ msgstr "Een groepsadresbereik kan niet in zichzelf of in een bereik daarbinnen."
 msgid "A group address of the range is already in use there."
 msgstr "Een groepsadres van het bereik is daar al in gebruik."
 
+msgid "Group address {address} would become {reserved}, which is not valid. Give it another number first."
+msgstr "Groepsadres {address} zou {reserved} worden, en dat is niet geldig. Geef het eerst een ander nummer."
+
 msgid "Add Areas…"
 msgstr "Gebieden Toevoegen…"
 

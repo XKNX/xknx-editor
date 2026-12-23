@@ -2843,6 +2843,9 @@ msgstr "组地址范围不能放入自身或其内部的范围。"
 msgid "A group address of the range is already in use there."
 msgstr "该范围的某个组地址在那里已被使用。"
 
+msgid "Group address {address} would become {reserved}, which is not valid. Give it another number first."
+msgstr "组地址 {address} 将变为 {reserved}，该地址无效。请先为其指定其他编号。"
+
 msgid "Add Areas…"
 msgstr "添加区域…"
 

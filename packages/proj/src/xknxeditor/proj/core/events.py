@@ -19,6 +19,7 @@ from sqlalchemy import inspect as sa_inspect
 from sqlalchemy.orm import Session
 
 from xknxeditor.namespaces.ids import unpadded_id
+from xknxeditor.proj.core.addressing import numbered_start
 from xknxeditor.proj.core.ga_security import (
     effective_mode,
     effective_modes,
@@ -2697,7 +2698,8 @@ class SetGroupAddressAddress(Event):
     old_group_range_id: int | None = None
     # Devices whose group communication the step marks as not loaded (the address is in their tables).
     cleared: dict[str, Any] = field(default_factory=dict[str, Any])
-    # Free style (no ``levels``): the range it goes into; None keeps it in its range.
+    # Without ``levels`` (a move into a range, the Free style): the range it goes into; None keeps
+    # it in its range.
     group_range_id: int | None = None
 
     def apply(self, session: Session) -> None:
@@ -3546,7 +3548,9 @@ class SetGroupRangeAddress(Event):
     """Give a main or middle group another number: the range, the ranges below it and all their
     group addresses move by ``offset`` (in raw address units). The devices linked to those group
     addresses get their group communication marked as not loaded, as for one renumbered group
-    address."""
+    address. ``starts`` are the ranges whose start does not move by ``offset``, as
+    ``[range_id, old_start, new_start]``: the ranges of group 0 start at 1 (address 0 is
+    reserved), the others at the first number of their group."""
 
     event_type: ClassVar[str] = "SetGroupRangeAddress"
 
@@ -3554,13 +3558,16 @@ class SetGroupRangeAddress(Event):
     offset: int
     # Devices whose group communication the step marks as not loaded (the addresses are in their tables).
     cleared: dict[str, Any] = field(default_factory=dict[str, Any])
+    starts: list[list[int]] = field(default_factory=list[list[int]])
 
     def apply(self, session: Session) -> None:
-        devices = _shift_group_range(session, self.range_id, self.offset)
+        devices = _shift_group_range(session, self.range_id, self.offset, self.starts)
         self.cleared = mark_not_loaded(session, devices)
 
     def revert(self, session: Session) -> None:
-        devices = _shift_group_range(session, self.range_id, -self.offset)
+        devices = _shift_group_range(
+            session, self.range_id, -self.offset, self.starts, undo=True
+        )
         restore_loaded(session, self.cleared, also=devices)
 
     def to_dict(self) -> dict[str, Any]:
@@ -3568,6 +3575,7 @@ class SetGroupRangeAddress(Event):
             "range_id": self.range_id,
             "offset": self.offset,
             "cleared": self.cleared,
+            **_range_starts(self.starts),
         }
 
     @classmethod
@@ -3575,15 +3583,45 @@ class SetGroupRangeAddress(Event):
         return cls(**data)
 
 
-def _shift_group_range(session: Session, range_id: int, offset: int) -> set[int]:
-    """Move a group range, the ranges below it and their group addresses by ``offset``; the
-    devices linked to those group addresses."""
+def _range_starts(starts: list[list[int]]) -> dict[str, Any]:
+    """The ``starts`` of a stored event, left out when there are none: an event without them is
+    one an earlier version reads."""
+    return {"starts": starts} if starts else {}
+
+
+def moved_range_starts(
+    group_range: GroupRange, offset: int, *, numbered: bool
+) -> list[list[int]]:
+    """The ``starts`` (see :class:`SetGroupRangeAddress`) of a move of ``group_range`` by
+    ``offset``. Main and middle groups are ``numbered``; a Free style range that starts at the
+    reserved address 0 starts at the first address it can hold after the move."""
+    starts: list[list[int]] = []
+    for node in _range_subtree(group_range) if offset else ():
+        old = node.range_start
+        new = max(1, numbered_start(old) + offset) if numbered else max(1, old) + offset
+        if new != old + offset:
+            starts.append([node.id, old, new])
+    return starts
+
+
+def _shift_group_range(
+    session: Session,
+    range_id: int,
+    offset: int,
+    starts: list[list[int]],
+    *,
+    undo: bool = False,
+) -> set[int]:
+    """Move a group range, the ranges below it and their group addresses by ``offset``, and give
+    the ranges in ``starts`` their new start (with ``undo`` their old one); the devices linked
+    to those group addresses."""
     group_range = session.get(GroupRange, range_id)
     if group_range is None:
         return set()
+    own_starts = {node: old if undo else new for node, old, new in starts}
     devices: set[int] = set()
     for node in _range_subtree(group_range):
-        node.range_start += offset
+        node.range_start = own_starts.get(node.id, node.range_start + offset)
         node.range_end += offset
         for ga in node.group_addresses:
             ga.address += offset
@@ -3596,8 +3634,9 @@ def _shift_group_range(session: Session, range_id: int, offset: int) -> set[int]
 class MoveGroupRange(Event):
     """Put a middle group below another main group, or a Free style range into another range
     (``new_parent_id`` None: to the top): it, the ranges below it and all their group addresses
-    move by ``offset`` (in raw address units), and the devices linked to them get their group
-    communication marked as not loaded, as for a renumbered group."""
+    move by ``offset`` (in raw address units; ``starts`` as in :class:`SetGroupRangeAddress`),
+    and the devices linked to them get their group communication marked as not loaded, as for a
+    renumbered group."""
 
     event_type: ClassVar[str] = "MoveGroupRange"
 
@@ -3606,6 +3645,7 @@ class MoveGroupRange(Event):
     offset: int
     old_parent_id: int | None = None
     cleared: dict[str, Any] = field(default_factory=dict[str, Any])
+    starts: list[list[int]] = field(default_factory=list[list[int]])
 
     def _reparent(self, session: Session, parent_id: int | None) -> None:
         group_range = session.get(GroupRange, self.range_id)
@@ -3630,11 +3670,13 @@ class MoveGroupRange(Event):
             return
         self.old_parent_id = group_range.parent_id
         self._reparent(session, self.new_parent_id)
-        devices = _shift_group_range(session, self.range_id, self.offset)
+        devices = _shift_group_range(session, self.range_id, self.offset, self.starts)
         self.cleared = mark_not_loaded(session, devices)
 
     def revert(self, session: Session) -> None:
-        devices = _shift_group_range(session, self.range_id, -self.offset)
+        devices = _shift_group_range(
+            session, self.range_id, -self.offset, self.starts, undo=True
+        )
         self._reparent(session, self.old_parent_id)
         restore_loaded(session, self.cleared, also=devices)
 
@@ -3645,6 +3687,7 @@ class MoveGroupRange(Event):
             "offset": self.offset,
             "old_parent_id": self.old_parent_id,
             "cleared": self.cleared,
+            **_range_starts(self.starts),
         }
 
     @classmethod
@@ -5280,8 +5323,11 @@ class ImportGroupAddresses(Event):
 
     ``ranges`` are ``[range_start, range_end, name, parent_start]`` in parent-first order
     (``parent_start`` ``None`` for a top level folder), optionally with a fifth entry, the folder's
-    Security (``None`` keeps it); an existing folder with the same window under the same parent is
-    renamed when the import has a name for it, else a new one is made.
+    Security (``None`` keeps it), a sixth, the position of its parent in ``ranges``, and a
+    seventh, the id of the folder of the project it is (``None`` makes a new one). An existing
+    folder is renamed when the import has a name for it. Events of earlier versions have neither
+    position nor id: they find both by the start address, which a main group shares with its
+    middle group 0, and are redone that way, as the steps after them were made on the result.
     ``addresses`` are dicts with ``address`` and the fields of :data:`_IMPORT_FIELDS` that the
     import sets (missing or ``None`` = keep). A new address goes into the smallest folder that
     contains it; an existing one keeps its folder and gets the given fields.
@@ -5331,9 +5377,23 @@ class ImportGroupAddresses(Event):
         for index, entry in enumerate(self.ranges):
             start, end, name, parent_start = entry[:4]
             security: str | None = entry[4] if len(entry) > 4 else None
-            parent_id = None if parent_start is None else ids_by_start.get(parent_start)
-            existing = by_start.get((parent_id, start))
-            if existing is not None and existing.range_end == end:
+            existing: GroupRange | None = None
+            if len(entry) > 5:
+                parent_index: int | None = entry[5]
+                range_id: int | None = entry[6]
+                parent_id = (
+                    None if parent_index is None else self.range_ids[parent_index]
+                )
+                if range_id is not None:
+                    existing = session.get(GroupRange, range_id)
+            else:
+                parent_id = (
+                    None if parent_start is None else ids_by_start.get(parent_start)
+                )
+                found = by_start.get((parent_id, start))
+                if found is not None and found.range_end == end:
+                    existing = found
+            if existing is not None:
                 if name and existing.name != name:
                     self.renamed.append([existing.id, existing.name])
                     existing.name = name

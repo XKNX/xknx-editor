@@ -185,6 +185,7 @@ from xknxeditor.proj import (
     AdditionalAddressError,
     ProjectStorageError,
     ProjectWriteError,
+    ReservedGroupAddressError,
     WriteProblem,
     ensure_sqlite_writable,
 )
@@ -546,23 +547,8 @@ def _write_error_text(problem: WriteProblem, path: Path) -> str:
     return _with_save_as(text, path)
 
 
-def _history_device_id(data: dict[str, Any]) -> int | None:
-    """The device id an undone/redone event touched — for a ``SyncDeviceComObjects`` (``device_id``)
-    or a ``Composite`` (from the first sub-event that carries one), so only that device is rebuilt."""
-    if "device_id" in data:
-        try:
-            return int(data["device_id"])
-        except (TypeError, ValueError):
-            return None
-    for sub in data.get("events", []):
-        node_id = _history_device_id(sub.get("data", {}))
-        if node_id is not None:
-            return node_id
-    return None
-
-
-# Events that, wrapped in a composite with the additional addresses they assign, still need the
-# full rebuild they get on their own.
+# Events on one device that still need a full rebuild: they add it, change its address or its
+# application.
 _STRUCTURAL_EVENTS = frozenset(
     ("AddDevice", "ChangeDeviceApplication", "MoveDevice", "UpdateDeviceApplication")
 )
@@ -587,6 +573,29 @@ _DEVICES_KEPT_EVENTS = frozenset(
         "SetDeviceDescription",
     )
 )
+
+
+# Events that change nothing a device is built from (see _device_source_key), nor its name,
+# description or address: what they set is read from the project on every revision.
+_NOT_IN_DEVICES_EVENTS = _DEVICES_KEPT_EVENTS - {
+    "SetDeviceName",
+    "SetDeviceDescription",
+} | {
+    "SetDeviceAdditionalAddresses",
+    "SetDeviceCommissioning",
+    "SetDeviceIpConfig",
+    "SetDeviceSpace",
+    "AddTradeDevice",
+    "RemoveTradeDevice",
+    "SetComment",
+    "SetCompletionStatus",
+    "SetTopologyDescription",
+    "SetGroupDescription",
+    "SetGroupAddressAddress",
+    "SetGroupRangeAddress",
+    "MoveGroupRange",
+    "SetGroupAddressSecurity",
+}
 
 
 def _single_events(
@@ -619,9 +628,21 @@ def _parameter_devices(event_type: str, data: dict[str, Any]) -> set[int]:
     return devices
 
 
-def _changes_structure(data: dict[str, Any]) -> bool:
-    """Whether a composite event holds an event that changes the device structure."""
-    return any(sub.get("type") in _STRUCTURAL_EVENTS for sub in data.get("events", []))
+def _changed_devices(event_type: str, data: dict[str, Any]) -> set[int] | None:
+    """The ids of the devices to build again after an undone/redone event, when its events name
+    all of them; None when they do not (a line's new address is that of all its devices) or a
+    device needs the full rebuild."""
+    devices: set[int] = set()
+    for kind, event in _single_events(event_type, data):
+        if kind in _NOT_IN_DEVICES_EVENTS:
+            continue
+        if kind in _STRUCTURAL_EVENTS:
+            return None
+        try:
+            devices.add(int(event["device_id"]))
+        except (KeyError, TypeError, ValueError):
+            return None
+    return devices
 
 
 def _quoted(data: dict[str, Any], key: str) -> str:
@@ -3231,10 +3252,14 @@ class ProjectService(
         Only its name, description and individual address are refreshed then. Rebuilding every
         device after e.g. an address change would load every application again."""
         old = previous.get(row.id)
+        # Where _resolve_app keeps it.
+        app = self._app_cache.get(
+            row.hardware2program_ref_id or ""
+        ) or self._app_cache.get(row.application_program_ref_id or "")
         if (
             old is None
             or old.edited_in_place
-            or old.app is not self._app_cache.get(row.hardware2program_ref_id or "")
+            or old.app is not app
             or self._build_keys.get(row.id) != _device_source_key(row)
         ):
             return None
@@ -5936,7 +5961,14 @@ class ProjectService(
                 step()
                 # What fails now is a panel that cannot take the new addresses.
                 reason = S.GA_RENUMBER_FAILED
-        except ValueError:
+        except ReservedGroupAddressError as error:
+            return S.GROUP_NUMBER_RESERVED.format(
+                address=error.address, reserved=error.reserved
+            )
+        except ValueError as error:
+            # A group that holds a group address or a group beside its own.
+            if "is taken" in str(error):
+                return S.GROUP_MOVE_ADDRESS_TAKEN
             return reason
         self._bump()
         return None
@@ -6228,7 +6260,8 @@ class ProjectService(
         affected device (like a live edit); a composite param+com-object change rebuilds only that one
         device (its com-object rows changed in the DB) — both instant, instead of discarding and
         re-parsing every device's dynamic UI. Links, group addresses and device names leave the
-        devices as they are. Anything else falls back to a full structural rebuild.
+        devices as they are. Anything else falls back to a full structural rebuild, also a step
+        that changes several devices or the address of a line or an area.
 
         A device whose parameter values the step sets is calculated anew from them (every Assign
         that applies writes its target, see Device.calculate_anew): at once when it is the only
@@ -6252,25 +6285,17 @@ class ProjectService(
                     self._calculate_anew(calculated, now=True)
                     self._bump(structural=False)
                     return
-            elif event_type in (
-                "SetDeviceAdditionalAddresses",
-                "SetDeviceIpConfig",
-                "SetComment",
-                "SetCompletionStatus",
-                "SetTopologyDescription",
-                "SetGroupDescription",
-            ):
-                # Read from the project on every revision; no device structure changes.
+            elif event_type in _NOT_IN_DEVICES_EVENTS:
                 self._bump(structural=False)
                 return
-            elif event_type in (
-                "Composite",
-                "SyncDeviceComObjects",
-            ) and not _changes_structure(data):
-                node_id = _history_device_id(data)
-                # The parameters of several devices: each of them is built again (below).
-                if node_id is not None and calculated <= {node_id}:
-                    self._refresh_device(node_id)  # rebuild only this device (not all)
+            elif event_type in ("Composite", "SyncDeviceComObjects"):
+                changed = _changed_devices(event_type, data)
+                built = {device.node_id for device in self._devices_cache}
+                # Several devices: a full rebuild, which builds only the changed ones again.
+                # Also one whose application is missing: only that lists it anew.
+                if changed is not None and len(changed) <= 1 and changed <= built:
+                    for node_id in changed:
+                        self._refresh_device(node_id)
                     self._calculate_anew(calculated, now=True)
                     self._bump(structural=False)
                     return

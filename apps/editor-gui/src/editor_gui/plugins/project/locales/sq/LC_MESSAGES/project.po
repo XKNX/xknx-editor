@@ -2846,6 +2846,9 @@ msgstr "Një diapazon grupesh nuk mund të futet në vetvete ose në një diapaz
 msgid "A group address of the range is already in use there."
 msgstr "Një adresë grupi e diapazonit përdoret tashmë atje."
 
+msgid "Group address {address} would become {reserved}, which is not valid. Give it another number first."
+msgstr "Adresa e grupit {address} do të bëhej {reserved}, e cila nuk është e vlefshme. Jepini më parë një numër tjetër."
+
 msgid "Add Areas…"
 msgstr "Shto zona…"
 
