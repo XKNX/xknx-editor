@@ -4285,7 +4285,7 @@ class LoadProcedureRunner:
         control: LdCtrlWriteRelMem,
         segments: list[SegmentDiff],
         *,
-        index: int | None = None,
+        index: int,
     ) -> None:
         """Diff a relative segment: image at ``offset``, device at ``base + run``.
 
@@ -4326,6 +4326,7 @@ class LoadProcedureRunner:
                     table_bytes=frozenset(range(len(planned)))
                     if table
                     else frozenset(),
+                    relative_address=(index, run_offset),
                 )
             )
 

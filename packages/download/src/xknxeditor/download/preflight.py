@@ -57,11 +57,24 @@ USER_MEMORY_KEY = 1 << 24
 # A coupler's filter table is another address space of its own (A_FilterTable services, 16-bit
 # addresses), kept above the user memory's keys.
 FILTER_TABLE_KEY = 1 << 25
+# The relative segments of each interface object (System B) are an address space of their own
+# too: the product gives an octet's offset, only the device knows its address. They are kept
+# above the filter table's keys, one range of this size per object index.
+RELATIVE_MEMORY_KEY = 1 << 26
 
 
-def memory_key(address: int, *, user: bool = False, filter_table: bool = False) -> int:
+def memory_key(
+    address: int,
+    *,
+    user: bool = False,
+    filter_table: bool = False,
+    relative_object: int | None = None,
+) -> int:
     """The key of ``address`` (of the user memory with ``user``, of a coupler's filter table
-    with ``filter_table``) among memory addresses of all spaces (see ``USER_MEMORY_KEY``)."""
+    with ``filter_table``, an offset in the relative memory of the object with the index
+    ``relative_object``) among memory addresses of all spaces (see ``USER_MEMORY_KEY``)."""
+    if relative_object is not None:
+        return address + RELATIVE_MEMORY_KEY * (relative_object + 1)
     if filter_table:
         return address + FILTER_TABLE_KEY
     return address + USER_MEMORY_KEY if user else address
@@ -94,6 +107,10 @@ class SegmentDiff:
     # A write in a coupler's filter table (``AddressSpace="LcFilter"``), not in the standard
     # memory.
     filter_table: bool = False
+    # Where a write in a relative segment lies for the product: the index of the segment's
+    # object and the offset there. ``address`` is where the device keeps it (the offset when
+    # it has no segment there yet).
+    relative_address: tuple[int, int] | None = None
 
     @property
     def space(self) -> str:
@@ -109,6 +126,14 @@ class SegmentDiff:
             user=self.user_memory,
             filter_table=self.filter_table,
         )
+
+    def parameter_key(self, offset: int) -> int:
+        """The key of the byte at ``offset`` from ``address`` as the product's parameters have
+        it: by object and offset in a relative segment, else its :meth:`memory_key`."""
+        if self.relative_address is None:
+            return self.memory_key(offset)
+        index, start = self.relative_address
+        return memory_key(start + offset, relative_object=index)
 
     @property
     def changed_ranges(self) -> tuple[ByteRange, ...]:

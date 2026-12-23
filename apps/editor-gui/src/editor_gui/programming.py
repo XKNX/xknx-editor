@@ -48,6 +48,7 @@ if TYPE_CHECKING:
         SegmentDiff,
     )
     from xknxeditor.prod import Application, MasterData
+    from xknxeditor.prod.parser_v2.dynamic import DynamicUI
 
 
 class DeviceProgrammingError(RuntimeError):
@@ -273,48 +274,65 @@ async def scan_programming_mode_devices(
     return results
 
 
-def _user_memory_segments(device: Device) -> frozenset[str]:
-    """The ids of the device's code segments in the user memory (``UserMemory``)."""
+def _segment_keys(device: Device, ui: DynamicUI) -> dict[str, int]:
+    """The ``memory_key`` of the first octet of each of the device's code segments; the key of
+    a further octet is that much higher."""
     code = device.app.program.static.code if device.app is not None else None
-    if code is None:
-        return frozenset()
-    return frozenset(s.id for s in code.absolute_segment if s.user_memory)
+    user: set[str] = set()
+    objects: dict[str, int] = {}
+    if code is not None:
+        user.update(s.id for s in code.absolute_segment if s.user_memory)
+        objects.update((s.id, s.load_state_machine) for s in code.relative_segment)
+    return {
+        segment_id: memory_key(
+            base, user=segment_id in user, relative_object=objects.get(segment_id)
+        )
+        for segment_id, base in ui.segment_base_addrs().items()
+    }
 
 
 def runtime_managed_addresses(device: Device) -> set[int]:
-    """Absolute memory addresses of system parameters the device sets at runtime.
+    """Memory addresses of system parameters the device sets at runtime.
 
-    These are parameters with access "None" (not user configurable), e.g. a
-    download-detection byte the application firmware overwrites after a download.
+    These are parameters with access "None" (not user configurable, also not through a
+    reference with an access of its own), e.g. a download-detection byte the application
+    firmware overwrites after a download. A byte shared with a setting is none of them.
     A pre-flight difference at such an address is expected and benign, so the
     result view can annotate it instead of flagging a real change. An address in the
-    user memory is kept by its ``memory_key``. A TP1 line coupler adds the octets it keeps
-    itself (see :func:`~xknxeditor.download.image.coupler_status_bytes`).
+    user memory or a relative segment is kept by its ``memory_key``. A TP1 line coupler
+    adds the octets it keeps itself (see
+    :func:`~xknxeditor.download.image.coupler_status_bytes`).
     """
     ui = device.dynamic_ui
     if ui is None or device.app is None:
         return set()
     from xknxeditor.download.merge import device_mask_version
+    from xknxeditor.namespaces.intermediate.access_t import Access
     from xknxeditor.prod.parser_v2.application_indexer import ApplicationIndexer
 
     indexer = ApplicationIndexer(device.app.program)
-    base_addresses = ui.segment_base_addrs()
-    user = _user_memory_segments(device)
+    keys = _segment_keys(device, ui)
     addresses: set[int] = set(coupler_status_bytes(device_mask_version(device.app)))
-    for segment_id, offset_map in ui.memory_param_map().items():
-        base = base_addresses.get(segment_id)
-        if base is None:
-            continue
-        for offset, (parameter_id, _value) in offset_map.items():
-            parameter = indexer.parameters.get(parameter_id)
-            access = getattr(parameter, "access", None)
-            if access is not None and access.name == "NONE":
-                addresses.add(memory_key(base + offset, user=segment_id in user))
+    # A reference's own access goes before its parameter's.
+    settable = {
+        ref.ref_id
+        for ref in indexer.parameter_refs.values()
+        if ref.access not in (None, Access.NONE)
+    }
+    system = {
+        parameter_id
+        for parameter_id, parameter in indexer.parameters.items()
+        if getattr(parameter, "access", None) is Access.NONE
+    } - settable
+    for (segment_id, offset), parameters in ui.written_parameter_cells().items():
+        key = keys.get(segment_id)
+        if key is not None and parameters <= system:
+            addresses.add(key + offset)
     return addresses
 
 
 def parameter_driven_bits(device: Device) -> dict[int, int]:
-    """Absolute memory address -> bitmask of bits an active parameter actually writes.
+    """Memory address -> bitmask of bits an active parameter actually writes.
 
     A pre-flight rewrites a whole byte as soon as one parameter touches it, so a
     byte can differ from the device in a bit no active parameter drives (the byte is
@@ -323,22 +341,20 @@ def parameter_driven_bits(device: Device) -> dict[int, int]:
     changed byte, the bits carrying a real configured value (in the mask) from the
     bits merely reset to the default (not in the mask, so a difference there means
     the device holds an older/stale value programming will normalise). An address in
-    the user memory is kept by its ``memory_key``.
+    the user memory or a relative segment is kept by its ``memory_key``.
     """
     ui = device.dynamic_ui
     if ui is None:
         return {}
-    base_addresses = ui.segment_base_addrs()
-    user = _user_memory_segments(device)
+    keys = _segment_keys(device, ui)
     driven: dict[int, int] = {}
     for segment_id, mask in ui.written_bit_mask().items():
-        base = base_addresses.get(segment_id)
-        if base is None:
+        key = keys.get(segment_id)
+        if key is None:
             continue
         for offset, bits in enumerate(mask):
             if bits:
-                key = memory_key(base + offset, user=segment_id in user)
-                driven[key] = driven.get(key, 0) | bits
+                driven[key + offset] = driven.get(key + offset, 0) | bits
     return driven
 
 
@@ -399,8 +415,11 @@ def preflight_segment_ranges(
                 if offset in segment.unused_object_flags
                 else PREFLIGHT_CONFIG
                 if segment.configuration or offset in segment.table_bytes
+                else PREFLIGHT_RUNTIME
+                # An octet seen changing in the device is kept by its address there.
+                if segment.memory_key(offset) in runtime_addresses
                 else preflight_byte_category(
-                    segment.memory_key(offset),
+                    segment.parameter_key(offset),
                     _segment_changed_bits(segment, offset),
                     runtime_addresses,
                     driven_bits,
