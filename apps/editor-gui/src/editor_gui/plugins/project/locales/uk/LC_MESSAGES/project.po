@@ -2120,6 +2120,9 @@ msgstr "Адреса — це число від 0 до 15."
 msgid "Address {address} is already in use."
 msgstr "Адреса {address} уже використовується."
 
+msgid "The project has no line {line}."
+msgstr "У проєкті немає лінії {line}."
+
 msgid "Set area description"
 msgstr "Задати опис області"
 

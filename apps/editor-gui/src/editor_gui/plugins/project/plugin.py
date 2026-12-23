@@ -506,6 +506,7 @@ class ProjectPlugin:
             get_project_generation=lambda: api.project.generation,
             get_revision=lambda: api.project.revision,
             get_session=lambda: api.project.download_generation,
+            is_open=lambda: api.project.is_open,
         )
 
         # Drawn below a group address's details with its raw address (e.g. what uses it in Home
@@ -2355,8 +2356,9 @@ class ProjectPlugin:
         """Shift the device octet of each selected individual address by ``offset``.
 
         All-or-nothing: the whole destination state is preflighted for out-of-range values and
-        collisions (the project service silently drops clashing writes, so we cannot rely on
-        per-write feedback). If any conflict is found, nothing is written."""
+        collisions of devices. If any conflict is found, nothing is written. If the project
+        refuses an address later (e.g. an additional address of another device), the addresses
+        written before it are taken back."""
         devices = self._api.project.devices
         by_id = {d.node_id: d for d in devices}
         selected_ids = [n for n in node_ids if n in by_id]
@@ -2402,9 +2404,15 @@ class ProjectPlugin:
         changed = 0
         for dev in movers:
             old = dev.individual_address
-            if not self._api.project.set_device_individual_address(
-                dev.node_id, old, targets[dev.node_id]
-            ):
+            try:
+                accepted = self._api.project.set_device_individual_address(
+                    dev.node_id, old, targets[dev.node_id]
+                )
+            except ValueError as exc:
+                # An MCP call gets the reason as an error.
+                raise _BulkEditFailed(str(exc)) from exc
+            if not accepted:
+                # The user was told the reason.
                 raise _BulkEditFailed(
                     f"could not assign address {targets[dev.node_id]}"
                 )
@@ -2953,7 +2961,7 @@ class ProjectPlugin:
     def _rejected(self, error: MediumError) -> str:
         """Log that the media of the topology do not allow a change; the reason to tell."""
         self._api.log.warning(
-            "rejected by the medium", plugin="project", error=str(error)
+            "rejected by the medium", plugin="project", error=str(error), shown=True
         )
         return medium_error_text(error)
 

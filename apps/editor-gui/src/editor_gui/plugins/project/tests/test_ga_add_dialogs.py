@@ -48,7 +48,9 @@ def context() -> Iterator[None]:
     imgui.destroy_context(ctx)
 
 
-def _panel(project: ProjectService, notes: list[str]) -> GroupAddressesPanel:
+def _panel(
+    project: ProjectService, notes: list[str], **options: Any
+) -> GroupAddressesPanel:
     return GroupAddressesPanel(
         get_range_tree=project.get_group_range_tree,
         get_assignments_for_ga=project.get_assignments_for_ga,
@@ -60,6 +62,7 @@ def _panel(project: ProjectService, notes: list[str]) -> GroupAddressesPanel:
         group_style=lambda: project.group_address_style,
         notify=notes.append,
         one_undo_step=project.one_undo_step,
+        **options,
     )
 
 
@@ -286,3 +289,17 @@ def test_groups_without_room_gray_out_their_add_items(
     assert enabled[S.GA_ADD_MIDDLE_GROUPS] == [False, True]
     assert imgui.is_popup_open("", imgui.PopupFlags_.any_popup_id)
     assert notes == []
+
+
+@pytest.mark.usefixtures("context")
+def test_an_empty_tree_tells_whether_a_project_is_open(
+    project: ProjectService, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    texts: list[str] = []
+    monkeypatch.setattr(imgui, "text_disabled", texts.append)
+    assert project.get_group_range_tree() == []
+    _frames(_panel(project, []), 1)
+    assert texts == [S.TOOLS_SHIFT_NO_GAS]
+    texts.clear()
+    _frames(_panel(project, [], is_open=lambda: False), 1)
+    assert texts == [S.GA_NO_PROJECT]

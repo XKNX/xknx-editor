@@ -2150,6 +2150,9 @@ msgstr "Adresa este un număr de la 0 la 15."
 msgid "Address {address} is already in use."
 msgstr "Adresa {address} este deja folosită."
 
+msgid "The project has no line {line}."
+msgstr "Proiectul nu are linia {line}."
+
 msgid "Set area description"
 msgstr "Setare descriere zonă"
 

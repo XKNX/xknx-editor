@@ -2120,6 +2120,9 @@ msgstr "Adresa është një numër nga 0 deri në 15."
 msgid "Address {address} is already in use."
 msgstr "Adresa {address} është tashmë në përdorim."
 
+msgid "The project has no line {line}."
+msgstr "Projekti nuk ka linjë {line}."
+
 msgid "Set area description"
 msgstr "Vendos përshkrimin e zonës"
 

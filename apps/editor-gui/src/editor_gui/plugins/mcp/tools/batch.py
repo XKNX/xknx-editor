@@ -219,19 +219,14 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         return {"node_id": node_id}
 
     def _op_set_individual_address(p: dict[str, Any]) -> dict[str, Any]:
-        # set_device_individual_address returns False on reject; verify the device actually
-        # carries the new address (mirrors the standalone project_set_individual_address) so a
-        # rejected address is reported as an error, not a false "ok".
+        # A refused address raises its reason. One like "1.1.05" is stored as "1.1.5".
         device = _device(p)
         node_id = device.node_id
         project.set_device_individual_address(
             node_id, device.individual_address, p["address"]
         )
-        if _device({"node_id": node_id}).individual_address != p["address"]:
-            raise ValueError(
-                f"could not set individual address {p['address']!r} (invalid or already in use)"
-            )
-        return {"node_id": node_id, "address": p["address"]}
+        stored = _device({"node_id": node_id}).individual_address
+        return {"node_id": node_id, "address": stored}
 
     def _op_set_parameter(p: dict[str, Any]) -> dict[str, Any]:
         # As project_set_parameter (apply_parameter): one undo step, no silent retry of a rejected
@@ -831,7 +826,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
           "Move to" of a multi-selection does).
         - remove_device: device -> {node_id}; as project_remove_device (several devices in one
           batch, as "Delete" of a multi-selection does).
-        - set_individual_address: device, address -> {node_id, address}.
+        - set_individual_address: device, address -> {node_id, address (as stored)}.
         - setup_plugin: device. Initialize the mapped native provider; returns lost_links.
         - import_stored_plugin_config: device. Convert a verified stored plugin blob; returns lost_links.
         - import_plugin_config: device, config_json. Atomic mapped-provider configuration import.

@@ -1539,6 +1539,11 @@ class ProjectStrings:
         return _("Address {address} is already in use.")
 
     @property
+    def ADDRESS_NO_LINE(self) -> str:
+        # {line}: the area and line of an individual address, e.g. 1.7
+        return _("The project has no line {line}.")
+
+    @property
     def HISTORY_EV_SET_AREA_DESCRIPTION(self) -> str:
         return _("Set area description")
 

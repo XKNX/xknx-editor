@@ -2149,6 +2149,9 @@ msgstr "Vistfangið er tala frá 0 til 15."
 msgid "Address {address} is already in use."
 msgstr "Vistfangið {address} er þegar í notkun."
 
+msgid "The project has no line {line}."
+msgstr "Verkefnið hefur enga línu {line}."
+
 msgid "Set area description"
 msgstr "Setja lýsingu svæðis"
 

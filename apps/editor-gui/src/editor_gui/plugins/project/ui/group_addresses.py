@@ -260,6 +260,7 @@ class GroupAddressesPanel:
         get_project_generation: Callable[[], int] = lambda: 0,
         get_revision: Callable[[], int] = lambda: 0,
         get_session: GetSession = one_session,
+        is_open: Callable[[], bool] = lambda: True,
     ) -> None:
         """``on_create_range`` adds a main group (parent None) or a middle group below a main
         group, with a name and a number (None: the next free one), giving its id or None;
@@ -273,6 +274,7 @@ class GroupAddressesPanel:
         ``paste_dialog`` asks how to copy what is dropped with Ctrl held (no copies without
         it). In another ``get_session`` nothing of the project before stays selected."""
         self._session = SessionWatch(get_session)
+        self._is_open = is_open
         self._one_undo_step = one_undo_step
         # The "Add …" dialog of main groups, middle groups and group addresses.
         self._adder = AddDialog("group_addresses")
@@ -423,7 +425,9 @@ class GroupAddressesPanel:
 
         if not tree:
             self._update_matches(tree, "")
-            imgui.text_disabled(S.GA_NO_PROJECT)
+            imgui.text_disabled(
+                S.TOOLS_SHIFT_NO_GAS if self._is_open() else S.GA_NO_PROJECT
+            )
             return
 
         self._filter_text = filter_box(

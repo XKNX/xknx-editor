@@ -52,6 +52,7 @@ from editor_gui.device_snapshot import (
 )
 from editor_gui.dpt import dpt_from_token
 from editor_gui.plugin_providers import fixed_priority, native_blob_names
+from editor_gui.plugins.connection.strings import S as CONNECTION_S
 from editor_gui.plugins.project.code_page import code_page_text
 from editor_gui.plugins.project.element_status import status_label, usage_label
 from editor_gui.plugins.project.extended_copy import (
@@ -189,6 +190,7 @@ from xknxeditor.prod.parser_v2.calculation import VALIDATION_FAILED
 from xknxeditor.prod.parser_v2.ui.channel_parameters import channel_apply_targets
 from xknxeditor.proj import (
     AdditionalAddressError,
+    IndividualAddressInUseError,
     ProjectStorageError,
     ProjectWriteError,
     ReservedGroupAddressError,
@@ -4835,8 +4837,9 @@ class ProjectService(
         new_address: str,
     ) -> bool:
         """Persist a new individual address. Returns ``True`` on success, ``False`` when rejected
-        (e.g. the address is already used) so the caller can avoid mutating its live device object
-        with an address the project never accepted. Raises ``MediumError`` when the address
+        (e.g. the address is already used), after the user was told why (an MCP call gets a
+        ``ValueError`` with the reason instead), so the caller can avoid mutating its live device
+        object with an address the project never accepted. Raises ``MediumError`` when the address
         moves the device to a line whose medium its hardware does not support."""
         if (
             self._pid is None
@@ -4857,12 +4860,30 @@ class ProjectService(
         try:
             step()
         except (KeyError, ValueError) as e:
+            # shown: the user gets the reason below instead of a toast of this record.
             self._log.warning(
-                "could not set individual address", address=new_address, error=str(e)
+                "could not set individual address",
+                address=new_address,
+                error=str(e),
+                shown=True,
             )
+            self._refuse_edit(self._address_refusal(new_address, e))
             return False
         self._bump()
         return True
+
+    def _address_refusal(self, address: str, error: Exception) -> str:
+        """The message for an individual address the project did not accept."""
+        if isinstance(error, IndividualAddressInUseError):
+            devices = (*self.devices, *self.unloaded_devices)
+            used = (device_label(d) for d in devices if d.individual_address == address)
+            return S.TOPOLOGY_ADDRESS_IN_USE.format(address=next(used, address))
+        if isinstance(error, AdditionalAddressError):
+            return additional_address_error_text(error)
+        if isinstance(error, KeyError):
+            return S.ADDRESS_NO_LINE.format(line=address.rpartition(".")[0])
+        # In quotes, as the text can be empty.
+        return CONNECTION_S.USB_ADDRESS_INVALID.format(address=f"'{address}'")
 
     def next_free_device_number(self, area_number: int, line_number: int) -> int | None:
         """The lowest device number of the line ``area_number.line_number`` that no device and no
