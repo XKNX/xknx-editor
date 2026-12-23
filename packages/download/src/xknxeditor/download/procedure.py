@@ -787,14 +787,7 @@ class LoadProcedureRunner:
         write (a large segment in small blocks) shows movement.
         """
         self._memory_progress = memory_progress
-        in_scope = materialize_group_communication_controls(
-            self.image,
-            self._controls,
-            self._object_types,
-            self.scope,
-            property_tables=self._property_tables(),
-        )
-        self._prevalidate(in_scope)
+        in_scope = self.prevalidate()
         self._property_captures.clear()
         self.property_reads.clear()
         self._memory_captures.clear()
@@ -967,14 +960,7 @@ class LoadProcedureRunner:
         segments: list[SegmentDiff] = []
         properties: list[PropertyDiff] = []
         self._device_written = set()
-        in_scope = materialize_group_communication_controls(
-            self.image,
-            self._controls,
-            self._object_types,
-            self.scope,
-            property_tables=self._property_tables(),
-        )
-        self._prevalidate(in_scope)
+        in_scope = self.prevalidate()
         self._property_captures.clear()
         self.property_reads.clear()
         self._memory_captures.clear()
@@ -1171,6 +1157,19 @@ class LoadProcedureRunner:
         if isinstance(control, LdCtrlWriteRelMem) and index is not None:
             runs = self._leave_fill_memory(control, index, runs)
         return self._leave_factory_memory(control, index, runs)
+
+    def prevalidate(self) -> list[object]:
+        """The controls the run carries out, checked before anything is sent to the bus (see
+        :meth:`_prevalidate`)."""
+        in_scope = materialize_group_communication_controls(
+            self.image,
+            self._controls,
+            self._object_types,
+            self.scope,
+            property_tables=self._property_tables(),
+        )
+        self._prevalidate(in_scope)
+        return in_scope
 
     def _prevalidate(self, in_scope: list[object]) -> None:
         """Reject an unsupported control before any device state is changed.

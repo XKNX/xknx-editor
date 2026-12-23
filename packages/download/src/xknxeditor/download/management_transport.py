@@ -222,6 +222,12 @@ class _TransportP2PConnection(P2PConnection):
             unconfirmed: ConfirmationError | None = None
             for repetition in range(management.MANAGEMENT_MAX_REPETITIONS + 1):
                 if repetition:
+                    if not self._connected:
+                        # The peer disconnected in the moment the wait ended.
+                        raise ManagementConnectionRefused(
+                            f"Management connection to {self.address} disconnected by the "
+                            "peer."
+                        )
                     logger.info(
                         "%s: no positive ACK for sequence %d; repeating telegram (%d/%d)",
                         self.address,

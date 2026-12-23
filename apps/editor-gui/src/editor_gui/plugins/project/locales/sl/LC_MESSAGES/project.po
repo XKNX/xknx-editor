@@ -3092,6 +3092,12 @@ msgstr "Šifrirano"
 msgid "The device did not respond ({detail})."
 msgstr "Naprava se ni odzvala ({detail})."
 
+msgid "The device at {address} refused the connection. Another program may be connected to it. Try again in a moment."
+msgstr "Naprava na naslovu {address} je zavrnila povezavo. Morda je z njo povezan drug program. Poskusite znova čez trenutek."
+
+msgid "A device already uses the address {address}, but it cannot be programmed ({detail}). Check which device it is."
+msgstr "Naslov {address} že uporablja naprava, ki je ni mogoče programirati ({detail}). Preverite, katera naprava je to."
+
 msgid "Check that the device is powered and can be reached from this interface (line, coupler)."
 msgstr "Preverite, ali je naprava napajana in dosegljiva iz tega vmesnika (linija, spojnik)."
 
