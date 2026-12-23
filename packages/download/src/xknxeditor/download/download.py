@@ -778,17 +778,19 @@ async def _device_descriptor(
 
 async def _device_serial_number(
     xknx: XKNX, address: IndividualAddress, security: DeviceSecurity | None
-) -> bytes | None:
+) -> tuple[bytes | None, bytes | None]:
     """The serial number of the device at ``address``, or ``None`` when it cannot be read: the
     download goes on without it. On a connection of its own, so a device that does not answer
-    disturbs nothing else."""
+    disturbs nothing else. Also the key the device was reached with (None in the clear)."""
     manager = _connection_manager(xknx, address, security)
     try:
         programmer = DeviceProgrammer(await manager.open())
-        return await programmer.read_property(0, _PID_SERIAL_NUMBER) or None
+        serial = await programmer.read_property(0, _PID_SERIAL_NUMBER) or None
+        key = getattr(manager, "active_key", None) if security is not None else None
+        return serial, key
     except (ManagementConnectionError, DownloadError) as exc:
         logger.info("download: serial number of %s not readable: %s", address, exc)
-        return None
+        return None, None
     finally:
         await manager.close()
 
@@ -799,13 +801,13 @@ async def _check_serial_number(
     stored: bytes | None,
     confirm: Callable[[bytes, bytes], Awaitable[bool]] | None,
     *,
-    same_device: bool,
+    key: bytes | None = None,
 ) -> None:
     """Whether the device at ``address``, which has the serial number ``found``, is the
     project's, which has ``stored``. Unless one of them is missing or cannot tell a device
     apart, ``confirm`` is asked with both when they differ, before anything is written: yes
-    raises :class:`SerialNumberTakenOver` (the download starts again with it; ``same_device``
-    see there), no :class:`SerialNumberDeclined`; without ``confirm``
+    raises :class:`SerialNumberTakenOver` (the download starts again with it; ``key`` see
+    there), no :class:`SerialNumberDeclined`; without ``confirm``
     :class:`SerialNumberMismatchError`."""
     if found is None or stored is None or found == stored:
         return
@@ -822,7 +824,7 @@ async def _check_serial_number(
             f"The serial number {found.hex().upper()} of the device at {address} was not "
             "taken over."
         )
-    raise SerialNumberTakenOver(found, has_address=True, same_device=same_device)
+    raise SerialNumberTakenOver(found, has_address=True, key=key)
 
 
 async def _learn_device_mask(
@@ -1113,12 +1115,9 @@ async def download(
         mask_check.check(descriptor)
         if not _property_services(application, master):
             return
+        serial, _ = await _device_serial_number(xknx, address, None)
         await _check_serial_number(
-            address,
-            await _device_serial_number(xknx, address, None),
-            project_serial_number,
-            confirm_other_device,
-            same_device=False,
+            address, serial, project_serial_number, confirm_other_device
         )
 
     commissioned_serial: bytes | None = None
@@ -1131,13 +1130,13 @@ async def download(
     if found is not None:
         mask_check.check(found)
         if _property_services(application, master):
-            answering_serial = await _device_serial_number(xknx, address, security)
+            answering_serial, key = await _device_serial_number(xknx, address, security)
             await _check_serial_number(
                 address,
                 answering_serial,
                 project_serial_number,
                 confirm_other_device,
-                same_device=security is not None,
+                key=key,
             )
     elif commission and scope is DownloadScope.FULL:
         from .commissioning import distinct_serial_number, program_individual_address
@@ -1162,6 +1161,7 @@ async def download(
             ip_system_broadcast=commission_ip_system_broadcast,
             serial_number_known=commission_serial_number_known,
             confirm_serial_number=confirm_serial_number,
+            project_serial_number=project_serial_number,
             mask_check=mask_check,
         )
     if prepared is not None:

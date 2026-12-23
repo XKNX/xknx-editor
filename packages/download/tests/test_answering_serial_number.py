@@ -72,7 +72,11 @@ async def _download(
         return None
 
     monkeypatch.setattr(
-        dl, "_connection_manager", lambda *_: SimpleNamespace(open=open_, close=close)
+        dl,
+        "_connection_manager",
+        lambda _xknx, _address, security: SimpleNamespace(
+            open=open_, close=close, active_key=security and security.tool_key
+        ),
     )
     return await dl.download(
         cast(XKNX, object()),
@@ -148,6 +152,7 @@ async def test_a_new_device_reports_the_one_read_in_programming_mode(
 # Another device than the project's
 
 _STORED = bytes.fromhex("00FA0A0B0C0D")
+_KEY = bytes(range(16))
 
 
 class _User:
@@ -168,7 +173,7 @@ async def test_another_device_is_only_loaded_after_a_yes(
     monkeypatch: pytest.MonkeyPatch, answer: bool, secured: bool
 ) -> None:
     device, user = _Device(), _User(answer)
-    security = DeviceSecurity(IndividualAddress("1.1.5"), bytes(range(16)))
+    security = DeviceSecurity(IndividualAddress("1.1.5"), _KEY)
     with pytest.raises(
         SerialNumberTakenOver if answer else SerialNumberDeclined
     ) as error:
@@ -185,8 +190,8 @@ async def test_another_device_is_only_loaded_after_a_yes(
     if isinstance(error.value, SerialNumberTakenOver):
         assert error.value.serial_number == _SERIAL
         assert error.value.has_address
-        # Reached with the project's key, it is the device that holds it.
-        assert error.value.same_device is secured
+        # The key it was reached with tells whose it is.
+        assert error.value.key == (_KEY if secured else None)
 
 
 async def test_another_device_stops_the_download_without_anyone_to_ask(

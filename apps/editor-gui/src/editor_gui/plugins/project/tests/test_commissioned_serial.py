@@ -93,10 +93,10 @@ def test_a_taken_over_serial_number_queues_the_download_again(at_address: bool) 
 
     serial = bytes.fromhex("00FAD6B25D85")
     plugin: Any = OperationsService.__new__(OperationsService)
-    again: list[tuple[object, bytes, dict[str, bool]]] = []
+    again: list[tuple[object, bytes, dict[str, object]]] = []
     done: Future[Any] = Future()
     done.set_exception(
-        SerialNumberTakenOver(serial, has_address=at_address, same_device=at_address)
+        SerialNumberTakenOver(serial, has_address=at_address, key=b"key")
     )
     device = SimpleNamespace(
         app=None, node_id=7, individual_address="1.0.58", name="IP-Interface"
@@ -142,7 +142,7 @@ def test_a_taken_over_serial_number_queues_the_download_again(at_address: bool) 
     )
     assert plugin._start_queued(item) is done
     item.finish_download(done)
-    how = {"has_address": at_address, "same_device": at_address}
+    how = {"has_address": at_address, "key": b"key"}
     assert again == [(item, serial, how)]
     assert item.message is not None and "00FA:D6B25D85" in item.message
 

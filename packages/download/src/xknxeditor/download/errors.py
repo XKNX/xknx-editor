@@ -301,22 +301,22 @@ class SerialNumberTakenOver(DownloadError):
     """The user took over the serial number of the device found: the download starts again with
     it (and its device certificate).
 
-    ``has_address``: the device answered at the address of the project's device. ``same_device``:
-    it did so with a key the project has for that device, so it holds the key."""
+    ``has_address``: the device answered at the address of the project's device; ``key`` is the
+    one it did so with over a secured connection."""
 
     def __init__(
         self,
         serial_number: bytes,
         *,
         has_address: bool = False,
-        same_device: bool = False,
+        key: bytes | None = None,
     ) -> None:
         super().__init__(
             f"The serial number {serial_number.hex().upper()} of the device was taken over."
         )
         self.serial_number = serial_number
         self.has_address = has_address
-        self.same_device = same_device
+        self.key = key
 
 
 class InterfaceNotConfirming(DownloadError):

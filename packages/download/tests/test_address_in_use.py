@@ -197,6 +197,38 @@ def _other_key(bus: _Bus, telegram: Telegram) -> None:
         )
 
 
+@pytest.mark.parametrize("answer", [False, True])
+async def test_a_secured_replacement_in_programming_mode_is_asked_about_first(
+    monkeypatch: pytest.MonkeyPatch, answer: bool
+) -> None:
+    """Nobody is at the address, and the download is not told to go by serial number."""
+    found, stored = bytes.fromhex("00FA12345678"), bytes.fromhex("00FA0A0B0C0D")
+    asked: list[tuple[bytes, bytes]] = []
+
+    async def confirm(*numbers: bytes) -> bool:
+        asked.append(numbers)  # type: ignore[arg-type]
+        return answer
+
+    async def read(*_: object, **__: object) -> bytes:
+        return found
+
+    monkeypatch.setattr(commissioning, "_plain_serial_number", read)
+    with pytest.raises(SerialNumberTakenOver if answer else SerialNumberDeclined):
+        await _download(
+            _Bus(),
+            secured=True,
+            project_serial_number=stored,
+            confirm_serial_number=confirm,
+        )
+    assert asked == [(found, stored)]
+    # In the clear the button alone says which device is meant.
+    with pytest.raises(_AddressWritten):
+        await _download(
+            _Bus(), project_serial_number=stored, confirm_serial_number=confirm
+        )
+    assert len(asked) == 1
+
+
 async def test_a_device_with_another_key_keeps_its_address() -> None:
     with pytest.raises(AddressUsedByOtherDevice, match="none of the known keys") as e:
         await _download(_Bus(_other_key), secured=True)
@@ -267,7 +299,7 @@ async def test_a_replacement_with_a_key_of_its_own_can_be_taken_over(
         assert error.value.serial_number == found
         assert error.value.has_address
         # The project's key did not open it.
-        assert not error.value.same_device
+        assert error.value.key is None
 
 
 async def test_the_projects_own_device_with_another_key_is_not_asked_about() -> None:

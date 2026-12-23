@@ -220,8 +220,10 @@ async def test_answer_serial_number_question(tmp_path: Path) -> None:
             "found": "00FAD6B25D85",
             "stored": "00FAE70AA822",
             "at_address": False,
-            "other_device": None,
         }
+        item.serial_number_owner_known = True
+        entry = (await _data(client, "connection_operations"))["active"][0]
+        assert entry["awaiting_serial_number_answer"]["other_device"] is None
         item.serial_number_at_address = True
         item.serial_number_owner = "1.1.6 Actuator"
         entry = (await _data(client, "connection_operations"))["active"][0]

@@ -10,8 +10,9 @@ from typing import Any, cast
 import pytest
 from xknx import XKNX
 from xknx.exceptions import ManagementConnectionError
-from xknx.telegram import apci
+from xknx.telegram import GroupAddress, Telegram, apci
 from xknx.telegram.address import IndividualAddress, IndividualAddressableType
+from xknx.telegram.tpci import TDataBroadcast
 
 import xknxeditor.download.commissioning as commissioning
 from xknxeditor.download.errors import (
@@ -254,43 +255,145 @@ async def test_the_serial_number_only_without_a_device_in_programming_mode() -> 
     )
 
 
+async def test_a_known_serial_number_is_used_without_looking() -> None:
+    async def look() -> list[IndividualAddress]:
+        raise AssertionError("not looked for")
+
+    assert (
+        await _unless(
+            _STORED,
+            cast("Any", object()),
+            in_programming_mode=look,
+            read_serial_number=_no_serial_number,
+            known=True,
+        )
+        == _STORED
+    )
+
+
+_SHARED = b"\xff" * 6
+
+
 @pytest.mark.parametrize(
-    ("devices", "found", "asked"),
+    ("devices", "found", "told", "asked"),
     [
-        ([], None, False),
-        # It is the device itself, one that tells nothing, or not clear which one is meant.
-        (["15.15.255"], _STORED, False),
-        (["15.15.255"], None, False),
-        (["15.15.255", "1.1.9"], _FOUND, False),
-        (["15.15.255"], _FOUND, True),
+        # By the broadcasts of the installation.
+        (["15.15.255"], _FOUND, [], True),
+        (["15.15.255"], _STORED, [], False),
+        (["15.15.255"], None, [], False),
+        (["15.15.255"], _SHARED, [], False),
+        (["15.15.255", "1.1.9"], _FOUND, [], False),
+        # Only by system broadcast: the backbone is secured, or it has another multicast address.
+        ([], None, [_FOUND], True),
+        ([], None, [_STORED], False),
+        ([], None, [_SHARED], False),
+        ([], None, [_FOUND, _STORED], False),
+        ([], None, [], False),
     ],
 )
-async def test_a_replaced_ip_secure_device_in_programming_mode_is_asked_about(
-    devices: list[str], found: bytes | None, asked: bool
+@pytest.mark.parametrize("answer", [True, False, None])
+async def test_a_replaced_ip_secure_device_is_asked_about(
+    monkeypatch: pytest.MonkeyPatch,
+    devices: list[str],
+    found: bytes | None,
+    told: list[bytes],
+    asked: bool,
+    answer: bool | None,
 ) -> None:
-    """The serial number known to be the device's is used, unless another one waits."""
-
-    async def read_serial_number(_address: IndividualAddress) -> bytes | None:
+    async def read(*_: Any) -> bytes | None:
         return found
 
-    async def confirm(found_serial: bytes, stored: bytes) -> bool:
-        assert (found_serial, stored) == (_FOUND, _STORED)
-        return True
+    async def tell(*_: Any) -> set[bytes]:
+        return set(told)
 
-    call = _unless(
+    async def look(_xknx: Any) -> list[IndividualAddress]:
+        return [IndividualAddress(d) for d in devices]
+
+    async def confirm(*numbers: bytes) -> bool:
+        assert numbers == (_FOUND, _STORED)
+        return bool(answer)
+
+    monkeypatch.setattr(commissioning, "devices_in_programming_mode", look)
+    monkeypatch.setattr(commissioning, "_plain_serial_number", read)
+    monkeypatch.setattr(commissioning, "serial_numbers_in_programming_mode", tell)
+    call = commissioning._ask_about_replaced_ip_device(  # pyright: ignore[reportPrivateUsage]
+        cast("XKNX", object()),
         _STORED,
-        cast("Any", object()),
-        in_programming_mode=_looked_for([IndividualAddress(d) for d in devices]),
-        read_serial_number=read_serial_number,
-        known=True,
-        confirm=confirm,
+        cast("Any", SimpleNamespace(system_broadcast=True)),
+        None if answer is None else confirm,
     )
-    if asked:
-        with pytest.raises(SerialNumberTakenOver) as error:
-            await call
-        assert not error.value.has_address
-    else:
-        assert await call == _STORED
+    if not asked:
+        await call
+        return
+    expected = {
+        True: SerialNumberTakenOver,
+        False: SerialNumberDeclined,
+        None: SerialNumberMismatchError,
+    }[answer]
+    with pytest.raises(expected) as error:
+        await call
+    assert type(error.value) is expected
+
+
+async def test_a_device_of_another_type_is_no_replacement(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    async def descriptor(*_: Any) -> int:
+        return 0x0701
+
+    async def look(_xknx: Any) -> list[IndividualAddress]:
+        return [IndividualAddress("1.1.9")]
+
+    monkeypatch.setattr(commissioning, "_plain_descriptor", descriptor)
+    monkeypatch.setattr(commissioning, "devices_in_programming_mode", look)
+    monkeypatch.setattr(commissioning, "_plain_serial_number", _no_serial_number)
+    await commissioning._ask_about_replaced_ip_device(  # pyright: ignore[reportPrivateUsage]
+        cast("XKNX", object()),
+        _STORED,
+        cast("Any", SimpleNamespace(system_broadcast=True)),
+        None,
+        cast("Any", SimpleNamespace(any_device=False, refuses=lambda d: d == 0x0701)),
+    )
+
+
+async def test_the_serial_numbers_told_in_programming_mode(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import xknxeditor.download.rf_commissioning as rf
+
+    monkeypatch.setattr(rf, "_PROGRAMMING_MODE_POLL_S", 0.05)
+    xknx = XKNX()
+    sent: list[tuple[apci.APCI, bool]] = []
+
+    async def send(_xknx: Any, payload: apci.APCI, system_broadcast: bool) -> None:
+        sent.append((payload, system_broadcast))
+        answers = [
+            (0, 11, b"\x01" + _FOUND),
+            (0, 11, b"\x01" + _FOUND),
+            # Of another question.
+            (0, 11, b"\x02" + _STORED),
+            (0, 12, b"\x01" + _STORED),
+            (11, 11, b"\x01" + _STORED),
+            (0, 11, b"\x01" + _STORED[:4]),
+        ]
+        for object_type, property_id, data in answers:
+            xknx.management.broadcast.process(
+                Telegram(
+                    destination_address=GroupAddress(0),
+                    source_address=IndividualAddress("15.15.255"),
+                    payload=apci.SystemNetworkParameterResponse(
+                        object_type, property_id, data
+                    ),
+                    tpci=TDataBroadcast(),
+                )
+            )
+
+    monkeypatch.setattr(rf, "_send", send)
+    assert await rf.serial_numbers_in_programming_mode(xknx) == {_FOUND}
+    ((read, system_broadcast),) = sent
+    assert system_broadcast
+    # Object type 0 (device), PID 11 in the upper 12 bits, operand 01h.
+    assert read.to_knx()[-5:] == bytes.fromhex("0000 00B0 01")
 
 
 @pytest.mark.parametrize(

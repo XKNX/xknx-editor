@@ -192,6 +192,8 @@ class QueueItem:
     serial_number_asked: tuple[bytes, bytes] | None = None
     serial_number_at_address: bool = False
     serial_number_owner: str | None = None
+    # Looked up: the project can't be read while an import or a save runs.
+    serial_number_owner_known: bool = False
     future: Future[Any] | None = field(default=None, repr=False)
     # The user canceled it; a running operation shows Canceling until it has ended.
     canceled_by_user: bool = False
@@ -398,6 +400,7 @@ class ProgramQueue:
             serial and serial.done(),
             item and item.serial_number_asked,
             item and item.serial_number_owner,
+            item and item.serial_number_owner_known,
             script and script.text,
             script and script.progress,
             item and item.can_force_stop,

@@ -48,6 +48,7 @@ if TYPE_CHECKING:
     from editor_gui.device import Device
     from editor_gui.device_info import DeviceInfo
     from editor_gui.plugins.project.service import ProjectService
+    from xknxeditor.download.errors import SerialNumberTakenOver
     from xknxeditor.download.image import GroupCommunication
     from xknxeditor.download.ip_secure import IpSecureConfig
     from xknxeditor.download.scope import DownloadScope
@@ -687,16 +688,23 @@ class OperationsService:
         info = self._api.project.get_device_info(node_id)
         return serial_from_project(info.serial_number) if info is not None else None
 
-    def serial_owner(self, node_id: int, serial: bytes) -> str | None:
-        """Another project device than ``node_id`` that already has ``serial``, as
-        ``address name``."""
+    def _device_with_serial(self, node_id: int, serial: bytes) -> "Device | None":
+        """Another project device than ``node_id`` that already has ``serial``."""
         for other in self._api.project.devices:
             if (
                 other.node_id != node_id
                 and self.project_serial(other.node_id) == serial
             ):
-                return f"{other.individual_address or '-'} {other.name}".strip()
+                return other
         return None
+
+    def serial_owner(self, node_id: int, serial: bytes) -> str | None:
+        """Another project device than ``node_id`` that already has ``serial``, as
+        ``address name``."""
+        other = self._device_with_serial(node_id, serial)
+        if other is None:
+            return None
+        return f"{other.individual_address or '-'} {other.name}".strip()
 
     def set_serial_number(
         self,
@@ -795,25 +803,47 @@ class OperationsService:
         answer: Future[bool] = Future()
         item.serial_number_asked = (found, stored)
         item.serial_number_at_address = at_address
+        item.serial_number_owner = None
+        item.serial_number_owner_known = False
         item.serial_number_question = answer
-        if self._api.main_thread is not None:
-            # The project is read there, not on the bus thread.
-            self._api.main_thread.submit(functools.partial(self._note_owner, item))
         self._resume_queue()
         try:
             return await asyncio.wrap_future(answer)
         finally:
             item.serial_number_question = None
 
-    def _note_owner(self, item: QueueItem) -> None:
-        """Note which other device of the project has the serial number ``item`` asks about: the
-        addresses of the two are probably swapped."""
+    def _note_owner(self) -> None:
+        """Note which other device of the project has the serial number the running operation asks
+        about: the addresses of the two are probably swapped. On the UI thread, once the project
+        can be read."""
+        item = self.program_queue.current
         if (
-            item.serial_number_asked is not None
-            and item.generation == self._api.project.download_generation
+            item is None
+            or item.serial_number_question is None
+            or item.serial_number_asked is None
+            or item.serial_number_owner_known
+            or item.generation != self._api.project.download_generation
         ):
+            return
+        lock = self._api.project.io_lock
+        if not lock.acquire(blocking=False):
+            return
+        try:
             found, _stored = item.serial_number_asked
             item.serial_number_owner = self.serial_owner(item.node_id, found)
+            item.serial_number_owner_known = True
+        finally:
+            lock.release()
+
+    def _held_by_other(self, item: QueueItem, error: "SerialNumberTakenOver") -> bool:
+        """Whether the device at the address is another secured device of the project, which only
+        takes that one's Tool Key: a download of ``item`` can't reach it, whatever its serial
+        number."""
+        if not error.has_address or error.key is not None:
+            return False
+        other = self._device_with_serial(item.node_id, error.serial_number)
+        keys = self._api.project.device_keys(other) if other is not None else None
+        return keys is not None and keys.loaded_tool_key is not None
 
     def _program_again_with(
         self,
@@ -821,24 +851,29 @@ class OperationsService:
         serial_number: bytes,
         *,
         has_address: bool = False,
-        same_device: bool = False,
+        key: bytes | None = None,
     ) -> None:
         """The serial number of the secured device in programming mode, or of the one at the
         address (``has_address``), was taken over: record it and queue the download again, which
         then asks for that device's certificate unless the project has it or the device was
-        reached with the project's key (``same_device``)."""
+        reached with the Tool Key of the project's device (``key``)."""
         if item.generation != self._api.project.download_generation:
             return
         device = self._api.project.find_device_by_node_id(item.node_id)
         if device is None or not self._matches_download_target(item, device):
             return
+        keys = self._api.project.device_keys(device) if key is not None else None
         self.set_serial_number(
             device,
             serial_number,
             taken_over=True,
             has_address=has_address,
-            same_device=same_device,
+            # Reached with the loaded key it holds that one. Any other loaded key belongs to the
+            # device with the number before.
+            same_device=keys is not None and keys.loaded_tool_key == key,
         )
+        if keys is not None and keys.tool_key == key:
+            self._api.project.set_tool_key_loaded(device)
         self.program_queue.enqueue(
             QueueItem(
                 node_id=item.node_id,
@@ -1267,15 +1302,20 @@ class OperationsService:
 
             error = None if f.cancelled() else f.exception()
             if isinstance(error, SerialNumberTakenOver):
-                item.message = S.SERIAL_NUMBER_TAKEN_OVER.format(
-                    serial=serial_text(error.serial_number)
-                )
-                self._program_again_with(
-                    item,
-                    error.serial_number,
-                    has_address=error.has_address,
-                    same_device=error.same_device,
-                )
+                if self._held_by_other(item, error):
+                    item.message = S.SERIAL_NUMBER_ALREADY_USED.format(
+                        device=self.serial_owner(item.node_id, error.serial_number)
+                    )
+                else:
+                    item.message = S.SERIAL_NUMBER_TAKEN_OVER.format(
+                        serial=serial_text(error.serial_number)
+                    )
+                    self._program_again_with(
+                        item,
+                        error.serial_number,
+                        has_address=error.has_address,
+                        key=error.key,
+                    )
             if isinstance(error, PartialDownloadError):
                 self._record_interrupted(
                     item,
@@ -1323,6 +1363,7 @@ class OperationsService:
 
     def tick(self) -> None:
         self.program_queue.tick()
+        self._note_owner()
         # A bus operation the queue had no entry for (a recovery, a scan …) goes to its history
         # once it has ended.
         for ended in self._api.connection.take_ended_operations():
