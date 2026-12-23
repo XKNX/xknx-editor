@@ -1633,6 +1633,21 @@ msgstr[0] "Экспортирован {count} групповой адрес"
 msgstr[1] "Экспортированы {count} групповых адреса"
 msgstr[2] "Экспортировано {count} групповых адресов"
 
+msgid "Some characters became question marks, as the CSV file (Windows-1252) cannot hold them. Affected: {items}. Export as XML to keep them."
+msgstr "Некоторые символы заменены вопросительными знаками, так как файл CSV (Windows-1252) не может их содержать. Затронуто: {items}. При экспорте в XML они сохраняются."
+
+msgid "{count} group address"
+msgid_plural "{count} group addresses"
+msgstr[0] "{count} групповой адрес"
+msgstr[1] "{count} групповых адреса"
+msgstr[2] "{count} групповых адресов"
+
+msgid "{count} group"
+msgid_plural "{count} groups"
+msgstr[0] "{count} группа"
+msgstr[1] "{count} группы"
+msgstr[2] "{count} групп"
+
 msgid "The original file had {count} installation. It was combined into one."
 msgid_plural "The original file had {count} installations. They were combined into one."
 msgstr[0] "В исходном файле была {count} инсталляция. Она объединена в одну."

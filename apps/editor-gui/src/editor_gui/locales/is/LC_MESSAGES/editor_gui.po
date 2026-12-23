@@ -1702,6 +1702,19 @@ msgid_plural "Exported {count} group addresses"
 msgstr[0] "{count} hópvistfang flutt út"
 msgstr[1] "{count} hópvistföng flutt út"
 
+msgid "Some characters became question marks, as the CSV file (Windows-1252) cannot hold them. Affected: {items}. Export as XML to keep them."
+msgstr "Sumir stafir urðu að spurningarmerkjum þar sem CSV-skráin (Windows-1252) getur ekki geymt þá. Á við um: {items}. Þeir haldast ef flutt er út sem XML."
+
+msgid "{count} group address"
+msgid_plural "{count} group addresses"
+msgstr[0] "{count} hópvistfang"
+msgstr[1] "{count} hópvistföng"
+
+msgid "{count} group"
+msgid_plural "{count} groups"
+msgstr[0] "{count} hópur"
+msgstr[1] "{count} hópar"
+
 msgid "The original file had {count} installation. It was combined into one."
 msgid_plural "The original file had {count} installations. They were combined into one."
 msgstr[0] "Upprunalega skráin hafði {count} uppsetningu. Hún var sameinuð í eina."

@@ -768,6 +768,21 @@ class MenuStrings:
         )
 
     @property
+    def GA_EXPORT_LOSSY(self) -> str:
+        # {items}: GA_EXPORT_LOSSY_ADDRESSES and/or GA_EXPORT_LOSSY_GROUPS.
+        return _(
+            "Some characters became question marks, as the CSV file (Windows-1252) cannot hold "
+            "them. Affected: {items}. Export as XML to keep them."
+        )
+
+    def GA_EXPORT_LOSSY_ADDRESSES(self, count: int) -> str:
+        return _.plural("{count} group address", "{count} group addresses", count)
+
+    def GA_EXPORT_LOSSY_GROUPS(self, count: int) -> str:
+        # Main and middle groups.
+        return _.plural("{count} group", "{count} groups", count)
+
+    @property
     def GA_EXPORT_OPTIONS_TITLE(self) -> str:
         return _("Export Group Addresses")
 

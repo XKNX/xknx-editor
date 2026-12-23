@@ -53,69 +53,80 @@ def parse_timestamp(text: str) -> int:
     return datetime_to_ticks(moment) + int(fraction)
 
 
+_HEAD = f'<?xml version="1.0" encoding="utf-8"?>\n<CommunicationLog xmlns="{NAMESPACE}"'
+
+
 def export_xml(records: Iterable[MonitorRecord]) -> bytes:
     """The records as a CommunicationLog document."""
-    ET.register_namespace("", NAMESPACE)
-    root = ET.Element(f"{{{NAMESPACE}}}CommunicationLog")
-    for record in records:
-        element = _element(record)
-        if element is not None:
-            root.append(element)
-    ET.indent(root, "  ")
-    body = ET.tostring(root, encoding="unicode", short_empty_elements=True)
-    return ('<?xml version="1.0" encoding="utf-8"?>\n' + body + "\n").encode("utf-8")
+    return b"".join(document([b"".join(map(export_row, records))]))
 
 
-def _element(record: MonitorRecord) -> ET.Element | None:
-    def make(tag: str) -> ET.Element:
-        element = ET.Element(f"{{{NAMESPACE}}}{tag}")
-        element.set("Timestamp", format_timestamp(record.ticks))
-        return element
+def document(rows: Iterable[bytes]) -> list[bytes]:
+    """The parts of a CommunicationLog document around ``rows`` (from :func:`export_row`, one or
+    more in each item)."""
+    content = [row for row in rows if row]
+    if not content:
+        return [f"{_HEAD} />\n".encode()]
+    return [f"{_HEAD}>\n".encode(), *content, b"</CommunicationLog>\n"]
 
+
+def export_row(record: MonitorRecord) -> bytes:
+    """The line of ``record`` in a CommunicationLog document; empty for a telegram without a
+    frame."""
     kind = record.kind
+    name = ("ConnectionName", record.connection_name)
     if kind is RecordKind.TELEGRAM:
         if not record.raw:
-            return None
-        element = make("Telegram")
-        if record.connection_name:
-            element.set("ConnectionName", record.connection_name)
-        service = MESSAGE_CODE_NAMES.get(record.raw[0])
-        if service:
-            element.set("Service", service)
-        element.set("FrameFormat", "CommonEmi")
-        element.set("RawData", record.raw.hex().upper())
-        return element
+            return b""
+        return _row(
+            record,
+            "Telegram",
+            name,
+            ("Service", MESSAGE_CODE_NAMES.get(record.raw[0]) or ""),
+            ("FrameFormat", "CommonEmi"),
+            ("RawData", record.raw.hex().upper()),
+        )
     if kind is RecordKind.START:
-        element = make("RecordStart")
-        if record.connection_name:
-            element.set("ConnectionName", record.connection_name)
-        element.set("Mode", record.mode.value)
-        for name, value in (
+        return _row(
+            record,
+            "RecordStart",
+            name,
+            ("Mode", record.mode.value),
             ("Host", record.host),
             ("ConnectionOptions", record.connection_options),
             ("ConnectorType", record.connector_type),
             ("MediumType", record.medium_type),
-        ):
-            if value:
-                element.set(name, value)
-        return element
-    if kind is RecordKind.STOP:
-        element = make("RecordStop")
-        if record.connection_name:
-            element.set("ConnectionName", record.connection_name)
-        return element
-    if kind in (RecordKind.CONNECTION_ESTABLISHED, RecordKind.CONNECTION_LOST):
-        element = make("Connection")
-        if record.connection_name:
-            element.set("ConnectionName", record.connection_name)
-        element.set(
-            "State",
-            "Established" if kind is RecordKind.CONNECTION_ESTABLISHED else "Lost",
         )
-        return element
-    element = make("Comment")
-    element.text = record.text
-    return element
+    if kind is RecordKind.STOP:
+        return _row(record, "RecordStop", name)
+    if kind is RecordKind.COMMENT:
+        return _row(record, "Comment", text=record.text)
+    established = kind is RecordKind.CONNECTION_ESTABLISHED
+    return _row(
+        record, "Connection", name, ("State", "Established" if established else "Lost")
+    )
+
+
+def _row(
+    record: MonitorRecord, tag: str, *attributes: tuple[str, str], text: str = ""
+) -> bytes:
+    """One element with the attributes that have a value."""
+    values = "".join(
+        [f' {name}="{_escape_attribute(value)}"' for name, value in attributes if value]
+    )
+    end = f">{_escape(text)}</{tag}>" if text else " />"
+    return (
+        f'  <{tag} Timestamp="{format_timestamp(record.ticks)}"{values}{end}\n'.encode()
+    )
+
+
+def _escape(text: str) -> str:
+    return text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+
+
+def _escape_attribute(text: str) -> str:
+    text = _escape(text).replace('"', "&quot;")
+    return text.replace("\r", "&#13;").replace("\n", "&#10;").replace("\t", "&#09;")
 
 
 @dataclass(frozen=True, slots=True)

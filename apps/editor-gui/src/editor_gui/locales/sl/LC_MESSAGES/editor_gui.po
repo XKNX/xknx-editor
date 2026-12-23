@@ -1708,6 +1708,23 @@ msgstr[1] "Izvožena {count} skupinska naslova"
 msgstr[2] "Izvoženi {count} skupinski naslovi"
 msgstr[3] "Izvoženih {count} skupinskih naslovov"
 
+msgid "Some characters became question marks, as the CSV file (Windows-1252) cannot hold them. Affected: {items}. Export as XML to keep them."
+msgstr "Nekateri znaki so postali vprašaji, ker jih datoteka CSV (Windows-1252) ne more vsebovati. Zadeva: {items}. Pri izvozu v XML se ohranijo."
+
+msgid "{count} group address"
+msgid_plural "{count} group addresses"
+msgstr[0] "{count} skupinski naslov"
+msgstr[1] "{count} skupinska naslova"
+msgstr[2] "{count} skupinski naslovi"
+msgstr[3] "{count} skupinskih naslovov"
+
+msgid "{count} group"
+msgid_plural "{count} groups"
+msgstr[0] "{count} skupina"
+msgstr[1] "{count} skupini"
+msgstr[2] "{count} skupine"
+msgstr[3] "{count} skupin"
+
 msgid "The original file had {count} installation. It was combined into one."
 msgid_plural "The original file had {count} installations. They were combined into one."
 msgstr[0] "Izvirna datoteka je vsebovala {count} inštalacijo. Združena je bila v eno."

@@ -138,6 +138,7 @@ from editor_gui.plugins.project.local_copy import Choice, LocalCopyConflict
 from editor_gui.plugins.project.operations_service import OperationsService
 from editor_gui.plugins.project.plugin_export import binary_data_for_export
 from editor_gui.plugins.project.program_queue import operations_pending
+from editor_gui.plugins.project.schema_products import devices_of_manufacturers
 from editor_gui.plugins.project.space_text import space_type_name
 from editor_gui.plugins.project.strings import S as PROJECT_S
 from editor_gui.plugins.project.ui.program_queue import operation_status
@@ -255,7 +256,7 @@ from xknxeditor.proj import (
 )
 from xknxeditor.proj.core import import_notes, project_store
 from xknxeditor.proj.core.addressing import GroupAddressStyle
-from xknxeditor.proj.core.ga_export import CSV_LAYOUTS, CSV_SEPARATORS
+from xknxeditor.proj.core.ga_export import CSV_LAYOUTS, CSV_SEPARATORS, GaCsvExport
 from xknxeditor.proj.core.import_notes import ImportLoss
 from xknxeditor.proj.core.product_data import stored_members
 from xknxeditor.proj.core.product_prune import (
@@ -272,7 +273,7 @@ from xknxeditor.proj.core.project_store_serialize import (
     write_project_store,
 )
 from xknxeditor.proj.db import frame_db_profiler, make_engine, url_for
-from xknxeditor.proj.models import Device, Installation, Project
+from xknxeditor.proj.models import Installation, Project
 
 if _collecting:
     gc.enable()
@@ -2066,19 +2067,32 @@ class KnxGuiApp:
         options = self._ga_export_options
         try:
             if options.get("format") == "csv":
-                count = self._project_service.export_ga_csv(
+                written = self._project_service.export_ga_csv(
                     Path(dest),
                     layout=str(options["csv_layout"]),
                     separator=CSV_SEPARATORS[str(options["csv_separator"])],
                     header=bool(options["csv_header"]),
                 )
             else:
-                count = self._project_service.export_ga_export(Path(dest))
+                written = GaCsvExport(
+                    self._project_service.export_ga_export(Path(dest))
+                )
         except Exception as e:  # surfaced as an error toast via the log
             self._log.error("ga export failed", dest=dest, error=str(e))
             return
         self._last_export_path = dest
+        count = written.addresses
         self._flash_toast(S.GA_EXPORT_OK(count).format(count=count))
+        lossy = [
+            text(number).format(count=number)
+            for text, number in (
+                (S.GA_EXPORT_LOSSY_ADDRESSES, written.lossy_addresses),
+                (S.GA_EXPORT_LOSSY_GROUPS, written.lossy_groups),
+            )
+            if number
+        ]
+        if lossy:
+            self._warn_toast(S.GA_EXPORT_LOSSY.format(items=", ".join(lossy)))
 
     def _begin_export_sign_prompt(self, dest: str) -> None:
         """Ask about MyKnx certificate signing before running the export to ``dest``."""
@@ -6339,28 +6353,10 @@ class KnxGuiApp:
             self._focus_after_dialog = []
 
     def _schema_incompat_devices(self, folders: list[str]) -> list[tuple[int, str]]:
-        """(node_id, label) of project devices whose product/program is one of ``folders``.
-
-        Reads the model directly (once, when the window opens — not per frame) so the manufacturer
-        ref ids are exact, which the GUI device view does not expose."""
+        """(node_id, label) of the devices with product data in ``folders``, read once when the
+        window opens, not per frame."""
         source = self._project_service.working_path
-        if source is None:
-            return []
-        prefixes = tuple(f"{f}_" for f in folders)
-        rows: list[tuple[int, str]] = []
-        engine = make_engine(url_for(Path(source)))
-        with Session(engine) as session:
-            for d in session.query(Device).all():
-                refs = (d.product_ref_id or "", d.hardware2program_ref_id or "")
-                if not any(r.startswith(prefixes) for r in refs):
-                    continue
-                device_name = d.name or d.product_name or d.product_ref_id
-                parts = [p for p in (d.manufacturer_name, device_name) if p]
-                label = " - ".join(parts)
-                if d.product_name and d.product_name != device_name:
-                    label = f"{label} ({d.product_name})"
-                rows.append((d.id, label))
-        return rows
+        return devices_of_manufacturers(source, folders) if source is not None else []
 
     def _render_projectstore_confirm_modal(self) -> None:
         """Ask whether to overwrite an existing store folder or add a separate, renamed copy."""

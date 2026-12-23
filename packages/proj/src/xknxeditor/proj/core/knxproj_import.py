@@ -618,8 +618,8 @@ class _RawExtras:
         # stripped Function id -> non-displayed Function attributes (Implements, Number,
         # DefaultGroupRange, Context).
         self.function_extra: dict[str, dict[str, str]] = {}
-        # stripped Function id -> {GroupAddressRef @RefId -> {Name, Context}} (xknxproject drops both).
-        self.function_ga_refs: dict[str, dict[str, dict[str, str]]] = {}
+        # GroupAddressRef @Id of a Function -> its @Context (xknxproject drops it).
+        self.function_ga_context: dict[str, str] = {}
         # Installation <Trades> tree (Gewerke), captured verbatim.
         self.trades: list[_TradeEntry] = []
         # @Id of an Area, Line, Segment, DeviceInstance, Space or Function -> its @CompletionStatus
@@ -1182,7 +1182,8 @@ _SPACE_ELEMENTS = frozenset({"Space", "BuildingPart"})
 
 def _read_locations_extras(root: ET.Element, extras: _RawExtras) -> None:
     """Read the descriptive metadata xknxproject drops from the Locations tree: each ``Space``
-    ``@Comment`` (keyed by ``@Id``) and each ``Function`` ``@Comment``/``@Description``.
+    ``@Comment`` (keyed by ``@Id``) and each ``Function`` ``@Comment``/``@Description``, with
+    the ``@Context`` of its group addresses.
 
     Space metadata keys by the raw ``@Id`` because xknxproject exposes ``XMLSpace.identifier``
     verbatim. Function metadata must key by the *stripped* identifier: xknxproject derives
@@ -1214,18 +1215,15 @@ def _read_locations_extras(root: ET.Element, extras: _RawExtras) -> None:
             }
             if scalars:
                 extras.function_extra[key] = scalars
-            refs = {
-                rid: {
-                    "Name": gar.get("Name") or "",
-                    "Context": gar.get("Context") or "",
-                }
-                for gar in elem.iter()
-                if _localname(gar.tag) == "GroupAddressRef"
-                and (rid := gar.get("RefId"))
-                if (gar.get("Name") or gar.get("Context"))
-            }
-            if refs:
-                extras.function_ga_refs[key] = refs
+            # By the reference's own @Id, which xknxproject keeps as it is: a function can refer
+            # to the same group address more than once.
+            extras.function_ga_context.update(
+                (ref_id, context)
+                for ref in elem.iter()
+                if _localname(ref.tag) == "GroupAddressRef"
+                and (ref_id := ref.get("Id"))
+                and (context := ref.get("Context"))
+            )
 
 
 _STATUS_ELEMENTS = _SPACE_ELEMENTS | {
@@ -2329,7 +2327,6 @@ def _build_spaces(
             continue  # function references a space that was not present
         comment, description = state.extras.function_meta.get(func.identifier, ("", ""))
         extra = state.extras.function_extra.get(func.identifier, {})
-        ga_refs = state.extras.function_ga_refs.get(func.identifier, {})
         function = Function(
             source_id=getattr(func, "identifier", "") or "",
             puid=getattr(func, "project_uid", None),
@@ -2348,15 +2345,15 @@ def _build_spaces(
         for ref in func.group_addresses:
             ga = state.group_addresses.get(ref.ref_id)
             if ga is not None:
-                meta = ga_refs.get(ref.ref_id, {})
+                ref_id = getattr(ref, "identifier", "") or ""
                 function.group_addresses.append(
                     FunctionGroupAddress(
-                        source_id=getattr(ref, "identifier", "") or "",
+                        source_id=ref_id,
                         puid=getattr(ref, "project_uid", None),
                         group_address=ga,
                         role=ref.role,
-                        name=meta.get("Name", ""),
-                        context=meta.get("Context", ""),
+                        name=getattr(ref, "name", "") or "",
+                        context=state.extras.function_ga_context.get(ref_id, ""),
                     )
                 )
         space.functions.append(function)

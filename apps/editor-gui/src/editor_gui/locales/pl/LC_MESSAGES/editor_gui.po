@@ -1633,6 +1633,21 @@ msgstr[0] "Wyeksportowano {count} adres grupowy"
 msgstr[1] "Wyeksportowano {count} adresy grupowe"
 msgstr[2] "Wyeksportowano {count} adresów grupowych"
 
+msgid "Some characters became question marks, as the CSV file (Windows-1252) cannot hold them. Affected: {items}. Export as XML to keep them."
+msgstr "Niektóre znaki zostały zastąpione znakami zapytania, ponieważ plik CSV (Windows-1252) nie może ich zawierać. Dotyczy: {items}. Eksport do XML je zachowuje."
+
+msgid "{count} group address"
+msgid_plural "{count} group addresses"
+msgstr[0] "{count} adres grupowy"
+msgstr[1] "{count} adresy grupowe"
+msgstr[2] "{count} adresów grupowych"
+
+msgid "{count} group"
+msgid_plural "{count} groups"
+msgstr[0] "{count} grupa"
+msgstr[1] "{count} grupy"
+msgstr[2] "{count} grup"
+
 msgid "The original file had {count} installation. It was combined into one."
 msgid_plural "The original file had {count} installations. They were combined into one."
 msgstr[0] "Oryginalny plik zawierał {count} instalację. Została połączona w jedną."
