@@ -5699,8 +5699,8 @@ msgstr "Die Änderung wurde nicht gespeichert: Die Projektdatei {path} konnte ni
 msgid "The project file {path} is write-protected, so changes cannot be saved. To edit the project, save it somewhere else with {save_as}."
 msgstr "Die Projektdatei {path} ist schreibgeschützt, Änderungen können deshalb nicht gespeichert werden. Um das Projekt zu bearbeiten, speichern Sie es mit {save_as} an einem anderen Ort."
 
-msgid "The reset was sent, but the device did not confirm it. Some devices restart without confirming a reset, so check the device."
-msgstr "Der Reset wurde gesendet, aber das Gerät hat ihn nicht bestätigt. Manche Geräte starten neu, ohne einen Reset zu bestätigen. Prüfen Sie deshalb das Gerät."
+msgid "The reset was sent, but the device did not confirm it. Some devices ignore this command, others restart without confirming it, so check the device."
+msgstr "Der Reset wurde gesendet, aber das Gerät hat ihn nicht bestätigt. Manche Geräte ignorieren diesen Befehl, andere starten neu, ohne ihn zu bestätigen. Prüfen Sie deshalb das Gerät."
 
 msgid "The device refused the reset (error code {code})."
 msgstr "Das Gerät hat den Reset abgelehnt (Fehlercode {code})."

@@ -1179,8 +1179,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         progress, so a progress-capable client can show a bar. Returns {status, node_id, scope}: the
         scope that ran (for PARTIAL the one it resolved to). ``status`` is "programmed", or
         "not_confirmed" for an UNLOAD or UNLOAD_ALL whose reset the device did not confirm (some
-        devices restart without confirming), also because ``timeout`` or the user ended the wait
-        for its answer: check the device, e.g. with connection_read_device_info."""
+        devices ignore it, others restart without confirming), also because ``timeout`` or the user
+        ended the wait for its answer: check the device, e.g. with connection_read_device_info."""
 
         def read_capabilities(device: Device) -> PluginCapabilities | None:
             return ctx.run_locked(lambda: ctx.api.project.plugin_capabilities(device))
@@ -1538,12 +1538,12 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         confirmed the reset; ``process_time`` is then how many seconds it needs until it can be
         reached again (0: it named none). "not_confirmed": the reset was sent, but the device did
         not confirm it, also because ``timeout`` ended the wait for its answer, so it may have
-        been reset or not (some devices restart without confirming; ``process_time`` is null). The
-        next operation on the device waits for its process time (5 s when it named none, 60 s at
-        most), which counts toward that operation's ``timeout``. After "not_confirmed"
-        check the device, e.g. with connection_read_device_info; what it may have lost counts as
-        not loaded then too. A device that refuses the reset gives an error with the reason; it
-        was not reset, and nothing counts as lost."""
+        been reset or not (some devices ignore it, others restart without confirming;
+        ``process_time`` is null). The next operation on the device waits for its process time (5 s
+        when it named none, 60 s at most), which counts toward that operation's ``timeout``. After
+        "not_confirmed" check the device, e.g. with connection_read_device_info; what it may have
+        lost counts as not loaded then too. A device that refuses the reset gives an error with the
+        reason; it was not reset, and nothing counts as lost."""
         _ensure_connected()
         device = _device(node_id, device_address)
         if not device.individual_address:

@@ -5616,8 +5616,8 @@ msgstr "Zmiana nie została zapisana: nie można zapisać pliku projektu {path}.
 msgid "The project file {path} is write-protected, so changes cannot be saved. To edit the project, save it somewhere else with {save_as}."
 msgstr "Plik projektu {path} jest chroniony przed zapisem, więc zmian nie można zapisać. Aby edytować projekt, zapisz go w innym miejscu za pomocą {save_as}."
 
-msgid "The reset was sent, but the device did not confirm it. Some devices restart without confirming a reset, so check the device."
-msgstr "Reset został wysłany, ale urządzenie go nie potwierdziło. Niektóre urządzenia uruchamiają się ponownie bez potwierdzenia resetu, dlatego sprawdź urządzenie."
+msgid "The reset was sent, but the device did not confirm it. Some devices ignore this command, others restart without confirming it, so check the device."
+msgstr "Reset został wysłany, ale urządzenie go nie potwierdziło. Niektóre urządzenia ignorują to polecenie, inne uruchamiają się ponownie bez potwierdzenia, dlatego sprawdź urządzenie."
 
 msgid "The device refused the reset (error code {code})."
 msgstr "Urządzenie odrzuciło reset (kod błędu {code})."

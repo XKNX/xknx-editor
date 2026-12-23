@@ -5621,8 +5621,8 @@ msgstr "El cambio no se ha guardado: no se ha podido escribir en el archivo del 
 msgid "The project file {path} is write-protected, so changes cannot be saved. To edit the project, save it somewhere else with {save_as}."
 msgstr "El archivo del proyecto {path} está protegido contra escritura, por lo que no se pueden guardar cambios. Para editar el proyecto, guárdelo en otro lugar con {save_as}."
 
-msgid "The reset was sent, but the device did not confirm it. Some devices restart without confirming a reset, so check the device."
-msgstr "El restablecimiento se envió, pero el dispositivo no lo confirmó. Algunos dispositivos se reinician sin confirmarlo, así que compruebe el dispositivo."
+msgid "The reset was sent, but the device did not confirm it. Some devices ignore this command, others restart without confirming it, so check the device."
+msgstr "El restablecimiento se envió, pero el dispositivo no lo confirmó. Algunos dispositivos ignoran este comando y otros se reinician sin confirmarlo, así que compruebe el dispositivo."
 
 msgid "The device refused the reset (error code {code})."
 msgstr "El dispositivo rechazó el restablecimiento (código de error {code})."

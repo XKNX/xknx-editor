@@ -4710,8 +4710,8 @@ class ProjectStrings:
     @property
     def RESET_NOT_CONFIRMED(self) -> str:
         return _(
-            "The reset was sent, but the device did not confirm it. Some devices restart "
-            "without confirming a reset, so check the device."
+            "The reset was sent, but the device did not confirm it. Some devices ignore "
+            "this command, others restart without confirming it, so check the device."
         )
 
     @property

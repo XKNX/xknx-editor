@@ -5587,8 +5587,8 @@ msgstr "Breytingin var ekki vistuð: ekki tókst að skrifa í verkefnisskrána 
 msgid "The project file {path} is write-protected, so changes cannot be saved. To edit the project, save it somewhere else with {save_as}."
 msgstr "Verkefnisskráin {path} er ritvarin og því er ekki hægt að vista breytingar. Til að breyta verkefninu skaltu vista það annars staðar með {save_as}."
 
-msgid "The reset was sent, but the device did not confirm it. Some devices restart without confirming a reset, so check the device."
-msgstr "Endurstillingin var send en tækið staðfesti hana ekki. Sum tæki endurræsa sig án þess að staðfesta endurstillingu, athugaðu því tækið."
+msgid "The reset was sent, but the device did not confirm it. Some devices ignore this command, others restart without confirming it, so check the device."
+msgstr "Endurstillingin var send en tækið staðfesti hana ekki. Sum tæki hunsa þessa skipun, önnur endurræsa sig án þess að staðfesta hana. Athugaðu því tækið."
 
 msgid "The device refused the reset (error code {code})."
 msgstr "Tækið hafnaði endurstillingunni (villukóði {code})."
