@@ -1193,6 +1193,8 @@ class ProjectService(
         # What became of the local copy of the project closed last; None without one.
         self.last_write_back: WriteBack | None = None
         self._app_cache: dict[str, Application] = {}
+        # Whether a download of the application writes a filter table, by its id.
+        self._filter_table_writers: dict[str, bool] = {}
         # missing_program_refs() of a revision: it is polled every frame, and every device without
         # an application would otherwise be looked up in the catalog (and logged) again each time.
         self._missing_refs: tuple[int, list[str]] | None = None
@@ -2305,6 +2307,7 @@ class ProjectService(
                     )
                 self._import_product_data()
                 self._sync_product_data()
+                self._note_loaded_filter_tables()
                 self._log.info(
                     "project opened",
                     path=str(path),
@@ -2503,6 +2506,7 @@ class ProjectService(
                 Path(tmp).unlink(missing_ok=True)
             # The new project is protected with the archive's password, else the one given for it.
             self.open(dest, project_password or password, placed=True)
+            self._note_loaded_filter_tables(imported=True)
         self._log.info("project imported", source=str(source), path=str(dest))
 
     @staticmethod
@@ -2691,6 +2695,7 @@ class ProjectService(
         self._dynui_used = {}
         self._dynui_idle = {}
         self._app_cache.clear()
+        self._filter_table_writers.clear()
         self._missing_refs = None
         self._snapshots = None
         self._new_snapshots.clear()

@@ -63,6 +63,24 @@ def test_mcp_gets_the_missing_certificate_message_without_a_dialog(
     ask.assert_not_called()
 
 
+def test_the_filter_table_recorded_is_the_one_written() -> None:
+    """A link made while the coupler is loaded is not in the table it got."""
+    service, project, connection = _setup()
+    written = SimpleNamespace(filter_table=b"written")
+    project.group_communication_for.return_value = written
+    future: Future[Any] = Future()
+    connection.program_device.return_value = future
+    service.enqueue_program(7, DownloadScope.FULL, origin=ORIGIN_MCP)
+    project.group_communication_for.return_value = SimpleNamespace(
+        filter_table=b"later"
+    )
+    future.set_result(None)
+    service.tick()
+    assert connection.program_device.call_args.args[2] is written
+    recorded = project.record_download.call_args.kwargs
+    assert recorded["filter_table"] == b"written"
+
+
 def test_takeover_retries_once_with_the_confirmed_serial() -> None:
     service, project, connection = _setup()
     first: Future[Any] = Future()

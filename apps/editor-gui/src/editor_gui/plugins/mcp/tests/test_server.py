@@ -2132,6 +2132,7 @@ async def test_programming_tools_record_the_download(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     from concurrent.futures import Future
+    from types import SimpleNamespace
 
     from xknxeditor.download.download import DownloadResult
     from xknxeditor.download.errors import PartialDownloadError
@@ -2140,6 +2141,7 @@ async def test_programming_tools_record_the_download(
     ctx = _build_ctx(tmp_path)
     connection = ctx.api.connection
     recorded: list[tuple[Any, ...]] = []
+    tables: list[bytes | None] = []
 
     def done(result: Any = None) -> Future[Any]:
         future: Future[Any] = Future()
@@ -2160,7 +2162,10 @@ async def test_programming_tools_record_the_download(
     monkeypatch.setattr(
         ctx.api.project,
         "record_download",
-        lambda *args, **_kwargs: recorded.append(args),
+        lambda *args, filter_table=None, **_kwargs: (
+            recorded.append(args),
+            tables.append(filter_table),
+        ),
     )
     monkeypatch.setattr(
         ctx.api.project,
@@ -2202,7 +2207,13 @@ async def test_programming_tools_record_the_download(
 
         ctx.run_on_ui = run_on_ui
         monkeypatch.setattr(connection, "program_device", program)
-        await _data(client, "connection_program_device", node_id=node_id)
+        with monkeypatch.context() as patch:
+            patch.setattr(
+                ctx.api.project,
+                "group_communication_for",
+                lambda device: SimpleNamespace(filter_table=b"table"),
+            )
+            await _data(client, "connection_program_device", node_id=node_id)
         await _data(client, "connection_assign_individual_address", node_id=node_id)
         await _data(
             client,
@@ -2212,6 +2223,8 @@ async def test_programming_tools_record_the_download(
         )
 
         assert attempts == 1
+        # The filter table of a coupler is recorded with its download, none with its address.
+        assert tables == [b"table", None]
 
         # A timeout waiting for the project must not suggest repeating the bus write.
         with monkeypatch.context() as patch:
