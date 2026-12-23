@@ -184,8 +184,8 @@ def test_update_found_inside_home_assistant(monkeypatch: pytest.MonkeyPatch) -> 
     monkeypatch.setattr(main.imgui, "begin_child", lambda *a, **k: True)
     monkeypatch.setattr(main.imgui, "text_wrapped", shown.append)
     notes: list[tuple[str, Layout]] = []
-    monkeypatch.setattr(
-        main,
+    patch_app_global(
+        monkeypatch,
         "render_markdown",
         lambda text, layout, *_selection: notes.append((text, layout)),
     )

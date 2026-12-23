@@ -21,6 +21,7 @@ import pytest
 from editor_gui.main import KnxGuiApp, _import_summary
 from editor_gui.plugins.catalog.service import ImportedProducts
 from editor_gui.strings import S
+from editor_gui.tests.app_patch import patch_app_global
 from xknxeditor.prod.errors import ImportCancelled
 
 
@@ -169,7 +170,7 @@ def test_parsed_share() -> None:
 def test_files_import_stops_at_cancel(monkeypatch: pytest.MonkeyPatch) -> None:
     # The first file imports, the user cancels during the second: the third is not read and the
     # first file's versions are listed.
-    monkeypatch.setattr("editor_gui.main.master_xml_bytes", lambda: b"<KNX/>")
+    patch_app_global(monkeypatch, "master_xml_bytes", lambda: b"<KNX/>")
     stub = _stub()
     stub._log = SimpleNamespace(
         info=lambda *_, **__: None,
