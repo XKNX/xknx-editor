@@ -256,8 +256,32 @@ msgstr "Një pajisje nuk mund të zëvendësojë vetveten. Zgjidhni një pajisje
 msgid "Nothing was changed: {reason}"
 msgstr "Asgjë nuk u ndryshua: {reason}"
 
-msgid "Swap a device for another model (a template device already in the project), keeping its group-address links. Group objects are matched by number and size; unmatched ones are reported. Parameters are not carried over."
-msgstr "Ndërroni një pajisje me një model tjetër (një pajisje shabllon që është tashmë në projekt), duke ruajtur lidhjet e saj me adresat e grupeve. Objektet e grupit përputhen sipas numrit dhe madhësisë; ato pa përputhje raportohen. Parametrat nuk barten."
+msgid "Swap a device for a copy of another one in the project (the template). It takes over the room, trade, texts, status and addresses, and the links and settings of the group objects with the same number and size. Its parameters are those of the template. What it cannot take over is listed afterwards."
+msgstr "Zëvendëson një pajisje me kopjen e një tjetre në projekt (shabllonit). Ajo merr dhomën, sektorin, tekstet, statusin dhe adresat, si dhe lidhjet dhe cilësimet e objekteve të grupit me të njëjtin numër dhe madhësi. Parametrat janë ata të shabllonit. Çfarë nuk mund të merret renditet më pas."
+
+msgid "Not taken over:"
+msgstr "Nuk u morën:"
+
+msgid "{object}: no matching group object"
+msgstr "{object}: asnjë objekt grupi përkatës"
+
+msgid "{object}: some of its settings"
+msgstr "{object}: një pjesë e cilësimeve"
+
+msgid "Channel names"
+msgstr "Emrat e kanaleve"
+
+msgid "Settings of the tunnels"
+msgstr "Cilësimet e tuneleve"
+
+msgid "Secure point-to-point links"
+msgstr "Lidhje të sigurta pikë më pikë"
+
+msgid "Group object settings"
+msgstr "Cilësimet e objekteve të grupit"
+
+msgid "Group object flags"
+msgstr "Flamujt e objekteve të grupit"
 
 msgid "Device to Replace"
 msgstr "Pajisja që do të zëvendësohet"
@@ -2798,8 +2822,8 @@ msgstr "Grupi ka shumë pak adresa grupi të lira për kopjet."
 msgid "This was copied in another project, or before this project was opened again. Copy it in this project to paste it."
 msgstr "Kjo u kopjua në një projekt tjetër ose para se ky projekt të hapej përsëri. Kopjojeni në këtë projekt për ta ngjitur."
 
-msgid "The configuration was copied in another project, or before this project was opened again: only its parameters can be pasted."
-msgstr "Konfigurimi u kopjua në një projekt tjetër ose para se ky projekt të hapej përsëri: mund të ngjiten vetëm parametrat e tij."
+msgid "The configuration was copied in another project, or before this project was opened again: its group address links cannot be pasted."
+msgstr "Konfigurimi u kopjua në një projekt tjetër ose para se ky projekt të hapej përsëri: lidhjet e tij të adresave të grupeve nuk mund të ngjiten."
 
 msgid "The maximum number of group ranges has been reached."
 msgstr "U arrit numri maksimal i diapazoneve të grupeve."

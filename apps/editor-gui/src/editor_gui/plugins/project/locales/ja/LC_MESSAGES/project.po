@@ -256,8 +256,32 @@ msgstr "デバイスをそれ自体で置換することはできません。別
 msgid "Nothing was changed: {reason}"
 msgstr "何も変更されていません：{reason}"
 
-msgid "Swap a device for another model (a template device already in the project), keeping its group-address links. Group objects are matched by number and size; unmatched ones are reported. Parameters are not carried over."
-msgstr "デバイスを別のモデル（プロジェクト内にあるテンプレート・デバイス）に置き換え、グループ・アドレスのリンクを保持します。グループ・オブジェクトは番号とサイズで照合され、一致しないものは報告されます。パラメータは引き継がれません。"
+msgid "Swap a device for a copy of another one in the project (the template). It takes over the room, trade, texts, status and addresses, and the links and settings of the group objects with the same number and size. Its parameters are those of the template. What it cannot take over is listed afterwards."
+msgstr "デバイスをプロジェクト内の別のデバイス (テンプレート) のコピーに置き換えます。部屋、トレード、テキスト、ステータス、アドレスに加え、番号とサイズが同じグループ・オブジェクトのリンクと設定を引き継ぎます。パラメータはテンプレートのものです。引き継げないものは実行後に一覧表示されます。"
+
+msgid "Not taken over:"
+msgstr "引き継がれなかったもの:"
+
+msgid "{object}: no matching group object"
+msgstr "{object}: 対応するグループ・オブジェクトがありません"
+
+msgid "{object}: some of its settings"
+msgstr "{object}: 設定の一部"
+
+msgid "Channel names"
+msgstr "チャンネル名"
+
+msgid "Settings of the tunnels"
+msgstr "トンネルの設定"
+
+msgid "Secure point-to-point links"
+msgstr "セキュアなポイント・ツー・ポイント接続"
+
+msgid "Group object settings"
+msgstr "グループ・オブジェクトの設定"
+
+msgid "Group object flags"
+msgstr "グループ・オブジェクトのフラグ"
 
 msgid "Device to Replace"
 msgstr "置換するデバイス"
@@ -2796,8 +2820,8 @@ msgstr "このグループにはコピーに必要な空きグループ・アド
 msgid "This was copied in another project, or before this project was opened again. Copy it in this project to paste it."
 msgstr "これは別のプロジェクトで、またはこのプロジェクトを開き直す前にコピーされました。貼り付けるには、このプロジェクトでコピーしてください。"
 
-msgid "The configuration was copied in another project, or before this project was opened again: only its parameters can be pasted."
-msgstr "この構成は別のプロジェクトで、またはこのプロジェクトを開き直す前にコピーされました。貼り付けられるのはパラメータだけです。"
+msgid "The configuration was copied in another project, or before this project was opened again: its group address links cannot be pasted."
+msgstr "この構成は別のプロジェクトで、またはこのプロジェクトを開き直す前にコピーされました。グループ・アドレスのリンクは貼り付けられません。"
 
 msgid "The maximum number of group ranges has been reached."
 msgstr "グループ範囲の最大数に達しました。"

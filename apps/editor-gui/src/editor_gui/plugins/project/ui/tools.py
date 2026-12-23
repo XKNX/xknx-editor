@@ -577,9 +577,10 @@ class ToolsPanel:
                 # Refused or taken back: the device is still there, as it was.
                 self._status = S.TOOLS_NOTHING_CHANGED.format(reason="  ".join(errors))
             else:
-                self._status = self._summary(
-                    S.TOOLS_REPLACE_DONE(count).format(count=count), errors
-                )
+                self._status = S.TOOLS_REPLACE_DONE(count).format(count=count)
+                if errors:
+                    lost = "\n".join(f"- {error}" for error in errors)
+                    self._status += f"\n{S.TOOLS_REPLACE_LOST}\n{lost}"
         imgui.end_disabled()
         self._render_status()
 

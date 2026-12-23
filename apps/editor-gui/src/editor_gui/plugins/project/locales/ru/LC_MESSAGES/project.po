@@ -256,8 +256,32 @@ msgstr "Устройство нельзя заменить им самим. Вы
 msgid "Nothing was changed: {reason}"
 msgstr "Ничего не изменено: {reason}"
 
-msgid "Swap a device for another model (a template device already in the project), keeping its group-address links. Group objects are matched by number and size; unmatched ones are reported. Parameters are not carried over."
-msgstr "Заменить устройство другой моделью (устройством-шаблоном, уже имеющимся в проекте) с сохранением связей с групповыми адресами. Групповые объекты сопоставляются по номеру и размеру; несопоставленные выводятся в отчёте. Параметры не переносятся."
+msgid "Swap a device for a copy of another one in the project (the template). It takes over the room, trade, texts, status and addresses, and the links and settings of the group objects with the same number and size. Its parameters are those of the template. What it cannot take over is listed afterwards."
+msgstr "Заменяет устройство копией другого устройства проекта (шаблона). Оно получает помещение, систему, тексты, статус и адреса, а также связи и настройки групповых объектов с тем же номером и размером. Параметры берутся из шаблона. То, что перенести нельзя, затем выводится списком."
+
+msgid "Not taken over:"
+msgstr "Не перенесено:"
+
+msgid "{object}: no matching group object"
+msgstr "{object}: нет подходящего группового объекта"
+
+msgid "{object}: some of its settings"
+msgstr "{object}: часть настроек"
+
+msgid "Channel names"
+msgstr "Имена каналов"
+
+msgid "Settings of the tunnels"
+msgstr "Настройки туннелей"
+
+msgid "Secure point-to-point links"
+msgstr "Защищённые соединения «точка-точка»"
+
+msgid "Group object settings"
+msgstr "Настройки групповых объектов"
+
+msgid "Group object flags"
+msgstr "Флаги групповых объектов"
 
 msgid "Device to Replace"
 msgstr "Заменяемое устройство"
@@ -2798,8 +2822,8 @@ msgstr "В группе слишком мало свободных группо�
 msgid "This was copied in another project, or before this project was opened again. Copy it in this project to paste it."
 msgstr "Это было скопировано в другом проекте или до повторного открытия этого проекта. Чтобы вставить, скопируйте это в этом проекте."
 
-msgid "The configuration was copied in another project, or before this project was opened again: only its parameters can be pasted."
-msgstr "Конфигурация была скопирована в другом проекте или до повторного открытия этого проекта: можно вставить только её параметры."
+msgid "The configuration was copied in another project, or before this project was opened again: its group address links cannot be pasted."
+msgstr "Конфигурация была скопирована в другом проекте или до повторного открытия этого проекта: её связи с групповыми адресами вставить нельзя."
 
 msgid "The maximum number of group ranges has been reached."
 msgstr "Достигнуто максимальное количество диапазонов групп."

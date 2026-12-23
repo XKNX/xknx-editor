@@ -2223,10 +2223,40 @@ class ProjectStrings:
     @property
     def TOOLS_REPLACE_DESC(self) -> str:
         return _(
-            "Swap a device for another model (a template device already in the project), "
-            "keeping its group-address links. Group objects are matched by number and size; "
-            "unmatched ones are reported. Parameters are not carried over."
+            "Swap a device for a copy of another one in the project (the template). It takes over "
+            "the room, trade, texts, status and addresses, and the links and settings of the group "
+            "objects with the same number and size. Its parameters are those of the template. What "
+            "it cannot take over is listed afterwards."
         )
+
+    @property
+    def TOOLS_REPLACE_LOST(self) -> str:
+        # Above a list of what the replacement of a device did not take over from it.
+        return _("Not taken over:")
+
+    @property
+    def TOOLS_REPLACE_NO_OBJECT(self) -> str:
+        # {object}: a group object of the replaced device, with its group addresses
+        return _("{object}: no matching group object")
+
+    @property
+    def TOOLS_REPLACE_SETTINGS_REFUSED(self) -> str:
+        # {object}: a group object of the replaced device
+        return _("{object}: some of its settings")
+
+    @property
+    def TOOLS_REPLACE_CHANNEL_NAMES(self) -> str:
+        return _("Channel names")
+
+    @property
+    def TOOLS_REPLACE_TUNNELS(self) -> str:
+        # Names, passwords and group addresses of the tunnels of an IP interface
+        return _("Settings of the tunnels")
+
+    @property
+    def TOOLS_REPLACE_P2P_LINKS(self) -> str:
+        # KNX Secure links between two devices, without a group address
+        return _("Secure point-to-point links")
 
     @property
     def TOOLS_REPLACE_TARGET(self) -> str:
@@ -5556,6 +5586,14 @@ class ProjectStrings:
         return _("Parameters")
 
     @property
+    def CONFIG_INCLUDE_OBJECTS(self) -> str:
+        return _("Group object settings")
+
+    @property
+    def CONFIG_INCLUDE_FLAGS(self) -> str:
+        return _("Group object flags")
+
+    @property
     def CONFIG_INCLUDE_LINKS(self) -> str:
         return _("Group Address Links")
 
@@ -5564,7 +5602,7 @@ class ProjectStrings:
         # Below the disabled "Group Address Links" of a paste.
         return _(
             "The configuration was copied in another project, or before this project was opened "
-            "again: only its parameters can be pasted."
+            "again: its group address links cannot be pasted."
         )
 
     @property

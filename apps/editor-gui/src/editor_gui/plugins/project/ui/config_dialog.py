@@ -1,5 +1,6 @@
-"""Shared options dialog for transferring a device configuration (parameters + group-address
-links), used by both the Topology tree and the Buildings tree."""
+"""Shared options dialog for transferring a device configuration (parameters, settings of the
+group objects or, for a paste, their flags, group-address links), used by both the Topology tree
+and the Buildings tree."""
 
 from __future__ import annotations
 
@@ -13,9 +14,11 @@ from editor_gui.widgets.dialog import begin_dialog, dialog_buttons, end_dialog
 
 
 class DeviceConfigDialog:
-    """Deferred-open modal offering Parameters / GA-links checkboxes for a paste or a duplicate.
+    """Deferred-open modal offering checkboxes for the parameters, the settings of the group
+    objects (a paste: their flags only) and the GA links of a paste or a duplicate.
 
-    ``on_paste`` / ``on_duplicate`` receive (node_id, include_params, include_links);
+    ``on_paste`` / ``on_duplicate`` receive (node_id, include_params, include_links,
+    include_objects);
     ``why_no_links`` tells why a paste cannot take the links along ("": it can). The dialog is
     embedded per panel (imgui popup state is panel-local) but shared so every device tree renders an
     identical dialog. ``popup_key`` keeps the two panels' modals from colliding on the same title."""
@@ -23,8 +26,8 @@ class DeviceConfigDialog:
     def __init__(
         self,
         popup_key: str,
-        on_paste: Callable[[int, bool, bool], None],
-        on_duplicate: Callable[[int, bool, bool], None],
+        on_paste: Callable[[int, bool, bool, bool], None],
+        on_duplicate: Callable[[int, bool, bool, bool], None],
         count_paste_targets: Callable[[int], int] = lambda _n: 1,
         why_no_links: Callable[[], str] = lambda: "",
     ) -> None:
@@ -37,6 +40,7 @@ class DeviceConfigDialog:
         self._node_id: int | None = None
         self._label = ""
         self._include_params = True
+        self._include_objects = True
         self._include_links = True
         self._open = False
 
@@ -45,6 +49,7 @@ class DeviceConfigDialog:
         self._label = label
         self._mode = mode
         self._include_params = True
+        self._include_objects = True
         self._include_links = True
         self._open = True
 
@@ -76,6 +81,10 @@ class DeviceConfigDialog:
         _, self._include_params = checkbox(
             S.CONFIG_INCLUDE_PARAMS, self._include_params
         )
+        _, self._include_objects = checkbox(
+            S.CONFIG_INCLUDE_FLAGS if is_paste else S.CONFIG_INCLUDE_OBJECTS,
+            self._include_objects,
+        )
         no_links = self._why_no_links() if is_paste else ""
         if no_links:
             self._include_links = False
@@ -87,12 +96,20 @@ class DeviceConfigDialog:
         clicked = dialog_buttons(
             S.CONFIG_PASTE_BTN if is_paste else S.CONFIG_DUPLICATE_BTN,
             S.BTN_CANCEL,
-            enabled=[self._include_params or self._include_links, True],
+            enabled=[
+                self._include_params or self._include_objects or self._include_links,
+                True,
+            ],
         )
         if clicked == 0:
             if self._node_id is not None:
                 handler = self._on_paste if is_paste else self._on_duplicate
-                handler(self._node_id, self._include_params, self._include_links)
+                handler(
+                    self._node_id,
+                    self._include_params,
+                    self._include_links,
+                    self._include_objects,
+                )
             self._close()
             imgui.close_current_popup()
         elif clicked == 1:

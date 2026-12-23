@@ -213,3 +213,45 @@ def test_device_addresses_skip_additional_addresses(project: Project) -> None:
     other = _device(svc, pid, segment, 10)
     with pytest.raises(ValueError, match="additional address"):
         svc.set_individual_address(pid, other, "1.0.1")
+
+
+def _entry(address: int | None, name: str = "") -> dict[str, object]:
+    return {"address": address, "name": name, "description": "", "comment": ""}
+
+
+def test_a_replacement_takes_over_numbers_that_are_free(project: Project) -> None:
+    svc, pid, segment, _ = project
+    _device(svc, pid, segment, 9)
+    device = _device(svc, pid, segment, 1, count=4)
+    before = _octets(svc, pid, device)
+    # 9 is another device's, 200 is there twice, and the device has no fifth entry.
+    svc.take_over_additional_addresses(
+        pid,
+        device,
+        [_entry(200, "PC"), _entry(9, "Tablet"), _entry(200), _entry(None), _entry(7)],
+    )
+    assert _octets(svc, pid, device) == [200, 255, 254, 253]
+    names = [entry.name for entry in svc.additional_addresses(pid, device)]
+    assert names == ["PC", "Tablet", "", ""]
+    assert svc.undo(pid)
+    assert _octets(svc, pid, device) == before
+    assert svc.redo(pid)
+    assert _octets(svc, pid, device) == [200, 255, 254, 253]
+
+
+def test_a_replacement_keeps_what_fits_on_a_full_line(project: Project) -> None:
+    svc, pid, segment, _ = project
+    device = _device(svc, pid, segment, 1, count=2)
+    for number in range(2, 254):
+        _device(svc, pid, segment, number)
+    svc.take_over_additional_addresses(pid, device, [_entry(255), _entry(5)])
+    assert _octets(svc, pid, device) == [255, 254]
+
+
+def test_a_replacement_without_an_address_gets_the_texts_only(project: Project) -> None:
+    svc, pid, segment, _ = project
+    device = _device(svc, pid, segment, 1, count=1)
+    svc.unlink_device(pid, device)
+    svc.take_over_additional_addresses(pid, device, [_entry(200, "PC")])
+    (entry,) = svc.additional_addresses(pid, device)
+    assert (entry.octet, entry.name) == (None, "PC")

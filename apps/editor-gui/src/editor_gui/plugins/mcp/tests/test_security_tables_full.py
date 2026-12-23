@@ -101,6 +101,7 @@ async def test_a_flag_that_lets_an_object_send(
     _receiver, shared, co_id = _full_receiver(proj, monkeypatch)
     device = proj._objects_by_id()[co_id][0]  # pyright: ignore[reportPrivateUsage]
     ref = _output(proj, device.node_id).id
+    (copy,) = proj.clone_device(device.node_id)
     proj.set_flag(device, ref, "communication", False)
     assert proj.link_com_object_to_ga(co_id, shared) is not None
     flag = {
@@ -117,6 +118,19 @@ async def test_a_flag_that_lets_an_object_send(
             operations=[{"op": "set_com_object_flag", "params": flag}],
         )
         assert "The security tables of " in str(batch)
+
+        # The copy has the flag: its configuration brings it along.
+        history = proj.history()
+        config = {"source_node_id": copy, "target_node_ids": [device.node_id]}
+        await _refused(client, "project_copy_device_configuration", **config)
+        assert proj.history() == history
+        without = await _data(
+            client,
+            "project_copy_device_configuration",
+            include_object_flags=False,
+            **config,
+        )
+        assert without["items"][0]["ok"]
 
 
 async def test_copies_that_do_not_fit_are_refused_as_a_whole(

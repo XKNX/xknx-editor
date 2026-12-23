@@ -80,7 +80,16 @@ from editor_gui.plugins.project.medium_text import (
     segment_display_name,
 )
 from editor_gui.plugins.project.object_linking import sending_first
-from editor_gui.plugins.project.paste import PasteError, PasteKind, Paster, PasteTarget
+from editor_gui.plugins.project.paste import (
+    PasteError,
+    PasteKind,
+    Paster,
+    PasteTarget,
+    device_attributes,
+    device_row,
+    device_texts,
+    object_setting_rows,
+)
 from editor_gui.plugins.project.service_mixins import ParamMode as ParamMode
 from editor_gui.plugins.project.service_mixins._declared import Declared
 from editor_gui.plugins.project.service_mixins.app_change import AppChangeMixin
@@ -88,6 +97,11 @@ from editor_gui.plugins.project.service_mixins.app_change import (
     UpdateApplicationResult as UpdateApplicationResult,
 )
 from editor_gui.plugins.project.service_mixins.carel import CarelMixin
+from editor_gui.plugins.project.service_mixins.carry_over import (
+    CarryOverMixin,
+    ObjectSettings,
+    matching_object,
+)
 from editor_gui.plugins.project.service_mixins.dali import DaliMixin
 from editor_gui.plugins.project.service_mixins.downloads import (
     DownloadsMixin,
@@ -1097,7 +1111,9 @@ class DeviceConfigClipboard:
     (com_object_number, com_object_size, group_address_id, is_sending) tuples, re-attached to a
     target's com-objects matched by number (guarded by object size). Their group addresses are
     ids of the project copied from: they are only linked in its ``session``
-    (:attr:`ProjectService.download_generation`)."""
+    (:attr:`ProjectService.download_generation`). ``objects`` are the flags of the group
+    objects, matched like the links: their texts, priority and datapoint type are the target's
+    own."""
 
     app_id: str
     source_label: str
@@ -1105,6 +1121,7 @@ class DeviceConfigClipboard:
     links: list[tuple[int, str, int, bool]]
     session: int
     addin_data: tuple[tuple[str, str, bytes, str], ...] = ()
+    objects: tuple[ObjectSettings, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -1138,6 +1155,7 @@ class ProjectService(
     PluginConfigMixin,
     ProductDataMixin,
     AppChangeMixin,
+    CarryOverMixin,
     DownloadsMixin,
     SecurityMixin,
     ProjectInfoMixin,
@@ -4610,15 +4628,18 @@ class ProjectService(
         *,
         include_params: bool = True,
         include_links: bool = False,
+        include_objects: bool = True,
         segment_id: int | None = None,
         address: int | None = None,
         require_additional_addresses: bool = False,
         unassigned: bool = False,
     ) -> list[int]:
-        """Create ``count`` copies of a device.
+        """Create ``count`` copies of a device, as one undo step.
 
-        Copies keep the source product/application; parameter values are carried over when
-        ``include_params`` (default), and group-address links when ``include_links``. They go to
+        Copies keep the source product/application and the device's texts and status; parameter
+        values are carried over when ``include_params`` (default), the settings of the group
+        objects (flags, priority, datapoint type, texts) when ``include_objects`` (default), and
+        group-address links when ``include_links``. They go to
         the segment ``segment_id`` (see :meth:`_segment_or_main`), else where
         :meth:`_segment_for_copy` says, with the device number ``address``, else the next free
         one; with ``unassigned`` on no line. ``require_additional_addresses``: see :meth:`add_device`. Raises ``MediumError``
@@ -4639,8 +4660,15 @@ class ProjectService(
         params = (
             [(p.ref_id, p.value) for p in row.parameters] if include_params else None
         )
-        source = self.find_device_by_node_id(node_id) if include_links else None
-        source_links = self._capture_links(source) if source is not None else []
+        source = self.find_device_by_node_id(node_id)
+        source_links = (
+            self._capture_links(source) if include_links and source is not None else []
+        )
+        # By number: without its parameters a copy can have other objects of the same number.
+        settings = self.object_settings(source) if source is not None else []
+        early_flags = (
+            self._svc.com_object_flags_set(self._pid) if include_objects else {}
+        )
         secure = self._svc.secure_commissioning(self._pid, node_id)
         label = row.name or row.product_name or app.name or ""
         program = row.hardware2program_ref_id
@@ -4650,45 +4678,67 @@ class ProjectService(
             target = self._segment_for_copy(node_id, program, label)
         else:
             target = self._segment_or_main(segment_id, program, label)
-        created: list[int] = []
-        try:
+
+        def copy(suffix: str) -> int | None:
+            assert self._pid is not None
+            new_id = self.add_device(
+                row.product_ref_id,
+                row.hardware2program_ref_id,
+                f"{row.name}{suffix}" if row.name else "",
+                app,
+                segment_id=target,
+                address=address,
+                unassigned=target is None,
+                require_additional_addresses=require_additional_addresses,
+                check_medium=segment_id is None,
+                parameters=params,
+                addin_data=tuple(
+                    (r.app_id, r.suffix, r.data, r.metadata_xml) for r in row.addin_data
+                )
+                if include_params
+                else (),
+                product=DeviceProduct(
+                    product_name=row.product_name,
+                    hardware_name=row.hardware_name,
+                    order_number=row.order_number,
+                    manufacturer_name=row.manufacturer_name,
+                ),
+                secure_commissioning=secure,
+            )
+            new_row = self._device_row(new_id) if new_id is not None else None
+            if new_id is None or new_row is None:
+                return None
+            fields = [device_row(new_row, device_texts(row), device_attributes(row))]
+            if include_objects:
+                fields += object_setting_rows(row, new_row, early_flags)
+            self._svc.set_fields(self._pid, fields)
+            self._bump()
+            if include_objects and not include_params:
+                self.apply_object_settings(new_id, settings, reset=False)
+            new_dev = self.find_device_by_node_id(new_id) if source_links else None
+            if new_dev is not None:
+                self._apply_links(new_dev, source_links, replace_matching=False)
+                objects = new_dev.get_visible_com_objects()
+                for wanted in settings:
+                    copied = matching_object(objects, wanted.number, wanted.size)
+                    if wanted.acknowledges and copied is not None and copied.db_id:
+                        self.set_acknowledged(copied.db_id, wanted.acknowledges)
+            return new_id
+
+        def copies() -> list[int]:
+            # All or nothing when a device being programmed can end it in the middle.
+            atomic = self.programming_conflict(None) is not None
             # Without links it takes no place in a security table.
-            with self.whole_copy() if source_links else contextlib.nullcontext():
-                for i in range(max(1, count)):
-                    suffix = " (copy)" if count == 1 else f" (copy {i + 1})"
-                    new_id = self.add_device(
-                        row.product_ref_id,
-                        row.hardware2program_ref_id,
-                        f"{row.name}{suffix}" if row.name else "",
-                        app,
-                        segment_id=target,
-                        address=address,
-                        unassigned=target is None,
-                        require_additional_addresses=require_additional_addresses,
-                        check_medium=segment_id is None,
-                        parameters=params,
-                        addin_data=tuple(
-                            (r.app_id, r.suffix, r.data, r.metadata_xml)
-                            for r in row.addin_data
-                        )
-                        if include_params
-                        else (),
-                        product=DeviceProduct(
-                            product_name=row.product_name,
-                            hardware_name=row.hardware_name,
-                            order_number=row.order_number,
-                            manufacturer_name=row.manufacturer_name,
-                        ),
-                        secure_commissioning=secure,
-                    )
-                    if new_id is not None:
-                        if source_links:
-                            new_dev = self.find_device_by_node_id(new_id)
-                            if new_dev is not None:
-                                self._apply_links(
-                                    new_dev, source_links, replace_matching=False
-                                )
-                        created.append(new_id)
+            checked = self.whole_copy() if source_links else contextlib.nullcontext()
+            with checked, self.one_undo_step(atomic=atomic):
+                made = [
+                    copy(" (copy)" if count <= 1 else f" (copy {i + 1})")
+                    for i in range(max(1, count))
+                ]
+            return [new_id for new_id in made if new_id is not None]
+
+        try:
+            created = self._checked_steps(copies, [])
         except SecurityTablesFull as exc:
             self._refuse_edit(str(exc))
             return []
@@ -4736,8 +4786,8 @@ class ProjectService(
         return segment_id
 
     def copy_device_config(self, node_id: int) -> DeviceConfigClipboard | None:
-        """Snapshot a device's parameter values and group-address links for pasting onto another
-        device of the same application."""
+        """Snapshot a device's parameter values, group object flags and group-address links for
+        pasting onto another device of the same application."""
         if self._pid is None:
             return None
         device = self.find_device_by_node_id(node_id)
@@ -4759,6 +4809,7 @@ class ProjectService(
             )
             if row
             else (),
+            objects=tuple(s.flags_only() for s in self.object_settings(device)),
         )
 
     def paste_device_config(
@@ -4768,9 +4819,16 @@ class ProjectService(
         *,
         include_params: bool = True,
         include_links: bool = True,
+        include_objects: bool = True,
+        refused: list[str] | None = None,
     ) -> tuple[bool, int, int]:
-        """Apply a copied configuration onto a device running the same application. Returns
-        (ok, params_changed, links_mapped); ``ok`` is False when the target's application differs.
+        """Apply a copied configuration onto a device running the same application: its parameter
+        values, the flags of its group objects (see :meth:`apply_object_settings`) and its
+        links, as one undo step. Returns
+        (ok, params_changed, links_mapped); ``ok`` is False when the target's application differs,
+        when a device being programmed does not allow it, or when the security tables of a device
+        have no room for it; nothing is changed then. ``refused`` gets the names of the
+        group objects that do not take all of their flags.
         The links of a configuration copied in another project are left out: their ids are other
         group addresses here."""
         if self._pid is None or self._edit_blocked(node_id):
@@ -4779,44 +4837,68 @@ class ProjectService(
         if device is None or getattr(device.app, "id", None) != clip.app_id:
             return (False, 0, 0)
         include_links = include_links and clip.session == self.download_generation
-        with self.one_undo_step():
-            params_changed = (
-                self._apply_params(node_id, clip.params) if include_params else 0
-            )
-            links_mapped = 0
-            if include_links:
-                device = self.find_device_by_node_id(node_id)
-                if device is not None:
-                    links_mapped = self._apply_links(
-                        device, clip.links, replace_matching=True
+        pid = self._pid
+        kept: list[ObjectSettings] = []
+
+        def paste() -> tuple[bool, int, int]:
+            # All or nothing when a device being programmed can end it in the middle.
+            atomic = self.programming_conflict(None) is not None
+            # Its flags can let objects send that are linked already.
+            with self.whole_copy(), self.one_undo_step(atomic=atomic):
+                params_changed = (
+                    self._apply_params(node_id, clip.params) if include_params else 0
+                )
+                if include_objects:
+                    kept.extend(
+                        self.apply_object_settings(node_id, clip.objects, reset=True)
                     )
-            if include_params:
-                row = next(r for r in self._svc.devices(self._pid) if r.id == node_id)
-                apps = {r.app_id for r in row.addin_data} | {
-                    a for a, _, _, _ in clip.addin_data
-                }
-                for app_id in apps:
-                    entries: dict[str, bytes | None] = {
-                        r.suffix: None for r in row.addin_data if r.app_id == app_id
+                links_mapped = 0
+                if include_links:
+                    device = self.find_device_by_node_id(node_id)
+                    if device is not None:
+                        links_mapped = self._apply_links(
+                            device, clip.links, replace_matching=True
+                        )
+                if include_params:
+                    row = next(r for r in self._svc.devices(pid) if r.id == node_id)
+                    apps = {r.app_id for r in row.addin_data} | {
+                        a for a, _, _, _ in clip.addin_data
                     }
-                    entries.update(
-                        {
-                            key: data
-                            for app, key, data, _ in clip.addin_data
-                            if app == app_id
+                    for app_id in apps:
+                        entries: dict[str, bytes | None] = {
+                            r.suffix: None for r in row.addin_data if r.app_id == app_id
                         }
-                    )
-                    self._svc.set_device_addin_data(
-                        self._pid,
-                        node_id,
-                        app_id,
-                        entries,
-                        metadata={
-                            key: xml
-                            for app, key, _, xml in clip.addin_data
-                            if app == app_id
-                        },
-                    )
+                        entries.update(
+                            {
+                                key: data
+                                for app, key, data, _ in clip.addin_data
+                                if app == app_id
+                            }
+                        )
+                        self._svc.set_device_addin_data(
+                            pid,
+                            node_id,
+                            app_id,
+                            entries,
+                            metadata={
+                                key: xml
+                                for app, key, _, xml in clip.addin_data
+                                if app == app_id
+                            },
+                        )
+            return (True, params_changed, links_mapped)
+
+        try:
+            done, params_changed, links_mapped = self._checked_steps(
+                paste, (False, 0, 0)
+            )
+        except SecurityTablesFull as exc:
+            self._refuse_edit(str(exc))
+            return (False, 0, 0)
+        if not done:
+            return (False, 0, 0)
+        if refused is not None:
+            refused.extend(settings.label for settings in kept)
         self._bump(structural=False)
         self._log.info(
             "paste device config",

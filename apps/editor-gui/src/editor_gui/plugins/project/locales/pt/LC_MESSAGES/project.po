@@ -256,8 +256,32 @@ msgstr "Um dispositivo não pode ser substituído por si próprio. Selecione out
 msgid "Nothing was changed: {reason}"
 msgstr "Nada foi alterado: {reason}"
 
-msgid "Swap a device for another model (a template device already in the project), keeping its group-address links. Group objects are matched by number and size; unmatched ones are reported. Parameters are not carried over."
-msgstr "Trocar um dispositivo por outro modelo (um dispositivo modelo já existente no projeto) e manter as vinculações aos endereços de grupo. Os objetos de grupo são correspondidos por número e tamanho; os que não correspondem são reportados. Os parâmetros não são transferidos."
+msgid "Swap a device for a copy of another one in the project (the template). It takes over the room, trade, texts, status and addresses, and the links and settings of the group objects with the same number and size. Its parameters are those of the template. What it cannot take over is listed afterwards."
+msgstr "Substitui um dispositivo por uma cópia de outro do projeto (o modelo). Mantém a divisão, a função, os textos, o estado e os endereços, bem como as vinculações e as definições dos objetos de grupo com o mesmo número e tamanho. Os parâmetros são os do modelo. O que não pode ser mantido é indicado no fim."
+
+msgid "Not taken over:"
+msgstr "Não mantido:"
+
+msgid "{object}: no matching group object"
+msgstr "{object}: nenhum objeto de grupo correspondente"
+
+msgid "{object}: some of its settings"
+msgstr "{object}: algumas das definições"
+
+msgid "Channel names"
+msgstr "Nomes dos canais"
+
+msgid "Settings of the tunnels"
+msgstr "Definições dos túneis"
+
+msgid "Secure point-to-point links"
+msgstr "Vinculações seguras ponto a ponto"
+
+msgid "Group object settings"
+msgstr "Definições dos objetos de grupo"
+
+msgid "Group object flags"
+msgstr "Sinalizadores dos objetos de grupo"
 
 msgid "Device to Replace"
 msgstr "Dispositivo a Substituir"
@@ -2799,8 +2823,8 @@ msgstr "O grupo tem muito poucos endereços de grupo livres para as cópias."
 msgid "This was copied in another project, or before this project was opened again. Copy it in this project to paste it."
 msgstr "Isto foi copiado em outro projeto ou antes de este projeto ser reaberto. Copie-o neste projeto para colá-lo."
 
-msgid "The configuration was copied in another project, or before this project was opened again: only its parameters can be pasted."
-msgstr "A configuração foi copiada em outro projeto ou antes de este projeto ser reaberto: só os seus parâmetros podem ser colados."
+msgid "The configuration was copied in another project, or before this project was opened again: its group address links cannot be pasted."
+msgstr "A configuração foi copiada em outro projeto ou antes de este projeto ser reaberto: as suas vinculações de endereços de grupo não podem ser coladas."
 
 msgid "The maximum number of group ranges has been reached."
 msgstr "Foi atingido o número máximo de intervalos de grupos."

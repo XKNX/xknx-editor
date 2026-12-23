@@ -585,8 +585,32 @@ msgstr "Zariadenie nemožno vymeniť za seba samé. Vyberte iné zariadenie."
 msgid "Nothing was changed: {reason}"
 msgstr "Nič sa nezmenilo: {reason}"
 
-msgid "Swap a device for another model (a template device already in the project), keeping its group-address links. Group objects are matched by number and size; unmatched ones are reported. Parameters are not carried over."
-msgstr "Nahradiť zariadenie iným modelom (vzorovým zariadením, ktoré už je v projekte) so zachovaním prepojení so skupinovými adresami. Skupinové objekty sa priraďujú podľa čísla a veľkosti; nepriradené sa nahlásia. Parametre sa neprenášajú."
+msgid "Swap a device for a copy of another one in the project (the template). It takes over the room, trade, texts, status and addresses, and the links and settings of the group objects with the same number and size. Its parameters are those of the template. What it cannot take over is listed afterwards."
+msgstr "Nahradí zariadenie kópiou iného zariadenia v projekte (šablóny). Prevezme miestnosť, profesiu, texty, stav a adresy, ako aj prepojenia a nastavenia skupinových objektov s rovnakým číslom a veľkosťou. Parametre má podľa šablóny. Čo sa prevziať nedá, sa potom vypíše."
+
+msgid "Not taken over:"
+msgstr "Neprevzaté:"
+
+msgid "{object}: no matching group object"
+msgstr "{object}: žiadny zodpovedajúci skupinový objekt"
+
+msgid "{object}: some of its settings"
+msgstr "{object}: niektoré nastavenia"
+
+msgid "Channel names"
+msgstr "Názvy kanálov"
+
+msgid "Settings of the tunnels"
+msgstr "Nastavenia tunelov"
+
+msgid "Secure point-to-point links"
+msgstr "Zabezpečené prepojenia bod-bod"
+
+msgid "Group object settings"
+msgstr "Nastavenia skupinových objektov"
+
+msgid "Group object flags"
+msgstr "Príznaky skupinových objektov"
 
 msgid "Device to Replace"
 msgstr "Zariadenie na výmenu"
@@ -2825,8 +2849,8 @@ msgstr "Skupina nemá dosť voľných skupinových adries pre kópie."
 msgid "This was copied in another project, or before this project was opened again. Copy it in this project to paste it."
 msgstr "Toto bolo skopírované v inom projekte alebo pred opätovným otvorením tohto projektu. Ak to chcete prilepiť, skopírujte to v tomto projekte."
 
-msgid "The configuration was copied in another project, or before this project was opened again: only its parameters can be pasted."
-msgstr "Konfigurácia bola skopírovaná v inom projekte alebo pred opätovným otvorením tohto projektu: prilepiť možno len jej parametre."
+msgid "The configuration was copied in another project, or before this project was opened again: its group address links cannot be pasted."
+msgstr "Konfigurácia bola skopírovaná v inom projekte alebo pred opätovným otvorením tohto projektu: jej prepojenia so skupinovými adresami sa nedajú prilepiť."
 
 msgid "The maximum number of group ranges has been reached."
 msgstr "Dosiahol sa maximálny počet skupinových rozsahov."

@@ -585,8 +585,32 @@ msgstr "Egy eszköz nem cserélhető le önmagára. Válasszon másik eszközt."
 msgid "Nothing was changed: {reason}"
 msgstr "Semmi sem változott: {reason}"
 
-msgid "Swap a device for another model (a template device already in the project), keeping its group-address links. Group objects are matched by number and size; unmatched ones are reported. Parameters are not carried over."
-msgstr "Egy készülék lecserélése másik típusra (egy, a projektben már meglévő mintakészülékre), a csoportcím-összekapcsolások megtartásával. A kommunikációs objektumok párosítása szám és méret szerint történik; a párosíthatatlanokról jelentés készül. A paraméterek nem kerülnek át."
+msgid "Swap a device for a copy of another one in the project (the template). It takes over the room, trade, texts, status and addresses, and the links and settings of the group objects with the same number and size. Its parameters are those of the template. What it cannot take over is listed afterwards."
+msgstr "Egy eszköz cseréje a projekt egy másik eszközének (a sablonnak) a másolatára. Átveszi a helyiséget, a szakágat, a szövegeket, az állapotot és a címeket, valamint az azonos számú és méretű kommunikációs objektumok összekapcsolásait és beállításait. A paraméterei a sablonéi. Amit nem tud átvenni, az utána megjelenik egy listában."
+
+msgid "Not taken over:"
+msgstr "Nem lett átvéve:"
+
+msgid "{object}: no matching group object"
+msgstr "{object}: nincs megfelelő kommunikációs objektum"
+
+msgid "{object}: some of its settings"
+msgstr "{object}: a beállítások egy része"
+
+msgid "Channel names"
+msgstr "Csatornanevek"
+
+msgid "Settings of the tunnels"
+msgstr "Az alagutak beállításai"
+
+msgid "Secure point-to-point links"
+msgstr "Biztonságos pont-pont kapcsolatok"
+
+msgid "Group object settings"
+msgstr "Kommunikációs objektumok beállításai"
+
+msgid "Group object flags"
+msgstr "Kommunikációs objektumok flagjei"
 
 msgid "Device to Replace"
 msgstr "Cserélendő készülék"
@@ -2825,8 +2849,8 @@ msgstr "A csoportban túl kevés a szabad csoportcím a másolatokhoz."
 msgid "This was copied in another project, or before this project was opened again. Copy it in this project to paste it."
 msgstr "Ezt egy másik projektben másolták, vagy mielőtt ezt a projektet újra megnyitották. A beillesztéshez másolja ebben a projektben."
 
-msgid "The configuration was copied in another project, or before this project was opened again: only its parameters can be pasted."
-msgstr "A konfigurációt egy másik projektben másolták, vagy mielőtt ezt a projektet újra megnyitották: csak a paraméterei illeszthetők be."
+msgid "The configuration was copied in another project, or before this project was opened again: its group address links cannot be pasted."
+msgstr "A konfigurációt egy másik projektben másolták, vagy mielőtt ezt a projektet újra megnyitották: a csoportcím-összekapcsolásai nem illeszthetők be."
 
 msgid "The maximum number of group ranges has been reached."
 msgstr "Elérte a csoporttartományok maximális számát."

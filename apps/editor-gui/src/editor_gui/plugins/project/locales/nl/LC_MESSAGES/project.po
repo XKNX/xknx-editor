@@ -319,8 +319,32 @@ msgstr "Een apparaat kan niet door zichzelf worden vervangen. Selecteer een ande
 msgid "Nothing was changed: {reason}"
 msgstr "Er is niets gewijzigd: {reason}"
 
-msgid "Swap a device for another model (a template device already in the project), keeping its group-address links. Group objects are matched by number and size; unmatched ones are reported. Parameters are not carried over."
-msgstr "Vervang een apparaat door een ander model (een sjabloonapparaat in het project) met behoud van de groepsadreskoppelingen. Groepsobjecten worden gematcht op nummer en grootte; niet-gematchte worden gemeld. Parameters worden niet overgenomen."
+msgid "Swap a device for a copy of another one in the project (the template). It takes over the room, trade, texts, status and addresses, and the links and settings of the group objects with the same number and size. Its parameters are those of the template. What it cannot take over is listed afterwards."
+msgstr "Vervang een apparaat door een kopie van een ander apparaat in het project (het sjabloon). Het neemt de ruimte, het technisch gebouw, de teksten, de status en de adressen over, en de koppelingen en instellingen van groepsobjecten met hetzelfde nummer en dezelfde grootte. De parameters zijn die van het sjabloon. Wat niet kan worden overgenomen, wordt daarna vermeld."
+
+msgid "Not taken over:"
+msgstr "Niet overgenomen:"
+
+msgid "{object}: no matching group object"
+msgstr "{object}: geen passend groepsobject"
+
+msgid "{object}: some of its settings"
+msgstr "{object}: een deel van de instellingen"
+
+msgid "Channel names"
+msgstr "Kanaalnamen"
+
+msgid "Settings of the tunnels"
+msgstr "Instellingen van de tunnels"
+
+msgid "Secure point-to-point links"
+msgstr "Beveiligde punt-naar-punt-koppelingen"
+
+msgid "Group object settings"
+msgstr "Instellingen van groepsobjecten"
+
+msgid "Group object flags"
+msgstr "Vlaggen van groepsobjecten"
 
 msgid "Device to Replace"
 msgstr "Te vervangen apparaat"
@@ -2827,8 +2851,8 @@ msgstr "De groep heeft te weinig vrije groepsadressen voor de kopieën."
 msgid "This was copied in another project, or before this project was opened again. Copy it in this project to paste it."
 msgstr "Dit is gekopieerd in een ander project of voordat dit project opnieuw werd geopend. Kopieer het in dit project om het te plakken."
 
-msgid "The configuration was copied in another project, or before this project was opened again: only its parameters can be pasted."
-msgstr "De configuratie is gekopieerd in een ander project of voordat dit project opnieuw werd geopend: alleen de parameters kunnen worden geplakt."
+msgid "The configuration was copied in another project, or before this project was opened again: its group address links cannot be pasted."
+msgstr "De configuratie is gekopieerd in een ander project of voordat dit project opnieuw werd geopend: de groepsadres-koppelingen kunnen niet worden geplakt."
 
 msgid "The maximum number of group ranges has been reached."
 msgstr "Het maximale aantal groepsbereiken is bereikt."
