@@ -276,3 +276,6 @@ msgstr "Încarcă datele produsului pentru versiunea %(version)s"
 
 msgid "Different application version: device %(installed)s, recovery %(used)s. Not added to the project automatically."
 msgstr "Versiune diferită a aplicației: dispozitiv %(installed)s, recuperare %(used)s. Nu este adăugat automat în proiect."
+
+msgid "Not replaced in the project: the device added before was removed, or its address or product was changed. \"Add to Open Project\" adds the result as a new device."
+msgstr "Neînlocuit în proiect: dispozitivul adăugat anterior a fost eliminat sau i s-a schimbat adresa ori produsul. „Adăugare la proiectul deschis” adaugă rezultatul ca dispozitiv nou."

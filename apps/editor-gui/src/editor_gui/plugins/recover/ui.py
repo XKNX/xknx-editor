@@ -354,7 +354,10 @@ class RecoverPanel:
             (S.BTN_IMPORT_SNAPSHOT, busy),
             (S.BTN_EXPORT_SNAPSHOT, not chosen),
             (S.BTN_ADD_NEW, busy or not chosen),
-            (S.BTN_ADD_MERGE, busy or not chosen or not service.has_project()),
+            (
+                S.BTN_ADD_MERGE,
+                busy or not chosen or not service.has_project() or service.waiting(),
+            ),
         )
         for index, (label, disabled) in enumerate(actions):
             if index:

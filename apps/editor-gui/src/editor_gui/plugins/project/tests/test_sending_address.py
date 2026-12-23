@@ -405,7 +405,6 @@ def _recover(proj: ProjectService, source: int, target: int) -> int:
         proj.find_device_by_node_id(target),
         recovered,
         {1: _output(proj, target).id},
-        {ga.raw: ga.id for ga in proj.group_addresses},
     )
     return target
 

@@ -353,7 +353,7 @@ async def test_service_uses_dali2_reader_and_rolls_back_malformed_replacement(
         assert entry.error is None
         assert entry.recovered.addin_data == captured[0]
         cursor = project.cursor
-        assert service._add_recovered(entry, {}), entry.error
+        assert service._add_recovered(entry), entry.error
         original = project.find_device_by_address("1.1.50")
         payload = project.device_binary_data(original, "Dali2DcaBinaryData")
         assert "RuntimeDataEcgLine2" in json.loads(payload)
@@ -365,7 +365,7 @@ async def test_service_uses_dali2_reader_and_rolls_back_malformed_replacement(
         entry.recovered = _recovered(
             app, {app.id: {"siemens-dali2-recovery.json": b"[]"}}
         )
-        assert not service._add_recovered(entry, {}, replace=original.node_id)
+        assert not service._add_recovered(entry, replace=original.node_id)
         assert project.cursor == cursor
         current = project.find_device_by_address("1.1.50")
         assert current.node_id == original.node_id

@@ -270,3 +270,6 @@ msgstr "Завантажити дані продукту для версії %(v
 
 msgid "Different application version: device %(installed)s, recovery %(used)s. Not added to the project automatically."
 msgstr "Інша версія застосунку: пристрій %(installed)s, відновлення %(used)s. Не додається до проєкту автоматично."
+
+msgid "Not replaced in the project: the device added before was removed, or its address or product was changed. \"Add to Open Project\" adds the result as a new device."
+msgstr "Не замінено в проєкті: доданий раніше пристрій видалено або змінено його адресу чи продукт. «Додати до відкритого проєкту» додає результат як новий пристрій."

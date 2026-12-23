@@ -1082,7 +1082,7 @@ def test_recovered_parameters_are_added_and_undone_through_shared_recovery(
     )
     service = RecoverService(SimpleNamespace(project=project))
     cursor = project.cursor
-    assert service._add_recovered(entry, {}), entry.error
+    assert service._add_recovered(entry), entry.error
     device = project.find_device_by_address("1.1.8")
     assert device is not None
     current = configuration(device)
