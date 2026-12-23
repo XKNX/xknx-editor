@@ -2129,6 +2129,7 @@ async def test_programming_tools_record_the_download(
 ) -> None:
     from concurrent.futures import Future
 
+    from xknxeditor.download.download import DownloadResult
     from xknxeditor.download.master_reset import MasterResetResult
 
     ctx = _build_ctx(tmp_path)
@@ -2219,6 +2220,18 @@ async def test_programming_tools_record_the_download(
                 )
         assert attempts == 2
 
+        # An unload by a reset the device did not confirm.
+        monkeypatch.setattr(
+            connection,
+            "program_device",
+            lambda *args, **kwargs: done(DownloadResult(reset_unconfirmed=True)),
+        )
+        unloaded = await _data(
+            client, "connection_program_device", node_id=node_id, scope="UNLOAD_ALL"
+        )
+        assert unloaded["status"] == "not_confirmed"
+        assert recorded.pop() == (node_id, "unload_all", None, None)
+
         # The headless server has no queue. Never apply the first project's results
         # to a second project opened before the bus operation finishes.
         def switch_project(*_args: Any, **_kwargs: Any) -> Future[Any]:
@@ -2247,6 +2260,7 @@ async def test_programming_runs_in_the_operations_queue(
         OperationState,
         QueueItem,
     )
+    from xknxeditor.download.download import DownloadResult
     from xknxeditor.download.preflight import PreflightReport
     from xknxeditor.download.scope import DownloadScope
 
@@ -2288,6 +2302,7 @@ async def test_programming_runs_in_the_operations_queue(
         if outcome["state"] is not None:
             item.state = outcome["state"]
             item.message = outcome["message"]
+            item.result = outcome.get("result")
             if item.test:
                 item.result = PreflightReport(segments=(), properties=())
             assert item.ended is not None
@@ -2317,6 +2332,17 @@ async def test_programming_runs_in_the_operations_queue(
             "node_id": node_id,
             "scope": "PARAMETERS",
         }
+        outcome.update(result=DownloadResult(reset_unconfirmed=True))
+        unloaded = await _data(
+            client, "connection_program_device", node_id=node_id, scope="UNLOAD_ALL"
+        )
+        assert unloaded == {
+            "status": "not_confirmed",
+            "node_id": node_id,
+            "scope": "UNLOAD_ALL",
+        }
+        assert queued.pop().scope is DownloadScope.UNLOAD_ALL
+        outcome.update(result=None)
         assigned = await _data(
             client, "connection_assign_individual_address", node_id=node_id
         )

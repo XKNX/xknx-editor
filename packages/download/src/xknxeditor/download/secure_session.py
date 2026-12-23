@@ -116,7 +116,8 @@ class SecureConnectionManager:
         self._hook: ToolKeyCemiSecure | None = None
 
     async def open(self) -> BusConnection:
-        """Install the securer, open the connection and run S-A_Sync."""
+        """Install the securer, open the connection and run S-A_Sync. When that fails nothing
+        stays open, as for a plain connection: the caller need not close it."""
         self._install()
         try:
             if self._transport is not None:
@@ -125,7 +126,9 @@ class SecureConnectionManager:
                 self._connection = await connect(self._xknx, self._address)
             await self._synchronize(self._connection)
         except BaseException:
-            self._restore()
+            # What the closing raises does not hide why it did not open.
+            with contextlib.suppress(Exception):
+                await self.close()
             raise
         return self._connection
 

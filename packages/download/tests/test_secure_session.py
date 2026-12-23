@@ -8,6 +8,8 @@ real bus.
 
 from __future__ import annotations
 
+import asyncio
+
 import pytest
 from xknx.exceptions import ManagementConnectionTimeout
 from xknx.telegram import Telegram
@@ -118,8 +120,47 @@ async def test_open_restores_hook_when_sync_fails(
 
     with pytest.raises(SecureProgrammingError):
         await manager.open()
-    # Even on failure the previous securer is restored.
+    # Even on failure the previous securer is restored, and the connection closed: not every
+    # caller closes a session that did not open.
     assert xknx.cemi_handler.data_secure is sentinel
+    assert xknx.management.disconnected == [DEVICE]
+    # One that does closes nothing twice.
+    await manager.close()
+    assert xknx.management.disconnected == [DEVICE]
+
+
+@pytest.mark.parametrize("failure", [ManagementAckTimeout, asyncio.CancelledError])
+async def test_a_failed_open_keeps_its_error_when_the_closing_fails_too(
+    failure: type[BaseException],
+) -> None:
+    class Transport:
+        closed = 0
+
+        async def open(self) -> _FakeConnection:
+            return _FailingConnection(xknx.cemi_handler)
+
+        async def close(self) -> None:
+            self.closed += 1
+            raise RuntimeError("tunnel lost")
+
+    class _FailingConnection(_FakeConnection):
+        async def request(
+            self, payload: APCI, expected: type[APCI] | None = None
+        ) -> Telegram:
+            raise failure("no S-A_Sync response")
+
+    xknx = _FakeXKNX()
+    transport = Transport()
+    manager = SecureConnectionManager(
+        xknx,  # type: ignore[arg-type]
+        DEVICE,
+        DeviceSecurity(DEVICE, TOOL_KEY),
+        transport=transport,
+    )
+    with pytest.raises(failure):
+        await manager.open()
+    assert transport.closed == 1
+    assert xknx.cemi_handler.data_secure is None
 
 
 def test_connection_manager_rejects_mismatched_security_address() -> None:

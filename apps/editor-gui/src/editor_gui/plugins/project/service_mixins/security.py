@@ -874,7 +874,8 @@ class SecurityMixin(Declared):
     def record_secure_download(self, device: Device, result: object) -> None:
         """Record what a secured download left in the device (its ``DownloadResult``): the Tool
         Key it uses now and its next Sequence Number Sending, or the FDSK again after an
-        unload that reset it to its factory state."""
+        unload that reset it to its factory state. A reset the device did not confirm leaves the
+        Tool Key, as in :meth:`record_master_reset`."""
         if self._pid is None:
             return
         if getattr(result, "factory_reset", False):
