@@ -1555,6 +1555,24 @@ msgstr "開始：{time}"
 msgid "End: {time}"
 msgstr "終了：{time}"
 
+msgid "Report Problem…"
+msgstr "問題を報告…"
+
+msgid "Report Problem"
+msgstr "問題を報告"
+
+msgid "The log of this operation is on the clipboard. Paste it into the \"Log\" field of the bug report form."
+msgstr "この操作のログはクリップボードにあります。バグ報告フォームの「Log」欄に貼り付けてください。"
+
+msgid "The log has no entries for this operation. Nothing was copied."
+msgstr "ログにこの操作の記録がありません。何もコピーされませんでした。"
+
+msgid "The report will be public. Check it and the log for private details first. Nothing is sent automatically."
+msgstr "報告は公開されます。先に、報告とログに個人情報が含まれていないか確認してください。自動的に送信されるものはありません。"
+
+msgid "Open Bug Report Form"
+msgstr "バグ報告フォームを開く"
+
 msgid "The product data of this device is missing - its application program is not in the catalog. Import its product to edit the device."
 msgstr "このデバイスの製品データがありません。アプリケーションプログラムがカタログにありません。デバイスを編集するには、製品をインポートしてください。"
 

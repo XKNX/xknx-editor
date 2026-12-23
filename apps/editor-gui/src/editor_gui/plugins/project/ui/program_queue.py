@@ -2,7 +2,8 @@
 
 The Active tab lists the running operation and the queue behind it, each with a progress bar, its
 current text and a cancel button. The History tab keeps ended operations until cleared. Every entry
-has a collapsible status line whose details show the error, the connection and the start/end times.
+has a collapsible status line whose details show the error, the connection and the start/end times;
+a failed one can be reported from there.
 """
 
 from __future__ import annotations
@@ -54,10 +55,13 @@ class ProgramQueuePanel:
         on_cancel_all: Callable[[], None],
         on_clear_history: Callable[[], None],
         get_bus_operation: Callable[[], tuple[str, str] | None] = lambda: None,
+        on_report: Callable[[QueueItem], None] = lambda _item: None,
     ) -> None:
         """``get_bus_operation`` is the running bus operation the queue has no entry for
         (kind and address, see ``bus_operation_text``): a restart, a scan …;
-        ``get_progress`` the current progress of a queue entry or bus address."""
+        ``get_progress`` the current progress of a queue entry or bus address; ``on_report``
+        reports the problem of a failed one."""
+        self._on_report = on_report
         self._get_bus_operation = get_bus_operation
         self._get_active = get_active
         self._get_history = get_history
@@ -179,6 +183,10 @@ class ProgramQueuePanel:
         if is_open:
             imgui.indent(label_offset())
             _render_details(item)
+            if item.state is OperationState.FAILED and imgui.button(
+                f"{S.PROBLEM_REPORT}##report_problem"
+            ):
+                self._on_report(item)
             imgui.unindent(label_offset())
         imgui.separator()
         imgui.pop_id()

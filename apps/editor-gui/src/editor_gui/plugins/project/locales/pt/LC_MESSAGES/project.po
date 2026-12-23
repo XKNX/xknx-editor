@@ -1558,6 +1558,24 @@ msgstr "Início: {time}"
 msgid "End: {time}"
 msgstr "Fim: {time}"
 
+msgid "Report Problem…"
+msgstr "Comunicar problema…"
+
+msgid "Report Problem"
+msgstr "Comunicar problema"
+
+msgid "The log of this operation is on the clipboard. Paste it into the \"Log\" field of the bug report form."
+msgstr "O registo desta operação está na área de transferência. Cole-o no campo \"Log\" do formulário de comunicação de erros."
+
+msgid "The log has no entries for this operation. Nothing was copied."
+msgstr "O registo não tem entradas desta operação. Nada foi copiado."
+
+msgid "The report will be public. Check it and the log for private details first. Nothing is sent automatically."
+msgstr "A comunicação será pública. Verifique primeiro se a comunicação e o registo contêm dados privados. Nada é enviado automaticamente."
+
+msgid "Open Bug Report Form"
+msgstr "Abrir formulário de erro"
+
 msgid "The product data of this device is missing - its application program is not in the catalog. Import its product to edit the device."
 msgstr "Faltam os dados de produto deste dispositivo - o seu programa de aplicação não está no catálogo. Importe o produto para editar o dispositivo."
 

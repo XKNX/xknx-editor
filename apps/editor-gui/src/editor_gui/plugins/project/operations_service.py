@@ -21,6 +21,11 @@ from editor_gui.plugins.project.compare_match import compare_mismatch, matching_
 from editor_gui.plugins.project.device_info_view import device_info_sections
 from editor_gui.plugins.project.online_runner import OnlineButtonRunner
 from editor_gui.plugins.project.operation_text import reset_presets, scope_label
+from editor_gui.plugins.project.problem_report import (
+    ProblemReport,
+    problem_report,
+    report_fields,
+)
 from editor_gui.plugins.project.program_queue import (
     BusAction,
     DownloadTarget,
@@ -30,12 +35,15 @@ from editor_gui.plugins.project.program_queue import (
     ScriptRun,
 )
 from editor_gui.plugins.project.strings import S
+from editor_gui.strings import in_english
 
 if TYPE_CHECKING:
     from concurrent.futures import Future
+    from pathlib import Path
 
     from editor_gui.device import Device
     from editor_gui.device_info import DeviceInfo
+    from editor_gui.plugins.project.service import ProjectService
     from xknxeditor.download.image import GroupCommunication
     from xknxeditor.download.ip_secure import IpSecureConfig
     from xknxeditor.download.scope import DownloadScope
@@ -76,6 +84,59 @@ def _unqueued(operation: tuple[str, str] | None) -> tuple[str, str] | None:
     return operation
 
 
+def _path_names(path: "Path | None") -> list[str]:
+    """A project file as an error message can name it."""
+    return [] if path is None else [str(path), path.name, path.stem]
+
+
+def _project_name(project: "ProjectService") -> list[str]:
+    info = project.get_project_metadata()
+    return [] if info is None else [info.name]
+
+
+def _action_text(
+    kind: str, writes: bool, options: dict[str, Any], dali_channels: int
+) -> str:
+    """What the bus operation ``kind`` of :meth:`OperationsService.enqueue_action` does, in the
+    current language; ``options["text"]`` stays as the caller gave it."""
+    # The button that started it, without the "…" of one that asks first.
+    button = options.get("text", "").removesuffix("…")
+    match kind:
+        case "restart":
+            return S.BTN_RESTART_DEVICE
+        case "reset":
+            erase_code: int = options["erase_code"]
+            reset = next(
+                (label for label, code in reset_presets() if code == erase_code),
+                str(erase_code),
+            )
+            return f"{S.RESET_POPUP_TITLE} ({reset})"
+        case "dali":
+            text = f"{S.EDITOR_TAB_DALI}: {button}"
+            if dali_channels > 1:
+                n = options.get("channel", 0) + 1
+                text += f" ({S.DALI_CHANNEL_N.format(n=n)})"
+            return text
+        case "gira_dali":
+            return f"{S.EDITOR_TAB_GIRA_DALI}: {button}"
+        case "siemens_dali":
+            return f"{S.EDITOR_TAB_SIEMENS_DALI}: {button}"
+        case "abb_ibus":
+            return f"{IBUS.TAB}: {button}"
+        case "siemens_dca":
+            return S.PLUGIN_PARAMS_PROGRAM_DCA
+        case "mdt_firmware":
+            return S.MDT_FIRMWARE_READ
+        case "read_mdt_symbols":
+            return S.MDT_READ_SYMBOLS
+        case "mdt_symbols":
+            if options.get("synchronize"):
+                return S.MDT_SYNCHRONIZE_SYMBOLS
+            return S.MDT_PROGRAM_SYMBOLS if writes else S.MDT_COMPARE_SYMBOLS
+        case _:
+            return S.MEMORY_READ
+
+
 class OperationsService:
     """Serialise operations on the bus. Only synchronous tests omit the main thread executor."""
 
@@ -103,6 +164,8 @@ class OperationsService:
             is_busy=lambda: api.connection.busy_for_queue(self._resume_queue),
             start=self._start_program,
             io_lock=api.project.io_lock,
+            report_fields=self._report_fields,
+            private_names=self._private_names,
             cancel=api.connection.cancel_operation,
             generation=lambda: api.project.download_generation,
             refused=api.tell_refused,
@@ -125,6 +188,73 @@ class OperationsService:
         api.queue_program = self.enqueue_program
         api.queue_action = self.enqueue_action
         api.cancel_operation = self.cancel
+
+    def problem_report(self, item: QueueItem) -> ProblemReport:
+        """The failed ``item`` as a bug report: the link to the filled in form and its log."""
+        fields = item.report_fields
+        if fields is None:
+            fields = self._report_fields(item)
+        return problem_report(item, fields, self._api.log)
+
+    def _report_fields(self, item: QueueItem) -> dict[str, str]:
+        """The bug report's fields for the failed ``item``. What cannot be read stays empty: the
+        operation ends all the same."""
+        return report_fields(
+            item,
+            devices=self._read_for_report(lambda: self._report_device(item), ""),
+            # Also those of the project it started in: another one can be open by now.
+            names=[*item.private_names, *self._private_names(item)],
+        )
+
+    def _read_for_report[T](self, read: Callable[[], T], unknown: T) -> T:
+        try:
+            return read()
+        except Exception as exc:
+            self._api.log.debug(
+                "problem report: project not read", plugin="project", error=str(exc)
+            )
+            return unknown
+
+    def _report_device(self, item: QueueItem) -> str:
+        """The product of ``item``'s device ("MDT Dimmer, AKD-0401.02, M-0083_A-…"), as far as it
+        is known."""
+        project = self._api.project
+        # The node id of an operation of another project is another device in this one.
+        if item.bus_operation is not None or (
+            item.generation != project.download_generation
+        ):
+            return ""
+        parts: list[str] = []
+        product = project.get_device_info(item.node_id)
+        if product is not None:
+            name = f"{product.manufacturer_name} {product.product_name}".strip()
+            parts += [name, product.order_number]
+        device = project.find_device_by_node_id(item.node_id)
+        if device is not None and device.app is not None:
+            parts.append(device.app.id)
+        return ", ".join(part for part in parts if part)
+
+    def _private_names(self, item: QueueItem) -> list[str]:
+        """The names a report on ``item`` leaves out: those of the open project, with its path,
+        and of its devices, as an error message can name another one."""
+        project = self._api.project
+        return [
+            *self._read_for_report(lambda: _path_names(project.path), []),
+            *self._read_for_report(lambda: _path_names(project.working_path), []),
+            *self._read_for_report(lambda: _project_name(project), []),
+            *self._read_for_report(lambda: self._device_names(item), [item.name]),
+        ]
+
+    def _device_names(self, item: QueueItem) -> list[str]:
+        """The names given to the project's devices and to ``item``'s. A device named as its
+        product is left out: the report has the product."""
+        project = self._api.project
+        devices = [*project.devices, *project.unloaded_devices]
+        names = [d.name for d in devices if d.name != d.product_name]
+        products = {d.node_id: d.product_name for d in devices}
+        if item.name != products.get(item.node_id):
+            names.append(item.name)
+        return names
 
     def cancel(self, item: QueueItem) -> None:
         self.program_queue.cancel_item(item)
@@ -207,23 +337,14 @@ class OperationsService:
         target = None
         match kind:
             case "restart":
-                text, start = S.BTN_RESTART_DEVICE, conn.restart_device
+                start = conn.restart_device
             case "reset":
                 erase_code: int = options["erase_code"]
-                reset = next(
-                    (label for label, code in reset_presets() if code == erase_code),
-                    str(erase_code),
-                )
-                text = f"{S.RESET_POPUP_TITLE} ({reset})"
                 start = functools.partial(
                     self._start_master_reset, erase_code=erase_code
                 )
             case "dali":
                 channel: int = options.get("channel", 0)
-                # The button that started it, without the "…" of one that asks first.
-                text = f"{S.EDITOR_TAB_DALI}: {options['text'].removesuffix('…')}"
-                if self.dali_channel_count(device) > 1:
-                    text += f" ({S.DALI_CHANNEL_N.format(n=channel + 1)})"
                 op = options["op"]
                 start = functools.partial(
                     conn.run_dali,
@@ -232,53 +353,40 @@ class OperationsService:
                     writes=writes,
                 )
             case "gira_dali":
-                text = f"{S.EDITOR_TAB_GIRA_DALI}: {options['text'].removesuffix('…')}"
                 start = functools.partial(
                     conn.run_gira_dali,
                     op=options["op"],
                     writes=writes,
                 )
             case "siemens_dali":
-                text = (
-                    f"{S.EDITOR_TAB_SIEMENS_DALI}: {options['text'].removesuffix('…')}"
-                )
                 start = functools.partial(
                     conn.run_siemens_dali,
                     op=options["op"],
                     writes=writes,
                 )
             case "abb_ibus":
-                text = f"{IBUS.TAB}: {options['text'].removesuffix('…')}"
                 start = functools.partial(
                     conn.run_abb_ibus,
                     op=options["op"],
                     writes=writes,
                 )
             case "siemens_dca":
-                text = S.PLUGIN_PARAMS_PROGRAM_DCA
                 start = functools.partial(
                     conn.run_siemens_dca_program, blob_xml=options["data"]
                 )
             case "mdt_firmware":
                 target = self._api.project.prepare_mdt_firmware_read(node_id)
-                text, start = S.MDT_FIRMWARE_READ, conn.read_mdt_firmware
+                start = conn.read_mdt_firmware
                 finish = functools.partial(
                     self._api.project.apply_mdt_firmware_read, target
                 )
             case "read_mdt_symbols":
                 target = self._api.project.prepare_mdt_symbol_read(node_id)
-                text, start = S.MDT_READ_SYMBOLS, conn.read_mdt_symbols
+                start = conn.read_mdt_symbols
                 finish = functools.partial(
                     self._api.project.apply_mdt_symbol_read, target
                 )
             case "mdt_symbols":
-                text = (
-                    S.MDT_SYNCHRONIZE_SYMBOLS
-                    if options.get("synchronize")
-                    else S.MDT_PROGRAM_SYMBOLS
-                    if writes
-                    else S.MDT_COMPARE_SYMBOLS
-                )
                 start = functools.partial(
                     conn.run_mdt_symbols,
                     symbols=options["symbols"],
@@ -286,10 +394,13 @@ class OperationsService:
                     synchronize=options.get("synchronize", False),
                 )
             case "read_memory" | "read_plugin_memory":
-                text = S.MEMORY_READ
                 start = functools.partial(conn.read_memory, request=options["request"])
             case _:
                 raise ValueError(f"unknown bus operation {kind!r}")
+        channels = self.dali_channel_count(device) if kind == "dali" else 1
+        text = _action_text(kind, writes, options, channels)
+        with in_english():
+            english = _action_text(kind, writes, options, channels)
         item = QueueItem(
             node_id=device.node_id,
             address=device.individual_address or "",
@@ -388,6 +499,7 @@ class OperationsService:
             writes=kind in {"restart", "reset", "siemens_dca"}
             or writes
             or options.get("synchronize", False),
+            english=english,
         )
         self.program_queue.enqueue(item)
         return item

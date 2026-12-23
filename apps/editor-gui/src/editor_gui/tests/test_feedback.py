@@ -193,6 +193,31 @@ def test_bug_report_url_fills_the_forms_text_fields(clean: pytest.MonkeyPatch) -
         assert _field(form, field_id)["type"] in ("input", "textarea")
 
 
+def test_details_fill_more_fields_of_the_bug_report(clean: pytest.MonkeyPatch) -> None:
+    details = {
+        "what-happened": "Download (Full) failed:\n\nKein Gerät & keine Antwort",
+        "devices": "MDT DALI Control IP 64, SCN-DALI64.03",
+        "connection": "1.1.250 MDT SCN-IP100.03",
+    }
+    url = feedback.bug_report_url(details)
+    assert _query(url) == _query(feedback.bug_report_url()) | details
+    form = _form("bug_report.yml")
+    for field_id in details:
+        assert _field(form, field_id)["type"] == "textarea"
+
+
+def test_a_text_too_long_for_a_link_is_shortened(clean: pytest.MonkeyPatch) -> None:
+    details = {"what-happened": "Ошибка " * 2000, "connection": "USB"}
+    url = feedback.bug_report_url(details)
+    assert len(url) <= 8000
+    query = _query(url)
+    assert query["what-happened"].startswith("Ошибка Ошибка")
+    assert query["what-happened"].endswith("…")
+    # The other fields stay whole.
+    assert query["connection"] == "USB"
+    assert query["environment"] == feedback.environment()
+
+
 def test_feature_request_url(clean: pytest.MonkeyPatch) -> None:
     query = _query(feedback.feature_request_url())
     assert query == {"template": "feature_request.yml", "version": __version__}
