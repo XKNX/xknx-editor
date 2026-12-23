@@ -220,6 +220,8 @@ unverified. Initial Powerline domain commissioning is not supported.
 
 **Gira SmartSensor** (3.00): configure its display, buttons, room temperature control, scenes, links and logic in **Plugin Config** and MCP, import and export the plug-in's configuration files (`.rbg`), compile and program it as the plug-in does (no firmware update), and read its configuration back with **Recover** or from a device image (`.x19`). It needs the plug-in's character set once, imported as product data from a project or `.rbg` export with a configured SmartSensor or from the plug-in's folder. Not yet tested on real devices.
 
+**Carel Modbus-KNX gateway** (PCOS00KXN0): the **Carel** tab and MCP import the controller's variable file (`.2cf`, with its `.2ct` translations) and configure the general settings, the datapoints with their group objects and the string tables as Carel's configuration tool does; the normal download programs it, and Recover reads it back (without its texts). Not yet tested on a real device.
+
 **Cockpit and health checks** — a site-wide device table with live status, plus a panel that flags
 issues (missing or duplicate addresses, applications missing from the catalog, unlinked objects,
 group addresses without a type or sender), grouped by check with counts; hide checks per project,

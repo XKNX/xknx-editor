@@ -1,0 +1,304 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: xknx-editor carel 1.0\n"
+"Language: sv\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "Carel"
+msgstr "Carel"
+
+msgid "General Settings"
+msgstr "Allmänna inställningar"
+
+msgid "Datapoints Settings"
+msgstr "Datapunktinställningar"
+
+msgid "String Tables"
+msgstr "Texttabeller"
+
+msgid "Modbus Settings"
+msgstr "Modbus-inställningar"
+
+msgid "KNX Settings"
+msgstr "KNX-inställningar"
+
+msgid "Slave Address"
+msgstr "Slavadress"
+
+msgid "Baud"
+msgstr "Baud"
+
+msgid "Max Multiple Coils"
+msgstr "Max. coils per förfrågan"
+
+msgid "Max Multiple Regs"
+msgstr "Max. register per förfrågan"
+
+msgid "Selected Crosstable"
+msgstr "Vald crosstable"
+
+msgid "Transmission Delay (Seconds) After Bus Voltage Recovery"
+msgstr "Sändningsfördröjning (sekunder) efter busspänningens återkomst"
+
+msgid "Max Number of Telegrams per Second (0 = Unlimited)"
+msgstr "Max. antal telegram per sekund (0 = obegränsat)"
+
+msgid "Import 2CF…"
+msgstr "Importera 2CF…"
+
+msgid "Carel variable files (*.2cf *.2ct)"
+msgstr "Carel-variabelfiler (*.2cf *.2ct)"
+
+msgid "Import a variable file (.2cf) in General Settings to add datapoints."
+msgstr "Importera en variabelfil (.2cf) under \"Allmänna inställningar\" för att lägga till datapunkter."
+
+msgid "Obj #"
+msgstr "Obj. #"
+
+msgid "Variable"
+msgstr "Variabel"
+
+msgid "Description"
+msgstr "Beskrivning"
+
+msgid "Add…"
+msgstr "Lägg till…"
+
+msgid "Delete"
+msgstr "Ta bort"
+
+msgid "Select a datapoint to edit it."
+msgstr "Välj en datapunkt för att redigera den."
+
+msgid "Modbus Datapoint"
+msgstr "Modbus-datapunkt"
+
+msgid "Name"
+msgstr "Namn"
+
+msgid "Type"
+msgstr "Typ"
+
+msgid "Address Read"
+msgstr "Läsadress"
+
+msgid "Address Write"
+msgstr "Skrivadress"
+
+msgid "Number of Regs"
+msgstr "Antal register"
+
+msgid "Endianness"
+msgstr "Byteordning"
+
+msgid "Value Conversion"
+msgstr "Värdekonvertering"
+
+msgid "Value"
+msgstr "Värde"
+
+msgid "Bit Position"
+msgstr "Bitposition"
+
+msgid "Number of Bits"
+msgstr "Antal bitar"
+
+msgid "A"
+msgstr "A"
+
+msgid "B"
+msgstr "B"
+
+msgid "Rounding"
+msgstr "Avrundning"
+
+msgid "Truth Value"
+msgstr "Sanningsvärde"
+
+msgid "Invert Boolean"
+msgstr "Invertera booleskt värde"
+
+msgid "KNX Datapoint"
+msgstr "KNX-datapunkt"
+
+msgid "KNX Type"
+msgstr "KNX-typ"
+
+msgid "Mapping Table"
+msgstr "Mappningstabell"
+
+msgid "Not used"
+msgstr "Används inte"
+
+msgid "Sending Condition"
+msgstr "Sändningsvillkor"
+
+msgid "No send"
+msgstr "Ingen sändning"
+
+msgid "On change"
+msgstr "Vid ändring"
+
+msgid "On difference"
+msgstr "Vid differens"
+
+msgid "Sending Difference"
+msgstr "Sändningsdifferens"
+
+msgid "Cyclic Sending"
+msgstr "Cyklisk sändning"
+
+msgid "Interval [s]"
+msgstr "Intervall [s]"
+
+msgid "Yes"
+msgstr "Ja"
+
+msgid "No"
+msgstr "Nej"
+
+msgid "Add Datapoint"
+msgstr "Lägg till datapunkt"
+
+msgid "Filter"
+msgstr "Filter"
+
+msgid "OK"
+msgstr "OK"
+
+msgid "Cancel"
+msgstr "Avbryt"
+
+msgid "Every object of the gateway is used."
+msgstr "Alla gatewayens objekt används."
+
+msgid "Select Crosstable"
+msgstr "Välj crosstable"
+
+msgid "The file asks where the integer variables are in the controller's address range."
+msgstr "Filen frågar var heltalsvariablerna ligger i styrenhetens adressområde."
+
+msgid "#"
+msgstr "#"
+
+msgid "Number of Entries"
+msgstr "Antal poster"
+
+msgid "Text"
+msgstr "Text"
+
+msgid "Warning"
+msgstr "Varning"
+
+msgid "Importing a new 2CF file deletes all configured datapoints. Do you want to continue?"
+msgstr "Import av en ny 2CF-fil tar bort alla konfigurerade datapunkter. Vill du fortsätta?"
+
+msgid "Remove Group Associations"
+msgstr "Ta bort gruppkopplingar"
+
+msgid "This change removes group associations. Do you really want to delete them?"
+msgstr "Den här ändringen tar bort gruppkopplingar. Vill du verkligen ta bort dem?"
+
+msgid "The device is no Carel Modbus-KNX gateway."
+msgstr "Enheten är ingen Carel Modbus-KNX-gateway."
+
+msgid "No variable file is imported."
+msgstr "Ingen variabelfil har importerats."
+
+msgid "The imported variable file has no variable {index}."
+msgstr "Den importerade variabelfilen har ingen variabel {index}."
+
+msgid "The variable file cannot be read: {error}"
+msgstr "Variabelfilen kan inte läsas: {error}"
+
+msgid "Import Carel variables"
+msgstr "Importera Carel-variabler"
+
+msgid "Add Carel datapoint"
+msgstr "Lägg till Carel-datapunkt"
+
+msgid "Delete Carel datapoint"
+msgstr "Ta bort Carel-datapunkt"
+
+msgid "Change Carel datapoint"
+msgstr "Ändra Carel-datapunkt"
+
+msgid "Change Carel settings"
+msgstr "Ändra Carel-inställningar"
+
+msgid "Change Carel string table"
+msgstr "Ändra Carel-texttabell"
+
+msgid "Coil"
+msgstr "Coil"
+
+msgid "Discrete input"
+msgstr "Discrete input"
+
+msgid "Holding register"
+msgstr "Holding register"
+
+msgid "Input register"
+msgstr "Input register"
+
+msgid "Boolean"
+msgstr "Boolesk"
+
+msgid "Integer signed"
+msgstr "Heltal med tecken"
+
+msgid "Integer unsigned"
+msgstr "Heltal utan tecken"
+
+msgid "Floating point"
+msgstr "Flyttal"
+
+msgid "To nearest"
+msgstr "Till närmaste"
+
+msgid "Down"
+msgstr "Nedåt"
+
+msgid "Up"
+msgstr "Uppåt"
+
+msgid "Towards zero"
+msgstr "Mot noll"
+
+msgid "Away from zero"
+msgstr "Bort från noll"
+
+msgid "Big (2,1)"
+msgstr "Big (2,1)"
+
+msgid "Little (1,2)"
+msgstr "Little (1,2)"
+
+msgid "Big (4,3,2,1)"
+msgstr "Big (4,3,2,1)"
+
+msgid "Little (1,2,3,4)"
+msgstr "Little (1,2,3,4)"
+
+msgid "Big swapped (3,4,1,2)"
+msgstr "Big, växlad (3,4,1,2)"
+
+msgid "Little swapped (2,1,4,3)"
+msgstr "Little, växlad (2,1,4,3)"
+
+msgid "{rate} Baud"
+msgstr "{rate} Baud"
+
+msgid "Table {number}"
+msgstr "Tabell {number}"
+
+msgid "{count} variable imported"
+msgid_plural "{count} variables imported"
+msgstr[0] "{count} variabel importerad"
+msgstr[1] "{count} variabler importerade"
+
+msgid "The group associations of the following datapoints cannot be moved, so the datapoint is not deleted."
+msgstr "Gruppkopplingarna för följande datapunkter kan inte flyttas, så datapunkten tas inte bort."

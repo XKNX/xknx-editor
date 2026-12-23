@@ -1,0 +1,304 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: xknx-editor carel 1.0\n"
+"Language: fi\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "Carel"
+msgstr "Carel"
+
+msgid "General Settings"
+msgstr "Yleiset asetukset"
+
+msgid "Datapoints Settings"
+msgstr "Tietopisteiden asetukset"
+
+msgid "String Tables"
+msgstr "Tekstitaulukot"
+
+msgid "Modbus Settings"
+msgstr "Modbus-asetukset"
+
+msgid "KNX Settings"
+msgstr "KNX-asetukset"
+
+msgid "Slave Address"
+msgstr "Slave-osoite"
+
+msgid "Baud"
+msgstr "Baud"
+
+msgid "Max Multiple Coils"
+msgstr "Coilien enimmäismäärä pyynnössä"
+
+msgid "Max Multiple Regs"
+msgstr "Rekisterien enimmäismäärä pyynnössä"
+
+msgid "Selected Crosstable"
+msgstr "Valittu ristitaulukko"
+
+msgid "Transmission Delay (Seconds) After Bus Voltage Recovery"
+msgstr "Lähetysviive (sekuntia) väyläjännitteen palautumisen jälkeen"
+
+msgid "Max Number of Telegrams per Second (0 = Unlimited)"
+msgstr "Sanomien enimmäismäärä sekunnissa (0 = rajoittamaton)"
+
+msgid "Import 2CF…"
+msgstr "Tuo 2CF…"
+
+msgid "Carel variable files (*.2cf *.2ct)"
+msgstr "Carel-muuttujatiedostot (*.2cf *.2ct)"
+
+msgid "Import a variable file (.2cf) in General Settings to add datapoints."
+msgstr "Tuo muuttujatiedosto (.2cf) kohdassa Yleiset asetukset, niin voit lisätä tietopisteitä."
+
+msgid "Obj #"
+msgstr "Obj. #"
+
+msgid "Variable"
+msgstr "Muuttuja"
+
+msgid "Description"
+msgstr "Kuvaus"
+
+msgid "Add…"
+msgstr "Lisää…"
+
+msgid "Delete"
+msgstr "Poista"
+
+msgid "Select a datapoint to edit it."
+msgstr "Valitse muokattava tietopiste."
+
+msgid "Modbus Datapoint"
+msgstr "Modbus-tietopiste"
+
+msgid "Name"
+msgstr "Nimi"
+
+msgid "Type"
+msgstr "Tyyppi"
+
+msgid "Address Read"
+msgstr "Lukuosoite"
+
+msgid "Address Write"
+msgstr "Kirjoitusosoite"
+
+msgid "Number of Regs"
+msgstr "Rekisterien määrä"
+
+msgid "Endianness"
+msgstr "Tavujärjestys"
+
+msgid "Value Conversion"
+msgstr "Arvon muunnos"
+
+msgid "Value"
+msgstr "Arvo"
+
+msgid "Bit Position"
+msgstr "Bitin sijainti"
+
+msgid "Number of Bits"
+msgstr "Bittien määrä"
+
+msgid "A"
+msgstr "A"
+
+msgid "B"
+msgstr "B"
+
+msgid "Rounding"
+msgstr "Pyöristys"
+
+msgid "Truth Value"
+msgstr "Tosiarvo"
+
+msgid "Invert Boolean"
+msgstr "Käännä totuusarvo"
+
+msgid "KNX Datapoint"
+msgstr "KNX-tietopiste"
+
+msgid "KNX Type"
+msgstr "KNX-tyyppi"
+
+msgid "Mapping Table"
+msgstr "Vastaavuustaulukko"
+
+msgid "Not used"
+msgstr "Ei käytössä"
+
+msgid "Sending Condition"
+msgstr "Lähetysehto"
+
+msgid "No send"
+msgstr "Ei lähetystä"
+
+msgid "On change"
+msgstr "Muutoksessa"
+
+msgid "On difference"
+msgstr "Eron ylittyessä"
+
+msgid "Sending Difference"
+msgstr "Lähetysero"
+
+msgid "Cyclic Sending"
+msgstr "Jaksollinen lähetys"
+
+msgid "Interval [s]"
+msgstr "Väli [s]"
+
+msgid "Yes"
+msgstr "Kyllä"
+
+msgid "No"
+msgstr "Ei"
+
+msgid "Add Datapoint"
+msgstr "Lisää tietopiste"
+
+msgid "Filter"
+msgstr "Suodata"
+
+msgid "OK"
+msgstr "OK"
+
+msgid "Cancel"
+msgstr "Peruuta"
+
+msgid "Every object of the gateway is used."
+msgstr "Yhdyskäytävän kaikki objektit ovat käytössä."
+
+msgid "Select Crosstable"
+msgstr "Valitse ristitaulukko"
+
+msgid "The file asks where the integer variables are in the controller's address range."
+msgstr "Tiedosto kysyy, missä säätimen osoitealueella kokonaislukumuuttujat ovat."
+
+msgid "#"
+msgstr "#"
+
+msgid "Number of Entries"
+msgstr "Merkintöjen määrä"
+
+msgid "Text"
+msgstr "Teksti"
+
+msgid "Warning"
+msgstr "Varoitus"
+
+msgid "Importing a new 2CF file deletes all configured datapoints. Do you want to continue?"
+msgstr "Uuden 2CF-tiedoston tuonti poistaa kaikki määritetyt tietopisteet. Haluatko jatkaa?"
+
+msgid "Remove Group Associations"
+msgstr "Poista ryhmäliitokset"
+
+msgid "This change removes group associations. Do you really want to delete them?"
+msgstr "Tämä muutos poistaa ryhmäliitoksia. Haluatko varmasti poistaa ne?"
+
+msgid "The device is no Carel Modbus-KNX gateway."
+msgstr "Laite ei ole Carel Modbus-KNX -yhdyskäytävä."
+
+msgid "No variable file is imported."
+msgstr "Muuttujatiedostoa ei ole tuotu."
+
+msgid "The imported variable file has no variable {index}."
+msgstr "Tuodussa muuttujatiedostossa ei ole muuttujaa {index}."
+
+msgid "The variable file cannot be read: {error}"
+msgstr "Muuttujatiedostoa ei voi lukea: {error}"
+
+msgid "Import Carel variables"
+msgstr "Tuo Carel-muuttujat"
+
+msgid "Add Carel datapoint"
+msgstr "Lisää Carel-tietopiste"
+
+msgid "Delete Carel datapoint"
+msgstr "Poista Carel-tietopiste"
+
+msgid "Change Carel datapoint"
+msgstr "Muuta Carel-tietopistettä"
+
+msgid "Change Carel settings"
+msgstr "Muuta Carel-asetuksia"
+
+msgid "Change Carel string table"
+msgstr "Muuta Carel-tekstitaulukkoa"
+
+msgid "Coil"
+msgstr "Coil"
+
+msgid "Discrete input"
+msgstr "Discrete input"
+
+msgid "Holding register"
+msgstr "Holding-rekisteri"
+
+msgid "Input register"
+msgstr "Input-rekisteri"
+
+msgid "Boolean"
+msgstr "Totuusarvo"
+
+msgid "Integer signed"
+msgstr "Etumerkillinen kokonaisluku"
+
+msgid "Integer unsigned"
+msgstr "Etumerkitön kokonaisluku"
+
+msgid "Floating point"
+msgstr "Liukuluku"
+
+msgid "To nearest"
+msgstr "Lähimpään"
+
+msgid "Down"
+msgstr "Alaspäin"
+
+msgid "Up"
+msgstr "Ylöspäin"
+
+msgid "Towards zero"
+msgstr "Kohti nollaa"
+
+msgid "Away from zero"
+msgstr "Poispäin nollasta"
+
+msgid "Big (2,1)"
+msgstr "Big (2,1)"
+
+msgid "Little (1,2)"
+msgstr "Little (1,2)"
+
+msgid "Big (4,3,2,1)"
+msgstr "Big (4,3,2,1)"
+
+msgid "Little (1,2,3,4)"
+msgstr "Little (1,2,3,4)"
+
+msgid "Big swapped (3,4,1,2)"
+msgstr "Big, vaihdettu (3,4,1,2)"
+
+msgid "Little swapped (2,1,4,3)"
+msgstr "Little, vaihdettu (2,1,4,3)"
+
+msgid "{rate} Baud"
+msgstr "{rate} Baud"
+
+msgid "Table {number}"
+msgstr "Taulukko {number}"
+
+msgid "{count} variable imported"
+msgid_plural "{count} variables imported"
+msgstr[0] "{count} muuttuja tuotu"
+msgstr[1] "{count} muuttujaa tuotu"
+
+msgid "The group associations of the following datapoints cannot be moved, so the datapoint is not deleted."
+msgstr "Seuraavien tietopisteiden ryhmäliitoksia ei voi siirtää, joten tietopistettä ei poisteta."
