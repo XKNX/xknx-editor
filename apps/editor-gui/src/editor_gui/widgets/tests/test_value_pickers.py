@@ -1,12 +1,16 @@
 from __future__ import annotations
 
+from collections.abc import Iterator
+
 import pytest
+from imgui_bundle import imgui
 
 from editor_gui.local_time import format_date
 from editor_gui.regional import RegionalFormat
 from editor_gui.widgets.value_pickers import (
     parse_color,
     parse_date,
+    render_color_param,
     shade,
 )
 
@@ -81,3 +85,29 @@ def test_parse_date(
     text: str, regional: RegionalFormat, year_shown: bool, date: str | None
 ) -> None:
     assert parse_date(text, year_shown, "2020-01-01", regional) == date
+
+
+@pytest.fixture
+def field() -> Iterator[None]:
+    ctx = imgui.create_context()
+    io = imgui.get_io()
+    io.display_size = imgui.ImVec2(800, 600)
+    io.backend_flags |= imgui.BackendFlags_.renderer_has_textures
+    imgui.new_frame()
+    imgui.begin("Parameters")
+    yield
+    imgui.end()
+    imgui.end_frame()
+    imgui.destroy_context(ctx)
+
+
+@pytest.mark.usefixtures("field")
+@pytest.mark.parametrize("color", ["#000000", "#FFFFFF", "#00B050"])
+def test_pick_swatch(monkeypatch: pytest.MonkeyPatch, color: str) -> None:
+    monkeypatch.setattr(imgui, "arrow_button", lambda *_: True)
+    monkeypatch.setattr(
+        imgui, "color_button", lambda label, *_: label.split("##")[0] == color
+    )
+    changes: list[str] = []
+    render_color_param("color", "#123456", changes.append, False)
+    assert changes == [color]

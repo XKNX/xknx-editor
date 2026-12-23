@@ -189,19 +189,23 @@ def _render_color_popup(current: int) -> int | None:
             for col, base in enumerate(_THEME_COLORS):
                 if col:
                     imgui.same_line()
-                picked = _swatch(base, current) or picked
+                if _swatch(base, current):
+                    picked = base
             shades = {0xFFFFFF: _WHITE_SHADES, 0x000000: _BLACK_SHADES}
             for row in range(len(_SHADES)):
                 for col, base in enumerate(_THEME_COLORS):
                     if col:
                         imgui.same_line()
                     amount = shades.get(base, _SHADES)[row]
-                    picked = _swatch(shade(base, amount), current) or picked
+                    rgb = shade(base, amount)
+                    if _swatch(rgb, current):
+                        picked = rgb
             imgui.text_disabled(S.COLOR_STANDARD_COLORS)
             for col, rgb in enumerate(_STANDARD_COLORS):
                 if col:
                     imgui.same_line()
-                picked = _swatch(rgb, current) or picked
+                if _swatch(rgb, current):
+                    picked = rgb
             imgui.end_tab_item()
         if imgui.begin_tab_item(S.COLOR_ADVANCED)[0]:
             color = [((current >> s) & 0xFF) / 255.0 for s in (16, 8, 0)]
@@ -223,7 +227,7 @@ def _render_color_popup(current: int) -> int | None:
     return picked
 
 
-def _swatch(rgb: int, current: int) -> int | None:
+def _swatch(rgb: int, current: int) -> bool:
     size = imgui.ImVec2(px(18.0), px(18.0))
     if rgb == current:
         imgui.push_style_var(imgui.StyleVar_.frame_border_size, px(2.0))
@@ -234,7 +238,7 @@ def _swatch(rgb: int, current: int) -> int | None:
         imgui.pop_style_var()
     if imgui.is_item_hovered():
         imgui.set_tooltip(f"#{rgb:06X}")
-    return rgb if clicked else None
+    return clicked
 
 
 def _vec4(rgb: int) -> imgui.ImVec4:
