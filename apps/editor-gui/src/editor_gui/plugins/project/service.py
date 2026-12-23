@@ -293,6 +293,7 @@ if TYPE_CHECKING:
     from xknxeditor.proj.core.service import (
         GroupAddressInfo as CoreGroupAddressInfo,
     )
+    from xknxeditor.proj.models import ComObject as ComObjectRow
     from xknxeditor.proj.models import Device as DeviceRow
     from xknxeditor.vendor.mdt.firmware import FirmwareInfo
 # How often the evaluation in the background looks whether the user paused (seconds).
@@ -5637,15 +5638,13 @@ class ProjectService(
         device.edited_in_place = True
         self._bump(structural=False)
 
-    def _find_com_object_row(self, co_db_id: int) -> Any | None:
+    def _find_com_object_row(self, co_db_id: int) -> "ComObjectRow | None":
         """The core ComObject ORM row for ``co_db_id`` (to rebuild its instance-ref overrides)."""
         if self._pid is None:
             return None
-        for d in self._svc.devices(self._pid):
-            for c in d.com_objects:
-                if c.id == co_db_id:
-                    return c
-        return None
+        from xknxeditor.proj.models import ComObject as ComObjectRow
+
+        return self._svc.row(self._pid, ComObjectRow, co_db_id)
 
     @property
     @io_guarded(lambda: GroupAddressStyle.THREE_LEVEL)
