@@ -5,7 +5,6 @@ from collections.abc import Callable, Generator
 from contextlib import contextmanager, nullcontext
 from dataclasses import dataclass, replace
 
-import numpy as np
 from imgui_bundle import imgui
 from imgui_bundle.imgui import internal
 
@@ -778,6 +777,8 @@ def _render_slider(
     if entered is not None:
         moved = entered
     elif changed:
+        import numpy as np  # large, so not at startup
+
         # The shortest number that is this single precision one.
         moved = float(str(np.float32(moved)))
     if entered is not None or (changed and not typing):
