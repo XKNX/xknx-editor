@@ -13,6 +13,7 @@ from editor_gui.plugins.project.service import ProjectService
 from editor_gui.plugins.project.tests.test_filter_table_unloaded_devices import (
     _as_coupler,
     _two_lines,
+    _with_filter_table,
 )
 from editor_gui.plugins.project.tests.test_tunnel_group_addresses import with_tunnels
 
@@ -135,6 +136,7 @@ async def test_the_coupler_on_the_way_needs_a_download(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     with_tunnels(monkeypatch)
+    _with_filter_table(monkeypatch)
     lines = _two_lines(tmp_path)
     mcp, project = _build(tmp_path)
     _as_coupler(project._catalog)

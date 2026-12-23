@@ -4053,13 +4053,14 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         assigned (remove) is left alone; an unknown one fails the call without a change. All in
         one undo step (project_undo). Returns {node_id, changed, needs_download, bus_interface}:
         needs_download has the node_ids of the devices that have to be downloaded again because of
-        this, the couplers whose filter table changes and, with KNX Data Secure, the devices that
-        get another sender; bus_interface is as in project_get_bus_interfaces. A group address
+        this: the couplers that do not hold their filter table any more (one that did not before
+        is not listed again) and, with KNX Data Secure, the devices that get another sender; bus_interface is as in project_get_bus_interfaces. A group address
         with security "On" is refused unless the interface is secured and its device commissioned
         securely. One with "Auto" is in the clear while it is assigned to an interface that is not
         secured by its own setting; that is refused when a group object on it requires security.
         Refused too when a linked device has no room for the tunnel in its KNX Secure tables; the
-        error names it. A refused address fails the call without a change. This does not write the bus."""
+        error names it. A refused address fails the call without a change. This does not write
+        the bus."""
         require_project(ctx)
         return ctx.run_locked(
             lambda: change_bus_interface(

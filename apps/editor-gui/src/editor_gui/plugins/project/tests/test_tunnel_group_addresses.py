@@ -17,10 +17,12 @@ from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.tests.test_device_resolution import _open
 from editor_gui.plugins.project.tests.test_filter_table_unloaded_devices import (
     _as_coupler,
+    _device,
     _downloaded,
     _shown,
     _two_lines,
     _TwoLines,
+    _with_filter_table,
 )
 from xknxeditor.proj.core import application_digest
 from xknxeditor.proj.core.application_digest import BusInterfaceDef
@@ -58,6 +60,17 @@ class _Site:
             self.lines.inside, ref, **change
         )
 
+    def load_coupler(self) -> None:
+        """What the editor records after a download of the coupler."""
+        coupler = self.lines.coupler
+        communication = self.project.group_communication_for(
+            _device(self.project, coupler)
+        )
+        assert communication is not None
+        self.project.record_download(
+            coupler, "full", filter_table=communication.filter_table
+        )
+
     def table(self) -> list[str]:
         return _shown(self.project, self.lines.coupler)
 
@@ -67,6 +80,7 @@ def site(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[_Site]:
     """The lines of ``_two_lines``, all loaded. The device 1.1.5 behind the coupler 1.1.0 is the
     interface: its first tunnel has the address 1.1.251, the second one none."""
     with_tunnels(monkeypatch)
+    _with_filter_table(monkeypatch)
     lines = _two_lines(tmp_path)
     catalog = CatalogService(tmp_path / "c.xknxcatalog")
     _as_coupler(catalog)
@@ -106,10 +120,25 @@ def test_an_assigned_address_passes_the_coupler(site: _Site) -> None:
 
 def test_a_removed_address_no_longer_passes(site: _Site) -> None:
     site.change(add=[site.ga("1/0/3")])
-    site.project.record_download(site.lines.coupler, "full")
+    site.load_coupler()
     assert site.project.pending_downloads() == {}
     assert site.change(remove=[site.ga("1/0/3")]) == {site.lines.coupler}
     assert site.table() == ["1/0/1"]
+
+
+def test_a_change_taken_back_by_another_needs_no_download(site: _Site) -> None:
+    site.change(add=[site.ga("1/0/3")])
+    # The coupler never got the table with it.
+    assert site.change(remove=[site.ga("1/0/3")]) == set()
+    assert site.project.pending_downloads() == {}
+
+
+def test_a_tunnel_that_gets_its_address_later(site: _Site) -> None:
+    project = site.project
+    assert site.change(_SECOND, add=[site.ga("1/0/3")]) == set()
+    project.set_additional_address(site.lines.inside, 2, "1.1.252")
+    assert site.table() == ["1/0/1", "1/0/3"]
+    assert project.couplers_needing_download() == {site.lines.coupler}
 
 
 def test_a_coupler_whose_table_stays_needs_no_download(site: _Site) -> None:
@@ -245,21 +274,6 @@ def test_a_group_with_an_unsecured_tunnel_is_not_secured(site: _Site) -> None:
     reason = project.set_element_security("group_range", group.id, "On")
     assert reason is not None
     assert reason.endswith(f", 2/0/1: {S.GA_SECURE_TUNNEL_REFUSED}")
-
-
-def test_an_interface_being_programmed_takes_no_change(
-    site: _Site, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    coupler = site.lines.coupler
-    monkeypatch.setattr(
-        site.project,
-        "programming_conflict",
-        lambda node: "busy" if node in (None, coupler) else None,
-    )
-    with pytest.raises(ValueError, match="busy"):
-        site.change(add=[site.ga("1/0/3")])
-    # The coupler is not concerned.
-    assert site.change(add=[site.ga("1/0/2")]) == set()
 
 
 def test_the_history_names_the_device() -> None:

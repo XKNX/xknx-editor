@@ -321,32 +321,6 @@ def test_a_deleted_device_comes_back_with_it(site: _Site) -> None:
     assert site.assigned() == {_ONE: [0x0801, 0x0802, 0x0901]}
 
 
-def _load(site: _Site) -> None:
-    site.svc.set_device_commissioning(
-        site.pid, site.coupler, communication_part_loaded=True, download=True
-    )
-
-
-def _loaded(site: _Site) -> bool:
-    return bool(site.session.get_one(Device, site.coupler).communication_part_loaded)
-
-
-@pytest.mark.parametrize("downloaded", [False, True])
-def test_the_couplers_need_a_download(site: _Site, downloaded: bool) -> None:
-    _load(site)
-    start = site.svc.cursor(site.pid)
-    assert site.change(add=site.gas, couplers=[site.coupler]) == {site.coupler}
-    assert not _loaded(site)
-    if downloaded:
-        _load(site)  # a step of its own
-    while site.svc.cursor(site.pid) > start:
-        assert site.svc.undo(site.pid)
-    # A coupler loaded since holds the filter table with the addresses.
-    assert _loaded(site) is not downloaded
-    assert site.svc.redo(site.pid)
-    assert not _loaded(site)
-
-
 @pytest.mark.parametrize("schema", ["20", "23"])
 def test_the_exported_project_has_the_assignment(
     site: _Site, tmp_path: Path, schema: str

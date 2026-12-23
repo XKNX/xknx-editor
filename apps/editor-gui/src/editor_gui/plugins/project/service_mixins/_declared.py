@@ -231,9 +231,10 @@ class Declared:
             device_address: int,
             links: dict[int, set[int]] | None = None,
         ) -> tuple[set[int], set[int], int | None] | None: ...
-        def _all_device_group_addresses(
-            self, changed: tuple[int, Mapping[str, Collection[int]]] | None = None
-        ) -> dict[int, set[int]]: ...
+        def _all_device_group_addresses(self) -> dict[int, set[int]]: ...
+        @io_guarded(frozenset)
+        @revision_cached
+        def couplers_needing_download(self) -> frozenset[int]: ...
         def _device_differences(
             self,
             mine: tuple[_ProjectService, str, Any],

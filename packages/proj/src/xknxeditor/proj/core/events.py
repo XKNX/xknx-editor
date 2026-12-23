@@ -2678,8 +2678,7 @@ class SetBusInterfaceGroupAddresses(Event):
     ``@RefId`` is ``ref_id``: ``refs`` are their ids in the project file, in order. Only its
     ``<Connector>`` elements change. Its password is no part of the event, as it changes without
     an undo step. ``tokens`` gives group addresses made in the editor the id they are named by
-    (``[group_address_id, id]``). ``couplers`` are the devices whose filter table changes with
-    it; they are marked as without their group communication, which holds that table."""
+    (``[group_address_id, id]``)."""
 
     event_type: ClassVar[str] = "SetBusInterfaceGroupAddresses"
 
@@ -2687,7 +2686,6 @@ class SetBusInterfaceGroupAddresses(Event):
     ref_id: str
     refs: list[str]
     tokens: list[list[Any]] = field(default_factory=list[list[Any]])
-    couplers: list[int] = field(default_factory=list[int])
     old_refs: list[str] = field(default_factory=list[str])
     # Whether the event made the ``<BusInterface>``.
     created: bool = False
@@ -2710,7 +2708,7 @@ class SetBusInterfaceGroupAddresses(Event):
         self.old_refs = ip_secure.connected_refs(root, self.ref_id)
         ip_secure.set_connected_refs(root, self.ref_id, self.refs)
         _store_bus_interfaces(device, root)
-        self.cleared = mark_not_loaded(session, self.couplers)
+        self.cleared = {}
 
     def revert(self, session: Session) -> None:
         device = session.get(Device, self.device_id)
@@ -2729,7 +2727,7 @@ class SetBusInterfaceGroupAddresses(Event):
             group_address = session.get(GroupAddress, group_address_id)
             if group_address is not None:
                 group_address.source_id = ""
-        restore_loaded(session, self.cleared, also=self.couplers)
+        restore_loaded(session, self.cleared)
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -2737,7 +2735,6 @@ class SetBusInterfaceGroupAddresses(Event):
             "ref_id": self.ref_id,
             "refs": self.refs,
             "tokens": self.tokens,
-            "couplers": self.couplers,
             "old_refs": self.old_refs,
             "created": self.created,
             "cleared": self.cleared,

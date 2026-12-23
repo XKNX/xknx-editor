@@ -4168,15 +4168,12 @@ class ProjectService:
         *,
         add: Collection[int] = (),
         remove: Collection[int] = (),
-        couplers: Collection[int] = (),
     ) -> set[int] | None:
         """Assign the group addresses ``add`` to the bus interface ``ref_id`` (its ``@RefId``)
-        of the device, after those it has, and take ``remove`` from it; one undo step.
-        ``couplers`` are the devices whose filter table changes with it, which only the caller
-        can tell. Returns the devices whose group communication the step marks as not loaded:
-        the couplers and, with KNX Data Secure, the devices that get another sender; ``None``
-        when there is nothing to change (no step). ``KeyError`` for an unknown device or group
-        address; ``GroupAddressSecurityError``, as for a link, when one with Security ``On``
+        of the device, after those it has, and take ``remove`` from it; one undo step. Returns
+        the devices whose group communication the step marks as not loaded, with KNX Data Secure
+        those that get another sender; ``None`` when there is nothing to change (no step).
+        ``KeyError`` for an unknown device or group address; ``GroupAddressSecurityError``, as for a link, when one with Security ``On``
         would get an interface that is not secured or whose device is not commissioned
         securely."""
         state = self._state(project_id)
@@ -4237,7 +4234,6 @@ class ProjectService:
             ref_id=ref_id,
             refs=refs,
             tokens=made,
-            couplers=sorted(couplers),
         )
         state.store.append(event)
         return set(map(int, event.cleared))
