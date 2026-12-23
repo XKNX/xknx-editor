@@ -103,6 +103,9 @@ msgstr "(în catalogul local)"
 msgid "Open or create a project first to add a device."
 msgstr "Deschideți sau creați mai întâi un proiect pentru a adăuga un dispozitiv."
 
+msgid "The device was not added: its project was closed, or another one was opened meanwhile."
+msgstr "Dispozitivul nu a fost adăugat: între timp proiectul său a fost închis sau a fost deschis altul."
+
 msgid "This product has no usable application program."
 msgstr "Acest produs nu are niciun program de aplicație utilizabil."
 

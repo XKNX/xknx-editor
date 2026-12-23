@@ -1790,3 +1790,6 @@ msgstr "Projekti ruhet automatikisht me çdo ndryshim"
 
 msgid "The project could not be saved as {path}: {error}. It is still open where it was."
 msgstr "Projekti nuk mund të ruhej si {path}: {error}. Ai është ende i hapur aty ku ishte."
+
+msgid "Not saved as {path}: the project was closed, or another one was opened meanwhile."
+msgstr "Nuk u ruajt si {path}: ndërkohë projekti u mbyll ose u hap një tjetër."

@@ -1847,3 +1847,6 @@ msgstr "Het project wordt bij elke wijziging automatisch opgeslagen"
 
 msgid "The project could not be saved as {path}: {error}. It is still open where it was."
 msgstr "Het project kon niet worden opgeslagen als {path}: {error}. Het is nog geopend op de vorige locatie."
+
+msgid "Not saved as {path}: the project was closed, or another one was opened meanwhile."
+msgstr "Niet opgeslagen als {path}: het project is intussen gesloten of er is een ander geopend."

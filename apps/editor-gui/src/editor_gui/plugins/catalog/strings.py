@@ -349,6 +349,13 @@ class CatalogStrings:
         return _("Open or create a project first to add a device.")
 
     @property
+    def CATALOG_ADD_OTHER_PROJECT(self) -> str:
+        return _(
+            "The device was not added: its project was closed, or another one was opened "
+            "meanwhile."
+        )
+
+    @property
     def CATALOG_ADD_NO_APP(self) -> str:
         return _("This product has no usable application program.")
 

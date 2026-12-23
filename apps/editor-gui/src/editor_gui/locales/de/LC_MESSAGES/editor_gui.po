@@ -1944,3 +1944,6 @@ msgstr "Das Projekt wird bei jeder Änderung automatisch gespeichert"
 
 msgid "The project could not be saved as {path}: {error}. It is still open where it was."
 msgstr "Das Projekt konnte nicht als {path} gespeichert werden: {error}. Es ist weiterhin am bisherigen Ort geöffnet."
+
+msgid "Not saved as {path}: the project was closed, or another one was opened meanwhile."
+msgstr "Nicht als {path} gespeichert: Das Projekt wurde inzwischen geschlossen oder ein anderes geöffnet."

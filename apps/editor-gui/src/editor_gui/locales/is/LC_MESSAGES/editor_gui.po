@@ -1862,3 +1862,6 @@ msgstr "Verkefnið er vistað sjálfkrafa við hverja breytingu"
 
 msgid "The project could not be saved as {path}: {error}. It is still open where it was."
 msgstr "Ekki tókst að vista verkefnið sem {path}: {error}. Það er enn opið á sínum stað."
+
+msgid "Not saved as {path}: the project was closed, or another one was opened meanwhile."
+msgstr "Ekki vistað sem {path}: verkefninu var lokað eða annað opnað í millitíðinni."

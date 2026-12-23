@@ -1790,3 +1790,6 @@ msgstr "Prosjektet lagres automatisk ved hver endring"
 
 msgid "The project could not be saved as {path}: {error}. It is still open where it was."
 msgstr "Prosjektet kunne ikke lagres som {path}: {error}. Det er fortsatt åpent der det var."
+
+msgid "Not saved as {path}: the project was closed, or another one was opened meanwhile."
+msgstr "Ikke lagret som {path}: Prosjektet ble lukket, eller et annet ble åpnet i mellomtiden."

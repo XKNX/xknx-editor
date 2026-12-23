@@ -103,6 +103,9 @@ msgstr "(í staðbundnum vörulista)"
 msgid "Open or create a project first to add a device."
 msgstr "Opnaðu eða búðu til verkefni fyrst til að bæta við tæki."
 
+msgid "The device was not added: its project was closed, or another one was opened meanwhile."
+msgstr "Tækinu var ekki bætt við: verkefni þess var lokað eða annað opnað í millitíðinni."
+
 msgid "This product has no usable application program."
 msgstr "Þessi vara hefur ekkert nothæft verkforrit."
 

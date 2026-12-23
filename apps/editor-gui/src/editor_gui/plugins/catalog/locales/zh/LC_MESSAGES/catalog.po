@@ -103,6 +103,9 @@ msgstr "（无房间）"
 msgid "Open or create a project first to add a device."
 msgstr "请先打开或创建项目，然后再添加设备。"
 
+msgid "The device was not added: its project was closed, or another one was opened meanwhile."
+msgstr "未添加设备：在此期间其项目已关闭，或打开了另一个项目。"
+
 msgid "This product has no usable application program."
 msgstr "此产品没有可用的应用程序。"
 

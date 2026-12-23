@@ -726,6 +726,8 @@ class KnxGuiApp:
         self._new_project_name = PROJECT_S.PROJECT_DEFAULT_NAME
         self._new_project_style = GroupAddressStyle.THREE_LEVEL
         self._save_as_dialog: file_dialogs.SaveFileDialog | None = None
+        # The project session (see ProjectService.download_generation) Save As was chosen in.
+        self._save_as_session = 0
         # The untitled project made last: its file, the file's content then and the project's GUID.
         # While the content is the same, the file goes away with the project (see
         # _drop_unchanged_untitled).
@@ -864,6 +866,8 @@ class KnxGuiApp:
         self._new_password_action: Callable[[str], None] | None = None
         self._new_password_cancel: Callable[[], None] | None = None
         self._new_password_prompt: str | None = None
+        # The project session the password is for; None for one of an import.
+        self._new_password_session: int | None = None
         self._new_password_form = NewPasswordForm()
         # Network-drive consent: when opening/importing to a location SQLite can't use (SMB/NFS), we
         # ask before working on a local copy. `_action` runs on "Use local copy"; `_home` is shown.
@@ -900,6 +904,8 @@ class KnxGuiApp:
         # Compact Project: the analysis shown for confirmation, the result shown at the end, and the
         # cancel request the worker polls before writing (worker->render handoff via the flags).
         self._compact_analysis: CompactResult | None = None
+        # The project session that was analysed.
+        self._compact_session = 0
         self._compact_confirm_requested = False
         self._compact_result: CompactResult | None = None
         self._compact_result_requested = False
@@ -1730,6 +1736,7 @@ class KnxGuiApp:
     def _save_as(self) -> None:
         if not self._project_service.is_open or not self._can_launch_file_dialog():
             return
+        self._save_as_session = self._project_service.download_generation
         self._save_as_dialog = file_dialogs.save_file(
             S.FILE_DIALOG_SAVE_AS_TITLE,
             "",
@@ -3713,11 +3720,16 @@ class KnxGuiApp:
         self._add_recent(path)
         self._log.info("project created", path=path)
 
-    def _do_save_as(self, path: str) -> None:
+    def _do_save_as(self, path: str, session: int) -> None:
+        """Save the project of ``session`` to ``path``, not one opened since the file was asked
+        for."""
         service = self._project_service
         # An import or open in the background may switch the project while this waits for the
         # lock: only the project that is saved here is removed from its old place.
         with self._catalog_service.io_lock:
+            if service.download_generation != session:
+                self._refuse_save_as(path)
+                return
             untitled = service.path if service.is_untitled else None
             try:
                 saved = service.save_as(Path(path))
@@ -3737,6 +3749,12 @@ class KnxGuiApp:
         if saved is not None:
             self._add_recent(str(saved))
             self._flash_toast(S.SAVE_AS_OK.format(name=saved.name))
+
+    def _refuse_save_as(self, path: str) -> None:
+        self._log.warning(
+            "save as refused: another project is open", path=path, shown=True
+        )
+        self._warn_toast(S.SAVE_AS_OTHER_PROJECT.format(path=path))
 
     def _new_untitled_project(self) -> None:
         """Create a project the user has not named yet, so closing the Welcome screen never leaves
@@ -4110,14 +4128,17 @@ class KnxGuiApp:
     def _require_password_if_secure(self) -> None:
         """Ask for a password when the open project holds KNX Secure data without one (from an
         earlier version); without it the project is closed again."""
-        if not self._project_service.needs_password_setup():
-            return
+        # Worker thread: the lock keeps the project that is asked about open.
+        with self._catalog_service.io_lock:
+            if not self._project_service.needs_password_setup():
+                return
+            session = self._project_service.download_generation
 
         def protect(password: str) -> None:
-            self._run_bg(
-                S.PROGRESS_PROTECT_PROJECT,
-                lambda: self._project_service.set_project_password(password),
-            )
+            def work() -> None:
+                self._protect_project(password, session)
+
+            self._run_bg(S.PROGRESS_PROTECT_PROJECT, work)
 
         def give_up() -> None:
             self._log.warning(
@@ -4125,14 +4146,31 @@ class KnxGuiApp:
             )
             self._project_service.close()
 
-        self._request_new_password(protect, give_up)
+        self._request_new_password(protect, give_up, session=session)
+
+    def _protect_project(self, password: str, session: int) -> bool:
+        """Set the password of the project of ``session``. ``False`` when it is not open any
+        more."""
+        with self._catalog_service.io_lock:
+            if self._project_service.download_generation != session:
+                self._log.warning("password not set: another project is open")
+                return False
+            self._project_service.set_project_password(password)
+            return True
 
     def _request_new_password(
         self,
         action: Callable[[str], None],
         cancel: Callable[[], None],
         prompt: str | None = None,
+        *,
+        session: int | None = None,
     ) -> None:
+        """Ask for a new password: ``action`` gets it, ``cancel`` runs when the user declines.
+        With ``session``, it is for that project session: once another one is open, the dialog
+        closes and neither runs."""
+        # First: this can run on a worker, while a frame looks at the session.
+        self._new_password_session = session
         self._new_password_action = action
         self._new_password_cancel = cancel
         self._new_password_prompt = prompt
@@ -4144,18 +4182,26 @@ class KnxGuiApp:
     ) -> None:
         """Ask for a new password of the open project (see ``PluginAPI``): it is set behind the
         progress modal, then ``then`` runs on the UI thread."""
+        session = self._project_service.download_generation
 
         def protect(password: str) -> None:
             def work() -> None:
-                self._project_service.set_project_password(password)
-                self._ui_executor.submit(then)
+                if self._protect_project(password, session):
+                    self._ui_executor.submit(then)
 
             self._run_bg(S.PROGRESS_PROTECT_PROJECT, work)
 
-        self._request_new_password(protect, cancel, prompt)
+        self._request_new_password(protect, cancel, prompt, session=session)
 
     def _render_new_password_modal(self) -> None:
         title = f"{S.IMPORT_PASSWORD_TITLE}###new-password"
+        session = self._new_password_session
+        if session not in (None, self._project_service.download_generation):
+            # Another project is open: the password was for the one before.
+            self._new_password_action = self._new_password_cancel = None
+            self._new_password_session = None
+            self._new_password_requested = False
+            self._new_password_form.reset()
         # Opened once the worker that asked for it (and its progress modal) is gone.
         if (
             self._new_password_requested
@@ -4165,6 +4211,10 @@ class KnxGuiApp:
             imgui.open_popup(title)
             self._new_password_requested = False
         if not begin_dialog(title, width=460.0):
+            return
+        if self._new_password_action is None:
+            imgui.close_current_popup()
+            end_dialog()
             return
         imgui.text_wrapped(self._new_password_prompt or S.NEW_PASSWORD_PROMPT)
         imgui.spacing()
@@ -4176,6 +4226,7 @@ class KnxGuiApp:
         if clicked == 0 or (submitted and form.valid):
             action, password = self._new_password_action, form.password
             self._new_password_action = self._new_password_cancel = None
+            self._new_password_session = None
             form.reset()
             imgui.close_current_popup()
             if action is not None:
@@ -4183,6 +4234,7 @@ class KnxGuiApp:
         elif clicked == 1:
             cancel = self._new_password_cancel
             self._new_password_action = self._new_password_cancel = None
+            self._new_password_session = None
             form.reset()
             imgui.close_current_popup()
             if cancel is not None:
@@ -4296,10 +4348,14 @@ class KnxGuiApp:
         if self._save_as_dialog is not None and self._save_as_dialog.ready():
             result = self._save_as_dialog.result()
             self._save_as_dialog = None
-            if result:
+            session = self._save_as_session
+            if result and self._project_service.download_generation != session:
+                # Not asked first whether to replace a file.
+                self._refuse_save_as(result)
+            elif result:
                 self._maybe_overwrite_then(
                     result,
-                    lambda r=result: self._do_save_as(r),
+                    lambda r=result: self._do_save_as(r, session),
                     save_in_place_ok=True,
                     default_suffix=".xknx",
                 )
@@ -5739,6 +5795,7 @@ class KnxGuiApp:
         """Analyse in the background what Compact Project would remove, then ask to confirm."""
         if not self._can_compact():
             return
+        self._compact_session = self._project_service.download_generation
 
         def worker() -> None:
             result = self._project_service.analyse_compaction(
@@ -5753,19 +5810,25 @@ class KnxGuiApp:
         self._run_bg(S.PROGRESS_COMPACT_ANALYSE, worker)
 
     def _start_compact(self) -> None:
-        """Compact the project in the background; cancellable until it starts writing."""
+        """Compact the project that was analysed in the background; cancellable until it starts
+        writing."""
         if not self._can_compact():
             return
         self._compact_cancel = False
+        session = self._compact_session
 
         def worker() -> None:
             try:
-                result = self._project_service.compact(
-                    lambda step, done, total: self._compact_progress(
-                        step, done, total, applying=True
-                    ),
-                    cancelled=lambda: self._compact_cancel,
-                )
+                with self._catalog_service.io_lock:
+                    if self._project_service.download_generation != session:
+                        self._log.warning("not compacted: another project is open")
+                        return
+                    result = self._project_service.compact(
+                        lambda step, done, total: self._compact_progress(
+                            step, done, total, applying=True
+                        ),
+                        cancelled=lambda: self._compact_cancel,
+                    )
             except CompactCancelled:
                 self._log.info("compact project cancelled")
                 self._flash_toast(S.COMPACT_CANCELLED)
@@ -5782,6 +5845,10 @@ class KnxGuiApp:
 
     def _render_compact_modal(self) -> None:
         """Confirm Compact Project: what will be removed, the file sizes and the warning."""
+        if self._compact_session != self._project_service.download_generation:
+            # Another project is open than the one analysed.
+            self._compact_analysis = None
+            self._compact_confirm_requested = False
         if self._compact_confirm_requested:
             imgui.open_popup(S.COMPACT_TITLE)
             self._compact_confirm_requested = False

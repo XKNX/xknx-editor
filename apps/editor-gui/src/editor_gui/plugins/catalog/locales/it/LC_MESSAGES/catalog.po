@@ -103,6 +103,9 @@ msgstr "(nessuna stanza)"
 msgid "Open or create a project first to add a device."
 msgstr "Aprire o creare prima un progetto per aggiungere un dispositivo."
 
+msgid "The device was not added: its project was closed, or another one was opened meanwhile."
+msgstr "Il dispositivo non è stato aggiunto: nel frattempo il suo progetto è stato chiuso o ne è stato aperto un altro."
+
 msgid "This product has no usable application program."
 msgstr "Questo prodotto non ha un programma applicativo utilizzabile."
 

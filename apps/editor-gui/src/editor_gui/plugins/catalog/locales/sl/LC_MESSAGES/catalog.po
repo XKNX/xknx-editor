@@ -103,6 +103,9 @@ msgstr "(v lokalnem katalogu)"
 msgid "Open or create a project first to add a device."
 msgstr "Če želite dodati napravo, najprej odprite ali ustvarite projekt."
 
+msgid "The device was not added: its project was closed, or another one was opened meanwhile."
+msgstr "Naprava ni bila dodana: njen projekt je bil medtem zaprt ali pa je bil odprt drug."
+
 msgid "This product has no usable application program."
 msgstr "Ta izdelek nima uporabnega aplikacijskega programa."
 

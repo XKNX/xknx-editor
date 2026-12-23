@@ -46,6 +46,9 @@ msgstr "(in lokale catalogus)"
 msgid "Open or create a project first to add a device."
 msgstr "Open of maak eerst een project om een apparaat toe te voegen."
 
+msgid "The device was not added: its project was closed, or another one was opened meanwhile."
+msgstr "Het apparaat is niet toegevoegd: het project is intussen gesloten of er is een ander geopend."
+
 msgid "This product has no usable application program."
 msgstr "Dit product heeft geen bruikbaar applicatieprogramma."
 

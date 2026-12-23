@@ -4,6 +4,7 @@ added, with the reason."""
 
 from __future__ import annotations
 
+import threading
 from collections.abc import Iterator
 from types import SimpleNamespace
 from typing import Any, cast
@@ -42,7 +43,9 @@ def _plugin(
         "run_background": None,
         "main_thread": None,
         # Product names in the product language: the catalog's own.
-        "catalog": SimpleNamespace(product_name=lambda p: p.name or ""),
+        "catalog": SimpleNamespace(
+            product_name=lambda p: p.name or "", io_lock=threading.RLock()
+        ),
     }
     plugin._api = cast(Any, SimpleNamespace(**(fields | api)))  # pyright: ignore[reportPrivateUsage]
     plugin._log = cast(  # pyright: ignore[reportPrivateUsage]
@@ -177,6 +180,7 @@ def test_a_product_without_an_application_is_added() -> None:
 
     project = SimpleNamespace(
         is_open=True,
+        download_generation=1,
         add_device=add_device,
         device_target_segment=12,
         secure_commissioning_of=lambda _d: False,
@@ -198,6 +202,7 @@ def test_a_device_is_added_behind_the_progress_dialog() -> None:
     events: list[str] = []
     project = SimpleNamespace(
         is_open=True,
+        download_generation=1,
         add_device=lambda **_kwargs: events.append("add") or 9,
         device_target_segment=12,
         secure_commissioning_of=lambda _d: True,
@@ -210,6 +215,7 @@ def test_a_device_is_added_behind_the_progress_dialog() -> None:
             )
         ),
         product_name=lambda p: p.name,
+        io_lock=threading.RLock(),
     )
     tasks: list[tuple[str, Any]] = []
     on_main: list[Any] = []
