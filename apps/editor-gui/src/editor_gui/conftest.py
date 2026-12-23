@@ -1,5 +1,6 @@
 """The editor's tests never write to (or prune) the user's log folder: their log goes nowhere.
-Their imgui contexts read and write no imgui.ini. Every menu a test shows is checked: a separator
+Their imgui contexts read and write no imgui.ini. No test depends on what an earlier one logged to
+or drew: CI deals the tests out to several runners, so any test can follow any other. Every menu a test shows is checked: a separator
 never follows another one."""
 
 import os
@@ -7,10 +8,12 @@ from collections.abc import Iterator
 from typing import Any, cast
 
 import pytest
+import structlog
 from imgui_bundle import imgui
 from imgui_bundle.imgui import internal
 
 from editor_gui.log_file import set_session_log
+from editor_gui.widgets import parameter_widgets
 
 set_session_log(open(os.devnull, "w", encoding="utf-8"))  # noqa: SIM115 - kept for the run
 
@@ -38,6 +41,22 @@ def _no_ini_file(monkeypatch: pytest.MonkeyPatch) -> None:
         return ctx
 
     monkeypatch.setattr(imgui, "create_context", create_context)
+
+
+@pytest.fixture(autouse=True)
+def _own_log_output() -> Iterator[None]:
+    """A ``LogService`` sends the log of the whole process to the ``sys.stdout`` it finds. With
+    ``capsys`` that one is closed after the test, and the next test that logs would fail."""
+    config = structlog.get_config()
+    yield
+    structlog.configure(**config)
+
+
+@pytest.fixture(autouse=True)
+def _nothing_drawn_before(monkeypatch: pytest.MonkeyPatch) -> None:
+    """What a page drew last, and how high its labels were, moves what is drawn next."""
+    monkeypatch.setattr(parameter_widgets, "_drawn_last", [""])
+    monkeypatch.setattr(parameter_widgets, "_label_heights", {})
 
 
 @pytest.fixture(autouse=True)

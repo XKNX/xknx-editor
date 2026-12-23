@@ -208,6 +208,8 @@ def test_of_several_things_in_one_cell_the_last_shows(
 
     def record_button(_device: Any, button: UiButton, *_args: Any, **_kw: Any) -> None:
         shown.append(f"button {button.id}")
+        # As the button does: an item has to follow the move to the middle of the row.
+        imgui.dummy(imgui.ImVec2(1, 1))
 
     monkeypatch.setattr(parameter_widgets, "_render_cell_separator", record_label)
     monkeypatch.setattr(parameter_widgets, "_render_grid_param", record_param)
