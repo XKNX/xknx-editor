@@ -204,6 +204,17 @@ def snapshot(source: Path, dest: Path, progress: Progress | None = None) -> None
         raise BackupError(str(e)) from e
 
 
+def project_damage(db: sqlite3.Connection) -> str | None:
+    """Why the project file open as ``db`` is damaged, or None when SQLite finds it intact and it
+    holds a project. Raises what SQLite raises when it cannot read the file."""
+    rows = [str(r[0]) for r in db.execute("PRAGMA integrity_check")]
+    if rows != ["ok"]:
+        return "; ".join(rows[:5])
+    if db.execute("SELECT count(*) FROM projects").fetchone()[0] != 1:
+        return "no project in the file"
+    return None
+
+
 def check_project_file(path: Path) -> str | None:
     """Why the project file at ``path`` is damaged, or None when SQLite finds it intact and it
     holds a project."""
@@ -211,14 +222,10 @@ def check_project_file(path: Path) -> str | None:
         with closing(
             sqlite3.connect(f"{path.resolve().as_uri()}?mode=ro", uri=True)
         ) as db:
-            rows = [str(r[0]) for r in db.execute("PRAGMA integrity_check")]
-            if rows != ["ok"]:
-                return "; ".join(rows[:5])
-            if db.execute("SELECT count(*) FROM projects").fetchone()[0] != 1:
-                return "no project in the file"
-    except sqlite3.Error as e:
+            return project_damage(db)
+    # SQLite's own message can hold a damaged byte of the file.
+    except (sqlite3.Error, UnicodeDecodeError) as e:
         return str(e)
-    return None
 
 
 def _unique(path: Path) -> Path:

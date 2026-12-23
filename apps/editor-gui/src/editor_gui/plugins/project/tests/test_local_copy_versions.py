@@ -6,6 +6,7 @@ folder for local copies.
 
 from __future__ import annotations
 
+import contextlib
 import os
 import shutil
 import sqlite3
@@ -13,8 +14,10 @@ import subprocess
 import sys
 from collections.abc import Callable
 from pathlib import Path
+from typing import Any
 
 import pytest
+from sqlalchemy.exc import SQLAlchemyError
 
 from editor_gui.plugins.backups.store import check_project_file, snapshot
 from editor_gui.plugins.base import Logger
@@ -23,7 +26,15 @@ from editor_gui.plugins.logger.service import LogService
 from editor_gui.plugins.project import local_copy
 from editor_gui.plugins.project.local_copy import LocalCopyConflict
 from editor_gui.plugins.project.service import ProjectService
+from editor_gui.plugins.project.strings import S
+from editor_gui.plugins.project.tests._damage import (
+    damaged_page,
+    damaged_text,
+    garbage,
+    undecodable_schema,
+)
 from xknxeditor.proj import InvalidProjectPassword, ProjectPasswordRequired
+from xknxeditor.proj.db import ProjectStorageError
 
 Computer = Callable[[str], ProjectService]
 
@@ -102,6 +113,30 @@ def _crash(computer: Computer, home: Path) -> None:
     # The end of a process closes its files, and Windows replaces no open one.
     assert crashed.pid is not None
     crashed._svc.close(crashed.pid)  # pyright: ignore[reportPrivateUsage]
+
+
+def _copy_of(tmp_path: Path, name: str) -> Path:
+    """The local copy on the computer of that name."""
+    (copy,) = (tmp_path / name / "mirrors").glob("*.xknx")
+    return copy
+
+
+def _tear(copy: Path) -> None:
+    """End a process while SQLite writes to ``copy``: only the journal beside it restores it."""
+    subprocess.run(
+        [
+            sys.executable,
+            "-c",
+            "import os, sqlite3, sys\n"
+            "db = sqlite3.connect(sys.argv[1])\n"
+            "db.execute('PRAGMA cache_size = 1')\n"
+            "db.execute(\"UPDATE group_addresses SET name = 'torn' || hex(zeroblob(9000))\")\n"
+            "os._exit(0)\n",
+            str(copy),
+        ],
+        check=True,
+    )
+    assert Path(f"{copy}-journal").exists()
 
 
 def _other_name(project: ProjectService, net: Path) -> Path:
@@ -237,22 +272,8 @@ def test_a_kept_version_is_whole_after_a_crash_while_writing(
         a.create_group_address(address=f"{main}/0/1", name=f"{main} " + "x" * 5000)
     a.close()
     _crash(computer, home)
-    expected = _names(next((tmp_path / "A" / "mirrors").glob("*.xknx")))
-    (copy,) = (tmp_path / "A" / "mirrors").glob("*.xknx")
-    subprocess.run(
-        [
-            sys.executable,
-            "-c",
-            "import os, sqlite3, sys\n"
-            "db = sqlite3.connect(sys.argv[1])\n"
-            "db.execute('PRAGMA cache_size = 1')\n"
-            "db.execute(\"UPDATE group_addresses SET name = 'torn' || hex(zeroblob(9000))\")\n"
-            "os._exit(0)\n",
-            str(copy),
-        ],
-        check=True,
-    )
-    assert Path(f"{copy}-journal").exists()
+    expected = _names(_copy_of(tmp_path, "A"))
+    _tear(_copy_of(tmp_path, "A"))
     _edit(computer("B"), home, "B")
     a = computer("A")
     if replace == "choose":
@@ -308,6 +329,194 @@ def test_a_damaged_file_on_the_drive_does_not_replace_the_copy(
     a.open(home, on_conflict="local")
     a.close()
     assert _names(home) == ["first"]
+
+
+def _empty(path: Path) -> None:
+    path.write_bytes(b"")
+
+
+def _unknown_format(path: Path) -> None:
+    """SQLite reports a wrong schema format number in the header as an operational error."""
+    with path.open("r+b") as file:
+        file.seek(47)
+        file.write(b"\x05")
+
+
+@pytest.mark.parametrize(
+    "damage", [garbage, damaged_page, undecodable_schema, _empty, _unknown_format]
+)
+def test_a_damaged_copy_gives_way_to_the_intact_file_on_the_drive(
+    computer: Computer, home: Path, tmp_path: Path, damage: Callable[[Path], None]
+) -> None:
+    _create(computer("A"), home)
+    _crash(computer, home)  # the copy has a change that is not on the drive
+    copy = _copy_of(tmp_path, "A")
+    damage(copy)
+    damaged, intact = copy.read_bytes(), home.read_bytes()
+    a = computer("A")
+    a.open(home)
+    assert _open_names(a) == ["first"]
+    (kept,) = _others(home)
+    assert kept.name.startswith("house (damaged local copy ")
+    assert kept.read_bytes() == damaged
+    assert a.take_notices() == [
+        ("warning", S.LOCAL_COPY_DAMAGED.format(home=home, path=kept))
+    ]
+    a.close()
+    assert home.read_bytes() == intact
+    _edit(a, home, "A2")  # settled: the next edit is written to the drive again
+    assert _names(home) == ["A2", "first"]
+    assert _others(home) == [kept]
+    assert a.take_notices() == []
+
+
+def test_a_damaged_copy_is_kept_also_without_changes_to_the_project(
+    computer: Computer, home: Path, tmp_path: Path
+) -> None:
+    _create(computer("A"), home)
+    copy = _copy_of(tmp_path, "A")
+    with sqlite3.connect(copy) as db:
+        page_size = db.execute("PRAGMA page_size").fetchone()[0]
+        root = db.execute(
+            "SELECT rootpage FROM sqlite_master WHERE name = 'device_snapshots'"
+        ).fetchone()[0]
+    db.close()
+    with copy.open("r+b") as file:
+        file.seek((root - 1) * page_size)
+        file.write(b"x" * page_size)
+    a = computer("A")
+    a.open(home)
+    assert _open_names(a) == ["first"]
+    assert len(_others(home)) == 1
+    assert len(a.take_notices()) == 1
+
+
+def test_a_damaged_copy_is_kept_as_it_is_when_the_file_is_damaged_too(
+    computer: Computer, home: Path, tmp_path: Path
+) -> None:
+    _create(computer("A"), home)
+    garbage(home)
+    a = computer("A")
+    a.open(home, on_conflict="local")  # the damaged file is the common state now
+    a._svc.close(a.pid or 0)  # pyright: ignore[reportPrivateUsage]
+    copy = _copy_of(tmp_path, "A")
+    damaged_page(copy)
+    damaged, others = copy.read_bytes(), _others(home)
+    a = computer("A")
+    with pytest.raises((ValueError, SQLAlchemyError)):
+        a.open(home)
+    if a.pid is not None:
+        a._svc.close(a.pid)  # pyright: ignore[reportPrivateUsage]
+    assert copy.read_bytes() == damaged
+    assert _others(home) == others
+    assert a.take_notices() == []
+
+
+def test_a_copy_its_journal_restores_is_not_damaged(
+    computer: Computer, home: Path, tmp_path: Path
+) -> None:
+    a = computer("A")
+    a.new(home)
+    for main in range(1, 4):
+        a.create_group_address(address=f"{main}/0/1", name=f"{main} " + "x" * 5000)
+    a.close()
+    _crash(computer, home)
+    copy = _copy_of(tmp_path, "A")
+    expected = _names(copy)
+    _tear(copy)
+    a = computer("A")
+    a.open(home)
+    assert _open_names(a) == expected
+    assert _others(home) == []
+    a.close()
+    assert _names(home) == expected
+
+
+def test_a_locked_copy_is_not_taken_for_damaged(
+    computer: Computer, home: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _create(computer("A"), home)
+    _crash(computer, home)
+    copy = _copy_of(tmp_path, "A")
+    connect = sqlite3.connect
+
+    def impatient(*args: Any, **kwargs: Any) -> sqlite3.Connection:
+        return connect(*args, **{"timeout": 0, **kwargs})
+
+    monkeypatch.setattr(sqlite3, "connect", impatient)
+    other = connect(copy, isolation_level=None)
+    try:
+        other.execute("BEGIN EXCLUSIVE")
+        a = computer("A")
+        with pytest.raises(ProjectStorageError):
+            a.open(home)
+    finally:
+        other.close()
+    assert _others(home) == []
+    assert a.take_notices() == []
+
+
+def test_a_copy_locked_during_the_check_is_not_taken_for_damaged(
+    computer: Computer, home: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Another editor starts to write once the copy was read for the first time."""
+    _create(computer("A"), home)
+    _crash(computer, home)
+    copy = _copy_of(tmp_path, "A")
+    connect = sqlite3.connect
+    other = connect(copy, isolation_level=None, timeout=0)
+    checks = local_copy.project_damage
+
+    def locked(db: sqlite3.Connection) -> str | None:
+        with contextlib.suppress(sqlite3.OperationalError):
+            other.execute("BEGIN EXCLUSIVE")
+        try:
+            return checks(db)
+        finally:
+            if other.in_transaction:
+                other.execute("ROLLBACK")
+
+    monkeypatch.setattr(local_copy, "project_damage", locked)
+    a = computer("A")
+    try:
+        a.open(home)
+    finally:
+        other.close()
+    assert _open_names(a) == ["A", "first"]
+    assert _others(home) == []
+
+
+def test_the_file_on_the_drive_can_be_chosen_when_only_the_copy_changed(
+    computer: Computer, home: Path, tmp_path: Path
+) -> None:
+    """The way out when the copy cannot be opened, but SQLite finds it intact."""
+    _create(computer("A"), home)
+    copy = _copy_of(tmp_path, "A")
+    damaged_text(copy)
+    assert check_project_file(copy) is None
+    damaged = copy.read_bytes()
+    a = computer("A")
+    a.open(home, on_conflict="network")
+    assert _open_names(a) == ["first"]
+    (kept,) = _others(home)
+    assert kept.name.startswith("house (local copy ")
+    assert kept.read_bytes() == damaged
+    assert a.take_notices() == [("warning", S.LOCAL_COPY_KEPT.format(path=kept))]
+
+
+def test_a_damaged_copy_is_found_once_the_folder_takes_the_project(
+    computer: Computer, home: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _create(computer("A"), home)
+    undecodable_schema(_copy_of(tmp_path, "A"))
+    monkeypatch.setattr(ProjectService, "_needs_mirror", lambda _self, _path: False)
+    a = computer("A")
+    a.open(home)
+    assert _open_names(a) == ["first"]
+    assert len(_others(home)) == 1
+    a.close()
+    a.open(home)
+    assert not a.mirroring_active
 
 
 # --- closing -------------------------------------------------------------------
@@ -671,6 +880,46 @@ def test_a_copy_of_an_earlier_version_is_not_forgotten_once_the_folder_takes_the
     a.close()
     a.open(home)
     assert not a.mirroring_active
+
+
+# --- damage found when closing ---------------------------------------------------
+
+
+def test_a_copy_damaged_while_open_does_not_replace_the_file_on_the_drive(
+    computer: Computer, home: Path, tmp_path: Path
+) -> None:
+    _create(computer("A"), home)
+    intact = home.read_bytes()
+    a = computer("A")
+    a.open(home)
+    _add(a, "A")
+    damaged_page(_copy_of(tmp_path, "A"))
+    a.close()
+    assert a.last_write_back == "failed"
+    assert home.read_bytes() == intact
+    ((level, text),) = a.take_notices()
+    assert level == "error"
+    assert "damaged" in text
+    a.open(home)
+    assert _open_names(a) == ["first"]
+    assert len(_others(home)) == 1
+
+
+def test_a_damaged_copy_opened_while_the_drive_was_away_does_not_replace_the_file(
+    computer: Computer, home: Path, net: Path, tmp_path: Path
+) -> None:
+    _create(computer("A"), home)
+    intact = home.read_bytes()
+    damaged_page(_copy_of(tmp_path, "A"))
+    net.rename(tmp_path / "unplugged")
+    a = computer("A")
+    with pytest.raises(SQLAlchemyError):
+        a.open(home)
+    (tmp_path / "unplugged").rename(net)
+    a.close()
+    assert home.read_bytes() == intact
+    a.open(home)
+    assert _open_names(a) == ["first"]
 
 
 # --- replacing the project at a place --------------------------------------------

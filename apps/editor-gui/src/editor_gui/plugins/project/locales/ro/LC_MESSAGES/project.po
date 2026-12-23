@@ -5685,6 +5685,9 @@ msgstr "Neconfirmată"
 msgid "The other version of the project is kept as {path}."
 msgstr "Cealaltă versiune a proiectului este păstrată ca {path}."
 
+msgid "The editor's local copy of {home} is damaged, so the file on the network drive was opened. It may lack your last changes. The damaged copy is kept as {path}."
+msgstr "Copia locală a editorului pentru {home} este deteriorată, așa că a fost deschis fișierul de pe unitatea de rețea. Este posibil să lipsească ultimele dumneavoastră modificări. Copia deteriorată este păstrată ca {path}."
+
 msgid "{home} cannot be reached. The editor's local copy was opened instead."
 msgstr "{home} nu poate fi accesat. În schimb a fost deschisă copia locală a editorului."
 

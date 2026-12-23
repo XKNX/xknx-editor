@@ -1652,7 +1652,11 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         is opened. When both changed, the call fails with "LocalCopyConflict", changes nothing and
         keeps the current project open. Ask the user which version to go on with, then call again
         with ``on_conflict``: "local" (the copy on the editor host) or "network" (the file on the
-        drive). The other version is kept as a separate file, named in ``notices``."""
+        drive). The other version is kept as a separate file, named in ``notices``. When only the
+        local copy changed but is damaged, and the file on the drive is intact, that file is
+        opened. ``notices`` then names the file the damaged copy is kept as. Tell the user: the
+        project may lack their last changes. "network" also opens the file on the drive when only
+        the local copy changed, for a copy that cannot be opened though no damage was found."""
 
         def _open() -> None:
             try:
@@ -1970,8 +1974,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         ``network_file`` tells what became of the file of a project with a ``local_copy`` (see
         project_status), null for any other: "written", "unchanged" (there was nothing to write),
         "conflict" (the file was changed elsewhere meanwhile and was not overwritten) or "failed"
-        (the drive cannot be reached or written). After the last two the changes are only in the
-        local copy; project_open finds them there. ``notices`` are the messages about local copies
+        (the drive cannot be reached or written, or the local copy is damaged and did not replace
+        the file). After the last two the changes are only in the local copy; project_open finds
+        them there, or keeps a damaged copy as a separate file. ``notices`` are the messages about local copies
         the user sees, e.g. where the other version of a project is kept."""
         network_file: str | None = None
 

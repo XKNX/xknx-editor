@@ -5628,6 +5628,9 @@ msgstr "Ekki staðfest"
 msgid "The other version of the project is kept as {path}."
 msgstr "Hin útgáfan af verkefninu er geymd sem {path}."
 
+msgid "The editor's local copy of {home} is damaged, so the file on the network drive was opened. It may lack your last changes. The damaged copy is kept as {path}."
+msgstr "Staðbundið afrit ritilsins af {home} er skemmt og því var skráin á netdrifinu opnuð. Síðustu breytingarnar þínar gæti vantað í hana. Skemmda afritið er geymt sem {path}."
+
 msgid "{home} cannot be reached. The editor's local copy was opened instead."
 msgstr "Ekki næst í {home}. Staðbundið afrit ritilsins var opnað í staðinn."
 

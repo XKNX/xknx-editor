@@ -1956,8 +1956,20 @@ class ProjectService(
         ):
             self._notice_kept(self._local_copy(home, mirror).release())
 
-    def _notice_kept(self, kept: Path | None) -> None:
-        if kept is not None:
+    def _notice_kept(self, kept: Path | None, damaged_of: Path | None = None) -> None:
+        """Tell where the version of the project not opened is ``kept``. ``damaged_of``: it is the
+        damaged local copy of that file."""
+        if kept is not None and damaged_of is not None:
+            self._log.warning(
+                "the local copy is damaged: opened the file on the network drive",
+                home=str(damaged_of),
+                kept=str(kept),
+                shown=True,
+            )
+            self._notices.append(
+                ("warning", S.LOCAL_COPY_DAMAGED.format(home=damaged_of, path=kept))
+            )
+        elif kept is not None:
             self._log.info("kept the other version of the project", path=str(kept))
             self._notices.append(("warning", S.LOCAL_COPY_KEPT.format(path=kept)))
 
@@ -2191,8 +2203,11 @@ class ProjectService(
         For a project on a network drive, the newer one of the file there and its local copy is
         opened. When both changed, ``on_conflict`` names the one to open, and the other is kept as
         a file of its own; without it, ``LocalCopyConflict`` is raised, with the open project
-        kept. ``placed``: this editor has just put the project there, so its version is the one to
-        open, and its file may not be on the drive before the project is closed."""
+        kept. A damaged local copy is kept as a file of its own too, and the file on the drive
+        opened, when that is intact and has not changed. "network" opens the file on the drive also
+        when only the copy changed. ``placed``: this editor has just put the project there, so its
+        version is the one to open, and its file may not be on the drive before the project is
+        closed."""
         if placed:
             on_conflict = "local"
         # Hold the shared lock for the whole open (incl. the device-view build) so per-frame UI reads
@@ -2229,7 +2244,9 @@ class ProjectService(
                         home=str(path),
                         working=str(working),
                     )
-                    self._notice_kept(copy.settle(incoming))
+                    self._notice_kept(
+                        copy.settle(incoming), path if incoming.damaged else None
+                    )
             finally:
                 if incoming is not None:
                     incoming.file.unlink(missing_ok=True)

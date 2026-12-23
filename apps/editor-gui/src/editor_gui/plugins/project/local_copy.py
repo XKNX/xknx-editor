@@ -7,7 +7,7 @@ compared, as the clocks of two computers and a drive differ. A copy in which onl
 derived from the project differs (see ``_DERIVED``) counts as unchanged.
 
 Nothing is overwritten that is not known here: a version that has to give way is kept as a file of
-its own.
+its own. So is a damaged copy, for which the file on the drive is opened when that is intact.
 """
 
 from __future__ import annotations
@@ -26,7 +26,11 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Literal
 
-from editor_gui.plugins.backups.store import check_project_file, snapshot
+from editor_gui.plugins.backups.store import (
+    check_project_file,
+    project_damage,
+    snapshot,
+)
 from xknxeditor.proj.models import DeviceExportInputSnapshot, DeviceSnapshot
 
 # The tables with what the editor derived from the project. It is written when a project is only
@@ -73,6 +77,8 @@ class Incoming:
     replaces: bool
     # Whether the user chose it, so the local copy is kept in any case.
     chosen: bool
+    # Whether it replaces the local copy because that is damaged, which is kept too.
+    damaged: bool = False
 
 
 def digest(path: Path) -> str | None:
@@ -107,7 +113,8 @@ def project_digest(path: Path) -> str | None:
                         else:
                             result.update(repr(value).encode())
                     result.update(b"\n")
-    except sqlite3.Error:
+    # SQLite's own message can hold a damaged byte of the file.
+    except (sqlite3.Error, UnicodeDecodeError):
         return None
     return result.hexdigest()
 
@@ -174,6 +181,25 @@ def _sqlite_reads(path: Path) -> bool:
             raise
         return False
     return True
+
+
+def _damaged(path: Path) -> bool:
+    """Whether SQLite finds the project file at ``path`` damaged. Not when it cannot be read for
+    now, such as while another program has locked it, nor when it is only half written after a
+    crash: reading it with write access restores it from the journal beside it."""
+    try:
+        with closing(
+            sqlite3.connect(f"{path.resolve().as_uri()}?mode=rw", uri=True)
+        ) as db:
+            # One transaction, so nothing can lock the file between two reads.
+            db.execute("BEGIN")
+            return project_damage(db) is not None
+    except sqlite3.OperationalError as e:
+        # The general code stands for a content that makes no sense, the others for the access.
+        code = getattr(e, "sqlite_errorcode", sqlite3.SQLITE_ERROR)
+        return code & 0xFF == sqlite3.SQLITE_ERROR
+    except (sqlite3.Error, UnicodeDecodeError):
+        return True
 
 
 def _modified(path: Path) -> datetime.datetime | None:
@@ -299,7 +325,16 @@ class LocalCopy:
                 incoming = Incoming(file, theirs, replaces=True, chosen=False)
             elif ours == theirs:
                 self._write_record(theirs, file)
-            elif theirs == common.digest:
+            elif (
+                theirs == common.digest
+                # Damage is a change too, but nothing to go on with.
+                and _damaged(self.file)
+                and check_project_file(file) is None
+            ):
+                incoming = Incoming(
+                    file, theirs, replaces=True, chosen=False, damaged=True
+                )
+            elif theirs == common.digest and choice != "network":
                 pass  # only the copy changed
             elif (
                 not self._changed(common)
@@ -327,7 +362,9 @@ class LocalCopy:
             self._write_record(incoming.digest, incoming.file)
         else:
             kept = None
-            if self.file.is_file() and (incoming.chosen or self.unwritten):
+            if incoming.damaged:
+                kept = self._keep(self.file, "damaged local copy")
+            elif self.file.is_file() and (incoming.chosen or self.unwritten):
                 kept = self._keep(self.file, "local copy")
             os.replace(incoming.file, self.file)
             Path(f"{self.file}-journal").unlink(missing_ok=True)
@@ -340,7 +377,7 @@ class LocalCopy:
         # After a crash while SQLite was writing, only the journal beside the file restores it:
         # reading it with write access does that.
         with (
-            contextlib.suppress(sqlite3.Error),
+            contextlib.suppress(sqlite3.Error, UnicodeDecodeError),
             closing(
                 sqlite3.connect(f"{source.resolve().as_uri()}?mode=rw", uri=True)
             ) as db,
@@ -369,13 +406,16 @@ class LocalCopy:
     def write_back(self) -> WriteBack:
         """Write a changed copy to the drive, unless the file there changed too ("conflict"): then
         both stay as they are, and :meth:`fetch` asks for a choice. Raises ``OSError`` when the
-        drive cannot be reached or written."""
+        drive cannot be reached or written, or a damaged copy would replace the file there:
+        :meth:`fetch` settles that."""
         common = self._read_record()
         away = self._drive_away(common)
         if (away or os.path.exists(self.home)) and not self._changed(common):
             return "unchanged"
         if away:
             raise FileNotFoundError(f"{self.home.parent} is not available")
+        if os.path.exists(self.home) and _damaged(self.file):
+            raise OSError("the local copy is damaged")
 
         ours = digest(self.file)
 

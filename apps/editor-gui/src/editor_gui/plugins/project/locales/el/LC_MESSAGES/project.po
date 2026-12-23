@@ -5605,6 +5605,9 @@ msgstr "Δεν επιβεβαιώθηκε"
 msgid "The other version of the project is kept as {path}."
 msgstr "Η άλλη έκδοση του έργου διατηρείται ως {path}."
 
+msgid "The editor's local copy of {home} is damaged, so the file on the network drive was opened. It may lack your last changes. The damaged copy is kept as {path}."
+msgstr "Το τοπικό αντίγραφο του επεξεργαστή για το {home} είναι κατεστραμμένο, γι’ αυτό ανοίχτηκε το αρχείο στη μονάδα δικτύου. Ενδέχεται να λείπουν οι τελευταίες αλλαγές σας. Το κατεστραμμένο αντίγραφο διατηρείται ως {path}."
+
 msgid "{home} cannot be reached. The editor's local copy was opened instead."
 msgstr "Δεν είναι δυνατή η πρόσβαση στο {home}. Ανοίχτηκε το τοπικό αντίγραφο του επεξεργαστή."
 

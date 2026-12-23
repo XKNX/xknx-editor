@@ -5685,6 +5685,9 @@ msgstr "Nepotvrdené"
 msgid "The other version of the project is kept as {path}."
 msgstr "Druhá verzia projektu je uložená ako {path}."
 
+msgid "The editor's local copy of {home} is damaged, so the file on the network drive was opened. It may lack your last changes. The damaged copy is kept as {path}."
+msgstr "Lokálna kópia editora pre {home} je poškodená, preto bol otvorený súbor na sieťovej jednotke. Môžu v ňom chýbať vaše posledné zmeny. Poškodená kópia je uložená ako {path}."
+
 msgid "{home} cannot be reached. The editor's local copy was opened instead."
 msgstr "{home} nie je dostupný. Namiesto neho bola otvorená lokálna kópia editora."
 

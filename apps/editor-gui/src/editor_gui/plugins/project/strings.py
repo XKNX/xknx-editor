@@ -60,6 +60,13 @@ class ProjectStrings:
         return _("The other version of the project is kept as {path}.")
 
     @property
+    def LOCAL_COPY_DAMAGED(self) -> str:
+        return _(
+            "The editor's local copy of {home} is damaged, so the file on the network drive was "
+            "opened. It may lack your last changes. The damaged copy is kept as {path}."
+        )
+
+    @property
     def LOCAL_COPY_ONLY(self) -> str:
         return _(
             "{home} cannot be reached. The editor's local copy was opened instead."

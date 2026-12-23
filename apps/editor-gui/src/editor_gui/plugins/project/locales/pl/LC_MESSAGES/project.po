@@ -5658,6 +5658,9 @@ msgstr "Niepotwierdzony"
 msgid "The other version of the project is kept as {path}."
 msgstr "Druga wersja projektu została zachowana jako {path}."
 
+msgid "The editor's local copy of {home} is damaged, so the file on the network drive was opened. It may lack your last changes. The damaged copy is kept as {path}."
+msgstr "Kopia lokalna edytora dla {home} jest uszkodzona, dlatego otwarto plik na dysku sieciowym. Może w nim brakować Twoich ostatnich zmian. Uszkodzona kopia została zachowana jako {path}."
+
 msgid "{home} cannot be reached. The editor's local copy was opened instead."
 msgstr "Brak dostępu do {home}. Zamiast tego otwarto kopię lokalną edytora."
 

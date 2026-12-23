@@ -5542,6 +5542,9 @@ msgstr "未確認"
 msgid "The other version of the project is kept as {path}."
 msgstr "プロジェクトのもう一方のバージョンは{path}として残されています。"
 
+msgid "The editor's local copy of {home} is damaged, so the file on the network drive was opened. It may lack your last changes. The damaged copy is kept as {path}."
+msgstr "{home}のエディターのローカル・コピーが破損しているため、ネットワーク・ドライブ上のファイルを開きました。最後の変更が含まれていない可能性があります。破損したコピーは{path}として残されています。"
+
 msgid "{home} cannot be reached. The editor's local copy was opened instead."
 msgstr "{home}にアクセスできません。代わりにエディターのローカル・コピーを開きました。"
 

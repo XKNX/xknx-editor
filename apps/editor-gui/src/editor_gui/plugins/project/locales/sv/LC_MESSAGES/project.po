@@ -5602,6 +5602,9 @@ msgstr "Inte bekräftad"
 msgid "The other version of the project is kept as {path}."
 msgstr "Den andra versionen av projektet finns kvar som {path}."
 
+msgid "The editor's local copy of {home} is damaged, so the file on the network drive was opened. It may lack your last changes. The damaged copy is kept as {path}."
+msgstr "Redigerarens lokala kopia av {home} är skadad, så filen på nätverksenheten öppnades. Den kan sakna dina senaste ändringar. Den skadade kopian finns kvar som {path}."
+
 msgid "{home} cannot be reached. The editor's local copy was opened instead."
 msgstr "{home} kan inte nås. Redigerarens lokala kopia öppnades i stället."
 
