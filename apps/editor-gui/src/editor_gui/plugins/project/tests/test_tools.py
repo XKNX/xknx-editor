@@ -289,6 +289,9 @@ class FakeReplaceProject:
     def copy_plugin_groups(self, nid, targets, data, on_lost):
         assert (nid, targets) == (100, {})
 
+    def own_object_settings(self, device):
+        return None
+
     def object_settings(self, device):
         settings = {"flags": {}, "priority": None, "datapoint_type": None}
         texts = {"description": None, "texts": {}, "acknowledges": None}

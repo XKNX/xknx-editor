@@ -2300,14 +2300,12 @@ class ProjectPlugin:
         segment = project.device_segments().get(target_node_id)
         target_name, target_label = target.name, device_label(target)
         place = project.device_place(target_node_id)
-        settings = project.object_settings(target)
-        if project.plugin_data(target_node_id).provider is not None:
-            # A plug-in stores all of them for its configuration, which the new device does not
-            # get: an object of the same number can be another one there.
-            settings = [
-                replace(s, flags={}, priority=None, datapoint_type=None, texts={})
-                for s in settings
-            ]
+        # A plug-in stores flags, priorities, data types and texts for its configuration too: only
+        # what was changed besides belongs to the device.
+        own = project.own_object_settings(target)
+        settings = (
+            project.object_settings(target) if own is None else list(own.settings)
+        )
         # number -> {ga_id: is_sending} for the target's linked objects.
         old_links: dict[int, dict[int, bool]] = {}
         for co in target.get_visible_com_objects():
@@ -2362,7 +2360,10 @@ class ProjectPlugin:
         if segment is not None and not target_ia:
             project.park_device(new_id)
         lost = project.take_over_place(new_id, place) if place is not None else []
-        refused = project.apply_object_settings(new_id, settings, reset=False)
+        taken, left = (
+            (settings, []) if own is None else project.own_settings_for(new_id, own)
+        )
+        refused = project.apply_object_settings(new_id, taken, reset=False) + left
         new_dev = project.find_device_by_node_id(new_id) or new_dev
         new_objects = new_dev.get_visible_com_objects()
         mapped = 0

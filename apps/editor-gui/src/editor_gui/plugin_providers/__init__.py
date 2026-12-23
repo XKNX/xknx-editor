@@ -170,6 +170,16 @@ class CopyProvider(Protocol):
 
 
 @runtime_checkable
+class ObjectDefaultsProvider(Protocol):
+    """A provider whose configuration also holds what the user changed on the group objects."""
+
+    def object_defaults(self, device: Device) -> tuple[NativeObject, ...]:
+        """The group objects as the plug-in itself gives them for the configuration, each with
+        the reference it is stored under."""
+        ...
+
+
+@runtime_checkable
 class CompiledImageProvider(Protocol):
     def export_image(
         self, device: Device, communication: GroupCommunication | None

@@ -13,6 +13,7 @@ import pytest
 
 from editor_gui.plugin_providers import busch_jaeger_rcp as rcp
 from editor_gui.plugin_providers import gira_lkext as lkext
+from editor_gui.plugin_providers import provider_for
 from editor_gui.plugins.base import Logger
 from editor_gui.plugins.catalog.service import CatalogService
 from editor_gui.plugins.logger.service import LogService
@@ -565,6 +566,18 @@ def test_a_siemens_device_is_copied_without_its_last_download(siemens: Any) -> N
     assert pasted.last_download == own.last_download
 
 
+def test_a_replaced_siemens_device_keeps_only_a_changed_flag(siemens: Any) -> None:
+    proj, add = siemens
+    template, plain, changed = add("Template"), add("Plain"), add("Changed")
+    device = proj.find_device_by_node_id(changed)
+    proj.set_flag(device, device.com_objects[0].id, "read", True)
+    for old, read in ((plain, False), (changed, True)):
+        known = {d.node_id for d in proj.devices}
+        assert _plugin(proj).tools_replace_device(old, template) == (0, [])
+        (new,) = {d.node_id for d in proj.devices} - known or {old}
+        assert [flags.read for flags in _flags(proj, new)] == [read]
+
+
 def test_a_siemens_configuration_stays_with_its_order_number(siemens: Any) -> None:
     proj, add = siemens
     source, other = add("Source"), add("Other", "X2")
@@ -720,28 +733,271 @@ def test_a_pasted_push_button_with_own_flags_can_be_exported(
     assert not proj.find_device_by_node_id(target).com_objects[0].flags.read
 
 
-def test_a_replaced_push_button_leaves_the_flags_of_the_template(
+FUNCTION = "powertool:0:function"
+
+
+@pytest.fixture
+def buttons(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    """The objects of the same number can have another function in its configuration."""
+) -> tuple[ProjectService, int, int]:
+    """A push button to replace, and the template: the same product, set up alike."""
     proj, template = native_project(tmp_path, monkeypatch)
     proj.setup_plugin(proj.find_device_by_node_id(template))
+    proj.edit_plugin_parameter(
+        proj.find_device_by_node_id(template), FUNCTION, "switch_rocker"
+    )
     (old,) = proj.clone_device(template)
-    function = "powertool:0:function"
-    for node, value in ((template, "switch_rocker"), (old, "blind_rocker")):
-        proj.edit_plugin_parameter(proj.find_device_by_node_id(node), function, value)
+    return proj, old, template
+
+
+def _flags(proj: ProjectService, node_id: int) -> list[Any]:
+    device = proj.find_device_by_node_id(node_id)
+    assert device is not None
+    return [co.flags for co in device.com_objects]
+
+
+def _shown(proj: ProjectService, node_id: int, number: int) -> tuple[Any, ...]:
+    device = proj.find_device_by_node_id(node_id)
+    assert device is not None
+    co = next(c for c in device.com_objects if c.number == number)
+    return co.flags, co.priority, co.dpt.code, co.description
+
+
+def _exportable(proj: ProjectService, node_id: int) -> None:
+    """The export compares the flags in the project with those in the plug-in data."""
+    assert proj._pid is not None
+    row = proj._svc.row(proj._pid, DeviceRow, node_id)
+    assert row is not None
+    binary_data_for_export(row)
+
+
+def test_a_replacement_leaves_the_flags_the_plug_in_set(
+    buttons: tuple[ProjectService, int, int],
+) -> None:
+    """The objects of the same number can have another function in its configuration."""
+    proj, old, template = buttons
     device = proj.find_device_by_node_id(old)
+    assert device is not None
+    proj.edit_plugin_parameter(device, FUNCTION, "blind_rocker")
+    device = proj.find_device_by_node_id(old)
+    assert device is not None
     proj.set_com_object_description(device, device.com_objects[0].id, "Kitchen")
+    assert _flags(proj, old)[:2] != _flags(proj, template)[:2]
 
-    def flags(node: int) -> list[Any]:
-        return [co.flags for co in proj.find_device_by_node_id(node).com_objects]
+    assert _plugin(proj).tools_replace_device(old, template) == (0, [])
 
-    assert flags(old)[:2] != flags(template)[:2]
-    _plugin(proj).tools_replace_device(old, template)
     (new,) = (d.node_id for d in proj.devices if d.node_id != template)
-    assert flags(new) == flags(template)
+    assert _flags(proj, new) == _flags(proj, template)
+    assert _shown(proj, new, 0)[3] == "Kitchen"
+    _exportable(proj, new)
+
+
+def test_a_replacement_takes_over_what_the_user_changed(
+    buttons: tuple[ProjectService, int, int],
+) -> None:
+    proj, old, template = buttons
+    device = proj.find_device_by_node_id(old)
+    assert device is not None
+    reference = device.com_objects[0].id
+    proj.set_flag(device, reference, "read", True)
+    proj.set_com_object_priority(
+        proj.find_device_by_node_id(old),  # pyright: ignore[reportArgumentType]
+        reference,
+        "High",
+    )
+    # The template has changes of its own, which stay.
+    device = proj.find_device_by_node_id(template)
+    assert device is not None
+    proj.set_flag(device, device.com_objects[1].id, "read", True)
+    wanted = _shown(proj, old, 0)
+    before = _entries(proj, old)
+    steps = len(proj.history())
+
+    assert _plugin(proj).tools_replace_device(old, template) == (0, [])
+
+    assert len(proj.history()) == steps + 1
+    (new,) = (d.node_id for d in proj.devices if d.node_id != template)
+    assert _shown(proj, new, 0) == wanted
+    assert (wanted[0].read, wanted[1]) == (True, "High")
+    assert _flags(proj, new)[1] == _flags(proj, template)[1]
+    _exportable(proj, new)
+    after = _entries(proj, new)
+    proj.undo()
+    assert _entries(proj, old) == before
+    assert _shown(proj, old, 0) == wanted
+    proj.redo()
+    assert _shown(proj, new, 0) == wanted
+    assert _entries(proj, new) == after
+    _exportable(proj, new)
+
+
+def test_the_settings_of_several_objects_do_not_undo_each_other(
+    buttons: tuple[ProjectService, int, int],
+) -> None:
+    proj, old, template = buttons
+
+    def current() -> Any:
+        return proj.find_device_by_node_id(old)
+
+    first, second = (co.id for co in current().com_objects)
+    proj.set_flag(current(), second, "read", True)
+    proj.set_com_object_datapoint_type(current(), first, "1.002")
+    proj.set_com_object_description(current(), first, "Kitchen")
+    wanted = [_shown(proj, old, co.number) for co in current().com_objects]
+    assert wanted[0][2:] == ("1.002", "Kitchen")
+
+    assert _plugin(proj).tools_replace_device(old, template) == (0, [])
+
+    (new,) = (d.node_id for d in proj.devices if d.node_id != template)
+    numbers = [co.number for co in proj.find_device_by_node_id(new).com_objects]  # pyright: ignore[reportOptionalMemberAccess]
+    assert [_shown(proj, new, number) for number in numbers] == wanted
+    _exportable(proj, new)
+
+
+def test_a_flag_only_the_application_has_counts_as_changed(
+    buttons: tuple[ProjectService, int, int],
+) -> None:
+    """ETS stores no flag that is the application's own, also when the plug-in has another."""
+    proj, old, template = buttons
+    assert proj._pid is not None
+    proj._svc.copy_device_binary_data(proj._pid, old, (), remove=[POWERTOOL])
+    row = proj._svc.row(proj._pid, DeviceRow, old)
+    assert row is not None
+    led = max(row.com_objects, key=lambda co: co.id)
+    unset = dict.fromkeys(("read_flag", "read_flag_override"))
+    proj._svc.set_fields(proj._pid, [["com_object", led.id, unset]])
+    proj._bump()
+    wanted = _flags(proj, old)
+    assert wanted[1].read and not _flags(proj, template)[1].read
+    assert _plugin(proj).tools_replace_device(old, template) == (0, [])
+    (new,) = (d.node_id for d in proj.devices if d.node_id != template)
+    assert _flags(proj, new) == wanted
+    _exportable(proj, new)
+
+
+@pytest.mark.parametrize("same", [False, True])
+def test_a_change_of_an_object_with_another_function_is_told(
+    buttons: tuple[ProjectService, int, int], same: bool
+) -> None:
+    proj, old, template = buttons
+    for node, function in ((old, "blind_rocker"), (template, "switch_rocker")):
+        device = proj.find_device_by_node_id(node)
+        assert device is not None
+        proj.edit_plugin_parameter(device, FUNCTION, function)
+        if node == old or same:
+            device = proj.find_device_by_node_id(node)
+            assert device is not None
+            proj.set_flag(device, device.com_objects[0].id, "read", True)
+    label = proj.object_settings(proj.find_device_by_node_id(old))[0].label  # pyright: ignore[reportArgumentType]
+
+    _, errors = _plugin(proj).tools_replace_device(old, template)
+
+    # Not when the new device has the same value anyway.
+    told = S.TOOLS_REPLACE_SETTINGS_REFUSED.format(object=label)
+    assert errors == ([] if same else [told])
+    (new,) = (d.node_id for d in proj.devices if d.node_id != template)
+    assert _flags(proj, new) == _flags(proj, template)
+    _exportable(proj, new)
+
+
+def test_a_change_is_told_when_the_replacement_has_another_application(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    proj, old = native_project(tmp_path, monkeypatch)
+    proj.setup_plugin(proj.find_device_by_node_id(old))
+    (plain,) = proj.clone_device(old)
+    device = proj.find_device_by_node_id(old)
+    proj.set_flag(device, device.com_objects[0].id, "read", True)
+    label = proj.object_settings(proj.find_device_by_node_id(old))[0].label
+    # The larger push button of the family, whose objects have the same numbers and sizes.
+    fixtures = "packages/download/tests/fixtures/powertool"
+    root = next(p for p in Path(__file__).parents if (p / fixtures).is_dir())
+    apps = {
+        name: parse_application_xml((root / fixtures / name).read_bytes(), "M-0007")[0]
+        for name in ("21.xml", "22.xml", "31.xml", "32.xml")
+    }
+    large = "HP-2"
+    monkeypatch.setattr(
+        proj,
+        "_resolve_app",
+        lambda program, *_args: apps["22.xml" if program == large else "21.xml"],
+    )
+    monkeypatch.setattr(
+        proj,
+        "_second_application_source",
+        lambda program: lambda: apps["32.xml" if program == large else "31.xml"],
+    )
+    template = proj.add_device("P-2", large, "Large", apps["22.xml"])
+    proj.setup_plugin(proj.find_device_by_node_id(template))
+
+    told = S.TOOLS_REPLACE_SETTINGS_REFUSED.format(object=label)
+    assert _plugin(proj).tools_replace_device(plain, template) == (0, [])
+    assert _plugin(proj).tools_replace_device(old, template) == (0, [told])
+    for device in proj.devices:
+        assert _flags(proj, device.node_id) == _flags(proj, template)
+        _exportable(proj, device.node_id)
+
+
+def test_settings_are_told_when_the_configuration_cannot_be_read(
+    buttons: tuple[ProjectService, int, int],
+) -> None:
+    proj, old, template = buttons
+    device = proj.find_device_by_node_id(old)
+    assert device is not None
+    proj.set_flag(device, device.com_objects[0].id, "read", True)
+    device = proj.find_device_by_node_id(old)
+    assert device is not None
+    provider = provider_for(device)
+    assert provider is not None
+    defaults = provider.object_defaults  # pyright: ignore[reportAttributeAccessIssue]
+
+    def unreadable(asked: Any) -> Any:
+        if asked.node_id == old:
+            raise ValueError("no product data")
+        return defaults(asked)
+
+    label = proj.object_settings(device)[0].label
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(provider, "object_defaults", unreadable)
+        _, errors = _plugin(proj).tools_replace_device(old, template)
+    # Only the object that differs from the new one.
+    assert errors == [S.TOOLS_REPLACE_SETTINGS_REFUSED.format(object=label)]
+
+
+@pytest.mark.usefixtures("config")
+def test_a_replaced_smartsensor_keeps_the_changed_flags(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, app: Any
+) -> None:
+    proj, template = sensor(tmp_path, monkeypatch, app)
+    device = proj.find_device_by_node_id(template)
+    assert device is not None
+    proj.setup_plugin(device)
+    (old,) = proj.clone_device(template)
+    device = proj.find_device_by_node_id(old)
+    assert device is not None
+    co = next(c for c in device.com_objects if c.db_id is not None)
+    assert proj.own_object_settings(device) is not None
+    assert not any(s.any_set for s in proj.own_object_settings(device).settings)  # pyright: ignore[reportOptionalMemberAccess]
+    proj.set_flag(device, co.id, "read", not co.flags.read)
+    # As imported: a text of its own, and a priority the plug-in never uses.
+    texts = {"text_override": "Own text", "priority": "High"}
+    assert proj._pid is not None
+    other = next(c for c in device.com_objects if c.db_id not in (None, co.db_id))
+    proj._svc.set_fields(proj._pid, [["com_object", other.db_id, texts]])
+    proj._bump()
+    wanted = _flags(proj, old)
+    assert wanted != _flags(proj, template)
+
+    assert _plugin(proj).tools_replace_device(old, template) == (0, [])
+
+    (new,) = (d.node_id for d in proj.devices if d.node_id != template)
+    assert _flags(proj, new) == wanted
+    stored = {o.number: o.flags.read for o in model(proj, new).objects()}
+    assert stored[co.number] == (not co.flags.read)
     device = proj.find_device_by_node_id(new)
-    assert device.com_objects[0].description == "Kitchen"
+    assert device is not None
+    replaced = device.find_com_object(other.id)
+    assert replaced is not None and replaced.name == "Own text"
 
 
 def test_an_imported_push_button_is_copied_with_its_flags(
@@ -891,12 +1147,15 @@ def test_a_panel_gets_the_data_and_the_links_of_another_one(panel: Any) -> None:
 def test_a_replacement_panel_has_the_links_in_its_data(panel: Any) -> None:
     proj, template, _group = panel
     (old,) = proj.clone_device(template, include_links=True)
-    _, errors = _plugin(proj).tools_replace_device(old, template)
-    assert S.RCP_NATIVE_LINKS_DIFFER not in errors
+    assert _plugin(proj).tools_replace_device(old, template) == (1, [])
     (new,) = (d.node_id for d in proj.devices if d.node_id != template)
     assert _raw(proj, new) == {"1 Bit": {LIGHT}}
     assert _panel_groups(proj, new) == {LIGHT: ("Light", "source-id")}
     assert _programmable(proj, new)
+
+    # The flags of an object no control uses any more are not those of the user.
+    (unlinked,) = proj.clone_device(new)
+    assert _plugin(proj).tools_replace_device(unlinked, template) == (0, [])
 
     # A group address no control of the template has.
     other = proj.create_group_address("6/0/1", "Other")

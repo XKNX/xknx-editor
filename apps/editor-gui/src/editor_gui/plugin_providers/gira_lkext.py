@@ -636,6 +636,15 @@ class GiraLkExtProvider:
             return self.read(device)
         return self._config(device, blob, model, links=reset)
 
+    def object_defaults(self, device: Device) -> tuple[NativeObject, ...]:
+        _blob, model = self._model(device)
+        defaults = model.default_flags()
+        return tuple(
+            dataclasses.replace(obj, flags=_flags(defaults[number]))
+            for obj in self._objects(device, model, links=False)
+            if (number := int(obj.key.split(":")[1])) in defaults
+        )
+
     def export(self, device: Device) -> bytes:
         stored = _stored(device)
         if stored is None:

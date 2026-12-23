@@ -987,13 +987,15 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         """The Tools window's replace device: replace a device by a copy of a template device.
         Identify the replaced device by ``node_id`` OR ``device_address`` (an individual address
         like "1.0.30"), the template by ``template_node_id`` OR ``template_device_address``; one
-        of each pair. The copy has the parameters and the plug-in data of the template. It gets what belongs to the
-        place of the replaced device: name, description, comment, installation hints, completion
-        status, room, trade, individual address, additional addresses and IP settings; and its
-        group objects get the group address links and the settings (flags, priority, datapoint
-        type, texts) of the replaced device's objects with the same number and size (of a device
-        configured through a plug-in only the links and descriptions: its plug-in decides on the
-        others). The serial
+        of each pair. The copy has the parameters and the plug-in data of the template. It gets
+        what belongs to the place of the replaced device: name, description, comment,
+        installation hints, completion status, room, trade, individual address, additional
+        addresses and IP settings; and its group objects get the group address links and the
+        settings (flags, priority, datapoint type, texts) of the replaced device's objects with
+        the same number and size. When a plug-in configured the replaced device, only settings
+        changed besides those of the plug-in count. They go to an object that is the same one in
+        the configuration of both devices, else errors names the object, unless the new one has
+        the same values. The serial
         number, the MAC address and what was downloaded are not taken over: the new device has to
         be programmed. Undoable with project_undo (one step). Returns {replaced, mapped, errors}:
         replaced is false when nothing was changed, e.g. because KNX Secure does not allow one

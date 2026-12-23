@@ -144,5 +144,5 @@ def test_scenes_with_values_are_to_be_programmed() -> None:
 
 @pytest.mark.parametrize("text", ["no XML", "<device type='other' />", "<other />"])
 def test_other_data_is_refused(text: str) -> None:
-    with pytest.raises(DaliCommissioningError):
+    with pytest.raises(ValueError, match="DALI configuration"):
         for_another_gateway(text.encode("utf-16-le"), individual_address="", project="")

@@ -17,21 +17,29 @@ from dataclasses import dataclass, field, replace
 from types import SimpleNamespace
 from typing import TYPE_CHECKING, Any, cast
 
+from editor_gui.device import ComObject, Device
 from editor_gui.plugins.project.service_mixins._declared import Declared
+from editor_gui.plugins.project.service_mixins.carry_over import (
+    ObjectSettings,
+    matching_object,
+)
 from editor_gui.plugins.project.strings import S
 from xknxeditor.dali.backup_copy import for_another_gateway
-from xknxeditor.dali.connection import DaliCommissioningError
 from xknxeditor.dali.profiles import PROFILES
+from xknxeditor.proj.core.dpt import normalize_datapoint_type
 from xknxeditor.proj.core.events import COM_OBJECT_FLAGS
 from xknxeditor.proj.core.service import BinaryDataEntry, ComObjectRef
 from xknxeditor.proj.models import ComObject as ObjectRow
 from xknxeditor.vendor.smarttouch.blob import BLOB_NAME as SMARTTOUCH
 
 if TYPE_CHECKING:
-    from editor_gui.device import Device
-    from editor_gui.plugin_providers import NativeGroupProvider, PluginProvider
+    from editor_gui.plugin_providers import (
+        NativeGroupProvider,
+        NativeObject,
+        PluginProvider,
+    )
 
-__all__ = ["OnLost", "PluginCopyMixin", "PluginData", "not_copied_text"]
+__all__ = ["OnLost", "OwnSettings", "PluginCopyMixin", "PluginData", "not_copied_text"]
 
 # Told what a copy does not get: the name of its source, and what it is.
 OnLost = Callable[[str, str], None]
@@ -79,6 +87,76 @@ class PluginData:
     def holds_links(self) -> bool:
         """Whether a download wants the links in the data to be those in the project."""
         return getattr(self.provider, "holds_links", False)
+
+
+@dataclass(frozen=True)
+class OwnSettings:
+    """The settings of the group objects of a device configured through a plug-in, without those
+    the plug-in gives them. ``roles`` tells by reference what each object is in the
+    configuration: the application, the provider and the plug-in's own name of it. It is empty
+    when the configuration cannot be read; ``settings`` then holds those of the plug-in too."""
+
+    settings: tuple[ObjectSettings, ...]
+    roles: Mapping[str, tuple[str, ...]]
+
+
+def _datapoint_type(value: str | None) -> str | None:
+    """To compare; an imported one can name several types."""
+    try:
+        return normalize_datapoint_type(value)
+    except ValueError:
+        return value
+
+
+def _without_defaults(
+    wanted: ObjectSettings, default: "NativeObject"
+) -> ObjectSettings:
+    """What the user changed of the settings the plug-in gives as ``default``."""
+    datapoint_type = _datapoint_type(wanted.datapoint_type)
+    return replace(
+        wanted,
+        flags={
+            name: None
+            if value == default.flags.get(name.removesuffix("_flag"))
+            else value
+            for name, value in wanted.flags.items()
+        },
+        priority=None
+        if wanted.priority == default.default_priority
+        else wanted.priority,
+        datapoint_type=None
+        if datapoint_type == _datapoint_type(default.dpt)
+        else wanted.datapoint_type,
+        texts={
+            name: value
+            for name, value in wanted.texts.items()
+            if name != "text_override" or value != default.text
+        },
+    )
+
+
+def _has(co: ComObject, stored: ObjectRow, wanted: ObjectSettings) -> bool:
+    """Whether the group object is already set as ``wanted``, apart from the description."""
+    texts = {"text_override": co.name, "function_text_override": co.function_text}
+    return (
+        all(
+            value is None or getattr(co.flags, name.removesuffix("_flag")) == value
+            for name, value in wanted.flags.items()
+        )
+        and wanted.priority in (None, co.priority)
+        and (
+            not wanted.datapoint_type
+            or _datapoint_type(wanted.datapoint_type)
+            in (
+                _datapoint_type(stored.datapoint_type_override),
+                _datapoint_type(co.dpt.code),
+            )
+        )
+        and all(
+            value in (getattr(stored, name), texts.get(name))
+            for name, value in wanted.texts.items()
+        )
+    )
 
 
 def _configured_fields(co: ObjectRow) -> dict[str, Any]:
@@ -137,6 +215,105 @@ class PluginCopyMixin(Declared):
             order_number=row.order_number,
         )
 
+    def _object_roles(
+        self, device: Device
+    ) -> "dict[str, tuple[NativeObject, tuple[str, ...]]] | None":
+        """The group objects as the device's plug-in gives them, with their role (see
+        :class:`OwnSettings`), by reference; None when its configuration cannot be read."""
+        from editor_gui.plugin_providers import ObjectDefaultsProvider, provider_for
+
+        try:
+            provider = provider_for(device)
+            if provider is None or device.app is None:
+                return None
+            defaults = (
+                provider.object_defaults(device)
+                if isinstance(provider, ObjectDefaultsProvider)
+                else provider.read(device).objects
+            )
+        except ValueError as error:
+            self._log.warning(
+                "plug-in configuration cannot be read",
+                device=device.node_id,
+                error=str(error),
+            )
+            return None
+        app, kind = device.app.id, provider.id
+        return {
+            obj.reference: (obj, (app, kind, obj.key, obj.size, obj.dpt, obj.text))
+            for obj in defaults
+        }
+
+    def own_object_settings(self, device: Device) -> OwnSettings | None:
+        """What the user changed on the group objects of a device configured through a plug-in;
+        None for another device."""
+        if self.plugin_data(device.node_id).provider is None:
+            return None
+        settings = [self._changeable(device, s) for s in self.object_settings(device)]
+        roles = self._object_roles(device)
+        if roles is None:
+            return OwnSettings(tuple(settings), {})
+        return OwnSettings(
+            tuple(
+                _without_defaults(wanted, roles[wanted.reference][0])
+                if wanted.reference in roles
+                else wanted
+                for wanted in settings
+            ),
+            {reference: role for reference, (_obj, role) in roles.items()},
+        )
+
+    def _changeable(self, device: Device, wanted: ObjectSettings) -> ObjectSettings:
+        """The settings without those the device's plug-in lets nobody change, and with the flags
+        that count although the project does not store them."""
+        data = self.plugin_data(device.node_id)
+        if data.holds_links:
+            # The controls of the panel decide on them.
+            return replace(wanted, flags={}, priority=None)
+        if getattr(data.provider, "fixed_priority", None) is not None:
+            wanted = replace(wanted, priority=None)
+        co = device.find_com_object(wanted.reference)
+        if co is None or not getattr(data.provider, "shows_object_flags", False):
+            return wanted
+        shown = {
+            name: getattr(co.flags, name.removesuffix("_flag"))
+            if value is None
+            else value
+            for name, value in wanted.flags.items()
+        }
+        return replace(wanted, flags=shown)
+
+    def own_settings_for(
+        self, node_id: int, own: OwnSettings
+    ) -> tuple[list[ObjectSettings], list[ObjectSettings]]:
+        """The settings another device takes from ``own``, for :meth:`apply_object_settings`, and
+        those it does not take. An object that is the same one in the configuration of both takes
+        all of them, another one of the same number and size only the description: what was set on
+        it has another meaning there. Not named are values the object has anyway."""
+        device = self.find_device_by_node_id(node_id)
+        row = self._device_row(node_id)
+        if device is None or row is None:
+            return [], list(own.settings)
+        roles = (self._object_roles(device) or {}) if own.roles else {}
+        rows = {co.id: co for co in row.com_objects}
+        objects = device.get_visible_com_objects()
+        taken: list[ObjectSettings] = []
+        left: list[ObjectSettings] = []
+        for wanted in own.settings:
+            co = matching_object(objects, wanted.number, wanted.size)
+            role = own.roles.get(wanted.reference)
+            if co is None or (
+                role is not None and co.id in roles and roles[co.id][1] == role
+            ):
+                taken.append(wanted)
+                continue
+            taken.append(
+                replace(wanted, flags={}, priority=None, datapoint_type=None, texts={})
+            )
+            if co.db_id is None or not _has(co, rows[co.db_id], wanted):
+                left.append(wanted)
+        return taken, left
+
     def copy_plugin_data(
         self,
         node_id: int,
@@ -186,7 +363,7 @@ class PluginCopyMixin(Declared):
                 continue
             try:
                 payload, more = self._data_for(node_id, entry, data, lost, has_own)
-            except (ValueError, DaliCommissioningError) as error:
+            except ValueError as error:
                 self._log.warning(
                     "plug-in data cannot be copied", name=entry.name, error=str(error)
                 )

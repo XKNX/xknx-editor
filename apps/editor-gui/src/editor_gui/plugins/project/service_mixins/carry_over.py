@@ -40,6 +40,8 @@ class ObjectSettings:
     # The stored fields of a renamed object.
     texts: dict[str, str]
     acknowledges: str | None
+    # The group object of the application.
+    reference: str = ""
 
     @property
     def any_set(self) -> bool:
@@ -137,6 +139,7 @@ class CarryOverMixin(Declared):
                         if (value := getattr(stored, name))
                     },
                     acknowledges=stored.acknowledges,
+                    reference=co.id,
                 )
             )
         return found

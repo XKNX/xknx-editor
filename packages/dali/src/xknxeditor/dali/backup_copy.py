@@ -4,7 +4,6 @@ from __future__ import annotations
 
 from xml.etree import ElementTree as ET
 
-from xknxeditor.dali.connection import DaliCommissioningError
 from xknxeditor.dali.model import GROUP_MISSING, SHORT_ADDR_UNASSIGNED
 
 _SCENES_AND_TEMPLATES = {
@@ -34,14 +33,14 @@ def for_another_gateway(
     the DALI line of the first gateway, with their addresses and assignments and the light
     calibration measured there, are left out: programming them into the other gateway, or
     restoring it from them, would address devices that are not on its line. Raises
-    ``DaliCommissioningError`` for data that is no such backup."""
+    ``ValueError`` for data that is no such backup."""
     parser = ET.XMLParser(target=ET.TreeBuilder(insert_comments=True, insert_pis=True))
     try:
         root = ET.fromstring(data, parser=parser)
     except (ValueError, ET.ParseError) as exc:
-        raise DaliCommissioningError(f"invalid DALI configuration: {exc}") from exc
+        raise ValueError(f"invalid DALI configuration: {exc}") from exc
     if root.tag != "device" or root.get("type") not in ("gc16", "e64pro"):
-        raise DaliCommissioningError("unsupported DALI configuration")
+        raise ValueError("unsupported DALI configuration")
     root.set("CanRestore", "False")
     root.set("IndividualAddress", individual_address)
     root.set("Project", project)

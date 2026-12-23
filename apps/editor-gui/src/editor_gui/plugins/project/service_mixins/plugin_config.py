@@ -457,7 +457,11 @@ class PluginConfigMixin(Declared):
                 and old.size == role.size
                 and old.dpt == role.dpt
                 and source is not None
-                and compatible_dpt(role.dpt, source.datapoint_type_override)
+                # A changed object leaves the others with what the user set on them.
+                and (
+                    object_changes is not None
+                    or compatible_dpt(role.dpt, source.datapoint_type_override)
+                )
             )
             fields_: dict[str, Any] = {
                 "ref_id": role.reference,
@@ -487,7 +491,7 @@ class PluginConfigMixin(Declared):
                 fields_["priority"] = role.priority
                 for name, value in role.flags.items():
                     fields_[name + "_flag"] = fields_[name + "_flag_override"] = value
-            if role.text:
+            if role.text and not (compatible and object_changes is not None):
                 fields_["text_override"] = role.text
             fields_.update((object_changes or {}).get(role.reference, {}))
             effective_objects.append(
