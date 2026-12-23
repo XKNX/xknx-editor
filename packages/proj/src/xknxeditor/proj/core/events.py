@@ -1312,6 +1312,25 @@ class SyncDeviceComObjects(Event):
             also=(self.device_id,) if self.added_ids or self.removed else (),
         )
 
+    def changes_links(self, session: Session, *, undo: bool) -> bool:
+        """Whether applying (or undoing) the event now changes a link: it removes a linked
+        object or brings one back. An object it added can have a link too when it is undone, by
+        a change that is no undo step."""
+        if undo and any(snap["links"] for snap in self.removed):
+            return True
+        linked = session.query(ComObject.ref_id, ComObject.instance_ref_id).filter(
+            ComObject.links.any()
+        )
+        if undo:
+            linked = linked.filter(ComObject.id.in_(self.added_ids))
+            return linked.first() is not None
+        target_refs = {row[0] for row in self.target}
+        return any(
+            qualified_com_object_ref(ref_id, instance_ref_id, self.app_program_id)
+            not in target_refs
+            for ref_id, instance_ref_id in linked.filter_by(device_id=self.device_id)
+        )
+
     def to_dict(self) -> dict[str, Any]:
         return {
             "device_id": self.device_id,
