@@ -184,14 +184,29 @@ msgstr "Varnostna kopija je poškodovana: {error}"
 msgid "Backup of {created}"
 msgstr "Varnostna kopija z dne {created}"
 
-msgid "Restore from Backup"
-msgstr "Obnovitev iz varnostne kopije"
+msgid "Project Not Opened"
+msgstr "Projekt ni bil odprt"
 
-msgid "The project {name} could not be opened: {error}"
-msgstr "Projekta {name} ni bilo mogoče odpreti: {error}"
+msgid "The project {name} could not be opened. The file is damaged or is not a project file."
+msgstr "Projekta {name} ni bilo mogoče odpreti. Datoteka je poškodovana ali ni projektna datoteka."
+
+msgid "The project {name} could not be opened. Its local copy is damaged."
+msgstr "Projekta {name} ni bilo mogoče odpreti. Njegova lokalna kopija je poškodovana."
 
 msgid "The project file {name} no longer exists."
 msgstr "Projektna datoteka {name} ne obstaja več."
+
+msgid "The project {name} could not be opened. The reason is in the log."
+msgstr "Projekta {name} ni bilo mogoče odpreti. Razlog je naveden v dnevniku."
+
+msgid "No backup of this file was found in the backup folder."
+msgstr "V mapi varnostnih kopij ni bilo mogoče najti varnostne kopije te datoteke."
+
+msgid "The project {name} that was open before is now closed."
+msgstr "Prej odprti projekt {name} je zdaj zaprt."
+
+msgid "The project file {name} was replaced while it was copied. Try again."
+msgstr "Projektna datoteka {name} je bila med kopiranjem zamenjana. Poskusite znova."
 
 msgid "Its newest backup is from {created}. Restore the project from it? A file that is there now is kept under another name."
 msgstr "Njegova najnovejša varnostna kopija je z dne {created}. Želite projekt obnoviti iz nje? Datoteka, ki je zdaj tam, se ohrani pod drugim imenom."

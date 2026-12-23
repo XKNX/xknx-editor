@@ -1995,6 +1995,30 @@ msgstr "Ek adresleri ata"
 msgid "Change additional addresses"
 msgstr "Ek adresleri değiştir"
 
+msgid "Assigned Group Addresses"
+msgstr "Atanan Grup Adresleri"
+
+msgid "The group addresses used by programs connected through this device, such as Home Assistant. The couplers let them through."
+msgstr "Home Assistant gibi bu cihaz üzerinden bağlanan programların kullandığı grup adresleri. Birleştiriciler bunları geçirir."
+
+msgid "Without an individual address the tunnel is not in use, and its group addresses do not count for the filter tables."
+msgstr "Bireysel adresi olmayan tünel kullanılmaz ve grup adresleri filtre tablolarında sayılmaz."
+
+msgid "No group addresses assigned"
+msgstr "Atanmış grup adresi yok"
+
+msgid "Assign Group Addresses…"
+msgstr "Grup Adresleri Ata…"
+
+msgid "Assign Group Addresses"
+msgstr "Grup Adresleri Ata"
+
+msgid "A main or middle group assigns the group addresses it has now, not the ones created in it later."
+msgstr "Bir ana veya orta grup, şu anda içerdiği grup adreslerini atar, sonradan oluşturulanları atamaz."
+
+msgid "Internal"
+msgstr "Dahili"
+
 msgid "Add device {name}"
 msgstr "Cihaz ekle: {name}"
 
@@ -3432,6 +3456,11 @@ msgstr "Plugin Kurulumu"
 
 msgid "The change removed these group address links:"
 msgstr "Değişiklik şu grup adresi bağlantılarını kaldırdı:"
+
+msgid "The change removed {count} group address link. Undo brings it back."
+msgid_plural "The change removed {count} group address links. Undo brings them back."
+msgstr[0] "Değişiklik {count} grup adresi bağlantısını kaldırdı. Geri al onu geri getirir."
+msgstr[1] "Değişiklik {count} grup adresi bağlantısını kaldırdı. Geri al onları geri getirir."
 
 msgid "Import Plugin Configuration…"
 msgstr "Plugin Yapılandırmasını İçe Aktar…"
@@ -5683,6 +5712,9 @@ msgstr "Değişiklik kaydedilmedi: {path} proje dosyasını başka bir program k
 
 msgid "The change was not saved: the project file {path} could not be written. Check the disk and try again, or save the project somewhere else with {save_as}."
 msgstr "Değişiklik kaydedilmedi: {path} proje dosyasına yazılamadı. Diski kontrol edip yeniden deneyin ya da projeyi {save_as} ile başka bir yere kaydedin."
+
+msgid "The change was not saved: another editor has changed the project {path} since it was opened here. Open the project again to go on with its current state."
+msgstr "Değişiklik kaydedilmedi: {path} projesi burada açıldığından beri başka bir düzenleyici tarafından değiştirildi. Güncel durumuyla devam etmek için projeyi yeniden açın."
 
 msgid "The project file {path} is write-protected, so changes cannot be saved. To edit the project, save it somewhere else with {save_as}."
 msgstr "{path} proje dosyası yazmaya karşı korumalı olduğundan değişiklikler kaydedilemez. Projeyi düzenlemek için {save_as} ile başka bir yere kaydedin."

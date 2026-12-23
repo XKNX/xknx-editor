@@ -12,7 +12,7 @@ from fastmcp import Client, FastMCP
 from fastmcp.exceptions import ToolError
 
 from editor_gui.plugins.project.service import ProjectService
-from editor_gui.plugins.project.tests._damage import damaged_page
+from editor_gui.plugins.project.tests._damage import damaged_page, damaged_text
 
 from .test_server import _build, _data
 
@@ -109,6 +109,51 @@ async def test_a_client_is_told_that_the_local_copy_is_damaged(
     (notice,) = opened["notices"]
     assert "is damaged" in notice
     assert str(kept) in notice
+
+
+async def test_a_damaged_local_copy_is_not_written_to_the_drive(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    mcp, project, home = _on_a_drive(tmp_path, monkeypatch)
+    async with Client(mcp) as client:
+        await _data(client, "project_new", path=str(home))
+        copy = project.working_path
+        assert copy is not None
+        await _data(client, "project_close")
+        intact = home.read_bytes()
+        damaged_text(copy)
+        with pytest.raises(
+            ToolError, match=r"in the editor's log\. No project is open"
+        ):
+            await client.call_tool("project_open", {"path": str(home)})
+        status = await _data(client, "project_status")
+    assert not status["open"]
+    assert home.read_bytes() == intact
+
+
+async def test_a_client_is_told_which_file_could_not_be_opened(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    mcp, project, home = _on_a_drive(tmp_path, monkeypatch)
+    async with Client(mcp) as client:
+        await _data(client, "project_new", path=str(home))
+        copy = project.working_path
+        assert copy is not None
+        await _data(client, "project_close")
+        # The drive is gone, and the local copy is damaged.
+        home.unlink()
+        damaged_page(copy)
+        with pytest.raises(ToolError) as caught:
+            await client.call_tool("project_open", {"path": str(home)})
+        assert str(caught.value) == (
+            f"{home} could not be opened. The editor's local copy of it is damaged. "
+            "No project is open now."
+        )
+        with pytest.raises(ToolError, match="cannot be read") as caught:
+            await client.call_tool(
+                "project_open", {"path": str(home), "on_conflict": "network"}
+            )
+    assert "No project is open" not in str(caught.value)
 
 
 @pytest.mark.parametrize("empty", [False, True], ids=["missing", "empty"])

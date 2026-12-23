@@ -3,7 +3,7 @@ import secrets
 import tempfile
 import threading
 import zipfile
-from collections.abc import Callable
+from collections.abc import Callable, Collection
 from dataclasses import replace
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, Concatenate, cast
@@ -11,6 +11,7 @@ from typing import TYPE_CHECKING, Any, Concatenate, cast
 from xknx.telegram.apci import GroupValueRead, GroupValueWrite
 
 from editor_gui import file_dialogs
+from editor_gui.concurrency import raise_on_refusal
 from editor_gui.device import (
     ComObject,
     address_order,
@@ -62,6 +63,7 @@ from editor_gui.plugins.project.project_diff import (
 from editor_gui.plugins.project.service import (
     DeviceConfigClipboard,
     ElementDetails,
+    RemovedLink,
     SecurityTablesFull,
     additional_address_error_text,
     interface_bus_access,
@@ -162,6 +164,8 @@ if TYPE_CHECKING:
 
 # BinaryData entry name of the triton LCD display configuration (mirrors the blob reader).
 _TRITON_LCD_BLOB = "TritonLcd-Config"
+# How many removed links the notice after a parameter edit lists.
+_REMOVED_LINKS_SHOWN = 5
 
 # App settings of KNX Secure (whether adding a secure device asks for its certificate).
 _SECURITY_SETTINGS = "security"
@@ -362,7 +366,9 @@ class ProjectPlugin:
             get_parked_address=api.project.parked_address,
             get_selected_device=lambda: api.project.selected_device,
             set_selected_device=self._set_selected_device,
-            on_param_change=self.handle_param_change,
+            on_param_change=functools.partial(
+                self.handle_param_change, tell_removed_links=True
+            ),
             get_selected_node_ids=lambda: api.project.selected_node_ids,
             on_param_change_selected=self._handle_param_change_selected,
             on_param_change_channels=self._handle_param_change_channels,
@@ -448,6 +454,8 @@ class ProjectPlugin:
             get_additional_address_count=api.project.additional_address_count,
             on_additional_address_change=self._change_additional_address,
             on_assign_additional_addresses=self._assign_additional_addresses,
+            get_bus_interfaces=api.project.bus_interfaces,
+            on_change_tunnel_group_addresses=self._change_tunnel_group_addresses,
             get_ip_settings=api.project.ip_settings,
             on_ip_settings_change=api.project.set_ip_settings,
             use_serial_number_default=lambda: api.connection.use_serial_number,
@@ -1308,7 +1316,9 @@ class ProjectPlugin:
         api = self._api
         return PluginParamsPanel(
             # The panel shows the reason for a refused value; logged, nobody would see it.
-            functools.partial(self.handle_param_change, raise_on_error=True),
+            functools.partial(
+                self.handle_param_change, raise_on_error=True, tell_removed_links=True
+            ),
             self.add_plugin_collection_item,
             self.remove_plugin_collection_item,
             self._handle_program_dca,
@@ -2805,7 +2815,10 @@ class ProjectPlugin:
         new_value: str,
         *,
         raise_on_error: bool = False,
+        tell_removed_links: bool = False,
     ) -> None:
+        """Make a parameter edit. ``tell_removed_links``: show a notice with the group address
+        links it removed, for an edit in the editor (an MCP client gets them in its result)."""
         # BLOB-backed rows (Siemens N141 DCA plug-in state) take a dedicated write path:
         # locate the DeviceBinaryData entry, call the vendor writer, replace the compressed
         # payload. The standard set_param only knows ParameterRef ids.
@@ -2853,7 +2866,8 @@ class ProjectPlugin:
                 )
             return
         try:
-            self._api.project.set_param(device, param_id, new_value)
+            with self._api.project.collect_removed_links() as removed:
+                self._api.project.set_param(device, param_id, new_value)
         except ValueError as exc:
             from editor_gui.native_pages import NativeConfirmationRequired
 
@@ -2865,6 +2879,28 @@ class ProjectPlugin:
                 param=param_id,
                 error=str(exc),
             )
+            return
+        if tell_removed_links:
+            self._tell_removed_links(removed)
+
+    def _tell_removed_links(self, removed: list[RemovedLink]) -> None:
+        """Show one notice with the links a parameter edit removed (none: no notice)."""
+        if not removed:
+            return
+        # The notice of a warning stays long enough to read a list; the other one is gone after
+        # two seconds.
+        show = self._api.warn or self._api.notify
+        if show is None:
+            return
+        count = len(removed)
+        lines = [S.PARAMETER_REMOVED_LINKS(count).format(count=count)]
+        lines += [
+            f"{link.group_object}: {link.group_address}"
+            for link in removed[:_REMOVED_LINKS_SHOWN]
+        ]
+        if (more := count - _REMOVED_LINKS_SHOWN) > 0:
+            lines.append(S.PARAMETER_REMOVED_LINKS_MORE.format(count=more))
+        show("\n".join(lines))
 
     def _apply_siemens_blob_edit(
         self, device: "Device", ref_id: str, new_value: str
@@ -3015,7 +3051,9 @@ class ProjectPlugin:
     def _handle_param_change_all(
         self, device: "Device", param_id: str, new_value: str
     ) -> None:
-        n = self._api.project.set_param_on_matching(device, param_id, new_value)
+        with self._api.project.collect_removed_links() as removed:
+            n = self._api.project.set_param_on_matching(device, param_id, new_value)
+        self._tell_removed_links(removed)
         self._api.log.info(
             "multi-fill parameter", plugin="project", param=param_id, devices=n
         )
@@ -3025,7 +3063,10 @@ class ProjectPlugin:
     ) -> None:
         """A parameter edit with "Apply Changes to All Channels" on (one undo step)."""
         try:
-            edit = self._api.project.set_param_in_channels(device, param_id, new_value)
+            with self._api.project.collect_removed_links() as removed:
+                edit = self._api.project.set_param_in_channels(
+                    device, param_id, new_value
+                )
         except ValueError as exc:
             from editor_gui.native_pages import NativeConfirmationRequired
 
@@ -3040,6 +3081,7 @@ class ProjectPlugin:
             return
         if edit is None:
             return
+        self._tell_removed_links(removed)
         self._api.log.info(
             "parameter changed in all channels",
             plugin="project",
@@ -3056,7 +3098,9 @@ class ProjectPlugin:
     def _handle_param_change_selected(
         self, node_ids: list[int], param_id: str, new_value: str
     ) -> None:
-        n = self._api.project.set_param_on_selected(node_ids, param_id, new_value)
+        with self._api.project.collect_removed_links() as removed:
+            n = self._api.project.set_param_on_selected(node_ids, param_id, new_value)
+        self._tell_removed_links(removed)
         self._api.log.info(
             "multi-edit parameter", plugin="project", param=param_id, devices=n
         )
@@ -3346,6 +3390,22 @@ class ProjectPlugin:
                 project.set_additional_address_description(device.node_id, index, value)
         except AdditionalAddressError as exc:
             return additional_address_error_text(exc)
+        return None
+
+    def _change_tunnel_group_addresses(
+        self, node_id: int, ref_id: str, add: Collection[int], remove: Collection[int]
+    ) -> str | None:
+        """Assign group addresses to a tunnel of the device and take others from it, in one undo
+        step; the message to show where it was changed when refused."""
+        token = raise_on_refusal.set(True)
+        try:
+            self._api.project.change_bus_interface_group_addresses(
+                node_id, ref_id, add=add, remove=remove
+            )
+        except ValueError as exc:
+            return str(exc)
+        finally:
+            raise_on_refusal.reset(token)
         return None
 
     def _assign_additional_addresses(self, device: "Device") -> str | None:

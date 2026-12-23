@@ -162,7 +162,7 @@ def test_desktop_keeps_drawing_at_the_active_rate_while_requests_wait(
         "get_runner_params",
         lambda: SimpleNamespace(fps_idling=idling),
     )
-    monkeypatch.setattr(main, "screen_room", lambda: None)
+    patch_app_global(monkeypatch, "screen_room", lambda: None)
     patch_app_global(monkeypatch, "begin_dialog", lambda *args, **kwargs: False)
     monkeypatch.setattr(main.web, "active_hub", None)
 

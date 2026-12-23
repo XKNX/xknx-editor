@@ -1387,8 +1387,8 @@ msgstr "Tento XKNX Editor bol medzitým ukončený."
 msgid "Project Already Open"
 msgstr "Projekt už je otvorený"
 
-msgid "{name} is already open in another XKNX Editor. Editing it in two editors at once can overwrite changes."
-msgstr "{name} je už otvorený v inom XKNX Editor. Úpravy v dvoch editoroch súčasne môžu prepísať zmeny."
+msgid "{name} is already open in another XKNX Editor. Once one of the two has changed it, the other can change it only after opening it again."
+msgstr "{name} je už otvorený v inom XKNX Editor. Keď ho jeden z nich zmení, druhý ho môže meniť až po opätovnom otvorení."
 
 msgid "Open Anyway"
 msgstr "Napriek tomu otvoriť"

@@ -340,8 +340,8 @@ class SecurityMixin(Declared):
 
     def _new_place_refused(self, error: "GroupAddressSecurityError") -> str:
         """Why a group address, or a group, cannot be put where its Security would change, or
-        cannot be secured because of a tunnel: the device and the group address it is refused
-        for, and the reason a link, or an assignment to a tunnel, gives."""
+        cannot be secured or assigned because of a tunnel: the device and the group address it
+        is refused for, and the reason a link, or an assignment to a tunnel, gives."""
         reason = (
             S.GA_SECURE_TUNNEL_REFUSED
             if error.bus_interface
@@ -349,13 +349,19 @@ class SecurityMixin(Declared):
             if error.mode == "On"
             else S.GA_SECURE_REQUIRED
         )
+        return self._refused_for(error.device_id, error.group_address_id, reason)
+
+    def _refused_for(
+        self, device_id: int | None, group_address_id: int | None, reason: str
+    ) -> str:
+        """``reason`` with the device and the group address it is refused for, if known."""
         devices: list[Device | UnloadedDevice] = [
             *self.devices,
             *self.unloaded_devices,
         ]
-        device = next((d for d in devices if d.node_id == error.device_id), None)
+        device = next((d for d in devices if d.node_id == device_id), None)
         ga = next(
-            (ga for ga in self.group_addresses if ga.id == error.group_address_id), None
+            (ga for ga in self.group_addresses if ga.id == group_address_id), None
         )
         if device is None or ga is None:
             return reason
@@ -406,16 +412,16 @@ class SecurityMixin(Declared):
 
     def _interface_would_unsecure(
         self, device: Device, ref_id: str, group_address_ids: Collection[int]
-    ) -> bool:
-        """Whether assigning the group addresses to the device's bus interface would put a group
-        object that requires security on one in the clear, as linking a device commissioned in
+    ) -> str | None:
+        """Why the group addresses cannot be assigned to the device's bus interface: it would put
+        a group object that requires security on one in the clear (which one is told), as linking a device commissioned in
         the clear to them would (see :meth:`_link_would_unsecure`): the interface is not secured.
         Only its own setting counts, not the secure commissioning of its device. One with
         Security ``On`` stays secured; the core service refuses it for such an interface."""
         if self._pid is None or self._svc.bus_interface_secured(
             self._pid, device.node_id, ref_id
         ):
-            return False
+            return None
         wanted = {
             ga.id
             for ga in self.group_addresses
@@ -424,11 +430,14 @@ class SecurityMixin(Declared):
             and (ga.forced_by.mode if ga.forced_by is not None else ga.security_mode)
             not in ("On", "Off")
         }
-        return any(
-            self.com_object_requires_security(link.com_object_id)
-            for link in self.device_links()
-            if link.group_address_id in wanted
-        )
+        for link in self.device_links():
+            if link.group_address_id in wanted and self.com_object_requires_security(
+                link.com_object_id
+            ):
+                return self._refused_for(
+                    device.node_id, link.group_address_id, S.GA_SECURE_REQUIRED
+                )
+        return None
 
     def _tunnel_senders(self) -> dict[int, list[tuple[int, int]]]:
         """The tunnels of the project's KNX IP Secure interfaces by the group addresses assigned
@@ -1113,6 +1122,9 @@ class SecurityMixin(Declared):
         lost = _LOST_BY_RESET.get(erase_code)
         if self._pid is None or lost is None:
             return
+        # First, as it is stored also when another editor has changed the project.
+        if erase_code == FACTORY_RESET and confirmed:
+            self.record_factory_reset(device)
         flags: dict[str, Any] = dict.fromkeys(lost, False)
         self.set_device_commissioning(
             device.node_id,
@@ -1120,8 +1132,6 @@ class SecurityMixin(Declared):
             clear_load_data="application_program_loaded" in lost,
             **flags,
         )
-        if erase_code == FACTORY_RESET and confirmed:
-            self.record_factory_reset(device)
 
     def record_secure_download(self, device: Device, result: object) -> None:
         """Record what a secured download left in the device (its ``DownloadResult``): the Tool

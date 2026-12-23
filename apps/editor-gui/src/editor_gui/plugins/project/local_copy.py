@@ -43,6 +43,8 @@ _CHUNK = 1 << 20
 
 # The version to go on with when both changed.
 Choice = Literal["local", "network"]
+# Why a project could not be opened, as far as its files tell.
+OpenProblem = Literal["missing", "damaged", "damaged copy", "other"]
 # What became of a copy when its project was closed.
 WriteBack = Literal["written", "unchanged", "conflict", "failed"]
 
@@ -183,7 +185,7 @@ def _sqlite_reads(path: Path) -> bool:
     return True
 
 
-def _damaged(path: Path) -> bool:
+def is_damaged(path: Path) -> bool:
     """Whether SQLite finds the project file at ``path`` damaged. Not when it cannot be read for
     now, such as while another program has locked it, nor when it is only half written after a
     crash: reading it with write access restores it from the journal beside it."""
@@ -328,7 +330,7 @@ class LocalCopy:
             elif (
                 theirs == common.digest
                 # Damage is a change too, but nothing to go on with.
-                and _damaged(self.file)
+                and is_damaged(self.file)
                 and check_project_file(file) is None
             ):
                 incoming = Incoming(
@@ -414,7 +416,7 @@ class LocalCopy:
             return "unchanged"
         if away:
             raise FileNotFoundError(f"{self.home.parent} is not available")
-        if os.path.exists(self.home) and _damaged(self.file):
+        if os.path.exists(self.home) and is_damaged(self.file):
             raise OSError("the local copy is damaged")
 
         ours = digest(self.file)

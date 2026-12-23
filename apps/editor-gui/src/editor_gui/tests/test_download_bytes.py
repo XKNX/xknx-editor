@@ -10,6 +10,7 @@ from typing import Any
 import pytest
 
 from editor_gui import main
+from editor_gui.tests.app_patch import patch_app_global
 from xknxeditor.prod.errors import ImportCancelled
 
 
@@ -30,7 +31,7 @@ def served(monkeypatch: pytest.MonkeyPatch) -> list[bytes]:
         return _Response(body[0])
 
     monkeypatch.setattr(urllib.request, "urlopen", urlopen)
-    monkeypatch.setattr(main, "_DOWNLOAD_CHUNK", 4)
+    patch_app_global(monkeypatch, "_DOWNLOAD_CHUNK", 4)
     return body
 
 
