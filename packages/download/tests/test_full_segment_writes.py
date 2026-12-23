@@ -16,6 +16,7 @@ from xknxeditor.download.image import (
     DownloadImage,
     build_image,
     relative_segment_fills,
+    with_second_program,
     written_octets,
 )
 from xknxeditor.download.procedure import LoadProcedureRunner
@@ -267,12 +268,14 @@ _APP = "M-00FA_A-00FB-01-0000"
 _SEGMENT = f"{_APP}_AS-4000"
 
 
-def _absolute(mask: bytes | None = None) -> Application:
+def _absolute(
+    mask: bytes | None = None, *, data: bytes | None = b"\x07\x08"
+) -> Application:
     """An MV-0705 application with an absolute code segment of 8 octets at 0x4000 (the mask
-    keeps 0x4001-0x4002 for itself), its Data the first two octets, a parameter of 9 at
-    0x4005."""
+    keeps 0x4001-0x4002 for itself), its Data the first two octets (none with ``data`` None),
+    a parameter of 9 at 0x4005."""
     masked = f"<Mask>{base64.b64encode(mask).decode()}</Mask>" if mask else ""
-    data = base64.b64encode(b"\x07\x08").decode()
+    given = f"<Data>{base64.b64encode(data).decode()}</Data>" if data else ""
     xml = f"""<?xml version="1.0" encoding="utf-8"?>
 <KNX xmlns="http://knx.org/xml/project/20" CreatedBy="test" ToolVersion="1">
   <ManufacturerData><Manufacturer RefId="M-00FA"><ApplicationPrograms>
@@ -281,7 +284,7 @@ def _absolute(mask: bytes | None = None) -> Application:
         LoadProcedureStyle="ProductProcedure" PeiType="0" DefaultLanguage="en-US"
         DynamicTableManagement="false" Linkable="false" MinEtsVersion="4.0">
       <Static>
-        <Code><AbsoluteSegment Id="{_SEGMENT}" Address="16384" Size="8"><Data>{data}</Data>{masked}</AbsoluteSegment></Code>
+        <Code><AbsoluteSegment Id="{_SEGMENT}" Address="16384" Size="8">{given}{masked}</AbsoluteSegment></Code>
         <ParameterTypes>
           <ParameterType Id="{_APP}_PT-V" Name="V"><TypeNumber SizeInBit="8" Type="unsignedInt" minInclusive="0" maxInclusive="255" /></ParameterType>
         </ParameterTypes>
@@ -317,6 +320,32 @@ def test_an_absolute_segment_without_a_mask_is_written_whole_but_reserved_octets
     ui = app.dynamic_ui()
     assert ui is not None
     assert written_octets(app, ui) == {_SEGMENT: b"\xff\x00\x00\xff\xff\xff\xff\xff"}
+
+
+def test_an_absolute_segment_without_data_writes_its_parameters_alone() -> None:
+    # The product says nothing of the other octets: the device keeps what it has there.
+    app = _absolute(data=None)
+    image = build_image(app)
+    for whole in (True, False):
+        assert image.masked_writes(
+            0x4000, 8, include_initialized=True, whole=whole
+        ) == [(0x4005, b"\x09")]
+    ui = app.dynamic_ui()
+    assert ui is not None
+    assert written_octets(app, ui) == {_SEGMENT: b"\x00\x00\x00\x00\x00\xff\x00\x00"}
+
+
+def test_an_absolute_segment_of_a_second_program_without_data_is_not_written() -> None:
+    first, second = _absolute(), _absolute(data=None)
+    assert second.program.static.code is not None
+    second.program.static.code.absolute_segment[0].address = 0x5000
+    image = with_second_program(build_image(first), second)
+    assert not image.masked_writes(0x5000, 8, include_initialized=True, whole=True)
+    second.program.static.code.absolute_segment[0].data = b"\x07"
+    image = with_second_program(build_image(first), second)
+    assert image.masked_writes(0x5000, 8, include_initialized=True, whole=True) == [
+        (0x5000, b"\x07" + bytes(7))
+    ]
 
 
 def test_an_absolute_segment_with_a_mask_keeps_its_seed() -> None:

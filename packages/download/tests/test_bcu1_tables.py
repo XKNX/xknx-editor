@@ -393,6 +393,32 @@ def test_m112_count_is_the_number_of_records() -> None:
     assert data[1:3] == seed[_TABLE + 1 : _TABLE + 3]
 
 
+def test_m112_leaves_out_what_the_product_mask_leaves_out_past_the_table() -> None:
+    """A full download writes the code segment the table lies in from its data, but for the
+    octets the product's Mask leaves out. The records are the table's own, whatever the
+    Mask says of them; an octet the Mask does not reach is not written either."""
+    application = _application("MV-0705")
+    application.program.static.com_object_table.com_object.append(_static_object(4))
+    (code,) = application.program.static.code.absolute_segment
+    seed = bytearray(_seed())
+    seed[_TABLE] = 5
+    whole = _m112_segments(application, seed, _NODES)
+    assert whole.masked_runs(include_initialized=True) == [(_BASE, whole.data)]
+
+    product_mask = bytearray(b"\xff" * 253)
+    product_mask[_m112_flags(1)] = product_mask[200] = product_mask[252] = 0
+    product_mask[201] = 0x0F
+    code.mask = bytes(product_mask)
+    masked = _m112_segments(application, seed, _NODES)
+    assert masked.data == whole.data
+    assert masked.masked_runs(include_initialized=True) == [
+        (_BASE, whole.data[:200]),
+        (_BASE + 201, whole.data[201:252]),
+    ]
+    # The table alone, as a partial download writes it, stays as it was.
+    assert masked.masked_runs() == whole.masked_runs()
+
+
 def test_the_table_memory_is_what_the_table_writes() -> None:
     # The group object table's segment is the whole code segment: the parameters before and
     # behind the table are no table bytes, so the preview does not count them as one.
