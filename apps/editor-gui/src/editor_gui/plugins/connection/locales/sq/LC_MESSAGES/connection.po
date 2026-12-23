@@ -22,6 +22,15 @@ msgstr "Lidhu në nisje"
 msgid "At start, the editor looks for KNX interfaces and connects to the one used last. Turned off, it connects only when you choose."
 msgstr "Në nisje, editori kërkon ndërfaqe KNX dhe lidhet me atë që është përdorur së fundi. Kur ky opsion është i çaktivizuar, editori lidhet vetëm kur zgjidhni një ndërfaqe."
 
+msgid "Connect to the KNX Bus at Startup?"
+msgstr "Të lidhet me bus-in KNX në nisje?"
+
+msgid "The editor can look for KNX interfaces and connect to one, now and at every start. Otherwise it connects only when you choose. You can change both answers later in the settings."
+msgstr "Editori mund të kërkojë ndërfaqe KNX dhe të lidhet me njërën prej tyre, tani dhe në çdo nisje. Përndryshe lidhet vetëm kur e zgjidhni ju. Të dyja përgjigjet mund t'i ndryshoni më vonë te cilësimet."
+
+msgid "Don't Connect"
+msgstr "Mos u lidh"
+
 msgid "Block Bus Writes"
 msgstr "Blloko shkrimet në bus"
 

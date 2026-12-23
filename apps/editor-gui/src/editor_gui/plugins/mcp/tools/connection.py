@@ -584,7 +584,14 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         interface was unplugged or has no bus, or the gateway does not answer. Nothing can be
         sent then, whatever ``usb_interface.bus_connected`` last was. The editor reconnects by
         itself, and ``interrupted`` is false again. Routing has no link that could be lost: it is
-        always false there."""
+        always false there.
+
+        ``startup_question`` tells whether the first start's question whether to connect to the
+        KNX bus at startup still waits for an answer; the editor searches and connects nothing by
+        itself until then. Ask the user, then answer it with settings_set: ``block_bus_writes``
+        true first if only reads may be sent, then ``connect_at_startup`` true or false. That
+        applies from the next start on; to connect now, use connection_scan and
+        connection_connect_gateway or connection_connect_usb."""
         return ctx.run_on_ui(_status)
 
     def _status() -> dict[str, Any]:
@@ -614,6 +621,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             "connection_type": conn.connection_type,
             "busmonitor": ctx.api.connection.busmonitor_state.value,
             "local_device": None,
+            "startup_question": conn.startup_question_open,
         }
         gateway = conn.gateway_info if connected else None
         if gateway is not None:
