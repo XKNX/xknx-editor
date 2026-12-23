@@ -152,6 +152,10 @@ class DownloadResult:
     # The serial number of the device that got its individual address in programming mode
     # before the download (None otherwise, or when it could not be read).
     serial_number: bytes | None = None
+    # The serial number of the device a full download found at the address, read before
+    # anything was written (None otherwise, or when it could not be read). It may be another
+    # device than the project's.
+    answering_serial_number: bytes | None = None
 
 
 _IP_CONFIG_SCOPES = frozenset(
@@ -166,6 +170,7 @@ _IP_CONFIG_SCOPES = frozenset(
 _MAC_ADDRESS_LENGTH = 6
 # The device object's management descriptor: the configuration of a System 300 device.
 _PID_MANAGEMENT_DESCRIPTOR = 72
+_PID_SERIAL_NUMBER = 11
 
 
 def _memory_cap_ladder(
@@ -737,6 +742,23 @@ async def _device_descriptor(
     raise AddressUsedByOtherDevice(address, str(key_error)) from key_error
 
 
+async def _device_serial_number(
+    xknx: XKNX, address: IndividualAddress, security: DeviceSecurity | None
+) -> bytes | None:
+    """The serial number of the device at ``address``, or ``None`` when it cannot be read: the
+    download goes on without it. On a connection of its own, so a device that does not answer
+    disturbs nothing else."""
+    manager = _connection_manager(xknx, address, security)
+    try:
+        programmer = DeviceProgrammer(await manager.open())
+        return await programmer.read_property(0, _PID_SERIAL_NUMBER) or None
+    except (ManagementConnectionError, DownloadError) as exc:
+        logger.info("download: serial number of %s not readable: %s", address, exc)
+        return None
+    finally:
+        await manager.close()
+
+
 async def _learn_device_mask(
     xknx: XKNX,
     individual_address: IndividualAddressableType,
@@ -1020,8 +1042,11 @@ async def download(
         if commission and scope is DownloadScope.FULL
         else None
     )
+    answering_serial: bytes | None = None
     if found is not None:
         mask_check.check(found)
+        if _property_services(application, master):
+            answering_serial = await _device_serial_number(xknx, address, security)
     elif commission and scope is DownloadScope.FULL:
         from .commissioning import distinct_serial_number, program_individual_address
 
@@ -1260,6 +1285,7 @@ async def download(
         reset_unconfirmed=reset_unconfirmed,
         property_reads=dict(runner.property_reads),
         serial_number=commissioned_serial,
+        answering_serial_number=answering_serial,
     )
 
 
