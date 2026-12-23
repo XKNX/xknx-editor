@@ -1610,6 +1610,12 @@ msgstr "Verkefnið hefur engin tækjavottorð."
 msgid "The security tables of {device} cannot hold this link."
 msgstr "Öryggistöflur {device} rúma ekki þessa tengingu."
 
+msgid "The security tables of {device} have no room for this change."
+msgstr "Öryggistöflur {device} hafa ekki pláss fyrir þessa breytingu."
+
+msgid "The copy “{device}” needs larger security tables than its application allows."
+msgstr "Afritið „{device}“ þarf stærri öryggistöflur en forrit þess leyfir."
+
 msgid "Point-to-Point and Broadcast"
 msgstr "Punkt-til-punkts og útsending"
 

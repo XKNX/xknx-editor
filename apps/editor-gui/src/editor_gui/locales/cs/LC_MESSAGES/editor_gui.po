@@ -367,6 +367,27 @@ msgstr "Váš projekt se bez problémů otevřel a vše, co pro práci potřebuj
 msgid "This project came from a file with a few extra details this editor does not use. The export leaves these out:"
 msgstr "Tento projekt pochází ze souboru s několika doplňujícími údaji, které tento editor nepoužívá. Export je vynechá:"
 
+msgid "Not Everything Was Imported"
+msgstr "Nebylo importováno vše"
+
+msgid "The project is open, but parts of the original file are missing:"
+msgstr "Projekt je otevřený, ale chybí v něm části původního souboru:"
+
+msgid "This project was imported without some parts of the original file. They can be missing in this export too:"
+msgstr "Tento projekt byl importován bez některých částí původního souboru. Mohou chybět i v tomto exportu:"
+
+msgid "The original file has project format {version}, which was too new for this editor. Some of its data can be missing. If your ETS can export the project in format {supported}, import that file instead."
+msgstr "Původní soubor má formát projektu {version}, který byl pro tento editor příliš nový. Některá data mohou chybět. Pokud vaše ETS umí projekt exportovat ve formátu {supported}, importujte raději tento soubor."
+
+msgid "The product data in the original file has format {version} and could not be read. Devices whose products are not in the catalog cannot be edited. Import the .knxprod files of these products and open the project again."
+msgstr "Data produktů v původním souboru mají formát {version} a nebylo možné je načíst. Zařízení, jejichž produkty nejsou v katalogu, nelze upravovat. Importujte soubory .knxprod těchto produktů a projekt znovu otevřete."
+
+msgid "{count} more installation of the original file was not imported ({files}). Its devices and group addresses are missing here and in every export. Keep the original file."
+msgid_plural "{count} more installations of the original file were not imported ({files}). Their devices and group addresses are missing here and in every export. Keep the original file."
+msgstr[0] "{count} další instalace z původního souboru nebyla importována ({files}). Její zařízení a skupinové adresy chybí zde i v každém exportu. Původní soubor si ponechte."
+msgstr[1] "{count} další instalace z původního souboru nebyly importovány ({files}). Jejich zařízení a skupinové adresy chybí zde i v každém exportu. Původní soubor si ponechte."
+msgstr[2] "{count} dalších instalací z původního souboru nebylo importováno ({files}). Jejich zařízení a skupinové adresy chybí zde i v každém exportu. Původní soubor si ponechte."
+
 msgid "For example: {examples}"
 msgstr "Například: {examples}"
 

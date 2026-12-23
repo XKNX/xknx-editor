@@ -1722,6 +1722,12 @@ msgstr "Το έργο δεν έχει πιστοποιητικά συσκευώ�
 msgid "The security tables of {device} cannot hold this link."
 msgstr "Οι πίνακες ασφαλείας της συσκευής {device} δεν μπορούν να χωρέσουν αυτή τη σύνδεση."
 
+msgid "The security tables of {device} have no room for this change."
+msgstr "Οι πίνακες ασφαλείας της συσκευής {device} δεν έχουν χώρο για αυτή την αλλαγή."
+
+msgid "The copy “{device}” needs larger security tables than its application allows."
+msgstr "Το αντίγραφο «{device}» χρειάζεται μεγαλύτερους πίνακες ασφαλείας από όσους επιτρέπει η εφαρμογή του."
+
 msgid "Point-to-Point and Broadcast"
 msgstr "Σημείο προς Σημείο και Broadcast"
 

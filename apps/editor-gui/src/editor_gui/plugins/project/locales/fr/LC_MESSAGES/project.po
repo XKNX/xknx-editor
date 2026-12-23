@@ -1722,6 +1722,12 @@ msgstr "Le projet n'a aucun certificat de participant."
 msgid "The security tables of {device} cannot hold this link."
 msgstr "Les tables de sécurité de {device} ne peuvent pas contenir cette liaison."
 
+msgid "The security tables of {device} have no room for this change."
+msgstr "Les tables de sécurité de {device} n'ont pas de place pour cette modification."
+
+msgid "The copy “{device}” needs larger security tables than its application allows."
+msgstr "La copie « {device} » a besoin de tables de sécurité plus grandes que ne le permet son application."
+
 msgid "Point-to-Point and Broadcast"
 msgstr "Point à point et diffusion"
 

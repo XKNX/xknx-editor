@@ -1722,6 +1722,12 @@ msgstr "Projektissa ei ole laitesertifikaatteja."
 msgid "The security tables of {device} cannot hold this link."
 msgstr "Laitteen {device} suojaustaulukoihin ei mahdu tätä linkkiä."
 
+msgid "The security tables of {device} have no room for this change."
+msgstr "Laitteen {device} suojaustaulukoissa ei ole tilaa tälle muutokselle."
+
+msgid "The copy “{device}” needs larger security tables than its application allows."
+msgstr "Kopio ”{device}” tarvitsee suuremmat suojaustaulukot kuin sen sovellus sallii."
+
 msgid "Point-to-Point and Broadcast"
 msgstr "Pisteestä pisteeseen ja yleislähetys"
 

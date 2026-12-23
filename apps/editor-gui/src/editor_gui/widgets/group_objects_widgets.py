@@ -54,7 +54,7 @@ GroupLinkResolver = Callable[[int], list[GroupLink]]
 GroupAddressCatalog = Callable[[], list[tuple[int, str]]]
 # Paste a com-object's copied links onto a target: (target_db_id, [(ga_id, is_sending)], replace).
 PasteLinks = Callable[[int, list[tuple[int, bool]], bool], None]
-# Run a paste made of many edits as one.
+# Run a paste made of many edits as one: all of them or none.
 PasteWhole = Callable[[Callable[[], None]], None]
 
 

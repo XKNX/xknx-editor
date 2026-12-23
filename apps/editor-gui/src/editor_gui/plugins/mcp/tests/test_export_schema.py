@@ -33,6 +33,7 @@ async def test_export_uses_the_export_format(
             unverifiable_folders=[],
             missing_references=[],
             schema_incompatible_products=[],
+            import_notes=[],
         )
     )
     monkeypatch.setattr("xknxeditor.proj.export_knxproj", export)

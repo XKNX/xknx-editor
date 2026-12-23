@@ -24,6 +24,7 @@ if TYPE_CHECKING:
     from xknxeditor.proj.models import Device as DeviceRow
 
 __all__ = [
+    "SENDING_FLAGS",
     "IpSecureInterface",
     "IpSecureSettings",
     "_ProductSecurity",
@@ -35,9 +36,23 @@ __all__ = [
     "_secured_families",
     "_security_role_masks",
     "_tunnelling_interfaces",
+    "flags_let_send",
     "ip_secure_users",
     "tunnelling_users",
 ]
+
+
+# The flags (as stored) an object needs one or the other of to send, see
+# ``_ProductSecurity.can_send``.
+SENDING_FLAGS = frozenset(
+    {"communication_flag", "transmit_flag", "read_flag", "read_on_init_flag"}
+)
+
+
+def flags_let_send(flags: ComObjectFlags) -> bool:
+    """Whether a group object with these flags can send on its group addresses: it communicates
+    and transmits, answers read requests or requests a read on init."""
+    return flags.communication and (flags.transmit or flags.read or flags.read_on_init)
 
 
 def _security_role_masks(device: Device) -> dict[str, int]:
@@ -127,6 +142,22 @@ class _ProductSecurity(SecurityContext):
                 if ref == ref_id
             ),
             0,
+        )
+
+    def is_tunnel(self, device: "DeviceRow", ref_id: str) -> bool:
+        app = self._service._resolve_app(  # pyright: ignore[reportPrivateUsage]
+            device.hardware2program_ref_id, device.application_program_ref_id
+        )
+        # As the download: only a KNX IP Secure device has such tunnels (see _tunnel_senders).
+        return (
+            app is not None
+            and any(
+                ref == ref_id and access == "Tunneling"
+                for ref, access, _index in _app_bus_interfaces(app)
+            )
+            and self._service._ip_secure_application(  # pyright: ignore[reportPrivateUsage]
+                app, device.hardware2program_ref_id
+            )
         )
 
     def interface_secure(self, device: "DeviceRow", ref_id: str, stored: bool) -> bool:

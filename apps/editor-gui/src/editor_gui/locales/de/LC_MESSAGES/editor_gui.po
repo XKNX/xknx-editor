@@ -461,6 +461,26 @@ msgstr "Ihr Projekt ist geöffnet und alles, was Sie zum Arbeiten brauchen, ist 
 msgid "This project came from a file with a few extra details this editor does not use. The export leaves these out:"
 msgstr "Dieses Projekt stammt aus einer Datei mit ein paar Zusatz-Angaben, die dieser Editor nicht nutzt. Beim Export bleiben diese weg:"
 
+msgid "Not Everything Was Imported"
+msgstr "Nicht alles wurde importiert"
+
+msgid "The project is open, but parts of the original file are missing:"
+msgstr "Das Projekt ist geöffnet, aber Teile der Originaldatei fehlen:"
+
+msgid "This project was imported without some parts of the original file. They can be missing in this export too:"
+msgstr "Dieses Projekt wurde ohne einige Teile der Originaldatei importiert. Sie können auch in diesem Export fehlen:"
+
+msgid "The original file has project format {version}, which was too new for this editor. Some of its data can be missing. If your ETS can export the project in format {supported}, import that file instead."
+msgstr "Die Originaldatei hat das Projektformat {version}, das für diesen Editor zu neu war. Ein Teil der Daten kann fehlen. Falls Ihre ETS das Projekt im Format {supported} exportieren kann, importieren Sie stattdessen diese Datei."
+
+msgid "The product data in the original file has format {version} and could not be read. Devices whose products are not in the catalog cannot be edited. Import the .knxprod files of these products and open the project again."
+msgstr "Die Produktdaten in der Originaldatei haben das Format {version} und konnten nicht gelesen werden. Geräte, deren Produkte nicht im Katalog sind, lassen sich nicht bearbeiten. Importieren Sie die .knxprod-Dateien dieser Produkte und öffnen Sie das Projekt erneut."
+
+msgid "{count} more installation of the original file was not imported ({files}). Its devices and group addresses are missing here and in every export. Keep the original file."
+msgid_plural "{count} more installations of the original file were not imported ({files}). Their devices and group addresses are missing here and in every export. Keep the original file."
+msgstr[0] "{count} weitere Anlage der Originaldatei wurde nicht importiert ({files}). Ihre Geräte und Gruppenadressen fehlen hier und in jedem Export. Bewahren Sie die Originaldatei auf."
+msgstr[1] "{count} weitere Anlagen der Originaldatei wurden nicht importiert ({files}). Ihre Geräte und Gruppenadressen fehlen hier und in jedem Export. Bewahren Sie die Originaldatei auf."
+
 msgid "{count} device(s) had no place in the original file, so they were left out."
 msgstr "{count} Gerät(e) hatten in der Originaldatei keinen Platz und wurden weggelassen."
 
