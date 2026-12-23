@@ -131,7 +131,7 @@ def test_report_snapshot_file_errors(
     monkeypatch.setattr(imgui, "text_colored", lambda color, text: shown.append(text))
     draw(panel)
     assert not service.apply_status
-    assert str(path) in service.apply_error
+    assert repr(str(path)) in service.apply_error
     assert service.apply_error in shown
     assert "no recovery snapshot" not in service.apply_error
     assert service.chosen() == [entry]
