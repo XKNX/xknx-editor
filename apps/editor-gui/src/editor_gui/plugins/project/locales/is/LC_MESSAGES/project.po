@@ -2011,6 +2011,9 @@ msgstr "Setja sendandi hópvistfang"
 msgid "Set sending group address of {target} to {address}"
 msgstr "Setja sendandi hópvistfang: {target} → {address}"
 
+msgid "Change group addresses of the tunnels of {target}"
+msgstr "Breyta hópvistföngum ganga: {target}"
+
 msgid "The device's plug-in configuration decides on which address this object sends. Change it there, in Plugin Config."
 msgstr "Stillingar viðbótar tækisins ráða á hvaða vistfang þessi hlutur sendir. Breyttu því þar, undir Stillingar viðbótar."
 

@@ -1,0 +1,240 @@
+"""The group addresses assigned to a tunnel (a bus interface) of a KNX IP device: a visualisation
+behind the tunnel uses them, and the couplers on the way have to let them through."""
+
+from __future__ import annotations
+
+import json
+from collections.abc import Iterator
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any
+
+import pytest
+from sqlalchemy.orm import Session
+
+from xknxeditor.proj import ProjectService, export_knxproj, import_knxproj
+from xknxeditor.proj.models import Device, GroupAddress
+
+_ONE, _TWO = "M-1_A-1_BI-1", "M-1_A-1_BI-2"
+
+
+@dataclass
+class _Site:
+    svc: ProjectService
+    pid: str
+    path: Path
+    device: int
+    coupler: int
+    gas: list[int]
+
+    @property
+    def session(self) -> Session:
+        return self.svc._state(self.pid).session  # pyright: ignore[reportPrivateUsage]
+
+    def change(self, ref: str = _ONE, **change: Any) -> set[int] | None:
+        return self.svc.change_bus_interface_group_addresses(
+            self.pid, self.device, ref, **change
+        )
+
+    def assigned(self) -> dict[str, list[int]]:
+        return self.svc.bus_interface_group_addresses(self.pid, self.device)
+
+    def stored(self) -> str | None:
+        device = self.session.get_one(Device, self.device)
+        return (device.extra_subtrees or {}).get("BusInterfaces")
+
+
+@pytest.fixture
+def site(tmp_path: Path) -> Iterator[_Site]:
+    """A project made in the editor: no group address has an id of an import, and the interface
+    no ``<BusInterfaces>``."""
+    path = tmp_path / "p.xknx"
+    svc = ProjectService()
+    pid = svc.create(path, "P-TUN")
+    area = next(a for a in svc.topology(pid, 0).areas if a.address == 1)
+    segment = next(ln for ln in area.lines if ln.address == 1).segments[0].id
+    coupler = svc.add_device(pid, segment, "M-1_H-2_P-1", address=0, name="Coupler")
+    device = svc.add_device(pid, segment, "M-1_H-1_P-1", address=1, name="Interface")
+    gas = [
+        svc.create_group_address(pid, 0, address, f"GA {address}")
+        for address in (0x0801, 0x0802, 0x0901)
+    ]
+    yield _Site(svc, pid, path, device, coupler, gas)
+    for opened in list(svc._projects):  # pyright: ignore[reportPrivateUsage]
+        svc.close(opened)
+
+
+def test_several_addresses_are_one_step(site: _Site) -> None:
+    start = site.svc.cursor(site.pid)
+    assert site.change(add=site.gas[:2]) is not None
+    assert site.assigned() == {_ONE: [0x0801, 0x0802]}
+
+    assert site.svc.undo(site.pid)
+    assert site.svc.cursor(site.pid) == start
+    assert site.assigned() == {}
+    assert site.stored() is None
+    assert {ga.source_id for ga in site.session.query(GroupAddress)} == {""}
+
+    assert site.svc.redo(site.pid)
+    assert site.assigned() == {_ONE: [0x0801, 0x0802]}
+
+
+def test_each_tunnel_has_its_own_addresses(site: _Site) -> None:
+    site.change(add=site.gas[:2])
+    site.change(_TWO, add=site.gas[1:])
+    site.change(add=[site.gas[2]], remove=[site.gas[0]])
+    assert site.assigned() == {_ONE: [0x0802, 0x0901], _TWO: [0x0802, 0x0901]}
+    assert site.svc.bus_interface_group_address_ids(site.pid, site.device) == {
+        _ONE: site.gas[1:],
+        _TWO: site.gas[1:],
+    }
+    assert site.svc.undo(site.pid)
+    assert site.assigned() == {_ONE: [0x0801, 0x0802], _TWO: [0x0802, 0x0901]}
+
+
+def test_nothing_to_change_is_no_step(site: _Site) -> None:
+    site.change(add=[site.gas[0]])
+    cursor = site.svc.cursor(site.pid)
+    assert site.change(add=[site.gas[0]], remove=[site.gas[1]]) is None
+    assert site.svc.cursor(site.pid) == cursor
+
+
+def test_an_unknown_element_is_refused(site: _Site) -> None:
+    with pytest.raises(KeyError, match="group address"):
+        site.change(add=[site.gas[0], 999])
+    with pytest.raises(KeyError, match="device"):
+        site.svc.change_bus_interface_group_addresses(site.pid, 999, _ONE, add=site.gas)
+    assert site.assigned() == {}
+
+
+def test_a_group_gives_the_addresses_it_has_now(site: _Site) -> None:
+    (main,) = site.svc.group_ranges(site.pid, 0)
+    middle = main.children[0]
+    below = site.svc.group_range_address_ids
+    assert below(site.pid, main.id) == site.gas
+    assert below(site.pid, middle.id) == site.gas[:2]
+    with pytest.raises(KeyError, match="group range"):
+        below(site.pid, 999)
+
+
+def test_the_passwords_stay(site: _Site) -> None:
+    svc, pid = site.svc, site.pid
+    svc.set_project_password(pid, "test-only")
+
+    def passwords(first: str) -> None:
+        svc.set_ip_secrets(
+            pid, site.device, bus_interface_passwords={_ONE: first, _TWO: "second"}
+        )
+
+    def stored() -> dict[str, str | None]:
+        secrets = svc.ip_secrets(pid, site.device)
+        return {b.ref_id: b.password for b in secrets.bus_interfaces}
+
+    passwords("before")
+    tokens = [
+        value for value in (site.stored() or "").split('"') if value.startswith("enc")
+    ]
+    assert len(tokens) == 4
+    site.change(add=site.gas)
+    assert stored() == {_ONE: "before", _TWO: "second"}
+    # Passwords are no undo step: an undo leaves the newer one.
+    passwords("after")
+    assert svc.undo(pid)
+    assert stored() == {_ONE: "after", _TWO: "second"}
+    assert svc.redo(pid)
+    assert stored() == {_ONE: "after", _TWO: "second"}
+    assert site.assigned() == {_ONE: [0x0801, 0x0802, 0x0901]}
+    history = json.dumps([entry.data for entry in svc.history(pid)])
+    assert not any(token in history for token in tokens)
+    assert "Password" not in history
+
+
+def test_undo_keeps_what_the_import_had(site: _Site) -> None:
+    device = site.session.get_one(Device, site.device)
+    device.extra_subtrees = {
+        "BusInterfaces": f'<BusInterfaces><BusInterface RefId="{_ONE}" Name="Office" />'
+        f'<BusInterface RefId="{_TWO}" /></BusInterfaces>'
+    }
+    site.session.commit()
+    before = site.stored()
+    site.change(_TWO, add=site.gas)
+    assert site.svc.undo(site.pid)
+    assert site.stored() == before
+    site.svc.redo(site.pid)
+    site.change(_TWO, remove=site.gas)
+    assert site.stored() == before
+
+
+def test_a_new_address_does_not_take_the_place_of_a_deleted_one(site: _Site) -> None:
+    site.change(add=[site.gas[0]])
+    site.svc.remove_group_address(site.pid, site.gas[0])
+    assert site.assigned() == {}
+    # Gets an id of its own for the other tunnel, not the one tunnel 1 still names.
+    site.change(_TWO, add=[site.gas[1]])
+    assert site.assigned() == {_TWO: [0x0802]}
+    assert site.svc.undo(site.pid) and site.svc.undo(site.pid)
+    assert site.assigned() == {_ONE: [0x0801]}
+
+
+def test_the_assignment_follows_a_new_address(site: _Site) -> None:
+    site.change(add=[site.gas[0]])
+    site.svc.set_group_address_address(site.pid, site.gas[0], 0x0A01)
+    assert site.assigned() == {_ONE: [0x0A01]}
+
+
+def test_a_deleted_device_comes_back_with_it(site: _Site) -> None:
+    site.change(add=site.gas)
+    site.svc.remove_device(site.pid, site.device)
+    assert site.assigned() == {}
+    assert site.svc.undo(site.pid)
+    assert site.assigned() == {_ONE: [0x0801, 0x0802, 0x0901]}
+
+
+def _load(site: _Site) -> None:
+    site.svc.set_device_commissioning(
+        site.pid, site.coupler, communication_part_loaded=True, download=True
+    )
+
+
+def _loaded(site: _Site) -> bool:
+    return bool(site.session.get_one(Device, site.coupler).communication_part_loaded)
+
+
+@pytest.mark.parametrize("downloaded", [False, True])
+def test_the_couplers_need_a_download(site: _Site, downloaded: bool) -> None:
+    _load(site)
+    start = site.svc.cursor(site.pid)
+    assert site.change(add=site.gas, couplers=[site.coupler]) == {site.coupler}
+    assert not _loaded(site)
+    if downloaded:
+        _load(site)  # a step of its own
+    while site.svc.cursor(site.pid) > start:
+        assert site.svc.undo(site.pid)
+    # A coupler loaded since holds the filter table with the addresses.
+    assert _loaded(site) is not downloaded
+    assert site.svc.redo(site.pid)
+    assert not _loaded(site)
+
+
+@pytest.mark.parametrize("schema", ["20", "23"])
+def test_the_exported_project_has_the_assignment(
+    site: _Site, tmp_path: Path, schema: str
+) -> None:
+    site.change(_TWO, add=[site.gas[2], site.gas[0]])
+    site.svc.close(site.pid)
+    exported = tmp_path / "out.knxproj"
+    export_knxproj(site.path, exported, schema=schema)
+    back = tmp_path / "back.xknx"
+    import_knxproj(exported, back)
+
+    pid = site.svc.open(back)
+    device = next(d.id for d in site.svc.devices(pid) if d.name == "Interface")
+    assert site.svc.bus_interface_group_addresses(pid, device) == {
+        _TWO: [0x0901, 0x0801]
+    }
+    # And it can be changed there: these addresses have the ids of the import.
+    ga = next(g.id for g in site.svc.group_addresses(pid) if g.name == "GA 2050")
+    site.svc.change_bus_interface_group_addresses(pid, device, _TWO, add=[ga])
+    assert site.svc.bus_interface_group_addresses(pid, device) == {
+        _TWO: [0x0901, 0x0801, 0x0802]
+    }

@@ -1974,6 +1974,9 @@ msgstr "Definir endereço de grupo emissor"
 msgid "Set sending group address of {target} to {address}"
 msgstr "Definir o endereço de grupo emissor de {target} como {address}"
 
+msgid "Change group addresses of the tunnels of {target}"
+msgstr "Alterar os endereços de grupo dos túneis de {target}"
+
 msgid "The device's plug-in configuration decides on which address this object sends. Change it there, in Plugin Config."
 msgstr "A configuração do plugin do dispositivo determina em que endereço este objeto envia. Altere-o aí, em Configuração do plugin."
 

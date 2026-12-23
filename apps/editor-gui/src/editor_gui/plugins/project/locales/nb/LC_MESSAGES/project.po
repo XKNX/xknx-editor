@@ -1973,6 +1973,9 @@ msgstr "Angi sendende gruppeadresse"
 msgid "Set sending group address of {target} to {address}"
 msgstr "Angi sendende gruppeadresse for {target} til {address}"
 
+msgid "Change group addresses of the tunnels of {target}"
+msgstr "Endre gruppeadresser for tunnelene i {target}"
+
 msgid "The device's plug-in configuration decides on which address this object sends. Change it there, in Plugin Config."
 msgstr "Enhetens plugin-konfigurasjon bestemmer hvilken adresse dette objektet sender på. Endre det der, under Plugin-konfigurasjon."
 

@@ -2012,6 +2012,9 @@ msgstr "Nastavitev skupinskega naslova za pošiljanje"
 msgid "Set sending group address of {target} to {address}"
 msgstr "Nastavitev skupinskega naslova za pošiljanje: {target} → {address}"
 
+msgid "Change group addresses of the tunnels of {target}"
+msgstr "Sprememba skupinskih naslovov tunelov: {target}"
+
 msgid "The device's plug-in configuration decides on which address this object sends. Change it there, in Plugin Config."
 msgstr "Konfiguracija vtičnika naprave določa, na kateri naslov pošilja ta objekt. Spremenite to tam, v razdelku Konfiguracija vtičnika."
 

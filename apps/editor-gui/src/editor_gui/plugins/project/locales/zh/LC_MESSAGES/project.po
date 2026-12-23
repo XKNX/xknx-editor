@@ -1970,6 +1970,9 @@ msgstr "设置发送组地址"
 msgid "Set sending group address of {target} to {address}"
 msgstr "设置发送组地址：{target} → {address}"
 
+msgid "Change group addresses of the tunnels of {target}"
+msgstr "更改隧道的组地址：{target}"
+
 msgid "The device's plug-in configuration decides on which address this object sends. Change it there, in Plugin Config."
 msgstr "该对象在哪个地址上发送由设备的插件配置决定。请在“插件配置”中更改。"
 

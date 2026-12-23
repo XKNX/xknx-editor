@@ -1973,6 +1973,9 @@ msgstr "Задати передавальну групову адресу"
 msgid "Set sending group address of {target} to {address}"
 msgstr "Задати передавальну групову адресу: {target} → {address}"
 
+msgid "Change group addresses of the tunnels of {target}"
+msgstr "Змінити групові адреси тунелів: {target}"
+
 msgid "The device's plug-in configuration decides on which address this object sends. Change it there, in Plugin Config."
 msgstr "На яку адресу передає цей об’єкт, визначає налаштування плагіна пристрою. Змініть це там, у розділі «Налаштування плагіна»."
 

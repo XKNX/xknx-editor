@@ -72,7 +72,7 @@ if TYPE_CHECKING:
     from fastmcp import FastMCP
 
     from editor_gui.device import ComObject, Device, UnloadedDevice
-    from editor_gui.plugins.project.service import ProjectService
+    from editor_gui.plugins.project.service import BusInterfaceInfo, ProjectService
     from xknxeditor.prod.parser_v2.activation import ActivationPlan, PlanStep
     from xknxeditor.prod.parser_v2.ui import UiParameter
     from xknxeditor.proj import CompactResult
@@ -218,6 +218,93 @@ def _additional_address_dict(entry: Any) -> dict[str, Any]:
         "address": entry.address,
         "name": entry.name,
         "description": entry.description,
+    }
+
+
+def bus_interface_dict(interface: BusInterfaceInfo) -> dict[str, Any]:
+    return {
+        "ref_id": interface.ref_id,
+        "access": interface.access,
+        "index": interface.index,
+        "address": interface.address,
+        "name": interface.name,
+        "group_addresses": [
+            {"id": g.id, "address": g.address, "name": g.name}
+            for g in interface.group_addresses
+        ],
+    }
+
+
+def _group_range_node(nodes: list[Any], wanted: int | str) -> Any:
+    """The main or middle group with the id or the printed address ``wanted``, or None."""
+    for node in nodes:
+        if wanted in (node.id, node.address):
+            return node
+        if (found := _group_range_node(node.children, wanted)) is not None:
+            return found
+    return None
+
+
+def change_bus_interface(
+    project: ProjectService,
+    device: Device,
+    interface: str,
+    action: str,
+    *,
+    group_address_ids: list[int] | None = None,
+    group_addresses: list[str] | None = None,
+    group_range_ids: list[int] | None = None,
+    group_ranges: list[str] | None = None,
+) -> dict[str, Any]:
+    """Add group addresses to a bus interface of the device or remove them; shared by
+    project_change_bus_interface_group_addresses and the batch op."""
+    if action not in ("add", "remove"):
+        raise ToolError(f"action must be 'add' or 'remove', not {action!r}")
+    found = [
+        i
+        for i in project.bus_interfaces(device.node_id)
+        if i.ref_id == interface
+        # The device's own address is that of each interface without one of its own.
+        or (i.index != 0 and i.address is not None and i.address == interface)
+    ]
+    if not found:
+        raise ToolError(
+            f"device {device.node_id} has no bus interface {interface!r}; call "
+            "project_get_bus_interfaces for its ref_ids and addresses"
+        )
+    ids = [
+        *(require_group_address_id(project, i, None) for i in group_address_ids or ()),
+        *(require_group_address_id(project, None, a) for a in group_addresses or ()),
+    ]
+    groups = [
+        *(group_range_ids or ()),
+        *(g.strip().removesuffix("/*") for g in group_ranges or ()),
+    ]
+    tree = project.get_group_range_tree() if groups else []
+    for group in groups:
+        node = _group_range_node(tree, group)
+        if node is None:
+            raise ToolError(
+                f"no main or middle group {group!r}; call project_list_group_ranges "
+                "for the project's groups"
+            )
+        ids += project.group_range_address_ids(node.id)
+    if not ids and not groups:
+        raise ToolError(
+            "pass group_address_ids, group_addresses, group_range_ids or group_ranges"
+        )
+    ref_id = found[0].ref_id
+    marked = project.change_bus_interface_group_addresses(
+        device.node_id, ref_id, **{action: ids}
+    )
+    updated = next(
+        i for i in project.bus_interfaces(device.node_id) if i.ref_id == ref_id
+    )
+    return {
+        "node_id": device.node_id,
+        "changed": marked is not None,
+        "needs_download": sorted(marked or ()),
+        "bus_interface": bus_interface_dict(updated),
     }
 
 
@@ -3851,6 +3938,76 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             }
 
         return ctx.run_locked(_assign)
+
+    @tool("read")
+    def project_get_bus_interfaces(
+        node_id: int | None = None, device_address: str | None = None
+    ) -> dict[str, Any]:
+        """The bus interfaces of an IP or USB interface in the project (its tunnels, its USB port)
+        and the group addresses assigned to each: those that a program connected through it uses,
+        for example Home Assistant or a visualisation, which has no group objects in the project.
+        The couplers' filter tables let them through to the interface, and with KNX Data Secure
+        the devices accept a secured tunnel as a sender on them. Identify the device by
+        ``node_id`` OR ``device_address`` (its individual address like "1.0.30"); pass exactly
+        one. Returns {node_id, bus_interfaces}, each {ref_id, access, index, address, name,
+        group_addresses: [{id, address, name}]}: access is Tunneling, USB, Routing or Internal;
+        address the individual address it uses, the device's own (index 0) or its additional
+        address of that index with that one's name. While address is null, the interface is not in
+        use and its group addresses do not count. Empty when the device's application has none."""
+        require_project(ctx)
+
+        def _read() -> dict[str, Any]:
+            nid = _require_device(node_id, device_address).node_id
+            return {
+                "node_id": nid,
+                "bus_interfaces": [
+                    bus_interface_dict(i) for i in project.bus_interfaces(nid)
+                ],
+            }
+
+        return ctx.run_locked(_read)
+
+    @tool("write")
+    def project_change_bus_interface_group_addresses(
+        interface: str,
+        action: Literal["add", "remove"],
+        node_id: int | None = None,
+        device_address: str | None = None,
+        group_address_ids: list[int] | None = None,
+        group_addresses: list[str] | None = None,
+        group_range_ids: list[int] | None = None,
+        group_ranges: list[str] | None = None,
+    ) -> dict[str, Any]:
+        """Assign group addresses to a tunnel (a bus interface) of an IP interface, or take them
+        from it, for a program that is connected through it (see project_get_bus_interfaces).
+        Identify the device by ``node_id`` OR ``device_address`` (its own individual address like
+        "1.0.30"); pass exactly one. ``interface`` is the ref_id from project_get_bus_interfaces or
+        the tunnel's individual address like "1.0.251". The group addresses by
+        ``group_address_ids`` and/or ``group_addresses`` (printed addresses like "10/1/2"), and all
+        those of main or middle groups by ``group_range_ids`` (from project_list_group_ranges)
+        and/or ``group_ranges`` (printed, like "1" or "1/2"): the addresses a group has now, one
+        created in it later is not included. An address that is assigned already (add) or not
+        assigned (remove) is left alone; an unknown one fails the call without a change. All in
+        one undo step (project_undo). Returns {node_id, changed, needs_download, bus_interface}:
+        needs_download has the node_ids of the devices that have to be downloaded again because of
+        this, the couplers whose filter table changes and, with KNX Data Secure, the devices that
+        get another sender; bus_interface is as in project_get_bus_interfaces. A group address
+        with security "Auto" is in the clear while it is assigned to an interface that is not
+        secured; that is refused when a group object on it requires security. This does not write
+        the bus."""
+        require_project(ctx)
+        return ctx.run_locked(
+            lambda: change_bus_interface(
+                project,
+                _require_device(node_id, device_address),
+                interface,
+                action,
+                group_address_ids=group_address_ids,
+                group_addresses=group_addresses,
+                group_range_ids=group_range_ids,
+                group_ranges=group_ranges,
+            )
+        )
 
     @tool("write")
     def project_set_serial_number(

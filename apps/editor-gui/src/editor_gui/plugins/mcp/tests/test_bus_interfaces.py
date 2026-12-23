@@ -1,0 +1,255 @@
+"""MCP tools for the group addresses assigned to the tunnels of an IP interface."""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+from typing import Any
+
+import pytest
+from fastmcp import Client
+
+from editor_gui.plugins.project.service import ProjectService
+from editor_gui.plugins.project.tests.test_filter_table_unloaded_devices import (
+    _as_coupler,
+    _two_lines,
+)
+from editor_gui.plugins.project.tests.test_tunnel_group_addresses import with_tunnels
+
+from .test_server import _FIXTURE, _build, _data
+
+pytestmark = pytest.mark.skipif(not _FIXTURE.exists(), reason="knxprod fixture missing")
+
+_CHANGE = "project_change_bus_interface_group_addresses"
+
+
+async def _error(client: Client, match: str, **args: Any) -> None:
+    with pytest.raises(Exception, match=match):
+        await client.call_tool(_CHANGE, args)
+
+
+async def _interface(client: Client, tmp_path: Path) -> int:
+    """The interface 1.1.5 with the tunnel 1.1.251, and the addresses 1/0/1, 1/0/2 and 1/1/1."""
+    await _data(client, "project_new", path=str(tmp_path / "p.xknx"))
+    await _data(client, "catalog_import_product", path=str(_FIXTURE))
+    product = (await _data(client, "catalog_list_products"))["items"][0]
+    node_id = (
+        await _data(
+            client, "project_add_device", product_ref_id=product["product_ref_id"]
+        )
+    )["node_id"]
+    await _data(
+        client, "project_set_individual_address", node_id=node_id, address="1.1.5"
+    )
+    await _data(
+        client,
+        "project_set_additional_address",
+        node_id=node_id,
+        index=1,
+        address="1.1.251",
+        name="Home Assistant",
+    )
+    for address in ("1/0/1", "1/0/2", "1/1/1"):
+        await _data(client, "project_create_group_address", address=address)
+    return node_id
+
+
+async def _assigned(client: Client) -> dict[str, list[str]]:
+    read = await _data(client, "project_get_bus_interfaces", device_address="1.1.5")
+    return {
+        i["ref_id"]: [g["address"] for g in i["group_addresses"]]
+        for i in read["bus_interfaces"]
+    }
+
+
+async def test_assign_read_and_undo(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    with_tunnels(monkeypatch)
+    mcp, project = _build(tmp_path)
+    async with Client(mcp) as client:
+        node_id = await _interface(client, tmp_path)
+        cursor = project.cursor
+        changed = await _data(
+            client,
+            _CHANGE,
+            device_address="1.1.5",
+            interface="1.1.251",
+            action="add",
+            group_ranges=["1/0"],
+            group_addresses=["1/1/1"],
+        )
+        assert (changed["node_id"], changed["changed"]) == (node_id, True)
+        assert changed["needs_download"] == []  # no coupler here
+        shown = changed["bus_interface"]
+        assert {k: shown[k] for k in ("ref_id", "access", "index", "address")} == {
+            "ref_id": "BI-1",
+            "access": "Tunneling",
+            "index": 1,
+            "address": "1.1.251",
+        }
+        assert shown["name"] == "Home Assistant"
+        everything = ["1/1/1", "1/0/1", "1/0/2"]
+        assert await _assigned(client) == {"BI-0": [], "BI-1": everything, "BI-2": []}
+
+        # A second time nothing is left to do.
+        again = await _data(
+            client,
+            _CHANGE,
+            node_id=node_id,
+            interface="BI-1",
+            action="add",
+            group_ranges=["1"],
+        )
+        assert again["changed"] is False
+
+        await _data(client, "project_undo")
+        assert project.cursor == cursor
+        assert await _assigned(client) == {"BI-0": [], "BI-1": [], "BI-2": []}
+        await _data(client, "project_redo")
+
+        middle = next(
+            r["id"]
+            for r in (await _data(client, "project_list_group_ranges"))["items"]
+            if r["address"] == "1/0"
+        )
+        await _data(
+            client,
+            _CHANGE,
+            node_id=node_id,
+            interface="BI-1",
+            action="remove",
+            group_range_ids=[middle],
+        )
+        assert (await _assigned(client))["BI-1"] == ["1/1/1"]
+
+        # A copy is another interface with tunnels of its own.
+        (copy,) = (await _data(client, "project_copy_device", node_id=node_id))[
+            "node_ids"
+        ]
+        read = await _data(client, "project_get_bus_interfaces", node_id=copy)
+        assert [i["group_addresses"] for i in read["bus_interfaces"]] == [[], [], []]
+
+
+async def test_the_coupler_on_the_way_needs_a_download(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    with_tunnels(monkeypatch)
+    lines = _two_lines(tmp_path)
+    mcp, project = _build(tmp_path)
+    _as_coupler(project._catalog)
+    project.open(lines.path)
+    project.set_additional_address(lines.inside, 1, "1.1.251")
+    async with Client(mcp) as client:
+        before = await _data(client, "coupler_filter_table", device_address="1.1.0")
+        assert before["needs_download"] is False
+        changed = await _data(
+            client,
+            _CHANGE,
+            device_address="1.1.5",
+            interface="1.1.251",
+            action="add",
+            group_addresses=["1/0/3"],
+        )
+        assert changed["needs_download"] == [lines.coupler]
+        table = await _data(client, "coupler_filter_table", device_address="1.1.0")
+        assert [e["address"] for e in table["entries"]] == ["1/0/1", "1/0/3"]
+        assert table["needs_download"] is True
+    project.close()
+
+
+async def test_what_cannot_be_assigned_changes_nothing(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    with_tunnels(monkeypatch)
+    mcp, project = _build(tmp_path)
+    async with Client(mcp) as client:
+        node_id = await _interface(client, tmp_path)
+        cursor = project.cursor
+        tunnel = {"node_id": node_id, "interface": "BI-1", "action": "add"}
+        await _error(client, "pass group_address_ids", **tunnel)
+        await _error(
+            client,
+            "no group address '9/0/9'",
+            **tunnel,
+            group_addresses=["1/0/1", "9/0/9"],
+        )
+        await _error(
+            client, "no main or middle group '7'", **tunnel, group_ranges=["7"]
+        )
+        for unknown in ("BI-9", "1.1.252", "1.1.5"):
+            await _error(
+                client,
+                "no bus interface",
+                **{**tunnel, "interface": unknown},
+                group_addresses=["1/0/1"],
+            )
+        assert project.cursor == cursor
+
+
+async def test_in_a_batch(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    with_tunnels(monkeypatch)
+    mcp, _project = _build(tmp_path)
+
+    def op(name: str, **params: Any) -> dict[str, Any]:
+        return {"op": name, "params": params}
+
+    assign = op(
+        "change_bus_interface_group_addresses",
+        device_address="1.1.5",
+        interface="1.1.251",
+        action="add",
+        group_addresses=["1/2/7"],
+    )
+    async with Client(mcp) as client:
+        await _interface(client, tmp_path)
+        done = await _data(
+            client,
+            "project_batch",
+            operations=[op("create_group_address", address="1/2/7"), assign],
+        )
+        assert done["applied"] is True
+        assert done["results"][1]["result"]["changed"] is True
+        assert (await _assigned(client))["BI-1"] == ["1/2/7"]
+        wrong = op(
+            "change_bus_interface_group_addresses",
+            device_address="1.1.5",
+            interface="1.1.251",
+            action="replace",
+            group_addresses=["1/0/1"],
+        )
+        failed = await _data(client, "project_batch", operations=[wrong])
+        assert "'add' or 'remove'" in failed["results"][0]["error"]
+        assert (await _assigned(client))["BI-1"] == ["1/2/7"]
+
+
+async def test_no_answer_has_a_password(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    with_tunnels(monkeypatch)
+    mcp, project = _build(tmp_path)
+    async with Client(mcp) as client:
+        node_id = await _interface(client, tmp_path)
+        _set_password(project, node_id)
+        answers = [
+            await _data(
+                client,
+                _CHANGE,
+                node_id=node_id,
+                interface="BI-1",
+                action="add",
+                group_ranges=["1"],
+            ),
+            await _data(client, "project_get_bus_interfaces", node_id=node_id),
+            await _data(client, "project_history"),
+        ]
+        text = json.dumps(answers)
+        assert "tunnel-pw" not in text and "assword" not in text and "enc1" not in text
+
+
+def _set_password(project: ProjectService, node_id: int) -> None:
+    assert project._pid is not None
+    project._svc.set_project_password(project._pid, "test-only")
+    project._svc.set_ip_secrets(
+        project._pid, node_id, bus_interface_passwords={"BI-1": "tunnel-pw"}
+    )

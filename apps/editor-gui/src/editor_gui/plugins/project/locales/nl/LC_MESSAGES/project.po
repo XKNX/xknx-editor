@@ -2014,6 +2014,9 @@ msgstr "Zendend groepsadres instellen"
 msgid "Set sending group address of {target} to {address}"
 msgstr "Zendend groepsadres van {target} instellen op {address}"
 
+msgid "Change group addresses of the tunnels of {target}"
+msgstr "Groepsadressen van de tunnels van {target} wijzigen"
+
 msgid "The device's plug-in configuration decides on which address this object sends. Change it there, in Plugin Config."
 msgstr "De plug-inconfiguratie van het apparaat bepaalt op welk adres dit object zendt. Wijzig het daar, onder Plug-inconfiguratie."
 

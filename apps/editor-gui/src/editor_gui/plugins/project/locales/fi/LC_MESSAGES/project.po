@@ -1973,6 +1973,9 @@ msgstr "Aseta lähettävä ryhmäosoite"
 msgid "Set sending group address of {target} to {address}"
 msgstr "Aseta lähettävä ryhmäosoite: {target} → {address}"
 
+msgid "Change group addresses of the tunnels of {target}"
+msgstr "Muuta tunnelien ryhmäosoitteita: {target}"
+
 msgid "The device's plug-in configuration decides on which address this object sends. Change it there, in Plugin Config."
 msgstr "Laitteen plugin-asetukset määräävät, mihin osoitteeseen tämä objekti lähettää. Muuta se siellä, kohdassa Plugin-asetukset."
 

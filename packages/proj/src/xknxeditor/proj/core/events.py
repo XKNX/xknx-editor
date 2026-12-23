@@ -19,6 +19,7 @@ from sqlalchemy import inspect as sa_inspect
 from sqlalchemy.orm import Session
 
 from xknxeditor.namespaces.ids import unpadded_id
+from xknxeditor.proj.core import ip_secure
 from xknxeditor.proj.core.addressing import numbered_start
 from xknxeditor.proj.core.ga_security import (
     effective_mode,
@@ -2659,6 +2660,93 @@ class SetDeviceAdditionalAddresses(Event):
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> SetDeviceAdditionalAddresses:
         return cls(**data)
+
+
+@_register
+@dataclass
+class SetBusInterfaceGroupAddresses(Event):
+    """Set the group addresses assigned to a bus interface (a tunnel) of an IP device, whose
+    ``@RefId`` is ``ref_id``: ``refs`` are their ids in the project file, in order. Only its
+    ``<Connector>`` elements change. Its password is no part of the event, as it changes without
+    an undo step. ``tokens`` gives group addresses made in the editor the id they are named by
+    (``[group_address_id, id]``). ``couplers`` are the devices whose filter table changes with
+    it; they are marked as without their group communication, which holds that table."""
+
+    event_type: ClassVar[str] = "SetBusInterfaceGroupAddresses"
+
+    device_id: int
+    ref_id: str
+    refs: list[str]
+    tokens: list[list[Any]] = field(default_factory=list[list[Any]])
+    couplers: list[int] = field(default_factory=list[int])
+    old_refs: list[str] = field(default_factory=list[str])
+    # Whether the event made the ``<BusInterface>``.
+    created: bool = False
+    cleared: dict[str, Any] = field(default_factory=dict[str, Any])
+    target: str = ""
+
+    def apply(self, session: Session) -> None:
+        device = session.get(Device, self.device_id)
+        if device is None:
+            return
+        self.target = self.target or device_text(device)
+        for group_address_id, token in self.tokens:
+            group_address = session.get(GroupAddress, group_address_id)
+            if group_address is not None:
+                group_address.source_id = token
+        root = ip_secure.bus_interfaces(
+            (device.extra_subtrees or {}).get("BusInterfaces")
+        )
+        self.created = ip_secure.bus_interface(root, self.ref_id) is None
+        self.old_refs = ip_secure.connected_refs(root, self.ref_id)
+        ip_secure.set_connected_refs(root, self.ref_id, self.refs)
+        _store_bus_interfaces(device, root)
+        self.cleared = mark_not_loaded(session, self.couplers)
+
+    def revert(self, session: Session) -> None:
+        device = session.get(Device, self.device_id)
+        if device is None:
+            return
+        root = ip_secure.bus_interfaces(
+            (device.extra_subtrees or {}).get("BusInterfaces")
+        )
+        ip_secure.set_connected_refs(root, self.ref_id, self.old_refs)
+        element = ip_secure.bus_interface(root, self.ref_id)
+        # One that got a password or another setting since stays.
+        if self.created and element is not None and list(element.keys()) == ["RefId"]:
+            root.remove(element)
+        _store_bus_interfaces(device, root)
+        for group_address_id, _token in self.tokens:
+            group_address = session.get(GroupAddress, group_address_id)
+            if group_address is not None:
+                group_address.source_id = ""
+        restore_loaded(session, self.cleared, also=self.couplers)
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "device_id": self.device_id,
+            "ref_id": self.ref_id,
+            "refs": self.refs,
+            "tokens": self.tokens,
+            "couplers": self.couplers,
+            "old_refs": self.old_refs,
+            "created": self.created,
+            "cleared": self.cleared,
+            **_texts(self.target),
+        }
+
+    @classmethod
+    def from_dict(cls, data: dict[str, Any]) -> SetBusInterfaceGroupAddresses:
+        return cls(**data)
+
+
+def _store_bus_interfaces(device: Device, root: ET.Element) -> None:
+    subtrees = dict(device.extra_subtrees or {})
+    if len(root):
+        subtrees["BusInterfaces"] = ET.tostring(root, encoding="unicode")
+    else:
+        subtrees.pop("BusInterfaces", None)
+    device.extra_subtrees = subtrees or None
 
 
 @_register

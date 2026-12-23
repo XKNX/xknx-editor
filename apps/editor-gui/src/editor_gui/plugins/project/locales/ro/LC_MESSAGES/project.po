@@ -2012,6 +2012,9 @@ msgstr "Setare adresă de grup de transmisie"
 msgid "Set sending group address of {target} to {address}"
 msgstr "Setare adresă de grup de transmisie: {target} → {address}"
 
+msgid "Change group addresses of the tunnels of {target}"
+msgstr "Schimbare adrese de grup ale tunelurilor: {target}"
+
 msgid "The device's plug-in configuration decides on which address this object sends. Change it there, in Plugin Config."
 msgstr "Configurația pluginului dispozitivului stabilește pe ce adresă transmite acest obiect. Modificați acolo, în Configurație plugin."
 

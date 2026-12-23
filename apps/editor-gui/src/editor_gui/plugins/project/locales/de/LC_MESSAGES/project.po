@@ -2116,6 +2116,9 @@ msgstr "Sendende Gruppenadresse festlegen"
 msgid "Set sending group address of {target} to {address}"
 msgstr "Sendende Gruppenadresse von {target} auf {address} festlegen"
 
+msgid "Change group addresses of the tunnels of {target}"
+msgstr "Gruppenadressen der Tunnel von {target} ändern"
+
 msgid "The device's plug-in configuration decides on which address this object sends. Change it there, in Plugin Config."
 msgstr "Die Plugin-Konfiguration des Geräts bestimmt, auf welcher Adresse dieses Objekt sendet. Ändern Sie es dort, unter Plugin-Konfiguration."
 

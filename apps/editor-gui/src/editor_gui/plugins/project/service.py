@@ -92,6 +92,9 @@ from editor_gui.plugins.project.service_mixins.group_links import (
     Assignment as Assignment,
 )
 from editor_gui.plugins.project.service_mixins.group_links import (
+    BusInterfaceInfo as BusInterfaceInfo,
+)
+from editor_gui.plugins.project.service_mixins.group_links import (
     CouplerFilterTable as CouplerFilterTable,
 )
 from editor_gui.plugins.project.service_mixins.group_links import (
@@ -588,6 +591,7 @@ _NOT_IN_DEVICES_EVENTS = _DEVICES_KEPT_EVENTS - {
     "SetDeviceName",
     "SetDeviceDescription",
 } | {
+    "SetBusInterfaceGroupAddresses",
     "SetDeviceAdditionalAddresses",
     "SetDeviceCommissioning",
     "SetDeviceIpConfig",
@@ -796,6 +800,9 @@ _HISTORY_LABELS: dict[str, Callable[[dict[str, Any]], str]] = {
     "MoveDevice": _move_device_label,
     "SetDeviceAdditionalAddresses": lambda d: str(
         d.get("label") or S.HISTORY_ADDITIONAL_ADDRESSES
+    ),
+    "SetBusInterfaceGroupAddresses": lambda d: S.HISTORY_EV_TUNNEL_GAS_OF.format(
+        target=d.get("target", "")
     ),
     "SetComObjectFlag": _flag_label,
     "SetComObjectDatapointType": _dpt_label,

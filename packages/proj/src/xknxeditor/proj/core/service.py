@@ -31,7 +31,12 @@ from xml.etree import ElementTree as ET
 from sqlalchemy import String, func, inspect, or_, text
 from sqlalchemy.dialects.sqlite import insert as sqlite_insert
 from sqlalchemy.engine import Engine
-from sqlalchemy.orm import Session, joinedload, selectinload
+from sqlalchemy.orm import (
+    InstrumentedAttribute,
+    Session,
+    joinedload,
+    selectinload,
+)
 
 from xknxeditor.namespaces.ids import unpadded_id
 from xknxeditor.namespaces.intermediate.text_encoding_t import TextEncoding
@@ -113,6 +118,7 @@ from xknxeditor.proj.core.events import (
     RenameLine,
     RenameSegment,
     RenameSpace,
+    SetBusInterfaceGroupAddresses,
     SetComment,
     SetComObjectDatapointType,
     SetComObjectDescription,
@@ -2388,14 +2394,7 @@ class ProjectService:
         rows: list[list[Any]] = []
         token = ga.source_id.rsplit("_", 1)[-1]
         if not token:
-            used = {
-                address.source_id.rsplit("_", 1)[-1]
-                for address in state.session.query(GroupAddress)
-            }
-            number = 1
-            while f"GA-{number}" in used:
-                number += 1
-            token = f"GA-{number}"
+            token = f"GA-{self._last_group_address_number(state.session) + 1}"
             rows.append(["group_address", ga.id, {"source_id": token}])
         for obj in co.device.com_objects:
             if obj is not co and not enabled:
@@ -3974,6 +3973,18 @@ class ProjectService:
     ) -> dict[str, list[int]]:
         """The group addresses (raw) assigned to each of the device's bus interfaces (its
         ``<Connector>`` elements), by the bus interface's ``@RefId``."""
+        return self._bus_interface_links(project_id, device_id, GroupAddress.address)
+
+    def bus_interface_group_address_ids(
+        self, project_id: str, device_id: int
+    ) -> dict[str, list[int]]:
+        """As :meth:`bus_interface_group_addresses`, with the ids of the group addresses."""
+        return self._bus_interface_links(project_id, device_id, GroupAddress.id)
+
+    def _bus_interface_links(
+        self, project_id: str, device_id: int, column: InstrumentedAttribute[int]
+    ) -> dict[str, list[int]]:
+        """``column`` of the group addresses assigned to each of the device's bus interfaces."""
         state = self._state(project_id)
         device = state.session.get(Device, device_id)
         if device is None:
@@ -3990,23 +4001,126 @@ class ProjectService:
             # Most devices: a coupler's filter table asks this of every device of the project.
             return {}
         by_source = {
-            token: address
-            for source_id, address in state.session.query(
-                GroupAddress.source_id, GroupAddress.address
-            )
+            token: value
+            for source_id, value in state.session.query(GroupAddress.source_id, column)
             if source_id and (token := source_id.rsplit("_", 1)[-1]) in wanted
         }
         result: dict[str, list[int]] = {}
         for element in root.iter("BusInterface"):
-            addresses = [
-                by_source[ref.rsplit("_", 1)[-1]]
-                for connector in element.iter("Connector")
-                if (ref := connector.get("GroupAddressRefId"))
-                and ref.rsplit("_", 1)[-1] in by_source
+            ref_id = element.get("RefId", "")
+            values = [
+                by_source[token]
+                for ref in ip_secure.connected_refs(root, ref_id)
+                if (token := ref.rsplit("_", 1)[-1]) in by_source
             ]
-            if addresses:
-                result[element.get("RefId", "")] = addresses
+            if values:
+                result[ref_id] = values
         return result
+
+    def change_bus_interface_group_addresses(
+        self,
+        project_id: str,
+        device_id: int,
+        ref_id: str,
+        *,
+        add: Collection[int] = (),
+        remove: Collection[int] = (),
+        couplers: Collection[int] = (),
+    ) -> set[int] | None:
+        """Assign the group addresses ``add`` to the bus interface ``ref_id`` (its ``@RefId``)
+        of the device, after those it has, and take ``remove`` from it; one undo step.
+        ``couplers`` are the devices whose filter table changes with it, which only the caller
+        can tell. Returns the devices whose group communication the step marks as not loaded:
+        the couplers and, with KNX Data Secure, the devices that get another sender; ``None``
+        when there is nothing to change (no step). ``KeyError`` for an unknown device or group
+        address."""
+        state = self._state(project_id)
+        session = state.session
+        device = self._require_device(state, device_id)
+        root = ip_secure.bus_interfaces(
+            (device.extra_subtrees or {}).get("BusInterfaces")
+        )
+        # One whose group address was deleted stays: the undo of that brings it back.
+        old = ip_secure.connected_refs(root, ref_id)
+        tokens = [ref.rsplit("_", 1)[-1] for ref in old]
+        wanted = [*dict.fromkeys(add)]
+        source_ids: dict[int, str] = {
+            ga_id: source_id
+            for ga_id, source_id in session.query(
+                GroupAddress.id, GroupAddress.source_id
+            )
+        }
+        if missing := {*wanted, *remove} - source_ids.keys():
+            raise KeyError(f"No group address with id {min(missing)}")
+        gone = {
+            source_ids[ga_id].rsplit("_", 1)[-1]
+            for ga_id in remove
+            if source_ids[ga_id]
+        }
+        refs = [
+            ref for ref, token in zip(old, tokens, strict=True) if token not in gone
+        ]
+        kept = {ref.rsplit("_", 1)[-1] for ref in refs}
+        made: list[list[Any]] = []
+        number: int | None = None
+        for ga_id in wanted:
+            source_id = source_ids[ga_id]
+            if not source_id:
+                if number is None:
+                    number = self._last_group_address_number(session)
+                number += 1
+                source_id = f"GA-{number}"
+                made.append([ga_id, source_id])
+            if source_id.rsplit("_", 1)[-1] not in kept:
+                refs.append(source_id)
+        if refs == old:
+            return None
+        event = SetBusInterfaceGroupAddresses(
+            device_id=device_id,
+            ref_id=ref_id,
+            refs=refs,
+            tokens=made,
+            couplers=sorted(couplers),
+        )
+        state.store.append(event)
+        return set(map(int, event.cleared))
+
+    @staticmethod
+    def _last_group_address_number(session: Session) -> int:
+        """The highest ``n`` of the ids ``GA-n`` the project's group addresses have or a stored
+        reference names: a reference to a deleted group address must not find a new one."""
+        texts = [
+            *(source for (source,) in session.query(GroupAddress.source_id)),
+            *(tokens for (tokens,) in session.query(ComObject.acknowledges) if tokens),
+            *(
+                (subtrees or {}).get("BusInterfaces", "")
+                for (subtrees,) in session.query(Device.extra_subtrees)
+            ),
+            *(
+                xml
+                for (devices,) in session.query(Installation.unassigned_devices_xml)
+                for xml in devices or ()
+            ),
+        ]
+        return max(
+            (
+                int(number)
+                for stored in texts
+                for number in re.findall(r"(?<![A-Za-z])GA-(\d+)", stored)
+            ),
+            default=0,
+        )
+
+    def group_range_address_ids(
+        self, project_id: str, group_range_id: int
+    ) -> list[int]:
+        """The ids of the group addresses in a main or middle group and the groups below it, in
+        address order. ``KeyError`` for an unknown one."""
+        group_range = self._state(project_id).session.get(GroupRange, group_range_id)
+        if group_range is None:
+            raise KeyError(f"No group range with id {group_range_id}")
+        found = sorted(addresses_below(group_range), key=lambda ga: ga.address)
+        return [ga.id for ga in found]
 
     def device_additional_addresses(
         self, project_id: str, device_id: int

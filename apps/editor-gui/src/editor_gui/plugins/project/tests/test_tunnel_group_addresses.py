@@ -1,0 +1,189 @@
+"""The group addresses assigned to a tunnel of an IP interface: Home Assistant or a visualisation
+behind the tunnel uses them, so the couplers on the way let them through."""
+
+from __future__ import annotations
+
+import dataclasses
+from collections.abc import Iterator
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any
+
+import pytest
+
+from editor_gui.plugins.catalog.service import CatalogService
+from editor_gui.plugins.project.service import ProjectService, _history_label
+from editor_gui.plugins.project.strings import S
+from editor_gui.plugins.project.tests.test_device_resolution import _open
+from editor_gui.plugins.project.tests.test_filter_table_unloaded_devices import (
+    _as_coupler,
+    _downloaded,
+    _shown,
+    _two_lines,
+    _TwoLines,
+)
+from xknxeditor.proj.core import application_digest
+from xknxeditor.proj.core.application_digest import BusInterfaceDef
+
+_USB, _FIRST, _SECOND = "BI-0", "BI-1", "BI-2"
+
+
+def with_tunnels(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The fixture's application as one with a USB interface and two tunnels."""
+    digest = application_digest.application_digest
+
+    def patched(*args: Any) -> application_digest.ApplicationDigest:
+        return dataclasses.replace(
+            digest(*args),
+            bus_interfaces=(
+                BusInterfaceDef(_USB, "USB", 0),
+                BusInterfaceDef(_FIRST, "Tunneling", 1),
+                BusInterfaceDef(_SECOND, "Tunneling", 2),
+            ),
+        )
+
+    monkeypatch.setattr(application_digest, "application_digest", patched)
+
+
+@dataclass
+class _Site:
+    project: ProjectService
+    lines: _TwoLines
+
+    def ga(self, address: str) -> int:
+        return next(g.id for g in self.project.group_addresses if g.address == address)
+
+    def change(self, ref: str = _FIRST, **change: list[int]) -> set[int] | None:
+        return self.project.change_bus_interface_group_addresses(
+            self.lines.inside, ref, **change
+        )
+
+    def table(self) -> list[str]:
+        return _shown(self.project, self.lines.coupler)
+
+
+@pytest.fixture
+def site(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[_Site]:
+    """The lines of ``_two_lines``, all loaded. The device 1.1.5 behind the coupler 1.1.0 is the
+    interface: its first tunnel has the address 1.1.251, the second one none."""
+    with_tunnels(monkeypatch)
+    lines = _two_lines(tmp_path)
+    catalog = CatalogService(tmp_path / "c.xknxcatalog")
+    _as_coupler(catalog)
+    project = _open(catalog, lines.path)
+    project.set_additional_address(lines.inside, 1, "1.1.251")
+    project.set_additional_address_name(lines.inside, 1, "Home Assistant")
+    project.set_additional_address(lines.inside, 2, None)
+    project.record_download(lines.inside, "full")
+    assert project.pending_downloads() == {}
+    yield _Site(project, lines)
+    project.close()
+    catalog._service.close()
+
+
+def test_an_assigned_address_passes_the_coupler(site: _Site) -> None:
+    project, coupler = site.project, site.lines.coupler
+    assert site.table() == ["1/0/1"]
+    cursor = project.cursor
+
+    # 1/0/3 is only linked on the other line, so far nothing on this one uses it.
+    assert site.change(add=[site.ga("1/0/3")]) == {coupler}
+    assert site.table() == ["1/0/1", "1/0/3"]
+    device = project.find_device_by_node_id(coupler)
+    assert device is not None
+    assert _downloaded(project, coupler) == [0x0801, 0x0803]
+    # The coupler has to be loaded, the interface itself holds nothing of it.
+    assert project.pending_downloads() == {coupler: ("group_communication",)}
+
+    project.undo()
+    assert project.cursor == cursor
+    assert site.table() == ["1/0/1"]
+    assert project.pending_downloads() == {}
+    project.redo()
+    assert site.table() == ["1/0/1", "1/0/3"]
+    assert project.pending_downloads() == {coupler: ("group_communication",)}
+
+
+def test_a_removed_address_no_longer_passes(site: _Site) -> None:
+    site.change(add=[site.ga("1/0/3")])
+    site.project.record_download(site.lines.coupler, "full")
+    assert site.project.pending_downloads() == {}
+    assert site.change(remove=[site.ga("1/0/3")]) == {site.lines.coupler}
+    assert site.table() == ["1/0/1"]
+
+
+def test_a_coupler_whose_table_stays_needs_no_download(site: _Site) -> None:
+    # 1/0/2 is only linked on the interface's own line, 1/0/1 passes already.
+    assert site.change(add=[site.ga("1/0/2"), site.ga("1/0/1")]) == set()
+    # A tunnel without an address is not in use.
+    assert site.change(_SECOND, add=[site.ga("1/0/3")]) == set()
+    assert site.table() == ["1/0/1"]
+    assert site.project.pending_downloads() == {}
+    assert site.change(add=[site.ga("1/0/1")]) is None
+
+
+def test_the_interfaces_of_a_device(site: _Site) -> None:
+    site.change(add=[site.ga("1/0/3"), site.ga("1/0/1")])
+    assert [
+        (i.ref_id, i.access, i.index, i.address, i.name)
+        for i in site.project.bus_interfaces(site.lines.inside)
+    ] == [
+        (_USB, "USB", 0, "1.1.5", ""),
+        (_FIRST, "Tunneling", 1, "1.1.251", "Home Assistant"),
+        (_SECOND, "Tunneling", 2, None, ""),
+    ]
+    assert [
+        [g.address for g in i.group_addresses]
+        for i in site.project.bus_interfaces(site.lines.inside)
+    ] == [[], ["1/0/3", "1/0/1"], []]
+    assert site.project.bus_interfaces(999) == []
+
+
+def test_an_interface_the_application_lacks(site: _Site) -> None:
+    with pytest.raises(ValueError, match="BI-9"):
+        site.change("BI-9", add=[site.ga("1/0/3")])
+
+
+def test_an_object_that_requires_security_stays_secured(
+    site: _Site, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The tunnel of an interface commissioned in the clear would put its group address in the
+    clear, as a link of such a device does."""
+    monkeypatch.setattr(site.project, "com_object_requires_security", lambda _co: True)
+    with pytest.raises(ValueError) as error:
+        site.change(add=[site.ga("1/0/3")])
+    assert str(error.value) == S.GA_SECURE_REQUIRED
+    assert site.table() == ["1/0/1"]
+    # A secured tunnel may take it.
+    assert site.project._pid is not None
+    with monkeypatch.context() as secured:
+        secured.setattr(
+            site.project._svc, "secure_commissioning", lambda _pid, _node: True
+        )
+        assert site.change(add=[site.ga("1/0/3")]) == {site.lines.coupler}
+    # One that nothing is linked to is free.
+    free = site.project.create_group_address("1/0/9", "Free")
+    assert free is not None
+    assert site.change(add=[free]) == set()
+
+
+def test_an_interface_being_programmed_takes_no_change(
+    site: _Site, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    coupler = site.lines.coupler
+    monkeypatch.setattr(
+        site.project,
+        "programming_conflict",
+        lambda node: "busy" if node in (None, coupler) else None,
+    )
+    with pytest.raises(ValueError, match="busy"):
+        site.change(add=[site.ga("1/0/3")])
+    # The coupler is not concerned.
+    assert site.change(add=[site.ga("1/0/2")]) == set()
+
+
+def test_the_history_names_the_device() -> None:
+    assert (
+        _history_label("SetBusInterfaceGroupAddresses", {"target": "1.1.5 Gateway"})
+        == "Change group addresses of the tunnels of 1.1.5 Gateway"
+    )

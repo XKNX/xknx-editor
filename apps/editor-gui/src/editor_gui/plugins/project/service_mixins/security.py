@@ -1,5 +1,6 @@
 import datetime
 import functools
+from collections.abc import Collection
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, cast
 
@@ -251,6 +252,36 @@ class SecurityMixin(Declared):
         if mode not in ("On", "Off") and not secure(device):
             return any(self.com_object_requires_security(link) for link in ga.links)
         return False
+
+    def _interface_would_unsecure(
+        self, device: Device, ref_id: str, group_address_ids: Collection[int]
+    ) -> bool:
+        """Whether assigning the group addresses to the device's bus interface would put a group
+        object that requires security on one in the clear, as linking the device to them would
+        (see :meth:`_link_would_unsecure`): the interface is not secured."""
+        if self._pid is None:
+            return False
+        if self._svc.secure_commissioning(self._pid, device.node_id) and all(
+            interface.secure
+            for interface in self._svc.ip_secrets(
+                self._pid, device.node_id
+            ).bus_interfaces
+            if interface.ref_id == ref_id
+        ):
+            return False
+        wanted = {
+            ga.id
+            for ga in self.group_addresses
+            if ga.id in group_address_ids
+            # The mode that counts: a group above the address may force it.
+            and (ga.forced_by.mode if ga.forced_by is not None else ga.security_mode)
+            not in ("On", "Off")
+        }
+        return any(
+            self.com_object_requires_security(link.com_object_id)
+            for link in self.device_links()
+            if link.group_address_id in wanted
+        )
 
     def _tunnel_senders(self) -> dict[int, list[tuple[int, int]]]:
         """The tunnels of the project's KNX IP Secure interfaces by the group addresses assigned

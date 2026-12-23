@@ -7264,6 +7264,10 @@ class ProjectStrings:
         return _("Set sending group address of {target} to {address}")
 
     @property
+    def HISTORY_EV_TUNNEL_GAS_OF(self) -> str:
+        return _("Change group addresses of the tunnels of {target}")
+
+    @property
     def HISTORY_EV_SET_DPT_OF(self) -> str:
         return _("Set datapoint type of {target} to {value}")
 

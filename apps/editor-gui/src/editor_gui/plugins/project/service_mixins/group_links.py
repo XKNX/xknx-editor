@@ -1,5 +1,7 @@
+import functools
 from collections.abc import (
     Collection,
+    Mapping,
 )
 from dataclasses import dataclass, replace
 from typing import TYPE_CHECKING
@@ -28,6 +30,7 @@ from editor_gui.plugins.project.service_mixins.security_rules import (
     _bus_interfaces,
 )
 from editor_gui.plugins.project.service_mixins.topology import _Area, _Line, _line_of
+from editor_gui.plugins.project.strings import S
 from xknxeditor.proj.core.addressing import (
     format_ga,
     parse_ga,
@@ -45,6 +48,7 @@ if TYPE_CHECKING:
 
 __all__ = [
     "Assignment",
+    "BusInterfaceInfo",
     "CouplerFilterTable",
     "FilterTableEntry",
     "GroupAddressInfo",
@@ -145,6 +149,21 @@ class CouplerFilterTable:
     device_address: str
     device_name: str
     entries: list[FilterTableEntry]  # sorted by raw value
+
+
+@dataclass(frozen=True)
+class BusInterfaceInfo:
+    """A bus interface of an IP device (a tunnel, its USB port) with the group addresses assigned
+    to it: what a visualisation connected through it uses. ``address`` is the individual address
+    it uses, the device's own (``index`` 0) or its additional address ``index``; ``None`` while
+    that is not set, the interface is not in use then."""
+
+    ref_id: str
+    access: str  # "Tunneling", "USB", "Routing" or "Internal"
+    index: int
+    address: str | None
+    name: str  # of the additional address
+    group_addresses: list[GroupAddressInfo]
 
 
 @dataclass
@@ -600,13 +619,17 @@ class GroupLinksMixin(Declared):
 
     # One guard for all reads: an import must not start between them and leave links out.
     @io_guarded(dict)
-    def _all_device_group_addresses(self) -> dict[int, set[int]]:
+    def _all_device_group_addresses(
+        self, changed: tuple[int, Mapping[str, Collection[int]]] | None = None
+    ) -> dict[int, set[int]]:
         """Map every device's raw individual address to the raw group addresses it links (send or
         receive): those of its group objects and those assigned to its bus interfaces (a
         visualisation reached over a tunnelling connection, for example). The coupler filter-table
         computation uses this to decide which addresses cross a coupler (linked both behind it and
         in front of it). A device whose product data is missing counts too: the project has its
-        links, and a table without them blocks telegrams the coupler has to route."""
+        links, and a table without them blocks telegrams the coupler has to route. ``changed``
+        gives one device (its node id) other group addresses at its bus interfaces, to see what a
+        change does."""
         raw_addresses = {ga.id: ga.raw for ga in self.group_addresses}
         devices, without_product_data = self.devices, self.unloaded_devices
         unloaded = {dev.node_id: set[int]() for dev in without_product_data}
@@ -624,7 +647,11 @@ class GroupLinksMixin(Declared):
             ia = _parse_individual_address(dev.individual_address)
             if ia is None:
                 continue
-            gas = self._bus_interface_group_addresses(dev)
+            gas = (
+                self._bus_interface_group_addresses(dev)
+                if changed is None or changed[0] != dev.node_id
+                else self._bus_interface_group_addresses(dev, changed[1])
+            )
             for co in dev.com_objects:
                 if co.db_id is not None:
                     gas |= linked.get(co.db_id, set())
@@ -636,17 +663,136 @@ class GroupLinksMixin(Declared):
                 result[ia] = result.get(ia, set()) | gas
         return result
 
+    def bus_interfaces(self, node_id: int) -> list[BusInterfaceInfo]:
+        """The bus interfaces the device's application has, in its order, each with the group
+        addresses assigned to it; empty for a device without its product data."""
+        device = self.find_device_by_node_id(node_id)
+        if self._pid is None or device is None:
+            return []
+        assigned = self._svc.bus_interface_group_address_ids(self._pid, node_id)
+        by_id = {ga.id: ga for ga in self.group_addresses} if assigned else {}
+        additional = {
+            info.index: info
+            for info in self._svc.additional_addresses(self._pid, node_id)
+        }
+        return [
+            BusInterfaceInfo(
+                ref_id=ref,
+                access=access,
+                index=index,
+                address=(device.individual_address or None)
+                if index == 0
+                else additional[index].address
+                if index in additional
+                else None,
+                name=additional[index].name if index in additional else "",
+                group_addresses=[
+                    by_id[ga_id] for ga_id in assigned.get(ref, ()) if ga_id in by_id
+                ],
+            )
+            for ref, access, index in _bus_interfaces(device)
+        ]
+
+    def group_range_address_ids(self, group_range_id: int) -> list[int]:
+        """The ids of the group addresses in a main or middle group now, those of its middle
+        groups included, in address order."""
+        if self._pid is None:
+            return []
+        return self._svc.group_range_address_ids(self._pid, group_range_id)
+
+    def change_bus_interface_group_addresses(
+        self,
+        node_id: int,
+        ref_id: str,
+        *,
+        add: Collection[int] = (),
+        remove: Collection[int] = (),
+    ) -> set[int] | None:
+        """Assign the group addresses ``add`` to a bus interface of the device (a tunnel; see
+        :meth:`bus_interfaces`) and take ``remove`` from it. One undo step. The couplers whose
+        filter table changes with it have to be loaded then, and with KNX Data Secure the devices
+        that get the tunnel as a sender or lose it. Returns these devices; ``None`` when nothing
+        changed. ``ValueError`` for a bus interface the device does not have."""
+        device = self.find_device_by_node_id(node_id)
+        if self._pid is None or device is None:
+            return None
+        if ref_id not in {ref for ref, _access, _index in _bus_interfaces(device)}:
+            raise ValueError(f"The device has no bus interface {ref_id!r}")
+        if self._interface_would_unsecure(device, ref_id, add):
+            self._refuse_edit(S.GA_SECURE_REQUIRED)
+            return None
+        with self._io_lock:
+            step = functools.partial(
+                self._svc.change_bus_interface_group_addresses,
+                self._pid,
+                node_id,
+                ref_id,
+                add=add,
+                remove=remove,
+                couplers=self._couplers_changed_by(device, ref_id, add, remove),
+            )
+            if self._step_blocked(step):
+                return None
+            marked = step()
+        if marked is not None:
+            self._bump(structural=False)
+        return marked
+
+    def _couplers_changed_by(
+        self,
+        device: Device,
+        ref_id: str,
+        add: Collection[int],
+        remove: Collection[int],
+    ) -> list[int]:
+        """The couplers whose filter table differs once the group addresses ``add`` are assigned
+        to the device's bus interface and ``remove`` are not."""
+        couplers = self._coupler_node_ids()
+        if self._pid is None or not couplers:
+            return []
+        raw = {ga.id: ga.raw for ga in self.group_addresses}
+        assigned: dict[str, Collection[int]] = {
+            **self._svc.bus_interface_group_addresses(self._pid, device.node_id)
+        }
+        assigned[ref_id] = (
+            set(assigned.get(ref_id, ())) - {raw[i] for i in remove if i in raw}
+        ) | {raw[i] for i in add if i in raw}
+        before = self._all_device_group_addresses()
+        after = self._all_device_group_addresses((device.node_id, assigned))
+        if before == after:
+            return []
+        changed: list[int] = []
+        for node_id in couplers:
+            coupler = self.find_device_by_node_id(node_id)
+            address = (
+                _parse_individual_address(coupler.individual_address)
+                if coupler is not None
+                else None
+            )
+            if coupler is None or address is None:
+                continue
+            if self._routed_group_addresses_for(
+                coupler, address, before
+            ) != self._routed_group_addresses_for(coupler, address, after):
+                changed.append(node_id)
+        return changed
+
     def _bus_interface_group_addresses(
-        self, device: Device | UnloadedDevice
+        self,
+        device: Device | UnloadedDevice,
+        assigned: Mapping[str, Collection[int]] | None = None,
     ) -> set[int]:
         """The raw group addresses assigned to the device's bus interfaces in use: those on the
         device's own address (address index 0) always, those on an additional address only while
         that address is set. Which address an interface is on is only in the product data; without
         it all count, as an address too many in a filter table does less harm than a blocked
-        one."""
+        one. ``assigned`` takes the place of the stored assignment."""
         if self._pid is None:
             return set()
-        assigned = self._svc.bus_interface_group_addresses(self._pid, device.node_id)
+        if assigned is None:
+            assigned = self._svc.bus_interface_group_addresses(
+                self._pid, device.node_id
+            )
         if not assigned:
             return set()
         if isinstance(device, UnloadedDevice):

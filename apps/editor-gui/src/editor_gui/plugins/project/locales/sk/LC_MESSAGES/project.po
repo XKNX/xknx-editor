@@ -2012,6 +2012,9 @@ msgstr "Nastaviť vysielaciu skupinovú adresu"
 msgid "Set sending group address of {target} to {address}"
 msgstr "Nastaviť vysielaciu skupinovú adresu: {target} → {address}"
 
+msgid "Change group addresses of the tunnels of {target}"
+msgstr "Zmeniť skupinové adresy tunelov: {target}"
+
 msgid "The device's plug-in configuration decides on which address this object sends. Change it there, in Plugin Config."
 msgstr "O tom, na ktorú adresu tento objekt vysiela, rozhoduje konfigurácia pluginu zariadenia. Zmeňte to tam, v časti Konfigurácia pluginu."
 

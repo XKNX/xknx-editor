@@ -1973,6 +1973,9 @@ msgstr "Ορισμός διεύθυνσης ομάδας αποστολής"
 msgid "Set sending group address of {target} to {address}"
 msgstr "Ορισμός διεύθυνσης ομάδας αποστολής: {target} → {address}"
 
+msgid "Change group addresses of the tunnels of {target}"
+msgstr "Αλλαγή διευθύνσεων ομάδας των tunnel: {target}"
+
 msgid "The device's plug-in configuration decides on which address this object sends. Change it there, in Plugin Config."
 msgstr "Η διαμόρφωση plugin της συσκευής καθορίζει σε ποια διεύθυνση στέλνει αυτό το αντικείμενο. Αλλάξτε το εκεί, στη Ρύθμιση plugin."
 

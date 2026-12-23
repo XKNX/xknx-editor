@@ -356,12 +356,14 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         itself, the same set the editor writes when it programs the coupler. The coupler by its
         node_id (from project_list_devices) OR device_address (an individual address like
         "1.1.0"). A group address crosses a coupler when a device behind it and a device in front
-        of it both link the address (devices whose product data is missing count too), plus any
-        address or group flagged Unfiltered and the segment's additional pass-through addresses.
+        of it both link the address (devices whose product data is missing count too; an address
+        assigned to a tunnel in use counts as linked by its interface, see
+        project_get_bus_interfaces), plus any address or group flagged Unfiltered and the
+        segment's additional pass-through addresses.
         Returns {device_address, device_name, count, needs_download, entries:[{address, name,
         datapoint_type}]}, entries in address order;
-        needs_download is true when a device the coupler routes has unsynced group communication,
-        so the coupler should be programmed again. Errors when the device is no coupler (a
+        needs_download is true when the coupler's own group communication (its filter table) or
+        that of a device it routes is not loaded, so the coupler should be programmed again. Errors when the device is no coupler (a
         line/area/backbone coupler x.y.0 or a segment coupler)."""
         require_project(ctx)
 
@@ -377,7 +379,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 "device_address": table.device_address,
                 "device_name": table.device_name,
                 "count": len(table.entries),
-                "needs_download": device.node_id in project.couplers_needing_download(),
+                "needs_download": device.node_id in project.couplers_needing_download()
+                or "group_communication"
+                in project.pending_downloads().get(device.node_id, ()),
                 "entries": [
                     {
                         "address": entry.address,

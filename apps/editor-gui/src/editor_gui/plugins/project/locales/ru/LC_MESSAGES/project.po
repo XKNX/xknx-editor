@@ -1973,6 +1973,9 @@ msgstr "Задать передающий групповой адрес"
 msgid "Set sending group address of {target} to {address}"
 msgstr "Задать передающий групповой адрес: {target} → {address}"
 
+msgid "Change group addresses of the tunnels of {target}"
+msgstr "Изменить групповые адреса туннелей: {target}"
+
 msgid "The device's plug-in configuration decides on which address this object sends. Change it there, in Plugin Config."
 msgstr "На какой адрес передаёт этот объект, определяет настройка плагина устройства. Измените это там, в разделе «Настройка плагина»."
 

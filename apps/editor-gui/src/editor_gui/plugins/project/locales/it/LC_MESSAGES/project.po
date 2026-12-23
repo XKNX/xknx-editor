@@ -1974,6 +1974,9 @@ msgstr "Imposta indirizzo di gruppo trasmittente"
 msgid "Set sending group address of {target} to {address}"
 msgstr "Imposta l'indirizzo di gruppo trasmittente di {target} su {address}"
 
+msgid "Change group addresses of the tunnels of {target}"
+msgstr "Modifica gli indirizzi di gruppo dei tunnel di {target}"
+
 msgid "The device's plug-in configuration decides on which address this object sends. Change it there, in Plugin Config."
 msgstr "La configurazione del plugin del dispositivo stabilisce su quale indirizzo trasmette questo oggetto. Modificarlo lì, in Configurazione del plugin."
 

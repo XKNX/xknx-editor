@@ -82,3 +82,30 @@ def add_bus_interfaces(root: ET.Element, ref_ids: Iterable[str]) -> None:
     for ref_id in ref_ids:
         if bus_interface(root, ref_id) is None:
             ET.SubElement(root, "BusInterface", RefId=ref_id)
+
+
+def connected_refs(root: ET.Element, ref_id: str) -> list[str]:
+    """The ids of the group addresses assigned to the bus interface, in order."""
+    element = bus_interface(root, ref_id)
+    if element is None:
+        return []
+    return [
+        ref
+        for connector in element.iter("Connector")
+        if (ref := connector.get("GroupAddressRefId"))
+    ]
+
+
+def set_connected_refs(root: ET.Element, ref_id: str, refs: Iterable[str]) -> None:
+    """Assign the group addresses with the ids ``refs`` to the bus interface, in place of those
+    it has. Its other settings (its password among them) stay."""
+    add_bus_interfaces(root, [ref_id])
+    element = bus_interface(root, ref_id)
+    assert element is not None
+    for connectors in element.findall("Connectors"):
+        element.remove(connectors)
+    connectors = ET.Element("Connectors")
+    for ref in refs:
+        ET.SubElement(connectors, "Connector", GroupAddressRefId=ref)
+    if len(connectors):
+        element.insert(0, connectors)
