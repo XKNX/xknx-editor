@@ -407,7 +407,12 @@ def _await_connect(ctx: McpContext, timeout: float) -> dict[str, Any]:
     state = ctx.api.connection.wait_for_connect(timeout)
     if state != ConnectionState.CONNECTED:
         raise ToolError(f"connect failed (state: {state.value})")
-    return {"state": state.value, "connected": True}
+    return {
+        "state": state.value,
+        "connected": True,
+        # An open connection is reused, also one that is lost at the moment.
+        "interrupted": ctx.api.connection.interrupted,
+    }
 
 
 def register(mcp: FastMCP, ctx: McpContext) -> None:
@@ -572,7 +577,14 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         interface is part of, at ``individual_address``) through its cEMI Transport Layer:
         operations on any other device, group telegrams, broadcasts and the bus monitor are
         refused then. ``local_device`` (top level) is that device's individual address while
-        so connected ("" when it is unknown), else null."""
+        so connected ("" when it is unknown), else null.
+
+        ``connected`` tells whether a connection is open; ``interrupted`` whether the open
+        connection (or the bus monitor's) is lost at the moment, e.g. because the KNX USB
+        interface was unplugged or has no bus, or the gateway does not answer. Nothing can be
+        sent then, whatever ``usb_interface.bus_connected`` last was. The editor reconnects by
+        itself, and ``interrupted`` is false again. Routing has no link that could be lost: it is
+        always false there."""
         return ctx.run_on_ui(_status)
 
     def _status() -> dict[str, Any]:
@@ -595,6 +607,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         status: dict[str, Any] = {
             "state": state.value,
             "connected": connected,
+            "interrupted": ctx.api.connection.interrupted,
             "controller_ip": conn.controller_ip,
             "multicast_group": conn.multicast_group,
             "routing": conn.is_routing,
@@ -739,7 +752,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         """Open the configured IP connection (a tunnel, or routing when connection_configure set
         it) or reuse an active one matching the saved settings. Disconnect first to change
         interface or transport. Waits for the result. A tunnel needs a gateway address:
-        ``controller_ip`` of connection_status is empty before the first one is set."""
+        ``controller_ip`` of connection_status is empty before the first one is set.
+        ``interrupted`` in the result is explained at connection_status."""
 
         def start() -> None:
             if conn.connection_type != "routing" and not conn.controller_ip.strip():

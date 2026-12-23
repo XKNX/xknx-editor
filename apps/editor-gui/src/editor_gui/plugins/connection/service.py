@@ -319,6 +319,8 @@ class ConnectionService(ConnectionStateMonitor):
         self._disconnected_listeners: list[Callable[[], None]] = []
         self._sent_cemi_listeners: list[Callable[[bytes], None]] = []
         self._link_state_listeners: list[Callable[[bool], None]] = []
+        # When the link of the open connection (or the bus monitor's) was lost, None while it is up.
+        self._link_lost_at: float | None = None
         self._busmonitor_listeners: list[Callable[[bytes], None]] = []
         self._busmonitor_state_listeners: list[Callable[[BusmonitorState], None]] = []
         # The connection the bus is reached through, set by the connection plugin.
@@ -829,8 +831,32 @@ class ConnectionService(ConnectionStateMonitor):
             cb(raw_cemi)
 
     def dispatch_link_state(self, established: bool) -> None:
+        if established:
+            self._link_lost_at = None
+        elif self._link_lost_at is None:
+            # Reported again with every failed attempt to reconnect: the first one counts.
+            self._link_lost_at = time.monotonic()
         for cb in self._link_state_listeners:
             cb(established)
+
+    @property
+    def interrupted_for(self) -> float | None:
+        """For how many seconds the open connection (or the bus monitor's) has been lost, None
+        while it is not. ``state`` stays CONNECTED meanwhile: the connection is still open and
+        comes back by itself, but nothing reaches the bus. Routing has no link that could be
+        lost."""
+        lost_at = self._link_lost_at
+        if lost_at is None or not (
+            self.state is ConnectionState.CONNECTED
+            or self._busmonitor_state is BusmonitorState.RUNNING
+        ):
+            return None
+        return time.monotonic() - lost_at
+
+    @property
+    def interrupted(self) -> bool:
+        """Whether the open connection (or the bus monitor's) is lost at the moment."""
+        return self.interrupted_for is not None
 
     def dispatch_busmonitor_cemi(self, raw_cemi: bytes) -> None:
         for cb in self._busmonitor_listeners:
@@ -891,6 +917,8 @@ class ConnectionService(ConnectionStateMonitor):
         self, state: BusmonitorState, error: str | None = None
     ) -> None:
         """Set by the connection plugin; ``error`` is the reason a start failed."""
+        if state is BusmonitorState.STARTING:
+            self._link_lost_at = None
         self._busmonitor_state = state
         if error is not None or state is BusmonitorState.STARTING:
             self.busmonitor_error = error
@@ -932,6 +960,7 @@ class ConnectionService(ConnectionStateMonitor):
             release_installation(previous)
         self._xknx = xknx
         self._loop = loop
+        self._link_lost_at = None
         if xknx is None:
             self.local_device = None
             self.interface_max_apdu_length = None
