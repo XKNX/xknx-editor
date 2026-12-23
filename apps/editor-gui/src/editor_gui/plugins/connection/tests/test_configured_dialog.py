@@ -231,3 +231,16 @@ def test_the_connections_are_kept_with_the_settings(
         _OTHER.to_parameter(),
     ]
     assert settings_store.load().configured == (_HOME, _OTHER)
+
+
+def test_can_unmark_project_connection_while_editing_address() -> None:
+    dialog, applied = _dialog()
+    dialog.open([_HOME], _HOME, project_open=True)
+    dialog.update(host="")
+    dialog.toggle_project()
+    assert dialog.project_connection is None
+    dialog.toggle_project()
+    assert dialog.project_connection is None
+    dialog.update(host=_OTHER.host)
+    dialog.apply()
+    assert applied == [([ConfiguredConnection("Home", _OTHER.host)], None, True)]
