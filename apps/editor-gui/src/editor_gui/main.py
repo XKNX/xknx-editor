@@ -150,8 +150,9 @@ from editor_gui.settings_model import Setting, SettingsPage, matches
 from editor_gui.settings_window import SettingsWindow
 from editor_gui.strings import S, get_locale, set_locale
 from editor_gui.theme import (
+    FontScaleSlider,
     ThemeWindow,
-    apply_style,
+    apply_start_style,
     apply_theme,
     status_color,
     system_theme,
@@ -7416,6 +7417,7 @@ class KnxGuiApp:
 
     def _general_settings(self) -> list[Setting]:
         params = hello_imgui.get_runner_params()
+        font_scale = FontScaleSlider()
 
         def set_language(code: object) -> None:
             # Asked only in the Settings window; through MCP the product language stays.
@@ -7457,6 +7459,15 @@ class KnxGuiApp:
                 set=self._set_theme,
                 choices=_theme_choices,
                 render=self._render_theme_setting,
+            ),
+            Setting(
+                "font_scale",
+                lambda: S.THEME_FONT_SCALE,
+                "int",
+                get=font_scale.get,
+                set=lambda percent: font_scale.set(int(percent)),
+                bounds=(font_scale.MIN, font_scale.MAX),
+                render=font_scale.render,
             ),
             Setting(
                 "status_fps",
@@ -8497,7 +8508,7 @@ def _main() -> None:
         hello_imgui.ImGuiTheme_.darcula_darker if ini_path.exists() else system_theme()
     )
     install_bidi()
-    runner_params.callbacks.setup_imgui_style = apply_style
+    runner_params.callbacks.setup_imgui_style = apply_start_style
     runner_params.callbacks.load_additional_fonts = load_fonts
 
     runner_params.imgui_window_params.show_menu_bar = True
