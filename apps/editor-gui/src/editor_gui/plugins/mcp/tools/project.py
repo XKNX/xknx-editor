@@ -32,6 +32,7 @@ from editor_gui.device import (
     object_size_text,
 )
 from editor_gui.device_plugins import parameters_in_plugin
+from editor_gui.import_note_texts import notes_data
 from editor_gui.parameter_search import parameter_matches
 from editor_gui.plugins.mcp.context import (
     McpContext,
@@ -1690,19 +1691,29 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         needs ``project_password`` to protect the new project. An existing file at ``dest`` is
         replaced and bundled product data is imported into the local catalog; neither the file
         replacement nor the catalog import is undoable with project_undo. Returns
-        {open, path, notices} (``notices`` as in project_close)."""
-        notices = _switch(
-            lambda: project.import_knxproj(
+        {open, path, notices, import_notes} (``notices`` as in project_close). ``import_notes``
+        lists {code, count, detail, message} of what the editor could not take over from the
+        archive as it is; tell the user the ``message``. Whole parts are missing with the codes
+        "newer_project_schema" and "newer_product_schema" (the archive has a newer format than
+        the editor reads, given in ``detail``; devices whose products are not in the catalog
+        cannot be edited) and "skipped_installations" (``detail`` lists their files)."""
+        import_notes: list[dict[str, Any]] = []
+
+        def _import() -> None:
+            project.import_knxproj(
                 Path(source),
                 Path(dest),
                 password=password,
                 project_password=project_password,
             )
-        )
+            import_notes.extend(notes_data(project.get_import_notes()))
+
+        notices = _switch(_import)
         return {
             "open": True,
             "path": str(project.path) if project.path else None,
             "notices": notices,
+            "import_notes": import_notes,
         }
 
     @tool("write")
@@ -2051,12 +2062,15 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         not be determined for: the archive is complete, but ETS may reject its signature.
         ``incompatible_devices`` (only when not empty) lists {node_id, name} of the devices whose
         product data only exists for a newer ETS than the export format is for: that ETS rejects
-        the whole project. Remove them or export for the newer ETS."""
+        the whole project. Remove them or export for the newer ETS.
+        ``import_notes`` (only when not empty) lists what the import of the project could not take
+        over, as in project_import_knxproj: the export can lack it too."""
         require_project(ctx)
         warnings: list[str] = []
         missing_refs: list[str] = []
         unsigned_files: list[str] = []
         incompatible_devices: list[dict[str, Any]] = []
+        import_notes: list[dict[str, Any]] = []
 
         def _export() -> None:
             from editor_gui.plugins.project.knxproj_manufacturer import (
@@ -2085,6 +2099,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 group_object_trees=inputs.group_object_trees,
                 binary_data_transform=binary_data_for_export,
             )
+            import_notes.extend(notes_data(result.import_notes))
             if result.unverifiable_folders:
                 warnings.append(
                     "folders without a verifiable signature: "
@@ -2125,6 +2140,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             out["unsigned_files"] = unsigned_files
         if incompatible_devices:
             out["incompatible_devices"] = incompatible_devices
+        if import_notes:
+            out["import_notes"] = import_notes
         if warnings:
             out["warning"] = "ETS may reject the import — " + "; ".join(warnings)
         return out

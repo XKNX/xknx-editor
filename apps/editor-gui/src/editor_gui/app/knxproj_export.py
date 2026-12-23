@@ -16,6 +16,7 @@ from editor_gui import file_dialogs, web
 from editor_gui.app._declared import Declared
 from editor_gui.app.export_signing import _keep_popup_open  # pyright: ignore[reportPrivateUsage]
 from editor_gui.export_snapshot import OtherProjectOpen, capture_export
+from editor_gui.import_note_texts import notes_intro
 from editor_gui.local_time import date_time_text
 from editor_gui.plugins.project.knxproj_manufacturer import (
     catalog_export_sources,
@@ -246,7 +247,9 @@ class KnxprojExportMixin(Declared):
                     # Remind the user what the source .knxproj carried that this export omits. Set
                     # state here (worker thread); the modal opens on the next UI frame via the flag.
                     self._import_notes = result.import_notes
-                    self._import_notes_intro = S.IMPORT_NOTES_INTRO_EXPORT
+                    self._import_notes_intro = notes_intro(
+                        result.import_notes, exported=True
+                    )
                     self._import_notes_requested = True
                 self._log.info(
                     "project exported", path=dest, certificate=result.certificate

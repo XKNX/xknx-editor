@@ -367,6 +367,27 @@ msgstr "Ваш проєкт успішно відкрито, і все необ�
 msgid "This project came from a file with a few extra details this editor does not use. The export leaves these out:"
 msgstr "Цей проєкт походить з файлу з кількома додатковими відомостями, які цей редактор не використовує. Експорт їх не містить:"
 
+msgid "Not Everything Was Imported"
+msgstr "Імпортовано не все"
+
+msgid "The project is open, but parts of the original file are missing:"
+msgstr "Проєкт відкрито, але частини початкового файлу відсутні:"
+
+msgid "This project was imported without some parts of the original file. They can be missing in this export too:"
+msgstr "Цей проєкт імпортовано без деяких частин початкового файлу. Вони можуть бути відсутні й у цьому експорті:"
+
+msgid "The original file has project format {version}, which was too new for this editor. Some of its data can be missing. If your ETS can export the project in format {supported}, import that file instead."
+msgstr "Початковий файл має формат проєкту {version}, який був занадто новим для цього редактора. Частина даних може бути відсутня. Якщо ваша ETS може експортувати проєкт у форматі {supported}, імпортуйте натомість такий файл."
+
+msgid "The product data in the original file has format {version} and could not be read. Devices whose products are not in the catalog cannot be edited. Import the .knxprod files of these products and open the project again."
+msgstr "Дані продуктів у початковому файлі мають формат {version}, і їх не вдалося прочитати. Пристрої, продуктів яких немає в каталозі, не можна редагувати. Імпортуйте файли .knxprod цих продуктів і відкрийте проєкт знову."
+
+msgid "{count} more installation of the original file was not imported ({files}). Its devices and group addresses are missing here and in every export. Keep the original file."
+msgid_plural "{count} more installations of the original file were not imported ({files}). Their devices and group addresses are missing here and in every export. Keep the original file."
+msgstr[0] "Ще {count} інсталяцію з початкового файлу не імпортовано ({files}). Її пристрої та групові адреси відсутні тут і в кожному експорті. Збережіть початковий файл."
+msgstr[1] "Ще {count} інсталяції з початкового файлу не імпортовано ({files}). Їхні пристрої та групові адреси відсутні тут і в кожному експорті. Збережіть початковий файл."
+msgstr[2] "Ще {count} інсталяцій з початкового файлу не імпортовано ({files}). Їхні пристрої та групові адреси відсутні тут і в кожному експорті. Збережіть початковий файл."
+
 msgid "For example: {examples}"
 msgstr "Наприклад: {examples}"
 
