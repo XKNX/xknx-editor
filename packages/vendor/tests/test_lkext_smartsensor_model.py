@@ -339,6 +339,16 @@ def test_switching_on_creates_a_scene_and_the_objects() -> None:
     ]
 
 
+def test_the_flags_an_object_is_created_with_are_known_after_a_change() -> None:
+    device = new_device(1, datetime(2026, 1, 1), b"")
+    created = {item.number: item.flags for item in device.objects()}
+    assert created and device.default_flags() == created
+    number, flags = next(iter(created.items()))
+    device.set_flags(number, replace(flags, read=not flags.read))
+    assert device.objects()[0].flags != flags
+    assert device.default_flags() == created
+
+
 def test_objects_take_the_first_free_number_and_ram() -> None:
     elsewhere = Record(
         12, "Extern", RecordType.COM_OBJECT, 2, 1, 13, _params(p8=8, p11=3)

@@ -29,7 +29,7 @@ from editor_gui.plugins.project.tests.test_device_config_copy_paste import (
 from editor_gui.plugins.project.tests.test_replace_device import _plugin
 from xknxeditor.proj.core.paste import PasteOptions
 from xknxeditor.proj.models import ComObject as ObjectRow
-from xknxeditor.proj.models import ComObjectLink, DeviceBinaryData
+from xknxeditor.proj.models import ComObjectLink
 from xknxeditor.proj.models import Device as DeviceRow
 
 _COMMENT = "{\\rtf1 Behind the door}"
@@ -503,18 +503,6 @@ def test_a_replacement_commissioned_in_the_clear_is_named(
     monkeypatch.setattr(proj, "secure_commissioning_of", lambda node: node == old)
     _, errors = _plugin(proj).tools_replace_device(old, template)
     assert errors == [S.CONFIGURE_SECURE_COMMISSIONING]
-
-
-def test_a_replacement_without_the_plug_in_data_of_the_template_says_so(
-    setup: tuple[ProjectService, int, int],
-) -> None:
-    proj, old, template = setup
-    assert proj._pid is not None
-    session = proj._svc._state(proj._pid).session
-    session.add(DeviceBinaryData(device_id=template, name="Store", data=b"1"))
-    session.commit()
-    _, errors = _plugin(proj).tools_replace_device(old, template)
-    assert errors == [S.EDITOR_TAB_PLUGIN_PARAMS]
 
 
 def _commit(proj: ProjectService) -> None:

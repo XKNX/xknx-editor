@@ -72,6 +72,9 @@ TargetKind = Literal["space", "trade", "segment", "line", "area", "group_range"]
 # none), in the building part; returns its id, None when its application is not known. Raises
 # ``MediumError`` when the segment's medium does not suit it.
 CopyDevice = Callable[[Device, int | None, int | None, int | None], int | None]
+# Lets the plug-in data of the copy (by id) of a device hold the group addresses the copy links:
+# by the id of one the source links that of the copy.
+CopyGroups = Callable[[Device, int, Mapping[int, int]], None]
 
 # The fields a copy takes over from its source, per kind.
 _DEVICE_FIELDS = (
@@ -213,7 +216,8 @@ def _lowest_free(used: set[int], numbers: range) -> int | None:
 class Paster:
     """Makes the copies of one paste (see the module) through the project service ``core``.
     ``pid`` is the open project, ``installation`` its installation, ``style`` its group
-    address style; ``copy_device`` makes a device (see :data:`CopyDevice`)."""
+    address style; ``copy_device`` makes a device (see :data:`CopyDevice`), ``copy_groups``
+    completes it once it is linked (see :data:`CopyGroups`)."""
 
     def __init__(
         self,
@@ -223,6 +227,7 @@ class Paster:
         starts_at_zero: Callable[[Device, int], bool],
         style: GroupAddressStyle,
         copy_device: CopyDevice,
+        copy_groups: CopyGroups,
     ) -> None:
         self._core = core
         self._pid = pid
@@ -231,6 +236,7 @@ class Paster:
         self._starts_at_zero = starts_at_zero
         self._style = style
         self._copy_device = copy_device
+        self._copy_groups = copy_groups
 
     @functools.cached_property
     def _early_flags(self) -> dict[int, set[str]]:
@@ -843,6 +849,7 @@ class Paster:
                 *object_setting_rows(source, copy, self._early_flags),
             ],
         )
+        targets: dict[int, int] = {}
         for origin, target in pair_objects(source, copy):
             for link in sorted(origin.links, key=lambda link: not link.is_sending):
                 ga_id = links.target(link.group_address_id)
@@ -854,6 +861,8 @@ class Paster:
                     )
                 except (ValueError, KeyError):
                     continue  # e.g. a secured group address: not linked
+                targets[link.group_address_id] = ga_id
+        self._copy_groups(source, new_id, targets)
         links.secure_new()
         return new_id
 

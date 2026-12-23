@@ -26,6 +26,14 @@ from .description import (
 )
 from .view import Evaluator, same_application
 
+# What the settings of a device that was never downloaded say of its last download.
+_NEVER_DOWNLOADED = {
+    "Id": "V01_00",
+    "Name": "invalid segment Info",
+    "LastModified": "0001-01-01T00:00:00.123",
+    "LastDownload": "0001-01-01T00:00:00.123",
+}
+
 
 @dataclass(frozen=True)
 class Evaluation:
@@ -208,16 +216,7 @@ def default_config(
         "P" if description.compact_blob else "ParameterInstanceRef",
         {"R" if description.compact_blob else "RefId": ""},
     )
-    ET.SubElement(
-        root,
-        "DownloadedSettings",
-        {
-            "Id": "V01_00",
-            "Name": "invalid segment Info",
-            "LastModified": "0001-01-01T00:00:00.123",
-            "LastDownload": "0001-01-01T00:00:00.123",
-        },
-    )
+    ET.SubElement(root, "DownloadedSettings", _NEVER_DOWNLOADED)
     data = (
         '<?xml version="1.0" encoding="UTF-8"?>' + ET.tostring(root, encoding="unicode")
     ).encode("utf-16-le")
@@ -269,6 +268,25 @@ def export_config(
         ensure_ascii=False,
         sort_keys=True,
     ).encode()
+
+
+def for_another_device(data: bytes, own: bytes | None = None) -> bytes:
+    """The settings of ``data`` for another device: with what that one was last downloaded with
+    (from its settings ``own``), else as one that never was."""
+    text = decode_text(data)
+    root = parse_xml(text) if text is not None else None
+    if text is None or root is None or settings_from_xml(root) is None:
+        raise ValueError("Invalid Siemens configuration XML")
+    own_text = decode_text(own) if own is not None else None
+    own_root = parse_xml(own_text) if own_text is not None else None
+    record = own_root.find("DownloadedSettings") if own_root is not None else None
+    if record is None:
+        record = ET.Element("DownloadedSettings", _NEVER_DOWNLOADED)
+    for old in root.findall("DownloadedSettings"):
+        root.remove(old)
+    root.append(record)
+    declaration = text[: text.index("?>") + 2] if text.startswith("<?xml") else ""
+    return (declaration + ET.tostring(root, encoding="unicode")).encode("utf-16-le")
 
 
 def downloaded_config(

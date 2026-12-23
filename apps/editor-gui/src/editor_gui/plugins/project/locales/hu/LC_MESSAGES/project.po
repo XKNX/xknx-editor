@@ -609,6 +609,15 @@ msgstr "Biztonságos pont-pont kapcsolatok"
 msgid "Group object settings"
 msgstr "Kommunikációs objektumok beállításai"
 
+msgid "Plugin data {name}"
+msgstr "Beépülőmodul-adatok: {name}"
+
+msgid "Found DALI devices and their assignments"
+msgstr "A megtalált DALI-eszközök és hozzárendeléseik"
+
+msgid "Not copied: {items}"
+msgstr "Nem lett átmásolva: {items}"
+
 msgid "Group object flags"
 msgstr "Kommunikációs objektumok flagjei"
 
@@ -2329,6 +2338,9 @@ msgstr "Bejegyzés"
 
 msgid "Store plugin data {name}"
 msgstr "Beépülőmodul-adatok tárolása: {name}"
+
+msgid "Remove plugin data {name}"
+msgstr "Beépülőmodul-adatok eltávolítása: {name}"
 
 msgid "Unknown"
 msgstr "Ismeretlen"
