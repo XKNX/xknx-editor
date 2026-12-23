@@ -3,7 +3,10 @@ the sorting changes, not every frame."""
 
 from __future__ import annotations
 
+from collections.abc import Iterator
+
 import pytest
+from imgui_bundle import imgui
 
 from editor_gui.plugins.project.service import ProjectTrace
 from editor_gui.plugins.project.strings import S
@@ -106,3 +109,39 @@ def test_the_date_is_shown_in_local_time_in_the_regional_formats(
     assert "T" not in shown and "Z" not in shown
     # The filter finds what the column shows.
     assert panel._rows([trace], f"{moment:%d.%m.%Y}") == [trace]
+
+
+@pytest.fixture
+def log_text(monkeypatch: pytest.MonkeyPatch) -> Iterator[list[str]]:
+    ctx = imgui.create_context()
+    io = imgui.get_io()
+    io.display_size = imgui.ImVec2(900, 600)
+    io.backend_flags |= imgui.BackendFlags_.renderer_has_textures
+    monkeypatch.setattr(project_log, "trace_key_available", lambda: True)
+    shown: list[str] = []
+    draw = imgui.text_unformatted
+
+    def record(text: str) -> None:
+        shown.append(text)
+        draw(text)
+
+    monkeypatch.setattr(imgui, "text_unformatted", record)
+    try:
+        yield shown
+    finally:
+        imgui.destroy_context(ctx)
+
+
+def _draw_log(panel: ProjectLogPanel) -> None:
+    imgui.new_frame()
+    imgui.set_next_window_size(imgui.ImVec2(850, 550))
+    imgui.begin("Log")
+    panel.render()
+    imgui.end()
+    imgui.end_frame()
+
+
+def test_blank_readable_comment_shows_placeholder(log_text: list[str]) -> None:
+    trace = ProjectTrace("2026-01-02", "anna", "stored", comment_plain="")
+    _draw_log(ProjectLogPanel(lambda: [trace]))
+    assert log_text[-2:] == ["anna", "-"]
