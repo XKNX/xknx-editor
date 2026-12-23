@@ -2,13 +2,21 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterator
 from pathlib import Path
 
 import pytest
 
+from editor_gui.device import Device
+from editor_gui.plugins.base import Logger
+from editor_gui.plugins.catalog.service import CatalogService
 from editor_gui.plugins.catalog.tests.test_delete_product import _project_with_device
-from editor_gui.plugins.project.service import _history_label
+from editor_gui.plugins.logger.service import LogService
+from editor_gui.plugins.project.service import ProjectService, _history_label
+from editor_gui.plugins.project.ui.configure import ConfigurePanel
 from editor_gui.strings import get_locale, set_locale
+from xknxeditor.prod.parser_v2.ui import UiNode, UiParameter, UiParameterBlock, UiTab
+from xknxeditor.proj.core.addressing import GroupAddressStyle
 
 _OBJECT = "1.1.5 #1 Step"
 
@@ -121,6 +129,16 @@ _OBJECT = "1.1.5 #1 Step"
             {"target": "Lighting", "detail": "1.1.5 Dimmer"},
             "Remove device 1.1.5 Dimmer from trade Lighting",
         ),
+        (
+            "SetParameter",
+            {
+                "ref_id": "P-1_R-1",
+                "value": "1",
+                "target": "1.1.5 Dimmer: Channel 1 > Function",
+                "detail": "Switching",
+            },
+            "Set 1.1.5 Dimmer: Channel 1 > Function = 'Switching'",
+        ),
     ],
 )
 def test_entries_name_their_target(event_type: str, data: dict, text: str) -> None:
@@ -135,6 +153,7 @@ def test_entries_name_their_target(event_type: str, data: dict, text: str) -> No
         ("LinkComObject", {"target": _OBJECT}, "Link group object"),
         ("RemoveDevice", {"target_id": 1, "rows": []}, "Remove device"),
         ("MoveDevice", {"segment_id": 1, "address": 2, "target": "x"}, "Move device"),
+        ("SetParameter", {"ref_id": "P-1_R-1", "value": "9"}, "Set P-1_R-1 = '9'"),
     ],
 )
 def test_entries_stored_before_keep_their_text(
@@ -267,4 +286,171 @@ def test_a_plugin_device_entry_follows_the_language(tmp_path, monkeypatch) -> No
         assert proj.history()[0].display_text == f"Flag L von {target} {german}"
     finally:
         set_locale(previous)
+    proj.close()
+
+
+@pytest.mark.parametrize(
+    ("style", "address"),
+    [
+        (GroupAddressStyle.THREE_LEVEL, "1/0/1"),
+        (GroupAddressStyle.TWO_LEVEL, "1/1"),
+        (GroupAddressStyle.FREE, "2049"),
+    ],
+)
+def test_a_new_group_address_is_shown_in_the_notation_of_the_project(
+    tmp_path: Path, style: GroupAddressStyle, address: str
+) -> None:
+    proj = ProjectService(CatalogService(tmp_path / "c.xknxcatalog"))
+    proj.set_logger(Logger(LogService(), "project"))
+    proj.new(tmp_path / "p.xknx", group_address_style=style)
+    assert proj.create_group_address(address) is not None
+    assert proj.history()[0].display_text == f"Create group address {address}"
+    proj.close()
+
+
+def test_a_step_that_starts_with_a_new_group_address_keeps_the_notation() -> None:
+    event = {"type": "CreateGroupAddress", "data": {"address": 2049}}
+    two_level = GroupAddressStyle.TWO_LEVEL
+    text = "Create group address 1/1"
+    assert _history_label("Composite", {"events": [event]}, two_level) == text
+    assert _history_label("Composite", {"label_as": event}, two_level) == text
+
+
+def _parameters(nodes: list[UiNode] | tuple[UiNode, ...]) -> Iterator[UiParameter]:
+    for node in nodes:
+        if isinstance(node, UiParameter):
+            yield node
+        elif isinstance(node, UiTab | UiParameterBlock):
+            yield from _parameters(node.children)
+
+
+def _shown(device: Device, label: str) -> str:
+    """The ref of the first field with this label."""
+    return next(
+        p.ref_id for p in _parameters(device.get_ui()) if p.label.strip() == label
+    )
+
+
+def test_a_parameter_edit_names_the_field_as_shown(tmp_path: Path) -> None:
+    _, proj, _ = _project_with_device(tmp_path)
+    (device,) = proj.devices
+    proj.set_param(device, _shown(device, "Seconds"), "9")
+    text = "Set 1.1.1 Button: General > Seconds = '9'"
+    assert proj.history()[0].display_text == text
+    key = proj._history_key()
+    assert proj.undo()
+    assert proj.history()[0].display_text == text
+    assert proj.redo()
+    assert proj.history()[0].display_text == text
+    assert proj._history_key() == key
+    proj.close()
+
+
+_FUNCTION = "Set 1.1.1 Button: Channel 1 (...) > K 1 - General (...) > Function"
+
+
+def test_an_option_that_changes_the_group_objects_is_named_as_before_the_edit(
+    tmp_path: Path,
+) -> None:
+    # Right after the edit the channel is not shown until its new group objects are stored.
+    _, proj, _ = _project_with_device(tmp_path)
+    (device,) = proj.devices
+    proj.set_param(device, _shown(device, "Function"), "1")
+    assert (
+        proj.history()[0].display_text
+        == f"{_FUNCTION} = 'Dimming and colour temperature'"
+    )
+    proj.close()
+
+
+def test_an_edit_in_all_channels_is_named_after_the_edited_one(tmp_path: Path) -> None:
+    _, proj, _ = _project_with_device(tmp_path)
+    (device,) = proj.devices
+    before = len(proj.history())
+    assert proj.set_param_in_channels(device, _shown(device, "Function"), "1")
+    assert len(proj.history()) == before + 1
+    assert (
+        proj.history()[0].display_text
+        == f"{_FUNCTION} = 'Dimming and colour temperature'"
+    )
+    proj.close()
+
+
+@pytest.mark.parametrize("selected", [False, True], ids=["apply to all", "selected"])
+@pytest.mark.parametrize("shown", [0, 1, 2])
+def test_an_edit_of_several_devices_is_named_after_the_shown_one(
+    tmp_path: Path, shown: int, selected: bool
+) -> None:
+    cat, proj, _ = _project_with_device(tmp_path)
+    (product,) = cat.get_products()
+    app = proj.devices[0].app
+    assert app is not None
+    for name in ("Hall", "Kitchen"):
+        assert proj.add_device(
+            product.product_ref_id, product.hardware2program_ref_id, name, app
+        )
+    ids = [d.node_id for d in proj.devices]
+    device = proj.devices[shown]
+    ref = _shown(device, "Seconds")
+    before = len(proj.history())
+
+    if selected:
+        proj.set_multi_selection(device.node_id, ids)
+        panel = ConfigurePanel.__new__(ConfigurePanel)
+        panel._holding = False
+        panel._get_devices = lambda: proj.devices
+        panel._get_selected_node_ids = lambda: proj.selected_node_ids
+        panel._on_param_change_selected = lambda *_: None
+        joint = [d.node_id for d in panel._joint_devices(device)]
+        assert proj.set_param_on_selected(joint, ref, "9") == 3
+    else:
+        assert proj.set_param_on_matching(device, ref, "9") == 3
+
+    assert [d.get_param_value(ref) for d in proj.devices] == ["9"] * 3
+    assert len(proj.history()) == before + 1
+    name = ("1.1.1 Button", "1.1.2 Hall", "1.1.3 Kitchen")[shown]
+    text = f"Set {name}: General > Seconds = '9'"
+    assert proj.history()[0].display_text == text
+    assert proj.undo()
+    assert "9" not in [d.get_param_value(ref) for d in proj.devices]
+    assert proj.redo()
+    assert proj.history()[0].display_text == text
+    proj.close()
+
+
+def test_an_edit_the_shown_device_already_has_is_named_after_a_changed_one(
+    tmp_path: Path,
+) -> None:
+    cat, proj, _ = _project_with_device(tmp_path)
+    (product,) = cat.get_products()
+    app = proj.devices[0].app
+    assert app is not None
+    assert proj.add_device(
+        product.product_ref_id, product.hardware2program_ref_id, "Hall", app
+    )
+    ref = _shown(proj.devices[1], "Seconds")
+    proj.set_param(proj.devices[1], ref, "9")
+    before = len(proj.history())
+    assert proj.set_param_on_matching(proj.devices[1], ref, "9") == 2
+    assert len(proj.history()) == before + 1
+    assert proj.history()[0].display_text == "Set 1.1.1 Button: General > Seconds = '9'"
+    proj.close()
+
+
+def test_a_parameter_that_is_not_shown_has_its_name_in_the_application(
+    tmp_path: Path,
+) -> None:
+    _, proj, _ = _project_with_device(tmp_path)
+    (device,) = proj.devices
+    ref = next(
+        r
+        for r in device.dynamic_ui.indexer.parameter_refs  # type: ignore[union-attr]
+        if r.endswith("_P-2_R-53")
+    )
+    assert ref not in {p.ref_id for p in _parameters(device.get_ui())}
+    assert proj._apply_params(device.node_id, [(ref, "1")]) == 1
+    assert (
+        proj.history()[0].display_text
+        == "Set 1.1.1 Button: _Allg_Hardware Type_4fach_Komfort = '1'"
+    )
     proj.close()

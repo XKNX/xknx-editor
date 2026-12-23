@@ -8,7 +8,13 @@ from collections.abc import Iterable
 from dataclasses import dataclass
 
 from xknxeditor.prod.parser_v2.context import ObjectTreeNode
-from xknxeditor.prod.parser_v2.ui import UiComObject, UiNode, UiParameterBlock, UiTab
+from xknxeditor.prod.parser_v2.ui import (
+    UiComObject,
+    UiNode,
+    UiParameter,
+    UiParameterBlock,
+    UiTab,
+)
 
 
 @dataclass(frozen=True)
@@ -81,6 +87,29 @@ def instance_label(node: UiTab | UiParameterBlock, repeated: frozenset[str]) -> 
     if label in repeated and match and match.group(1) not in re.findall(r"\d+", label):
         return f"{label.rstrip(' ,;:')} {match.group(1)}".strip()
     return label
+
+
+def find_parameter(
+    nodes: Iterable[UiNode], ref_id: str, pages: tuple[str, ...] = ()
+) -> tuple[UiParameter, tuple[str, ...]] | None:
+    """The parameter ``ref_id`` in a device's parameter tree, with the labels of the channel and
+    the pages it is on, as the page tree shows them."""
+    nodes = tuple(nodes)
+    repeated = repeated_labels(nodes)
+    for node in nodes:
+        if isinstance(node, UiParameter):
+            if node.ref_id == ref_id:
+                return node, pages
+        elif isinstance(node, UiTab | UiParameterBlock):
+            unlisted = (
+                node.independent
+                if isinstance(node, UiTab)
+                else node.inline or node.hidden
+            )
+            inner = pages if unlisted else (*pages, instance_label(node, repeated))
+            if found := find_parameter(node.children, ref_id, inner):
+                return found
+    return None
 
 
 def com_object_channels(
