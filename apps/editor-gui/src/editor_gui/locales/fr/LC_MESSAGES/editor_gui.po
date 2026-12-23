@@ -1630,6 +1630,19 @@ msgid_plural "Exported {count} group addresses"
 msgstr[0] "{count} adresse de groupe exportée"
 msgstr[1] "{count} adresses de groupe exportées"
 
+msgid "Some characters became question marks, as the CSV file (Windows-1252) cannot hold them. Affected: {items}. Export as XML to keep them."
+msgstr "Certains caractères sont devenus des points d'interrogation, car le fichier CSV (Windows-1252) ne peut pas les contenir. Concerné : {items}. Exportez en XML pour les conserver."
+
+msgid "{count} group address"
+msgid_plural "{count} group addresses"
+msgstr[0] "{count} adresse de groupe"
+msgstr[1] "{count} adresses de groupe"
+
+msgid "{count} group"
+msgid_plural "{count} groups"
+msgstr[0] "{count} groupe"
+msgstr[1] "{count} groupes"
+
 msgid "The original file had {count} installation. It was combined into one."
 msgid_plural "The original file had {count} installations. They were combined into one."
 msgstr[0] "Le fichier d'origine comportait {count} installation. Elle a été regroupée en une seule."

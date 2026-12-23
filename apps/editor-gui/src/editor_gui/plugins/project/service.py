@@ -210,6 +210,7 @@ from xknxeditor.proj.core.export_inputs import (
     ExportCacheRows,
     TreeRow,
 )
+from xknxeditor.proj.core.ga_export import GaCsvExport
 from xknxeditor.proj.core.ga_export import write_ga_csv as _write_ga_csv
 from xknxeditor.proj.core.medium import (
     MEDIUM_NAMES,
@@ -2495,20 +2496,30 @@ class ProjectService(
 
     def export_ga_csv(
         self, dest: Path, *, layout: str, separator: str, header: bool
-    ) -> int:
+    ) -> GaCsvExport:
         """Write the open project's group-address tree to ``dest`` as CSV (see
-        :func:`write_ga_csv`). Returns the number of addresses written."""
+        :func:`write_ga_csv`). Returns the number of addresses written, and of the addresses and
+        groups that lost characters."""
         if not dest.suffix:
             dest = dest.with_suffix(".csv")
         source = self._working_path
         if source is None:
             raise RuntimeError("no project open")
         with self._io_lock:
-            count = _write_ga_csv(
+            written = _write_ga_csv(
                 source, dest, layout=layout, separator=separator, header=header
             )
-        self._log.info("ga csv written", path=str(dest), addresses=count)
-        return count
+        self._log.info("ga csv written", path=str(dest), addresses=written.addresses)
+        if written.lossy_addresses or written.lossy_groups:
+            # The caller tells the user.
+            self._log.warning(
+                "ga csv: characters outside Windows-1252 became question marks",
+                path=str(dest),
+                addresses=written.lossy_addresses,
+                groups=written.lossy_groups,
+                shown="toast",
+            )
+        return written
 
     def close(self) -> None:
         if self._pid is not None:

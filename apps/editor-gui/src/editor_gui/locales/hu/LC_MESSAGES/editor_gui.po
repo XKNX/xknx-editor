@@ -1699,6 +1699,17 @@ msgid "Exported {count} group address"
 msgid_plural "Exported {count} group addresses"
 msgstr[0] "{count} csoportcím exportálva"
 
+msgid "Some characters became question marks, as the CSV file (Windows-1252) cannot hold them. Affected: {items}. Export as XML to keep them."
+msgstr "Néhány karakterből kérdőjel lett, mert a CSV-fájl (Windows-1252) nem tudja tárolni őket. Érintett: {items}. XML-exportálással megmaradnak."
+
+msgid "{count} group address"
+msgid_plural "{count} group addresses"
+msgstr[0] "{count} csoportcím"
+
+msgid "{count} group"
+msgid_plural "{count} groups"
+msgstr[0] "{count} csoport"
+
 msgid "The original file had {count} installation. It was combined into one."
 msgid_plural "The original file had {count} installations. They were combined into one."
 msgstr[0] "Az eredeti fájl {count} telepítést tartalmazott. Ezek egybe lettek vonva."
