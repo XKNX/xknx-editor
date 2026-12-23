@@ -380,7 +380,7 @@ class CatalogPanel:
         self._fetch_online_items = fetch_online_items
         self._download_online_item = download_online_item
         self._online_lock = threading.Lock()
-        self._online_items: dict[int, list[OnlineCatalogItem]] = {}
+        self._online_items: dict[int, list[OnlineCatalogItem] | None] = {}
         # The local products last read, and their versions by order number.
         self._local_versions: tuple[list[ProductSummary], _LocalVersions] = ([], {})
         # The local products last read by manufacturer, and what the search last found of them.
@@ -1007,9 +1007,13 @@ class CatalogPanel:
         ``query`` (the online search text) filters the products by name / order number."""
         with self._online_lock:
             items = self._online_items.get(manufacturer_id)
+            failed = items is None and manufacturer_id in self._online_items
             fetching = manufacturer_id in self._online_items_loading
             downloading = set(self._online_downloading)
         if items is None:
+            if failed:
+                imgui.text_disabled(S.ONLINE_FAILED)
+                return
             if not fetching:
                 self._start_fetch_items(manufacturer_id)
             loading(f"##products-loading-{manufacturer_id}", S.ONLINE_LOADING_PRODUCTS)
@@ -1165,7 +1169,7 @@ class CatalogPanel:
         try:
             items = self._fetch_online_items(manufacturer_id)
         except Exception:
-            items = []  # error already logged by the plugin; show "no products"
+            items = None  # Retry on the next explicit refresh, not on every frame.
         with self._online_lock:
             self._online_items[manufacturer_id] = items
             self._online_items_loading.discard(manufacturer_id)
@@ -1412,6 +1416,12 @@ class CatalogPanel:
             return
         try:
             self._on_online_refresh()
+            with self._online_lock:
+                self._online_items = {
+                    mid: items
+                    for mid, items in self._online_items.items()
+                    if items is not None
+                }
             self._online_shown = True
         except Exception:
             self._online_error = True
