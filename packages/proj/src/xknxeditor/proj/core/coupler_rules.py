@@ -138,6 +138,24 @@ def check_coupler(
         raise MediumError("coupler_segments_full")
 
 
+def couples_line(device: CouplerDevice, medium: str, *, main: bool) -> bool:
+    """Whether ``device`` is the coupler of a line (``x.y.0``) or area (``x.0.0``) when it sits
+    on a segment of ``medium`` there, the line's main segment (``main``) or a sub-segment.
+
+    In a sub-segment it couples or repeats that segment, at any other number. A line's coupler
+    has the line's medium: one that lacks it couples the line to a segment below. A router on
+    an IP line has IP on both sides and couples nothing. The backbone has no coupler: the
+    caller leaves it out."""
+    needed = COUPLER_MASKS.get(device.mask)
+    return (
+        main
+        and device.is_coupler
+        and needed is not None
+        and medium in device.media
+        and not medium == needed == MEDIUM_IP
+    )
+
+
 def _upper_line(
     lines: Sequence[LineView],
     line: LineView,

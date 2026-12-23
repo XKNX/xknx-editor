@@ -45,9 +45,9 @@ number the same source got in the previous copy (the source's own for the first)
 A number that is taken or outside the group falls back to the first free one (``fallback`` in
 the plan); with no number left the element is not created (``lost``), nor what is in it, and the
 copies do not link it. A device copy whose line has no number left is created without an
-individual address; a coupler (device number 0) keeps 0 while its line has no other one. Fixed
-on areas and lines gives each copy the value, or the first free number from it: copies are never
-put together into one area or line (their devices' numbers would clash).
+individual address; a coupler (device number 0) keeps 0 on the main segment of a line that has
+no other one. Fixed on areas and lines gives each copy the value, or the first free number from
+it: copies are never put together into one area or line (their devices' numbers would clash).
 
 Names (:class:`Renamer`): text replaced (plainly or by a regular expression), then a prefix or
 suffix (a text, or a counter that advances once per renamed element in address order and starts
@@ -1370,6 +1370,16 @@ class _Planner:
             return self._plan.segments[segment[1]].line
         return ("existing", self._paster.row(Segment, segment[1]).line_id)
 
+    def _couples_line(self, segment: Ref, line: Ref) -> bool:
+        """Whether a coupler on the segment couples the line: on its main segment, not in a
+        further one, nor on the backbone."""
+        if segment[0] == "planned":
+            main = self._plan.segments[segment[1]].main
+        else:
+            row = self._paster.row(Segment, segment[1])
+            main = row.number == min(s.number for s in row.line.segments)
+        return main and self._line_text(line) != "0.0"
+
     def _line_text(self, line: Ref) -> str:
         if line[0] == "planned":
             return self._plan.lines[line[1]].address
@@ -1462,7 +1472,11 @@ class _Planner:
                         page.address, page.value, 1, 255, used[line]
                     )
                     strategies[line] = strategy
-                if source.address == 0 and 0 not in used[line]:
+                if (
+                    source.address == 0
+                    and 0 not in used[line]
+                    and self._couples_line(segment, line)
+                ):
                     # A coupler keeps the number 0 in its line while no other has it.
                     used[line].add(0)
                     planned.number = 0

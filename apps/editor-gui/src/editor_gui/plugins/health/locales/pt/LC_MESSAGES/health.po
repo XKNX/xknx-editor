@@ -25,6 +25,12 @@ msgstr "Endereço individual duplicado {address} ({device})"
 msgid "Invalid individual address {address} ({device})"
 msgstr "Endereço individual inválido {address} ({device})"
 
+msgid "{device}: a coupler gets a filter table only at {address}, and a full download needs one"
+msgstr "{device}: um acoplador só recebe uma tabela de filtros no endereço {address}, e um download completo precisa dela"
+
+msgid "{device}: a coupler gets a filter table only at {address} (now used by {other}), and a full download needs one"
+msgstr "{device}: um acoplador só recebe uma tabela de filtros no endereço {address} (agora usado por {other}), e um download completo precisa dela"
+
 msgid "{address} {name}: duplicate group address"
 msgstr "{address} {name}: endereço de grupo duplicado"
 
@@ -102,6 +108,9 @@ msgstr "Endereço Individual Duplicado"
 
 msgid "Invalid Individual Address"
 msgstr "Endereço Individual Inválido"
+
+msgid "Coupler Without Filter Table"
+msgstr "Acoplador sem tabela de filtros"
 
 msgid "Duplicate Group Address"
 msgstr "Endereço de Grupo Duplicado"

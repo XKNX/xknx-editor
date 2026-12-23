@@ -25,6 +25,12 @@ msgstr "物理地址 {address} 重复（{device}）"
 msgid "Invalid individual address {address} ({device})"
 msgstr "物理地址 {address} 无效（{device}）"
 
+msgid "{device}: a coupler gets a filter table only at {address}, and a full download needs one"
+msgstr "{device}：耦合器只有在地址 {address} 时才有过滤表，而完整下载需要过滤表"
+
+msgid "{device}: a coupler gets a filter table only at {address} (now used by {other}), and a full download needs one"
+msgstr "{device}：耦合器只有在地址 {address}（现由 {other} 使用）时才有过滤表，而完整下载需要过滤表"
+
 msgid "{address} {name}: duplicate group address"
 msgstr "{address} {name}：组地址重复"
 
@@ -96,6 +102,9 @@ msgstr "物理地址重复"
 
 msgid "Invalid Individual Address"
 msgstr "物理地址无效"
+
+msgid "Coupler Without Filter Table"
+msgstr "没有过滤表的耦合器"
 
 msgid "Duplicate Group Address"
 msgstr "组地址重复"

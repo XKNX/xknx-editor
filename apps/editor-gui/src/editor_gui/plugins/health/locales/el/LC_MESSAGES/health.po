@@ -25,6 +25,12 @@ msgstr "Διπλότυπη ατομική διεύθυνση {address} ({device}
 msgid "Invalid individual address {address} ({device})"
 msgstr "Μη έγκυρη ατομική διεύθυνση {address} ({device})"
 
+msgid "{device}: a coupler gets a filter table only at {address}, and a full download needs one"
+msgstr "{device}: ένας προσαρμοστής λαμβάνει πίνακα φίλτρου μόνο στη διεύθυνση {address} και μια πλήρης λήψη τον χρειάζεται"
+
+msgid "{device}: a coupler gets a filter table only at {address} (now used by {other}), and a full download needs one"
+msgstr "{device}: ένας προσαρμοστής λαμβάνει πίνακα φίλτρου μόνο στη διεύθυνση {address} (χρησιμοποιείται τώρα από: {other}) και μια πλήρης λήψη τον χρειάζεται"
+
 msgid "{address} {name}: duplicate group address"
 msgstr "{address} {name}: διπλότυπη διεύθυνση ομάδας"
 
@@ -99,6 +105,9 @@ msgstr "Διπλότυπη Ατομική Διεύθυνση"
 
 msgid "Invalid Individual Address"
 msgstr "Μη Έγκυρη Ατομική Διεύθυνση"
+
+msgid "Coupler Without Filter Table"
+msgstr "Προσαρμοστής χωρίς πίνακα φίλτρου"
 
 msgid "Duplicate Group Address"
 msgstr "Διπλότυπη Διεύθυνση Ομάδας"

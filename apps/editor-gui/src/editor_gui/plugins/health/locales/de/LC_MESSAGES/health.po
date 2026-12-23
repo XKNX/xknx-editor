@@ -25,6 +25,12 @@ msgstr "Doppelte physikalische Adresse {address} ({device})"
 msgid "Invalid individual address {address} ({device})"
 msgstr "Ungültige physikalische Adresse {address} ({device})"
 
+msgid "{device}: a coupler gets a filter table only at {address}, and a full download needs one"
+msgstr "{device}: Ein Koppler bekommt nur mit der Adresse {address} eine Filtertabelle, und ein vollständiger Download braucht sie"
+
+msgid "{device}: a coupler gets a filter table only at {address} (now used by {other}), and a full download needs one"
+msgstr "{device}: Ein Koppler bekommt nur mit der Adresse {address} (jetzt von {other} verwendet) eine Filtertabelle, und ein vollständiger Download braucht sie"
+
 msgid "{address} {name}: duplicate group address"
 msgstr "{address} {name}: doppelte Gruppenadresse"
 
@@ -99,6 +105,9 @@ msgstr "Doppelte physikalische Adresse"
 
 msgid "Invalid Individual Address"
 msgstr "Ungültige physikalische Adresse"
+
+msgid "Coupler Without Filter Table"
+msgstr "Koppler ohne Filtertabelle"
 
 msgid "Duplicate Group Address"
 msgstr "Doppelte Gruppenadresse"

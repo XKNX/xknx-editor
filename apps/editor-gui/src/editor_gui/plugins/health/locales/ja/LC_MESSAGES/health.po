@@ -25,6 +25,12 @@ msgstr "個別アドレス {address} が重複しています（{device}）"
 msgid "Invalid individual address {address} ({device})"
 msgstr "個別アドレス {address} が無効です（{device}）"
 
+msgid "{device}: a coupler gets a filter table only at {address}, and a full download needs one"
+msgstr "{device}: カプラは {address} でのみフィルターテーブルを取得し、完全ダウンロードにはそれが必要です"
+
+msgid "{device}: a coupler gets a filter table only at {address} (now used by {other}), and a full download needs one"
+msgstr "{device}: カプラは {address} (現在 {other} が使用中) でのみフィルターテーブルを取得し、完全ダウンロードにはそれが必要です"
+
 msgid "{address} {name}: duplicate group address"
 msgstr "{address} {name}：グループ・アドレスが重複しています"
 
@@ -96,6 +102,9 @@ msgstr "個別アドレスの重複"
 
 msgid "Invalid Individual Address"
 msgstr "無効な個別アドレス"
+
+msgid "Coupler Without Filter Table"
+msgstr "フィルターテーブルのないカプラ"
 
 msgid "Duplicate Group Address"
 msgstr "グループ・アドレスの重複"

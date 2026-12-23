@@ -25,6 +25,12 @@ msgstr "Dubblerad individuell adress {address} ({device})"
 msgid "Invalid individual address {address} ({device})"
 msgstr "Ogiltig individuell adress {address} ({device})"
 
+msgid "{device}: a coupler gets a filter table only at {address}, and a full download needs one"
+msgstr "{device}: en kopplare får bara en filtertabell på adressen {address}, och en fullständig nedladdning behöver den"
+
+msgid "{device}: a coupler gets a filter table only at {address} (now used by {other}), and a full download needs one"
+msgstr "{device}: en kopplare får bara en filtertabell på adressen {address} (används nu av {other}), och en fullständig nedladdning behöver den"
+
 msgid "{address} {name}: duplicate group address"
 msgstr "{address} {name}: dubblerad gruppadress"
 
@@ -99,6 +105,9 @@ msgstr "Dubblerad individuell adress"
 
 msgid "Invalid Individual Address"
 msgstr "Ogiltig individuell adress"
+
+msgid "Coupler Without Filter Table"
+msgstr "Kopplare utan filtertabell"
 
 msgid "Duplicate Group Address"
 msgstr "Dubblerad gruppadress"

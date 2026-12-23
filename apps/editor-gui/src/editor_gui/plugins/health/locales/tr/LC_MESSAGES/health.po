@@ -25,6 +25,12 @@ msgstr "Yinelenen bireysel adres {address} ({device})"
 msgid "Invalid individual address {address} ({device})"
 msgstr "Geçersiz bireysel adres {address} ({device})"
 
+msgid "{device}: a coupler gets a filter table only at {address}, and a full download needs one"
+msgstr "{device}: bir bağlayıcı yalnızca {address} adresinde filtre tablosu alır ve tam indirme için bu tablo gerekir"
+
+msgid "{device}: a coupler gets a filter table only at {address} (now used by {other}), and a full download needs one"
+msgstr "{device}: bir bağlayıcı yalnızca {address} (şu anda kullanan: {other}) adresinde filtre tablosu alır ve tam indirme için bu tablo gerekir"
+
 msgid "{address} {name}: duplicate group address"
 msgstr "{address} {name}: yinelenen grup adresi"
 
@@ -99,6 +105,9 @@ msgstr "Yinelenen Bireysel Adres"
 
 msgid "Invalid Individual Address"
 msgstr "Geçersiz Bireysel Adres"
+
+msgid "Coupler Without Filter Table"
+msgstr "Filtre Tablosu Olmayan Bağlayıcı"
 
 msgid "Duplicate Group Address"
 msgstr "Yinelenen Grup Adresi"

@@ -25,6 +25,12 @@ msgstr "Adresë individuale e dyfishtë {address} ({device})"
 msgid "Invalid individual address {address} ({device})"
 msgstr "Adresë individuale e pavlefshme {address} ({device})"
 
+msgid "{device}: a coupler gets a filter table only at {address}, and a full download needs one"
+msgstr "{device}: një çiftues merr tabelë filtri vetëm në adresën {address}, dhe një shkarkim i plotë ka nevojë për të"
+
+msgid "{device}: a coupler gets a filter table only at {address} (now used by {other}), and a full download needs one"
+msgstr "{device}: një çiftues merr tabelë filtri vetëm në adresën {address} (tani përdoret nga {other}), dhe një shkarkim i plotë ka nevojë për të"
+
 msgid "{address} {name}: duplicate group address"
 msgstr "{address} {name}: adresë grupi e dyfishtë"
 
@@ -99,6 +105,9 @@ msgstr "Adresë individuale e dyfishtë"
 
 msgid "Invalid Individual Address"
 msgstr "Adresë individuale e pavlefshme"
+
+msgid "Coupler Without Filter Table"
+msgstr "Çiftues pa tabelë filtri"
 
 msgid "Duplicate Group Address"
 msgstr "Adresë grupi e dyfishtë"

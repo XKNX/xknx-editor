@@ -25,6 +25,12 @@ msgstr "Podvojen fizični naslov {address} ({device})"
 msgid "Invalid individual address {address} ({device})"
 msgstr "Neveljaven fizični naslov {address} ({device})"
 
+msgid "{device}: a coupler gets a filter table only at {address}, and a full download needs one"
+msgstr "{device}: spojnik dobi filtrirno tabelo samo na naslovu {address}, popoln prenos pa jo potrebuje"
+
+msgid "{device}: a coupler gets a filter table only at {address} (now used by {other}), and a full download needs one"
+msgstr "{device}: spojnik dobi filtrirno tabelo samo na naslovu {address} (zdaj ga uporablja {other}), popoln prenos pa jo potrebuje"
+
 msgid "{address} {name}: duplicate group address"
 msgstr "{address} {name}: podvojen skupinski naslov"
 
@@ -105,6 +111,9 @@ msgstr "Podvojen fizični naslov"
 
 msgid "Invalid Individual Address"
 msgstr "Neveljaven fizični naslov"
+
+msgid "Coupler Without Filter Table"
+msgstr "Spojnik brez filtrirne tabele"
 
 msgid "Duplicate Group Address"
 msgstr "Podvojen skupinski naslov"

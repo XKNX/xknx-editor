@@ -25,6 +25,12 @@ msgstr "Adresă fizică duplicată {address} ({device})"
 msgid "Invalid individual address {address} ({device})"
 msgstr "Adresă fizică nevalidă {address} ({device})"
 
+msgid "{device}: a coupler gets a filter table only at {address}, and a full download needs one"
+msgstr "{device}: un cuplor primește un tabel de filtrare numai la adresa {address}, iar o descărcare completă are nevoie de el"
+
+msgid "{device}: a coupler gets a filter table only at {address} (now used by {other}), and a full download needs one"
+msgstr "{device}: un cuplor primește un tabel de filtrare numai la adresa {address} (folosită acum de {other}), iar o descărcare completă are nevoie de el"
+
 msgid "{address} {name}: duplicate group address"
 msgstr "{address} {name}: adresă de grup duplicată"
 
@@ -102,6 +108,9 @@ msgstr "Adresă fizică duplicată"
 
 msgid "Invalid Individual Address"
 msgstr "Adresă fizică nevalidă"
+
+msgid "Coupler Without Filter Table"
+msgstr "Cuplor fără tabel de filtrare"
 
 msgid "Duplicate Group Address"
 msgstr "Adresă de grup duplicată"

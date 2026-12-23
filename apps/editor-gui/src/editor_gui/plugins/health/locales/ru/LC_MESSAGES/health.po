@@ -25,6 +25,12 @@ msgstr "Повторяющийся индивидуальный адрес {addr
 msgid "Invalid individual address {address} ({device})"
 msgstr "Недопустимый индивидуальный адрес {address} ({device})"
 
+msgid "{device}: a coupler gets a filter table only at {address}, and a full download needs one"
+msgstr "{device}: ответвитель получает таблицу фильтрации только по адресу {address}, и она нужна для полной загрузки"
+
+msgid "{device}: a coupler gets a filter table only at {address} (now used by {other}), and a full download needs one"
+msgstr "{device}: ответвитель получает таблицу фильтрации только по адресу {address} (сейчас его использует {other}), и она нужна для полной загрузки"
+
 msgid "{address} {name}: duplicate group address"
 msgstr "{address} {name}: повторяющийся групповой адрес"
 
@@ -102,6 +108,9 @@ msgstr "Повторяющийся индивидуальный адрес"
 
 msgid "Invalid Individual Address"
 msgstr "Недопустимый индивидуальный адрес"
+
+msgid "Coupler Without Filter Table"
+msgstr "Ответвитель без таблицы фильтрации"
 
 msgid "Duplicate Group Address"
 msgstr "Повторяющийся групповой адрес"

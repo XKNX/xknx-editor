@@ -25,6 +25,12 @@ msgstr "Duplicitní individuální adresa {address} ({device})"
 msgid "Invalid individual address {address} ({device})"
 msgstr "Neplatná individuální adresa {address} ({device})"
 
+msgid "{device}: a coupler gets a filter table only at {address}, and a full download needs one"
+msgstr "{device}: spojka dostane filtrovací tabulku jen na adrese {address} a úplné stažení ji potřebuje"
+
+msgid "{device}: a coupler gets a filter table only at {address} (now used by {other}), and a full download needs one"
+msgstr "{device}: spojka dostane filtrovací tabulku jen na adrese {address} (nyní ji používá {other}) a úplné stažení ji potřebuje"
+
 msgid "{address} {name}: duplicate group address"
 msgstr "{address} {name}: duplicitní skupinová adresa"
 
@@ -102,6 +108,9 @@ msgstr "Duplicitní individuální adresa"
 
 msgid "Invalid Individual Address"
 msgstr "Neplatná individuální adresa"
+
+msgid "Coupler Without Filter Table"
+msgstr "Spojka bez filtrovací tabulky"
 
 msgid "Duplicate Group Address"
 msgstr "Duplicitní skupinová adresa"
