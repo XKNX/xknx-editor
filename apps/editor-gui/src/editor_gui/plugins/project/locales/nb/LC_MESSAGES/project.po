@@ -1275,6 +1275,18 @@ msgstr "Automatisk"
 msgid "A secured group address can only be linked to devices that are commissioned securely."
 msgstr "En sikret gruppeadresse kan bare kobles til enheter som settes sikkert i drift."
 
+msgid "These secured group addresses will be removed from the device's tunnels:"
+msgstr "Disse sikrede gruppeadressene blir fjernet fra enhetens tunneler:"
+
+msgid "Deactivate Secure Tunneling"
+msgstr "Deaktiver sikker tunneling"
+
+msgid "Deactivate secure tunneling of {target}"
+msgstr "Deaktiver sikker tunneling for {target}"
+
+msgid "A secured group address can only be assigned to a secured tunnel of a device that is commissioned securely."
+msgstr "En sikret gruppeadresse kan bare tilordnes en sikret tunnel i en enhet som settes sikkert i drift."
+
 msgid "Not every device linked to this group address is commissioned securely, so it cannot be secured."
 msgstr "Ikke alle enheter som er koblet til denne gruppeadressen, settes sikkert i drift, så den kan ikke sikres."
 
@@ -2035,6 +2047,9 @@ msgstr "Angi sendende gruppeadresse"
 
 msgid "Set sending group address of {target} to {address}"
 msgstr "Angi sendende gruppeadresse for {target} til {address}"
+
+msgid "Change group addresses of the tunnels of {target}"
+msgstr "Endre gruppeadresser for tunnelene i {target}"
 
 msgid "The device's plug-in configuration decides on which address this object sends. Change it there, in Plugin Config."
 msgstr "Enhetens plugin-konfigurasjon bestemmer hvilken adresse dette objektet sender på. Endre det der, under Plugin-konfigurasjon."
@@ -5655,6 +5670,9 @@ msgstr "Prosjektfilen {path} er skrivebeskyttet, så endringer kan ikke lagres. 
 
 msgid "The reset was sent, but the device did not confirm it. Some devices ignore this command, others restart without confirming it, so check the device."
 msgstr "Tilbakestillingen ble sendt, men enheten bekreftet den ikke. Noen enheter ignorerer denne kommandoen, andre starter på nytt uten å bekrefte den, så kontroller enheten."
+
+msgid "The restart was sent, but the device did not confirm it. Some devices ignore this command, others restart without confirming it, so check the device. If it did not restart, use “{button}”."
+msgstr "Omstarten ble sendt, men enheten bekreftet den ikke. Noen enheter ignorerer denne kommandoen, andre starter på nytt uten å bekrefte den, så kontroller enheten. Hvis enheten ikke startet på nytt, bruk «{button}»."
 
 msgid "The device refused the reset (error code {code})."
 msgstr "Enheten avviste tilbakestillingen (feilkode {code})."

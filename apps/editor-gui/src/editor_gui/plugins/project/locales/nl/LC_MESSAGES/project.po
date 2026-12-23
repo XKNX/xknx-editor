@@ -1590,6 +1590,18 @@ msgstr "Gedeactiveerd"
 msgid "A secured group address can only be linked to devices that are commissioned securely."
 msgstr "Een beveiligd groepsadres kan alleen worden gekoppeld aan apparaten die beveiligd in bedrijf worden gesteld."
 
+msgid "These secured group addresses will be removed from the device's tunnels:"
+msgstr "Deze beveiligde groepsadressen worden van de tunnels van het apparaat verwijderd:"
+
+msgid "Deactivate Secure Tunneling"
+msgstr "Beveiligd tunnelen deactiveren"
+
+msgid "Deactivate secure tunneling of {target}"
+msgstr "Beveiligd tunnelen van {target} deactiveren"
+
+msgid "A secured group address can only be assigned to a secured tunnel of a device that is commissioned securely."
+msgstr "Een beveiligd groepsadres kan alleen worden toegewezen aan een beveiligde tunnel van een apparaat dat beveiligd in bedrijf wordt gesteld."
+
 msgid "Not every device linked to this group address is commissioned securely, so it cannot be secured."
 msgstr "Niet alle apparaten die aan dit groepsadres zijn gekoppeld worden beveiligd in bedrijf gesteld, daarom kan het niet worden beveiligd."
 
@@ -2076,6 +2088,9 @@ msgstr "Zendend groepsadres instellen"
 
 msgid "Set sending group address of {target} to {address}"
 msgstr "Zendend groepsadres van {target} instellen op {address}"
+
+msgid "Change group addresses of the tunnels of {target}"
+msgstr "Groepsadressen van de tunnels van {target} wijzigen"
 
 msgid "The device's plug-in configuration decides on which address this object sends. Change it there, in Plugin Config."
 msgstr "De plug-inconfiguratie van het apparaat bepaalt op welk adres dit object zendt. Wijzig het daar, onder Plug-inconfiguratie."
@@ -5689,6 +5704,9 @@ msgstr "Het projectbestand {path} is tegen schrijven beveiligd, dus wijzigingen 
 
 msgid "The reset was sent, but the device did not confirm it. Some devices ignore this command, others restart without confirming it, so check the device."
 msgstr "De reset is verzonden, maar het apparaat heeft deze niet bevestigd. Sommige apparaten negeren deze opdracht, andere starten opnieuw zonder deze te bevestigen. Controleer daarom het apparaat."
+
+msgid "The restart was sent, but the device did not confirm it. Some devices ignore this command, others restart without confirming it, so check the device. If it did not restart, use “{button}”."
+msgstr "De herstart is verzonden, maar het apparaat heeft deze niet bevestigd. Sommige apparaten negeren deze opdracht, andere starten opnieuw zonder deze te bevestigen. Controleer daarom het apparaat. Als het apparaat niet opnieuw is gestart, gebruik dan “{button}”."
 
 msgid "The device refused the reset (error code {code})."
 msgstr "Het apparaat heeft de reset geweigerd (foutcode {code})."

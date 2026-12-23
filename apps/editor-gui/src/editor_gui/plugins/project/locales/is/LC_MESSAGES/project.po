@@ -1592,6 +1592,18 @@ msgstr "Óvirkt"
 msgid "A secured group address can only be linked to devices that are commissioned securely."
 msgstr "Aðeins er hægt að tengja öruggt hópvistfang við tæki sem eru gangsett á öruggan hátt."
 
+msgid "These secured group addresses will be removed from the device's tunnels:"
+msgstr "Þessi öruggu hópvistföng verða fjarlægð af göngum tækisins:"
+
+msgid "Deactivate Secure Tunneling"
+msgstr "Gera öruggt smug óvirkt"
+
+msgid "Deactivate secure tunneling of {target}"
+msgstr "Gera öruggt smug óvirkt: {target}"
+
+msgid "A secured group address can only be assigned to a secured tunnel of a device that is commissioned securely."
+msgstr "Aðeins er hægt að úthluta öruggu hópvistfangi á örugg göng tækis sem er gangsett á öruggan hátt."
+
 msgid "Not every device linked to this group address is commissioned securely, so it cannot be secured."
 msgstr "Ekki eru öll tæki sem tengd eru þessu hópvistfangi gangsett á öruggan hátt, svo ekki er hægt að gera það öruggt."
 
@@ -2073,6 +2085,9 @@ msgstr "Setja sendandi hópvistfang"
 
 msgid "Set sending group address of {target} to {address}"
 msgstr "Setja sendandi hópvistfang: {target} → {address}"
+
+msgid "Change group addresses of the tunnels of {target}"
+msgstr "Breyta hópvistföngum ganga: {target}"
 
 msgid "The device's plug-in configuration decides on which address this object sends. Change it there, in Plugin Config."
 msgstr "Stillingar viðbótar tækisins ráða á hvaða vistfang þessi hlutur sendir. Breyttu því þar, undir Stillingar viðbótar."
@@ -5681,6 +5696,9 @@ msgstr "Verkefnisskráin {path} er ritvarin og því er ekki hægt að vista bre
 
 msgid "The reset was sent, but the device did not confirm it. Some devices ignore this command, others restart without confirming it, so check the device."
 msgstr "Endurstillingin var send en tækið staðfesti hana ekki. Sum tæki hunsa þessa skipun, önnur endurræsa sig án þess að staðfesta hana. Athugaðu því tækið."
+
+msgid "The restart was sent, but the device did not confirm it. Some devices ignore this command, others restart without confirming it, so check the device. If it did not restart, use “{button}”."
+msgstr "Endurræsingin var send en tækið staðfesti hana ekki. Sum tæki hunsa þessa skipun, önnur endurræsa sig án þess að staðfesta hana. Athugaðu því tækið. Ef tækið endurræsti sig ekki skaltu nota „{button}“."
 
 msgid "The device refused the reset (error code {code})."
 msgstr "Tækið hafnaði endurstillingunni (villukóði {code})."

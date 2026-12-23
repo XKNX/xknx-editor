@@ -81,7 +81,7 @@ class _Log:
 
 def _opening(monkeypatch: pytest.MonkeyPatch) -> tuple[SimpleNamespace, list[Any]]:
     opened: list[Any] = []
-    monkeypatch.setattr(main, "others", list)
+    patch_app_global(monkeypatch, "others", list)
     stub = SimpleNamespace(
         _log=_Log(),
         _project_service=SimpleNamespace(can_open=lambda _path: True),
@@ -140,9 +140,9 @@ def test_a_running_editor_gets_the_password_file_not_the_password(
     monkeypatch: pytest.MonkeyPatch,
 ):
     sent: list[dict[str, Any]] = []
-    monkeypatch.setattr(main, "allow_foreground", lambda _pid: None)
-    monkeypatch.setattr(
-        main, "request", lambda _other, command: sent.append(command) or {}
+    patch_app_global(monkeypatch, "allow_foreground", lambda _pid: None)
+    patch_app_global(
+        monkeypatch, "request", lambda _other, command: sent.append(command) or {}
     )
     other = SimpleNamespace(pid=1, mode="desktop", url="")
     assert KnxGuiApp._switch_to(  # type: ignore[arg-type]
@@ -152,7 +152,7 @@ def test_a_running_editor_gets_the_password_file_not_the_password(
     # It opens the project with it.
     opened: list[Any] = []
     monkeypatch.setattr(main.web, "active_hub", None)
-    monkeypatch.setattr(main, "bring_to_front", lambda: None)
+    patch_app_global(monkeypatch, "bring_to_front", lambda: None)
     import collections
 
     stub = SimpleNamespace(
@@ -175,7 +175,7 @@ def _reopening(
     calls: list[dict[str, Any]] = []
     monkeypatch.delenv(PROJECT_PASSWORD_ENV, raising=False)
     patch_app_global(monkeypatch, "load_settings", lambda _name: settings)
-    monkeypatch.setattr(main, "others", list)
+    patch_app_global(monkeypatch, "others", list)
     stub = SimpleNamespace(
         _connection_plugin=SimpleNamespace(autostart=lambda: None),
         _project_service=SimpleNamespace(can_open=lambda path: Path(path).is_file()),
@@ -284,7 +284,7 @@ def test_the_last_project_is_not_opened_when_another_editor_has_it(
     # "Start Another" while an editor has the last project open: this one starts on the
     # Welcome screen instead of asking about the project open there.
     other = SimpleNamespace(project=str(last))
-    monkeypatch.setattr(main, "others", lambda: [other])
+    patch_app_global(monkeypatch, "others", lambda: [other])
     KnxGuiApp._start_session(stub)  # type: ignore[arg-type]
     assert calls == []
     assert stub._log.errors == []

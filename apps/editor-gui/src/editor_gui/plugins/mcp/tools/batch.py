@@ -29,6 +29,7 @@ from editor_gui.plugins.mcp.tools.details import (
 from editor_gui.plugins.mcp.tools.project import (
     PLUGIN_PARAMETERS_ERROR,
     apply_parameter,
+    change_bus_interface,
     com_object_hidden,
     device_text_error,
     link_id_between,
@@ -311,6 +312,18 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             )
         project.unlink_com_object_from_ga(link_id)
         return {"assignment_id": link_id}
+
+    def _op_change_bus_interface(p: dict[str, Any]) -> dict[str, Any]:
+        return change_bus_interface(
+            project,
+            _device(p),
+            p["interface"],
+            p["action"],
+            group_address_ids=p.get("group_address_ids"),
+            group_addresses=p.get("group_addresses"),
+            group_range_ids=p.get("group_range_ids"),
+            group_ranges=p.get("group_ranges"),
+        )
 
     def _op_rename_device(p: dict[str, Any]) -> dict[str, Any]:
         device = _device(p)
@@ -693,6 +706,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             _op_set_com_object_sending,
         ),
         "unlink_com_object": ((), _op_unlink_com_object),
+        "change_bus_interface_group_addresses": (
+            ("interface", "action"),
+            _op_change_bus_interface,
+        ),
         "create_area": (
             ("area_number",),
             lambda p: {
@@ -925,6 +942,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
           project_set_com_object_sending.
         - unlink_com_object: assignment_id, or device, com_object_ref_id, ga (the linked pair) ->
           {assignment_id}.
+        - change_bus_interface_group_addresses: device, interface, action ("add" or "remove"),
+          group_address_ids | group_addresses | group_range_ids | group_ranges (one or more) ->
+          {node_id, changed, needs_download, bus_interface}; the group addresses of a tunnel, as
+          project_change_bus_interface_group_addresses.
         - create_area: area_number [name] -> {area_id}.
         - create_line: area_id, line_number [name] -> {line_id}.
         - set_comment: kind [element_id] [field="comment"], text | paragraphs -> {kind, element_id,

@@ -1,0 +1,245 @@
+import threading
+from pathlib import Path
+
+from imgui_bundle import imgui
+from imgui_bundle import portable_file_dialogs as pfd
+
+from editor_gui import file_dialogs
+from editor_gui.app._declared import Declared
+from editor_gui.import_note_texts import note_text, notes_intro, notes_title
+from editor_gui.strings import S
+from editor_gui.theme import status_color
+from editor_gui.widgets.dialog import (
+    begin_dialog,
+    dialog_buttons,
+    end_dialog,
+    focus_when_appearing,
+)
+from xknxeditor.prod.errors import ImportCancelled
+from xknxeditor.proj import ProjectPasswordRequired, ProjectStorageError
+
+
+class ProjectImportMixin(Declared):
+    def _do_import_knxproj(self, source: str, dest: str) -> None:
+        self._log.info("knxproj import requested", source=source, dest=dest)
+        self._import_knxproj_source = source
+        self._import_knxproj_dest = dest
+        # A network destination asks for consent (work on a local copy) before the import runs.
+        self._maybe_consent_then(dest, lambda: self._start_import(None))
+
+    def _start_import(
+        self, password: str | None, project_password: str | None = None
+    ) -> None:
+        """Run the import on a worker thread so the UI stays responsive (the facade holds the shared
+        lock, so per-frame reads bail to empty placeholders while it runs)."""
+        source, dest = self._import_knxproj_source, self._import_knxproj_dest
+        if source is None or dest is None:
+            self._log.warning(
+                "knxproj import not started",
+                source=source or "",
+                dest=dest or "",
+                reason="missing source or destination",
+            )
+            return
+        if self._import_thread is not None:
+            self._log.warning(
+                "knxproj import not started; worker busy",
+                source=source,
+                dest=dest,
+                thread=self._import_thread.name,
+                alive=self._import_thread.is_alive(),
+            )
+            return
+        self._log.info("importing knxproj", source=source, dest=dest)
+        self._import_pw = password
+        self._import_project_password = project_password
+        self._import_needs_password = False
+        self._import_needs_project_password = False
+        self._begin_progress(S.IMPORT_PROGRESS_TEXT)
+        cancel = threading.Event()
+        self._offer_cancel(cancel)
+        self._import_thread = threading.Thread(
+            target=self._run_import,
+            args=(source, dest, password, project_password, cancel),
+            daemon=True,
+            name="knxproj-import",
+        )
+        self._import_thread.start()
+        self._log.debug("knxproj import dispatched", thread=self._import_thread.name)
+
+    def _run_import(
+        self,
+        source: str,
+        dest: str,
+        password: str | None,
+        project_password: str | None,
+        cancel: threading.Event | None = None,
+    ) -> None:
+        # Worker thread: only touches services + logging (never imgui). Outcome is read in
+        # _poll_import on the UI thread once the thread has finished.
+        self._import_needs_password = self._try_import_knxproj(
+            source, dest, password, project_password, cancel
+        )
+
+    def _poll_import(self) -> None:
+        thread = self._import_thread
+        if thread is None or thread.is_alive():
+            return
+        self._log.debug("knxproj import worker finished", thread=thread.name)
+        self._import_thread = None
+        self._progress_running = False
+        if self._import_needs_project_password:
+            # An archive with KNX Secure data but no password: the new project needs one.
+            password = self._import_pw
+            self._request_new_password(
+                lambda chosen: self._start_import(password, chosen),
+                self._clear_import_prompt,
+            )
+        elif self._import_needs_password:
+            # Wrong password on retry (a password was supplied); otherwise the first prompt.
+            self._import_password_error = (
+                S.IMPORT_PASSWORD_WRONG if self._import_pw is not None else None
+            )
+            self._import_password = ""
+            self._password_prompt_requested = True
+        else:
+            self._clear_import_prompt()
+            if self._import_notes:
+                self._import_notes_intro = notes_intro(
+                    self._import_notes, exported=False
+                )
+                self._import_notes_requested = True
+
+    def _try_import_knxproj(
+        self,
+        source: str,
+        dest: str,
+        password: str | None,
+        project_password: str | None = None,
+        cancel: threading.Event | None = None,
+    ) -> bool:
+        """Attempt the import. Returns ``True`` if a password is required (or wrong) and the caller
+        should prompt; ``False`` on success, cancel (``cancel`` set before the new project was
+        installed) or any other failure (which is logged)."""
+        from xknxproject.exceptions import (
+            InvalidPasswordException,
+            XknxProjectException,
+        )
+
+        def report(done: int, total: int, label: str = "") -> None:
+            text = S.PROGRESS_DEVICES.format(done=done, total=total)
+            self.set_progress(
+                done / total if total else None,
+                f"{text} — {label}" if label else text,
+            )
+
+        self._project_service.build_progress = report
+        self._import_notes = []
+        try:
+            self._project_service.import_knxproj(
+                Path(source),
+                Path(dest),
+                password=password,
+                project_password=project_password,
+                cancel=cancel,
+                committing=self._cancel_no_longer_possible,
+            )
+            self._prepare_views()
+            # Import opens the freshly built .xknx; record it in Open Recent like a normal open.
+            self._add_recent(dest)
+            # Lossy-import notes detected during the build; _poll_import raises the readable modal on
+            # the UI thread when this is non-empty (setting state here is thread-safe; imgui is not).
+            self._import_notes = self._project_service.get_import_notes()
+            if self._project_service.mirroring_active:
+                self._mirror_notice = str(self._project_service.mirror_home)
+        except ImportCancelled:
+            self._log.info("knxproj import cancelled", source=source)
+            self._knxprod_result = S.IMPORT_CANCELLED
+        except InvalidPasswordException:
+            return True
+        except ProjectPasswordRequired:
+            self._import_needs_project_password = True
+        except ProjectStorageError as e:
+            # A location that can't host the SQLite project (network share, read-only). The toast
+            # system surfaces this error record; keep the text short and actionable.
+            self._log.error("Cannot save the project here", source=source, error=str(e))
+        except XknxProjectException as e:
+            self._log.error("knxproj import failed", source=source, error=str(e))
+        except Exception as e:
+            # Runs on a worker thread: never let an unexpected error kill the thread silently, or
+            # the UI would wait on a spinner that never clears. Log and report as a plain failure.
+            self._log.error(
+                "knxproj import error", source=source, error=f"{type(e).__name__}: {e}"
+            )
+        finally:
+            self._project_service.build_progress = None
+        return False
+
+    def _render_import_password_modal(self) -> None:
+        if self._password_prompt_requested:
+            imgui.open_popup(S.IMPORT_PASSWORD_TITLE)
+            self._password_prompt_requested = False
+        if not begin_dialog(S.IMPORT_PASSWORD_TITLE, width=420.0):
+            return
+        imgui.text_wrapped(S.IMPORT_PASSWORD_PROMPT)
+        imgui.set_next_item_width(-1)
+        focus_when_appearing()
+        submitted, self._import_password = imgui.input_text(
+            "##import-password",
+            self._import_password,
+            imgui.InputTextFlags_.password | imgui.InputTextFlags_.enter_returns_true,
+        )
+        if self._import_password_error:
+            imgui.text_colored(status_color("error"), self._import_password_error)
+        clicked = dialog_buttons(S.BTN_OK, S.BTN_CANCEL)
+        confirm = clicked == 0 or submitted
+        cancel = clicked == 1
+        source, dest = self._import_knxproj_source, self._import_knxproj_dest
+        if confirm and source is not None and dest is not None:
+            # Retry on a worker thread; _poll_import re-opens this modal if the password was wrong.
+            imgui.close_current_popup()
+            self._start_import(self._import_password)
+        elif cancel:
+            self._clear_import_prompt()
+            imgui.close_current_popup()
+        end_dialog()
+
+    def _clear_import_prompt(self) -> None:
+        self._import_knxproj_source = None
+        self._import_knxproj_dest = None
+        self._import_password = ""
+        self._import_password_error = None
+        self._import_project_password = None
+
+    def _prompt_import_dest(self, source: str) -> None:
+        """Remember the .knxproj source and ask where to save the imported .xknx project."""
+        if not self._can_launch_file_dialog():
+            return
+        self._import_knxproj_source = source
+        # Pass only the default file name, not a full path: on macOS a path with "/" in the save
+        # dialog's name field gets mangled into ":"-separated segments.
+        self._log.debug("opening knxproj import destination dialog", source=source)
+        self._import_knxproj_save_dialog = file_dialogs.save_file(
+            S.FILE_DIALOG_PROJECT_SAVE_TITLE,
+            Path(source).with_suffix(".xknx").name,
+            [S.FILE_DIALOG_PROJECT_FILTER, "*.xknx", S.FILE_DIALOG_ALL_FILES, "*"],
+            pfd.opt.force_overwrite,
+        )
+        self._log.debug("knxproj import destination dialog opened", source=source)
+
+    def _render_import_notes_modal(self) -> None:
+        title = notes_title(self._import_notes)
+        if self._import_notes_requested:
+            imgui.open_popup(title)
+            self._import_notes_requested = False
+        if not begin_dialog(title, min_width=520.0):
+            return
+        if self._import_notes_intro:
+            imgui.text_wrapped(self._import_notes_intro)
+            imgui.spacing()
+        for note in self._import_notes:
+            imgui.bullet()
+            imgui.text_wrapped(note_text(note))
+        if dialog_buttons(S.IMPORT_NOTES_CLOSE) == 0:
+            imgui.close_current_popup()
+        end_dialog()

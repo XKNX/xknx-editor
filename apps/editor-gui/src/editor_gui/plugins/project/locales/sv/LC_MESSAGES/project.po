@@ -1275,6 +1275,18 @@ msgstr "Automatisk"
 msgid "A secured group address can only be linked to devices that are commissioned securely."
 msgstr "En säkrad gruppadress kan bara förbindas med apparater som tas i drift säkert."
 
+msgid "These secured group addresses will be removed from the device's tunnels:"
+msgstr "De här säkrade gruppadresserna tas bort från apparatens tunnlar:"
+
+msgid "Deactivate Secure Tunneling"
+msgstr "Inaktivera säker tunneling"
+
+msgid "Deactivate secure tunneling of {target}"
+msgstr "Inaktivera säker tunneling för {target}"
+
+msgid "A secured group address can only be assigned to a secured tunnel of a device that is commissioned securely."
+msgstr "En säkrad gruppadress kan bara tilldelas en säkrad tunnel i en apparat som tas i drift säkert."
+
 msgid "Not every device linked to this group address is commissioned securely, so it cannot be secured."
 msgstr "Inte alla apparater som är förbundna med den här gruppadressen tas i drift säkert, så den kan inte säkras."
 
@@ -2035,6 +2047,9 @@ msgstr "Ange sändande gruppadress"
 
 msgid "Set sending group address of {target} to {address}"
 msgstr "Ange sändande gruppadress för {target} till {address}"
+
+msgid "Change group addresses of the tunnels of {target}"
+msgstr "Ändra gruppadresser för tunnlarna i {target}"
 
 msgid "The device's plug-in configuration decides on which address this object sends. Change it there, in Plugin Config."
 msgstr "Enhetens plugin-konfiguration avgör vilken adress det här objektet sänder på. Ändra det där, under Plugin-konfiguration."
@@ -5655,6 +5670,9 @@ msgstr "Projektfilen {path} är skrivskyddad, så ändringar kan inte sparas. Sp
 
 msgid "The reset was sent, but the device did not confirm it. Some devices ignore this command, others restart without confirming it, so check the device."
 msgstr "Återställningen skickades, men enheten bekräftade den inte. Vissa enheter ignorerar det här kommandot, andra startar om utan att bekräfta det, så kontrollera enheten."
+
+msgid "The restart was sent, but the device did not confirm it. Some devices ignore this command, others restart without confirming it, so check the device. If it did not restart, use “{button}”."
+msgstr "Omstarten skickades, men enheten bekräftade den inte. Vissa enheter ignorerar det här kommandot, andra startar om utan att bekräfta det, så kontrollera enheten. Om enheten inte startade om, använd ”{button}”."
 
 msgid "The device refused the reset (error code {code})."
 msgstr "Enheten avvisade återställningen (felkod {code})."
