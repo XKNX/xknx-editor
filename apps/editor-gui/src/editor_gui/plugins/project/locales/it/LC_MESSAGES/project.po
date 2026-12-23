@@ -3333,6 +3333,18 @@ msgstr[0] "Impossibile inserire in un gruppo {count} indirizzo di gruppo."
 msgstr[1] "Impossibile inserire in un gruppo {count} di indirizzi di gruppo."
 msgstr[2] "Impossibile inserire in un gruppo {count} indirizzi di gruppo."
 
+msgid "{count} entry left out, as its address is not valid: {addresses}"
+msgid_plural "{count} entries left out, as their addresses are not valid: {addresses}"
+msgstr[0] "{count} voce tralasciata perché il suo indirizzo non è valido: {addresses}"
+msgstr[1] "{count} di voci tralasciate perché i loro indirizzi non sono validi: {addresses}"
+msgstr[2] "{count} voci tralasciate perché i loro indirizzi non sono validi: {addresses}"
+
+msgid "More than once in the file (later entries overwrite earlier ones): {addresses}"
+msgstr "Più volte nel file (le voci successive sovrascrivono le precedenti): {addresses}"
+
+msgid "+ {count} more"
+msgstr "+ altri {count}"
+
 msgid "{count} ECG present"
 msgid_plural "{count} ECGs present"
 msgstr[0] "{count} ECG presente"

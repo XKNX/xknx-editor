@@ -3332,6 +3332,18 @@ msgstr[0] "Не вдалося розмістити в групі {count} гру
 msgstr[1] "Не вдалося розмістити в групі {count} групові адреси."
 msgstr[2] "Не вдалося розмістити в групі {count} групових адрес."
 
+msgid "{count} entry left out, as its address is not valid: {addresses}"
+msgid_plural "{count} entries left out, as their addresses are not valid: {addresses}"
+msgstr[0] "Пропущено {count} запис через неприпустиму адресу: {addresses}"
+msgstr[1] "Пропущено {count} записи через неприпустимі адреси: {addresses}"
+msgstr[2] "Пропущено {count} записів через неприпустимі адреси: {addresses}"
+
+msgid "More than once in the file (later entries overwrite earlier ones): {addresses}"
+msgstr "Кілька разів у файлі (пізніші записи перезаписують попередні): {addresses}"
+
+msgid "+ {count} more"
+msgstr "+ ще {count}"
+
 msgid "{count} ECG present"
 msgid_plural "{count} ECGs present"
 msgstr[0] "Наявно ЕПРА: {count}"

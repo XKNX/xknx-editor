@@ -3282,6 +3282,17 @@ msgid_plural "{count} group addresses could not be placed in a group."
 msgstr[0] "{count} ryhmäosoitetta ei voitu sijoittaa ryhmään."
 msgstr[1] "{count} ryhmäosoitetta ei voitu sijoittaa ryhmään."
 
+msgid "{count} entry left out, as its address is not valid: {addresses}"
+msgid_plural "{count} entries left out, as their addresses are not valid: {addresses}"
+msgstr[0] "{count} merkintä jätettiin pois, koska sen osoite ei ole kelvollinen: {addresses}"
+msgstr[1] "{count} merkintää jätettiin pois, koska niiden osoitteet eivät ole kelvollisia: {addresses}"
+
+msgid "More than once in the file (later entries overwrite earlier ones): {addresses}"
+msgstr "Tiedostossa useammin kuin kerran (myöhemmät merkinnät korvaavat aiemmat): {addresses}"
+
+msgid "+ {count} more"
+msgstr "+ {count} lisää"
+
 msgid "{count} ECG present"
 msgid_plural "{count} ECGs present"
 msgstr[0] "{count} liitäntälaite"

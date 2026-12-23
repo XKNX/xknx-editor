@@ -185,9 +185,7 @@ def test_read_skips_out_of_range_and_malformed_dpt(tmp_path: Path) -> None:
 
 
 @pytest.mark.parametrize("kind", ["xml", "csv"])
-def test_read_skips_what_is_no_group_address(
-    tmp_path: Path, caplog: pytest.LogCaptureFixture, kind: str
-) -> None:
+def test_read_skips_what_is_no_group_address(tmp_path: Path, kind: str) -> None:
     refused = ["32/0/1", "0/0/0", "1/0/300", "1/8/1"]
     addresses = [*refused, "1/1/1", "31/7/255"]
     if kind == "xml":
@@ -202,10 +200,18 @@ def test_read_skips_what_is_no_group_address(
         text = "".join(f'"","","n","{a}","","","","","Auto"\n' for a in addresses)
         export = read_ga_csv(_write(tmp_path, "e.csv", text))
     assert [a.address for a in export.addresses] == [parse_three(1, 1, 1), 0xFFFF]
-    # Each skipped row is named in the log.
+    assert export.invalid == tuple(refused)
+
+
+def test_a_new_project_from_a_file_logs_what_it_leaves_out(
+    tmp_path: Path, caplog: pytest.LogCaptureFixture
+) -> None:
+    """This way of opening a file shows no result, so the log has the only notice."""
+    text = _EXPORT.replace('Address="1/0/3"', 'Address="32/0/1"')
+    import_ga_export(_write(tmp_path, "e.xml", text), tmp_path / "p.xknx")
     warnings = [r.getMessage() for r in caplog.records if r.levelname == "WARNING"]
-    assert len(warnings) == len(refused)
-    assert all(repr(a) in w for a, w in zip(refused, warnings, strict=True))
+    assert len(warnings) == 1
+    assert "'32/0/1'" in warnings[0]
 
 
 def test_import_places_address_in_leaf_on_equal_width_tie(tmp_path: Path) -> None:

@@ -3230,6 +3230,16 @@ msgid "{count} group address could not be placed in a group."
 msgid_plural "{count} group addresses could not be placed in a group."
 msgstr[0] "{count}件のグループ・アドレスをグループに配置できませんでした。"
 
+msgid "{count} entry left out, as its address is not valid: {addresses}"
+msgid_plural "{count} entries left out, as their addresses are not valid: {addresses}"
+msgstr[0] "アドレスが無効なため、{count}件の項目を除外しました：{addresses}"
+
+msgid "More than once in the file (later entries overwrite earlier ones): {addresses}"
+msgstr "ファイル内で重複しています（後の項目が前の項目を上書きします）：{addresses}"
+
+msgid "+ {count} more"
+msgstr "+ 他{count}件"
+
 msgid "{count} ECG present"
 msgid_plural "{count} ECGs present"
 msgstr[0] "{count}台のECGが存在"

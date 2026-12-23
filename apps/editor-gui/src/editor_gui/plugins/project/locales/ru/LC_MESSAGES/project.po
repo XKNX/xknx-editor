@@ -3332,6 +3332,18 @@ msgstr[0] "Не удалось поместить в группу {count} гру
 msgstr[1] "Не удалось поместить в группу {count} групповых адреса."
 msgstr[2] "Не удалось поместить в группу {count} групповых адресов."
 
+msgid "{count} entry left out, as its address is not valid: {addresses}"
+msgid_plural "{count} entries left out, as their addresses are not valid: {addresses}"
+msgstr[0] "Пропущена {count} запись из-за недопустимого адреса: {addresses}"
+msgstr[1] "Пропущено {count} записи из-за недопустимых адресов: {addresses}"
+msgstr[2] "Пропущено {count} записей из-за недопустимых адресов: {addresses}"
+
+msgid "More than once in the file (later entries overwrite earlier ones): {addresses}"
+msgstr "Несколько раз в файле (более поздние записи перезаписывают более ранние): {addresses}"
+
+msgid "+ {count} more"
+msgstr "+ ещё {count}"
+
 msgid "{count} ECG present"
 msgid_plural "{count} ECGs present"
 msgstr[0] "ЭПРА в наличии: {count}"

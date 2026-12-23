@@ -3359,6 +3359,18 @@ msgstr[0] "{count} skupinovú adresu sa nepodarilo zaradiť do skupiny."
 msgstr[1] "{count} skupinové adresy sa nepodarilo zaradiť do skupiny."
 msgstr[2] "{count} skupinových adries sa nepodarilo zaradiť do skupiny."
 
+msgid "{count} entry left out, as its address is not valid: {addresses}"
+msgid_plural "{count} entries left out, as their addresses are not valid: {addresses}"
+msgstr[0] "{count} položka vynechaná, pretože jej adresa nie je platná: {addresses}"
+msgstr[1] "{count} položky vynechané, pretože ich adresy nie sú platné: {addresses}"
+msgstr[2] "{count} položiek vynechaných, pretože ich adresy nie sú platné: {addresses}"
+
+msgid "More than once in the file (later entries overwrite earlier ones): {addresses}"
+msgstr "Viackrát v súbore (neskoršie položky prepíšu skoršie): {addresses}"
+
+msgid "+ {count} more"
+msgstr "+ ďalšie: {count}"
+
 msgid "{count} ECG present"
 msgid_plural "{count} ECGs present"
 msgstr[0] "{count} predradník prítomný"

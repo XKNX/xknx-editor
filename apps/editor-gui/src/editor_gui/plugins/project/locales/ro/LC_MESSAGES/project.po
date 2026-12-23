@@ -3359,6 +3359,18 @@ msgstr[0] "{count} adresă de grup nu a putut fi plasată într-un grup."
 msgstr[1] "{count} adrese de grup nu au putut fi plasate într-un grup."
 msgstr[2] "{count} de adrese de grup nu au putut fi plasate într-un grup."
 
+msgid "{count} entry left out, as its address is not valid: {addresses}"
+msgid_plural "{count} entries left out, as their addresses are not valid: {addresses}"
+msgstr[0] "{count} intrare omisă, deoarece adresa ei nu este validă: {addresses}"
+msgstr[1] "{count} intrări omise, deoarece adresele lor nu sunt valide: {addresses}"
+msgstr[2] "{count} de intrări omise, deoarece adresele lor nu sunt valide: {addresses}"
+
+msgid "More than once in the file (later entries overwrite earlier ones): {addresses}"
+msgstr "De mai multe ori în fișier (intrările ulterioare le suprascriu pe cele anterioare): {addresses}"
+
+msgid "+ {count} more"
+msgstr "+ încă {count}"
+
 msgid "{count} ECG present"
 msgid_plural "{count} ECGs present"
 msgstr[0] "{count} balast prezent"
