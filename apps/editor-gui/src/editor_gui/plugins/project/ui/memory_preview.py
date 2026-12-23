@@ -2,12 +2,14 @@ from __future__ import annotations
 
 import re
 from collections.abc import Callable
+from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
     from editor_gui.memory_read import PreviewSegment
     from xknxeditor.download.prepared import PreparedDownload
+    from xknxeditor.prod.parser_v2.ui import UiNode
 
 from imgui_bundle import imgui
 
@@ -25,6 +27,21 @@ from editor_gui.widgets.flow import button_width, same_line_if_fits
 from editor_gui.widgets.tabs import begin_tab_bar
 from xknxeditor.download.errors import ImageError
 from xknxeditor.prod.errors import EncodingError
+
+
+@dataclass
+class _Kept:
+    """What was worked out for one state of a device's parameters.
+
+    The evaluator drops its ``ui()`` list with every change of its state (values, modules,
+    group objects) and never gives an old one for a new state, so the state is the same while
+    the list is. The list is held here, so no other one can get its identity. The text encoding
+    counts too: the project's codepage changes it without a new evaluation."""
+
+    ui: list[UiNode]
+    text_encoding: str
+    segments: dict[str, PreviewSegment] | None = None
+    param_maps: dict[str, dict[int, tuple[str, str]]] | None = None
 
 
 class MemoryPreviewWindow:
@@ -48,6 +65,7 @@ class MemoryPreviewWindow:
         self._segments: dict[str, bytes] = {}
         self._base_addrs: dict[str, int] = {}
         self._param_maps: dict[str, dict[int, tuple[str, str]]] = {}
+        self._kept: _Kept | None = None
         self._hex_views: dict[str, HexView] = {}
         self._ref_data: dict[str, bytes] = {}
         self._encode_error: str | None = None
@@ -80,10 +98,51 @@ class MemoryPreviewWindow:
             self._hex_views.clear()
             self._file_error = None
 
+    def _kept_for(self, device: Device) -> _Kept:
+        """What is kept for the device's current state: empty after any change, and in every
+        frame while a script writes on another thread, which could be halfway through one."""
+        # Asked first: a script that ends meanwhile still counts as running.
+        running = device.script_running
+        dyn = device.dynamic_ui
+        # Without parameters there is next to nothing to encode: a new list each time.
+        ui = dyn.ui() if dyn is not None else []
+        text_encoding = dyn.text_encoding if dyn is not None else ""
+        kept = self._kept
+        if (
+            running
+            or kept is None
+            or kept.ui is not ui
+            or kept.text_encoding != text_encoding
+        ):
+            kept = _Kept(ui, text_encoding)
+        self._kept = None if running else kept
+        return kept
+
+    def _preview_segments(
+        self, device: Device, prepared: PreparedDownload | None
+    ) -> dict[str, PreviewSegment]:
+        if prepared is not None:
+            # Depends on the links and the plug-in's data as well.
+            return preview_segments(device, prepared)
+        # Asked before encoding: a change by a script meanwhile gives another state next time.
+        kept = self._kept_for(device)
+        if kept.segments is None:
+            kept.segments = preview_segments(device, None)
+        return kept.segments
+
+    def _memory_param_maps(
+        self, device: Device
+    ) -> dict[str, dict[int, tuple[str, str]]]:
+        kept = self._kept_for(device)
+        if kept.param_maps is None:
+            kept.param_maps = device.get_memory_param_map()
+        return kept.param_maps
+
     def render(self) -> None:
         devices = self._get_devices()
         if not devices:
             self._owner = None
+            self._kept = None
             self._poll_dialogs()
             return
         selected_id = self._device.node_id if self._device is not None else None
@@ -95,13 +154,14 @@ class MemoryPreviewWindow:
         self._sync_device(device)
         self._poll_dialogs()
         if not self._show:
+            self._kept = None
             return
         # A parameter that cannot be encoded raises rather than emitting a partial image
         # (see EncodingError). This preview runs every frame, so degrade to an inline
         # message instead of letting the exception tear down the render loop.
         try:
             prepared = self._prepared_image(device) if self._prepared_image else None
-            segments = preview_segments(device, prepared)
+            segments = self._preview_segments(device, prepared)
             self._segments = {key: segment.data for key, segment in segments.items()}
             self._base_addrs = {
                 key: segment.request.address for key, segment in segments.items()
@@ -115,7 +175,7 @@ class MemoryPreviewWindow:
         except (EncodingError, ImageError, ValueError) as exc:
             self._segments = {}
             self._encode_error = str(exc)
-        self._param_maps = device.get_memory_param_map()
+        self._param_maps = self._memory_param_maps(device)
 
         opened, p_open = begin_tool_window(
             S.CONFIGURE_MEMORY_PREVIEW, self._show, width=760, height=540
