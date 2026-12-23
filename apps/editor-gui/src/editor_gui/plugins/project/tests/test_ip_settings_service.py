@@ -4,12 +4,14 @@ history texts, rejected addresses, and the routing multicast address on an IP me
 from __future__ import annotations
 
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
 from editor_gui.plugins.base import Logger
 from editor_gui.plugins.catalog.service import CatalogService
 from editor_gui.plugins.logger.service import LogService
+from editor_gui.plugins.project.plugin import ProjectPlugin
 from editor_gui.plugins.project.service import ProjectService
 from editor_gui.plugins.project.strings import S
 from xknxeditor.prod import Application
@@ -229,3 +231,84 @@ def test_a_static_address_is_not_searched_for(
     settings = proj.ip_settings(node_id)
     assert settings is not None
     assert settings.ip_address is None
+
+
+def _replace(proj: ProjectService, target: int, template: int) -> list[str]:
+    log = SimpleNamespace(info=lambda *_a, **_k: None, warning=lambda *_a, **_k: None)
+    plugin = ProjectPlugin.__new__(ProjectPlugin)
+    plugin._api = SimpleNamespace(project=proj, log=log)  # type: ignore[assignment]
+    _, errors = plugin.tools_replace_device(target, template)
+    return errors
+
+
+def test_a_replacement_takes_over_the_fixed_address(
+    proj: ProjectService, app: Application, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    target = _ip_device(proj, app, monkeypatch)
+    template = _ip_device(proj, app, monkeypatch)
+    wanted = ("Fixed", "10.0.0.1", "255.255.255.0", "10.0.0.254")
+    proj.set_ip_settings(
+        target,
+        assign=wanted[0],
+        ip_address=wanted[1],
+        subnet_mask=wanted[2],
+        default_gateway=wanted[3],
+    )
+
+    assert _replace(proj, target, template) == []
+
+    (new,) = (d.node_id for d in proj.devices if d.node_id != template)
+    settings = proj.ip_settings(new)
+    assert settings is not None
+    assert (
+        settings.assign,
+        settings.ip_address,
+        settings.subnet_mask,
+        settings.default_gateway,
+    ) == wanted
+
+
+def test_a_replacement_that_is_no_ip_device_names_the_ip_settings(
+    proj: ProjectService, app: Application, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    target = _ip_device(proj, app, monkeypatch)
+    template = proj.add_device("P-2", "HP-2", "Dimmer", app)
+    assert template is not None
+    monkeypatch.setattr(
+        proj._catalog, "hardware_is_ip_enabled", lambda ref: ref == "HP-1"
+    )
+    proj.set_ip_settings(target, assign="Fixed", ip_address="10.0.0.1")
+    assert _replace(proj, target, template) == [S.CONFIGURE_IP_CONFIG]
+
+
+def test_a_fixed_address_the_new_application_sets_itself_is_named(
+    proj: ProjectService, app: Application, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    target = _ip_device(proj, app, monkeypatch)
+    template = proj.add_device("P-2", "HP-2", "Router", app)
+    assert template is not None
+    monkeypatch.setattr(
+        proj._catalog, "ip_config", lambda ref: "Custom" if ref == "HP-2" else "Tool"
+    )
+    proj.set_ip_settings(target, assign="Fixed", ip_address="10.0.0.1")
+    assert _replace(proj, target, template) == [S.CONFIGURE_IP_CONFIG]
+    (new,) = (d.node_id for d in proj.devices if d.node_id != template)
+    settings = proj.ip_settings(new)
+    assert settings is not None and settings.ip_address is None
+
+
+def test_unknown_ip_addresses_are_nothing_to_take_over(
+    proj: ProjectService, app: Application, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    target = _ip_device(proj, app, monkeypatch)
+    template = _ip_device(proj, app, monkeypatch)
+    assert proj._pid is not None
+    row = next(r for r in proj._svc.devices(proj._pid) if r.id == target)
+    row.ip_config = {
+        "Assign": "Auto",
+        "IPAddress": "0.0.0.0",
+        "SubnetMask": "255.255.255.255",
+        "DefaultGateway": "0.0.0.0",
+    }
+    proj._svc._state(proj._pid).session.commit()
+    assert _replace(proj, target, template) == []

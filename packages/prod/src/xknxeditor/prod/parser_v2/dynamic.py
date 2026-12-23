@@ -2941,6 +2941,10 @@ class DynamicUI:
             self._scope_places = None
 
     @property
+    def program(self) -> ApplicationProgram:
+        return self._app
+
+    @property
     def indexer(self) -> ApplicationIndexer:
         return self._idx
 

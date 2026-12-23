@@ -1,5 +1,5 @@
 """A canceled download tells the caller when it had begun to write the device, which may then be
-partially loaded: also in a retry with smaller memory services, and not for an unload."""
+partially loaded: also in a retry with smaller memory services, and in an unload."""
 
 from __future__ import annotations
 
@@ -18,6 +18,7 @@ from xknx.telegram.apci import DeviceDescriptorRead, MemoryWrite, PropertyValueW
 from xknxeditor.download.errors import (
     MemoryWriteNotAcknowledged,
     PartialDownloadError,
+    ProgrammingModeError,
 )
 from xknxeditor.download.scope import DownloadScope
 from xknxeditor.prod import MasterData
@@ -119,6 +120,7 @@ async def test_canceled_while_writing_reports_a_partial_download(
     with pytest.raises(PartialDownloadError, match="was canceled") as error:
         await _cancel(monkeypatch, bus)
     assert isinstance(error.value.__cause__, asyncio.CancelledError)
+    assert not error.value.unload
 
 
 async def test_canceled_before_writing_is_a_plain_cancel(
@@ -157,13 +159,75 @@ async def test_a_retry_that_fails_before_it_writes_again_reports_it_too(
     assert isinstance(error.value.__cause__, ManagementConnectionError)
 
 
-async def test_a_canceled_unload_is_a_plain_cancel(
-    monkeypatch: pytest.MonkeyPatch,
+_UNLOADS = pytest.mark.parametrize(
+    "scope", [DownloadScope.UNLOAD, DownloadScope.UNLOAD_ALL]
+)
+
+
+def _property_write(what: Any) -> bool:
+    return isinstance(what, PropertyValueWrite)
+
+
+@_UNLOADS
+async def test_an_unload_canceled_while_writing_reports_it(
+    monkeypatch: pytest.MonkeyPatch, scope: DownloadScope
 ) -> None:
-    # Held only once the first unload event is on its way: the unload had begun to write.
-    bus = _Bus(lambda what: isinstance(what, PropertyValueWrite))
+    # Held once the first unload event is on its way.
+    with pytest.raises(PartialDownloadError, match="was canceled") as error:
+        await _cancel(monkeypatch, _Bus(_property_write), scope)
+    assert error.value.unload
+    assert isinstance(error.value.__cause__, asyncio.CancelledError)
+
+
+@_UNLOADS
+async def test_an_unload_that_fails_while_writing_reports_it(
+    monkeypatch: pytest.MonkeyPatch, scope: DownloadScope
+) -> None:
+    def lost(what: Any) -> bool:
+        if _property_write(what):
+            raise ManagementConnectionError("connection lost")
+        return False
+
+    with pytest.raises(PartialDownloadError, match="connection lost") as error:
+        await _download(monkeypatch, _Bus(lost), scope)
+    assert error.value.unload
+
+
+@_UNLOADS
+async def test_an_unload_that_ends_before_writing_is_reported_as_it_is(
+    monkeypatch: pytest.MonkeyPatch, scope: DownloadScope
+) -> None:
+    def absent(what: Any) -> bool:
+        if what == "open 1":
+            raise ManagementConnectionError("no device")
+        return False
+
+    with pytest.raises(ManagementConnectionError, match="no device"):
+        await _download(monkeypatch, _Bus(absent), scope)
     with pytest.raises(asyncio.CancelledError):
-        await _cancel(monkeypatch, bus, DownloadScope.UNLOAD)
+        await _cancel(monkeypatch, _Bus(lambda what: what == "open 1"), scope)
+
+
+@pytest.mark.parametrize("canceled", [True, False])
+async def test_an_unload_that_ends_after_its_procedure_reports_it(
+    monkeypatch: pytest.MonkeyPatch, canceled: bool
+) -> None:
+    """The application is gone, only the address was still to be unloaded."""
+    dl = importlib.import_module("xknxeditor.download.download")
+    bus = _Bus(lambda what: what == "after")
+
+    async def after(*_args: Any, **_options: Any) -> None:
+        if not canceled:
+            raise ProgrammingModeError("No device is in programming mode.")
+        await bus.step("after")
+
+    monkeypatch.setattr(dl, "_after_unload_procedure", after)
+    with pytest.raises(PartialDownloadError) as error:
+        await (_cancel if canceled else _download)(
+            monkeypatch, bus, DownloadScope.UNLOAD_ALL
+        )
+    assert error.value.unload
+    assert canceled or isinstance(error.value.__cause__, ProgrammingModeError)
 
 
 @pytest.mark.parametrize("canceled", [True, False])

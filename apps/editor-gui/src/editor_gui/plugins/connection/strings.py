@@ -769,6 +769,22 @@ class ConnectionStrings:
         return _("Not possible while the bus monitor is running")
 
     @property
+    def OPERATION_ON_CONNECTION(self) -> str:
+        return _("Not possible while an operation uses the connection: {operation}")
+
+    @property
+    def DISCONNECT_PENDING_TEXT(self) -> str:
+        return _(
+            "Operations on the bus are still running or waiting. If you disconnect now, a "
+            "running download stops partway and can leave its device partially loaded, and "
+            "waiting operations need a new connection."
+        )
+
+    @property
+    def DISCONNECT_ANYWAY(self) -> str:
+        return _("Disconnect Anyway")
+
+    @property
     def MENU_STOP_BUSMONITOR(self) -> str:
         return _("Stop Bus Monitor")
 

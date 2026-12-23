@@ -115,6 +115,15 @@ msgstr "Ustavi monitor vodila"
 msgid "Not possible while the bus monitor is running"
 msgstr "Ni mogoče, dokler deluje monitor vodila"
 
+msgid "Not possible while an operation uses the connection: {operation}"
+msgstr "Ni mogoče, dokler operacija uporablja povezavo: {operation}"
+
+msgid "Operations on the bus are still running or waiting. If you disconnect now, a running download stops partway and can leave its device partially loaded, and waiting operations need a new connection."
+msgstr "Na vodilu se operacije še izvajajo ali čakajo. Če zdaj prekinete povezavo, se prenos, ki poteka, prekine na sredi in naprava lahko ostane naložena le delno, čakajoče operacije pa potrebujejo novo povezavo."
+
+msgid "Disconnect Anyway"
+msgstr "Vseeno prekini povezavo"
+
 msgid "Answered the scan, but reading its details failed: {error}"
 msgstr "Naprava se je odzvala na iskanje, vendar branje njenih podrobnosti ni uspelo: {error}"
 

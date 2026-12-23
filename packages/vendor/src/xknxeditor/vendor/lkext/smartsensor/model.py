@@ -502,6 +502,11 @@ class Element:
         return self.device.record(chain[slot.chain - 1])
 
 
+def _object_key(record: Record) -> tuple[int, int, str]:
+    """What tells an object apart from the others of its element (see ``ObjectSpec``)."""
+    return record.params[8], record.params[7], record.strings[1]
+
+
 class Device:
     """The records of one device's data stream and the operations of the plug-in on them.
 
@@ -804,6 +809,24 @@ class Device:
                 )
             )
         return tuple(sorted(objects, key=lambda item: item.number))
+
+    def default_flags(self) -> dict[int, ObjectFlags]:
+        """The flags the plug-in creates each object with, by number."""
+        found: dict[int, ObjectFlags] = {}
+        for record in self._objects():
+            cls = self.classes.get(self.record(record.parent).record_type)
+            if cls is None or cls.objects is None:
+                continue
+            key = _object_key(record)
+            for spec in cls.objects(self.element(record.parent)):
+                if (spec.ident, spec.object_type, spec.function.de) == key:
+                    transmit, communication, read, write, update, status = (
+                        bool(flag) for flag in spec.flags
+                    )
+                    found[record.params[3]] = ObjectFlags(
+                        communication, read, write, transmit, update, status
+                    )
+        return found
 
     def set_links(self, number: int, addresses: Sequence[int]) -> None:
         """Links an object to these raw group addresses; the first one sends."""
@@ -1247,8 +1270,7 @@ class Device:
         wanted = [(spec.ident, spec.object_type, spec.function.de) for spec in specs]
         kept: set[tuple[int, int, str]] = set()
         for handle in self._owned_objects(element.handle):
-            record = self.record(handle)
-            key = (record.params[8], record.params[7], record.strings[1])
+            key = _object_key(self.record(handle))
             if key in wanted:
                 kept.add(key)
             else:

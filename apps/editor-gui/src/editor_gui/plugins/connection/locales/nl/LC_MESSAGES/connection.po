@@ -64,6 +64,15 @@ msgstr "Busmonitor stoppen"
 msgid "Not possible while the bus monitor is running"
 msgstr "Niet mogelijk zolang de busmonitor loopt"
 
+msgid "Not possible while an operation uses the connection: {operation}"
+msgstr "Niet mogelijk zolang een bewerking de verbinding gebruikt: {operation}"
+
+msgid "Operations on the bus are still running or waiting. If you disconnect now, a running download stops partway and can leave its device partially loaded, and waiting operations need a new connection."
+msgstr "Er zijn nog bewerkingen actief of in de wachtrij op de bus. Als u de verbinding nu verbreekt, stopt een lopende download halverwege en is het apparaat mogelijk maar gedeeltelijk geladen. Wachtende bewerkingen hebben dan een nieuwe verbinding nodig."
+
+msgid "Disconnect Anyway"
+msgstr "Toch verbreken"
+
 msgid "Answered the scan, but reading its details failed: {error}"
 msgstr "Heeft op de zoekopdracht geantwoord, maar het lezen van de details is mislukt: {error}"
 

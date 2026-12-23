@@ -181,6 +181,15 @@ msgstr "Шлюз під'єднано в режимі монітора шини. 
 msgid "Not possible while the bus monitor is running"
 msgstr "Неможливо, поки працює монітор шини"
 
+msgid "Not possible while an operation uses the connection: {operation}"
+msgstr "Неможливо, поки операція використовує з'єднання: {operation}"
+
+msgid "Operations on the bus are still running or waiting. If you disconnect now, a running download stops partway and can leave its device partially loaded, and waiting operations need a new connection."
+msgstr "На шині ще виконуються або очікують операції. Якщо від'єднатися зараз, поточне завантаження перерветься посередині й пристрій може залишитися завантаженим лише частково, а операціям у черзі знадобиться нове з'єднання."
+
+msgid "Disconnect Anyway"
+msgstr "Усе одно від'єднати"
+
 msgid "Stop Bus Monitor"
 msgstr "Зупинити монітор шини"
 

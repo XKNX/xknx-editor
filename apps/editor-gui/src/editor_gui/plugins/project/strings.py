@@ -2223,10 +2223,40 @@ class ProjectStrings:
     @property
     def TOOLS_REPLACE_DESC(self) -> str:
         return _(
-            "Swap a device for another model (a template device already in the project), "
-            "keeping its group-address links. Group objects are matched by number and size; "
-            "unmatched ones are reported. Parameters are not carried over."
+            "Swap a device for a copy of another one in the project (the template). It takes over "
+            "the room, trade, texts, status and addresses, and the links and settings of the group "
+            "objects with the same number and size. Its parameters are those of the template. What "
+            "it cannot take over is listed afterwards."
         )
+
+    @property
+    def TOOLS_REPLACE_LOST(self) -> str:
+        # Above a list of what the replacement of a device did not take over from it.
+        return _("Not taken over:")
+
+    @property
+    def TOOLS_REPLACE_NO_OBJECT(self) -> str:
+        # {object}: a group object of the replaced device, with its group addresses
+        return _("{object}: no matching group object")
+
+    @property
+    def TOOLS_REPLACE_SETTINGS_REFUSED(self) -> str:
+        # {object}: a group object of the replaced device
+        return _("{object}: some of its settings")
+
+    @property
+    def TOOLS_REPLACE_CHANNEL_NAMES(self) -> str:
+        return _("Channel names")
+
+    @property
+    def TOOLS_REPLACE_TUNNELS(self) -> str:
+        # Names, passwords and group addresses of the tunnels of an IP interface
+        return _("Settings of the tunnels")
+
+    @property
+    def TOOLS_REPLACE_P2P_LINKS(self) -> str:
+        # KNX Secure links between two devices, without a group address
+        return _("Secure point-to-point links")
 
     @property
     def TOOLS_REPLACE_TARGET(self) -> str:
@@ -4735,6 +4765,14 @@ class ProjectStrings:
         )
 
     @property
+    def RESTART_NOT_CONFIRMED(self) -> str:
+        return _(
+            "The restart was sent, but the device did not confirm it. Some devices ignore "
+            "this command, others restart without confirming it, so check the device. "
+            "If it did not restart, use “{button}”."
+        )
+
+    @property
     def RESET_REFUSED(self) -> str:
         return _("The device refused the reset (error code {code}).")
 
@@ -4953,6 +4991,28 @@ class ProjectStrings:
     @property
     def CONFIGURE_APPLY_ALL_CHANNELS(self) -> str:
         return _("Apply Changes to All Channels")
+
+    def CHANNEL_EDIT_RESULT(self, applied: int, left_out: list[str]) -> str:
+        """What "Apply Changes to All Channels" did: in how many other channels the value was
+        set, and the names of those that keep theirs."""
+        lines: list[str] = []
+        if applied:
+            lines.append(
+                _.plural(
+                    "Also changed in {count} other channel",
+                    "Also changed in {count} other channels",
+                    applied,
+                ).format(count=applied)
+            )
+        if left_out:
+            lines.append(
+                _.plural(
+                    "Not changed in {count} channel: {channels}",
+                    "Not changed in {count} channels: {channels}",
+                    len(left_out),
+                ).format(count=len(left_out), channels=", ".join(left_out))
+            )
+        return "\n".join(lines) or _("No matching parameter found in other channels")
 
     def CONFIGURE_MULTI_EDIT(self, count: int) -> str:
         return _.plural(
@@ -5556,6 +5616,14 @@ class ProjectStrings:
         return _("Parameters")
 
     @property
+    def CONFIG_INCLUDE_OBJECTS(self) -> str:
+        return _("Group object settings")
+
+    @property
+    def CONFIG_INCLUDE_FLAGS(self) -> str:
+        return _("Group object flags")
+
+    @property
     def CONFIG_INCLUDE_LINKS(self) -> str:
         return _("Group Address Links")
 
@@ -5564,8 +5632,23 @@ class ProjectStrings:
         # Below the disabled "Group Address Links" of a paste.
         return _(
             "The configuration was copied in another project, or before this project was opened "
-            "again: only its parameters can be pasted."
+            "again: its group address links cannot be pasted."
         )
+
+    @property
+    def COPY_LOST_PLUGIN_DATA(self) -> str:
+        # {name}: the technical name of the data in the project, e.g. BLOB_PARA
+        return _("Plugin data {name}")
+
+    @property
+    def COPY_LOST_DALI_DEVICES(self) -> str:
+        # What a copy of a DALI gateway does not get: the ballasts and sensors on its DALI line.
+        return _("Found DALI devices and their assignments")
+
+    @property
+    def COPY_NOT_COPIED(self) -> str:
+        # {items}: what a copy of a device does not have, with the name of the device
+        return _("Not copied: {items}")
 
     @property
     def CONFIG_PASTE_BTN(self) -> str:
@@ -5780,6 +5863,13 @@ class ProjectStrings:
         return _(
             "A secured group address can only be linked to devices that are commissioned"
             " securely."
+        )
+
+    @property
+    def GA_SECURE_TUNNEL_REFUSED(self) -> str:
+        return _(
+            "A secured group address can only be assigned to a secured tunnel of a device that"
+            " is commissioned securely."
         )
 
     @property
@@ -6306,6 +6396,20 @@ class ProjectStrings:
         return _("The device did not respond ({detail}).")
 
     @property
+    def DEVICE_BUSY(self) -> str:
+        return _(
+            "The device at {address} refused the connection. Another program may be "
+            "connected to it. Try again in a moment."
+        )
+
+    @property
+    def ADDRESS_USED_BY_OTHER_DEVICE(self) -> str:
+        return _(
+            "A device already uses the address {address}, but it cannot be programmed "
+            "({detail}). Check which device it is."
+        )
+
+    @property
     def INTERFACE_NOT_CONFIRMING(self) -> str:
         return _("The interface did not confirm sending in time ({detail}).")
 
@@ -6345,6 +6449,20 @@ class ProjectStrings:
             "For a new device, put exactly one device into programming mode. Otherwise "
             "check that the device is powered and can be reached from this interface "
             "(line, coupler)."
+        )
+
+    @property
+    def PARTIAL_UNLOAD_FAILED(self) -> str:
+        return _(
+            "The unload failed after it had begun to write the device, so the device may be "
+            "partially unloaded. Unload it again, or program it to use it. Cause: {cause}"
+        )
+
+    @property
+    def UNLOAD_CANCELED_PARTIALLY_UNLOADED(self) -> str:
+        return _(
+            "The unload was canceled after it had begun to write the device, so the device "
+            "may be partially unloaded. Unload it again, or program it to use it."
         )
 
     @property
@@ -6656,6 +6774,16 @@ class ProjectStrings:
         return _(
             "The device's group objects will be removed from these secured group addresses:"
         )
+
+    @property
+    def SECURE_COMMISSIONING_OFF_ASSIGNMENTS(self) -> str:
+        return _(
+            "These secured group addresses will be removed from the device's tunnels:"
+        )
+
+    @property
+    def SECURE_TUNNELLING_OFF_TITLE(self) -> str:
+        return _("Deactivate Secure Tunneling")
 
     @property
     def SECURE_COMMISSIONING_OFF_CONFIRM(self) -> str:
@@ -7207,6 +7335,10 @@ class ProjectStrings:
         return _("Store plugin data {name}")
 
     @property
+    def HISTORY_EV_REMOVE_PLUGIN_DATA(self) -> str:
+        return _("Remove plugin data {name}")
+
+    @property
     def HISTORY_EV_SET_PARAMETER(self) -> str:
         return _("Set {ref} = {value}")
 
@@ -7353,6 +7485,14 @@ class ProjectStrings:
     @property
     def HISTORY_EV_SET_SENDING_OF(self) -> str:
         return _("Set sending group address of {target} to {address}")
+
+    @property
+    def HISTORY_EV_SECURE_TUNNELLING_OFF_OF(self) -> str:
+        return _("Deactivate secure tunneling of {target}")
+
+    @property
+    def HISTORY_EV_TUNNEL_GAS_OF(self) -> str:
+        return _("Change group addresses of the tunnels of {target}")
 
     @property
     def HISTORY_EV_SET_DPT_OF(self) -> str:

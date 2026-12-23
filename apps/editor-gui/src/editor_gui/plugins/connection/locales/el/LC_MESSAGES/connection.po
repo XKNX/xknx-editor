@@ -181,6 +181,15 @@ msgstr "Το gateway είναι συνδεδεμένο σε λειτουργία
 msgid "Not possible while the bus monitor is running"
 msgstr "Δεν είναι δυνατό όσο εκτελείται η παρακολούθηση bus"
 
+msgid "Not possible while an operation uses the connection: {operation}"
+msgstr "Δεν είναι δυνατό όσο μια εργασία χρησιμοποιεί τη σύνδεση: {operation}"
+
+msgid "Operations on the bus are still running or waiting. If you disconnect now, a running download stops partway and can leave its device partially loaded, and waiting operations need a new connection."
+msgstr "Εκτελούνται ή αναμένουν ακόμη εργασίες στο bus. Αν αποσυνδεθείτε τώρα, μια λήψη που εκτελείται διακόπτεται στη μέση και η συσκευή μπορεί να μείνει μερικώς φορτωμένη, ενώ οι εργασίες που αναμένουν χρειάζονται νέα σύνδεση."
+
+msgid "Disconnect Anyway"
+msgstr "Αποσύνδεση ούτως ή άλλως"
+
 msgid "Stop Bus Monitor"
 msgstr "Διακοπή Παρακολούθησης Bus"
 

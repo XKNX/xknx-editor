@@ -276,6 +276,9 @@ msgstr "Valin skeyti ({count})"
 msgid "Bus monitor mode: the normal connection is closed. Nothing can be sent or downloaded until the bus monitor is stopped."
 msgstr "Brautarvöktunarhamur: venjulegu tengingunni er lokað. Ekkert er hægt að senda eða hlaða niður fyrr en brautarvöktun hefur verið stöðvuð."
 
+msgid "The bus monitor closes the normal connection, so it can't start while an operation uses it: {operation}"
+msgstr "Brautarvöktun lokar venjulegu tengingunni og því er ekki hægt að ræsa hana meðan aðgerð notar tenginguna: {operation}"
+
 msgid "Connecting in bus monitor mode…"
 msgstr "Tengist í brautarvöktunarham…"
 

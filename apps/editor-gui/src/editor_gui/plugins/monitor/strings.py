@@ -229,6 +229,13 @@ class MonitorStrings:
         )
 
     @property
+    def BUSMON_OPERATION(self) -> str:
+        return _(
+            "The bus monitor closes the normal connection, so it can't start while an operation "
+            "uses it: {operation}"
+        )
+
+    @property
     def BUSMON_UNSUPPORTED_CONNECTION(self) -> str:
         return _(
             "The bus monitor is not supported for this connection type. It needs a tunnelling "

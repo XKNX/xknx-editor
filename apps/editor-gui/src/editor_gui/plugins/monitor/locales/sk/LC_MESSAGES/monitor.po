@@ -277,6 +277,9 @@ msgstr "Vybrané telegramy ({count})"
 msgid "Bus monitor mode: the normal connection is closed. Nothing can be sent or downloaded until the bus monitor is stopped."
 msgstr "Režim monitora zbernice: normálne pripojenie je ukončené. Kým sa monitor zbernice nezastaví, nedá sa nič odosielať ani nahrávať."
 
+msgid "The bus monitor closes the normal connection, so it can't start while an operation uses it: {operation}"
+msgstr "Monitor zbernice ukončí normálne pripojenie, preto ho nemožno spustiť, kým pripojenie používa operácia: {operation}"
+
 msgid "Connecting in bus monitor mode…"
 msgstr "Pripája sa v režime monitora zbernice…"
 

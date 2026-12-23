@@ -256,8 +256,41 @@ msgstr "Bir cihaz kendisiyle değiştirilemez. Başka bir cihaz seçin."
 msgid "Nothing was changed: {reason}"
 msgstr "Hiçbir şey değiştirilmedi: {reason}"
 
-msgid "Swap a device for another model (a template device already in the project), keeping its group-address links. Group objects are matched by number and size; unmatched ones are reported. Parameters are not carried over."
-msgstr "Bir cihazı grup adresi bağlantılarını koruyarak başka bir modelle (projede zaten bulunan bir şablon cihazla) değiştirin. Grup nesneleri numara ve boyuta göre eşleştirilir; eşleşmeyenler bildirilir. Parametreler aktarılmaz."
+msgid "Swap a device for a copy of another one in the project (the template). It takes over the room, trade, texts, status and addresses, and the links and settings of the group objects with the same number and size. Its parameters are those of the template. What it cannot take over is listed afterwards."
+msgstr "Bir cihazı projedeki başka bir cihazın (şablonun) kopyasıyla değiştirir. Odayı, ticareti, metinleri, durumu ve adresleri, ayrıca aynı numara ve boyuttaki grup nesnelerinin bağlantılarını ve ayarlarını devralır. Parametreler şablonunkilerdir. Devralınamayanlar sonunda listelenir."
+
+msgid "Not taken over:"
+msgstr "Devralınmayanlar:"
+
+msgid "{object}: no matching group object"
+msgstr "{object}: eşleşen grup nesnesi yok"
+
+msgid "{object}: some of its settings"
+msgstr "{object}: ayarların bir kısmı"
+
+msgid "Channel names"
+msgstr "Kanal adları"
+
+msgid "Settings of the tunnels"
+msgstr "Tünellerin ayarları"
+
+msgid "Secure point-to-point links"
+msgstr "Güvenli noktadan noktaya bağlantılar"
+
+msgid "Group object settings"
+msgstr "Grup nesnesi ayarları"
+
+msgid "Plugin data {name}"
+msgstr "Eklenti verisi {name}"
+
+msgid "Found DALI devices and their assignments"
+msgstr "Bulunan DALI cihazları ve atamaları"
+
+msgid "Not copied: {items}"
+msgstr "Kopyalanmadı: {items}"
+
+msgid "Group object flags"
+msgstr "Grup nesnesi bayrakları"
 
 msgid "Device to Replace"
 msgstr "Değiştirilecek Cihaz"
@@ -997,6 +1030,19 @@ msgstr "Parametreleri filtrele…"
 msgid "Apply Changes to All Channels"
 msgstr "Değişiklikleri Tüm Kanallara Uygula"
 
+msgid "Also changed in {count} other channel"
+msgid_plural "Also changed in {count} other channels"
+msgstr[0] "{count} kanalda daha değiştirildi"
+msgstr[1] "{count} kanalda daha değiştirildi"
+
+msgid "Not changed in {count} channel: {channels}"
+msgid_plural "Not changed in {count} channels: {channels}"
+msgstr[0] "{count} kanalda değiştirilmedi: {channels}"
+msgstr[1] "{count} kanalda değiştirilmedi: {channels}"
+
+msgid "No matching parameter found in other channels"
+msgstr "Diğer kanallarda karşılık gelen parametre bulunamadı"
+
 msgid "Hardware"
 msgstr "Donanım"
 
@@ -1241,6 +1287,18 @@ msgstr "Otomatik"
 
 msgid "A secured group address can only be linked to devices that are commissioned securely."
 msgstr "Güvenli bir grup adresi yalnızca güvenli şekilde devreye alınan cihazlara bağlanabilir."
+
+msgid "These secured group addresses will be removed from the device's tunnels:"
+msgstr "Şu güvenli grup adresleri cihazın tünellerinden kaldırılacak:"
+
+msgid "Deactivate Secure Tunneling"
+msgstr "Güvenli Tünellemeyi Devre Dışı Bırak"
+
+msgid "Deactivate secure tunneling of {target}"
+msgstr "Güvenli tünellemeyi devre dışı bırak: {target}"
+
+msgid "A secured group address can only be assigned to a secured tunnel of a device that is commissioned securely."
+msgstr "Güvenli bir grup adresi yalnızca güvenli şekilde devreye alınan bir cihazın güvenli tüneline atanabilir."
 
 msgid "Not every device linked to this group address is commissioned securely, so it cannot be secured."
 msgstr "Bu grup adresine bağlı cihazların tümü güvenli şekilde devreye alınmıyor; bu nedenle grup adresi güvenli yapılamaz."
@@ -2003,6 +2061,9 @@ msgstr "Gönderen grup adresini belirle"
 msgid "Set sending group address of {target} to {address}"
 msgstr "Gönderen grup adresini belirle: {target} → {address}"
 
+msgid "Change group addresses of the tunnels of {target}"
+msgstr "Tünellerin grup adreslerini değiştir: {target}"
+
 msgid "The device's plug-in configuration decides on which address this object sends. Change it there, in Plugin Config."
 msgstr "Bu nesnenin hangi adrese gönderdiğini cihazın eklenti yapılandırması belirler. Bunu orada, Eklenti yapılandırması bölümünde değiştirin."
 
@@ -2278,6 +2339,9 @@ msgstr "Kayıt"
 
 msgid "Store plugin data {name}"
 msgstr "Eklenti verilerini kaydet: {name}"
+
+msgid "Remove plugin data {name}"
+msgstr "Eklenti verilerini kaldır: {name}"
 
 msgid "Unknown"
 msgstr "Bilinmeyen"
@@ -2798,8 +2862,8 @@ msgstr "Grupta kopyalar için yeterli boş grup adresi yok."
 msgid "This was copied in another project, or before this project was opened again. Copy it in this project to paste it."
 msgstr "Bu, başka bir projede veya bu proje yeniden açılmadan önce kopyalandı. Yapıştırmak için bu projede kopyalayın."
 
-msgid "The configuration was copied in another project, or before this project was opened again: only its parameters can be pasted."
-msgstr "Yapılandırma başka bir projede veya bu proje yeniden açılmadan önce kopyalandı: yalnızca parametreleri yapıştırılabilir."
+msgid "The configuration was copied in another project, or before this project was opened again: its group address links cannot be pasted."
+msgstr "Yapılandırma başka bir projede veya bu proje yeniden açılmadan önce kopyalandı: grup adresi bağlantıları yapıştırılamaz."
 
 msgid "The maximum number of group ranges has been reached."
 msgstr "Azami grup aralığı sayısına ulaşıldı."
@@ -3014,6 +3078,12 @@ msgstr "Şifreli"
 msgid "The device did not respond ({detail})."
 msgstr "Cihaz yanıt vermedi ({detail})."
 
+msgid "The device at {address} refused the connection. Another program may be connected to it. Try again in a moment."
+msgstr "{address} adresindeki cihaz bağlantıyı reddetti. Başka bir program ona bağlı olabilir. Biraz sonra yeniden deneyin."
+
+msgid "A device already uses the address {address}, but it cannot be programmed ({detail}). Check which device it is."
+msgstr "{address} adresini zaten bir cihaz kullanıyor, ancak bu cihaz programlanamıyor ({detail}). Hangi cihaz olduğunu kontrol edin."
+
 msgid "Check that the device is powered and can be reached from this interface (line, coupler)."
 msgstr "Cihazın enerjili olduğunu ve bu arabirimden erişilebildiğini kontrol edin (linye, kuplör)."
 
@@ -3022,6 +3092,12 @@ msgstr "Yeni bir cihaz için tam olarak bir cihazı programlama moduna alın. Ak
 
 msgid "The download failed after it had begun to write the device, so the device may be partially loaded. Program it again to restore a working state. Cause: {cause}"
 msgstr "İndirme, cihaza yazmaya başladıktan sonra başarısız oldu; bu nedenle cihaz yalnızca kısmen yüklenmiş olabilir. Çalışır bir duruma getirmek için cihazı yeniden programlayın. Neden: {cause}"
+
+msgid "The unload failed after it had begun to write the device, so the device may be partially unloaded. Unload it again, or program it to use it. Cause: {cause}"
+msgstr "Boşaltma, cihaza yazmaya başladıktan sonra başarısız oldu; bu nedenle cihaz yalnızca kısmen boşaltılmış olabilir. Cihazı yeniden boşaltın veya kullanmak için programlayın. Neden: {cause}"
+
+msgid "The unload was canceled after it had begun to write the device, so the device may be partially unloaded. Unload it again, or program it to use it."
+msgstr "Boşaltma, cihaza yazmaya başladıktan sonra iptal edildi; bu nedenle cihaz yalnızca kısmen boşaltılmış olabilir. Cihazı yeniden boşaltın veya kullanmak için programlayın."
 
 msgid "Running"
 msgstr "Çalışıyor"
@@ -5613,6 +5689,9 @@ msgstr "{path} proje dosyası yazmaya karşı korumalı olduğundan değişiklik
 
 msgid "The reset was sent, but the device did not confirm it. Some devices ignore this command, others restart without confirming it, so check the device."
 msgstr "Sıfırlama gönderildi, ancak cihaz bunu onaylamadı. Bazı cihazlar bu komutu yok sayar, bazıları da onaylamadan yeniden başlar, bu nedenle cihazı kontrol edin."
+
+msgid "The restart was sent, but the device did not confirm it. Some devices ignore this command, others restart without confirming it, so check the device. If it did not restart, use “{button}”."
+msgstr "Yeniden başlatma gönderildi, ancak cihaz bunu onaylamadı. Bazı cihazlar bu komutu yok sayar, bazıları da onaylamadan yeniden başlar, bu nedenle cihazı kontrol edin. Cihaz yeniden başlamadıysa “{button}” düğmesini kullanın."
 
 msgid "The device refused the reset (error code {code})."
 msgstr "Cihaz sıfırlamayı reddetti (hata kodu {code})."

@@ -256,8 +256,41 @@ msgstr "En enhet kan ikke erstatte seg selv. Velg en annen enhet."
 msgid "Nothing was changed: {reason}"
 msgstr "Ingenting ble endret: {reason}"
 
-msgid "Swap a device for another model (a template device already in the project), keeping its group-address links. Group objects are matched by number and size; unmatched ones are reported. Parameters are not carried over."
-msgstr "Bytt ut en enhet med en annen modell (en malenhet som allerede finnes i prosjektet) og behold gruppeadressekoblingene. Gruppeobjekter tilordnes etter nummer og størrelse; de uten treff rapporteres. Parametre overføres ikke."
+msgid "Swap a device for a copy of another one in the project (the template). It takes over the room, trade, texts, status and addresses, and the links and settings of the group objects with the same number and size. Its parameters are those of the template. What it cannot take over is listed afterwards."
+msgstr "Bytt ut en enhet med en kopi av en annen i prosjektet (malen). Den overtar rom, funksjon, tekster, status og adresser, samt koblingene og innstillingene til gruppeobjekter med samme nummer og størrelse. Parametrene er malens. Det den ikke kan overta, vises etterpå."
+
+msgid "Not taken over:"
+msgstr "Ikke overtatt:"
+
+msgid "{object}: no matching group object"
+msgstr "{object}: ingen tilsvarende gruppeobjekt"
+
+msgid "{object}: some of its settings"
+msgstr "{object}: noen av innstillingene"
+
+msgid "Channel names"
+msgstr "Kanalnavn"
+
+msgid "Settings of the tunnels"
+msgstr "Innstillinger for tunnelene"
+
+msgid "Secure point-to-point links"
+msgstr "Sikre punkt-til-punkt-koblinger"
+
+msgid "Group object settings"
+msgstr "Innstillinger for gruppeobjekter"
+
+msgid "Plugin data {name}"
+msgstr "Plugindata {name}"
+
+msgid "Found DALI devices and their assignments"
+msgstr "DALI-enheter som ble funnet, og tildelingene deres"
+
+msgid "Not copied: {items}"
+msgstr "Ikke kopiert: {items}"
+
+msgid "Group object flags"
+msgstr "Flagg for gruppeobjekter"
 
 msgid "Device to Replace"
 msgstr "Enhet som skal erstattes"
@@ -997,6 +1030,19 @@ msgstr "Filtrer parametre…"
 msgid "Apply Changes to All Channels"
 msgstr "Bruk endringer på alle kanaler"
 
+msgid "Also changed in {count} other channel"
+msgid_plural "Also changed in {count} other channels"
+msgstr[0] "Også endret i {count} annen kanal"
+msgstr[1] "Også endret i {count} andre kanaler"
+
+msgid "Not changed in {count} channel: {channels}"
+msgid_plural "Not changed in {count} channels: {channels}"
+msgstr[0] "Ikke endret i {count} kanal: {channels}"
+msgstr[1] "Ikke endret i {count} kanaler: {channels}"
+
+msgid "No matching parameter found in other channels"
+msgstr "Ingen tilsvarende parameter funnet i andre kanaler"
+
 msgid "Hardware"
 msgstr "Maskinvare"
 
@@ -1241,6 +1287,18 @@ msgstr "Automatisk"
 
 msgid "A secured group address can only be linked to devices that are commissioned securely."
 msgstr "En sikret gruppeadresse kan bare kobles til enheter som settes sikkert i drift."
+
+msgid "These secured group addresses will be removed from the device's tunnels:"
+msgstr "Disse sikrede gruppeadressene blir fjernet fra enhetens tunneler:"
+
+msgid "Deactivate Secure Tunneling"
+msgstr "Deaktiver sikker tunneling"
+
+msgid "Deactivate secure tunneling of {target}"
+msgstr "Deaktiver sikker tunneling for {target}"
+
+msgid "A secured group address can only be assigned to a secured tunnel of a device that is commissioned securely."
+msgstr "En sikret gruppeadresse kan bare tilordnes en sikret tunnel i en enhet som settes sikkert i drift."
 
 msgid "Not every device linked to this group address is commissioned securely, so it cannot be secured."
 msgstr "Ikke alle enheter som er koblet til denne gruppeadressen, settes sikkert i drift, så den kan ikke sikres."
@@ -2003,6 +2061,9 @@ msgstr "Angi sendende gruppeadresse"
 msgid "Set sending group address of {target} to {address}"
 msgstr "Angi sendende gruppeadresse for {target} til {address}"
 
+msgid "Change group addresses of the tunnels of {target}"
+msgstr "Endre gruppeadresser for tunnelene i {target}"
+
 msgid "The device's plug-in configuration decides on which address this object sends. Change it there, in Plugin Config."
 msgstr "Enhetens plugin-konfigurasjon bestemmer hvilken adresse dette objektet sender på. Endre det der, under Plugin-konfigurasjon."
 
@@ -2278,6 +2339,9 @@ msgstr "Oppføring"
 
 msgid "Store plugin data {name}"
 msgstr "Lagre plugindata {name}"
+
+msgid "Remove plugin data {name}"
+msgstr "Fjern plugindata {name}"
 
 msgid "Unknown"
 msgstr "Ukjent"
@@ -2798,8 +2862,8 @@ msgstr "Gruppen har for få ledige gruppeadresser til kopiene."
 msgid "This was copied in another project, or before this project was opened again. Copy it in this project to paste it."
 msgstr "Dette ble kopiert i et annet prosjekt, eller før dette prosjektet ble åpnet på nytt. Kopier det i dette prosjektet for å lime det inn."
 
-msgid "The configuration was copied in another project, or before this project was opened again: only its parameters can be pasted."
-msgstr "Konfigurasjonen ble kopiert i et annet prosjekt, eller før dette prosjektet ble åpnet på nytt: bare parametrene kan limes inn."
+msgid "The configuration was copied in another project, or before this project was opened again: its group address links cannot be pasted."
+msgstr "Konfigurasjonen ble kopiert i et annet prosjekt, eller før dette prosjektet ble åpnet på nytt: gruppeadressekoblingene kan ikke limes inn."
 
 msgid "The maximum number of group ranges has been reached."
 msgstr "Maksimalt antall gruppeområder er nådd."
@@ -3014,6 +3078,12 @@ msgstr "Kryptert"
 msgid "The device did not respond ({detail})."
 msgstr "Enheten svarte ikke ({detail})."
 
+msgid "The device at {address} refused the connection. Another program may be connected to it. Try again in a moment."
+msgstr "Enheten på adressen {address} avviste tilkoblingen. Et annet program kan være koblet til den. Prøv igjen om litt."
+
+msgid "A device already uses the address {address}, but it cannot be programmed ({detail}). Check which device it is."
+msgstr "En enhet bruker allerede adressen {address}, men den kan ikke programmeres ({detail}). Kontroller hvilken enhet det er."
+
 msgid "Check that the device is powered and can be reached from this interface (line, coupler)."
 msgstr "Kontroller at enheten har strøm og kan nås fra dette grensesnittet (linje, kobler)."
 
@@ -3022,6 +3092,12 @@ msgstr "For en ny enhet setter du nøyaktig én enhet i programmeringsmodus. Ell
 
 msgid "The download failed after it had begun to write the device, so the device may be partially loaded. Program it again to restore a working state. Cause: {cause}"
 msgstr "Nedlastingen mislyktes etter at den hadde begynt å skrive til enheten, så enheten kan være bare delvis lastet. Programmer den på nytt for å gjenopprette en fungerende tilstand. Årsak: {cause}"
+
+msgid "The unload failed after it had begun to write the device, so the device may be partially unloaded. Unload it again, or program it to use it. Cause: {cause}"
+msgstr "Avinstalleringen mislyktes etter at den hadde begynt å skrive til enheten, så enheten kan være bare delvis avinstallert. Avinstaller på nytt, eller programmer enheten for å bruke den. Årsak: {cause}"
+
+msgid "The unload was canceled after it had begun to write the device, so the device may be partially unloaded. Unload it again, or program it to use it."
+msgstr "Avinstalleringen ble avbrutt etter at den hadde begynt å skrive til enheten, så enheten kan være bare delvis avinstallert. Avinstaller på nytt, eller programmer enheten for å bruke den."
 
 msgid "Running"
 msgstr "Kjører"
@@ -5613,6 +5689,9 @@ msgstr "Prosjektfilen {path} er skrivebeskyttet, så endringer kan ikke lagres. 
 
 msgid "The reset was sent, but the device did not confirm it. Some devices ignore this command, others restart without confirming it, so check the device."
 msgstr "Tilbakestillingen ble sendt, men enheten bekreftet den ikke. Noen enheter ignorerer denne kommandoen, andre starter på nytt uten å bekrefte den, så kontroller enheten."
+
+msgid "The restart was sent, but the device did not confirm it. Some devices ignore this command, others restart without confirming it, so check the device. If it did not restart, use “{button}”."
+msgstr "Omstarten ble sendt, men enheten bekreftet den ikke. Noen enheter ignorerer denne kommandoen, andre starter på nytt uten å bekrefte den, så kontroller enheten. Hvis enheten ikke startet på nytt, bruk «{button}»."
 
 msgid "The device refused the reset (error code {code})."
 msgstr "Enheten avviste tilbakestillingen (feilkode {code})."

@@ -181,6 +181,15 @@ msgstr "Bramka jest połączona w trybie monitora magistrali. Do czasu zatrzyman
 msgid "Not possible while the bus monitor is running"
 msgstr "Niemożliwe, gdy działa monitor magistrali"
 
+msgid "Not possible while an operation uses the connection: {operation}"
+msgstr "Niemożliwe, gdy operacja korzysta z połączenia: {operation}"
+
+msgid "Operations on the bus are still running or waiting. If you disconnect now, a running download stops partway and can leave its device partially loaded, and waiting operations need a new connection."
+msgstr "Na magistrali nadal trwają lub oczekują operacje. Jeśli teraz się rozłączysz, trwające pobieranie zostanie przerwane w połowie i urządzenie może pozostać załadowane tylko częściowo, a oczekujące operacje będą potrzebować nowego połączenia."
+
+msgid "Disconnect Anyway"
+msgstr "Rozłącz mimo to"
+
 msgid "Stop Bus Monitor"
 msgstr "Zatrzymaj monitor magistrali"
 

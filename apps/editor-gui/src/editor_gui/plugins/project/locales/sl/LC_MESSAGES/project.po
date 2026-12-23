@@ -585,8 +585,41 @@ msgstr "Naprave ni mogoče zamenjati z njo samo. Izberite drugo napravo."
 msgid "Nothing was changed: {reason}"
 msgstr "Nič ni bilo spremenjeno: {reason}"
 
-msgid "Swap a device for another model (a template device already in the project), keeping its group-address links. Group objects are matched by number and size; unmatched ones are reported. Parameters are not carried over."
-msgstr "Napravo zamenjajte z drugim modelom (napravo predlogo, ki je že v projektu) in pri tem ohranite povezave s skupinskimi naslovi. Komunikacijski objekti se povežejo po številki in velikosti; o tistih, ki se ne ujemajo, prejmete poročilo. Parametri se ne prenesejo."
+msgid "Swap a device for a copy of another one in the project (the template). It takes over the room, trade, texts, status and addresses, and the links and settings of the group objects with the same number and size. Its parameters are those of the template. What it cannot take over is listed afterwards."
+msgstr "Zamenja napravo s kopijo druge naprave v projektu (predloge). Prevzame prostor, stroko, besedila, stanje in naslove ter povezave in nastavitve komunikacijskih objektov z enako številko in velikostjo. Parametri so iz predloge. Kar ni mogoče prevzeti, je nato navedeno na seznamu."
+
+msgid "Not taken over:"
+msgstr "Ni prevzeto:"
+
+msgid "{object}: no matching group object"
+msgstr "{object}: ni ustreznega komunikacijskega objekta"
+
+msgid "{object}: some of its settings"
+msgstr "{object}: del nastavitev"
+
+msgid "Channel names"
+msgstr "Imena kanalov"
+
+msgid "Settings of the tunnels"
+msgstr "Nastavitve tunelov"
+
+msgid "Secure point-to-point links"
+msgstr "Varne povezave od točke do točke"
+
+msgid "Group object settings"
+msgstr "Nastavitve komunikacijskih objektov"
+
+msgid "Plugin data {name}"
+msgstr "Podatki vtičnika {name}"
+
+msgid "Found DALI devices and their assignments"
+msgstr "Najdene naprave DALI in njihove dodelitve"
+
+msgid "Not copied: {items}"
+msgstr "Ni kopirano: {items}"
+
+msgid "Group object flags"
+msgstr "Zastavice komunikacijskih objektov"
 
 msgid "Device to Replace"
 msgstr "Naprava za zamenjavo"
@@ -788,6 +821,23 @@ msgstr "Želite izbrisati to mapo in vse skupinske naslove v njej? To je mogoče
 
 msgid "Apply Changes to All Channels"
 msgstr "Uporabi spremembe za vse kanale"
+
+msgid "Also changed in {count} other channel"
+msgid_plural "Also changed in {count} other channels"
+msgstr[0] "Spremenjeno tudi v {count} drugem kanalu"
+msgstr[1] "Spremenjeno tudi v {count} drugih kanalih"
+msgstr[2] "Spremenjeno tudi v {count} drugih kanalih"
+msgstr[3] "Spremenjeno tudi v {count} drugih kanalih"
+
+msgid "Not changed in {count} channel: {channels}"
+msgid_plural "Not changed in {count} channels: {channels}"
+msgstr[0] "Ni spremenjeno v {count} kanalu: {channels}"
+msgstr[1] "Ni spremenjeno v {count} kanalih: {channels}"
+msgstr[2] "Ni spremenjeno v {count} kanalih: {channels}"
+msgstr[3] "Ni spremenjeno v {count} kanalih: {channels}"
+
+msgid "No matching parameter found in other channels"
+msgstr "V drugih kanalih ni ustreznega parametra"
 
 msgid "S"
 msgstr "P"
@@ -1560,6 +1610,18 @@ msgstr "Izklopljeno"
 msgid "A secured group address can only be linked to devices that are commissioned securely."
 msgstr "Zaščiten skupinski naslov je mogoče povezati samo z napravami, ki so zagnane varno."
 
+msgid "These secured group addresses will be removed from the device's tunnels:"
+msgstr "Ti zaščiteni skupinski naslovi bodo odstranjeni iz tunelov naprave:"
+
+msgid "Deactivate Secure Tunneling"
+msgstr "Izklop varnega tuneliranja"
+
+msgid "Deactivate secure tunneling of {target}"
+msgstr "Izklop varnega tuneliranja: {target}"
+
+msgid "A secured group address can only be assigned to a secured tunnel of a device that is commissioned securely."
+msgstr "Zaščiten skupinski naslov je mogoče dodeliti samo zaščitenemu tunelu naprave, ki je zagnana varno."
+
 msgid "Not every device linked to this group address is commissioned securely, so it cannot be secured."
 msgstr "Vse naprave, povezane s tem skupinskim naslovom, niso zagnane varno, zato ga ni mogoče zaščititi."
 
@@ -2042,6 +2104,9 @@ msgstr "Nastavitev skupinskega naslova za pošiljanje"
 msgid "Set sending group address of {target} to {address}"
 msgstr "Nastavitev skupinskega naslova za pošiljanje: {target} → {address}"
 
+msgid "Change group addresses of the tunnels of {target}"
+msgstr "Sprememba skupinskih naslovov tunelov: {target}"
+
 msgid "The device's plug-in configuration decides on which address this object sends. Change it there, in Plugin Config."
 msgstr "Konfiguracija vtičnika naprave določa, na kateri naslov pošilja ta objekt. Spremenite to tam, v razdelku Konfiguracija vtičnika."
 
@@ -2305,6 +2370,9 @@ msgstr "Vnos"
 
 msgid "Store plugin data {name}"
 msgstr "Shranjevanje podatkov vtičnika {name}"
+
+msgid "Remove plugin data {name}"
+msgstr "Odstranjevanje podatkov vtičnika {name}"
 
 msgid "Unknown"
 msgstr "Neznano"
@@ -2825,8 +2893,8 @@ msgstr "Skupina nima dovolj prostih skupinskih naslovov za kopije."
 msgid "This was copied in another project, or before this project was opened again. Copy it in this project to paste it."
 msgstr "To je bilo kopirano v drugem projektu ali pred ponovnim odprtjem tega projekta. Če želite to prilepiti, kopirajte v tem projektu."
 
-msgid "The configuration was copied in another project, or before this project was opened again: only its parameters can be pasted."
-msgstr "Konfiguracija je bila kopirana v drugem projektu ali pred ponovnim odprtjem tega projekta: prilepiti je mogoče samo njene parametre."
+msgid "The configuration was copied in another project, or before this project was opened again: its group address links cannot be pasted."
+msgstr "Konfiguracija je bila kopirana v drugem projektu ali pred ponovnim odprtjem tega projekta: njenih povezav skupinskih naslovov ni mogoče prilepiti."
 
 msgid "The maximum number of group ranges has been reached."
 msgstr "Doseženo je največje število obsegov skupin."
@@ -3041,6 +3109,12 @@ msgstr "Šifrirano"
 msgid "The device did not respond ({detail})."
 msgstr "Naprava se ni odzvala ({detail})."
 
+msgid "The device at {address} refused the connection. Another program may be connected to it. Try again in a moment."
+msgstr "Naprava na naslovu {address} je zavrnila povezavo. Morda je z njo povezan drug program. Poskusite znova čez trenutek."
+
+msgid "A device already uses the address {address}, but it cannot be programmed ({detail}). Check which device it is."
+msgstr "Naslov {address} že uporablja naprava, ki je ni mogoče programirati ({detail}). Preverite, katera naprava je to."
+
 msgid "Check that the device is powered and can be reached from this interface (line, coupler)."
 msgstr "Preverite, ali je naprava napajana in dosegljiva iz tega vmesnika (linija, spojnik)."
 
@@ -3049,6 +3123,12 @@ msgstr "Pri novi napravi preklopite v način programiranja natanko eno napravo. 
 
 msgid "The download failed after it had begun to write the device, so the device may be partially loaded. Program it again to restore a working state. Cause: {cause}"
 msgstr "Prenos ni uspel, potem ko je že začel pisati v napravo, zato je naprava morda naložena le delno. Znova jo programirajte, da obnovite delujoče stanje. Vzrok: {cause}"
+
+msgid "The unload failed after it had begun to write the device, so the device may be partially unloaded. Unload it again, or program it to use it. Cause: {cause}"
+msgstr "Praznjenje ni uspelo, potem ko je že začelo pisati v napravo, zato je naprava morda izpraznjena le delno. Izpraznite jo znova ali jo programirajte, če jo želite uporabljati. Vzrok: {cause}"
+
+msgid "The unload was canceled after it had begun to write the device, so the device may be partially unloaded. Unload it again, or program it to use it."
+msgstr "Praznjenje je bilo preklicano, potem ko je že začelo pisati v napravo, zato je naprava morda izpraznjena le delno. Izpraznite jo znova ali jo programirajte, če jo želite uporabljati."
 
 msgid "Running"
 msgstr "Izvajanje"
@@ -5752,6 +5832,9 @@ msgstr "Projektna datoteka {path} je zaščitena pred pisanjem, zato sprememb ni
 
 msgid "The reset was sent, but the device did not confirm it. Some devices ignore this command, others restart without confirming it, so check the device."
 msgstr "Ponastavitev je bila poslana, vendar je naprava ni potrdila. Nekatere naprave ta ukaz prezrejo, druge se znova zaženejo brez potrditve, zato preverite napravo."
+
+msgid "The restart was sent, but the device did not confirm it. Some devices ignore this command, others restart without confirming it, so check the device. If it did not restart, use “{button}”."
+msgstr "Ponovni zagon je bil poslan, vendar ga naprava ni potrdila. Nekatere naprave ta ukaz prezrejo, druge se znova zaženejo brez potrditve, zato preverite napravo. Če se naprava ni znova zagnala, uporabite »{button}«."
 
 msgid "The device refused the reset (error code {code})."
 msgstr "Naprava je zavrnila ponastavitev (koda napake {code})."

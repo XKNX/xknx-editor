@@ -181,6 +181,15 @@ msgstr "Ağ geçidi bus izleme modunda bağlı. Bus izleme durdurulana kadar hi�
 msgid "Not possible while the bus monitor is running"
 msgstr "Bus izleme çalışırken mümkün değil"
 
+msgid "Not possible while an operation uses the connection: {operation}"
+msgstr "Bir işlem bağlantıyı kullanırken mümkün değil: {operation}"
+
+msgid "Operations on the bus are still running or waiting. If you disconnect now, a running download stops partway and can leave its device partially loaded, and waiting operations need a new connection."
+msgstr "Bus üzerinde hâlâ çalışan veya bekleyen işlemler var. Bağlantıyı şimdi keserseniz süren indirme yarıda kesilir ve cihaz yalnızca kısmen yüklenmiş kalabilir; bekleyen işlemler için ise yeni bir bağlantı gerekir."
+
+msgid "Disconnect Anyway"
+msgstr "Bağlantıyı yine de kes"
+
 msgid "Stop Bus Monitor"
 msgstr "Bus İzlemeyi Durdur"
 

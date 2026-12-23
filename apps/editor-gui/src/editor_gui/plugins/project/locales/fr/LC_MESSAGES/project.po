@@ -256,8 +256,41 @@ msgstr "Un appareil ne peut pas se remplacer lui-même. Sélectionnez un autre a
 msgid "Nothing was changed: {reason}"
 msgstr "Rien n'a été modifié : {reason}"
 
-msgid "Swap a device for another model (a template device already in the project), keeping its group-address links. Group objects are matched by number and size; unmatched ones are reported. Parameters are not carried over."
-msgstr "Remplace un participant par un autre modèle (un participant modèle déjà présent dans le projet) en conservant ses liaisons aux adresses de groupe. Les objets de groupe sont associés par numéro et taille ; ceux sans correspondance sont signalés. Les paramètres ne sont pas repris."
+msgid "Swap a device for a copy of another one in the project (the template). It takes over the room, trade, texts, status and addresses, and the links and settings of the group objects with the same number and size. Its parameters are those of the template. What it cannot take over is listed afterwards."
+msgstr "Remplacer un appareil par une copie d'un autre appareil du projet (le modèle). Il reprend la pièce, le métier, les textes, l'état et les adresses, ainsi que les liaisons et les réglages des objets de groupe de même numéro et de même taille. Ses paramètres sont ceux du modèle. Ce qui ne peut pas être repris est indiqué ensuite."
+
+msgid "Not taken over:"
+msgstr "Non repris :"
+
+msgid "{object}: no matching group object"
+msgstr "{object} : aucun objet de groupe correspondant"
+
+msgid "{object}: some of its settings"
+msgstr "{object} : une partie des réglages"
+
+msgid "Channel names"
+msgstr "Noms des canaux"
+
+msgid "Settings of the tunnels"
+msgstr "Réglages des tunnels"
+
+msgid "Secure point-to-point links"
+msgstr "Liaisons point à point sécurisées"
+
+msgid "Group object settings"
+msgstr "Réglages des objets de groupe"
+
+msgid "Plugin data {name}"
+msgstr "Données du plugin {name}"
+
+msgid "Found DALI devices and their assignments"
+msgstr "Appareils DALI trouvés et leurs affectations"
+
+msgid "Not copied: {items}"
+msgstr "Non copié : {items}"
+
+msgid "Group object flags"
+msgstr "Indicateurs des objets de groupe"
 
 msgid "Device to Replace"
 msgstr "Participant à remplacer"
@@ -997,6 +1030,21 @@ msgstr "Filtrer les paramètres…"
 msgid "Apply Changes to All Channels"
 msgstr "Appliquer les modifications à tous les canaux"
 
+msgid "Also changed in {count} other channel"
+msgid_plural "Also changed in {count} other channels"
+msgstr[0] "Également modifié dans {count} autre canal"
+msgstr[1] "Également modifié dans {count} d'autres canaux"
+msgstr[2] "Également modifié dans {count} autres canaux"
+
+msgid "Not changed in {count} channel: {channels}"
+msgid_plural "Not changed in {count} channels: {channels}"
+msgstr[0] "Non modifié dans {count} canal : {channels}"
+msgstr[1] "Non modifié dans {count} de canaux : {channels}"
+msgstr[2] "Non modifié dans {count} canaux : {channels}"
+
+msgid "No matching parameter found in other channels"
+msgstr "Aucun paramètre correspondant trouvé dans les autres canaux"
+
 msgid "Hardware"
 msgstr "Matériel"
 
@@ -1241,6 +1289,18 @@ msgstr "Automatique"
 
 msgid "A secured group address can only be linked to devices that are commissioned securely."
 msgstr "Une adresse de groupe sécurisée ne peut être liée qu'à des participants mis en service de manière sécurisée."
+
+msgid "These secured group addresses will be removed from the device's tunnels:"
+msgstr "Ces adresses de groupe sécurisées seront retirées des tunnels du participant :"
+
+msgid "Deactivate Secure Tunneling"
+msgstr "Désactiver le tunnel sécurisé"
+
+msgid "Deactivate secure tunneling of {target}"
+msgstr "Désactiver le tunnel sécurisé de {target}"
+
+msgid "A secured group address can only be assigned to a secured tunnel of a device that is commissioned securely."
+msgstr "Une adresse de groupe sécurisée ne peut être affectée qu'à un tunnel sécurisé d'un participant mis en service de manière sécurisée."
 
 msgid "Not every device linked to this group address is commissioned securely, so it cannot be secured."
 msgstr "Tous les participants liés à cette adresse de groupe ne sont pas mis en service de manière sécurisée ; elle ne peut donc pas être sécurisée."
@@ -2003,6 +2063,9 @@ msgstr "Définir l'adresse de groupe d'émission"
 msgid "Set sending group address of {target} to {address}"
 msgstr "Définir l'adresse de groupe d'émission de {target} sur {address}"
 
+msgid "Change group addresses of the tunnels of {target}"
+msgstr "Modifier les adresses de groupe des tunnels de {target}"
+
 msgid "The device's plug-in configuration decides on which address this object sends. Change it there, in Plugin Config."
 msgstr "La configuration du plugin de l'appareil détermine l'adresse sur laquelle cet objet émet. Modifiez-la à cet endroit, dans Configuration du plugin."
 
@@ -2278,6 +2341,9 @@ msgstr "Entrée"
 
 msgid "Store plugin data {name}"
 msgstr "Enregistrer les données du plugin {name}"
+
+msgid "Remove plugin data {name}"
+msgstr "Supprimer les données du plugin {name}"
 
 msgid "Unknown"
 msgstr "Inconnu"
@@ -2798,8 +2864,8 @@ msgstr "Le groupe n'a pas assez d'adresses de groupe libres pour les copies."
 msgid "This was copied in another project, or before this project was opened again. Copy it in this project to paste it."
 msgstr "Cet élément a été copié dans un autre projet ou avant la réouverture de ce projet. Copiez-le dans ce projet pour le coller."
 
-msgid "The configuration was copied in another project, or before this project was opened again: only its parameters can be pasted."
-msgstr "La configuration a été copiée dans un autre projet ou avant la réouverture de ce projet : seuls ses paramètres peuvent être collés."
+msgid "The configuration was copied in another project, or before this project was opened again: its group address links cannot be pasted."
+msgstr "La configuration a été copiée dans un autre projet ou avant la réouverture de ce projet : ses liaisons aux adresses de groupe ne peuvent pas être collées."
 
 msgid "The maximum number of group ranges has been reached."
 msgstr "Le nombre maximal de plages de groupes est atteint."
@@ -3014,6 +3080,12 @@ msgstr "Chiffré"
 msgid "The device did not respond ({detail})."
 msgstr "L'appareil n'a pas répondu ({detail})."
 
+msgid "The device at {address} refused the connection. Another program may be connected to it. Try again in a moment."
+msgstr "L'appareil à l'adresse {address} a refusé la connexion. Un autre programme y est peut-être connecté. Réessayez dans un instant."
+
+msgid "A device already uses the address {address}, but it cannot be programmed ({detail}). Check which device it is."
+msgstr "Un appareil utilise déjà l'adresse {address}, mais il ne peut pas être programmé ({detail}). Vérifiez de quel appareil il s'agit."
+
 msgid "Check that the device is powered and can be reached from this interface (line, coupler)."
 msgstr "Vérifiez que l'appareil est alimenté et joignable depuis cette interface (ligne, coupleur)."
 
@@ -3022,6 +3094,12 @@ msgstr "Pour un nouvel appareil, mettez exactement un appareil en mode de progra
 
 msgid "The download failed after it had begun to write the device, so the device may be partially loaded. Program it again to restore a working state. Cause: {cause}"
 msgstr "Le téléchargement a échoué après avoir commencé à écrire dans l'appareil ; l'appareil peut donc n'être chargé que partiellement. Programmez-le à nouveau pour rétablir un état fonctionnel. Cause : {cause}"
+
+msgid "The unload failed after it had begun to write the device, so the device may be partially unloaded. Unload it again, or program it to use it. Cause: {cause}"
+msgstr "Le déchargement a échoué après avoir commencé à écrire dans l'appareil ; l'appareil peut donc n'être déchargé que partiellement. Déchargez-le à nouveau ou programmez-le pour l'utiliser. Cause : {cause}"
+
+msgid "The unload was canceled after it had begun to write the device, so the device may be partially unloaded. Unload it again, or program it to use it."
+msgstr "Le déchargement a été annulé après avoir commencé à écrire dans l'appareil ; l'appareil peut donc n'être déchargé que partiellement. Déchargez-le à nouveau ou programmez-le pour l'utiliser."
 
 msgid "Running"
 msgstr "En cours"
@@ -5676,6 +5754,9 @@ msgstr "Le fichier de projet {path} est protégé en écriture : les modificatio
 
 msgid "The reset was sent, but the device did not confirm it. Some devices ignore this command, others restart without confirming it, so check the device."
 msgstr "La réinitialisation a été envoyée, mais l'appareil ne l'a pas confirmée. Certains appareils ignorent cette commande, d'autres redémarrent sans la confirmer ; vérifiez donc l'appareil."
+
+msgid "The restart was sent, but the device did not confirm it. Some devices ignore this command, others restart without confirming it, so check the device. If it did not restart, use “{button}”."
+msgstr "Le redémarrage a été envoyé, mais l'appareil ne l'a pas confirmé. Certains appareils ignorent cette commande, d'autres redémarrent sans la confirmer ; vérifiez donc l'appareil. Si l'appareil n'a pas redémarré, utilisez « {button} »."
 
 msgid "The device refused the reset (error code {code})."
 msgstr "L'appareil a refusé la réinitialisation (code d'erreur {code})."

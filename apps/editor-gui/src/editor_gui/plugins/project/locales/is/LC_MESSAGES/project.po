@@ -584,8 +584,41 @@ msgstr "Ekki er hægt að skipta tæki út fyrir sjálft sig. Veldu annað tæki
 msgid "Nothing was changed: {reason}"
 msgstr "Engu var breytt: {reason}"
 
-msgid "Swap a device for another model (a template device already in the project), keeping its group-address links. Group objects are matched by number and size; unmatched ones are reported. Parameters are not carried over."
-msgstr "Skipta tæki út fyrir aðra gerð (sniðmátstæki sem er þegar í verkefninu) og halda tengingum þess við hópvistföng. Samskiptahlutir eru paraðir eftir númeri og stærð; tilkynnt er um þá sem ekki parast. Færibreytur eru ekki fluttar yfir."
+msgid "Swap a device for a copy of another one in the project (the template). It takes over the room, trade, texts, status and addresses, and the links and settings of the group objects with the same number and size. Its parameters are those of the template. What it cannot take over is listed afterwards."
+msgstr "Skipta út tæki fyrir afrit af öðru tæki í verkefninu (sniðmátinu). Það tekur við herbergi, iðngrein, textum, stöðu og vistföngum ásamt tengingum og stillingum samskiptahluta með sama númer og stærð. Færibreyturnar eru úr sniðmátinu. Það sem ekki er hægt að flytja er talið upp á eftir."
+
+msgid "Not taken over:"
+msgstr "Ekki flutt:"
+
+msgid "{object}: no matching group object"
+msgstr "{object}: enginn samsvarandi samskiptahlutur"
+
+msgid "{object}: some of its settings"
+msgstr "{object}: hluti stillinganna"
+
+msgid "Channel names"
+msgstr "Heiti rása"
+
+msgid "Settings of the tunnels"
+msgstr "Stillingar ganganna"
+
+msgid "Secure point-to-point links"
+msgstr "Öruggar tengingar milli tveggja tækja"
+
+msgid "Group object settings"
+msgstr "Stillingar samskiptahluta"
+
+msgid "Plugin data {name}"
+msgstr "Gögn viðbótar {name}"
+
+msgid "Found DALI devices and their assignments"
+msgstr "DALI-tæki sem fundust og úthlutanir þeirra"
+
+msgid "Not copied: {items}"
+msgstr "Ekki afritað: {items}"
+
+msgid "Group object flags"
+msgstr "Flögg samskiptahluta"
 
 msgid "Device to Replace"
 msgstr "Tæki sem á að skipta út"
@@ -787,6 +820,19 @@ msgstr "Eyða þessari möppu og öllum hópvistföngum í henni? Hægt er að a
 
 msgid "Apply Changes to All Channels"
 msgstr "Nota breytingar á allar rásir"
+
+msgid "Also changed in {count} other channel"
+msgid_plural "Also changed in {count} other channels"
+msgstr[0] "Einnig breytt í {count} annarri rás"
+msgstr[1] "Einnig breytt í {count} öðrum rásum"
+
+msgid "Not changed in {count} channel: {channels}"
+msgid_plural "Not changed in {count} channels: {channels}"
+msgstr[0] "Ekki breytt í {count} rás: {channels}"
+msgstr[1] "Ekki breytt í {count} rásum: {channels}"
+
+msgid "No matching parameter found in other channels"
+msgstr "Engin samsvarandi færibreyta fannst í öðrum rásum"
 
 msgid "S"
 msgstr "S"
@@ -1559,6 +1605,18 @@ msgstr "Óvirkt"
 msgid "A secured group address can only be linked to devices that are commissioned securely."
 msgstr "Aðeins er hægt að tengja öruggt hópvistfang við tæki sem eru gangsett á öruggan hátt."
 
+msgid "These secured group addresses will be removed from the device's tunnels:"
+msgstr "Þessi öruggu hópvistföng verða fjarlægð af göngum tækisins:"
+
+msgid "Deactivate Secure Tunneling"
+msgstr "Gera öruggt smug óvirkt"
+
+msgid "Deactivate secure tunneling of {target}"
+msgstr "Gera öruggt smug óvirkt: {target}"
+
+msgid "A secured group address can only be assigned to a secured tunnel of a device that is commissioned securely."
+msgstr "Aðeins er hægt að úthluta öruggu hópvistfangi á örugg göng tækis sem er gangsett á öruggan hátt."
+
 msgid "Not every device linked to this group address is commissioned securely, so it cannot be secured."
 msgstr "Ekki eru öll tæki sem tengd eru þessu hópvistfangi gangsett á öruggan hátt, svo ekki er hægt að gera það öruggt."
 
@@ -2041,6 +2099,9 @@ msgstr "Setja sendandi hópvistfang"
 msgid "Set sending group address of {target} to {address}"
 msgstr "Setja sendandi hópvistfang: {target} → {address}"
 
+msgid "Change group addresses of the tunnels of {target}"
+msgstr "Breyta hópvistföngum ganga: {target}"
+
 msgid "The device's plug-in configuration decides on which address this object sends. Change it there, in Plugin Config."
 msgstr "Stillingar viðbótar tækisins ráða á hvaða vistfang þessi hlutur sendir. Breyttu því þar, undir Stillingar viðbótar."
 
@@ -2304,6 +2365,9 @@ msgstr "Færsla"
 
 msgid "Store plugin data {name}"
 msgstr "Vista gögn viðbótar {name}"
+
+msgid "Remove plugin data {name}"
+msgstr "Fjarlægja gögn viðbótar {name}"
 
 msgid "Unknown"
 msgstr "Óþekkt"
@@ -2824,8 +2888,8 @@ msgstr "Hópurinn hefur of fá laus hópvistföng fyrir afritin."
 msgid "This was copied in another project, or before this project was opened again. Copy it in this project to paste it."
 msgstr "Þetta var afritað í öðru verkefni eða áður en þetta verkefni var opnað aftur. Afritaðu það í þessu verkefni til að líma það."
 
-msgid "The configuration was copied in another project, or before this project was opened again: only its parameters can be pasted."
-msgstr "Stillingarnar voru afritaðar í öðru verkefni eða áður en þetta verkefni var opnað aftur: aðeins er hægt að líma færibreytur þeirra."
+msgid "The configuration was copied in another project, or before this project was opened again: its group address links cannot be pasted."
+msgstr "Stillingarnar voru afritaðar í öðru verkefni eða áður en þetta verkefni var opnað aftur: ekki er hægt að líma tengingar þeirra við hópvistföng."
 
 msgid "The maximum number of group ranges has been reached."
 msgstr "Hámarksfjölda hópasviða hefur verið náð."
@@ -3040,6 +3104,12 @@ msgstr "Dulritað"
 msgid "The device did not respond ({detail})."
 msgstr "Tækið svaraði ekki ({detail})."
 
+msgid "The device at {address} refused the connection. Another program may be connected to it. Try again in a moment."
+msgstr "Tækið á vistfanginu {address} hafnaði tengingunni. Annað forrit gæti verið tengt við það. Reyndu aftur eftir smástund."
+
+msgid "A device already uses the address {address}, but it cannot be programmed ({detail}). Check which device it is."
+msgstr "Tæki notar nú þegar vistfangið {address} en ekki er hægt að forrita það ({detail}). Athugaðu hvaða tæki þetta er."
+
 msgid "Check that the device is powered and can be reached from this interface (line, coupler)."
 msgstr "Athugaðu hvort tækið fái straum og náist frá þessu skili (lína, tengir)."
 
@@ -3048,6 +3118,12 @@ msgstr "Fyrir nýtt tæki skaltu setja nákvæmlega eitt tæki í forritunarham.
 
 msgid "The download failed after it had begun to write the device, so the device may be partially loaded. Program it again to restore a working state. Cause: {cause}"
 msgstr "Niðurhalið mistókst eftir að það var byrjað að skrifa í tækið, svo tækið gæti verið aðeins hlaðið að hluta. Forritaðu það aftur til að koma því í virkt ástand. Orsök: {cause}"
+
+msgid "The unload failed after it had begun to write the device, so the device may be partially unloaded. Unload it again, or program it to use it. Cause: {cause}"
+msgstr "Afhleðslan mistókst eftir að hún var byrjuð að skrifa í tækið, svo tækið gæti verið aðeins afhlaðið að hluta. Afhlaðið það aftur eða forritið það til að nota það. Orsök: {cause}"
+
+msgid "The unload was canceled after it had begun to write the device, so the device may be partially unloaded. Unload it again, or program it to use it."
+msgstr "Hætt var við afhleðsluna eftir að hún var byrjuð að skrifa í tækið, svo tækið gæti verið aðeins afhlaðið að hluta. Afhlaðið það aftur eða forritið það til að nota það."
 
 msgid "Running"
 msgstr "Í gangi"
@@ -5639,6 +5715,9 @@ msgstr "Verkefnisskráin {path} er ritvarin og því er ekki hægt að vista bre
 
 msgid "The reset was sent, but the device did not confirm it. Some devices ignore this command, others restart without confirming it, so check the device."
 msgstr "Endurstillingin var send en tækið staðfesti hana ekki. Sum tæki hunsa þessa skipun, önnur endurræsa sig án þess að staðfesta hana. Athugaðu því tækið."
+
+msgid "The restart was sent, but the device did not confirm it. Some devices ignore this command, others restart without confirming it, so check the device. If it did not restart, use “{button}”."
+msgstr "Endurræsingin var send en tækið staðfesti hana ekki. Sum tæki hunsa þessa skipun, önnur endurræsa sig án þess að staðfesta hana. Athugaðu því tækið. Ef tækið endurræsti sig ekki skaltu nota „{button}“."
 
 msgid "The device refused the reset (error code {code})."
 msgstr "Tækið hafnaði endurstillingunni (villukóði {code})."

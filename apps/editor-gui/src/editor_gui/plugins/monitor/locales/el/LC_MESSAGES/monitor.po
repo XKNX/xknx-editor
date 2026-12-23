@@ -147,6 +147,9 @@ msgstr "Κλείσιμο της σύνδεσης παρακολούθησης bu
 msgid "Bus monitor mode: the normal connection is closed. Nothing can be sent or downloaded until the bus monitor is stopped."
 msgstr "Λειτουργία παρακολούθησης bus: η κανονική σύνδεση είναι κλειστή. Δεν είναι δυνατή η αποστολή ή η φόρτιση μέχρι να σταματήσει η παρακολούθηση bus."
 
+msgid "The bus monitor closes the normal connection, so it can't start while an operation uses it: {operation}"
+msgstr "Η παρακολούθηση bus κλείνει την κανονική σύνδεση, γι' αυτό δεν μπορεί να ξεκινήσει όσο τη χρησιμοποιεί μια εργασία: {operation}"
+
 msgid "Start Bus Monitor"
 msgstr "Έναρξη Παρακολούθησης Bus"
 

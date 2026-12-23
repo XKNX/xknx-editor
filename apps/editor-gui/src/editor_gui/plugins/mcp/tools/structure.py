@@ -23,6 +23,7 @@ from editor_gui.plugins.project.paste import (
     TargetKind,
     paste_error_text,
 )
+from editor_gui.plugins.project.service_mixins.plugin_copy import OnLost
 from editor_gui.plugins.project.service_mixins.security import SecurityTablesFull
 from editor_gui.plugins.project.space_text import default_function_name
 from editor_gui.plugins.project.strings import S as PROJECT_S
@@ -97,6 +98,18 @@ def _functions(project: ProjectService) -> dict[int, Any]:
     return found
 
 
+def _lost() -> tuple[list[dict[str, str]], OnLost]:
+    """A list of the plug-in data copies do not get, and what fills it."""
+    lost: list[dict[str, str]] = []
+
+    def on_lost(device: str, what: str) -> None:
+        entry = {"device": device, "what": what}
+        if entry not in lost:
+            lost.append(entry)
+
+    return lost, on_lost
+
+
 def register(mcp: FastMCP, ctx: McpContext) -> None:
     tool = make_tool(mcp, ctx)
     project = ctx.api.project
@@ -130,28 +143,42 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         count: int = 1,
         include_parameters: bool = True,
         include_links: bool = False,
+        include_object_settings: bool = True,
     ) -> dict[str, Any]:
         """Add ``count`` copies (1-100) of a device, with the same product and application.
         A copy of a coupler gets x.y.0 on a line's main segment when that is free.
         Identify the device by ``node_id`` OR ``device_address`` (an individual address like
-        "1.0.30"); pass exactly one. ``include_parameters`` carries the parameter values over,
-        ``include_links`` the group address links. The copies go on the first TP line, or beside
-        the device when its hardware may not go there (e.g. an RF device), with the next free
-        individual addresses. Refused, with nothing changed, when a KNX Secure table of a device
-        would outgrow what its application allows (the error names the device). Undoable with
-        project_undo. Returns {node_ids} of the copies."""
+        "1.0.30"); pass exactly one. ``include_parameters`` carries the parameter values and the
+        data of configuration plug-ins (Plugin Config, DALI) over,
+        ``include_links`` the group address links, ``include_object_settings`` the flags,
+        priorities, datapoint types and texts set on the group objects (the flags and datapoint
+        types of a Carel gateway belong to its datapoints and come with
+        ``include_parameters``). A copy has the device's
+        description, comment, installation hints and completion status, and its name with
+        " (copy)"; it is in no building part and no trade (project_paste_special copies into
+        one). The copies go on the first TP line, or beside the device when its hardware may not
+        go there (e.g. an RF device), with the next free individual addresses. Refused, with
+        nothing changed, when a KNX Secure table of a device would outgrow what its application
+        allows (the error names the device). Undoable with project_undo (one step). Returns
+        {node_ids, not_copied}: node_ids of the copies, not_copied names the plug-in data they do not have, each with the ``device`` copied and
+        ``what``: e.g. the DALI devices found on the gateway's line, or data its plug-in does
+        not allow to copy. A copy without ``include_links`` has no group addresses in its
+        plug-in data either."""
         require_project(ctx)
         if not 1 <= count <= _MAX_COPIES:
             raise ToolError(f"count must be 1 to {_MAX_COPIES}")
 
         def _copy() -> dict[str, Any]:
             nid = require_device(project, node_id, device_address).node_id
+            lost, on_lost = _lost()
             try:
                 new_ids = project.clone_device(
                     nid,
                     count,
                     include_params=include_parameters,
                     include_links=include_links,
+                    include_objects=include_object_settings,
+                    on_lost=on_lost,
                 )
             except MediumError as error:
                 raise ToolError(str(error)) from error
@@ -159,7 +186,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 raise ToolError(
                     f"device {nid} cannot be copied (its application is not loaded)"
                 )
-            return {"node_ids": new_ids}
+            return {"node_ids": new_ids, "not_copied": lost}
 
         return ctx.run_locked(_copy)
 
@@ -171,15 +198,28 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         target_device_addresses: list[str] | None = None,
         include_parameters: bool = True,
         include_links: bool = True,
+        include_object_flags: bool = True,
     ) -> dict[str, Any]:
         """Copy a device's configuration onto other devices with the same application: its
-        parameter values (``include_parameters``) and group address links (``include_links``),
-        like Copy and Paste Configuration in the device tree. Identify the source by
-        ``source_node_id`` OR ``source_device_address`` (an individual address like "1.0.30"),
-        the targets by ``target_node_ids`` and/or ``target_device_addresses``. All targets are
-        one undo step; when one refuses it (e.g. a device being programmed), none is changed.
-        Returns {items, count}; each item has {node_id, ok, parameters_changed, links_mapped},
-        ok false for a target with another application."""
+        parameter values and the data of configuration plug-ins (``include_parameters``), group
+        address links (``include_links``) and the flags of its group objects
+        (``include_object_flags``; a flag the source leaves to the application is reset on the
+        target unless a plug-in configures the device), like Copy and Paste Configuration in the
+        device tree. The names, descriptions, priorities and datapoint types of the target's
+        group objects stay as they are, except those a plug-in's data gives them and the datapoint
+        types of a Carel gateway, whose datapoints become those of the source. Identify the
+        source by ``source_node_id`` OR ``source_device_address`` (an individual address like
+        "1.0.30"), the targets by ``target_node_ids`` and/or ``target_device_addresses``. All
+        targets are one undo step; when one refuses it (e.g. a device being programmed, or a KNX
+        Secure table of a device that would outgrow what its application allows), none is
+        changed. Returns {items, count}; each item has {node_id, ok, parameters_changed,
+        links_mapped, flags_refused, not_copied}, ok false for a target with another application;
+        flags_refused names the group objects that do not take all their flags (e.g. because a
+        plug-in decides on them), which does not keep the rest back; the plug-in data of the
+        source replaces that of the target (entries only the target has are removed, unless the
+        source has none at all), and not_copied names what the target did not get
+        ({device, what}): a DALI gateway that has such data keeps its own, which names the DALI
+        devices on its line, and so does an RCP panel without ``include_links``."""
         require_project(ctx)
         if not target_node_ids and not target_device_addresses:
             raise ToolError("pass at least one target node id or device address")
@@ -205,11 +245,16 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             results: list[dict[str, Any]] = []
             with project.one_undo_step(PROJECT_S.HISTORY_EV_PASTED_CONFIG, atomic=True):
                 for target in targets:
+                    refused: list[str] = []
+                    lost, on_lost = _lost()
                     ok, params, links = project.paste_device_config(
                         target,
                         clip,
                         include_params=include_parameters,
                         include_links=include_links,
+                        include_objects=include_object_flags,
+                        refused=refused,
+                        on_lost=on_lost,
                     )
                     results.append(
                         {
@@ -217,6 +262,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                             "ok": ok,
                             "parameters_changed": params,
                             "links_mapped": links,
+                            "flags_refused": refused,
+                            "not_copied": lost,
                         }
                     )
             return results
@@ -271,10 +318,14 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         highest used, "start_with" the first free from ``start_with`` on, "offset" at the
         source's own place plus ``offset``.
 
+        Device copies have the data of configuration plug-ins (Plugin Config, DALI) too, with
+        the group addresses the copy links.
+
         Refused, with nothing changed, when a KNX Secure table of a device would outgrow what its
         application allows (the error names the device).
 
-        Returns {created: ids of the copies, label: the history entry}."""
+        Returns {created: ids of the copies, label: the history entry, not_copied: the plug-in
+        data device copies do not have, as project_copy_device tells it}."""
         require_project(ctx)
         if not 1 <= copies <= _MAX_COPIES:
             raise ToolError(f"copies must be 1 to {_MAX_COPIES}")
@@ -304,9 +355,14 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             ]
             if not sources:
                 raise ToolError("pass ids, device_addresses or group_addresses")
+            lost, on_lost = _lost()
             try:
                 created = project.paste(
-                    kind, sources, PasteTarget(target_kind, target_id), options
+                    kind,
+                    sources,
+                    PasteTarget(target_kind, target_id),
+                    options,
+                    on_lost=on_lost,
                 )
             except PasteError as exc:
                 raise ToolError(paste_error_text(exc)) from exc
@@ -314,7 +370,11 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 raise ToolError(str(exc)) from exc
             except KeyError as exc:
                 raise ToolError(f"no such element: {exc}") from exc
-            return {"created": created, "label": project.history()[0].display_text}
+            return {
+                "created": created,
+                "label": project.history()[0].display_text,
+                "not_copied": lost,
+            }
 
         return ctx.run_locked(_paste)
 

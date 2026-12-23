@@ -130,6 +130,8 @@ class BusAction:
     ended: Callable[[], None] | None = field(default=None, repr=False)
     # ``text`` in English, for a bug report ("": as ``text``).
     english: str = ""
+    # The erase code of a master reset.
+    erase_code: int | None = None
 
 
 class OperationState(Enum):
@@ -795,6 +797,8 @@ def _outcome(
     if isinstance(error, PartialDownloadError) and (
         item.canceled_by_user or isinstance(error.__cause__, asyncio.CancelledError)
     ):
+        if error.unload:
+            return OperationState.CANCELED, S.UNLOAD_CANCELED_PARTIALLY_UNLOADED
         return OperationState.CANCELED, S.DOWNLOAD_CANCELED_PARTIALLY_LOADED
     if item.canceled_by_user and error is not None:
         # Stopped while it ran: whatever the interrupted exchange raised is the cancellation.

@@ -256,8 +256,41 @@ msgstr "Laitetta ei voi vaihtaa itseensä. Valitse toinen laite."
 msgid "Nothing was changed: {reason}"
 msgstr "Mitään ei muutettu: {reason}"
 
-msgid "Swap a device for another model (a template device already in the project), keeping its group-address links. Group objects are matched by number and size; unmatched ones are reported. Parameters are not carried over."
-msgstr "Vaihda laite toiseen malliin (projektissa jo olevaan mallilaitteeseen) säilyttäen sen ryhmäosoitelinkit. Ryhmäobjektit yhdistetään numeron ja koon mukaan; yhdistämättä jääneet raportoidaan. Parametreja ei siirretä."
+msgid "Swap a device for a copy of another one in the project (the template). It takes over the room, trade, texts, status and addresses, and the links and settings of the group objects with the same number and size. Its parameters are those of the template. What it cannot take over is listed afterwards."
+msgstr "Vaihda laite projektin toisen laitteen (mallin) kopioon. Se saa huoneen, toimialan, tekstit, tilan ja osoitteet sekä samannumeroisten ja samankokoisten ryhmäobjektien linkit ja asetukset. Parametrit ovat mallin. Se, mitä ei voida siirtää, luetellaan lopuksi."
+
+msgid "Not taken over:"
+msgstr "Ei siirretty:"
+
+msgid "{object}: no matching group object"
+msgstr "{object}: ei vastaavaa ryhmäobjektia"
+
+msgid "{object}: some of its settings"
+msgstr "{object}: osa asetuksista"
+
+msgid "Channel names"
+msgstr "Kanavien nimet"
+
+msgid "Settings of the tunnels"
+msgstr "Tunnelien asetukset"
+
+msgid "Secure point-to-point links"
+msgstr "Suojatut pisteestä pisteeseen -linkit"
+
+msgid "Group object settings"
+msgstr "Ryhmäobjektien asetukset"
+
+msgid "Plugin data {name}"
+msgstr "Plugin-tiedot {name}"
+
+msgid "Found DALI devices and their assignments"
+msgstr "Löydetyt DALI-laitteet ja niiden määritykset"
+
+msgid "Not copied: {items}"
+msgstr "Ei kopioitu: {items}"
+
+msgid "Group object flags"
+msgstr "Ryhmäobjektien merkit"
 
 msgid "Device to Replace"
 msgstr "Vaihdettava laite"
@@ -997,6 +1030,19 @@ msgstr "Suodata parametreja…"
 msgid "Apply Changes to All Channels"
 msgstr "Käytä muutoksia kaikkiin kanaviin"
 
+msgid "Also changed in {count} other channel"
+msgid_plural "Also changed in {count} other channels"
+msgstr[0] "Muutettu myös {count} muussa kanavassa"
+msgstr[1] "Muutettu myös {count} muussa kanavassa"
+
+msgid "Not changed in {count} channel: {channels}"
+msgid_plural "Not changed in {count} channels: {channels}"
+msgstr[0] "Ei muutettu {count} kanavassa: {channels}"
+msgstr[1] "Ei muutettu {count} kanavassa: {channels}"
+
+msgid "No matching parameter found in other channels"
+msgstr "Vastaavaa parametria ei löytynyt muista kanavista"
+
 msgid "Hardware"
 msgstr "Laitteisto"
 
@@ -1241,6 +1287,18 @@ msgstr "Automaattinen"
 
 msgid "A secured group address can only be linked to devices that are commissioned securely."
 msgstr "Suojatun ryhmäosoitteen voi linkittää vain laitteisiin, jotka otetaan käyttöön suojatusti."
+
+msgid "These secured group addresses will be removed from the device's tunnels:"
+msgstr "Nämä suojatut ryhmäosoitteet poistetaan laitteen tunneleista:"
+
+msgid "Deactivate Secure Tunneling"
+msgstr "Poista turvallinen tunnelointi käytöstä"
+
+msgid "Deactivate secure tunneling of {target}"
+msgstr "Poista turvallinen tunnelointi käytöstä: {target}"
+
+msgid "A secured group address can only be assigned to a secured tunnel of a device that is commissioned securely."
+msgstr "Suojatun ryhmäosoitteen voi määrittää vain suojatusti käyttöön otettavan laitteen suojatulle tunnelille."
 
 msgid "Not every device linked to this group address is commissioned securely, so it cannot be secured."
 msgstr "Kaikkia tähän ryhmäosoitteeseen linkitettyjä laitteita ei oteta käyttöön suojatusti, joten sitä ei voi suojata."
@@ -2003,6 +2061,9 @@ msgstr "Aseta lähettävä ryhmäosoite"
 msgid "Set sending group address of {target} to {address}"
 msgstr "Aseta lähettävä ryhmäosoite: {target} → {address}"
 
+msgid "Change group addresses of the tunnels of {target}"
+msgstr "Muuta tunnelien ryhmäosoitteita: {target}"
+
 msgid "The device's plug-in configuration decides on which address this object sends. Change it there, in Plugin Config."
 msgstr "Laitteen plugin-asetukset määräävät, mihin osoitteeseen tämä objekti lähettää. Muuta se siellä, kohdassa Plugin-asetukset."
 
@@ -2278,6 +2339,9 @@ msgstr "Merkintä"
 
 msgid "Store plugin data {name}"
 msgstr "Tallenna plugin-tiedot {name}"
+
+msgid "Remove plugin data {name}"
+msgstr "Poista plugin-tiedot {name}"
 
 msgid "Unknown"
 msgstr "Tuntematon"
@@ -2798,8 +2862,8 @@ msgstr "Ryhmässä on liian vähän vapaita ryhmäosoitteita kopioille."
 msgid "This was copied in another project, or before this project was opened again. Copy it in this project to paste it."
 msgstr "Tämä kopioitiin toisessa projektissa tai ennen kuin tämä projekti avattiin uudelleen. Kopioi se tässä projektissa, jos haluat liittää sen."
 
-msgid "The configuration was copied in another project, or before this project was opened again: only its parameters can be pasted."
-msgstr "Konfiguraatio kopioitiin toisessa projektissa tai ennen kuin tämä projekti avattiin uudelleen: vain sen parametrit voidaan liittää."
+msgid "The configuration was copied in another project, or before this project was opened again: its group address links cannot be pasted."
+msgstr "Konfiguraatio kopioitiin toisessa projektissa tai ennen kuin tämä projekti avattiin uudelleen: sen ryhmäosoitelinkkejä ei voida liittää."
 
 msgid "The maximum number of group ranges has been reached."
 msgstr "Ryhmäalueiden enimmäismäärä on saavutettu."
@@ -3014,6 +3078,12 @@ msgstr "Salattu"
 msgid "The device did not respond ({detail})."
 msgstr "Laite ei vastannut ({detail})."
 
+msgid "The device at {address} refused the connection. Another program may be connected to it. Try again in a moment."
+msgstr "Osoitteessa {address} oleva laite hylkäsi yhteyden. Toinen ohjelma saattaa olla yhteydessä siihen. Yritä hetken kuluttua uudelleen."
+
+msgid "A device already uses the address {address}, but it cannot be programmed ({detail}). Check which device it is."
+msgstr "Jokin laite käyttää jo osoitetta {address}, mutta sitä ei voi ohjelmoida ({detail}). Tarkista, mikä laite se on."
+
 msgid "Check that the device is powered and can be reached from this interface (line, coupler)."
 msgstr "Tarkista, että laitteessa on virta ja että siihen saadaan yhteys tästä rajapinnasta (linja, kytkin)."
 
@@ -3022,6 +3092,12 @@ msgstr "Aseta uutta laitetta varten täsmälleen yksi laite ohjelmointitilaan. M
 
 msgid "The download failed after it had begun to write the device, so the device may be partially loaded. Program it again to restore a working state. Cause: {cause}"
 msgstr "Lataus epäonnistui sen jälkeen, kun se oli alkanut kirjoittaa laitteeseen, joten laite voi olla vain osittain ladattu. Ohjelmoi se uudelleen toimivan tilan palauttamiseksi. Syy: {cause}"
+
+msgid "The unload failed after it had begun to write the device, so the device may be partially unloaded. Unload it again, or program it to use it. Cause: {cause}"
+msgstr "Purku epäonnistui sen jälkeen, kun se oli alkanut kirjoittaa laitteeseen, joten laite voi olla vain osittain purettu. Pura se uudelleen tai ohjelmoi se, jos haluat käyttää sitä. Syy: {cause}"
+
+msgid "The unload was canceled after it had begun to write the device, so the device may be partially unloaded. Unload it again, or program it to use it."
+msgstr "Purku peruttiin sen jälkeen, kun se oli alkanut kirjoittaa laitteeseen, joten laite voi olla vain osittain purettu. Pura se uudelleen tai ohjelmoi se, jos haluat käyttää sitä."
 
 msgid "Running"
 msgstr "Käynnissä"
@@ -5613,6 +5689,9 @@ msgstr "Projektitiedosto {path} on kirjoitussuojattu, joten muutoksia ei voi tal
 
 msgid "The reset was sent, but the device did not confirm it. Some devices ignore this command, others restart without confirming it, so check the device."
 msgstr "Nollaus lähetettiin, mutta laite ei vahvistanut sitä. Jotkin laitteet ohittavat tämän komennon, toiset käynnistyvät uudelleen vahvistamatta sitä, joten tarkista laite."
+
+msgid "The restart was sent, but the device did not confirm it. Some devices ignore this command, others restart without confirming it, so check the device. If it did not restart, use “{button}”."
+msgstr "Uudelleenkäynnistys lähetettiin, mutta laite ei vahvistanut sitä. Jotkin laitteet ohittavat tämän komennon, toiset käynnistyvät uudelleen vahvistamatta sitä, joten tarkista laite. Jos laite ei käynnistynyt uudelleen, käytä painiketta ”{button}”."
 
 msgid "The device refused the reset (error code {code})."
 msgstr "Laite hylkäsi nollauksen (virhekoodi {code})."

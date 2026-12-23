@@ -585,8 +585,41 @@ msgstr "Egy eszköz nem cserélhető le önmagára. Válasszon másik eszközt."
 msgid "Nothing was changed: {reason}"
 msgstr "Semmi sem változott: {reason}"
 
-msgid "Swap a device for another model (a template device already in the project), keeping its group-address links. Group objects are matched by number and size; unmatched ones are reported. Parameters are not carried over."
-msgstr "Egy készülék lecserélése másik típusra (egy, a projektben már meglévő mintakészülékre), a csoportcím-összekapcsolások megtartásával. A kommunikációs objektumok párosítása szám és méret szerint történik; a párosíthatatlanokról jelentés készül. A paraméterek nem kerülnek át."
+msgid "Swap a device for a copy of another one in the project (the template). It takes over the room, trade, texts, status and addresses, and the links and settings of the group objects with the same number and size. Its parameters are those of the template. What it cannot take over is listed afterwards."
+msgstr "Egy eszköz cseréje a projekt egy másik eszközének (a sablonnak) a másolatára. Átveszi a helyiséget, a szakágat, a szövegeket, az állapotot és a címeket, valamint az azonos számú és méretű kommunikációs objektumok összekapcsolásait és beállításait. A paraméterei a sablonéi. Amit nem tud átvenni, az utána megjelenik egy listában."
+
+msgid "Not taken over:"
+msgstr "Nem lett átvéve:"
+
+msgid "{object}: no matching group object"
+msgstr "{object}: nincs megfelelő kommunikációs objektum"
+
+msgid "{object}: some of its settings"
+msgstr "{object}: a beállítások egy része"
+
+msgid "Channel names"
+msgstr "Csatornanevek"
+
+msgid "Settings of the tunnels"
+msgstr "Az alagutak beállításai"
+
+msgid "Secure point-to-point links"
+msgstr "Biztonságos pont-pont kapcsolatok"
+
+msgid "Group object settings"
+msgstr "Kommunikációs objektumok beállításai"
+
+msgid "Plugin data {name}"
+msgstr "Beépülőmodul-adatok: {name}"
+
+msgid "Found DALI devices and their assignments"
+msgstr "A megtalált DALI-eszközök és hozzárendeléseik"
+
+msgid "Not copied: {items}"
+msgstr "Nem lett átmásolva: {items}"
+
+msgid "Group object flags"
+msgstr "Kommunikációs objektumok flagjei"
 
 msgid "Device to Replace"
 msgstr "Cserélendő készülék"
@@ -788,6 +821,19 @@ msgstr "Törli ezt a mappát és a benne lévő összes csoportcímet? Ez vissza
 
 msgid "Apply Changes to All Channels"
 msgstr "Módosítások alkalmazása az összes csatornára"
+
+msgid "Also changed in {count} other channel"
+msgid_plural "Also changed in {count} other channels"
+msgstr[0] "Módosítva még {count} csatornán"
+msgstr[1] "Módosítva még {count} csatornán"
+
+msgid "Not changed in {count} channel: {channels}"
+msgid_plural "Not changed in {count} channels: {channels}"
+msgstr[0] "Nem módosult {count} csatornán: {channels}"
+msgstr[1] "Nem módosult {count} csatornán: {channels}"
+
+msgid "No matching parameter found in other channels"
+msgstr "Más csatornán nem található megfelelő paraméter"
 
 msgid "S"
 msgstr "K"
@@ -1560,6 +1606,18 @@ msgstr "Kikapcsolva"
 msgid "A secured group address can only be linked to devices that are commissioned securely."
 msgstr "Biztonságos csoportcím csak biztonságosan üzembe helyezett készülékekkel kapcsolható össze."
 
+msgid "These secured group addresses will be removed from the device's tunnels:"
+msgstr "Ezek a biztonságos csoportcímek eltávolításra kerülnek a készülék tunneljeiből:"
+
+msgid "Deactivate Secure Tunneling"
+msgstr "Biztonságos tunneling kikapcsolása"
+
+msgid "Deactivate secure tunneling of {target}"
+msgstr "Biztonságos tunneling kikapcsolása: {target}"
+
+msgid "A secured group address can only be assigned to a secured tunnel of a device that is commissioned securely."
+msgstr "Biztonságos csoportcím csak biztonságosan üzembe helyezett készülék biztonságos tunneljéhez rendelhető hozzá."
+
 msgid "Not every device linked to this group address is commissioned securely, so it cannot be secured."
 msgstr "Nem minden, ehhez a csoportcímhez kapcsolt készülék van biztonságosan üzembe helyezve, ezért a csoportcím nem tehető biztonságossá."
 
@@ -2042,6 +2100,9 @@ msgstr "Küldő csoportcím beállítása"
 msgid "Set sending group address of {target} to {address}"
 msgstr "Küldő csoportcím beállítása: {target} → {address}"
 
+msgid "Change group addresses of the tunnels of {target}"
+msgstr "Tunnelek csoportcímeinek módosítása: {target}"
+
 msgid "The device's plug-in configuration decides on which address this object sends. Change it there, in Plugin Config."
 msgstr "Az eszköz beépülő moduljának konfigurációja határozza meg, hogy ez az objektum melyik címre küld. Módosítsa ott, a Beépülő modul konfigurációja alatt."
 
@@ -2305,6 +2366,9 @@ msgstr "Bejegyzés"
 
 msgid "Store plugin data {name}"
 msgstr "Beépülőmodul-adatok tárolása: {name}"
+
+msgid "Remove plugin data {name}"
+msgstr "Beépülőmodul-adatok eltávolítása: {name}"
 
 msgid "Unknown"
 msgstr "Ismeretlen"
@@ -2825,8 +2889,8 @@ msgstr "A csoportban túl kevés a szabad csoportcím a másolatokhoz."
 msgid "This was copied in another project, or before this project was opened again. Copy it in this project to paste it."
 msgstr "Ezt egy másik projektben másolták, vagy mielőtt ezt a projektet újra megnyitották. A beillesztéshez másolja ebben a projektben."
 
-msgid "The configuration was copied in another project, or before this project was opened again: only its parameters can be pasted."
-msgstr "A konfigurációt egy másik projektben másolták, vagy mielőtt ezt a projektet újra megnyitották: csak a paraméterei illeszthetők be."
+msgid "The configuration was copied in another project, or before this project was opened again: its group address links cannot be pasted."
+msgstr "A konfigurációt egy másik projektben másolták, vagy mielőtt ezt a projektet újra megnyitották: a csoportcím-összekapcsolásai nem illeszthetők be."
 
 msgid "The maximum number of group ranges has been reached."
 msgstr "Elérte a csoporttartományok maximális számát."
@@ -3041,6 +3105,12 @@ msgstr "Titkosítva"
 msgid "The device did not respond ({detail})."
 msgstr "A készülék nem válaszolt ({detail})."
 
+msgid "The device at {address} refused the connection. Another program may be connected to it. Try again in a moment."
+msgstr "A(z) {address} címen lévő készülék elutasította a kapcsolatot. Lehet, hogy egy másik program csatlakozik hozzá. Próbálja újra kis idő múlva."
+
+msgid "A device already uses the address {address}, but it cannot be programmed ({detail}). Check which device it is."
+msgstr "Egy készülék már használja a(z) {address} címet, de nem programozható ({detail}). Ellenőrizze, melyik készülék az."
+
 msgid "Check that the device is powered and can be reached from this interface (line, coupler)."
 msgstr "Ellenőrizze, hogy a készülék kap-e tápellátást, és elérhető-e erről az interfészről (vonal, csatoló)."
 
@@ -3049,6 +3119,12 @@ msgstr "Új készüléknél pontosan egy készüléket kapcsoljon programozási 
 
 msgid "The download failed after it had begun to write the device, so the device may be partially loaded. Program it again to restore a working state. Cause: {cause}"
 msgstr "A letöltés azután hiúsult meg, hogy már elkezdett írni a készülékbe, ezért a készülék csak részben lehet betöltve. Programozza újra a működőképes állapot helyreállításához. Ok: {cause}"
+
+msgid "The unload failed after it had begun to write the device, so the device may be partially unloaded. Unload it again, or program it to use it. Cause: {cause}"
+msgstr "A kiürítés azután hiúsult meg, hogy már elkezdett írni a készülékbe, ezért a készülék csak részben lehet kiürítve. Ürítse ki újra, vagy programozza be, ha használni szeretné. Ok: {cause}"
+
+msgid "The unload was canceled after it had begun to write the device, so the device may be partially unloaded. Unload it again, or program it to use it."
+msgstr "A kiürítést azután szakították meg, hogy már elkezdett írni a készülékbe, ezért a készülék csak részben lehet kiürítve. Ürítse ki újra, vagy programozza be, ha használni szeretné."
 
 msgid "Running"
 msgstr "Folyamatban"
@@ -5641,6 +5717,9 @@ msgstr "A(z) {path} projektfájl írásvédett, ezért a módosítások nem ment
 
 msgid "The reset was sent, but the device did not confirm it. Some devices ignore this command, others restart without confirming it, so check the device."
 msgstr "Az alaphelyzetbe állítás elküldve, de a készülék nem erősítette meg. Egyes készülékek figyelmen kívül hagyják ezt a parancsot, mások megerősítés nélkül indulnak újra, ezért ellenőrizze a készüléket."
+
+msgid "The restart was sent, but the device did not confirm it. Some devices ignore this command, others restart without confirming it, so check the device. If it did not restart, use “{button}”."
+msgstr "Az újraindítás elküldve, de a készülék nem erősítette meg. Egyes készülékek figyelmen kívül hagyják ezt a parancsot, mások megerősítés nélkül indulnak újra, ezért ellenőrizze a készüléket. Ha a készülék nem indult újra, használja a következőt: „{button}”."
 
 msgid "The device refused the reset (error code {code})."
 msgstr "A készülék elutasította az alaphelyzetbe állítást (hibakód: {code})."

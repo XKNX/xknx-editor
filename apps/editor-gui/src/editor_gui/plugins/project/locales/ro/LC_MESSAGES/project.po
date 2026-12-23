@@ -585,8 +585,41 @@ msgstr "Un dispozitiv nu poate fi înlocuit cu el însuși. Selectați alt dispo
 msgid "Nothing was changed: {reason}"
 msgstr "Nu s-a modificat nimic: {reason}"
 
-msgid "Swap a device for another model (a template device already in the project), keeping its group-address links. Group objects are matched by number and size; unmatched ones are reported. Parameters are not carried over."
-msgstr "Înlocuiți un dispozitiv cu alt model (un dispozitiv șablon aflat deja în proiect), păstrând legăturile lui cu adresele de grup. Obiectele de comunicare sunt asociate după număr și dimensiune; cele neasociate sunt raportate. Parametrii nu sunt preluați."
+msgid "Swap a device for a copy of another one in the project (the template). It takes over the room, trade, texts, status and addresses, and the links and settings of the group objects with the same number and size. Its parameters are those of the template. What it cannot take over is listed afterwards."
+msgstr "Înlocuiește un dispozitiv cu o copie a altuia din proiect (șablonul). Acesta preia încăperea, specialitatea, textele, starea și adresele, precum și legăturile și setările obiectelor de comunicare cu același număr și aceeași dimensiune. Parametrii sunt cei ai șablonului. Ce nu poate fi preluat este afișat la final."
+
+msgid "Not taken over:"
+msgstr "Nu s-au preluat:"
+
+msgid "{object}: no matching group object"
+msgstr "{object}: niciun obiect de comunicare corespunzător"
+
+msgid "{object}: some of its settings"
+msgstr "{object}: o parte din setări"
+
+msgid "Channel names"
+msgstr "Numele canalelor"
+
+msgid "Settings of the tunnels"
+msgstr "Setările tunelurilor"
+
+msgid "Secure point-to-point links"
+msgstr "Legături securizate punct la punct"
+
+msgid "Group object settings"
+msgstr "Setările obiectelor de comunicare"
+
+msgid "Plugin data {name}"
+msgstr "Date plugin {name}"
+
+msgid "Found DALI devices and their assignments"
+msgstr "Dispozitivele DALI găsite și alocările lor"
+
+msgid "Not copied: {items}"
+msgstr "Nu s-au copiat: {items}"
+
+msgid "Group object flags"
+msgstr "Indicatorii obiectelor de comunicare"
 
 msgid "Device to Replace"
 msgstr "Dispozitiv de înlocuit"
@@ -788,6 +821,21 @@ msgstr "Ștergeți acest folder și toate adresele de grup din el? Operația poa
 
 msgid "Apply Changes to All Channels"
 msgstr "Aplicare modificări la toate canalele"
+
+msgid "Also changed in {count} other channel"
+msgid_plural "Also changed in {count} other channels"
+msgstr[0] "Modificat și în {count} alt canal"
+msgstr[1] "Modificat și în alte {count} canale"
+msgstr[2] "Modificat și în alte {count} de canale"
+
+msgid "Not changed in {count} channel: {channels}"
+msgid_plural "Not changed in {count} channels: {channels}"
+msgstr[0] "Nemodificat în {count} canal: {channels}"
+msgstr[1] "Nemodificat în {count} canale: {channels}"
+msgstr[2] "Nemodificat în {count} de canale: {channels}"
+
+msgid "No matching parameter found in other channels"
+msgstr "Nu s-a găsit niciun parametru corespunzător în alte canale"
 
 msgid "S"
 msgstr "T"
@@ -1560,6 +1608,18 @@ msgstr "Dezactivată"
 msgid "A secured group address can only be linked to devices that are commissioned securely."
 msgstr "O adresă de grup securizată poate fi legată numai de dispozitive puse în funcțiune securizat."
 
+msgid "These secured group addresses will be removed from the device's tunnels:"
+msgstr "Aceste adrese de grup securizate vor fi eliminate din tunelurile dispozitivului:"
+
+msgid "Deactivate Secure Tunneling"
+msgstr "Dezactivare tunelare securizată"
+
+msgid "Deactivate secure tunneling of {target}"
+msgstr "Dezactivare tunelare securizată: {target}"
+
+msgid "A secured group address can only be assigned to a secured tunnel of a device that is commissioned securely."
+msgstr "O adresă de grup securizată poate fi atribuită numai unui tunel securizat al unui dispozitiv pus în funcțiune securizat."
+
 msgid "Not every device linked to this group address is commissioned securely, so it cannot be secured."
 msgstr "Nu toate dispozitivele legate de această adresă de grup sunt puse în funcțiune securizat, așa că ea nu poate fi securizată."
 
@@ -2042,6 +2102,9 @@ msgstr "Setare adresă de grup de transmisie"
 msgid "Set sending group address of {target} to {address}"
 msgstr "Setare adresă de grup de transmisie: {target} → {address}"
 
+msgid "Change group addresses of the tunnels of {target}"
+msgstr "Schimbare adrese de grup ale tunelurilor: {target}"
+
 msgid "The device's plug-in configuration decides on which address this object sends. Change it there, in Plugin Config."
 msgstr "Configurația pluginului dispozitivului stabilește pe ce adresă transmite acest obiect. Modificați acolo, în Configurație plugin."
 
@@ -2305,6 +2368,9 @@ msgstr "Intrare"
 
 msgid "Store plugin data {name}"
 msgstr "Salvare date plugin {name}"
+
+msgid "Remove plugin data {name}"
+msgstr "Eliminare date plugin {name}"
 
 msgid "Unknown"
 msgstr "Necunoscut"
@@ -2825,8 +2891,8 @@ msgstr "Grupul are prea puține adrese de grup libere pentru copii."
 msgid "This was copied in another project, or before this project was opened again. Copy it in this project to paste it."
 msgstr "Acest element a fost copiat în alt proiect sau înainte ca acest proiect să fie redeschis. Copiați-l în acest proiect pentru a-l lipi."
 
-msgid "The configuration was copied in another project, or before this project was opened again: only its parameters can be pasted."
-msgstr "Configurația a fost copiată în alt proiect sau înainte ca acest proiect să fie redeschis: se pot lipi doar parametrii ei."
+msgid "The configuration was copied in another project, or before this project was opened again: its group address links cannot be pasted."
+msgstr "Configurația a fost copiată în alt proiect sau înainte ca acest proiect să fie redeschis: legăturile ei cu adresele de grup nu pot fi lipite."
 
 msgid "The maximum number of group ranges has been reached."
 msgstr "S-a atins numărul maxim de domenii de grupuri."
@@ -3041,6 +3107,12 @@ msgstr "Criptat"
 msgid "The device did not respond ({detail})."
 msgstr "Dispozitivul nu a răspuns ({detail})."
 
+msgid "The device at {address} refused the connection. Another program may be connected to it. Try again in a moment."
+msgstr "Dispozitivul de la adresa {address} a refuzat conexiunea. Este posibil ca un alt program să fie conectat la el. Încercați din nou peste puțin timp."
+
+msgid "A device already uses the address {address}, but it cannot be programmed ({detail}). Check which device it is."
+msgstr "Un dispozitiv folosește deja adresa {address}, dar nu poate fi programat ({detail}). Verificați ce dispozitiv este."
+
 msgid "Check that the device is powered and can be reached from this interface (line, coupler)."
 msgstr "Verificați dacă dispozitivul este alimentat și accesibil din această interfață (linie, cuplor)."
 
@@ -3049,6 +3121,12 @@ msgstr "Pentru un dispozitiv nou, treceți exact un dispozitiv în modul de prog
 
 msgid "The download failed after it had begun to write the device, so the device may be partially loaded. Program it again to restore a working state. Cause: {cause}"
 msgstr "Descărcarea a eșuat după ce începuse să scrie în dispozitiv, așa că dispozitivul poate fi încărcat doar parțial. Programați-l din nou pentru a restabili o stare funcțională. Cauză: {cause}"
+
+msgid "The unload failed after it had begun to write the device, so the device may be partially unloaded. Unload it again, or program it to use it. Cause: {cause}"
+msgstr "Dezinstalarea a eșuat după ce începuse să scrie în dispozitiv, așa că dispozitivul poate fi dezinstalat doar parțial. Dezinstalați din nou sau programați dispozitivul pentru a-l folosi. Cauză: {cause}"
+
+msgid "The unload was canceled after it had begun to write the device, so the device may be partially unloaded. Unload it again, or program it to use it."
+msgstr "Dezinstalarea a fost anulată după ce începuse să scrie în dispozitiv, așa că dispozitivul poate fi dezinstalat doar parțial. Dezinstalați din nou sau programați dispozitivul pentru a-l folosi."
 
 msgid "Running"
 msgstr "Se execută"
@@ -5696,6 +5774,9 @@ msgstr "Fișierul de proiect {path} este protejat la scriere, deci modificările
 
 msgid "The reset was sent, but the device did not confirm it. Some devices ignore this command, others restart without confirming it, so check the device."
 msgstr "Resetarea a fost trimisă, dar dispozitivul nu a confirmat-o. Unele dispozitive ignoră această comandă, altele repornesc fără să o confirme, așa că verificați dispozitivul."
+
+msgid "The restart was sent, but the device did not confirm it. Some devices ignore this command, others restart without confirming it, so check the device. If it did not restart, use “{button}”."
+msgstr "Repornirea a fost trimisă, dar dispozitivul nu a confirmat-o. Unele dispozitive ignoră această comandă, altele repornesc fără să o confirme, așa că verificați dispozitivul. Dacă dispozitivul nu a repornit, folosiți „{button}”."
 
 msgid "The device refused the reset (error code {code})."
 msgstr "Dispozitivul a refuzat resetarea (cod de eroare {code})."

@@ -7,7 +7,9 @@ if TYPE_CHECKING:
         Callable,
         Collection,
         Generator,
+        Iterable,
         Mapping,
+        Sequence,
     )
     from typing import Any
 
@@ -21,7 +23,11 @@ if TYPE_CHECKING:
         Device,
         UnloadedDevice,
     )
-    from editor_gui.plugin_providers import NativeConfiguration, PluginProvider
+    from editor_gui.plugin_providers import (
+        NativeConfiguration,
+        NativeObject,
+        PluginProvider,
+    )
     from editor_gui.plugins.base import Logger
     from editor_gui.plugins.catalog.service import CatalogService
     from editor_gui.plugins.project.project_diff import (
@@ -29,6 +35,8 @@ if TYPE_CHECKING:
     )
     from editor_gui.plugins.project.service import Assignment, GroupAddressInfo
     from editor_gui.plugins.project.service_mixins import ParamMode
+    from editor_gui.plugins.project.service_mixins.carry_over import ObjectSettings
+    from editor_gui.plugins.project.service_mixins.downloads import IpSettings
     from editor_gui.plugins.project.service_mixins.navigation import _NavigationState
     from editor_gui.plugins.project.service_mixins.product_data import (
         _ProductJob,
@@ -74,6 +82,8 @@ if TYPE_CHECKING:
     from xknxeditor.proj.core.service import (
         GroupAddressInfo as CoreGroupAddressInfo,
     )
+    from xknxeditor.proj.models import ComObject as ObjectRow
+    from xknxeditor.proj.models import Device as DeviceRow
     from xknxeditor.vendor.mdt.firmware import FirmwareInfo
 
 
@@ -232,6 +242,9 @@ class Declared:
             links: dict[int, set[int]] | None = None,
         ) -> tuple[set[int], set[int], int | None] | None: ...
         def _all_device_group_addresses(self) -> dict[int, set[int]]: ...
+        @io_guarded(frozenset)
+        @revision_cached
+        def couplers_needing_download(self) -> frozenset[int]: ...
         def _device_differences(
             self,
             mine: tuple[_ProjectService, str, Any],
@@ -279,9 +292,38 @@ class Declared:
             self, device: Device, old_active: set[str]
         ) -> tuple[set[str] | None, list[tuple[str, str]], list[str]]: ...
         def _device_history_name(self, node_id: int) -> str: ...
+        def object_settings(self, device: Device) -> list[ObjectSettings]: ...
+        def apply_object_settings(
+            self, node_id: int, settings: Sequence[ObjectSettings], *, reset: bool
+        ) -> list[ObjectSettings]: ...
+        @staticmethod
+        def is_carel(device: Device | None) -> bool: ...
+        def carel_object_roles(
+            self, device: Device
+        ) -> dict[str, tuple[NativeObject, tuple[str, ...]]]: ...
+        def _set_plugin_object(
+            self, node_id: int, reference: str, wanted: ObjectSettings
+        ) -> list[str]: ...
+        def _set_object_fields(
+            self, stored: ObjectRow, values: Mapping[str, Any]
+        ) -> None: ...
+        def _device_row(self, node_id: int) -> DeviceRow | None: ...
         def set_flag(
             self, device: Device, co_id: str, flag_name: str, value: bool
         ) -> None: ...
+        def secure_commissioning_of(self, node_id: int) -> bool: ...
+        def additional_address_count(self, device: Device) -> int: ...
+        def _object_history_target_of(self, co_db_id: int) -> str: ...
+        def ip_settings(self, node_id: int) -> "IpSettings | None": ...
+        def set_ip_settings(
+            self,
+            node_id: int,
+            *,
+            assign: str | None = None,
+            ip_address: str | None = None,
+            subnet_mask: str | None = None,
+            default_gateway: str | None = None,
+        ) -> str | None: ...
         def set_com_object_datapoint_type(
             self, device: Device, co_id: str, value: str | None
         ) -> None: ...
@@ -432,6 +474,7 @@ class Declared:
             clear_network: bool = False,
             binary_updates: Mapping[str, tuple[bytes, bytes]] | None = None,
             filter_table_digest: str | None = None,
+            same_device: bool = False,
         ) -> None: ...
         def _group_security(self, device: Device) -> "GroupSecurity | None": ...
         @io_guarded(dict)
@@ -453,6 +496,7 @@ class Declared:
             *,
             is_sending: bool = False,
         ) -> Device | None: ...
+        def _place_full(self, step: Callable[[], object]) -> bool: ...
         def _tables_full(self, step: Callable[[], object]) -> bool: ...
         def _tables_full_reason(self, step: Callable[[], object]) -> str | None: ...
 
@@ -462,11 +506,21 @@ class Declared:
         def _link_would_unsecure(
             self, com_object_id: int, ga: "LinkAddress"
         ) -> bool: ...
+        def _interface_would_unsecure(
+            self, device: Device, ref_id: str, group_address_ids: Collection[int]
+        ) -> bool: ...
         def secure_commissioning(self, device: Device) -> bool | None: ...
         def secure_backbone(self) -> tuple[bytes, int] | None: ...
         def _project_name_for_keyring(self) -> str: ...
         def _ensure_ip_secrets(
             self, node_id: int, app: Application | None, hardware_ref: str | None
+        ) -> None: ...
+        def _bus_interface_names(
+            self, refs: Iterable[str], app: Application, *known: Application
+        ) -> dict[str, str]: ...
+        def _repair_bus_interfaces(self) -> None: ...
+        def _complete_ip_secrets(
+            self, node_id: int, app: Application, hardware_ref: str | None
         ) -> None: ...
         def set_backbone_security(self, mode: str | None) -> None: ...
         def download_routing_blocking(self, device: Device) -> bool | None: ...

@@ -256,8 +256,41 @@ msgstr "设备不能替换其自身。请选择其他设备。"
 msgid "Nothing was changed: {reason}"
 msgstr "未进行任何更改：{reason}"
 
-msgid "Swap a device for another model (a template device already in the project), keeping its group-address links. Group objects are matched by number and size; unmatched ones are reported. Parameters are not carried over."
-msgstr "将设备更换为另一型号（项目中已有的模板设备），并保留其组地址链接。组对象按编号和大小匹配；无法匹配的将会报告。参数不会转移。"
+msgid "Swap a device for a copy of another one in the project (the template). It takes over the room, trade, texts, status and addresses, and the links and settings of the group objects with the same number and size. Its parameters are those of the template. What it cannot take over is listed afterwards."
+msgstr "用项目中另一台设备（模板）的副本替换设备。它会沿用房间、工程作业、文本、状态和地址，以及编号和大小相同的组对象的链接和设置。参数采用模板的参数。无法沿用的内容会在之后列出。"
+
+msgid "Not taken over:"
+msgstr "未沿用："
+
+msgid "{object}: no matching group object"
+msgstr "{object}：没有匹配的组对象"
+
+msgid "{object}: some of its settings"
+msgstr "{object}：部分设置"
+
+msgid "Channel names"
+msgstr "通道名称"
+
+msgid "Settings of the tunnels"
+msgstr "隧道设置"
+
+msgid "Secure point-to-point links"
+msgstr "安全点对点链接"
+
+msgid "Group object settings"
+msgstr "组对象设置"
+
+msgid "Plugin data {name}"
+msgstr "插件数据 {name}"
+
+msgid "Found DALI devices and their assignments"
+msgstr "找到的 DALI 设备及其分配"
+
+msgid "Not copied: {items}"
+msgstr "未复制：{items}"
+
+msgid "Group object flags"
+msgstr "组对象标志"
 
 msgid "Device to Replace"
 msgstr "要更换的设备"
@@ -997,6 +1030,17 @@ msgstr "过滤参数…"
 msgid "Apply Changes to All Channels"
 msgstr "将更改应用到所有通道"
 
+msgid "Also changed in {count} other channel"
+msgid_plural "Also changed in {count} other channels"
+msgstr[0] "另外 {count} 个通道也已更改"
+
+msgid "Not changed in {count} channel: {channels}"
+msgid_plural "Not changed in {count} channels: {channels}"
+msgstr[0] "{count} 个通道未更改：{channels}"
+
+msgid "No matching parameter found in other channels"
+msgstr "在其他通道中未找到对应的参数"
+
 msgid "Hardware"
 msgstr "硬件"
 
@@ -1238,6 +1282,18 @@ msgstr "自动"
 
 msgid "A secured group address can only be linked to devices that are commissioned securely."
 msgstr "安全组地址只能链接到以安全方式调试的设备。"
+
+msgid "These secured group addresses will be removed from the device's tunnels:"
+msgstr "这些安全组地址将从设备的隧道中移除："
+
+msgid "Deactivate Secure Tunneling"
+msgstr "停用安全隧道"
+
+msgid "Deactivate secure tunneling of {target}"
+msgstr "停用安全隧道：{target}"
+
+msgid "A secured group address can only be assigned to a secured tunnel of a device that is commissioned securely."
+msgstr "安全组地址只能分配给以安全方式调试的设备的安全隧道。"
 
 msgid "Not every device linked to this group address is commissioned securely, so it cannot be secured."
 msgstr "并非所有链接到此组地址的设备都以安全方式调试，因此无法将其设为安全。"
@@ -2000,6 +2056,9 @@ msgstr "设置发送组地址"
 msgid "Set sending group address of {target} to {address}"
 msgstr "设置发送组地址：{target} → {address}"
 
+msgid "Change group addresses of the tunnels of {target}"
+msgstr "更改隧道的组地址：{target}"
+
 msgid "The device's plug-in configuration decides on which address this object sends. Change it there, in Plugin Config."
 msgstr "该对象在哪个地址上发送由设备的插件配置决定。请在“插件配置”中更改。"
 
@@ -2275,6 +2334,9 @@ msgstr "条目"
 
 msgid "Store plugin data {name}"
 msgstr "存储插件数据 {name}"
+
+msgid "Remove plugin data {name}"
+msgstr "移除插件数据 {name}"
 
 msgid "Unknown"
 msgstr "未知"
@@ -2795,8 +2857,8 @@ msgstr "该组空闲的组地址不足以容纳副本。"
 msgid "This was copied in another project, or before this project was opened again. Copy it in this project to paste it."
 msgstr "此内容是在其他项目中复制的，或在重新打开本项目之前复制的。请在本项目中复制后再粘贴。"
 
-msgid "The configuration was copied in another project, or before this project was opened again: only its parameters can be pasted."
-msgstr "该配置是在其他项目中复制的，或在重新打开本项目之前复制的：只能粘贴其参数。"
+msgid "The configuration was copied in another project, or before this project was opened again: its group address links cannot be pasted."
+msgstr "该配置是在其他项目中复制的，或在重新打开本项目之前复制的：无法粘贴其组地址链接。"
 
 msgid "The maximum number of group ranges has been reached."
 msgstr "已达到组范围的最大数量。"
@@ -3011,6 +3073,12 @@ msgstr "已加密"
 msgid "The device did not respond ({detail})."
 msgstr "设备没有响应 ({detail})。"
 
+msgid "The device at {address} refused the connection. Another program may be connected to it. Try again in a moment."
+msgstr "地址为 {address} 的设备拒绝了连接。可能有其他程序正在与其连接。请稍后重试。"
+
+msgid "A device already uses the address {address}, but it cannot be programmed ({detail}). Check which device it is."
+msgstr "已有设备使用地址 {address}，但无法对其编程（{detail}）。请检查是哪个设备。"
+
 msgid "Check that the device is powered and can be reached from this interface (line, coupler)."
 msgstr "请检查设备是否通电，以及能否从此接口访问 (支线、耦合器)。"
 
@@ -3019,6 +3087,12 @@ msgstr "对于新设备，请将恰好一个设备置于编程模式。否则请
 
 msgid "The download failed after it had begun to write the device, so the device may be partially loaded. Program it again to restore a working state. Cause: {cause}"
 msgstr "下载在开始写入设备后失败，因此设备可能只加载了一部分。请重新编程以恢复正常工作状态。原因：{cause}"
+
+msgid "The unload failed after it had begun to write the device, so the device may be partially unloaded. Unload it again, or program it to use it. Cause: {cause}"
+msgstr "卸载在开始写入设备后失败，因此设备可能只卸载了一部分。请重新卸载，或对其编程以便使用。原因：{cause}"
+
+msgid "The unload was canceled after it had begun to write the device, so the device may be partially unloaded. Unload it again, or program it to use it."
+msgstr "卸载在开始写入设备后被取消，因此设备可能只卸载了一部分。请重新卸载，或对其编程以便使用。"
 
 msgid "Running"
 msgstr "正在运行"
@@ -5552,6 +5626,9 @@ msgstr "项目文件 {path} 受写保护，因此无法保存更改。要编辑�
 
 msgid "The reset was sent, but the device did not confirm it. Some devices ignore this command, others restart without confirming it, so check the device."
 msgstr "复位已发送，但设备未确认。有些设备会忽略此命令，另一些设备会在不确认的情况下重启，因此请检查设备。"
+
+msgid "The restart was sent, but the device did not confirm it. Some devices ignore this command, others restart without confirming it, so check the device. If it did not restart, use “{button}”."
+msgstr "重启已发送，但设备未确认。有些设备会忽略此命令，另一些设备会在不确认的情况下重启，因此请检查设备。如果设备没有重启，请使用“{button}”。"
 
 msgid "The device refused the reset (error code {code})."
 msgstr "设备拒绝了复位（错误代码 {code}）。"

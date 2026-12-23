@@ -268,3 +268,9 @@ msgstr "Afwijkende applicatieversie: apparaat %(installed)s, herstel %(used)s. W
 
 msgid "Not replaced in the project: the device added before was removed, or its address or product was changed. \"Add to Open Project\" adds the result as a new device."
 msgstr "Niet vervangen in het project: het eerder toegevoegde apparaat is verwijderd, of het adres of product ervan is gewijzigd. \"Aan geopend project toevoegen\" voegt het resultaat toe als nieuw apparaat."
+
+msgid "%(name)s is the open project and is not replaced. Choose another name."
+msgstr "%(name)s is het geopende project en wordt niet vervangen. Kies een andere naam."
+
+msgid "The project could not be created: %(error)s"
+msgstr "Het project kon niet worden gemaakt: %(error)s"

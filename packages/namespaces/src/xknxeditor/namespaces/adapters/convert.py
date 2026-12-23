@@ -104,6 +104,8 @@ ALIASES: dict[str, dict[str, str]] = {
     "DeviceInstance_t": {
         "is_activity_calculated": "is_communication_object_visibility_calculated"
     },
+    # v20 to v21 rename; despite its name, AutoCopy means "do not copy" too:
+    "DeviceInstanceBinaryDataBinaryData": {"do_not_copy": "auto_copy"},
 }
 
 
@@ -424,19 +426,6 @@ def _additional_addresses(ctx: Context, src: Any) -> dict[str, Any]:
         ctx.logger.info("convert.additional_addresses.wrapped_ints", count=len(vals))
         return {"address": [Addr(address=v) for v in vals]}
     return {}  # v12+ already objects; leave to the generic pass
-
-
-@override("DeviceInstanceBinaryDataBinaryData")
-def _binary_data(ctx: Context, src: Any) -> dict[str, Any]:
-    """v20 used AutoCopy; v21+ renamed it to DoNotCopy with the polarity flipped.
-    Carry it over as DoNotCopy = not AutoCopy."""
-    if hasattr(src, "auto_copy"):
-        do_not_copy = not bool(src.auto_copy)
-        ctx.logger.debug(
-            "convert.binary_data.auto_copy_inverted", do_not_copy=do_not_copy
-        )
-        return {"do_not_copy": do_not_copy}
-    return {}
 
 
 @override("Hardware_t")

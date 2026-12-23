@@ -1,6 +1,7 @@
 import datetime
 import functools
-from collections.abc import Callable, Collection, Mapping
+from collections import defaultdict
+from collections.abc import Callable, Collection, Iterable, Mapping
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, cast
 
@@ -287,6 +288,18 @@ class SecurityMixin(Declared):
         security tables of a device larger than its application allows; the user is told."""
         return self._refuse_edit(self._tables_full_reason(step))
 
+    def _place_full(self, step: Callable[[], object]) -> bool:
+        """As :meth:`_tables_full` for a ``step`` that gives devices another place or address: a
+        device sends only once it has an individual address, and its line decides which group
+        addresses are secured for it. Without a device commissioned securely nothing is
+        counted."""
+        with self._io_lock:
+            if self._pid is None or not self._svc.secure_commissioned_devices(
+                self._pid
+            ):
+                return False
+        return self._tables_full(step)
+
     def _tables_full_reason(self, step: Callable[[], object]) -> str | None:
         """Why the security tables of the project's devices have no room for ``step``, or
         ``None``. The step is tried out and taken back; one that is refused for another reason
@@ -326,10 +339,15 @@ class SecurityMixin(Declared):
         return S.SECURE_TABLES_NO_ROOM.format(device=_table_owner(device))
 
     def _new_place_refused(self, error: "GroupAddressSecurityError") -> str:
-        """Why a group address, or a group, cannot be put where its Security would change: the
-        device and the group address it is refused for, and the reason a link gives."""
+        """Why a group address, or a group, cannot be put where its Security would change, or
+        cannot be secured because of a tunnel: the device and the group address it is refused
+        for, and the reason a link, or an assignment to a tunnel, gives."""
         reason = (
-            S.GA_SECURE_LINK_REFUSED if error.mode == "On" else S.GA_SECURE_REQUIRED
+            S.GA_SECURE_TUNNEL_REFUSED
+            if error.bus_interface
+            else S.GA_SECURE_LINK_REFUSED
+            if error.mode == "On"
+            else S.GA_SECURE_REQUIRED
         )
         devices: list[Device | UnloadedDevice] = [
             *self.devices,
@@ -343,6 +361,20 @@ class SecurityMixin(Declared):
             return reason
         name = f"{device.individual_address or '-'} {device.display_name}".strip()
         return f"{name}, {ga.address}: {reason}"
+
+    def _make_secured(self, step: Callable[[], object]) -> None:
+        """Make ``step``, which sets a Security mode. ``GroupAddressSecurityError`` when it is
+        refused; because of a tunnel, with the reason to show, which names its device."""
+        from xknxeditor.proj import GroupAddressSecurityError
+
+        try:
+            step()
+        except GroupAddressSecurityError as exc:
+            if not exc.bus_interface:
+                raise
+            raise GroupAddressSecurityError(
+                self._new_place_refused(exc), by_group=exc.by_group, bus_interface=True
+            ) from exc
 
     def _link_would_unsecure(self, com_object_id: int, ga: "LinkAddress") -> bool:
         """Whether linking the group object would put a group object that requires security on a
@@ -371,6 +403,32 @@ class SecurityMixin(Declared):
         if mode not in ("On", "Off") and not secure(device):
             return any(self.com_object_requires_security(link) for link in ga.links)
         return False
+
+    def _interface_would_unsecure(
+        self, device: Device, ref_id: str, group_address_ids: Collection[int]
+    ) -> bool:
+        """Whether assigning the group addresses to the device's bus interface would put a group
+        object that requires security on one in the clear, as linking a device commissioned in
+        the clear to them would (see :meth:`_link_would_unsecure`): the interface is not secured.
+        Only its own setting counts, not the secure commissioning of its device. One with
+        Security ``On`` stays secured; the core service refuses it for such an interface."""
+        if self._pid is None or self._svc.bus_interface_secured(
+            self._pid, device.node_id, ref_id
+        ):
+            return False
+        wanted = {
+            ga.id
+            for ga in self.group_addresses
+            if ga.id in group_address_ids
+            # The mode that counts: a group above the address may force it.
+            and (ga.forced_by.mode if ga.forced_by is not None else ga.security_mode)
+            not in ("On", "Off")
+        }
+        return any(
+            self.com_object_requires_security(link.com_object_id)
+            for link in self.device_links()
+            if link.group_address_id in wanted
+        )
 
     def _tunnel_senders(self) -> dict[int, list[tuple[int, int]]]:
         """The tunnels of the project's KNX IP Secure interfaces by the group addresses assigned
@@ -781,6 +839,15 @@ class SecurityMixin(Declared):
             interfaces=interfaces,
         )
 
+    def secure_tunnelling_impact(self, device: Device) -> list[tuple[str, int]]:
+        """The group addresses the device's tunnels lose once they are not secured, as they have
+        to be: ``(ref_id of the bus interface, group address id)``."""
+        if self._pid is None:
+            return []
+        return self._svc.secure_tunnelling_impact(
+            self._pid, device.node_id, self.com_object_requires_security
+        )
+
     def set_ip_secure_settings(
         self,
         device: Device,
@@ -791,7 +858,8 @@ class SecurityMixin(Declared):
         secure_tunnelling: bool | None = None,
     ) -> None:
         """Change one of the device's KNX IP Secure settings (see the core ``set_ip_secrets``);
-        ``ValueError`` for a password the device cannot take."""
+        ``ValueError`` for a password the device cannot take. Tunnels no longer secured lose the
+        group addresses of :meth:`secure_tunnelling_impact`, as one undo step with the switch."""
         if self._pid is None or self._edit_blocked(device.node_id):
             return
         step = functools.partial(
@@ -804,6 +872,7 @@ class SecurityMixin(Declared):
             if interface_password
             else None,
             secure_tunnelling=secure_tunnelling,
+            requires_security=self.com_object_requires_security,
         )
         if self._step_blocked(step):
             return
@@ -837,6 +906,67 @@ class SecurityMixin(Declared):
         # A secure IP router routes with the installation's backbone key.
         if any(access == "Routing" for _ref, access, _index in kinds):
             self._svc.ensure_backbone_key(self._pid)
+
+    def _bus_interface_names(
+        self, refs: Iterable[str], app: Application, *known: Application
+    ) -> dict[str, str]:
+        """The bus interfaces of ``app`` in place of those of another application among ``refs``
+        (``@RefId`` -> the one in ``app``): of the same kind on the same address index, in the
+        order of the application where several are. One ``app`` has none for is left out, as is
+        one whose application is neither ``known`` nor in the catalog."""
+        own = _app_bus_interfaces(app)
+        others: dict[str, set[str]] = defaultdict(set)
+        for ref in refs:
+            application_id = ref.rpartition("_BI-")[0]
+            if application_id and all(ref != own_ref for own_ref, *_ in own):
+                others[application_id].add(ref)
+        names: dict[str, str] = {}
+        for application_id, stored in others.items():
+            other = next(
+                (a for a in known if a.id == application_id), None
+            ) or self._catalog.get_application(application_id)
+            if other is None:
+                continue
+            free = list(own)
+            for ref, access, index in _app_bus_interfaces(other):
+                match = next((o for o in free if o[1:] == (access, index)), None)
+                if match is None:
+                    continue
+                free.remove(match)
+                if ref in stored:
+                    names[ref] = match[0]
+        return names
+
+    def _repair_bus_interfaces(self) -> None:
+        """Give the bus interfaces an application change of an earlier version left with the ids
+        of the old application those of the device's own: their passwords belong to no tunnel
+        otherwise. On opening a project, and after undoing or redoing such a change."""
+        if self._pid is None or self._read_only or self._model_snapshot:
+            return
+        try:
+            for node_id, program, application, refs in self._svc.foreign_bus_interfaces(
+                self._pid
+            ):
+                app = self._resolve_app(program, application)
+                if app is None or not (names := self._bus_interface_names(refs, app)):
+                    continue
+                if not self._svc.rename_bus_interfaces(self._pid, node_id, names):
+                    continue
+                self._log.info("bus interfaces repaired", device=node_id)
+                self._complete_ip_secrets(node_id, app, program)
+        except Exception as e:
+            # The project opens without it: the passwords stay stored as they are.
+            self._log.warning(
+                "bus interfaces not repaired", error=f"{type(e).__name__}: {e}"
+            )
+
+    def _complete_ip_secrets(
+        self, node_id: int, app: Application, hardware_ref: str | None
+    ) -> None:
+        """Give the tunnels a device commissioned securely got with its application ``app``
+        their passwords (the caller holds the IO lock)."""
+        if self.project_password is not None and self.secure_commissioning_of(node_id):
+            self._ensure_ip_secrets(node_id, app, hardware_ref)
 
     def backbone_security(self) -> str | None:
         """The installation's KNX IP Secure routing setting (``"On"``/``"Off"``, ``None`` =

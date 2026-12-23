@@ -181,6 +181,15 @@ msgstr "网关以总线监视模式连接。在总线监视器停止之前，无
 msgid "Not possible while the bus monitor is running"
 msgstr "总线监视器运行时无法执行"
 
+msgid "Not possible while an operation uses the connection: {operation}"
+msgstr "操作正在使用连接时无法执行：{operation}"
+
+msgid "Operations on the bus are still running or waiting. If you disconnect now, a running download stops partway and can leave its device partially loaded, and waiting operations need a new connection."
+msgstr "总线上仍有正在运行或等待的操作。如果现在断开，正在进行的下载会中途停止，设备可能只加载了一部分，等待中的操作将需要新的连接。"
+
+msgid "Disconnect Anyway"
+msgstr "仍然断开"
+
 msgid "Stop Bus Monitor"
 msgstr "停止总线监视器"
 

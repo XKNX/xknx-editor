@@ -256,8 +256,41 @@ msgstr "Μια συσκευή δεν μπορεί να αντικατασταθ�
 msgid "Nothing was changed: {reason}"
 msgstr "Δεν άλλαξε τίποτα: {reason}"
 
-msgid "Swap a device for another model (a template device already in the project), keeping its group-address links. Group objects are matched by number and size; unmatched ones are reported. Parameters are not carried over."
-msgstr "Αντικατάσταση μιας συσκευής με άλλο μοντέλο (μια συσκευή-πρότυπο που υπάρχει ήδη στο έργο), διατηρώντας τις συνδέσεις διευθύνσεων ομάδων. Τα αντικείμενα επικοινωνίας αντιστοιχίζονται κατά αριθμό και μέγεθος· όσα δεν αντιστοιχίζονται αναφέρονται. Οι παράμετροι δεν μεταφέρονται."
+msgid "Swap a device for a copy of another one in the project (the template). It takes over the room, trade, texts, status and addresses, and the links and settings of the group objects with the same number and size. Its parameters are those of the template. What it cannot take over is listed afterwards."
+msgstr "Αντικατάσταση μιας συσκευής με αντίγραφο μιας άλλης του έργου (του προτύπου). Παίρνει τον χώρο, τη λειτουργία, τα κείμενα, την κατάσταση και τις διευθύνσεις, καθώς και τις συνδέσεις και τις ρυθμίσεις των αντικειμένων επικοινωνίας με ίδιο αριθμό και μέγεθος. Οι παράμετροι είναι του προτύπου. Ό,τι δεν μπορεί να μεταφερθεί εμφανίζεται μετά σε λίστα."
+
+msgid "Not taken over:"
+msgstr "Δεν μεταφέρθηκαν:"
+
+msgid "{object}: no matching group object"
+msgstr "{object}: κανένα αντίστοιχο αντικείμενο επικοινωνίας"
+
+msgid "{object}: some of its settings"
+msgstr "{object}: μέρος των ρυθμίσεων"
+
+msgid "Channel names"
+msgstr "Ονόματα καναλιών"
+
+msgid "Settings of the tunnels"
+msgstr "Ρυθμίσεις των σηράγγων"
+
+msgid "Secure point-to-point links"
+msgstr "Ασφαλείς συνδέσεις σημείου προς σημείο"
+
+msgid "Group object settings"
+msgstr "Ρυθμίσεις αντικειμένων επικοινωνίας"
+
+msgid "Plugin data {name}"
+msgstr "Δεδομένα plugin {name}"
+
+msgid "Found DALI devices and their assignments"
+msgstr "Συσκευές DALI που βρέθηκαν και οι αντιστοιχίσεις τους"
+
+msgid "Not copied: {items}"
+msgstr "Δεν αντιγράφηκαν: {items}"
+
+msgid "Group object flags"
+msgstr "Flags αντικειμένων επικοινωνίας"
 
 msgid "Device to Replace"
 msgstr "Συσκευή προς Αντικατάσταση"
@@ -997,6 +1030,19 @@ msgstr "Φιλτράρισμα παραμέτρων…"
 msgid "Apply Changes to All Channels"
 msgstr "Εφαρμογή Αλλαγών σε Όλα τα Κανάλια"
 
+msgid "Also changed in {count} other channel"
+msgid_plural "Also changed in {count} other channels"
+msgstr[0] "Άλλαξε και σε {count} ακόμη κανάλι"
+msgstr[1] "Άλλαξε και σε {count} ακόμη κανάλια"
+
+msgid "Not changed in {count} channel: {channels}"
+msgid_plural "Not changed in {count} channels: {channels}"
+msgstr[0] "Δεν άλλαξε σε {count} κανάλι: {channels}"
+msgstr[1] "Δεν άλλαξε σε {count} κανάλια: {channels}"
+
+msgid "No matching parameter found in other channels"
+msgstr "Δεν βρέθηκε αντίστοιχη παράμετρος σε άλλο κανάλι"
+
 msgid "Hardware"
 msgstr "Υλικό"
 
@@ -1241,6 +1287,18 @@ msgstr "Αυτόματη"
 
 msgid "A secured group address can only be linked to devices that are commissioned securely."
 msgstr "Μια ασφαλής διεύθυνση ομάδας μπορεί να συνδεθεί μόνο με συσκευές που τίθενται σε λειτουργία με ασφάλεια."
+
+msgid "These secured group addresses will be removed from the device's tunnels:"
+msgstr "Αυτές οι ασφαλείς διευθύνσεις ομάδων θα αφαιρεθούν από τα tunnel της συσκευής:"
+
+msgid "Deactivate Secure Tunneling"
+msgstr "Απενεργοποίηση ασφαλούς Tunnelling"
+
+msgid "Deactivate secure tunneling of {target}"
+msgstr "Απενεργοποίηση ασφαλούς Tunnelling: {target}"
+
+msgid "A secured group address can only be assigned to a secured tunnel of a device that is commissioned securely."
+msgstr "Μια ασφαλής διεύθυνση ομάδας μπορεί να αντιστοιχιστεί μόνο σε ασφαλές tunnel συσκευής που τίθεται σε λειτουργία με ασφάλεια."
 
 msgid "Not every device linked to this group address is commissioned securely, so it cannot be secured."
 msgstr "Δεν τίθενται όλες οι συσκευές που είναι συνδεδεμένες με αυτήν τη διεύθυνση ομάδας σε λειτουργία με ασφάλεια, επομένως δεν μπορεί να γίνει ασφαλής."
@@ -2003,6 +2061,9 @@ msgstr "Ορισμός διεύθυνσης ομάδας αποστολής"
 msgid "Set sending group address of {target} to {address}"
 msgstr "Ορισμός διεύθυνσης ομάδας αποστολής: {target} → {address}"
 
+msgid "Change group addresses of the tunnels of {target}"
+msgstr "Αλλαγή διευθύνσεων ομάδας των tunnel: {target}"
+
 msgid "The device's plug-in configuration decides on which address this object sends. Change it there, in Plugin Config."
 msgstr "Η διαμόρφωση plugin της συσκευής καθορίζει σε ποια διεύθυνση στέλνει αυτό το αντικείμενο. Αλλάξτε το εκεί, στη Ρύθμιση plugin."
 
@@ -2278,6 +2339,9 @@ msgstr "Καταχώριση"
 
 msgid "Store plugin data {name}"
 msgstr "Αποθήκευση δεδομένων plugin {name}"
+
+msgid "Remove plugin data {name}"
+msgstr "Αφαίρεση δεδομένων plugin {name}"
 
 msgid "Unknown"
 msgstr "Άγνωστο"
@@ -2798,8 +2862,8 @@ msgstr "Η ομάδα έχει πολύ λίγες ελεύθερες διευθ
 msgid "This was copied in another project, or before this project was opened again. Copy it in this project to paste it."
 msgstr "Αυτό αντιγράφηκε σε άλλο έργο ή πριν ανοίξει ξανά αυτό το έργο. Αντιγράψτε το σε αυτό το έργο για να το επικολλήσετε."
 
-msgid "The configuration was copied in another project, or before this project was opened again: only its parameters can be pasted."
-msgstr "Η διαμόρφωση αντιγράφηκε σε άλλο έργο ή πριν ανοίξει ξανά αυτό το έργο: μπορούν να επικολληθούν μόνο οι παράμετροί της."
+msgid "The configuration was copied in another project, or before this project was opened again: its group address links cannot be pasted."
+msgstr "Η διαμόρφωση αντιγράφηκε σε άλλο έργο ή πριν ανοίξει ξανά αυτό το έργο: οι συνδέσεις της με διευθύνσεις ομάδων δεν μπορούν να επικολληθούν."
 
 msgid "The maximum number of group ranges has been reached."
 msgstr "Έχει επιτευχθεί ο μέγιστος αριθμός ευρών ομάδων."
@@ -3014,6 +3078,12 @@ msgstr "Κρυπτογραφημένο"
 msgid "The device did not respond ({detail})."
 msgstr "Η συσκευή δεν απάντησε ({detail})."
 
+msgid "The device at {address} refused the connection. Another program may be connected to it. Try again in a moment."
+msgstr "Η συσκευή στη διεύθυνση {address} αρνήθηκε τη σύνδεση. Ίσως είναι συνδεδεμένο σε αυτήν άλλο πρόγραμμα. Δοκιμάστε ξανά σε λίγο."
+
+msgid "A device already uses the address {address}, but it cannot be programmed ({detail}). Check which device it is."
+msgstr "Μια συσκευή χρησιμοποιεί ήδη τη διεύθυνση {address}, αλλά δεν μπορεί να προγραμματιστεί ({detail}). Ελέγξτε ποια συσκευή είναι."
+
 msgid "Check that the device is powered and can be reached from this interface (line, coupler)."
 msgstr "Ελέγξτε ότι η συσκευή τροφοδοτείται και είναι προσβάσιμη από αυτή τη θύρα επικοινωνίας (γραμμή, συζεύκτης)."
 
@@ -3022,6 +3092,12 @@ msgstr "Για νέα συσκευή, θέστε ακριβώς μία συσκ�
 
 msgid "The download failed after it had begun to write the device, so the device may be partially loaded. Program it again to restore a working state. Cause: {cause}"
 msgstr "Η λήψη απέτυχε αφού είχε αρχίσει να γράφει στη συσκευή, οπότε η συσκευή μπορεί να είναι μερικώς φορτωμένη. Προγραμματίστε την ξανά για να επανέλθει σε λειτουργική κατάσταση. Αιτία: {cause}"
+
+msgid "The unload failed after it had begun to write the device, so the device may be partially unloaded. Unload it again, or program it to use it. Cause: {cause}"
+msgstr "Η αποφόρτιση απέτυχε αφού είχε αρχίσει να γράφει στη συσκευή, οπότε η συσκευή μπορεί να είναι μερικώς αποφορτισμένη. Αποφορτίστε την ξανά ή προγραμματίστε την για να τη χρησιμοποιήσετε. Αιτία: {cause}"
+
+msgid "The unload was canceled after it had begun to write the device, so the device may be partially unloaded. Unload it again, or program it to use it."
+msgstr "Η αποφόρτιση ακυρώθηκε αφού είχε αρχίσει να γράφει στη συσκευή, οπότε η συσκευή μπορεί να είναι μερικώς αποφορτισμένη. Αποφορτίστε την ξανά ή προγραμματίστε την για να τη χρησιμοποιήσετε."
 
 msgid "Running"
 msgstr "Εκτέλεση σε εξέλιξη"
@@ -5616,6 +5692,9 @@ msgstr "Το αρχείο έργου {path} έχει προστασία εγγρ
 
 msgid "The reset was sent, but the device did not confirm it. Some devices ignore this command, others restart without confirming it, so check the device."
 msgstr "Η επαναφορά στάλθηκε, αλλά η συσκευή δεν την επιβεβαίωσε. Ορισμένες συσκευές αγνοούν αυτήν την εντολή, άλλες επανεκκινούν χωρίς να την επιβεβαιώσουν, γι' αυτό ελέγξτε τη συσκευή."
+
+msgid "The restart was sent, but the device did not confirm it. Some devices ignore this command, others restart without confirming it, so check the device. If it did not restart, use “{button}”."
+msgstr "Η επανεκκίνηση στάλθηκε, αλλά η συσκευή δεν την επιβεβαίωσε. Ορισμένες συσκευές αγνοούν αυτήν την εντολή, άλλες επανεκκινούν χωρίς να την επιβεβαιώσουν, γι' αυτό ελέγξτε τη συσκευή. Αν η συσκευή δεν επανεκκίνησε, χρησιμοποιήστε την «{button}»."
 
 msgid "The device refused the reset (error code {code})."
 msgstr "Η συσκευή απέρριψε την επαναφορά (κωδικός σφάλματος {code})."

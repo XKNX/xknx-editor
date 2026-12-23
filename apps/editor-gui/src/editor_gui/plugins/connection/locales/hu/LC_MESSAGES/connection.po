@@ -115,6 +115,15 @@ msgstr "Buszmonitor leállítása"
 msgid "Not possible while the bus monitor is running"
 msgstr "Nem lehetséges, amíg a buszmonitor fut"
 
+msgid "Not possible while an operation uses the connection: {operation}"
+msgstr "Nem lehetséges, amíg egy művelet használja a kapcsolatot: {operation}"
+
+msgid "Operations on the bus are still running or waiting. If you disconnect now, a running download stops partway and can leave its device partially loaded, and waiting operations need a new connection."
+msgstr "A buszon még futnak vagy várakoznak műveletek. Ha most bontja a kapcsolatot, a futó letöltés félbeszakad, és a készülék csak részben betöltve maradhat, a várakozó műveletekhez pedig új kapcsolat kell."
+
+msgid "Disconnect Anyway"
+msgstr "Kapcsolat bontása mindenképp"
+
 msgid "Answered the scan, but reading its details failed: {error}"
 msgstr "Válaszolt a keresésre, de a részletei nem olvashatók ki: {error}"
 

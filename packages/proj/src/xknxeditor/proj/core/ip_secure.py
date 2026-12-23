@@ -14,7 +14,7 @@ import base64
 import hashlib
 import secrets
 import xml.etree.ElementTree as ET
-from collections.abc import Iterable
+from collections.abc import Iterable, Mapping
 
 #: The passwords and codes are this long (as in exported projects), at most 20 characters.
 PASSWORD_LENGTH = 8
@@ -71,10 +71,48 @@ def bus_interfaces(raw: str | None) -> ET.Element:
     return ET.Element("BusInterfaces")
 
 
+def ref_ids(raw: str | None) -> list[str]:
+    """The ``@RefId`` of each bus interface in the stored ``<BusInterfaces>``."""
+    if not raw:
+        return []
+    return [e.get("RefId", "") for e in bus_interfaces(raw).iter("BusInterface")]
+
+
 def bus_interface(root: ET.Element, ref_id: str) -> ET.Element | None:
     return next(
         (bi for bi in root.iter("BusInterface") if bi.get("RefId") == ref_id), None
     )
+
+
+def rename_bus_interfaces(root: ET.Element, names: Mapping[str, str]) -> dict[str, str]:
+    """Give each ``<BusInterface>`` the ``@RefId`` that ``names`` has for its own, with all its
+    settings; one whose new id the device has already keeps its own. Returns what was renamed."""
+    taken = {element.get("RefId", "") for element in root.iter("BusInterface")}
+    renamed: dict[str, str] = {}
+    for element in root.iter("BusInterface"):
+        old = element.get("RefId", "")
+        new = names.get(old)
+        if new is None or new in taken:
+            continue
+        element.set("RefId", new)
+        taken.add(new)
+        renamed[old] = new
+    return renamed
+
+
+def stored_secure(element: ET.Element | None) -> bool:
+    """Whether a ``<BusInterface>`` is secured (``@IsSecureEnabled``): unless it says otherwise,
+    also one the project has none for."""
+    if element is None:
+        return True
+    return element.get("IsSecureEnabled", "true").lower() not in ("false", "0")
+
+
+def set_stored_secure(element: ET.Element, secured: bool) -> None:
+    if secured:
+        element.attrib.pop("IsSecureEnabled", None)
+    else:
+        element.set("IsSecureEnabled", "false")
 
 
 def add_bus_interfaces(root: ET.Element, ref_ids: Iterable[str]) -> None:
@@ -82,3 +120,30 @@ def add_bus_interfaces(root: ET.Element, ref_ids: Iterable[str]) -> None:
     for ref_id in ref_ids:
         if bus_interface(root, ref_id) is None:
             ET.SubElement(root, "BusInterface", RefId=ref_id)
+
+
+def connected_refs(root: ET.Element, ref_id: str) -> list[str]:
+    """The ids of the group addresses assigned to the bus interface, in order."""
+    element = bus_interface(root, ref_id)
+    if element is None:
+        return []
+    return [
+        ref
+        for connector in element.iter("Connector")
+        if (ref := connector.get("GroupAddressRefId"))
+    ]
+
+
+def set_connected_refs(root: ET.Element, ref_id: str, refs: Iterable[str]) -> None:
+    """Assign the group addresses with the ids ``refs`` to the bus interface, in place of those
+    it has. Its other settings (its password among them) stay."""
+    add_bus_interfaces(root, [ref_id])
+    element = bus_interface(root, ref_id)
+    assert element is not None
+    for connectors in element.findall("Connectors"):
+        element.remove(connectors)
+    connectors = ET.Element("Connectors")
+    for ref in refs:
+        ET.SubElement(connectors, "Connector", GroupAddressRefId=ref)
+    if len(connectors):
+        element.insert(0, connectors)

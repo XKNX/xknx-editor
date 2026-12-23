@@ -146,6 +146,9 @@ msgstr "バス・モニター接続を閉じています…"
 msgid "Bus monitor mode: the normal connection is closed. Nothing can be sent or downloaded until the bus monitor is stopped."
 msgstr "バス・モニター・モード：通常の接続は閉じられています。バス・モニターを停止するまで、送信もダウンロードもできません。"
 
+msgid "The bus monitor closes the normal connection, so it can't start while an operation uses it: {operation}"
+msgstr "バス・モニターは通常の接続を閉じるため、操作が接続を使用している間は開始できません: {operation}"
+
 msgid "Start Bus Monitor"
 msgstr "バス・モニターを開始"
 

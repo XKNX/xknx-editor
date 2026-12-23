@@ -2,8 +2,9 @@
 
 from pathlib import Path
 
-from xknxeditor.proj import ProjectService
+from xknxeditor.proj import ProjectService, export_knxproj, import_knxproj
 from xknxeditor.proj.core.addressing import GroupAddressStyle
+from xknxeditor.proj.core.service import IpSecrets
 
 OLD = "M-0001_A-0010-01-AAAA"
 NEW = "M-0001_A-0020-01-BBBB"
@@ -206,3 +207,74 @@ def test_an_unload_keeps_a_fixed_ip_address(tmp_path: Path) -> None:
     svc.devices(pid)[0].ip_config = {"Assign": "Fixed", "IPAddress": "10.0.0.2"}
     svc.set_device_commissioning(pid, device_id, clear_network=True)
     assert svc.devices(pid)[0].ip_config == {"Assign": "Fixed", "IPAddress": "10.0.0.2"}
+
+
+_BI_OLD, _BI_NEW = f"{OLD}_BI-1", f"{NEW}_BI-4"
+_PASSWORD = "Projekt-Passwort-9"
+
+
+def _change_tunnels(tmp_path: Path) -> tuple[ProjectService, str, int, IpSecrets]:
+    """A secure IP device with two tunnels, changed to an application that has only the first,
+    with its secrets before."""
+    svc, pid, device_id, _ga = _project(tmp_path)
+    svc.set_project_password(pid, _PASSWORD)
+    svc.set_secure_commissioning(pid, device_id, True)
+    svc.ensure_ip_secrets(pid, device_id, [_BI_OLD, f"{OLD}_BI-2"])
+    before = svc.ip_secrets(pid, device_id)
+    svc.change_device_application(
+        pid,
+        device_id,
+        hardware2program_ref_id=NEW_H2P,
+        new_app_id=NEW,
+        com_objects=[],
+        bus_interfaces={_BI_OLD: _BI_NEW},
+    )
+    return svc, pid, device_id, before
+
+
+def _passwords(secrets: IpSecrets) -> dict[str, str | None]:
+    return {b.ref_id: b.password for b in secrets.bus_interfaces}
+
+
+def test_the_bus_interfaces_get_the_ids_of_the_new_application(tmp_path: Path) -> None:
+    svc, pid, device_id, before = _change_tunnels(tmp_path)
+    old = _passwords(before)
+    after = svc.ip_secrets(pid, device_id)
+    assert after.management_password == before.management_password
+    assert after.device_authentication_code == before.device_authentication_code
+    changed = {_BI_NEW: old[_BI_OLD], f"{OLD}_BI-2": old[f"{OLD}_BI-2"]}
+    assert _passwords(after) == changed
+
+    # The secrets of the stored step are encrypted again with a new project password.
+    assert svc.undo(pid)
+    assert svc.ip_secrets(pid, device_id) == before
+    svc.set_project_password(pid, "Another-1")
+    assert svc.redo(pid)
+    assert _passwords(svc.ip_secrets(pid, device_id)) == changed
+    assert svc.undo(pid)
+    assert svc.ip_secrets(pid, device_id) == before
+    svc.close(pid)
+
+
+def test_a_bus_interface_of_the_new_application_is_not_replaced(tmp_path: Path) -> None:
+    svc, pid, device_id, _before = _change_tunnels(tmp_path)
+    secrets = svc.ip_secrets(pid, device_id)
+    assert not svc.rename_bus_interfaces(pid, device_id, {f"{OLD}_BI-2": _BI_NEW})
+    assert svc.ip_secrets(pid, device_id) == secrets
+    ((found, _program, application, refs),) = svc.foreign_bus_interfaces(pid)
+    assert (found, application) == (device_id, NEW)
+    assert refs == svc.bus_interface_refs(pid, device_id) == [_BI_NEW, f"{OLD}_BI-2"]
+    svc.close(pid)
+
+
+def test_the_changed_tunnels_survive_export_and_import(tmp_path: Path) -> None:
+    svc, pid, device_id, _before = _change_tunnels(tmp_path)
+    secrets = svc.ip_secrets(pid, device_id)
+    svc.close(pid)
+    out = tmp_path / "out.knxproj"
+    export_knxproj(tmp_path / "p.xknx", out, password=_PASSWORD)
+    pid = import_knxproj(out, tmp_path / "again.xknx", password=_PASSWORD)
+    assert svc.open(tmp_path / "again.xknx", _PASSWORD) == pid
+    (device,) = svc.devices(pid)
+    assert svc.ip_secrets(pid, device.id) == secrets
+    svc.close(pid)

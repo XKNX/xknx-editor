@@ -256,8 +256,41 @@ msgstr "デバイスをそれ自体で置換することはできません。別
 msgid "Nothing was changed: {reason}"
 msgstr "何も変更されていません：{reason}"
 
-msgid "Swap a device for another model (a template device already in the project), keeping its group-address links. Group objects are matched by number and size; unmatched ones are reported. Parameters are not carried over."
-msgstr "デバイスを別のモデル（プロジェクト内にあるテンプレート・デバイス）に置き換え、グループ・アドレスのリンクを保持します。グループ・オブジェクトは番号とサイズで照合され、一致しないものは報告されます。パラメータは引き継がれません。"
+msgid "Swap a device for a copy of another one in the project (the template). It takes over the room, trade, texts, status and addresses, and the links and settings of the group objects with the same number and size. Its parameters are those of the template. What it cannot take over is listed afterwards."
+msgstr "デバイスをプロジェクト内の別のデバイス (テンプレート) のコピーに置き換えます。部屋、トレード、テキスト、ステータス、アドレスに加え、番号とサイズが同じグループ・オブジェクトのリンクと設定を引き継ぎます。パラメータはテンプレートのものです。引き継げないものは実行後に一覧表示されます。"
+
+msgid "Not taken over:"
+msgstr "引き継がれなかったもの:"
+
+msgid "{object}: no matching group object"
+msgstr "{object}: 対応するグループ・オブジェクトがありません"
+
+msgid "{object}: some of its settings"
+msgstr "{object}: 設定の一部"
+
+msgid "Channel names"
+msgstr "チャンネル名"
+
+msgid "Settings of the tunnels"
+msgstr "トンネルの設定"
+
+msgid "Secure point-to-point links"
+msgstr "セキュアなポイント・ツー・ポイント接続"
+
+msgid "Group object settings"
+msgstr "グループ・オブジェクトの設定"
+
+msgid "Plugin data {name}"
+msgstr "プラグインデータ {name}"
+
+msgid "Found DALI devices and their assignments"
+msgstr "検出された DALI デバイスとその割り当て"
+
+msgid "Not copied: {items}"
+msgstr "コピーされなかったもの: {items}"
+
+msgid "Group object flags"
+msgstr "グループ・オブジェクトのフラグ"
 
 msgid "Device to Replace"
 msgstr "置換するデバイス"
@@ -997,6 +1030,17 @@ msgstr "パラメータをフィルター…"
 msgid "Apply Changes to All Channels"
 msgstr "すべてのチャンネルに変更を適用"
 
+msgid "Also changed in {count} other channel"
+msgid_plural "Also changed in {count} other channels"
+msgstr[0] "他の {count} チャンネルも変更しました"
+
+msgid "Not changed in {count} channel: {channels}"
+msgid_plural "Not changed in {count} channels: {channels}"
+msgstr[0] "{count} チャンネルは変更していません：{channels}"
+
+msgid "No matching parameter found in other channels"
+msgstr "他のチャンネルに対応するパラメーターが見つかりません"
+
 msgid "Hardware"
 msgstr "ハードウェア"
 
@@ -1239,6 +1283,18 @@ msgstr "自動"
 
 msgid "A secured group address can only be linked to devices that are commissioned securely."
 msgstr "安全なグループ・アドレスは、安全にコミッショニングされたデバイスにのみリンクできます。"
+
+msgid "These secured group addresses will be removed from the device's tunnels:"
+msgstr "これらのセキュアなグループ・アドレスは、デバイスのトンネルから削除されます："
+
+msgid "Deactivate Secure Tunneling"
+msgstr "セキュアなトンネリングを無効にする"
+
+msgid "Deactivate secure tunneling of {target}"
+msgstr "セキュアなトンネリングを無効にする: {target}"
+
+msgid "A secured group address can only be assigned to a secured tunnel of a device that is commissioned securely."
+msgstr "安全なグループ・アドレスは、安全にコミッショニングされたデバイスの安全なトンネルにのみ割り当てることができます。"
 
 msgid "Not every device linked to this group address is commissioned securely, so it cannot be secured."
 msgstr "このグループ・アドレスにリンクされたデバイスの一部が安全にコミッショニングされていないため、安全にできません。"
@@ -2001,6 +2057,9 @@ msgstr "送信グループ・アドレスを設定"
 msgid "Set sending group address of {target} to {address}"
 msgstr "送信グループ・アドレスを設定: {target} → {address}"
 
+msgid "Change group addresses of the tunnels of {target}"
+msgstr "トンネルのグループ・アドレスを変更: {target}"
+
 msgid "The device's plug-in configuration decides on which address this object sends. Change it there, in Plugin Config."
 msgstr "このオブジェクトがどのアドレスに送信するかは、デバイスのプラグイン設定で決まります。「プラグイン設定」で変更してください。"
 
@@ -2276,6 +2335,9 @@ msgstr "項目"
 
 msgid "Store plugin data {name}"
 msgstr "プラグインデータ{name}を保存"
+
+msgid "Remove plugin data {name}"
+msgstr "プラグインデータ{name}を削除"
 
 msgid "Unknown"
 msgstr "不明"
@@ -2796,8 +2858,8 @@ msgstr "このグループにはコピーに必要な空きグループ・アド
 msgid "This was copied in another project, or before this project was opened again. Copy it in this project to paste it."
 msgstr "これは別のプロジェクトで、またはこのプロジェクトを開き直す前にコピーされました。貼り付けるには、このプロジェクトでコピーしてください。"
 
-msgid "The configuration was copied in another project, or before this project was opened again: only its parameters can be pasted."
-msgstr "この構成は別のプロジェクトで、またはこのプロジェクトを開き直す前にコピーされました。貼り付けられるのはパラメータだけです。"
+msgid "The configuration was copied in another project, or before this project was opened again: its group address links cannot be pasted."
+msgstr "この構成は別のプロジェクトで、またはこのプロジェクトを開き直す前にコピーされました。グループ・アドレスのリンクは貼り付けられません。"
 
 msgid "The maximum number of group ranges has been reached."
 msgstr "グループ範囲の最大数に達しました。"
@@ -3012,6 +3074,12 @@ msgstr "暗号化済み"
 msgid "The device did not respond ({detail})."
 msgstr "デバイスが応答しませんでした ({detail})。"
 
+msgid "The device at {address} refused the connection. Another program may be connected to it. Try again in a moment."
+msgstr "アドレス {address} のデバイスが接続を拒否しました。別のプログラムが接続している可能性があります。しばらくしてからもう一度お試しください。"
+
+msgid "A device already uses the address {address}, but it cannot be programmed ({detail}). Check which device it is."
+msgstr "アドレス {address} は既にデバイスが使用していますが、そのデバイスをプログラムできません（{detail}）。どのデバイスか確認してください。"
+
 msgid "Check that the device is powered and can be reached from this interface (line, coupler)."
 msgstr "デバイスに電源が入っていて、このインターフェイスから到達できること (ライン、カプラ) を確認してください。"
 
@@ -3020,6 +3088,12 @@ msgstr "新しいデバイスの場合は、ちょうど 1 台のデバイスを
 
 msgid "The download failed after it had begun to write the device, so the device may be partially loaded. Program it again to restore a working state. Cause: {cause}"
 msgstr "デバイスへの書き込みを開始した後でダウンロードに失敗したため、デバイスは一部しかロードされていない可能性があります。正常な状態に戻すには、もう一度プログラムしてください。原因: {cause}"
+
+msgid "The unload failed after it had begun to write the device, so the device may be partially unloaded. Unload it again, or program it to use it. Cause: {cause}"
+msgstr "デバイスへの書き込みを開始した後でアンロードに失敗したため、デバイスは一部しかアンロードされていない可能性があります。もう一度アンロードするか、使用する場合はプログラムしてください。原因: {cause}"
+
+msgid "The unload was canceled after it had begun to write the device, so the device may be partially unloaded. Unload it again, or program it to use it."
+msgstr "デバイスへの書き込みを開始した後でアンロードがキャンセルされたため、デバイスは一部しかアンロードされていない可能性があります。もう一度アンロードするか、使用する場合はプログラムしてください。"
 
 msgid "Running"
 msgstr "実行中"
@@ -5553,6 +5627,9 @@ msgstr "プロジェクトファイル {path} は書き込み禁止のため、�
 
 msgid "The reset was sent, but the device did not confirm it. Some devices ignore this command, others restart without confirming it, so check the device."
 msgstr "リセットを送信しましたが、デバイスは確認を返しませんでした。このコマンドを無視するデバイスや、確認を返さずに再起動するデバイスもあるため、デバイスを確認してください。"
+
+msgid "The restart was sent, but the device did not confirm it. Some devices ignore this command, others restart without confirming it, so check the device. If it did not restart, use “{button}”."
+msgstr "再起動を送信しましたが、デバイスは確認を返しませんでした。このコマンドを無視するデバイスや、確認を返さずに再起動するデバイスもあるため、デバイスを確認してください。デバイスが再起動しなかった場合は、「{button}」を使用してください。"
 
 msgid "The device refused the reset (error code {code})."
 msgstr "デバイスがリセットを拒否しました（エラーコード {code}）。"

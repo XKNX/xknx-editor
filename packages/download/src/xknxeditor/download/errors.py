@@ -2,7 +2,12 @@
 
 from __future__ import annotations
 
+from typing import TYPE_CHECKING
+
 from xknx.exceptions import ManagementConnectionError, ManagementConnectionTimeout
+
+if TYPE_CHECKING:
+    from xknx.telegram.address import IndividualAddress
 
 
 class ManagementAckTimeout(ManagementConnectionTimeout):
@@ -92,6 +97,8 @@ class PartialDownloadError(DownloadError):
     re-download; the original error is the exception's cause (``__cause__``),
     an ``asyncio.CancelledError`` when the download was canceled.
 
+    ``unload``: it was an unload, which may have left a part of the application in the device.
+
     ``tool_key_loaded`` tells whether the device took the new Tool Key before the download
     ended: it is reached with that key from then on. ``tool_key_sent`` is also set when the
     device did not confirm the key: it uses that one or the one before.
@@ -103,8 +110,10 @@ class PartialDownloadError(DownloadError):
         *,
         tool_key_loaded: bool = False,
         tool_key_sent: bool = False,
+        unload: bool = False,
     ) -> None:
         super().__init__(message)
+        self.unload = unload
         self.tool_key_loaded = tool_key_loaded
         self.tool_key_sent = tool_key_sent or tool_key_loaded
 
@@ -249,6 +258,29 @@ class ProgrammingModeError(DownloadError):
 
 class AddressInUseError(DownloadError):
     """The individual address to download is already used by another device."""
+
+
+class DeviceBusyError(AddressInUseError):
+    """The device at the address refused the connection: something else is connected to it."""
+
+    def __init__(self, address: IndividualAddress) -> None:
+        super().__init__(
+            f"The device at {address} refused the connection. It may be busy with another "
+            "connection, e.g. of another program. Try again in a moment."
+        )
+        self.address = address
+
+
+class AddressUsedByOtherDevice(AddressInUseError):
+    """A device answers at the address, but it can't be downloaded (``reason``)."""
+
+    def __init__(self, address: IndividualAddress, reason: str) -> None:
+        super().__init__(
+            f"A device already uses the address {address}, but it can't be programmed: "
+            f"{reason}"
+        )
+        self.address = address
+        self.reason = reason
 
 
 class SerialNumberNotFoundError(DownloadError):

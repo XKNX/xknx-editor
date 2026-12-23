@@ -14,7 +14,6 @@ from editor_gui import file_dialogs
 from editor_gui.device import (
     ComObject,
     address_order,
-    com_object_display_name,
     device_label,
 )
 from editor_gui.device_info import (
@@ -67,6 +66,8 @@ from editor_gui.plugins.project.service import (
     additional_address_error_text,
     interface_bus_access,
 )
+from editor_gui.plugins.project.service_mixins.carry_over import matching_object
+from editor_gui.plugins.project.service_mixins.plugin_copy import not_copied_text
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui import (
     ConfigurePanel,
@@ -865,38 +866,72 @@ class ProjectPlugin:
         return len(self._paste_config_targets(node_id))
 
     def _on_paste_config(
-        self, node_id: int, include_params: bool, include_links: bool
+        self,
+        node_id: int,
+        include_params: bool,
+        include_links: bool,
+        include_objects: bool = True,
     ) -> None:
         """Paste the copied configuration to the devices :meth:`_paste_config_targets` names, as
         one undo step; one that refuses it is told and the others get it."""
         clip = self._device_config_clipboard
         if clip is None:
             return
+        refused: list[str] = []
+        lost: list[tuple[str, str]] = []
         with self._api.project.one_undo_step(S.HISTORY_EV_PASTED_CONFIG):
             for nid in self._paste_config_targets(node_id):
+                device = self._api.project.find_device_by_node_id(nid)
+                target = device_label(device) if device is not None else ""
+                missing: list[str] = []
                 try:
-                    self._api.project.paste_device_config(
+                    ok, _params, _links = self._api.project.paste_device_config(
                         nid,
                         clip,
                         include_params=include_params,
                         include_links=include_links,
+                        include_objects=include_objects,
+                        refused=refused,
+                        on_lost=lambda _source, what, told=missing: told.append(what),
                     )
+                    if ok:
+                        # Of several targets each gets something else.
+                        lost += [(target, what) for what in missing]
                 except ValueError as exc:
                     # Parameters that take a link from a device being programmed.
                     self._api.tell_refused(str(exc))
+        if refused:
+            # The same object of several targets once.
+            names = [
+                S.TOOLS_REPLACE_SETTINGS_REFUSED.format(object=label)
+                for label in dict.fromkeys(refused)
+            ]
+            self._api.tell_refused("\n".join([S.TOOLS_REPLACE_LOST, *names]))
+        if lost:
+            self._report(not_copied_text(lost))
 
     def _on_duplicate_config(
-        self, node_id: int, include_params: bool, include_links: bool
+        self,
+        node_id: int,
+        include_params: bool,
+        include_links: bool,
+        include_objects: bool = True,
     ) -> None:
+        lost: list[tuple[str, str]] = []
+        created: list[int] = []
         try:
-            self._api.project.clone_device(
+            created = self._api.project.clone_device(
                 node_id,
                 1,
                 include_params=include_params,
                 include_links=include_links,
+                include_objects=include_objects,
+                on_lost=lambda device, what: lost.append((device, what)),
             )
         except MediumError as error:
             self._medium_error(error)
+        if created and lost:
+            self._report(not_copied_text(lost))
 
     def _on_delete_device(self, device: "Device | UnloadedDevice") -> None:
         self._delete_device(device.node_id)
@@ -2211,9 +2246,13 @@ class ProjectPlugin:
         the preview shows it. Without ``accept_losses`` nothing is made when some element
         cannot get an address (the error says so)."""
         self.extended_copy_ids = ()
+        lost: list[tuple[str, str]] = []
         try:
             new_ids = self._api.project.extended_copy(
-                ids, options, accept_losses=accept_losses
+                ids,
+                options,
+                accept_losses=accept_losses,
+                on_lost=lambda device, what: lost.append((device, what)),
             )
         except PasteError as exc:
             return 0, [paste_error_text(exc)]
@@ -2224,7 +2263,7 @@ class ProjectPlugin:
         except (CopyOptionsError, KeyError) as exc:
             return 0, [copy_options_error_text(exc)]
         self.extended_copy_ids = tuple(new_ids)
-        return len(new_ids), []
+        return len(new_ids), [not_copied_text(lost)] if new_ids and lost else []
 
     def tools_extended_copy_preview(
         self, ids: list[int], options: ExtendedCopyOptions
@@ -2274,13 +2313,16 @@ class ProjectPlugin:
     def tools_replace_device(
         self, target_node_id: int, template_node_id: int
     ) -> tuple[int, list[str]]:
-        """Replace a device by a template (another project device), keeping its group-address
-        links. Composition: capture the target's links, take the target off its line, clone the
-        template to the target's segment and individual address, remove the target, then
-        re-attach the links to the clone's com-objects matched by number + object size. Roll back
-        if a matched link cannot be restored: the target is then still in the project, and the
-        error says why. A device cannot replace itself, that would only lose what a clone does
-        not take over (its room, serial number, ...).
+        """Replace a device by a template (another project device), keeping what belongs to its
+        place: its room and trade, texts, status, additional addresses and IP settings, and the
+        links and settings of its group objects. Composition: capture these, take the target off
+        its line, clone the template (with its parameters, without the settings of its group
+        objects) to the target's segment and individual address, remove the target, then give
+        them to the clone, its com-objects matched by number + object size. The serial number and
+        the loaded state are the old device's own and go with it. The errors name what the clone
+        does not take. Roll back if a matched link cannot be restored: the target is then still in
+        the project, and the error says why. A device cannot replace itself, that would only lose
+        its serial number and loaded state.
         """
         if target_node_id == template_node_id:
             return 0, [S.TOOLS_REPLACE_ITSELF]
@@ -2294,22 +2336,30 @@ class ProjectPlugin:
         ):
             return 0, [reason]
         errors: list[str] = []
+        # Of the plug-in data of the template.
+        not_copied: list[str] = []
+        plugin_data = project.plugin_data(template_node_id)
         # Why the project refused the link that ends the replacement.
         reasons: list[str] = []
         target_ia = target.individual_address
         segment = project.device_segments().get(target_node_id)
         target_name, target_label = target.name, device_label(target)
-        # number -> (object, [(ga_id, is_sending)]) for the target's linked objects.
-        old_links: dict[int, tuple[ComObject, list[tuple[int, bool]]]] = {}
+        place = project.device_place(target_node_id)
+        # A plug-in stores flags, priorities, data types and texts for its configuration too: only
+        # what was changed besides belongs to the device.
+        own = project.own_object_settings(target)
+        settings = (
+            project.object_settings(target) if own is None else list(own.settings)
+        )
+        # number -> {ga_id: is_sending} for the target's linked objects.
+        old_links: dict[int, dict[int, bool]] = {}
         for co in target.get_visible_com_objects():
             if co.db_id is None:
                 continue
-            links = self._api.project.get_links_for_com_object(co.db_id)
-            if links:
-                old_links[co.number] = (
-                    co,
-                    [(link.group_address_id, link.is_sending) for link in links],
-                )
+            for link in project.get_links_for_com_object(co.db_id):
+                links = old_links.setdefault(co.number, {})
+                sends = links.get(link.group_address_id, False) or link.is_sending
+                links[link.group_address_id] = sends
         # The replacement has to get all its additional addresses, unless the target lacks some
         # itself or has no address.
         has_all_addresses = project.additional_address_count(target) <= sum(
@@ -2324,10 +2374,13 @@ class ProjectPlugin:
             new_ids = project.clone_device(
                 template_node_id,
                 1,
+                include_objects=False,
                 segment_id=segment,
                 address=parse_ia(target_ia)[2] if target_ia else None,
                 require_additional_addresses=bool(target_ia) and has_all_addresses,
                 unassigned=segment is None,
+                on_lost=lambda _template, what: not_copied.append(what),
+                link_plugin_groups=False,
             )
         except IndividualAddressInUseError as exc:
             raise _BulkEditFailed(
@@ -2351,22 +2404,27 @@ class ProjectPlugin:
         project.set_device_name(new_id, new_dev.name, target_name)
         if segment is not None and not target_ia:
             project.park_device(new_id)
-        new_by_number = {
-            co.number: co
-            for co in new_dev.get_visible_com_objects()
-            if co.db_id is not None
-        }
+        lost = project.take_over_place(new_id, place) if place is not None else []
+        taken, left = (
+            (settings, []) if own is None else project.own_settings_for(new_id, own)
+        )
+        refused = project.apply_object_settings(new_id, taken, reset=False) + left
+        new_dev = project.find_device_by_node_id(new_id) or new_dev
+        new_objects = new_dev.get_visible_com_objects()
         mapped = 0
-        for number, (co, gas) in old_links.items():
-            size = co.object_size
-            nco = new_by_number.get(number)
-            if nco is None or (size and nco.object_size and size != nco.object_size):
-                errors.append(f"object #{number}: no matching object on replacement")
+        for old in settings:
+            # Popped: another object of the same number does not get them again.
+            gas = sending_first(old_links.pop(old.number, {}).items())
+            nco = matching_object(new_objects, old.number, old.size)
+            if nco is None or nco.db_id is None:
+                if gas or old.any_set:
+                    addresses = [project.get_group_address(ga_id) for ga_id, _ in gas]
+                    label = ", ".join(
+                        [old.label, *(ga.address for ga in addresses if ga is not None)]
+                    )
+                    errors.append(S.TOOLS_REPLACE_NO_OBJECT.format(object=label))
                 continue
-            assert (
-                nco.db_id is not None
-            )  # new_by_number only holds objects with a db_id
-            for ga_id, is_sending in sending_first(gas):
+            for ga_id, is_sending in gas:
                 if (
                     project.link_com_object_to_ga(
                         nco.db_id,
@@ -2377,12 +2435,24 @@ class ProjectPlugin:
                     is None
                 ):
                     ga = project.get_group_address(ga_id)
-                    link = f"#{number} {com_object_display_name(co)}"
-                    if ga is not None:
-                        link = f"{link}, {ga.address}"
+                    link = f"{old.label}, {ga.address}" if ga is not None else old.label
                     reason = " ".join(reasons) or S.OPERATION_FAILED
                     raise _BulkEditFailed(f"{link}: {reason}")
-            mapped += 1
+            if gas and old.acknowledges:
+                project.set_acknowledged(nco.db_id, old.acknowledges)
+            mapped += bool(gas)
+        # The controls of the template keep the group addresses the new device links.
+        project.copy_plugin_groups(
+            new_id,
+            {ga: ga for ga in plugin_data.groups},
+            plugin_data,
+            lambda _template, what: not_copied.append(what),
+        )
+        errors += [
+            S.TOOLS_REPLACE_SETTINGS_REFUSED.format(object=old.label) for old in refused
+        ]
+        errors += lost
+        errors += dict.fromkeys(not_copied)
         self._api.log.info(
             "replace device",
             plugin="project",
@@ -2955,9 +3025,7 @@ class ProjectPlugin:
     ) -> None:
         """A parameter edit with "Apply Changes to All Channels" on (one undo step)."""
         try:
-            channels = self._api.project.set_param_in_channels(
-                device, param_id, new_value
-            )
+            edit = self._api.project.set_param_in_channels(device, param_id, new_value)
         except ValueError as exc:
             from editor_gui.native_pages import NativeConfirmationRequired
 
@@ -2970,12 +3038,20 @@ class ProjectPlugin:
                 error=str(exc),
             )
             return
+        if edit is None:
+            return
         self._api.log.info(
             "parameter changed in all channels",
             plugin="project",
             param=param_id,
-            channels=len(channels),
+            channels=len(edit.applied),
+            left_out=", ".join(edit.left_out),
         )
+        text = S.CHANNEL_EDIT_RESULT(len(edit.applied), edit.left_out)
+        if edit.left_out:
+            self._api.tell_refused(text)
+        elif self._api.notify is not None:
+            self._api.notify(text)
 
     def _handle_param_change_selected(
         self, node_ids: list[int], param_id: str, new_value: str
@@ -3041,12 +3117,21 @@ class ProjectPlugin:
         options: PasteOptions,
     ) -> str | None:
         """Paste the copies the Paste Special dialog asked for; the reason when it cannot."""
+        lost: list[tuple[str, str]] = []
         try:
-            self._api.project.paste(kind, ids, target, options)
+            created = self._api.project.paste(
+                kind,
+                ids,
+                target,
+                options,
+                on_lost=lambda device, what: lost.append((device, what)),
+            )
         except PasteError as exc:
             return paste_error_text(exc)
         except SecurityTablesFull as exc:
             return str(exc)
+        if created and lost:
+            self._report(not_copied_text(lost))
         return None
 
     def _handle_name_change(
@@ -3227,7 +3312,10 @@ class ProjectPlugin:
         project = self._api.project
         try:
             if field == "secure_tunnelling":
-                project.set_ip_secure_settings(device, secure_tunnelling=bool(value))
+                if value:
+                    project.set_ip_secure_settings(device, secure_tunnelling=True)
+                else:
+                    self._deactivate_secure_tunnelling(device)
             elif field == "interface_password" and isinstance(value, tuple):
                 ref, password = cast("tuple[str, str]", value)
                 project.set_ip_secure_settings(
@@ -3300,22 +3388,69 @@ class ProjectPlugin:
             if done and then is not None:
                 then()
 
-        if impact is None or not (impact.unsecured or impact.removed_from):
+        if impact is None or not (
+            impact.unsecured or impact.removed_from or impact.removed_assignments
+        ):
             deactivate()
             return
 
         def names(ids: list[int]) -> list[str]:
-            labels: list[str] = []
-            for ga_id in ids:
-                ga = self._api.project.get_group_address(ga_id)
-                if ga is not None:
-                    labels.append(f"{ga.address} {ga.name}".strip())
-            return labels
+            return [name for ga_id in ids if (name := self._address_label(ga_id))]
 
         label = f"{device.individual_address or '-'} {device.display_name}".strip()
         self._secure_commissioning_dialog.open(
-            label, names(impact.unsecured), names(impact.removed_from), deactivate
+            label,
+            names(impact.unsecured),
+            names(impact.removed_from),
+            deactivate,
+            self._assignment_labels(device, impact.removed_assignments),
         )
+
+    def _deactivate_secure_tunnelling(self, device: "Device") -> None:
+        """Take the security from the device's tunnels, after confirming which group addresses
+        they lose with it, if any."""
+        project = self._api.project
+        lost = project.secure_tunnelling_impact(device)
+        asked_for = DownloadTarget.capture(project, device)
+
+        def deactivate() -> None:
+            if not asked_for.matches(project):
+                self._api.log.error(S.DEVICE_CHANGED, plugin="project")
+                return
+            project.set_ip_secure_settings(device, secure_tunnelling=False)
+
+        if not lost:
+            project.set_ip_secure_settings(device, secure_tunnelling=False)
+            return
+        label = f"{device.individual_address or '-'} {device.display_name}".strip()
+        self._secure_commissioning_dialog.open(
+            label,
+            [],
+            [],
+            deactivate,
+            self._assignment_labels(device, lost),
+            tunnelling=True,
+        )
+
+    def _address_label(self, ga_id: int) -> str:
+        """A group address with its name; "" for one the project lacks."""
+        ga = self._api.project.get_group_address(ga_id)
+        return "" if ga is None else f"{ga.address} {ga.name}".strip()
+
+    def _assignment_labels(
+        self, device: "Device", assignments: list[tuple[str, int]]
+    ) -> list[str]:
+        """Group addresses assigned to tunnels, each with the address of its tunnel."""
+        if not assignments:
+            return []
+        tunnels = {
+            interface.ref_id: interface.address
+            for interface in self._api.project.bus_interfaces(device.node_id)
+        }
+        return [
+            f"{tunnels.get(ref_id) or '-'}: {self._address_label(ga_id)}"
+            for ref_id, ga_id in assignments
+        ]
 
     def _add_certificate(self, code: str) -> str | None:
         """Store the entered FDSK for the device it was asked for; an error message otherwise.

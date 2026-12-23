@@ -321,7 +321,7 @@ def test_the_menu_tells_why_nothing_is_pasted(
 
 
 @_NEW_SESSION
-def test_a_configuration_of_another_project_brings_its_parameters_only(
+def test_a_configuration_of_another_project_brings_no_links(
     editor: Editor, switch: Callable[[Editor], None]
 ) -> None:
     source = editor.project.find_device_by_node_id(_FIRST)
@@ -355,7 +355,7 @@ def test_the_configuration_dialog_offers_the_links_in_their_project_only(
     editor.plugin._on_copy_config(_FIRST)
     if other:
         editor.open("B")
-    pasted: list[tuple[int, bool, bool]] = []
+    pasted: list[tuple[int, bool, bool, bool]] = []
     texts: list[str] = []
     real_text = imgui.text_wrapped
     monkeypatch.setattr(
@@ -373,7 +373,7 @@ def test_the_configuration_dialog_offers_the_links_in_their_project_only(
     assert (S.CONFIG_NO_LINKS_OTHER_PROJECT in texts) is other
     clicks.button = S.CONFIG_PASTE_BTN
     _frames(dialog.render, 1)
-    assert pasted == [(_SECOND, True, not other)]
+    assert pasted == [(_SECOND, True, not other, True)]
 
 
 # --- the group objects table -------------------------------------------------------------------
@@ -717,7 +717,9 @@ def test_secure_commissioning_is_not_deactivated_in_another_project(
     monkeypatch.setattr(
         project,
         "secure_commissioning_impact",
-        lambda _d: SimpleNamespace(unsecured=[_FIRST], removed_from=[]),
+        lambda _d: SimpleNamespace(
+            unsecured=[_FIRST], removed_from=[], removed_assignments=[]
+        ),
     )
     monkeypatch.setattr(
         project, "set_secure_commissioning", lambda _d, on: deactivated.append(on)
@@ -725,7 +727,7 @@ def test_secure_commissioning_is_not_deactivated_in_another_project(
     monkeypatch.setattr(
         editor.plugin._secure_commissioning_dialog,
         "open",
-        lambda _label, _unsecured, _removed, confirm: asked.append(confirm),
+        lambda _label, _unsecured, _removed, confirm, _lost: asked.append(confirm),
     )
     device = project.find_device_by_node_id(_FIRST)
     editor.plugin._change_secure_commissioning(device, False)

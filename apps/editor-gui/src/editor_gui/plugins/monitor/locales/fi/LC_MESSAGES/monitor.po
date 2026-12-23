@@ -147,6 +147,9 @@ msgstr "Suljetaan väylän seurannan yhteyttä…"
 msgid "Bus monitor mode: the normal connection is closed. Nothing can be sent or downloaded until the bus monitor is stopped."
 msgstr "Väylän seurantatila: normaali yhteys on suljettu. Mitään ei voi lähettää tai ladata ennen kuin väylän seuranta lopetetaan."
 
+msgid "The bus monitor closes the normal connection, so it can't start while an operation uses it: {operation}"
+msgstr "Väylän seuranta sulkee normaalin yhteyden, joten sitä ei voi käynnistää, kun toiminto käyttää yhteyttä: {operation}"
+
 msgid "Start Bus Monitor"
 msgstr "Käynnistä väylän seuranta"
 

@@ -256,8 +256,41 @@ msgstr "Устройство нельзя заменить им самим. Вы
 msgid "Nothing was changed: {reason}"
 msgstr "Ничего не изменено: {reason}"
 
-msgid "Swap a device for another model (a template device already in the project), keeping its group-address links. Group objects are matched by number and size; unmatched ones are reported. Parameters are not carried over."
-msgstr "Заменить устройство другой моделью (устройством-шаблоном, уже имеющимся в проекте) с сохранением связей с групповыми адресами. Групповые объекты сопоставляются по номеру и размеру; несопоставленные выводятся в отчёте. Параметры не переносятся."
+msgid "Swap a device for a copy of another one in the project (the template). It takes over the room, trade, texts, status and addresses, and the links and settings of the group objects with the same number and size. Its parameters are those of the template. What it cannot take over is listed afterwards."
+msgstr "Заменяет устройство копией другого устройства проекта (шаблона). Оно получает помещение, систему, тексты, статус и адреса, а также связи и настройки групповых объектов с тем же номером и размером. Параметры берутся из шаблона. То, что перенести нельзя, затем выводится списком."
+
+msgid "Not taken over:"
+msgstr "Не перенесено:"
+
+msgid "{object}: no matching group object"
+msgstr "{object}: нет подходящего группового объекта"
+
+msgid "{object}: some of its settings"
+msgstr "{object}: часть настроек"
+
+msgid "Channel names"
+msgstr "Имена каналов"
+
+msgid "Settings of the tunnels"
+msgstr "Настройки туннелей"
+
+msgid "Secure point-to-point links"
+msgstr "Защищённые соединения «точка-точка»"
+
+msgid "Group object settings"
+msgstr "Настройки групповых объектов"
+
+msgid "Plugin data {name}"
+msgstr "Данные плагина {name}"
+
+msgid "Found DALI devices and their assignments"
+msgstr "Найденные устройства DALI и их назначения"
+
+msgid "Not copied: {items}"
+msgstr "Не скопировано: {items}"
+
+msgid "Group object flags"
+msgstr "Флаги групповых объектов"
 
 msgid "Device to Replace"
 msgstr "Заменяемое устройство"
@@ -997,6 +1030,21 @@ msgstr "Фильтр параметров…"
 msgid "Apply Changes to All Channels"
 msgstr "Применить изменения ко всем каналам"
 
+msgid "Also changed in {count} other channel"
+msgid_plural "Also changed in {count} other channels"
+msgstr[0] "Изменено также в {count} другом канале"
+msgstr[1] "Изменено также в {count} других каналах"
+msgstr[2] "Изменено также в {count} других каналах"
+
+msgid "Not changed in {count} channel: {channels}"
+msgid_plural "Not changed in {count} channels: {channels}"
+msgstr[0] "Не изменено в {count} канале: {channels}"
+msgstr[1] "Не изменено в {count} каналах: {channels}"
+msgstr[2] "Не изменено в {count} каналах: {channels}"
+
+msgid "No matching parameter found in other channels"
+msgstr "В других каналах соответствующий параметр не найден"
+
 msgid "Hardware"
 msgstr "Аппаратные средства"
 
@@ -1241,6 +1289,18 @@ msgstr "Автоматически"
 
 msgid "A secured group address can only be linked to devices that are commissioned securely."
 msgstr "Защищённый групповой адрес можно связать только с устройствами, вводимыми в эксплуатацию с защитой."
+
+msgid "These secured group addresses will be removed from the device's tunnels:"
+msgstr "Эти защищённые групповые адреса будут удалены из туннелей устройства:"
+
+msgid "Deactivate Secure Tunneling"
+msgstr "Отключить защиту туннелирования"
+
+msgid "Deactivate secure tunneling of {target}"
+msgstr "Отключить защиту туннелирования: {target}"
+
+msgid "A secured group address can only be assigned to a secured tunnel of a device that is commissioned securely."
+msgstr "Защищённый групповой адрес можно назначить только защищённому туннелю устройства, вводимого в эксплуатацию с защитой."
 
 msgid "Not every device linked to this group address is commissioned securely, so it cannot be secured."
 msgstr "Не все устройства, связанные с этим групповым адресом, вводятся в эксплуатацию с защитой, поэтому его нельзя защитить."
@@ -2003,6 +2063,9 @@ msgstr "Задать передающий групповой адрес"
 msgid "Set sending group address of {target} to {address}"
 msgstr "Задать передающий групповой адрес: {target} → {address}"
 
+msgid "Change group addresses of the tunnels of {target}"
+msgstr "Изменить групповые адреса туннелей: {target}"
+
 msgid "The device's plug-in configuration decides on which address this object sends. Change it there, in Plugin Config."
 msgstr "На какой адрес передаёт этот объект, определяет настройка плагина устройства. Измените это там, в разделе «Настройка плагина»."
 
@@ -2278,6 +2341,9 @@ msgstr "Запись"
 
 msgid "Store plugin data {name}"
 msgstr "Сохранить данные плагина {name}"
+
+msgid "Remove plugin data {name}"
+msgstr "Удалить данные плагина {name}"
 
 msgid "Unknown"
 msgstr "Неопределенный"
@@ -2798,8 +2864,8 @@ msgstr "В группе слишком мало свободных группо�
 msgid "This was copied in another project, or before this project was opened again. Copy it in this project to paste it."
 msgstr "Это было скопировано в другом проекте или до повторного открытия этого проекта. Чтобы вставить, скопируйте это в этом проекте."
 
-msgid "The configuration was copied in another project, or before this project was opened again: only its parameters can be pasted."
-msgstr "Конфигурация была скопирована в другом проекте или до повторного открытия этого проекта: можно вставить только её параметры."
+msgid "The configuration was copied in another project, or before this project was opened again: its group address links cannot be pasted."
+msgstr "Конфигурация была скопирована в другом проекте или до повторного открытия этого проекта: её связи с групповыми адресами вставить нельзя."
 
 msgid "The maximum number of group ranges has been reached."
 msgstr "Достигнуто максимальное количество диапазонов групп."
@@ -3014,6 +3080,12 @@ msgstr "Зашифровано"
 msgid "The device did not respond ({detail})."
 msgstr "Устройство не ответило ({detail})."
 
+msgid "The device at {address} refused the connection. Another program may be connected to it. Try again in a moment."
+msgstr "Устройство с адресом {address} отклонило соединение. Возможно, к нему подключена другая программа. Повторите попытку чуть позже."
+
+msgid "A device already uses the address {address}, but it cannot be programmed ({detail}). Check which device it is."
+msgstr "Адрес {address} уже использует устройство, которое невозможно запрограммировать ({detail}). Проверьте, какое это устройство."
+
 msgid "Check that the device is powered and can be reached from this interface (line, coupler)."
 msgstr "Проверьте, что на устройство подано питание и оно доступно с этого интерфейса (линия, линейный соединитель)."
 
@@ -3022,6 +3094,12 @@ msgstr "Для нового устройства переведите в реж�
 
 msgid "The download failed after it had begun to write the device, so the device may be partially loaded. Program it again to restore a working state. Cause: {cause}"
 msgstr "Загрузка прервалась после того, как началась запись в устройство, поэтому устройство может быть загружено лишь частично. Запрограммируйте его снова, чтобы восстановить рабочее состояние. Причина: {cause}"
+
+msgid "The unload failed after it had begun to write the device, so the device may be partially unloaded. Unload it again, or program it to use it. Cause: {cause}"
+msgstr "Выгрузка прервалась после того, как началась запись в устройство, поэтому устройство может быть выгружено лишь частично. Выгрузите его снова или запрограммируйте, чтобы использовать. Причина: {cause}"
+
+msgid "The unload was canceled after it had begun to write the device, so the device may be partially unloaded. Unload it again, or program it to use it."
+msgstr "Выгрузка была отменена после того, как началась запись в устройство, поэтому устройство может быть выгружено лишь частично. Выгрузите его снова или запрограммируйте, чтобы использовать."
 
 msgid "Running"
 msgstr "Выполняется"
@@ -5670,6 +5748,9 @@ msgstr "Файл проекта {path} защищён от записи, поэ�
 
 msgid "The reset was sent, but the device did not confirm it. Some devices ignore this command, others restart without confirming it, so check the device."
 msgstr "Сброс отправлен, но устройство его не подтвердило. Некоторые устройства игнорируют эту команду, другие перезапускаются без подтверждения, поэтому проверьте устройство."
+
+msgid "The restart was sent, but the device did not confirm it. Some devices ignore this command, others restart without confirming it, so check the device. If it did not restart, use “{button}”."
+msgstr "Команда перезапуска отправлена, но устройство её не подтвердило. Некоторые устройства игнорируют эту команду, другие перезапускаются без подтверждения, поэтому проверьте устройство. Если устройство не перезапустилось, используйте «{button}»."
 
 msgid "The device refused the reset (error code {code})."
 msgstr "Устройство отклонило сброс (код ошибки {code})."

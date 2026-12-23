@@ -256,8 +256,41 @@ msgstr "Një pajisje nuk mund të zëvendësojë vetveten. Zgjidhni një pajisje
 msgid "Nothing was changed: {reason}"
 msgstr "Asgjë nuk u ndryshua: {reason}"
 
-msgid "Swap a device for another model (a template device already in the project), keeping its group-address links. Group objects are matched by number and size; unmatched ones are reported. Parameters are not carried over."
-msgstr "Ndërroni një pajisje me një model tjetër (një pajisje shabllon që është tashmë në projekt), duke ruajtur lidhjet e saj me adresat e grupeve. Objektet e grupit përputhen sipas numrit dhe madhësisë; ato pa përputhje raportohen. Parametrat nuk barten."
+msgid "Swap a device for a copy of another one in the project (the template). It takes over the room, trade, texts, status and addresses, and the links and settings of the group objects with the same number and size. Its parameters are those of the template. What it cannot take over is listed afterwards."
+msgstr "Zëvendëson një pajisje me kopjen e një tjetre në projekt (shabllonit). Ajo merr dhomën, sektorin, tekstet, statusin dhe adresat, si dhe lidhjet dhe cilësimet e objekteve të grupit me të njëjtin numër dhe madhësi. Parametrat janë ata të shabllonit. Çfarë nuk mund të merret renditet më pas."
+
+msgid "Not taken over:"
+msgstr "Nuk u morën:"
+
+msgid "{object}: no matching group object"
+msgstr "{object}: asnjë objekt grupi përkatës"
+
+msgid "{object}: some of its settings"
+msgstr "{object}: një pjesë e cilësimeve"
+
+msgid "Channel names"
+msgstr "Emrat e kanaleve"
+
+msgid "Settings of the tunnels"
+msgstr "Cilësimet e tuneleve"
+
+msgid "Secure point-to-point links"
+msgstr "Lidhje të sigurta pikë më pikë"
+
+msgid "Group object settings"
+msgstr "Cilësimet e objekteve të grupit"
+
+msgid "Plugin data {name}"
+msgstr "Të dhënat e plugin-it {name}"
+
+msgid "Found DALI devices and their assignments"
+msgstr "Pajisjet DALI të gjetura dhe caktimet e tyre"
+
+msgid "Not copied: {items}"
+msgstr "Nuk u kopjuan: {items}"
+
+msgid "Group object flags"
+msgstr "Flamujt e objekteve të grupit"
 
 msgid "Device to Replace"
 msgstr "Pajisja që do të zëvendësohet"
@@ -997,6 +1030,19 @@ msgstr "Filtro parametrat…"
 msgid "Apply Changes to All Channels"
 msgstr "Zbato ndryshimet te të gjitha kanalet"
 
+msgid "Also changed in {count} other channel"
+msgid_plural "Also changed in {count} other channels"
+msgstr[0] "Ndryshuar edhe në {count} kanal tjetër"
+msgstr[1] "Ndryshuar edhe në {count} kanale të tjera"
+
+msgid "Not changed in {count} channel: {channels}"
+msgid_plural "Not changed in {count} channels: {channels}"
+msgstr[0] "Pa ndryshuar në {count} kanal: {channels}"
+msgstr[1] "Pa ndryshuar në {count} kanale: {channels}"
+
+msgid "No matching parameter found in other channels"
+msgstr "Nuk u gjet parametër përkatës në kanalet e tjera"
+
 msgid "Hardware"
 msgstr "Hardueri"
 
@@ -1241,6 +1287,18 @@ msgstr "Automatike"
 
 msgid "A secured group address can only be linked to devices that are commissioned securely."
 msgstr "Një adresë grupi e siguruar mund të lidhet vetëm me pajisje që vihen në punë në mënyrë të sigurt."
+
+msgid "These secured group addresses will be removed from the device's tunnels:"
+msgstr "Këto adresa grupi të siguruara do të hiqen nga tunelet e pajisjes:"
+
+msgid "Deactivate Secure Tunneling"
+msgstr "Çaktivizo tunneling-un e sigurt"
+
+msgid "Deactivate secure tunneling of {target}"
+msgstr "Çaktivizo tunneling-un e sigurt: {target}"
+
+msgid "A secured group address can only be assigned to a secured tunnel of a device that is commissioned securely."
+msgstr "Një adresë grupi e siguruar mund t'i caktohet vetëm një tuneli të siguruar të një pajisjeje që vihet në punë në mënyrë të sigurt."
 
 msgid "Not every device linked to this group address is commissioned securely, so it cannot be secured."
 msgstr "Jo të gjitha pajisjet e lidhura me këtë adresë grupi vihen në punë në mënyrë të sigurt, prandaj ajo nuk mund të sigurohet."
@@ -2003,6 +2061,9 @@ msgstr "Cakto adresën dërguese të grupit"
 msgid "Set sending group address of {target} to {address}"
 msgstr "Cakto adresën dërguese të grupit: {target} → {address}"
 
+msgid "Change group addresses of the tunnels of {target}"
+msgstr "Ndrysho adresat e grupit të tuneleve: {target}"
+
 msgid "The device's plug-in configuration decides on which address this object sends. Change it there, in Plugin Config."
 msgstr "Konfigurimi i plugin-it të pajisjes përcakton se në cilën adresë dërgon ky objekt. Ndryshojeni atje, te Konfigurimi i plugin-it."
 
@@ -2278,6 +2339,9 @@ msgstr "Zëri"
 
 msgid "Store plugin data {name}"
 msgstr "Ruaj të dhënat e plugin-it {name}"
+
+msgid "Remove plugin data {name}"
+msgstr "Hiq të dhënat e plugin-it {name}"
 
 msgid "Unknown"
 msgstr "E panjohur"
@@ -2798,8 +2862,8 @@ msgstr "Grupi ka shumë pak adresa grupi të lira për kopjet."
 msgid "This was copied in another project, or before this project was opened again. Copy it in this project to paste it."
 msgstr "Kjo u kopjua në një projekt tjetër ose para se ky projekt të hapej përsëri. Kopjojeni në këtë projekt për ta ngjitur."
 
-msgid "The configuration was copied in another project, or before this project was opened again: only its parameters can be pasted."
-msgstr "Konfigurimi u kopjua në një projekt tjetër ose para se ky projekt të hapej përsëri: mund të ngjiten vetëm parametrat e tij."
+msgid "The configuration was copied in another project, or before this project was opened again: its group address links cannot be pasted."
+msgstr "Konfigurimi u kopjua në një projekt tjetër ose para se ky projekt të hapej përsëri: lidhjet e tij të adresave të grupeve nuk mund të ngjiten."
 
 msgid "The maximum number of group ranges has been reached."
 msgstr "U arrit numri maksimal i diapazoneve të grupeve."
@@ -3014,6 +3078,12 @@ msgstr "I enkriptuar"
 msgid "The device did not respond ({detail})."
 msgstr "Pajisja nuk u përgjigj ({detail})."
 
+msgid "The device at {address} refused the connection. Another program may be connected to it. Try again in a moment."
+msgstr "Pajisja në adresën {address} e refuzoi lidhjen. Mund të jetë i lidhur me të një program tjetër. Provoni përsëri pas pak."
+
+msgid "A device already uses the address {address}, but it cannot be programmed ({detail}). Check which device it is."
+msgstr "Një pajisje e përdor tashmë adresën {address}, por nuk mund të programohet ({detail}). Kontrolloni se cila pajisje është."
+
 msgid "Check that the device is powered and can be reached from this interface (line, coupler)."
 msgstr "Kontrolloni që pajisja të jetë e ushqyer me tension dhe e arritshme nga kjo ndërfaqe (linja, çiftuesi)."
 
@@ -3022,6 +3092,12 @@ msgstr "Për një pajisje të re, vendosni saktësisht një pajisje në modalite
 
 msgid "The download failed after it had begun to write the device, so the device may be partially loaded. Program it again to restore a working state. Cause: {cause}"
 msgstr "Programimi dështoi pasi kishte nisur shkrimi në pajisje, prandaj pajisja mund të jetë e ngarkuar vetëm pjesërisht. Programojeni përsëri për të rikthyer një gjendje funksionale. Shkaku: {cause}"
+
+msgid "The unload failed after it had begun to write the device, so the device may be partially unloaded. Unload it again, or program it to use it. Cause: {cause}"
+msgstr "Çngarkimi dështoi pasi kishte nisur shkrimi në pajisje, prandaj pajisja mund të jetë e çngarkuar vetëm pjesërisht. Çngarkojeni përsëri ose programojeni për ta përdorur. Shkaku: {cause}"
+
+msgid "The unload was canceled after it had begun to write the device, so the device may be partially unloaded. Unload it again, or program it to use it."
+msgstr "Çngarkimi u anulua pasi kishte nisur shkrimi në pajisje, prandaj pajisja mund të jetë e çngarkuar vetëm pjesërisht. Çngarkojeni përsëri ose programojeni për ta përdorur."
 
 msgid "Running"
 msgstr "Po ekzekutohet"
@@ -5616,6 +5692,9 @@ msgstr "Skedari i projektit {path} është i mbrojtur nga shkrimi, prandaj ndrys
 
 msgid "The reset was sent, but the device did not confirm it. Some devices ignore this command, others restart without confirming it, so check the device."
 msgstr "Rivendosja u dërgua, por pajisja nuk e konfirmoi. Disa pajisje e shpërfillin këtë komandë, të tjera rinisen pa e konfirmuar, prandaj kontrolloni pajisjen."
+
+msgid "The restart was sent, but the device did not confirm it. Some devices ignore this command, others restart without confirming it, so check the device. If it did not restart, use “{button}”."
+msgstr "Rinisja u dërgua, por pajisja nuk e konfirmoi. Disa pajisje e shpërfillin këtë komandë, të tjera rinisen pa e konfirmuar, prandaj kontrolloni pajisjen. Nëse pajisja nuk u rinis, përdorni “{button}”."
 
 msgid "The device refused the reset (error code {code})."
 msgstr "Pajisja e refuzoi rivendosjen (kodi i gabimit {code})."

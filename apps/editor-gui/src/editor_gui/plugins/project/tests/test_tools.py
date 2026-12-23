@@ -6,6 +6,8 @@ from types import SimpleNamespace
 
 from editor_gui.plugins.project.extended_copy import ExtendedCopyOptions, General
 from editor_gui.plugins.project.paste import PasteError, paste_error_text
+from editor_gui.plugins.project.service_mixins.carry_over import ObjectSettings
+from editor_gui.plugins.project.service_mixins.plugin_copy import PluginData
 from editor_gui.plugins.project.tests._undo import recording_plugin as _plugin
 from editor_gui.plugins.project.ui.tools import (
     match_by_number,
@@ -180,7 +182,7 @@ class FakeCopyProject:
         self.calls: list[tuple[list[int], ExtendedCopyOptions, bool]] = []
         self._error = error
 
-    def extended_copy(self, node_ids, options, *, accept_losses=False):
+    def extended_copy(self, node_ids, options, *, accept_losses=False, on_lost=None):
         if self._error is not None:
             raise self._error
         self.calls.append((node_ids, options, accept_losses))
@@ -263,15 +265,46 @@ class FakeReplaceProject:
         node_id,
         count=1,
         *,
+        include_objects=True,
         segment_id=None,
         address=None,
         require_additional_addresses=False,
         unassigned=False,
+        on_lost=None,
+        link_plugin_groups=True,
     ):
+        # The settings of the template's objects belong to its place.
+        assert not include_objects
         # The address is free, and the target still there, so the copy gets another id.
         assert (self.unlinked, self.removed) == ([1], [])
         self.cloned.append((node_id, segment_id, address))
         return [100]
+
+    def device_place(self, nid):
+        return None
+
+    def plugin_data(self, nid):
+        return PluginData()
+
+    def copy_plugin_groups(self, nid, targets, data, on_lost):
+        assert (nid, targets) == (100, {})
+
+    def own_object_settings(self, device):
+        return None
+
+    def object_settings(self, device):
+        settings = {"flags": {}, "priority": None, "datapoint_type": None}
+        texts = {"description": None, "texts": {}, "acknowledges": None}
+        return [
+            ObjectSettings(
+                number=co.number, size=co.object_size, label="", **settings, **texts
+            )
+            for co in device.get_visible_com_objects()
+        ]
+
+    def apply_object_settings(self, nid, settings, *, reset):
+        assert (nid, reset) == (100, False)
+        return []
 
     def set_device_name(self, nid, old, new):
         if nid == 100:

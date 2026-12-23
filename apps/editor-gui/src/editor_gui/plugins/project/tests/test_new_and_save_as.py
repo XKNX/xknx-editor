@@ -9,6 +9,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import pytest
+
 from editor_gui.plugins.base import Logger
 from editor_gui.plugins.catalog.service import CatalogService
 from editor_gui.plugins.logger.service import LogService
@@ -28,6 +30,37 @@ def test_new_over_existing_file_starts_fresh(tmp_path: Path) -> None:
     proj.create_group_address(address="1/2/3", name="old")
     proj.new(p)  # overwrite the same path — must not collide, must be empty
     assert [g.address for g in proj.group_addresses] == []
+
+
+@pytest.mark.parametrize("step", ["create", "replace"])
+def test_a_failed_new_project_keeps_the_file_and_the_open_project(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, step: str
+) -> None:
+    proj = _project(tmp_path)
+    old, current = tmp_path / "old.xknx", tmp_path / "current.xknx"
+    proj.new(old)
+    proj.create_group_address(address="1/2/3", name="keep")
+    proj.new(current)
+
+    def full(*_args: object, **_kwargs: object) -> None:
+        raise OSError("No space left on device")
+
+    with monkeypatch.context() as patch:
+        if step == "create":
+            patch.setattr("xknxeditor.proj.core.service.seed_new_project", full)
+        else:
+            patch.setattr("editor_gui.plugins.project.service.os.replace", full)
+        with pytest.raises(OSError, match="No space left"):
+            proj.new(old)
+    assert sorted(p.name for p in tmp_path.glob("*.xknx*")) == [
+        "c.xknxcatalog",
+        "current.xknx",
+        "old.xknx",
+    ]
+    if step == "create":
+        assert proj.path == current
+    proj.open(old)
+    assert [g.address for g in proj.group_addresses] == ["1/2/3"]
 
 
 def test_save_as_preserves_data_and_switches_file(tmp_path: Path) -> None:

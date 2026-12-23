@@ -38,10 +38,12 @@ from xknxeditor.proj.core.events import (
     RebindDeviceComObjects,
     RemoveArea,
     RemoveDevice,
+    RemoveDeviceBinaryData,
     RemoveGroupAddress,
     RemoveGroupRange,
     RemoveLine,
     RemoveSegment,
+    SetBusInterfaceGroupAddresses,
     SetComObjectFlag,
     SetComObjectSending,
     SetDeviceAdditionalAddresses,
@@ -52,6 +54,7 @@ from xknxeditor.proj.core.events import (
     SetGroupRangeAddress,
     SetGroupRangeSecurity,
     SetParameter,
+    SetSecureTunnelling,
     SetSegmentMedium,
     SetTopologyAddress,
     SyncDeviceComObjects,
@@ -89,6 +92,7 @@ _CHANGES_SECURITY = (
     RemoveGroupRange,
     RemoveLine,
     RemoveSegment,
+    SetBusInterfaceGroupAddresses,
     SetComObjectFlag,
     SetComObjectSending,
     SetDeviceAdditionalAddresses,
@@ -98,6 +102,7 @@ _CHANGES_SECURITY = (
     SetGroupAddressSecurity,
     SetGroupRangeAddress,
     SetGroupRangeSecurity,
+    SetSecureTunnelling,
     SetSegmentMedium,
     SetTopologyAddress,
     SyncDeviceComObjects,
@@ -107,7 +112,12 @@ _CHANGES_SECURITY = (
 
 # What a parameter edit makes beside its ``SyncDeviceComObjects``. The security tables depend on
 # nothing these write.
-_PARAMETER_EDIT = (SetParameter, SyncDeviceModuleInstances, UpsertDeviceBinaryData)
+_PARAMETER_EDIT = (
+    RemoveDeviceBinaryData,
+    SetParameter,
+    SyncDeviceModuleInstances,
+    UpsertDeviceBinaryData,
+)
 
 
 # What every step writes and the security tables do not depend on: these rows, and of a device

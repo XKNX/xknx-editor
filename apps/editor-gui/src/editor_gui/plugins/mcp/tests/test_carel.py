@@ -12,7 +12,7 @@ from editor_gui.plugins.mcp.tools.carel import state_dict
 from packages.vendor.tests.carel_fixtures import synthetic
 from packages.vendor.tests.test_carel import PLANT_2CF, PLANT_2CT
 
-from .test_server import _build_ctx, _data
+from .test_server import _build_ctx, _build_project_plugin, _data
 
 # Read only, destructive.
 _TOOLS = {
@@ -275,3 +275,58 @@ def test_a_string_table_is_one_of_eight_or_none() -> None:
         with pytest.raises(ValueError):
             _field_value("string_table", wrong)
     assert _field_value("cyclic", True) == "1"
+
+
+async def test_a_configuration_is_pasted_and_a_gateway_replaced(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    ctx = _build_ctx(tmp_path)
+    project = ctx.api.project
+    project.new(tmp_path / "project.xknx")
+    app = synthetic()
+    monkeypatch.setattr(project, "_second_application_source", lambda _: None)
+    monkeypatch.setattr(project, "_resolve_app", lambda *args: app)
+    monkeypatch.setattr(project, "_application_source", lambda *args: None)
+    ctx.project_plugin = _build_project_plugin(ctx.api)
+    source, target, old = (
+        project.add_device("P-1", "HP-1", name, app) for name in ("A", "B", "C")
+    )
+    project.carel_import(source, PLANT_2CF, PLANT_2CT, 1)
+    for variable in (0, 1, 2):
+        project.carel_add(source, variable)
+    project.carel_set_knx_type(source, 3, "DPST-7-7")
+
+    def flags(node_id: int) -> list[Any]:
+        return [co.flags for co in project.find_device_by_node_id(node_id).com_objects]
+
+    async with Client(build_server(ctx)) as client:
+
+        async def gateway(node_id: int) -> dict[str, Any]:
+            read = await _data(client, "project_carel", node_id=node_id)
+            return {k: v for k, v in read.items() if k != "node_id"}
+
+        wanted = await gateway(source)
+        assert wanted["datapoints"][2]["name"] == "Hours"
+        steps = len(project.history())
+        pasted = await _data(
+            client,
+            "project_copy_device_configuration",
+            source_node_id=source,
+            target_node_ids=[target],
+        )
+        assert (pasted["items"][0]["ok"], pasted["items"][0]["not_copied"]) == (
+            True,
+            [],
+        )
+        assert await gateway(target) == wanted
+        assert flags(target) == flags(source)
+        assert len(project.history()) == steps + 1
+
+        replaced = await _data(
+            client, "project_replace_device", node_id=old, template_node_id=source
+        )
+        assert (replaced["replaced"], replaced["errors"]) == (True, [])
+        (new,) = (d.node_id for d in project.devices if d.name == "C")
+        assert await gateway(new) == wanted
+        assert flags(new) == flags(source)
+        assert len(project.history()) == steps + 2

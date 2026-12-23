@@ -181,6 +181,15 @@ msgstr "ゲートウェイはバス・モニター・モードで接続されて
 msgid "Not possible while the bus monitor is running"
 msgstr "バス・モニターの実行中は実行できません"
 
+msgid "Not possible while an operation uses the connection: {operation}"
+msgstr "操作が接続を使用している間は実行できません: {operation}"
+
+msgid "Operations on the bus are still running or waiting. If you disconnect now, a running download stops partway and can leave its device partially loaded, and waiting operations need a new connection."
+msgstr "バス上で実行中または待機中の操作があります。今接続を解除すると、実行中のダウンロードは途中で止まり、デバイスが一部しかロードされていない状態になる可能性があります。待機中の操作には新しい接続が必要になります。"
+
+msgid "Disconnect Anyway"
+msgstr "それでも接続を解除"
+
 msgid "Stop Bus Monitor"
 msgstr "バス・モニターを停止"
 

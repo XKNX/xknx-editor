@@ -181,6 +181,15 @@ msgstr "O gateway está conectado em modo de monitor de bus. Não é possível e
 msgid "Not possible while the bus monitor is running"
 msgstr "Não é possível enquanto o monitor de bus estiver em execução"
 
+msgid "Not possible while an operation uses the connection: {operation}"
+msgstr "Não é possível enquanto uma operação usar a ligação: {operation}"
+
+msgid "Operations on the bus are still running or waiting. If you disconnect now, a running download stops partway and can leave its device partially loaded, and waiting operations need a new connection."
+msgstr "Ainda há operações em curso ou em espera no bus. Se desconectar agora, uma transferência em curso é interrompida a meio e pode deixar o dispositivo apenas parcialmente carregado, e as operações em espera precisam de uma nova ligação."
+
+msgid "Disconnect Anyway"
+msgstr "Desconectar mesmo assim"
+
 msgid "Stop Bus Monitor"
 msgstr "Parar Monitor de Bus"
 

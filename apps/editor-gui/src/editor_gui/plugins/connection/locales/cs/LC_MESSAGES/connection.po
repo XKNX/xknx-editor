@@ -181,6 +181,15 @@ msgstr "Brána je připojena v režimu sběrnicového monitoru. Dokud nebude sb�
 msgid "Not possible while the bus monitor is running"
 msgstr "Není možné, dokud běží sběrnicový monitor"
 
+msgid "Not possible while an operation uses the connection: {operation}"
+msgstr "Není možné, dokud spojení používá operace: {operation}"
+
+msgid "Operations on the bus are still running or waiting. If you disconnect now, a running download stops partway and can leave its device partially loaded, and waiting operations need a new connection."
+msgstr "Na sběrnici ještě běží nebo čekají operace. Pokud se nyní odpojíte, probíhající stahování se přeruší uprostřed a zařízení může zůstat načteno jen částečně. Čekající operace potřebují nové spojení."
+
+msgid "Disconnect Anyway"
+msgstr "Přesto odpojit"
+
 msgid "Stop Bus Monitor"
 msgstr "Zastavit sběrnicový monitor"
 

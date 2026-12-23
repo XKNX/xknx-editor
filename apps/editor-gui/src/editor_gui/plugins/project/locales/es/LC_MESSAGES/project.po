@@ -256,8 +256,41 @@ msgstr "Un dispositivo no puede reemplazarse a sí mismo. Seleccione otro dispos
 msgid "Nothing was changed: {reason}"
 msgstr "No se ha cambiado nada: {reason}"
 
-msgid "Swap a device for another model (a template device already in the project), keeping its group-address links. Group objects are matched by number and size; unmatched ones are reported. Parameters are not carried over."
-msgstr "Sustituye un dispositivo por otro modelo (un dispositivo plantilla ya presente en el proyecto), conservando sus enlaces a direcciones de grupo. Los objetos de grupo se asignan por número y tamaño; los que no coinciden se notifican. Los parámetros no se transfieren."
+msgid "Swap a device for a copy of another one in the project (the template). It takes over the room, trade, texts, status and addresses, and the links and settings of the group objects with the same number and size. Its parameters are those of the template. What it cannot take over is listed afterwards."
+msgstr "Sustituye un dispositivo por una copia de otro del proyecto (la plantilla). Conserva la sala, la función, los textos, el estado y las direcciones, así como los enlaces y ajustes de los objetos de grupo con el mismo número y tamaño. Los parámetros son los de la plantilla. Lo que no se puede conservar se muestra después."
+
+msgid "Not taken over:"
+msgstr "No se ha conservado:"
+
+msgid "{object}: no matching group object"
+msgstr "{object}: ningún objeto de grupo correspondiente"
+
+msgid "{object}: some of its settings"
+msgstr "{object}: algunos de sus ajustes"
+
+msgid "Channel names"
+msgstr "Nombres de los canales"
+
+msgid "Settings of the tunnels"
+msgstr "Ajustes de los túneles"
+
+msgid "Secure point-to-point links"
+msgstr "Enlaces seguros punto a punto"
+
+msgid "Group object settings"
+msgstr "Ajustes de los objetos de grupo"
+
+msgid "Plugin data {name}"
+msgstr "Datos del plugin {name}"
+
+msgid "Found DALI devices and their assignments"
+msgstr "Dispositivos DALI encontrados y sus asignaciones"
+
+msgid "Not copied: {items}"
+msgstr "No se ha copiado: {items}"
+
+msgid "Group object flags"
+msgstr "Indicadores de los objetos de grupo"
 
 msgid "Device to Replace"
 msgstr "Dispositivo a Reemplazar"
@@ -997,6 +1030,21 @@ msgstr "Filtrar parámetros…"
 msgid "Apply Changes to All Channels"
 msgstr "Aplicar Cambios a Todos los Canales"
 
+msgid "Also changed in {count} other channel"
+msgid_plural "Also changed in {count} other channels"
+msgstr[0] "Cambiado también en {count} canal más"
+msgstr[1] "Cambiado también en {count} de canales más"
+msgstr[2] "Cambiado también en {count} canales más"
+
+msgid "Not changed in {count} channel: {channels}"
+msgid_plural "Not changed in {count} channels: {channels}"
+msgstr[0] "Sin cambios en {count} canal: {channels}"
+msgstr[1] "Sin cambios en {count} de canales: {channels}"
+msgstr[2] "Sin cambios en {count} canales: {channels}"
+
+msgid "No matching parameter found in other channels"
+msgstr "No se encontró el parámetro correspondiente en otros canales"
+
 msgid "Hardware"
 msgstr "Hardware"
 
@@ -1241,6 +1289,18 @@ msgstr "Automático"
 
 msgid "A secured group address can only be linked to devices that are commissioned securely."
 msgstr "Una dirección de grupo asegurada solo puede enlazarse a dispositivos puestos en marcha de forma segura."
+
+msgid "These secured group addresses will be removed from the device's tunnels:"
+msgstr "Estas direcciones de grupo aseguradas se eliminarán de los túneles del dispositivo:"
+
+msgid "Deactivate Secure Tunneling"
+msgstr "Desactivar Tunnelling Seguro"
+
+msgid "Deactivate secure tunneling of {target}"
+msgstr "Desactivar Tunnelling Seguro de {target}"
+
+msgid "A secured group address can only be assigned to a secured tunnel of a device that is commissioned securely."
+msgstr "Una dirección de grupo asegurada solo puede asignarse a un túnel asegurado de un dispositivo puesto en marcha de forma segura."
 
 msgid "Not every device linked to this group address is commissioned securely, so it cannot be secured."
 msgstr "No todos los dispositivos enlazados a esta dirección de grupo están puestos en marcha de forma segura, por lo que no puede asegurarse."
@@ -2003,6 +2063,9 @@ msgstr "Establecer dirección de grupo de envío"
 msgid "Set sending group address of {target} to {address}"
 msgstr "Establecer la dirección de grupo de envío de {target} en {address}"
 
+msgid "Change group addresses of the tunnels of {target}"
+msgstr "Cambiar las direcciones de grupo de los túneles de {target}"
+
 msgid "The device's plug-in configuration decides on which address this object sends. Change it there, in Plugin Config."
 msgstr "La configuración del plugin del dispositivo decide en qué dirección envía este objeto. Cámbielo allí, en Configuración del plugin."
 
@@ -2278,6 +2341,9 @@ msgstr "Entrada"
 
 msgid "Store plugin data {name}"
 msgstr "Guardar datos del plugin {name}"
+
+msgid "Remove plugin data {name}"
+msgstr "Quitar datos del plugin {name}"
 
 msgid "Unknown"
 msgstr "Desconocido"
@@ -2798,8 +2864,8 @@ msgstr "El grupo tiene muy pocas direcciones de grupo libres para las copias."
 msgid "This was copied in another project, or before this project was opened again. Copy it in this project to paste it."
 msgstr "Esto se copió en otro proyecto o antes de volver a abrir este proyecto. Cópielo en este proyecto para pegarlo."
 
-msgid "The configuration was copied in another project, or before this project was opened again: only its parameters can be pasted."
-msgstr "La configuración se copió en otro proyecto o antes de volver a abrir este proyecto: solo se pueden pegar sus parámetros."
+msgid "The configuration was copied in another project, or before this project was opened again: its group address links cannot be pasted."
+msgstr "La configuración se copió en otro proyecto o antes de volver a abrir este proyecto: no se pueden pegar sus enlaces de direcciones de grupo."
 
 msgid "The maximum number of group ranges has been reached."
 msgstr "Se ha alcanzado el número máximo de rangos de grupos."
@@ -3014,6 +3080,12 @@ msgstr "Cifrado"
 msgid "The device did not respond ({detail})."
 msgstr "El dispositivo no respondió ({detail})."
 
+msgid "The device at {address} refused the connection. Another program may be connected to it. Try again in a moment."
+msgstr "El dispositivo con la dirección {address} rechazó la conexión. Es posible que otro programa esté conectado a él. Inténtelo de nuevo en un momento."
+
+msgid "A device already uses the address {address}, but it cannot be programmed ({detail}). Check which device it is."
+msgstr "Un dispositivo ya usa la dirección {address}, pero no se puede programar ({detail}). Compruebe qué dispositivo es."
+
 msgid "Check that the device is powered and can be reached from this interface (line, coupler)."
 msgstr "Compruebe que el dispositivo tiene alimentación y es accesible desde esta interfaz (línea, acoplador)."
 
@@ -3022,6 +3094,12 @@ msgstr "En un dispositivo nuevo, ponga exactamente un dispositivo en modo progra
 
 msgid "The download failed after it had begun to write the device, so the device may be partially loaded. Program it again to restore a working state. Cause: {cause}"
 msgstr "La descarga falló después de haber empezado a escribir en el dispositivo, por lo que el dispositivo puede estar cargado solo en parte. Vuelva a programarlo para restablecer un estado operativo. Causa: {cause}"
+
+msgid "The unload failed after it had begun to write the device, so the device may be partially unloaded. Unload it again, or program it to use it. Cause: {cause}"
+msgstr "La desprogramación falló después de haber empezado a escribir en el dispositivo, por lo que el dispositivo puede estar desprogramado solo en parte. Vuelva a desprogramarlo o prográmelo para usarlo. Causa: {cause}"
+
+msgid "The unload was canceled after it had begun to write the device, so the device may be partially unloaded. Unload it again, or program it to use it."
+msgstr "La desprogramación se canceló después de haber empezado a escribir en el dispositivo, por lo que el dispositivo puede estar desprogramado solo en parte. Vuelva a desprogramarlo o prográmelo para usarlo."
 
 msgid "Running"
 msgstr "En ejecución"
@@ -5674,6 +5752,9 @@ msgstr "El archivo del proyecto {path} está protegido contra escritura, por lo 
 
 msgid "The reset was sent, but the device did not confirm it. Some devices ignore this command, others restart without confirming it, so check the device."
 msgstr "El restablecimiento se envió, pero el dispositivo no lo confirmó. Algunos dispositivos ignoran este comando y otros se reinician sin confirmarlo, así que compruebe el dispositivo."
+
+msgid "The restart was sent, but the device did not confirm it. Some devices ignore this command, others restart without confirming it, so check the device. If it did not restart, use “{button}”."
+msgstr "El reinicio se envió, pero el dispositivo no lo confirmó. Algunos dispositivos ignoran este comando y otros se reinician sin confirmarlo, así que compruebe el dispositivo. Si el dispositivo no se reinició, use “{button}”."
 
 msgid "The device refused the reset (error code {code})."
 msgstr "El dispositivo rechazó el restablecimiento (código de error {code})."

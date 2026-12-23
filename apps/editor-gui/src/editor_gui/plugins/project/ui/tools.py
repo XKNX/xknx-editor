@@ -577,9 +577,10 @@ class ToolsPanel:
                 # Refused or taken back: the device is still there, as it was.
                 self._status = S.TOOLS_NOTHING_CHANGED.format(reason="  ".join(errors))
             else:
-                self._status = self._summary(
-                    S.TOOLS_REPLACE_DONE(count).format(count=count), errors
-                )
+                self._status = S.TOOLS_REPLACE_DONE(count).format(count=count)
+                if errors:
+                    lost = "\n".join(f"- {error}" for error in errors)
+                    self._status += f"\n{S.TOOLS_REPLACE_LOST}\n{lost}"
         imgui.end_disabled()
         self._render_status()
 
@@ -917,9 +918,7 @@ class ToolsPanel:
         if not path:
             return
         is_html = self._label_open_after
-        ext = ".html" if is_html else ".csv"
-        if not path.lower().endswith(ext):
-            path += ext
+        path = file_dialogs.with_extension(path, ".html" if is_html else ".csv")
         try:
             if is_html:
                 with open(path, "w", encoding="utf-8") as fh:

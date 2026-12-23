@@ -3,6 +3,7 @@ from __future__ import annotations
 import shutil
 import sys
 import threading
+from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
 
@@ -84,7 +85,7 @@ def test_missing_linux_programs_are_reported_on_each_attempt(
         return helper
 
     monkeypatch.setattr(sys, "platform", "linux")
-    monkeypatch.setattr("editor_gui.main._find_linux_file_dialog_helper", find_helper)
+    patch_app_global(monkeypatch, "_find_linux_file_dialog_helper", find_helper)
     monkeypatch.setattr(shutil, "which", lambda _command: which)
 
     # Startup checks do not open a window; a file action does, even after it was dismissed.
@@ -115,9 +116,7 @@ def test_linux_dialog_is_available_with_helper_and_which(monkeypatch) -> None:
         _log=_StubLog(),
     )
     monkeypatch.setattr(sys, "platform", "linux")
-    monkeypatch.setattr(
-        "editor_gui.main._find_linux_file_dialog_helper", lambda: "kdialog"
-    )
+    patch_app_global(monkeypatch, "_find_linux_file_dialog_helper", lambda: "kdialog")
     monkeypatch.setattr(shutil, "which", lambda _command: "/usr/bin/which")
 
     assert KnxGuiApp._can_launch_file_dialog(stub)  # type: ignore[arg-type]
@@ -131,7 +130,7 @@ def test_browser_view_needs_no_linux_file_dialog_helper(monkeypatch) -> None:
     log = _StubLog()
     stub = SimpleNamespace(_file_dialogs_available=None, _log=log)
     monkeypatch.setattr(sys, "platform", "linux")
-    monkeypatch.setattr("editor_gui.main._find_linux_file_dialog_helper", lambda: None)
+    patch_app_global(monkeypatch, "_find_linux_file_dialog_helper", lambda: None)
     monkeypatch.setattr(shutil, "which", lambda _command: None)
     monkeypatch.setattr(web, "active_hub", SimpleNamespace())
 
@@ -190,7 +189,7 @@ def test_error_window_waits_for_other_dialog_and_can_be_copied_and_closed(
             copied.append(text)
         return click_copy[0]
 
-    monkeypatch.setattr("editor_gui.main.text_with_copy_button", copy_row)
+    patch_app_global(monkeypatch, "text_with_copy_button", copy_row)
 
     def frame() -> bool:
         imgui.new_frame()
@@ -338,3 +337,23 @@ def test_unmocked_desktop_messages_are_blocked() -> None:
     for show in (file_dialogs.pfd.message, file_dialogs.pfd.notify):
         with pytest.raises(AssertionError, match="Mock the native dialog"):
             show("Title", "Text")
+
+
+@pytest.mark.parametrize(
+    ("name", "expected"),
+    [
+        ("keys", "keys.knxkeys"),
+        ("keys.old", "keys.old.knxkeys"),  # added, never put in place of ".old"
+        ("keys.knxkeys", "keys.knxkeys"),
+        ("keys.KNXKEYS", "keys.KNXKEYS"),
+        # The save dialog asked about "taken", not about "taken.knxkeys".
+        ("taken", "taken"),
+        ("taken.knxkeys", "taken.knxkeys"),
+    ],
+)
+def test_an_added_extension_never_leads_to_an_existing_file(
+    tmp_path: Path, name: str, expected: str
+) -> None:
+    (tmp_path / "taken.knxkeys").write_bytes(b"old")
+    path = file_dialogs.with_extension(str(tmp_path / name), ".knxkeys")
+    assert path == str(tmp_path / expected)

@@ -15,6 +15,8 @@ from editor_gui.plugins.catalog.tests.test_delete_product import _project_with_d
 from editor_gui.plugins.project.extended_copy import ExtendedCopyOptions, SourceKind
 from editor_gui.plugins.project.paste import PasteTarget
 from editor_gui.plugins.project.service import ProjectService, SecurityTablesFull
+from editor_gui.plugins.project.service_mixins.security_rules import flags_let_send
+from editor_gui.plugins.project.strings import S
 from xknxeditor.proj.core.paste import GroupAddressCopy, PasteOptions
 
 from .test_bulk_undo import _interface, _plugin, _secure_pair
@@ -25,6 +27,7 @@ from .test_sending_address import (
     _security_table,
     _senders,
 )
+from .test_tunnel_group_addresses import with_tunnels
 
 _SENDING_FLAGS = ("transmit", "read", "read_on_init")
 
@@ -365,6 +368,53 @@ def test_the_tunnel_of_an_interface_takes_a_place(
     assert reasons and reasons[0].startswith("The security tables of ")
 
 
+def test_assigning_a_group_address_to_a_tunnel_is_refused(
+    proj: ProjectService, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The tunnel becomes a sender on it, which each device linked to it has to know."""
+    with_tunnels(monkeypatch)
+    interface, peer = _interface(proj)
+    pid = proj._pid  # pyright: ignore[reportPrivateUsage]
+    assert pid is not None
+    # The push-button stands in for a KNX IP Secure device.
+    session = proj._svc._state(pid).session  # pyright: ignore[reportPrivateUsage]
+    session.info["security_context"].is_tunnel = lambda *_args: True
+    sender = proj.clone_device(peer)[0]
+    device = proj.find_device_by_node_id(sender)
+    assert device is not None
+    proj.set_secure_commissioning(device, True)
+    (shared,) = [ga.id for ga in proj.group_addresses if ga.name == "Shared"]
+    assert proj.link_com_object_to_ga(_output(proj, sender).db_id, shared) is not None
+
+    def sizes() -> tuple[int, int]:
+        return proj._svc.security_table_sizes(pid, [peer])[peer]  # pyright: ignore[reportPrivateUsage]
+
+    def change(**change: list[int]) -> set[int] | None:
+        return proj.change_bus_interface_group_addresses(interface, "BI-1", **change)
+
+    assert sizes() == (1, 2)
+    program = _program(proj, peer)
+    monkeypatch.setattr(program, "max_security_individual_address_entries", 1)
+    # Taking it away needs no room.
+    assert change(remove=[shared]) is not None
+    assert sizes() == (1, 1)
+
+    history, told = proj.history(), _refusals(proj)
+    assert change(add=[shared]) is None
+    full = proj.find_device_by_node_id(peer)
+    assert full is not None
+    assert told == [
+        S.SECURE_TABLES_NO_ROOM.format(
+            device=f"{full.individual_address} {full.display_name}"
+        )
+    ]
+    assert proj.history() == history and sizes() == (1, 1)
+
+    monkeypatch.setattr(program, "max_security_individual_address_entries", 2)
+    assert change(add=[shared]) is not None
+    assert len(told) == 1 and sizes() == (1, 2)
+
+
 # -- copies -------------------------------------------------------------------------------------
 
 
@@ -578,6 +628,389 @@ def test_a_paste_counts_the_tables_only_before_and_after(
     assert len(counted) == 2
 
 
+# -- a place or an address given later ----------------------------------------------------------
+
+
+@pytest.fixture
+def waiting(proj: ProjectService, full: tuple[int, int, int]) -> int:
+    """A secure device on no line, sending on the address the full device listens to: without an
+    individual address it is no sender in any table yet."""
+    receiver, shared, co_id = full
+    node = _device_of(proj, co_id).node_id
+    proj.unlink_device(node)
+    assert proj.link_com_object_to_ga(co_id, shared) is not None
+    assert _table(proj, receiver) == (2, 1)
+    return node
+
+
+def _address(proj: ProjectService, node_id: int) -> str:
+    device = proj.find_device_by_node_id(node_id)
+    assert device is not None
+    return device.individual_address
+
+
+def _set_address(proj: ProjectService, node_id: int, address: str) -> bool:
+    return proj.set_device_individual_address(node_id, _address(proj, node_id), address)
+
+
+def test_an_address_that_makes_a_device_a_sender_is_refused(
+    proj: ProjectService,
+    full: tuple[int, int, int],
+    waiting: int,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    made: list[bool] = []
+
+    def step() -> None:
+        made.append(_set_address(proj, waiting, "1.1.77"))
+
+    _refused_then_made(proj, full, step, monkeypatch)
+    # Over MCP the refusal is an error.
+    assert made == [False, True]
+    assert _address(proj, waiting) == "1.1.77"
+
+
+def test_a_parked_device_gets_no_number_without_room(
+    proj: ProjectService, full: tuple[int, int, int], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """It is on its line, but only its number makes it a sender."""
+    receiver, shared, co_id = full
+    node = _device_of(proj, co_id).node_id
+    proj.park_device(node)
+    assert proj.link_com_object_to_ga(co_id, shared) is not None
+    assert _table(proj, receiver) == (2, 1)
+    _refused_then_made(
+        proj, full, lambda: _set_address(proj, node, "1.1.77"), monkeypatch
+    )
+
+
+def test_putting_a_device_on_a_line_is_refused(
+    proj: ProjectService,
+    full: tuple[int, int, int],
+    waiting: int,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    segment = _segment(proj, full[0])
+    _refused_then_made(
+        proj,
+        full,
+        lambda: proj.move_device_to_segment(waiting, segment),
+        monkeypatch,
+    )
+    assert _segment(proj, waiting) == segment
+
+
+def test_a_copy_without_a_line_gets_none_without_room(
+    proj: ProjectService, full: tuple[int, int, int], source: int
+) -> None:
+    """Pasted into a building part, the copy keeps its links and is no sender yet."""
+    house = proj.create_space(None, "Building", "House")
+    space = proj.create_space(house, "Room", "Kitchen")
+    assert space is not None
+    (copy,) = proj.paste("device", [source], PasteTarget("space", space), _keep())
+    assert _links(proj, copy) == _links(proj, source) and not _address(proj, copy)
+    before, told = _state(proj), _refusals(proj)
+    proj.move_device_to_segment(copy, _segment(proj, source))
+    assert not _set_address(proj, copy, "1.1.77")
+    assert told == [_full_text(proj, full[0])] * 2 and _state(proj) == before
+    _program(proj, full[0]).max_security_individual_address_entries = 3
+    proj.move_device_to_segment(copy, _segment(proj, source))
+    assert len(told) == 2 and _address(proj, copy)
+
+
+def test_a_place_is_refused_for_the_tables_of_the_device_itself(
+    proj: ProjectService, full: tuple[int, int, int], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """On no line it has no keys for the addresses that are secured per domain."""
+    receiver, _shared, _co_id = full
+    segment = _segment(proj, receiver)
+    proj.unlink_device(receiver)
+    monkeypatch.setattr(
+        _program(proj, receiver), "max_security_group_key_table_entries", 1
+    )
+    name = _device_name(proj, receiver)
+    before, told = _state(proj), _refusals(proj)
+    proj.move_device_to_segment(receiver, segment)
+    assert told == [f"The security tables of - {name} have no room for this change."]
+    assert _state(proj) == before and receiver not in proj.device_segments()
+
+
+def _device_name(proj: ProjectService, node_id: int) -> str:
+    device = proj.find_device_by_node_id(node_id)
+    assert device is not None
+    return device.display_name
+
+
+def _separated(proj: ProjectService, full: tuple[int, int, int]) -> dict[str, int]:
+    """The other device sends on the address the full device listens to, but on a line of another
+    area, whose main line has a device in the clear on the address: what is secured below does
+    not get past it."""
+    receiver, shared, co_id = full
+    proj.create_area(2, "Two", "MT-0")
+    area = next(a for a in proj.get_areas() if a.area_number == 2)
+    main = next(ln for ln in proj.get_lines(area.id) if ln.line_number == 0)
+    line = proj.create_line(area.id, 1, "Below", "MT-0")
+    assert line is not None and main.main_segment_id is not None
+    sub = proj.add_segment(main.id, "Sub", "MT-0")
+    assert sub is not None
+    plain = proj.clone_device(receiver)[0]
+    device = proj.find_device_by_node_id(plain)
+    assert device is not None
+    proj.set_secure_commissioning(device, False)
+    proj.move_device_to_segment(plain, main.main_segment_id)
+    listening = next(
+        co.db_id
+        for co in _device_objects(proj, plain)
+        if co.db_id is not None
+        and not (co.flags.transmit or co.flags.read or co.flags.read_on_init)
+    )
+    assert proj.link_com_object_to_ga(listening, shared) is not None
+    node = _device_of(proj, co_id).node_id
+    below = proj.find_line(line)
+    assert below is not None and below.main_segment_id is not None
+    proj.move_device_to_segment(node, below.main_segment_id)
+    assert proj.link_com_object_to_ga(co_id, shared) is not None
+    assert _table(proj, receiver) == (2, 1)
+    home = next(a for a in proj.get_areas() if a.area_number == 1)
+    return {
+        "sender": node,
+        "main": main.id,
+        "line": line,
+        "segment": sub,
+        "home": home.id,
+    }
+
+
+@pytest.fixture
+def separated(proj: ProjectService, full: tuple[int, int, int]) -> dict[str, int]:
+    return _separated(proj, full)
+
+
+def test_moving_a_line_is_refused(
+    proj: ProjectService,
+    full: tuple[int, int, int],
+    separated: dict[str, int],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _refused_then_made(
+        proj,
+        full,
+        lambda: proj.move_line(separated["line"], separated["home"]),
+        monkeypatch,
+    )
+
+
+def test_moving_a_segment_is_refused(
+    proj: ProjectService,
+    full: tuple[int, int, int],
+    separated: dict[str, int],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    proj.move_device_to_segment(separated["sender"], separated["segment"])
+    line = next(
+        ln.id for ln in proj.get_lines(separated["home"]) if ln.line_number == 1
+    )
+    _refused_then_made(
+        proj,
+        full,
+        lambda: proj.move_segment(separated["segment"], line),
+        monkeypatch,
+    )
+
+
+def test_renumbering_a_main_line_is_refused(
+    proj: ProjectService,
+    full: tuple[int, int, int],
+    separated: dict[str, int],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """As a line beside them it no longer is between the two devices."""
+    _refused_then_made(
+        proj,
+        full,
+        lambda: proj.set_element_address("line", separated["main"], "5"),
+        monkeypatch,
+    )
+
+
+def test_a_device_is_moved_while_a_table_too_large_does_not_grow(
+    proj: ProjectService, full: tuple[int, int, int], source: int
+) -> None:
+    receiver = full[0]
+    _program(proj, receiver).max_security_individual_address_entries = 1
+    told = _refusals(proj)
+    assert _set_address(proj, source, "1.1.77")
+    line = next(ln.id for a in proj.get_areas() for ln in proj.get_lines(a.id))
+    segment = proj.add_segment(line)
+    assert segment is not None
+    proj.move_device_to_segment(source, segment)
+    assert not told and _segment(proj, source) == segment
+    # Taking it off its line is never refused, and neither is another one in its place.
+    proj.unlink_device(source)
+    assert _table(proj, receiver) == (2, 1)
+    assert proj.undo() and _table(proj, receiver) == (2, 2)
+    proj.park_device(source)
+    assert not told
+
+
+def test_a_wrong_address_is_refused_for_what_is_wrong_with_it(
+    proj: ProjectService, waiting: int, full: tuple[int, int, int]
+) -> None:
+    taken = _address(proj, full[0])
+    told = _refusals(proj)
+    for address in (taken, "9.9.1", "none"):
+        assert not _set_address(proj, waiting, address)
+    assert len(told) == 3 and not any("security tables" in text for text in told)
+
+
+def test_a_cut_device_stays_on_the_clipboard_when_it_cannot_go_there(
+    proj: ProjectService, full: tuple[int, int, int], waiting: int
+) -> None:
+    """The dialog takes it off the clipboard only without a reason."""
+    told, before = _refusals(proj), _state(proj)
+    target = PasteTarget("segment", _segment(proj, full[0]))
+    assert proj.move_pasted("device", [waiting], target) == _full_text(proj, full[0])
+    # The dialog tells it.
+    assert not told and _state(proj) == before
+    _program(proj, full[0]).max_security_individual_address_entries = 2
+    assert proj.move_pasted("device", [waiting], target) is None
+    assert _address(proj, waiting)
+
+
+def test_a_project_without_secure_devices_counts_no_tables(
+    proj: ProjectService, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    node = proj.devices[0].node_id
+    segment = _segment(proj, node)
+    proj.unlink_device(node)
+
+    def count(*_args: Any, **_kwargs: Any) -> dict[int, tuple[int, int]]:
+        raise AssertionError("counted")
+
+    monkeypatch.setattr(proj._svc, "security_table_sizes", count)  # pyright: ignore[reportPrivateUsage]
+    proj.move_device_to_segment(node, segment)
+    assert _address(proj, node)
+
+
+def test_another_number_on_the_line_needs_no_count(
+    proj: ProjectService, source: int, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Shift Addresses gives many devices one. 0 is the number of a line's coupler, which can
+    change what is secured where."""
+    core, counted = proj._svc, []  # pyright: ignore[reportPrivateUsage]
+    sizes = core.security_table_sizes
+
+    def count(*args: Any, **kwargs: Any) -> dict[int, tuple[int, int]]:
+        counted.append(args)
+        return sizes(*args, **kwargs)
+
+    monkeypatch.setattr(core, "security_table_sizes", count)
+    assert _set_address(proj, source, "1.1.77")
+    assert _set_address(proj, source, "1.1.78")
+    assert not counted
+    assert _set_address(proj, source, "1.1.0")
+    assert len(counted) == 2
+    assert _set_address(proj, source, "1.1.77")
+    assert len(counted) == 4
+
+
+def _rows(proj: ProjectService) -> list[object]:
+    """The rows of the devices with their places, all read already."""
+    from xknxeditor.proj.models import Device
+
+    session = proj._svc._state(proj._pid or "").session  # pyright: ignore[reportPrivateUsage]
+    rows: list[object] = []
+    for row in session.query(Device):
+        segment = row.segment
+        rows += [row, segment]
+        if segment is not None:
+            rows += [segment.line, segment.line.area]
+    return rows
+
+
+@pytest.mark.parametrize("by", ["address", "segment"])
+def test_a_new_place_counts_while_the_rows_are_in_use(
+    proj: ProjectService, full: tuple[int, int, int], waiting: int, by: str
+) -> None:
+    """A row that is still held remembers its old place unless it is told."""
+    told, rows = _refusals(proj), _rows(proj)
+    if by == "address":
+        assert not _set_address(proj, waiting, "1.1.77")
+    else:
+        proj.move_device_to_segment(waiting, _segment(proj, full[0]))
+    assert told == [_full_text(proj, full[0])] and rows
+
+
+@pytest.mark.parametrize("kind", ["line", "segment"])
+def test_a_tried_move_gives_the_addresses_of_the_move(
+    proj: ProjectService, separated: dict[str, int], kind: str
+) -> None:
+    """Its undo too, also while the rows are in use."""
+    from xknxeditor.proj.core.service import (
+        _individual_address,  # pyright: ignore[reportPrivateUsage]
+    )
+    from xknxeditor.proj.models import Device
+
+    core, pid = proj._svc, proj._pid  # pyright: ignore[reportPrivateUsage]
+    assert pid is not None
+    session = core._state(pid).session  # pyright: ignore[reportPrivateUsage]
+
+    def addresses() -> dict[int, int | None]:
+        return {row.id: _individual_address(row) for row in session.query(Device)}
+
+    def tried(step: Callable[[], object]) -> dict[int, int | None]:
+        rows = _rows(proj)
+        with core.trial(pid):
+            step()
+            result = addresses()
+        assert rows
+        return result
+
+    def move() -> None:
+        if kind == "line":
+            core.move_line(pid, separated["line"], separated["home"])
+        else:
+            core.move_segment(pid, separated["segment"], home)
+
+    home = next(
+        ln.id for ln in proj.get_lines(separated["home"]) if ln.line_number == 1
+    )
+    if kind == "segment":
+        proj.move_device_to_segment(separated["sender"], separated["segment"])
+    before, new = addresses(), tried(move)
+    move()
+    assert new == addresses() != before
+    assert tried(lambda: core.undo(pid)) == before
+
+
+def test_devices_with_the_same_address_are_told_apart_with_a_count(
+    proj: ProjectService, full: tuple[int, int, int], source: int
+) -> None:
+    """An imported project can have them. They take one place in the table, and two once one of
+    them gets another number."""
+    from xknxeditor.proj.models import Device
+
+    receiver = full[0]
+    first = next(
+        device.node_id
+        for device in proj.devices
+        if device.node_id not in (receiver, source)
+    )
+    session = proj._svc._state(proj._pid or "").session  # pyright: ignore[reportPrivateUsage]
+    session.get_one(Device, source).address = session.get_one(Device, first).address
+    session.commit()
+    proj._bump()  # pyright: ignore[reportPrivateUsage]
+    assert _address(proj, source) == _address(proj, first)
+    assert _table(proj, receiver) == (2, 1)
+    _program(proj, receiver).max_security_individual_address_entries = 1
+    told = _refusals(proj)
+    assert not _set_address(proj, source, "1.1.77")
+    assert told == [_full_text(proj, receiver)]
+    _program(proj, receiver).max_security_individual_address_entries = 2
+    assert _set_address(proj, source, "1.1.77")
+    assert _table(proj, receiver) == (2, 2)
+
+
 # -- what is asked for ---------------------------------------------------------------------------
 
 
@@ -620,6 +1053,59 @@ def test_a_link_far_from_the_limits_needs_no_count(
     monkeypatch.setattr(program, "max_security_group_key_table_entries", 100)
     assert proj.link_com_object_to_ga(co_id, shared) is not None
     assert not counted
+
+
+# -- a pasted configuration ---------------------------------------------------------------------
+
+
+def _silent_with_a_sending_copy(
+    proj: ProjectService, full: tuple[int, int, int]
+) -> tuple[int, int]:
+    """The other device, whose object is linked to the address the full device listens to but
+    cannot send, and a copy of it without links whose object can."""
+    _receiver, shared, co_id = full
+    target = _device_of(proj, co_id).node_id
+    ref = _output(proj, target).id
+    (copy,) = proj.clone_device(target)
+    for name in _SENDING_FLAGS:
+        proj.set_flag(_device_of(proj, co_id), ref, name, False)
+    assert proj.link_com_object_to_ga(co_id, shared) is not None
+    return target, copy
+
+
+def test_pasted_flags_that_let_an_object_send_are_refused(
+    proj: ProjectService, full: tuple[int, int, int], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    target, copy = _silent_with_a_sending_copy(proj, full)
+    clip = proj.copy_device_config(copy)
+    assert clip is not None
+    ref = _output(proj, copy).id
+
+    def sends() -> bool:
+        return flags_let_send(_device_of(proj, full[2]).find_com_object(ref).flags)
+
+    def step() -> None:
+        proj.paste_device_config(target, clip)
+
+    assert flags_let_send(_output(proj, copy).flags) and not sends()
+    _refused_then_made(proj, full, step, monkeypatch)
+    assert sends()
+
+
+def test_a_pasted_configuration_is_checked_once_it_is_complete(
+    proj: ProjectService, full: tuple[int, int, int]
+) -> None:
+    """With the pasted flags but its old link, the object would send to the full device."""
+    receiver, _shared, co_id = full
+    target, copy = _silent_with_a_sending_copy(proj, full)
+    (own,) = _addresses(proj, "Own")
+    assert proj.link_com_object_to_ga(_output(proj, copy).db_id, own) is not None
+    clip = proj.copy_device_config(copy)
+    assert clip is not None
+    told, before = _refusals(proj), _table(proj, receiver)
+    assert proj.paste_device_config(target, clip)[0]
+    assert not told and _senders(proj, co_id) == [own]
+    assert _table(proj, receiver) == before
 
 
 # -- the group objects table --------------------------------------------------------------------

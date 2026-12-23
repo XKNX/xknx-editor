@@ -13,6 +13,7 @@ from fastmcp import Client
 from editor_gui.plugins.catalog.tests.test_delete_product import _project_with_device
 from editor_gui.plugins.mcp.server import build_server
 from editor_gui.plugins.project.service import ProjectService
+from editor_gui.plugins.project.tests.test_security_tables_full import _separated
 from editor_gui.plugins.project.tests.test_sending_address import (
     _full_receiver,
     _output,
@@ -101,6 +102,7 @@ async def test_a_flag_that_lets_an_object_send(
     _receiver, shared, co_id = _full_receiver(proj, monkeypatch)
     device = proj._objects_by_id()[co_id][0]  # pyright: ignore[reportPrivateUsage]
     ref = _output(proj, device.node_id).id
+    (copy,) = proj.clone_device(device.node_id)
     proj.set_flag(device, ref, "communication", False)
     assert proj.link_com_object_to_ga(co_id, shared) is not None
     flag = {
@@ -117,6 +119,19 @@ async def test_a_flag_that_lets_an_object_send(
             operations=[{"op": "set_com_object_flag", "params": flag}],
         )
         assert "The security tables of " in str(batch)
+
+        # The copy has the flag: its configuration brings it along.
+        history = proj.history()
+        config = {"source_node_id": copy, "target_node_ids": [device.node_id]}
+        await _refused(client, "project_copy_device_configuration", **config)
+        assert proj.history() == history
+        without = await _data(
+            client,
+            "project_copy_device_configuration",
+            include_object_flags=False,
+            **config,
+        )
+        assert without["items"][0]["ok"]
 
 
 async def test_copies_that_do_not_fit_are_refused_as_a_whole(
@@ -148,3 +163,55 @@ async def test_copies_that_do_not_fit_are_refused_as_a_whole(
         monkeypatch.setattr(app.program, "max_security_individual_address_entries", 3)
         pasted = await _data(client, "project_paste_special", **paste)
         assert len(pasted["created"]) == 1
+
+
+async def test_a_place_that_makes_a_device_a_sender(
+    tmp_path: Path, proj: ProjectService, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    receiver, shared, co_id = _full_receiver(proj, monkeypatch)
+    node = proj._objects_by_id()[co_id][0].node_id  # pyright: ignore[reportPrivateUsage]
+    segment = proj.device_segments()[receiver]
+    proj.unlink_device(node)
+    assert proj.link_com_object_to_ga(co_id, shared) is not None
+    address = {"node_id": node, "address": "1.1.77"}
+    place = {"node_id": node, "segment_id": segment}
+    history = proj.history()
+    async with Client(_server(tmp_path, proj)) as client:
+        await _refused(client, "project_set_individual_address", **address)
+        await _refused(client, "project_move_device_to_segment", **place)
+        for op, params in (
+            ("set_individual_address", address),
+            ("move_device_to_segment", place),
+        ):
+            batch = await _data(
+                client, "project_batch", operations=[{"op": op, "params": params}]
+            )
+            assert "The security tables of 1.1." in str(batch)
+        assert proj.history() == history and node not in proj.device_segments()
+
+
+async def test_moved_and_renumbered_lines(
+    tmp_path: Path, proj: ProjectService, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """What is secured on one side of a line in the clear does not get past it."""
+    apart = _separated(proj, _full_receiver(proj, monkeypatch))
+    home = next(ln.id for ln in proj.get_lines(apart["home"]) if ln.line_number == 1)
+    history = proj.history()
+    async with Client(_server(tmp_path, proj)) as client:
+        await _refused(
+            client, "project_move_line", line_id=apart["line"], area_id=apart["home"]
+        )
+        await _refused(
+            client,
+            "project_set_number",
+            kind="line",
+            element_id=apart["main"],
+            number="5",
+        )
+        assert proj.history() == history
+        proj.move_device_to_segment(apart["sender"], apart["segment"])
+        history = proj.history()
+        await _refused(
+            client, "project_move_segment", segment_id=apart["segment"], line_id=home
+        )
+        assert proj.history() == history
