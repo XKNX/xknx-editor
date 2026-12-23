@@ -92,6 +92,12 @@ if TYPE_CHECKING:
 
 
 @dataclass
+class _Levels:
+    brightness: int = 173
+    kelvin: int = 2700
+
+
+@dataclass
 class _State:
     profile: GiraGatewayProfile = GIRA_TW
     confirmation: tuple[str, Callable[[], object]] | None = None
@@ -116,8 +122,9 @@ class _State:
     copy_target: int = 2
     effect: int = 1
     step: int = 1
-    brightness: int = 173
-    kelvin: int = 2700
+    scene_levels: _Levels = field(default_factory=_Levels)
+    effect_levels: _Levels = field(default_factory=_Levels)
+    live_levels: _Levels = field(default_factory=_Levels)
     save_brightness: bool = False
     save_colour: bool = False
     compatibility: bool = False
@@ -195,7 +202,7 @@ class GiraGatewayPanel:
                 action=action,
                 number=number,
                 value=value,
-                kelvin=state.kelvin,
+                kelvin=state.live_levels.kelvin,
                 compatibility=state.compatibility,
                 partial=state.partial,
                 progress=discovery_callback(self.project, device)
@@ -923,29 +930,34 @@ class GiraGatewayPanel:
         )
 
     def _levels(
-        self, state: _State, *, stored: bool = False, scene: bool = False
+        self,
+        state: _State,
+        levels: _Levels,
+        *,
+        stored: bool = False,
+        scene: bool = False,
     ) -> None:
-        _, state.brightness = imgui.slider_int(
+        _, levels.brightness = imgui.slider_int(
             S.E64_BRIGHTNESS,
-            state.brightness,
+            levels.brightness,
             0,
             173 if scene and not state.profile.tunable_white else 254,
         )
         if not state.profile.tunable_white:
             return
         if stored:
-            changed, retain = checkbox(S.E64_KEEP_COLOR, state.kelvin == RETAIN_COLOUR)
+            changed, retain = checkbox(S.E64_KEEP_COLOR, levels.kelvin == RETAIN_COLOUR)
             if changed:
-                state.kelvin = RETAIN_COLOUR if retain else 2700
-        imgui.begin_disabled(stored and state.kelvin == RETAIN_COLOUR)
+                levels.kelvin = RETAIN_COLOUR if retain else 2700
+        imgui.begin_disabled(stored and levels.kelvin == RETAIN_COLOUR)
         changed, kelvin = imgui.slider_int(
             S.E64_COLOR_TEMPERATURE,
-            max(1000, state.kelvin),
+            max(1000, levels.kelvin),
             1000,
             10000,
         )
         if changed:
-            state.kelvin = kelvin
+            levels.kelvin = kelvin
         imgui.end_disabled()
 
     def _scenes(self, device: Device, state: _State) -> None:
@@ -971,8 +983,8 @@ class GiraGatewayPanel:
         entries = read_scene(values, state.scene)
         if state.loaded_scene != selected:
             entry = next((v for v in entries if v.channel == channel), None)
-            state.brightness = entry.brightness if entry else 173
-            state.kelvin = entry.kelvin if entry else 2700
+            state.scene_levels.brightness = entry.brightness if entry else 173
+            state.scene_levels.kelvin = entry.kelvin if entry else 2700
             state.save_brightness = entry.save_brightness if entry else False
             state.save_colour = entry.save_colour if entry else False
             state.loaded_scene = selected
@@ -992,7 +1004,7 @@ class GiraGatewayPanel:
                     else ""
                 )
             )
-        self._levels(state, stored=True, scene=True)
+        self._levels(state, state.scene_levels, stored=True, scene=True)
         _, state.save_brightness = checkbox(
             S.GIRA_GATEWAY_SAVE_BRIGHTNESS, state.save_brightness
         )
@@ -1010,8 +1022,10 @@ class GiraGatewayPanel:
                     action="scene_member",
                     number=state.scene,
                     target=state.channel + 32 * state.channel_kind,
-                    brightness=state.brightness,
-                    kelvin=state.kelvin if state.profile.tunable_white else None,
+                    brightness=state.scene_levels.brightness,
+                    kelvin=state.scene_levels.kelvin
+                    if state.profile.tunable_white
+                    else None,
                     save_brightness=state.save_brightness,
                     save_colour=state.save_colour,
                 ),
@@ -1064,7 +1078,7 @@ class GiraGatewayPanel:
             S.GIRA_GATEWAY_STEP, min(state.step, len(steps)), 1, len(steps)
         )
         self._channel(state)
-        self._levels(state, stored=True)
+        self._levels(state, state.effect_levels, stored=True)
         step = steps[state.step - 1]
         for entry in step.values:
             imgui.text_unformatted(
@@ -1087,7 +1101,9 @@ class GiraGatewayPanel:
         if imgui.button(S.GIRA_DALI_ASSIGN):
             members = (
                 *(v for v in step.values if v.channel != channel),
-                GiraGatewayEffectValue(channel, state.brightness, state.kelvin),
+                GiraGatewayEffectValue(
+                    channel, state.effect_levels.brightness, state.effect_levels.kelvin
+                ),
             )
             steps[state.step - 1] = replace(step, values=members)
             self._edit(
@@ -1211,7 +1227,7 @@ class GiraGatewayPanel:
             if imgui.button(S.DALI_CANCEL):
                 state.pending = ""
         _, state.ecg = imgui.slider_int(S.E64_ECG, state.ecg, 1, 64)
-        self._levels(state)
+        self._levels(state, state.live_levels)
         if state.profile.classic:
             imgui.push_id("all-gear")
             imgui.separator_text(S.E64_ALL)
@@ -1225,7 +1241,7 @@ class GiraGatewayPanel:
             (S.GIRA_DALI_EMERGENCY_IDENT, "emergency_identify", 5),
             (S.DALI_SWITCH_ON, "switch", 1),
             (S.DALI_SWITCH_OFF, "switch", 0),
-            (S.E64_BRIGHTNESS, "brightness", state.brightness),
+            (S.E64_BRIGHTNESS, "brightness", state.live_levels.brightness),
             (S.E64_COLOR_TEMPERATURE, "colour", 0),
             (S.GIRA_DALI_READ_LIVE_STATE, "status", 0),
             (S.GIRA_DALI_READ_LIVE_STATE + " (K)", "read_colour", 0),
@@ -1242,7 +1258,7 @@ class GiraGatewayPanel:
             for label, action, value in (
                 (S.DALI_SWITCH_ON, "group_switch", 1),
                 (S.DALI_SWITCH_OFF, "group_switch", 0),
-                (S.E64_BRIGHTNESS, "group_brightness", state.brightness),
+                (S.E64_BRIGHTNESS, "group_brightness", state.live_levels.brightness),
                 (S.E64_COLOR_TEMPERATURE, "group_colour", 0),
                 (S.GIRA_DALI_READ_LIVE_STATE, "group_read_brightness", 0),
                 (S.GIRA_DALI_READ_LIVE_STATE + " (K)", "group_read_colour", 0),
