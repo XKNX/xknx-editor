@@ -204,7 +204,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         (``include_object_flags``; a flag the source leaves to the application is reset on the
         target unless a plug-in configures the device), like Copy and Paste Configuration in the
         device tree. The names, descriptions, priorities and datapoint types of the target's
-        group objects stay as they are, except those a plug-in's data gives them. Identify the
+        group objects stay as they are, except those a plug-in's data gives them and the datapoint
+        types of a Carel gateway, whose datapoints become those of the source. Identify the
         source by ``source_node_id`` OR ``source_device_address`` (an individual address like
         "1.0.30"), the targets by ``target_node_ids`` and/or ``target_device_addresses``. All
         targets are one undo step; when one refuses it (e.g. a device being programmed, or a KNX

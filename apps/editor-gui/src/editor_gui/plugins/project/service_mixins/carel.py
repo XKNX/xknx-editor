@@ -5,8 +5,8 @@ objects, and the imported variables in the device's binary data. Each change is 
 from __future__ import annotations
 
 import re
-from collections.abc import Callable
-from dataclasses import dataclass
+from collections.abc import Callable, Sequence
+from dataclasses import dataclass, replace
 from functools import cached_property
 from typing import TYPE_CHECKING
 
@@ -14,6 +14,10 @@ from editor_gui.concurrency import revision_cached_by_args
 from editor_gui.device import ComObject, Device, device_label
 from editor_gui.plugins.project.carel.strings import S
 from editor_gui.plugins.project.service_mixins._declared import Declared
+from editor_gui.plugins.project.service_mixins.carry_over import (
+    ObjectSettings,
+    matching_object,
+)
 from xknxeditor.vendor.carel import gateway, is_carel_gateway, rules
 from xknxeditor.vendor.carel.blob import (
     BLOB_NAME,
@@ -26,6 +30,7 @@ from xknxeditor.vendor.carel.blob import (
 from xknxeditor.vendor.carel.files import description, parse_2cf, parse_2ct
 
 if TYPE_CHECKING:
+    from editor_gui.plugin_providers import NativeObject
     from xknxeditor.prod.parser_v2.application_indexer import ApplicationIndexer
     from xknxeditor.prod.parser_v2.calculation import ChangeSet
 
@@ -320,6 +325,93 @@ class CarelMixin(Declared):
     def _carel_confirm(self, confirmed: bool, title: str, message: str) -> None:
         if not confirmed:
             raise CarelConfirmation(title, message)
+
+    # -- copies of a gateway ---------------------------------------------------------------
+
+    def carel_values(self, device: Device) -> dict[str, str]:
+        """The value of every parameter of the configuration by ref id, also of those at their
+        default, for a copy onto a gateway that has datapoints of its own."""
+        values = {
+            ref: device.get_param_value(ref) for ref in carel_keys(device).values()
+        }
+        return {ref: value for ref, value in values.items() if value is not None}
+
+    def carel_object_settings(self, device: Device) -> tuple[ObjectSettings, ...]:
+        """The flags and the data point type of each datapoint's group object, which belong to
+        the datapoint. Empty for a device that is no gateway."""
+        if not is_carel(device):
+            return ()
+        numbers = {p.number for p in self.carel(device.node_id).datapoints}
+        return tuple(
+            replace(
+                settings,
+                priority=None,
+                description=None,
+                texts={},
+                acknowledges=None,
+            )
+            for settings in self.object_settings(device)
+            if settings.number in numbers
+        )
+
+    def apply_carel_objects(
+        self, node_id: int, settings: Sequence[ObjectSettings]
+    ) -> None:
+        """Give the group objects of a gateway with the same datapoints the ``settings`` of
+        :meth:`carel_object_settings`: the set flags, and the data point type also when none is
+        set. Not one undo step on its own."""
+        if self._pid is None or not settings:
+            return
+        self.apply_object_settings(node_id, settings, reset=False)
+        objects = self._carel_device(node_id).com_objects
+        for wanted in settings:
+            co = matching_object(objects, wanted.number, wanted.size)
+            if (
+                wanted.datapoint_type is None
+                and co is not None
+                and co.db_id is not None
+                and co.datapoint_type_override
+            ):
+                self._svc.set_com_object_datapoint_type(
+                    self._pid,
+                    co.db_id,
+                    None,
+                    target=self._object_history_target_of(co.db_id),
+                )
+        self._bump()
+
+    def carel_object_roles(
+        self, device: Device
+    ) -> dict[str, tuple[NativeObject, tuple[str, ...]]]:
+        """Each datapoint's group object as the configuration tool sets it up, with what tells
+        the datapoint from another one, by reference."""
+        from editor_gui.plugin_providers import NativeObject
+
+        assert device.app is not None
+        found: dict[str, tuple[NativeObject, tuple[str, ...]]] = {}
+        for point in self.carel(device.node_id).datapoints:
+            co = _object_of(device, point.number)
+            if co is None:
+                continue
+            datapoint = (
+                point.varname,
+                point.modbus,
+                point.access,
+                point.address_read,
+                point.address_write,
+                point.knx_type,
+            )
+            found[co.id] = (
+                NativeObject(
+                    key=str(point.number),
+                    reference=co.id,
+                    size=co.object_size,
+                    dpt=knx_type_token(point.knx_type, None),
+                    flags=rules.flags_for_access(point.access),
+                ),
+                (device.app.id, *map(str, datapoint)),
+            )
+        return found
 
     # -- operations ----------------------------------------------------------------------
 

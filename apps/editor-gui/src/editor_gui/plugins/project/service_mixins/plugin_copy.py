@@ -222,6 +222,8 @@ class PluginCopyMixin(Declared):
         :class:`OwnSettings`), by reference; None when its configuration cannot be read."""
         from editor_gui.plugin_providers import ObjectDefaultsProvider, provider_for
 
+        if self.is_carel(device):
+            return self.carel_object_roles(device)
         try:
             provider = provider_for(device)
             if provider is None or device.app is None:
@@ -245,9 +247,11 @@ class PluginCopyMixin(Declared):
         }
 
     def own_object_settings(self, device: Device) -> OwnSettings | None:
-        """What the user changed on the group objects of a device configured through a plug-in;
-        None for another device."""
-        if self.plugin_data(device.node_id).provider is None:
+        """What the user changed on the group objects of a device configured through a plug-in
+        or of a Carel gateway; None for another device."""
+        if self.plugin_data(device.node_id).provider is None and not self.is_carel(
+            device
+        ):
             return None
         settings = [self._changeable(device, s) for s in self.object_settings(device)]
         roles = self._object_roles(device)
@@ -273,7 +277,8 @@ class PluginCopyMixin(Declared):
         if getattr(data.provider, "fixed_priority", None) is not None:
             wanted = replace(wanted, priority=None)
         co = device.find_com_object(wanted.reference)
-        if co is None or not getattr(data.provider, "shows_object_flags", False):
+        shows_flags = getattr(data.provider, "shows_object_flags", False)
+        if co is None or not (shows_flags or self.is_carel(device)):
             return wanted
         shown = {
             name: getattr(co.flags, name.removesuffix("_flag"))
