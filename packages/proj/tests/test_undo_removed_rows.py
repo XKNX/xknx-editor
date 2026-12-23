@@ -1,5 +1,5 @@
-"""Undo and redo of a step that removes group objects and parameters bring them back with everything
-set on them."""
+"""The undo of a step that removes group objects and parameters brings them back with everything set
+on them, also after a redo."""
 
 # pyright: reportPrivateUsage=false
 
@@ -22,13 +22,21 @@ _NEW = "M-0001_A-0010-02-BBBB"
 _KEYS = {"id", "device_id", "ref_id"}
 _REMOVED_OBJECT = f"{_OLD}_O-5_R-5"
 _REMOVED_PARAMETER = f"{_OLD}_P-9_R-9"
-# What a step stored by an older version of the editor does not hold.
-_LATER_PARAMETER = {"customized_text", "grant_use_by_customer"}
+# What a step stored by the first version of the editor does not hold, with what undo sets.
+_LATER_PARAMETER = dict.fromkeys(("customized_text", "grant_use_by_customer"))
 _LATER_OBJECT = {
-    "priority",
-    "datapoint_type_override",
-    "acknowledges",
-    *(f"{flag}_override" for flag in ev.COM_OBJECT_FLAGS),
+    "instance_ref_id": "",
+    **dict.fromkeys(
+        (
+            "text_override",
+            "function_text_override",
+            "description_override",
+            "priority",
+            "datapoint_type_override",
+            "acknowledges",
+            *(f"{flag}_override" for flag in ev.COM_OBJECT_FLAGS),
+        )
+    ),
 }
 
 
@@ -77,8 +85,9 @@ def _set_every_column(row: ComObject | Parameter) -> None:
 
 
 def _project(tmp_path: Path) -> tuple[ProjectService, str, int]:
-    """A device with two parameters and two group objects. Every column of the second ones is set,
-    and the second group object is linked."""
+    """A device with two parameters and two linked group objects. Every column of the first ones is
+    set, which the step removes. The kept ones have the higher ids, so that a removed row does not
+    get its own id again by chance."""
     svc = ProjectService()
     pid = svc.create(tmp_path / "p.xknx", "P-0001")
     device = svc.add_device(
@@ -88,8 +97,8 @@ def _project(tmp_path: Path) -> tuple[ProjectService, str, int]:
         address=1,
         hardware2program_ref_id="M-0001_H-x-1_HP-1",
         application_program_ref_id=_OLD,
-        parameters=[(f"{_OLD}_P-1_R-1", "1"), (_REMOVED_PARAMETER, "9")],
-        com_objects=[(f"{_OLD}_O-1_R-1", None), (_REMOVED_OBJECT, "CH-1")],
+        parameters=[(_REMOVED_PARAMETER, "9"), (f"{_OLD}_P-1_R-1", "1")],
+        com_objects=[(_REMOVED_OBJECT, "CH-1"), (f"{_OLD}_O-1_R-1", None)],
     )
     assert device is not None
     session = svc._state(pid).session
@@ -103,9 +112,16 @@ def _project(tmp_path: Path) -> tuple[ProjectService, str, int]:
         ).one()
     )
     session.commit()
-    for raw, sending in ((1, False), (2, True)):
+    kept = session.scalars(
+        select(ComObject).where(ComObject.ref_id == f"{_OLD}_O-1_R-1")
+    ).one()
+    for raw, linked, sending in (
+        (1, com_object.id, False),
+        (2, com_object.id, True),
+        (3, kept.id, True),
+    ):
         address = svc.create_group_address(pid, 0, raw, f"GA {raw}")
-        svc.link_com_object(pid, com_object.id, address, sending=sending)
+        svc.link_com_object(pid, linked, address, sending=sending)
     return svc, pid, device
 
 
@@ -168,15 +184,13 @@ def test_undo_and_redo_of_a_step_stored_without_the_later_fields(
             {key: value for key, value in row.items() if key not in _LATER_OBJECT}
             for row in data[name]
         ]
-    lost = {_REMOVED_OBJECT: _LATER_OBJECT}
+    lost: dict[str, dict[str, Any]] = {_REMOVED_OBJECT: _LATER_OBJECT}
     if "deleted_params" in data:
         data["deleted_params"] = [row[:3] for row in data["deleted_params"]]
         lost[_REMOVED_PARAMETER] = _LATER_PARAMETER
     model.data = data
     session.commit()
     # What the step does not hold is lost, everything else is back.
-    undone = {
-        ref: {**row, **dict.fromkeys(lost.get(ref, ()))} for ref, row in before.items()
-    }
+    undone = {ref: {**row, **lost.get(ref, {})} for ref, row in before.items()}
     _undo_and_redo(svc, pid, undone, after)
     svc.close(pid)
