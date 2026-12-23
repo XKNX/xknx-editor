@@ -9,7 +9,7 @@ from imgui_bundle import imgui
 
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui import mdt_dca
-from packages.vendor.tests.test_mdt_symbol_resources import _archive
+from packages.vendor.tests.test_mdt_symbol_resources import symbol_archive
 from xknxeditor.vendor.mdt.symbols import (
     encode_symbol,
     export_symbol_image,
@@ -57,7 +57,7 @@ def test_library_preserves_overrides_and_import_rejects_conflict(
     project.set_mdt_symbol(node, 0, "ff" * 4096)
     monkeypatch.setattr(mdt_dca, "collapsing_header", lambda *_: True)
     path = tmp_path / "resources.zip"
-    path.write_bytes(_archive(application=project.devices[0].app.id))
+    path.write_bytes(symbol_archive(application=project.devices[0].app.id))
     choose_file(monkeypatch, path)
     assert S.MDT_LIBRARY_MISSING in frame(S.MDT_ADD_DEFAULT_LIBRARY)
     assert S.MDT_LIBRARY_MISSING not in frame()
@@ -135,7 +135,7 @@ def test_read_back_prompt_and_result(project, frame, monkeypatch):
 def test_transfer_and_comparison_after_edit(project, frame, monkeypatch, synchronize):
     node = project.devices[0].node_id
     project.import_mdt_default_library(
-        node, _archive(application=project.devices[0].app.id)
+        node, symbol_archive(application=project.devices[0].app.id)
     )
     project.set_mdt_symbol(node, 0, "ff" * 4096)
     queue = Mock(return_value=SimpleNamespace(ended=Future()))
