@@ -4900,7 +4900,8 @@ class ProjectService(
         self, address: str | None = None, name: str = "", dpt: str | None = None
     ) -> int | None:
         """Create a group address. ``address`` is a style-formatted string (e.g. ``"1/2/3"``); when
-        omitted, the next free address is allocated. Returns ``None`` on an invalid address.
+        omitted, the next free address is allocated. Returns ``None`` on an invalid address and
+        raises ``GroupAddressInUseError`` (a ``ValueError``) for one the project has.
         ``dpt`` (``"1.001"`` or ``"DPST-1-1"``) sets its data point type in the same undo step;
         one that cannot be parsed raises ``ValueError`` before anything is created."""
         if self._pid is None:
@@ -5207,7 +5208,7 @@ class ProjectService(
         self, range_id: int, address: int, name: str
     ) -> int | None:
         """Create the group address ``address`` in the group ``range_id``. Raises
-        ``ValueError`` when the address is outside it or taken."""
+        ``ValueError`` when the address is outside it or in use (``GroupAddressInUseError``)."""
         if self._pid is None:
             return None
         ga_id = self._svc.create_group_address_in(self._pid, range_id, address, name)

@@ -1149,7 +1149,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         Objects tab. Identify the device by node_id OR device_address; com_object_ref_ids (ref_id
         from project_list_com_objects) limits it to those objects, else every visible one.
         ``start_address`` numbers them from that address on, else each gets the next free one; one
-        that is no group address, or has too few after it, is refused and creates nothing.
+        that is no group address, has too few after it, or runs into one in use is refused and
+        creates nothing; the message names the group address in use, with its id.
         ``name_template`` names them (placeholders as in the GUI, e.g. {object}, {room}, {device},
         {n}); omitted, the program-wide template is used. Each step is undoable with project_undo.
         Returns {created, group_address_ids}."""
@@ -1198,8 +1199,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         target_device_address, target_com_object_ref_id, address?, name?}: each device by its
         node_id OR its individual address (like "1.0.30"), address (in the project's style) or
         empty for the next free one, name or empty for the source object's name. An address that
-        is no group address refuses the whole call. Each step is undoable with project_undo.
-        Returns {linked, errors}."""
+        is no group address refuses the whole call; a pair whose address is in use is left out, and
+        its error names the group address that has it, with its id. Each step is undoable with
+        project_undo. Returns {linked, errors}."""
         require_project(ctx)
         plugin = _plugin()
 

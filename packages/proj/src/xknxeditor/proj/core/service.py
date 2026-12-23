@@ -1037,6 +1037,19 @@ def _fill_additional_entries(entries: list[dict[str, Any]], used: set[int]) -> N
         entry["address"] = number
 
 
+class GroupAddressInUseError(ValueError):
+    """A group address to create is in use: ``address`` as the project prints it, and the id and
+    name of the group address that has it."""
+
+    def __init__(self, address: str, group_address_id: int, name: str) -> None:
+        super().__init__(
+            f"group address {address} is already in use by {name!r} (id {group_address_id})"
+        )
+        self.address = address
+        self.group_address_id = group_address_id
+        self.name = name
+
+
 class GroupAddressSecurityError(ValueError):
     """A link or Security mode would put a device that is not commissioned securely on a
     secured group address, or a group object that requires security on one in the clear.
@@ -1754,10 +1767,14 @@ class ProjectService:
     def create_group_address(
         self, project_id: str, installation: int, address: int, name: str
     ) -> int:
+        """Create the group address ``address`` with the groups it belongs in and return its id.
+        Raises :class:`GroupAddressInUseError` when the installation has it."""
         state = self._state(project_id)
+        installation_id = self._installation(state, installation).id
+        self._require_unused_group_address(state, installation_id, address)
         levels = ranges_for(address, self._style(state), self.range_names())
         event = CreateGroupAddress(
-            installation_id=self._installation(state, installation).id,
+            installation_id=installation_id,
             address=address,
             name=name,
             levels=[[start, end, range_name] for start, end, range_name in levels],
@@ -1880,13 +1897,14 @@ class ProjectService:
     ) -> int:
         """Create the group address ``address`` in the group range ``range_id`` (which must hold
         it) and return its id. Raises ``KeyError`` for an unknown range, ``ValueError`` when the
-        address is outside it."""
+        address is outside it, :class:`GroupAddressInUseError` when the installation has it."""
         state = self._state(project_id)
         group_range = state.session.get(GroupRange, range_id)
         if group_range is None:
             raise KeyError(f"No group range with id {range_id}")
         if not group_range.range_start <= address <= group_range.range_end:
             raise ValueError(f"Group address {address} is outside range {range_id}")
+        self._require_unused_group_address(state, group_range.installation_id, address)
         chain: list[GroupRange] = []
         node: GroupRange | None = group_range
         while node is not None:
@@ -1901,6 +1919,27 @@ class ProjectService:
         state.store.append(event)
         assert event.ga_id is not None
         return event.ga_id
+
+    def _require_unused_group_address(
+        self, state: _Open, installation_id: int, address: int
+    ) -> None:
+        """Raise :class:`GroupAddressInUseError` when the installation has ``address``. Not a
+        matter of the event: the history of a project may hold the creation of duplicates."""
+        used = (
+            state.session.query(GroupAddress.id, GroupAddress.name)
+            .join(GroupRange, GroupAddress.group_range_id == GroupRange.id)
+            .filter(
+                GroupRange.installation_id == installation_id,
+                GroupAddress.address == address,
+            )
+            .order_by(GroupAddress.id)
+            .first()
+        )
+        if used is not None:
+            ga_id, name = used
+            raise GroupAddressInUseError(
+                format_ga(address, self._style(state)), ga_id, name
+            )
 
     def used_group_addresses(self, project_id: str, installation: int) -> set[int]:
         """The group addresses the installation has, as numbers."""

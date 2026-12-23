@@ -107,6 +107,7 @@ from editor_gui.widgets.icons import (
 )
 from xknxeditor.prod.baggage import Baggages
 from xknxeditor.prod.errors import ArchiveError
+from xknxeditor.proj import GroupAddressInUseError
 from xknxeditor.proj.core.medium import MediumError
 from xknxeditor.proj.core.paste import PasteOptions
 from xknxeditor.vendor.siemens_generic import (
@@ -349,7 +350,7 @@ class ProjectPlugin:
             get_all_group_addresses=self._all_group_addresses,
             on_link_com_object=self._link_com_object,
             on_unlink_com_object=api.project.unlink_com_object_from_ga,
-            on_auto_create_gas=self.auto_create_gas,
+            on_auto_create_gas=self._create_gas_or_tell,
             get_device_info=api.project.get_device_info,
             on_program_device=self._program_device,
             on_eval_device=self._eval_device,
@@ -1082,18 +1083,31 @@ class ProjectPlugin:
                 return sub
         return 0
 
+    def _group_address_in_use(self, error: GroupAddressInUseError) -> str:
+        """Tell the user which group address has the address, and return that text."""
+        reason = S.TOPOLOGY_ADDRESS_IN_USE.format(
+            address=f"{error.address} {error.name}".strip()
+        )
+        self._api.tell_refused(reason)
+        return reason
+
     def _create_and_link_ga(
         self, device: "Device", com_object: Any, address: str, name: str
-    ) -> None:
+    ) -> str | None:
         """Create a single group address (given address or auto) with the object's DPT and link it
-        to ``com_object`` (sending when the object has no sending link yet)."""
+        to ``com_object`` (sending when the object has no sending link yet). The reason the
+        address was refused, which the user was told, or None."""
         if com_object.db_id is None:
-            return
-        ga_id = self._api.project.create_group_address(
-            address.strip() or None, name.strip() or com_object.name
-        )
+            return None
+        try:
+            ga_id = self._api.project.create_group_address(
+                address.strip() or None, name.strip() or com_object.name
+            )
+        except GroupAddressInUseError as error:
+            return self._group_address_in_use(error)
         if ga_id is None:
-            return
+            self._api.tell_refused(S.GA_RENUMBER_FAILED)
+            return S.GA_RENUMBER_FAILED
         token = self._dpt_token(com_object.dpt)
         if token is not None:
             self._api.project.set_group_address_dpt(ga_id, token)
@@ -1110,6 +1124,7 @@ class ProjectPlugin:
             object=com_object.number,
             ga=ga_id,
         )
+        return None
 
     def _in_background(self, text: str, work: Callable[[], None]) -> None:
         """Run ``work`` behind the progress modal, or directly without one."""
@@ -1948,16 +1963,32 @@ class ProjectPlugin:
         the bulk 'create group addresses' flow. ``name_template`` supports every placeholder of the
         single-link name template (see :mod:`ga_name_template`) plus ``{n}`` (batch index, 1-based;
         ``{n:02}`` zero-pads); ``start_address`` (optional) seeds sequential addressing, else each
-        gets the next free address. One undo step."""
+        gets the next free address. One undo step; an address in use raises
+        ``GroupAddressInUseError`` and none is created."""
         created = 0
 
         def label() -> str:
             return S.ML_LINK_GA_CO_DONE(created).format(count=created)
 
-        with self._api.project.one_undo_step(label, structural=False):
+        with self._api.project.one_undo_step(label, atomic=True, structural=False):
             created = self._create_gas(
                 device, com_objects, start_address, name_template
             )
+
+    def _create_gas_or_tell(
+        self,
+        device: "Device",
+        com_objects: list[Any],
+        start_address: str,
+        name_template: str,
+    ) -> str | None:
+        """:meth:`auto_create_gas` for the Group Objects tab: the reason it was refused, which
+        the user was told, or None."""
+        try:
+            self.auto_create_gas(device, com_objects, start_address, name_template)
+        except GroupAddressInUseError as error:
+            return self._group_address_in_use(error)
+        return None
 
     def _create_gas(
         self,

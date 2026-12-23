@@ -282,7 +282,7 @@ class ConfigurePanel:
         get_all_group_addresses: GroupAddressCatalog,
         on_link_com_object: Callable[[int, int], None],
         on_unlink_com_object: Callable[[int], None],
-        on_auto_create_gas: Callable[[Device, list[ComObject], str, str], None],
+        on_auto_create_gas: Callable[[Device, list[ComObject], str, str], str | None],
         get_device_info: "Callable[[int], DeviceInfo | None]",
         on_program_device: Callable[[Device, ProgramRequest], None] | None = None,
         on_eval_device: Callable[[Device, DownloadScope], None] | None = None,
@@ -305,7 +305,8 @@ class ConfigurePanel:
         set_name_template: Callable[[str], None] | None = None,
         get_latest_value: Callable[[str, str | None], tuple[str, str, float] | None]
         | None = None,
-        on_create_and_link: Callable[[Device, ComObject, str, str], None] | None = None,
+        on_create_and_link: Callable[[Device, ComObject, str, str], str | None]
+        | None = None,
         group_style: "Callable[[], GroupAddressStyle] | None" = None,
         next_free_sub: Callable[[int, int], int] | None = None,
         get_ga_range_tree: Callable[[], list[Any]] | None = None,

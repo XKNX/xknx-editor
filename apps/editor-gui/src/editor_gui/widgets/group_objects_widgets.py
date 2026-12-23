@@ -237,12 +237,13 @@ class GroupObjectsTable:
         set_flag: Callable[[Device, str, str, bool], None],
         on_link: Callable[[int, int], None],
         on_unlink: Callable[[int], None],
-        on_auto_create_gas: Callable[[Device, list[ComObject], str, str], None]
+        on_auto_create_gas: Callable[[Device, list[ComObject], str, str], str | None]
         | None = None,
         suggest_ga: Callable[[Device, ComObject], tuple[str, str]] | None = None,
         get_name_template: Callable[[], str] | None = None,
         set_name_template: Callable[[str], None] | None = None,
-        on_create_and_link: Callable[[Device, ComObject, str, str], None] | None = None,
+        on_create_and_link: Callable[[Device, ComObject, str, str], str | None]
+        | None = None,
         group_style: Callable[[], object] | None = None,
         next_free_sub: Callable[[int, int], int] | None = None,
         get_ga_range_tree: Callable[[], list[Any]] | None = None,
@@ -262,6 +263,7 @@ class GroupObjectsTable:
         self._get_latest_value = get_latest_value
         self._on_link = on_link
         self._on_unlink = on_unlink
+        # Both return why the address was refused (the user was told), or None.
         self._on_auto_create_gas = on_auto_create_gas
         self._suggest_ga = suggest_ga
         # Read/write the program-wide group-address name template, edited inline in the "+" dialog.
@@ -652,12 +654,15 @@ class GroupObjectsTable:
             S.GROUP_OBJECTS_BATCH_CANCEL,
         )
         if clicked == 0:
+            refused = None
             if self._on_auto_create_gas is not None:
-                self._on_auto_create_gas(
+                refused = self._on_auto_create_gas(
                     device, selected, self._batch_start.strip(), template
                 )
-            self._selected.clear()
-            imgui.close_current_popup()
+            # Refused: another start address can be entered.
+            if refused is None:
+                self._selected.clear()
+                imgui.close_current_popup()
         elif clicked == 1:
             imgui.close_current_popup()
         end_dialog()
@@ -948,8 +953,11 @@ class GroupObjectsTable:
             px(120.0), imgui.get_content_region_avail().x - cancel_w - spacing
         )
         if imgui.button(S.GA_CREATE_BUTTON, imgui.ImVec2(create_w, 0)):
-            self._on_create_and_link(device, com_object, address, self._create_name)
-            self._add_open = False  # created + linked -> close the dialog
+            refused = self._on_create_and_link(
+                device, com_object, address, self._create_name
+            )
+            # Created and linked: close the dialog. Refused: another address can be entered.
+            self._add_open = refused is not None
         imgui.same_line()
         if imgui.button(
             f"{S.GROUP_OBJECTS_BATCH_CANCEL}##newga_cancel", imgui.ImVec2(cancel_w, 0)

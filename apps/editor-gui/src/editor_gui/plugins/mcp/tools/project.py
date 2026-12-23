@@ -4307,7 +4307,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         address: str | None = None, name: str = "", dpt: str | None = None
     ) -> dict[str, Any]:
         """Create a project group address. address follows project_info's group_address_style
-        (e.g. "1/2/3"); omit it for the next free address. ``dpt`` sets its datapoint type right
+        (e.g. "1/2/3"); omit it for the next free address. An address in use is refused, and the
+        message names the group address that has it, with its id. ``dpt`` sets its datapoint type right
         away, as project_set_group_address_dpt takes it ("1.001" or "DPST-1-1"); the address and
         its type are then one undo step, and a type that cannot be parsed creates nothing.
         Returns {group_address_id, address, name, datapoint_type}, or only {group_address_id} if
