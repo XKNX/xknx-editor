@@ -637,9 +637,9 @@ _STRUCTURAL_EVENTS = frozenset(
 )
 
 
-# Events that leave every device as it was built, as the edits that make them do: links and group
-# addresses are read from the project on every revision, and a name or description is set on the
-# device (see ProjectService._devices_kept).
+# Events that leave every device as it was built, as the edits that make them do: links, group
+# addresses and the names of areas, lines and segments are read from the project on every revision,
+# and a device's name or description is set on the device (see ProjectService._devices_kept).
 _DEVICES_KEPT_EVENTS = frozenset(
     (
         "LinkComObject",
@@ -652,6 +652,9 @@ _DEVICES_KEPT_EVENTS = frozenset(
         "CreateGroupRange",
         "RenameGroupRange",
         "RemoveGroupRange",
+        "RenameArea",
+        "RenameLine",
+        "RenameSegment",
         "SetDeviceName",
         "SetDeviceDescription",
     )

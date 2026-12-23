@@ -212,7 +212,7 @@ class TopologyMixin(Declared):
         if self._pid is None or old_name == new_name:
             return
         self._svc.rename_area(self._pid, area_id, new_name)
-        self._bump()
+        self._bump(structural=False)
 
     def create_line(
         self,
@@ -249,7 +249,7 @@ class TopologyMixin(Declared):
         if self._pid is None or old_name == new_name:
             return
         self._svc.rename_line(self._pid, line_id, new_name)
-        self._bump()
+        self._bump(structural=False)
 
     @io_guarded(dict)
     @revision_cached
@@ -502,7 +502,7 @@ class TopologyMixin(Declared):
         if self._pid is None or segment is None or segment.name == name:
             return
         self._svc.rename_segment(self._pid, segment_id, name)
-        self._bump()
+        self._bump(structural=False)
 
     def set_line_medium(self, line_id: int, medium_type: str) -> None:
         """Change a line's medium (its main segment's); undoable. Raises ``MediumError`` when
