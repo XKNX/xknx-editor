@@ -13,7 +13,7 @@ from xknx.knxip.knxip_enum import KNXMedium
 from xknx.telegram import IndividualAddress
 
 from editor_gui.plugins.connection.ip_server import IpServerSettings, OpenTunnel
-from editor_gui.plugins.connection.service import ConnectionState
+from editor_gui.plugins.connection.service import ConnectionService, ConnectionState
 from editor_gui.plugins.connection.usb import UsbTarget
 from editor_gui.plugins.connection.xknx_usb import (
     USBDeviceInfo,
@@ -41,7 +41,7 @@ class _UsbConnection:
     """A connection plugin with one KNX USB interface plugged in."""
 
     def __init__(self) -> None:
-        self.state = ConnectionState.DISCONNECTED
+        self.service = ConnectionService()
         self.connected = False
         self.controller_ip = "192.168.1.1"
         self.multicast_group = "224.0.23.12"
@@ -69,7 +69,7 @@ class _UsbConnection:
             self.usb_local_device = local_device
         self.usb_target = UsbTarget.of(_DEVICE)
         self.connection_type = "usb"
-        self.state = ConnectionState.CONNECTED
+        self.service.state = ConnectionState.CONNECTED
         self.connected = True
         self.usb_info = USBInterfaceInfo(
             device=_DEVICE,
@@ -85,6 +85,7 @@ class _UsbConnection:
 def _server(tmp_path: Path, conn: Any) -> Any:
     ctx = _build_ctx(tmp_path)
     ctx.connection_plugin = conn
+    ctx.api.connection = conn.service
     return build_server(ctx)
 
 
@@ -107,7 +108,7 @@ async def test_connecting_through_a_usb_interface(
     tmp_path: Path, state: ConnectionState
 ) -> None:
     conn = _UsbConnection()
-    conn.state = state
+    conn.service.state = state
     async with Client(_server(tmp_path, conn)) as client:
         result = await _data(
             client, "connection_connect_usb", serial_number=" 00C501053FB2 ", timeout=1

@@ -1,6 +1,6 @@
 """MCP connect requests while the editor already has a connection or is changing it."""
 
-import time
+from collections.abc import Callable
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Any, cast
@@ -16,7 +16,6 @@ from editor_gui.plugins.connection.plugin import ConnectionPlugin
 from editor_gui.plugins.connection.service import ConnectionState, LinkInfo
 from editor_gui.plugins.connection.usb import UsbTarget
 from editor_gui.plugins.mcp.server import build_server
-from editor_gui.plugins.mcp.tools import connection as connection_tools
 
 from .test_connection_usb import _DEVICE
 from .test_server import _build_ctx, _data
@@ -109,6 +108,16 @@ async def test_connect_refuses_a_different_target(
     assert conn._session == 0
 
 
+def _finish_after_start(editor: Any, finish: Callable[[], None]) -> None:
+    def run_on_ui(fn: Callable[[], Any]) -> Any:
+        result = fn()
+        if result == ConnectionState.CONNECTING:
+            finish()
+        return result
+
+    editor.run_on_ui = run_on_ui
+
+
 @pytest.mark.parametrize(
     "state", [ConnectionState.CONNECTING, ConnectionState.DISCONNECTING]
 )
@@ -126,23 +135,18 @@ async def test_connect_during_startup_or_disconnect(
     state: ConnectionState,
     tool: str,
     args: dict[str, Any],
-    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     conn = editor.connection_plugin
     conn._state = state
     editor.api.connection.link_info = None
 
-    def finish(_seconds: float) -> None:
+    def finish() -> None:
         if tool == "connection_connect_usb":
             conn._usb_target = UsbTarget.of(_DEVICE)
         editor.api.connection.link_info = conn._link_info()
         conn._state = ConnectionState.CONNECTED
 
-    monkeypatch.setattr(
-        connection_tools,
-        "time",
-        SimpleNamespace(monotonic=time.monotonic, sleep=finish),
-    )
+    _finish_after_start(editor, finish)
     async with Client(build_server(editor)) as client:
         if state == ConnectionState.DISCONNECTING:
             with pytest.raises(
@@ -165,24 +169,20 @@ async def test_connect_during_startup_or_disconnect(
     ],
 )
 async def test_startup_failure_different_gateway_or_timeout(
-    editor: Any, outcome: ConnectionState, message: str, monkeypatch: pytest.MonkeyPatch
+    editor: Any, outcome: ConnectionState, message: str
 ) -> None:
     conn = editor.connection_plugin
     conn._state = ConnectionState.CONNECTING
     editor.api.connection.link_info = None
 
-    def finish(_seconds: float) -> None:
+    def finish() -> None:
         if outcome == ConnectionState.CONNECTED:
             editor.api.connection.link_info = LinkInfo(
                 "Other", _OTHER, 3671, "IpTunneling", "Udp"
             )
         conn._state = outcome
 
-    monkeypatch.setattr(
-        connection_tools,
-        "time",
-        SimpleNamespace(monotonic=time.monotonic, sleep=finish),
-    )
+    _finish_after_start(editor, finish)
     timeout = 0 if outcome == ConnectionState.CONNECTING else 1
     async with Client(build_server(editor)) as client:
         with pytest.raises(ToolError, match=message):

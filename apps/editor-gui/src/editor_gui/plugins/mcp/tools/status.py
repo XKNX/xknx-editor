@@ -48,7 +48,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             from editor_gui.plugins.connection.service import ConnectionState
 
             conn = ctx.connection_plugin
-            state = conn.state
+            state = ctx.api.connection.state
             return {
                 "state": state.value,
                 "connected": state == ConnectionState.CONNECTED,

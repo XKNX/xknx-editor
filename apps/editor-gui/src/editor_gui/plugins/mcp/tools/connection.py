@@ -375,10 +375,9 @@ def start_connect(
     matches: Callable[[], bool],
 ) -> dict[str, Any]:
     """Start or join a connection on the UI thread and wait on the MCP worker."""
-    conn = ctx.connection_plugin
 
     def check_target() -> None:
-        state = conn.state
+        state = ctx.api.connection.state
         if state == ConnectionState.DISCONNECTING:
             raise ToolError(
                 f"wait until disconnected (connection_status); state: {state.value}"
@@ -389,7 +388,7 @@ def start_connect(
             )
 
     def begin() -> ConnectionState:
-        state = conn.state
+        state = ctx.api.connection.state
         if state.can_connect:
             start()
         elif state != ConnectionState.CONNECTING:
@@ -405,13 +404,10 @@ def start_connect(
 
 
 def _await_connect(ctx: McpContext, timeout: float) -> dict[str, Any]:
-    conn = ctx.connection_plugin
-    deadline = time.monotonic() + timeout
-    while conn.state == ConnectionState.CONNECTING and time.monotonic() < deadline:
-        time.sleep(0.1)
-    if conn.state != ConnectionState.CONNECTED:
-        raise ToolError(f"connect failed (state: {conn.state.value})")
-    return {"state": conn.state.value, "connected": True}
+    state = ctx.api.connection.wait_for_connect(timeout)
+    if state != ConnectionState.CONNECTED:
+        raise ToolError(f"connect failed (state: {state.value})")
+    return {"state": state.value, "connected": True}
 
 
 def register(mcp: FastMCP, ctx: McpContext) -> None:
@@ -594,7 +590,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             supported_emi_type_names,
         )
 
-        state = conn.state
+        state = ctx.api.connection.state
         connected = state == ConnectionState.CONNECTED
         status: dict[str, Any] = {
             "state": state.value,
@@ -1098,7 +1094,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         def disconnect() -> ConnectionState:
             conn.disconnect()
-            return conn.state
+            return service.state
 
         return {"status": "disconnecting", "state": ctx.run_on_ui(disconnect).value}
 

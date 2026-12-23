@@ -26,6 +26,9 @@ from xknx.management.procedures.network.nm_individual_address_serial_number_writ
 from xknx.telegram import GroupAddress, IndividualAddress, Telegram
 from xknx.telegram.apci import GroupValueRead, GroupValueWrite
 
+from editor_gui.plugins.connection.state import ConnectionState as ConnectionState
+from editor_gui.plugins.connection.state import ConnectionStateMonitor
+
 if TYPE_CHECKING:
     from xknx import XKNX
     from xknx.secure.data_secure import DataSecure
@@ -150,18 +153,6 @@ def _address_text(address: str) -> str:
 class OperationNotStarted(Exception):
     """An operation that a connection was opened for did not start (the reason is the one it
     gave itself, e.g. on its queue entry)."""
-
-
-class ConnectionState(Enum):
-    DISCONNECTED = "disconnected"
-    CONNECTING = "connecting"
-    CONNECTED = "connected"
-    DISCONNECTING = "disconnecting"
-    ERROR = "error"
-
-    @property
-    def can_connect(self) -> bool:
-        return self in (ConnectionState.DISCONNECTED, ConnectionState.ERROR)
 
 
 class BusmonitorState(Enum):
@@ -317,8 +308,9 @@ def _needs_master(device: Device, scope: DownloadScope) -> bool:
     )
 
 
-class ConnectionService:
+class ConnectionService(ConnectionStateMonitor):
     def __init__(self, *, wake: Callable[[], None] | None = None) -> None:
+        super().__init__()
         self._wake = wake
         self._next_progress_wake = 0.0
         self._log: Logger

@@ -31,13 +31,13 @@ def plugin(monkeypatch: pytest.MonkeyPatch) -> Any:
     plugin = cast(Any, object.__new__(ConnectionPlugin))
     plugin._usb_target = None
     plugin._log = Mock()
-    plugin._state = ConnectionState.DISCONNECTED
     plugin._scanning = True
     plugin._autostart_retry_done = False
     plugin._retry_on_credentials = False
     plugin._preferred_gateway_ip = None
     plugin._controller_ip = DEFAULT_CONTROLLER_IP
     plugin._api = SimpleNamespace(connection=SimpleNamespace(busmonitor_active=False))
+    plugin._state = ConnectionState.DISCONNECTED
     plugin._session = 0
     plugin._operation_open = False
     plugin._connection_type = ConnectionType.TUNNELING

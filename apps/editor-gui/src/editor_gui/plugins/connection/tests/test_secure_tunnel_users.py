@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+from concurrent.futures import ThreadPoolExecutor
 from types import SimpleNamespace
 from typing import Any, ClassVar, cast
 
@@ -114,7 +115,6 @@ def _plugin(monkeypatch: pytest.MonkeyPatch, *, secure: bool = True) -> Any:
     plugin._xknx = None
     plugin._config = None
     plugin._link_up = False
-    plugin._state = ConnectionState.CONNECTING
     plugin._startup_connect = False
     plugin._unregister_link_state = None
     plugin._session = 1
@@ -123,6 +123,7 @@ def _plugin(monkeypatch: pytest.MonkeyPatch, *, secure: bool = True) -> Any:
         connection=service,
         project=SimpleNamespace(is_open=False, generation=0, revision=0),
     )
+    plugin._state = ConnectionState.CONNECTING
     plugin._link_info = lambda: None
     plugin._on_main_thread = _inline
 
@@ -241,3 +242,87 @@ def test_a_plain_connection_is_not_retried(monkeypatch: pytest.MonkeyPatch) -> N
     _connect(plugin)
     assert len(_Interface.created) == 1
     assert plugin._state is ConnectionState.ERROR
+
+
+@pytest.mark.parametrize("accepted", [True, False])
+def test_waiter_sees_the_interface_address_or_failure(
+    monkeypatch: pytest.MonkeyPatch, accepted: bool
+) -> None:
+    plugin = _plugin(monkeypatch)
+    plugin._error_message = None
+    _Interface.accepted = {2} if accepted else set()
+    service: ConnectionService = plugin._api.connection
+    state: Any = ConnectionService.state
+
+    def snapshot() -> tuple[ConnectionState, str | None, str | None]:
+        result = service.wait_for_connect(5)
+        return result, service.interface_address, plugin._error_message
+
+    def publish(service: ConnectionService, value: ConnectionState) -> None:
+        state.fset(service, value)
+        # Let the waiter read the result immediately, before the next line of startup.
+        waiter.result(timeout=5)
+
+    with ThreadPoolExecutor(1) as pool:
+        waiter = pool.submit(snapshot)
+        monkeypatch.setattr(ConnectionService, "state", state.setter(publish))
+        _connect(plugin)
+    if accepted:
+        assert waiter.result() == (ConnectionState.CONNECTED, "1.1.1", None)
+    else:
+        assert waiter.result() == (ConnectionState.ERROR, None, str(plugin._failure))
+
+
+@pytest.mark.parametrize("fails", [True, False])
+def test_disconnect_during_server_start_wins(
+    monkeypatch: pytest.MonkeyPatch, fails: bool
+) -> None:
+    plugin = _plugin(monkeypatch)
+    _Interface.accepted = {2}
+    plugin._operation_open = False
+    plugin._run_async = lambda coro: coro.close()
+
+    async def disconnect() -> None:
+        assert plugin.state == ConnectionState.CONNECTING
+        plugin.disconnect()
+        if fails:
+            raise ConnectionError("server start interrupted")
+
+    plugin._start_ip_server = disconnect
+    _connect(plugin)
+    assert plugin.state == ConnectionState.DISCONNECTING
+
+
+@pytest.mark.parametrize("accepted", [True, False])
+def test_switching_the_type_ends_only_with_the_new_connection(
+    monkeypatch: pytest.MonkeyPatch, accepted: bool
+) -> None:
+    """The old connection is closed first: who waits for the new one must not take that for the
+    result."""
+    plugin = _plugin(monkeypatch, secure=False)
+    _Interface.accepted = {2}
+    _connect(plugin)
+    _Interface.accepted = {2} if accepted else set()
+    started: list[Any] = []
+    plugin._run_async = started.append
+    plugin._busmonitor_blocks = lambda _action: False
+    plugin._save_current_settings = lambda: None
+    plugin._ip_server = _Interface(connection_config=None)
+    plugin._ip_after_usb = False
+    plugin._error_message = None
+    plugin._api.connection.dispatch_link_state = lambda _up: None
+    plugin._api.connection.dispatch_disconnected = lambda: None
+    state: Any = ConnectionService.state
+    states: list[ConnectionState] = []
+
+    def publish(service: ConnectionService, value: ConnectionState) -> None:
+        states.append(value)
+        state.fset(service, value)
+
+    monkeypatch.setattr(ConnectionService, "state", state.setter(publish))
+    plugin.switch_connection_type(ConnectionType.TUNNELING_TCP)
+    asyncio.run(started.pop())
+    assert _Interface.created[0].stopped
+    *before, result = states
+    assert set(before) == {ConnectionState.CONNECTING}
+    assert result is (ConnectionState.CONNECTED if accepted else ConnectionState.ERROR)

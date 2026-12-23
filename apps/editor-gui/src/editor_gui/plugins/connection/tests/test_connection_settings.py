@@ -25,7 +25,6 @@ from xknxeditor.download.timeouts import BusTimeouts, bus_timeouts, set_bus_time
 def _plugin() -> Any:
     plugin = cast(Any, object.__new__(ConnectionPlugin))
     # not connected: changed settings are kept for the next connect
-    plugin._state = ConnectionState.DISCONNECTED
     plugin._usb_target = None
     plugin._usb_addresses = {}
     plugin._usb_local_device = False
@@ -50,6 +49,7 @@ def _plugin() -> Any:
     plugin._api = SimpleNamespace(
         connection=SimpleNamespace(use_serial_number=True, block_bus_writes=False)
     )
+    plugin._state = ConnectionState.DISCONNECTED
     return plugin
 
 
