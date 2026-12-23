@@ -43,6 +43,7 @@ if TYPE_CHECKING:
 
     from editor_gui.device import Device
     from editor_gui.plugins.base import Logger, PluginAPI
+    from editor_gui.plugins.project.service import DeviceProduct
     from xknxeditor.download.factory_image import FactoryImage
     from xknxeditor.prod import Application
     from xknxeditor.recover import LinkWarning, RecoveredDevice
@@ -63,6 +64,8 @@ class RecoverEntry:
     product_ref_id: str | None = None
     hardware2program_ref_id: str | None = None
     product_name: str | None = None
+    # What the new device shows of its product.
+    product: DeviceProduct | None = None
     application: Application | None = None
     recovered: RecoveredDevice | None = None
     state: str = ""
@@ -374,6 +377,7 @@ class RecoverService:
         entry.candidates = 0
         entry.application = None
         entry.product_ref_id = entry.hardware2program_ref_id = entry.product_name = None
+        entry.product = None
         entry.product_mask_version = None
         entry.match_reason = ""
         entry.ambiguous = False
@@ -401,6 +405,7 @@ class RecoverService:
             self._use_candidate(entry, entry.catalog_candidates[0])
 
     def _use_candidate(self, entry: RecoverEntry, candidate: CatalogCandidate) -> None:
+        from editor_gui.plugins.project.service import DeviceProduct
         from editor_gui.plugins.recover.strings import S
 
         application = self._api.catalog.get_application(candidate.application_id)
@@ -408,6 +413,12 @@ class RecoverService:
         entry.product_ref_id = candidate.product_ref_id
         entry.hardware2program_ref_id = candidate.hardware2program_ref_id
         entry.product_name = candidate.product_name
+        entry.product = DeviceProduct(
+            candidate.product_name,
+            candidate.hardware_name,
+            candidate.order_number,
+            candidate.manufacturer_name,
+        )
         entry.product_mask_version = candidate.mask_version
         entry.match_reason = candidate.match_reason
         entry.ambiguous = len(
@@ -1436,6 +1447,7 @@ class RecoverService:
                     application,
                     segment_id=segment_id,
                     address=device_octet,
+                    product=entry.product,
                     # Recovered values are applied as instance overrides at creation, so
                     # an inactive/conditional parameter is stored (and ignored by the
                     # evaluator) rather than raising mid-device via a live set.
