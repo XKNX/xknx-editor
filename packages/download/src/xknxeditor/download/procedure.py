@@ -671,6 +671,8 @@ class LoadProcedureRunner:
         self.restarted = False
         # A Master Reset the device did not confirm: it may have been reset or not.
         self.reset_unconfirmed = False
+        # A Master Reset is on its way to the device or was answered: it can't be called back.
+        self.reset_sent = False
         # Set once a state-changing control has run, so a caller can tell a
         # failure that touched nothing from one that may have left the device
         # with partially rewritten or unloaded tables.
@@ -1798,11 +1800,17 @@ class LoadProcedureRunner:
         if isinstance(control, LdCtrlMasterReset):
             unload = self.scope in (DownloadScope.UNLOAD, DownloadScope.UNLOAD_ALL)
             programmer = await self._bus()
-            process_time = await programmer.master_reset(
-                control.erase_code,
-                control.channel_number,
-                must_be_sent=unload,
-            )
+            try:
+                process_time = await programmer.master_reset(
+                    control.erase_code,
+                    control.channel_number,
+                    must_be_sent=unload,
+                )
+            except asyncio.CancelledError:
+                self.reset_sent = self.reset_unconfirmed = True
+                raise
+            self.reset_sent = True
+            self.reset_unconfirmed = process_time is None
             self.restarted = True
             # Like a Restart, the device drops the connection; additionally it
             # reports how long it stays unreachable, so honour that as the
@@ -1813,7 +1821,6 @@ class LoadProcedureRunner:
             # KNX 3/5/2 3.7.1.2.2), so use it directly - not milliseconds. A device
             # that restarted without confirming the reset reported none.
             if process_time is None:
-                self.reset_unconfirmed = True
                 process_time = UNCONFIRMED_MASTER_RESET_COOLDOWN
             self._pending_cooldown = max(self._restart_cooldown, process_time)
             if not unload:

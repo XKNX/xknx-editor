@@ -841,7 +841,8 @@ async def download(
     required to resolve the Unload procedure. A device with KNX Data Secure is reset to
     its factory state instead (a Master Reset; with its individual address for
     ``UNLOAD_ALL``, which the result reports as ``factory_reset`` once the device has
-    confirmed it, else as ``reset_unconfirmed``).
+    confirmed it, else as ``reset_unconfirmed``). Canceling an unload after such a reset was
+    sent ends it with that result, as the reset can't be called back.
 
     A partial download first checks that the device runs the application and fails with
     :class:`~.partial.DifferentProgramLoaded` otherwise. An application that prefers a
@@ -1058,6 +1059,7 @@ async def download(
     used_memory_cap: int | None = None
     # Whether any attempt began to write: each one starts with a runner of its own.
     writes_begun = False
+    canceled = False
     try:
         for attempt, memory_cap in enumerate(memory_caps):
             manager = _connection_manager(xknx, address, security)
@@ -1130,9 +1132,13 @@ async def download(
                 f"device, so it may be left in an inconsistent, partially loaded "
                 f"state - re-download it to restore a working state."
             ) from exc
-        raise
+        # A reset that was sent can't be called back: an unload ends with what is known of it.
+        if scope not in _UNLOAD_SCOPES or runner is None or not runner.reset_sent:
+            raise
+        logger.warning("%s: canceled after the reset was sent", address)
+        canceled = True
 
-    # The loop only reaches here via a successful run (every other path raises).
+    # The loop only reaches here via a successful run, or an unload canceled after its reset.
     assert runner is not None and manager is not None
 
     if used_memory_cap is not None:
@@ -1148,17 +1154,25 @@ async def download(
         scope is DownloadScope.UNLOAD_ALL and master_reset and not reset_unconfirmed
     )
     if scope in _UNLOAD_SCOPES and not master_reset:
-        await _after_unload_procedure(
-            xknx,
-            address,
-            security,
-            application,
-            master,
-            access_key,
-            unload_address=scope is DownloadScope.UNLOAD_ALL,
-            in_programming_mode=in_programming_mode,
-            restarted=runner.restarted,
-        )
+        try:
+            if not canceled:
+                await _after_unload_procedure(
+                    xknx,
+                    address,
+                    security,
+                    application,
+                    master,
+                    access_key,
+                    unload_address=scope is DownloadScope.UNLOAD_ALL,
+                    in_programming_mode=in_programming_mode,
+                    restarted=runner.restarted,
+                )
+        except asyncio.CancelledError:
+            if not runner.reset_sent:
+                raise
+            canceled = True
+        # Steps of an Unload procedure with a reset may be left out then.
+        reset_unconfirmed = reset_unconfirmed or canceled
     mac = runner.captured_property(IP_PARAMETER_OBJECT, PID_MAC_ADDRESS)
     return DownloadResult(
         mac_address=mac

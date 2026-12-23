@@ -3,6 +3,7 @@ device confirmed it."""
 
 from __future__ import annotations
 
+import asyncio
 import importlib
 from collections.abc import Callable
 from dataclasses import replace
@@ -13,7 +14,7 @@ import pytest
 from xknx import XKNX
 from xknx.exceptions import ManagementConnectionRefused, ManagementConnectionTimeout
 from xknx.telegram import IndividualAddress
-from xknx.telegram.apci import RestartMasterReset
+from xknx.telegram.apci import DeviceDescriptorRead, RestartMasterReset
 
 from xknxeditor.download.data_secure import DeviceSecurity
 from xknxeditor.download.download import DownloadResult
@@ -21,6 +22,7 @@ from xknxeditor.download.errors import (
     ConnectionNotTaken,
     FrameNotSent,
     MasterResetRefused,
+    PartialDownloadError,
 )
 from xknxeditor.download.factory_image import FactoryImage
 from xknxeditor.download.image import DownloadImage
@@ -29,6 +31,7 @@ from xknxeditor.download.scope import DownloadScope
 from xknxeditor.namespaces.intermediate.ld_ctrl_connect_t import LdCtrlConnect
 from xknxeditor.namespaces.intermediate.ld_ctrl_disconnect_t import LdCtrlDisconnect
 from xknxeditor.namespaces.intermediate.ld_ctrl_master_reset_t import LdCtrlMasterReset
+from xknxeditor.namespaces.intermediate.ld_ctrl_unload_t import LdCtrlUnload
 from xknxeditor.prod import MasterData
 
 from .test_factory_optimization import (
@@ -37,6 +40,31 @@ from .test_factory_optimization import (
 )
 from .test_secure_config import _tables  # pyright: ignore[reportPrivateUsage]
 from .test_wire_audit import CaptureDevice, capture_application, capture_master
+
+
+class _HeldDevice(CaptureDevice):
+    """Stops at the step ``held``: ``"descriptor"`` (before the reset), ``"reset"`` (it got the
+    reset and has not answered), ``"closing"`` (the connection, after the reset) or
+    ``"reopening"`` (the connection, for what follows the reset)."""
+
+    def __init__(self, held: str) -> None:
+        super().__init__()
+        self.held = held
+        self.reached = asyncio.Event()
+
+    async def hold(self, step: str) -> None:
+        if step == self.held and not self.reached.is_set():
+            self.reached.set()
+            await asyncio.Event().wait()
+
+    async def request(self, payload: Any, expected: Any) -> Any:
+        if isinstance(payload, DeviceDescriptorRead):
+            await self.hold("descriptor")
+        try:
+            return await super().request(payload, expected)
+        finally:
+            if isinstance(payload, RestartMasterReset):
+                await self.hold("reset")
 
 
 async def _download(
@@ -55,12 +83,15 @@ async def _download(
     monkeypatch.setattr(app.program, "is_secure_enabled", secure)
 
     async def open_() -> CaptureDevice:
+        if isinstance(device, _HeldDevice) and device.master_reset is not None:
+            await device.hold("reopening")
         if device.master_reset == (2, 0):
             raise ManagementConnectionTimeout("no device at the old address")
         return device
 
     async def close() -> None:
-        pass
+        if isinstance(device, _HeldDevice):
+            await device.hold("closing")
 
     monkeypatch.setattr(
         dl,
@@ -122,7 +153,7 @@ async def test_a_reset_the_device_did_not_confirm(
 
 @pytest.mark.parametrize("unsent", [ConnectionNotTaken, FrameNotSent])
 @pytest.mark.parametrize("scope", [DownloadScope.UNLOAD_ALL, DownloadScope.UNLOAD])
-async def test_a_reset_that_could_not_be_sent_fails_the_download(
+async def test_a_reset_that_could_not_be_sent_fails_the_unload(
     monkeypatch: pytest.MonkeyPatch, scope: DownloadScope, unsent: type[Exception]
 ) -> None:
     # Nothing follows it that would find the device not reset.
@@ -132,7 +163,7 @@ async def test_a_reset_that_could_not_be_sent_fails_the_download(
         await _download(monkeypatch, device, scope)
 
 
-async def test_a_refused_reset_fails_the_download(
+async def test_a_refused_reset_fails_the_unload(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     device = CaptureDevice()
@@ -246,3 +277,133 @@ async def test_an_unload_procedure_with_a_reset_tells_whether_it_was_confirmed(
     device.master_reset_unanswered = FrameNotSent
     with pytest.raises(FrameNotSent):
         await _download(monkeypatch, device, DownloadScope.UNLOAD, secure=False)
+
+
+async def _canceled(
+    monkeypatch: pytest.MonkeyPatch,
+    device: _HeldDevice,
+    scope: DownloadScope,
+    **options: Any,
+) -> DownloadResult:
+    """The download canceled once it has reached the step the device is held at."""
+    task = asyncio.create_task(_download(monkeypatch, device, scope, **options))
+    async with asyncio.timeout(50):
+        await device.reached.wait()
+        task.cancel()
+        return await task
+
+
+_UNLOADS = [DownloadScope.UNLOAD_ALL, DownloadScope.UNLOAD]
+
+
+@pytest.mark.parametrize("scope", _UNLOADS)
+async def test_an_unload_canceled_while_the_reset_is_unanswered_is_not_confirmed(
+    monkeypatch: pytest.MonkeyPatch, scope: DownloadScope
+) -> None:
+    # The reset can't be called back: the device may have been reset.
+    device = _HeldDevice("reset")
+    result = await _canceled(monkeypatch, device, scope)
+    assert device.master_reset is not None
+    assert result.reset_unconfirmed
+    assert not result.factory_reset
+
+
+@pytest.mark.parametrize("scope", _UNLOADS)
+async def test_an_unload_canceled_before_the_reset_is_canceled(
+    monkeypatch: pytest.MonkeyPatch, scope: DownloadScope
+) -> None:
+    device = _HeldDevice("descriptor")
+    with pytest.raises(asyncio.CancelledError):
+        await _canceled(monkeypatch, device, scope)
+    assert device.master_reset is None
+
+
+@pytest.mark.parametrize("scope", _UNLOADS)
+@pytest.mark.parametrize("confirmed", [True, False])
+async def test_an_unload_canceled_while_the_connection_closes_keeps_its_result(
+    monkeypatch: pytest.MonkeyPatch, scope: DownloadScope, confirmed: bool
+) -> None:
+    device = _HeldDevice("closing")
+    if not confirmed:
+        device.master_reset_unanswered = ManagementConnectionTimeout
+    result = await _canceled(monkeypatch, device, scope)
+    assert result.reset_unconfirmed is not confirmed
+    assert result.factory_reset is (confirmed and scope is DownloadScope.UNLOAD_ALL)
+
+
+@pytest.mark.usefixtures("no_pauses")
+@pytest.mark.parametrize("held", ["reset", "closing"])
+async def test_a_download_canceled_in_a_reset_in_its_middle_ends(
+    monkeypatch: pytest.MonkeyPatch, held: str
+) -> None:
+    dl = importlib.import_module("xknxeditor.download.download")
+    resolve = dl._resolve_controls
+    monkeypatch.setattr(
+        dl,
+        "_resolve_controls",
+        lambda *args: [
+            LdCtrlMasterReset(erase_code=5, channel_number=0),
+            *resolve(*args),
+        ],
+    )
+    device = _HeldDevice(held)
+    with pytest.raises(PartialDownloadError, match="was canceled"):
+        await _canceled(monkeypatch, device, DownloadScope.APPLICATION)
+    assert isinstance(device.sent[-1], RestartMasterReset)
+
+
+@pytest.mark.usefixtures("no_pauses")
+@pytest.mark.parametrize("held", ["reset", "closing", "reopening"])
+@pytest.mark.parametrize(
+    ("scope", "after_reset"),
+    [
+        # That of a TP/RF media coupler (mask 2920); the address is written after it.
+        (DownloadScope.UNLOAD_ALL, LdCtrlDisconnect()),
+        (DownloadScope.UNLOAD, LdCtrlUnload(lsm_idx=1)),
+    ],
+    ids=["address", "control"],
+)
+async def test_canceling_an_unload_leaves_out_what_follows_its_reset(
+    monkeypatch: pytest.MonkeyPatch,
+    scope: DownloadScope,
+    after_reset: object,
+    held: str,
+) -> None:
+    dl = importlib.import_module("xknxeditor.download.download")
+    monkeypatch.setattr(
+        dl,
+        "resolve_download_controls",
+        lambda *_args, **_kwargs: [
+            LdCtrlConnect(),
+            LdCtrlMasterReset(erase_code=7, channel_number=0),
+            after_reset,
+        ],
+    )
+    device = _HeldDevice(held)
+    result = await _canceled(monkeypatch, device, scope, secure=False)
+    assert isinstance(device.sent[-1], RestartMasterReset)
+    # The reset was sent, but the unload is not complete.
+    assert result.reset_unconfirmed
+
+
+async def test_canceling_an_unload_twice_keeps_its_result(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    device = _HeldDevice("reset")
+    closing = asyncio.Event()
+    hold = device.hold
+
+    async def held(step: str) -> None:
+        if step == "closing" and not closing.is_set():
+            closing.set()
+            await asyncio.Event().wait()
+        await hold(step)
+
+    monkeypatch.setattr(device, "hold", held)
+    task = asyncio.create_task(_download(monkeypatch, device, DownloadScope.UNLOAD_ALL))
+    async with asyncio.timeout(50):
+        await device.reached.wait()
+        task.cancel()
+        await closing.wait()
+        task.cancel()
+        assert (await task).reset_unconfirmed
