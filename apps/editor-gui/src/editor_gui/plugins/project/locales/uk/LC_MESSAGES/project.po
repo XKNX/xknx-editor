@@ -1194,8 +1194,11 @@ msgstr "Немає пристроїв. Відкрийте або імпорту�
 msgid "Filter group addresses (address, name)…"
 msgstr "Фільтрувати групові адреси (адреса, ім'я)…"
 
-msgid "Filter rooms, devices, functions…"
-msgstr "Фільтрувати кімнати, пристрої, функції…"
+msgid "Filter group addresses by address, name or description…"
+msgstr "Фільтрувати групові адреси за адресою, ім'ям або описом…"
+
+msgid "Filter rooms, devices, functions, descriptions…"
+msgstr "Фільтрувати кімнати, пристрої, функції, описи…"
 
 msgid "Unassigned ({count})"
 msgstr "Не призначено ({count})"

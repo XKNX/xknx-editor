@@ -751,8 +751,8 @@ def test_kept_tables_follow_what_changes_between_two_steps(
         calls = _counted(monkeypatch)
         site.add("D", 4)
         assert site.marked() == {"D"}
-        assert calls
         site.link("D", "G3")
+        assert calls
         assert site.marked() == {"D"}
     # Nothing is kept once the step is over.
     calls = _counted(monkeypatch)
@@ -1100,7 +1100,8 @@ def test_random_steps_mark_the_same_as_with_the_tables_always_compared(
     pid = site.svc.open(tmp_path / "p.xknx", "test-only")
     left = _random_steps(site.svc, pid, seed)
     evaluated = len(calls)
-    monkeypatch.setattr(event_store, "_keeps_links", lambda *_a, **_k: False)
+    for shortcut in ("_keeps_links", "_leaves_tables"):
+        monkeypatch.setattr(event_store, shortcut, lambda *_a, **_k: False)
     svc = ProjectService()
     compared = _random_steps(svc, svc.open(copy, "test-only"), seed)
     for number, (one, other) in enumerate(zip(left, compared, strict=True)):

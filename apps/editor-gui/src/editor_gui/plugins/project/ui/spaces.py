@@ -540,7 +540,7 @@ class SpacesPanel:
         if flt and not self._space_has_match(space, flt):
             return  # while filtering, hide spaces with no match anywhere below
         space_path = _join_path(path, space_label(space))
-        # A space that matches by its own name shows all its contents; otherwise
+        # A space that matches by its own name or description shows all its contents; otherwise
         # only the matching devices/functions (and matching child spaces).
         self_match = not flt or self._space_matches_self(space, flt)
         if flt:
@@ -931,7 +931,9 @@ class SpacesPanel:
     @staticmethod
     def _space_matches_self(space: "SpaceInfo", flt: str) -> bool:
         return (
-            flt in (space.name or "").lower() or flt in (space.space_type or "").lower()
+            flt in (space.name or "").lower()
+            or flt in (space.space_type or "").lower()
+            or flt in (space.description or "").lower()
         )
 
     @staticmethod
@@ -942,12 +944,18 @@ class SpacesPanel:
             device.product_name,
             device.hardware_name,
             device.manufacturer_name,
+            device.description,
         )
         return any(flt in (f or "").lower() for f in fields)
 
     @staticmethod
     def _function_matches(function: "FunctionInfo", flt: str) -> bool:
-        fields = (function.usage_text, function.name, function.function_type)
+        fields = (
+            function.usage_text,
+            function.name,
+            function.function_type,
+            function.description,
+        )
         return any(flt in (f or "").lower() for f in fields)
 
     def _space_has_match(self, space: "SpaceInfo", flt: str) -> bool:
@@ -1125,6 +1133,7 @@ class SpacesPanel:
     def _trade_has_match(self, trade: "TradeInfo", flt: str) -> bool:
         return (
             flt in trade.name.lower()
+            or flt in (trade.description or "").lower()
             or any(self._device_matches(d.device, flt) for d in trade.devices)
             or any(self._trade_has_match(child, flt) for child in trade.children)
         )

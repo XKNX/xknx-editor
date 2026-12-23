@@ -104,11 +104,14 @@ class HomeAssistantPlugin:
         # The entities of removed functions chosen to be removed (never by default).
         self._orphans_chosen: set[str] = set()
         self._service.on_entities_created = self._entities_created
-        self._service.on_done = self._tell
+        self._service.on_done = self._request_done
         # The time server dialog: asked for, and the group address chosen for each kind.
         self._time_requested = False
         self._time_chosen: dict[str, str | None] = {}
         self._keys_requested = False
+        # The keys dialog waits for the answer to the keys it sent, and Home Assistant took them.
+        self._keys_sent = False
+        self._keys_taken = False
         self._project = project
         # Opens a page of the Settings window (set by the app).
         self.open_settings: Callable[[str], None] | None = None
@@ -123,6 +126,10 @@ class HomeAssistantPlugin:
     def _tell(self, text: str) -> None:
         if self._api.notify is not None:
             self._api.notify(text)
+
+    def _request_done(self, text: str) -> None:
+        self._keys_taken = self._keys_sent
+        self._tell(text)
 
     def _entities_created(self, count: int) -> None:
         if self._api.notify is not None:
@@ -213,14 +220,14 @@ class HomeAssistantPlugin:
             S.MENU_ENTITIES,
             "",
             False,
-            service.connected and self._project.is_open,
+            service.connected and service.knx_loaded and self._project.is_open,
         )[0]:
             self._entities_requested = True
         if imgui.menu_item(
             S.MENU_ADDRESSES,
             "",
             False,
-            service.connected and self._project.is_open,
+            service.connected and service.knx_loaded and self._project.is_open,
         )[0]:
             self._addresses_requested = True
         if imgui.menu_item(
@@ -263,7 +270,7 @@ class HomeAssistantPlugin:
             S.MENU_LOAD_TELEGRAMS,
             "",
             False,
-            service.connected and not service.history_loading,
+            service.connected and service.knx_loaded and not service.history_loading,
         )[0]:
             service.request_history()
         if imgui.is_item_hovered(imgui.HoveredFlags_.for_tooltip):
@@ -377,18 +384,35 @@ class HomeAssistantPlugin:
         if self._entities_requested:
             self._entities_requested = False
             self._entities_toggled.clear()
+            self._orphans_chosen.clear()
+            self._forget_request_error()
             imgui.open_popup(_entities_title())
         self._render_entities()
         if self._time_requested:
             self._time_requested = False
             served = self._service.time_server
             self._time_chosen = {kind: (served or {}).get(kind) for kind in _TIME_KINDS}
+            self._forget_request_error()
             imgui.open_popup(_time_title())
         self._render_time_server()
         if self._keys_requested:
             self._keys_requested = False
+            self._keys_sent = self._keys_taken = False
+            self._forget_request_error()
             imgui.open_popup(_keys_title())
         self._render_keys()
+
+    def _forget_request_error(self) -> None:
+        """A window about to open does not show why an earlier request of another one failed."""
+        if not self._service.requesting:
+            self._service.request_error = None
+
+    def _render_connection_lost(self) -> None:
+        """In a dialog: that Home Assistant is not connected (any more)."""
+        if not self._service.connected:
+            imgui.push_text_wrap_pos(0.0)
+            imgui.text_colored(status_color("error"), S.DETAIL_UNAVAILABLE)
+            imgui.pop_text_wrap_pos()
 
     def _render_time_server(self) -> None:
         if not begin_dialog(_time_title(), width=520.0):
@@ -410,8 +434,15 @@ class HomeAssistantPlugin:
             ]
             names = [S.TIME_NONE, *(f"{ga.address} {ga.name}" for ga in choices)]
             addresses: list[str | None] = [None, *(ga.address for ga in choices)]
+            # What the time server sends to now, also when the project does not have it (with
+            # this data type): it is sent as it is shown.
+            served = (service.time_server or {}).get(kind)
             current = self._time_chosen.get(kind)
-            index = addresses.index(current) if current in addresses else 0
+            for address in dict.fromkeys((served, current)):
+                if address not in addresses:
+                    names.append(str(address))
+                    addresses.append(address)
+            index = addresses.index(current)
             imgui.align_text_to_frame_padding()
             imgui.text(labels[kind])
             imgui.same_line(width + px(16.0))
@@ -419,6 +450,7 @@ class HomeAssistantPlugin:
             changed, index = combo(f"##time_{kind}", index, names, 16)
             if changed:
                 self._time_chosen[kind] = addresses[index]
+        self._render_connection_lost()
         if service.request_error:
             imgui.text_colored(
                 status_color("error"),
@@ -447,6 +479,7 @@ class HomeAssistantPlugin:
             imgui.push_text_wrap_pos(0.0)
             imgui.text_colored(status_color("warning"), S.KEYS_REFUSED)
             imgui.pop_text_wrap_pos()
+        self._render_connection_lost()
         if service.request_error:
             imgui.text_colored(
                 status_color("error"),
@@ -462,7 +495,10 @@ class HomeAssistantPlugin:
                 True,
             ],
         )
-        if (clicked == 0 and service.send_keys()) or clicked == 1:
+        if clicked == 0:
+            self._keys_sent = service.send_keys()
+        elif clicked == 1 or self._keys_taken:
+            # Refused keys leave it open, with the reason.
             imgui.close_current_popup()
         end_dialog()
 
@@ -531,6 +567,7 @@ class HomeAssistantPlugin:
                 changed, _ = checkbox(entity_id, key in self._orphans_chosen)
                 if changed:
                     self._orphans_chosen ^= {key}
+        self._render_connection_lost()
         busy = service.entities_creating or service.requesting
         if busy:
             imgui.text_disabled(S.AREAS_APPLYING)
@@ -558,7 +595,8 @@ class HomeAssistantPlugin:
                 service.update_entities(changed_rows)
             if removed:
                 service.remove_entities(removed)
-            self._entities_toggled.clear()
+            # What the user left out stays left out.
+            self._entities_toggled -= {row.candidate.key for row in chosen}
             self._orphans_chosen.clear()
         elif clicked == 1:
             imgui.close_current_popup()
@@ -609,6 +647,7 @@ class HomeAssistantPlugin:
                 imgui.pop_id()
             imgui.end_table()
         self._render_spaces_from_home_assistant()
+        self._render_connection_lost()
         if service.areas_applying:
             imgui.text_disabled(S.AREAS_APPLYING)
         elif service.areas_error is not None:
@@ -695,7 +734,6 @@ class HomeAssistantPlugin:
         if imgui.button(S.BTN_ADD_TO_PROJECT):
             building = buildings[self._building_index].id if buildings else None
             added = service.add_spaces(chosen, building)
-            self._spaces_unchosen.clear()
             self._tell(S.SPACES_ADDED.format(count=added))
         imgui.end_disabled()
 
@@ -740,13 +778,13 @@ class HomeAssistantPlugin:
                 imgui.text_wrapped(", ".join(address.users))
                 imgui.pop_id()
             imgui.end_table()
+        self._render_connection_lost()
         chosen = [a for a in addresses if a.raw not in self._addresses_unchosen]
         clicked = dialog_buttons(
             S.BTN_ADD_TO_PROJECT, app_strings.BTN_CLOSE, enabled=[bool(chosen), True]
         )
         if clicked == 0:
             added = service.add_group_addresses(chosen)
-            self._addresses_unchosen.clear()
             self._tell(S.ADDRESSES_ADDED.format(count=added))
         elif clicked == 1:
             imgui.close_current_popup()

@@ -117,6 +117,22 @@ class HealthStrings:
         )
 
     @property
+    def HEALTH_ROUTER_NOT_SECURED(self) -> str:
+        return _(
+            "{device}: cut off from the routers that use secured routing on the IP "
+            "backbone; activate its secure commissioning, or turn off the security of "
+            "the backbone"
+        )
+
+    @property
+    def HEALTH_ROUTER_CANNOT_BE_SECURED(self) -> str:
+        return _(
+            "{device}: cut off from the routers that use secured routing on the IP "
+            "backbone, which it does not support; replace it, or turn off the security "
+            "of the backbone"
+        )
+
+    @property
     def HEALTH_SIZE_MISMATCH(self) -> str:
         return _(
             "{device}: group object {object} ({size}) does not fit "
@@ -197,6 +213,10 @@ class HealthStrings:
     @property
     def CHECK_GATEWAY_OUTSIDE(self) -> str:
         return _("Default Gateway Outside the Subnet")
+
+    @property
+    def CHECK_ROUTER_WITHOUT_SECURED_ROUTING(self) -> str:
+        return _("Router Without Secured Routing")
 
     @property
     def CHECK_SIZE_MISMATCH(self) -> str:

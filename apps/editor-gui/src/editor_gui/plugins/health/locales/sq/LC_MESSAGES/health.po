@@ -64,6 +64,12 @@ msgstr "{device}: {address} është adresa broadcast e nënrrjetit të vet (mask
 msgid "{device}: default gateway {gateway} is outside the subnet of {address} (subnet mask {mask})"
 msgstr "{device}: gateway i parazgjedhur {gateway} është jashtë nënrrjetit të {address} (maska e nënrrjetit {mask})"
 
+msgid "{device}: cut off from the routers that use secured routing on the IP backbone; activate its secure commissioning, or turn off the security of the backbone"
+msgstr "{device}: i shkëputur nga routerët që përdorin rutim të sigurt në backbone-in IP; aktivizoni vënien e tij të sigurt në punë ose çaktivizoni sigurinë e backbone-it"
+
+msgid "{device}: cut off from the routers that use secured routing on the IP backbone, which it does not support; replace it, or turn off the security of the backbone"
+msgstr "{device}: i shkëputur nga routerët që përdorin rutim të sigurt në backbone-in IP, të cilin nuk e mbështet; zëvendësojeni ose çaktivizoni sigurinë e backbone-it"
+
 msgid "{device}: group object {object} ({size}) does not fit {address} {name} ({type}, {type_size})"
 msgstr "{device}: objekti i grupit {object} ({size}) nuk përputhet me {address} {name} ({type}, {type_size})"
 
@@ -132,6 +138,9 @@ msgstr "Maskë e pavlefshme e nënrrjetit"
 
 msgid "Default Gateway Outside the Subnet"
 msgstr "Gateway i parazgjedhur jashtë nënrrjetit"
+
+msgid "Router Without Secured Routing"
+msgstr "Router pa rutim të sigurt"
 
 msgid "Group Object Size Mismatch"
 msgstr "Madhësia e objektit të grupit nuk përputhet"

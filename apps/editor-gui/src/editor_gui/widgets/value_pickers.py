@@ -168,16 +168,17 @@ def render_color_param(
         _, text = imgui.input_text(f"##{widget_id}", value)
     if rgb is not None:
         imgui.pop_style_color(4)
-    if imgui.is_item_deactivated_after_edit() and text != value:
+    if imgui.is_item_deactivated_after_edit() and text != ("" if differs else value):
         color = parse_color(text)
         if color is not None:
             on_change(color)
     imgui.same_line(0, 0)
     popup = f"##color_popup_{widget_id}"
     if imgui.arrow_button(f"##color_open_{widget_id}", imgui.Dir.down):
+        _dragged_color.clear()
         imgui.open_popup(popup)
     if imgui.begin_popup(popup):
-        picked = _render_color_popup(rgb if rgb is not None else 0xFFFFFF)
+        picked = _render_color_popup(rgb)
         if picked is not None:
             on_change(f"#{picked:06X}")
         imgui.end_popup()
@@ -189,7 +190,13 @@ def _contrast(rgb: int) -> int:
     return 0x000000 if 0.299 * r + 0.587 * g + 0.114 * b > 140 else 0xFFFFFF
 
 
-def _render_color_popup(current: int) -> int | None:
+# The color (red, green, blue from 0 to 1) while it is dragged in the open color picker, chosen
+# when the mouse is released.
+_dragged_color: list[float] = []
+
+
+def _render_color_popup(current: int | None) -> int | None:
+    """The color chosen in this frame, if any; ``current`` None: the devices differ."""
     picked: int | None = None
     if begin_tab_bar("##color_tabs"):
         if imgui.begin_tab_item(S.COLOR_STANDARD)[0]:
@@ -216,18 +223,33 @@ def _render_color_popup(current: int) -> int | None:
                     picked = rgb
             imgui.end_tab_item()
         if imgui.begin_tab_item(S.COLOR_ADVANCED)[0]:
-            color = [((current >> s) & 0xFF) / 255.0 for s in (16, 8, 0)]
-            # No options menu: its texts are untranslated.
+            start = current if current is not None else 0xFFFFFF
+            color = _dragged_color or [
+                ((start >> s) & 0xFF) / 255.0 for s in (16, 8, 0)
+            ]
+            width = imgui.calc_item_width()
+            # No options menu: its texts are untranslated. No text fields: the picker takes a
+            # hex color over while it is typed.
             changed, color = imgui.color_picker3(
                 "##color_picker",
                 color,
-                imgui.ColorEditFlags_.display_hex | imgui.ColorEditFlags_.no_options,
+                imgui.ColorEditFlags_.no_inputs | imgui.ColorEditFlags_.no_options,
             )
-            if imgui.is_item_deactivated_after_edit() or (
-                changed and not imgui.is_mouse_down(imgui.MouseButton_.left)
-            ):
-                r, g, b = (round(c * 255) for c in color)
-                picked = (r << 16) | (g << 8) | b
+            if changed:
+                _dragged_color[:] = color
+            shows_none = current is None and not _dragged_color
+            r, g, b = (round(c * 255) for c in color)
+            rgb = (r << 16) | (g << 8) | b
+            if imgui.is_item_deactivated() and _dragged_color:
+                _dragged_color.clear()
+                picked = rgb
+            shown = "" if shows_none else f"#{rgb:06X}"
+            imgui.set_next_item_width(width)
+            _, text = imgui.input_text("##color_hex", shown)
+            if imgui.is_item_deactivated_after_edit() and text != shown:
+                entered = parse_color(text)
+                if entered is not None:
+                    picked = int(entered[1:], 16)
             imgui.end_tab_item()
         imgui.end_tab_bar()
     if picked is not None:
@@ -235,7 +257,7 @@ def _render_color_popup(current: int) -> int | None:
     return picked
 
 
-def _swatch(rgb: int, current: int) -> bool:
+def _swatch(rgb: int, current: int | None) -> bool:
     size = imgui.ImVec2(px(18.0), px(18.0))
     if rgb == current:
         imgui.push_style_var(imgui.StyleVar_.frame_border_size, px(2.0))

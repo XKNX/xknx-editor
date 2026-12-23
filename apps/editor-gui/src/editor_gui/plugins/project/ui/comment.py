@@ -24,6 +24,7 @@ class CommentPanel:
         self._project = project
         self._hints = RichTextEdit("installation_hints")
         self._comment = RichTextEdit("comment")
+        project.subscribe("storing", self._store)
 
     def render(self) -> None:
         target = self._project.comment_target if self._project.is_open else None
@@ -72,6 +73,11 @@ class CommentPanel:
         """Every frame: store an edit whose tab was left."""
         self._apply(self._hints.tick())
         self._apply(self._comment.tick())
+
+    def _store(self) -> None:
+        """Before the project is closed or copied: store what is being typed."""
+        self._apply(self._hints.commit())
+        self._apply(self._comment.commit())
 
     def _apply(self, commit: tuple[Hashable, str] | None) -> None:
         if commit is None:

@@ -64,6 +64,12 @@ msgstr "{device}: {address} je adresa všesmerového vysielania svojej podsiete 
 msgid "{device}: default gateway {gateway} is outside the subnet of {address} (subnet mask {mask})"
 msgstr "{device}: predvolená brána {gateway} leží mimo podsiete adresy {address} (maska podsiete {mask})"
 
+msgid "{device}: cut off from the routers that use secured routing on the IP backbone; activate its secure commissioning, or turn off the security of the backbone"
+msgstr "{device}: odrezaný od routerov, ktoré na chrbticovej línii IP používajú zabezpečené smerovanie; aktivujte jeho zabezpečené uvedenie do prevádzky alebo vypnite zabezpečenie chrbticovej línie"
+
+msgid "{device}: cut off from the routers that use secured routing on the IP backbone, which it does not support; replace it, or turn off the security of the backbone"
+msgstr "{device}: odrezaný od routerov, ktoré na chrbticovej línii IP používajú zabezpečené smerovanie, ktoré nepodporuje; vymeňte ho alebo vypnite zabezpečenie chrbticovej línie"
+
 msgid "{device}: group object {object} ({size}) does not fit {address} {name} ({type}, {type_size})"
 msgstr "{device}: skupinový objekt {object} ({size}) nezodpovedá {address} {name} ({type}, {type_size})"
 
@@ -135,6 +141,9 @@ msgstr "Neplatná maska podsiete"
 
 msgid "Default Gateway Outside the Subnet"
 msgstr "Predvolená brána mimo podsiete"
+
+msgid "Router Without Secured Routing"
+msgstr "Router bez zabezpečeného smerovania"
 
 msgid "Group Object Size Mismatch"
 msgstr "Nezhoduje sa veľkosť skupinového objektu"

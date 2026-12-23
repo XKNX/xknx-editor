@@ -64,6 +64,12 @@ msgstr "{device}：{address} は自身のサブネットのブロードキャス
 msgid "{device}: default gateway {gateway} is outside the subnet of {address} (subnet mask {mask})"
 msgstr "{device}：デフォルトゲートウェイ {gateway} は {address} のサブネットの外にあります（サブネットマスク {mask}）"
 
+msgid "{device}: cut off from the routers that use secured routing on the IP backbone; activate its secure commissioning, or turn off the security of the backbone"
+msgstr "{device}: IPバックボーンで安全なルーティングを使用するルーターから切り離されます。このルーターの安全なコミッショニングを有効にするか、バックボーンのセキュリティをオフにしてください"
+
+msgid "{device}: cut off from the routers that use secured routing on the IP backbone, which it does not support; replace it, or turn off the security of the backbone"
+msgstr "{device}: IPバックボーンで安全なルーティングを使用するルーターから切り離されます。このルーターは安全なルーティングに対応していません。交換するか、バックボーンのセキュリティをオフにしてください"
+
 msgid "{device}: group object {object} ({size}) does not fit {address} {name} ({type}, {type_size})"
 msgstr "{device}：グループ・オブジェクト {object}（{size}）は {address} {name}（{type}、{type_size}）に適合しません"
 
@@ -129,6 +135,9 @@ msgstr "無効なサブネットマスク"
 
 msgid "Default Gateway Outside the Subnet"
 msgstr "サブネット外のデフォルトゲートウェイ"
+
+msgid "Router Without Secured Routing"
+msgstr "安全なルーティングのないルーター"
 
 msgid "Group Object Size Mismatch"
 msgstr "グループ・オブジェクトのサイズ不一致"

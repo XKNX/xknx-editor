@@ -1192,8 +1192,11 @@ msgstr "Ei laitteita. Avaa tai tuo projekti ({menu}-valikko) tai lisää alue na
 msgid "Filter group addresses (address, name)…"
 msgstr "Suodata ryhmäosoitteita (osoite, nimi)…"
 
-msgid "Filter rooms, devices, functions…"
-msgstr "Suodata huoneita, laitteita, toimintoja…"
+msgid "Filter group addresses by address, name or description…"
+msgstr "Suodata ryhmäosoitteita osoitteen, nimen tai kuvauksen mukaan…"
+
+msgid "Filter rooms, devices, functions, descriptions…"
+msgstr "Suodata huoneita, laitteita, toimintoja, kuvauksia…"
 
 msgid "Unassigned ({count})"
 msgstr "Kohdistamattomat ({count})"

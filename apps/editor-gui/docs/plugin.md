@@ -69,7 +69,7 @@ class PanelDefinition:
     render: Callable[[], None]  # render function
 ```
 
-**Dock spaces** (defined in `main.py::create_docking_splits`, default ratios in `_DEFAULT_RATIOS`):
+**Dock spaces** (defined in `app/layout.py::create_docking_splits`, default ratios in `_DEFAULT_RATIOS`):
 - `MainDockSpace` — central area (editor, Bus Diagram, Cockpit, Mass Linker, Tools, Recover)
 - `LeftSpace` (left of main) — topology, buildings, group addresses, catalog
 - `RightSpace` (right of main) — history, operations, health
