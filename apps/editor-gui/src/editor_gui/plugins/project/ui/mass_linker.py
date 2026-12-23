@@ -74,22 +74,23 @@ def _iter_group_addresses(
 
 def _dpt_label(co: ComObject) -> str:
     """Compact datapoint-type label for the table, e.g. '1.1' (or '-' when unset)."""
-    dpt = getattr(co, "dpt", None)
-    major = getattr(dpt, "major", None)
+    major = _obj_major(co)
     if major is None:
-        return getattr(dpt, "name", "") or "-"
-    minor = getattr(dpt, "minor", None)
-    return f"{major}.{minor}" if minor else str(major)
+        return "-"
+    minor = _obj_minor(co)
+    return f"{major}.{minor}" if minor is not None else str(major)
 
 
 def _obj_major(co: ComObject) -> int | None:
     """The com-object's datapoint-type major number (for DPT compatibility), or None."""
-    return getattr(getattr(co, "dpt", None), "major", None)
+    return getattr(getattr(co, "dpt", None), "major", None) or None
 
 
 def _obj_minor(co: ComObject) -> int | None:
     """The com-object's datapoint subtype ('1.011' -> 11), or None when it has none."""
-    return getattr(getattr(co, "dpt", None), "minor", None) or None
+    dpt = getattr(co, "dpt", None)
+    minor = getattr(dpt, "minor", None)
+    return minor if getattr(dpt, "has_subtype", bool(minor)) else None
 
 
 def _match_text(co: ComObject) -> str:
@@ -157,7 +158,7 @@ def _status_of(
         return "ambiguous"
     if obj_major != ga_major:
         return "incompatible"
-    if obj_minor and ga_minor and obj_minor != ga_minor:
+    if obj_minor is not None and ga_minor is not None and obj_minor != ga_minor:
         return "ambiguous"
     return "ready"
 
@@ -186,7 +187,7 @@ def _dpt_minor_from_token(token: str | None) -> int | None:
     parts = token.removeprefix("DPST-").split("-")
     if len(parts) != 2 or not parts[1].isdigit():
         return None
-    return int(parts[1]) or None
+    return int(parts[1])
 
 
 def _named_addresses(
@@ -243,9 +244,9 @@ def _pair(
     if obj_major is None:
         return candidates[0][0], "ambiguous"  # can't verify DPT
     compatible = [gid for gid, gmaj in candidates if gmaj == obj_major]
-    if compatible and obj_minor:
+    if compatible and obj_minor is not None:
         same = [gid for gid in compatible if minors.get(gid) == obj_minor]
-        unknown_minor = [gid for gid in compatible if not minors.get(gid)]
+        unknown_minor = [gid for gid in compatible if minors.get(gid) is None]
         if not same and not unknown_minor:
             return compatible[
                 0
@@ -336,6 +337,7 @@ class _Row:
     target_ga: int | None = None
     target_co: ComObject | None = None
     status: str = "unmatched"  # unmatched | ready | ambiguous | incompatible
+    multiple_matches: bool = False
     ga_addr: str = (
         ""  # object<->object: per-pair GA address override (empty = suggested)
     )
@@ -620,6 +622,12 @@ class MassLinkerPanel:
     @staticmethod
     def _set_target(row: _Row, ga_id: int | None, by_id: dict[int, _FlatGa]) -> None:
         row.target_ga = ga_id
+        row.multiple_matches = False
+        MassLinkerPanel._refresh_target(row, by_id)
+
+    @staticmethod
+    def _refresh_target(row: _Row, by_id: dict[int, _FlatGa]) -> None:
+        ga_id = row.target_ga
         ga = by_id.get(ga_id) if ga_id is not None else None
         row.status = _status_of(
             ga_id,
@@ -628,6 +636,9 @@ class MassLinkerPanel:
             _obj_minor(row.co),
             ga.minor if ga is not None else None,
         )
+
+        if row.multiple_matches and row.status == "ready":
+            row.status = "ambiguous"
 
     def _refresh_statuses(self, by_id: dict[int, _FlatGa]) -> None:
         """Recompute the status of assigned rows from the current tree; a target that was deleted
@@ -645,7 +656,7 @@ class MassLinkerPanel:
                 row.target_ga = None
                 row.status = "unmatched"
             else:
-                self._set_target(row, row.target_ga, by_id)
+                self._refresh_target(row, by_id)
 
     def _autopair_rows(self, flat: list[_FlatGa], *, only_empty: bool) -> None:
         """Fill row targets by DPT-constrained name matching. Recomputes status for every row;
@@ -656,7 +667,7 @@ class MassLinkerPanel:
         by_id = {g.ga_id: g for g in flat}
         for row in self._rows1:
             if only_empty and row.target_ga is not None:
-                self._set_target(row, row.target_ga, by_id)  # refresh status only
+                self._refresh_target(row, by_id)  # refresh status only
                 continue
             if named is None:
                 named = _named_addresses([(g.ga_id, g.name, g.major) for g in flat])
@@ -667,7 +678,9 @@ class MassLinkerPanel:
                 named,
                 minors,
             )
-            row.target_ga = ga_id
+            self._set_target(row, ga_id, by_id)
+            # A compatible target can still be one of several equally good matches.
+            row.multiple_matches = status == "ambiguous" and row.status == "ready"
             row.status = status
 
     def _match_all(self, flat: list[_FlatGa]) -> None:
