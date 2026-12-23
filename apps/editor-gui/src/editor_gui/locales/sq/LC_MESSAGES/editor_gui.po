@@ -1807,5 +1807,7 @@ msgstr "Projekti nuk mund të ruhej si {path}: {error}. Ai është ende i hapur 
 msgid "Not saved as {path}: the project was closed, or another one was opened meanwhile."
 msgstr "Nuk u ruajt si {path}: ndërkohë projekti u mbyll ose u hap një tjetër."
 
+
+
 msgid "Not exported to {path}: the project was closed, or another one was opened meanwhile."
 msgstr "Nuk u eksportua te {path}: ndërkohë projekti u mbyll ose u hap një tjetër."

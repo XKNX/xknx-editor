@@ -1879,5 +1879,7 @@ msgstr "Ekki tókst að vista verkefnið sem {path}: {error}. Það er enn opið
 msgid "Not saved as {path}: the project was closed, or another one was opened meanwhile."
 msgstr "Ekki vistað sem {path}: verkefninu var lokað eða annað opnað í millitíðinni."
 
+
+
 msgid "Not exported to {path}: the project was closed, or another one was opened meanwhile."
 msgstr "Ekki flutt út í {path}: verkefninu var lokað eða annað opnað í millitíðinni."

@@ -1915,5 +1915,7 @@ msgstr "Projekta ni bilo mogoče shraniti kot {path}: {error}. Še vedno je odpr
 msgid "Not saved as {path}: the project was closed, or another one was opened meanwhile."
 msgstr "Ni shranjeno kot {path}: projekt je bil medtem zaprt ali pa je bil odprt drug."
 
+
+
 msgid "Not exported to {path}: the project was closed, or another one was opened meanwhile."
 msgstr "Ni izvoženo v {path}: projekt je bil medtem zaprt ali pa je bil odprt drug."

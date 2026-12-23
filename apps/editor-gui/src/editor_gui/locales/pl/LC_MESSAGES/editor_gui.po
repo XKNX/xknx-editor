@@ -1825,5 +1825,7 @@ msgstr "Nie można zapisać projektu jako {path}: {error}. Projekt jest nadal ot
 msgid "Not saved as {path}: the project was closed, or another one was opened meanwhile."
 msgstr "Nie zapisano jako {path}: projekt został w międzyczasie zamknięty lub otwarto inny."
 
+
+
 msgid "Not exported to {path}: the project was closed, or another one was opened meanwhile."
 msgstr "Nie wyeksportowano do {path}: projekt został w międzyczasie zamknięty lub otwarto inny."
