@@ -289,13 +289,11 @@ class DownloadsMixin(Declared):
 
     def backbone_key_devices(self) -> list[int]:
         """The devices whose download writes the backbone key once the backbone is secured: those
-        with KNX IP Secure settings that route (:meth:`ip_secure_config`)."""
+        with KNX IP Secure settings that route (as :meth:`_routing_key` tells)."""
         return [
             device.node_id
             for device in self._secured_ip_devices()
-            if any(
-                access == "Routing" for _ref, access, _index in _bus_interfaces(device)
-            )
+            if _routes_secured(device)
         ]
 
     def _secured_ip_devices(self) -> list[Device]:
@@ -305,20 +303,11 @@ class DownloadsMixin(Declared):
             return []
         devices: list[Device] = []
         for row in self._svc.devices(self._pid):
-            program = row.hardware2program_ref_id
             # The hardware first: the catalog tells it without loading the application program.
-            if (
-                not program
-                or row.segment_id is None
-                or not self._catalog.hardware_is_ip_enabled(program)
-            ):
+            if not self._is_ip_device_on_line(row):
                 continue
             device = self.find_device_by_node_id(row.id)
-            if (
-                device is None
-                or device.app is None
-                or not device.app.facts.is_secure_enabled
-            ):
+            if device is None or not self._takes_ip_secure_settings(device, row):
                 continue
             keys = self.device_keys(device)
             if keys is not None:
@@ -678,11 +667,17 @@ class DownloadsMixin(Declared):
         """Whether a secured download writes KNX IP Secure settings to ``device`` (``row``: as
         stored): an IP device on a line whose application supports KNX Secure."""
         return (
-            row.segment is not None
-            and bool(row.hardware2program_ref_id)
-            and self._catalog.hardware_is_ip_enabled(row.hardware2program_ref_id)
+            self._is_ip_device_on_line(row)
             and device.app is not None
             and device.app.facts.is_secure_enabled
+        )
+
+    def _is_ip_device_on_line(self, row: "DeviceRow") -> bool:
+        """Whether the device's hardware is an IP device, and it is on a line."""
+        return (
+            row.segment_id is not None
+            and bool(row.hardware2program_ref_id)
+            and self._catalog.hardware_is_ip_enabled(row.hardware2program_ref_id)
         )
 
     def _routing_key(self, device: Device, row: "DeviceRow") -> bytes | None:
