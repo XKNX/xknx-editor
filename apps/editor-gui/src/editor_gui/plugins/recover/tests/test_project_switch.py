@@ -1,6 +1,6 @@
 """Another project opened while devices are recovered: a device added to the project before is
-replaced by the result of a search again only there. Database ids start again in every project, so
-its id means another device in the next one."""
+replaced by the result of a search again only there, and can be added to the next one as well.
+Database ids start again in every project, so its id means another device in the next one."""
 
 from __future__ import annotations
 
@@ -16,6 +16,9 @@ import pytest
 from editor_gui.plugins.base import Logger
 from editor_gui.plugins.catalog.service import CatalogService
 from editor_gui.plugins.logger.service import LogService
+from editor_gui.plugins.mcp.tools.recover import (
+    _entry,  # pyright: ignore[reportPrivateUsage]
+)
 from editor_gui.plugins.project.service import ProjectService
 from editor_gui.plugins.project.tests.test_device_config_copy_paste import (
     _APP_ID,
@@ -23,6 +26,7 @@ from editor_gui.plugins.project.tests.test_device_config_copy_paste import (
     _fixture,
 )
 from editor_gui.plugins.recover.service import RecoverEntry, RecoverService
+from editor_gui.plugins.recover.strings import S
 from xknxeditor.recover import RecoveredDevice, RecoveredParameters
 
 _PARAMETER = "_MD-1_M-100_MI-1_P-149_R-142"
@@ -194,3 +198,67 @@ def test_search_again_replaces_the_device_in_its_own_project(
     between(recovery)
     recovery.finish_search()
     assert [device[1:] for device in recovery.devices()] == [(name, "5")]
+
+
+@pytest.mark.parametrize("automatic", [False, True], ids=["by hand", "automatic"])
+def test_a_device_added_to_another_project_can_be_added_to_the_open_one(
+    recovery: Recovery, automatic: bool
+) -> None:
+    service, entry = recovery.service, recovery.entry
+    service.auto_apply = automatic
+    if automatic:
+        service.poll()
+    else:
+        assert service.apply_to_open_project() == 1
+    assert service.is_applied(entry)
+    assert _entry(service, entry)["applied"] is True
+    recovery.open("B")
+    assert not service.is_applied(entry)
+    assert _entry(service, entry)["applied"] is False
+    # Only when asked for, not by itself.
+    service.poll()
+    assert [device[1] for device in recovery.devices()] == ["B device"]
+    assert service.apply_to_open_project() == 1
+    assert service.is_applied(entry)
+    assert [device[1] for device in recovery.devices()] == ["B device", "Recovered"]
+    # Once.
+    assert service.apply_to_open_project() == 0
+    assert len(recovery.devices()) == 2
+    # From now on a search again replaces it here, and only it.
+    service.start_search_again()
+    recovery.finish_search()
+    assert [device[1:] for device in recovery.devices()] == [
+        ("B device", None),
+        ("Recovered", "5"),
+    ]
+
+
+def test_a_device_found_in_the_project_is_not_replaced(recovery: Recovery) -> None:
+    service, entry = recovery.service, recovery.entry
+    assert service.apply_to_open_project() == 1
+    _reopened(recovery)
+    # A device is at its address already. It may be another one than the one added before.
+    assert service.apply_to_open_project() == 0
+    assert (entry.state, service.is_applied(entry)) == (S.STATE_EXISTS, True)
+    before = recovery.devices()
+    service.start_search_again()
+    recovery.finish_search()
+    assert recovery.devices() == before
+
+
+def test_a_device_skipped_in_one_project_is_not_shown_as_skipped_in_the_next(
+    recovery: Recovery,
+) -> None:
+    service, entry = recovery.service, recovery.entry
+    assert service.apply_to_open_project() == 1
+    _reopened(recovery)
+    assert service.apply_to_open_project() == 0
+    assert service.entry_state(entry) == S.STATE_EXISTS
+    assert _entry(service, entry)["status"] == "exists"
+    # Project B does not have it: nothing says it does, before and after it is added.
+    recovery.open("B")
+    assert service.entry_state(entry) == S.STATE_INCOMPLETE
+    assert _entry(service, entry)["status"] == "incomplete"
+    assert _entry(service, entry)["state"] == S.STATE_INCOMPLETE
+    assert service.apply_to_open_project() == 1
+    assert service.entry_state(entry) == S.STATE_INCOMPLETE

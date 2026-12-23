@@ -63,8 +63,8 @@ def _entry(service: RecoverService, entry: RecoverEntry) -> dict[str, Any]:
         "application_version_text": app_id.version_text if app_id else None,
         "product_ref_id": entry.product_ref_id,
         "product_name": entry.product_name,
-        "status": _status_code(entry.state),
-        "state": entry.state,
+        "status": _status_code(service.entry_state(entry)),
+        "state": service.entry_state(entry),
         "selected": entry.selected,
         "recoverable": entry.recoverable,
         "ambiguous": entry.ambiguous,
@@ -110,7 +110,7 @@ def _entry(service: RecoverService, entry: RecoverEntry) -> dict[str, Any]:
         "verify_changed_bytes": entry.verify_changed,
         "verify_default_bytes": entry.verify_default,
         "verify_runtime_bytes": entry.verify_runtime,
-        "applied": entry.applied,
+        "applied": service.is_applied(entry),
         "error": entry.error,
         "details": service.entry_detail(entry),
     }
@@ -249,8 +249,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         order_info} once read back, else null), verify_changed_bytes (configured bytes that
         differ, 0 = verified; null before Verify), verify_default_bytes and verify_runtime_bytes
         (bytes only reset to a default, and bytes the device manages itself, as
-        connection_evaluate_device classifies them), applied (in the project), error (why adding
-        it failed), details}."""
+        connection_evaluate_device classifies them), applied (in the open project), error (why
+        adding it failed), details}."""
         return state()
 
     @tool("read", open_world=True)
