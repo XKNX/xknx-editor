@@ -7230,6 +7230,16 @@ class ProjectService:
         """Every group address of the project, resolved for display, in the order of the ids."""
         return [ga for _range_id, ga in self.grouped_addresses(project_id)]
 
+    def group_address_labels(self, project_id: str) -> dict[int, tuple[int, str]]:
+        """The raw value and the name of every group address by its id, in the order of the
+        ids: :meth:`group_addresses` without the rest, which takes much longer to resolve."""
+        rows = (
+            self._state(project_id)
+            .session.query(GroupAddress.id, GroupAddress.address, GroupAddress.name)
+            .order_by(GroupAddress.id)
+        )
+        return {ga_id: (address, name) for ga_id, address, name in rows}
+
     def grouped_addresses(self, project_id: str) -> list[tuple[int, GroupAddressInfo]]:
         """Every group address as :meth:`group_addresses` gives it, with the id of its group:
         :meth:`group_ranges` can build the tree from it without reading the addresses again."""
