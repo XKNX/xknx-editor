@@ -3065,6 +3065,12 @@ msgstr "Şifreli"
 msgid "The device did not respond ({detail})."
 msgstr "Cihaz yanıt vermedi ({detail})."
 
+msgid "The device at {address} refused the connection. Another program may be connected to it. Try again in a moment."
+msgstr "{address} adresindeki cihaz bağlantıyı reddetti. Başka bir program ona bağlı olabilir. Biraz sonra yeniden deneyin."
+
+msgid "A device already uses the address {address}, but it cannot be programmed ({detail}). Check which device it is."
+msgstr "{address} adresini zaten bir cihaz kullanıyor, ancak bu cihaz programlanamıyor ({detail}). Hangi cihaz olduğunu kontrol edin."
+
 msgid "Check that the device is powered and can be reached from this interface (line, coupler)."
 msgstr "Cihazın enerjili olduğunu ve bu arabirimden erişilebildiğini kontrol edin (linye, kuplör)."
 

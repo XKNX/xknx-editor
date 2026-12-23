@@ -148,6 +148,9 @@ msgstr "Zamykanie połączenia monitora magistrali…"
 msgid "Bus monitor mode: the normal connection is closed. Nothing can be sent or downloaded until the bus monitor is stopped."
 msgstr "Tryb monitora magistrali: normalne połączenie jest zamknięte. Do czasu zatrzymania monitora magistrali nie można niczego wysyłać ani programować."
 
+msgid "The bus monitor closes the normal connection, so it can't start while an operation uses it: {operation}"
+msgstr "Monitor magistrali zamyka normalne połączenie, dlatego nie można go uruchomić, gdy korzysta z niego operacja: {operation}"
+
 msgid "Start Bus Monitor"
 msgstr "Uruchom monitor magistrali"
 

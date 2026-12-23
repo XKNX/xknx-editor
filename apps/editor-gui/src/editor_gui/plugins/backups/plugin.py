@@ -122,7 +122,10 @@ class BackupsPlugin:
         # The backup folder being typed on the settings page, kept once it is left.
         self._folder_text: str | None = None
         self._folder_dialog: file_dialogs.SelectFolderDialog | None = None
+        # Where to export a backup is asked in a window of its own: the backup is not the
+        # ``_target``, as the list can ask about another one meanwhile.
         self._export_dialog: file_dialogs.SaveFileDialog | None = None
+        self._exporting: Backup | None = None
         # A project that could not be opened, why, and its newest backup.
         self._damaged: tuple[Path, str, Backup] | None = None
         # A message to show in a dialog (the outcome of a check).
@@ -471,7 +474,7 @@ class BackupsPlugin:
         self._request = "password"
 
     def _ask_export(self, backup: Backup) -> None:
-        self._target = backup
+        self._exporting = backup
         name = f"{backup.path.stem}.xknx"
         self._export_dialog = file_dialogs.save_file(
             S.EXPORT_TITLE, name, [S.EXPORT_FILTER, "*.xknx"]
@@ -543,7 +546,7 @@ class BackupsPlugin:
         if self._export_dialog is not None and self._export_dialog.ready():
             dest = self._export_dialog.result()
             self._export_dialog = None
-            backup, self._target = self._target, None
+            backup, self._exporting = self._exporting, None
             if dest and backup is not None:
                 path = Path(dest)
                 if not path.suffix:

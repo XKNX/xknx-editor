@@ -148,6 +148,9 @@ msgstr "Chiusura della connessione di controllo bus…"
 msgid "Bus monitor mode: the normal connection is closed. Nothing can be sent or downloaded until the bus monitor is stopped."
 msgstr "Modalità controllo bus: la connessione normale è chiusa. Non è possibile inviare o scaricare nulla finché il controllo bus non viene arrestato."
 
+msgid "The bus monitor closes the normal connection, so it can't start while an operation uses it: {operation}"
+msgstr "Il controllo bus chiude la connessione normale, quindi non può essere avviato mentre un'operazione la usa: {operation}"
+
 msgid "Start Bus Monitor"
 msgstr "Avvia controllo bus"
 

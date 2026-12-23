@@ -20,7 +20,7 @@ from xknx.exceptions import (
 from xknx.telegram import IndividualAddress, Telegram
 from xknx.telegram.tpci import TConnect
 
-from xknxeditor.download.errors import InterfaceNotConfirming
+from xknxeditor.download.errors import InterfaceNotConfirming, ManagementAckTimeout
 from xknxeditor.download.timeouts import (
     BusTimeouts,
     bus_timeouts,
@@ -106,7 +106,7 @@ def test_a_device_that_does_not_answer_is_not_present(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     # A full download then assigns the address to the device in programming mode.
-    no_ack = ManagementConnectionTimeout("No ACK received")
+    no_ack = ManagementAckTimeout("No ACK received")
     assert _probe(monkeypatch, no_ack) is None
 
 

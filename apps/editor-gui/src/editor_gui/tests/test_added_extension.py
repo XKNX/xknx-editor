@@ -40,7 +40,7 @@ def _backup(path: Path) -> Path:
     plugin: Any = SimpleNamespace(
         _folder_dialog=None,
         _export_dialog=_closed(path),
-        _target=object(),
+        _exporting=object(),
         _export=lambda _backup, dest: exported.append(dest),
     )
     BackupsPlugin._poll_dialogs(plugin)

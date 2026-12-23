@@ -12,6 +12,7 @@ from xknx.exceptions import (
     ManagementConnectionError,
     ManagementConnectionTimeout,
 )
+from xknx.telegram import IndividualAddress
 
 from editor_gui.plugins.project.operations_service import OperationsService
 from editor_gui.plugins.project.program_queue import (
@@ -20,7 +21,11 @@ from editor_gui.plugins.project.program_queue import (
     QueueItem,
 )
 from editor_gui.plugins.project.strings import S
-from xknxeditor.download.errors import PartialDownloadError
+from xknxeditor.download.errors import (
+    AddressUsedByOtherDevice,
+    DeviceBusyError,
+    PartialDownloadError,
+)
 from xknxeditor.download.partial import (
     DifferentProgramLoaded,
     FullDownloadDeclined,
@@ -122,6 +127,19 @@ def test_a_device_that_did_not_respond_says_what_to_check() -> None:
             ManagementConnectionTimeout(timeout), _error_text, other, _describe
         )
         assert item.message == f"{not_responding} {S.NO_RESPONSE_HINT}"
+
+
+def test_an_address_in_use_says_so() -> None:
+    address = IndividualAddress("1.0.1")
+    busy = _finish(DeviceBusyError(address), _error_text, None, _describe)
+    assert busy.message == S.DEVICE_BUSY.format(address=address)
+    # Also for one that acknowledged, but did not answer: it is powered and can be reached.
+    error = AddressUsedByOtherDevice(address, "no response")
+    error.__cause__ = ManagementConnectionTimeout("no response")
+    other = _finish(error, _error_text, None, _describe)
+    assert other.message == S.ADDRESS_USED_BY_OTHER_DEVICE.format(
+        address=address, detail="no response"
+    )
 
 
 def test_a_download_that_failed_after_writing_names_its_cause() -> None:
