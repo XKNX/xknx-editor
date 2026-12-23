@@ -1,0 +1,326 @@
+import functools
+from collections.abc import (
+    Callable,
+)
+from dataclasses import dataclass
+from typing import TYPE_CHECKING, cast
+
+from editor_gui.concurrency import (
+    io_guarded,
+)
+from editor_gui.device import (
+    Device,
+)
+from editor_gui.plugins.project.service_mixins._declared import Declared
+
+if TYPE_CHECKING:
+    from xknxeditor.catalog import ProgramSummary
+
+
+@dataclass(frozen=True)
+class UpdateApplicationResult:
+    """Outcome of an application update: the version updated to and how many parameter/
+    com-object rows carried over vs were dropped as incompatible."""
+
+    new_version: int
+    kept: int
+    dropped: int
+
+
+class AppChangeMixin(Declared):
+    # --- application update ("Update Application Program") -------------
+
+    def _device_program(self, node_id: int) -> str | None:
+        if self._pid is None:
+            return None
+        return self._svc.device(self._pid, node_id).hardware2program_ref_id
+
+    @io_guarded(list)
+    def application_change_targets(self, device: Device) -> "list[ProgramSummary]":
+        """The other application programs of the device's hardware in the local catalog, for
+        "Change Application Program": every program that loads an application and is not
+        unregistered, older or newer. Cached (see _device_read): the device settings ask every
+        frame."""
+        return self._device_read(
+            "application_change_targets",
+            device.node_id,
+            lambda: self._application_change_targets(device.node_id),
+        )
+
+    def _application_change_targets(self, node_id: int) -> "list[ProgramSummary]":
+        current = self._device_program(node_id)
+        if current is None or "_HP-" not in current:
+            return []
+        hardware_id = current.split("_HP-", 1)[0]
+        return [
+            program
+            for program in self._catalog.hardware_programs(hardware_id)
+            if program.id != current
+            and program.application_id is not None
+            and program.application_version is not None
+            and program.registration_status != "Unregistered"
+        ]
+
+    @io_guarded(lambda: None)
+    def local_update_target(self, device: Device) -> "ProgramSummary | None":
+        """The local program "Update Application Program Version" switches to: the highest
+        version of the same application whose ``ReplacesVersions`` names the current version.
+        Cached (see _device_read): the device settings ask every frame."""
+        if device.app is None:
+            return None
+        return self._device_read(
+            "local_update_target",
+            device.node_id,
+            lambda: self._local_update_target(device),
+        )
+
+    def _local_update_target(self, device: Device) -> "ProgramSummary | None":
+        assert device.app is not None
+        current = device.app.program
+        candidates = [
+            program
+            for program in self.application_change_targets(device)
+            if program.application_number == current.application_number
+            and current.application_version
+            in self._catalog.replaces_versions(program.id)
+        ]
+        return max(
+            candidates,
+            key=lambda program: program.application_version or 0,
+            default=None,
+        )
+
+    def _device_read[T](self, name: str, node_id: int, read: Callable[[], T]) -> T:
+        """``read()`` for a device, cached until the project or the catalog changes: for reads
+        from both that the device settings make every frame. Changing a device's application is
+        an edit, importing or removing a product a catalog change."""
+        stamp = (self.revision, self._catalog.generation)
+        key = (name, node_id)
+        hit = self._device_reads.get(key)
+        if hit is not None and hit[0] == stamp:
+            return cast("T", hit[1])
+        value = read()
+        self._device_reads[key] = (stamp, value)
+        return value
+
+    @io_guarded(lambda: None)
+    def newer_application_version(self, device: Device) -> int | None:
+        """The application version "Update" switches the device to, or ``None``."""
+        target = self.local_update_target(device)
+        return target.application_version if target is not None else None
+
+    def update_application(self, device: Device) -> UpdateApplicationResult | None:
+        """See :meth:`_update_application`; holds the IO lock so it can run on a worker."""
+        with self._io_lock:
+            if self._edit_blocked(device.node_id):
+                return None
+            return self._update_application(device)
+
+    def _update_application(self, device: Device) -> UpdateApplicationResult | None:
+        """Update ``device`` to the local application version that replaces its own ("Update
+        Application Program Version"). Every parameter of the old device is matched by
+        ParameterRef number and set on the new one in the old application's order, its value or,
+        without one, its old default, as an edit sets it (see ``carry_values``): a value the new
+        version refuses is left out and logged, one whose calculations fail is kept and logged.
+        Group objects of the same size carry over by ComObjectRef number with their flags,
+        priority, datapoint type and links. Returns the outcome, or ``None`` when there is no
+        such version or it cannot be resolved."""
+        from editor_gui.plugins.project.application_update import (
+            carry_com_objects,
+            carry_parameters,
+            carry_values,
+            in_application_order,
+            module_instances,
+            unstored_defaults,
+            with_argument_values,
+        )
+        from xknxeditor.prod.parser_v2.application_indexer import ApplicationIndexer
+
+        if self._pid is None or device.app is None:
+            return None
+        target = self.local_update_target(device)
+        if (
+            target is None
+            or target.application_id is None
+            or target.application_version is None
+        ):
+            return None
+        new_app = self._catalog.get_application(target.application_id)
+        row = next(
+            (r for r in self._svc.devices(self._pid) if r.id == device.node_id), None
+        )
+        if new_app is None or row is None:
+            return None
+        indexer = ApplicationIndexer(new_app.program)
+        old_ui = device.dynamic_ui
+        old_indexer = (
+            old_ui.indexer
+            if old_ui is not None
+            else ApplicationIndexer(device.app.program)
+        )
+        stored_rows = in_application_order(
+            [(p.ref_id, p.value) for p in row.parameters], old_indexer
+        )
+        parameters = carry_parameters(stored_rows, device.app.id, new_app.id, indexer)
+        values = parameters.values
+        stored = {ref for ref, _ in values}
+        # Every parameter of the old device in the old application's order: its values and
+        # the defaults of the parameters it holds none for, each as the parameter has it (a
+        # module parameter that takes the value of an argument has the argument's).
+        old_refs = (
+            old_ui.parameter_ref_ids()
+            if old_ui is not None
+            else [
+                ref
+                for ref in old_indexer.parameter_refs
+                if old_indexer.ref_owner.get(ref) is None
+            ]
+        )
+        defaults = unstored_defaults(
+            old_refs, (ref for ref, _ in stored_rows), device.app.id, old_indexer
+        )
+        old_values = in_application_order([*stored_rows, *defaults], old_indexer)
+        if old_ui is not None:
+            old_values = with_argument_values(old_values, old_ui)
+        everything = carry_parameters(
+            old_values, device.app.id, new_app.id, indexer
+        ).values
+        not_taken = 0
+        probe = self._initial_device(device.name, new_app, [])
+        ui = probe.dynamic_ui
+        if ui is not None:
+
+            def refused(ref: str, value: str, message: str) -> None:
+                self._log.warning(
+                    "application update: value not taken over",
+                    device=device.node_id,
+                    parameter=ref,
+                    value=value,
+                    reason=message,
+                )
+
+            def failed(ref: str, value: str, message: str) -> None:
+                self._log.warning(
+                    "application update: calculation of a value taken over failed",
+                    device=device.node_id,
+                    parameter=ref,
+                    value=value,
+                    reason=message,
+                )
+
+            carried = carry_values(
+                ui,
+                everything,
+                stored,
+                module_instances(old_refs, device.app.id, new_app.id),
+                refused,
+                failed,
+            )
+            values = carried.values
+            not_taken = len(stored & carried.not_taken)
+        # The change removes the binary data: what follows the parameters is made anew.
+        binary_data = self._updated_binary_data(device, probe)
+        probe.release_dynamic_ui()
+        instances, new_objects = self._initial_rows(device.name, new_app, values)
+        objects = carry_com_objects(
+            row.com_objects,
+            {co.id: co.object_size for co in device.com_objects},
+            device.app.id,
+            [(co.id, co.object_size) for co in new_objects],
+            new_app.id,
+        )
+        step = functools.partial(
+            self._svc.change_device_application,
+            self._pid,
+            device.node_id,
+            hardware2program_ref_id=target.id,
+            new_app_id=new_app.id,
+            com_objects=[(co.id, None) for co in new_objects],
+            module_instances=instances or None,
+            parameters=values,
+            com_object_data=objects.data,
+            additional_addresses=new_app.facts.additional_addresses_count or 0,
+            binary_data=binary_data,
+        )
+        if self._step_blocked(step):
+            return None
+        step()
+        self._app_cache[target.id] = new_app
+        self._bump()
+        # Of the new application: calculated anew, as on the project's next open, so the device
+        # stays as the update leaves it.
+        self._calculate_anew({device.node_id}, now=True)
+        # The values the device held that the new one took, and those it did not.
+        kept = len(stored) - not_taken + objects.kept
+        dropped = parameters.dropped + not_taken + objects.dropped
+        self._log.info(
+            "application updated",
+            device=device.node_id,
+            to_version=target.application_version,
+            kept=kept,
+            dropped=dropped,
+        )
+        return UpdateApplicationResult(
+            new_version=target.application_version, kept=kept, dropped=dropped
+        )
+
+    def _updated_binary_data(
+        self, device: Device, updated: Device
+    ) -> dict[str, bytes] | None:
+        """The binary data that follows the parameters of ``updated``, ``device`` after an
+        application update: a SmartTouch panel's navigation data, with what only the old one
+        holds."""
+        from xknxeditor.vendor.smarttouch.blob import BLOB_NAME
+
+        if not self.is_smarttouch(updated):
+            return None
+        navigation = self._smarttouch_blob(
+            updated, self.device_binary_data(device, BLOB_NAME)
+        )
+        return None if navigation is None else {BLOB_NAME: navigation}
+
+    def change_application(self, device: Device, program: "ProgramSummary") -> bool:
+        """See :meth:`_change_application`; holds the IO lock so it can run on a worker."""
+        with self._io_lock:
+            if self._edit_blocked(device.node_id):
+                return False
+            return self._change_application(device, program)
+
+    def _change_application(self, device: Device, program: "ProgramSummary") -> bool:
+        """Switch ``device`` to another application program of its hardware, starting from that
+        application's defaults ("Change Application Program"). Returns whether it changed."""
+        if self._pid is None or device.app is None or program.application_id is None:
+            return False
+        new_app = self._catalog.get_application(program.application_id)
+        if new_app is None:
+            self._log.warning(
+                "change application: application not resolvable",
+                device=device.node_id,
+                application=program.application_id,
+            )
+            return False
+        module_instances, com_objects = self._initial_rows(device.name, new_app, [])
+        step = functools.partial(
+            self._svc.change_device_application,
+            self._pid,
+            device.node_id,
+            hardware2program_ref_id=program.id,
+            new_app_id=new_app.id,
+            com_objects=[(co.id, None) for co in com_objects],
+            module_instances=module_instances or None,
+            additional_addresses=new_app.facts.additional_addresses_count or 0,
+        )
+        if self._step_blocked(step):
+            return False
+        step()
+        self._app_cache[program.id] = new_app
+        self._bump()
+        # Of the new application: calculated anew, as on the project's next open.
+        self._calculate_anew({device.node_id}, now=True)
+        self._log.info(
+            "application changed",
+            device=device.node_id,
+            old=device.app.id,
+            new=new_app.id,
+        )
+        return True

@@ -101,7 +101,14 @@ so `history()` (newest first) always reflects the full log, reverted or not.
 
 DALI backups and E64 operations live in `service_mixins/dali.py`, MDT firmware, symbols,
 layouts and VisuControl in `service_mixins/mdt.py`, and SmartTouch edits and file operations
-in `service_mixins/smarttouch.py`. The GUI and MCP call these methods on the same service.
+in `service_mixins/smarttouch.py`. The other modules in that directory cover:
+
+- `plugin_config.py` — plug-in providers, Insta, RCP and Triton
+- `product_data.py` — export inputs, catalog resolution, product data sync and compaction
+- `app_change.py` — changing and updating a device's application program
+- `downloads.py` — IP settings, pending downloads, download results and commissioning
+
+The GUI and MCP call these methods on the same service.
 
 The GUI's `ProjectService` wraps `xknxeditor.proj.ProjectService` and adds:
 

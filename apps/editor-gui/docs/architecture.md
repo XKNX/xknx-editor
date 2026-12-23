@@ -6,7 +6,7 @@ The application follows a template/instance pattern: immutable application templ
 catalog (`xknxeditor.catalog`, backed by `xknxeditor.prod`), and are instantiated into configurable
 devices inside a project (`xknxeditor.proj`). Both are standalone packages, not part of the GUI —
 `apps/editor-gui` only holds the GUI-facing facades (`plugins/catalog/service.py`,
-`plugins/project/service.py` and its DALI, MDT and SmartTouch mixins in
+`plugins/project/service.py` and its [feature mixins](project.md#gui-facade-pluginsprojectservicepy) in
 `plugins/project/service_mixins/`) plus the GUI-only runtime view (`editor_gui.device.Device`).
 
 ## Data Flow
