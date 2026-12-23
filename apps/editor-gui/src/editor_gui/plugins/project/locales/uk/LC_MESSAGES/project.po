@@ -5821,6 +5821,9 @@ msgstr "Зміну не збережено: не вдалося записати
 msgid "The change was not saved: another editor has changed the project {path} since it was opened here. Open the project again to go on with its current state."
 msgstr "Зміну не збережено: інший редактор змінив проєкт {path} після того, як його було відкрито тут. Відкрийте проєкт знову, щоб продовжити роботу з його поточним станом."
 
+msgid "The Tool Key the device has now could not be stored in the project {path}: during the download, another editor has removed the device, or changed its key and the project password. Undo this there. Otherwise the device can only be reached after a factory reset."
+msgstr "Не вдалося зберегти в проєкті {path} ключ Tool Key, який пристрій має тепер: під час завантаження інший редактор видалив пристрій або змінив його ключ і пароль проєкту. Скасуйте це в тому редакторі. Інакше пристрій буде доступний лише після скидання до заводських налаштувань."
+
 msgid "The project file {path} is write-protected, so changes cannot be saved. To edit the project, save it somewhere else with {save_as}."
 msgstr "Файл проєкту {path} захищений від запису, тому зміни не можна зберегти. Щоб редагувати проєкт, збережіть його в іншому місці за допомогою {save_as}."
 

@@ -5820,6 +5820,9 @@ msgstr "Změna nebyla uložena: do souboru projektu {path} nelze zapisovat. Zkon
 msgid "The change was not saved: another editor has changed the project {path} since it was opened here. Open the project again to go on with its current state."
 msgstr "Změna nebyla uložena: jiný editor změnil projekt {path} od doby, kdy zde byl otevřen. Otevřete projekt znovu a pokračujte s jeho aktuálním stavem."
 
+msgid "The Tool Key the device has now could not be stored in the project {path}: during the download, another editor has removed the device, or changed its key and the project password. Undo this there. Otherwise the device can only be reached after a factory reset."
+msgstr "Tool Key, který zařízení nyní má, nebylo možné uložit do projektu {path}: během stahování jiný editor zařízení odebral, nebo změnil jeho klíč a heslo projektu. Vraťte to tam zpět. Jinak bude zařízení dostupné až po obnovení továrního nastavení."
+
 msgid "The project file {path} is write-protected, so changes cannot be saved. To edit the project, save it somewhere else with {save_as}."
 msgstr "Soubor projektu {path} je chráněn proti zápisu, změny proto nelze uložit. Chcete-li projekt upravovat, uložte jej na jiné místo pomocí {save_as}."
 

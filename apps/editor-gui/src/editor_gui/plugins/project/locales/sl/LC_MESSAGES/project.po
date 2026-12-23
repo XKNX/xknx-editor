@@ -5907,6 +5907,9 @@ msgstr "Sprememba ni bila shranjena: v projektno datoteko {path} ni bilo mogoče
 msgid "The change was not saved: another editor has changed the project {path} since it was opened here. Open the project again to go on with its current state."
 msgstr "Sprememba ni bila shranjena: drug urejevalnik je spremenil projekt {path}, odkar je bil odprt tukaj. Znova odprite projekt, da nadaljujete z njegovim trenutnim stanjem."
 
+msgid "The Tool Key the device has now could not be stored in the project {path}: during the download, another editor has removed the device, or changed its key and the project password. Undo this there. Otherwise the device can only be reached after a factory reset."
+msgstr "Ključa Tool Key, ki ga ima naprava zdaj, ni bilo mogoče shraniti v projekt {path}: med prenosom je drug urejevalnik odstranil napravo ali spremenil njen ključ in geslo projekta. Razveljavite to tam. Sicer bo naprava dosegljiva šele po ponastavitvi na tovarniške nastavitve."
+
 msgid "The project file {path} is write-protected, so changes cannot be saved. To edit the project, save it somewhere else with {save_as}."
 msgstr "Projektna datoteka {path} je zaščitena pred pisanjem, zato sprememb ni mogoče shraniti. Če želite urejati projekt, ga shranite drugam z ukazom {save_as}."
 

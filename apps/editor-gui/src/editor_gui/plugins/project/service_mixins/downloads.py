@@ -851,23 +851,26 @@ class DownloadsMixin(Declared):
         scope_value: str,
         *,
         medium_config: bool = False,
+        tool_key: bytes | None = None,
         tool_key_loaded: bool = False,
         tool_key_sent: bool = False,
     ) -> None:
         """Record a download or unload of ``scope_value`` that ended after it had begun to write
         the device: the parts it was loading or unloading count as not loaded, and so does the application program, which
         the device runs again only after a complete download. The next partial download then loads
-        it completely. The individual address stays as it was. ``tool_key_loaded``: the device took
-        its new Tool Key first, so it is reached with that one. ``tool_key_sent``: it may have
-        taken it. A device that held no Tool Key counts as having it then: its FDSK is tried too.
+        it completely. The individual address stays as it was. ``tool_key``: the Tool Key the
+        download was given. ``tool_key_loaded``: the device took it first, so it is reached with
+        that one. ``tool_key_sent``: it may have taken it. A device that held no Tool Key counts as having it then: its FDSK is tried too.
         Else the key it held stays noted, as the project would lose that one."""
         device = self.find_device_by_node_id(node_id)
-        if device is not None and tool_key_loaded:
-            self.set_tool_key_loaded(device)
-        elif device is not None and tool_key_sent:
-            keys = self.device_keys(device)
-            if keys is not None and keys.loaded_tool_key is None:
-                self.set_tool_key_loaded(device)
+        if device is not None and tool_key is not None:
+            if tool_key_sent and not tool_key_loaded:
+                # No keys at all: another editor turned the secure commissioning off, or removed
+                # the device, meanwhile.
+                keys = self.device_keys(device)
+                tool_key_loaded = keys is None or keys.loaded_tool_key is None
+            if tool_key_loaded:
+                self.set_tool_key_loaded(device, tool_key)
         parts = {
             part
             for part in _COMMISSIONING_BY_SCOPE.get(scope_value, {})

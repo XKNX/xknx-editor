@@ -5763,6 +5763,9 @@ msgstr "Η αλλαγή δεν αποθηκεύτηκε: δεν ήταν δυν�
 msgid "The change was not saved: another editor has changed the project {path} since it was opened here. Open the project again to go on with its current state."
 msgstr "Η αλλαγή δεν αποθηκεύτηκε: ένας άλλος επεξεργαστής έχει αλλάξει το έργο {path} από τότε που ανοίχτηκε εδώ. Ανοίξτε ξανά το έργο για να συνεχίσετε με την τρέχουσα κατάστασή του."
 
+msgid "The Tool Key the device has now could not be stored in the project {path}: during the download, another editor has removed the device, or changed its key and the project password. Undo this there. Otherwise the device can only be reached after a factory reset."
+msgstr "Το Tool Key που έχει τώρα η συσκευή δεν ήταν δυνατό να αποθηκευτεί στο έργο {path}: κατά τη λήψη, ένας άλλος επεξεργαστής αφαίρεσε τη συσκευή ή άλλαξε το κλειδί της και τον κωδικό πρόσβασης του έργου. Αναιρέστε το εκεί. Διαφορετικά, η συσκευή θα είναι προσβάσιμη μόνο μετά από επαναφορά εργοστασιακών ρυθμίσεων."
+
 msgid "The project file {path} is write-protected, so changes cannot be saved. To edit the project, save it somewhere else with {save_as}."
 msgstr "Το αρχείο έργου {path} έχει προστασία εγγραφής, επομένως οι αλλαγές δεν μπορούν να αποθηκευτούν. Για να επεξεργαστείτε το έργο, αποθηκεύστε το σε άλλη θέση με {save_as}."
 

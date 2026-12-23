@@ -5760,6 +5760,9 @@ msgstr "Ändringen sparades inte: det gick inte att skriva till projektfilen {pa
 msgid "The change was not saved: another editor has changed the project {path} since it was opened here. Open the project again to go on with its current state."
 msgstr "Ändringen sparades inte: en annan redigerare har ändrat projektet {path} sedan det öppnades här. Öppna projektet igen för att fortsätta med dess aktuella tillstånd."
 
+msgid "The Tool Key the device has now could not be stored in the project {path}: during the download, another editor has removed the device, or changed its key and the project password. Undo this there. Otherwise the device can only be reached after a factory reset."
+msgstr "Den Tool Key som enheten har nu kunde inte sparas i projektet {path}: under nedladdningen har en annan redigerare tagit bort enheten, eller ändrat dess nyckel och projektlösenordet. Ångra detta där. Annars kan enheten bara nås efter en fabriksåterställning."
+
 msgid "The project file {path} is write-protected, so changes cannot be saved. To edit the project, save it somewhere else with {save_as}."
 msgstr "Projektfilen {path} är skrivskyddad, så ändringar kan inte sparas. Spara projektet på en annan plats med {save_as} för att redigera det."
 

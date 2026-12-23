@@ -19,7 +19,7 @@ from dataclasses import dataclass
 from datetime import UTC, datetime
 from typing import Any, NamedTuple
 
-from sqlalchemy import delete, inspect, select
+from sqlalchemy import delete, inspect, or_, select
 from sqlalchemy import event as sa_event
 from sqlalchemy.orm import ORMExecuteState, Session
 
@@ -373,8 +373,35 @@ class EventStore:
     def require_same_password(self) -> None:
         """Raise when another program has changed the project's password: what is encrypted with
         the one known here could not be read any more."""
-        if self._known_state().password != self._left.password:
+        if not self.same_password():
             raise self._changed()
+
+    def same_password(self) -> bool:
+        """Whether the project still has the password known here."""
+        return self._known_state().password == self._left.password
+
+    def steps_elsewhere(self) -> list[Event]:
+        """The steps other programs have made since this store did last, without undone ones; the
+        events of a composite one by one."""
+        query = (
+            select(EventModel.type, EventModel.data)
+            .where(EventModel.reverted == False)  # noqa: E712
+            .order_by(EventModel.id.asc())
+        )
+        if self._left.last is not None:
+            number, _, time = self._left.last.partition(" ")
+            # SQLite gives the number of a dropped step to the next.
+            query = query.where(
+                or_(
+                    EventModel.id > int(number),
+                    EventModel.timestamp > datetime.fromisoformat(time),
+                )
+            )
+        return [
+            event
+            for event_type, data in self._session.execute(query)
+            for event in _single(deserialize_event(event_type, data))
+        ]
 
     def _begin_step(self) -> None:
         """Keep other programs from writing until the step is committed or rolled back, and

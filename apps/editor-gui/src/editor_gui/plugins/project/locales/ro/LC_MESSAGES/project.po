@@ -5847,6 +5847,9 @@ msgstr "Modificarea nu a fost salvată: nu s-a putut scrie în fișierul de proi
 msgid "The change was not saved: another editor has changed the project {path} since it was opened here. Open the project again to go on with its current state."
 msgstr "Modificarea nu a fost salvată: alt editor a modificat proiectul {path} de când a fost deschis aici. Deschideți din nou proiectul pentru a continua cu starea lui actuală."
 
+msgid "The Tool Key the device has now could not be stored in the project {path}: during the download, another editor has removed the device, or changed its key and the project password. Undo this there. Otherwise the device can only be reached after a factory reset."
+msgstr "Tool Key pe care dispozitivul o are acum nu a putut fi salvată în proiectul {path}: în timpul descărcării, alt editor a eliminat dispozitivul sau i-a modificat cheia și a schimbat parola proiectului. Anulați acest lucru acolo. Altfel, dispozitivul va putea fi accesat numai după o resetare la setările din fabrică."
+
 msgid "The project file {path} is write-protected, so changes cannot be saved. To edit the project, save it somewhere else with {save_as}."
 msgstr "Fișierul de proiect {path} este protejat la scriere, deci modificările nu pot fi salvate. Pentru a edita proiectul, salvați-l în altă parte cu {save_as}."
 

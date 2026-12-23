@@ -5826,6 +5826,9 @@ msgstr "A alteração não foi guardada: não foi possível escrever no ficheiro
 msgid "The change was not saved: another editor has changed the project {path} since it was opened here. Open the project again to go on with its current state."
 msgstr "A alteração não foi guardada: outro editor alterou o projeto {path} desde que foi aberto aqui. Abra novamente o projeto para continuar com o estado atual."
 
+msgid "The Tool Key the device has now could not be stored in the project {path}: during the download, another editor has removed the device, or changed its key and the project password. Undo this there. Otherwise the device can only be reached after a factory reset."
+msgstr "Não foi possível guardar no projeto {path} a Tool Key que o dispositivo tem agora: durante a transferência, outro editor removeu o dispositivo, ou alterou a chave dele e a palavra-passe do projeto. Anule isso nesse editor. Caso contrário, o dispositivo só ficará acessível após uma reposição de fábrica."
+
 msgid "The project file {path} is write-protected, so changes cannot be saved. To edit the project, save it somewhere else with {save_as}."
 msgstr "O ficheiro do projeto {path} está protegido contra escrita, pelo que não é possível guardar alterações. Para editar o projeto, guarde-o noutro local com {save_as}."
 

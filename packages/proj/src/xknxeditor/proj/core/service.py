@@ -5095,15 +5095,59 @@ class ProjectService:
             events[0] if len(events) == 1 else CompositeEvent(events=events)
         )
 
-    def set_tool_key_loaded(self, project_id: str, device_id: int) -> None:
-        """Record that the device uses its Tool Key now (``LoadedToolKey`` = ``ToolKey``)."""
+    def set_tool_key_loaded(
+        self, project_id: str, device_id: int, tool_key: bytes
+    ) -> None:
+        """Record that the device uses ``tool_key`` now (``LoadedToolKey``): the one a download
+        wrote, which is not the project's any more when another editor gave the device a new one
+        or turned its secure commissioning off meanwhile. Raises a :class:`ProjectWriteError`
+        (``KEY_NOT_STORED``) when it cannot be stored."""
         state = self._state(project_id)
+        # The number of a removed device goes to the next one, which does not have the key.
+        if self._stored_device(state, device_id) is None or any(
+            isinstance(step, AddDevice) and step.device_id == device_id
+            for step in state.store.steps_elsewhere()
+        ):
+            raise self._key_not_stored(state)
         security = self._security_element(state, device_id)
-        tool_key = security.get("ToolKey")
-        if not tool_key or security.get("LoadedToolKey") == tool_key:
+        if state.store.same_password():
+            stored = self._stored_tool_key(state, security, tool_key)
+        else:
+            # Neither can the keys be read, nor could one encrypted here. The project's own is
+            # the one written unless it was changed too.
+            stored = security.get("ToolKey")
+            if not stored or any(
+                isinstance(step, SetDeviceSecureCommissioning)
+                and step.device_id == device_id
+                for step in state.store.steps_elsewhere()
+            ):
+                raise self._key_not_stored(state)
+        if security.get("LoadedToolKey") == stored:
             return
-        security.set("LoadedToolKey", tool_key)
+        security.set("LoadedToolKey", stored)
         self._store_security(state, device_id, security)
+
+    @staticmethod
+    def _stored_tool_key(state: _Open, security: ET.Element, tool_key: bytes) -> str:
+        """``tool_key`` as ``<Security>`` stores it: as it is there already, else encrypted."""
+        for name in ("LoadedToolKey", "ToolKey"):
+            stored = security.get(name)
+            if stored and (
+                _key(state.cipher.value(stored) if state.cipher is not None else stored)
+                == tool_key
+            ):
+                return stored
+        if state.cipher is None:
+            raise ProjectPasswordRequired(
+                "a Tool Key is stored with the project password"
+            )
+        return state.cipher.seal(base64.b64encode(tool_key).decode("ascii"))
+
+    def _key_not_stored(self, state: _Open) -> ProjectWriteError:
+        problem = WriteProblem.KEY_NOT_STORED
+        return ProjectWriteError(
+            problem, self.write_error_text(problem, self._path(state))
+        )
 
     def unicast_broadcast_blocking(self, project_id: str, device_id: int) -> str | None:
         """A coupler's blocking of point-to-point and broadcast messages
@@ -5156,8 +5200,15 @@ class ProjectService:
         state.store.commit()
 
     @staticmethod
-    def _security_element(state: _Open, device_id: int) -> ET.Element:
-        device = state.session.get(Device, device_id)
+    def _stored_device(state: _Open, device_id: int) -> Device | None:
+        """The device as the file has it now: another editor may have changed it since it was
+        read, and storing what was read then would take that back."""
+        state.session.flush()
+        return state.session.get(Device, device_id, populate_existing=True)
+
+    @classmethod
+    def _security_element(cls, state: _Open, device_id: int) -> ET.Element:
+        device = cls._stored_device(state, device_id)
         if device is None:
             raise KeyError(f"No device with id {device_id}")
         raw = (device.extra_subtrees or {}).get("Security")
