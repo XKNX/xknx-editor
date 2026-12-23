@@ -22,6 +22,18 @@ msgstr "Połącz przy uruchomieniu"
 msgid "At start, the editor looks for KNX interfaces and connects to the one used last. Turned off, it connects only when you choose."
 msgstr "Przy uruchomieniu edytor wyszukuje interfejsy KNX i łączy się z ostatnio używanym. Po wyłączeniu łączy się tylko wtedy, gdy to wybierzesz."
 
+msgid "Connect to the KNX Bus at Startup?"
+msgstr "Połączyć z magistralą KNX przy uruchomieniu?"
+
+msgid "The editor can look for KNX interfaces and connect to one, now and at every start. Otherwise it connects only when you choose. You can change both answers later in the settings."
+msgstr "Edytor może wyszukać interfejsy KNX i połączyć się z jednym z nich, teraz i przy każdym uruchomieniu. W przeciwnym razie łączy się tylko wtedy, gdy to wybierzesz. Obie odpowiedzi możesz później zmienić w ustawieniach."
+
+msgid "Don't Connect"
+msgstr "Nie łącz"
+
+msgid "Ask Next Time"
+msgstr "Zapytaj następnym razem"
+
 msgid "Block Bus Writes"
 msgstr "Blokuj zapisy na magistralę"
 

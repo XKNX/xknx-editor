@@ -46,6 +46,7 @@ class _UsbConnection:
         self.controller_ip = "192.168.1.1"
         self.multicast_group = "224.0.23.12"
         self.is_routing = False
+        self.startup_question_open = False
         self.connection_type = "tunneling"
         self.scanning = False
         self.gateways: tuple[Any, ...] = ()
