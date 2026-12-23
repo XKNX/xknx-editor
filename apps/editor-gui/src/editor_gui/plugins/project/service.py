@@ -5519,12 +5519,22 @@ class ProjectService(
     @contextlib.contextmanager
     def _native_group_edit(self) -> Generator[None]:
         """Keep embedded address records in the same undo step as project addresses."""
-        from editor_gui.plugin_providers import NativeGroupProvider, provider_for
+        from editor_gui.plugin_providers import (
+            NativeGroupProvider,
+            provider_for,
+            providers,
+        )
 
+        # A target holds data under one of these names, and so does a device provider_for
+        # refuses. It is not asked about the others: it would load their application programs.
+        names = native_blob_names() | {
+            p.blob_name for p in providers() if hasattr(p, "update_groups")
+        }
         targets = [
             (device, provider)
             for device in self.devices
-            if (provider := provider_for(device)) is not None
+            if any(row.name in names for row in device.binary_data)
+            and (provider := provider_for(device)) is not None
             and hasattr(provider, "update_groups")
             and self.device_binary_data(device, provider.blob_name) is not None
         ]
