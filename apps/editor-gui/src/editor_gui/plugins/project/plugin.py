@@ -37,6 +37,7 @@ from editor_gui.plugins.project.ga_name_template import (
     DEFAULT_GA_NAME_TEMPLATE,
     render_name_template,
 )
+from editor_gui.plugins.project.local_copy import copy_to_read
 from editor_gui.plugins.project.medium_text import medium_error_text
 from editor_gui.plugins.project.object_linking import link_object_pairs, sending_first
 from editor_gui.plugins.project.operation_text import scope_label
@@ -2504,8 +2505,8 @@ class ProjectPlugin:
         a comparison on another one.
 
         On failure the outcome has no result but the message to show, and ``needs_password`` when
-        the other project needs a (different) password. Both projects are opened read-only on
-        engines of their own, so the open project is untouched."""
+        the other project needs a (different) password. The other project is read from
+        a copy and the open one on an engine of its own, so both stay as they are."""
         from xknxproject.exceptions import InvalidPasswordException
 
         from xknxeditor.proj import InvalidProjectPassword, ProjectPasswordRequired
@@ -2543,8 +2544,8 @@ class ProjectPlugin:
         current: tuple[Path | None, str | None],
     ) -> DiffResult:
         """Open a project file and compare the open project (its file ``current[0]``, opened
-        with ``current[1]``) with it (a .knxproj is converted first, the project of a backup .zip
-        read out). ``password`` opens a password-protected project or archive."""
+        with ``current[1]``) with it (a .xknx is copied first, a .knxproj converted, the project of
+        a backup .zip read out). ``password`` opens a password-protected project or archive."""
         from editor_gui.plugins.backups.store import extract_project
         from xknxeditor.proj import ProjectService as CoreProjectService
         from xknxeditor.proj import import_knxproj
@@ -2553,17 +2554,26 @@ class ProjectPlugin:
         if working is None:
             raise ValueError("no project is open")
         src = Path(path)
-        tmpdir: tempfile.TemporaryDirectory[str] | None = None
+
+        def check_canceled() -> None:
+            if job is not None and job.cancel_requested:
+                raise DiffCanceled
+
+        tmpdir = tempfile.TemporaryDirectory(prefix="xknx-diff-")
         try:
+            xknx_path = Path(tmpdir.name) / "other.xknx"
             if src.suffix.lower() == ".xknx":
-                xknx_path = src
+                # Named like the file, as messages about it name its path.
+                xknx_path = Path(tmpdir.name) / src.name
+                copy_to_read(
+                    src,
+                    xknx_path,
+                    network=self._api.project.is_on_network_drive(src),
+                    check=check_canceled,
+                )
             elif src.suffix.lower() == ".zip":
-                tmpdir = tempfile.TemporaryDirectory(prefix="xknx-diff-")
-                xknx_path = Path(tmpdir.name) / "other.xknx"
                 extract_project(src, xknx_path)
             else:
-                tmpdir = tempfile.TemporaryDirectory(prefix="xknx-diff-")
-                xknx_path = Path(tmpdir.name) / "other.xknx"
                 # The temporary conversion is protected like any project: with the archive's
                 # password, else (KNX Secure data in an unprotected archive) a throwaway one.
                 password = password or secrets.token_urlsafe(16)
@@ -2593,8 +2603,7 @@ class ProjectPlugin:
             finally:
                 svc.close(pid)
         finally:
-            if tmpdir is not None:
-                tmpdir.cleanup()
+            tmpdir.cleanup()
 
     def _resolve_on_ui(
         self, program_ref: str | None, application_ref: str | None

@@ -1806,3 +1806,8 @@ msgstr "Δεν ήταν δυνατή η αποθήκευση του έργου �
 
 msgid "Not saved as {path}: the project was closed, or another one was opened meanwhile."
 msgstr "Δεν αποθηκεύτηκε ως {path}: το έργο έκλεισε ή άνοιξε άλλο στο μεταξύ."
+
+
+
+msgid "Not exported to {path}: the project was closed, or another one was opened meanwhile."
+msgstr "Δεν έγινε εξαγωγή σε {path}: το έργο έκλεισε ή άνοιξε άλλο στο μεταξύ."

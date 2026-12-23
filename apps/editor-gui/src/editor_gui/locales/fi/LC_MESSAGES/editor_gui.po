@@ -1806,3 +1806,8 @@ msgstr "Projektia ei voitu tallentaa nimellä {path}: {error}. Se on edelleen au
 
 msgid "Not saved as {path}: the project was closed, or another one was opened meanwhile."
 msgstr "Ei tallennettu nimellä {path}: projekti suljettiin tai toinen avattiin sillä välin."
+
+
+
+msgid "Not exported to {path}: the project was closed, or another one was opened meanwhile."
+msgstr "Ei viety kohteeseen {path}: projekti suljettiin tai toinen avattiin sillä välin."

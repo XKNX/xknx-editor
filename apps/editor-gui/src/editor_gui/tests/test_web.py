@@ -1125,6 +1125,33 @@ def test_web_dialog_opens_inside_an_open_app_dialog(
     assert seen[-1] is False
 
 
+def test_web_dialog_goes_on_when_the_app_dialog_around_it_closes(
+    context: imgui.IO, hub: WebHub, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(app_dialog, "nested_content", hub.host.draw)
+    dialog = WebOpenFile(hub, "Open")
+    closing = False
+
+    def app_window() -> None:
+        if not closing:
+            imgui.open_popup("App Dialog")
+        if app_dialog.begin_dialog("App Dialog", width=400.0):
+            if closing:
+                imgui.close_current_popup()
+            app_dialog.end_dialog()
+        hub.host.draw()
+
+    for _ in range(3):
+        _frame(app_window)
+    closing = True
+    for _ in range(3):
+        _frame(app_window)
+    # The only popup, and one with a window: nothing invisible keeps others from opening.
+    (popup,) = imgui.get_current_context().open_popup_stack
+    assert popup.window is not None
+    assert hub.host.items == [dialog]
+
+
 def test_web_dialog_opens_on_its_own(context: imgui.IO, hub: WebHub) -> None:
     dialog = WebSaveFile(hub, "Save", "p.xknx", ["XKNX", "*.xknx"])
     shown: list[bool] = []

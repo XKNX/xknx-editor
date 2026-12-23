@@ -250,7 +250,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         differ, 0 = verified; null before Verify), verify_default_bytes and verify_runtime_bytes
         (bytes only reset to a default, and bytes the device manages itself, as
         connection_evaluate_device classifies them), applied (in the open project), error (why
-        adding it failed), details}."""
+        adding it failed, or why a search again did not replace it), details}."""
         return state()
 
     @tool("read", open_world=True)
@@ -412,7 +412,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         off them (an entry's recovered.complete is false) again, in what was read, with the
         search effort set (Search Again); needs no bus. A device this recovery already added to
         the open project is replaced by the new result, one undoable step; not when the project
-        was closed or opened again since, or another one opened. Waits up to ``timeout`` s;
+        was closed or opened again since, or another one opened, nor when the device was removed
+        or its address or product was changed (the entry's error says so and applied is false;
+        recover_add_to_project adds the result as a new device). Waits up to ``timeout`` s;
         returns the state as recover_status does."""
         recover = service()
 

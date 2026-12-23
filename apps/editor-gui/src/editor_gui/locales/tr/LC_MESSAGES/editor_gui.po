@@ -1788,3 +1788,8 @@ msgstr "Proje {path} olarak kaydedilemedi: {error}. Proje eski yerinde açık ka
 
 msgid "Not saved as {path}: the project was closed, or another one was opened meanwhile."
 msgstr "{path} olarak kaydedilmedi: bu arada proje kapatıldı veya başka bir proje açıldı."
+
+
+
+msgid "Not exported to {path}: the project was closed, or another one was opened meanwhile."
+msgstr "{path} konumuna aktarılmadı: bu arada proje kapatıldı veya başka bir proje açıldı."

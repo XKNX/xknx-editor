@@ -141,7 +141,7 @@ async def test_recover_snapshot_undo_reopen_export(
     )
     try:
         cursor = project.cursor
-        assert service._add_recovered(entry, {}), entry.error
+        assert service._add_recovered(entry), entry.error
         device = project.find_device_by_node_id(entry.device_id)
         payload = project.device_binary_data(device, "BLOB_PARA")
         assert reader.read(payload)

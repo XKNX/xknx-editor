@@ -12,6 +12,7 @@ from xknxeditor.download.image import (
     MemorySegment,
     ObjectMemorySegment,
 )
+from xknxeditor.download.preflight import memory_key
 from xknxeditor.download.procedure import LoadProcedureRunner
 from xknxeditor.download.programmer import DeviceProgrammer
 from xknxeditor.download.scope import DownloadScope
@@ -163,3 +164,25 @@ async def test_each_difference_read_again_is_compared_with_its_own_octet() -> No
     assert {
         key for key in report.device_written if _BASE <= key < _BASE + len(data)
     } == {_BASE + 20}
+
+
+async def test_a_relative_run_keeps_its_place_in_the_segment() -> None:
+    # The address is the device's own; the product knows the octet by object and offset.
+    data = bytes(range(1, 13))
+    device = _device(data)
+    device.memory[_BASE + 5] = 0x99
+
+    (segment,) = (await _runner(device, data).preflight()).segments
+
+    assert segment.memory_key(5) == _BASE + 5
+    assert segment.parameter_key(5) == memory_key(5, relative_object=4)
+
+
+def test_the_segments_of_two_objects_and_the_memory_have_keys_of_their_own() -> None:
+    keys = {
+        memory_key(5),
+        memory_key(5, user=True),
+        memory_key(5, filter_table=True),
+        *(memory_key(5, relative_object=index) for index in range(16)),
+    }
+    assert len(keys) == 19

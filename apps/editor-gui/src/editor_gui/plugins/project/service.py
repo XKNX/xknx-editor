@@ -1766,6 +1766,10 @@ class ProjectService(
         happens inside open/import."""
         return self._needs_mirror(path if path.suffix else path.with_suffix(".xknx"))
 
+    def is_on_network_drive(self, path: Path) -> bool:
+        """Whether ``path`` is on a network drive, as far as the system tells."""
+        return self._is_network_fs(path)
+
     def can_open(self, path: Path) -> bool:
         """Whether opening ``path`` can succeed — the home file exists, OR a local mirror exists for
         it (a mirrored project whose home was not yet written back, e.g. after a crash)."""
@@ -1787,6 +1791,15 @@ class ProjectService(
             "osxfuse",
             "macfuse",
             "ftp",
+            # Linux reports a FUSE mount as "fuse." and the name the program gives. "fuse" and
+            # "fuseblk" alone are left out, because local drives such as NTFS use them too.
+            "fuse.sshfs",
+            "fuse.rclone",
+            "fuse.glusterfs",
+            "fuse.curlftpfs",
+            "fuse.s3fs",
+            "fuse.gvfsd-fuse",  # shares opened in the file manager of GNOME
+            "fuse.kio-fuse",  # and of KDE
         }
     )
 
@@ -1870,6 +1883,7 @@ class ProjectService(
     @classmethod
     def _is_network_fs_linux(cls, target: Path) -> bool:
         # /proc/self/mountinfo: fstype is after " - "; mountpoint is field 5 (0-based 4).
+        # The kernel writes a space, tab, line feed and backslash in it as \040, \011, \012, \134.
         best_mp = ""
         best_type = ""
         s = str(target)
@@ -1879,7 +1893,9 @@ class ProjectService(
                 fields = left.split()
                 if len(fields) < 5 or not right:
                     continue
-                mp = fields[4]
+                mp = re.sub(
+                    r"\\([0-7]{3})", lambda code: chr(int(code[1], 8)), fields[4]
+                )
                 fstype = right.split(maxsplit=1)[0]
                 if (s == mp or s.startswith(mp.rstrip("/") + "/")) and len(mp) >= len(
                     best_mp

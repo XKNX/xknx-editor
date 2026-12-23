@@ -3,6 +3,7 @@ drops it while another one runs, and a dialog the task before asks for would be 
 
 from __future__ import annotations
 
+import collections
 import threading
 import time
 from types import SimpleNamespace
@@ -29,6 +30,7 @@ class _App:
         )
         self.app: Any = SimpleNamespace(
             _bg_thread=None,
+            _bg_followups=collections.deque(),
             _import_thread=None,
             _ui_executor=MainThreadExecutor(),
             _idle_frames=0,

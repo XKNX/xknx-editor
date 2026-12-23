@@ -916,8 +916,9 @@ class ConnectionPlugin:
         connection_type: ConnectionType | None = None,
         startup: bool = False,
     ) -> None:
-        """Manual IP connect over ``connection_type`` (UDP or TCP tunnelling); without one, the
-        saved tunnelling preference, else UDP. ``startup``: the connection made at startup."""
+        """Connect over ``connection_type`` (UDP or TCP tunnelling); without one, over the type
+        set, routing included. ``startup``: the connection made at startup, always a tunnel:
+        routing opens without any router there, so the search would not be repeated."""
         if not self._state.can_connect:
             return
         if self._busmonitor_blocks("connect"):
@@ -925,7 +926,9 @@ class ConnectionPlugin:
         self._chosen_connection(startup)
         if connection_type in _TUNNEL_TYPES:
             self._connection_type = connection_type
-        elif self._connection_type not in _TUNNEL_TYPES:
+        elif self._connection_type not in _TUNNEL_TYPES and (
+            startup or self._connection_type != ConnectionType.ROUTING
+        ):
             self._connection_type = ConnectionType.TUNNELING
         self._selected_gateway = None
         self._usb_target = None
