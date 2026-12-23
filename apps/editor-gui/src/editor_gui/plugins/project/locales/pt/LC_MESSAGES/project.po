@@ -5530,3 +5530,15 @@ msgstr "O dispositivo recusou a reposição: não suporta este tipo de reposiç�
 
 msgid "Not confirmed"
 msgstr "Não confirmado"
+
+msgid "The other version of the project is kept as {path}."
+msgstr "A outra versão do projeto foi mantida como {path}."
+
+msgid "{home} cannot be reached. The editor's local copy was opened instead."
+msgstr "Não é possível aceder a {home}. Em alternativa, foi aberta a cópia local do editor."
+
+msgid "The project could not be written to {home}: {error}\nYour changes are kept in the editor's local copy. To try again, open the project and close it."
+msgstr "Não foi possível escrever o projeto em {home}: {error}\nAs suas alterações são mantidas na cópia local do editor. Para tentar novamente, abra o projeto e feche-o."
+
+msgid "{home} was changed elsewhere while the project was open, so it was not overwritten. Your changes are kept in the editor's local copy. Open the project again to choose between the two versions."
+msgstr "{home} foi alterado noutro local enquanto o projeto estava aberto, por isso não foi substituído. As suas alterações são mantidas na cópia local do editor. Abra o projeto novamente para escolher entre as duas versões."

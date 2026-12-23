@@ -5547,3 +5547,15 @@ msgstr "Tækið hafnaði endurstillingunni: það styður ekki þessa gerð endu
 
 msgid "Not confirmed"
 msgstr "Ekki staðfest"
+
+msgid "The other version of the project is kept as {path}."
+msgstr "Hin útgáfan af verkefninu er geymd sem {path}."
+
+msgid "{home} cannot be reached. The editor's local copy was opened instead."
+msgstr "Ekki næst í {home}. Staðbundið afrit ritilsins var opnað í staðinn."
+
+msgid "The project could not be written to {home}: {error}\nYour changes are kept in the editor's local copy. To try again, open the project and close it."
+msgstr "Ekki tókst að skrifa verkefnið í {home}: {error}\nBreytingarnar þínar eru geymdar í staðbundnu afriti ritilsins. Opnaðu verkefnið og lokaðu því til að reyna aftur."
+
+msgid "{home} was changed elsewhere while the project was open, so it was not overwritten. Your changes are kept in the editor's local copy. Open the project again to choose between the two versions."
+msgstr "{home} var breytt annars staðar á meðan verkefnið var opið og var því ekki skrifað yfir. Breytingarnar þínar eru geymdar í staðbundnu afriti ritilsins. Opnaðu verkefnið aftur til að velja á milli útgáfanna tveggja."

@@ -5577,3 +5577,15 @@ msgstr "Устройство отклонило сброс: этот тип сб
 
 msgid "Not confirmed"
 msgstr "Не подтверждено"
+
+msgid "The other version of the project is kept as {path}."
+msgstr "Другая версия проекта сохранена как {path}."
+
+msgid "{home} cannot be reached. The editor's local copy was opened instead."
+msgstr "Нет доступа к {home}. Вместо этого открыта локальная копия редактора."
+
+msgid "The project could not be written to {home}: {error}\nYour changes are kept in the editor's local copy. To try again, open the project and close it."
+msgstr "Не удалось записать проект в {home}: {error}\nВаши изменения сохранены в локальной копии редактора. Чтобы повторить попытку, откройте проект и закройте его."
+
+msgid "{home} was changed elsewhere while the project was open, so it was not overwritten. Your changes are kept in the editor's local copy. Open the project again to choose between the two versions."
+msgstr "Файл {home} был изменён в другом месте, пока проект был открыт, поэтому он не перезаписан. Ваши изменения сохранены в локальной копии редактора. Откройте проект заново, чтобы выбрать одну из двух версий."

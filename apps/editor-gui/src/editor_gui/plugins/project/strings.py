@@ -56,6 +56,32 @@ class ProjectStrings:
         )
 
     @property
+    def LOCAL_COPY_KEPT(self) -> str:
+        return _("The other version of the project is kept as {path}.")
+
+    @property
+    def LOCAL_COPY_ONLY(self) -> str:
+        return _(
+            "{home} cannot be reached. The editor's local copy was opened instead."
+        )
+
+    @property
+    def LOCAL_COPY_NOT_WRITTEN(self) -> str:
+        return _(
+            "The project could not be written to {home}: {error}\n"
+            "Your changes are kept in the editor's local copy. To try again, open the project "
+            "and close it."
+        )
+
+    @property
+    def LOCAL_COPY_CONFLICT(self) -> str:
+        return _(
+            "{home} was changed elsewhere while the project was open, so it was not "
+            "overwritten. Your changes are kept in the editor's local copy. Open the project "
+            "again to choose between the two versions."
+        )
+
+    @property
     def MANUFACTURER_HELP_ARCHIVE_MISSING(self) -> str:
         return _(
             "The imported product archive is missing. Import the product again to open its help."

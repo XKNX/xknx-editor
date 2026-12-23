@@ -5524,3 +5524,15 @@ msgstr "Pajisja e refuzoi rivendosjen: nuk e mbështet këtë lloj rivendosjeje.
 
 msgid "Not confirmed"
 msgstr "E pakonfirmuar"
+
+msgid "The other version of the project is kept as {path}."
+msgstr "Versioni tjetër i projektit është ruajtur si {path}."
+
+msgid "{home} cannot be reached. The editor's local copy was opened instead."
+msgstr "{home} nuk mund të arrihet. Në vend të tij u hap kopja lokale e redaktuesit."
+
+msgid "The project could not be written to {home}: {error}\nYour changes are kept in the editor's local copy. To try again, open the project and close it."
+msgstr "Projekti nuk mund të shkruhej në {home}: {error}\nNdryshimet tuaja janë ruajtur në kopjen lokale të redaktuesit. Për të provuar përsëri, hapeni projektin dhe mbylleni."
+
+msgid "{home} was changed elsewhere while the project was open, so it was not overwritten. Your changes are kept in the editor's local copy. Open the project again to choose between the two versions."
+msgstr "{home} u ndryshua diku tjetër ndërsa projekti ishte i hapur, prandaj nuk u mbishkrua. Ndryshimet tuaja janë ruajtur në kopjen lokale të redaktuesit. Hapeni përsëri projektin për të zgjedhur mes dy versioneve."

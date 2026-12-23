@@ -1,8 +1,10 @@
-"""Map the browser's ``KeyboardEvent.code`` (the physical key) to Dear ImGui keys.
+"""Map the key codes the page sends (named as in ``KeyboardEvent.code``) to Dear ImGui keys.
 
 Typed text does not go through this table: the browser sends it as characters, so every keyboard
 layout (AltGr, dead keys, umlauts) types what it shows. The table only serves shortcuts and
-navigation keys, which ImGui expects by position like a native backend."""
+navigation keys. For a key with a Latin letter or punctuation mark on it the page sends the code
+of that character, as ImGui's GLFW backend does (see ``labelledCode`` in ``client.js``), for others
+the position."""
 
 from __future__ import annotations
 
@@ -79,7 +81,7 @@ def _build() -> dict[str, imgui.Key]:
 
 
 def imgui_key(code: str) -> imgui.Key | None:
-    """The ImGui key for a ``KeyboardEvent.code``, None when ImGui has none."""
+    """The ImGui key for a key code of the page, None when ImGui has none."""
     if not _KEYS:
         _KEYS.update(_build())
     return _KEYS.get(code)

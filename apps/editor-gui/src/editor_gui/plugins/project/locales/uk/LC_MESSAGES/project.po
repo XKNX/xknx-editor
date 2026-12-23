@@ -5577,3 +5577,15 @@ msgstr "Пристрій відхилив скидання: цей тип ски
 
 msgid "Not confirmed"
 msgstr "Не підтверджено"
+
+msgid "The other version of the project is kept as {path}."
+msgstr "Іншу версію проєкту збережено як {path}."
+
+msgid "{home} cannot be reached. The editor's local copy was opened instead."
+msgstr "Немає доступу до {home}. Натомість відкрито локальну копію редактора."
+
+msgid "The project could not be written to {home}: {error}\nYour changes are kept in the editor's local copy. To try again, open the project and close it."
+msgstr "Не вдалося записати проєкт у {home}: {error}\nВаші зміни збережено в локальній копії редактора. Щоб спробувати ще раз, відкрийте проєкт і закрийте його."
+
+msgid "{home} was changed elsewhere while the project was open, so it was not overwritten. Your changes are kept in the editor's local copy. Open the project again to choose between the two versions."
+msgstr "Файл {home} було змінено в іншому місці, поки проєкт був відкритий, тому його не перезаписано. Ваші зміни збережено в локальній копії редактора. Відкрийте проєкт знову, щоб вибрати одну з двох версій."

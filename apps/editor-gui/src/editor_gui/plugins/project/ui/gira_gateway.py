@@ -38,6 +38,7 @@ from editor_gui.gira_gateway import (
 from editor_gui.native_pages import NativeConfirmationRequired, confirmed_native_changes
 from editor_gui.plugins.project.strings import S
 from editor_gui.strings import S as AppStrings
+from editor_gui.strings import mac_keys
 from editor_gui.widgets.checkbox import checkbox
 from editor_gui.widgets.combo import combo
 from editor_gui.widgets.flow import button_width, same_line_if_fits
@@ -575,7 +576,9 @@ class GiraGatewayPanel:
                 ):
                     if io.key_ctrl and imgui.is_key_pressed(key):
                         action(command)
-                if imgui.is_key_pressed(imgui.Key.delete):
+                if imgui.is_key_pressed(imgui.Key.delete) or (
+                    mac_keys() and imgui.is_key_pressed(imgui.Key.backspace)
+                ):
                     action("delete")
                 if imgui.is_key_pressed(imgui.Key.f2):
                     action("rename")

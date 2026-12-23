@@ -5659,3 +5659,15 @@ msgstr "Das Gerät hat den Reset abgelehnt: Es unterstützt diesen Reset-Typ nic
 
 msgid "Not confirmed"
 msgstr "Nicht bestätigt"
+
+msgid "The other version of the project is kept as {path}."
+msgstr "Die andere Version des Projekts liegt jetzt unter {path}."
+
+msgid "{home} cannot be reached. The editor's local copy was opened instead."
+msgstr "{home} ist nicht erreichbar. Stattdessen wurde die lokale Kopie des Editors geöffnet."
+
+msgid "The project could not be written to {home}: {error}\nYour changes are kept in the editor's local copy. To try again, open the project and close it."
+msgstr "Das Projekt konnte nicht nach {home} geschrieben werden: {error}\nIhre Änderungen bleiben in der lokalen Kopie des Editors erhalten. Für einen neuen Versuch öffnen Sie das Projekt und schließen es wieder."
+
+msgid "{home} was changed elsewhere while the project was open, so it was not overwritten. Your changes are kept in the editor's local copy. Open the project again to choose between the two versions."
+msgstr "{home} wurde an anderer Stelle geändert, während das Projekt geöffnet war, und deshalb nicht überschrieben. Ihre Änderungen bleiben in der lokalen Kopie des Editors erhalten. Öffnen Sie das Projekt erneut, um zwischen den beiden Versionen zu wählen."

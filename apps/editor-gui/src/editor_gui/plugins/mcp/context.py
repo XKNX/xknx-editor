@@ -176,6 +176,21 @@ class McpContext:
         return self.run_on_ui(_guarded, timeout=timeout)
 
 
+def change_project(
+    ctx: McpContext, change: Callable[[], None], *, timeout: float
+) -> list[str]:
+    """Run ``change``, which opens or closes a project, and return the messages about local copies
+    of projects on a network drive it caused (the GUI shows them too)."""
+    project = ctx.api.project
+
+    def run() -> list[str]:
+        before = len(project.notices)
+        change()
+        return [text for _level, text in project.notices[before:]]
+
+    return ctx.run_locked(run, timeout=timeout)
+
+
 class ToolDecorator(Protocol):
     """``@tool(kind, open_world=...)``: see :func:`make_tool`."""
 

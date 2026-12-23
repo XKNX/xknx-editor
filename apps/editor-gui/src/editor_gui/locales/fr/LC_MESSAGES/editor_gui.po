@@ -43,6 +43,18 @@ msgstr "Cet emplacement se trouve sur un lecteur réseau :\n{home}\n\nLes fichi
 msgid "Use a Local Copy"
 msgstr "Utiliser une copie locale"
 
+msgid "Two Versions of the Project"
+msgstr "Deux versions du projet"
+
+msgid "{name} on the network drive and the editor's local copy of it are different, and each may have changes the other one lacks.\n\nNetwork file, last changed: {network}\nLocal copy, last changed: {local}\n\nChoose the version to go on with. The other one is kept as a separate file."
+msgstr "{name} sur le lecteur réseau et la copie locale de l'éditeur sont différents, et chacun peut contenir des modifications qui manquent à l'autre.\n\nFichier réseau, dernière modification : {network}\nCopie locale, dernière modification : {local}\n\nChoisissez la version avec laquelle continuer. L'autre est conservée dans un fichier séparé."
+
+msgid "Use Local Copy"
+msgstr "Utiliser la copie locale"
+
+msgid "Use Network File"
+msgstr "Utiliser le fichier réseau"
+
 msgid "Working on a local copy; written back to {home} when you close the project."
 msgstr "Travail sur une copie locale ; elle sera réécrite dans {home} à la fermeture du projet."
 
