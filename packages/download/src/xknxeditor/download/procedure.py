@@ -680,6 +680,10 @@ class LoadProcedureRunner:
         # failure that touched nothing from one that may have left the device
         # with partially rewritten or unloaded tables.
         self.state_mutated = False
+        # Set once the device has confirmed the new Tool Key, or uses it already; and once the
+        # key is on its way.
+        self.tool_key_loaded = False
+        self.tool_key_sent = False
         self._programmer = programmer
         self._manager = connection_manager
         self._max_apdu_length = (
@@ -3266,22 +3270,25 @@ class LoadProcedureRunner:
                 start_index=control.start_element,
                 verify=control.verify,
             )
-            return
-        await programmer.write_property(
-            await self._object_index(index),
-            control.prop_id,
-            data,
-            count=control.count,
-            start_index=control.start_element,
-            # The Tool Key is write-only: its response carries no elements (3/5/1 6.3.10).
-            verify=control.verify and not tool_key,
-        )
+        else:
+            await programmer.write_property(
+                await self._object_index(index),
+                control.prop_id,
+                data,
+                count=control.count,
+                start_index=control.start_element,
+                # The Tool Key is write-only: its response carries no elements (3/5/1 6.3.10).
+                verify=control.verify and not tool_key,
+            )
+        if tool_key:
+            self.tool_key_loaded = True
 
     async def _announce_tool_key(self, key: bytes) -> bool:
         """Prepare the secured connection for a Tool Key write; ``False`` when the device already
         uses ``key``, so there is nothing to write."""
         if getattr(self._manager, "active_key", None) == key:
             logger.info("download: %s already uses its Tool Key", self._target())
+            self.tool_key_loaded = True
             return False
         change = getattr(self._manager, "change_tool_key", None)
         if change is None:
@@ -3290,6 +3297,7 @@ class LoadProcedureRunner:
             )
         await self._initialize_sequence_number()
         change(key)
+        self.tool_key_sent = True
         logger.info("download: writing the Tool Key of %s", self._target())
         return True
 

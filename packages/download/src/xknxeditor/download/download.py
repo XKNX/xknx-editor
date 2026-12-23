@@ -1076,6 +1076,9 @@ async def download(
     used_memory_cap: int | None = None
     # Whether any attempt began to write: each one starts with a runner of its own.
     writes_begun = False
+    # Whether the device took the new Tool Key in any attempt, or it was at least sent.
+    key_loaded = False
+    key_sent = False
     canceled = False
     try:
         for attempt, memory_cap in enumerate(memory_caps):
@@ -1119,7 +1122,9 @@ async def download(
                 raise PartialDownloadError(
                     f"Downloading {address} failed after it had started writing the "
                     f"device, so it may be left in an inconsistent, partially loaded "
-                    f"state - re-download it to restore a working state. Cause: {exc}"
+                    f"state - re-download it to restore a working state. Cause: {exc}",
+                    tool_key_loaded=key_loaded or runner.tool_key_loaded,
+                    tool_key_sent=key_sent or runner.tool_key_sent,
                 ) from exc
             except IncompatibleMaskVersion:
                 # Found on the first connection, before anything was written.
@@ -1136,11 +1141,15 @@ async def download(
                     raise PartialDownloadError(
                         f"Downloading {address} failed after it had started writing the "
                         f"device, so it may be left in an inconsistent, partially loaded "
-                        f"state - re-download it to restore a working state. Cause: {exc}"
+                        f"state - re-download it to restore a working state. Cause: {exc}",
+                        tool_key_loaded=key_loaded or runner.tool_key_loaded,
+                        tool_key_sent=key_sent or runner.tool_key_sent,
                     ) from exc
                 raise
             finally:
                 writes_begun = writes_begun or runner.state_mutated
+                key_loaded = key_loaded or runner.tool_key_loaded
+                key_sent = key_sent or runner.tool_key_sent
                 # Ensure the connection is closed even if the procedure omits a trailing
                 # Disconnect or fails partway through.
                 await manager.close()
@@ -1151,7 +1160,9 @@ async def download(
             raise PartialDownloadError(
                 f"Downloading {address} was canceled after it had started writing the "
                 f"device, so it may be left in an inconsistent, partially loaded "
-                f"state - re-download it to restore a working state."
+                f"state - re-download it to restore a working state.",
+                tool_key_loaded=key_loaded,
+                tool_key_sent=key_sent,
             ) from exc
         # A reset that was sent can't be called back: an unload ends with what is known of it.
         if scope not in _UNLOAD_SCOPES or runner is None or not runner.reset_sent:

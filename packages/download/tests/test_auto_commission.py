@@ -70,6 +70,8 @@ async def _run(
         reset_unconfirmed = False
         reset_sent = False
         state_mutated = False
+        tool_key_loaded = False
+        tool_key_sent = False
 
         async def run(self, progress: Any = None, memory_progress: Any = None) -> None:
             trace.append("run")

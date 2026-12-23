@@ -1254,6 +1254,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 "pass without_plugin=true only if the user explicitly confirmed programming it anyway"
             )
         from editor_gui.plugins.connection.service import DeviceCertificateRequired
+        from xknxeditor.download.errors import PartialDownloadError
         from xknxeditor.proj import ProjectPasswordRequired
 
         try:
@@ -1312,12 +1313,33 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             raise _not_started("programming")
         # Headless (no queue): report this device's download progress, scoped to its address so a
         # request that starts right after this one hands over the bus cannot be reported here.
-        result = _await(
-            future,
-            timeout,
-            "programming",
-            _download_progress(service, mcp_ctx, address),
-        )
+        try:
+            result = _await(
+                future,
+                timeout,
+                "programming",
+                _download_progress(service, mcp_ctx, address),
+            )
+        except Exception:
+            error = (
+                future.exception() if future.done() and not future.cancelled() else None
+            )
+            if isinstance(error, PartialDownloadError):
+                key_loaded, key_sent = error.tool_key_loaded, error.tool_key_sent
+                # Why the download failed is what the client has to know.
+                with contextlib.suppress(ToolError):
+                    _for_target(
+                        target,
+                        lambda: ctx.api.project.record_interrupted_download(
+                            nid,
+                            resolved.value,
+                            medium_config=parts.medium_config,
+                            tool_key_loaded=key_loaded,
+                            tool_key_sent=key_sent,
+                        ),
+                        completed=True,
+                    )
+            raise
         serial = result if isinstance(result, bytes) else None
         mac = getattr(result, "mac_address", None)
 
