@@ -75,7 +75,6 @@ def test_the_failed_download_explains_a_product_no_market_offers(
     panel: Any = CatalogPanel.__new__(CatalogPanel)
     panel._online_lock = panel_module.threading.Lock()
     panel._online_downloading = {"no-market"}
-    panel._pending_add = None
     panel._download_error = None
     panel._download_not_offered = False
     panel._open_download_error = False

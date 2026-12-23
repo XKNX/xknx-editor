@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import threading
+from collections import deque
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING
@@ -313,6 +314,8 @@ class CatalogPanel:
         get_space: Callable[[], int | None] | None = None,
         set_space: Callable[[int | None], None] | None = None,
         get_session: GetSession = one_session,
+        can_add_now: Callable[[], bool] = lambda: True,
+        catalog_lock: threading.RLock | None = None,
     ) -> None:
         """``get_lines`` lists the lines (and sub-segments) a new device can go on, as (segment
         id, text); ``get_line`` is the one chosen (None: automatic), ``set_line`` chooses
@@ -321,7 +324,8 @@ class CatalogPanel:
         room (space id or None) right away (a product's "Add to"). ``find_local_product`` gives
         the local product an online one (by item id) was imported as, None while it is not in
         the local catalog. A product still downloading is only added in the ``get_session`` it
-        was chosen in."""
+        was chosen in. Once downloaded, it waits while ``can_add_now`` says that adding would be
+        dropped, and while another thread holds ``catalog_lock``: the catalog looks empty then."""
         self._get_session = get_session
         self._get_lines = get_lines
         self._on_add_to_line = on_add_to_line
@@ -398,12 +402,14 @@ class CatalogPanel:
         self._flat_total = 0
         # An online product is added as the local product it was imported as
         # (``find_local_product``), downloaded first when it is not in the local catalog yet. The
-        # one to add once its download is done: (item id, line or None for the one chosen, project
-        # session it was chosen in), set from the download worker thread under _online_lock and
-        # added on the GUI thread.
+        # ones downloaded and still to add, oldest first: (item id, line or None for the one
+        # chosen, the project session it was chosen in), set from the download worker threads
+        # under _online_lock, added on the GUI thread.
         self._find_local_product = find_local_product
         self._can_add_to_project = can_add_to_project
-        self._pending_add: tuple[str, int | None, int] | None = None
+        self._can_add_now = can_add_now
+        self._catalog_lock = catalog_lock or threading.RLock()
+        self._pending_adds: deque[tuple[str, int | None, int]] = deque()
         # A failed online download: its error text (set by the worker under _online_lock), shown
         # in a modal window on the GUI thread instead of failing silently.
         self._download_error: str | None = None
@@ -1168,28 +1174,34 @@ class CatalogPanel:
                 self._online_downloading.discard(item_id)
                 # Added on the GUI thread (_add_downloaded), only after a successful import.
                 if ok and add is not None:
-                    self._pending_add = add
+                    self._pending_adds.append(add)
                 if err is not None:
                     self._download_error = err
                     self._download_not_offered = not_offered
                     self._open_download_error = True
 
     def _add_downloaded(self) -> None:
-        """Add the online product whose download (to add it) just finished."""
-        with self._online_lock:
-            pending, self._pending_add = self._pending_add, None
-        if pending is None:
+        """Add the online product downloaded first (to add it). One per frame: adding it is a
+        task of its own, which the next one has to wait for."""
+        if not self._pending_adds or not self._can_add_now():
             return
-        item_id, segment, session = pending
-        if session != self._get_session():
-            # It is in the local catalog now, but its line is another one in this project.
-            self._tell_refused(S.CATALOG_ADD_OTHER_PROJECT)
+        # Not waited for on the GUI thread: the next frame tries again.
+        if not self._catalog_lock.acquire(blocking=False):
             return
-        local = (
-            self._find_local_product(item_id)
-            if self._find_local_product is not None
-            else None
-        )
+        try:
+            with self._online_lock:
+                item_id, segment, session = self._pending_adds.popleft()
+            if session != self._get_session():
+                # It is in the local catalog now, but its line is another one in this project.
+                self._tell_refused(S.CATALOG_ADD_OTHER_PROJECT)
+                return
+            local = (
+                self._find_local_product(item_id)
+                if self._find_local_product is not None
+                else None
+            )
+        finally:
+            self._catalog_lock.release()
         if local is None:
             self._tell_refused(S.CATALOG_ADD_NO_APP)
             return

@@ -1010,6 +1010,8 @@ class KnxGuiApp:
         # A file opened from the Finder while the app runs, and the frames it still waits.
         self._finder_file: str | None = None
         self._finder_file_waits = 0
+        # Frames in a row without a task or a dialog (see _can_run_bg).
+        self._idle_frames = 0
         # --no-connect: this start connects to no KNX interface, whatever the setting says.
         self.no_connect = False
         # Keeps the computer awake while bus operations run or wait (set every frame).
@@ -1087,6 +1089,7 @@ class KnxGuiApp:
             warn=self._warn_toast,
             main_thread=self._ui_executor,
             run_background=self._run_bg,
+            can_run_background=self._can_run_bg,
             request_project_password=self._ask_project_password,
             request_vd_password=self._ask_vd_password,
         )
@@ -3214,6 +3217,25 @@ class KnxGuiApp:
             "background task dispatched", task=text, thread=self._bg_thread.name
         )
 
+    def _can_run_bg(self) -> bool:
+        """Whether _run_bg would run a task now, and no question of the task before is left. Such a
+        question comes over the UI thread's queue and is a popup only at the end of the next frame,
+        so two frames without a task or a popup are needed."""
+        return (
+            self._bg_thread is None
+            and self._import_thread is None
+            and not self._ui_executor.pending
+            and self._idle_frames >= 2
+        )
+
+    def _count_idle_frames(self) -> None:
+        busy = (
+            self._bg_thread is not None
+            or self._import_thread is not None
+            or _any_popup_open()
+        )
+        self._idle_frames = 0 if busy else self._idle_frames + 1
+
     def _poll_bg(self) -> None:
         if self._bg_thread is not None and not self._bg_thread.is_alive():
             self._log.debug(
@@ -5057,6 +5079,7 @@ class KnxGuiApp:
         self._render_menus()
         self._poll_background()
         self._poll_dialogs()
+        self._count_idle_frames()
         self._handle_shortcuts()
 
     def _poll_background(self) -> None:

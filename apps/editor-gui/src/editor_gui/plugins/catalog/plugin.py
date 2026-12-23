@@ -46,6 +46,10 @@ class CatalogPlugin:
             online_filters=api.catalog.online_filters,
             find_local_product=self._local_product_of,
             can_add_to_project=lambda: api.project.is_open,
+            can_add_now=lambda: (
+                api.can_run_background is None or api.can_run_background()
+            ),
+            catalog_lock=api.catalog.io_lock,
             plan_delete_product=self._plan_delete_product,
             delete_product=self._delete_product,
             export_product=self._export_product,
@@ -160,6 +164,10 @@ class CatalogPlugin:
             add(None)
             return
         app = self._api.catalog.get_application(product.application_id)
+        if app is None:
+            # Also None while another thread holds the catalog: asked again once it is free.
+            with self._api.catalog.io_lock:
+                app = self._api.catalog.get_application(product.application_id)
         if app is None:
             self._log.warning(
                 "application not found", application_id=product.application_id
