@@ -1014,15 +1014,16 @@ class SecurityMixin(Declared):
         info = self.get_device_info(node_id)
         return serial_from_project(info.serial_number) if info is not None else None
 
-    def remove_device_certificate(self, serial_number: bytes) -> None:
-        """Remove a device certificate from the project (one undo step)."""
+    def remove_device_certificate(self, serial_number: bytes) -> bool:
+        """Remove a certificate in one undo step. Return False if the edit was refused."""
         if self._pid is None:
-            return
+            return False
         if self._refuse_edit(self._certificate_conflict(serial_number)):
-            return
+            return False
         with self._io_lock:
             self._svc.remove_device_certificate(self._pid, serial_number)
         self._bump(structural=False)
+        return True
 
     def security_proxy_coupler(self, device: Device) -> bool:
         """Whether the device is a coupler with the security extensions (its hardware program's
