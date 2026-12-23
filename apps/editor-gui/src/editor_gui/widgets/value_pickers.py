@@ -1,8 +1,8 @@
 """Colour and date parameter fields with a picker popup.
 
 A colour is stored as ``#RRGGBB``, a date as ``YYYY-MM-DD``. A date is shown in a date pattern
-(``yyyy``/``yy`` year, ``MMMM`` month name, ``MM``/``M`` month, ``dd``/``d`` day, quoted
-literals), without the year in a day-and-month pattern.
+(``yyyy``/``yy`` year, ``MMMM`` month name, ``MMM`` abbreviated month name,
+``MM``/``M`` month, ``dd``/``d`` day, quoted literals), without the year in a day-and-month pattern.
 """
 
 from __future__ import annotations

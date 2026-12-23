@@ -91,15 +91,17 @@ def test_parse_date(
 @pytest.fixture
 def field() -> Iterator[None]:
     ctx = imgui.create_context()
-    io = imgui.get_io()
-    io.display_size = imgui.ImVec2(800, 600)
-    io.backend_flags |= imgui.BackendFlags_.renderer_has_textures
-    imgui.new_frame()
-    imgui.begin("Parameters")
-    yield
-    imgui.end()
-    imgui.end_frame()
-    imgui.destroy_context(ctx)
+    try:
+        io = imgui.get_io()
+        io.display_size = imgui.ImVec2(800, 600)
+        io.backend_flags |= imgui.BackendFlags_.renderer_has_textures
+        imgui.new_frame()
+        imgui.begin("Parameters")
+        yield
+        imgui.end()
+        imgui.end_frame()
+    finally:
+        imgui.destroy_context(ctx)
 
 
 @pytest.mark.usefixtures("field")
@@ -118,6 +120,27 @@ def test_enter_displayed_month_abbreviation() -> None:
     regional = RegionalFormat(short_date="d MMM yyyy")
     shown = format_date("2026-12-24", True, regional)
     assert parse_date(shown, True, "2026-01-01", regional) == "2026-12-24"
+
+
+@pytest.mark.usefixtures("field")
+@pytest.mark.parametrize(
+    ("date", "direction", "expected"),
+    [
+        ("0001-01-01", imgui.Dir.left, "0001-01-15"),
+        ("9999-12-01", imgui.Dir.right, "9999-12-15"),
+    ],
+)
+def test_calendar_stays_in_range(
+    monkeypatch: pytest.MonkeyPatch, date: str, direction: imgui.Dir, expected: str
+) -> None:
+    monkeypatch.setattr(imgui, "button", lambda *_: True)
+    monkeypatch.setattr(imgui, "arrow_button", lambda _, arrow: arrow == direction)
+    monkeypatch.setattr(
+        imgui, "selectable", lambda label, *_: (label.startswith("15"), False)
+    )
+    changes: list[str] = []
+    render_date_param("date", date, True, changes.append, False)
+    assert changes == [expected]
 
 
 @pytest.mark.usefixtures("field")
