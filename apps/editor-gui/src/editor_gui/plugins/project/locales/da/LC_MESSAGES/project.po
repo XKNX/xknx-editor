@@ -1275,6 +1275,18 @@ msgstr "Automatisk"
 msgid "A secured group address can only be linked to devices that are commissioned securely."
 msgstr "En sikret gruppeadresse kan kun sammenkædes med enheder, der idriftsættes sikkert."
 
+msgid "These secured group addresses will be removed from the device's tunnels:"
+msgstr "Disse sikrede gruppeadresser fjernes fra enhedens tunneler:"
+
+msgid "Deactivate Secure Tunneling"
+msgstr "Deaktiver sikker tunneling"
+
+msgid "Deactivate secure tunneling of {target}"
+msgstr "Deaktiver sikker tunneling for {target}"
+
+msgid "A secured group address can only be assigned to a secured tunnel of a device that is commissioned securely."
+msgstr "En sikret gruppeadresse kan kun tildeles en sikret tunnel i en enhed, der idriftsættes sikkert."
+
 msgid "Not every device linked to this group address is commissioned securely, so it cannot be secured."
 msgstr "Ikke alle enheder, der er sammenkædet med denne gruppeadresse, idriftsættes sikkert, så den kan ikke sikres."
 
@@ -2035,6 +2047,9 @@ msgstr "Angiv sendende gruppeadresse"
 
 msgid "Set sending group address of {target} to {address}"
 msgstr "Angiv sendende gruppeadresse for {target} til {address}"
+
+msgid "Change group addresses of the tunnels of {target}"
+msgstr "Skift gruppeadresser for tunnelerne i {target}"
 
 msgid "The device's plug-in configuration decides on which address this object sends. Change it there, in Plugin Config."
 msgstr "Enhedens pluginkonfiguration bestemmer, hvilken adresse dette objekt sender på. Ændr det der, under Pluginkonfiguration."
@@ -3049,6 +3064,12 @@ msgstr "Krypteret"
 
 msgid "The device did not respond ({detail})."
 msgstr "Enheden svarede ikke ({detail})."
+
+msgid "The device at {address} refused the connection. Another program may be connected to it. Try again in a moment."
+msgstr "Enheden på adressen {address} afviste forbindelsen. Et andet program er muligvis forbundet til den. Prøv igen om lidt."
+
+msgid "A device already uses the address {address}, but it cannot be programmed ({detail}). Check which device it is."
+msgstr "En enhed bruger allerede adressen {address}, men den kan ikke programmeres ({detail}). Kontrollér, hvilken enhed det er."
 
 msgid "Check that the device is powered and can be reached from this interface (line, coupler)."
 msgstr "Kontrollér, at enheden har strøm og kan nås fra dette interface (linje, kobler)."
@@ -5649,6 +5670,9 @@ msgstr "Projektfilen {path} er skrivebeskyttet, så ændringer kan ikke gemmes. 
 
 msgid "The reset was sent, but the device did not confirm it. Some devices ignore this command, others restart without confirming it, so check the device."
 msgstr "Nulstillingen blev sendt, men enheden bekræftede den ikke. Nogle enheder ignorerer denne kommando, andre genstarter uden at bekræfte den, så kontrollér enheden."
+
+msgid "The restart was sent, but the device did not confirm it. Some devices ignore this command, others restart without confirming it, so check the device. If it did not restart, use “{button}”."
+msgstr "Genstarten blev sendt, men enheden bekræftede den ikke. Nogle enheder ignorerer denne kommando, andre genstarter uden at bekræfte den, så kontrollér enheden. Hvis enheden ikke genstartede, så brug “{button}”."
 
 msgid "The device refused the reset (error code {code})."
 msgstr "Enheden afviste nulstillingen (fejlkode {code})."

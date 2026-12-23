@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import time
 from collections.abc import Callable
 from unittest.mock import AsyncMock
 
@@ -134,6 +135,23 @@ async def test_exhausted_ack_retries_close_without_advancing(use_request: bool) 
     assert peer.sequences == [0, 0, 0, 0]
     assert isinstance(peer.sent[-1].tpci, tpci.TDisconnect)
     await _assert_closed(peer, connection)
+
+
+async def test_a_disconnect_in_the_moment_the_wait_ends_is_no_timeout() -> None:
+    """A device that refuses the connection is there: a timeout would mean its address is free."""
+    peer = _Peer()
+    connection = await peer.connect()
+
+    def respond(_telegram: Telegram) -> None:
+        loop = asyncio.get_running_loop()
+        # Both are due once the event loop goes on: the disconnect, then the end of the wait.
+        loop.call_later(0.001, peer.receive, tpci.TDisconnect())
+        loop.call_soon(time.sleep, 0.02)
+
+    peer.on_data = respond
+    with pytest.raises(ManagementConnectionRefused):
+        await connection.request(_WRITE)
+    assert peer.sequences == [0]
 
 
 async def test_wrong_ack_sequence_alone_is_no_acknowledgement() -> None:

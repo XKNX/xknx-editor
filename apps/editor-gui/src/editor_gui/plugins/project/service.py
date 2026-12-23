@@ -111,6 +111,9 @@ from editor_gui.plugins.project.service_mixins.group_links import (
     Assignment as Assignment,
 )
 from editor_gui.plugins.project.service_mixins.group_links import (
+    BusInterfaceInfo as BusInterfaceInfo,
+)
+from editor_gui.plugins.project.service_mixins.group_links import (
     CouplerFilterTable as CouplerFilterTable,
 )
 from editor_gui.plugins.project.service_mixins.group_links import (
@@ -233,6 +236,7 @@ from xknxeditor.proj.core.addressing import (
     RangeNames,
     format_ga,
     parse_ga,
+    parse_ia,
 )
 from xknxeditor.proj.core.dpt import normalize_datapoint_type
 from xknxeditor.proj.core.event_store import StepRefused
@@ -618,6 +622,8 @@ _NOT_IN_DEVICES_EVENTS = _DEVICES_KEPT_EVENTS - {
     "SetDeviceName",
     "SetDeviceDescription",
 } | {
+    "SetBusInterfaceGroupAddresses",
+    "SetSecureTunnelling",
     "SetDeviceAdditionalAddresses",
     "SetDeviceCommissioning",
     "SetDeviceIpConfig",
@@ -644,6 +650,14 @@ def _single_events(
         return
     for sub in data.get("events", []):
         yield from _single_events(str(sub.get("type", "")), sub.get("data", {}))
+
+
+def _changes_application(event_type: str, data: dict[str, Any]) -> bool:
+    """Whether an event gives a device another application program."""
+    return any(
+        kind == "ChangeDeviceApplication"
+        for kind, _event in _single_events(event_type, data)
+    )
 
 
 def _parameter_devices(event_type: str, data: dict[str, Any]) -> set[int]:
@@ -843,6 +857,12 @@ _HISTORY_LABELS: dict[str, Callable[[dict[str, Any]], str]] = {
     "MoveDevice": _move_device_label,
     "SetDeviceAdditionalAddresses": lambda d: str(
         d.get("label") or S.HISTORY_ADDITIONAL_ADDRESSES
+    ),
+    "SetBusInterfaceGroupAddresses": lambda d: S.HISTORY_EV_TUNNEL_GAS_OF.format(
+        target=d.get("target", "")
+    ),
+    "SetSecureTunnelling": lambda d: S.HISTORY_EV_SECURE_TUNNELLING_OFF_OF.format(
+        target=d.get("target", "")
     ),
     "SetComObjectFlag": _flag_label,
     "SetComObjectDatapointType": _dpt_label,
@@ -1121,7 +1141,8 @@ class DeviceConfigClipboard:
     ids of the project copied from: they are only linked in its ``session``
     (:attr:`ProjectService.download_generation`). ``objects`` are the flags of the group
     objects, matched like the links: their texts, priority and datapoint type are the target's
-    own."""
+    own. Of a Carel gateway ``params`` are all of the configuration, and ``carel_types`` the
+    datapoint types of its objects, which belong to its datapoints."""
 
     app_id: str
     source_label: str
@@ -1131,6 +1152,7 @@ class DeviceConfigClipboard:
     addin_data: tuple[tuple[str, str, bytes, str], ...] = ()
     objects: tuple[ObjectSettings, ...] = ()
     plugin_data: PluginData = field(default_factory=PluginData)
+    carel_types: tuple[ObjectSettings, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -2134,7 +2156,8 @@ class ProjectService(
         building_name: str | None = None,
     ) -> None:
         """Create a new project at ``path`` and open it; without ``name`` it is called "New
-        project" in the UI language."""
+        project" in the UI language, without ``building_name`` its building is named after the
+        file."""
         name = name or S.PROJECT_DEFAULT_NAME
         if not path.suffix:
             path = path.with_suffix(".xknx")
@@ -2150,7 +2173,8 @@ class ProjectService(
                 working,
                 name=name,
                 group_address_style=group_address_style,
-                building_name=building_name,
+                # Not left to create(), which would take the name of the local copy.
+                building_name=path.stem if building_name is None else building_name,
             )
             self._generation += 1
             self._download_generation = self._generation
@@ -2335,6 +2359,7 @@ class ProjectService(
                         ("warning", S.LOCAL_COPY_ONLY.format(home=path))
                     )
                 self._import_product_data()
+                self._repair_bus_interfaces()
                 self._sync_product_data()
                 self._note_loaded_filter_tables()
                 self._log.info(
@@ -2680,17 +2705,23 @@ class ProjectService(
     def replace_with(self, source: Path, password: str | None) -> None:
         """Replace the open project by the project file ``source`` (a restored backup) at the
         same location, and open it: with ``password`` when it is protected (raises
-        ``ProjectPasswordRequired``/``InvalidProjectPassword`` before anything changes)."""
+        ``ProjectPasswordRequired``/``InvalidProjectPassword`` before anything changes). When
+        ``source`` cannot be written there, the project as it was is opened again."""
         if self._pid is None or self._path is None or self._working_path is None:
             raise ValueError("no project is open")
         check_project_password(source, password)
         home, working = self._path, self._working_path
+        password_before = self.project_password
         with self._io_lock:
             self._teardown_current(write_back=False)
-            if working == home:
-                self._copy_atomic(source, working)
-            else:
-                self._local_copy(home, working).replace(source)
+            try:
+                if working == home:
+                    self._copy_atomic(source, working)
+                else:
+                    self._local_copy(home, working).replace(source)
+            except OSError:
+                self.open(home, password_before, placed=True)
+                raise
             self.open(home, password, placed=True)
         self._log.info("project replaced", path=str(home), source=str(source))
 
@@ -4656,7 +4687,8 @@ class ProjectService(
         is told what they do not get; without ``link_plugin_groups`` the caller links the copy and
         calls :meth:`copy_plugin_groups` itself) are carried over when ``include_params`` (default), the
         settings of the group
-        objects (flags, priority, datapoint type, texts) when ``include_objects`` (default), and
+        objects (flags, priority, datapoint type, texts) when ``include_objects`` (default; the
+        flags and datapoint types of a Carel gateway come with its parameters), and
         group-address links when ``include_links``. They go to
         the segment ``segment_id`` (see :meth:`_segment_or_main`), else where
         :meth:`_segment_for_copy` says, with the device number ``address``, else the next free
@@ -4687,6 +4719,7 @@ class ProjectService(
         early_flags = (
             self._svc.com_object_flags_set(self._pid) if include_objects else {}
         )
+        carel_objects = self.carel_object_settings(source) if source is not None else ()
         plugin_data = self.plugin_data(node_id) if include_params else PluginData()
         secure = self._svc.secure_commissioning(self._pid, node_id)
         label = row.name or row.product_name or app.name or ""
@@ -4735,6 +4768,8 @@ class ProjectService(
             self._bump()
             if include_objects and not include_params:
                 self.apply_object_settings(new_id, settings, reset=False)
+            if include_params and not include_objects:
+                self.apply_carel_objects(new_id, carel_objects)
             new_dev = self.find_device_by_node_id(new_id) if source_links else None
             if new_dev is not None:
                 self._apply_links(new_dev, source_links, replace_matching=False)
@@ -4822,11 +4857,13 @@ class ProjectService(
         if not app_id:
             return None
         row = next((r for r in self._svc.devices(self._pid) if r.id == node_id), None)
-        params = [(p.ref_id, p.value) for p in row.parameters] if row else []
+        params = {p.ref_id: p.value for p in row.parameters} if row else {}
+        if self.is_carel(device):
+            params |= self.carel_values(device)
         return DeviceConfigClipboard(
             app_id=app_id,
             source_label=device.name or getattr(device.app, "name", "") or "",
-            params=params,
+            params=list(params.items()),
             links=self._capture_links(device),
             session=self.download_generation,
             addin_data=tuple(
@@ -4836,6 +4873,9 @@ class ProjectService(
             else (),
             objects=tuple(s.flags_only() for s in self.object_settings(device)),
             plugin_data=self.plugin_data(node_id),
+            carel_types=tuple(
+                replace(s, flags={}) for s in self.carel_object_settings(device)
+            ),
         )
 
     def paste_device_config(
@@ -4868,6 +4908,8 @@ class ProjectService(
         pid = self._pid
         kept: list[ObjectSettings] = []
         own = self.own_object_settings(device) if include_params else None
+        carel = include_params and self.is_carel(device)
+        carel_objects = self.object_settings(device) if carel else []
 
         def paste() -> tuple[bool, int, int]:
             # All or nothing when a device being programmed can end it in the middle.
@@ -4877,6 +4919,9 @@ class ProjectService(
                 params_changed = (
                     self._apply_params(node_id, clip.params) if include_params else 0
                 )
+                if carel:
+                    self.keep_resized_objects(node_id, carel_objects)
+                    self.apply_carel_objects(node_id, clip.carel_types)
                 plugin_copied = include_params and self.copy_plugin_data(
                     node_id, clip.plugin_data, on_lost, links=include_links
                 )
@@ -5033,7 +5078,9 @@ class ProjectService(
 
     def _apply_params(self, node_id: int, params: list[tuple[str, str]]) -> int:
         """Transfer (ref_id, value) overrides to a single device: calculations run, validations do
-        not, and values the device rejects are skipped. Returns the number of values changed."""
+        not, and values the device rejects are skipped. A Carel gateway, which shows the
+        parameters of at most one datapoint, gets them as they are. Returns the number of values
+        changed."""
         device = self.find_device_by_node_id(node_id)
         if device is None:
             return 0
@@ -5042,7 +5089,12 @@ class ProjectService(
             for ref, value in params
             if device.get_param_value(ref) != value
         ]
-        changes = self.edit_params(device, edits, mode="transfer", skip_invalid=True)
+        changes = self.edit_params(
+            device,
+            edits,
+            mode="raw" if self.is_carel(device) else "transfer",
+            skip_invalid=True,
+        )
         return sum(1 for ref, _ in edits if ref in changes)
 
     def set_device_individual_address(
@@ -5070,7 +5122,9 @@ class ProjectService(
             new_address,
             couplers=self._line_couplers(),
         )
-        if self._step_blocked(step):
+        if self._step_blocked(step) or (
+            not self._only_renumbers(node_id, new_address) and self._place_full(step)
+        ):
             return False
         try:
             step()
@@ -5086,6 +5140,28 @@ class ProjectService(
             return False
         self._bump()
         return True
+
+    def _only_renumbers(self, node_id: int, address: str) -> bool:
+        """Whether ``address`` gives the device only another device number on its line, which makes
+        no security table larger. Not from or to 0, the number of the coupler that feeds a line,
+        and not away from an address another device has too (an imported project can have that):
+        the tables hold such an address only once."""
+        try:
+            area, line, number = parse_ia(address)
+            old = self._svc.device_placement(cast(str, self._pid), node_id).address
+        except (KeyError, ValueError):
+            return False
+        place = f"{area}.{line}"
+        if not (old and number) or self.device_lines().get(node_id) != place:
+            return False
+        devices: list[Device | UnloadedDevice] = [
+            *self.devices,
+            *self.unloaded_devices,
+        ]
+        return not any(
+            device.individual_address == f"{place}.{old}" and device.node_id != node_id
+            for device in devices
+        )
 
     def _address_refusal(self, address: str, error: Exception) -> str:
         """The message for an individual address the project did not accept."""
@@ -5631,8 +5707,8 @@ class ProjectService(
         (a key is generated, so the project needs a password), ``"Off"`` does not, and ``"Auto"``
         secures it while every linked device is commissioned securely (see the core
         ``ga_security``). Raises ``GroupAddressSecurityError`` for ``"On"`` while a linked device
-        is not commissioned securely, or for ``"Off"`` while a linked group object requires
-        security."""
+        is not commissioned securely or the group address is assigned to a tunnel that is not
+        secured, or for ``"Off"`` while a linked group object requires security."""
         from xknxeditor.proj import GroupAddressSecurityError
 
         if self._pid is None or self._address_blocked(ga_id):
@@ -5652,14 +5728,15 @@ class ProjectService(
             )
             if self._step_blocked(step) or self._tables_full(step):
                 return
-            step()
+            self._make_secured(step)
         self._bump(structural=False)
 
     def set_group_range_security(self, range_id: int, mode: str) -> None:
         """Set a main or middle group's Security mode (``"Auto"``/``"On"``/``"Off"``): ``"On"`` and
         ``"Off"`` force it on every group address below it. Raises
         ``GroupAddressSecurityError`` for ``"On"`` while a device linked below it is not
-        commissioned securely, or for ``"Off"`` while a group object linked below it requires
+        commissioned securely or a group address below it is assigned to a tunnel that is not
+        secured, or for ``"Off"`` while a group object linked below it requires
         security; ``ProjectPasswordRequired`` when it secures an address without a key."""
         if self._range_blocked(range_id):
             return
@@ -5684,7 +5761,7 @@ class ProjectService(
             )
             if self._step_blocked(step) or self._tables_full(step):
                 return
-            step()
+            self._make_secured(step)
         self._bump(structural=False)
 
     def set_group_address_central(self, ga_id: int, central: bool) -> None:
@@ -5743,7 +5820,9 @@ class ProjectService(
                 self.set_group_range_security(element_id, mode)
         except ProjectPasswordRequired:
             return S.SECURE_DOWNLOAD_PASSWORD_REQUIRED
-        except GroupAddressSecurityError:
+        except GroupAddressSecurityError as exc:
+            if exc.bus_interface:
+                return str(exc)
             if mode != "On":
                 return S.GA_SECURE_REQUIRED
             return (
@@ -5863,6 +5942,8 @@ class ProjectService(
         except GroupAddressSecurityError as exc:
             if exc.mode != "On":
                 raise ValueError(S.GA_SECURE_REQUIRED) from exc
+            if exc.bus_interface:
+                raise ValueError(self._new_place_refused(exc)) from exc
             raise ValueError(
                 S.GROUP_SECURE_ON_REFUSED if exc.by_group else S.GA_SECURE_ON_REFUSED
             ) from exc
@@ -6651,7 +6732,7 @@ class ProjectService(
             address,
             couplers=self._line_couplers(),
         )
-        if self._step_blocked(step):
+        if self._step_blocked(step) or self._place_full(step):
             return None
         try:
             step()
@@ -6871,6 +6952,8 @@ class ProjectService(
         result = self._svc.undo(self._pid)
         if result:
             self._read_code_page()
+            if peek is not None and _changes_application(*peek):
+                self._repair_bus_interfaces()
             self._refresh_after_history(peek, undo=True)
         return result
 
@@ -6888,6 +6971,8 @@ class ProjectService(
         result = self._svc.redo(self._pid)
         if result:
             self._read_code_page()
+            if peek is not None and _changes_application(*peek):
+                self._repair_bus_interfaces()
             self._refresh_after_history(peek, undo=False)
         return result
 
@@ -7224,11 +7309,16 @@ class ProjectService(
         before stays moved), or None."""
         if self._pid is None:
             return None
-        with self.one_undo_step():
-            for ident in ids:
-                reason = self._move_to(kind, ident, target)
-                if reason:
-                    return reason
+        # What is refused is a reason here too, not told on its own.
+        token = raise_on_refusal.set(True)
+        try:
+            with self.one_undo_step():
+                for ident in ids:
+                    reason = self._move_to(kind, ident, target)
+                    if reason:
+                        return reason
+        finally:
+            raise_on_refusal.reset(token)
         return None
 
     def _move_to(self, kind: PasteKind, ident: int, target: PasteTarget) -> str | None:
@@ -7381,15 +7471,19 @@ class ProjectService(
         self._store_calculated()
         low, high = sorted((self._svc.cursor(self._pid), event_id))
         calculated: set[int] = set()
+        application = False
         for entry in self._svc.history(self._pid):
             if low < entry.id <= high:
                 if self._history_blocked(entry.event_type, entry.data):
                     return
                 calculated |= _parameter_devices(entry.event_type, entry.data)
+                application |= _changes_application(entry.event_type, entry.data)
         pid = self._pid
         if self._step_blocked(lambda: self._svc.jump_to(pid, event_id)):
             return
         self._svc.jump_to(self._pid, event_id)
+        if application:
+            self._repair_bus_interfaces()
         self._forget_rejected_inputs(calculated)
         self._read_code_page()
         self._bump()

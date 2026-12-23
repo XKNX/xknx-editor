@@ -1593,6 +1593,18 @@ msgstr "Dezactivată"
 msgid "A secured group address can only be linked to devices that are commissioned securely."
 msgstr "O adresă de grup securizată poate fi legată numai de dispozitive puse în funcțiune securizat."
 
+msgid "These secured group addresses will be removed from the device's tunnels:"
+msgstr "Aceste adrese de grup securizate vor fi eliminate din tunelurile dispozitivului:"
+
+msgid "Deactivate Secure Tunneling"
+msgstr "Dezactivare tunelare securizată"
+
+msgid "Deactivate secure tunneling of {target}"
+msgstr "Dezactivare tunelare securizată: {target}"
+
+msgid "A secured group address can only be assigned to a secured tunnel of a device that is commissioned securely."
+msgstr "O adresă de grup securizată poate fi atribuită numai unui tunel securizat al unui dispozitiv pus în funcțiune securizat."
+
 msgid "Not every device linked to this group address is commissioned securely, so it cannot be secured."
 msgstr "Nu toate dispozitivele legate de această adresă de grup sunt puse în funcțiune securizat, așa că ea nu poate fi securizată."
 
@@ -2074,6 +2086,9 @@ msgstr "Setare adresă de grup de transmisie"
 
 msgid "Set sending group address of {target} to {address}"
 msgstr "Setare adresă de grup de transmisie: {target} → {address}"
+
+msgid "Change group addresses of the tunnels of {target}"
+msgstr "Schimbare adrese de grup ale tunelurilor: {target}"
 
 msgid "The device's plug-in configuration decides on which address this object sends. Change it there, in Plugin Config."
 msgstr "Configurația pluginului dispozitivului stabilește pe ce adresă transmite acest obiect. Modificați acolo, în Configurație plugin."
@@ -3076,6 +3091,12 @@ msgstr "Criptat"
 
 msgid "The device did not respond ({detail})."
 msgstr "Dispozitivul nu a răspuns ({detail})."
+
+msgid "The device at {address} refused the connection. Another program may be connected to it. Try again in a moment."
+msgstr "Dispozitivul de la adresa {address} a refuzat conexiunea. Este posibil ca un alt program să fie conectat la el. Încercați din nou peste puțin timp."
+
+msgid "A device already uses the address {address}, but it cannot be programmed ({detail}). Check which device it is."
+msgstr "Un dispozitiv folosește deja adresa {address}, dar nu poate fi programat ({detail}). Verificați ce dispozitiv este."
 
 msgid "Check that the device is powered and can be reached from this interface (line, coupler)."
 msgstr "Verificați dacă dispozitivul este alimentat și accesibil din această interfață (linie, cuplor)."
@@ -5732,6 +5753,9 @@ msgstr "Fișierul de proiect {path} este protejat la scriere, deci modificările
 
 msgid "The reset was sent, but the device did not confirm it. Some devices ignore this command, others restart without confirming it, so check the device."
 msgstr "Resetarea a fost trimisă, dar dispozitivul nu a confirmat-o. Unele dispozitive ignoră această comandă, altele repornesc fără să o confirme, așa că verificați dispozitivul."
+
+msgid "The restart was sent, but the device did not confirm it. Some devices ignore this command, others restart without confirming it, so check the device. If it did not restart, use “{button}”."
+msgstr "Repornirea a fost trimisă, dar dispozitivul nu a confirmat-o. Unele dispozitive ignoră această comandă, altele repornesc fără să o confirme, așa că verificați dispozitivul. Dacă dispozitivul nu a repornit, folosiți „{button}”."
 
 msgid "The device refused the reset (error code {code})."
 msgstr "Dispozitivul a refuzat resetarea (cod de eroare {code})."

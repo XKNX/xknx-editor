@@ -172,6 +172,15 @@ msgstr "Yhdyskäytävä on yhdistetty väylän seurantatilassa. Mitään ei voi 
 msgid "Not possible while the bus monitor is running"
 msgstr "Ei mahdollista, kun väylän seuranta on käynnissä"
 
+msgid "Not possible while an operation uses the connection: {operation}"
+msgstr "Ei mahdollista, kun toiminto käyttää yhteyttä: {operation}"
+
+msgid "Operations on the bus are still running or waiting. If you disconnect now, a running download stops partway and can leave its device partially loaded, and waiting operations need a new connection."
+msgstr "Väylällä on vielä käynnissä olevia tai odottavia toimintoja. Jos katkaiset yhteyden nyt, käynnissä oleva lataus keskeytyy ja laite voi jäädä vain osittain ladatuksi. Odottavat toiminnot tarvitsevat uuden yhteyden."
+
+msgid "Disconnect Anyway"
+msgstr "Katkaise silti"
+
 msgid "Stop Bus Monitor"
 msgstr "Lopeta väylän seuranta"
 

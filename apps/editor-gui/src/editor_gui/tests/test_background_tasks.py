@@ -24,6 +24,7 @@ from editor_gui.plugins.catalog.plugin import CatalogPlugin
 from editor_gui.plugins.connection.service import ConnectionService
 from editor_gui.plugins.project.tests._clicks import Clicks
 from editor_gui.strings import S
+from editor_gui.tests.app_patch import patch_app_global
 from xknxeditor.catalog import ProductSummary
 
 from .test_project_switch_dialogs import _PASSWORD, _App, _type_password
@@ -82,6 +83,7 @@ def app(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[_RealTasks]
     io.display_size = imgui.ImVec2(1000, 800)
     io.backend_flags |= imgui.BackendFlags_.renderer_has_textures
     made = _RealTasks(tmp_path, Clicks(monkeypatch, main))
+    patch_app_global(monkeypatch, "dialog_buttons", main.dialog_buttons)
     yield made
     made.finish_tasks()
     made._project_service.close()
@@ -127,7 +129,7 @@ def test_a_restored_project_is_opened_again(
     # Not the user's own backup settings and folder, nor their running editors.
     monkeypatch.setattr(settings, "config_dir", lambda: tmp_path)
     monkeypatch.setattr(backup_settings, "config_dir", lambda: tmp_path)
-    monkeypatch.setattr(main, "others", list)
+    patch_app_global(monkeypatch, "others", list)
     app._project_service.close()
     plugin = BackupsPlugin(app.api, open_project=app._do_open_project)
     monkeypatch.setattr(plugin._service, "restore_file", lambda _backup, _path: None)

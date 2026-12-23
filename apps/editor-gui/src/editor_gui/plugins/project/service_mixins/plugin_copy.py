@@ -222,6 +222,8 @@ class PluginCopyMixin(Declared):
         :class:`OwnSettings`), by reference; None when its configuration cannot be read."""
         from editor_gui.plugin_providers import ObjectDefaultsProvider, provider_for
 
+        if self.is_carel(device):
+            return self.carel_object_roles(device)
         try:
             provider = provider_for(device)
             if provider is None or device.app is None:
@@ -245,11 +247,14 @@ class PluginCopyMixin(Declared):
         }
 
     def own_object_settings(self, device: Device) -> OwnSettings | None:
-        """What the user changed on the group objects of a device configured through a plug-in;
-        None for another device."""
-        if self.plugin_data(device.node_id).provider is None:
+        """What the user changed on the group objects of a device configured through a plug-in
+        or of a Carel gateway; None for another device."""
+        data = self.plugin_data(device.node_id)
+        if data.provider is None and not self.is_carel(device):
             return None
-        settings = [self._changeable(device, s) for s in self.object_settings(device)]
+        settings = [
+            self._changeable(device, s, data) for s in self.object_settings(device)
+        ]
         roles = self._object_roles(device)
         if roles is None:
             return OwnSettings(tuple(settings), {})
@@ -263,17 +268,19 @@ class PluginCopyMixin(Declared):
             {reference: role for reference, (_obj, role) in roles.items()},
         )
 
-    def _changeable(self, device: Device, wanted: ObjectSettings) -> ObjectSettings:
-        """The settings without those the device's plug-in lets nobody change, and with the flags
-        that count although the project does not store them."""
-        data = self.plugin_data(device.node_id)
+    def _changeable(
+        self, device: Device, wanted: ObjectSettings, data: PluginData
+    ) -> ObjectSettings:
+        """The settings without those the device's plug-in (``data``) lets nobody change, and with
+        the flags that count although the project does not store them."""
         if data.holds_links:
             # The controls of the panel decide on them.
             return replace(wanted, flags={}, priority=None)
         if getattr(data.provider, "fixed_priority", None) is not None:
             wanted = replace(wanted, priority=None)
         co = device.find_com_object(wanted.reference)
-        if co is None or not getattr(data.provider, "shows_object_flags", False):
+        shows_flags = getattr(data.provider, "shows_object_flags", False)
+        if co is None or not (shows_flags or self.is_carel(device)):
             return wanted
         shown = {
             name: getattr(co.flags, name.removesuffix("_flag"))

@@ -199,6 +199,11 @@ def _steps(p: _Project) -> list[Callable[[], object]]:
         # Topology
         lambda: svc.set_additional_address(pid, p.secure, 1, None),
         lambda: svc.set_additional_address(pid, p.secure, 1, 98),
+        lambda: svc.change_bus_interface_group_addresses(
+            pid, p.secure, "BI-1", add=[p.gas[1]], remove=[p.gas[0]]
+        ),
+        lambda: p.append(ev.SetSecureTunnelling(p.secure, False)),
+        lambda: p.append(ev.SetSecureTunnelling(p.secure, True)),
         lambda: svc.move_device(pid, p.plain, p.segment, 6),
         lambda: svc.move_device(pid, p.plain, p.other_segment, 6),
         lambda: svc.move_device(pid, p.coupler, p.segment, 7),

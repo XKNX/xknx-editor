@@ -356,8 +356,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         itself, the same set the editor writes when it programs the coupler. The coupler by its
         node_id (from project_list_devices) OR device_address (an individual address like
         "1.1.0"). A group address crosses a coupler when a device behind it and a device in front
-        of it both link the address (devices whose product data is missing count too), plus any
-        address or group flagged Unfiltered and the segment's additional pass-through addresses.
+        of it both link the address (devices whose product data is missing count too; an address
+        assigned to a tunnel in use counts as linked by its interface, see
+        project_get_bus_interfaces), plus any address or group flagged Unfiltered and the
+        segment's additional pass-through addresses.
         Returns {device_address, device_name, count, needs_download, entries:[{address, name,
         datapoint_type}]}, entries in address order;
         needs_download is true when the coupler does not hold this table: it was last programmed
@@ -555,7 +557,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         kind: NumberKind, element_id: int, number: str
     ) -> dict[str, Any]:
         """Give an element another number. area: its area number (0-15, its lines and devices
-        move with it); line: its line number in the area (0-15); group_range: the number of a main
+        move with it); line: its line number in the area (0-15), both refused when a KNX Secure
+        table of a device would outgrow what its application allows (the error names the
+        device); group_range: the number of a main
         (0-31) or middle group (0-7); group_address: the whole address in the project's style
         ("1/2/3"), its links move with it (refused when the Security forced on its new group
         does not allow them); space: the space's number, a free text. Undoable with

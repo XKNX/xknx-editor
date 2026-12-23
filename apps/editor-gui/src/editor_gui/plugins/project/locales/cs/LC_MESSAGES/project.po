@@ -1275,6 +1275,18 @@ msgstr "Automaticky"
 msgid "A secured group address can only be linked to devices that are commissioned securely."
 msgstr "Zabezpečenou skupinovou adresu lze propojit jen se zařízeními, která jsou uváděna do provozu zabezpečeně."
 
+msgid "These secured group addresses will be removed from the device's tunnels:"
+msgstr "Tyto zabezpečené skupinové adresy budou odebrány z tunelů zařízení:"
+
+msgid "Deactivate Secure Tunneling"
+msgstr "Deaktivovat bezpečné tunelování"
+
+msgid "Deactivate secure tunneling of {target}"
+msgstr "Deaktivovat bezpečné tunelování: {target}"
+
+msgid "A secured group address can only be assigned to a secured tunnel of a device that is commissioned securely."
+msgstr "Zabezpečenou skupinovou adresu lze přiřadit jen zabezpečenému tunelu zařízení, které je uváděno do provozu zabezpečeně."
+
 msgid "Not every device linked to this group address is commissioned securely, so it cannot be secured."
 msgstr "Ne všechna zařízení propojená s touto skupinovou adresou jsou uváděna do provozu zabezpečeně, proto ji nelze zabezpečit."
 
@@ -2035,6 +2047,9 @@ msgstr "Nastavit vysílací skupinovou adresu"
 
 msgid "Set sending group address of {target} to {address}"
 msgstr "Nastavit vysílací skupinovou adresu: {target} → {address}"
+
+msgid "Change group addresses of the tunnels of {target}"
+msgstr "Změnit skupinové adresy tunelů: {target}"
 
 msgid "The device's plug-in configuration decides on which address this object sends. Change it there, in Plugin Config."
 msgstr "O tom, na kterou adresu tento objekt vysílá, rozhoduje konfigurace pluginu zařízení. Změňte to tam, v části Konfigurace pluginu."
@@ -3049,6 +3064,12 @@ msgstr "Šifrováno"
 
 msgid "The device did not respond ({detail})."
 msgstr "Zařízení neodpovědělo ({detail})."
+
+msgid "The device at {address} refused the connection. Another program may be connected to it. Try again in a moment."
+msgstr "Zařízení na adrese {address} odmítlo spojení. Možná je k němu připojen jiný program. Zkuste to za chvíli znovu."
+
+msgid "A device already uses the address {address}, but it cannot be programmed ({detail}). Check which device it is."
+msgstr "Adresu {address} už používá zařízení, které nelze naprogramovat ({detail}). Zkontrolujte, o které zařízení jde."
 
 msgid "Check that the device is powered and can be reached from this interface (line, coupler)."
 msgstr "Zkontrolujte, zda je zařízení napájeno a dosažitelné z tohoto rozhraní (linie, spojka)."
@@ -5705,6 +5726,9 @@ msgstr "Soubor projektu {path} je chráněn proti zápisu, změny proto nelze ul
 
 msgid "The reset was sent, but the device did not confirm it. Some devices ignore this command, others restart without confirming it, so check the device."
 msgstr "Reset byl odeslán, ale zařízení ho nepotvrdilo. Některá zařízení tento příkaz ignorují, jiná se restartují bez potvrzení, proto zařízení zkontrolujte."
+
+msgid "The restart was sent, but the device did not confirm it. Some devices ignore this command, others restart without confirming it, so check the device. If it did not restart, use “{button}”."
+msgstr "Restart byl odeslán, ale zařízení ho nepotvrdilo. Některá zařízení tento příkaz ignorují, jiná se restartují bez potvrzení, proto zařízení zkontrolujte. Pokud se zařízení nerestartovalo, použijte „{button}“."
 
 msgid "The device refused the reset (error code {code})."
 msgstr "Zařízení reset odmítlo (kód chyby {code})."

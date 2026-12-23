@@ -1275,6 +1275,18 @@ msgstr "Автоматически"
 msgid "A secured group address can only be linked to devices that are commissioned securely."
 msgstr "Защищённый групповой адрес можно связать только с устройствами, вводимыми в эксплуатацию с защитой."
 
+msgid "These secured group addresses will be removed from the device's tunnels:"
+msgstr "Эти защищённые групповые адреса будут удалены из туннелей устройства:"
+
+msgid "Deactivate Secure Tunneling"
+msgstr "Отключить защиту туннелирования"
+
+msgid "Deactivate secure tunneling of {target}"
+msgstr "Отключить защиту туннелирования: {target}"
+
+msgid "A secured group address can only be assigned to a secured tunnel of a device that is commissioned securely."
+msgstr "Защищённый групповой адрес можно назначить только защищённому туннелю устройства, вводимого в эксплуатацию с защитой."
+
 msgid "Not every device linked to this group address is commissioned securely, so it cannot be secured."
 msgstr "Не все устройства, связанные с этим групповым адресом, вводятся в эксплуатацию с защитой, поэтому его нельзя защитить."
 
@@ -2035,6 +2047,9 @@ msgstr "Задать передающий групповой адрес"
 
 msgid "Set sending group address of {target} to {address}"
 msgstr "Задать передающий групповой адрес: {target} → {address}"
+
+msgid "Change group addresses of the tunnels of {target}"
+msgstr "Изменить групповые адреса туннелей: {target}"
 
 msgid "The device's plug-in configuration decides on which address this object sends. Change it there, in Plugin Config."
 msgstr "На какой адрес передаёт этот объект, определяет настройка плагина устройства. Измените это там, в разделе «Настройка плагина»."
@@ -3049,6 +3064,12 @@ msgstr "Зашифровано"
 
 msgid "The device did not respond ({detail})."
 msgstr "Устройство не ответило ({detail})."
+
+msgid "The device at {address} refused the connection. Another program may be connected to it. Try again in a moment."
+msgstr "Устройство с адресом {address} отклонило соединение. Возможно, к нему подключена другая программа. Повторите попытку чуть позже."
+
+msgid "A device already uses the address {address}, but it cannot be programmed ({detail}). Check which device it is."
+msgstr "Адрес {address} уже использует устройство, которое невозможно запрограммировать ({detail}). Проверьте, какое это устройство."
 
 msgid "Check that the device is powered and can be reached from this interface (line, coupler)."
 msgstr "Проверьте, что на устройство подано питание и оно доступно с этого интерфейса (линия, линейный соединитель)."
@@ -5706,6 +5727,9 @@ msgstr "Файл проекта {path} защищён от записи, поэ�
 
 msgid "The reset was sent, but the device did not confirm it. Some devices ignore this command, others restart without confirming it, so check the device."
 msgstr "Сброс отправлен, но устройство его не подтвердило. Некоторые устройства игнорируют эту команду, другие перезапускаются без подтверждения, поэтому проверьте устройство."
+
+msgid "The restart was sent, but the device did not confirm it. Some devices ignore this command, others restart without confirming it, so check the device. If it did not restart, use “{button}”."
+msgstr "Команда перезапуска отправлена, но устройство её не подтвердило. Некоторые устройства игнорируют эту команду, другие перезапускаются без подтверждения, поэтому проверьте устройство. Если устройство не перезапустилось, используйте «{button}»."
 
 msgid "The device refused the reset (error code {code})."
 msgstr "Устройство отклонило сброс (код ошибки {code})."

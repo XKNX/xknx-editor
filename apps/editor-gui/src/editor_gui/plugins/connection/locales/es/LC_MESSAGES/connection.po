@@ -172,6 +172,15 @@ msgstr "La pasarela está conectada en modo monitor del bus. No se puede enviar 
 msgid "Not possible while the bus monitor is running"
 msgstr "No es posible mientras el monitor del bus está en marcha"
 
+msgid "Not possible while an operation uses the connection: {operation}"
+msgstr "No es posible mientras una operación usa la conexión: {operation}"
+
+msgid "Operations on the bus are still running or waiting. If you disconnect now, a running download stops partway and can leave its device partially loaded, and waiting operations need a new connection."
+msgstr "Todavía hay operaciones en curso o en espera en el bus. Si desconecta ahora, una descarga en curso se interrumpe a medias y puede dejar el dispositivo cargado solo en parte, y las operaciones en espera necesitan una conexión nueva."
+
+msgid "Disconnect Anyway"
+msgstr "Desconectar de todos modos"
+
 msgid "Stop Bus Monitor"
 msgstr "Detener Monitor del Bus"
 
