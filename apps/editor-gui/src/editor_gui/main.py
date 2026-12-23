@@ -261,6 +261,7 @@ from editor_gui.plugins.signing.plugin import SigningPlugin
 from editor_gui.plugins.timeline import TimelinePlugin
 from editor_gui.portal_save import PortalSaveDialog
 from editor_gui.ports import PortInUseError as PortInUseError
+from editor_gui.runtime import RuntimeHooks, build_runtime
 from editor_gui.settings import config_dir, export_schema, load_settings, save_settings
 from editor_gui.settings_model import Setting as Setting
 from editor_gui.settings_model import SettingsPage
@@ -941,8 +942,6 @@ class KnxGuiApp(
             (-1, -1),
             [],
         )
-
-        from editor_gui.runtime import RuntimeHooks, build_runtime
 
         hooks = RuntimeHooks(
             wake=wake_frame,

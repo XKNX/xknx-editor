@@ -332,7 +332,7 @@ if connection.load_master is not None:
         online = True
         connection.load_master(True).result(timeout=20)
     states.append(state())
-runtime.shutdown()
+runtime.close()
 print(json.dumps(states))
 """
 

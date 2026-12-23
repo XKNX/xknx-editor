@@ -114,6 +114,7 @@ from editor_gui.main import KnxGuiApp
 with patch("editor_gui.runtime.load_master", side_effect=OSError):
     app = KnxGuiApp(Path("catalog.xknxcatalog"))
 assert app._master_loader is not None
+assert app._master_info is None
 assert app._connection_service.keyring is app._keyring_plugin.service
 assert app._plugin_api.notify == app._flash_toast
 assert app._plugin_api.warn == app._warn_toast
@@ -126,16 +127,6 @@ packages = [
     and not name.startswith("_sysconfigdata_")
 ]
 loaded = [name for name in {deferred!r} if name in sys.modules]
-# A retry updates both the connection and the version shown in the status bar.
-from editor_gui.master_data import MasterDataInfo
-from xknxeditor.prod import MasterData
-
-master = MasterData(None)
-info = MasterDataInfo(308, "2026-01-01", "cached")
-with patch("editor_gui.master_data.load_master", return_value=(master, info)):
-    app._connection_service.load_master(True).result(timeout=10)
-assert app._connection_service.master is master
-assert app._master_info is info
 print(json.dumps([loaded, packages]))
 """
     env = os.environ | {

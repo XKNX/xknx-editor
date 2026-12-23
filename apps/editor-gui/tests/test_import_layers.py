@@ -184,7 +184,7 @@ try:
     runtime.api.tell_refused("Busy")
     assert [r.event for r in runtime.log.get_records()][-2:] == ["Saved", "Busy"]
 finally:
-    runtime.shutdown()
+    runtime.close()
 assert not runtime.project.is_open
 assert not [m for m in sys.modules if m.startswith("editor_gui.") and
             (m.startswith("editor_gui.widgets") or "ui" in m.split("."))]
