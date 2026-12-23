@@ -355,20 +355,25 @@ def test_an_error_of_the_interrupted_exchange_counts_as_canceled() -> None:
     assert current.message == S.OPERATION_CANCELED_BY_USER
 
 
+@pytest.mark.parametrize("unload", [False, True])
 @pytest.mark.parametrize("cause", [asyncio.CancelledError(), RuntimeError("no answer")])
 def test_a_download_canceled_after_it_began_to_write_says_so(
-    cause: BaseException,
+    cause: BaseException, unload: bool
 ) -> None:
     h = _Harness()
     h.queue.enqueue(_item(1))
     h.queue.enqueue(_item(2))
     h.queue.cancel_current()
-    error = PartialDownloadError("Downloading 1.1.1 was canceled after ...")
+    error = PartialDownloadError("... was canceled after ...", unload=unload)
     error.__cause__ = cause
     h.finish(1, exc=error)
     (canceled,) = h.queue.history
     assert canceled.state is OperationState.CANCELED
-    assert canceled.message == S.DOWNLOAD_CANCELED_PARTIALLY_LOADED
+    assert canceled.message == (
+        S.UNLOAD_CANCELED_PARTIALLY_UNLOADED
+        if unload
+        else S.DOWNLOAD_CANCELED_PARTIALLY_LOADED
+    )
     assert h.started == [1, 2]
 
 

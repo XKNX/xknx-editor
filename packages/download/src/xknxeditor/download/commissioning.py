@@ -147,7 +147,7 @@ async def program_individual_address(
         serial_number = await _serial_number_unless_programming_mode(
             serial_number,
             security,
-            in_programming_mode=functools.partial(_devices_in_programming_mode, xknx),
+            in_programming_mode=functools.partial(devices_in_programming_mode, xknx),
             read_serial_number=functools.partial(_plain_serial_number, xknx),
             known=serial_number_known,
             confirm=confirm_serial_number,
@@ -360,7 +360,7 @@ async def _rf_serial_number_unless_programming_mode(
     )
 
 
-async def _devices_in_programming_mode(xknx: XKNX) -> list[IndividualAddress]:
+async def devices_in_programming_mode(xknx: XKNX) -> list[IndividualAddress]:
     """The individual addresses of the devices in programming mode, asked once."""
     return await nm_individual_address_read(xknx, timeout=_PROGRAMMING_MODE_POLL_S)
 
@@ -699,7 +699,7 @@ async def download_individual_address(
         serial_number = await _serial_number_unless_programming_mode(
             serial_number,
             security,
-            in_programming_mode=functools.partial(_devices_in_programming_mode, xknx),
+            in_programming_mode=functools.partial(devices_in_programming_mode, xknx),
             read_serial_number=functools.partial(_plain_serial_number, xknx),
             known=serial_number_known,
             confirm=confirm_serial_number,

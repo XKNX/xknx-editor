@@ -276,3 +276,9 @@ msgstr "Другая версия приложения: устройство %(i
 
 msgid "Not replaced in the project: the device added before was removed, or its address or product was changed. \"Add to Open Project\" adds the result as a new device."
 msgstr "Не заменено в проекте: добавленное ранее устройство удалено, либо изменён его адрес или продукт. «Добавить в открытый проект» добавляет результат как новое устройство."
+
+msgid "%(name)s is the open project and is not replaced. Choose another name."
+msgstr "Проект %(name)s открыт и не заменяется. Выберите другое имя."
+
+msgid "The project could not be created: %(error)s"
+msgstr "Не удалось создать проект: %(error)s"

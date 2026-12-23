@@ -262,3 +262,9 @@ msgstr "Διαφορετική έκδοση εφαρμογής: συσκευή %
 
 msgid "Not replaced in the project: the device added before was removed, or its address or product was changed. \"Add to Open Project\" adds the result as a new device."
 msgstr "Δεν αντικαταστάθηκε στο έργο: η συσκευή που είχε προστεθεί αφαιρέθηκε ή άλλαξε η διεύθυνση ή το προϊόν της. Το «Προσθήκη στο Ανοιχτό Έργο» προσθέτει το αποτέλεσμα ως νέα συσκευή."
+
+msgid "%(name)s is the open project and is not replaced. Choose another name."
+msgstr "Το %(name)s είναι το ανοιχτό έργο και δεν αντικαθίσταται. Επιλέξτε άλλο όνομα."
+
+msgid "The project could not be created: %(error)s"
+msgstr "Δεν ήταν δυνατή η δημιουργία του έργου: %(error)s"

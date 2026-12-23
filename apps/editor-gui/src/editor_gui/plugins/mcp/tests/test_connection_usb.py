@@ -55,6 +55,7 @@ class _UsbConnection:
         self.usb_info: USBInterfaceInfo | None = None
         self.connect_requests: list[str] = []
         self.usb_local_device = False
+        self.operation_on_connection: str | None = None
 
     def scan(self) -> None:
         pass

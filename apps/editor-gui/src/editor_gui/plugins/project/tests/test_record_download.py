@@ -9,7 +9,9 @@ from unittest.mock import MagicMock
 
 import pytest
 
+from editor_gui.device_info import serial_to_project
 from editor_gui.plugins.project.service import ProjectService
+from xknxeditor.download.download import DownloadResult
 
 
 def _record(scope: str, serial: bytes | None = None) -> MagicMock:
@@ -388,7 +390,8 @@ def test_a_changed_ip_secure_password_has_to_be_loaded(
         ("par", False, {"application_program", "parameters"}),
         ("grp", True, {"application_program", "group_communication", "medium_config"}),
         ("ia", False, set()),
-        ("unload", False, set()),
+        ("unload", False, set(_NOT_THE_ADDRESS) - {"medium_config"}),
+        ("unload_all", False, set(_NOT_THE_ADDRESS)),
     ],
 )
 def test_an_interrupted_download_leaves_its_parts_not_loaded(
@@ -409,6 +412,10 @@ def test_an_interrupted_download_leaves_its_parts_not_loaded(
         return set(service.pending_downloads().get(node, ()))
 
     assert pending() == lost
+    # The device did not confirm another address, and it is still the same device.
+    info = service.get_device_info(node)
+    assert info is not None and info.individual_address_loaded
+    assert info.serial_number == serial_to_project(_SERIAL)
     if lost:
         # The device does not run the application any more: the next partial download loads all
         # of it. It happened on the bus, so undo leaves it.
@@ -463,3 +470,77 @@ def test_an_unconfirmed_tool_key_does_not_replace_the_one_the_device_held(
     assert after is not None and after.tool_key == second.tool_key
     held = second.tool_key if confirmed else first.tool_key
     assert after.loaded_tool_key == held
+
+
+def _serial_number(service: ProjectService, node: int) -> str:
+    info = service.get_device_info(node)
+    assert info is not None
+    return info.serial_number or ""
+
+
+def test_the_serial_number_of_the_device_at_the_address_completes_the_project(
+    loaded: tuple[ProjectService, Any],
+) -> None:
+    service, device = loaded
+    node = device.node_id
+    service.set_device_commissioning(node, serial_number="")
+    assert _serial_number(service, node) == ""
+    # One that cannot tell the device apart is not recorded.
+    shared = DownloadResult(answering_serial_number=bytes(6))
+    service.record_download(node, "full", result=shared)
+    assert _serial_number(service, node) == ""
+    found = DownloadResult(answering_serial_number=_SERIAL)
+    service.record_download(node, "full", result=found)
+    assert _serial_number(service, node) == serial_to_project(_SERIAL)
+    # Another one does not replace it: that may be the wrong device.
+    other = DownloadResult(answering_serial_number=_OTHER)
+    service.record_download(node, "full", result=other)
+    assert _serial_number(service, node) == serial_to_project(_SERIAL)
+
+
+def test_the_serial_number_of_another_device_of_the_project_is_not_recorded(
+    loaded: tuple[ProjectService, Any],
+) -> None:
+    service, device = loaded
+    service.record_download(device.node_id, "full", _SERIAL)
+    info = service.get_device_info(device.node_id)
+    assert info is not None
+    second = service.add_device(
+        info.product_ref_id, info.hardware2program_ref_id, "Second", device.app
+    )
+    assert second is not None
+    assert _serial_number(service, second) == ""
+    # The first device answered at the second one's address.
+    result = DownloadResult(answering_serial_number=_SERIAL)
+    service.record_download(second, "full", result=result)
+    assert _serial_number(service, second) == ""
+
+
+def test_the_tool_key_of_a_replacement_stays_with_its_serial_number(
+    loaded: tuple[ProjectService, Any],
+) -> None:
+    """The loaded keys go with the serial number a download records (see ``loaded_keys``), so the
+    key it wrote is noted after that number."""
+    from types import SimpleNamespace
+
+    from editor_gui.plugins.project.operations_service import OperationsService
+    from xknxeditor.download.download import DownloadResult
+
+    service, device = loaded
+    service.set_project_password("test")
+    service.set_secure_commissioning(device, True)
+    service.record_download(device.node_id, "full", _SERIAL)
+    keys = service.device_keys(device)
+    assert keys is not None and keys.loaded_tool_key is None
+    operations: Any = OperationsService.__new__(OperationsService)
+    operations._api = SimpleNamespace(project=service)
+    operations._find_ip_after_download = lambda _node_id: None
+    operations._record_commissioning(
+        device.node_id,
+        "full",
+        b"\x00\xfa\x09\x09\x09\x09",
+        target=SimpleNamespace(matches=lambda project: True),
+        result=DownloadResult(tool_key_loaded=True, secured=True),
+    )
+    after = service.device_keys(device)
+    assert after is not None and after.loaded_tool_key == keys.tool_key is not None

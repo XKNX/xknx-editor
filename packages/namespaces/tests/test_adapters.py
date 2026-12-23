@@ -27,6 +27,9 @@ from xknxeditor.namespaces.files.v20.device_instance_t_binary_data_binary_data i
 from xknxeditor.namespaces.files.v20.group_address_t import (
     GroupAddress as V20GroupAddress,
 )
+from xknxeditor.namespaces.files.v23.device_instance_t_binary_data_binary_data import (
+    DeviceInstanceBinaryDataBinaryData as V23BinaryData,
+)
 from xknxeditor.namespaces.intermediate.device_instance_t_additional_addresses import (
     DeviceInstanceAdditionalAddresses as IRAdditionalAddresses,
 )
@@ -202,15 +205,19 @@ def test_additional_addresses_empty():
     assert out.address == []
 
 
-# --- BinaryData: AutoCopy -> DoNotCopy (inverted) -------------------------
+# --- BinaryData: AutoCopy (v20) is DoNotCopy (v21+), with the same meaning ----------
 
 
-def test_auto_copy_inverts_to_do_not_copy():
-    out = convert(Context(version="v20"), V20BinaryData(auto_copy=False), IRBinaryData)
-    assert out.do_not_copy is True  # not False
+@pytest.mark.parametrize("marked", [False, True])
+def test_auto_copy_means_do_not_copy(marked: bool):
+    source = V20BinaryData(auto_copy=marked)
+    assert convert(Context(version="v20"), source, IRBinaryData).do_not_copy is marked
 
-    out = convert(Context(version="v20"), V20BinaryData(auto_copy=True), IRBinaryData)
-    assert out.do_not_copy is False  # not True
+
+@pytest.mark.parametrize("marked", [False, True])
+def test_do_not_copy_stays_as_it_is(marked: bool):
+    source = V23BinaryData(do_not_copy=marked)
+    assert convert(Context(version="v23"), source, IRBinaryData).do_not_copy is marked
 
 
 # --- AddInData/AddInId casing: v10 capital-'In' -> v12+ lowercase (via aliases) -----

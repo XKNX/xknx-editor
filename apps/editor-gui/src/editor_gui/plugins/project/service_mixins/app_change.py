@@ -16,6 +16,7 @@ from editor_gui.plugins.project.application_update import (
     change_loss,
 )
 from editor_gui.plugins.project.service_mixins._declared import Declared
+from xknxeditor.prod import Application
 
 if TYPE_CHECKING:
     from xknxeditor.catalog import ProgramSummary
@@ -253,10 +254,12 @@ class AppChangeMixin(Declared):
             com_object_data=objects.data,
             additional_addresses=new_app.facts.additional_addresses_count or 0,
             binary_data=binary_data,
+            bus_interfaces=self._changed_bus_interfaces(device, new_app),
         )
         if self._step_blocked(step):
             return None
         step()
+        self._complete_ip_secrets(device.node_id, new_app, target.id)
         self._app_cache[target.id] = new_app
         self._bump()
         # Of the new application: calculated anew, as on the project's next open, so the device
@@ -275,6 +278,16 @@ class AppChangeMixin(Declared):
         return UpdateApplicationResult(
             new_version=target.application_version, kept=kept, dropped=dropped
         )
+
+    def _changed_bus_interfaces(
+        self, device: Device, new_app: Application
+    ) -> dict[str, str]:
+        """The ids the device's bus interfaces have in ``new_app``, by the stored ones: its
+        tunnels keep their passwords, names and group addresses. A tunnel ``new_app`` does not
+        have stays stored as it is, for the change back."""
+        assert self._pid is not None and device.app is not None
+        refs = self._svc.bus_interface_refs(self._pid, device.node_id)
+        return self._bus_interface_names(refs, new_app, device.app)
 
     def _updated_binary_data(
         self, device: Device, updated: Device
@@ -324,10 +337,12 @@ class AppChangeMixin(Declared):
             com_objects=[(co.id, None) for co in com_objects],
             module_instances=module_instances or None,
             additional_addresses=new_app.facts.additional_addresses_count or 0,
+            bus_interfaces=self._changed_bus_interfaces(device, new_app),
         )
         if self._step_blocked(step):
             return False
         step()
+        self._complete_ip_secrets(device.node_id, new_app, program.id)
         self._app_cache[program.id] = new_app
         self._bump()
         # Of the new application: calculated anew, as on the project's next open.

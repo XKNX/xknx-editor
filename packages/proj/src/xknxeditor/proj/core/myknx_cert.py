@@ -529,25 +529,33 @@ class MyKnxSession:
                 user_message=f"MyKnx did not issue the certificate (HTTP {s})"
                 f"{_myknx_says(detail)}.",
             )
-        logger.info("project certificate obtained", extra={"product_id": product_id})
-        text = resp.decode("utf-8", "replace").lstrip()
-        if text.startswith("{"):
-            try:
-                data = json.loads(resp)
+        # MyKnx can return plain text, a JSON string or a wrapped certificate.
+        # Never pass an error page or a broken JSON envelope to the archive writer.
+        try:
+            text = resp.decode("utf-8-sig").lstrip()
+            if text.startswith('"'):
+                text = json.loads(text)
+            elif text.startswith("{"):
+                fields: dict[str, object] = json.loads(text)
                 for key in ("certificate", "file", "File", "data"):
-                    if data.get(key):
-                        return normalize_certificate(str(data[key]))
-            except json.JSONDecodeError:
-                pass
-        # The endpoint returns the certificate as a bare JSON *string* (not an object), i.e.
-        # the body is `"CERT KNX:\"...\"\n\tID=\"CloudLicense\"\n..."`. Returning it verbatim
-        # writes the JSON escaping into {pid}.certificate, so the file starts with a quote and
-        # contains literal \n / \" — the project is then rejected as uncertified.
-        if text.startswith('"'):
-            try:
-                return normalize_certificate(json.loads(resp))
-            except (json.JSONDecodeError, TypeError):
-                pass
+                    value = fields.get(key)
+                    if isinstance(value, str) and value:
+                        text = value
+                        break
+        except (UnicodeDecodeError, json.JSONDecodeError):
+            text = ""
+        text = text.lstrip("\ufeff \t\r\n")
+        if not text.startswith("CERT KNX:"):
+            detail = _server_detail(resp)[:2000]
+            logger.error("invalid certificate response: HTTP %s: %s", s, detail)
+            raise MyKnxError(
+                f"invalid certificate response: HTTP {s}: {detail}",
+                status=s,
+                detail=detail,
+                user_message="MyKnx did not return a project certificate. "
+                "Try again, or export without a certificate.",
+            )
+        logger.info("project certificate obtained", extra={"product_id": product_id})
         return normalize_certificate(text)
 
 

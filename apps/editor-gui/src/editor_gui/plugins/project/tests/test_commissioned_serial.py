@@ -237,7 +237,7 @@ def test_delayed_download_result_only_updates_the_original_project() -> None:
                 assert item.state is OperationState.FAILED
                 assert item.message == S.DOWNLOAD_NOT_RECORDED
             else:
-                assert writes == ["secure", "download", "ip_secure"]
+                assert writes == ["download", "secure", "ip_secure"]
                 assert item.state is OperationState.FINISHED
                 writes.clear()
 

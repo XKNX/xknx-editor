@@ -335,8 +335,7 @@ class HealthPanel:
         self._save = None
         if not path:
             return
-        if not path.lower().endswith(".csv"):
-            path += ".csv"
+        path = file_dialogs.with_extension(path, ".csv")
         text, count = self._export
         try:
             # utf-8-sig: the byte order mark makes spreadsheets read the umlauts right.

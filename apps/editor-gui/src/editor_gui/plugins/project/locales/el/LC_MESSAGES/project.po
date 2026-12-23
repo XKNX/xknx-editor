@@ -1030,6 +1030,19 @@ msgstr "Φιλτράρισμα παραμέτρων…"
 msgid "Apply Changes to All Channels"
 msgstr "Εφαρμογή Αλλαγών σε Όλα τα Κανάλια"
 
+msgid "Also changed in {count} other channel"
+msgid_plural "Also changed in {count} other channels"
+msgstr[0] "Άλλαξε και σε {count} ακόμη κανάλι"
+msgstr[1] "Άλλαξε και σε {count} ακόμη κανάλια"
+
+msgid "Not changed in {count} channel: {channels}"
+msgid_plural "Not changed in {count} channels: {channels}"
+msgstr[0] "Δεν άλλαξε σε {count} κανάλι: {channels}"
+msgstr[1] "Δεν άλλαξε σε {count} κανάλια: {channels}"
+
+msgid "No matching parameter found in other channels"
+msgstr "Δεν βρέθηκε αντίστοιχη παράμετρος σε άλλο κανάλι"
+
 msgid "Hardware"
 msgstr "Υλικό"
 
@@ -3065,6 +3078,12 @@ msgstr "Κρυπτογραφημένο"
 msgid "The device did not respond ({detail})."
 msgstr "Η συσκευή δεν απάντησε ({detail})."
 
+msgid "The device at {address} refused the connection. Another program may be connected to it. Try again in a moment."
+msgstr "Η συσκευή στη διεύθυνση {address} αρνήθηκε τη σύνδεση. Ίσως είναι συνδεδεμένο σε αυτήν άλλο πρόγραμμα. Δοκιμάστε ξανά σε λίγο."
+
+msgid "A device already uses the address {address}, but it cannot be programmed ({detail}). Check which device it is."
+msgstr "Μια συσκευή χρησιμοποιεί ήδη τη διεύθυνση {address}, αλλά δεν μπορεί να προγραμματιστεί ({detail}). Ελέγξτε ποια συσκευή είναι."
+
 msgid "Check that the device is powered and can be reached from this interface (line, coupler)."
 msgstr "Ελέγξτε ότι η συσκευή τροφοδοτείται και είναι προσβάσιμη από αυτή τη θύρα επικοινωνίας (γραμμή, συζεύκτης)."
 
@@ -3073,6 +3092,12 @@ msgstr "Για νέα συσκευή, θέστε ακριβώς μία συσκ�
 
 msgid "The download failed after it had begun to write the device, so the device may be partially loaded. Program it again to restore a working state. Cause: {cause}"
 msgstr "Η λήψη απέτυχε αφού είχε αρχίσει να γράφει στη συσκευή, οπότε η συσκευή μπορεί να είναι μερικώς φορτωμένη. Προγραμματίστε την ξανά για να επανέλθει σε λειτουργική κατάσταση. Αιτία: {cause}"
+
+msgid "The unload failed after it had begun to write the device, so the device may be partially unloaded. Unload it again, or program it to use it. Cause: {cause}"
+msgstr "Η αποφόρτιση απέτυχε αφού είχε αρχίσει να γράφει στη συσκευή, οπότε η συσκευή μπορεί να είναι μερικώς αποφορτισμένη. Αποφορτίστε την ξανά ή προγραμματίστε την για να τη χρησιμοποιήσετε. Αιτία: {cause}"
+
+msgid "The unload was canceled after it had begun to write the device, so the device may be partially unloaded. Unload it again, or program it to use it."
+msgstr "Η αποφόρτιση ακυρώθηκε αφού είχε αρχίσει να γράφει στη συσκευή, οπότε η συσκευή μπορεί να είναι μερικώς αποφορτισμένη. Αποφορτίστε την ξανά ή προγραμματίστε την για να τη χρησιμοποιήσετε."
 
 msgid "Running"
 msgstr "Εκτέλεση σε εξέλιξη"

@@ -276,3 +276,9 @@ msgstr "Odlišná verze aplikace: zařízení %(installed)s, obnova %(used)s. Ne
 
 msgid "Not replaced in the project: the device added before was removed, or its address or product was changed. \"Add to Open Project\" adds the result as a new device."
 msgstr "V projektu nenahrazeno: dříve přidané zařízení bylo odstraněno nebo byla změněna jeho adresa nebo produkt. „Přidat do otevřeného projektu“ přidá výsledek jako nové zařízení."
+
+msgid "%(name)s is the open project and is not replaced. Choose another name."
+msgstr "%(name)s je otevřený projekt a nebude nahrazen. Zvolte jiný název."
+
+msgid "The project could not be created: %(error)s"
+msgstr "Projekt nelze vytvořit: %(error)s"

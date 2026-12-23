@@ -1068,14 +1068,32 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             raise ToolError(str(err)) from err
         return ctx.run_locked(_ip_server_state)
 
+    def _refuse_during_operation(interrupt_operation: bool) -> None:
+        """Refuse to close the connection a bus operation runs on, unless the client asked
+        for that."""
+        operation = conn.operation_on_connection
+        if operation is not None and not interrupt_operation:
+            raise ToolError(
+                f"a bus operation uses the connection ({operation}): closing it now would cut "
+                "the operation off, and a download would leave its device partially loaded. "
+                "Wait until it has ended (connection_operations) or cancel it "
+                "(connection_cancel_operations); interrupt_operation=true closes the "
+                "connection all the same"
+            )
+
     @tool("write", open_world=True)
     def connection_switch_type(
-        connection_type: str, timeout: float = 15.0
+        connection_type: str,
+        timeout: float = 15.0,
+        interrupt_operation: bool = False,
     ) -> dict[str, Any]:
         """Reconnect the open connection to the same gateway over another connection type, as
         the Gateway menu's radio buttons do: "tunneling" (UDP), "tunneling_tcp" (TCP) or
         "routing", one of the gateway's ``transports`` in connection_status. Waits for the
-        result; switching to the type in use changes nothing."""
+        result; switching to the type in use changes nothing. Refused while bus operations run
+        or wait (see connection_operations), as in the menu; ``interrupt_operation`` true
+        switches all the same, which cuts a running download off partway and can leave its
+        device partially loaded."""
         from editor_gui.plugins.connection.plugin import (
             connection_type_name,
             parse_connection_type,
@@ -1097,17 +1115,22 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 raise ToolError(f"the gateway offers only: {names}")
             if connection_type_name(parsed) == conn.connection_type:
                 return
-            conn.switch_connection_type(parsed)
+            _refuse_during_operation(interrupt_operation)
+            conn.switch_connection_type(parsed, interrupt=True)
 
         ctx.run_on_ui(switch)
         return _await_connect(ctx, timeout)
 
     @tool("write", open_world=True)
-    def connection_disconnect() -> dict[str, Any]:
-        """Disconnect from the bus. Returns the resulting connection state."""
+    def connection_disconnect(interrupt_operation: bool = False) -> dict[str, Any]:
+        """Disconnect from the bus. Returns the resulting connection state. Refused while bus
+        operations run or wait (see connection_operations), where the editor asks the user;
+        ``interrupt_operation`` true disconnects all the same, e.g. when an operation hangs. That
+        cuts a running download off partway and can leave its device partially loaded."""
 
         def disconnect() -> ConnectionState:
-            conn.disconnect()
+            _refuse_during_operation(interrupt_operation)
+            conn.disconnect(interrupt=True)
             return service.state
 
         return {"status": "disconnecting", "state": ctx.run_on_ui(disconnect).value}
@@ -1172,6 +1195,12 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         A device of another type than the project's (its mask version does not fit the application)
         is not loaded or unloaded: the call fails with the mask version that answered and the
         expected one. Check which device uses the address before retrying.
+
+        A FULL download of a device that answers at its address reads its serial number, and the
+        project records it when it has none for the device. One that differs is not recorded.
+        A FULL download gives the address to a new device only when no device answers there. It
+        fails when the device at the address refuses the connection (busy with another one: retry
+        later) or accepts none of the project's keys (check which device uses the address).
 
         ``use_serial_number`` addresses the device by its project serial (project_set_serial_number)
         instead of programming mode — for INDIVIDUAL_ADDRESS, or a FULL commissioning download of a
@@ -1346,19 +1375,21 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         def record() -> None:
             project = ctx.api.project
-            # First, as in OperationsService: it is stored in any case.
-            project.record_secure_download(device, result)
-            project.record_download(
-                nid,
-                resolved.value,
-                serial,
-                mac,
-                medium_config=parts.medium_config,
-                result=result,
-                filter_table=group_communication.filter_table
-                if group_communication
-                else None,
-            )
+            try:
+                project.record_download(
+                    nid,
+                    resolved.value,
+                    serial,
+                    mac,
+                    medium_config=parts.medium_config,
+                    result=result,
+                    filter_table=group_communication.filter_table
+                    if group_communication
+                    else None,
+                )
+            finally:
+                # As in OperationsService: also when the rest is refused.
+                project.record_secure_download(device, result)
             if ip_secure is not None and getattr(result, "secured", False):
                 project.record_ip_secure_download(device, ip_secure)
 

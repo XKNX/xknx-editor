@@ -106,6 +106,15 @@ msgstr "Oprire monitor de magistrală"
 msgid "Not possible while the bus monitor is running"
 msgstr "Nu este posibil cât timp rulează monitorul de magistrală"
 
+msgid "Not possible while an operation uses the connection: {operation}"
+msgstr "Nu este posibil cât timp o operație folosește conexiunea: {operation}"
+
+msgid "Operations on the bus are still running or waiting. If you disconnect now, a running download stops partway and can leave its device partially loaded, and waiting operations need a new connection."
+msgstr "Pe magistrală încă rulează sau așteaptă operații. Dacă vă deconectați acum, o descărcare în curs se oprește la jumătate și poate lăsa dispozitivul încărcat doar parțial, iar operațiile în așteptare au nevoie de o conexiune nouă."
+
+msgid "Disconnect Anyway"
+msgstr "Deconectare oricum"
+
 msgid "Answered the scan, but reading its details failed: {error}"
 msgstr "A răspuns la scanare, dar citirea detaliilor a eșuat: {error}"
 

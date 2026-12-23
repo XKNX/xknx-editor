@@ -153,8 +153,9 @@ class KeyringPanel:
             result = self._save_dialog.result()
             self._save_dialog = None
             if result:
-                path = result if result.endswith(".knxkeys") else f"{result}.knxkeys"
-                self._pending_export_path = path
+                self._pending_export_path = file_dialogs.with_extension(
+                    result, ".knxkeys"
+                )
                 self._export_password = ""
                 self._export_error = None
 

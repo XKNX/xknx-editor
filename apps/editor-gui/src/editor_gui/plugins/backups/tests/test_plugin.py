@@ -4,26 +4,43 @@ opened; the settings are kept."""
 
 from __future__ import annotations
 
+import errno
+import os
+import sqlite3
+import threading
 import time
-from collections.abc import Callable, Iterator
+from collections.abc import Callable, Generator, Iterator
+from contextlib import closing, contextmanager
 from dataclasses import dataclass, field
 from pathlib import Path
+from typing import Any
 
 import pytest
 from imgui_bundle import imgui
 
+from editor_gui import file_dialogs
+from editor_gui.concurrency import MainThreadExecutor
 from editor_gui.plugins.backups import service as service_mod
-from editor_gui.plugins.backups.plugin import BackupsPlugin
+from editor_gui.plugins.backups import settings as backup_settings
+from editor_gui.plugins.backups import store as store_mod
+from editor_gui.plugins.backups.plugin import BackupsPlugin, when
 from editor_gui.plugins.backups.settings import BackupSettings
 from editor_gui.plugins.backups.store import Backup
 from editor_gui.plugins.backups.strings import S
+from editor_gui.plugins.backups.tests.screen import Screen
 from editor_gui.plugins.base import API_VERSION, Logger, PluginAPI
 from editor_gui.plugins.catalog.service import CatalogService
 from editor_gui.plugins.connection.service import ConnectionService
 from editor_gui.plugins.logger import LogService
+from editor_gui.plugins.project import local_copy
 from editor_gui.plugins.project.service import ProjectService
 from editor_gui.settings_model import Setting
 from editor_gui.widgets import dialog
+
+_needs_permissions = pytest.mark.skipif(
+    os.name == "nt" or (hasattr(os, "geteuid") and os.geteuid() == 0),
+    reason="permissions do not stop this user from writing",
+)
 
 
 @dataclass
@@ -31,6 +48,7 @@ class Env:
     plugin: BackupsPlugin
     project: ProjectService
     path: Path
+    root: Path
     notes: list[str] = field(default_factory=list[str])
     warnings: list[str] = field(default_factory=list[str])
     opened: list[str] = field(default_factory=list[str])
@@ -51,8 +69,8 @@ class Env:
             imgui.end_frame()
             imgui.render()
 
-    def backup(self, comment: str = "") -> Backup:
-        result = self.plugin.service.create(comment).future.result(timeout=30)
+    def backup(self, comment: str = "", kind: str = "manual") -> Backup:
+        result = self.plugin.service.create(comment, kind).future.result(timeout=30)
         assert result is not None
         self.plugin.service.wait_idle(30)
         return result
@@ -112,12 +130,37 @@ def env(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[Env]:
     )
     plugin.service.set_settings(BackupSettings(folder=str(tmp_path / "backups")))
     project.new(path, name="Home")
-    holder.append(Env(plugin, project, path))
+    holder.append(Env(plugin, project, path, tmp_path / "backups"))
     yield holder[0]
     if project.is_open:
         project.close()
     plugin.shutdown(30)
     imgui.destroy_context(ctx)
+
+
+@pytest.fixture
+def screen(env: Env, monkeypatch: pytest.MonkeyPatch) -> Screen:
+    return Screen(monkeypatch, env.plugin.render_window, env.plugin)
+
+
+@pytest.fixture
+def folder_page(env: Env, monkeypatch: pytest.MonkeyPatch) -> Screen:
+    """The Backup Folder setting, as its page of the Settings window draws it."""
+    (setting,) = [s for s in env.plugin.settings() if s.key == "backup_folder"]
+    assert setting.render is not None
+    draw = setting.render
+
+    def render() -> None:
+        env.plugin.render_window()
+        imgui.set_next_window_pos(imgui.ImVec2(0, 0))
+        imgui.set_next_window_size(imgui.ImVec2(600, 200))
+        imgui.begin("Settings")
+        draw()
+        imgui.end()
+
+    # Ctrl+A selects everything, on a Mac too.
+    imgui.get_io().config_mac_osx_behaviors = False
+    return Screen(monkeypatch, render, env.plugin)
 
 
 def _until(check: Callable[[], bool]) -> None:
@@ -316,3 +359,565 @@ def test_a_backup_made_by_hand_is_not_pinned(env: Env) -> None:
     automatic = env.plugin.service.create(kind="interval").future.result(timeout=30)
     assert automatic is not None
     assert env.plugin._actions(automatic)[2][3] == ""  # pyright: ignore[reportPrivateUsage]
+
+
+# --- the actions of the window, clicked as a user does ---------------------------------------
+
+
+def _files(folder: Path) -> dict[str, bytes]:
+    """Every file below ``folder`` with its content."""
+    return {
+        str(p.relative_to(folder)): p.read_bytes()
+        for p in folder.rglob("*")
+        if p.is_file()
+    }
+
+
+def _damage(backup: Backup) -> None:
+    """Change bytes of the project in ``backup``: it stays in the list, but its project cannot be
+    read any more."""
+    data = bytearray(backup.path.read_bytes())
+    middle = len(data) // 2
+    data[middle : middle + 16] = bytes(b ^ 0xFF for b in data[middle : middle + 16])
+    backup.path.write_bytes(data)
+
+
+def _disk_full(*_args: object, **_kwargs: object) -> None:
+    raise OSError(errno.ENOSPC, "No space left on device")
+
+
+@contextmanager
+def _write_protected(folder: Path) -> Generator[None]:
+    folder.chmod(0o555)
+    try:
+        yield
+    finally:
+        folder.chmod(0o755)
+
+
+class _FileDialog:
+    """The system's file dialog: ``answer`` is what the user chose ("": canceled), None while it
+    is still shown."""
+
+    def __init__(self) -> None:
+        self.answer: str | None = None
+        self.suggested = ""
+
+    def show(self, _title: str, suggested: str, *_filters: list[str]) -> _FileDialog:
+        self.answer, self.suggested = None, suggested
+        return self
+
+    def ready(self, timeout: int = 0) -> bool:
+        return self.answer is not None
+
+    def result(self) -> str:
+        assert self.answer is not None
+        return self.answer
+
+
+@pytest.fixture
+def save(monkeypatch: pytest.MonkeyPatch) -> _FileDialog:
+    shown = _FileDialog()
+    monkeypatch.setattr(file_dialogs, "save_file", shown.show)
+    return shown
+
+
+@pytest.fixture
+def choose_folder(monkeypatch: pytest.MonkeyPatch) -> _FileDialog:
+    shown = _FileDialog()
+    monkeypatch.setattr(file_dialogs, "select_folder", shown.show)
+    return shown
+
+
+def _project_name(path: Path) -> str:
+    with closing(sqlite3.connect(path)) as db:
+        return str(db.execute("SELECT name FROM projects").fetchone()[0])
+
+
+def _starts(text: str) -> str:
+    """The part of a message before its error."""
+    return text.format(error="")
+
+
+def test_restore_chosen_in_the_list(env: Env, screen: Screen) -> None:
+    older = env.backup("older")
+    env.project.set_project_name("Second")
+    env.backup("newer")
+    env.project.set_project_name("Third")
+    screen.choose(older)
+    screen.click(S.BTN_RESTORE)
+    assert S.RESTORE_TEXT.format(created=when(older.info.created)) in screen.texts
+    assert S.COMMENT_LINE.format(comment="older") in screen.texts
+    assert env.name() == "Third"
+    screen.click(S.BTN_RESTORE_OK)
+    # The backup chosen, not the newest one.
+    assert env.name() == "Home"
+    assert env.notes[-1] == S.RESTORED.format(created=when(older.info.created))
+    assert env.warnings == []
+
+
+def test_a_double_click_asks_to_restore(env: Env, screen: Screen) -> None:
+    backup = env.backup("this one")
+    env.project.set_project_name("Changed")
+    screen.open_list()
+    screen.double_click(screen.row(backup))
+    assert S.COMMENT_LINE.format(comment="this one") in screen.texts
+    assert env.name() == "Changed"
+    screen.click(S.BTN_RESTORE_OK)
+    assert env.name() == "Home"
+
+
+def test_restore_canceled(env: Env, screen: Screen) -> None:
+    backup = env.backup()
+    env.project.set_project_name("Changed")
+    before = _files(env.root)
+    screen.choose(backup)
+    screen.click(S.BTN_RESTORE)
+    screen.click(S.BTN_CANCEL)
+    assert S.BTN_RESTORE_OK not in screen.rects
+    assert env.name() == "Changed"
+    assert _files(env.root) == before
+
+
+def test_restore_of_a_damaged_backup_changes_nothing(env: Env, screen: Screen) -> None:
+    env.backup("intact")
+    backup = env.backup("damaged")
+    _damage(backup)
+    env.project.set_project_name("Changed")
+    before = _files(env.root)
+    screen.choose(backup)
+    screen.click(S.BTN_RESTORE)
+    screen.click(S.BTN_RESTORE_OK)
+    (warning,) = env.warnings
+    assert warning.startswith(_starts(S.RESTORE_FAILED))
+    assert env.name() == "Changed"
+    assert _files(env.root) == before
+
+
+def test_no_restore_when_the_state_before_cannot_be_kept(
+    env: Env, screen: Screen, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    backup = env.backup()
+    env.project.set_project_name("Changed")
+    before = _files(env.root)
+    real = store_mod.write_backup
+
+    def full(*args: Any) -> Backup:
+        with monkeypatch.context() as patch:
+            patch.setattr(os, "replace", _disk_full)
+            return real(*args)
+
+    monkeypatch.setattr(service_mod, "write_backup", full)
+    screen.choose(backup)
+    screen.click(S.BTN_RESTORE)
+    screen.click(S.BTN_RESTORE_OK)
+    (warning,) = env.warnings
+    assert "No space left on device" in warning
+    assert env.name() == "Changed"
+    assert _files(env.root) == before
+
+
+def test_the_project_stays_open_when_the_restored_one_cannot_be_written(
+    env: Env, screen: Screen, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    env.project.set_project_password("secret")
+    backup = env.backup()
+    env.project.set_project_name("Changed")
+    monkeypatch.setattr(local_copy.shutil, "copyfile", _disk_full)
+    screen.choose(backup)
+    screen.click(S.BTN_RESTORE)
+    screen.click(S.BTN_RESTORE_OK)
+    (warning,) = env.warnings
+    assert "No space left on device" in warning
+    assert env.project.path == env.path
+    assert env.name() == "Changed"
+    assert env.project.project_password == "secret"
+    # The state before was kept all the same.
+    kinds = [b.info.kind for b in env.plugin.service.list_now()]
+    assert kinds == ["restore", "manual"]
+
+
+def test_a_wrong_password_for_a_backup_is_told_and_asked_again(
+    env: Env, screen: Screen
+) -> None:
+    env.project.set_project_password("old")
+    backup = env.backup()
+    env.project.set_project_password("new")
+    env.project.set_project_name("Changed")
+    before = _files(env.root)
+    screen.choose(backup)
+    screen.click(S.BTN_RESTORE)
+    screen.click(S.BTN_RESTORE_OK)
+    assert S.RESTORE_PASSWORD in screen.texts
+    assert S.WRONG_PASSWORD not in screen.texts
+    # Nothing to try without a password.
+    screen.click(S.BTN_RESTORE_OK)
+    assert "##backup_password" in screen.rects
+
+    screen.click("##backup_password")
+    screen.type("wrong")
+    screen.click(S.BTN_RESTORE_OK)
+    assert S.WRONG_PASSWORD in screen.texts
+    assert env.name() == "Changed"
+    assert env.project.project_password == "new"
+    assert _files(env.root) == before
+
+    # The field is empty again: only what is typed now counts.
+    screen.type("old")
+    screen.click(S.BTN_RESTORE_OK)
+    assert env.name() == "Home"
+    assert env.project.project_password == "old"
+
+
+def test_the_password_dialog_canceled(env: Env, screen: Screen) -> None:
+    env.project.set_project_password("old")
+    backup = env.backup()
+    env.project.set_project_password("new")
+    before = _files(env.root)
+    screen.choose(backup)
+    screen.click(S.BTN_RESTORE)
+    screen.click(S.BTN_RESTORE_OK)
+    screen.type("old")
+    screen.click(S.BTN_CANCEL)
+    assert "##backup_password" not in screen.rects
+    assert env.project.project_password == "new"
+    assert _files(env.root) == before
+
+
+def test_export_writes_the_chosen_backup(
+    env: Env, screen: Screen, save: _FileDialog, tmp_path: Path
+) -> None:
+    backup = env.backup()
+    env.project.set_project_name("Changed")
+    screen.choose(backup)
+    screen.click(S.BTN_EXPORT)
+    assert save.suggested == f"{backup.path.stem}.xknx"
+    # A name without an extension gets the one of a project.
+    save.answer = str(tmp_path / "exported")
+    screen.frames(2)
+    assert _project_name(tmp_path / "exported.xknx") == "Home"
+    assert env.notes[-1] == S.EXPORTED.format(name="exported.xknx")
+    assert env.warnings == []
+
+
+def test_export_canceled(
+    env: Env, screen: Screen, save: _FileDialog, tmp_path: Path
+) -> None:
+    backup = env.backup()
+    screen.choose(backup)
+    screen.click(S.BTN_EXPORT)
+    before, notes = _files(tmp_path), list(env.notes)
+    save.answer = ""
+    screen.frames(2)
+    assert _files(tmp_path) == before
+    assert env.notes == notes
+    assert env.warnings == []
+
+
+def test_export_of_a_damaged_backup_keeps_the_file_there(
+    env: Env, screen: Screen, save: _FileDialog, tmp_path: Path
+) -> None:
+    backup = env.backup()
+    _damage(backup)
+    folder = tmp_path / "exports"
+    folder.mkdir()
+    (folder / "home.xknx").write_bytes(b"another project")
+    screen.choose(backup)
+    screen.click(S.BTN_EXPORT)
+    save.answer = str(folder / "home.xknx")
+    screen.frames(2)
+    (warning,) = env.warnings
+    assert warning.startswith(_starts(S.FAILED))
+    assert _files(folder) == {"home.xknx": b"another project"}
+
+
+def test_export_over_the_open_project_is_refused(
+    env: Env, screen: Screen, save: _FileDialog
+) -> None:
+    backup = env.backup()
+    env.project.set_project_name("Changed")
+    screen.choose(backup)
+    screen.click(S.BTN_EXPORT)
+    save.answer = str(env.path)
+    screen.frames(2)
+    assert env.warnings == [
+        S.FAILED.format(error="the backup cannot replace the open project's file")
+    ]
+    assert _project_name(env.path) == "Changed"
+
+
+@_needs_permissions
+def test_export_into_a_write_protected_folder(
+    env: Env, screen: Screen, save: _FileDialog, tmp_path: Path
+) -> None:
+    backup = env.backup()
+    folder = tmp_path / "exports"
+    folder.mkdir()
+    screen.choose(backup)
+    screen.click(S.BTN_EXPORT)
+    with _write_protected(folder):
+        save.answer = str(folder / "home.xknx")
+        screen.frames(2)
+    (warning,) = env.warnings
+    assert "Permission denied" in warning
+    assert _files(folder) == {}
+
+
+def test_another_backup_deleted_while_the_save_dialog_is_shown(
+    env: Env, screen: Screen, save: _FileDialog, tmp_path: Path
+) -> None:
+    # The system's save dialog is a window of its own: the list can be used meanwhile.
+    exported = env.backup("exported")
+    env.project.set_project_name("Second")
+    deleted = env.backup("deleted")
+    screen.choose(exported)
+    screen.click(S.BTN_EXPORT)
+    screen.click(screen.row(deleted))
+    screen.click(S.BTN_DELETE)
+    save.answer = str(tmp_path / "exported.xknx")
+    screen.frames(2)
+    assert _project_name(tmp_path / "exported.xknx") == "Home"
+    screen.click(S.BTN_DELETE_OK)
+    assert not deleted.path.exists()
+    assert exported.path.exists()
+
+
+def test_compare_chosen_in_the_list(env: Env, screen: Screen) -> None:
+    backup = env.backup()
+    env.project.set_project_name("Second")
+    env.backup()
+    screen.choose(backup)
+    screen.click(S.BTN_COMPARE)
+    name = S.COMPARE_NAME.format(created=when(backup.info.created))
+    assert env.compared == [(str(backup.path), name, None)]
+    assert not env.list_shown()
+
+
+def test_keep_a_backup_and_no_longer_keep_it(env: Env, screen: Screen) -> None:
+    backup = env.backup(kind="interval")
+    screen.choose(backup)
+    screen.click(S.BTN_PIN)
+    assert [b.pinned for b in env.plugin.service.list_now()] == [True]
+    env.plugin.service.wait_idle(30)
+    screen.frames(2)
+    # The list tells it, and offers the opposite.
+    assert f"{S.KIND['interval']}, {S.PINNED}" in screen.texts
+    assert S.BTN_PIN not in screen.rects
+    screen.click(S.BTN_UNPIN)
+    assert [b.pinned for b in env.plugin.service.list_now()] == [False]
+    assert env.warnings == []
+
+
+@_needs_permissions
+def test_a_backup_in_a_write_protected_folder_is_neither_kept_nor_deleted(
+    env: Env, screen: Screen
+) -> None:
+    backup = env.backup(kind="interval")
+    before = _files(env.root)
+    screen.choose(backup)
+    with _write_protected(backup.path.parent):
+        screen.click(S.BTN_PIN)
+        assert len(env.warnings) == 1
+        screen.click(S.BTN_DELETE)
+        screen.click(S.BTN_DELETE_OK)
+    assert len(env.warnings) == 2
+    assert all("Permission denied" in text for text in env.warnings)
+    assert _files(env.root) == before
+
+
+def test_check_tells_whether_a_backup_is_intact(env: Env, screen: Screen) -> None:
+    intact = env.backup("intact")
+    damaged = env.backup("damaged")
+    _damage(damaged)
+    before = _files(env.root)
+    screen.choose(intact)
+    screen.click(S.BTN_CHECK)
+    assert S.CHECK_OK in screen.texts
+    screen.click(S.BTN_OK)
+    assert S.BTN_OK not in screen.rects
+
+    screen.click(screen.row(damaged))
+    screen.click(S.BTN_CHECK)
+    assert S.CHECK_OK not in screen.texts
+    assert any(t.startswith(_starts(S.CHECK_FAILED)) for t in screen.texts)
+    assert _files(env.root) == before
+
+
+def test_no_other_action_starts_while_a_backup_is_checked(
+    env: Env, screen: Screen, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    ui = MainThreadExecutor()
+    env.plugin._api.main_thread = ui  # pyright: ignore[reportPrivateUsage]
+    backup = env.backup()
+    release = threading.Event()
+
+    def check(_path: Path) -> None:
+        release.wait(30)
+
+    monkeypatch.setattr(service_mod, "check_backup", check)
+    screen.choose(backup)
+    screen.click(S.BTN_CHECK)
+    try:
+        screen.click(S.BTN_DELETE)
+        assert S.BTN_DELETE_OK not in screen.rects
+    finally:
+        release.set()
+    _until(lambda: not env.plugin._busy)  # pyright: ignore[reportPrivateUsage]
+    ui.drain()
+    screen.frames(2)
+    assert S.CHECK_OK in screen.texts
+    screen.click(S.BTN_OK)
+    screen.click(S.BTN_DELETE)
+    assert S.BTN_DELETE_OK in screen.rects
+
+
+def test_delete_only_the_chosen_backup(env: Env, screen: Screen) -> None:
+    kept = env.backup("kept")
+    backup = env.backup("deleted")
+    before = _files(env.root)
+    screen.choose(backup)
+    screen.click(S.BTN_DELETE)
+    assert S.COMMENT_LINE.format(comment="deleted") in screen.texts
+    screen.click(S.BTN_CANCEL)
+    assert S.BTN_DELETE_OK not in screen.rects
+    assert _files(env.root) == before
+
+    screen.click(S.BTN_DELETE)
+    screen.click(S.BTN_DELETE_OK)
+    assert [b.path for b in env.plugin.service.list_now()] == [kept.path]
+    env.plugin.service.wait_idle(30)
+    screen.frames(2)
+    assert screen.row(backup) not in screen.rects
+    assert screen.row(kept) in screen.rects
+
+
+def test_create_canceled(env: Env, screen: Screen) -> None:
+    screen.open_list()
+    screen.click(S.BTN_CREATE)
+    screen.type("not wanted")
+    screen.click(S.BTN_CANCEL)
+    env.plugin.service.wait_idle(30)
+    assert S.BTN_CREATE_OK not in screen.rects
+    assert env.plugin.service.list_now() == []
+
+
+def test_create_tells_that_the_disk_is_full(
+    env: Env, screen: Screen, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    env.backup("before")
+    before = _files(env.root)
+    screen.open_list()
+    screen.click(S.BTN_CREATE)
+    monkeypatch.setattr(os, "replace", _disk_full)
+    screen.click(S.BTN_CREATE_OK)
+    env.plugin.service.wait_idle(30)
+    screen.frames(2)
+    assert any("No space left on device" in text for text in screen.texts)
+    # Nothing half-written stays behind.
+    assert _files(env.root) == before
+    assert env.name() == "Home"
+
+
+# --- a project file that cannot be opened ----------------------------------------------------
+
+
+def _offer(env: Env, screen: Screen) -> Backup:
+    """Damage the project file and offer its backup, which is returned."""
+    backup = env.backup()
+    env.project.close()
+    env.path.write_bytes(b"damaged")
+    env.plugin.offer_restore(str(env.path), "file is not a database")
+    _until(lambda: env.plugin._damaged is not None)  # pyright: ignore[reportPrivateUsage]
+    screen.frames(3)
+    text = S.DAMAGED_TEXT.format(name=env.path.name, error="file is not a database")
+    assert text in screen.texts
+    return backup
+
+
+def test_the_offer_for_a_damaged_project_canceled(env: Env, screen: Screen) -> None:
+    _offer(env, screen)
+    screen.click(S.BTN_CANCEL)
+    assert S.BTN_RESTORE_OK not in screen.rects
+    assert env.path.read_bytes() == b"damaged"
+    assert env.opened == []
+
+
+def test_a_damaged_project_keeps_its_place_when_its_backup_is_damaged_too(
+    env: Env, screen: Screen
+) -> None:
+    _damage(_offer(env, screen))
+    screen.click(S.BTN_RESTORE_OK)
+    (warning,) = env.warnings
+    assert warning.startswith(_starts(S.RESTORE_FAILED))
+    assert env.opened == []
+    assert env.path.read_bytes() == b"damaged"
+    assert list(env.path.parent.glob("*home*")) == [env.path]
+
+
+# --- the backup folder -----------------------------------------------------------------------
+
+
+def test_choose_the_backup_folder(
+    env: Env, folder_page: Screen, choose_folder: _FileDialog, tmp_path: Path
+) -> None:
+    earlier = env.backup()
+    other = tmp_path / "other"
+    folder_page.click(S.BTN_CHOOSE_FOLDER)
+    assert choose_folder.suggested == str(env.root)
+    choose_folder.answer = str(other)
+    folder_page.frames(2)
+    assert backup_settings.load().folder == str(other)
+    assert env.backup().path.is_relative_to(other)
+    # The backups made before stay where they are.
+    assert earlier.path.exists()
+
+    folder_page.click(S.BTN_DEFAULT_FOLDER)
+    assert backup_settings.load().folder == ""
+    assert env.backup().path.is_relative_to(backup_settings.default_folder())
+
+
+def test_choosing_the_backup_folder_canceled(
+    env: Env, folder_page: Screen, choose_folder: _FileDialog
+) -> None:
+    folder_page.click(S.BTN_CHOOSE_FOLDER)
+    choose_folder.answer = ""
+    folder_page.frames(2)
+    assert backup_settings.load().folder == str(env.root)
+
+
+def test_a_typed_backup_folder_is_kept_once_the_field_is_left(
+    env: Env, folder_page: Screen, tmp_path: Path
+) -> None:
+    folder_page.click("##backup_folder")
+    folder_page.type(f"  {tmp_path / 'typed'} ", replace=True)
+    assert backup_settings.load().folder == str(env.root)
+    folder_page.leave_field()
+    assert backup_settings.load().folder == str(tmp_path / "typed")
+
+
+def test_a_backup_folder_that_cannot_be_used(
+    env: Env, folder_page: Screen, choose_folder: _FileDialog, tmp_path: Path
+) -> None:
+    earlier = env.backup()
+    before = _files(env.root)
+    blocked = tmp_path / "file"
+    blocked.write_bytes(b"not a folder")
+    folder_page.click(S.BTN_CHOOSE_FOLDER)
+    choose_folder.answer = str(blocked)
+    folder_page.frames(2)
+
+    # No backups there, and making one says why it fails.
+    folder_page.open_list()
+    assert S.NO_BACKUPS in folder_page.texts
+    folder_page.click(S.BTN_CREATE)
+    folder_page.click(S.BTN_CREATE_OK)
+    env.plugin.service.wait_idle(30)
+    folder_page.frames(2)
+    (error,) = [t for t in folder_page.texts if t.startswith(_starts(S.FAILED))]
+    assert repr(str(blocked))[1:-1] in error
+    assert blocked.read_bytes() == b"not a folder"
+    assert _files(env.root) == before
+
+    # Back in the folder from before, its backups are there again.
+    env.plugin.service.set_settings(BackupSettings(folder=str(env.root)))
+    assert [b.path for b in env.plugin.service.list_now()] == [earlier.path]

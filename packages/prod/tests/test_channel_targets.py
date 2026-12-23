@@ -3,10 +3,14 @@ channel (for the "apply to all channels" toggle), positionally within structural
 
 from __future__ import annotations
 
+from xknxeditor.namespaces.intermediate import ParameterTypeTypeRestrictionBase
 from xknxeditor.prod.parser_v2.ui import UiParameterBlock, UiTab
 from xknxeditor.prod.parser_v2.ui.channel_parameters import channel_apply_targets
 from xknxeditor.prod.parser_v2.ui.parameter import (
     CheckBoxWidget,
+    EnumChoice,
+    EnumWidget,
+    NumberWidget,
     TextWidget,
     UiParameter,
 )
@@ -89,3 +93,41 @@ def test_a_label_indented_in_one_channel_only_still_maps():
     ]
     assert channel_apply_targets(tree, "R-1-delay") == ["R-2-delay"]
     assert channel_apply_targets(tree, "R-2-desc") == ["R-1-desc"]
+
+
+def _function(n: int, on: str, off: str) -> UiParameterBlock:
+    choices = tuple(
+        EnumChoice(value=value, label=label, id=f"PT-{n}_EN-{value}")
+        for value, label in enumerate((on, off))
+    )
+    widget = EnumWidget(choices=choices, base=ParameterTypeTypeRestrictionBase.VALUE)
+    return UiParameterBlock(
+        id=f"PB-{n}", text=f"C {n}", children=(_p(f"R-{n}", "When pressed", widget),)
+    )
+
+
+def test_choices_with_other_texts_are_another_parameter():
+    # Each channel may have a parameter type of its own; what counts is what it offers.
+    tree = [
+        UiTab(
+            id="t",
+            children=(
+                _function(1, "ON", "OFF"),
+                _function(2, "ON", "OFF"),
+                _function(3, "Forcing active, ON", "Forcing active, OFF"),
+            ),
+        )
+    ]
+    assert channel_apply_targets(tree, "R-1") == ["R-2"]
+    assert channel_apply_targets(tree, "R-3") == []
+
+
+def test_numbers_with_another_range_are_another_parameter():
+    def channel(n: int, maximum: int) -> UiParameterBlock:
+        number = NumberWidget(min=0, max=maximum)
+        return UiParameterBlock(
+            id=f"PB-{n}", text=f"C {n}", children=(_p(f"R-{n}", "Time", number),)
+        )
+
+    tree = [UiTab(id="t", children=(channel(1, 255), channel(2, 60), channel(3, 255)))]
+    assert channel_apply_targets(tree, "R-1") == ["R-3"]

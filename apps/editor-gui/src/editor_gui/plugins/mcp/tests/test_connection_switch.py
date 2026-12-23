@@ -41,6 +41,7 @@ class _Connected:
             supports_secure=False,
         )
         self.switched: list[ConnectionType] = []
+        self.operation_on_connection: str | None = None
 
     def offered_transports(self) -> list[tuple[ConnectionType, str]]:
         return [
@@ -48,7 +49,7 @@ class _Connected:
             (ConnectionType.TUNNELING, "UDP"),
         ]
 
-    def switch_connection_type(self, ctype: ConnectionType) -> None:
+    def switch_connection_type(self, ctype: ConnectionType, *, interrupt: bool) -> None:
         self.switched.append(ctype)
         self.connection_type = "tunneling"
 

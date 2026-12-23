@@ -73,6 +73,10 @@ async def _run(
         tool_key_loaded = False
         tool_key_sent = False
 
+        def prevalidate(self) -> list[object]:
+            trace.append("check")
+            return []
+
         async def run(self, progress: Any = None, memory_progress: Any = None) -> None:
             trace.append("run")
             if memory_progress is not None:
@@ -90,7 +94,11 @@ async def _run(
     async def same_scope(*args: Any) -> Any:
         return dl._ScopeCheck(args[5])  # pyright: ignore[reportPrivateUsage]
 
+    async def fake_serial(*_args: Any) -> None:
+        trace.append("serial")
+
     monkeypatch.setattr(dl, "_device_descriptor", fake_descriptor)
+    monkeypatch.setattr(dl, "_device_serial_number", fake_serial)
     monkeypatch.setattr(commissioning, "program_individual_address", fake_program)
     monkeypatch.setattr(dl, "_after_unload_procedure", fake_after_unload)
     monkeypatch.setattr(dl, "_resolve_controls", fake_resolve)
@@ -124,7 +132,7 @@ async def test_full_download_assigns_address_when_absent(
     trace = await _run(
         monkeypatch, present=False, scope=DownloadScope.FULL, commission=True
     )
-    assert trace == ["probe", "assign:1.1.24", "run"]
+    assert trace == ["probe", "check", "assign:1.1.24", "run"]
 
 
 async def test_full_download_gives_a_new_rf_device_its_domain_address(
@@ -139,6 +147,7 @@ async def test_full_download_gives_a_new_rf_device_its_domain_address(
     )
     assert trace == [
         "probe",
+        "check",
         "assign:1.1.24",
         "domain:00fa12345678",
         "run",
@@ -151,7 +160,7 @@ async def test_full_download_skips_assign_when_present(
     trace = await _run(
         monkeypatch, present=True, scope=DownloadScope.FULL, commission=True
     )
-    assert trace == ["probe", "run"]
+    assert trace == ["probe", "serial", "run"]
 
 
 async def test_partial_download_never_commissions(

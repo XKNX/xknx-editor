@@ -31,6 +31,7 @@ from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 from sqlalchemy import JSON, String, inspect, or_, select
 from sqlalchemy.orm import Session
 
+from xknxeditor.proj.core.loaded_keys import SECURITY_SUBTREES
 from xknxeditor.proj.models import (
     Base,
     Device,
@@ -296,8 +297,9 @@ def _has_secure(text: str | None) -> bool:
 
 def has_secure_data(session: Session) -> bool:
     """Whether the project holds KNX Secure data: secured group addresses or their keys, a device's
-    keys, authentication code or management password, a bus interface password, a point-to-point
-    link key, a device certificate, or the IP backbone key. Such a project needs a password."""
+    keys (also those of one it replaced), authentication code or management password, a bus
+    interface password, a point-to-point link key, a device certificate, or the IP backbone key.
+    Such a project needs a password."""
     secure_group_address = session.query(GroupAddress.id).filter(
         (GroupAddress.data_secure.is_(True)) | (GroupAddress.security_key.is_not(None))
     )
@@ -317,5 +319,5 @@ def has_secure_data(session: Session) -> bool:
         for (subtrees,) in session.query(Device.extra_subtrees)
         if subtrees
         for name, xml in subtrees.items()
-        if name in ("Security", "BusInterfaces")
+        if name in SECURITY_SUBTREES
     )

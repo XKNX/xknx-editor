@@ -1030,6 +1030,21 @@ msgstr "Фільтрувати параметри…"
 msgid "Apply Changes to All Channels"
 msgstr "Застосувати зміни до всіх каналів"
 
+msgid "Also changed in {count} other channel"
+msgid_plural "Also changed in {count} other channels"
+msgstr[0] "Змінено також в {count} іншому каналі"
+msgstr[1] "Змінено також в {count} інших каналах"
+msgstr[2] "Змінено також в {count} інших каналах"
+
+msgid "Not changed in {count} channel: {channels}"
+msgid_plural "Not changed in {count} channels: {channels}"
+msgstr[0] "Не змінено в {count} каналі: {channels}"
+msgstr[1] "Не змінено в {count} каналах: {channels}"
+msgstr[2] "Не змінено в {count} каналах: {channels}"
+
+msgid "No matching parameter found in other channels"
+msgstr "В інших каналах відповідний параметр не знайдено"
+
 msgid "Hardware"
 msgstr "Hardware"
 
@@ -3065,6 +3080,12 @@ msgstr "Зашифровано"
 msgid "The device did not respond ({detail})."
 msgstr "Пристрій не відповів ({detail})."
 
+msgid "The device at {address} refused the connection. Another program may be connected to it. Try again in a moment."
+msgstr "Пристрій з адресою {address} відхилив з'єднання. Можливо, до нього підключена інша програма. Спробуйте ще раз трохи згодом."
+
+msgid "A device already uses the address {address}, but it cannot be programmed ({detail}). Check which device it is."
+msgstr "Адресу {address} вже використовує пристрій, який неможливо запрограмувати ({detail}). Перевірте, який це пристрій."
+
 msgid "Check that the device is powered and can be reached from this interface (line, coupler)."
 msgstr "Перевірте, що на пристрій подано живлення і він доступний з цього інтерфейсу (лінія, лінійний з'єднувач)."
 
@@ -3073,6 +3094,12 @@ msgstr "Для нового пристрою переведіть у режим 
 
 msgid "The download failed after it had begun to write the device, so the device may be partially loaded. Program it again to restore a working state. Cause: {cause}"
 msgstr "Завантаження перервалося після того, як почався запис у пристрій, тому пристрій може бути завантажений лише частково. Запрограмуйте його знову, щоб відновити робочий стан. Причина: {cause}"
+
+msgid "The unload failed after it had begun to write the device, so the device may be partially unloaded. Unload it again, or program it to use it. Cause: {cause}"
+msgstr "Вивантаження перервалося після того, як почався запис у пристрій, тому пристрій може бути вивантажений лише частково. Вивантажте його знову або запрограмуйте, щоб використовувати. Причина: {cause}"
+
+msgid "The unload was canceled after it had begun to write the device, so the device may be partially unloaded. Unload it again, or program it to use it."
+msgstr "Вивантаження було скасовано після того, як почався запис у пристрій, тому пристрій може бути вивантажений лише частково. Вивантажте його знову або запрограмуйте, щоб використовувати."
 
 msgid "Running"
 msgstr "Виконується"
