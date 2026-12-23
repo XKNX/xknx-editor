@@ -3080,6 +3080,12 @@ msgstr "Для нового пристрою переведіть у режим 
 msgid "The download failed after it had begun to write the device, so the device may be partially loaded. Program it again to restore a working state. Cause: {cause}"
 msgstr "Завантаження перервалося після того, як почався запис у пристрій, тому пристрій може бути завантажений лише частково. Запрограмуйте його знову, щоб відновити робочий стан. Причина: {cause}"
 
+msgid "The unload failed after it had begun to write the device, so the device may be partially unloaded. Unload it again, or program it to use it. Cause: {cause}"
+msgstr "Вивантаження перервалося після того, як почався запис у пристрій, тому пристрій може бути вивантажений лише частково. Вивантажте його знову або запрограмуйте, щоб використовувати. Причина: {cause}"
+
+msgid "The unload was canceled after it had begun to write the device, so the device may be partially unloaded. Unload it again, or program it to use it."
+msgstr "Вивантаження було скасовано після того, як почався запис у пристрій, тому пристрій може бути вивантажений лише частково. Вивантажте його знову або запрограмуйте, щоб використовувати."
+
 msgid "Running"
 msgstr "Виконується"
 

@@ -3080,6 +3080,12 @@ msgstr "Yeni bir cihaz için tam olarak bir cihazı programlama moduna alın. Ak
 msgid "The download failed after it had begun to write the device, so the device may be partially loaded. Program it again to restore a working state. Cause: {cause}"
 msgstr "İndirme, cihaza yazmaya başladıktan sonra başarısız oldu; bu nedenle cihaz yalnızca kısmen yüklenmiş olabilir. Çalışır bir duruma getirmek için cihazı yeniden programlayın. Neden: {cause}"
 
+msgid "The unload failed after it had begun to write the device, so the device may be partially unloaded. Unload it again, or program it to use it. Cause: {cause}"
+msgstr "Boşaltma, cihaza yazmaya başladıktan sonra başarısız oldu; bu nedenle cihaz yalnızca kısmen boşaltılmış olabilir. Cihazı yeniden boşaltın veya kullanmak için programlayın. Neden: {cause}"
+
+msgid "The unload was canceled after it had begun to write the device, so the device may be partially unloaded. Unload it again, or program it to use it."
+msgstr "Boşaltma, cihaza yazmaya başladıktan sonra iptal edildi; bu nedenle cihaz yalnızca kısmen boşaltılmış olabilir. Cihazı yeniden boşaltın veya kullanmak için programlayın."
+
 msgid "Running"
 msgstr "Çalışıyor"
 

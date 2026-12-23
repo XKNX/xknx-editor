@@ -3107,6 +3107,12 @@ msgstr "Pri novi napravi preklopite v način programiranja natanko eno napravo. 
 msgid "The download failed after it had begun to write the device, so the device may be partially loaded. Program it again to restore a working state. Cause: {cause}"
 msgstr "Prenos ni uspel, potem ko je že začel pisati v napravo, zato je naprava morda naložena le delno. Znova jo programirajte, da obnovite delujoče stanje. Vzrok: {cause}"
 
+msgid "The unload failed after it had begun to write the device, so the device may be partially unloaded. Unload it again, or program it to use it. Cause: {cause}"
+msgstr "Praznjenje ni uspelo, potem ko je že začelo pisati v napravo, zato je naprava morda izpraznjena le delno. Izpraznite jo znova ali jo programirajte, če jo želite uporabljati. Vzrok: {cause}"
+
+msgid "The unload was canceled after it had begun to write the device, so the device may be partially unloaded. Unload it again, or program it to use it."
+msgstr "Praznjenje je bilo preklicano, potem ko je že začelo pisati v napravo, zato je naprava morda izpraznjena le delno. Izpraznite jo znova ali jo programirajte, če jo želite uporabljati."
+
 msgid "Running"
 msgstr "Izvajanje"
 

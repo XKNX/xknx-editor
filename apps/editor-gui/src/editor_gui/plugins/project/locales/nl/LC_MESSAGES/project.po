@@ -3109,6 +3109,12 @@ msgstr "Zet bij een nieuw apparaat precies één apparaat in de programmeermodus
 msgid "The download failed after it had begun to write the device, so the device may be partially loaded. Program it again to restore a working state. Cause: {cause}"
 msgstr "Het downloaden is mislukt nadat het al naar het apparaat was begonnen te schrijven, dus het apparaat is mogelijk maar gedeeltelijk geladen. Programmeer het opnieuw om een werkende toestand te herstellen. Oorzaak: {cause}"
 
+msgid "The unload failed after it had begun to write the device, so the device may be partially unloaded. Unload it again, or program it to use it. Cause: {cause}"
+msgstr "Het ontladen is mislukt nadat het al naar het apparaat was begonnen te schrijven, dus het apparaat is mogelijk maar gedeeltelijk ontladen. Ontlaad het opnieuw of programmeer het om het te gebruiken. Oorzaak: {cause}"
+
+msgid "The unload was canceled after it had begun to write the device, so the device may be partially unloaded. Unload it again, or program it to use it."
+msgstr "Het ontladen is geannuleerd nadat het al naar het apparaat was begonnen te schrijven, dus het apparaat is mogelijk maar gedeeltelijk ontladen. Ontlaad het opnieuw of programmeer het om het te gebruiken."
+
 msgid "Running"
 msgstr "Wordt uitgevoerd"
 

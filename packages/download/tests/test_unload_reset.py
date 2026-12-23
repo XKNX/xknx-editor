@@ -277,6 +277,11 @@ async def test_an_unload_procedure_with_a_reset_tells_whether_it_was_confirmed(
     device.master_reset_unanswered = FrameNotSent
     with pytest.raises(FrameNotSent):
         await _download(monkeypatch, device, DownloadScope.UNLOAD, secure=False)
+    # A refused one changed nothing either: the device is still loaded.
+    device = CaptureDevice()
+    device.master_reset_error_code = 1
+    with pytest.raises(MasterResetRefused):
+        await _download(monkeypatch, device, DownloadScope.UNLOAD, secure=False)
 
 
 async def _canceled(

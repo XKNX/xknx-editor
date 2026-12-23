@@ -3107,6 +3107,12 @@ msgstr "Pentru un dispozitiv nou, treceți exact un dispozitiv în modul de prog
 msgid "The download failed after it had begun to write the device, so the device may be partially loaded. Program it again to restore a working state. Cause: {cause}"
 msgstr "Descărcarea a eșuat după ce începuse să scrie în dispozitiv, așa că dispozitivul poate fi încărcat doar parțial. Programați-l din nou pentru a restabili o stare funcțională. Cauză: {cause}"
 
+msgid "The unload failed after it had begun to write the device, so the device may be partially unloaded. Unload it again, or program it to use it. Cause: {cause}"
+msgstr "Dezinstalarea a eșuat după ce începuse să scrie în dispozitiv, așa că dispozitivul poate fi dezinstalat doar parțial. Dezinstalați din nou sau programați dispozitivul pentru a-l folosi. Cauză: {cause}"
+
+msgid "The unload was canceled after it had begun to write the device, so the device may be partially unloaded. Unload it again, or program it to use it."
+msgstr "Dezinstalarea a fost anulată după ce începuse să scrie în dispozitiv, așa că dispozitivul poate fi dezinstalat doar parțial. Dezinstalați din nou sau programați dispozitivul pentru a-l folosi."
+
 msgid "Running"
 msgstr "Se execută"
 

@@ -3080,6 +3080,12 @@ msgstr "En un dispositivo nuevo, ponga exactamente un dispositivo en modo progra
 msgid "The download failed after it had begun to write the device, so the device may be partially loaded. Program it again to restore a working state. Cause: {cause}"
 msgstr "La descarga falló después de haber empezado a escribir en el dispositivo, por lo que el dispositivo puede estar cargado solo en parte. Vuelva a programarlo para restablecer un estado operativo. Causa: {cause}"
 
+msgid "The unload failed after it had begun to write the device, so the device may be partially unloaded. Unload it again, or program it to use it. Cause: {cause}"
+msgstr "La desprogramación falló después de haber empezado a escribir en el dispositivo, por lo que el dispositivo puede estar desprogramado solo en parte. Vuelva a desprogramarlo o prográmelo para usarlo. Causa: {cause}"
+
+msgid "The unload was canceled after it had begun to write the device, so the device may be partially unloaded. Unload it again, or program it to use it."
+msgstr "La desprogramación se canceló después de haber empezado a escribir en el dispositivo, por lo que el dispositivo puede estar desprogramado solo en parte. Vuelva a desprogramarlo o prográmelo para usarlo."
+
 msgid "Running"
 msgstr "En ejecución"
 

@@ -682,6 +682,30 @@ def _with_second_program(
     return image if application2 is None else with_second_program(image, application2)
 
 
+def _interrupted(
+    address: IndividualAddress,
+    scope: DownloadScope,
+    cause: BaseException,
+    *,
+    tool_key_loaded: bool = False,
+    tool_key_sent: bool = False,
+) -> PartialDownloadError:
+    """The error of a download or unload that ended for ``cause`` after it had begun to write
+    the device."""
+    unload = scope in _UNLOAD_SCOPES
+    canceled = isinstance(cause, asyncio.CancelledError)
+    return PartialDownloadError(
+        f"{'Unloading' if unload else 'Downloading'} {address} "
+        f"{'was canceled' if canceled else 'failed'} after it had started writing the device, "
+        "so it may be left in an inconsistent, partially loaded state - "
+        f"{'unload it again or ' if unload else ''}re-download it to restore a working state."
+        + ("" if canceled else f" Cause: {cause}"),
+        tool_key_loaded=tool_key_loaded,
+        tool_key_sent=tool_key_sent,
+        unload=unload,
+    )
+
+
 def _reject_address_scope(scope: DownloadScope) -> None:
     if scope.individual_address_only:
         raise UnsupportedProcedureError(
@@ -1185,10 +1209,10 @@ async def download(
                         exc,
                     )
                     continue
-                raise PartialDownloadError(
-                    f"Downloading {address} failed after it had started writing the "
-                    f"device, so it may be left in an inconsistent, partially loaded "
-                    f"state - re-download it to restore a working state. Cause: {exc}",
+                raise _interrupted(
+                    address,
+                    scope,
+                    exc,
                     tool_key_loaded=key_loaded or runner.tool_key_loaded,
                     tool_key_sent=key_sent or runner.tool_key_sent,
                 ) from exc
@@ -1197,17 +1221,14 @@ async def download(
                 raise
             except Exception as exc:
                 # A failure after the procedure began writing the device may leave it in a
-                # partially loaded, inconsistent state. Flag that for load scopes so the
-                # caller can warn the user; an unload is meant to clear the device, so its
-                # failures pass through unwrapped. The original failure is kept both as the
-                # cause and inside the message so it is never lost from any log sink.
-                if (
-                    writes_begun or runner.state_mutated
-                ) and scope not in _UNLOAD_SCOPES:
-                    raise PartialDownloadError(
-                        f"Downloading {address} failed after it had started writing the "
-                        f"device, so it may be left in an inconsistent, partially loaded "
-                        f"state - re-download it to restore a working state. Cause: {exc}",
+                # partially loaded, inconsistent state. Flag that so the caller can warn the
+                # user. The original failure is kept both as the cause and inside the message
+                # so it is never lost from any log sink.
+                if writes_begun or runner.state_mutated:
+                    raise _interrupted(
+                        address,
+                        scope,
+                        exc,
                         tool_key_loaded=key_loaded or runner.tool_key_loaded,
                         tool_key_sent=key_sent or runner.tool_key_sent,
                     ) from exc
@@ -1220,18 +1241,18 @@ async def download(
                 # Disconnect or fails partway through.
                 await manager.close()
     except asyncio.CancelledError as exc:
-        # Canceled, also while a connection closes between two attempts: the caller learns
-        # from the error that the device may be partially loaded, as after a failure.
-        if writes_begun and scope not in _UNLOAD_SCOPES:
-            raise PartialDownloadError(
-                f"Downloading {address} was canceled after it had started writing the "
-                f"device, so it may be left in an inconsistent, partially loaded "
-                f"state - re-download it to restore a working state.",
-                tool_key_loaded=key_loaded,
-                tool_key_sent=key_sent,
-            ) from exc
         # A reset that was sent can't be called back: an unload ends with what is known of it.
         if scope not in _UNLOAD_SCOPES or runner is None or not runner.reset_sent:
+            # Canceled, also while a connection closes between two attempts: the caller learns
+            # from the error that the device may be partially loaded, as after a failure.
+            if writes_begun:
+                raise _interrupted(
+                    address,
+                    scope,
+                    exc,
+                    tool_key_loaded=key_loaded,
+                    tool_key_sent=key_sent,
+                ) from exc
             raise
         logger.warning("%s: canceled after the reset was sent", address)
         canceled = True
@@ -1265,10 +1286,17 @@ async def download(
                     in_programming_mode=in_programming_mode,
                     restarted=runner.restarted,
                 )
-        except asyncio.CancelledError:
+        except asyncio.CancelledError as exc:
             if not runner.reset_sent:
+                if writes_begun:
+                    raise _interrupted(address, scope, exc) from exc
                 raise
             canceled = True
+        except Exception as exc:
+            # The procedure has unloaded the application, unless it had nothing to write.
+            if writes_begun:
+                raise _interrupted(address, scope, exc) from exc
+            raise
         # Steps of an Unload procedure with a reset may be left out then.
         reset_unconfirmed = reset_unconfirmed or canceled
     mac = runner.captured_property(IP_PARAMETER_OBJECT, PID_MAC_ADDRESS)
