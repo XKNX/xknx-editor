@@ -289,6 +289,9 @@ msgstr "Löydetyt DALI-laitteet ja niiden määritykset"
 msgid "Not copied: {items}"
 msgstr "Ei kopioitu: {items}"
 
+msgid "New fixed IP: {items}. Only checked within the project, not in the network."
+msgstr "Uusi kiinteä IP: {items}. Tarkistettu vain projektissa, ei verkossa."
+
 msgid "Group object flags"
 msgstr "Ryhmäobjektien merkit"
 
@@ -1569,6 +1572,12 @@ msgstr "Ohjelmointitilassa olevan laitteen sarjanumero on {found}, projektissa t
 
 msgid "Do you want to take over its serial number? The download then starts again with it and asks for its device certificate if the project does not have it."
 msgstr "Haluatko ottaa sen sarjanumeron käyttöön? Ohjelmointi alkaa silloin uudelleen sillä ja pyytää laitteen varmennetta, jos projektissa ei ole sitä."
+
+msgid "The device at the address {address} has the serial number {found}, the project has {stored} for this device."
+msgstr "Osoitteessa {address} olevan laitteen sarjanumero on {found}, projektissa tälle laitteelle on {stored}."
+
+msgid "Do you want to take over its serial number and load this device? The download then starts again and overwrites it. With No, nothing is written."
+msgstr "Haluatko ottaa sen sarjanumeron käyttöön ja ohjelmoida tämän laitteen? Ohjelmointi alkaa silloin uudelleen ja korvaa laitteen sisällön. Jos valitset Ei, mitään ei kirjoiteta."
 
 msgid "Serial number {serial} taken over: the download starts again with it."
 msgstr "Sarjanumero {serial} otettu käyttöön: ohjelmointi alkaa uudelleen sillä."

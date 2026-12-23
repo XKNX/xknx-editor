@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 from types import SimpleNamespace
-from typing import Any
+from typing import TYPE_CHECKING, Any
 from unittest.mock import Mock
 
 import pytest
@@ -17,6 +17,9 @@ from xknxeditor.proj.core.export_inputs import (
     group_object_trees,
 )
 from xknxeditor.proj.core.object_tree import group_object_tree_xml
+
+if TYPE_CHECKING:
+    from xknxeditor.proj.core.export_inputs import CachedDeviceInputs
 
 APP = "M-00FA_A-0005-01-0000"
 
@@ -164,3 +167,103 @@ def test_an_evaluation_is_cached_with_its_kind(
     inputs["arguments"] = None
     cache.put(device, key, inputs)  # pyright: ignore[reportArgumentType]
     assert json.loads(cache.updates()[2][1])["evaluation"] == expected
+
+
+class _Device:
+    """A device that notes in ``log`` when its evaluator is built and released."""
+
+    def __init__(self, node_id: int, app: str | None, log: list[str]) -> None:
+        self.node_id = node_id
+        self.app = app
+        self.log = log
+        self.module_instances = [object()]
+        self.parameter_instance_refs: list[Any] = []
+        self.com_object_instance_refs: list[Any] = []
+        self.evaluated = False
+        self.failing = False
+
+    @property
+    def dynamic_ui(self) -> Any:
+        if not self.evaluated:
+            self.log.append(f"{self.app}{self.node_id}")
+            self.evaluated = True
+        return SimpleNamespace(group_object_tree=_tree)
+
+    def get_module_instance_arguments(self) -> dict[str, list[tuple[str, str]]]:
+        if self.failing:
+            raise ValueError("not evaluated")
+        return {f"MI-{self.node_id}": []}
+
+    def release_dynamic_ui(self) -> None:
+        self.evaluated = False
+
+
+def _evaluate(
+    devices: list[_Device],
+    *,
+    retained: tuple[int, ...] = (),
+    cache: ExportInputCache | None = None,
+) -> Any:
+    rows = sorted(device.node_id for device in devices)
+    return evaluate_export_inputs(
+        lambda: [(node_id, "", [_object(f"{APP}_O-1_R-1")]) for node_id in rows],
+        lambda: devices,
+        lambda device: device,
+        lambda node_id: node_id in retained,
+        cache=cache,
+    )
+
+
+def test_each_device_is_evaluated_once_next_to_those_of_its_application() -> None:
+    log: list[str] = []
+    devices = [
+        _Device(4, "a", log),
+        _Device(3, "b", log),
+        _Device(5, None, log),
+        _Device(2, "a", log),
+        _Device(1, "b", log),
+    ]
+    devices[1].evaluated = True
+    inputs = _evaluate(devices, retained=(1,))
+    assert log == ["a4", "a2", "b1"]
+    # The results are in the order of the devices and of their rows; one without an
+    # application has none.
+    assert list(inputs.module_arguments) == [4, 3, 2, 1]
+    assert list(inputs.group_object_trees) == [1, 2, 3, 4]
+    # An evaluator that was there before or is asked for stays.
+    assert [d.node_id for d in devices if d.evaluated] == [3, 1]
+
+
+def test_an_export_input_missing_in_the_cache_is_evaluated_alone() -> None:
+    def entry(data: CachedDeviceInputs) -> tuple[str, str]:
+        return "key", json.dumps({**data, "evaluation": "any"})
+
+    log: list[str] = []
+    devices = [_Device(node_id, "a", log) for node_id in (1, 2, 3)]
+    cache = ExportInputCache(
+        {
+            1: entry({"arguments": {"MI-9": []}}),
+            2: entry({"tree": None}),
+            3: entry({"tree": "<GroupObjectTree />", "arguments": None}),
+        },
+        lambda _: "key",
+    )
+    inputs = _evaluate(devices, cache=cache)
+    assert log == ["a1", "a2"]
+    # The cached fields are taken as they are.
+    assert inputs.module_arguments == {1: {"MI-9": []}, 2: {"MI-2": []}}
+    assert list(inputs.group_object_trees) == [1, 3]
+    assert inputs.group_object_trees[3] == "<GroupObjectTree />"
+    updates = cache.updates()
+    assert list(updates) == [1, 2]
+    assert all(
+        {"tree", "arguments"} <= json.loads(d).keys() for _, d in updates.values()
+    )
+
+
+def test_a_failed_evaluation_releases_its_evaluator() -> None:
+    device = _Device(1, "a", [])
+    device.failing = True
+    with pytest.raises(ValueError, match="not evaluated"):
+        _evaluate([device])
+    assert not device.evaluated

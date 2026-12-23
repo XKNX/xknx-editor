@@ -73,9 +73,7 @@ def _health(path: Path) -> Path:
 
 
 def _monitor(path: Path) -> Path:
-    view: Any = SimpleNamespace(
-        _pending_export=[], _pending_export_all=False, _message=None
-    )
+    view: Any = SimpleNamespace(_pending_export=[], _pending_state=None, _message=None)
     TelegramView._write_export(view, str(path))
     return _written(path)
 

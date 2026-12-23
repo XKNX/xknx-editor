@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import threading
 from collections.abc import Callable
+from datetime import datetime
 from pathlib import Path
 
 from editor_gui.plugins.backups.store import project_folder
@@ -39,6 +40,19 @@ def load(path: Path) -> list[MonitorRecord]:
         return import_xml(path.read_bytes()).records
     except (OSError, ValueError):
         return []
+
+
+def _set_aside(path: Path) -> Path:
+    """Rename the unreadable file at ``path``, so that no save replaces it; returns its new
+    path."""
+    stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
+    kept = path.with_name(f"{path.stem}-damaged-{stamp}{path.suffix}")
+    number = 1
+    while kept.exists():
+        number += 1
+        kept = path.with_name(f"{path.stem}-damaged-{stamp}-{number}{path.suffix}")
+    path.rename(kept)
+    return kept
 
 
 def _bounded(
@@ -73,12 +87,20 @@ class LogSaver:
     hold fewer records than the log, which is bounded by its count only."""
 
     def __init__(
-        self, log: TelegramLog, failed: Callable[[Path, str], None] | None = None
+        self,
+        log: TelegramLog,
+        failed: Callable[[Path, str], None] | None = None,
+        damaged: Callable[[Path, str], None] | None = None,
     ) -> None:
         """``failed`` hears of a file that cannot be written (its path and the error), once until
-        a write succeeds; it is tried again with the next save."""
+        a write succeeds; it is tried again with the next save. ``damaged`` hears of a file that
+        could not be read: the path it is kept at now, and the error. Both are called on the
+        thread that writes."""
         self._log = log
         self._failed = failed
+        self._damaged = damaged
+        # The files known to be readable or absent, which a write may replace.
+        self._replaceable: set[Path] = set()
         self._failing = False
         # Held while a write is started or waited for; the thread itself does not take it.
         self._lock = threading.Lock()
@@ -135,13 +157,31 @@ class LogSaver:
     ) -> None:
         """Replace the log with the records in ``path``. Telegrams recorded since the last write
         still go to ``previous``, the file the log belonged to until now."""
-        records = load(path)
         with self._lock:
             self._finish()
+            try:
+                records = self._read(path)
+            except OSError:  # not even renamed: the next write tries that again
+                records = []
             old = self._log.replace(records)
             self._saved = (path, old.state, max_file_mb)
             if previous is not None and old.unsaved:
                 self._store(old.records, previous, max_file_mb)
+
+    def _read(self, path: Path) -> list[MonitorRecord]:
+        """The telegrams in ``path``. A file that cannot be read is kept under another name; raises
+        ``OSError`` when that fails."""
+        records: list[MonitorRecord] = []
+        try:
+            records = import_xml(path.read_bytes()).records
+        except FileNotFoundError:
+            pass
+        except (OSError, ValueError) as error:
+            kept = _set_aside(path)
+            if self._damaged is not None:
+                self._damaged(kept, str(error))
+        self._replaceable.add(path)
+        return records
 
     def _finish(self) -> None:
         if self._thread is not None:
@@ -174,6 +214,8 @@ class LogSaver:
         that would reload as an empty log."""
         tmp = path.with_name(path.name + ".tmp")
         try:
+            if path not in self._replaceable:
+                self._read(path)
             parts = _bounded(records, max_file_mb, pause)
             path.parent.mkdir(parents=True, exist_ok=True)
             with tmp.open("wb") as file:

@@ -618,6 +618,9 @@ msgstr "Dispozitivele DALI găsite și alocările lor"
 msgid "Not copied: {items}"
 msgstr "Nu s-au copiat: {items}"
 
+msgid "New fixed IP: {items}. Only checked within the project, not in the network."
+msgstr "IP fix nou: {items}. Verificat doar în proiect, nu și în rețea."
+
 msgid "Group object flags"
 msgstr "Indicatorii obiectelor de comunicare"
 
@@ -1118,6 +1121,12 @@ msgstr "Dispozitivul în modul de programare are numărul de serie {found}, proi
 
 msgid "Do you want to take over its serial number? The download then starts again with it and asks for its device certificate if the project does not have it."
 msgstr "Doriți să preluați numărul său de serie? Programarea pornește atunci din nou cu acesta și cere certificatul dispozitivului dacă proiectul nu îl are."
+
+msgid "The device at the address {address} has the serial number {found}, the project has {stored} for this device."
+msgstr "Dispozitivul de la adresa {address} are numărul de serie {found}, proiectul are {stored} pentru acest dispozitiv."
+
+msgid "Do you want to take over its serial number and load this device? The download then starts again and overwrites it. With No, nothing is written."
+msgstr "Doriți să preluați numărul său de serie și să programați acest dispozitiv? Programarea pornește atunci din nou și îl suprascrie. Cu Nu, nu se scrie nimic."
 
 msgid "Serial number {serial} taken over: the download starts again with it."
 msgstr "Numărul de serie {serial} a fost preluat: programarea pornește din nou cu acesta."

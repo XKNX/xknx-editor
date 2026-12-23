@@ -183,6 +183,18 @@ msgstr "Telegramet nuk janë eksportuar. Të pastrohen gjithsesi?"
 msgid "The telegrams have not been exported. Loading a recording replaces them and stops the recording. Continue?"
 msgstr "Telegramet nuk janë eksportuar. Ngarkimi i një regjistrimi i zëvendëson ato dhe ndalon regjistrimin. Të vazhdohet?"
 
+msgid "The telegrams saved for this project are removed too. Clear them anyway?"
+msgstr "Hiqen edhe telegramet e ruajtura për këtë projekt. Të pastrohen gjithsesi?"
+
+msgid "Loading a recording replaces the telegrams, also those saved for this project, and stops the recording. Continue?"
+msgstr "Ngarkimi i një regjistrimi zëvendëson telegramet, edhe ato të ruajtura për këtë projekt, dhe ndalon regjistrimin. Të vazhdohet?"
+
+msgid "The saved telegrams of the Group Monitor could not be read. Their file was kept as {path}."
+msgstr "Telegramet e ruajtura të Monitorit të grupeve nuk mund të lexoheshin. Skedari i tyre u ruajt si {path}."
+
+msgid "Not sent: Block Bus Writes is on (Settings > Connection)"
+msgstr "Nuk u dërgua: “Blloko shkrimet në bus” është aktiv (Cilësimet > Lidhja)"
+
 msgid "Loading a recording replaces the telegrams and stops the recording. Continue?"
 msgstr "Ngarkimi i një regjistrimi zëvendëson telegramet dhe ndalon regjistrimin. Të vazhdohet?"
 

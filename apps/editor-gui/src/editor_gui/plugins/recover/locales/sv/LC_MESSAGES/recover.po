@@ -22,7 +22,7 @@ msgstr "Avsök"
 msgid "Stop"
 msgstr "Stoppa"
 
-msgid "Add to Open Project When Read"
+msgid "Add to open project when read"
 msgstr "Lägg till i öppet projekt vid läsning"
 
 msgid "Recover Selected"

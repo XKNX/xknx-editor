@@ -183,6 +183,18 @@ msgstr "Telegrammerne er ikke blevet eksporteret. Vil du rydde dem alligevel?"
 msgid "The telegrams have not been exported. Loading a recording replaces them and stops the recording. Continue?"
 msgstr "Telegrammerne er ikke blevet eksporteret. Indlæsning af en optagelse erstatter dem og stopper optagelsen. Vil du fortsætte?"
 
+msgid "The telegrams saved for this project are removed too. Clear them anyway?"
+msgstr "Telegrammerne, der er gemt for dette projekt, fjernes også. Vil du rydde dem alligevel?"
+
+msgid "Loading a recording replaces the telegrams, also those saved for this project, and stops the recording. Continue?"
+msgstr "Indlæsning af en optagelse erstatter telegrammerne, også dem, der er gemt for dette projekt, og stopper optagelsen. Vil du fortsætte?"
+
+msgid "The saved telegrams of the Group Monitor could not be read. Their file was kept as {path}."
+msgstr "De gemte telegrammer i Gruppeovervågning kunne ikke læses. Filen blev gemt som {path}."
+
+msgid "Not sent: Block Bus Writes is on (Settings > Connection)"
+msgstr "Ikke sendt: “Bloker skrivning til bussen” er slået til (Indstillinger > Forbindelse)"
+
 msgid "Loading a recording replaces the telegrams and stops the recording. Continue?"
 msgstr "Indlæsning af en optagelse erstatter telegrammerne og stopper optagelsen. Vil du fortsætte?"
 

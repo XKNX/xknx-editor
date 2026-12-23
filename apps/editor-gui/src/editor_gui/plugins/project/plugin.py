@@ -203,7 +203,7 @@ def _one_undo_step[**P](
                     lambda: label(result[0]), structural=structural, atomic=atomic
                 ):
                     result = action(self, *args, **kwargs)
-            except _BulkEditFailed as exc:
+            except (_BulkEditFailed, SecurityTablesFull) as exc:
                 return 0, [str(exc)]
             except MediumError as exc:
                 return 0, [medium_error_text(exc)]
@@ -218,6 +218,8 @@ class ProjectPlugin:
     name = "project"
     # The ids of the copies of the sources the last Extended Copy made.
     extended_copy_ids: tuple[int, ...] = ()
+    # How many new IP addresses a message names.
+    _MAX_NEW_IPS = 10
 
     def __init__(
         self,
@@ -679,7 +681,7 @@ class ProjectPlugin:
             get_devices=lambda: api.project.devices,
             get_device_info=api.project.get_device_info,
             is_open=lambda: api.project.is_open,
-            on_extended_copy=self.tools_extended_copy,
+            on_extended_copy=self._on_extended_copy,
             on_shift_addresses=self.tools_shift_addresses,
             on_navigate=self._select_device_by_id,
             on_replace_device=self.tools_replace_device,
@@ -939,6 +941,7 @@ class ProjectPlugin:
     ) -> None:
         lost: list[tuple[str, str]] = []
         created: list[int] = []
+        before = self._node_ids()
         try:
             created = self._api.project.clone_device(
                 node_id,
@@ -950,8 +953,32 @@ class ProjectPlugin:
             )
         except MediumError as error:
             self._medium_error(error)
-        if created and lost:
-            self._report(not_copied_text(lost))
+        if created:
+            self._report_copies(lost, before)
+
+    def _node_ids(self) -> set[int]:
+        return {device.node_id for device in self._api.project.devices}
+
+    def _new_ip_text(self, before: set[int]) -> str:
+        """The fixed IP addresses of the devices added since ``before``, for the user; "" for
+        none."""
+        project = self._api.project
+        items: list[str] = []
+        for node_id, address in project.new_ip_addresses(before).items():
+            device = project.find_device_by_node_id(node_id)
+            items.append(f"{address} ({device_label(device)})" if device else address)
+        if not items:
+            return ""
+        shown = items[: self._MAX_NEW_IPS]
+        if len(items) > len(shown):
+            shown.append("…")
+        return S.COPY_NEW_IP.format(items=", ".join(shown))
+
+    def _report_copies(self, lost: list[tuple[str, str]], before: set[int]) -> None:
+        """Tell what the copies made since ``before`` lack, and their new IP addresses."""
+        texts = filter(None, (not_copied_text(lost), self._new_ip_text(before)))
+        if text := "\n".join(texts):
+            self._report(text)
 
     def _on_delete_device(self, device: "Device | UnloadedDevice") -> None:
         self._delete_device(device.node_id)
@@ -2287,6 +2314,14 @@ class ProjectPlugin:
         self.extended_copy_ids = tuple(new_ids)
         return len(new_ids), [not_copied_text(lost)] if new_ids and lost else []
 
+    def _on_extended_copy(
+        self, ids: list[int], options: ExtendedCopyOptions, accept_losses: bool
+    ) -> tuple[int, list[str]]:
+        before = self._node_ids()
+        count, notes = self.tools_extended_copy(ids, options, accept_losses)
+        text = self._new_ip_text(before) if count else ""
+        return count, [*notes, text] if text else notes
+
     def tools_extended_copy_preview(
         self, ids: list[int], options: ExtendedCopyOptions
     ) -> tuple[dict[str, Any] | None, list[str]]:
@@ -2343,8 +2378,9 @@ class ProjectPlugin:
         them to the clone, its com-objects matched by number + object size. The serial number and
         the loaded state are the old device's own and go with it. The errors name what the clone
         does not take. Roll back if a matched link cannot be restored: the target is then still in
-        the project, and the error says why. A device cannot replace itself, that would only lose
-        its serial number and loaded state.
+        the project, and the error says why. So it is when the replacement as a whole makes the
+        security tables of a device larger than its application allows. A device cannot replace
+        itself, that would only lose its serial number and loaded state.
         """
         if target_node_id == template_node_id:
             return 0, [S.TOOLS_REPLACE_ITSELF]
@@ -2357,6 +2393,15 @@ class ProjectPlugin:
             target_node_id, activating=project.secure_commissioning_of(template_node_id)
         ):
             return 0, [reason]
+        with project.whole_copy(replaced=target):
+            return self._replace_device(target, template)
+
+    def _replace_device(
+        self, target: "Device", template: "Device"
+    ) -> tuple[int, list[str]]:
+        """:meth:`tools_replace_device` within the caller's undo step."""
+        project = self._api.project
+        target_node_id, template_node_id = target.node_id, template.node_id
         errors: list[str] = []
         # Of the plug-in data of the template.
         not_copied: list[str] = []
@@ -2403,6 +2448,7 @@ class ProjectPlugin:
                 unassigned=segment is None,
                 on_lost=lambda _template, what: not_copied.append(what),
                 link_plugin_groups=False,
+                include_place=False,
             )
         except IndividualAddressInUseError as exc:
             raise _BulkEditFailed(
@@ -3174,6 +3220,7 @@ class ProjectPlugin:
     ) -> str | None:
         """Paste the copies the Paste Special dialog asked for; the reason when it cannot."""
         lost: list[tuple[str, str]] = []
+        before = self._node_ids()
         try:
             created = self._api.project.paste(
                 kind,
@@ -3186,8 +3233,8 @@ class ProjectPlugin:
             return paste_error_text(exc)
         except SecurityTablesFull as exc:
             return str(exc)
-        if created and lost:
-            self._report(not_copied_text(lost))
+        if created:
+            self._report_copies(lost, before)
         return None
 
     def _handle_name_change(
@@ -3569,13 +3616,7 @@ class ProjectPlugin:
 
     def _serial_owner(self, device: "Device", serial: bytes) -> str | None:
         """Another project device that already has ``serial``, as ``address name``."""
-        for other in self._api.project.devices:
-            if (
-                other.node_id != device.node_id
-                and self.operations.project_serial(other.node_id) == serial
-            ):
-                return f"{other.individual_address or '-'} {other.name}".strip()
-        return None
+        return self.operations.serial_owner(device.node_id, serial)
 
     def _request_device_info(self, node_id: int, group_communication: bool) -> None:
         """Queue a device info readout; its result shows in the Operations panel."""

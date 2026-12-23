@@ -352,7 +352,9 @@ def test_header_reader_matches_the_parsed_xml_fixture(
         xml = xml.replace(
             match.group(),
             match.group()
-            + b' ReplacesVersions="1 3" AdditionalAddressesCount="4" IsSecureEnabled="true"',
+            + b' ReplacesVersions="1 3" AdditionalAddressesCount="4" IsSecureEnabled="true"'
+            + b' MaxSecurityGroupKeyTableEntries="70"'
+            + b' MaxSecurityIndividualAddressEntries="30"',
             1,
         )
     hardware = _hardware_xml().replace("M-00FA_A-0001-01-0000", app_id)
@@ -367,3 +369,5 @@ def test_header_reader_matches_the_parsed_xml_fixture(
         assert facts.replaces_versions == (1, 3)
         assert facts.additional_addresses_count == 4
         assert facts.is_secure_enabled
+        assert facts.max_security_group_key_table_entries == 70
+        assert facts.max_security_individual_address_entries == 30

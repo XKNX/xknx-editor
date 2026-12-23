@@ -187,8 +187,8 @@ def test_table_limits_include_the_current_links_and_the_proposed_link() -> None:
             individual_address=f"1.1.{n}",
             display_name="Button",
             app=SimpleNamespace(
-                facts=SimpleNamespace(is_secure_enabled=True),
-                program=SimpleNamespace(
+                facts=SimpleNamespace(
+                    is_secure_enabled=True,
                     max_security_group_key_table_entries=1,
                     max_security_individual_address_entries=2,
                 ),

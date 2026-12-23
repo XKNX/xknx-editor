@@ -289,6 +289,9 @@ msgstr "DALI-enheter som ble funnet, og tildelingene deres"
 msgid "Not copied: {items}"
 msgstr "Ikke kopiert: {items}"
 
+msgid "New fixed IP: {items}. Only checked within the project, not in the network."
+msgstr "Ny fast IP: {items}. Bare kontrollert i prosjektet, ikke i nettverket."
+
 msgid "Group object flags"
 msgstr "Flagg for gruppeobjekter"
 
@@ -1569,6 +1572,12 @@ msgstr "Enheten i programmeringsmodus har serienummeret {found}, prosjektet har 
 
 msgid "Do you want to take over its serial number? The download then starts again with it and asks for its device certificate if the project does not have it."
 msgstr "Vil du overta serienummeret? Programmeringen starter da på nytt med det og ber om enhetssertifikatet hvis prosjektet ikke har det."
+
+msgid "The device at the address {address} has the serial number {found}, the project has {stored} for this device."
+msgstr "Enheten på adressen {address} har serienummeret {found}, prosjektet har {stored} for denne enheten."
+
+msgid "Do you want to take over its serial number and load this device? The download then starts again and overwrites it. With No, nothing is written."
+msgstr "Vil du overta serienummeret og programmere denne enheten? Programmeringen starter da på nytt og overskriver den. Med Nei skrives ingenting."
 
 msgid "Serial number {serial} taken over: the download starts again with it."
 msgstr "Serienummer {serial} overtatt: programmeringen starter på nytt med det."

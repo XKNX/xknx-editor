@@ -17,6 +17,7 @@ if TYPE_CHECKING:
 
     from xknxproject.models.knxproject import KNXProject
 
+    from editor_gui.device import Device
     from editor_gui.plugins.catalog.service import CatalogService
     from editor_gui.plugins.project.service import ProjectService
     from xknxeditor.proj.core.application_digest import ApplicationDigest
@@ -116,16 +117,20 @@ def build_project_model(
     language = (
         product_text_languages() if product_languages is None else product_languages
     )
-    for device in project.devices:
+
+    def describe(device: Device) -> None:
         check_cancelled(cancel)
         if device.app is None:
-            continue
+            return
         digests[device.node_id] = application_digest(device.app, language)
         for co in device.get_visible_com_objects():
             if co.db_id is not None:
                 numbers[co.db_id] = co.number
+
+    # Building the devices can store calculated values, which the rows read next then have.
+    _ = project.devices
     check_cancelled(cancel)
-    inputs = project.model_source_as_exported()
+    inputs = project.model_source_as_exported(describe)
     if inputs is None:
         raise ProjectModelUnavailable("no project is open")
     source, export_inputs = inputs

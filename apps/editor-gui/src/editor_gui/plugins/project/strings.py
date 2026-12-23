@@ -5675,6 +5675,13 @@ class ProjectStrings:
         return _("Not copied: {items}")
 
     @property
+    def COPY_NEW_IP(self) -> str:
+        # {items}: the fixed IP addresses copies got, each with the name of the device
+        return _(
+            "New fixed IP: {items}. Only checked within the project, not in the network."
+        )
+
+    @property
     def CONFIG_PASTE_BTN(self) -> str:
         return _("Paste")
 
@@ -6366,6 +6373,20 @@ class ProjectStrings:
         return _(
             "Do you want to take over its serial number? The download then starts again with it "
             "and asks for its device certificate if the project does not have it."
+        )
+
+    @property
+    def SERIAL_NUMBER_DIFFERENT_AT_ADDRESS(self) -> str:
+        return _(
+            "The device at the address {address} has the serial number {found}, the project "
+            "has {stored} for this device."
+        )
+
+    @property
+    def SERIAL_NUMBER_QUESTION_AT_ADDRESS(self) -> str:
+        return _(
+            "Do you want to take over its serial number and load this device? The download "
+            "then starts again and overwrites it. With No, nothing is written."
         )
 
     @property

@@ -35,7 +35,7 @@ class RecoverStrings:
 
     @property
     def AUTO_APPLY(self) -> str:
-        return _("Add to Open Project When Read")
+        return _("Add to open project when read")
 
     @property
     def BTN_RECOVER_SELECTED(self) -> str:

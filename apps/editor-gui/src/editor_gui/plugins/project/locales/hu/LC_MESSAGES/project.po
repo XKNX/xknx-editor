@@ -618,6 +618,9 @@ msgstr "A megtalált DALI-eszközök és hozzárendeléseik"
 msgid "Not copied: {items}"
 msgstr "Nem lett átmásolva: {items}"
 
+msgid "New fixed IP: {items}. Only checked within the project, not in the network."
+msgstr "Új rögzített IP: {items}. Csak a projektben ellenőrizve, a hálózatban nem."
+
 msgid "Group object flags"
 msgstr "Kommunikációs objektumok flagjei"
 
@@ -1116,6 +1119,12 @@ msgstr "A programozási módban lévő eszköz sorozatszáma {found}, a projektb
 
 msgid "Do you want to take over its serial number? The download then starts again with it and asks for its device certificate if the project does not have it."
 msgstr "Átveszi a sorozatszámát? A programozás ekkor újraindul vele, és bekéri az eszköztanúsítványát, ha a projektben nincs meg."
+
+msgid "The device at the address {address} has the serial number {found}, the project has {stored} for this device."
+msgstr "A(z) {address} címen lévő eszköz sorozatszáma {found}, a projektben ehhez az eszközhöz {stored} szerepel."
+
+msgid "Do you want to take over its serial number and load this device? The download then starts again and overwrites it. With No, nothing is written."
+msgstr "Átveszi a sorozatszámát, és beprogramozza ezt az eszközt? A programozás ekkor újraindul, és felülírja az eszközt. Nem esetén semmi sem íródik."
 
 msgid "Serial number {serial} taken over: the download starts again with it."
 msgstr "A(z) {serial} sorozatszám átvéve: a programozás újraindul vele."

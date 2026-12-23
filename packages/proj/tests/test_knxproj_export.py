@@ -1738,6 +1738,47 @@ def test_device_extra_subtrees_round_trip_to_export(tmp_path: Path) -> None:
     assert child_tags.index("ChannelInstances") < child_tags.index("BusInterfaces")
 
 
+def test_the_channels_of_a_copy_are_named_by_their_own_device(tmp_path: Path) -> None:
+    """A channel id made of the one of its device is unique in the export, also in a copy; any
+    other stays as it is."""
+    src = tmp_path / "src.xknx"
+    svc = ProjectService()
+    pid = svc.create(src, "P-CH")
+    segment = svc.topology(pid, 0).areas[0].lines[0].segments[0].id
+    channels = (
+        '<ChannelInstances><ChannelInstance Id="P-04BB-0_DI-9_CI-1" RefId="CH-1" Name="A" />'
+        '<ChannelInstance Id="CI-2" RefId="CH-2" Name="B" /></ChannelInstances>'
+    )
+    for address in (1, 2):
+        svc.add_device(
+            pid,
+            segment,
+            "M-1_H-1_P-1",
+            address=address,
+            hardware2program_ref_id="M-1_H-1_HP-1",
+            channel_instances=channels,
+        )
+    svc.close(pid)
+
+    out = tmp_path / "out.knxproj"
+    export_knxproj(src, out, schema="23")
+    with zipfile.ZipFile(out) as zf:
+        zero = next(n for n in zf.namelist() if n.endswith("/0.xml"))
+        root = ET.fromstring(zf.read(zero))
+    found = {
+        device.get("Id"): [
+            (channel.get("Id"), channel.get("Name"))
+            for channel in device.iter()
+            if channel.tag.endswith("}ChannelInstance")
+        ]
+        for device in root.iter()
+        if device.tag.endswith("}DeviceInstance")
+    }
+    assert len(found) == 2
+    for device_id, names in found.items():
+        assert names == [(f"{device_id}_CI-1", "A"), ("CI-2", "B")]
+
+
 def test_p2p_links_round_trip_and_placement(tmp_path: Path) -> None:
     """<P2PLinks> (dropped by xknxproject) is stored verbatim and re-emitted between GroupAddresses
     and Trades in the Installation (#5). The export renumbers the devices, so the endpoints are

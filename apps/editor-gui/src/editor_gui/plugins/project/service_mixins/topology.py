@@ -418,7 +418,7 @@ class TopologyMixin(Declared):
     def serial_number_known(self, device: Device) -> bool:
         """Whether the serial number stored for ``device`` is known to be its own: a KNX IP
         device with KNX IP Secure that was downloaded securely (it uses its Tool Key). Its address
-        then goes to it by serial number without looking for a device in programming mode first."""
+        then goes to it by serial number, also while it is in programming mode."""
         if device.app is None or not device.app.facts.is_secure_enabled:
             return False
         if self.device_ip_domain_address(device)[0] is None:
@@ -670,6 +670,21 @@ class TopologyMixin(Declared):
             and self._catalog.hardware_is_ip_enabled(hardware2program_ref_id)
             and self._catalog.ip_config(hardware2program_ref_id) != "Custom",
         )
+
+    def _can_feed_segment(
+        self, hardware2program_ref_id: str | None, number: int | None
+    ) -> bool:
+        """Whether a device with this number can feed the segment it is on, which decides the
+        security domains (see :class:`.ga_security.ProjectSecurity`): any device numbered 0, on
+        a sub-segment a coupler with any number."""
+        if number is None:
+            return False
+        if number == 0:
+            return True
+        # With the lock: while another thread has it, the catalog knows no coupler.
+        with self._io_lock:
+            found = self._coupler_device(hardware2program_ref_id)
+        return found is not None and found.is_coupler
 
     def _coupler_medium(self, segment_id: int) -> str | None:
         """The medium of the segment when it is where a line (or area) is coupled to the one

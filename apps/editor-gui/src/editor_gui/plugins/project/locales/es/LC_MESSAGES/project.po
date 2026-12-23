@@ -289,6 +289,9 @@ msgstr "Dispositivos DALI encontrados y sus asignaciones"
 msgid "Not copied: {items}"
 msgstr "No se ha copiado: {items}"
 
+msgid "New fixed IP: {items}. Only checked within the project, not in the network."
+msgstr "Nueva IP fija: {items}. Comprobado solo en el proyecto, no en la red."
+
 msgid "Group object flags"
 msgstr "Indicadores de los objetos de grupo"
 
@@ -1571,6 +1574,12 @@ msgstr "El dispositivo en modo de programación tiene el número de serie {found
 
 msgid "Do you want to take over its serial number? The download then starts again with it and asks for its device certificate if the project does not have it."
 msgstr "¿Desea adoptar su número de serie? La programación empieza entonces de nuevo con él y pide su certificado de dispositivo si el proyecto no lo tiene."
+
+msgid "The device at the address {address} has the serial number {found}, the project has {stored} for this device."
+msgstr "El dispositivo con la dirección {address} tiene el número de serie {found}, el proyecto tiene {stored} para este dispositivo."
+
+msgid "Do you want to take over its serial number and load this device? The download then starts again and overwrites it. With No, nothing is written."
+msgstr "¿Desea adoptar su número de serie y programar este dispositivo? La programación empieza entonces de nuevo y lo sobrescribe. Con No no se escribe nada."
 
 msgid "Serial number {serial} taken over: the download starts again with it."
 msgstr "Número de serie {serial} adoptado: la programación empieza de nuevo con él."

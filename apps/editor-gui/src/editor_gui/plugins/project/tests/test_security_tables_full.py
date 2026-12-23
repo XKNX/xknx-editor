@@ -26,6 +26,7 @@ from .test_sending_address import (
     _output,
     _security_table,
     _senders,
+    _TableLimits,
 )
 from .test_tunnel_group_addresses import with_tunnels
 
@@ -55,10 +56,10 @@ def _table(proj: ProjectService, node_id: int) -> tuple[int, int]:
     return _security_table(proj, node_id)
 
 
-def _program(proj: ProjectService, node_id: int) -> Any:
+def _program(proj: ProjectService, node_id: int) -> _TableLimits:
     device = proj.find_device_by_node_id(node_id)
     assert device is not None and device.app is not None
-    return device.app.program
+    return _TableLimits(device.app)
 
 
 def _device_of(proj: ProjectService, co_id: int) -> Any:
@@ -202,12 +203,16 @@ def test_activating_is_refused_for_the_tables_of_the_device_itself(
     assert proj.link_com_object_to_ga(co_id, own) is not None
     device = proj.find_device_by_node_id(node)
     assert device is not None and device.app is not None
-    monkeypatch.setattr(device.app.program, "max_security_group_key_table_entries", 1)
+    monkeypatch.setattr(
+        _TableLimits(device.app), "max_security_group_key_table_entries", 1
+    )
     told = _refusals(proj)
     assert proj.set_secure_commissioning(device, True) is False
     assert device.individual_address in told[0]
     assert proj.secure_commissioning(device) is False
-    monkeypatch.setattr(device.app.program, "max_security_group_key_table_entries", 2)
+    monkeypatch.setattr(
+        _TableLimits(device.app), "max_security_group_key_table_entries", 2
+    )
     # The same application: the full device has two keys as well.
     assert proj.set_secure_commissioning(device, True) is True
     assert _table(proj, node)[0] == 2
@@ -1011,28 +1016,390 @@ def test_devices_with_the_same_address_are_told_apart_with_a_count(
     assert _table(proj, receiver) == (2, 2)
 
 
+# -- a replaced device --------------------------------------------------------------------------
+
+
+def _replaceable(
+    proj: ProjectService, monkeypatch: pytest.MonkeyPatch
+) -> tuple[int, int, int]:
+    """A secure device with room for one group key, listening to two group addresses with an
+    object each; the device that keeps the second one in the clear; and a secure one to replace
+    it with."""
+    template, receiver = _secure_pair(proj)
+    (plain,) = proj.clone_device(template)
+    device = proj.find_device_by_node_id(plain)
+    assert device is not None
+    proj.set_secure_commissioning(device, False)
+    one, two = _addresses(proj, "One", "Two")
+    objects = [
+        co.db_id
+        for co in _device_objects(proj, receiver)
+        if co.flags.communication and co.db_id is not None
+    ]
+    for co_id, ga_id in zip(objects, (one, two), strict=False):
+        assert proj.link_com_object_to_ga(co_id, ga_id) is not None
+    assert proj.link_com_object_to_ga(_output(proj, plain).db_id, two) is not None
+    monkeypatch.setattr(
+        _program(proj, receiver), "max_security_group_key_table_entries", 1
+    )
+    assert _table(proj, receiver) == (1, 0)
+    return receiver, plain, template
+
+
+@pytest.fixture
+def replaceable(
+    proj: ProjectService, monkeypatch: pytest.MonkeyPatch
+) -> tuple[int, int, int]:
+    return _replaceable(proj, monkeypatch)
+
+
+def test_a_replacement_that_secures_an_address_is_refused(
+    proj: ProjectService, replaceable: tuple[int, int, int]
+) -> None:
+    """With the secure device in the place of the one in the clear, the receiver needs the key
+    of the second address too."""
+    receiver, plain, template = replaceable
+    address = _address(proj, plain)
+    assert proj.create_group_address(None, "Undone") is not None
+    assert proj.undo()
+    before, told = _state(proj), _refusals(proj)
+    replace_device = _plugin(proj).tools_replace_device
+    assert replace_device(plain, template) == (0, [_full_text(proj, receiver)])
+    assert _state(proj) == before and _table(proj, receiver) == (1, 0)
+    assert _address(proj, plain) == address
+    # The window tells it, no message besides.
+    assert not told
+    assert proj.redo() and proj.undo()
+
+    _program(proj, receiver).max_security_group_key_table_entries = 2
+    assert replace_device(plain, template) == (1, [])
+    assert _table(proj, receiver) == (2, 1)
+    assert proj.undo() and _state(proj)[1:] == before[1:]
+
+
+def _on_both(proj: ProjectService, node_id: int) -> None:
+    """Link the device to the first address as well, with an object of its own."""
+    (one,) = [ga.id for ga in proj.group_addresses if ga.name == "One"]
+    free = next(
+        co.db_id
+        for co in _device_objects(proj, node_id)
+        if co.db_id is not None and not proj.get_links_for_com_object(co.db_id)
+    )
+    assert proj.link_com_object_to_ga(free, one) is not None
+
+
+def test_a_replacement_is_refused_for_its_own_tables(
+    proj: ProjectService, replaceable: tuple[int, int, int]
+) -> None:
+    """The device in the clear needed no key."""
+    receiver, plain, template = replaceable
+    _on_both(proj, plain)
+    proj.remove_device(receiver)
+    name, before = _device_name(proj, plain), _state(proj)
+    assert _plugin(proj).tools_replace_device(plain, template) == (
+        0,
+        [S.SECURE_TABLES_COPY_NO_ROOM.format(device=name)],
+    )
+    assert _state(proj) == before
+
+
+def _too_large(proj: ProjectService, plain: int) -> None:
+    """Commission the device securely with two keys, one more than there is room for."""
+    _on_both(proj, plain)
+    program = _program(proj, plain)
+    program.max_security_group_key_table_entries = 2
+    device = proj.find_device_by_node_id(plain)
+    assert device is not None
+    assert proj.set_secure_commissioning(device, True)
+    program.max_security_group_key_table_entries = 1
+    assert _table(proj, plain)[0] == 2
+
+
+def test_a_device_with_a_table_too_large_already_can_be_replaced(
+    proj: ProjectService, replaceable: tuple[int, int, int]
+) -> None:
+    """The table of the new device is as large as that of the old one."""
+    _receiver, plain, template = replaceable
+    _too_large(proj, plain)
+    known = {device.node_id for device in proj.devices}
+    assert _plugin(proj).tools_replace_device(plain, template) == (2, [])
+    (new,) = {device.node_id for device in proj.devices} - known
+    assert _table(proj, new)[0] == 2
+
+
+def test_a_replacement_with_room_for_less_is_refused(
+    proj: ProjectService,
+    replaceable: tuple[int, int, int],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The table of the old device was not too large, its application allows more."""
+    from editor_gui.plugins.project.service_mixins import security
+
+    _receiver, plain, template = replaceable
+    _too_large(proj, plain)
+    limits = security._limits  # pyright: ignore[reportPrivateUsage]
+    monkeypatch.setattr(
+        security,
+        "_limits",
+        lambda device: (2, 0) if device.node_id == plain else limits(device),
+    )
+    name, before = _device_name(proj, plain), _state(proj)
+    assert _plugin(proj).tools_replace_device(plain, template) == (
+        0,
+        [S.SECURE_TABLES_COPY_NO_ROOM.format(device=name)],
+    )
+    assert _state(proj) == before
+
+
+def test_a_replaced_sender_keeps_its_place_in_a_full_table(
+    proj: ProjectService, full: tuple[int, int, int]
+) -> None:
+    receiver, _shared, co_id = full
+    template = _device_of(proj, co_id).node_id
+    (sender,) = {device.node_id for device in proj.devices} - {receiver, template}
+    assert _plugin(proj).tools_replace_device(sender, template) == (1, [])
+    assert _table(proj, receiver) == (2, 1)
+
+
+# -- a new coupler ------------------------------------------------------------------------------
+
+_COUPLER = "M-0001_H-1-1_HP-0001-01-0001"
+
+
+def _couplers(
+    proj: ProjectService, monkeypatch: pytest.MonkeyPatch, program: str | None = None
+) -> None:
+    """The catalog lists the hardware ``program`` (None: every one) as a coupler that can be a
+    Security Proxy. On a main segment only the device numbered 0 counts as its coupler."""
+    catalog = proj._catalog  # pyright: ignore[reportPrivateUsage]
+    media, roles = catalog.program_media, catalog.program_roles
+    capabilities = catalog.coupler_capabilities
+
+    def is_one(ref: str) -> bool:
+        return program in (None, ref)
+
+    monkeypatch.setattr(
+        catalog,
+        "program_media",
+        lambda ref: ({"MT-0"}, True) if is_one(ref) else media(ref),
+    )
+    monkeypatch.setattr(
+        catalog,
+        "program_roles",
+        lambda refs: (
+            roles([ref for ref in refs if not is_one(ref)])
+            | {ref: (True, "MV-0912") for ref in refs if is_one(ref)}
+        ),
+    )
+    monkeypatch.setattr(
+        catalog,
+        "coupler_capabilities",
+        lambda ref: {"SecurityProxy"} if is_one(ref) else capabilities(ref),
+    )
+    proj._bump()  # pyright: ignore[reportPrivateUsage]
+
+
+def _main_segment(proj: ProjectService, line_id: int) -> int:
+    line = proj.find_line(line_id)
+    assert line is not None and line.main_segment_id is not None
+    return line.main_segment_id
+
+
+def _add_coupler(
+    proj: ProjectService, like: int, segment: int, *, secure: bool = True, **place: Any
+) -> int | None:
+    """Add a coupler, which has the application of the device ``like``."""
+    device = proj.find_device_by_node_id(like)
+    assert device is not None
+    row = next(
+        row
+        for row in proj._svc.devices(proj._pid or "")  # pyright: ignore[reportPrivateUsage]
+        if row.id == like
+    )
+    return proj.add_device(
+        row.product_ref_id,
+        _COUPLER,
+        "Coupler",
+        device.app,
+        segment_id=segment,
+        secure_commissioning=secure,
+        **place,
+    )
+
+
+def test_a_new_coupler_that_becomes_a_sender_is_refused(
+    proj: ProjectService,
+    full: tuple[int, int, int],
+    separated: dict[str, int],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The area without a coupler has the address in the clear. Its new coupler translates it
+    for the full device, without a link of its own."""
+    _couplers(proj, monkeypatch, _COUPLER)
+    segment = _main_segment(proj, separated["main"])
+    made: list[int | None] = []
+    _refused_then_made(
+        proj,
+        full,
+        lambda: made.append(_add_coupler(proj, full[0], segment)),
+        monkeypatch,
+    )
+    refused, coupler = made
+    assert refused is None and coupler is not None
+    assert _address(proj, coupler) == "2.0.0"
+
+
+def test_a_new_coupler_in_the_clear_that_lets_another_one_send_is_refused(
+    proj: ProjectService,
+    full: tuple[int, int, int],
+    separated: dict[str, int],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """It joins the area with the backbone, where the address then is in the clear too: the
+    coupler of the full device's line has to translate it from now on."""
+    _couplers(proj, monkeypatch, _COUPLER)
+    receiver = full[0]
+    assert _add_coupler(proj, receiver, _segment(proj, receiver)) is not None
+    assert _table(proj, receiver) == (2, 1)
+    segment = _main_segment(proj, separated["main"])
+    _refused_then_made(
+        proj,
+        full,
+        lambda: _add_coupler(proj, receiver, segment, secure=False),
+        monkeypatch,
+    )
+
+
+def test_a_new_segment_coupler_is_refused(
+    proj: ProjectService,
+    full: tuple[int, int, int],
+    separated: dict[str, int],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """A sub-segment is fed by the coupler on it, whatever its number."""
+    receiver, shared, _co_id = full
+    _couplers(proj, monkeypatch, _COUPLER)
+    (listener,) = {
+        link.device_id
+        for link in proj.device_links()
+        if link.group_address_id == shared
+    } - {receiver, separated["sender"]}
+    proj.unlink_device(separated["sender"])
+    proj.move_device_to_segment(listener, separated["segment"])
+    assert _table(proj, receiver) == (2, 1)
+    _refused_then_made(
+        proj,
+        full,
+        lambda: _add_coupler(proj, receiver, separated["segment"], address=9),
+        monkeypatch,
+    )
+
+
+@pytest.mark.parametrize("links", [False, True])
+@pytest.mark.parametrize("count", [1, 2])
+def test_a_duplicated_coupler_that_becomes_a_sender_is_refused(
+    proj: ProjectService,
+    full: tuple[int, int, int],
+    separated: dict[str, int],
+    monkeypatch: pytest.MonkeyPatch,
+    links: bool,
+    count: int,
+) -> None:
+    """As a whole, and told once: a second copy is no coupler of the area."""
+    _couplers(proj, monkeypatch, _COUPLER)
+    segment = _main_segment(proj, separated["main"])
+    source = _add_coupler(proj, full[0], segment, unassigned=True)
+    assert source is not None
+    copies: list[list[int]] = []
+    _refused_then_made(
+        proj,
+        full,
+        lambda: copies.append(
+            proj.clone_device(source, count, include_links=links, segment_id=segment)
+        ),
+        monkeypatch,
+    )
+    assert [len(made) for made in copies] == [0, count]
+
+
+def test_a_new_coupler_is_no_obstacle_for_a_table_that_does_not_grow(
+    proj: ProjectService,
+    full: tuple[int, int, int],
+    separated: dict[str, int],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The full device has a key too many already. The coupler of the other device's line sends
+    to that one, not to it."""
+    receiver = full[0]
+    _couplers(proj, monkeypatch, _COUPLER)
+    monkeypatch.setattr(
+        _program(proj, receiver), "max_security_group_key_table_entries", 1
+    )
+    assert _table(proj, receiver) == (2, 1)
+    assert _table(proj, separated["sender"]) == (1, 0)
+    told = _refusals(proj)
+    segment = _main_segment(proj, separated["line"])
+    assert _add_coupler(proj, receiver, segment) is not None
+    assert not told and _table(proj, receiver) == (2, 1)
+    assert _table(proj, separated["sender"]) == (1, 1)
+
+
+def test_only_a_new_device_that_can_feed_a_segment_is_counted(
+    proj: ProjectService, source: int, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Recover adds many devices one by one."""
+    _couplers(proj, monkeypatch, _COUPLER)
+    segment = _segment(proj, source)
+    core, counted = proj._svc, []  # pyright: ignore[reportPrivateUsage]
+    sizes = core.security_table_sizes
+
+    def count(*args: Any, **kwargs: Any) -> dict[int, tuple[int, int]]:
+        counted.append(args)
+        return sizes(*args, **kwargs)
+
+    monkeypatch.setattr(core, "security_table_sizes", count)
+    device = proj.find_device_by_node_id(source)
+    assert device is not None
+    row = next(r for r in core.devices(proj._pid or "") if r.id == source)  # pyright: ignore[reportPrivateUsage]
+    assert proj.add_device(
+        row.product_ref_id,
+        row.hardware2program_ref_id,
+        "Button",
+        device.app,
+        segment_id=segment,
+    )
+    assert not counted
+    assert _add_coupler(proj, source, segment) is not None
+    assert len(counted) == 2
+
+
 # -- what is asked for ---------------------------------------------------------------------------
 
 
-def test_only_the_applications_of_tables_that_grow_are_read(
+def test_only_the_limits_of_tables_that_grow_are_read(
     proj: ProjectService, full: tuple[int, int, int], monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Reading the limits loads an application program, which can take seconds."""
-    from xknxeditor.prod import Application
+    """The first time, they are read from the product's file."""
+    from editor_gui.plugins.project.service_mixins import security
 
     (unlinked,) = _addresses(proj, "Unlinked")
-    read: list[str] = []
-    program = Application.program
-    assert isinstance(program, property) and program.fget is not None
-    fget = program.fget
-    monkeypatch.setattr(
-        Application, "program", property(lambda app: read.append(app.id) or fget(app))
-    )
+    read: list[int] = []
+    limits = security._limits  # pyright: ignore[reportPrivateUsage]
+
+    def limits_of(device: Any) -> tuple[int, int]:
+        read.append(device.node_id)
+        return limits(device)
+
+    monkeypatch.setattr(security, "_limits", limits_of)
     proj.set_group_address_security(unlinked, "On")
-    assert not read
     told = _refusals(proj)
     proj.set_group_address_security(full[1], "On")
     assert not read and not told
+    proj.set_group_address_security(full[1], "Off")
+    proj.set_group_address_security(full[1], "Auto")
+    assert full[0] in read and not told
+    # Not on that group address, nor on another one it shares an object with.
+    assert _device_of(proj, full[2]).node_id not in read
 
 
 def test_a_link_far_from_the_limits_needs_no_count(
@@ -1212,12 +1579,8 @@ def test_a_flag_of_a_plugin_object_is_refused(
 
     monkeypatch.setattr(proj._svc, "security_table_sizes", sizes)  # pyright: ignore[reportPrivateUsage]
     program = _program(proj, node_id)
-    monkeypatch.setattr(
-        program, "max_security_individual_address_entries", 1, raising=False
-    )
-    monkeypatch.setattr(
-        program, "max_security_group_key_table_entries", 0, raising=False
-    )
+    monkeypatch.setattr(program, "max_security_individual_address_entries", 1)
+    monkeypatch.setattr(program, "max_security_group_key_table_entries", 0)
     told, history = _refusals(proj), proj.history()
     proj.set_flag(current(proj, node_id), ref, "read", True)
     assert len(told) == 1 and proj.history() == history

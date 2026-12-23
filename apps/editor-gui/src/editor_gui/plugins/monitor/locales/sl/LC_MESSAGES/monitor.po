@@ -227,6 +227,18 @@ msgstr "Nujna"
 msgid "The telegrams have not been exported. Clear them anyway?"
 msgstr "Telegrami niso bili izvoženi. Jih želite vseeno počistiti?"
 
+msgid "The telegrams saved for this project are removed too. Clear them anyway?"
+msgstr "Odstranijo se tudi telegrami, shranjeni za ta projekt. Jih želite vseeno počistiti?"
+
+msgid "Loading a recording replaces the telegrams, also those saved for this project, and stops the recording. Continue?"
+msgstr "Nalaganje posnetka nadomesti telegrame, tudi tiste, shranjene za ta projekt, in ustavi snemanje. Želite nadaljevati?"
+
+msgid "The saved telegrams of the Group Monitor could not be read. Their file was kept as {path}."
+msgstr "Shranjenih telegramov skupinskega monitorja ni bilo mogoče prebrati. Njihova datoteka je ohranjena kot {path}."
+
+msgid "Not sent: Block Bus Writes is on (Settings > Connection)"
+msgstr "Ni poslano: vklopljeno je »Blokiraj pisanje na vodilo« (Nastavitve > Povezava)"
+
 msgid "Loading a recording replaces the telegrams and stops the recording. Continue?"
 msgstr "Nalaganje posnetka nadomesti telegrame in ustavi snemanje. Želite nadaljevati?"
 
