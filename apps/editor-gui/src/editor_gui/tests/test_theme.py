@@ -3,14 +3,18 @@
 from __future__ import annotations
 
 import sys
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
+from pathlib import Path
 from types import SimpleNamespace
+from typing import Any
 
 import darkdetect
 import pytest
 from imgui_bundle import hello_imgui, imgui
 
-from editor_gui import theme
+from editor_gui import settings, theme
+from editor_gui.settings import load_settings, save_settings
+from editor_gui.strings import S
 
 
 @pytest.mark.parametrize(
@@ -383,3 +387,132 @@ def test_a_disabled_button_is_closer_to_the_window_in_the_dark_theme(
     _, disabled = _button_colors(True)
     # Fill and border within a little of the window.
     assert min(abs(c[0] - round(window.x * 255)) for c in disabled) <= 6
+
+
+@pytest.fixture
+def config(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+    monkeypatch.setattr(settings, "config_dir", lambda: tmp_path)
+    return tmp_path
+
+
+@pytest.mark.usefixtures("context", "config")
+def test_the_font_scale_is_the_same_after_a_restart(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _use_theme(monkeypatch, hello_imgui.ImGuiThemeTweaks())
+    save_settings("app", {"locale": "de"})
+    style = imgui.get_style()
+    theme.apply_start_style()
+    assert style.font_scale_main == 1.0
+    theme.set_font_scale(1.25)
+    assert style.font_scale_main == 1.25
+    assert load_settings("app") == {"locale": "de", "font_scale": 1.25}
+    style.font_scale_main = 1.0  # as a new start has it
+    theme.apply_start_style()
+    assert style.font_scale_main == 1.25
+
+
+@pytest.mark.usefixtures("context", "config")
+def test_the_font_scale_stays_within_its_slider() -> None:
+    theme.set_font_scale(0.0)  # typed into the slider (Ctrl+click)
+    assert theme.saved_font_scale() == imgui.get_style().font_scale_main == 0.5
+    theme.set_font_scale(9.0)
+    assert theme.saved_font_scale() == imgui.get_style().font_scale_main == 2.0
+
+
+@pytest.mark.parametrize(
+    "stored",
+    ['"big"', "null", "true", "[1.5]", "0", "2.01", "1e999", "NaN", f"1{'0' * 400}"],
+)
+def test_an_unusable_stored_font_scale_is_the_default(
+    config: Path, stored: str
+) -> None:
+    (config / "app.json").write_text(f'{{"font_scale": {stored}}}', encoding="utf-8")
+    assert theme.saved_font_scale() == 1.0
+
+
+def _drag(render: Callable[[], object], widget: str) -> list[float]:
+    """Drag the slider ``widget`` from its middle to its right end; the font scale stored after
+    each frame, the last one with the mouse button released."""
+    io = imgui.get_io()
+    io.display_size = imgui.ImVec2(600, 700)
+    io.backend_flags |= imgui.BackendFlags_.renderer_has_textures
+    rect: dict[str, imgui.ImVec2] = {}
+
+    def frame() -> float:
+        imgui.new_frame()
+        imgui.set_next_window_pos(imgui.ImVec2(0, 0))
+        imgui.set_next_window_size(imgui.ImVec2(500, 600))
+        imgui.begin("Page")
+        render()
+        imgui.end()
+        imgui.end_frame()
+        return theme.saved_font_scale()
+
+    with pytest.MonkeyPatch.context() as patch:
+        for name in ("slider_int", "slider_float"):
+            real = getattr(imgui, name)
+
+            def slider(label: str, *args: object, _real: Any = real) -> Any:
+                result = _real(label, *args)
+                if label == widget and not rect:
+                    rect["low"] = imgui.get_item_rect_min()
+                    rect["high"] = imgui.get_item_rect_max()
+                return result
+
+            patch.setattr(imgui, name, slider)
+        frame()
+        low, high = rect["low"], rect["high"]
+        y = (low.y + high.y) / 2
+        io.add_mouse_pos_event((low.x + high.x) / 2, y)
+        frame()
+        io.add_mouse_button_event(0, True)
+        stored = [frame()]
+        io.add_mouse_pos_event(high.x - 1, y)
+        stored += [frame(), frame()]
+        io.add_mouse_button_event(0, False)
+        return [*stored, frame(), frame()]
+
+
+@pytest.mark.usefixtures("context", "config")
+def test_the_theme_window_saves_the_font_scale_when_its_slider_is_released() -> None:
+    window = theme.ThemeWindow()
+    stored = _drag(window._render_rendering, "##font_scale_main")  # pyright: ignore[reportPrivateUsage]
+    assert stored == [1.0, 1.0, 1.0, 2.0, 2.0]
+    assert imgui.get_style().font_scale_main == 2.0
+
+
+@pytest.mark.usefixtures("context", "config")
+def test_the_settings_window_sets_the_font_scale_when_its_slider_is_released() -> None:
+    slider = theme.FontScaleSlider()
+    scales: list[float] = []
+
+    def render() -> None:
+        slider.render()
+        scales.append(imgui.get_style().font_scale_main)
+
+    stored = _drag(render, "##font_scale")
+    assert stored == [1.0, 1.0, 1.0, 2.0, 2.0]
+    # The page does not grow under the mouse while the slider is dragged.
+    assert set(scales[:-2]) == {1.0}
+    assert slider.get() == 200
+
+
+@pytest.mark.usefixtures("context", "config")
+def test_reset_to_theme_restores_the_font_scale(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    tweaked = hello_imgui.ImGuiTweakedTheme()
+    params = SimpleNamespace(imgui_window_params=SimpleNamespace(tweaked_theme=tweaked))
+    monkeypatch.setattr(hello_imgui, "get_runner_params", lambda: params)
+    theme.set_font_scale(1.5)
+    monkeypatch.setattr(imgui, "button", lambda label: label == S.THEME_RESET)
+    io = imgui.get_io()
+    io.display_size = imgui.ImVec2(600, 700)
+    io.backend_flags |= imgui.BackendFlags_.renderer_has_textures
+    imgui.new_frame()
+    imgui.begin("Page")
+    theme.ThemeWindow()._render_theme(tweaked)  # pyright: ignore[reportPrivateUsage]
+    imgui.end()
+    imgui.end_frame()
+    assert theme.saved_font_scale() == imgui.get_style().font_scale_main == 1.0

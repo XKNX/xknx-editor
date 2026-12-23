@@ -205,9 +205,8 @@ def _render_text_applied_when_done(setting: Setting, value: str, flags: int) -> 
 
 
 def _render_control(setting: Setting, label: str) -> None:
-    if setting.kind == "custom":
-        if setting.render is not None:
-            setting.render()
+    if setting.render is not None:
+        setting.render()
         return
     value = setting.get() if setting.get is not None else None
     change = setting.set
