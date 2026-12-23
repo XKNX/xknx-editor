@@ -3505,6 +3505,11 @@ msgstr "Plugin einrichten"
 msgid "The change removed these group address links:"
 msgstr "Die Änderung hat diese Gruppenadressverknüpfungen entfernt:"
 
+msgid "The change removed {count} group address link. Undo brings it back."
+msgid_plural "The change removed {count} group address links. Undo brings them back."
+msgstr[0] "Die Änderung hat {count} Gruppenadressverknüpfung entfernt. Rückgängig stellt sie wieder her."
+msgstr[1] "Die Änderung hat {count} Gruppenadressverknüpfungen entfernt. Rückgängig stellt sie wieder her."
+
 msgid "Import Plugin Configuration…"
 msgstr "Plugin-Konfiguration importieren…"
 

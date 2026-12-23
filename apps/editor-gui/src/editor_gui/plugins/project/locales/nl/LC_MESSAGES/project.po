@@ -3410,6 +3410,11 @@ msgstr "Plugin instellen"
 msgid "The change removed these group address links:"
 msgstr "De wijziging heeft deze groepsadreskoppelingen verwijderd:"
 
+msgid "The change removed {count} group address link. Undo brings it back."
+msgid_plural "The change removed {count} group address links. Undo brings them back."
+msgstr[0] "De wijziging heeft {count} groepsadreskoppeling verwijderd. Ongedaan maken herstelt deze."
+msgstr[1] "De wijziging heeft {count} groepsadreskoppelingen verwijderd. Ongedaan maken herstelt ze."
+
 msgid "Import Plugin Configuration…"
 msgstr "Plugin-configuratie importeren…"
 

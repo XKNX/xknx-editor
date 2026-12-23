@@ -3381,6 +3381,11 @@ msgstr "Plugin Kurulumu"
 msgid "The change removed these group address links:"
 msgstr "Değişiklik şu grup adresi bağlantılarını kaldırdı:"
 
+msgid "The change removed {count} group address link. Undo brings it back."
+msgid_plural "The change removed {count} group address links. Undo brings them back."
+msgstr[0] "Değişiklik {count} grup adresi bağlantısını kaldırdı. Geri al onu geri getirir."
+msgstr[1] "Değişiklik {count} grup adresi bağlantısını kaldırdı. Geri al onları geri getirir."
+
 msgid "Import Plugin Configuration…"
 msgstr "Plugin Yapılandırmasını İçe Aktar…"
 

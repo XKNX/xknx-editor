@@ -3461,6 +3461,12 @@ msgstr "Configurare Plugin"
 msgid "The change removed these group address links:"
 msgstr "Modificarea a eliminat aceste legături de adrese de grup:"
 
+msgid "The change removed {count} group address link. Undo brings it back."
+msgid_plural "The change removed {count} group address links. Undo brings them back."
+msgstr[0] "Modificarea a eliminat {count} legătură de adresă de grup. Anulare o restabilește."
+msgstr[1] "Modificarea a eliminat {count} legături de adrese de grup. Anulare le restabilește."
+msgstr[2] "Modificarea a eliminat {count} de legături de adrese de grup. Anulare le restabilește."
+
 msgid "Import Plugin Configuration…"
 msgstr "Importare configurație Plugin…"
 

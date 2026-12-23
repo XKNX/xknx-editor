@@ -3407,6 +3407,11 @@ msgstr "Setja upp Plugin"
 msgid "The change removed these group address links:"
 msgstr "Breytingin fjarlægði þessar tengingar hópvistfanga:"
 
+msgid "The change removed {count} group address link. Undo brings it back."
+msgid_plural "The change removed {count} group address links. Undo brings them back."
+msgstr[0] "Breytingin fjarlægði {count} tengingu hópvistfangs. Afturkalla endurheimtir hana."
+msgstr[1] "Breytingin fjarlægði {count} tengingar hópvistfanga. Afturkalla endurheimtir þær."
+
 msgid "Import Plugin Configuration…"
 msgstr "Flytja inn Plugin-stillingar…"
 

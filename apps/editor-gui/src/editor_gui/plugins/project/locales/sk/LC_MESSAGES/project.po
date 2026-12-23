@@ -3461,6 +3461,12 @@ msgstr "Nastaviť Plugin"
 msgid "The change removed these group address links:"
 msgstr "Zmena odstránila tieto prepojenia skupinových adries:"
 
+msgid "The change removed {count} group address link. Undo brings it back."
+msgid_plural "The change removed {count} group address links. Undo brings them back."
+msgstr[0] "Zmena odstránila {count} prepojenie skupinovej adresy. Funkcia Späť ho obnoví."
+msgstr[1] "Zmena odstránila {count} prepojenia skupinových adries. Funkcia Späť ich obnoví."
+msgstr[2] "Zmena odstránila {count} prepojení skupinových adries. Funkcia Späť ich obnoví."
+
 msgid "Import Plugin Configuration…"
 msgstr "Importovať konfiguráciu Plugin…"
 
