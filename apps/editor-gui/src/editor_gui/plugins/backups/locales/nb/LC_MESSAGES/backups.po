@@ -184,14 +184,26 @@ msgstr "Sikkerhetskopien er skadet: {error}"
 msgid "Backup of {created}"
 msgstr "Sikkerhetskopi fra {created}"
 
-msgid "Restore from Backup"
-msgstr "Gjenopprett fra sikkerhetskopi"
+msgid "Project Not Opened"
+msgstr "Prosjektet ble ikke åpnet"
 
-msgid "The project {name} could not be opened: {error}"
-msgstr "Prosjektet {name} kunne ikke åpnes: {error}"
+msgid "The project {name} could not be opened. The file is damaged or is not a project file."
+msgstr "Prosjektet {name} kunne ikke åpnes. Filen er skadet eller er ikke en prosjektfil."
+
+msgid "The project {name} could not be opened. Its local copy is damaged."
+msgstr "Prosjektet {name} kunne ikke åpnes. Den lokale kopien av det er skadet."
 
 msgid "The project file {name} no longer exists."
 msgstr "Prosjektfilen {name} finnes ikke lenger."
+
+msgid "The project {name} could not be opened. The reason is in the log."
+msgstr "Prosjektet {name} kunne ikke åpnes. Årsaken står i loggen."
+
+msgid "No backup of this file was found in the backup folder."
+msgstr "Det ble ikke funnet noen sikkerhetskopi av denne filen i mappen for sikkerhetskopier."
+
+msgid "The project {name} that was open before is now closed."
+msgstr "Prosjektet {name}, som var åpent før, er nå lukket."
 
 msgid "Its newest backup is from {created}. Restore the project from it? A file that is there now is kept under another name."
 msgstr "Den nyeste sikkerhetskopien er fra {created}. Gjenopprette prosjektet fra den? En fil som ligger der nå, beholdes under et annet navn."

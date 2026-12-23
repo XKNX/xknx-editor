@@ -184,14 +184,26 @@ msgstr "Il backup è danneggiato: {error}"
 msgid "Backup of {created}"
 msgstr "Backup del {created}"
 
-msgid "Restore from Backup"
-msgstr "Ripristina da backup"
+msgid "Project Not Opened"
+msgstr "Progetto non aperto"
 
-msgid "The project {name} could not be opened: {error}"
-msgstr "Impossibile aprire il progetto {name}: {error}"
+msgid "The project {name} could not be opened. The file is damaged or is not a project file."
+msgstr "Impossibile aprire il progetto {name}. Il file è danneggiato o non è un file di progetto."
+
+msgid "The project {name} could not be opened. Its local copy is damaged."
+msgstr "Impossibile aprire il progetto {name}. La sua copia locale è danneggiata."
 
 msgid "The project file {name} no longer exists."
 msgstr "Il file di progetto {name} non esiste più."
+
+msgid "The project {name} could not be opened. The reason is in the log."
+msgstr "Impossibile aprire il progetto {name}. Il motivo è riportato nel log."
+
+msgid "No backup of this file was found in the backup folder."
+msgstr "Nella cartella dei backup non è stato trovato alcun backup di questo file."
+
+msgid "The project {name} that was open before is now closed."
+msgstr "Il progetto {name}, aperto in precedenza, ora è chiuso."
 
 msgid "Its newest backup is from {created}. Restore the project from it? A file that is there now is kept under another name."
 msgstr "Il suo backup più recente è del {created}. Ripristinare il progetto da questo? Un file presente ora viene conservato con un altro nome."

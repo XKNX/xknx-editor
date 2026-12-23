@@ -184,14 +184,26 @@ msgstr "Το αντίγραφο ασφαλείας είναι κατεστραμ
 msgid "Backup of {created}"
 msgstr "Αντίγραφο ασφαλείας της {created}"
 
-msgid "Restore from Backup"
-msgstr "Επαναφορά από αντίγραφο ασφαλείας"
+msgid "Project Not Opened"
+msgstr "Το έργο δεν άνοιξε"
 
-msgid "The project {name} could not be opened: {error}"
-msgstr "Δεν ήταν δυνατό το άνοιγμα του έργου {name}: {error}"
+msgid "The project {name} could not be opened. The file is damaged or is not a project file."
+msgstr "Δεν ήταν δυνατό το άνοιγμα του έργου {name}. Το αρχείο είναι κατεστραμμένο ή δεν είναι αρχείο έργου."
+
+msgid "The project {name} could not be opened. Its local copy is damaged."
+msgstr "Δεν ήταν δυνατό το άνοιγμα του έργου {name}. Το τοπικό αντίγραφό του είναι κατεστραμμένο."
 
 msgid "The project file {name} no longer exists."
 msgstr "Το αρχείο έργου {name} δεν υπάρχει πλέον."
+
+msgid "The project {name} could not be opened. The reason is in the log."
+msgstr "Δεν ήταν δυνατό το άνοιγμα του έργου {name}. Η αιτία αναφέρεται στο αρχείο καταγραφής."
+
+msgid "No backup of this file was found in the backup folder."
+msgstr "Δεν βρέθηκε αντίγραφο ασφαλείας αυτού του αρχείου στον φάκελο αντιγράφων ασφαλείας."
+
+msgid "The project {name} that was open before is now closed."
+msgstr "Το έργο {name} που ήταν ανοιχτό πριν είναι τώρα κλειστό."
 
 msgid "Its newest backup is from {created}. Restore the project from it? A file that is there now is kept under another name."
 msgstr "Το νεότερο αντίγραφο ασφαλείας του είναι της {created}. Επαναφορά του έργου από αυτό; Ένα αρχείο που βρίσκεται εκεί τώρα διατηρείται με άλλο όνομα."

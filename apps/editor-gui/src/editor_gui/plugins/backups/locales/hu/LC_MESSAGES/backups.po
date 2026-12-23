@@ -184,14 +184,26 @@ msgstr "A biztonsági mentés sérült: {error}"
 msgid "Backup of {created}"
 msgstr "Biztonsági mentés – {created}"
 
-msgid "Restore from Backup"
-msgstr "Visszaállítás biztonsági mentésből"
+msgid "Project Not Opened"
+msgstr "A projekt nem nyílt meg"
 
-msgid "The project {name} could not be opened: {error}"
-msgstr "A projekt nem nyitható meg: {name}. Hiba: {error}"
+msgid "The project {name} could not be opened. The file is damaged or is not a project file."
+msgstr "A projekt nem nyitható meg: {name}. A fájl sérült, vagy nem projektfájl."
+
+msgid "The project {name} could not be opened. Its local copy is damaged."
+msgstr "A projekt nem nyitható meg: {name}. A projekt helyi másolata sérült."
 
 msgid "The project file {name} no longer exists."
 msgstr "A projektfájl már nem létezik: {name}"
+
+msgid "The project {name} could not be opened. The reason is in the log."
+msgstr "A projekt nem nyitható meg: {name}. Az ok a naplóban található."
+
+msgid "No backup of this file was found in the backup folder."
+msgstr "A biztonsági mentések mappájában nem található biztonsági mentés erről a fájlról."
+
+msgid "The project {name} that was open before is now closed."
+msgstr "A korábban megnyitott projekt most már be van zárva: {name}."
 
 msgid "Its newest backup is from {created}. Restore the project from it? A file that is there now is kept under another name."
 msgstr "A legújabb biztonsági mentése ekkor készült: {created}. Visszaállítja belőle a projektet? A most ott lévő fájl más néven megmarad."

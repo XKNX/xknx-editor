@@ -184,14 +184,26 @@ msgstr "Yedek hasarlı: {error}"
 msgid "Backup of {created}"
 msgstr "{created} tarihli yedek"
 
-msgid "Restore from Backup"
-msgstr "Yedekten geri yükle"
+msgid "Project Not Opened"
+msgstr "Proje açılamadı"
 
-msgid "The project {name} could not be opened: {error}"
-msgstr "{name} projesi açılamadı: {error}"
+msgid "The project {name} could not be opened. The file is damaged or is not a project file."
+msgstr "{name} projesi açılamadı. Dosya hasarlı veya bir proje dosyası değil."
+
+msgid "The project {name} could not be opened. Its local copy is damaged."
+msgstr "{name} projesi açılamadı. Projenin yerel kopyası hasarlı."
 
 msgid "The project file {name} no longer exists."
 msgstr "{name} proje dosyası artık mevcut değil."
+
+msgid "The project {name} could not be opened. The reason is in the log."
+msgstr "{name} projesi açılamadı. Nedeni günlükte yazıyor."
+
+msgid "No backup of this file was found in the backup folder."
+msgstr "Yedek klasöründe bu dosyanın yedeği bulunamadı."
+
+msgid "The project {name} that was open before is now closed."
+msgstr "Daha önce açık olan {name} projesi artık kapalı."
 
 msgid "Its newest backup is from {created}. Restore the project from it? A file that is there now is kept under another name."
 msgstr "En yeni yedeği {created} tarihli. Proje bu yedekten geri yüklensin mi? Şu anda orada bulunan bir dosya başka bir adla saklanır."

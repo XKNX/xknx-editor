@@ -72,8 +72,10 @@ from editor_gui.plugins.project.history import HistoryEntry
 from editor_gui.plugins.project.local_copy import (
     Choice,
     LocalCopy,
+    OpenProblem,
     WriteBack,
     copy_atomic,
+    is_damaged,
 )
 from editor_gui.plugins.project.medium_text import (
     medium_error_text,
@@ -1891,6 +1893,17 @@ class ProjectService(
         home = path if path.suffix else path.with_suffix(".xknx")
         return home.is_file() or self._mirror_path(home).exists()
 
+    def why_not_opened(self, path: Path) -> OpenProblem:
+        """Why opening ``path`` failed, looked up afterwards. For a project on a network drive it
+        is the local copy that was opened, so SQLite never reads the file on the drive here."""
+        home = path if path.suffix else path.with_suffix(".xknx")
+        opened = self._working_for(home)
+        if opened != home and opened.is_file():
+            return "damaged copy" if is_damaged(opened) else "other"
+        if not home.is_file():
+            return "missing"
+        return "damaged" if opened == home and is_damaged(home) else "other"
+
     # Filesystem types that cannot host a reliable live SQLite db (locking is unreliable → hangs or
     # corruption), even when a quick write probe happens to succeed.
     _NETWORK_FS = frozenset(
@@ -2128,8 +2141,8 @@ class ProjectService(
     def _teardown_current(self, *, write_back: bool = True) -> None:
         """End the active project: close the engine, then (if mirroring) write the local working
         file back to the network home (see :meth:`_write_back`; not when it is replaced right
-        after, ``write_back`` False). The single place project teardown happens, so every switch
-        (open/new/import) and app exit writes the mirror back.
+        after or could not be opened, ``write_back`` False). The single place project teardown
+        happens, so every switch (open/new/import) and app exit writes the mirror back.
 
         Listeners hear ``closing`` while the project is still open and ``closed`` (with the
         working file, complete and no longer written to) once it is closed."""
@@ -2393,10 +2406,6 @@ class ProjectService(
                         home=str(path),
                         working=str(working),
                     )
-                if copy is not None and copy.home_missing and not placed:
-                    self._notices.append(
-                        ("warning", S.LOCAL_COPY_ONLY.format(home=path))
-                    )
                 self._import_product_data()
                 self._repair_bus_interfaces()
                 self._sync_product_data()
@@ -2407,6 +2416,11 @@ class ProjectService(
                     devices=len(self.devices),
                     group_range_roots=len(self.get_group_range_tree()),
                 )
+                # Only now, as damage further inside the file is found up to here.
+                if copy is not None and copy.home_missing and not placed:
+                    self._notices.append(
+                        ("warning", S.LOCAL_COPY_ONLY.format(home=path))
+                    )
 
     def open_model_snapshot(
         self, path: Path, password: str | None, calculated_devices: frozenset[int]
@@ -2694,11 +2708,13 @@ class ProjectService(
             )
         return written
 
-    def close(self) -> None:
+    def close(self, *, write_back: bool = True) -> None:
+        """Close the open project. ``write_back`` False: its local copy is not written to the
+        network drive, as after a failed open, where the copy may be damaged."""
         if self._pid is not None:
             with self._io_lock:
                 # Teardown writes the local working file back to a network home (if mirroring).
-                self._teardown_current()
+                self._teardown_current(write_back=write_back)
                 self._history_baseline = frozenset()
                 self._log.info("project closed")
 

@@ -184,14 +184,26 @@ msgstr "De back-up is beschadigd: {error}"
 msgid "Backup of {created}"
 msgstr "Back-up van {created}"
 
-msgid "Restore from Backup"
-msgstr "Herstellen uit back-up"
+msgid "Project Not Opened"
+msgstr "Project niet geopend"
 
-msgid "The project {name} could not be opened: {error}"
-msgstr "Het project {name} kon niet worden geopend: {error}"
+msgid "The project {name} could not be opened. The file is damaged or is not a project file."
+msgstr "Het project {name} kon niet worden geopend. Het bestand is beschadigd of is geen projectbestand."
+
+msgid "The project {name} could not be opened. Its local copy is damaged."
+msgstr "Het project {name} kon niet worden geopend. De lokale kopie ervan is beschadigd."
 
 msgid "The project file {name} no longer exists."
 msgstr "Het projectbestand {name} bestaat niet meer."
+
+msgid "The project {name} could not be opened. The reason is in the log."
+msgstr "Het project {name} kon niet worden geopend. De reden staat in het logboek."
+
+msgid "No backup of this file was found in the backup folder."
+msgstr "Er is geen back-up van dit bestand gevonden in de back-upmap."
+
+msgid "The project {name} that was open before is now closed."
+msgstr "Het eerder geopende project {name} is nu gesloten."
 
 msgid "Its newest backup is from {created}. Restore the project from it? A file that is there now is kept under another name."
 msgstr "De nieuwste back-up is van {created}. Het project daaruit herstellen? Een bestand dat er nu staat, wordt onder een andere naam bewaard."

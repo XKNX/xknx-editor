@@ -184,14 +184,26 @@ msgstr "Varmuuskopio on vioittunut: {error}"
 msgid "Backup of {created}"
 msgstr "Varmuuskopio {created}"
 
-msgid "Restore from Backup"
-msgstr "Palauta varmuuskopiosta"
+msgid "Project Not Opened"
+msgstr "Projektia ei avattu"
 
-msgid "The project {name} could not be opened: {error}"
-msgstr "Projektia {name} ei voitu avata: {error}"
+msgid "The project {name} could not be opened. The file is damaged or is not a project file."
+msgstr "Projektia {name} ei voitu avata. Tiedosto on vioittunut tai se ei ole projektitiedosto."
+
+msgid "The project {name} could not be opened. Its local copy is damaged."
+msgstr "Projektia {name} ei voitu avata. Sen paikallinen kopio on vioittunut."
 
 msgid "The project file {name} no longer exists."
 msgstr "Projektitiedostoa {name} ei ole enää olemassa."
+
+msgid "The project {name} could not be opened. The reason is in the log."
+msgstr "Projektia {name} ei voitu avata. Syy on lokissa."
+
+msgid "No backup of this file was found in the backup folder."
+msgstr "Tästä tiedostosta ei löytynyt varmuuskopiota varmuuskopiokansiosta."
+
+msgid "The project {name} that was open before is now closed."
+msgstr "Aiemmin avoinna ollut projekti {name} on nyt suljettu."
 
 msgid "Its newest backup is from {created}. Restore the project from it? A file that is there now is kept under another name."
 msgstr "Sen uusin varmuuskopio on ajalta {created}. Palautetaanko projekti siitä? Siellä nyt oleva tiedosto säilytetään toisella nimellä."
