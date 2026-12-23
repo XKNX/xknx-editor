@@ -1057,6 +1057,9 @@ msgstr "実行できません。プロジェクトは開いてから変更され
 msgid "Cannot run: no KNX connection. Connect to a gateway ({menu} menu) and make sure the device is reachable at its individual address."
 msgstr "実行できません：KNX 接続がありません。ゲートウェイに接続し（［{menu}］メニュー）、デバイスがその個別アドレスで到達可能であることを確認してください。"
 
+msgid "Not loaded: the device does not run this configuration, even if its memory matches. A full download loads these parts:"
+msgstr "未ロード：メモリが一致していても、デバイスはこの設定を実行していません。完全ダウンロードで次の部分がロードされます："
+
 msgid "Match: all compared memory bytes and properties match the device."
 msgstr "一致：比較したすべてのメモリバイトとプロパティがデバイスと一致します。"
 

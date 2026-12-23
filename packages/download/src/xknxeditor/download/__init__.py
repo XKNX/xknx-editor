@@ -56,6 +56,8 @@ from .load_state import LoadEvent, LoadState
 from .merge import resolve_download_controls
 from .preflight import (
     ByteRange,
+    LoadablePart,
+    PartLoadState,
     PreflightReport,
     PropertyDiff,
     SegmentDiff,
@@ -119,8 +121,10 @@ __all__ = [
     "LoadProcedureRunner",
     "LoadState",
     "LoadStateError",
+    "LoadablePart",
     "MasterDataRequired",
     "MemorySegment",
+    "PartLoadState",
     "PreflightReport",
     "PreparedDownload",
     "ProgrammingModeError",

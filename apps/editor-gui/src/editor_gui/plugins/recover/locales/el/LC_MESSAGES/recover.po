@@ -211,6 +211,9 @@ msgid_plural "%(count)d group objects"
 msgstr[0] "%(count)d αντικείμενο επικοινωνίας"
 msgstr[1] "%(count)d αντικείμενα επικοινωνίας"
 
+msgid "Verify: tables not loaded in the device, needs a full download"
+msgstr "Επαλήθευση: οι πίνακες δεν είναι φορτισμένοι στη συσκευή, απαιτείται πλήρης φόρτιση"
+
 msgid "Verify: %(count)d byte differs"
 msgid_plural "Verify: %(count)d bytes differ"
 msgstr[0] "Επαλήθευση: διαφέρει %(count)d byte"

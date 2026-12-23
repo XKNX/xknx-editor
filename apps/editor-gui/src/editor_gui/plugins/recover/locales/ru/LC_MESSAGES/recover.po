@@ -223,6 +223,9 @@ msgstr[0] "%(count)d групповой объект"
 msgstr[1] "%(count)d групповых объекта"
 msgstr[2] "%(count)d групповых объектов"
 
+msgid "Verify: tables not loaded in the device, needs a full download"
+msgstr "Проверка: таблицы не загружены в устройство, нужна полная загрузка"
+
 msgid "Verify: %(count)d byte differs"
 msgid_plural "Verify: %(count)d bytes differ"
 msgstr[0] "Проверка: отличается %(count)d байт"

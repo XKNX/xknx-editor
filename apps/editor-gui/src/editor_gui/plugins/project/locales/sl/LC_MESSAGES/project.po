@@ -226,6 +226,9 @@ msgstr "Preizkus samo za branje: primerja, kaj bi prenos zapisal, s tem, kar je 
 msgid "Cannot run: no KNX connection. Connect to a gateway ({menu} menu) and make sure the device is reachable at its individual address."
 msgstr "Ni mogoče zagnati: ni povezave KNX. Povežite se s prehodom (meni {menu}) in se prepričajte, da je naprava dosegljiva na svojem fizičnem naslovu."
 
+msgid "Not loaded: the device does not run this configuration, even if its memory matches. A full download loads these parts:"
+msgstr "Ni naloženo: naprava ne izvaja te konfiguracije, tudi če se njen pomnilnik ujema. Popolno programiranje naloži te dele:"
+
 msgid "Match: all compared memory bytes and properties match the device."
 msgstr "Ujemanje: vsi primerjani pomnilniški bajti in lastnosti se ujemajo z napravo."
 

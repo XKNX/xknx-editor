@@ -217,6 +217,9 @@ msgid_plural "%(count)d group objects"
 msgstr[0] "%(count)d samskiptahlutur"
 msgstr[1] "%(count)d samskiptahlutir"
 
+msgid "Verify: tables not loaded in the device, needs a full download"
+msgstr "Staðfesting: töflur ekki hlaðnar í tækinu, full niðurhleðsla er nauðsynleg"
+
 msgid "Verify: %(count)d byte differs"
 msgid_plural "Verify: %(count)d bytes differ"
 msgstr[0] "Staðfesting: %(count)d bæti víkur frá"

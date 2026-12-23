@@ -86,6 +86,9 @@ class RecoverEntry:
     verify_changed: int | None = None
     verify_default: int | None = None
     verify_runtime: int | None = None
+    # The parts (``LoadablePart`` values) the device tells are not loaded: it does not run
+    # them, even with every byte verified.
+    verify_not_loaded: tuple[str, ...] = ()
     # True once this device has been written into a project, or was found in it (live
     # auto-apply does not add it again). Whether that is the project open now:
     # ``RecoverService.is_applied``.
@@ -634,7 +637,9 @@ class RecoverService:
             detail += f" | {order}"
         if entry.verify_changed is not None:
             detail += " | " + (
-                S.DETAIL_VERIFIED
+                S.DETAIL_VERIFY_NOT_LOADED
+                if entry.verify_changed == 0 and entry.verify_not_loaded
+                else S.DETAIL_VERIFIED
                 if entry.verify_changed == 0
                 else S.DETAIL_VERIFY_DIFFERS(entry.verify_changed)
                 % {"count": entry.verify_changed}
@@ -789,6 +794,7 @@ class RecoverService:
             entry.recovered = recovered
             entry.state = _recovered_state(recovered)
             entry.verify_changed = entry.verify_default = entry.verify_runtime = None
+            entry.verify_not_loaded = ()
             if self._log is not None:
                 self._log.info(
                     "device searched again",
@@ -884,10 +890,12 @@ class RecoverService:
                 entry.verify_changed = classes.config_bytes
                 entry.verify_default = classes.default_bytes
                 entry.verify_runtime = classes.runtime_bytes
+                entry.verify_not_loaded = tuple(p.part.value for p in report.not_loaded)
             except Exception as exc:  # one device's verify failing must not abort
                 entry.verify_changed = entry.verify_default = entry.verify_runtime = (
                     None
                 )
+                entry.verify_not_loaded = ()
                 if self._log is not None:
                     self._log.warning(
                         "verify failed", address=entry.address, error=str(exc)

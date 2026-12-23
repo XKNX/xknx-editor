@@ -199,6 +199,9 @@ msgid "%(count)d group object"
 msgid_plural "%(count)d group objects"
 msgstr[0] "%(count)d 個のグループ・オブジェクト"
 
+msgid "Verify: tables not loaded in the device, needs a full download"
+msgstr "確認: テーブルがデバイスにロードされていません。完全ダウンロードが必要です"
+
 msgid "Verify: %(count)d byte differs"
 msgid_plural "Verify: %(count)d bytes differ"
 msgstr[0] "確認: %(count)d バイトが異なります"

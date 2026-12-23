@@ -226,6 +226,9 @@ msgstr "Prófun án skrifa: ber saman það sem niðurhal myndi skrifa við þa�
 msgid "Cannot run: no KNX connection. Connect to a gateway ({menu} menu) and make sure the device is reachable at its individual address."
 msgstr "Ekki hægt að keyra: engin KNX-tenging. Tengstu við gátt (valmyndin {menu}) og gakktu úr skugga um að hægt sé að ná í tækið á einstaklingsvistfangi þess."
 
+msgid "Not loaded: the device does not run this configuration, even if its memory matches. A full download loads these parts:"
+msgstr "Ekki hlaðið: tækið keyrir ekki þessa stillingu, jafnvel þótt minni þess passi. Full niðurhleðsla hleður þessum hlutum:"
+
 msgid "Match: all compared memory bytes and properties match the device."
 msgstr "Samsvörun: öll samanborin minnisbæti og eiginleikar passa við tækið."
 
