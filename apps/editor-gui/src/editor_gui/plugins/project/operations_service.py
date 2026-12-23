@@ -7,6 +7,8 @@ from typing import TYPE_CHECKING, Any
 
 from editor_gui.device import device_label
 from editor_gui.device_info import (
+    application_of_id,
+    application_program_label,
     same_application,
     serial_from_project,
     serial_text,
@@ -72,19 +74,6 @@ def _unqueued(operation: tuple[str, str] | None) -> tuple[str, str] | None:
     if operation is None or operation[0] in _QUEUED_OPERATIONS:
         return None
     return operation
-
-
-def _project_version(device: "Device") -> int | None:
-    """The version of the device's application in the project (from its id, ``...-26-...`` -> 38),
-    else the application's own."""
-    if device.app is None:
-        return None
-    from xknxeditor.prod.app_id import parse_app_id
-
-    parsed = parse_app_id(device.app.id)
-    return (
-        parsed.version if parsed is not None else device.app.facts.application_version
-    )
 
 
 class OperationsService:
@@ -830,8 +819,13 @@ class OperationsService:
             group_objects=len(result.group_objects),
         )
         device = self._api.project.find_device_by_node_id(item.node_id)
+        serial_note = ""
         if device is not None:
+            before = self.project_serial(device.node_id)
             self._store_read_serial(device, result)
+            serial_note = self._serial_note(device, before, result.serial_number)
+        app = device.app if device is not None else None
+        project_application = application_of_id(app.id) if app is not None else None
         style = self._api.project.group_address_style
         names = self._api.project.group_address_names()
 
@@ -845,11 +839,36 @@ class OperationsService:
             manufacturers=self._manufacturer_names(),
             application_name=self._application_name(device, result),
             group_address=group_address,
-            project_version=_project_version(device) if device is not None else None,
+            project_application=project_application,
+            project_application_label=application_program_label(
+                app.name, project_application.application_version
+            )
+            if app is not None and project_application is not None
+            else "",
+            serial_note=serial_note,
             expected=self._api.project.expected_group_addresses(device)
             if device is not None
             else None,
         )
+
+    def _serial_note(
+        self, device: "Device", before: bytes | None, read: bytes | None
+    ) -> str:
+        """How the serial number read differs from the one the project had ``before``; empty when
+        it does not, or when one of them cannot tell a device apart."""
+        from xknxeditor.download.serial_numbers import suspicious_serial_number
+
+        if before is None or read is None or before == read:
+            return ""
+        if suspicious_serial_number(before) or suspicious_serial_number(read):
+            return ""
+        replaced = self.project_serial(device.node_id) == read
+        text = (
+            S.READOUT_REPLACED_IN_PROJECT
+            if replaced
+            else S.READOUT_DIFFERS_FROM_PROJECT
+        )
+        return text.format(value=serial_text(before))
 
     def _store_read_serial(self, device: "Device", result: "DeviceInfo") -> None:
         """Save the serial number read from the device, when it runs the project device's

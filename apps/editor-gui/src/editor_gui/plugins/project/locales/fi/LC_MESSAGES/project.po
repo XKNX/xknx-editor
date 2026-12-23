@@ -877,6 +877,12 @@ msgstr "Tila"
 msgid "no fault reported"
 msgstr "vikaa ei ilmoitettu"
 
+msgid "differs from the project: {value}"
+msgstr "poikkeaa projektista: {value}"
+
+msgid "now in the project instead of {value}"
+msgstr "nyt projektissa arvon {value} sijaan"
+
 msgid "differs from project V{version} — program to apply"
 msgstr "poikkeaa projektin versiosta V{version} — ohjelmoi käyttöön"
 

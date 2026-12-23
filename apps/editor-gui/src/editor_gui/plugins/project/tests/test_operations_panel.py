@@ -831,7 +831,7 @@ def test_device_info_does_not_follow_a_project_switch(switch: str) -> None:
     plugin: Any = _test_plugin(busy, [], [])
     project = plugin._api.project
     device = project.find_device_by_node_id(1)
-    device.app = SimpleNamespace(id="M-00FA_A-A012-51-9712")
+    device.app = SimpleNamespace(id="M-00FA_A-A012-51-9712", name="Dimmer")
     recorded: list[int] = []
     project.set_device_commissioning = lambda n, **kw: recorded.append(n)
     project.group_address_style = "ThreeLevel"

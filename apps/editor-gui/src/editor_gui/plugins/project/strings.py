@@ -4763,6 +4763,14 @@ class ProjectStrings:
         return _("differs from project V{version} — program to apply")
 
     @property
+    def READOUT_DIFFERS_FROM_PROJECT(self) -> str:
+        return _("differs from the project: {value}")
+
+    @property
+    def READOUT_REPLACED_IN_PROJECT(self) -> str:
+        return _("now in the project instead of {value}")
+
+    @property
     def CONFIGURE_SCHEMA_VERSION(self) -> str:
         return _("Schema Version")
 

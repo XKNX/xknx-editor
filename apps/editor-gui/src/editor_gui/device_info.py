@@ -77,15 +77,21 @@ class DeviceInfo:
     application_unknown: bool = False
 
 
-def same_application(application_id: str, app_id: AppId) -> bool:
-    """Whether a catalog application id (``M-00FA_A-A012-51-9712``) is the one a device reports."""
+def application_of_id(application_id: str) -> AppId | None:
+    """The application a catalog application id (``M-00FA_A-A012-51-9712``) names, as a device
+    reports it; None when it is no such id."""
+    from xknxeditor.recover import AppId
+
     match = _APPLICATION_ID.match(application_id)
-    return (
-        match is not None
-        and match.group(1) == app_id.manufacturer_id
-        and int(match.group(2), 16) == app_id.application_number
-        and int(match.group(3), 16) == app_id.application_version
-    )
+    if match is None:
+        return None
+    manufacturer, number, version = match.groups()
+    return AppId(manufacturer, int(number, 16), int(version, 16))
+
+
+def same_application(application_id: str, app_id: AppId) -> bool:
+    """Whether a catalog application id is the one a device reports."""
+    return application_of_id(application_id) == app_id
 
 
 def hex_value(data: bytes | None) -> str | None:

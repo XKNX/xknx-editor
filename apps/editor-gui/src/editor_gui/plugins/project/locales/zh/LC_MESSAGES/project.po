@@ -877,6 +877,12 @@ msgstr "状态"
 msgid "no fault reported"
 msgstr "未报告故障"
 
+msgid "differs from the project: {value}"
+msgstr "与项目不同：{value}"
+
+msgid "now in the project instead of {value}"
+msgstr "现已写入项目，替换 {value}"
+
 msgid "differs from project V{version} — program to apply"
 msgstr "与项目 V{version} 不同——需编程以应用"
 

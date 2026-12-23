@@ -188,6 +188,12 @@ msgstr "Bestellinfo"
 msgid "Hardware Type"
 msgstr "Hardware-Typ"
 
+msgid "differs from the project: {value}"
+msgstr "weicht vom Projekt ab: {value}"
+
+msgid "now in the project instead of {value}"
+msgstr "jetzt im Projekt statt {value}"
+
 msgid "differs from project V{version} — program to apply"
 msgstr "weicht von Projekt V{version} ab — programmieren"
 

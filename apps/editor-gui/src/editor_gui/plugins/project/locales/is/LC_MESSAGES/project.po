@@ -184,6 +184,12 @@ msgstr "Pöntunarupplýsingar"
 msgid "Hardware Type"
 msgstr "Gerð vélbúnaðar"
 
+msgid "differs from the project: {value}"
+msgstr "frábrugðið verkefninu: {value}"
+
+msgid "now in the project instead of {value}"
+msgstr "nú í verkefninu í stað {value}"
+
 msgid "differs from project V{version} — program to apply"
 msgstr "frábrugðið verkefni V{version} — forritaðu til að virkja"
 

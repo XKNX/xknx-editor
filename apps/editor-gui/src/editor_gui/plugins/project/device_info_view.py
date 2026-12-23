@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Callable, Mapping
+from typing import TYPE_CHECKING
 
 from editor_gui.device_info import (
     DeviceInfo,
@@ -14,6 +15,9 @@ from editor_gui.device_info import (
 from editor_gui.plugins.project.strings import S
 from editor_gui.programming import error_class_text
 from xknxeditor.download.load_state import LoadState
+
+if TYPE_CHECKING:
+    from xknxeditor.recover import AppId
 
 Section = tuple[str, list[tuple[str, str]]]
 
@@ -59,12 +63,17 @@ def device_info_sections(
     manufacturers: Mapping[str, str],
     application_name: str | None,
     group_address: Callable[[int], str],
-    project_version: int | None = None,
+    project_application: AppId | None = None,
+    project_application_label: str = "",
+    serial_note: str = "",
     expected: Mapping[int, set[int]] | None = None,
 ) -> list[Section]:
     """General, Application Program and Group Communication rows; unread values are left out.
-    Compared with the project: the application version with ``project_version``, and each group
-    object's group addresses with ``expected`` (object number -> the project's group addresses)."""
+    Compared with the project: the application with ``project_application`` (its version only
+    when both are the same application, else the project's is named by
+    ``project_application_label``), and each group object's group addresses with ``expected``
+    (object number -> the project's group addresses). ``serial_note`` says how the serial number
+    differs from the project's."""
     manufacturer = None
     if info.manufacturer_id is not None:
         manufacturer_id = f"M-{info.manufacturer_id:04X}"
@@ -83,6 +92,9 @@ def device_info_sections(
             if info.error_code == 0
             else Toned(error_class_text(info.error_code) or "", "differs")
         )
+    serial = serial_text(info.serial_number)
+    if serial is not None and serial_note:
+        serial = Toned(f"{serial}  {serial_note}", "differs")
     general = _rows(
         (
             S.DEVICE_INFO_MASK,
@@ -91,7 +103,7 @@ def device_info_sections(
         (S.DEVICE_INFO_ADDRESS, info.individual_address),
         (S.DEVICE_INFO_MANUFACTURER, manufacturer),
         (S.DEVICE_INFO_ORDER, hex_value(info.order_number)),
-        (S.DEVICE_INFO_SERIAL, serial_text(info.serial_number)),
+        (S.DEVICE_INFO_SERIAL, serial),
         (S.DEVICE_INFO_HARDWARE, hex_value(info.hardware_type)),
         (S.DEVICE_INFO_FIRMWARE, firmware_text(info.firmware_version)),
         (S.DEVICE_INFO_PROGMODE, progmode),
@@ -109,17 +121,21 @@ def device_info_sections(
     version = None
     if app_id is not None:
         version = application_version_text(app_id.application_version)
-        if (
-            project_version is not None
-            and app_id.application_version != project_version
-        ):
-            version = Toned(
-                f"{version}  "
-                + S.READOUT_VERSION_MISMATCH.format(
-                    version=application_version_text(project_version)
-                ),
-                "differs",
-            )
+        if project_application is not None and app_id != project_application:
+            if (app_id.manufacturer_id, app_id.application_number) == (
+                project_application.manufacturer_id,
+                project_application.application_number,
+            ):
+                project_version = application_version_text(
+                    project_application.application_version
+                )
+                note = S.READOUT_VERSION_MISMATCH.format(version=project_version)
+                version = Toned(f"{version}  {note}", "differs")
+            else:
+                note = S.READOUT_DIFFERS_FROM_PROJECT.format(
+                    value=project_application_label
+                )
+                application = Toned(f"{application}  {note}", "differs")
     program = _rows(
         (S.DEVICE_INFO_APPLICATION, application),
         (S.CONFIGURE_APP_VERSION, version),

@@ -184,6 +184,12 @@ msgstr "Podatki za naročilo"
 msgid "Hardware Type"
 msgstr "Vrsta strojne opreme"
 
+msgid "differs from the project: {value}"
+msgstr "razlikuje se od projekta: {value}"
+
+msgid "now in the project instead of {value}"
+msgstr "zdaj v projektu namesto {value}"
+
 msgid "differs from project V{version} — program to apply"
 msgstr "razlikuje se od projekta V{version} – programirajte za uveljavitev"
 

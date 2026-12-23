@@ -877,6 +877,12 @@ msgstr "Durum"
 msgid "no fault reported"
 msgstr "hata bildirilmedi"
 
+msgid "differs from the project: {value}"
+msgstr "projeden farklı: {value}"
+
+msgid "now in the project instead of {value}"
+msgstr "artık projede {value} yerine bu var"
+
 msgid "differs from project V{version} — program to apply"
 msgstr "proje V{version} ile farklı — uygulamak için programlayın"
 

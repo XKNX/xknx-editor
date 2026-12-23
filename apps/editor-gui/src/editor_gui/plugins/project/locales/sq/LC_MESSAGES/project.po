@@ -877,6 +877,12 @@ msgstr "Gjendja"
 msgid "no fault reported"
 msgstr "nuk raportohet asnjë defekt"
 
+msgid "differs from the project: {value}"
+msgstr "ndryshon nga projekti: {value}"
+
+msgid "now in the project instead of {value}"
+msgstr "tani në projekt në vend të {value}"
+
 msgid "differs from project V{version} — program to apply"
 msgstr "ndryshon nga projekti V{version} — programojeni për ta zbatuar"
 

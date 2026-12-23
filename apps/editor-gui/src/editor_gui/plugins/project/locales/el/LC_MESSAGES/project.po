@@ -877,6 +877,12 @@ msgstr "Κατάσταση"
 msgid "no fault reported"
 msgstr "δεν αναφέρθηκε σφάλμα"
 
+msgid "differs from the project: {value}"
+msgstr "διαφέρει από το έργο: {value}"
+
+msgid "now in the project instead of {value}"
+msgstr "τώρα στο έργο αντί για {value}"
+
 msgid "differs from project V{version} — program to apply"
 msgstr "διαφέρει από το έργο V{version} — προγραμματίστε για εφαρμογή"
 
