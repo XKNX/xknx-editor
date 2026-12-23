@@ -877,6 +877,12 @@ msgstr "Stav"
 msgid "no fault reported"
 msgstr "nehlášena žádná chyba"
 
+msgid "differs from the project: {value}"
+msgstr "liší se od projektu: {value}"
+
+msgid "now in the project instead of {value}"
+msgstr "nyní v projektu místo {value}"
+
 msgid "differs from project V{version} — program to apply"
 msgstr "liší se od projektu V{version} — pro použití naprogramujte"
 

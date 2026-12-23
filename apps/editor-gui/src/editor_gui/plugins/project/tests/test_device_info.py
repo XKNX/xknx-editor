@@ -3,12 +3,17 @@
 from __future__ import annotations
 
 from concurrent.futures import Future
+from dataclasses import replace
+from pathlib import Path
 from typing import Any
+
+import pytest
 
 from editor_gui.device import object_size_text
 from editor_gui.device_info import (
     DeviceInfo,
     GroupObjectInfo,
+    application_of_id,
     firmware_text,
     flags_text,
     group_objects,
@@ -20,10 +25,12 @@ from editor_gui.device_info import (
 )
 from editor_gui.plugins.project.device_info_view import Toned, device_info_sections
 from editor_gui.plugins.project.program_queue import (
+    DownloadTarget,
     OperationState,
     ProgramQueue,
     QueueItem,
 )
+from editor_gui.plugins.project.strings import S
 from xknxeditor.download.load_state import LoadState
 from xknxeditor.recover import AppId, RawGroupCommunication
 from xknxeditor.recover.tables_decode import DecodedGroupObject, DecodedLink
@@ -186,7 +193,7 @@ def test_sections_compare_with_the_project() -> None:
         manufacturers={},
         application_name=None,
         group_address=str,
-        project_version=0x50,
+        project_application=AppId("M-00FA", 0xA012, 0x50),
         expected={1: {0x0B02}, 2: {0x0B04}},
     )
     general = dict(sections[0][1])
@@ -200,6 +207,196 @@ def test_sections_compare_with_the_project() -> None:
     objects = dict(sections[2][1])
     assert objects["Obj#1 (1 bit)"].tone == "ok"
     assert objects["Obj#2 (1 bit)"].tone == "differs"
+
+
+@pytest.mark.parametrize(
+    "project",
+    [
+        AppId("M-00FA", 0xA011, 0x60),
+        # Another application with the same version.
+        AppId("M-00FA", 0xA011, 0x51),
+        AppId("M-0083", 0xA012, 0x51),
+    ],
+)
+def test_another_application_is_marked_instead_of_its_version(project: AppId) -> None:
+    info = DeviceInfo(
+        individual_address="1.0.27", application=AppId("M-00FA", 0xA012, 0x51)
+    )
+    sections = device_info_sections(
+        info,
+        manufacturers={},
+        application_name=None,
+        group_address=str,
+        project_application=project,
+        project_application_label="Dimmer V6.0",
+    )
+    rows = dict(sections[1][1])
+    # The versions of two applications say nothing about each other.
+    assert rows["Application Version"] == "5.1"
+    assert not isinstance(rows["Application Version"], Toned)
+    application = rows["Application Program"]
+    assert application.startswith("M-00FA A012 51") and "Dimmer V6.0" in application
+    assert isinstance(application, Toned) and application.tone == "differs"
+
+
+def test_the_application_of_the_project_is_not_marked() -> None:
+    app_id = AppId("M-00FA", 0xA012, 0x51)
+    sections = device_info_sections(
+        DeviceInfo(individual_address="1.0.27", application=app_id),
+        manufacturers={},
+        application_name="Dimmer",
+        group_address=str,
+        project_application=app_id,
+        project_application_label="Dimmer V5.1",
+    )
+    assert sections[1][1] == [
+        ("Application Program", "M-00FA Dimmer"),
+        ("Application Version", "5.1"),
+    ]
+
+
+def test_the_application_is_read_from_its_id() -> None:
+    expected = AppId("M-0083", 0x0139, 0x20)
+    assert application_of_id("M-0083_A-0139-20-1A2B") == expected
+    # An application of the catalog that belongs to an OEM.
+    assert application_of_id("M-0083_A-0139-20-1A2B-O0072") == expected
+    assert application_of_id("HP-1") is None
+
+
+_READ, _OTHER = bytes.fromhex("0008874007E0"), bytes.fromhex("0008874007E1")
+_PLACEHOLDER = bytes(6)
+
+
+@pytest.mark.parametrize(
+    ("version", "stored", "read", "text"),
+    [
+        # The device runs another version: the project keeps its serial number.
+        (0x10, _OTHER, _READ, S.READOUT_DIFFERS_FROM_PROJECT),
+        # It runs the project's application: the serial number read is stored.
+        (0x21, _OTHER, _READ, S.READOUT_REPLACED_IN_PROJECT),
+        (0x21, _READ, _READ, None),
+        (0x21, None, _READ, None),
+        # One that cannot tell the device apart says nothing.
+        (0x10, _OTHER, _PLACEHOLDER, None),
+        (0x10, _PLACEHOLDER, _READ, None),
+    ],
+)
+def test_another_serial_number_is_marked(
+    tmp_path: Path, version: int, stored: bytes | None, read: bytes, text: str | None
+) -> None:
+    from editor_gui.plugins.mcp.tests.test_server import _build_ctx
+    from editor_gui.plugins.project.operations_service import OperationsService
+    from editor_gui.plugins.project.tests.test_device_reuse import _project
+
+    project, (node_id, _other) = _project(tmp_path)
+    try:
+        api = replace(_build_ctx(tmp_path).api, project=project)
+        operations = OperationsService(api)
+        device = project.find_device_by_node_id(node_id)
+        assert device is not None
+        if stored is not None:
+            operations.set_serial_number(device, stored)
+        item = QueueItem(
+            node_id=node_id,
+            address="1.1.1",
+            name="A",
+            scope=None,
+            device_info=False,
+            download_target=DownloadTarget.capture(project, device),
+        )
+        operations._on_operation_finished(  # pyright: ignore[reportPrivateUsage]
+            item,
+            DeviceInfo(
+                individual_address="1.1.1",
+                serial_number=read,
+                application=AppId("M-0008", 0x7072, version),
+            ),
+        )
+        assert item.details is not None
+        general, program, *_ = item.details
+        # The project has V2.1 of the application.
+        mark = dict(program[1])["Application Version"]
+        assert isinstance(mark, Toned) is (version != 0x21)
+        assert version == 0x21 or "V2.1" in mark
+        value = dict(general[1])["Serial Number"]
+        if text is None:
+            assert value == serial_text(read)
+            assert not isinstance(value, Toned)
+        else:
+            assert value == f"{serial_text(read)}  " + text.format(
+                value=serial_text(stored)
+            )
+            assert isinstance(value, Toned) and value.tone == "differs"
+    finally:
+        project.close()
+
+
+def test_another_application_names_the_one_of_the_project(tmp_path: Path) -> None:
+    from editor_gui.plugins.mcp.tests.test_server import _build_ctx
+    from editor_gui.plugins.project.operations_service import OperationsService
+    from editor_gui.plugins.project.tests.test_device_reuse import _project
+
+    project, (node_id, _other) = _project(tmp_path)
+    try:
+        api = replace(_build_ctx(tmp_path).api, project=project)
+        device = project.find_device_by_node_id(node_id)
+        assert device is not None and device.app is not None
+        item = QueueItem(
+            node_id=node_id,
+            address="1.1.1",
+            name="A",
+            scope=None,
+            device_info=False,
+            download_target=DownloadTarget.capture(project, device),
+        )
+        OperationsService(api)._on_operation_finished(  # pyright: ignore[reportPrivateUsage]
+            item,
+            DeviceInfo(
+                individual_address="1.1.1", application=AppId("M-0008", 0x7073, 0x21)
+            ),
+        )
+        rows = dict(dict(item.details)["Application Program"])
+        assert device.app.name in rows["Application Program"]
+        assert "V2.1" in rows["Application Program"]
+        assert not isinstance(rows["Application Version"], Toned)
+    finally:
+        project.close()
+
+
+def test_long_values_wrap_in_a_narrow_panel(monkeypatch: pytest.MonkeyPatch) -> None:
+    from imgui_bundle import imgui
+
+    from editor_gui.plugins.project.ui import program_queue as panel
+
+    note = "differs from the project: MDT IP Interface with Secure V2.0"
+    sections = [("General", [("Serial Number", Toned(note, "differs"))])]
+    ends: list[tuple[float, float]] = []
+    context = imgui.create_context()
+    try:
+        io = imgui.get_io()
+        io.display_size = imgui.ImVec2(800, 600)
+        io.backend_flags |= imgui.BackendFlags_.renderer_has_textures
+        real = imgui.text_colored
+
+        def text_colored(color: Any, text: str) -> None:
+            real(color, text)
+            ends.append((imgui.get_item_rect_max().x, imgui.get_item_rect_size().y))
+
+        monkeypatch.setattr(panel.imgui, "text_colored", text_colored)
+        for _ in range(3):
+            imgui.new_frame()
+            imgui.set_next_window_pos(imgui.ImVec2(0, 0))
+            imgui.set_next_window_size(imgui.ImVec2(300, 400))
+            imgui.begin("Operations")
+            panel._render_result(sections)  # type: ignore[arg-type]  # pyright: ignore[reportPrivateUsage, reportArgumentType]
+            line = imgui.get_text_line_height()
+            imgui.end()
+            imgui.end_frame()
+        right, height = ends[-1]
+        assert right <= 300
+        assert height > line
+    finally:
+        imgui.destroy_context(context)
 
 
 def test_unknown_application_is_reported_in_group_communication() -> None:

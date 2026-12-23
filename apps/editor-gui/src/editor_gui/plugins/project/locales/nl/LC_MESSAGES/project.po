@@ -1356,6 +1356,12 @@ msgstr "Vergeleken met {name}:"
 msgid "Device-managed"
 msgstr "Door apparaat beheerd"
 
+msgid "differs from the project: {value}"
+msgstr "wijkt af van het project: {value}"
+
+msgid "now in the project instead of {value}"
+msgstr "nu in het project in plaats van {value}"
+
 msgid "differs from project V{version} — program to apply"
 msgstr "wijkt af van project V{version} — programmeer om toe te passen"
 

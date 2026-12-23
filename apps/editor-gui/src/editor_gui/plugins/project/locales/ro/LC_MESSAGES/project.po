@@ -184,6 +184,12 @@ msgstr "Informații comandă"
 msgid "Hardware Type"
 msgstr "Tip hardware"
 
+msgid "differs from the project: {value}"
+msgstr "diferă de proiect: {value}"
+
+msgid "now in the project instead of {value}"
+msgstr "acum în proiect în loc de {value}"
+
 msgid "differs from project V{version} — program to apply"
 msgstr "diferă de proiect V{version} — programați pentru a aplica"
 

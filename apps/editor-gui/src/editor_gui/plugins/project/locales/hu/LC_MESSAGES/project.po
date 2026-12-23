@@ -184,6 +184,12 @@ msgstr "Rendelési információ"
 msgid "Hardware Type"
 msgstr "Hardvertípus"
 
+msgid "differs from the project: {value}"
+msgstr "eltér a projekttől: {value}"
+
+msgid "now in the project instead of {value}"
+msgstr "mostantól ez van a projektben {value} helyett"
+
 msgid "differs from project V{version} — program to apply"
 msgstr "eltér a projekttől (V{version}) – az alkalmazáshoz programozza"
 

@@ -184,6 +184,12 @@ msgstr "Informácie o objednávke"
 msgid "Hardware Type"
 msgstr "Typ hardvéru"
 
+msgid "differs from the project: {value}"
+msgstr "líši sa od projektu: {value}"
+
+msgid "now in the project instead of {value}"
+msgstr "teraz v projekte namiesto {value}"
+
 msgid "differs from project V{version} — program to apply"
 msgstr "líši sa od projektu V{version} – na použitie naprogramujte"
 

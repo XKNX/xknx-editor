@@ -877,6 +877,12 @@ msgstr "Статус"
 msgid "no fault reported"
 msgstr "ошибок не сообщается"
 
+msgid "differs from the project: {value}"
+msgstr "отличается от проекта: {value}"
+
+msgid "now in the project instead of {value}"
+msgstr "теперь в проекте вместо {value}"
+
 msgid "differs from project V{version} — program to apply"
 msgstr "отличается от проекта V{version} — запрограммируйте для применения"
 

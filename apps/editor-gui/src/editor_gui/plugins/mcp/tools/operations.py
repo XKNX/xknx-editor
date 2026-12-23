@@ -185,9 +185,12 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         Returns the ended operation as connection_operations lists it; its ``details`` are the
         readout's sections ("General", "Application Program", "Group Communication"), each
         {section, rows: [{label, value, tone?}]}; ``tone`` is "ok" or "differs" where the value
-        is compared with the project. A group object row is labelled "Obj#<number> (<size>,
-        <flags>)" with the device's group addresses as value; an object the project links but the
-        device holds no group address for is labelled "Obj#<number>" with value "-"."""
+        is compared with the project. A "differs" value also says what the project has: another
+        application, another version of the same one, or another serial number (replaced by the
+        one read when the device runs the project's application). A group object row is
+        labelled "Obj#<number> (<size>, <flags>)" with the device's group addresses as value; an
+        object the project links but the device holds no group address for is labelled
+        "Obj#<number>" with value "-"."""
         from editor_gui.plugins.mcp.tools.connection import finished, wait_for_operation
         from editor_gui.plugins.project.program_queue import ORIGIN_MCP
 

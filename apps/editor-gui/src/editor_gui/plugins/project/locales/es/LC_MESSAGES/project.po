@@ -877,6 +877,12 @@ msgstr "Estado"
 msgid "no fault reported"
 msgstr "sin errores notificados"
 
+msgid "differs from the project: {value}"
+msgstr "difiere del proyecto: {value}"
+
+msgid "now in the project instead of {value}"
+msgstr "ahora en el proyecto en lugar de {value}"
+
 msgid "differs from project V{version} — program to apply"
 msgstr "difiere del proyecto V{version} — programar para aplicar"
 

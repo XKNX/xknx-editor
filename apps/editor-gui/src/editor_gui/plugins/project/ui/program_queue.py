@@ -267,6 +267,9 @@ def _render_result(sections: list[tuple[str, list[tuple[str, str]]]]) -> None:
     flags = imgui.TableFlags_.sizing_fixed_fit | imgui.TableFlags_.no_saved_settings
     if not imgui.begin_table("##result", 2, flags):
         return
+    imgui.table_setup_column("##label")
+    # The rest of the width, where long values wrap.
+    imgui.table_setup_column("##value", imgui.TableColumnFlags_.width_stretch)
     for title, rows in sections:
         imgui.table_next_row()
         imgui.table_next_column()
@@ -277,12 +280,14 @@ def _render_result(sections: list[tuple[str, list[tuple[str, str]]]]) -> None:
             imgui.text(f"- {label}:")
             imgui.table_next_column()
             tone = value.tone if isinstance(value, Toned) else None
+            imgui.push_text_wrap_pos(0.0)
             if tone is None:
                 imgui.text(value)
             else:
                 # A value that matches the project, or one that differs from it.
                 kind = "success" if tone == "ok" else "warning"
                 imgui.text_colored(status_color(kind), value)
+            imgui.pop_text_wrap_pos()
     imgui.end_table()
     imgui.spacing()
 
