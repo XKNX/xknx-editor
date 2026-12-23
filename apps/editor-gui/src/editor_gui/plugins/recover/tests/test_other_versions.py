@@ -66,7 +66,7 @@ def test_chosen_article_is_imported_without_selecting_any_device(monkeypatch) ->
     official_fetch(service)
     downloads = []
 
-    def download(ids):
+    def download(ids, **_):
         downloads.append(ids)
         catalog.items.append(product("v24", version=0x24))
         return []
@@ -139,7 +139,7 @@ def test_bad_product_import_does_not_block_later_articles(monkeypatch) -> None:
     )
     downloads = []
 
-    def download(ids):
+    def download(ids, **_):
         downloads.append(ids)
         if "a" in ids:
             raise ValueError("invalid product archive")
