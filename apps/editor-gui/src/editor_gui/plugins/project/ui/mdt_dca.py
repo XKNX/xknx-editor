@@ -41,6 +41,7 @@ class _SymbolState:
     operation: Any = None
     read_prompt: tuple[str, str] | None = None
     confirm_read: bool = False
+    operation_target: tuple[str, str] | None = None
     operation_source: tuple[tuple[int, str], ...] = ()
     comparison: dict[int, bool] = field(default_factory=dict[int, bool])
 
@@ -415,6 +416,12 @@ class MdtDcaPanel:
         imgui.begin_disabled(item is None)
         if imgui.button(S.MDT_EXPORT_SYMBOL):
             self._export = export_symbol_image(bytes(state.pixels))
+            self._target = (
+                project.generation,
+                device.node_id,
+                state.slot,
+                device.app.id if device.app else "",
+            )
             self._save = file_dialogs.save_file(
                 title=S.MDT_EXPORT_SYMBOL,
                 default_path=f"symbol-{state.slot + 1}.png",
@@ -493,13 +500,17 @@ class MdtDcaPanel:
                 }.values()
             )
         )
-        if current != state.operation_source:
+        same_source = current == state.operation_source and state.operation_target == (
+            device.individual_address or "",
+            device.app.id if device.app else "",
+        )
+        if not same_source:
             state.comparison.clear()
         if state.operation is not None and state.operation.ended.done():
             result = state.operation.ended.result()
             state.error = str(result.message or "")
             payload: object = result.result
-            if isinstance(payload, dict) and current == state.operation_source:
+            if isinstance(payload, dict) and same_source:
                 state.comparison = cast(dict[int, bool], payload)
             state.operation = None
         complete = (
@@ -584,6 +595,10 @@ class MdtDcaPanel:
                 effective = {
                     s["slot"]: s for s in (*view["defaults"], *view["symbols"])
                 }
+                state.operation_target = (
+                    device.individual_address or "",
+                    device.app.id if device.app else "",
+                )
                 state.operation_source = tuple(
                     sorted((s["slot"], s["data_hex"]) for s in effective.values())
                 )
@@ -805,7 +820,10 @@ class MdtDcaPanel:
                 try:
                     Path(result).write_bytes(self._export)
                 except OSError as exc:
-                    if self._target is not None:
+                    if (
+                        self._target is not None
+                        and self._target[0] == project.generation
+                    ):
                         self._states.setdefault(
                             self._target[1], _SymbolState()
                         ).error = str(exc)
