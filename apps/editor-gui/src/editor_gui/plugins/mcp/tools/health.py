@@ -87,23 +87,30 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         Returns {items, count, groups, hidden_checks}; each item has {severity, category,
         message, device_node_id, ga_id, check}. ``check`` names the check that found it, one of
         duplicate_address, invalid_address (individual addresses), duplicate_group_address,
-        invalid_group_address, size_mismatch, no_address, missing_application,
-        download_pending, unlinked_objects, no_datapoint_type, no_value_source,
-        several_senders; Health groups its list by it. A duplicate has a finding for each device
-        or group address that shares it. size_mismatch is an active group object linked to a
-        group address whose datapoint type has another size (4 Bit to 1.001), with both
-        device_node_id and ga_id; a group address without a datapoint type has none.
+        invalid_group_address, incomplete_ip_settings, duplicate_ip_address, invalid_ip_address,
+        invalid_subnet_mask, gateway_outside_network, size_mismatch, no_address,
+        missing_application, download_pending, unlinked_objects, no_datapoint_type,
+        no_value_source, several_senders; Health groups its list by it. A duplicate has a finding
+        for each device or group address that shares it. The IP checks are on the devices a
+        download gives a static IP address (project_get_ip_settings: tool_managed, assign
+        "Fixed"): one without an IP address or subnet mask, an address no device can have
+        (multicast, loopback, 0.x.x.x, the network or broadcast address of its subnet), and, as
+        a warning, a default gateway its subnet does not contain. size_mismatch is an active
+        group object linked to a group address whose datapoint type has another size (4 Bit to
+        1.001), with both device_node_id and ga_id; a group address without a datapoint type has
+        none.
         ``groups`` are those groups as Health shows them, by name:
         {check, name, description, severity, count, hidden}; ``severity`` is the most severe of
         its findings, ``description`` what the check counts where its name does not tell it all
         (the tooltip of its group; empty for the others). ``hidden_checks`` are the checks hidden
         for this project (project_health_set_checks_hidden).
-        Optional filters, combined: ``category`` (address, catalog, com-object, group-address or
-        download-pending), ``severities`` (any of error, warning and info — Health's "Hints"),
-        ``checks`` (any of the checks above); ``include_hidden`` false leaves out the findings
-        of hidden checks, as Health's list does. Download findings have one entry per device,
-        naming its missing parts; project_list_devices(download_pending_only=true) lists their
-        machine-readable pending_download_parts. Group-address checks count active objects
+        Optional filters, combined: ``category`` (address, ip-settings, catalog, com-object,
+        group-address or download-pending), ``severities`` (any of error, warning and info —
+        Health's "Hints"), ``checks`` (any of the checks above); ``include_hidden`` false
+        leaves out the findings of hidden checks, as Health's list does. Download findings have one
+        entry per device, naming its missing parts;
+        project_list_devices(download_pending_only=true) lists their machine-readable
+        pending_download_parts. Group-address checks count active objects
         with communication and transmit enabled on their sending link; write/update flags do
         not exclude them. Multiple transmitters are a hint (severity info), not proof of a
         conflict. Read responders also provide values, and unresolved objects suppress
@@ -155,10 +162,11 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         project, as its "Shown Checks" and the "Hide Check" context menu do. Remembered for the
         project across sessions (a view setting: not part of the project file, not undoable).
         ``checks``: any of duplicate_address, invalid_address, duplicate_group_address,
-        invalid_group_address, size_mismatch, no_address, missing_application,
-        download_pending, unlinked_objects, no_datapoint_type, no_value_source,
-        several_senders. Returns {hidden_checks, names}: the checks hidden now and the name of
-        each check as Health shows it."""
+        invalid_group_address, incomplete_ip_settings, duplicate_ip_address, invalid_ip_address,
+        invalid_subnet_mask, gateway_outside_network, size_mismatch, no_address,
+        missing_application, download_pending, unlinked_objects, no_datapoint_type,
+        no_value_source, several_senders. Returns {hidden_checks, names}: the checks hidden now
+        and the name of each check as Health shows it."""
         require_project(ctx)
         _check_args(None, checks)
 

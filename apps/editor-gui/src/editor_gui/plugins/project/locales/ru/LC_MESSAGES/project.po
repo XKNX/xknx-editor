@@ -886,6 +886,21 @@ msgstr "Назначенный IP-адрес"
 msgid "An invalid IP address was specified."
 msgstr "Указан недопустимый IP-адрес."
 
+msgid "{address} is a multicast address, not a device address"
+msgstr "{address} — адрес многоадресной рассылки, а не адрес устройства"
+
+msgid "{address} is a loopback address, not a device address"
+msgstr "{address} — адрес обратной петли, а не адрес устройства"
+
+msgid "{address} is a broadcast address, not a device address"
+msgstr "{address} — широковещательный адрес, а не адрес устройства"
+
+msgid "{address} is not a device address"
+msgstr "{address} не является адресом устройства"
+
+msgid "{mask} is not a valid subnet mask"
+msgstr "{mask} не является допустимой маской подсети"
+
 msgid "Change assigned IP address of '{0}' to '{1}'."
 msgstr "Назначенный IP-адрес '{0}' изменён на '{1}'."
 

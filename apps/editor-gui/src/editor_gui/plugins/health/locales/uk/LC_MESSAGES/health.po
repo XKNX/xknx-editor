@@ -31,6 +31,30 @@ msgstr "{address} {name}: повторювана групова адреса"
 msgid "{address} {name}: invalid group address"
 msgstr "{address} {name}: неприпустима групова адреса"
 
+msgid "{device}: static IP address missing"
+msgstr "{device}: відсутня статична IP-адреса"
+
+msgid "{device}: subnet mask missing"
+msgstr "{device}: відсутня маска підмережі"
+
+msgid "{device}: duplicate IP address {address}"
+msgstr "{device}: повторювана IP-адреса {address}"
+
+msgid "{device}: {reason}"
+msgstr "{device}: {reason}"
+
+msgid "{device}: invalid IP address {address}"
+msgstr "{device}: недійсна IP-адреса {address}"
+
+msgid "{device}: {address} is the network address of its subnet (subnet mask {mask})"
+msgstr "{device}: {address} є адресою мережі своєї підмережі (маска підмережі {mask})"
+
+msgid "{device}: {address} is the broadcast address of its subnet (subnet mask {mask})"
+msgstr "{device}: {address} є широкомовною адресою своєї підмережі (маска підмережі {mask})"
+
+msgid "{device}: default gateway {gateway} is outside the subnet of {address} (subnet mask {mask})"
+msgstr "{device}: шлюз за замовчуванням {gateway} розташований поза підмережею адреси {address} (маска підмережі {mask})"
+
 msgid "{device}: group object {object} ({size}) does not fit {address} {name} ({type}, {type_size})"
 msgstr "{device}: груповий об'єкт {object} ({size}) не підходить до {address} {name} ({type}, {type_size})"
 
@@ -84,6 +108,21 @@ msgstr "Повторювана групова адреса"
 
 msgid "Invalid Group Address"
 msgstr "Неприпустима групова адреса"
+
+msgid "Incomplete IP Configuration"
+msgstr "Неповна конфігурація IP"
+
+msgid "Duplicate IP Address"
+msgstr "Повторювана IP-адреса"
+
+msgid "Invalid IP Address"
+msgstr "Недійсна IP-адреса"
+
+msgid "Invalid Subnet Mask"
+msgstr "Недійсна маска підмережі"
+
+msgid "Default Gateway Outside the Subnet"
+msgstr "Шлюз за замовчуванням поза підмережею"
 
 msgid "Group Object Size Mismatch"
 msgstr "Невідповідність розміру групового об'єкта"

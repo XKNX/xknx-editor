@@ -886,6 +886,21 @@ msgstr "Endereço IP Atribuído"
 msgid "An invalid IP address was specified."
 msgstr "Foi especificado um endereço IP inválido."
 
+msgid "{address} is a multicast address, not a device address"
+msgstr "{address} é um endereço multicast, não um endereço de dispositivo"
+
+msgid "{address} is a loopback address, not a device address"
+msgstr "{address} é um endereço de loopback, não um endereço de dispositivo"
+
+msgid "{address} is a broadcast address, not a device address"
+msgstr "{address} é um endereço de difusão, não um endereço de dispositivo"
+
+msgid "{address} is not a device address"
+msgstr "{address} não é um endereço de dispositivo"
+
+msgid "{mask} is not a valid subnet mask"
+msgstr "{mask} não é uma máscara de sub-rede válida"
+
 msgid "Change assigned IP address of '{0}' to '{1}'."
 msgstr "Endereço IP atribuído de '{0}' alterado para '{1}'."
 

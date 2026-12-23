@@ -886,6 +886,21 @@ msgstr "分配的 IP 地址"
 msgid "An invalid IP address was specified."
 msgstr "指定的 IP 地址无效。"
 
+msgid "{address} is a multicast address, not a device address"
+msgstr "{address} 是组播地址，不是设备地址"
+
+msgid "{address} is a loopback address, not a device address"
+msgstr "{address} 是环回地址，不是设备地址"
+
+msgid "{address} is a broadcast address, not a device address"
+msgstr "{address} 是广播地址，不是设备地址"
+
+msgid "{address} is not a device address"
+msgstr "{address} 不是设备地址"
+
+msgid "{mask} is not a valid subnet mask"
+msgstr "{mask} 不是有效的子网掩码"
+
 msgid "Change assigned IP address of '{0}' to '{1}'."
 msgstr "已将 '{0}' 的分配 IP 地址更改为 '{1}'。"
 

@@ -31,6 +31,30 @@ msgstr "{address} {name}: dirección de grupo duplicada"
 msgid "{address} {name}: invalid group address"
 msgstr "{address} {name}: dirección de grupo no válida"
 
+msgid "{device}: static IP address missing"
+msgstr "{device}: falta la dirección IP estática"
+
+msgid "{device}: subnet mask missing"
+msgstr "{device}: falta la máscara de subred"
+
+msgid "{device}: duplicate IP address {address}"
+msgstr "{device}: dirección IP duplicada {address}"
+
+msgid "{device}: {reason}"
+msgstr "{device}: {reason}"
+
+msgid "{device}: invalid IP address {address}"
+msgstr "{device}: dirección IP no válida {address}"
+
+msgid "{device}: {address} is the network address of its subnet (subnet mask {mask})"
+msgstr "{device}: {address} es la dirección de red de su subred (máscara de subred {mask})"
+
+msgid "{device}: {address} is the broadcast address of its subnet (subnet mask {mask})"
+msgstr "{device}: {address} es la dirección de difusión de su subred (máscara de subred {mask})"
+
+msgid "{device}: default gateway {gateway} is outside the subnet of {address} (subnet mask {mask})"
+msgstr "{device}: la pasarela predeterminada {gateway} está fuera de la subred de {address} (máscara de subred {mask})"
+
 msgid "{device}: group object {object} ({size}) does not fit {address} {name} ({type}, {type_size})"
 msgstr "{device}: el objeto de grupo {object} ({size}) no encaja con {address} {name} ({type}, {type_size})"
 
@@ -81,6 +105,21 @@ msgstr "Dirección de Grupo Duplicada"
 
 msgid "Invalid Group Address"
 msgstr "Dirección de Grupo no Válida"
+
+msgid "Incomplete IP Configuration"
+msgstr "Configuración IP Incompleta"
+
+msgid "Duplicate IP Address"
+msgstr "Dirección IP Duplicada"
+
+msgid "Invalid IP Address"
+msgstr "Dirección IP no Válida"
+
+msgid "Invalid Subnet Mask"
+msgstr "Máscara de Subred no Válida"
+
+msgid "Default Gateway Outside the Subnet"
+msgstr "Pasarela Predeterminada Fuera de la Subred"
 
 msgid "Group Object Size Mismatch"
 msgstr "El Tamaño del Objeto de Grupo no Coincide"

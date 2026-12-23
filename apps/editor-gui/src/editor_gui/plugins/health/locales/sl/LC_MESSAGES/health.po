@@ -31,6 +31,30 @@ msgstr "{address} {name}: podvojen skupinski naslov"
 msgid "{address} {name}: invalid group address"
 msgstr "{address} {name}: neveljaven skupinski naslov"
 
+msgid "{device}: static IP address missing"
+msgstr "{device}: manjka statični naslov IP"
+
+msgid "{device}: subnet mask missing"
+msgstr "{device}: manjka maska podomrežja"
+
+msgid "{device}: duplicate IP address {address}"
+msgstr "{device}: podvojen naslov IP {address}"
+
+msgid "{device}: {reason}"
+msgstr "{device}: {reason}"
+
+msgid "{device}: invalid IP address {address}"
+msgstr "{device}: neveljaven naslov IP {address}"
+
+msgid "{device}: {address} is the network address of its subnet (subnet mask {mask})"
+msgstr "{device}: {address} je omrežni naslov svojega podomrežja (maska podomrežja {mask})"
+
+msgid "{device}: {address} is the broadcast address of its subnet (subnet mask {mask})"
+msgstr "{device}: {address} je naslov za oddajanje vsem v svojem podomrežju (maska podomrežja {mask})"
+
+msgid "{device}: default gateway {gateway} is outside the subnet of {address} (subnet mask {mask})"
+msgstr "{device}: privzeti prehod {gateway} je zunaj podomrežja naslova {address} (maska podomrežja {mask})"
+
 msgid "{device}: group object {object} ({size}) does not fit {address} {name} ({type}, {type_size})"
 msgstr "{device}: komunikacijski objekt {object} ({size}) ne ustreza {address} {name} ({type}, {type_size})"
 
@@ -87,6 +111,21 @@ msgstr "Podvojen skupinski naslov"
 
 msgid "Invalid Group Address"
 msgstr "Neveljaven skupinski naslov"
+
+msgid "Incomplete IP Configuration"
+msgstr "Nepopolna konfiguracija IP"
+
+msgid "Duplicate IP Address"
+msgstr "Podvojen naslov IP"
+
+msgid "Invalid IP Address"
+msgstr "Neveljaven naslov IP"
+
+msgid "Invalid Subnet Mask"
+msgstr "Neveljavna maska podomrežja"
+
+msgid "Default Gateway Outside the Subnet"
+msgstr "Privzeti prehod zunaj podomrežja"
 
 msgid "Group Object Size Mismatch"
 msgstr "Neujemanje velikosti komunikacijskega objekta"

@@ -1242,6 +1242,21 @@ msgstr "Kiosztott IP-cím"
 msgid "An invalid IP address was specified."
 msgstr "Érvénytelen IP-címet adott meg."
 
+msgid "{address} is a multicast address, not a device address"
+msgstr "{address}: multicast cím, nem eszközcím"
+
+msgid "{address} is a loopback address, not a device address"
+msgstr "{address}: visszacsatolási cím, nem eszközcím"
+
+msgid "{address} is a broadcast address, not a device address"
+msgstr "{address}: szórási cím, nem eszközcím"
+
+msgid "{address} is not a device address"
+msgstr "{address}: nem eszközcím"
+
+msgid "{mask} is not a valid subnet mask"
+msgstr "{mask}: nem érvényes alhálózati maszk"
+
 msgid "Change assigned IP address of '{0}' to '{1}'."
 msgstr "Kiosztott IP-cím módosítva („{0}”): „{1}”."
 

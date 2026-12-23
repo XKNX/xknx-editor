@@ -58,6 +58,47 @@ class HealthStrings:
         return _("{address} {name}: invalid group address")
 
     @property
+    def HEALTH_IP_NO_ADDRESS(self) -> str:
+        return _("{device}: static IP address missing")
+
+    @property
+    def HEALTH_IP_NO_MASK(self) -> str:
+        return _("{device}: subnet mask missing")
+
+    @property
+    def HEALTH_IP_DUPLICATE(self) -> str:
+        return _("{device}: duplicate IP address {address}")
+
+    @property
+    def HEALTH_IP_REASON(self) -> str:
+        return _("{device}: {reason}")
+
+    @property
+    def HEALTH_IP_UNREADABLE(self) -> str:
+        return _("{device}: invalid IP address {address}")
+
+    @property
+    def HEALTH_IP_NETWORK_ADDRESS(self) -> str:
+        return _(
+            "{device}: {address} is the network address of its subnet "
+            "(subnet mask {mask})"
+        )
+
+    @property
+    def HEALTH_IP_NETWORK_BROADCAST(self) -> str:
+        return _(
+            "{device}: {address} is the broadcast address of its subnet "
+            "(subnet mask {mask})"
+        )
+
+    @property
+    def HEALTH_IP_GATEWAY_OUTSIDE(self) -> str:
+        return _(
+            "{device}: default gateway {gateway} is outside the subnet of {address} "
+            "(subnet mask {mask})"
+        )
+
+    @property
     def HEALTH_SIZE_MISMATCH(self) -> str:
         return _(
             "{device}: group object {object} ({size}) does not fit "
@@ -114,6 +155,26 @@ class HealthStrings:
     @property
     def CHECK_INVALID_GROUP_ADDRESS(self) -> str:
         return _("Invalid Group Address")
+
+    @property
+    def CHECK_INCOMPLETE_IP_SETTINGS(self) -> str:
+        return _("Incomplete IP Configuration")
+
+    @property
+    def CHECK_DUPLICATE_IP_ADDRESS(self) -> str:
+        return _("Duplicate IP Address")
+
+    @property
+    def CHECK_INVALID_IP_ADDRESS(self) -> str:
+        return _("Invalid IP Address")
+
+    @property
+    def CHECK_INVALID_SUBNET_MASK(self) -> str:
+        return _("Invalid Subnet Mask")
+
+    @property
+    def CHECK_GATEWAY_OUTSIDE(self) -> str:
+        return _("Default Gateway Outside the Subnet")
 
     @property
     def CHECK_SIZE_MISMATCH(self) -> str:

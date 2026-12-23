@@ -886,6 +886,21 @@ msgstr "Atanan IP Adresi"
 msgid "An invalid IP address was specified."
 msgstr "Geçersiz bir IP adresi belirtildi."
 
+msgid "{address} is a multicast address, not a device address"
+msgstr "{address} bir multicast adresidir, cihaz adresi değildir"
+
+msgid "{address} is a loopback address, not a device address"
+msgstr "{address} bir geri döngü adresidir, cihaz adresi değildir"
+
+msgid "{address} is a broadcast address, not a device address"
+msgstr "{address} bir yayın adresidir, cihaz adresi değildir"
+
+msgid "{address} is not a device address"
+msgstr "{address} bir cihaz adresi değildir"
+
+msgid "{mask} is not a valid subnet mask"
+msgstr "{mask} geçerli bir alt ağ maskesi değildir"
+
 msgid "Change assigned IP address of '{0}' to '{1}'."
 msgstr "'{0}' için atanan IP adresi '{1}' olarak değiştirildi."
 

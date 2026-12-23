@@ -1242,6 +1242,21 @@ msgstr "Adresă IP alocată"
 msgid "An invalid IP address was specified."
 msgstr "S-a specificat o adresă IP nevalidă."
 
+msgid "{address} is a multicast address, not a device address"
+msgstr "{address} este o adresă multicast, nu o adresă de dispozitiv"
+
+msgid "{address} is a loopback address, not a device address"
+msgstr "{address} este o adresă loopback, nu o adresă de dispozitiv"
+
+msgid "{address} is a broadcast address, not a device address"
+msgstr "{address} este o adresă de difuzare, nu o adresă de dispozitiv"
+
+msgid "{address} is not a device address"
+msgstr "{address} nu este o adresă de dispozitiv"
+
+msgid "{mask} is not a valid subnet mask"
+msgstr "{mask} nu este o mască de subrețea validă"
+
 msgid "Change assigned IP address of '{0}' to '{1}'."
 msgstr "Schimbare adresă IP alocată a '{0}' la '{1}'."
 

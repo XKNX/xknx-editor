@@ -886,6 +886,21 @@ msgstr "Määritetty IP-osoite"
 msgid "An invalid IP address was specified."
 msgstr "Annettiin virheellinen IP-osoite."
 
+msgid "{address} is a multicast address, not a device address"
+msgstr "{address} on monilähetysosoite, ei laitteen osoite"
+
+msgid "{address} is a loopback address, not a device address"
+msgstr "{address} on silmukkaosoite, ei laitteen osoite"
+
+msgid "{address} is a broadcast address, not a device address"
+msgstr "{address} on yleislähetysosoite, ei laitteen osoite"
+
+msgid "{address} is not a device address"
+msgstr "{address} ei ole laitteen osoite"
+
+msgid "{mask} is not a valid subnet mask"
+msgstr "{mask} ei ole kelvollinen aliverkon peite"
+
 msgid "Change assigned IP address of '{0}' to '{1}'."
 msgstr "Laitteen '{0}' määritetty IP-osoite muutettu: '{1}'."
 

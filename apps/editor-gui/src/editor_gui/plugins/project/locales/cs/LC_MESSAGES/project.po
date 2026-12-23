@@ -886,6 +886,21 @@ msgstr "Přiřazená IP adresa"
 msgid "An invalid IP address was specified."
 msgstr "Byla zadána neplatná IP adresa."
 
+msgid "{address} is a multicast address, not a device address"
+msgstr "{address} je adresa multicast, ne adresa zařízení"
+
+msgid "{address} is a loopback address, not a device address"
+msgstr "{address} je adresa zpětné smyčky, ne adresa zařízení"
+
+msgid "{address} is a broadcast address, not a device address"
+msgstr "{address} je adresa všesměrového vysílání, ne adresa zařízení"
+
+msgid "{address} is not a device address"
+msgstr "{address} není adresa zařízení"
+
+msgid "{mask} is not a valid subnet mask"
+msgstr "{mask} není platná maska podsítě"
+
 msgid "Change assigned IP address of '{0}' to '{1}'."
 msgstr "Přiřazená IP adresa zařízení '{0}' změněna na '{1}'."
 

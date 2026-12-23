@@ -4756,6 +4756,27 @@ class ProjectStrings:
     def CONFIGURE_IP_INVALID(self) -> str:
         return _("An invalid IP address was specified.")
 
+    # Why a value of the IP settings is never right; Health names the device before it.
+    @property
+    def IP_MULTICAST(self) -> str:
+        return _("{address} is a multicast address, not a device address")
+
+    @property
+    def IP_LOOPBACK(self) -> str:
+        return _("{address} is a loopback address, not a device address")
+
+    @property
+    def IP_BROADCAST(self) -> str:
+        return _("{address} is a broadcast address, not a device address")
+
+    @property
+    def IP_UNSPECIFIED(self) -> str:
+        return _("{address} is not a device address")
+
+    @property
+    def IP_INVALID_MASK(self) -> str:
+        return _("{mask} is not a valid subnet mask")
+
     @property
     def CONFIGURE_IP_ADDRESS(self) -> str:
         return _("IP Address")

@@ -1242,6 +1242,21 @@ msgstr "Priradená IP adresa"
 msgid "An invalid IP address was specified."
 msgstr "Bola zadaná neplatná IP adresa."
 
+msgid "{address} is a multicast address, not a device address"
+msgstr "{address} je adresa multicast, nie adresa zariadenia"
+
+msgid "{address} is a loopback address, not a device address"
+msgstr "{address} je adresa spätnej slučky, nie adresa zariadenia"
+
+msgid "{address} is a broadcast address, not a device address"
+msgstr "{address} je adresa všesmerového vysielania, nie adresa zariadenia"
+
+msgid "{address} is not a device address"
+msgstr "{address} nie je adresa zariadenia"
+
+msgid "{mask} is not a valid subnet mask"
+msgstr "{mask} nie je platná maska podsiete"
+
 msgid "Change assigned IP address of '{0}' to '{1}'."
 msgstr "Priradená IP adresa zariadenia '{0}' zmenená na '{1}'."
 
