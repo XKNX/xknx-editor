@@ -1856,7 +1856,7 @@ def test_export_rewrites_bus_interface_connectors(tmp_path: Path) -> None:
 def test_project_information_collections_round_trip_to_export(tmp_path: Path) -> None:
     """ProjectInformation child collections xknxproject drops (Tags/HistoryEntries/ToDoItems/
     DeviceCertificates) are stored verbatim and re-emitted in schema order. DeviceCertificates
-    follows ProjectTraces; Tags/HistoryEntries/ToDoItems precede it (all valid in project/20 and /23).
+    follows ProjectTraces; Tags/HistoryEntries/ToDoItems precede it. Tags only exist from project/21 on.
     """
     src = tmp_path / "src.xknx"
     svc = ProjectService()
@@ -1880,7 +1880,7 @@ def test_project_information_collections_round_trip_to_export(tmp_path: Path) ->
         engine.dispose()
 
     out = tmp_path / "out.knxproj"
-    export_knxproj(src, out)
+    export_knxproj(src, out, schema="23")
     with zipfile.ZipFile(out) as zf:
         name = next(n for n in zf.namelist() if n.endswith("/project.xml"))
         root = ET.fromstring(zf.read(name))
@@ -1919,7 +1919,7 @@ def test_project_information_collections_survive_full_round_trip(
         engine.dispose()
 
     out = tmp_path / "out.knxproj"
-    export_knxproj(src, out)
+    export_knxproj(src, out, schema="23")
     round_path = tmp_path / "round.xknx"
     import_knxproj(out, round_path)
     with Session(make_engine(url_for(round_path))) as session:
