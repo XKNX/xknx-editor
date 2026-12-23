@@ -228,7 +228,7 @@ class _Twin:
     own: set[str]
 
 
-class _Layout:
+class ChannelLayout:
     """The channels and pages of an application (or module definition) as the product declares
     them: every parameter they can show, whatever the device is set to.
 
@@ -236,7 +236,10 @@ class _Layout:
     different channels, so the parameters at the same place in them are the same parameter."""
 
     def __init__(self, dynamic: object, idx: ApplicationIndexer) -> None:
-        self._idx = idx
+        # Not the indexer itself, which keeps this layout.
+        self._refs = idx.parameter_refs
+        self._parameters = idx.parameters
+        self._parameter_types = idx.parameter_types
         self._shapes: dict[object, int] = {}
         self._types: dict[str, object] = {}
         # Every parameter, condition and module, in the same order in every channel: its id,
@@ -248,13 +251,13 @@ class _Layout:
 
     def _parameter(self, ref_id: str) -> tuple[tuple[str, object], bool]:
         """The label and type of a parameter, and whether it is ever shown."""
-        ref = self._idx.parameter_refs.get(ref_id)
-        param = self._idx.parameters.get(ref.ref_id) if ref else None
+        ref = self._refs.get(ref_id)
+        param = self._parameters.get(ref.ref_id) if ref else None
         if ref is None or param is None:
             return ("", ref_id), False
         type_id = param.parameter_type
         if (key := self._types.get(type_id)) is None:
-            declared = self._idx.parameter_types.get(type_id)
+            declared = self._parameter_types.get(type_id)
             key = (_type_key(resolve_widget(declared)) if declared else None) or type_id
             self._types[type_id] = key
         access = ref.access if ref.access is not None else param.access
@@ -366,7 +369,7 @@ class _Layout:
     def same_parameter(self, ref_id: str, others: Iterable[str]) -> list[str]:
         """Those of ``others`` that show the parameter of ``ref_id`` with the same label: products
         have several refs of a parameter, one for each setting it is shown in."""
-        refs = self._idx.parameter_refs
+        refs = self._refs
         return [
             other
             for other in others
@@ -375,6 +378,19 @@ class _Layout:
             and refs[other].ref_id == refs[ref_id].ref_id
             and self._parameter(other)[0] == self._parameter(ref_id)[0]
         ]
+
+
+def _layout(ui: DynamicUI, definition: str = "") -> ChannelLayout:
+    """The layout of a module definition ("": of the application), kept with the product's
+    indexes: it is the same for every device and setting."""
+    kept = ui.indexer.channel_layouts
+    if (layout := kept.get(definition)) is None:
+        dynamic: object = ui.program.dynamic
+        if definition:
+            module = ui.indexer.module_defs.get(definition)
+            dynamic = module.dynamic if module is not None else None
+        layout = kept[definition] = ChannelLayout(dynamic, ui.indexer)
+    return layout
 
 
 # The counterpart of a parameter in another channel (None: there is none) and what is shown of
@@ -391,7 +407,7 @@ def _module_channels(
     """The other channels when the channel of a parameter is a module instance: the parameter has
     the same id there but for the instance. ``None`` when no instance around it is repeated."""
     instances, tail = ref
-    dynamic: object = ui.program.dynamic
+    outer = ""
     for depth, instance in enumerate(instances):
         definition = _definition_id(ui.program.id, instances[: depth + 1])
         beside = dict.fromkeys(
@@ -402,7 +418,7 @@ def _module_channels(
             and path[depth].definition == instance.definition
             and path[depth] != instance
         )
-        layout = _Layout(dynamic, ui.indexer)
+        layout = _layout(ui, outer)
         placement = f"{definition}_{instance.placement}"
         twins = {twin.ref_id for twin in layout.twins(placement)[0]}
         if twins or beside:
@@ -432,8 +448,7 @@ def _module_channels(
                 parts = [part for part in shown if part[0][: depth + 1] == path]
                 channels.append((target, parts))
             return channels
-        module = ui.indexer.module_defs.get(definition)
-        dynamic = module.dynamic if module is not None else None
+        outer = definition
     return None
 
 
@@ -447,13 +462,8 @@ def _layout_channels(
     layout, else the one that looks the same in a channel set to something else."""
     instances, tail = ref
     # Without a module instance in it, what follows them is the whole id.
-    definition = ""
-    dynamic: object = ui.program.dynamic
-    if instances:
-        definition = _definition_id(ui.program.id, instances)
-        module = ui.indexer.module_defs.get(definition)
-        dynamic = module.dynamic if module is not None else None
-    layout = _Layout(dynamic, ui.indexer)
+    definition = _definition_id(ui.program.id, instances) if instances else ""
+    layout = _layout(ui, definition)
     twins, own = layout.twins(definition + tail)
     local = {definition + part[1]: part for part in shown if part[0] == instances}
     targets = {twin.ref_id: twin.own for twin in twins if twin.ref_id in local}
@@ -488,7 +498,7 @@ def find_channel_targets(
 
     ``nodes`` is what the device shows. Channels that are instances of a module have the same
     parameter under the same id but for the instance. Channels with parameters of their own are
-    matched by the product's layout (:class:`_Layout`), and where it differs by what they show
+    matched by the product's layout (:class:`ChannelLayout`), and where it differs by what they show
     (:func:`channel_apply_targets`). So a channel set to another function is reached when it shows
     the same parameter, and never gets the value in another one that only has the same label.
     When it is not clear which parameter is the same one, there is no target."""

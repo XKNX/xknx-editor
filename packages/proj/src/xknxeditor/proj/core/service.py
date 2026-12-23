@@ -6999,6 +6999,10 @@ class ProjectService:
             )
         return query.all()
 
+    def device_row(self, project_id: str, device_id: int) -> Device | None:
+        """One of :meth:`devices`, without reading the others."""
+        return self._state(project_id).session.get(Device, device_id)
+
     def device_snapshots(self, project_id: str) -> dict[int, tuple[str, str]]:
         """The stored device snapshots: ``device id -> (key, data)``."""
         session = self._state(project_id).session

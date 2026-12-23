@@ -4,6 +4,7 @@ import contextlib
 import copy
 import logging
 from array import array
+from collections import Counter
 from collections.abc import (
     Callable,
     Collection,
@@ -2639,44 +2640,50 @@ class DynamicUI:
 
         The tree is evaluated after each edit, as one can show the parameter of the next.
         ``together`` evaluates it once for all, for edits that do not depend on each other (the
-        same parameter of many channels), and rejects the batch when they turn out to (see
-        :meth:`_check_independent`)."""
+        same parameter of many channels), and gives what they give one after another: each runs its
+        calculations before the next, and the batch is rejected when one may decide what another
+        shows or allows (see :meth:`_check_independent`)."""
         if skip_invalid:
             return self._edit_best_effort(edits, validate=validate)
         journal = self._journal()
         groups: dict[int, tuple[ParameterState, list[str]]] = {}
-        edited: dict[str, str | None] = {}
+        # The parameters each edit wrote with its calculations (``together``).
+        written: dict[str, set[str]] = {}
         before: GlobalState | None = None
         try:
             # The state settled before the edit (see _change and _store_assigns).
             self.ui()
             before = copy.deepcopy(self._state)
             for ref_id, value in edits:
+                if together:
+                    journal.on_set = written.setdefault(ref_id, set()).add
                 scope, local = self._apply_direct_edit(
                     journal, ref_id, value, validate=validate
                 )
                 if together:
-                    edited[ref_id] = self.get_value(ref_id)
+                    self._run_calculations(scope, [local], journal)
                 else:
                     self._invalidate()
-                groups.setdefault(id(scope), (scope, []))[1].append(local)
+                    groups.setdefault(id(scope), (scope, []))[1].append(local)
             self._invalidate()
             for scope, locals_ in groups.values():
-                run_calculations_many(
-                    self._idx,
-                    locals_,
-                    self._calc_scope(scope),
-                    journal,
-                    self.script_env,
-                    raise_errors=True,
-                    abort=self.script_abort,
-                )
+                self._run_calculations(scope, locals_, journal)
+            values = {ref: self.get_value(ref) for ref in journal.before}
+            calculated = set[str]()
+            journal.on_set = calculated.add
             # Evaluated inside the batch, so an allocator overflow rejects it (see _change).
             self._invalidate()
             self._build_ui(capture_active=True)
             self._store_assigns(journal, before, (ref for ref, _ in edits))
             if together:
-                self._check_independent(journal, edited)
+                late = calculated | {
+                    ref
+                    for ref in journal.before
+                    if ref not in values or self.get_value(ref) != values[ref]
+                }
+                self._check_independent(
+                    written, late, calculated, before.assign_targets()
+                )
         except AllocatorOverflow as exc:
             journal.rollback()
             if before is not None:
@@ -2692,23 +2699,153 @@ class DynamicUI:
             raise
         return journal.changes()
 
+    def _run_calculations(
+        self, scope: ParameterState, locals_: Iterable[str], journal: Journal
+    ) -> None:
+        """Run the calculations of the edited parameters ``locals_`` of ``scope``."""
+        run_calculations_many(
+            self._idx,
+            locals_,
+            self._calc_scope(scope),
+            journal,
+            self.script_env,
+            raise_errors=True,
+            abort=self.script_abort,
+        )
+
     def _check_independent(
-        self, journal: Journal, edited: Mapping[str, str | None]
+        self,
+        written: Mapping[str, set[str]],
+        late: set[str],
+        calculated: set[str],
+        assigned: set[str],
     ) -> None:
         """Raise ``ValueError`` when edits made together may give something else than one after
-        another: one hides the parameter of another or changes its value, or a validation read
-        a value before the calculations and Assigns of the edits wrote it (a total of all
-        channels, say). ``edited``: the value each edit set."""
-        active = self._state.active_param_refs()
-        written = journal.before.keys() - edited.keys()
-        for ref_id, value in edited.items():
-            if ref_id not in active or self.get_value(ref_id) != value:
-                raise ValueError(f"another edit hides or changes {ref_id!r}")
+        another, as the evaluations between them are left out.
+
+        ``written``: what each edit wrote with its calculations, ``late``: what the evaluation
+        after all of them wrote, the Assigns and what was then ``calculated`` from them,
+        ``assigned``: the targets of the Assigns that applied before.
+
+        An evaluation in between matters where another edit decides whether an edited parameter
+        is shown, or writes what its validations and calculations read; not where its own edit
+        hides it (shown under another ref for the new value), as it is hidden either way. It
+        also matters where several edits decide a value written late, or change what the tree
+        shows or allocates (a total of all channels), as a value in between may count.
+
+        Not seen are orders no known product depends on: a page heading (ParamRefId) that another
+        channel hides, and two Assigns that apply to the same target at once."""
+        sources = self.assigned_from()
+        assigned = late | assigned | self._state.assign_targets()
+        rivals: dict[int, set[str] | None] = {}
+
+        def deciding(ref_id: str, *, shown: bool = False) -> set[str]:
+            """The edits that may decide ``ref_id`` (``shown``: only whether it is shown)."""
+            decide = self._decided_by(
+                ref_id, sources, late, calculated, rivals, shown=shown
+            )
+            return {edited for edited, refs in written.items() if decide(refs)}
+
+        for ref_id in written:
             scope, local = self._locate(ref_id)
-            for validation in self._idx.validations_for(local):
-                for read in validation.parameters.parameter_ref_ref:
-                    if scope.qualify_local(read.ref_id) in written:
-                        raise ValueError(f"another edit changes what {ref_id!r} allows")
+            if local not in self._idx.parameter_refs:
+                raise ValueError(f"the edits end the module instance of {ref_id!r}")
+            if ref_id in late and (
+                self._idx.calculations_for_l(local)
+                or self._idx.calculations_for_r(local)
+            ):
+                # Its calculations run with the new value only in the next edit.
+                raise ValueError(f"an Assign changes {ref_id!r} after its edit")
+            others = deciding(ref_id, shown=ref_id not in assigned)
+            for read in self._read_with(local):
+                if (qualified := scope.qualify_local(read)) in assigned:
+                    others |= deciding(qualified)
+            if others - {ref_id}:
+                raise ValueError(f"another edit may decide {ref_id!r}")
+        for ref_id in late - written.keys():
+            if len(deciding(ref_id)) > 1:
+                raise ValueError(f"several edits may decide {ref_id!r}")
+        allocating = 0
+        for refs in written.values():
+            local_refs = {self._locate(ref)[1] for ref in refs}
+            allocating += not local_refs.isdisjoint(self._allocation_param_refs)
+        if allocating > 1:
+            raise ValueError("several edits may change what modules allocate")
+        times = Counter(ref for refs in written.values() for ref in refs)
+        for ref_id, count in times.items():
+            if count > 1 and self._locate(ref_id)[1] in self._selector_param_refs:
+                raise ValueError(f"several edits change {ref_id!r}")
+
+    def _read_with(self, local: str) -> set[str]:
+        """The param-refs the validations and calculations of ``local`` read or write."""
+        sections = [v.parameters for v in self._idx.validations_for(local)]
+        refs = {pr.ref_id for section in sections for pr in section.parameter_ref_ref}
+        for calculation in (
+            *self._idx.calculations_for_l(local),
+            *self._idx.calculations_for_r(local),
+        ):
+            for side in (calculation.lparameters, calculation.rparameters):
+                refs.update(pr.ref_id for pr in side.parameter_ref_ref)
+        return refs
+
+    def _decided_by(
+        self,
+        ref_id: str,
+        sources: Mapping[str, str],
+        late: set[str],
+        calculated: set[str],
+        rivals: dict[int, set[str] | None],
+        *,
+        shown: bool,
+    ) -> Callable[[set[str]], bool]:
+        """Tells of a set of written parameters whether one of them may decide whether ``ref_id``
+        is shown, or its value when an evaluation writes it (not with ``shown``), see
+        :meth:`_check_independent`. ``rivals``: a cache for the members of unions."""
+        scope, _ = self._locate(ref_id)
+        # In its own scope: the selectors on the way to it, those on the way to them, what an
+        # Assign copies and what a calculation reads. A selector counts only while no other
+        # member of its union is active.
+        found: set[str] = set()
+        unknown = False
+        pending = [ref_id]
+        if shown:
+            # Not itself: another edit may write it before its own does.
+            local = self._locate(ref_id)[1]
+            pending = [scope.qualify_local(g) for g in self.parameter_gates(local)]
+        while pending:
+            ref = pending.pop()
+            if ref in found:
+                continue
+            found.add(ref)
+            owner, local = self._locate(ref)
+            if owner is not scope:
+                unknown = unknown or ref in late
+                continue
+            if ref in sources:
+                pending.append(sources[ref])
+            others: set[str] = set(self.parameter_gates(local))
+            if ref != ref_id:
+                others |= self._union_competitors.get(local, rivals) or set()
+            if ref in calculated:
+                others |= self._read_with(local)
+            pending.extend(map(scope.qualify_local, others))
+
+        def encloses(ref: str) -> bool:
+            """Whether ``ref`` selects in a scope ``ref_id``'s module instance is in: it may
+            decide whether the instance is there."""
+            owner, local = self._locate(ref)
+            if owner is scope or not isinstance(scope, ModuleState):
+                return False
+            if local not in self._selector_param_refs:
+                return False
+            return not isinstance(owner, ModuleState) or (
+                scope.module_instance_id.startswith(f"{owner.module_instance_id}_")
+            )
+
+        unknown = unknown or any(map(encloses, late))
+        return lambda written: (
+            unknown or bool(written & found) or any(map(encloses, written))
+        )
 
     def _edit_best_effort(
         self, edits: Sequence[tuple[str, str]], *, validate: bool

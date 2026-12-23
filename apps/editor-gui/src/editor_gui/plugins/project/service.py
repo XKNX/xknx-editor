@@ -2867,7 +2867,7 @@ class ProjectService(
             return
         # Built from the stored values: those a calculation anew changed are stored first.
         self._store_calculated(rebuilt=node_id)
-        row = next((r for r in self._svc.devices(self._pid) if r.id == node_id), None)
+        row = self._svc.device_row(self._pid, node_id)
         if row is None:
             return
         rebuilt = self._build_device(row)
@@ -4159,7 +4159,7 @@ class ProjectService(
         when the device cannot be edited now."""
         if self._pid is None or self._edit_blocked(device.node_id):
             return None
-        with self.one_undo_step(atomic=True):
+        with self.one_undo_step(atomic=True, structural=False):
             edit = self.edit_param_in_channels(
                 device, param_id, value, self._submit_input, self._submit_input
             )
@@ -4198,7 +4198,8 @@ class ProjectService(
         )
         applied: list[str] = []
         rejected: list[tuple[str, str, str]] = []
-        with self.one_undo_step(atomic=True):
+        # Not structural: each edit builds its device again, and no other one changes.
+        with self.one_undo_step(atomic=True, structural=False):
             result = edit_primary(device, param_id, value)
             if self._edit_peers_together(device.node_id, list(found.targets), value):
                 return ChannelEdit(result, list(found.targets), found.skipped, [])
@@ -4239,7 +4240,8 @@ class ProjectService(
         edits = [(ref_id, value) for ref_id in targets]
         try:
             self.edit_params(device, edits, mode="edit", together=True)
-        except ValueError:
+        except ValueError as exc:
+            self._log.debug("channels are edited one by one", reason=str(exc))
             return False
         for ref_id in targets:
             device.param_errors.pop(ref_id, None)

@@ -79,12 +79,11 @@ def test_one_rejected_value_leaves_everything_as_it_was() -> None:
     assert _state(ui) == before
 
 
-def test_edits_that_hide_one_of_their_parameters_are_rejected_together() -> None:
-    # Variant 1 has no spare module: edited in turn that ends its instance, together it is an
-    # edit of a parameter that is not shown any more.
+def test_edits_that_end_the_module_of_one_of_them_are_rejected_together() -> None:
+    # Variant 1 has no spare module.
     ui = _allocators()
     before = _state(ui)
-    with pytest.raises(ValueError, match="hides"):
+    with pytest.raises(ValueError, match="end the module"):
         ui.edit_parameters([(_SPARE, "5"), (_VARIANT, "1")], together=True)
     assert _state(ui) == before
     ui.edit_parameters([(_SPARE, "5"), (_VARIANT, "1")])
@@ -120,9 +119,9 @@ def _ref(n: int, alias: str) -> str:
     return f'<ParameterRefRef RefId="{_SYN}_P-{n}_R-{n}" AliasName="{alias}" />'
 
 
-def _loads(sections: str = "", dynamic: str = "") -> DynamicUI:
+def _loads(sections: str = "", dynamic: str = "", *, plain: bool = True) -> DynamicUI:
     """Four channels with a "Load" (P-1 to P-4), and a "Total" (P-5) and "Lock" (P-6).
-    Channel 3 is shown only while "Lock" is 0."""
+    Channel 3 is shown only while "Lock" is 0. Without ``plain``, ``dynamic`` shows them."""
     names = ["Load"] * 4 + ["Total", "Lock"]
     parameters = "".join(
         f'<Parameter Id="{_SYN}_P-{n}" Name="P{n}" ParameterType="{_SYN}_PT-N" '
@@ -159,11 +158,12 @@ function limit(input, changed, value) {{
   return Number(input.t) - Number(value) + Number(input.p) &lt;= 20 ? true : "too much";
 }}
 function other(input, output) {{ output.b = input.a == 8 ? 1 : output.b; }}
+function rounded(input, output) {{ output.a = Math.min(Number(input.a), 5); }}
 function nothing(input, output) {{}}
         </Script>
       </Static>
       <Dynamic><ChannelIndependentBlock>
-        <ParameterBlock Id="{_SYN}_PB-1" Text="Loads">{"".join(shown)}{dynamic}</ParameterBlock>
+        <ParameterBlock Id="{_SYN}_PB-1" Text="Loads">{"".join(shown) if plain else ""}{dynamic}</ParameterBlock>
       </ChannelIndependentBlock></Dynamic>
     </ApplicationProgram>
   </ApplicationPrograms></Manufacturer></ManufacturerData>
@@ -187,21 +187,68 @@ _LIMITED_TOTAL = (
     )
     + "</ParameterValidations>"
 )
+_OWN_ASSIGN = "".join(
+    f'<choose ParamRefId="{ref}"><when test="8">'
+    f'<Assign TargetParamRefRef="{ref}" Value="7" /></when></choose>'
+    for ref in _LOADS
+)
+_SHARED_ASSIGN = "".join(
+    f'<choose ParamRefId="{ref}"><when test="8">'
+    f'<Assign TargetParamRefRef="{_SYN}_P-5_R-5" Value="{n}" /></when></choose>'
+    for n, ref in enumerate(_LOADS)
+)
 _ASSIGN = (
     f'<choose ParamRefId="{_LOADS[1]}"><when test="8">'
     f'<Assign TargetParamRefRef="{_LOADS[2]}" Value="1" /></when></choose>'
 )
 
 
+def _one_by_one(ui: DynamicUI, value: str) -> list[str]:
+    """The parameters that took ``value`` when edited one after another."""
+    taken: list[str] = []
+    for ref_id in _LOADS:
+        try:
+            ui.edit_parameters([(ref_id, value)])
+        except ValueError:
+            continue
+        taken.append(ref_id)
+    return taken
+
+
+# Channel 3 is shown unless channel 2 hides it, and again once channel 4 has the value too.
+_HIDDEN_IN_BETWEEN = "".join(
+    f'<choose ParamRefId="{ref}"><when test="{test}">'
+    f'<ParameterRefRef RefId="{_LOADS[2]}" /></when></choose>'
+    for ref, test in ((_LOADS[1], "!=8"), (_LOADS[3], "8"))
+)
+_SHOWN_BY_TOTAL = (
+    f'<choose ParamRefId="{_SYN}_P-5_R-5"><when test="16">'
+    f'<Assign TargetParamRefRef="{_SYN}_P-6_R-6" Value="1" /></when></choose>'
+)
+
+
 @pytest.mark.parametrize(
     ("sections", "dynamic", "problem"),
     [
-        (_LIMITED_TOTAL, "", "allows"),
-        (_calculation("other", _ref(2, "a"), _ref(3, "b")), "", "changes"),
-        ("", _ASSIGN, "changes"),
-        (_calculation("other", _ref(2, "a"), _ref(6, "b")), "", "hides"),
+        (_LIMITED_TOTAL, "", "too much"),
+        ("", _ASSIGN, "another edit"),
+        (_calculation("other", _ref(2, "a"), _ref(6, "b")), "", "another edit"),
+        ("", _SHARED_ASSIGN, "several edits"),
+        (_calculation("total", _ALL_LOADS, _ref(5, "t")), _OWN_ASSIGN, "an Assign"),
+        (
+            _calculation("total", _ALL_LOADS, _ref(5, "t")),
+            _SHOWN_BY_TOTAL,
+            "another edit",
+        ),
     ],
-    ids=["limit of a total", "calculation", "assign", "hidden by a calculation"],
+    ids=[
+        "limit of a total",
+        "assigned by another",
+        "hidden by another",
+        "all assign the same one",
+        "assigned after its calculations",
+        "a total that decides on the way",
+    ],
 )
 def test_channels_that_depend_on_each_other_are_not_edited_together(
     sections: str, dynamic: str, problem: str
@@ -214,7 +261,48 @@ def test_channels_that_depend_on_each_other_are_not_edited_together(
     assert _state(ui) == before
 
 
-def test_channels_that_only_share_a_calculated_value_are_edited_together() -> None:
-    ui = _loads(_calculation("total", _ALL_LOADS, _ref(5, "t")))
+def test_a_channel_hidden_only_in_between_is_not_edited_together() -> None:
+    shown = "".join(f'<ParameterRefRef RefId="{_LOADS[n]}" />' for n in (0, 1, 3))
+    single = _loads("", shown + _HIDDEN_IN_BETWEEN, plain=False)
+    assert _one_by_one(single, "8") == [_LOADS[0], _LOADS[1], _LOADS[3]]
+    ui = _loads("", shown + _HIDDEN_IN_BETWEEN, plain=False)
+    with pytest.raises(ValueError, match="another edit"):
+        ui.edit_parameters([(ref_id, "8") for ref_id in _LOADS], together=True)
+
+
+# Each channel with a "Load" of 8 shows another parameter instead of it (OpenKNX shows a
+# parameter under another ref for some of its values).
+_OWN_PAGE = "".join(
+    f'<choose ParamRefId="{ref}"><when test="!=8"><ParameterRefRef RefId="{ref}" />'
+    f'</when><when test="8"><ParameterRefRef RefId="{_SYN}_P-5_R-5" /></when></choose>'
+    for ref in _LOADS
+)
+
+
+@pytest.mark.parametrize(
+    ("sections", "dynamic", "shown", "total"),
+    [
+        (_calculation("total", _ALL_LOADS, _ref(5, "t")), "", True, "32"),
+        (_calculation("other", _ref(2, "a"), _ref(3, "b")), "", True, "0"),
+        (_calculation("rounded", _ref(2, "a"), _ref(2, "a")), "", True, "0"),
+        ("", _OWN_PAGE, False, "0"),
+        ("", _OWN_ASSIGN, True, "0"),
+    ],
+    ids=[
+        "calculated from all",
+        "written by another before its own edit",
+        "changed by its own calculation",
+        "hidden by its own edit",
+        "assigned after its own edit",
+    ],
+)
+def test_the_result_is_that_of_one_after_another(
+    sections: str, dynamic: str, shown: bool, total: str
+) -> None:
+    single = _loads(sections, dynamic, plain=shown)
+    ui = _loads(sections, dynamic, plain=shown)
+    assert _one_by_one(single, "8") == _LOADS
     ui.edit_parameters([(ref_id, "8") for ref_id in _LOADS], together=True)
-    assert ui.get_parameter_ref(f"{_SYN}_P-5_R-5") == "32"
+    assert _state(ui) == _state(single)
+    assert ui.get_parameter_ref(f"{_SYN}_P-5_R-5") == total
+    assert (_LOADS[0] in ui.active_parameter_ref_ids()) is shown

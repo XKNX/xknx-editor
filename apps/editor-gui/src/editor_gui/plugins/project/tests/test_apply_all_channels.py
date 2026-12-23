@@ -407,3 +407,21 @@ def test_native_pages_edit_channel_by_channel(
     monkeypatch.setattr("editor_gui.native_pages.native_pages", lambda _app: object())
     assert not service._edit_peers_together(device_id, _DOWN_TIME[1:], "77")  # pyright: ignore[reportPrivateUsage]
     assert made == []
+
+
+def test_no_other_device_is_read_again(
+    four_channels: tuple[ProjectService, int], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # In a project with many devices that takes longer than the edit.
+    service, device_id = four_channels
+    others = {id(d) for d in service.devices if d.node_id != device_id}
+    device = service.find_device_by_node_id(device_id)
+    assert device is not None
+
+    def read_all(*_args: Any, **_options: Any) -> list[Any]:
+        raise AssertionError("all devices are read")
+
+    monkeypatch.setattr(service._svc, "devices", read_all)  # pyright: ignore[reportPrivateUsage]
+    assert _applied(service, device, _DOWN_TIME[0], "77") == _DOWN_TIME[1:]
+    assert _value(service, device_id, _DOWN_TIME[3]) == "77"
+    assert {id(d) for d in service.devices if d.node_id != device_id} == others
