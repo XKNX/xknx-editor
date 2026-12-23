@@ -341,7 +341,8 @@ class ConfiguredConnectionsDialog:
             self._export_dialog = None
             if dest:
                 path = Path(dest)
-                path = path if path.suffix else path.with_suffix(".xml")
+                if not path.suffix:
+                    path = Path(file_dialogs.with_extension(dest, ".xml"))
                 try:
                     path.write_bytes(self.export_data())
                 except OSError as error:

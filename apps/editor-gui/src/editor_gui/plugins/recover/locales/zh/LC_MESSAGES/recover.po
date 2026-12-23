@@ -248,3 +248,9 @@ msgstr "应用程序版本不同：设备 %(installed)s，恢复 %(used)s。不�
 
 msgid "Not replaced in the project: the device added before was removed, or its address or product was changed. \"Add to Open Project\" adds the result as a new device."
 msgstr "未在项目中替换：之前添加的设备已被删除，或其地址或产品已更改。“添加到打开的项目”会将结果添加为新设备。"
+
+msgid "%(name)s is the open project and is not replaced. Choose another name."
+msgstr "%(name)s 是已打开的项目，不会被替换。请选择其他名称。"
+
+msgid "The project could not be created: %(error)s"
+msgstr "无法创建项目：%(error)s"

@@ -1824,6 +1824,13 @@ class ProjectService(
         file took its place."""
         return self._pid is not None and self._svc.file_in_place(self._pid)
 
+    def is_open_at(self, path: Path) -> bool:
+        """Whether ``path`` is the file of the open project (or its local copy)."""
+        return any(
+            own is not None and _same_file(path, own)
+            for own in (self._path, self._working_path)
+        )
+
     @property
     def read_only_notice(self) -> str | None:
         """What to tell the user when the open project's file is write-protected (every change
@@ -2157,25 +2164,39 @@ class ProjectService(
     ) -> None:
         """Create a new project at ``path`` and open it; without ``name`` it is called "New
         project" in the UI language, without ``building_name`` its building is named after the
-        file."""
+        file. A file at ``path`` is replaced, but stays as it was when the new one cannot be
+        written."""
         name = name or S.PROJECT_DEFAULT_NAME
         if not path.suffix:
             path = path.with_suffix(".xknx")
         with self._io_lock:
-            self._teardown_current()  # close + write back any previous project first
-            self._make_room(path)
             working = self._mirror_path(path) if self._needs_mirror(path) else path
-            # New project = a fresh file. The save dialog lets the user pick an existing path to
-            # overwrite; without clearing the WORKING db, create()'s seed collides with the old
-            # project's rows ("UNIQUE constraint failed: installations.index").
-            self._remove_project_file(working)
-            self._pid = self._svc.create(
-                working,
-                name=name,
-                group_address_style=group_address_style,
-                # Not left to create(), which would take the name of the local copy.
-                building_name=path.stem if building_name is None else building_name,
-            )
+            # Written beside the destination first, as an import: a failure leaves the file there
+            # and the open project as they were.
+            tmp = working.with_name(f"{working.name}.new-{os.getpid()}.tmp")
+            self._remove_project_file(tmp)
+            try:
+                # Not with the service of the open project, whose id the new one could have.
+                creator = _ProjectService()
+                creator.close(
+                    creator.create(
+                        tmp,
+                        name=name,
+                        group_address_style=group_address_style,
+                        # Not left to create(), which would take the name of ``tmp``.
+                        building_name=path.stem
+                        if building_name is None
+                        else building_name,
+                    )
+                )
+                self._teardown_current()  # close + write back any previous project first
+                self._make_room(path)
+                os.replace(tmp, working)
+                # A journal left by the replaced project must not be replayed into the new file.
+                Path(f"{working}-journal").unlink(missing_ok=True)
+            finally:
+                self._remove_project_file(tmp)
+            self._pid = self._svc.open(working)
             self._generation += 1
             self._download_generation = self._generation
             self._path = path

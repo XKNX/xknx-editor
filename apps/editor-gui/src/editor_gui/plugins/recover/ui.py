@@ -6,9 +6,12 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 
 from imgui_bundle import imgui
+from imgui_bundle import portable_file_dialogs as pfd
+from sqlalchemy.exc import SQLAlchemyError
 
 from editor_gui import file_dialogs
 from editor_gui.device_info import application_version_text
+from editor_gui.plugins.recover.service import project_file
 from editor_gui.plugins.recover.strings import S
 from editor_gui.strings import S as AppS
 from editor_gui.theme import status_color
@@ -17,6 +20,7 @@ from editor_gui.widgets.combo import begin_combo, combo, end_combo
 from editor_gui.widgets.dialog import begin_dialog, dialog_buttons, end_dialog
 from editor_gui.widgets.dpi import px
 from editor_gui.widgets.flow import button_width, same_line_if_fits, text_width
+from editor_gui.widgets.replace_file import replace_file_question
 from editor_gui.widgets.tables import (
     begin_data_table,
     freeze_header,
@@ -74,6 +78,9 @@ class RecoverPanel:
         self._start = "1.1.1"
         self._end = "1.1.20"
         self._save_dialog: file_dialogs.SaveFileDialog | None = None
+        # The existing file a new project would replace, while the user is asked about it.
+        self._replace_target: Path | None = None
+        self._replace_requested = False
         self._snapshot_dialog: file_dialogs.SaveFileDialog | None = None
         self._import_dialog: file_dialogs.OpenFileDialog | None = None
         # The height the action row took in the last frame: it goes on in a second row where the
@@ -97,6 +104,7 @@ class RecoverPanel:
         self._render_results()
         self._render_actions()
         self._render_other_versions()
+        self._render_replace_question()
 
     def _render_scan_controls(self) -> None:
         service = self._service
@@ -390,10 +398,18 @@ class RecoverPanel:
             )
         elif label == S.BTN_EXPORT_SNAPSHOT:
             self._snapshot_dialog = file_dialogs.save_file(
-                S.BTN_EXPORT_SNAPSHOT, "recover-snapshot.json"
+                S.BTN_EXPORT_SNAPSHOT,
+                "recover-snapshot.json",
+                [S.SNAPSHOT_FILTER, "*.json", S.ALL_FILES, "*"],
             )
         elif label == S.BTN_ADD_NEW:
-            self._save_dialog = file_dialogs.save_file(S.BTN_ADD_NEW, "recovered.xknx")
+            # The window asks itself before it replaces a file (see _create_project).
+            self._save_dialog = file_dialogs.save_file(
+                S.BTN_ADD_NEW,
+                "recovered.xknx",
+                [AppS.FILE_DIALOG_PROJECT_FILTER, "*.xknx"],
+                pfd.opt.force_overwrite,
+            )
         elif label == S.BTN_ADD_MERGE:
             service.apply_to_open_project()
 
@@ -402,17 +418,12 @@ class RecoverPanel:
             path = self._save_dialog.result()
             self._save_dialog = None
             if path:
-                target = Path(path)
-                if target.suffix != ".xknx":
-                    target = target.with_suffix(".xknx")
-                self._service.create_project_and_apply(target)
+                self._create_project(project_file(path))
         if self._snapshot_dialog is not None and self._snapshot_dialog.ready():
             path = self._snapshot_dialog.result()
             self._snapshot_dialog = None
             if path:
-                target = Path(path)
-                if target.suffix != ".json":
-                    target = target.with_suffix(".json")
+                target = Path(file_dialogs.with_extension(path, ".json"))
                 target.write_text(self._service.snapshot_text(), encoding="utf-8")
         if self._import_dialog is not None and self._import_dialog.ready():
             paths = self._import_dialog.result()
@@ -424,6 +435,40 @@ class RecoverPanel:
                 except (OSError, UnicodeDecodeError) as exc:
                     text = str(exc)
                 self._service.import_snapshot(text, source.name)
+
+    def _create_project(self, target: Path, *, replace: bool = False) -> None:
+        """Create a project with the selected devices at ``target``. An existing file is replaced
+        only with ``replace``, after the user confirmed it, the open project never."""
+        service = self._service
+        if service.is_open_project(target):
+            service.apply_status = ""
+            service.apply_error = S.NEW_IS_OPEN % {"name": target.name}
+            return
+        if target.exists() and not replace:
+            self._replace_target = target
+            self._replace_requested = True
+            return
+        try:
+            service.create_project_and_apply(target, replace=replace)
+        except (OSError, SQLAlchemyError) as exc:
+            service.apply_status = ""
+            service.apply_error = S.NEW_FAILED % {"error": exc}
+
+    def _render_replace_question(self) -> None:
+        title = f"{AppS.OVERWRITE_TITLE}###recover_replace"
+        if self._replace_requested:
+            imgui.open_popup(title)
+            self._replace_requested = False
+        if not begin_dialog(title, width=460.0):
+            return
+        target = self._replace_target
+        answer = replace_file_question(target) if target is not None else False
+        if answer is not None:
+            self._replace_target = None
+            imgui.close_current_popup()
+        end_dialog()
+        if answer and target is not None:
+            self._create_project(target, replace=True)
 
     def has_results(self) -> bool:
         return bool(self._service.entries)
