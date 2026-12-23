@@ -79,6 +79,15 @@ msgstr "Csatlakozás indításkor"
 msgid "At start, the editor looks for KNX interfaces and connects to the one used last. Turned off, it connects only when you choose."
 msgstr "Indításkor a szerkesztő KNX interfészeket keres, és a legutóbb használthoz csatlakozik. Kikapcsolva csak akkor csatlakozik, amikor Ön kéri."
 
+msgid "Connect to the KNX Bus at Startup?"
+msgstr "Csatlakozik a KNX buszhoz indításkor?"
+
+msgid "The editor can look for KNX interfaces and connect to one, now and at every start. Otherwise it connects only when you choose. You can change both answers later in the settings."
+msgstr "A szerkesztő KNX interfészeket kereshet, és csatlakozhat az egyikhez, most és minden indításkor. Különben csak akkor csatlakozik, amikor Ön kéri. Mindkét választ később módosíthatja a beállításokban."
+
+msgid "Don't Connect"
+msgstr "Ne csatlakozzon"
+
 msgid "Block Bus Writes"
 msgstr "Busz írásának tiltása"
 

@@ -276,6 +276,7 @@ def _test_plugin(
         project=SimpleNamespace(
             edited_since_open=lambda: False,
             download_generation=1,
+            require_unchanged=lambda: None,
             get_device_info=lambda n: None,
             find_device_by_node_id=lambda _n: device,
             group_communication_for=lambda _d: None,
@@ -462,6 +463,7 @@ def test_a_partial_download_queues_what_the_device_needs() -> None:
         connection=SimpleNamespace(use_serial_number=False),
         project=SimpleNamespace(
             download_generation=1,
+            require_unchanged=lambda: None,
             get_device_info=lambda n: None,
             download_parts=lambda _n, _scope: PartialDownload(
                 DownloadScope.GROUP_COMMUNICATION, medium_config=True

@@ -1961,6 +1961,30 @@ msgstr "Aanvullende adressen toewijzen"
 msgid "Change additional addresses"
 msgstr "Aanvullende adressen wijzigen"
 
+msgid "Assigned Group Addresses"
+msgstr "Toegewezen groepsadressen"
+
+msgid "The group addresses used by programs connected through this device, such as Home Assistant. The couplers let them through."
+msgstr "De groepsadressen die programma's gebruiken die via dit apparaat verbonden zijn, zoals Home Assistant. De koppelaars laten ze door."
+
+msgid "Without an individual address the tunnel is not in use, and its group addresses do not count for the filter tables."
+msgstr "Zonder individueel adres is de tunnel niet in gebruik en tellen de groepsadressen ervan niet mee voor de filtertabellen."
+
+msgid "No group addresses assigned"
+msgstr "Geen groepsadressen toegewezen"
+
+msgid "Assign Group Addresses…"
+msgstr "Groepsadressen toewijzen…"
+
+msgid "Assign Group Addresses"
+msgstr "Groepsadressen toewijzen"
+
+msgid "A main or middle group assigns the group addresses it has now, not the ones created in it later."
+msgstr "Een hoofd- of middengroep wijst de groepsadressen toe die er nu in staan, niet de groepsadressen die er later in worden gemaakt."
+
+msgid "Internal"
+msgstr "Intern"
+
 msgid "Started by an MCP client."
 msgstr "Gestart door een MCP-client."
 
@@ -3461,6 +3485,11 @@ msgstr "Plugin instellen"
 
 msgid "The change removed these group address links:"
 msgstr "De wijziging heeft deze groepsadreskoppelingen verwijderd:"
+
+msgid "The change removed {count} group address link. Undo brings it back."
+msgid_plural "The change removed {count} group address links. Undo brings them back."
+msgstr[0] "De wijziging heeft {count} groepsadreskoppeling verwijderd. Ongedaan maken herstelt deze."
+msgstr[1] "De wijziging heeft {count} groepsadreskoppelingen verwijderd. Ongedaan maken herstelt ze."
 
 msgid "Import Plugin Configuration…"
 msgstr "Plugin-configuratie importeren…"
@@ -5718,6 +5747,9 @@ msgstr "De wijziging is niet opgeslagen: een ander programma gebruikt het projec
 msgid "The change was not saved: the project file {path} could not be written. Check the disk and try again, or save the project somewhere else with {save_as}."
 msgstr "De wijziging is niet opgeslagen: er kon niet naar het projectbestand {path} worden geschreven. Controleer de schijf en probeer het opnieuw, of sla het project ergens anders op met {save_as}."
 
+msgid "The change was not saved: another editor has changed the project {path} since it was opened here. Open the project again to go on with its current state."
+msgstr "De wijziging is niet opgeslagen: een andere editor heeft het project {path} gewijzigd sinds het hier is geopend. Open het project opnieuw om met de huidige stand verder te gaan."
+
 msgid "The project file {path} is write-protected, so changes cannot be saved. To edit the project, save it somewhere else with {save_as}."
 msgstr "Het projectbestand {path} is tegen schrijven beveiligd, dus wijzigingen kunnen niet worden opgeslagen. Sla het project ergens anders op met {save_as} om het te bewerken."
 
@@ -5738,6 +5770,9 @@ msgstr "Het apparaat heeft de reset geweigerd: het ondersteunt dit reset-type ni
 
 msgid "Not confirmed"
 msgstr "Niet bevestigd"
+
+msgid "{path} (the editor's local copy of it)"
+msgstr "{path} (lokale kopie van de editor)"
 
 msgid "The other version of the project is kept as {path}."
 msgstr "De andere versie van het project is bewaard als {path}."

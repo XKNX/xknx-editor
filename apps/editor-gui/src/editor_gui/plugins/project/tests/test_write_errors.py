@@ -78,6 +78,7 @@ def test_every_problem_has_a_message(
     text = project._svc.write_error_text(problem, path)  # pyright: ignore[reportPrivateUsage]
     assert str(path) in text
     assert "{" not in text
+    assert "local copy" not in text
 
 
 @_not_on_windows
@@ -153,7 +154,7 @@ def test_write_protected_file_is_told_on_opening(
     path.chmod(0o444)
     project.open(path)
     notice = project.read_only_notice
-    assert notice is not None and str(path) in notice
+    assert notice is not None and f"{path} is write-protected" in notice
     with pytest.raises(ProjectWriteError) as caught:
         project.create_group_address(address="1/1/2", name="second")
     assert caught.value.problem is WriteProblem.READ_ONLY

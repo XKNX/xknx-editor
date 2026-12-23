@@ -8,8 +8,10 @@ newest backup gets no automatic one."""
 from __future__ import annotations
 
 import contextlib
+import os
 import queue
 import shutil
+import sqlite3
 import tempfile
 import threading
 import time
@@ -46,6 +48,7 @@ from editor_gui.plugins.backups.store import (
     user_name,
     write_backup,
 )
+from editor_gui.plugins.backups.strings import S
 
 if TYPE_CHECKING:
     from editor_gui.plugins.base import Logger
@@ -57,13 +60,17 @@ _INTERVAL_CHECK = 60.0
 
 @dataclass(frozen=True)
 class ProjectMeta:
-    """What a backup of the open project records, read while it is open."""
+    """What a backup of the open project records, read while it is open. ``file`` is the file at
+    ``working`` then, to notice another one put in its place, and ``generation`` tells the
+    project from one opened later."""
 
     guid: str
     name: str
     source: Path
     working: Path
     state: str
+    file: os.stat_result | None
+    generation: int
 
 
 class BackupJob:
@@ -115,9 +122,15 @@ class BackupService:
         self._finished: list[BackupJob] = []
         # The project being closed, when a backup is to be made of it (see _on_closing).
         self._closing: ProjectMeta | None = None
+        # The copy of that project when another file is in the place of its own.
+        self._closing_copy: Path | None = None
         # Set while a restore replaces the project: its closing needs no backup.
         self._restoring = False
         self._last_interval_check: float | None = None
+        # The generation of a project whose interval backup is due and whose file is not in its
+        # place any more: the next tick makes the backup, as the backup thread cannot copy that
+        # project.
+        self._copy_due: int | None = None
         # When the open project was opened (first seen by tick), by its generation.
         self._opened: tuple[int, datetime] = (-1, datetime.min.replace(tzinfo=UTC))
         # The listed backups of the open project: (its GUID, the backups), and whether the
@@ -154,11 +167,22 @@ class BackupService:
         if not project.is_open or project.loading or source is None or working is None:
             return None
         with self._io_lock:
+            file = None
+            with contextlib.suppress(OSError):
+                file = working.stat()
             state = project.state_key()
             info = project.get_project_metadata()
             if not state or info is None:
                 return None
-            return ProjectMeta(project.ensure_guid(), info.name, source, working, state)
+            return ProjectMeta(
+                project.ensure_guid(),
+                info.name,
+                source,
+                working,
+                state,
+                file,
+                project.generation,
+            )
 
     def _guid(self) -> str:
         """The open project's GUID, read once per opened project; empty with none open."""
@@ -256,15 +280,46 @@ class BackupService:
 
     def create(self, comment: str = "", kind: str = KIND_MANUAL) -> BackupJob:
         """Make a backup of the open project as it is now, in the background (raises
-        :class:`BackupError` with no project open)."""
+        :class:`BackupError` with no project open, or when a project whose file is not in its
+        place any more cannot be copied)."""
         meta = self.meta()
         if meta is None:
             raise BackupError("no project is open")
+        return self._create(meta, kind, comment)
+
+    def _create(self, meta: ProjectMeta, kind: str, comment: str = "") -> BackupJob:
         root = self.root
+        copy = None if self._project.file_in_place else self._copy_open(meta)
         return self._submit(
             BackupJob(kind),
-            lambda job: self._make_live(meta, root, kind, comment, job),
+            lambda job: self._make_live(meta, root, kind, comment, job, copy),
         )
+
+    def _copy_open(self, meta: ProjectMeta) -> Path:
+        """The open project ``meta`` as it is now, in a temporary file of its own folder. Its own
+        connection writes it, which still reads the project when another program put a file in
+        the place of the project's, or deleted it. Called where the project may be read, as the
+        backup thread may not use that connection."""
+        with self._io_lock:
+            if meta.generation != self._project.generation:
+                raise BackupError("the project was closed")
+            folder: str | None = None
+            try:
+                folder = tempfile.mkdtemp(prefix="xknx-backup-")
+                copy = Path(folder) / "project.xknx"
+                self._project.copy_to(copy)
+            except (OSError, sqlite3.Error) as e:
+                if folder is not None:
+                    shutil.rmtree(folder, ignore_errors=True)
+                raise BackupError(str(e)) from e
+        return copy
+
+    def _failed(self, kind: str, error: BackupError) -> None:
+        """Report a backup that failed before it got to the backup thread."""
+        job = BackupJob(kind)
+        job.future.set_exception(error)
+        with self._lock:
+            self._finished.append(job)
 
     def _info(self, meta: ProjectMeta, kind: str, comment: str) -> BackupInfo:
         return BackupInfo(
@@ -281,14 +336,36 @@ class BackupService:
         )
 
     def _make_live(
-        self, meta: ProjectMeta, root: Path, kind: str, comment: str, job: BackupJob
+        self,
+        meta: ProjectMeta,
+        root: Path,
+        kind: str,
+        comment: str,
+        job: BackupJob,
+        copy: Path | None,
     ) -> Backup:
-        """A backup of the open project's file, taken as one consistent state while it stays
-        open."""
+        """A backup of the open project: of ``copy`` (see :meth:`_copy_open`, deleted
+        afterwards), else of its file, taken as one consistent state while it stays open."""
+        if copy is not None:
+            try:
+                return self._write(meta, root, copy, kind, comment, job)
+            finally:
+                shutil.rmtree(copy.parent, ignore_errors=True)
         with tempfile.TemporaryDirectory(prefix="xknx-backup-") as tmp:
             copy = Path(tmp) / "project.xknx"
             snapshot(meta.working, copy, job.progress("copy"))
+            if not self._still_there(meta):
+                raise BackupError(S.FILE_REPLACED.format(name=meta.source))
             return self._write(meta, root, copy, kind, comment, job)
+
+    @staticmethod
+    def _still_there(meta: ProjectMeta) -> bool:
+        """Whether the project's file is still the one ``meta`` was read with."""
+        try:
+            now = meta.working.stat()
+        except OSError:
+            return False
+        return meta.file is not None and os.path.samestat(meta.file, now)
 
     def _write(
         self,
@@ -346,28 +423,37 @@ class BackupService:
         return bool(found) and found[0].info.state == meta.state
 
     def _on_closing(self) -> None:
-        self._closing = None
+        self._closing = self._closing_copy = None
         if self._restoring or not self._settings.on_close:
             return
         try:
-            self._closing = self.meta()
+            meta = self.meta()
+            if meta is not None and not self._project.file_in_place:
+                # Nothing reads the project any more once it is closed.
+                self._closing_copy = self._copy_open(meta)
+            self._closing = meta
+        except BackupError as e:
+            self._log.error("no backup on close", error=str(e))
+            self._failed(KIND_CLOSE, e)
         except Exception as e:
             self._log.warning("no backup on close", error=f"{type(e).__name__}: {e}")
 
     def _on_closed(self, working: Path) -> None:
-        """Copy the closed project's file (now no longer written to) and write the backup of it
-        in the background, unless its newest backup holds the same state."""
+        """Write the backup of the closed project in the background, unless its newest backup
+        holds the same state: from the copy made on closing, else from a copy of its file (now no
+        longer written to)."""
         meta, self._closing = self._closing, None
+        copy, self._closing_copy = self._closing_copy, None
         if meta is None:
             return
-        tmp = Path(tempfile.mkdtemp(prefix="xknx-backup-"))
-        copy = tmp / "project.xknx"
-        try:
-            shutil.copyfile(working, copy)
-        except OSError as e:
-            shutil.rmtree(tmp, ignore_errors=True)
-            self._log.error("no backup on close", error=str(e))
-            return
+        if copy is None:
+            copy = Path(tempfile.mkdtemp(prefix="xknx-backup-")) / "project.xknx"
+            try:
+                shutil.copyfile(working, copy)
+            except OSError as e:
+                shutil.rmtree(copy.parent, ignore_errors=True)
+                self._log.error("no backup on close", error=str(e))
+                return
         root = self.root
 
         def work(job: BackupJob) -> Backup | None:
@@ -376,7 +462,7 @@ class BackupService:
                     return None
                 return self._write(meta, root, copy, KIND_CLOSE, "", job)
             finally:
-                shutil.rmtree(tmp, ignore_errors=True)
+                shutil.rmtree(copy.parent, ignore_errors=True)
 
         self._submit(BackupJob(KIND_CLOSE), work)
 
@@ -388,7 +474,8 @@ class BackupService:
             return
         now = self._clock()
         last = self._last_interval_check
-        if last is not None and now - last < _INTERVAL_CHECK:
+        waiting = last is not None and now - last < _INTERVAL_CHECK
+        if waiting and self._copy_due != self._project.generation:
             return
         self._last_interval_check = now
         if self._pending:
@@ -396,6 +483,14 @@ class BackupService:
         meta = self.meta()
         if meta is None:
             return
+        copy_due, self._copy_due = self._copy_due, None
+        if copy_due == meta.generation:
+            try:
+                self._create(meta, KIND_INTERVAL)
+            except BackupError as e:
+                self._failed(KIND_INTERVAL, e)
+            return
+        in_place = self._project.file_in_place
         root, minutes = self.root, settings.interval_minutes
         opened = self._opened_at()
 
@@ -408,7 +503,10 @@ class BackupService:
             since = max(found[0].info.created, opened) if found else opened
             if self._now() - since < timedelta(minutes=minutes):
                 return None
-            return self._make_live(meta, root, KIND_INTERVAL, "", job)
+            if not in_place:
+                self._copy_due = meta.generation
+                return None
+            return self._make_live(meta, root, KIND_INTERVAL, "", job, None)
 
         self._submit(BackupJob(KIND_INTERVAL), work)
 
@@ -449,9 +547,9 @@ class BackupService:
             password = password or self._project.project_password
             check_project_password(restored, password)
             if not self._unchanged(self.root, meta):
-                self._make_live(
-                    meta, self.root, KIND_RESTORE, "", BackupJob(KIND_RESTORE)
-                )
+                job = BackupJob(KIND_RESTORE)
+                copy = None if self._project.file_in_place else self._copy_open(meta)
+                self._make_live(meta, self.root, KIND_RESTORE, "", job, copy)
             self._restoring = True
             try:
                 self._project.replace_with(restored, password)

@@ -184,14 +184,29 @@ msgstr "Copia de rezervă este deteriorată: {error}"
 msgid "Backup of {created}"
 msgstr "Copia de rezervă din {created}"
 
-msgid "Restore from Backup"
-msgstr "Restaurare din copia de rezervă"
+msgid "Project Not Opened"
+msgstr "Proiectul nu a fost deschis"
 
-msgid "The project {name} could not be opened: {error}"
-msgstr "Proiectul {name} nu a putut fi deschis: {error}"
+msgid "The project {name} could not be opened. The file is damaged or is not a project file."
+msgstr "Proiectul {name} nu a putut fi deschis. Fișierul este deteriorat sau nu este un fișier de proiect."
+
+msgid "The project {name} could not be opened. Its local copy is damaged."
+msgstr "Proiectul {name} nu a putut fi deschis. Copia sa locală este deteriorată."
 
 msgid "The project file {name} no longer exists."
 msgstr "Fișierul de proiect {name} nu mai există."
+
+msgid "The project {name} could not be opened. The reason is in the log."
+msgstr "Proiectul {name} nu a putut fi deschis. Motivul se află în jurnal."
+
+msgid "No backup of this file was found in the backup folder."
+msgstr "Nu s-a găsit nicio copie de rezervă a acestui fișier în folderul copiilor de rezervă."
+
+msgid "The project {name} that was open before is now closed."
+msgstr "Proiectul {name}, deschis anterior, este acum închis."
+
+msgid "The project file {name} was replaced while it was copied. Try again."
+msgstr "Fișierul de proiect {name} a fost înlocuit în timpul copierii. Încercați din nou."
 
 msgid "Its newest backup is from {created}. Restore the project from it? A file that is there now is kept under another name."
 msgstr "Cea mai nouă copie de rezervă a lui este din {created}. Restaurați proiectul din ea? Un fișier aflat acum acolo se păstrează sub alt nume."
