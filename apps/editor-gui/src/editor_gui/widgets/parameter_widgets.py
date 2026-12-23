@@ -1127,10 +1127,9 @@ def _render_int_param(
         new_text = str(number + steps * (increment or 1))
     elif not edited:
         return
-    try:
-        clamped = int(new_text)
-    except ValueError:
-        clamped = min_value if min_value is not None else 0
+    clamped = _whole_number(new_text)
+    if clamped is None:
+        return  # empty, or no whole number: the old value stays
     if min_value is not None:
         clamped = max(min_value, clamped)
     if max_value is not None:

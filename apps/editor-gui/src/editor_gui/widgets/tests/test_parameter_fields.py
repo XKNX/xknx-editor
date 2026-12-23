@@ -132,6 +132,10 @@ def test_a_typed_value_is_stored_once(
 @pytest.mark.parametrize(
     ("widget", "value", "text"),
     [
+        (_NUMBER, "10", ""),
+        (_NUMBER, "10", "-"),
+        (_NUMBER, "10", "1.5"),
+        (NumberWidget(5, 255), "10", ""),
         (_FLOAT, "1", ""),
         (_FLOAT, "1", "abc"),
         (_HHMMSS, "3600", ""),
@@ -147,10 +151,11 @@ def test_a_typed_value_is_stored_once(
         (_DAY, "2026-12-24", "29. February"),
     ],
 )
+@pytest.mark.parametrize("differs", [False, True])
 def test_a_text_that_is_no_value_is_not_stored(
-    fields: Fields, widget: Any, value: str, text: str
+    fields: Fields, widget: Any, value: str, text: str, differs: bool
 ) -> None:
-    fields.show(widget, value)
+    fields.show(widget, value, differs=differs)
     fields.enter(text)
     assert fields.stored == []
 
@@ -203,15 +208,6 @@ def test_a_click_elsewhere_stores_the_typed_value(fields: Fields) -> None:
     fields.type("42")
     fields.click("##p1")
     assert fields.stored == ["42"]
-
-
-@pytest.mark.parametrize("text", ["", "-", "1.5"])
-def test_a_text_that_is_no_whole_number_is_the_smallest(
-    fields: Fields, text: str
-) -> None:
-    fields.show(_NUMBER, "10")
-    fields.enter(text)
-    assert fields.stored == ["-10"]
 
 
 # --- Arrows beside a number ------------------------------------------------
