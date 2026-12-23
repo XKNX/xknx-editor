@@ -3176,6 +3176,12 @@ msgid_plural "{count} pairs"
 msgstr[0] "{count} pár"
 msgstr[1] "{count} pár"
 
+msgid "Pasted configuration"
+msgstr "Konfiguráció beillesztve"
+
+msgid "Pasted group objects"
+msgstr "Kommunikációs objektumok beillesztve"
+
 msgid "Linked {count} object to a group address"
 msgid_plural "Linked {count} objects to group addresses"
 msgstr[0] "{count} objektum csoportcímhez kapcsolva"

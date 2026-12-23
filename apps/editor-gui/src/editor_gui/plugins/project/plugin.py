@@ -405,6 +405,7 @@ class ProjectPlugin:
             plugin_capabilities=api.project.plugin_capabilities,
             on_navigate_ga=self._navigate_to_group_address,
             on_paste_links=self._paste_com_object_links,
+            paste_whole=self._paste_whole,
             ga_menu=self._group_object_ga_menu,
             buttons=ButtonActions(
                 on_click=self._handle_button,
@@ -858,20 +859,23 @@ class ProjectPlugin:
     def _on_paste_config(
         self, node_id: int, include_params: bool, include_links: bool
     ) -> None:
+        """Paste the copied configuration to the devices :meth:`_paste_config_targets` names, as
+        one undo step; one that refuses it is told and the others get it."""
         clip = self._device_config_clipboard
         if clip is None:
             return
-        for nid in self._paste_config_targets(node_id):
-            try:
-                self._api.project.paste_device_config(
-                    nid,
-                    clip,
-                    include_params=include_params,
-                    include_links=include_links,
-                )
-            except ValueError as exc:
-                # Parameters that take a link from a device being programmed.
-                self._api.tell_refused(str(exc))
+        with self._api.project.one_undo_step(S.HISTORY_EV_PASTED_CONFIG):
+            for nid in self._paste_config_targets(node_id):
+                try:
+                    self._api.project.paste_device_config(
+                        nid,
+                        clip,
+                        include_params=include_params,
+                        include_links=include_links,
+                    )
+                except ValueError as exc:
+                    # Parameters that take a link from a device being programmed.
+                    self._api.tell_refused(str(exc))
 
     def _on_duplicate_config(
         self, node_id: int, include_params: bool, include_links: bool
@@ -1976,6 +1980,13 @@ class ProjectPlugin:
         # The first group address a com-object links to becomes its sending address (the
         # project's rule for every link).
         self._api.project.link_com_object_to_ga(com_object_db_id, group_address_id)
+
+    def _paste_whole(self, paste: Callable[[], None]) -> None:
+        """Run ``paste``, which pastes copied group objects, as one undo step."""
+        with self._api.project.one_undo_step(
+            S.HISTORY_EV_PASTED_GROUP_OBJECTS, structural=False
+        ):
+            paste()
 
     def _paste_com_object_links(
         self, target_db_id: int, links: list[tuple[int, bool]], replace: bool

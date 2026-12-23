@@ -3149,6 +3149,12 @@ msgid_plural "{count} pairs"
 msgstr[0] "{count} par"
 msgstr[1] "{count} par"
 
+msgid "Pasted configuration"
+msgstr "Limte inn konfigurasjon"
+
+msgid "Pasted group objects"
+msgstr "Limte inn gruppeobjekter"
+
 msgid "Linked {count} object to a group address"
 msgid_plural "Linked {count} objects to group addresses"
 msgstr[0] "Koblet {count} objekt til en gruppeadresse"

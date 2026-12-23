@@ -3173,6 +3173,12 @@ msgstr[0] "{count} pár"
 msgstr[1] "{count} páry"
 msgstr[2] "{count} párů"
 
+msgid "Pasted configuration"
+msgstr "Konfigurace vložena"
+
+msgid "Pasted group objects"
+msgstr "Skupinové objekty vloženy"
+
 msgid "Linked {count} object to a group address"
 msgid_plural "Linked {count} objects to group addresses"
 msgstr[0] "{count} objekt propojen se skupinovou adresou"

@@ -3224,6 +3224,12 @@ msgstr[1] "{count} para"
 msgstr[2] "{count} pari"
 msgstr[3] "{count} parov"
 
+msgid "Pasted configuration"
+msgstr "Konfiguracija prilepljena"
+
+msgid "Pasted group objects"
+msgstr "Komunikacijski objekti prilepljeni"
+
 msgid "Linked {count} object to a group address"
 msgid_plural "Linked {count} objects to group addresses"
 msgstr[0] "{count} objekt povezan s skupinskim naslovom"

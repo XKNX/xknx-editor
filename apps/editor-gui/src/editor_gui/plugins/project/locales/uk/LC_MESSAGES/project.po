@@ -3173,6 +3173,12 @@ msgstr[0] "{count} пара"
 msgstr[1] "{count} пари"
 msgstr[2] "{count} пар"
 
+msgid "Pasted configuration"
+msgstr "Конфігурацію вставлено"
+
+msgid "Pasted group objects"
+msgstr "Групові об'єкти вставлено"
+
 msgid "Linked {count} object to a group address"
 msgid_plural "Linked {count} objects to group addresses"
 msgstr[0] "Зв'язано {count} об'єкт із груповою адресою"

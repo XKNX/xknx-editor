@@ -3123,6 +3123,12 @@ msgid "{count} pair"
 msgid_plural "{count} pairs"
 msgstr[0] "{count} ペア"
 
+msgid "Pasted configuration"
+msgstr "構成を貼り付けました"
+
+msgid "Pasted group objects"
+msgstr "グループ・オブジェクトを貼り付けました"
+
 msgid "Linked {count} object to a group address"
 msgid_plural "Linked {count} objects to group addresses"
 msgstr[0] "{count} 個のオブジェクトをグループ・アドレスにリンクしました"

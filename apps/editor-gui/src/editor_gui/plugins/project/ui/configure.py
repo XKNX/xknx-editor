@@ -355,6 +355,7 @@ class ConfigurePanel:
         on_navigate_ga: Callable[[int], None] | None = None,
         on_paste_links: Callable[[int, list[tuple[int, bool]], bool], None]
         | None = None,
+        paste_whole: Callable[[Callable[[], None]], None] = lambda paste: paste(),
         ga_menu: Callable[[int, ComObject], None] | None = None,
         buttons: ButtonActions | None = None,
         get_help: Callable[[Device, str], str | None] | None = None,
@@ -485,6 +486,7 @@ class ConfigurePanel:
             get_ga_range_tree=get_ga_range_tree,
             on_navigate_ga=on_navigate_ga,
             on_paste_links=on_paste_links,
+            paste_whole=paste_whole,
             get_session=get_session,
             tell=warn or notify,
             on_set_dpt=set_dpt,

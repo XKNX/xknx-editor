@@ -3122,6 +3122,12 @@ msgid "{count} pair"
 msgid_plural "{count} pairs"
 msgstr[0] "{count} 对"
 
+msgid "Pasted configuration"
+msgstr "已粘贴配置"
+
+msgid "Pasted group objects"
+msgstr "已粘贴组对象"
+
 msgid "Linked {count} object to a group address"
 msgid_plural "Linked {count} objects to group addresses"
 msgstr[0] "已将 {count} 个对象链接到组地址"

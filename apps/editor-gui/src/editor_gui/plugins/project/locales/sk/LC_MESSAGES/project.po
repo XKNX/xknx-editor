@@ -3200,6 +3200,12 @@ msgstr[0] "{count} pár"
 msgstr[1] "{count} páry"
 msgstr[2] "{count} párov"
 
+msgid "Pasted configuration"
+msgstr "Konfigurácia prilepená"
+
+msgid "Pasted group objects"
+msgstr "Skupinové objekty prilepené"
+
 msgid "Linked {count} object to a group address"
 msgid_plural "Linked {count} objects to group addresses"
 msgstr[0] "{count} objekt prepojený so skupinovou adresou"
