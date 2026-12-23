@@ -5781,6 +5781,9 @@ msgstr "Die Projektdatei {path} ist schreibgeschützt, Änderungen können desha
 msgid "The reset was sent, but the device did not confirm it. Some devices ignore this command, others restart without confirming it, so check the device."
 msgstr "Der Reset wurde gesendet, aber das Gerät hat ihn nicht bestätigt. Manche Geräte ignorieren diesen Befehl, andere starten neu, ohne ihn zu bestätigen. Prüfen Sie deshalb das Gerät."
 
+msgid "The restart was sent, but the device did not confirm it. Some devices ignore this command, others restart without confirming it, so check the device. If it did not restart, use “{button}”."
+msgstr "Der Neustart wurde gesendet, aber das Gerät hat ihn nicht bestätigt. Manche Geräte ignorieren diesen Befehl, andere starten neu, ohne ihn zu bestätigen. Prüfen Sie deshalb das Gerät. Wenn das Gerät nicht neu gestartet ist, verwenden Sie „{button}“."
+
 msgid "The device refused the reset (error code {code})."
 msgstr "Das Gerät hat den Reset abgelehnt (Fehlercode {code})."
 

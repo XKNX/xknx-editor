@@ -5676,6 +5676,9 @@ msgstr "Verkefnisskráin {path} er ritvarin og því er ekki hægt að vista bre
 msgid "The reset was sent, but the device did not confirm it. Some devices ignore this command, others restart without confirming it, so check the device."
 msgstr "Endurstillingin var send en tækið staðfesti hana ekki. Sum tæki hunsa þessa skipun, önnur endurræsa sig án þess að staðfesta hana. Athugaðu því tækið."
 
+msgid "The restart was sent, but the device did not confirm it. Some devices ignore this command, others restart without confirming it, so check the device. If it did not restart, use “{button}”."
+msgstr "Endurræsingin var send en tækið staðfesti hana ekki. Sum tæki hunsa þessa skipun, önnur endurræsa sig án þess að staðfesta hana. Athugaðu því tækið. Ef tækið endurræsti sig ekki skaltu nota „{button}“."
+
 msgid "The device refused the reset (error code {code})."
 msgstr "Tækið hafnaði endurstillingunni (villukóði {code})."
 

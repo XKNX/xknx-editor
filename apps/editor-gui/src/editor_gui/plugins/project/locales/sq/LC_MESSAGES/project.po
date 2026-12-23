@@ -5653,6 +5653,9 @@ msgstr "Skedari i projektit {path} është i mbrojtur nga shkrimi, prandaj ndrys
 msgid "The reset was sent, but the device did not confirm it. Some devices ignore this command, others restart without confirming it, so check the device."
 msgstr "Rivendosja u dërgua, por pajisja nuk e konfirmoi. Disa pajisje e shpërfillin këtë komandë, të tjera rinisen pa e konfirmuar, prandaj kontrolloni pajisjen."
 
+msgid "The restart was sent, but the device did not confirm it. Some devices ignore this command, others restart without confirming it, so check the device. If it did not restart, use “{button}”."
+msgstr "Rinisja u dërgua, por pajisja nuk e konfirmoi. Disa pajisje e shpërfillin këtë komandë, të tjera rinisen pa e konfirmuar, prandaj kontrolloni pajisjen. Nëse pajisja nuk u rinis, përdorni “{button}”."
+
 msgid "The device refused the reset (error code {code})."
 msgstr "Pajisja e refuzoi rivendosjen (kodi i gabimit {code})."
 

@@ -5589,6 +5589,9 @@ msgstr "项目文件 {path} 受写保护，因此无法保存更改。要编辑�
 msgid "The reset was sent, but the device did not confirm it. Some devices ignore this command, others restart without confirming it, so check the device."
 msgstr "复位已发送，但设备未确认。有些设备会忽略此命令，另一些设备会在不确认的情况下重启，因此请检查设备。"
 
+msgid "The restart was sent, but the device did not confirm it. Some devices ignore this command, others restart without confirming it, so check the device. If it did not restart, use “{button}”."
+msgstr "重启已发送，但设备未确认。有些设备会忽略此命令，另一些设备会在不确认的情况下重启，因此请检查设备。如果设备没有重启，请使用“{button}”。"
+
 msgid "The device refused the reset (error code {code})."
 msgstr "设备拒绝了复位（错误代码 {code}）。"
 

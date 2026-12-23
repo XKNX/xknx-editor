@@ -5,6 +5,9 @@ from editor_gui.plugins.project.program_queue import OperationState, QueueItem
 from editor_gui.plugins.project.strings import S
 from xknxeditor.download.scope import DownloadScope
 
+# The erase code of a Master Reset that only restarts the device and erases nothing.
+CONFIRMED_RESTART = 1
+
 
 def scope_label(scope: DownloadScope | None) -> str:
     """The scope as the operations list shows it, e.g. "Parameters"."""
@@ -42,7 +45,7 @@ def reset_presets() -> list[tuple[str, int]]:
         (S.RESET_AP, 4),
         (S.RESET_PARAM, 5),
         (S.RESET_LINKS, 6),
-        (S.RESET_CONFIRMED_RESTART, 1),
+        (S.RESET_CONFIRMED_RESTART, CONFIRMED_RESTART),
     ]
 
 
