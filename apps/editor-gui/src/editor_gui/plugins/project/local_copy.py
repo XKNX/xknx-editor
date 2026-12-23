@@ -26,7 +26,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Literal
 
-from editor_gui.plugins.backups.store import check_project_file
+from editor_gui.plugins.backups.store import check_project_file, snapshot
 from xknxeditor.proj.models import DeviceExportInputSnapshot, DeviceSnapshot
 
 # The tables with what the editor derived from the project. It is written when a project is only
@@ -34,6 +34,8 @@ from xknxeditor.proj.models import DeviceExportInputSnapshot, DeviceSnapshot
 _DERIVED = frozenset(
     {DeviceSnapshot.__tablename__, DeviceExportInputSnapshot.__tablename__}
 )
+
+_CHUNK = 1 << 20
 
 # The version to go on with when both changed.
 Choice = Literal["local", "network"]
@@ -127,6 +129,51 @@ def copy_atomic(
     finally:
         tmp.unlink(missing_ok=True)
     Path(f"{dst}-journal").unlink(missing_ok=True)
+
+
+def copy_to_read(
+    source: Path, dest: Path, *, network: bool, check: Callable[[], None]
+) -> None:
+    """Copy the project file ``source`` to ``dest`` to read it there: opening a project can update
+    its file. ``source`` stays as it is, also when it is write-protected, and the copy is one
+    consistent state when another editor has the project open. ``network``: it is on a network
+    drive, where SQLite may hang. ``check`` is called again and again and may raise to stop."""
+    if not source.is_file() or source.stat().st_size == 0:
+        raise FileNotFoundError(f"{source} is missing or empty, not a project")
+    if not network and _sqlite_reads(source):
+        snapshot(source, dest, lambda _done, _total: check())
+        return
+    # With the journal a crash left beside the file itself (``source`` may be a link to it):
+    # opening the copy restores the project from it.
+    source = source.resolve()
+    for suffix in ("", "-journal"):
+        try:
+            with (
+                Path(f"{source}{suffix}").open("rb") as file,
+                Path(f"{dest}{suffix}").open("wb") as copy,
+            ):
+                while chunk := file.read(_CHUNK):
+                    check()
+                    copy.write(chunk)
+        except FileNotFoundError:
+            if not suffix:
+                raise
+
+
+def _sqlite_reads(path: Path) -> bool:
+    """Whether SQLite can read the file without write access, which it cannot after a crash while
+    it was writing. Raises ``sqlite3.Error`` when the file is damaged, or locked by another
+    program for several seconds."""
+    try:
+        with closing(
+            sqlite3.connect(f"{path.resolve().as_uri()}?mode=ro", uri=True)
+        ) as db:
+            db.execute("SELECT count(*) FROM sqlite_master").fetchone()
+    except sqlite3.OperationalError as e:
+        if e.sqlite_errorcode & 0xFF == sqlite3.SQLITE_BUSY:
+            raise
+        return False
+    return True
 
 
 def _modified(path: Path) -> datetime.datetime | None:
