@@ -95,7 +95,6 @@ def test_store_export_uses_snapshot_during_live_edit(
         ),
         _catalog_service=SimpleNamespace(io_lock=threading.RLock()),
         _projectstore_format=store_format,
-        _projectstore_session=1,
         _myknx_thread=None,
         _log=Mock(),
     )
@@ -131,6 +130,7 @@ def test_store_export_uses_snapshot_during_live_edit(
             app,
             tmp_path / "store",
             "8084aff1-f6d2-4368-b7f8-186ae9dadcaa",
+            1,
             create_copy=False,
         )
         assert ready.wait(timeout=10)
@@ -175,7 +175,6 @@ def _native_app(tmp_path, monkeypatch):
         _project_service=project,
         _catalog_service=SimpleNamespace(io_lock=project._io_lock),
         _projectstore_format=StoreFormat.ETS6,
-        _projectstore_session=project.download_generation,
         _myknx_thread=None,
         _export_remove_unused=False,
         _export_schema="23",
@@ -195,6 +194,7 @@ def _start_export(app, mode, tmp_path):
             app,
             tmp_path / "store",
             "8084aff1-f6d2-4368-b7f8-186ae9dadcaa",
+            app._project_service.download_generation,
             create_copy=False,
         )
     elif mode == "archive":
@@ -463,7 +463,6 @@ def test_protected_store_uses_captured_password_and_cleans_snapshot(
         ),
         _catalog_service=SimpleNamespace(io_lock=threading.RLock()),
         _projectstore_format=StoreFormat.ETS6,
-        _projectstore_session=1,
         _myknx_thread=None,
         _log=Mock(),
     )

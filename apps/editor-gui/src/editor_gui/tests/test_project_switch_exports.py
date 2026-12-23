@@ -4,6 +4,8 @@ goes on with the same project, and so does the export."""
 
 from __future__ import annotations
 
+import threading
+import time
 from collections.abc import Iterator
 from pathlib import Path
 from types import SimpleNamespace
@@ -40,7 +42,7 @@ class _ExportApp(_App):
         self._export_schema = "23"
         self._export_method = "myknx"
         self._export_preselect = False
-        self._export_pending_dest = None
+        self._export_pending = None
         self._myknx_prompt_requested = False
         self._myknx_login_thread = None
         self._myknx_username = self._myknx_password = ""
@@ -57,16 +59,41 @@ class _ExportApp(_App):
         self._ets_is5 = False
         self._ets_accept_untested = False
         self._signing_warning_acknowledged = False
-        self._signing_warning_requested = False
         self._signing_warning_pending = None
         self._projectstore_format = StoreFormat.ETS6
         self._projectstore_confirm = None
-        self._projectstore_confirm_open = False
-        self._pending_store_path = None
+        self._pending_store = None
         # The projects written, by name.
         self.exported: list[str] = []
         # Opens B right after the next click on a dialog's button, before the click has an effect.
         self.switch_on_click = False
+        # The same, but from another thread that has the project lock until B is open.
+        self.switch_while_waiting = False
+
+    def switch_in_background(self) -> None:
+        """Another thread takes the project lock and opens B while the caller goes on."""
+        locked = threading.Event()
+
+        def work() -> None:
+            with self._catalog_service.io_lock:
+                locked.set()
+                time.sleep(0.2)
+                self.switch()
+
+        threading.Thread(target=work, daemon=True).start()
+        assert locked.wait(timeout=10)
+
+    def replace_popup(self) -> None:
+        """Another dialog opens and closes the one open now, as the command palette does."""
+        imgui.new_frame()
+        imgui.begin("Window")
+        imgui.open_popup("Other")
+        if imgui.begin_popup("Other"):
+            imgui.close_current_popup()
+            imgui.end_popup()
+        imgui.end()
+        imgui.end_frame()
+        assert not _popup_open()
 
     def frames(self, count: int = 3) -> None:
         for _ in range(count):
@@ -135,6 +162,9 @@ def app(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[_ExportApp]
         if clicked is not None and made.switch_on_click:
             made.switch_on_click = False
             made.switch()
+        if clicked is not None and made.switch_while_waiting:
+            made.switch_while_waiting = False
+            made.switch_in_background()
         return clicked
 
     monkeypatch.setattr(main, "dialog_buttons", dialog_buttons)
@@ -155,6 +185,20 @@ def dialog(monkeypatch: pytest.MonkeyPatch) -> _FileDialog:
     for name in ("save_file", "select_folder", "open_file"):
         monkeypatch.setattr(file_dialogs, name, show)
     return made
+
+
+@pytest.fixture
+def dialogs(monkeypatch: pytest.MonkeyPatch) -> list[_FileDialog]:
+    """The file and folder dialogs in the order they opened; all stay open until answered."""
+    opened: list[_FileDialog] = []
+
+    def show(*_args: Any, **_options: Any) -> _FileDialog:
+        opened.append(_FileDialog())
+        return opened[-1]
+
+    for name in ("save_file", "select_folder", "open_file"):
+        monkeypatch.setattr(file_dialogs, name, show)
+    return opened
 
 
 def _popup_open() -> bool:
@@ -221,10 +265,11 @@ def test_the_sign_dialog_closes_with_its_project(
         app._project_service.close()
     else:
         app.switch()
-    app.press(S.MYKNX_SIGN_SKIP)
+    app.frames(1)
     assert not _popup_open()
-    assert app.exported == []
     assert app.told == _refused(target)
+    app.press(S.MYKNX_SIGN_SKIP)
+    assert app.exported == []
 
 
 @pytest.mark.parametrize(
@@ -290,8 +335,9 @@ def test_the_signing_key_warning_closes_with_its_project(
 ) -> None:
     _warned(app, dialog, target, monkeypatch)
     app.switch()
-    app.press(S.SIGNING_WARNING_EXPORT_ANYWAY)
+    app.frames(1)
     assert not _popup_open()
+    app.press(S.SIGNING_WARNING_EXPORT_ANYWAY)
     assert app.exported == []
     assert app.told == _refused(target)
     # Nobody has read it: the next export warns again.
@@ -562,19 +608,38 @@ _STORE_BUTTONS = pytest.mark.parametrize(
 )
 
 
-@_STORE_BUTTONS
 def test_the_question_about_the_store_folder_closes_with_its_project(
-    app: _ExportApp, dialog: _FileDialog, target: Path, tmp_path: Path, button: str
+    app: _ExportApp, dialog: _FileDialog, target: Path, tmp_path: Path
 ) -> None:
     store = _store_question(app, dialog, target, tmp_path)
     app.switch()
-    app.press(getattr(S, button))
+    app.frames(1)
     assert not _popup_open()
-    assert app.exported == []
     assert app.told == _refused(store)
-    # The next export can ask again.
-    assert app._projectstore_confirm is None
-    assert not app._projectstore_confirm_open
+    app.press(S.MYKNX_DONGLE_OVERWRITE)
+    assert app.exported == []
+
+
+@pytest.mark.parametrize("switch", [True, False])
+def test_the_question_about_the_store_folder_opens_again_after_another_dialog(
+    app: _ExportApp, dialog: _FileDialog, target: Path, tmp_path: Path, switch: bool
+) -> None:
+    store = _store_question(app, dialog, target, tmp_path)
+    app.replace_popup()
+    if switch:
+        app.switch()
+        app.frames()
+        assert app.told == _refused(store)
+        assert not _popup_open()
+        # B asks about its own folder.
+        assert app._project_service.pid is not None
+        (store / app._project_service.pid).mkdir(exist_ok=True)
+        _choose_store(app, dialog, target)
+        dialog.answer = str(store)
+    app.frames()
+    assert _popup_open()
+    assert app.press(S.MYKNX_DONGLE_OVERWRITE)
+    assert app.exported == ["B" if switch else "A"]
 
 
 @_STORE_BUTTONS
@@ -596,4 +661,202 @@ def test_the_store_export_goes_on_after_save_as(
     app._project_service.save_as(tmp_path / "copy.xknx")
     app.frames()
     assert app.press(getattr(S, button))
+    assert app.exported == ["A"]
+
+
+def test_an_open_installer_guid_dialog_belongs_to_the_export_it_was_opened_for(
+    app: _ExportApp,
+    dialogs: list[_FileDialog],
+    target: Path,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    store = _store(tmp_path, guid=False)
+    guid = tmp_path / "installer.guid"
+    guid.write_text("8084aff1")
+    app._export_method = "dongle"
+
+    def choose() -> None:
+        app._export_knxproj()
+        dialogs[-1].answer = str(target)
+        app.frames()
+        assert app.press(S.MYKNX_DONGLE_EXPORT_STORE)
+
+    choose()
+    dialogs[-1].answer = str(store)
+    app.frames()
+    guid_dialog = app._installer_guid_dialog
+    assert guid_dialog is dialogs[-1]
+    app.switch()
+    choose()
+    assert app._projectstore_dialog is dialogs[-1]
+    monkeypatch.setattr(guid_dialog, "result", lambda: [str(guid)])
+    guid_dialog.answer = str(guid)
+    app.frames()
+    assert app.exported == []
+    assert app.told == _refused(store)
+
+
+# --- two exports at once -----------------------------------------------------------------------
+
+
+@pytest.mark.parametrize("confirmed", [False, True])
+def test_an_open_group_address_dialog_belongs_to_the_export_it_was_opened_for(
+    app: _ExportApp, dialogs: list[_FileDialog], tmp_path: Path, confirmed: bool
+) -> None:
+    target = tmp_path / "ga.xml"
+    _ga_dialog(app)
+    first = dialogs[-1]
+    app.switch()
+    app._export_ga_export()
+    app.frames()
+    if confirmed:
+        assert app.press(S.BTN_EXPORT)
+        assert dialogs[-1] is not first
+        first = dialogs[-1]
+    first.answer = str(target)
+    app.frames()
+    if confirmed:
+        assert "GA B" in target.read_text(encoding="utf-8")
+    else:
+        assert not target.exists()
+        assert app.told == _refused(target)
+
+
+def test_refusing_the_export_of_one_project_does_not_refuse_that_of_the_next(
+    app: _ExportApp, dialogs: list[_FileDialog], target: Path, tmp_path: Path
+) -> None:
+    target.write_bytes(b"kept")
+    app._export_knxproj()
+    dialogs[-1].answer = str(target)
+    app.frames()
+    assert _popup_open()
+    app.switch()
+    app._export_knxproj()
+    assert app.press(S.BTN_OVERWRITE)
+    assert app.told == _refused(target)
+    dialogs[-1].answer = str(tmp_path / "b.knxproj")
+    app.frames()
+    assert app.press(S.MYKNX_SIGN_SKIP)
+    assert app.exported == ["B"]
+    assert target.read_bytes() == b"kept"
+    assert app.told == _refused(target)
+
+
+def test_the_sign_dialog_keeps_its_project_when_the_next_export_is_chosen(
+    app: _ExportApp, dialogs: list[_FileDialog], target: Path
+) -> None:
+    app._export_knxproj()
+    dialogs[-1].answer = str(target)
+    app.frames()
+    app.switch()
+    app._export_knxproj()
+    app.press(S.MYKNX_SIGN_SKIP)
+    assert app.exported == []
+    assert app.told == _refused(target)
+
+
+def test_save_as_is_not_refused_for_an_export_answered_at_the_same_time(
+    app: _ExportApp, dialogs: list[_FileDialog], target: Path, tmp_path: Path
+) -> None:
+    copy = tmp_path / "copy.xknx"
+    copy.write_bytes(b"replaced")
+    app._export_knxproj()
+    app.switch()
+    app._save_as()
+    dialogs[0].answer, dialogs[1].answer = str(target), str(copy)
+    app.frames()
+    assert app.press(S.BTN_OVERWRITE)
+    assert app._project_service.path == copy
+    assert app.told == [*_refused(target), S.SAVE_AS_OK.format(name=copy.name)]
+
+
+# --- a dialog closed by another one ------------------------------------------------------------
+
+
+def test_the_sign_dialog_opens_again_after_another_dialog(
+    app: _ExportApp, dialog: _FileDialog, target: Path
+) -> None:
+    _choose(app, dialog, target)
+    app.replace_popup()
+    app.frames()
+    assert app.press(S.MYKNX_SIGN_SKIP)
+    assert app.exported == ["A"]
+    # Nothing is left that a later project would be told about.
+    app.switch()
+    app.frames()
+    assert app.told == []
+
+
+def test_the_signing_key_warning_opens_again_after_another_dialog(
+    app: _ExportApp,
+    dialog: _FileDialog,
+    target: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _warned(app, dialog, target, monkeypatch)
+    app.replace_popup()
+    app.frames()
+    assert app.press(S.SIGNING_WARNING_EXPORT_ANYWAY)
+    assert app.exported == ["A"]
+
+
+@pytest.mark.parametrize("switch", [True, False])
+def test_the_question_whether_to_replace_a_file_opens_again_after_another_dialog(
+    app: _ExportApp, dialog: _FileDialog, target: Path, switch: bool
+) -> None:
+    target.write_bytes(b"kept")
+    _choose(app, dialog, target)
+    app.replace_popup()
+    if switch:
+        app.switch()
+    app.frames()
+    assert app.press(S.BTN_OVERWRITE)
+    assert app.told == (_refused(target) if switch else [])
+    # The next export is asked about too.
+    _choose(app, dialog, target)
+    if not switch:
+        assert app.press(S.MYKNX_SIGN_SKIP)
+        assert app.exported == ["A"]
+        return
+    assert app.press(S.BTN_OVERWRITE)
+    assert app.press(S.MYKNX_SIGN_SKIP)
+    assert app.exported == ["B"]
+
+
+# --- the project lock --------------------------------------------------------------------------
+
+
+def test_an_export_waiting_for_the_lock_does_not_write_the_project_opened_meanwhile(
+    app: _ExportApp, dialog: _FileDialog, target: Path
+) -> None:
+    _choose(app, dialog, target)
+    app.switch_while_waiting = True
+    assert app.press(S.MYKNX_SIGN_SKIP)
+    assert app.exported == []
+    assert app.told == _refused(target)
+
+
+def test_group_addresses_waiting_for_the_lock_are_not_those_of_the_project_opened_meanwhile(
+    app: _ExportApp, dialog: _FileDialog, tmp_path: Path
+) -> None:
+    target = tmp_path / "ga.xml"
+    target.write_bytes(b"kept")
+    _ga_dialog(app)
+    dialog.answer = str(target)
+    app.frames()
+    app.switch_while_waiting = True
+    assert app.press(S.BTN_OVERWRITE)
+    assert target.read_bytes() == b"kept"
+    assert app.told == _refused(target)
+
+
+def test_devices_removed_after_waiting_for_the_lock_are_not_those_of_another_project(
+    app: _ExportApp, dialog: _FileDialog, target: Path, removed: list[int]
+) -> None:
+    _exported(app, dialog, target)
+    app.frames()
+    app.switch_while_waiting = True
+    assert app.press(S.EXPORT_INCOMPAT_REMOVE(1))
+    assert removed == []
     assert app.exported == ["A"]
