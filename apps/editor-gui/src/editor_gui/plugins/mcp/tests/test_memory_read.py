@@ -7,11 +7,10 @@ from fastmcp import Client
 
 from editor_gui.memory_read import MemoryReadResult
 from editor_gui.plugins.mcp.server import build_server
-from editor_gui.plugins.project.plugin import ProjectPlugin
 from editor_gui.plugins.project.program_queue import ProgramQueue
 
 from .test_operations import _devices
-from .test_server import _FIXTURE, _build_ctx, _data
+from .test_server import _FIXTURE, _build_ctx, _build_project_plugin, _data
 
 pytestmark = pytest.mark.skipif(not _FIXTURE.exists(), reason="Product fixture absent")
 
@@ -20,7 +19,7 @@ async def test_memory_list_and_read_share_preview_without_project_edits(
     tmp_path, monkeypatch
 ):
     ctx = _build_ctx(tmp_path)
-    plugin = ProjectPlugin(ctx.api)
+    plugin = _build_project_plugin(ctx.api)
     ctx.project_plugin = plugin
     requests = []
 
@@ -32,7 +31,7 @@ async def test_memory_list_and_read_share_preview_without_project_edits(
         return future
 
     monkeypatch.setattr(ctx.api.connection, "read_memory", read)
-    plugin._program_queue = ProgramQueue(
+    plugin.operations.program_queue = ProgramQueue(
         is_busy=lambda: False, start=lambda item: item.action.start()
     )
     async with Client(build_server(ctx)) as client:

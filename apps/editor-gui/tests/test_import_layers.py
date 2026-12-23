@@ -13,11 +13,6 @@ _GUI = _SRC / "editor_gui"
 
 # Remove entries as the remaining shared text moves out of the UI.
 _EXCEPTIONS = {
-    # Operations reports the panel's localized operation and state labels.
-    (
-        "editor_gui.plugins.mcp.tools.operations",
-        "editor_gui.plugins.project.ui.program_queue",
-    ),
     # priority_text uses the group object widget's translated priority names.
     ("editor_gui.device", "editor_gui.widgets.strings"),
 }
@@ -28,6 +23,8 @@ def _editor_sources() -> Iterator[tuple[Path, str]]:
     for path in (plugins / "mcp").rglob("*.py"):
         if "tests" not in path.relative_to(plugins).parts:
             yield path, "MCP"
+    yield plugins / "project/operations_service.py", "Plugin services"
+    yield plugins / "project/operation_text.py", "Shared editor modules"
     for path in plugins.glob("*/service.py"):
         yield path, "Plugin services"
     for path in plugins.glob("*/service/**/*.py"):

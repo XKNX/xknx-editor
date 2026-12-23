@@ -182,7 +182,6 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         handler logged, each {level, message}; ``operation`` (online only) the operation's entry as
         connection_operations lists it. A handler may show or hide parameters: re-read the tree
         (its ``tree_token`` may change)."""
-        plugin = _plugin()
         wait = max(0.0, wait)
 
         def _press() -> tuple[Device, UiButton, Future[ButtonOutcome] | QueueItem]:
@@ -198,7 +197,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 )
             if button.read_only:
                 raise ToolError(f"button {button_id!r} is read-only")
-            enabled, reason = plugin.button_state(device, button)
+            operations = ctx.api.operations
+            if operations is None:
+                raise ToolError("the Operations panel is not available here")
+            enabled, reason = operations.button_state(device, button)
             if not enabled:
                 raise ToolError(reason or f"button {button_id!r} cannot be pressed now")
             if button.online is not None and not ctx.api.connection.can_reach_bus():
@@ -207,7 +209,13 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                     "gateway) or connection_scan + connection_connect_gateway / "
                     "connection_connect_usb"
                 )
-            pressed = plugin.press_button(device, button, origin=ORIGIN_MCP)
+            if button.online is not None:
+                return (
+                    device,
+                    button,
+                    operations.enqueue_button(device, button, origin=ORIGIN_MCP),
+                )
+            pressed = _plugin().press_button(device, button, origin=ORIGIN_MCP)
             if pressed is None:
                 raise ToolError(
                     "another button's handler is running; retry once it has ended"

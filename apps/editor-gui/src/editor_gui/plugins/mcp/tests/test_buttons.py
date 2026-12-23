@@ -21,7 +21,7 @@ from xknxeditor.prod.application import parse_application_xml
 from xknxeditor.prod.parser_v2.ui import UiButton
 from xknxeditor.prod.script import ScriptError
 
-from .test_server import _build_ctx, _data
+from .test_server import _build_ctx, _build_project_plugin, _data
 
 APP = "M-00FA_A-0001-01-0000"
 RUN = f"{APP}_B-1"
@@ -57,7 +57,7 @@ def _offline_handlers_end_in_start(monkeypatch: pytest.MonkeyPatch) -> None:
 
 def _setup(tmp_path: Path) -> tuple[Any, ProjectPlugin, int]:
     ctx = _build_ctx(tmp_path)
-    plugin = ProjectPlugin(ctx.api)
+    plugin = _build_project_plugin(ctx.api)
     ctx.project_plugin = plugin
     project = ctx.api.project
     project.new(tmp_path / "p.xknx")
@@ -68,7 +68,7 @@ def _setup(tmp_path: Path) -> tuple[Any, ProjectPlugin, int]:
 
 
 def _queue(plugin: ProjectPlugin, start: Callable[[QueueItem], Future[Any]]) -> None:
-    plugin._program_queue = ProgramQueue(is_busy=lambda: False, start=start)  # pyright: ignore[reportPrivateUsage]
+    plugin.operations.program_queue = ProgramQueue(is_busy=lambda: False, start=start)  # pyright: ignore[reportPrivateUsage]
 
 
 async def _refused(client: Client, match: str, **args: Any) -> None:
@@ -164,6 +164,7 @@ async def test_an_online_button_runs_in_the_operations_queue(
         done.set_result(None)
         return done
 
+    ctx.project_plugin = None
     _queue(plugin, start)
     async with Client(build_server(ctx)) as client:
         result = await _data(

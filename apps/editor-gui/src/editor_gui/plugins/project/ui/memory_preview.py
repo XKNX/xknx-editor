@@ -234,7 +234,7 @@ class MemoryPreviewWindow:
                 S.MEMORY_SHOW_DEVICE, self._show_device_memory
             )
         if self._read_item is not None:
-            from editor_gui.plugins.project.ui.program_queue import state_text
+            from editor_gui.plugins.project.operation_text import state_text
 
             imgui.text_disabled(state_text(self._read_item))
 

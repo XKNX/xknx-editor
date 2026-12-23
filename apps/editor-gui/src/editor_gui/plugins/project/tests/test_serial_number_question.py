@@ -12,7 +12,7 @@ from typing import Any
 
 from imgui_bundle import imgui
 
-from editor_gui.plugins.project.plugin import ProjectPlugin
+from editor_gui.plugins.project.operations_service import OperationsService
 from editor_gui.plugins.project.program_queue import (
     DownloadTarget,
     OperationState,
@@ -75,7 +75,7 @@ async def test_the_question_waits_for_the_answer() -> None:
     )
     item = _item()
     ask = asyncio.ensure_future(
-        ProjectPlugin._confirm_serial_number(plugin, item, _FOUND, _STORED)  # pyright: ignore[reportArgumentType, reportPrivateUsage]
+        OperationsService._confirm_serial_number(plugin, item, _FOUND, _STORED)  # pyright: ignore[reportArgumentType, reportPrivateUsage]
     )
     for _ in range(10):
         await asyncio.sleep(0)
@@ -97,7 +97,7 @@ def test_a_taken_over_serial_number_is_recorded_and_the_download_queued_again() 
     device = SimpleNamespace(node_id=7, app=None, individual_address="1.0.58")
     recorded: list[tuple[object, bytes | None]] = []
     queued: list[QueueItem] = []
-    plugin: Any = ProjectPlugin.__new__(ProjectPlugin)
+    plugin: Any = OperationsService.__new__(OperationsService)
     plugin._api = SimpleNamespace(
         project=SimpleNamespace(
             download_generation=1,
@@ -110,10 +110,10 @@ def test_a_taken_over_serial_number_is_recorded_and_the_download_queued_again() 
         )
     )
     plugin._api.project.download_generation = 1
-    plugin._set_serial_number = lambda d, serial, *, taken_over: recorded.append(
+    plugin.set_serial_number = lambda d, serial, *, taken_over: recorded.append(
         (d, serial)
     )
-    plugin._program_queue = SimpleNamespace(enqueue=queued.append)
+    plugin.program_queue = SimpleNamespace(enqueue=queued.append)
     plugin._program_again_with(_item(serial_number=_STORED, origin="MCP"), _FOUND)
     assert recorded == [(device, _FOUND)]
     (again,) = queued
@@ -176,14 +176,14 @@ def test_takeover_cannot_restart_a_download_in_a_reopened_project(
     )
 
     _, project, _ = _project_with_device(tmp_path)
-    plugin: Any = ProjectPlugin.__new__(ProjectPlugin)
+    plugin: Any = OperationsService.__new__(OperationsService)
     plugin._api = SimpleNamespace(project=project)
     queue = ProgramQueue(
         is_busy=lambda: False,
         start=lambda _: Future(),
         generation=lambda: project.download_generation,
     )
-    plugin._program_queue = queue
+    plugin.program_queue = queue
     device = project.devices[0]
     item = QueueItem(
         device.node_id, device.individual_address, device.name, DownloadScope.FULL

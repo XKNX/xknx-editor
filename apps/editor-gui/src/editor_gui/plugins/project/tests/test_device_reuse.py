@@ -353,6 +353,7 @@ def test_history_step_that_leaves_devices_alone_does_not_check_them(
 
 def test_device_name_reaches_the_group_addresses_panel(tmp_path: Path) -> None:
     from editor_gui.plugins.mcp.tests.test_server import _build_ctx
+    from editor_gui.plugins.project.operations_service import OperationsService
     from editor_gui.plugins.project.plugin import ProjectPlugin
 
     proj, (a, _b) = _project(tmp_path)
@@ -362,6 +363,7 @@ def test_device_name_reaches_the_group_addresses_panel(tmp_path: Path) -> None:
         assert ga is not None
         assert proj.link_com_object_to_ga(com_object, ga)
         api = replace(_build_ctx(tmp_path).api, project=proj)
+        api.operations = OperationsService(api)
         panel = ProjectPlugin(api)._group_addresses_panel
 
         def shown() -> tuple[str, str]:

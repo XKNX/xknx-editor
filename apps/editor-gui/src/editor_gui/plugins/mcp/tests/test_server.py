@@ -74,6 +74,18 @@ class _StubConnectionPlugin:
     usb_devices: tuple[Any, ...] = ()
 
 
+if TYPE_CHECKING:
+    from editor_gui.plugins.project.plugin import ProjectPlugin
+
+
+def _build_project_plugin(api: PluginAPI) -> ProjectPlugin:
+    from editor_gui.plugins.project.operations_service import OperationsService
+    from editor_gui.plugins.project.plugin import ProjectPlugin
+
+    api.operations = OperationsService(api)
+    return ProjectPlugin(api)
+
+
 def _build_ctx(tmp_path: Path) -> McpContext:
     log = LogService()
     catalog = CatalogService(tmp_path / "catalog.xknxcatalog")
