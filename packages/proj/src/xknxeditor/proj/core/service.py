@@ -29,7 +29,7 @@ from typing import Any, NamedTuple, cast
 from uuid import uuid4
 from xml.etree import ElementTree as ET
 
-from sqlalchemy import String, func, inspect, or_, text
+from sqlalchemy import String, func, inspect, or_, select, text
 from sqlalchemy.dialects.sqlite import insert as sqlite_insert
 from sqlalchemy.engine import Engine
 from sqlalchemy.orm import (
@@ -180,7 +180,8 @@ from xknxeditor.proj.core.events import (
     stored_completion_status,
 )
 from xknxeditor.proj.core.fdsk import Fdsk, InvalidFdskError, parse_fdsk
-from xknxeditor.proj.core.function_detect import classify_function
+from xknxeditor.proj.core.function_detect import LinkedObject, detect_loads
+from xknxeditor.proj.core.function_roles import FUNCTION_POINTS
 from xknxeditor.proj.core.ga_export import (
     GaExport,
     GaRange,
@@ -263,7 +264,12 @@ from xknxeditor.proj.core.project_secrets import (
     recrypt,
 )
 from xknxeditor.proj.core.skeleton import seed_new_project
-from xknxeditor.proj.core.space_rules import SpaceRuleError, check_child, holds_devices
+from xknxeditor.proj.core.space_rules import (
+    CABINET,
+    SpaceRuleError,
+    check_child,
+    holds_devices,
+)
 from xknxeditor.proj.db import (
     ProjectWriteError,
     WriteProblem,
@@ -299,10 +305,6 @@ from xknxeditor.proj.models import (
 )
 from xknxeditor.proj.models import Event as EventModel
 
-# A group address linked across at least this many devices is treated as a central/shared function
-# (time, date, day/night, weather) rather than part of a single load, and is excluded from function
-# suggestions. Real loads are linked by only a handful of devices (actuator + a sensor or two).
-_CENTRAL_GA_MIN_DEVICES = 4
 # The key of free access (no access protection).
 _FREE_ACCESS_KEY = 0xFFFFFFFF
 # The network latency tolerance (ms) of an installation without one of its own.
@@ -496,22 +498,44 @@ class FunctionInfo:
 
 
 @dataclass(frozen=True)
+class GroupObjectFacts:
+    """What the application says about a group object. The project stores it for the linked objects
+    of an imported device only, not for the others nor for a device added in the editor."""
+
+    channel_id: str | None
+    datapoint_type: str | None
+    communication: bool
+    write: bool
+    transmit: bool
+
+
+@dataclass(frozen=True)
+class CandidateRoom:
+    id: int
+    name: str
+
+
+@dataclass(frozen=True)
 class FunctionCandidate:
-    """A suggested building function inferred from how a device channel's group addresses are wired.
+    """A light or blind found in the links of an actuator channel, to be made a building function.
 
     Produced by :meth:`ProjectService.function_candidates` and consumed by
-    :meth:`ProjectService.accept_function_candidate`. ``space_id`` is the room the device is placed
-    in; candidates are only produced for placed devices, so a function can always be created."""
+    :meth:`ProjectService.accept_function_candidate`; name, type and room can be changed in
+    between (``dataclasses.replace``). ``space_id`` is None when the room is not clear: ``rooms``
+    are those it could be in, none when nothing tells."""
 
     device_id: int
-    channel_id: str | None
+    channel_id: str
     name: str
     function_type: str
-    space_id: int
+    space_id: int | None
     space_name: str
+    rooms: tuple[CandidateRoom, ...]
     device_name: str
     group_address_ids: list[int]
     group_address_texts: list[str]
+    # The role of each group address in a function of this type.
+    roles: list[str]
 
 
 @dataclass(frozen=True)
@@ -784,6 +808,33 @@ class DeviceLinkInfo:
     transmit: bool | None
     update: bool | None
     com_object_id: int = 0
+
+
+def _linked_object(
+    row: ComObject,
+    links: tuple[tuple[int, str | None, bool], ...],
+    facts: Mapping[int, GroupObjectFacts],
+) -> LinkedObject:
+    """``row`` with its links; what the project leaves to the application from ``facts``."""
+    known = facts.get(row.id)
+
+    def flag(stored: bool | None, name: str) -> bool | None:
+        if stored is not None or known is None:
+            return stored
+        return bool(getattr(known, name))
+
+    number = re.search(r"O-([\d-]*\d)", row.ref_id)
+    return LinkedObject(
+        device_id=row.device_id,
+        channel_id=row.channel_id or (known.channel_id if known else None),
+        order=(*map(int, number.group(1).split("-")),) if number else (),
+        datapoint_type=row.datapoint_type_override
+        or (known.datapoint_type if known else None),
+        communication=flag(row.communication_flag, "communication"),
+        write=flag(row.write_flag, "write"),
+        transmit=flag(row.transmit_flag, "transmit"),
+        links=links,
+    )
 
 
 def _forced_by(group_range: GroupRange | None) -> ForcedSecurity | None:
@@ -3039,126 +3090,148 @@ class ProjectService:
         )
 
     def function_candidates(
-        self, project_id: str, installation: int
+        self,
+        project_id: str,
+        installation: int,
+        facts: Mapping[int, GroupObjectFacts] | None = None,
+        not_rail_mounted: Collection[int] = (),
     ) -> list[FunctionCandidate]:
-        """Suggest building functions inferred from device-channel group-address wiring.
+        """The lights and blinds the actuator channels control, as building functions to create
+        (see :mod:`.function_detect` for what counts as one). ``facts`` are those of the
+        application by group object id, for what the project does not store;
+        ``not_rail_mounted`` the devices known not to be made for a DIN rail.
 
-        Each actuator output channel of a device placed in a room becomes a candidate when its
-        linked group addresses match a known shape (switchable/dimmable light or blind). To keep the
-        suggestions clean on real projects:
+        The room is that of the devices that send the commands, a push button mostly. An actuator
+        that is not made for a DIN rail counts with its own room as well, a device in a cabinet
+        never. With several rooms, or none, the room is left open.
 
-        - Channel-independent objects are ignored. A load lives on a named channel; the
-          channel-independent block holds device-wide and central objects (time, day/night, …),
-          and sensors dump many unrelated functions there.
-        - Central/shared group addresses (linked across many devices, e.g. time/date/day-night/
-          weather) are dropped before classifying and naming, so they neither pollute a load's
-          address set nor end up as its name.
-        - The name comes from the channel's sending object.
-
-        Channels whose remaining group addresses already belong to a function, and devices not
-        placed in a room, are skipped; identical group-address sets are suggested only once."""
+        Loads with a group address that is in a function already are left out."""
         state = self._state(project_id)
         inst = self._installation(state, installation)
         style = self._style(state)
+        session = state.session
 
         assigned = {
             gid
-            for (gid,) in state.session.query(FunctionGroupAddress.group_address_id)
+            for (gid,) in session.query(FunctionGroupAddress.group_address_id)
             .join(Function, FunctionGroupAddress.function_id == Function.id)
             .join(Space, Function.space_id == Space.id)
             .filter(Space.installation_id == inst.id)
             .all()
         }
-
-        rows = (
-            state.session.query(ComObjectLink, ComObject, GroupAddress)
-            .join(ComObject, ComObjectLink.com_object_id == ComObject.id)
-            .join(GroupAddress, ComObjectLink.group_address_id == GroupAddress.id)
-            .join(Device, ComObject.device_id == Device.id)
+        in_installation = (
+            select(Device.id)
             .join(Segment, Device.segment_id == Segment.id)
             .join(Line, Segment.line_id == Line.id)
             .join(Area, Line.area_id == Area.id)
-            .filter(Area.installation_id == inst.id, Device.space_id.isnot(None))
-            .all()
+            .where(Area.installation_id == inst.id)
         )
+        addresses: dict[int, GroupAddress] = {}
+        links: dict[int, list[tuple[int, str | None, bool]]] = {}
+        for link, ga in (
+            session.query(ComObjectLink, GroupAddress)
+            .join(GroupAddress, ComObjectLink.group_address_id == GroupAddress.id)
+            .order_by(ComObjectLink.id)
+        ):
+            addresses[ga.id] = ga
+            links.setdefault(link.com_object_id, []).append(
+                (ga.id, ga.datapoint_type, link.is_sending)
+            )
+        objects = [
+            _linked_object(row, tuple(links.get(row.id, ())), facts or {})
+            for row in session.query(ComObject)
+            .filter(ComObject.device_id.in_(in_installation))
+            .order_by(ComObject.id)
+        ]
+        # The devices sending on each group address, with the channel they do it from.
+        senders: dict[int, set[tuple[int, str | None]]] = {}
+        for obj in objects:
+            if obj.sends and (ga_id := obj.sending_address) is not None:
+                senders.setdefault(ga_id, set()).add((obj.device_id, obj.channel_id))
+        devices = {
+            device.id: device
+            for device in session.query(Device).options(selectinload(Device.space))
+        }
 
-        # A GA linked across many devices is a central/shared function (time, date, day/night,
-        # weather), not part of a single load; drop it from every candidate.
-        devices_per_ga: dict[int, set[int]] = {}
-        for _link, com_object, ga in rows:
-            devices_per_ga.setdefault(ga.id, set()).add(com_object.device_id)
-
-        # Group the wired GAs by actuator channel, preserving first-seen order per GA, and remember
-        # which GAs the channel sends on (for naming). Channel-independent objects are skipped.
-        groups: dict[tuple[int, str], dict[int, GroupAddress]] = {}
-        sending: dict[tuple[int, str], set[int]] = {}
-        for link, com_object, ga in rows:
-            if com_object.channel_id is None:
-                continue
-            key = (com_object.device_id, com_object.channel_id)
-            groups.setdefault(key, {})[ga.id] = ga
-            if link.is_sending:
-                sending.setdefault(key, set()).add(ga.id)
+        def room_of(device_id: int) -> CandidateRoom | None:
+            space = devices[device_id].space
+            if space is None or space.space_type == CABINET:
+                return None
+            return CandidateRoom(space.id, space.name)
 
         candidates: list[FunctionCandidate] = []
-        seen_sets: set[frozenset[int]] = set()
-        for (device_id, channel_id), gas in groups.items():
-            members = [
-                ga
-                for gid, ga in gas.items()
-                if len(devices_per_ga.get(gid, ())) < _CENTRAL_GA_MIN_DEVICES
-            ]
-            ga_ids = [ga.id for ga in members]
-            if not ga_ids or any(gid in assigned for gid in ga_ids):
+        central = {ga.id for ga in addresses.values() if ga.central}
+        for load in detect_loads(objects, central):
+            ga_ids = [ga_id for ga_id, _role in load.group_addresses]
+            if any(ga_id in assigned for ga_id in ga_ids):
                 continue
-            key = frozenset(ga_ids)
-            if key in seen_sets:
-                continue
-            function_type = classify_function([ga.datapoint_type for ga in members])
-            if function_type is None:
-                continue
-            seen_sets.add(key)
-            device = state.session.get(Device, device_id)
-            if device is None or device.space_id is None:
-                continue
-            texts = [
-                f"{ga.name} ({format_ga(ga.address, style)})"
-                if ga.name
-                else format_ga(ga.address, style)
-                for ga in members
-            ]
-            send_ids = sending.get((device_id, channel_id), set())
-            name = (
-                next((ga.name for ga in members if ga.id in send_ids and ga.name), "")
-                or next((ga.name for ga in members if ga.name), "")
-                or device.name
-            )
+            placed = {
+                device_id
+                for ga_id in load.commands
+                for device_id, channel_id in senders.get(ga_id, ())
+                if (device_id, channel_id) != (load.device_id, load.channel_id)
+            }
+            if load.device_id in not_rail_mounted:
+                placed.add(load.device_id)
+            found = {room_of(device_id) for device_id in placed} - {None}
+            rooms = sorted(filter(None, found), key=lambda room: (room.name, room.id))
+            clear = rooms[0] if len(rooms) == 1 else None
+            device = devices[load.device_id]
+            members = [addresses[ga_id] for ga_id in ga_ids]
             candidates.append(
                 FunctionCandidate(
-                    device_id=device_id,
-                    channel_id=channel_id,
-                    name=name,
-                    function_type=function_type,
-                    space_id=device.space_id,
-                    space_name=device.space.name if device.space is not None else "",
+                    device_id=load.device_id,
+                    channel_id=load.channel_id,
+                    name=next((ga.name for ga in members if ga.name), device.name),
+                    function_type=load.function_type,
+                    space_id=clear.id if clear is not None else None,
+                    space_name=clear.name if clear is not None else "",
+                    rooms=tuple(rooms),
                     device_name=device.name,
                     group_address_ids=ga_ids,
-                    group_address_texts=texts,
+                    group_address_texts=[
+                        f"{ga.name} ({format_ga(ga.address, style)})"
+                        if ga.name
+                        else format_ga(ga.address, style)
+                        for ga in members
+                    ],
+                    roles=[role for _ga_id, role in load.group_addresses],
                 )
             )
-        candidates.sort(key=lambda c: (c.device_name, c.channel_id or "", c.name))
+        candidates.sort(key=lambda c: (c.device_name, c.device_id, c.channel_id))
         return candidates
+
+    def devices_without_channels(self, project_id: str) -> set[int]:
+        """The devices with linked group objects for none of which the project stores the
+        channel: those added in the editor, and those without channels."""
+        rows = (
+            self._state(project_id)
+            .session.query(ComObject.device_id, func.max(ComObject.channel_id))
+            .filter(ComObject.links.any())
+            .group_by(ComObject.device_id)
+        )
+        return {device_id for device_id, channel_id in rows if not channel_id}
 
     def accept_function_candidate(
         self, project_id: str, candidate: FunctionCandidate
     ) -> int:
-        """Create the suggested function and link its group addresses as one undoable step."""
+        """Create the suggested function and link its group addresses as one undoable step. Raises
+        ``ValueError`` while its room is open, ``KeyError`` for an unknown one."""
         state = self._state(project_id)
+        if candidate.space_id is None:
+            raise ValueError("The function needs a room.")
+        if state.session.get(Space, candidate.space_id) is None:
+            raise KeyError(f"No space with id {candidate.space_id}")
+        # Another type chosen for it may not have the role.
+        known = {
+            name for name, _dpt in FUNCTION_POINTS.get(candidate.function_type, ())
+        }
         event = CreateFunctionWithGroupAddresses(
             space_id=candidate.space_id,
             function_type=candidate.function_type,
             name=candidate.name,
             group_address_ids=list(candidate.group_address_ids),
+            roles=[role if role in known else "" for role in candidate.roles],
         )
         state.store.append(event)
         assert event.function_id is not None

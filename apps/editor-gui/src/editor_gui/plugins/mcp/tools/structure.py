@@ -5,10 +5,12 @@ the device tree's context menu, the Buildings view and the group address folders
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from collections import Counter
+from dataclasses import dataclass, replace
 from typing import TYPE_CHECKING, Any, Literal
 
 from fastmcp.exceptions import ToolError
+from pydantic import BaseModel, ConfigDict
 
 from editor_gui.plugins.mcp.context import McpContext, make_tool, require_project
 from editor_gui.plugins.mcp.tools.project import (
@@ -41,13 +43,29 @@ if TYPE_CHECKING:
     from fastmcp import FastMCP
 
     from editor_gui.plugins.project.service import ProjectService
-    from xknxeditor.proj.core.service import GroupRangeInfo
+    from xknxeditor.proj.core.service import FunctionCandidate, GroupRangeInfo
 
 # The function types the Buildings view offers (KNX FunctionType codes): custom, switchable light,
 # dimmable light, sun protection, heating (switching), heating (continuous), socket.
 FunctionType = Literal["FT-0", "FT-1", "FT-6", "FT-7", "FT-8", "FT-9", "FT-10"]
 
 _MAX_COPIES = 100
+
+
+class AcceptedSuggestion(BaseModel):
+    """A suggested building function to create, with what is to be other than suggested."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    suggestion_id: str
+    name: str | None = None
+    function_type: FunctionType | None = None
+    space_id: int | None = None
+
+
+def _suggestion_id(candidate: FunctionCandidate) -> str:
+    """The device and channel of a suggested function: the same as long as it is suggested."""
+    return f"{candidate.device_id}:{candidate.channel_id}"
 
 
 @dataclass(frozen=True)
@@ -558,6 +576,133 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             return {"status": "removed", "link_id": link_id}
 
         return ctx.run_locked(_remove)
+
+    @tool("read")
+    def project_suggest_functions() -> dict[str, Any]:
+        """Suggest building functions for the lights and blinds of the project that are in none
+        yet, from the group addresses linked to the channels of its actuators. Changes nothing;
+        project_accept_suggested_functions creates those wanted. Only what is clear from the
+        flags and datapoint types is suggested: push buttons, window contacts, heating and
+        devices without channels are not, nor is a light that has only a central address.
+
+        The room is that of the device sending the commands, a push button mostly, not that of an
+        actuator in a cabinet. ``space_id`` is null when that is not clear: ``possible_spaces``
+        then lists the rooms it could be in (none when nothing tells), and the user has to choose
+        one. A socket switched by an actuator looks like a light: check the names, and change
+        ``function_type`` when accepting it.
+
+        Returns {items, count, without_space (how many have no clear room)}; each item has
+        {suggestion_id, name, function_type (FT-1 switchable light, FT-6 dimmable light, FT-7 sun
+        protection), space_id, space_name, possible_spaces [{id, name}], node_id, device_address,
+        device_name (the actuator), channel_id, group_addresses [{group_address_id, text,
+        role}]}."""
+        require_project(ctx)
+
+        def _suggest() -> dict[str, Any]:
+            devices = {d.node_id: d for d in project.devices}
+            items: list[dict[str, Any]] = []
+            for found in project.function_candidates():
+                device = devices.get(found.device_id)
+                items.append(
+                    {
+                        "suggestion_id": _suggestion_id(found),
+                        "name": found.name,
+                        "function_type": found.function_type,
+                        "space_id": found.space_id,
+                        "space_name": found.space_name,
+                        "possible_spaces": [
+                            {"id": room.id, "name": room.name} for room in found.rooms
+                        ],
+                        "node_id": found.device_id,
+                        "device_address": device.individual_address if device else "",
+                        "device_name": device.display_name
+                        if device
+                        else found.device_name,
+                        "channel_id": found.channel_id,
+                        "group_addresses": [
+                            {"group_address_id": ga_id, "text": text, "role": role}
+                            for ga_id, text, role in zip(
+                                found.group_address_ids,
+                                found.group_address_texts,
+                                found.roles,
+                                strict=True,
+                            )
+                        ],
+                    }
+                )
+            return {
+                "items": items,
+                "count": len(items),
+                "without_space": sum(item["space_id"] is None for item in items),
+            }
+
+        return ctx.run_locked(_suggest)
+
+    @tool("write")
+    def project_accept_suggested_functions(
+        suggestions: list[AcceptedSuggestion],
+    ) -> dict[str, Any]:
+        """Create building functions suggested by project_suggest_functions, with their group
+        addresses and roles, all in one undo step (project_undo). Each entry of ``suggestions``
+        has the ``suggestion_id`` and, to change what is suggested, ``name``, ``function_type``
+        (as for project_create_function) and ``space_id`` (id from project_spaces); a suggestion
+        whose space_id is null needs one. When one entry cannot be created (no longer suggested,
+        no room, unknown space), none is. Returns {items, count}; each item has {function_id,
+        suggestion_id, name, function_type, space_id}."""
+        require_project(ctx)
+        if not suggestions:
+            raise ToolError("pass at least one suggestion")
+        twice = [
+            key
+            for key, count in Counter(s.suggestion_id for s in suggestions).items()
+            if count > 1
+        ]
+        if twice:
+            raise ToolError(f"suggestion passed more than once: {', '.join(twice)}")
+
+        def _accept() -> dict[str, Any]:
+            found = {_suggestion_id(c): c for c in project.function_candidates()}
+            accepted: list[FunctionCandidate] = []
+            for wanted in suggestions:
+                candidate = found.get(wanted.suggestion_id)
+                if candidate is None:
+                    raise ToolError(
+                        f"no suggestion {wanted.suggestion_id}; "
+                        "project_suggest_functions lists them"
+                    )
+                space_id = (
+                    candidate.space_id if wanted.space_id is None else wanted.space_id
+                )
+                if space_id is None:
+                    raise ToolError(
+                        f"the room of {wanted.suggestion_id} is not clear; pass a space_id"
+                    )
+                if project.find_space(space_id) is None:
+                    raise ToolError(f"no space with id {space_id}")
+                accepted.append(
+                    replace(
+                        candidate,
+                        name=(wanted.name or "").strip() or candidate.name,
+                        function_type=wanted.function_type or candidate.function_type,
+                        space_id=space_id,
+                    )
+                )
+            ids = project.accept_function_candidates(accepted)
+            return {
+                "items": [
+                    {
+                        "function_id": function_id,
+                        "suggestion_id": _suggestion_id(candidate),
+                        "name": candidate.name,
+                        "function_type": candidate.function_type,
+                        "space_id": candidate.space_id,
+                    }
+                    for function_id, candidate in zip(ids, accepted, strict=True)
+                ],
+                "count": len(ids),
+            }
+
+        return ctx.run_locked(_accept)
 
     # --- group ranges ---------------------------------------------------------
 

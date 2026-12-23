@@ -1,0 +1,284 @@
+"""The MCP tools that suggest building functions from the links of the project, and create them."""
+
+from __future__ import annotations
+
+from pathlib import Path
+from typing import Any
+
+import pytest
+from fastmcp import Client
+
+from editor_gui.plugins.project.service import ProjectService
+from editor_gui.plugins.project.strings import S as PROJECT_S
+from xknxeditor.proj.models import ComObject, ComObjectLink, Device, Segment
+
+from .test_server import _FIXTURE, _build, _data
+
+pytestmark = pytest.mark.skipif(not _FIXTURE.exists(), reason="knxprod fixture missing")
+
+_SUGGEST = "project_suggest_functions"
+_ACCEPT = "project_accept_suggested_functions"
+
+
+async def _error(client: Client, match: str, *suggestions: dict[str, Any]) -> None:
+    with pytest.raises(Exception, match=match):
+        await client.call_tool(_ACCEPT, {"suggestions": list(suggestions)})
+
+
+def _actuator(
+    project: ProjectService, space_id: int, channels: dict[str, tuple[int, int]]
+) -> int:
+    """An imported switching actuator (its product is not in the catalog), each channel with the
+    group addresses of its command and its state."""
+    session = project._svc._state(project._pid or "").session
+    segment = session.query(Segment).first()
+    assert segment is not None
+    device = Device(
+        segment_id=segment.id, product_ref_id="x", space_id=space_id, name="Actuator"
+    )
+    session.add(device)
+    for number, (channel, addresses) in enumerate(channels.items()):
+        for index, ga_id in enumerate(addresses):
+            row = ComObject(
+                ref_id=f"M-1_A-1_O-{number * 10 + index}_R-1",
+                channel_id=channel,
+                communication_flag=True,
+                read_flag=index == 1,
+                write_flag=index == 0,
+                transmit_flag=index == 1,
+                datapoint_type_override="DPST-1-1",
+            )
+            device.com_objects.append(row)
+            session.flush()
+            session.add(
+                ComObjectLink(
+                    com_object_id=row.id, group_address_id=ga_id, is_sending=True
+                )
+            )
+    session.commit()
+    project._bump()
+    return device.id
+
+
+class _House:
+    """A cabinet with an actuator for two lights; the push button of the first one, which also
+    shows its state, is in the kitchen."""
+
+    def __init__(self, client: Client, project: ProjectService) -> None:
+        self.client = client
+        self.project = project
+
+    async def build(self, path: Path) -> None:
+        client, project = self.client, self.project
+        await _data(client, "project_new", path=str(path / "p.xknx"))
+        building = (await _data(client, "project_spaces"))["items"][0]["id"]
+
+        def space(kind: str, name: str, parent: int) -> int:
+            created = project.create_space(parent, kind, name)
+            assert created is not None
+            return created
+
+        self.kitchen = space("Room", "Kitchen", building)
+        self.hall = space("Room", "Hall", building)
+        self.cabinet = space("DistributionBoard", "Cabinet", self.hall)
+        ids: list[int] = []
+        for number, name in enumerate(
+            ("Kitchen Light", "Kitchen State", "Hall Light", "Hall State"), 1
+        ):
+            created = await _data(
+                client,
+                "project_create_group_address",
+                address=f"1/0/{number}",
+                name=name,
+            )
+            ids.append(created["group_address_id"])
+        self.gas = ids
+        await _data(client, "catalog_import_product", path=str(_FIXTURE))
+        product = (await _data(client, "catalog_list_products"))["items"][0]
+        self.button = (
+            await _data(
+                client,
+                "project_add_device",
+                product_ref_id=product["product_ref_id"],
+                space_id=self.kitchen,
+            )
+        )["node_id"]
+        # Per channel an output, and an input for the state.
+        for ref, address in (("O-2-0_R-1", "1/0/1"), ("O-2-1_R-2", "1/0/2")):
+            await _data(
+                client,
+                "project_link_com_object",
+                node_id=self.button,
+                com_object_ref_id=f"M-0008_A-7072-21-5CC3-O000A_MD-1_M-100_MI-1_{ref}",
+                group_address=address,
+            )
+        self.actuator = _actuator(
+            project, self.cabinet, {"CH-1": (ids[0], ids[1]), "CH-2": (ids[2], ids[3])}
+        )
+
+    async def suggested(self) -> dict[str, Any]:
+        return {
+            item["suggestion_id"]: item
+            for item in (await _data(self.client, _SUGGEST))["items"]
+        }
+
+
+async def test_suggestions_for_the_lights_of_an_actuator(tmp_path: Path) -> None:
+    mcp, project = _build(tmp_path)
+    async with Client(mcp) as client:
+        house = _House(client, project)
+        await house.build(tmp_path)
+        before = project.revision
+        result = await _data(client, _SUGGEST)
+        assert project.revision == before
+        assert (result["count"], result["without_space"]) == (2, 1)
+        # The push button, added in the editor, is none, though it listens to the state as well.
+        kitchen, hall = result["items"]
+        assert kitchen == {
+            "suggestion_id": f"{house.actuator}:CH-1",
+            "name": "Kitchen Light",
+            "function_type": "FT-1",
+            "space_id": house.kitchen,
+            "space_name": "Kitchen",
+            "possible_spaces": [{"id": house.kitchen, "name": "Kitchen"}],
+            "node_id": house.actuator,
+            "device_address": kitchen["device_address"],
+            "device_name": "Actuator",
+            "channel_id": "CH-1",
+            "group_addresses": [
+                {
+                    "group_address_id": house.gas[0],
+                    "text": "Kitchen Light (1/0/1)",
+                    "role": "SwitchOnOff",
+                },
+                {
+                    "group_address_id": house.gas[1],
+                    "text": "Kitchen State (1/0/2)",
+                    "role": "InfoOnOff",
+                },
+            ],
+        }
+        # Nothing but the cabinet is known of the second one.
+        assert (hall["space_id"], hall["space_name"]) == (None, "")
+        assert hall["possible_spaces"] == []
+
+
+async def test_several_are_accepted_in_one_undo_step(tmp_path: Path) -> None:
+    mcp, project = _build(tmp_path)
+    async with Client(mcp) as client:
+        house = _House(client, project)
+        await house.build(tmp_path)
+        kitchen, hall = await house.suggested()
+        steps = len(project.history())
+        result = await _data(
+            client,
+            _ACCEPT,
+            suggestions=[
+                {"suggestion_id": kitchen},
+                {
+                    "suggestion_id": hall,
+                    "name": " Socket ",
+                    "function_type": "FT-10",
+                    "space_id": house.hall,
+                },
+            ],
+        )
+        assert result["count"] == 2
+        first, second = result["items"]
+        assert (first["name"], first["function_type"]) == ("Kitchen Light", "FT-1")
+        assert (second["name"], second["function_type"]) == ("Socket", "FT-10")
+        assert [first["space_id"], second["space_id"]] == [house.kitchen, house.hall]
+        assert second["suggestion_id"] == hall
+
+        function = project.find_function(second["function_id"])
+        assert function is not None
+        assert [(g.group_address_id, g.role) for g in function.group_addresses] == [
+            (house.gas[2], "SwitchOnOff"),
+            (house.gas[3], "InfoOnOff"),
+        ]
+        assert len(project.history()) == steps + 1
+        assert project.history()[
+            0
+        ].display_text == PROJECT_S.HISTORY_EV_ADDED_FUNCTIONS(2).format(
+            count=2, target=PROJECT_S.PANEL_BUILDINGS
+        )
+        assert await house.suggested() == {}
+
+        await _data(client, "project_undo")
+        assert project.find_function(first["function_id"]) is None
+        assert project.find_function(second["function_id"]) is None
+        assert list(await house.suggested()) == [kitchen, hall]
+
+
+async def test_functions_of_one_room_name_it_in_the_history(tmp_path: Path) -> None:
+    mcp, project = _build(tmp_path)
+    async with Client(mcp) as client:
+        house = _House(client, project)
+        await house.build(tmp_path)
+        await _data(
+            client,
+            _ACCEPT,
+            suggestions=[
+                {"suggestion_id": key, "space_id": house.hall}
+                for key in await house.suggested()
+            ],
+        )
+        assert "'Hall'" in project.history()[0].display_text
+
+
+async def test_nothing_is_created_when_one_cannot_be(tmp_path: Path) -> None:
+    mcp, project = _build(tmp_path)
+    async with Client(mcp) as client:
+        house = _House(client, project)
+        await house.build(tmp_path)
+        kitchen, hall = await house.suggested()
+        steps = len(project.history())
+        fine = {"suggestion_id": kitchen}
+        await _error(client, "at least one")
+        await _error(client, "more than once", fine, fine)
+        await _error(client, "not clear", fine, {"suggestion_id": hall})
+        await _error(
+            client, "no space", fine, {"suggestion_id": hall, "space_id": 9999}
+        )
+        await _error(client, "no suggestion", fine, {"suggestion_id": "9999:CH-1"})
+        await _error(client, "function_type", {**fine, "function_type": "FT-99"})
+        await _error(client, "room", {**fine, "room": house.hall})
+        assert len(project.history()) == steps
+        assert len(await house.suggested()) == 2
+
+        # The service itself makes all or none too.
+        first, second = project.function_candidates()
+        with pytest.raises(ValueError, match="room"):
+            project.accept_function_candidates([first, second])
+        assert len(project.history()) == steps
+
+
+async def test_without_a_project(tmp_path: Path) -> None:
+    mcp, project = _build(tmp_path)
+    async with Client(mcp) as client:
+        with pytest.raises(Exception, match="no project"):
+            await client.call_tool(_SUGGEST, {})
+        await _error(client, "no project", {"suggestion_id": "1:CH-1"})
+    assert project.function_candidates() == []
+    assert project.accept_function_candidates([]) == []
+
+
+async def test_devices_not_for_a_din_rail_are_told_from_the_catalog(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The project finds the room of a built-in actuator with it. The actuator here has no
+    product in the catalog: nothing is known of it."""
+    mcp, project = _build(tmp_path)
+    async with Client(mcp) as client:
+        house = _House(client, project)
+        await house.build(tmp_path)
+        seen: list[set[int]] = []
+        original = project._svc.function_candidates
+
+        def spy(pid: str, installation: int, facts: Any, not_rail: set[int]) -> Any:
+            seen.append(not_rail)
+            return original(pid, installation, facts, not_rail)
+
+        monkeypatch.setattr(project._svc, "function_candidates", spy)
+        project.function_candidates()
+        assert seen == [{house.button}]
