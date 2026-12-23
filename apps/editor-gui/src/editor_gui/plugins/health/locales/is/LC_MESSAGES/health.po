@@ -25,6 +25,15 @@ msgstr "Tvítekið einstaklingsvistfang {address} ({device})"
 msgid "Invalid individual address {address} ({device})"
 msgstr "Ógilt einstaklingsvistfang {address} ({device})"
 
+msgid "{device}: a coupler gets a filter table only at {address}, and a full download needs one"
+msgstr "{device}: tengi fær aðeins síutöflu á vistfanginu {address} og fullt niðurhal þarf hana"
+
+msgid "{device}: a coupler gets a filter table only at {address} (now used by {other}), and a full download needs one"
+msgstr "{device}: tengi fær aðeins síutöflu á vistfanginu {address} (nú notað af {other}) og fullt niðurhal þarf hana"
+
+msgid "{message}; a line repeater keeps its address"
+msgstr "{message}; línumagnari heldur vistfangi sínu"
+
 msgid "{address} {name}: duplicate group address"
 msgstr "{address} {name}: tvítekið hópvistfang"
 
@@ -99,6 +108,9 @@ msgstr "Tvítekið einstaklingsvistfang"
 
 msgid "Invalid Individual Address"
 msgstr "Ógilt einstaklingsvistfang"
+
+msgid "Coupler Without Filter Table"
+msgstr "Tengi án síutöflu"
 
 msgid "Duplicate Group Address"
 msgstr "Tvítekið hópvistfang"

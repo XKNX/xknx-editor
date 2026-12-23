@@ -4,7 +4,8 @@ options of :class:`~xknxeditor.proj.core.paste.PasteOptions` say.
 
 A copy has its source's name and texts. Devices keep their device number in a line where it is
 free and get the lowest free one otherwise; the devices of a copied building part are numbered
-from the lowest free one of its line; a device copied where there is no line (a trade, a building
+from the lowest free one of its line. A coupler on the main segment of a line gets 0 when that is
+free, no other pasted device does. A device copied where there is no line (a trade, a building
 part without a Current Line) gets no individual address. Copies of devices and functions link
 what the options say (see :class:`_Links`).
 """
@@ -216,12 +217,15 @@ class Paster:
         core: CoreService,
         pid: str,
         installation: int,
+        starts_at_zero: Callable[[Device, int], bool],
         style: GroupAddressStyle,
         copy_device: CopyDevice,
     ) -> None:
         self._core = core
         self._pid = pid
         self._installation = installation
+        # Whether a copy of a device gets the number 0 on a segment while that is free.
+        self._starts_at_zero = starts_at_zero
         self._style = style
         self._copy_device = copy_device
 
@@ -510,7 +514,7 @@ class Paster:
             links.next_copy()
             for source in sources:
                 number = (
-                    self._kept_number(source, segment_id)
+                    self._new_number(source, segment_id, keep=True)
                     if segment_id is not None
                     else None
                 )
@@ -792,12 +796,19 @@ class Paster:
             return source.address
         return _lowest_free(used, _DEVICE_NUMBERS)
 
-    def _lowest_number(self, segment_id: int) -> int | None:
-        """The lowest free device number of the segment's line."""
+    def _new_number(
+        self, source: Device, segment_id: int, *, keep: bool = False
+    ) -> int | None:
+        """The device number of a copy of ``source`` in the segment's line: 0 for a coupler on
+        the main segment when it is free, else the source's own (``keep``) when that is free, else the
+        lowest free one; None when the line is full."""
         line_id = self.row(Segment, segment_id).line_id
-        return _lowest_free(
-            self._core.line_numbers_in_use(self._pid, line_id), _DEVICE_NUMBERS
-        )
+        used = self._core.line_numbers_in_use(self._pid, line_id)
+        if 0 not in used and self._starts_at_zero(source, segment_id):
+            return 0
+        if keep and source.address and source.address not in used:
+            return source.address
+        return _lowest_free(used, _DEVICE_NUMBERS)
 
     def _device_copy(
         self,
@@ -921,7 +932,7 @@ class Paster:
     ) -> None:
         """Copies of the devices of ``source`` and the building parts below it into the
         matching parts of its copy ``copy_id``, numbered from the lowest free number of the
-        segment's line in the order of their individual addresses."""
+        segment's line (a coupler 0) in the order of their individual addresses."""
         copies: dict[int, int] = {}
 
         def match(origin: Space, copy: Space) -> None:
@@ -934,7 +945,9 @@ class Paster:
         match(source, self.row(Space, copy_id))
         for device in sorted(_space_devices(source), key=device_order):
             assert device.space_id is not None
-            number = self._lowest_number(segment_id) if segment_id is not None else None
+            number = (
+                self._new_number(device, segment_id) if segment_id is not None else None
+            )
             self._device_copy(
                 device, segment_id, number, copies.get(device.space_id), links
             )

@@ -7074,14 +7074,17 @@ class ProjectService:
         """The device numbers the line's devices and their additional addresses use."""
         return self._line_numbers_in_use(self._state(project_id), line_id)
 
-    def next_free_individual_address(self, project_id: str, line_id: int) -> int:
+    def next_free_individual_address(
+        self, project_id: str, line_id: int, *, coupler: bool = False
+    ) -> int:
         """Lowest free device octet (1-255) over all the line's segments, skipping the numbers its
-        devices and their additional addresses use."""
+        devices and their additional addresses use. For the line's ``coupler`` it is 0 when that
+        is free; no other device gets 0, which makes a coupler of a device."""
         state = self._state(project_id)
         if state.session.get(Line, line_id) is None:
             raise KeyError(f"No line with id {line_id}")
         used = self._line_numbers_in_use(state, line_id)
-        octet = 1
+        octet = 0 if coupler and 0 not in used else 1
         while octet in used:
             octet += 1
         if octet > 255:
@@ -7089,14 +7092,17 @@ class ProjectService:
         return octet
 
     def next_free_individual_address_for_segment(
-        self, project_id: str, segment_id: int
+        self, project_id: str, segment_id: int, *, coupler: bool = False
     ) -> int:
-        """The lowest unused device octet (1-255) on the line the segment belongs to."""
+        """The lowest unused device octet on the line the segment belongs to (see
+        :meth:`next_free_individual_address`)."""
         state = self._state(project_id)
         segment = state.session.get(Segment, segment_id)
         if segment is None:
             raise KeyError(f"No segment with id {segment_id}")
-        return self.next_free_individual_address(project_id, segment.line_id)
+        return self.next_free_individual_address(
+            project_id, segment.line_id, coupler=coupler
+        )
 
     def set_individual_address(
         self,

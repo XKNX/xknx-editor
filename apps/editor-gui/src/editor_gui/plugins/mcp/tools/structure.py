@@ -132,6 +132,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         include_links: bool = False,
     ) -> dict[str, Any]:
         """Add ``count`` copies (1-100) of a device, with the same product and application.
+        A copy of a coupler gets x.y.0 on a line's main segment when that is free.
         Identify the device by ``node_id`` OR ``device_address`` (an individual address like
         "1.0.30"); pass exactly one. ``include_parameters`` carries the parameter values over,
         ``include_links`` the group address links. The copies go on the first TP line, or beside
@@ -258,6 +259,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         A copy keeps its source's name and texts. Device copies keep their device number in
         the target's line when it is free there, else get the lowest free one; a building part's
         devices are numbered from the lowest free one of its Current Line (else of the target's);
+        a coupler gets the number 0 on a line's main segment when that is free;
         devices copied where there is no line (a trade, a building part without Current Line)
         get no individual address. ``links`` says what copies of devices, building parts,
         trades, functions, lines and segments link: nothing ("dont_copy"), the same group
