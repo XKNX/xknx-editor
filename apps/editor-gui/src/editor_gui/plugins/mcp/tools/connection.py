@@ -1173,6 +1173,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         is not loaded or unloaded: the call fails with the mask version that answered and the
         expected one. Check which device uses the address before retrying.
 
+        A FULL download of a device that answers at its address reads its serial number, and the
+        project records it when it has none for the device. One that differs is not recorded.
+
         ``use_serial_number`` addresses the device by its project serial (project_set_serial_number)
         instead of programming mode — for INDIVIDUAL_ADDRESS, or a FULL commissioning download of a
         device that does not answer at its address yet. A device on a KNX RF line gets the line's

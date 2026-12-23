@@ -9,7 +9,9 @@ from unittest.mock import MagicMock
 
 import pytest
 
+from editor_gui.device_info import serial_to_project
 from editor_gui.plugins.project.service import ProjectService
+from xknxeditor.download.download import DownloadResult
 
 
 def _record(scope: str, serial: bytes | None = None) -> MagicMock:
@@ -463,3 +465,47 @@ def test_an_unconfirmed_tool_key_does_not_replace_the_one_the_device_held(
     assert after is not None and after.tool_key == second.tool_key
     held = second.tool_key if confirmed else first.tool_key
     assert after.loaded_tool_key == held
+
+
+def _serial_number(service: ProjectService, node: int) -> str:
+    info = service.get_device_info(node)
+    assert info is not None
+    return info.serial_number or ""
+
+
+def test_the_serial_number_of_the_device_at_the_address_completes_the_project(
+    loaded: tuple[ProjectService, Any],
+) -> None:
+    service, device = loaded
+    node = device.node_id
+    service.set_device_commissioning(node, serial_number="")
+    assert _serial_number(service, node) == ""
+    # One that cannot tell the device apart is not recorded.
+    shared = DownloadResult(answering_serial_number=bytes(6))
+    service.record_download(node, "full", result=shared)
+    assert _serial_number(service, node) == ""
+    found = DownloadResult(answering_serial_number=_SERIAL)
+    service.record_download(node, "full", result=found)
+    assert _serial_number(service, node) == serial_to_project(_SERIAL)
+    # Another one does not replace it: that may be the wrong device.
+    other = DownloadResult(answering_serial_number=_OTHER)
+    service.record_download(node, "full", result=other)
+    assert _serial_number(service, node) == serial_to_project(_SERIAL)
+
+
+def test_the_serial_number_of_another_device_of_the_project_is_not_recorded(
+    loaded: tuple[ProjectService, Any],
+) -> None:
+    service, device = loaded
+    service.record_download(device.node_id, "full", _SERIAL)
+    info = service.get_device_info(device.node_id)
+    assert info is not None
+    second = service.add_device(
+        info.product_ref_id, info.hardware2program_ref_id, "Second", device.app
+    )
+    assert second is not None
+    assert _serial_number(service, second) == ""
+    # The first device answered at the second one's address.
+    result = DownloadResult(answering_serial_number=_SERIAL)
+    service.record_download(second, "full", result=result)
+    assert _serial_number(service, second) == ""

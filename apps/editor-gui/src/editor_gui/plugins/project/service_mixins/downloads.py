@@ -640,10 +640,12 @@ class DownloadsMixin(Declared):
         number, MAC and IP address (not when the device did not confirm the reset: it may still
         have them, and its FDSK is found by the serial number). ``medium_config``: a partial
         download loaded the medium configuration too. A serial number that cannot tell the
-        device apart is not recorded. Only the individual address went into the device: with
-        another serial number than the project has for it, it is another one, which holds nothing
-        else of it. ``filter_table``: the one the download was given for a coupler; it is written
-        with the group communication."""
+        device apart is not recorded. That of the device a full download found at the address
+        (the result's ``answering_serial_number``) only completes the project: it is recorded
+        when the project has none for the device and no other device has it. Only the individual
+        address went into the device: with another serial number than the project has for it, it
+        is another one, which holds nothing else of it. ``filter_table``: the one the download
+        was given for a coupler; it is written with the group communication."""
         from xknxeditor.download.serial_numbers import suspicious_serial_number
 
         flags = _COMMISSIONING_BY_SCOPE.get(scope_value)
@@ -659,6 +661,9 @@ class DownloadsMixin(Declared):
         )
         if other:
             flags = {**dict.fromkeys(_ALL_LOADED, False), **flags}
+        answering = getattr(result, "answering_serial_number", None)
+        if serial is None and answering:
+            serial = self._serial_to_complete(node_id, answering)
         recorded = serial is not None and not suspicious_serial_number(serial)
         self.set_device_commissioning(
             node_id,
@@ -722,6 +727,17 @@ class DownloadsMixin(Declared):
             medium_config_loaded=False if "medium_config_loaded" in parts else None,
             parameters_loaded=False if "parameters_loaded" in parts else None,
         )
+
+    def _serial_to_complete(self, node_id: int, serial: bytes) -> bytes | None:
+        """``serial`` when the project has no serial number for the device yet and no other
+        device of the project has this one, else None."""
+        if self._pid is None:
+            return None
+        text = serial_to_project(serial)
+        for row in self._svc.devices(self._pid):
+            if row.serial_number and (row.id == node_id or row.serial_number == text):
+                return None
+        return serial
 
     def _is_another_device(self, node_id: int, serial_number: str) -> bool:
         """Whether the project has another serial number for the device than ``serial_number``
