@@ -34,7 +34,7 @@ def runner_params(monkeypatch: pytest.MonkeyPatch) -> SimpleNamespace:
 def brought_to_front(monkeypatch: pytest.MonkeyPatch) -> list[bool]:
     """How often the main window was brought to the front (there is none here)."""
     calls: list[bool] = []
-    monkeypatch.setattr(main, "bring_to_front", lambda: calls.append(True))
+    patch_app_global(monkeypatch, "bring_to_front", lambda: calls.append(True))
     return calls
 
 
