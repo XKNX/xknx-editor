@@ -1,0 +1,91 @@
+"""The MCP tools for the import and export of a .knxproj name what the import had to leave out."""
+
+from __future__ import annotations
+
+from functools import partial
+from pathlib import Path
+
+import pytest
+from fastmcp import Client
+
+from editor_gui.plugins.mcp.server import build_server
+from packages.proj.tests.project_model_fixture import knxproj_fixture, knxproj_variant
+from xknxeditor.proj import export_knxproj
+from xknxeditor.proj.core.import_notes import NEWEST_SCHEMA
+
+from .test_export_schema import _export_offline
+from .test_server import _build_ctx, _data
+
+
+async def test_what_is_missing_is_in_the_results(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(
+        "xknxeditor.proj.export_knxproj", partial(_export_offline, export_knxproj)
+    )
+    newer = str(NEWEST_SCHEMA + 1)
+    source = knxproj_variant(
+        tmp_path / "p.knxproj",
+        schema=int(newer),
+        installations=["1.xml"],
+        password="secret",
+    )
+    ctx = _build_ctx(tmp_path)
+    project = ctx.api.project
+    try:
+        async with Client(build_server(ctx)) as client:
+            result = await _data(
+                client,
+                "project_import_knxproj",
+                source=str(source),
+                dest=str(tmp_path / "p.xknx"),
+                password="secret",
+            )
+            assert result["open"]
+            exported = await _data(
+                client, "project_export_knxproj", dest=str(tmp_path / "out.knxproj")
+            )
+    finally:
+        project.close()
+
+    notes = result["import_notes"]
+    assert [(note["code"], note["detail"]) for note in notes] == [
+        ("newer_project_schema", newer),
+        ("newer_product_schema", newer),
+        ("skipped_installations", "1.xml"),
+    ]
+    assert f"project format {newer}" in notes[0]["message"]
+    assert "(1.xml)" in notes[2]["message"]
+    assert exported["import_notes"] == notes
+
+
+async def test_nothing_to_say_about_a_known_format(tmp_path: Path) -> None:
+    ctx = _build_ctx(tmp_path)
+    try:
+        async with Client(build_server(ctx)) as client:
+            result = await _data(
+                client,
+                "project_import_knxproj",
+                source=str(knxproj_fixture()),
+                dest=str(tmp_path / "p.xknx"),
+            )
+    finally:
+        ctx.api.project.close()
+    assert result["import_notes"] == []
+
+
+def test_a_device_is_there_once_its_product_is_in_the_catalog(tmp_path: Path) -> None:
+    """What the note about newer product data tells the user to do."""
+    ctx = _build_ctx(tmp_path)
+    project = ctx.api.project
+    dest = tmp_path / "p.xknx"
+    try:
+        project.import_knxproj(
+            knxproj_variant(tmp_path / "p.knxproj", schema=NEWEST_SCHEMA + 1), dest
+        )
+        assert project.devices == []
+        ctx.api.catalog.import_project_products(knxproj_fixture())
+        project.open(dest)
+        assert len(project.devices) == 1
+    finally:
+        project.close()

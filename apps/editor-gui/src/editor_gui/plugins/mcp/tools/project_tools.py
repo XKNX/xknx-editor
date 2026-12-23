@@ -853,6 +853,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         for was not free) and created. Without ``accept_losses`` a copy that cannot give every
         new area, line, segment, device or group address a place is refused (errors says so);
         with it those are dropped (with what is in them) and the copies do not link them.
+        Nothing is copied when a KNX Secure table of a device would outgrow what its application
+        allows (errors names the device).
         Returns {copied, ids, node_ids, errors}: ids of the copies of the sources, node_ids of
         all new devices."""
         require_project(ctx)

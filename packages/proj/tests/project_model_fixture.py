@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import re
 import zipfile
+from collections.abc import Callable, Collection
 from pathlib import Path
 
 import pytest
@@ -13,6 +14,7 @@ from xknxeditor.prod import parse_application_xml
 from xknxeditor.proj import ProjectService, build_project_model, import_knxproj
 from xknxeditor.proj.core.application_digest import ApplicationDigest, digest_program
 from xknxeditor.proj.core.export_inputs import evaluate_export_inputs
+from xknxeditor.proj.core.knxproj_protect import protect_project_folder
 
 
 def knxproj_fixture() -> Path:
@@ -24,6 +26,38 @@ def knxproj_fixture() -> Path:
         if candidate.exists():
             return candidate
     pytest.skip("knxproj fixture not available")
+
+
+def knxproj_variant(
+    dest: Path,
+    *,
+    schema: int | None = None,
+    changed: Callable[[str], bool] = lambda _name: True,
+    installations: Collection[str] = (),
+    password: str | None = None,
+) -> Path:
+    """The fixture project written to ``dest``: the files whose name ``changed`` accepts in the
+    namespace of ``schema``, copies of ``0.xml`` named ``installations`` next to it, and the
+    project folder protected with ``password``."""
+    with zipfile.ZipFile(knxproj_fixture()) as archive:
+        members = {name: archive.read(name) for name in archive.namelist()}
+    folder = "P-01D2"
+    for name in installations:
+        members[f"{folder}/{name}"] = members[f"{folder}/0.xml"]
+    if schema is not None:
+        namespace = b"knx.org/xml/project/%d" % schema
+        members = {
+            name: re.sub(rb"knx\.org/xml/project/\d+", namespace, data)
+            if changed(name)
+            else data
+            for name, data in members.items()
+        }
+    if password is not None:
+        protect_project_folder(members, folder, password)
+    with zipfile.ZipFile(dest, "w", zipfile.ZIP_DEFLATED) as archive:
+        for name, data in members.items():
+            archive.writestr(name, data)
+    return dest
 
 
 # Channels and folders, nested: CH-0 and the blocks are the program's, CH-7 to CH-9 are not;

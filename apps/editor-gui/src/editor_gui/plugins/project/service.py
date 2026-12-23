@@ -23,7 +23,7 @@ from collections.abc import (
     Iterator,
     Mapping,
 )
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, cast
 
@@ -147,6 +147,9 @@ from editor_gui.plugins.project.service_mixins.security import (
     FACTORY_RESET as FACTORY_RESET,
 )
 from editor_gui.plugins.project.service_mixins.security import SecurityMixin
+from editor_gui.plugins.project.service_mixins.security import (
+    SecurityTablesFull as SecurityTablesFull,
+)
 from editor_gui.plugins.project.service_mixins.security_rules import (
     IpSecureInterface as IpSecureInterface,
 )
@@ -156,6 +159,7 @@ from editor_gui.plugins.project.service_mixins.security_rules import (
 from editor_gui.plugins.project.service_mixins.security_rules import (
     _int_or,
     _ProductSecurity,
+    flags_let_send,
 )
 from editor_gui.plugins.project.service_mixins.security_rules import (
     ip_secure_users as ip_secure_users,
@@ -1158,6 +1162,8 @@ class ProjectService(
             Callable[[bytes, Collection[int]], str | None] | None
         ) = None
         self._refused: Callable[[str], None] | None = None
+        # Whether the edits made now are checked together at their end (see whole_copy).
+        self._tables_checked_later = False
         self._svc = _ProjectService()
         # The main and middle groups made for a new group address are named in the UI language.
         self._svc.range_names = lambda: RangeNames(
@@ -4616,7 +4622,8 @@ class ProjectService(
         :meth:`_segment_for_copy` says, with the device number ``address``, else the next free
         one; with ``unassigned`` on no line. ``require_additional_addresses``: see :meth:`add_device`. Raises ``MediumError``
         when the device may not go there, ``IndividualAddressInUseError`` for a taken
-        ``address``. Returns the new device node ids."""
+        ``address``. Refused, with nothing changed, when the security tables of a device have
+        no room for the links. Returns the new device node ids."""
         if self._pid is None:
             return []
         row = next((r for r in self._svc.devices(self._pid) if r.id == node_id), None)
@@ -4643,38 +4650,47 @@ class ProjectService(
         else:
             target = self._segment_or_main(segment_id, program, label)
         created: list[int] = []
-        for i in range(max(1, count)):
-            suffix = " (copy)" if count == 1 else f" (copy {i + 1})"
-            new_id = self.add_device(
-                row.product_ref_id,
-                row.hardware2program_ref_id,
-                f"{row.name}{suffix}" if row.name else "",
-                app,
-                segment_id=target,
-                address=address,
-                unassigned=target is None,
-                require_additional_addresses=require_additional_addresses,
-                check_medium=segment_id is None,
-                parameters=params,
-                addin_data=tuple(
-                    (r.app_id, r.suffix, r.data, r.metadata_xml) for r in row.addin_data
-                )
-                if include_params
-                else (),
-                product=DeviceProduct(
-                    product_name=row.product_name,
-                    hardware_name=row.hardware_name,
-                    order_number=row.order_number,
-                    manufacturer_name=row.manufacturer_name,
-                ),
-                secure_commissioning=secure,
-            )
-            if new_id is not None:
-                if source_links:
-                    new_dev = self.find_device_by_node_id(new_id)
-                    if new_dev is not None:
-                        self._apply_links(new_dev, source_links, replace_matching=False)
-                created.append(new_id)
+        try:
+            # Without links it takes no place in a security table.
+            with self.whole_copy() if source_links else contextlib.nullcontext():
+                for i in range(max(1, count)):
+                    suffix = " (copy)" if count == 1 else f" (copy {i + 1})"
+                    new_id = self.add_device(
+                        row.product_ref_id,
+                        row.hardware2program_ref_id,
+                        f"{row.name}{suffix}" if row.name else "",
+                        app,
+                        segment_id=target,
+                        address=address,
+                        unassigned=target is None,
+                        require_additional_addresses=require_additional_addresses,
+                        check_medium=segment_id is None,
+                        parameters=params,
+                        addin_data=tuple(
+                            (r.app_id, r.suffix, r.data, r.metadata_xml)
+                            for r in row.addin_data
+                        )
+                        if include_params
+                        else (),
+                        product=DeviceProduct(
+                            product_name=row.product_name,
+                            hardware_name=row.hardware_name,
+                            order_number=row.order_number,
+                            manufacturer_name=row.manufacturer_name,
+                        ),
+                        secure_commissioning=secure,
+                    )
+                    if new_id is not None:
+                        if source_links:
+                            new_dev = self.find_device_by_node_id(new_id)
+                            if new_dev is not None:
+                                self._apply_links(
+                                    new_dev, source_links, replace_matching=False
+                                )
+                        created.append(new_id)
+        except SecurityTablesFull as exc:
+            self._refuse_edit(str(exc))
+            return []
         self._log.info("device cloned", source=node_id, copies=len(created))
         return created
 
@@ -5104,7 +5120,15 @@ class ProjectService(
             value,
             target=target,
         )
-        if self._step_blocked(step) or not step():
+        # Once it can send, the object takes a place in the tables of the devices that hear it.
+        starts_sending = not flags_let_send(co.flags) and flags_let_send(
+            replace(co.flags, **{flag_name: value})
+        )
+        if (
+            self._step_blocked(step)
+            or (starts_sending and self._tables_full(step))
+            or not step()
+        ):
             return
         # In place instead of a full rebuild (which would reset the Configure panel's tree/edit
         # state): reflect on the live com-object and push the com-object's full override set into the
@@ -5494,7 +5518,7 @@ class ProjectService(
             step = functools.partial(
                 self._svc.set_group_address_security, self._pid, ga_id, mode
             )
-            if self._step_blocked(step):
+            if self._step_blocked(step) or self._tables_full(step):
                 return
             step()
         self._bump(structural=False)
@@ -5526,7 +5550,7 @@ class ProjectService(
             step = functools.partial(
                 self._svc.set_group_range_security, self._pid, range_id, mode
             )
-            if self._step_blocked(step):
+            if self._step_blocked(step) or self._tables_full(step):
                 return
             step()
         self._bump(structural=False)
@@ -5699,7 +5723,7 @@ class ProjectService(
             label=S.HISTORY_EV_IMPORT_GAS_FROM.format(file=path.name),
             requires_security=self.com_object_requires_security,
         )
-        if reason := self._step_conflict(step):
+        if reason := self._step_conflict(step) or self._tables_full_reason(step):
             raise ValueError(reason)
         try:
             with self._native_group_edit():
@@ -6855,6 +6879,31 @@ class ProjectService(
             raise
 
     @contextlib.contextmanager
+    def whole_copy(self) -> Generator[None]:
+        """For copies made in many edits: either all of them or none. The security tables are
+        not checked for each edit inside but once all are made, when it is clear which group
+        addresses are secured. When a device has no room there, ``SecurityTablesFull`` names it.
+        On an exception the edits made inside are undone and the history is left as it was."""
+        if self._pid is None or self._tables_checked_later:
+            yield
+            return
+        pid = self._pid
+        with (
+            self._svc.keep_security_tables(pid),
+            self.rollback_on_error(group=True),
+        ):
+            before = self._svc.security_table_sizes(pid)
+            existing = {device.id for device in self._svc.devices(pid)}
+            self._tables_checked_later = True
+            try:
+                yield
+            finally:
+                self._tables_checked_later = False
+            # A device that is not commissioned securely has no copies that are.
+            if before and (reason := self._copies_full_reason(before, existing)):
+                raise SecurityTablesFull(reason)
+
+    @contextlib.contextmanager
     def one_undo_step(
         self,
         label: str | Callable[[], str] | None = None,
@@ -6903,14 +6952,15 @@ class ProjectService(
         """Paste Special: ``options.count`` copies of the elements ``ids`` of ``kind`` in
         ``target`` (see :mod:`.paste`), one undo step named after them; the ids of the copies.
         A group typed for new group addresses that does not exist yet is made first, an undo
-        step of its own. Raises ``PasteError`` when the paste cannot be made. Whatever ends it,
-        nothing is changed then."""
+        step of its own. Raises ``PasteError`` when the paste cannot be made and
+        ``SecurityTablesFull`` when the security tables of a device have no room for it.
+        Whatever ends it, nothing is changed then."""
         paster = self._paster()
         if paster is None or not ids:
             return []
 
         def paste() -> list[int]:
-            with self.rollback_on_error():
+            with self.whole_copy():
                 if options.group_addresses is GroupAddressCopy.CREATE_NEW:
                     with self.one_undo_step():
                         paster.target_range(options, create=True)
@@ -6947,7 +6997,8 @@ class ProjectService(
         "lost_lines", "lost_areas") when not everything can be created and ``accept_losses``
         is not set (nothing is changed then), ``CopyOptionsError`` for options that cannot be
         used, ``KeyError`` for an unknown element or target, ``MediumError`` when the medium
-        rules refuse a copy (nothing is changed then)."""
+        rules refuse a copy and ``SecurityTablesFull`` when the security tables of a device
+        have no room for it (nothing is changed then)."""
         paster = self._paster()
         if paster is None or not ids:
             return []
@@ -6970,7 +7021,7 @@ class ProjectService(
 
         def copy() -> list[int]:
             nonlocal created
-            with self.one_undo_step(label, atomic=True):
+            with self.whole_copy(), self.one_undo_step(label):
                 created = paster.copy_planned(plan)
             return created
 

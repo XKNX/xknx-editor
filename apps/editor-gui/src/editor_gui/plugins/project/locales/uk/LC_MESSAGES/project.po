@@ -1707,6 +1707,12 @@ msgstr "У проєкті немає сертифікатів пристроїв
 msgid "The security tables of {device} cannot hold this link."
 msgstr "Таблиці захисту {device} не можуть вмістити цей зв'язок."
 
+msgid "The security tables of {device} have no room for this change."
+msgstr "У таблицях захисту {device} немає місця для цієї зміни."
+
+msgid "The copy “{device}” needs larger security tables than its application allows."
+msgstr "Копії «{device}» потрібні більші таблиці захисту, ніж дозволяє її застосунок."
+
 msgid "Point-to-Point and Broadcast"
 msgstr "Точка-точка та широкомовлення"
 

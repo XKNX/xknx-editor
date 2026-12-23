@@ -947,6 +947,48 @@ class MenuStrings:
         )
 
     @property
+    def IMPORT_NOTES_TITLE_MISSING(self) -> str:
+        return _("Not Everything Was Imported")
+
+    @property
+    def IMPORT_NOTES_INTRO_IMPORT_MISSING(self) -> str:
+        return _("The project is open, but parts of the original file are missing:")
+
+    @property
+    def IMPORT_NOTES_INTRO_EXPORT_MISSING(self) -> str:
+        return _(
+            "This project was imported without some parts of the original file. They can be "
+            "missing in this export too:"
+        )
+
+    @property
+    def IMPORT_NOTE_NEWER_PROJECT_SCHEMA(self) -> str:
+        return _(
+            "The original file has project format {version}, which was too new for this "
+            "editor. Some of its data can be missing. If your ETS can export the project in "
+            "format {supported}, import that file instead."
+        )
+
+    @property
+    def IMPORT_NOTE_NEWER_PRODUCT_SCHEMA(self) -> str:
+        return _(
+            "The product data in the original file has format {version} and could not be "
+            "read. Devices whose products are not in the catalog cannot be edited. Import "
+            "the .knxprod files of these products and open the project again."
+        )
+
+    def IMPORT_NOTE_SKIPPED_INSTALLATIONS(self, count: int) -> str:
+        return _.plural(
+            "{count} more installation of the original file was not imported ({files}). Its "
+            "devices and group addresses are missing here and in every export. Keep the "
+            "original file.",
+            "{count} more installations of the original file were not imported ({files}). "
+            "Their devices and group addresses are missing here and in every export. Keep "
+            "the original file.",
+            count,
+        )
+
+    @property
     def IMPORT_NOTES_CLOSE(self) -> str:
         return _("Close")
 

@@ -547,6 +547,26 @@ msgstr "Je project is zonder problemen geopend en alles wat je nodig hebt om te 
 msgid "This project came from a file with a few extra details this editor does not use. The export leaves these out:"
 msgstr "Dit project komt uit een bestand met enkele extra details die deze editor niet gebruikt. Bij de export worden deze weggelaten:"
 
+msgid "Not Everything Was Imported"
+msgstr "Niet alles is geïmporteerd"
+
+msgid "The project is open, but parts of the original file are missing:"
+msgstr "Het project is geopend, maar delen van het originele bestand ontbreken:"
+
+msgid "This project was imported without some parts of the original file. They can be missing in this export too:"
+msgstr "Dit project is geïmporteerd zonder sommige delen van het originele bestand. Ze kunnen ook in deze export ontbreken:"
+
+msgid "The original file has project format {version}, which was too new for this editor. Some of its data can be missing. If your ETS can export the project in format {supported}, import that file instead."
+msgstr "Het originele bestand heeft projectformaat {version}, dat te nieuw was voor deze editor. Een deel van de gegevens kan ontbreken. Als uw ETS het project in formaat {supported} kan exporteren, importeer dan dat bestand."
+
+msgid "The product data in the original file has format {version} and could not be read. Devices whose products are not in the catalog cannot be edited. Import the .knxprod files of these products and open the project again."
+msgstr "De productgegevens in het originele bestand hebben formaat {version} en konden niet worden gelezen. Apparaten waarvan de producten niet in de catalogus staan, kunnen niet worden bewerkt. Importeer de .knxprod-bestanden van deze producten en open het project opnieuw."
+
+msgid "{count} more installation of the original file was not imported ({files}). Its devices and group addresses are missing here and in every export. Keep the original file."
+msgid_plural "{count} more installations of the original file were not imported ({files}). Their devices and group addresses are missing here and in every export. Keep the original file."
+msgstr[0] "{count} andere installatie uit het originele bestand is niet geïmporteerd ({files}). De apparaten en groepsadressen ervan ontbreken hier en in elke export. Bewaar het originele bestand."
+msgstr[1] "{count} andere installaties uit het originele bestand zijn niet geïmporteerd ({files}). De apparaten en groepsadressen ervan ontbreken hier en in elke export. Bewaar het originele bestand."
+
 msgid "For example: {examples}"
 msgstr "Bijvoorbeeld: {examples}"
 

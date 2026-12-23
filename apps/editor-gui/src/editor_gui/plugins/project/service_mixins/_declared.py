@@ -429,6 +429,20 @@ class Declared:
             *,
             is_sending: bool = False,
         ) -> str | None: ...
+        def _device_without_room(
+            self,
+            com_object_id: int,
+            ga: "LinkAddress",
+            sending_link: int | None = None,
+            *,
+            is_sending: bool = False,
+        ) -> Device | None: ...
+        def _tables_full(self, step: Callable[[], object]) -> bool: ...
+        def _tables_full_reason(self, step: Callable[[], object]) -> str | None: ...
+
+        # Whether the edits made now are checked together (see ``ProjectService.whole_copy``).
+        _tables_checked_later: bool
+
         def _link_would_unsecure(
             self, com_object_id: int, ga: "LinkAddress"
         ) -> bool: ...

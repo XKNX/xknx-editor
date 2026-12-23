@@ -397,6 +397,27 @@ msgstr "Proiectul s-a deschis fără probleme și aveți tot ce vă trebuie pent
 msgid "This project came from a file with a few extra details this editor does not use. The export leaves these out:"
 msgstr "Acest proiect provine dintr-un fișier cu câteva detalii suplimentare pe care acest editor nu le folosește. Exportul le omite:"
 
+msgid "Not Everything Was Imported"
+msgstr "Nu s-a importat tot"
+
+msgid "The project is open, but parts of the original file are missing:"
+msgstr "Proiectul este deschis, dar lipsesc părți din fișierul original:"
+
+msgid "This project was imported without some parts of the original file. They can be missing in this export too:"
+msgstr "Acest proiect a fost importat fără unele părți din fișierul original. Ele pot lipsi și din acest export:"
+
+msgid "The original file has project format {version}, which was too new for this editor. Some of its data can be missing. If your ETS can export the project in format {supported}, import that file instead."
+msgstr "Fișierul original are formatul de proiect {version}, care era prea nou pentru acest editor. Unele dintre datele sale pot lipsi. Dacă ETS-ul dvs. poate exporta proiectul în formatul {supported}, importați în schimb acel fișier."
+
+msgid "The product data in the original file has format {version} and could not be read. Devices whose products are not in the catalog cannot be edited. Import the .knxprod files of these products and open the project again."
+msgstr "Datele de produs din fișierul original au formatul {version} și nu au putut fi citite. Dispozitivele ale căror produse nu sunt în catalog nu pot fi editate. Importați fișierele .knxprod ale acestor produse și deschideți din nou proiectul."
+
+msgid "{count} more installation of the original file was not imported ({files}). Its devices and group addresses are missing here and in every export. Keep the original file."
+msgid_plural "{count} more installations of the original file were not imported ({files}). Their devices and group addresses are missing here and in every export. Keep the original file."
+msgstr[0] "{count} altă instalație din fișierul original nu a fost importată ({files}). Dispozitivele și adresele ei de grup lipsesc aici și din orice export. Păstrați fișierul original."
+msgstr[1] "{count} alte instalații din fișierul original nu au fost importate ({files}). Dispozitivele și adresele lor de grup lipsesc aici și din orice export. Păstrați fișierul original."
+msgstr[2] "{count} de alte instalații din fișierul original nu au fost importate ({files}). Dispozitivele și adresele lor de grup lipsesc aici și din orice export. Păstrați fișierul original."
+
 msgid "{count} device(s) had no place in the original file, so they were left out."
 msgstr "Dispozitive fără loc în fișierul original, care au fost omise: {count}."
 

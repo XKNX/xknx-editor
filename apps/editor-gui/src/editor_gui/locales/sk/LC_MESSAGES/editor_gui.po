@@ -397,6 +397,27 @@ msgstr "Váš projekt sa bez problémov otvoril a všetko, čo na prácu potrebu
 msgid "This project came from a file with a few extra details this editor does not use. The export leaves these out:"
 msgstr "Tento projekt pochádza zo súboru s niekoľkými doplnkovými údajmi, ktoré tento editor nepoužíva. Export ich vynechá:"
 
+msgid "Not Everything Was Imported"
+msgstr "Neimportovalo sa všetko"
+
+msgid "The project is open, but parts of the original file are missing:"
+msgstr "Projekt je otvorený, ale chýbajú v ňom časti pôvodného súboru:"
+
+msgid "This project was imported without some parts of the original file. They can be missing in this export too:"
+msgstr "Tento projekt bol importovaný bez niektorých častí pôvodného súboru. Môžu chýbať aj v tomto exporte:"
+
+msgid "The original file has project format {version}, which was too new for this editor. Some of its data can be missing. If your ETS can export the project in format {supported}, import that file instead."
+msgstr "Pôvodný súbor má formát projektu {version}, ktorý bol pre tento editor príliš nový. Niektoré údaje môžu chýbať. Ak vaše ETS dokáže projekt exportovať vo formáte {supported}, importujte radšej tento súbor."
+
+msgid "The product data in the original file has format {version} and could not be read. Devices whose products are not in the catalog cannot be edited. Import the .knxprod files of these products and open the project again."
+msgstr "Údaje produktov v pôvodnom súbore majú formát {version} a nedali sa načítať. Zariadenia, ktorých produkty nie sú v katalógu, sa nedajú upravovať. Importujte súbory .knxprod týchto produktov a projekt znova otvorte."
+
+msgid "{count} more installation of the original file was not imported ({files}). Its devices and group addresses are missing here and in every export. Keep the original file."
+msgid_plural "{count} more installations of the original file were not imported ({files}). Their devices and group addresses are missing here and in every export. Keep the original file."
+msgstr[0] "{count} ďalšia inštalácia z pôvodného súboru nebola importovaná ({files}). Jej zariadenia a skupinové adresy chýbajú tu aj v každom exporte. Pôvodný súbor si ponechajte."
+msgstr[1] "{count} ďalšie inštalácie z pôvodného súboru neboli importované ({files}). Ich zariadenia a skupinové adresy chýbajú tu aj v každom exporte. Pôvodný súbor si ponechajte."
+msgstr[2] "{count} ďalších inštalácií z pôvodného súboru nebolo importovaných ({files}). Ich zariadenia a skupinové adresy chýbajú tu aj v každom exporte. Pôvodný súbor si ponechajte."
+
 msgid "{count} device(s) had no place in the original file, so they were left out."
 msgstr "Zariadenia bez miesta v pôvodnom súbore, ktoré boli preto vynechané: {count}."
 
