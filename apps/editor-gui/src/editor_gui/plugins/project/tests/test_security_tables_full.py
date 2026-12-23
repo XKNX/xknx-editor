@@ -15,6 +15,7 @@ from editor_gui.plugins.catalog.tests.test_delete_product import _project_with_d
 from editor_gui.plugins.project.extended_copy import ExtendedCopyOptions, SourceKind
 from editor_gui.plugins.project.paste import PasteTarget
 from editor_gui.plugins.project.service import ProjectService, SecurityTablesFull
+from editor_gui.plugins.project.strings import S
 from xknxeditor.proj.core.paste import GroupAddressCopy, PasteOptions
 
 from .test_bulk_undo import _interface, _plugin, _secure_pair
@@ -25,6 +26,7 @@ from .test_sending_address import (
     _security_table,
     _senders,
 )
+from .test_tunnel_group_addresses import with_tunnels
 
 _SENDING_FLAGS = ("transmit", "read", "read_on_init")
 
@@ -363,6 +365,53 @@ def test_the_tunnel_of_an_interface_takes_a_place(
     co_id = _output(proj, sender).db_id
     assert proj.link_com_object_to_ga(co_id, shared, on_refused=reasons.append) is None
     assert reasons and reasons[0].startswith("The security tables of ")
+
+
+def test_assigning_a_group_address_to_a_tunnel_is_refused(
+    proj: ProjectService, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The tunnel becomes a sender on it, which each device linked to it has to know."""
+    with_tunnels(monkeypatch)
+    interface, peer = _interface(proj)
+    pid = proj._pid  # pyright: ignore[reportPrivateUsage]
+    assert pid is not None
+    # The push-button stands in for a KNX IP Secure device.
+    session = proj._svc._state(pid).session  # pyright: ignore[reportPrivateUsage]
+    session.info["security_context"].is_tunnel = lambda *_args: True
+    sender = proj.clone_device(peer)[0]
+    device = proj.find_device_by_node_id(sender)
+    assert device is not None
+    proj.set_secure_commissioning(device, True)
+    (shared,) = [ga.id for ga in proj.group_addresses if ga.name == "Shared"]
+    assert proj.link_com_object_to_ga(_output(proj, sender).db_id, shared) is not None
+
+    def sizes() -> tuple[int, int]:
+        return proj._svc.security_table_sizes(pid, [peer])[peer]  # pyright: ignore[reportPrivateUsage]
+
+    def change(**change: list[int]) -> set[int] | None:
+        return proj.change_bus_interface_group_addresses(interface, "BI-1", **change)
+
+    assert sizes() == (1, 2)
+    program = _program(proj, peer)
+    monkeypatch.setattr(program, "max_security_individual_address_entries", 1)
+    # Taking it away needs no room.
+    assert change(remove=[shared]) is not None
+    assert sizes() == (1, 1)
+
+    history, told = proj.history(), _refusals(proj)
+    assert change(add=[shared]) is None
+    full = proj.find_device_by_node_id(peer)
+    assert full is not None
+    assert told == [
+        S.SECURE_TABLES_NO_ROOM.format(
+            device=f"{full.individual_address} {full.display_name}"
+        )
+    ]
+    assert proj.history() == history and sizes() == (1, 1)
+
+    monkeypatch.setattr(program, "max_security_individual_address_entries", 2)
+    assert change(add=[shared]) is not None
+    assert len(told) == 1 and sizes() == (1, 2)
 
 
 # -- copies -------------------------------------------------------------------------------------

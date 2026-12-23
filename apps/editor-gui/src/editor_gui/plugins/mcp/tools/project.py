@@ -4055,7 +4055,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         with security "On" is refused unless the interface is secured and its device commissioned
         securely. One with "Auto" is in the clear while it is assigned to an interface that is not
         secured by its own setting; that is refused when a group object on it requires security.
-        A refused address fails the call without a change. This does not write the bus."""
+        Refused too when a linked device has no room for the tunnel in its KNX Secure tables; the
+        error names it. A refused address fails the call without a change. This does not write the bus."""
         require_project(ctx)
         return ctx.run_locked(
             lambda: change_bus_interface(

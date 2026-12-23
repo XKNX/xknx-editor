@@ -713,8 +713,9 @@ class GroupLinksMixin(Declared):
         filter table changes with it have to be loaded then, and with KNX Data Secure the devices
         that get the tunnel as a sender or lose it. Returns these devices; ``None`` when nothing
         changed or it was refused: a group address with Security ``On`` needs a secured tunnel of
-        a device commissioned securely, and one in the clear cannot have a group object that
-        requires security. ``ValueError`` for a bus interface the device does not have."""
+        a device commissioned securely, one in the clear cannot have a group object that requires
+        security, and the devices linked to a secured one need room for the tunnel in their
+        security tables. ``ValueError`` for a bus interface the device does not have."""
         from xknxeditor.proj import GroupAddressSecurityError
 
         device = self.find_device_by_node_id(node_id)
@@ -735,7 +736,7 @@ class GroupLinksMixin(Declared):
                 remove=remove,
                 couplers=self._couplers_changed_by(device, ref_id, add, remove),
             )
-            if self._step_blocked(step):
+            if self._step_blocked(step) or (add and self._tables_full(step)):
                 return None
             try:
                 marked = step()
