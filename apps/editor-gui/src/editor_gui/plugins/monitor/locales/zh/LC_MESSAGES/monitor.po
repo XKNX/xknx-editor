@@ -182,6 +182,18 @@ msgstr "电报尚未导出。仍要清除吗？"
 msgid "The telegrams have not been exported. Loading a recording replaces them and stops the recording. Continue?"
 msgstr "电报尚未导出。加载记录将替换这些电报并停止记录。继续吗？"
 
+msgid "The telegrams saved for this project are removed too. Clear them anyway?"
+msgstr "为此项目保存的电报也会被删除。仍要清除吗？"
+
+msgid "Loading a recording replaces the telegrams, also those saved for this project, and stops the recording. Continue?"
+msgstr "加载记录将替换电报（包括为此项目保存的电报）并停止记录。继续吗？"
+
+msgid "The saved telegrams of the Group Monitor could not be read. Their file was kept as {path}."
+msgstr "无法读取组监视器已保存的电报。其文件已保留为 {path}。"
+
+msgid "Not sent: Block Bus Writes is on (Settings > Connection)"
+msgstr "未发送：“阻止写入总线”已开启（设置 > 连接）"
+
 msgid "Loading a recording replaces the telegrams and stops the recording. Continue?"
 msgstr "加载记录将替换电报并停止记录。继续吗？"
 
