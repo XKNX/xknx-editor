@@ -5737,6 +5737,9 @@ msgstr "Устройство отклонило сброс: этот тип сб
 msgid "Not confirmed"
 msgstr "Не подтверждено"
 
+msgid "{path} (the editor's local copy of it)"
+msgstr "{path} (локальная копия редактора)"
+
 msgid "The other version of the project is kept as {path}."
 msgstr "Другая версия проекта сохранена как {path}."
 

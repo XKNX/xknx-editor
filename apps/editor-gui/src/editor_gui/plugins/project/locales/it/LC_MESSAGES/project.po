@@ -5744,6 +5744,9 @@ msgstr "Il dispositivo ha rifiutato il reset: non supporta questo tipo di reset.
 msgid "Not confirmed"
 msgstr "Non confermato"
 
+msgid "{path} (the editor's local copy of it)"
+msgstr "{path} (copia locale dell'editor)"
+
 msgid "The other version of the project is kept as {path}."
 msgstr "L'altra versione del progetto è conservata come {path}."
 

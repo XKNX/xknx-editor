@@ -5741,6 +5741,9 @@ msgstr "El dispositivo rechazó el restablecimiento: no admite este tipo de rest
 msgid "Not confirmed"
 msgstr "Sin confirmar"
 
+msgid "{path} (the editor's local copy of it)"
+msgstr "{path} (copia local del editor)"
+
 msgid "The other version of the project is kept as {path}."
 msgstr "La otra versión del proyecto se conserva como {path}."
 

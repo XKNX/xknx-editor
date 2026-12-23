@@ -5714,6 +5714,9 @@ msgstr "Het apparaat heeft de reset geweigerd: het ondersteunt dit reset-type ni
 msgid "Not confirmed"
 msgstr "Niet bevestigd"
 
+msgid "{path} (the editor's local copy of it)"
+msgstr "{path} (lokale kopie van de editor)"
+
 msgid "The other version of the project is kept as {path}."
 msgstr "De andere versie van het project is bewaard als {path}."
 

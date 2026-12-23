@@ -5819,6 +5819,9 @@ msgstr "Naprava je zavrnila ponastavitev: te vrste ponastavitve ne podpira."
 msgid "Not confirmed"
 msgstr "Ni potrjeno"
 
+msgid "{path} (the editor's local copy of it)"
+msgstr "{path} (lokalna kopija urejevalnika)"
+
 msgid "The other version of the project is kept as {path}."
 msgstr "Druga različica projekta je shranjena kot {path}."
 

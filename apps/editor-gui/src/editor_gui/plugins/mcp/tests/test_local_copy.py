@@ -3,6 +3,7 @@ chooses the version to go on with, without any dialog."""
 
 from __future__ import annotations
 
+import os
 import shutil
 from pathlib import Path
 
@@ -108,3 +109,42 @@ async def test_a_client_is_told_that_the_local_copy_is_damaged(
     (notice,) = opened["notices"]
     assert "is damaged" in notice
     assert str(kept) in notice
+
+
+@pytest.mark.parametrize("empty", [False, True], ids=["missing", "empty"])
+async def test_a_failed_open_names_the_project_file(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, empty: bool
+) -> None:
+    mcp, _, home = _on_a_drive(tmp_path, monkeypatch)
+    if empty:
+        home.touch()
+    async with Client(mcp) as client:
+        with pytest.raises(ToolError) as caught:
+            await client.call_tool("project_open", {"path": str(home)})
+    assert f"{home} is missing or empty" in str(caught.value)
+    assert "copies" not in str(caught.value)
+
+
+@pytest.mark.skipif(
+    os.name == "nt" or (hasattr(os, "geteuid") and os.geteuid() == 0),
+    reason="permissions do not stop this user from writing",
+)
+async def test_an_unusable_local_copy_is_told_with_the_project_file(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    mcp, project, home = _on_a_drive(tmp_path, monkeypatch)
+    async with Client(mcp) as client:
+        await _data(client, "project_new", path=str(home))
+        copy = project.working_path
+        assert copy is not None
+        await _data(client, "project_close")
+        copy.chmod(0o444)
+        opened = await _data(client, "project_open", path=str(home))
+        status = await _data(client, "project_status")
+        copy.unlink()
+        with pytest.raises(ToolError) as caught:
+            await client.call_tool("project_create_group_address", {"address": "1/1/1"})
+    assert status["read_only"] == opened["read_only"]
+    for text in (opened["read_only"], str(caught.value)):
+        assert f"{home} (the editor's local copy of it)" in text
+        assert "copies" not in text

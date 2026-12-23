@@ -5680,6 +5680,9 @@ msgstr "Enheten avvisade återställningen: den stöder inte denna återställni
 msgid "Not confirmed"
 msgstr "Inte bekräftad"
 
+msgid "{path} (the editor's local copy of it)"
+msgstr "{path} (redigerarens lokala kopia)"
+
 msgid "The other version of the project is kept as {path}."
 msgstr "Den andra versionen av projektet finns kvar som {path}."
 

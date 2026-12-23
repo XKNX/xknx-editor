@@ -5743,6 +5743,9 @@ msgstr "L'appareil a refusé la réinitialisation : il ne prend pas en charge ce
 msgid "Not confirmed"
 msgstr "Non confirmé"
 
+msgid "{path} (the editor's local copy of it)"
+msgstr "{path} (copie locale de l'éditeur)"
+
 msgid "The other version of the project is kept as {path}."
 msgstr "L'autre version du projet est conservée sous {path}."
 

@@ -5763,6 +5763,9 @@ msgstr "Dispozitivul a refuzat resetarea: nu acceptă acest tip de resetare."
 msgid "Not confirmed"
 msgstr "Neconfirmată"
 
+msgid "{path} (the editor's local copy of it)"
+msgstr "{path} (copia locală a editorului)"
+
 msgid "The other version of the project is kept as {path}."
 msgstr "Cealaltă versiune a proiectului este păstrată ca {path}."
 

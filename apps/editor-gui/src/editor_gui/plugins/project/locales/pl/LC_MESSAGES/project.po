@@ -5736,6 +5736,9 @@ msgstr "Urządzenie odrzuciło reset: nie obsługuje tego typu resetu."
 msgid "Not confirmed"
 msgstr "Niepotwierdzony"
 
+msgid "{path} (the editor's local copy of it)"
+msgstr "{path} (kopia lokalna edytora)"
+
 msgid "The other version of the project is kept as {path}."
 msgstr "Druga wersja projektu została zachowana jako {path}."
 

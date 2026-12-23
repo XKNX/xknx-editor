@@ -5680,6 +5680,9 @@ msgstr "Laite hylkäsi nollauksen: se ei tue tätä nollauksen tyyppiä."
 msgid "Not confirmed"
 msgstr "Ei vahvistettu"
 
+msgid "{path} (the editor's local copy of it)"
+msgstr "{path} (editorin paikallinen kopio)"
+
 msgid "The other version of the project is kept as {path}."
 msgstr "Projektin toinen versio säilytetään tiedostona {path}."
 
