@@ -2123,6 +2123,9 @@ msgstr "Adres 0 ile 15 arasında bir sayıdır."
 msgid "Address {address} is already in use."
 msgstr "{address} adresi zaten kullanılıyor."
 
+msgid "The project has no line {line}."
+msgstr "Projede {line} linyesi yok."
+
 msgid "Set area description"
 msgstr "Alan tanımını belirle"
 

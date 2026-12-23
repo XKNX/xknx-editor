@@ -4,10 +4,12 @@ IP download."""
 
 from __future__ import annotations
 
+from collections.abc import Iterator
 from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
+from imgui_bundle import imgui
 
 from editor_gui.plugins.base import Logger
 from editor_gui.plugins.catalog.service import CatalogService
@@ -19,6 +21,12 @@ from editor_gui.plugins.project.service import (
     additional_address_error_text,
 )
 from editor_gui.plugins.project.strings import S
+from editor_gui.plugins.project.tests.test_tools_project_switch import (
+    _frame,
+    _panel,
+    _press,
+    _Project,
+)
 from xknxeditor.prod import Application
 from xknxeditor.prod.application import parse_application_xml
 from xknxeditor.proj import AdditionalAddressError
@@ -54,6 +62,16 @@ def proj(tmp_path: Path) -> ProjectService:
     return service
 
 
+@pytest.fixture
+def context() -> Iterator[None]:
+    ctx = imgui.create_context()
+    io = imgui.get_io()
+    io.display_size = imgui.ImVec2(800, 600)
+    io.backend_flags |= imgui.BackendFlags_.renderer_has_textures
+    yield
+    imgui.destroy_context(ctx)
+
+
 def _add(
     proj: ProjectService,
     app: Application,
@@ -63,6 +81,10 @@ def _add(
     node_id = proj.add_device("P-1", program, name, app)
     assert node_id is not None
     return node_id
+
+
+def _number(address: str) -> int:
+    return int(address.rpartition(".")[2])
 
 
 def _line(proj: ProjectService, node_id: int) -> str:
@@ -213,11 +235,15 @@ def test_history_label_without_a_label() -> None:
     )
 
 
-def _replace(proj: ProjectService, target: int, template: int) -> tuple[int, list[str]]:
+def _plugin(proj: ProjectService) -> ProjectPlugin:
     plugin = ProjectPlugin.__new__(ProjectPlugin)
     log = SimpleNamespace(info=lambda *_a, **_k: None)
     plugin._api = SimpleNamespace(project=proj, log=log)  # type: ignore[assignment]
-    return plugin.tools_replace_device(target, template)
+    return plugin
+
+
+def _replace(proj: ProjectService, target: int, template: int) -> tuple[int, list[str]]:
+    return _plugin(proj).tools_replace_device(target, template)
 
 
 def test_a_replacement_gets_its_additional_addresses_beside_the_old_address(
@@ -267,3 +293,72 @@ def test_a_replacement_is_no_worse_than_a_device_without_its_additional_addresse
     (new,) = (d for d in proj.devices if d.node_id != template)
     assert new.node_id != target
     assert bool(new.individual_address) is not parked
+
+
+def test_an_additional_address_of_another_device_is_told_as_in_use(
+    proj: ProjectService, app: Application
+) -> None:
+    interface = _add(proj, app)
+    switch = _add(proj, _app(0), "Switch", "HP-2")
+    taken = proj.additional_addresses(interface)[0].address
+    assert taken is not None
+    device = proj.find_device_by_node_id(switch)
+    assert device is not None
+    before = device.individual_address
+    told: list[str] = []
+    proj.set_programming_guard(lambda _node: None, told.append)
+    assert not proj.set_device_individual_address(switch, before, taken)
+    assert told == [S.TOPOLOGY_ADDRESS_IN_USE.format(address=taken)]
+    device = proj.find_device_by_node_id(switch)
+    assert device is not None and device.individual_address == before
+
+
+def test_a_line_without_room_for_the_additional_addresses_is_told(
+    proj: ProjectService,
+) -> None:
+    moved = _add(proj, _app(200))
+    device = proj.find_device_by_node_id(moved)
+    assert device is not None
+    home = device.individual_address
+    line = _line(proj, moved)
+    area = next(a for a in proj.get_areas() if str(a.area_number) == line.split(".")[0])
+    assert proj.create_line(area.id, 7, "Seven") is not None
+    away = f"{area.area_number}.7.1"
+    assert proj.set_device_individual_address(moved, home, away)
+    other = _add(proj, _app(200), "Other", "HP-2")
+    assert _line(proj, other) == line
+    assert len(proj.additional_addresses(other)) == 200
+    told: list[str] = []
+    proj.set_programming_guard(lambda _node: None, told.append)
+    assert not proj.set_device_individual_address(moved, away, f"{line}.2")
+    assert told == [S.ADDITIONAL_ADDRESSES_NOT_ENOUGH]
+    device = proj.find_device_by_node_id(moved)
+    assert device is not None and device.individual_address == away
+
+
+@pytest.mark.usefixtures("context")
+def test_a_refused_shift_tells_its_reason_once(
+    proj: ProjectService, app: Application, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    interface = _add(proj, app)
+    switch = _add(proj, _app(0), "Switch", "HP-2")
+    device = proj.find_device_by_node_id(switch)
+    taken = proj.additional_addresses(interface)[0].address
+    assert device is not None and taken is not None
+    offset = _number(taken) - _number(device.individual_address)
+    history = proj.history()
+    told: list[str] = []
+    proj.set_programming_guard(lambda _node: None, told.append)
+    tools = _Project()
+    tools.devices = proj.devices
+    monkeypatch.setattr(tools, "shift", _plugin(proj).tools_shift_addresses)
+    panel = _panel(tools)
+    panel._selected_nodes = {switch}
+    panel._shift_offset = offset
+    _press(monkeypatch, S.TOOLS_SHIFT_RUN)
+    _frame(panel, panel._render_shift_ia_tab)
+    assert told == [S.TOPOLOGY_ADDRESS_IN_USE.format(address=taken)]
+    # Beside the message, the panel only counts the error.
+    done, error = S.TOOLS_SHIFT_DONE(0), S.TOOLS_ERRORS(1)
+    assert panel._status == f"{done.format(count=0)}  {error.format(count=1)}"
+    assert proj.history() == history

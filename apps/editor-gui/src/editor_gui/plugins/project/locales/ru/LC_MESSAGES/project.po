@@ -2123,6 +2123,9 @@ msgstr "Адрес — это число от 0 до 15."
 msgid "Address {address} is already in use."
 msgstr "Адрес {address} уже используется."
 
+msgid "The project has no line {line}."
+msgstr "В проекте нет линии {line}."
+
 msgid "Set area description"
 msgstr "Задать описание области"
 

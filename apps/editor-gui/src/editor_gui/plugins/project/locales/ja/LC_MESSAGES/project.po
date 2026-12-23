@@ -2121,6 +2121,9 @@ msgstr "アドレスは 0 から 15 までの数値です。"
 msgid "Address {address} is already in use."
 msgstr "アドレス {address} は既に使用されています。"
 
+msgid "The project has no line {line}."
+msgstr "プロジェクトにライン {line} はありません。"
+
 msgid "Set area description"
 msgstr "エリアの説明を設定"
 

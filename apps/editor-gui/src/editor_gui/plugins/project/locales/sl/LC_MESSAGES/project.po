@@ -2153,6 +2153,9 @@ msgstr "Naslov je število od 0 do 15."
 msgid "Address {address} is already in use."
 msgstr "Naslov {address} je že v uporabi."
 
+msgid "The project has no line {line}."
+msgstr "Projekt nima linije {line}."
+
 msgid "Set area description"
 msgstr "Nastavitev opisa področja"
 

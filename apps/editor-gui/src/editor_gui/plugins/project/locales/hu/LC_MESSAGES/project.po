@@ -2153,6 +2153,9 @@ msgstr "A cím egy 0 és 15 közötti szám."
 msgid "Address {address} is already in use."
 msgstr "A cím már foglalt: {address}"
 
+msgid "The project has no line {line}."
+msgstr "A projektben nincs ilyen vonal: {line}"
+
 msgid "Set area description"
 msgstr "Terület leírásának beállítása"
 

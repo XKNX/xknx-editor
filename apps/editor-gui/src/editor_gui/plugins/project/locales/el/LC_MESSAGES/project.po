@@ -2123,6 +2123,9 @@ msgstr "Η διεύθυνση είναι ένας αριθμός από 0 έως
 msgid "Address {address} is already in use."
 msgstr "Η διεύθυνση {address} χρησιμοποιείται ήδη."
 
+msgid "The project has no line {line}."
+msgstr "Το έργο δεν έχει γραμμή {line}."
+
 msgid "Set area description"
 msgstr "Ορισμός περιγραφής περιοχής"
 

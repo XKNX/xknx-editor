@@ -2124,6 +2124,9 @@ msgstr "L'indirizzo è un numero da 0 a 15."
 msgid "Address {address} is already in use."
 msgstr "L'indirizzo {address} è già in uso."
 
+msgid "The project has no line {line}."
+msgstr "Il progetto non ha la linea {line}."
+
 msgid "Set area description"
 msgstr "Imposta descrizione area"
 

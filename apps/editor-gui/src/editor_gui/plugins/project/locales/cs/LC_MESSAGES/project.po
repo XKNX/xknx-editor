@@ -2123,6 +2123,9 @@ msgstr "Adresa je číslo od 0 do 15."
 msgid "Address {address} is already in use."
 msgstr "Adresa {address} je již použita."
 
+msgid "The project has no line {line}."
+msgstr "Projekt nemá linii {line}."
+
 msgid "Set area description"
 msgstr "Nastavit popis oblasti"
 

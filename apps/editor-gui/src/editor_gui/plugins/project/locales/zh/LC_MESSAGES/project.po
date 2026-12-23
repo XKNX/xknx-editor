@@ -2120,6 +2120,9 @@ msgstr "地址是 0 到 15 之间的数字。"
 msgid "Address {address} is already in use."
 msgstr "地址 {address} 已被使用。"
 
+msgid "The project has no line {line}."
+msgstr "项目中没有支线 {line}。"
+
 msgid "Set area description"
 msgstr "设置区域说明"
 

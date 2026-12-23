@@ -2155,6 +2155,9 @@ msgstr "Het adres is een getal van 0 tot 15."
 msgid "Address {address} is already in use."
 msgstr "Adres {address} is al in gebruik."
 
+msgid "The project has no line {line}."
+msgstr "Het project heeft geen lijn {line}."
+
 msgid "Set area description"
 msgstr "Gebiedsbeschrijving instellen"
 

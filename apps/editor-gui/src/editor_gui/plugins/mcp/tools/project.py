@@ -3801,12 +3801,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 )
             except MediumError as error:
                 raise ToolError(str(error)) from error
-            updated = _require_device(device.node_id)
-            if updated.individual_address != address:
-                raise ToolError(
-                    f"could not set individual address {address!r} (invalid or already in use)"
-                )
-            return _device_dict(updated)
+            return _device_dict(_require_device(device.node_id))
 
         return ctx.run_locked(_set)
 
