@@ -4951,6 +4951,13 @@ class KnxGuiApp(KnxprojExportMixin, ExportSigningMixin, GaExportMixin, Declared)
         if settled and seen:
             self._tab_order = []
 
+    def _tick_runtime(self) -> None:
+        # A recovery can finish behind another tab. Apply its results and release the
+        # bus before the programming queue tries to start the next operation.
+        self._recover_plugin.service.poll()
+        self._operations.tick()
+        self._keep_awake.hold(self._operations_pending())
+
     def render_overlays(self) -> None:
         if web.active_hub is not None:
             self._update_web_layout()
@@ -5063,12 +5070,7 @@ class KnxGuiApp(KnxprojExportMixin, ExportSigningMixin, GaExportMixin, Declared)
         self._render_signing_key_modal()
         self._connection_plugin.render_window()
         self._render_welcome()
-        # Programming queue: advance it every frame (robust wakeup even if the bus was freed by a
-        # non-queue op) and bring the Operations panel to the front when something was queued.
-        # A recovery that ended behind another tab releases the bus too (its panel is not drawn).
-        self._recover_plugin.service.advance()
-        self._operations.tick()
-        self._keep_awake.hold(self._operations_pending())
+        self._tick_runtime()
         if self._project_plugin.take_operations_focus():
             hello_imgui.get_runner_params().docking_params.focus_dockable_window(
                 f"{_DOCK_LABELS['operations']()}###operations"
