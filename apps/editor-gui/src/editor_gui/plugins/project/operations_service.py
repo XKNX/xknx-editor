@@ -1028,8 +1028,12 @@ class OperationsService:
             or self.project_serial(device.node_id) == serial
         ):
             return
+        # A device that holds a Tool Key is only read with it: the key is this device's.
         self._api.project.set_device_commissioning(
-            device.node_id, serial_number=serial_to_project(serial), from_device=True
+            device.node_id,
+            serial_number=serial_to_project(serial),
+            from_device=True,
+            same_device=True,
         )
 
     def _resolve_application(

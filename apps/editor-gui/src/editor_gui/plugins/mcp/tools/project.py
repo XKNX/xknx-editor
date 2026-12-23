@@ -4117,6 +4117,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         """Store a device's KNX serial number in the project. Identify the device by ``node_id``
         OR ``device_address`` (an individual address like "1.0.30"); pass exactly one.
         serial_number takes 12 hex digits (e.g. "0083:7AA2039C"); an empty string clears it.
+        Another number is that of another device: a KNX Secure one then needs its own device
+        certificate (project_add_device_certificate), and the key of the old device is kept for
+        when its number is set again.
         Returns {node_id, serial_number}. Undoable with project_undo; this records metadata without
         writing hardware. connection_program_device can use it with use_serial_number=true."""
         from editor_gui.device_info import (

@@ -753,6 +753,7 @@ class DownloadsMixin(Declared):
         clear_network: bool = False,
         binary_updates: Mapping[str, tuple[bytes, bytes]] | None = None,
         filter_table_digest: str | None = None,
+        same_device: bool = False,
     ) -> None:
         """Record a device's commissioning state (loaded ticks / serial / last download / MAC
         address / the IP address it was found at); ``download`` for what a download recorded
@@ -762,7 +763,9 @@ class DownloadsMixin(Declared):
         A download can report its own result, as can a device read or a confirmed serial
         takeover (``from_device``). Manual edits must wait until programming ends. A serial number
         read from the device that is not the one the project has is that of another device: what
-        the project counts as loaded is not in it, and like a download it is not undone.
+        the project counts as loaded is not in it, and like a download it is not undone. That
+        device does not hold the loaded keys either, unless it was read with them
+        (``same_device``); see the core method.
         Non-structural: the device's parameter/com-object UI is
         unchanged, so the expensive device cache is preserved (only the revision bumps)."""
         if self._pid is None:
@@ -794,6 +797,7 @@ class DownloadsMixin(Declared):
             clear_network=clear_network,
             binary_updates=binary_updates,
             filter_table_digest=filter_table_digest,
+            same_device=same_device,
         )
         if binary_updates:
             self._refresh_device(node_id)

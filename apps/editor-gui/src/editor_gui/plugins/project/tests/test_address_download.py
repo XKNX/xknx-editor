@@ -218,7 +218,7 @@ def _read_serial(
 def test_read_from_device_stores_the_serial_number() -> None:
     project = _read_serial("M-00FA_A-A012-51-9712", None)
     project.set_device_commissioning.assert_called_once_with(
-        7, serial_number="AIN6ogOc", from_device=True
+        7, serial_number="AIN6ogOc", from_device=True, same_device=True
     )
 
 
