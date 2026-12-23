@@ -26,6 +26,7 @@ from .test_sending_address import (
     _output,
     _security_table,
     _senders,
+    _TableLimits,
 )
 from .test_tunnel_group_addresses import with_tunnels
 
@@ -55,10 +56,10 @@ def _table(proj: ProjectService, node_id: int) -> tuple[int, int]:
     return _security_table(proj, node_id)
 
 
-def _program(proj: ProjectService, node_id: int) -> Any:
+def _program(proj: ProjectService, node_id: int) -> _TableLimits:
     device = proj.find_device_by_node_id(node_id)
     assert device is not None and device.app is not None
-    return device.app.program
+    return _TableLimits(device.app)
 
 
 def _device_of(proj: ProjectService, co_id: int) -> Any:
@@ -202,12 +203,16 @@ def test_activating_is_refused_for_the_tables_of_the_device_itself(
     assert proj.link_com_object_to_ga(co_id, own) is not None
     device = proj.find_device_by_node_id(node)
     assert device is not None and device.app is not None
-    monkeypatch.setattr(device.app.program, "max_security_group_key_table_entries", 1)
+    monkeypatch.setattr(
+        _TableLimits(device.app), "max_security_group_key_table_entries", 1
+    )
     told = _refusals(proj)
     assert proj.set_secure_commissioning(device, True) is False
     assert device.individual_address in told[0]
     assert proj.secure_commissioning(device) is False
-    monkeypatch.setattr(device.app.program, "max_security_group_key_table_entries", 2)
+    monkeypatch.setattr(
+        _TableLimits(device.app), "max_security_group_key_table_entries", 2
+    )
     # The same application: the full device has two keys as well.
     assert proj.set_secure_commissioning(device, True) is True
     assert _table(proj, node)[0] == 2
@@ -1371,25 +1376,30 @@ def test_only_a_new_device_that_can_feed_a_segment_is_counted(
 # -- what is asked for ---------------------------------------------------------------------------
 
 
-def test_only_the_applications_of_tables_that_grow_are_read(
+def test_only_the_limits_of_tables_that_grow_are_read(
     proj: ProjectService, full: tuple[int, int, int], monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Reading the limits loads an application program, which can take seconds."""
-    from xknxeditor.prod import Application
+    """The first time, they are read from the product's file."""
+    from editor_gui.plugins.project.service_mixins import security
 
     (unlinked,) = _addresses(proj, "Unlinked")
-    read: list[str] = []
-    program = Application.program
-    assert isinstance(program, property) and program.fget is not None
-    fget = program.fget
-    monkeypatch.setattr(
-        Application, "program", property(lambda app: read.append(app.id) or fget(app))
-    )
+    read: list[int] = []
+    limits = security._limits  # pyright: ignore[reportPrivateUsage]
+
+    def limits_of(device: Any) -> tuple[int, int]:
+        read.append(device.node_id)
+        return limits(device)
+
+    monkeypatch.setattr(security, "_limits", limits_of)
     proj.set_group_address_security(unlinked, "On")
-    assert not read
     told = _refusals(proj)
     proj.set_group_address_security(full[1], "On")
     assert not read and not told
+    proj.set_group_address_security(full[1], "Off")
+    proj.set_group_address_security(full[1], "Auto")
+    assert full[0] in read and not told
+    # Not on that group address, nor on another one it shares an object with.
+    assert _device_of(proj, full[2]).node_id not in read
 
 
 def test_a_link_far_from_the_limits_needs_no_count(
@@ -1569,12 +1579,8 @@ def test_a_flag_of_a_plugin_object_is_refused(
 
     monkeypatch.setattr(proj._svc, "security_table_sizes", sizes)  # pyright: ignore[reportPrivateUsage]
     program = _program(proj, node_id)
-    monkeypatch.setattr(
-        program, "max_security_individual_address_entries", 1, raising=False
-    )
-    monkeypatch.setattr(
-        program, "max_security_group_key_table_entries", 0, raising=False
-    )
+    monkeypatch.setattr(program, "max_security_individual_address_entries", 1)
+    monkeypatch.setattr(program, "max_security_group_key_table_entries", 0)
     told, history = _refusals(proj), proj.history()
     proj.set_flag(current(proj, node_id), ref, "read", True)
     assert len(told) == 1 and proj.history() == history

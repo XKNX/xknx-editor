@@ -1106,6 +1106,9 @@ class KnxGuiApp(
         self._project_plugin.group_address_extras = (
             self._home_assistant_plugin.render_group_address
         )
+        self._project_plugin.suggest_tunnel_group_addresses = (
+            self._home_assistant_plugin.addresses_for_tunnel
+        )
         self._home_assistant_plugin.connect_like = self._connect_like_home_assistant
         # The Settings window, its pages built once (their settings read the live state).
         self._settings_page_list: list[SettingsPage] | None = None

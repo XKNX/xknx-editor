@@ -29,7 +29,7 @@ from editor_gui.plugins.monitor.formatting import (
     sample_text,
 )
 from editor_gui.plugins.monitor.pdf import table_pdf
-from editor_gui.plugins.monitor.records import MonitorRecord, RecordKind
+from editor_gui.plugins.monitor.records import LogState, MonitorRecord, RecordKind
 from editor_gui.plugins.monitor.service import MonitorKind
 from editor_gui.plugins.monitor.strings import S
 from editor_gui.plugins.monitor.xmlio import export_xml, import_xml
@@ -145,12 +145,16 @@ class TelegramView:
         connection: ConnectionService,
         notify: Callable[[str], None] | None = None,
         on_select_device: Callable[[int], None] | None = None,
+        saved_with_project: Callable[[], bool] | None = None,
     ) -> None:
+        """``saved_with_project``: whether the telegrams are kept in a file of the project, which
+        is emptied or replaced together with them."""
         self.kind = kind
         self._service = service
         self._connection = connection
         self._notify = notify
         self._on_select_device = on_select_device
+        self._saved_with_project = saved_with_project
         self._channel = service.channel(kind)
         self.filter = ""
         # The rows shown: the log's records that match the filter, oldest first.
@@ -171,7 +175,8 @@ class TelegramView:
         self._save_dialog: file_dialogs.SaveFileDialog | None = None
         self._open_dialog: file_dialogs.OpenFileDialog | None = None
         self._pending_export: list[MonitorRecord] = []
-        self._pending_export_all = False
+        # The log's state an export of all its telegrams is of; None for an export of a part.
+        self._pending_state: LogState | None = None
         self._message: tuple[str, bool] | None = None
         self._replay_reported: tuple[int, bool] | None = None
         self._last_index = ProjectIndex()
@@ -223,13 +228,16 @@ class TelegramView:
                 self._source.extend(new)
         if rebuild:
             self._view_gen = log.generation
+            chosen = self.selected_records()
             self._source = log.snapshot()
             self._view = []
             self._pos = 0
             self._view_filter = needle
             self._view_key = key
-            known = {record.number for record in self._source}
-            self.selected &= known
+            # By the records, not their numbers: a log that was replaced counts from 1 again, and
+            # the selection would go over to other telegrams.
+            known = {id(record) for record in self._source} if chosen else set[int]()
+            self.selected = {r.number for r in chosen if id(r) in known}
         if not needle:
             self._view.extend(self._source[self._pos :])
             self._pos = len(self._source)
@@ -347,7 +355,7 @@ class TelegramView:
         if self._icon_button(
             ICON_CLEAR, S.MONITOR_CLEAR, S.TOOL_CLEAR_HINT, has_records
         ):
-            self._ask_unsaved(S.QUESTION_CLEAR_UNSAVED, self._clear)
+            self._ask_clear()
         busy = busmon in (BusmonitorState.STARTING, BusmonitorState.STOPPING)
         if self._icon_button(
             ICON_IMPORT, S.TOOL_IMPORT, S.TOOL_IMPORT_HINT, idle_dialogs and not busy
@@ -677,11 +685,25 @@ class TelegramView:
             lambda: self._service.start(MonitorKind.BUS),
         )
 
-    def _ask_unsaved(self, text: str, action: Callable[[], None]) -> None:
-        if self._channel.log.has_unsaved:
-            self._question = _Question(S.QUESTION_TITLE, text, action)
+    def _loses_saved(self) -> bool:
+        """Whether telegrams saved with the project go when the log is emptied or replaced."""
+        return (
+            self._saved_with_project is not None
+            and self._saved_with_project()
+            and any(record.is_telegram for record in self._channel.log.snapshot())
+        )
+
+    def _ask_clear(self) -> None:
+        if self._loses_saved():
+            self._question = _Question(
+                S.MONITOR_CLEAR, S.QUESTION_CLEAR_SAVED, self._clear
+            )
+        elif self._channel.log.has_unsaved:
+            self._question = _Question(
+                S.QUESTION_TITLE, S.QUESTION_CLEAR_UNSAVED, self._clear
+            )
         else:
-            action()
+            self._clear()
 
     def _clear(self) -> None:
         self._service.clear_log(self.kind)
@@ -690,7 +712,11 @@ class TelegramView:
         self._message = None
 
     def _ask_import(self) -> None:
-        if self._channel.log.has_unsaved:
+        if self._loses_saved():
+            self._question = _Question(
+                S.TOOL_IMPORT, S.QUESTION_IMPORT_SAVED, self._open_import
+            )
+        elif self._channel.log.has_unsaved:
             self._question = _Question(
                 S.QUESTION_TITLE, S.QUESTION_IMPORT_UNSAVED, self._open_import
             )
@@ -711,16 +737,17 @@ class TelegramView:
         self._scope_choice = 0
         self._scope_opened = False
 
-    def _scope_records(self) -> list[MonitorRecord]:
+    def _scope_records(self) -> tuple[list[MonitorRecord], LogState | None]:
+        """The chosen records, and the state of the log when they are all it holds."""
         if self._scope_choice == 1:
-            return self.selected_records()
+            return self.selected_records(), None
         if self._scope_choice == 2:
-            return list(self._view)
-        return self._channel.log.snapshot()
+            return list(self._view), None
+        return self._channel.log.snapshot_state()
 
-    def _export(self, records: list[MonitorRecord], everything: bool) -> None:
+    def _export(self, records: list[MonitorRecord], state: LogState | None) -> None:
         self._pending_export = records
-        self._pending_export_all = everything
+        self._pending_state = state
         stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
         self._save_dialog = file_dialogs.save_file(
             S.TOOL_EXPORT,
@@ -763,6 +790,8 @@ class TelegramView:
 
     def _replay(self) -> None:
         records = self.selected_records() or self._channel.log.snapshot()
+        # Before the start: a short replay can have ended when it returns.
+        self._replay_reported = self._service.replay_result
         plan = self._service.start_replay(records)
         messages: list[str] = []
         if plan.skipped_secure:
@@ -771,7 +800,9 @@ class TelegramView:
                     count=plan.skipped_secure
                 )
             )
-        if plan.refused:
+        if plan.blocked:
+            messages.append(S.REPLAY_BLOCKED)
+        elif plan.refused:
             local = self._service.local_device_reason()
             messages.append(
                 plan.refused if local and plan.refused == local else S.REPLAY_PROTECTED
@@ -785,7 +816,6 @@ class TelegramView:
                     count=plan.skipped_secure
                 )
             )
-        self._replay_reported = self._service.replay_result
 
     def _report_replay(self) -> None:
         result = self._service.replay_result
@@ -859,9 +889,9 @@ class TelegramView:
             self._scope_action = None
             imgui.close_current_popup()
             if ok:
-                records = self._scope_records()
+                records, state = self._scope_records()
                 if action == "export":
-                    self._export(records, self._scope_choice == 0)
+                    self._export(records, state)
                 else:
                     self._print(records, self._last_index)
         end_dialog()
@@ -886,8 +916,9 @@ class TelegramView:
         except OSError as err:
             self._message = (S.EXPORT_FAILED.format(error=err), True)
             return
-        if self._pending_export_all:
-            self._channel.log.mark_saved()
+        if self._pending_state is not None:
+            # Telegrams that arrived while the dialog was open are not in the file.
+            self._channel.log.mark_saved(self._pending_state)
         count = sum(1 for record in records if record.kind is RecordKind.TELEGRAM)
         self._message = (S.EXPORTED(count).format(count=count, path=path), False)
         self._pending_export = []

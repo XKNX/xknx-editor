@@ -289,6 +289,9 @@ msgstr "Pajisjet DALI të gjetura dhe caktimet e tyre"
 msgid "Not copied: {items}"
 msgstr "Nuk u kopjuan: {items}"
 
+msgid "New fixed IP: {items}. Only checked within the project, not in the network."
+msgstr "IP e re fikse: {items}. Kontrolluar vetëm në projekt, jo në rrjet."
+
 msgid "Group object flags"
 msgstr "Flamujt e objekteve të grupit"
 
@@ -1570,6 +1573,12 @@ msgstr "Pajisja në modalitetin e programimit ka numrin serial {found}, projekti
 msgid "Do you want to take over its serial number? The download then starts again with it and asks for its device certificate if the project does not have it."
 msgstr "Doni që projekti të përdorë numrin serial të pajisjes? Programimi rifillon duke përdorur këtë numër dhe kërkon certifikatën e pajisjes nëse projekti nuk e ka."
 
+msgid "The device at the address {address} has the serial number {found}, the project has {stored} for this device."
+msgstr "Pajisja në adresën {address} ka numrin serial {found}, projekti ka {stored} për këtë pajisje."
+
+msgid "Do you want to take over its serial number and load this device? The download then starts again and overwrites it. With No, nothing is written."
+msgstr "Doni që projekti të përdorë numrin serial të saj dhe ta programoni këtë pajisje? Programimi rifillon dhe e mbishkruan atë. Me Jo nuk shkruhet asgjë."
+
 msgid "Serial number {serial} taken over: the download starts again with it."
 msgstr "Numri serial {serial} u vendos në projekt; programimi rifillon duke përdorur këtë numër."
 
@@ -2015,6 +2024,38 @@ msgstr "Cakto adresa grupi"
 
 msgid "A main or middle group assigns the group addresses it has now, not the ones created in it later."
 msgstr "Një grup kryesor ose i mesëm cakton adresat e grupit që ka tani, jo ato që krijohen në të më vonë."
+
+msgid "Suggest from Home Assistant…"
+msgstr "Sugjero nga Home Assistant…"
+
+msgid "Suggest Group Addresses from Home Assistant"
+msgstr "Sugjero adresa grupi nga Home Assistant"
+
+msgid "Home Assistant uses these group addresses, and they are not assigned to this tunnel yet. Assign them to the tunnel Home Assistant is connected through."
+msgstr "Home Assistant i përdor këto adresa grupi dhe ato nuk i janë caktuar ende këtij tuneli. Caktojini tunelit përmes të cilit është lidhur Home Assistant."
+
+msgid "Every group address of the project that Home Assistant uses is assigned to this tunnel."
+msgstr "Të gjitha adresat e grupit të projektit që përdor Home Assistant i janë caktuar këtij tuneli."
+
+msgid "Home Assistant also uses {count} group address the project does not have. The Home Assistant menu can add it."
+msgid_plural "Home Assistant also uses {count} group addresses the project does not have. The Home Assistant menu can add them."
+msgstr[0] "Home Assistant përdor edhe {count} adresë grupi që projekti nuk e ka. Mund të shtohet nga menuja Home Assistant."
+msgstr[1] "Home Assistant përdor edhe {count} adresa grupi që projekti nuk i ka. Mund të shtohen nga menuja Home Assistant."
+
+msgid "Group Addresses the Couplers Let Through"
+msgstr "Adresat e grupit që bashkuesit i lënë të kalojnë"
+
+msgid "No coupler with a filter table was found. Couplers without product data are not counted."
+msgstr "Nuk u gjet asnjë bashkues me tabelë filtri. Bashkuesit pa të dhëna produkti nuk llogariten."
+
+msgid "Coupler"
+msgstr "Bashkuesi"
+
+msgid "Before"
+msgstr "Para"
+
+msgid "After"
+msgstr "Pas"
 
 msgid "Internal"
 msgstr "I brendshëm"

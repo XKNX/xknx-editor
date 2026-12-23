@@ -17,7 +17,10 @@ from editor_gui.plugins.connection.service import ConnectionService
 from editor_gui.plugins.logger.service import LogService
 from editor_gui.plugins.project.operations_service import OperationsService
 from editor_gui.plugins.project.plugin import ProjectPlugin
-from editor_gui.plugins.project.service import ProjectService
+from editor_gui.plugins.project.service import (
+    ProjectService,
+    SuggestedGroupAddresses,
+)
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.tests import (
     test_tunnel_group_addresses as service_tests,
@@ -67,6 +70,8 @@ class _Panel:
         self.typed: str | None = None
         self.can_apply: bool | None = None
         self.assign: str | None = None
+        # What Home Assistant uses and the tunnels lack (None: not known).
+        self.suggested: SuggestedGroupAddresses | None = None
         self._mixed = False
         plugin: Any = ProjectPlugin.__new__(ProjectPlugin)
         plugin._api = SimpleNamespace(project=self.project)
@@ -93,6 +98,10 @@ class _Panel:
             get_additional_address_count=self.project.additional_address_count,
             get_bus_interfaces=self.project.bus_interfaces,
             on_change_tunnel_group_addresses=plugin._change_tunnel_group_addresses,
+            get_coupler_routing=self.project.coupler_routing,
+            suggest_tunnel_group_addresses=lambda interface: (
+                self.suggested if interface.access == "Tunneling" else None
+            ),
             get_session=lambda: self.session,
         )
         self._spy(monkeypatch)
@@ -176,6 +185,13 @@ class _Panel:
         monkeypatch.setattr(imgui, "button", button)
         for name in ("text_wrapped", "text", "text_disabled"):
             monkeypatch.setattr(imgui, name, self._text(getattr(imgui, name)))
+        real_colored = imgui.text_colored
+
+        def text_colored(color: imgui.ImVec4, text: str) -> None:
+            self.texts.append(text)
+            real_colored(color, text)
+
+        monkeypatch.setattr(imgui, "text_colored", text_colored)
 
     def _text(self, real: Callable[[str], None]) -> Callable[[str], None]:
         def shown(text: str) -> None:
@@ -216,6 +232,22 @@ class _Panel:
         self.frame()
         self.frame()
         assert self.assign is None
+
+    def suggest(self, *addresses: str, not_in_project: int = 0) -> None:
+        """Home Assistant uses ``addresses``, each for a light; open the dialog with them."""
+        self.suggested = SuggestedGroupAddresses(
+            {self.site.ga(a): (f"light.ga_{a[-1]}",) for a in addresses},
+            not_in_project,
+        )
+        self.clicks.items.add(S.TUNNEL_GAS_SUGGEST)
+        self.frame()
+        self.frame()
+        assert not self.clicks.items
+
+    def couplers(self) -> list[str]:
+        """The numbers of the coupler 1.1.0 before and after the change."""
+        at = self.texts.index("1.1.0  Device 0")
+        return self.texts[at + 1 : at + 3]
 
     @property
     def dialog_open(self) -> bool:
@@ -590,6 +622,182 @@ def test_a_device_with_only_a_usb_interface(
     assert S.TUNNEL_GAS_SECTION not in panel.headers
 
 
+def test_the_dialog_shows_what_passes_the_couplers(panel: _Panel) -> None:
+    panel.open_dialog()
+    assert S.TUNNEL_GAS_COUPLERS in panel.texts
+    assert panel.couplers() == ["1", "1"]
+    # Only linked on the interface's own line: it crosses no coupler.
+    panel.frame(panel.name("1/0/2"))
+    assert panel.couplers() == ["1", "1"]
+    panel.frame(panel.name("1/0/3"))
+    assert panel.couplers() == ["1", "2 (+1)"]
+    panel.frame(button=S.TUNNEL_GAS_APPLY)
+    assert len(panel.site.table()) == 2
+    panel.open_dialog()
+    assert panel.couplers() == ["2", "2"]
+    panel.frame(panel.name("1/0/3"))
+    assert panel.couplers() == ["2", "1 (-1)"]
+
+
+def test_the_couplers_stay_shown_while_the_project_is_busy(panel: _Panel) -> None:
+    panel.open_dialog()
+    dialog: Any = panel.panel._tunnel_group_addresses
+    dialog._coupler_routing = lambda *_change: None
+    panel.frame()
+    assert panel.couplers() == ["1", "1"]
+
+
+def test_a_project_without_couplers(panel: _Panel) -> None:
+    coupler = panel.site.lines.coupler
+    assert panel.project.set_device_individual_address(coupler, "1.1.0", "1.1.9")
+    panel.open_dialog()
+    assert S.TUNNEL_GAS_NO_COUPLERS in panel.texts
+    assert S.TUNNEL_GAS_COUPLERS not in panel.texts
+
+
+def test_what_home_assistant_uses_is_suggested(panel: _Panel) -> None:
+    site, project = panel.site, panel.project
+    site.change(add=[site.ga("1/0/1")])
+    cursor = project.cursor
+    panel.suggest("1/0/2", "1/0/3", not_in_project=2)
+    # Only that is shown, all of it ticked, with what uses it.
+    lights = {a: f"{panel.name(a)}  (light.ga_{a[-1]})" for a in ("1/0/2", "1/0/3")}
+    shown = {name: v for name, v in panel.boxes.items() if not name.startswith("##")}
+    assert shown == dict.fromkeys(lights.values(), True)
+    assert S.TUNNEL_GAS_SUGGEST_HINT in panel.texts
+    assert S.TUNNEL_GAS_SNAPSHOT not in panel.texts
+    assert any("uses 2 group addresses the project" in t for t in panel.texts)
+    assert f"{S.FILTER_TABLE_GROUP_ADDRESSES} (2/2)" in panel.texts
+    assert panel.couplers() == ["1", "2 (+1)"]
+    panel.frame(lights["1/0/3"])
+    assert f"{S.FILTER_TABLE_GROUP_ADDRESSES} (1/2)" in panel.texts
+    assert panel.couplers() == ["1", "1"]
+    panel.frame(lights["1/0/3"])
+
+    # Nothing is stored before Apply, then all in one step beside what is assigned.
+    assert project.cursor == cursor
+    steps = len(project.history())
+    panel.frame(button=S.TUNNEL_GAS_APPLY)
+    assert not panel.dialog_open
+    assert panel.assigned() == ["1/0/1", "1/0/2", "1/0/3"]
+    assert len(project.history()) == steps + 1
+    project.undo()
+    assert panel.assigned() == ["1/0/1"]
+
+
+def test_suggested_groups_can_be_closed(panel: _Panel) -> None:
+    panel.frame()
+    panel.expand = False
+    panel.suggest("1/0/3")
+    row = f"{panel.name('1/0/3')}  (light.ga_3)"
+    # They start open, also when the same groups were left closed before.
+    assert row in panel.boxes
+    area = next(
+        w
+        for w in imgui.get_current_context().windows
+        if "tunnel_gas_suggested" in w.name
+    )
+    (main,) = [r for r in panel.project.get_group_range_tree() if r.address == "1"]
+    area.dc.state_storage.set_int(area.get_id(f"###node{main.id}"), 0)
+    panel.frame()
+    assert row not in panel.boxes
+    panel.filter("light.ga_3")
+    assert row in panel.boxes
+
+
+def test_only_the_suggestion_seen_is_assigned(panel: _Panel) -> None:
+    """Home Assistant uses another one while the dialog is open, and one is deleted."""
+    site = panel.site
+    panel.suggest("1/0/2", "1/0/3")
+    ids = [site.ga(a) for a in ("1/0/1", "1/0/2", "1/0/3")]
+    panel.suggested = SuggestedGroupAddresses(dict.fromkeys(ids, ()))
+    panel.project.remove_group_address(site.ga("1/0/2"))
+    panel.frame(button=S.TUNNEL_GAS_APPLY)
+    assert panel.assigned() == ["1/0/3"]
+    # The next time everything can be chosen again.
+    panel.open_dialog()
+    assert panel.boxes[panel.name("1/0/1")] is False
+
+
+@pytest.mark.parametrize("key", [imgui.Key.enter, imgui.Key.keypad_enter])
+def test_enter_in_the_filter_applies_nothing(
+    panel: _Panel, monkeypatch: pytest.MonkeyPatch, key: imgui.Key
+) -> None:
+    """It ends the typing there; what the filter hides would be assigned too."""
+    module: Any = tunnel_group_addresses
+    real_filter = module.filter_box
+    focus = True
+
+    def filter_box(*args: Any) -> str:
+        if focus:
+            imgui.set_keyboard_focus_here()
+        return real_filter(*args)
+
+    def press() -> None:
+        for down in (True, False):
+            imgui.get_io().add_key_event(key, down)
+            panel.frame()
+
+    monkeypatch.setattr(module, "filter_box", filter_box)
+    panel.suggest("1/0/2", "1/0/3")
+    panel.frame()
+    assert imgui.is_any_item_active()
+    focus = False
+    imgui.get_io().add_input_characters_utf8("ga_3")
+    panel.frame()
+    assert not any("light.ga_2" in name for name in panel.boxes)
+    press()
+    assert panel.dialog_open and panel.assigned() == []
+    # Pressed again, out of the field, it is Apply as in every dialog.
+    press()
+    assert not panel.dialog_open and panel.assigned() == ["1/0/2", "1/0/3"]
+
+
+def test_a_refused_suggestion_stays_in_the_dialog(panel: _Panel) -> None:
+    project = panel.project
+    project.set_project_password("test-only")
+    ga = project.create_group_address("1/0/9", "Secured")
+    assert ga is not None
+    project.set_group_address_security(ga, "On")
+    panel.suggest("1/0/9", "1/0/3")
+    panel.frame(button=S.TUNNEL_GAS_APPLY)
+    assert any(
+        text.endswith(f", 1/0/9: {S.GA_SECURE_TUNNEL_REFUSED}") for text in panel.texts
+    )
+    assert panel.assigned() == []
+    panel.frame(f"{panel.name('1/0/9')}  (light.ga_9)")
+    panel.frame(button=S.TUNNEL_GAS_APPLY)
+    assert panel.assigned() == ["1/0/3"]
+
+
+def test_a_tunnel_that_lacks_nothing_home_assistant_uses(panel: _Panel) -> None:
+    panel.frame()
+    assert S.TUNNEL_GAS_NOTHING_MISSING not in panel.texts
+    panel.suggested = SuggestedGroupAddresses({}, 1)
+    panel.frame()
+    # Both tunnels, not the USB interface.
+    assert panel.texts.count(S.TUNNEL_GAS_NOTHING_MISSING) == 2
+    assert any("uses 1 group address the project" in t for t in panel.texts)
+
+
+@pytest.mark.parametrize("size", [(375, 667), (667, 375), (1000, 900)])
+def test_the_buttons_of_the_dialog_fit_the_screen(
+    panel: _Panel, size: tuple[int, int]
+) -> None:
+    imgui.get_io().display_size = imgui.ImVec2(*size)
+    panel.suggest("1/0/2", "1/0/3", not_in_project=2)
+    panel.frame()
+    dialog = next(
+        w
+        for w in imgui.get_current_context().windows
+        if w.name.endswith("###tunnel_group_addresses") and w.active
+    )
+    assert dialog.size.x <= size[0] and dialog.size.y <= size[1]
+    if size[0] < size[1]:
+        # Without scrolling the dialog itself.
+        assert dialog.scroll_max.y == 0
+
+
 def test_a_filter_opens_the_groups_it_finds(panel: _Panel) -> None:
     panel.frame()
     panel.expand = False
@@ -669,11 +877,22 @@ def test_the_app_gives_the_panel_what_it_needs(site: _Site) -> None:
         API_VERSION, project, project._catalog, ConnectionService(), LogService()
     )
     api.operations = OperationsService(api)
-    panel = ProjectPlugin(api)._configure_panel
+    plugin = ProjectPlugin(api)
+    panel = plugin._configure_panel
     assert panel._get_bus_interfaces(node) == project.bus_interfaces(node)
     tunnels = panel._tunnel_group_addresses
     assert tunnels is not None
     assert tunnels._get_range_tree() == project.get_group_range_tree()
+    routing = tunnels._coupler_routing(
+        node, _FIRST, frozenset([site.ga("1/0/3")]), frozenset()
+    )
+    assert routing is not None and [(c.before, c.after) for c in routing] == [(1, 2)]
+    # The app sets what Home Assistant tells.
+    tunnel = project.bus_interfaces(node)[1]
+    assert tunnels._suggest(tunnel) is None
+    suggested = SuggestedGroupAddresses({})
+    plugin.suggest_tunnel_group_addresses = lambda _interface: suggested
+    assert tunnels._suggest(tunnel) is suggested
     assert tunnels._change(node, _FIRST, [site.ga("1/0/3")], []) is None
     assert [g.address for g in project.bus_interfaces(node)[1].group_addresses] == [
         "1/0/3"

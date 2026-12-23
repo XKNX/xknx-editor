@@ -9,10 +9,11 @@ import pytest
 from fastmcp import Client
 from fastmcp.exceptions import ToolError
 
+from editor_gui.plugins.mcp.server import build_server
 from editor_gui.plugins.project.strings import S
 
 from .test_details import _device
-from .test_server import _FIXTURE, _build, _data
+from .test_server import _FIXTURE, _build, _build_ctx, _build_project_plugin, _data
 
 pytestmark = pytest.mark.skipif(not _FIXTURE.exists(), reason="knxprod fixture missing")
 
@@ -186,3 +187,89 @@ async def test_a_new_multicast_address_has_to_be_downloaded(
         assert await pending() == []
         await _data(client, "project_redo")
         assert await pending() == ["medium_config"]
+
+
+async def test_copies_have_a_fixed_address_of_their_own(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    ctx = _build_ctx(tmp_path)
+    ctx.project_plugin = _build_project_plugin(ctx.api)
+    mcp, project = build_server(ctx), ctx.api.project
+    _ip_device(monkeypatch, project)
+
+    async def copy(tool: str, node: int, segment: int) -> tuple[int, Any]:
+        """The copy and what it lacks; its new IP address has to be the one told."""
+        new, missing, told = await run(tool, node, segment)
+        address = (project._device_row(new).ip_config or {}).get("IPAddress")
+        assert told == ([{"node_id": new, "ip_address": address}] if address else [])
+        return new, missing
+
+    async def run(tool: str, node: int, segment: int) -> tuple[int, Any, Any]:
+        if tool == "project_copy_device":
+            result = await _data(client, tool, node_id=node)
+            ips = result["new_ip_addresses"]
+            return result["node_ids"][0], result["not_copied"], ips
+        if tool == "project_paste_special":
+            result = await _data(
+                client,
+                tool,
+                kind="device",
+                ids=[node],
+                target_kind="segment",
+                target_id=segment,
+            )
+            ips = result["new_ip_addresses"]
+            return result["created"][0], result["not_copied"], ips
+        before = {d.node_id for d in project.devices}
+        result = await _data(client, tool, node_ids=[node])
+        (new,) = {d.node_id for d in project.devices} - before
+        return new, result["errors"], result["new_ip_addresses"]
+
+    async with Client(mcp) as client:
+        await _data(client, "project_new", path=str(tmp_path / "p.xknx"))
+        node = await _device(client)
+        segment = project.device_segments()[node]
+        tools = (
+            "project_copy_device",
+            "project_paste_special",
+            "project_extended_copy",
+        )
+        await _data(
+            client,
+            "project_set_ip_settings",
+            node_id=node,
+            assign="Fixed",
+            ip_address="192.168.1.10",
+            subnet_mask="255.255.255.0",
+        )
+        for tool in tools:
+            new, missing = await copy(tool, node, segment)
+            assert missing == []
+            settings = await _data(client, "project_get_ip_settings", node_id=new)
+            assert (settings["assign"], settings["ip_address"]) == (
+                "Fixed",
+                "192.168.1.11",
+            )
+            # One undo step.
+            await _data(client, "project_undo")
+            assert len(project.devices) == 1
+            await _data(client, "project_redo")
+            again = await _data(client, "project_get_ip_settings", node_id=new)
+            assert again == settings
+            await _data(client, "project_undo")
+
+        # A network without another address.
+        await _data(
+            client,
+            "project_set_ip_settings",
+            node_id=node,
+            subnet_mask="255.255.255.252",
+            ip_address="192.168.1.9",
+            default_gateway="192.168.1.10",
+        )
+        for tool in tools:
+            new, missing = await copy(tool, node, segment)
+            assert S.CONFIGURE_IP_ADDRESS in str(missing)
+            settings = await _data(client, "project_get_ip_settings", node_id=new)
+            assert settings["ip_address"] is None
+            await _data(client, "project_undo")

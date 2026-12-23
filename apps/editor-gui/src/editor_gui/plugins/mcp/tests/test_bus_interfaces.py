@@ -23,6 +23,7 @@ from .test_server import _FIXTURE, _build, _data
 pytestmark = pytest.mark.skipif(not _FIXTURE.exists(), reason="knxprod fixture missing")
 
 _CHANGE = "project_change_bus_interface_group_addresses"
+_PREVIEW = "project_preview_bus_interface_group_addresses"
 
 
 async def _error(client: Client, match: str, **args: Any) -> None:
@@ -158,6 +159,69 @@ async def test_the_coupler_on_the_way_needs_a_download(
         table = await _data(client, "coupler_filter_table", device_address="1.1.0")
         assert [e["address"] for e in table["entries"]] == ["1/0/1", "1/0/3"]
         assert table["needs_download"] is True
+    project.close()
+
+
+async def test_a_preview_changes_nothing(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    with_tunnels(monkeypatch)
+    _with_filter_table(monkeypatch)
+    lines = _two_lines(tmp_path)
+    mcp, project = _build(tmp_path)
+    _as_coupler(project._catalog)
+    project.open(lines.path)
+    project.set_additional_address(lines.inside, 1, "1.1.251")
+    ids = {g.address: g.id for g in project.group_addresses}
+    cursor = project.cursor
+    async with Client(mcp) as client:
+
+        async def preview(action: str, **named: Any) -> dict[str, Any]:
+            tunnel = {"device_address": "1.1.5", "interface": "1.1.251"}
+            return await _data(client, _PREVIEW, **tunnel, action=action, **named)
+
+        def coupler(before: int, after: int) -> list[dict[str, Any]]:
+            return [
+                {
+                    "node_id": lines.coupler,
+                    "address": "1.1.0",
+                    "name": "Device 0",
+                    "before": before,
+                    "after": after,
+                }
+            ]
+
+        assert await preview("add", group_ranges=["1"]) == {
+            "node_id": lines.inside,
+            "group_address_ids": list(ids.values()),
+            "couplers": coupler(1, 2),
+        }
+        # Nothing is assigned that could be removed.
+        nothing = await preview("remove", group_addresses=["1/0/3"])
+        assert (nothing["group_address_ids"], nothing["couplers"]) == (
+            [],
+            coupler(1, 1),
+        )
+        assert project.cursor == cursor
+
+        project.change_bus_interface_group_addresses(
+            lines.inside, "BI-1", add=[ids["1/0/3"]]
+        )
+        added = await preview("add", group_addresses=["1/0/3", "1/0/2", "1/0/2"])
+        assert added["group_address_ids"] == [ids["1/0/2"]]
+        removed = await preview("remove", group_address_ids=[ids["1/0/3"]])
+        assert removed["group_address_ids"] == [ids["1/0/3"]]
+        assert removed["couplers"] == coupler(2, 1)
+        with pytest.raises(Exception, match="no bus interface"):
+            await client.call_tool(
+                _PREVIEW,
+                {
+                    "node_id": lines.inside,
+                    "interface": "BI-9",
+                    "action": "add",
+                    "group_ranges": ["1"],
+                },
+            )
     project.close()
 
 

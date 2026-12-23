@@ -31,6 +31,7 @@ from editor_gui.concurrency import (
     io_guarded,
     raise_on_refusal,
     revision_cached,
+    revision_cached_by_args,
 )
 from editor_gui.device import (
     FLAG_LABELS,
@@ -101,6 +102,7 @@ from editor_gui.plugins.project.service_mixins.app_change import (
 from editor_gui.plugins.project.service_mixins.carel import CarelMixin
 from editor_gui.plugins.project.service_mixins.carry_over import (
     CarryOverMixin,
+    CopiedData,
     ObjectSettings,
     matching_object,
 )
@@ -119,12 +121,18 @@ from editor_gui.plugins.project.service_mixins.group_links import (
     CouplerFilterTable as CouplerFilterTable,
 )
 from editor_gui.plugins.project.service_mixins.group_links import (
+    CouplerRouting as CouplerRouting,
+)
+from editor_gui.plugins.project.service_mixins.group_links import (
     FilterTableEntry as FilterTableEntry,
 )
 from editor_gui.plugins.project.service_mixins.group_links import (
     GroupAddressInfo as GroupAddressInfo,
 )
 from editor_gui.plugins.project.service_mixins.group_links import GroupLinksMixin
+from editor_gui.plugins.project.service_mixins.group_links import (
+    SuggestedGroupAddresses as SuggestedGroupAddresses,
+)
 from editor_gui.plugins.project.service_mixins.mdt import MdtMixin
 from editor_gui.plugins.project.service_mixins.navigation import (
     NavigationMixin,
@@ -4059,6 +4067,7 @@ class ProjectService(
         no_address: bool = False,
         unassigned: bool = False,
         check_medium: bool = True,
+        copied: CopiedData | None = None,
     ) -> int | None:
         """Add a device. A device that supports KNX Data Secure is commissioned securely by
         default when the project has a password (``secure_commissioning`` ``None``); ``True``
@@ -4072,7 +4081,8 @@ class ProjectService(
         ``address`` it gets the next free one of the line (a coupler x.y.0 when that is free, see
         :meth:`_starts_at_zero`), none with ``no_address``;
         ``unassigned`` adds it on no line. Raises ``MediumError`` when the device's hardware
-        does not support the medium of the segment (not with ``check_medium`` off). ``app`` is ``None`` for a product without an
+        does not support the medium of the segment (not with ``check_medium`` off).
+        ``copied`` is what a copy has from its source. ``app`` is ``None`` for a product without an
         application program (e.g. a power supply): the device has its name and address only.
         Refused (``None``) when the device is a coupler that would make the security tables of
         another one larger than its application allows."""
@@ -4083,6 +4093,7 @@ class ProjectService(
         elif secure_commissioning is None:
             secure_commissioning = self.project_password is not None
         product = product or DeviceProduct()
+        copied = copied or CopiedData()
         if unassigned:
             segment_id, address, no_address = None, None, True
         else:
@@ -4137,14 +4148,20 @@ class ProjectService(
                 manufacturer_name=product.manufacturer_name,
                 secure_commissioning=secure_commissioning,
                 additional_addresses=additional,
+                additional_texts=copied.additional_texts,
+                channel_instances=copied.channel_instances,
                 space_id=space_id,
             )
 
         additional = (
             app.facts.additional_addresses_count or 0
-            if app is not None and with_additional_addresses and address is not None
+            if app is not None and with_additional_addresses
             else 0
         )
+        has_texts = any(any(texts.values()) for texts in copied.additional_texts)
+        # On no line they have no addresses yet: only the texts of a copy are kept.
+        if address is None and not (segment_id is None and has_texts):
+            additional = 0
 
         def add_with_addresses() -> int | None:
             try:
@@ -4171,6 +4188,10 @@ class ProjectService(
         device_id = self._checked_steps(add_with_room, None)
         if device_id is None:
             return None
+        if copied.ip_config:
+            self._svc.set_fields(
+                pid, [["device", device_id, {"ip_config": copied.ip_config}]]
+            )
         if secure_commissioning and app is not None:
             self._ensure_ip_secrets(device_id, app, hardware2program_ref_id)
         if hardware2program_ref_id is not None and app is not None:
@@ -4825,6 +4846,7 @@ class ProjectService(
         unassigned: bool = False,
         on_lost: OnLost | None = None,
         link_plugin_groups: bool = True,
+        include_place: bool = True,
     ) -> list[int]:
         """Create ``count`` copies of a device, as one undo step.
 
@@ -4835,7 +4857,10 @@ class ProjectService(
         settings of the group
         objects (flags, priority, datapoint type, texts) when ``include_objects`` (default; the
         flags and datapoint types of a Carel gateway come with its parameters), and
-        group-address links when ``include_links``. They go to
+        group-address links when ``include_links``. They have its IP settings, channel names and
+        texts of the additional addresses (see :meth:`copied_data`, ``on_lost`` is told what is
+        missing), except without ``include_place``: a replacement has those of the device it
+        replaces. They go to
         the segment ``segment_id`` (see :meth:`_segment_or_main`), else where
         :meth:`_segment_for_copy` says, with the device number ``address``, else the next free
         one; with ``unassigned`` on no line. ``require_additional_addresses``: see :meth:`add_device`. Raises ``MediumError``
@@ -4879,6 +4904,12 @@ class ProjectService(
 
         def copy(suffix: str) -> int | None:
             assert self._pid is not None
+            # Read for each copy: the one before has taken an IP address.
+            copied = (
+                self.copied_data(row, include_active=include_params)
+                if include_place
+                else CopiedData()
+            )
             new_id = self.add_device(
                 row.product_ref_id,
                 row.hardware2program_ref_id,
@@ -4902,10 +4933,13 @@ class ProjectService(
                     manufacturer_name=row.manufacturer_name,
                 ),
                 secure_commissioning=secure,
+                copied=copied,
             )
             new_row = self._device_row(new_id) if new_id is not None else None
             if new_id is None or new_row is None:
                 return None
+            if on_lost is not None:
+                self.tell_not_copied(row, new_row, copied, on_lost)
             self.copy_plugin_data(new_id, plugin_data, on_lost)
             fields = [device_row(new_row, device_texts(row), device_attributes(row))]
             if include_objects:
@@ -7425,8 +7459,11 @@ class ProjectService(
         )
         return created
 
+    @io_guarded(list)
+    @revision_cached_by_args
     def extended_copy_sources(self, kind: SourceKind) -> list[tuple[int, str]]:
-        """What Extended Copy can copy as ``kind`` (see :func:`.extended_copy.copy_sources`)."""
+        """What Extended Copy can copy as ``kind`` (see :func:`.extended_copy.copy_sources`).
+        The Tools window reads it several times in every frame."""
         if self._pid is None:
             return []
         return copy_sources(self._installation(), kind, self.group_address_style)
@@ -7436,32 +7473,38 @@ class ProjectService(
     ) -> list[tuple[int, str]]:
         """Where Extended Copy can put copies of the elements ``ids`` of ``kind`` (see
         :func:`.extended_copy.copy_targets`)."""
+        return self._copy_targets(kind, self.extended_copy_level(kind, ids))
+
+    @io_guarded(list)
+    @revision_cached_by_args
+    def _copy_targets(
+        self, kind: SourceKind, level: str | None
+    ) -> list[tuple[int, str]]:
         if self._pid is None:
             return []
-        return copy_targets(
-            self._installation(),
-            kind,
-            self.group_address_style,
-            self.extended_copy_level(kind, ids),
-        )
+        return copy_targets(self._installation(), kind, self.group_address_style, level)
 
     def extended_copy_level(self, kind: SourceKind, ids: list[int]) -> str | None:
         """For group ranges, the level copies are made at: "main" when ``ids`` hold a main
         group (middle groups then go along in copies of their main groups), else "middle" or
         (free style) "free"; None for none."""
-        if self._pid is None or kind is not SourceKind.GROUP_RANGES:
+        if kind is not SourceKind.GROUP_RANGES or not ids:
             return None
-        from xknxeditor.proj.models import GroupRange
-
-        levels = {
-            range_level(group, self.group_address_style)
-            for group in (self._svc.row(self._pid, GroupRange, i) for i in ids)
-            if group is not None
-        }
+        by_id = self._copy_range_levels()
+        levels = {by_id.get(i) for i in ids}
         for level in ("main", "free", "middle"):
             if level in levels:
                 return level
         return None
+
+    @io_guarded(dict)
+    @revision_cached
+    def _copy_range_levels(self) -> dict[int, str]:
+        """The level of every group range (see :func:`.extended_copy.range_level`) by its id."""
+        if self._pid is None:
+            return {}
+        style = self.group_address_style
+        return {r.id: range_level(r, style) for r in self._installation().group_ranges}
 
     def move_pasted(
         self, kind: PasteKind, ids: list[int], target: PasteTarget
@@ -7587,8 +7630,8 @@ class ProjectService(
         plugin_data: Callable[[int], PluginData],
         on_lost: OnLost | None,
     ) -> int | None:
-        """A device like ``source`` (its product, application, parameter values and plug-in
-        data) in the segment (None: on no line) with the device number (None: none), in the building part
+        """A device like ``source`` (its product, application, parameter values, plug-in data
+        and :meth:`copied_data`) in the segment (None: on no line) with the device number (None: none), in the building part
         ``space_id``."""
         if self._pid is None:
             return None
@@ -7598,6 +7641,7 @@ class ProjectService(
         if app is None:
             self._log.warning("cannot copy: application not resolved", device=source.id)
             return None
+        copied = self.copied_data(source, include_active=True)
         new_id = self.add_device(
             source.product_ref_id,
             source.hardware2program_ref_id,
@@ -7619,7 +7663,11 @@ class ProjectService(
             ),
             secure_commissioning=self._svc.secure_commissioning(self._pid, source.id),
             space_id=space_id,
+            copied=copied,
         )
+        copy = self._device_row(new_id) if new_id is not None else None
+        if copy is not None and on_lost is not None:
+            self.tell_not_copied(source, copy, copied, on_lost)
         if new_id is not None:
             self.copy_plugin_data(new_id, plugin_data(source.id), on_lost)
         return new_id

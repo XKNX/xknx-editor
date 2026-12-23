@@ -22,6 +22,7 @@ from editor_gui.plugins.project.tests.test_security_tables_full import (
 from editor_gui.plugins.project.tests.test_sending_address import (
     _full_receiver,
     _output,
+    _TableLimits,
 )
 from xknxeditor.prod.application import pin_program
 
@@ -147,7 +148,7 @@ async def test_copies_that_do_not_fit_are_refused_as_a_whole(
     receiver, shared, co_id = _full_receiver(proj, monkeypatch)
     app = next(d for d in proj.devices if d.node_id == receiver).app
     assert app is not None
-    monkeypatch.setattr(app.program, "max_security_individual_address_entries", 2)
+    monkeypatch.setattr(_TableLimits(app), "max_security_individual_address_entries", 2)
     assert proj.link_com_object_to_ga(co_id, shared) is not None
     node = proj._objects_by_id()[co_id][0].node_id  # pyright: ignore[reportPrivateUsage]
     paste: dict[str, Any] = {
@@ -167,7 +168,9 @@ async def test_copies_that_do_not_fit_are_refused_as_a_whole(
         assert text.startswith("The security tables of 1.1.")
         assert proj.history() == history and len(proj.devices) == 3
 
-        monkeypatch.setattr(app.program, "max_security_individual_address_entries", 3)
+        monkeypatch.setattr(
+            _TableLimits(app), "max_security_individual_address_entries", 3
+        )
         pasted = await _data(client, "project_paste_special", **paste)
         assert len(pasted["created"]) == 1
 
@@ -241,7 +244,9 @@ async def test_a_replacement_that_secures_an_address(
         )
         assert proj.history() == history
 
-        monkeypatch.setattr(full.app.program, "max_security_group_key_table_entries", 2)
+        monkeypatch.setattr(
+            _TableLimits(full.app), "max_security_group_key_table_entries", 2
+        )
         made = await _data(client, "project_replace_device", **replacement)
         assert (made["replaced"], made["errors"]) == (True, [])
 
@@ -268,7 +273,7 @@ async def test_a_new_coupler_that_sends_as_security_proxy(
         assert proj.history() == history
 
         monkeypatch.setattr(
-            full.app.program, "max_security_individual_address_entries", 2
+            _TableLimits(full.app), "max_security_individual_address_entries", 2
         )
         added = await _data(client, "project_add_device", **coupler)
         assert added["individual_address"] == "2.0.0"

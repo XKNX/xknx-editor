@@ -30,7 +30,13 @@ from editor_gui.dpt import transcoder_for
 from editor_gui.local_time import time_text
 from editor_gui.plugins.connection.busmonitor import TP1Acknowledgement
 from editor_gui.plugins.connection.service import BusmonitorState
-from editor_gui.plugins.connection.write_guard import protected_allows, protected_reason
+from editor_gui.plugins.connection.write_guard import (
+    BusWritesBlocked,
+    check_frame,
+    is_bus_write,
+    protected_allows,
+    protected_reason,
+)
 from editor_gui.plugins.monitor.frames import (
     L_DATA_CON,
     L_DATA_IND,
@@ -697,6 +703,11 @@ class MonitorService:
             )
         if not plan.items or self._replayer is not None:
             return plan
+        # A replay with only reads goes through, as single reads do.
+        if any(
+            is_bus_write(CEMIFrame.from_knx(item.raw)) for item in plan.items
+        ) and self._connection.writes_refused("replay"):
+            return replace(plan, items=[], blocked=True)
         refused = next(
             (
                 reason
@@ -712,7 +723,7 @@ class MonitorService:
         if refused:
             self._warn("replay not started", reason=refused)
             return replace(plan, items=[], refused=refused)
-        replayer = Replayer(self._connection.send_cemi)
+        replayer = Replayer(self._send_replayed)
         self._replayer = replayer
         self.replay_result = None
 
@@ -726,6 +737,18 @@ class MonitorService:
 
         threading.Thread(target=run, name="Monitor-Replay", daemon=True).start()
         return plan
+
+    def _send_replayed(self, raw: bytes) -> bool:
+        """Send a frame of a replay; False when it was not. Block Bus Writes and the protected
+        group addresses can change, and the connection can close, while it runs."""
+        try:
+            check_frame(
+                lambda: self._connection.block_bus_writes, CEMIFrame.from_knx(raw)
+            )
+        except BusWritesBlocked as reason:
+            self._warn("replayed telegram not sent", reason=str(reason))
+            return False
+        return self._connection.send_cemi(raw) is not None
 
     def stop_replay(self) -> None:
         replayer = self._replayer

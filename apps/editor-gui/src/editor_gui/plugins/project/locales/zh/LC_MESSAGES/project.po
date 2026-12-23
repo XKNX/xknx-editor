@@ -289,6 +289,9 @@ msgstr "找到的 DALI 设备及其分配"
 msgid "Not copied: {items}"
 msgstr "未复制：{items}"
 
+msgid "New fixed IP: {items}. Only checked within the project, not in the network."
+msgstr "新的固定 IP：{items}。仅在项目内检查过，未在网络中检查。"
+
 msgid "Group object flags"
 msgstr "组对象标志"
 
@@ -1565,6 +1568,12 @@ msgstr "处于编程模式的设备的序列号为 {found}，而项目中此设�
 msgid "Do you want to take over its serial number? The download then starts again with it and asks for its device certificate if the project does not have it."
 msgstr "要采用它的序列号吗？下载将使用该序列号重新开始，如果项目中没有该设备证书，则会要求提供。"
 
+msgid "The device at the address {address} has the serial number {found}, the project has {stored} for this device."
+msgstr "地址为 {address} 的设备的序列号为 {found}，而项目中此设备的序列号为 {stored}。"
+
+msgid "Do you want to take over its serial number and load this device? The download then starts again and overwrites it. With No, nothing is written."
+msgstr "要采用它的序列号并对该设备进行下载吗？下载将重新开始并覆盖该设备。选择“否”则不写入任何内容。"
+
 msgid "Serial number {serial} taken over: the download starts again with it."
 msgstr "已采用序列号 {serial}：下载将使用它重新开始。"
 
@@ -2010,6 +2019,37 @@ msgstr "分配组地址"
 
 msgid "A main or middle group assigns the group addresses it has now, not the ones created in it later."
 msgstr "主组或中间组会分配其当前包含的组地址，不包括之后在其中创建的组地址。"
+
+msgid "Suggest from Home Assistant…"
+msgstr "从 Home Assistant 建议…"
+
+msgid "Suggest Group Addresses from Home Assistant"
+msgstr "从 Home Assistant 建议组地址"
+
+msgid "Home Assistant uses these group addresses, and they are not assigned to this tunnel yet. Assign them to the tunnel Home Assistant is connected through."
+msgstr "Home Assistant 使用这些组地址，但它们尚未分配给此隧道。请将它们分配给 Home Assistant 所连接的隧道。"
+
+msgid "Every group address of the project that Home Assistant uses is assigned to this tunnel."
+msgstr "项目中 Home Assistant 使用的所有组地址都已分配给此隧道。"
+
+msgid "Home Assistant also uses {count} group address the project does not have. The Home Assistant menu can add it."
+msgid_plural "Home Assistant also uses {count} group addresses the project does not have. The Home Assistant menu can add them."
+msgstr[0] "Home Assistant 还使用了 {count} 个项目中没有的组地址。可以通过 Home Assistant 菜单添加。"
+
+msgid "Group Addresses the Couplers Let Through"
+msgstr "耦合器放行的组地址"
+
+msgid "No coupler with a filter table was found. Couplers without product data are not counted."
+msgstr "未找到带过滤表的耦合器。没有产品数据的耦合器不计入。"
+
+msgid "Coupler"
+msgstr "耦合器"
+
+msgid "Before"
+msgstr "之前"
+
+msgid "After"
+msgstr "之后"
 
 msgid "Internal"
 msgstr "内部"

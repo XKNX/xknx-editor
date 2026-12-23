@@ -398,15 +398,16 @@ def test_objects_activated_in_the_editor_are_where_the_export_puts_them(
     assert list(project.group_object_trees()) == [device.node_id]
     language = product_language()
 
-    trees = Mock(wraps=export_inputs.group_object_trees)
-    monkeypatch.setattr(export_inputs, "group_object_trees", trees)
+    trees = Mock(wraps=export_inputs.group_object_tree_xml)
+    monkeypatch.setattr(export_inputs, "group_object_tree_xml", trees)
     model = build_project_model(project, tool_version=TOOL, language_code=language)
     trees.assert_called_once()
 
     out = tmp_path / "out.knxproj"
     assert project.working_path is not None
     inputs = project.export_inputs()
-    assert trees.call_count == 2
+    # The export takes what the model evaluated.
+    trees.assert_called_once()
     export_knxproj(
         project.working_path,
         out,

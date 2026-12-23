@@ -1,15 +1,18 @@
-"""The question a download asks when the secured device in programming mode has another serial
-number than the one stored for it: shown in Operations, a No cancels the download, a Yes takes
+"""The question a download asks when the secured device in programming mode, or the device at the
+address, has another serial number than the one stored for it: shown in Operations, a No cancels the download, a Yes takes
 the serial number over and queues the download again."""
 
 from __future__ import annotations
 
 import asyncio
+import threading
+from collections.abc import Iterator
 from concurrent.futures import Future
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
 
+import pytest
 from imgui_bundle import imgui
 
 from editor_gui.plugins.project.operations_service import OperationsService
@@ -68,14 +71,16 @@ def test_a_no_cancels_the_download_and_a_yes_ends_it_for_the_next_one() -> None:
     assert failed.message == "another serial number"
 
 
-async def test_the_question_waits_for_the_answer() -> None:
-    plugin = SimpleNamespace(
-        _resume_queue=lambda: None,
-        _api=SimpleNamespace(log=SimpleNamespace(info=lambda *args, **kwargs: None)),
+@pytest.mark.parametrize("at_address", [False, True])
+async def test_the_question_waits_for_the_answer(at_address: bool) -> None:
+    plugin: Any = OperationsService.__new__(OperationsService)
+    plugin._resume_queue = lambda: None
+    plugin._api = SimpleNamespace(
+        log=SimpleNamespace(info=lambda *args, **kwargs: None)
     )
     item = _item()
     ask = asyncio.ensure_future(
-        OperationsService._confirm_serial_number(plugin, item, _FOUND, _STORED)  # pyright: ignore[reportArgumentType, reportPrivateUsage]
+        plugin._confirm_serial_number(item, _FOUND, _STORED, at_address=at_address)
     )
     for _ in range(10):
         await asyncio.sleep(0)
@@ -84,11 +89,41 @@ async def test_the_question_waits_for_the_answer() -> None:
     question = item.serial_number_question
     assert question is not None and not ask.done()
     assert item.serial_number_asked == (_FOUND, _STORED)
+    assert item.serial_number_at_address is at_address
     item.state = OperationState.RUNNING
     assert ui.state_text(item, connecting=False) == ui.S.OPERATION_CONFIRM
     question.set_result(False)
     assert await ask is False
     assert item.serial_number_question is None
+
+
+def test_the_other_device_with_the_number_is_named_once_the_project_can_be_read() -> (
+    None
+):
+    lock = threading.Lock()
+    item = _item()
+    item.serial_number_asked = (_FOUND, _STORED)
+    item.serial_number_question = Future()
+    plugin: Any = OperationsService.__new__(OperationsService)
+    plugin.project_serial = {7: _STORED, 8: _FOUND}.get
+    plugin.program_queue = SimpleNamespace(current=item)
+    plugin._api = SimpleNamespace(
+        project=SimpleNamespace(
+            download_generation=1,
+            io_lock=lock,
+            devices=[
+                SimpleNamespace(node_id=7, individual_address="1.0.58", name="This"),
+                SimpleNamespace(node_id=8, individual_address="1.0.59", name="Other"),
+            ],
+        )
+    )
+    with lock:
+        plugin._note_owner()
+    assert not item.serial_number_owner_known
+    plugin._note_owner()
+    assert item.serial_number_owner_known
+    assert item.serial_number_owner == "1.0.59 Other"
+    assert not lock.locked()
 
 
 def test_a_taken_over_serial_number_is_recorded_and_the_download_queued_again() -> None:
@@ -110,9 +145,7 @@ def test_a_taken_over_serial_number_is_recorded_and_the_download_queued_again() 
         )
     )
     plugin._api.project.download_generation = 1
-    plugin.set_serial_number = lambda d, serial, *, taken_over: recorded.append(
-        (d, serial)
-    )
+    plugin.set_serial_number = lambda d, serial, **_how: recorded.append((d, serial))
     plugin.program_queue = SimpleNamespace(enqueue=queued.append)
     plugin._program_again_with(_item(serial_number=_STORED, origin="MCP"), _FOUND)
     assert recorded == [(device, _FOUND)]
@@ -132,7 +165,8 @@ def test_a_taken_over_serial_number_is_recorded_and_the_download_queued_again() 
     assert queued == []
 
 
-def test_the_operations_panel_shows_the_question() -> None:
+@pytest.mark.parametrize("at_address", [False, True])
+def test_the_operations_panel_shows_the_question(at_address: bool) -> None:
     context = imgui.create_context()
     try:
         io = imgui.get_io()
@@ -142,6 +176,8 @@ def test_the_operations_panel_shows_the_question() -> None:
         item = _item()
         item.serial_number_asked = (_FOUND, _STORED)
         item.serial_number_question = Future()
+        item.serial_number_at_address = at_address
+        item.serial_number_owner = "1.0.59 Other" if at_address else None
         shown: list[str] = []
         real = imgui.text_wrapped
 
@@ -158,12 +194,20 @@ def test_the_operations_panel_shows_the_question() -> None:
             imgui.end_frame()
         finally:
             imgui.text_wrapped = real  # type: ignore[assignment]
-        assert shown == [
-            ui.S.SERIAL_NUMBER_DIFFERENT.format(
-                found="00FA:D6B25D85", stored="00FA:E70AA822"
-            ),
-            ui.S.SERIAL_NUMBER_QUESTION,
-        ]
+        numbers = {"found": "00FA:D6B25D85", "stored": "00FA:E70AA822"}
+        if at_address:
+            assert shown == [
+                ui.S.SERIAL_NUMBER_DIFFERENT_AT_ADDRESS.format(
+                    address="1.0.58", **numbers
+                ),
+                ui.S.SERIAL_NUMBER_ALREADY_USED.format(device="1.0.59 Other"),
+                ui.S.SERIAL_NUMBER_QUESTION_AT_ADDRESS,
+            ]
+        else:
+            assert shown == [
+                ui.S.SERIAL_NUMBER_DIFFERENT.format(**numbers),
+                ui.S.SERIAL_NUMBER_QUESTION,
+            ]
     finally:
         imgui.destroy_context(context)
 
@@ -196,3 +240,111 @@ def test_takeover_cannot_restart_a_download_in_a_reopened_project(
     assert project.cursor == before
     assert queue.queued == []
     project.close()
+
+
+_OTHER_KEY = bytes(range(16))
+
+
+def _secured(project: Any) -> Any:
+    """The project's device, downloaded securely with the serial number stored."""
+    device = project.devices[0]
+    project.set_project_password("test")
+    project.set_secure_commissioning(device, True)
+    project.record_download(device.node_id, "full", _STORED)
+    project.set_tool_key_loaded(device)
+    return device
+
+
+def _taken_over(project: Any, device: Any, **how: Any) -> list[QueueItem]:
+    """The downloads queued after a Yes for the device found."""
+    queued: list[QueueItem] = []
+    plugin: Any = OperationsService.__new__(OperationsService)
+    plugin._api = SimpleNamespace(project=project)
+    plugin.program_queue = SimpleNamespace(enqueue=queued.append)
+    item = QueueItem(
+        device.node_id,
+        device.individual_address,
+        device.name,
+        DownloadScope.FULL,
+        download_target=DownloadTarget.capture(project, device),
+    )
+    item.generation = project.download_generation
+    plugin._program_again_with(item, _FOUND, has_address=True, **how)
+    return queued
+
+
+@pytest.fixture
+def project(tmp_path: Path) -> Iterator[Any]:
+    from editor_gui.plugins.catalog.tests.test_delete_product import (
+        _project_with_device,
+    )
+
+    _, project, _ = _project_with_device(tmp_path)
+    yield project
+    project.close()
+
+
+@pytest.mark.parametrize("reached_with", ["its key", "another key", "no key"])
+def test_the_device_at_the_address_is_taken_over_with_what_it_holds(
+    project: Any, reached_with: str
+) -> None:
+    """It has the address already, and the Tool Key when it was reached with that one."""
+    from editor_gui.device_info import serial_to_project
+
+    device = _secured(project)
+    before = project.device_keys(device)
+    key = {"its key": before.loaded_tool_key, "another key": _OTHER_KEY}.get(
+        reached_with
+    )
+    assert len(_taken_over(project, device, key=key)) == 1
+    info = project.get_device_info(device.node_id)
+    assert info.serial_number == serial_to_project(_FOUND)
+    assert info.individual_address_loaded
+    # What the project counted as loaded is not known to be in this device.
+    assert not info.application_program_loaded
+    held = before.loaded_tool_key if reached_with == "its key" else None
+    assert project.device_keys(device).loaded_tool_key == held
+
+
+def test_the_device_before_is_still_installed(project: Any) -> None:
+    """The number of a replacement was typed in, but the old device answers, with its key: that
+    one counts as loaded again."""
+    from editor_gui.device_info import serial_to_project
+
+    device = _secured(project)
+    key = project.device_keys(device).loaded_tool_key
+    project.set_device_commissioning(
+        device.node_id, serial_number=serial_to_project(_FOUND)
+    )
+    project.set_device_commissioning(
+        device.node_id, serial_number=serial_to_project(bytes.fromhex("00FA0A0B0C0D"))
+    )
+    assert project.device_keys(device).loaded_tool_key is None
+    assert len(_taken_over(project, device, key=key)) == 1
+    assert project.device_keys(device).loaded_tool_key == key
+
+
+@pytest.mark.parametrize("reached", [False, True])
+@pytest.mark.parametrize("other_secured", [False, True])
+def test_another_secured_device_of_the_project_is_not_taken_over(
+    project: Any, other_secured: bool, reached: bool
+) -> None:
+    """Two addresses are swapped: it only takes its own Tool Key, so nothing is recorded."""
+    first = _secured(project)
+    info = project.get_device_info(first.node_id)
+    node = project.add_device(
+        info.product_ref_id, info.hardware2program_ref_id, "Second", first.app
+    )
+    second = project.find_device_by_node_id(node)
+    project.record_download(node, "full", _FOUND)
+    if other_secured:
+        project.set_secure_commissioning(second, True)
+        project.set_tool_key_loaded(second)
+    plugin: Any = OperationsService.__new__(OperationsService)
+    plugin._api = SimpleNamespace(project=project)
+    item = _item()
+    item.node_id = first.node_id
+    error = SerialNumberTakenOver(
+        _FOUND, has_address=True, key=_OTHER_KEY if reached else None
+    )
+    assert plugin._held_by_other(item, error) is (other_secured and not reached)

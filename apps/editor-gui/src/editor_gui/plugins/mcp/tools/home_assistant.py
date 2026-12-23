@@ -409,6 +409,73 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         return ctx.run_locked(_add)
 
+    @tool("read")
+    def home_assistant_suggest_tunnel_group_addresses(
+        interface: str,
+        node_id: int | None = None,
+        device_address: str | None = None,
+    ) -> dict[str, Any]:
+        """The group addresses of the project that Home Assistant's KNX integration uses (its
+        entities, exposes and time server) and that are not assigned to a tunnel yet (Suggest
+        from Home Assistant… in the Device panel). While they are not assigned to the tunnel Home
+        Assistant is connected through, a coupler may keep their telegrams from it. Identify the
+        IP interface by ``node_id`` OR ``device_address`` (its own individual address like
+        "1.0.30"); pass exactly one. ``interface`` is the tunnel's ref_id from
+        project_get_bus_interfaces or its individual address like "1.0.251"; Home Assistant does
+        not report which tunnel it uses, but knx_connection of home_assistant_status has the host
+        of the IP interface it is connected to (type "routing": it uses no tunnel). Fails while
+        Home Assistant has not reported any group address it uses; no items mean that nothing is
+        missing. Changes nothing: assign them with
+        project_change_bus_interface_group_addresses (action "add", group_address_ids). Returns
+        {items, count, not_in_project, couplers}; each item has {group_address_id, group_address
+        (printed), name, used_by (entity ids, or names of exposes and the time server)};
+        not_in_project is how many group addresses Home Assistant uses that the project does not
+        have (see home_assistant_group_addresses_to_add); couplers is how many group addresses
+        each coupler lets through before and after assigning all items, {node_id, address, name,
+        before, after} (project_preview_bus_interface_group_addresses gives it for some of
+        them)."""
+        require_project(ctx)
+        from editor_gui.plugins.mcp.tools.project import (
+            coupler_routing_dicts,
+            require_bus_interface,
+            require_device,
+        )
+
+        def _read() -> dict[str, Any]:
+            ha = service()
+            project = ctx.api.project
+            device = require_device(project, node_id, device_address)
+            tunnel = require_bus_interface(project, device, interface)
+            if tunnel.access != "Tunneling":
+                raise ToolError(f"{interface!r} is no tunnel but {tunnel.access}")
+            if not ha.connected:
+                raise ToolError("Home Assistant's integration is not connected")
+            suggested = ha.addresses_for_tunnel(tunnel)
+            if suggested is None:
+                raise ToolError(
+                    "Home Assistant has not reported any group address it uses; "
+                    "home_assistant_status tells whether its KNX integration is loaded"
+                )
+            users = suggested.users
+            return {
+                **_items(
+                    [
+                        {
+                            "group_address_id": ga.id,
+                            "group_address": ga.address,
+                            "name": ga.name,
+                            "used_by": list(users[ga.id]),
+                        }
+                        for ga in project.group_addresses
+                        if ga.id in users
+                    ]
+                ),
+                "not_in_project": suggested.not_in_project,
+                "couplers": coupler_routing_dicts(project, device, tunnel, add=users),
+            }
+
+        return ctx.run_locked(_read)
+
     def entity_row(row: EntityRow) -> dict[str, Any]:
         candidate = row.candidate
         state = (

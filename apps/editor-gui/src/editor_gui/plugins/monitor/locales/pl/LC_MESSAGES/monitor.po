@@ -184,6 +184,18 @@ msgstr "Telegramy nie zostały wyeksportowane. Mimo to wyczyścić?"
 msgid "The telegrams have not been exported. Loading a recording replaces them and stops the recording. Continue?"
 msgstr "Telegramy nie zostały wyeksportowane. Załadowanie zapisu zastąpi je i zatrzyma rejestrowanie. Kontynuować?"
 
+msgid "The telegrams saved for this project are removed too. Clear them anyway?"
+msgstr "Usunięte zostaną także telegramy zapisane dla tego projektu. Mimo to wyczyścić?"
+
+msgid "Loading a recording replaces the telegrams, also those saved for this project, and stops the recording. Continue?"
+msgstr "Załadowanie zapisu zastąpi telegramy, także te zapisane dla tego projektu, i zatrzyma rejestrowanie. Kontynuować?"
+
+msgid "The saved telegrams of the Group Monitor could not be read. Their file was kept as {path}."
+msgstr "Nie udało się odczytać zapisanych telegramów monitora grup. Ich plik zachowano jako {path}."
+
+msgid "Not sent: Block Bus Writes is on (Settings > Connection)"
+msgstr "Nie wysłano: włączono „Blokuj zapisy na magistralę” (Ustawienia > Połączenie)"
+
 msgid "Loading a recording replaces the telegrams and stops the recording. Continue?"
 msgstr "Załadowanie zapisu zastąpi telegramy i zatrzyma rejestrowanie. Kontynuować?"
 

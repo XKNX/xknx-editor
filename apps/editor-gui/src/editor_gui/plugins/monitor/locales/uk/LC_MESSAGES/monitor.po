@@ -184,6 +184,18 @@ msgstr "Телеграми не експортовано. Все одно очи
 msgid "The telegrams have not been exported. Loading a recording replaces them and stops the recording. Continue?"
 msgstr "Телеграми не експортовано. Завантаження запису замінить їх і зупинить запис. Продовжити?"
 
+msgid "The telegrams saved for this project are removed too. Clear them anyway?"
+msgstr "Телеграми, збережені для цього проєкту, теж буде видалено. Все одно очистити їх?"
+
+msgid "Loading a recording replaces the telegrams, also those saved for this project, and stops the recording. Continue?"
+msgstr "Завантаження запису замінить телеграми, зокрема збережені для цього проєкту, і зупинить запис. Продовжити?"
+
+msgid "The saved telegrams of the Group Monitor could not be read. Their file was kept as {path}."
+msgstr "Не вдалося прочитати збережені телеграми монітора груп. Їхній файл збережено як {path}."
+
+msgid "Not sent: Block Bus Writes is on (Settings > Connection)"
+msgstr "Не надіслано: увімкнено «Блокувати запис на шину» (Налаштування > Підключення)"
+
 msgid "Loading a recording replaces the telegrams and stops the recording. Continue?"
 msgstr "Завантаження запису замінить телеграми й зупинить запис. Продовжити?"
 

@@ -74,10 +74,14 @@ def item_dict(item: QueueItem, connection: ConnectionService) -> dict[str, Any]:
         and item.serial_number_asked is not None
     ):
         found, stored = item.serial_number_asked
-        entry["awaiting_serial_number_answer"] = {
+        asked: dict[str, str | bool | None] = {
             "found": found.hex().upper(),
             "stored": stored.hex().upper(),
+            "at_address": item.serial_number_at_address,
         }
+        if item.serial_number_owner_known:
+            asked["other_device"] = item.serial_number_owner
+        entry["awaiting_serial_number_answer"] = asked
     if progress.download is not None:
         steps, memory = progress.download
         entry["progress"] = list(steps)
@@ -159,8 +163,11 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         "ok" or "differs" where the value is compared with the project), connection, started_at, ended_at,
         canceled_by_user, awaiting_overwrite_answer (a download asks whether to overwrite the
         application in the device: answer with connection_answer_overwrite), when asked
-        awaiting_serial_number_answer {found, stored} (the secured device in programming mode has
-        another serial number: answer with connection_answer_serial_number), and while running
+        awaiting_serial_number_answer {found, stored, at_address, other_device} (the secured device
+        in programming mode, or with at_address the device that answers at the address, has another
+        serial number; other_device is the project device that has it, so the two addresses may be
+        swapped, null when none has it, left out while the project can't be read: answer with
+        connection_answer_serial_number), and while running
         progress [done, total] (load controls) with progress_bytes [done, total] (octets the
         current control wrote of its memory, while it writes memory) or, for a parameter script, progress_percent, script_text and
         force_stop_available}. Clients supporting subscriptions/listen can also read and
@@ -410,11 +417,17 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
     ) -> dict[str, Any]:
         """Answer the question a running download of the device (``node_id`` or
         ``device_address``) asks in the Operations panel when the secured device in programming
-        mode has another serial number than the one stored for it
-        (awaiting_serial_number_answer in connection_operations: {found, stored}): ``take_over``
-        true is its Yes (the serial number found is stored for the device and the download
-        starts again with it, asking for that device's certificate unless the project has it),
-        false its No (the download is canceled). Returns {answered: true}."""
+        mode, or the device that answers at the address, has another serial number than the one
+        stored for it (awaiting_serial_number_answer in connection_operations: {found, stored,
+        at_address, other_device}): ``take_over`` true is its Yes (the serial number found is
+        stored for the device and the download starts again with it, which overwrites that device),
+        false its No (the download is canceled, nothing was written). Only take over a serial
+        number the user confirmed: it may be the wrong device. For a secured device the project
+        needs its certificate: a download started over MCP then fails with that message in
+        connection_operations, so add it with project_add_device_certificate and start the
+        download again. When the device at the address (at_address) is another secured one of the
+        project, which only takes its own Tool Key, nothing is stored and the message names it. Returns
+        {answered: true}."""
         service = _operations()
 
         def _answer() -> dict[str, Any]:

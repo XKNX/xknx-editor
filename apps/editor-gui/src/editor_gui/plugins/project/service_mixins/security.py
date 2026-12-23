@@ -83,10 +83,11 @@ def _limits(device: Device) -> tuple[int, int]:
     number."""
     if device.app is None:
         return 0, 0
-    program = device.app.program
+    # Not from the program: a group address can have devices of many applications.
+    facts = device.app.facts
     return (
-        program.max_security_group_key_table_entries or 0,
-        program.max_security_individual_address_entries or 0,
+        facts.max_security_group_key_table_entries,
+        facts.max_security_individual_address_entries,
     )
 
 
@@ -101,7 +102,7 @@ def _outgrown(
     for node_id, size in after.items():
         old = before.get(node_id, (0, 0))
         grown = [n for n in (0, 1) if size[n] > old[n]]
-        # The limits last: they are in the application program, which may have to be loaded.
+        # The limits last: the first time, they are read from the product's file.
         if not grown or (device := devices.get(node_id)) is None:
             continue
         limits = _limits(device)
@@ -200,9 +201,7 @@ class SecurityMixin(Declared):
     def com_object_requires_security(self, com_object_id: int) -> bool:
         """Whether the application requires KNX Data Secure for a group object (its
         ``SecurityRequired``): it may then only be linked to secured group addresses."""
-        from xknxeditor.prod.parser_v2.application_indexer import (
-            com_object_security_required,
-        )
+        from xknxeditor.proj.core.application_digest import security_digest
 
         entry = self._objects_by_id().get(com_object_id)
         if entry is None:
@@ -210,9 +209,7 @@ class SecurityMixin(Declared):
         device, co = entry
         if device.app is None:
             return False
-        return (
-            com_object_security_required(device.app.tree_builder().idx, co.id) != "None"
-        )
+        return security_digest(device.app).requires_security(co.id)
 
     def _security_tables_overflow(
         self,

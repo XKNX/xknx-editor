@@ -36,7 +36,11 @@ from xknxeditor.proj.core.addressing import format_ga
 
 if TYPE_CHECKING:
     from editor_gui.plugins.monitor.service import MonitorService
-    from editor_gui.plugins.project.service import ProjectService
+    from editor_gui.plugins.project.service import (
+        BusInterfaceInfo,
+        ProjectService,
+        SuggestedGroupAddresses,
+    )
     from editor_gui.web.host_link import HostLink
 
 # The Home Assistant page of the Settings window.
@@ -145,6 +149,12 @@ class HomeAssistantPlugin:
     @property
     def active(self) -> bool:
         return host.home_assistant()
+
+    def addresses_for_tunnel(
+        self, interface: BusInterfaceInfo
+    ) -> SuggestedGroupAddresses | None:
+        """What the Device panel suggests for a tunnel; None outside Home Assistant."""
+        return self._service.addresses_for_tunnel(interface) if self.active else None
 
     @property
     def panels(self) -> list[PanelDefinition]:
