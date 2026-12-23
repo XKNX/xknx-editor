@@ -1988,6 +1988,38 @@ msgstr "Úthluta hópvistföngum"
 msgid "A main or middle group assigns the group addresses it has now, not the ones created in it later."
 msgstr "Aðal- eða miðhópur úthlutar þeim hópvistföngum sem hann hefur núna, ekki þeim sem eru búin til í honum síðar."
 
+msgid "Suggest from Home Assistant…"
+msgstr "Stinga upp á úr Home Assistant…"
+
+msgid "Suggest Group Addresses from Home Assistant"
+msgstr "Stinga upp á hópvistföngum úr Home Assistant"
+
+msgid "Home Assistant uses these group addresses, and they are not assigned to this tunnel yet. Assign them to the tunnel Home Assistant is connected through."
+msgstr "Home Assistant notar þessi hópvistföng og þeim hefur ekki enn verið úthlutað á þessi göng. Úthlutaðu þeim á göngin sem Home Assistant tengist um."
+
+msgid "Every group address of the project that Home Assistant uses is assigned to this tunnel."
+msgstr "Öllum hópvistföngum verkefnisins sem Home Assistant notar er úthlutað á þessi göng."
+
+msgid "Home Assistant also uses {count} group address the project does not have. The Home Assistant menu can add it."
+msgid_plural "Home Assistant also uses {count} group addresses the project does not have. The Home Assistant menu can add them."
+msgstr[0] "Home Assistant notar einnig {count} hópvistfang sem verkefnið hefur ekki. Hægt er að bæta því við í valmyndinni Home Assistant."
+msgstr[1] "Home Assistant notar einnig {count} hópvistföng sem verkefnið hefur ekki. Hægt er að bæta þeim við í valmyndinni Home Assistant."
+
+msgid "Group Addresses the Couplers Let Through"
+msgstr "Hópvistföng sem tengin hleypa í gegn"
+
+msgid "No coupler with a filter table was found. Couplers without product data are not counted."
+msgstr "Ekkert tengi með síutöflu fannst. Tengi án vörugagna eru ekki talin með."
+
+msgid "Coupler"
+msgstr "Tengi"
+
+msgid "Before"
+msgstr "Fyrir"
+
+msgid "After"
+msgstr "Eftir"
+
 msgid "Internal"
 msgstr "Innra"
 

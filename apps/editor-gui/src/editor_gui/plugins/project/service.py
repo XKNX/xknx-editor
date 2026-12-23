@@ -121,12 +121,18 @@ from editor_gui.plugins.project.service_mixins.group_links import (
     CouplerFilterTable as CouplerFilterTable,
 )
 from editor_gui.plugins.project.service_mixins.group_links import (
+    CouplerRouting as CouplerRouting,
+)
+from editor_gui.plugins.project.service_mixins.group_links import (
     FilterTableEntry as FilterTableEntry,
 )
 from editor_gui.plugins.project.service_mixins.group_links import (
     GroupAddressInfo as GroupAddressInfo,
 )
 from editor_gui.plugins.project.service_mixins.group_links import GroupLinksMixin
+from editor_gui.plugins.project.service_mixins.group_links import (
+    SuggestedGroupAddresses as SuggestedGroupAddresses,
+)
 from editor_gui.plugins.project.service_mixins.mdt import MdtMixin
 from editor_gui.plugins.project.service_mixins.navigation import (
     NavigationMixin,

@@ -9,9 +9,11 @@ from editor_gui.plugins.home_assistant.imports import (
     HomeAssistantAddress,
     HomeAssistantSpace,
     addresses_to_add,
+    addresses_to_assign,
     spaces_to_add,
 )
 from editor_gui.plugins.home_assistant.service import GroupAddressUsage
+from editor_gui.plugins.project.service import GroupAddressInfo
 
 
 def _planned(kind: Literal["floor", "area"], name: str) -> PlannedSpace:
@@ -71,3 +73,28 @@ def test_group_addresses_the_project_lacks() -> None:
         # Used by nothing with a name: none.
         HomeAssistantAddress(0x0A06, "", None, ()),
     ]
+
+
+def test_group_addresses_a_tunnel_lacks() -> None:
+    def ga(ident: int, raw: int) -> GroupAddressInfo:
+        return GroupAddressInfo(ident, str(raw), "", raw=raw)
+
+    usage = {
+        1: GroupAddressUsage(
+            users=(
+                {"kind": "entity", "entity_id": "light.kitchen", "name": "Kitchen"},
+                {"kind": "expose", "name": "sensor.outside"},
+                {"kind": "entity"},
+            )
+        ),
+        2: GroupAddressUsage(users=({"kind": "time", "name": "Time"},)),
+        3: GroupAddressUsage(),
+        4: GroupAddressUsage(),
+    }
+    # 13 and 15 have the same address as another one: one of them is enough for the couplers.
+    project = [ga(10, 9), ga(11, 1), ga(12, 2), ga(13, 2), ga(14, 3), ga(15, 3)]
+    assert addresses_to_assign(usage, project, [ga(15, 3)]) == {
+        11: ("light.kitchen", "sensor.outside"),
+        12: ("Time",),
+    }
+    assert addresses_to_assign({}, project, []) == {}

@@ -1989,6 +1989,38 @@ msgstr "Csoportcímek hozzárendelése"
 msgid "A main or middle group assigns the group addresses it has now, not the ones created in it later."
 msgstr "Egy fő- vagy középcsoport a most benne lévő csoportcímeket rendeli hozzá, a később létrehozottakat nem."
 
+msgid "Suggest from Home Assistant…"
+msgstr "Javaslat a Home Assistantból…"
+
+msgid "Suggest Group Addresses from Home Assistant"
+msgstr "Csoportcímek javaslata a Home Assistantból"
+
+msgid "Home Assistant uses these group addresses, and they are not assigned to this tunnel yet. Assign them to the tunnel Home Assistant is connected through."
+msgstr "A Home Assistant használja ezeket a csoportcímeket, és még nincsenek ehhez a tunnelhez rendelve. Rendelje őket ahhoz a tunnelhez, amelyen keresztül a Home Assistant csatlakozik."
+
+msgid "Every group address of the project that Home Assistant uses is assigned to this tunnel."
+msgstr "A projekt minden csoportcíme, amelyet a Home Assistant használ, ehhez a tunnelhez van rendelve."
+
+msgid "Home Assistant also uses {count} group address the project does not have. The Home Assistant menu can add it."
+msgid_plural "Home Assistant also uses {count} group addresses the project does not have. The Home Assistant menu can add them."
+msgstr[0] "A Home Assistant {count} olyan csoportcímet is használ, amely nincs a projektben. A Home Assistant menüben hozzáadható."
+msgstr[1] "A Home Assistant {count} olyan csoportcímet is használ, amely nincs a projektben. A Home Assistant menüben hozzáadhatók."
+
+msgid "Group Addresses the Couplers Let Through"
+msgstr "A csatolók által átengedett csoportcímek"
+
+msgid "No coupler with a filter table was found. Couplers without product data are not counted."
+msgstr "Nem található szűrőtáblával rendelkező csatoló. A termékadatok nélküli csatolók nem számítanak bele."
+
+msgid "Coupler"
+msgstr "Csatoló"
+
+msgid "Before"
+msgstr "Előtte"
+
+msgid "After"
+msgstr "Utána"
+
 msgid "Internal"
 msgstr "Belső"
 

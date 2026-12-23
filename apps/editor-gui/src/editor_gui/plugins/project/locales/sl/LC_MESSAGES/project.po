@@ -1993,6 +1993,40 @@ msgstr "Dodeli skupinske naslove"
 msgid "A main or middle group assigns the group addresses it has now, not the ones created in it later."
 msgstr "Glavna ali srednja skupina dodeli skupinske naslove, ki jih ima zdaj, ne tistih, ki bodo v njej ustvarjeni pozneje."
 
+msgid "Suggest from Home Assistant…"
+msgstr "Predlagaj iz Home Assistanta…"
+
+msgid "Suggest Group Addresses from Home Assistant"
+msgstr "Predlagaj skupinske naslove iz Home Assistanta"
+
+msgid "Home Assistant uses these group addresses, and they are not assigned to this tunnel yet. Assign them to the tunnel Home Assistant is connected through."
+msgstr "Home Assistant uporablja te skupinske naslove, ki še niso dodeljeni temu tunelu. Dodelite jih tunelu, prek katerega je povezan Home Assistant."
+
+msgid "Every group address of the project that Home Assistant uses is assigned to this tunnel."
+msgstr "Vsi skupinski naslovi projekta, ki jih uporablja Home Assistant, so dodeljeni temu tunelu."
+
+msgid "Home Assistant also uses {count} group address the project does not have. The Home Assistant menu can add it."
+msgid_plural "Home Assistant also uses {count} group addresses the project does not have. The Home Assistant menu can add them."
+msgstr[0] "Home Assistant uporablja tudi {count} skupinski naslov, ki ga projekt nima. Dodate ga lahko v meniju Home Assistant."
+msgstr[1] "Home Assistant uporablja tudi {count} skupinska naslova, ki ju projekt nima. Dodate ju lahko v meniju Home Assistant."
+msgstr[2] "Home Assistant uporablja tudi {count} skupinske naslove, ki jih projekt nima. Dodate jih lahko v meniju Home Assistant."
+msgstr[3] "Home Assistant uporablja tudi {count} skupinskih naslovov, ki jih projekt nima. Dodate jih lahko v meniju Home Assistant."
+
+msgid "Group Addresses the Couplers Let Through"
+msgstr "Skupinski naslovi, ki jih spojniki prepuščajo"
+
+msgid "No coupler with a filter table was found. Couplers without product data are not counted."
+msgstr "Spojnika s filtrirno tabelo ni bilo mogoče najti. Spojniki brez podatkov o izdelku se ne upoštevajo."
+
+msgid "Coupler"
+msgstr "Spojnik"
+
+msgid "Before"
+msgstr "Prej"
+
+msgid "After"
+msgstr "Potem"
+
 msgid "Internal"
 msgstr "Notranji"
 

@@ -2028,6 +2028,39 @@ msgstr "Atribuir Endereços de Grupo"
 msgid "A main or middle group assigns the group addresses it has now, not the ones created in it later."
 msgstr "Um grupo principal ou intermédio atribui os endereços de grupo que tem agora, não os que forem criados nele mais tarde."
 
+msgid "Suggest from Home Assistant…"
+msgstr "Sugerir do Home Assistant…"
+
+msgid "Suggest Group Addresses from Home Assistant"
+msgstr "Sugerir Endereços de Grupo do Home Assistant"
+
+msgid "Home Assistant uses these group addresses, and they are not assigned to this tunnel yet. Assign them to the tunnel Home Assistant is connected through."
+msgstr "O Home Assistant usa estes endereços de grupo, que ainda não estão atribuídos a este túnel. Atribua-os ao túnel através do qual o Home Assistant está ligado."
+
+msgid "Every group address of the project that Home Assistant uses is assigned to this tunnel."
+msgstr "Todos os endereços de grupo do projeto que o Home Assistant usa estão atribuídos a este túnel."
+
+msgid "Home Assistant also uses {count} group address the project does not have. The Home Assistant menu can add it."
+msgid_plural "Home Assistant also uses {count} group addresses the project does not have. The Home Assistant menu can add them."
+msgstr[0] "O Home Assistant também usa {count} endereço de grupo que o projeto não tem. Pode ser adicionado no menu Home Assistant."
+msgstr[1] "O Home Assistant também usa {count} de endereços de grupo que o projeto não tem. Podem ser adicionados no menu Home Assistant."
+msgstr[2] "O Home Assistant também usa {count} endereços de grupo que o projeto não tem. Podem ser adicionados no menu Home Assistant."
+
+msgid "Group Addresses the Couplers Let Through"
+msgstr "Endereços de Grupo que os Acopladores Deixam Passar"
+
+msgid "No coupler with a filter table was found. Couplers without product data are not counted."
+msgstr "Não foi encontrado nenhum acoplador com tabela de filtros. Os acopladores sem dados do produto não são contados."
+
+msgid "Coupler"
+msgstr "Acoplador"
+
+msgid "Before"
+msgstr "Antes"
+
+msgid "After"
+msgstr "Depois"
+
 msgid "Internal"
 msgstr "Interno"
 

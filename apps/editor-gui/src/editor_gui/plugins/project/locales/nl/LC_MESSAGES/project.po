@@ -1991,6 +1991,38 @@ msgstr "Groepsadressen toewijzen"
 msgid "A main or middle group assigns the group addresses it has now, not the ones created in it later."
 msgstr "Een hoofd- of middengroep wijst de groepsadressen toe die er nu in staan, niet de groepsadressen die er later in worden gemaakt."
 
+msgid "Suggest from Home Assistant…"
+msgstr "Voorstellen uit Home Assistant…"
+
+msgid "Suggest Group Addresses from Home Assistant"
+msgstr "Groepsadressen uit Home Assistant voorstellen"
+
+msgid "Home Assistant uses these group addresses, and they are not assigned to this tunnel yet. Assign them to the tunnel Home Assistant is connected through."
+msgstr "Home Assistant gebruikt deze groepsadressen en ze zijn nog niet aan deze tunnel toegewezen. Wijs ze toe aan de tunnel waarmee Home Assistant verbonden is."
+
+msgid "Every group address of the project that Home Assistant uses is assigned to this tunnel."
+msgstr "Alle groepsadressen van het project die Home Assistant gebruikt, zijn aan deze tunnel toegewezen."
+
+msgid "Home Assistant also uses {count} group address the project does not have. The Home Assistant menu can add it."
+msgid_plural "Home Assistant also uses {count} group addresses the project does not have. The Home Assistant menu can add them."
+msgstr[0] "Home Assistant gebruikt ook {count} groepsadres dat het project niet heeft. Het kan via het menu Home Assistant worden toegevoegd."
+msgstr[1] "Home Assistant gebruikt ook {count} groepsadressen die het project niet heeft. Ze kunnen via het menu Home Assistant worden toegevoegd."
+
+msgid "Group Addresses the Couplers Let Through"
+msgstr "Groepsadressen die de koppelaars doorlaten"
+
+msgid "No coupler with a filter table was found. Couplers without product data are not counted."
+msgstr "Geen koppelaar met een filtertabel gevonden. Koppelaars zonder productgegevens tellen niet mee."
+
+msgid "Coupler"
+msgstr "Koppelaar"
+
+msgid "Before"
+msgstr "Voor"
+
+msgid "After"
+msgstr "Na"
+
 msgid "Internal"
 msgstr "Intern"
 

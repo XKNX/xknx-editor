@@ -2025,6 +2025,38 @@ msgstr "Määritä ryhmäosoitteet"
 msgid "A main or middle group assigns the group addresses it has now, not the ones created in it later."
 msgstr "Pää- tai keskiryhmä määrittää ne ryhmäosoitteet, jotka siinä nyt on, ei siihen myöhemmin luotavia."
 
+msgid "Suggest from Home Assistant…"
+msgstr "Ehdota Home Assistantista…"
+
+msgid "Suggest Group Addresses from Home Assistant"
+msgstr "Ehdota ryhmäosoitteita Home Assistantista"
+
+msgid "Home Assistant uses these group addresses, and they are not assigned to this tunnel yet. Assign them to the tunnel Home Assistant is connected through."
+msgstr "Home Assistant käyttää näitä ryhmäosoitteita, eikä niitä ole vielä määritetty tälle tunnelille. Määritä ne tunnelille, jonka kautta Home Assistant on yhdistetty."
+
+msgid "Every group address of the project that Home Assistant uses is assigned to this tunnel."
+msgstr "Kaikki projektin ryhmäosoitteet, joita Home Assistant käyttää, on määritetty tälle tunnelille."
+
+msgid "Home Assistant also uses {count} group address the project does not have. The Home Assistant menu can add it."
+msgid_plural "Home Assistant also uses {count} group addresses the project does not have. The Home Assistant menu can add them."
+msgstr[0] "Home Assistant käyttää lisäksi {count} ryhmäosoitetta, jota projektissa ei ole. Sen voi lisätä Home Assistant -valikosta."
+msgstr[1] "Home Assistant käyttää lisäksi {count} ryhmäosoitetta, joita projektissa ei ole. Ne voi lisätä Home Assistant -valikosta."
+
+msgid "Group Addresses the Couplers Let Through"
+msgstr "Ryhmäosoitteet, jotka yhdistimet päästävät läpi"
+
+msgid "No coupler with a filter table was found. Couplers without product data are not counted."
+msgstr "Suodatustaulukollista yhdistintä ei löytynyt. Yhdistimiä, joilta puuttuvat tuotetiedot, ei lasketa mukaan."
+
+msgid "Coupler"
+msgstr "Yhdistin"
+
+msgid "Before"
+msgstr "Ennen"
+
+msgid "After"
+msgstr "Jälkeen"
+
 msgid "Internal"
 msgstr "Sisäinen"
 

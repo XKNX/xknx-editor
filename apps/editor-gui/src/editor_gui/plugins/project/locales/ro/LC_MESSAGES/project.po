@@ -1991,6 +1991,39 @@ msgstr "Alocare adrese de grup"
 msgid "A main or middle group assigns the group addresses it has now, not the ones created in it later."
 msgstr "O grupă principală sau mediană alocă adresele de grup pe care le are acum, nu pe cele create în ea mai târziu."
 
+msgid "Suggest from Home Assistant…"
+msgstr "Sugerează din Home Assistant…"
+
+msgid "Suggest Group Addresses from Home Assistant"
+msgstr "Sugerează adrese de grup din Home Assistant"
+
+msgid "Home Assistant uses these group addresses, and they are not assigned to this tunnel yet. Assign them to the tunnel Home Assistant is connected through."
+msgstr "Home Assistant folosește aceste adrese de grup, iar ele nu sunt încă alocate acestui tunel. Alocați-le tunelului prin care este conectat Home Assistant."
+
+msgid "Every group address of the project that Home Assistant uses is assigned to this tunnel."
+msgstr "Toate adresele de grup ale proiectului folosite de Home Assistant sunt alocate acestui tunel."
+
+msgid "Home Assistant also uses {count} group address the project does not have. The Home Assistant menu can add it."
+msgid_plural "Home Assistant also uses {count} group addresses the project does not have. The Home Assistant menu can add them."
+msgstr[0] "Home Assistant folosește și {count} adresă de grup pe care proiectul nu o are. Poate fi adăugată din meniul Home Assistant."
+msgstr[1] "Home Assistant folosește și {count} adrese de grup pe care proiectul nu le are. Pot fi adăugate din meniul Home Assistant."
+msgstr[2] "Home Assistant folosește și {count} de adrese de grup pe care proiectul nu le are. Pot fi adăugate din meniul Home Assistant."
+
+msgid "Group Addresses the Couplers Let Through"
+msgstr "Adrese de grup pe care cuploarele le lasă să treacă"
+
+msgid "No coupler with a filter table was found. Couplers without product data are not counted."
+msgstr "Nu a fost găsit niciun cuplor cu tabel de filtrare. Cuploarele fără date de produs nu sunt luate în calcul."
+
+msgid "Coupler"
+msgstr "Cuplor"
+
+msgid "Before"
+msgstr "Înainte"
+
+msgid "After"
+msgstr "După"
+
 msgid "Internal"
 msgstr "Intern"
 

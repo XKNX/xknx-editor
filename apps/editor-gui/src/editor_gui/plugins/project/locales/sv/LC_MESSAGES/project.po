@@ -2025,6 +2025,38 @@ msgstr "Tilldela gruppadresser"
 msgid "A main or middle group assigns the group addresses it has now, not the ones created in it later."
 msgstr "En huvud- eller mellangrupp tilldelar de gruppadresser den har nu, inte de som skapas i den senare."
 
+msgid "Suggest from Home Assistant…"
+msgstr "Föreslå från Home Assistant…"
+
+msgid "Suggest Group Addresses from Home Assistant"
+msgstr "Föreslå gruppadresser från Home Assistant"
+
+msgid "Home Assistant uses these group addresses, and they are not assigned to this tunnel yet. Assign them to the tunnel Home Assistant is connected through."
+msgstr "Home Assistant använder dessa gruppadresser, och de är ännu inte tilldelade den här tunneln. Tilldela dem till den tunnel som Home Assistant är ansluten via."
+
+msgid "Every group address of the project that Home Assistant uses is assigned to this tunnel."
+msgstr "Alla gruppadresser i projektet som Home Assistant använder är tilldelade den här tunneln."
+
+msgid "Home Assistant also uses {count} group address the project does not have. The Home Assistant menu can add it."
+msgid_plural "Home Assistant also uses {count} group addresses the project does not have. The Home Assistant menu can add them."
+msgstr[0] "Home Assistant använder även {count} gruppadress som projektet inte har. Den kan läggas till i menyn Home Assistant."
+msgstr[1] "Home Assistant använder även {count} gruppadresser som projektet inte har. De kan läggas till i menyn Home Assistant."
+
+msgid "Group Addresses the Couplers Let Through"
+msgstr "Gruppadresser som kopplarna släpper igenom"
+
+msgid "No coupler with a filter table was found. Couplers without product data are not counted."
+msgstr "Ingen kopplare med filtertabell hittades. Kopplare utan produktdata räknas inte med."
+
+msgid "Coupler"
+msgstr "Kopplare"
+
+msgid "Before"
+msgstr "Före"
+
+msgid "After"
+msgstr "Efter"
+
 msgid "Internal"
 msgstr "Intern"
 

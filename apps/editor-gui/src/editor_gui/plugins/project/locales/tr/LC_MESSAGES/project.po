@@ -2025,6 +2025,38 @@ msgstr "Grup Adresleri Ata"
 msgid "A main or middle group assigns the group addresses it has now, not the ones created in it later."
 msgstr "Bir ana veya orta grup, şu anda içerdiği grup adreslerini atar, sonradan oluşturulanları atamaz."
 
+msgid "Suggest from Home Assistant…"
+msgstr "Home Assistant'tan Öner…"
+
+msgid "Suggest Group Addresses from Home Assistant"
+msgstr "Home Assistant'tan Grup Adresleri Öner"
+
+msgid "Home Assistant uses these group addresses, and they are not assigned to this tunnel yet. Assign them to the tunnel Home Assistant is connected through."
+msgstr "Home Assistant bu grup adreslerini kullanıyor, ancak bunlar henüz bu tünele atanmamış. Bunları Home Assistant'ın bağlı olduğu tünele atayın."
+
+msgid "Every group address of the project that Home Assistant uses is assigned to this tunnel."
+msgstr "Projede Home Assistant'ın kullandığı tüm grup adresleri bu tünele atanmış."
+
+msgid "Home Assistant also uses {count} group address the project does not have. The Home Assistant menu can add it."
+msgid_plural "Home Assistant also uses {count} group addresses the project does not have. The Home Assistant menu can add them."
+msgstr[0] "Home Assistant, projede olmayan {count} grup adresi daha kullanıyor. Home Assistant menüsünden eklenebilir."
+msgstr[1] "Home Assistant, projede olmayan {count} grup adresi daha kullanıyor. Home Assistant menüsünden eklenebilirler."
+
+msgid "Group Addresses the Couplers Let Through"
+msgstr "Birleştiricilerin Geçirdiği Grup Adresleri"
+
+msgid "No coupler with a filter table was found. Couplers without product data are not counted."
+msgstr "Filtre tablosu olan bir birleştirici bulunamadı. Ürün verileri olmayan birleştiriciler sayılmaz."
+
+msgid "Coupler"
+msgstr "Birleştirici"
+
+msgid "Before"
+msgstr "Önce"
+
+msgid "After"
+msgstr "Sonra"
+
 msgid "Internal"
 msgstr "Dahili"
 
