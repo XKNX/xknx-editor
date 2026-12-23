@@ -281,6 +281,7 @@ if TYPE_CHECKING:
     from xknxeditor.prod.parser_v2.ui import UiNode
     from xknxeditor.proj.core.service import (
         AdditionalAddressInfo,
+        DeviceInfo,
         ForcedSecurity,
         FunctionInfo,
         GroupRangeInfo,
@@ -5346,6 +5347,14 @@ class ProjectService(
         if device.app is None:
             return 0
         return device.app.facts.additional_addresses_count or 0
+
+    @io_guarded(dict)
+    def get_device_infos(self) -> "dict[int, DeviceInfo]":
+        """What :meth:`get_device_info` tells of every device, by node id, read together. Not
+        cached: for a view that shows all devices and keeps what it made of them."""
+        if self._pid is None:
+            return {}
+        return self._svc.device_infos(self._pid)
 
     def additional_addresses(self, node_id: int) -> "list[AdditionalAddressInfo]":
         """The device's additional individual addresses, every entry in order."""

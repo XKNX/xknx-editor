@@ -37,6 +37,7 @@ from sqlalchemy.orm import (
     Session,
     joinedload,
     selectinload,
+    subqueryload,
 )
 
 from xknxeditor.namespaces.ids import unpadded_id
@@ -7124,6 +7125,25 @@ class ProjectService:
         device = state.session.get(Device, device_id)
         if device is None:
             raise KeyError(f"No device with id {device_id}")
+        return self._device_info(device)
+
+    def device_infos(self, project_id: str) -> dict[int, DeviceInfo]:
+        """Every device as :meth:`device` gives it, by its id, in a fixed number of reads however
+        many devices there are (``selectinload`` would read again for every 500)."""
+        devices = (
+            self._state(project_id)
+            .session.query(Device)
+            .options(
+                joinedload(Device.segment)
+                .joinedload(Segment.line)
+                .joinedload(Line.area),
+                subqueryload(Device.additional_addresses),
+            )
+            .order_by(Device.id)
+        )
+        return {device.id: self._device_info(device) for device in devices.all()}
+
+    def _device_info(self, device: Device) -> DeviceInfo:
         return DeviceInfo(
             id=device.id,
             name=device.name,
