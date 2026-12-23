@@ -5253,7 +5253,11 @@ class ProjectService(
     def set_group_address_address(self, ga_id: int, address: str) -> bool:
         """Renumber a group address (ETS-style change-address): its com-object links move with it.
         ``address`` is a style-formatted string (e.g. ``"1/2/3"``). Returns False on an invalid
-        address or when another group address already uses it."""
+        address or when another group address already uses it; raises
+        ``GroupAddressSecurityError``, with the reason to show, when a linked device cannot take
+        the Security of the group it would be in."""
+        from xknxeditor.proj import GroupAddressSecurityError
+
         if self._pid is None or self._address_blocked(ga_id):
             return False
         style = GroupAddressStyle(self._svc.project(self._pid).group_address_style)
@@ -5269,13 +5273,21 @@ class ProjectService(
             self._log.warning("malformed group address", address=address)
             return False
         step = functools.partial(
-            self._svc.set_group_address_address, self._pid, ga_id, value
+            self._svc.set_group_address_address,
+            self._pid,
+            ga_id,
+            value,
+            requires_security=self.com_object_requires_security,
         )
         if self._step_blocked(step):
             return False
         try:
             with self._native_group_edit():
                 step()
+        except GroupAddressSecurityError as exc:
+            raise GroupAddressSecurityError(
+                self._new_place_refused(exc), mode=exc.mode
+            ) from exc
         except ValueError:
             return False
         self._bump(structural=True)
@@ -5285,11 +5297,17 @@ class ProjectService(
         """Put a group address into another group ("Move to"): it keeps its number within the
         group when free, else gets the lowest free one; undoable. The reason it cannot be, or
         None."""
+        from xknxeditor.proj import GroupAddressSecurityError
+
         if self._pid is None or self._address_blocked(ga_id):
             return None
         try:
             step = functools.partial(
-                self._svc.move_group_address, self._pid, ga_id, range_id
+                self._svc.move_group_address,
+                self._pid,
+                ga_id,
+                range_id,
+                requires_security=self.com_object_requires_security,
             )
             if self._step_blocked(step):
                 return None
@@ -5297,6 +5315,8 @@ class ProjectService(
                 step()
         except KeyError as exc:
             return str(exc.args[0])
+        except GroupAddressSecurityError as exc:
+            return self._new_place_refused(exc)
         except ValueError as exc:
             # The menu offers only groups that hold group addresses; others come from MCP.
             return S.GA_MOVE_NO_FREE if "no free" in str(exc) else str(exc)
@@ -5308,13 +5328,19 @@ class ProjectService(
         it keeps its number when free, else gets the lowest free one. A Free style range goes
         into the range ``parent_id`` (None: to the top), keeping its addresses when they fit
         there. Undoable. The reason it cannot be, or None."""
+        from xknxeditor.proj import GroupAddressSecurityError
+
         if self._range_blocked(range_id):
             return
         if self._pid is None:
             return None
         try:
             step = functools.partial(
-                self._svc.move_group_range, self._pid, range_id, parent_id
+                self._svc.move_group_range,
+                self._pid,
+                range_id,
+                parent_id,
+                requires_security=self.com_object_requires_security,
             )
             if self._step_blocked(step):
                 return None
@@ -5322,6 +5348,8 @@ class ProjectService(
                 step()
         except KeyError as exc:
             return str(exc.args[0])
+        except GroupAddressSecurityError as exc:
+            return self._new_place_refused(exc)
         except ValueError as exc:
             # The menu offers only the places it may go; others come from MCP.
             text = str(exc)
@@ -6270,13 +6298,18 @@ class ProjectService(
 
     def set_element_address(self, kind: str, element_id: int, text: str) -> str | None:
         """Give the element another address; the reason it cannot be, or None."""
+        from xknxeditor.proj import GroupAddressSecurityError
+
         if kind in ("area", "line"):
             return self.set_topology_address(kind, element_id, text)
         details = self.element_details(kind, element_id)
         if self._pid is None or details is None or details.address == text.strip():
             return None
         if kind == "group_address":
-            ok = self.set_group_address_address(element_id, text.strip())
+            try:
+                ok = self.set_group_address_address(element_id, text.strip())
+            except GroupAddressSecurityError as error:
+                return str(error)
             return None if ok else S.GA_RENUMBER_FAILED
         if self._range_blocked(element_id):
             return None
