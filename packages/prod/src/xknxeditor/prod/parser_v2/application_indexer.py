@@ -32,6 +32,7 @@ from .allocator import Allocator
 
 if TYPE_CHECKING:
     from .encode import MemWrite, PropWrite, TypedPropertyKey
+    from .ui.channel_parameters import ChannelLayout
 
 
 class ApplicationIndexer:
@@ -46,6 +47,7 @@ class ApplicationIndexer:
         "app_allocators",
         "arg_alloc",
         "calculation_results",
+        "channel_layouts",
         "code_segments",
         "com_object_refs",
         "com_objects",
@@ -153,6 +155,9 @@ class ApplicationIndexer:
         # Where the refs looked up in UIs are (the position of their scope and their local
         # id), by their module scopes (see dynamic._Placed), of the last few kinds of scopes.
         self.scope_places: dict[tuple[object, ...], dict[str, tuple[int, str]]] = {}
+        # What each channel can show, by module definition ("": the application's own part), for
+        # finding the same parameter in other channels (see ui.channel_parameters).
+        self.channel_layouts: dict[str, ChannelLayout] = {}
         self.ref_owner: dict[str, str | None] = {}
         self.refs_by_name: dict[str | None, dict[str, str]] = {}
         self.refs_by_number: dict[str | None, dict[int, str]] = {}

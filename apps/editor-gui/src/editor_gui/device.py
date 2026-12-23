@@ -740,10 +740,12 @@ class Device:
         *,
         validate: bool,
         skip_invalid: bool = False,
+        together: bool = False,
     ) -> ChangeSet:
         """Apply edits with their calculations (and validations); all-or-nothing unless
         ``skip_invalid``, which drops the edits that fail. All direct edits are applied before any
-        calculation runs, so a calculation shared by several edits runs once (not once per edit)."""
+        calculation runs, so a calculation shared by several edits runs once (not once per edit).
+        ``together``: see ``DynamicUI.edit_parameters`` (not for a device with native pages)."""
         dyn = self._ensure_dynamic_ui()
         if dyn is None:
             return {}
@@ -753,7 +755,10 @@ class Device:
                     dyn, edits, validate=validate, skip_invalid=skip_invalid
                 )
             return dyn.edit_parameters(
-                edits, validate=validate, skip_invalid=skip_invalid
+                edits,
+                validate=validate,
+                skip_invalid=skip_invalid,
+                together=together,
             )
         finally:
             self._touched()

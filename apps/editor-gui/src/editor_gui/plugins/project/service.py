@@ -221,6 +221,7 @@ from xknxeditor.namespaces.intermediate import (
     ComObjectInstanceRef,
     ParameterInstanceRef,
 )
+from xknxeditor.namespaces.intermediate.access_t import Access
 from xknxeditor.namespaces.intermediate.enable_t import Enable
 from xknxeditor.prod import Application
 from xknxeditor.prod.application import unload_idle_applications
@@ -230,6 +231,7 @@ from xknxeditor.prod.parser_v2.calculation import VALIDATION_FAILED
 from xknxeditor.prod.parser_v2.ui.channel_parameters import (
     ChannelTargets,
     find_channel_targets,
+    flatten_parameters,
 )
 from xknxeditor.proj import (
     AdditionalAddressError,
@@ -2938,7 +2940,7 @@ class ProjectService(
             return
         # Built from the stored values: those a calculation anew changed are stored first.
         self._store_calculated(rebuilt=node_id)
-        row = next((r for r in self._svc.devices(self._pid) if r.id == node_id), None)
+        row = self._svc.device_row(self._pid, node_id)
         if row is None:
             return
         rebuilt = self._build_device(row)
@@ -4255,7 +4257,7 @@ class ProjectService(
         when the device cannot be edited now."""
         if self._pid is None or self._edit_blocked(device.node_id):
             return None
-        with self.one_undo_step(atomic=True):
+        with self.one_undo_step(atomic=True, structural=False):
             edit = self.edit_param_in_channels(
                 device, param_id, value, self._submit_input, self._submit_input
             )
@@ -4280,6 +4282,8 @@ class ProjectService(
         """Edit the primary field and its original peers in one undo step.
 
         The peers are the same parameter in the other channels (see ``find_channel_targets``).
+        Two or more are set with one edit when they can be edited and take the value.
+        ``edit_peer`` edits them one by one otherwise, so it must check no more than that.
         A primary failure or a native confirmation request aborts the whole operation.
         """
         from editor_gui.native_pages import NativeConfirmationRequired
@@ -4292,8 +4296,11 @@ class ProjectService(
         )
         applied: list[str] = []
         rejected: list[tuple[str, str, str]] = []
-        with self.one_undo_step(atomic=True):
+        # Not structural: each edit builds its device again, and no other one changes.
+        with self.one_undo_step(atomic=True, structural=False):
             result = edit_primary(device, param_id, value)
+            if self._edit_peers_together(device.node_id, list(found.targets), value):
+                return ChannelEdit(result, list(found.targets), found.skipped, [])
             for target, channel in found.targets.items():
                 # A change of the com-object set rebuilds the device.
                 current = self.find_device_by_node_id(device.node_id) or device
@@ -4306,6 +4313,38 @@ class ProjectService(
                 else:
                     applied.append(target)
         return ChannelEdit(result, applied, found.skipped, rejected)
+
+    def _edit_peers_together(
+        self, node_id: int, targets: list[str], value: str
+    ) -> bool:
+        """Set ``value`` in all ``targets`` of a device with one edit: each edit evaluates and
+        builds the whole device again, which adds up to seconds for the channels of a large one.
+        ``False`` when that is not possible and nothing was changed, as when one of them does not
+        take the value: they are then edited one by one, which tells which."""
+        from editor_gui.native_pages import native_pages
+
+        device = self.find_device_by_node_id(node_id)
+        if device is None or device.app is None or len(targets) < 2:
+            return False
+        if native_pages(device.app.id) is not None:
+            return False  # its edits have rules of their own and can ask the user
+        editable = {
+            p.ref_id
+            for p in flatten_parameters(device.get_ui())
+            if p.access is Access.READ_WRITE
+        }
+        if not editable.issuperset(targets):
+            return False
+        edits = [(ref_id, value) for ref_id in targets]
+        try:
+            self.edit_params(device, edits, mode="edit", together=True)
+        except ValueError as exc:
+            self._log.debug("channels are edited one by one", reason=str(exc))
+            return False
+        for ref_id in targets:
+            device.param_errors.pop(ref_id, None)
+            device.param_inputs.pop(ref_id, None)
+        return True
 
     @staticmethod
     def _shows_parameter(device: Device, ref_id: str) -> bool:
@@ -4368,9 +4407,11 @@ class ProjectService(
         mode: ParamMode = "edit",
         label: str | None = None,
         skip_invalid: bool = False,
+        together: bool = False,
     ) -> "ChangeSet":
         """Apply parameter edits to a live device and persist them, including calculated values
-        and the com-object changes they cause, as one undo step."""
+        and the com-object changes they cause, as one undo step. ``together``: edits that do not
+        depend on each other, evaluated once (see ``DynamicUI.edit_parameters``)."""
         if self._pid is None or self._edit_blocked(device.node_id):
             return {}
         old_active = (
@@ -4389,7 +4430,10 @@ class ProjectService(
             device.apply_param_values(dict(edits))
         else:
             changes = device.change_param_values(
-                edits, validate=mode == "edit", skip_invalid=skip_invalid
+                edits,
+                validate=mode == "edit",
+                skip_invalid=skip_invalid,
+                together=together,
             )
         try:
             from editor_gui.native_pages import (
