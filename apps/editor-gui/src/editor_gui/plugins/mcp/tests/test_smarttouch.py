@@ -595,3 +595,29 @@ async def test_smarttouch_10_rtc_through_the_tools(family_server) -> None:
         )
         (item,) = resized["panel"]["homepages"][0]["controls"]
         assert (item["columns"], item["rows"]) == (2, 2)
+
+
+async def test_an_empty_name_an_item_does_not_take_is_told(
+    panel_server, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """An RTC keeps its name when it is renamed to an empty one: that is no success (#1031)."""
+    server, project, node_id = panel_server
+    read = {"homepages": [{"id": 1000, "name": ""}], "rtc_internals": []}
+    read["rtc_internals"] = [{"id": 5000, "name": "RTC 1"}]
+    monkeypatch.setattr(project, "smarttouch_rename", lambda *_args: None)
+    monkeypatch.setattr(project, "smarttouch", lambda _node_id: read)
+    async with Client(server) as client:
+        tool = "project_smarttouch_rename"
+        rtc = {"node_id": node_id, "item_id": 5000, "name": ""}
+        await _error(client, tool, "item 5000 needs a name", **rtc)
+        page = {**rtc, "item_id": 1000}
+        assert (await _data(client, tool, **page))["id"] == 1000
+        for params, status in ((rtc, "error"), (page, "ok")):
+            result = await _data(
+                client,
+                "project_batch",
+                operations=[
+                    {"op": "edit_smarttouch", "params": {"action": "rename", **params}}
+                ],
+            )
+            assert result["results"][0]["status"] == status

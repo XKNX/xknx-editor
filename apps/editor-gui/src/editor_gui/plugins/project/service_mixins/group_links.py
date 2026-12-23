@@ -318,6 +318,14 @@ class GroupLinksMixin(Declared):
         return self._svc.group_address_ids(self._pid, value)
 
     @io_guarded(lambda: False)
+    def has_link(self, link_id: int) -> bool:
+        """Whether a group object has the link ``link_id``."""
+        return (
+            self._pid is not None
+            and self._svc.com_object_of_link(self._pid, link_id) is not None
+        )
+
+    @io_guarded(lambda: False)
     def has_group_address(self, ga_id: int) -> bool:
         """Whether there is a group address with this id, without reading its details."""
         return self._pid is not None and self._svc.has_group_address(self._pid, ga_id)

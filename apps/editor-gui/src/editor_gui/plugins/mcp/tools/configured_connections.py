@@ -193,6 +193,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 conn.set_project_connection(
                     conn.configured_connections[_find(index, name)]
                 )
+                if conn.project_connection() is None:
+                    raise ToolError("the project has no backbone (line 0.0) to keep it")
             return _list()
 
         return ctx.run_locked(set_it)
