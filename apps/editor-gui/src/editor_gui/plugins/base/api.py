@@ -33,7 +33,8 @@ class PluginAPI:
     # Runs a callable on a worker thread behind the app's progress modal, labelled with the text.
     run_background: Callable[[str, Callable[[], None]], None] | None = None
     # Whether ``run_background`` would run something now: it drops it while another task runs. Also
-    # False while a dialog waits for the user, whose place the task's own question would take.
+    # False while a dialog waits for the user, whose place the task's own question would take (a
+    # file dialog of the system only on macOS, see ``file_dialogs.any_open``).
     can_run_background: Callable[[], bool] | None = None
     # Asks the user for a new project password with the given explanation: once it is set, the
     # first callable runs (on the UI thread); the second one runs when the user declines.

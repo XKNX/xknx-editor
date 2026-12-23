@@ -425,20 +425,20 @@ def test_an_online_product_is_added_and_downloaded_first_when_not_local(
     # Not local yet: downloaded first, then added (on the GUI thread, the next frame).
     panel._add_online("H-7_X")  # pyright: ignore[reportPrivateUsage]
     assert downloads == ["H-7_X"] and added == []
-    panel._add_downloaded()  # pyright: ignore[reportPrivateUsage]
+    panel.add_downloaded()
     assert added == [("P", 4)]
     # Local now: added right away, "Add to" on the line given.
     panel._add_online("H-7_X", 6)  # pyright: ignore[reportPrivateUsage]
     assert downloads == ["H-7_X"] and to_line == [("P", 6, 4)]
     # A failed download adds nothing; a download that imported nothing usable says why.
     panel._add_online("broken")  # pyright: ignore[reportPrivateUsage]
-    panel._add_downloaded()  # pyright: ignore[reportPrivateUsage]
+    panel.add_downloaded()
     panel._add_online("empty")  # pyright: ignore[reportPrivateUsage]
-    panel._add_downloaded()  # pyright: ignore[reportPrivateUsage]
+    panel.add_downloaded()
     assert added == [("P", 4)] and refused == [S.CATALOG_ADD_NO_APP]
     # "Download to Local Catalog" only downloads.
     panel._start_download("other")  # pyright: ignore[reportPrivateUsage]
-    panel._add_downloaded()  # pyright: ignore[reportPrivateUsage]
+    panel.add_downloaded()
     assert downloads[-1] == "other" and added == [("P", 4)]
 
 

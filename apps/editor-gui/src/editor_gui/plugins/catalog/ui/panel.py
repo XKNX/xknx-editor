@@ -377,7 +377,8 @@ class CatalogPanel:
             int, tuple[list[OnlineCatalogItem], tuple[object, ...], _SectionNode]
         ] = {}
         self._online_items_loading: set[int] = set()
-        self._online_downloading: set[str] = set()
+        # The products downloading, each with where to add it then (see _pending_adds).
+        self._online_downloading: dict[str, list[tuple[str, int | None, int]]] = {}
         self._selected_product: ProductSummary | None = None
         # The online product selected (its item id), highlighted and added by "Add Device".
         self._selected_online: str | None = None
@@ -468,7 +469,6 @@ class CatalogPanel:
                 self.render_alternative()
                 imgui.end_tab_item()
             imgui.end_tab_bar()
-        self._add_downloaded()
         self._render_delete_modal()
         self._render_download_error_modal()
         self._poll_export()
@@ -1145,20 +1145,21 @@ class CatalogPanel:
     ) -> None:
         """Download the online product ``item_id`` into the local catalog (on a worker); with
         ``add`` (item id, line or None, project session), add it to the project once that
-        worked."""
+        worked, also when it is downloading already. The same ``add`` again changes nothing."""
         if self._download_online_item is None:
             return
         with self._online_lock:
-            if item_id in self._online_downloading:
-                return
-            self._online_downloading.add(item_id)
+            running = item_id in self._online_downloading
+            adds = self._online_downloading.setdefault(item_id, [])
+            if add is not None and add not in adds:
+                adds.append(add)
+        if running:
+            return
         threading.Thread(
-            target=self._download_item, args=(item_id, add), daemon=True
+            target=self._download_item, args=(item_id,), daemon=True
         ).start()
 
-    def _download_item(
-        self, item_id: str, add: tuple[str, int | None, int] | None
-    ) -> None:
+    def _download_item(self, item_id: str) -> None:
         assert self._download_online_item is not None
         ok = False
         err: str | None = None
@@ -1171,18 +1172,19 @@ class CatalogPanel:
             not_offered = isinstance(exc, OnlineCatalogHTTPError) and exc.not_offered
         finally:
             with self._online_lock:
-                self._online_downloading.discard(item_id)
-                # Added on the GUI thread (_add_downloaded), only after a successful import.
-                if ok and add is not None:
-                    self._pending_adds.append(add)
+                adds = self._online_downloading.pop(item_id, [])
+                # Added on the GUI thread (add_downloaded), only after a successful import.
+                if ok:
+                    self._pending_adds.extend(adds)
                 if err is not None:
                     self._download_error = err
                     self._download_not_offered = not_offered
                     self._open_download_error = True
 
-    def _add_downloaded(self) -> None:
-        """Add the online product downloaded first (to add it). One per frame: adding it is a
-        task of its own, which the next one has to wait for."""
+    def add_downloaded(self) -> None:
+        """Add the online product downloaded first (to add it). Called every frame, also while the
+        panel is not shown. One per frame: adding it is a task of its own, which the next one has
+        to wait for."""
         if not self._pending_adds or not self._can_add_now():
             return
         # Not waited for on the GUI thread: the next frame tries again.

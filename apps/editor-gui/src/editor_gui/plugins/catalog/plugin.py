@@ -93,6 +93,11 @@ class CatalogPlugin:
         self._alternative.poll()
         self._panel.render()
 
+    def poll(self) -> None:
+        """Add what was downloaded for the project, every frame: also while the catalog is behind
+        another tab, where it is not drawn."""
+        self._panel.add_downloaded()
+
     def stop_alternative(self) -> None:
         self._alternative.stop()
 

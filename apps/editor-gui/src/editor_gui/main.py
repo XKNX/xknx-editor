@@ -3224,7 +3224,6 @@ class KnxGuiApp:
         return (
             self._bg_thread is None
             and self._import_thread is None
-            and not self._ui_executor.pending
             and self._idle_frames >= 2
         )
 
@@ -3232,7 +3231,11 @@ class KnxGuiApp:
         busy = (
             self._bg_thread is not None
             or self._import_thread is not None
+            # Requests are left for the next frame, a question of the task may be among them.
+            or self._ui_executor.pending
             or _any_popup_open()
+            # The file chosen there starts a task.
+            or file_dialogs.any_open()
         )
         self._idle_frames = 0 if busy else self._idle_frames + 1
 
@@ -5080,6 +5083,7 @@ class KnxGuiApp:
         self._poll_background()
         self._poll_dialogs()
         self._count_idle_frames()
+        self._catalog_plugin.poll()
         self._handle_shortcuts()
 
     def _poll_background(self) -> None:

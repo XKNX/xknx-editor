@@ -1,5 +1,6 @@
 """Online products added once they are downloaded: none is lost when several downloads end at once,
-or while something else holds the catalog or runs behind the progress dialog."""
+when it was already downloading, while the catalog is not shown, or while something else holds the
+catalog or runs behind the progress dialog."""
 
 from __future__ import annotations
 
@@ -7,6 +8,7 @@ import threading
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any
 
 import pytest
@@ -16,6 +18,7 @@ from editor_gui.plugins.base.api import API_VERSION, PluginAPI
 from editor_gui.plugins.catalog.plugin import CatalogPlugin
 from editor_gui.plugins.catalog.service import CatalogService
 from editor_gui.plugins.catalog.strings import S
+from editor_gui.plugins.catalog.ui import panel as panel_module
 from editor_gui.plugins.connection.service import ConnectionService
 from editor_gui.plugins.logger.service import LogService
 from editor_gui.plugins.project.service import ProjectService
@@ -41,7 +44,7 @@ class Editor:
         self.project.new(folder / "A.xknx")
         self.told: list[str] = []
         self.task: Callable[[], None] | None = None
-        self.panel: Any = CatalogPlugin(
+        self.plugin = CatalogPlugin(
             PluginAPI(
                 API_VERSION,
                 self.project,
@@ -52,11 +55,13 @@ class Editor:
                 run_background=self._run_background,
                 can_run_background=lambda: self.task is None,
             )
-        )._panel  # pyright: ignore[reportPrivateUsage]
+        )
+        self.panel: Any = self.plugin._panel  # pyright: ignore[reportPrivateUsage]
         product = next(
             p for p in self.catalog.get_products() if p.application_id == _APP_ID
         )
         self._item = product.hardware2program_ref_id
+        self.item = f"{self._item}_CI-0"
         self._items = 0
 
     def _run_background(self, _text: str, work: Callable[[], None]) -> None:
@@ -73,10 +78,14 @@ class Editor:
         self._items += 1
         item = f"{self._item}_CI-{self._items}"
         self.panel._download_online_item = lambda _item: None
-        self.panel._download_item(item, (item, None, self.project.download_generation))
+        self.panel._online_downloading[item] = [
+            (item, None, self.project.download_generation)
+        ]
+        self.panel._download_item(item)
 
     def frame(self) -> None:
-        self.panel._add_downloaded()
+        """A frame of the app, whether the catalog is shown or not."""
+        self.plugin.poll()
 
     @property
     def devices(self) -> int:
@@ -181,3 +190,95 @@ def test_a_product_that_is_not_in_the_catalog_is_refused(editor: Editor) -> None
         )
     editor.frame()
     assert editor.told == [S.CATALOG_ADD_NO_APP] and editor.task is None
+
+
+@pytest.fixture
+def downloads(editor: Editor, monkeypatch: pytest.MonkeyPatch) -> list[Any]:
+    """The downloads started, which run when the test calls them. The product is not local yet."""
+    started: list[Any] = []
+
+    def thread(target: Any, args: tuple[Any, ...], daemon: bool) -> Any:
+        return SimpleNamespace(start=lambda: started.append(lambda: target(*args)))
+
+    monkeypatch.setattr(panel_module, "threading", SimpleNamespace(Thread=thread))
+    for product in editor.catalog.get_products():
+        editor.catalog.delete_product(
+            product.product_ref_id, product.hardware2program_ref_id
+        )
+    editor.panel._download_online_item = lambda _item: editor.catalog.import_knxprod(
+        _fixture()
+    )
+    return started
+
+
+def _run_all(editor: Editor) -> None:
+    for _ in range(4):
+        editor.frame()
+        if editor.task is not None:
+            editor.end_task()
+
+
+def test_a_product_already_downloading_is_added_too(
+    editor: Editor, downloads: list[Any]
+) -> None:
+    # "Download to Local Catalog", then "Add Device" while it runs, pressed twice.
+    editor.panel._start_download(editor.item)
+    editor.panel._add_online(editor.item)
+    editor.panel._add_online(editor.item)
+    (download,) = downloads
+    download()
+    _run_all(editor)
+    assert editor.devices == 1 and editor.told == []
+
+
+def test_a_product_downloading_can_be_added_to_several_lines(
+    editor: Editor, downloads: list[Any]
+) -> None:
+    line = next(
+        segment
+        for segment, text in editor.project.segment_choices()
+        if text.startswith("1.1 ")
+    )
+    # "Add to" a line, and "Add Device" on the line chosen.
+    editor.panel._add_online(editor.item, line)
+    editor.panel._add_online(editor.item)
+    (download,) = downloads
+    download()
+    _run_all(editor)
+    assert editor.devices == 2 and editor.told == []
+
+
+def test_nothing_is_added_after_a_failed_download(
+    editor: Editor, downloads: list[Any]
+) -> None:
+    def fail(_item: str) -> None:
+        raise RuntimeError("no connection")
+
+    editor.panel._download_online_item = fail
+    editor.panel._start_download(editor.item)
+    editor.panel._add_online(editor.item)
+    downloads.pop()()
+    _run_all(editor)
+    assert editor.devices == 0 and editor.told == []
+    # The next try starts a new download.
+    editor.panel._start_download(editor.item)
+    assert len(downloads) == 1
+
+
+def test_a_product_imported_while_the_list_is_read_is_in_the_next_one(
+    editor: Editor, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # A download is imported without the lock, so it can end while a frame reads the products.
+    catalog: Any = editor.catalog
+    catalog.refresh()
+    read = catalog._service.list_products
+    old: list[Any] = []
+
+    def list_products() -> list[Any]:
+        catalog.refresh()
+        return old
+
+    monkeypatch.setattr(catalog._service, "list_products", list_products)
+    assert catalog.get_products() == []
+    monkeypatch.setattr(catalog._service, "list_products", read)
+    assert _APP_ID in {p.application_id for p in catalog.get_products()}
