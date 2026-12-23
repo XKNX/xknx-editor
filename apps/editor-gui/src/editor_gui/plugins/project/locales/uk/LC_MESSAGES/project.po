@@ -250,6 +250,12 @@ msgstr "Розширене копіювання"
 msgid "Replace Device"
 msgstr "Замінити пристрій"
 
+msgid "A device cannot replace itself. Select another device."
+msgstr "Пристрій не можна замінити ним самим. Виберіть інший пристрій."
+
+msgid "Nothing was changed: {reason}"
+msgstr "Нічого не змінено: {reason}"
+
 msgid "Swap a device for another model (a template device already in the project), keeping its group-address links. Group objects are matched by number and size; unmatched ones are reported. Parameters are not carried over."
 msgstr "Замінити пристрій іншою моделлю (пристроєм-шаблоном, який уже є в проєкті), зберігши зв'язки з груповими адресами. Групові об'єкти зіставляються за номером і розміром; незіставлені буде показано. Параметри не переносяться."
 
@@ -898,6 +904,21 @@ msgstr "Призначена IP-адреса"
 msgid "An invalid IP address was specified."
 msgstr "Вказано недійсну IP-адресу."
 
+msgid "{address} is a multicast address, not a device address"
+msgstr "{address} — мультикаст-адреса, а не адреса пристрою"
+
+msgid "{address} is a loopback address, not a device address"
+msgstr "{address} — адреса зворотної петлі, а не адреса пристрою"
+
+msgid "{address} is a broadcast address, not a device address"
+msgstr "{address} — широкомовна адреса, а не адреса пристрою"
+
+msgid "{address} is not a device address"
+msgstr "{address} не є адресою пристрою"
+
+msgid "{mask} is not a valid subnet mask"
+msgstr "{mask} не є дійсною маскою підмережі"
+
 msgid "Change assigned IP address of '{0}' to '{1}'."
 msgstr "Призначену IP-адресу '{0}' змінено на '{1}'."
 
@@ -945,6 +966,15 @@ msgstr "Зміна прикладної програми…"
 
 msgid "Changing the application program failed"
 msgstr "Не вдалося змінити прикладну програму"
+
+msgid "Change '{name}' to {program}? The device starts with the defaults of that application program and loses what is listed below. This can be undone."
+msgstr "Змінити «{name}» на {program}? Пристрій почне зі значень за замовчуванням цієї прикладної програми та втратить перелічене нижче. Цю дію можна скасувати."
+
+msgid "Settings of Group Objects ({count})"
+msgstr "Налаштування групових об'єктів ({count})"
+
+msgid "Names of Channels ({count})"
+msgstr "Назви каналів ({count})"
 
 msgid "Updating the application program failed"
 msgstr "Не вдалося оновити прикладну програму"
@@ -1933,6 +1963,12 @@ msgstr "Задати опис"
 
 msgid "Set sending group address"
 msgstr "Задати передавальну групову адресу"
+
+msgid "Set sending group address of {target} to {address}"
+msgstr "Задати передавальну групову адресу: {target} → {address}"
+
+msgid "The device's plug-in configuration decides on which address this object sends. Change it there, in Plugin Config."
+msgstr "На яку адресу передає цей об’єкт, визначає налаштування плагіна пристрою. Змініть це там, у розділі «Налаштування плагіна»."
 
 msgid "Add installation"
 msgstr "Додати інсталяцію"
@@ -5583,3 +5619,15 @@ msgstr "Пристрій відхилив скидання: цей тип ски
 
 msgid "Not confirmed"
 msgstr "Не підтверджено"
+
+msgid "The other version of the project is kept as {path}."
+msgstr "Іншу версію проєкту збережено як {path}."
+
+msgid "{home} cannot be reached. The editor's local copy was opened instead."
+msgstr "Немає доступу до {home}. Натомість відкрито локальну копію редактора."
+
+msgid "The project could not be written to {home}: {error}\nYour changes are kept in the editor's local copy. To try again, open the project and close it."
+msgstr "Не вдалося записати проєкт у {home}: {error}\nВаші зміни збережено в локальній копії редактора. Щоб спробувати ще раз, відкрийте проєкт і закрийте його."
+
+msgid "{home} was changed elsewhere while the project was open, so it was not overwritten. Your changes are kept in the editor's local copy. Open the project again to choose between the two versions."
+msgstr "Файл {home} було змінено в іншому місці, поки проєкт був відкритий, тому його не перезаписано. Ваші зміни збережено в локальній копії редактора. Відкрийте проєкт знову, щоб вибрати одну з двох версій."

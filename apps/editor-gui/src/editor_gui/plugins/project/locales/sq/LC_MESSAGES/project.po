@@ -250,6 +250,12 @@ msgstr "Kopjim i zgjeruar"
 msgid "Replace Device"
 msgstr "Zëvendëso pajisjen"
 
+msgid "A device cannot replace itself. Select another device."
+msgstr "Një pajisje nuk mund të zëvendësojë vetveten. Zgjidhni një pajisje tjetër."
+
+msgid "Nothing was changed: {reason}"
+msgstr "Asgjë nuk u ndryshua: {reason}"
+
 msgid "Swap a device for another model (a template device already in the project), keeping its group-address links. Group objects are matched by number and size; unmatched ones are reported. Parameters are not carried over."
 msgstr "Ndërroni një pajisje me një model tjetër (një pajisje shabllon që është tashmë në projekt), duke ruajtur lidhjet e saj me adresat e grupeve. Objektet e grupit përputhen sipas numrit dhe madhësisë; ato pa përputhje raportohen. Parametrat nuk barten."
 
@@ -898,6 +904,21 @@ msgstr "Adresa IP e caktuar"
 msgid "An invalid IP address was specified."
 msgstr "U dha një adresë IP e pavlefshme."
 
+msgid "{address} is a multicast address, not a device address"
+msgstr "{address} është adresë multicast, jo adresë pajisjeje"
+
+msgid "{address} is a loopback address, not a device address"
+msgstr "{address} është adresë loopback, jo adresë pajisjeje"
+
+msgid "{address} is a broadcast address, not a device address"
+msgstr "{address} është adresë broadcast, jo adresë pajisjeje"
+
+msgid "{address} is not a device address"
+msgstr "{address} nuk është adresë pajisjeje"
+
+msgid "{mask} is not a valid subnet mask"
+msgstr "{mask} nuk është maskë e vlefshme e nënrrjetit"
+
 msgid "Change assigned IP address of '{0}' to '{1}'."
 msgstr "Ndrysho adresën IP të caktuar të '{0}' në '{1}'."
 
@@ -945,6 +966,15 @@ msgstr "Po ndryshohet programi aplikativ…"
 
 msgid "Changing the application program failed"
 msgstr "Ndryshimi i programit aplikativ dështoi"
+
+msgid "Change '{name}' to {program}? The device starts with the defaults of that application program and loses what is listed below. This can be undone."
+msgstr "Të ndryshohet '{name}' në {program}? Pajisja fillon me vlerat e parazgjedhura të atij programi aplikativ dhe humbet ato që renditen më poshtë. Ky veprim mund të zhbëhet."
+
+msgid "Settings of Group Objects ({count})"
+msgstr "Cilësimet e objekteve të grupit ({count})"
+
+msgid "Names of Channels ({count})"
+msgstr "Emrat e kanaleve ({count})"
 
 msgid "Updating the application program failed"
 msgstr "Përditësimi i programit aplikativ dështoi"
@@ -1933,6 +1963,12 @@ msgstr "Vendos përshkrimin"
 
 msgid "Set sending group address"
 msgstr "Cakto adresën dërguese të grupit"
+
+msgid "Set sending group address of {target} to {address}"
+msgstr "Cakto adresën dërguese të grupit: {target} → {address}"
+
+msgid "The device's plug-in configuration decides on which address this object sends. Change it there, in Plugin Config."
+msgstr "Konfigurimi i plugin-it të pajisjes përcakton se në cilën adresë dërgon ky objekt. Ndryshojeni atje, te Konfigurimi i plugin-it."
 
 msgid "Add installation"
 msgstr "Shto instalim"
@@ -5530,3 +5566,15 @@ msgstr "Pajisja e refuzoi rivendosjen: nuk e mbështet këtë lloj rivendosjeje.
 
 msgid "Not confirmed"
 msgstr "E pakonfirmuar"
+
+msgid "The other version of the project is kept as {path}."
+msgstr "Versioni tjetër i projektit është ruajtur si {path}."
+
+msgid "{home} cannot be reached. The editor's local copy was opened instead."
+msgstr "{home} nuk mund të arrihet. Në vend të tij u hap kopja lokale e redaktuesit."
+
+msgid "The project could not be written to {home}: {error}\nYour changes are kept in the editor's local copy. To try again, open the project and close it."
+msgstr "Projekti nuk mund të shkruhej në {home}: {error}\nNdryshimet tuaja janë ruajtur në kopjen lokale të redaktuesit. Për të provuar përsëri, hapeni projektin dhe mbylleni."
+
+msgid "{home} was changed elsewhere while the project was open, so it was not overwritten. Your changes are kept in the editor's local copy. Open the project again to choose between the two versions."
+msgstr "{home} u ndryshua diku tjetër ndërsa projekti ishte i hapur, prandaj nuk u mbishkrua. Ndryshimet tuaja janë ruajtur në kopjen lokale të redaktuesit. Hapeni përsëri projektin për të zgjedhur mes dy versioneve."

@@ -80,8 +80,10 @@ instructions.
 
    `is_sending` belongs to the object: it marks which of the object's group addresses it sends
    to. A linked object always sends on exactly one: its first link does, whatever `is_sending`
-   says, and `is_sending=true` on a later link moves it there. Several push-buttons switching the
-   same light each send to that group address.
+   says, and `is_sending=true` on a later link moves it there. To move it to a group address the
+   object is linked to already, use `project_set_com_object_sending` (batch op
+   `set_com_object_sending`); linking the pair again changes nothing. Several push-buttons
+   switching the same light each send to that group address.
 
 5. Commission it: connect, press the device's programming button, write its address, then
    download it completely. Do not preview a device that was never programmed — the preview

@@ -10,6 +10,7 @@ from typing import Any, cast
 
 from imgui_bundle import hello_imgui, imgui
 
+from editor_gui.settings import load_settings, save_settings
 from editor_gui.strings import S
 from editor_gui.widgets.checkbox import checkbox
 from editor_gui.widgets.choice import ChoiceColors, set_choice_colors
@@ -279,6 +280,38 @@ def apply_style() -> None:
     _apply_resize_lines(style)
     _apply_disabled_buttons(style, windows, tweaked.theme == DARK_THEME)
     apply_window_colors()
+
+
+# The font scale is kept in the app settings, within what its slider offers.
+_FONT_SCALE_KEY = "font_scale"
+_FONT_SCALE_MIN, _FONT_SCALE_MAX, _FONT_SCALE_DEFAULT = 0.5, 2.0, 1.0
+
+
+def apply_start_style() -> None:
+    """The editor's style at the start, with the font scale of the last run."""
+    apply_style()
+    imgui.get_style().font_scale_main = saved_font_scale()
+
+
+def saved_font_scale() -> float:
+    """The font scale in the settings; the default when there is none or it is not usable."""
+    value: object = load_settings("app").get(_FONT_SCALE_KEY)
+    if (
+        isinstance(value, int | float)
+        and not isinstance(value, bool)
+        and _FONT_SCALE_MIN <= value <= _FONT_SCALE_MAX
+    ):
+        return float(value)
+    return _FONT_SCALE_DEFAULT
+
+
+def set_font_scale(scale: float) -> None:
+    """Show all texts at ``scale`` (kept within the slider's range), also after a restart."""
+    scale = min(max(scale, _FONT_SCALE_MIN), _FONT_SCALE_MAX)
+    imgui.get_style().font_scale_main = scale
+    data = load_settings("app")
+    data[_FONT_SCALE_KEY] = scale
+    save_settings("app", data)
 
 
 def _apply_resize_lines(style: imgui.Style) -> None:
@@ -579,8 +612,15 @@ _SIZES: tuple[tuple[Callable[[], str], tuple[_Setting, ...]], ...] = (
     ),
 )
 
+_FONT_SCALE = _Setting(
+    "font_scale_main",
+    lambda: S.THEME_FONT_SCALE,
+    _FONT_SCALE_MIN,
+    _FONT_SCALE_MAX,
+    "%.2f",
+)
 _RENDERING = (
-    _Setting("font_scale_main", lambda: S.THEME_FONT_SCALE, 0.5, 2.0, "%.2f"),
+    _FONT_SCALE,
     _Setting(
         "curve_tessellation_max_error", lambda: S.THEME_CURVE_ERROR, 0.1, 5.0, "%.2f"
     ),
@@ -668,6 +708,37 @@ def _slider(owner: object, setting: _Setting, column: float) -> bool:
     return changed
 
 
+class FontScaleSlider:
+    """The font scale in percent, for the Settings window. It is set when the slider is released:
+    a page that grows while dragging would move the slider away from the mouse."""
+
+    MIN, MAX = round(_FONT_SCALE_MIN * 100), round(_FONT_SCALE_MAX * 100)
+
+    def __init__(self) -> None:
+        self._dragged: int | None = None
+
+    @staticmethod
+    def get() -> int:
+        return round(imgui.get_style().font_scale_main * 100)
+
+    @staticmethod
+    def set(percent: int) -> None:
+        set_font_scale(percent / 100)
+
+    def render(self) -> None:
+        shown = self.get() if self._dragged is None else self._dragged
+        imgui.set_next_item_width(-1.0)
+        changed, percent = imgui.slider_int(
+            "##font_scale", shown, self.MIN, self.MAX, "%d %%"
+        )
+        if changed:
+            self._dragged = percent
+        if imgui.is_item_deactivated_after_edit():
+            self.set(percent)
+        if not imgui.is_item_active():
+            self._dragged = None
+
+
 class ThemeWindow:
     """The theme and its adjustments, and every size, color and rendering setting of the style,
     each with its label in front, as everywhere in the editor."""
@@ -723,6 +794,7 @@ class ThemeWindow:
         if imgui.button(S.THEME_RESET):
             tweaked.tweaks = hello_imgui.ImGuiThemeTweaks()
             apply_theme(tweaked)
+            set_font_scale(_FONT_SCALE_DEFAULT)
 
     def _render_sizes(self) -> None:
         style = imgui.get_style()
@@ -769,6 +841,9 @@ class ThemeWindow:
         )
         for setting in _RENDERING:
             _slider(style, setting, column)
+            # Saved once the slider is released, not with every step of dragging it.
+            if setting is _FONT_SCALE and imgui.is_item_deactivated_after_edit():
+                set_font_scale(style.font_scale_main)
         _label(S.THEME_ANTI_ALIASED_LINES, column)
         style.anti_aliased_lines = checkbox(
             "##anti_aliased_lines", style.anti_aliased_lines

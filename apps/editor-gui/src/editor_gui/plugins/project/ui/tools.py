@@ -188,6 +188,17 @@ def _co_label(co: ComObject) -> str:
     return label
 
 
+def _why_not_replace(target: Device | None, template: Device | None) -> str:
+    """Why ``target`` cannot be replaced by ``template`` ("" when it can)."""
+    if target is None:
+        return f"{S.TOOLS_REPLACE_TARGET}: {S.COMPARE_SELECT_DEVICE}"
+    if template is None:
+        return f"{S.TOOLS_REPLACE_WITH}: {S.COMPARE_SELECT_DEVICE}"
+    if target.node_id == template.node_id:
+        return S.TOOLS_REPLACE_ITSELF
+    return ""
+
+
 def topology_findings(
     devices: list[tuple[int, str, str]],
 ) -> list[tuple[int, str, str]]:
@@ -496,13 +507,14 @@ class ToolsPanel:
     def _device_single_select(
         self, key: str, current: int | None, devices: list[Device]
     ) -> int | None:
-        """Filter box + scrollable single-select device list; returns the chosen node id."""
+        """Filter box + scrollable single-select device list; returns the chosen node id, None
+        until one is chosen."""
         self._repl_filters[key] = filter_box(
             f"##rf_{key}", S.TOOLS_FILTER_HINT, self._repl_filters.get(key, "")
         )
         needle = self._repl_filters[key].strip().lower()
         shown = [d for d in devices if self._matches(d, needle)]
-        chosen = current if current is not None else devices[0].node_id
+        chosen = current
         if imgui.begin_child(f"##rl_{key}", px_vec2(0.0, 150.0), True):
             for d in shown:
                 if imgui.selectable(
@@ -527,13 +539,20 @@ class ToolsPanel:
         self._repl_template_node = self._device_single_select(
             "template", self._repl_template_node, devices
         )
-        target = by_id.get(self._repl_target_node or -1, devices[0])
-        template = by_id.get(self._repl_template_node or -1, devices[0])
+        # None before the first click, and once the chosen device is gone (replaced, deleted).
+        target = by_id.get(self._repl_target_node or -1)
+        template = by_id.get(self._repl_template_node or -1)
+        why_not = _why_not_replace(target, template)
         imgui.separator_text(S.TOOLS_REPLACE_PREVIEW)
-        pairs = match_by_number(
-            target.get_visible_com_objects(), template.get_visible_com_objects()
+        pairs = (
+            match_by_number(
+                target.get_visible_com_objects(), template.get_visible_com_objects()
+            )
+            if target is not None and template is not None and not why_not
+            else []
         )
-        mapped = 0
+        # Counted here: the preview draws nothing while it is scrolled out of view.
+        mapped = sum(new_co is not None for _, new_co in pairs)
         if imgui.begin_child("##repl_prev", px_vec2(0.0, 220.0), True):
             for old_co, new_co in pairs:
                 if new_co is None:
@@ -541,16 +560,26 @@ class ToolsPanel:
                         status_color("error"), f"{_co_label(old_co)}  ->  —"
                     )
                 else:
-                    mapped += 1
                     imgui.text_wrapped(f"{_co_label(old_co)}  ->  {_co_label(new_co)}")
         imgui.end_child()
-        imgui.text_disabled(S.TOOLS_REPLACE_COUNT(mapped).format(count=mapped))
+        imgui.text_disabled(
+            why_not or S.TOOLS_REPLACE_COUNT(mapped).format(count=mapped)
+        )
         imgui.begin_disabled(mapped == 0)
-        if imgui.button(S.TOOLS_REPLACE_RUN, imgui.ImVec2(-1, 0)):
+        if (
+            imgui.button(S.TOOLS_REPLACE_RUN, imgui.ImVec2(-1, 0))
+            and target is not None
+            and template is not None
+            and not why_not
+        ):
             count, errors = self._on_replace_device(target.node_id, template.node_id)
-            self._status = self._summary(
-                S.TOOLS_REPLACE_DONE(count).format(count=count), errors
-            )
+            if any(d.node_id == target.node_id for d in self._get_devices()):
+                # Refused or taken back: the device is still there, as it was.
+                self._status = S.TOOLS_NOTHING_CHANGED.format(reason="  ".join(errors))
+            else:
+                self._status = self._summary(
+                    S.TOOLS_REPLACE_DONE(count).format(count=count), errors
+                )
         imgui.end_disabled()
         self._render_status()
 

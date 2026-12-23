@@ -31,6 +31,30 @@ msgstr "{address} {name}: adresă de grup duplicată"
 msgid "{address} {name}: invalid group address"
 msgstr "{address} {name}: adresă de grup nevalidă"
 
+msgid "{device}: static IP address missing"
+msgstr "{device}: lipsește adresa IP statică"
+
+msgid "{device}: subnet mask missing"
+msgstr "{device}: lipsește masca de subrețea"
+
+msgid "{device}: duplicate IP address {address}"
+msgstr "{device}: adresă IP duplicată {address}"
+
+msgid "{device}: {reason}"
+msgstr "{device}: {reason}"
+
+msgid "{device}: invalid IP address {address}"
+msgstr "{device}: adresă IP nevalidă {address}"
+
+msgid "{device}: {address} is the network address of its subnet (subnet mask {mask})"
+msgstr "{device}: {address} este adresa de rețea a propriei subrețele (mască de subrețea {mask})"
+
+msgid "{device}: {address} is the broadcast address of its subnet (subnet mask {mask})"
+msgstr "{device}: {address} este adresa de difuzare a propriei subrețele (mască de subrețea {mask})"
+
+msgid "{device}: default gateway {gateway} is outside the subnet of {address} (subnet mask {mask})"
+msgstr "{device}: gateway-ul implicit {gateway} este în afara subrețelei adresei {address} (mască de subrețea {mask})"
+
 msgid "{device}: group object {object} ({size}) does not fit {address} {name} ({type}, {type_size})"
 msgstr "{device}: obiectul de comunicare {object} ({size}) nu se potrivește cu {address} {name} ({type}, {type_size})"
 
@@ -84,6 +108,21 @@ msgstr "Adresă de grup duplicată"
 
 msgid "Invalid Group Address"
 msgstr "Adresă de grup nevalidă"
+
+msgid "Incomplete IP Configuration"
+msgstr "Configurație IP incompletă"
+
+msgid "Duplicate IP Address"
+msgstr "Adresă IP duplicată"
+
+msgid "Invalid IP Address"
+msgstr "Adresă IP nevalidă"
+
+msgid "Invalid Subnet Mask"
+msgstr "Mască de subrețea nevalidă"
+
+msgid "Default Gateway Outside the Subnet"
+msgstr "Gateway implicit în afara subrețelei"
 
 msgid "Group Object Size Mismatch"
 msgstr "Dimensiunea obiectului de comunicare nu se potrivește"

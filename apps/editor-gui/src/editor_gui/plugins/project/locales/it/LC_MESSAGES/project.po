@@ -250,6 +250,12 @@ msgstr "Copia estesa"
 msgid "Replace Device"
 msgstr "Sostituisci dispositivo"
 
+msgid "A device cannot replace itself. Select another device."
+msgstr "Un dispositivo non può sostituire se stesso. Seleziona un altro dispositivo."
+
+msgid "Nothing was changed: {reason}"
+msgstr "Non è stato modificato nulla: {reason}"
+
 msgid "Swap a device for another model (a template device already in the project), keeping its group-address links. Group objects are matched by number and size; unmatched ones are reported. Parameters are not carried over."
 msgstr "Sostituisce un dispositivo con un altro modello (un dispositivo modello già presente nel progetto) mantenendone i collegamenti agli indirizzi di gruppo. Gli oggetti di comunicazione vengono associati per numero e dimensione; quelli non associabili vengono segnalati. I parametri non vengono trasferiti."
 
@@ -898,6 +904,21 @@ msgstr "Indirizzo IP assegnato"
 msgid "An invalid IP address was specified."
 msgstr "È stato specificato un indirizzo IP non valido."
 
+msgid "{address} is a multicast address, not a device address"
+msgstr "{address} è un indirizzo multicast, non un indirizzo di dispositivo"
+
+msgid "{address} is a loopback address, not a device address"
+msgstr "{address} è un indirizzo di loopback, non un indirizzo di dispositivo"
+
+msgid "{address} is a broadcast address, not a device address"
+msgstr "{address} è un indirizzo di broadcast, non un indirizzo di dispositivo"
+
+msgid "{address} is not a device address"
+msgstr "{address} non è un indirizzo di dispositivo"
+
+msgid "{mask} is not a valid subnet mask"
+msgstr "{mask} non è una maschera di sottorete valida"
+
 msgid "Change assigned IP address of '{0}' to '{1}'."
 msgstr "Indirizzo IP assegnato di '{0}' cambiato in '{1}'."
 
@@ -945,6 +966,15 @@ msgstr "Modifica del programma applicativo…"
 
 msgid "Changing the application program failed"
 msgstr "Modifica del programma applicativo non riuscita"
+
+msgid "Change '{name}' to {program}? The device starts with the defaults of that application program and loses what is listed below. This can be undone."
+msgstr "Cambiare '{name}' in {program}? Il dispositivo parte dai valori predefiniti di questo programma applicativo e perde quanto elencato di seguito. L'operazione può essere annullata."
+
+msgid "Settings of Group Objects ({count})"
+msgstr "Impostazioni degli oggetti di comunicazione ({count})"
+
+msgid "Names of Channels ({count})"
+msgstr "Nomi dei canali ({count})"
 
 msgid "Updating the application program failed"
 msgstr "Aggiornamento del programma applicativo non riuscito"
@@ -1934,6 +1964,12 @@ msgstr "Imposta descrizione"
 
 msgid "Set sending group address"
 msgstr "Imposta indirizzo di gruppo trasmittente"
+
+msgid "Set sending group address of {target} to {address}"
+msgstr "Imposta l'indirizzo di gruppo trasmittente di {target} su {address}"
+
+msgid "The device's plug-in configuration decides on which address this object sends. Change it there, in Plugin Config."
+msgstr "La configurazione del plugin del dispositivo stabilisce su quale indirizzo trasmette questo oggetto. Modificarlo lì, in Configurazione del plugin."
 
 msgid "Add installation"
 msgstr "Aggiungi installazione"
@@ -5538,3 +5574,15 @@ msgstr "Il dispositivo ha rifiutato il reset: non supporta questo tipo di reset.
 
 msgid "Not confirmed"
 msgstr "Non confermato"
+
+msgid "The other version of the project is kept as {path}."
+msgstr "L'altra versione del progetto è conservata come {path}."
+
+msgid "{home} cannot be reached. The editor's local copy was opened instead."
+msgstr "{home} non è raggiungibile. È stata aperta la copia locale dell'editor."
+
+msgid "The project could not be written to {home}: {error}\nYour changes are kept in the editor's local copy. To try again, open the project and close it."
+msgstr "Impossibile scrivere il progetto in {home}: {error}\nLe modifiche sono conservate nella copia locale dell'editor. Per riprovare, aprire il progetto e chiuderlo."
+
+msgid "{home} was changed elsewhere while the project was open, so it was not overwritten. Your changes are kept in the editor's local copy. Open the project again to choose between the two versions."
+msgstr "{home} è stato modificato altrove mentre il progetto era aperto, quindi non è stato sovrascritto. Le modifiche sono conservate nella copia locale dell'editor. Riaprire il progetto per scegliere tra le due versioni."

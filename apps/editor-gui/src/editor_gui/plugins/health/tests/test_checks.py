@@ -16,8 +16,13 @@ from editor_gui.plugins.health.service import (
     CHECK_DOWNLOAD_PENDING,
     CHECK_DUPLICATE_ADDRESS,
     CHECK_DUPLICATE_GROUP_ADDRESS,
+    CHECK_DUPLICATE_IP_ADDRESS,
+    CHECK_GATEWAY_OUTSIDE,
+    CHECK_INCOMPLETE_IP_SETTINGS,
     CHECK_INVALID_ADDRESS,
     CHECK_INVALID_GROUP_ADDRESS,
+    CHECK_INVALID_IP_ADDRESS,
+    CHECK_INVALID_SUBNET_MASK,
     CHECK_MISSING_APPLICATION,
     CHECK_NO_ADDRESS,
     CHECK_NO_DATAPOINT_TYPE,
@@ -69,6 +74,15 @@ def _every_kind() -> _Project:
             _link(21, 2, sending=True, transmit=True),
         ],
         pending={1: ("parameters",)},
+        fixed_ips={
+            1: {
+                "IPAddress": "10.0.0.7",
+                "SubnetMask": "255.0.0.0",
+                "DefaultGateway": "11.0.0.1",
+            },
+            2: {"IPAddress": "10.0.0.7"},
+            3: {"IPAddress": "224.0.23.12", "SubnetMask": "1.2.3.4"},
+        },
     )
 
 
@@ -81,6 +95,11 @@ def test_every_check_has_its_findings_and_a_name() -> None:
     assert by_check[CHECK_INVALID_ADDRESS].device_node_id == 4
     assert by_check[CHECK_DUPLICATE_GROUP_ADDRESS].ga_id == 4
     assert by_check[CHECK_INVALID_GROUP_ADDRESS].ga_id == 5
+    assert by_check[CHECK_INCOMPLETE_IP_SETTINGS].device_node_id == 2
+    assert by_check[CHECK_DUPLICATE_IP_ADDRESS].device_node_id == 2
+    assert by_check[CHECK_INVALID_IP_ADDRESS].device_node_id == 3
+    assert by_check[CHECK_INVALID_SUBNET_MASK].device_node_id == 3
+    assert by_check[CHECK_GATEWAY_OUTSIDE].device_node_id == 1
     assert by_check[CHECK_SIZE_MISMATCH].device_node_id == 1
     assert by_check[CHECK_DOWNLOAD_PENDING].category == "download-pending"
     assert by_check[CHECK_MISSING_APPLICATION].category == "catalog"

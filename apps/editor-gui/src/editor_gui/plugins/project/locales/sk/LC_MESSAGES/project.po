@@ -570,6 +570,12 @@ msgstr "Filtrovať zariadenia…"
 msgid "Replace Device"
 msgstr "Vymeniť zariadenie"
 
+msgid "A device cannot replace itself. Select another device."
+msgstr "Zariadenie nemožno vymeniť za seba samé. Vyberte iné zariadenie."
+
+msgid "Nothing was changed: {reason}"
+msgstr "Nič sa nezmenilo: {reason}"
+
 msgid "Swap a device for another model (a template device already in the project), keeping its group-address links. Group objects are matched by number and size; unmatched ones are reported. Parameters are not carried over."
 msgstr "Nahradiť zariadenie iným modelom (vzorovým zariadením, ktoré už je v projekte) so zachovaním prepojení so skupinovými adresami. Skupinové objekty sa priraďujú podľa čísla a veľkosti; nepriradené sa nahlásia. Parametre sa neprenášajú."
 
@@ -1065,6 +1071,15 @@ msgstr "Aktualizovať"
 msgid "Changing the application program failed"
 msgstr "Zmena aplikačného programu zlyhala"
 
+msgid "Change '{name}' to {program}? The device starts with the defaults of that application program and loses what is listed below. This can be undone."
+msgstr "Zmeniť '{name}' na {program}? Zariadenie začne s predvolenými hodnotami tohto aplikačného programu a stratí to, čo je uvedené nižšie. Túto akciu je možné vrátiť späť."
+
+msgid "Settings of Group Objects ({count})"
+msgstr "Nastavenia skupinových objektov ({count})"
+
+msgid "Names of Channels ({count})"
+msgstr "Názvy kanálov ({count})"
+
 msgid "Updating the application program failed"
 msgstr "Aktualizácia aplikačného programu zlyhala"
 
@@ -1241,6 +1256,21 @@ msgstr "Priradená IP adresa"
 
 msgid "An invalid IP address was specified."
 msgstr "Bola zadaná neplatná IP adresa."
+
+msgid "{address} is a multicast address, not a device address"
+msgstr "{address} je adresa multicast, nie adresa zariadenia"
+
+msgid "{address} is a loopback address, not a device address"
+msgstr "{address} je adresa spätnej slučky, nie adresa zariadenia"
+
+msgid "{address} is a broadcast address, not a device address"
+msgstr "{address} je adresa všesmerového vysielania, nie adresa zariadenia"
+
+msgid "{address} is not a device address"
+msgstr "{address} nie je adresa zariadenia"
+
+msgid "{mask} is not a valid subnet mask"
+msgstr "{mask} nie je platná maska podsiete"
 
 msgid "Change assigned IP address of '{0}' to '{1}'."
 msgstr "Priradená IP adresa zariadenia '{0}' zmenená na '{1}'."
@@ -1972,6 +2002,12 @@ msgstr "Nastaviť popis"
 
 msgid "Set sending group address"
 msgstr "Nastaviť vysielaciu skupinovú adresu"
+
+msgid "Set sending group address of {target} to {address}"
+msgstr "Nastaviť vysielaciu skupinovú adresu: {target} → {address}"
+
+msgid "The device's plug-in configuration decides on which address this object sends. Change it there, in Plugin Config."
+msgstr "O tom, na ktorú adresu tento objekt vysiela, rozhoduje konfigurácia pluginu zariadenia. Zmeňte to tam, v časti Konfigurácia pluginu."
 
 msgid "Add installation"
 msgstr "Pridať inštaláciu"
@@ -5609,3 +5645,15 @@ msgstr "Zariadenie reset odmietlo: tento typ resetu nepodporuje."
 
 msgid "Not confirmed"
 msgstr "Nepotvrdené"
+
+msgid "The other version of the project is kept as {path}."
+msgstr "Druhá verzia projektu je uložená ako {path}."
+
+msgid "{home} cannot be reached. The editor's local copy was opened instead."
+msgstr "{home} nie je dostupný. Namiesto neho bola otvorená lokálna kópia editora."
+
+msgid "The project could not be written to {home}: {error}\nYour changes are kept in the editor's local copy. To try again, open the project and close it."
+msgstr "Projekt sa nepodarilo zapísať do {home}: {error}\nVaše zmeny zostávajú v lokálnej kópii editora. Ak to chcete skúsiť znova, otvorte projekt a zatvorte ho."
+
+msgid "{home} was changed elsewhere while the project was open, so it was not overwritten. Your changes are kept in the editor's local copy. Open the project again to choose between the two versions."
+msgstr "{home} bol počas otvorenia projektu zmenený inde, preto nebol prepísaný. Vaše zmeny zostávajú v lokálnej kópii editora. Otvorte projekt znova a vyberte jednu z oboch verzií."

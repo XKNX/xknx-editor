@@ -659,6 +659,19 @@
     return code;
   }
 
+  const PUNCTUATION = { "`": "Backquote", "-": "Minus", "=": "Equal", "[": "BracketLeft",
+    "]": "BracketRight", "\\": "Backslash", ";": "Semicolon", "'": "Quote", ",": "Comma",
+    ".": "Period", "/": "Slash" };
+
+  // A shortcut means the key with that Latin letter or punctuation mark on it, wherever the layout
+  // has it: Z is at the position of Y on a German keyboard. Any other key (Greek, Cyrillic, a
+  // character typed with Alt) goes by its position, also a mark typed with Shift.
+  function labelledCode(e) {
+    if (!e.code || e.code.startsWith("Numpad")) return e.code;
+    if (/^[a-z]$/i.test(e.key)) return `Key${e.key.toUpperCase()}`;
+    return (!e.shiftKey && PUNCTUATION[e.key]) || e.code;
+  }
+
   function pointer(e) {
     // Canvas pixels to app units (the frame may be scaled to fit this browser).
     const r = canvas.getBoundingClientRect();
@@ -911,7 +924,9 @@
   // While Cmd is held, macOS reports no keyup for other keys, only repeated keydowns: the app would
   // take Z for held after Cmd+Z and repeat it. So a key pressed with Cmd goes out as a complete
   // press, a repeat as another one, and keys already down are released when Cmd goes down.
-  const heldKeys = new Set();
+  // Held keys by position, each with the code it went out as: its keyup has to name the same one,
+  // also when the character has changed since (AltGr released first, another layout).
+  const heldKeys = new Map();
   // To the app each repeat is a new press: only keys where that is wanted (undo, redo, moving and
   // deleting), so that a held Cmd+S saves once. Backspace repeats only in a text field: elsewhere
   // it goes back once (Bus Diagram).
@@ -925,7 +940,7 @@
   }
 
   function releaseHeldKeys() {
-    for (const code of heldKeys) send({ t: "key", code, d: false });
+    for (const code of heldKeys.values()) send({ t: "key", code, d: false });
     heldKeys.clear();
   }
 
@@ -935,14 +950,15 @@
     if (e.isComposing) return;
     if (e.key === "Control" || e.key === "Meta") selectForCopy(true);
     const m = mods(e);
+    const code = (e.repeat && heldKeys.get(e.code)) || labelledCode(e);
     const shortcut = m.c && !(e.altKey && !IS_MAC);  // AltGr on Windows reports Ctrl+Alt
     // Only Ctrl+C and Ctrl+X copy the selected character (see onCopy); anything else, AltGr
     // with a character included, must not replace it.
-    if (e.key !== "Control" && e.key !== "Meta" && !(shortcut && (e.code === "KeyC" || e.code === "KeyX"))) {
+    if (e.key !== "Control" && e.key !== "Meta" && !(shortcut && (code === "KeyC" || code === "KeyX"))) {
       selectForCopy(false);
     }
     // Ctrl+V: the browser's paste event delivers the text first (see below).
-    if (shortcut && e.code === "KeyV") return;
+    if (shortcut && code === "KeyV") return;
     if (shortcut && ["+", "=", "-", "0"].includes(e.key)) {
       zoomStep(e.key === "0" ? 0 : e.key === "-" ? -1 : 1);
       e.preventDefault();
@@ -951,18 +967,19 @@
     const modifier = MODIFIER_KEYS.has(e.key);
     send(m);
     if (IS_MAC && e.metaKey && !modifier) {
-      if (!e.repeat || repeatsWithCmd(e.code)) send({ t: "press", code: e.code, r: e.repeat });
+      if (!e.repeat || repeatsWithCmd(code)) send({ t: "press", code, r: e.repeat });
     } else {
-      send({ t: "key", code: keyCode(e.code), d: true });
-      if (!modifier) heldKeys.add(e.code);
+      send({ t: "key", code: keyCode(code), d: true });
+      if (!modifier) heldKeys.set(e.code, code);
     }
-    if (OWN_KEYS.has(e.code) || (shortcut && e.code !== "KeyC" && e.code !== "KeyX")) e.preventDefault();
+    if (OWN_KEYS.has(e.code) || (shortcut && code !== "KeyC" && code !== "KeyX")) e.preventDefault();
   });
   keys.addEventListener("keyup", (e) => {
     if (e.key === "Control" || e.key === "Meta") selectForCopy(false);
+    const code = heldKeys.get(e.code) || labelledCode(e);
     heldKeys.delete(e.code);
     send(mods(e));
-    send({ t: "key", code: keyCode(e.code), d: false });
+    send({ t: "key", code: keyCode(code), d: false });
   });
   // Typed text (any layout, dead keys, IME, a touch screen's keyboard) arrives through the text
   // field. What changed in it goes to the app at once, also while a word is still being composed

@@ -1,0 +1,64 @@
+"""A project on a network drive that another computer changed too: an MCP client is told, and
+chooses the version to go on with, without any dialog."""
+
+from __future__ import annotations
+
+import shutil
+from pathlib import Path
+
+import pytest
+from fastmcp import Client
+from fastmcp.exceptions import ToolError
+
+from editor_gui.plugins.project.service import ProjectService
+
+from .test_server import _build, _data
+
+
+@pytest.mark.parametrize(
+    ("choice", "address"), [("local", "1/1/1"), ("network", "2/2/2")]
+)
+async def test_a_client_settles_two_changed_versions(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, choice: str, address: str
+) -> None:
+    mcp, project = _build(tmp_path)
+    copies = tmp_path / "copies"
+    copies.mkdir()
+    monkeypatch.setattr(project, "_mirror_dir", lambda: copies)
+    home = tmp_path / "net" / "p.xknx"
+    home.parent.mkdir()
+    # Changed on another computer.
+    changed = tmp_path / "changed.xknx"
+    project.new(changed)
+    project.create_group_address(address="2/2/2", name="theirs")
+    project.close()
+    monkeypatch.setattr(
+        ProjectService,
+        "_needs_mirror",
+        lambda _self, path: Path(path).parent == home.parent,
+    )
+
+    async with Client(mcp) as client:
+        created = await _data(client, "project_new", path=str(home))
+        assert created["notices"] == []
+        assert (await _data(client, "project_status"))["local_copy"] is True
+        closed = await _data(client, "project_close")
+        assert closed == {"status": "closed", "network_file": "written", "notices": []}
+
+        opened = await _data(client, "project_open", path=str(home))
+        assert opened["notices"] == []
+        await _data(client, "project_create_group_address", address="1/1/1")
+        shutil.copyfile(changed, home)
+        closed = await _data(client, "project_close")
+        assert closed["network_file"] == "conflict"
+        assert str(home) in closed["notices"][0]
+
+        with pytest.raises(ToolError, match=r"LocalCopyConflict.*on_conflict"):
+            await client.call_tool("project_open", {"path": str(home)})
+        status = await _data(client, "project_status")
+        assert (status["open"], status["local_copy"]) == (False, False)
+
+        opened = await _data(client, "project_open", path=str(home), on_conflict=choice)
+        (kept,) = [p for p in home.parent.iterdir() if p != home]
+        assert str(kept) in opened["notices"][0]
+        assert [ga.address for ga in project.group_addresses] == [address]

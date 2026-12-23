@@ -363,3 +363,30 @@ def test_rows_show_product_defaults_and_an_address_example(tmp_path, monkeypatch
         }
         links = rows["@links/Switch+Output"]
         assert links.writable and links.hint == S.RCP_LINKS_HINT
+
+
+def test_the_panel_s_configuration_decides_the_sending_address(tmp_path, monkeypatch):
+    """Another sending address in the project would only stop the next download, which refuses
+    links that differ from the panel's."""
+    from editor_gui.plugins.project.strings import S
+
+    with configured(tmp_path, monkeypatch) as (project, node, group):
+        obj = next(
+            co
+            for co in current(project, node).com_objects
+            if co.db_id is not None and project.get_links_for_com_object(co.db_id)
+        )
+        other = project.create_group_address("1/1/2", "Other")
+        assert project.link_com_object_to_ga(obj.db_id, other) is not None
+        original, history = blob(project, node), project.history()
+        with pytest.raises(ValueError) as error:
+            project.set_com_object_sending(obj.db_id, other)
+        assert str(error.value) == S.PLUGIN_DECIDES_SENDING
+        # The user is told in the editor, where nothing is raised.
+        told: list[str] = []
+        project.set_programming_guard(lambda _node: None, told.append)
+        assert not project.set_com_object_sending(obj.db_id, other)
+        assert told == [S.PLUGIN_DECIDES_SENDING]
+        assert blob(project, node) == original and project.history() == history
+        # The one it sends on already is no edit.
+        assert project.set_com_object_sending(obj.db_id, group)

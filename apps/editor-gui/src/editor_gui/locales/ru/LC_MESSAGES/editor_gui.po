@@ -43,6 +43,18 @@ msgstr "Это расположение находится на сетевом �
 msgid "Use a Local Copy"
 msgstr "Использовать локальную копию"
 
+msgid "Two Versions of the Project"
+msgstr "Две версии проекта"
+
+msgid "{name} on the network drive and the editor's local copy of it are different, and each may have changes the other one lacks.\n\nNetwork file, last changed: {network}\nLocal copy, last changed: {local}\n\nChoose the version to go on with. The other one is kept as a separate file."
+msgstr "Файл {name} на сетевом диске и его локальная копия в редакторе различаются, и в каждой версии могут быть изменения, которых нет в другой.\n\nСетевой файл, последнее изменение: {network}\nЛокальная копия, последнее изменение: {local}\n\nВыберите версию, с которой хотите продолжить. Другая сохранится в виде отдельного файла."
+
+msgid "Use Local Copy"
+msgstr "Использовать локальную копию"
+
+msgid "Use Network File"
+msgstr "Использовать сетевой файл"
+
 msgid "Working on a local copy; written back to {home} when you close the project."
 msgstr "Работа с локальной копией; она будет записана обратно в {home} при закрытии проекта."
 

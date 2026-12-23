@@ -33,6 +33,7 @@ from editor_gui.plugins.mcp.tools.project import (
     device_text_error,
     link_id_between,
     perform_link,
+    perform_set_sending,
     resolve_in_scope,
     resolve_parameter_id,
 )
@@ -299,6 +300,11 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 "securely commissioned devices)"
             )
         return result
+
+    def _op_set_com_object_sending(p: dict[str, Any]) -> dict[str, Any]:
+        return perform_set_sending(
+            project, _device(p), p["com_object_ref_id"], _group_address_id(p)
+        )
 
     def _op_unlink_com_object(p: dict[str, Any]) -> dict[str, Any]:
         # By the link's id, or by the linked pair (device, com_object_ref_id, ga).
@@ -678,6 +684,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             ("com_object_ref_id",),
             _op_link_com_object,
         ),
+        "set_com_object_sending": (
+            ("com_object_ref_id",),
+            _op_set_com_object_sending,
+        ),
         "unlink_com_object": ((), _op_unlink_com_object),
         "create_area": (
             ("area_number",),
@@ -898,6 +908,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
           {link_id, node_id, com_object_ref_id, com_object_db_id, group_address_id, is_sending,
           already_linked, dpt_mismatch?, replaced_sending_group_address_ids?, hidden?} (same feedback
           as the standalone tool; idempotent).
+        - set_com_object_sending: device, com_object_ref_id, ga -> {node_id, com_object_ref_id,
+          group_address_id, link_id, is_sending, replaced_sending_group_address_ids?,
+          dpt_mismatch?, hidden?}; the object sends on this linked group address from then on, as
+          project_set_com_object_sending.
         - unlink_com_object: assignment_id, or device, com_object_ref_id, ga (the linked pair) ->
           {assignment_id}.
         - create_area: area_number [name] -> {area_id}.

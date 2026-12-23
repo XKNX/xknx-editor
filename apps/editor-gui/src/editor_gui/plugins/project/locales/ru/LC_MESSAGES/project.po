@@ -250,6 +250,12 @@ msgstr "Расширенное копирование"
 msgid "Replace Device"
 msgstr "Заменить устройство"
 
+msgid "A device cannot replace itself. Select another device."
+msgstr "Устройство нельзя заменить им самим. Выберите другое устройство."
+
+msgid "Nothing was changed: {reason}"
+msgstr "Ничего не изменено: {reason}"
+
 msgid "Swap a device for another model (a template device already in the project), keeping its group-address links. Group objects are matched by number and size; unmatched ones are reported. Parameters are not carried over."
 msgstr "Заменить устройство другой моделью (устройством-шаблоном, уже имеющимся в проекте) с сохранением связей с групповыми адресами. Групповые объекты сопоставляются по номеру и размеру; несопоставленные выводятся в отчёте. Параметры не переносятся."
 
@@ -898,6 +904,21 @@ msgstr "Назначенный IP-адрес"
 msgid "An invalid IP address was specified."
 msgstr "Указан недопустимый IP-адрес."
 
+msgid "{address} is a multicast address, not a device address"
+msgstr "{address} — адрес многоадресной рассылки, а не адрес устройства"
+
+msgid "{address} is a loopback address, not a device address"
+msgstr "{address} — адрес обратной петли, а не адрес устройства"
+
+msgid "{address} is a broadcast address, not a device address"
+msgstr "{address} — широковещательный адрес, а не адрес устройства"
+
+msgid "{address} is not a device address"
+msgstr "{address} не является адресом устройства"
+
+msgid "{mask} is not a valid subnet mask"
+msgstr "{mask} не является допустимой маской подсети"
+
 msgid "Change assigned IP address of '{0}' to '{1}'."
 msgstr "Назначенный IP-адрес '{0}' изменён на '{1}'."
 
@@ -945,6 +966,15 @@ msgstr "Замена прикладной программы…"
 
 msgid "Changing the application program failed"
 msgstr "Не удалось заменить прикладную программу"
+
+msgid "Change '{name}' to {program}? The device starts with the defaults of that application program and loses what is listed below. This can be undone."
+msgstr "Сменить «{name}» на {program}? Устройство начнёт со значений по умолчанию этой прикладной программы и потеряет перечисленное ниже. Это действие можно отменить."
+
+msgid "Settings of Group Objects ({count})"
+msgstr "Настройки групповых объектов ({count})"
+
+msgid "Names of Channels ({count})"
+msgstr "Названия каналов ({count})"
 
 msgid "Updating the application program failed"
 msgstr "Не удалось обновить прикладную программу"
@@ -1933,6 +1963,12 @@ msgstr "Задать описание"
 
 msgid "Set sending group address"
 msgstr "Задать передающий групповой адрес"
+
+msgid "Set sending group address of {target} to {address}"
+msgstr "Задать передающий групповой адрес: {target} → {address}"
+
+msgid "The device's plug-in configuration decides on which address this object sends. Change it there, in Plugin Config."
+msgstr "На какой адрес передаёт этот объект, определяет настройка плагина устройства. Измените это там, в разделе «Настройка плагина»."
 
 msgid "Add installation"
 msgstr "Добавить инсталляцию"
@@ -5583,3 +5619,15 @@ msgstr "Устройство отклонило сброс: этот тип сб
 
 msgid "Not confirmed"
 msgstr "Не подтверждено"
+
+msgid "The other version of the project is kept as {path}."
+msgstr "Другая версия проекта сохранена как {path}."
+
+msgid "{home} cannot be reached. The editor's local copy was opened instead."
+msgstr "Нет доступа к {home}. Вместо этого открыта локальная копия редактора."
+
+msgid "The project could not be written to {home}: {error}\nYour changes are kept in the editor's local copy. To try again, open the project and close it."
+msgstr "Не удалось записать проект в {home}: {error}\nВаши изменения сохранены в локальной копии редактора. Чтобы повторить попытку, откройте проект и закройте его."
+
+msgid "{home} was changed elsewhere while the project was open, so it was not overwritten. Your changes are kept in the editor's local copy. Open the project again to choose between the two versions."
+msgstr "Файл {home} был изменён в другом месте, пока проект был открыт, поэтому он не перезаписан. Ваши изменения сохранены в локальной копии редактора. Откройте проект заново, чтобы выбрать одну из двух версий."

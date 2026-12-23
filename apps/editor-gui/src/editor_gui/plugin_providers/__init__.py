@@ -113,6 +113,14 @@ class NativeObjectEditValidator(Protocol):
 
 
 @runtime_checkable
+class SendingAddressProvider(Protocol):
+    def decides_sending(self, device: Device, com_object_ref: str) -> bool:
+        """Whether the configuration, not the project, decides on which address the group
+        object sends."""
+        ...
+
+
+@runtime_checkable
 class StatusSectionProvider(Protocol):
     def status_section(
         self, device: Device, links: Sequence[GroupObjectLink]

@@ -15,7 +15,8 @@ List tools return a ``{items, count}`` envelope; single-entity mutations return 
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from collections.abc import Callable
+from dataclasses import asdict, dataclass
 from functools import partial
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, Literal, overload
@@ -32,9 +33,15 @@ from editor_gui.device import (
 )
 from editor_gui.device_plugins import parameters_in_plugin
 from editor_gui.parameter_search import parameter_matches
-from editor_gui.plugins.mcp.context import McpContext, make_tool, require_project
+from editor_gui.plugins.mcp.context import (
+    McpContext,
+    change_project,
+    make_tool,
+    require_project,
+)
 from editor_gui.plugins.project.code_page import code_page_text
 from editor_gui.plugins.project.element_status import usage_label, usage_options
+from editor_gui.plugins.project.local_copy import Choice, LocalCopyConflict
 from editor_gui.plugins.project.paste import PasteTarget
 from editor_gui.plugins.project.plugin_export import binary_data_for_export
 from editor_gui.plugins.project.service import DeviceProduct
@@ -856,6 +863,44 @@ def perform_link(
     }
 
 
+def perform_set_sending(
+    project: ProjectService,
+    device: Device,
+    com_object_ref_id: str,
+    group_address_id: int,
+) -> dict[str, Any]:
+    """Make a linked group address the one the com-object sends on, with the feedback of
+    :func:`perform_link`. Raises ValueError when the two are not linked or the service refuses.
+    Shared by project_set_com_object_sending and the batch op."""
+    link_id = link_id_between(project, device, com_object_ref_id, group_address_id)
+    co = device.find_com_object(com_object_ref_id)
+    assert co is not None and co.db_id is not None
+    ga = project.get_group_address(group_address_id)
+    annotations = _link_annotations(
+        co.dpt.token,
+        co.dpt.code,
+        ga.datapoint_type if ga else None,
+        True,
+        list(project.get_links_for_com_object(co.db_id)),
+        group_address_id,
+    )
+    if not project.set_com_object_sending(co.db_id, group_address_id):
+        raise ValueError(
+            f"could not make com-object {com_object_ref_id!r} send on group address "
+            f"{group_address_id}"
+        )
+    hidden = com_object_hidden(device, com_object_ref_id)
+    return {
+        "node_id": device.node_id,
+        "com_object_ref_id": com_object_ref_id,
+        "group_address_id": group_address_id,
+        "link_id": link_id,
+        "is_sending": True,
+        **({"hidden": True} if hidden else {}),
+        **annotations,
+    }
+
+
 def com_object_hidden(device: Device, com_object_ref_id: str) -> bool:
     """Whether the device's parameters currently hide its com-object ``com_object_ref_id``: the
     project keeps a link to it, but the device's application does not use the object until a
@@ -1443,12 +1488,14 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         Identify the device by ``node_id`` OR ``device_address`` (an individual address like
         "1.0.30"); pass exactly one. Returns {items, count}; each item has
         {hardware2program_ref_id, application_id, name, version}. Pass hardware2program_ref_id to
-        project_change_application for the same device. This lookup is read-only."""
+        project_change_application for the same device. ``would_remove`` is what the device loses
+        by the change, whichever program is chosen, as project_change_application returns it in
+        ``removed``. This lookup is read-only."""
         require_project(ctx)
 
-        def _read() -> list[dict[str, Any]]:
+        def _read() -> dict[str, Any]:
             device = _require_device(node_id, device_address)
-            return [
+            programs = [
                 {
                     "hardware2program_ref_id": program.id,
                     "application_id": program.application_id,
@@ -1457,8 +1504,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 }
                 for program in project.application_change_targets(device)
             ]
+            loss = asdict(project.application_change_loss(device))
+            return {**_items(programs), "would_remove": loss}
 
-        return _items(ctx.run_locked(_read, timeout=_SLOW))
+        return ctx.run_locked(_read, timeout=_SLOW)
 
     @tool("destructive")
     def project_change_application(
@@ -1470,10 +1519,15 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         device by ``node_id`` OR ``device_address`` (an individual address like "1.0.30"); pass
         exactly one. Use hardware2program_ref_id from project_list_application_programs for that
         device. Parameters, group-object links and flags reset to the new application's
-        defaults; address, name and serial number stay.
+        defaults; address, name and serial number stay. The change is made at once, without a
+        question: read what it would remove with project_list_application_programs before.
 
         Undoable with project_undo. Apply it on the bus with connection_program_device(scope="FULL").
-        Returns {node_id, application_id, version, note}."""
+        Returns {node_id, application_id, version, removed, note}; removed is what the device
+        lost: {parameters (with another value than the default or a text of their own), links (to
+        group addresses), group_objects (those with flags, priority, datapoint type or texts of
+        their own), channels (those with a name or description), plugin_config (whether it had a
+        manufacturer plugin's configuration)}."""
         require_project(ctx)
 
         def _do() -> dict[str, Any]:
@@ -1491,6 +1545,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                     f"{hardware2program_ref_id!r} is not an application program device "
                     f"{device.node_id} can be changed to; see project_list_application_programs"
                 )
+            loss = project.application_change_loss(device)
             if not project.change_application(device, program):
                 raise ToolError(
                     f"application {program.application_id!r} not resolvable"
@@ -1499,6 +1554,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 "node_id": device.node_id,
                 "application_id": program.application_id,
                 "version": program.application_version,
+                "removed": asdict(loss),
                 "note": "project changed; program the device to apply it on the bus",
             }
 
@@ -1508,19 +1564,25 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
     @tool("read")
     def project_status() -> dict[str, Any]:
-        """Return {open, path, untitled, read_only}, with the editor-host path or null when no
+        """Return {open, path, untitled, read_only, local_copy}, with the editor-host path or null when no
         project is open. ``untitled``: the project has no name or place chosen by the user yet; its
         file is in the editor's data folder until the user picks one with File > Save As….
         ``read_only`` tells why every change would fail when the project file was write-protected
-        as it was opened, else null. Most project_* tools need an open project."""
+        as it was opened, else null. ``local_copy``: the project's file is on a network drive (or
+        in a folder that cannot be written), so the editor works on a copy on its own computer and
+        writes it back when the project is closed. Most project_* tools need an open project."""
         return ctx.run_locked(
             lambda: {
                 "open": project.is_open,
                 "path": str(project.path) if project.path else None,
                 "untitled": project.is_untitled,
                 "read_only": project.read_only_notice,
+                "local_copy": project.mirroring_active,
             }
         )
+
+    def _switch(change: Callable[[], None]) -> list[str]:
+        return change_project(ctx, change, timeout=_SLOW)
 
     @tool("destructive")
     def project_new(
@@ -1530,28 +1592,54 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         """Create a new empty KNX project (.xknx) at ``path`` (on the editor host) and open it,
         with its group addresses in ``group_address_style`` (as the New Project dialog asks).
         An existing file at ``path`` is replaced and the current project closed; file
-        replacement is NOT undoable with project_undo. Returns {open, path}."""
+        replacement is NOT undoable with project_undo. Returns {open, path, notices}
+        (``notices`` as in project_close)."""
         from xknxeditor.proj.core.addressing import GroupAddressStyle
 
         style = GroupAddressStyle(group_address_style)
-        ctx.run_locked(
-            lambda: project.new(Path(path), group_address_style=style), timeout=_SLOW
-        )
-        return {"open": True, "path": str(project.path) if project.path else None}
+        notices = _switch(lambda: project.new(Path(path), group_address_style=style))
+        return {
+            "open": True,
+            "path": str(project.path) if project.path else None,
+            "notices": notices,
+        }
 
     @tool("write")
-    def project_open(path: str, password: str | None = None) -> dict[str, Any]:
+    def project_open(
+        path: str,
+        password: str | None = None,
+        on_conflict: Choice | None = None,
+    ) -> dict[str, Any]:
         """Open an existing .xknx project at path on the editor host, closing the current project.
-        Returns {open, path, read_only}: ``read_only`` tells why every change will fail when the
-        project file is write-protected, else null. Switching projects is outside project_undo
-        history.
+        Returns {open, path, read_only, notices}: ``read_only`` tells why every change will fail
+        when the project file is write-protected, else null; ``notices`` as in project_close.
+        Switching projects is outside project_undo history.
 
-        ``password`` is required for a password-protected project."""
-        ctx.run_locked(lambda: project.open(Path(path), password), timeout=_SLOW)
+        ``password`` is required for a password-protected project.
+
+        A project on a network drive is opened as a local copy (``local_copy`` in
+        project_status). When only one of the two changed since they were last the same, that one
+        is opened. When both changed, the call fails with "LocalCopyConflict", changes nothing and
+        keeps the current project open. Ask the user which version to go on with, then call again
+        with ``on_conflict``: "local" (the copy on the editor host) or "network" (the file on the
+        drive). The other version is kept as a separate file, named in ``notices``."""
+
+        def _open() -> None:
+            try:
+                project.open(Path(path), password, on_conflict=on_conflict)
+            except LocalCopyConflict as exc:
+                raise ToolError(
+                    f"LocalCopyConflict: {exc}. Nothing was changed. Call project_open again "
+                    'with on_conflict="local" or "network" to choose the version to open; the '
+                    "other one is kept as a separate file."
+                ) from exc
+
+        notices = _switch(_open)
         return {
             "open": True,
             "path": str(project.path) if project.path else None,
             "read_only": project.read_only_notice,
+            "notices": notices,
         }
 
     @tool("destructive")
@@ -1567,17 +1655,21 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         then protects the new project too. An archive with KNX Secure data but without a password
         needs ``project_password`` to protect the new project. An existing file at ``dest`` is
         replaced and bundled product data is imported into the local catalog; neither the file
-        replacement nor the catalog import is undoable with project_undo. Returns {open, path}."""
-        ctx.run_locked(
+        replacement nor the catalog import is undoable with project_undo. Returns
+        {open, path, notices} (``notices`` as in project_close)."""
+        notices = _switch(
             lambda: project.import_knxproj(
                 Path(source),
                 Path(dest),
                 password=password,
                 project_password=project_password,
-            ),
-            timeout=_SLOW,
+            )
         )
-        return {"open": True, "path": str(project.path) if project.path else None}
+        return {
+            "open": True,
+            "path": str(project.path) if project.path else None,
+            "notices": notices,
+        }
 
     @tool("write")
     def project_add_device_certificate(
@@ -1798,7 +1890,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
     ) -> dict[str, Any]:
         """Change the IP settings of an IP device in one undo step, as its details do (the next
         full download writes them). Identify the device by ``node_id`` OR ``device_address``
-        (an individual address like "1.0.30"); pass exactly one. Omitted values stay.
+        (an individual address like "1.0.30"); pass exactly one. Omitted values stay. A value
+        that is never right is refused with the reason (a multicast, loopback or broadcast
+        address, a subnet mask like 1.2.3.4); one that is missing or does not fit the others is
+        taken and reported by project_health.
         ``assign`` "Auto" (obtain automatically) or "Fixed" (static); changing it keeps the
         addresses. Addresses are IPv4 ("192.168.1.10"; also short forms like "192.168.1" =
         192.168.0.1); "0.0.0.0" clears the assigned address. A static address,
@@ -1838,11 +1933,26 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         return {"path": str(target), "devices": devices}
 
     @tool("write")
-    def project_close() -> dict[str, str]:
-        """Close the open project. Returns {status: "closed"}. Reopen it with project_open;
-        closing is outside project_undo history."""
-        ctx.run_locked(project.close)
-        return {"status": "closed"}
+    def project_close() -> dict[str, Any]:
+        """Close the open project. Returns {status: "closed", network_file, notices}. Reopen it
+        with project_open; closing is outside project_undo history.
+
+        ``network_file`` tells what became of the file of a project with a ``local_copy`` (see
+        project_status), null for any other: "written", "unchanged" (there was nothing to write),
+        "conflict" (the file was changed elsewhere meanwhile and was not overwritten) or "failed"
+        (the drive cannot be reached or written). After the last two the changes are only in the
+        local copy; project_open finds them there. ``notices`` are the messages about local copies
+        the user sees, e.g. where the other version of a project is kept."""
+        network_file: str | None = None
+
+        def _close() -> None:
+            nonlocal network_file
+            if project.is_open:
+                project.close()
+                network_file = project.last_write_back
+
+        notices = _switch(_close)
+        return {"status": "closed", "network_file": network_file, "notices": notices}
 
     @tool("destructive")
     def project_export_knxproj(dest: str) -> dict[str, Any]:
@@ -4697,7 +4807,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         but the application does not use the object until a parameter shows it; check the
         activating parameter).
         Linking the same pair again is idempotent (``already_linked: true``, no duplicate,
-        existing sending marker returned unchanged even if ``is_sending`` differs). Pass
+        existing sending marker returned unchanged even if ``is_sending`` differs: to send on a
+        group address that is linked already, use project_set_com_object_sending). Pass
         link_id as project_unlink_com_object's assignment_id. Program the device to apply the link on
         the bus."""
         require_project(ctx)
@@ -4734,6 +4845,43 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             return result
 
         return ctx.run_locked(_link)
+
+    @tool("write")
+    def project_set_com_object_sending(
+        com_object_ref_id: str,
+        node_id: int | None = None,
+        device_address: str | None = None,
+        group_address_id: int | None = None,
+        group_address: str | None = None,
+    ) -> dict[str, Any]:
+        """Choose which of its linked group addresses a device com-object sends on ("Sending
+        Group Address" in the menu of a linked group address in the GUI). The device is
+        identified by ``node_id`` (from project_list_devices) OR ``device_address`` (an individual
+        address like "1.0.30"); the group address by ``group_address_id`` (from
+        project_list_group_addresses) OR ``group_address`` (a printed address like "10/1/2" in the
+        project's style). Pass exactly one of each pair. ``com_object_ref_id`` is the object's
+        ``ref_id`` from project_list_com_objects; its links there show which one sends now.
+
+        The object then sends on this group address only; it keeps its other links and receives
+        on them. One undo step; the device's group communication counts as not loaded until it is
+        programmed. An object that sends on the group address already is left as it is, without
+        an undo step. A pair that is not linked is an error (project_link_com_object links it),
+        and so is a device that is being programmed, a KNX Secure device whose security tables
+        cannot hold the sender, and an object whose sending address the device's plug-in
+        configuration decides on (Busch-Jaeger RCP: use project_rcp_edit; Gira SmartSensor: an
+        internal group sends, see internal_unlink of project_gira_smartsensor_edit).
+        Returns {node_id, com_object_ref_id, group_address_id, link_id, is_sending} plus, when
+        relevant, ``replaced_sending_group_address_ids`` (the group address the object sent on
+        before), ``dpt_mismatch`` and ``hidden`` as project_link_com_object does. Program the
+        device to apply it on the bus."""
+        require_project(ctx)
+
+        def _set() -> dict[str, Any]:
+            device = _require_device(node_id, device_address)
+            ga_id = _require_group_address_id(group_address_id, group_address)
+            return perform_set_sending(project, device, com_object_ref_id, ga_id)
+
+        return ctx.run_locked(_set)
 
     @tool("destructive")
     def project_unlink_com_object(

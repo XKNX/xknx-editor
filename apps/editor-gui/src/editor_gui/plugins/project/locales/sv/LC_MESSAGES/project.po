@@ -250,6 +250,12 @@ msgstr "Utvidgad kopiera"
 msgid "Replace Device"
 msgstr "Ersätt apparat"
 
+msgid "A device cannot replace itself. Select another device."
+msgstr "En enhet kan inte ersätta sig själv. Välj en annan enhet."
+
+msgid "Nothing was changed: {reason}"
+msgstr "Inget ändrades: {reason}"
+
 msgid "Swap a device for another model (a template device already in the project), keeping its group-address links. Group objects are matched by number and size; unmatched ones are reported. Parameters are not carried over."
 msgstr "Byt ut en apparat mot en annan modell (en mallapparat som redan finns i projektet) och behåll dess gruppadresskopplingar. Gruppobjekt matchas efter nummer och storlek; de som inte matchar rapporteras. Parametrar förs inte över."
 
@@ -898,6 +904,21 @@ msgstr "Tilldelad IP-adress"
 msgid "An invalid IP address was specified."
 msgstr "En ogiltig IP-adress angavs."
 
+msgid "{address} is a multicast address, not a device address"
+msgstr "{address} är en multicast-adress, inte en enhetsadress"
+
+msgid "{address} is a loopback address, not a device address"
+msgstr "{address} är en loopback-adress, inte en enhetsadress"
+
+msgid "{address} is a broadcast address, not a device address"
+msgstr "{address} är en broadcast-adress, inte en enhetsadress"
+
+msgid "{address} is not a device address"
+msgstr "{address} är inte en enhetsadress"
+
+msgid "{mask} is not a valid subnet mask"
+msgstr "{mask} är inte en giltig subnätmask"
+
 msgid "Change assigned IP address of '{0}' to '{1}'."
 msgstr "Tilldelad IP-adress för '{0}' ändrad till '{1}'."
 
@@ -945,6 +966,15 @@ msgstr "Byter applikationsprogrammet…"
 
 msgid "Changing the application program failed"
 msgstr "Det gick inte att byta applikationsprogrammet"
+
+msgid "Change '{name}' to {program}? The device starts with the defaults of that application program and loses what is listed below. This can be undone."
+msgstr "Byta '{name}' till {program}? Enheten börjar med standardvärdena för det applikationsprogrammet och förlorar det som anges nedan. Detta kan ångras."
+
+msgid "Settings of Group Objects ({count})"
+msgstr "Inställningar för gruppobjekt ({count})"
+
+msgid "Names of Channels ({count})"
+msgstr "Kanalnamn ({count})"
 
 msgid "Updating the application program failed"
 msgstr "Det gick inte att uppdatera applikationsprogrammet"
@@ -1933,6 +1963,12 @@ msgstr "Ange beskrivning"
 
 msgid "Set sending group address"
 msgstr "Ange sändande gruppadress"
+
+msgid "Set sending group address of {target} to {address}"
+msgstr "Ange sändande gruppadress för {target} till {address}"
+
+msgid "The device's plug-in configuration decides on which address this object sends. Change it there, in Plugin Config."
+msgstr "Enhetens plugin-konfiguration avgör vilken adress det här objektet sänder på. Ändra det där, under Plugin-konfiguration."
 
 msgid "Add installation"
 msgstr "Lägg till installation"
@@ -5527,3 +5563,15 @@ msgstr "Enheten avvisade återställningen: den stöder inte denna återställni
 
 msgid "Not confirmed"
 msgstr "Inte bekräftad"
+
+msgid "The other version of the project is kept as {path}."
+msgstr "Den andra versionen av projektet finns kvar som {path}."
+
+msgid "{home} cannot be reached. The editor's local copy was opened instead."
+msgstr "{home} kan inte nås. Redigerarens lokala kopia öppnades i stället."
+
+msgid "The project could not be written to {home}: {error}\nYour changes are kept in the editor's local copy. To try again, open the project and close it."
+msgstr "Projektet kunde inte skrivas till {home}: {error}\nDina ändringar finns kvar i redigerarens lokala kopia. Öppna projektet och stäng det för att försöka igen."
+
+msgid "{home} was changed elsewhere while the project was open, so it was not overwritten. Your changes are kept in the editor's local copy. Open the project again to choose between the two versions."
+msgstr "{home} ändrades på ett annat ställe medan projektet var öppet och skrevs därför inte över. Dina ändringar finns kvar i redigerarens lokala kopia. Öppna projektet igen för att välja mellan de två versionerna."

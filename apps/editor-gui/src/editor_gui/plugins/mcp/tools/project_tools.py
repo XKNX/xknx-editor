@@ -988,8 +988,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         like "1.0.30"), the template by ``template_node_id`` OR ``template_device_address``; one
         of each pair. The copy gets the replaced device's name and individual address, and its
         group objects the group address links of the replaced device's objects with the same
-        number and size. Undoable with project_undo (several steps). Returns {mapped, errors}:
-        mapped counts the objects whose links moved."""
+        number and size. Undoable with project_undo (one step). Returns {replaced, mapped, errors}:
+        replaced is false when nothing was changed, e.g. because KNX Secure does not allow one
+        of the links (errors then names the group object, the group address and the reason);
+        mapped counts the objects whose links moved, errors lists the objects without a match."""
         require_project(ctx)
         plugin = _plugin()
         if (template_node_id is None) == (template_device_address is None):
@@ -1004,7 +1006,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             ).node_id
             if nid == template:
                 raise ToolError("a device cannot replace itself")
-            return _result(*plugin.tools_replace_device(nid, template), key="mapped")
+            result = _result(*plugin.tools_replace_device(nid, template), key="mapped")
+            # Refused or taken back: the device is still there, as it was.
+            return {"replaced": project.find_device_by_node_id(nid) is None, **result}
 
         return ctx.run_locked(_replace, timeout=300.0)
 

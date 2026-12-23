@@ -79,11 +79,27 @@ _MODIFIERS = {
     "AltLeft": ("Alt", "altKey"),
 }
 
+# What the keys of a layout are labelled, where that differs from the US layout (by position).
+_QWERTZ = {"KeyY": "z", "KeyZ": "y"}
+_AZERTY = {
+    "KeyQ": "a",
+    "KeyA": "q",
+    "KeyW": "z",
+    "KeyZ": "w",
+    "KeyM": ",",
+    "Semicolon": "m",
+}
+_DVORAK = {"KeyI": "c", "KeyB": "x", "Period": "v", "Slash": "z", "KeyC": "j"}
+_RUSSIAN = {"KeyZ": "я", "KeyY": "н", "KeyC": "с", "KeyX": "ч", "KeyV": "м"}  # noqa: RUF001
+_GREEK = {"KeyZ": "ζ", "KeyY": "υ", "KeyC": "ψ", "KeyX": "χ", "KeyV": "ω"}  # noqa: RUF001
+
 # When (in ms), what happens to a key: "down", "up" or "repeat" (reported by the browser).
 type _Step = tuple[int, str, str]
 
 
-def _dom_events(steps: list[_Step], *, mac: bool) -> list[dict[str, Any]]:
+def _dom_events(
+    steps: list[_Step], *, mac: bool, layout: dict[str, str] | None = None
+) -> list[dict[str, Any]]:
     """What a browser reports: on a Mac no keyup while Cmd is held, but for the modifiers."""
     held: set[str] = set()
     events: list[dict[str, Any]] = []
@@ -93,6 +109,9 @@ def _dom_events(steps: list[_Step], *, mac: bool) -> list[dict[str, Any]]:
             held.add(flag) if what == "down" else held.discard(flag)
         else:
             key = code.removeprefix("Key").lower() if code.startswith("Key") else code
+            key = (layout or {}).get(code, key)
+            if "shiftKey" in held and len(key) == 1:
+                key = key.upper()
             if mac and what == "up" and "metaKey" in held:
                 continue
         event: dict[str, Any] = {
@@ -147,8 +166,12 @@ def _presses(
 ) -> list[tuple[str, int]]:
     """Play the page's messages. Returns the Ctrl shortcuts the app sees (repeats included, as for
     Undo), each with the time of its frame. No key may stay down."""
-    keys = {f"Key{letter.upper()}": getattr(imgui.Key, letter) for letter in "cszy"}
+    keys = {
+        f"Key{letter.upper()}": getattr(imgui.Key, letter)
+        for letter in "abcdefghijklmnopqrstuvwxyz"
+    }
     keys["ArrowLeft"] = imgui.Key.left_arrow
+    keys["Comma"] = imgui.Key.comma
     seen: list[tuple[str, int]] = []
     waiting = list(messages)
     for now in range(0, until, frame_ms):
@@ -174,8 +197,14 @@ def _messages(
     ]
 
 
-def _play(io: imgui.IO, steps: list[_Step], *, mac: bool) -> list[str]:
-    messages = _messages(_dom_events(steps, mac=mac), mac=mac)
+def _play(
+    io: imgui.IO,
+    steps: list[_Step],
+    *,
+    mac: bool,
+    layout: dict[str, str] | None = None,
+) -> list[str]:
+    messages = _messages(_dom_events(steps, mac=mac, layout=layout), mac=mac)
     return [name for name, _ in _presses(io, messages, until=steps[-1][0] + 1000)]
 
 
@@ -342,3 +371,181 @@ def test_a_slow_app_does_not_go_on_after_the_key_is_released(
     assert len(seen) > 2
     # The last repeat reported is seen in its own frame, or it is left out.
     assert seen[-1][1] <= 2010 + frame_ms
+
+
+def _key(kind: str, code: str, key: str, **modifiers: bool) -> dict[str, Any]:
+    return {"type": kind, "code": code, "key": key} | modifiers
+
+
+def _sent_keys(events: list[dict[str, Any]], *, mac: bool) -> list[tuple[str, bool]]:
+    answers = _run_page(events, mac=mac)
+    sent = [m for answer in answers for m in answer["sent"] if m["t"] != "mods"]
+    return [(m["code"], m["d"]) for m in sent]
+
+
+@needs_node
+@pytest.mark.parametrize("shift", [False, True])
+@pytest.mark.parametrize("mac", [False, True])
+@pytest.mark.parametrize(
+    ("layout", "position", "expected"),
+    [
+        pytest.param({}, "KeyZ", "KeyZ", id="qwerty-z"),
+        pytest.param({}, "KeyY", "KeyY", id="qwerty-y"),
+        pytest.param(_QWERTZ, "KeyY", "KeyZ", id="qwertz-z"),
+        pytest.param(_QWERTZ, "KeyZ", "KeyY", id="qwertz-y"),
+        pytest.param(_AZERTY, "KeyW", "KeyZ", id="azerty-z"),
+        pytest.param(_AZERTY, "KeyY", "KeyY", id="azerty-y"),
+        pytest.param(_AZERTY, "KeyQ", "KeyA", id="azerty-a"),
+        pytest.param(_AZERTY, "Semicolon", "KeyM", id="azerty-m"),
+        pytest.param(_RUSSIAN, "KeyZ", "KeyZ", id="russian-by-position"),
+        pytest.param(_GREEK, "KeyY", "KeyY", id="greek-by-position"),
+    ],
+)
+def test_a_shortcut_is_the_letter_on_the_key(
+    io: imgui.IO,
+    layout: dict[str, str],
+    position: str,
+    expected: str,
+    mac: bool,
+    shift: bool,
+) -> None:
+    modifier = "MetaLeft" if mac else "ControlLeft"
+    steps = [(0, "down", modifier), (50, "down", position), (100, "up", position)]
+    if shift:
+        steps.insert(1, (20, "down", "ShiftLeft"))
+        steps.append((150, "up", "ShiftLeft"))
+    steps.append((900, "up", modifier))
+    assert _play(io, steps, mac=mac, layout=layout) == [expected]
+
+
+@needs_node
+@pytest.mark.parametrize(
+    ("layout", "position"),
+    [
+        pytest.param(_QWERTZ, "KeyY", id="qwertz"),
+        pytest.param(_AZERTY, "KeyW", id="azerty"),
+    ],
+)
+def test_holding_cmd_z_repeats_wherever_z_is(
+    io: imgui.IO, layout: dict[str, str], position: str
+) -> None:
+    steps = [(0, "down", "MetaLeft"), (50, "down", position)]
+    steps += [(at, "repeat", position) for at in (450, 540, 630)]
+    steps += [(650, "up", position), (900, "up", "MetaLeft")]
+    assert _play(io, steps, mac=True, layout=layout) == ["KeyZ"] * 4
+
+
+@needs_node
+@pytest.mark.parametrize(
+    ("position", "label", "shift"),
+    [
+        pytest.param("Comma", ";", False, id="azerty-semicolon"),
+        pytest.param("KeyZ", ";", False, id="dvorak-semicolon"),
+        pytest.param("KeyE", ".", False, id="dvorak-period"),
+        pytest.param("Slash", ",", True, id="russian-shifted-comma"),
+    ],
+)
+def test_a_punctuation_key_is_no_shortcut_of_another_key(
+    io: imgui.IO, position: str, label: str, shift: bool
+) -> None:
+    steps = [(0, "down", "ControlLeft"), (50, "down", position), (90, "up", position)]
+    if shift:
+        steps.insert(1, (20, "down", "ShiftLeft"))
+        steps.append((120, "up", "ShiftLeft"))
+    steps.append((200, "up", "ControlLeft"))
+    assert _play(io, steps, mac=False, layout={position: label}) == []
+
+
+@needs_node
+@pytest.mark.parametrize("label", ["<", ";"])  # US, German
+def test_a_shifted_key_goes_by_its_position(label: str) -> None:
+    events = [
+        _key(kind, "Comma", label, shiftKey=True, ctrlKey=True)
+        for kind in ("keydown", "keyup")
+    ]
+    assert _sent_keys(events, mac=False) == [("Comma", True), ("Comma", False)]
+
+
+@needs_node
+@pytest.mark.parametrize("mac", [False, True])
+def test_the_comma_opens_the_settings_where_the_layout_has_it(
+    io: imgui.IO, mac: bool
+) -> None:
+    modifier = "MetaLeft" if mac else "ControlLeft"
+    steps = [(0, "down", modifier), (50, "down", "KeyM"), (100, "up", "KeyM")]
+    steps.append((200, "up", modifier))
+    assert _play(io, steps, mac=mac, layout=_AZERTY) == ["Comma"]
+
+
+@needs_node
+def test_a_comma_of_the_number_pad_stays_its_own_key() -> None:
+    events = [_key(kind, "NumpadDecimal", ",") for kind in ("keydown", "keyup")]
+    assert _sent_keys(events, mac=False) == [
+        ("NumpadDecimal", True),
+        ("NumpadDecimal", False),
+    ]
+
+
+@needs_node
+def test_a_key_is_released_as_the_one_it_was_pressed_as() -> None:
+    # The character changes while the key is down: AltGr pressed or released, another layout.
+    events = [
+        _key("keydown", "KeyY", "z"),
+        _key("keydown", "KeyY", "←", altKey=True, repeat=True),
+        _key("keyup", "KeyY", "←", altKey=True),
+        _key("keydown", "KeyQ", "@", ctrlKey=True, altKey=True),
+        _key("keyup", "KeyQ", "q"),
+        _key("keydown", "KeyY", "z"),
+        _key("keyup", "KeyY", "н"),
+    ]
+    assert _sent_keys(events, mac=False) == [
+        ("KeyZ", True),
+        ("KeyZ", True),
+        ("KeyZ", False),
+        ("KeyQ", True),
+        ("KeyQ", False),
+        ("KeyZ", True),
+        ("KeyZ", False),
+    ]
+
+
+@needs_node
+def test_a_key_down_when_cmd_is_pressed_is_released_by_its_letter(io: imgui.IO) -> None:
+    steps = [(0, "down", "KeyY"), (40, "down", "MetaLeft"), (80, "up", "KeyY")]
+    steps.append((2000, "up", "MetaLeft"))
+    assert _play(io, steps, mac=True, layout=_QWERTZ) == []
+
+
+@needs_node
+def test_alt_on_a_mac_types_a_character_and_keeps_the_position() -> None:
+    events = [_key(kind, "KeyY", "Ω", altKey=True) for kind in ("keydown", "keyup")]
+    assert _sent_keys(events, mac=True) == [("KeyY", True), ("KeyY", False)]
+
+
+@needs_node
+def test_a_key_without_a_position_is_not_taken_for_a_letter() -> None:
+    # A touch screen's keyboard: two such keys could not be told apart at their release.
+    events = [_key(kind, "", "z") for kind in ("keydown", "keyup")]
+    assert _sent_keys(events, mac=False) == [("", True), ("", False)]
+
+
+@needs_node
+@pytest.mark.parametrize("layout", [{}, _DVORAK, _RUSSIAN])
+def test_copy_cut_and_paste_stay_with_the_browser(layout: dict[str, str]) -> None:
+    by_label = {label: code for code, label in layout.items()}
+    for letter in "cxv":
+        code = by_label.get(letter, f"Key{letter.upper()}")
+        event = _key("keydown", code, layout.get(code, letter), ctrlKey=True)
+        [answer] = _run_page([event], mac=False)
+        assert not answer["prevented"]
+        keys = [m["code"] for m in answer["sent"] if m["t"] == "key"]
+        # The paste event brings the text and then Ctrl+V.
+        assert keys == ([] if letter == "v" else [f"Key{letter.upper()}"])
+
+
+@needs_node
+def test_a_key_at_the_position_of_c_is_not_copy() -> None:
+    event = _key("keydown", "KeyC", _DVORAK["KeyC"], ctrlKey=True)
+    [answer] = _run_page([event], mac=False)
+    assert answer["prevented"]
+    assert [m["code"] for m in answer["sent"] if m["t"] == "key"] == ["KeyJ"]
