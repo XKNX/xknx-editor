@@ -13,6 +13,7 @@ from fastmcp import Client
 from editor_gui.plugins.mcp.server import build_server
 from editor_gui.plugins.project.plugin import ProjectPlugin
 from editor_gui.plugins.project.strings import S
+from xknxeditor.proj.models import Device as DeviceRow
 
 from .test_server import _FIXTURE, _build_ctx, _build_project_plugin, _data
 
@@ -1680,3 +1681,79 @@ async def test_matching_device_edit_is_a_noop(tmp_path: Path) -> None:
         updated = await _data(client, "project_rename_device", **params)
         assert updated["description"] == "Window"
         assert project.cursor == cursor + 1
+
+
+async def test_a_replacement_and_copies_keep_the_object_settings(
+    tmp_path: Path,
+) -> None:
+    mcp, project = _server(tmp_path)
+    async with Client(mcp) as client:
+        await _data(client, "project_new", path=str(tmp_path / "p.xknx"))
+        node_id = await _device(client, "1.1.10")
+        template = await _device(client, "1.1.20")
+
+        def priority(node: int) -> str:
+            device = project.find_device_by_node_id(node)
+            return device.get_visible_com_objects()[0].priority
+
+        device = project.find_device_by_node_id(node_id)
+        obj = device.get_visible_com_objects()[0]
+        project.set_com_object_priority(device, obj.id, "High")
+        project.set_device_description(node_id, "", "In the hall")
+        ga = project.create_group_address("1/1/1", "Light")
+        assert project.link_com_object_to_ga(obj.db_id, ga, is_sending=True)
+        before = priority(template)
+        assert before != "High"
+
+        for include in (False, True):
+            (copy,) = (
+                await _data(
+                    client,
+                    "project_copy_device",
+                    node_id=node_id,
+                    include_object_settings=include,
+                )
+            )["node_ids"]
+            assert priority(copy) == ("High" if include else before)
+            assert project.get_device_info(copy).description == "In the hall"
+            # As the tool says: with an individual address of its own.
+            assert project.get_device_info(copy).individual_address
+            await _data(client, "project_undo")
+            assert len(project.devices) == 2
+
+        for include in (False, True):
+            pasted = await _data(
+                client,
+                "project_copy_device_configuration",
+                source_node_id=node_id,
+                target_node_ids=[template],
+                include_links=False,
+                include_object_settings=include,
+            )
+            assert pasted["items"][0]["settings_refused"] == []
+            assert priority(template) == ("High" if include else before)
+        await _data(client, "project_undo")
+        assert priority(template) == before
+
+        # The new device has no channel names of its own.
+        row = project._svc.row(project._pid, DeviceRow, node_id)
+        row.extra_subtrees = {
+            "ChannelInstances": '<ChannelInstances><ChannelInstance Name="Door" /></ChannelInstances>'
+        }
+        result = await _data(
+            client,
+            "project_replace_device",
+            node_id=node_id,
+            template_node_id=template,
+        )
+        assert result == {
+            "replaced": True,
+            "mapped": 1,
+            "errors": [S.TOOLS_REPLACE_CHANNEL_NAMES],
+        }
+        (new,) = (d.node_id for d in project.devices if d.node_id != template)
+        assert priority(new) == "High"
+        assert project.get_device_info(new).description == "In the hall"
+        await _data(client, "project_undo")
+        assert priority(node_id) == "High"
+        assert {d.node_id for d in project.devices} == {node_id, template}

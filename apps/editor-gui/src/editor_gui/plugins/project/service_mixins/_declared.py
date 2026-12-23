@@ -29,6 +29,7 @@ if TYPE_CHECKING:
     )
     from editor_gui.plugins.project.service import Assignment, GroupAddressInfo
     from editor_gui.plugins.project.service_mixins import ParamMode
+    from editor_gui.plugins.project.service_mixins.downloads import IpSettings
     from editor_gui.plugins.project.service_mixins.navigation import _NavigationState
     from editor_gui.plugins.project.service_mixins.product_data import (
         _ProductJob,
@@ -273,6 +274,22 @@ class Declared:
         def set_flag(
             self, device: Device, co_id: str, flag_name: str, value: bool
         ) -> None: ...
+        def set_com_object_priority(
+            self, device: Device, co_id: str, value: str | None
+        ) -> None: ...
+        def secure_commissioning_of(self, node_id: int) -> bool: ...
+        def additional_address_count(self, device: Device) -> int: ...
+        def _object_history_target_of(self, co_db_id: int) -> str: ...
+        def ip_settings(self, node_id: int) -> "IpSettings | None": ...
+        def set_ip_settings(
+            self,
+            node_id: int,
+            *,
+            assign: str | None = None,
+            ip_address: str | None = None,
+            subnet_mask: str | None = None,
+            default_gateway: str | None = None,
+        ) -> str | None: ...
         def set_com_object_datapoint_type(
             self, device: Device, co_id: str, value: str | None
         ) -> None: ...

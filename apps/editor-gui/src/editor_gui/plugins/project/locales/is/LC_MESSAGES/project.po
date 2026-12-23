@@ -581,8 +581,29 @@ msgstr "Ekki er hægt að skipta tæki út fyrir sjálft sig. Veldu annað tæki
 msgid "Nothing was changed: {reason}"
 msgstr "Engu var breytt: {reason}"
 
-msgid "Swap a device for another model (a template device already in the project), keeping its group-address links. Group objects are matched by number and size; unmatched ones are reported. Parameters are not carried over."
-msgstr "Skipta tæki út fyrir aðra gerð (sniðmátstæki sem er þegar í verkefninu) og halda tengingum þess við hópvistföng. Samskiptahlutir eru paraðir eftir númeri og stærð; tilkynnt er um þá sem ekki parast. Færibreytur eru ekki fluttar yfir."
+msgid "Swap a device for a copy of another one in the project (the template). It takes over the room, trade, texts, status and addresses, and the links and settings of the group objects with the same number and size. Its parameters are those of the template. What it cannot take over is listed afterwards."
+msgstr "Skipta út tæki fyrir afrit af öðru tæki í verkefninu (sniðmátinu). Það tekur við herbergi, iðngrein, textum, stöðu og vistföngum ásamt tengingum og stillingum samskiptahluta með sama númer og stærð. Færibreyturnar eru úr sniðmátinu. Það sem ekki er hægt að flytja er talið upp á eftir."
+
+msgid "Not taken over:"
+msgstr "Ekki flutt:"
+
+msgid "{object}: no matching group object"
+msgstr "{object}: enginn samsvarandi samskiptahlutur"
+
+msgid "{object}: some of its settings"
+msgstr "{object}: hluti stillinganna"
+
+msgid "Channel names"
+msgstr "Heiti rása"
+
+msgid "Settings of the tunnels"
+msgstr "Stillingar ganganna"
+
+msgid "Secure point-to-point links"
+msgstr "Öruggar tengingar milli tveggja tækja"
+
+msgid "Group object settings"
+msgstr "Stillingar samskiptahluta"
 
 msgid "Device to Replace"
 msgstr "Tæki sem á að skipta út"
@@ -2791,8 +2812,8 @@ msgstr "Hópurinn hefur of fá laus hópvistföng fyrir afritin."
 msgid "This was copied in another project, or before this project was opened again. Copy it in this project to paste it."
 msgstr "Þetta var afritað í öðru verkefni eða áður en þetta verkefni var opnað aftur. Afritaðu það í þessu verkefni til að líma það."
 
-msgid "The configuration was copied in another project, or before this project was opened again: only its parameters can be pasted."
-msgstr "Stillingarnar voru afritaðar í öðru verkefni eða áður en þetta verkefni var opnað aftur: aðeins er hægt að líma færibreytur þeirra."
+msgid "The configuration was copied in another project, or before this project was opened again: its group address links cannot be pasted."
+msgstr "Stillingarnar voru afritaðar í öðru verkefni eða áður en þetta verkefni var opnað aftur: ekki er hægt að líma tengingar þeirra við hópvistföng."
 
 msgid "The maximum number of group ranges has been reached."
 msgstr "Hámarksfjölda hópasviða hefur verið náð."

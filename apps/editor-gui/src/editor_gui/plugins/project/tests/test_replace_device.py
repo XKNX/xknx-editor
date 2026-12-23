@@ -236,7 +236,8 @@ def test_the_newest_device_can_be_replaced(
 
     (new,) = (d.node_id for d in proj.devices if d.node_id != template)
     replaced = proj.get_device_info(new)
-    assert replaced is not None and replaced.description == ""
+    assert new != target
+    assert replaced is not None and replaced.description == "In the attic"
     assert proj.undo()
     assert {d.node_id for d in proj.devices} == {target, template}
     restored = proj.get_device_info(target)
@@ -283,7 +284,11 @@ def test_a_replacement_without_any_matching_link_still_counts_as_replaced(
         lambda node, _t: (proj.remove_device(node), (0, ["object #1: no match"]))[1],
     )
     tab.draw(press=True)
-    assert tab.status.startswith(S.TOOLS_REPLACE_DONE(0).format(count=0))
+    assert tab.status.splitlines() == [
+        S.TOOLS_REPLACE_DONE(0).format(count=0),
+        S.TOOLS_REPLACE_LOST,
+        "- object #1: no match",
+    ]
 
 
 @pytest.mark.usefixtures("context")
@@ -540,3 +545,21 @@ def test_other_refusals_name_their_reason(
         assert error.endswith(S.OPERATION_FAILED)
     assert proj.history() == before
     assert {d.node_id for d in proj.devices} == {target, template}
+
+
+def test_a_wired_device_is_no_rf_retransmitter(
+    proj: ProjectService, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    target, template, _ga = _linked_pair(proj)
+    segment = _rf_segment(proj, sub_segment=True)
+    _only_medium(proj, monkeypatch, MEDIUM_RF)
+    proj.move_device_to_segment(target, segment)
+    pid = proj._pid  # pyright: ignore[reportPrivateUsage]
+    assert pid is not None
+    rows = {row.id: row for row in proj._svc.devices(pid)}  # pyright: ignore[reportPrivateUsage]
+    rows[target].extra_attributes = {"IsRFRetransmitter": "true"}
+    proj._svc._state(pid).session.commit()  # pyright: ignore[reportPrivateUsage]
+    _only_medium(proj, monkeypatch, MEDIUM_TP)
+    assert _plugin(proj).tools_replace_device(target, template) == (1, [])
+    (new,) = (r for r in proj._svc.devices(pid) if r.id != template)  # pyright: ignore[reportPrivateUsage]
+    assert new.extra_attributes is None

@@ -582,8 +582,29 @@ msgstr "Un dispozitiv nu poate fi înlocuit cu el însuși. Selectați alt dispo
 msgid "Nothing was changed: {reason}"
 msgstr "Nu s-a modificat nimic: {reason}"
 
-msgid "Swap a device for another model (a template device already in the project), keeping its group-address links. Group objects are matched by number and size; unmatched ones are reported. Parameters are not carried over."
-msgstr "Înlocuiți un dispozitiv cu alt model (un dispozitiv șablon aflat deja în proiect), păstrând legăturile lui cu adresele de grup. Obiectele de comunicare sunt asociate după număr și dimensiune; cele neasociate sunt raportate. Parametrii nu sunt preluați."
+msgid "Swap a device for a copy of another one in the project (the template). It takes over the room, trade, texts, status and addresses, and the links and settings of the group objects with the same number and size. Its parameters are those of the template. What it cannot take over is listed afterwards."
+msgstr "Înlocuiește un dispozitiv cu o copie a altuia din proiect (șablonul). Acesta preia încăperea, specialitatea, textele, starea și adresele, precum și legăturile și setările obiectelor de comunicare cu același număr și aceeași dimensiune. Parametrii sunt cei ai șablonului. Ce nu poate fi preluat este afișat la final."
+
+msgid "Not taken over:"
+msgstr "Nu s-au preluat:"
+
+msgid "{object}: no matching group object"
+msgstr "{object}: niciun obiect de comunicare corespunzător"
+
+msgid "{object}: some of its settings"
+msgstr "{object}: o parte din setări"
+
+msgid "Channel names"
+msgstr "Numele canalelor"
+
+msgid "Settings of the tunnels"
+msgstr "Setările tunelurilor"
+
+msgid "Secure point-to-point links"
+msgstr "Legături securizate punct la punct"
+
+msgid "Group object settings"
+msgstr "Setările obiectelor de comunicare"
 
 msgid "Device to Replace"
 msgstr "Dispozitiv de înlocuit"
@@ -2792,8 +2813,8 @@ msgstr "Grupul are prea puține adrese de grup libere pentru copii."
 msgid "This was copied in another project, or before this project was opened again. Copy it in this project to paste it."
 msgstr "Acest element a fost copiat în alt proiect sau înainte ca acest proiect să fie redeschis. Copiați-l în acest proiect pentru a-l lipi."
 
-msgid "The configuration was copied in another project, or before this project was opened again: only its parameters can be pasted."
-msgstr "Configurația a fost copiată în alt proiect sau înainte ca acest proiect să fie redeschis: se pot lipi doar parametrii ei."
+msgid "The configuration was copied in another project, or before this project was opened again: its group address links cannot be pasted."
+msgstr "Configurația a fost copiată în alt proiect sau înainte ca acest proiect să fie redeschis: legăturile ei cu adresele de grup nu pot fi lipite."
 
 msgid "The maximum number of group ranges has been reached."
 msgstr "S-a atins numărul maxim de domenii de grupuri."

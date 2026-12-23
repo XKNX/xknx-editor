@@ -14,7 +14,6 @@ from editor_gui import file_dialogs
 from editor_gui.device import (
     ComObject,
     address_order,
-    com_object_display_name,
     device_label,
 )
 from editor_gui.device_info import (
@@ -65,6 +64,7 @@ from editor_gui.plugins.project.service import (
     additional_address_error_text,
     interface_bus_access,
 )
+from editor_gui.plugins.project.service_mixins.carry_over import matching_object
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui import (
     ConfigurePanel,
@@ -856,11 +856,16 @@ class ProjectPlugin:
         return len(self._paste_config_targets(node_id))
 
     def _on_paste_config(
-        self, node_id: int, include_params: bool, include_links: bool
+        self,
+        node_id: int,
+        include_params: bool,
+        include_links: bool,
+        include_objects: bool = True,
     ) -> None:
         clip = self._device_config_clipboard
         if clip is None:
             return
+        refused: list[str] = []
         for nid in self._paste_config_targets(node_id):
             try:
                 self._api.project.paste_device_config(
@@ -868,13 +873,26 @@ class ProjectPlugin:
                     clip,
                     include_params=include_params,
                     include_links=include_links,
+                    include_objects=include_objects,
+                    refused=refused,
                 )
             except ValueError as exc:
                 # Parameters that take a link from a device being programmed.
                 self._api.tell_refused(str(exc))
+        if refused:
+            # The same object of several targets once.
+            names = [
+                S.TOOLS_REPLACE_SETTINGS_REFUSED.format(object=label)
+                for label in dict.fromkeys(refused)
+            ]
+            self._api.tell_refused("\n".join([S.TOOLS_REPLACE_LOST, *names]))
 
     def _on_duplicate_config(
-        self, node_id: int, include_params: bool, include_links: bool
+        self,
+        node_id: int,
+        include_params: bool,
+        include_links: bool,
+        include_objects: bool = True,
     ) -> None:
         try:
             self._api.project.clone_device(
@@ -882,6 +900,7 @@ class ProjectPlugin:
                 1,
                 include_params=include_params,
                 include_links=include_links,
+                include_objects=include_objects,
             )
         except MediumError as error:
             self._medium_error(error)
@@ -2229,13 +2248,16 @@ class ProjectPlugin:
     def tools_replace_device(
         self, target_node_id: int, template_node_id: int
     ) -> tuple[int, list[str]]:
-        """Replace a device by a template (another project device), keeping its group-address
-        links. Composition: capture the target's links, take the target off its line, clone the
-        template to the target's segment and individual address, remove the target, then
-        re-attach the links to the clone's com-objects matched by number + object size. Roll back
-        if a matched link cannot be restored: the target is then still in the project, and the
-        error says why. A device cannot replace itself, that would only lose what a clone does
-        not take over (its room, serial number, ...).
+        """Replace a device by a template (another project device), keeping what belongs to its
+        place: its room and trade, texts, status, additional addresses and IP settings, and the
+        links and settings of its group objects. Composition: capture these, take the target off
+        its line, clone the template (with its parameters, without the settings of its group
+        objects) to the target's segment and individual address, remove the target, then give
+        them to the clone, its com-objects matched by number + object size. The serial number and
+        the loaded state are the old device's own and go with it. The errors name what the clone
+        does not take. Roll back if a matched link cannot be restored: the target is then still in
+        the project, and the error says why. A device cannot replace itself, that would only lose
+        its serial number and loaded state.
         """
         if target_node_id == template_node_id:
             return 0, [S.TOOLS_REPLACE_ITSELF]
@@ -2254,17 +2276,17 @@ class ProjectPlugin:
         target_ia = target.individual_address
         segment = project.device_segments().get(target_node_id)
         target_name, target_label = target.name, device_label(target)
-        # number -> (object, [(ga_id, is_sending)]) for the target's linked objects.
-        old_links: dict[int, tuple[ComObject, list[tuple[int, bool]]]] = {}
+        place = project.device_place(target_node_id)
+        settings = project.object_settings(target)
+        # number -> {ga_id: is_sending} for the target's linked objects.
+        old_links: dict[int, dict[int, bool]] = {}
         for co in target.get_visible_com_objects():
             if co.db_id is None:
                 continue
-            links = self._api.project.get_links_for_com_object(co.db_id)
-            if links:
-                old_links[co.number] = (
-                    co,
-                    [(link.group_address_id, link.is_sending) for link in links],
-                )
+            for link in project.get_links_for_com_object(co.db_id):
+                links = old_links.setdefault(co.number, {})
+                sends = links.get(link.group_address_id, False) or link.is_sending
+                links[link.group_address_id] = sends
         # The replacement has to get all its additional addresses, unless the target lacks some
         # itself or has no address.
         has_all_addresses = project.additional_address_count(target) <= sum(
@@ -2279,6 +2301,7 @@ class ProjectPlugin:
             new_ids = project.clone_device(
                 template_node_id,
                 1,
+                include_objects=False,
                 segment_id=segment,
                 address=parse_ia(target_ia)[2] if target_ia else None,
                 require_additional_addresses=bool(target_ia) and has_all_addresses,
@@ -2306,22 +2329,24 @@ class ProjectPlugin:
         project.set_device_name(new_id, new_dev.name, target_name)
         if segment is not None and not target_ia:
             project.park_device(new_id)
-        new_by_number = {
-            co.number: co
-            for co in new_dev.get_visible_com_objects()
-            if co.db_id is not None
-        }
+        lost = project.take_over_place(new_id, place) if place is not None else []
+        refused = project.apply_object_settings(new_id, settings, reset=False)
+        new_dev = project.find_device_by_node_id(new_id) or new_dev
+        new_objects = new_dev.get_visible_com_objects()
         mapped = 0
-        for number, (co, gas) in old_links.items():
-            size = co.object_size
-            nco = new_by_number.get(number)
-            if nco is None or (size and nco.object_size and size != nco.object_size):
-                errors.append(f"object #{number}: no matching object on replacement")
+        for old in settings:
+            # Popped: another object of the same number does not get them again.
+            gas = sending_first(old_links.pop(old.number, {}).items())
+            nco = matching_object(new_objects, old.number, old.size)
+            if nco is None or nco.db_id is None:
+                if gas or old.any_set:
+                    addresses = [project.get_group_address(ga_id) for ga_id, _ in gas]
+                    label = ", ".join(
+                        [old.label, *(ga.address for ga in addresses if ga is not None)]
+                    )
+                    errors.append(S.TOOLS_REPLACE_NO_OBJECT.format(object=label))
                 continue
-            assert (
-                nco.db_id is not None
-            )  # new_by_number only holds objects with a db_id
-            for ga_id, is_sending in sending_first(gas):
+            for ga_id, is_sending in gas:
                 if (
                     project.link_com_object_to_ga(
                         nco.db_id,
@@ -2332,12 +2357,18 @@ class ProjectPlugin:
                     is None
                 ):
                     ga = project.get_group_address(ga_id)
-                    link = f"#{number} {com_object_display_name(co)}"
-                    if ga is not None:
-                        link = f"{link}, {ga.address}"
+                    link = f"{old.label}, {ga.address}" if ga is not None else old.label
                     reason = " ".join(reasons) or S.OPERATION_FAILED
                     raise _BulkEditFailed(f"{link}: {reason}")
-            mapped += 1
+            if gas and old.acknowledges:
+                project.set_acknowledged(nco.db_id, old.acknowledges)
+            mapped += bool(gas)
+        errors += [
+            S.TOOLS_REPLACE_SETTINGS_REFUSED.format(object=old.label) for old in refused
+        ]
+        errors += lost
+        if project.has_plugin_data(template_node_id):
+            errors.append(S.EDITOR_TAB_PLUGIN_PARAMS)
         self._api.log.info(
             "replace device",
             plugin="project",

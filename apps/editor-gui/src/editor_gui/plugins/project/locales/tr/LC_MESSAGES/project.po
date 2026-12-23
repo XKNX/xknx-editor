@@ -256,8 +256,29 @@ msgstr "Bir cihaz kendisiyle değiştirilemez. Başka bir cihaz seçin."
 msgid "Nothing was changed: {reason}"
 msgstr "Hiçbir şey değiştirilmedi: {reason}"
 
-msgid "Swap a device for another model (a template device already in the project), keeping its group-address links. Group objects are matched by number and size; unmatched ones are reported. Parameters are not carried over."
-msgstr "Bir cihazı grup adresi bağlantılarını koruyarak başka bir modelle (projede zaten bulunan bir şablon cihazla) değiştirin. Grup nesneleri numara ve boyuta göre eşleştirilir; eşleşmeyenler bildirilir. Parametreler aktarılmaz."
+msgid "Swap a device for a copy of another one in the project (the template). It takes over the room, trade, texts, status and addresses, and the links and settings of the group objects with the same number and size. Its parameters are those of the template. What it cannot take over is listed afterwards."
+msgstr "Bir cihazı projedeki başka bir cihazın (şablonun) kopyasıyla değiştirir. Odayı, ticareti, metinleri, durumu ve adresleri, ayrıca aynı numara ve boyuttaki grup nesnelerinin bağlantılarını ve ayarlarını devralır. Parametreler şablonunkilerdir. Devralınamayanlar sonunda listelenir."
+
+msgid "Not taken over:"
+msgstr "Devralınmayanlar:"
+
+msgid "{object}: no matching group object"
+msgstr "{object}: eşleşen grup nesnesi yok"
+
+msgid "{object}: some of its settings"
+msgstr "{object}: ayarların bir kısmı"
+
+msgid "Channel names"
+msgstr "Kanal adları"
+
+msgid "Settings of the tunnels"
+msgstr "Tünellerin ayarları"
+
+msgid "Secure point-to-point links"
+msgstr "Güvenli noktadan noktaya bağlantılar"
+
+msgid "Group object settings"
+msgstr "Grup nesnesi ayarları"
 
 msgid "Device to Replace"
 msgstr "Değiştirilecek Cihaz"
@@ -2765,8 +2786,8 @@ msgstr "Grupta kopyalar için yeterli boş grup adresi yok."
 msgid "This was copied in another project, or before this project was opened again. Copy it in this project to paste it."
 msgstr "Bu, başka bir projede veya bu proje yeniden açılmadan önce kopyalandı. Yapıştırmak için bu projede kopyalayın."
 
-msgid "The configuration was copied in another project, or before this project was opened again: only its parameters can be pasted."
-msgstr "Yapılandırma başka bir projede veya bu proje yeniden açılmadan önce kopyalandı: yalnızca parametreleri yapıştırılabilir."
+msgid "The configuration was copied in another project, or before this project was opened again: its group address links cannot be pasted."
+msgstr "Yapılandırma başka bir projede veya bu proje yeniden açılmadan önce kopyalandı: grup adresi bağlantıları yapıştırılamaz."
 
 msgid "The maximum number of group ranges has been reached."
 msgstr "Azami grup aralığı sayısına ulaşıldı."

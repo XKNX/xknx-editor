@@ -267,3 +267,89 @@ def test_a_replacement_is_no_worse_than_a_device_without_its_additional_addresse
     (new,) = (d for d in proj.devices if d.node_id != template)
     assert new.node_id != target
     assert bool(new.individual_address) is not parked
+
+
+def test_a_replacement_takes_over_the_additional_addresses(
+    proj: ProjectService, app: Application
+) -> None:
+    template = _add(proj, app)
+    target = _add(proj, _app(3), "Old", "HP-2")
+    line = _line(proj, target)
+    proj.set_additional_address(target, 1, "200")
+    proj.set_additional_address_name(target, 1, "Visualisation")
+    proj.set_additional_address_description(target, 3, "Tablet")
+    before = proj.additional_addresses(target)
+    steps = len(proj.history())
+
+    assert _replace(proj, target, template) == (0, [])
+
+    (new,) = (d.node_id for d in proj.devices if d.node_id != template)
+    entries = proj.additional_addresses(new)
+    assert entries[:3] == before
+    assert (entries[0].address, entries[0].name) == (f"{line}.200", "Visualisation")
+    addresses = [entry.address for entry in entries]
+    assert None not in addresses and len(set(addresses)) == 8
+    others = {entry.address for entry in proj.additional_addresses(template)}
+    assert not others & set(addresses)
+
+    assert len(proj.history()) == steps + 1
+    assert proj.undo()
+    assert proj.additional_addresses(target) == before
+    assert proj.redo()
+    assert proj.additional_addresses(new) == entries
+
+
+def test_a_replacement_with_fewer_additional_addresses_names_them(
+    proj: ProjectService, app: Application
+) -> None:
+    template = _add(proj, _app(1), "Template", "HP-2")
+    target = _add(proj, app)
+    first = proj.additional_addresses(target)[0]
+    assert _replace(proj, target, template) == (0, [S.CONFIGURE_ADDITIONAL_ADDRESSES])
+    (new,) = (d.node_id for d in proj.devices if d.node_id != template)
+    assert proj.additional_addresses(new) == [first]
+
+
+def test_a_replacement_on_no_line_has_no_additional_addresses(
+    proj: ProjectService, app: Application
+) -> None:
+    template = _add(proj, app)
+    target = _add(proj, app, "Old")
+    proj.set_additional_address_name(target, 1, "Visualisation")
+    proj.unlink_device(target)
+    assert _replace(proj, target, template) == (0, [S.CONFIGURE_ADDITIONAL_ADDRESSES])
+
+
+def test_a_replacement_of_a_parked_device_keeps_its_additional_addresses(
+    proj: ProjectService, app: Application
+) -> None:
+    template = _add(proj, app)
+    target = _add(proj, app, "Old")
+    proj.set_additional_address(target, 1, "200")
+    proj.park_device(target)
+    before = proj.additional_addresses(target)
+    assert before[0].address is not None
+    assert _replace(proj, target, template) == (0, [])
+    (new,) = (d.node_id for d in proj.devices if d.node_id != template)
+    assert proj.additional_addresses(new) == before
+
+
+def test_a_replacement_on_a_full_line_keeps_the_addresses_there_are(
+    proj: ProjectService,
+) -> None:
+    # The line has no address for the last one, which the device did not have either.
+    template = _add(proj, _app(4), "Template")
+    proj.unlink_device(template)
+    target = _add(proj, _app(4), "Old")
+    proj.set_additional_address(target, 4, None)
+    other = _add(proj, _app(0), "Other", "HP-2")
+    segment = proj.device_segments()[other]
+    assert proj._pid is not None
+    area, line = (int(part) for part in _line(proj, other).split("."))
+    while (number := proj.next_free_device_number(area, line)) is not None:
+        proj._svc.add_device(proj._pid, segment, "P-9", address=number)
+    before = proj.additional_addresses(target)
+    assert [entry.address is None for entry in before] == [False] * 3 + [True]
+    assert _replace(proj, target, template) == (0, [])
+    new = max(d.node_id for d in proj.devices)
+    assert proj.additional_addresses(new) == before

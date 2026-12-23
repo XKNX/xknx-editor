@@ -129,13 +129,18 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         count: int = 1,
         include_parameters: bool = True,
         include_links: bool = False,
+        include_object_settings: bool = True,
     ) -> dict[str, Any]:
         """Add ``count`` copies (1-100) of a device, with the same product and application.
         Identify the device by ``node_id`` OR ``device_address`` (an individual address like
         "1.0.30"); pass exactly one. ``include_parameters`` carries the parameter values over,
-        ``include_links`` the group address links. The copies go on the first TP line, or beside
-        the device when its hardware may not go there (e.g. an RF device), with the next free
-        individual addresses. Undoable with project_undo. Returns {node_ids} of the copies."""
+        ``include_links`` the group address links, ``include_object_settings`` the flags,
+        priorities, datapoint types and texts set on the group objects. A copy has the device's
+        description, comment, installation hints and completion status, and its name with
+        " (copy)"; it is in no building part and no trade (project_paste_special copies into
+        one). The copies go on the first TP line, or beside the device when its hardware may not
+        go there (e.g. an RF device), with the next free individual addresses. Undoable with
+        project_undo (one step). Returns {node_ids} of the copies."""
         require_project(ctx)
         if not 1 <= count <= _MAX_COPIES:
             raise ToolError(f"count must be 1 to {_MAX_COPIES}")
@@ -148,6 +153,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                     count,
                     include_params=include_parameters,
                     include_links=include_links,
+                    include_objects=include_object_settings,
                 )
             except MediumError as error:
                 raise ToolError(str(error)) from error
@@ -167,14 +173,21 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         target_device_addresses: list[str] | None = None,
         include_parameters: bool = True,
         include_links: bool = True,
+        include_object_settings: bool = True,
     ) -> dict[str, Any]:
         """Copy a device's configuration onto other devices with the same application: its
-        parameter values (``include_parameters``) and group address links (``include_links``),
+        parameter values (``include_parameters``), group address links (``include_links``) and the
+        flags, priorities, datapoint types and texts set on its group objects
+        (``include_object_settings``; a flag, priority or datapoint type the source leaves to the
+        application is reset on the target unless a plug-in configures the device, a text of the
+        target stays when the source has none),
         like Copy and Paste Configuration in the device tree. Identify the source by
         ``source_node_id`` OR ``source_device_address`` (an individual address like "1.0.30"),
         the targets by ``target_node_ids`` and/or ``target_device_addresses``. Each target is one
         undo step. Returns {items, count}; each item has {node_id, ok, parameters_changed,
-        links_mapped}, ok false for a target with another application."""
+        links_mapped, settings_refused}, ok false for a target with another application;
+        settings_refused names the group objects that do not take all their settings (e.g.
+        because a plug-in decides on them)."""
         require_project(ctx)
         if not target_node_ids and not target_device_addresses:
             raise ToolError("pass at least one target node id or device address")
@@ -199,11 +212,14 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             ]
             results: list[dict[str, Any]] = []
             for target in targets:
+                refused: list[str] = []
                 ok, params, links = project.paste_device_config(
                     target,
                     clip,
                     include_params=include_parameters,
                     include_links=include_links,
+                    include_objects=include_object_settings,
+                    refused=refused,
                 )
                 results.append(
                     {
@@ -211,6 +227,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                         "ok": ok,
                         "parameters_changed": params,
                         "links_mapped": links,
+                        "settings_refused": refused,
                     }
                 )
             return results

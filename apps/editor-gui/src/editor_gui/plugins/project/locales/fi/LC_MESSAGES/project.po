@@ -256,8 +256,29 @@ msgstr "Laitetta ei voi vaihtaa itseensä. Valitse toinen laite."
 msgid "Nothing was changed: {reason}"
 msgstr "Mitään ei muutettu: {reason}"
 
-msgid "Swap a device for another model (a template device already in the project), keeping its group-address links. Group objects are matched by number and size; unmatched ones are reported. Parameters are not carried over."
-msgstr "Vaihda laite toiseen malliin (projektissa jo olevaan mallilaitteeseen) säilyttäen sen ryhmäosoitelinkit. Ryhmäobjektit yhdistetään numeron ja koon mukaan; yhdistämättä jääneet raportoidaan. Parametreja ei siirretä."
+msgid "Swap a device for a copy of another one in the project (the template). It takes over the room, trade, texts, status and addresses, and the links and settings of the group objects with the same number and size. Its parameters are those of the template. What it cannot take over is listed afterwards."
+msgstr "Vaihda laite projektin toisen laitteen (mallin) kopioon. Se saa huoneen, toimialan, tekstit, tilan ja osoitteet sekä samannumeroisten ja samankokoisten ryhmäobjektien linkit ja asetukset. Parametrit ovat mallin. Se, mitä ei voida siirtää, luetellaan lopuksi."
+
+msgid "Not taken over:"
+msgstr "Ei siirretty:"
+
+msgid "{object}: no matching group object"
+msgstr "{object}: ei vastaavaa ryhmäobjektia"
+
+msgid "{object}: some of its settings"
+msgstr "{object}: osa asetuksista"
+
+msgid "Channel names"
+msgstr "Kanavien nimet"
+
+msgid "Settings of the tunnels"
+msgstr "Tunnelien asetukset"
+
+msgid "Secure point-to-point links"
+msgstr "Suojatut pisteestä pisteeseen -linkit"
+
+msgid "Group object settings"
+msgstr "Ryhmäobjektien asetukset"
 
 msgid "Device to Replace"
 msgstr "Vaihdettava laite"
@@ -2765,8 +2786,8 @@ msgstr "Ryhmässä on liian vähän vapaita ryhmäosoitteita kopioille."
 msgid "This was copied in another project, or before this project was opened again. Copy it in this project to paste it."
 msgstr "Tämä kopioitiin toisessa projektissa tai ennen kuin tämä projekti avattiin uudelleen. Kopioi se tässä projektissa, jos haluat liittää sen."
 
-msgid "The configuration was copied in another project, or before this project was opened again: only its parameters can be pasted."
-msgstr "Konfiguraatio kopioitiin toisessa projektissa tai ennen kuin tämä projekti avattiin uudelleen: vain sen parametrit voidaan liittää."
+msgid "The configuration was copied in another project, or before this project was opened again: its group address links cannot be pasted."
+msgstr "Konfiguraatio kopioitiin toisessa projektissa tai ennen kuin tämä projekti avattiin uudelleen: sen ryhmäosoitelinkkejä ei voida liittää."
 
 msgid "The maximum number of group ranges has been reached."
 msgstr "Ryhmäalueiden enimmäismäärä on saavutettu."

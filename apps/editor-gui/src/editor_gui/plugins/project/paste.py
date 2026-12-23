@@ -11,7 +11,8 @@ what the options say (see :class:`_Links`).
 
 from __future__ import annotations
 
-from collections.abc import Callable, Iterable, Sequence
+import functools
+from collections.abc import Callable, Collection, Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any, Literal
 
@@ -20,6 +21,7 @@ from editor_gui.plugins.project.medium_text import medium_error_text
 from editor_gui.plugins.project.strings import S
 from xknxeditor.proj import ProjectService as CoreService
 from xknxeditor.proj.core.addressing import GroupAddressStyle, format_ga
+from xknxeditor.proj.core.identity import qualified_com_object_ref
 from xknxeditor.proj.core.medium import MAX_LINES, MediumError
 from xknxeditor.proj.core.paste import (
     AddressPool,
@@ -44,6 +46,7 @@ from xknxeditor.proj.models import (
     Segment,
     Space,
     Trade,
+    installation_hints,
 )
 
 if TYPE_CHECKING:
@@ -217,6 +220,11 @@ class Paster:
         self._installation = installation
         self._style = style
         self._copy_device = copy_device
+
+    @functools.cached_property
+    def _early_flags(self) -> dict[int, set[str]]:
+        """Read once per paste: it goes through the history."""
+        return self._core.com_object_flags_set(self._pid)
 
     # -- reading --------------------------------------------------------------------------------
 
@@ -759,22 +767,14 @@ class Paster:
         if new_id is None:
             return None
         copy = self.row(Device, new_id)
-        values = _values(source, _DEVICE_FIELDS)
-        attributes = {
-            key: value
-            for key, value in (source.extra_attributes or {}).items()
-            if key in _DEVICE_ATTRIBUTES
-        }
-        if attributes:
-            values["extra_attributes"] = {**(copy.extra_attributes or {}), **attributes}
-        rows: list[list[Any]] = [["device", new_id, values]]
-        pairs = _pair_objects(source, copy)
-        rows += [
-            ["com_object", target.id, _values(origin, _COM_OBJECT_FIELDS)]
-            for origin, target in pairs
-        ]
-        self._core.set_fields(self._pid, rows)
-        for origin, target in pairs:
+        self._core.set_fields(
+            self._pid,
+            [
+                device_row(copy, device_texts(source), device_attributes(source)),
+                *object_setting_rows(source, copy, self._early_flags),
+            ],
+        )
+        for origin, target in pair_objects(source, copy):
             for link in sorted(origin.links, key=lambda link: not link.is_sending):
                 ga_id = links.target(link.group_address_id)
                 if ga_id is None:
@@ -1395,18 +1395,72 @@ def _trade_links(trade: Trade) -> list[Any]:
     ]
 
 
-def _pair_objects(source: Device, copy: Device) -> list[tuple[ComObject, ComObject]]:
+def device_texts(source: Device) -> dict[str, Any]:
+    """The texts and the status of ``source`` a copy takes over, by stored field."""
+    values = _values(source, _DEVICE_FIELDS)
+    # Also from a project saved before they had their own column.
+    values["installation_hints"] = installation_hints(source)
+    return values
+
+
+def device_attributes(source: Device) -> dict[str, str]:
+    """The attributes of ``source`` a copy takes over."""
+    return {
+        key: value
+        for key, value in (source.extra_attributes or {}).items()
+        if key in _DEVICE_ATTRIBUTES
+    }
+
+
+def device_row(
+    device: Device, texts: dict[str, Any], attributes: dict[str, str]
+) -> list[Any]:
+    """The ``SetFields`` row that gives ``device`` these :func:`device_texts` and, in place of
+    its own, these :func:`device_attributes` of another one."""
+    own = device.extra_attributes or {}
+    kept = {key: value for key, value in own.items() if key not in _DEVICE_ATTRIBUTES}
+    merged = {**kept, **attributes}
+    values = dict(texts)
+    if merged != own:
+        values["extra_attributes"] = merged or None
+    return ["device", device.id, values]
+
+
+def object_setting_rows(
+    source: Device, copy: Device, early_flags: Mapping[int, Collection[str]]
+) -> list[list[Any]]:
+    """The ``SetFields`` rows that give the group objects of ``copy``, a device of the same
+    application, the settings of those of ``source``. ``early_flags`` are the flags the history
+    says were set (``com_object_flags_set``): the copy, which has no such history, stores that."""
+    rows: list[list[Any]] = []
+    for origin, target in pair_objects(source, copy):
+        values = _values(origin, _COM_OBJECT_FIELDS)
+        for flag in early_flags.get(origin.id, ()):
+            if values[f"{flag}_override"] is None:
+                values[f"{flag}_override"] = values[flag]
+        rows.append(["com_object", target.id, values])
+    return rows
+
+
+def _object_key(co: ComObject) -> str:
+    """Names the group object within its application. An imported object of a module has the
+    id of its module instance beside a ``ref_id`` without it, one made here has it in there."""
+    application = "_".join(co.ref_id.split("_")[:2])
+    return qualified_com_object_ref(co.ref_id, co.instance_ref_id or "", application)
+
+
+def pair_objects(source: Device, copy: Device) -> list[tuple[ComObject, ComObject]]:
     """The group objects of ``copy`` with the ones of ``source`` they copy: the same object
     (application ref and instance), else the next one of the same application ref."""
-    exact: dict[tuple[str, str], ComObject] = {}
+    exact: dict[str, ComObject] = {}
     by_ref: dict[str, list[ComObject]] = {}
     for co in sorted(copy.com_objects, key=lambda co: co.id):
-        exact.setdefault((co.ref_id, co.instance_ref_id), co)
+        exact.setdefault(_object_key(co), co)
         by_ref.setdefault(co.ref_id, []).append(co)
     taken: set[int] = set()
     pairs: list[tuple[ComObject, ComObject]] = []
     for co in sorted(source.com_objects, key=lambda co: co.id):
-        match = exact.get((co.ref_id, co.instance_ref_id))
+        match = exact.get(_object_key(co))
         if match is None or match.id in taken:
             match = next(
                 (c for c in by_ref.get(co.ref_id, []) if c.id not in taken), None
