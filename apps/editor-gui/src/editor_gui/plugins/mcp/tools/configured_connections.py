@@ -121,7 +121,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         connection that is the open project's connection stays its connection (the project's
         Bus Connection takes the change, one undo step). Returns the list as
         connection_list_configured does."""
-        from editor_gui.plugins.connection.configured import host_valid
+        from editor_gui.plugins.connection.configured import host_error
 
         def update() -> dict[str, Any]:
             position = _find(index, name)
@@ -131,10 +131,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             if new_name is not None:
                 changes["name"] = new_name
             if host is not None:
-                if not host_valid(host):
-                    from editor_gui.plugins.connection.strings import S
-
-                    raise ToolError(S.CONFIGURED_HOST_INVALID)
+                error = host_error(host)
+                if error is not None:
+                    raise ToolError(error)
                 changes["host"] = host.strip()
             if port is not None:
                 if not 0 < port < 65536:

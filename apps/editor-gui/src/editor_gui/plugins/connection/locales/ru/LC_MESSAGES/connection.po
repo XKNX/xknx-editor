@@ -562,6 +562,12 @@ msgstr "Использовать режим NAT"
 msgid "No configured connections yet."
 msgstr "Настроенных соединений пока нет."
 
+msgid "This is a multicast address. No interface can have it."
+msgstr "Это multicast-адрес. Ни один интерфейс не может его иметь."
+
+msgid "The project is no longer open. The connection was not set as its connection."
+msgstr "Проект больше не открыт. Подключение не было задано как его подключение."
+
 msgid "The address is neither an IP address nor a valid host name."
 msgstr "Адрес не является ни IP-адресом, ни допустимым именем хоста."
 
