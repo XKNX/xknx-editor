@@ -9,6 +9,7 @@ if TYPE_CHECKING:
         Generator,
         Iterable,
         Mapping,
+        Sequence,
     )
     from typing import Any
 
@@ -22,7 +23,11 @@ if TYPE_CHECKING:
         Device,
         UnloadedDevice,
     )
-    from editor_gui.plugin_providers import NativeConfiguration, PluginProvider
+    from editor_gui.plugin_providers import (
+        NativeConfiguration,
+        NativeObject,
+        PluginProvider,
+    )
     from editor_gui.plugins.base import Logger
     from editor_gui.plugins.catalog.service import CatalogService
     from editor_gui.plugins.project.project_diff import (
@@ -288,6 +293,14 @@ class Declared:
         ) -> tuple[set[str] | None, list[tuple[str, str]], list[str]]: ...
         def _device_history_name(self, node_id: int) -> str: ...
         def object_settings(self, device: Device) -> list[ObjectSettings]: ...
+        def apply_object_settings(
+            self, node_id: int, settings: Sequence[ObjectSettings], *, reset: bool
+        ) -> list[ObjectSettings]: ...
+        @staticmethod
+        def is_carel(device: Device | None) -> bool: ...
+        def carel_object_roles(
+            self, device: Device
+        ) -> dict[str, tuple[NativeObject, tuple[str, ...]]]: ...
         def _set_plugin_object(
             self, node_id: int, reference: str, wanted: ObjectSettings
         ) -> list[str]: ...

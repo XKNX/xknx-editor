@@ -1141,7 +1141,8 @@ class DeviceConfigClipboard:
     ids of the project copied from: they are only linked in its ``session``
     (:attr:`ProjectService.download_generation`). ``objects`` are the flags of the group
     objects, matched like the links: their texts, priority and datapoint type are the target's
-    own."""
+    own. Of a Carel gateway ``params`` are all of the configuration, and ``carel_types`` the
+    datapoint types of its objects, which belong to its datapoints."""
 
     app_id: str
     source_label: str
@@ -1151,6 +1152,7 @@ class DeviceConfigClipboard:
     addin_data: tuple[tuple[str, str, bytes, str], ...] = ()
     objects: tuple[ObjectSettings, ...] = ()
     plugin_data: PluginData = field(default_factory=PluginData)
+    carel_types: tuple[ObjectSettings, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -4685,7 +4687,8 @@ class ProjectService(
         is told what they do not get; without ``link_plugin_groups`` the caller links the copy and
         calls :meth:`copy_plugin_groups` itself) are carried over when ``include_params`` (default), the
         settings of the group
-        objects (flags, priority, datapoint type, texts) when ``include_objects`` (default), and
+        objects (flags, priority, datapoint type, texts) when ``include_objects`` (default; the
+        flags and datapoint types of a Carel gateway come with its parameters), and
         group-address links when ``include_links``. They go to
         the segment ``segment_id`` (see :meth:`_segment_or_main`), else where
         :meth:`_segment_for_copy` says, with the device number ``address``, else the next free
@@ -4716,6 +4719,7 @@ class ProjectService(
         early_flags = (
             self._svc.com_object_flags_set(self._pid) if include_objects else {}
         )
+        carel_objects = self.carel_object_settings(source) if source is not None else ()
         plugin_data = self.plugin_data(node_id) if include_params else PluginData()
         secure = self._svc.secure_commissioning(self._pid, node_id)
         label = row.name or row.product_name or app.name or ""
@@ -4764,6 +4768,8 @@ class ProjectService(
             self._bump()
             if include_objects and not include_params:
                 self.apply_object_settings(new_id, settings, reset=False)
+            if include_params and not include_objects:
+                self.apply_carel_objects(new_id, carel_objects)
             new_dev = self.find_device_by_node_id(new_id) if source_links else None
             if new_dev is not None:
                 self._apply_links(new_dev, source_links, replace_matching=False)
@@ -4851,11 +4857,13 @@ class ProjectService(
         if not app_id:
             return None
         row = next((r for r in self._svc.devices(self._pid) if r.id == node_id), None)
-        params = [(p.ref_id, p.value) for p in row.parameters] if row else []
+        params = {p.ref_id: p.value for p in row.parameters} if row else {}
+        if self.is_carel(device):
+            params |= self.carel_values(device)
         return DeviceConfigClipboard(
             app_id=app_id,
             source_label=device.name or getattr(device.app, "name", "") or "",
-            params=params,
+            params=list(params.items()),
             links=self._capture_links(device),
             session=self.download_generation,
             addin_data=tuple(
@@ -4865,6 +4873,9 @@ class ProjectService(
             else (),
             objects=tuple(s.flags_only() for s in self.object_settings(device)),
             plugin_data=self.plugin_data(node_id),
+            carel_types=tuple(
+                replace(s, flags={}) for s in self.carel_object_settings(device)
+            ),
         )
 
     def paste_device_config(
@@ -4897,6 +4908,8 @@ class ProjectService(
         pid = self._pid
         kept: list[ObjectSettings] = []
         own = self.own_object_settings(device) if include_params else None
+        carel = include_params and self.is_carel(device)
+        carel_objects = self.object_settings(device) if carel else []
 
         def paste() -> tuple[bool, int, int]:
             # All or nothing when a device being programmed can end it in the middle.
@@ -4906,6 +4919,9 @@ class ProjectService(
                 params_changed = (
                     self._apply_params(node_id, clip.params) if include_params else 0
                 )
+                if carel:
+                    self.keep_resized_objects(node_id, carel_objects)
+                    self.apply_carel_objects(node_id, clip.carel_types)
                 plugin_copied = include_params and self.copy_plugin_data(
                     node_id, clip.plugin_data, on_lost, links=include_links
                 )
@@ -5062,7 +5078,9 @@ class ProjectService(
 
     def _apply_params(self, node_id: int, params: list[tuple[str, str]]) -> int:
         """Transfer (ref_id, value) overrides to a single device: calculations run, validations do
-        not, and values the device rejects are skipped. Returns the number of values changed."""
+        not, and values the device rejects are skipped. A Carel gateway, which shows the
+        parameters of at most one datapoint, gets them as they are. Returns the number of values
+        changed."""
         device = self.find_device_by_node_id(node_id)
         if device is None:
             return 0
@@ -5071,7 +5089,12 @@ class ProjectService(
             for ref, value in params
             if device.get_param_value(ref) != value
         ]
-        changes = self.edit_params(device, edits, mode="transfer", skip_invalid=True)
+        changes = self.edit_params(
+            device,
+            edits,
+            mode="raw" if self.is_carel(device) else "transfer",
+            skip_invalid=True,
+        )
         return sum(1 for ref, _ in edits if ref in changes)
 
     def set_device_individual_address(
