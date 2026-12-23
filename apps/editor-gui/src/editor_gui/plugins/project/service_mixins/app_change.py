@@ -89,7 +89,9 @@ class AppChangeMixin(Declared):
 
     def _local_update_target(self, device: Device) -> "ProgramSummary | None":
         assert device.app is not None
-        current = device.app.program
+        # Not from the program: asked for every device of a project, whose programs may not fit in
+        # memory together and would then be loaded again for each.
+        current = device.app.facts
         candidates = [
             program
             for program in self.application_change_targets(device)

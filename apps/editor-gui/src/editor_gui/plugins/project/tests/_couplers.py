@@ -33,6 +33,9 @@ class Product(NamedTuple):
     capabilities: str = ""
     hardware: str = 'IsCoupler="true"'
     own_procedure: bool = False
+    # The kinds of its bus interfaces ("Routing", "Tunneling"); with any, its application supports
+    # KNX Secure.
+    secure: tuple[str, ...] = ()
 
 
 PRODUCTS = {
@@ -46,6 +49,20 @@ PRODUCTS = {
     # Only an interface: the same mask, but no coupler.
     "ip interface": Product("MV-091A", hardware='IsIPEnabled="true"'),
     "sensor": Product("MV-0705", hardware=""),
+    "secure ip router": Product(
+        "MV-091A",
+        hardware='IsCoupler="true" IsIPEnabled="true"',
+        secure=("Routing", "Tunneling"),
+    ),
+    # Its tunnels can be secured, its routing cannot.
+    "secure tunnel router": Product(
+        "MV-091A",
+        hardware='IsCoupler="true" IsIPEnabled="true"',
+        secure=("Tunneling",),
+    ),
+    "secure ip interface": Product(
+        "MV-091A", hardware='IsIPEnabled="true"', secure=("Tunneling",)
+    ),
 }
 
 
@@ -59,13 +76,21 @@ def _xml(body: str) -> str:
 
 def _application(number: int, name: str, product: Product) -> str:
     style = "ProductProcedure" if product.own_procedure else "DefaultProcedure"
+    app = f"{_MID}_A-{number:04X}-10-0000"
+    interfaces = "".join(
+        f'<BusInterface Id="{app}_BI-{n}" AddressIndex="{n}" AccessType="{access}"'
+        f' Text="{access}" />'
+        for n, access in enumerate(product.secure)
+    )
     return _xml(
         f'<ApplicationPrograms><ApplicationProgram Id="{_MID}_A-{number:04X}-10-0000"'
         f' ApplicationNumber="{number}" ApplicationVersion="16"'
         f' ProgramType="ApplicationProgram" MaskVersion="{product.mask}" Name="{name}"'
         f' LoadProcedureStyle="{style}" PeiType="0" DefaultLanguage="en-US"'
-        ' DynamicTableManagement="false" Linkable="false" MinEtsVersion="5.0">'
+        ' DynamicTableManagement="false" Linkable="false" MinEtsVersion="5.0"'
+        f"{' IsSecureEnabled="true"' if product.secure else ''}>"
         "<Static><Code />"
+        f"{f'<BusInterfaces>{interfaces}</BusInterfaces>' if interfaces else ''}"
         f"{_LOAD_NOTHING if product.own_procedure else ''}"
         "</Static></ApplicationProgram></ApplicationPrograms>"
     )

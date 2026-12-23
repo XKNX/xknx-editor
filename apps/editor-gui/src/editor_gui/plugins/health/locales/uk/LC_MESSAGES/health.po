@@ -64,6 +64,12 @@ msgstr "{device}: {address} є широкомовною адресою своє�
 msgid "{device}: default gateway {gateway} is outside the subnet of {address} (subnet mask {mask})"
 msgstr "{device}: шлюз за замовчуванням {gateway} розташований поза підмережею адреси {address} (маска підмережі {mask})"
 
+msgid "{device}: cut off from the routers that use secured routing on the IP backbone; activate its secure commissioning, or turn off the security of the backbone"
+msgstr "{device}: відрізаний від роутерів, які використовують захищену маршрутизацію в IP-магістралі; увімкніть для нього захищене налагодження або вимкніть захист магістралі"
+
+msgid "{device}: cut off from the routers that use secured routing on the IP backbone, which it does not support; replace it, or turn off the security of the backbone"
+msgstr "{device}: відрізаний від роутерів, які використовують захищену маршрутизацію в IP-магістралі, і не підтримує її; замініть його або вимкніть захист магістралі"
+
 msgid "{device}: group object {object} ({size}) does not fit {address} {name} ({type}, {type_size})"
 msgstr "{device}: груповий об'єкт {object} ({size}) не підходить до {address} {name} ({type}, {type_size})"
 
@@ -135,6 +141,9 @@ msgstr "Недійсна маска підмережі"
 
 msgid "Default Gateway Outside the Subnet"
 msgstr "Шлюз за замовчуванням поза підмережею"
+
+msgid "Router Without Secured Routing"
+msgstr "Роутер без захищеної маршрутизації"
 
 msgid "Group Object Size Mismatch"
 msgstr "Невідповідність розміру групового об'єкта"

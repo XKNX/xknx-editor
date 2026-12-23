@@ -64,6 +64,12 @@ msgstr "{device}: {address} er útvarpsvistfang eigin undirnets (netmaski {mask}
 msgid "{device}: default gateway {gateway} is outside the subnet of {address} (subnet mask {mask})"
 msgstr "{device}: sjálfgefna gáttin {gateway} er utan undirnets {address} (netmaski {mask})"
 
+msgid "{device}: cut off from the routers that use secured routing on the IP backbone; activate its secure commissioning, or turn off the security of the backbone"
+msgstr "{device}: aftengdur beinunum sem nota örugga beiningu á IP-grunnlínunni; virkjaðu örugga gangsetningu hans eða slökktu á öryggi grunnlínunnar"
+
+msgid "{device}: cut off from the routers that use secured routing on the IP backbone, which it does not support; replace it, or turn off the security of the backbone"
+msgstr "{device}: aftengdur beinunum sem nota örugga beiningu á IP-grunnlínunni og styður hana ekki; skiptu honum út eða slökktu á öryggi grunnlínunnar"
+
 msgid "{device}: group object {object} ({size}) does not fit {address} {name} ({type}, {type_size})"
 msgstr "{device}: samskiptahluturinn {object} ({size}) passar ekki við {address} {name} ({type}, {type_size})"
 
@@ -132,6 +138,9 @@ msgstr "Ógildur netmaski"
 
 msgid "Default Gateway Outside the Subnet"
 msgstr "Sjálfgefin gátt utan undirnets"
+
+msgid "Router Without Secured Routing"
+msgstr "Beinir án öruggrar beiningar"
 
 msgid "Group Object Size Mismatch"
 msgstr "Stærð samskiptahlutar passar ekki"

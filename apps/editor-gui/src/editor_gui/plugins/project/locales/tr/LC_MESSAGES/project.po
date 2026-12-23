@@ -1192,8 +1192,11 @@ msgstr "Cihaz yok. Bir proje açın veya içe aktarın ({menu} menüsü) ya da a
 msgid "Filter group addresses (address, name)…"
 msgstr "Grup adreslerini filtrele (adres, ad)…"
 
-msgid "Filter rooms, devices, functions…"
-msgstr "Odaları, cihazları, fonksiyonları filtrele…"
+msgid "Filter group addresses by address, name or description…"
+msgstr "Grup adreslerini adrese, ada veya tanıma göre filtrele…"
+
+msgid "Filter rooms, devices, functions, descriptions…"
+msgstr "Odaları, cihazları, fonksiyonları, tanımları filtrele…"
 
 msgid "Unassigned ({count})"
 msgstr "Atanmamış ({count})"

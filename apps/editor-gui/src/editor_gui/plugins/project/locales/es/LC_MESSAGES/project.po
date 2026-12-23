@@ -1194,8 +1194,11 @@ msgstr "No hay dispositivos. Abra o importe un proyecto (menú {menu}), o haga c
 msgid "Filter group addresses (address, name)…"
 msgstr "Filtrar direcciones de grupo (dirección, nombre)…"
 
-msgid "Filter rooms, devices, functions…"
-msgstr "Filtrar estancias, dispositivos, funciones…"
+msgid "Filter group addresses by address, name or description…"
+msgstr "Filtrar direcciones de grupo por dirección, nombre o descripción…"
+
+msgid "Filter rooms, devices, functions, descriptions…"
+msgstr "Filtrar estancias, dispositivos, funciones, descripciones…"
 
 msgid "Unassigned ({count})"
 msgstr "Sin asignar ({count})"

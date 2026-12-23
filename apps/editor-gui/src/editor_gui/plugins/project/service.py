@@ -2174,14 +2174,26 @@ class ProjectService(
             self._log.info("local copy of the project", home=str(home), result=result)
         return result
 
+    def _store_open_edits(self) -> None:
+        """Before the project is closed or copied: listeners of ``storing`` store what the user is
+        still typing. A failure is logged and does not keep the project open."""
+        try:
+            self._emit("storing")
+        except Exception as e:
+            self._log.error(
+                "could not store the text being edited",
+                error=f"{type(e).__name__}: {e}",
+            )
+
     def _teardown_current(self, *, write_back: bool = True) -> None:
         """End the active project: close the engine, then (if mirroring) write the local working
         file back to the network home (see :meth:`_write_back`; not when it is replaced right
         after or could not be opened, ``write_back`` False). The single place project teardown
         happens, so every switch (open/new/import) and app exit writes the mirror back.
 
-        Listeners hear ``closing`` while the project is still open and ``closed`` (with the
-        working file, complete and no longer written to) once it is closed."""
+        Listeners hear ``storing`` first (see :meth:`_store_open_edits`), ``closing`` while the
+        project is still open and ``closed`` (with the working file, complete and no longer
+        written to) once it is closed."""
         if self._pid is None:
             return
         working, home = self._working_path, self._path
@@ -2191,6 +2203,7 @@ class ProjectService(
             working=str(working) if working else None,
             mirroring=working is not None and home is not None and working != home,
         )
+        self._store_open_edits()
         self._finish_product_data()
         self._store_calculated(refresh=False)
         self._emit("closing")
@@ -2331,6 +2344,7 @@ class ProjectService(
             return new_path
         with self._io_lock:
             # What is stored when a project closes belongs in the copy too.
+            self._store_open_edits()
             self._finish_product_data()
             self._store_calculated(refresh=False)
             working = (

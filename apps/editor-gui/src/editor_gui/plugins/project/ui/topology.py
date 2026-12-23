@@ -136,7 +136,12 @@ class _LineRows:
     line: Line
     segments: list[tuple[Segment, list[TreeDevice]]]
     main: list[TreeDevice]
-    has_devices: bool
+    # Whether the filter leaves the line in the tree.
+    shown: bool = True
+
+    @property
+    def has_devices(self) -> bool:
+        return bool(self.main) or any(devices for _, devices in self.segments)
 
 
 def _split_line(
@@ -150,6 +155,14 @@ def _split_line(
         own = by_segment.get(segment_of.get(device.node_id, -1))
         (main if own is None else own).append(device)
     return [(s, by_segment[s.id]) for s in line.segments], main
+
+
+def _found(element: Area | Line | Segment, flt: str) -> bool:
+    """Whether the filter is in the element's own name or description, in upper or lower case."""
+    return (
+        flt in (element.name or "").lower()
+        or flt in (element.description or "").lower()
+    )
 
 
 def _segment_room(line: Line) -> int:
@@ -346,7 +359,7 @@ class TopologyPanel:
         )
 
         self._filter_text = filter_box(
-            "##device_filter", S.DEVICE_FILTER_HINT, self._filter_text
+            "##device_filter", S.TOPOLOGY_FILTER_HINT, self._filter_text
         )
         flt = self._filter_text.strip().lower()
         begin_tree_area("##topology_tree")
@@ -359,20 +372,18 @@ class TopologyPanel:
             rows[area.id] = []
             for line in lines:
                 found = device_tree.get(area.number, {}).get(line.number, [])
+                row = _LineRows(line, *_split_line(line, found, segment_of))
                 if flt:
-                    found = [
-                        device for device in found if self._device_matches(device, flt)
-                    ]
-                segments, main = _split_line(line, found, segment_of)
-                rows[area.id].append(_LineRows(line, segments, main, bool(found)))
-                for _, segment_devices in segments:
+                    row = self._filter_line(area, row, flt)
+                rows[area.id].append(row)
+                for _, segment_devices in row.segments:
                     ordered_ids.extend(
                         device.node_id
                         for device in segment_devices
                         if isinstance(device, Device)
                     )
                 ordered_ids.extend(
-                    device.node_id for device in main if isinstance(device, Device)
+                    device.node_id for device in row.main if isinstance(device, Device)
                 )
         if flt:
             unassigned = [
@@ -451,8 +462,8 @@ class TopologyPanel:
 
         for area in areas:
             lines = rows[area.id]
-            if flt and not any(row.has_devices for row in lines):
-                continue  # while filtering, hide areas with no matching device
+            if flt and not _found(area, flt) and not any(row.shown for row in lines):
+                continue  # while filtering, hide areas with no match in them
             main = next((row.line for row in lines if row.line.number == 0), None)
             kind = "backbone" if area.number == 0 else "area"
             # A click selects the area, the arrow and a double click open it.
@@ -463,7 +474,8 @@ class TopologyPanel:
                 | imgui.TreeNodeFlags_.open_on_double_click
             )
             if not any(
-                row.line.number != 0 or row.has_devices or row.segments for row in lines
+                row.shown and (row.line.number != 0 or row.has_devices or row.segments)
+                for row in lines
             ):
                 area_flags |= imgui.TreeNodeFlags_.leaf
             if target == (kind, area.id):
@@ -494,7 +506,7 @@ class TopologyPanel:
                         self._render_line_content(
                             area, row, _leaf, ordered_ids, area_name
                         )
-                    elif row.has_devices or not flt:
+                    elif row.shown:
                         self._render_line(area, row, _leaf, ordered_ids, area_name)
                 imgui.tree_pop()
 
@@ -563,8 +575,6 @@ class TopologyPanel:
     ) -> None:
         """A line's sub-segments, then the devices of its main segment."""
         for segment, segment_devices in row.segments:
-            if self._filter_text.strip() and not segment_devices:
-                continue  # hide segments with no match while filtering
             self._render_segment(
                 area, row.line, segment, segment_devices, leaf, ordered_ids, path
             )
@@ -977,13 +987,35 @@ class TopologyPanel:
         """Human label for dialogs: name, else product/app name, prefixed with the address."""
         return device_label(device)
 
+    def _filter_line(self, area: Area, row: _LineRows, flt: str) -> _LineRows:
+        """What the filter leaves of a line: the matching devices and the segments with one. An
+        element found by its own name or description shows all devices directly in it; those of an
+        area's main line are directly in the area."""
+
+        def matching(devices: list[TreeDevice]) -> list[TreeDevice]:
+            return [device for device in devices if self._device_matches(device, flt)]
+
+        # The tree shows the area's name and description on its main line, never the line's own.
+        found = _found(area if row.line.number == 0 else row.line, flt)
+        segments: list[tuple[Segment, list[TreeDevice]]] = []
+        for segment, devices in row.segments:
+            found_segment = _found(segment, flt)
+            kept = devices if found_segment else matching(devices)
+            if found_segment or kept:
+                segments.append((segment, kept))
+        main = row.main if found else matching(row.main)
+        return _LineRows(row.line, segments, main, bool(found or segments or main))
+
     def _device_matches(self, device: TreeDevice, flt: str) -> bool:
-        """Case-insensitive match of a device against the filter (name, product, address, app)."""
+        """Case-insensitive match of a device against the filter (name, product, address,
+        description, app)."""
         if flt in (device.name or "").lower():
             return True
         if flt in (device.product_name or "").lower():
             return True
         if flt in (device.individual_address or "").lower():
+            return True
+        if flt in (device.description or "").lower():
             return True
         if isinstance(device, UnloadedDevice):
             return False

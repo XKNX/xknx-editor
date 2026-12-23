@@ -5,15 +5,15 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from editor_gui import main
 from editor_gui.main import KnxGuiApp
 from editor_gui.plugins.recover.service import RecoverService
+from editor_gui.tests.app_patch import patch_app_global
 
 
 @pytest.fixture
 def app(monkeypatch: pytest.MonkeyPatch) -> MagicMock:
     for name in ("hello_imgui", "imgui", "render_section_menus", "set_window_title"):
-        monkeypatch.setattr(main, name, MagicMock())
+        patch_app_global(monkeypatch, name, MagicMock())
     app = MagicMock()
     app._gl_logged = True
     app._tick_runtime = lambda: KnxGuiApp._tick_runtime(app)

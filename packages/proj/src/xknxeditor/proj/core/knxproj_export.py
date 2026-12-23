@@ -114,6 +114,13 @@ from xknxeditor.proj.core.project_secrets import (
     ProjectCipher,
     ProjectPasswordRequired,
 )
+from xknxeditor.proj.core.schema_attributes import (
+    DEVICE,
+    INSTALLATION,
+    LOADED_IMAGE,
+    PROJECT_INFORMATION,
+    known,
+)
 from xknxeditor.proj.db import make_engine, url_for
 from xknxeditor.proj.models import (
     UNDEFINED_STATUS,
@@ -309,12 +316,6 @@ DEFAULT_SCHEMA = "20"  # project/20: read by both ETS5 and ETS6
 
 # A project id: "P-" and 4 hex digits (Project Scheme 4.2.3).
 _PROJECT_ID = re.compile(r"P-[0-9A-Fa-f]{4}")
-
-# Captured ProjectInformation attributes that only some target schemas define, by the schemas.
-_SCHEMA_SPECIFIC_INFO_ATTRS: dict[str, frozenset[str]] = {
-    "ProjectType": frozenset({"21", "22", "23"}),
-    "ArchivedVersion": frozenset({"21", "22", "23"}),
-}
 
 
 def _ns_for(schema: str) -> str:
@@ -1834,8 +1835,8 @@ class _Writer:
         schema = ns.rsplit("/", 1)[-1]
         self._schema = schema
         # Source schema of the project being written; set from the project in write_archive. When it
-        # differs from the written schema (a cross-schema export), captured verbatim attributes are
-        # suppressed because they may be source-schema-only. Defaults to the written schema (emit).
+        # differs from the written schema (a cross-schema export), only the captured device
+        # attributes the written schema defines are written. Defaults to the written schema (all).
         self._source_schema = schema
         self._uses_segments = schema in {"22", "23"}
         # Trade@Context only exists from project/20 onward; the v10-v14 Trade_t binding has no such
@@ -1963,19 +1964,19 @@ class _Writer:
             Guid=project_guid,
             LastModified=project.last_modified or now,
         )
-        # ProjectInformation attributes captured on import (ProjectStart/ProjectNumber/ContractNumber/
-        # ProjectEnd/ProjectId/ProjectTracingPassword/CodePage/BusAccessLegacyMode, valid in
-        # project/14 to /23; ProjectType and ArchivedVersion only from project/21 on).
+        # ProjectInformation attributes captured on import, as far as the target schema has them.
         for key, value in (project.extra_attributes or {}).items():
-            schemas = _SCHEMA_SPECIFIC_INFO_ATTRS.get(key)
             if key == "CompletionStatus":
                 continue  # written from its own column above
-            if schemas is None or self._schema in schemas:
+            if known(PROJECT_INFORMATION, key, self._schema):
                 info.set(key, value)
         # ProjectInformation child collections captured verbatim on import, re-emitted in schema
-        # order: Tags, HistoryEntries, ToDoItems, ProjectTraces, DeviceCertificates.
+        # order: Tags (from project/21 on), HistoryEntries, ToDoItems, ProjectTraces,
+        # DeviceCertificates.
         info_subtrees = project.info_subtrees or {}
         for name in ("Tags", "HistoryEntries", "ToDoItems"):
+            if name == "Tags" and int(self._schema) < 21:
+                continue
             if raw := info_subtrees.get(name):
                 self._graft(info, ET.fromstring(raw))
         # Re-emit the project log verbatim so a round-trip preserves the history. The Comment is
@@ -2173,9 +2174,11 @@ class _Writer:
             IPRoutingLatencyTolerance="2000",
         )
         # Installation attributes captured on import (multicast/TTL/latency/sync/SplitType/backbone
-        # security and keys); stored values override the defaults set above.
+        # security and keys), as far as the target schema has them; stored values override the
+        # defaults set above.
         for key, value in (installation.extra_attributes or {}).items():
-            inst.set(key, value)
+            if known(INSTALLATION, key, self._schema):
+                inst.set(key, value)
 
         topo = self._el(inst, "Topology")
         # Source line id (without project prefix) -> the id this export gives the line.
@@ -2503,13 +2506,16 @@ class _Writer:
             Puid=self._ids.puid(device, device.puid),
         )
         # DeviceInstance attributes captured verbatim on import (everything the columns above don't
-        # cover). They came from the source schema, so re-emit them only when writing that same
-        # schema; a cross-schema export (e.g. v23 -> v20) could otherwise emit a source-schema-only
-        # attribute and produce invalid XML.
-        if self._schema == self._source_schema:
-            for key, value in (device.extra_attributes or {}).items():
-                if key not in ("InstallationHints", "CompletionStatus"):
-                    di.set(key, value)
+        # cover). To the schema they came from all are written, to another one those it defines,
+        # without what the device was loaded with (see LOADED_IMAGE).
+        same_schema = self._schema == self._source_schema
+        for key, value in (device.extra_attributes or {}).items():
+            if key in ("InstallationHints", "CompletionStatus"):
+                continue  # written from their own columns above
+            if same_schema or (
+                key not in LOADED_IMAGE and known(DEVICE, key, self._schema)
+            ):
+                di.set(key, value)
         # The importer takes the objects the group object tree lists as the active ones when the
         # activity counts as calculated; a tree that misses one has it calculated again.
         tree = self._device_tree(device)
@@ -2594,7 +2600,10 @@ class _Writer:
                 # Links is omitted when unlinked. Each flag is emitted only when set (non-None): our
                 # stored flags are the effective flags, so a user override survives export/re-import;
                 # a reconcile-added object with all-None flags emits none and inherits the app default.
-                self._el(
+                # Before project/20 the links are <Connectors> instead of attributes.
+                acknowledged = exported_acknowledgements(co, ga_link_id)
+                as_attributes = int(self._schema) >= 20
+                ref_el = self._el(
                     refs,
                     "ComObjectInstanceRef",
                     RefId=ref,
@@ -2604,8 +2613,8 @@ class _Writer:
                     Description=co.description_override or None,
                     Priority=co.priority or None,
                     DatapointType=co.datapoint_type_override or None,
-                    Acknowledges=exported_acknowledgements(co, ga_link_id),
-                    Links=links or None,
+                    Acknowledges=acknowledged if as_attributes else None,
+                    Links=(links or None) if as_attributes else None,
                     ReadFlag=_enable(co.read_flag_override),
                     WriteFlag=_enable(co.write_flag_override),
                     CommunicationFlag=_enable(co.communication_flag_override),
@@ -2613,6 +2622,8 @@ class _Writer:
                     UpdateFlag=_enable(co.update_flag_override),
                     ReadOnInitFlag=_enable(co.read_on_init_flag_override),
                 )
+                if links and not as_attributes:
+                    self._build_connectors(ref_el, links, acknowledged or "")
         # <ChannelInstances> (schema order: after ComObjectInstanceRefs, before ModuleInstances).
         # Channel-instance names/overrides, captured verbatim on import and re-emitted here.
         self._build_device_subtree(di, device, "ChannelInstances")
@@ -2644,6 +2655,20 @@ class _Writer:
         # captured verbatim on import and re-emitted here.
         self._build_device_subtree(di, device, "BusInterfaces")
         self._build_device_subtree(di, device, "RfFastAckSlots")
+
+    def _build_connectors(
+        self, ref_el: ET.Element, links: str, acknowledged: str
+    ) -> None:
+        """The group addresses ``links`` of a group object as project/14 has them: the first, the
+        sending one, as ``<Send>``, the others as ``<Receive>``."""
+        connectors = self._el(ref_el, "Connectors")
+        for index, link in enumerate(links.split()):
+            self._el(
+                connectors,
+                "Receive" if index else "Send",
+                GroupAddressRefId=f"{self._pid}-0_{link}",
+                Acknowledge="true" if link in acknowledged.split() else None,
+            )
 
     def _build_ip_config(self, di: ET.Element, device: Device) -> None:
         """Re-emit the device's captured ``<IPConfig>`` attributes. Skipped when the device has none.

@@ -1040,8 +1040,11 @@ msgstr "Logboek filteren"
 msgid "Filter parameters…"
 msgstr "Parameters filteren…"
 
-msgid "Filter rooms, devices, functions…"
-msgstr "Ruimtes, apparaten, functies filteren…"
+msgid "Filter group addresses by address, name or description…"
+msgstr "Groepsadressen filteren op adres, naam of beschrijving…"
+
+msgid "Filter rooms, devices, functions, descriptions…"
+msgstr "Ruimtes, apparaten, functies, beschrijvingen filteren…"
 
 msgid "Find this device's manual (via the KNX device database, else a manufacturer search) and open it in your browser. Best effort - opens the KNX device search if no direct document is found."
 msgstr "De handleiding van dit apparaat zoeken (via de KNX-apparatendatabase, anders via een zoekopdracht bij de fabrikant) en in de browser openen. Zonder garantie - opent de KNX-apparatenzoekfunctie als er geen direct document wordt gevonden."

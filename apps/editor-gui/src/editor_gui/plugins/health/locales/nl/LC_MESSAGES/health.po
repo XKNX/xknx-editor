@@ -64,6 +64,12 @@ msgstr "{device}: {address} is het broadcastadres van het eigen subnet (subnetma
 msgid "{device}: default gateway {gateway} is outside the subnet of {address} (subnet mask {mask})"
 msgstr "{device}: standaardgateway {gateway} ligt buiten het subnet van {address} (subnetmasker {mask})"
 
+msgid "{device}: cut off from the routers that use secured routing on the IP backbone; activate its secure commissioning, or turn off the security of the backbone"
+msgstr "{device}: afgesneden van de routers die beveiligde routing op de IP-backbone gebruiken; activeer de beveiligde inbedrijfstelling ervan of schakel de beveiliging van de backbone uit"
+
+msgid "{device}: cut off from the routers that use secured routing on the IP backbone, which it does not support; replace it, or turn off the security of the backbone"
+msgstr "{device}: afgesneden van de routers die beveiligde routing op de IP-backbone gebruiken en ondersteunt dit niet; vervang het apparaat of schakel de beveiliging van de backbone uit"
+
 msgid "{device}: group object {object} ({size}) does not fit {address} {name} ({type}, {type_size})"
 msgstr "{device}: groepsobject {object} ({size}) past niet bij {address} {name} ({type}, {type_size})"
 
@@ -132,6 +138,9 @@ msgstr "Ongeldig subnetmasker"
 
 msgid "Default Gateway Outside the Subnet"
 msgstr "Standaardgateway buiten het subnet"
+
+msgid "Router Without Secured Routing"
+msgstr "Router zonder beveiligde routing"
 
 msgid "Group Object Size Mismatch"
 msgstr "Grootte van groepsobject past niet"

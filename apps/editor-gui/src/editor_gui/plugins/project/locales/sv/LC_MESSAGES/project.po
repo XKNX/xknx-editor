@@ -1192,8 +1192,11 @@ msgstr "Inga apparater. Öppna eller importera ett projekt (menyn {menu}) eller 
 msgid "Filter group addresses (address, name)…"
 msgstr "Filtrera gruppadresser (adress, namn)…"
 
-msgid "Filter rooms, devices, functions…"
-msgstr "Filtrera rum, apparater, funktioner…"
+msgid "Filter group addresses by address, name or description…"
+msgstr "Filtrera gruppadresser efter adress, namn eller beskrivning…"
+
+msgid "Filter rooms, devices, functions, descriptions…"
+msgstr "Filtrera rum, apparater, funktioner, beskrivningar…"
 
 msgid "Unassigned ({count})"
 msgstr "Ej tilldelade ({count})"

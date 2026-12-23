@@ -306,8 +306,11 @@ msgstr "Nincsenek készülékek. Nyisson meg vagy importáljon egy projektet ({m
 msgid "Filter group addresses (address, name)…"
 msgstr "Csoportcímek szűrése (cím, név)…"
 
-msgid "Filter rooms, devices, functions…"
-msgstr "Helyiségek, készülékek, funkciók szűrése…"
+msgid "Filter group addresses by address, name or description…"
+msgstr "Csoportcímek szűrése cím, név vagy leírás szerint…"
+
+msgid "Filter rooms, devices, functions, descriptions…"
+msgstr "Helyiségek, készülékek, funkciók, leírások szűrése…"
 
 msgid "Unassigned ({count})"
 msgstr "Nincs hozzárendelve ({count})"

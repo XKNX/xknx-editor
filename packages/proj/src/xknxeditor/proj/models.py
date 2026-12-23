@@ -112,10 +112,9 @@ class Project(Base):
     completion_status: Mapped[str] = mapped_column(
         String, nullable=False, default=UNDEFINED_STATUS
     )
-    # ProjectInformation attributes xknxproject does not surface (ProjectStart, ProjectNumber,
-    # ContractNumber, ProjectEnd, ProjectId, ProjectTracingPassword, CodePage, BusAccessLegacyMode,
-    # and the project/21+ ProjectType and ArchivedVersion), captured verbatim and re-emitted. ``None``
-    # when the source had none.
+    # ProjectInformation attributes xknxproject does not surface
+    # (``schema_attributes.PROJECT_INFORMATION``), captured verbatim; the export writes those its
+    # target schema defines. ``None`` when the source had none.
     extra_attributes: Mapped[dict[str, str] | None] = mapped_column(JSON)
     # ProjectInformation child collections xknxproject drops, captured verbatim (namespace-stripped
     # XML) and re-emitted: ``{"Tags": ..., "HistoryEntries": ..., "ToDoItems": ...,
@@ -206,10 +205,9 @@ class Installation(Base):
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     index: Mapped[int] = mapped_column(Integer, nullable=False, unique=True)
     name: Mapped[str] = mapped_column(Text, nullable=False, default="")
-    # Installation attributes xknxproject does not surface (InstallationId, IP-routing multicast/TTL/
-    # latency/sync, SplitType, backbone-security mode — all valid in project/20 and /23), captured
-    # verbatim as an attribute dict and re-emitted on export. Secret key material (IPRoutingBackboneKey,
-    # BCUKey) is intentionally NOT persisted. ``None`` when the source had none.
+    # Installation attributes xknxproject does not surface (``schema_attributes.INSTALLATION``),
+    # captured verbatim as an attribute dict; the export writes those its target schema defines.
+    # ``None`` when the source had none.
     extra_attributes: Mapped[dict[str, str] | None] = mapped_column(JSON)
     # The installation's ``<P2PLinks>`` subtree (point-to-point links incl. their keys/endpoint
     # security), captured verbatim (namespace-stripped XML) and re-emitted. Empty when absent.
@@ -370,9 +368,9 @@ class Device(_SourcePuid, Base):
     # on export. xknxproject does not surface it, so it is preserved as opaque provenance (the editor
     # does not edit it). ``None`` when the source device had no ``<IPConfig>``.
     ip_config: Mapped[dict[str, str] | None] = mapped_column(JSON)
-    # DeviceInstance attributes xknxproject does not surface (UniqueId, InstallationHints,
-    # IsRFRetransmitter, Context — all valid in project/20 and /23), captured verbatim as an
-    # attribute dict and re-emitted on export. ``None`` when the source device had none.
+    # DeviceInstance attributes without a column of their own (UniqueId, IsRFRetransmitter, …),
+    # captured verbatim as an attribute dict; the export writes those its target schema defines
+    # (``schema_attributes.DEVICE``). ``None`` when the source device had none.
     extra_attributes: Mapped[dict[str, str] | None] = mapped_column(JSON)
     # DeviceInstance subtrees xknxproject drops, captured verbatim (namespace-stripped XML) and
     # re-emitted: ``{"ChannelInstances": ..., "BusInterfaces": ..., "RfFastAckSlots": ...}`` (channel

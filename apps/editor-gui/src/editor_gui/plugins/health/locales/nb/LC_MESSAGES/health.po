@@ -64,6 +64,12 @@ msgstr "{device}: {address} er kringkastingsadressen til sitt eget delnett (nett
 msgid "{device}: default gateway {gateway} is outside the subnet of {address} (subnet mask {mask})"
 msgstr "{device}: standard systemport {gateway} er utenfor delnettet til {address} (nettverksmaske {mask})"
 
+msgid "{device}: cut off from the routers that use secured routing on the IP backbone; activate its secure commissioning, or turn off the security of the backbone"
+msgstr "{device}: avskåret fra ruterne som bruker sikker ruting på IP-nettstammen; aktiver sikker igangsetting for den, eller slå av sikkerheten for nettstammen"
+
+msgid "{device}: cut off from the routers that use secured routing on the IP backbone, which it does not support; replace it, or turn off the security of the backbone"
+msgstr "{device}: avskåret fra ruterne som bruker sikker ruting på IP-nettstammen, noe den ikke støtter; bytt den ut, eller slå av sikkerheten for nettstammen"
+
 msgid "{device}: group object {object} ({size}) does not fit {address} {name} ({type}, {type_size})"
 msgstr "{device}: gruppeobjekt {object} ({size}) passer ikke til {address} {name} ({type}, {type_size})"
 
@@ -132,6 +138,9 @@ msgstr "Ugyldig nettverksmaske"
 
 msgid "Default Gateway Outside the Subnet"
 msgstr "Standard systemport utenfor delnettet"
+
+msgid "Router Without Secured Routing"
+msgstr "Ruter uten sikker ruting"
 
 msgid "Group Object Size Mismatch"
 msgstr "Størrelsen på gruppeobjektet passer ikke"
