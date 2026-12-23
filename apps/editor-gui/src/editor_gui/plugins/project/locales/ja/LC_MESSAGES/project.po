@@ -1935,6 +1935,12 @@ msgstr "説明を設定"
 msgid "Set sending group address"
 msgstr "送信グループ・アドレスを設定"
 
+msgid "Set sending group address of {target} to {address}"
+msgstr "送信グループ・アドレスを設定: {target} → {address}"
+
+msgid "The device's plug-in configuration decides on which address this object sends. Change it there, in Plugin Config."
+msgstr "このオブジェクトがどのアドレスに送信するかは、デバイスのプラグイン設定で決まります。「プラグイン設定」で変更してください。"
+
 msgid "Add installation"
 msgstr "インストレーションを追加"
 
@@ -5471,3 +5477,15 @@ msgstr "デバイスがリセットを拒否しました: このリセット・�
 
 msgid "Not confirmed"
 msgstr "未確認"
+
+msgid "The other version of the project is kept as {path}."
+msgstr "プロジェクトのもう一方のバージョンは{path}として残されています。"
+
+msgid "{home} cannot be reached. The editor's local copy was opened instead."
+msgstr "{home}にアクセスできません。代わりにエディターのローカル・コピーを開きました。"
+
+msgid "The project could not be written to {home}: {error}\nYour changes are kept in the editor's local copy. To try again, open the project and close it."
+msgstr "プロジェクトを{home}に書き込めませんでした：{error}\n変更はエディターのローカル・コピーに残されています。もう一度試すには、プロジェクトを開いてから閉じてください。"
+
+msgid "{home} was changed elsewhere while the project was open, so it was not overwritten. Your changes are kept in the editor's local copy. Open the project again to choose between the two versions."
+msgstr "プロジェクトを開いている間に{home}が別の場所で変更されたため、上書きしませんでした。変更はエディターのローカル・コピーに残されています。プロジェクトを開き直して、2つのバージョンのどちらかを選択してください。"

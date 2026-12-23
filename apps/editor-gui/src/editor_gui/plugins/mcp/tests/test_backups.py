@@ -3,6 +3,7 @@ compare, restore and delete, as in File > Backups."""
 
 from __future__ import annotations
 
+import shutil
 from pathlib import Path
 from typing import Any
 
@@ -163,6 +164,30 @@ async def test_restore_brings_a_state_back(tmp_path: Path) -> None:
         assert info.name != "Changed"
         kinds = [b["kind"] for b in (await _data(client, "backup_list"))["backups"]]
         assert sorted(kinds) == ["manual", "restore"]
+
+
+async def test_restore_tells_where_a_newer_network_file_is_kept(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    mcp, ctx = _server(tmp_path)
+    copies, net = tmp_path / "copies", tmp_path / "net"
+    copies.mkdir()
+    net.mkdir()
+    project = ctx.api.project
+    monkeypatch.setattr(project, "_mirror_dir", lambda: copies)
+    monkeypatch.setattr(project, "_needs_mirror", lambda path: Path(path).parent == net)
+    changed = tmp_path / "changed.xknx"
+    project.new(changed)
+    project.create_group_address(address="2/2/2", name="theirs")
+    project.close()
+    async with Client(mcp) as client:
+        await _data(client, "backup_set_settings", folder=str(tmp_path / "backups"))
+        await _data(client, "project_new", path=str(net / "home.xknx"))
+        made = await _data(client, "backup_create")
+        shutil.copyfile(changed, net / "home.xknx")
+        restored = await _data(client, "backup_restore", path=made["path"])
+    (kept,) = [p for p in net.iterdir() if p.name != "home.xknx"]
+    assert str(kept) in restored["notices"][0]
 
 
 async def test_without_the_backups_service(tmp_path: Path) -> None:

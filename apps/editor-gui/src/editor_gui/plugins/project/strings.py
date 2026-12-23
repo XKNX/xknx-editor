@@ -56,6 +56,32 @@ class ProjectStrings:
         )
 
     @property
+    def LOCAL_COPY_KEPT(self) -> str:
+        return _("The other version of the project is kept as {path}.")
+
+    @property
+    def LOCAL_COPY_ONLY(self) -> str:
+        return _(
+            "{home} cannot be reached. The editor's local copy was opened instead."
+        )
+
+    @property
+    def LOCAL_COPY_NOT_WRITTEN(self) -> str:
+        return _(
+            "The project could not be written to {home}: {error}\n"
+            "Your changes are kept in the editor's local copy. To try again, open the project "
+            "and close it."
+        )
+
+    @property
+    def LOCAL_COPY_CONFLICT(self) -> str:
+        return _(
+            "{home} was changed elsewhere while the project was open, so it was not "
+            "overwritten. Your changes are kept in the editor's local copy. Open the project "
+            "again to choose between the two versions."
+        )
+
+    @property
     def MANUFACTURER_HELP_ARCHIVE_MISSING(self) -> str:
         return _(
             "The imported product archive is missing. Import the product again to open its help."
@@ -7133,6 +7159,13 @@ class ProjectStrings:
     def HISTORY_EV_SET_SENDING(self) -> str:
         return _("Set sending group address")
 
+    @property
+    def PLUGIN_DECIDES_SENDING(self) -> str:
+        return _(
+            "The device's plug-in configuration decides on which address this object sends."
+            " Change it there, in Plugin Config."
+        )
+
     # The history entries that name what they changed: {target} is the group object ("1.1.5 #1
     # Step"), device ("1.1.5 Dimmer"), group address ("1/2/3 Light") or other element, {address}
     # the second element of a link, {flag} a flag letter, {value} the new value.
@@ -7147,6 +7180,10 @@ class ProjectStrings:
     @property
     def HISTORY_EV_FLAG_RESET_OF(self) -> str:
         return _("Reset flag {flag} of {target}")
+
+    @property
+    def HISTORY_EV_SET_SENDING_OF(self) -> str:
+        return _("Set sending group address of {target} to {address}")
 
     @property
     def HISTORY_EV_SET_DPT_OF(self) -> str:

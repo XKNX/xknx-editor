@@ -757,6 +757,18 @@ msgstr "Dieser Speicherort liegt auf einem Netzlaufwerk:\n{home}\n\nKNX-Projektd
 msgid "Use a Local Copy"
 msgstr "Lokale Kopie verwenden"
 
+msgid "Two Versions of the Project"
+msgstr "Zwei Versionen des Projekts"
+
+msgid "{name} on the network drive and the editor's local copy of it are different, and each may have changes the other one lacks.\n\nNetwork file, last changed: {network}\nLocal copy, last changed: {local}\n\nChoose the version to go on with. The other one is kept as a separate file."
+msgstr "{name} auf dem Netzlaufwerk und die lokale Kopie des Editors sind verschieden, und jede kann Änderungen enthalten, die der anderen fehlen.\n\nDatei im Netzwerk, zuletzt geändert: {network}\nLokale Kopie, zuletzt geändert: {local}\n\nWählen Sie die Version, mit der Sie weiterarbeiten möchten. Die andere bleibt als eigene Datei erhalten."
+
+msgid "Use Local Copy"
+msgstr "Lokale Kopie verwenden"
+
+msgid "Use Network File"
+msgstr "Datei im Netzwerk verwenden"
+
 msgid "Working on a local copy; written back to {home} when you close the project."
 msgstr "Es wird mit einer lokalen Kopie gearbeitet; sie wird beim Schließen des Projekts nach {home} zurückgeschrieben."
 

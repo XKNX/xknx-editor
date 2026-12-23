@@ -1978,6 +1978,12 @@ msgstr "Beschrijving instellen"
 msgid "Set sending group address"
 msgstr "Zendend groepsadres instellen"
 
+msgid "Set sending group address of {target} to {address}"
+msgstr "Zendend groepsadres van {target} instellen op {address}"
+
+msgid "The device's plug-in configuration decides on which address this object sends. Change it there, in Plugin Config."
+msgstr "De plug-inconfiguratie van het apparaat bepaalt op welk adres dit object zendt. Wijzig het daar, onder Plug-inconfiguratie."
+
 msgid "Add installation"
 msgstr "Installatie toevoegen"
 
@@ -5564,3 +5570,15 @@ msgstr "Het apparaat heeft de reset geweigerd: het ondersteunt dit reset-type ni
 
 msgid "Not confirmed"
 msgstr "Niet bevestigd"
+
+msgid "The other version of the project is kept as {path}."
+msgstr "De andere versie van het project is bewaard als {path}."
+
+msgid "{home} cannot be reached. The editor's local copy was opened instead."
+msgstr "{home} is niet bereikbaar. In plaats daarvan is de lokale kopie van de editor geopend."
+
+msgid "The project could not be written to {home}: {error}\nYour changes are kept in the editor's local copy. To try again, open the project and close it."
+msgstr "Het project kon niet naar {home} worden geschreven: {error}\nUw wijzigingen blijven bewaard in de lokale kopie van de editor. Open het project en sluit het om het opnieuw te proberen."
+
+msgid "{home} was changed elsewhere while the project was open, so it was not overwritten. Your changes are kept in the editor's local copy. Open the project again to choose between the two versions."
+msgstr "{home} is elders gewijzigd terwijl het project geopend was en is daarom niet overschreven. Uw wijzigingen blijven bewaard in de lokale kopie van de editor. Open het project opnieuw om tussen de twee versies te kiezen."

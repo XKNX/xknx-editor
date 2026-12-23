@@ -695,6 +695,19 @@ class GiraLkExtProvider:
                 )
             )
 
+    def decides_sending(self, device: Device, com_object_ref: str) -> bool:
+        """Whether an internal group of the configuration comes before the object's group
+        addresses: the object sends on that one."""
+        if _stored(device) is None:
+            return False
+        numbers = {ref: n for (n, _type), ref in _product(device).object_refs.items()}
+        number = numbers.get(com_object_ref)
+        _blob, model = self._model(device)
+        return any(
+            obj.number == number and obj.internal_first and obj.internal_links
+            for obj in model.objects()
+        )
+
     def install_view(self, device: Device) -> None:
         """The device shows the application's own group objects: nothing to install."""
 

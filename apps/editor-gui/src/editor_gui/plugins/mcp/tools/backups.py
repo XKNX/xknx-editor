@@ -12,7 +12,12 @@ from fastmcp.exceptions import ToolError
 
 from editor_gui.plugins.backups.settings import BackupSettings, default_folder
 from editor_gui.plugins.backups.store import Backup, BackupError, list_backups
-from editor_gui.plugins.mcp.context import McpContext, make_tool, require_project
+from editor_gui.plugins.mcp.context import (
+    McpContext,
+    change_project,
+    make_tool,
+    require_project,
+)
 
 if TYPE_CHECKING:
     from fastmcp import FastMCP
@@ -148,12 +153,15 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         the project file is replaced and opened again. Its state before is saved as a backup
         first (kind "restore"), so a restore can be taken back by restoring that one; the undo
         history is the backup's. ``password``: the project's password when the backup was made,
-        when it differs from the current one. Returns {restored: true, path, created}."""
+        when it differs from the current one. Returns {restored: true, path, created, notices}
+        (``notices`` as in project_close)."""
         from xknxeditor.proj import InvalidProjectPassword, ProjectPasswordRequired
 
         backup = find(path)
         try:
-            ctx.run_locked(lambda: service().restore(backup, password), timeout=_SLOW)
+            notices = change_project(
+                ctx, lambda: service().restore(backup, password), timeout=_SLOW
+            )
         except (ProjectPasswordRequired, InvalidProjectPassword) as e:
             if password is None:
                 raise ToolError(
@@ -166,6 +174,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             "restored": True,
             "path": str(backup.path),
             "created": backup.info.created.isoformat(),
+            "notices": notices,
         }
 
     @tool("write")

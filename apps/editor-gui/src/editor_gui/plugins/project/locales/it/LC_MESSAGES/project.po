@@ -1938,6 +1938,12 @@ msgstr "Imposta descrizione"
 msgid "Set sending group address"
 msgstr "Imposta indirizzo di gruppo trasmittente"
 
+msgid "Set sending group address of {target} to {address}"
+msgstr "Imposta l'indirizzo di gruppo trasmittente di {target} su {address}"
+
+msgid "The device's plug-in configuration decides on which address this object sends. Change it there, in Plugin Config."
+msgstr "La configurazione del plugin del dispositivo stabilisce su quale indirizzo trasmette questo oggetto. Modificarlo lì, in Configurazione del plugin."
+
 msgid "Add installation"
 msgstr "Aggiungi installazione"
 
@@ -5541,3 +5547,15 @@ msgstr "Il dispositivo ha rifiutato il reset: non supporta questo tipo di reset.
 
 msgid "Not confirmed"
 msgstr "Non confermato"
+
+msgid "The other version of the project is kept as {path}."
+msgstr "L'altra versione del progetto è conservata come {path}."
+
+msgid "{home} cannot be reached. The editor's local copy was opened instead."
+msgstr "{home} non è raggiungibile. È stata aperta la copia locale dell'editor."
+
+msgid "The project could not be written to {home}: {error}\nYour changes are kept in the editor's local copy. To try again, open the project and close it."
+msgstr "Impossibile scrivere il progetto in {home}: {error}\nLe modifiche sono conservate nella copia locale dell'editor. Per riprovare, aprire il progetto e chiuderlo."
+
+msgid "{home} was changed elsewhere while the project was open, so it was not overwritten. Your changes are kept in the editor's local copy. Open the project again to choose between the two versions."
+msgstr "{home} è stato modificato altrove mentre il progetto era aperto, quindi non è stato sovrascritto. Le modifiche sono conservate nella copia locale dell'editor. Riaprire il progetto per scegliere tra le due versioni."

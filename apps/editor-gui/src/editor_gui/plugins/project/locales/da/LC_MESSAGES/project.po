@@ -1937,6 +1937,12 @@ msgstr "Angiv beskrivelse"
 msgid "Set sending group address"
 msgstr "Angiv sendende gruppeadresse"
 
+msgid "Set sending group address of {target} to {address}"
+msgstr "Angiv sendende gruppeadresse for {target} til {address}"
+
+msgid "The device's plug-in configuration decides on which address this object sends. Change it there, in Plugin Config."
+msgstr "Enhedens pluginkonfiguration bestemmer, hvilken adresse dette objekt sender på. Ændr det der, under Pluginkonfiguration."
+
 msgid "Add installation"
 msgstr "Tilføj installation"
 
@@ -5530,3 +5536,15 @@ msgstr "Enheden afviste nulstillingen: den understøtter ikke denne nulstillings
 
 msgid "Not confirmed"
 msgstr "Ikke bekræftet"
+
+msgid "The other version of the project is kept as {path}."
+msgstr "Den anden version af projektet er gemt som {path}."
+
+msgid "{home} cannot be reached. The editor's local copy was opened instead."
+msgstr "{home} kan ikke nås. Editorens lokale kopi blev åbnet i stedet."
+
+msgid "The project could not be written to {home}: {error}\nYour changes are kept in the editor's local copy. To try again, open the project and close it."
+msgstr "Projektet kunne ikke skrives til {home}: {error}\nDine ændringer er bevaret i editorens lokale kopi. Åbn projektet og luk det for at prøve igen."
+
+msgid "{home} was changed elsewhere while the project was open, so it was not overwritten. Your changes are kept in the editor's local copy. Open the project again to choose between the two versions."
+msgstr "{home} blev ændret et andet sted, mens projektet var åbent, og blev derfor ikke overskrevet. Dine ændringer er bevaret i editorens lokale kopi. Åbn projektet igen for at vælge mellem de to versioner."
