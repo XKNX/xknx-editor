@@ -378,7 +378,7 @@ def test_the_dialog_after_a_portal_error_belongs_to_the_same_project(
     switch: bool,
 ) -> None:
     patch_app_global(monkeypatch, "PortalSaveDialog", _Portal)
-    monkeypatch.setattr(main.sys, "platform", "linux")
+    patch_app_global(monkeypatch, "sys", SimpleNamespace(platform="linux"))
     app._export_knxproj()
     portal = app._export_knxproj_dialog
     assert isinstance(portal, _Portal)
@@ -398,7 +398,7 @@ def test_no_second_file_dialog_for_a_project_that_is_not_open_any_more(
     app: _ExportApp, dialog: _FileDialog, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     patch_app_global(monkeypatch, "PortalSaveDialog", _Portal)
-    monkeypatch.setattr(main.sys, "platform", "linux")
+    patch_app_global(monkeypatch, "sys", SimpleNamespace(platform="linux"))
     app._export_knxproj()
     portal = app._export_knxproj_dialog
     assert isinstance(portal, _Portal)
@@ -407,6 +407,34 @@ def test_no_second_file_dialog_for_a_project_that_is_not_open_any_more(
     app.frames()
     assert app._export_knxproj_dialog is None
     assert _refused(Path("A.knxproj"))[0] in app.told
+
+
+@pytest.mark.parametrize("switch", [True, False])
+def test_a_file_chosen_in_the_portal_is_exported_only_from_its_project(
+    app: _ExportApp,
+    target: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    switch: bool,
+) -> None:
+    target.write_bytes(b"kept")
+    monkeypatch.setattr(_Portal, "error", "")
+    monkeypatch.setattr(_Portal, "selected_filter", S.FILE_DIALOG_ETS5_FILTER)
+    patch_app_global(monkeypatch, "PortalSaveDialog", _Portal)
+    patch_app_global(monkeypatch, "sys", SimpleNamespace(platform="linux"))
+    app._export_knxproj()
+    portal = app._export_knxproj_dialog
+    assert isinstance(portal, _Portal)
+    if switch:
+        app.switch()
+    portal.answer = str(target)
+    app.frames()
+    # The portal has asked already whether to replace the file.
+    assert app.press(S.MYKNX_SIGN_SKIP) is not switch
+    assert app.exported == ([] if switch else ["A"])
+    assert (target.read_bytes() == b"kept") is switch
+    assert (_refused(target)[0] in app.told) is switch
+    if not switch:
+        assert app._export_schema == "20"
 
 
 # --- Export Complete (opened later: see test_project_switch_dialogs.py) -------------------------
