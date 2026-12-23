@@ -319,3 +319,18 @@ def test_a_value_its_type_cannot_take_raises_at_every_encode() -> None:
                 ui.indexer,
                 overrides,
             )
+
+
+def test_fields_are_read_where_they_lie_whatever_the_state() -> None:
+    application = _application(_MEMORY)
+    parameters = _parameters(application)
+    segments = _memory(_ui(application, {}), 3)
+    # Each setting as the whole decode gives it in a state that shows it.
+    shown: dict[str, str | None] = {}
+    for mode in ("0", "1", "2"):
+        shown |= _ui(application, {f"{_APP}_P-1_R-1": mode}).decode_memory_parameters(
+            segments
+        )
+    found = _ui(application, {}).decode_memory_fields(segments, parameters)
+    assert "no-such-parameter" not in found
+    assert found == {p: shown[p] for p in parameters if p != "no-such-parameter"}

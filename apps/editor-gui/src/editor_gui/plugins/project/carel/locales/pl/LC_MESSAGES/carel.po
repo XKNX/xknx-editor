@@ -1,0 +1,305 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: xknx-editor carel 1.0\n"
+"Language: pl\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "Carel"
+msgstr "Carel"
+
+msgid "General Settings"
+msgstr "Ustawienia ogólne"
+
+msgid "Datapoints Settings"
+msgstr "Ustawienia punktów danych"
+
+msgid "String Tables"
+msgstr "Tablice tekstów"
+
+msgid "Modbus Settings"
+msgstr "Ustawienia Modbus"
+
+msgid "KNX Settings"
+msgstr "Ustawienia KNX"
+
+msgid "Slave Address"
+msgstr "Adres slave"
+
+msgid "Baud"
+msgstr "Baud"
+
+msgid "Max Multiple Coils"
+msgstr "Maks. liczba cewek w zapytaniu"
+
+msgid "Max Multiple Regs"
+msgstr "Maks. liczba rejestrów w zapytaniu"
+
+msgid "Selected Crosstable"
+msgstr "Wybrana tablica krzyżowa"
+
+msgid "Transmission Delay (Seconds) After Bus Voltage Recovery"
+msgstr "Opóźnienie wysyłania (sekundy) po powrocie napięcia magistrali"
+
+msgid "Max Number of Telegrams per Second (0 = Unlimited)"
+msgstr "Maks. liczba telegramów na sekundę (0 = bez ograniczeń)"
+
+msgid "Import 2CF…"
+msgstr "Importuj 2CF…"
+
+msgid "Carel variable files (*.2cf *.2ct)"
+msgstr "Pliki zmiennych Carel (*.2cf *.2ct)"
+
+msgid "Import a variable file (.2cf) in General Settings to add datapoints."
+msgstr "Aby dodać punkty danych, zaimportuj plik zmiennych (.2cf) w sekcji Ustawienia ogólne."
+
+msgid "Obj #"
+msgstr "Ob. #"
+
+msgid "Variable"
+msgstr "Zmienna"
+
+msgid "Description"
+msgstr "Opis"
+
+msgid "Add…"
+msgstr "Dodaj…"
+
+msgid "Delete"
+msgstr "Usuń"
+
+msgid "Select a datapoint to edit it."
+msgstr "Wybierz punkt danych, aby go edytować."
+
+msgid "Modbus Datapoint"
+msgstr "Punkt danych Modbus"
+
+msgid "Name"
+msgstr "Nazwa"
+
+msgid "Type"
+msgstr "Typ"
+
+msgid "Address Read"
+msgstr "Adres odczytu"
+
+msgid "Address Write"
+msgstr "Adres zapisu"
+
+msgid "Number of Regs"
+msgstr "Liczba rejestrów"
+
+msgid "Endianness"
+msgstr "Kolejność bajtów"
+
+msgid "Value Conversion"
+msgstr "Konwersja wartości"
+
+msgid "Value"
+msgstr "Wartość"
+
+msgid "Bit Position"
+msgstr "Pozycja bitu"
+
+msgid "Number of Bits"
+msgstr "Liczba bitów"
+
+msgid "A"
+msgstr "A"
+
+msgid "B"
+msgstr "B"
+
+msgid "Rounding"
+msgstr "Zaokrąglenie"
+
+msgid "Truth Value"
+msgstr "Wartość prawdy"
+
+msgid "Invert Boolean"
+msgstr "Odwróć wartość logiczną"
+
+msgid "KNX Datapoint"
+msgstr "Punkt danych KNX"
+
+msgid "KNX Type"
+msgstr "Typ KNX"
+
+msgid "Mapping Table"
+msgstr "Tablica przypisań"
+
+msgid "Not used"
+msgstr "Nieużywane"
+
+msgid "Sending Condition"
+msgstr "Warunek wysyłania"
+
+msgid "No send"
+msgstr "Nie wysyłaj"
+
+msgid "On change"
+msgstr "Przy zmianie"
+
+msgid "On difference"
+msgstr "Przy różnicy"
+
+msgid "Sending Difference"
+msgstr "Różnica do wysłania"
+
+msgid "Cyclic Sending"
+msgstr "Wysyłanie cykliczne"
+
+msgid "Interval [s]"
+msgstr "Interwał [s]"
+
+msgid "Yes"
+msgstr "Tak"
+
+msgid "No"
+msgstr "Nie"
+
+msgid "Add Datapoint"
+msgstr "Dodaj punkt danych"
+
+msgid "Filter"
+msgstr "Filtr"
+
+msgid "OK"
+msgstr "OK"
+
+msgid "Cancel"
+msgstr "Anuluj"
+
+msgid "Every object of the gateway is used."
+msgstr "Wszystkie obiekty bramki są używane."
+
+msgid "Select Crosstable"
+msgstr "Wybór tablicy krzyżowej"
+
+msgid "The file asks where the integer variables are in the controller's address range."
+msgstr "Plik wymaga podania, gdzie w zakresie adresów sterownika znajdują się zmienne całkowite."
+
+msgid "#"
+msgstr "#"
+
+msgid "Number of Entries"
+msgstr "Liczba wpisów"
+
+msgid "Text"
+msgstr "Tekst"
+
+msgid "Warning"
+msgstr "Ostrzeżenie"
+
+msgid "Importing a new 2CF file deletes all configured datapoints. Do you want to continue?"
+msgstr "Import nowego pliku 2CF usunie wszystkie skonfigurowane punkty danych. Czy chcesz kontynuować?"
+
+msgid "Remove Group Associations"
+msgstr "Usuń powiązania grupowe"
+
+msgid "This change removes group associations. Do you really want to delete them?"
+msgstr "Ta zmiana usunie powiązania grupowe. Czy na pewno chcesz je usunąć?"
+
+msgid "The device is no Carel Modbus-KNX gateway."
+msgstr "To urządzenie nie jest bramką Carel Modbus-KNX."
+
+msgid "No variable file is imported."
+msgstr "Nie zaimportowano pliku zmiennych."
+
+msgid "The imported variable file has no variable {index}."
+msgstr "Zaimportowany plik zmiennych nie zawiera zmiennej {index}."
+
+msgid "The variable file cannot be read: {error}"
+msgstr "Nie można odczytać pliku zmiennych: {error}"
+
+msgid "Import Carel variables"
+msgstr "Importuj zmienne Carel"
+
+msgid "Add Carel datapoint"
+msgstr "Dodaj punkt danych Carel"
+
+msgid "Delete Carel datapoint"
+msgstr "Usuń punkt danych Carel"
+
+msgid "Change Carel datapoint"
+msgstr "Zmień punkt danych Carel"
+
+msgid "Change Carel settings"
+msgstr "Zmień ustawienia Carel"
+
+msgid "Change Carel string table"
+msgstr "Zmień tablicę tekstów Carel"
+
+msgid "Coil"
+msgstr "Cewka"
+
+msgid "Discrete input"
+msgstr "Wejście dyskretne"
+
+msgid "Holding register"
+msgstr "Rejestr przechowujący"
+
+msgid "Input register"
+msgstr "Rejestr wejściowy"
+
+msgid "Boolean"
+msgstr "Wartość logiczna"
+
+msgid "Integer signed"
+msgstr "Liczba całkowita ze znakiem"
+
+msgid "Integer unsigned"
+msgstr "Liczba całkowita bez znaku"
+
+msgid "Floating point"
+msgstr "Liczba zmiennoprzecinkowa"
+
+msgid "To nearest"
+msgstr "Do najbliższej"
+
+msgid "Down"
+msgstr "W dół"
+
+msgid "Up"
+msgstr "W górę"
+
+msgid "Towards zero"
+msgstr "W kierunku zera"
+
+msgid "Away from zero"
+msgstr "Od zera"
+
+msgid "Big (2,1)"
+msgstr "Big (2,1)"
+
+msgid "Little (1,2)"
+msgstr "Little (1,2)"
+
+msgid "Big (4,3,2,1)"
+msgstr "Big (4,3,2,1)"
+
+msgid "Little (1,2,3,4)"
+msgstr "Little (1,2,3,4)"
+
+msgid "Big swapped (3,4,1,2)"
+msgstr "Big, zamienione (3,4,1,2)"
+
+msgid "Little swapped (2,1,4,3)"
+msgstr "Little, zamienione (2,1,4,3)"
+
+msgid "{rate} Baud"
+msgstr "{rate} Baud"
+
+msgid "Table {number}"
+msgstr "Tablica {number}"
+
+msgid "{count} variable imported"
+msgid_plural "{count} variables imported"
+msgstr[0] "Zaimportowano {count} zmienną"
+msgstr[1] "Zaimportowano {count} zmienne"
+msgstr[2] "Zaimportowano {count} zmiennych"
+
+msgid "The group associations of the following datapoints cannot be moved, so the datapoint is not deleted."
+msgstr "Nie można przenieść powiązań grupowych następujących punktów danych, dlatego punkt danych nie zostanie usunięty."

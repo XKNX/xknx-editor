@@ -1,0 +1,305 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: xknx-editor carel 1.0\n"
+"Language: ro\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "Carel"
+msgstr "Carel"
+
+msgid "General Settings"
+msgstr "Setări generale"
+
+msgid "Datapoints Settings"
+msgstr "Setări puncte de date"
+
+msgid "String Tables"
+msgstr "Tabele de șiruri"
+
+msgid "Modbus Settings"
+msgstr "Setări Modbus"
+
+msgid "KNX Settings"
+msgstr "Setări KNX"
+
+msgid "Slave Address"
+msgstr "Adresă slave"
+
+msgid "Baud"
+msgstr "Baud"
+
+msgid "Max Multiple Coils"
+msgstr "Max. coils multiple"
+
+msgid "Max Multiple Regs"
+msgstr "Max. registre multiple"
+
+msgid "Selected Crosstable"
+msgstr "Crosstable selectat"
+
+msgid "Transmission Delay (Seconds) After Bus Voltage Recovery"
+msgstr "Întârziere transmisie (secunde) după revenirea tensiunii pe magistrală"
+
+msgid "Max Number of Telegrams per Second (0 = Unlimited)"
+msgstr "Număr max. de telegrame pe secundă (0 = nelimitat)"
+
+msgid "Import 2CF…"
+msgstr "Importare 2CF…"
+
+msgid "Carel variable files (*.2cf *.2ct)"
+msgstr "Fișiere de variabile Carel (*.2cf *.2ct)"
+
+msgid "Import a variable file (.2cf) in General Settings to add datapoints."
+msgstr "Importați un fișier de variabile (.2cf) în Setări generale pentru a adăuga puncte de date."
+
+msgid "Obj #"
+msgstr "Ob. #"
+
+msgid "Variable"
+msgstr "Variabilă"
+
+msgid "Description"
+msgstr "Descriere"
+
+msgid "Add…"
+msgstr "Adăugare…"
+
+msgid "Delete"
+msgstr "Ștergere"
+
+msgid "Select a datapoint to edit it."
+msgstr "Selectați un punct de date pentru a-l edita."
+
+msgid "Modbus Datapoint"
+msgstr "Punct de date Modbus"
+
+msgid "Name"
+msgstr "Nume"
+
+msgid "Type"
+msgstr "Tip"
+
+msgid "Address Read"
+msgstr "Adresă de citire"
+
+msgid "Address Write"
+msgstr "Adresă de scriere"
+
+msgid "Number of Regs"
+msgstr "Număr de registre"
+
+msgid "Endianness"
+msgstr "Ordinea octeților"
+
+msgid "Value Conversion"
+msgstr "Conversia valorii"
+
+msgid "Value"
+msgstr "Valoare"
+
+msgid "Bit Position"
+msgstr "Poziția bitului"
+
+msgid "Number of Bits"
+msgstr "Număr de biți"
+
+msgid "A"
+msgstr "A"
+
+msgid "B"
+msgstr "B"
+
+msgid "Rounding"
+msgstr "Rotunjire"
+
+msgid "Truth Value"
+msgstr "Valoare de adevăr"
+
+msgid "Invert Boolean"
+msgstr "Inversare boolean"
+
+msgid "KNX Datapoint"
+msgstr "Punct de date KNX"
+
+msgid "KNX Type"
+msgstr "Tip KNX"
+
+msgid "Mapping Table"
+msgstr "Tabel de corespondență"
+
+msgid "Not used"
+msgstr "Neutilizat"
+
+msgid "Sending Condition"
+msgstr "Condiție de trimitere"
+
+msgid "No send"
+msgstr "Fără trimitere"
+
+msgid "On change"
+msgstr "La modificare"
+
+msgid "On difference"
+msgstr "La diferență"
+
+msgid "Sending Difference"
+msgstr "Diferență de trimitere"
+
+msgid "Cyclic Sending"
+msgstr "Trimitere ciclică"
+
+msgid "Interval [s]"
+msgstr "Interval [s]"
+
+msgid "Yes"
+msgstr "Da"
+
+msgid "No"
+msgstr "Nu"
+
+msgid "Add Datapoint"
+msgstr "Adăugare punct de date"
+
+msgid "Filter"
+msgstr "Filtru"
+
+msgid "OK"
+msgstr "OK"
+
+msgid "Cancel"
+msgstr "Revocare"
+
+msgid "Every object of the gateway is used."
+msgstr "Toate obiectele gateway-ului sunt utilizate."
+
+msgid "Select Crosstable"
+msgstr "Selectare crosstable"
+
+msgid "The file asks where the integer variables are in the controller's address range."
+msgstr "Fișierul întreabă unde se află variabilele întregi în intervalul de adrese al controlerului."
+
+msgid "#"
+msgstr "#"
+
+msgid "Number of Entries"
+msgstr "Număr de intrări"
+
+msgid "Text"
+msgstr "Text"
+
+msgid "Warning"
+msgstr "Avertisment"
+
+msgid "Importing a new 2CF file deletes all configured datapoints. Do you want to continue?"
+msgstr "Importul unui nou fișier 2CF șterge toate punctele de date configurate. Doriți să continuați?"
+
+msgid "Remove Group Associations"
+msgstr "Eliminare asocieri de grup"
+
+msgid "This change removes group associations. Do you really want to delete them?"
+msgstr "Această modificare elimină asocieri de grup. Sigur doriți să le ștergeți?"
+
+msgid "The device is no Carel Modbus-KNX gateway."
+msgstr "Dispozitivul nu este un gateway Modbus-KNX Carel."
+
+msgid "No variable file is imported."
+msgstr "Nu este importat niciun fișier de variabile."
+
+msgid "The imported variable file has no variable {index}."
+msgstr "Fișierul de variabile importat nu conține variabila {index}."
+
+msgid "The variable file cannot be read: {error}"
+msgstr "Fișierul de variabile nu poate fi citit: {error}"
+
+msgid "Import Carel variables"
+msgstr "Import variabile Carel"
+
+msgid "Add Carel datapoint"
+msgstr "Adăugare punct de date Carel"
+
+msgid "Delete Carel datapoint"
+msgstr "Ștergere punct de date Carel"
+
+msgid "Change Carel datapoint"
+msgstr "Modificare punct de date Carel"
+
+msgid "Change Carel settings"
+msgstr "Modificare setări Carel"
+
+msgid "Change Carel string table"
+msgstr "Modificare tabel de șiruri Carel"
+
+msgid "Coil"
+msgstr "Coil"
+
+msgid "Discrete input"
+msgstr "Discrete input"
+
+msgid "Holding register"
+msgstr "Holding register"
+
+msgid "Input register"
+msgstr "Input register"
+
+msgid "Boolean"
+msgstr "Boolean"
+
+msgid "Integer signed"
+msgstr "Întreg cu semn"
+
+msgid "Integer unsigned"
+msgstr "Întreg fără semn"
+
+msgid "Floating point"
+msgstr "Virgulă mobilă"
+
+msgid "To nearest"
+msgstr "La cel mai apropiat"
+
+msgid "Down"
+msgstr "În jos"
+
+msgid "Up"
+msgstr "În sus"
+
+msgid "Towards zero"
+msgstr "Spre zero"
+
+msgid "Away from zero"
+msgstr "Departe de zero"
+
+msgid "Big (2,1)"
+msgstr "Big (2,1)"
+
+msgid "Little (1,2)"
+msgstr "Little (1,2)"
+
+msgid "Big (4,3,2,1)"
+msgstr "Big (4,3,2,1)"
+
+msgid "Little (1,2,3,4)"
+msgstr "Little (1,2,3,4)"
+
+msgid "Big swapped (3,4,1,2)"
+msgstr "Big interschimbat (3,4,1,2)"
+
+msgid "Little swapped (2,1,4,3)"
+msgstr "Little interschimbat (2,1,4,3)"
+
+msgid "{rate} Baud"
+msgstr "{rate} Baud"
+
+msgid "Table {number}"
+msgstr "Tabelul {number}"
+
+msgid "{count} variable imported"
+msgid_plural "{count} variables imported"
+msgstr[0] "{count} variabilă importată"
+msgstr[1] "{count} variabile importate"
+msgstr[2] "{count} de variabile importate"
+
+msgid "The group associations of the following datapoints cannot be moved, so the datapoint is not deleted."
+msgstr "Asocierile de grup ale următoarelor puncte de date nu pot fi mutate, prin urmare punctul de date nu este șters."

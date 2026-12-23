@@ -9,6 +9,7 @@ import pytest
 from imgui_bundle import imgui
 
 from editor_gui import main
+from editor_gui.tests.app_patch import patch_app_global
 
 URL = "https://github.com/example/repository/blob/0123456789abcdef/some/long/path/file.py#L439"
 
@@ -35,7 +36,7 @@ def _draw(
         return clicked
 
     monkeypatch.setattr(imgui, "text_link", link)
-    monkeypatch.setattr(main, "open_url", opened.append)
+    patch_app_global(monkeypatch, "open_url", opened.append)
     imgui.new_frame()
     imgui.set_next_window_size(imgui.ImVec2(width, 200))
     imgui.begin("Dialog")
