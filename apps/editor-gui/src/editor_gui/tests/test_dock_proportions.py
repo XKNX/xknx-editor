@@ -278,7 +278,7 @@ def test_the_app_starts_with_the_stored_size(
         "install_bidi",
         "configure_app_window",
     ):
-        monkeypatch.setattr(main, name, MagicMock())
+        patch_app_global(monkeypatch, name, MagicMock())
     monkeypatch.setattr(main.dialog, "nested_content", None)
     monkeypatch.setattr(main.hello_imgui, "RunnerParams", lambda: params)
     monkeypatch.setattr(main.hello_imgui, "set_assets_folder", MagicMock())
