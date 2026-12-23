@@ -74,7 +74,7 @@ if TYPE_CHECKING:
     from fastmcp import FastMCP
 
     from editor_gui.device import ComObject, Device, UnloadedDevice
-    from editor_gui.plugins.project.service import ProjectService
+    from editor_gui.plugins.project.service import BusInterfaceInfo, ProjectService
     from xknxeditor.prod.parser_v2.activation import ActivationPlan, PlanStep
     from xknxeditor.prod.parser_v2.ui import UiParameter
     from xknxeditor.proj import CompactResult
@@ -220,6 +220,93 @@ def _additional_address_dict(entry: Any) -> dict[str, Any]:
         "address": entry.address,
         "name": entry.name,
         "description": entry.description,
+    }
+
+
+def bus_interface_dict(interface: BusInterfaceInfo) -> dict[str, Any]:
+    return {
+        "ref_id": interface.ref_id,
+        "access": interface.access,
+        "index": interface.index,
+        "address": interface.address,
+        "name": interface.name,
+        "group_addresses": [
+            {"id": g.id, "address": g.address, "name": g.name}
+            for g in interface.group_addresses
+        ],
+    }
+
+
+def _group_range_node(nodes: list[Any], wanted: int | str) -> Any:
+    """The main or middle group with the id or the printed address ``wanted``, or None."""
+    for node in nodes:
+        if wanted in (node.id, node.address):
+            return node
+        if (found := _group_range_node(node.children, wanted)) is not None:
+            return found
+    return None
+
+
+def change_bus_interface(
+    project: ProjectService,
+    device: Device,
+    interface: str,
+    action: str,
+    *,
+    group_address_ids: list[int] | None = None,
+    group_addresses: list[str] | None = None,
+    group_range_ids: list[int] | None = None,
+    group_ranges: list[str] | None = None,
+) -> dict[str, Any]:
+    """Add group addresses to a bus interface of the device or remove them; shared by
+    project_change_bus_interface_group_addresses and the batch op."""
+    if action not in ("add", "remove"):
+        raise ToolError(f"action must be 'add' or 'remove', not {action!r}")
+    found = [
+        i
+        for i in project.bus_interfaces(device.node_id)
+        if i.ref_id == interface
+        # The device's own address is that of each interface without one of its own.
+        or (i.index != 0 and i.address is not None and i.address == interface)
+    ]
+    if not found:
+        raise ToolError(
+            f"device {device.node_id} has no bus interface {interface!r}; call "
+            "project_get_bus_interfaces for its ref_ids and addresses"
+        )
+    ids = [
+        *(require_group_address_id(project, i, None) for i in group_address_ids or ()),
+        *(require_group_address_id(project, None, a) for a in group_addresses or ()),
+    ]
+    groups = [
+        *(group_range_ids or ()),
+        *(g.strip().removesuffix("/*") for g in group_ranges or ()),
+    ]
+    tree = project.get_group_range_tree() if groups else []
+    for group in groups:
+        node = _group_range_node(tree, group)
+        if node is None:
+            raise ToolError(
+                f"no main or middle group {group!r}; call project_list_group_ranges "
+                "for the project's groups"
+            )
+        ids += project.group_range_address_ids(node.id)
+    if not ids and not groups:
+        raise ToolError(
+            "pass group_address_ids, group_addresses, group_range_ids or group_ranges"
+        )
+    ref_id = found[0].ref_id
+    marked = project.change_bus_interface_group_addresses(
+        device.node_id, ref_id, **{action: ids}
+    )
+    updated = next(
+        i for i in project.bus_interfaces(device.node_id) if i.ref_id == ref_id
+    )
+    return {
+        "node_id": device.node_id,
+        "changed": marked is not None,
+        "needs_download": sorted(marked or ()),
+        "bus_interface": bus_interface_dict(updated),
     }
 
 
@@ -1779,8 +1866,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         commissioned with its device certificate; refused when a KNX Secure table of it or of a
         device it communicates with would outgrow what the application allows (the error names
         the full device). Deactivated, it is programmed in the clear: its
-        "Auto" group addresses communicate in the clear and its links to group addresses with
-        Security "On" are removed (the result lists both)."""
+        "Auto" group addresses communicate in the clear, and its links to group addresses with
+        Security "On" are removed, as are such addresses from its tunnels (the result lists all
+        three; removed_assignments: {interface, group_address_id}, interface being the ref_id
+        from project_get_bus_interfaces)."""
         from xknxeditor.proj import ProjectPasswordRequired
 
         require_project(ctx)
@@ -1801,6 +1890,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 "secure_commissioning": activated,
                 "unsecured_group_address_ids": impact.unsecured if impact else [],
                 "removed_link_ids": impact.removed_links if impact else [],
+                "removed_assignments": _assignments(impact.removed_assignments)
+                if impact
+                else [],
             }
 
         return ctx.run_locked(_set)
@@ -1858,24 +1950,29 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         interface_ref_id: str | None = None,
         interface_password: str | None = None,
         secure_tunnelling: bool | None = None,
-    ) -> dict[str, str]:
+    ) -> dict[str, Any]:
         """Change a secure IP device's KNX IP Secure settings (the next download writes them).
         Identify the device by ``node_id`` OR ``device_address`` (an individual address like
         "1.0.30"); pass exactly one. Settable: its commissioning password, its authentication code, the password of one bus interface
         (``interface_ref_id`` from project_get_ip_secure) or whether its tunnels are secured.
-        Passwords have 1 to 20 Latin-1 characters."""
+        Passwords have 1 to 20 Latin-1 characters. Tunnels that are no longer secured
+        (``secure_tunnelling`` false) lose the group addresses assigned to them that have to be
+        secured, those with Security "On" or with a group object that requires security; only then
+        this is an undo step (project_undo). Returns {status, node_id, removed_assignments}, the
+        last one a list of {interface, group_address_id}."""
         from xknxeditor.proj import ProjectPasswordRequired
 
         require_project(ctx)
         if (interface_ref_id is None) != (interface_password is None):
             raise ToolError("give interface_ref_id and interface_password together")
 
-        def _set() -> dict[str, str]:
+        def _set() -> dict[str, Any]:
             device = _require_device(node_id, device_address)
             if project.ip_secure_settings(device) is None:
                 raise ToolError(
                     f"device {device.node_id} is no KNX IP Secure device commissioned securely"
                 )
+            before = _assigned(device)
             try:
                 project.set_ip_secure_settings(
                     device,
@@ -1890,9 +1987,29 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 raise ToolError("set a project password first") from exc
             except ValueError as exc:
                 raise ToolError(f"not accepted: {exc}") from exc
-            return {"status": "changed", "node_id": str(device.node_id)}
+            after = _assigned(device)
+            return {
+                "status": "changed",
+                "node_id": str(device.node_id),
+                "removed_assignments": _assignments(
+                    [pair for pair in before if pair not in after]
+                ),
+            }
 
         return ctx.run_locked(_set)
+
+    def _assigned(device: Device) -> list[tuple[str, int]]:
+        return [
+            (interface.ref_id, ga.id)
+            for interface in project.bus_interfaces(device.node_id)
+            for ga in interface.group_addresses
+        ]
+
+    def _assignments(removed: list[tuple[str, int]]) -> list[dict[str, Any]]:
+        return [
+            {"interface": ref_id, "group_address_id": ga_id}
+            for ref_id, ga_id in removed
+        ]
 
     @tool("read")
     def project_get_ip_settings(
@@ -3915,6 +4032,79 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         return ctx.run_locked(_assign)
 
+    @tool("read")
+    def project_get_bus_interfaces(
+        node_id: int | None = None, device_address: str | None = None
+    ) -> dict[str, Any]:
+        """The bus interfaces of an IP or USB interface in the project (its tunnels, its USB port)
+        and the group addresses assigned to each: those that a program connected through it uses,
+        for example Home Assistant or a visualisation, which has no group objects in the project.
+        The couplers' filter tables let them through to the interface, and with KNX Data Secure
+        the devices accept a secured tunnel as a sender on them. Identify the device by
+        ``node_id`` OR ``device_address`` (its individual address like "1.0.30"); pass exactly
+        one. Returns {node_id, bus_interfaces}, each {ref_id, access, index, address, name,
+        group_addresses: [{id, address, name}]}: access is Tunneling, USB, Routing or Internal;
+        address the individual address it uses, the device's own (index 0) or its additional
+        address of that index with that one's name. While address is null, the interface is not in
+        use and its group addresses do not count. Empty when the device's application has none."""
+        require_project(ctx)
+
+        def _read() -> dict[str, Any]:
+            nid = _require_device(node_id, device_address).node_id
+            return {
+                "node_id": nid,
+                "bus_interfaces": [
+                    bus_interface_dict(i) for i in project.bus_interfaces(nid)
+                ],
+            }
+
+        return ctx.run_locked(_read)
+
+    @tool("write")
+    def project_change_bus_interface_group_addresses(
+        interface: str,
+        action: Literal["add", "remove"],
+        node_id: int | None = None,
+        device_address: str | None = None,
+        group_address_ids: list[int] | None = None,
+        group_addresses: list[str] | None = None,
+        group_range_ids: list[int] | None = None,
+        group_ranges: list[str] | None = None,
+    ) -> dict[str, Any]:
+        """Assign group addresses to a tunnel (a bus interface) of an IP interface, or take them
+        from it, for a program that is connected through it (see project_get_bus_interfaces).
+        Identify the device by ``node_id`` OR ``device_address`` (its own individual address like
+        "1.0.30"); pass exactly one. ``interface`` is the ref_id from project_get_bus_interfaces or
+        the tunnel's individual address like "1.0.251". The group addresses by
+        ``group_address_ids`` and/or ``group_addresses`` (printed addresses like "10/1/2"), and all
+        those of main or middle groups by ``group_range_ids`` (from project_list_group_ranges)
+        and/or ``group_ranges`` (printed, like "1" or "1/2"): the addresses a group has now, one
+        created in it later is not included. An address that is assigned already (add) or not
+        assigned (remove) is left alone; an unknown one fails the call without a change. All in
+        one undo step (project_undo). Returns {node_id, changed, needs_download, bus_interface}:
+        needs_download has the node_ids of the devices that have to be downloaded again because of
+        this: the couplers that do not hold their filter table any more (one that did not before
+        is not listed again) and, with KNX Data Secure, the devices that get another sender; bus_interface is as in project_get_bus_interfaces. A group address
+        with security "On" is refused unless the interface is secured and its device commissioned
+        securely. One with "Auto" is in the clear while it is assigned to an interface that is not
+        secured by its own setting; that is refused when a group object on it requires security.
+        Refused too when a linked device has no room for the tunnel in its KNX Secure tables; the
+        error names it. A refused address fails the call without a change. This does not write
+        the bus."""
+        require_project(ctx)
+        return ctx.run_locked(
+            lambda: change_bus_interface(
+                project,
+                _require_device(node_id, device_address),
+                interface,
+                action,
+                group_address_ids=group_address_ids,
+                group_addresses=group_addresses,
+                group_range_ids=group_range_ids,
+                group_ranges=group_ranges,
+            )
+        )
+
     @tool("write")
     def project_set_serial_number(
         serial_number: str,
@@ -4745,8 +4935,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         group_address: str | None = None,
     ) -> dict[str, Any]:
         """Set a group address' KNX Data Secure mode (its "Security"): "On" (Forced on: secured,
-        generates a key; every linked device must be commissioned securely), "Off" (Forced off:
-        not secured), or "Auto" (Automatic: secured while every linked device is commissioned
+        generates a key; every linked device must be commissioned securely, and every tunnel it
+        is assigned to secured and of such a device), "Off" (Forced off: not secured), or "Auto" (Automatic: secured while every linked device is commissioned
         securely). A main or middle group forcing On or Off overrides it (see
         project_set_group_range_security); the mode set here then counts once no group does. A
         password-protected project is needed to store a generated key. Identify the group address
@@ -4782,8 +4972,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         "On" (Forced on) secures and "Off" (Forced off) unsecures every group address and group
         below it, whatever their own mode; the nearest forcing group above an address decides.
         "Auto" (Automatic) gives them back their own modes, which stay stored meanwhile. "On"
-        needs every device linked below it commissioned securely, and a password-protected
-        project for the keys it generates. Refused when a KNX Secure table of a linked device
+        needs every device linked below it commissioned securely, every tunnel an address below it
+        is assigned to secured and of such a device, and a password-protected project for the
+        keys it generates. Refused when a KNX Secure table of a linked device
         would outgrow what its application allows (the error names the device). Undoable with
         project_undo. Returns the group as
         project_list_group_ranges lists it, with ``secured``: the addresses below it secured

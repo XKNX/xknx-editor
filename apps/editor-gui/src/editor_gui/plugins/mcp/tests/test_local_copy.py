@@ -78,6 +78,17 @@ def _on_a_drive(
     return mcp, project, home
 
 
+async def test_the_building_of_a_new_project_is_named_after_the_file_on_the_drive(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    mcp, _project, home = _on_a_drive(tmp_path, monkeypatch)
+    async with Client(mcp) as client:
+        await _data(client, "project_new", path=str(home))
+        assert (await _data(client, "project_status"))["local_copy"] is True
+        (building,) = (await _data(client, "project_spaces"))["items"]
+        assert building["name"] == home.stem
+
+
 async def test_a_client_is_told_that_the_local_copy_is_damaged(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

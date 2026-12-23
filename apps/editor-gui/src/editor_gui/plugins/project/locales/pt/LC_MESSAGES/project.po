@@ -1291,6 +1291,18 @@ msgstr "Automático"
 msgid "A secured group address can only be linked to devices that are commissioned securely."
 msgstr "Um endereço de grupo protegido só pode ser vinculado a dispositivos comissionados de forma segura."
 
+msgid "These secured group addresses will be removed from the device's tunnels:"
+msgstr "Estes endereços de grupo protegidos serão removidos dos túneis do dispositivo:"
+
+msgid "Deactivate Secure Tunneling"
+msgstr "Desativar Tunneling Seguro"
+
+msgid "Deactivate secure tunneling of {target}"
+msgstr "Desativar o tunneling seguro de {target}"
+
+msgid "A secured group address can only be assigned to a secured tunnel of a device that is commissioned securely."
+msgstr "Um endereço de grupo protegido só pode ser atribuído a um túnel protegido de um dispositivo comissionado de forma segura."
+
 msgid "Not every device linked to this group address is commissioned securely, so it cannot be secured."
 msgstr "Nem todos os dispositivos vinculados a este endereço de grupo são comissionados de forma segura, pelo que não pode ser protegido."
 
@@ -2051,6 +2063,9 @@ msgstr "Definir endereço de grupo emissor"
 
 msgid "Set sending group address of {target} to {address}"
 msgstr "Definir o endereço de grupo emissor de {target} como {address}"
+
+msgid "Change group addresses of the tunnels of {target}"
+msgstr "Alterar os endereços de grupo dos túneis de {target}"
 
 msgid "The device's plug-in configuration decides on which address this object sends. Change it there, in Plugin Config."
 msgstr "A configuração do plugin do dispositivo determina em que endereço este objeto envia. Altere-o aí, em Configuração do plugin."
@@ -5726,6 +5741,9 @@ msgstr "O ficheiro do projeto {path} está protegido contra escrita, pelo que n�
 
 msgid "The reset was sent, but the device did not confirm it. Some devices ignore this command, others restart without confirming it, so check the device."
 msgstr "A reposição foi enviada, mas o dispositivo não a confirmou. Alguns dispositivos ignoram este comando, outros reiniciam sem o confirmar, por isso verifique o dispositivo."
+
+msgid "The restart was sent, but the device did not confirm it. Some devices ignore this command, others restart without confirming it, so check the device. If it did not restart, use “{button}”."
+msgstr "O reinício foi enviado, mas o dispositivo não o confirmou. Alguns dispositivos ignoram este comando, outros reiniciam sem o confirmar, por isso verifique o dispositivo. Se o dispositivo não reiniciou, utilize “{button}”."
 
 msgid "The device refused the reset (error code {code})."
 msgstr "O dispositivo recusou a reposição (código de erro {code})."

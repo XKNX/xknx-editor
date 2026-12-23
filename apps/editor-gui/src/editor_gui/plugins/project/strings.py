@@ -4765,6 +4765,14 @@ class ProjectStrings:
         )
 
     @property
+    def RESTART_NOT_CONFIRMED(self) -> str:
+        return _(
+            "The restart was sent, but the device did not confirm it. Some devices ignore "
+            "this command, others restart without confirming it, so check the device. "
+            "If it did not restart, use “{button}”."
+        )
+
+    @property
     def RESET_REFUSED(self) -> str:
         return _("The device refused the reset (error code {code}).")
 
@@ -5858,6 +5866,13 @@ class ProjectStrings:
         )
 
     @property
+    def GA_SECURE_TUNNEL_REFUSED(self) -> str:
+        return _(
+            "A secured group address can only be assigned to a secured tunnel of a device that"
+            " is commissioned securely."
+        )
+
+    @property
     def GA_SECURE_ON_REFUSED(self) -> str:
         return _(
             "Not every device linked to this group address is commissioned securely, so it"
@@ -6733,6 +6748,16 @@ class ProjectStrings:
         )
 
     @property
+    def SECURE_COMMISSIONING_OFF_ASSIGNMENTS(self) -> str:
+        return _(
+            "These secured group addresses will be removed from the device's tunnels:"
+        )
+
+    @property
+    def SECURE_TUNNELLING_OFF_TITLE(self) -> str:
+        return _("Deactivate Secure Tunneling")
+
+    @property
     def SECURE_COMMISSIONING_OFF_CONFIRM(self) -> str:
         return _("Deactivate")
 
@@ -7432,6 +7457,14 @@ class ProjectStrings:
     @property
     def HISTORY_EV_SET_SENDING_OF(self) -> str:
         return _("Set sending group address of {target} to {address}")
+
+    @property
+    def HISTORY_EV_SECURE_TUNNELLING_OFF_OF(self) -> str:
+        return _("Deactivate secure tunneling of {target}")
+
+    @property
+    def HISTORY_EV_TUNNEL_GAS_OF(self) -> str:
+        return _("Change group addresses of the tunnels of {target}")
 
     @property
     def HISTORY_EV_SET_DPT_OF(self) -> str:

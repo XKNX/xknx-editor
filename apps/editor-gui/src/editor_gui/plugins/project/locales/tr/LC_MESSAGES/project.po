@@ -1288,6 +1288,18 @@ msgstr "Otomatik"
 msgid "A secured group address can only be linked to devices that are commissioned securely."
 msgstr "Güvenli bir grup adresi yalnızca güvenli şekilde devreye alınan cihazlara bağlanabilir."
 
+msgid "These secured group addresses will be removed from the device's tunnels:"
+msgstr "Şu güvenli grup adresleri cihazın tünellerinden kaldırılacak:"
+
+msgid "Deactivate Secure Tunneling"
+msgstr "Güvenli Tünellemeyi Devre Dışı Bırak"
+
+msgid "Deactivate secure tunneling of {target}"
+msgstr "Güvenli tünellemeyi devre dışı bırak: {target}"
+
+msgid "A secured group address can only be assigned to a secured tunnel of a device that is commissioned securely."
+msgstr "Güvenli bir grup adresi yalnızca güvenli şekilde devreye alınan bir cihazın güvenli tüneline atanabilir."
+
 msgid "Not every device linked to this group address is commissioned securely, so it cannot be secured."
 msgstr "Bu grup adresine bağlı cihazların tümü güvenli şekilde devreye alınmıyor; bu nedenle grup adresi güvenli yapılamaz."
 
@@ -2048,6 +2060,9 @@ msgstr "Gönderen grup adresini belirle"
 
 msgid "Set sending group address of {target} to {address}"
 msgstr "Gönderen grup adresini belirle: {target} → {address}"
+
+msgid "Change group addresses of the tunnels of {target}"
+msgstr "Tünellerin grup adreslerini değiştir: {target}"
 
 msgid "The device's plug-in configuration decides on which address this object sends. Change it there, in Plugin Config."
 msgstr "Bu nesnenin hangi adrese gönderdiğini cihazın eklenti yapılandırması belirler. Bunu orada, Eklenti yapılandırması bölümünde değiştirin."
@@ -5662,6 +5677,9 @@ msgstr "{path} proje dosyası yazmaya karşı korumalı olduğundan değişiklik
 
 msgid "The reset was sent, but the device did not confirm it. Some devices ignore this command, others restart without confirming it, so check the device."
 msgstr "Sıfırlama gönderildi, ancak cihaz bunu onaylamadı. Bazı cihazlar bu komutu yok sayar, bazıları da onaylamadan yeniden başlar, bu nedenle cihazı kontrol edin."
+
+msgid "The restart was sent, but the device did not confirm it. Some devices ignore this command, others restart without confirming it, so check the device. If it did not restart, use “{button}”."
+msgstr "Yeniden başlatma gönderildi, ancak cihaz bunu onaylamadı. Bazı cihazlar bu komutu yok sayar, bazıları da onaylamadan yeniden başlar, bu nedenle cihazı kontrol edin. Cihaz yeniden başlamadıysa “{button}” düğmesini kullanın."
 
 msgid "The device refused the reset (error code {code})."
 msgstr "Cihaz sıfırlamayı reddetti (hata kodu {code})."
