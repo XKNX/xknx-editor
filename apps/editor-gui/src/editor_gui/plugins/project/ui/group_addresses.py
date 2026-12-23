@@ -823,8 +823,11 @@ class GroupAddressesPanel:
         def visit(node: "GroupRangeInfo") -> None:
             for child in node.children:
                 visit(child)
-            # A range found by its own description shows all its group addresses.
-            found = flt in (node.description or "").lower()
+            # A range found by its own name or description shows all its group addresses.
+            found = (
+                flt in (node.name or "").lower()
+                or flt in (node.description or "").lower()
+            )
             rows = (
                 node.group_addresses
                 if found

@@ -1,5 +1,5 @@
-"""The filters above the Group Addresses, Topology and Buildings trees also find descriptions: of
-every element whose description the tree shows, below its parents, and as it is right now."""
+"""The filters above the Group Addresses, Topology and Buildings trees find the names and
+descriptions of every element the tree shows, below its parents, and as they are right now."""
 
 from __future__ import annotations
 
@@ -127,6 +127,15 @@ def test_group_addresses_and_their_groups_are_found_by_description(
     assert light is not None
     lights, fans = project.get_group_range_tree()
     first, second = lights.children
+    for node, name in (
+        (lights, "Upstairs"),
+        (first, "Lamps"),
+        (second, "Windows"),
+        (fans, "Air"),
+    ):
+        project.rename_group_range(node.id, name)
+    lights, fans = project.get_group_range_tree()
+    first, second = lights.children
     project.set_element_description(
         "group_address", light, "On the Ceiling\nof the hall"
     )
@@ -142,6 +151,10 @@ def test_group_addresses_and_their_groups_are_found_by_description(
     # A group found itself shows the group addresses in it, as a building part does.
     assert shown("shading") == [main, f"1/2  {second.name}", "1/2/1  Blind"]
     assert shown("ventilation") == [other]
+    # The same by its name; the groups in it show only when they match too.
+    assert shown("WINDOWS") == [main, f"1/2  {second.name}", "1/2/1  Blind"]
+    assert shown("lamps") == [*parents, "1/1/1  Light", "1/1/2  Socket"]
+    assert shown("upstairs") == [main]
     # Names and addresses are found as before.
     assert shown("socket") == [*parents, "1/1/2  Socket"]
     assert shown("2/1/1")[-1] == "2/1/1  Fan"
@@ -159,7 +172,7 @@ def test_devices_areas_lines_and_segments_are_found_by_description(
         UnloadedDevice(5, "Lost", "", "1.2.1", None, description="Attic"),
         Device(6, "Spare", None, "", description="In the drawer"),
     ]
-    main = Line(10, 1, 0, "", main_segment_id=100, description="Riser")
+    main = Line(10, 1, 0, "Trunk", main_segment_id=100, description="Riser")
     first = Line(
         11,
         1,
@@ -187,24 +200,31 @@ def test_devices_areas_lines_and_segments_are_found_by_description(
     assert shown("whole building") == [area, "1.0.1  Switch"]
     assert shown("first floor") == [area, office, "1.1.0  Coupler", "1.1.5  Dimmer"]
     assert shown("outside") == [area, office, segment, "1.1.6  Sensor"]
-    # The tree shows the area's description in place of its main line's.
-    assert shown("riser") == []
+    # The same by its name.
+    assert shown("HOUSE") == [area, "1.0.1  Switch"]
+    assert shown("office") == [area, office, "1.1.0  Coupler", "1.1.5  Dimmer"]
+    assert shown("garden") == [area, office, segment, "1.1.6  Sensor"]
+    # The tree shows the area's name and description in place of its main line's.
+    assert shown("riser") == [] and shown("trunk") == []
     # Names and addresses are found as before.
     assert shown("sensor") == [area, office, segment, "1.1.6  Sensor"]
     assert shown("1.0.1") == [area, "1.0.1  Switch"]
     assert shown("nothing") == []
 
 
-def test_an_empty_line_or_segment_is_found_by_description(
+def test_an_empty_line_or_segment_is_found(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     line = Line(11, 1, 1, "Office", [Segment(5, "Garden", description="Outside")])
     line.description = "First floor"
     panel = _topology([], lambda: [Area(1, 1, "House")], lambda _a: [line])
     shown = _shown(monkeypatch, topology, panel)
-    assert shown("first") == ["1.0 House", "1.1 Office"]
-    rows = shown("outside")
-    assert rows[:2] == ["1.0 House", "1.1 Office"] and "Garden" in rows[2]
+    assert shown("house") == ["1.0 House"]
+    for text in ("first", "office"):
+        assert shown(text) == ["1.0 House", "1.1 Office"]
+    for text in ("outside", "garden"):
+        rows = shown(text)
+        assert rows[:2] == ["1.0 House", "1.1 Office"] and "Garden" in rows[2]
 
 
 def test_building_parts_devices_functions_and_trades_are_found_by_description(

@@ -157,9 +157,12 @@ def _split_line(
     return [(s, by_segment[s.id]) for s in line.segments], main
 
 
-def _describes(element: Area | Line | Segment | TreeDevice, flt: str) -> bool:
-    """Whether the filter is in the element's description, in upper or lower case."""
-    return flt in (element.description or "").lower()
+def _found(element: Area | Line | Segment, flt: str) -> bool:
+    """Whether the filter is in the element's own name or description, in upper or lower case."""
+    return (
+        flt in (element.name or "").lower()
+        or flt in (element.description or "").lower()
+    )
 
 
 def _segment_room(line: Line) -> int:
@@ -459,11 +462,7 @@ class TopologyPanel:
 
         for area in areas:
             lines = rows[area.id]
-            if (
-                flt
-                and not _describes(area, flt)
-                and not any(row.shown for row in lines)
-            ):
+            if flt and not _found(area, flt) and not any(row.shown for row in lines):
                 continue  # while filtering, hide areas with no match in them
             main = next((row.line for row in lines if row.line.number == 0), None)
             kind = "backbone" if area.number == 0 else "area"
@@ -990,17 +989,17 @@ class TopologyPanel:
 
     def _filter_line(self, area: Area, row: _LineRows, flt: str) -> _LineRows:
         """What the filter leaves of a line: the matching devices and the segments with one. An
-        element found by its own description shows all devices directly in it; those of an
+        element found by its own name or description shows all devices directly in it; those of an
         area's main line are directly in the area."""
 
         def matching(devices: list[TreeDevice]) -> list[TreeDevice]:
             return [device for device in devices if self._device_matches(device, flt)]
 
-        # The tree shows the area's description on its main line, never the line's own.
-        found = _describes(area if row.line.number == 0 else row.line, flt)
+        # The tree shows the area's name and description on its main line, never the line's own.
+        found = _found(area if row.line.number == 0 else row.line, flt)
         segments: list[tuple[Segment, list[TreeDevice]]] = []
         for segment, devices in row.segments:
-            found_segment = _describes(segment, flt)
+            found_segment = _found(segment, flt)
             kept = devices if found_segment else matching(devices)
             if found_segment or kept:
                 segments.append((segment, kept))
@@ -1016,7 +1015,7 @@ class TopologyPanel:
             return True
         if flt in (device.individual_address or "").lower():
             return True
-        if _describes(device, flt):
+        if flt in (device.description or "").lower():
             return True
         if isinstance(device, UnloadedDevice):
             return False
