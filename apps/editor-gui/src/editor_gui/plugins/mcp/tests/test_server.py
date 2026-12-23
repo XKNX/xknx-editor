@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import io
 import json
+import os
 import subprocess
 import sys
 import threading
@@ -142,8 +143,11 @@ async def _schemas(client: Client) -> dict[str, Any]:
 
 
 async def _headless_server() -> None:
+    from editor_gui.log_file import set_session_log
     from editor_gui.settings_model import Setting, SettingsModel, SettingsPage
 
+    # This process loads no conftest, which keeps the other tests out of the user's log folder.
+    set_session_log(open(os.devnull, "w", encoding="utf-8"))  # noqa: SIM115 - kept for the run
     ctx = _build_ctx(Path.cwd())
     setting = Setting("language", lambda: "Language", "text", get=lambda: "en")
     page = SettingsPage("general", lambda: "General", [setting])
