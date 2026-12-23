@@ -3415,6 +3415,7 @@ class ProjectService:
         clear_load_data: bool = False,
         clear_network: bool = False,
         binary_updates: Mapping[str, tuple[bytes, bytes]] | None = None,
+        filter_table_digest: str | None = None,
     ) -> None:
         """Update a device's commissioning state (loaded ticks, serial, last download, the MAC
         address read from an IP device and the IP address it was found at).
@@ -3423,7 +3424,8 @@ class ProjectService:
         record what was loaded (``download``: then its "Last Modified" stays), and by the
         importer's round-trip (the ``.knxproj`` carries it). After an unload, ``clear_load_data``
         and ``clear_network`` clear what the device no longer holds (see
-        :class:`SetDeviceCommissioning`)."""
+        :class:`SetDeviceCommissioning`). ``filter_table_digest``: of the filter table a download
+        wrote into a coupler."""
         state = self._state(project_id)
         events: list[Event] = []
         # Only stored images to update need the device; the commissioning record alone is
@@ -3459,6 +3461,7 @@ class ProjectService:
                 ip_address=ip_address,
                 clear_load_data=clear_load_data,
                 clear_network=clear_network,
+                filter_table_digest=filter_table_digest,
             )
         )
         state.store.append(
@@ -6698,6 +6701,22 @@ class ProjectService:
         undoable step: a snapshot only caches what the device's application derives."""
         self._store_device_cache(project_id, snapshots, DeviceSnapshot)
 
+    def store_loaded_filter_tables(
+        self, project_id: str, digests: Mapping[int, str]
+    ) -> None:
+        """Take ``device id -> digest`` as the filter tables the couplers hold. Not an undoable
+        step: it notes what a download before had left in them."""
+        session = self._state(project_id).session
+        try:
+            for device_id, digest in digests.items():
+                device = session.get(Device, device_id)
+                if device is not None:
+                    device.filter_table_digest = digest
+            session.commit()
+        except Exception:
+            session.rollback()
+            raise
+
     def device_export_input_snapshots(
         self, project_id: str
     ) -> dict[int, tuple[str, str]]:
@@ -7246,14 +7265,17 @@ class ProjectService:
         """The device numbers the line's devices and their additional addresses use."""
         return self._line_numbers_in_use(self._state(project_id), line_id)
 
-    def next_free_individual_address(self, project_id: str, line_id: int) -> int:
+    def next_free_individual_address(
+        self, project_id: str, line_id: int, *, coupler: bool = False
+    ) -> int:
         """Lowest free device octet (1-255) over all the line's segments, skipping the numbers its
-        devices and their additional addresses use."""
+        devices and their additional addresses use. For the line's ``coupler`` it is 0 when that
+        is free; no other device gets 0, which makes a coupler of a device."""
         state = self._state(project_id)
         if state.session.get(Line, line_id) is None:
             raise KeyError(f"No line with id {line_id}")
         used = self._line_numbers_in_use(state, line_id)
-        octet = 1
+        octet = 0 if coupler and 0 not in used else 1
         while octet in used:
             octet += 1
         if octet > 255:
@@ -7261,14 +7283,17 @@ class ProjectService:
         return octet
 
     def next_free_individual_address_for_segment(
-        self, project_id: str, segment_id: int
+        self, project_id: str, segment_id: int, *, coupler: bool = False
     ) -> int:
-        """The lowest unused device octet (1-255) on the line the segment belongs to."""
+        """The lowest unused device octet on the line the segment belongs to (see
+        :meth:`next_free_individual_address`)."""
         state = self._state(project_id)
         segment = state.session.get(Segment, segment_id)
         if segment is None:
             raise KeyError(f"No segment with id {segment_id}")
-        return self.next_free_individual_address(project_id, segment.line_id)
+        return self.next_free_individual_address(
+            project_id, segment.line_id, coupler=coupler
+        )
 
     def set_individual_address(
         self,

@@ -1352,6 +1352,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 mac,
                 medium_config=parts.medium_config,
                 result=result,
+                filter_table=group_communication.filter_table
+                if group_communication
+                else None,
             )
             project.record_secure_download(device, result)
             if ip_secure is not None and getattr(result, "secured", False):
@@ -1386,7 +1389,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         the operation starts prevents the preview. It never writes to the device.
 
         Returns {node_id, changed_bytes, config_bytes, default_bytes, runtime_bytes, config_locations,
-        changed_segments, changed_properties, summary, locations}. ``changed_bytes`` is the raw total; it is split
+        changed_segments, changed_properties, load_states, not_loaded, summary, locations}. ``changed_bytes`` is the raw total; it is split
         into three classes, and ONLY ``config_bytes`` is a real configuration change you would push:
         - config_bytes: bytes carrying a configured parameter value / a property write (flags, tables).
         - default_bytes: bytes merely reset to the application default (the device holds an older value),
@@ -1400,7 +1403,15 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
           in the summary) — benign, and they typically never converge to zero even right after a
           successful download.
         So a non-zero ``changed_bytes`` with ``config_bytes == 0`` (``config_locations == 0``) means the
-        device already carries the configuration; do not treat that as a pending change. changed_segments/
+        device already carries the configuration; do not treat that as a pending change - unless
+        ``not_loaded`` names a part: a device that was unloaded, or whose download ended before its
+        end, can hold every byte and still not run them. It needs connection_program_device with
+        scope FULL. ``load_states`` has the load state of each part the full download loads
+        (application_program, address_table, association_table, group_object_table): "loaded",
+        "unloaded", "loading", "error", "unloading", "load_completing", or "unknown" when the device
+        does not tell it (no answer, or mask 0700/0701; no sign of a problem). ``not_loaded`` lists
+        the parts with a known state other than "loaded". Both are empty for an unload scope and a
+        device without load states. changed_segments/
         changed_properties are counts and do not describe unload/restart or address-reset effects.
         ``locations`` lists every changed location, as the pre-flight window does: a memory segment
         as {memory: "0x4400", ...} (with user_memory: true in the user memory and
@@ -1463,6 +1474,11 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             "config_locations": classes.config_locations,
             "changed_segments": len(report.changed_segments),
             "changed_properties": len(report.changed_properties),
+            "load_states": {
+                p.part.value: "unknown" if p.state is None else p.state.name.lower()
+                for p in report.load_states
+            },
+            "not_loaded": [p.part.value for p in report.not_loaded],
             "summary": report.summary(),
             "locations": preflight_locations(report, runtime_addresses, driven_bits),
         }

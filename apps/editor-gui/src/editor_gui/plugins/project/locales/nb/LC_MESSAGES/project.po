@@ -1090,6 +1090,9 @@ msgstr "Kan ikke kjøre: prosjektet er endret siden det ble åpnet og samsvarer 
 msgid "Cannot run: no KNX connection. Connect to a gateway ({menu} menu) and make sure the device is reachable at its individual address."
 msgstr "Kan ikke kjøres: ingen KNX-tilkobling. Koble til en gateway (menyen {menu}) og kontroller at enheten kan nås på sin individuelle adresse."
 
+msgid "Not loaded: the device does not run this configuration, even if its memory matches. A full download loads these parts:"
+msgstr "Ikke lastet: enheten kjører ikke denne konfigurasjonen, selv om minnet samsvarer. En full nedlasting laster disse delene:"
+
 msgid "Match: all compared memory bytes and properties match the device."
 msgstr "Samsvar: alle sammenlignede minnebyte og egenskaper samsvarer med enheten."
 
@@ -1592,6 +1595,24 @@ msgstr "Start: {time}"
 
 msgid "End: {time}"
 msgstr "Slutt: {time}"
+
+msgid "Report Problem…"
+msgstr "Rapporter problem…"
+
+msgid "Report Problem"
+msgstr "Rapporter problem"
+
+msgid "The log of this operation is on the clipboard. Paste it into the \"Log\" field of the bug report form."
+msgstr "Loggen for denne operasjonen er på utklippstavlen. Lim den inn i feltet «Log» i feilrapportskjemaet."
+
+msgid "The log has no entries for this operation. Nothing was copied."
+msgstr "Loggen har ingen oppføringer for denne operasjonen. Ingenting ble kopiert."
+
+msgid "The report will be public. Check it and the log for private details first. Nothing is sent automatically."
+msgstr "Rapporten blir offentlig. Kontroller først om den eller loggen inneholder private opplysninger. Ingenting sendes automatisk."
+
+msgid "Open Bug Report Form"
+msgstr "Åpne feilrapportskjema"
 
 msgid "The product data of this device is missing - its application program is not in the catalog. Import its product to edit the device."
 msgstr "Produktdataene for denne enheten mangler - applikasjonsprogrammet er ikke i katalogen. Importer produktet for å redigere enheten."

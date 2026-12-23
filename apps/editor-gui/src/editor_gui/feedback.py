@@ -21,6 +21,8 @@ REPO_URL = "https://github.com/XKNX/xknx-editor"
 ISSUES_URL = f"{REPO_URL}/issues"
 _BUG_REPORT_TEMPLATE = "bug_report.yml"
 _FEATURE_REQUEST_TEMPLATE = "feature_request.yml"
+# GitHub refuses a longer address.
+_MAX_URL_LENGTH = 8000
 
 # The installation options of the bug report form.
 WINDOWS_INSTALLER_X64 = "Windows installer, x64"
@@ -114,16 +116,21 @@ def _new_issue(template: str, fields: Mapping[str, str]) -> str:
     return f"{ISSUES_URL}/new?{urlencode({'template': template, **fields})}"
 
 
-def bug_report_url() -> str:
-    """A new bug report with the version, the operating system and the environment filled in."""
-    return _new_issue(
-        _BUG_REPORT_TEMPLATE,
-        {
-            "version": __version__,
-            "os": operating_system(),
-            "environment": environment(),
-        },
-    )
+def bug_report_url(details: Mapping[str, str] | None = None) -> str:
+    """A new bug report with the version, the operating system and the environment filled in, and
+    the form's fields in ``details`` (by their id). A text too long for a link is shortened."""
+    fields = {
+        "version": __version__,
+        "os": operating_system(),
+        "environment": environment(),
+        **(details or {}),
+    }
+    url = _new_issue(_BUG_REPORT_TEMPLATE, fields)
+    while len(url) > _MAX_URL_LENGTH:
+        longest = max(fields, key=lambda field: len(fields[field]))
+        fields[longest] = fields[longest][: len(fields[longest]) * 9 // 10 - 1] + "…"
+        url = _new_issue(_BUG_REPORT_TEMPLATE, fields)
+    return url
 
 
 def feature_request_url() -> str:

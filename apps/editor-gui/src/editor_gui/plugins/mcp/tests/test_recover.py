@@ -498,6 +498,7 @@ async def test_the_verify_result_by_kind_of_byte(tmp_path: Path) -> None:
             verify_changed=0,
             verify_default=2,
             verify_runtime=1,
+            verify_not_loaded=("address_table",),
         ),
         RecoverEntry(address="1.1.4", mask_version=0x0705),
     ]
@@ -514,3 +515,5 @@ async def test_the_verify_result_by_kind_of_byte(tmp_path: Path) -> None:
         unverified["verify_default_bytes"],
         unverified["verify_runtime_bytes"],
     ) == (None, None, None)
+    assert verified["verify_not_loaded"] == ["address_table"]
+    assert unverified["verify_not_loaded"] == []

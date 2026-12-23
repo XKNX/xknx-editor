@@ -11,6 +11,7 @@ from typing import Any, cast
 
 import pytest
 from fastmcp import Client
+from fastmcp.exceptions import ToolError
 
 from editor_gui.plugins.mcp.server import build_server
 from editor_gui.plugins.project.plugin import ProjectPlugin
@@ -416,3 +417,61 @@ async def test_symbol_read_refused_at_completion_fails_mcp_and_operations(
         assert queue.history[0].message == download.conflict_message()
         assert project.cursor == before
         started[node].cancel()
+
+
+async def test_feedback_links_report_a_failed_operation(tmp_path: Path) -> None:
+    from urllib.parse import parse_qs, urlsplit
+
+    from editor_gui import feedback
+    from editor_gui.plugins.project.program_queue import BusAction
+
+    ctx = _build_ctx(tmp_path)
+    plugin = _build_project_plugin(ctx.api)
+    ctx.project_plugin = plugin
+    async with Client(build_server(ctx)) as client:
+        assert "log" not in await _data(client, "feedback_links")
+        (node_id,) = await _devices(client, tmp_path, "1.1.5")
+        await _data(client, "project_rename_device", node_id=node_id, name="Kitchen")
+        ends: list[Future[Any]] = [Future(), Future()]
+        for bus in ends:
+            action = BusAction("restart", "Restart Device", lambda bus=bus: bus)
+            plugin.program_queue.enqueue(_item(node_id, "1.1.5", action=action))
+        ctx.api.log.info("restart sent", plugin="test")
+        ends[0].set_exception(RuntimeError("Kitchen does not answer"))
+        ends[1].set_result(None)
+        finished, failed = (await _data(client, "connection_operations"))["history"]
+        assert (finished["state"], failed["state"]) == ("finished", "failed")
+
+        links = await _data(
+            client, "feedback_links", failed_operation_ended_at=failed["ended_at"]
+        )
+        # The same as the panel's button gives.
+        report = plugin.operations.problem_report(plugin.program_queue.history[1])
+        assert (links["bug_report_url"], links["log"]) == (report.url, report.log)
+        assert "restart sent" in links["log"]
+        query = {
+            k: v[0]
+            for k, v in parse_qs(urlsplit(links["bug_report_url"]).query).items()
+        }
+        info = await _data(client, "project_get_device", node_id=node_id)
+        assert info["order_number"] and info["order_number"] in query["devices"]
+        assert info["manufacturer_name"] in query["devices"]
+        assert info["product_name"] in query["devices"]
+        device = ctx.api.project.find_device_by_node_id(node_id)
+        assert device is not None and device.app is not None
+        assert query["devices"].endswith(device.app.id)
+        assert "Kitchen" not in links["bug_report_url"]
+        assert links["feature_request_url"] == feedback.feature_request_url()
+
+        # One that did not fail has nothing to report.
+        for ended_at in (finished["ended_at"], "2026-01-01T00:00:00"):
+            with pytest.raises(ToolError, match="no failed operation ended at"):
+                await client.call_tool(
+                    "feedback_links", {"failed_operation_ended_at": ended_at}
+                )
+    ctx.api.operations = None
+    async with Client(build_server(ctx)) as client:
+        with pytest.raises(ToolError, match="not available here"):
+            await client.call_tool(
+                "feedback_links", {"failed_operation_ended_at": "2026-01-01T00:00:00"}
+            )

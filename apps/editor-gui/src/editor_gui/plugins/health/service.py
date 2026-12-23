@@ -24,7 +24,6 @@ from xknx.telegram import IndividualAddress
 from editor_gui.device import device_label
 from editor_gui.dpt import dpt_from_token
 from editor_gui.plugins.health.strings import S
-from editor_gui.plugins.project.commissioning import pending_download_text
 from editor_gui.plugins.project.ip_text import ip_fault_text
 from editor_gui.settings import load_settings, save_settings
 from editor_gui.strings import get_locale, in_locale
@@ -54,6 +53,7 @@ SEVERITY_ORDER = (Severity.ERROR, Severity.WARNING, Severity.INFO)
 CHECK_NO_ADDRESS = "no_address"
 CHECK_DUPLICATE_ADDRESS = "duplicate_address"
 CHECK_INVALID_ADDRESS = "invalid_address"
+CHECK_COUPLER_WITHOUT_FILTER_TABLE = "coupler_without_filter_table"
 CHECK_DUPLICATE_GROUP_ADDRESS = "duplicate_group_address"
 CHECK_INVALID_GROUP_ADDRESS = "invalid_group_address"
 CHECK_INCOMPLETE_IP_SETTINGS = "incomplete_ip_settings"
@@ -71,6 +71,7 @@ CHECK_SEVERAL_SENDERS = "several_senders"
 CHECKS = (
     CHECK_DUPLICATE_ADDRESS,
     CHECK_INVALID_ADDRESS,
+    CHECK_COUPLER_WITHOUT_FILTER_TABLE,
     CHECK_DUPLICATE_GROUP_ADDRESS,
     CHECK_INVALID_GROUP_ADDRESS,
     CHECK_INCOMPLETE_IP_SETTINGS,
@@ -131,6 +132,7 @@ def check_names() -> Mapping[str, str]:
         {
             CHECK_DUPLICATE_ADDRESS: S.CHECK_DUPLICATE_ADDRESS,
             CHECK_INVALID_ADDRESS: S.CHECK_INVALID_ADDRESS,
+            CHECK_COUPLER_WITHOUT_FILTER_TABLE: S.CHECK_COUPLER_WITHOUT_FILTER_TABLE,
             CHECK_DUPLICATE_GROUP_ADDRESS: S.CHECK_DUPLICATE_GROUP_ADDRESS,
             CHECK_INVALID_GROUP_ADDRESS: S.CHECK_INVALID_GROUP_ADDRESS,
             CHECK_INCOMPLETE_IP_SETTINGS: S.CHECK_INCOMPLETE_IP_SETTINGS,
@@ -501,17 +503,18 @@ class HealthService:
         active_objects: dict[int, bool],
     ) -> list[Finding]:
         out = self._check_addresses([*devices, *self._project.unloaded_devices])
+        out.extend(self._check_couplers(devices))
         out.extend(self._check_ip_settings([*devices, *self._project.unloaded_devices]))
         out.extend(self._check_sizes(devices, links, active_objects))
         out.extend(self._check_missing_apps())
         pending = self._project.pending_downloads()
         for device in [*devices, *self._project.unloaded_devices]:
-            if parts := pending.get(device.node_id):
+            if device.node_id in pending:
                 out.append(
                     Finding(
                         Severity.WARNING,
                         "download-pending",
-                        f"{device_label(device)}: {pending_download_text(parts)}",
+                        f"{device_label(device)}: {self._project.pending_download_text(device.node_id)}",
                         device.node_id,
                         check=CHECK_DOWNLOAD_PENDING,
                     )
@@ -578,6 +581,36 @@ class HealthService:
                         check=CHECK_DUPLICATE_ADDRESS,
                     )
                 )
+        return out
+
+    def _check_couplers(self, devices: list[Device]) -> list[Finding]:
+        """Couplers of a line or area that are not at its coupler address: they get no filter
+        table, which a full download needs."""
+        labels = {d.node_id: device_label(d) for d in devices}
+        out: list[Finding] = []
+        for coupler in self._project.couplers_without_filter_table():
+            label = labels.get(coupler.node_id)
+            if label is None:
+                continue
+            if coupler.used_by is None:
+                message = S.HEALTH_COUPLER_ADDRESS.format(
+                    device=label, address=coupler.address
+                )
+            else:
+                message = S.HEALTH_COUPLER_ADDRESS_USED.format(
+                    device=label, address=coupler.address, other=coupler.used_by
+                )
+            if coupler.may_repeat:
+                message = S.HEALTH_COUPLER_OR_REPEATER.format(message=message)
+            out.append(
+                Finding(
+                    Severity.WARNING,
+                    "address",
+                    message,
+                    coupler.node_id,
+                    check=CHECK_COUPLER_WITHOUT_FILTER_TABLE,
+                )
+            )
         return out
 
     def _check_ip_settings(

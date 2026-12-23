@@ -1221,6 +1221,8 @@ class ProjectService(
         # What became of the local copy of the project closed last; None without one.
         self.last_write_back: WriteBack | None = None
         self._app_cache: dict[str, Application] = {}
+        # Whether a download of the application writes a filter table, by its id.
+        self._filter_table_writers: dict[str, bool] = {}
         # missing_program_refs() of a revision: it is polled every frame, and every device without
         # an application would otherwise be looked up in the catalog (and logged) again each time.
         self._missing_refs: tuple[int, list[str]] | None = None
@@ -2334,6 +2336,7 @@ class ProjectService(
                     )
                 self._import_product_data()
                 self._sync_product_data()
+                self._note_loaded_filter_tables()
                 self._log.info(
                     "project opened",
                     path=str(path),
@@ -2532,6 +2535,7 @@ class ProjectService(
                 Path(tmp).unlink(missing_ok=True)
             # The new project is protected with the archive's password, else the one given for it.
             self.open(dest, project_password or password, placed=True)
+            self._note_loaded_filter_tables(imported=True)
         self._log.info("project imported", source=str(source), path=str(dest))
 
     @staticmethod
@@ -2720,6 +2724,7 @@ class ProjectService(
         self._dynui_used = {}
         self._dynui_idle = {}
         self._app_cache.clear()
+        self._filter_table_writers.clear()
         self._missing_refs = None
         self._snapshots = None
         self._new_snapshots.clear()
@@ -3940,7 +3945,8 @@ class ProjectService(
         added without them, or with ``require_additional_addresses`` not at all
         (``AdditionalAddressError``). A device added to the space ``space_id`` goes on the
         space's Current Line when no ``segment_id`` is given, in the same undo step. Without
-        ``address`` it gets the next free one of the line, none with ``no_address``;
+        ``address`` it gets the next free one of the line (a coupler x.y.0 when that is free, see
+        :meth:`_starts_at_zero`), none with ``no_address``;
         ``unassigned`` adds it on no line. Raises ``MediumError`` when the device's hardware
         does not support the medium of the segment (not with ``check_medium`` off). ``app`` is ``None`` for a product without an
         application program (e.g. a power supply): the device has its name and address only."""
@@ -3972,7 +3978,9 @@ class ProjectService(
             # fall back to no address rather than failing the add.
             try:
                 address = self._svc.next_free_individual_address_for_segment(
-                    self._pid, segment_id
+                    self._pid,
+                    segment_id,
+                    coupler=self._starts_at_zero(hardware2program_ref_id, segment_id),
                 )
             except ValueError:
                 address = None
@@ -7064,6 +7072,7 @@ class ProjectService(
             self._svc,
             self._pid,
             _INSTALLATION,
+            self._copy_starts_at_zero,
             self.group_address_style,
             functools.partial(
                 self._paste_device, plugin_data=plugin_data, on_lost=on_lost

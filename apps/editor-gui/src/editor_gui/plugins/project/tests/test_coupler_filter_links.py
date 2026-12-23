@@ -13,7 +13,6 @@ from sqlalchemy import event
 
 from editor_gui.plugins.project.service import GroupAddressInfo, ProjectService
 from editor_gui.plugins.project.service_mixins import group_links
-from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.tests.test_application_change import _setup
 from xknxeditor.download.filter_table import (
     addresses_in_filter_table,
@@ -263,14 +262,6 @@ def _segment_service(segment_coupler: bool) -> Any:
     service.coupler_filter_table = lambda node: ProjectService.coupler_filter_table(
         service, node
     )
-    service._pending_downloads = {}
-    service.pending_downloads = lambda: service._pending_downloads
-    service.couplers_needing_download = lambda: (
-        ProjectService.couplers_needing_download(service)
-    )
-    service.pending_download_text = lambda node: ProjectService.pending_download_text(
-        service, node
-    )
     return service
 
 
@@ -373,22 +364,3 @@ def test_a_routed_address_without_a_project_group_address_falls_back() -> None:
     assert table is not None
     tunnel = next(e for e in table.entries if e.raw == _TUNNEL)
     assert (tunnel.address, tunnel.name, tunnel.datapoint_type) == ("1/2/3", "", None)
-
-
-def test_couplers_need_download_when_a_routed_device_is_unsynced() -> None:
-    service = _segment_service(segment_coupler=True)
-    assert service.couplers_needing_download() == frozenset()
-    # The sensor 1.2.3 (links 1/2/3, which crosses both couplers) has unsynced group
-    # communication: both couplers that route it are flagged.
-    service._pending_downloads = {5: ("group_communication",)}
-    service.revision = 1  # a fresh revision, past the cached empty result
-    assert service.couplers_needing_download() == frozenset({1, 3})
-
-
-def test_pending_text_shows_the_filter_table_hint_for_a_stale_coupler() -> None:
-    service = _segment_service(segment_coupler=True)
-    service._pending_downloads = {5: ("group_communication",)}
-    # The line coupler 1.1.0 has nothing of its own pending, only its filter table is stale.
-    assert service.pending_download_text(1) == S.FILTER_TABLE_PENDING
-    # A non-coupler with nothing pending has no marker.
-    assert service.pending_download_text(2) == ""

@@ -3,7 +3,7 @@ from collections.abc import (
     Collection,
 )
 from dataclasses import dataclass, field
-from typing import Any, NamedTuple, cast
+from typing import TYPE_CHECKING, Any, NamedTuple, cast
 
 from editor_gui.concurrency import (
     io_guarded,
@@ -29,7 +29,12 @@ from xknxeditor.proj.core.addressing import (
     parse_ia,
 )
 from xknxeditor.proj.core.bus_load import BusLoad, Hardware
-from xknxeditor.proj.core.coupler_rules import CouplerDevice
+from xknxeditor.proj.core.coupler_rules import (
+    COUPLER_MASKS,
+    CouplerDevice,
+    couples_line,
+    has_medium_on_both_sides,
+)
 from xknxeditor.proj.core.medium import (
     IP_ROUTER_MASKS,
     MEDIUM_RF,
@@ -38,6 +43,9 @@ from xknxeditor.proj.core.medium import (
     device_fits,
     medium_name,
 )
+
+if TYPE_CHECKING:
+    from xknxeditor.proj.models import Device as DeviceRow
 
 __all__ = [
     "RouteCoupler",
@@ -663,6 +671,123 @@ class TopologyMixin(Declared):
             and self._catalog.ip_config(hardware2program_ref_id) != "Custom",
         )
 
+    def _coupler_medium(self, segment_id: int) -> str | None:
+        """The medium of the segment when it is where a line (or area) is coupled to the one
+        above: a line's main segment, not the backbone's; None for any other segment."""
+        found, medium = (
+            self._line_of_segment(segment_id),
+            self.segment_medium(segment_id),
+        )
+        if found is None or medium is None or not medium[1]:
+            return None
+        area_number, line = found
+        return None if area_number == line.line_number == 0 else medium[0]
+
+    def _placed_as_coupler(
+        self, hardware2program_ref_id: str | None, segment_id: int
+    ) -> bool:
+        """Whether a device on the segment can couple its line (or area) to the one above (see
+        :func:`couples_line`); not for a device the catalog lacks."""
+        medium = self._coupler_medium(segment_id)
+        if medium is None:
+            return False
+        device = self._coupler_device(hardware2program_ref_id)
+        return device is not None and couples_line(device, medium, main=True)
+
+    def _needs_filter_table(self, app: Any) -> bool | None:
+        """Whether a full download of the application ``app`` needs a filter table; None when its
+        product data cannot be read. Loads the application."""
+        from xknxeditor.download.filter_table import needs_filter_table
+
+        if app is None:
+            return False
+        try:
+            return needs_filter_table(app)
+        except Exception as error:
+            self._log.debug("application not readable", app=app.id, error=str(error))
+            return None
+
+    def _repeats_line(
+        self, hardware2program_ref_id: str | None, segment_id: int
+    ) -> bool | None:
+        """Whether a coupler on a line's main segment is a repeater there: it has the line's
+        medium on both sides, and the line above has another one. None when the line above has
+        that medium too: it can be either then."""
+        device = self._coupler_device(hardware2program_ref_id)
+        found, medium = (
+            self._line_of_segment(segment_id),
+            self.segment_medium(segment_id),
+        )
+        if (
+            device is None
+            or found is None
+            or medium is None
+            or not has_medium_on_both_sides(device, medium[0])
+        ):
+            return False
+        area_number, line = found
+        above = 0 if line.line_number == 0 else area_number
+        same_above = any(
+            upper.medium_type == medium[0]
+            for area in self.get_areas()
+            if area.area_number == above
+            for upper in self.get_lines(area.id)
+            if upper.line_number == 0
+        )
+        return None if same_above else True
+
+    def _starts_at_zero(
+        self, hardware2program_ref_id: str | None, segment_id: int
+    ) -> bool:
+        """Whether a device gets the number 0 on the segment while that is free: its hardware is
+        a coupler and the segment is a line's main one. Everything else starts at 1."""
+        if not hardware2program_ref_id:
+            return False
+        medium = self.segment_medium(segment_id)
+        roles = self._catalog.program_roles([hardware2program_ref_id])
+        is_coupler, _mask = roles.get(hardware2program_ref_id, (False, ""))
+        return is_coupler and medium is not None and medium[1]
+
+    def _copy_starts_at_zero(self, source: "DeviceRow", segment_id: int) -> bool:
+        """Whether a copy of ``source`` gets the number 0 on the segment (see
+        :meth:`_starts_at_zero`). When the catalog lacks its hardware program, a source at 0
+        with the application of a coupler is one."""
+        program = source.hardware2program_ref_id
+        if program and self._catalog.program_roles([program]):
+            return self._starts_at_zero(program, segment_id)
+        medium = self.segment_medium(segment_id)
+        if source.address != 0 or medium is None or not medium[1]:
+            return False
+        app = self._resolve_app(program, source.application_program_ref_id)
+        facts = app.available_facts() if app is not None else None
+        return facts is not None and facts.mask_version in COUPLER_MASKS
+
+    def takes_coupler_address(
+        self, device: Device, area_number: int, line_number: int
+    ) -> bool:
+        """Whether ``device`` gets the number 0 when its address moves it to the line
+        ``area_number.line_number``: 0 is free there and it starts at it."""
+        line = next(
+            (
+                line
+                for area in self.get_areas()
+                if area.area_number == area_number
+                for line in self.get_lines(area.id)
+                if line.line_number == line_number
+            ),
+            None,
+        )
+        if self._pid is None or line is None or line.main_segment_id is None:
+            return False
+        # A device on the line already stays in its segment.
+        segment_id = self.device_segments().get(device.node_id)
+        if segment_id not in {segment.id for segment in line.segments}:
+            segment_id = line.main_segment_id
+        program = self._svc.device_programs(self._pid).get(device.node_id)
+        return 0 not in self._svc.line_numbers_in_use(
+            self._pid, line.id
+        ) and self._starts_at_zero(program, segment_id)
+
     def _coupler_of(
         self, node_id: int, hardware2program_ref_id: str | None
     ) -> tuple[CouplerDevice, str] | None:
@@ -862,8 +987,10 @@ class TopologyMixin(Declared):
 
     def move_device_to_segment(self, node_id: int, segment_id: int) -> None:
         """Move a device to a segment: within its line it keeps its address, into another line
-        it gets that line's lowest free one. Undoable. Raises ``MediumError`` when the device's
-        hardware does not support the segment's medium, ``ValueError`` when the line is full."""
+        it gets that line's lowest free one. A coupler moved to a line's main segment, also
+        within its line, gets x.y.0 when that is free. Undoable. Raises ``MediumError`` when the
+        device's hardware does not support the segment's medium, ``ValueError`` when the line is
+        full."""
         if self._pid is None or self._address_change_blocked(node_id):
             return
         placement = self._svc.device_placement(self._pid, node_id)
@@ -886,11 +1013,19 @@ class TopologyMixin(Declared):
         )
         if target_line is None:
             raise ValueError(f"no segment with id {segment_id}")
-        address = (
-            placement.address
-            if target_line.id == placement.line_id
-            else self._svc.next_free_individual_address(self._pid, target_line.id)
-        )
+        coupler = self._starts_at_zero(placement.hardware2program_ref_id, segment_id)
+        if target_line.id != placement.line_id:
+            address = self._svc.next_free_individual_address(
+                self._pid, target_line.id, coupler=coupler
+            )
+        elif (
+            coupler
+            and placement.address is not None
+            and 0 not in self._svc.line_numbers_in_use(self._pid, target_line.id)
+        ):
+            address = 0
+        else:
+            address = placement.address
         step = functools.partial(
             self._svc.move_device,
             self._pid,

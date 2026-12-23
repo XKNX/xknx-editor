@@ -19,6 +19,7 @@ from xknx.telegram import GroupAddress, IndividualAddress
 
 from editor_gui import settings as app_settings
 from editor_gui.plugins.connection import plugin as plugin_module
+from editor_gui.plugins.connection import settings_store
 from editor_gui.plugins.connection.ip_server import IpServer, IpServerSettings
 from editor_gui.plugins.connection.plugin import ConnectionPlugin, ConnectionState
 from editor_gui.plugins.connection.service import LinkInfo
@@ -218,7 +219,7 @@ class TestSettings:
         plugin = _plugin()
         plugin._usb_target = UsbTarget.of(_DEVICE)
         plugin._save_current_settings()
-        stored = plugin_module.load_settings("connection")
+        stored = app_settings.load_settings("connection")
         assert stored["usb_interface"]["serial_number"] == "00C501053FB2"
         loaded = _plugin()
         loaded._load_saved_settings()
@@ -231,7 +232,7 @@ class TestSettings:
         # a gateway chosen instead replaces it
         loaded._usb_target = None
         loaded._save_current_settings()
-        assert plugin_module.load_settings("connection")["usb_interface"] is None
+        assert app_settings.load_settings("connection")["usb_interface"] is None
 
 
 class TestPlugin:
@@ -700,12 +701,9 @@ class TestInterfaceAddress:
         self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
     ) -> None:
         monkeypatch.setattr(app_settings, "config_dir", lambda: tmp_path)
-        plugin = _plugin()
-        plugin._usb_addresses = {"0681:0014:": "1.1.250"}
-        ConnectionPlugin._save_current_settings(plugin)
-        plugin._usb_addresses = {}
-        plugin._load_saved_settings()
-        assert plugin._usb_addresses == {"0681:0014:": "1.1.250"}
+        addresses = {"0681:0014:": "1.1.250"}
+        settings_store.save(settings_store.ConnectionSettings(usb_addresses=addresses))
+        assert settings_store.load().usb_addresses == addresses
 
 
 class TestInterfaceSettingsDialog:
@@ -1302,7 +1300,7 @@ async def test_configuring_ip_preserves_usb_until_disconnect(
     plugin._state = ConnectionState.CONNECTED
     assert plugin.configure("192.0.2.9", "", routing=False) == "tunneling"
     assert plugin.usb_target == UsbTarget.of(_DEVICE)
-    stored = plugin_module.load_settings("connection")
+    stored = app_settings.load_settings("connection")
     assert stored["controller_ip"] == "192.0.2.9"
     assert stored["usb_interface"] is None
     await plugin._disconnect_async()

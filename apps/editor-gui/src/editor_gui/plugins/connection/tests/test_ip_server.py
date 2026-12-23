@@ -21,6 +21,7 @@ from xknx.telegram import GroupAddress, IndividualAddress
 
 from editor_gui import settings as app_settings
 from editor_gui.plugins.connection import plugin as plugin_module
+from editor_gui.plugins.connection import settings_store
 from editor_gui.plugins.connection.ip_server import (
     IpServerSettings,
     OpenTunnel,
@@ -28,7 +29,7 @@ from editor_gui.plugins.connection.ip_server import (
     parse_tunnel_addresses,
     suggest_tunnel_addresses,
 )
-from editor_gui.plugins.connection.plugin import ConnectionPlugin, ConnectionState
+from editor_gui.plugins.connection.plugin import ConnectionState
 from editor_gui.plugins.connection.service import ConnectionService
 from editor_gui.plugins.connection.strings import S
 from editor_gui.plugins.connection.usb import UsbTarget
@@ -108,12 +109,8 @@ class TestSettings:
         ) == IpServerSettings(tunnel_addresses=("1.0.240",))
         # in the connection settings
         monkeypatch.setattr(app_settings, "config_dir", lambda: tmp_path)
-        plugin = _plugin()
-        plugin._ip_settings = settings
-        ConnectionPlugin._save_current_settings(plugin)
-        plugin._ip_settings = IpServerSettings()
-        plugin._load_saved_settings()
-        assert plugin.ip_server_settings == settings
+        settings_store.save(settings_store.ConnectionSettings(ip_settings=settings))
+        assert settings_store.load().ip_settings == settings
 
     def test_tunnel_addresses_are_checked(self) -> None:
         def project(address: str) -> str | None:

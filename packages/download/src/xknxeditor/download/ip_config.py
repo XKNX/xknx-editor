@@ -100,8 +100,9 @@ def _ipv4(text: str | None) -> bytes | None:
     return address.packed if address.version == 4 else None
 
 
-def _friendly_name(name: str) -> bytes:
-    """The name in ISO 8859-1, transliterated where needed, cut or padded with zeros to 30."""
+def friendly_name(name: str) -> bytes:
+    """The name as the device stores it: in ISO 8859-1, transliterated where needed, cut or
+    padded with zeros to 30."""
     text = name.strip()
     try:
         data = text.encode("latin-1")
@@ -199,7 +200,7 @@ def ip_config_controls(
     controls.append(
         _write(
             PID_FRIENDLY_NAME,
-            _friendly_name(config.friendly_name),
+            friendly_name(config.friendly_name),
             _FRIENDLY_NAME_LENGTH,
         )
     )

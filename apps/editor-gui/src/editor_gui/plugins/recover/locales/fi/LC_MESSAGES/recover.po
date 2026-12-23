@@ -211,6 +211,9 @@ msgid_plural "%(count)d group objects"
 msgstr[0] "%(count)d ryhmäobjekti"
 msgstr[1] "%(count)d ryhmäobjektia"
 
+msgid "Verify: tables not loaded in the device, needs a full download"
+msgstr "Tarkistus: taulukoita ei ole ladattu laitteeseen, tarvitaan täysi lataus"
+
 msgid "Verify: %(count)d byte differs"
 msgid_plural "Verify: %(count)d bytes differ"
 msgstr[0] "Tarkistus: %(count)d tavu poikkeaa"
