@@ -20,6 +20,7 @@ from editor_gui.plugins.health.service import CHECKS
 from editor_gui.plugins.health.strings import S
 from editor_gui.plugins.mcp.server import build_server
 from editor_gui.plugins.monitor.service import MonitorKind
+from editor_gui.plugins.project.tests._couplers import add, segment_of, write_products
 
 from .test_server import _FIXTURE, _build_ctx, _data
 
@@ -266,3 +267,31 @@ async def test_a_write_from_outside_the_project_in_the_group_monitor_is_a_source
         assert await _missing(client) == ["1/1/2"]
         ctx.monitor.clear_log(MonitorKind.GROUP)
         assert await _missing(client) == ["1/1/1", "1/1/2"]
+
+
+async def test_a_router_cut_off_from_the_secured_routing(
+    tmp_path: Path,
+) -> None:
+    ctx = _build_ctx(tmp_path)
+    project = ctx.api.project
+    write_products(tmp_path / "couplers.knxprod")
+    project._catalog.import_knxprod(tmp_path / "couplers.knxprod")
+    check = "router_without_secured_routing"
+    async with Client(build_server(ctx)) as client:
+        await _data(client, "project_new", path=str(tmp_path / "p.xknx"))
+        project.set_project_password("secret")
+        area = next(a for a in project.get_areas() if a.area_number == 1)
+        assert project.create_line(area.id, 2, "", "MT-0") is not None
+        add(project, "secure ip router", segment_of(project, 1, 1), address=0)
+        router = add(project, "ip router", segment_of(project, 1, 2), address=0)
+        health = await _data(client, "project_health", checks=[check])
+        assert [
+            (i["check"], i["severity"], i["category"], i["device_node_id"])
+            for i in health["items"]
+        ] == [(check, "warning", "ip-settings", router)]
+        assert health["items"][0]["message"] == (
+            S.HEALTH_ROUTER_CANNOT_BE_SECURED.format(device="1.2.0  ip router")
+        )
+        await _data(client, "project_health_set_checks_hidden", checks=[check])
+        shown = await _data(client, "project_health", include_hidden=False)
+        assert check not in {i["check"] for i in shown["items"]}

@@ -64,6 +64,12 @@ msgstr "{device}: η {address} είναι η διεύθυνση broadcast του
 msgid "{device}: default gateway {gateway} is outside the subnet of {address} (subnet mask {mask})"
 msgstr "{device}: η προεπιλεγμένη πύλη {gateway} είναι εκτός του υποδικτύου της {address} (μάσκα υποδικτύου {mask})"
 
+msgid "{device}: cut off from the routers that use secured routing on the IP backbone; activate its secure commissioning, or turn off the security of the backbone"
+msgstr "{device}: αποκομμένος από τους δρομολογητές που χρησιμοποιούν ασφαλή δρομολόγηση στην κεντρική γραμμή IP· ενεργοποιήστε την ασφαλή θέση σε λειτουργία του ή απενεργοποιήστε την ασφάλεια της κεντρικής γραμμής"
+
+msgid "{device}: cut off from the routers that use secured routing on the IP backbone, which it does not support; replace it, or turn off the security of the backbone"
+msgstr "{device}: αποκομμένος από τους δρομολογητές που χρησιμοποιούν ασφαλή δρομολόγηση στην κεντρική γραμμή IP, την οποία δεν υποστηρίζει· αντικαταστήστε τον ή απενεργοποιήστε την ασφάλεια της κεντρικής γραμμής"
+
 msgid "{device}: group object {object} ({size}) does not fit {address} {name} ({type}, {type_size})"
 msgstr "{device}: το αντικείμενο επικοινωνίας {object} ({size}) δεν ταιριάζει με {address} {name} ({type}, {type_size})"
 
@@ -132,6 +138,9 @@ msgstr "Μη Έγκυρη Μάσκα Υποδικτύου"
 
 msgid "Default Gateway Outside the Subnet"
 msgstr "Προεπιλεγμένη Πύλη Εκτός του Υποδικτύου"
+
+msgid "Router Without Secured Routing"
+msgstr "Δρομολογητής χωρίς ασφαλή δρομολόγηση"
 
 msgid "Group Object Size Mismatch"
 msgstr "Ασυμφωνία Μεγέθους Αντικειμένου Επικοινωνίας"

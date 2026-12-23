@@ -64,6 +64,12 @@ msgstr "{device}: {address} è l'indirizzo di broadcast della propria sottorete 
 msgid "{device}: default gateway {gateway} is outside the subnet of {address} (subnet mask {mask})"
 msgstr "{device}: il gateway predefinito {gateway} è fuori dalla sottorete di {address} (maschera di sottorete {mask})"
 
+msgid "{device}: cut off from the routers that use secured routing on the IP backbone; activate its secure commissioning, or turn off the security of the backbone"
+msgstr "{device}: isolato dai router che usano il routing sicuro sulla dorsale IP; attivare la sua messa in servizio sicura o disattivare la sicurezza della dorsale"
+
+msgid "{device}: cut off from the routers that use secured routing on the IP backbone, which it does not support; replace it, or turn off the security of the backbone"
+msgstr "{device}: isolato dai router che usano il routing sicuro sulla dorsale IP, che non supporta; sostituirlo o disattivare la sicurezza della dorsale"
+
 msgid "{device}: group object {object} ({size}) does not fit {address} {name} ({type}, {type_size})"
 msgstr "{device}: l'oggetto di comunicazione {object} ({size}) non è compatibile con {address} {name} ({type}, {type_size})"
 
@@ -135,6 +141,9 @@ msgstr "Maschera di sottorete non valida"
 
 msgid "Default Gateway Outside the Subnet"
 msgstr "Gateway predefinito fuori dalla sottorete"
+
+msgid "Router Without Secured Routing"
+msgstr "Router senza routing sicuro"
 
 msgid "Group Object Size Mismatch"
 msgstr "Dimensione dell'oggetto di comunicazione non compatibile"

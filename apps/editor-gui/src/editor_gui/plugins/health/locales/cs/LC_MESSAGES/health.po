@@ -64,6 +64,12 @@ msgstr "{device}: {address} je adresa všesměrového vysílání své podsítě
 msgid "{device}: default gateway {gateway} is outside the subnet of {address} (subnet mask {mask})"
 msgstr "{device}: výchozí brána {gateway} leží mimo podsíť adresy {address} (maska podsítě {mask})"
 
+msgid "{device}: cut off from the routers that use secured routing on the IP backbone; activate its secure commissioning, or turn off the security of the backbone"
+msgstr "{device}: odříznut od routerů, které na IP páteři používají zabezpečené směrování; aktivujte jeho zabezpečené uvedení do provozu, nebo vypněte zabezpečení páteře"
+
+msgid "{device}: cut off from the routers that use secured routing on the IP backbone, which it does not support; replace it, or turn off the security of the backbone"
+msgstr "{device}: odříznut od routerů, které na IP páteři používají zabezpečené směrování, jež nepodporuje; vyměňte ho, nebo vypněte zabezpečení páteře"
+
 msgid "{device}: group object {object} ({size}) does not fit {address} {name} ({type}, {type_size})"
 msgstr "{device}: skupinový objekt {object} ({size}) neodpovídá {address} {name} ({type}, {type_size})"
 
@@ -135,6 +141,9 @@ msgstr "Neplatná maska podsítě"
 
 msgid "Default Gateway Outside the Subnet"
 msgstr "Výchozí brána mimo podsíť"
+
+msgid "Router Without Secured Routing"
+msgstr "Router bez zabezpečeného směrování"
 
 msgid "Group Object Size Mismatch"
 msgstr "Nesouhlasí velikost skupinového objektu"

@@ -64,6 +64,12 @@ msgstr "{device}: {address} er broadcast-adressen for sit subnet (subnet mask {m
 msgid "{device}: default gateway {gateway} is outside the subnet of {address} (subnet mask {mask})"
 msgstr "{device}: standard gateway {gateway} ligger uden for subnettet for {address} (subnet mask {mask})"
 
+msgid "{device}: cut off from the routers that use secured routing on the IP backbone; activate its secure commissioning, or turn off the security of the backbone"
+msgstr "{device}: afskåret fra de routere, der bruger sikker routing på IP-backbonen; aktiver sikker idriftsættelse for den, eller slå sikkerheden for backbonen fra"
+
+msgid "{device}: cut off from the routers that use secured routing on the IP backbone, which it does not support; replace it, or turn off the security of the backbone"
+msgstr "{device}: afskåret fra de routere, der bruger sikker routing på IP-backbonen, hvilket den ikke understøtter; udskift den, eller slå sikkerheden for backbonen fra"
+
 msgid "{device}: group object {object} ({size}) does not fit {address} {name} ({type}, {type_size})"
 msgstr "{device}: gruppeobjekt {object} ({size}) passer ikke til {address} {name} ({type}, {type_size})"
 
@@ -132,6 +138,9 @@ msgstr "Ugyldig subnet mask"
 
 msgid "Default Gateway Outside the Subnet"
 msgstr "Standard gateway uden for subnettet"
+
+msgid "Router Without Secured Routing"
+msgstr "Router uden sikker routing"
 
 msgid "Group Object Size Mismatch"
 msgstr "Gruppeobjektets størrelse passer ikke"
