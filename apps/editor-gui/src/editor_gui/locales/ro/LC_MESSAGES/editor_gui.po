@@ -1896,3 +1896,6 @@ msgstr "Proiectul nu a putut fi salvat ca {path}: {error}. Este în continuare d
 
 msgid "Not saved as {path}: the project was closed, or another one was opened meanwhile."
 msgstr "Nu a fost salvat ca {path}: între timp proiectul a fost închis sau a fost deschis altul."
+
+msgid "Not exported to {path}: the project was closed, or another one was opened meanwhile."
+msgstr "Nu a fost exportat în {path}: între timp proiectul a fost închis sau a fost deschis altul."

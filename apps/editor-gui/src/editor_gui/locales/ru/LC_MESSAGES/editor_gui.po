@@ -1824,3 +1824,6 @@ msgstr "Не удалось сохранить проект как {path}: {erro
 
 msgid "Not saved as {path}: the project was closed, or another one was opened meanwhile."
 msgstr "Не сохранено как {path}: тем временем проект был закрыт или был открыт другой."
+
+msgid "Not exported to {path}: the project was closed, or another one was opened meanwhile."
+msgstr "Не экспортировано в {path}: тем временем проект был закрыт или был открыт другой."

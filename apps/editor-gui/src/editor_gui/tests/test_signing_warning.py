@@ -14,6 +14,7 @@ from xknxeditor.proj import ExportInputs
 def _app(tmp_path: Path, *, acknowledged: bool) -> SimpleNamespace:
     service = SimpleNamespace(
         working_path=tmp_path / "project.xknx",
+        download_generation=1,
         program_refs=Mock(return_value={}),
         export_inputs=ExportInputs,
         project_password=None,
@@ -37,11 +38,11 @@ def test_placeholder_key_defers_export(
     app = _app(tmp_path, acknowledged=False)
     dest = str(tmp_path / "export.knxproj")
 
-    KnxGuiApp._do_export_knxproj(app, dest)  # type: ignore[arg-type]
+    KnxGuiApp._do_export_knxproj(app, dest, 1)  # type: ignore[arg-type]
 
     # Deferred before any export work: a warning is requested and the call is remembered.
     assert app._signing_warning_requested is True
-    assert app._signing_warning_pending == (dest, None)
+    assert app._signing_warning_pending == (dest, 1, None)
     app._project_service.program_refs.assert_not_called()
 
 
@@ -54,7 +55,7 @@ def test_acknowledged_warning_lets_export_through(
     app._project_service.program_refs = Mock(side_effect=RuntimeError("past gate"))
 
     dest = str(tmp_path / "export.knxproj")
-    KnxGuiApp._do_export_knxproj(app, dest)  # type: ignore[arg-type]
+    KnxGuiApp._do_export_knxproj(app, dest, 1)  # type: ignore[arg-type]
     app._project_service.program_refs.assert_called_once()
     app._show_export_failure.assert_called_once_with(dest, "past gate")
     assert app._signing_warning_requested is False
@@ -68,7 +69,7 @@ def test_valid_key_does_not_warn(
     app._project_service.program_refs = Mock(side_effect=RuntimeError("past gate"))
 
     dest = str(tmp_path / "export.knxproj")
-    KnxGuiApp._do_export_knxproj(app, dest)  # type: ignore[arg-type]
+    KnxGuiApp._do_export_knxproj(app, dest, 1)  # type: ignore[arg-type]
     app._project_service.program_refs.assert_called_once()
     app._show_export_failure.assert_called_once_with(dest, "past gate")
     assert app._signing_warning_requested is False

@@ -1788,3 +1788,6 @@ msgstr "无法将项目另存为 {path}：{error}。项目仍在原位置打开�
 
 msgid "Not saved as {path}: the project was closed, or another one was opened meanwhile."
 msgstr "未另存为 {path}：在此期间项目已关闭，或打开了另一个项目。"
+
+msgid "Not exported to {path}: the project was closed, or another one was opened meanwhile."
+msgstr "未导出到 {path}：在此期间项目已关闭，或打开了另一个项目。"

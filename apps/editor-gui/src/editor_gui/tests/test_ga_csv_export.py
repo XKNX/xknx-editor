@@ -35,6 +35,7 @@ def project(tmp_path: Path, log: LogService) -> Iterator[ProjectService]:
 def _export(project: ProjectService, dest: Path, file_format: str) -> Any:
     app = SimpleNamespace(
         _project_service=project,
+        _catalog_service=project._catalog,
         _ga_export_options={
             "format": file_format,
             "csv_layout": "3/1",
@@ -47,7 +48,7 @@ def _export(project: ProjectService, dest: Path, file_format: str) -> Any:
     )
     app._flash_toast = app.done.append
     app._warn_toast = app.warned.append
-    KnxGuiApp._do_export_ga_export(app, str(dest))  # type: ignore[arg-type]  # pyright: ignore[reportPrivateUsage]
+    KnxGuiApp._do_export_ga_export(app, str(dest), project.download_generation)  # type: ignore[arg-type]  # pyright: ignore[reportPrivateUsage]
     return app
 
 
