@@ -5641,8 +5641,8 @@ msgstr "Зміну не збережено: не вдалося записати
 msgid "The project file {path} is write-protected, so changes cannot be saved. To edit the project, save it somewhere else with {save_as}."
 msgstr "Файл проєкту {path} захищений від запису, тому зміни не можна зберегти. Щоб редагувати проєкт, збережіть його в іншому місці за допомогою {save_as}."
 
-msgid "The reset was sent, but the device did not confirm it. Some devices restart without confirming a reset, so check the device."
-msgstr "Скидання надіслано, але пристрій його не підтвердив. Деякі пристрої перезавантажуються без підтвердження скидання, тому перевірте пристрій."
+msgid "The reset was sent, but the device did not confirm it. Some devices ignore this command, others restart without confirming it, so check the device."
+msgstr "Скидання надіслано, але пристрій його не підтвердив. Деякі пристрої ігнорують цю команду, інші перезавантажуються без підтвердження, тому перевірте пристрій."
 
 msgid "The device refused the reset (error code {code})."
 msgstr "Пристрій відхилив скидання (код помилки {code})."

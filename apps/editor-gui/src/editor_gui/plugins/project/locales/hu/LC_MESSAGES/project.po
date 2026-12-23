@@ -5612,8 +5612,8 @@ msgstr "A módosítás nem lett mentve: a(z) {path} projektfájl nem írható. E
 msgid "The project file {path} is write-protected, so changes cannot be saved. To edit the project, save it somewhere else with {save_as}."
 msgstr "A(z) {path} projektfájl írásvédett, ezért a módosítások nem menthetők. A projekt szerkesztéséhez mentse máshová a {save_as} paranccsal."
 
-msgid "The reset was sent, but the device did not confirm it. Some devices restart without confirming a reset, so check the device."
-msgstr "Az alaphelyzetbe állítás elküldve, de a készülék nem erősítette meg. Egyes készülékek megerősítés nélkül indulnak újra, ezért ellenőrizze a készüléket."
+msgid "The reset was sent, but the device did not confirm it. Some devices ignore this command, others restart without confirming it, so check the device."
+msgstr "Az alaphelyzetbe állítás elküldve, de a készülék nem erősítette meg. Egyes készülékek figyelmen kívül hagyják ezt a parancsot, mások megerősítés nélkül indulnak újra, ezért ellenőrizze a készüléket."
 
 msgid "The device refused the reset (error code {code})."
 msgstr "A készülék elutasította az alaphelyzetbe állítást (hibakód: {code})."
