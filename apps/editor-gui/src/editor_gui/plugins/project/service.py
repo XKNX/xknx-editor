@@ -31,6 +31,7 @@ from editor_gui.concurrency import (
     io_guarded,
     raise_on_refusal,
     revision_cached,
+    revision_cached_by_args,
 )
 from editor_gui.device import (
     FLAG_LABELS,
@@ -7416,8 +7417,11 @@ class ProjectService(
         )
         return created
 
+    @io_guarded(list)
+    @revision_cached_by_args
     def extended_copy_sources(self, kind: SourceKind) -> list[tuple[int, str]]:
-        """What Extended Copy can copy as ``kind`` (see :func:`.extended_copy.copy_sources`)."""
+        """What Extended Copy can copy as ``kind`` (see :func:`.extended_copy.copy_sources`).
+        The Tools window reads it several times in every frame."""
         if self._pid is None:
             return []
         return copy_sources(self._installation(), kind, self.group_address_style)
@@ -7427,32 +7431,38 @@ class ProjectService(
     ) -> list[tuple[int, str]]:
         """Where Extended Copy can put copies of the elements ``ids`` of ``kind`` (see
         :func:`.extended_copy.copy_targets`)."""
+        return self._copy_targets(kind, self.extended_copy_level(kind, ids))
+
+    @io_guarded(list)
+    @revision_cached_by_args
+    def _copy_targets(
+        self, kind: SourceKind, level: str | None
+    ) -> list[tuple[int, str]]:
         if self._pid is None:
             return []
-        return copy_targets(
-            self._installation(),
-            kind,
-            self.group_address_style,
-            self.extended_copy_level(kind, ids),
-        )
+        return copy_targets(self._installation(), kind, self.group_address_style, level)
 
     def extended_copy_level(self, kind: SourceKind, ids: list[int]) -> str | None:
         """For group ranges, the level copies are made at: "main" when ``ids`` hold a main
         group (middle groups then go along in copies of their main groups), else "middle" or
         (free style) "free"; None for none."""
-        if self._pid is None or kind is not SourceKind.GROUP_RANGES:
+        if kind is not SourceKind.GROUP_RANGES or not ids:
             return None
-        from xknxeditor.proj.models import GroupRange
-
-        levels = {
-            range_level(group, self.group_address_style)
-            for group in (self._svc.row(self._pid, GroupRange, i) for i in ids)
-            if group is not None
-        }
+        by_id = self._copy_range_levels()
+        levels = {by_id.get(i) for i in ids}
         for level in ("main", "free", "middle"):
             if level in levels:
                 return level
         return None
+
+    @io_guarded(dict)
+    @revision_cached
+    def _copy_range_levels(self) -> dict[int, str]:
+        """The level of every group range (see :func:`.extended_copy.range_level`) by its id."""
+        if self._pid is None:
+            return {}
+        style = self.group_address_style
+        return {r.id: range_level(r, style) for r in self._installation().group_ranges}
 
     def move_pasted(
         self, kind: PasteKind, ids: list[int], target: PasteTarget
