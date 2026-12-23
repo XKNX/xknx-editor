@@ -5689,6 +5689,9 @@ msgstr "Endringen ble ikke lagret: et annet program bruker prosjektfilen {path}.
 msgid "The change was not saved: the project file {path} could not be written. Check the disk and try again, or save the project somewhere else with {save_as}."
 msgstr "Endringen ble ikke lagret: det var ikke mulig å skrive til prosjektfilen {path}. Kontroller disken og prøv igjen, eller lagre prosjektet et annet sted med {save_as}."
 
+msgid "The change was not saved: another editor has changed the project {path} since it was opened here. Open the project again to go on with its current state."
+msgstr "Endringen ble ikke lagret: en annen editor har endret prosjektet {path} siden det ble åpnet her. Åpne prosjektet på nytt for å fortsette med den gjeldende tilstanden."
+
 msgid "The project file {path} is write-protected, so changes cannot be saved. To edit the project, save it somewhere else with {save_as}."
 msgstr "Prosjektfilen {path} er skrivebeskyttet, så endringer kan ikke lagres. Lagre prosjektet et annet sted med {save_as} for å redigere det."
 

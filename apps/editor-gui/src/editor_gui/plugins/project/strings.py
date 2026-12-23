@@ -49,6 +49,14 @@ class ProjectStrings:
         )
 
     @property
+    def WRITE_ERROR_CHANGED(self) -> str:
+        return _(
+            "The change was not saved: another editor has changed the project {path} "
+            "since it was opened here. Open the project again to go on with its current "
+            "state."
+        )
+
+    @property
     def PROJECT_READ_ONLY(self) -> str:
         return _(
             "The project file {path} is write-protected, so changes cannot be saved. "

@@ -5715,6 +5715,9 @@ msgstr "Breytingin var ekki vistuð: annað forrit er að nota verkefnisskrána 
 msgid "The change was not saved: the project file {path} could not be written. Check the disk and try again, or save the project somewhere else with {save_as}."
 msgstr "Breytingin var ekki vistuð: ekki tókst að skrifa í verkefnisskrána {path}. Athugaðu diskinn og reyndu aftur, eða vistaðu verkefnið annars staðar með {save_as}."
 
+msgid "The change was not saved: another editor has changed the project {path} since it was opened here. Open the project again to go on with its current state."
+msgstr "Breytingin var ekki vistuð: annar ritill hefur breytt verkefninu {path} síðan það var opnað hér. Opnaðu verkefnið aftur til að halda áfram með núverandi stöðu þess."
+
 msgid "The project file {path} is write-protected, so changes cannot be saved. To edit the project, save it somewhere else with {save_as}."
 msgstr "Verkefnisskráin {path} er ritvarin og því er ekki hægt að vista breytingar. Til að breyta verkefninu skaltu vista það annars staðar með {save_as}."
 

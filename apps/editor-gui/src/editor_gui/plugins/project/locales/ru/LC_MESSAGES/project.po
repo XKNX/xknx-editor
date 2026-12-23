@@ -5749,6 +5749,9 @@ msgstr "Изменение не сохранено: файл проекта {pat
 msgid "The change was not saved: the project file {path} could not be written. Check the disk and try again, or save the project somewhere else with {save_as}."
 msgstr "Изменение не сохранено: не удалось записать файл проекта {path}. Проверьте диск и повторите попытку или сохраните проект в другом месте с помощью {save_as}."
 
+msgid "The change was not saved: another editor has changed the project {path} since it was opened here. Open the project again to go on with its current state."
+msgstr "Изменение не сохранено: другой редактор изменил проект {path} после того, как он был открыт здесь. Откройте проект снова, чтобы продолжить работу с его текущим состоянием."
+
 msgid "The project file {path} is write-protected, so changes cannot be saved. To edit the project, save it somewhere else with {save_as}."
 msgstr "Файл проекта {path} защищён от записи, поэтому изменения нельзя сохранить. Чтобы редактировать проект, сохраните его в другом месте с помощью {save_as}."
 

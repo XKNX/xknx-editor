@@ -1113,6 +1113,9 @@ class SecurityMixin(Declared):
         lost = _LOST_BY_RESET.get(erase_code)
         if self._pid is None or lost is None:
             return
+        # First, as it is stored also when another editor has changed the project.
+        if erase_code == FACTORY_RESET and confirmed:
+            self.record_factory_reset(device)
         flags: dict[str, Any] = dict.fromkeys(lost, False)
         self.set_device_commissioning(
             device.node_id,
@@ -1120,8 +1123,6 @@ class SecurityMixin(Declared):
             clear_load_data="application_program_loaded" in lost,
             **flags,
         )
-        if erase_code == FACTORY_RESET and confirmed:
-            self.record_factory_reset(device)
 
     def record_secure_download(self, device: Device, result: object) -> None:
         """Record what a secured download left in the device (its ``DownloadResult``): the Tool

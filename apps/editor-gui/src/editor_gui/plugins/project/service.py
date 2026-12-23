@@ -610,6 +610,7 @@ def _write_error_text(problem: WriteProblem, path: Path) -> str:
         WriteProblem.FULL: S.WRITE_ERROR_FULL,
         WriteProblem.IN_USE: S.WRITE_ERROR_IN_USE,
         WriteProblem.FAILED: S.WRITE_ERROR_FAILED,
+        WriteProblem.CHANGED: S.WRITE_ERROR_CHANGED,
     }[problem]
     return _with_save_as(text, path)
 
@@ -7166,6 +7167,13 @@ class ProjectService(
     @io_guarded(lambda: 0)
     def cursor(self) -> int:
         return self._svc.cursor(self._pid) if self._pid is not None else 0
+
+    def require_unchanged(self) -> None:
+        """Raise a ``ProjectWriteError`` when another editor has changed the project since it was
+        opened here. Asked before a device is written: it would get what is out of date, and the
+        project could not record it."""
+        if self._pid is not None:
+            self._svc.require_unchanged(self._pid)
 
     @contextlib.contextmanager
     def rollback_on_error(

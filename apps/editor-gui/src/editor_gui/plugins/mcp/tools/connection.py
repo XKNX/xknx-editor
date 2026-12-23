@@ -1326,6 +1326,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         # Prepare and start under one lock. Wait for the bus only after releasing it.
         def start() -> tuple[Future[Any] | None, IpSecureConfig | None]:
             project = ctx.api.project
+            project.require_unchanged()
             ip_secure = project.download_ip_secure(device, parts, service.keyring)
             future = service.program_device(
                 device,
@@ -1382,18 +1383,21 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         def record() -> None:
             project = ctx.api.project
-            project.record_download(
-                nid,
-                resolved.value,
-                serial,
-                mac,
-                medium_config=parts.medium_config,
-                result=result,
-                filter_table=group_communication.filter_table
-                if group_communication
-                else None,
-            )
-            project.record_secure_download(device, result)
+            try:
+                project.record_download(
+                    nid,
+                    resolved.value,
+                    serial,
+                    mac,
+                    medium_config=parts.medium_config,
+                    result=result,
+                    filter_table=group_communication.filter_table
+                    if group_communication
+                    else None,
+                )
+            finally:
+                # As in OperationsService: also when the rest is refused.
+                project.record_secure_download(device, result)
             if ip_secure is not None and getattr(result, "secured", False):
                 project.record_ip_secure_download(device, ip_secure)
 
@@ -1558,9 +1562,12 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 "node_id": nid,
                 "address": device.individual_address,
             }
-        future = _for_target(
-            target, lambda: service.assign_individual_address_for_device(device)
-        )
+
+        def start() -> Future[Any] | None:
+            ctx.api.project.require_unchanged()
+            return service.assign_individual_address_for_device(device)
+
+        future = _for_target(target, start)
         if future is None:
             raise _not_started("the assignment")
         result = _await(future, timeout, "the assignment")
@@ -1651,9 +1658,12 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         if item is not None:
             result: MasterResetResult = item.result
         else:
-            future = ctx.run_locked(
-                lambda: service.master_reset_device(device, erase_code)
-            )
+
+            def start() -> Future[MasterResetResult] | None:
+                ctx.api.project.require_unchanged()
+                return service.master_reset_device(device, erase_code)
+
+            future = ctx.run_locked(start)
             if future is None:
                 raise _not_started("the reset")
             result = _await(future, timeout, "the reset")

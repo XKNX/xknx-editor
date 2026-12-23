@@ -5723,6 +5723,9 @@ msgstr "De wijziging is niet opgeslagen: een ander programma gebruikt het projec
 msgid "The change was not saved: the project file {path} could not be written. Check the disk and try again, or save the project somewhere else with {save_as}."
 msgstr "De wijziging is niet opgeslagen: er kon niet naar het projectbestand {path} worden geschreven. Controleer de schijf en probeer het opnieuw, of sla het project ergens anders op met {save_as}."
 
+msgid "The change was not saved: another editor has changed the project {path} since it was opened here. Open the project again to go on with its current state."
+msgstr "De wijziging is niet opgeslagen: een andere editor heeft het project {path} gewijzigd sinds het hier is geopend. Open het project opnieuw om met de huidige stand verder te gaan."
+
 msgid "The project file {path} is write-protected, so changes cannot be saved. To edit the project, save it somewhere else with {save_as}."
 msgstr "Het projectbestand {path} is tegen schrijven beveiligd, dus wijzigingen kunnen niet worden opgeslagen. Sla het project ergens anders op met {save_as} om het te bewerken."
 
