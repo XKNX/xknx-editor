@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import copy
 import threading
+import time
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, field, replace
 from typing import TYPE_CHECKING
@@ -20,12 +21,23 @@ from imgui_bundle import imgui
 from editor_gui.concurrency import raise_on_refusal
 from editor_gui.device import Device
 from editor_gui.plugins.project.strings import S
-from editor_gui.programming_dali import GuardedDaliOperation, reading_gateway_scenes
+from editor_gui.programming_dali import (
+    GuardedDaliOperation,
+    TemplateReadback,
+    compare_gateway_templates,
+    reading_gateway_scenes,
+    saved_dali_backup,
+)
 from editor_gui.theme import status_color
 from editor_gui.widgets.combo import combo
 from editor_gui.widgets.dialog import begin_dialog, dialog_buttons, end_dialog
 from editor_gui.widgets.dpi import px
-from editor_gui.widgets.tables import begin_data_table, data_table_headers
+from editor_gui.widgets.tables import (
+    begin_data_table,
+    data_table_headers,
+    text_table_height,
+)
+from editor_gui.widgets.tree import collapsing_header
 from xknxeditor.dali import DaliBusState, MdtDaliCommissioner
 from xknxeditor.dali.model import (
     GROUP_SINGLE,
@@ -35,11 +47,13 @@ from xknxeditor.dali.model import (
     EcgAssignment,
     Scene,
     SceneValue,
+    Template,
 )
 from xknxeditor.dali.profiles import profile_for
 
 if TYPE_CHECKING:
     from editor_gui.plugins.project.service import ProjectService
+    from xknxeditor.dali.template_comparison import CommandText, TemplateComparison
 
 # Type of the injected runner, which queues the operation: (device, op, channel, its name in
 # the Operations panel, completion on the GUI thread). (op gets a commissioner.)
@@ -87,6 +101,7 @@ def _task_text(task: str) -> str:
     """The running task as the user reads it."""
     texts = {
         "scan": S.DALI_TASK_SCAN,
+        "read-templates": S.DALI_TASK_TEMPLATES,
         "broadcast": S.DALI_TASK_BROADCAST,
         "blink": S.DALI_TASK_BLINK,
         "blink-stop": S.DALI_TASK_BLINK_STOP,
@@ -100,6 +115,8 @@ def _task_text(task: str) -> str:
 
 
 _MAX_LEVEL = 255
+# The operations that change neither the gateway nor the DALI bus.
+_READS = frozenset({"scan", "read-templates"})
 
 
 def _group_to_combo(group_index: int) -> int:
@@ -178,6 +195,9 @@ class _DeviceUi:
     # Successful async writes are persisted by the queue completion on the GUI thread.
     persist_pending: list[_Programmed] = field(default_factory=list[_Programmed])
     pending: str = ""
+    # The time control last read, compared with what the project holds, and when it was read.
+    templates: TemplateReadback | None = None
+    templates_read_at: str = ""
 
 
 @dataclass
@@ -282,8 +302,7 @@ class DaliCommissioningPanel:
                 channel,
                 text,
                 ended,
-                # Everything but a scan changes the gateway or the DALI bus.
-                label != "scan",
+                label not in _READS,
             )
         except Exception:
             self._ended(state, run)
@@ -430,6 +449,9 @@ class DaliCommissioningPanel:
             self._start(
                 device, "scan", S.DALI_SCAN, lambda c: c.scan(), store_scan=True
             )
+        imgui.same_line()
+        if imgui.button(S.DALI_READ_TEMPLATES):
+            self._start_read_templates(device, channel, state)
         if not read_only:
             self._render_bus_actions(device, state)
         imgui.end_disabled()
@@ -441,6 +463,13 @@ class DaliCommissioningPanel:
             imgui.text_colored(status_color("error"), error)
 
         self._render_confirm(device, key)
+        if state.templates is not None:
+            if state.templates.saved != saved_dali_backup(device, channel):
+                # Edited, undone or imported since: the comparison is with the project as it is.
+                state.templates = compare_gateway_templates(
+                    device, channel, state.templates.gateway
+                )
+            self._render_templates(state.templates, state.templates_read_at, scan)
 
         if scan is None:
             imgui.text_disabled(S.DALI_SCAN_HINT)
@@ -453,6 +482,123 @@ class DaliCommissioningPanel:
         )
         if not read_only:
             self._render_scenes(scan, state, busy=bool(busy))
+
+    def _start_read_templates(
+        self, device: Device, channel: int, state: _DeviceUi
+    ) -> None:
+        """Read the channel's time control and compare it with what the project holds then."""
+        read: list[list[Template]] = []
+
+        async def op(commissioner: MdtDaliCommissioner) -> None:
+            read.append(await commissioner.read_templates())
+
+        def complete() -> None:
+            if not read:  # it failed or was canceled
+                return
+            current = (
+                self._project.find_device_by_node_id(device.node_id)
+                if self._project is not None
+                else None
+            )
+            state.templates = compare_gateway_templates(
+                current or device, channel, read.pop()
+            )
+            state.templates_read_at = time.strftime("%H:%M:%S")
+
+        self._start(
+            device, "read-templates", S.DALI_READ_TEMPLATES, op, complete=complete
+        )
+
+    def _render_templates(
+        self, readback: TemplateReadback, read_at: str, scan: DaliBusState | None
+    ) -> None:
+        imgui.separator()
+        imgui.text(f"{S.E64_TIME_CONTROL} ({read_at})")
+        slots = (
+            {ecg.ets_ecg_index: ecg.slot for ecg in scan.present_ecgs} if scan else {}
+        )
+        if readback.error:
+            imgui.text_colored(status_color("error"), readback.error)
+        elif not readback.compared:
+            imgui.text_disabled(S.DALI_TEMPLATES_NOT_COMPARED)
+        if not readback.templates:
+            imgui.text_disabled(S.E64_NO_ENTRIES)
+        for entry in readback.templates:
+            index = entry.gateway.index
+            title = S.DALI_TEMPLATE_NUMBER.format(number=index + 1)
+            if name := readback.names.get(index):
+                title += f": {name}"
+            if entry.project is not None:
+                state = S.DALI_TEMPLATE_SAME if entry.same else S.DALI_TEMPLATE_DIFFERS
+                title += f" ({state})"
+            imgui.push_id(f"template_{index}")
+            if collapsing_header(f"{title.replace('##', '')}###template"):
+                self._render_template(entry, readback, slots)
+            imgui.pop_id()
+        imgui.separator()
+
+    def _render_template(
+        self,
+        entry: TemplateComparison,
+        readback: TemplateReadback,
+        slots: dict[int, int],
+    ) -> None:
+        imgui.text_wrapped(_template_settings(entry.gateway, readback, slots))
+        if entry.project is not None and (entry.members_differ or entry.options_differ):
+            imgui.push_style_color(imgui.Col_.text, status_color("warning"))
+            imgui.text_wrapped(
+                S.DALI_TEMPLATE_IN_PROJECT.format(
+                    settings=_template_settings(entry.project, readback, slots)
+                )
+            )
+            imgui.pop_style_color()
+        if not entry.commands:
+            return
+        columns = [
+            S.E64_TIME,
+            S.E64_FUNCTION,
+            S.E64_VALUE,
+            S.E64_FADE_TIME,
+            S.DALI_COL_WEEKDAYS,
+        ]
+        if entry.project is not None:
+            columns.append(S.E64_STATUS)
+        flags = (
+            imgui.TableFlags_.borders
+            | imgui.TableFlags_.row_bg
+            | imgui.TableFlags_.resizable
+        )
+        table = f"##dali_template_{len(columns)}"
+        # Its own height also where it scrolls sideways: such a table would fill the window.
+        size = imgui.ImVec2(0.0, text_table_height(len(entry.commands)))
+        if not begin_data_table(
+            table, len(columns), flags, size, scroll_when_narrow=True
+        ):
+            return
+        for column in columns:
+            imgui.table_setup_column(column)
+        data_table_headers()
+        for text, origin in entry.commands:
+            imgui.table_next_row()
+            cells = [
+                text.time,
+                _function_text(text.function),
+                _value_text(text),
+                text.fade,
+                _weekdays_text(text.weekdays),
+            ]
+            for cell in cells:
+                imgui.table_next_column()
+                imgui.text(cell)
+            if entry.project is not None:
+                imgui.table_next_column()
+                if origin == "both":
+                    imgui.text_disabled(S.DALI_COMMAND_ORIGIN[origin])
+                else:
+                    imgui.text_colored(
+                        status_color("warning"), S.DALI_COMMAND_ORIGIN[origin]
+                    )
+        imgui.end_table()
 
     def _render_bus_actions(self, device: Device, state: _DeviceUi) -> None:
         """The buttons beside the scan, which switch or change the DALI bus."""
@@ -620,7 +766,14 @@ class DaliCommissioningPanel:
             | imgui.TableFlags_.scroll_y
             | imgui.TableFlags_.reorderable
         )
-        if not begin_data_table("##dali_ecgs", 6, flags):
+        size = imgui.ImVec2(0.0, 0.0)  # the rest of the window
+        if state.templates is not None:
+            # Below the time control little or nothing of it may be left.
+            size.y = max(
+                imgui.get_content_region_avail().y,
+                min(text_table_height(len(present)), px(240.0)),
+            )
+        if not begin_data_table("##dali_ecgs", 6, flags, size):
             return
         imgui.table_setup_column("#", imgui.TableColumnFlags_.width_fixed, px(40.0))
         for col in (
@@ -720,6 +873,77 @@ class DaliCommissioningPanel:
         if imgui.button(S.DALI_PROGRAM_SCENES):
             state.pending = "scenes"
         imgui.end_disabled()
+
+
+def _function_text(function: str) -> str:
+    """A template command's function as Plugin Config names it."""
+    texts = {
+        "CallScene": S.E64_CALL_SCENE,
+        "CallEffect": S.E64_CALL_EFFECT,
+        "SetValue": S.E64_BRIGHTNESS,
+        "SetMinValue": S.E64_MIN_BRIGHTNESS,
+        "SetMaxValue": S.E64_MAX_BRIGHTNESS,
+        "SetMaxOnValue": S.E64_SWITCH_ON_LIMIT,
+        "ColourTemp": S.E64_COLOR_TEMPERATURE,
+    }
+    return texts.get(function, function.removeprefix("Colour"))
+
+
+def _value_text(text: CommandText) -> str:
+    """A template command's value with its unit; scenes and effects are counted from 1."""
+    if text.function.startswith("Set"):
+        return f"{text.value} %"
+    if text.function == "ColourTemp":
+        return f"{text.value} K"
+    if text.function in ("CallScene", "CallEffect"):
+        number, _, action = text.value.partition(" ")
+        words = {"start": S.E64_START, "stop": S.DALI_STOP}
+        return f"{int(number) + 1} {words.get(action, '')}".rstrip()
+    return text.value
+
+
+def _weekdays_text(mask: int) -> str:
+    """The days of ``mask`` (bit 0 = Monday)."""
+    days = list(S.E64_WEEKDAYS.values())
+    if mask & 127 == 127:
+        return f"{days[0]}-{days[-1]}"
+    return " ".join(day for bit, day in enumerate(days) if mask & (1 << bit))
+
+
+def _template_settings(
+    template: Template, readback: TemplateReadback, slots: dict[int, int]
+) -> str:
+    """The members, mode and options of ``template`` in one line. ``slots`` gives the row in the
+    table of the scan ("#") of an ECG number, which is another number."""
+
+    def named(text: str, name: str | None) -> str:
+        return f"{text} ({name})" if name else text
+
+    parts = [
+        *(
+            named(
+                S.DALI_GROUP_NUMBER.format(number=group),
+                readback.group_names.get(group),
+            )
+            for group in sorted(template.groups)
+        ),
+        *(
+            named(
+                f"{S.E64_ECG} {ecg + 1}" + (f" #{slots[ecg]}" if ecg in slots else ""),
+                readback.ecg_names.get(ecg),
+            )
+            for ecg in sorted(template.ecgs)
+        ),
+    ]
+    text = f"{S.E64_TEMPLATE_MEMBERS}: {', '.join(parts) or '-'}"
+    if template.commands:  # the gateway keeps the mode and options with the commands
+        modes = {0: S.E64_OFF, 1: S.E64_ACTIVE, 2: S.E64_CONTROLLED}
+        text += f". {S.E64_MODE}: {modes.get(template.mode, str(template.mode))}"
+        if template.overwritable:
+            text += f", {S.E64_MANUAL_OVERRIDE}"
+        if template.reset_on_midnight:
+            text += f", {S.E64_MIDNIGHT_RESET}"
+    return text
 
 
 def _confirm_text(kind: str) -> str:

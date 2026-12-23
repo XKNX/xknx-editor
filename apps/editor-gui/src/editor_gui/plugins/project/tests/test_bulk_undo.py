@@ -18,6 +18,7 @@ import pytest
 from editor_gui.concurrency import raise_on_refusal
 from editor_gui.plugins.catalog.tests.test_delete_product import _project_with_device
 from editor_gui.plugins.project.extended_copy import ExtendedCopyOptions, General
+from editor_gui.plugins.project.operations_service import OperationsService
 from editor_gui.plugins.project.paste import (
     GroupAddressCopy,
     PasteOptions,
@@ -737,10 +738,12 @@ def test_gui_dali_read_fails_when_its_backup_would_change_a_reserved_device(
     plugin._api.connection = Mock()
     future: Future[Any] = Future()
     queue = ProgramQueue(is_busy=lambda: future.done(), start=lambda _: future)
-    plugin._program_queue = queue
+    plugin.operations = OperationsService.__new__(OperationsService)
+    plugin.operations._api = plugin._api
+    plugin.operations.program_queue = queue
     proj.set_programming_guard(queue.programming, Mock())
     before = proj.cursor
-    item = plugin._queue_bus_action(
+    item = plugin.operations.enqueue_action(
         device.node_id,
         "dali",
         op=None,

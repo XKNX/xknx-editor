@@ -440,7 +440,7 @@ def test_queued_symbol_transfer_rechecks_target(change):
     from types import SimpleNamespace
     from unittest.mock import Mock
 
-    from editor_gui.plugins.project.plugin import ProjectPlugin
+    from editor_gui.plugins.project.operations_service import OperationsService
     from editor_gui.plugins.project.program_queue import ProgramQueue
 
     device = SimpleNamespace(
@@ -460,9 +460,9 @@ def test_queued_symbol_transfer_rechecks_target(change):
     connection = SimpleNamespace(run_mdt_symbols=Mock(), xknx=object())
     plugin = SimpleNamespace(
         _api=SimpleNamespace(project=project, connection=connection),
-        _program_queue=ProgramQueue(is_busy=lambda: True, start=lambda _: None),
+        program_queue=ProgramQueue(is_busy=lambda: True, start=lambda _: None),
     )
-    item = ProjectPlugin._queue_bus_action(
+    item = OperationsService.enqueue_action(
         plugin, 1, "mdt_symbols", symbols={2: b"\x00"}, writes=True
     )
     if change == "generation":
@@ -713,7 +713,7 @@ def test_queued_full_library_rejects_changed_default_selection(mdt_project):
     from types import SimpleNamespace
     from unittest.mock import Mock
 
-    from editor_gui.plugins.project.plugin import ProjectPlugin
+    from editor_gui.plugins.project.operations_service import OperationsService
     from editor_gui.plugins.project.program_queue import ProgramQueue
 
     project = mdt_project
@@ -722,9 +722,9 @@ def test_queued_full_library_rejects_changed_default_selection(mdt_project):
     connection = SimpleNamespace(run_mdt_symbols=Mock(), xknx=object())
     plugin = SimpleNamespace(
         _api=SimpleNamespace(project=project, connection=connection),
-        _program_queue=ProgramQueue(is_busy=lambda: True, start=lambda _: None),
+        program_queue=ProgramQueue(is_busy=lambda: True, start=lambda _: None),
     )
-    item = ProjectPlugin._queue_bus_action(
+    item = OperationsService.enqueue_action(
         plugin, node, "mdt_symbols", symbols=payload, writes=True, include_defaults=True
     )
     project.set_mdt_symbol_library(node, not project.mdt_symbols(node)["new_library"])

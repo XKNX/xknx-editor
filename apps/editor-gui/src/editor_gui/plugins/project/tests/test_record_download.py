@@ -249,15 +249,15 @@ def test_a_serial_number_taken_over_is_that_of_another_device(
     attempt, which then finds the serial number it expects."""
     from types import SimpleNamespace
 
-    from editor_gui.plugins.project.plugin import ProjectPlugin
+    from editor_gui.plugins.project.operations_service import OperationsService
 
     service, device = loaded
     node = device.node_id
-    plugin: Any = ProjectPlugin.__new__(ProjectPlugin)
+    plugin: Any = OperationsService.__new__(OperationsService)
     plugin._api = SimpleNamespace(project=service)
     # Also while the download of the device holds it.
     service.set_programming_guard(lambda _: "busy")
-    plugin._set_serial_number(device, _OTHER, taken_over=True)
+    plugin.set_serial_number(device, _OTHER, taken_over=True)
     service.set_programming_guard(lambda _: None)
     everything = {"individual_address", *_NOT_THE_ADDRESS}
     assert set(service.pending_downloads()[node]) == everything

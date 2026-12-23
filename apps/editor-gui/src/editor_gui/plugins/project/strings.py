@@ -6568,8 +6568,50 @@ class ProjectStrings:
     def DALI_READ_ONLY(self) -> str:
         return _(
             "XKNX Editor only reads this gateway so far. Use ETS to change its DALI "
-            "configuration. The values shown are not verified yet, compare them with ETS."
+            "configuration."
         )
+
+    @property
+    def DALI_READ_TEMPLATES(self) -> str:
+        return _("Read Time Control")
+
+    @property
+    def DALI_TASK_TEMPLATES(self) -> str:
+        return _("reading the time control")
+
+    @property
+    def DALI_TEMPLATE_NUMBER(self) -> str:
+        return _("Template {number}")
+
+    @property
+    def DALI_TEMPLATE_SAME(self) -> str:
+        return _("Same as in the project")
+
+    @property
+    def DALI_TEMPLATE_DIFFERS(self) -> str:
+        return _("Differs from the project")
+
+    @property
+    def DALI_TEMPLATES_NOT_COMPARED(self) -> str:
+        return _(
+            "The project has no saved time control of this channel to compare with."
+        )
+
+    @property
+    def DALI_TEMPLATE_IN_PROJECT(self) -> str:
+        return _("In the project: {settings}")
+
+    @property
+    def DALI_COL_WEEKDAYS(self) -> str:
+        return _("Weekdays")
+
+    @property
+    def DALI_COMMAND_ORIGIN(self) -> dict[str, str]:
+        return {
+            "both": _("In both"),
+            "gateway": _("Only in the gateway"),
+            "project": _("Only in the project"),
+        }
 
     @property
     def DALI_PROJECT_NOT_UPDATED(self) -> str:

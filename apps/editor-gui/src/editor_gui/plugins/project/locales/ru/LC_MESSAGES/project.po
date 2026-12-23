@@ -1664,8 +1664,38 @@ msgstr "Пересылается"
 
 msgid ""
 "XKNX Editor only reads this gateway so far. Use ETS to change its DALI "
-"configuration. The values shown are not verified yet, compare them with ETS."
-msgstr "Пока XKNX Editor только считывает данные этого шлюза. Изменить его конфигурацию DALI можно в ETS. Показанные значения ещё не проверены, сравните их с ETS."
+"configuration."
+msgstr "Пока XKNX Editor только считывает данные этого шлюза. Изменить его конфигурацию DALI можно в ETS."
+
+msgid "Read Time Control"
+msgstr "Считать управление по времени"
+
+msgid "reading the time control"
+msgstr "считывание управления по времени"
+
+msgid "Template {number}"
+msgstr "Шаблон {number}"
+
+msgid "Same as in the project"
+msgstr "Как в проекте"
+
+msgid "Differs from the project"
+msgstr "Отличается от проекта"
+
+msgid "The project has no saved time control of this channel to compare with."
+msgstr "В проекте нет сохранённого управления по времени этого канала для сравнения."
+
+msgid "In the project: {settings}"
+msgstr "В проекте: {settings}"
+
+msgid "In both"
+msgstr "В обоих"
+
+msgid "Only in the gateway"
+msgstr "Только в шлюзе"
+
+msgid "Only in the project"
+msgstr "Только в проекте"
 
 msgid "Connect to a KNX interface to commission the DALI bus."
 msgstr "Для ввода шины DALI в эксплуатацию подключитесь к интерфейсу KNX."

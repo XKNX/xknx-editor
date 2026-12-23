@@ -7,7 +7,7 @@ from concurrent.futures import Future
 from types import SimpleNamespace
 from typing import Any, cast
 
-from editor_gui.plugins.project.plugin import ProjectPlugin
+from editor_gui.plugins.project.operations_service import OperationsService
 
 
 def _plugin(serial: bytes | None, search: Future[str | None] | None) -> Any:
@@ -18,7 +18,7 @@ def _plugin(serial: bytes | None, search: Future[str | None] | None) -> Any:
         searched.append(found_serial)
         return search
 
-    plugin = cast(Any, object.__new__(ProjectPlugin))
+    plugin = cast(Any, object.__new__(OperationsService))
     plugin._api = SimpleNamespace(
         main_thread=None,
         project=SimpleNamespace(

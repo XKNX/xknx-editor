@@ -242,7 +242,7 @@ class GenericPluginPanel:
             if self._read_error:
                 imgui.text_colored(status_color("error"), self._read_error)
             if item is not None:
-                from editor_gui.plugins.project.ui.program_queue import state_text
+                from editor_gui.plugins.project.operation_text import state_text
 
                 if item.state is OperationState.FINISHED:
                     imgui.text_wrapped(S.MEMORY_COMPARE_LIVE)

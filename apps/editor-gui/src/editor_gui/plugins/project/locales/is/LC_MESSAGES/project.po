@@ -1600,8 +1600,38 @@ msgstr "Hluti af gögnum tækisins er ekki tiltækur."
 
 msgid ""
 "XKNX Editor only reads this gateway so far. Use ETS to change its DALI "
-"configuration. The values shown are not verified yet, compare them with ETS."
-msgstr "XKNX Editor les aðeins þessa gátt enn sem komið er. Notaðu ETS til að breyta DALI-stillingum hennar. Gildin sem sjást hafa ekki verið staðfest enn, berðu þau saman við ETS."
+"configuration."
+msgstr "XKNX Editor les aðeins þessa gátt enn sem komið er. Notaðu ETS til að breyta DALI-stillingum hennar."
+
+msgid "Read Time Control"
+msgstr "Lesa tímastýringu"
+
+msgid "reading the time control"
+msgstr "les tímastýringuna"
+
+msgid "Template {number}"
+msgstr "Sniðmát {number}"
+
+msgid "Same as in the project"
+msgstr "Eins og í verkefninu"
+
+msgid "Differs from the project"
+msgstr "Víkur frá verkefninu"
+
+msgid "The project has no saved time control of this channel to compare with."
+msgstr "Verkefnið á enga vistaða tímastýringu fyrir þessa rás til að bera saman við."
+
+msgid "In the project: {settings}"
+msgstr "Í verkefninu: {settings}"
+
+msgid "In both"
+msgstr "Í báðum"
+
+msgid "Only in the gateway"
+msgstr "Aðeins í gáttinni"
+
+msgid "Only in the project"
+msgstr "Aðeins í verkefninu"
 
 msgid "Connect to a KNX interface to commission the DALI bus."
 msgstr "Tengstu við KNX-skil til að gangsetja DALI-brautina."

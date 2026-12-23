@@ -194,12 +194,12 @@ def _read_serial(
     application: str, stored: bytes | None, serial: bytes = _SERIAL
 ) -> MagicMock:
     from editor_gui.device_info import DeviceInfo
-    from editor_gui.plugins.project.plugin import ProjectPlugin
+    from editor_gui.plugins.project.operations_service import OperationsService
     from xknxeditor.recover import AppId
 
     project = MagicMock()
     plugin = SimpleNamespace(
-        _api=SimpleNamespace(project=project), _project_serial=lambda node_id: stored
+        _api=SimpleNamespace(project=project), project_serial=lambda node_id: stored
     )
     device = SimpleNamespace(node_id=7, app=SimpleNamespace(id=application))
     result = DeviceInfo(
@@ -211,7 +211,7 @@ def _read_serial(
             application_version=0x51,
         ),
     )
-    ProjectPlugin._store_read_serial(plugin, device, result)  # type: ignore[arg-type]  # pyright: ignore[reportPrivateUsage, reportArgumentType]
+    OperationsService._store_read_serial(plugin, device, result)  # type: ignore[arg-type]  # pyright: ignore[reportPrivateUsage, reportArgumentType]
     return project
 
 
