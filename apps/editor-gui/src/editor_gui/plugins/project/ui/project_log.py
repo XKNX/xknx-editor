@@ -248,7 +248,7 @@ class ProjectLogPanel:
         """The comment as shown, filtered and sorted: "Encrypted" while it cannot be read."""
         if t.encrypted:
             return S.PROJECT_LOG_ENCRYPTED_COMMENT
-        return t.comment_plain or t.comment
+        return t.comment_plain if t.comment_plain is not None else t.comment
 
     def _read_sort(self) -> None:
         """The column and direction the user sorts by, from the header row."""
