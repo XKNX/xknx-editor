@@ -156,6 +156,9 @@ msgstr "Busovervågningen forbinder interfacet i busovervågningstilstand. Den n
 msgid "The bus monitor is not supported for this connection type. It needs a tunnelling connection."
 msgstr "Busovervågningen understøttes ikke for denne forbindelsestype. Den kræver en tunneling-forbindelse."
 
+msgid "No gateway address is set."
+msgstr "Der er ikke angivet nogen gatewayadresse."
+
 msgid "The interface does not support bus monitor mode."
 msgstr "Interfacet understøtter ikke busovervågningstilstand."
 

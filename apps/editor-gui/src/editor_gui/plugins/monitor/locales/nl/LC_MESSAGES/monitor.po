@@ -34,6 +34,9 @@ msgstr "De busmonitorverbinding kon niet tot stand worden gebracht."
 msgid "The normal connection is restored."
 msgstr "De normale verbinding is hersteld."
 
+msgid "No gateway address is set."
+msgstr "Er is geen gatewayadres ingesteld."
+
 msgid "The interface does not support bus monitor mode."
 msgstr "De interface ondersteunt de busmonitormodus niet."
 

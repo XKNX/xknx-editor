@@ -156,6 +156,9 @@ msgstr "Il controllo bus connette l'interfaccia in modalità controllo bus. La c
 msgid "The bus monitor is not supported for this connection type. It needs a tunnelling connection."
 msgstr "Il controllo bus non è supportato per questo tipo di connessione. Richiede una connessione tunneling."
 
+msgid "No gateway address is set."
+msgstr "Nessun indirizzo gateway impostato."
+
 msgid "The interface does not support bus monitor mode."
 msgstr "L'interfaccia non supporta la modalità controllo bus."
 

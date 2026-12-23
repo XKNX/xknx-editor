@@ -34,6 +34,9 @@ msgstr "A buszmonitor-kapcsolat nem hozható létre."
 msgid "The normal connection is restored."
 msgstr "A normál kapcsolat helyreállt."
 
+msgid "No gateway address is set."
+msgstr "Nincs beállítva átjárócím."
+
 msgid "The interface does not support bus monitor mode."
 msgstr "Az interfész nem támogatja a buszmonitor módot."
 

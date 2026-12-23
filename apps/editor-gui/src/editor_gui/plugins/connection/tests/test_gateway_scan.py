@@ -13,6 +13,7 @@ from xknx.io.gateway_scanner import GatewayDescriptor
 from editor_gui.plugins.connection import discovery
 from editor_gui.plugins.connection.discovery import (
     DEFAULT_CONTROLLER_IP,
+    OLD_PLACEHOLDER_IP,
     fallback_ip,
     find_by_serial,
     scan_addresses,
@@ -112,3 +113,7 @@ def test_empty_discovery_tries_the_last_ip_then_the_configured_ip() -> None:
     assert fallback_ip(preferred_ip="10.0.0.1", controller_ip="10.0.0.2") == "10.0.0.1"
     assert fallback_ip(preferred_ip=None, controller_ip="10.0.0.2") == "10.0.0.2"
     assert fallback_ip(preferred_ip=None, controller_ip=DEFAULT_CONTROLLER_IP) is None
+    # The address earlier versions filled in counts only as the last one connected to.
+    old = OLD_PLACEHOLDER_IP
+    assert fallback_ip(preferred_ip=None, controller_ip=old) is None
+    assert fallback_ip(preferred_ip=old, controller_ip=old) == old

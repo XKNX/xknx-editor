@@ -156,6 +156,9 @@ msgstr "Bussövervakaren ansluter gränssnittet i bussövervakarläge. Den norma
 msgid "The bus monitor is not supported for this connection type. It needs a tunnelling connection."
 msgstr "Bussövervakaren stöds inte för den här anslutningstypen. Den kräver en tunneling-anslutning."
 
+msgid "No gateway address is set."
+msgstr "Ingen gatewayadress har angetts."
+
 msgid "The interface does not support bus monitor mode."
 msgstr "Gränssnittet stöder inte bussövervakarläge."
 

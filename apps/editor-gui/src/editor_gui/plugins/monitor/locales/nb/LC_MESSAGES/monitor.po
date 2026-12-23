@@ -156,6 +156,9 @@ msgstr "Busmonitoren kobler til grensesnittet i busmonitormodus. Den normale til
 msgid "The bus monitor is not supported for this connection type. It needs a tunnelling connection."
 msgstr "Busmonitoren støttes ikke for denne tilkoblingstypen. Den krever en tunneling-tilkobling."
 
+msgid "No gateway address is set."
+msgstr "Ingen gatewayadresse er angitt."
+
 msgid "The interface does not support bus monitor mode."
 msgstr "Grensesnittet støtter ikke busmonitormodus."
 

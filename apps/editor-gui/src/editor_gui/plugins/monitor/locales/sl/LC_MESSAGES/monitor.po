@@ -34,6 +34,9 @@ msgstr "Povezave monitorja vodila ni bilo mogoče vzpostaviti."
 msgid "The normal connection is restored."
 msgstr "Običajna povezava je obnovljena."
 
+msgid "No gateway address is set."
+msgstr "Naslov prehoda ni nastavljen."
+
 msgid "The interface does not support bus monitor mode."
 msgstr "Vmesnik ne podpira načina monitorja vodila."
 
