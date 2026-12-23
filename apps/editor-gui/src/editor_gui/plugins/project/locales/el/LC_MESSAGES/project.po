@@ -2846,6 +2846,9 @@ msgstr "Μια περιοχή διευθύνσεων ομάδας δεν μπο�
 msgid "A group address of the range is already in use there."
 msgstr "Μια διεύθυνση ομάδας της περιοχής χρησιμοποιείται ήδη εκεί."
 
+msgid "Group address {address} would become {reserved}, which is not valid. Give it another number first."
+msgstr "Η διεύθυνση ομάδας {address} θα γινόταν {reserved}, η οποία δεν είναι έγκυρη. Δώστε της πρώτα άλλον αριθμό."
+
 msgid "Add Areas…"
 msgstr "Προσθήκη Περιοχών…"
 

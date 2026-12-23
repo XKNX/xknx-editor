@@ -2846,6 +2846,9 @@ msgstr "Bir grup adresi aralığı kendisine veya içindeki bir aralığa taşı
 msgid "A group address of the range is already in use there."
 msgstr "Aralığın bir grup adresi orada zaten kullanılıyor."
 
+msgid "Group address {address} would become {reserved}, which is not valid. Give it another number first."
+msgstr "{address} grup adresi {reserved} olurdu, bu ise geçerli değil. Önce ona başka bir numara verin."
+
 msgid "Add Areas…"
 msgstr "Alan Ekle…"
 

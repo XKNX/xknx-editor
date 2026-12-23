@@ -2873,6 +2873,9 @@ msgstr "Obsega skupin ni mogoče premakniti vase ali v obseg v njem."
 msgid "A group address of the range is already in use there."
 msgstr "Skupinski naslov iz obsega je tam že v uporabi."
 
+msgid "Group address {address} would become {reserved}, which is not valid. Give it another number first."
+msgstr "Skupinski naslov {address} bi postal {reserved}, ki ni veljaven. Najprej mu dodelite drugo številko."
+
 msgid "Add Areas…"
 msgstr "Dodaj področja…"
 
