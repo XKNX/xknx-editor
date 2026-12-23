@@ -1266,6 +1266,15 @@ msgstr "Αυτόματη"
 msgid "A secured group address can only be linked to devices that are commissioned securely."
 msgstr "Μια ασφαλής διεύθυνση ομάδας μπορεί να συνδεθεί μόνο με συσκευές που τίθενται σε λειτουργία με ασφάλεια."
 
+msgid "These secured group addresses will be removed from the device's tunnels:"
+msgstr "Αυτές οι ασφαλείς διευθύνσεις ομάδων θα αφαιρεθούν από τα tunnel της συσκευής:"
+
+msgid "Deactivate Secure Tunneling"
+msgstr "Απενεργοποίηση ασφαλούς Tunnelling"
+
+msgid "Deactivate secure tunneling of {target}"
+msgstr "Απενεργοποίηση ασφαλούς Tunnelling: {target}"
+
 msgid "A secured group address can only be assigned to a secured tunnel of a device that is commissioned securely."
 msgstr "Μια ασφαλής διεύθυνση ομάδας μπορεί να αντιστοιχιστεί μόνο σε ασφαλές tunnel συσκευής που τίθεται σε λειτουργία με ασφάλεια."
 

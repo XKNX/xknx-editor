@@ -148,10 +148,6 @@ def test_a_secured_address_needs_a_secured_tunnel(site: _Site, by_group: bool) -
     refused()
     svc.set_ip_secrets(pid, site.device, secure_tunnelling=True)
     assert site.change(add=site.gas) is not None
-    # Taking one away needs no security.
-    svc.set_ip_secrets(pid, site.device, secure_tunnelling=False)
-    assert site.change(remove=site.gas[:1]) is not None
-    assert site.assigned() == {_ONE: [0x0802, 0x0901]}
 
 
 def _import_on(site: _Site, on_group: bool) -> None:
@@ -216,6 +212,122 @@ def test_an_address_on_an_unsecured_tunnel_is_not_secured(
     _SECURING[step](site)
     assert svc.cursor(pid) != cursor
     assert svc.group_address(pid, site.gas[0]).data_secure
+
+
+def _secured_site(site: _Site) -> None:
+    """Both tunnels secured: the first with the addresses 1 (``On``) and 2, the second with 1
+    and 3."""
+    svc, pid = site.svc, site.pid
+    svc.set_project_password(pid, "test-only")
+    svc.set_secure_commissioning(pid, site.device, True)
+    svc.set_group_address_security(pid, site.gas[0], "On")
+    site.change(_ONE, add=site.gas[:2])
+    site.change(_TWO, add=[site.gas[0], site.gas[2]])
+
+
+def test_deactivated_secure_commissioning_takes_the_secured_addresses_away(
+    site: _Site,
+) -> None:
+    """As it removes links: the tunnels of a device in the clear cannot have them."""
+    _secured_site(site)
+    svc, pid = site.svc, site.pid
+    cursor, before = svc.cursor(pid), site.assigned()
+    impact = svc.secure_commissioning_impact(pid, site.device)
+    assert impact.removed_assignments == [(_ONE, site.gas[0]), (_TWO, site.gas[0])]
+    assert impact.removed_links == impact.removed_from == []
+    svc.set_secure_commissioning(pid, site.device, False)
+    assert site.assigned() == {_ONE: [0x0802], _TWO: [0x0901]}
+    assert svc.undo(pid)
+    assert svc.cursor(pid) == cursor
+    assert site.assigned() == before
+    assert svc.secure_commissioning(pid, site.device)
+    assert svc.redo(pid)
+    assert site.assigned() == {_ONE: [0x0802], _TWO: [0x0901]}
+
+
+def test_unsecured_tunnels_lose_what_has_to_be_secured(site: _Site) -> None:
+    """One undo step with the switch: the addresses with ``On`` and those with a group object
+    that requires security, which the tunnel would put in the clear."""
+    _secured_site(site)
+    svc, pid = site.svc, site.pid
+    linked = svc.add_device(
+        pid,
+        site.session.get_one(Device, site.device).segment_id or 0,
+        "M-1_H-3_P-1",
+        address=9,
+        name="Sensor",
+        com_objects=[("M-1_A-1_O-1_R-1", None)],
+    )
+    svc.set_secure_commissioning(pid, linked, True)
+    (com_object,) = [
+        co.id for d in svc.devices(pid) if d.id == linked for co in d.com_objects
+    ]
+    svc.link_com_object(pid, com_object, site.gas[2])
+    svc.set_ip_secrets(pid, site.device, bus_interface_passwords={_ONE: "before"})
+    cursor, before = svc.cursor(pid), site.assigned()
+
+    def switch(secured: bool) -> None:
+        svc.set_ip_secrets(
+            pid,
+            site.device,
+            secure_tunnelling=secured,
+            requires_security=lambda co: co == com_object,
+        )
+
+    def secured() -> list[bool]:
+        return [svc.bus_interface_secured(pid, site.device, r) for r in (_ONE, _TWO)]
+
+    removed = [(_ONE, site.gas[0]), (_TWO, site.gas[0]), (_TWO, site.gas[2])]
+    assert (
+        svc.secure_tunnelling_impact(pid, site.device, lambda co: co == com_object)
+        == removed
+    )
+    switch(False)
+    assert secured() == [False, False]
+    assert site.assigned() == {_ONE: [0x0802]}
+    # A password is no undo step: the undo leaves the newer one.
+    svc.set_ip_secrets(pid, site.device, bus_interface_passwords={_ONE: "after"})
+    assert svc.undo(pid)
+    assert svc.cursor(pid) == cursor
+    assert secured() == [True, True] and site.assigned() == before
+    passwords = {
+        b.ref_id: b.password for b in svc.ip_secrets(pid, site.device).bus_interfaces
+    }
+    assert passwords[_ONE] == "after"
+    assert svc.redo(pid)
+    assert secured() == [False, False] and site.assigned() == {_ONE: [0x0802]}
+
+    # Without such an assignment the switch is no undo step, as before.
+    cursor = svc.cursor(pid)
+    assert svc.secure_tunnelling_impact(pid, site.device) == []
+    switch(True)
+    switch(False)
+    assert svc.cursor(pid) == cursor
+    assert secured() == [False, False]
+
+
+def test_unsecured_tunnels_have_to_be_loaded(site: _Site) -> None:
+    _secured_site(site)
+    svc, pid = site.svc, site.pid
+
+    def load() -> None:
+        svc.set_device_commissioning(
+            pid, site.device, medium_config_loaded=True, download=True
+        )
+
+    def loaded() -> bool:
+        return bool(site.session.get_one(Device, site.device).medium_config_loaded)
+
+    load()
+    svc.set_ip_secrets(pid, site.device, secure_tunnelling=False)
+    assert not loaded()
+    assert svc.undo(pid)
+    assert loaded()
+    assert svc.redo(pid)
+    load()
+    # The download, then the switch: the device holds the unsecured tunnels.
+    assert svc.undo(pid) and svc.undo(pid)
+    assert not loaded()
 
 
 def test_an_address_no_longer_assigned_can_be_secured(site: _Site) -> None:

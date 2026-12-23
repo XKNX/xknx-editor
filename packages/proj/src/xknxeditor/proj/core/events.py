@@ -2746,6 +2746,70 @@ class SetBusInterfaceGroupAddresses(Event):
         return cls(**data)
 
 
+@_register
+@dataclass
+class SetSecureTunnelling(Event):
+    """Secure all bus interfaces of a KNX IP Secure device the project has settings for, or none
+    of them (``@IsSecureEnabled``). Only a step when group addresses assigned to them go with it;
+    otherwise it is stored directly, like the passwords (``ProjectService.set_ip_secrets``). The
+    device gets it with its medium configuration, which is marked as not loaded."""
+
+    event_type: ClassVar[str] = "SetSecureTunnelling"
+
+    device_id: int
+    secured: bool
+    # By ``@RefId``.
+    old_secured: dict[str, bool] = field(default_factory=dict[str, bool])
+    medium_loaded: dict[str, Any] = field(default_factory=dict[str, Any])
+    cleared: dict[str, Any] = field(default_factory=dict[str, Any])
+    target: str = ""
+
+    def apply(self, session: Session) -> None:
+        device = session.get(Device, self.device_id)
+        if device is None:
+            return
+        self.target = self.target or device_text(device)
+        root = ip_secure.bus_interfaces(
+            (device.extra_subtrees or {}).get("BusInterfaces")
+        )
+        self.old_secured = {}
+        for element in root.iter("BusInterface"):
+            self.old_secured[element.get("RefId", "")] = ip_secure.stored_secure(
+                element
+            )
+            ip_secure.set_stored_secure(element, self.secured)
+        _store_bus_interfaces(device, root)
+        self.medium_loaded = mark_not_loaded(session, {self.device_id}, _MEDIUM)
+
+    def revert(self, session: Session) -> None:
+        device = session.get(Device, self.device_id)
+        if device is None:
+            return
+        root = ip_secure.bus_interfaces(
+            (device.extra_subtrees or {}).get("BusInterfaces")
+        )
+        for element in root.iter("BusInterface"):
+            old = self.old_secured.get(element.get("RefId", ""))
+            if old is not None:
+                ip_secure.set_stored_secure(element, old)
+        _store_bus_interfaces(device, root)
+        restore_loaded(session, self.medium_loaded, _MEDIUM)
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "device_id": self.device_id,
+            "secured": self.secured,
+            "old_secured": self.old_secured,
+            "medium_loaded": self.medium_loaded,
+            "cleared": self.cleared,
+            **_texts(self.target),
+        }
+
+    @classmethod
+    def from_dict(cls, data: dict[str, Any]) -> SetSecureTunnelling:
+        return cls(**data)
+
+
 def _store_bus_interfaces(device: Device, root: ET.Element) -> None:
     subtrees = dict(device.extra_subtrees or {})
     if len(root):

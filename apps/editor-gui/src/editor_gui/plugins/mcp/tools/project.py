@@ -1866,8 +1866,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         commissioned with its device certificate; refused when a KNX Secure table of it or of a
         device it communicates with would outgrow what the application allows (the error names
         the full device). Deactivated, it is programmed in the clear: its
-        "Auto" group addresses communicate in the clear and its links to group addresses with
-        Security "On" are removed (the result lists both)."""
+        "Auto" group addresses communicate in the clear, and its links to group addresses with
+        Security "On" are removed, as are such addresses from its tunnels (the result lists all
+        three; removed_assignments: {interface, group_address_id}, interface being the ref_id
+        from project_get_bus_interfaces)."""
         from xknxeditor.proj import ProjectPasswordRequired
 
         require_project(ctx)
@@ -1888,6 +1890,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 "secure_commissioning": activated,
                 "unsecured_group_address_ids": impact.unsecured if impact else [],
                 "removed_link_ids": impact.removed_links if impact else [],
+                "removed_assignments": _assignments(impact.removed_assignments)
+                if impact
+                else [],
             }
 
         return ctx.run_locked(_set)
@@ -1945,24 +1950,29 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         interface_ref_id: str | None = None,
         interface_password: str | None = None,
         secure_tunnelling: bool | None = None,
-    ) -> dict[str, str]:
+    ) -> dict[str, Any]:
         """Change a secure IP device's KNX IP Secure settings (the next download writes them).
         Identify the device by ``node_id`` OR ``device_address`` (an individual address like
         "1.0.30"); pass exactly one. Settable: its commissioning password, its authentication code, the password of one bus interface
         (``interface_ref_id`` from project_get_ip_secure) or whether its tunnels are secured.
-        Passwords have 1 to 20 Latin-1 characters."""
+        Passwords have 1 to 20 Latin-1 characters. Tunnels that are no longer secured
+        (``secure_tunnelling`` false) lose the group addresses assigned to them that have to be
+        secured, those with Security "On" or with a group object that requires security; only then
+        this is an undo step (project_undo). Returns {status, node_id, removed_assignments}, the
+        last one a list of {interface, group_address_id}."""
         from xknxeditor.proj import ProjectPasswordRequired
 
         require_project(ctx)
         if (interface_ref_id is None) != (interface_password is None):
             raise ToolError("give interface_ref_id and interface_password together")
 
-        def _set() -> dict[str, str]:
+        def _set() -> dict[str, Any]:
             device = _require_device(node_id, device_address)
             if project.ip_secure_settings(device) is None:
                 raise ToolError(
                     f"device {device.node_id} is no KNX IP Secure device commissioned securely"
                 )
+            before = _assigned(device)
             try:
                 project.set_ip_secure_settings(
                     device,
@@ -1977,9 +1987,29 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 raise ToolError("set a project password first") from exc
             except ValueError as exc:
                 raise ToolError(f"not accepted: {exc}") from exc
-            return {"status": "changed", "node_id": str(device.node_id)}
+            after = _assigned(device)
+            return {
+                "status": "changed",
+                "node_id": str(device.node_id),
+                "removed_assignments": _assignments(
+                    [pair for pair in before if pair not in after]
+                ),
+            }
 
         return ctx.run_locked(_set)
+
+    def _assigned(device: Device) -> list[tuple[str, int]]:
+        return [
+            (interface.ref_id, ga.id)
+            for interface in project.bus_interfaces(device.node_id)
+            for ga in interface.group_addresses
+        ]
+
+    def _assignments(removed: list[tuple[str, int]]) -> list[dict[str, Any]]:
+        return [
+            {"interface": ref_id, "group_address_id": ga_id}
+            for ref_id, ga_id in removed
+        ]
 
     @tool("read")
     def project_get_ip_settings(

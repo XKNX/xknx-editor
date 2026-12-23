@@ -1266,6 +1266,15 @@ msgstr "Otomatik"
 msgid "A secured group address can only be linked to devices that are commissioned securely."
 msgstr "Güvenli bir grup adresi yalnızca güvenli şekilde devreye alınan cihazlara bağlanabilir."
 
+msgid "These secured group addresses will be removed from the device's tunnels:"
+msgstr "Şu güvenli grup adresleri cihazın tünellerinden kaldırılacak:"
+
+msgid "Deactivate Secure Tunneling"
+msgstr "Güvenli Tünellemeyi Devre Dışı Bırak"
+
+msgid "Deactivate secure tunneling of {target}"
+msgstr "Güvenli tünellemeyi devre dışı bırak: {target}"
+
 msgid "A secured group address can only be assigned to a secured tunnel of a device that is commissioned securely."
 msgstr "Güvenli bir grup adresi yalnızca güvenli şekilde devreye alınan bir cihazın güvenli tüneline atanabilir."
 

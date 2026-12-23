@@ -567,11 +567,17 @@ def project_security(session: Session) -> ProjectSecurity:
     return result
 
 
-def bus_interface_secured(session: Session, device: Device, ref_id: str) -> bool:
+def bus_interface_secured(
+    session: Session, device: Device, ref_id: str, stored: bool | None = None
+) -> bool:
     """Whether the device's bus interface is secured by its own setting, whatever the device's
-    secure commissioning: what counts for the ``Auto`` group addresses assigned to it."""
-    root = ip_secure.bus_interfaces((device.extra_subtrees or {}).get("BusInterfaces"))
-    stored = ip_secure.stored_secure(ip_secure.bus_interface(root, ref_id))
+    secure commissioning: what counts for the ``Auto`` group addresses assigned to it.
+    ``stored`` takes the place of the stored setting."""
+    if stored is None:
+        root = ip_secure.bus_interfaces(
+            (device.extra_subtrees or {}).get("BusInterfaces")
+        )
+        stored = ip_secure.stored_secure(ip_secure.bus_interface(root, ref_id))
     context = session.info.get(CONTEXT_KEY)
     if not isinstance(context, SecurityContext):
         return stored
@@ -617,6 +623,53 @@ def unsecured_assignment(
                 if (ga_id := wanted.get(ref.rsplit("_", 1)[-1])) is not None:
                     return ga_id, device.id
     return None
+
+
+def assignments_lost(
+    session: Session,
+    device: Device,
+    *,
+    commissioned: bool,
+    stored: bool | None = None,
+    requires_security: Callable[[int], bool] | None = None,
+) -> list[tuple[str, int]]:
+    """The group addresses the device's bus interfaces cannot keep once the device is
+    commissioned securely or not (``commissioned``) and the stored setting of all of them is
+    ``stored`` (``None``: stays), as ``(@RefId, group address id)``: those with Security ``On``
+    where the interface or the device is not secured, and on an interface that is not secured
+    those with a group object that requires security (``requires_security(com object id)``)."""
+    root = ip_secure.bus_interfaces((device.extra_subtrees or {}).get("BusInterfaces"))
+    if root.find(".//Connector") is None:
+        return []
+    by_source = {
+        source.rsplit("_", 1)[-1]: ga_id
+        for ga_id, source in session.query(GroupAddress.id, GroupAddress.source_id)
+        if source
+    }
+    modes = effective_modes(session)
+
+    def required(ga_id: int) -> bool:
+        return requires_security is not None and any(
+            requires_security(com_object_id)
+            for (com_object_id,) in session.query(
+                ComObjectLink.com_object_id
+            ).filter_by(group_address_id=ga_id)
+        )
+
+    lost: list[tuple[str, int]] = []
+    for element in root.iter("BusInterface"):
+        ref_id = element.get("RefId", "")
+        secured = bus_interface_secured(session, device, ref_id, stored)
+        for ref in ip_secure.connected_refs(root, ref_id):
+            ga_id = by_source.get(ref.rsplit("_", 1)[-1])
+            if ga_id is None:
+                continue
+            mode = modes.get(ga_id)
+            if (mode == "On" and not (secured and commissioned)) or (
+                mode in AUTO_MODES and not secured and required(ga_id)
+            ):
+                lost.append((ref_id, ga_id))
+    return lost
 
 
 def device_security_tables(session: Session) -> dict[int, frozenset[Any]]:

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any
 
 import pytest
@@ -233,6 +234,45 @@ async def test_a_secured_address_is_refused(
             with pytest.raises(Exception, match=r"1\.1\.5 .*1/0/1: .*secured tunnel"):
                 await client.call_tool(tool, {**args, "mode": "On"})
         assert project.cursor == cursor
+
+
+async def test_switching_security_off_tells_the_assignments_that_go(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    with_tunnels(monkeypatch)
+    mcp, project = _build(tmp_path)
+    async with Client(mcp) as client:
+        node_id = await _interface(client, tmp_path)
+        _set_password(project, node_id)
+        assert project._pid is not None
+        project._svc.set_secure_commissioning(project._pid, node_id, True)
+        project._bump()
+        # The button of the fixture stands in for a KNX IP Secure device.
+        monkeypatch.setattr(project, "secure_commissioning", lambda _device: True)
+        monkeypatch.setattr(
+            project, "ip_secure_settings", lambda _d: SimpleNamespace(interfaces=[])
+        )
+        ga = next(g.id for g in project.group_addresses if g.address == "1/0/2")
+        project.set_group_address_security(ga, "On")
+        await _data(
+            client,
+            _CHANGE,
+            node_id=node_id,
+            interface="BI-1",
+            action="add",
+            group_ranges=["1"],
+        )
+        for tool, switch in (
+            ("project_set_ip_secure", {"secure_tunnelling": False}),
+            ("project_set_secure_commissioning", {"activated": False}),
+        ):
+            result = await _data(client, tool, node_id=node_id, **switch)
+            assert result["removed_assignments"] == [
+                {"interface": "BI-1", "group_address_id": ga}
+            ]
+            assert (await _assigned(client))["BI-1"] == ["1/0/1", "1/1/1"]
+            await _data(client, "project_undo")
+            assert (await _assigned(client))["BI-1"] == ["1/0/1", "1/0/2", "1/1/1"]
 
 
 async def test_in_a_batch(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:

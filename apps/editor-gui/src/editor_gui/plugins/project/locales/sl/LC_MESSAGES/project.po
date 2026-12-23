@@ -1584,6 +1584,15 @@ msgstr "Izklopljeno"
 msgid "A secured group address can only be linked to devices that are commissioned securely."
 msgstr "Zaščiten skupinski naslov je mogoče povezati samo z napravami, ki so zagnane varno."
 
+msgid "These secured group addresses will be removed from the device's tunnels:"
+msgstr "Ti zaščiteni skupinski naslovi bodo odstranjeni iz tunelov naprave:"
+
+msgid "Deactivate Secure Tunneling"
+msgstr "Izklop varnega tuneliranja"
+
+msgid "Deactivate secure tunneling of {target}"
+msgstr "Izklop varnega tuneliranja: {target}"
+
 msgid "A secured group address can only be assigned to a secured tunnel of a device that is commissioned securely."
 msgstr "Zaščiten skupinski naslov je mogoče dodeliti samo zaščitenemu tunelu naprave, ki je zagnana varno."
 

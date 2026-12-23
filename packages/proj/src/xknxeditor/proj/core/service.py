@@ -151,6 +151,7 @@ from xknxeditor.proj.core.events import (
     SetParameter,
     SetProjectCodePage,
     SetProjectName,
+    SetSecureTunnelling,
     SetSegmentBusAccess,
     SetSegmentDomainAddress,
     SetSegmentMedium,
@@ -186,6 +187,7 @@ from xknxeditor.proj.core.ga_security import (
     FORCED_MODES,
     ProjectSecurity,
     SecurityContext,
+    assignments_lost,
     bus_interface_secured,
     commissioned_devices,
     effective_mode,
@@ -643,11 +645,16 @@ class SecureCommissioningImpact:
     """What deactivating a device's secure commissioning changes: the group addresses that then
     communicate in the clear (``Auto`` ones it is secured with now) and the links that are
     removed, as they may not communicate in the clear (see
-    :meth:`ProjectService.secure_commissioning_impact`), with those group addresses."""
+    :meth:`ProjectService.secure_commissioning_impact`), with those group addresses.
+    ``removed_assignments``: the group addresses its bus interfaces (tunnels) lose, as
+    ``(@RefId, group address id)``."""
 
     unsecured: list[int]
     removed_links: list[int]
     removed_from: list[int]
+    removed_assignments: list[tuple[str, int]] = field(
+        default_factory=list[tuple[str, int]]
+    )
 
 
 @dataclass(frozen=True)
@@ -4621,12 +4628,17 @@ class ProjectService:
         management_password: str | None = None,
         bus_interface_passwords: Mapping[str, str] | None = None,
         secure_tunnelling: bool | None = None,
+        requires_security: Callable[[int], bool] | None = None,
     ) -> None:
         """Change a secure IP device's KNX IP Secure settings (``None`` keeps one): its device
         authentication code, its commissioning password, the passwords of bus interfaces (by
         ``@RefId``) and whether its tunnels are secured. Stored directly like the generated ones;
         the next download writes them (they mark the medium configuration as not loaded).
-        ``ValueError`` for a password the device cannot take."""
+        ``ValueError`` for a password the device cannot take.
+
+        Tunnels that are no longer secured lose the group addresses that have to be (see
+        :meth:`secure_tunnelling_impact`, also for ``requires_security``). Then this switch is an
+        undo step, together with these assignments."""
         state = self._state(project_id)
         if state.cipher is None:
             raise ProjectPasswordRequired(
@@ -4672,28 +4684,87 @@ class ProjectService:
                 "PasswordHash",
                 cipher.seal(ip_secure.encoded(ip_secure.password_hash(value))),
             )
-        tunnels = False
-        if secure_tunnelling is not None:
+        tunnels = secure_tunnelling is not None and any(
+            ip_secure.stored_secure(element) != secure_tunnelling
+            for element in root.iter("BusInterface")
+        )
+        lost = (
+            self.secure_tunnelling_impact(project_id, device_id, requires_security)
+            if tunnels and not secure_tunnelling
+            else []
+        )
+        if tunnels and not lost:
             for element in root.iter("BusInterface"):
-                secured = ip_secure.stored_secure(element)
-                tunnels = tunnels or secured != secure_tunnelling
-                if secure_tunnelling:
-                    element.attrib.pop("IsSecureEnabled", None)
-                else:
-                    element.set("IsSecureEnabled", "false")
+                ip_secure.set_stored_secure(element, bool(secure_tunnelling))
         # A tunnel that is no longer secured puts the group addresses assigned to it in the clear.
         with (
             state.store.unrecorded_change(senders=True)
-            if tunnels
+            if tunnels and not lost
             else contextlib.nullcontext()
         ):
-            if changed or tunnels:
+            if changed or (tunnels and not lost):
                 self._ip_secure_changed(device)
             subtrees = dict(device.extra_subtrees or {})
             if len(root):
                 subtrees["BusInterfaces"] = ET.tostring(root, encoding="unicode")
             device.extra_subtrees = subtrees
         self._store_security(state, device_id, security)
+        if lost:
+            state.store.append(
+                CompositeEvent(
+                    events=[
+                        SetSecureTunnelling(device_id=device_id, secured=False),
+                        *self._without_assignments(state, device_id, lost),
+                    ]
+                )
+            )
+
+    def secure_tunnelling_impact(
+        self,
+        project_id: str,
+        device_id: int,
+        requires_security: Callable[[int], bool] | None = None,
+    ) -> list[tuple[str, int]]:
+        """The group addresses the device's bus interfaces (tunnels) lose once they are not
+        secured, as ``(@RefId, group address id)``: those with Security ``On``, and those with a
+        group object that requires security (``requires_security(com object id)``), which such an
+        interface would put in the clear."""
+        state = self._state(project_id)
+        device = self._require_device(state, device_id)
+        return assignments_lost(
+            state.session,
+            device,
+            commissioned=secure_commissioned(device),
+            stored=False,
+            requires_security=requires_security,
+        )
+
+    @staticmethod
+    def _without_assignments(
+        state: _Open, device_id: int, lost: Iterable[tuple[str, int]]
+    ) -> list[Event]:
+        """The events that take the group addresses ``lost`` (``(@RefId, group address id)``) from
+        the device's bus interfaces."""
+        device = state.session.get(Device, device_id)
+        root = ip_secure.bus_interfaces(
+            ((device and device.extra_subtrees) or {}).get("BusInterfaces")
+        )
+        gone: dict[str, set[str]] = {}
+        for ref_id, ga_id in lost:
+            source_id = state.session.get_one(GroupAddress, ga_id).source_id
+            gone.setdefault(ref_id, set()).add(source_id.rsplit("_", 1)[-1])
+        return [
+            SetBusInterfaceGroupAddresses(
+                device_id=device_id,
+                ref_id=ref_id,
+                refs=[
+                    ref
+                    for ref in ip_secure.connected_refs(root, ref_id)
+                    if ref.rsplit("_", 1)[-1] not in tokens
+                ],
+            )
+            for ref_id, tokens in gone.items()
+        ]
 
     @staticmethod
     def _ip_secure_changed(device: Device) -> None:
@@ -4757,8 +4828,10 @@ class ProjectService:
         """What :meth:`set_secure_commissioning` with ``False`` would change for the device. A
         link is removed when it may not communicate in the clear: to a group address with Security
         ``On``, of a group object that requires security, or to a group address one of whose group
-        objects requires it (``requires_security(com object id)``, from the application)."""
+        objects requires it (``requires_security(com object id)``, from the application). Its bus
+        interfaces lose the group addresses with Security ``On``."""
         session = self._state(project_id).session
+        device = session.get(Device, device_id)
         secured = secured_group_addresses(session)
         rows = (
             session.query(ComObjectLink.id, ComObjectLink.com_object_id, GroupAddress)
@@ -4790,7 +4863,12 @@ class ProjectService:
             elif ga.id in secured and ga.id not in unsecured:
                 unsecured.append(ga.id)
         return SecureCommissioningImpact(
-            unsecured=unsecured, removed_links=removed, removed_from=removed_from
+            unsecured=unsecured,
+            removed_links=removed,
+            removed_from=removed_from,
+            removed_assignments=assignments_lost(session, device, commissioned=False)
+            if device is not None
+            else [],
         )
 
     def set_secure_commissioning(
@@ -4806,7 +4884,8 @@ class ProjectService:
 
         Activating gives the device a new random Tool Key, stored encrypted, so the project needs
         a password (:class:`ProjectPasswordRequired` otherwise). Deactivating removes it; the
-        device's links that may not communicate in the clear are removed with it (see
+        device's links that may not communicate in the clear are removed with it, and so are the
+        group addresses of its bus interfaces that have to be secured (see
         :meth:`secure_commissioning_impact`), and its other ``Auto`` group addresses communicate in
         the clear. The key the device holds is kept: the next download switches the device to plain
         communication with it. A KNX IP Secure device (``ip_secure``) does not have its passwords
@@ -4839,6 +4918,9 @@ class ProjectService:
             SetDeviceSecureCommissioning(
                 device_id=device_id, tool_key=None, ip_secure=ip_secure
             )
+        )
+        events += self._without_assignments(
+            state, device_id, impact.removed_assignments
         )
         state.store.append(
             events[0] if len(events) == 1 else CompositeEvent(events=events)

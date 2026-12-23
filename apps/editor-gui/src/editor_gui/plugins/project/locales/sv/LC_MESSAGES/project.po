@@ -1266,6 +1266,15 @@ msgstr "Automatisk"
 msgid "A secured group address can only be linked to devices that are commissioned securely."
 msgstr "En säkrad gruppadress kan bara förbindas med apparater som tas i drift säkert."
 
+msgid "These secured group addresses will be removed from the device's tunnels:"
+msgstr "De här säkrade gruppadresserna tas bort från apparatens tunnlar:"
+
+msgid "Deactivate Secure Tunneling"
+msgstr "Inaktivera säker tunneling"
+
+msgid "Deactivate secure tunneling of {target}"
+msgstr "Inaktivera säker tunneling för {target}"
+
 msgid "A secured group address can only be assigned to a secured tunnel of a device that is commissioned securely."
 msgstr "En säkrad gruppadress kan bara tilldelas en säkrad tunnel i en apparat som tas i drift säkert."
 

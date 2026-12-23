@@ -6703,6 +6703,16 @@ class ProjectStrings:
         )
 
     @property
+    def SECURE_COMMISSIONING_OFF_ASSIGNMENTS(self) -> str:
+        return _(
+            "These secured group addresses will be removed from the device's tunnels:"
+        )
+
+    @property
+    def SECURE_TUNNELLING_OFF_TITLE(self) -> str:
+        return _("Deactivate Secure Tunneling")
+
+    @property
     def SECURE_COMMISSIONING_OFF_CONFIRM(self) -> str:
         return _("Deactivate")
 
@@ -7398,6 +7408,10 @@ class ProjectStrings:
     @property
     def HISTORY_EV_SET_SENDING_OF(self) -> str:
         return _("Set sending group address of {target} to {address}")
+
+    @property
+    def HISTORY_EV_SECURE_TUNNELLING_OFF_OF(self) -> str:
+        return _("Deactivate secure tunneling of {target}")
 
     @property
     def HISTORY_EV_TUNNEL_GAS_OF(self) -> str:

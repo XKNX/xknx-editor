@@ -1584,6 +1584,15 @@ msgstr "Kikapcsolva"
 msgid "A secured group address can only be linked to devices that are commissioned securely."
 msgstr "Biztonságos csoportcím csak biztonságosan üzembe helyezett készülékekkel kapcsolható össze."
 
+msgid "These secured group addresses will be removed from the device's tunnels:"
+msgstr "Ezek a biztonságos csoportcímek eltávolításra kerülnek a készülék tunneljeiből:"
+
+msgid "Deactivate Secure Tunneling"
+msgstr "Biztonságos tunneling kikapcsolása"
+
+msgid "Deactivate secure tunneling of {target}"
+msgstr "Biztonságos tunneling kikapcsolása: {target}"
+
 msgid "A secured group address can only be assigned to a secured tunnel of a device that is commissioned securely."
 msgstr "Biztonságos csoportcím csak biztonságosan üzembe helyezett készülék biztonságos tunneljéhez rendelhető hozzá."
 

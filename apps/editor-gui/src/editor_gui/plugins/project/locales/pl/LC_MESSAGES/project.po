@@ -1266,6 +1266,15 @@ msgstr "Automatycznie"
 msgid "A secured group address can only be linked to devices that are commissioned securely."
 msgstr "Zabezpieczony adres grupowy można połączyć tylko z urządzeniami uruchamianymi w trybie bezpiecznym."
 
+msgid "These secured group addresses will be removed from the device's tunnels:"
+msgstr "Te zabezpieczone adresy grupowe zostaną usunięte z tuneli urządzenia:"
+
+msgid "Deactivate Secure Tunneling"
+msgstr "Wyłącz bezpieczne tunelowanie"
+
+msgid "Deactivate secure tunneling of {target}"
+msgstr "Wyłącz bezpieczne tunelowanie: {target}"
+
 msgid "A secured group address can only be assigned to a secured tunnel of a device that is commissioned securely."
 msgstr "Zabezpieczony adres grupowy można przypisać tylko do zabezpieczonego tunelu urządzenia uruchamianego w trybie bezpiecznym."
 

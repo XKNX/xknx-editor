@@ -1266,6 +1266,15 @@ msgstr "Automaticky"
 msgid "A secured group address can only be linked to devices that are commissioned securely."
 msgstr "Zabezpečenou skupinovou adresu lze propojit jen se zařízeními, která jsou uváděna do provozu zabezpečeně."
 
+msgid "These secured group addresses will be removed from the device's tunnels:"
+msgstr "Tyto zabezpečené skupinové adresy budou odebrány z tunelů zařízení:"
+
+msgid "Deactivate Secure Tunneling"
+msgstr "Deaktivovat bezpečné tunelování"
+
+msgid "Deactivate secure tunneling of {target}"
+msgstr "Deaktivovat bezpečné tunelování: {target}"
+
 msgid "A secured group address can only be assigned to a secured tunnel of a device that is commissioned securely."
 msgstr "Zabezpečenou skupinovou adresu lze přiřadit jen zabezpečenému tunelu zařízení, které je uváděno do provozu zabezpečeně."
 

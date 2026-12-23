@@ -826,6 +826,15 @@ class SecurityMixin(Declared):
             interfaces=interfaces,
         )
 
+    def secure_tunnelling_impact(self, device: Device) -> list[tuple[str, int]]:
+        """The group addresses the device's tunnels lose once they are not secured, as they have
+        to be: ``(ref_id of the bus interface, group address id)``."""
+        if self._pid is None:
+            return []
+        return self._svc.secure_tunnelling_impact(
+            self._pid, device.node_id, self.com_object_requires_security
+        )
+
     def set_ip_secure_settings(
         self,
         device: Device,
@@ -836,7 +845,8 @@ class SecurityMixin(Declared):
         secure_tunnelling: bool | None = None,
     ) -> None:
         """Change one of the device's KNX IP Secure settings (see the core ``set_ip_secrets``);
-        ``ValueError`` for a password the device cannot take."""
+        ``ValueError`` for a password the device cannot take. Tunnels no longer secured lose the
+        group addresses of :meth:`secure_tunnelling_impact`, as one undo step with the switch."""
         if self._pid is None or self._edit_blocked(device.node_id):
             return
         step = functools.partial(
@@ -849,6 +859,7 @@ class SecurityMixin(Declared):
             if interface_password
             else None,
             secure_tunnelling=secure_tunnelling,
+            requires_security=self.com_object_requires_security,
         )
         if self._step_blocked(step):
             return

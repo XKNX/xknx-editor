@@ -1266,6 +1266,15 @@ msgstr "Automaattinen"
 msgid "A secured group address can only be linked to devices that are commissioned securely."
 msgstr "Suojatun ryhmäosoitteen voi linkittää vain laitteisiin, jotka otetaan käyttöön suojatusti."
 
+msgid "These secured group addresses will be removed from the device's tunnels:"
+msgstr "Nämä suojatut ryhmäosoitteet poistetaan laitteen tunneleista:"
+
+msgid "Deactivate Secure Tunneling"
+msgstr "Poista turvallinen tunnelointi käytöstä"
+
+msgid "Deactivate secure tunneling of {target}"
+msgstr "Poista turvallinen tunnelointi käytöstä: {target}"
+
 msgid "A secured group address can only be assigned to a secured tunnel of a device that is commissioned securely."
 msgstr "Suojatun ryhmäosoitteen voi määrittää vain suojatusti käyttöön otettavan laitteen suojatulle tunnelille."
 

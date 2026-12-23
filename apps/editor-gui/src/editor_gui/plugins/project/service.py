@@ -617,6 +617,7 @@ _NOT_IN_DEVICES_EVENTS = _DEVICES_KEPT_EVENTS - {
     "SetDeviceDescription",
 } | {
     "SetBusInterfaceGroupAddresses",
+    "SetSecureTunnelling",
     "SetDeviceAdditionalAddresses",
     "SetDeviceCommissioning",
     "SetDeviceIpConfig",
@@ -841,6 +842,9 @@ _HISTORY_LABELS: dict[str, Callable[[dict[str, Any]], str]] = {
         d.get("label") or S.HISTORY_ADDITIONAL_ADDRESSES
     ),
     "SetBusInterfaceGroupAddresses": lambda d: S.HISTORY_EV_TUNNEL_GAS_OF.format(
+        target=d.get("target", "")
+    ),
+    "SetSecureTunnelling": lambda d: S.HISTORY_EV_SECURE_TUNNELLING_OFF_OF.format(
         target=d.get("target", "")
     ),
     "SetComObjectFlag": _flag_label,

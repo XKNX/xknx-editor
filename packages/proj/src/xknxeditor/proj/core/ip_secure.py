@@ -85,6 +85,13 @@ def stored_secure(element: ET.Element | None) -> bool:
     return element.get("IsSecureEnabled", "true").lower() not in ("false", "0")
 
 
+def set_stored_secure(element: ET.Element, secured: bool) -> None:
+    if secured:
+        element.attrib.pop("IsSecureEnabled", None)
+    else:
+        element.set("IsSecureEnabled", "false")
+
+
 def add_bus_interfaces(root: ET.Element, ref_ids: Iterable[str]) -> None:
     """Append a ``<BusInterface>`` for each of ``ref_ids`` the device has none for, in order."""
     for ref_id in ref_ids:

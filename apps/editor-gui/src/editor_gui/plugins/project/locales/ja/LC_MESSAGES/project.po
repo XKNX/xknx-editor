@@ -1264,6 +1264,15 @@ msgstr "自動"
 msgid "A secured group address can only be linked to devices that are commissioned securely."
 msgstr "安全なグループ・アドレスは、安全にコミッショニングされたデバイスにのみリンクできます。"
 
+msgid "These secured group addresses will be removed from the device's tunnels:"
+msgstr "これらのセキュアなグループ・アドレスは、デバイスのトンネルから削除されます："
+
+msgid "Deactivate Secure Tunneling"
+msgstr "セキュアなトンネリングを無効にする"
+
+msgid "Deactivate secure tunneling of {target}"
+msgstr "セキュアなトンネリングを無効にする: {target}"
+
 msgid "A secured group address can only be assigned to a secured tunnel of a device that is commissioned securely."
 msgstr "安全なグループ・アドレスは、安全にコミッショニングされたデバイスの安全なトンネルにのみ割り当てることができます。"
 

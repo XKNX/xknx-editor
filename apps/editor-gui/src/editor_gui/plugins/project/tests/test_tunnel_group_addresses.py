@@ -7,11 +7,14 @@ import dataclasses
 from collections.abc import Iterator
 from dataclasses import dataclass
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any
 
 import pytest
+from imgui_bundle import imgui
 
 from editor_gui.plugins.catalog.service import CatalogService
+from editor_gui.plugins.project.plugin import ProjectPlugin
 from editor_gui.plugins.project.service import ProjectService, _history_label
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.tests.test_device_resolution import _open
@@ -24,8 +27,12 @@ from editor_gui.plugins.project.tests.test_filter_table_unloaded_devices import 
     _TwoLines,
     _with_filter_table,
 )
+from editor_gui.plugins.project.ui import secure_commissioning
+from editor_gui.plugins.project.ui.secure_commissioning import SecureCommissioningDialog
 from xknxeditor.proj.core import application_digest
 from xknxeditor.proj.core.application_digest import BusInterfaceDef
+
+from ._clicks import Clicks
 
 _USB, _FIRST, _SECOND = "BI-0", "BI-1", "BI-2"
 
@@ -274,6 +281,73 @@ def test_a_group_with_an_unsecured_tunnel_is_not_secured(site: _Site) -> None:
     reason = project.set_element_security("group_range", group.id, "On")
     assert reason is not None
     assert reason.endswith(f", 2/0/1: {S.GA_SECURE_TUNNEL_REFUSED}")
+
+
+@pytest.fixture
+def frames() -> Iterator[None]:
+    context = imgui.create_context()
+    io = imgui.get_io()
+    io.display_size = imgui.ImVec2(1000, 800)
+    io.backend_flags |= imgui.BackendFlags_.renderer_has_textures
+    yield
+    imgui.destroy_context(context)
+
+
+@pytest.mark.usefixtures("frames")
+def test_unsecured_tunnels_ask_before_they_lose_an_address(
+    site: _Site, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The dialog names the tunnel and the group address; the switch and the assignment are one
+    undo step."""
+    project = site.project
+    _secure_tunnel(site, True)
+    site.change(add=[site.ga("1/0/3")])
+    device = _device(project, site.lines.inside)
+    plugin: Any = ProjectPlugin.__new__(ProjectPlugin)
+    plugin._api = SimpleNamespace(project=project, log=None)
+    dialog = plugin._secure_commissioning_dialog = SecureCommissioningDialog()
+    clicks = Clicks(monkeypatch, secure_commissioning)
+    shown: list[str] = []
+    real_bullet = imgui.bullet_text
+
+    def bullet_text(text: str) -> None:
+        shown.append(text)
+        real_bullet(text)
+
+    monkeypatch.setattr(imgui, "bullet_text", bullet_text)
+
+    def switch(button: str | None) -> None:
+        assert plugin._change_ip_secure(device, "secure_tunnelling", False) is None
+        clicks.button = button
+        for _frame in range(3):
+            imgui.new_frame()
+            dialog.render()
+            imgui.end_frame()
+
+    def secured() -> bool:
+        assert project._pid is not None
+        return project._svc.bus_interface_secured(
+            project._pid, site.lines.inside, _FIRST
+        )
+
+    # Without a group address that has to be secured there is nothing to ask.
+    steps = len(project.history())
+    switch(None)
+    assert not secured() and not shown and len(project.history()) == steps
+    project.set_ip_secure_settings(device, secure_tunnelling=True)
+
+    monkeypatch.setattr(project, "com_object_requires_security", lambda _co: True)
+    name = next(g.name for g in project.group_addresses if g.address == "1/0/3")
+    switch(S.BTN_CANCEL)
+    assert set(shown) == {f"1.1.251: 1/0/3 {name}".strip()}
+    assert secured() and site.table() == ["1/0/1", "1/0/3"]
+    switch(S.SECURE_COMMISSIONING_OFF_CONFIRM)
+    assert not secured() and site.table() == ["1/0/1"]
+    assert len(project.history()) == steps + 1
+    step = max(project.history(), key=lambda entry: entry.id)
+    assert step.display_text.startswith("Deactivate secure tunneling of 1.1.5")
+    project.undo()
+    assert secured() and site.table() == ["1/0/1", "1/0/3"]
 
 
 def test_the_history_names_the_device() -> None:
