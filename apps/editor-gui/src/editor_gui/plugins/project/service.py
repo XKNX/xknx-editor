@@ -4658,7 +4658,8 @@ class ProjectService(
         is told what they do not get; without ``link_plugin_groups`` the caller links the copy and
         calls :meth:`copy_plugin_groups` itself) are carried over when ``include_params`` (default), the
         settings of the group
-        objects (flags, priority, datapoint type, texts) when ``include_objects`` (default), and
+        objects (flags, priority, datapoint type, texts) when ``include_objects`` (default; the
+        flags and datapoint types of a Carel gateway come with its parameters), and
         group-address links when ``include_links``. They go to
         the segment ``segment_id`` (see :meth:`_segment_or_main`), else where
         :meth:`_segment_for_copy` says, with the device number ``address``, else the next free
@@ -4878,6 +4879,8 @@ class ProjectService(
         pid = self._pid
         kept: list[ObjectSettings] = []
         own = self.own_object_settings(device) if include_params else None
+        carel = include_params and self.is_carel(device)
+        carel_objects = self.object_settings(device) if carel else []
 
         def paste() -> tuple[bool, int, int]:
             # All or nothing when a device being programmed can end it in the middle.
@@ -4887,7 +4890,8 @@ class ProjectService(
                 params_changed = (
                     self._apply_params(node_id, clip.params) if include_params else 0
                 )
-                if include_params:
+                if carel:
+                    self.keep_resized_objects(node_id, carel_objects)
                     self.apply_carel_objects(node_id, clip.carel_types)
                 plugin_copied = include_params and self.copy_plugin_data(
                     node_id, clip.plugin_data, on_lost, links=include_links

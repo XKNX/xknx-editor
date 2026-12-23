@@ -750,6 +750,39 @@ def test_a_paste_without_the_flags_gives_a_carel_gateway_the_types(
     assert not _carel_object(proj, target, 1).flags.read_on_init
 
 
+@pytest.mark.parametrize("include_objects", [True, False])
+def test_a_pasted_type_of_another_size_keeps_what_is_the_targets(
+    carel: tuple[ProjectService, int], include_objects: bool
+) -> None:
+    proj, source = carel
+    imported(proj, source)
+    proj.carel_add(source, 0)
+    (target,) = proj.clone_device(source)
+    proj.carel_set_knx_type(source, 1, "DPT-9")
+    device = proj.find_device_by_node_id(target)
+    assert device is not None
+    mine = _carel_object(proj, target, 1)
+    proj.set_com_object_priority(device, mine.id, "High")
+    proj.set_com_object_description(device, mine.id, "Mine")
+    proj.set_flag(device, mine.id, "read_on_init", True)
+    clip = proj.copy_device_config(source)
+    assert clip is not None
+    steps = len(proj.history())
+
+    assert proj.paste_device_config(target, clip, include_objects=include_objects)[0]
+
+    new = _carel_object(proj, target, 1)
+    assert new.id != mine.id
+    assert (new.priority, new.description) == ("High", "Mine")
+    assert new.datapoint_type_override == "DPT-9"
+    assert new.flags.read
+    assert new.flags.read_on_init is not include_objects
+    assert len(proj.history()) == steps + 1
+    proj.undo()
+    old = _carel_object(proj, target, 1)
+    assert (old.id, old.priority, old.description) == (mine.id, "High", "Mine")
+
+
 def test_a_paste_without_the_parameters_leaves_the_carel_datapoints(
     carel: tuple[ProjectService, int],
 ) -> None:
@@ -817,6 +850,54 @@ def test_a_carel_replacement_keeps_the_type_chosen_for_the_same_datapoint(
     assert errors == []
     (new,) = (d.node_id for d in proj.devices if d.node_id != template)
     assert _carel_object(proj, new, 1).datapoint_type_override == "DPST-1-7"
+
+
+def test_another_bit_of_a_register_is_another_carel_datapoint(
+    carel: tuple[ProjectService, int],
+) -> None:
+    proj, old = carel
+    imported(proj, old)
+    proj.carel_add(old, 2)
+    proj.carel_set(old, 1, "num_bits", "1")
+    (template,) = proj.clone_device(old)
+    proj.carel_set(template, 1, "bit_position", "7")
+    device = proj.find_device_by_node_id(old)
+    assert device is not None
+    co = _carel_object(proj, old, 1)
+    proj.set_flag(device, co.id, "transmit", False)
+    _, errors = _plugin(proj).tools_replace_device(old, template)
+    label = f"#1 {com_object_display_name(co)}"
+    assert errors == [S.TOOLS_REPLACE_SETTINGS_REFUSED.format(object=label)]
+    (new,) = (d.node_id for d in proj.devices if d.node_id != template)
+    assert _carel_object(proj, new, 1).flags.transmit
+
+
+def test_a_carel_datapoint_is_the_same_one_in_another_version_of_the_application(
+    carel: tuple[ProjectService, int],
+) -> None:
+    proj, node_id = carel
+    imported(proj, node_id)
+    proj.carel_add(node_id, 0)
+    device = proj.find_device_by_node_id(node_id)
+    assert device is not None and device.app is not None
+    ((_, role),) = proj.carel_object_roles(device).values()
+    assert not any(device.app.id in part for part in role)
+
+
+def test_the_settings_of_many_carel_objects_read_the_plug_in_data_once(
+    carel: tuple[ProjectService, int], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    proj, node_id = carel
+    _carel_configured(proj, node_id)
+    device = proj.find_device_by_node_id(node_id)
+    assert device is not None
+    read: list[int] = []
+    plugin_data = proj.plugin_data
+    monkeypatch.setattr(
+        proj, "plugin_data", lambda node: read.append(node) or plugin_data(node)
+    )
+    assert proj.own_object_settings(device) is not None
+    assert read == [node_id]
 
 
 def test_a_duplicate_without_settings_keeps_the_objects_of_the_carel_datapoints(

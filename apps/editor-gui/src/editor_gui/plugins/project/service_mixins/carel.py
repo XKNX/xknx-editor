@@ -354,6 +354,22 @@ class CarelMixin(Declared):
             if settings.number in numbers
         )
 
+    def keep_resized_objects(
+        self, node_id: int, before: Sequence[ObjectSettings]
+    ) -> None:
+        """A KNX type of another size gives a datapoint another group object: let it have the
+        settings the one of the same number had ``before``, except its data point type. Not one
+        undo step on its own."""
+        device = self._carel_device(node_id)
+        present = {co.id for co in device.com_objects}
+        gone = [
+            replace(settings, size="", datapoint_type=None)
+            for settings in before
+            if settings.reference not in present
+        ]
+        if gone:
+            self.apply_object_settings(node_id, gone, reset=False)
+
     def apply_carel_objects(
         self, node_id: int, settings: Sequence[ObjectSettings]
     ) -> None:
@@ -387,7 +403,6 @@ class CarelMixin(Declared):
         the datapoint from another one, by reference."""
         from editor_gui.plugin_providers import NativeObject
 
-        assert device.app is not None
         found: dict[str, tuple[NativeObject, tuple[str, ...]]] = {}
         for point in self.carel(device.node_id).datapoints:
             co = _object_of(device, point.number)
@@ -399,6 +414,8 @@ class CarelMixin(Declared):
                 point.access,
                 point.address_read,
                 point.address_write,
+                point.bit_position,
+                point.num_bits,
                 point.knx_type,
             )
             found[co.id] = (
@@ -409,7 +426,8 @@ class CarelMixin(Declared):
                     dpt=knx_type_token(point.knx_type, None),
                     flags=rules.flags_for_access(point.access),
                 ),
-                (device.app.id, *map(str, datapoint)),
+                # Not the application: a datapoint is the same in each version of it.
+                ("carel", *map(str, datapoint)),
             )
         return found
 

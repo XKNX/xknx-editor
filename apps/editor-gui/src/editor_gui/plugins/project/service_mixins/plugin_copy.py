@@ -249,11 +249,12 @@ class PluginCopyMixin(Declared):
     def own_object_settings(self, device: Device) -> OwnSettings | None:
         """What the user changed on the group objects of a device configured through a plug-in
         or of a Carel gateway; None for another device."""
-        if self.plugin_data(device.node_id).provider is None and not self.is_carel(
-            device
-        ):
+        data = self.plugin_data(device.node_id)
+        if data.provider is None and not self.is_carel(device):
             return None
-        settings = [self._changeable(device, s) for s in self.object_settings(device)]
+        settings = [
+            self._changeable(device, s, data) for s in self.object_settings(device)
+        ]
         roles = self._object_roles(device)
         if roles is None:
             return OwnSettings(tuple(settings), {})
@@ -267,10 +268,11 @@ class PluginCopyMixin(Declared):
             {reference: role for reference, (_obj, role) in roles.items()},
         )
 
-    def _changeable(self, device: Device, wanted: ObjectSettings) -> ObjectSettings:
-        """The settings without those the device's plug-in lets nobody change, and with the flags
-        that count although the project does not store them."""
-        data = self.plugin_data(device.node_id)
+    def _changeable(
+        self, device: Device, wanted: ObjectSettings, data: PluginData
+    ) -> ObjectSettings:
+        """The settings without those the device's plug-in (``data``) lets nobody change, and with
+        the flags that count although the project does not store them."""
         if data.holds_links:
             # The controls of the panel decide on them.
             return replace(wanted, flags={}, priority=None)

@@ -151,7 +151,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         "1.0.30"); pass exactly one. ``include_parameters`` carries the parameter values and the
         data of configuration plug-ins (Plugin Config, DALI) over,
         ``include_links`` the group address links, ``include_object_settings`` the flags,
-        priorities, datapoint types and texts set on the group objects. A copy has the device's
+        priorities, datapoint types and texts set on the group objects (the flags and datapoint
+        types of a Carel gateway belong to its datapoints and come with
+        ``include_parameters``). A copy has the device's
         description, comment, installation hints and completion status, and its name with
         " (copy)"; it is in no building part and no trade (project_paste_special copies into
         one). The copies go on the first TP line, or beside the device when its hardware may not
