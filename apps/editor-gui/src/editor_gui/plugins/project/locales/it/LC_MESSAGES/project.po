@@ -3081,6 +3081,12 @@ msgstr "Crittografato"
 msgid "The device did not respond ({detail})."
 msgstr "Il dispositivo non ha risposto ({detail})."
 
+msgid "The device at {address} refused the connection. Another program may be connected to it. Try again in a moment."
+msgstr "Il dispositivo all'indirizzo {address} ha rifiutato la connessione. Forse un altro programma è connesso ad esso. Riprovare tra un momento."
+
+msgid "A device already uses the address {address}, but it cannot be programmed ({detail}). Check which device it is."
+msgstr "Un dispositivo usa già l'indirizzo {address}, ma non può essere programmato ({detail}). Verificare di quale dispositivo si tratta."
+
 msgid "Check that the device is powered and can be reached from this interface (line, coupler)."
 msgstr "Verificare che il dispositivo sia alimentato e raggiungibile da questa interfaccia (linea, accoppiatore)."
 
@@ -3089,6 +3095,12 @@ msgstr "Per un nuovo dispositivo, mettere esattamente un dispositivo in modalit�
 
 msgid "The download failed after it had begun to write the device, so the device may be partially loaded. Program it again to restore a working state. Cause: {cause}"
 msgstr "Il download non è riuscito dopo aver iniziato a scrivere nel dispositivo, quindi il dispositivo potrebbe essere caricato solo in parte. Programmarlo di nuovo per ripristinare uno stato funzionante. Causa: {cause}"
+
+msgid "The unload failed after it had begun to write the device, so the device may be partially unloaded. Unload it again, or program it to use it. Cause: {cause}"
+msgstr "La ripulitura non è riuscita dopo aver iniziato a scrivere nel dispositivo, quindi il dispositivo potrebbe essere ripulito solo in parte. Ripulirlo di nuovo o programmarlo per usarlo. Causa: {cause}"
+
+msgid "The unload was canceled after it had begun to write the device, so the device may be partially unloaded. Unload it again, or program it to use it."
+msgstr "La ripulitura è stata annullata dopo aver iniziato a scrivere nel dispositivo, quindi il dispositivo potrebbe essere ripulito solo in parte. Ripulirlo di nuovo o programmarlo per usarlo."
 
 msgid "Running"
 msgstr "In esecuzione"

@@ -3073,6 +3073,12 @@ msgstr "已加密"
 msgid "The device did not respond ({detail})."
 msgstr "设备没有响应 ({detail})。"
 
+msgid "The device at {address} refused the connection. Another program may be connected to it. Try again in a moment."
+msgstr "地址为 {address} 的设备拒绝了连接。可能有其他程序正在与其连接。请稍后重试。"
+
+msgid "A device already uses the address {address}, but it cannot be programmed ({detail}). Check which device it is."
+msgstr "已有设备使用地址 {address}，但无法对其编程（{detail}）。请检查是哪个设备。"
+
 msgid "Check that the device is powered and can be reached from this interface (line, coupler)."
 msgstr "请检查设备是否通电，以及能否从此接口访问 (支线、耦合器)。"
 
@@ -3081,6 +3087,12 @@ msgstr "对于新设备，请将恰好一个设备置于编程模式。否则请
 
 msgid "The download failed after it had begun to write the device, so the device may be partially loaded. Program it again to restore a working state. Cause: {cause}"
 msgstr "下载在开始写入设备后失败，因此设备可能只加载了一部分。请重新编程以恢复正常工作状态。原因：{cause}"
+
+msgid "The unload failed after it had begun to write the device, so the device may be partially unloaded. Unload it again, or program it to use it. Cause: {cause}"
+msgstr "卸载在开始写入设备后失败，因此设备可能只卸载了一部分。请重新卸载，或对其编程以便使用。原因：{cause}"
+
+msgid "The unload was canceled after it had begun to write the device, so the device may be partially unloaded. Unload it again, or program it to use it."
+msgstr "卸载在开始写入设备后被取消，因此设备可能只卸载了一部分。请重新卸载，或对其编程以便使用。"
 
 msgid "Running"
 msgstr "正在运行"

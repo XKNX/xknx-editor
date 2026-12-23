@@ -151,7 +151,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         "1.0.30"); pass exactly one. ``include_parameters`` carries the parameter values and the
         data of configuration plug-ins (Plugin Config, DALI) over,
         ``include_links`` the group address links, ``include_object_settings`` the flags,
-        priorities, datapoint types and texts set on the group objects. A copy has the device's
+        priorities, datapoint types and texts set on the group objects (the flags and datapoint
+        types of a Carel gateway belong to its datapoints and come with
+        ``include_parameters``). A copy has the device's
         description, comment, installation hints and completion status, and its name with
         " (copy)"; it is in no building part and no trade (project_paste_special copies into
         one). The copies go on the first TP line, or beside the device when its hardware may not
@@ -204,7 +206,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         (``include_object_flags``; a flag the source leaves to the application is reset on the
         target unless a plug-in configures the device), like Copy and Paste Configuration in the
         device tree. The names, descriptions, priorities and datapoint types of the target's
-        group objects stay as they are, except those a plug-in's data gives them. Identify the
+        group objects stay as they are, except those a plug-in's data gives them and the datapoint
+        types of a Carel gateway, whose datapoints become those of the source. Identify the
         source by ``source_node_id`` OR ``source_device_address`` (an individual address like
         "1.0.30"), the targets by ``target_node_ids`` and/or ``target_device_addresses``. All
         targets are one undo step; when one refuses it (e.g. a device being programmed, or a KNX

@@ -3,6 +3,7 @@ from __future__ import annotations
 import shutil
 import sys
 import threading
+from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
 
@@ -336,3 +337,23 @@ def test_unmocked_desktop_messages_are_blocked() -> None:
     for show in (file_dialogs.pfd.message, file_dialogs.pfd.notify):
         with pytest.raises(AssertionError, match="Mock the native dialog"):
             show("Title", "Text")
+
+
+@pytest.mark.parametrize(
+    ("name", "expected"),
+    [
+        ("keys", "keys.knxkeys"),
+        ("keys.old", "keys.old.knxkeys"),  # added, never put in place of ".old"
+        ("keys.knxkeys", "keys.knxkeys"),
+        ("keys.KNXKEYS", "keys.KNXKEYS"),
+        # The save dialog asked about "taken", not about "taken.knxkeys".
+        ("taken", "taken"),
+        ("taken.knxkeys", "taken.knxkeys"),
+    ],
+)
+def test_an_added_extension_never_leads_to_an_existing_file(
+    tmp_path: Path, name: str, expected: str
+) -> None:
+    (tmp_path / "taken.knxkeys").write_bytes(b"old")
+    path = file_dialogs.with_extension(str(tmp_path / name), ".knxkeys")
+    assert path == str(tmp_path / expected)

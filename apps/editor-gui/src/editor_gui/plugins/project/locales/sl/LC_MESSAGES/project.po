@@ -3109,6 +3109,12 @@ msgstr "Šifrirano"
 msgid "The device did not respond ({detail})."
 msgstr "Naprava se ni odzvala ({detail})."
 
+msgid "The device at {address} refused the connection. Another program may be connected to it. Try again in a moment."
+msgstr "Naprava na naslovu {address} je zavrnila povezavo. Morda je z njo povezan drug program. Poskusite znova čez trenutek."
+
+msgid "A device already uses the address {address}, but it cannot be programmed ({detail}). Check which device it is."
+msgstr "Naslov {address} že uporablja naprava, ki je ni mogoče programirati ({detail}). Preverite, katera naprava je to."
+
 msgid "Check that the device is powered and can be reached from this interface (line, coupler)."
 msgstr "Preverite, ali je naprava napajana in dosegljiva iz tega vmesnika (linija, spojnik)."
 
@@ -3117,6 +3123,12 @@ msgstr "Pri novi napravi preklopite v način programiranja natanko eno napravo. 
 
 msgid "The download failed after it had begun to write the device, so the device may be partially loaded. Program it again to restore a working state. Cause: {cause}"
 msgstr "Prenos ni uspel, potem ko je že začel pisati v napravo, zato je naprava morda naložena le delno. Znova jo programirajte, da obnovite delujoče stanje. Vzrok: {cause}"
+
+msgid "The unload failed after it had begun to write the device, so the device may be partially unloaded. Unload it again, or program it to use it. Cause: {cause}"
+msgstr "Praznjenje ni uspelo, potem ko je že začelo pisati v napravo, zato je naprava morda izpraznjena le delno. Izpraznite jo znova ali jo programirajte, če jo želite uporabljati. Vzrok: {cause}"
+
+msgid "The unload was canceled after it had begun to write the device, so the device may be partially unloaded. Unload it again, or program it to use it."
+msgstr "Praznjenje je bilo preklicano, potem ko je že začelo pisati v napravo, zato je naprava morda izpraznjena le delno. Izpraznite jo znova ali jo programirajte, če jo želite uporabljati."
 
 msgid "Running"
 msgstr "Izvajanje"

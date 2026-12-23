@@ -6396,6 +6396,20 @@ class ProjectStrings:
         return _("The device did not respond ({detail}).")
 
     @property
+    def DEVICE_BUSY(self) -> str:
+        return _(
+            "The device at {address} refused the connection. Another program may be "
+            "connected to it. Try again in a moment."
+        )
+
+    @property
+    def ADDRESS_USED_BY_OTHER_DEVICE(self) -> str:
+        return _(
+            "A device already uses the address {address}, but it cannot be programmed "
+            "({detail}). Check which device it is."
+        )
+
+    @property
     def INTERFACE_NOT_CONFIRMING(self) -> str:
         return _("The interface did not confirm sending in time ({detail}).")
 
@@ -6435,6 +6449,20 @@ class ProjectStrings:
             "For a new device, put exactly one device into programming mode. Otherwise "
             "check that the device is powered and can be reached from this interface "
             "(line, coupler)."
+        )
+
+    @property
+    def PARTIAL_UNLOAD_FAILED(self) -> str:
+        return _(
+            "The unload failed after it had begun to write the device, so the device may be "
+            "partially unloaded. Unload it again, or program it to use it. Cause: {cause}"
+        )
+
+    @property
+    def UNLOAD_CANCELED_PARTIALLY_UNLOADED(self) -> str:
+        return _(
+            "The unload was canceled after it had begun to write the device, so the device "
+            "may be partially unloaded. Unload it again, or program it to use it."
         )
 
     @property

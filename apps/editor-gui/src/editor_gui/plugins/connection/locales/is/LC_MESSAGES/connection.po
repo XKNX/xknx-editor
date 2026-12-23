@@ -106,6 +106,15 @@ msgstr "Stöðva brautarvöktun"
 msgid "Not possible while the bus monitor is running"
 msgstr "Ekki hægt meðan brautarvöktun er í gangi"
 
+msgid "Not possible while an operation uses the connection: {operation}"
+msgstr "Ekki hægt meðan aðgerð notar tenginguna: {operation}"
+
+msgid "Operations on the bus are still running or waiting. If you disconnect now, a running download stops partway and can leave its device partially loaded, and waiting operations need a new connection."
+msgstr "Aðgerðir eru enn í gangi eða í bið á tengibrautinni. Ef þú aftengist núna stöðvast niðurhal sem er í gangi í miðju kafi og tækið gæti verið aðeins hlaðið að hluta, og aðgerðir í bið þurfa nýja tengingu."
+
+msgid "Disconnect Anyway"
+msgstr "Aftengjast samt"
+
 msgid "Answered the scan, but reading its details failed: {error}"
 msgstr "Svaraði leitinni, en ekki tókst að lesa nánari upplýsingar: {error}"
 

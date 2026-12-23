@@ -1642,8 +1642,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         device by ``node_id`` OR ``device_address`` (an individual address like "1.0.30"); pass
         exactly one. Use hardware2program_ref_id from project_list_application_programs for that
         device. Parameters, group-object links and flags reset to the new application's
-        defaults; address, name and serial number stay. The change is made at once, without a
-        question: read what it would remove with project_list_application_programs before.
+        defaults; address, name, serial number and the settings of an IP interface's tunnels
+        stay. The change is made at once, without a question: read what it would remove with project_list_application_programs before.
 
         Undoable with project_undo. Apply it on the bus with connection_program_device(scope="FULL").
         Returns {node_id, application_id, version, removed, note}; removed is what the device
@@ -3938,7 +3938,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         device by ``node_id`` OR ``device_address`` (its CURRENT individual address); pass exactly
         one. The target area/line must exist in project_topology and the address must be unused in
         the project; moved into another line, the device goes on its main segment, whose medium
-        its hardware must support. Returns {node_id, name, individual_address, description}.
+        its hardware must support. Refused when a KNX Secure table of a device would outgrow what
+        its application allows, e.g. because a device without an address so far becomes a sender
+        (the error names the full device).
+        Returns {node_id, name, individual_address, description}.
         Undoable with project_undo. This does not check or write the bus; use
         connection_assign_individual_address to assign it to hardware."""
 
@@ -4114,6 +4117,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         """Store a device's KNX serial number in the project. Identify the device by ``node_id``
         OR ``device_address`` (an individual address like "1.0.30"); pass exactly one.
         serial_number takes 12 hex digits (e.g. "0083:7AA2039C"); an empty string clears it.
+        Another number is that of another device: a KNX Secure one then needs its own device
+        certificate (project_add_device_certificate), and the key of the old device is kept for
+        when its number is set again.
         Returns {node_id, serial_number}. Undoable with project_undo; this records metadata without
         writing hardware. connection_program_device can use it with use_serial_number=true."""
         from editor_gui.device_info import (
@@ -4628,7 +4634,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         individual address like "1.0.30"). Within its line it keeps its address, into another
         line it gets that line's lowest free one. A coupler moved to a main segment, also within
         its line, gets x.y.0 when that is free. Its hardware must support the segment's medium.
-        Undoable with project_undo. Returns {node_id, name, individual_address, description}."""
+        Refused when a KNX Secure table of a device would outgrow what its application allows,
+        e.g. because a device on no line so far becomes a sender (the error names the full
+        device). Undoable with project_undo. Returns {node_id, name, individual_address,
+        description}."""
         require_project(ctx)
 
         def _move() -> dict[str, Any]:
@@ -4698,8 +4707,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         line takes only lines of its medium, an IP or IoT line needs an IP main line (or IP
         backbone in area 0); an area has at most 16 lines. Its main segment takes the domain
         address of the area's main line when it has the same medium, else gets a new one (none
-        on TP or IP). Couplers on it are checked where they end up. Undoable with project_undo
-        (one step). Returns the line as project_topology lists it, with ``area_id`` and its
+        on TP or IP). Couplers on it are checked where they end up. Refused when a KNX Secure
+        table of a device would outgrow what its application allows (the error names the
+        device). Undoable with project_undo (one step). Returns the line as project_topology lists it, with ``area_id`` and its
         ``address`` ("area.line")."""
         require_project(ctx)
 
@@ -4720,8 +4730,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         taken gets the line's lowest free one (none when the line is full); devices with
         additional addresses get them again there. The line must allow the segment's medium (TP
         or RF below TP, TP, RF or IoT below IP, nothing below RF, PL or IoT) and hold at most
-        128 segments; segment couplers on it are checked where they end up. Nothing changes on
-        its own line. Undoable with project_undo (one step). Returns the target line as
+        128 segments; segment couplers on it are checked where they end up. Refused when a KNX
+        Secure table of a device would outgrow what its application allows (the error names the
+        device). Nothing changes on its own line. Undoable with project_undo (one step). Returns the target line as
         project_topology lists it, with ``area_id`` and its ``address``."""
         require_project(ctx)
 

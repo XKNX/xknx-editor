@@ -3105,6 +3105,12 @@ msgstr "Titkosítva"
 msgid "The device did not respond ({detail})."
 msgstr "A készülék nem válaszolt ({detail})."
 
+msgid "The device at {address} refused the connection. Another program may be connected to it. Try again in a moment."
+msgstr "A(z) {address} címen lévő készülék elutasította a kapcsolatot. Lehet, hogy egy másik program csatlakozik hozzá. Próbálja újra kis idő múlva."
+
+msgid "A device already uses the address {address}, but it cannot be programmed ({detail}). Check which device it is."
+msgstr "Egy készülék már használja a(z) {address} címet, de nem programozható ({detail}). Ellenőrizze, melyik készülék az."
+
 msgid "Check that the device is powered and can be reached from this interface (line, coupler)."
 msgstr "Ellenőrizze, hogy a készülék kap-e tápellátást, és elérhető-e erről az interfészről (vonal, csatoló)."
 
@@ -3113,6 +3119,12 @@ msgstr "Új készüléknél pontosan egy készüléket kapcsoljon programozási 
 
 msgid "The download failed after it had begun to write the device, so the device may be partially loaded. Program it again to restore a working state. Cause: {cause}"
 msgstr "A letöltés azután hiúsult meg, hogy már elkezdett írni a készülékbe, ezért a készülék csak részben lehet betöltve. Programozza újra a működőképes állapot helyreállításához. Ok: {cause}"
+
+msgid "The unload failed after it had begun to write the device, so the device may be partially unloaded. Unload it again, or program it to use it. Cause: {cause}"
+msgstr "A kiürítés azután hiúsult meg, hogy már elkezdett írni a készülékbe, ezért a készülék csak részben lehet kiürítve. Ürítse ki újra, vagy programozza be, ha használni szeretné. Ok: {cause}"
+
+msgid "The unload was canceled after it had begun to write the device, so the device may be partially unloaded. Unload it again, or program it to use it."
+msgstr "A kiürítést azután szakították meg, hogy már elkezdett írni a készülékbe, ezért a készülék csak részben lehet kiürítve. Ürítse ki újra, vagy programozza be, ha használni szeretné."
 
 msgid "Running"
 msgstr "Folyamatban"
