@@ -34,6 +34,7 @@ from editor_gui.widgets.dialog import (
 )
 from editor_gui.widgets.dpi import px
 from editor_gui.widgets.icon_button import ICON_DOWNLOAD
+from editor_gui.widgets.replace_file import replace_file_question
 from editor_gui.widgets.tables import begin_data_table, data_table_headers
 from editor_gui.widgets.text_util import fit_text, human_size
 from editor_gui.widgets.x_button import (
@@ -49,7 +50,7 @@ if TYPE_CHECKING:
 _ids = itertools.count(1)
 _WIDTH = 620.0
 _LIST_HEIGHT = 220.0
-# The width of the question before a file is deleted.
+# The width of the question before a file is deleted or replaced.
 _QUESTION_WIDTH = 420.0
 # How often an open dialog reads the file folder again (seconds).
 _REFRESH_SECONDS = 2.0
@@ -474,22 +475,30 @@ class WebOpenFile(WebDialog):
 
 
 class WebSaveFile(WebDialog):
-    """Name a file in the file folder; ``result()`` is its server path ("" when cancelled)."""
+    """Name a file in the file folder; ``result()`` is its server path ("" when cancelled).
+    ``ask_replace``: ask before an existing file is picked."""
 
     kind = "save"
 
-    def __init__(self, *args: Any, **kwargs: Any) -> None:
+    def __init__(self, *args: Any, ask_replace: bool = True, **kwargs: Any) -> None:
         self._path = ""
+        self._ask_replace = ask_replace
+        # The answer held back until the user confirms that its file is replaced.
+        self._replacing: dict[str, Any] | None = None
         super().__init__(*args, **kwargs)
 
-    def _accept(self, event: dict[str, Any]) -> None:
+    def _target(self, event: dict[str, Any]) -> Path:
+        """The file an answer names, with the extension of its file type."""
         name = safe_name(str(event.get("name", "")))
         chosen = int(event.get("filter", 0) or 0)
         patterns = self.filters[chosen][1] if 0 <= chosen < len(self.filters) else []
         suffix = _suffix(patterns)
         if suffix and not name.lower().endswith(suffix.lower()):
             name += suffix
-        path = self._hub.files.path(name)
+        return self._hub.files.path(name)
+
+    def _accept(self, event: dict[str, Any]) -> None:
+        path = self._target(event)
         self._path = str(path)
         if event.get("download"):
             self._hub.download_when_written(path)
@@ -505,6 +514,7 @@ class WebSaveFile(WebDialog):
             "##web_save", self._listed(), on_delete=self._ask_delete
         )
         self._delete_confirmation()
+        self._replace_confirmation()
         if self._status:
             imgui.text_wrapped(self._status)
         if clicked is not None:
@@ -513,17 +523,43 @@ class WebSaveFile(WebDialog):
         named = bool(self._name.strip())
         chosen = dialog_buttons(S.WEB_SAVE, S.BTN_CANCEL, enabled=[named, True])
         if named and (chosen == 0 or entered or double):
-            _remember_download(self.title, self._download, self._download_default)
-            self.answer(
-                {
-                    "ok": True,
-                    "name": self._name.strip(),
-                    "filter": self._filter,
-                    "download": self._download,
-                }
-            )
+            event = {
+                "ok": True,
+                "name": self._name.strip(),
+                "filter": self._filter,
+                "download": self._download,
+            }
+            if self._ask_replace and self._target(event).exists():
+                self._replacing = event
+                imgui.open_popup(self._replace_title())
+            else:
+                self._save(event)
         elif chosen == 1:
             self.answer({"ok": False})
+
+    def _save(self, event: dict[str, Any]) -> None:
+        _remember_download(self.title, self._download, self._download_default)
+        self.answer(event)
+
+    def _replace_title(self) -> str:
+        return f"{S.OVERWRITE_TITLE}###web-replace-{self.id}"
+
+    def _replace_confirmation(self) -> None:
+        """While an existing file is picked: a dialog over this one asks whether to replace it."""
+        event = self._replacing
+        if event is None:
+            return
+        # Ended with end_popup, as in _delete_confirmation.
+        if not begin_dialog(self._replace_title(), width=_QUESTION_WIDTH):
+            self._replacing = None
+            return
+        replace = replace_file_question(self._target(event))
+        if replace is not None:
+            self._replacing = None
+            imgui.close_current_popup()
+        imgui.end_popup()
+        if replace:
+            self._save(event)
 
 
 class WebSelectFolder(WebDialog):

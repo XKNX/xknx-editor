@@ -7,7 +7,9 @@ if TYPE_CHECKING:
         Callable,
         Collection,
         Generator,
+        Iterable,
         Mapping,
+        Sequence,
     )
     from typing import Any
 
@@ -21,7 +23,11 @@ if TYPE_CHECKING:
         Device,
         UnloadedDevice,
     )
-    from editor_gui.plugin_providers import NativeConfiguration, PluginProvider
+    from editor_gui.plugin_providers import (
+        NativeConfiguration,
+        NativeObject,
+        PluginProvider,
+    )
     from editor_gui.plugins.base import Logger
     from editor_gui.plugins.catalog.service import CatalogService
     from editor_gui.plugins.project.project_diff import (
@@ -287,6 +293,14 @@ class Declared:
         ) -> tuple[set[str] | None, list[tuple[str, str]], list[str]]: ...
         def _device_history_name(self, node_id: int) -> str: ...
         def object_settings(self, device: Device) -> list[ObjectSettings]: ...
+        def apply_object_settings(
+            self, node_id: int, settings: Sequence[ObjectSettings], *, reset: bool
+        ) -> list[ObjectSettings]: ...
+        @staticmethod
+        def is_carel(device: Device | None) -> bool: ...
+        def carel_object_roles(
+            self, device: Device
+        ) -> dict[str, tuple[NativeObject, tuple[str, ...]]]: ...
         def _set_plugin_object(
             self, node_id: int, reference: str, wanted: ObjectSettings
         ) -> list[str]: ...
@@ -460,6 +474,7 @@ class Declared:
             clear_network: bool = False,
             binary_updates: Mapping[str, tuple[bytes, bytes]] | None = None,
             filter_table_digest: str | None = None,
+            same_device: bool = False,
         ) -> None: ...
         def _group_security(self, device: Device) -> "GroupSecurity | None": ...
         @io_guarded(dict)
@@ -481,6 +496,7 @@ class Declared:
             *,
             is_sending: bool = False,
         ) -> Device | None: ...
+        def _place_full(self, step: Callable[[], object]) -> bool: ...
         def _tables_full(self, step: Callable[[], object]) -> bool: ...
         def _tables_full_reason(self, step: Callable[[], object]) -> str | None: ...
 
@@ -498,6 +514,13 @@ class Declared:
         def _project_name_for_keyring(self) -> str: ...
         def _ensure_ip_secrets(
             self, node_id: int, app: Application | None, hardware_ref: str | None
+        ) -> None: ...
+        def _bus_interface_names(
+            self, refs: Iterable[str], app: Application, *known: Application
+        ) -> dict[str, str]: ...
+        def _repair_bus_interfaces(self) -> None: ...
+        def _complete_ip_secrets(
+            self, node_id: int, app: Application, hardware_ref: str | None
         ) -> None: ...
         def set_backbone_security(self, mode: str | None) -> None: ...
         def download_routing_blocking(self, device: Device) -> bool | None: ...

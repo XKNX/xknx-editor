@@ -1030,6 +1030,21 @@ msgstr "Filtrar parámetros…"
 msgid "Apply Changes to All Channels"
 msgstr "Aplicar Cambios a Todos los Canales"
 
+msgid "Also changed in {count} other channel"
+msgid_plural "Also changed in {count} other channels"
+msgstr[0] "Cambiado también en {count} canal más"
+msgstr[1] "Cambiado también en {count} de canales más"
+msgstr[2] "Cambiado también en {count} canales más"
+
+msgid "Not changed in {count} channel: {channels}"
+msgid_plural "Not changed in {count} channels: {channels}"
+msgstr[0] "Sin cambios en {count} canal: {channels}"
+msgstr[1] "Sin cambios en {count} de canales: {channels}"
+msgstr[2] "Sin cambios en {count} canales: {channels}"
+
+msgid "No matching parameter found in other channels"
+msgstr "No se encontró el parámetro correspondiente en otros canales"
+
 msgid "Hardware"
 msgstr "Hardware"
 
@@ -3065,6 +3080,12 @@ msgstr "Cifrado"
 msgid "The device did not respond ({detail})."
 msgstr "El dispositivo no respondió ({detail})."
 
+msgid "The device at {address} refused the connection. Another program may be connected to it. Try again in a moment."
+msgstr "El dispositivo con la dirección {address} rechazó la conexión. Es posible que otro programa esté conectado a él. Inténtelo de nuevo en un momento."
+
+msgid "A device already uses the address {address}, but it cannot be programmed ({detail}). Check which device it is."
+msgstr "Un dispositivo ya usa la dirección {address}, pero no se puede programar ({detail}). Compruebe qué dispositivo es."
+
 msgid "Check that the device is powered and can be reached from this interface (line, coupler)."
 msgstr "Compruebe que el dispositivo tiene alimentación y es accesible desde esta interfaz (línea, acoplador)."
 
@@ -3073,6 +3094,12 @@ msgstr "En un dispositivo nuevo, ponga exactamente un dispositivo en modo progra
 
 msgid "The download failed after it had begun to write the device, so the device may be partially loaded. Program it again to restore a working state. Cause: {cause}"
 msgstr "La descarga falló después de haber empezado a escribir en el dispositivo, por lo que el dispositivo puede estar cargado solo en parte. Vuelva a programarlo para restablecer un estado operativo. Causa: {cause}"
+
+msgid "The unload failed after it had begun to write the device, so the device may be partially unloaded. Unload it again, or program it to use it. Cause: {cause}"
+msgstr "La desprogramación falló después de haber empezado a escribir en el dispositivo, por lo que el dispositivo puede estar desprogramado solo en parte. Vuelva a desprogramarlo o prográmelo para usarlo. Causa: {cause}"
+
+msgid "The unload was canceled after it had begun to write the device, so the device may be partially unloaded. Unload it again, or program it to use it."
+msgstr "La desprogramación se canceló después de haber empezado a escribir en el dispositivo, por lo que el dispositivo puede estar desprogramado solo en parte. Vuelva a desprogramarlo o prográmelo para usarlo."
 
 msgid "Running"
 msgstr "En ejecución"

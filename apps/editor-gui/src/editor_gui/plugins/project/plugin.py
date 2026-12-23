@@ -2882,10 +2882,12 @@ class ProjectPlugin:
 
     def _tell_removed_links(self, removed: list[RemovedLink]) -> None:
         """Show one notice with the links a parameter edit removed (none: no notice)."""
+        if not removed:
+            return
         # The notice of a warning stays long enough to read a list; the other one is gone after
         # two seconds.
         show = self._api.warn or self._api.notify
-        if not removed or show is None:
+        if show is None:
             return
         count = len(removed)
         lines = [S.PARAMETER_REMOVED_LINKS(count).format(count=count)]
@@ -3059,7 +3061,7 @@ class ProjectPlugin:
         """A parameter edit with "Apply Changes to All Channels" on (one undo step)."""
         try:
             with self._api.project.collect_removed_links() as removed:
-                channels = self._api.project.set_param_in_channels(
+                edit = self._api.project.set_param_in_channels(
                     device, param_id, new_value
                 )
         except ValueError as exc:
@@ -3074,13 +3076,21 @@ class ProjectPlugin:
                 error=str(exc),
             )
             return
+        if edit is None:
+            return
         self._tell_removed_links(removed)
         self._api.log.info(
             "parameter changed in all channels",
             plugin="project",
             param=param_id,
-            channels=len(channels),
+            channels=len(edit.applied),
+            left_out=", ".join(edit.left_out),
         )
+        text = S.CHANNEL_EDIT_RESULT(len(edit.applied), edit.left_out)
+        if edit.left_out:
+            self._api.tell_refused(text)
+        elif self._api.notify is not None:
+            self._api.notify(text)
 
     def _handle_param_change_selected(
         self, node_ids: list[int], param_id: str, new_value: str

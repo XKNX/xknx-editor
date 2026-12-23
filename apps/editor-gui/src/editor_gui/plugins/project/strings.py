@@ -5003,6 +5003,28 @@ class ProjectStrings:
     def CONFIGURE_APPLY_ALL_CHANNELS(self) -> str:
         return _("Apply Changes to All Channels")
 
+    def CHANNEL_EDIT_RESULT(self, applied: int, left_out: list[str]) -> str:
+        """What "Apply Changes to All Channels" did: in how many other channels the value was
+        set, and the names of those that keep theirs."""
+        lines: list[str] = []
+        if applied:
+            lines.append(
+                _.plural(
+                    "Also changed in {count} other channel",
+                    "Also changed in {count} other channels",
+                    applied,
+                ).format(count=applied)
+            )
+        if left_out:
+            lines.append(
+                _.plural(
+                    "Not changed in {count} channel: {channels}",
+                    "Not changed in {count} channels: {channels}",
+                    len(left_out),
+                ).format(count=len(left_out), channels=", ".join(left_out))
+            )
+        return "\n".join(lines) or _("No matching parameter found in other channels")
+
     def CONFIGURE_MULTI_EDIT(self, count: int) -> str:
         return _.plural(
             "Editing {count} device — edits apply to all, diverging values show "
@@ -6385,6 +6407,20 @@ class ProjectStrings:
         return _("The device did not respond ({detail}).")
 
     @property
+    def DEVICE_BUSY(self) -> str:
+        return _(
+            "The device at {address} refused the connection. Another program may be "
+            "connected to it. Try again in a moment."
+        )
+
+    @property
+    def ADDRESS_USED_BY_OTHER_DEVICE(self) -> str:
+        return _(
+            "A device already uses the address {address}, but it cannot be programmed "
+            "({detail}). Check which device it is."
+        )
+
+    @property
     def INTERFACE_NOT_CONFIRMING(self) -> str:
         return _("The interface did not confirm sending in time ({detail}).")
 
@@ -6424,6 +6460,20 @@ class ProjectStrings:
             "For a new device, put exactly one device into programming mode. Otherwise "
             "check that the device is powered and can be reached from this interface "
             "(line, coupler)."
+        )
+
+    @property
+    def PARTIAL_UNLOAD_FAILED(self) -> str:
+        return _(
+            "The unload failed after it had begun to write the device, so the device may be "
+            "partially unloaded. Unload it again, or program it to use it. Cause: {cause}"
+        )
+
+    @property
+    def UNLOAD_CANCELED_PARTIALLY_UNLOADED(self) -> str:
+        return _(
+            "The unload was canceled after it had begun to write the device, so the device "
+            "may be partially unloaded. Unload it again, or program it to use it."
         )
 
     @property

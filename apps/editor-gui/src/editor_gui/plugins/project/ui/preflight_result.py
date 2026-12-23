@@ -452,7 +452,7 @@ class PreflightResultWindow:
             return
         path = Path(result)
         if not path.suffix:
-            path = path.with_suffix(".txt")
+            path = Path(file_dialogs.with_extension(result, ".txt"))
         try:
             path.write_text(self._export_text(report), encoding="utf-8")
         except OSError as exc:

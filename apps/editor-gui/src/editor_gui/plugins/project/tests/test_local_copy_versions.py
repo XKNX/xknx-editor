@@ -24,7 +24,7 @@ from editor_gui.plugins.base import Logger
 from editor_gui.plugins.catalog.service import CatalogService
 from editor_gui.plugins.logger.service import LogService
 from editor_gui.plugins.project import local_copy
-from editor_gui.plugins.project.local_copy import LocalCopyConflict
+from editor_gui.plugins.project.local_copy import LocalCopy, LocalCopyConflict
 from editor_gui.plugins.project.service import ProjectService
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.tests._damage import (
@@ -1039,6 +1039,30 @@ def test_the_only_version_left_is_kept(computer: Computer, home: Path) -> None:
     a.new(home)
     (kept,) = _others(home)
     assert _names(kept) == ["first"]
+
+
+def test_a_backup_that_cannot_be_put_in_place_leaves_the_project_open(
+    computer: Computer, home: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _create(computer("A"), home)
+    backup = tmp_path / "backup.xknx"
+    shutil.copyfile(home, backup)
+    a = computer("A")
+    a.open(home)
+    _add(a, "A")
+
+    def full(_self: LocalCopy, _source: Path) -> None:
+        raise OSError("No space left on device")
+
+    monkeypatch.setattr(LocalCopy, "replace", full)
+    with pytest.raises(OSError, match="No space left on device"):
+        a.replace_with(backup, None)
+    # With the change that is not on the drive yet, written there when it is closed.
+    assert a.path == home
+    assert _open_names(a) == ["A", "first"]
+    a.close()
+    assert _names(home) == ["A", "first"]
+    assert _others(home) == []
 
 
 def test_restoring_a_backup_keeps_a_file_changed_meanwhile(

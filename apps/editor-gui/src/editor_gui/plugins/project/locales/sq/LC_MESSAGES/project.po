@@ -1030,6 +1030,19 @@ msgstr "Filtro parametrat…"
 msgid "Apply Changes to All Channels"
 msgstr "Zbato ndryshimet te të gjitha kanalet"
 
+msgid "Also changed in {count} other channel"
+msgid_plural "Also changed in {count} other channels"
+msgstr[0] "Ndryshuar edhe në {count} kanal tjetër"
+msgstr[1] "Ndryshuar edhe në {count} kanale të tjera"
+
+msgid "Not changed in {count} channel: {channels}"
+msgid_plural "Not changed in {count} channels: {channels}"
+msgstr[0] "Pa ndryshuar në {count} kanal: {channels}"
+msgstr[1] "Pa ndryshuar në {count} kanale: {channels}"
+
+msgid "No matching parameter found in other channels"
+msgstr "Nuk u gjet parametër përkatës në kanalet e tjera"
+
 msgid "Hardware"
 msgstr "Hardueri"
 
@@ -3065,6 +3078,12 @@ msgstr "I enkriptuar"
 msgid "The device did not respond ({detail})."
 msgstr "Pajisja nuk u përgjigj ({detail})."
 
+msgid "The device at {address} refused the connection. Another program may be connected to it. Try again in a moment."
+msgstr "Pajisja në adresën {address} e refuzoi lidhjen. Mund të jetë i lidhur me të një program tjetër. Provoni përsëri pas pak."
+
+msgid "A device already uses the address {address}, but it cannot be programmed ({detail}). Check which device it is."
+msgstr "Një pajisje e përdor tashmë adresën {address}, por nuk mund të programohet ({detail}). Kontrolloni se cila pajisje është."
+
 msgid "Check that the device is powered and can be reached from this interface (line, coupler)."
 msgstr "Kontrolloni që pajisja të jetë e ushqyer me tension dhe e arritshme nga kjo ndërfaqe (linja, çiftuesi)."
 
@@ -3073,6 +3092,12 @@ msgstr "Për një pajisje të re, vendosni saktësisht një pajisje në modalite
 
 msgid "The download failed after it had begun to write the device, so the device may be partially loaded. Program it again to restore a working state. Cause: {cause}"
 msgstr "Programimi dështoi pasi kishte nisur shkrimi në pajisje, prandaj pajisja mund të jetë e ngarkuar vetëm pjesërisht. Programojeni përsëri për të rikthyer një gjendje funksionale. Shkaku: {cause}"
+
+msgid "The unload failed after it had begun to write the device, so the device may be partially unloaded. Unload it again, or program it to use it. Cause: {cause}"
+msgstr "Çngarkimi dështoi pasi kishte nisur shkrimi në pajisje, prandaj pajisja mund të jetë e çngarkuar vetëm pjesërisht. Çngarkojeni përsëri ose programojeni për ta përdorur. Shkaku: {cause}"
+
+msgid "The unload was canceled after it had begun to write the device, so the device may be partially unloaded. Unload it again, or program it to use it."
+msgstr "Çngarkimi u anulua pasi kishte nisur shkrimi në pajisje, prandaj pajisja mund të jetë e çngarkuar vetëm pjesërisht. Çngarkojeni përsëri ose programojeni për ta përdorur."
 
 msgid "Running"
 msgstr "Po ekzekutohet"

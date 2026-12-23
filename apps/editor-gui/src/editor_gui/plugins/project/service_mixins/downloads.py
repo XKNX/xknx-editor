@@ -640,10 +640,12 @@ class DownloadsMixin(Declared):
         number, MAC and IP address (not when the device did not confirm the reset: it may still
         have them, and its FDSK is found by the serial number). ``medium_config``: a partial
         download loaded the medium configuration too. A serial number that cannot tell the
-        device apart is not recorded. Only the individual address went into the device: with
-        another serial number than the project has for it, it is another one, which holds nothing
-        else of it. ``filter_table``: the one the download was given for a coupler; it is written
-        with the group communication."""
+        device apart is not recorded. That of the device a full download found at the address
+        (the result's ``answering_serial_number``) only completes the project: it is recorded
+        when the project has none for the device and no other device has it. Only the individual
+        address went into the device: with another serial number than the project has for it, it
+        is another one, which holds nothing else of it. ``filter_table``: the one the download
+        was given for a coupler; it is written with the group communication."""
         from xknxeditor.download.serial_numbers import suspicious_serial_number
 
         flags = _COMMISSIONING_BY_SCOPE.get(scope_value)
@@ -659,6 +661,9 @@ class DownloadsMixin(Declared):
         )
         if other:
             flags = {**dict.fromkeys(_ALL_LOADED, False), **flags}
+        answering = getattr(result, "answering_serial_number", None)
+        if serial is None and answering:
+            serial = self._serial_to_complete(node_id, answering)
         recorded = serial is not None and not suspicious_serial_number(serial)
         self.set_device_commissioning(
             node_id,
@@ -690,8 +695,8 @@ class DownloadsMixin(Declared):
         tool_key_loaded: bool = False,
         tool_key_sent: bool = False,
     ) -> None:
-        """Record a download of ``scope_value`` that ended after it had begun to write the device:
-        the parts it was loading count as not loaded, and so does the application program, which
+        """Record a download or unload of ``scope_value`` that ended after it had begun to write
+        the device: the parts it was loading or unloading count as not loaded, and so does the application program, which
         the device runs again only after a complete download. The next partial download then loads
         it completely. The individual address stays as it was. ``tool_key_loaded``: the device took
         its new Tool Key first, so it is reached with that one. ``tool_key_sent``: it may have
@@ -704,8 +709,8 @@ class DownloadsMixin(Declared):
                 self.set_tool_key_loaded(device)
         parts = {
             part
-            for part, loaded in _COMMISSIONING_BY_SCOPE.get(scope_value, {}).items()
-            if loaded and part != "individual_address_loaded"
+            for part in _COMMISSIONING_BY_SCOPE.get(scope_value, {})
+            if part != "individual_address_loaded"
         }
         if not parts:
             return
@@ -722,6 +727,17 @@ class DownloadsMixin(Declared):
             medium_config_loaded=False if "medium_config_loaded" in parts else None,
             parameters_loaded=False if "parameters_loaded" in parts else None,
         )
+
+    def _serial_to_complete(self, node_id: int, serial: bytes) -> bytes | None:
+        """``serial`` when the project has no serial number for the device yet and no other
+        device of the project has this one, else None."""
+        if self._pid is None:
+            return None
+        text = serial_to_project(serial)
+        for row in self._svc.devices(self._pid):
+            if row.serial_number and (row.id == node_id or row.serial_number == text):
+                return None
+        return serial
 
     def _is_another_device(self, node_id: int, serial_number: str) -> bool:
         """Whether the project has another serial number for the device than ``serial_number``
@@ -753,6 +769,7 @@ class DownloadsMixin(Declared):
         clear_network: bool = False,
         binary_updates: Mapping[str, tuple[bytes, bytes]] | None = None,
         filter_table_digest: str | None = None,
+        same_device: bool = False,
     ) -> None:
         """Record a device's commissioning state (loaded ticks / serial / last download / MAC
         address / the IP address it was found at); ``download`` for what a download recorded
@@ -762,7 +779,9 @@ class DownloadsMixin(Declared):
         A download can report its own result, as can a device read or a confirmed serial
         takeover (``from_device``). Manual edits must wait until programming ends. A serial number
         read from the device that is not the one the project has is that of another device: what
-        the project counts as loaded is not in it, and like a download it is not undone.
+        the project counts as loaded is not in it, and like a download it is not undone. That
+        device does not hold the loaded keys either, unless it was read with them
+        (``same_device``); see the core method.
         Non-structural: the device's parameter/com-object UI is
         unchanged, so the expensive device cache is preserved (only the revision bumps)."""
         if self._pid is None:
@@ -794,6 +813,7 @@ class DownloadsMixin(Declared):
             clear_network=clear_network,
             binary_updates=binary_updates,
             filter_table_digest=filter_table_digest,
+            same_device=same_device,
         )
         if binary_updates:
             self._refresh_device(node_id)

@@ -358,5 +358,15 @@ class RecoverStrings:
     def DETAIL_MORE_EFFORT(self) -> str:
         return _("more search effort may help")
 
+    @property
+    def NEW_IS_OPEN(self) -> str:
+        return _(
+            "%(name)s is the open project and is not replaced. Choose another name."
+        )
+
+    @property
+    def NEW_FAILED(self) -> str:
+        return _("The project could not be created: %(error)s")
+
 
 S = RecoverStrings()

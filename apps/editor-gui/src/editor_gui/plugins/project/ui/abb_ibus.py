@@ -515,8 +515,7 @@ class AbbIbusPanel:
             path = saving.dialog.result()
             saving.dialog = None
             if path:
-                if not path.lower().endswith(".txt"):
-                    path += ".txt"
+                path = file_dialogs.with_extension(path, ".txt")
                 try:
                     Path(path).write_text(saving.text, encoding="utf-8")
                 except OSError as exc:

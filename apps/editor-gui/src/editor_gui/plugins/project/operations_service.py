@@ -816,6 +816,8 @@ class OperationsService:
             SecureSystemBroadcastBlocked,
         )
         from xknxeditor.download.errors import (
+            AddressUsedByOtherDevice,
+            DeviceBusyError,
             MasterDataRequired,
             MasterResetRefused,
             PartialDownloadError,
@@ -836,6 +838,12 @@ class OperationsService:
             return S.INCOMPATIBLE_MASK_VERSION.format(
                 found=error.found, expected=error.expected
             )
+        if isinstance(error, DeviceBusyError):
+            return S.DEVICE_BUSY.format(address=error.address)
+        if isinstance(error, AddressUsedByOtherDevice):
+            return S.ADDRESS_USED_BY_OTHER_DEVICE.format(
+                address=error.address, detail=error.reason
+            )
         if isinstance(error, MasterResetRefused):
             match error.error_code:
                 case 1:
@@ -848,7 +856,10 @@ class OperationsService:
             return S.DEVICE_NOT_RESPONDING.format(detail=str(error))
         if isinstance(error, PartialDownloadError) and error.__cause__ is not None:
             cause = error.__cause__
-            return S.PARTIAL_DOWNLOAD_FAILED.format(
+            text = (
+                S.PARTIAL_UNLOAD_FAILED if error.unload else S.PARTIAL_DOWNLOAD_FAILED
+            )
+            return text.format(
                 cause=OperationsService.program_error_text(cause) or str(cause)
             )
         if confirmation_timed_out(error):
@@ -871,6 +882,7 @@ class OperationsService:
         from xknx.exceptions import ManagementConnectionTimeout
 
         from editor_gui.plugins.connection.service import DeviceCertificateRequired
+        from xknxeditor.download.errors import AddressInUseError
         from xknxeditor.download.mask_check import IncompatibleMaskVersion
         from xknxeditor.download.scope import DownloadScope
         from xknxeditor.download.timeouts import confirmation_timed_out
@@ -897,7 +909,9 @@ class OperationsService:
                 and item.device_info is None
             )
             return S.NO_RESPONSE_NEW_DEVICE_HINT if new_device else S.NO_RESPONSE_HINT
-        if isinstance(error.__cause__, ManagementConnectionTimeout):
+        if isinstance(error.__cause__, ManagementConnectionTimeout) and not isinstance(
+            error, AddressInUseError
+        ):
             return S.NO_RESPONSE_HINT
         mismatch = compare_mismatch(error)
         if mismatch is None:
@@ -1017,8 +1031,12 @@ class OperationsService:
             or self.project_serial(device.node_id) == serial
         ):
             return
+        # A device that holds a Tool Key is only read with it: the key is this device's.
         self._api.project.set_device_commissioning(
-            device.node_id, serial_number=serial_to_project(serial), from_device=True
+            device.node_id,
+            serial_number=serial_to_project(serial),
+            from_device=True,
+            same_device=True,
         )
 
     def _resolve_application(

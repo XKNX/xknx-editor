@@ -1,0 +1,269 @@
+"""A full download gives the address to a new device only when no device uses it yet: one that
+is busy, uses another key or fails to answer keeps the address to itself."""
+
+from __future__ import annotations
+
+import asyncio
+import functools
+import importlib
+from collections.abc import Callable
+from types import SimpleNamespace
+from typing import cast
+from unittest.mock import AsyncMock
+
+import pytest
+from xknx import XKNX
+from xknx.exceptions import (
+    CommunicationError,
+    ConfirmationError,
+    ManagementConnectionError,
+)
+from xknx.management import management
+from xknx.telegram import IndividualAddress, Telegram, TelegramDirection, apci, tpci
+
+from xknxeditor.download import commissioning, management_transport, secure_session
+from xknxeditor.download.data_secure import DeviceSecurity
+from xknxeditor.download.errors import (
+    AddressInUseError,
+    AddressUsedByOtherDevice,
+    DeviceBusyError,
+    ImageError,
+    InterfaceNotConfirming,
+)
+from xknxeditor.namespaces.intermediate.ld_ctrl_mem_addr_space_t import (
+    LdCtrlMemAddrSpace,
+)
+from xknxeditor.namespaces.intermediate.ld_ctrl_write_mem_t import LdCtrlWriteMem
+from xknxeditor.prod import MasterData
+
+from .test_wire_audit import capture_application, capture_master
+
+dl = importlib.import_module("xknxeditor.download.download")
+
+_ADDRESS = IndividualAddress("1.1.5")
+_COUPLER = IndividualAddress("1.1.0")
+_NEW = IndividualAddress("15.15.255")
+_KEY = bytes(range(16))
+
+
+class _AddressWritten(Exception):
+    """An address went out to the device in programming mode: the end of the test."""
+
+
+@pytest.fixture(autouse=True)
+def _short_timeouts(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(management, "MANAGEMENT_ACK_TIMEOUT", 0.2)
+    monkeypatch.setattr(management, "MANAGEMENT_CONNECTION_TIMEOUT", 0.2)
+    monkeypatch.setattr(management_transport, "_RECONNECT_DELAY", 0.0)
+    monkeypatch.setattr(secure_session, "_SYNC_RETRY_DELAY", 0.0)
+    monkeypatch.setattr(secure_session, "_SYNC_ATTEMPTS", 1)
+    monkeypatch.setattr(commissioning, "_PROGRAMMING_MODE_POLL_S", 0.2)
+    monkeypatch.setattr(
+        commissioning,
+        "nm_individual_address_read",
+        functools.partial(commissioning.nm_individual_address_read, timeout=0.2),
+    )
+
+
+class _Bus:
+    """The real management of xknx on a simulated bus: ``device`` answers what is sent to
+    1.1.5, and a device at ``in_programming_mode`` waits for its address."""
+
+    def __init__(
+        self,
+        device: Callable[[_Bus, Telegram], None] = lambda _bus, _telegram: None,
+        in_programming_mode: IndividualAddress = _NEW,
+    ) -> None:
+        self.xknx = XKNX()
+        self.xknx.cemi_handler = AsyncMock(send_telegram=self._send, data_secure=None)
+        self._device = device
+        self._in_programming_mode = in_programming_mode
+
+    async def _send(self, telegram: Telegram) -> None:
+        if isinstance(telegram.payload, apci.IndividualAddressWrite):
+            assert telegram.payload.address == _ADDRESS
+            raise _AddressWritten
+        if isinstance(telegram.payload, apci.IndividualAddressRead):
+            self.answer(
+                tpci.TDataBroadcast(),
+                apci.IndividualAddressResponse(),
+                self._in_programming_mode,
+            )
+        elif telegram.destination_address == _ADDRESS:
+            self._device(self, telegram)
+
+    def answer(
+        self,
+        control: tpci.TPCI,
+        payload: apci.APCI | None = None,
+        source: IndividualAddress = _ADDRESS,
+    ) -> None:
+        # Once the frame it answers is sent, as on the bus.
+        asyncio.get_running_loop().call_soon(
+            self.xknx.management.process,
+            Telegram(
+                source_address=source,
+                destination_address=self.xknx.current_address,
+                direction=TelegramDirection.INCOMING,
+                tpci=control,
+                payload=payload,
+            ),
+        )
+
+
+def _acknowledge(bus: _Bus, telegram: Telegram) -> bool:
+    if isinstance(telegram.tpci, tpci.TDataConnected):
+        bus.answer(tpci.TAck(telegram.tpci.sequence_number))
+        return True
+    return False
+
+
+async def _download(bus: _Bus, *, secured: bool = False, **options: object) -> None:
+    app, image = capture_application()
+    await dl.download(
+        bus.xknx,
+        _ADDRESS,
+        app,
+        image=image,
+        master=cast(MasterData, SimpleNamespace(raw=capture_master())),
+        commission=True,
+        security=DeviceSecurity(_ADDRESS, _KEY) if secured else None,
+        **options,
+    )
+
+
+# The address goes to the new device
+
+
+@pytest.mark.parametrize("secured", [False, True])
+async def test_a_new_device_gets_an_address_nobody_answers_at(secured: bool) -> None:
+    with pytest.raises(_AddressWritten):
+        await _download(_Bus(), secured=secured)
+
+
+async def test_a_new_device_gets_an_address_the_interface_reaches_nobody_at() -> None:
+    """The interface reports that no device took the connection (a negative L_Data.con)."""
+
+    def not_taken(bus: _Bus, telegram: Telegram) -> None:
+        if isinstance(telegram.tpci, tpci.TConnect):
+            connect = management_transport._CONNECT_WATCHES[  # pyright: ignore[reportPrivateUsage]
+                id(bus.xknx.cemi_handler)
+            ]
+            connect.negative = True
+
+    with pytest.raises(_AddressWritten):
+        await _download(_Bus(not_taken))
+
+
+async def test_a_coupler_that_disconnects_for_itself_is_no_device_at_the_address() -> (
+    None
+):
+    def coupler(bus: _Bus, telegram: Telegram) -> None:
+        if isinstance(telegram.tpci, tpci.TConnect | tpci.TDataConnected):
+            bus.answer(tpci.TDisconnect(), source=_COUPLER)
+
+    with pytest.raises(_AddressWritten):
+        await _download(_Bus(coupler))
+
+
+# The address is in use
+
+
+@pytest.mark.parametrize("secured", [False, True])
+@pytest.mark.parametrize("on", [tpci.TConnect, tpci.TDataConnected])
+async def test_a_busy_device_keeps_its_address(
+    on: type[tpci.TPCI], secured: bool
+) -> None:
+    def busy(bus: _Bus, telegram: Telegram) -> None:
+        if isinstance(telegram.tpci, on):
+            bus.answer(tpci.TDisconnect())
+
+    with pytest.raises(DeviceBusyError, match=r"1\.1\.5") as error:
+        await _download(_Bus(busy), secured=secured)
+    assert error.value.address == _ADDRESS
+
+
+def _other_key(bus: _Bus, telegram: Telegram) -> None:
+    """A device that does not know the key, but tells its mask in the clear."""
+    if _acknowledge(bus, telegram) and type(telegram.payload) is (
+        apci.DeviceDescriptorRead
+    ):
+        bus.answer(
+            tpci.TDataConnected(0),
+            apci.DeviceDescriptorResponse(descriptor=0, value=0x07B0),
+        )
+
+
+async def test_a_device_with_another_key_keeps_its_address() -> None:
+    with pytest.raises(AddressUsedByOtherDevice, match="none of the known keys") as e:
+        await _download(_Bus(_other_key), secured=True)
+    assert e.value.address == _ADDRESS
+
+
+async def test_the_device_with_another_key_that_is_in_programming_mode_is_programmed() -> (
+    None
+):
+    """A replacement that has the address already: nobody else can get it."""
+    with pytest.raises(_AddressWritten):
+        await _download(_Bus(_other_key, in_programming_mode=_ADDRESS), secured=True)
+
+
+@pytest.mark.parametrize("secured", [False, True])
+async def test_a_device_that_only_acknowledges_keeps_its_address(secured: bool) -> None:
+    with pytest.raises(AddressUsedByOtherDevice):
+        await _download(
+            _Bus(lambda bus, sent: _acknowledge(bus, sent) and None), secured=secured
+        )
+
+
+async def test_a_device_that_refuses_every_frame_keeps_its_address() -> None:
+    def refuse(bus: _Bus, telegram: Telegram) -> None:
+        if isinstance(telegram.tpci, tpci.TDataConnected):
+            bus.answer(tpci.TNak(telegram.tpci.sequence_number))
+
+    with pytest.raises(ManagementConnectionError, match="repeated NAK"):
+        await _download(_Bus(refuse))
+
+
+# Nothing is known about the address
+
+
+@pytest.mark.parametrize("on", [tpci.TConnect, tpci.TDataConnected])
+@pytest.mark.parametrize(
+    ("failure", "expected"),
+    [
+        (ConfirmationError("no L_Data.con"), InterfaceNotConfirming),
+        (CommunicationError("tunnel lost"), ManagementConnectionError),
+    ],
+)
+async def test_a_broken_connection_says_nothing_about_the_address(
+    on: type[tpci.TPCI], failure: Exception, expected: type[Exception]
+) -> None:
+    def broken(_bus: _Bus, telegram: Telegram) -> None:
+        if isinstance(telegram.tpci, on):
+            raise failure
+
+    with pytest.raises(expected) as error:
+        await _download(_Bus(broken))
+    assert not isinstance(error.value, AddressInUseError)
+
+
+# A procedure that cannot run
+
+
+async def test_a_procedure_that_cannot_run_gives_no_address() -> None:
+    """The coupler's filter table is missing: found before the address is written."""
+    app, image = capture_application(
+        LdCtrlWriteMem(
+            address_space=LdCtrlMemAddrSpace.LC_FILTER, address=0, size=8, verify=False
+        )
+    )
+    with pytest.raises(ImageError, match="no filter table"):
+        await dl.download(
+            _Bus().xknx,
+            _ADDRESS,
+            app,
+            image=image,
+            master=cast(MasterData, SimpleNamespace(raw=capture_master())),
+            commission=True,
+        )

@@ -1030,6 +1030,19 @@ msgstr "Filtrera parametrar…"
 msgid "Apply Changes to All Channels"
 msgstr "Tillämpa ändringar på alla kanaler"
 
+msgid "Also changed in {count} other channel"
+msgid_plural "Also changed in {count} other channels"
+msgstr[0] "Även ändrat i {count} annan kanal"
+msgstr[1] "Även ändrat i {count} andra kanaler"
+
+msgid "Not changed in {count} channel: {channels}"
+msgid_plural "Not changed in {count} channels: {channels}"
+msgstr[0] "Inte ändrat i {count} kanal: {channels}"
+msgstr[1] "Inte ändrat i {count} kanaler: {channels}"
+
+msgid "No matching parameter found in other channels"
+msgstr "Ingen motsvarande parameter hittades i andra kanaler"
+
 msgid "Hardware"
 msgstr "Hårdvara"
 
@@ -3065,6 +3078,12 @@ msgstr "Krypterad"
 msgid "The device did not respond ({detail})."
 msgstr "Enheten svarade inte ({detail})."
 
+msgid "The device at {address} refused the connection. Another program may be connected to it. Try again in a moment."
+msgstr "Enheten på adressen {address} avvisade anslutningen. Ett annat program kan vara anslutet till den. Försök igen om en stund."
+
+msgid "A device already uses the address {address}, but it cannot be programmed ({detail}). Check which device it is."
+msgstr "En enhet använder redan adressen {address}, men den kan inte programmeras ({detail}). Kontrollera vilken enhet det är."
+
 msgid "Check that the device is powered and can be reached from this interface (line, coupler)."
 msgstr "Kontrollera att enheten har ström och kan nås från detta gränssnitt (linje, kopplare)."
 
@@ -3073,6 +3092,12 @@ msgstr "För en ny enhet sätter du exakt en enhet i programmeringsläge. Kontro
 
 msgid "The download failed after it had begun to write the device, so the device may be partially loaded. Program it again to restore a working state. Cause: {cause}"
 msgstr "Nedladdningen misslyckades efter att den hade börjat skriva till enheten, så enheten kan vara endast delvis laddad. Programmera den igen för att återställa ett fungerande tillstånd. Orsak: {cause}"
+
+msgid "The unload failed after it had begun to write the device, so the device may be partially unloaded. Unload it again, or program it to use it. Cause: {cause}"
+msgstr "Avprogrammeringen misslyckades efter att den hade börjat skriva till enheten, så enheten kan vara endast delvis avprogrammerad. Avprogrammera den igen, eller programmera den för att använda den. Orsak: {cause}"
+
+msgid "The unload was canceled after it had begun to write the device, so the device may be partially unloaded. Unload it again, or program it to use it."
+msgstr "Avprogrammeringen avbröts efter att den hade börjat skriva till enheten, så enheten kan vara endast delvis avprogrammerad. Avprogrammera den igen, eller programmera den för att använda den."
 
 msgid "Running"
 msgstr "Körs"

@@ -818,7 +818,7 @@ class TopologyMixin(Declared):
                 line_names=self._line_names(),
                 couplers=self._line_couplers(),
             )
-            if self._step_blocked(step):
+            if self._step_blocked(step) or self._place_full(step):
                 return None
             step()
         except MediumError as error:
@@ -848,7 +848,7 @@ class TopologyMixin(Declared):
                 line_names=self._line_names(),
                 couplers=self._line_couplers(),
             )
-            if self._step_blocked(step):
+            if self._step_blocked(step) or self._place_full(step):
                 return None
             step()
         except MediumError as error:
@@ -1034,7 +1034,7 @@ class TopologyMixin(Declared):
             address,
             couplers=self._line_couplers(),
         )
-        if self._step_blocked(step):
+        if self._step_blocked(step) or self._place_full(step):
             return
         step()
         self._bump()

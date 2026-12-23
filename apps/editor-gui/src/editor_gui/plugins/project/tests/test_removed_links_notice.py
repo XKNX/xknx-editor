@@ -211,6 +211,9 @@ def test_all_channels_make_one_notice(editor: _Editor) -> None:
     before = editor.lines()
     editor.plugin._configure_panel._apply_all_channels = True
     editor.edit(_FUNCTION, "2")
+    # Besides the notice, the user is told in how many channels the value was set.
+    assert editor.notified == [S.CHANNEL_EDIT_RESULT(1, [])]
+    editor.notified.clear()
     assert len(_check_one_notice(editor, before)) == 2
 
 
@@ -251,7 +254,10 @@ def test_no_notice_without_a_removed_link(editor: _Editor, way: str) -> None:
     # Refused.
     editor.edit(_DEBOUNCE, "not a number")
     assert editor.links() == links
-    assert (editor.warned, editor.notified, editor.logged()) == ([], [], [])
+    assert (editor.warned, editor.logged()) == ([], [])
+    # Only the result of the two accepted edits, where there is one.
+    results = [S.CHANNEL_EDIT_RESULT(1, [])] * 2 if way == "channels" else []
+    assert editor.notified == results
 
 
 @pytest.mark.parametrize("way", ["channels", "selected", "all"])
