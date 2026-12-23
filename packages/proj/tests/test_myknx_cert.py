@@ -458,3 +458,67 @@ def test_unreadable_products_falls_back_to_new_workset(
         _RELEASE,
     )
     assert _obtain() == b"CERT KNX:\r\n"
+
+
+@pytest.mark.parametrize("wrapped", [False, True])
+def test_certificate_with_leading_bom_and_whitespace(
+    monkeypatch: pytest.MonkeyPatch, wrapped: bool
+) -> None:
+    text = '\ufeff \t\r\nCERT KNX:"P-7.certificate"'
+    body = json.dumps({"file": text} if wrapped else text).encode()
+    _http(
+        monkeypatch,
+        _LOGIN,
+        _PRODUCTS,
+        _CREATE,
+        _CLAIM,
+        _ADD,
+        (_CERT, 200, body),
+        _RELEASE,
+    )
+    assert _obtain() == b'CERT KNX:"P-7.certificate"\r\n'
+
+
+@pytest.mark.parametrize(
+    ("body", "detail"),
+    [
+        (b"<html>Error</html>", "<html>Error</html>"),
+        (b"CERT KNX:\xff", "CERT KNX:\ufffd"),
+        (b"", ""),
+        (b'"unfinished', '"unfinished'),
+        (b'{"certificate":', '{"certificate":'),
+        (b'{"error":"missing"}', "missing"),
+        (b'{"file":42}', '{"file":42}'),
+        (b'"  "', "  "),
+        pytest.param(b"x" * 2100, "x" * 2000, id="truncated"),
+    ],
+)
+def test_malformed_certificate_is_rejected_before_export(
+    monkeypatch: pytest.MonkeyPatch,
+    caplog: pytest.LogCaptureFixture,
+    body: bytes,
+    detail: str,
+) -> None:
+    requests = _http(
+        monkeypatch,
+        _LOGIN,
+        _PRODUCTS,
+        _CREATE,
+        _CLAIM,
+        _ADD,
+        (_CERT, 200, body),
+        _RELEASE,
+    )
+    with pytest.raises(MyKnxError, match="invalid certificate response") as caught:
+        _obtain()
+    assert requests[-1].full_url.endswith("/release")
+    assert caught.value.status == 200
+    assert caught.value.detail == detail
+    assert caught.value.user_message == (
+        "MyKnx did not return a project certificate. Try again, or export without a certificate."
+    )
+    assert (
+        myknx_cert.__name__,
+        logging.ERROR,
+        f"invalid certificate response: HTTP 200: {detail}",
+    ) in caplog.record_tuples
