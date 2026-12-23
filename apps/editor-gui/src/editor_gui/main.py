@@ -1135,40 +1135,13 @@ class KnxGuiApp(KnxprojExportMixin, ExportSigningMixin, GaExportMixin, Declared)
         self._connection_plugin = ConnectionPlugin(self._plugin_api)
         self._monitor_plugin = MonitorPlugin(self._plugin_api)
         self._keyring_plugin = KeyringPlugin(self._plugin_api)
-        # Data Secure: programming/testing take a device's tool key from the project, else from the
-        # loaded keyring.
-        self._connection_service.keyring = self._keyring_plugin.service
-        self._connection_service.project_keys = self._project_service.device_keys
-        self._connection_service.project_access_key = self._project_service.access_key
-        self._connection_service.project_rf_domain_address = (
-            self._project_service.device_rf_domain_address
-        )
-        self._connection_service.project_route_couplers = (
-            self._project_service.route_couplers
-        )
-        self._connection_service.project_rf_device_modes = (
-            self._project_service.rf_device_modes
-        )
-        self._connection_service.project_ip_domain_address = (
-            self._project_service.device_ip_domain_address
-        )
-        self._connection_service.project_serial_number_known = (
-            self._project_service.serial_number_known
-        )
-        self._connection_service.project_device = (
-            self._project_service.find_device_by_address
-        )
-        # KNX IP Secure tunnels and routing, and KNX Data Secure group communication, of the
-        # editor's own connection: from the project, else from the loaded keyring.
-        self._connection_service.project_tunnels = self._project_service.secure_tunnels
-        self._connection_service.project_backbone = (
-            self._project_service.secure_backbone
-        )
-        self._connection_service.project_data_secure = (
-            self._project_service.data_secure_tables
-        )
-        self._connection_service.project_secure_sender = lambda address, write: (
-            self._project_service.secure_group_sender(address, write=write)
+
+        from editor_gui.runtime.wiring import use_project_lookups
+
+        use_project_lookups(
+            self._connection_service,
+            self._project_service,
+            self._keyring_plugin.service,
         )
         self._signing_plugin = SigningPlugin(self._plugin_api)
         self._recover_plugin = RecoverPlugin(self._plugin_api)
