@@ -594,6 +594,7 @@ def test_configure_panel_shows_gira_dali_tab_for_supported_apps(
     panel = SimpleNamespace(
         _current_device=lambda: device,
         _begin_details=lambda: None,
+        _follow_project=lambda _window: None,
         _render_title_row=lambda _device: None,
         _render_native_confirmation=lambda _device: None,
         _ready=lambda _device: True,

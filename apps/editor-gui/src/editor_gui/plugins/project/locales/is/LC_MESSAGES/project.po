@@ -2734,6 +2734,12 @@ msgstr "Sláðu inn aðalhóp, t.d. 1."
 msgid "The group has too few free group addresses for the copies."
 msgstr "Hópurinn hefur of fá laus hópvistföng fyrir afritin."
 
+msgid "This was copied in another project, or before this project was opened again. Copy it in this project to paste it."
+msgstr "Þetta var afritað í öðru verkefni eða áður en þetta verkefni var opnað aftur. Afritaðu það í þessu verkefni til að líma það."
+
+msgid "The configuration was copied in another project, or before this project was opened again: only its parameters can be pasted."
+msgstr "Stillingarnar voru afritaðar í öðru verkefni eða áður en þetta verkefni var opnað aftur: aðeins er hægt að líma færibreytur þeirra."
+
 msgid "The maximum number of group ranges has been reached."
 msgstr "Hámarksfjölda hópasviða hefur verið náð."
 

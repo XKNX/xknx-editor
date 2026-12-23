@@ -40,6 +40,9 @@ msgstr "Συνένωση"
 msgid "Keep each target's existing links and only add the copied ones."
 msgstr "Διατήρηση των υπαρχουσών συνδέσεων κάθε προορισμού και προσθήκη μόνο των αντιγραμμένων."
 
+msgid "This was copied in another project, or before this project was opened again. Copy it in this project to paste it."
+msgstr "Αυτό αντιγράφηκε σε άλλο έργο ή πριν ανοίξει ξανά αυτό το έργο. Αντιγράψτε το σε αυτό το έργο για να το επικολλήσετε."
+
 msgid "Copy Links"
 msgstr "Αντιγραφή Συνδέσεων"
 

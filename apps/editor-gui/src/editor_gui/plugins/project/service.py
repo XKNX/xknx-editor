@@ -1052,12 +1052,15 @@ class DeviceConfigClipboard:
 
     ``params`` are (ref_id, value) parameter overrides. ``links`` are
     (com_object_number, com_object_size, group_address_id, is_sending) tuples, re-attached to a
-    target's com-objects matched by number (guarded by object size)."""
+    target's com-objects matched by number (guarded by object size). Their group addresses are
+    ids of the project copied from: they are only linked in its ``session``
+    (:attr:`ProjectService.download_generation`)."""
 
     app_id: str
     source_label: str
     params: list[tuple[str, str]]
     links: list[tuple[int, str, int, bool]]
+    session: int
     addin_data: tuple[tuple[str, str, bytes, str], ...] = ()
 
 
@@ -1700,8 +1703,10 @@ class ProjectService(
 
     @property
     def download_generation(self) -> int:
-        """The project session a download belongs to. Save As continues that session,
-        even though the file and the device views are reopened."""
+        """The project session a download, a copied element or a selection belongs to: the
+        database ids mean the same while it lasts. Save As continues that session, even though
+        the file and the device views are reopened; opening the same file again does not, as
+        the file may have been changed meanwhile."""
         return self._download_generation
 
     @property
@@ -4396,6 +4401,7 @@ class ProjectService(
             source_label=device.name or getattr(device.app, "name", "") or "",
             params=params,
             links=self._capture_links(device),
+            session=self.download_generation,
             addin_data=tuple(
                 (r.app_id, r.suffix, r.data, r.metadata_xml) for r in row.addin_data
             )
@@ -4412,12 +4418,15 @@ class ProjectService(
         include_links: bool = True,
     ) -> tuple[bool, int, int]:
         """Apply a copied configuration onto a device running the same application. Returns
-        (ok, params_changed, links_mapped); ``ok`` is False when the target's application differs."""
+        (ok, params_changed, links_mapped); ``ok`` is False when the target's application differs.
+        The links of a configuration copied in another project are left out: their ids are other
+        group addresses here."""
         if self._pid is None or self._edit_blocked(node_id):
             return (False, 0, 0)
         device = self.find_device_by_node_id(node_id)
         if device is None or getattr(device.app, "id", None) != clip.app_id:
             return (False, 0, 0)
+        include_links = include_links and clip.session == self.download_generation
         with self.one_undo_step():
             params_changed = (
                 self._apply_params(node_id, clip.params) if include_params else 0

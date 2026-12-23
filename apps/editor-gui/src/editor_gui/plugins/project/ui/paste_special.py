@@ -7,6 +7,9 @@ trees), "Paste" makes a copy of it where the menu was opened, "Paste Special…"
 "Cut" puts it on the clipboard to be moved: the next "Paste" moves it there (no "Paste
 Special…" then), and the clipboard is empty again. The keyboard does the same on the element
 selected in a tree: Ctrl+C, Ctrl+X and Ctrl+V (Cmd on a Mac).
+
+The clipboard holds database ids, which only mean something in the project they come from: in
+another project nothing of it is pasted, and the menu and the keyboard tell why.
 """
 
 from __future__ import annotations
@@ -27,6 +30,7 @@ from editor_gui.widgets.checkbox import radio_beside_field, radio_button
 from editor_gui.widgets.combo import combo
 from editor_gui.widgets.dialog import begin_dialog, dialog_buttons, end_dialog
 from editor_gui.widgets.dpi import px
+from editor_gui.widgets.project_session import GetSession, one_session
 from xknxeditor.proj.core.addressing import GroupAddressStyle
 from xknxeditor.proj.core.paste import (
     Allocation,
@@ -52,24 +56,12 @@ _DEFAULT_RANGE = {
 
 
 class _Clipboard:
-    """What "Copy" or "Cut" in a tree's context menu took last, and whether it was cut."""
+    """What "Copy" or "Cut" in a tree's context menu took last, whether it was cut, and the
+    session of the project it comes from."""
 
     copied: Dragged | None = None
     cut = False
-
-
-def _take(copied: Dragged, *, cut: bool) -> None:
-    _Clipboard.copied = copied
-    _Clipboard.cut = cut
-
-
-def render_copy_item(copied: Dragged, *, movable: bool = True) -> None:
-    """The "Copy" and "Cut" items of a tree row's context menu; ``copied`` is what they take.
-    ``movable`` False: it cannot be moved (a main group), so no "Cut"."""
-    if imgui.menu_item(S.CONTEXT_COPY, shortcut("C"), False)[0]:
-        _take(copied, cut=False)
-    if movable and imgui.menu_item(S.CONTEXT_CUT, shortcut("X"), False)[0]:
-        _take(copied, cut=True)
+    session = 0
 
 
 def render_delete_item(label: str | None = None) -> bool:
@@ -216,9 +208,11 @@ class PasteSpecialDialog:
         notify: Callable[[str], None] = lambda _text: None,
         on_move: Callable[[PasteKind, list[int], PasteTarget], str | None]
         | None = None,
+        get_session: GetSession = one_session,
     ) -> None:
         """``on_move`` moves what was cut to where it is pasted, giving the reason it cannot
-        (no "Cut" without it)."""
+        (no "Cut" without it). What was copied in another ``get_session`` is not pasted."""
+        self._get_session = get_session
         self._title = f"{S.PASTE_TITLE}###paste_{dialog_id}"
         self._group_style = group_style
         self._group_ranges = group_ranges
@@ -252,19 +246,54 @@ class PasteSpecialDialog:
         self._start_with = 1
         self._offset = 0
 
+    def cancel(self) -> None:
+        """Ask nothing (more): what was to be pasted, or its place, is gone."""
+        self._pending = None
+        self._open = False
+
+    def _take(self, copied: Dragged, *, cut: bool) -> None:
+        _Clipboard.copied = copied
+        _Clipboard.cut = cut
+        _Clipboard.session = self._get_session()
+
+    def _other_project(self) -> bool:
+        """Whether what is on the clipboard comes from another project."""
+        return (
+            _Clipboard.copied is not None and _Clipboard.session != self._get_session()
+        )
+
+    def render_copy_item(self, copied: Dragged, *, movable: bool = True) -> None:
+        """The "Copy" and "Cut" items of a tree row's context menu; ``copied`` is what they
+        take. ``movable`` False: it cannot be moved (a main group), so no "Cut"."""
+        if imgui.menu_item(S.CONTEXT_COPY, shortcut("C"), False)[0]:
+            self._take(copied, cut=False)
+        if movable and imgui.menu_item(S.CONTEXT_CUT, shortcut("X"), False)[0]:
+            self._take(copied, cut=True)
+
     def render_paste_items(
         self, target_for: Callable[[Dragged], PasteTarget | None]
     ) -> None:
         """The "Paste" and "Paste Special…" items of a tree row's context menu: what "Copy"
         copied goes where ``target_for`` says (None: not here, the items are disabled); what
-        "Cut" took moves there."""
-        clip = _Clipboard.copied
+        "Cut" took moves there. What comes from another project is not pasted; hovering the
+        disabled items tells so."""
+        other_project = self._other_project()
+        clip = None if other_project else _Clipboard.copied
         target = target_for(clip) if clip is not None else None
         enabled = clip is not None and target is not None
+
+        def tell_why() -> None:
+            if other_project and imgui.is_item_hovered(
+                imgui.HoveredFlags_.allow_when_disabled
+            ):
+                imgui.set_tooltip(S.PASTE_OTHER_PROJECT)
+
         paste = imgui.menu_item(S.CONTEXT_PASTE, shortcut("V"), False, enabled)[0]
+        tell_why()
         special = imgui.menu_item(
             S.CONTEXT_PASTE_SPECIAL, "", False, enabled and not is_cut()
         )[0]
+        tell_why()
         if paste:
             self.paste(target_for)
         if special and clip is not None and target is not None:
@@ -273,7 +302,10 @@ class PasteSpecialDialog:
     def paste(self, target_for: Callable[[Dragged], PasteTarget | None]) -> None:
         """Paste what is on the clipboard where ``target_for`` says: a copy of what was copied,
         what was cut moved there (and taken off the clipboard). Nothing when it does not go
-        there."""
+        there; what comes from another project is refused, telling why."""
+        if self._other_project():
+            self._notify(S.PASTE_OTHER_PROJECT)
+            return
         clip = _Clipboard.copied
         target = target_for(clip) if clip is not None else None
         if clip is None or target is None:
@@ -298,14 +330,14 @@ class PasteSpecialDialog:
         if row is None or imgui.get_io().want_text_input:
             return
         if row.copied is not None and imgui.shortcut(_chord(imgui.Key.c)):
-            _take(row.copied, cut=False)
+            self._take(row.copied, cut=False)
         if (
             row.copied is not None
             and row.movable
             and self._on_move is not None
             and imgui.shortcut(_chord(imgui.Key.x))
         ):
-            _take(row.copied, cut=True)
+            self._take(row.copied, cut=True)
         if imgui.shortcut(_chord(imgui.Key.v)):
             self.paste(row.target_for)
 

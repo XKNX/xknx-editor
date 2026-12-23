@@ -190,6 +190,18 @@ class LinkView:
         hovered = imgui.is_window_hovered(imgui.HoveredFlags_.root_and_child_windows)
         return hovered and imgui.is_mouse_clicked(_MOUSE_BACK)
 
+    def reset(self) -> None:
+        """Show the whole project: another one is open, where the ids chosen are others."""
+        self._scope = Scope("all")
+        self._history.clear()
+        self._expanded.clear()
+        self._opened.clear()
+        self._closed.clear()
+        # Cached by the revision, which starts again in every project.
+        self._rooms_key = None
+        self._layout_key = None
+        self._fit_pending = True
+
     def back(self) -> None:
         """Show what was shown before."""
         if not self._history:

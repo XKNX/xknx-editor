@@ -40,6 +40,9 @@ msgstr "Flet"
 msgid "Keep each target's existing links and only add the copied ones."
 msgstr "Bevar hvert måls eksisterende sammenkædninger, og tilføj kun de kopierede."
 
+msgid "This was copied in another project, or before this project was opened again. Copy it in this project to paste it."
+msgstr "Dette blev kopieret i et andet projekt, eller før dette projekt blev åbnet igen. Kopier det i dette projekt for at sætte det ind."
+
 msgid "Copy Links"
 msgstr "Kopier sammenkædninger"
 

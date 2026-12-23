@@ -85,6 +85,13 @@ class WidgetStrings(BaseStrings):
         )
 
     @property
+    def GROUP_OBJECTS_PASTE_OTHER_PROJECT(self) -> str:
+        return _(
+            "This was copied in another project, or before this project was opened again. Copy "
+            "it in this project to paste it."
+        )
+
+    @property
     def GROUP_OBJECTS_PASTE_MERGE(self) -> str:
         return _("Merge")
 

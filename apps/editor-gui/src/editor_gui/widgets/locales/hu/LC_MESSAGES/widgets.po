@@ -40,6 +40,9 @@ msgstr "Egyesítés"
 msgid "Keep each target's existing links and only add the copied ones."
 msgstr "A célok meglévő összekapcsolásai megmaradnak, csak a másoltak kerülnek hozzáadásra."
 
+msgid "This was copied in another project, or before this project was opened again. Copy it in this project to paste it."
+msgstr "Ezt egy másik projektben másolták, vagy mielőtt ezt a projektet újra megnyitották. A beillesztéshez másolja ebben a projektben."
+
 msgid "Copy Links"
 msgstr "Összekapcsolások másolása"
 

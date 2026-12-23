@@ -2735,6 +2735,12 @@ msgstr "Introduceți o grupă principală, de ex. 1."
 msgid "The group has too few free group addresses for the copies."
 msgstr "Grupul are prea puține adrese de grup libere pentru copii."
 
+msgid "This was copied in another project, or before this project was opened again. Copy it in this project to paste it."
+msgstr "Acest element a fost copiat în alt proiect sau înainte ca acest proiect să fie redeschis. Copiați-l în acest proiect pentru a-l lipi."
+
+msgid "The configuration was copied in another project, or before this project was opened again: only its parameters can be pasted."
+msgstr "Configurația a fost copiată în alt proiect sau înainte ca acest proiect să fie redeschis: se pot lipi doar parametrii ei."
+
 msgid "The maximum number of group ranges has been reached."
 msgstr "S-a atins numărul maxim de domenii de grupuri."
 

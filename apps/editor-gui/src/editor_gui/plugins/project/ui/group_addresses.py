@@ -37,7 +37,6 @@ from editor_gui.plugins.project.ui.paste_special import (
     ShortcutRow,
     handle_row_keys,
     render_copy_group_address_item,
-    render_copy_item,
     render_copy_name_path_items,
     render_delete_item,
 )
@@ -55,11 +54,17 @@ from editor_gui.widgets.description import (
     secure_icon_width,
     shows_description_icon,
 )
-from editor_gui.widgets.dialog import begin_dialog, dialog_buttons, end_dialog
+from editor_gui.widgets.dialog import (
+    begin_dialog,
+    close_dialogs_here,
+    dialog_buttons,
+    end_dialog,
+)
 from editor_gui.widgets.dpi import px
 from editor_gui.widgets.dpt_value import GroupValueBus, dpt_label
 from editor_gui.widgets.filter_box import filter_box
 from editor_gui.widgets.flow import button_width, same_line_if_fits
+from editor_gui.widgets.project_session import GetSession, SessionWatch, one_session
 from editor_gui.widgets.tables import begin_data_table, table_header, table_header_menu
 from editor_gui.widgets.text_util import text_clipped_tooltip
 from editor_gui.widgets.tree import (
@@ -254,6 +259,7 @@ class GroupAddressesPanel:
         clock: Callable[[], float] = time.monotonic,
         get_project_generation: Callable[[], int] = lambda: 0,
         get_revision: Callable[[], int] = lambda: 0,
+        get_session: GetSession = one_session,
     ) -> None:
         """``on_create_range`` adds a main group (parent None) or a middle group below a main
         group, with a name and a number (None: the next free one), giving its id or None;
@@ -265,7 +271,8 @@ class GroupAddressesPanel:
         top) ("Move to"); both give the reason it cannot be, which
         ``notify`` shows. ``one_undo_step`` makes the edits of one drop one undo step;
         ``paste_dialog`` asks how to copy what is dropped with Ctrl held (no copies without
-        it)."""
+        it). In another ``get_session`` nothing of the project before stays selected."""
+        self._session = SessionWatch(get_session)
         self._one_undo_step = one_undo_step
         # The "Add …" dialog of main groups, middle groups and group addresses.
         self._adder = AddDialog("group_addresses")
@@ -335,7 +342,28 @@ class GroupAddressesPanel:
         self._popup_range_id: int = 0
         self._open_delete_range = False
 
+    def _forget_project(self) -> None:
+        """Another project is open: nothing is selected and no dialog asks about an element of
+        the one before."""
+        close_dialogs_here()
+        self._adder.cancel()
+        if self._paste_dialog is not None:
+            self._paste_dialog.cancel()
+        self._open_delete_range = False
+        self._selected_range_id = None
+        self._selected_ga_id = None
+        self._selected_ga_text = ""
+        self._selected_ga_comment = ""
+        self._reveal_ga_id = None
+        self._shortcut_row = None
+        # Cached by the revision, which starts again in every project.
+        self._hover_key = None
+        self._com_names_key = None
+
     def render(self) -> None:
+        if self._session.switched():
+            # Before a requested selection is taken: that one is for this project.
+            self._forget_project()
         tree = self._get_range_tree()
         self._pump_reads()
 
@@ -839,7 +867,7 @@ class GroupAddressesPanel:
             )
         if self._paste_dialog is not None:
             imgui.separator()
-            render_copy_item(Dragged("group_address", (ga.id,)))  # type: ignore[attr-defined]
+            self._paste_dialog.render_copy_item(Dragged("group_address", (ga.id,)))  # type: ignore[attr-defined]
             self._paste_dialog.render_paste_items(
                 lambda c: (
                     PasteTarget("group_range", group.id)
@@ -1004,7 +1032,7 @@ class GroupAddressesPanel:
         if self._paste_dialog is not None:
             imgui.separator()
             # A main group cannot be moved: no "Cut".
-            render_copy_item(
+            self._paste_dialog.render_copy_item(
                 Dragged("group_range", (node.id,)), movable=not is_root or self._free()
             )
             self._paste_dialog.render_paste_items(

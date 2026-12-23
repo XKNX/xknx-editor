@@ -40,6 +40,9 @@ msgstr "Slå sammen"
 msgid "Keep each target's existing links and only add the copied ones."
 msgstr "Behold de eksisterende koblingene til hvert mål og legg bare til de kopierte."
 
+msgid "This was copied in another project, or before this project was opened again. Copy it in this project to paste it."
+msgstr "Dette ble kopiert i et annet prosjekt, eller før dette prosjektet ble åpnet på nytt. Kopier det i dette prosjektet for å lime det inn."
+
 msgid "Copy Links"
 msgstr "Kopier koblinger"
 

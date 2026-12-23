@@ -2708,6 +2708,12 @@ msgstr "Zadejte hlavní skupinu, např. 1."
 msgid "The group has too few free group addresses for the copies."
 msgstr "Skupina nemá dost volných skupinových adres pro kopie."
 
+msgid "This was copied in another project, or before this project was opened again. Copy it in this project to paste it."
+msgstr "Toto bylo zkopírováno v jiném projektu nebo před opětovným otevřením tohoto projektu. Chcete-li to vložit, zkopírujte to v tomto projektu."
+
+msgid "The configuration was copied in another project, or before this project was opened again: only its parameters can be pasted."
+msgstr "Konfigurace byla zkopírována v jiném projektu nebo před opětovným otevřením tohoto projektu: vložit lze jen její parametry."
+
 msgid "The maximum number of group ranges has been reached."
 msgstr "Bylo dosaženo maximálního počtu rozsahů skupin."
 

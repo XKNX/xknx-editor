@@ -155,6 +155,7 @@ def test_paste_rejects_different_application(tmp_path: Path) -> None:
         source_label="other",
         params=[],
         links=[],
+        session=proj.download_generation,
     )
     ok, params, links = proj.paste_device_config(dst, foreign)
     assert (ok, params, links) == (False, 0, 0)

@@ -116,7 +116,7 @@ def test_cut_moves_once_and_copy_copies(monkeypatch: pytest.MonkeyPatch) -> None
 
     def menu() -> None:
         if imgui.begin_popup_context_window("##menu"):
-            paste_special.render_copy_item(Dragged("group_address", (4,)))
+            dialog.render_copy_item(Dragged("group_address", (4,)))
             dialog.render_paste_items(lambda _c: _TARGET)
             imgui.end_popup()
 

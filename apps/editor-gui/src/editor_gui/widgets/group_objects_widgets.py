@@ -33,6 +33,7 @@ from editor_gui.widgets.dialog import (
 from editor_gui.widgets.dpi import px
 from editor_gui.widgets.filter_box import filter_box
 from editor_gui.widgets.flow import button_width, checkbox_width, same_line_if_fits
+from editor_gui.widgets.project_session import GetSession, SessionWatch, one_session
 from editor_gui.widgets.strings import S
 from editor_gui.widgets.tables import (
     begin_data_table,
@@ -255,7 +256,14 @@ class GroupObjectsTable:
         ga_menu: Callable[[int, ComObject], None] | None = None,
         get_latest_value: Callable[[str, str | None], tuple[str, str, float] | None]
         | None = None,
+        get_session: GetSession = one_session,
+        tell: Callable[[str], None] | None = None,
     ) -> None:
+        """What was copied in another ``get_session`` is not pasted: its links are ids of that
+        project. ``tell`` says so after Ctrl+V."""
+        self._get_session = get_session
+        self._session = SessionWatch(get_session)
+        self._tell = tell
         self._set_flag = set_flag
         # Renders the context menu items of an assigned group address: (group_address_id, object).
         self._ga_menu = ga_menu
@@ -289,6 +297,8 @@ class GroupObjectsTable:
         # Copied com-object configs (one per source object, in table order). Paste maps them onto
         # the checked target objects positionally.
         self._link_clipboard: list[_CopiedObject] = []
+        # The session of the project they were copied in.
+        self._link_session = 0
         # Paste option: merge keeps the target's existing links (add-only) instead of replacing.
         self._paste_merge = False
         self._picker_filter = ""
@@ -328,6 +338,12 @@ class GroupObjectsTable:
         get_links: GroupLinkResolver,
         get_all_group_addresses: GroupAddressCatalog,
     ) -> None:
+        if self._session.switched():
+            # The window and the popup are for an object of the project before.
+            self._add_open = False
+            self._add_device = self._add_co = None
+            self._open_desc_popup = False
+            self._desc_popup_device = self._desc_popup_co_id = None
         if self._filter_device is not device:
             self._filter_device = device
             self._module_ids = None
@@ -366,15 +382,21 @@ class GroupObjectsTable:
                 if imgui.button(copy):
                     self._copy_checked(com_objects, get_links)
                 imgui.end_disabled()
-                paste_n = min(len(self._link_clipboard), len(targets))
+                other_project = self._copied_in_other_project()
+                paste_n = (
+                    0 if other_project else min(len(self._link_clipboard), len(targets))
+                )
                 paste = S.GROUP_OBJECTS_PASTE_LINKS.format(count=paste_n)
                 same_line_if_fits(button_width(paste))
                 imgui.begin_disabled(paste_n == 0)
                 if imgui.button(paste):
                     self._paste_to_checked(device, com_objects)
                 imgui.end_disabled()
+                if other_project:
+                    if imgui.is_item_hovered(imgui.HoveredFlags_.allow_when_disabled):
+                        imgui.set_tooltip(S.GROUP_OBJECTS_PASTE_OTHER_PROJECT)
                 # A disabled button tells nothing.
-                if imgui.is_item_hovered():
+                elif imgui.is_item_hovered():
                     imgui.set_tooltip(S.GROUP_OBJECTS_PASTE_LINKS_HINT)
                 same_line_if_fits(checkbox_width(S.GROUP_OBJECTS_PASTE_MERGE))
                 _, self._paste_merge = checkbox(
@@ -573,9 +595,16 @@ class GroupObjectsTable:
     def _copy_checked(
         self, com_objects: list[ComObject], get_links: GroupLinkResolver
     ) -> None:
-        self._link_clipboard = [
-            self._capture(c, get_links) for c in self._checked_targets(com_objects)
-        ]
+        self._copy(
+            [self._capture(c, get_links) for c in self._checked_targets(com_objects)]
+        )
+
+    def _copy(self, copied: list[_CopiedObject]) -> None:
+        self._link_clipboard = copied
+        self._link_session = self._get_session()
+
+    def _copied_in_other_project(self) -> bool:
+        return bool(self._link_clipboard) and self._link_session != self._get_session()
 
     def _apply(self, device: Device, target: ComObject, copied: _CopiedObject) -> None:
         """Paste one clipboard entry onto a target object: its links (replace or merge) and its
@@ -620,7 +649,10 @@ class GroupObjectsTable:
             and self._link_clipboard
             and self._checked_targets(com_objects)
         ):
-            self._paste_to_checked(device, com_objects)
+            if not self._copied_in_other_project():
+                self._paste_to_checked(device, com_objects)
+            elif self._tell is not None:
+                self._tell(S.GROUP_OBJECTS_PASTE_OTHER_PROJECT)
 
     def _render_batch_popup(self, device: Device, selected: list[ComObject]) -> None:
         if self._batch_open:
@@ -917,11 +949,19 @@ class GroupObjectsTable:
                 self._open_desc_popup = True
             imgui.separator()
         if imgui.menu_item(S.GROUP_OBJECTS_CTX_COPY, "", False)[0]:
-            self._link_clipboard = [self._capture(com_object, get_links)]
+            self._copy([self._capture(com_object, get_links)])
+        other_project = self._copied_in_other_project()
         if imgui.menu_item(
-            S.GROUP_OBJECTS_CTX_PASTE, "", False, bool(self._link_clipboard)
+            S.GROUP_OBJECTS_CTX_PASTE,
+            "",
+            False,
+            bool(self._link_clipboard) and not other_project,
         )[0]:
             self._apply(device, com_object, self._link_clipboard[0])
+        if other_project and imgui.is_item_hovered(
+            imgui.HoveredFlags_.allow_when_disabled
+        ):
+            imgui.set_tooltip(S.GROUP_OBJECTS_PASTE_OTHER_PROJECT)
         db_id = com_object.db_id
         addresses = [text for _aid, _ga, text, _s in get_links(db_id)] if db_id else []
         if imgui.menu_item(S.GROUP_OBJECTS_CTX_COPY_TEXT, "", False, bool(addresses))[

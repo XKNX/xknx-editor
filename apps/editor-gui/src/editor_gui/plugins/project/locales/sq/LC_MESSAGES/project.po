@@ -2708,6 +2708,12 @@ msgstr "Vendosni një grup kryesor, p.sh. 1."
 msgid "The group has too few free group addresses for the copies."
 msgstr "Grupi ka shumë pak adresa grupi të lira për kopjet."
 
+msgid "This was copied in another project, or before this project was opened again. Copy it in this project to paste it."
+msgstr "Kjo u kopjua në një projekt tjetër ose para se ky projekt të hapej përsëri. Kopjojeni në këtë projekt për ta ngjitur."
+
+msgid "The configuration was copied in another project, or before this project was opened again: only its parameters can be pasted."
+msgstr "Konfigurimi u kopjua në një projekt tjetër ose para se ky projekt të hapej përsëri: mund të ngjiten vetëm parametrat e tij."
+
 msgid "The maximum number of group ranges has been reached."
 msgstr "U arrit numri maksimal i diapazoneve të grupeve."
 

@@ -1715,6 +1715,14 @@ class ProjectStrings:
         return _("The group has too few free group addresses for the copies.")
 
     @property
+    def PASTE_OTHER_PROJECT(self) -> str:
+        # What was copied (or cut) cannot be pasted here.
+        return _(
+            "This was copied in another project, or before this project was opened again. Copy "
+            "it in this project to paste it."
+        )
+
+    @property
     def PASTE_NO_RANGE_ROOM(self) -> str:
         return _("The maximum number of group ranges has been reached.")
 
@@ -5413,6 +5421,14 @@ class ProjectStrings:
     @property
     def CONFIG_INCLUDE_LINKS(self) -> str:
         return _("Group Address Links")
+
+    @property
+    def CONFIG_NO_LINKS_OTHER_PROJECT(self) -> str:
+        # Below the disabled "Group Address Links" of a paste.
+        return _(
+            "The configuration was copied in another project, or before this project was opened "
+            "again: only its parameters can be pasted."
+        )
 
     @property
     def CONFIG_PASTE_BTN(self) -> str:

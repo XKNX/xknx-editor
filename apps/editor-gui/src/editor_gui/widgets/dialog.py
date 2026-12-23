@@ -326,6 +326,22 @@ def end_dialog() -> None:
     imgui.end_popup()
 
 
+def close_dialogs_here() -> None:
+    """Close the dialogs and menus opened in the current window, e.g. because what they ask about
+    is gone. Those of other windows stay open."""
+    here = internal.get_current_window()
+    for level, popup in enumerate(imgui.get_current_context().open_popup_stack):
+        window = popup.window
+        # The bindings type the window as non-optional, but it is None until its first frame.
+        if window is None:  # pyright: ignore[reportUnnecessaryComparison]
+            continue
+        if window.id_ != here.id_ and internal.is_window_within_begin_stack_of(
+            window, here
+        ):
+            internal.close_popup_to_level(level, False)
+            return
+
+
 def focus_when_appearing() -> None:
     """Give the next input the keyboard focus when its dialog appears, so typing goes into it at
     once (e.g. a password asked for)."""

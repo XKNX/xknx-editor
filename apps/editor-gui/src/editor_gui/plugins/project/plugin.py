@@ -238,6 +238,8 @@ class ProjectPlugin:
         )
         self._preflight_result = PreflightResultWindow()
         self._read_device_dialog = ReadDeviceDialog(self._request_device_info)
+        # The device the dialog asks about.
+        self._read_device_target: DownloadTarget | None = None
         # The device a certificate is asked for, while the dialog is open.
         self._certificate_device: Device | None = None
         self._certificate_target: DownloadTarget | None = None
@@ -296,6 +298,8 @@ class ProjectPlugin:
             paste_dialog=self._paste_dialog("topology"),
             is_coupler=api.project.is_coupler,
             get_filter_table=api.project.coupler_filter_table,
+            why_no_pasted_links=self._why_no_pasted_links,
+            get_session=lambda: api.project.download_generation,
         )
         self._compare_panel = DeviceComparePanel(
             get_devices=lambda: api.project.devices,
@@ -423,6 +427,7 @@ class ProjectPlugin:
             use_serial_number_default=lambda: api.connection.use_serial_number,
             find_serial_owner=self._serial_owner,
             find_product=api.catalog.find_product,
+            get_session=lambda: api.project.download_generation,
         )
         from editor_gui.plugins.project.ui.mdt_firmware import MdtFirmwarePanel
         from editor_gui.plugins.project.ui.native_plugin import NativePluginPanel
@@ -483,6 +488,7 @@ class ProjectPlugin:
             paste_dialog=self._paste_dialog("group_addresses"),
             get_project_generation=lambda: api.project.generation,
             get_revision=lambda: api.project.revision,
+            get_session=lambda: api.project.download_generation,
         )
 
         # Drawn below a group address's details with its raw address (e.g. what uses it in Home
@@ -579,6 +585,8 @@ class ProjectPlugin:
             on_create_ga_in=api.project.create_group_address_in,
             get_selected_element=lambda: api.project.selected_element,
             on_add_devices=api.project.add_devices_into,
+            why_no_pasted_links=self._why_no_pasted_links,
+            get_session=lambda: api.project.download_generation,
         )
 
         self._project_info_panel = ProjectInfoPanel(
@@ -616,6 +624,7 @@ class ProjectPlugin:
             get_selected_node_id=self._selected_node_id,
             group_style=lambda: api.project.group_address_style,
             get_links_for_co=api.project.get_links_for_com_object,
+            get_session=lambda: api.project.download_generation,
         )
 
         self._tools_panel = ToolsPanel(
@@ -816,6 +825,14 @@ class ProjectPlugin:
             if device is not None and getattr(device.app, "id", None) == clip.app_id:
                 targets.append(nid)
         return targets
+
+    def _why_no_pasted_links(self) -> str:
+        """Why pasting the copied configuration leaves its group address links out ("": it does
+        not): they are ids of the project it was copied in."""
+        clip = self._device_config_clipboard
+        if clip is None or clip.session == self._api.project.download_generation:
+            return ""
+        return S.CONFIG_NO_LINKS_OTHER_PROJECT
 
     def _count_paste_targets(self, node_id: int) -> int:
         return len(self._paste_config_targets(node_id))
@@ -1836,6 +1853,7 @@ class ProjectPlugin:
         if device is None:
             return
         label = f"{device.individual_address or ''} {device.name}".strip()
+        self._read_device_target = DownloadTarget.capture(self._api.project, device)
         self._read_device_dialog.open(node_id, label)
 
     def _open_compare(self, node_id: int) -> None:
@@ -2886,6 +2904,7 @@ class ProjectPlugin:
             on_paste=self._paste,
             notify=self._report,
             on_move=project.move_pasted,
+            get_session=lambda: project.download_generation,
         )
 
     def _paste(
@@ -3027,7 +3046,10 @@ class ProjectPlugin:
         target: DownloadTarget | None = None,
     ) -> None:
         """The certificate dialog for ``device``, with the certificate the project holds for it."""
-        self._certificate_target = target
+        # The certificate is only stored for this device of this project.
+        self._certificate_target = target or DownloadTarget.capture(
+            self._api.project, device
+        )
         self._certificate_device = device
         label = f"{device.individual_address or '-'} {device.display_name}".strip()
         serial, key_in_use = self._api.project.device_certificate_state(device)
@@ -3225,6 +3247,10 @@ class ProjectPlugin:
 
     def _request_device_info(self, node_id: int, group_communication: bool) -> None:
         """Queue a device info readout; its result shows in the Operations panel."""
+        target = self._read_device_target
+        if target is None or not target.matches(self._api.project):
+            self._api.tell_refused(S.DEVICE_CHANGED)
+            return
         self.operations.queue_device_info(node_id, group_communication)
 
     def _on_main(self, fn: Callable[[], None]) -> None:

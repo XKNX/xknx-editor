@@ -40,6 +40,9 @@ msgstr "Combinare"
 msgid "Keep each target's existing links and only add the copied ones."
 msgstr "Păstrează legăturile existente ale fiecărei ținte și adaugă doar pe cele copiate."
 
+msgid "This was copied in another project, or before this project was opened again. Copy it in this project to paste it."
+msgstr "Acest element a fost copiat în alt proiect sau înainte ca acest proiect să fie redeschis. Copiați-l în acest proiect pentru a-l lipi."
+
 msgid "Copy Links"
 msgstr "Copiere legături"
 

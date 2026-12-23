@@ -220,6 +220,10 @@ class AddDialog:
         self._open = True
         return True
 
+    def cancel(self) -> None:
+        """Do not open any more: what it adds to is gone."""
+        self._open = False
+
     @property
     def request(self) -> AddRequest:
         """What the dialog asks to add as filled in so far."""

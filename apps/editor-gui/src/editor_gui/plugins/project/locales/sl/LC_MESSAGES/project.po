@@ -2735,6 +2735,12 @@ msgstr "Vnesite glavno skupino, npr. 1."
 msgid "The group has too few free group addresses for the copies."
 msgstr "Skupina nima dovolj prostih skupinskih naslovov za kopije."
 
+msgid "This was copied in another project, or before this project was opened again. Copy it in this project to paste it."
+msgstr "To je bilo kopirano v drugem projektu ali pred ponovnim odprtjem tega projekta. Če želite to prilepiti, kopirajte v tem projektu."
+
+msgid "The configuration was copied in another project, or before this project was opened again: only its parameters can be pasted."
+msgstr "Konfiguracija je bila kopirana v drugem projektu ali pred ponovnim odprtjem tega projekta: prilepiti je mogoče samo njene parametre."
+
 msgid "The maximum number of group ranges has been reached."
 msgstr "Doseženo je največje število obsegov skupin."
 

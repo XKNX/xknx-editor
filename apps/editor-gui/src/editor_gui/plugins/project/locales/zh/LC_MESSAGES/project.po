@@ -2705,6 +2705,12 @@ msgstr "请输入主组，例如 1。"
 msgid "The group has too few free group addresses for the copies."
 msgstr "该组空闲的组地址不足以容纳副本。"
 
+msgid "This was copied in another project, or before this project was opened again. Copy it in this project to paste it."
+msgstr "此内容是在其他项目中复制的，或在重新打开本项目之前复制的。请在本项目中复制后再粘贴。"
+
+msgid "The configuration was copied in another project, or before this project was opened again: only its parameters can be pasted."
+msgstr "该配置是在其他项目中复制的，或在重新打开本项目之前复制的：只能粘贴其参数。"
+
 msgid "The maximum number of group ranges has been reached."
 msgstr "已达到组范围的最大数量。"
 

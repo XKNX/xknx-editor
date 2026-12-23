@@ -2735,6 +2735,12 @@ msgstr "Adjon meg egy főcsoportot, pl. 1."
 msgid "The group has too few free group addresses for the copies."
 msgstr "A csoportban túl kevés a szabad csoportcím a másolatokhoz."
 
+msgid "This was copied in another project, or before this project was opened again. Copy it in this project to paste it."
+msgstr "Ezt egy másik projektben másolták, vagy mielőtt ezt a projektet újra megnyitották. A beillesztéshez másolja ebben a projektben."
+
+msgid "The configuration was copied in another project, or before this project was opened again: only its parameters can be pasted."
+msgstr "A konfigurációt egy másik projektben másolták, vagy mielőtt ezt a projektet újra megnyitották: csak a paraméterei illeszthetők be."
+
 msgid "The maximum number of group ranges has been reached."
 msgstr "Elérte a csoporttartományok maximális számát."
 
