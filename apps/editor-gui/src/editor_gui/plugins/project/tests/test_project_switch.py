@@ -6,8 +6,11 @@ things."""
 from __future__ import annotations
 
 import shutil
+import time
 from collections.abc import Callable, Iterator
+from concurrent.futures import Future
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any
 
 import pytest
@@ -20,6 +23,8 @@ from editor_gui.plugins.bus_diagram.plugin import BusDiagramPlugin
 from editor_gui.plugins.catalog.service import CatalogService
 from editor_gui.plugins.connection.service import ConnectionService
 from editor_gui.plugins.logger.service import LogService
+from editor_gui.plugins.project.application_update import ApplicationChangeLoss
+from editor_gui.plugins.project.button_runner import ButtonOutcome, _Run
 from editor_gui.plugins.project.operations_service import OperationsService
 from editor_gui.plugins.project.paste import PasteTarget
 from editor_gui.plugins.project.plugin import ProjectPlugin
@@ -28,8 +33,11 @@ from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui import (
     add_dialog,
     config_dialog,
+    configure,
     group_addresses,
+    group_value,
     paste_special,
+    project_info,
     topology,
 )
 from editor_gui.plugins.project.ui.paste_special import ShortcutRow
@@ -573,6 +581,33 @@ def test_the_question_whether_to_program_closes(editor: Editor) -> None:
     assert not _popup_open()
 
 
+@pytest.mark.parametrize("shown", [False, True], ids=["about to open", "open"])
+def test_the_question_whether_to_change_the_application_closes(
+    editor: Editor, monkeypatch: pytest.MonkeyPatch, shown: bool
+) -> None:
+    panel = editor.configure
+    program = SimpleNamespace(id="P", application_name="Other", application_version=1)
+    changed: list[Any] = []
+    # Not loaded in the background.
+    panel._application_ready = None
+    panel._get_change_targets = lambda _device: [program]
+    panel._on_change_application = lambda *change: changed.append(change)
+    panel._get_change_loss = lambda _device: ApplicationChangeLoss(links=1)
+    clicks = Clicks(monkeypatch, configure)
+    _frames(panel.render_device)
+    panel._request_application_change(
+        editor.project.find_device_by_node_id(_FIRST), program
+    )
+    if shown:
+        _frames(panel.render_device)
+        assert _popup_open()
+    editor.open("B")
+    clicks.button = S.CHANGE_APPLICATION
+    _frames(panel.render_device)
+    assert not _popup_open()
+    assert changed == []
+
+
 def test_what_is_noted_for_a_device_ends_with_its_project(editor: Editor) -> None:
     panel = editor.configure
     _frames(panel.render, 1)
@@ -583,6 +618,184 @@ def test_what_is_noted_for_a_device_ends_with_its_project(editor: Editor) -> Non
     editor.open("B")
     _frames(panel.render, 1)
     assert panel._edit_plugin_params_override == set()
+
+
+def _click(render: Callable[[], object], x: float, y: float) -> None:
+    io = imgui.get_io()
+    io.add_mouse_pos_event(x, y)
+    _frames(render, 1)
+    for down in (True, False):
+        io.add_mouse_button_event(0, down)
+        _frames(render, 1)
+
+
+def _type_over_a_switch(
+    editor: Editor, render: Callable[[], object], field: str, *, switch: bool
+) -> None:
+    """Type into the text field ``field``, open project B when ``switch``, then leave the
+    field."""
+    places: list[imgui.ImVec2] = []
+    real = imgui.input_text, imgui.input_text_with_hint
+
+    def placed(original: Any) -> Any:
+        def draw(label: str, *args: Any) -> Any:
+            result = original(label, *args)
+            if label == field:
+                places[:] = [imgui.get_item_rect_min()]
+            return result
+
+        return draw
+
+    imgui.input_text, imgui.input_text_with_hint = map(placed, real)  # type: ignore[assignment]
+    try:
+        _frames(render)
+        _click(render, places[0].x + 5, places[0].y + 5)
+        for down in (True, False):
+            imgui.get_io().add_key_event(imgui.Key.end, down)
+            _frames(render, 1)
+        imgui.get_io().add_input_characters_utf8("7")
+        _frames(render)
+        if switch:
+            editor.open("B")
+        _frames(render)
+        _click(render, 890, 690)
+        _frames(render)
+    finally:
+        imgui.input_text, imgui.input_text_with_hint = real
+
+
+@pytest.mark.parametrize("switch", [False, True], ids=["same project", "other project"])
+def test_an_address_being_typed_stays_in_its_project(
+    editor: Editor, switch: bool
+) -> None:
+    panel = editor.configure
+    _type_over_a_switch(
+        editor, panel.render_device, "##individual_address", switch=switch
+    )
+    addresses = [d.individual_address for d in editor.project.devices]
+    assert (addresses == ["1.1.1", "1.1.2"]) is switch
+
+
+@pytest.mark.parametrize("switch", [False, True], ids=["same project", "other project"])
+def test_a_project_name_being_typed_stays_in_its_project(
+    editor: Editor, switch: bool
+) -> None:
+    panel = editor.plugin._project_info_panel
+    info = editor.project.get_project_metadata()
+    assert info is not None
+    _type_over_a_switch(editor, panel.render, "##project_name", switch=switch)
+    after = editor.project.get_project_metadata()
+    assert after is not None
+    assert (after.name == info.name) is switch
+
+
+def test_the_password_dialog_closes(
+    editor: Editor, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    panel = editor.plugin._project_info_panel
+    clicks = Clicks(monkeypatch, project_info)
+    _frames(panel.render)
+    panel._password_dialog_open = True
+    panel._password_form.password = panel._password_form.repeat = "of A"
+    _frames(panel.render)
+    assert _popup_open()
+    editor.open("B")
+    clicks.button = S.BTN_OK
+    _frames(panel.render)
+    assert not _popup_open()
+    assert panel._password_form.password == ""
+    info = editor.project.get_project_metadata()
+    assert info is not None and not info.password_protected
+
+
+def test_secure_commissioning_is_not_deactivated_in_another_project(
+    editor: Editor, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    project = editor.project
+    deactivated: list[bool] = []
+    asked: list[Callable[[], None]] = []
+    monkeypatch.setattr(
+        project,
+        "secure_commissioning_impact",
+        lambda _d: SimpleNamespace(unsecured=[_FIRST], removed_from=[]),
+    )
+    monkeypatch.setattr(
+        project, "set_secure_commissioning", lambda _d, on: deactivated.append(on)
+    )
+    monkeypatch.setattr(
+        editor.plugin._secure_commissioning_dialog,
+        "open",
+        lambda _label, _unsecured, _removed, confirm: asked.append(confirm),
+    )
+    device = project.find_device_by_node_id(_FIRST)
+    editor.plugin._change_secure_commissioning(device, False)
+    asked[0]()
+    assert deactivated == [False]
+    editor.open("B")
+    asked[0]()
+    assert deactivated == [False]
+
+
+def test_no_value_is_written_for_another_project(
+    editor: Editor, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    clicks = Clicks(monkeypatch, group_value)
+    actions = editor.plugin._object_group_value
+    sent: list[str] = []
+    actions._bus = SimpleNamespace(
+        connected=lambda: True,
+        formats=dict,
+        names=dict,
+        write=lambda address, _payload: sent.append(address),
+    )
+    actions._value = SimpleNamespace(
+        error="",
+        can_write=lambda *_: True,
+        payload=lambda: 1,
+        field_labels=lambda *_: [],
+        render=lambda *_: False,
+    )
+    overlays = editor.plugin.render_overlays
+    _frames(overlays)
+    actions._address, actions._open = "1/1/1", True
+    _frames(overlays)
+    assert _popup_open()
+    editor.open("B")
+    clicks.button = S.GA_WRITE_BUTTON
+    _frames(overlays)
+    assert not _popup_open()
+    assert sent == []
+
+
+@pytest.mark.parametrize("switch", [False, True], ids=["same project", "other project"])
+def test_a_button_still_running_stores_nothing_in_another_project(
+    editor: Editor, switch: bool
+) -> None:
+    project = editor.project
+    device = project.find_device_by_node_id(_FIRST)
+    assert device is not None
+    runner = editor.plugin._button_runner
+    future: Future[Any] = Future()
+    ended: Future[ButtonOutcome] = Future()
+    runner._run = _Run(
+        device,
+        SimpleNamespace(id="B-1", text="Run"),  # type: ignore[arg-type]
+        future,
+        SimpleNamespace(),  # type: ignore[arg-type]
+        time.monotonic(),
+        project.parameter_driven_com_objects(device),
+        project.download_generation,
+        ended=ended,
+    )
+    assert device.set_param_value(_PARAMETER, "5") is not False
+    if switch:
+        editor.open("B")
+    future.set_result({_PARAMETER: (None, "5")})
+    entries = len(project.history())
+    runner.poll()
+    assert not runner.busy
+    assert (ended.result().error == S.DEVICE_CHANGED) is switch
+    assert (len(project.history()) == entries) is switch
 
 
 def test_reading_a_device_is_refused_in_another_project(

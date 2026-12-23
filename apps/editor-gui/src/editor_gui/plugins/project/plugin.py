@@ -110,6 +110,7 @@ from editor_gui.widgets.icons import (
     load_icon,
     load_picture,
 )
+from editor_gui.widgets.project_session import SessionWatch
 from editor_gui.widgets.strings import S as WIDGET_S
 from xknxeditor.prod.baggage import Baggages
 from xknxeditor.prod.errors import ArchiveError
@@ -339,6 +340,7 @@ class ProjectPlugin:
             names=lambda: cached_master_names(api.connection.master),
         )
         self._object_group_value = GroupValueActions(group_bus, "object_write_value")
+        self._overlay_session = SessionWatch(lambda: api.project.download_generation)
 
         self._configure_panel = ConfigurePanel(
             get_devices=lambda: api.project.devices,
@@ -612,6 +614,7 @@ class ProjectPlugin:
             ),
             get_path=lambda: api.project.path,
             on_set_code_page=api.project.set_project_code_page,
+            get_session=lambda: api.project.download_generation,
         )
         self._project_log_panel = ProjectLogPanel(
             get_traces=api.project.get_project_traces,
@@ -3200,9 +3203,10 @@ class ProjectPlugin:
         """Deactivate the device's secure commissioning, after confirming what it changes when its
         group addresses are affected; ``then`` runs once it is done."""
         impact = self._api.project.secure_commissioning_impact(device)
+        asked_for = target or DownloadTarget.capture(self._api.project, device)
 
         def deactivate() -> None:
-            if target is not None and not target.matches(self._api.project):
+            if not asked_for.matches(self._api.project):
                 self._api.log.error(S.DEVICE_CHANGED, plugin="project")
                 return
             self._api.project.set_secure_commissioning(device, False)
@@ -3481,6 +3485,8 @@ class ProjectPlugin:
     def render_overlays(self) -> None:
         self._end_gira_dali_frame()
         self._comment_panel.tick()
+        if self._overlay_session.switched():
+            self._object_group_value.cancel()
         self._group_addresses_panel.render_import()
         self._read_device_dialog.render()
         self._certificate_dialog.render()

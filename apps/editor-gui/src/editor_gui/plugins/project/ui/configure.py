@@ -107,7 +107,12 @@ from editor_gui.widgets.module_table import (
     build_module_tables,
     render_module_tables,
 )
-from editor_gui.widgets.project_session import GetSession, SessionWatch, one_session
+from editor_gui.widgets.project_session import (
+    GetSession,
+    SessionWatch,
+    drop_active_edit,
+    one_session,
+)
 from editor_gui.widgets.tabs import begin_tab_bar
 from editor_gui.widgets.text_selection import TextSelection
 
@@ -570,7 +575,10 @@ class ConfigurePanel:
             close_dialogs_here()
         if not self._session.switched():
             return
+        drop_active_edit()
         self._confirm_program_open = False
+        self._open_change_confirm = False
+        self._change_request = None
         self._native_confirmation = None
         self._edit_plugin_params_override.clear()
         self._multi_targets = []

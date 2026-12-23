@@ -8,6 +8,8 @@ from __future__ import annotations
 
 from collections.abc import Callable
 
+from imgui_bundle import imgui
+
 # Gives the session of the open project.
 GetSession = Callable[[], int]
 
@@ -15,6 +17,16 @@ GetSession = Callable[[], int]
 def one_session() -> int:
     """The session where projects are never switched."""
     return 0
+
+
+def drop_active_edit() -> None:
+    """End the edit in progress in a text field without storing it: imgui keeps the text typed by
+    the field's id, so the same field of another project would show it and store it there."""
+    imgui.internal.clear_active_id()
+    # What would still report the field as left after an edit.
+    context = imgui.get_current_context()
+    context.deactivated_item_data.id_ = 0
+    context.input_text_deactivated_state.id_ = 0
 
 
 class SessionWatch:
