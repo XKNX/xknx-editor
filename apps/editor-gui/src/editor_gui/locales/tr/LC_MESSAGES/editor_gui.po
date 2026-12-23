@@ -1618,14 +1618,17 @@ msgstr "Proje: {name}  ·  {devices}  ·  {gas}"
 msgid "{count} device"
 msgid_plural "{count} devices"
 msgstr[0] "{count} cihaz"
+msgstr[1] "{count} cihaz"
 
 msgid "{count} GA"
 msgid_plural "{count} GAs"
 msgstr[0] "{count} GA"
+msgstr[1] "{count} GA"
 
 msgid "Exported {count} group address"
 msgid_plural "Exported {count} group addresses"
 msgstr[0] "{count} grup adresi dışa aktarıldı"
+msgstr[1] "{count} grup adresi dışa aktarıldı"
 
 msgid "Some characters became question marks, as the CSV file (Windows-1252) cannot hold them. Affected: {items}. Export as XML to keep them."
 msgstr "CSV dosyası (Windows-1252) bazı karakterleri içeremediği için bunlar soru işaretine dönüştü. Etkilenen: {items}. Korumak için XML olarak dışa aktarın."
@@ -1633,42 +1636,52 @@ msgstr "CSV dosyası (Windows-1252) bazı karakterleri içeremediği için bunla
 msgid "{count} group address"
 msgid_plural "{count} group addresses"
 msgstr[0] "{count} grup adresi"
+msgstr[1] "{count} grup adresi"
 
 msgid "{count} group"
 msgid_plural "{count} groups"
 msgstr[0] "{count} grup"
+msgstr[1] "{count} grup"
 
 msgid "The original file had {count} installation. It was combined into one."
 msgid_plural "The original file had {count} installations. They were combined into one."
 msgstr[0] "Orijinal dosyada {count} kurulum vardı. Bunlar tek bir kurulumda birleştirildi."
+msgstr[1] "Orijinal dosyada {count} kurulum vardı. Bunlar tek bir kurulumda birleştirildi."
 
 msgid "{count} device isn't assigned to a line. It's kept in the project and included on export, but can't be edited here yet."
 msgid_plural "{count} devices aren't assigned to a line. They're kept in the project and included on export, but can't be edited here yet."
 msgstr[0] "{count} cihaz bir linyeye atanmamış. Bu cihazlar projede tutulur ve dışa aktarmaya dahil edilir, ancak burada henüz düzenlenemez."
+msgstr[1] "{count} cihaz bir linyeye atanmamış. Bu cihazlar projede tutulur ve dışa aktarmaya dahil edilir, ancak burada henüz düzenlenemez."
 
 msgid "{count} group object had an extra description in the original file. The custom name and function are kept; only that description is not shown here."
 msgid_plural "{count} group objects had an extra description in the original file. The custom name and function are kept; only that description is not shown here."
 msgstr[0] "{count} grup nesnesinin orijinal dosyada ek bir tanımı vardı. Özel ad ve fonksiyon korunur; yalnızca bu tanım burada gösterilmez."
+msgstr[1] "{count} grup nesnesinin orijinal dosyada ek bir tanımı vardı. Özel ad ve fonksiyon korunur; yalnızca bu tanım burada gösterilmez."
 
 msgid "{count} IP or function setting from the original file is not used here."
 msgid_plural "{count} IP or function settings from the original file are not used here."
 msgstr[0] "Orijinal dosyadaki {count} IP veya fonksiyon ayarı burada kullanılmıyor."
+msgstr[1] "Orijinal dosyadaki {count} IP veya fonksiyon ayarı burada kullanılmıyor."
 
 msgid "{count} line uses several segments. In a schema 14/20 export it is shown at line level only."
 msgid_plural "{count} lines use several segments. In a schema 14/20 export they are shown at line level only."
 msgstr[0] "{count} linye birden fazla segment kullanıyor. Şema 14/20 dışa aktarmasında bunlar yalnızca linye seviyesinde gösterilir."
+msgstr[1] "{count} linye birden fazla segment kullanıyor. Şema 14/20 dışa aktarmasında bunlar yalnızca linye seviyesinde gösterilir."
 
 msgid "{count} line had the same address in different installations. One of each was kept when combining."
 msgid_plural "{count} lines had the same address in different installations. One of each was kept when combining."
 msgstr[0] "{count} linye farklı kurulumlarda aynı adrese sahipti. Birleştirme sırasında her birinden biri tutuldu."
+msgstr[1] "{count} linye farklı kurulumlarda aynı adrese sahipti. Birleştirme sırasında her birinden biri tutuldu."
 
 msgid "Remove Device & Re-Export"
 msgid_plural "Remove Devices & Re-Export"
 msgstr[0] "Cihazları Kaldır ve Yeniden Dışa Aktar"
+msgstr[1] "Cihazları Kaldır ve Yeniden Dışa Aktar"
 
 msgid "Removed {count} incompatible device; re-exporting"
 msgid_plural "Removed {count} incompatible devices; re-exporting"
 msgstr[0] "{count} uyumsuz cihaz kaldırıldı; yeniden dışa aktarılıyor"
+msgstr[1] "{count} uyumsuz cihaz kaldırıldı; yeniden dışa aktarılıyor"
 
 msgid "The signature of this export may be invalid, so ETS may reject the import: the file names below contain special characters whose sort order is unknown (e.g. Cyrillic or Japanese). Rename these files in the original project and import it again."
 msgstr "Bu dışa aktarmanın imzası geçersiz olabilir, bu nedenle ETS içe aktarmayı reddedebilir: aşağıdaki dosya adları, sıralama düzeni bilinmeyen özel karakterler içeriyor (ör. Kiril veya Japonca). Bu dosyaları özgün projede yeniden adlandırın ve projeyi tekrar içe aktarın."
@@ -1682,14 +1695,17 @@ msgstr "Bu dosya seçilen ETS sürümüne İÇE AKTARILAMAZ: bu üreticilerin ü
 msgid "Remove the affected device or export for the newer ETS."
 msgid_plural "Remove the affected devices or export for the newer ETS."
 msgstr[0] "Etkilenen cihazları kaldırın veya daha yeni ETS için dışa aktarın."
+msgstr[1] "Etkilenen cihazları kaldırın veya daha yeni ETS için dışa aktarın."
 
 msgid "Imported {count} new product version from {name}:"
 msgid_plural "Imported {count} new product versions from {name}:"
 msgstr[0] "{name} dosyasından {count} yeni ürün sürümü içe aktarıldı:"
+msgstr[1] "{name} dosyasından {count} yeni ürün sürümü içe aktarıldı:"
 
 msgid "{count} product version from {name}, already in the catalog:"
 msgid_plural "{count} product versions from {name}, all already in the catalog:"
 msgstr[0] "{name} dosyasındaki {count} ürün sürümü zaten katalogda:"
+msgstr[1] "{name} dosyasındaki {count} ürün sürümü zaten katalogda:"
 
 msgid "Imported {versions} from {name}, {new}:"
 msgstr "{name} dosyasından {versions} içe aktarıldı, {new}:"
@@ -1697,10 +1713,12 @@ msgstr "{name} dosyasından {versions} içe aktarıldı, {new}:"
 msgid "{count} product version"
 msgid_plural "{count} product versions"
 msgstr[0] "{count} ürün sürümü"
+msgstr[1] "{count} ürün sürümü"
 
 msgid "{count} of them new"
 msgid_plural "{count} of them new"
 msgstr[0] "{count} tanesi yeni"
+msgstr[1] "{count} tanesi yeni"
 
 msgid "Monitor"
 msgstr "Monitor"

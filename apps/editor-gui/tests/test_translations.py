@@ -105,6 +105,24 @@ def _plurals(module: Path) -> set[tuple[str, str]]:
     return texts
 
 
+# Plural texts that are rightly the same as in English, with the languages they are in.
+_SAME_AS_ENGLISH = {
+    # An abbreviation without a plural of its own, in English too.
+    "{count} telg.": {
+        *("cs", "da", "el", "es", "fi", "fr", "it", "ja", "nb", "nl", "pl"),
+        *("pt", "ru", "sk", "sq", "sv", "tr", "uk", "zh"),
+    },
+    # "GA" for "Gruppenadresse" gets an s in German as well.
+    "{count} GAs": {"de"},
+    # The languages that write the plural of the loanword "byte" with an s.
+    "{count} bytes": {"el", "es", "nl", "pt"},
+    "%(count)d bytes": {"el", "es", "nl", "pt"},
+    # The Dutch words are the English ones.
+    "{count} items": {"nl"},
+    "%(count)d parameters": {"nl"},
+}
+
+
 def _placeholders(text: str) -> set[str]:
     return set(re.findall(r"%\(\w+\)[sd]|\{\w+[^}]*\}", text))
 
@@ -118,11 +136,13 @@ def test_counts_have_every_plural_form(
     module: Path, domain: str, locale_dir: Path, language: str
 ) -> None:
     # A text with a count has as many forms as the language's plural rule, each with the
-    # placeholders of the English text.
+    # placeholders of the English text. Babel fills a form the .po lacks with the English
+    # plural, so that text in a translation means a missing form.
     catalog = locale_dir / language / "LC_MESSAGES" / f"{domain}.mo"
     translations = _read_mo(catalog.read_bytes())
     rule = re.search(r"nplurals=(\d+)", translations.get("", ""))
     forms = int(rule.group(1)) if rule else 2
+    english: list[str] = []
     for singular, plural in sorted(_plurals(module)):
         translated = translations.get(f"{singular}\x00{plural}", "").split("\x00")
         assert len(translated) == forms and all(translated), (
@@ -132,6 +152,12 @@ def test_counts_have_every_plural_form(
             assert _placeholders(form) == _placeholders(plural), (
                 f"{language} {domain}: {form!r} lacks placeholders of {plural!r}"
             )
+        if plural in translated and language not in _SAME_AS_ENGLISH.get(plural, ()):
+            english.append(plural)
+    assert not english, (
+        f"{len(english)} {language} texts in {domain} have an English plural form: "
+        f"{english[:10]}"
+    )
 
 
 @pytest.mark.parametrize("language", _LANGUAGES)
