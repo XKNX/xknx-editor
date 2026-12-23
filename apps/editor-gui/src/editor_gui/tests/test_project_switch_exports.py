@@ -39,7 +39,6 @@ class _ExportApp(_App):
         self._ga_export_empty_requested = False
         self._export_schema = "23"
         self._export_method = "myknx"
-        self._export_remove_unused = False
         self._export_preselect = False
         self._export_pending_dest = None
         self._myknx_prompt_requested = False
@@ -64,9 +63,6 @@ class _ExportApp(_App):
         self._projectstore_confirm = None
         self._projectstore_confirm_open = False
         self._pending_store_path = None
-        self._export_summary = None
-        self._export_summary_requested = False
-        self._export_summary_incompat_rows = []
         # The projects written, by name.
         self.exported: list[str] = []
         # Opens B right after the next click on a dialog's button, before the click has an effect.
@@ -85,8 +81,7 @@ class _ExportApp(_App):
             self._render_signing_warning_modal()
             imgui.end()
             imgui.end_frame()
-            if self._myknx_thread is not None:
-                self._myknx_thread.join(timeout=10)
+            self.wait_for_export()
 
     def wrote(self, source: Path) -> None:
         engine = make_engine(url_for(source))
@@ -365,7 +360,7 @@ def test_no_second_file_dialog_for_a_project_that_is_not_open_any_more(
     assert _refused(Path("A.knxproj"))[0] in app.told
 
 
-# --- Export Complete ---------------------------------------------------------------------------
+# --- Export Complete (opened later: see test_project_switch_dialogs.py) -------------------------
 
 
 @pytest.fixture
@@ -391,29 +386,6 @@ def _exported(app: _ExportApp, dialog: _FileDialog, target: Path) -> None:
     assert app.exported == ["A"]
 
 
-@pytest.mark.parametrize("shown", [True, False], ids=["open", "about to open"])
-def test_devices_are_not_removed_from_the_project_opened_after_the_export(
-    app: _ExportApp,
-    dialog: _FileDialog,
-    target: Path,
-    removed: list[int],
-    shown: bool,
-) -> None:
-    _exported(app, dialog, target)
-    if shown:
-        app.frames()
-        assert _popup_open()
-    else:
-        app._export_summary_requested = True
-    app.switch()
-    app.press(S.EXPORT_INCOMPAT_REMOVE(1))
-    app.press(S.EXPORT_INCOMPAT_REMOVE(0))
-    assert removed == []
-    assert app.exported == ["A"]
-    # What was exported can still be read.
-    assert app.press(S.EXPORT_SUMMARY_CLOSE)
-
-
 def test_devices_are_not_removed_from_a_project_opened_right_after_the_click(
     app: _ExportApp, dialog: _FileDialog, target: Path, removed: list[int]
 ) -> None:
@@ -424,21 +396,6 @@ def test_devices_are_not_removed_from_a_project_opened_right_after_the_click(
     assert removed == []
     assert app.exported == ["A"]
     assert _refused(target)[0] in app.told
-
-
-def test_devices_are_removed_and_exported_again_after_save_as(
-    app: _ExportApp,
-    dialog: _FileDialog,
-    target: Path,
-    removed: list[int],
-    tmp_path: Path,
-) -> None:
-    _exported(app, dialog, target)
-    app._project_service.save_as(tmp_path / "copy.xknx")
-    app.frames()
-    assert app.press(S.EXPORT_INCOMPAT_REMOVE(1))
-    assert removed == [7]
-    assert app.exported == ["A", "A"]
 
 
 # --- group addresses ---------------------------------------------------------------------------
