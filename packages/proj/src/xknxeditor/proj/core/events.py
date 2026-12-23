@@ -11,7 +11,7 @@ from __future__ import annotations
 import base64
 import xml.etree.ElementTree as ET
 from abc import ABC, abstractmethod
-from collections.abc import Collection, Iterable, Sequence
+from collections.abc import Collection, Iterable, Mapping, Sequence
 from dataclasses import dataclass, field, fields
 from typing import Any, ClassVar, cast
 
@@ -994,6 +994,21 @@ _APPLICATION_LOADED = (
 _LOADED_IMAGE_ATTRS = ("CheckSums", "LoadedImage")
 
 
+def rename_bus_interfaces(device: Device, names: Mapping[str, str]) -> dict[str, str]:
+    """See :func:`.ip_secure.rename_bus_interfaces`."""
+    raw = (device.extra_subtrees or {}).get("BusInterfaces")
+    if not raw or not names:
+        return {}
+    root = ip_secure.bus_interfaces(raw)
+    renamed = ip_secure.rename_bus_interfaces(root, names)
+    if renamed:
+        device.extra_subtrees = {
+            **(device.extra_subtrees or {}),
+            "BusInterfaces": ET.tostring(root, encoding="unicode"),
+        }
+    return renamed
+
+
 def _clear_application_loaded(device: Device) -> list[Any]:
     """Clear the loaded-application flags and the now-stale loaded-image attributes; return the old
     values ``[flags, removed_attributes, loaded_revision]`` for undo."""
@@ -1031,7 +1046,8 @@ class ChangeDeviceApplication(Event):
     instances, ``parameters`` and com objects are added. ``com_object_data`` holds, per entry of
     ``com_objects``, the flags, priority, datapoint type and links to set, or ``None``. The
     application, parameter and communication loaded flags are cleared. The individual address,
-    name, serial number, security and IP settings, additional addresses and bus interfaces stay.
+    name, serial number, security and IP settings, additional addresses and bus interfaces stay;
+    ``bus_interfaces`` gives the bus interfaces the ids they have in the new application.
     """
 
     event_type: ClassVar[str] = "ChangeDeviceApplication"
@@ -1052,6 +1068,9 @@ class ChangeDeviceApplication(Event):
     module_instance_ids: list[int] = field(default_factory=list[int])
     parameter_ids: list[int] = field(default_factory=list[int])
     link_ids: list[int] = field(default_factory=list[int])
+    # [old @RefId, new @RefId] per bus interface. Their passwords are no part of the event, as
+    # they change without an undo step.
+    bus_interfaces: list[list[str]] = field(default_factory=list[list[str]])
     # Captured on apply for revert.
     old_hardware2program_ref_id: str | None = None
     old_app_id: str | None = None
@@ -1103,6 +1122,12 @@ class ChangeDeviceApplication(Event):
                 for key, value in device.extra_subtrees.items()
                 if key != self._SUBTREE_KEY
             } or None
+        self.bus_interfaces = [
+            list(names)
+            for names in rename_bus_interfaces(
+                device, {old: new for old, new in self.bus_interfaces}
+            ).items()
+        ]
 
         added_instances: list[ModuleInstance] = []
         for i, (instance_id, ref_id) in enumerate(self.module_instances):
@@ -1180,6 +1205,7 @@ class ChangeDeviceApplication(Event):
                 if current:
                     restored[name] = current
             device.extra_subtrees = restored or None
+        rename_bus_interfaces(device, {new: old for old, new in self.bus_interfaces})
         _restore_rows(session, self.removed)
         session.expire(device)
 
@@ -1196,6 +1222,7 @@ class ChangeDeviceApplication(Event):
             "module_instance_ids": self.module_instance_ids,
             "parameter_ids": self.parameter_ids,
             "link_ids": self.link_ids,
+            "bus_interfaces": self.bus_interfaces,
             "old_hardware2program_ref_id": self.old_hardware2program_ref_id,
             "old_app_id": self.old_app_id,
             "old_fields": self.old_fields,

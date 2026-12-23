@@ -1,6 +1,7 @@
 import datetime
 import functools
-from collections.abc import Callable, Collection, Mapping
+from collections import defaultdict
+from collections.abc import Callable, Collection, Iterable, Mapping
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, cast
 
@@ -893,6 +894,67 @@ class SecurityMixin(Declared):
         # A secure IP router routes with the installation's backbone key.
         if any(access == "Routing" for _ref, access, _index in kinds):
             self._svc.ensure_backbone_key(self._pid)
+
+    def _bus_interface_names(
+        self, refs: Iterable[str], app: Application, *known: Application
+    ) -> dict[str, str]:
+        """The bus interfaces of ``app`` in place of those of another application among ``refs``
+        (``@RefId`` -> the one in ``app``): of the same kind on the same address index, in the
+        order of the application where several are. One ``app`` has none for is left out, as is
+        one whose application is neither ``known`` nor in the catalog."""
+        own = _app_bus_interfaces(app)
+        others: dict[str, set[str]] = defaultdict(set)
+        for ref in refs:
+            application_id = ref.rpartition("_BI-")[0]
+            if application_id and all(ref != own_ref for own_ref, *_ in own):
+                others[application_id].add(ref)
+        names: dict[str, str] = {}
+        for application_id, stored in others.items():
+            other = next(
+                (a for a in known if a.id == application_id), None
+            ) or self._catalog.get_application(application_id)
+            if other is None:
+                continue
+            free = list(own)
+            for ref, access, index in _app_bus_interfaces(other):
+                match = next((o for o in free if o[1:] == (access, index)), None)
+                if match is None:
+                    continue
+                free.remove(match)
+                if ref in stored:
+                    names[ref] = match[0]
+        return names
+
+    def _repair_bus_interfaces(self) -> None:
+        """Give the bus interfaces an application change of an earlier version left with the ids
+        of the old application those of the device's own: their passwords belong to no tunnel
+        otherwise. On opening a project, and after undoing or redoing such a change."""
+        if self._pid is None or self._read_only or self._model_snapshot:
+            return
+        try:
+            for node_id, program, application, refs in self._svc.foreign_bus_interfaces(
+                self._pid
+            ):
+                app = self._resolve_app(program, application)
+                if app is None or not (names := self._bus_interface_names(refs, app)):
+                    continue
+                if not self._svc.rename_bus_interfaces(self._pid, node_id, names):
+                    continue
+                self._log.info("bus interfaces repaired", device=node_id)
+                self._complete_ip_secrets(node_id, app, program)
+        except Exception as e:
+            # The project opens without it: the passwords stay stored as they are.
+            self._log.warning(
+                "bus interfaces not repaired", error=f"{type(e).__name__}: {e}"
+            )
+
+    def _complete_ip_secrets(
+        self, node_id: int, app: Application, hardware_ref: str | None
+    ) -> None:
+        """Give the tunnels a device commissioned securely got with its application ``app``
+        their passwords (the caller holds the IO lock)."""
+        if self.project_password is not None and self.secure_commissioning_of(node_id):
+            self._ensure_ip_secrets(node_id, app, hardware_ref)
 
     def backbone_security(self) -> str | None:
         """The installation's KNX IP Secure routing setting (``"On"``/``"Off"``, ``None`` =

@@ -651,6 +651,14 @@ def _single_events(
         yield from _single_events(str(sub.get("type", "")), sub.get("data", {}))
 
 
+def _changes_application(event_type: str, data: dict[str, Any]) -> bool:
+    """Whether an event gives a device another application program."""
+    return any(
+        kind == "ChangeDeviceApplication"
+        for kind, _event in _single_events(event_type, data)
+    )
+
+
 def _parameter_devices(event_type: str, data: dict[str, Any]) -> set[int]:
     """The ids of the devices whose parameter values (or the module instances they make) an
     undone/redone event sets: also those whose application it updates or changes."""
@@ -2348,6 +2356,7 @@ class ProjectService(
                         ("warning", S.LOCAL_COPY_ONLY.format(home=path))
                     )
                 self._import_product_data()
+                self._repair_bus_interfaces()
                 self._sync_product_data()
                 self._note_loaded_filter_tables()
                 self._log.info(
@@ -6889,6 +6898,8 @@ class ProjectService(
         result = self._svc.undo(self._pid)
         if result:
             self._read_code_page()
+            if peek is not None and _changes_application(*peek):
+                self._repair_bus_interfaces()
             self._refresh_after_history(peek, undo=True)
         return result
 
@@ -6906,6 +6917,8 @@ class ProjectService(
         result = self._svc.redo(self._pid)
         if result:
             self._read_code_page()
+            if peek is not None and _changes_application(*peek):
+                self._repair_bus_interfaces()
             self._refresh_after_history(peek, undo=False)
         return result
 
@@ -7399,15 +7412,19 @@ class ProjectService(
         self._store_calculated()
         low, high = sorted((self._svc.cursor(self._pid), event_id))
         calculated: set[int] = set()
+        application = False
         for entry in self._svc.history(self._pid):
             if low < entry.id <= high:
                 if self._history_blocked(entry.event_type, entry.data):
                     return
                 calculated |= _parameter_devices(entry.event_type, entry.data)
+                application |= _changes_application(entry.event_type, entry.data)
         pid = self._pid
         if self._step_blocked(lambda: self._svc.jump_to(pid, event_id)):
             return
         self._svc.jump_to(self._pid, event_id)
+        if application:
+            self._repair_bus_interfaces()
         self._forget_rejected_inputs(calculated)
         self._read_code_page()
         self._bump()
