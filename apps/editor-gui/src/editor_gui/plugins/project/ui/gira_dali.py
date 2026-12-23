@@ -2594,7 +2594,7 @@ class GiraDaliPanel:
             )
             changed, chosen = combo(
                 f"{S.E64_SCENES}##configured_scene",
-                max(0, current_idx),
+                current_idx,
                 labels,
             )
             if changed:
