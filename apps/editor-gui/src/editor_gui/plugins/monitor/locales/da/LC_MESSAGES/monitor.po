@@ -147,6 +147,9 @@ msgstr "Lukker busovervågningsforbindelsen…"
 msgid "Bus monitor mode: the normal connection is closed. Nothing can be sent or downloaded until the bus monitor is stopped."
 msgstr "Busovervågningstilstand: den normale forbindelse er lukket. Intet kan sendes eller downloades, før busovervågningen er stoppet."
 
+msgid "The bus monitor closes the normal connection, so it can't start while an operation uses it: {operation}"
+msgstr "Busovervågningen lukker den normale forbindelse og kan derfor ikke startes, mens en handling bruger den: {operation}"
+
 msgid "Start Bus Monitor"
 msgstr "Start busovervågning"
 

@@ -147,6 +147,9 @@ msgstr "Bus izleme bağlantısı kapatılıyor…"
 msgid "Bus monitor mode: the normal connection is closed. Nothing can be sent or downloaded until the bus monitor is stopped."
 msgstr "Bus izleme modu: normal bağlantı kapalı. Bus izleme durdurulana kadar hiçbir şey gönderilemez veya yüklenemez."
 
+msgid "The bus monitor closes the normal connection, so it can't start while an operation uses it: {operation}"
+msgstr "Bus izleme normal bağlantıyı kapatır, bu yüzden bir işlem bu bağlantıyı kullanırken başlatılamaz: {operation}"
+
 msgid "Start Bus Monitor"
 msgstr "Bus İzlemeyi Başlat"
 

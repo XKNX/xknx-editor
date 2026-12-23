@@ -147,6 +147,9 @@ msgstr "Po mbyllet lidhja e monitorit të busit…"
 msgid "Bus monitor mode: the normal connection is closed. Nothing can be sent or downloaded until the bus monitor is stopped."
 msgstr "Modaliteti i monitorit të busit: lidhja normale është e mbyllur. Asgjë nuk mund të dërgohet ose programohet derisa të ndalohet monitori i busit."
 
+msgid "The bus monitor closes the normal connection, so it can't start while an operation uses it: {operation}"
+msgstr "Monitori i busit e mbyll lidhjen normale, prandaj nuk mund të niset ndërkohë që një veprim e përdor atë: {operation}"
+
 msgid "Start Bus Monitor"
 msgstr "Nis monitorin e busit"
 

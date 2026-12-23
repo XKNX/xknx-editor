@@ -14,6 +14,7 @@ import re
 import threading
 from concurrent.futures import Future
 from dataclasses import dataclass, field, replace
+from pathlib import Path
 from typing import TYPE_CHECKING, Any, TypedDict, cast
 
 from editor_gui.plugins.recover.matching import (
@@ -218,6 +219,11 @@ def _error_text(error: Exception) -> str:
     return str(error)
 
 
+def project_file(path: str) -> Path:
+    """The project file a user names with ``path``: with ".xknx" added when it is missing."""
+    return Path(path if path.lower().endswith(".xknx") else f"{path}.xknx")
+
+
 class RecoverService:
     """Drives bus scan, device identification, read-back and project assembly."""
 
@@ -267,6 +273,10 @@ class RecoverService:
 
     def has_project(self) -> bool:
         return self._api.project.is_open
+
+    def is_open_project(self, path: Path) -> bool:
+        """Whether ``path`` is the file of the open project."""
+        return self._api.project.is_open_at(path)
 
     def waiting(self) -> bool:
         """Whether a background task holds the project, so nothing can be added right now."""
@@ -1386,10 +1396,16 @@ class RecoverService:
         )
         return added
 
-    def create_project_and_apply(self, path: Any) -> int:
-        """Create a fresh project at ``path`` and add every selected recovered device to it."""
+    def create_project_and_apply(self, path: Path, *, replace: bool = False) -> int:
+        """Create a fresh project at ``path`` and add every selected recovered device to it.
+        Raises ``FileExistsError`` for an existing file, unless ``replace`` is set, and always for
+        the open project."""
         from editor_gui.plugins.recover.strings import S
 
+        if self.is_open_project(path):
+            raise FileExistsError(f"{path} is the open project and is not replaced")
+        if path.exists() and not replace:
+            raise FileExistsError(f"{path} already exists")
         # Live auto-apply may have added devices to a previously-open project; the
         # new project is empty, so re-add all recovered devices to it.
         self._api.project.new(path)

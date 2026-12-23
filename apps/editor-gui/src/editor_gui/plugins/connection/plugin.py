@@ -337,6 +337,7 @@ class ConnectionPlugin:
     # Set in __init__ (see there); the class has them for a plugin made without it (tests).
     _discovery_session = 0
     _reopen_when_idle = False
+    _disconnect_asked = False
     _operation_open = False
     _operation_pending: Future[None] | None = None
     _operation_restore: _KeptSettings | None = None
@@ -460,9 +461,10 @@ class ConnectionPlugin:
             stop=self.stop_busmonitor,
             supported=lambda: not self.is_routing and not self.local_device_chosen,
             local_device=lambda: self.local_device_chosen,
+            operation=lambda: self.operation_on_connection,
         )
         api.connection.set_reopen_controller(self.reopen)
-        api.connection.set_local_address_writer(self.set_usb_interface_address)
+        api.connection.set_local_address_writer(self._start_usb_address_write)
         api.connection.set_device_ip_finder(
             lambda serial: asyncio.run_coroutine_threadsafe(
                 find_by_serial(serial), self._ensure_async_loop()
@@ -508,6 +510,8 @@ class ConnectionPlugin:
         # Changed connection settings wait for the running bus operation before the open
         # connection opens anew with them.
         self._reopen_when_idle = False
+        # Disconnect was chosen while bus operations run: the user is asked first.
+        self._disconnect_asked = False
         # The project state "Use the Project's Bus Connection" was last looked at for
         # (generation, revision), the tunnel applied (host, connection type) and the settings it
         # replaces. The setting itself is read with the saved settings above.
@@ -995,6 +999,34 @@ class ConnectionPlugin:
         return True
 
     @property
+    def operation_on_connection(self) -> str | None:
+        """The bus operations that closing the open connection would cut off, as the status bar
+        names them; None without any. Not once the connection is closed: an operation that hangs
+        then holds nothing back any more."""
+        if self._state != ConnectionState.CONNECTED:
+            return None
+        from editor_gui.plugins.project.operation_text import bus_operation_text
+        from editor_gui.plugins.project.program_queue import operations_pending
+        from editor_gui.plugins.project.ui.program_queue import operation_status
+
+        connection = self._api.connection
+        operations = getattr(self._api, "operations", None)
+        if operations is None:
+            busy = connection.busy_operation
+            return bus_operation_text(*busy) if busy is not None else None
+        queue = operations.program_queue
+        if not operations_pending(queue, connection):
+            return None
+        return operation_status(queue, connection)
+
+    def _refuse_during_operation(self) -> None:
+        """Raise ``ValueError`` with the reason while closing the connection would cut a bus
+        operation off."""
+        operation = self.operation_on_connection
+        if operation is not None:
+            raise ValueError(S.OPERATION_ON_CONNECTION.format(operation=operation))
+
+    @property
     def usb_address_busy(self) -> bool:
         """Whether the connected USB interface's individual address is being set."""
         return self._usb_address_busy
@@ -1003,8 +1035,16 @@ class ConnectionPlugin:
         """Set the individual address of the connected KNX USB interface to ``text``: the
         connection is opened again and sets it on the interface, which keeps it. Nothing is written
         when the interface has that address already. Raises ``ValueError`` with the reason when it
-        can't start; the future fails with the reason when the address could not be set, and the
-        interface is then connected again as it is."""
+        can't start, also while a bus operation uses the connection; the future fails with the
+        reason when the address could not be set, and the interface is then connected again as it
+        is."""
+        return self._start_usb_address_write(text, self._refuse_during_operation)
+
+    def _start_usb_address_write(
+        self, text: str, check: Callable[[], None] = lambda: None
+    ) -> Future[None]:
+        """``set_usb_interface_address``, also as the bus operation that downloads the address to
+        the interface's own device; ``check`` may refuse to open the connection again."""
         address = _parse_individual_address(text)
         # the interface refuses these as well, but only after the connection was opened again
         if not address.is_device:
@@ -1026,6 +1066,7 @@ class ConnectionPlugin:
             unchanged: Future[None] = Future()
             unchanged.set_result(None)
             return unchanged
+        check()
         self._usb_address_busy = True
         return asyncio.run_coroutine_threadsafe(
             self._write_usb_address(self._session, address), self._ensure_async_loop()
@@ -1093,6 +1134,7 @@ class ConnectionPlugin:
             unchanged: Future[None] = Future()
             unchanged.set_result(None)
             return unchanged
+        self._refuse_during_operation()
         self._usb_local_busy = True
         return asyncio.run_coroutine_threadsafe(
             self._switch_usb_local_device(self._session, local_device),
@@ -1395,9 +1437,12 @@ class ConnectionPlugin:
             self._usb_addresses[usb.key] = address
             self._save_current_settings()
 
-    def switch_connection_type(self, connection_type: ConnectionType) -> None:
+    def switch_connection_type(
+        self, connection_type: ConnectionType, *, interrupt: bool = False
+    ) -> None:
         """Reconnect the live connection over a different type (same gateway/IP). No-op when not
-        connected or already on it."""
+        connected or already on it, and, without ``interrupt``, while that would cut a bus
+        operation off."""
         if (
             self._state != ConnectionState.CONNECTED
             or connection_type == self._connection_type
@@ -1405,6 +1450,8 @@ class ConnectionPlugin:
         ):
             return
         if self._busmonitor_blocks("switch connection type"):
+            return
+        if not interrupt and self._operation_blocks("switch connection type"):
             return
         self._connection_type = connection_type
         self._save_current_settings()
@@ -2218,11 +2265,18 @@ class ConnectionPlugin:
             imgui.close_current_popup()
         end_dialog()
 
-    def disconnect(self) -> None:
+    def disconnect(self, *, interrupt: bool = False) -> None:
+        """Close the connection. While that would cut bus operations off, the user is asked first
+        (:meth:`_render_disconnect_question`); not with ``interrupt``."""
         if self._api.connection.busmonitor_state is BusmonitorState.RUNNING:
             self.stop_busmonitor(restore=False)
             return
         if self._state in (ConnectionState.DISCONNECTED, ConnectionState.DISCONNECTING):
+            return
+        self._disconnect_asked = (
+            not interrupt and self.operation_on_connection is not None
+        )
+        if self._disconnect_asked:
             return
         if self._operation_open:
             # Closed by the user: the operations using it fail, and it is not closed again.
@@ -2233,6 +2287,34 @@ class ConnectionPlugin:
         self._credentials_error = None
         self._state = ConnectionState.DISCONNECTING
         self._run_async(self._disconnect_async())
+
+    def _render_disconnect_question(self) -> None:
+        """The question before a disconnect that would cut bus operations off, until it is
+        answered, the last operation has ended or the connection is closed otherwise. It waits for
+        an open menu or dialog to close."""
+        title = f"{app_strings.EXIT_PENDING_TITLE}###disconnect-pending"
+        operation = self.operation_on_connection if self._disconnect_asked else None
+        self._disconnect_asked = operation is not None
+        if self._disconnect_asked and not imgui.is_popup_open(
+            "", imgui.PopupFlags_.any_popup
+        ):
+            imgui.open_popup(title)
+        if not begin_dialog(title, width=480.0):
+            return
+        if operation is None:
+            imgui.close_current_popup()
+            end_dialog()
+            return
+        imgui.text_wrapped(S.DISCONNECT_PENDING_TEXT)
+        imgui.spacing()
+        imgui.text_wrapped(operation)
+        clicked = dialog_buttons(S.DISCONNECT_ANYWAY, app_strings.EXIT_KEEP_WORKING)
+        if clicked is not None:
+            self._disconnect_asked = False
+            imgui.close_current_popup()
+            if clicked == 0:
+                self.disconnect(interrupt=True)
+        end_dialog()
 
     async def _disconnect_async(self, reopen: bool = False) -> None:
         """Close the connection; ``reopen`` closes it for a new one, so the open recordings go
@@ -2446,6 +2528,16 @@ class ConnectionPlugin:
         self._log.warning(f"{op} refused: the bus monitor is running")
         return True
 
+    def _operation_blocks(self, op: str) -> bool:
+        """Refuse ``op`` while it would cut a bus operation off."""
+        operation = self.operation_on_connection
+        if operation is None:
+            return False
+        self._log.warning(
+            f"{op} refused: a bus operation uses the connection", operation=operation
+        )
+        return True
+
     def start_busmonitor(self) -> None:
         """Close the normal connection and connect the gateway in bus monitor mode."""
         service = self._api.connection
@@ -2460,6 +2552,8 @@ class ConnectionPlugin:
             return
         if not self._has_target:
             service.set_busmonitor_state(BusmonitorState.OFF, error="no_address")
+            return
+        if self._operation_blocks("start bus monitor"):
             return
         service.set_busmonitor_state(BusmonitorState.STARTING)
         self._run_async(self._start_busmonitor_async())
@@ -2817,8 +2911,9 @@ class ConnectionPlugin:
         future.add_done_callback(_done)
 
     def render_window(self) -> None:
-        """The 'Devices in programming mode' window and the "Select Connection" dialog; called
-        from the overlay pass."""
+        """The 'Devices in programming mode' window, the "Select Connection" dialog and the
+        question before a disconnect; called from the overlay pass."""
+        self._render_disconnect_question()
         self._render_select_connection()
         self._render_usb_interface()
         if not self._configured_in_settings:
@@ -4057,11 +4152,14 @@ class ConnectionPlugin:
 
     def _render_connected_transport(self) -> None:
         """While connected: a radio per connection type the interface offers, side by side, so
-        the type in use is visible and switchable. Picking a different one reconnects over it.
-        Shown only when the interface offers more than one."""
+        the type in use is visible and switchable. Picking a different one reconnects over it,
+        so not while a bus operation uses the connection. Shown only when the interface offers
+        more than one."""
         transports = self.offered_transports()
         if len(transports) < 2:
             return
+        operation = self.operation_on_connection
+        imgui.begin_disabled(operation is not None)
         for index, (ctype, label) in enumerate(transports):
             if index:
                 imgui.same_line()
@@ -4070,6 +4168,9 @@ class ConnectionPlugin:
                 self._connection_type == ctype,
             ):
                 self.switch_connection_type(ctype)
+        imgui.end_disabled()
+        if operation is not None:
+            imgui.text_disabled(S.OPERATION_ON_CONNECTION.format(operation=operation))
 
     def offered_transports(self) -> list[tuple[ConnectionType, str]]:
         """The connection types the connected gateway offers, with their labels."""

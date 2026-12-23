@@ -106,6 +106,15 @@ msgstr "Busmonitor beenden"
 msgid "Not possible while the bus monitor is running"
 msgstr "Nicht möglich, solange der Busmonitor läuft"
 
+msgid "Not possible while an operation uses the connection: {operation}"
+msgstr "Nicht möglich, solange ein Vorgang die Verbindung nutzt: {operation}"
+
+msgid "Operations on the bus are still running or waiting. If you disconnect now, a running download stops partway and can leave its device partially loaded, and waiting operations need a new connection."
+msgstr "Auf dem Bus laufen oder warten noch Vorgänge. Wenn Sie jetzt trennen, bricht eine laufende Programmierung mittendrin ab und das Gerät ist danach möglicherweise nur teilweise geladen. Wartende Vorgänge brauchen dann eine neue Verbindung."
+
+msgid "Disconnect Anyway"
+msgstr "Trotzdem trennen"
+
 msgid "Answered the scan, but reading its details failed: {error}"
 msgstr "Hat auf die Suche geantwortet, aber das Lesen der Details ist fehlgeschlagen: {error}"
 

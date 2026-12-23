@@ -168,7 +168,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                     "the backup has another password than the project; pass password"
                 ) from e
             raise ToolError("wrong password for the backup") from e
-        except BackupError as e:
+        except (BackupError, OSError) as e:
             raise ToolError(str(e)) from e
         return {
             "restored": True,

@@ -2,7 +2,12 @@
 
 from __future__ import annotations
 
+from typing import TYPE_CHECKING
+
 from xknx.exceptions import ManagementConnectionError, ManagementConnectionTimeout
+
+if TYPE_CHECKING:
+    from xknx.telegram.address import IndividualAddress
 
 
 class ManagementAckTimeout(ManagementConnectionTimeout):
@@ -253,6 +258,29 @@ class ProgrammingModeError(DownloadError):
 
 class AddressInUseError(DownloadError):
     """The individual address to download is already used by another device."""
+
+
+class DeviceBusyError(AddressInUseError):
+    """The device at the address refused the connection: something else is connected to it."""
+
+    def __init__(self, address: IndividualAddress) -> None:
+        super().__init__(
+            f"The device at {address} refused the connection. It may be busy with another "
+            "connection, e.g. of another program. Try again in a moment."
+        )
+        self.address = address
+
+
+class AddressUsedByOtherDevice(AddressInUseError):
+    """A device answers at the address, but it can't be downloaded (``reason``)."""
+
+    def __init__(self, address: IndividualAddress, reason: str) -> None:
+        super().__init__(
+            f"A device already uses the address {address}, but it can't be programmed: "
+            f"{reason}"
+        )
+        self.address = address
+        self.reason = reason
 
 
 class SerialNumberNotFoundError(DownloadError):

@@ -146,6 +146,9 @@ msgstr "正在关闭总线监视器连接…"
 msgid "Bus monitor mode: the normal connection is closed. Nothing can be sent or downloaded until the bus monitor is stopped."
 msgstr "总线监视模式：正常连接已关闭。在总线监视器停止之前，无法发送或下载任何内容。"
 
+msgid "The bus monitor closes the normal connection, so it can't start while an operation uses it: {operation}"
+msgstr "总线监视器会关闭正常连接，因此在操作使用该连接时无法启动：{operation}"
+
 msgid "Start Bus Monitor"
 msgstr "启动总线监视器"
 

@@ -3062,6 +3062,12 @@ msgstr "已加密"
 msgid "The device did not respond ({detail})."
 msgstr "设备没有响应 ({detail})。"
 
+msgid "The device at {address} refused the connection. Another program may be connected to it. Try again in a moment."
+msgstr "地址为 {address} 的设备拒绝了连接。可能有其他程序正在与其连接。请稍后重试。"
+
+msgid "A device already uses the address {address}, but it cannot be programmed ({detail}). Check which device it is."
+msgstr "已有设备使用地址 {address}，但无法对其编程（{detail}）。请检查是哪个设备。"
+
 msgid "Check that the device is powered and can be reached from this interface (line, coupler)."
 msgstr "请检查设备是否通电，以及能否从此接口访问 (支线、耦合器)。"
 

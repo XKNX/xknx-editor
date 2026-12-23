@@ -918,9 +918,7 @@ class ToolsPanel:
         if not path:
             return
         is_html = self._label_open_after
-        ext = ".html" if is_html else ".csv"
-        if not path.lower().endswith(ext):
-            path += ext
+        path = file_dialogs.with_extension(path, ".html" if is_html else ".csv")
         try:
             if is_html:
                 with open(path, "w", encoding="utf-8") as fh:

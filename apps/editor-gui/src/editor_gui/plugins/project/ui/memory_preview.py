@@ -330,7 +330,7 @@ class MemoryPreviewWindow:
             if result and seg_id is not None:
                 path = Path(result)
                 if not path.suffix:
-                    path = path.with_suffix(".bin")
+                    path = Path(file_dialogs.with_extension(result, ".bin"))
                 try:
                     path.write_bytes(self._save_data)
                 except OSError as exc:

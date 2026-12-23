@@ -262,3 +262,9 @@ msgstr "Farklı uygulama sürümü: cihaz %(installed)s, kurtarma %(used)s. Proj
 
 msgid "Not replaced in the project: the device added before was removed, or its address or product was changed. \"Add to Open Project\" adds the result as a new device."
 msgstr "Projede değiştirilmedi: daha önce eklenen cihaz kaldırıldı ya da adresi veya ürünü değiştirildi. \"Açık Projeye Ekle\" sonucu yeni bir cihaz olarak ekler."
+
+msgid "%(name)s is the open project and is not replaced. Choose another name."
+msgstr "%(name)s açık proje olduğundan değiştirilmez. Başka bir ad seçin."
+
+msgid "The project could not be created: %(error)s"
+msgstr "Proje oluşturulamadı: %(error)s"
