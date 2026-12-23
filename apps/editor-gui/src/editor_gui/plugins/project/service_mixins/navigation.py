@@ -197,6 +197,16 @@ class NavigationMixin(Declared):
         self._navigation.focus_catalog_requested = True
 
     @property
+    def device_target(self) -> tuple[int | None, int | None]:
+        """The segment and the space chosen for the catalog to add devices to, not checked: also
+        right while another thread holds the project, which then seems to have no lines and
+        spaces."""
+        return (
+            self._navigation.device_target_segment,
+            self._navigation.device_target_space,
+        )
+
+    @property
     def device_target_space(self) -> int | None:
         """The space the catalog adds devices into; None (also when it is gone or holds no
         devices): none."""

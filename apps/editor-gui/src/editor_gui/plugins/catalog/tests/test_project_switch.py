@@ -45,7 +45,7 @@ class Adding:
             download_generation=1,
             project_password=None,
             add_device=self._add_device,
-            device_target_segment=None,
+            device_target=(None, None),
             secure_commissioning_of=lambda _id: secure,
         )
         app = SimpleNamespace(

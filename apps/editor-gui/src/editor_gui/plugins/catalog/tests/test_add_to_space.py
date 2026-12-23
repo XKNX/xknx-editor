@@ -35,6 +35,11 @@ def _plugin(
     ``api`` sets more of the plugin API (without a progress dialog and a user interface thread,
     the work runs at once)."""
     plugin = CatalogPlugin.__new__(CatalogPlugin)
+    # The lines and the room of a project that names none.
+    project.segment_choices = lambda: [(5, "1.1"), (12, "1.2"), (30, "1.3")]
+    if not hasattr(project, "get_space_tree"):
+        project.is_open = True
+        project.get_space_tree = lambda: [_space(3, "Kitchen", "Room")]
     fields: dict[str, Any] = {
         "project": project,
         "notify": notices.append,
@@ -90,7 +95,7 @@ def test_a_device_the_medium_refuses_is_not_added() -> None:
     notices: list[str] = []
     refused: list[str] = []
     plugin = _plugin(
-        SimpleNamespace(add_device=add_device, device_target_segment=None),
+        SimpleNamespace(add_device=add_device, device_target=(None, None)),
         notices,
         refused,
     )
@@ -111,7 +116,7 @@ def test_a_device_whose_product_data_breaks_the_schema_is_not_added() -> None:
     notices: list[str] = []
     refused: list[str] = []
     plugin = _plugin(
-        SimpleNamespace(add_device=add_device, device_target_segment=None),
+        SimpleNamespace(add_device=add_device, device_target=(None, None)),
         notices,
         refused,
     )
@@ -128,17 +133,19 @@ def test_a_device_goes_on_the_line_chosen() -> None:
         return 7
 
     project = SimpleNamespace(
+        is_open=True,
+        download_generation=1,
         add_device=add_device,
-        device_target_segment=12,
+        device_target=(12, None),
         secure_commissioning_of=lambda _d: False,
     )
     notices: list[str] = []
     plugin = _plugin(project, notices)
     product = ProductSummary("P", "H", "Dimmer", None, None, "M-1", None)
-    plugin._add(product, cast(Any, SimpleNamespace(name="App")), 3)  # pyright: ignore[reportPrivateUsage]
+    plugin._add_to_chosen_line(product, 3)  # pyright: ignore[reportPrivateUsage]
     assert added[0]["segment_id"] == 12 and added[0]["space_id"] == 3
     # A line given ("Add to") goes before the one chosen.
-    plugin._add(product, cast(Any, SimpleNamespace(name="App")), None, 30)  # pyright: ignore[reportPrivateUsage]
+    plugin._on_select(product, None, 30)  # pyright: ignore[reportPrivateUsage]
     assert added[1]["segment_id"] == 30 and added[1]["space_id"] is None
     # The picker shows the line chosen, and a choice is kept in the project.
     plugin._set_line(None)  # pyright: ignore[reportPrivateUsage]
@@ -155,7 +162,7 @@ def test_a_device_shows_its_products_name_in_the_product_language() -> None:
 
     project = SimpleNamespace(
         add_device=add_device,
-        device_target_segment=None,
+        device_target=(None, None),
         secure_commissioning_of=lambda _d: False,
     )
     notices: list[str] = []
@@ -182,14 +189,14 @@ def test_a_product_without_an_application_is_added() -> None:
         is_open=True,
         download_generation=1,
         add_device=add_device,
-        device_target_segment=12,
+        device_target=(12, None),
         secure_commissioning_of=lambda _d: False,
     )
     notices: list[str] = []
     refused: list[str] = []
     plugin = _plugin(project, notices, refused)
     product = ProductSummary("P", "H", "Power Supply", None, None, "M-1", None)
-    plugin._on_select(product, 3)  # pyright: ignore[reportPrivateUsage]
+    plugin._add_to_chosen_line(product, 3)  # pyright: ignore[reportPrivateUsage]
     assert [(a["app"], a["space_id"], a["segment_id"]) for a in added] == [
         (None, 3, 12)
     ]
@@ -204,7 +211,7 @@ def test_a_device_is_added_behind_the_progress_dialog() -> None:
         is_open=True,
         download_generation=1,
         add_device=lambda **_kwargs: events.append("add") or 9,
-        device_target_segment=12,
+        device_target=(12, None),
         secure_commissioning_of=lambda _d: True,
     )
     catalog = SimpleNamespace(
@@ -401,7 +408,7 @@ def test_an_online_product_is_added_and_downloaded_first_when_not_local(
     local: dict[str, ProductSummary] = {}
     downloads: list[str] = []
     added: list[tuple[str, int | None]] = []
-    to_line: list[tuple[str, int, int | None]] = []
+    to_line: list[tuple[str, int | None, int | None]] = []
     refused: list[str] = []
 
     def download(item_id: str) -> None:
@@ -426,20 +433,20 @@ def test_an_online_product_is_added_and_downloaded_first_when_not_local(
     panel._add_online("H-7_X")  # pyright: ignore[reportPrivateUsage]
     assert downloads == ["H-7_X"] and added == []
     panel.add_downloaded()
-    assert added == [("P", 4)]
+    assert to_line == [("P", None, 4)]
     # Local now: added right away, "Add to" on the line given.
     panel._add_online("H-7_X", 6)  # pyright: ignore[reportPrivateUsage]
-    assert downloads == ["H-7_X"] and to_line == [("P", 6, 4)]
+    assert downloads == ["H-7_X"] and to_line[1:] == [("P", 6, 4)]
     # A failed download adds nothing; a download that imported nothing usable says why.
     panel._add_online("broken")  # pyright: ignore[reportPrivateUsage]
     panel.add_downloaded()
     panel._add_online("empty")  # pyright: ignore[reportPrivateUsage]
     panel.add_downloaded()
-    assert added == [("P", 4)] and refused == [S.CATALOG_ADD_NO_APP]
+    assert len(to_line) == 2 and refused == [S.CATALOG_ADD_NO_APP]
     # "Download to Local Catalog" only downloads.
     panel._start_download("other")  # pyright: ignore[reportPrivateUsage]
     panel.add_downloaded()
-    assert downloads[-1] == "other" and added == [("P", 4)]
+    assert downloads[-1] == "other" and len(to_line) == 2 and added == []
 
 
 def test_the_online_item_becomes_the_local_product_it_was_imported_as() -> None:
