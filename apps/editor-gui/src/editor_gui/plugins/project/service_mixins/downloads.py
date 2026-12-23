@@ -43,6 +43,8 @@ __all__ = ["_ALL_LOADED", "DownloadsMixin", "IpSettings", "_parse_individual_add
 # (not the address); partial scopes set only their part. Flags not listed are left unchanged.
 _ALL_LOADED = tuple(LOADED_PARTS)
 _GROUP_COMMUNICATION = LOADED_PARTS["communication_part_loaded"]
+# In place of a digest: what the coupler holds is not known, but not the table of now.
+_OUTDATED_TABLE = ""
 _COMMISSIONING_BY_SCOPE: dict[str, dict[str, bool]] = {
     "full": dict.fromkeys(_ALL_LOADED, True),
     "unload": {
@@ -345,7 +347,8 @@ class DownloadsMixin(Declared):
         the one the project has for them now. One without its group communication is not listed,
         it needs that download anyway.
 
-        Where it is not known what the coupler was loaded with (see
+        Nor is one whose download writes no filter table, like a repeater. Where it is not known
+        what the coupler was loaded with (its product data was missing on opening, see
         :meth:`_note_loaded_filter_tables`), its table counts as outdated while a device linked to
         an address it routes has group communication that is not loaded."""
         return self._outdated_couplers(self._filter_table_digests())
@@ -386,7 +389,28 @@ class DownloadsMixin(Declared):
         }
         if unknown:
             outdated |= self._couplers_of_unloaded_devices(unknown)
-        return frozenset(outdated)
+        # Asked last: it may have to load the application.
+        return frozenset(n for n in outdated if self._writes_filter_table(n))
+
+    def _writes_filter_table(self, node_id: int) -> bool:
+        """Whether a download of the coupler writes a filter table; also when its product data
+        cannot be read."""
+        from xknxeditor.download import filter_table
+
+        device = self.find_device_by_node_id(node_id)
+        if device is None or device.app is None:
+            return True
+        app = device.app
+        if app.id not in self._filter_table_writers:
+            try:
+                writes = filter_table.needs_filter_table(app)
+            except Exception as error:
+                self._log.debug(
+                    "application not readable", app=app.id, error=str(error)
+                )
+                writes = True
+            self._filter_table_writers[app.id] = writes
+        return self._filter_table_writers[app.id]
 
     def _couplers_of_unloaded_devices(self, coupler_ids: Collection[int]) -> set[int]:
         """Those of the couplers that route an address of a device whose group communication is
@@ -416,15 +440,17 @@ class DownloadsMixin(Declared):
         project: one an earlier version loaded, or an ``imported`` one. ETS marks a coupler as
         not loaded when its table changes, so a loaded one of an import holds the table of now.
         The one of an earlier version does unless a device it routes still waits for its
-        download; then it stays unknown until the coupler is loaded."""
+        download, which that version took for an outdated table too: it is noted as outdated
+        until the coupler is loaded."""
         if self._pid is None or self._read_only or self._model_snapshot:
             return
         digests = self._filter_table_digests()
         outdated = frozenset[int]() if imported else self._outdated_couplers(digests)
         noted = {
-            node_id: now
+            node_id: _OUTDATED_TABLE if node_id in outdated else now
             for node_id, (loaded, now) in digests.items()
-            if loaded is None and node_id not in outdated
+            # Opening an imported project has noted some before it is told to be one.
+            if loaded is None or (imported and loaded == _OUTDATED_TABLE)
         }
         if not noted:
             return

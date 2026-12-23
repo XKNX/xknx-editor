@@ -29,6 +29,7 @@ from packages.download.tests.test_verify_mode_and_filter_clear import (
     _coupler,
     _filter_write,
 )
+from xknxeditor.download import filter_table
 from xknxeditor.download.filter_table import (
     FILTER_TABLE_SIZE,
     addresses_in_filter_table,
@@ -58,6 +59,11 @@ class _TwoLines:
 def _as_coupler(catalog: CatalogService) -> None:
     """The fixture's button as the coupler's product: only the device at x.y.0 is one then."""
     catalog.program_roles = lambda ids: dict.fromkeys(ids, (True, "MV-091A"))  # type: ignore[method-assign]
+
+
+def _with_filter_table(monkeypatch: pytest.MonkeyPatch, needed: bool = True) -> None:
+    """Whether a download of the button, taken as a coupler, writes a filter table."""
+    monkeypatch.setattr(filter_table, "needs_filter_table", lambda _app: needed)
 
 
 def _two_lines(tmp_path: Path) -> _TwoLines:
@@ -119,7 +125,8 @@ def _lose_product(path: Path, *node_ids: int) -> None:
 
 
 @pytest.fixture
-def lines(tmp_path: Path) -> _TwoLines:
+def lines(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> _TwoLines:
+    _with_filter_table(monkeypatch)
     return _two_lines(tmp_path)
 
 

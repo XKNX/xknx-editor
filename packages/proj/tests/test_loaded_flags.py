@@ -696,3 +696,15 @@ def test_a_noted_filter_table_is_no_undo_step(tmp_path: Path) -> None:
     svc.store_loaded_filter_tables(pid, {device: "noted", 9999: "gone"})
     assert _table(svc, pid, device) == "noted"
     assert len(svc.history(pid)) == steps
+
+
+def test_a_noted_filter_table_outlives_the_undo_of_the_device(tmp_path: Path) -> None:
+    svc, pid, device, _ = _project(tmp_path)
+    svc.store_loaded_filter_tables(pid, {device: "noted"})
+    steps = len(svc.history(pid))
+    while any(d.id == device for d in svc.devices(pid)):
+        assert svc.undo(pid)
+    while svc.redo(pid):
+        pass
+    assert len(svc.history(pid)) == steps
+    assert _table(svc, pid, device) == "noted"

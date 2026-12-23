@@ -16,9 +16,11 @@ from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.tests.test_filter_table_unloaded_devices import (
     _device,
     _TwoLines,
+    _with_filter_table,
     lines,
     reopen,
 )
+from xknxeditor.download import filter_table
 from xknxeditor.download.scope import DownloadScope
 from xknxeditor.proj import export_knxproj
 
@@ -220,11 +222,17 @@ def test_a_project_of_an_earlier_version_opens_without_a_warning(
     assert _outdated(project, lines.coupler)
 
 
-def test_an_unknown_table_counts_as_outdated_while_a_device_waits(
+def test_a_table_an_earlier_version_took_for_outdated_stays_so(
     lines: _TwoLines, reopen: Callable[..., ProjectService]
 ) -> None:
-    """As before: the coupler may or may not have the links of the waiting device."""
+    """The coupler may lack the links of the waiting device, also once that one is loaded and
+    the project is opened again."""
     _of_an_earlier_version(lines.path, lines.outside)
+    project = reopen()
+    assert _outdated(project, lines.coupler)
+    _load(project, lines.outside)
+    assert _outdated(project, lines.coupler)
+    project.close()
     project = reopen()
     assert _outdated(project, lines.coupler)
     _load(project, lines.coupler)
@@ -285,7 +293,74 @@ def test_opening_a_project_that_cannot_be_written_says_nothing_wrong(
 
     monkeypatch.setattr(Core, "store_loaded_filter_tables", refuse)
     _of_an_earlier_version(lines.path)
-    assert reopen().pending_downloads() == {}
+    project = reopen()
+    assert project.pending_downloads() == {}
+    # Unknown: outdated only while a device it routes waits for its download.
+    _link_both(project, lines, "1/0/9")
+    assert _outdated(project, lines.coupler)
+    _load(project, lines.inside)
+    _load(project, lines.outside)
+    assert not _outdated(project, lines.coupler)
+
+
+def test_a_repeater_needs_no_filter_table(
+    lines: _TwoLines, project: ProjectService, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Its download writes none, so it would not help."""
+    _with_filter_table(monkeypatch, needed=False)
+    _link_both(project, lines, "1/0/9")
+    assert lines.coupler not in project.pending_downloads()
+    parts = project.download_parts(lines.coupler, DownloadScope.PARTIAL)
+    assert parts.scope is DownloadScope.PARAMETERS
+
+
+def test_product_data_that_cannot_be_read_keeps_the_warning(
+    lines: _TwoLines, project: ProjectService, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def unreadable(_app: object) -> bool:
+        raise ValueError("damaged")
+
+    monkeypatch.setattr(filter_table, "needs_filter_table", unreadable)
+    _link_both(project, lines, "1/0/9")
+    assert _outdated(project, lines.coupler)
+
+
+def test_a_segment_coupler_is_compared_too(
+    lines: _TwoLines, project: ProjectService
+) -> None:
+    catalog: Any = project._catalog
+    catalog.coupler_capabilities = lambda _program: frozenset({"SegmentCoupler"})
+    catalog.program_roles = lambda ids: dict.fromkeys(ids, (True, "MV-0912"))
+    line = next(
+        ln
+        for area in project.get_areas()
+        for ln in project.get_lines(area.id)
+        if ln.main_segment_id == project.device_segments()[lines.inside]
+    )
+    segment = project.add_segment(line.id)
+    assert segment is not None
+    # The device alone in the sub-segment is its coupler.
+    project.move_device_to_segment(lines.inside, segment)
+    assert project.is_coupler(lines.inside)
+    _load(project, lines.inside)
+    _load(project, lines.coupler)
+    assert project.pending_downloads() == {}
+    _link_both(project, lines, "1/0/9")
+    _load(project, lines.outside)
+    assert project.couplers_needing_download() == {lines.coupler}
+    _load(project, lines.inside)
+    # The link of the device on line 1.2 goes: the line coupler never got it, the segment
+    # coupler did.
+    link = next(
+        link
+        for link in project.get_links_for_com_object(_object(project, lines.outside))
+        if link.group_address_id
+        == next(g.id for g in project.group_addresses if g.address == "1/0/9")
+    )
+    project.unlink_com_object_from_ga(link.id)
+    assert project.couplers_needing_download() == {lines.inside}
+    _load(project, lines.inside)
+    assert not _outdated(project, lines.inside)
 
 
 def test_no_warning_while_an_import_holds_the_project(

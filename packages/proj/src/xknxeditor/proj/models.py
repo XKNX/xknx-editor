@@ -425,7 +425,8 @@ class Device(_SourcePuid, Base):
     loaded_revision: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
     # A digest of the filter table a coupler was last loaded with. Its table follows from the
     # links of all the other devices, so no change of the coupler itself tells that it is outdated.
-    # None while it is not known (loaded by an earlier version). Not part of a .knxproj.
+    # None while it is not known (loaded by an earlier version), empty when only that it is
+    # outdated is known. Not part of a .knxproj.
     filter_table_digest: Mapped[str | None] = mapped_column(String)
 
     segment: Mapped["Segment | None"] = relationship(back_populates="devices")

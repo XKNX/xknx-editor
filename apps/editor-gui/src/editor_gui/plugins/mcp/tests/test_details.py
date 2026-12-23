@@ -17,6 +17,7 @@ from editor_gui.plugins.project.tests.test_filter_table_unloaded_devices import 
     _link_across,
     _lose_product,
     _two_lines,
+    _with_filter_table,
 )
 
 from .test_server import _FIXTURE, _build, _data
@@ -67,8 +68,9 @@ async def test_coupler_filter_table_errors_for_a_non_coupler(tmp_path: Path) -> 
 
 @_needs_fixture
 async def test_coupler_filter_table_counts_devices_without_product_data(
-    tmp_path: Path,
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    _with_filter_table(monkeypatch)
     lines = _two_lines(tmp_path)
     _lose_product(lines.path, lines.outside)
     mcp, project = _build(tmp_path)

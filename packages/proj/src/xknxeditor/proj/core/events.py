@@ -611,10 +611,13 @@ class AddDevice(Event):
     # What the device had counted when the step was undone: its downloads are still in the
     # undone steps, and only the last one tells what it holds.
     loaded_revision: int = 0
+    # The filter table a coupler held then, which may be noted in no step.
+    filter_table_digest: str | None = None
 
     def apply(self, session: Session) -> None:
         device = Device(
             loaded_revision=self.loaded_revision,
+            filter_table_digest=self.filter_table_digest,
             segment_id=self.segment_id,
             space_id=self.space_id,
             address=self.address,
@@ -673,6 +676,7 @@ class AddDevice(Event):
         device = session.get(Device, self.device_id)
         if device is not None:
             self.loaded_revision = device.loaded_revision
+            self.filter_table_digest = device.filter_table_digest
             session.delete(device)
 
     def to_dict(self) -> dict[str, Any]:
@@ -699,6 +703,7 @@ class AddDevice(Event):
             "com_object_ids": self.com_object_ids,
             "module_instance_ids": self.module_instance_ids,
             "loaded_revision": self.loaded_revision,
+            "filter_table_digest": self.filter_table_digest,
         }
 
     @classmethod
