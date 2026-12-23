@@ -1615,6 +1615,8 @@ class ConnectionPlugin:
             self._gateway_info = gateway
             self._config = config
             self._link_up = True
+            # A new connection: an outage of the one before it is over.
+            self._lost_since = None
             interface_apdu: int | None = None
             try:
                 interface_apdu = await self._interface.read_max_apdu_length()
