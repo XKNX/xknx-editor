@@ -235,6 +235,9 @@ msgstr ""
 "{menu}) und stellen Sie sicher, dass das Gerät unter seiner "
 "physikalischen Adresse erreichbar ist."
 
+msgid "Not loaded: the device does not run this configuration, even if its memory matches. A full download loads these parts:"
+msgstr "Nicht geladen: Das Gerät führt diese Konfiguration nicht aus, auch wenn sein Speicher übereinstimmt. Eine vollständige Programmierung lädt diese Teile:"
+
 msgid "Match: all compared memory bytes and properties match the device."
 msgstr "Übereinstimmung: Alle verglichenen Speicherbytes und Eigenschaften stimmen mit dem Gerät überein."
 

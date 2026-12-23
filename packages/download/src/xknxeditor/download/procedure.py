@@ -35,7 +35,7 @@ from collections.abc import Awaitable, Callable, Generator, Mapping, Sequence
 from dataclasses import dataclass, replace
 from typing import TYPE_CHECKING, cast
 
-from xknx.exceptions import ManagementConnectionError
+from xknx.exceptions import ManagementConnectionError, XKNXException
 from xknx.profile.const import ResourceGenericPropertyId, ResourceObjectType
 
 from xknxeditor.namespaces.intermediate.hawk_configuration_data_t_features_feature_name import (
@@ -132,10 +132,18 @@ from .image import merge_device_bits
 from .ip_config import IP_PARAMETER_OBJECT, IP_PROPERTY_WIDTHS
 from .master_reset import UNCONFIRMED_MASTER_RESET_COOLDOWN
 from .merge import SECOND_PROGRAM_LSM, device_mask_version, resolve_download_controls
-from .preflight import PreflightReport, PropertyDiff, SegmentDiff, memory_key
+from .preflight import (
+    LoadablePart,
+    PartLoadState,
+    PreflightReport,
+    PropertyDiff,
+    SegmentDiff,
+    memory_key,
+)
 from .programmer import (
     DEFAULT_MAX_APDU_LENGTH,
     FREE_ACCESS_KEY,
+    PID_OBJECT_TYPE,
     PID_TABLE_REFERENCE,
     ApduRestriction,
     DeviceProgrammer,
@@ -207,6 +215,13 @@ _FACTORY_MIN_GAP = 31
 # The Router object's relative memory holds the group-address filter table (System B), carried
 # as the image's dedicated filter-table field.
 _ROUTER_OBJECT_TYPE = ResourceObjectType.OBJECT_ROUTER
+# The interface objects of the parts a preview tells the load state of.
+_LOADABLE_PARTS: dict[int, LoadablePart] = {
+    ResourceObjectType.OBJECT_APPLICATION_PROGRAM: LoadablePart.APPLICATION_PROGRAM,
+    ResourceObjectType.OBJECT_ADDRESS_TABLE: LoadablePart.ADDRESS_TABLE,
+    ResourceObjectType.OBJECT_ASSOCIATION_TABLE: LoadablePart.ASSOCIATION_TABLE,
+    ResourceObjectType.OBJECT_GROUP_OBJECT_TABLE: LoadablePart.GROUP_OBJECT_TABLE,
+}
 # The Router object's function property that clears the filter table (data 00 01).
 _PID_FILTER_TABLE_CLEAR = 56
 
@@ -994,6 +1009,7 @@ class LoadProcedureRunner:
                 except (CompareMismatch, PropertyAccessRejected) as error:
                     if not self._handle_control_error(control, error):
                         raise
+            load_states = await self._read_load_states()
         finally:
             self._position = None
             await self._close()
@@ -1002,6 +1018,45 @@ class LoadProcedureRunner:
             properties=tuple(properties),
             device_written=frozenset(self._device_written)
             | self._load_status_addresses(),
+            load_states=load_states,
+        )
+
+    async def _read_load_states(self) -> tuple[PartLoadState, ...]:
+        """The load states of the parts the full download loads, read where it checks them
+        itself: at the object of each part's load completion. Only read, and only when the
+        mask keeps them in a property; what the device does not tell is unknown."""
+        if self.scope in (DownloadScope.UNLOAD, DownloadScope.UNLOAD_ALL):
+            return ()
+        controls = (
+            self._controls if self._full_controls is None else self._full_controls
+        )
+        asking = property_mapped_lsms(device_mask_version(self.application))
+        states: dict[LoadablePart, load_state.LoadState | None] = {}
+        for control in controls:
+            if not isinstance(control, LdCtrlLoadCompleted):
+                continue
+            object_type = target_object_type(control, self._object_types)
+            state: load_state.LoadState | None = None
+            if asking and (object_type is None or object_type in _LOADABLE_PARTS):
+                try:
+                    index = await self._resolve_index(control)
+                    programmer = await self._bus()
+                    if object_type is None:
+                        # No master data: the device tells what the object is.
+                        data = await programmer.read_property(index, PID_OBJECT_TYPE)
+                        object_type = int.from_bytes(data[:2], "big")
+                    if object_type in _LOADABLE_PARTS:
+                        state = await programmer.read_load_state(index)
+                except DownloadError as exc:
+                    logger.debug("preflight: load state not told: %s", exc)
+                except XKNXException as exc:
+                    # A device that stopped answering is not waited for once per part.
+                    asking = False
+                    logger.debug("preflight: load states not answered: %s", exc)
+            if object_type in _LOADABLE_PARTS:
+                states.setdefault(_LOADABLE_PARTS[object_type], state)
+        return tuple(
+            PartLoadState(part, states[part]) for part in LoadablePart if part in states
         )
 
     def _load_status_addresses(self) -> frozenset[int]:
