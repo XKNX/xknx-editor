@@ -139,8 +139,9 @@ def check_coupler(
 
 
 def couples_line(device: CouplerDevice, medium: str, *, main: bool) -> bool:
-    """Whether ``device`` is the coupler of a line (``x.y.0``) or area (``x.0.0``) when it sits
-    on a segment of ``medium`` there, the line's main segment (``main``) or a sub-segment.
+    """Whether ``device`` can couple a line to the one above it when it sits on a segment of
+    ``medium`` there, the line's main segment (``main``) or a sub-segment. Not the rule for the
+    number it gets: every coupler starts at 0 on a main segment.
 
     In a sub-segment it couples or repeats that segment, at any other number. A line's coupler
     has the line's medium: one that lacks it couples the line to a segment below. A router on
@@ -154,6 +155,12 @@ def couples_line(device: CouplerDevice, medium: str, *, main: bool) -> bool:
         and medium in device.media
         and not medium == needed == MEDIUM_IP
     )
+
+
+def has_medium_on_both_sides(device: CouplerDevice, medium: str) -> bool:
+    """Whether ``device`` on a segment of ``medium`` couples it to that same medium: it
+    can also be a repeater there, and below a line of another medium it can only be one."""
+    return medium in device.media and COUPLER_MASKS.get(device.mask) == medium
 
 
 def _upper_line(

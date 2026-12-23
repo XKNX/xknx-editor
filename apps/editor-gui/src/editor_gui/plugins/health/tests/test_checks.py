@@ -87,7 +87,7 @@ def _every_kind() -> _Project:
             2: {"IPAddress": "10.0.0.7"},
             3: {"IPAddress": "224.0.23.12", "SubnetMask": "1.2.3.4"},
         },
-        couplers=[CouplerWithoutFilterTable(1, "1.1.0", None)],
+        couplers=[CouplerWithoutFilterTable(1, "1.1.0", None, False)],
     )
 
 

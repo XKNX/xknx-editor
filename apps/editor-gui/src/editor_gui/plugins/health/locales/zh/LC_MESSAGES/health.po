@@ -31,6 +31,9 @@ msgstr "{device}：耦合器只有在地址 {address} 时才有过滤表，而�
 msgid "{device}: a coupler gets a filter table only at {address} (now used by {other}), and a full download needs one"
 msgstr "{device}：耦合器只有在地址 {address}（现由 {other} 使用）时才有过滤表，而完整下载需要过滤表"
 
+msgid "{message}; a line repeater keeps its address"
+msgstr "{message}；线路中继器保留其地址"
+
 msgid "{address} {name}: duplicate group address"
 msgstr "{address} {name}：组地址重复"
 

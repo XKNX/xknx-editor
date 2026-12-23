@@ -4,8 +4,8 @@ options of :class:`~xknxeditor.proj.core.paste.PasteOptions` say.
 
 A copy has its source's name and texts. Devices keep their device number in a line where it is
 free and get the lowest free one otherwise; the devices of a copied building part are numbered
-from the lowest free one of its line. The coupler of a line gets 0 when that is free, no other
-pasted device does. A device copied where there is no line (a trade, a building
+from the lowest free one of its line. A coupler on the main segment of a line gets 0 when that is
+free, no other pasted device does. A device copied where there is no line (a trade, a building
 part without a Current Line) gets no individual address. Copies of devices and functions link
 what the options say (see :class:`_Links`).
 """
@@ -210,15 +210,15 @@ class Paster:
         core: CoreService,
         pid: str,
         installation: int,
-        couples_line: Callable[[Device, int], bool],
+        starts_at_zero: Callable[[Device, int], bool],
         style: GroupAddressStyle,
         copy_device: CopyDevice,
     ) -> None:
         self._core = core
         self._pid = pid
         self._installation = installation
-        # Whether a copy of a device is the coupler of a segment's line, which has the number 0.
-        self._couples_line = couples_line
+        # Whether a copy of a device gets the number 0 on a segment while that is free.
+        self._starts_at_zero = starts_at_zero
         self._style = style
         self._copy_device = copy_device
 
@@ -741,12 +741,12 @@ class Paster:
     def _new_number(
         self, source: Device, segment_id: int, *, keep: bool = False
     ) -> int | None:
-        """The device number of a copy of ``source`` in the segment's line: 0 for the line's
-        coupler when it is free, else the source's own (``keep``) when that is free, else the
+        """The device number of a copy of ``source`` in the segment's line: 0 for a coupler on
+        the main segment when it is free, else the source's own (``keep``) when that is free, else the
         lowest free one; None when the line is full."""
         line_id = self.row(Segment, segment_id).line_id
         used = self._core.line_numbers_in_use(self._pid, line_id)
-        if 0 not in used and self._couples_line(source, segment_id):
+        if 0 not in used and self._starts_at_zero(source, segment_id):
             return 0
         if keep and source.address and source.address not in used:
             return source.address
@@ -874,7 +874,7 @@ class Paster:
     ) -> None:
         """Copies of the devices of ``source`` and the building parts below it into the
         matching parts of its copy ``copy_id``, numbered from the lowest free number of the
-        segment's line (its coupler 0) in the order of their individual addresses."""
+        segment's line (a coupler 0) in the order of their individual addresses."""
         copies: dict[int, int] = {}
 
         def match(origin: Space, copy: Space) -> None:

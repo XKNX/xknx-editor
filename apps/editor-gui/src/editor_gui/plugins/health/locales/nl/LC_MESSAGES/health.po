@@ -31,6 +31,9 @@ msgstr "{device}: een koppelaar krijgt alleen op adres {address} een filtertabel
 msgid "{device}: a coupler gets a filter table only at {address} (now used by {other}), and a full download needs one"
 msgstr "{device}: een koppelaar krijgt alleen op adres {address} (nu gebruikt door {other}) een filtertabel, en een volledige download heeft die nodig"
 
+msgid "{message}; a line repeater keeps its address"
+msgstr "{message}; een lijnversterker behoudt zijn adres"
+
 msgid "{address} {name}: duplicate group address"
 msgstr "{address} {name}: dubbel groepsadres"
 

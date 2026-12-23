@@ -31,6 +31,9 @@ msgstr "{device}: bir bağlayıcı yalnızca {address} adresinde filtre tablosu 
 msgid "{device}: a coupler gets a filter table only at {address} (now used by {other}), and a full download needs one"
 msgstr "{device}: bir bağlayıcı yalnızca {address} (şu anda kullanan: {other}) adresinde filtre tablosu alır ve tam indirme için bu tablo gerekir"
 
+msgid "{message}; a line repeater keeps its address"
+msgstr "{message}; hat tekrarlayıcı adresini korur"
+
 msgid "{address} {name}: duplicate group address"
 msgstr "{address} {name}: yinelenen grup adresi"
 

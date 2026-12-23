@@ -31,6 +31,9 @@ msgstr "{device}: ένας προσαρμοστής λαμβάνει πίνακ�
 msgid "{device}: a coupler gets a filter table only at {address} (now used by {other}), and a full download needs one"
 msgstr "{device}: ένας προσαρμοστής λαμβάνει πίνακα φίλτρου μόνο στη διεύθυνση {address} (χρησιμοποιείται τώρα από: {other}) και μια πλήρης λήψη τον χρειάζεται"
 
+msgid "{message}; a line repeater keeps its address"
+msgstr "{message}· ένας επαναλήπτης γραμμής διατηρεί τη διεύθυνσή του"
+
 msgid "{address} {name}: duplicate group address"
 msgstr "{address} {name}: διπλότυπη διεύθυνση ομάδας"
 

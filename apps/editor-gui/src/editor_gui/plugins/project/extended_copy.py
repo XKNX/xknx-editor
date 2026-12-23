@@ -1370,15 +1370,12 @@ class _Planner:
             return self._plan.segments[segment[1]].line
         return ("existing", self._paster.row(Segment, segment[1]).line_id)
 
-    def _couples_line(self, segment: Ref, line: Ref) -> bool:
-        """Whether a coupler on the segment couples the line: on its main segment, not in a
-        further one, nor on the backbone."""
+    def _is_main_segment(self, segment: Ref) -> bool:
+        """Whether the segment is the main one of its line, where a coupler has the number 0."""
         if segment[0] == "planned":
-            main = self._plan.segments[segment[1]].main
-        else:
-            row = self._paster.row(Segment, segment[1])
-            main = row.number == min(s.number for s in row.line.segments)
-        return main and self._line_text(line) != "0.0"
+            return self._plan.segments[segment[1]].main
+        row = self._paster.row(Segment, segment[1])
+        return row.number == min(s.number for s in row.line.segments)
 
     def _line_text(self, line: Ref) -> str:
         if line[0] == "planned":
@@ -1475,7 +1472,7 @@ class _Planner:
                 if (
                     source.address == 0
                     and 0 not in used[line]
-                    and self._couples_line(segment, line)
+                    and self._is_main_segment(segment)
                 ):
                     # A coupler keeps the number 0 in its line while no other has it.
                     used[line].add(0)

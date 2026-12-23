@@ -31,6 +31,9 @@ msgstr "{device}: tengi fær aðeins síutöflu á vistfanginu {address} og full
 msgid "{device}: a coupler gets a filter table only at {address} (now used by {other}), and a full download needs one"
 msgstr "{device}: tengi fær aðeins síutöflu á vistfanginu {address} (nú notað af {other}) og fullt niðurhal þarf hana"
 
+msgid "{message}; a line repeater keeps its address"
+msgstr "{message}; línumagnari heldur vistfangi sínu"
+
 msgid "{address} {name}: duplicate group address"
 msgstr "{address} {name}: tvítekið hópvistfang"
 

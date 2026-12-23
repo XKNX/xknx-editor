@@ -31,6 +31,9 @@ msgstr "{device}: spojnik dobi filtrirno tabelo samo na naslovu {address}, popol
 msgid "{device}: a coupler gets a filter table only at {address} (now used by {other}), and a full download needs one"
 msgstr "{device}: spojnik dobi filtrirno tabelo samo na naslovu {address} (zdaj ga uporablja {other}), popoln prenos pa jo potrebuje"
 
+msgid "{message}; a line repeater keeps its address"
+msgstr "{message}; linijski ojačevalnik obdrži svoj naslov"
+
 msgid "{address} {name}: duplicate group address"
 msgstr "{address} {name}: podvojen skupinski naslov"
 

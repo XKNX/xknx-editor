@@ -31,6 +31,9 @@ msgstr "{device}: spojka dostane filtrovací tabulku jen na adrese {address} a �
 msgid "{device}: a coupler gets a filter table only at {address} (now used by {other}), and a full download needs one"
 msgstr "{device}: spojka dostane filtrovací tabulku jen na adrese {address} (nyní ji používá {other}) a úplné stažení ji potřebuje"
 
+msgid "{message}; a line repeater keeps its address"
+msgstr "{message}; liniový opakovač si svou adresu ponechá"
+
 msgid "{address} {name}: duplicate group address"
 msgstr "{address} {name}: duplicitní skupinová adresa"
 

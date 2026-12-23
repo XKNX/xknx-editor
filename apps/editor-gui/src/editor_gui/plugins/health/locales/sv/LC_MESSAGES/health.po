@@ -31,6 +31,9 @@ msgstr "{device}: en kopplare får bara en filtertabell på adressen {address}, 
 msgid "{device}: a coupler gets a filter table only at {address} (now used by {other}), and a full download needs one"
 msgstr "{device}: en kopplare får bara en filtertabell på adressen {address} (används nu av {other}), och en fullständig nedladdning behöver den"
 
+msgid "{message}; a line repeater keeps its address"
+msgstr "{message}; en linjeförstärkare behåller sin adress"
+
 msgid "{address} {name}: duplicate group address"
 msgstr "{address} {name}: dubblerad gruppadress"
 

@@ -31,6 +31,9 @@ msgstr "{device}: sprzęgło otrzymuje tablicę filtrów tylko pod adresem {addr
 msgid "{device}: a coupler gets a filter table only at {address} (now used by {other}), and a full download needs one"
 msgstr "{device}: sprzęgło otrzymuje tablicę filtrów tylko pod adresem {address} (używa go teraz {other}), a pełne pobieranie jej wymaga"
 
+msgid "{message}; a line repeater keeps its address"
+msgstr "{message}; wzmacniak liniowy zachowuje swój adres"
+
 msgid "{address} {name}: duplicate group address"
 msgstr "{address} {name}: zduplikowany adres grupowy"
 

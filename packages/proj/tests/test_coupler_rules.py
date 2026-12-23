@@ -8,6 +8,7 @@ from xknxeditor.proj.core.coupler_rules import (
     CouplerDevice,
     check_coupler,
     couples_line,
+    has_medium_on_both_sides,
 )
 from xknxeditor.proj.core.medium import (
     MAX_SEGMENTS,
@@ -243,3 +244,13 @@ def test_which_coupler_couples_the_line_it_is_on() -> None:
     # An IP interface has the mask of a router, but its hardware is no coupler.
     interface = CouplerDevice(frozenset({MEDIUM_TP}), "MV-091A", is_coupler=False)
     assert not couples_line(interface, MEDIUM_TP, main=True)
+
+
+def test_which_coupler_can_repeat_a_line() -> None:
+    assert has_medium_on_both_sides(LINE_COUPLER, MEDIUM_TP)
+    assert not has_medium_on_both_sides(IP_ROUTER, MEDIUM_TP)
+    media_coupler = CouplerDevice(
+        frozenset({MEDIUM_RF}), "MV-2920", is_coupler=True, segment_coupler=True
+    )
+    assert not has_medium_on_both_sides(media_coupler, MEDIUM_RF)
+    assert not has_medium_on_both_sides(media_coupler, MEDIUM_TP)

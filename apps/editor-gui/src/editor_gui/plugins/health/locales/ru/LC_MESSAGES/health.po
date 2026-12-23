@@ -31,6 +31,9 @@ msgstr "{device}: ответвитель получает таблицу фил�
 msgid "{device}: a coupler gets a filter table only at {address} (now used by {other}), and a full download needs one"
 msgstr "{device}: ответвитель получает таблицу фильтрации только по адресу {address} (сейчас его использует {other}), и она нужна для полной загрузки"
 
+msgid "{message}; a line repeater keeps its address"
+msgstr "{message}; линейный повторитель сохраняет свой адрес"
+
 msgid "{address} {name}: duplicate group address"
 msgstr "{address} {name}: повторяющийся групповой адрес"
 

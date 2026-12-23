@@ -31,6 +31,9 @@ msgstr "{device}: një çiftues merr tabelë filtri vetëm në adresën {address
 msgid "{device}: a coupler gets a filter table only at {address} (now used by {other}), and a full download needs one"
 msgstr "{device}: një çiftues merr tabelë filtri vetëm në adresën {address} (tani përdoret nga {other}), dhe një shkarkim i plotë ka nevojë për të"
 
+msgid "{message}; a line repeater keeps its address"
+msgstr "{message}; një përsëritës linje e ruan adresën e vet"
+
 msgid "{address} {name}: duplicate group address"
 msgstr "{address} {name}: adresë grupi e dyfishtë"
 

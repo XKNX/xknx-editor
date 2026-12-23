@@ -588,25 +588,31 @@ class HealthService:
         """Couplers of a line or area that are not at its coupler address: they get no filter
         table, which a full download needs."""
         labels = {d.node_id: device_label(d) for d in devices}
-        return [
-            Finding(
-                Severity.WARNING,
-                "address",
-                S.HEALTH_COUPLER_ADDRESS.format(
-                    device=labels[coupler.node_id], address=coupler.address
+        out: list[Finding] = []
+        for coupler in self._project.couplers_without_filter_table():
+            label = labels.get(coupler.node_id)
+            if label is None:
+                continue
+            if coupler.used_by is None:
+                message = S.HEALTH_COUPLER_ADDRESS.format(
+                    device=label, address=coupler.address
                 )
-                if coupler.used_by is None
-                else S.HEALTH_COUPLER_ADDRESS_USED.format(
-                    device=labels[coupler.node_id],
-                    address=coupler.address,
-                    other=coupler.used_by,
-                ),
-                coupler.node_id,
-                check=CHECK_COUPLER_WITHOUT_FILTER_TABLE,
+            else:
+                message = S.HEALTH_COUPLER_ADDRESS_USED.format(
+                    device=label, address=coupler.address, other=coupler.used_by
+                )
+            if coupler.may_repeat:
+                message = S.HEALTH_COUPLER_OR_REPEATER.format(message=message)
+            out.append(
+                Finding(
+                    Severity.WARNING,
+                    "address",
+                    message,
+                    coupler.node_id,
+                    check=CHECK_COUPLER_WITHOUT_FILTER_TABLE,
+                )
             )
-            for coupler in self._project.couplers_without_filter_table()
-            if coupler.node_id in labels
-        ]
+        return out
 
     def _check_ip_settings(
         self, devices: list[Device | UnloadedDevice]

@@ -21,6 +21,7 @@ from editor_gui.plugins.project.tests._couplers import (
     reopen_project,
     segment_of,
 )
+from xknxeditor.proj.core.medium import MEDIUM_TP
 
 
 @pytest.fixture
@@ -38,6 +39,14 @@ def _findings(project: ProjectService) -> list[Finding]:
     ]
 
 
+def _tp_main_line(project: ProjectService) -> None:
+    """The main line 1.0 on TP, as a TP coupler needs it above its line."""
+    for area in project.get_areas():
+        for line in project.get_lines(area.id):
+            if (area.area_number, line.line_number) == (1, 0):
+                project.set_line_medium(line.id, MEDIUM_TP)
+
+
 def _device_on_another_line(project: ProjectService) -> None:
     area = next(a for a in project.get_areas() if a.area_number == 1)
     assert project.create_line(area.id, 2, "", "MT-0") is not None
@@ -45,13 +54,14 @@ def _device_on_another_line(project: ProjectService) -> None:
 
 
 def test_a_coupler_at_a_device_address(project: ProjectService) -> None:
+    _tp_main_line(project)
     coupler = add(project, "line coupler", segment_of(project, 1, 1), address=5)
     (finding,) = _findings(project)
     assert finding.device_node_id == coupler
     assert finding.severity is Severity.WARNING
     assert finding.message == (
         "1.1.5  line coupler: a coupler gets a filter table only at 1.1.0, "
-        "and a full download needs one"
+        "and a full download needs one; a line repeater keeps its address"
     )
     # Also in the issues of the device overview.
     assert finding in HealthService(project).device_findings()
@@ -62,6 +72,7 @@ def test_a_coupler_at_a_device_address(project: ProjectService) -> None:
 def test_a_device_that_has_the_coupler_address_is_named(
     project: ProjectService,
 ) -> None:
+    _tp_main_line(project)
     segment = segment_of(project, 1, 1)
     add(project, "sensor", segment, address=0)
     coupler = add(project, "line coupler", segment)
@@ -80,12 +91,13 @@ def test_a_second_coupler_repeats_the_line(project: ProjectService) -> None:
 def test_other_places_and_devices_need_no_coupler_address(
     project: ProjectService,
 ) -> None:
+    _tp_main_line(project)
     segment = segment_of(project, 1, 1)
     for product in ("ip interface", "sensor", "repeater", "media coupler"):
-        add(project, product, segment)
-    parked = add(project, "line coupler", segment)
+        add(project, product, segment, address=len(project.devices) + 1)
+    parked = add(project, "line coupler", segment, address=20)
     project.park_device(parked)
-    unlinked = add(project, "line coupler", segment)
+    unlinked = add(project, "line coupler", segment, address=21)
     project.unlink_device(unlinked)
     _device_on_another_line(project)
     assert _findings(project) == []
@@ -100,14 +112,28 @@ def test_a_router_is_an_interface_until_there_is_something_to_couple(
     _device_on_another_line(project)
     (finding,) = _findings(project)
     assert finding.device_node_id == router
+    assert "repeater" not in finding.message
     # The line has its coupler: the router is an interface again.
     add(project, "line coupler", segment_of(project, 1, 1))
     assert _findings(project) == []
 
 
+def test_a_tp_coupler_below_an_ip_line_is_a_repeater(project: ProjectService) -> None:
+    """It has TP on both sides, so it cannot couple the line to an IP main line."""
+    segment = segment_of(project, 1, 1)
+    add(project, "line coupler", segment, address=64)
+    _device_on_another_line(project)
+    assert _findings(project) == []
+    # The router that couples the line is still missing its address.
+    router = add(project, "ip router", segment, address=250)
+    (finding,) = _findings(project)
+    assert finding.device_node_id == router
+
+
 def test_a_repeater_at_the_coupler_address_is_no_coupler(
     project: ProjectService,
 ) -> None:
+    _tp_main_line(project)
     segment = segment_of(project, 1, 1)
     add(project, "repeater", segment, address=0)
     coupler = add(project, "line coupler", segment)
@@ -117,6 +143,7 @@ def test_a_repeater_at_the_coupler_address_is_no_coupler(
 
 
 def test_every_device_at_a_duplicate_address_counts(project: ProjectService) -> None:
+    _tp_main_line(project)
     segment = segment_of(project, 1, 1)
     first = add(project, "line coupler", segment, address=5)
     for product, number in (("sensor", 6), ("line coupler", 7), ("sensor", 8)):
@@ -141,6 +168,7 @@ def test_every_device_at_a_duplicate_address_counts(project: ProjectService) -> 
 
 def test_unreadable_product_data_leaves_the_other_checks(tmp_path: Path) -> None:
     project = open_project(tmp_path)
+    _tp_main_line(project)
     segment = segment_of(project, 1, 1)
     add(project, "line coupler", segment, address=5)
     add(project, "sensor", segment, address=6)

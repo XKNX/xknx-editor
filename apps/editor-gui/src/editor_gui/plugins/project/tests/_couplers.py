@@ -41,6 +41,7 @@ PRODUCTS = {
     "repeater": Product("MV-0912", own_procedure=True),
     "segment coupler": Product("MV-2920", capabilities="SegmentCoupler SecurityProxy"),
     "media coupler": Product("MV-2920", "MT-2", "SegmentCoupler RfReady"),
+    "powerline coupler": Product("MV-1900", "MT-1"),
     "ip router": Product("MV-091A", hardware='IsCoupler="true" IsIPEnabled="true"'),
     # Only an interface: the same mask, but no coupler.
     "ip interface": Product("MV-091A", hardware='IsIPEnabled="true"'),

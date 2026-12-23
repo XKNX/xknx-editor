@@ -931,7 +931,7 @@ class ProjectPlugin:
         self, device: "Device", area_number: int, line_number: int
     ) -> None:
         # The lowest number of the line that neither a device nor an additional address uses,
-        # 0 for its coupler.
+        # 0 for a coupler.
         project = self._api.project
         device_number = (
             0

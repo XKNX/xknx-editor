@@ -69,7 +69,20 @@ async def test_couplers_get_the_coupler_address(tmp_path: Path) -> None:
 
         check = "coupler_without_filter_table"
         assert (await call("project_health", checks=[check]))["count"] == 0
-        await call("project_set_individual_address", node_id=copy, address="1.2.9")
+        router = batch["results"][0]["result"]["node_id"]
+        await call("project_set_individual_address", node_id=router, address="1.1.9")
         (finding,) = (await call("project_health", checks=[check]))["items"]
-        assert finding["device_node_id"] == copy
-        assert "1.2.0" in finding["message"]
+        assert finding["device_node_id"] == router
+        assert "1.1.0" in finding["message"]
+
+        # From a sub-segment to the main segment of the same line.
+        line = next(ln for ln in project.get_lines(area.id) if ln.line_number == 2)
+        sub = project.add_segment(line.id, medium_type="MT-0")
+        await call("project_move_device_to_segment", node_id=copy, segment_id=sub)
+        await call("project_set_individual_address", node_id=copy, address="1.2.9")
+        moved = await call(
+            "project_move_device_to_segment",
+            node_id=copy,
+            segment_id=line.main_segment_id,
+        )
+        assert moved["individual_address"] == "1.2.0"

@@ -31,6 +31,9 @@ msgstr "{device}: egy csatoló csak a(z) {address} címen kap szűrőtáblát, �
 msgid "{device}: a coupler gets a filter table only at {address} (now used by {other}), and a full download needs one"
 msgstr "{device}: egy csatoló csak a(z) {address} (most ezt használja: {other}) címen kap szűrőtáblát, és a teljes letöltéshez szükség van rá"
 
+msgid "{message}; a line repeater keeps its address"
+msgstr "{message}; egy vonalismétlő megtartja a címét"
+
 msgid "{address} {name}: duplicate group address"
 msgstr "{address} {name}: ismétlődő csoportcím"
 

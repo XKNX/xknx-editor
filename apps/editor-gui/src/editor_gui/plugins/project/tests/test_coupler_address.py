@@ -1,5 +1,6 @@
-"""The individual address a coupler gets by itself: x.y.0 as the coupler of a line, x.0.0 as the
-one of an area, however it gets there. Everything else keeps the next free number."""
+"""The individual address a coupler gets by itself: a device whose hardware is a coupler gets
+x.y.0 on the main segment of a line (x.0.0 on a main line) while that is free, however it gets
+there. Everything else gets the next free number from 1."""
 
 from __future__ import annotations
 
@@ -19,7 +20,7 @@ from editor_gui.plugins.project.paste import PasteTarget
 from editor_gui.plugins.project.plugin import ProjectPlugin
 from editor_gui.plugins.project.service import ProjectService
 from editor_gui.programming import download_device
-from xknxeditor.proj.core.medium import MEDIUM_RF, MEDIUM_TP
+from xknxeditor.proj.core.medium import MEDIUM_PL, MEDIUM_RF, MEDIUM_TP
 from xknxeditor.proj.core.paste import PasteOptions
 
 from ._couplers import add, address_of, master_data, open_project, segment_of
@@ -70,7 +71,9 @@ def _plugin(project: ProjectService) -> ProjectPlugin:
 # -- adding ------------------------------------------------------------------------------------
 
 
-@pytest.mark.parametrize("product", ["line coupler", "segment coupler"])
+@pytest.mark.parametrize(
+    "product", ["line coupler", "segment coupler", "repeater", "media coupler"]
+)
 def test_a_line_coupler_gets_the_coupler_address(
     project: ProjectService, product: str
 ) -> None:
@@ -95,7 +98,9 @@ def test_an_area_coupler_gets_the_address_of_the_area(project: ProjectService) -
     assert address_of(project, coupler) == "1.0.0"
 
 
-def test_only_a_router_that_couples_gets_it(project: ProjectService) -> None:
+def test_only_a_router_whose_hardware_is_a_coupler_gets_it(
+    project: ProjectService,
+) -> None:
     segment = segment_of(project, 1, 1)
     # Same mask, but the hardware is no coupler: only an interface.
     assert address_of(project, add(project, "ip interface", segment)) == "1.1.1"
@@ -111,30 +116,32 @@ def test_a_taken_coupler_address_stays_with_its_device(project: ProjectService) 
     assert address_of(project, sensor) == "1.1.0"
 
 
-def test_repeaters_and_segment_couplers_keep_the_next_free_number(
+def test_couplers_in_a_sub_segment_get_the_next_free_number(
     project: ProjectService,
 ) -> None:
     _tp_everywhere(project)
-    main, sub = segment_of(project, 1, 1), _sub_segment(project)
-    # In a sub-segment a coupler repeats the line or couples the segment.
+    sub = _sub_segment(project)
     assert address_of(project, add(project, "line coupler", sub)) == "1.1.1"
     assert address_of(project, add(project, "segment coupler", sub)) == "1.1.2"
-    # A repeater application loads no filter table, also on the line itself.
-    assert address_of(project, add(project, "repeater", main)) == "1.1.3"
-    # Couples an RF segment to this TP line, not this line to the main line.
-    assert address_of(project, add(project, "media coupler", main)) == "1.1.4"
 
 
-def test_a_media_coupler_couples_its_rf_line(project: ProjectService) -> None:
+@pytest.mark.parametrize(
+    ("product", "medium"),
+    [("media coupler", MEDIUM_RF), ("powerline coupler", MEDIUM_PL)],
+)
+def test_a_coupler_of_another_medium_gets_it(
+    project: ProjectService, product: str, medium: str
+) -> None:
     _tp_everywhere(project)
-    coupler = add(project, "media coupler", _new_line(project, 5, MEDIUM_RF))
+    coupler = add(project, product, _new_line(project, 5, medium))
     assert address_of(project, coupler) == "1.5.0"
 
 
-def test_a_backbone_device_never_gets_it(project: ProjectService) -> None:
+def test_a_router_on_a_tp_backbone_gets_it(project: ProjectService) -> None:
     _tp_everywhere(project)
-    router = add(project, "ip router", segment_of(project, 0, 0))
-    assert address_of(project, router) == "0.0.1"
+    backbone = segment_of(project, 0, 0)
+    assert address_of(project, add(project, "sensor", backbone)) == "0.0.1"
+    assert address_of(project, add(project, "ip router", backbone)) == "0.0.0"
 
 
 def test_an_address_that_was_chosen_stays(project: ProjectService) -> None:
@@ -173,6 +180,38 @@ def test_a_moved_coupler_couples_its_new_line(project: ProjectService) -> None:
     )
     project.move_device_to_segment(second, _sub_segment(project))
     assert address_of(project, second) == "1.1.1"
+
+
+def test_a_coupler_moved_to_the_main_segment_of_its_line(
+    project: ProjectService,
+) -> None:
+    _tp_everywhere(project)
+    main, sub = segment_of(project, 1, 1), _sub_segment(project)
+    first, second, sensor = (
+        add(project, product, sub)
+        for product in ("line coupler", "segment coupler", "sensor")
+    )
+    for node_id in (sensor, first, second):
+        project.move_device_to_segment(node_id, main)
+    # A sensor keeps its number, and so does a coupler while the line has one at 1.1.0.
+    assert address_of(project, sensor) == "1.1.3"
+    assert address_of(project, first) == "1.1.0"
+    assert address_of(project, second) == "1.1.2"
+    # Address and segment are one undo step.
+    project.undo()
+    project.undo()
+    assert address_of(project, first) == "1.1.1"
+    assert project.device_segments()[first] == sub
+
+
+def test_a_parked_coupler_stays_parked_within_its_line(
+    project: ProjectService,
+) -> None:
+    _tp_everywhere(project)
+    coupler = add(project, "line coupler", _sub_segment(project))
+    project.park_device(coupler)
+    project.move_device_to_segment(coupler, segment_of(project, 1, 1))
+    assert address_of(project, coupler) == ""
 
 
 def test_a_coupler_dropped_on_a_line(project: ProjectService) -> None:
@@ -234,12 +273,11 @@ def test_a_pasted_device_takes_no_coupler_address(project: ProjectService) -> No
     _tp_everywhere(project)
     area = add(project, "line coupler", segment_of(project, 1, 0))
     assert address_of(project, area) == "1.0.0"
-    # In a sub-segment it repeats the line, the backbone has no coupler.
+    # In a sub-segment it repeats the line.
     assert _paste(project, area, _sub_segment(project)) == "1.1.1"
-    assert _paste(project, area, segment_of(project, 0, 0)) == "0.0.1"
-    for number, product in ((2, "sensor"), (3, "repeater")):
-        source = add(project, product, _new_line(project, number), address=0)
-        assert _paste(project, source, segment_of(project, 1, 1)) == f"1.1.{number}"
+    # A device that is no coupler does not take a 0 along.
+    source = add(project, "sensor", _new_line(project, 2), address=0)
+    assert _paste(project, source, segment_of(project, 1, 1)) == "1.1.2"
 
 
 def test_a_pasted_coupler_the_catalog_lacks_keeps_its_number(
@@ -335,7 +373,7 @@ def test_an_extended_copy_into_a_segment_is_no_line_coupler(
     for target, expected in (
         (_new_line(project, 3), "1.3.0"),
         (_sub_segment(project), "1.1.1"),
-        (segment_of(project, 0, 0), "0.0.1"),
+        (segment_of(project, 0, 0), "0.0.0"),
     ):
         before = {d.node_id for d in project.devices}
         assert copy([coupler], ExtendedCopyOptions(target_id=target)) == (1, [])

@@ -64,6 +64,10 @@ class HealthStrings:
         )
 
     @property
+    def HEALTH_COUPLER_OR_REPEATER(self) -> str:
+        return _("{message}; a line repeater keeps its address")
+
+    @property
     def HEALTH_DUPLICATE_GROUP_ADDRESS(self) -> str:
         return _("{address} {name}: duplicate group address")
 

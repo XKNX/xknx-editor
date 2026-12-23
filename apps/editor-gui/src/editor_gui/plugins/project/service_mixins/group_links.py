@@ -140,12 +140,14 @@ class FilterTableEntry:
 
 
 class CouplerWithoutFilterTable(NamedTuple):
-    """A coupler that gets no filter table where it is, the individual address it needs, and the
-    name of the device that has it (None: free)."""
+    """A coupler that gets no filter table where it is, the individual address it needs, the name
+    of the device that has it (None: free), and whether it can also be a repeater, which needs no
+    other address."""
 
     node_id: int
     address: str
     used_by: str | None
+    may_repeat: bool
 
 
 @dataclass(frozen=True)
@@ -491,12 +493,13 @@ class GroupLinksMixin(Declared):
     @revision_cached
     def couplers_without_filter_table(self) -> list[CouplerWithoutFilterTable]:
         """The couplers of a line or area that get no filter table because they are not at x.y.0,
-        and so cannot be downloaded in full (see :meth:`_couples_line`).
+        and so cannot be downloaded in full (see :meth:`_placed_as_coupler`).
 
         Not where the line has its coupler at x.y.0, or a device there the catalog lacks: the
         device repeats the line or is an interface. A KNXnet/IP router is one also as long as
-        the project has no device beyond its line. Product data that cannot be read proves
-        nothing."""
+        the project has no device beyond its line, a TP coupler is a repeater below a line that
+        is not on TP (between two TP lines it cannot be told, see ``may_repeat``). Product data
+        that cannot be read proves nothing."""
         from xknxeditor.download.filter_table import is_behind, is_coupler_address
 
         if self._pid is None:
@@ -527,6 +530,12 @@ class GroupLinksMixin(Declared):
                 placed(holder) and self._needs_filter_table(holder.app) is not False
             )
 
+        def repeats(device: Device) -> bool | None:
+            """Whether ``device`` is a repeater; None when that cannot be told."""
+            return self._repeats_line(
+                programs.get(device.node_id), segments[device.node_id]
+            )
+
         found: list[CouplerWithoutFilterTable] = []
         for address, devices in by_address.items():
             if is_coupler_address(address):
@@ -538,6 +547,7 @@ class GroupLinksMixin(Declared):
                 if (
                     not isinstance(device, Device)
                     or not placed(device)
+                    or repeats(device)
                     or (
                         device.node_id in ip_routers
                         and all(is_behind(other, needed) for other in by_address)
@@ -551,6 +561,7 @@ class GroupLinksMixin(Declared):
                         device.node_id,
                         f"{needed >> 12}.{(needed >> 8) & 0xF}.0",
                         holders[0].display_name if holders else None,
+                        may_repeat=repeats(device) is None,
                     )
                 )
         return found

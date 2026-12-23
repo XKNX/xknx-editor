@@ -31,6 +31,9 @@ msgstr "{device}: un acoplador solo recibe una tabla de filtros en la dirección
 msgid "{device}: a coupler gets a filter table only at {address} (now used by {other}), and a full download needs one"
 msgstr "{device}: un acoplador solo recibe una tabla de filtros en la dirección {address} (ahora la usa {other}), y una descarga completa la necesita"
 
+msgid "{message}; a line repeater keeps its address"
+msgstr "{message}; un repetidor de línea conserva su dirección"
+
 msgid "{address} {name}: duplicate group address"
 msgstr "{address} {name}: dirección de grupo duplicada"
 
