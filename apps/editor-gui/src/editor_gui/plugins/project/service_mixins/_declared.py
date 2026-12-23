@@ -30,6 +30,7 @@ if TYPE_CHECKING:
     )
     from editor_gui.plugins.base import Logger
     from editor_gui.plugins.catalog.service import CatalogService
+    from editor_gui.plugins.keyring.service import KeyringService
     from editor_gui.plugins.project.project_diff import (
         DetailRow,
     )
@@ -92,6 +93,7 @@ class Declared:
     if TYPE_CHECKING:
         _app_cache: dict[str, Application]
         _areas_cache: list[_Area] | None
+        keyring: KeyringService | None
         _calculated_anew: set[int]
         _calculated_lock: threading.Lock
         _calculated_pending: dict[int, tuple[Device, ChangeSet, set[str]]]
@@ -528,6 +530,7 @@ class Declared:
             self, node_id: int, app: Application, hardware_ref: str | None
         ) -> None: ...
         def set_backbone_security(self, mode: str | None) -> None: ...
+        def backbone_key_devices(self) -> list[int]: ...
         def download_routing_blocking(self, device: Device) -> bool | None: ...
         @property
         def project_password(self) -> str | None: ...

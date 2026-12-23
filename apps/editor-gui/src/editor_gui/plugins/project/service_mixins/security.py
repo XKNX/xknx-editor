@@ -928,7 +928,13 @@ class SecurityMixin(Declared):
         self._svc.ensure_ip_secrets(self._pid, node_id, refs)
         # A secure IP router routes with the installation's backbone key.
         if any(access == "Routing" for _ref, access, _index in kinds):
-            self._svc.ensure_backbone_key(self._pid)
+            # Those the project has already do not hold the key it gets now.
+            self._svc.ensure_backbone_key(
+                self._pid,
+                self.backbone_key_devices()
+                if self._svc.ip_backbone_key(self._pid) is None
+                else (),
+            )
 
     def _bus_interface_names(
         self, refs: Iterable[str], app: Application, *known: Application
@@ -998,13 +1004,16 @@ class SecurityMixin(Declared):
 
     def set_backbone_security(self, mode: str | None) -> None:
         """Set the installation's KNX IP Secure routing; On needs a project password
-        (``ProjectPasswordRequired``) for its key."""
+        (``ProjectPasswordRequired``) for its key. The devices that route with the key have to
+        be downloaded once it is secured."""
         if self._pid is None:
             return
         if self._refuse_edit(self._routing_conflict()):
             return
         with self._io_lock:
-            self._svc.set_backbone_security(self._pid, mode)
+            self._svc.set_backbone_security(
+                self._pid, mode, self.backbone_key_devices()
+            )
         self._bump(structural=False)
 
     def device_certificate_list(self) -> list[tuple[bytes, str]]:

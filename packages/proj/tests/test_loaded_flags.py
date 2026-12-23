@@ -241,6 +241,16 @@ def _edits(
             "medium_config_loaded",
             lambda: svc.set_additional_address(pid, device, 1, 77),
         ),
+        "multicast address": (
+            "medium_config_loaded",
+            lambda: svc.set_ip_routing(
+                pid, multicast_address="239.0.0.7", multicast_devices=[device]
+            ),
+        ),
+        "latency": (
+            "medium_config_loaded",
+            lambda: svc.set_ip_routing(pid, latency=400, latency_devices=[device]),
+        ),
         "individual address": (
             "individual_address_loaded",
             lambda: svc.move_device(
@@ -267,6 +277,8 @@ _KINDS = (
     "fields",
     "fixed address",
     "tunnelling address",
+    "multicast address",
+    "latency",
     "individual address",
 )
 
@@ -440,6 +452,103 @@ def test_a_line_s_new_domain_address_is_in_none_of_its_devices(tmp_path: Path) -
     assert _flags(svc, pid, device) == {"individual_address_loaded"}
 
 
+# -- the backbone ------------------------------------------------------------------------------
+
+
+def _two_devices(tmp_path: Path) -> tuple[ProjectService, str, int, int]:
+    svc, pid, device, _ = _project(tmp_path)
+    segment = svc._state(pid).session.get(Device, device).segment_id  # type: ignore[attr-defined]
+    other = svc.add_device(pid, segment, "P-1", address=6)
+    for loaded in (device, other):
+        _record(svc, pid, loaded)
+    return svc, pid, device, other
+
+
+def test_the_routing_marks_only_the_devices_that_get_it(tmp_path: Path) -> None:
+    svc, pid, device, other = _two_devices(tmp_path)
+    svc.set_ip_routing(
+        pid,
+        latency=400,
+        multicast_address="239.0.0.7",
+        latency_devices=[device],
+        multicast_devices=[other],
+    )
+    medium = {"medium_config_loaded"}
+    assert _flags(svc, pid, device) == _flags(svc, pid, other) == medium
+    # Two steps: the multicast address, then the latency.
+    assert svc.undo(pid)
+    assert (_flags(svc, pid, device), _flags(svc, pid, other)) == (medium, set())
+    assert svc.undo(pid)
+    assert _flags(svc, pid, device) == set()
+
+
+def test_the_same_routing_again_changes_nothing(tmp_path: Path) -> None:
+    """Also the default one, whether or not it is stored."""
+    svc, pid, device, _ = _two_devices(tmp_path)
+
+    def set_routing(latency: int, address: str) -> None:
+        svc.set_ip_routing(
+            pid,
+            latency=latency,
+            multicast_address=address,
+            latency_devices=[device],
+            multicast_devices=[device],
+        )
+
+    start = svc.cursor(pid)
+    set_routing(2000, "224.0.23.12")
+    assert svc.cursor(pid) == start and _flags(svc, pid, device) == set()
+    set_routing(400, "239.0.0.7")
+    _record(svc, pid, device)
+    changed = svc.cursor(pid)
+    set_routing(400, " 239.0.0.7 ")
+    assert svc.cursor(pid) == changed and _flags(svc, pid, device) == set()
+    set_routing(2000, "224.0.23.12")
+    assert _flags(svc, pid, device) == {"medium_config_loaded"}
+
+
+def test_the_backbone_key_marks_the_devices_that_get_it(tmp_path: Path) -> None:
+    svc, pid, device, other = _two_devices(tmp_path)
+    svc.set_project_password(pid, "test")
+    medium = {"medium_config_loaded"}
+
+    def marked_by(mode: str | None) -> set[str]:
+        _record(svc, pid, device)
+        svc.set_backbone_security(pid, mode, [device])
+        assert _flags(svc, pid, other) == set()
+        return _flags(svc, pid, device)
+
+    # No key yet: Auto and Off change nothing, On makes one.
+    assert marked_by(None) == marked_by("Off") == marked_by(None) == set()
+    assert marked_by("On") == medium
+    # Secured either way.
+    assert marked_by("On") == marked_by("Auto") == marked_by("On") == set()
+    # Nothing is written for a backbone that is no longer secured.
+    assert marked_by("Off") == marked_by("Off") == set()
+    assert marked_by("Auto") == medium
+
+
+def test_a_new_backbone_key_marks_the_devices_that_get_it(tmp_path: Path) -> None:
+    svc, pid, device, other = _two_devices(tmp_path)
+    svc.set_project_password(pid, "test")
+    assert svc.ensure_backbone_key(pid, [device])
+    assert _flags(svc, pid, device) == {"medium_config_loaded"}
+    assert _flags(svc, pid, other) == set()
+    _record(svc, pid, device)
+    assert not svc.ensure_backbone_key(pid, [device])
+    assert _flags(svc, pid, device) == set()
+
+
+def test_an_undo_does_not_bring_back_a_device_without_the_key(tmp_path: Path) -> None:
+    """The key is no undo step: the undo of the multicast address leaves it to load."""
+    svc, pid, device, _ = _two_devices(tmp_path)
+    svc.set_project_password(pid, "test")
+    svc.set_ip_routing(pid, multicast_address="239.0.0.7", multicast_devices=[device])
+    svc.set_backbone_security(pid, "On", [device])
+    assert svc.undo(pid)
+    assert _flags(svc, pid, device) == {"medium_config_loaded"}
+
+
 # -- projects of earlier versions ---------------------------------------------------------------
 
 
@@ -458,6 +567,8 @@ def _as_stored_before(path: Path) -> None:
             }
         for name in ("loaded_revision", "revision", "medium_loaded", "address_loaded"):
             data.pop(name, None)
+        if event_type == "SetInstallationAttribute":
+            data.pop("devices", None)
         if event_type == "UpsertDeviceBinaryData":
             data.pop("download", None)
 
@@ -481,6 +592,7 @@ def test_a_project_of_an_earlier_version(tmp_path: Path, loaded_before: bool) ->
     svc.set_parameter(pid, device, "P-1_R-1", "7")
     svc.link_com_object(pid, com_object, ga)
     svc.set_device_ip_config(pid, device, assign="Fixed", ip_address="10.0.0.7")
+    svc.set_ip_routing(pid, multicast_address="239.0.0.7", multicast_devices=[device])
     _record(svc, pid, device)
     svc.close(pid)
     _as_stored_before(tmp_path / "p.xknx")
@@ -488,6 +600,7 @@ def test_a_project_of_an_earlier_version(tmp_path: Path, loaded_before: bool) ->
     pid = svc.open(tmp_path / "p.xknx")
     assert _flags(svc, pid, device) == set()
     _undo_all(svc, pid, start)
+    assert "IPRoutingMulticastAddress" not in svc.installation_attributes(pid)
     assert _values(svc, pid, device) == {"P-1_R-1": "1"}
     assert svc.com_object_links(pid, com_object) == []
     changed = {
@@ -499,6 +612,7 @@ def test_a_project_of_an_earlier_version(tmp_path: Path, loaded_before: bool) ->
     while svc.redo(pid):
         pass
     assert _values(svc, pid, device) == {"P-1_R-1": "7"}
+    assert svc.installation_attributes(pid)["IPRoutingMulticastAddress"] == "239.0.0.7"
     assert _flags(svc, pid, device) == set()
     svc.close(pid)
 

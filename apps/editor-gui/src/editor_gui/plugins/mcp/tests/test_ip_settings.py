@@ -158,3 +158,31 @@ async def test_health_reports_what_is_missing_or_does_not_fit_together(
         ]
         health = await _data(client, "project_health", category="ip-settings")
         assert health["count"] == 2
+
+
+async def test_a_new_multicast_address_has_to_be_downloaded(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    mcp, project = _build(tmp_path)
+    _ip_device(monkeypatch, project)
+    async with Client(mcp) as client:
+        await _data(client, "project_new", path=str(tmp_path / "p.xknx"))
+        node = await _device(client)
+        project.record_download(node, "full")
+
+        async def pending() -> list[str]:
+            listed = await _data(
+                client, "project_list_devices", download_pending_only=True
+            )
+            (device,) = listed["items"] or [{"pending_download_parts": []}]
+            read = await _data(client, "project_get_device", node_id=node)
+            assert read["pending_download_parts"] == device["pending_download_parts"]
+            return device["pending_download_parts"]
+
+        assert await pending() == []
+        await _data(client, "project_set_backbone", multicast_address="239.0.0.7")
+        assert await pending() == ["medium_config"]
+        await _data(client, "project_undo")
+        assert await pending() == []
+        await _data(client, "project_redo")
+        assert await pending() == ["medium_config"]

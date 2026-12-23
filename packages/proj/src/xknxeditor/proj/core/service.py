@@ -304,6 +304,8 @@ from xknxeditor.proj.models import Event as EventModel
 _CENTRAL_GA_MIN_DEVICES = 4
 # The key of free access (no access protection).
 _FREE_ACCESS_KEY = 0xFFFFFFFF
+# The network latency tolerance (ms) of an installation without one of its own.
+DEFAULT_LATENCY = 2000
 _BACKBONE_KEY_NEEDS_PASSWORD = "a backbone key is stored with the project password"
 # The KNXnet/IP routing multicast address a backbone has unless it sets another.
 DEFAULT_MULTICAST_ADDRESS = "224.0.23.12"
@@ -1062,6 +1064,14 @@ def _sequence_timestamp() -> str:
     """The current UTC time in the form of ``<Security @SequenceNumberTimestamp>``."""
     now = datetime.datetime.now(datetime.UTC)
     return f"{now:%Y-%m-%dT%H:%M:%S}.{now.microsecond:06d}0Z"
+
+
+def _backbone_secured(attributes: Mapping[str, str]) -> bool:
+    """Whether devices route with the installation's backbone key."""
+    return (
+        bool(attributes.get("IPRoutingBackboneKey"))
+        and attributes.get("IPRoutingBackboneSecurity") != "Off"
+    )
 
 
 def _key(value: str | None) -> bytes | None:
@@ -3897,22 +3907,34 @@ class ProjectService:
         *,
         latency: int | None = None,
         multicast_address: str | None = None,
+        latency_devices: Collection[int] = (),
+        multicast_devices: Collection[int] = (),
     ) -> None:
         """Set the IP routing of the installation's backbone: the network ``latency`` tolerance
         (milliseconds, ``IPRoutingLatencyTolerance``) and the routing ``multicast_address``
         (``IPRoutingMulticastAddress``, a multicast IPv4 address). Each is an undo step; the
-        default multicast address is stored as no address. Raises ``ValueError`` for a latency
-        that is not positive or an address that is not a multicast one."""
+        default multicast address is stored as no address. ``latency_devices`` and
+        ``multicast_devices`` are those whose download writes the value: they do not hold a new
+        one, so their medium configuration counts as not loaded. The value there is, also by
+        default, changes nothing. Raises ``ValueError`` for a latency that is not positive or an
+        address that is not a multicast one."""
         state = self._state(project_id)
         installation = state.session.query(Installation).first()
         if installation is None:
             raise KeyError("The project has no installation")
         attributes = installation.extra_attributes or {}
-        changes: list[tuple[str, str | None]] = []
+        changes: list[tuple[str, str | None, str, Collection[int]]] = []
         if latency is not None:
             if not 0 < latency <= 0xFFFF:
                 raise ValueError(f"Invalid network latency {latency}")
-            changes.append(("IPRoutingLatencyTolerance", str(latency)))
+            changes.append(
+                (
+                    "IPRoutingLatencyTolerance",
+                    str(latency),
+                    str(DEFAULT_LATENCY),
+                    latency_devices,
+                )
+            )
         if multicast_address is not None:
             try:
                 parsed = ipaddress.IPv4Address(multicast_address.strip())
@@ -3927,13 +3949,18 @@ class ProjectService:
                 (
                     "IPRoutingMulticastAddress",
                     None if value == DEFAULT_MULTICAST_ADDRESS else value,
+                    DEFAULT_MULTICAST_ADDRESS,
+                    multicast_devices,
                 )
             )
-        for name, value in changes:
-            if attributes.get(name) != value:
+        for name, value, default, devices in changes:
+            if (attributes.get(name) or default) != (value or default):
                 state.store.append(
                     SetInstallationAttribute(
-                        installation_id=installation.id, name=name, value=value
+                        installation_id=installation.id,
+                        name=name,
+                        value=value,
+                        devices=sorted(devices),
                     )
                 )
 
@@ -3960,11 +3987,15 @@ class ProjectService:
         ``"On"``/``"Off"``, ``None`` = Auto, secured once it has a backbone key)."""
         return self.installation_attributes(project_id).get("IPRoutingBackboneSecurity")
 
-    def set_backbone_security(self, project_id: str, mode: str | None) -> None:
+    def set_backbone_security(
+        self, project_id: str, mode: str | None, devices: Collection[int] = ()
+    ) -> None:
         """Set the installation's KNX IP Secure routing (``"On"``/``"Off"``/``None`` = Auto). On
         gives it a backbone key when it has none (see :meth:`ensure_backbone_key`), so without a
         project password it is refused. Stored directly: devices may hold the key. It changes the
-        project's "Last Modified"."""
+        project's "Last Modified". ``devices`` are those whose download writes the backbone key:
+        once the backbone is secured, they do not hold it, so their medium configuration counts
+        as not loaded. When it no longer is, a download writes nothing for it."""
         if mode not in (None, "Auto", "On", "Off"):
             raise ValueError(f"Unknown backbone security {mode!r}")
         state = self._state(project_id)
@@ -3973,6 +4004,7 @@ class ProjectService:
         if installation is None:
             raise KeyError("The project has no installation")
         attributes = dict(installation.extra_attributes or {})
+        secured = _backbone_secured(attributes)
         if (
             mode == "On"
             and state.cipher is None
@@ -3983,16 +4015,27 @@ class ProjectService:
             attributes.pop("IPRoutingBackboneSecurity", None)
         else:
             attributes["IPRoutingBackboneSecurity"] = mode
+        if _backbone_secured(attributes) and not secured:
+            self._backbone_key_changed(state, devices)
         installation.extra_attributes = attributes
         stamp_project(state.session)
         state.session.commit()
         if mode == "On":
-            self.ensure_backbone_key(project_id)
+            self.ensure_backbone_key(project_id, devices)
 
-    def ensure_backbone_key(self, project_id: str) -> bool:
+    def _backbone_key_changed(self, state: _Open, devices: Iterable[int]) -> None:
+        for device_id in devices:
+            device = state.session.get(Device, device_id)
+            if device is not None:
+                self._ip_secure_changed(device)
+
+    def ensure_backbone_key(
+        self, project_id: str, devices: Collection[int] = ()
+    ) -> bool:
         """Give the installation a random KNX IP Secure backbone key when it has none and its
         routing security is not switched off; stored encrypted (the project needs a password).
-        ``True`` when one was made."""
+        ``True`` when one was made: ``devices``, those whose download writes it, do not hold it
+        (see :meth:`set_backbone_security`)."""
         state = self._state(project_id)
         installation = state.session.query(Installation).first()
         if installation is None:
@@ -4008,6 +4051,7 @@ class ProjectService:
         attributes["IPRoutingBackboneKey"] = state.cipher.seal(
             base64.b64encode(secrets.token_bytes(16)).decode("ascii")
         )
+        self._backbone_key_changed(state, devices)
         installation.extra_attributes = attributes
         state.session.commit()
         return True
