@@ -306,8 +306,11 @@ msgstr "Niciun dispozitiv. Deschideți sau importați un proiect (meniul {menu})
 msgid "Filter group addresses (address, name)…"
 msgstr "Filtrare adrese de grup (adresă, nume)…"
 
-msgid "Filter rooms, devices, functions…"
-msgstr "Filtrare camere, dispozitive, funcții…"
+msgid "Filter group addresses by address, name or description…"
+msgstr "Filtrare adrese de grup după adresă, nume sau descriere…"
+
+msgid "Filter rooms, devices, functions, descriptions…"
+msgstr "Filtrare camere, dispozitive, funcții, descrieri…"
 
 msgid "Unassigned ({count})"
 msgstr "Nealocate ({count})"

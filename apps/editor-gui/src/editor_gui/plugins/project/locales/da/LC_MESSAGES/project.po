@@ -1192,8 +1192,11 @@ msgstr "Ingen enheder. Åbn eller importer et projekt (menuen {menu}), eller hø
 msgid "Filter group addresses (address, name)…"
 msgstr "Filtrer gruppeadresser (adresse, navn)…"
 
-msgid "Filter rooms, devices, functions…"
-msgstr "Filtrer rum, enheder, funktioner…"
+msgid "Filter group addresses by address, name or description…"
+msgstr "Filtrer gruppeadresser efter adresse, navn eller beskrivelse…"
+
+msgid "Filter rooms, devices, functions, descriptions…"
+msgstr "Filtrer rum, enheder, funktioner, beskrivelser…"
 
 msgid "Unassigned ({count})"
 msgstr "Ikke tildelt ({count})"

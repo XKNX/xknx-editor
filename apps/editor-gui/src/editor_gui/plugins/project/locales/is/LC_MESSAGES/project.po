@@ -305,8 +305,11 @@ msgstr "Engin tæki. Opnaðu eða fluttu inn verkefni (valmyndin {menu}), eða h
 msgid "Filter group addresses (address, name)…"
 msgstr "Sía hópvistföng (vistfang, heiti)…"
 
-msgid "Filter rooms, devices, functions…"
-msgstr "Sía herbergi, tæki, aðgerðir…"
+msgid "Filter group addresses by address, name or description…"
+msgstr "Sía hópvistföng eftir vistfangi, heiti eða lýsingu…"
+
+msgid "Filter rooms, devices, functions, descriptions…"
+msgstr "Sía herbergi, tæki, aðgerðir, lýsingar…"
 
 msgid "Unassigned ({count})"
 msgstr "Óúthlutað ({count})"
