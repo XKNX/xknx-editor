@@ -25,6 +25,7 @@ from editor_gui.plugins.project.paste import (
 )
 from editor_gui.plugins.project.space_text import default_function_name
 from editor_gui.plugins.project.strings import S as PROJECT_S
+from xknxeditor.proj.core.medium import MediumError
 from xknxeditor.proj.core.paste import (
     AddressPool,
     Allocation,
@@ -132,20 +133,24 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         """Add ``count`` copies (1-100) of a device, with the same product and application.
         Identify the device by ``node_id`` OR ``device_address`` (an individual address like
         "1.0.30"); pass exactly one. ``include_parameters`` carries the parameter values over,
-        ``include_links`` the group address links. The copies get no individual address. Undoable
-        with project_undo. Returns {node_ids} of the copies."""
+        ``include_links`` the group address links. The copies go on the first TP line, or beside
+        the device when its hardware may not go there (e.g. an RF device), with the next free
+        individual addresses. Undoable with project_undo. Returns {node_ids} of the copies."""
         require_project(ctx)
         if not 1 <= count <= _MAX_COPIES:
             raise ToolError(f"count must be 1 to {_MAX_COPIES}")
 
         def _copy() -> dict[str, Any]:
             nid = require_device(project, node_id, device_address).node_id
-            new_ids = project.clone_device(
-                nid,
-                count,
-                include_params=include_parameters,
-                include_links=include_links,
-            )
+            try:
+                new_ids = project.clone_device(
+                    nid,
+                    count,
+                    include_params=include_parameters,
+                    include_links=include_links,
+                )
+            except MediumError as error:
+                raise ToolError(str(error)) from error
             if not new_ids:
                 raise ToolError(
                     f"device {nid} cannot be copied (its application is not loaded)"
