@@ -9,9 +9,8 @@ from fastmcp import Client
 
 from editor_gui.plugin_providers.siemens_generic import PROVIDER, blob
 from editor_gui.plugins.mcp.server import build_server
-from editor_gui.plugins.project.plugin import ProjectPlugin
 
-from .test_server import _build_ctx, _data
+from .test_server import _build_ctx, _build_project_plugin, _data
 
 ROOT = next(p for p in Path(__file__).parents if (p / "packages/vendor").is_dir())
 ARCHIVE = ROOT / ".references/siemens-generic/~siemens2.knxproj"
@@ -25,7 +24,7 @@ async def test_formatted_values_share_gui_mcp_and_raw_import_contracts(tmp_path)
 
     ctx = _build_ctx(tmp_path)
     project = ctx.api.project
-    ctx.project_plugin = ProjectPlugin(ctx.api)
+    ctx.project_plugin = _build_project_plugin(ctx.api)
     project.import_knxproj(ARCHIVE, tmp_path / "units.xknx")
     device = project.devices[0]
     node = device.node_id
@@ -143,7 +142,7 @@ async def test_formatted_values_share_gui_mcp_and_raw_import_contracts(tmp_path)
 async def test_gui_mcp_batch_and_config_import_share_state(tmp_path):
     ctx = _build_ctx(tmp_path)
     project = ctx.api.project
-    plugin = ProjectPlugin(ctx.api)
+    plugin = _build_project_plugin(ctx.api)
     ctx.project_plugin = plugin
     project.import_knxproj(ARCHIVE, tmp_path / "project.xknx")
     from xknxeditor.prod import parse_master_xml
@@ -252,7 +251,7 @@ async def test_direct_device_memory_comparison_preserves_blob_and_project(
 
     ctx = _build_ctx(tmp_path)
     project = ctx.api.project
-    plugin = ProjectPlugin(ctx.api)
+    plugin = _build_project_plugin(ctx.api)
     ctx.project_plugin = plugin
     project.import_knxproj(ARCHIVE, tmp_path / "read.xknx")
     device = project.devices[0]
@@ -278,7 +277,7 @@ async def test_direct_device_memory_comparison_preserves_blob_and_project(
     monkeypatch.setattr(
         plugin._memory_preview, "open", lambda *_: pytest.fail("No preview")
     )
-    plugin._program_queue = ProgramQueue(
+    plugin.operations.program_queue = ProgramQueue(
         is_busy=lambda: False, start=lambda item: item.action.start()
     )
     async with Client(build_server(ctx)) as client:
@@ -326,7 +325,7 @@ def test_comparison_cache_tracks_revision_language_and_device_identity(
 
     ctx = _build_ctx(tmp_path)
     project = ctx.api.project
-    plugin = ProjectPlugin(ctx.api)
+    plugin = _build_project_plugin(ctx.api)
     project.import_knxproj(ARCHIVE, tmp_path / "cached.xknx")
     device = project.devices[0]
     built = []
@@ -408,7 +407,7 @@ def test_unrecognised_comparison_is_cached(tmp_path, monkeypatch):
     from editor_gui.device import Device
 
     ctx = _build_ctx(tmp_path)
-    plugin = ProjectPlugin(ctx.api)
+    plugin = _build_project_plugin(ctx.api)
     device = Device(node_id=1, name="No application", app=None, individual_address="")
     calls = []
     build = plugin._build_generic_plugin_view

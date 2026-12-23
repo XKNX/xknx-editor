@@ -1601,8 +1601,38 @@ msgstr "A készülékadatok egy része nem érhető el."
 
 msgid ""
 "XKNX Editor only reads this gateway so far. Use ETS to change its DALI "
-"configuration. The values shown are not verified yet, compare them with ETS."
-msgstr "Az XKNX Editor egyelőre csak olvassa ezt az átjárót. A DALI-konfigurációját az ETS-ben módosíthatja. A megjelenített értékek még nincsenek ellenőrizve, hasonlítsa össze őket az ETS-sel."
+"configuration."
+msgstr "Az XKNX Editor egyelőre csak olvassa ezt az átjárót. A DALI-konfigurációját az ETS-ben módosíthatja."
+
+msgid "Read Time Control"
+msgstr "Idővezérlés kiolvasása"
+
+msgid "reading the time control"
+msgstr "az idővezérlés kiolvasása"
+
+msgid "Template {number}"
+msgstr "{number}. sablon"
+
+msgid "Same as in the project"
+msgstr "Megegyezik a projekttel"
+
+msgid "Differs from the project"
+msgstr "Eltér a projekttől"
+
+msgid "The project has no saved time control of this channel to compare with."
+msgstr "A projektben nincs mentett idővezérlés ehhez a csatornához, amellyel össze lehetne hasonlítani."
+
+msgid "In the project: {settings}"
+msgstr "A projektben: {settings}"
+
+msgid "In both"
+msgstr "Mindkettőben"
+
+msgid "Only in the gateway"
+msgstr "Csak az átjáróban"
+
+msgid "Only in the project"
+msgstr "Csak a projektben"
 
 msgid "Connect to a KNX interface to commission the DALI bus."
 msgstr "A DALI-busz üzembe helyezéséhez csatlakozzon egy KNX-interfészhez."

@@ -470,7 +470,9 @@ def test_a_device_gone_before_queuing_does_not_stay_busy():
     from editor_gui.plugins.project.plugin import ProjectPlugin
 
     ended = []
-    plugin = SimpleNamespace(_queue_bus_action=lambda *args, **kwargs: None)
+    plugin = SimpleNamespace(
+        operations=SimpleNamespace(enqueue_action=lambda *args, **kwargs: None)
+    )
     ProjectPlugin._run_abb_ibus(
         plugin, device(), object(), "read", lambda: ended.append(True), True
     )

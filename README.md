@@ -186,7 +186,7 @@ written. Longer timeouts in Settings > Connection let it work over slow connecti
 **DALI** — for DALI gateways (MDT, Eelectron, and the shared MDT/Theben/IPAS platform), read and edit the
 gateway's DALI configuration — control gear, groups, scenes, time control and effects — in a table
 view, and, over the bus, scan, address and commission the connected control gear from a **DALI
-(Bus)** tab, including automatic ECG replacement with updated project inventory. The Schneider SpaceLogic DALI Gateway Basic MTN6725-0004 can only be read so far, not yet tested on real devices. IPAS e64 Pro and Theben P64 V2 also support offline input assignments, bulk
+(Bus)** tab, including automatic ECG replacement with updated project inventory. **Read Time Control** reads the gateway's templates and compares them with the project. The Schneider SpaceLogic DALI Gateway Basic MTN6725-0004 can only be read so far. IPAS e64 Pro and Theben P64 V2 also support offline input assignments, bulk
 descriptions, individual scene/effect/template XML exchange and read-only diagnostic reports.
 Siemens N141/03 and N141/21 support DCA recovery and parameter downloads; supported N141/14 and N141/32 applications provide cached inventory, discovery, identification, physical address changes, live ECG status and brightness tests. Versions 02/03/30 also support color-temperature and RGBW tests.
 Gira / Insta DALI gateways (C030/C031 v2.1/v2.2) add a **DALI (Gira)** tab and MCP tools for live bus scan and sync, test/identify (brightness, color temperature, RGBW, scenes), offline `IBN.*` editing, and commissioning.

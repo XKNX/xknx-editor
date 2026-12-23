@@ -1598,8 +1598,38 @@ msgstr "Een deel van de apparaatgegevens ontbreekt."
 
 msgid ""
 "XKNX Editor only reads this gateway so far. Use ETS to change its DALI "
-"configuration. The values shown are not verified yet, compare them with ETS."
-msgstr "XKNX Editor leest deze gateway voorlopig alleen. Gebruik ETS om de DALI-configuratie te wijzigen. De getoonde waarden zijn nog niet gecontroleerd, vergelijk ze met ETS."
+"configuration."
+msgstr "XKNX Editor leest deze gateway voorlopig alleen. Gebruik ETS om de DALI-configuratie te wijzigen."
+
+msgid "Read Time Control"
+msgstr "Tijdsturing uitlezen"
+
+msgid "reading the time control"
+msgstr "tijdsturing wordt uitgelezen"
+
+msgid "Template {number}"
+msgstr "Sjabloon {number}"
+
+msgid "Same as in the project"
+msgstr "Gelijk aan het project"
+
+msgid "Differs from the project"
+msgstr "Wijkt af van het project"
+
+msgid "The project has no saved time control of this channel to compare with."
+msgstr "Het project heeft geen opgeslagen tijdsturing van dit kanaal om mee te vergelijken."
+
+msgid "In the project: {settings}"
+msgstr "In het project: {settings}"
+
+msgid "In both"
+msgstr "In beide"
+
+msgid "Only in the gateway"
+msgstr "Alleen in de gateway"
+
+msgid "Only in the project"
+msgstr "Alleen in het project"
 
 msgid "Connect to a KNX interface to commission the DALI bus."
 msgstr "Maak verbinding met een KNX-interface om de DALI-bus in bedrijf te stellen."

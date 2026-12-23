@@ -1661,8 +1661,38 @@ msgstr "已转发"
 
 msgid ""
 "XKNX Editor only reads this gateway so far. Use ETS to change its DALI "
-"configuration. The values shown are not verified yet, compare them with ETS."
-msgstr "XKNX Editor 目前只能读取此网关。请使用 ETS 更改其 DALI 配置。显示的值尚未经过验证，请与 ETS 进行比较。"
+"configuration."
+msgstr "XKNX Editor 目前只能读取此网关。请使用 ETS 更改其 DALI 配置。"
+
+msgid "Read Time Control"
+msgstr "读取定时控制"
+
+msgid "reading the time control"
+msgstr "正在读取定时控制"
+
+msgid "Template {number}"
+msgstr "模板 {number}"
+
+msgid "Same as in the project"
+msgstr "与项目相同"
+
+msgid "Differs from the project"
+msgstr "与项目不同"
+
+msgid "The project has no saved time control of this channel to compare with."
+msgstr "项目中没有保存此通道的定时控制，无法比较。"
+
+msgid "In the project: {settings}"
+msgstr "项目中：{settings}"
+
+msgid "In both"
+msgstr "两者都有"
+
+msgid "Only in the gateway"
+msgstr "仅在网关中"
+
+msgid "Only in the project"
+msgstr "仅在项目中"
 
 msgid "Connect to a KNX interface to commission the DALI bus."
 msgstr "请连接 KNX 接口以调试 DALI 总线。"

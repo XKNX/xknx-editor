@@ -29,6 +29,7 @@ from editor_gui.local_time import stamp_text
 from editor_gui.native_pages import native_pages
 from editor_gui.os_open import open_url
 from editor_gui.plugins.project.abb_ibus.strings import S as IBUS
+from editor_gui.plugins.project.operation_text import reset_presets
 from editor_gui.plugins.project.smarttouch import is_smarttouch
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui import name_focus
@@ -212,21 +213,6 @@ def edit_being_stored() -> bool:
         and data.has_been_edited_before
         and data.elapse_frame >= imgui.get_frame_count()
     )
-
-
-def reset_presets() -> list[tuple[str, int]]:
-    """(label, KNX A_Restart_Master_Reset erase code). Codes per the KNX Application Layer spec
-    (verified: 2=FactoryReset, 7=FactoryResetWithoutIA, 3=ResetIA, 4=ResetAP, 5=ResetParam,
-    6=ResetLinks, 1=ConfirmedRestart)."""
-    return [
-        (S.RESET_FACTORY, 2),
-        (S.RESET_FACTORY_KEEP_IA, 7),
-        (S.RESET_IA, 3),
-        (S.RESET_AP, 4),
-        (S.RESET_PARAM, 5),
-        (S.RESET_LINKS, 6),
-        (S.RESET_CONFIRMED_RESTART, 1),
-    ]
 
 
 # The dialog of a Program press keeps its identity while its title follows the case.

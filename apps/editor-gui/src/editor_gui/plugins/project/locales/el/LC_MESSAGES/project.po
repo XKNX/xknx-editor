@@ -1664,8 +1664,38 @@ msgstr "Προωθημένο"
 
 msgid ""
 "XKNX Editor only reads this gateway so far. Use ETS to change its DALI "
-"configuration. The values shown are not verified yet, compare them with ETS."
-msgstr "Το XKNX Editor προς το παρόν μόνο διαβάζει αυτήν την πύλη. Χρησιμοποιήστε το ETS για να αλλάξετε τη διαμόρφωση DALI. Οι τιμές που εμφανίζονται δεν έχουν επαληθευτεί ακόμη, συγκρίνετέ τις με το ETS."
+"configuration."
+msgstr "Το XKNX Editor προς το παρόν μόνο διαβάζει αυτήν την πύλη. Χρησιμοποιήστε το ETS για να αλλάξετε τη διαμόρφωση DALI."
+
+msgid "Read Time Control"
+msgstr "Ανάγνωση χρονικού ελέγχου"
+
+msgid "reading the time control"
+msgstr "ανάγνωση του χρονικού ελέγχου"
+
+msgid "Template {number}"
+msgstr "Πρότυπο {number}"
+
+msgid "Same as in the project"
+msgstr "Ίδιο με το έργο"
+
+msgid "Differs from the project"
+msgstr "Διαφέρει από το έργο"
+
+msgid "The project has no saved time control of this channel to compare with."
+msgstr "Το έργο δεν έχει αποθηκευμένο χρονικό έλεγχο αυτού του καναλιού για σύγκριση."
+
+msgid "In the project: {settings}"
+msgstr "Στο έργο: {settings}"
+
+msgid "In both"
+msgstr "Και στα δύο"
+
+msgid "Only in the gateway"
+msgstr "Μόνο στην πύλη"
+
+msgid "Only in the project"
+msgstr "Μόνο στο έργο"
 
 msgid "Connect to a KNX interface to commission the DALI bus."
 msgstr "Συνδεθείτε σε μια θύρα επικοινωνίας KNX για να θέσετε σε λειτουργία το bus DALI."

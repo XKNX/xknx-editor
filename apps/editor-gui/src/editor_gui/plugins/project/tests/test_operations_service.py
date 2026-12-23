@@ -1,0 +1,103 @@
+"""Operations without a panel or a main-thread executor."""
+
+from concurrent.futures import Future
+from types import SimpleNamespace
+from typing import Any
+from unittest.mock import Mock
+
+import pytest
+from xknx.exceptions import ConfirmationError, ManagementConnectionTimeout
+
+from editor_gui.plugins.base import PluginAPI
+from editor_gui.plugins.connection.service import DeviceCertificateRequired
+from editor_gui.plugins.project.operations_service import OperationsService
+from editor_gui.plugins.project.program_queue import ORIGIN_MCP, OperationState
+from editor_gui.plugins.project.strings import S
+from xknxeditor.download.errors import SerialNumberTakenOver
+from xknxeditor.download.scope import DownloadScope, PartialDownload
+
+
+def _setup() -> tuple[OperationsService, Mock, Mock]:
+    device = SimpleNamespace(
+        node_id=7, name="Dimmer", individual_address="1.1.7", app=None
+    )
+    project = Mock(io_lock=None, download_generation=1, devices=[device])
+    project.find_device_by_node_id.return_value = device
+    project.download_parts.return_value = PartialDownload(DownloadScope.FULL)
+    connection = Mock()
+    connection.busy_for_queue.return_value = False
+    connection.take_refusal.return_value = None
+    connection.take_ended_operations.return_value = []
+    connection.connection_label.return_value = "USB"
+    api = PluginAPI(1, project, Mock(), connection, Mock())
+    return OperationsService(api), project, connection
+
+
+@pytest.mark.parametrize("after_connect", [False, True])
+def test_mcp_gets_the_missing_certificate_message_without_a_dialog(
+    after_connect: bool,
+) -> None:
+    service, _, connection = _setup()
+    ask = service.ask_certificate = Mock()
+    error = DeviceCertificateRequired("1.1.7")
+    if after_connect:
+        future: Future[Any] = Future()
+        connection.program_device.return_value = future
+        future.set_exception(error)
+    else:
+        connection.program_device.side_effect = error
+    item = service.enqueue_program(7, DownloadScope.FULL, origin=ORIGIN_MCP)
+    assert item is not None and item.state is OperationState.FAILED
+    assert item.message == S.DEVICE_CERTIFICATE_REQUIRED
+    ask.assert_not_called()
+
+
+def test_takeover_retries_once_with_the_confirmed_serial() -> None:
+    service, project, connection = _setup()
+    first: Future[Any] = Future()
+    retry: Future[Any] = Future()
+    connection.program_device.side_effect = [first, retry]
+    item = service.enqueue_program(
+        7, DownloadScope.FULL, origin=ORIGIN_MCP, serial_number=b"123456"
+    )
+    assert item is not None
+    first.set_exception(SerialNumberTakenOver(b"654321"))
+    service.tick()
+    service.tick()
+    project.set_device_commissioning.assert_called_once()
+    assert connection.program_device.call_count == 2
+    assert connection.program_device.call_args.kwargs["serial_number"] == b"654321"
+    assert service.program_queue.history == [item]
+    assert service.program_queue.current is not None
+
+
+def test_changed_address_prevents_a_waiting_device_info_read() -> None:
+    service, project, connection = _setup()
+    connection.busy_for_queue.return_value = True
+    item = service.queue_device_info(7, False, origin=ORIGIN_MCP)
+    project.devices[0].individual_address = "1.1.8"
+    connection.busy_for_queue.return_value = False
+    service.tick()
+    assert item is not None and item.message == S.DEVICE_CHANGED
+    connection.device_info.assert_not_called()
+
+
+@pytest.mark.parametrize(
+    ("error", "hint"),
+    [
+        (
+            ConfirmationError("L_DATA_CON Data Link Layer confirmation timed out"),
+            S.SLOW_CONNECTION_HINT,
+        ),
+        (ManagementConnectionTimeout("No ACK"), S.NO_RESPONSE_NEW_DEVICE_HINT),
+    ],
+)
+def test_download_hints_reach_the_caller(error: Exception, hint: str) -> None:
+    service, _, connection = _setup()
+    future: Future[Any] = Future()
+    connection.program_device.return_value = future
+    item = service.enqueue_program(7, DownloadScope.FULL, origin=ORIGIN_MCP)
+    assert item is not None and item.ended is not None
+    future.set_exception(error)
+    message = item.ended.result(timeout=0).message
+    assert message is not None and message.endswith(hint)

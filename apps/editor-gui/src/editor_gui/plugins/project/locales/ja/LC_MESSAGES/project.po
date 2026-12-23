@@ -1662,8 +1662,38 @@ msgstr "転送"
 
 msgid ""
 "XKNX Editor only reads this gateway so far. Use ETS to change its DALI "
-"configuration. The values shown are not verified yet, compare them with ETS."
-msgstr "XKNX Editorは現在、このゲートウェイの読み取りのみに対応しています。DALI設定の変更にはETSを使用してください。表示される値はまだ検証されていないため、ETSと比較してください。"
+"configuration."
+msgstr "XKNX Editorは現在、このゲートウェイの読み取りのみに対応しています。DALI設定の変更にはETSを使用してください。"
+
+msgid "Read Time Control"
+msgstr "時間制御を読み取る"
+
+msgid "reading the time control"
+msgstr "時間制御を読み取り中"
+
+msgid "Template {number}"
+msgstr "テンプレート{number}"
+
+msgid "Same as in the project"
+msgstr "プロジェクトと同じ"
+
+msgid "Differs from the project"
+msgstr "プロジェクトと異なる"
+
+msgid "The project has no saved time control of this channel to compare with."
+msgstr "このチャンネルについて、比較できる時間制御がプロジェクトに保存されていません。"
+
+msgid "In the project: {settings}"
+msgstr "プロジェクト：{settings}"
+
+msgid "In both"
+msgstr "両方"
+
+msgid "Only in the gateway"
+msgstr "ゲートウェイのみ"
+
+msgid "Only in the project"
+msgstr "プロジェクトのみ"
 
 msgid "Connect to a KNX interface to commission the DALI bus."
 msgstr "DALIバスをコミッショニングするには、KNXインターフェイスに接続してください。"
