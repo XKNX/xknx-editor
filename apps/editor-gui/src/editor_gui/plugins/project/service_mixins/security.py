@@ -321,14 +321,28 @@ class SecurityMixin(Declared):
         return S.SECURE_TABLES_NO_ROOM.format(device=_table_owner(device))
 
     def _copies_full_reason(
-        self, before: Mapping[int, tuple[int, int]], existing: Collection[int]
+        self,
+        before: Mapping[int, tuple[int, int]],
+        existing: Collection[int],
+        replaced: Device | None = None,
     ) -> str | None:
         """Why the security tables have no room for the copies made since they had the sizes
-        ``before`` and the project the devices ``existing``, or ``None``."""
+        ``before`` and the project the devices ``existing``, or ``None``. A copy that took the
+        place of the device ``replaced`` may have tables as much too large as that one had."""
         with self._io_lock:
             if self._pid is None:
                 return None
             after = self._svc.security_table_sizes(self._pid)
+            if replaced is not None:
+                old = before.get(replaced.node_id, (0, 0))
+                limits = _limits(replaced)
+                # Only what was too large already: the copy's application may allow less.
+                keys, senders = (
+                    size if limit and size > limit else 0
+                    for size, limit in zip(old, limits, strict=True)
+                )
+                copies = after.keys() - set(existing)
+                before = {**before, **dict.fromkeys(copies, (keys, senders))}
             devices = {device.node_id: device for device in self.devices}
             device = _outgrown(devices, before, after)
         if device is None:

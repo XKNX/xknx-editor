@@ -3879,7 +3879,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         without ``segment_id``, placed on its Current Line (see project_get_current_line);
         otherwise, and when the space has no Current Line, it goes on the first TP line.
         A product without an application program (e.g. a power supply) is added as a device with
-        a name and an address only.
+        a name and an address only. A coupler is refused when a KNX Secure table of another
+        device would outgrow what its application allows, because it sends as Security Proxy (the
+        error names the full device).
         Undoable with project_undo; commissioning hardware requires separate connection tools.
 
         Returns {node_id, name, individual_address, description}, or only {node_id} if the created

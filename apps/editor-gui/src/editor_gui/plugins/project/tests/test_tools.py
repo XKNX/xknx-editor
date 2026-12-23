@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import contextlib
 from types import SimpleNamespace
 
 from editor_gui.plugins.project.extended_copy import ExtendedCopyOptions, General
@@ -256,6 +257,10 @@ class FakeReplaceProject:
 
     def additional_addresses(self, nid):
         return []
+
+    def whole_copy(self, replaced):
+        assert replaced is self.target
+        return contextlib.nullcontext()
 
     def unlink_device(self, nid):
         self.unlinked.append(nid)
