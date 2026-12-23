@@ -289,6 +289,9 @@ msgstr "Συσκευές DALI που βρέθηκαν και οι αντιστο
 msgid "Not copied: {items}"
 msgstr "Δεν αντιγράφηκαν: {items}"
 
+msgid "New fixed IP: {items}. Only checked within the project, not in the network."
+msgstr "Νέα σταθερή IP: {items}. Ελέγχθηκε μόνο στο έργο, όχι στο δίκτυο."
+
 msgid "Group object flags"
 msgstr "Flags αντικειμένων επικοινωνίας"
 
@@ -1570,6 +1573,12 @@ msgstr "Η συσκευή σε κατάσταση προγραμματισμού
 msgid "Do you want to take over its serial number? The download then starts again with it and asks for its device certificate if the project does not have it."
 msgstr "Θέλετε να υιοθετήσετε τον σειριακό της αριθμό; Ο προγραμματισμός ξεκινά τότε ξανά με αυτόν και ζητά το πιστοποιητικό συσκευής της, αν δεν το έχει το έργο."
 
+msgid "The device at the address {address} has the serial number {found}, the project has {stored} for this device."
+msgstr "Η συσκευή στη διεύθυνση {address} έχει τον σειριακό αριθμό {found}, το έργο έχει τον {stored} για αυτή τη συσκευή."
+
+msgid "Do you want to take over its serial number and load this device? The download then starts again and overwrites it. With No, nothing is written."
+msgstr "Θέλετε να υιοθετήσετε τον σειριακό της αριθμό και να προγραμματίσετε αυτή τη συσκευή; Ο προγραμματισμός ξεκινά τότε ξανά και την αντικαθιστά. Με Όχι δεν γράφεται τίποτα."
+
 msgid "Serial number {serial} taken over: the download starts again with it."
 msgstr "Ο σειριακός αριθμός {serial} υιοθετήθηκε: ο προγραμματισμός ξεκινά ξανά με αυτόν."
 
@@ -1994,6 +2003,62 @@ msgstr "Εκχώρηση επιπλέον διευθύνσεων"
 
 msgid "Change additional addresses"
 msgstr "Αλλαγή επιπλέον διευθύνσεων"
+
+msgid "Assigned Group Addresses"
+msgstr "Εκχωρημένες Διευθύνσεις Ομάδων"
+
+msgid "The group addresses used by programs connected through this device, such as Home Assistant. The couplers let them through."
+msgstr "Οι διευθύνσεις ομάδων που χρησιμοποιούν προγράμματα συνδεδεμένα μέσω αυτής της συσκευής, όπως το Home Assistant. Οι συζεύκτες τις αφήνουν να περάσουν."
+
+msgid "Without an individual address the tunnel is not in use, and its group addresses do not count for the filter tables."
+msgstr "Χωρίς ατομική διεύθυνση το tunnel δεν χρησιμοποιείται και οι διευθύνσεις ομάδων του δεν υπολογίζονται στους πίνακες φίλτρου."
+
+msgid "No group addresses assigned"
+msgstr "Δεν έχουν εκχωρηθεί διευθύνσεις ομάδων"
+
+msgid "Assign Group Addresses…"
+msgstr "Εκχώρηση Διευθύνσεων Ομάδων…"
+
+msgid "Assign Group Addresses"
+msgstr "Εκχώρηση Διευθύνσεων Ομάδων"
+
+msgid "A main or middle group assigns the group addresses it has now, not the ones created in it later."
+msgstr "Μια κύρια ή μεσαία ομάδα εκχωρεί τις διευθύνσεις ομάδων που έχει τώρα, όχι όσες δημιουργηθούν σε αυτήν αργότερα."
+
+msgid "Suggest from Home Assistant…"
+msgstr "Πρόταση από το Home Assistant…"
+
+msgid "Suggest Group Addresses from Home Assistant"
+msgstr "Πρόταση Διευθύνσεων Ομάδων από το Home Assistant"
+
+msgid "Home Assistant uses these group addresses, and they are not assigned to this tunnel yet. Assign them to the tunnel Home Assistant is connected through."
+msgstr "Το Home Assistant χρησιμοποιεί αυτές τις διευθύνσεις ομάδων και δεν έχουν εκχωρηθεί ακόμη σε αυτό το tunnel. Εκχωρήστε τις στο tunnel μέσω του οποίου είναι συνδεδεμένο το Home Assistant."
+
+msgid "Every group address of the project that Home Assistant uses is assigned to this tunnel."
+msgstr "Όλες οι διευθύνσεις ομάδων του έργου που χρησιμοποιεί το Home Assistant έχουν εκχωρηθεί σε αυτό το tunnel."
+
+msgid "Home Assistant also uses {count} group address the project does not have. The Home Assistant menu can add it."
+msgid_plural "Home Assistant also uses {count} group addresses the project does not have. The Home Assistant menu can add them."
+msgstr[0] "Το Home Assistant χρησιμοποιεί επίσης {count} διεύθυνση ομάδας που δεν υπάρχει στο έργο. Μπορείτε να την προσθέσετε από το μενού Home Assistant."
+msgstr[1] "Το Home Assistant χρησιμοποιεί επίσης {count} διευθύνσεις ομάδων που δεν υπάρχουν στο έργο. Μπορείτε να τις προσθέσετε από το μενού Home Assistant."
+
+msgid "Group Addresses the Couplers Let Through"
+msgstr "Διευθύνσεις Ομάδων που Αφήνουν να Περάσουν οι Συζεύκτες"
+
+msgid "No coupler with a filter table was found. Couplers without product data are not counted."
+msgstr "Δεν βρέθηκε συζεύκτης με πίνακα φίλτρου. Οι συζεύκτες χωρίς δεδομένα προϊόντος δεν υπολογίζονται."
+
+msgid "Coupler"
+msgstr "Συζεύκτης"
+
+msgid "Before"
+msgstr "Πριν"
+
+msgid "After"
+msgstr "Μετά"
+
+msgid "Internal"
+msgstr "Εσωτερικό"
 
 msgid "Add device {name}"
 msgstr "Προσθήκη συσκευής {name}"
@@ -3432,6 +3497,11 @@ msgstr "Ρύθμιση Plugin"
 
 msgid "The change removed these group address links:"
 msgstr "Η αλλαγή αφαίρεσε αυτές τις συνδέσεις διευθύνσεων ομάδων:"
+
+msgid "The change removed {count} group address link. Undo brings it back."
+msgid_plural "The change removed {count} group address links. Undo brings them back."
+msgstr[0] "Η αλλαγή αφαίρεσε {count} σύνδεση διεύθυνσης ομάδας. Η Αναίρεση την επαναφέρει."
+msgstr[1] "Η αλλαγή αφαίρεσε {count} συνδέσεις διευθύνσεων ομάδων. Η Αναίρεση τις επαναφέρει."
 
 msgid "Import Plugin Configuration…"
 msgstr "Εισαγωγή διαμόρφωσης Plugin…"
@@ -5687,6 +5757,9 @@ msgstr "Η αλλαγή δεν αποθηκεύτηκε: ένα άλλο πρό�
 msgid "The change was not saved: the project file {path} could not be written. Check the disk and try again, or save the project somewhere else with {save_as}."
 msgstr "Η αλλαγή δεν αποθηκεύτηκε: δεν ήταν δυνατή η εγγραφή στο αρχείο έργου {path}. Ελέγξτε τον δίσκο και δοκιμάστε ξανά ή αποθηκεύστε το έργο σε άλλη θέση με {save_as}."
 
+msgid "The change was not saved: another editor has changed the project {path} since it was opened here. Open the project again to go on with its current state."
+msgstr "Η αλλαγή δεν αποθηκεύτηκε: ένας άλλος επεξεργαστής έχει αλλάξει το έργο {path} από τότε που ανοίχτηκε εδώ. Ανοίξτε ξανά το έργο για να συνεχίσετε με την τρέχουσα κατάστασή του."
+
 msgid "The project file {path} is write-protected, so changes cannot be saved. To edit the project, save it somewhere else with {save_as}."
 msgstr "Το αρχείο έργου {path} έχει προστασία εγγραφής, επομένως οι αλλαγές δεν μπορούν να αποθηκευτούν. Για να επεξεργαστείτε το έργο, αποθηκεύστε το σε άλλη θέση με {save_as}."
 
@@ -5707,6 +5780,9 @@ msgstr "Η συσκευή απέρριψε την επαναφορά: δεν υ�
 
 msgid "Not confirmed"
 msgstr "Δεν επιβεβαιώθηκε"
+
+msgid "{path} (the editor's local copy of it)"
+msgstr "{path} (τοπικό αντίγραφο του επεξεργαστή)"
 
 msgid "The other version of the project is kept as {path}."
 msgstr "Η άλλη έκδοση του έργου διατηρείται ως {path}."

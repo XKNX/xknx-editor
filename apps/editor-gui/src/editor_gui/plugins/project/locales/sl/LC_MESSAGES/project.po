@@ -618,6 +618,9 @@ msgstr "Najdene naprave DALI in njihove dodelitve"
 msgid "Not copied: {items}"
 msgstr "Ni kopirano: {items}"
 
+msgid "New fixed IP: {items}. Only checked within the project, not in the network."
+msgstr "Nov stalni IP: {items}. Preverjeno samo v projektu, ne v omrežju."
+
 msgid "Group object flags"
 msgstr "Zastavice komunikacijskih objektov"
 
@@ -1120,6 +1123,12 @@ msgstr "Naprava v programirnem načinu ima serijsko številko {found}, projekt i
 
 msgid "Do you want to take over its serial number? The download then starts again with it and asks for its device certificate if the project does not have it."
 msgstr "Ali želite prevzeti njeno serijsko številko? Programiranje se nato znova začne z njo in zahteva certifikat naprave, če ga projekt nima."
+
+msgid "The device at the address {address} has the serial number {found}, the project has {stored} for this device."
+msgstr "Naprava na naslovu {address} ima serijsko številko {found}, projekt ima za to napravo {stored}."
+
+msgid "Do you want to take over its serial number and load this device? The download then starts again and overwrites it. With No, nothing is written."
+msgstr "Ali želite prevzeti njeno serijsko številko in programirati to napravo? Programiranje se nato začne znova in jo prepiše. Z Ne se nič ne zapiše."
 
 msgid "Serial number {serial} taken over: the download starts again with it."
 msgstr "Serijska številka {serial} prevzeta: programiranje se znova začne z njo."
@@ -1962,6 +1971,64 @@ msgstr "Dodelitev dodatnih naslovov"
 
 msgid "Change additional addresses"
 msgstr "Sprememba dodatnih naslovov"
+
+msgid "Assigned Group Addresses"
+msgstr "Dodeljeni skupinski naslovi"
+
+msgid "The group addresses used by programs connected through this device, such as Home Assistant. The couplers let them through."
+msgstr "Skupinski naslovi, ki jih uporabljajo programi, povezani prek te naprave, na primer Home Assistant. Spojniki jih prepuščajo."
+
+msgid "Without an individual address the tunnel is not in use, and its group addresses do not count for the filter tables."
+msgstr "Brez fizičnega naslova tunel ni v uporabi in njegovi skupinski naslovi se ne upoštevajo v filtrirnih tabelah."
+
+msgid "No group addresses assigned"
+msgstr "Ni dodeljenih skupinskih naslovov"
+
+msgid "Assign Group Addresses…"
+msgstr "Dodeli skupinske naslove…"
+
+msgid "Assign Group Addresses"
+msgstr "Dodeli skupinske naslove"
+
+msgid "A main or middle group assigns the group addresses it has now, not the ones created in it later."
+msgstr "Glavna ali srednja skupina dodeli skupinske naslove, ki jih ima zdaj, ne tistih, ki bodo v njej ustvarjeni pozneje."
+
+msgid "Suggest from Home Assistant…"
+msgstr "Predlagaj iz Home Assistanta…"
+
+msgid "Suggest Group Addresses from Home Assistant"
+msgstr "Predlagaj skupinske naslove iz Home Assistanta"
+
+msgid "Home Assistant uses these group addresses, and they are not assigned to this tunnel yet. Assign them to the tunnel Home Assistant is connected through."
+msgstr "Home Assistant uporablja te skupinske naslove, ki še niso dodeljeni temu tunelu. Dodelite jih tunelu, prek katerega je povezan Home Assistant."
+
+msgid "Every group address of the project that Home Assistant uses is assigned to this tunnel."
+msgstr "Vsi skupinski naslovi projekta, ki jih uporablja Home Assistant, so dodeljeni temu tunelu."
+
+msgid "Home Assistant also uses {count} group address the project does not have. The Home Assistant menu can add it."
+msgid_plural "Home Assistant also uses {count} group addresses the project does not have. The Home Assistant menu can add them."
+msgstr[0] "Home Assistant uporablja tudi {count} skupinski naslov, ki ga projekt nima. Dodate ga lahko v meniju Home Assistant."
+msgstr[1] "Home Assistant uporablja tudi {count} skupinska naslova, ki ju projekt nima. Dodate ju lahko v meniju Home Assistant."
+msgstr[2] "Home Assistant uporablja tudi {count} skupinske naslove, ki jih projekt nima. Dodate jih lahko v meniju Home Assistant."
+msgstr[3] "Home Assistant uporablja tudi {count} skupinskih naslovov, ki jih projekt nima. Dodate jih lahko v meniju Home Assistant."
+
+msgid "Group Addresses the Couplers Let Through"
+msgstr "Skupinski naslovi, ki jih spojniki prepuščajo"
+
+msgid "No coupler with a filter table was found. Couplers without product data are not counted."
+msgstr "Spojnika s filtrirno tabelo ni bilo mogoče najti. Spojniki brez podatkov o izdelku se ne upoštevajo."
+
+msgid "Coupler"
+msgstr "Spojnik"
+
+msgid "Before"
+msgstr "Prej"
+
+msgid "After"
+msgstr "Potem"
+
+msgid "Internal"
+msgstr "Notranji"
 
 msgid "Started by an MCP client."
 msgstr "Zagnal odjemalec MCP."
@@ -3569,6 +3636,13 @@ msgstr "Nastavi Plugin"
 
 msgid "The change removed these group address links:"
 msgstr "Sprememba je odstranila te povezave skupinskih naslovov:"
+
+msgid "The change removed {count} group address link. Undo brings it back."
+msgid_plural "The change removed {count} group address links. Undo brings them back."
+msgstr[0] "Sprememba je odstranila {count} povezavo skupinskih naslovov. Razveljavi jo obnovi."
+msgstr[1] "Sprememba je odstranila {count} povezavi skupinskih naslovov. Razveljavi ju obnovi."
+msgstr[2] "Sprememba je odstranila {count} povezave skupinskih naslovov. Razveljavi jih obnovi."
+msgstr[3] "Sprememba je odstranila {count} povezav skupinskih naslovov. Razveljavi jih obnovi."
 
 msgid "Import Plugin Configuration…"
 msgstr "Uvozi konfiguracijo Plugin…"
@@ -5827,6 +5901,9 @@ msgstr "Sprememba ni bila shranjena: projektno datoteko {path} uporablja drug pr
 msgid "The change was not saved: the project file {path} could not be written. Check the disk and try again, or save the project somewhere else with {save_as}."
 msgstr "Sprememba ni bila shranjena: v projektno datoteko {path} ni bilo mogoče pisati. Preverite disk in poskusite znova ali shranite projekt drugam z ukazom {save_as}."
 
+msgid "The change was not saved: another editor has changed the project {path} since it was opened here. Open the project again to go on with its current state."
+msgstr "Sprememba ni bila shranjena: drug urejevalnik je spremenil projekt {path}, odkar je bil odprt tukaj. Znova odprite projekt, da nadaljujete z njegovim trenutnim stanjem."
+
 msgid "The project file {path} is write-protected, so changes cannot be saved. To edit the project, save it somewhere else with {save_as}."
 msgstr "Projektna datoteka {path} je zaščitena pred pisanjem, zato sprememb ni mogoče shraniti. Če želite urejati projekt, ga shranite drugam z ukazom {save_as}."
 
@@ -5847,6 +5924,9 @@ msgstr "Naprava je zavrnila ponastavitev: te vrste ponastavitve ne podpira."
 
 msgid "Not confirmed"
 msgstr "Ni potrjeno"
+
+msgid "{path} (the editor's local copy of it)"
+msgstr "{path} (lokalna kopija urejevalnika)"
 
 msgid "The other version of the project is kept as {path}."
 msgstr "Druga različica projekta je shranjena kot {path}."

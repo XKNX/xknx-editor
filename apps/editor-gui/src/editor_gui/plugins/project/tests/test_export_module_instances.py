@@ -4,14 +4,17 @@ from __future__ import annotations
 
 import re
 import zipfile
+from collections import OrderedDict
 from pathlib import Path
+from threading import Event
 
 import pytest
 
 from editor_gui.plugins.base import Logger
 from editor_gui.plugins.catalog.service import CatalogService
 from editor_gui.plugins.logger.service import LogService
-from editor_gui.plugins.project.service import ProjectService
+from editor_gui.plugins.project.project_model import build_project_model
+from editor_gui.plugins.project.service import BuildCancelled, ProjectService
 from editor_gui.plugins.project.tests.test_module_instance_objects import (
     _XML,
     APP,
@@ -19,7 +22,11 @@ from editor_gui.plugins.project.tests.test_module_instance_objects import (
     SWITCH,
 )
 from xknxeditor.prod import Application
+from xknxeditor.prod import application as residency
 from xknxeditor.prod.application import parse_application_xml
+from xknxeditor.prod.errors import ImportCancelled
+from xknxeditor.prod.parser_v2.dynamic import DynamicUI
+from xknxeditor.proj import ExportInputs
 from xknxeditor.proj.core.knxproj_export import export_knxproj
 from xknxeditor.proj.core.object_tree import group_object_tree_xml
 
@@ -124,3 +131,92 @@ def test_group_object_trees_release_temporary_evaluators(
     assert proj.group_object_trees() == expected
     assert not temporary.evaluated
     assert all(device.evaluated for device in (recent, selected, dirty, resident))
+
+
+@pytest.fixture
+def loads(proj: ProjectService, monkeypatch: pytest.MonkeyPatch) -> list[str]:
+    """A project whose devices use three applications in turn, with room for one application in
+    memory; the application ids loaded since."""
+    monkeypatch.setattr(residency, "_resident", OrderedDict())
+    monkeypatch.setattr(residency, "_budget", [residency.resident_budget()])
+    residency.set_resident_budget(0)
+    loaded: list[str] = []
+
+    def application(number: int) -> Application:
+        xml = _XML.replace("_A-0006", f"_A-000{number}").encode()
+
+        def load() -> Application:
+            loaded.append(app.id)
+            return parse_application_xml(xml, "M-00FA")[0]
+
+        app = parse_application_xml(xml, "M-00FA")[0]
+        app.set_reloader(load)
+        return app
+
+    apps = [application(number) for number in (6, 7, 8)]
+    ids: list[int] = []
+    for i in range(9):
+        node_id = proj.add_device(
+            "P-1", f"HP-{i % 3}", f"Channel {i}", apps[i % 3], address=20 - i
+        )
+        assert node_id is not None
+        ids.append(node_id)
+    # In the address order of the project, not in the one they were added in.
+    assert [d.node_id for d in proj.devices] == ids[::-1]
+    for device in proj.devices:
+        device.release_dynamic_ui()
+    loaded.clear()
+    return loaded
+
+
+def test_the_export_loads_each_application_once(
+    proj: ProjectService, loads: list[str], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    evaluators: list[object] = []
+    create = DynamicUI.__init__
+
+    def counted(self: DynamicUI, *args: object, **kwargs: object) -> None:
+        evaluators.append(None)
+        create(self, *args, **kwargs)  # pyright: ignore[reportArgumentType]
+
+    monkeypatch.setattr(DynamicUI, "__init__", counted)
+    inputs = proj.export_inputs()
+    assert len(loads) <= 3
+    assert len(evaluators) == 9
+    assert not any(device.evaluated for device in proj.devices)
+
+    # Both inputs as each evaluated on its own gives them, in the order of the project.
+    assert inputs == ExportInputs(proj.group_object_trees(), proj.module_arguments())
+    order = [device.node_id for device in proj.devices]
+    assert list(inputs.module_arguments) == order
+    assert list(inputs.group_object_trees) == sorted(order)
+
+
+def test_the_project_model_loads_each_application_once(
+    proj: ProjectService, loads: list[str]
+) -> None:
+    model = build_project_model(proj, tool_version="test")
+    assert len(loads) <= 3
+    assert len(model["devices"]) == 9
+
+
+def test_the_export_stops_between_devices_when_cancelled(
+    proj: ProjectService, loads: list[str]
+) -> None:
+    proj.build_cancelled = lambda: bool(loads)
+    with pytest.raises(BuildCancelled):
+        proj.export_inputs()
+    assert len(loads) == 1
+    assert not any(device.evaluated for device in proj.devices)
+
+
+def test_the_project_model_stops_between_devices_when_cancelled(
+    proj: ProjectService, loads: list[str]
+) -> None:
+    class Cancel(Event):
+        def is_set(self) -> bool:
+            return bool(loads)
+
+    with pytest.raises(ImportCancelled):
+        build_project_model(proj, tool_version="test", cancel=Cancel())
+    assert len(loads) == 1

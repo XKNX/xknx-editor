@@ -26,6 +26,10 @@ from xknxeditor.namespaces.intermediate.application_program_static_t_bus_interfa
     ApplicationProgramStaticBusInterfacesBusInterfaceAccessType as AccessType,
 )
 from xknxeditor.namespaces.intermediate.com_object_ref_t import ComObjectRef
+from xknxeditor.namespaces.intermediate.com_object_security_requirements_t import (
+    ComObjectSecurityRequirements as Requirement,
+)
+from xknxeditor.namespaces.intermediate.enable_t import Enable
 from xknxeditor.namespaces.intermediate.module_t_numeric_arg import ModuleNumericArg
 from xknxeditor.prod import parse_cache
 from xknxeditor.prod.application import Application, ApplicationSource
@@ -37,7 +41,9 @@ from xknxeditor.proj.core.application_digest import (
     BusInterfaceDef,
     ChannelDef,
     ObjectDef,
+    SecurityDigest,
     digest_program,
+    digest_security,
 )
 from xknxeditor.proj.core.project_model import (
     _Builder,  # pyright: ignore[reportPrivateUsage]
@@ -777,6 +783,111 @@ def test_the_digest_holds_the_bus_interfaces_in_order() -> None:
     assert digest_program(program).bus_interfaces == ()  # pyright: ignore[reportArgumentType]
 
 
+def _security_program() -> Any:
+    """A program with objects of its own and of a module within a module."""
+
+    def objects(prefix: str, *values: dict[str, Any]) -> list[Any]:
+        unset = dict.fromkeys(
+            f"{name}_flag" for name in digests.FLAG_NAMES if name != "communication"
+        )
+        return [
+            SimpleNamespace(
+                **{
+                    "id": f"{prefix}_O-{number}",
+                    "communication_flag": Enable.ENABLED,
+                    "security_required": Requirement.NONE,
+                }
+                | unset
+                | value
+            )
+            for number, value in enumerate(values, start=1)
+        ]
+
+    def refs(prefix: str, *values: dict[str, Any]) -> Any:
+        return SimpleNamespace(
+            com_object_ref=[
+                ComObjectRef(
+                    id=f"{prefix}_O-{value['object']}_R-{number}",
+                    ref_id=f"{prefix}_O-{value.pop('object')}",
+                    **value,
+                )
+                for number, value in enumerate(values, start=1)
+            ]
+        )
+
+    def module(module_id: str, subs: list[Any], *requirements: Requirement) -> Any:
+        return SimpleNamespace(
+            static=SimpleNamespace(
+                com_objects=SimpleNamespace(
+                    com_object=objects(
+                        module_id, *({"security_required": r} for r in requirements)
+                    )
+                ),
+                com_object_refs=refs(module_id, {"object": 1}),
+            ),
+            sub_module_defs=SimpleNamespace(module_def=subs) if subs else None,
+        )
+
+    sub = module(f"{_APP}_MD-1_SM-1", [], Requirement.AUTH)
+    return SimpleNamespace(
+        id=_APP,
+        static=SimpleNamespace(
+            com_object_table=SimpleNamespace(
+                com_object=objects(
+                    _APP,
+                    {
+                        "transmit_flag": Enable.ENABLED,
+                        "security_required": Requirement.AUTH_AND_CONF,
+                    },
+                )
+            ),
+            com_object_refs=refs(
+                _APP,
+                {"object": 1},
+                {
+                    "object": 1,
+                    "transmit_flag": Enable.DISABLED,
+                    "read_flag": Enable.ENABLED,
+                    "security_required": Requirement.NONE,
+                },
+                # Of an object the program does not have.
+                {"object": 9, "read_on_init_flag": Enable.ENABLED},
+            ),
+        ),
+        module_defs=SimpleNamespace(
+            module_def=[
+                module(f"{_APP}_MD-1", [sub], Requirement.NONE),
+                module(f"{_APP}_MD-2", [], Requirement.NONE),
+            ]
+        ),
+    )
+
+
+def _set_flags(digest: SecurityDigest, ref_id: str) -> set[str]:
+    return {name for name, value in digest.flags(ref_id).items() if value}
+
+
+def test_the_security_digest_puts_a_ref_over_its_object() -> None:
+    digest = digest_security(_security_program())
+    assert _set_flags(digest, f"{_APP}_O-1_R-1") == {"communication", "transmit"}
+    assert digest.requires_security(f"{_APP}_O-1_R-1")
+    assert _set_flags(digest, f"{_APP}_O-1_R-2") == {"communication", "read"}
+    assert not digest.requires_security(f"{_APP}_O-1_R-2")
+    assert _set_flags(digest, f"{_APP}_O-9_R-3") == {"read_on_init"}
+    assert not digest.requires_security(f"{_APP}_O-9_R-3")
+
+
+def test_the_security_digest_knows_module_instances_and_unknown_objects() -> None:
+    digest = digest_security(_security_program())
+    assert set(digest.refs) >= {f"{_APP}_MD-1_O-1_R-1", f"{_APP}_MD-1_SM-1_O-1_R-1"}
+    assert digest.requires_security(f"{_APP}_MD-1_SM-1_O-1_R-1")
+    assert _set_flags(digest, f"{_APP}_MD-1_M-1_MI-1_O-1_R-1") == {"communication"}
+    # By the end of its id, as an object of the program itself comes first.
+    assert digest.requires_security(f"{_APP}_MD-1_M-1_MI-1_O-1_R-1")
+    assert digest.flags("M-9_A-9_O-9_R-9") == {}
+    assert not digest.requires_security("M-9_A-9_O-9_R-9")
+
+
 @pytest.fixture
 def digest_cache(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
@@ -902,6 +1013,78 @@ def test_invalid_digest_is_replaced(
     digests._cache.clear()  # pyright: ignore[reportPrivateUsage]
     assert digests.application_digest(app, "de-DE,en-US") == digest
     assert len(extracted) == 2
+
+
+@pytest.fixture
+def secure_app(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> tuple[Any, list[int]]:
+    """An application whose program is made when it is loaded, and the loads so far."""
+    program, loads = _security_program(), list[int]()
+
+    class Loading:
+        id = _APP
+        version = "1"
+        source = ApplicationSource("a" * 64, "de-DE,en-US", tmp_path / "cache")
+
+        @property
+        def program(self) -> Any:
+            loads.append(1)
+            return program
+
+    monkeypatch.setattr(digests, "_security_cache", {})
+    return Loading(), loads
+
+
+@pytest.mark.parametrize("damage", [None, "truncated", "wrong field", "other program"])
+def test_the_security_digest_is_read_from_the_program_once(
+    secure_app: tuple[Any, list[int]], damage: str | None
+) -> None:
+    app, loads = secure_app
+    digest = digests.security_digest(app)
+    assert digests.security_digest(app) is digest
+    assert len(loads) == 1
+    (path,) = app.source.cache_dir.rglob("*.json.gz")
+    if damage == "truncated":
+        path.write_bytes(path.read_bytes()[:-4])
+    elif damage is not None:
+        entry = json.loads(gzip.decompress(path.read_bytes()))
+        if damage == "wrong field":
+            entry["digest"]["refs"][f"{_APP}_O-1_R-1"] = "5"
+        else:
+            entry["digest"]["application_id"] = "M-0001_A-0002-01-0000"
+        path.write_bytes(gzip.compress(json.dumps(entry).encode()))
+    # Started again: from the disk, and from the program only when that is damaged.
+    for _ in range(2):
+        digests._security_cache.clear()  # pyright: ignore[reportPrivateUsage]
+        assert digests.security_digest(app) == digest
+    assert len(loads) == (1 if damage is None else 2)
+
+
+def test_the_security_digest_works_without_a_cache_folder(
+    secure_app: tuple[Any, list[int]],
+) -> None:
+    # A file is where the folder should be, as good as a folder that cannot be written.
+    app, loads = secure_app
+    app.source.cache_dir.write_text("")
+    digest = digests.security_digest(app)
+    assert digest.requires_security(f"{_APP}_O-1_R-1")
+    assert digests.security_digest(app) is digest
+    assert len(loads) == 1
+
+
+def test_a_product_imported_again_has_a_security_digest_of_its_own(
+    secure_app: tuple[Any, list[int]],
+) -> None:
+    app, loads = secure_app
+    assert digests.security_digest(app).requires_security(f"{_APP}_O-1_R-1")
+    app.program.static.com_object_table.com_object[
+        0
+    ].security_required = Requirement.NONE
+    loads.clear()
+    app.source = dataclasses.replace(app.source, archive_hash="b" * 64)
+    assert not digests.security_digest(app).requires_security(f"{_APP}_O-1_R-1")
+    assert len(loads) == 1
 
 
 def test_concurrent_digest_writes_replace_whole_files(

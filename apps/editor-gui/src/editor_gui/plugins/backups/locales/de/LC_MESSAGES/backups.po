@@ -184,14 +184,29 @@ msgstr "Die Sicherung ist beschädigt: {error}"
 msgid "Backup of {created}"
 msgstr "Sicherung vom {created}"
 
-msgid "Restore from Backup"
-msgstr "Aus Sicherung wiederherstellen"
+msgid "Project Not Opened"
+msgstr "Projekt nicht geöffnet"
 
-msgid "The project {name} could not be opened: {error}"
-msgstr "Das Projekt {name} konnte nicht geöffnet werden: {error}"
+msgid "The project {name} could not be opened. The file is damaged or is not a project file."
+msgstr "Das Projekt {name} konnte nicht geöffnet werden. Die Datei ist beschädigt oder keine Projektdatei."
+
+msgid "The project {name} could not be opened. Its local copy is damaged."
+msgstr "Das Projekt {name} konnte nicht geöffnet werden. Die lokale Kopie davon ist beschädigt."
 
 msgid "The project file {name} no longer exists."
 msgstr "Die Projektdatei {name} existiert nicht mehr."
+
+msgid "The project {name} could not be opened. The reason is in the log."
+msgstr "Das Projekt {name} konnte nicht geöffnet werden. Der Grund steht im Log."
+
+msgid "No backup of this file was found in the backup folder."
+msgstr "Im Sicherungsordner wurde keine Sicherung dieser Datei gefunden."
+
+msgid "The project {name} that was open before is now closed."
+msgstr "Das vorher geöffnete Projekt {name} ist jetzt geschlossen."
+
+msgid "The project file {name} was replaced while it was copied. Try again."
+msgstr "Die Projektdatei {name} wurde während des Kopierens ersetzt. Versuchen Sie es erneut."
 
 msgid "Its newest backup is from {created}. Restore the project from it? A file that is there now is kept under another name."
 msgstr "Seine neueste Sicherung ist vom {created}. Das Projekt daraus wiederherstellen? Eine Datei, die jetzt dort liegt, wird unter einem anderen Namen aufbewahrt."

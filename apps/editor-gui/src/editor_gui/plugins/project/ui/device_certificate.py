@@ -44,10 +44,10 @@ class DeviceCertificateDialog:
     def __init__(
         self,
         on_add: Callable[[str], str | None],
-        on_remove: Callable[[bytes], None] | None = None,
+        on_remove: Callable[[bytes], bool] | None = None,
     ) -> None:
         """``on_add`` stores the entered code and returns an error message, or ``None``;
-        ``on_remove`` removes the stored certificate of a serial number."""
+        ``on_remove`` removes the stored certificate and returns whether it succeeded."""
         self._on_add = on_add
         self._on_remove = on_remove
         self._device_label = ""
@@ -172,9 +172,12 @@ class DeviceCertificateDialog:
         imgui.pop_text_wrap_pos()
         clicked = dialog_buttons(S.PROJECT_CERTIFICATES_REMOVE, S.BTN_CANCEL)
         if clicked == 0:
-            if serial is not None and self._on_remove is not None:
-                self._on_remove(serial)
-            if self._state is not None:
+            if (
+                serial is not None
+                and self._on_remove is not None
+                and self._on_remove(serial)
+                and self._state is not None
+            ):
                 self._state = CertificateState(None, self._state.key_in_use)
             self._confirm_remove = False
         elif clicked == 1:

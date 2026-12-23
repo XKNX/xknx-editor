@@ -1,12 +1,14 @@
 """Tests for output reports over the control pipe of KNX USB interfaces."""
 
+import ctypes
 import errno
 import logging
 import os
+import runpy
 import sys
 import time
 from pathlib import Path
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 
 import pytest
 from xknx import XKNX
@@ -276,35 +278,18 @@ class TestOpenControlPipe:
         assert calls == [(7, 0xC040480B, REPORT)]
         assert closed == [7]
 
-    def test_windows(self, monkeypatch: pytest.MonkeyPatch) -> None:
-        """Test HidD_SetOutputReport on a second handle of the HID device."""
-        calls: list[tuple[str, object]] = []
-        monkeypatch.setattr(control_pipe, "_on_windows", lambda: True)
-        monkeypatch.setattr(
-            control_pipe,
-            "_windows_open",
-            lambda path: calls.append(("open", path)) or 42,
+    def test_hidraw_without_fcntl(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        """A missing ioctl implementation is reported as an OS error."""
+        monkeypatch.setitem(sys.modules, "fcntl", None)
+        pipe = control_pipe.open_control_pipe(
+            object(), "hidraw", os.fsencode(os.devnull)
         )
-        monkeypatch.setattr(
-            control_pipe,
-            "_windows_set_output_report",
-            lambda handle, report: calls.append(("set", (handle, report))),
-        )
-        monkeypatch.setattr(
-            control_pipe,
-            "_windows_close",
-            lambda handle: calls.append(("close", handle)),
-        )
-        path = rb"\\?\hid#vid_135e&pid_0025#7&1&0000#{4d1e55b2-f16f-11cf-88cb-001111000030}"
-        pipe = control_pipe.open_control_pipe(Mock(spec=["write"]), "hid", path)
         assert pipe is not None
-        pipe.send(REPORT)
-        pipe.close()
-        assert calls == [
-            ("open", path.decode()),
-            ("set", (42, REPORT)),
-            ("close", 42),
-        ]
+        try:
+            with pytest.raises(OSError, match="hidraw"):
+                pipe.send(REPORT)
+        finally:
+            pipe.close()
 
     def test_hidraw_timeout(self, monkeypatch: pytest.MonkeyPatch) -> None:
         """Test the kernel's timeout of HIDIOCSOUTPUT is a WriteTimeout, other errors not."""
@@ -380,3 +365,74 @@ class TestOpenControlPipe:
             control_pipe._hidraw_ioctl(closed, control_pipe.hidiocsoutput(64), REPORT)
         # nothing to close
         control_pipe._windows_close(0)
+
+
+class TestWindowsControlPipe:
+    """Exercise the Windows control pipe down to the native calls on any host."""
+
+    path = rb"\\?\hid#vid_135e&pid_0025#7&1&0000#{4d1e55b2-f16f-11cf-88cb-001111000030}"
+
+    @pytest.fixture(autouse=True)
+    def windows_api(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        """Load the Windows definitions without changing the imported module."""
+        self.kernel = Mock()
+        self.kernel.CreateFileW.return_value = 42
+        self.hid = Mock()
+        libraries = {"kernel32": self.kernel, "hid": self.hid}
+        monkeypatch.setattr(
+            ctypes, "WinDLL", lambda name, **kw: libraries[name], raising=False
+        )
+        monkeypatch.setattr(ctypes, "get_last_error", lambda: 5, raising=False)
+        monkeypatch.setattr(
+            ctypes, "WinError", lambda code: OSError(code, "failed"), raising=False
+        )
+        with patch.object(sys, "platform", "win32"):
+            self.windows = runpy.run_path(control_pipe.__file__)
+
+    def open_pipe(self) -> control_pipe.ControlPipe:
+        """Open a second handle through the Windows HID backend."""
+        with patch.object(sys, "platform", "win32"):
+            pipe = self.windows["open_control_pipe"](object(), "hid", self.path)
+        assert pipe is not None
+        return pipe
+
+    def test_open_failure(self) -> None:
+        """An invalid handle reports the error from CreateFileW."""
+        self.kernel.CreateFileW.return_value = ctypes.c_void_p(-1).value
+        with pytest.raises(OSError) as raised:
+            self.open_pipe()
+        assert raised.value.errno == 5
+
+    def test_send(self) -> None:
+        """Send the report ID, payload and padding with the exact report length."""
+        self.hid.HidD_SetOutputReport.return_value = 1
+        pipe = self.open_pipe()
+        assert self.kernel.CreateFileW.call_args.args[0] == self.path.decode()
+        pipe.send(REPORT)
+        self.hid.HidD_SetOutputReport.assert_called_once()
+        handle, buffer, length = self.hid.HidD_SetOutputReport.call_args.args
+        assert (handle, buffer.raw, length) == (42, REPORT, len(REPORT))
+
+    def test_send_failure(self) -> None:
+        """An immediate failure preserves the Windows error code."""
+        self.hid.HidD_SetOutputReport.return_value = 0
+        pipe = self.open_pipe()
+        with pytest.raises(OSError) as raised:
+            pipe.send(REPORT)
+        assert raised.value.errno == 5
+
+    def test_timeout(self) -> None:
+        """A delayed failure leaves delivery uncertain."""
+        self.hid.HidD_SetOutputReport.return_value = 0
+        pipe = self.open_pipe()
+        with (
+            patch.object(time, "monotonic", side_effect=[0, 2]),
+            pytest.raises(self.windows["WriteTimeout"]),
+        ):
+            pipe.send(REPORT)
+
+    def test_close(self) -> None:
+        """Release the handle opened for output reports."""
+        pipe = self.open_pipe()
+        pipe.close()
+        self.kernel.CloseHandle.assert_called_once_with(42)

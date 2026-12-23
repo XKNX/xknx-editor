@@ -126,8 +126,8 @@ class BackupsPlugin:
         # ``_target``, as the list can ask about another one meanwhile.
         self._export_dialog: file_dialogs.SaveFileDialog | None = None
         self._exporting: Backup | None = None
-        # A project that could not be opened, why, and its newest backup.
-        self._damaged: tuple[Path, str, Backup] | None = None
+        # A project that could not be opened, what the dialog says, and its newest backup.
+        self._damaged: tuple[Path, str, Backup | None] | None = None
         # A message to show in a dialog (the outcome of a check).
         self._message = ""
         # The backup asked for in the Create Backup dialog: its progress and outcome are shown in
@@ -194,19 +194,33 @@ class BackupsPlugin:
 
     # --- a project file that cannot be opened ----------------------------------
 
-    def offer_restore(self, path: str, error: str) -> None:
-        """Offer the newest backup of the project file ``path`` that could not be opened (or no
-        longer exists, ``error`` empty), once it is found. Any thread."""
-        # The first line, without the statement SQLite was running.
-        reason = error.split("\n")[0].split(" [SQL")[0].strip()
+    def offer_restore(self, path: str, closed: Path | None = None) -> None:
+        """Say in a dialog that the project file ``path`` could not be opened or no longer exists,
+        and offer its newest backup if there is one. ``closed`` is the project that was closed for
+        it. Any thread."""
+        file = Path(path)
+        if not file.suffix:
+            file = file.with_suffix(".xknx")
 
         def look() -> None:
-            found = self._service.backups_of_file(Path(path))
-            if not found:
-                return
+            reason = {
+                "missing": S.MISSING_TEXT,
+                "damaged": S.DAMAGED_TEXT,
+                "damaged copy": S.COPY_DAMAGED_TEXT,
+                "other": S.NOT_OPENED_TEXT,
+            }[self._api.project.why_not_opened(file)]
+            found = self._service.backups_of_file(file)
+            texts = [
+                reason.format(name=file.name),
+                S.DAMAGED_OFFER.format(created=when(found[0].info.created))
+                if found
+                else S.NO_BACKUP_OF_FILE,
+            ]
+            if closed is not None:
+                texts.append(S.PROJECT_CLOSED.format(name=closed.name))
 
             def offer() -> None:
-                self._damaged = (Path(path), reason, found[0])
+                self._damaged = (file, "\n\n".join(texts), found[0] if found else None)
                 self._request = "damaged"
 
             self._on_ui(offer)
@@ -668,25 +682,18 @@ class BackupsPlugin:
     def _render_damaged(self, title: str) -> None:
         if not begin_dialog(title, width=480.0):
             return
-        damaged = self._damaged
-        if damaged is not None:
-            path, error, backup = damaged
-            if error:
-                imgui.text_wrapped(S.DAMAGED_TEXT.format(name=path.name, error=error))
+        if self._damaged is not None:
+            path, text, backup = self._damaged
+            imgui.text_wrapped(text)
+            if backup is None:
+                clicked = dialog_buttons(S.BTN_OK)
             else:
-                imgui.text_wrapped(S.MISSING_TEXT.format(name=path.name))
-            imgui.spacing()
-            imgui.text_wrapped(
-                S.DAMAGED_OFFER.format(created=when(backup.info.created))
-            )
-        clicked = dialog_buttons(S.BTN_RESTORE_OK, S.BTN_CANCEL)
-        if clicked == 0 and damaged is not None:
-            imgui.close_current_popup()
-            self._damaged = None
-            self._restore_damaged(damaged[0], damaged[2])
-        elif clicked is not None:
-            self._damaged = None
-            imgui.close_current_popup()
+                clicked = dialog_buttons(S.BTN_RESTORE_OK, S.BTN_CANCEL)
+            if clicked is not None:
+                imgui.close_current_popup()
+                self._damaged = None
+                if clicked == 0 and backup is not None:
+                    self._restore_damaged(path, backup)
         end_dialog()
 
     def _render_creating(self, title: str) -> None:

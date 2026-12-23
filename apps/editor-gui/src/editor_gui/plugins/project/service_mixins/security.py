@@ -83,10 +83,11 @@ def _limits(device: Device) -> tuple[int, int]:
     number."""
     if device.app is None:
         return 0, 0
-    program = device.app.program
+    # Not from the program: a group address can have devices of many applications.
+    facts = device.app.facts
     return (
-        program.max_security_group_key_table_entries or 0,
-        program.max_security_individual_address_entries or 0,
+        facts.max_security_group_key_table_entries,
+        facts.max_security_individual_address_entries,
     )
 
 
@@ -101,7 +102,7 @@ def _outgrown(
     for node_id, size in after.items():
         old = before.get(node_id, (0, 0))
         grown = [n for n in (0, 1) if size[n] > old[n]]
-        # The limits last: they are in the application program, which may have to be loaded.
+        # The limits last: the first time, they are read from the product's file.
         if not grown or (device := devices.get(node_id)) is None:
             continue
         limits = _limits(device)
@@ -200,9 +201,7 @@ class SecurityMixin(Declared):
     def com_object_requires_security(self, com_object_id: int) -> bool:
         """Whether the application requires KNX Data Secure for a group object (its
         ``SecurityRequired``): it may then only be linked to secured group addresses."""
-        from xknxeditor.prod.parser_v2.application_indexer import (
-            com_object_security_required,
-        )
+        from xknxeditor.proj.core.application_digest import security_digest
 
         entry = self._objects_by_id().get(com_object_id)
         if entry is None:
@@ -210,9 +209,7 @@ class SecurityMixin(Declared):
         device, co = entry
         if device.app is None:
             return False
-        return (
-            com_object_security_required(device.app.tree_builder().idx, co.id) != "None"
-        )
+        return security_digest(device.app).requires_security(co.id)
 
     def _security_tables_overflow(
         self,
@@ -321,14 +318,28 @@ class SecurityMixin(Declared):
         return S.SECURE_TABLES_NO_ROOM.format(device=_table_owner(device))
 
     def _copies_full_reason(
-        self, before: Mapping[int, tuple[int, int]], existing: Collection[int]
+        self,
+        before: Mapping[int, tuple[int, int]],
+        existing: Collection[int],
+        replaced: Device | None = None,
     ) -> str | None:
         """Why the security tables have no room for the copies made since they had the sizes
-        ``before`` and the project the devices ``existing``, or ``None``."""
+        ``before`` and the project the devices ``existing``, or ``None``. A copy that took the
+        place of the device ``replaced`` may have tables as much too large as that one had."""
         with self._io_lock:
             if self._pid is None:
                 return None
             after = self._svc.security_table_sizes(self._pid)
+            if replaced is not None:
+                old = before.get(replaced.node_id, (0, 0))
+                limits = _limits(replaced)
+                # Only what was too large already: the copy's application may allow less.
+                keys, senders = (
+                    size if limit and size > limit else 0
+                    for size, limit in zip(old, limits, strict=True)
+                )
+                copies = after.keys() - set(existing)
+                before = {**before, **dict.fromkeys(copies, (keys, senders))}
             devices = {device.node_id: device for device in self.devices}
             device = _outgrown(devices, before, after)
         if device is None:
@@ -340,8 +351,8 @@ class SecurityMixin(Declared):
 
     def _new_place_refused(self, error: "GroupAddressSecurityError") -> str:
         """Why a group address, or a group, cannot be put where its Security would change, or
-        cannot be secured because of a tunnel: the device and the group address it is refused
-        for, and the reason a link, or an assignment to a tunnel, gives."""
+        cannot be secured or assigned because of a tunnel: the device and the group address it
+        is refused for, and the reason a link, or an assignment to a tunnel, gives."""
         reason = (
             S.GA_SECURE_TUNNEL_REFUSED
             if error.bus_interface
@@ -349,13 +360,19 @@ class SecurityMixin(Declared):
             if error.mode == "On"
             else S.GA_SECURE_REQUIRED
         )
+        return self._refused_for(error.device_id, error.group_address_id, reason)
+
+    def _refused_for(
+        self, device_id: int | None, group_address_id: int | None, reason: str
+    ) -> str:
+        """``reason`` with the device and the group address it is refused for, if known."""
         devices: list[Device | UnloadedDevice] = [
             *self.devices,
             *self.unloaded_devices,
         ]
-        device = next((d for d in devices if d.node_id == error.device_id), None)
+        device = next((d for d in devices if d.node_id == device_id), None)
         ga = next(
-            (ga for ga in self.group_addresses if ga.id == error.group_address_id), None
+            (ga for ga in self.group_addresses if ga.id == group_address_id), None
         )
         if device is None or ga is None:
             return reason
@@ -406,16 +423,16 @@ class SecurityMixin(Declared):
 
     def _interface_would_unsecure(
         self, device: Device, ref_id: str, group_address_ids: Collection[int]
-    ) -> bool:
-        """Whether assigning the group addresses to the device's bus interface would put a group
-        object that requires security on one in the clear, as linking a device commissioned in
+    ) -> str | None:
+        """Why the group addresses cannot be assigned to the device's bus interface: it would put
+        a group object that requires security on one in the clear (which one is told), as linking a device commissioned in
         the clear to them would (see :meth:`_link_would_unsecure`): the interface is not secured.
         Only its own setting counts, not the secure commissioning of its device. One with
         Security ``On`` stays secured; the core service refuses it for such an interface."""
         if self._pid is None or self._svc.bus_interface_secured(
             self._pid, device.node_id, ref_id
         ):
-            return False
+            return None
         wanted = {
             ga.id
             for ga in self.group_addresses
@@ -424,11 +441,14 @@ class SecurityMixin(Declared):
             and (ga.forced_by.mode if ga.forced_by is not None else ga.security_mode)
             not in ("On", "Off")
         }
-        return any(
-            self.com_object_requires_security(link.com_object_id)
-            for link in self.device_links()
-            if link.group_address_id in wanted
-        )
+        for link in self.device_links():
+            if link.group_address_id in wanted and self.com_object_requires_security(
+                link.com_object_id
+            ):
+                return self._refused_for(
+                    device.node_id, link.group_address_id, S.GA_SECURE_REQUIRED
+                )
+        return None
 
     def _tunnel_senders(self) -> dict[int, list[tuple[int, int]]]:
         """The tunnels of the project's KNX IP Secure interfaces by the group addresses assigned
@@ -1005,15 +1025,16 @@ class SecurityMixin(Declared):
         info = self.get_device_info(node_id)
         return serial_from_project(info.serial_number) if info is not None else None
 
-    def remove_device_certificate(self, serial_number: bytes) -> None:
-        """Remove a device certificate from the project (one undo step)."""
+    def remove_device_certificate(self, serial_number: bytes) -> bool:
+        """Remove a certificate in one undo step. Return False if the edit was refused."""
         if self._pid is None:
-            return
+            return False
         if self._refuse_edit(self._certificate_conflict(serial_number)):
-            return
+            return False
         with self._io_lock:
             self._svc.remove_device_certificate(self._pid, serial_number)
         self._bump(structural=False)
+        return True
 
     def security_proxy_coupler(self, device: Device) -> bool:
         """Whether the device is a coupler with the security extensions (its hardware program's
@@ -1113,6 +1134,9 @@ class SecurityMixin(Declared):
         lost = _LOST_BY_RESET.get(erase_code)
         if self._pid is None or lost is None:
             return
+        # First, as it is stored also when another editor has changed the project.
+        if erase_code == FACTORY_RESET and confirmed:
+            self.record_factory_reset(device)
         flags: dict[str, Any] = dict.fromkeys(lost, False)
         self.set_device_commissioning(
             device.node_id,
@@ -1120,8 +1144,6 @@ class SecurityMixin(Declared):
             clear_load_data="application_program_loaded" in lost,
             **flags,
         )
-        if erase_code == FACTORY_RESET and confirmed:
-            self.record_factory_reset(device)
 
     def record_secure_download(self, device: Device, result: object) -> None:
         """Record what a secured download left in the device (its ``DownloadResult``): the Tool

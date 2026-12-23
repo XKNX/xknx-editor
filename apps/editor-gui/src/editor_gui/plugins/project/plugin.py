@@ -3,7 +3,7 @@ import secrets
 import tempfile
 import threading
 import zipfile
-from collections.abc import Callable
+from collections.abc import Callable, Collection
 from dataclasses import replace
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, Concatenate, cast
@@ -11,6 +11,7 @@ from typing import TYPE_CHECKING, Any, Concatenate, cast
 from xknx.telegram.apci import GroupValueRead, GroupValueWrite
 
 from editor_gui import file_dialogs
+from editor_gui.concurrency import raise_on_refusal
 from editor_gui.device import (
     ComObject,
     address_order,
@@ -62,6 +63,7 @@ from editor_gui.plugins.project.project_diff import (
 from editor_gui.plugins.project.service import (
     DeviceConfigClipboard,
     ElementDetails,
+    RemovedLink,
     SecurityTablesFull,
     additional_address_error_text,
     interface_bus_access,
@@ -152,6 +154,9 @@ if TYPE_CHECKING:
     from editor_gui.plugins.project.ui.plugin_params_panel import PluginParamsPanel
     from editor_gui.plugins.project.ui.siemens_dali import SiemensDaliPanel
     from editor_gui.plugins.project.ui.siemens_dali2 import SiemensDali2Panel
+    from editor_gui.plugins.project.ui.tunnel_group_addresses import (
+        SuggestGroupAddresses,
+    )
     from xknxeditor.catalog import ProgramSummary
     from xknxeditor.dali import DaliBusState, EcgAssignment, Scene
     from xknxeditor.download.scope import DownloadScope
@@ -162,6 +167,8 @@ if TYPE_CHECKING:
 
 # BinaryData entry name of the triton LCD display configuration (mirrors the blob reader).
 _TRITON_LCD_BLOB = "TritonLcd-Config"
+# How many removed links the notice after a parameter edit lists.
+_REMOVED_LINKS_SHOWN = 5
 
 # App settings of KNX Secure (whether adding a secure device asks for its certificate).
 _SECURITY_SETTINGS = "security"
@@ -196,7 +203,7 @@ def _one_undo_step[**P](
                     lambda: label(result[0]), structural=structural, atomic=atomic
                 ):
                     result = action(self, *args, **kwargs)
-            except _BulkEditFailed as exc:
+            except (_BulkEditFailed, SecurityTablesFull) as exc:
                 return 0, [str(exc)]
             except MediumError as exc:
                 return 0, [medium_error_text(exc)]
@@ -211,6 +218,8 @@ class ProjectPlugin:
     name = "project"
     # The ids of the copies of the sources the last Extended Copy made.
     extended_copy_ids: tuple[int, ...] = ()
+    # How many new IP addresses a message names.
+    _MAX_NEW_IPS = 10
 
     def __init__(
         self,
@@ -362,7 +371,9 @@ class ProjectPlugin:
             get_parked_address=api.project.parked_address,
             get_selected_device=lambda: api.project.selected_device,
             set_selected_device=self._set_selected_device,
-            on_param_change=self.handle_param_change,
+            on_param_change=functools.partial(
+                self.handle_param_change, tell_removed_links=True
+            ),
             get_selected_node_ids=lambda: api.project.selected_node_ids,
             on_param_change_selected=self._handle_param_change_selected,
             on_param_change_channels=self._handle_param_change_channels,
@@ -448,6 +459,14 @@ class ProjectPlugin:
             get_additional_address_count=api.project.additional_address_count,
             on_additional_address_change=self._change_additional_address,
             on_assign_additional_addresses=self._assign_additional_addresses,
+            get_bus_interfaces=api.project.bus_interfaces,
+            on_change_tunnel_group_addresses=self._change_tunnel_group_addresses,
+            get_coupler_routing=api.project.coupler_routing,
+            suggest_tunnel_group_addresses=lambda interface: (
+                self.suggest_tunnel_group_addresses(interface)
+                if self.suggest_tunnel_group_addresses is not None
+                else None
+            ),
             get_ip_settings=api.project.ip_settings,
             on_ip_settings_change=api.project.set_ip_settings,
             use_serial_number_default=lambda: api.connection.use_serial_number,
@@ -521,6 +540,9 @@ class ProjectPlugin:
         # Drawn below a group address's details with its raw address (e.g. what uses it in Home
         # Assistant); set by the app.
         self.group_address_extras: Callable[[int], None] | None = None
+        # The group addresses the program behind a tunnel uses that are not assigned to it (Home
+        # Assistant); set by the app.
+        self.suggest_tunnel_group_addresses: SuggestGroupAddresses | None = None
         self._element_details = ElementDetailsPanel(
             on_rename=api.project.rename_element,
             on_set_description=api.project.set_element_description,
@@ -659,7 +681,7 @@ class ProjectPlugin:
             get_devices=lambda: api.project.devices,
             get_device_info=api.project.get_device_info,
             is_open=lambda: api.project.is_open,
-            on_extended_copy=self.tools_extended_copy,
+            on_extended_copy=self._on_extended_copy,
             on_shift_addresses=self.tools_shift_addresses,
             on_navigate=self._select_device_by_id,
             on_replace_device=self.tools_replace_device,
@@ -919,6 +941,7 @@ class ProjectPlugin:
     ) -> None:
         lost: list[tuple[str, str]] = []
         created: list[int] = []
+        before = self._node_ids()
         try:
             created = self._api.project.clone_device(
                 node_id,
@@ -930,8 +953,32 @@ class ProjectPlugin:
             )
         except MediumError as error:
             self._medium_error(error)
-        if created and lost:
-            self._report(not_copied_text(lost))
+        if created:
+            self._report_copies(lost, before)
+
+    def _node_ids(self) -> set[int]:
+        return {device.node_id for device in self._api.project.devices}
+
+    def _new_ip_text(self, before: set[int]) -> str:
+        """The fixed IP addresses of the devices added since ``before``, for the user; "" for
+        none."""
+        project = self._api.project
+        items: list[str] = []
+        for node_id, address in project.new_ip_addresses(before).items():
+            device = project.find_device_by_node_id(node_id)
+            items.append(f"{address} ({device_label(device)})" if device else address)
+        if not items:
+            return ""
+        shown = items[: self._MAX_NEW_IPS]
+        if len(items) > len(shown):
+            shown.append("…")
+        return S.COPY_NEW_IP.format(items=", ".join(shown))
+
+    def _report_copies(self, lost: list[tuple[str, str]], before: set[int]) -> None:
+        """Tell what the copies made since ``before`` lack, and their new IP addresses."""
+        texts = filter(None, (not_copied_text(lost), self._new_ip_text(before)))
+        if text := "\n".join(texts):
+            self._report(text)
 
     def _on_delete_device(self, device: "Device | UnloadedDevice") -> None:
         self._delete_device(device.node_id)
@@ -1308,7 +1355,9 @@ class ProjectPlugin:
         api = self._api
         return PluginParamsPanel(
             # The panel shows the reason for a refused value; logged, nobody would see it.
-            functools.partial(self.handle_param_change, raise_on_error=True),
+            functools.partial(
+                self.handle_param_change, raise_on_error=True, tell_removed_links=True
+            ),
             self.add_plugin_collection_item,
             self.remove_plugin_collection_item,
             self._handle_program_dca,
@@ -2265,6 +2314,14 @@ class ProjectPlugin:
         self.extended_copy_ids = tuple(new_ids)
         return len(new_ids), [not_copied_text(lost)] if new_ids and lost else []
 
+    def _on_extended_copy(
+        self, ids: list[int], options: ExtendedCopyOptions, accept_losses: bool
+    ) -> tuple[int, list[str]]:
+        before = self._node_ids()
+        count, notes = self.tools_extended_copy(ids, options, accept_losses)
+        text = self._new_ip_text(before) if count else ""
+        return count, [*notes, text] if text else notes
+
     def tools_extended_copy_preview(
         self, ids: list[int], options: ExtendedCopyOptions
     ) -> tuple[dict[str, Any] | None, list[str]]:
@@ -2321,8 +2378,9 @@ class ProjectPlugin:
         them to the clone, its com-objects matched by number + object size. The serial number and
         the loaded state are the old device's own and go with it. The errors name what the clone
         does not take. Roll back if a matched link cannot be restored: the target is then still in
-        the project, and the error says why. A device cannot replace itself, that would only lose
-        its serial number and loaded state.
+        the project, and the error says why. So it is when the replacement as a whole makes the
+        security tables of a device larger than its application allows. A device cannot replace
+        itself, that would only lose its serial number and loaded state.
         """
         if target_node_id == template_node_id:
             return 0, [S.TOOLS_REPLACE_ITSELF]
@@ -2335,6 +2393,15 @@ class ProjectPlugin:
             target_node_id, activating=project.secure_commissioning_of(template_node_id)
         ):
             return 0, [reason]
+        with project.whole_copy(replaced=target):
+            return self._replace_device(target, template)
+
+    def _replace_device(
+        self, target: "Device", template: "Device"
+    ) -> tuple[int, list[str]]:
+        """:meth:`tools_replace_device` within the caller's undo step."""
+        project = self._api.project
+        target_node_id, template_node_id = target.node_id, template.node_id
         errors: list[str] = []
         # Of the plug-in data of the template.
         not_copied: list[str] = []
@@ -2381,6 +2448,7 @@ class ProjectPlugin:
                 unassigned=segment is None,
                 on_lost=lambda _template, what: not_copied.append(what),
                 link_plugin_groups=False,
+                include_place=False,
             )
         except IndividualAddressInUseError as exc:
             raise _BulkEditFailed(
@@ -2805,7 +2873,10 @@ class ProjectPlugin:
         new_value: str,
         *,
         raise_on_error: bool = False,
+        tell_removed_links: bool = False,
     ) -> None:
+        """Make a parameter edit. ``tell_removed_links``: show a notice with the group address
+        links it removed, for an edit in the editor (an MCP client gets them in its result)."""
         # BLOB-backed rows (Siemens N141 DCA plug-in state) take a dedicated write path:
         # locate the DeviceBinaryData entry, call the vendor writer, replace the compressed
         # payload. The standard set_param only knows ParameterRef ids.
@@ -2853,7 +2924,8 @@ class ProjectPlugin:
                 )
             return
         try:
-            self._api.project.set_param(device, param_id, new_value)
+            with self._api.project.collect_removed_links() as removed:
+                self._api.project.set_param(device, param_id, new_value)
         except ValueError as exc:
             from editor_gui.native_pages import NativeConfirmationRequired
 
@@ -2865,6 +2937,28 @@ class ProjectPlugin:
                 param=param_id,
                 error=str(exc),
             )
+            return
+        if tell_removed_links:
+            self._tell_removed_links(removed)
+
+    def _tell_removed_links(self, removed: list[RemovedLink]) -> None:
+        """Show one notice with the links a parameter edit removed (none: no notice)."""
+        if not removed:
+            return
+        # The notice of a warning stays long enough to read a list; the other one is gone after
+        # two seconds.
+        show = self._api.warn or self._api.notify
+        if show is None:
+            return
+        count = len(removed)
+        lines = [S.PARAMETER_REMOVED_LINKS(count).format(count=count)]
+        lines += [
+            f"{link.group_object}: {link.group_address}"
+            for link in removed[:_REMOVED_LINKS_SHOWN]
+        ]
+        if (more := count - _REMOVED_LINKS_SHOWN) > 0:
+            lines.append(S.PARAMETER_REMOVED_LINKS_MORE.format(count=more))
+        show("\n".join(lines))
 
     def _apply_siemens_blob_edit(
         self, device: "Device", ref_id: str, new_value: str
@@ -3015,7 +3109,9 @@ class ProjectPlugin:
     def _handle_param_change_all(
         self, device: "Device", param_id: str, new_value: str
     ) -> None:
-        n = self._api.project.set_param_on_matching(device, param_id, new_value)
+        with self._api.project.collect_removed_links() as removed:
+            n = self._api.project.set_param_on_matching(device, param_id, new_value)
+        self._tell_removed_links(removed)
         self._api.log.info(
             "multi-fill parameter", plugin="project", param=param_id, devices=n
         )
@@ -3025,7 +3121,10 @@ class ProjectPlugin:
     ) -> None:
         """A parameter edit with "Apply Changes to All Channels" on (one undo step)."""
         try:
-            edit = self._api.project.set_param_in_channels(device, param_id, new_value)
+            with self._api.project.collect_removed_links() as removed:
+                edit = self._api.project.set_param_in_channels(
+                    device, param_id, new_value
+                )
         except ValueError as exc:
             from editor_gui.native_pages import NativeConfirmationRequired
 
@@ -3040,6 +3139,7 @@ class ProjectPlugin:
             return
         if edit is None:
             return
+        self._tell_removed_links(removed)
         self._api.log.info(
             "parameter changed in all channels",
             plugin="project",
@@ -3056,7 +3156,9 @@ class ProjectPlugin:
     def _handle_param_change_selected(
         self, node_ids: list[int], param_id: str, new_value: str
     ) -> None:
-        n = self._api.project.set_param_on_selected(node_ids, param_id, new_value)
+        with self._api.project.collect_removed_links() as removed:
+            n = self._api.project.set_param_on_selected(node_ids, param_id, new_value)
+        self._tell_removed_links(removed)
         self._api.log.info(
             "multi-edit parameter", plugin="project", param=param_id, devices=n
         )
@@ -3118,6 +3220,7 @@ class ProjectPlugin:
     ) -> str | None:
         """Paste the copies the Paste Special dialog asked for; the reason when it cannot."""
         lost: list[tuple[str, str]] = []
+        before = self._node_ids()
         try:
             created = self._api.project.paste(
                 kind,
@@ -3130,8 +3233,8 @@ class ProjectPlugin:
             return paste_error_text(exc)
         except SecurityTablesFull as exc:
             return str(exc)
-        if created and lost:
-            self._report(not_copied_text(lost))
+        if created:
+            self._report_copies(lost, before)
         return None
 
     def _handle_name_change(
@@ -3348,6 +3451,22 @@ class ProjectPlugin:
             return additional_address_error_text(exc)
         return None
 
+    def _change_tunnel_group_addresses(
+        self, node_id: int, ref_id: str, add: Collection[int], remove: Collection[int]
+    ) -> str | None:
+        """Assign group addresses to a tunnel of the device and take others from it, in one undo
+        step; the message to show where it was changed when refused."""
+        token = raise_on_refusal.set(True)
+        try:
+            self._api.project.change_bus_interface_group_addresses(
+                node_id, ref_id, add=add, remove=remove
+            )
+        except ValueError as exc:
+            return str(exc)
+        finally:
+            raise_on_refusal.reset(token)
+        return None
+
     def _assign_additional_addresses(self, device: "Device") -> str | None:
         """Assign the device's missing additional addresses; the message when the line has too
         few free."""
@@ -3497,13 +3616,7 @@ class ProjectPlugin:
 
     def _serial_owner(self, device: "Device", serial: bytes) -> str | None:
         """Another project device that already has ``serial``, as ``address name``."""
-        for other in self._api.project.devices:
-            if (
-                other.node_id != device.node_id
-                and self.operations.project_serial(other.node_id) == serial
-            ):
-                return f"{other.individual_address or '-'} {other.name}".strip()
-        return None
+        return self.operations.serial_owner(device.node_id, serial)
 
     def _request_device_info(self, node_id: int, group_communication: bool) -> None:
         """Queue a device info readout; its result shows in the Operations panel."""

@@ -202,6 +202,65 @@ def test_missing_file_loads_empty(tmp_path: Path) -> None:
     assert persistence.load(tmp_path / "nope.xml") == []
 
 
+@pytest.mark.parametrize("content", [b"", b"<CommunicationLog><Tel", b"<Other />"])
+@pytest.mark.parametrize("restored", [True, False])
+def test_a_damaged_file_is_kept(tmp_path: Path, content: bytes, restored: bool) -> None:
+    """Whether the project was opened with it, or the persistence was turned on with telegrams
+    recorded already, which are written without loading it."""
+    path = tmp_path / "group.xml"
+    path.write_bytes(content)
+    log = _log(2)
+    kept: list[Path] = []
+    saver = LogSaver(log, damaged=lambda path, _error: kept.append(path))
+    if restored:
+        saver.restore(path, 0)
+        assert len(log) == 0
+        log.append(_telegrams(1)[0])
+    assert saver.save(path, 0)
+    assert len(persistence.load(path)) == len(log)
+    assert [file.read_bytes() for file in kept] == [content]
+    assert set(tmp_path.iterdir()) == {path, *kept}
+
+
+def test_a_second_damaged_file_does_not_replace_the_first(tmp_path: Path) -> None:
+    path = tmp_path / "group.xml"
+    kept: list[Path] = []
+    for content in (b"one", b"two", b"three"):
+        path.write_bytes(content)
+        LogSaver(
+            TelegramLog(0), damaged=lambda path, _error: kept.append(path)
+        ).restore(path, 0)
+    assert [file.read_bytes() for file in kept] == [b"one", b"two", b"three"]
+
+
+def test_a_damaged_file_that_cannot_be_renamed_is_not_replaced(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    path = tmp_path / "group.xml"
+    path.write_bytes(b"damaged")
+    log = TelegramLog(0)
+    failed: list[Path] = []
+    kept: list[Path] = []
+    saver = LogSaver(
+        log,
+        lambda path, _error: failed.append(path),
+        lambda path, _error: kept.append(path),
+    )
+
+    def locked(_path: Path, _target: Path) -> Path:
+        raise PermissionError("in use")
+
+    with monkeypatch.context() as patch:
+        patch.setattr(Path, "rename", locked)
+        saver.restore(path, 0)
+        log.append(_telegrams(1)[0])
+        assert not saver.save(path, 0)
+        assert failed == [path] and path.read_bytes() == b"damaged"
+    assert saver.save(path, 0)
+    assert [file.read_bytes() for file in kept] == [b"damaged"]
+    assert len(persistence.load(path)) == 1
+
+
 def test_group_file_is_per_project(tmp_path: Path, monkeypatch) -> None:
     monkeypatch.setattr(persistence, "config_dir", lambda: tmp_path)
     one = persistence.group_file("11111111-aaaa", "Haus A")
@@ -227,6 +286,7 @@ def _fake_plugin(tmp_path, monkeypatch, *, guid: str, name: str):
     plugin._last_autosave = 0.0
     channel = SimpleNamespace(log=TelegramLog(0))
     plugin._saver = LogSaver(channel.log)
+    plugin._kept_files = []
     plugin._service = SimpleNamespace(channels={MonitorKind.GROUP: channel})
     plugin._api = SimpleNamespace(
         project=SimpleNamespace(

@@ -275,7 +275,7 @@ def test_the_local_versions_follow_the_product_list(
         [_product(1, version=0x10), _product(1, version=0x21)], monkeypatch
     )
     versions = catalog.panel._local_versions_by_order()
-    assert versions == {"a001": {0x10, 0x21}}
+    assert versions == {("M-1", "a001"): {0x10, 0x21}}
     assert catalog.panel._local_versions_by_order() is versions
     catalog.products = [_product(2)]
-    assert catalog.panel._local_versions_by_order() == {"a002": {0x10}}
+    assert catalog.panel._local_versions_by_order() == {("M-0", "a002"): {0x10}}

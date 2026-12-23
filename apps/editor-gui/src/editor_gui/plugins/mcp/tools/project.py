@@ -15,13 +15,14 @@ List tools return a ``{items, count}`` envelope; single-entity mutations return 
 
 from __future__ import annotations
 
-from collections.abc import Callable
+from collections.abc import Callable, Collection
 from dataclasses import asdict, dataclass
 from functools import partial
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, Literal, overload
 
 from fastmcp.exceptions import ToolError
+from sqlalchemy.exc import SQLAlchemyError
 
 from editor_gui.device import (
     collect_ui_parameters as _collect_ui_parameters,
@@ -33,6 +34,7 @@ from editor_gui.device import (
 )
 from editor_gui.device_plugins import parameters_in_plugin
 from editor_gui.import_note_texts import notes_data
+from editor_gui.instances import others, with_project
 from editor_gui.parameter_search import parameter_matches
 from editor_gui.plugins.mcp.context import (
     McpContext,
@@ -51,6 +53,7 @@ from editor_gui.plugins.project.space_text import default_name, space_error_text
 from editor_gui.plugins.project.space_usages import SPACE_USAGES
 from editor_gui.plugins.project.strings import S as PROJECT_S
 from editor_gui.settings import config_dir, export_schema
+from editor_gui.strings import S as APP_S
 from editor_gui.time_format import time_pattern, time_text, unit_text
 from xknxeditor.proj.core.ga_export import CSV_SEPARATORS, GaCsvExport
 from xknxeditor.proj.core.medium import (
@@ -247,21 +250,10 @@ def _group_range_node(nodes: list[Any], wanted: int | str) -> Any:
     return None
 
 
-def change_bus_interface(
-    project: ProjectService,
-    device: Device,
-    interface: str,
-    action: str,
-    *,
-    group_address_ids: list[int] | None = None,
-    group_addresses: list[str] | None = None,
-    group_range_ids: list[int] | None = None,
-    group_ranges: list[str] | None = None,
-) -> dict[str, Any]:
-    """Add group addresses to a bus interface of the device or remove them; shared by
-    project_change_bus_interface_group_addresses and the batch op."""
-    if action not in ("add", "remove"):
-        raise ToolError(f"action must be 'add' or 'remove', not {action!r}")
+def require_bus_interface(
+    project: ProjectService, device: Device, interface: str
+) -> BusInterfaceInfo:
+    """The bus interface of the device with the ref_id or the individual address ``interface``."""
     found = [
         i
         for i in project.bus_interfaces(device.node_id)
@@ -274,6 +266,49 @@ def change_bus_interface(
             f"device {device.node_id} has no bus interface {interface!r}; call "
             "project_get_bus_interfaces for its ref_ids and addresses"
         )
+    return found[0]
+
+
+def coupler_routing_dicts(
+    project: ProjectService,
+    device: Device,
+    interface: BusInterfaceInfo,
+    *,
+    add: Collection[int] = (),
+    remove: Collection[int] = (),
+) -> list[dict[str, Any]]:
+    """How many group addresses each coupler lets through before and after the change of a bus
+    interface, which is not made."""
+    routing = project.coupler_routing(
+        device.node_id, interface.ref_id, frozenset(add), frozenset(remove)
+    )
+    return [
+        {
+            "node_id": c.node_id,
+            "address": c.address,
+            "name": c.name,
+            "before": c.before,
+            "after": c.after,
+        }
+        for c in routing or ()
+    ]
+
+
+def _bus_interface_change(
+    project: ProjectService,
+    device: Device,
+    interface: str,
+    action: str,
+    *,
+    group_address_ids: list[int] | None = None,
+    group_addresses: list[str] | None = None,
+    group_range_ids: list[int] | None = None,
+    group_ranges: list[str] | None = None,
+) -> tuple[BusInterfaceInfo, list[int]]:
+    """The bus interface and the ids of the group addresses that a change of it names."""
+    if action not in ("add", "remove"):
+        raise ToolError(f"action must be 'add' or 'remove', not {action!r}")
+    found = require_bus_interface(project, device, interface)
     ids = [
         *(require_group_address_id(project, i, None) for i in group_address_ids or ()),
         *(require_group_address_id(project, None, a) for a in group_addresses or ()),
@@ -295,7 +330,21 @@ def change_bus_interface(
         raise ToolError(
             "pass group_address_ids, group_addresses, group_range_ids or group_ranges"
         )
-    ref_id = found[0].ref_id
+    return found, ids
+
+
+def change_bus_interface(
+    project: ProjectService,
+    device: Device,
+    interface: str,
+    action: str,
+    **named: Any,
+) -> dict[str, Any]:
+    """Add group addresses to a bus interface of the device or remove them; shared by
+    project_change_bus_interface_group_addresses and the batch op. ``named``: the group
+    addresses, as for :func:`_bus_interface_change`."""
+    found, ids = _bus_interface_change(project, device, interface, action, **named)
+    ref_id = found.ref_id
     marked = project.change_bus_interface_group_addresses(
         device.node_id, ref_id, **{action: ids}
     )
@@ -1733,10 +1782,13 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         password: str | None = None,
         on_conflict: Choice | None = None,
     ) -> dict[str, Any]:
-        """Open an existing .xknx project at path on the editor host, closing the current project.
+        """Open an existing .xknx project at path on the editor host, closing the current project
+        (it stays open when there is neither a file at path nor a local copy of it).
         Returns {open, path, read_only, notices}: ``read_only`` tells why every change will fail
         when the project file is write-protected, else null; ``notices`` as in project_close.
-        Switching projects is outside project_undo history.
+        Switching projects is outside project_undo history. The call fails for a file too damaged
+        to open. The current project may be closed by then, see project_status. Damage in parts
+        that opening does not read is not noticed.
 
         ``password`` is required for a password-protected project.
 
@@ -1749,19 +1801,59 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         local copy changed but is damaged, and the file on the drive is intact, that file is
         opened. ``notices`` then names the file the damaged copy is kept as. Tell the user: the
         project may lack their last changes. "network" also opens the file on the drive when only
-        the local copy changed, for a copy that cannot be opened though no damage was found."""
+        the local copy changed, for a copy that cannot be opened though no damage was found.
+
+        ``notices`` also tells when another editor on this computer has the project open. Tell
+        the user, and close it in one of the two before changing it: once one editor has changed
+        the project, every change in the other fails until the project is opened there again."""
+
+        from xknxeditor.proj import InvalidProjectPassword, ProjectPasswordRequired
 
         def _open() -> None:
+            generation = project.generation
             try:
                 project.open(Path(path), password, on_conflict=on_conflict)
+            except (ProjectPasswordRequired, InvalidProjectPassword):
+                raise
             except LocalCopyConflict as exc:
                 raise ToolError(
                     f"LocalCopyConflict: {exc}. Nothing was changed. Call project_open again "
                     'with on_conflict="local" or "network" to choose the version to open; the '
                     "other one is kept as a separate file."
                 ) from exc
+            except (ValueError, SQLAlchemyError, OSError) as exc:
+                ctx.log.error(
+                    "could not open project", path=path, error=str(exc), shown=True
+                )
+                # The same generation: it failed before the open project was closed.
+                switched = project.generation != generation
+                if switched:
+                    # Damage further inside the file is found only after it was opened. A damaged
+                    # local copy must not replace the file on the drive.
+                    project.close(write_back=False)
+                # As the project service completes it.
+                file = Path(path)
+                if not file.suffix:
+                    file = file.with_suffix(".xknx")
+                if isinstance(exc, OSError):
+                    reason = f"{exc}."
+                else:
+                    reason = {
+                        "missing": "The file does not exist.",
+                        "damaged": "The file is damaged or is not a project file.",
+                        "damaged copy": "The editor's local copy of it is damaged.",
+                        "other": "The reason is in the editor's log.",
+                    }[project.why_not_opened(file)]
+                closed = " No project is open now." if switched else ""
+                raise ToolError(
+                    f"{file} could not be opened. {reason}{closed}"
+                ) from exc
 
+        # Not on the UI thread: it asks the other editors.
+        running = others()
         notices = _switch(_open)
+        if project.path is not None and with_project(str(project.path), running):
+            notices.append(APP_S.PROJECT_ELSEWHERE_TEXT.format(name=project.path.name))
         return {
             "open": True,
             "path": str(project.path) if project.path else None,
@@ -3833,7 +3925,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         without ``segment_id``, placed on its Current Line (see project_get_current_line);
         otherwise, and when the space has no Current Line, it goes on the first TP line.
         A product without an application program (e.g. a power supply) is added as a device with
-        a name and an address only.
+        a name and an address only. A coupler is refused when a KNX Secure table of another
+        device would outgrow what its application allows, because it sends as Security Proxy (the
+        error names the full device).
         Undoable with project_undo; commissioning hardware requires separate connection tools.
 
         Returns {node_id, name, individual_address, description}, or only {node_id} if the created
@@ -4107,6 +4201,54 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 group_ranges=group_ranges,
             )
         )
+
+    @tool("read")
+    def project_preview_bus_interface_group_addresses(
+        interface: str,
+        action: Literal["add", "remove"],
+        node_id: int | None = None,
+        device_address: str | None = None,
+        group_address_ids: list[int] | None = None,
+        group_addresses: list[str] | None = None,
+        group_range_ids: list[int] | None = None,
+        group_ranges: list[str] | None = None,
+    ) -> dict[str, Any]:
+        """How many group addresses each coupler would let through after
+        project_change_bus_interface_group_addresses with the same parameters. Identify the
+        device by ``node_id`` OR ``device_address`` (its own individual address like "1.0.30");
+        pass exactly one. Changes nothing, and does not check whether the change would be
+        refused. Returns {node_id, group_address_ids, couplers}: group_address_ids are those the
+        change would really add or remove; couplers has every coupler with a filter table (one
+        whose product data is missing is left out), each
+        {node_id, address, name, before, after}, the numbers of entries of its filter table (see
+        coupler_filter_table) now and after the change."""
+        require_project(ctx)
+
+        def _read() -> dict[str, Any]:
+            device = _require_device(node_id, device_address)
+            found, ids = _bus_interface_change(
+                project,
+                device,
+                interface,
+                action,
+                group_address_ids=group_address_ids,
+                group_addresses=group_addresses,
+                group_range_ids=group_range_ids,
+                group_ranges=group_ranges,
+            )
+            assigned = {g.id for g in found.group_addresses}
+            changed = [
+                i for i in dict.fromkeys(ids) if (i in assigned) == (action == "remove")
+            ]
+            return {
+                "node_id": device.node_id,
+                "group_address_ids": changed,
+                "couplers": coupler_routing_dicts(
+                    project, device, found, **{action: changed}
+                ),
+            }
+
+        return ctx.run_locked(_read)
 
     @tool("write")
     def project_set_serial_number(
@@ -5360,7 +5502,11 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 {
                     "date": t.date,
                     "user_name": t.user_name,
-                    "comment": None if t.encrypted else t.comment_plain or t.comment,
+                    "comment": None
+                    if t.encrypted
+                    else (
+                        t.comment_plain if t.comment_plain is not None else t.comment
+                    ),
                     "decrypted": t.comment_plain is not None,
                     "encrypted": t.encrypted,
                 }

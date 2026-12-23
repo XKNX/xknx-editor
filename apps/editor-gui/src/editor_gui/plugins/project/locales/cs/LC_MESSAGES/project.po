@@ -289,6 +289,9 @@ msgstr "Nalezená zařízení DALI a jejich přiřazení"
 msgid "Not copied: {items}"
 msgstr "Nezkopírováno: {items}"
 
+msgid "New fixed IP: {items}. Only checked within the project, not in the network."
+msgstr "Nová pevná IP: {items}. Ověřeno jen v projektu, ne v síti."
+
 msgid "Group object flags"
 msgstr "Příznaky skupinových objektů"
 
@@ -1572,6 +1575,12 @@ msgstr "Zařízení v programovacím režimu má sériové číslo {found}, proj
 msgid "Do you want to take over its serial number? The download then starts again with it and asks for its device certificate if the project does not have it."
 msgstr "Chcete převzít jeho sériové číslo? Programování pak začne znovu s ním a vyžádá si certifikát zařízení, pokud ho projekt nemá."
 
+msgid "The device at the address {address} has the serial number {found}, the project has {stored} for this device."
+msgstr "Zařízení na adrese {address} má sériové číslo {found}, projekt má pro toto zařízení {stored}."
+
+msgid "Do you want to take over its serial number and load this device? The download then starts again and overwrites it. With No, nothing is written."
+msgstr "Chcete převzít jeho sériové číslo a naprogramovat toto zařízení? Programování pak začne znovu a zařízení přepíše. Při volbě Ne se nic nezapíše."
+
 msgid "Serial number {serial} taken over: the download starts again with it."
 msgstr "Sériové číslo {serial} převzato: programování začíná znovu s ním."
 
@@ -1996,6 +2005,63 @@ msgstr "Přiřadit přídavné adresy"
 
 msgid "Change additional addresses"
 msgstr "Změnit přídavné adresy"
+
+msgid "Assigned Group Addresses"
+msgstr "Přiřazené skupinové adresy"
+
+msgid "The group addresses used by programs connected through this device, such as Home Assistant. The couplers let them through."
+msgstr "Skupinové adresy, které používají programy připojené přes toto zařízení, například Home Assistant. Spojky je propouštějí."
+
+msgid "Without an individual address the tunnel is not in use, and its group addresses do not count for the filter tables."
+msgstr "Bez individuální adresy se tunel nepoužívá a jeho skupinové adresy se nezapočítávají do filtrovacích tabulek."
+
+msgid "No group addresses assigned"
+msgstr "Nejsou přiřazeny žádné skupinové adresy"
+
+msgid "Assign Group Addresses…"
+msgstr "Přiřadit skupinové adresy…"
+
+msgid "Assign Group Addresses"
+msgstr "Přiřadit skupinové adresy"
+
+msgid "A main or middle group assigns the group addresses it has now, not the ones created in it later."
+msgstr "Hlavní nebo střední skupina přiřadí skupinové adresy, které má nyní, ne ty, které v ní budou vytvořeny později."
+
+msgid "Suggest from Home Assistant…"
+msgstr "Navrhnout z Home Assistantu…"
+
+msgid "Suggest Group Addresses from Home Assistant"
+msgstr "Navrhnout skupinové adresy z Home Assistantu"
+
+msgid "Home Assistant uses these group addresses, and they are not assigned to this tunnel yet. Assign them to the tunnel Home Assistant is connected through."
+msgstr "Home Assistant používá tyto skupinové adresy a zatím nejsou přiřazeny tomuto tunelu. Přiřaďte je tunelu, přes který je Home Assistant připojen."
+
+msgid "Every group address of the project that Home Assistant uses is assigned to this tunnel."
+msgstr "Všechny skupinové adresy projektu, které Home Assistant používá, jsou přiřazeny tomuto tunelu."
+
+msgid "Home Assistant also uses {count} group address the project does not have. The Home Assistant menu can add it."
+msgid_plural "Home Assistant also uses {count} group addresses the project does not have. The Home Assistant menu can add them."
+msgstr[0] "Home Assistant používá také {count} skupinovou adresu, kterou projekt nemá. Lze ji přidat v nabídce Home Assistant."
+msgstr[1] "Home Assistant používá také {count} skupinové adresy, které projekt nemá. Lze je přidat v nabídce Home Assistant."
+msgstr[2] "Home Assistant používá také {count} skupinových adres, které projekt nemá. Lze je přidat v nabídce Home Assistant."
+
+msgid "Group Addresses the Couplers Let Through"
+msgstr "Skupinové adresy, které spojky propouštějí"
+
+msgid "No coupler with a filter table was found. Couplers without product data are not counted."
+msgstr "Nebyla nalezena žádná spojka s filtrovací tabulkou. Spojky bez produktových dat se nezapočítávají."
+
+msgid "Coupler"
+msgstr "Spojka"
+
+msgid "Before"
+msgstr "Předtím"
+
+msgid "After"
+msgstr "Potom"
+
+msgid "Internal"
+msgstr "Interní"
 
 msgid "Add device {name}"
 msgstr "Přidat zařízení {name}"
@@ -3487,6 +3553,12 @@ msgstr "Nastavit Plugin"
 
 msgid "The change removed these group address links:"
 msgstr "Změna odstranila tato propojení skupinových adres:"
+
+msgid "The change removed {count} group address link. Undo brings it back."
+msgid_plural "The change removed {count} group address links. Undo brings them back."
+msgstr[0] "Změna odstranila {count} propojení skupinové adresy. Funkce Zpět ho obnoví."
+msgstr[1] "Změna odstranila {count} propojení skupinových adres. Funkce Zpět je obnoví."
+msgstr[2] "Změna odstranila {count} propojení skupinových adres. Funkce Zpět je obnoví."
 
 msgid "Import Plugin Configuration…"
 msgstr "Importovat konfiguraci Plugin…"
@@ -5742,6 +5814,9 @@ msgstr "Změna nebyla uložena: soubor projektu {path} používá jiný program.
 msgid "The change was not saved: the project file {path} could not be written. Check the disk and try again, or save the project somewhere else with {save_as}."
 msgstr "Změna nebyla uložena: do souboru projektu {path} nelze zapisovat. Zkontrolujte disk a zkuste to znovu, nebo uložte projekt na jiné místo pomocí {save_as}."
 
+msgid "The change was not saved: another editor has changed the project {path} since it was opened here. Open the project again to go on with its current state."
+msgstr "Změna nebyla uložena: jiný editor změnil projekt {path} od doby, kdy zde byl otevřen. Otevřete projekt znovu a pokračujte s jeho aktuálním stavem."
+
 msgid "The project file {path} is write-protected, so changes cannot be saved. To edit the project, save it somewhere else with {save_as}."
 msgstr "Soubor projektu {path} je chráněn proti zápisu, změny proto nelze uložit. Chcete-li projekt upravovat, uložte jej na jiné místo pomocí {save_as}."
 
@@ -5762,6 +5837,9 @@ msgstr "Zařízení reset odmítlo: tento typ resetu nepodporuje."
 
 msgid "Not confirmed"
 msgstr "Nepotvrzeno"
+
+msgid "{path} (the editor's local copy of it)"
+msgstr "{path} (místní kopie editoru)"
 
 msgid "The other version of the project is kept as {path}."
 msgstr "Druhá verze projektu je uložena jako {path}."

@@ -31,6 +31,7 @@ from editor_gui.concurrency import (
     io_guarded,
     raise_on_refusal,
     revision_cached,
+    revision_cached_by_args,
 )
 from editor_gui.device import (
     FLAG_LABELS,
@@ -72,8 +73,10 @@ from editor_gui.plugins.project.history import HistoryEntry
 from editor_gui.plugins.project.local_copy import (
     Choice,
     LocalCopy,
+    OpenProblem,
     WriteBack,
     copy_atomic,
+    is_damaged,
 )
 from editor_gui.plugins.project.medium_text import (
     medium_error_text,
@@ -99,6 +102,7 @@ from editor_gui.plugins.project.service_mixins.app_change import (
 from editor_gui.plugins.project.service_mixins.carel import CarelMixin
 from editor_gui.plugins.project.service_mixins.carry_over import (
     CarryOverMixin,
+    CopiedData,
     ObjectSettings,
     matching_object,
 )
@@ -117,12 +121,18 @@ from editor_gui.plugins.project.service_mixins.group_links import (
     CouplerFilterTable as CouplerFilterTable,
 )
 from editor_gui.plugins.project.service_mixins.group_links import (
+    CouplerRouting as CouplerRouting,
+)
+from editor_gui.plugins.project.service_mixins.group_links import (
     FilterTableEntry as FilterTableEntry,
 )
 from editor_gui.plugins.project.service_mixins.group_links import (
     GroupAddressInfo as GroupAddressInfo,
 )
 from editor_gui.plugins.project.service_mixins.group_links import GroupLinksMixin
+from editor_gui.plugins.project.service_mixins.group_links import (
+    SuggestedGroupAddresses as SuggestedGroupAddresses,
+)
 from editor_gui.plugins.project.service_mixins.mdt import MdtMixin
 from editor_gui.plugins.project.service_mixins.navigation import (
     NavigationMixin,
@@ -419,6 +429,14 @@ def _without_objects_of(
 
 
 @dataclass(frozen=True)
+class RemovedLink:
+    """A group address link a parameter change removed with its group object, as shown."""
+
+    group_object: str  # as the history names it, e.g. "1.1.5 #1 Step"
+    group_address: str  # e.g. "0/0/1 Light"
+
+
+@dataclass(frozen=True)
 class ChannelEdit[PrimaryResult]:
     """What "Apply Changes to All Channels" did, besides the edit of the parameter itself."""
 
@@ -590,13 +608,13 @@ def _rejection_text(exc: ValueError) -> str:
     return S.VALIDATION_FAILED if message == VALIDATION_FAILED else message
 
 
-def _with_save_as(text: str, path: Path) -> str:
+def _with_save_as(text: str, path: Path | str) -> str:
     """``text`` with the project file ``path`` and the menu command that saves the project
     somewhere else."""
     return text.format(path=path, save_as=f'"{APP_S.MENU_FILE} > {APP_S.MENU_SAVE_AS}"')
 
 
-def _write_error_text(problem: WriteProblem, path: Path) -> str:
+def _write_error_text(problem: WriteProblem, path: Path | str) -> str:
     """Why a change was not written to the project file ``path``, and what helps."""
     text = {
         WriteProblem.MOVED: S.WRITE_ERROR_MOVED,
@@ -604,6 +622,7 @@ def _write_error_text(problem: WriteProblem, path: Path) -> str:
         WriteProblem.FULL: S.WRITE_ERROR_FULL,
         WriteProblem.IN_USE: S.WRITE_ERROR_IN_USE,
         WriteProblem.FAILED: S.WRITE_ERROR_FAILED,
+        WriteProblem.CHANGED: S.WRITE_ERROR_CHANGED,
     }[problem]
     return _with_save_as(text, path)
 
@@ -1232,7 +1251,9 @@ class ProjectService(
         self._svc.range_names = lambda: RangeNames(
             S.GA_AUTO_MAIN_GROUP, S.GA_AUTO_MIDDLE_GROUP, S.GA_AUTO_GROUP_RANGE
         )
-        self._svc.write_error_text = _write_error_text
+        self._svc.write_error_text = lambda problem, path: _write_error_text(
+            problem, self._named_file(path)
+        )
         self._pid: str | None = None
         self._model_snapshot = False
         # The open project's CodePage, read on the UI thread whenever it can change (open, edit,
@@ -1260,6 +1281,8 @@ class ProjectService(
         self._listeners: dict[str, list[Callable[..., Any]]] = {}
         # Messages about the local copy of a project on a network drive: (level, text).
         self._notices: list[tuple[str, str]] = []
+        # Where the running edit collects the links it removes (see collect_removed_links).
+        self._removed_links_seen: list[RemovedLink] | None = None
         # What became of the local copy of the project closed last; None without one.
         self.last_write_back: WriteBack | None = None
         self._app_cache: dict[str, Application] = {}
@@ -1851,13 +1874,28 @@ class ProjectService(
             for own in (self._path, self._working_path)
         )
 
+    def copy_to(self, dest: Path) -> None:
+        """Write the open project as it is now to the new file ``dest``, also when its own file is
+        not in its place any more (raises ``sqlite3.Error`` when that fails). Called where the
+        project may be read."""
+        if self._pid is None:
+            raise ValueError("no project is open")
+        with self._io_lock:
+            self._svc.copy_to(self._pid, dest)
+
     @property
     def read_only_notice(self) -> str | None:
         """What to tell the user when the open project's file is write-protected (every change
         would fail), else ``None``. Checked when the project is opened."""
         if not self._read_only or self._working_path is None:
             return None
-        return _with_save_as(S.PROJECT_READ_ONLY, self._working_path)
+        return _with_save_as(S.PROJECT_READ_ONLY, self._named_file(self._working_path))
+
+    def _named_file(self, working: Path) -> Path | str:
+        """The open project's file ``working`` as a message names it: a local copy by the project
+        file it belongs to, as the user does not know its own name."""
+        home = self.mirror_home
+        return working if home is None else S.LOCAL_COPY_OF.format(path=home)
 
     @property
     def working_path(self) -> Path | None:
@@ -1892,6 +1930,17 @@ class ProjectService(
         it (a mirrored project whose home was not yet written back, e.g. after a crash)."""
         home = path if path.suffix else path.with_suffix(".xknx")
         return home.is_file() or self._mirror_path(home).exists()
+
+    def why_not_opened(self, path: Path) -> OpenProblem:
+        """Why opening ``path`` failed, looked up afterwards. For a project on a network drive it
+        is the local copy that was opened, so SQLite never reads the file on the drive here."""
+        home = path if path.suffix else path.with_suffix(".xknx")
+        opened = self._working_for(home)
+        if opened != home and opened.is_file():
+            return "damaged copy" if is_damaged(opened) else "other"
+        if not home.is_file():
+            return "missing"
+        return "damaged" if opened == home and is_damaged(home) else "other"
 
     # Filesystem types that cannot host a reliable live SQLite db (locking is unreliable → hangs or
     # corruption), even when a quick write probe happens to succeed.
@@ -2130,8 +2179,8 @@ class ProjectService(
     def _teardown_current(self, *, write_back: bool = True) -> None:
         """End the active project: close the engine, then (if mirroring) write the local working
         file back to the network home (see :meth:`_write_back`; not when it is replaced right
-        after, ``write_back`` False). The single place project teardown happens, so every switch
-        (open/new/import) and app exit writes the mirror back.
+        after or could not be opened, ``write_back`` False). The single place project teardown
+        happens, so every switch (open/new/import) and app exit writes the mirror back.
 
         Listeners hear ``closing`` while the project is still open and ``closed`` (with the
         working file, complete and no longer written to) once it is closed."""
@@ -2326,7 +2375,8 @@ class ProjectService(
         placed: bool = False,
     ) -> None:
         """Open the project at ``path``; a password-protected one needs its ``password`` (raises
-        ``ProjectPasswordRequired``/``InvalidProjectPassword``, with the open project kept).
+        ``ProjectPasswordRequired``/``InvalidProjectPassword``, with the open project kept). It is
+        kept too when the file is missing (``FileNotFoundError``).
 
         For a project on a network drive, the newer one of the file there and its local copy is
         opened. When both changed, ``on_conflict`` names the one to open, and the other is kept as
@@ -2350,6 +2400,7 @@ class ProjectService(
             # different files can carry the same project-id (P-XXXX); the core keys engines by id,
             # so opening-before-closing could collide and then close the just-opened project. The
             # trade-off — a corrupt target leaves nothing open — is acceptable for this fallback.
+            # A missing one is found before that.
             path = self._as_opened(path)
             working = self._working_for(path)
             copy = self._local_copy(path, working) if working != path else None
@@ -2357,10 +2408,11 @@ class ProjectService(
             try:
                 replaces = incoming is not None and incoming.replaces
                 opened = incoming.file if incoming is not None and replaces else working
-                if opened.is_file():
-                    # Check the password before closing the current project, so a wrong one keeps
-                    # it.
-                    check_project_password(opened, password)
+                # Check the file and the password before closing the current project, so a mistyped
+                # path or a wrong password keeps it.
+                if not opened.is_file():
+                    raise FileNotFoundError(f"{path} is missing")
+                check_project_password(opened, password)
                 if copy is not None and incoming is not None and not replaces:
                     self._notice_kept(copy.settle(incoming))
                 self._teardown_current(
@@ -2378,8 +2430,12 @@ class ProjectService(
             finally:
                 if incoming is not None:
                     incoming.file.unlink(missing_ok=True)
+            named = str(path)
+            if incoming is not None and not replaces:
+                # The file on the drive may be intact.
+                named += " (the editor's local copy of it)"
             with gc_paused():
-                new_pid = self._svc.open(working, password)
+                new_pid = self._svc.open(working, password, copy_of=named)
                 self._pid = new_pid
                 self._generation += 1
                 self._download_generation = self._generation
@@ -2395,10 +2451,6 @@ class ProjectService(
                         home=str(path),
                         working=str(working),
                     )
-                if copy is not None and copy.home_missing and not placed:
-                    self._notices.append(
-                        ("warning", S.LOCAL_COPY_ONLY.format(home=path))
-                    )
                 self._import_product_data()
                 self._repair_bus_interfaces()
                 self._sync_product_data()
@@ -2409,6 +2461,11 @@ class ProjectService(
                     devices=len(self.devices),
                     group_range_roots=len(self.get_group_range_tree()),
                 )
+                # Only now, as damage further inside the file is found up to here.
+                if copy is not None and copy.home_missing and not placed:
+                    self._notices.append(
+                        ("warning", S.LOCAL_COPY_ONLY.format(home=path))
+                    )
 
     def open_model_snapshot(
         self, path: Path, password: str | None, calculated_devices: frozenset[int]
@@ -2696,11 +2753,13 @@ class ProjectService(
             )
         return written
 
-    def close(self) -> None:
+    def close(self, *, write_back: bool = True) -> None:
+        """Close the open project. ``write_back`` False: its local copy is not written to the
+        network drive, as after a failed open, where the copy may be damaged."""
         if self._pid is not None:
             with self._io_lock:
                 # Teardown writes the local working file back to a network home (if mirroring).
-                self._teardown_current()
+                self._teardown_current(write_back=write_back)
                 self._history_baseline = frozenset()
                 self._log.info("project closed")
 
@@ -4007,6 +4066,7 @@ class ProjectService(
         no_address: bool = False,
         unassigned: bool = False,
         check_medium: bool = True,
+        copied: CopiedData | None = None,
     ) -> int | None:
         """Add a device. A device that supports KNX Data Secure is commissioned securely by
         default when the project has a password (``secure_commissioning`` ``None``); ``True``
@@ -4020,8 +4080,11 @@ class ProjectService(
         ``address`` it gets the next free one of the line (a coupler x.y.0 when that is free, see
         :meth:`_starts_at_zero`), none with ``no_address``;
         ``unassigned`` adds it on no line. Raises ``MediumError`` when the device's hardware
-        does not support the medium of the segment (not with ``check_medium`` off). ``app`` is ``None`` for a product without an
-        application program (e.g. a power supply): the device has its name and address only."""
+        does not support the medium of the segment (not with ``check_medium`` off).
+        ``copied`` is what a copy has from its source. ``app`` is ``None`` for a product without an
+        application program (e.g. a power supply): the device has its name and address only.
+        Refused (``None``) when the device is a coupler that would make the security tables of
+        another one larger than its application allows."""
         if self._pid is None:
             return None
         if app is None or not app.facts.is_secure_enabled:
@@ -4029,6 +4092,7 @@ class ProjectService(
         elif secure_commissioning is None:
             secure_commissioning = self.project_password is not None
         product = product or DeviceProduct()
+        copied = copied or CopiedData()
         if unassigned:
             segment_id, address, no_address = None, None, True
         else:
@@ -4083,14 +4147,20 @@ class ProjectService(
                 manufacturer_name=product.manufacturer_name,
                 secure_commissioning=secure_commissioning,
                 additional_addresses=additional,
+                additional_texts=copied.additional_texts,
+                channel_instances=copied.channel_instances,
                 space_id=space_id,
             )
 
         additional = (
             app.facts.additional_addresses_count or 0
-            if app is not None and with_additional_addresses and address is not None
+            if app is not None and with_additional_addresses
             else 0
         )
+        has_texts = any(any(texts.values()) for texts in copied.additional_texts)
+        # On no line they have no addresses yet: only the texts of a copy are kept.
+        if address is None and not (segment_id is None and has_texts):
+            additional = 0
 
         def add_with_addresses() -> int | None:
             try:
@@ -4105,10 +4175,22 @@ class ProjectService(
                 )
                 return add(0)
 
+        def add_with_room() -> int | None:
+            # Its additional addresses are in no table: they have no group address yet.
+            if self._can_feed_segment(
+                hardware2program_ref_id, address
+            ) and self._place_full(functools.partial(add, 0)):
+                return None
+            return add_with_addresses()
+
         # A new coupler can be the Security Proxy of the devices already on its line.
-        device_id = self._checked_steps(add_with_addresses, None)
+        device_id = self._checked_steps(add_with_room, None)
         if device_id is None:
             return None
+        if copied.ip_config:
+            self._svc.set_fields(
+                pid, [["device", device_id, {"ip_config": copied.ip_config}]]
+            )
         if secure_commissioning and app is not None:
             self._ensure_ip_secrets(device_id, app, hardware2program_ref_id)
         if hardware2program_ref_id is not None and app is not None:
@@ -4120,8 +4202,10 @@ class ProjectService(
         """A user edit of one parameter; raises ``ValueError`` when it is rejected."""
         if self._pid is None or self._edit_blocked(device.node_id):
             return
-        self._submit_input(device, param_id, value)
-        self._retry_rejected_inputs(device.node_id)
+        # One undo takes back the edit together with the inputs accepted because of it.
+        with self.one_undo_step(structural=False):
+            self._submit_input(device, param_id, value)
+            self._retry_rejected_inputs(device.node_id)
 
     def _submit_input(self, device: Device, param_id: str, value: str) -> None:
         """Make a user edit of one parameter, or keep its input for the red field when it is
@@ -4514,6 +4598,7 @@ class ProjectService(
         if target is not None:
             device.last_lost_links = self._removed_links(device, target)
         step()
+        self._report_removed_links(device)
         self._forget_replaced_inputs(device, changes)
         # Rebuild the device so that subsequent reads of ``parameter_instance_refs`` and
         # ``module_instances`` reflect the just-committed state. Without this, panels that
@@ -4548,6 +4633,40 @@ class ProjectService(
                     }
                 )
         return lost
+
+    @contextlib.contextmanager
+    def collect_removed_links(self) -> Generator[list[RemovedLink]]:
+        """Collect the group address links that the parameter changes made inside remove, of all
+        devices together. After an exception the list says nothing about the project: an atomic
+        edit has taken its changes back."""
+        outer, collected = self._removed_links_seen, list[RemovedLink]()
+        self._removed_links_seen = collected
+        try:
+            yield collected
+        finally:
+            self._removed_links_seen = outer
+
+    def _report_removed_links(self, device: Device) -> None:
+        """Log the links the change just stored removed, and add them to those collected."""
+        if not device.last_lost_links:
+            return
+        objects = {co.id: co for co in device.com_objects}
+        removed: list[RemovedLink] = []
+        for link in device.last_lost_links:
+            group = self.get_group_address(link["group_address_id"])
+            removed.append(
+                RemovedLink(
+                    _object_history_target(device, objects[link["com_object_ref_id"]]),
+                    f"{group.address} {group.name}".strip() if group else "?",
+                )
+            )
+        self._log.info(
+            "parameter change removed links",
+            device=device.node_id,
+            links=[f"{link.group_object}: {link.group_address}" for link in removed],
+        )
+        if self._removed_links_seen is not None:
+            self._removed_links_seen.extend(removed)
 
     def _log_param_tree(self, device: Device, param_id: str) -> None:
         """Debug: dump the (pruned) parameter tree the device now renders — total parameter count and
@@ -4768,6 +4887,7 @@ class ProjectService(
         unassigned: bool = False,
         on_lost: OnLost | None = None,
         link_plugin_groups: bool = True,
+        include_place: bool = True,
     ) -> list[int]:
         """Create ``count`` copies of a device, as one undo step.
 
@@ -4778,13 +4898,16 @@ class ProjectService(
         settings of the group
         objects (flags, priority, datapoint type, texts) when ``include_objects`` (default; the
         flags and datapoint types of a Carel gateway come with its parameters), and
-        group-address links when ``include_links``. They go to
+        group-address links when ``include_links``. They have its IP settings, channel names and
+        texts of the additional addresses (see :meth:`copied_data`, ``on_lost`` is told what is
+        missing), except without ``include_place``: a replacement has those of the device it
+        replaces. They go to
         the segment ``segment_id`` (see :meth:`_segment_or_main`), else where
         :meth:`_segment_for_copy` says, with the device number ``address``, else the next free
         one; with ``unassigned`` on no line. ``require_additional_addresses``: see :meth:`add_device`. Raises ``MediumError``
         when the device may not go there, ``IndividualAddressInUseError`` for a taken
         ``address``. Refused, with nothing changed, when the security tables of a device have
-        no room for the links. Returns the new device node ids."""
+        no room for the copies. Returns the new device node ids."""
         if self._pid is None:
             return []
         row = next((r for r in self._svc.devices(self._pid) if r.id == node_id), None)
@@ -4822,6 +4945,12 @@ class ProjectService(
 
         def copy(suffix: str) -> int | None:
             assert self._pid is not None
+            # Read for each copy: the one before has taken an IP address.
+            copied = (
+                self.copied_data(row, include_active=include_params)
+                if include_place
+                else CopiedData()
+            )
             new_id = self.add_device(
                 row.product_ref_id,
                 row.hardware2program_ref_id,
@@ -4845,10 +4974,13 @@ class ProjectService(
                     manufacturer_name=row.manufacturer_name,
                 ),
                 secure_commissioning=secure,
+                copied=copied,
             )
             new_row = self._device_row(new_id) if new_id is not None else None
             if new_id is None or new_row is None:
                 return None
+            if on_lost is not None:
+                self.tell_not_copied(row, new_row, copied, on_lost)
             self.copy_plugin_data(new_id, plugin_data, on_lost)
             fields = [device_row(new_row, device_texts(row), device_attributes(row))]
             if include_objects:
@@ -4877,9 +5009,8 @@ class ProjectService(
         def copies() -> list[int]:
             # All or nothing when a device being programmed can end it in the middle.
             atomic = self.programming_conflict(None) is not None
-            # Without links it takes no place in a security table.
-            checked = self.whole_copy() if source_links else contextlib.nullcontext()
-            with checked, self.one_undo_step(atomic=atomic):
+            # Without links too: a coupler can send as Security Proxy.
+            with self.whole_copy(), self.one_undo_step(atomic=atomic):
                 made = [
                     copy(" (copy)" if count <= 1 else f" (copy {i + 1})")
                     for i in range(max(1, count))
@@ -7155,6 +7286,13 @@ class ProjectService(
     def cursor(self) -> int:
         return self._svc.cursor(self._pid) if self._pid is not None else 0
 
+    def require_unchanged(self) -> None:
+        """Raise a ``ProjectWriteError`` when another editor has changed the project since it was
+        opened here. Asked before a device is written: it would get what is out of date, and the
+        project could not record it."""
+        if self._pid is not None:
+            self._svc.require_unchanged(self._pid)
+
     @contextlib.contextmanager
     def rollback_on_error(
         self, *, enabled: bool = True, group: bool = False
@@ -7185,11 +7323,13 @@ class ProjectService(
             raise
 
     @contextlib.contextmanager
-    def whole_copy(self) -> Generator[None]:
+    def whole_copy(self, replaced: Device | None = None) -> Generator[None]:
         """For copies made in many edits: either all of them or none. The security tables are
         not checked for each edit inside but once all are made, when it is clear which group
         addresses are secured. When a device has no room there, ``SecurityTablesFull`` names it.
-        On an exception the edits made inside are undone and the history is left as it was."""
+        ``replaced``: the copy takes the place of this device, whose tables may have been too
+        large already. On an exception the edits made inside are undone and the history is left
+        as it was."""
         if self._pid is None or self._tables_checked_later:
             yield
             return
@@ -7206,7 +7346,9 @@ class ProjectService(
             finally:
                 self._tables_checked_later = False
             # A device that is not commissioned securely has no copies that are.
-            if before and (reason := self._copies_full_reason(before, existing)):
+            if before and (
+                reason := self._copies_full_reason(before, existing, replaced)
+            ):
                 raise SecurityTablesFull(reason)
 
     @contextlib.contextmanager
@@ -7352,8 +7494,11 @@ class ProjectService(
         )
         return created
 
+    @io_guarded(list)
+    @revision_cached_by_args
     def extended_copy_sources(self, kind: SourceKind) -> list[tuple[int, str]]:
-        """What Extended Copy can copy as ``kind`` (see :func:`.extended_copy.copy_sources`)."""
+        """What Extended Copy can copy as ``kind`` (see :func:`.extended_copy.copy_sources`).
+        The Tools window reads it several times in every frame."""
         if self._pid is None:
             return []
         return copy_sources(self._installation(), kind, self.group_address_style)
@@ -7363,32 +7508,38 @@ class ProjectService(
     ) -> list[tuple[int, str]]:
         """Where Extended Copy can put copies of the elements ``ids`` of ``kind`` (see
         :func:`.extended_copy.copy_targets`)."""
+        return self._copy_targets(kind, self.extended_copy_level(kind, ids))
+
+    @io_guarded(list)
+    @revision_cached_by_args
+    def _copy_targets(
+        self, kind: SourceKind, level: str | None
+    ) -> list[tuple[int, str]]:
         if self._pid is None:
             return []
-        return copy_targets(
-            self._installation(),
-            kind,
-            self.group_address_style,
-            self.extended_copy_level(kind, ids),
-        )
+        return copy_targets(self._installation(), kind, self.group_address_style, level)
 
     def extended_copy_level(self, kind: SourceKind, ids: list[int]) -> str | None:
         """For group ranges, the level copies are made at: "main" when ``ids`` hold a main
         group (middle groups then go along in copies of their main groups), else "middle" or
         (free style) "free"; None for none."""
-        if self._pid is None or kind is not SourceKind.GROUP_RANGES:
+        if kind is not SourceKind.GROUP_RANGES or not ids:
             return None
-        from xknxeditor.proj.models import GroupRange
-
-        levels = {
-            range_level(group, self.group_address_style)
-            for group in (self._svc.row(self._pid, GroupRange, i) for i in ids)
-            if group is not None
-        }
+        by_id = self._copy_range_levels()
+        levels = {by_id.get(i) for i in ids}
         for level in ("main", "free", "middle"):
             if level in levels:
                 return level
         return None
+
+    @io_guarded(dict)
+    @revision_cached
+    def _copy_range_levels(self) -> dict[int, str]:
+        """The level of every group range (see :func:`.extended_copy.range_level`) by its id."""
+        if self._pid is None:
+            return {}
+        style = self.group_address_style
+        return {r.id: range_level(r, style) for r in self._installation().group_ranges}
 
     def move_pasted(
         self, kind: PasteKind, ids: list[int], target: PasteTarget
@@ -7514,8 +7665,8 @@ class ProjectService(
         plugin_data: Callable[[int], PluginData],
         on_lost: OnLost | None,
     ) -> int | None:
-        """A device like ``source`` (its product, application, parameter values and plug-in
-        data) in the segment (None: on no line) with the device number (None: none), in the building part
+        """A device like ``source`` (its product, application, parameter values, plug-in data
+        and :meth:`copied_data`) in the segment (None: on no line) with the device number (None: none), in the building part
         ``space_id``."""
         if self._pid is None:
             return None
@@ -7525,6 +7676,7 @@ class ProjectService(
         if app is None:
             self._log.warning("cannot copy: application not resolved", device=source.id)
             return None
+        copied = self.copied_data(source, include_active=True)
         new_id = self.add_device(
             source.product_ref_id,
             source.hardware2program_ref_id,
@@ -7546,7 +7698,11 @@ class ProjectService(
             ),
             secure_commissioning=self._svc.secure_commissioning(self._pid, source.id),
             space_id=space_id,
+            copied=copied,
         )
+        copy = self._device_row(new_id) if new_id is not None else None
+        if copy is not None and on_lost is not None:
+            self.tell_not_copied(source, copy, copied, on_lost)
         if new_id is not None:
             self.copy_plugin_data(new_id, plugin_data(source.id), on_lost)
         return new_id

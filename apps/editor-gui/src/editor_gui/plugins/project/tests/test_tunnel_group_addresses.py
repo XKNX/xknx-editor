@@ -22,6 +22,7 @@ from editor_gui.plugins.project.tests.test_filter_table_unloaded_devices import 
     _as_coupler,
     _device,
     _downloaded,
+    _lose_product,
     _shown,
     _two_lines,
     _TwoLines,
@@ -158,6 +159,91 @@ def test_a_coupler_whose_table_stays_needs_no_download(site: _Site) -> None:
     assert site.change(add=[site.ga("1/0/1")]) is None
 
 
+def _routing(
+    site: _Site,
+    ref: str = _FIRST,
+    add: tuple[str, ...] = (),
+    remove: tuple[str, ...] = (),
+) -> list[tuple[int, str, int, int]]:
+    routing = site.project.coupler_routing(
+        site.lines.inside,
+        ref,
+        frozenset(map(site.ga, add)),
+        frozenset(map(site.ga, remove)),
+    )
+    assert routing is not None
+    return [(c.node_id, c.address, c.before, c.after) for c in routing]
+
+
+def test_what_passes_the_coupler_after_a_change_is_told_before_it(site: _Site) -> None:
+    project, coupler = site.project, site.lines.coupler
+    revision, cursor = project.revision, project.cursor
+    # 1/0/2 is only linked on the interface's own line, 1/0/1 passes already.
+    every = ("1/0/1", "1/0/2", "1/0/3")
+    assert _routing(site) == [(coupler, "1.1.0", 1, 1)]
+    assert _routing(site, add=every) == [(coupler, "1.1.0", 1, 2)]
+    assert (project.revision, project.cursor) == (revision, cursor)
+    assert site.table() == ["1/0/1"]
+
+    # As it is once it is made.
+    site.change(add=[site.ga(a) for a in every])
+    assert len(site.table()) == 2
+    assert _routing(site) == [(coupler, "1.1.0", 2, 2)]
+    # 1/0/1 is still linked to a group object of the interface.
+    assert _routing(site, remove=("1/0/1",)) == [(coupler, "1.1.0", 2, 2)]
+    assert _routing(site, remove=("1/0/3",)) == [(coupler, "1.1.0", 2, 1)]
+    project.undo()
+    assert _routing(site) == [(coupler, "1.1.0", 1, 1)]
+
+
+def test_an_address_of_another_tunnel_still_passes(site: _Site) -> None:
+    ga = site.ga("1/0/3")
+    site.change(add=[ga])
+    site.change(_USB, add=[ga])
+    assert _routing(site, remove=("1/0/3",)) == [(site.lines.coupler, "1.1.0", 2, 2)]
+
+
+def test_a_tunnel_not_in_use_changes_no_coupler(site: _Site) -> None:
+    assert _routing(site, _SECOND, add=("1/0/3",)) == [
+        (site.lines.coupler, "1.1.0", 1, 1)
+    ]
+
+
+def test_the_couplers_of_what_the_project_lacks(site: _Site) -> None:
+    project = site.project
+    assert project.coupler_routing(999, _FIRST) == []
+    with pytest.raises(ValueError, match="BI-9"):
+        project.coupler_routing(site.lines.inside, "BI-9")
+    # Without a coupler there is no filter table.
+    assert project.set_device_individual_address(site.lines.coupler, "1.1.0", "1.1.9")
+    assert _routing(site, add=("1/0/3",)) == []
+
+
+@pytest.mark.parametrize(
+    ("missing", "expected"), [("outside", [("1.1.0", 1, 2)]), ("coupler", [])]
+)
+def test_the_couplers_without_all_product_data(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    missing: str,
+    expected: list[tuple[str, int, int]],
+) -> None:
+    """The links of a device without product data count, but nobody can tell that it is a
+    coupler."""
+    with_tunnels(monkeypatch)
+    lines = _two_lines(tmp_path)
+    _lose_product(lines.path, getattr(lines, missing))
+    catalog = CatalogService(tmp_path / "c.xknxcatalog")
+    _as_coupler(catalog)
+    project = _open(catalog, lines.path)
+    outside = frozenset(project.group_address_ids("1/0/3"))
+    routing = project.coupler_routing(lines.inside, _USB, outside)
+    assert routing is not None
+    assert [(c.address, c.before, c.after) for c in routing] == expected
+    project.close()
+    catalog._service.close()
+
+
 def test_the_interfaces_of_a_device(site: _Site) -> None:
     site.change(add=[site.ga("1/0/3"), site.ga("1/0/1")])
     assert [
@@ -201,7 +287,9 @@ def test_an_object_that_requires_security_stays_secured(
     _secure_tunnel(site, False)
     with pytest.raises(ValueError) as error:
         site.change(add=[site.ga("1/0/3")])
-    assert str(error.value) == S.GA_SECURE_REQUIRED
+    # It names the interface and the address, which may be one of a whole group.
+    assert str(error.value).startswith("1.1.5 ")
+    assert str(error.value).endswith(f", 1/0/3: {S.GA_SECURE_REQUIRED}")
     assert site.table() == ["1/0/1"]
     # One that nothing is linked to is free.
     free = site.project.create_group_address("1/0/9", "Free")
@@ -229,7 +317,7 @@ def test_a_secured_address_needs_a_secured_tunnel(site: _Site) -> None:
     cursor = project.cursor
     with pytest.raises(ValueError) as error:
         site.change(add=[site.ga("1/0/3"), ga])
-    assert str(error.value) == S.GA_SECURE_TUNNEL_REFUSED
+    assert str(error.value).endswith(f", 1/0/9: {S.GA_SECURE_TUNNEL_REFUSED}")
     assert project.cursor == cursor
     assert site.table() == ["1/0/1"]
 

@@ -633,6 +633,8 @@ async def download_device(
     ip_system_broadcast: bool = False,
     serial_number_known: bool = False,
     confirm_serial_number: Callable[[bytes, bytes], Awaitable[bool]] | None = None,
+    project_serial_number: bytes | None = None,
+    confirm_other_device: Callable[[bytes, bytes], Awaitable[bool]] | None = None,
     *,
     native_required: bool = False,
 ) -> DownloadResult:
@@ -673,7 +675,8 @@ async def download_device(
     multicast address, also with the backbone key), by system broadcast with
     ``ip_system_broadcast``. A device in programming mode gets the address before the one with
     ``serial_number``, unless ``serial_number_known``; ``confirm_serial_number`` is asked when the
-    secured device in programming mode has another serial number.
+    secured device in programming mode has another serial number, ``confirm_other_device`` when
+    the device that answers at the address has another one than ``project_serial_number``.
     """
     from editor_gui.plugin_providers import prepared_for
     from editor_gui.plugins.connection.usb import ensure_rf_domain_address
@@ -707,6 +710,8 @@ async def download_device(
         commission_ip_system_broadcast=ip_system_broadcast,
         commission_serial_number_known=serial_number_known,
         confirm_serial_number=confirm_serial_number,
+        project_serial_number=project_serial_number,
+        confirm_other_device=confirm_other_device,
         progress=progress,
         security=security,
         tool_key=tool_key,

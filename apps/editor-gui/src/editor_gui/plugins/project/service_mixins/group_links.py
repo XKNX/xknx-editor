@@ -1,6 +1,7 @@
 import functools
 from collections.abc import (
     Collection,
+    Mapping,
 )
 from dataclasses import dataclass, replace
 from typing import TYPE_CHECKING, NamedTuple
@@ -29,7 +30,6 @@ from editor_gui.plugins.project.service_mixins.security_rules import (
     _bus_interfaces,
 )
 from editor_gui.plugins.project.service_mixins.topology import _Area, _Line, _line_of
-from editor_gui.plugins.project.strings import S
 from xknxeditor.proj.core.addressing import (
     format_ga,
     parse_ga,
@@ -49,10 +49,12 @@ __all__ = [
     "Assignment",
     "BusInterfaceInfo",
     "CouplerFilterTable",
+    "CouplerRouting",
     "CouplerWithoutFilterTable",
     "FilterTableEntry",
     "GroupAddressInfo",
     "GroupLinksMixin",
+    "SuggestedGroupAddresses",
     "_effective_flags",
     "_parse_group_address",
     "_three_level_address",
@@ -175,6 +177,27 @@ class BusInterfaceInfo:
     address: str | None
     name: str  # of the additional address
     group_addresses: list[GroupAddressInfo]
+
+
+@dataclass(frozen=True)
+class CouplerRouting:
+    """How many group addresses a coupler routes, now and after a change that is not made yet."""
+
+    node_id: int
+    address: str
+    name: str
+    before: int
+    after: int
+
+
+@dataclass(frozen=True)
+class SuggestedGroupAddresses:
+    """The group addresses a program connected through a tunnel uses that are not assigned to the
+    tunnel yet: by id, with the names of what uses each there. ``not_in_project`` counts those
+    it uses that the project does not have."""
+
+    users: Mapping[int, tuple[str, ...]]
+    not_in_project: int = 0
 
 
 @dataclass
@@ -712,13 +735,23 @@ class GroupLinksMixin(Declared):
 
     # One guard for all reads: an import must not start between them and leave links out.
     @io_guarded(dict)
-    def _all_device_group_addresses(self) -> dict[int, set[int]]:
+    def _all_device_group_addresses(
+        self, changed: tuple[int, dict[str, list[int]]] | None = None
+    ) -> dict[int, set[int]]:
         """Map every device's raw individual address to the raw group addresses it links (send or
         receive): those of its group objects and those assigned to its bus interfaces (a
         visualisation reached over a tunnelling connection, for example). The coupler filter-table
         computation uses this to decide which addresses cross a coupler (linked both behind it and
         in front of it). A device whose product data is missing counts too: the project has its
-        links, and a table without them blocks telegrams the coupler has to route."""
+        links, and a table without them blocks telegrams the coupler has to route.
+        ``changed``: a device (by node id) with the group addresses its bus interfaces would
+        have, in place of those it has."""
+
+        def assigned(dev: Device | UnloadedDevice) -> set[int]:
+            if changed is not None and changed[0] == dev.node_id:
+                return self._bus_interface_group_addresses(dev, changed[1])
+            return self._bus_interface_group_addresses(dev)
+
         raw_addresses = {ga.id: ga.raw for ga in self.group_addresses}
         devices, without_product_data = self.devices, self.unloaded_devices
         unloaded = {dev.node_id: set[int]() for dev in without_product_data}
@@ -736,7 +769,7 @@ class GroupLinksMixin(Declared):
             ia = _parse_individual_address(dev.individual_address)
             if ia is None:
                 continue
-            gas = self._bus_interface_group_addresses(dev)
+            gas = assigned(dev)
             for co in dev.com_objects:
                 if co.db_id is not None:
                     gas |= linked.get(co.db_id, set())
@@ -744,13 +777,16 @@ class GroupLinksMixin(Declared):
         for dev in without_product_data:
             ia = _parse_individual_address(dev.individual_address)
             if ia is not None:
-                gas = unloaded[dev.node_id] | self._bus_interface_group_addresses(dev)
+                gas = unloaded[dev.node_id] | assigned(dev)
                 result[ia] = result.get(ia, set()) | gas
         return result
 
+    @io_guarded(list)
+    @revision_cached_by_args
     def bus_interfaces(self, node_id: int) -> list[BusInterfaceInfo]:
         """The bus interfaces the device's application has, in its order, each with the group
-        addresses assigned to it; empty for a device without its product data."""
+        addresses assigned to it; empty for a device without its product data. The Device panel
+        reads this every frame."""
         device = self.find_device_by_node_id(node_id)
         if self._pid is None or device is None:
             return []
@@ -809,8 +845,7 @@ class GroupLinksMixin(Declared):
             return None
         if ref_id not in {ref for ref, _access, _index in _bus_interfaces(device)}:
             raise ValueError(f"The device has no bus interface {ref_id!r}")
-        if self._interface_would_unsecure(device, ref_id, add):
-            self._refuse_edit(S.GA_SECURE_REQUIRED)
+        if self._refuse_edit(self._interface_would_unsecure(device, ref_id, add)):
             return None
         with self._io_lock:
             step = functools.partial(
@@ -826,25 +861,102 @@ class GroupLinksMixin(Declared):
             outdated = self.couplers_needing_download()
             try:
                 marked = step()
-            except GroupAddressSecurityError:
-                self._refuse_edit(S.GA_SECURE_TUNNEL_REFUSED)
+            except GroupAddressSecurityError as exc:
+                self._refuse_edit(self._new_place_refused(exc))
                 return None
             if marked is None:
                 return None
             self._bump(structural=False)
             return marked | (self.couplers_needing_download() - outdated)
 
+    # Guarded as a whole, as the links are read several times. None while the project is busy.
+    @io_guarded(lambda: None)
+    @revision_cached_by_args
+    def coupler_routing(
+        self,
+        node_id: int,
+        ref_id: str,
+        add: frozenset[int] = frozenset(),
+        remove: frozenset[int] = frozenset(),
+    ) -> list[CouplerRouting] | None:
+        """How many group addresses each coupler routes (the entries of its
+        :meth:`coupler_filter_table`), now and once ``add`` is assigned to the bus interface
+        ``ref_id`` of the device and ``remove`` taken from it (see
+        :meth:`change_bus_interface_group_addresses`), in the order of their addresses. A
+        coupler without its product data is left out, as nobody can tell that it is one. The
+        project is not changed, and whether the change would be refused is not checked.
+        ``ValueError`` for a bus interface the device does not have."""
+        device = self.find_device_by_node_id(node_id)
+        if self._pid is None or device is None:
+            return []
+        if ref_id not in {ref for ref, _access, _index in _bus_interfaces(device)}:
+            raise ValueError(f"The device has no bus interface {ref_id!r}")
+        before = self._routed_counts()
+        after = before
+        if before and (add or remove):
+            ids = self._svc.bus_interface_group_address_ids(self._pid, node_id)
+            ids[ref_id] = [*(set(ids.get(ref_id, ())) - remove | add)]
+            raw = {ga.id: ga.raw for ga in self.group_addresses}
+            assigned = {
+                ref: [raw[ga_id] for ga_id in ga_ids if ga_id in raw]
+                for ref, ga_ids in ids.items()
+            }
+            after = self._count_routed(
+                self._all_device_group_addresses((node_id, assigned))
+            )
+        couplers = [d for d in self.devices if d.node_id in before]
+        couplers.sort(
+            key=lambda d: _parse_individual_address(d.individual_address) or 0
+        )
+        return [
+            CouplerRouting(
+                d.node_id,
+                d.individual_address,
+                d.name,
+                before[d.node_id],
+                after[d.node_id],
+            )
+            for d in couplers
+        ]
+
+    @revision_cached
+    def _routed_counts(self) -> dict[int, int]:
+        """By coupler: how many group addresses it routes now."""
+        if not self._coupler_node_ids():
+            return {}
+        return self._count_routed(self._all_device_group_addresses())
+
+    def _count_routed(self, links: dict[int, set[int]]) -> dict[int, int]:
+        """By coupler: how many group addresses it routes with these group addresses of the
+        devices (see :meth:`_all_device_group_addresses`)."""
+        counts: dict[int, int] = {}
+        for node_id in self._coupler_node_ids():
+            device = self.find_device_by_node_id(node_id)
+            address = device and _parse_individual_address(device.individual_address)
+            if device is None or address is None:
+                continue
+            routed = self._routed_group_addresses_for(device, address, links)
+            if routed is not None:
+                counts[node_id] = len(routed)
+        return counts
+
     def _bus_interface_group_addresses(
-        self, device: Device | UnloadedDevice
+        self,
+        device: Device | UnloadedDevice,
+        assigned: dict[str, list[int]] | None = None,
     ) -> set[int]:
         """The raw group addresses assigned to the device's bus interfaces in use: those on the
         device's own address (address index 0) always, those on an additional address only while
         that address is set. Which address an interface is on is only in the product data; without
         it all count, as an address too many in a filter table does less harm than a blocked
-        one."""
+        one. ``assigned``: those of each interface (by its ``@RefId``), in place of the
+        project's."""
         if self._pid is None:
             return set()
-        assigned = self._svc.bus_interface_group_addresses(self._pid, device.node_id)
+        if assigned is None:
+            assigned = self._svc.bus_interface_group_addresses(
+                self._pid, device.node_id
+            )
         if not assigned:
             return set()
         if isinstance(device, UnloadedDevice):

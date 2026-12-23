@@ -1,12 +1,17 @@
 from __future__ import annotations
 
+from collections.abc import Iterator
+
 import pytest
+from imgui_bundle import imgui
 
 from editor_gui.local_time import format_date
 from editor_gui.regional import RegionalFormat
 from editor_gui.widgets.value_pickers import (
     parse_color,
     parse_date,
+    render_color_param,
+    render_date_param,
     shade,
 )
 
@@ -81,3 +86,69 @@ def test_parse_date(
     text: str, regional: RegionalFormat, year_shown: bool, date: str | None
 ) -> None:
     assert parse_date(text, year_shown, "2020-01-01", regional) == date
+
+
+@pytest.fixture
+def field() -> Iterator[None]:
+    ctx = imgui.create_context()
+    try:
+        io = imgui.get_io()
+        io.display_size = imgui.ImVec2(800, 600)
+        io.backend_flags |= imgui.BackendFlags_.renderer_has_textures
+        imgui.new_frame()
+        imgui.begin("Parameters")
+        yield
+        imgui.end()
+        imgui.end_frame()
+    finally:
+        imgui.destroy_context(ctx)
+
+
+@pytest.mark.usefixtures("field")
+@pytest.mark.parametrize("color", ["#000000", "#FFFFFF", "#00B050"])
+def test_pick_swatch(monkeypatch: pytest.MonkeyPatch, color: str) -> None:
+    monkeypatch.setattr(imgui, "arrow_button", lambda *_: True)
+    monkeypatch.setattr(
+        imgui, "color_button", lambda label, *_: label.split("##")[0] == color
+    )
+    changes: list[str] = []
+    render_color_param("color", "#123456", changes.append, False)
+    assert changes == [color]
+
+
+def test_enter_displayed_month_abbreviation() -> None:
+    regional = RegionalFormat(short_date="d MMM yyyy")
+    shown = format_date("2026-12-24", True, regional)
+    assert parse_date(shown, True, "2026-01-01", regional) == "2026-12-24"
+
+
+@pytest.mark.usefixtures("field")
+@pytest.mark.parametrize(
+    ("date", "direction", "expected"),
+    [
+        ("0001-01-01", imgui.Dir.left, "0001-01-15"),
+        ("9999-12-01", imgui.Dir.right, "9999-12-15"),
+    ],
+)
+def test_calendar_stays_in_range(
+    monkeypatch: pytest.MonkeyPatch, date: str, direction: imgui.Dir, expected: str
+) -> None:
+    monkeypatch.setattr(imgui, "button", lambda *_: True)
+    monkeypatch.setattr(imgui, "arrow_button", lambda _, arrow: arrow == direction)
+    monkeypatch.setattr(
+        imgui, "selectable", lambda label, *_: (label.startswith("15"), False)
+    )
+    changes: list[str] = []
+    render_date_param("date", date, True, changes.append, False)
+    assert changes == [expected]
+
+
+@pytest.mark.usefixtures("field")
+def test_pick_last_supported_date(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(imgui, "button", lambda *_: True)
+    monkeypatch.setattr(
+        imgui, "selectable", lambda label, *_: (label.startswith("31"), False)
+    )
+    changes: list[str] = []
+    render_date_param("date", "9999-12-01", True, changes.append, False)
+    assert changes == ["9999-12-31"]

@@ -39,6 +39,7 @@ from .errors import (
     ProgrammingModeError,
     SerialNumberNotFoundError,
 )
+from .serial_numbers import SERIAL_NUMBER_LENGTH
 
 if TYPE_CHECKING:
     from collections.abc import Awaitable, Callable
@@ -59,6 +60,8 @@ _SERIAL_NUMBER_VERIFY_DELAY_S = 1.0
 _SERIAL_NUMBER_ATTEMPTS = 2
 # Device Object PID_SERIAL_NUMBER, read after the addresses are written to record the device.
 _PID_SERIAL_NUMBER = 11
+# The operand of a read of the serial number that only devices in programming mode answer.
+_IN_PROGRAMMING_MODE = b"\x01"
 
 
 def _system_broadcast_frame(
@@ -124,6 +127,35 @@ async def rf_devices_in_programming_mode(
                 apci.IndividualAddressResponse, timeout=_PROGRAMMING_MODE_POLL_S
             )
         ]
+
+
+async def serial_numbers_in_programming_mode(
+    xknx: XKNX, system_broadcast: bool = True
+) -> set[bytes]:
+    """The serial numbers of the devices in programming mode, which tell them by themselves
+    (NM_Read_SerialNumber_By_ProgrammingMode: a system broadcast
+    A_SystemNetworkParameter_Read of PID_SERIAL_NUMBER of the Device Object with the operand
+    01h), collected for one poll interval. Not every device has the service."""
+    async with xknx.management.broadcast.context() as context:
+        await _send(
+            xknx,
+            apci.SystemNetworkParameterRead(
+                object_type=0,
+                property_id=_PID_SERIAL_NUMBER,
+                test_info=_IN_PROGRAMMING_MODE,
+            ),
+            system_broadcast,
+        )
+        return {
+            telegram.payload.test_info_and_result[1:]
+            async for telegram in context.receive(
+                apci.SystemNetworkParameterResponse, timeout=_PROGRAMMING_MODE_POLL_S
+            )
+            if (telegram.payload.object_type, telegram.payload.property_id)
+            == (0, _PID_SERIAL_NUMBER)
+            and telegram.payload.test_info_and_result[:1] == _IN_PROGRAMMING_MODE
+            and len(telegram.payload.test_info_and_result) == 1 + SERIAL_NUMBER_LENGTH
+        }
 
 
 async def wait_for_rf_programming_mode(

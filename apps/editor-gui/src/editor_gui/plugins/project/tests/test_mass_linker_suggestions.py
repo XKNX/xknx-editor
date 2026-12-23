@@ -131,3 +131,28 @@ def test_the_group_addresses_are_listed_again_only_for_another_tree() -> None:
     # Closing the project lets go of its addresses.
     panel._reset()
     assert panel._flat_cache is None
+
+
+def test_incomplete_template_falls_back_while_typing() -> None:
+    panel = _panel([])
+    panel._rows2.append(
+        mass_linker._Row("Device", _object("Light"), target_co=_object("Target"))
+    )
+    for template in ("{", "{source.missing}", "{n:invalid}"):
+        panel._name_template = template
+        assert panel._co_suggestions() == {0: ("0/0/1", "Light")}
+    panel._name_template = "{target} {n}"
+    assert panel._co_suggestions() == {0: ("0/0/1", "Target 1")}
+
+
+def test_suggested_names_respect_edits_on_later_pairs() -> None:
+    panel = _panel([])
+    panel._rows2.extend(
+        mass_linker._Row("Device", _object(name), target_co=_object("Target"))
+        for name in ("Hall", "Other")
+    )
+    assert panel._co_suggestions()[0] == ("0/0/1", "Hall")
+    panel._rows2[1].ga_name = " hall "
+    assert panel._co_suggestions()[0] == ("0/0/1", "Hall (2)")
+    panel._rows2[1].ga_name = ""
+    assert panel._co_suggestions()[0] == ("0/0/1", "Hall")

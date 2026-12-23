@@ -275,6 +275,26 @@ class MonitorStrings:
         return _("The telegrams have not been exported. Clear them anyway?")
 
     @property
+    def QUESTION_CLEAR_SAVED(self) -> str:
+        return _(
+            "The telegrams saved for this project are removed too. Clear them anyway?"
+        )
+
+    @property
+    def QUESTION_IMPORT_SAVED(self) -> str:
+        return _(
+            "Loading a recording replaces the telegrams, also those saved for this project, and "
+            "stops the recording. Continue?"
+        )
+
+    @property
+    def SAVED_UNREADABLE(self) -> str:
+        return _(
+            "The saved telegrams of the Group Monitor could not be read. Their file was kept as "
+            "{path}."
+        )
+
+    @property
     def QUESTION_IMPORT_UNSAVED(self) -> str:
         return _(
             "The telegrams have not been exported. Loading a recording replaces them and stops "
@@ -506,6 +526,10 @@ class MonitorStrings:
         return _(
             "Not sent: a protected group address is among them (Settings > Connection)"
         )
+
+    @property
+    def REPLAY_BLOCKED(self) -> str:
+        return _("Not sent: Block Bus Writes is on (Settings > Connection)")
 
     @property
     def REPLAY_NOTHING(self) -> str:

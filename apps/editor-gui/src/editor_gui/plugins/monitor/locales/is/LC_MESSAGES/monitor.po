@@ -225,6 +225,18 @@ msgstr "Áríðandi"
 msgid "The telegrams have not been exported. Clear them anyway?"
 msgstr "Skeytin hafa ekki verið flutt út. Hreinsa þau samt?"
 
+msgid "The telegrams saved for this project are removed too. Clear them anyway?"
+msgstr "Skeytin sem vistuð voru fyrir þetta verkefni eru einnig fjarlægð. Hreinsa þau samt?"
+
+msgid "Loading a recording replaces the telegrams, also those saved for this project, and stops the recording. Continue?"
+msgstr "Ef upptaka er hlaðin kemur hún í stað skeytanna, einnig þeirra sem vistuð voru fyrir þetta verkefni, og upptakan stöðvast. Halda áfram?"
+
+msgid "The saved telegrams of the Group Monitor could not be read. Their file was kept as {path}."
+msgstr "Ekki tókst að lesa vistuð skeyti hópvöktunarinnar. Skráin þeirra var geymd sem {path}."
+
+msgid "Not sent: Block Bus Writes is on (Settings > Connection)"
+msgstr "Ekki sent: kveikt er á „Loka á skrif á bus“ (Stillingar > Tenging)"
+
 msgid "Loading a recording replaces the telegrams and stops the recording. Continue?"
 msgstr "Ef upptaka er hlaðin kemur hún í stað skeytanna og upptakan stöðvast. Halda áfram?"
 

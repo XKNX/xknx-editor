@@ -416,7 +416,8 @@ def test_an_ip_router_is_replaced_where_a_new_one_could_not_be_added(
         "check_coupler",
         Mock(side_effect=refused),
     )
-    monkeypatch.setattr(proj, "_coupler_device", lambda _program: object())
+    router = SimpleNamespace(is_coupler=True)
+    monkeypatch.setattr(proj, "_coupler_device", lambda _program: router)
     with pytest.raises(MediumError):
         proj.clone_device(template)
     assert _plugin(proj).tools_replace_device(target, template) == (1, [])

@@ -289,6 +289,9 @@ msgstr "Pajisjet DALI të gjetura dhe caktimet e tyre"
 msgid "Not copied: {items}"
 msgstr "Nuk u kopjuan: {items}"
 
+msgid "New fixed IP: {items}. Only checked within the project, not in the network."
+msgstr "IP e re fikse: {items}. Kontrolluar vetëm në projekt, jo në rrjet."
+
 msgid "Group object flags"
 msgstr "Flamujt e objekteve të grupit"
 
@@ -1570,6 +1573,12 @@ msgstr "Pajisja në modalitetin e programimit ka numrin serial {found}, projekti
 msgid "Do you want to take over its serial number? The download then starts again with it and asks for its device certificate if the project does not have it."
 msgstr "Doni që projekti të përdorë numrin serial të pajisjes? Programimi rifillon duke përdorur këtë numër dhe kërkon certifikatën e pajisjes nëse projekti nuk e ka."
 
+msgid "The device at the address {address} has the serial number {found}, the project has {stored} for this device."
+msgstr "Pajisja në adresën {address} ka numrin serial {found}, projekti ka {stored} për këtë pajisje."
+
+msgid "Do you want to take over its serial number and load this device? The download then starts again and overwrites it. With No, nothing is written."
+msgstr "Doni që projekti të përdorë numrin serial të saj dhe ta programoni këtë pajisje? Programimi rifillon dhe e mbishkruan atë. Me Jo nuk shkruhet asgjë."
+
 msgid "Serial number {serial} taken over: the download starts again with it."
 msgstr "Numri serial {serial} u vendos në projekt; programimi rifillon duke përdorur këtë numër."
 
@@ -1994,6 +2003,62 @@ msgstr "Cakto adresat shtesë"
 
 msgid "Change additional addresses"
 msgstr "Ndrysho adresat shtesë"
+
+msgid "Assigned Group Addresses"
+msgstr "Adresat e caktuara të grupit"
+
+msgid "The group addresses used by programs connected through this device, such as Home Assistant. The couplers let them through."
+msgstr "Adresat e grupit që përdorin programet e lidhura përmes kësaj pajisjeje, për shembull Home Assistant. Bashkuesit i lënë të kalojnë."
+
+msgid "Without an individual address the tunnel is not in use, and its group addresses do not count for the filter tables."
+msgstr "Pa një adresë individuale tuneli nuk është në përdorim dhe adresat e tij të grupit nuk llogariten për tabelat e filtrit."
+
+msgid "No group addresses assigned"
+msgstr "Nuk është caktuar asnjë adresë grupi"
+
+msgid "Assign Group Addresses…"
+msgstr "Cakto adresa grupi…"
+
+msgid "Assign Group Addresses"
+msgstr "Cakto adresa grupi"
+
+msgid "A main or middle group assigns the group addresses it has now, not the ones created in it later."
+msgstr "Një grup kryesor ose i mesëm cakton adresat e grupit që ka tani, jo ato që krijohen në të më vonë."
+
+msgid "Suggest from Home Assistant…"
+msgstr "Sugjero nga Home Assistant…"
+
+msgid "Suggest Group Addresses from Home Assistant"
+msgstr "Sugjero adresa grupi nga Home Assistant"
+
+msgid "Home Assistant uses these group addresses, and they are not assigned to this tunnel yet. Assign them to the tunnel Home Assistant is connected through."
+msgstr "Home Assistant i përdor këto adresa grupi dhe ato nuk i janë caktuar ende këtij tuneli. Caktojini tunelit përmes të cilit është lidhur Home Assistant."
+
+msgid "Every group address of the project that Home Assistant uses is assigned to this tunnel."
+msgstr "Të gjitha adresat e grupit të projektit që përdor Home Assistant i janë caktuar këtij tuneli."
+
+msgid "Home Assistant also uses {count} group address the project does not have. The Home Assistant menu can add it."
+msgid_plural "Home Assistant also uses {count} group addresses the project does not have. The Home Assistant menu can add them."
+msgstr[0] "Home Assistant përdor edhe {count} adresë grupi që projekti nuk e ka. Mund të shtohet nga menuja Home Assistant."
+msgstr[1] "Home Assistant përdor edhe {count} adresa grupi që projekti nuk i ka. Mund të shtohen nga menuja Home Assistant."
+
+msgid "Group Addresses the Couplers Let Through"
+msgstr "Adresat e grupit që bashkuesit i lënë të kalojnë"
+
+msgid "No coupler with a filter table was found. Couplers without product data are not counted."
+msgstr "Nuk u gjet asnjë bashkues me tabelë filtri. Bashkuesit pa të dhëna produkti nuk llogariten."
+
+msgid "Coupler"
+msgstr "Bashkuesi"
+
+msgid "Before"
+msgstr "Para"
+
+msgid "After"
+msgstr "Pas"
+
+msgid "Internal"
+msgstr "I brendshëm"
 
 msgid "Add device {name}"
 msgstr "Shto pajisjen {name}"
@@ -3432,6 +3497,11 @@ msgstr "Konfiguro plugin-in"
 
 msgid "The change removed these group address links:"
 msgstr "Ndryshimi hoqi këto lidhje të adresave të grupeve:"
+
+msgid "The change removed {count} group address link. Undo brings it back."
+msgid_plural "The change removed {count} group address links. Undo brings them back."
+msgstr[0] "Ndryshimi hoqi {count} lidhje të adresës së grupit. Zhbëj e rikthen."
+msgstr[1] "Ndryshimi hoqi {count} lidhje të adresave të grupeve. Zhbëj i rikthen."
 
 msgid "Import Plugin Configuration…"
 msgstr "Importo konfigurimin e plugin-it…"
@@ -5687,6 +5757,9 @@ msgstr "Ndryshimi nuk u ruajt: një program tjetër po përdor skedarin e projek
 msgid "The change was not saved: the project file {path} could not be written. Check the disk and try again, or save the project somewhere else with {save_as}."
 msgstr "Ndryshimi nuk u ruajt: nuk mund të shkruhej në skedarin e projektit {path}. Kontrolloni diskun dhe provoni përsëri, ose ruajeni projektin diku tjetër me {save_as}."
 
+msgid "The change was not saved: another editor has changed the project {path} since it was opened here. Open the project again to go on with its current state."
+msgstr "Ndryshimi nuk u ruajt: një editor tjetër e ka ndryshuar projektin {path} që kur u hap këtu. Hapeni përsëri projektin për të vazhduar me gjendjen e tij aktuale."
+
 msgid "The project file {path} is write-protected, so changes cannot be saved. To edit the project, save it somewhere else with {save_as}."
 msgstr "Skedari i projektit {path} është i mbrojtur nga shkrimi, prandaj ndryshimet nuk mund të ruhen. Për ta redaktuar projektin, ruajeni diku tjetër me {save_as}."
 
@@ -5707,6 +5780,9 @@ msgstr "Pajisja e refuzoi rivendosjen: nuk e mbështet këtë lloj rivendosjeje.
 
 msgid "Not confirmed"
 msgstr "E pakonfirmuar"
+
+msgid "{path} (the editor's local copy of it)"
+msgstr "{path} (kopja lokale e redaktuesit)"
 
 msgid "The other version of the project is kept as {path}."
 msgstr "Versioni tjetër i projektit është ruajtur si {path}."

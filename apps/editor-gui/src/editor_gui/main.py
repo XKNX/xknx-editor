@@ -16,7 +16,7 @@ import shutil as shutil
 import sqlite3 as sqlite3
 import subprocess
 import sys
-import tempfile
+import tempfile as tempfile
 import threading
 import time
 import unicodedata
@@ -32,13 +32,16 @@ import imgui_bundle._patch_runners_add_save_screenshot_param as _screenshot_patc
 _screenshot_patch._get_caller_filename = lambda depth: ""  # type: ignore[assignment]
 
 from imgui_bundle import hello_imgui, imgui
-from imgui_bundle import portable_file_dialogs as pfd
 from sqlalchemy.exc import SQLAlchemyError as SQLAlchemyError
 from sqlalchemy.orm import Session as Session
 
 from editor_gui import (
-    __version__,
-    build_info,
+    __version__ as __version__,
+)
+from editor_gui import (
+    build_info as build_info,
+)
+from editor_gui import (
     feedback,
     file_dialogs,
     host,
@@ -49,6 +52,10 @@ from editor_gui import (
 from editor_gui import signing_key as signing_key_store
 from editor_gui import trace_key as trace_key_store
 from editor_gui.app._declared import Declared
+from editor_gui.app.background import _FPS_IDLE as _FPS_IDLE  # pyright: ignore[reportPrivateUsage]
+from editor_gui.app.background import BackgroundMixin
+from editor_gui.app.background import progress_fps as progress_fps
+from editor_gui.app.compact import CompactMixin
 from editor_gui.app.export_signing import ExportSigningMixin
 from editor_gui.app.export_signing import (
     resolve_oauth_credentials as resolve_oauth_credentials,
@@ -57,6 +64,8 @@ from editor_gui.app.export_signing import (
     save_myknx_oauth_credentials as save_myknx_oauth_credentials,
 )
 from editor_gui.app.ga_export import GaExportMixin
+from editor_gui.app.instances import InstancesMixin
+from editor_gui.app.instances import writes_note as writes_note
 from editor_gui.app.knxproj_export import KnxprojExportMixin
 from editor_gui.app.lifecycle import PROJECT_PASSWORD_ENV as PROJECT_PASSWORD_ENV
 from editor_gui.app.lifecycle import LifecycleMixin
@@ -64,17 +73,34 @@ from editor_gui.app.lifecycle import _any_popup_open as _any_popup_open  # pyrig
 from editor_gui.app.lifecycle import (
     _find_linux_file_dialog_helper as _find_linux_file_dialog_helper,  # pyright: ignore[reportPrivateUsage]
 )
-from editor_gui.app.lifecycle import writes_note as writes_note
+from editor_gui.app.product_import import _DOWNLOAD_CHUNK as _DOWNLOAD_CHUNK  # pyright: ignore[reportPrivateUsage]
+from editor_gui.app.product_import import ProductImportMixin
+from editor_gui.app.product_import import _download_bytes as _download_bytes  # pyright: ignore[reportPrivateUsage]
+from editor_gui.app.product_import import (
+    _github_release_api_url as _github_release_api_url,  # pyright: ignore[reportPrivateUsage]
+)
+from editor_gui.app.product_import import _import_summary as _import_summary  # pyright: ignore[reportPrivateUsage]
+from editor_gui.app.product_import import _pick_release_asset as _pick_release_asset  # pyright: ignore[reportPrivateUsage]
+from editor_gui.app.product_import import _ProductRow as _ProductRow  # pyright: ignore[reportPrivateUsage]
+from editor_gui.app.product_import import pfd as pfd
 from editor_gui.app.project_files import ProjectFilesMixin
 from editor_gui.app.project_files import read_password_file as read_password_file
 from editor_gui.app.project_import import ProjectImportMixin
+from editor_gui.app.updates import _REPO_URL as _REPO_URL  # pyright: ignore[reportPrivateUsage]
+from editor_gui.app.updates import COMPACT_MARKDOWN as COMPACT_MARKDOWN
+from editor_gui.app.updates import UpdatesMixin
+from editor_gui.app.updates import _link as _link  # pyright: ignore[reportPrivateUsage]
 from editor_gui.cache import (
     cache_dir,
-    cache_has_files,
     cache_size,
-    clear_cache,
     move_product_cache,
     product_cache_dir,
+)
+from editor_gui.cache import (
+    cache_has_files as cache_has_files,
+)
+from editor_gui.cache import (
+    clear_cache as clear_cache,
 )
 from editor_gui.certs import ensure_ca_bundle
 from editor_gui.concurrency import MainThreadExecutor
@@ -124,19 +150,22 @@ from editor_gui.languages import (
     supported,
 )
 from editor_gui.local_time import MISSING as MISSING
-from editor_gui.local_time import date_text, iso_date_text
+from editor_gui.local_time import date_text as date_text
 from editor_gui.local_time import date_time_text as date_time_text
+from editor_gui.local_time import iso_date_text
 from editor_gui.log_file import log_dir
 from editor_gui.master_data import (
     MasterDataInfo,
     MasterDataLoader,
     load_master,
-    master_xml_bytes,
+)
+from editor_gui.master_data import (
+    master_xml_bytes as master_xml_bytes,
 )
 from editor_gui.myknx_oauth import (
     load_cached_credentials as load_myknx_oauth_credentials,
 )
-from editor_gui.os_open import open_url
+from editor_gui.os_open import open_url as open_url
 from editor_gui.plugins.backups import BackupsPlugin
 from editor_gui.plugins.backups.plugin import SETTINGS_PAGE as BACKUPS_SETTINGS_PAGE
 from editor_gui.plugins.base import API_VERSION, Logger, PanelDefinition, PluginAPI
@@ -202,11 +231,13 @@ from editor_gui.theme import (
     theme_menu_groups,
 )
 from editor_gui.update_check import (
-    ReleaseAsset,
-    UpdateInfo,
+    ReleaseAsset as ReleaseAsset,
 )
 from editor_gui.update_check import (
     UpdateCheckError as UpdateCheckError,
+)
+from editor_gui.update_check import (
+    UpdateInfo,
 )
 from editor_gui.update_check import (
     fetch_update as fetch_update,
@@ -224,15 +255,19 @@ from editor_gui.widgets.dialog import (
     dialog_buttons,
     end_dialog,
     floating_window_border,
-    focus_when_appearing,
     follow_screen,
-    screen_room,
 )
 from editor_gui.widgets.dialog import (
     dialog_room as dialog_room,
 )
 from editor_gui.widgets.dialog import (
+    focus_when_appearing as focus_when_appearing,
+)
+from editor_gui.widgets.dialog import (
     outlined_tabs as outlined_tabs,
+)
+from editor_gui.widgets.dialog import (
+    screen_room as screen_room,
 )
 from editor_gui.widgets.dialog import (
     tab_page as tab_page,
@@ -261,33 +296,46 @@ from editor_gui.widgets.icon_button import (
 from editor_gui.widgets.icon_button import (
     text_with_copy_button,
 )
-from editor_gui.widgets.markdown import COMPACT as COMPACT_MARKDOWN
-from editor_gui.widgets.markdown import render_markdown
+from editor_gui.widgets.markdown import render_markdown as render_markdown
 from editor_gui.widgets.parameter_widgets import set_highlight_changes
 from editor_gui.widgets.password_form import NewPasswordForm
-from editor_gui.widgets.spinner import busy_bar
+from editor_gui.widgets.spinner import busy_bar as busy_bar
 from editor_gui.widgets.tables import (
-    begin_data_table,
-    data_table_headers,
+    begin_data_table as begin_data_table,
+)
+from editor_gui.widgets.tables import (
+    data_table_headers as data_table_headers,
+)
+from editor_gui.widgets.tables import (
     reset_all_tables,
-    text_table_height,
+)
+from editor_gui.widgets.tables import (
+    text_table_height as text_table_height,
 )
 from editor_gui.widgets.tabs import begin_tab_bar as begin_tab_bar
 from editor_gui.widgets.text_selection import TextSelection
-from editor_gui.widgets.text_util import fit_text, human_size, text_clipped_tooltip
+from editor_gui.widgets.text_util import fit_text
+from editor_gui.widgets.text_util import human_size as human_size
+from editor_gui.widgets.text_util import text_clipped_tooltip as text_clipped_tooltip
 from editor_gui.widgets.toasts import Toasts, log_toast
-from editor_gui.widgets.tree import collapsing_header
+from editor_gui.widgets.tree import collapsing_header as collapsing_header
 from editor_gui.window_title import bring_to_front as bring_to_front
 from editor_gui.window_title import set_window_title
 from editor_gui.window_title import wake as wake
-from xknxeditor.catalog import ProductSummary
+from xknxeditor.catalog import ProductSummary as ProductSummary
 from xknxeditor.prod import MasterData
-from xknxeditor.prod.app_id import parse_app_id
+from xknxeditor.prod.app_id import parse_app_id as parse_app_id
 from xknxeditor.prod.errors import (
-    ArchiveError,
-    ImportCancelled,
-    PasswordRequired,
-    check_cancelled,
+    ArchiveError as ArchiveError,
+)
+from xknxeditor.prod.errors import (
+    ImportCancelled as ImportCancelled,
+)
+from xknxeditor.prod.errors import (
+    PasswordRequired as PasswordRequired,
+)
+from xknxeditor.prod.errors import (
+    check_cancelled as check_cancelled,
 )
 from xknxeditor.prod.gc_pause import keep_long_lived
 from xknxeditor.prod.parse_cache import set_tree_code
@@ -295,7 +343,9 @@ from xknxeditor.proj import (
     MYKNX_DLL_NAME as MYKNX_DLL_NAME,
 )
 from xknxeditor.proj import (
-    CompactCancelled,
+    CompactCancelled as CompactCancelled,
+)
+from xknxeditor.proj import (
     CompactResult,
     EtsDetection,
     EtsInstall,
@@ -364,10 +414,16 @@ from xknxeditor.proj.core.ga_export import GaCsvExport as GaCsvExport
 from xknxeditor.proj.core.import_notes import ImportLoss
 from xknxeditor.proj.core.product_data import stored_members as stored_members
 from xknxeditor.proj.core.product_prune import (
-    STEP_DEVICES,
-    STEP_MANUFACTURER,
-    STEP_STORE,
-    STEP_VACUUM,
+    STEP_DEVICES as STEP_DEVICES,
+)
+from xknxeditor.proj.core.product_prune import (
+    STEP_MANUFACTURER as STEP_MANUFACTURER,
+)
+from xknxeditor.proj.core.product_prune import (
+    STEP_STORE as STEP_STORE,
+)
+from xknxeditor.proj.core.product_prune import (
+    STEP_VACUUM as STEP_VACUUM,
 )
 from xknxeditor.proj.core.project_secrets import ProjectCipher as ProjectCipher
 from xknxeditor.proj.core.project_store_serialize import (
@@ -391,7 +447,6 @@ from xknxeditor.proj.models import Project as Project
 if _collecting:
     gc.enable()
 
-_REPO_URL = "https://github.com/xknx/xknx-editor"
 # Direct downloads for hosts without a working OpenGL driver (VMs such as UTM/QEMU): the installer,
 # whose "Software rendering" option adds Mesa's software OpenGL (pure CPU), and the portable build
 # that already contains it. Pick the architecture-matching assets (native ARM64 vs x64).
@@ -473,138 +528,8 @@ def _restore_subprocess_library_path() -> None:
         os.environ.pop("LD_LIBRARY_PATH", None)
 
 
-def _github_release_api_url(url: str) -> str | None:
-    """Map a GitHub *release page* URL to the REST API endpoint for that release, or ``None`` if the
-    URL is not a GitHub release page (a direct asset URL / non-GitHub URL is returned unchanged by
-    the caller). Handles ``/releases/tag/<tag>``, ``/releases/latest``, ``/releases`` and a bare
-    ``owner/repo`` URL (both resolve to the latest release)."""
-
-    m = re.match(r"^https?://github\.com/([^/]+)/([^/]+)/releases/tag/([^/?#]+)", url)
-    if m:
-        owner, repo, tag = m.groups()
-        return f"https://api.github.com/repos/{owner}/{repo}/releases/tags/{tag}"
-    m = re.match(
-        r"^https?://github\.com/([^/]+)/([^/]+)(?:/releases(?:/latest)?)?/?(?:[?#].*)?$",
-        url,
-    )
-    if m and "/releases/download/" not in url:
-        owner, repo = m.group(1), m.group(2)
-        return f"https://api.github.com/repos/{owner}/{repo}/releases/latest"
-    return None
-
-
-def _pick_release_asset(assets: list[dict[str, str]]) -> str:
-    """Choose the importable asset's download URL from a GitHub release's assets. Prefers a
-    ``.knxprod``, else a ``.zip``. Raises when there is none, or several to choose between (so the
-    user pastes the specific asset link)."""
-    candidates = [a for a in assets if a["name"].lower().endswith(".knxprod")] or [
-        a for a in assets if a["name"].lower().endswith(".zip")
-    ]
-    if not candidates:
-        raise ValueError("release has no .knxprod or .zip asset")
-    if len(candidates) > 1:
-        names = ", ".join(a["name"] for a in candidates)
-        raise ValueError(
-            f"release has several assets ({names}); paste the direct link to the one you want"
-        )
-    return candidates[0]["browser_download_url"]
-
-
-def _import_summary(count: int, new: int, name: str) -> str:
-    """The line above the imported product versions: how many there are and how many are new."""
-    if new == count:
-        return S.KNXPROD_IMPORT_ALL_NEW(count).format(count=count, name=name)
-    if new == 0:
-        return S.KNXPROD_IMPORT_NONE_NEW(count).format(count=count, name=name)
-    return S.KNXPROD_IMPORT_SOME_NEW.format(
-        versions=S.KNXPROD_IMPORT_VERSIONS(count).format(count=count),
-        name=name,
-        new=S.KNXPROD_IMPORT_NEW_OF_THEM(new).format(count=new),
-    )
-
-
-def _resolve_download_url(url: str, *, timeout: float = 30.0) -> str:
-    """Resolve a GitHub release *page* URL to its asset download URL; pass any other URL through."""
-    api_url = _github_release_api_url(url)
-    if api_url is None:
-        return url
-    import json
-    import urllib.request
-
-    req = urllib.request.Request(
-        api_url,
-        headers={"User-Agent": "xknx-editor", "Accept": "application/vnd.github+json"},
-    )
-    with urllib.request.urlopen(req, timeout=timeout) as resp:
-        release = json.loads(resp.read())
-    return _pick_release_asset(release.get("assets", []))
-
-
-# Bytes a product download reads at a time, between looks whether it was cancelled.
-_DOWNLOAD_CHUNK = 256 * 1024
-
-
-def _download_bytes(
-    url: str,
-    *,
-    timeout: float = 60.0,
-    max_bytes: int = 200 * 1024 * 1024,
-    cancel: threading.Event | None = None,
-) -> bytes:
-    """Download ``url`` to bytes. Only http(s) is allowed; the response is capped at ``max_bytes``
-    (OpenKNX release ZIPs are a few MB). Follows redirects (GitHub release assets redirect to a CDN).
-    Setting ``cancel`` stops the download with ``ImportCancelled``."""
-    import urllib.request
-    from urllib.parse import urlparse
-
-    if urlparse(url).scheme not in ("http", "https"):
-        raise ValueError("only http(s) URLs are supported")
-    req = urllib.request.Request(url, headers={"User-Agent": "xknx-editor"})
-    data = bytearray()
-    with urllib.request.urlopen(req, timeout=timeout) as resp:
-        while len(data) <= max_bytes:
-            check_cancelled(cancel)
-            chunk = resp.read(min(_DOWNLOAD_CHUNK, max_bytes + 1 - len(data)))
-            if not chunk:
-                break
-            data += chunk
-    if len(data) > max_bytes:
-        raise ValueError("download exceeds the size limit")
-    return bytes(data)
-
-
-def _link(url: str) -> None:
-    """``url`` as a link that opens it, with a menu to copy it (the built-in one is untranslated).
-    A URL longer than the room left on the line is shown shortened with "…"; opening, the tooltip
-    and copying keep the whole URL."""
-    shown = fit_text(url, imgui.get_content_region_avail().x)
-    if imgui.text_link(f"{shown}###{url}"):
-        open_url(url)
-    if imgui.is_item_hovered():
-        imgui.set_tooltip(S.LINK_OPEN.format(url=url))
-    if imgui.begin_popup_context_item(f"##link_{url}"):
-        if imgui.menu_item(S.LINK_COPY, "", False)[0]:
-            imgui.set_clipboard_text(url)
-        imgui.end_popup()
-
-
-# A public reference documenting the fixed .vd archive password, shown in the password dialog.
-_VD_PASSWORD_HINT_URL = "https://github.com/christoph2/knx/blob/72b6732322cc2f46df0379719148fb45210e23da/knxReTk/catalogue/vd_exporter.py#L439"
-
-
 # Room at 100 % scaling above and below the status bar's text.
 _STATUS_PADDING = 7.0
-
-# Refresh rate (Hz) once input stops, and while a progress dialog shows work going on (on the
-# desktop, in the browser view: as often as its animations move there, see widgets.animation).
-_FPS_IDLE = 6.0
-_FPS_PROGRESS = 30.0
-_FPS_PROGRESS_WEB = 2.0
-
-
-def progress_fps() -> float:
-    """The refresh rate while a progress dialog shows work going on."""
-    return _FPS_PROGRESS if web.active_hub is None else _FPS_PROGRESS_WEB
 
 
 # The user counts as working in the app this long after the last input (seconds): work in the
@@ -656,45 +581,6 @@ def _log_gl_renderer(log: Logger) -> None:
     )
 
 
-@dataclass
-class _ProductRow:
-    """One row of the product-import result table: pre-formatted cells for one product version."""
-
-    manufacturer: str
-    product: str
-    order: str
-    application: str
-    version: str
-    mask: str
-    hardware: str
-    registered: str
-    # Whether the import added it (else it was in the catalog already).
-    new: bool = False
-
-
-def _product_status(row: _ProductRow) -> str:
-    """Whether the import added ``row`` or it was in the catalog already."""
-    return S.KNXPROD_STATUS_NEW if row.new else S.KNXPROD_STATUS_EXISTING
-
-
-def _product_columns() -> tuple[
-    tuple[str, Callable[[_ProductRow], str], bool, float], ...
-]:
-    """The columns of the product-import table: (label, cell text, stretch, the widest a
-    fixed column gets in unscaled pixels)."""
-    return (
-        (S.KNXPROD_COL_STATUS, _product_status, False, 0.0),
-        (S.KNXPROD_COL_MANUFACTURER, lambda r: r.manufacturer, False, 170.0),
-        (S.KNXPROD_COL_PRODUCT, lambda r: r.product, True, 0.0),
-        (S.KNXPROD_COL_ORDER, lambda r: r.order, False, 150.0),
-        (S.KNXPROD_COL_APPLICATION, lambda r: r.application, True, 0.0),
-        (S.KNXPROD_COL_VERSION, lambda r: r.version, False, 70.0),
-        (S.KNXPROD_COL_MASK, lambda r: r.mask, False, 90.0),
-        (S.KNXPROD_COL_HARDWARE, lambda r: r.hardware, True, 0.0),
-        (S.KNXPROD_COL_REGISTERED, lambda r: r.registered, False, 190.0),
-    )
-
-
 @dataclass(frozen=True, slots=True)
 class PaletteItem:
     """A row of the command palette: what it does, where it is (a menu, the settings, a device),
@@ -713,6 +599,11 @@ class KnxGuiApp(
     ProjectFilesMixin,
     ProjectImportMixin,
     LifecycleMixin,
+    BackgroundMixin,
+    ProductImportMixin,
+    CompactMixin,
+    InstancesMixin,
+    UpdatesMixin,
     Declared,
 ):
     def __init__(self, catalog_path: Path) -> None:
@@ -1215,6 +1106,9 @@ class KnxGuiApp(
         self._project_plugin.group_address_extras = (
             self._home_assistant_plugin.render_group_address
         )
+        self._project_plugin.suggest_tunnel_group_addresses = (
+            self._home_assistant_plugin.addresses_for_tunnel
+        )
         self._home_assistant_plugin.connect_like = self._connect_like_home_assistant
         # The Settings window, its pages built once (their settings read the live state).
         self._settings_page_list: list[SettingsPage] | None = None
@@ -1314,16 +1208,6 @@ class KnxGuiApp(
         self._master_info = info
         wake_frame()
 
-    # --- update check (GitHub releases) -----------------------------------
-
-    def _update_check_enabled(self) -> bool:
-        return bool(load_settings("app").get("update_check_enabled", True))
-
-    def _set_update_check_enabled(self, enabled: bool) -> None:
-        data = load_settings("app")
-        data["update_check_enabled"] = enabled
-        save_settings("app", data)
-
     def _memory_use(self) -> str:
         from editor_gui.memory_use import normalized
 
@@ -1362,14 +1246,6 @@ class KnxGuiApp(
         data["open_last_project"] = enabled
         save_settings("app", data)
 
-    def _skipped_update_version(self) -> str:
-        return str(load_settings("app").get("skipped_update_version", ""))
-
-    def _skip_update_version(self, version: str) -> None:
-        data = load_settings("app")
-        data["skipped_update_version"] = version
-        save_settings("app", data)
-
     def _save_layout_state(self) -> None:
         """Save which layout hello_imgui has just stored. It does so only at the end of the app:
         saved any earlier, this would not fit the stored layout after a crash."""
@@ -1399,396 +1275,6 @@ class KnxGuiApp(
         self._drop_unchanged_untitled()
         # The backup made when the project closed is written before the app ends.
         self._backups_plugin.shutdown()
-
-    def _cache_holds_files(self) -> bool:
-        """Whether the cache folder holds files, looked up at most once a second."""
-        now = time.monotonic()
-        if now - self._cache_checked >= 1.0:
-            self._cache_has_files = cache_has_files()
-            self._cache_checked = now
-        return self._cache_has_files
-
-    def _render_clear_cache_modal(self) -> None:
-        if self._clear_cache_requested:
-            imgui.open_popup(S.CLEAR_CACHE_TITLE)
-            self._clear_cache_requested = False
-        if not begin_dialog(S.CLEAR_CACHE_TITLE, width=460.0):
-            return
-        imgui.text_wrapped(
-            S.CLEAR_CACHE_TEXT.format(size=human_size(self._clear_cache_size))
-        )
-        clicked = dialog_buttons(
-            S.CLEAR_CACHE_CONFIRM,
-            S.BTN_CANCEL,
-            enabled=[self._clear_cache_size > 0, True],
-        )
-        if clicked == 0:
-            freed = clear_cache()
-            # Looked up again on the next frame.
-            self._cache_checked = float("-inf")
-            self._log.info("cache cleared", freed=freed)
-            self._flash_toast(S.CLEAR_CACHE_DONE.format(size=human_size(freed)))
-            imgui.close_current_popup()
-        elif clicked == 1:
-            imgui.close_current_popup()
-        end_dialog()
-
-    def _begin_progress(self, text: str) -> None:
-        self._progress_text = text
-        self._progress_running = True
-        self._progress_requested = True
-        self._progress_started_at = time.time()
-        self._progress_fraction = None
-        self._progress_stage = ""
-        self._progress_note = ""
-        self._progress_cancel = None
-
-    def _prepare_views(self) -> None:
-        """After a project opened, on its worker: what the views show is read behind the progress
-        dialog, which says so (the devices are all loaded by then)."""
-        self.set_progress(None, S.PROGRESS_PREPARING_VIEWS)
-        self._project_service.prepare_views()
-
-    def set_progress(
-        self, fraction: float | None, stage: str = "", *, note: str = ""
-    ) -> None:
-        """Update the progress modal from a worker: ``fraction`` in [0,1] for a determinate bar,
-        or None for the indeterminate animation. ``stage`` is an optional sub-step label (one
-        line), ``note`` an optional explanation of the step (wrapped, under the title)."""
-        self._progress_fraction = fraction
-        self._progress_stage = stage
-        self._progress_note = note
-
-    def _offer_cancel(self, cancel: threading.Event) -> None:
-        """Show Cancel in the progress modal: it sets ``cancel`` (the worker stops at its next
-        check) and says so until the worker ends."""
-
-        def request() -> None:
-            cancel.set()
-            self.set_progress(None, S.PROGRESS_CANCELLING)
-
-        self._progress_cancel = request
-
-    def _cancel_no_longer_possible(self) -> None:
-        """Hide Cancel from the progress modal (called by a worker that started storing)."""
-        self._progress_cancel = None
-
-    def _render_progress_modal(self) -> None:
-        # Without input the window drops to the idle refresh rate, at which a progress bar looks
-        # frozen; it keeps redrawing at the active rate while work is in progress (in the browser
-        # view twice a second: its animations move in steps that often, every frame is sent).
-        idling = hello_imgui.get_runner_params().fps_idling
-        # Do not let a burst of queued requests wait for the desktop's 6 Hz idle frames.
-        if self._ui_executor.pending and web.active_hub is None:
-            idling.fps_idle = idling.fps_max
-        else:
-            idling.fps_idle = progress_fps() if self._progress_running else _FPS_IDLE
-        if self._progress_requested:
-            imgui.open_popup(S.PROGRESS_TITLE)
-            self._progress_requested = False
-        # Keep auto-resize (height fits content) but enforce a comfortable minimum width so long
-        # device names in the status line don't wrap into a cramped, tall popup; on a phone no
-        # wider than its screen.
-        room = screen_room()
-        if not begin_dialog(S.PROGRESS_TITLE, min_width=560.0):
-            return
-        imgui.text_wrapped(self._progress_text)
-        if self._progress_note:
-            imgui.push_style_color(
-                imgui.Col_.text, imgui.get_style_color_vec4(imgui.Col_.text_disabled)
-            )
-            imgui.text_wrapped(self._progress_note)
-            imgui.pop_style_color()
-        elapsed = time.time() - self._progress_started_at
-        fraction = self._progress_fraction
-        # The window's content width, at least 520 px (or what the screen leaves): a stretch (-1)
-        # bar inside an auto-resizing modal feeds back and shrinks it, a fixed width leaves a
-        # wider margin on the right.
-        least = min(px(520.0), room - 2 * imgui.get_style().window_padding.x)
-        bar_size = imgui.ImVec2(max(least, imgui.get_content_region_avail().x), 0.0)
-        if fraction is not None:
-            fraction = max(0.0, min(1.0, fraction))
-            imgui.progress_bar(fraction, bar_size, f"{fraction * 100:0.0f}%")
-        else:
-            busy_bar("##progress_busy", bar_size)
-        # The current step, shortened with "…" where it would reach them, and the seconds so far
-        # right-aligned with the bar on the same line.
-        seconds = f"{elapsed:0.0f}s"
-        seconds_width = imgui.calc_text_size(seconds).x
-        right = imgui.get_cursor_pos_x() + bar_size.x - seconds_width
-        stage = self._progress_stage
-        if stage:
-            room = bar_size.x - seconds_width - imgui.get_style().item_spacing.x
-            shown = fit_text(stage, room)
-            imgui.text_disabled(shown)
-            if shown != stage and imgui.is_item_hovered():
-                imgui.set_tooltip(stage)
-            imgui.same_line()
-        imgui.set_cursor_pos_x(max(right, imgui.get_cursor_pos_x()))
-        imgui.text_disabled(seconds)
-        cancel = self._progress_cancel
-        if cancel is not None and dialog_buttons(S.BTN_CANCEL) == 0:
-            self._progress_cancel = None
-            cancel()
-        if not self._progress_running:
-            imgui.close_current_popup()
-        end_dialog()
-
-    def _render_url_prompt_modal(self) -> None:
-        # In the browser UI a folder would be one on the server, so product files are uploaded.
-        files = web.active_hub is not None
-        title = S.URL_PROMPT_TITLE_FILES if files else S.URL_PROMPT_TITLE
-        if self._url_prompt_requested:
-            imgui.open_popup(title)
-            self._url_prompt_requested = False
-        if not begin_dialog(title, width=560.0):
-            return
-        imgui.text_wrapped(S.URL_PROMPT_HINT)
-        imgui.spacing()
-        imgui.set_next_item_width(-1)
-        submitted, self._url_input = imgui.input_text(
-            "##load-url", self._url_input, imgui.InputTextFlags_.enter_returns_true
-        )
-        url = self._url_input.strip()
-        imgui.spacing()
-        if files:
-            imgui.text_wrapped(S.URL_PROMPT_FILES_HINT)
-            if imgui.button(S.URL_PROMPT_CHOOSE_FILES):
-                imgui.close_current_popup()
-                self._url_files_dialog = file_dialogs.open_file(
-                    S.FILES_IMPORT_TITLE,
-                    "",
-                    [
-                        S.FILES_IMPORT_FILTER,
-                        "*.knxprod *.vd1 *.vd2 *.vd3 *.vd4 *.vd5 *.zip *.xml",
-                        S.FILE_DIALOG_ALL_FILES,
-                        "*",
-                    ],
-                    pfd.opt.multiselect,
-                )
-        else:
-            imgui.text_wrapped(S.URL_PROMPT_FOLDER_HINT)
-            if imgui.button(S.URL_PROMPT_BROWSE_FOLDER):
-                imgui.close_current_popup()
-                self._url_folder_dialog = file_dialogs.select_folder(
-                    S.FOLDER_IMPORT_TITLE
-                )
-        imgui.spacing()
-        clicked = dialog_buttons(S.URL_PROMPT_LOAD, S.URL_PROMPT_CANCEL)
-        load = clicked == 0 or submitted
-        cancel = clicked == 1
-        if load and url:
-            imgui.close_current_popup()
-            self._start_url_import(url)
-        elif cancel:
-            imgui.close_current_popup()
-        end_dialog()
-
-    def _start_url_import(self, url: str) -> None:
-        """Download ``url`` on a worker thread and import it as a product source (behind the progress
-        modal). Handles a .knxprod, an OpenKNX release ZIP, or a raw KNX product XML."""
-
-        cancel = threading.Event()
-
-        def worker() -> None:
-            try:
-                # OpenKNX/monolithic product XML carries no <MasterData>; we wrap it with the global
-                # master (fetched+cached, not bundled). Unavailable offline on a first run.
-                master = master_xml_bytes()
-                if master is None:
-                    raise RuntimeError(
-                        "KNX master data unavailable (offline and not cached) — connect to the "
-                        "internet once so it can be downloaded, then retry"
-                    )
-                data = _download_bytes(_resolve_download_url(url), cancel=cancel)
-                # The import holds the shared IO lock while it writes (per-frame catalog reads
-                # bail meanwhile), not while it converts; then device resolution is rebuilt.
-                imported = self._catalog_service.import_product_source_contents(
-                    data,
-                    master,
-                    cancel=cancel,
-                    progress=self._conversion_progress,
-                    parsed_share=self._parsed_share,
-                )
-                self._project_service.refresh_catalog_resolution(rebuild=True)
-            except ImportCancelled:
-                self._log.info("load from url cancelled", url=url)
-                self._knxprod_result = S.IMPORT_CANCELLED
-                return
-            except Exception as e:
-                self._log.error(
-                    "load from url failed", url=url, error=f"{type(e).__name__}: {e}"
-                )
-                self._knxprod_result = S.URL_IMPORT_FAILED.format(error=str(e))
-                return
-            added = imported.products
-            new = sum(imported.is_new(product) for product in added)
-            self._log.info("loaded from url", url=url, versions=len(added), new=new)
-            if added:
-                self._import_rows_result = (
-                    _import_summary(len(added), new, url),
-                    self._product_import_rows(added, imported.new),
-                )
-            else:
-                self._knxprod_result = S.URL_IMPORT_EMPTY
-
-        self._run_bg(S.URL_DOWNLOADING, worker, cancel=cancel)
-
-    def _start_folder_import(self, folder: str) -> None:
-        """Import every supported product source found under ``folder`` on a worker thread: a
-        .knxprod, a .vd1-.vd5 product database, an OpenKNX release ZIP, or a raw KNX product XML.
-        Files that are not a product source are skipped."""
-
-        def candidates() -> list[Path]:
-            from xknxeditor.prod.vd import is_vd_file
-
-            return sorted(
-                p
-                for p in Path(folder).rglob("*")
-                if p.is_file()
-                and (
-                    p.suffix.lower() in (".knxprod", ".zip", ".xml")
-                    or is_vd_file(p.name)
-                )
-            )
-
-        self._start_product_files_import(
-            folder,
-            candidates,
-            (S.FOLDER_IMPORTING, S.FOLDER_IMPORT_EMPTY, S.FOLDER_IMPORT_FAILED),
-        )
-
-    def _start_files_import(self, paths: list[str]) -> None:
-        """Import the product files chosen in the browser UI (uploaded, or in its file folder) on a
-        worker thread, as :meth:`_start_folder_import` does for a folder's files."""
-        self._start_product_files_import(
-            ", ".join(Path(p).name for p in paths),
-            lambda: [Path(p) for p in paths],
-            (S.FILES_IMPORTING, S.FILES_IMPORT_EMPTY, S.FILES_IMPORT_FAILED),
-        )
-
-    def _start_product_files_import(
-        self,
-        source: str,
-        candidates: Callable[[], list[Path]],
-        texts: tuple[str, str, str],
-    ) -> None:
-        """Import each product source ``candidates()`` lists on a worker thread; files that are not
-        a product source are skipped. The imported versions are listed afterwards under ``source``.
-        ``texts``: progress, nothing new, failed. Cancel stops before the next file (and within a
-        file's import, which then stores nothing); the files imported before are kept and listed."""
-        importing, empty, failed = texts
-        cancel = threading.Event()
-
-        def worker() -> None:
-            try:
-                master = master_xml_bytes()
-                if master is None:
-                    raise RuntimeError(
-                        "KNX master data unavailable (offline and not cached) — connect to the "
-                        "internet once so it can be downloaded, then retry"
-                    )
-                added_all: list[ProductSummary] = []
-                new_keys: set[tuple[str, str]] = set()
-                for path in candidates():
-                    if cancel.is_set():
-                        break
-                    try:
-                        data = path.read_bytes()
-                        # Takes the IO lock to write, after converting (see _start_url_import).
-                        imported = self._catalog_service.import_product_source_contents(
-                            data,
-                            master,
-                            cancel=cancel,
-                            progress=self._conversion_progress,
-                            parsed_share=self._parsed_share,
-                        )
-                    except ImportCancelled:
-                        break
-                    except Exception as e:
-                        self._log.debug(
-                            "skipped file in product import",
-                            path=str(path),
-                            error=f"{type(e).__name__}: {e}",
-                        )
-                        continue
-                    added_all.extend(imported.products)
-                    new_keys |= imported.new
-                # Two identical files map to the same stored archive, so drop repeats while keeping
-                # first-seen order.
-                seen: set[tuple[str, str]] = set()
-                deduped: list[ProductSummary] = []
-                for product in added_all:
-                    key = (product.product_ref_id, product.hardware2program_ref_id)
-                    if key not in seen:
-                        seen.add(key)
-                        deduped.append(product)
-                added_all = deduped
-                new = len(seen & new_keys)
-                self._project_service.refresh_catalog_resolution(rebuild=True)
-            except Exception as e:
-                self._log.error(
-                    "product import failed",
-                    source=source,
-                    error=f"{type(e).__name__}: {e}",
-                )
-                self._knxprod_result = failed.format(error=str(e))
-                return
-            self._log.info(
-                "imported products", source=source, versions=len(added_all), new=new
-            )
-            if added_all:
-                self._import_rows_result = (
-                    _import_summary(len(added_all), new, source),
-                    self._product_import_rows(added_all, new_keys),
-                )
-            else:
-                self._knxprod_result = S.IMPORT_CANCELLED if cancel.is_set() else empty
-
-        self._run_bg(importing, worker, cancel=cancel)
-
-    def _ask_vd_password(self, retry: Callable[[], None]) -> None:
-        """Ask for a product database's password; ``retry`` runs once it is stored."""
-        self._vd_password_retry = retry
-        self._vd_password_requested = True
-
-    def _render_vd_password_modal(self) -> None:
-        title = f"{S.VD_PASSWORD_TITLE}###vd-password"
-        # Opened once the import's worker (and its progress modal) is gone.
-        if self._vd_password_requested and self._bg_thread is None:
-            imgui.open_popup(title)
-            self._vd_password_requested = False
-        if not begin_dialog(title, width=440.0):
-            return
-        imgui.text_wrapped(S.VD_PASSWORD_PROMPT)
-        imgui.set_next_item_width(-1)
-        focus_when_appearing()
-        submitted, self._vd_password = imgui.input_text(
-            "##vd-password",
-            self._vd_password,
-            imgui.InputTextFlags_.password | imgui.InputTextFlags_.enter_returns_true,
-        )
-        imgui.spacing()
-        imgui.push_text_wrap_pos(0.0)
-        imgui.text_disabled(S.VD_PASSWORD_HINT)
-        imgui.pop_text_wrap_pos()
-        _link(_VD_PASSWORD_HINT_URL)
-        clicked = dialog_buttons(S.BTN_OK, S.BTN_CANCEL)
-        retry = self._vd_password_retry
-        if (clicked == 0 or submitted) and self._vd_password:
-            from editor_gui.plugins.catalog.service import store_vd_password
-
-            store_vd_password(self._vd_password)
-            self._vd_password = ""
-            self._vd_password_retry = None
-            imgui.close_current_popup()
-            if retry is not None:
-                retry()
-        elif clicked == 1:
-            self._vd_password = ""
-            self._vd_password_retry = None
-            imgui.close_current_popup()
-        end_dialog()
 
     def _open_palette(self) -> None:
         """The command palette (Edit menu, Ctrl+P), with an empty query."""
@@ -1831,172 +1317,6 @@ class KnxGuiApp(
             ctrl and imgui.is_key_pressed(imgui.Key.e) and self._project_service.is_open
         ):
             self._export_knxproj()
-
-    def _product_import_rows(
-        self,
-        added: list[ProductSummary],
-        new: frozenset[tuple[str, str]] | set[tuple[str, str]],
-    ) -> list[_ProductRow]:
-        """One pre-formatted table row per imported product version, with its technical facts
-        (order number, application + real version, mask, KNX Secure, size, bus current, media,
-        registration) and whether it is new (its product and hardware program in ``new``);
-        the new ones first, each part sorted for reading."""
-
-        def is_new(p: ProductSummary) -> bool:
-            return (p.product_ref_id, p.hardware2program_ref_id) in new
-
-        rows: list[_ProductRow] = []
-        for product in sorted(
-            added,
-            key=lambda p: (
-                not is_new(p),
-                (p.manufacturer_name or "").lower(),
-                (p.name or "").lower(),
-                p.order_number or "",
-            ),
-        ):
-            facts = self._catalog_service.product_facts(product.hardware2program_ref_id)
-            application = product.application_name or ""
-            if facts and facts.is_secure:
-                application = (
-                    f"{application}  ·  {S.KNXPROD_DETAIL_SECURE}"
-                    if application
-                    else S.KNXPROD_DETAIL_SECURE
-                )
-            parsed = parse_app_id(product.application_id or "")
-            if parsed is not None:
-                version = f"v{parsed.version}"
-            elif product.application_version is not None:
-                version = f"v{product.application_version}"
-            else:
-                version = ""
-            hardware = [
-                part
-                for part in (
-                    (
-                        S.KNXPROD_DETAIL_RAIL
-                        if product.is_rail_mounted
-                        else S.KNXPROD_DETAIL_FLUSH
-                    )
-                    if product.is_rail_mounted is not None
-                    else "",
-                    f"{product.width_mm:g} mm" if product.width_mm else "",
-                    f"{product.bus_current:g} mA" if product.bus_current else "",
-                    "/".join(facts.mediums) if facts and facts.mediums else "",
-                )
-                if part
-            ]
-            registered = [
-                part
-                for part in (
-                    facts.registration_number if facts else None,
-                    date_text(facts.registration_date)
-                    if facts and facts.registration_date
-                    else None,
-                )
-                if part
-            ]
-            rows.append(
-                _ProductRow(
-                    manufacturer=product.manufacturer_name or product.manufacturer_id,
-                    product=product.name
-                    or product.application_name
-                    or product.product_ref_id,
-                    order=product.order_number or "",
-                    application=application,
-                    version=version,
-                    mask=facts.mask_version if facts and facts.mask_version else "",
-                    hardware="  ·  ".join(hardware),
-                    registered="  ·  ".join(registered),
-                    new=is_new(product),
-                )
-            )
-        return rows
-
-    def _load_product(self, path: str) -> None:
-        # A .knxproj is a full project archive, not a product catalog. The file filter is only
-        # advisory on macOS, so a .knxproj can be picked in the "Load .knxprod" dialog; route it
-        # to the project importer (as "Open Project" already does) so its devices get built.
-        # Importing it as a catalog would only extract the embedded product XMLs and then show an
-        # empty device tree, which looks like the project loaded but has "no devices".
-        if path.lower().endswith(".knxproj"):
-            self._prompt_import_dest(path)
-            return
-
-        cancel = threading.Event()
-
-        def worker() -> None:
-            # The import holds the catalog lock while it writes, so per-frame catalog reads bail
-            # (see io_guarded); a product database is converted before, without the lock.
-            self._log.info("loading knxprod", path=path)
-            try:
-                imported = self._catalog_service.import_knxprod_contents(
-                    Path(path),
-                    cancel=cancel,
-                    progress=self._conversion_progress,
-                    parsed_share=self._parsed_share,
-                )
-                # Devices of the open project that lacked this product load now.
-                self._project_service.refresh_catalog_resolution(rebuild=True)
-                name = Path(path).name
-                if added := imported.products:
-                    new = sum(imported.is_new(product) for product in added)
-                    self._log.info(
-                        "added applications to catalog", count=len(added), new=new
-                    )
-                    self._import_rows_result = (
-                        _import_summary(len(added), new, name),
-                        self._product_import_rows(added, imported.new),
-                    )
-                else:
-                    self._log.info("knxprod held no products", path=path)
-                    self._knxprod_result = S.KNXPROD_IMPORT_NOTHING_NEW.format(
-                        name=name
-                    )
-            except ImportCancelled:
-                self._log.info("knxprod import cancelled", path=path)
-                self._knxprod_result = S.IMPORT_CANCELLED
-            except PasswordRequired:
-                # A locally built app with no bundled or stored password: ask, store, retry.
-                self._log.info("product database needs a password", path=path)
-                self._ask_vd_password(lambda: self._load_product(path))
-            except ArchiveError as e:
-                self._log.error("archive error", path=path, error=str(e))
-            except (OSError, ValueError) as e:
-                self._log.error(
-                    "import error", path=path, error=f"{type(e).__name__}: {e}"
-                )
-            except Exception as e:
-                # A product-parser bug on an odd .knxprod (e.g. AssertionError/KeyError, not an
-                # OSError/ValueError) must be reported in the log, not crash the editor.
-                self._log.error(
-                    "knxprod load failed (unsupported product data?)",
-                    path=path,
-                    error=f"{type(e).__name__}: {e}",
-                )
-
-        # A .vd1-.vd5 product database is converted first, which takes a while for a big one.
-        from xknxeditor.prod.vd import is_vd_file
-
-        progress = (
-            S.PROGRESS_CONVERT_VD if is_vd_file(path) else S.PROGRESS_LOAD_KNXPROD
-        )
-        self._run_bg(progress, worker, cancel=cancel)
-
-    def _conversion_progress(self, done: int, total: int) -> None:
-        """Progress of a product database conversion (application programs converted, all); once
-        it is done, the import of the result follows."""
-        if done >= total:
-            self.set_progress(None, S.PROGRESS_LOAD_KNXPROD)
-            return
-        self.set_progress(
-            done / total, S.PROGRESS_APPLICATION_PROGRAMS.format(done=done, total=total)
-        )
-
-    def _parsed_share(self, share: float) -> None:
-        """Progress of a product import: the share of its application programs parsed; the
-        rest of the import (storing them in the catalog) follows."""
-        self.set_progress(share if share < 1 else None, S.PROGRESS_LOAD_KNXPROD)
 
     def _sync_device_section(self) -> None:
         """While a space is selected in the Buildings tree, an area or a line in the Topology tree,
@@ -2455,21 +1775,6 @@ class KnxGuiApp(
             if imgui.menu_item(S.MENU_EXIT, "", False)[0]:
                 self._exit()
 
-    def _choose_product_file(self) -> None:
-        """Choose a product database to import into the catalog."""
-        if not self._can_launch_file_dialog():
-            return
-        self._open_file_dialog = file_dialogs.open_file(
-            S.FILE_DIALOG_PRODUCT_TITLE,
-            "",
-            [
-                S.FILE_DIALOG_PRODUCT_FILTER,
-                "*.knxprod *.vd1 *.vd2 *.vd3 *.vd4 *.vd5",
-                S.FILE_DIALOG_ALL_FILES,
-                "*",
-            ],
-        )
-
     def _render_edit_menu(self) -> None:
         if imgui.menu_item(S.MENU_UNDO, S.SHORTCUT_UNDO, False, self._can_undo())[0]:
             self._undo()
@@ -2498,14 +1803,6 @@ class KnxGuiApp(
         if imgui.menu_item(S.MENU_ABOUT, "", False)[0]:
             self._about_requested = True
 
-    def _open_feedback(self, url: str) -> None:
-        """Open a page of the project's GitHub issues in the default browser: a new report with
-        what the editor knows about itself filled in (see :mod:`editor_gui.feedback`), or the list."""
-        try:
-            open_url(url)
-        except Exception as e:
-            self._log.error("could not open feedback page", url=url, error=str(e))
-
     def _open_folder(self, path: Path) -> None:
         """Reveal a directory in the OS file manager (created if missing); in the browser UI, list
         its files for download."""
@@ -2523,521 +1820,6 @@ class KnxGuiApp(
                 subprocess.Popen(["xdg-open", str(path)])
         except Exception as e:
             self._log.error("could not open folder", path=str(path), error=str(e))
-
-    def _render_knxprod_result_modal(self) -> None:
-        # A finished catalog import shows a modal: a detailed product table on success, else a short
-        # message ("nothing new" / error). The worker hands the result over via _knxprod_result /
-        # _import_rows_result; latch into _knxprod_msg / _import_rows, which stay set until OK.
-        if self._knxprod_result is not None:
-            self._knxprod_msg = self._knxprod_result
-            self._knxprod_result = None
-        if self._import_rows_result is not None:
-            self._import_rows = self._import_rows_result
-            self._import_rows_result = None
-        if self._knxprod_msg is None and self._import_rows is None:
-            return
-        if not imgui.is_popup_open(S.KNXPROD_IMPORT_TITLE):
-            # Don't steal the stage from another modal (e.g. an auto-update prompt at the same popup
-            # depth) — opening ours there would dismiss it. Wait until no popup is open, then raise
-            # ours. If ours was itself displaced, this re-opens it once the other closes, so the
-            # result is never silently lost.
-            if imgui.is_popup_open("", imgui.PopupFlags_.any_popup):
-                return
-            imgui.open_popup(S.KNXPROD_IMPORT_TITLE)
-        # As wide as the product table's content (within limits; a narrow screen gets the width
-        # there is, the table scrolls sideways there).
-        width = (
-            min(
-                max(1000.0, self._product_table_width(self._import_rows[1]) + 40.0),
-                1400.0,
-            )
-            if self._import_rows is not None
-            else 560.0
-        )
-        if not begin_dialog(S.KNXPROD_IMPORT_TITLE, width=width):
-            return
-        if self._import_rows is not None:
-            header, product_rows = self._import_rows
-            imgui.text_wrapped(header)
-            imgui.spacing()
-            self._render_product_table(product_rows)
-        else:
-            assert self._knxprod_msg is not None
-            line_h = imgui.get_text_line_height_with_spacing()
-            lines = self._knxprod_msg.count("\n") + 1
-            height = min(px(380.0), lines * line_h + px(8.0))
-            if imgui.begin_child("##knxprod_result_body", imgui.ImVec2(0.0, height)):
-                imgui.push_text_wrap_pos(0.0)
-                imgui.text_unformatted(self._knxprod_msg)
-                imgui.pop_text_wrap_pos()
-            imgui.end_child()
-        if dialog_buttons(S.BTN_OK) == 0:
-            self._knxprod_msg = None
-            self._import_rows = None
-            imgui.close_current_popup()
-        end_dialog()
-
-    def _render_product_table(self, rows: list[_ProductRow]) -> None:
-        """The imported product versions as a one-row-per-product table, each first with whether
-        it is new or was in the catalog already. The columns are as wide as their content: a short
-        one exactly (up to a limit), the free-text ones share the rest of the dialog by their
-        content; where the dialog is narrower than that (a phone), the table scrolls sideways.
-        Overflow in any cell is clipped with a hover tooltip."""
-        columns = _product_columns()
-        widths = self._product_column_widths(rows)
-        flags = (
-            imgui.TableFlags_.borders_inner
-            | imgui.TableFlags_.row_bg
-            | imgui.TableFlags_.resizable
-            | imgui.TableFlags_.reorderable
-            | imgui.TableFlags_.scroll_y
-            | imgui.TableFlags_.no_saved_settings
-        )
-        table_width = self._product_table_width(rows)
-        height = min(px(380.0), text_table_height(len(rows), table_width))
-        # Its own table per import result: the widths follow each one's content.
-        if not begin_data_table(
-            f"##product_import_{id(rows)}",
-            len(columns),
-            flags,
-            imgui.ImVec2(0.0, height),
-            min_width=table_width,
-        ):
-            return
-        for (label, _get, stretch, cap), width in zip(columns, widths, strict=True):
-            if stretch:
-                imgui.table_setup_column(
-                    label, imgui.TableColumnFlags_.width_stretch, width
-                )
-            else:
-                imgui.table_setup_column(
-                    label,
-                    imgui.TableColumnFlags_.width_fixed,
-                    min(width, px(cap)) if cap else width,
-                )
-        data_table_headers()
-        new_color = status_color("success")
-        for row in rows:
-            imgui.table_next_row()
-            imgui.table_set_column_index(0)
-            if row.new:
-                imgui.text_colored(new_color, _product_status(row))
-            else:
-                imgui.text_disabled(_product_status(row))
-            for index, (_label, get, _stretch, _cap) in enumerate(columns[1:], 1):
-                imgui.table_set_column_index(index)
-                text_clipped_tooltip(get(row))
-        imgui.end_table()
-
-    def _product_column_widths(self, rows: list[_ProductRow]) -> list[float]:
-        """The width of the widest text of each column (its header or a cell), made once per
-        import result and font size."""
-        key = (id(rows), imgui.get_font_size())
-        if self._product_widths[0] != key:
-            self._product_widths = (
-                key,
-                [
-                    max(
-                        imgui.calc_text_size(text).x
-                        for text in (label, *(get(row) for row in rows))
-                    )
-                    for label, get, _stretch, _cap in _product_columns()
-                ],
-            )
-        return self._product_widths[1]
-
-    def _product_table_width(self, rows: list[_ProductRow]) -> float:
-        """The width (unscaled pixels) the product table needs to show its texts unclipped: the
-        short columns up to their limit, the free-text ones whole."""
-        pad = 2 * imgui.get_style().cell_padding.x
-        total = sum(
-            (min(width, px(cap)) if cap else width) + pad
-            for (_label, _get, _stretch, cap), width in zip(
-                _product_columns(), self._product_column_widths(rows), strict=True
-            )
-        )
-        return total / px(1.0)
-
-    def _render_about_modal(self) -> None:
-        if self._about_requested:
-            imgui.open_popup(S.ABOUT_TITLE)
-            self._about_requested = False
-        if not begin_dialog(S.ABOUT_TITLE, width=420.0):
-            return
-        imgui.text(S.APP_TITLE)
-        imgui.text_disabled(S.ABOUT_VERSION.format(version=build_info.version_text()))
-        imgui.spacing()
-        imgui.text_wrapped(S.ABOUT_TEXT)
-        imgui.spacing()
-        imgui.text_disabled(S.ABOUT_LICENSE)
-        imgui.text(S.ABOUT_WEBSITE)
-        imgui.same_line()
-        _link(_REPO_URL)
-        clicked = dialog_buttons(S.MENU_CHECK_UPDATES, S.BTN_OK)
-        if clicked == 0:
-            self._start_update_check(manual=True)
-        elif clicked == 1:
-            imgui.close_current_popup()
-        # The check's dialogs open on top of this one, which stays open behind them.
-        self._render_update_check_modal()
-        self._render_update_modal()
-        end_dialog()
-
-    def _render_update_check_modal(self) -> None:
-        """A user-triggered update check: running, then up to date or why it failed. A found update
-        replaces it with the update dialog."""
-        if self._update_check_open_requested:
-            imgui.open_popup(S.MENU_CHECK_UPDATES)
-            self._update_check_open_requested = False
-        if not begin_dialog(S.MENU_CHECK_UPDATES, width=420.0):
-            return
-        state = self._update_check_state
-        if state is None:
-            imgui.close_current_popup()
-            end_dialog()
-            return
-        if state == "checking":
-            imgui.text(S.UPDATE_CHECKING)
-        elif state == "current":
-            imgui.text_wrapped(S.UPDATE_UP_TO_DATE.format(version=__version__))
-        else:
-            imgui.text_wrapped(
-                S.UPDATE_CHECK_FAILED.format(error=self._update_check_error)
-            )
-        label = S.BTN_CANCEL if state == "checking" else S.BTN_OK
-        if dialog_buttons(label) == 0:
-            self._update_check_state = None
-            imgui.close_current_popup()
-        end_dialog()
-
-    def _render_update_modal(self) -> None:
-        if self._update_prompt_requested:
-            imgui.open_popup(S.UPDATE_TITLE)
-            self._update_prompt_requested = False
-        if not begin_dialog(S.UPDATE_TITLE, width=460.0):
-            return
-        info = self._update_info
-        if info is None:
-            end_dialog()
-            return
-        imgui.text_wrapped(
-            S.UPDATE_AVAILABLE.format(latest=info.version, current=__version__)
-        )
-        if info.notes:
-            imgui.spacing()
-            imgui.separator()
-            imgui.text_disabled(S.UPDATE_NOTES_HEADER)
-            if imgui.begin_child("##update-notes", px_vec2(0.0, 220.0), True):
-                # The release notes are Markdown: short sections of short items, laid out closer
-                # than help pages.
-                render_markdown(
-                    info.notes, COMPACT_MARKDOWN, self._update_notes_selection
-                )
-            imgui.end_child()
-        if host.home_assistant():
-            # Home Assistant updates the editor with its integration.
-            imgui.spacing()
-            imgui.text_wrapped(S.UPDATE_HOME_ASSISTANT_INTEGRATION)
-            # Nothing to choose: the dialog only informs. Seen once, the check at start does not
-            # show this version again (Help > Check for Updates still does).
-            if dialog_buttons(S.BTN_CLOSE) == 0:
-                self._skip_update_version(info.version)
-                imgui.close_current_popup()
-            end_dialog()
-            return
-        installer = self._update_installer(info)
-        if installer is not None:
-            imgui.spacing()
-            imgui.text_wrapped(S.UPDATE_INSTALL_HINT)
-        clicked = dialog_buttons(
-            S.UPDATE_INSTALL if installer is not None else S.UPDATE_DOWNLOAD,
-            S.UPDATE_SKIP,
-            S.UPDATE_LATER,
-        )
-        if clicked == 0 and installer is not None:
-            self._install_update(installer)
-            imgui.close_current_popup()
-        elif clicked == 0:
-            try:
-                open_url(info.url)
-            except Exception as e:
-                self._log.error(
-                    "could not open release page", url=info.url, error=str(e)
-                )
-            imgui.close_current_popup()
-        elif clicked == 1:
-            self._skip_update_version(info.version)
-            imgui.close_current_popup()
-        elif clicked == 2:
-            imgui.close_current_popup()
-        end_dialog()
-
-    def _update_installer(self, info: UpdateInfo) -> ReleaseAsset | None:
-        """The release's installer for this machine, when this installation updates in place."""
-        if self._update_scope is None:
-            return None
-        return self_update.pick_installer(info.assets, platform.machine())
-
-    def _install_update(self, installer: ReleaseAsset) -> None:
-        """Download ``installer`` behind the progress modal, then run it and exit; it restarts the
-        app with the project that is open now."""
-        scope = self._update_scope
-        if scope is None:
-            return
-        target = Path(tempfile.mkdtemp(prefix="xknx-update-")) / installer.name
-        project = self._project_service.path if self._project_service.is_open else None
-        open_project = str(project) if project is not None else None
-        megabyte = 1024 * 1024
-
-        def report(done: int, total: int) -> None:
-            self.set_progress(
-                done / total if total else None,
-                S.UPDATE_DOWNLOAD_PROGRESS.format(
-                    done=done // megabyte, total=total // megabyte
-                )
-                if total
-                else "",
-            )
-
-        def worker() -> None:
-            try:
-                self_update.download(installer, target, report)
-            except Exception as e:
-                self._log.error(
-                    "update could not be downloaded", url=installer.url, error=str(e)
-                )
-                return
-            self._ui_executor.submit(
-                lambda: self._start_update(target, scope, open_project)
-            )
-
-        self._run_bg(S.PROGRESS_DOWNLOAD_UPDATE, worker)
-
-    def _start_update(
-        self, installer: Path, scope: str, open_project: str | None
-    ) -> None:
-        try:
-            self_update.start_installer(
-                installer, self_update.installer_arguments(scope, open_project)
-            )
-        except OSError as e:
-            self._log.error(
-                "could not start the installer", path=str(installer), error=str(e)
-            )
-            return
-        self._log.info("update installer started", path=str(installer))
-        # The updated app opens it again.
-        self._fresh_untitled = None
-        hello_imgui.get_runner_params().app_shall_exit = True
-
-    # --- compact project ---------------------------------------------------
-
-    def _can_compact(self) -> bool:
-        """Compact needs an open project and no other background task (it rewrites the file)."""
-        return (
-            self._project_service.is_open
-            and self._bg_thread is None
-            and self._import_thread is None
-            and not (self._myknx_thread is not None and self._myknx_thread.is_alive())
-        )
-
-    def _compact_progress(
-        self, step: str, done: int, total: int, *, applying: bool
-    ) -> None:
-        """Map a compaction step to the progress modal: the product data analysis fills the bar (up
-        to 80 percent when applying), storing follows, compacting the file runs indeterminate."""
-        if step == STEP_DEVICES:
-            self.set_progress(0.0, S.COMPACT_STEP_DEVICES)
-        elif step.startswith(f"{STEP_MANUFACTURER}:"):
-            mid = step.split(":", 1)[1]
-            text = S.COMPACT_STEP_REMOVE if applying else S.COMPACT_STEP_ANALYSE
-            share = 0.8 if applying else 1.0
-            self.set_progress(
-                share * done / total if total else None,
-                text.format(manufacturer=mid),
-            )
-        elif step == STEP_STORE:
-            self._progress_cancel = None
-            self.set_progress(0.85, S.COMPACT_STEP_STORE)
-        elif step == STEP_VACUUM:
-            self.set_progress(1.0 if done else None, S.COMPACT_STEP_VACUUM)
-
-    def _start_compact_analysis(self) -> None:
-        """Analyse in the background what Compact Project would remove, then ask to confirm."""
-        if not self._can_compact():
-            return
-        self._compact_session = self._project_service.download_generation
-
-        def worker() -> None:
-            result = self._project_service.analyse_compaction(
-                lambda step, done, total: self._compact_progress(
-                    step, done, total, applying=False
-                )
-            )
-            if result is not None:
-                self._compact_analysis = result
-                self._compact_confirm_requested = True
-
-        self._run_bg(S.PROGRESS_COMPACT_ANALYSE, worker)
-
-    def _start_compact(self) -> None:
-        """Compact the project that was analysed in the background; cancellable until it starts
-        writing."""
-        if not self._can_compact():
-            return
-        self._compact_cancel = False
-        session = self._compact_session
-
-        def worker() -> None:
-            try:
-                with self._catalog_service.io_lock:
-                    if self._project_service.download_generation != session:
-                        self._log.warning("not compacted: another project is open")
-                        return
-                    result = self._project_service.compact(
-                        lambda step, done, total: self._compact_progress(
-                            step, done, total, applying=True
-                        ),
-                        cancelled=lambda: self._compact_cancel,
-                    )
-            except CompactCancelled:
-                self._log.info("compact project cancelled")
-                self._flash_toast(S.COMPACT_CANCELLED)
-                return
-            if result is not None:
-                self._compact_result = result
-                self._compact_result_requested = True
-
-        self._run_bg(S.PROGRESS_COMPACT, worker)
-        self._progress_cancel = self._request_compact_cancel
-
-    def _request_compact_cancel(self) -> None:
-        self._compact_cancel = True
-
-    def _render_compact_modal(self) -> None:
-        """Confirm Compact Project: what will be removed, the file sizes and the warning."""
-        if self._compact_session != self._project_service.download_generation:
-            # Another project is open than the one analysed.
-            self._compact_analysis = None
-            self._compact_confirm_requested = False
-        if self._compact_confirm_requested:
-            imgui.open_popup(S.COMPACT_TITLE)
-            self._compact_confirm_requested = False
-        if not begin_dialog(S.COMPACT_TITLE, width=600.0):
-            return
-        analysis = self._compact_analysis
-        if analysis is None:
-            imgui.close_current_popup()
-            end_dialog()
-            return
-        report = analysis.report
-        if report.nothing_removed:
-            imgui.text_wrapped(S.COMPACT_NOTHING_UNUSED)
-        else:
-            imgui.text_wrapped(S.COMPACT_INTRO)
-            imgui.spacing()
-            counts = [
-                (S.COMPACT_APPLICATIONS, report.application_programs),
-                (S.COMPACT_PRODUCTS, report.products),
-                (S.COMPACT_MANUFACTURERS, report.manufacturers),
-            ]
-            if imgui.begin_table(
-                "##compact_counts", 2, imgui.TableFlags_.sizing_fixed_fit
-            ):
-                for label, items in counts:
-                    imgui.table_next_row()
-                    imgui.table_next_column()
-                    imgui.text_disabled(label)
-                    imgui.table_next_column()
-                    imgui.text(str(len(items)))
-                imgui.end_table()
-            if collapsing_header(S.COMPACT_DETAILS):
-                details = [
-                    *counts,
-                    (S.COMPACT_HARDWARE, report.hardware),
-                    (S.COMPACT_CATALOG_ITEMS, report.catalog_items),
-                    (S.COMPACT_BAGGAGES, report.baggages),
-                ]
-                master = self._connection_service.master
-                names = {
-                    **(dict(master.manufacturers) if master is not None else {}),
-                    **report.names,
-                }
-                imgui.begin_child("##compact_details", px_vec2(0.0, 220.0))
-                for label, items in details:
-                    if not items:
-                        continue
-                    imgui.text_disabled(f"{label} ({len(items)})")
-                    for item in items:
-                        name = names.get(item)
-                        if name:
-                            imgui.bullet_text(name)
-                            imgui.same_line()
-                            imgui.text_disabled(item)
-                        else:
-                            imgui.bullet_text(item)
-                imgui.end_child()
-        imgui.spacing()
-        if imgui.begin_table("##compact_sizes", 2, imgui.TableFlags_.sizing_fixed_fit):
-            for label, size in (
-                (S.COMPACT_SIZE_NOW, analysis.file_size_before),
-                (S.COMPACT_SIZE_ESTIMATE, analysis.file_size_after),
-            ):
-                imgui.table_next_row()
-                imgui.table_next_column()
-                imgui.text_disabled(label)
-                imgui.table_next_column()
-                imgui.text(human_size(size))
-            imgui.end_table()
-        if not report.nothing_removed:
-            imgui.spacing()
-            imgui.push_style_color(imgui.Col_.text, status_color("warning"))
-            imgui.text_wrapped(S.COMPACT_WARNING)
-            imgui.pop_style_color()
-        clicked = dialog_buttons(S.COMPACT_CONFIRM, S.BTN_CANCEL)
-        if clicked == 0:
-            self._compact_analysis = None
-            imgui.close_current_popup()
-            self._start_compact()
-        elif clicked == 1:
-            self._compact_analysis = None
-            imgui.close_current_popup()
-        end_dialog()
-
-    def _render_compact_result_modal(self) -> None:
-        """Show the file size before and after Compact Project."""
-        if self._compact_result_requested:
-            imgui.open_popup(S.COMPACT_RESULT_TITLE)
-            self._compact_result_requested = False
-        if not begin_dialog(S.COMPACT_RESULT_TITLE, min_width=420.0):
-            return
-        result = self._compact_result
-        if result is None:
-            imgui.close_current_popup()
-            end_dialog()
-            return
-        imgui.text_wrapped(S.COMPACT_RESULT_TEXT)
-        imgui.spacing()
-        report = result.report
-        rows = [
-            (S.COMPACT_SIZE_BEFORE, human_size(result.file_size_before)),
-            (S.COMPACT_SIZE_AFTER, human_size(result.file_size_after)),
-            (S.COMPACT_APPLICATIONS, str(len(report.application_programs))),
-            (S.COMPACT_PRODUCTS, str(len(report.products))),
-            (S.COMPACT_MANUFACTURERS, str(len(report.manufacturers))),
-        ]
-        if imgui.begin_table("##compact_result", 2, imgui.TableFlags_.sizing_fixed_fit):
-            for label, value in rows:
-                imgui.table_next_row()
-                imgui.table_next_column()
-                imgui.text_disabled(label)
-                imgui.table_next_column()
-                imgui.text(value)
-            imgui.end_table()
-        if dialog_buttons(S.COMPACT_CLOSE) == 0:
-            self._compact_result = None
-            imgui.close_current_popup()
-        end_dialog()
 
     def release_unused_parameters(self) -> None:
         """Release the evaluated parameters no panel or tool used in the last frame, outside the

@@ -22,6 +22,15 @@ msgstr "Připojit při spuštění"
 msgid "At start, the editor looks for KNX interfaces and connects to the one used last. Turned off, it connects only when you choose."
 msgstr "Při spuštění editor vyhledá rozhraní KNX a připojí se k naposledy použitému. Je-li vypnuto, připojí se jen tehdy, když to zvolíte."
 
+msgid "Connect to the KNX Bus at Startup?"
+msgstr "Připojit se ke sběrnici KNX při spuštění?"
+
+msgid "The editor can look for KNX interfaces and connect to one, now and at every start. Otherwise it connects only when you choose. You can change both answers later in the settings."
+msgstr "Editor může vyhledat rozhraní KNX a připojit se k jednomu z nich, nyní i při každém spuštění. Jinak se připojí jen tehdy, když to zvolíte. Obě odpovědi můžete později změnit v nastavení."
+
+msgid "Don't Connect"
+msgstr "Nepřipojovat"
+
 msgid "Block Bus Writes"
 msgstr "Blokovat zápisy na sběrnici"
 

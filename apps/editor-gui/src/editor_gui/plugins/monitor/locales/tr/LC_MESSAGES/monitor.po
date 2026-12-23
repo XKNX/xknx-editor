@@ -183,6 +183,18 @@ msgstr "Telegramlar dışa aktarılmadı. Yine de temizlensin mi?"
 msgid "The telegrams have not been exported. Loading a recording replaces them and stops the recording. Continue?"
 msgstr "Telegramlar dışa aktarılmadı. Bir kaydın yüklenmesi onların yerini alır ve kaydı durdurur. Devam edilsin mi?"
 
+msgid "The telegrams saved for this project are removed too. Clear them anyway?"
+msgstr "Bu proje için kaydedilen telegramlar da kaldırılır. Yine de temizlensin mi?"
+
+msgid "Loading a recording replaces the telegrams, also those saved for this project, and stops the recording. Continue?"
+msgstr "Bir kaydın yüklenmesi, bu proje için kaydedilenler dahil telegramların yerini alır ve kaydı durdurur. Devam edilsin mi?"
+
+msgid "The saved telegrams of the Group Monitor could not be read. Their file was kept as {path}."
+msgstr "Grup İzleme için kaydedilen telegramlar okunamadı. Dosyaları {path} olarak saklandı."
+
+msgid "Not sent: Block Bus Writes is on (Settings > Connection)"
+msgstr "Gönderilmedi: “Hatta Yazmayı Engelle” açık (Ayarlar > Bağlantı)"
+
 msgid "Loading a recording replaces the telegrams and stops the recording. Continue?"
 msgstr "Bir kaydın yüklenmesi telegramların yerini alır ve kaydı durdurur. Devam edilsin mi?"
 

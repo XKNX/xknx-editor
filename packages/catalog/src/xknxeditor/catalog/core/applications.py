@@ -371,6 +371,12 @@ def get_application_facts(db: Session, application_id: str) -> ApplicationFacts 
         ),
         context_help_file=attributes.get("ContextHelpFile"),
         icon_file=attributes.get("IconFile"),
+        max_security_group_key_table_entries=int(
+            attributes.get("MaxSecurityGroupKeyTableEntries", "0")
+        ),
+        max_security_individual_address_entries=int(
+            attributes.get("MaxSecurityIndividualAddressEntries", "0")
+        ),
     )
 
 

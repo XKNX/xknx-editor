@@ -184,6 +184,18 @@ msgstr "Les télégrammes n'ont pas été exportés. Les effacer quand même ?"
 msgid "The telegrams have not been exported. Loading a recording replaces them and stops the recording. Continue?"
 msgstr "Les télégrammes n'ont pas été exportés. Le chargement d'un enregistrement les remplace et arrête l'enregistrement. Continuer ?"
 
+msgid "The telegrams saved for this project are removed too. Clear them anyway?"
+msgstr "Les télégrammes enregistrés pour ce projet sont aussi supprimés. Les effacer quand même ?"
+
+msgid "Loading a recording replaces the telegrams, also those saved for this project, and stops the recording. Continue?"
+msgstr "Le chargement d'un enregistrement remplace les télégrammes, y compris ceux enregistrés pour ce projet, et arrête l'enregistrement. Continuer ?"
+
+msgid "The saved telegrams of the Group Monitor could not be read. Their file was kept as {path}."
+msgstr "Les télégrammes enregistrés du Moniteur de groupes n'ont pas pu être lus. Leur fichier a été conservé sous le nom {path}."
+
+msgid "Not sent: Block Bus Writes is on (Settings > Connection)"
+msgstr "Non envoyé : « Bloquer les écritures sur le bus » est activé (Paramètres > Connexion)"
+
 msgid "Loading a recording replaces the telegrams and stops the recording. Continue?"
 msgstr "Le chargement d'un enregistrement remplace les télégrammes et arrête l'enregistrement. Continuer ?"
 

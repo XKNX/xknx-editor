@@ -424,7 +424,12 @@ class RecoverPanel:
             self._snapshot_dialog = None
             if path:
                 target = Path(file_dialogs.with_extension(path, ".json"))
-                target.write_text(self._service.snapshot_text(), encoding="utf-8")
+                self._service.apply_status = ""
+                self._service.apply_error = ""
+                try:
+                    target.write_text(self._service.snapshot_text(), encoding="utf-8")
+                except OSError as exc:
+                    self._service.apply_error = str(exc)
         if self._import_dialog is not None and self._import_dialog.ready():
             paths = self._import_dialog.result()
             self._import_dialog = None
@@ -433,7 +438,9 @@ class RecoverPanel:
                 try:
                     text = source.read_text(encoding="utf-8")
                 except (OSError, UnicodeDecodeError) as exc:
-                    text = str(exc)
+                    self._service.apply_status = ""
+                    self._service.apply_error = f"{source.name}: {exc}"
+                    return
                 self._service.import_snapshot(text, source.name)
 
     def _create_project(self, target: Path, *, replace: bool = False) -> None:

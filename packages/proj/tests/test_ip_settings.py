@@ -8,7 +8,11 @@ from pathlib import Path
 import pytest
 
 from xknxeditor.proj import ProjectService
-from xknxeditor.proj.core.ip_settings import known_address, parse_ipv4
+from xknxeditor.proj.core.ip_settings import (
+    known_address,
+    next_free_address,
+    parse_ipv4,
+)
 from xknxeditor.proj.models import Device
 
 
@@ -42,6 +46,29 @@ def test_unknown_addresses() -> None:
     assert known_address("0.0.0.0") is None
     assert known_address("255.255.255.255") is None
     assert known_address("192.168.1.10") == "192.168.1.10"
+
+
+@pytest.mark.parametrize(
+    ("address", "mask", "used", "expected"),
+    [
+        ("10.0.0.7", "255.255.255.0", (), "10.0.0.8"),
+        ("10.0.0.7", "255.255.255.0", ("10.0.0.8", "10.0.0.9"), "10.0.0.10"),
+        # Not the broadcast address: on at the start of the network.
+        ("10.0.0.254", "255.255.255.0", ("10.0.0.1",), "10.0.0.2"),
+        ("10.0.0.255", "255.255.254.0", (), "10.0.1.0"),
+        # A network of two addresses uses both.
+        ("10.0.0.0", "255.255.255.254", (), "10.0.0.1"),
+        ("10.0.0.1", "255.255.255.252", ("10.0.0.2",), None),
+        ("10.0.0.7", "", (), None),
+        ("10.0.0.7", "255.0.255.0", (), None),
+        ("", "255.255.255.0", (), None),
+        ("224.0.0.1", "255.255.255.0", (), None),
+    ],
+)
+def test_the_next_free_address_of_a_network(
+    address: str, mask: str, used: tuple[str, ...], expected: str | None
+) -> None:
+    assert next_free_address(address, mask, used) == expected
 
 
 def _project(tmp_path: Path) -> tuple[ProjectService, str, int]:

@@ -18,6 +18,7 @@ from editor_gui.plugins.mcp.tools.project import (
     require_device,
     require_group_address_id,
 )
+from editor_gui.plugins.mcp.tools.structure import new_ip_addresses
 from editor_gui.plugins.project.extended_copy import (
     CopyOptionsError,
     ExtendedCopyOptions,
@@ -855,9 +856,11 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         with it those are dropped (with what is in them) and the copies do not link them.
         Nothing is copied when a KNX Secure table of a device would outgrow what its application
         allows (errors names the device).
-        Returns {copied, ids, node_ids, errors}: ids of the copies of the sources, node_ids of
-        all new devices. Device copies have the data of configuration plug-ins too; when they
-        lack some of it, errors names it although the copies were made."""
+        Returns {copied, ids, node_ids, new_ip_addresses, errors}: ids of the copies of the
+        sources, node_ids of all new devices. Device copies have the data of configuration plug-ins, the IP settings
+        (with a new address for a fixed one), the channel names and the texts of additional
+        addresses too, as project_copy_device tells; when they lack some of it, errors names it
+        although the copies were made."""
         require_project(ctx)
         plugin = _plugin()
         if target_line_address is not None:
@@ -947,6 +950,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 "copied": copied,
                 "ids": new_ids,
                 "node_ids": new_devices,
+                "new_ip_addresses": new_ip_addresses(project, before),
                 "errors": errors,
             }
 
@@ -1001,7 +1005,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         number, the MAC address and what was downloaded are not taken over: the new device has to
         be programmed. Undoable with project_undo (one step). Returns {replaced, mapped, errors}:
         replaced is false when nothing was changed, e.g. because KNX Secure does not allow one
-        of the links (errors then names the group object, the group address and the reason);
+        of the links (errors then names the group object, the group address and the reason) or a
+        KNX Secure table of a device would outgrow what its application allows (errors then names
+        the full device);
         mapped counts the objects whose links moved. When it was replaced, errors lists what was
         not taken over: linked or changed objects without a match, and e.g. channel names,
         additional addresses the new device does not have, or the plug-in data of the template

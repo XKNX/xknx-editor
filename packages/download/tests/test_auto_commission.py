@@ -37,7 +37,7 @@ async def _run(
     """Run ``download`` with the network stack faked out, returning the event trace."""
     trace: list[str] = []
 
-    async def fake_descriptor(xknx: XKNX, address: Any, security: Any) -> int | None:
+    async def fake_descriptor(*_args: Any) -> int | None:
         trace.append("probe")
         return 0x07B0 if present else None
 
@@ -51,6 +51,7 @@ async def _run(
         ip_system_broadcast: bool = False,
         serial_number_known: bool = False,
         confirm_serial_number: Any = None,
+        project_serial_number: bytes | None = None,
         mask_check: Any = None,
     ) -> None:
         trace.append(f"assign:{address}")
@@ -94,8 +95,9 @@ async def _run(
     async def same_scope(*args: Any) -> Any:
         return dl._ScopeCheck(args[5])  # pyright: ignore[reportPrivateUsage]
 
-    async def fake_serial(*_args: Any) -> None:
+    async def fake_serial(*_args: Any) -> tuple[None, None]:
         trace.append("serial")
+        return None, None
 
     monkeypatch.setattr(dl, "_device_descriptor", fake_descriptor)
     monkeypatch.setattr(dl, "_device_serial_number", fake_serial)

@@ -22,6 +22,15 @@ msgstr "Yhdistä käynnistettäessä"
 msgid "At start, the editor looks for KNX interfaces and connects to the one used last. Turned off, it connects only when you choose."
 msgstr "Käynnistyessään editori etsii KNX-liitäntöjä ja yhdistää viimeksi käytettyyn. Pois päältä se yhdistää vain, kun itse valitset."
 
+msgid "Connect to the KNX Bus at Startup?"
+msgstr "Yhdistetäänkö KNX-väylään käynnistettäessä?"
+
+msgid "The editor can look for KNX interfaces and connect to one, now and at every start. Otherwise it connects only when you choose. You can change both answers later in the settings."
+msgstr "Editori voi etsiä KNX-liitäntöjä ja yhdistää yhteen niistä nyt ja jokaisella käynnistyskerralla. Muuten se yhdistää vain, kun itse valitset. Voit muuttaa molempia vastauksia myöhemmin asetuksissa."
+
+msgid "Don't Connect"
+msgstr "Älä yhdistä"
+
 msgid "Block Bus Writes"
 msgstr "Estä kirjoitukset väylälle"
 

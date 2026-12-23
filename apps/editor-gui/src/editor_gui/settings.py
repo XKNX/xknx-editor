@@ -50,6 +50,11 @@ def _migrate_legacy_config(target: Path) -> None:
         pass
 
 
+def has_settings(name: str) -> bool:
+    """Whether ``<name>.json`` was ever saved, readable or not."""
+    return (config_dir() / f"{name}.json").exists()
+
+
 def load_settings(name: str) -> dict[str, Any]:
     """Load ``<config_dir>/<name>.json`` as a dict, or an empty dict if missing/unreadable."""
     path = config_dir() / f"{name}.json"

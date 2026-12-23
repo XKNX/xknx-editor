@@ -306,10 +306,11 @@ async def test_a_backup_folder_that_cannot_be_used(tmp_path: Path) -> None:
         blocked.write_bytes(b"not a folder")
         await _data(home.client, "backup_set_settings", folder=str(blocked))
         assert (await _data(home.client, "backup_list"))["backups"] == []
+        # Windows names the file, macOS and Linux the folder that would be made in it.
         await _error(
             home.client,
             "backup_create",
-            rf"^\[(Errno|WinError) .*{re.escape(repr(str(blocked)))}",
+            rf"^\[(Errno|WinError) .*{re.escape(repr(str(blocked))[:-1])}",
         )
         # A backup of another folder is not the open project's any more.
         await _error(home.client, "backup_restore", "no backup", path=str(home.backup))

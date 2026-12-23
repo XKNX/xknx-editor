@@ -584,7 +584,14 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         interface was unplugged or has no bus, or the gateway does not answer. Nothing can be
         sent then, whatever ``usb_interface.bus_connected`` last was. The editor reconnects by
         itself, and ``interrupted`` is false again. Routing has no link that could be lost: it is
-        always false there."""
+        always false there.
+
+        ``startup_question`` tells whether the first start's question whether to connect to the
+        KNX bus at startup still waits for an answer; the editor searches and connects nothing by
+        itself until then. Ask the user, then answer it with settings_set: ``block_bus_writes``
+        true first if only reads may be sent, then ``connect_at_startup`` true or false. That
+        applies from the next start on; to connect now, use connection_scan and
+        connection_connect_gateway or connection_connect_usb."""
         return ctx.run_on_ui(_status)
 
     def _status() -> dict[str, Any]:
@@ -614,6 +621,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             "connection_type": conn.connection_type,
             "busmonitor": ctx.api.connection.busmonitor_state.value,
             "local_device": None,
+            "startup_question": conn.startup_question_open,
         }
         gateway = conn.gateway_info if connected else None
         if gateway is not None:
@@ -1197,7 +1205,11 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         expected one. Check which device uses the address before retrying.
 
         A FULL download of a device that answers at its address reads its serial number, and the
-        project records it when it has none for the device. One that differs is not recorded.
+        project records it when it has none for the device. When the project has another one, the
+        download asks before it writes anything (awaiting_serial_number_answer in
+        connection_operations, answered with connection_answer_serial_number); without the editor's
+        operations queue it fails and names both numbers.
+
         A FULL download gives the address to a new device only when no device answers there. It
         fails when the device at the address refuses the connection (busy with another one: retry
         later) or accepts none of the project's keys (check which device uses the address).
@@ -1282,6 +1294,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 f"device {nid} must be programmed with the manufacturer's plugin ({reason}); "
                 "pass without_plugin=true only if the user explicitly confirmed programming it anyway"
             )
+        from editor_gui.device_info import serial_from_project
         from editor_gui.plugins.connection.service import DeviceCertificateRequired
         from xknxeditor.download.errors import PartialDownloadError
         from xknxeditor.proj import ProjectPasswordRequired
@@ -1318,6 +1331,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         # Prepare and start under one lock. Wait for the bus only after releasing it.
         def start() -> tuple[Future[Any] | None, IpSecureConfig | None]:
             project = ctx.api.project
+            project.require_unchanged()
+            info = project.get_device_info(nid)
+            stored = serial_from_project(info.serial_number) if info else None
             ip_secure = project.download_ip_secure(device, parts, service.keyring)
             future = service.program_device(
                 device,
@@ -1326,6 +1342,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 without_plugin=without_plugin,
                 current_address=current_address,
                 serial_number=serial,
+                project_serial_number=stored,
                 ip_config=project.download_ip_config(device, parts),
                 tool_key=tool_key,
                 ip_secure=ip_secure,
@@ -1374,18 +1391,21 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         def record() -> None:
             project = ctx.api.project
-            project.record_download(
-                nid,
-                resolved.value,
-                serial,
-                mac,
-                medium_config=parts.medium_config,
-                result=result,
-                filter_table=group_communication.filter_table
-                if group_communication
-                else None,
-            )
-            project.record_secure_download(device, result)
+            try:
+                project.record_download(
+                    nid,
+                    resolved.value,
+                    serial,
+                    mac,
+                    medium_config=parts.medium_config,
+                    result=result,
+                    filter_table=group_communication.filter_table
+                    if group_communication
+                    else None,
+                )
+            finally:
+                # As in OperationsService: also when the rest is refused.
+                project.record_secure_download(device, result)
             if ip_secure is not None and getattr(result, "secured", False):
                 project.record_ip_secure_download(device, ip_secure)
 
@@ -1550,9 +1570,12 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 "node_id": nid,
                 "address": device.individual_address,
             }
-        future = _for_target(
-            target, lambda: service.assign_individual_address_for_device(device)
-        )
+
+        def start() -> Future[Any] | None:
+            ctx.api.project.require_unchanged()
+            return service.assign_individual_address_for_device(device)
+
+        future = _for_target(target, start)
         if future is None:
             raise _not_started("the assignment")
         result = _await(future, timeout, "the assignment")
@@ -1643,9 +1666,12 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         if item is not None:
             result: MasterResetResult = item.result
         else:
-            future = ctx.run_locked(
-                lambda: service.master_reset_device(device, erase_code)
-            )
+
+            def start() -> Future[MasterResetResult] | None:
+                ctx.api.project.require_unchanged()
+                return service.master_reset_device(device, erase_code)
+
+            future = ctx.run_locked(start)
             if future is None:
                 raise _not_started("the reset")
             result = _await(future, timeout, "the reset")

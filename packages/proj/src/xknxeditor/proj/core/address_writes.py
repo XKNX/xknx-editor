@@ -81,9 +81,11 @@ UNRELATED_COLUMNS: dict[str, frozenset[str]] = {
     ),
 }
 
-# SQLAlchemy asks for the ``table_info`` to see whether a table exists.
+# SQLAlchemy asks for the ``table_info`` to see whether a table exists; each step of the history
+# begins with its BEGIN.
 _READ = re.compile(
-    r"\s*(?:SELECT|SAVEPOINT|RELEASE|PRAGMA\s+(?:\w+\.)?table_x?info)\b", re.IGNORECASE
+    r"\s*(?:SELECT|BEGIN|SAVEPOINT|RELEASE|PRAGMA\s+(?:\w+\.)?table_x?info)\b",
+    re.IGNORECASE,
 )
 _ROWS = re.compile(r'\s*(?:INSERT\s+INTO|DELETE\s+FROM)\s+"?(\w+)"?', re.IGNORECASE)
 _UPDATE = re.compile(

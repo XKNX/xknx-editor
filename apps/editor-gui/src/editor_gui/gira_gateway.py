@@ -116,14 +116,24 @@ if TYPE_CHECKING:
 _selection_tests: WeakKeyDictionary[
     ProjectService, dict[tuple[int, int], GiraGatewaySelectionTest]
 ] = WeakKeyDictionary()
+
+
+@dataclass
+class _DiscoveryProgress:
+    counts: tuple[int, int] | None = None
+
+
 _discovery_counts: WeakKeyDictionary[
-    ProjectService, dict[tuple[int, int], tuple[int, int]]
+    ProjectService, dict[tuple[int, int], _DiscoveryProgress]
 ] = WeakKeyDictionary()
 
 
 def discovery_counts(project: ProjectService, device: Device) -> tuple[int, int] | None:
     """Last reported found/new counts for this device in the current project session."""
-    return _discovery_counts.get(project, {}).get((project.generation, device.node_id))
+    progress = _discovery_counts.get(project, {}).get(
+        (project.generation, device.node_id)
+    )
+    return progress.counts if progress is not None else None
 
 
 def discovery_callback(
@@ -136,12 +146,13 @@ def discovery_callback(
         for k, v in _discovery_counts.get(project, {}).items()
         if k[0] == generation
     }
-    counts.pop(key, None)
+    progress = _DiscoveryProgress()
+    counts[key] = progress
     _discovery_counts[project] = counts
 
     def update(found: int, new: int) -> None:
         if project.generation == generation:
-            counts[key] = (found, new)
+            progress.counts = (found, new)
 
     return update
 

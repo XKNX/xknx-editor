@@ -289,6 +289,9 @@ msgstr "検出された DALI デバイスとその割り当て"
 msgid "Not copied: {items}"
 msgstr "コピーされなかったもの: {items}"
 
+msgid "New fixed IP: {items}. Only checked within the project, not in the network."
+msgstr "新しい固定IP: {items}。プロジェクト内でのみ確認済みで、ネットワーク上では未確認です。"
+
 msgid "Group object flags"
 msgstr "グループ・オブジェクトのフラグ"
 
@@ -1566,6 +1569,12 @@ msgstr "プログラミングモードのデバイスのシリアル番号は {f
 msgid "Do you want to take over its serial number? The download then starts again with it and asks for its device certificate if the project does not have it."
 msgstr "このシリアル番号を引き継ぎますか？ダウンロードはこの番号でやり直し、プロジェクトにデバイス証明書がない場合はその入力を求めます。"
 
+msgid "The device at the address {address} has the serial number {found}, the project has {stored} for this device."
+msgstr "アドレス {address} のデバイスのシリアル番号は {found} ですが、プロジェクトではこのデバイスに {stored} が登録されています。"
+
+msgid "Do you want to take over its serial number and load this device? The download then starts again and overwrites it. With No, nothing is written."
+msgstr "このシリアル番号を引き継いで、このデバイスにダウンロードしますか？ダウンロードがやり直され、デバイスの内容は上書きされます。「いいえ」の場合は何も書き込まれません。"
+
 msgid "Serial number {serial} taken over: the download starts again with it."
 msgstr "シリアル番号 {serial} を引き継ぎました。この番号でダウンロードをやり直します。"
 
@@ -1990,6 +1999,61 @@ msgstr "追加のアドレスを割り当てる"
 
 msgid "Change additional addresses"
 msgstr "追加のアドレスを変更する"
+
+msgid "Assigned Group Addresses"
+msgstr "割り当て済みのグループ・アドレス"
+
+msgid "The group addresses used by programs connected through this device, such as Home Assistant. The couplers let them through."
+msgstr "Home Assistant など、このデバイスを介して接続するプログラムが使用するグループ・アドレスです。カプラはこれらを通過させます。"
+
+msgid "Without an individual address the tunnel is not in use, and its group addresses do not count for the filter tables."
+msgstr "個別アドレスがないトンネルは使用されず、そのグループ・アドレスはフィルターテーブルの対象になりません。"
+
+msgid "No group addresses assigned"
+msgstr "グループ・アドレスが割り当てられていません"
+
+msgid "Assign Group Addresses…"
+msgstr "グループ・アドレスを割り当て…"
+
+msgid "Assign Group Addresses"
+msgstr "グループ・アドレスを割り当て"
+
+msgid "A main or middle group assigns the group addresses it has now, not the ones created in it later."
+msgstr "メイン・グループまたはミドル・グループを選ぶと、現在含まれているグループ・アドレスが割り当てられます。後から作成されたものは含まれません。"
+
+msgid "Suggest from Home Assistant…"
+msgstr "Home Assistant から提案…"
+
+msgid "Suggest Group Addresses from Home Assistant"
+msgstr "Home Assistant からグループ・アドレスを提案"
+
+msgid "Home Assistant uses these group addresses, and they are not assigned to this tunnel yet. Assign them to the tunnel Home Assistant is connected through."
+msgstr "Home Assistant が使用するグループ・アドレスのうち、このトンネルにまだ割り当てられていないものです。Home Assistant が接続しているトンネルに割り当ててください。"
+
+msgid "Every group address of the project that Home Assistant uses is assigned to this tunnel."
+msgstr "Home Assistant が使用するプロジェクトのグループ・アドレスは、すべてこのトンネルに割り当てられています。"
+
+msgid "Home Assistant also uses {count} group address the project does not have. The Home Assistant menu can add it."
+msgid_plural "Home Assistant also uses {count} group addresses the project does not have. The Home Assistant menu can add them."
+msgstr[0] "Home Assistant は、プロジェクトにないグループ・アドレスをほかに {count} 個使用しています。Home Assistant メニューから追加できます。"
+
+msgid "Group Addresses the Couplers Let Through"
+msgstr "カプラが通過させるグループ・アドレス"
+
+msgid "No coupler with a filter table was found. Couplers without product data are not counted."
+msgstr "フィルターテーブルを持つカプラが見つかりませんでした。製品データのないカプラは数に含まれません。"
+
+msgid "Coupler"
+msgstr "カプラ"
+
+msgid "Before"
+msgstr "変更前"
+
+msgid "After"
+msgstr "変更後"
+
+msgid "Internal"
+msgstr "内部"
 
 msgid "Add device {name}"
 msgstr "デバイス{name}を追加"
@@ -3375,6 +3439,10 @@ msgstr "Pluginを設定"
 
 msgid "The change removed these group address links:"
 msgstr "変更により次のグループアドレスリンクが削除されました："
+
+msgid "The change removed {count} group address link. Undo brings it back."
+msgid_plural "The change removed {count} group address links. Undo brings them back."
+msgstr[0] "変更により {count} 件のグループアドレスリンクが削除されました。「取り消し」で元に戻せます。"
 
 msgid "Import Plugin Configuration…"
 msgstr "Plugin設定をインポート…"
@@ -5622,6 +5690,9 @@ msgstr "変更は保存されませんでした。別のプログラムがプロ
 msgid "The change was not saved: the project file {path} could not be written. Check the disk and try again, or save the project somewhere else with {save_as}."
 msgstr "変更は保存されませんでした。プロジェクトファイル {path} に書き込めませんでした。ディスクを確認してもう一度試すか、{save_as} でプロジェクトを別の場所に保存してください。"
 
+msgid "The change was not saved: another editor has changed the project {path} since it was opened here. Open the project again to go on with its current state."
+msgstr "変更は保存されませんでした。プロジェクト {path} は、ここで開いた後に別のエディターによって変更されています。現在の状態で作業を続けるには、プロジェクトを開き直してください。"
+
 msgid "The project file {path} is write-protected, so changes cannot be saved. To edit the project, save it somewhere else with {save_as}."
 msgstr "プロジェクトファイル {path} は書き込み禁止のため、変更を保存できません。プロジェクトを編集するには、{save_as} で別の場所に保存してください。"
 
@@ -5642,6 +5713,9 @@ msgstr "デバイスがリセットを拒否しました: このリセット・�
 
 msgid "Not confirmed"
 msgstr "未確認"
+
+msgid "{path} (the editor's local copy of it)"
+msgstr "{path}（エディターのローカル・コピー）"
 
 msgid "The other version of the project is kept as {path}."
 msgstr "プロジェクトのもう一方のバージョンは{path}として残されています。"

@@ -15,6 +15,7 @@ from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui import tools
 from editor_gui.plugins.project.ui.group_addresses import has_group_addresses
 from editor_gui.plugins.project.ui.mass_linker import MassLinkerPanel, _LogEntry
+from editor_gui.tests.app_patch import patch_app_global
 from editor_gui.widgets.icon_button import copy_button
 from xknxeditor.namespaces.intermediate import GroupAddressStyle
 
@@ -182,7 +183,7 @@ def test_clear_cache_looks_at_the_cache_at_most_once_a_second(
         return next(answers)
 
     now = [100.0]
-    monkeypatch.setattr(main, "cache_has_files", has_files)
+    patch_app_global(monkeypatch, "cache_has_files", has_files)
     monkeypatch.setattr(main.time, "monotonic", lambda: now[0])
     stub = SimpleNamespace(_cache_has_files=True, _cache_checked=float("-inf"))
     holds = lambda: KnxGuiApp._cache_holds_files(stub)  # type: ignore[arg-type]  # pyright: ignore[reportPrivateUsage]  # noqa: E731

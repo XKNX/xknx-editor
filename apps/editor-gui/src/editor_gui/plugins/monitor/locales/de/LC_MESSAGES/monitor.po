@@ -225,6 +225,18 @@ msgstr "Dringend"
 msgid "The telegrams have not been exported. Clear them anyway?"
 msgstr "Die Telegramme wurden nicht exportiert. Trotzdem löschen?"
 
+msgid "The telegrams saved for this project are removed too. Clear them anyway?"
+msgstr "Auch die für dieses Projekt gespeicherten Telegramme werden entfernt. Trotzdem löschen?"
+
+msgid "Loading a recording replaces the telegrams, also those saved for this project, and stops the recording. Continue?"
+msgstr "Das Laden einer Aufzeichnung ersetzt die Telegramme, auch die für dieses Projekt gespeicherten, und beendet die Aufzeichnung. Fortfahren?"
+
+msgid "The saved telegrams of the Group Monitor could not be read. Their file was kept as {path}."
+msgstr "Die gespeicherten Telegramme des Gruppenmonitors konnten nicht gelesen werden. Ihre Datei wurde als {path} aufbewahrt."
+
+msgid "Not sent: Block Bus Writes is on (Settings > Connection)"
+msgstr "Nicht gesendet: „Schreiben auf den Bus sperren“ ist eingeschaltet (Einstellungen > Verbindung)"
+
 msgid "Loading a recording replaces the telegrams and stops the recording. Continue?"
 msgstr "Das Laden einer Aufzeichnung ersetzt die Telegramme und beendet die Aufzeichnung. Fortfahren?"
 
