@@ -244,7 +244,9 @@ async def test_a_replacement_that_secures_an_address(
         )
         assert proj.history() == history
 
-        monkeypatch.setattr(full.app.program, "max_security_group_key_table_entries", 2)
+        monkeypatch.setattr(
+            _TableLimits(full.app), "max_security_group_key_table_entries", 2
+        )
         made = await _data(client, "project_replace_device", **replacement)
         assert (made["replaced"], made["errors"]) == (True, [])
 
@@ -271,7 +273,7 @@ async def test_a_new_coupler_that_sends_as_security_proxy(
         assert proj.history() == history
 
         monkeypatch.setattr(
-            full.app.program, "max_security_individual_address_entries", 2
+            _TableLimits(full.app), "max_security_individual_address_entries", 2
         )
         added = await _data(client, "project_add_device", **coupler)
         assert added["individual_address"] == "2.0.0"
