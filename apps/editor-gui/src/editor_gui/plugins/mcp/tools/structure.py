@@ -156,8 +156,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         one). The copies go on the first TP line, or beside the device when its hardware may not
         go there (e.g. an RF device), with the next free individual addresses. Refused, with
         nothing changed, when a KNX Secure table of a device would outgrow what its application
-        allows (the error names the device). Undoable with project_undo (one step). Returns {node_ids, not_copied}: node_ids of the copies,
-        not_copied names the plug-in data they do not have, each with the ``device`` copied and
+        allows (the error names the device). Undoable with project_undo (one step). Returns
+        {node_ids, not_copied}: node_ids of the copies, not_copied names the plug-in data they do not have, each with the ``device`` copied and
         ``what``: e.g. the DALI devices found on the gateway's line, or data its plug-in does
         not allow to copy. A copy without ``include_links`` has no group addresses in its
         plug-in data either."""
@@ -206,7 +206,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         group objects stay as they are, except those a plug-in's data gives them. Identify the
         source by ``source_node_id`` OR ``source_device_address`` (an individual address like
         "1.0.30"), the targets by ``target_node_ids`` and/or ``target_device_addresses``. All
-        targets are one undo step; when one refuses it (e.g. a device being programmed), none is
+        targets are one undo step; when one refuses it (e.g. a device being programmed, or a KNX
+        Secure table of a device that would outgrow what its application allows), none is
         changed. Returns {items, count}; each item has {node_id, ok, parameters_changed,
         links_mapped, flags_refused, not_copied}, ok false for a target with another application;
         flags_refused names the group objects that do not take all their flags (e.g. because a

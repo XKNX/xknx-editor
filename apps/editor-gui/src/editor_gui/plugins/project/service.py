@@ -4746,8 +4746,8 @@ class ProjectService(
             # All or nothing when a device being programmed can end it in the middle.
             atomic = self.programming_conflict(None) is not None
             # Without links it takes no place in a security table.
-            whole = self.whole_copy() if source_links else contextlib.nullcontext()
-            with whole, self.one_undo_step(atomic=atomic):
+            checked = self.whole_copy() if source_links else contextlib.nullcontext()
+            with checked, self.one_undo_step(atomic=atomic):
                 made = [
                     copy(" (copy)" if count <= 1 else f" (copy {i + 1})")
                     for i in range(max(1, count))
@@ -4846,7 +4846,8 @@ class ProjectService(
         ``on_lost`` is told what the device does not get), the flags of its group objects (see
         :meth:`apply_object_settings`) and its links, as one undo step. Returns
         (ok, params_changed, links_mapped); ``ok`` is False when the target's application differs,
-        or when a device being programmed does not allow it. ``refused`` gets the names of the
+        when a device being programmed does not allow it, or when the security tables of a device
+        have no room for it; nothing is changed then. ``refused`` gets the names of the
         group objects that do not take all of their flags.
         The links of a configuration copied in another project are left out: their ids are other
         group addresses here."""
@@ -4863,7 +4864,8 @@ class ProjectService(
         def paste() -> tuple[bool, int, int]:
             # All or nothing when a device being programmed can end it in the middle.
             atomic = self.programming_conflict(None) is not None
-            with self.one_undo_step(atomic=atomic):
+            # Its flags can let objects send that are linked already.
+            with self.whole_copy(), self.one_undo_step(atomic=atomic):
                 params_changed = (
                     self._apply_params(node_id, clip.params) if include_params else 0
                 )
@@ -4927,7 +4929,13 @@ class ProjectService(
                         )
             return (True, params_changed, links_mapped)
 
-        done, params_changed, links_mapped = self._checked_steps(paste, (False, 0, 0))
+        try:
+            done, params_changed, links_mapped = self._checked_steps(
+                paste, (False, 0, 0)
+            )
+        except SecurityTablesFull as exc:
+            self._refuse_edit(str(exc))
+            return (False, 0, 0)
         if not done:
             return (False, 0, 0)
         if refused is not None:
