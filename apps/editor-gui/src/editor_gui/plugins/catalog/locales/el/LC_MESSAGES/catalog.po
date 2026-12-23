@@ -103,6 +103,9 @@ msgstr "(χωρίς δωμάτιο)"
 msgid "Open or create a project first to add a device."
 msgstr "Ανοίξτε ή δημιουργήστε πρώτα ένα έργο για να προσθέσετε συσκευή."
 
+msgid "The device was not added: its project was closed, or another one was opened meanwhile."
+msgstr "Η συσκευή δεν προστέθηκε: το έργο της έκλεισε ή άνοιξε άλλο στο μεταξύ."
+
 msgid "This product has no usable application program."
 msgstr "Αυτό το προϊόν δεν έχει χρησιμοποιήσιμο πρόγραμμα εφαρμογής."
 

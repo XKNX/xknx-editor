@@ -1785,3 +1785,6 @@ msgstr "每次更改后项目都会自动保存"
 
 msgid "The project could not be saved as {path}: {error}. It is still open where it was."
 msgstr "无法将项目另存为 {path}：{error}。项目仍在原位置打开。"
+
+msgid "Not saved as {path}: the project was closed, or another one was opened meanwhile."
+msgstr "未另存为 {path}：在此期间项目已关闭，或打开了另一个项目。"

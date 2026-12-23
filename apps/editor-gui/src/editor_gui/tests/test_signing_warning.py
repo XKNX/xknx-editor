@@ -17,6 +17,7 @@ def _app(tmp_path: Path, *, acknowledged: bool) -> SimpleNamespace:
         program_refs=Mock(return_value={}),
         export_inputs=ExportInputs,
         project_password=None,
+        download_generation=1,
     )
     return SimpleNamespace(
         _project_service=service,

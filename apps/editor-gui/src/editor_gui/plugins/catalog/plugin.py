@@ -60,6 +60,7 @@ class CatalogPlugin:
             tell_refused=api.tell_refused,
             get_space=lambda: api.project.device_target_space,
             set_space=self._set_space,
+            get_session=lambda: api.project.download_generation,
         )
         self._alternative = AlternativeCatalogPanel(
             api.catalog.alternative,
@@ -116,7 +117,10 @@ class CatalogPlugin:
             return
         # Loading a large application program and building the device take seconds: behind the
         # progress dialog, not in the user interface's frames.
-        self._in_background(lambda: self._load_and_add(product, space_id, segment_id))
+        session = self._api.project.download_generation
+        self._in_background(
+            lambda: self._load_and_add(product, space_id, segment_id, session)
+        )
 
     def _in_background(self, work: Callable[[], None]) -> None:
         """Run ``work`` behind the progress dialog, or directly without one."""
@@ -133,13 +137,27 @@ class CatalogPlugin:
             fn()
 
     def _load_and_add(
-        self, product: ProductSummary, space_id: int | None, segment_id: int | None
+        self,
+        product: ProductSummary,
+        space_id: int | None,
+        segment_id: int | None,
+        session: int,
     ) -> None:
-        """Load the application program of ``product`` and add the device (see _on_select)."""
+        """Load the application program of ``product`` and add the device (see _on_select) to
+        the project of ``session``, not to one opened meanwhile."""
+
+        def add(app: Application | None, secure: bool | None = None) -> None:
+            # The lock keeps the project open while the device is added.
+            with self._api.catalog.io_lock:
+                if self._is_open(session):
+                    self._add(
+                        product, app, space_id, segment_id, secure_commissioning=secure
+                    )
+
         if product.application_id is None:
             # A product without an application program (e.g. a power supply) is a device with a
             # name and an address only.
-            self._add(product, None, space_id, segment_id)
+            add(None)
             return
         app = self._api.catalog.get_application(product.application_id)
         if app is None:
@@ -157,31 +175,26 @@ class CatalogPlugin:
             and request is not None
             and self._api.project.project_password is None
         ):
-            self._on_main(
-                lambda: request(
-                    S.CATALOG_ADD_SECURE_PASSWORD,
-                    lambda: self._in_background(
-                        lambda: self._add(
-                            product,
-                            app,
-                            space_id,
-                            segment_id,
-                            secure_commissioning=True,
-                        )
-                    ),
-                    lambda: self._in_background(
-                        lambda: self._add(
-                            product,
-                            app,
-                            space_id,
-                            segment_id,
-                            secure_commissioning=False,
-                        )
-                    ),
-                )
-            )
+
+            def ask() -> None:
+                if self._is_open(session):
+                    request(
+                        S.CATALOG_ADD_SECURE_PASSWORD,
+                        lambda: self._in_background(lambda: add(app, True)),
+                        lambda: self._in_background(lambda: add(app, False)),
+                    )
+
+            self._on_main(ask)
             return
-        self._add(product, app, space_id, segment_id)
+        add(app)
+
+    def _is_open(self, session: int) -> bool:
+        """Whether the project a device is added to is still open. Tells the user if not."""
+        if self._api.project.download_generation == session:
+            return True
+        self._log.warning("device not added: another project is open", shown=True)
+        self._api.tell_refused(S.CATALOG_ADD_OTHER_PROJECT)
+        return False
 
     def _add(
         self,
@@ -222,7 +235,14 @@ class CatalogPlugin:
         if device_id:
             ask = self._api.ask_device_certificate
             if ask is not None and self._api.project.secure_commissioning_of(device_id):
-                self._on_main(lambda: ask(device_id))
+                session = self._api.project.download_generation
+
+                def ask_certificate() -> None:
+                    # The id is another device in another project.
+                    if self._api.project.download_generation == session:
+                        ask(device_id)
+
+                self._on_main(ask_certificate)
             label = product_name or (app.name if app is not None else "")
             self._log.info("device added", name=label, id=device_id)
             self._notify(S.CATALOG_ADD_OK.format(name=label))

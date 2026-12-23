@@ -1821,3 +1821,6 @@ msgstr "Projekt jest zapisywany automatycznie przy każdej zmianie"
 
 msgid "The project could not be saved as {path}: {error}. It is still open where it was."
 msgstr "Nie można zapisać projektu jako {path}: {error}. Projekt jest nadal otwarty w dotychczasowym miejscu."
+
+msgid "Not saved as {path}: the project was closed, or another one was opened meanwhile."
+msgstr "Nie zapisano jako {path}: projekt został w międzyczasie zamknięty lub otwarto inny."

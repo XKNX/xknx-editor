@@ -103,6 +103,9 @@ msgstr "（部屋なし）"
 msgid "Open or create a project first to add a device."
 msgstr "デバイスを追加するには、先にプロジェクトを開くか作成してください。"
 
+msgid "The device was not added: its project was closed, or another one was opened meanwhile."
+msgstr "デバイスは追加されませんでした: その間にプロジェクトが閉じられたか、別のプロジェクトが開かれました。"
+
 msgid "This product has no usable application program."
 msgstr "この製品には使用可能なアプリケーションプログラムがありません。"
 

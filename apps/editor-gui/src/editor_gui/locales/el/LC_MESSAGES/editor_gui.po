@@ -1803,3 +1803,6 @@ msgstr "Το έργο αποθηκεύεται αυτόματα σε κάθε α
 
 msgid "The project could not be saved as {path}: {error}. It is still open where it was."
 msgstr "Δεν ήταν δυνατή η αποθήκευση του έργου ως {path}: {error}. Παραμένει ανοιχτό στην προηγούμενη θέση του."
+
+msgid "Not saved as {path}: the project was closed, or another one was opened meanwhile."
+msgstr "Δεν αποθηκεύτηκε ως {path}: το έργο έκλεισε ή άνοιξε άλλο στο μεταξύ."

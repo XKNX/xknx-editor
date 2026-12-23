@@ -103,6 +103,9 @@ msgstr "(intet rum)"
 msgid "Open or create a project first to add a device."
 msgstr "Åbn eller opret først et projekt for at tilføje en enhed."
 
+msgid "The device was not added: its project was closed, or another one was opened meanwhile."
+msgstr "Enheden blev ikke tilføjet: Dens projekt blev lukket, eller et andet blev åbnet i mellemtiden."
+
 msgid "This product has no usable application program."
 msgstr "Dette produkt har intet anvendeligt applikationsprogram."
 

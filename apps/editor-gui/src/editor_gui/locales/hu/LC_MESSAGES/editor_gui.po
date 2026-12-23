@@ -1857,3 +1857,6 @@ msgstr "A projekt minden módosításkor automatikusan mentésre kerül"
 
 msgid "The project could not be saved as {path}: {error}. It is still open where it was."
 msgstr "A projekt nem menthető a következő néven: {path}: {error}. Továbbra is nyitva van az eredeti helyén."
+
+msgid "Not saved as {path}: the project was closed, or another one was opened meanwhile."
+msgstr "Nem lett mentve mint {path}: a projektet időközben bezárták, vagy egy másikat nyitottak meg."

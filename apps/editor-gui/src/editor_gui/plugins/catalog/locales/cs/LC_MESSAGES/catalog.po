@@ -103,6 +103,9 @@ msgstr "(bez místnosti)"
 msgid "Open or create a project first to add a device."
 msgstr "Pro přidání zařízení nejprve otevřete nebo vytvořte projekt."
 
+msgid "The device was not added: its project was closed, or another one was opened meanwhile."
+msgstr "Zařízení nebylo přidáno: jeho projekt byl mezitím zavřen nebo byl otevřen jiný."
+
 msgid "This product has no usable application program."
 msgstr "Tento produkt nemá žádný použitelný aplikační program."
 

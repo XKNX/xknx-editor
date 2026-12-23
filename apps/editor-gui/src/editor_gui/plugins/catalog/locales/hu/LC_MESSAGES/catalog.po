@@ -103,6 +103,9 @@ msgstr "(a helyi katalógusban)"
 msgid "Open or create a project first to add a device."
 msgstr "Készülék hozzáadásához előbb nyisson meg vagy hozzon létre egy projektet."
 
+msgid "The device was not added: its project was closed, or another one was opened meanwhile."
+msgstr "A készülék nem lett hozzáadva: a projektjét időközben bezárták, vagy egy másikat nyitottak meg."
+
 msgid "This product has no usable application program."
 msgstr "Ennek a terméknek nincs használható alkalmazási programja."
 

@@ -103,6 +103,9 @@ msgstr "(без комнаты)"
 msgid "Open or create a project first to add a device."
 msgstr "Чтобы добавить устройство, сначала откройте или создайте проект."
 
+msgid "The device was not added: its project was closed, or another one was opened meanwhile."
+msgstr "Устройство не добавлено: тем временем его проект был закрыт или был открыт другой."
+
 msgid "This product has no usable application program."
 msgstr "У этого продукта нет пригодной прикладной программы."
 

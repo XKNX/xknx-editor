@@ -1821,3 +1821,6 @@ msgstr "Проєкт зберігається автоматично після 
 
 msgid "The project could not be saved as {path}: {error}. It is still open where it was."
 msgstr "Не вдалося зберегти проєкт як {path}: {error}. Він і далі відкритий на попередньому місці."
+
+msgid "Not saved as {path}: the project was closed, or another one was opened meanwhile."
+msgstr "Не збережено як {path}: тим часом проєкт було закрито або відкрито інший."
