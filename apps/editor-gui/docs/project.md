@@ -99,6 +99,10 @@ so `history()` (newest first) always reflects the full log, reverted or not.
 
 ## GUI Facade (`plugins/project/service.py`)
 
+DALI backups and E64 operations live in `service_mixins/dali.py`, MDT firmware, symbols,
+layouts and VisuControl in `service_mixins/mdt.py`, and SmartTouch edits and file operations
+in `service_mixins/smarttouch.py`. The GUI and MCP call these methods on the same service.
+
 The GUI's `ProjectService` wraps `xknxeditor.proj.ProjectService` and adds:
 
 - **Device resolution**: turns a `devices` row + its `parameters`/`com_objects`/`module_instances`

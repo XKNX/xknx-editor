@@ -1,0 +1,291 @@
+from typing import TYPE_CHECKING
+
+from editor_gui.device import (
+    Device,
+)
+from editor_gui.plugins.project.service_mixins._declared import Declared
+from editor_gui.plugins.project.strings import S
+
+if TYPE_CHECKING:
+    from editor_gui.plugin_blob_readers.dali_backup.e64pro import Edit as E64Edit
+    from xknxeditor.dali.report import DiagnosticReport
+
+
+class DaliMixin(Declared):
+    def persist_dali_backup(
+        self,
+        device: Device,
+        name: str,
+        data: bytes,
+        *,
+        label: str | None = None,
+        strict: bool = False,
+    ) -> None:
+        """Persist a DALI DCA backup blob into the device's ``BinaryData`` as one undo step.
+
+        ``name`` is the BinaryData entry name (e.g. ``DaliGC16-Backup-Store``); ``data`` the
+        raw UTF-16 XML. Refreshes the device so a later read sees the new blob, then bumps the
+        revision. Where the application keeps a copy of a changed field in a parameter (the
+        Eelectron gateway: descriptions, an ECG's group and type, template modes), the parameter
+        is set in the same step. A value the parameter does not take raises ``ValueError`` and
+        stores nothing when ``strict`` (an edit by the user); otherwise the blob is stored
+        without that parameter and a warning is logged, because the blob then records what a
+        run on the bus has already done to the gateway.
+        """
+        from editor_gui.plugin_blob_readers.dali_backup import gc16
+
+        with self._io_lock:
+            current = self.find_device_by_node_id(device.node_id) or device
+            edits = gc16.parameter_edits(
+                current, name, self.device_binary_data(current, name), data
+            )
+            self._persist_dali_backup(current, name, data, edits, label, strict)
+
+    def edit_dali_backup(
+        self, device: Device, name: str, expected: bytes, ref_id: str, value: str
+    ) -> None:
+        """Edit the current GC16 backup with its parameter mirrors in the same step."""
+        from copy import deepcopy
+
+        from editor_gui.plugin_blob_readers.dali_backup import (
+            apply_edit,
+            gc16,
+            parse_device,
+        )
+
+        with self._io_lock:
+            current = self.find_device_by_node_id(device.node_id)
+            if current is None or self.device_binary_data(current, name) != expected:
+                raise ValueError(S.E64_CONFIGURATION_CHANGED)
+            before = parse_device(expected)
+            if before is None:
+                raise ValueError("payload is not a DALI backup blob")
+            updated = deepcopy(before)
+            data = apply_edit(expected, ref_id, value, root=updated)
+            edits = gc16.parameter_edits(current, name, before, updated)
+            self._persist_dali_backup(current, name, data, edits, None, strict=True)
+
+    def _persist_dali_backup(
+        self,
+        current: Device,
+        name: str,
+        data: bytes,
+        edits: list[tuple[str, str]],
+        label: str | None,
+        strict: bool,
+    ) -> None:
+        if self._edit_blocked(current.node_id):
+            return
+        if not edits:
+            self.persist_device_blob(current, name, data, label=label)
+            return
+        old_active = self.parameter_driven_com_objects(current)
+        try:
+            changes = current.change_param_values(
+                edits, validate=True, skip_invalid=not strict
+            )
+            refused = [ref for ref, _ in edits if ref not in changes]
+            if refused:
+                self._log.warning(
+                    "dali backup stored without parameters that do not take its values",
+                    device=current.node_id,
+                    blob=name,
+                    parameters=refused,
+                )
+            self._persist_param_changes(
+                current, changes, old_active, label=label, binary_data={name: data}
+            )
+        except Exception:
+            self._refresh_device(current.node_id)
+            raise
+
+    def edit_e64pro(
+        self, device: Device, expected: bytes, edit: "E64Edit | list[E64Edit]"
+    ) -> bytes:
+        """Store offline DCA edits as one undo step against the expected revision."""
+        from editor_gui.plugin_blob_readers.dali_backup import e64pro
+
+        with self._io_lock:
+            current = self.find_device_by_node_id(device.node_id)
+            entry = e64pro.backup(current) if current is not None else None
+            if current is None or entry is None or entry[1] != expected:
+                raise ValueError(S.E64_CONFIGURATION_CHANGED)
+            data = expected
+            operations = edit if isinstance(edit, list) else (edit,)
+            for operation in operations:
+                data = e64pro.apply(data, operation)
+            self._persist_e64pro(
+                current,
+                expected,
+                data,
+                S.E64_HISTORY_EDIT,
+                imported_templates=frozenset(
+                    op.slot
+                    for op in operations
+                    if op.action == "import" and op.section == "templates"
+                ),
+            )
+            return data
+
+    def import_e64pro(
+        self, device: Device, expected: bytes | None, data: bytes
+    ) -> bytes:
+        """Replace the offline DCA configuration in one undo step."""
+        from editor_gui.plugin_blob_readers.dali_backup import e64pro
+
+        with self._io_lock:
+            current = self.find_device_by_node_id(device.node_id)
+            if self._pid is None or current is None or not e64pro.supports(current):
+                raise ValueError(S.E64_INVALID_SELECTION)
+            entry = e64pro.backup(current)
+            if (entry[1] if entry else None) != expected:
+                raise ValueError(S.E64_CONFIGURATION_CHANGED)
+            data = e64pro.import_configuration(
+                data, current.individual_address or "", self._project_name_for_keyring()
+            )
+            self._persist_e64pro(
+                current, expected, data, S.E64_HISTORY_IMPORT, imported=True
+            )
+            return data
+
+    def apply_e64pro_readback(
+        self, device: Device, expected: bytes, data: bytes
+    ) -> None:
+        """Save verified gateway readback with parameter mirrors in one undo step."""
+        from editor_gui.plugin_blob_readers.dali_backup import e64pro
+
+        with self._io_lock:
+            current = self.find_device_by_node_id(device.node_id)
+            entry = e64pro.backup(current) if current is not None else None
+            if current is None or entry is None or entry[1] != expected:
+                raise ValueError(S.E64_CONFIGURATION_CHANGED)
+            e64pro.document(data)
+            self._persist_e64pro(current, expected, data, S.DALI_PERSIST_LABEL)
+
+    def _persist_e64pro(
+        self,
+        device: Device,
+        before: bytes | None,
+        data: bytes,
+        label: str,
+        *,
+        imported: bool = False,
+        imported_templates: frozenset[str] = frozenset(),
+    ) -> None:
+        if self._edit_blocked(device.node_id):
+            return
+        from editor_gui.plugin_blob_readers.dali_backup import e64pro
+
+        edits = e64pro.description_parameters(
+            device, None if imported else before, data
+        )
+        mode_edits = e64pro.template_mode_parameters(
+            device,
+            None if imported else before,
+            data,
+            imported_slots=imported_templates,
+        )
+        if not edits and not mode_edits:
+            self.persist_device_blob(device, e64pro.BACKUP_NAME, data, label=label)
+            return
+        old_active = self.parameter_driven_com_objects(device)
+        try:
+            changes = device.change_param_values(edits, validate=True) if edits else {}
+            changes.update(
+                {ref: (device.get_param_value(ref), value) for ref, value in mode_edits}
+            )
+            device.apply_param_values(dict(mode_edits))
+            for ref, change in device.recalculate_params(
+                ref for ref, _ in mode_edits
+            ).items():
+                changes[ref] = (changes.get(ref, change)[0], change[1])
+            self._persist_param_changes(
+                device,
+                changes,
+                old_active,
+                label=label,
+                binary_data={e64pro.BACKUP_NAME: data},
+            )
+        except Exception:
+            self._refresh_device(device.node_id)
+            raise
+
+    def export_e64pro(self, device: Device) -> bytes:
+        """Export the current offline DCA configuration as standalone device XML."""
+        from editor_gui.plugin_blob_readers.dali_backup import e64pro
+
+        with self._io_lock:
+            current = self.find_device_by_node_id(device.node_id)
+            entry = e64pro.backup(current) if current is not None else None
+            if entry is None:
+                raise ValueError(S.E64_INVALID_CONFIGURATION)
+            return e64pro.export_configuration(entry[1])
+
+    def store_dali_report(
+        self, device: Device, channel: int, generation: int, report: "DiagnosticReport"
+    ) -> None:
+        with self._io_lock:
+            current = self.find_device_by_node_id(device.node_id)
+            if (
+                generation != self.generation
+                or current is None
+                or current.individual_address != device.individual_address
+                or current.app is None
+                or device.app is None
+                or current.app.id != device.app.id
+            ):
+                raise ValueError(S.E64_CONFIGURATION_CHANGED)
+            self._dali_reports[device.node_id, channel] = (
+                current.individual_address or "",
+                current.app.id,
+                report,
+            )
+
+    def dali_report(
+        self, device: Device, channel: int = 0
+    ) -> "DiagnosticReport | None":
+        with self._io_lock:
+            cached = self._dali_reports.get((device.node_id, channel))
+            if (
+                cached is None
+                or device.app is None
+                or cached[:2] != (device.individual_address or "", device.app.id)
+            ):
+                return None
+            return cached[2]
+
+    def persist_device_blob(
+        self,
+        device: Device,
+        name: str,
+        data: bytes,
+        *,
+        label: str | None = None,
+    ) -> None:
+        """Upsert a device ``BinaryData`` entry (by ``name``) as one undo step, then refresh.
+
+        Generic vendor-blob persistence: a DALI DCA backup, a triton LCD display config, etc. A
+        later ``.knxproj`` export carries whatever is stored here.
+        """
+        if self._edit_blocked(device.node_id):
+            return
+        if self._pid is None:
+            return
+        with self._io_lock:
+            current = self.find_device_by_node_id(device.node_id) or device
+            if self.device_binary_data(current, name) == data:
+                return
+            previous = next(
+                (entry for entry in current.binary_data if entry.name == name), None
+            )
+            self._svc.upsert_device_binary_data(
+                self._pid,
+                device.node_id,
+                name,
+                data,
+                label=label,
+                ref_id=previous.ref_id if previous else "",
+                do_not_copy=previous.do_not_copy if previous else False,
+            )
+        self._refresh_device(device.node_id)
+        self._bump(structural=False)
