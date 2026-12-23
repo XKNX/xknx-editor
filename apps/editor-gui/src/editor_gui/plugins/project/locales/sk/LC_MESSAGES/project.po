@@ -3539,6 +3539,12 @@ msgstr "Nastaviť Plugin"
 msgid "The change removed these group address links:"
 msgstr "Zmena odstránila tieto prepojenia skupinových adries:"
 
+msgid "The change removed {count} group address link. Undo brings it back."
+msgid_plural "The change removed {count} group address links. Undo brings them back."
+msgstr[0] "Zmena odstránila {count} prepojenie skupinovej adresy. Funkcia Späť ho obnoví."
+msgstr[1] "Zmena odstránila {count} prepojenia skupinových adries. Funkcia Späť ich obnoví."
+msgstr[2] "Zmena odstránila {count} prepojení skupinových adries. Funkcia Späť ich obnoví."
+
 msgid "Import Plugin Configuration…"
 msgstr "Importovať konfiguráciu Plugin…"
 
@@ -5792,6 +5798,9 @@ msgstr "Zmena nebola uložená: súbor projektu {path} používa iný program. Z
 
 msgid "The change was not saved: the project file {path} could not be written. Check the disk and try again, or save the project somewhere else with {save_as}."
 msgstr "Zmena nebola uložená: do súboru projektu {path} sa nedá zapisovať. Skontrolujte disk a skúste to znova alebo uložte projekt na iné miesto pomocou {save_as}."
+
+msgid "The change was not saved: another editor has changed the project {path} since it was opened here. Open the project again to go on with its current state."
+msgstr "Zmena nebola uložená: iný editor zmenil projekt {path} od chvíle, keď tu bol otvorený. Otvorte projekt znova a pokračujte s jeho aktuálnym stavom."
 
 msgid "The project file {path} is write-protected, so changes cannot be saved. To edit the project, save it somewhere else with {save_as}."
 msgstr "Súbor projektu {path} je chránený proti zápisu, preto sa zmeny nedajú uložiť. Ak chcete projekt upravovať, uložte ho na iné miesto pomocou {save_as}."

@@ -3513,6 +3513,12 @@ msgstr "Configura Plugin"
 msgid "The change removed these group address links:"
 msgstr "La modifica ha rimosso questi collegamenti agli indirizzi di gruppo:"
 
+msgid "The change removed {count} group address link. Undo brings it back."
+msgid_plural "The change removed {count} group address links. Undo brings them back."
+msgstr[0] "La modifica ha rimosso {count} collegamento agli indirizzi di gruppo. Annulla lo ripristina."
+msgstr[1] "La modifica ha rimosso {count} di collegamenti agli indirizzi di gruppo. Annulla li ripristina."
+msgstr[2] "La modifica ha rimosso {count} collegamenti agli indirizzi di gruppo. Annulla li ripristina."
+
 msgid "Import Plugin Configuration…"
 msgstr "Importa configurazione Plugin…"
 
@@ -5773,6 +5779,9 @@ msgstr "La modifica non è stata salvata: un altro programma sta usando il file 
 
 msgid "The change was not saved: the project file {path} could not be written. Check the disk and try again, or save the project somewhere else with {save_as}."
 msgstr "La modifica non è stata salvata: impossibile scrivere nel file di progetto {path}. Controllare il disco e riprovare, oppure salvare il progetto altrove con {save_as}."
+
+msgid "The change was not saved: another editor has changed the project {path} since it was opened here. Open the project again to go on with its current state."
+msgstr "La modifica non è stata salvata: un altro editor ha modificato il progetto {path} da quando è stato aperto qui. Riaprire il progetto per continuare con il suo stato attuale."
 
 msgid "The project file {path} is write-protected, so changes cannot be saved. To edit the project, save it somewhere else with {save_as}."
 msgstr "Il file di progetto {path} è protetto da scrittura, quindi le modifiche non possono essere salvate. Per modificare il progetto, salvarlo altrove con {save_as}."

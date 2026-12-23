@@ -13,12 +13,14 @@ from editor_gui.plugins.connection.service import DeviceCertificateRequired
 from editor_gui.plugins.project.operations_service import OperationsService
 from editor_gui.plugins.project.program_queue import ORIGIN_MCP, OperationState
 from editor_gui.plugins.project.strings import S
+from xknxeditor.download.download import DownloadResult
 from xknxeditor.download.errors import (
     DownloadError,
     PartialDownloadError,
     SerialNumberTakenOver,
 )
 from xknxeditor.download.scope import DownloadScope, PartialDownload
+from xknxeditor.proj import ProjectWriteError, WriteProblem
 
 
 def _setup() -> tuple[OperationsService, Mock, Mock]:
@@ -194,6 +196,46 @@ def test_closing_the_project_during_a_download_records_the_interruption() -> Non
     project.record_interrupted_download.assert_called_once_with(
         7, "full", medium_config=False, tool_key_loaded=False, tool_key_sent=False
     )
+
+
+def test_the_project_closes_when_the_interruption_cannot_be_recorded() -> None:
+    service, project, connection = _setup()
+    connection.program_device.return_value = Future[Any]()
+    service.enqueue_program(7, DownloadScope.FULL, origin=ORIGIN_MCP)
+    project.record_interrupted_download.side_effect = ProjectWriteError(
+        WriteProblem.CHANGED, "changed"
+    )
+    _close(project)
+    project.record_interrupted_download.assert_called_once()
+
+
+def test_the_tool_key_is_recorded_when_the_rest_of_a_download_is_refused() -> None:
+    """Another editor has changed the project meanwhile. The device uses its new key already."""
+    service, project, connection = _setup()
+    project.record_download.side_effect = ProjectWriteError(
+        WriteProblem.CHANGED, "changed by another editor"
+    )
+    future: Future[Any] = Future()
+    connection.program_device.return_value = future
+    item = service.enqueue_program(7, DownloadScope.FULL, origin=ORIGIN_MCP)
+    assert item is not None
+    result = DownloadResult(tool_key_loaded=True, secured=True)
+    future.set_result(result)
+    service.tick()
+    project.record_secure_download.assert_called_once_with(project.devices[0], result)
+    assert item.state is OperationState.FAILED
+    assert item.message == "changed by another editor"
+
+
+def test_no_device_is_written_after_another_editor_has_changed_the_project() -> None:
+    service, project, connection = _setup()
+    project.require_unchanged.side_effect = ProjectWriteError(
+        WriteProblem.CHANGED, "changed by another editor"
+    )
+    item = service.enqueue_program(7, DownloadScope.FULL, origin=ORIGIN_MCP)
+    assert item is not None and item.state is OperationState.FAILED
+    assert item.message == "changed by another editor"
+    connection.program_device.assert_not_called()
 
 
 def _close(project: Mock) -> None:

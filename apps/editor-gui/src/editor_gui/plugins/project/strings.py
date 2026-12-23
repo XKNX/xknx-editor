@@ -49,6 +49,14 @@ class ProjectStrings:
         )
 
     @property
+    def WRITE_ERROR_CHANGED(self) -> str:
+        return _(
+            "The change was not saved: another editor has changed the project {path} "
+            "since it was opened here. Open the project again to go on with its current "
+            "state."
+        )
+
+    @property
     def PROJECT_READ_ONLY(self) -> str:
         return _(
             "The project file {path} is write-protected, so changes cannot be saved. "
@@ -1112,6 +1120,17 @@ class ProjectStrings:
     @property
     def PLUGIN_NATIVE_LOST_LINKS(self) -> str:
         return _("The change removed these group address links:")
+
+    def PARAMETER_REMOVED_LINKS(self, count: int) -> str:
+        return _.plural(
+            "The change removed {count} group address link. Undo brings it back.",
+            "The change removed {count} group address links. Undo brings them back.",
+            count,
+        )
+
+    @property
+    def PARAMETER_REMOVED_LINKS_MORE(self) -> str:
+        return _("+ {count} more")
 
     @property
     def PANEL_DEVICE(self) -> str:

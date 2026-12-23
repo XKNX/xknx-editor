@@ -448,7 +448,7 @@ class ProjectFilesMixin(Declared):
             self._remove_recent(path)
             self._backups_plugin.offer_restore(path, "")
             return
-        # Another editor has it open: ask first, as two editors would overwrite each other's changes.
+        # Another editor has it open: ask first, as only one of the two can change it then.
         if not open_anyway:
             elsewhere = with_project(path, others())
             if elsewhere:

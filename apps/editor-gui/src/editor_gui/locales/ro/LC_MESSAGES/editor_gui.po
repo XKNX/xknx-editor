@@ -1387,8 +1387,8 @@ msgstr "Acel XKNX Editor s-a închis între timp."
 msgid "Project Already Open"
 msgstr "Proiect deja deschis"
 
-msgid "{name} is already open in another XKNX Editor. Editing it in two editors at once can overwrite changes."
-msgstr "{name} este deja deschis în alt XKNX Editor. Editarea lui în două editoare simultan poate suprascrie modificări."
+msgid "{name} is already open in another XKNX Editor. Once one of the two has changed it, the other can change it only after opening it again."
+msgstr "{name} este deja deschis în alt XKNX Editor. După ce unul dintre cele două l-a modificat, celălalt îl poate modifica numai după ce îl deschide din nou."
 
 msgid "Open Anyway"
 msgstr "Deschidere oricum"

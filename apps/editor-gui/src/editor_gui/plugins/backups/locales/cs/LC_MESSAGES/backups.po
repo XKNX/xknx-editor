@@ -193,6 +193,9 @@ msgstr "Projekt {name} nelze otevřít: {error}"
 msgid "The project file {name} no longer exists."
 msgstr "Soubor projektu {name} již neexistuje."
 
+msgid "The project file {name} was replaced while it was copied. Try again."
+msgstr "Soubor projektu {name} byl během kopírování nahrazen. Zkuste to znovu."
+
 msgid "Its newest backup is from {created}. Restore the project from it? A file that is there now is kept under another name."
 msgstr "Jeho nejnovější záloha je z {created}. Obnovit z ní projekt? Soubor, který tam nyní je, se uchová pod jiným názvem."
 

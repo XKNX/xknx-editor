@@ -408,7 +408,7 @@ def test_group_address_subtypes_are_read_from_their_token():
     assert _dpt_minor_from_token("DPST-1-11") == 11
     assert _dpt_minor_from_token("DPST-9-1") == 1
     assert _dpt_minor_from_token("DPT-1") is None
-    assert _dpt_minor_from_token("DPST-16-0") is None
+    assert _dpt_minor_from_token("DPST-16-0") == 0
     assert _dpt_minor_from_token(None) is None
     assert _dpt_minor_from_token("bogus") is None
 

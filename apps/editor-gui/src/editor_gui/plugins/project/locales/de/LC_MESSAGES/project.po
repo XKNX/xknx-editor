@@ -3581,6 +3581,11 @@ msgstr "Plugin einrichten"
 msgid "The change removed these group address links:"
 msgstr "Die Änderung hat diese Gruppenadressverknüpfungen entfernt:"
 
+msgid "The change removed {count} group address link. Undo brings it back."
+msgid_plural "The change removed {count} group address links. Undo brings them back."
+msgstr[0] "Die Änderung hat {count} Gruppenadressverknüpfung entfernt. Rückgängig stellt sie wieder her."
+msgstr[1] "Die Änderung hat {count} Gruppenadressverknüpfungen entfernt. Rückgängig stellt sie wieder her."
+
 msgid "Import Plugin Configuration…"
 msgstr "Plugin-Konfiguration importieren…"
 
@@ -5838,6 +5843,9 @@ msgstr "Die Änderung wurde nicht gespeichert: Ein anderes Programm verwendet di
 
 msgid "The change was not saved: the project file {path} could not be written. Check the disk and try again, or save the project somewhere else with {save_as}."
 msgstr "Die Änderung wurde nicht gespeichert: Die Projektdatei {path} konnte nicht geschrieben werden. Prüfen Sie das Laufwerk und versuchen Sie es erneut oder speichern Sie das Projekt mit {save_as} an einem anderen Ort."
+
+msgid "The change was not saved: another editor has changed the project {path} since it was opened here. Open the project again to go on with its current state."
+msgstr "Die Änderung wurde nicht gespeichert: Ein anderer Editor hat das Projekt {path} geändert, seit es hier geöffnet wurde. Öffnen Sie das Projekt erneut, um mit dem aktuellen Stand weiterzuarbeiten."
 
 msgid "The project file {path} is write-protected, so changes cannot be saved. To edit the project, save it somewhere else with {save_as}."
 msgstr "Die Projektdatei {path} ist schreibgeschützt, Änderungen können deshalb nicht gespeichert werden. Um das Projekt zu bearbeiten, speichern Sie es mit {save_as} an einem anderen Ort."
