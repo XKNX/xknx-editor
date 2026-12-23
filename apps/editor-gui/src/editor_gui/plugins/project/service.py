@@ -1791,6 +1791,15 @@ class ProjectService(
             "osxfuse",
             "macfuse",
             "ftp",
+            # Linux reports a FUSE mount as "fuse." and the name the program gives. "fuse" and
+            # "fuseblk" alone are left out, because local drives such as NTFS use them too.
+            "fuse.sshfs",
+            "fuse.rclone",
+            "fuse.glusterfs",
+            "fuse.curlftpfs",
+            "fuse.s3fs",
+            "fuse.gvfsd-fuse",  # shares opened in the file manager of GNOME
+            "fuse.kio-fuse",  # and of KDE
         }
     )
 
