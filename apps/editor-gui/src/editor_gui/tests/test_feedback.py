@@ -14,6 +14,7 @@ import yaml
 
 from editor_gui import __version__, feedback, host, self_update, web
 from editor_gui.main import KnxGuiApp
+from editor_gui.tests.app_patch import patch_app_global
 
 
 def _forms_dir() -> Path:
@@ -219,7 +220,7 @@ class _Log:
 
 def test_the_menu_opens_the_link(monkeypatch: pytest.MonkeyPatch) -> None:
     opened: list[str] = []
-    monkeypatch.setattr("editor_gui.main.open_url", opened.append)
+    patch_app_global(monkeypatch, "open_url", opened.append)
     log = _Log()
     KnxGuiApp._open_feedback(SimpleNamespace(_log=log), feedback.ISSUES_URL)  # type: ignore[arg-type]
     assert opened == [feedback.ISSUES_URL]
@@ -230,7 +231,7 @@ def test_a_link_that_does_not_open_is_logged(monkeypatch: pytest.MonkeyPatch) ->
     def fail(url: str) -> None:
         raise OSError("no browser")
 
-    monkeypatch.setattr("editor_gui.main.open_url", fail)
+    patch_app_global(monkeypatch, "open_url", fail)
     log = _Log()
     KnxGuiApp._open_feedback(SimpleNamespace(_log=log), feedback.ISSUES_URL)  # type: ignore[arg-type]
     assert log.errors == [

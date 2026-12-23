@@ -10,6 +10,7 @@ import pytest
 from sqlalchemy.orm import Session
 
 from editor_gui import export_snapshot, main
+from editor_gui.tests.app_patch import patch_app_global
 from xknxeditor.proj import ExportInputs
 from xknxeditor.proj.core.project_store import StoreFormat
 from xknxeditor.proj.db import make_engine, url_for
@@ -98,8 +99,10 @@ def test_store_export_uses_snapshot_during_live_edit(
         _myknx_thread=None,
         _log=Mock(),
     )
-    monkeypatch.setattr(
-        main, "collect_manufacturer_bundle", lambda *_: SimpleNamespace(extra_files={})
+    patch_app_global(
+        monkeypatch,
+        "collect_manufacturer_bundle",
+        lambda *_: SimpleNamespace(extra_files={}),
     )
     snapshot_paths = []
     snapshot = export_snapshot.snapshot_project
@@ -124,7 +127,7 @@ def test_store_export_uses_snapshot_during_live_edit(
             raise ValueError("Export rejected")
         return write(*args, **kwargs)
 
-    monkeypatch.setattr(main, "write_project_store", write_while_editing)
+    patch_app_global(monkeypatch, "write_project_store", write_while_editing)
     try:
         main.KnxGuiApp._export_to_ets6_projectstore(
             app,
@@ -256,8 +259,8 @@ def test_export_keeps_tree_and_blob_when_edit_precedes_worker(
         )
 
     monkeypatch.setattr(main.threading, "Thread", delayed_start)
-    monkeypatch.setattr(
-        main,
+    patch_app_global(
+        monkeypatch,
         "collect_manufacturer_bundle",
         lambda *_: SimpleNamespace(
             extra_files={}, master_xml=None, resolved_manufacturers=(), skipped_refs=()
@@ -293,7 +296,7 @@ def test_export_keeps_tree_and_blob_when_edit_precedes_worker(
                 raise ValueError("Export failed")
             return output[-1]
 
-        monkeypatch.setattr(main, "write_project_store", write_store)
+        patch_app_global(monkeypatch, "write_project_store", write_store)
     else:
 
         def write_archive(source, _destination, **kwargs):
@@ -325,9 +328,9 @@ def test_export_keeps_tree_and_blob_when_edit_precedes_worker(
                 schema_incompatible_products=[],
             )
 
-        monkeypatch.setattr(main, "export_knxproj", write_archive)
-        monkeypatch.setattr(
-            main,
+        patch_app_global(monkeypatch, "export_knxproj", write_archive)
+        patch_app_global(
+            monkeypatch,
             "ets_local_sign",
             lambda *_, **__: SimpleNamespace(
                 certificate_written=True,
@@ -374,7 +377,7 @@ def test_export_cleans_snapshot_when_thread_start_fails(tmp_path, monkeypatch, m
         prepared.append(result)
         return result
 
-    monkeypatch.setattr(main, "capture_export", capture_once)
+    patch_app_global(monkeypatch, "capture_export", capture_once)
     monkeypatch.setattr(
         main.threading,
         "Thread",
@@ -474,12 +477,14 @@ def test_protected_store_uses_captured_password_and_cleans_snapshot(
         snapshots.append(result)
         return result
 
-    monkeypatch.setattr(main, "capture_export", capture_password)
-    monkeypatch.setattr(
-        main, "collect_manufacturer_bundle", lambda *_: SimpleNamespace(extra_files={})
+    patch_app_global(monkeypatch, "capture_export", capture_password)
+    patch_app_global(
+        monkeypatch,
+        "collect_manufacturer_bundle",
+        lambda *_: SimpleNamespace(extra_files={}),
     )
     write = Mock(wraps=main.write_project_store)
-    monkeypatch.setattr(main, "write_project_store", write)
+    patch_app_global(monkeypatch, "write_project_store", write)
     try:
         _start_export(app, "store", tmp_path)
         app._myknx_thread.join(timeout=10)
