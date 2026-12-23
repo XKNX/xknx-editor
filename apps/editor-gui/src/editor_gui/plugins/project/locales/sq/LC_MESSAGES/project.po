@@ -1922,6 +1922,12 @@ msgstr "Vendos përshkrimin"
 msgid "Set sending group address"
 msgstr "Cakto adresën dërguese të grupit"
 
+msgid "Set sending group address of {target} to {address}"
+msgstr "Cakto adresën dërguese të grupit: {target} → {address}"
+
+msgid "The device's plug-in configuration decides on which address this object sends. Change it there, in Plugin Config."
+msgstr "Konfigurimi i plugin-it të pajisjes përcakton se në cilën adresë dërgon ky objekt. Ndryshojeni atje, te Konfigurimi i plugin-it."
+
 msgid "Add installation"
 msgstr "Shto instalim"
 

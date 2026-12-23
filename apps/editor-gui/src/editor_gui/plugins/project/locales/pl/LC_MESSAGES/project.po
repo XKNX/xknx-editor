@@ -1922,6 +1922,12 @@ msgstr "Ustaw opis"
 msgid "Set sending group address"
 msgstr "Ustaw nadający adres grupowy"
 
+msgid "Set sending group address of {target} to {address}"
+msgstr "Ustaw nadający adres grupowy: {target} → {address}"
+
+msgid "The device's plug-in configuration decides on which address this object sends. Change it there, in Plugin Config."
+msgstr "Konfiguracja wtyczki urządzenia decyduje o tym, na który adres nadaje ten obiekt. Zmień to tam, w sekcji Konfiguracja wtyczki."
+
 msgid "Add installation"
 msgstr "Dodaj instalację"
 

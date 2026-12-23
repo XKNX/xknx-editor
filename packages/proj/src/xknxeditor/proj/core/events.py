@@ -2822,11 +2822,15 @@ class SetComObjectSending(Event):
     captured: bool = False
     previous: dict[str, bool] = field(default_factory=dict[str, bool])
     cleared: dict[str, Any] = field(default_factory=dict[str, Any])
+    # What the history names: the group object (given by the caller) and the group address.
+    target: str = ""
+    detail: str = ""
 
     def apply(self, session: Session) -> None:
         link = session.get(ComObjectLink, self.link_id)
         if link is None:
             return
+        self.detail = group_address_text(session, link.group_address)
         com_object = session.get(ComObject, link.com_object_id)
         self.cleared = mark_not_loaded(
             session, {com_object.device_id} if com_object is not None else set()
@@ -2861,6 +2865,7 @@ class SetComObjectSending(Event):
             "captured": self.captured,
             "previous": self.previous,
             "cleared": self.cleared,
+            **_texts(self.target, self.detail),
         }
 
     @classmethod

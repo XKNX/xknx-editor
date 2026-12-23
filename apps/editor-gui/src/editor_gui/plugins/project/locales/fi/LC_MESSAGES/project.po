@@ -1922,6 +1922,12 @@ msgstr "Aseta kuvaus"
 msgid "Set sending group address"
 msgstr "Aseta lähettävä ryhmäosoite"
 
+msgid "Set sending group address of {target} to {address}"
+msgstr "Aseta lähettävä ryhmäosoite: {target} → {address}"
+
+msgid "The device's plug-in configuration decides on which address this object sends. Change it there, in Plugin Config."
+msgstr "Laitteen plugin-asetukset määräävät, mihin osoitteeseen tämä objekti lähettää. Muuta se siellä, kohdassa Plugin-asetukset."
+
 msgid "Add installation"
 msgstr "Lisää asennus"
 

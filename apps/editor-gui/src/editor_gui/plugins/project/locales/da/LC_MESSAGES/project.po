@@ -1922,6 +1922,12 @@ msgstr "Angiv beskrivelse"
 msgid "Set sending group address"
 msgstr "Angiv sendende gruppeadresse"
 
+msgid "Set sending group address of {target} to {address}"
+msgstr "Angiv sendende gruppeadresse for {target} til {address}"
+
+msgid "The device's plug-in configuration decides on which address this object sends. Change it there, in Plugin Config."
+msgstr "Enhedens pluginkonfiguration bestemmer, hvilken adresse dette objekt sender på. Ændr det der, under Pluginkonfiguration."
+
 msgid "Add installation"
 msgstr "Tilføj installation"
 

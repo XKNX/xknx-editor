@@ -1920,6 +1920,12 @@ msgstr "説明を設定"
 msgid "Set sending group address"
 msgstr "送信グループ・アドレスを設定"
 
+msgid "Set sending group address of {target} to {address}"
+msgstr "送信グループ・アドレスを設定: {target} → {address}"
+
+msgid "The device's plug-in configuration decides on which address this object sends. Change it there, in Plugin Config."
+msgstr "このオブジェクトがどのアドレスに送信するかは、デバイスのプラグイン設定で決まります。「プラグイン設定」で変更してください。"
+
 msgid "Add installation"
 msgstr "インストレーションを追加"
 

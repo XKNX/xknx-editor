@@ -1961,6 +1961,12 @@ msgstr "Nastavitev opisa"
 msgid "Set sending group address"
 msgstr "Nastavitev skupinskega naslova za pošiljanje"
 
+msgid "Set sending group address of {target} to {address}"
+msgstr "Nastavitev skupinskega naslova za pošiljanje: {target} → {address}"
+
+msgid "The device's plug-in configuration decides on which address this object sends. Change it there, in Plugin Config."
+msgstr "Konfiguracija vtičnika naprave določa, na kateri naslov pošilja ta objekt. Spremenite to tam, v razdelku Konfiguracija vtičnika."
+
 msgid "Add installation"
 msgstr "Dodajanje inštalacije"
 

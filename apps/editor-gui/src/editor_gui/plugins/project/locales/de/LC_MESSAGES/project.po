@@ -2065,6 +2065,12 @@ msgstr "Beschreibung festlegen"
 msgid "Set sending group address"
 msgstr "Sendende Gruppenadresse festlegen"
 
+msgid "Set sending group address of {target} to {address}"
+msgstr "Sendende Gruppenadresse von {target} auf {address} festlegen"
+
+msgid "The device's plug-in configuration decides on which address this object sends. Change it there, in Plugin Config."
+msgstr "Die Plugin-Konfiguration des Geräts bestimmt, auf welcher Adresse dieses Objekt sendet. Ändern Sie es dort, unter Plugin-Konfiguration."
+
 msgid "Add installation"
 msgstr "Installation hinzufügen"
 

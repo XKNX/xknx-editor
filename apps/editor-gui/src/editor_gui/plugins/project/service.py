@@ -801,7 +801,9 @@ _HISTORY_LABELS: dict[str, Callable[[dict[str, Any]], str]] = {
     "SetComObjectDescription": _named(
         "HISTORY_EV_SET_DESCRIPTION", "HISTORY_EV_SET_DESCRIPTION_OF"
     ),
-    "SetComObjectSending": lambda d: S.HISTORY_EV_SET_SENDING,
+    "SetComObjectSending": _named(
+        "HISTORY_EV_SET_SENDING", "HISTORY_EV_SET_SENDING_OF", second=True
+    ),
     "SetGroupAddressDatapointType": _dpt_label,
     "AddInstallation": lambda d: S.HISTORY_EV_ADD_INSTALLATION,
     "RemoveDevice": _named("HISTORY_EV_REMOVE_DEVICE", "HISTORY_EV_REMOVE_DEVICE_OF"),
@@ -5501,6 +5503,65 @@ class ProjectService(
                 return None
         self._bump(structural=False)
         return link_id
+
+    def set_com_object_sending(self, com_object_id: int, group_address_id: int) -> bool:
+        """Let a group object send on this one of the group addresses it is linked to, in place
+        of the one it sent on, as one undo step. Checked like a new link; refused also when the
+        device's plug-in configuration decides on it. Returns whether the object sends on the
+        group address now; raises ``ValueError`` when it is not linked to it."""
+        if self._pid is None:
+            return False
+        link = next(
+            (
+                link
+                for link in self.get_links_for_com_object(com_object_id)
+                if link.group_address_id == group_address_id
+            ),
+            None,
+        )
+        if link is None:
+            raise ValueError("The group object is not linked to this group address")
+        if link.is_sending:
+            return True
+        if self._plugin_decides_sending(com_object_id):
+            self._refuse_edit(S.PLUGIN_DECIDES_SENDING)
+            return False
+        with self._svc.address_for_link(
+            self._pid, group_address_id, com_object_id
+        ) as ga:
+            if ga is None:
+                return False
+            full = self._security_tables_overflow(com_object_id, ga, link.id)
+            if full is not None:
+                self._refuse_edit(S.GA_SECURE_TABLES_FULL.format(device=full))
+                return False
+            step = functools.partial(
+                self._svc.set_com_object_sending,
+                self._pid,
+                link.id,
+                target=self._object_history_target_of(com_object_id),
+            )
+            if self._step_blocked(step):
+                return False
+            # A type that differs is told, as on linking. The address keeps the one it has.
+            self._dpt_to_derive_on_link(com_object_id, ga)
+            step()
+        self._bump(structural=False)
+        return True
+
+    def _plugin_decides_sending(self, com_object_id: int) -> bool:
+        """Whether the plug-in configuration of the group object's device decides on which
+        address the object sends, so that the project's choice would not reach the device."""
+        from editor_gui.plugin_providers import SendingAddressProvider, provider_for
+
+        entry = self._objects_by_id().get(com_object_id)
+        if entry is None:
+            return False
+        device, co = entry
+        provider = provider_for(device)
+        return isinstance(
+            provider, SendingAddressProvider
+        ) and provider.decides_sending(device, co.id)
 
     def _object_history_target_of(self, co_db_id: int) -> str:
         """The group object with the database id ``co_db_id`` as the history names it ("" when

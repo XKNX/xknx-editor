@@ -166,11 +166,13 @@ class SecurityMixin(Declared):
         )
 
     def _security_tables_overflow(
-        self, com_object_id: int, ga: "LinkAddress"
+        self, com_object_id: int, ga: "LinkAddress", sending_link: int | None = None
     ) -> str | None:
         """The device (``address name``) whose security tables the link would make larger than
         its application allows (``MaxSecurityGroupKeyTableEntries``,
-        ``MaxSecurityIndividualAddressEntries``), or ``None`` when they fit."""
+        ``MaxSecurityIndividualAddressEntries``), or ``None`` when they fit. ``sending_link``:
+        the group object has the link already, with this id, and is to send on it; a table that
+        is too large already but does not grow is no obstacle then."""
         if self._pid is None:
             return None
         objects = self._objects_by_id()
@@ -188,13 +190,21 @@ class SecurityMixin(Declared):
                 devices[device.node_id] = device
         if not devices:
             return None
-        sizes = self._svc.security_table_sizes(
+        table_sizes = functools.partial(
+            self._svc.security_table_sizes,
             self._pid,
             list(devices),
             self._com_object_can_send,
-            with_link=(com_object_id, ga.id),
         )
+        if sending_link is None:
+            before: dict[int, tuple[int, int]] = {}
+            sizes = table_sizes(with_link=(com_object_id, ga.id))
+        else:
+            before = table_sizes()
+            sizes = table_sizes(sending_link=sending_link)
         for node_id, (keys, senders) in sizes.items():
+            if before.get(node_id) == (keys, senders):
+                continue
             device = devices[node_id]
             assert device.app is not None
             program = device.app.program

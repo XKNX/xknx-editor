@@ -1961,6 +1961,12 @@ msgstr "Leírás beállítása"
 msgid "Set sending group address"
 msgstr "Küldő csoportcím beállítása"
 
+msgid "Set sending group address of {target} to {address}"
+msgstr "Küldő csoportcím beállítása: {target} → {address}"
+
+msgid "The device's plug-in configuration decides on which address this object sends. Change it there, in Plugin Config."
+msgstr "Az eszköz beépülő moduljának konfigurációja határozza meg, hogy ez az objektum melyik címre küld. Módosítsa ott, a Beépülő modul konfigurációja alatt."
+
 msgid "Add installation"
 msgstr "Telepítés hozzáadása"
 
