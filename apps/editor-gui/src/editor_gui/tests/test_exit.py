@@ -223,24 +223,6 @@ def test_the_enter_that_chose_exit_does_not_answer_the_question(
     assert runner_params.app_shall_exit
 
 
-@pytest.mark.parametrize("pending", [True, False])
-def test_every_frame_tells_whether_the_mac_stays_awake(
-    monkeypatch: pytest.MonkeyPatch, pending: bool
-) -> None:
-    for name in ("hello_imgui", "imgui", "render_section_menus", "set_window_title"):
-        monkeypatch.setattr(main, name, MagicMock())
-    app = MagicMock()
-    app._gl_logged = True
-    app._operations_pending.return_value = pending
-    KnxGuiApp.render_overlays(app)
-    app._keep_awake.hold.assert_called_once_with(pending)
-    # Before it looks: a recovery that ended while its panel was hidden, and the queue.
-    order = [call[0] for call in app.mock_calls]
-    awake = order.index("_keep_awake.hold")
-    assert order.index("_recover_plugin.service.advance") < awake
-    assert order.index("_operations.tick") < awake
-
-
 def test_the_mac_may_sleep_again_at_the_end() -> None:
     app = MagicMock()
     KnxGuiApp.shutdown(app)

@@ -10,6 +10,7 @@ from typing import Any, cast
 
 import pytest
 
+from xknxeditor.download.mask_check import DeviceMaskCheck, IncompatibleMaskVersion
 from xknxeditor.download.merge import (
     device_mask_version,
     learn_device_mask,
@@ -77,3 +78,21 @@ async def test_a_download_reads_the_descriptor_first(
         object(), "1.1.1", None, application
     )
     assert not device.sent
+
+
+async def test_a_device_of_another_type_does_not_name_the_configuration(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    device = FakeDevice(descriptor=0x07B0)
+    device.properties[0, 72] = bytes.fromhex("01000000000000000000")
+    monkeypatch.setattr(
+        download_module, "_connection_manager", lambda *args: _Manager(device)
+    )
+    application = _application("M-00FD_A-TEST-05-0001")
+    application.program.linkable = False
+    with pytest.raises(IncompatibleMaskVersion):
+        await download_module._learn_device_mask(  # pyright: ignore[reportPrivateUsage]
+            object(), "1.1.1", None, application, DeviceMaskCheck(application)
+        )
+    # The right device can still name it.
+    assert system300_mask_unresolved(application)

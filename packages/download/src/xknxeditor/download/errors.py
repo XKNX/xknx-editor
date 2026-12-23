@@ -91,7 +91,22 @@ class PartialDownloadError(DownloadError):
     that the device is likely left non-functional and needs a successful
     re-download; the original error is the exception's cause (``__cause__``),
     an ``asyncio.CancelledError`` when the download was canceled.
+
+    ``tool_key_loaded`` tells whether the device took the new Tool Key before the download
+    ended: it is reached with that key from then on. ``tool_key_sent`` is also set when the
+    device did not confirm the key: it uses that one or the one before.
     """
+
+    def __init__(
+        self,
+        message: str,
+        *,
+        tool_key_loaded: bool = False,
+        tool_key_sent: bool = False,
+    ) -> None:
+        super().__init__(message)
+        self.tool_key_loaded = tool_key_loaded
+        self.tool_key_sent = tool_key_sent or tool_key_loaded
 
 
 class VerificationError(DownloadError):

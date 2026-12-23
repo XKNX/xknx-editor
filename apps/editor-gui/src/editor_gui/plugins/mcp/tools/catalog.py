@@ -792,24 +792,54 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         nonempty list of id values from downloadable catalog_online_items entries. Omitted or empty
         language_ids uses the languages of catalog_online_language; otherwise use codes such as
         "de-DE".
-        Returns {added_refs, added_versions}; added_refs lists distinct product refs for added versions;
+        Returns {added_refs, added_versions, failed?}; added_refs lists distinct product refs for
+        added versions;
         each added_versions item has {product_ref_id, hardware2program_ref_id, application_id,
         application_version}. Pass product_ref_id and optional hardware2program_ref_id to
-        project_add_device. The import is outside project_undo history and does not program devices."""
+        project_add_device. ``failed`` lists the products that could not be downloaded or imported
+        while others were, each {catalog_item_id, error}; when none could be, the call fails, with
+        the reason per product if they were downloaded one by one.
+        The import is outside project_undo history and does not program devices."""
         if not catalog_item_ids:
             raise ToolError("catalog_item_ids must not be empty")
-        from editor_gui.plugins.catalog.online_catalog import OnlineCatalogHTTPError
+        from editor_gui.plugins.catalog.online_catalog import (
+            OnlineCatalogError,
+            OnlineCatalogHTTPError,
+        )
+
+        def reason(exc: Exception) -> str:
+            if isinstance(exc, OnlineCatalogHTTPError) and exc.not_offered:
+                return (
+                    "the online catalog offers this product for download in no market "
+                    "(NotInAnyMarket); import the manufacturer's .knxprod with "
+                    "catalog_import_product instead"
+                )
+            if isinstance(exc, OnlineCatalogError):
+                return str(exc)
+            return f"{type(exc).__name__}: {exc}"
+
+        failed: list[dict[str, str]] = []
+
+        def on_failure(item_id: str, exc: Exception) -> None:
+            failed.append({"catalog_item_id": item_id, "error": reason(exc)})
 
         try:
             added = imported(
-                lambda: catalog.download_online_products(catalog_item_ids, language_ids)
+                lambda: catalog.download_online_products(
+                    catalog_item_ids, language_ids or None, on_failure=on_failure
+                )
             )
-        except OnlineCatalogHTTPError as exc:
-            if not exc.not_offered:
-                raise
-            raise ToolError(
-                "the online catalog offers this product for download in no market "
-                "(NotInAnyMarket); import the manufacturer's .knxprod with "
-                "catalog_import_product instead"
-            ) from exc
-        return added_products(added)
+        except Exception as exc:
+            # Not when the call timed out or failed after some of the products arrived.
+            if len(failed) == len(catalog_item_ids):
+                raise ToolError(
+                    "none of the products could be downloaded:\n"
+                    + "\n".join(f"{f['catalog_item_id']}: {f['error']}" for f in failed)
+                ) from exc
+            if isinstance(exc, OnlineCatalogError):
+                raise ToolError(reason(exc)) from exc
+            raise
+        result = added_products(added)
+        if failed:
+            result["failed"] = failed
+        return result

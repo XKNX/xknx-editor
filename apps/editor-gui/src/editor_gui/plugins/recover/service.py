@@ -43,6 +43,7 @@ if TYPE_CHECKING:
 
     from editor_gui.device import Device
     from editor_gui.plugins.base import Logger, PluginAPI
+    from editor_gui.plugins.project.service import DeviceProduct
     from xknxeditor.download.factory_image import FactoryImage
     from xknxeditor.prod import Application
     from xknxeditor.recover import LinkWarning, RecoveredDevice
@@ -63,6 +64,8 @@ class RecoverEntry:
     product_ref_id: str | None = None
     hardware2program_ref_id: str | None = None
     product_name: str | None = None
+    # What the new device shows of its product.
+    product: DeviceProduct | None = None
     application: Application | None = None
     recovered: RecoveredDevice | None = None
     state: str = ""
@@ -376,6 +379,7 @@ class RecoverService:
         entry.candidates = 0
         entry.application = None
         entry.product_ref_id = entry.hardware2program_ref_id = entry.product_name = None
+        entry.product = None
         entry.product_mask_version = None
         entry.match_reason = ""
         entry.ambiguous = False
@@ -403,6 +407,7 @@ class RecoverService:
             self._use_candidate(entry, entry.catalog_candidates[0])
 
     def _use_candidate(self, entry: RecoverEntry, candidate: CatalogCandidate) -> None:
+        from editor_gui.plugins.project.service import DeviceProduct
         from editor_gui.plugins.recover.strings import S
 
         application = self._api.catalog.get_application(candidate.application_id)
@@ -410,6 +415,12 @@ class RecoverService:
         entry.product_ref_id = candidate.product_ref_id
         entry.hardware2program_ref_id = candidate.hardware2program_ref_id
         entry.product_name = candidate.product_name
+        entry.product = DeviceProduct(
+            candidate.product_name,
+            candidate.hardware_name,
+            candidate.order_number,
+            candidate.manufacturer_name,
+        )
         entry.product_mask_version = candidate.mask_version
         entry.match_reason = candidate.match_reason
         entry.ambiguous = len(
@@ -1195,7 +1206,9 @@ class RecoverService:
     def _download_online(self, manufacturer_id: str, item_ids: list[str]) -> int | None:
         """Download and import the online catalog products; how many product versions were
         added, None when none could be downloaded. A failed download or import of several
-        products is tried again product by product, so one failure leaves the others."""
+        products is tried again product by product, so one failure leaves the others: by the
+        catalog when the service refuses to bundle them, which then reports each failure."""
+        failures: list[tuple[str, Exception]] = []
         batches = (
             [item_ids] if len(item_ids) == 1 else [item_ids, *([i] for i in item_ids)]
         )
@@ -1211,12 +1224,18 @@ class RecoverService:
                     if self._cancel:
                         break
                     added = (added or 0) + len(
-                        self._api.catalog.download_online_products(batch)
+                        self._api.catalog.download_online_products(
+                            batch,
+                            on_failure=lambda item, exc: failures.append((item, exc)),
+                        )
                     )
             except Exception as exc:
                 if len(batch) == 1:
                     self._catalog_error(batch[0], exc)
-                continue
+                if not failures:
+                    continue
+            for item, error in failures:
+                self._catalog_error(item, error)
             if len(batch) > 1:
                 break
         return added
@@ -1438,6 +1457,7 @@ class RecoverService:
                     application,
                     segment_id=segment_id,
                     address=device_octet,
+                    product=entry.product,
                     # Recovered values are applied as instance overrides at creation, so
                     # an inactive/conditional parameter is stored (and ignored by the
                     # evaluator) rather than raising mid-device via a live set.

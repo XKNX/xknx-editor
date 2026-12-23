@@ -525,6 +525,29 @@ async def test_history_steps_carry_their_time(tmp_path: Path) -> None:
         await _error(client, "project_history", "no ISO 8601", since="yesterday")
 
 
+async def test_history_steps_name_what_the_editor_shows(tmp_path: Path) -> None:
+    mcp, _project = _server(tmp_path)
+    async with Client(mcp) as client:
+        await _data(client, "project_new", path=str(tmp_path / "p.xknx"))
+        node_id = await _device(client, "1.1.40")
+        await _data(client, "project_create_group_address", address="1/0/1")
+        shown = (await _data(client, "project_list_parameters", node_id=node_id))[
+            "items"
+        ]
+        seconds = next(p for p in shown if p["label"].strip() == "Seconds")
+        await _data(
+            client,
+            "project_set_parameter",
+            node_id=node_id,
+            parameter_ref_id=seconds["ref_id"],
+            value="9",
+        )
+        parameter, address = (await _data(client, "project_history"))["items"][:2]
+        assert parameter["label"].endswith(": General > Seconds = '9'")
+        assert "_R-" not in parameter["label"]
+        assert "1/0/1" in address["label"]
+
+
 async def test_compare_projects_lists_what_changed_in_a_device(tmp_path: Path) -> None:
     mcp, project = _server(tmp_path)
     async with Client(mcp) as client:

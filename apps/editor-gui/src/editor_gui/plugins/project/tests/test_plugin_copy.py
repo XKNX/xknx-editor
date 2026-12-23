@@ -220,6 +220,30 @@ def test_a_pasted_configuration_replaces_the_plug_in_data(tmp_path: Path) -> Non
     assert len(proj.history()) == steps + 1
 
 
+def test_several_targets_get_the_plug_in_data_in_one_undo_step(tmp_path: Path) -> None:
+    proj, cat = _project(tmp_path)
+    source, first, second = (_add(proj, cat, name) for name in ("Source", "A", "B"))
+    _store(proj, source, "Store", b"source")
+    _store(proj, source, "Secret", b"serial", do_not_copy=True)
+    _store(proj, first, "Store", b"first")
+    told: list[str] = []
+    plugin: Any = object.__new__(ProjectPlugin)
+    plugin._api = SimpleNamespace(project=proj, tell_refused=told.append)
+    plugin._device_config_clipboard = proj.copy_device_config(source)
+    plugin._paste_config_targets = lambda _node: [first, second]
+    steps = len(proj.history())
+
+    plugin._on_paste_config(first, True, True)
+    assert _data(proj, first, "Store") == _data(proj, second, "Store") == b"source"
+    assert len(proj.history()) == steps + 1
+    (message,) = told
+    assert message.count("Plugin data Secret") == 1
+    assert "A" in message and "B" in message
+    proj.undo()
+    assert _data(proj, first, "Store") == b"first"
+    assert _entries(proj, second) == {}
+
+
 def test_a_configuration_copied_before_its_device_changed_is_pasted(
     tmp_path: Path,
 ) -> None:

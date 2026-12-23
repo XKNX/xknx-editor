@@ -1432,6 +1432,9 @@ class SetParameter(Event):
     # marks them not loaded.
     parameters_were_loaded: bool = False
     loaded_revision: int | None = None
+    # The parameter with its device, and the value as shown, for the history.
+    target: str = ""
+    detail: str = ""
 
     def _find(self, session: Session) -> Parameter | None:
         """The device's row of the parameter ref: under ``ref_id``, else under its unpadded
@@ -1499,6 +1502,7 @@ class SetParameter(Event):
             "parameter_id": self.parameter_id,
             "parameters_were_loaded": self.parameters_were_loaded,
             "loaded_revision": self.loaded_revision,
+            **_texts(self.target, self.detail),
         }
 
     @classmethod
@@ -5538,7 +5542,15 @@ class ImportGroupAddresses(Event):
 
     @property
     def updated(self) -> int:
-        return sum(1 for old in self.old_values if old)
+        """How many group addresses that were in the project got other values. One that is in
+        the file more than once counts once."""
+        changed = {
+            g for g, old in zip(self.ga_ids, self.old_values, strict=True) if old
+        }
+        created = {
+            g for g, new in zip(self.ga_ids, self.created_gas, strict=True) if new
+        }
+        return len(changed - created)
 
     @property
     def skipped(self) -> int:

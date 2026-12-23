@@ -118,7 +118,7 @@ from editor_gui.plugins.backups.plugin import SETTINGS_PAGE as BACKUPS_SETTINGS_
 from editor_gui.plugins.base import API_VERSION, Logger, PanelDefinition, PluginAPI
 from editor_gui.plugins.bus_diagram import BusDiagramPlugin
 from editor_gui.plugins.catalog import CatalogPlugin, CatalogService
-from editor_gui.plugins.cockpit import CockpitPlugin
+from editor_gui.plugins.cockpit.plugin import CockpitPlugin
 from editor_gui.plugins.connection.configured_ui import connection_label
 from editor_gui.plugins.connection.plugin import (
     SETTINGS_PAGE as CONNECTION_SETTINGS_PAGE,
@@ -156,8 +156,8 @@ from editor_gui.plugins.project.schema_products import (
 from editor_gui.plugins.project.space_text import space_type_name
 from editor_gui.plugins.project.strings import S as PROJECT_S
 from editor_gui.plugins.project.ui.program_queue import operation_status
-from editor_gui.plugins.recover import RecoverPlugin
-from editor_gui.plugins.signing import SigningPlugin
+from editor_gui.plugins.recover.plugin import RecoverPlugin
+from editor_gui.plugins.signing.plugin import SigningPlugin
 from editor_gui.plugins.timeline import TimelinePlugin
 from editor_gui.portal_save import PortalSaveDialog
 from editor_gui.ports import PortInUseError
@@ -4951,6 +4951,13 @@ class KnxGuiApp(KnxprojExportMixin, ExportSigningMixin, GaExportMixin, Declared)
         if settled and seen:
             self._tab_order = []
 
+    def _tick_runtime(self) -> None:
+        # A recovery can finish behind another tab. Apply its results and release the
+        # bus before the programming queue tries to start the next operation.
+        self._recover_plugin.service.poll()
+        self._operations.tick()
+        self._keep_awake.hold(self._operations_pending())
+
     def render_overlays(self) -> None:
         if web.active_hub is not None:
             self._update_web_layout()
@@ -4964,6 +4971,7 @@ class KnxGuiApp(KnxprojExportMixin, ExportSigningMixin, GaExportMixin, Declared)
         self._sync_device_section()
         self._sync_project_log()
         self._keep_selected_tab()
+        self._connection_plugin.tick()
         self._render_status_bar()
         render_section_menus()
         set_window_title(self._window_title())
@@ -5063,12 +5071,7 @@ class KnxGuiApp(KnxprojExportMixin, ExportSigningMixin, GaExportMixin, Declared)
         self._render_signing_key_modal()
         self._connection_plugin.render_window()
         self._render_welcome()
-        # Programming queue: advance it every frame (robust wakeup even if the bus was freed by a
-        # non-queue op) and bring the Operations panel to the front when something was queued.
-        # A recovery that ended behind another tab releases the bus too (its panel is not drawn).
-        self._recover_plugin.service.advance()
-        self._operations.tick()
-        self._keep_awake.hold(self._operations_pending())
+        self._tick_runtime()
         if self._project_plugin.take_operations_focus():
             hello_imgui.get_runner_params().docking_params.focus_dockable_window(
                 f"{_DOCK_LABELS['operations']()}###operations"

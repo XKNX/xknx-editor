@@ -20,6 +20,7 @@ from editor_gui.plugins.catalog.service import CatalogService
 from editor_gui.plugins.logger.service import LogService
 from editor_gui.plugins.project.service import ProjectService
 from editor_gui.plugins.project.tests._clicks import Clicks
+from editor_gui.plugins.project.tests._damage import damaged_page
 from editor_gui.strings import S
 from editor_gui.tests.app_patch import patch_app_global
 from editor_gui.widgets.password_form import NewPasswordForm
@@ -187,6 +188,41 @@ def _name_in(file: Path, folder: Path) -> str | None:
     info = service.get_project_metadata()
     service.close()
     return info.name if info is not None else None
+
+
+# --- a damaged local copy ----------------------------------------------------------------------
+
+
+def _on_a_drive(
+    app: _App, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> tuple[Path, Path]:
+    """A closed project on a network drive, and its local copy."""
+    project = app._project_service
+    home, copies = tmp_path / "net" / "p.xknx", tmp_path / "copies"
+    home.parent.mkdir()
+    copies.mkdir()
+    monkeypatch.setattr(project, "_mirror_dir", lambda: copies)
+    monkeypatch.setattr(project, "_needs_mirror", lambda path: path == home)
+    project.new(home)
+    copy = project.working_path
+    assert copy is not None
+    project.close()
+    return home, copy
+
+
+def test_the_file_on_the_drive_is_opened_when_the_local_copy_is_damaged(
+    app: _App, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    home, copy = _on_a_drive(app, tmp_path, monkeypatch)
+    damaged_page(copy)
+    app._open_xknx(str(home), lambda *_: None, consented=True)
+    app._backups_plugin.offer_restore.assert_not_called()
+    project = app._project_service
+    assert project.path == home
+    (kept,) = [p for p in home.parent.iterdir() if p != home]
+    ((level, text),) = project.take_notices()
+    assert level == "warning"
+    assert str(kept) in text
 
 
 # --- Save As -----------------------------------------------------------------------------------

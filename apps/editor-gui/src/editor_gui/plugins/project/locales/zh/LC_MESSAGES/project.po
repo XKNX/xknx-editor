@@ -1551,6 +1551,9 @@ msgstr "此设备需要 KNX 主数据，但尚未能下载。请在编辑器连�
 msgid "Incompatible mask version: {found} instead of {expected}"
 msgstr "掩码版本不兼容：{found}，应为 {expected}"
 
+msgid "The device that answered is of another type than the one in the project. Its application was not changed. Check that it is the right device and that no other device uses its address."
+msgstr "响应的设备与项目中的设备类型不同。其应用程序未被更改。请检查设备是否正确，以及是否没有其他设备使用其地址。"
+
 msgid "Waiting"
 msgstr "等待中"
 
@@ -2146,6 +2149,9 @@ msgstr "地址是 0 到 15 之间的数字。"
 
 msgid "Address {address} is already in use."
 msgstr "地址 {address} 已被使用。"
+
+msgid "The project has no line {line}."
+msgstr "项目中没有支线 {line}。"
 
 msgid "Set area description"
 msgstr "设置区域说明"
@@ -3155,6 +3161,12 @@ msgid "{count} pair"
 msgid_plural "{count} pairs"
 msgstr[0] "{count} 对"
 
+msgid "Pasted configuration"
+msgstr "已粘贴配置"
+
+msgid "Pasted group objects"
+msgstr "已粘贴组对象"
+
 msgid "Linked {count} object to a group address"
 msgid_plural "Linked {count} objects to group addresses"
 msgstr[0] "已将 {count} 个对象链接到组地址"
@@ -3261,6 +3273,16 @@ msgstr[0] "已更新 {count} 个"
 msgid "{count} group address could not be placed in a group."
 msgid_plural "{count} group addresses could not be placed in a group."
 msgstr[0] "有 {count} 个组地址无法放入组中。"
+
+msgid "{count} entry left out, as its address is not valid: {addresses}"
+msgid_plural "{count} entries left out, as their addresses are not valid: {addresses}"
+msgstr[0] "{count} 个条目因地址无效而被省略：{addresses}"
+
+msgid "More than once in the file (later entries overwrite earlier ones): {addresses}"
+msgstr "在文件中多次出现（后面的条目会覆盖前面的条目）：{addresses}"
+
+msgid "+ {count} more"
+msgstr "+ 另外 {count} 个"
 
 msgid "{count} ECG present"
 msgid_plural "{count} ECGs present"
@@ -5534,8 +5556,8 @@ msgstr "更改未保存：无法写入项目文件 {path}。请检查磁盘后�
 msgid "The project file {path} is write-protected, so changes cannot be saved. To edit the project, save it somewhere else with {save_as}."
 msgstr "项目文件 {path} 受写保护，因此无法保存更改。要编辑项目，请使用 {save_as} 将其保存到其他位置。"
 
-msgid "The reset was sent, but the device did not confirm it. Some devices restart without confirming a reset, so check the device."
-msgstr "复位已发送，但设备未确认。有些设备会在不确认复位的情况下重启，因此请检查设备。"
+msgid "The reset was sent, but the device did not confirm it. Some devices ignore this command, others restart without confirming it, so check the device."
+msgstr "复位已发送，但设备未确认。有些设备会忽略此命令，另一些设备会在不确认的情况下重启，因此请检查设备。"
 
 msgid "The device refused the reset (error code {code})."
 msgstr "设备拒绝了复位（错误代码 {code}）。"
@@ -5551,6 +5573,9 @@ msgstr "未确认"
 
 msgid "The other version of the project is kept as {path}."
 msgstr "项目的另一个版本已保留为 {path}。"
+
+msgid "The editor's local copy of {home} is damaged, so the file on the network drive was opened. It may lack your last changes. The damaged copy is kept as {path}."
+msgstr "编辑器的 {home} 本地副本已损坏，因此打开了网络驱动器上的文件。其中可能缺少您最近的更改。损坏的副本已保留为 {path}。"
 
 msgid "{home} cannot be reached. The editor's local copy was opened instead."
 msgstr "无法访问 {home}。已改为打开编辑器的本地副本。"

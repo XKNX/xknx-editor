@@ -2,11 +2,12 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
     from editor_gui.plugins.catalog.service import CatalogService
+    from xknxeditor.catalog import ProductSummary
     from xknxeditor.prod.master import MasterData
     from xknxeditor.recover import AppId
 
@@ -29,6 +30,9 @@ class CatalogCandidate:
     application_version: int | None
     mediums: tuple[str, ...]
     match_reason: str
+    hardware_name: str = ""
+    order_number: str = ""
+    manufacturer_name: str = ""
 
     @property
     def label(self) -> str:
@@ -50,11 +54,18 @@ def catalog_candidates(
     """Return every candidate in the best tier, with exact versions preceding mask matches.
 
     Compatibility is directional and requires an explicit master declaration. Hardware
-    media must overlap the actual device mask's media whenever both are known.
+    media must overlap the actual device mask's media whenever both are known. The products have
+    their names in the product language, but are sorted by their own ones, so the first candidate
+    and the indexes are the same in every language.
     """
     compatible = master.compatible_masks(mask_id) if master is not None else ()
     device_mediums = master.mask_mediums(mask_id) if master is not None else ()
-    tiers: list[dict[tuple[str, str, str], CatalogCandidate]] = [{}, {}, {}, {}]
+    tiers: list[dict[tuple[str, str, str], tuple[CatalogCandidate, ProductSummary]]] = [
+        {},
+        {},
+        {},
+        {},
+    ]
     for product in catalog.find_products_for_application(
         manufacturer_id=app_id.manufacturer_id,
         application_number=app_id.application_number,
@@ -89,7 +100,7 @@ def catalog_candidates(
             product.hardware2program_ref_id,
             product.application_id,
         )
-        tiers[tier][key] = CatalogCandidate(
+        candidate = CatalogCandidate(
             product.product_ref_id,
             product.hardware2program_ref_id,
             product.application_id,
@@ -98,8 +109,21 @@ def catalog_candidates(
             product.application_version,
             facts.mediums,
             reason,
+            product.hardware_name or "",
+            product.order_number or "",
+            product.manufacturer_name or "",
         )
+        tiers[tier][key] = candidate, product
     for candidates in tiers:
         if candidates:
-            return sorted(candidates.values(), key=lambda item: item.label)
+            return [
+                replace(
+                    candidate,
+                    product_name=catalog.product_name(product)
+                    or candidate.product_name,
+                )
+                for candidate, product in sorted(
+                    candidates.values(), key=lambda item: item[0].label
+                )
+            ]
     return []

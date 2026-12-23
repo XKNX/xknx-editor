@@ -114,7 +114,9 @@ async def test_mcp_lists_the_reason_and_explains_the_refusal(
     items = parse_catalog_items(_INDEX)
     monkeypatch.setattr(ctx.api.catalog, "online_catalog_items", lambda _mid: items)
 
-    def refuse(_ids: list[str], _languages: list[str] | None = None) -> list[Any]:
+    def refuse(
+        _ids: list[str], _languages: list[str] | None = None, **_: Any
+    ) -> list[Any]:
         raise OnlineCatalogHTTPError(_REFUSAL, 400)
 
     monkeypatch.setattr(ctx.api.catalog, "download_online_products", refuse)

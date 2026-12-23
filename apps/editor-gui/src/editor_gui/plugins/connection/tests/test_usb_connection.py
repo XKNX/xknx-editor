@@ -144,6 +144,7 @@ def _plugin() -> Any:
         connection=SimpleNamespace(
             use_serial_number=True,
             busmonitor_active=False,
+            interrupted_for=None,
             busy_operation=None,
             block_bus_writes=False,
             writes_blocked=lambda: False,

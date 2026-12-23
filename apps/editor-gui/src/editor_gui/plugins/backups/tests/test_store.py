@@ -33,6 +33,7 @@ from editor_gui.plugins.backups.store import (
     snapshot,
     write_backup,
 )
+from editor_gui.plugins.project.tests._damage import undecodable_schema
 from xknxeditor.proj import ProjectService
 
 _NOW = datetime(2026, 10, 27, 12, 0, tzinfo=UTC)
@@ -184,6 +185,8 @@ def test_a_damaged_project_file_is_found(tmp_path: Path) -> None:
     empty = tmp_path / "empty.xknx"
     empty.write_bytes(b"")
     assert check_project_file(empty) == "no such table: projects"
+    undecodable_schema(source)
+    assert "can't decode byte 0x96" in (check_project_file(source) or "")
 
 
 def test_a_backup_is_pinned_and_deleted(tmp_path: Path) -> None:

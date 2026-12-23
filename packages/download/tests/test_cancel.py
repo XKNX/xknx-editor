@@ -164,3 +164,39 @@ async def test_a_canceled_unload_is_a_plain_cancel(
     bus = _Bus(lambda what: isinstance(what, PropertyValueWrite))
     with pytest.raises(asyncio.CancelledError):
         await _cancel(monkeypatch, bus, DownloadScope.UNLOAD)
+
+
+@pytest.mark.parametrize("canceled", [True, False])
+async def test_an_interrupted_download_tells_whether_the_tool_key_was_written(
+    monkeypatch: pytest.MonkeyPatch, canceled: bool
+) -> None:
+    """Also when a later attempt ends it: the device took the key in the first one."""
+    procedure = importlib.import_module("xknxeditor.download.procedure")
+    begin = procedure.LoadProcedureRunner.run
+    attempts = 0
+
+    async def run(self: Any, *args: Any) -> None:
+        nonlocal attempts
+        attempts += 1
+        self.tool_key_loaded = self.tool_key_sent = attempts == 1
+        await begin(self, *args)
+
+    monkeypatch.setattr(procedure.LoadProcedureRunner, "run", run)
+
+    def stop(what: Any) -> bool:
+        if what == "open 2" and not canceled:
+            raise ManagementConnectionError("device gone")
+        return what == "open 2"
+
+    bus = _Bus(stop)
+    bus.lose_memory_writes = True
+    with pytest.raises(PartialDownloadError) as error:
+        await (_cancel if canceled else _download)(monkeypatch, bus)
+    assert attempts == 2
+    assert error.value.tool_key_loaded and error.value.tool_key_sent
+
+
+async def test_no_tool_key_without_one_written(monkeypatch: pytest.MonkeyPatch) -> None:
+    with pytest.raises(PartialDownloadError) as error:
+        await _cancel(monkeypatch, _Bus(_memory_write))
+    assert not error.value.tool_key_loaded and not error.value.tool_key_sent

@@ -1554,6 +1554,9 @@ msgstr "Den här apparaten behöver KNX-masterdata, som ännu inte har kunnat h�
 msgid "Incompatible mask version: {found} instead of {expected}"
 msgstr "Inkompatibel maskversion: {found} i stället för {expected}"
 
+msgid "The device that answered is of another type than the one in the project. Its application was not changed. Check that it is the right device and that no other device uses its address."
+msgstr "Enheten som svarade är av en annan typ än enheten i projektet. Dess applikation ändrades inte. Kontrollera att det är rätt enhet och att ingen annan enhet använder dess adress."
+
 msgid "Waiting"
 msgstr "Väntande"
 
@@ -2149,6 +2152,9 @@ msgstr "Adressen är ett tal från 0 till 15."
 
 msgid "Address {address} is already in use."
 msgstr "Adressen {address} används redan."
+
+msgid "The project has no line {line}."
+msgstr "Projektet har ingen linje {line}."
 
 msgid "Set area description"
 msgstr "Ange områdets beskrivning"
@@ -3182,6 +3188,12 @@ msgid_plural "{count} pairs"
 msgstr[0] "{count} par"
 msgstr[1] "{count} par"
 
+msgid "Pasted configuration"
+msgstr "Klistrade in konfiguration"
+
+msgid "Pasted group objects"
+msgstr "Klistrade in gruppobjekt"
+
 msgid "Linked {count} object to a group address"
 msgid_plural "Linked {count} objects to group addresses"
 msgstr[0] "{count} objekt förbundet med en gruppadress"
@@ -3314,6 +3326,17 @@ msgid "{count} group address could not be placed in a group."
 msgid_plural "{count} group addresses could not be placed in a group."
 msgstr[0] "{count} gruppadress kunde inte placeras i en grupp."
 msgstr[1] "{count} gruppadresser kunde inte placeras i en grupp."
+
+msgid "{count} entry left out, as its address is not valid: {addresses}"
+msgid_plural "{count} entries left out, as their addresses are not valid: {addresses}"
+msgstr[0] "{count} post utelämnad, eftersom adressen inte är giltig: {addresses}"
+msgstr[1] "{count} poster utelämnade, eftersom adresserna inte är giltiga: {addresses}"
+
+msgid "More than once in the file (later entries overwrite earlier ones): {addresses}"
+msgstr "Mer än en gång i filen (senare poster skriver över tidigare): {addresses}"
+
+msgid "+ {count} more"
+msgstr "+ {count} till"
 
 msgid "{count} ECG present"
 msgid_plural "{count} ECGs present"
@@ -5594,8 +5617,8 @@ msgstr "Ändringen sparades inte: det gick inte att skriva till projektfilen {pa
 msgid "The project file {path} is write-protected, so changes cannot be saved. To edit the project, save it somewhere else with {save_as}."
 msgstr "Projektfilen {path} är skrivskyddad, så ändringar kan inte sparas. Spara projektet på en annan plats med {save_as} för att redigera det."
 
-msgid "The reset was sent, but the device did not confirm it. Some devices restart without confirming a reset, so check the device."
-msgstr "Återställningen skickades, men enheten bekräftade den inte. Vissa enheter startar om utan att bekräfta en återställning, så kontrollera enheten."
+msgid "The reset was sent, but the device did not confirm it. Some devices ignore this command, others restart without confirming it, so check the device."
+msgstr "Återställningen skickades, men enheten bekräftade den inte. Vissa enheter ignorerar det här kommandot, andra startar om utan att bekräfta det, så kontrollera enheten."
 
 msgid "The device refused the reset (error code {code})."
 msgstr "Enheten avvisade återställningen (felkod {code})."
@@ -5611,6 +5634,9 @@ msgstr "Inte bekräftad"
 
 msgid "The other version of the project is kept as {path}."
 msgstr "Den andra versionen av projektet finns kvar som {path}."
+
+msgid "The editor's local copy of {home} is damaged, so the file on the network drive was opened. It may lack your last changes. The damaged copy is kept as {path}."
+msgstr "Redigerarens lokala kopia av {home} är skadad, så filen på nätverksenheten öppnades. Den kan sakna dina senaste ändringar. Den skadade kopian finns kvar som {path}."
 
 msgid "{home} cannot be reached. The editor's local copy was opened instead."
 msgstr "{home} kan inte nås. Redigerarens lokala kopia öppnades i stället."
