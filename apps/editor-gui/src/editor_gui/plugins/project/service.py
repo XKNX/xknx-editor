@@ -5499,8 +5499,8 @@ class ProjectService(
         (a key is generated, so the project needs a password), ``"Off"`` does not, and ``"Auto"``
         secures it while every linked device is commissioned securely (see the core
         ``ga_security``). Raises ``GroupAddressSecurityError`` for ``"On"`` while a linked device
-        is not commissioned securely, or for ``"Off"`` while a linked group object requires
-        security."""
+        is not commissioned securely or the group address is assigned to a tunnel that is not
+        secured, or for ``"Off"`` while a linked group object requires security."""
         from xknxeditor.proj import GroupAddressSecurityError
 
         if self._pid is None or self._address_blocked(ga_id):
@@ -5520,14 +5520,15 @@ class ProjectService(
             )
             if self._step_blocked(step) or self._tables_full(step):
                 return
-            step()
+            self._make_secured(step)
         self._bump(structural=False)
 
     def set_group_range_security(self, range_id: int, mode: str) -> None:
         """Set a main or middle group's Security mode (``"Auto"``/``"On"``/``"Off"``): ``"On"`` and
         ``"Off"`` force it on every group address below it. Raises
         ``GroupAddressSecurityError`` for ``"On"`` while a device linked below it is not
-        commissioned securely, or for ``"Off"`` while a group object linked below it requires
+        commissioned securely or a group address below it is assigned to a tunnel that is not
+        secured, or for ``"Off"`` while a group object linked below it requires
         security; ``ProjectPasswordRequired`` when it secures an address without a key."""
         if self._range_blocked(range_id):
             return
@@ -5552,7 +5553,7 @@ class ProjectService(
             )
             if self._step_blocked(step) or self._tables_full(step):
                 return
-            step()
+            self._make_secured(step)
         self._bump(structural=False)
 
     def set_group_address_central(self, ga_id: int, central: bool) -> None:
@@ -5611,7 +5612,9 @@ class ProjectService(
                 self.set_group_range_security(element_id, mode)
         except ProjectPasswordRequired:
             return S.SECURE_DOWNLOAD_PASSWORD_REQUIRED
-        except GroupAddressSecurityError:
+        except GroupAddressSecurityError as exc:
+            if exc.bus_interface:
+                return str(exc)
             if mode != "On":
                 return S.GA_SECURE_REQUIRED
             return (
@@ -5731,6 +5734,8 @@ class ProjectService(
         except GroupAddressSecurityError as exc:
             if exc.mode != "On":
                 raise ValueError(S.GA_SECURE_REQUIRED) from exc
+            if exc.bus_interface:
+                raise ValueError(self._new_place_refused(exc)) from exc
             raise ValueError(
                 S.GROUP_SECURE_ON_REFUSED if exc.by_group else S.GA_SECURE_ON_REFUSED
             ) from exc

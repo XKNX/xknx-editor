@@ -326,10 +326,15 @@ class SecurityMixin(Declared):
         return S.SECURE_TABLES_NO_ROOM.format(device=_table_owner(device))
 
     def _new_place_refused(self, error: "GroupAddressSecurityError") -> str:
-        """Why a group address, or a group, cannot be put where its Security would change: the
-        device and the group address it is refused for, and the reason a link gives."""
+        """Why a group address, or a group, cannot be put where its Security would change, or
+        cannot be secured because of a tunnel: the device and the group address it is refused
+        for, and the reason a link, or an assignment to a tunnel, gives."""
         reason = (
-            S.GA_SECURE_LINK_REFUSED if error.mode == "On" else S.GA_SECURE_REQUIRED
+            S.GA_SECURE_TUNNEL_REFUSED
+            if error.bus_interface
+            else S.GA_SECURE_LINK_REFUSED
+            if error.mode == "On"
+            else S.GA_SECURE_REQUIRED
         )
         devices: list[Device | UnloadedDevice] = [
             *self.devices,
@@ -343,6 +348,20 @@ class SecurityMixin(Declared):
             return reason
         name = f"{device.individual_address or '-'} {device.display_name}".strip()
         return f"{name}, {ga.address}: {reason}"
+
+    def _make_secured(self, step: Callable[[], object]) -> None:
+        """Make ``step``, which sets a Security mode. ``GroupAddressSecurityError`` when it is
+        refused; because of a tunnel, with the reason to show, which names its device."""
+        from xknxeditor.proj import GroupAddressSecurityError
+
+        try:
+            step()
+        except GroupAddressSecurityError as exc:
+            if not exc.bus_interface:
+                raise
+            raise GroupAddressSecurityError(
+                self._new_place_refused(exc), by_group=exc.by_group, bus_interface=True
+            ) from exc
 
     def _link_would_unsecure(self, com_object_id: int, ga: "LinkAddress") -> bool:
         """Whether linking the group object would put a group object that requires security on a

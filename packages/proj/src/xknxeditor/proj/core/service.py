@@ -201,6 +201,8 @@ from xknxeditor.proj.core.ga_security import (
     secured_group_addresses,
     security_attributes,
     set_security_context,
+    takes_secured,
+    unsecured_assignment,
 )
 from xknxeditor.proj.core.ip_settings import (
     ASSIGN_AUTO,
@@ -1099,12 +1101,19 @@ class GroupAddressInUseError(ValueError):
         self.name = name
 
 
+_UNSECURED_ASSIGNMENT = (
+    "a secured group address can only be assigned to a secured bus interface of a device "
+    "commissioned securely"
+)
+
+
 class GroupAddressSecurityError(ValueError):
     """A link or Security mode would put a device that is not commissioned securely on a
     secured group address, or a group object that requires security on one in the clear.
     ``mode`` is the refused Security mode ("On" or "Off"), ``by_group`` whether a group forces it
     on the address; ``group_address_id`` and ``device_id`` are the (first) group address and
-    device it is refused for, where known."""
+    device it is refused for, where known. ``bus_interface``: not a link of the device is the
+    reason but the assignment to one of its bus interfaces (a tunnel)."""
 
     def __init__(
         self,
@@ -1114,12 +1123,14 @@ class GroupAddressSecurityError(ValueError):
         by_group: bool = False,
         group_address_id: int | None = None,
         device_id: int | None = None,
+        bus_interface: bool = False,
     ):
         super().__init__(message)
         self.mode = mode
         self.by_group = by_group
         self.group_address_id = group_address_id
         self.device_id = device_id
+        self.bus_interface = bus_interface
 
 
 class ReservedGroupAddressError(ValueError):
@@ -2320,8 +2331,9 @@ class ProjectService:
     ) -> None:
         """Refuse (``GroupAddressSecurityError``) a step after which the Security ``modes`` count
         for group addresses (by id; ``by_group``: those a group forces it on) when a device linked
-        to one with ``On`` is not commissioned securely, or a group object linked to one with
-        ``Off`` requires security (``requires_security(com object id)``)."""
+        to one with ``On`` is not commissioned securely, one with ``On`` is assigned to a bus
+        interface that cannot take it (see :meth:`_check_assignments`), or a group object linked
+        to one with ``Off`` requires security (``requires_security(com object id)``)."""
         secure: dict[int, bool] = {}
 
         def is_secure(device_id: int) -> bool:
@@ -2362,6 +2374,27 @@ class ProjectService:
                     group_address_id=ga_id,
                     device_id=device_id,
                 )
+        ProjectService._check_assignments(
+            session, {ga_id for ga_id, mode in modes.items() if mode == "On"}, by_group
+        )
+
+    @staticmethod
+    def _check_assignments(
+        session: Session, secured: Collection[int], by_group: Collection[int] = ()
+    ) -> None:
+        """Refuse (``GroupAddressSecurityError``) Security ``On`` for the group addresses
+        ``secured`` while one is assigned to a bus interface that is not secured or whose device
+        is not commissioned securely, as assigning it there is."""
+        found = unsecured_assignment(session, secured)
+        if found is not None:
+            ga_id, device_id = found
+            raise GroupAddressSecurityError(
+                _UNSECURED_ASSIGNMENT,
+                by_group=ga_id in by_group,
+                group_address_id=ga_id,
+                device_id=device_id,
+                bus_interface=True,
+            )
 
     def _check_new_place(
         self,
@@ -2685,7 +2718,8 @@ class ProjectService:
         key, stored encrypted, so the project needs a password (:class:`ProjectPasswordRequired`
         otherwise); the key is kept once made, so toggling the mode does not change it across the
         installation. ``On`` is refused (``GroupAddressSecurityError``) while a linked device is
-        not commissioned securely. Below a group that forces its Security, the mode is kept for
+        not commissioned securely, or the group address is assigned to a bus interface that is not
+        secured. Below a group that forces its Security, the mode is kept for
         when the group no longer does, and changes nothing until then."""
         if mode not in AUTO_MODES and mode not in FORCED_MODES:
             raise ValueError(f"Unknown group address security mode {mode!r}")
@@ -2701,6 +2735,8 @@ class ProjectService:
             raise GroupAddressSecurityError(
                 "a secured group address can only be linked to devices commissioned securely"
             )
+        if forcing is None and mode == "On":
+            self._check_assignments(state.session, {ga.id})
         secured = is_secured(effective, devices, commissioned)
         key = ga.security_key
         if secured and key is None:
@@ -2748,6 +2784,8 @@ class ProjectService:
             raise GroupAddressSecurityError(
                 "a secured group address can only be linked to devices commissioned securely"
             )
+        forced = {ga.id for ga in addresses if after[ga.id] == "On"}
+        self._check_assignments(session, forced, forced)
         keys = {
             ga.id: self._new_group_key(state)
             for ga in addresses
@@ -4181,16 +4219,16 @@ class ProjectService:
                 new.append(ga_id)
         if refs == old:
             return None
-        if new and not (
-            secure_commissioned(device)
-            and bus_interface_secured(session, device, ref_id)
-        ):
+        if new and not takes_secured(session, device, ref_id):
             modes = effective_modes(session)
-            if any(modes[ga_id] == "On" for ga_id in new):
-                raise GroupAddressSecurityError(
-                    "a secured group address can only be assigned to a secured bus interface "
-                    "of a device commissioned securely"
-                )
+            for ga_id in new:
+                if modes[ga_id] == "On":
+                    raise GroupAddressSecurityError(
+                        _UNSECURED_ASSIGNMENT,
+                        group_address_id=ga_id,
+                        device_id=device_id,
+                        bus_interface=True,
+                    )
         event = SetBusInterfaceGroupAddresses(
             device_id=device_id,
             ref_id=ref_id,

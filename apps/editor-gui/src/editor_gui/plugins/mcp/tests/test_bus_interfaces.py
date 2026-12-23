@@ -209,6 +209,29 @@ async def test_a_secured_address_is_refused(
         assert project.cursor == cursor
         assert (await _assigned(client))["BI-1"] == []
 
+        # Nor is one secured that is assigned already.
+        await _data(
+            client,
+            _CHANGE,
+            node_id=node_id,
+            interface="BI-1",
+            action="add",
+            group_addresses=["1/0/1"],
+        )
+        cursor = project.cursor
+        group = next(
+            r["id"]
+            for r in (await _data(client, "project_list_group_ranges"))["items"]
+            if r["address"] == "1"
+        )
+        for tool, args in (
+            ("project_set_group_address_security", {"group_address": "1/0/1"}),
+            ("project_set_group_range_security", {"group_range_id": group}),
+        ):
+            with pytest.raises(Exception, match=r"1\.1\.5 .*1/0/1: .*secured tunnel"):
+                await client.call_tool(tool, {**args, "mode": "On"})
+        assert project.cursor == cursor
+
 
 async def test_in_a_batch(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     with_tunnels(monkeypatch)

@@ -4895,8 +4895,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         group_address: str | None = None,
     ) -> dict[str, Any]:
         """Set a group address' KNX Data Secure mode (its "Security"): "On" (Forced on: secured,
-        generates a key; every linked device must be commissioned securely), "Off" (Forced off:
-        not secured), or "Auto" (Automatic: secured while every linked device is commissioned
+        generates a key; every linked device must be commissioned securely, and every tunnel it
+        is assigned to secured and of such a device), "Off" (Forced off: not secured), or "Auto" (Automatic: secured while every linked device is commissioned
         securely). A main or middle group forcing On or Off overrides it (see
         project_set_group_range_security); the mode set here then counts once no group does. A
         password-protected project is needed to store a generated key. Identify the group address
@@ -4932,8 +4932,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         "On" (Forced on) secures and "Off" (Forced off) unsecures every group address and group
         below it, whatever their own mode; the nearest forcing group above an address decides.
         "Auto" (Automatic) gives them back their own modes, which stay stored meanwhile. "On"
-        needs every device linked below it commissioned securely, and a password-protected
-        project for the keys it generates. Refused when a KNX Secure table of a linked device
+        needs every device linked below it commissioned securely, every tunnel an address below it
+        is assigned to secured and of such a device, and a password-protected project for the
+        keys it generates. Refused when a KNX Secure table of a linked device
         would outgrow what its application allows (the error names the device). Undoable with
         project_undo. Returns the group as
         project_list_group_ranges lists it, with ``secured``: the addresses below it secured

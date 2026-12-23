@@ -198,6 +198,55 @@ def test_a_secured_address_needs_a_secured_tunnel(site: _Site) -> None:
     assert site.table() == ["1/0/1"]
 
 
+def test_an_address_on_an_unsecured_tunnel_is_not_secured(
+    site: _Site, tmp_path: Path
+) -> None:
+    """The reason names the interface, which no link of the group address tells of."""
+    project = site.project
+    project.set_project_password("test-only")
+    ga = project.create_group_address("1/0/9", "Free")
+    assert ga is not None
+    site.change(add=[ga])
+    device = project.find_device_by_node_id(site.lines.inside)
+    assert device is not None
+    reason = f"1.1.5 {device.display_name}, 1/0/9: {S.GA_SECURE_TUNNEL_REFUSED}"
+    middle = project.create_group_address("2/0/1", "Other")
+    assert middle is not None
+    ranges = {r.address: r for r in project.get_group_range_tree()}
+    secured = ranges["2"]
+    assert project.set_element_security("group_range", secured.id, "On") is None
+    history = project.history()
+
+    assert project.set_element_security("group_address", ga, "On") == reason
+    # The other addresses of the group have linked devices, which are told first.
+    path = tmp_path / "groups.xml"
+    path.write_text(
+        '<GroupAddress-Export xmlns="http://knx.org/xml/ga-export/01">'
+        '<GroupRange Name="Main" RangeStart="2048" RangeEnd="4095">'
+        '<GroupRange Name="Middle" RangeStart="2048" RangeEnd="2303">'
+        '<GroupAddress Name="Free" Address="1/0/9" Security="On" />'
+        "</GroupRange></GroupRange></GroupAddress-Export>"
+    )
+    with pytest.raises(ValueError) as error:
+        project.import_group_addresses(path)
+    assert str(error.value) == reason
+    assert project.move_group_address(ga, secured.children[0].id) == reason
+    assert project.set_element_address("group_address", ga, "2/0/9") == reason
+    assert project.history() == history
+
+
+def test_a_group_with_an_unsecured_tunnel_is_not_secured(site: _Site) -> None:
+    project = site.project
+    project.set_project_password("test-only")
+    ga = project.create_group_address("2/0/1", "Free")
+    assert ga is not None
+    site.change(add=[ga])
+    (group,) = [r for r in project.get_group_range_tree() if r.address == "2"]
+    reason = project.set_element_security("group_range", group.id, "On")
+    assert reason is not None
+    assert reason.endswith(f", 2/0/1: {S.GA_SECURE_TUNNEL_REFUSED}")
+
+
 def test_an_interface_being_programmed_takes_no_change(
     site: _Site, monkeypatch: pytest.MonkeyPatch
 ) -> None:

@@ -21,7 +21,7 @@ from __future__ import annotations
 
 import xml.etree.ElementTree as ET
 from collections import defaultdict
-from collections.abc import Callable, Iterable
+from collections.abc import Callable, Collection, Iterable
 from typing import Any
 
 from sqlalchemy import String, cast, event
@@ -576,6 +576,47 @@ def bus_interface_secured(session: Session, device: Device, ref_id: str) -> bool
     if not isinstance(context, SecurityContext):
         return stored
     return context.interface_secure(device, ref_id, stored)
+
+
+def takes_secured(session: Session, device: Device, ref_id: str) -> bool:
+    """Whether a group address with Security ``On`` can be assigned to the device's bus
+    interface: the interface is secured and the device commissioned securely."""
+    return secure_commissioned(device) and bus_interface_secured(
+        session, device, ref_id
+    )
+
+
+def unsecured_assignment(
+    session: Session, group_address_ids: Collection[int]
+) -> tuple[int, int] | None:
+    """The first of the group addresses assigned to a bus interface that cannot take one with
+    Security ``On`` (see :func:`takes_secured`), with the id of the interface's device."""
+    if not group_address_ids:
+        return None
+    wanted: dict[str, int] | None = None
+    for device in session.query(Device).filter(
+        cast(Device.extra_subtrees, String).contains("GroupAddressRefId")
+    ):
+        root = ip_secure.bus_interfaces(
+            (device.extra_subtrees or {}).get("BusInterfaces")
+        )
+        for element in root.iter("BusInterface"):
+            ref_id = element.get("RefId", "")
+            refs = ip_secure.connected_refs(root, ref_id)
+            if not refs or takes_secured(session, device, ref_id):
+                continue
+            if wanted is None:
+                wanted = {
+                    source.rsplit("_", 1)[-1]: ga_id
+                    for ga_id, source in session.query(
+                        GroupAddress.id, GroupAddress.source_id
+                    )
+                    if source and ga_id in group_address_ids
+                }
+            for ref in refs:
+                if (ga_id := wanted.get(ref.rsplit("_", 1)[-1])) is not None:
+                    return ga_id, device.id
+    return None
 
 
 def device_security_tables(session: Session) -> dict[int, frozenset[Any]]:

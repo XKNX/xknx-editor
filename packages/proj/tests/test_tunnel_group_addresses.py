@@ -4,7 +4,7 @@ behind the tunnel uses them, and the couplers on the way have to let them throug
 from __future__ import annotations
 
 import json
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -18,6 +18,7 @@ from xknxeditor.proj import (
     export_knxproj,
     import_knxproj,
 )
+from xknxeditor.proj.core.ga_export import read_group_address_file
 from xknxeditor.proj.models import Device, GroupAddress
 
 _ONE, _TWO = "M-1_A-1_BI-1", "M-1_A-1_BI-2"
@@ -151,6 +152,82 @@ def test_a_secured_address_needs_a_secured_tunnel(site: _Site, by_group: bool) -
     svc.set_ip_secrets(pid, site.device, secure_tunnelling=False)
     assert site.change(remove=site.gas[:1]) is not None
     assert site.assigned() == {_ONE: [0x0802, 0x0901]}
+
+
+def _import_on(site: _Site, on_group: bool) -> None:
+    group, address = (' Security="On"', "") if on_group else ("", ' Security="On"')
+    path = site.path.with_name("groups.xml")
+    path.write_text(
+        '<GroupAddress-Export xmlns="http://knx.org/xml/ga-export/01">'
+        '<GroupRange Name="Main" RangeStart="2048" RangeEnd="4095">'
+        f'<GroupRange Name="Middle" RangeStart="2048" RangeEnd="2303"{group}>'
+        f'<GroupAddress Name="New" Address="1/0/1"{address} />'
+        "</GroupRange></GroupRange></GroupAddress-Export>"
+    )
+    site.svc.import_group_addresses(site.pid, 0, read_group_address_file(path))
+
+
+def _secured_group(site: _Site) -> int:
+    """The middle group 2/0, below the main group 2 that has Security ``On``."""
+    ranges = site.svc.group_ranges(site.pid, 0)
+    return next(r for r in ranges if r.range_start >= 0x1000).children[0].id
+
+
+_SECURING: dict[str, Callable[[_Site], object]] = {
+    "address": lambda s: s.svc.set_group_address_security(s.pid, s.gas[0], "On"),
+    "group": lambda s: s.svc.set_group_range_security(
+        s.pid, s.svc.group_ranges(s.pid, 0)[0].id, "On"
+    ),
+    "import": lambda s: _import_on(s, False),
+    "import group": lambda s: _import_on(s, True),
+    "move": lambda s: s.svc.move_group_address(s.pid, s.gas[0], _secured_group(s)),
+    "renumber": lambda s: s.svc.set_group_address_address(s.pid, s.gas[0], 0x1005),
+}
+
+
+@pytest.mark.parametrize("step", _SECURING)
+def test_an_address_on_an_unsecured_tunnel_is_not_secured(
+    site: _Site, step: str
+) -> None:
+    """However the group address would get Security ``On``: the other order of
+    :func:`test_a_secured_address_needs_a_secured_tunnel`."""
+    svc, pid = site.svc, site.pid
+    svc.set_project_password(pid, "test-only")
+    svc.create_group_address(pid, 0, 0x1001, "Other")
+    main = next(r for r in svc.group_ranges(pid, 0) if r.range_start >= 0x1000)
+    svc.set_group_range_security(pid, main.id, "On")
+    site.change(add=[site.gas[0]])
+    cursor = svc.cursor(pid)
+
+    def refused() -> None:
+        with pytest.raises(GroupAddressSecurityError) as error:
+            _SECURING[step](site)
+        assert error.value.bus_interface
+        assert error.value.device_id == site.device
+        assert error.value.group_address_id == site.gas[0]
+        assert svc.cursor(pid) == cursor
+
+    refused()
+    svc.set_secure_commissioning(pid, site.device, True)
+    svc.set_ip_secrets(pid, site.device, secure_tunnelling=False)
+    cursor = svc.cursor(pid)
+    refused()
+    svc.set_ip_secrets(pid, site.device, secure_tunnelling=True)
+    _SECURING[step](site)
+    assert svc.cursor(pid) != cursor
+    assert svc.group_address(pid, site.gas[0]).data_secure
+
+
+def test_an_address_no_longer_assigned_can_be_secured(site: _Site) -> None:
+    svc, pid = site.svc, site.pid
+    svc.set_project_password(pid, "test-only")
+    site.change(add=site.gas[:2])
+    site.change(remove=[site.gas[0]])
+    svc.set_group_address_security(pid, site.gas[0], "On")
+    with pytest.raises(GroupAddressSecurityError):
+        svc.set_group_address_security(pid, site.gas[1], "On")
+    # Off and Auto are free.
+    svc.set_group_address_security(pid, site.gas[1], "Off")
 
 
 def test_a_tunnel_is_secured_by_its_own_setting(site: _Site) -> None:
