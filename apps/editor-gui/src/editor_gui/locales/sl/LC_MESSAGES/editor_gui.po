@@ -679,6 +679,18 @@ msgstr "To mesto je na omrežnem pogonu:\n{home}\n\nProjektne datoteke KNX upora
 msgid "Use a Local Copy"
 msgstr "Uporabi lokalno kopijo"
 
+msgid "Two Versions of the Project"
+msgstr "Dve različici projekta"
+
+msgid "{name} on the network drive and the editor's local copy of it are different, and each may have changes the other one lacks.\n\nNetwork file, last changed: {network}\nLocal copy, last changed: {local}\n\nChoose the version to go on with. The other one is kept as a separate file."
+msgstr "Datoteka {name} na omrežnem pogonu in njena lokalna kopija v urejevalniku se razlikujeta, vsaka različica pa ima lahko spremembe, ki jih v drugi ni.\n\nOmrežna datoteka, zadnja sprememba: {network}\nLokalna kopija, zadnja sprememba: {local}\n\nIzberite različico, s katero želite nadaljevati. Druga ostane shranjena kot ločena datoteka."
+
+msgid "Use Local Copy"
+msgstr "Uporabi lokalno kopijo"
+
+msgid "Use Network File"
+msgstr "Uporabi omrežno datoteko"
+
 msgid "Working on a local copy; written back to {home} when you close the project."
 msgstr "Delo z lokalno kopijo; ob zaprtju projekta se zapiše nazaj v {home}."
 
@@ -1696,6 +1708,23 @@ msgstr[1] "Izvožena {count} skupinska naslova"
 msgstr[2] "Izvoženi {count} skupinski naslovi"
 msgstr[3] "Izvoženih {count} skupinskih naslovov"
 
+msgid "Some characters became question marks, as the CSV file (Windows-1252) cannot hold them. Affected: {items}. Export as XML to keep them."
+msgstr "Nekateri znaki so postali vprašaji, ker jih datoteka CSV (Windows-1252) ne more vsebovati. Zadeva: {items}. Pri izvozu v XML se ohranijo."
+
+msgid "{count} group address"
+msgid_plural "{count} group addresses"
+msgstr[0] "{count} skupinski naslov"
+msgstr[1] "{count} skupinska naslova"
+msgstr[2] "{count} skupinski naslovi"
+msgstr[3] "{count} skupinskih naslovov"
+
+msgid "{count} group"
+msgid_plural "{count} groups"
+msgstr[0] "{count} skupina"
+msgstr[1] "{count} skupini"
+msgstr[2] "{count} skupine"
+msgstr[3] "{count} skupin"
+
 msgid "The original file had {count} installation. It was combined into one."
 msgid_plural "The original file had {count} installations. They were combined into one."
 msgstr[0] "Izvirna datoteka je vsebovala {count} inštalacijo. Združena je bila v eno."
@@ -1882,3 +1911,11 @@ msgstr "Projekt se samodejno shrani ob vsaki spremembi"
 
 msgid "The project could not be saved as {path}: {error}. It is still open where it was."
 msgstr "Projekta ni bilo mogoče shraniti kot {path}: {error}. Še vedno je odprt na prejšnjem mestu."
+
+msgid "Not saved as {path}: the project was closed, or another one was opened meanwhile."
+msgstr "Ni shranjeno kot {path}: projekt je bil medtem zaprt ali pa je bil odprt drug."
+
+
+
+msgid "Not exported to {path}: the project was closed, or another one was opened meanwhile."
+msgstr "Ni izvoženo v {path}: projekt je bil medtem zaprt ali pa je bil odprt drug."

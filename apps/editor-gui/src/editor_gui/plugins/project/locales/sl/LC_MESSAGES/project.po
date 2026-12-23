@@ -184,6 +184,12 @@ msgstr "Podatki za naročilo"
 msgid "Hardware Type"
 msgstr "Vrsta strojne opreme"
 
+msgid "differs from the project: {value}"
+msgstr "razlikuje se od projekta: {value}"
+
+msgid "now in the project instead of {value}"
+msgstr "zdaj v projektu namesto {value}"
+
 msgid "differs from project V{version} — program to apply"
 msgstr "razlikuje se od projekta V{version} – programirajte za uveljavitev"
 
@@ -569,6 +575,12 @@ msgstr "Filtriraj naprave…"
 
 msgid "Replace Device"
 msgstr "Zamenjaj napravo"
+
+msgid "A device cannot replace itself. Select another device."
+msgstr "Naprave ni mogoče zamenjati z njo samo. Izberite drugo napravo."
+
+msgid "Nothing was changed: {reason}"
+msgstr "Nič ni bilo spremenjeno: {reason}"
 
 msgid "Swap a device for another model (a template device already in the project), keeping its group-address links. Group objects are matched by number and size; unmatched ones are reported. Parameters are not carried over."
 msgstr "Napravo zamenjajte z drugim modelom (napravo predlogo, ki je že v projektu) in pri tem ohranite povezave s skupinskimi naslovi. Komunikacijski objekti se povežejo po številki in velikosti; o tistih, ki se ne ujemajo, prejmete poročilo. Parametri se ne prenesejo."
@@ -1065,6 +1077,15 @@ msgstr "Posodobi"
 msgid "Changing the application program failed"
 msgstr "Sprememba aplikacijskega programa ni uspela"
 
+msgid "Change '{name}' to {program}? The device starts with the defaults of that application program and loses what is listed below. This can be undone."
+msgstr "Želite spremeniti »{name}« v {program}? Naprava začne s privzetimi vrednostmi tega aplikacijskega programa in izgubi spodaj navedeno. To je mogoče razveljaviti."
+
+msgid "Settings of Group Objects ({count})"
+msgstr "Nastavitve komunikacijskih objektov ({count})"
+
+msgid "Names of Channels ({count})"
+msgstr "Imena kanalov ({count})"
+
 msgid "Updating the application program failed"
 msgstr "Posodobitev aplikacijskega programa ni uspela"
 
@@ -1242,6 +1263,21 @@ msgstr "Dodeljeni naslov IP"
 msgid "An invalid IP address was specified."
 msgstr "Naveden je bil neveljaven naslov IP."
 
+msgid "{address} is a multicast address, not a device address"
+msgstr "{address} je naslov multicast, ne naslov naprave"
+
+msgid "{address} is a loopback address, not a device address"
+msgstr "{address} je naslov povratne zanke, ne naslov naprave"
+
+msgid "{address} is a broadcast address, not a device address"
+msgstr "{address} je naslov za oddajanje vsem, ne naslov naprave"
+
+msgid "{address} is not a device address"
+msgstr "{address} ni naslov naprave"
+
+msgid "{mask} is not a valid subnet mask"
+msgstr "{mask} ni veljavna maska podomrežja"
+
 msgid "Change assigned IP address of '{0}' to '{1}'."
 msgstr "Dodeljeni naslov IP za »{0}« je spremenjen v »{1}«."
 
@@ -1289,6 +1325,18 @@ msgstr "Rob zgoraj/levo (mm)"
 
 msgid "No .NET runtime found (install the .NET SDK, or run on Windows with ETS)."
 msgstr "Ni najdenega izvajalnega okolja .NET (namestite .NET SDK ali zaženite v sistemu Windows z ETS)."
+
+msgid "Unfiltered"
+msgstr "Nefiltrirano"
+
+msgid "Comment formatted differently"
+msgstr "Komentar je drugače oblikovan"
+
+msgid "Security key differs"
+msgstr "Varnostni ključ se razlikuje"
+
+msgid "Stored settings differ (not shown as a parameter or group object)"
+msgstr "Shranjene nastavitve se razlikujejo (niso prikazane kot parameter ali komunikacijski objekt)"
 
 msgid "No differences in devices or group addresses."
 msgstr "Ni razlik v napravah ali skupinskih naslovih."
@@ -1601,8 +1649,38 @@ msgstr "Del podatkov naprave ni na voljo."
 
 msgid ""
 "XKNX Editor only reads this gateway so far. Use ETS to change its DALI "
-"configuration. The values shown are not verified yet, compare them with ETS."
-msgstr "XKNX Editor ta prehod za zdaj samo bere. Njegovo konfiguracijo DALI spremenite v ETS. Prikazane vrednosti še niso preverjene, primerjajte jih z ETS."
+"configuration."
+msgstr "XKNX Editor ta prehod za zdaj samo bere. Njegovo konfiguracijo DALI spremenite v ETS."
+
+msgid "Read Time Control"
+msgstr "Preberi časovno krmiljenje"
+
+msgid "reading the time control"
+msgstr "branje časovnega krmiljenja"
+
+msgid "Template {number}"
+msgstr "Predloga {number}"
+
+msgid "Same as in the project"
+msgstr "Enako kot v projektu"
+
+msgid "Differs from the project"
+msgstr "Razlikuje se od projekta"
+
+msgid "The project has no saved time control of this channel to compare with."
+msgstr "Projekt za ta kanal nima shranjenega časovnega krmiljenja za primerjavo."
+
+msgid "In the project: {settings}"
+msgstr "V projektu: {settings}"
+
+msgid "In both"
+msgstr "V obeh"
+
+msgid "Only in the gateway"
+msgstr "Samo v prehodu"
+
+msgid "Only in the project"
+msgstr "Samo v projektu"
 
 msgid "Connect to a KNX interface to commission the DALI bus."
 msgstr "Za zagon vodila DALI se povežite z vmesnikom KNX."
@@ -1930,6 +2008,12 @@ msgstr "Nastavitev opisa"
 
 msgid "Set sending group address"
 msgstr "Nastavitev skupinskega naslova za pošiljanje"
+
+msgid "Set sending group address of {target} to {address}"
+msgstr "Nastavitev skupinskega naslova za pošiljanje: {target} → {address}"
+
+msgid "The device's plug-in configuration decides on which address this object sends. Change it there, in Plugin Config."
+msgstr "Konfiguracija vtičnika naprave določa, na kateri naslov pošilja ta objekt. Spremenite to tam, v razdelku Konfiguracija vtičnika."
 
 msgid "Add installation"
 msgstr "Dodajanje inštalacije"
@@ -2705,6 +2789,12 @@ msgstr "Vnesite glavno skupino, npr. 1."
 msgid "The group has too few free group addresses for the copies."
 msgstr "Skupina nima dovolj prostih skupinskih naslovov za kopije."
 
+msgid "This was copied in another project, or before this project was opened again. Copy it in this project to paste it."
+msgstr "To je bilo kopirano v drugem projektu ali pred ponovnim odprtjem tega projekta. Če želite to prilepiti, kopirajte v tem projektu."
+
+msgid "The configuration was copied in another project, or before this project was opened again: only its parameters can be pasted."
+msgstr "Konfiguracija je bila kopirana v drugem projektu ali pred ponovnim odprtjem tega projekta: prilepiti je mogoče samo njene parametre."
+
 msgid "The maximum number of group ranges has been reached."
 msgstr "Doseženo je največje število obsegov skupin."
 
@@ -2827,6 +2917,9 @@ msgstr "Obsega skupin ni mogoče premakniti vase ali v obseg v njem."
 
 msgid "A group address of the range is already in use there."
 msgstr "Skupinski naslov iz obsega je tam že v uporabi."
+
+msgid "Group address {address} would become {reserved}, which is not valid. Give it another number first."
+msgstr "Skupinski naslov {address} bi postal {reserved}, ki ni veljaven. Najprej mu dodelite drugo številko."
 
 msgid "Add Areas…"
 msgstr "Dodaj področja…"
@@ -5604,3 +5697,30 @@ msgstr "Sprememba ni bila shranjena: v projektno datoteko {path} ni bilo mogoče
 
 msgid "The project file {path} is write-protected, so changes cannot be saved. To edit the project, save it somewhere else with {save_as}."
 msgstr "Projektna datoteka {path} je zaščitena pred pisanjem, zato sprememb ni mogoče shraniti. Če želite urejati projekt, ga shranite drugam z ukazom {save_as}."
+
+msgid "The reset was sent, but the device did not confirm it. Some devices restart without confirming a reset, so check the device."
+msgstr "Ponastavitev je bila poslana, vendar je naprava ni potrdila. Nekatere naprave se znova zaženejo brez potrditve ponastavitve, zato preverite napravo."
+
+msgid "The device refused the reset (error code {code})."
+msgstr "Naprava je zavrnila ponastavitev (koda napake {code})."
+
+msgid "The device refused the reset: access denied."
+msgstr "Naprava je zavrnila ponastavitev: dostop zavrnjen."
+
+msgid "The device refused the reset: it does not support this reset type."
+msgstr "Naprava je zavrnila ponastavitev: te vrste ponastavitve ne podpira."
+
+msgid "Not confirmed"
+msgstr "Ni potrjeno"
+
+msgid "The other version of the project is kept as {path}."
+msgstr "Druga različica projekta je shranjena kot {path}."
+
+msgid "{home} cannot be reached. The editor's local copy was opened instead."
+msgstr "{home} ni dosegljiva. Namesto nje je bila odprta lokalna kopija urejevalnika."
+
+msgid "The project could not be written to {home}: {error}\nYour changes are kept in the editor's local copy. To try again, open the project and close it."
+msgstr "Projekta ni bilo mogoče zapisati v {home}: {error}\nVaše spremembe ostanejo v lokalni kopiji urejevalnika. Za nov poskus odprite projekt in ga zaprite."
+
+msgid "{home} was changed elsewhere while the project was open, so it was not overwritten. Your changes are kept in the editor's local copy. Open the project again to choose between the two versions."
+msgstr "Datoteka {home} je bila med odprtim projektom spremenjena drugje, zato ni bila prepisana. Vaše spremembe ostanejo v lokalni kopiji urejevalnika. Znova odprite projekt in izberite eno od obeh različic."

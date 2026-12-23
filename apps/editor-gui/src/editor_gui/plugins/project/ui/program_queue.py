@@ -15,8 +15,12 @@ from imgui_bundle import hello_imgui, imgui
 
 from editor_gui.device_info import serial_text
 from editor_gui.local_time import recent_text
-from editor_gui.plugins.project.abb_ibus.strings import S as IBUS
 from editor_gui.plugins.project.device_info_view import Toned
+from editor_gui.plugins.project.operation_text import (
+    bus_operation_text,
+    operation_text,
+    state_text,
+)
 from editor_gui.plugins.project.program_queue import (
     OperationProgress,
     OperationState,
@@ -31,7 +35,6 @@ from editor_gui.widgets.spinner import busy_bar
 from editor_gui.widgets.tabs import begin_tab_bar
 from editor_gui.widgets.text_util import human_size
 from editor_gui.widgets.tree import label_offset, tree_node
-from xknxeditor.download.scope import DownloadScope
 
 if TYPE_CHECKING:
     from editor_gui.plugins.connection.service import ConnectionService
@@ -135,7 +138,7 @@ class ProgramQueuePanel:
     def _render_item(self, item: QueueItem, *, active: bool) -> None:
         imgui.push_id(str(id(item)))
         right = imgui.get_cursor_pos_x() + imgui.get_content_region_avail().x
-        if item.state is OperationState.FAILED:
+        if item.state is OperationState.FAILED or item.unconfirmed:
             _warning_icon()
             imgui.same_line()
         imgui.text(
@@ -159,9 +162,9 @@ class ProgramQueuePanel:
             _render_serial_number_question(item)
         if item.script is not None and item.script.text:
             imgui.text_wrapped(item.script.text)
-        failed = item.state is OperationState.FAILED
-        if failed:
-            imgui.push_style_color(imgui.Col_.text, status_color("error"))
+        colored = item.state is OperationState.FAILED or item.unconfirmed
+        if colored:
+            imgui.push_style_color(imgui.Col_.text, _message_color(item))
         state = state_text(item, connecting)
         # A bus operation is named in the line above already. The tree's row (its narrow arrow
         # margin); the details start where its text does.
@@ -171,7 +174,7 @@ class ProgramQueuePanel:
             imgui.TreeNodeFlags_.span_avail_width
             | imgui.TreeNodeFlags_.no_tree_push_on_open,
         )
-        if failed:
+        if colored:
             imgui.pop_style_color()
         if is_open:
             imgui.indent(label_offset())
@@ -236,9 +239,13 @@ def _render_serial_number_question(item: QueueItem) -> None:
         question.set_result(False)
 
 
+def _message_color(item: QueueItem) -> imgui.ImVec4:
+    return status_color("warning" if item.unconfirmed else "error")
+
+
 def _render_details(item: QueueItem) -> None:
     if item.message:
-        imgui.push_style_color(imgui.Col_.text, status_color("error"))
+        imgui.push_style_color(imgui.Col_.text, _message_color(item))
         imgui.text_wrapped(item.message)
         imgui.pop_style_color()
     elif item.details:
@@ -260,6 +267,9 @@ def _render_result(sections: list[tuple[str, list[tuple[str, str]]]]) -> None:
     flags = imgui.TableFlags_.sizing_fixed_fit | imgui.TableFlags_.no_saved_settings
     if not imgui.begin_table("##result", 2, flags):
         return
+    imgui.table_setup_column("##label")
+    # The rest of the width, where long values wrap.
+    imgui.table_setup_column("##value", imgui.TableColumnFlags_.width_stretch)
     for title, rows in sections:
         imgui.table_next_row()
         imgui.table_next_column()
@@ -270,12 +280,14 @@ def _render_result(sections: list[tuple[str, list[tuple[str, str]]]]) -> None:
             imgui.text(f"- {label}:")
             imgui.table_next_column()
             tone = value.tone if isinstance(value, Toned) else None
+            imgui.push_text_wrap_pos(0.0)
             if tone is None:
                 imgui.text(value)
             else:
                 # A value that matches the project, or one that differs from it.
                 kind = "success" if tone == "ok" else "warning"
                 imgui.text_colored(status_color(kind), value)
+            imgui.pop_text_wrap_pos()
     imgui.end_table()
     imgui.spacing()
 
@@ -298,28 +310,6 @@ def _warning_icon() -> None:
         "!",
     )
     imgui.dummy(imgui.ImVec2(size, size))
-
-
-# The bus operations the queue has no entry for, by kind (see ConnectionService.begin_operation).
-def _bus_operation_names() -> dict[str, str]:
-    return {
-        "test": S.BTN_EVAL_DEVICE,
-        "restart": S.BTN_RESTART_DEVICE,
-        "reset": S.RESET_POPUP_TITLE,
-        "dali": S.EDITOR_TAB_DALI,
-        "gira_dali": S.EDITOR_TAB_GIRA_DALI,
-        "siemens_dali": S.EDITOR_TAB_SIEMENS_DALI,
-        "abb_ibus": IBUS.TAB,
-        "siemens_dca": S.PLUGIN_PARAMS_PROGRAM_DCA,
-        "read_memory": S.MEMORY_READ,
-        "read_plugin_memory": S.MEMORY_READ,
-        "recover": S.OPERATION_RECOVER,
-        "scan_progmode": S.OPERATION_PROGRAMMING_MODE,
-    }
-
-
-# Addresses that only name a step of an operation, not where it runs.
-_STEPS = frozenset({"broadcast", "read-back", "verify"})
 
 
 def _progress_suffix(progress: OperationProgress) -> str:
@@ -388,87 +378,5 @@ def download_progress_fraction(
     return min(done / progress[1], 1.0) if progress[1] > 0 else 0.0
 
 
-def bus_operation_text(kind: str, address: str) -> str:
-    """A running bus operation as the Operations panel and the status bar name it: what it does
-    and where ("Recover Project from Bus 1.0.1..1.0.20")."""
-    name = _bus_operation_names().get(kind, kind)
-    return f"{name} {address}".strip() if address not in _STEPS else name
-
-
 def _tab_flags(selected: bool) -> int:
     return imgui.TabItemFlags_.set_selected if selected else imgui.TabItemFlags_.none
-
-
-def operation_text(item: QueueItem) -> str:
-    """What an operation of the queue does, as its entry names it ("Download (Parameters)")."""
-    if item.bus_operation is not None:
-        return bus_operation_text(*item.bus_operation)
-    if item.script is not None:
-        return S.SCRIPT_OPERATION
-    if item.action is not None:
-        return item.action.text
-    if item.device_info is not None:
-        return S.DEVICE_INFO_GROUPS if item.device_info else S.DEVICE_INFO
-    if item.test:
-        return f"{S.BTN_EVAL_DEVICE} ({scope_label(item.scope)})"
-    if item.scope is DownloadScope.INDIVIDUAL_ADDRESS and item.serial_number:
-        return f"{S.OPERATION_DOWNLOAD} ({S.SCOPE_INDIVIDUAL_ADDRESS_SERIAL})"
-    return f"{S.OPERATION_DOWNLOAD} ({scope_label(item.scope)})"
-
-
-def state_text(item: QueueItem, connecting: bool = False) -> str:
-    """How far an operation of the queue is, as its entry shows it ("Waiting", "Downloading" …);
-    ``connecting`` while it waits for the connection opened for it."""
-    match item.state:
-        case OperationState.WAITING:
-            return S.OPERATION_WAITING
-        case OperationState.RUNNING:
-            if item.canceled_by_user:
-                return S.SCRIPT_CANCELING
-            if connecting:
-                return S.OPERATION_CONNECTING
-            if item.device_info is not None or item.test:
-                return S.OPERATION_READING
-            if item.action is not None:
-                return S.OPERATION_RUNNING
-            if item.script is None:
-                if item.waiting_for_button:
-                    return S.OPERATION_PRESS_PROGRAMMING_BUTTON
-                if (
-                    item.full_download_question is not None
-                    or item.serial_number_question is not None
-                ):
-                    return S.OPERATION_CONFIRM
-                return S.OPERATION_DOWNLOADING
-            return S.SCRIPT_CANCELING if item.script.canceled else S.SCRIPT_RUNNING
-        case OperationState.FINISHED:
-            return S.OPERATION_FINISHED
-        case OperationState.CANCELED:
-            return S.OPERATION_CANCELED
-        case OperationState.FAILED:
-            return S.OPERATION_FAILED
-
-
-def scope_label(scope: DownloadScope | None) -> str:
-    """The scope as the operations list shows it, e.g. "Parameters"."""
-    match scope:
-        case DownloadScope.PARTIAL:
-            return S.SCOPE_PARTIAL
-        case DownloadScope.PARAMETERS:
-            return S.SCOPE_PARAMETERS
-        case DownloadScope.GROUP_COMMUNICATION:
-            return S.SCOPE_GROUP_COMMUNICATION
-        case DownloadScope.PARAMETERS_AND_GROUP_COMMUNICATION:
-            return f"{S.SCOPE_PARAMETERS}, {S.SCOPE_GROUP_COMMUNICATION}"
-        case DownloadScope.APPLICATION:
-            return S.SCOPE_APPLICATION
-        case DownloadScope.UNLOAD:
-            return S.SCOPE_UNLOAD
-        case DownloadScope.UNLOAD_ALL:
-            return S.SCOPE_UNLOAD_ALL
-        case DownloadScope.INDIVIDUAL_ADDRESS:
-            return S.SCOPE_INDIVIDUAL_ADDRESS
-        case DownloadScope.OVERWRITE_INDIVIDUAL_ADDRESS:
-            return S.SCOPE_OVERWRITE_INDIVIDUAL_ADDRESS
-        case _:
-            return S.SCOPE_FULL

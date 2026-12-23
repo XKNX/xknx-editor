@@ -34,6 +34,9 @@ msgstr "Ekki tókst að koma á tengingu fyrir brautarvöktun."
 msgid "The normal connection is restored."
 msgstr "Venjulega tengingin er endurheimt."
 
+msgid "No gateway address is set."
+msgstr "Ekkert vistfang gáttar er stillt."
+
 msgid "The interface does not support bus monitor mode."
 msgstr "Skilin styðja ekki brautarvöktunarham."
 

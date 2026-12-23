@@ -69,6 +69,8 @@ def app(tmp_path: Path, data_folder: Path, running: list[Any]) -> Iterator[KnxGu
     app._log = Logger(log, "app")
     app._toasts = MagicMock()
     app._fresh_untitled = None
+    app._form = "wide"
+    app.bottom_expanded = False
     yield app
     project.close()
 
@@ -180,7 +182,9 @@ def test_save_as_moves_it(app: KnxGuiApp, tmp_path: Path, changed: bool) -> None
     path = _untitled(app)
     if changed:
         _edit(app)
-    app._do_save_as(str(tmp_path / "Home.xknx"))
+    app._do_save_as(
+        str(tmp_path / "Home.xknx"), app._project_service.download_generation
+    )
     app._drop_unchanged_untitled()
     assert app._project_service.path == tmp_path / "Home.xknx"
     assert not app._project_service.is_untitled
@@ -199,7 +203,9 @@ def test_a_failed_save_as_keeps_it(
         raise OSError("disk full")
 
     monkeypatch.setattr(app._project_service._svc, "copy_to", full)
-    app._do_save_as(str(tmp_path / "Home.xknx"))
+    app._do_save_as(
+        str(tmp_path / "Home.xknx"), app._project_service.download_generation
+    )
     text, level = app._toasts.add.call_args.args[:2]
     assert "disk full" in text and level == "error"
     assert app._project_service.path == path
@@ -213,7 +219,9 @@ def test_save_as_of_a_named_project_keeps_the_first_file(
     first = tmp_path / "First.xknx"
     app._project_service.new(first)
     assert not app._project_service.is_untitled
-    app._do_save_as(str(tmp_path / "Second.xknx"))
+    app._do_save_as(
+        str(tmp_path / "Second.xknx"), app._project_service.download_generation
+    )
     assert first.is_file()
 
 
@@ -299,7 +307,9 @@ def test_save_as_during_an_import_keeps_it(app: KnxGuiApp, tmp_path: Path) -> No
     worker.start()
     assert held.wait(10)
     waiting.set()
-    app._do_save_as(str(tmp_path / "Home.xknx"))
+    app._do_save_as(
+        str(tmp_path / "Home.xknx"), app._project_service.download_generation
+    )
     worker.join(10)
     assert path.is_file()
     app._project_service.open(path)
@@ -349,7 +359,9 @@ def test_a_file_the_user_named_in_the_same_folder_is_no_untitled_one(
 ) -> None:
     _untitled(app)
     named = data_folder / "untitled" / "House.xknx"
-    app._do_save_as(str(named))
+    app._do_save_as(str(named), app._project_service.download_generation)
     assert not app._project_service.is_untitled
-    app._do_save_as(str(tmp_path / "Copy.xknx"))
+    app._do_save_as(
+        str(tmp_path / "Copy.xknx"), app._project_service.download_generation
+    )
     assert named.is_file()

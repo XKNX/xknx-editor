@@ -254,7 +254,10 @@ def test_queue_applies_before_finishing_and_reports_apply_errors(outcome):
 
 
 def test_project_queue_symbol_read_persists_before_result(mdt_project):
-    from editor_gui.plugins.project.plugin import ProjectPlugin, _unqueued
+    from editor_gui.plugins.project.operations_service import (
+        OperationsService,
+        _unqueued,
+    )
 
     project = mdt_project
     node = project.devices[2].node_id
@@ -266,9 +269,9 @@ def test_project_queue_symbol_read_persists_before_result(mdt_project):
     queue = ProgramQueue(is_busy=lambda: False, start=lambda item: item.action.start())
     plugin = SimpleNamespace(
         _api=SimpleNamespace(project=project, connection=connection),
-        _program_queue=queue,
+        program_queue=queue,
     )
-    item = ProjectPlugin._queue_bus_action(plugin, node, "read_mdt_symbols")
+    item = OperationsService.enqueue_action(plugin, node, "read_mdt_symbols")
     assert not item.writes_device
     future.set_result(project.mdt_symbol_payload(node, include_defaults=True))
     assert item.ended.result().result == 36

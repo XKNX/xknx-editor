@@ -43,6 +43,18 @@ msgstr "此位置位于网络驱动器上：\n{home}\n\nKNX 项目文件使用�
 msgid "Use a Local Copy"
 msgstr "使用本地副本"
 
+msgid "Two Versions of the Project"
+msgstr "项目的两个版本"
+
+msgid "{name} on the network drive and the editor's local copy of it are different, and each may have changes the other one lacks.\n\nNetwork file, last changed: {network}\nLocal copy, last changed: {local}\n\nChoose the version to go on with. The other one is kept as a separate file."
+msgstr "网络驱动器上的 {name} 与编辑器的本地副本不同，两者都可能包含对方没有的更改。\n\n网络文件，上次更改：{network}\n本地副本，上次更改：{local}\n\n请选择要继续使用的版本。另一个版本将保留为单独的文件。"
+
+msgid "Use Local Copy"
+msgstr "使用本地副本"
+
+msgid "Use Network File"
+msgstr "使用网络文件"
+
 msgid "Working on a local copy; written back to {home} when you close the project."
 msgstr "正在本地副本上工作；关闭项目时写回 {home}。"
 
@@ -1615,6 +1627,17 @@ msgid "Exported {count} group address"
 msgid_plural "Exported {count} group addresses"
 msgstr[0] "已导出 {count} 个组地址"
 
+msgid "Some characters became question marks, as the CSV file (Windows-1252) cannot hold them. Affected: {items}. Export as XML to keep them."
+msgstr "部分字符已变为问号，因为 CSV 文件（Windows-1252）无法保存这些字符。受影响：{items}。导出为 XML 可保留这些字符。"
+
+msgid "{count} group address"
+msgid_plural "{count} group addresses"
+msgstr[0] "{count} 个组地址"
+
+msgid "{count} group"
+msgid_plural "{count} groups"
+msgstr[0] "{count} 个组"
+
 msgid "The original file had {count} installation. It was combined into one."
 msgid_plural "The original file had {count} installations. They were combined into one."
 msgstr[0] "原始文件包含 {count} 个安装。它们已合并为一个。"
@@ -1762,3 +1785,11 @@ msgstr "每次更改后项目都会自动保存"
 
 msgid "The project could not be saved as {path}: {error}. It is still open where it was."
 msgstr "无法将项目另存为 {path}：{error}。项目仍在原位置打开。"
+
+msgid "Not saved as {path}: the project was closed, or another one was opened meanwhile."
+msgstr "未另存为 {path}：在此期间项目已关闭，或打开了另一个项目。"
+
+
+
+msgid "Not exported to {path}: the project was closed, or another one was opened meanwhile."
+msgstr "未导出到 {path}：在此期间项目已关闭，或打开了另一个项目。"

@@ -13,7 +13,7 @@ from xknx.exceptions import (
     ManagementConnectionTimeout,
 )
 
-from editor_gui.plugins.project.plugin import ProjectPlugin
+from editor_gui.plugins.project.operations_service import OperationsService
 from editor_gui.plugins.project.program_queue import (
     OperationState,
     ProgramQueue,
@@ -70,12 +70,12 @@ def test_declining_the_full_download_cancels_it() -> None:
 
 
 def _error_text(error: BaseException) -> str | None:
-    return ProjectPlugin._program_error_text(error)  # pyright: ignore[reportPrivateUsage]
+    return OperationsService.program_error_text(error)  # pyright: ignore[reportPrivateUsage]
 
 
 def _describe(item: QueueItem, error: BaseException) -> str | None:
     plugin = SimpleNamespace(_api=SimpleNamespace(project=SimpleNamespace(devices=[])))
-    return ProjectPlugin._describe_program_error(cast(Any, plugin), item, error)  # pyright: ignore[reportPrivateUsage]
+    return OperationsService._describe_program_error(cast(Any, plugin), item, error)  # pyright: ignore[reportPrivateUsage]
 
 
 def test_partial_download_errors_are_translated() -> None:
@@ -157,7 +157,7 @@ def test_a_frame_the_interface_did_not_confirm_points_to_the_timeouts() -> None:
 async def test_the_question_waits_for_the_answer() -> None:
     item = _item()
     ask = asyncio.ensure_future(
-        ProjectPlugin._confirm_full_download(_plugin(), item, "not loaded")  # pyright: ignore[reportPrivateUsage]
+        OperationsService._confirm_full_download(_plugin(), item, "not loaded")  # pyright: ignore[reportPrivateUsage]
     )
     for _ in range(10):
         await asyncio.sleep(0)

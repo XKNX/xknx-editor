@@ -8,6 +8,10 @@ from typing import Any
 import pytest
 from fastmcp import Client
 
+from editor_gui.plugins.project.tests.test_duplicate_group_addresses import (
+    make_duplicate,
+)
+
 from .test_server import _build, _data
 
 
@@ -96,7 +100,9 @@ async def test_unknown_and_ambiguous_group_addresses_are_refused(
     async with Client(mcp) as client:
         await _data(client, "project_new", path=str(tmp_path / "p.xknx"))
         first = project.create_group_address("0/0/1", "A")
-        second = project.create_group_address("0/0/1", "B")
+        second = project.create_group_address("0/0/2", "B")
+        assert first is not None and second is not None
+        make_duplicate(project, second, first)
         unknown, ambiguous, number, by_id = await _errors(
             client,
             {"group_address_id": 999},

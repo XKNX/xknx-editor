@@ -65,3 +65,24 @@ def test_enter_does_nothing_where_it_should_not(
     # A text field still being edited (a multi-line one) takes the Enter.
     monkeypatch.setattr(imgui, "is_any_item_active", lambda: True)
     assert set(_pressed(imgui.Key.enter)) == {None}
+
+
+@pytest.mark.usefixtures("context")
+@pytest.mark.parametrize("key", [imgui.Key.enter, imgui.Key.escape])
+def test_a_key_does_not_answer_the_dialog_that_opens_with_it(key: imgui.Key) -> None:
+    # The key closed another dialog in this frame: nobody has seen this one yet.
+    clicked: list[int | None] = []
+    io = imgui.get_io()
+    imgui.new_frame()
+    imgui.end_frame()
+    for frame in range(4):
+        io.add_key_event(key, frame % 2 == 0)
+        imgui.new_frame()
+        if frame == 0:
+            imgui.open_popup("Delete Space")
+        if begin_dialog("Delete Space", width=300):
+            clicked.append(dialog_buttons("Delete", "Cancel"))
+            end_dialog()
+        imgui.end_frame()
+    # Pressed again, it does.
+    assert clicked == [None, None, 0 if key == imgui.Key.enter else 1, None]

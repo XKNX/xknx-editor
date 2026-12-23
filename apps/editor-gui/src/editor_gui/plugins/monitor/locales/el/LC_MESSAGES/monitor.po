@@ -156,6 +156,9 @@ msgstr "Η παρακολούθηση bus συνδέει τη θύρα επικ�
 msgid "The bus monitor is not supported for this connection type. It needs a tunnelling connection."
 msgstr "Η παρακολούθηση bus δεν υποστηρίζεται για αυτόν τον τύπο σύνδεσης. Απαιτεί σύνδεση tunnelling."
 
+msgid "No gateway address is set."
+msgstr "Δεν έχει οριστεί διεύθυνση gateway."
+
 msgid "The interface does not support bus monitor mode."
 msgstr "Η θύρα επικοινωνίας δεν υποστηρίζει τη λειτουργία παρακολούθησης bus."
 

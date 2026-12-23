@@ -184,6 +184,12 @@ msgstr "Rendelési információ"
 msgid "Hardware Type"
 msgstr "Hardvertípus"
 
+msgid "differs from the project: {value}"
+msgstr "eltér a projekttől: {value}"
+
+msgid "now in the project instead of {value}"
+msgstr "mostantól ez van a projektben {value} helyett"
+
 msgid "differs from project V{version} — program to apply"
 msgstr "eltér a projekttől (V{version}) – az alkalmazáshoz programozza"
 
@@ -569,6 +575,12 @@ msgstr "Készülékek szűrése…"
 
 msgid "Replace Device"
 msgstr "Készülék cseréje"
+
+msgid "A device cannot replace itself. Select another device."
+msgstr "Egy eszköz nem cserélhető le önmagára. Válasszon másik eszközt."
+
+msgid "Nothing was changed: {reason}"
+msgstr "Semmi sem változott: {reason}"
 
 msgid "Swap a device for another model (a template device already in the project), keeping its group-address links. Group objects are matched by number and size; unmatched ones are reported. Parameters are not carried over."
 msgstr "Egy készülék lecserélése másik típusra (egy, a projektben már meglévő mintakészülékre), a csoportcím-összekapcsolások megtartásával. A kommunikációs objektumok párosítása szám és méret szerint történik; a párosíthatatlanokról jelentés készül. A paraméterek nem kerülnek át."
@@ -1065,6 +1077,15 @@ msgstr "Frissítés"
 msgid "Changing the application program failed"
 msgstr "Az alkalmazási program módosítása nem sikerült"
 
+msgid "Change '{name}' to {program}? The device starts with the defaults of that application program and loses what is listed below. This can be undone."
+msgstr "Módosítja ezt: „{name}” erre: {program}? Az eszköz ennek az alkalmazási programnak az alapértékeivel indul, és elveszíti az alább felsoroltakat. Ez visszavonható."
+
+msgid "Settings of Group Objects ({count})"
+msgstr "Kommunikációs objektumok beállításai ({count})"
+
+msgid "Names of Channels ({count})"
+msgstr "Csatornák nevei ({count})"
+
 msgid "Updating the application program failed"
 msgstr "Az alkalmazási program frissítése nem sikerült"
 
@@ -1242,6 +1263,21 @@ msgstr "Kiosztott IP-cím"
 msgid "An invalid IP address was specified."
 msgstr "Érvénytelen IP-címet adott meg."
 
+msgid "{address} is a multicast address, not a device address"
+msgstr "{address}: multicast cím, nem eszközcím"
+
+msgid "{address} is a loopback address, not a device address"
+msgstr "{address}: visszacsatolási cím, nem eszközcím"
+
+msgid "{address} is a broadcast address, not a device address"
+msgstr "{address}: szórási cím, nem eszközcím"
+
+msgid "{address} is not a device address"
+msgstr "{address}: nem eszközcím"
+
+msgid "{mask} is not a valid subnet mask"
+msgstr "{mask}: nem érvényes alhálózati maszk"
+
 msgid "Change assigned IP address of '{0}' to '{1}'."
 msgstr "Kiosztott IP-cím módosítva („{0}”): „{1}”."
 
@@ -1289,6 +1325,18 @@ msgstr "Margó fent/balra (mm)"
 
 msgid "No .NET runtime found (install the .NET SDK, or run on Windows with ETS)."
 msgstr "Nem található .NET-futtatókörnyezet (telepítse a .NET SDK-t, vagy futtassa Windowson az ETS-sel)."
+
+msgid "Unfiltered"
+msgstr "Szűretlen"
+
+msgid "Comment formatted differently"
+msgstr "A megjegyzés formázása eltér"
+
+msgid "Security key differs"
+msgstr "A biztonsági kulcs eltér"
+
+msgid "Stored settings differ (not shown as a parameter or group object)"
+msgstr "A tárolt beállítások eltérnek (paraméterként vagy kommunikációs objektumként nem jelennek meg)"
 
 msgid "No differences in devices or group addresses."
 msgstr "Nincs eltérés a készülékekben és a csoportcímekben."
@@ -1601,8 +1649,38 @@ msgstr "A készülékadatok egy része nem érhető el."
 
 msgid ""
 "XKNX Editor only reads this gateway so far. Use ETS to change its DALI "
-"configuration. The values shown are not verified yet, compare them with ETS."
-msgstr "Az XKNX Editor egyelőre csak olvassa ezt az átjárót. A DALI-konfigurációját az ETS-ben módosíthatja. A megjelenített értékek még nincsenek ellenőrizve, hasonlítsa össze őket az ETS-sel."
+"configuration."
+msgstr "Az XKNX Editor egyelőre csak olvassa ezt az átjárót. A DALI-konfigurációját az ETS-ben módosíthatja."
+
+msgid "Read Time Control"
+msgstr "Idővezérlés kiolvasása"
+
+msgid "reading the time control"
+msgstr "az idővezérlés kiolvasása"
+
+msgid "Template {number}"
+msgstr "{number}. sablon"
+
+msgid "Same as in the project"
+msgstr "Megegyezik a projekttel"
+
+msgid "Differs from the project"
+msgstr "Eltér a projekttől"
+
+msgid "The project has no saved time control of this channel to compare with."
+msgstr "A projektben nincs mentett idővezérlés ehhez a csatornához, amellyel össze lehetne hasonlítani."
+
+msgid "In the project: {settings}"
+msgstr "A projektben: {settings}"
+
+msgid "In both"
+msgstr "Mindkettőben"
+
+msgid "Only in the gateway"
+msgstr "Csak az átjáróban"
+
+msgid "Only in the project"
+msgstr "Csak a projektben"
 
 msgid "Connect to a KNX interface to commission the DALI bus."
 msgstr "A DALI-busz üzembe helyezéséhez csatlakozzon egy KNX-interfészhez."
@@ -1930,6 +2008,12 @@ msgstr "Leírás beállítása"
 
 msgid "Set sending group address"
 msgstr "Küldő csoportcím beállítása"
+
+msgid "Set sending group address of {target} to {address}"
+msgstr "Küldő csoportcím beállítása: {target} → {address}"
+
+msgid "The device's plug-in configuration decides on which address this object sends. Change it there, in Plugin Config."
+msgstr "Az eszköz beépülő moduljának konfigurációja határozza meg, hogy ez az objektum melyik címre küld. Módosítsa ott, a Beépülő modul konfigurációja alatt."
 
 msgid "Add installation"
 msgstr "Telepítés hozzáadása"
@@ -2705,6 +2789,12 @@ msgstr "Adjon meg egy főcsoportot, pl. 1."
 msgid "The group has too few free group addresses for the copies."
 msgstr "A csoportban túl kevés a szabad csoportcím a másolatokhoz."
 
+msgid "This was copied in another project, or before this project was opened again. Copy it in this project to paste it."
+msgstr "Ezt egy másik projektben másolták, vagy mielőtt ezt a projektet újra megnyitották. A beillesztéshez másolja ebben a projektben."
+
+msgid "The configuration was copied in another project, or before this project was opened again: only its parameters can be pasted."
+msgstr "A konfigurációt egy másik projektben másolták, vagy mielőtt ezt a projektet újra megnyitották: csak a paraméterei illeszthetők be."
+
 msgid "The maximum number of group ranges has been reached."
 msgstr "Elérte a csoporttartományok maximális számát."
 
@@ -2827,6 +2917,9 @@ msgstr "Csoporttartomány nem helyezhető önmagába vagy egy benne lévő tarto
 
 msgid "A group address of the range is already in use there."
 msgstr "A tartomány egyik csoportcíme ott már foglalt."
+
+msgid "Group address {address} would become {reserved}, which is not valid. Give it another number first."
+msgstr "A(z) {address} csoportcímből {reserved} lenne, amely nem érvényes. Előbb adjon neki másik számot."
 
 msgid "Add Areas…"
 msgstr "Területek hozzáadása…"
@@ -2966,166 +3059,207 @@ msgstr "The LVS project could not be exported: {error}"
 msgid "Copied {count} device to '{target}'."
 msgid_plural "Copied {count} devices to '{target}'."
 msgstr[0] "{count} készülék átmásolva ide: „{target}”."
+msgstr[1] "{count} készülék átmásolva ide: „{target}”."
 
 msgid "Copied {count} building part to '{target}'."
 msgid_plural "Copied {count} building parts to '{target}'."
 msgstr[0] "{count} épületrész átmásolva ide: „{target}”."
+msgstr[1] "{count} épületrész átmásolva ide: „{target}”."
 
 msgid "Copied {count} trade to '{target}'."
 msgid_plural "Copied {count} trades to '{target}'."
 msgstr[0] "{count} szakág átmásolva ide: „{target}”."
+msgstr[1] "{count} szakág átmásolva ide: „{target}”."
 
 msgid "Copied {count} function to '{target}'."
 msgid_plural "Copied {count} functions to '{target}'."
 msgstr[0] "{count} funkció átmásolva ide: „{target}”."
+msgstr[1] "{count} funkció átmásolva ide: „{target}”."
 
 msgid "Copied {count} group address to '{target}'."
 msgid_plural "Copied {count} group addresses to '{target}'."
 msgstr[0] "{count} csoportcím átmásolva ide: „{target}”."
+msgstr[1] "{count} csoportcím átmásolva ide: „{target}”."
 
 msgid "Copied {count} middle group to '{target}'."
 msgid_plural "Copied {count} middle groups to '{target}'."
 msgstr[0] "{count} középcsoport átmásolva ide: „{target}”."
+msgstr[1] "{count} középcsoport átmásolva ide: „{target}”."
 
 msgid "Copied {count} main group to '{target}'."
 msgid_plural "Copied {count} main groups to '{target}'."
 msgstr[0] "{count} főcsoport átmásolva ide: „{target}”."
+msgstr[1] "{count} főcsoport átmásolva ide: „{target}”."
 
 msgid "Copied {count} group range to '{target}'."
 msgid_plural "Copied {count} group ranges to '{target}'."
 msgstr[0] "{count} csoporttartomány átmásolva ide: „{target}”."
+msgstr[1] "{count} csoporttartomány átmásolva ide: „{target}”."
 
 msgid "Copied {count} line to '{target}'."
 msgid_plural "Copied {count} lines to '{target}'."
 msgstr[0] "{count} vonal átmásolva ide: „{target}”."
+msgstr[1] "{count} vonal átmásolva ide: „{target}”."
 
 msgid "Copied {count} segment to '{target}'."
 msgid_plural "Copied {count} segments to '{target}'."
 msgstr[0] "{count} szakasz átmásolva ide: „{target}”."
+msgstr[1] "{count} szakasz átmásolva ide: „{target}”."
 
 msgid "Added {count} area to '{target}'."
 msgid_plural "Added {count} areas to '{target}'."
 msgstr[0] "{count} terület hozzáadva ide: „{target}”."
+msgstr[1] "{count} terület hozzáadva ide: „{target}”."
 
 msgid "Added {count} line to '{target}'."
 msgid_plural "Added {count} lines to '{target}'."
 msgstr[0] "{count} vonal hozzáadva ide: „{target}”."
+msgstr[1] "{count} vonal hozzáadva ide: „{target}”."
 
 msgid "Added {count} segment to '{target}'."
 msgid_plural "Added {count} segments to '{target}'."
 msgstr[0] "{count} szakasz hozzáadva ide: „{target}”."
+msgstr[1] "{count} szakasz hozzáadva ide: „{target}”."
 
 msgid "Added {count} building part to '{target}'."
 msgid_plural "Added {count} building parts to '{target}'."
 msgstr[0] "{count} épületrész hozzáadva ide: „{target}”."
+msgstr[1] "{count} épületrész hozzáadva ide: „{target}”."
 
 msgid "Added {count} trade to '{target}'."
 msgid_plural "Added {count} trades to '{target}'."
 msgstr[0] "{count} szakág hozzáadva ide: „{target}”."
+msgstr[1] "{count} szakág hozzáadva ide: „{target}”."
 
 msgid "Added {count} function to '{target}'."
 msgid_plural "Added {count} functions to '{target}'."
 msgstr[0] "{count} funkció hozzáadva ide: „{target}”."
+msgstr[1] "{count} funkció hozzáadva ide: „{target}”."
 
 msgid "Added {count} group range to '{target}'."
 msgid_plural "Added {count} group ranges to '{target}'."
 msgstr[0] "{count} csoporttartomány hozzáadva ide: „{target}”."
+msgstr[1] "{count} csoporttartomány hozzáadva ide: „{target}”."
 
 msgid "Added {count} main group to '{target}'."
 msgid_plural "Added {count} main groups to '{target}'."
 msgstr[0] "{count} főcsoport hozzáadva ide: „{target}”."
+msgstr[1] "{count} főcsoport hozzáadva ide: „{target}”."
 
 msgid "Added {count} middle group to '{target}'."
 msgid_plural "Added {count} middle groups to '{target}'."
 msgstr[0] "{count} középcsoport hozzáadva ide: „{target}”."
+msgstr[1] "{count} középcsoport hozzáadva ide: „{target}”."
 
 msgid "Added {count} group address to '{target}'."
 msgid_plural "Added {count} group addresses to '{target}'."
 msgstr[0] "{count} csoportcím hozzáadva ide: „{target}”."
+msgstr[1] "{count} csoportcím hozzáadva ide: „{target}”."
 
 msgid "Remove {count} device"
 msgid_plural "Remove {count} devices"
 msgstr[0] "{count} készülék eltávolítása"
+msgstr[1] "{count} készülék eltávolítása"
 
 msgid "{count} device"
 msgid_plural "{count} devices"
 msgstr[0] "{count} készülék"
+msgstr[1] "{count} készülék"
 
 msgid "{count} item"
 msgid_plural "{count} items"
 msgstr[0] "{count} elem"
+msgstr[1] "{count} elem"
 
 msgid "{count} pair"
 msgid_plural "{count} pairs"
 msgstr[0] "{count} pár"
+msgstr[1] "{count} pár"
 
 msgid "Linked {count} object to a group address"
 msgid_plural "Linked {count} objects to group addresses"
 msgstr[0] "{count} objektum csoportcímhez kapcsolva"
+msgstr[1] "{count} objektum csoportcímhez kapcsolva"
 
 msgid "Linked {count} object pair via a new group address"
 msgid_plural "Linked {count} object pairs via new group addresses"
 msgstr[0] "{count} objektumpár új csoportcímmel összekapcsolva"
+msgstr[1] "{count} objektumpár új csoportcímmel összekapcsolva"
 
 msgid "{count} error"
 msgid_plural "{count} errors"
 msgstr[0] "{count} hiba"
+msgstr[1] "{count} hiba"
 
 msgid "{count} object will be re-mapped"
 msgid_plural "{count} objects will be re-mapped"
 msgstr[0] "{count} objektum lesz újra megfeleltetve"
+msgstr[1] "{count} objektum lesz újra megfeleltetve"
 
 msgid "Replaced; re-mapped {count} group object"
 msgid_plural "Replaced; re-mapped {count} group objects"
 msgstr[0] "Lecserélve; {count} kommunikációs objektum újra megfeleltetve"
+msgstr[1] "Lecserélve; {count} kommunikációs objektum újra megfeleltetve"
 
 msgid "{count} difference"
 msgid_plural "{count} differences"
 msgstr[0] "{count} eltérés"
+msgstr[1] "{count} eltérés"
 
 msgid "Created {count} copy"
 msgid_plural "Created {count} copies"
 msgstr[0] "{count} másolat létrehozva"
+msgstr[1] "{count} másolat létrehozva"
 
 msgid "{count} address will change"
 msgid_plural "{count} addresses will change"
 msgstr[0] "{count} cím megváltozik"
+msgstr[1] "{count} cím megváltozik"
 
 msgid "Shifted {count} address"
 msgid_plural "Shifted {count} addresses"
 msgstr[0] "{count} cím eltolva"
+msgstr[1] "{count} cím eltolva"
 
 msgid "Shifted {count} group address"
 msgid_plural "Shifted {count} group addresses"
 msgstr[0] "{count} csoportcím eltolva"
+msgstr[1] "{count} csoportcím eltolva"
 
 msgid "{count} issue"
 msgid_plural "{count} issues"
 msgstr[0] "{count} probléma"
+msgstr[1] "{count} probléma"
 
 msgid "present ({size} byte)"
 msgid_plural "present ({size} bytes)"
 msgstr[0] "van ({size} bájt)"
+msgstr[1] "van ({size} bájt)"
 
 msgid "Imported the display configuration into {count} device."
 msgid_plural "Imported the display configuration into {count} devices."
 msgstr[0] "A kijelzőkonfiguráció importálva {count} készülékbe."
+msgstr[1] "A kijelzőkonfiguráció importálva {count} készülékbe."
 
 msgid "{count} ECG present on line {line}"
 msgid_plural "{count} ECGs present on line {line}"
 msgstr[0] "Jelen lévő előtétek: {count}, vonal: {line}"
+msgstr[1] "Jelen lévő előtétek: {count}, vonal: {line}"
 
 msgid "Apply Changes to {count} Identical Device"
 msgid_plural "Apply Changes to All {count} Identical Devices"
 msgstr[0] "Módosítások alkalmazása az összes azonos készülékre ({count})"
+msgstr[1] "Módosítások alkalmazása az összes azonos készülékre ({count})"
 
 msgid "Editing {count} device — edits apply to all, diverging values show <differs>"
 msgid_plural "Editing {count} devices — edits apply to all, diverging values show <differs>"
 msgstr[0] "{count} készülék szerkesztése – a módosítások mindegyikre vonatkoznak, az eltérő értékek helyén <eltér> látható"
+msgstr[1] "{count} készülék szerkesztése – a módosítások mindegyikre vonatkoznak, az eltérő értékek helyén <eltér> látható"
 
 msgid "{count} byte"
 msgid_plural "{count} bytes"
 msgstr[0] "{count} bájt"
+msgstr[1] "{count} bájt"
 
 msgid "Mismatch: {bytes} from the device in {locations}."
 msgstr "Eltérés: {bytes} a készüléktől {locations}."
@@ -3133,46 +3267,57 @@ msgstr "Eltérés: {bytes} a készüléktől {locations}."
 msgid "{count} byte differs"
 msgid_plural "{count} bytes differ"
 msgstr[0] "{count} bájt eltér"
+msgstr[1] "{count} bájt eltér"
 
 msgid "{count} location"
 msgid_plural "{count} locations"
 msgstr[0] "{count} helyen"
+msgstr[1] "{count} helyen"
 
 msgid "Plus {bytes} device-managed runtime byte (expected, benign)"
 msgid_plural "Plus {bytes} device-managed runtime bytes (expected, benign)"
 msgstr[0] "Továbbá {bytes} a készülék által kezelt futásidejű bájt (várható, ártalmatlan)"
+msgstr[1] "Továbbá {bytes} a készülék által kezelt futásidejű bájt (várható, ártalmatlan)"
 
 msgid "Plus {bytes} byte reset to the application default (the device holds an older value; benign, will be normalised on programming)"
 msgid_plural "Plus {bytes} bytes reset to the application default (the device holds an older value; benign, will be normalised on programming)"
 msgstr[0] "Továbbá {bytes} bájt visszaáll az alkalmazás alapértékére (a készülékben régebbi érték van; ártalmatlan, a programozás rendbe teszi)"
+msgstr[1] "Továbbá {bytes} bájt visszaáll az alkalmazás alapértékére (a készülékben régebbi érték van; ártalmatlan, a programozás rendbe teszi)"
 
 msgid "Paste configuration onto {count} selected device:"
 msgid_plural "Paste configuration onto {count} selected devices:"
 msgstr[0] "Konfiguráció beillesztése {count} kijelölt készülékre:"
+msgstr[1] "Konfiguráció beillesztése {count} kijelölt készülékre:"
 
 msgid "Delete the {count} selected device? Its group objects and group-address links are removed and its individual address is freed. This can be undone."
 msgid_plural "Delete the {count} selected devices? Their group objects and group-address links are removed and their individual addresses are freed. This can be undone."
 msgstr[0] "Törli a kijelölt készülékeket ({count} db)? A kommunikációs objektumaik és csoportcím-összekapcsolásaik eltávolításra kerülnek, a fizikai címeik pedig felszabadulnak. Ez visszavonható."
+msgstr[1] "Törli a kijelölt készülékeket ({count} db)? A kommunikációs objektumaik és csoportcím-összekapcsolásaik eltávolításra kerülnek, a fizikai címeik pedig felszabadulnak. Ez visszavonható."
 
 msgid "{count} group address added"
 msgid_plural "{count} group addresses added"
 msgstr[0] "{count} csoportcím hozzáadva"
+msgstr[1] "{count} csoportcím hozzáadva"
 
 msgid "{count} updated"
 msgid_plural "{count} updated"
 msgstr[0] "{count} frissítve"
+msgstr[1] "{count} frissítve"
 
 msgid "{count} group address could not be placed in a group."
 msgid_plural "{count} group addresses could not be placed in a group."
 msgstr[0] "{count} csoportcímet nem lehetett csoporthoz rendelni."
+msgstr[1] "{count} csoportcímet nem lehetett csoporthoz rendelni."
 
 msgid "{count} ECG present"
 msgid_plural "{count} ECGs present"
 msgstr[0] "{count} előtét van jelen"
+msgstr[1] "{count} előtét van jelen"
 
 msgid "Procedure {number}  ({count} step)"
 msgid_plural "Procedure {number}  ({count} steps)"
 msgstr[0] "Eljárás {number}  ({count} lépés)"
+msgstr[1] "Eljárás {number}  ({count} lépés)"
 
 msgid "Download pending: {parts}"
 msgstr "Programozásra vár: {parts}"
@@ -5443,3 +5588,30 @@ msgstr "A módosítás nem lett mentve: a(z) {path} projektfájl nem írható. E
 
 msgid "The project file {path} is write-protected, so changes cannot be saved. To edit the project, save it somewhere else with {save_as}."
 msgstr "A(z) {path} projektfájl írásvédett, ezért a módosítások nem menthetők. A projekt szerkesztéséhez mentse máshová a {save_as} paranccsal."
+
+msgid "The reset was sent, but the device did not confirm it. Some devices restart without confirming a reset, so check the device."
+msgstr "Az alaphelyzetbe állítás elküldve, de a készülék nem erősítette meg. Egyes készülékek megerősítés nélkül indulnak újra, ezért ellenőrizze a készüléket."
+
+msgid "The device refused the reset (error code {code})."
+msgstr "A készülék elutasította az alaphelyzetbe állítást (hibakód: {code})."
+
+msgid "The device refused the reset: access denied."
+msgstr "A készülék elutasította az alaphelyzetbe állítást: hozzáférés megtagadva."
+
+msgid "The device refused the reset: it does not support this reset type."
+msgstr "A készülék elutasította az alaphelyzetbe állítást: nem támogatja ezt a típust."
+
+msgid "Not confirmed"
+msgstr "Nincs megerősítve"
+
+msgid "The other version of the project is kept as {path}."
+msgstr "A projekt másik változata itt található: {path}"
+
+msgid "{home} cannot be reached. The editor's local copy was opened instead."
+msgstr "Nem érhető el: {home}. Helyette a szerkesztő helyi másolata lett megnyitva."
+
+msgid "The project could not be written to {home}: {error}\nYour changes are kept in the editor's local copy. To try again, open the project and close it."
+msgstr "A projektet nem sikerült ide írni: {home}: {error}\nA módosításai megmaradnak a szerkesztő helyi másolatában. Az újabb próbálkozáshoz nyissa meg, majd zárja be a projektet."
+
+msgid "{home} was changed elsewhere while the project was open, so it was not overwritten. Your changes are kept in the editor's local copy. Open the project again to choose between the two versions."
+msgstr "Ez a fájl máshol módosult, miközben a projekt nyitva volt, ezért nem lett felülírva: {home}. A módosításai megmaradnak a szerkesztő helyi másolatában. Nyissa meg újra a projektet, és válasszon a két változat közül."

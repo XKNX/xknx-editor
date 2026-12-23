@@ -34,6 +34,9 @@ msgstr "Conexiunea monitorului de magistrală nu a putut fi stabilită."
 msgid "The normal connection is restored."
 msgstr "Conexiunea normală este restabilită."
 
+msgid "No gateway address is set."
+msgstr "Nu este setată nicio adresă de gateway."
+
 msgid "The interface does not support bus monitor mode."
 msgstr "Interfața nu acceptă modul monitor de magistrală."
 

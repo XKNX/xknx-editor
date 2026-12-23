@@ -157,6 +157,9 @@ msgstr "Мониторинг шин подключает интерфейс в �
 msgid "The bus monitor is not supported for this connection type. It needs a tunnelling connection."
 msgstr "Мониторинг шин не поддерживается для этого типа подключения. Для него требуется туннельное подключение."
 
+msgid "No gateway address is set."
+msgstr "Адрес шлюза не задан."
+
 msgid "The interface does not support bus monitor mode."
 msgstr "Интерфейс не поддерживает режим мониторинга шин."
 

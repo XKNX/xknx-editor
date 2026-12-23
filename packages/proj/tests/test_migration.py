@@ -8,6 +8,8 @@ from pathlib import Path
 
 import pytest
 from sqlalchemy import inspect
+from sqlalchemy.engine import Engine
+from sqlalchemy.exc import DatabaseError
 
 from xknxeditor.proj.core.service import ProjectService
 from xknxeditor.proj.db import (
@@ -336,3 +338,21 @@ def test_a_failed_conversion_leaves_the_file_as_it_was(tmp_path: Path) -> None:
     con.commit()
     con.close()
     assert _last_modified(path) == "2026-01-24T11:38:26Z"
+
+
+def test_a_file_that_is_no_database_is_not_kept_open(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    path = tmp_path / "p.xknx"
+    path.write_bytes(b"no database" * 1000)
+    disposed: list[Engine] = []
+    dispose = Engine.dispose
+
+    def note(engine: Engine, close: bool = True) -> None:
+        disposed.append(engine)
+        dispose(engine, close)
+
+    monkeypatch.setattr(Engine, "dispose", note)
+    with pytest.raises(DatabaseError, match="not a database"):
+        make_engine(url_for(path))
+    assert len(disposed) == 1

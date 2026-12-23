@@ -16,7 +16,7 @@ if TYPE_CHECKING:
     from fastmcp import FastMCP
 
     from editor_gui.plugins.connection.service import ConnectionService
-    from editor_gui.plugins.project.plugin import ProjectPlugin
+    from editor_gui.plugins.project.operations_service import OperationsService
     from editor_gui.plugins.project.program_queue import QueueItem
 
 
@@ -35,13 +35,13 @@ def _row(label: str, value: str) -> dict[str, Any]:
 
 def item_dict(item: QueueItem, connection: ConnectionService) -> dict[str, Any]:
     """An Operations panel entry, with live connection state for active items."""
+    from editor_gui.plugins.project.operation_text import (
+        operation_text,
+        state_text,
+    )
     from editor_gui.plugins.project.program_queue import (
         OperationState,
         operation_progress,
-    )
-    from editor_gui.plugins.project.ui.program_queue import (
-        operation_text,
-        state_text,
     )
 
     progress = operation_progress(connection, item)
@@ -56,6 +56,7 @@ def item_dict(item: QueueItem, connection: ConnectionService) -> dict[str, Any]:
         "state_text": state_text(item, progress.connecting),
         "origin": item.origin,
         "message": item.message,
+        "unconfirmed": item.unconfirmed,
         "details": [
             {"section": title, "rows": [_row(k, v) for k, v in rows]}
             for title, rows in item.details
@@ -92,26 +93,26 @@ def item_dict(item: QueueItem, connection: ConnectionService) -> dict[str, Any]:
 def register(mcp: FastMCP, ctx: McpContext) -> None:
     tool = make_tool(mcp, ctx)
 
-    def _plugin() -> ProjectPlugin:
-        if ctx.project_plugin is None:
+    def _operations() -> OperationsService:
+        if ctx.api.operations is None:
             raise ToolError("the Operations panel is not available here")
-        return ctx.project_plugin
+        return ctx.api.operations
 
     def _active_of(
-        plugin: ProjectPlugin, node_id: int | None, device_address: str | None
+        service: OperationsService, node_id: int | None, device_address: str | None
     ) -> list[QueueItem]:
         nid = require_device(ctx.api.project, node_id, device_address).node_id
-        return [i for i in plugin.program_queue.active if i.node_id == nid]
+        return [i for i in service.program_queue.active if i.node_id == nid]
 
     def _snapshot(history: bool) -> dict[str, Any]:
-        plugin = _plugin()
+        service = _operations()
 
         def _read() -> dict[str, Any]:
+            from editor_gui.plugins.project.operation_text import bus_operation_text
             from editor_gui.plugins.project.program_queue import operation_progress
-            from editor_gui.plugins.project.ui.program_queue import bus_operation_text
 
             connection = ctx.api.connection
-            operation = plugin.unqueued_bus_operation()
+            operation = service.unqueued_bus_operation()
             bus: dict[str, Any] | None = None
             if operation is not None:
                 kind, address = operation
@@ -123,7 +124,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 progress = operation_progress(connection, address)
                 if progress.download is not None:
                     bus["progress"] = list(progress.download[0])
-            queue = plugin.program_queue
+            queue = service.program_queue
             result: dict[str, Any] = {
                 "bus_operation": bus,
                 "active": [item_dict(i, connection) for i in queue.active],
@@ -134,7 +135,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         return ctx.run_on_ui(_read)
 
-    if ctx.project_plugin is not None:
+    if ctx.api.operations is not None:
 
         @mcp.resource(OPERATIONS_URI, mime_type="application/json")
         def operations() -> dict[str, Any]:
@@ -151,7 +152,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         (left out with history=false). Each entry: {node_id, device_address, name, operation (e.g.
         "Download (Parameters)"), state (waiting, running, finished, canceled, failed),
         state_text (e.g. "Connecting" while a running one waits for the connection opened for
-        it through the backbone's Bus Connection), origin ("MCP" when an MCP client started it), message (the error), details
+        it through the backbone's Bus Connection), origin ("MCP" when an MCP client started it), message (the error, or
+        the note of an unconfirmed one), unconfirmed (true for a finished master reset, or unload by
+        one, the device did not confirm: it may have been reset or not), details
         (the result sections of a device info: [{section, rows: [{label, value, tone?}]}], tone
         "ok" or "differs" where the value is compared with the project), connection, started_at, ended_at,
         canceled_by_user, awaiting_overwrite_answer (a download asks whether to overwrite the
@@ -182,17 +185,20 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         Returns the ended operation as connection_operations lists it; its ``details`` are the
         readout's sections ("General", "Application Program", "Group Communication"), each
         {section, rows: [{label, value, tone?}]}; ``tone`` is "ok" or "differs" where the value
-        is compared with the project. A group object row is labelled "Obj#<number> (<size>,
-        <flags>)" with the device's group addresses as value; an object the project links but the
-        device holds no group address for is labelled "Obj#<number>" with value "-"."""
+        is compared with the project. A "differs" value also says what the project has: another
+        application, another version of the same one, or another serial number (replaced by the
+        one read when the device runs the project's application). A group object row is
+        labelled "Obj#<number> (<size>, <flags>)" with the device's group addresses as value; an
+        object the project links but the device holds no group address for is labelled
+        "Obj#<number>" with value "-"."""
         from editor_gui.plugins.mcp.tools.connection import finished, wait_for_operation
         from editor_gui.plugins.project.program_queue import ORIGIN_MCP
 
-        plugin = _plugin()
+        service = _operations()
 
         def queue() -> QueueItem:
             device = require_device(ctx.api.project, node_id, device_address)
-            item = plugin.queue_device_info(
+            item = service.queue_device_info(
                 device.node_id, group_communication, origin=ORIGIN_MCP
             )
             if item is None or item.ended is None:
@@ -258,11 +264,11 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         from editor_gui.plugins.mcp.tools.connection import finished, wait_for_operation
         from editor_gui.plugins.project.program_queue import ORIGIN_MCP
 
-        plugin = _plugin()
+        service = _operations()
 
         def queue() -> QueueItem:
             device = require_device(ctx.api.project, node_id, device_address)
-            return plugin.queue_memory_read(device.node_id, segment, origin=ORIGIN_MCP)
+            return service.queue_memory_read(device.node_id, segment, origin=ORIGIN_MCP)
 
         item = ctx.run_locked(queue)
         ended = finished(wait_for_operation(ctx, item, timeout))
@@ -298,23 +304,27 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         from editor_gui.plugins.project.program_queue import ORIGIN_MCP
         from xknxeditor.vendor.siemens_generic import MemoryCheck
 
-        plugin = _plugin()
+        service = _operations()
+
+        comparison_view = service.comparison_view
+        if comparison_view is None:
+            raise ToolError("the plug-in comparison is not available here")
 
         def queue() -> QueueItem:
             device = require_device(ctx.api.project, node_id, device_address)
-            return plugin.queue_plugin_memory_read(device.node_id, origin=ORIGIN_MCP)
+            return service.queue_plugin_memory_read(device.node_id, origin=ORIGIN_MCP)
 
         item = ctx.run_locked(queue)
         finished(wait_for_operation(ctx, item, timeout))
 
         def result() -> dict[str, Any]:
             device = require_device(ctx.api.project, node_id, device_address)
-            memory = plugin.generic_plugin_memory_result(device)
-            view = plugin.generic_plugin_view(device)
+            memory = service.generic_plugin_memory_result(device)
+            view = comparison_view(device)
             if (
                 memory is None
                 or view is None
-                or plugin.generic_plugin_memory_operation(device) is not item
+                or service.generic_plugin_memory_operation(device) is not item
             ):
                 raise ToolError("Device changed during memory comparison")
             return {
@@ -338,21 +348,21 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         new download); a parameter script is asked to stop. ``force`` is the panel's Force stop:
         it aborts a parameter script that has ignored its cancel for 10 s. Returns {canceled}:
         how many operations were canceled (or force-stopped)."""
-        plugin = _plugin()
+        service = _operations()
 
         def _cancel() -> dict[str, Any]:
-            queue = plugin.program_queue
+            queue = service.program_queue
             if not node_ids and not device_addresses:
                 items = queue.active
             else:
                 items = [
                     item
                     for nid in node_ids or ()
-                    for item in _active_of(plugin, nid, None)
+                    for item in _active_of(service, nid, None)
                 ] + [
                     item
                     for address in device_addresses or ()
-                    for item in _active_of(plugin, None, address)
+                    for item in _active_of(service, None, address)
                 ]
             count = 0
             for item in {id(i): i for i in items}.values():
@@ -380,10 +390,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         application (awaiting_overwrite_answer in connection_operations): ``overwrite`` true
         is its Yes (a full download overwrites the application), false its No. Returns
         {answered: true}."""
-        plugin = _plugin()
+        service = _operations()
 
         def _answer() -> dict[str, Any]:
-            for item in _active_of(plugin, node_id, device_address):
+            for item in _active_of(service, node_id, device_address):
                 question = item.full_download_question
                 if question is not None and not question.done():
                     question.set_result(overwrite)
@@ -405,10 +415,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         true is its Yes (the serial number found is stored for the device and the download
         starts again with it, asking for that device's certificate unless the project has it),
         false its No (the download is canceled). Returns {answered: true}."""
-        plugin = _plugin()
+        service = _operations()
 
         def _answer() -> dict[str, Any]:
-            for item in _active_of(plugin, node_id, device_address):
+            for item in _active_of(service, node_id, device_address):
                 question = item.serial_number_question
                 if question is not None and not question.done():
                     question.set_result(take_over)
@@ -421,11 +431,11 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
     def connection_clear_operations_history() -> dict[str, Any]:
         """Empty the History tab of the Operations panel, as its Clear History button does.
         Returns {cleared}: how many ended operations were removed."""
-        plugin = _plugin()
+        service = _operations()
 
         def _clear() -> dict[str, Any]:
-            count = len(plugin.program_queue.history)
-            plugin.program_queue.clear_history()
+            count = len(service.program_queue.history)
+            service.program_queue.clear_history()
             return {"cleared": count}
 
         return ctx.run_on_ui(_clear)

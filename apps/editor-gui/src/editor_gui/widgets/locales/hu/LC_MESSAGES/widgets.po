@@ -40,6 +40,9 @@ msgstr "Egyesítés"
 msgid "Keep each target's existing links and only add the copied ones."
 msgstr "A célok meglévő összekapcsolásai megmaradnak, csak a másoltak kerülnek hozzáadásra."
 
+msgid "This was copied in another project, or before this project was opened again. Copy it in this project to paste it."
+msgstr "Ezt egy másik projektben másolták, vagy mielőtt ezt a projektet újra megnyitották. A beillesztéshez másolja ebben a projektben."
+
 msgid "Copy Links"
 msgstr "Összekapcsolások másolása"
 
@@ -295,14 +298,17 @@ msgstr "Beillesztés"
 msgid "Enter at most {count} character."
 msgid_plural "Enter at most {count} characters."
 msgstr[0] "Legfeljebb {count} karaktert adjon meg."
+msgstr[1] "Legfeljebb {count} karaktert adjon meg."
 
 msgid "The text may take at most {count} byte."
 msgid_plural "The text may take at most {count} bytes."
 msgstr[0] "A szöveg legfeljebb {count} bájt lehet."
+msgstr[1] "A szöveg legfeljebb {count} bájt lehet."
 
 msgid "{count} difference"
 msgid_plural "{count} differences"
 msgstr[0] "{count} eltérés"
+msgstr[1] "{count} eltérés"
 
 msgid "Modules"
 msgstr "Modulok"
@@ -319,6 +325,7 @@ msgstr "Modul nélkül"
 msgid "{count} Module Selected"
 msgid_plural "{count} Modules Selected"
 msgstr[0] "{count} modul kijelölve"
+msgstr[1] "{count} modul kijelölve"
 
 msgid "Offset:"
 msgstr "Eltolás:"

@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import sqlite3
+from contextlib import closing
 from pathlib import Path
 from typing import Any
 
@@ -12,7 +14,7 @@ from editor_gui.plugins.mcp.server import build_server
 from editor_gui.plugins.project.plugin import ProjectPlugin
 from editor_gui.plugins.project.strings import S
 
-from .test_server import _FIXTURE, _build_ctx, _data
+from .test_server import _FIXTURE, _build_ctx, _build_project_plugin, _data
 
 pytestmark = pytest.mark.skipif(not _FIXTURE.exists(), reason="knxprod fixture missing")
 
@@ -25,7 +27,7 @@ async def _error(client: Client, tool: str, match: str, **args: Any) -> None:
 def _server(tmp_path: Path, *, with_plugin: bool = True) -> tuple[Any, Any]:
     ctx = _build_ctx(tmp_path)
     if with_plugin:
-        ctx.project_plugin = ProjectPlugin(ctx.api)
+        ctx.project_plugin = _build_project_plugin(ctx.api)
     return build_server(ctx), ctx.api.project
 
 
@@ -85,7 +87,7 @@ async def test_extended_copy_replace_and_shift(tmp_path: Path) -> None:
             node_id=node_id,
             template_node_id=template,
         )
-        assert replaced["errors"] == []
+        assert replaced == {"replaced": True, "mapped": 0, "errors": []}
         assert project.find_device_by_node_id(node_id) is None
         await _error(
             client,
@@ -108,6 +110,101 @@ async def test_extended_copy_replace_and_shift(tmp_path: Path) -> None:
         )
         assert clash["changed"] == 0
         assert clash["errors"]
+
+
+async def test_replace_says_why_nothing_was_changed(tmp_path: Path) -> None:
+    mcp, project = _server(tmp_path)
+    async with Client(mcp) as client:
+        await _data(client, "project_new", path=str(tmp_path / "p.xknx"))
+        node_id = await _device(client, "1.1.10")
+        template = await _device(client, "1.1.20")
+        device = project.find_device_by_node_id(node_id)
+        obj = next(c for c in device.get_visible_com_objects() if c.db_id is not None)
+        ga = project.create_group_address("1/1/1", "Light")
+        assert project.link_com_object_to_ga(obj.db_id, ga)
+        project.set_project_password("test")
+        project.set_secure_commissioning(device, True)
+        project.set_group_address_security(ga, "On")
+        before = project.history()
+        result = await _data(
+            client,
+            "project_replace_device",
+            node_id=node_id,
+            template_node_id=template,
+        )
+        assert (result["replaced"], result["mapped"]) == (False, 0)
+        (error,) = result["errors"]
+        assert error.startswith(f"#{obj.number} {obj.name}")
+        assert error.endswith(f", 1/1/1: {S.GA_SECURE_LINK_REFUSED}")
+        assert project.history() == before
+
+
+async def test_the_newest_device_can_be_replaced(tmp_path: Path) -> None:
+    mcp, project = _server(tmp_path)
+    async with Client(mcp) as client:
+        await _data(client, "project_new", path=str(tmp_path / "p.xknx"))
+        template = await _device(client, "1.1.20")
+        newest = await _device(client, "1.1.10")
+        result = await _data(
+            client,
+            "project_replace_device",
+            node_id=newest,
+            template_node_id=template,
+        )
+        assert result == {"replaced": True, "mapped": 0, "errors": []}
+        assert project.find_device_by_node_id(newest) is None
+        assert {d.individual_address for d in project.devices} == {"1.1.10", "1.1.20"}
+
+
+async def test_change_application_returns_what_was_removed(tmp_path: Path) -> None:
+    mcp, project = _server(tmp_path)
+    async with Client(mcp) as client:
+        await _data(client, "project_new", path=str(tmp_path / "p.xknx"))
+        node_id = await _device(client, "1.1.10")
+        # Another program of the device's hardware, with the same application.
+        current = project.get_device_info(node_id).hardware2program_ref_id
+        other = f"{current.split('_HP-')[0]}_HP-copy"
+        with sqlite3.connect(tmp_path / "catalog.xknxcatalog") as con:
+            con.execute(
+                "INSERT INTO hardware_programs"
+                " (id, hardware_id, application_id, knxprod_path, registration_status)"
+                " SELECT ?, hardware_id, application_id, '', 'Registered'"
+                " FROM hardware_programs WHERE id = ?",
+                (other, current),
+            )
+        project._catalog.refresh()
+        device = project.find_device_by_node_id(node_id)
+        obj = next(c for c in device.get_visible_com_objects() if c.db_id is not None)
+        ga = project.create_group_address("1/1/1", "Light")
+        assert project.link_com_object_to_ga(obj.db_id, ga)
+        steps = len(project.history())
+
+        lost = {
+            "parameters": 0,
+            "links": 1,
+            "group_objects": 0,
+            "channels": 0,
+            "plugin_config": False,
+        }
+        programs = await _data(
+            client, "project_list_application_programs", node_id=node_id
+        )
+        assert [p["hardware2program_ref_id"] for p in programs["items"]] == [other]
+        assert programs["would_remove"] == lost
+        assert len(project.get_assignments_for_ga(ga)) == 1
+
+        # Made at once: no question an MCP client could not answer.
+        changed = await _data(
+            client,
+            "project_change_application",
+            node_id=node_id,
+            hardware2program_ref_id=other,
+        )
+        assert changed["removed"] == lost
+        assert project.get_assignments_for_ga(ga) == []
+        assert len(project.history()) == steps + 1
+        await _data(client, "project_undo")
+        assert len(project.get_assignments_for_ga(ga)) == 1
 
 
 async def test_extended_copy_with_new_group_addresses(tmp_path: Path) -> None:
@@ -489,6 +586,24 @@ async def test_compare_projects(tmp_path: Path) -> None:
             client, "project_compare_projects", path=str(tmp_path / "p.xknx")
         )
         assert same == {"devices": [], "group_addresses": []}
+
+
+async def test_compare_projects_only_reads_a_file_of_an_older_editor(
+    tmp_path: Path,
+) -> None:
+    mcp, project = _server(tmp_path)
+    other = tmp_path / "old.xknx"
+    async with Client(mcp) as client:
+        await _data(client, "project_new", path=str(other))
+        await _device(client, "1.1.40")
+        assert project.save_as(tmp_path / "new.xknx") is not None
+        with closing(sqlite3.connect(other)) as db, db:
+            db.execute("ALTER TABLE group_addresses DROP COLUMN unfiltered")
+            db.execute("PRAGMA user_version = 5")
+        before = other.read_bytes()
+        same = await _data(client, "project_compare_projects", path=str(other))
+    assert same == {"devices": [], "group_addresses": []}
+    assert other.read_bytes() == before
 
 
 async def test_generic_plugin_parameters(
@@ -1146,7 +1261,7 @@ async def test_triton_setup_long_name_is_refused_not_crashing(tmp_path: Path) ->
     from editor_gui.plugin_blob_readers.triton_lcd import BLOB_NAME
 
     ctx = _build_ctx(tmp_path)
-    plugin = ProjectPlugin(ctx.api)
+    plugin = _build_project_plugin(ctx.api)
     ctx.project_plugin = plugin
     project = ctx.api.project
     refused: list[str] = []
@@ -1197,7 +1312,7 @@ async def test_triton_import_dropped_when_project_swapped(
     )
 
     ctx = _build_ctx(tmp_path)
-    plugin = ProjectPlugin(ctx.api)
+    plugin = _build_project_plugin(ctx.api)
     ctx.project_plugin = plugin
     project = ctx.api.project
     async with Client(build_server(ctx)) as client:
@@ -1224,7 +1339,7 @@ async def test_triton_first_edit_atomic_and_undoable(tmp_path: Path) -> None:
     from xknxeditor.vendor.triton import from_json_bytes
 
     ctx = _build_ctx(tmp_path)
-    plugin = ProjectPlugin(ctx.api)
+    plugin = _build_project_plugin(ctx.api)
     ctx.project_plugin = plugin
     project = ctx.api.project
     async with Client(build_server(ctx)) as client:

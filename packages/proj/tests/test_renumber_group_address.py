@@ -142,7 +142,9 @@ def test_every_group_address_with_a_value_is_found(tmp_path: Path) -> None:
     svc, pid = _mk(tmp_path)
     first = svc.create_group_address(pid, 0, 0x0B01, "A")
     other = svc.create_group_address(pid, 0, 0x0B02, "B")
-    second = svc.create_group_address(pid, 0, 0x0B01, "C")
+    second = svc.create_group_address(pid, 0, 0x0B04, "C")
+    # Creating a duplicate is refused, but a project may already have one.
+    svc.set_fields(pid, [["group_address", second, {"address": 0x0B01}]])
 
     assert svc.group_address_ids(pid, 0x0B01) == [first, second]
     assert svc.group_address_ids(pid, 0x0B03) == []

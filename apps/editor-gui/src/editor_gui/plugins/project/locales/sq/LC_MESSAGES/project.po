@@ -250,6 +250,12 @@ msgstr "Kopjim i zgjeruar"
 msgid "Replace Device"
 msgstr "Zëvendëso pajisjen"
 
+msgid "A device cannot replace itself. Select another device."
+msgstr "Një pajisje nuk mund të zëvendësojë vetveten. Zgjidhni një pajisje tjetër."
+
+msgid "Nothing was changed: {reason}"
+msgstr "Asgjë nuk u ndryshua: {reason}"
+
 msgid "Swap a device for another model (a template device already in the project), keeping its group-address links. Group objects are matched by number and size; unmatched ones are reported. Parameters are not carried over."
 msgstr "Ndërroni një pajisje me një model tjetër (një pajisje shabllon që është tashmë në projekt), duke ruajtur lidhjet e saj me adresat e grupeve. Objektet e grupit përputhen sipas numrit dhe madhësisë; ato pa përputhje raportohen. Parametrat nuk barten."
 
@@ -288,6 +294,18 @@ msgstr "Projekt KNX (*.knxproj *.xknx *.zip)"
 
 msgid "Compared with {name}:"
 msgstr "Krahasuar me {name}:"
+
+msgid "Unfiltered"
+msgstr "I pafiltruar"
+
+msgid "Comment formatted differently"
+msgstr "Komenti është formatuar ndryshe"
+
+msgid "Security key differs"
+msgstr "Çelësi i sigurisë ndryshon"
+
+msgid "Stored settings differ (not shown as a parameter or group object)"
+msgstr "Cilësimet e ruajtura ndryshojnë (nuk shfaqen si parametër ose objekt grupi)"
 
 msgid "No differences in devices or group addresses."
 msgstr "Nuk ka ndryshime te pajisjet ose adresat e grupeve."
@@ -859,6 +877,12 @@ msgstr "Gjendja"
 msgid "no fault reported"
 msgstr "nuk raportohet asnjë defekt"
 
+msgid "differs from the project: {value}"
+msgstr "ndryshon nga projekti: {value}"
+
+msgid "now in the project instead of {value}"
+msgstr "tani në projekt në vend të {value}"
+
 msgid "differs from project V{version} — program to apply"
 msgstr "ndryshon nga projekti V{version} — programojeni për ta zbatuar"
 
@@ -885,6 +909,21 @@ msgstr "Adresa IP e caktuar"
 
 msgid "An invalid IP address was specified."
 msgstr "U dha një adresë IP e pavlefshme."
+
+msgid "{address} is a multicast address, not a device address"
+msgstr "{address} është adresë multicast, jo adresë pajisjeje"
+
+msgid "{address} is a loopback address, not a device address"
+msgstr "{address} është adresë loopback, jo adresë pajisjeje"
+
+msgid "{address} is a broadcast address, not a device address"
+msgstr "{address} është adresë broadcast, jo adresë pajisjeje"
+
+msgid "{address} is not a device address"
+msgstr "{address} nuk është adresë pajisjeje"
+
+msgid "{mask} is not a valid subnet mask"
+msgstr "{mask} nuk është maskë e vlefshme e nënrrjetit"
 
 msgid "Change assigned IP address of '{0}' to '{1}'."
 msgstr "Ndrysho adresën IP të caktuar të '{0}' në '{1}'."
@@ -933,6 +972,15 @@ msgstr "Po ndryshohet programi aplikativ…"
 
 msgid "Changing the application program failed"
 msgstr "Ndryshimi i programit aplikativ dështoi"
+
+msgid "Change '{name}' to {program}? The device starts with the defaults of that application program and loses what is listed below. This can be undone."
+msgstr "Të ndryshohet '{name}' në {program}? Pajisja fillon me vlerat e parazgjedhura të atij programi aplikativ dhe humbet ato që renditen më poshtë. Ky veprim mund të zhbëhet."
+
+msgid "Settings of Group Objects ({count})"
+msgstr "Cilësimet e objekteve të grupit ({count})"
+
+msgid "Names of Channels ({count})"
+msgstr "Emrat e kanaleve ({count})"
 
 msgid "Updating the application program failed"
 msgstr "Përditësimi i programit aplikativ dështoi"
@@ -1664,8 +1712,38 @@ msgstr "Të përcjella"
 
 msgid ""
 "XKNX Editor only reads this gateway so far. Use ETS to change its DALI "
-"configuration. The values shown are not verified yet, compare them with ETS."
-msgstr "Për momentin, XKNX Editor vetëm e lexon këtë portë. Përdorni ETS për të ndryshuar konfigurimin e saj DALI. Vlerat e shfaqura nuk janë verifikuar ende, krahasojini me ETS."
+"configuration."
+msgstr "Për momentin, XKNX Editor vetëm e lexon këtë portë. Përdorni ETS për të ndryshuar konfigurimin e saj DALI."
+
+msgid "Read Time Control"
+msgstr "Lexo kontrollin kohor"
+
+msgid "reading the time control"
+msgstr "po lexohet kontrolli kohor"
+
+msgid "Template {number}"
+msgstr "Shablloni {number}"
+
+msgid "Same as in the project"
+msgstr "Njësoj si në projekt"
+
+msgid "Differs from the project"
+msgstr "Ndryshon nga projekti"
+
+msgid "The project has no saved time control of this channel to compare with."
+msgstr "Projekti nuk ka kontroll kohor të ruajtur të këtij kanali për krahasim."
+
+msgid "In the project: {settings}"
+msgstr "Në projekt: {settings}"
+
+msgid "In both"
+msgstr "Në të dyja"
+
+msgid "Only in the gateway"
+msgstr "Vetëm në portë"
+
+msgid "Only in the project"
+msgstr "Vetëm në projekt"
 
 msgid "Connect to a KNX interface to commission the DALI bus."
 msgstr "Lidhuni me një ndërfaqe KNX për të vënë në punë busin DALI."
@@ -1891,6 +1969,12 @@ msgstr "Vendos përshkrimin"
 
 msgid "Set sending group address"
 msgstr "Cakto adresën dërguese të grupit"
+
+msgid "Set sending group address of {target} to {address}"
+msgstr "Cakto adresën dërguese të grupit: {target} → {address}"
+
+msgid "The device's plug-in configuration decides on which address this object sends. Change it there, in Plugin Config."
+msgstr "Konfigurimi i plugin-it të pajisjes përcakton se në cilën adresë dërgon ky objekt. Ndryshojeni atje, te Konfigurimi i plugin-it."
 
 msgid "Add installation"
 msgstr "Shto instalim"
@@ -2678,6 +2762,12 @@ msgstr "Vendosni një grup kryesor, p.sh. 1."
 msgid "The group has too few free group addresses for the copies."
 msgstr "Grupi ka shumë pak adresa grupi të lira për kopjet."
 
+msgid "This was copied in another project, or before this project was opened again. Copy it in this project to paste it."
+msgstr "Kjo u kopjua në një projekt tjetër ose para se ky projekt të hapej përsëri. Kopjojeni në këtë projekt për ta ngjitur."
+
+msgid "The configuration was copied in another project, or before this project was opened again: only its parameters can be pasted."
+msgstr "Konfigurimi u kopjua në një projekt tjetër ose para se ky projekt të hapej përsëri: mund të ngjiten vetëm parametrat e tij."
+
 msgid "The maximum number of group ranges has been reached."
 msgstr "U arrit numri maksimal i diapazoneve të grupeve."
 
@@ -2800,6 +2890,9 @@ msgstr "Një diapazon grupesh nuk mund të futet në vetvete ose në një diapaz
 
 msgid "A group address of the range is already in use there."
 msgstr "Një adresë grupi e diapazonit përdoret tashmë atje."
+
+msgid "Group address {address} would become {reserved}, which is not valid. Give it another number first."
+msgstr "Adresa e grupit {address} do të bëhej {reserved}, e cila nuk është e vlefshme. Jepini më parë një numër tjetër."
 
 msgid "Add Areas…"
 msgstr "Shto zona…"
@@ -5470,3 +5563,30 @@ msgstr "Ndryshimi nuk u ruajt: nuk mund të shkruhej në skedarin e projektit {p
 
 msgid "The project file {path} is write-protected, so changes cannot be saved. To edit the project, save it somewhere else with {save_as}."
 msgstr "Skedari i projektit {path} është i mbrojtur nga shkrimi, prandaj ndryshimet nuk mund të ruhen. Për ta redaktuar projektin, ruajeni diku tjetër me {save_as}."
+
+msgid "The reset was sent, but the device did not confirm it. Some devices restart without confirming a reset, so check the device."
+msgstr "Rivendosja u dërgua, por pajisja nuk e konfirmoi. Disa pajisje rinisen pa e konfirmuar rivendosjen, prandaj kontrolloni pajisjen."
+
+msgid "The device refused the reset (error code {code})."
+msgstr "Pajisja e refuzoi rivendosjen (kodi i gabimit {code})."
+
+msgid "The device refused the reset: access denied."
+msgstr "Pajisja e refuzoi rivendosjen: qasja u refuzua."
+
+msgid "The device refused the reset: it does not support this reset type."
+msgstr "Pajisja e refuzoi rivendosjen: nuk e mbështet këtë lloj rivendosjeje."
+
+msgid "Not confirmed"
+msgstr "E pakonfirmuar"
+
+msgid "The other version of the project is kept as {path}."
+msgstr "Versioni tjetër i projektit është ruajtur si {path}."
+
+msgid "{home} cannot be reached. The editor's local copy was opened instead."
+msgstr "{home} nuk mund të arrihet. Në vend të tij u hap kopja lokale e redaktuesit."
+
+msgid "The project could not be written to {home}: {error}\nYour changes are kept in the editor's local copy. To try again, open the project and close it."
+msgstr "Projekti nuk mund të shkruhej në {home}: {error}\nNdryshimet tuaja janë ruajtur në kopjen lokale të redaktuesit. Për të provuar përsëri, hapeni projektin dhe mbylleni."
+
+msgid "{home} was changed elsewhere while the project was open, so it was not overwritten. Your changes are kept in the editor's local copy. Open the project again to choose between the two versions."
+msgstr "{home} u ndryshua diku tjetër ndërsa projekti ishte i hapur, prandaj nuk u mbishkrua. Ndryshimet tuaja janë ruajtur në kopjen lokale të redaktuesit. Hapeni përsëri projektin për të zgjedhur mes dy versioneve."

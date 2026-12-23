@@ -249,15 +249,15 @@ def test_a_serial_number_taken_over_is_that_of_another_device(
     attempt, which then finds the serial number it expects."""
     from types import SimpleNamespace
 
-    from editor_gui.plugins.project.plugin import ProjectPlugin
+    from editor_gui.plugins.project.operations_service import OperationsService
 
     service, device = loaded
     node = device.node_id
-    plugin: Any = ProjectPlugin.__new__(ProjectPlugin)
+    plugin: Any = OperationsService.__new__(OperationsService)
     plugin._api = SimpleNamespace(project=service)
     # Also while the download of the device holds it.
     service.set_programming_guard(lambda _: "busy")
-    plugin._set_serial_number(device, _OTHER, taken_over=True)
+    plugin.set_serial_number(device, _OTHER, taken_over=True)
     service.set_programming_guard(lambda _: None)
     everything = {"individual_address", *_NOT_THE_ADDRESS}
     assert set(service.pending_downloads()[node]) == everything
@@ -267,6 +267,7 @@ def test_a_serial_number_taken_over_is_that_of_another_device(
     assert set(service.pending_downloads()[node]) == set(_NOT_THE_ADDRESS)
 
 
+@pytest.mark.parametrize("confirmed", [True, False])
 @pytest.mark.parametrize(
     ("code", "lost"),
     [
@@ -280,7 +281,7 @@ def test_a_serial_number_taken_over_is_that_of_another_device(
     ],
 )
 def test_a_master_reset_takes_its_part_of_the_device(
-    loaded: tuple[ProjectService, Any], code: int, lost: set[str]
+    loaded: tuple[ProjectService, Any], code: int, lost: set[str], confirmed: bool
 ) -> None:
     service, device = loaded
     service.set_project_password("test")
@@ -290,7 +291,7 @@ def test_a_master_reset_takes_its_part_of_the_device(
     before = service.cursor
     # The reset runs in the queue, which holds the device.
     service.set_programming_guard(lambda _: "busy")
-    service.record_master_reset(device, code)
+    service.record_master_reset(device, code, confirmed=confirmed)
     service.set_programming_guard(lambda _: None)
 
     def pending() -> set[str]:
@@ -298,12 +299,61 @@ def test_a_master_reset_takes_its_part_of_the_device(
 
     assert pending() == lost
     keys = service.device_keys(device)
-    # Only the factory reset with the address gives the device its FDSK back.
-    assert keys is not None and (keys.loaded_tool_key is None) == (code == 2)
+    # Only the factory reset with the address gives the device its FDSK back. Without a
+    # confirmation it may hold its Tool Key still, which the project could not get back.
+    assert keys is not None
+    assert (keys.loaded_tool_key is None) == (code == 2 and confirmed)
     if lost:
         assert service.undo()
         assert service.cursor == before
         assert pending() == lost
+
+
+@pytest.mark.parametrize("confirmed", [True, False])
+def test_an_unload_by_a_factory_reset_keeps_the_keys_until_it_is_confirmed(
+    loaded: tuple[ProjectService, Any], confirmed: bool
+) -> None:
+    from types import SimpleNamespace
+
+    from editor_gui.plugins.project.operations_service import OperationsService
+    from xknxeditor.download.download import DownloadResult
+    from xknxeditor.proj.core.fdsk import Fdsk
+
+    service, device = loaded
+    node = device.node_id
+    certificate = Fdsk(_SERIAL, bytes(range(16)))
+    service.set_project_password("test")
+    service.add_device_certificate(certificate.label)
+    service.set_secure_commissioning(device, True)
+    service.set_tool_key_loaded(device)
+    service.record_download(node, "full", _SERIAL)
+    before = service.device_keys(device)
+    assert before is not None and before.loaded_tool_key and before.fdsk
+
+    operations: Any = OperationsService.__new__(OperationsService)
+    operations._api = SimpleNamespace(project=service)
+    operations._record_commissioning(
+        node,
+        "unload_all",
+        target=SimpleNamespace(matches=lambda project: True),
+        result=DownloadResult(
+            secured=True, factory_reset=confirmed, reset_unconfirmed=not confirmed
+        ),
+    )
+
+    # Either way everything has to be loaded again.
+    assert set(service.pending_downloads()[node]) == {
+        "individual_address",
+        *_NOT_THE_ADDRESS,
+    }
+    keys = service.device_keys(device)
+    assert keys is not None
+    if confirmed:
+        assert keys.loaded_tool_key is None
+    else:
+        # The device is reached with its Tool Key, or with the FDSK of its certificate, which
+        # the project finds by the serial number.
+        assert keys == before
 
 
 def test_a_changed_ip_secure_password_has_to_be_loaded(

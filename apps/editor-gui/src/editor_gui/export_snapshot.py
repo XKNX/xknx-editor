@@ -14,6 +14,10 @@ if TYPE_CHECKING:
     from editor_gui.plugins.project.service import ProjectService
 
 
+class OtherProjectOpen(Exception):
+    """The project an export was asked for is not open any more."""
+
+
 @dataclass
 class ExportSnapshot:
     source: Path
@@ -28,12 +32,16 @@ class ExportSnapshot:
 
 
 def capture_export(
-    project: ProjectService, lock: AbstractContextManager[object]
+    project: ProjectService, lock: AbstractContextManager[object], session: int
 ) -> ExportSnapshot:
-    """Read evaluated inputs and copy their database under the shared project lock."""
+    """Read evaluated inputs and copy their database under the shared project lock. ``session``
+    is the project session (``ProjectService.download_generation``) the export was asked for in:
+    raises :class:`OtherProjectOpen` when it is over."""
     directory = tempfile.TemporaryDirectory(prefix="xknx_export_")
     try:
         with lock:
+            if project.download_generation != session:
+                raise OtherProjectOpen
             source = project.working_path
             if source is None:
                 raise ValueError("No project open")

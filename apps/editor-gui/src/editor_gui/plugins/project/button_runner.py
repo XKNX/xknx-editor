@@ -45,6 +45,8 @@ class _Run:
     abort: AbortToken
     started: float
     old_active: set[str]
+    # The project the device is one of (ProjectService.download_generation).
+    session: int
     log: list[tuple[str, str]] = field(default_factory=list[tuple[str, str]])
     ended: Future[ButtonOutcome] | None = None
 
@@ -99,7 +101,15 @@ class ButtonRunner:
             lambda: run_offline_button(ui, button, abort=abort, on_log=script_log)
         )
         self._run = _Run(
-            device, button, future, abort, time.monotonic(), old_active, log, ended
+            device,
+            button,
+            future,
+            abort,
+            time.monotonic(),
+            old_active,
+            self._project.download_generation,
+            log,
+            ended,
         )
         try:
             future.result(timeout=self.WAIT)
@@ -116,6 +126,11 @@ class ButtonRunner:
             return
         self._run = None
         run.device.end_script()
+        if run.session != self._project.download_generation:
+            # Another project was opened meanwhile: the device's id is another device there.
+            self._log.warning("button script dropped", button=run.button.id)
+            run.end({}, S.DEVICE_CHANGED)
+            return
         try:
             changes = run.future.result()
         except ScriptAborted:

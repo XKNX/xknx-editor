@@ -40,6 +40,9 @@ msgstr "Yhdistä"
 msgid "Keep each target's existing links and only add the copied ones."
 msgstr "Säilytä kunkin kohteen olemassa olevat linkit ja lisää vain kopioidut."
 
+msgid "This was copied in another project, or before this project was opened again. Copy it in this project to paste it."
+msgstr "Tämä kopioitiin toisessa projektissa tai ennen kuin tämä projekti avattiin uudelleen. Kopioi se tässä projektissa, jos haluat liittää sen."
+
 msgid "Copy Links"
 msgstr "Kopioi linkit"
 

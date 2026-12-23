@@ -43,6 +43,18 @@ msgstr "Toto umístění je na síťové jednotce:\n{home}\n\nSoubory projektů 
 msgid "Use a Local Copy"
 msgstr "Použít místní kopii"
 
+msgid "Two Versions of the Project"
+msgstr "Dvě verze projektu"
+
+msgid "{name} on the network drive and the editor's local copy of it are different, and each may have changes the other one lacks.\n\nNetwork file, last changed: {network}\nLocal copy, last changed: {local}\n\nChoose the version to go on with. The other one is kept as a separate file."
+msgstr "Soubor {name} na síťové jednotce a jeho místní kopie v editoru se liší a každá verze může obsahovat změny, které druhé chybí.\n\nSíťový soubor, poslední změna: {network}\nMístní kopie, poslední změna: {local}\n\nZvolte verzi, se kterou chcete pokračovat. Druhá zůstane zachována jako samostatný soubor."
+
+msgid "Use Local Copy"
+msgstr "Použít místní kopii"
+
+msgid "Use Network File"
+msgstr "Použít síťový soubor"
+
 msgid "Working on a local copy; written back to {home} when you close the project."
 msgstr "Pracuje se s místní kopií; při zavření projektu se zapíše zpět do {home}."
 
@@ -1621,6 +1633,21 @@ msgstr[0] "Exportována {count} skupinová adresa"
 msgstr[1] "Exportovány {count} skupinové adresy"
 msgstr[2] "Exportováno {count} skupinových adres"
 
+msgid "Some characters became question marks, as the CSV file (Windows-1252) cannot hold them. Affected: {items}. Export as XML to keep them."
+msgstr "Některé znaky byly nahrazeny otazníky, protože je soubor CSV (Windows-1252) nedokáže uložit. Týká se: {items}. Při exportu do XML zůstanou zachovány."
+
+msgid "{count} group address"
+msgid_plural "{count} group addresses"
+msgstr[0] "{count} skupinová adresa"
+msgstr[1] "{count} skupinové adresy"
+msgstr[2] "{count} skupinových adres"
+
+msgid "{count} group"
+msgid_plural "{count} groups"
+msgstr[0] "{count} skupina"
+msgstr[1] "{count} skupiny"
+msgstr[2] "{count} skupin"
+
 msgid "The original file had {count} installation. It was combined into one."
 msgid_plural "The original file had {count} installations. They were combined into one."
 msgstr[0] "Původní soubor obsahoval {count} instalaci. Byla sloučena do jedné."
@@ -1794,3 +1821,11 @@ msgstr "Projekt se ukládá automaticky při každé změně"
 
 msgid "The project could not be saved as {path}: {error}. It is still open where it was."
 msgstr "Projekt nelze uložit jako {path}: {error}. Zůstává otevřený na původním místě."
+
+msgid "Not saved as {path}: the project was closed, or another one was opened meanwhile."
+msgstr "Neuloženo jako {path}: projekt byl mezitím zavřen nebo byl otevřen jiný."
+
+
+
+msgid "Not exported to {path}: the project was closed, or another one was opened meanwhile."
+msgstr "Neexportováno do {path}: projekt byl mezitím zavřen nebo byl otevřen jiný."

@@ -43,6 +43,18 @@ msgstr "Це розташування знаходиться на мережев
 msgid "Use a Local Copy"
 msgstr "Використати локальну копію"
 
+msgid "Two Versions of the Project"
+msgstr "Дві версії проєкту"
+
+msgid "{name} on the network drive and the editor's local copy of it are different, and each may have changes the other one lacks.\n\nNetwork file, last changed: {network}\nLocal copy, last changed: {local}\n\nChoose the version to go on with. The other one is kept as a separate file."
+msgstr "Файл {name} на мережевому диску та його локальна копія в редакторі відрізняються, і кожна версія може містити зміни, яких немає в іншій.\n\nМережевий файл, остання зміна: {network}\nЛокальна копія, остання зміна: {local}\n\nВиберіть версію, з якою хочете продовжити. Інша збережеться як окремий файл."
+
+msgid "Use Local Copy"
+msgstr "Використати локальну копію"
+
+msgid "Use Network File"
+msgstr "Використати мережевий файл"
+
 msgid "Working on a local copy; written back to {home} when you close the project."
 msgstr "Робота з локальною копією; її буде записано назад у {home}, коли ви закриєте проєкт."
 
@@ -1621,6 +1633,21 @@ msgstr[0] "Експортовано {count} групову адресу"
 msgstr[1] "Експортовано {count} групові адреси"
 msgstr[2] "Експортовано {count} групових адрес"
 
+msgid "Some characters became question marks, as the CSV file (Windows-1252) cannot hold them. Affected: {items}. Export as XML to keep them."
+msgstr "Деякі символи замінено знаками питання, оскільки файл CSV (Windows-1252) не може їх містити. Стосується: {items}. Під час експорту в XML вони зберігаються."
+
+msgid "{count} group address"
+msgid_plural "{count} group addresses"
+msgstr[0] "{count} групова адреса"
+msgstr[1] "{count} групові адреси"
+msgstr[2] "{count} групових адрес"
+
+msgid "{count} group"
+msgid_plural "{count} groups"
+msgstr[0] "{count} група"
+msgstr[1] "{count} групи"
+msgstr[2] "{count} груп"
+
 msgid "The original file had {count} installation. It was combined into one."
 msgid_plural "The original file had {count} installations. They were combined into one."
 msgstr[0] "Початковий файл містив {count} інсталяцію. Її об'єднано в одну."
@@ -1794,3 +1821,11 @@ msgstr "Проєкт зберігається автоматично після 
 
 msgid "The project could not be saved as {path}: {error}. It is still open where it was."
 msgstr "Не вдалося зберегти проєкт як {path}: {error}. Він і далі відкритий на попередньому місці."
+
+msgid "Not saved as {path}: the project was closed, or another one was opened meanwhile."
+msgstr "Не збережено як {path}: тим часом проєкт було закрито або відкрито інший."
+
+
+
+msgid "Not exported to {path}: the project was closed, or another one was opened meanwhile."
+msgstr "Не експортовано до {path}: тим часом проєкт було закрито або відкрито інший."

@@ -43,6 +43,18 @@ msgstr "Αυτή η τοποθεσία βρίσκεται σε μονάδα δι
 msgid "Use a Local Copy"
 msgstr "Χρήση Τοπικού Αντιγράφου"
 
+msgid "Two Versions of the Project"
+msgstr "Δύο Εκδόσεις του Έργου"
+
+msgid "{name} on the network drive and the editor's local copy of it are different, and each may have changes the other one lacks.\n\nNetwork file, last changed: {network}\nLocal copy, last changed: {local}\n\nChoose the version to go on with. The other one is kept as a separate file."
+msgstr "Το {name} στη μονάδα δικτύου και το τοπικό αντίγραφό του στον επεξεργαστή διαφέρουν και το καθένα μπορεί να έχει αλλαγές που λείπουν από το άλλο.\n\nΑρχείο δικτύου, τελευταία αλλαγή: {network}\nΤοπικό αντίγραφο, τελευταία αλλαγή: {local}\n\nΕπιλέξτε την έκδοση με την οποία θα συνεχίσετε. Η άλλη διατηρείται ως ξεχωριστό αρχείο."
+
+msgid "Use Local Copy"
+msgstr "Χρήση Τοπικού Αντιγράφου"
+
+msgid "Use Network File"
+msgstr "Χρήση Αρχείου Δικτύου"
+
 msgid "Working on a local copy; written back to {home} when you close the project."
 msgstr "Εργασία σε τοπικό αντίγραφο· θα αποθηκευτεί πίσω στο {home} όταν κλείσετε το έργο."
 
@@ -1618,6 +1630,19 @@ msgid_plural "Exported {count} group addresses"
 msgstr[0] "Εξήχθη {count} διεύθυνση ομάδας"
 msgstr[1] "Εξήχθησαν {count} διευθύνσεις ομάδας"
 
+msgid "Some characters became question marks, as the CSV file (Windows-1252) cannot hold them. Affected: {items}. Export as XML to keep them."
+msgstr "Ορισμένοι χαρακτήρες έγιναν ερωτηματικά, επειδή το αρχείο CSV (Windows-1252) δεν μπορεί να τους αποθηκεύσει. Επηρεάζονται: {items}. Με εξαγωγή ως XML διατηρούνται."
+
+msgid "{count} group address"
+msgid_plural "{count} group addresses"
+msgstr[0] "{count} διεύθυνση ομάδας"
+msgstr[1] "{count} διευθύνσεις ομάδας"
+
+msgid "{count} group"
+msgid_plural "{count} groups"
+msgstr[0] "{count} ομάδα"
+msgstr[1] "{count} ομάδες"
+
 msgid "The original file had {count} installation. It was combined into one."
 msgid_plural "The original file had {count} installations. They were combined into one."
 msgstr[0] "Το αρχικό αρχείο είχε {count} εγκατάσταση. Συνδυάστηκε σε μία."
@@ -1778,3 +1803,11 @@ msgstr "Το έργο αποθηκεύεται αυτόματα σε κάθε α
 
 msgid "The project could not be saved as {path}: {error}. It is still open where it was."
 msgstr "Δεν ήταν δυνατή η αποθήκευση του έργου ως {path}: {error}. Παραμένει ανοιχτό στην προηγούμενη θέση του."
+
+msgid "Not saved as {path}: the project was closed, or another one was opened meanwhile."
+msgstr "Δεν αποθηκεύτηκε ως {path}: το έργο έκλεισε ή άνοιξε άλλο στο μεταξύ."
+
+
+
+msgid "Not exported to {path}: the project was closed, or another one was opened meanwhile."
+msgstr "Δεν έγινε εξαγωγή σε {path}: το έργο έκλεισε ή άνοιξε άλλο στο μεταξύ."

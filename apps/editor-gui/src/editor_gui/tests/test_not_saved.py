@@ -49,12 +49,12 @@ def test_a_change_that_is_not_saved_is_told_once_while_it_shows() -> None:
     "error", [OSError("no space"), sqlite3.OperationalError("disk is full")]
 )
 def test_a_failed_save_as_is_told(error: Exception) -> None:
-    project = MagicMock()
+    project = MagicMock(download_generation=1)
     project.save_as.side_effect = error
     app = _app(
         _project_service=project, _catalog_service=MagicMock(), _add_recent=MagicMock()
     )
-    KnxGuiApp._do_save_as(app, "/somewhere/house.xknx")
+    KnxGuiApp._do_save_as(app, "/somewhere/house.xknx", 1)
 
     (toast,) = app._toasts.items
     assert "/somewhere/house.xknx" in toast.text and str(error) in toast.text
@@ -62,7 +62,7 @@ def test_a_failed_save_as_is_told(error: Exception) -> None:
 
 
 def test_a_save_as_that_worked_is_told() -> None:
-    project = MagicMock(is_untitled=False)
+    project = MagicMock(is_untitled=False, download_generation=1)
     project.save_as.return_value = Path("/somewhere/house.xknx")
     app = _app(
         _project_service=project,
@@ -70,7 +70,7 @@ def test_a_save_as_that_worked_is_told() -> None:
         _add_recent=MagicMock(),
         _flash_toast=MagicMock(),
     )
-    KnxGuiApp._do_save_as(app, "/somewhere/house")
+    KnxGuiApp._do_save_as(app, "/somewhere/house", 1)
 
     app._add_recent.assert_called_once_with(str(Path("/somewhere/house.xknx")))
     app._flash_toast.assert_called_once()
@@ -79,7 +79,11 @@ def test_a_save_as_that_worked_is_told() -> None:
 def test_a_write_protected_project_is_told_once(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    app = _app(_mirror_notice=None, _read_only_notice="Write-protected.")
+    app = _app(
+        _mirror_notice=None,
+        _read_only_notice="Write-protected.",
+        _project_service=MagicMock(take_notices=list),
+    )
     app._toast_seen_ts = 0.0
     monkeypatch.setattr(app._toasts, "render", lambda: None)
     for _ in range(2):

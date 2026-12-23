@@ -164,7 +164,7 @@ def _plugin() -> Any:
             interface_address=None,
             link_info=None,
         ),
-        project=SimpleNamespace(revision=0, loading=False, is_open=False),
+        project=SimpleNamespace(generation=0, revision=0, loading=False, is_open=False),
     )
     plugin._state = ConnectionState.DISCONNECTED
     plugin.test_sent = sent

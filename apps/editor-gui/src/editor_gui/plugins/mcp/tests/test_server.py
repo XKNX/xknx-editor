@@ -74,6 +74,18 @@ class _StubConnectionPlugin:
     usb_devices: tuple[Any, ...] = ()
 
 
+if TYPE_CHECKING:
+    from editor_gui.plugins.project.plugin import ProjectPlugin
+
+
+def _build_project_plugin(api: PluginAPI) -> ProjectPlugin:
+    from editor_gui.plugins.project.operations_service import OperationsService
+    from editor_gui.plugins.project.plugin import ProjectPlugin
+
+    api.operations = OperationsService(api)
+    return ProjectPlugin(api)
+
+
 def _build_ctx(tmp_path: Path) -> McpContext:
     log = LogService()
     catalog = CatalogService(tmp_path / "catalog.xknxcatalog")
@@ -2117,6 +2129,9 @@ async def test_programming_tools_record_the_download(
 ) -> None:
     from concurrent.futures import Future
 
+    from xknxeditor.download.download import DownloadResult
+    from xknxeditor.download.master_reset import MasterResetResult
+
     ctx = _build_ctx(tmp_path)
     connection = ctx.api.connection
     recorded: list[tuple[Any, ...]] = []
@@ -2132,7 +2147,11 @@ async def test_programming_tools_record_the_download(
         "assign_individual_address_for_device",
         lambda device: done(b"\x00\xfa\x01\x02\x03\x05"),
     )
-    monkeypatch.setattr(connection, "master_reset_device", lambda device, code: done())
+    monkeypatch.setattr(
+        connection,
+        "master_reset_device",
+        lambda device, code: done(MasterResetResult(confirmed=False)),
+    )
     monkeypatch.setattr(
         ctx.api.project,
         "record_download",
@@ -2141,7 +2160,9 @@ async def test_programming_tools_record_the_download(
     monkeypatch.setattr(
         ctx.api.project,
         "record_master_reset",
-        lambda device, code: recorded.append((device.node_id, "reset", code)),
+        lambda device, code, *, confirmed: recorded.append(
+            (device.node_id, "reset", code, confirmed)
+        ),
     )
     async with Client(build_server(ctx)) as client:
         await _data(client, "project_new", path=str(tmp_path / "p.xknx"))
@@ -2199,6 +2220,18 @@ async def test_programming_tools_record_the_download(
                 )
         assert attempts == 2
 
+        # An unload by a reset the device did not confirm.
+        monkeypatch.setattr(
+            connection,
+            "program_device",
+            lambda *args, **kwargs: done(DownloadResult(reset_unconfirmed=True)),
+        )
+        unloaded = await _data(
+            client, "connection_program_device", node_id=node_id, scope="UNLOAD_ALL"
+        )
+        assert unloaded["status"] == "not_confirmed"
+        assert recorded.pop() == (node_id, "unload_all", None, None)
+
         # The headless server has no queue. Never apply the first project's results
         # to a second project opened before the bus operation finishes.
         def switch_project(*_args: Any, **_kwargs: Any) -> Future[Any]:
@@ -2212,7 +2245,7 @@ async def test_programming_tools_record_the_download(
         (node_id, "full", b"\x00\xfa\x01\x02\x03\x04", None),
         # Another device than the project's when the serial number is another one.
         (node_id, "ia", b"\x00\xfa\x01\x02\x03\x05"),
-        (node_id, "reset", 6),
+        (node_id, "reset", 6, False),
     ]
 
 
@@ -2227,6 +2260,7 @@ async def test_programming_runs_in_the_operations_queue(
         OperationState,
         QueueItem,
     )
+    from xknxeditor.download.download import DownloadResult
     from xknxeditor.download.preflight import PreflightReport
     from xknxeditor.download.scope import DownloadScope
 
@@ -2268,6 +2302,7 @@ async def test_programming_runs_in_the_operations_queue(
         if outcome["state"] is not None:
             item.state = outcome["state"]
             item.message = outcome["message"]
+            item.result = outcome.get("result")
             if item.test:
                 item.result = PreflightReport(segments=(), properties=())
             assert item.ended is not None
@@ -2297,6 +2332,17 @@ async def test_programming_runs_in_the_operations_queue(
             "node_id": node_id,
             "scope": "PARAMETERS",
         }
+        outcome.update(result=DownloadResult(reset_unconfirmed=True))
+        unloaded = await _data(
+            client, "connection_program_device", node_id=node_id, scope="UNLOAD_ALL"
+        )
+        assert unloaded == {
+            "status": "not_confirmed",
+            "node_id": node_id,
+            "scope": "UNLOAD_ALL",
+        }
+        assert queued.pop().scope is DownloadScope.UNLOAD_ALL
+        outcome.update(result=None)
         assigned = await _data(
             client, "connection_assign_individual_address", node_id=node_id
         )

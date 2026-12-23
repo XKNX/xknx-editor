@@ -90,6 +90,17 @@ async def test_failed_fallback_discovers_gateway_on_retry(
     plugin._log.error.assert_not_called()
 
 
+async def test_fallback_after_routing_tries_the_address(plugin: Any) -> None:
+    """Routing opens without any router there, so the repeated search would be skipped."""
+    plugin._connection_type = ConnectionType.ROUTING
+    plugin._controller_ip = "10.0.0.5"
+    await plugin._scan_async(auto_connect=True)
+    plugin.connect.assert_called_once_with(startup=True)
+    assert plugin._connection_type is ConnectionType.TUNNELING
+    for pending in plugin.pending:
+        pending.close()
+
+
 @pytest.mark.parametrize(
     "state", [ConnectionState.CONNECTING, ConnectionState.CONNECTED]
 )
@@ -301,7 +312,7 @@ async def test_manual_search_during_fallback_leaves_the_connect_running(
     connected = Mock()
     service.add_connected_listener(connected)
     plugin._api.connection = service
-    plugin._api.project = SimpleNamespace(is_open=False, revision=0)
+    plugin._api.project = SimpleNamespace(is_open=False, generation=0, revision=0)
     plugin._controller_ip = "10.0.0.5"
     plugin._ip_settings = IpServerSettings()
     del plugin._connect_async  # Run the real connection, pausing only the network I/O.

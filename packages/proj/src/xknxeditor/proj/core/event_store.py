@@ -6,7 +6,8 @@ drops any redo branch, applies the event, and persists it.
 
 What a download recorded stays when its step is undone (see ``SetDeviceCommissioning``). Every step
 is also compared with the state before it for KNX Data Secure: a link, an address or a flag at one
-device can change the security tables of others, whose group communication is not loaded then.
+device can change the security tables of others, whose group communication is not loaded then. Only
+a parameter edit that shows and hides group objects without links is not, as it cannot change them.
 """
 
 import json
@@ -50,11 +51,14 @@ from xknxeditor.proj.core.events import (
     SetGroupAddressSecurity,
     SetGroupRangeAddress,
     SetGroupRangeSecurity,
+    SetParameter,
     SetSegmentMedium,
     SetTopologyAddress,
     SyncDeviceComObjects,
+    SyncDeviceModuleInstances,
     UnlinkComObject,
     UpdateDeviceApplication,
+    UpsertDeviceBinaryData,
     before_redo,
     cleared_devices,
     deserialize_event,
@@ -101,6 +105,10 @@ _CHANGES_SECURITY = (
     UpdateDeviceApplication,
 )
 
+# What a parameter edit makes beside its ``SyncDeviceComObjects``. The security tables depend on
+# nothing these write.
+_PARAMETER_EDIT = (SetParameter, SyncDeviceModuleInstances, UpsertDeviceBinaryData)
+
 
 # What every step writes and the security tables do not depend on: these rows, and of a device
 # these fields.
@@ -112,6 +120,17 @@ def _changes_security(event: Event) -> bool:
     if isinstance(event, CompositeEvent):
         return any(_changes_security(inner) for inner in event.events)
     return isinstance(event, _CHANGES_SECURITY)
+
+
+def _keeps_links(session: Session, event: Event, *, undo: bool) -> bool:
+    """Whether ``event`` is a parameter edit that shows and hides only group objects without
+    links, which are in no security table. Asked before the step. That holds for a composite too:
+    while all its events keep the links, each one meets those of now."""
+    if isinstance(event, CompositeEvent):
+        return all(_keeps_links(session, inner, undo=undo) for inner in event.events)
+    if isinstance(event, SyncDeviceComObjects):
+        return not event.changes_links(session, undo=undo)
+    return isinstance(event, _PARAMETER_EDIT)
 
 
 class StepRefused(Exception):
@@ -269,8 +288,13 @@ class EventStore:
         if not _changes_security(event):
             step(session)
         else:
-            with self._changed_tables(mark=not undo) as changed:
+            # A link that waits to be written counts too.
+            session.flush()
+            if _keeps_links(session, event, undo=undo):
                 step(session)
+            else:
+                with self._changed_tables(mark=not undo) as changed:
+                    step(session)
             if undo:
                 # A composite has brought back what its events marked.
                 known = set(map(int, cleared_devices(event)))

@@ -45,6 +45,9 @@ msgid "Keep each target's existing links and only add the copied ones."
 msgstr ""
 "Bestehende Verbindungen der Ziele behalten und nur die kopierten hinzufügen."
 
+msgid "This was copied in another project, or before this project was opened again. Copy it in this project to paste it."
+msgstr "Dies wurde in einem anderen Projekt kopiert oder bevor dieses Projekt erneut geöffnet wurde. Zum Einfügen in diesem Projekt kopieren."
+
 msgid "Copy Links"
 msgstr "Verbindungen kopieren"
 

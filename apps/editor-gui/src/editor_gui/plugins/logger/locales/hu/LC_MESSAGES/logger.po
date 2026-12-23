@@ -46,7 +46,9 @@ msgstr "A legalacsonyabb megjelenített szint: az ezen és a magasabb szinteken 
 msgid "{count} log entry"
 msgid_plural "{count} log entries"
 msgstr[0] "{count} naplóbejegyzés"
+msgstr[1] "{count} naplóbejegyzés"
 
 msgid "{count} shown with the filter"
 msgid_plural "{count} shown with the filter"
 msgstr[0] "ebből {count} látható a szűrővel"
+msgstr[1] "ebből {count} látható a szűrővel"

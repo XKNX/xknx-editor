@@ -23,6 +23,7 @@ def test_local_export_forwards_password(
         connection.execute("CREATE TABLE source (value TEXT)")
     service = SimpleNamespace(
         working_path=tmp_path / "project.xknx",
+        download_generation=1,
         project_password=password,
         program_refs=lambda: {},
         export_inputs=ExportInputs,
@@ -62,7 +63,7 @@ def test_local_export_forwards_password(
     monkeypatch.setattr("editor_gui.main.ets_local_sign", signer)
     dest = str(tmp_path / "export.knxproj")
 
-    KnxGuiApp._do_export_via_ets(app, dest, accept_untested=True)  # type: ignore[arg-type]
+    KnxGuiApp._do_export_via_ets(app, dest, 1, accept_untested=True)  # type: ignore[arg-type]
     assert app._myknx_thread is not None
     app._myknx_thread.join(timeout=10)
     assert not app._myknx_thread.is_alive()
@@ -89,6 +90,7 @@ def test_a_failed_local_export_names_the_files_without_a_reliable_signature(
     app = SimpleNamespace(
         _project_service=SimpleNamespace(
             working_path=tmp_path / "project.xknx",
+            download_generation=1,
             project_password=None,
             program_refs=lambda: {},
             export_inputs=ExportInputs,
@@ -119,6 +121,7 @@ def test_a_failed_local_export_names_the_files_without_a_reliable_signature(
     KnxGuiApp._do_export_via_ets(
         app,  # type: ignore[arg-type]
         str(tmp_path / "export.knxproj"),
+        1,
         accept_untested=True,
     )
     assert app._myknx_thread is not None

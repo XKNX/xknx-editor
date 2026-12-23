@@ -5,6 +5,7 @@ it from there, so its devices are editable on any computer."""
 from __future__ import annotations
 
 import io
+import shutil
 import sqlite3
 import time
 import zipfile
@@ -131,6 +132,72 @@ def test_project_opens_with_its_product_data_on_another_computer(
     assert proj.unloaded_devices == []
     # The catalog has the product now, for further devices of it too.
     assert other.get_program_source(program) is not None
+    proj.close()
+
+
+def _move(tmp_path: Path, *, with_files: bool) -> Path:
+    """The data folder's catalog and project on another computer, where its old path is gone."""
+    moved = tmp_path / "moved"
+    moved.mkdir()
+    shutil.copy(tmp_path / "c.xknxcatalog", moved)
+    shutil.copy(tmp_path / "p.xknx", moved)
+    if with_files:
+        shutil.copytree(tmp_path / "knxprod", moved / "knxprod")
+    shutil.rmtree(tmp_path / "knxprod")
+    return moved
+
+
+@pytest.mark.parametrize("snapshot", [True, False])
+@pytest.mark.parametrize("with_files", [True, False])
+def test_project_opens_after_the_data_folder_was_moved(
+    tmp_path: Path, with_files: bool, snapshot: bool
+) -> None:
+    """From the moved product files, else from the product data the project carries."""
+    path, device_id, program = _project_with_device(tmp_path)
+    if snapshot:  # made when the project is opened
+        proj = _service(CatalogService(tmp_path / "c.xknxcatalog"))
+        proj.open(path)
+        assert len(proj.devices) == 1
+        proj.close()
+    with sqlite3.connect(path) as db:
+        (count,) = db.execute("SELECT count(*) FROM device_snapshots").fetchone()
+    assert count == int(snapshot)
+    moved = _move(tmp_path, with_files=with_files)
+
+    catalog = CatalogService(moved / "c.xknxcatalog")
+    assert catalog.has_product_file(program) == with_files
+    proj = _service(catalog)
+    imported: list[tuple[int, int]] = []
+    proj.product_import_progress = lambda done, total: imported.append((done, total))
+    proj.open(moved / "p.xknx")
+    assert [d.node_id for d in proj.devices] == [device_id]
+    assert proj.unloaded_devices == []
+    assert bool(imported) == (not with_files)
+    assert catalog.has_product_file(program)
+    app = catalog.get_application(_APP_ID)
+    assert app is not None and app.id == _APP_ID
+    proj.close()
+
+
+def test_a_missing_product_file_is_offered_and_imported_again(tmp_path: Path) -> None:
+    """Neither the moved catalog nor the project has the product's data: the program is reported
+    as missing, as one the catalog does not know, and importing it again loads the device."""
+    path, device_id, program = _project_with_device(tmp_path)
+    with sqlite3.connect(path) as db:
+        db.execute("UPDATE projects SET imported_product_members = NULL")
+        db.execute("DELETE FROM product_data")
+    moved = _move(tmp_path, with_files=False)
+
+    catalog = CatalogService(moved / "c.xknxcatalog")
+    proj = _service(catalog)
+    proj.open(moved / "p.xknx")
+    assert [d.node_id for d in proj.unloaded_devices] == [device_id]
+    assert proj.missing_program_refs() == [program]
+
+    catalog.import_knxprod(_fixture())
+    proj.refresh_catalog_resolution(rebuild=True)
+    assert [d.node_id for d in proj.devices] == [device_id]
+    assert proj.missing_program_refs() == []
     proj.close()
 
 

@@ -10,6 +10,7 @@ from xknxeditor.proj import ProjectService
 from xknxeditor.proj.core.addressing import GroupAddressStyle
 from xknxeditor.proj.core.ga_export import (
     CSV_LAYOUTS,
+    GaCsvExport,
     read_group_address_file,
     write_ga_csv,
     write_ga_export,
@@ -299,3 +300,336 @@ def test_xml_central_and_unfiltered(tmp_path: Path) -> None:
     out = tmp_path / "out.xml"
     write_ga_export(_project_from(tmp_path, source), out)
     assert out.read_bytes() == xml.replace("\n", "\r\n").encode("utf-8")
+
+
+_MIDDLE_GROUPS = [
+    ("Null", "", "", "0/-/-"),
+    ("", "Null 0", "", "0/0/-"),
+    ("", "", "A", "0/0/1"),
+    ("", "Null 1", "", "0/1/-"),
+    ("", "", "B", "0/1/1"),
+    ("Eins", "", "", "1/-/-"),
+    ("", "Eins 0", "", "1/0/-"),
+    ("", "", "C", "1/0/1"),
+    ("", "Eins 1", "", "1/1/-"),
+    ("", "", "D", "1/1/1"),
+    ("", "Eins 2", "", "1/2/-"),
+    ("", "", "E", "1/2/1"),
+    ("Zwei", "", "", "2/-/-"),
+    ("", "Zwei 3", "", "2/3/-"),
+    ("", "", "F", "2/3/1"),
+]
+_MIDDLE_GROUPS_TREE = [
+    (0, "Null", ()),
+    (1, "Null 0", ("A",)),
+    (1, "Null 1", ("B",)),
+    (0, "Eins", ()),
+    (1, "Eins 0", ("C",)),
+    (1, "Eins 1", ("D",)),
+    (1, "Eins 2", ("E",)),
+    (0, "Zwei", ()),
+    (1, "Zwei 3", ("F",)),
+]
+
+
+def _groups(svc: ProjectService, pid: str) -> list[tuple[int, str, tuple[str, ...]]]:
+    """The project's groups with their depth, name and group addresses."""
+    found: list[tuple[int, str, tuple[str, ...]]] = []
+
+    def walk(ranges, depth: int) -> None:  # type: ignore[no-untyped-def]
+        for r in ranges:
+            found.append((depth, r.name, tuple(g.name for g in r.group_addresses)))
+            walk(r.children, depth + 1)
+
+    walk(svc.group_ranges(pid, 0), 0)
+    return found
+
+
+@pytest.fixture(name="middle_groups", params=["csv", "xml"])
+def fixture_middle_groups(tmp_path: Path, request: pytest.FixtureRequest) -> Path:
+    """A file with several middle groups per main group, a middle group 0 among them."""
+    rows = ["\t".join(f'"{cell}"' for cell in row) for row in _MIDDLE_GROUPS]
+    csv = _file(tmp_path, "middle.csv", "\r\n".join(rows))
+    if request.param == "csv":
+        return csv
+    svc = ProjectService()
+    pid = svc.create(tmp_path / "source.xknx", "P-0C02")
+    svc.import_group_addresses(pid, 0, read_group_address_file(csv))
+    svc.close(pid)
+    xml = tmp_path / "middle.xml"
+    write_ga_export(tmp_path / "source.xknx", xml)
+    return xml
+
+
+def test_middle_groups_after_middle_group_0_go_below_their_main_group(
+    tmp_path: Path, middle_groups: Path
+) -> None:
+    svc = ProjectService()
+    pid = svc.create(tmp_path / "p.xknx", "P-0C01")
+    export = read_group_address_file(middle_groups)
+    svc.import_group_addresses(pid, 0, export)
+    assert _groups(svc, pid) == _MIDDLE_GROUPS_TREE
+    ids = [r.id for r in svc.group_ranges(pid, 0)]
+    # Again, also after it was undone and redone: nothing new.
+    for _ in range(2):
+        event = svc.import_group_addresses(pid, 0, export)
+        assert not any(event.created_ranges)
+        assert _groups(svc, pid) == _MIDDLE_GROUPS_TREE
+        assert svc.undo(pid)
+        assert svc.undo(pid)
+        assert _groups(svc, pid) == []
+        assert svc.redo(pid)
+        assert _groups(svc, pid) == _MIDDLE_GROUPS_TREE
+        assert [r.id for r in svc.group_ranges(pid, 0)] == ids
+
+
+def test_import_into_groups_that_start_at_0_makes_no_second_ones(
+    tmp_path: Path, middle_groups: Path
+) -> None:
+    """A group 0 can start at 0 in the project and at 1 in the file."""
+    svc = ProjectService()
+    pid = svc.create(tmp_path / "p.xknx", "P-0C01")
+    export = read_group_address_file(middle_groups)
+    svc.create_group_address(pid, 0, 9, "Z")
+    main = svc.group_ranges(pid, 0)[0]
+    svc.set_fields(
+        pid,
+        [["group_range", r.id, {"range_start": 0}] for r in (main, main.children[0])],
+    )
+    svc.import_group_addresses(pid, 0, export)
+    expected = list(_MIDDLE_GROUPS_TREE)
+    expected[1] = (1, "Null 0", ("A", "Z"))
+    assert _groups(svc, pid) == expected
+
+
+def _stored_as_before(ranges: list[list[object]]) -> list[list[object]]:
+    """The ranges of an import as earlier versions stored them, without the parent's position."""
+    return [entry[:5] for entry in ranges]
+
+
+def test_an_import_an_earlier_version_stored_is_undone_and_redone_as_made(
+    tmp_path: Path, middle_groups: Path
+) -> None:
+    from xknxeditor.proj.core.events import ImportGroupAddresses
+
+    svc = ProjectService()
+    pid = svc.create(tmp_path / "p.xknx", "P-0C01")
+    export = read_group_address_file(middle_groups)
+    made = svc.import_group_addresses(pid, 0, export)
+    svc.undo(pid)
+    svc._state(pid).store.append(  # pyright: ignore[reportPrivateUsage]
+        ImportGroupAddresses(
+            installation_id=made.installation_id,
+            ranges=_stored_as_before(made.ranges),
+            addresses=made.addresses,
+        )
+    )
+    nested = _groups(svc, pid)
+    assert (2, "Eins 1", ("D",)) in nested
+    middle = next(
+        r
+        for main in svc.group_ranges(pid, 0)
+        for zero in main.children
+        for r in zero.children
+        if r.name == "Eins 1"
+    )
+    svc.rename_group_range(pid, middle.id, "Renamed")
+    renamed = _groups(svc, pid)
+    svc.close(pid)
+    pid = svc.open(tmp_path / "p.xknx")
+    for _ in range(2):
+        assert svc.undo(pid)
+        assert _groups(svc, pid) == nested
+        assert svc.undo(pid)
+        assert _groups(svc, pid) == []
+        assert svc.redo(pid)
+        assert _groups(svc, pid) == nested
+        assert svc.redo(pid)
+        assert _groups(svc, pid) == renamed
+    # The file once more: it finds the middle groups where they are, and adds no empty ones.
+    event = svc.import_group_addresses(pid, 0, export)
+    assert not any(event.created_ranges)
+    assert _groups(svc, pid) == nested
+
+
+def test_group_addresses_without_folders_get_the_default_ones(tmp_path: Path) -> None:
+    """Also when their main group is there already, which keeps its name."""
+    rows = [("", "", "A", "1/0/1"), ("", "", "B", "1/2/1"), ("", "", "C", "0/0/1")]
+    path = _file(
+        tmp_path,
+        "bare.csv",
+        "\r\n".join("\t".join(f'"{cell}"' for cell in row) for row in rows),
+    )
+    svc = ProjectService()
+    pid = svc.create(tmp_path / "p.xknx", "P-0C01")
+    svc.create_group_range(pid, 0, None, "Null", 0)
+    expected = [
+        (0, "Null", ()),
+        (1, "Middle group 0/0", ("C",)),
+        (0, "Main group 1", ()),
+        (1, "Middle group 1/0", ("A",)),
+        (1, "Middle group 1/2", ("B",)),
+    ]
+    for _ in range(2):
+        svc.import_group_addresses(pid, 0, read_group_address_file(path))
+        assert _groups(svc, pid) == expected
+
+
+def _xml(tmp_path: Path, name: str, body: str) -> Path:
+    return _file(
+        tmp_path,
+        name,
+        '<GroupAddress-Export xmlns="http://knx.org/xml/ga-export/01">'
+        f"{body}</GroupAddress-Export>",
+    )
+
+
+def _folder(name: str, start: int, end: int, *content: str) -> str:
+    return (
+        f'<GroupRange Name="{name}" RangeStart="{start}" RangeEnd="{end}">'
+        f"{''.join(content)}</GroupRange>"
+    )
+
+
+def _address(name: str, address: object) -> str:
+    return f'<GroupAddress Name="{name}" Address="{address}" />'
+
+
+@pytest.mark.parametrize("existing", [False, True])
+def test_middle_groups_nested_in_the_file_go_below_their_main_group(
+    tmp_path: Path, existing: bool
+) -> None:
+    """As the XML export writes a project whose middle groups an earlier import nested."""
+    path = _xml(
+        tmp_path,
+        "nested.xml",
+        _folder(
+            "Eins",
+            2048,
+            4095,
+            _folder(
+                "Null",
+                2048,
+                2303,
+                _address("A", "1/0/1"),
+                _folder("Zwei", 2560, 2815, _address("B", "1/2/1")),
+            ),
+        ),
+    )
+    svc = ProjectService()
+    pid = svc.create(tmp_path / "p.xknx", "P-0C01")
+    if existing:
+        svc.create_group_address(pid, 0, 2049, "A")
+        svc.create_group_address(pid, 0, 2561, "B")
+    event = svc.import_group_addresses(pid, 0, read_group_address_file(path))
+    assert event.created_ranges == [not existing] * 3
+    assert _groups(svc, pid) == [
+        (0, "Eins", ()),
+        (1, "Null", ("A",)),
+        (1, "Zwei", ("B",)),
+    ]
+
+
+@pytest.mark.parametrize("existing", [False, True])
+def test_a_file_with_only_middle_groups(tmp_path: Path, existing: bool) -> None:
+    path = _xml(
+        tmp_path,
+        "middle_only.xml",
+        _folder("M1", 256, 511, _address("B", "0/1/1"))
+        + _folder("M0", 1, 255, _address("A", "0/0/1")),
+    )
+    svc = ProjectService()
+    pid = svc.create(tmp_path / "p.xknx", "P-0C01")
+    if existing:
+        svc.create_group_range(pid, 0, None, "Null", 0)
+    main = "Null" if existing else "Main group 0"
+    for _ in range(2):
+        svc.import_group_addresses(pid, 0, read_group_address_file(path))
+        assert _groups(svc, pid) == [
+            (0, main, ()),
+            (1, "M0", ("A",)),
+            (1, "M1", ("B",)),
+        ]
+
+
+def test_middle_groups_an_earlier_import_left_at_the_top_are_found_there(
+    tmp_path: Path,
+) -> None:
+    path = _xml(
+        tmp_path,
+        "middle_only.xml",
+        _folder("M1", 2304, 2559, _address("A", "1/1/1")),
+    )
+    svc = ProjectService()
+    pid = svc.create(tmp_path / "p.xknx", "P-0C01")
+    svc.import_group_addresses(pid, 0, read_group_address_file(path))
+    main = svc.group_ranges(pid, 0)[0]
+    svc.set_fields(pid, [["group_range", main.children[0].id, {"parent_id": None}]])
+    svc.remove_group_range(pid, main.id)
+    event = svc.import_group_addresses(pid, 0, read_group_address_file(path))
+    assert event.created_ranges == [False]
+    assert _groups(svc, pid) == [(0, "M1", ("A",))]
+
+
+def test_free_ranges_with_the_same_start_are_told_apart(tmp_path: Path) -> None:
+    """A range from 0 holds one from 1 to the same end, and one beside it starts there too."""
+    path = _xml(
+        tmp_path,
+        "free.xml",
+        _folder("Outer", 0, 100, _folder("Inner", 1, 100, _address("A", 5))),
+    )
+    other = _xml(tmp_path, "other.xml", _address("B", 200))
+    svc = ProjectService()
+    pid = svc.create(
+        tmp_path / "p.xknx", "P-0C01", group_address_style=GroupAddressStyle.FREE
+    )
+    export = read_group_address_file(path)
+    assert export.style is GroupAddressStyle.FREE
+    assert svc.import_group_addresses(pid, 0, export).created_ranges == [True, True]
+    svc.import_group_addresses(pid, 0, read_group_address_file(other))
+    groups = _groups(svc, pid)
+    assert svc.import_group_addresses(pid, 0, export).created_ranges == [False, False]
+    assert _groups(svc, pid) == groups
+
+
+def test_a_folder_twice_in_the_file_is_one(tmp_path: Path) -> None:
+    path = _xml(
+        tmp_path,
+        "twice.xml",
+        _folder("Eins", 2048, 4095, _folder("Null", 2048, 2303))
+        + _folder("", 2048, 4095, _folder("Neu", 2048, 2303)),
+    )
+    svc = ProjectService()
+    pid = svc.create(tmp_path / "p.xknx", "P-0C01")
+    svc.import_group_addresses(pid, 0, read_group_address_file(path))
+    assert _groups(svc, pid) == [(0, "Eins", ()), (1, "Neu", ())]
+
+
+@pytest.mark.parametrize("layout", CSV_LAYOUTS)
+def test_csv_export_counts_what_loses_characters(tmp_path: Path, layout: str) -> None:
+    lines = [
+        '"Licht"\t"1/-/-"\t""\t""\t""\t""\t"Auto"',
+        '"EG"\t"1/0/-"\t""\t""\t""\t""\t"Auto"',
+        '"Küche 5 €"\t"1/0/1"\t""\t""\t"Größe"\t""\t"Auto"',
+        '"Świątło"\t"1/0/2"\t""\t""\t""\t""\t"Auto"',
+        '"Why?"\t"1/0/3"\t""\t""\t"Освещение"\t""\t"Auto"',
+        '"Τεχνικά"\t"2/-/-"\t""\t""\t""\t""\t"Auto"',
+        '"Φως"\t"2/0/-"\t""\t""\t""\t""\t"Auto"',
+        '"Φως"\t"2/0/1"\t""\t""\t"ισόγειο"\t""\t"Auto"',
+    ]
+    source = _file(tmp_path, "in.csv", "".join(f"{line}\r\n" for line in lines))
+    project = _project_from(tmp_path, source)
+
+    result = write_ga_csv(project, tmp_path / "out.csv", layout=layout)
+
+    assert result == GaCsvExport(addresses=4, lossy_addresses=3, lossy_groups=2)
+    text = (tmp_path / "out.csv").read_bytes().decode("cp1252")
+    assert "Küche 5 €" in text
+    assert "?wi?t?o" in text
+
+
+def test_csv_export_without_a_loss(tmp_path: Path, files: dict[str, Path]) -> None:
+    result = write_ga_csv(
+        _project_from(tmp_path, files["xml"]), tmp_path / "out.csv", header=True
+    )
+    assert result == GaCsvExport(addresses=3)

@@ -43,6 +43,18 @@ msgstr "Den här platsen ligger på en nätverksenhet:\n{home}\n\nKNX-projektfil
 msgid "Use a Local Copy"
 msgstr "Använd en lokal kopia"
 
+msgid "Two Versions of the Project"
+msgstr "Två versioner av projektet"
+
+msgid "{name} on the network drive and the editor's local copy of it are different, and each may have changes the other one lacks.\n\nNetwork file, last changed: {network}\nLocal copy, last changed: {local}\n\nChoose the version to go on with. The other one is kept as a separate file."
+msgstr "{name} på nätverksenheten och redigerarens lokala kopia är olika, och båda kan ha ändringar som den andra saknar.\n\nNätverksfil, senast ändrad: {network}\nLokal kopia, senast ändrad: {local}\n\nVälj vilken version du vill fortsätta med. Den andra behålls som en separat fil."
+
+msgid "Use Local Copy"
+msgstr "Använd lokal kopia"
+
+msgid "Use Network File"
+msgstr "Använd nätverksfil"
+
 msgid "Working on a local copy; written back to {home} when you close the project."
 msgstr "Arbetar med en lokal kopia; skrivs tillbaka till {home} när du stänger projektet."
 
@@ -1618,6 +1630,19 @@ msgid_plural "Exported {count} group addresses"
 msgstr[0] "{count} gruppadress exporterad"
 msgstr[1] "{count} gruppadresser exporterade"
 
+msgid "Some characters became question marks, as the CSV file (Windows-1252) cannot hold them. Affected: {items}. Export as XML to keep them."
+msgstr "Vissa tecken blev frågetecken eftersom CSV-filen (Windows-1252) inte kan innehålla dem. Berörda: {items}. Exportera som XML för att behålla dem."
+
+msgid "{count} group address"
+msgid_plural "{count} group addresses"
+msgstr[0] "{count} gruppadress"
+msgstr[1] "{count} gruppadresser"
+
+msgid "{count} group"
+msgid_plural "{count} groups"
+msgstr[0] "{count} grupp"
+msgstr[1] "{count} grupper"
+
 msgid "The original file had {count} installation. It was combined into one."
 msgid_plural "The original file had {count} installations. They were combined into one."
 msgstr[0] "Originalfilen hade {count} installation. Den slogs ihop till en."
@@ -1778,3 +1803,11 @@ msgstr "Projektet sparas automatiskt vid varje ändring"
 
 msgid "The project could not be saved as {path}: {error}. It is still open where it was."
 msgstr "Projektet kunde inte sparas som {path}: {error}. Det är fortfarande öppet där det var."
+
+msgid "Not saved as {path}: the project was closed, or another one was opened meanwhile."
+msgstr "Inte sparat som {path}: projektet stängdes eller ett annat öppnades under tiden."
+
+
+
+msgid "Not exported to {path}: the project was closed, or another one was opened meanwhile."
+msgstr "Inte exporterat till {path}: projektet stängdes eller ett annat öppnades under tiden."

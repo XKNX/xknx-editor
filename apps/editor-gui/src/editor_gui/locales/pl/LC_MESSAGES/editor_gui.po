@@ -43,6 +43,18 @@ msgstr "Ta lokalizacja znajduje się na dysku sieciowym:\n{home}\n\nPliki projek
 msgid "Use a Local Copy"
 msgstr "Użyj kopii lokalnej"
 
+msgid "Two Versions of the Project"
+msgstr "Dwie wersje projektu"
+
+msgid "{name} on the network drive and the editor's local copy of it are different, and each may have changes the other one lacks.\n\nNetwork file, last changed: {network}\nLocal copy, last changed: {local}\n\nChoose the version to go on with. The other one is kept as a separate file."
+msgstr "Plik {name} na dysku sieciowym i jego kopia lokalna w edytorze różnią się, a każda wersja może zawierać zmiany, których brakuje w drugiej.\n\nPlik sieciowy, ostatnia zmiana: {network}\nKopia lokalna, ostatnia zmiana: {local}\n\nWybierz wersję, z którą chcesz kontynuować. Druga zostanie zachowana jako osobny plik."
+
+msgid "Use Local Copy"
+msgstr "Użyj kopii lokalnej"
+
+msgid "Use Network File"
+msgstr "Użyj pliku sieciowego"
+
 msgid "Working on a local copy; written back to {home} when you close the project."
 msgstr "Praca na kopii lokalnej; zostanie zapisana z powrotem w {home} po zamknięciu projektu."
 
@@ -1621,6 +1633,21 @@ msgstr[0] "Wyeksportowano {count} adres grupowy"
 msgstr[1] "Wyeksportowano {count} adresy grupowe"
 msgstr[2] "Wyeksportowano {count} adresów grupowych"
 
+msgid "Some characters became question marks, as the CSV file (Windows-1252) cannot hold them. Affected: {items}. Export as XML to keep them."
+msgstr "Niektóre znaki zostały zastąpione znakami zapytania, ponieważ plik CSV (Windows-1252) nie może ich zawierać. Dotyczy: {items}. Eksport do XML je zachowuje."
+
+msgid "{count} group address"
+msgid_plural "{count} group addresses"
+msgstr[0] "{count} adres grupowy"
+msgstr[1] "{count} adresy grupowe"
+msgstr[2] "{count} adresów grupowych"
+
+msgid "{count} group"
+msgid_plural "{count} groups"
+msgstr[0] "{count} grupa"
+msgstr[1] "{count} grupy"
+msgstr[2] "{count} grup"
+
 msgid "The original file had {count} installation. It was combined into one."
 msgid_plural "The original file had {count} installations. They were combined into one."
 msgstr[0] "Oryginalny plik zawierał {count} instalację. Została połączona w jedną."
@@ -1794,3 +1821,11 @@ msgstr "Projekt jest zapisywany automatycznie przy każdej zmianie"
 
 msgid "The project could not be saved as {path}: {error}. It is still open where it was."
 msgstr "Nie można zapisać projektu jako {path}: {error}. Projekt jest nadal otwarty w dotychczasowym miejscu."
+
+msgid "Not saved as {path}: the project was closed, or another one was opened meanwhile."
+msgstr "Nie zapisano jako {path}: projekt został w międzyczasie zamknięty lub otwarto inny."
+
+
+
+msgid "Not exported to {path}: the project was closed, or another one was opened meanwhile."
+msgstr "Nie wyeksportowano do {path}: projekt został w międzyczasie zamknięty lub otwarto inny."

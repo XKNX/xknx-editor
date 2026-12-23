@@ -56,7 +56,7 @@ class _App:
         self.queue = ProgramQueue(is_busy=lambda: True, start=lambda _item: None)
         self.app = KnxGuiApp.__new__(KnxGuiApp)
         self.app._connection_service = self.connection  # pyright: ignore[reportPrivateUsage]
-        self.app._project_plugin = cast(Any, SimpleNamespace(program_queue=self.queue))  # pyright: ignore[reportPrivateUsage]
+        self.app._operations = cast(Any, SimpleNamespace(program_queue=self.queue))  # pyright: ignore[reportPrivateUsage]
         self.app._exit_requested = False  # pyright: ignore[reportPrivateUsage]
 
     def exit_from_menu(self) -> None:
@@ -237,7 +237,7 @@ def test_every_frame_tells_whether_the_mac_stays_awake(
     order = [call[0] for call in app.mock_calls]
     awake = order.index("_keep_awake.hold")
     assert order.index("_recover_plugin.service.advance") < awake
-    assert order.index("_project_plugin.tick_program_queue") < awake
+    assert order.index("_operations.tick") < awake
 
 
 def test_the_mac_may_sleep_again_at_the_end() -> None:

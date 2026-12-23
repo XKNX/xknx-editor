@@ -32,9 +32,11 @@ from editor_gui.strings import get_locale
 from editor_gui.theme import status_color
 from editor_gui.widgets.checkbox import checkbox
 from editor_gui.widgets.description import wrapped_tooltip
+from editor_gui.widgets.dialog import close_dialogs_here
 from editor_gui.widgets.dpi import px
 from editor_gui.widgets.flow import same_line_if_fits
 from editor_gui.widgets.icon_button import ICON_ERROR, ICON_INFO, ICON_WARNING
+from editor_gui.widgets.project_session import GetSession, SessionWatch, one_session
 from editor_gui.widgets.tree import collapsing_header
 
 # The status color (see ``status_color``) of each severity.
@@ -89,9 +91,12 @@ class HealthPanel:
         on_navigate_ga: Callable[[int], None],
         is_open: Callable[[], bool],
         on_mark_written: Callable[[list[int]], None] = lambda _ids: None,
+        get_session: GetSession = one_session,
     ) -> None:
         """``on_mark_written`` marks the group addresses (ids) as written by another program,
-        in one undo step."""
+        in one undo step. In another ``get_session`` no menu stays open: it is about a finding
+        of the project before."""
+        self._session = SessionWatch(get_session)
         self._service = service
         self._on_navigate = on_navigate
         self._on_navigate_ga = on_navigate_ga
@@ -110,8 +115,9 @@ class HealthPanel:
         self._groups: (
             tuple[list[Finding], tuple[object, ...], list[FindingGroup]] | None
         ) = None
-        # The findings "Export…" was clicked for, written once a file is chosen.
-        self._export: list[Finding] = []
+        # The CSV text of the findings "Export…" was clicked for and how many they are, written
+        # once a file is chosen.
+        self._export: tuple[str, int] = ("", 0)
         # The outcome of the last export, and whether it failed.
         self.status = ""
         self.status_error = False
@@ -147,6 +153,8 @@ class HealthPanel:
         return kept[2]
 
     def render(self) -> None:
+        if self._session.switched():
+            close_dialogs_here()
         self._poll_save()
         if not self._is_open():
             imgui.text_disabled(S.HEALTH_EMPTY)
@@ -313,8 +321,9 @@ class HealthPanel:
     # --- export ---
 
     def export(self, findings: list[Finding]) -> None:
-        """Ask where to save ``findings`` as a CSV file; written once a file is chosen."""
-        self._export = list(findings)
+        """Ask where to save ``findings`` as a CSV file; written once a file is chosen. The text is
+        made now: another project may be open by then, where their ids are other elements."""
+        self._export = (self._service.export_csv(findings), len(findings))
         self._save = file_dialogs.save_file(
             S.HEALTH_EXPORT_TITLE, "health.csv", ["CSV", "*.csv"]
         )
@@ -328,16 +337,12 @@ class HealthPanel:
             return
         if not path.lower().endswith(".csv"):
             path += ".csv"
+        text, count = self._export
         try:
             # utf-8-sig: the byte order mark makes spreadsheets read the umlauts right.
-            Path(path).write_text(
-                self._service.export_csv(self._export),
-                encoding="utf-8-sig",
-                newline="",
-            )
+            Path(path).write_text(text, encoding="utf-8-sig", newline="")
         except OSError as exc:
             self.status, self.status_error = str(exc), True
             return
-        count = len(self._export)
         self.status = S.HEALTH_EXPORTED(count).format(count=count, path=path)
         self.status_error = False

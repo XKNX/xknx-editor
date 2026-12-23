@@ -679,6 +679,18 @@ msgstr "Ez a hely hálózati meghajtón van:\n{home}\n\nA KNX-projektfájlok oly
 msgid "Use a Local Copy"
 msgstr "Helyi másolat használata"
 
+msgid "Two Versions of the Project"
+msgstr "A projekt két változata"
+
+msgid "{name} on the network drive and the editor's local copy of it are different, and each may have changes the other one lacks.\n\nNetwork file, last changed: {network}\nLocal copy, last changed: {local}\n\nChoose the version to go on with. The other one is kept as a separate file."
+msgstr "A hálózati meghajtón lévő {name} és a szerkesztő helyi másolata eltér, és mindkettőben lehetnek olyan módosítások, amelyek a másikból hiányoznak.\n\nHálózati fájl, utolsó módosítás: {network}\nHelyi másolat, utolsó módosítás: {local}\n\nVálassza ki, melyik változattal folytatja. A másik külön fájlként megmarad."
+
+msgid "Use Local Copy"
+msgstr "Helyi másolat használata"
+
+msgid "Use Network File"
+msgstr "Hálózati fájl használata"
+
 msgid "Working on a local copy; written back to {home} when you close the project."
 msgstr "Munka egy helyi másolaton; a projekt bezárásakor visszaírásra kerül ide: {home}"
 
@@ -1678,46 +1690,70 @@ msgstr "Projekt: {name}  ·  {devices}  ·  {gas}"
 msgid "{count} device"
 msgid_plural "{count} devices"
 msgstr[0] "{count} készülék"
+msgstr[1] "{count} készülék"
 
 msgid "{count} GA"
 msgid_plural "{count} GAs"
 msgstr[0] "{count} csoportcím"
+msgstr[1] "{count} csoportcím"
 
 msgid "Exported {count} group address"
 msgid_plural "Exported {count} group addresses"
 msgstr[0] "{count} csoportcím exportálva"
+msgstr[1] "{count} csoportcím exportálva"
+
+msgid "Some characters became question marks, as the CSV file (Windows-1252) cannot hold them. Affected: {items}. Export as XML to keep them."
+msgstr "Néhány karakterből kérdőjel lett, mert a CSV-fájl (Windows-1252) nem tudja tárolni őket. Érintett: {items}. XML-exportálással megmaradnak."
+
+msgid "{count} group address"
+msgid_plural "{count} group addresses"
+msgstr[0] "{count} csoportcím"
+msgstr[1] "{count} csoportcím"
+
+msgid "{count} group"
+msgid_plural "{count} groups"
+msgstr[0] "{count} csoport"
+msgstr[1] "{count} csoport"
 
 msgid "The original file had {count} installation. It was combined into one."
 msgid_plural "The original file had {count} installations. They were combined into one."
 msgstr[0] "Az eredeti fájl {count} telepítést tartalmazott. Ezek egybe lettek vonva."
+msgstr[1] "Az eredeti fájl {count} telepítést tartalmazott. Ezek egybe lettek vonva."
 
 msgid "{count} device isn't assigned to a line. It's kept in the project and included on export, but can't be edited here yet."
 msgid_plural "{count} devices aren't assigned to a line. They're kept in the project and included on export, but can't be edited here yet."
 msgstr[0] "{count} készülék nincs vonalhoz rendelve. Ezek a projektben maradnak, és az exportba is bekerülnek, de itt még nem szerkeszthetők."
+msgstr[1] "{count} készülék nincs vonalhoz rendelve. Ezek a projektben maradnak, és az exportba is bekerülnek, de itt még nem szerkeszthetők."
 
 msgid "{count} group object had an extra description in the original file. The custom name and function are kept; only that description is not shown here."
 msgid_plural "{count} group objects had an extra description in the original file. The custom name and function are kept; only that description is not shown here."
 msgstr[0] "{count} kommunikációs objektumnak volt további leírása az eredeti fájlban. Az egyedi név és funkció megmarad; csak ez a leírás nem jelenik meg itt."
+msgstr[1] "{count} kommunikációs objektumnak volt további leírása az eredeti fájlban. Az egyedi név és funkció megmarad; csak ez a leírás nem jelenik meg itt."
 
 msgid "{count} IP or function setting from the original file is not used here."
 msgid_plural "{count} IP or function settings from the original file are not used here."
 msgstr[0] "Az eredeti fájl {count} IP- vagy funkcióbeállítását itt nem használja a program."
+msgstr[1] "Az eredeti fájl {count} IP- vagy funkcióbeállítását itt nem használja a program."
 
 msgid "{count} line uses several segments. In a schema 14/20 export it is shown at line level only."
 msgid_plural "{count} lines use several segments. In a schema 14/20 export they are shown at line level only."
 msgstr[0] "{count} vonal több szakaszt használ. A 14/20-as sémájú exportban ezek csak vonalszinten jelennek meg."
+msgstr[1] "{count} vonal több szakaszt használ. A 14/20-as sémájú exportban ezek csak vonalszinten jelennek meg."
 
 msgid "{count} line had the same address in different installations. One of each was kept when combining."
 msgid_plural "{count} lines had the same address in different installations. One of each was kept when combining."
 msgstr[0] "{count} vonalnak azonos címe volt különböző telepítésekben. Az egyesítéskor mindegyikből egy maradt meg."
+msgstr[1] "{count} vonalnak azonos címe volt különböző telepítésekben. Az egyesítéskor mindegyikből egy maradt meg."
 
 msgid "Remove Device & Re-Export"
 msgid_plural "Remove Devices & Re-Export"
 msgstr[0] "Készülékek eltávolítása és újraexportálás"
+msgstr[1] "Készülékek eltávolítása és újraexportálás"
 
 msgid "Removed {count} incompatible device; re-exporting"
 msgid_plural "Removed {count} incompatible devices; re-exporting"
 msgstr[0] "{count} inkompatibilis készülék eltávolítva; újraexportálás"
+msgstr[1] "{count} inkompatibilis készülék eltávolítva; újraexportálás"
 
 msgid "The signature of this export may be invalid, so ETS may reject the import: the file names below contain special characters whose sort order is unknown (e.g. Cyrillic or Japanese). Rename these files in the original project and import it again."
 msgstr "Az export aláírása érvénytelen lehet, ezért az ETS elutasíthatja az importálást: az alábbi fájlnevek olyan különleges karaktereket tartalmaznak, amelyek rendezési sorrendje ismeretlen (pl. cirill vagy japán). Nevezd át ezeket a fájlokat az eredeti projektben, és importáld újra."
@@ -1731,14 +1767,17 @@ msgstr "Ez a fájl NEM importálható a kiválasztott ETS-verzióba: ezeknek a g
 msgid "Remove the affected device or export for the newer ETS."
 msgid_plural "Remove the affected devices or export for the newer ETS."
 msgstr[0] "Távolítsa el az érintett készülékeket, vagy exportáljon az újabb ETS-hez."
+msgstr[1] "Távolítsa el az érintett készülékeket, vagy exportáljon az újabb ETS-hez."
 
 msgid "Imported {count} new product version from {name}:"
 msgid_plural "Imported {count} new product versions from {name}:"
 msgstr[0] "{count} új termékverzió importálva innen: {name}:"
+msgstr[1] "{count} új termékverzió importálva innen: {name}:"
 
 msgid "{count} product version from {name}, already in the catalog:"
 msgid_plural "{count} product versions from {name}, all already in the catalog:"
 msgstr[0] "{count} termékverzió innen: {name}, már a katalógusban:"
+msgstr[1] "{count} termékverzió innen: {name}, már a katalógusban:"
 
 msgid "Imported {versions} from {name}, {new}:"
 msgstr "{versions} importálva ({name}), {new}:"
@@ -1746,10 +1785,12 @@ msgstr "{versions} importálva ({name}), {new}:"
 msgid "{count} product version"
 msgid_plural "{count} product versions"
 msgstr[0] "{count} termékverzió"
+msgstr[1] "{count} termékverzió"
 
 msgid "{count} of them new"
 msgid_plural "{count} of them new"
 msgstr[0] "ebből {count} új"
+msgstr[1] "ebből {count} új"
 
 msgid "Monitor"
 msgstr "Monitor"
@@ -1834,3 +1875,11 @@ msgstr "A projekt minden módosításkor automatikusan mentésre kerül"
 
 msgid "The project could not be saved as {path}: {error}. It is still open where it was."
 msgstr "A projekt nem menthető a következő néven: {path}: {error}. Továbbra is nyitva van az eredeti helyén."
+
+msgid "Not saved as {path}: the project was closed, or another one was opened meanwhile."
+msgstr "Nem lett mentve mint {path}: a projektet időközben bezárták, vagy egy másikat nyitottak meg."
+
+
+
+msgid "Not exported to {path}: the project was closed, or another one was opened meanwhile."
+msgstr "Nem lett exportálva a(z) {path} helyre: a projektet időközben bezárták, vagy egy másikat nyitottak meg."

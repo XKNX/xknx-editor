@@ -56,6 +56,32 @@ class ProjectStrings:
         )
 
     @property
+    def LOCAL_COPY_KEPT(self) -> str:
+        return _("The other version of the project is kept as {path}.")
+
+    @property
+    def LOCAL_COPY_ONLY(self) -> str:
+        return _(
+            "{home} cannot be reached. The editor's local copy was opened instead."
+        )
+
+    @property
+    def LOCAL_COPY_NOT_WRITTEN(self) -> str:
+        return _(
+            "The project could not be written to {home}: {error}\n"
+            "Your changes are kept in the editor's local copy. To try again, open the project "
+            "and close it."
+        )
+
+    @property
+    def LOCAL_COPY_CONFLICT(self) -> str:
+        return _(
+            "{home} was changed elsewhere while the project was open, so it was not "
+            "overwritten. Your changes are kept in the editor's local copy. Open the project "
+            "again to choose between the two versions."
+        )
+
+    @property
     def MANUFACTURER_HELP_ARCHIVE_MISSING(self) -> str:
         return _(
             "The imported product archive is missing. Import the product again to open its help."
@@ -1609,6 +1635,13 @@ class ProjectStrings:
         return _("A group address of the range is already in use there.")
 
     @property
+    def GROUP_NUMBER_RESERVED(self) -> str:
+        return _(
+            "Group address {address} would become {reserved}, which is not valid. "
+            "Give it another number first."
+        )
+
+    @property
     def COMMENT_INSTALLATION_HINTS(self) -> str:
         return _("Installation Hints")
 
@@ -1706,6 +1739,14 @@ class ProjectStrings:
     @property
     def PASTE_NO_GA_ROOM(self) -> str:
         return _("The group has too few free group addresses for the copies.")
+
+    @property
+    def PASTE_OTHER_PROJECT(self) -> str:
+        # What was copied (or cut) cannot be pasted here.
+        return _(
+            "This was copied in another project, or before this project was opened again. Copy "
+            "it in this project to paste it."
+        )
 
     @property
     def PASTE_NO_RANGE_ROOM(self) -> str:
@@ -2187,6 +2228,15 @@ class ProjectStrings:
         )
 
     @property
+    def TOOLS_REPLACE_ITSELF(self) -> str:
+        return _("A device cannot replace itself. Select another device.")
+
+    @property
+    def TOOLS_NOTHING_CHANGED(self) -> str:
+        # {reason}: a sentence saying why the action was refused
+        return _("Nothing was changed: {reason}")
+
+    @property
     def TOOLS_REPLACE_RUN(self) -> str:
         return _("Replace Device")
 
@@ -2355,6 +2405,35 @@ class ProjectStrings:
             "added": _("added"),
             "removed": _("removed"),
             "changed": _("changed"),
+        }
+
+    # A field that differs (keys match project_diff.FIELD_NAMES).
+    @property
+    def TOOLS_DIFF_FIELD(self) -> dict[str, str]:
+        return {
+            "address": _("Address"),
+            "name": _("Name"),
+            "product": _("Product"),
+            "order": _("Order Number"),
+            "application": _("Application"),
+            "location": _("Location"),
+            "dpt": _("DPT"),
+            "description": _("Description"),
+            "comment": _("Comment"),
+            "security": _("Security"),
+            "central": _("Central"),
+            "unfiltered": _("Unfiltered"),
+        }
+
+    # The fields that are only reported to differ, without their values.
+    @property
+    def TOOLS_DIFF_DIFFERS(self) -> dict[str, str]:
+        return {
+            "comment_format": _("Comment formatted differently"),
+            "key": _("Security key differs"),
+            "settings": _(
+                "Stored settings differ (not shown as a parameter or group object)"
+            ),
         }
 
     @property
@@ -4629,6 +4708,25 @@ class ProjectStrings:
         return _("Confirmed Restart")
 
     @property
+    def RESET_NOT_CONFIRMED(self) -> str:
+        return _(
+            "The reset was sent, but the device did not confirm it. Some devices restart "
+            "without confirming a reset, so check the device."
+        )
+
+    @property
+    def RESET_REFUSED(self) -> str:
+        return _("The device refused the reset (error code {code}).")
+
+    @property
+    def RESET_REFUSED_ACCESS(self) -> str:
+        return _("The device refused the reset: access denied.")
+
+    @property
+    def RESET_REFUSED_TYPE(self) -> str:
+        return _("The device refused the reset: it does not support this reset type.")
+
+    @property
     def READOUT_NEEDS_ADDRESS(self) -> str:
         return _("Set an individual address and connect to the bus first")
 
@@ -4663,6 +4761,14 @@ class ProjectStrings:
     @property
     def READOUT_VERSION_MISMATCH(self) -> str:
         return _("differs from project V{version} — program to apply")
+
+    @property
+    def READOUT_DIFFERS_FROM_PROJECT(self) -> str:
+        return _("differs from the project: {value}")
+
+    @property
+    def READOUT_REPLACED_IN_PROJECT(self) -> str:
+        return _("now in the project instead of {value}")
 
     @property
     def CONFIGURE_SCHEMA_VERSION(self) -> str:
@@ -4703,6 +4809,27 @@ class ProjectStrings:
     @property
     def CONFIGURE_IP_INVALID(self) -> str:
         return _("An invalid IP address was specified.")
+
+    # Why a value of the IP settings is never right; Health names the device before it.
+    @property
+    def IP_MULTICAST(self) -> str:
+        return _("{address} is a multicast address, not a device address")
+
+    @property
+    def IP_LOOPBACK(self) -> str:
+        return _("{address} is a loopback address, not a device address")
+
+    @property
+    def IP_BROADCAST(self) -> str:
+        return _("{address} is a broadcast address, not a device address")
+
+    @property
+    def IP_UNSPECIFIED(self) -> str:
+        return _("{address} is not a device address")
+
+    @property
+    def IP_INVALID_MASK(self) -> str:
+        return _("{mask} is not a valid subnet mask")
 
     @property
     def CONFIGURE_IP_ADDRESS(self) -> str:
@@ -4759,6 +4886,22 @@ class ProjectStrings:
     @property
     def CHANGING_APPLICATION(self) -> str:
         return _("Changing the application program…")
+
+    @property
+    def CHANGE_APP_CONFIRM(self) -> str:
+        # A list of what is lost follows, e.g. "Parameters (12)", "Group Address Links (3)".
+        return _(
+            "Change '{name}' to {program}? The device starts with the defaults of that "
+            "application program and loses what is listed below. This can be undone."
+        )
+
+    @property
+    def CHANGE_APP_LOSS_OBJECTS(self) -> str:
+        return _("Settings of Group Objects ({count})")
+
+    @property
+    def CHANGE_APP_LOSS_CHANNELS(self) -> str:
+        return _("Names of Channels ({count})")
 
     @property
     def CHANGE_APP_FAILED(self) -> str:
@@ -5387,6 +5530,14 @@ class ProjectStrings:
     @property
     def CONFIG_INCLUDE_LINKS(self) -> str:
         return _("Group Address Links")
+
+    @property
+    def CONFIG_NO_LINKS_OTHER_PROJECT(self) -> str:
+        # Below the disabled "Group Address Links" of a paste.
+        return _(
+            "The configuration was copied in another project, or before this project was opened "
+            "again: only its parameters can be pasted."
+        )
 
     @property
     def CONFIG_PASTE_BTN(self) -> str:
@@ -6177,6 +6328,10 @@ class ProjectStrings:
         return _("Finished")
 
     @property
+    def OPERATION_NOT_CONFIRMED(self) -> str:
+        return _("Not confirmed")
+
+    @property
     def OPERATION_CANCELED(self) -> str:
         return _("Canceled")
 
@@ -6568,8 +6723,50 @@ class ProjectStrings:
     def DALI_READ_ONLY(self) -> str:
         return _(
             "XKNX Editor only reads this gateway so far. Use ETS to change its DALI "
-            "configuration. The values shown are not verified yet, compare them with ETS."
+            "configuration."
         )
+
+    @property
+    def DALI_READ_TEMPLATES(self) -> str:
+        return _("Read Time Control")
+
+    @property
+    def DALI_TASK_TEMPLATES(self) -> str:
+        return _("reading the time control")
+
+    @property
+    def DALI_TEMPLATE_NUMBER(self) -> str:
+        return _("Template {number}")
+
+    @property
+    def DALI_TEMPLATE_SAME(self) -> str:
+        return _("Same as in the project")
+
+    @property
+    def DALI_TEMPLATE_DIFFERS(self) -> str:
+        return _("Differs from the project")
+
+    @property
+    def DALI_TEMPLATES_NOT_COMPARED(self) -> str:
+        return _(
+            "The project has no saved time control of this channel to compare with."
+        )
+
+    @property
+    def DALI_TEMPLATE_IN_PROJECT(self) -> str:
+        return _("In the project: {settings}")
+
+    @property
+    def DALI_COL_WEEKDAYS(self) -> str:
+        return _("Weekdays")
+
+    @property
+    def DALI_COMMAND_ORIGIN(self) -> dict[str, str]:
+        return {
+            "both": _("In both"),
+            "gateway": _("Only in the gateway"),
+            "project": _("Only in the project"),
+        }
 
     @property
     def DALI_PROJECT_NOT_UPDATED(self) -> str:
@@ -7040,6 +7237,13 @@ class ProjectStrings:
     def HISTORY_EV_SET_SENDING(self) -> str:
         return _("Set sending group address")
 
+    @property
+    def PLUGIN_DECIDES_SENDING(self) -> str:
+        return _(
+            "The device's plug-in configuration decides on which address this object sends."
+            " Change it there, in Plugin Config."
+        )
+
     # The history entries that name what they changed: {target} is the group object ("1.1.5 #1
     # Step"), device ("1.1.5 Dimmer"), group address ("1/2/3 Light") or other element, {address}
     # the second element of a link, {flag} a flag letter, {value} the new value.
@@ -7054,6 +7258,10 @@ class ProjectStrings:
     @property
     def HISTORY_EV_FLAG_RESET_OF(self) -> str:
         return _("Reset flag {flag} of {target}")
+
+    @property
+    def HISTORY_EV_SET_SENDING_OF(self) -> str:
+        return _("Set sending group address of {target} to {address}")
 
     @property
     def HISTORY_EV_SET_DPT_OF(self) -> str:

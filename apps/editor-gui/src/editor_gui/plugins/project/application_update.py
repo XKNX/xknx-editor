@@ -10,17 +10,22 @@ after another, as an edit sets it (see :func:`carry_values`).
 from __future__ import annotations
 
 import re
+import xml.etree.ElementTree as ET
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any
 
+from xknxeditor.namespaces.ids import unpadded_id
 from xknxeditor.prod.script import CalculationError
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Collection, Iterable, Mapping, Sequence
 
+    from editor_gui.device import Device
     from xknxeditor.prod.parser_v2.application_indexer import ApplicationIndexer
     from xknxeditor.prod.parser_v2.dynamic import DynamicUI
     from xknxeditor.proj.models import ComObject as ComObjectRow
+    from xknxeditor.proj.models import Device as DeviceRow
+    from xknxeditor.proj.models import Parameter as ParameterRow
 
 _PARAMETER = re.compile(r"(?:(.+)_)?U?P-\d+_R-(\d+)")
 _OBJECT = re.compile(r"(?:(.+)_)?O-[\d-]+_R-(\d+)")
@@ -50,6 +55,87 @@ _CARRIED_FIELDS = (
     "priority",
     "datapoint_type_override",
 )
+
+
+# What a group object holds of its own, None (or "") where it follows the application.
+_OWN_SETTINGS = (
+    *(name for name in _CARRIED_FIELDS if name.endswith("_override")),
+    "priority",
+    "text_override",
+    "function_text_override",
+    "description_override",
+)
+
+
+def changed_parameters(
+    rows: Iterable[ParameterRow], indexer: ApplicationIndexer
+) -> int:
+    """How many of a device's stored parameters have another value than the default of
+    ``indexer``'s application, or a text of their own."""
+
+    def default(ref: str) -> str | None:
+        local = _INSTANCE.sub("", ref)
+        # An application may write its ids with leading zeros, the project stores them without.
+        return indexer.default_value(
+            indexer.padded_ref_ids.get(unpadded_id(local), local)
+        )
+
+    return sum(
+        bool(row.customized_text) or row.value != default(row.ref_id) for row in rows
+    )
+
+
+def named_channels(channel_instances: str | None) -> int:
+    """How many channels have a name or a description in the ``<ChannelInstances>`` an imported
+    device keeps."""
+    if not channel_instances:
+        return 0
+    try:
+        channels = ET.fromstring(channel_instances)
+    except ET.ParseError:
+        return 0
+    return sum(bool(c.get("Name") or c.get("Description")) for c in channels.iter())
+
+
+def has_own_settings(row: ComObjectRow) -> bool:
+    """Whether a group object has flags, a priority, a datapoint type or texts of its own."""
+    return any(getattr(row, name) not in (None, "") for name in _OWN_SETTINGS)
+
+
+@dataclass(frozen=True)
+class ApplicationChangeLoss:
+    """What a device loses when it is changed to another application program: its parameters
+    with another value than the default or a text of their own, its group address links, the
+    settings of its group objects (the number of objects with flags, priority, datapoint type or
+    texts of their own), the names of its channels (how many have one) and the configuration of
+    a manufacturer plugin."""
+
+    parameters: int = 0
+    links: int = 0
+    group_objects: int = 0
+    channels: int = 0
+    plugin_config: bool = False
+
+    def __bool__(self) -> bool:
+        return self != ApplicationChangeLoss()
+
+
+def change_loss(device: Device, row: DeviceRow | None) -> ApplicationChangeLoss:
+    """What ``device``, stored as ``row``, loses with its application program."""
+    from xknxeditor.prod.parser_v2.application_indexer import ApplicationIndexer
+
+    if row is None or device.app is None:
+        return ApplicationChangeLoss()
+    # Only read: evaluating the device here could calculate values anew.
+    ui = device.dynamic_ui if device.evaluated else None
+    indexer = ui.indexer if ui is not None else ApplicationIndexer(device.app.program)
+    return ApplicationChangeLoss(
+        parameters=changed_parameters(row.parameters, indexer),
+        links=sum(len(co.links) for co in row.com_objects),
+        group_objects=sum(has_own_settings(co) for co in row.com_objects),
+        channels=named_channels((row.extra_subtrees or {}).get("ChannelInstances")),
+        plugin_config=bool(row.binary_data or row.addin_data),
+    )
 
 
 def _split(ref: str, app_id: str, pattern: re.Pattern[str]) -> tuple[str, int] | None:

@@ -250,6 +250,12 @@ msgstr "Utvidgad kopiera"
 msgid "Replace Device"
 msgstr "Ersätt apparat"
 
+msgid "A device cannot replace itself. Select another device."
+msgstr "En enhet kan inte ersätta sig själv. Välj en annan enhet."
+
+msgid "Nothing was changed: {reason}"
+msgstr "Inget ändrades: {reason}"
+
 msgid "Swap a device for another model (a template device already in the project), keeping its group-address links. Group objects are matched by number and size; unmatched ones are reported. Parameters are not carried over."
 msgstr "Byt ut en apparat mot en annan modell (en mallapparat som redan finns i projektet) och behåll dess gruppadresskopplingar. Gruppobjekt matchas efter nummer och storlek; de som inte matchar rapporteras. Parametrar förs inte över."
 
@@ -288,6 +294,18 @@ msgstr "KNX-projekt (*.knxproj *.xknx *.zip)"
 
 msgid "Compared with {name}:"
 msgstr "Jämfört med {name}:"
+
+msgid "Unfiltered"
+msgstr "Ofiltrerad"
+
+msgid "Comment formatted differently"
+msgstr "Kommentaren är formaterad annorlunda"
+
+msgid "Security key differs"
+msgstr "Säkerhetsnyckeln skiljer sig"
+
+msgid "Stored settings differ (not shown as a parameter or group object)"
+msgstr "Sparade inställningar skiljer sig (visas inte som parameter eller gruppobjekt)"
 
 msgid "No differences in devices or group addresses."
 msgstr "Inga skillnader i apparater eller gruppadresser."
@@ -859,6 +877,12 @@ msgstr "Status"
 msgid "no fault reported"
 msgstr "inget fel rapporterat"
 
+msgid "differs from the project: {value}"
+msgstr "skiljer sig från projektet: {value}"
+
+msgid "now in the project instead of {value}"
+msgstr "nu i projektet i stället för {value}"
+
 msgid "differs from project V{version} — program to apply"
 msgstr "skiljer sig från projektets V{version} — programmera för att tillämpa"
 
@@ -885,6 +909,21 @@ msgstr "Tilldelad IP-adress"
 
 msgid "An invalid IP address was specified."
 msgstr "En ogiltig IP-adress angavs."
+
+msgid "{address} is a multicast address, not a device address"
+msgstr "{address} är en multicast-adress, inte en enhetsadress"
+
+msgid "{address} is a loopback address, not a device address"
+msgstr "{address} är en loopback-adress, inte en enhetsadress"
+
+msgid "{address} is a broadcast address, not a device address"
+msgstr "{address} är en broadcast-adress, inte en enhetsadress"
+
+msgid "{address} is not a device address"
+msgstr "{address} är inte en enhetsadress"
+
+msgid "{mask} is not a valid subnet mask"
+msgstr "{mask} är inte en giltig subnätmask"
 
 msgid "Change assigned IP address of '{0}' to '{1}'."
 msgstr "Tilldelad IP-adress för '{0}' ändrad till '{1}'."
@@ -933,6 +972,15 @@ msgstr "Byter applikationsprogrammet…"
 
 msgid "Changing the application program failed"
 msgstr "Det gick inte att byta applikationsprogrammet"
+
+msgid "Change '{name}' to {program}? The device starts with the defaults of that application program and loses what is listed below. This can be undone."
+msgstr "Byta '{name}' till {program}? Enheten börjar med standardvärdena för det applikationsprogrammet och förlorar det som anges nedan. Detta kan ångras."
+
+msgid "Settings of Group Objects ({count})"
+msgstr "Inställningar för gruppobjekt ({count})"
+
+msgid "Names of Channels ({count})"
+msgstr "Kanalnamn ({count})"
 
 msgid "Updating the application program failed"
 msgstr "Det gick inte att uppdatera applikationsprogrammet"
@@ -1664,8 +1712,38 @@ msgstr "Vidarebefordrad"
 
 msgid ""
 "XKNX Editor only reads this gateway so far. Use ETS to change its DALI "
-"configuration. The values shown are not verified yet, compare them with ETS."
-msgstr "XKNX Editor läser än så länge bara denna gateway. Använd ETS för att ändra dess DALI-konfiguration. Värdena som visas är inte kontrollerade än, så jämför dem med ETS."
+"configuration."
+msgstr "XKNX Editor läser än så länge bara denna gateway. Använd ETS för att ändra dess DALI-konfiguration."
+
+msgid "Read Time Control"
+msgstr "Läs tidsstyrning"
+
+msgid "reading the time control"
+msgstr "läser tidsstyrningen"
+
+msgid "Template {number}"
+msgstr "Mall {number}"
+
+msgid "Same as in the project"
+msgstr "Samma som i projektet"
+
+msgid "Differs from the project"
+msgstr "Skiljer sig från projektet"
+
+msgid "The project has no saved time control of this channel to compare with."
+msgstr "Projektet har ingen sparad tidsstyrning för denna kanal att jämföra med."
+
+msgid "In the project: {settings}"
+msgstr "I projektet: {settings}"
+
+msgid "In both"
+msgstr "I båda"
+
+msgid "Only in the gateway"
+msgstr "Endast i gatewayen"
+
+msgid "Only in the project"
+msgstr "Endast i projektet"
 
 msgid "Connect to a KNX interface to commission the DALI bus."
 msgstr "Anslut till ett KNX-gränssnitt för att ta DALI-bussen i drift."
@@ -1891,6 +1969,12 @@ msgstr "Ange beskrivning"
 
 msgid "Set sending group address"
 msgstr "Ange sändande gruppadress"
+
+msgid "Set sending group address of {target} to {address}"
+msgstr "Ange sändande gruppadress för {target} till {address}"
+
+msgid "The device's plug-in configuration decides on which address this object sends. Change it there, in Plugin Config."
+msgstr "Enhetens plugin-konfiguration avgör vilken adress det här objektet sänder på. Ändra det där, under Plugin-konfiguration."
 
 msgid "Add installation"
 msgstr "Lägg till installation"
@@ -2678,6 +2762,12 @@ msgstr "Ange en huvudgrupp, t.ex. 1."
 msgid "The group has too few free group addresses for the copies."
 msgstr "Gruppen har för få lediga gruppadresser för kopiorna."
 
+msgid "This was copied in another project, or before this project was opened again. Copy it in this project to paste it."
+msgstr "Detta kopierades i ett annat projekt eller innan det här projektet öppnades igen. Kopiera det i det här projektet för att klistra in det."
+
+msgid "The configuration was copied in another project, or before this project was opened again: only its parameters can be pasted."
+msgstr "Konfigurationen kopierades i ett annat projekt eller innan det här projektet öppnades igen: bara dess parametrar kan klistras in."
+
 msgid "The maximum number of group ranges has been reached."
 msgstr "Maximalt antal gruppområden har nåtts."
 
@@ -2800,6 +2890,9 @@ msgstr "Ett gruppadressområde kan inte flyttas in i sig självt eller ett områ
 
 msgid "A group address of the range is already in use there."
 msgstr "En gruppadress i området används redan där."
+
+msgid "Group address {address} would become {reserved}, which is not valid. Give it another number first."
+msgstr "Gruppadressen {address} skulle bli {reserved}, som inte är giltig. Ge den först ett annat nummer."
 
 msgid "Add Areas…"
 msgstr "Lägg till områden…"
@@ -5467,3 +5560,30 @@ msgstr "Ändringen sparades inte: det gick inte att skriva till projektfilen {pa
 
 msgid "The project file {path} is write-protected, so changes cannot be saved. To edit the project, save it somewhere else with {save_as}."
 msgstr "Projektfilen {path} är skrivskyddad, så ändringar kan inte sparas. Spara projektet på en annan plats med {save_as} för att redigera det."
+
+msgid "The reset was sent, but the device did not confirm it. Some devices restart without confirming a reset, so check the device."
+msgstr "Återställningen skickades, men enheten bekräftade den inte. Vissa enheter startar om utan att bekräfta en återställning, så kontrollera enheten."
+
+msgid "The device refused the reset (error code {code})."
+msgstr "Enheten avvisade återställningen (felkod {code})."
+
+msgid "The device refused the reset: access denied."
+msgstr "Enheten avvisade återställningen: åtkomst nekad."
+
+msgid "The device refused the reset: it does not support this reset type."
+msgstr "Enheten avvisade återställningen: den stöder inte denna återställningstyp."
+
+msgid "Not confirmed"
+msgstr "Inte bekräftad"
+
+msgid "The other version of the project is kept as {path}."
+msgstr "Den andra versionen av projektet finns kvar som {path}."
+
+msgid "{home} cannot be reached. The editor's local copy was opened instead."
+msgstr "{home} kan inte nås. Redigerarens lokala kopia öppnades i stället."
+
+msgid "The project could not be written to {home}: {error}\nYour changes are kept in the editor's local copy. To try again, open the project and close it."
+msgstr "Projektet kunde inte skrivas till {home}: {error}\nDina ändringar finns kvar i redigerarens lokala kopia. Öppna projektet och stäng det för att försöka igen."
+
+msgid "{home} was changed elsewhere while the project was open, so it was not overwritten. Your changes are kept in the editor's local copy. Open the project again to choose between the two versions."
+msgstr "{home} ändrades på ett annat ställe medan projektet var öppet och skrevs därför inte över. Dina ändringar finns kvar i redigerarens lokala kopia. Öppna projektet igen för att välja mellan de två versionerna."

@@ -29,6 +29,7 @@ from editor_gui.local_time import stamp_text
 from editor_gui.native_pages import native_pages
 from editor_gui.os_open import open_url
 from editor_gui.plugins.project.abb_ibus.strings import S as IBUS
+from editor_gui.plugins.project.operation_text import reset_presets
 from editor_gui.plugins.project.smarttouch import is_smarttouch
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui import name_focus
@@ -61,6 +62,7 @@ from xknxeditor.proj.core.ip_settings import (
 )
 
 if TYPE_CHECKING:
+    from editor_gui.plugins.project.application_update import ApplicationChangeLoss
     from editor_gui.plugins.project.service import IpSecureSettings, IpSettings
     from xknxeditor.catalog import ProductSummary, ProgramSummary
     from xknxeditor.proj.core.addressing import GroupAddressStyle
@@ -88,7 +90,12 @@ from editor_gui.widgets.backgrounds import (
 )
 from editor_gui.widgets.checkbox import checkbox, radio_button
 from editor_gui.widgets.combo import begin_combo, combo
-from editor_gui.widgets.dialog import begin_dialog, dialog_buttons, end_dialog
+from editor_gui.widgets.dialog import (
+    begin_dialog,
+    close_dialogs_here,
+    dialog_buttons,
+    end_dialog,
+)
 from editor_gui.widgets.group_objects_widgets import (
     GroupAddressCatalog,
     GroupLinkResolver,
@@ -99,6 +106,12 @@ from editor_gui.widgets.module_table import (
     ModuleTable,
     build_module_tables,
     render_module_tables,
+)
+from editor_gui.widgets.project_session import (
+    GetSession,
+    SessionWatch,
+    drop_active_edit,
+    one_session,
 )
 from editor_gui.widgets.tabs import begin_tab_bar
 from editor_gui.widgets.text_selection import TextSelection
@@ -183,6 +196,24 @@ def _same_line_if_fits(label: str) -> None:
     same_line_if_fits(button_width(label))
 
 
+def change_loss_lines(loss: "ApplicationChangeLoss") -> list[str]:
+    """What a change of the application program removes, one line each."""
+    return [
+        line
+        for lost, line in (
+            (loss.parameters, S.EDITOR_TAB_PARAMETERS.format(count=loss.parameters)),
+            (loss.links, f"{S.CONFIG_INCLUDE_LINKS} ({loss.links})"),
+            (
+                loss.group_objects,
+                S.CHANGE_APP_LOSS_OBJECTS.format(count=loss.group_objects),
+            ),
+            (loss.channels, S.CHANGE_APP_LOSS_CHANNELS.format(count=loss.channels)),
+            (loss.plugin_config, S.EDITOR_TAB_PLUGIN_PARAMS),
+        )
+        if lost
+    ]
+
+
 def _no_application_tooltip(device: Device) -> None:
     """Why the last (disabled) programming button does nothing for this device."""
     if not device.has_application and imgui.is_item_hovered(
@@ -212,21 +243,6 @@ def edit_being_stored() -> bool:
         and data.has_been_edited_before
         and data.elapse_frame >= imgui.get_frame_count()
     )
-
-
-def reset_presets() -> list[tuple[str, int]]:
-    """(label, KNX A_Restart_Master_Reset erase code). Codes per the KNX Application Layer spec
-    (verified: 2=FactoryReset, 7=FactoryResetWithoutIA, 3=ResetIA, 4=ResetAP, 5=ResetParam,
-    6=ResetLinks, 1=ConfirmedRestart)."""
-    return [
-        (S.RESET_FACTORY, 2),
-        (S.RESET_FACTORY_KEEP_IA, 7),
-        (S.RESET_IA, 3),
-        (S.RESET_AP, 4),
-        (S.RESET_PARAM, 5),
-        (S.RESET_LINKS, 6),
-        (S.RESET_CONFIRMED_RESTART, 1),
-    ]
 
 
 # The dialog of a Program press keeps its identity while its title follows the case.
@@ -296,7 +312,7 @@ class ConfigurePanel:
         get_all_group_addresses: GroupAddressCatalog,
         on_link_com_object: Callable[[int, int], None],
         on_unlink_com_object: Callable[[int], None],
-        on_auto_create_gas: Callable[[Device, list[ComObject], str, str], None],
+        on_auto_create_gas: Callable[[Device, list[ComObject], str, str], str | None],
         get_device_info: "Callable[[int], DeviceInfo | None]",
         on_program_device: Callable[[Device, ProgramRequest], None] | None = None,
         on_eval_device: Callable[[Device, DownloadScope], None] | None = None,
@@ -311,6 +327,7 @@ class ConfigurePanel:
         get_update_version: Callable[[Device], int | None] | None = None,
         get_change_targets: "Callable[[Device], list[ProgramSummary]] | None" = None,
         on_change_application: "Callable[[Device, ProgramSummary], None] | None" = None,
+        get_change_loss: "Callable[[Device], ApplicationChangeLoss] | None" = None,
         on_read_device_info: Callable[[Device], None] | None = None,
         on_restart_device: Callable[[Device], None] | None = None,
         on_master_reset_device: Callable[[Device, int], None] | None = None,
@@ -319,7 +336,8 @@ class ConfigurePanel:
         set_name_template: Callable[[str], None] | None = None,
         get_latest_value: Callable[[str, str | None], tuple[str, str, float] | None]
         | None = None,
-        on_create_and_link: Callable[[Device, ComObject, str, str], None] | None = None,
+        on_create_and_link: Callable[[Device, ComObject, str, str], str | None]
+        | None = None,
         group_style: "Callable[[], GroupAddressStyle] | None" = None,
         next_free_sub: Callable[[int, int], int] | None = None,
         get_ga_range_tree: Callable[[], list[Any]] | None = None,
@@ -366,7 +384,14 @@ class ConfigurePanel:
         application_ready: Callable[[Device], bool] | None = None,
         get_parked_address: Callable[[int], str] = lambda _n: "",
         on_show_links: Callable[[int, str], None] | None = None,
+        get_session: GetSession = one_session,
     ) -> None:
+        self._session = SessionWatch(get_session)
+        # Each of the panel's windows closes its own dialogs once another project is open.
+        self._window_sessions = {
+            window: SessionWatch(get_session)
+            for window in ("editor", "device", "manufacturer")
+        }
         # "1.5.-" for a device (node id) on a line without a device number, else "".
         self._get_parked_address = get_parked_address
         # "Show in Bus Diagram" on a channel page: the device (node id) and the channel's id.
@@ -430,8 +455,15 @@ class ConfigurePanel:
         self._on_read_device_info = on_read_device_info
         self._on_restart_device = on_restart_device
         self._on_master_reset_device = on_master_reset_device
+        # What the change removes from the device; asked about before it is made.
+        self._get_change_loss = get_change_loss
+        # (node id, program, what is lost) the open "Change Application Program" dialog asks for.
+        self._change_request: (
+            tuple[int, ProgramSummary, ApplicationChangeLoss] | None
+        ) = None
         self._reset_armed = False  # confirm checkbox in the master-reset popup
         self._reset_erase_idx = 0
+        self._open_change_confirm = False
         # Parameter count + module ("Channels") tables, derived from the device UI tree every frame
         # otherwise (count_parameters + build_module_tables walk the whole tree with regex). Keyed by
         # id(ui_nodes): device.get_ui() returns a fresh list when a parameter edit rebuilds the UI, so
@@ -453,6 +485,8 @@ class ConfigurePanel:
             get_ga_range_tree=get_ga_range_tree,
             on_navigate_ga=on_navigate_ga,
             on_paste_links=on_paste_links,
+            get_session=get_session,
+            tell=warn or notify,
             on_set_dpt=set_dpt,
             on_set_priority=set_priority,
             on_set_description=set_description,
@@ -534,6 +568,27 @@ class ConfigurePanel:
         self._lv_seq: int = 0  # per-frame counter for unique _render_label_value ids
         self._label_w = 0.0  # start of the value column next to field labels
 
+    def _follow_project(self, window: str) -> None:
+        """Once another project is open: no dialog of ``window`` stays, and nothing noted for a
+        device goes on for the one with its id there."""
+        if self._window_sessions[window].switched():
+            close_dialogs_here()
+        if not self._session.switched():
+            return
+        drop_active_edit()
+        self._confirm_program_open = False
+        self._open_change_confirm = False
+        self._change_request = None
+        self._native_confirmation = None
+        self._edit_plugin_params_override.clear()
+        self._multi_targets = []
+        self._help = None
+        self._shown_device = None
+        self._buffer_device_id = None
+        self._ip_secure_device = None
+        self._additional_device = None
+        self._ip_device = None
+
     def _current_device(self) -> Device | None:
         """The selected device, defaulting to the first one.
 
@@ -594,6 +649,7 @@ class ConfigurePanel:
 
     def render_device(self) -> None:
         """Device panel: name, address, description and the device actions."""
+        self._follow_project("device")
         self._begin_details()
         if self._current_device() is None:
             imgui.text_disabled(S.CONFIGURE_NO_DEVICES)
@@ -602,6 +658,7 @@ class ConfigurePanel:
 
     def render_manufacturer(self) -> None:
         """Manufacturer panel: product and application details of the selected device."""
+        self._follow_project("manufacturer")
         self._begin_details()
         device = self._current_device()
         if device is None:
@@ -1160,6 +1217,9 @@ class ConfigurePanel:
         ):
             imgui.text_disabled(S.CHANGE_APPLICATION)
             targets = self._get_change_targets(device)
+            # Before the choice: the question opens in the next frame, so the Enter that chose
+            # the program does not answer it too.
+            self._render_change_confirm(device, targets)
             current = self._current_app_version(device)
             label = (
                 application_program_label(device.app.name, current)
@@ -1177,7 +1237,7 @@ class ConfigurePanel:
                         program.application_version,
                     )
                     if imgui.selectable(f"{text}##{program.id}", False)[0]:
-                        self._on_change_application(device, program)
+                        self._request_application_change(device, program)
                 end_combo()
             imgui.end_disabled()
         if self._on_update_application is not None:
@@ -1197,6 +1257,59 @@ class ConfigurePanel:
                         version=application_version_text(version)
                     )
                 )
+
+    def _request_application_change(
+        self, device: Device, program: "ProgramSummary"
+    ) -> None:
+        """Change to ``program``, after a question when the device loses something by it."""
+        assert self._on_change_application is not None
+        loss = self._get_change_loss(device) if self._get_change_loss else None
+        if loss:
+            self._change_request = (device.node_id, program, loss)
+            self._open_change_confirm = True
+        else:
+            self._on_change_application(device, program)
+
+    def _render_change_confirm(
+        self, device: Device, targets: "list[ProgramSummary]"
+    ) -> None:
+        """ "Change Application Program": says what the device loses and asks before it."""
+        if self._open_change_confirm:
+            self._open_change_confirm = False
+            imgui.open_popup(S.CHANGE_APPLICATION)
+        if not begin_dialog(S.CHANGE_APPLICATION, width=460.0):
+            self._change_request = None
+            return
+        request = self._change_request
+        if (
+            request is None
+            or request[0] != device.node_id
+            or request[1].id not in {program.id for program in targets}
+        ):
+            # Another device is shown, or an MCP client changed this one meanwhile.
+            imgui.close_current_popup()
+            end_dialog()
+            return
+        _node_id, program, loss = request
+        imgui.text_wrapped(
+            S.CHANGE_APP_CONFIRM.format(
+                name=device_label(device),
+                program=application_program_label(
+                    program.application_name or program.id,
+                    program.application_version or 0,
+                ),
+            )
+        )
+        for line in change_loss_lines(loss):
+            imgui.bullet()
+            imgui.same_line()
+            imgui.text_wrapped(line)
+        clicked = dialog_buttons(S.CHANGE_APPLICATION, S.BTN_CANCEL)
+        if clicked is not None:
+            imgui.close_current_popup()
+        if clicked == 0 and self._on_change_application is not None:
+            self._on_change_application(device, program)
+        end_dialog()
 
     def _render_manufacturer_section(self, device: Device) -> None:
         """Manufacturer, product and application details of the selected device."""
@@ -1248,6 +1361,7 @@ class ConfigurePanel:
         self._render_load_procedures(device)
 
     def render(self) -> None:
+        self._follow_project("editor")
         device = self._current_device()
         if device is None:
             imgui.text_disabled(S.CONFIGURE_NO_DEVICES)
@@ -1913,7 +2027,10 @@ class ConfigurePanel:
             buffer,
         )
         self._ip_buffers[field] = buffer
-        if imgui.is_item_deactivated_after_edit() and buffer != value:
+        left = imgui.is_item_deactivated_after_edit()
+        if left and self._ip_error is not None and self._ip_error[0] == field:
+            self._ip_error = None
+        if left and buffer != value:
             if field != "assigned":
                 self._ip_edit(device, field, buffer)
             elif buffer.strip() or value:

@@ -31,6 +31,30 @@ msgstr "{address} {name}: adresë grupi e dyfishtë"
 msgid "{address} {name}: invalid group address"
 msgstr "{address} {name}: adresë grupi e pavlefshme"
 
+msgid "{device}: static IP address missing"
+msgstr "{device}: mungon adresa IP statike"
+
+msgid "{device}: subnet mask missing"
+msgstr "{device}: mungon maska e nënrrjetit"
+
+msgid "{device}: duplicate IP address {address}"
+msgstr "{device}: adresë IP e dyfishtë {address}"
+
+msgid "{device}: {reason}"
+msgstr "{device}: {reason}"
+
+msgid "{device}: invalid IP address {address}"
+msgstr "{device}: adresë IP e pavlefshme {address}"
+
+msgid "{device}: {address} is the network address of its subnet (subnet mask {mask})"
+msgstr "{device}: {address} është adresa e rrjetit e nënrrjetit të vet (maska e nënrrjetit {mask})"
+
+msgid "{device}: {address} is the broadcast address of its subnet (subnet mask {mask})"
+msgstr "{device}: {address} është adresa broadcast e nënrrjetit të vet (maska e nënrrjetit {mask})"
+
+msgid "{device}: default gateway {gateway} is outside the subnet of {address} (subnet mask {mask})"
+msgstr "{device}: gateway i parazgjedhur {gateway} është jashtë nënrrjetit të {address} (maska e nënrrjetit {mask})"
+
 msgid "{device}: group object {object} ({size}) does not fit {address} {name} ({type}, {type_size})"
 msgstr "{device}: objekti i grupit {object} ({size}) nuk përputhet me {address} {name} ({type}, {type_size})"
 
@@ -81,6 +105,21 @@ msgstr "Adresë grupi e dyfishtë"
 
 msgid "Invalid Group Address"
 msgstr "Adresë grupi e pavlefshme"
+
+msgid "Incomplete IP Configuration"
+msgstr "Konfigurim IP i paplotë"
+
+msgid "Duplicate IP Address"
+msgstr "Adresë IP e dyfishtë"
+
+msgid "Invalid IP Address"
+msgstr "Adresë IP e pavlefshme"
+
+msgid "Invalid Subnet Mask"
+msgstr "Maskë e pavlefshme e nënrrjetit"
+
+msgid "Default Gateway Outside the Subnet"
+msgstr "Gateway i parazgjedhur jashtë nënrrjetit"
 
 msgid "Group Object Size Mismatch"
 msgstr "Madhësia e objektit të grupit nuk përputhet"

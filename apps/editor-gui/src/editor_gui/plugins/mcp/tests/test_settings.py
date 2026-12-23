@@ -4,14 +4,19 @@ uses, found by the window's search, secrets never told, and the cache cleared.""
 from __future__ import annotations
 
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any
+from unittest.mock import MagicMock
 
 import pytest
 from fastmcp import Client
+from imgui_bundle import hello_imgui, imgui
 
-from editor_gui import cache
+from editor_gui import cache, settings
+from editor_gui.main import KnxGuiApp
 from editor_gui.plugins.mcp import context as mcp_context
 from editor_gui.plugins.mcp.server import build_server
+from editor_gui.settings import load_settings
 from editor_gui.settings_model import Setting, SettingsModel, SettingsPage
 
 from .test_server import _build_ctx, _data
@@ -223,3 +228,38 @@ async def test_a_value_the_setting_refuses_is_reported(tmp_path: Path) -> None:
             key="picky",
             value="1/2/3x",
         )
+
+
+async def test_the_font_scale_is_read_and_changed_in_percent(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(settings, "config_dir", lambda: tmp_path)
+    monkeypatch.setattr(hello_imgui, "get_runner_params", lambda: SimpleNamespace())
+    general = [
+        s
+        for s in KnxGuiApp._general_settings(MagicMock())  # pyright: ignore[reportPrivateUsage]
+        if s.key == "font_scale"
+    ]
+    ctx = _build_ctx(tmp_path)
+    ctx.settings = SettingsModel(
+        lambda: [SettingsPage("general", lambda: "General", general)]
+    )
+    context = imgui.create_context()
+    try:
+        async with Client(build_server(ctx)) as client:
+            found = await _data(client, "settings_get", query="font scale")
+            (entry,) = found["pages"][0]["settings"]
+            assert (entry["kind"], entry["value"]) == ("int", 100)
+            assert (entry["min"], entry["max"]) == (50, 200)
+            assert entry["writable"]
+            changed = await _data(client, "settings_set", key="font_scale", value=130)
+            assert changed["value"] == 130
+            assert imgui.get_style().font_scale_main == pytest.approx(1.3)
+            assert load_settings("app")["font_scale"] == 1.3
+            # Kept within the slider's range; 100 is the size without a change.
+            changed = await _data(client, "settings_set", key="font_scale", value=900)
+            assert changed["value"] == 200
+            await _data(client, "settings_set", key="font_scale", value=100)
+            assert load_settings("app")["font_scale"] == 1.0
+    finally:
+        imgui.destroy_context(context)

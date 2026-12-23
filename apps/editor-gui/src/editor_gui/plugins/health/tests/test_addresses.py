@@ -261,7 +261,10 @@ def test_a_project_with_such_addresses_opens_and_names_them(tmp_path: Path) -> N
     assert placement.segment_id is not None
     core.move_device(pid, device.node_id, placement.segment_id, 300)
     raw = [65537, -2047, 0, 2305, 2305]
-    ga_ids = [core.create_group_address(pid, 0, value, "x") for value in raw]
+    ga_ids = [
+        core.create_group_address(pid, 0, value, "x") for value in (*raw[:4], 2306)
+    ]
+    core.set_fields(pid, [["group_address", ga_ids[4], {"address": raw[4]}]])
     project.close()
 
     reopened = _service(tmp_path)

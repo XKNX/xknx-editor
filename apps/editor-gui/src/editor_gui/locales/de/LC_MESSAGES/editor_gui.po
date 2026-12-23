@@ -757,6 +757,18 @@ msgstr "Dieser Speicherort liegt auf einem Netzlaufwerk:\n{home}\n\nKNX-Projektd
 msgid "Use a Local Copy"
 msgstr "Lokale Kopie verwenden"
 
+msgid "Two Versions of the Project"
+msgstr "Zwei Versionen des Projekts"
+
+msgid "{name} on the network drive and the editor's local copy of it are different, and each may have changes the other one lacks.\n\nNetwork file, last changed: {network}\nLocal copy, last changed: {local}\n\nChoose the version to go on with. The other one is kept as a separate file."
+msgstr "{name} auf dem Netzlaufwerk und die lokale Kopie des Editors sind verschieden, und jede kann Änderungen enthalten, die der anderen fehlen.\n\nDatei im Netzwerk, zuletzt geändert: {network}\nLokale Kopie, zuletzt geändert: {local}\n\nWählen Sie die Version, mit der Sie weiterarbeiten möchten. Die andere bleibt als eigene Datei erhalten."
+
+msgid "Use Local Copy"
+msgstr "Lokale Kopie verwenden"
+
+msgid "Use Network File"
+msgstr "Datei im Netzwerk verwenden"
+
 msgid "Working on a local copy; written back to {home} when you close the project."
 msgstr "Es wird mit einer lokalen Kopie gearbeitet; sie wird beim Schließen des Projekts nach {home} zurückgeschrieben."
 
@@ -1772,6 +1784,19 @@ msgid_plural "Exported {count} group addresses"
 msgstr[0] "{count} Gruppenadresse exportiert"
 msgstr[1] "{count} Gruppenadressen exportiert"
 
+msgid "Some characters became question marks, as the CSV file (Windows-1252) cannot hold them. Affected: {items}. Export as XML to keep them."
+msgstr "Einige Zeichen wurden zu Fragezeichen, weil die CSV-Datei (Windows-1252) sie nicht darstellen kann. Betroffen: {items}. Beim Export als XML bleiben sie erhalten."
+
+msgid "{count} group address"
+msgid_plural "{count} group addresses"
+msgstr[0] "{count} Gruppenadresse"
+msgstr[1] "{count} Gruppenadressen"
+
+msgid "{count} group"
+msgid_plural "{count} groups"
+msgstr[0] "{count} Gruppe"
+msgstr[1] "{count} Gruppen"
+
 msgid "The original file had {count} installation. It was combined into one."
 msgid_plural "The original file had {count} installations. They were combined into one."
 msgstr[0] "Die Originaldatei hatte {count} Anlage. Sie wurde zu einer zusammengefasst."
@@ -1932,3 +1957,11 @@ msgstr "Das Projekt wird bei jeder Änderung automatisch gespeichert"
 
 msgid "The project could not be saved as {path}: {error}. It is still open where it was."
 msgstr "Das Projekt konnte nicht als {path} gespeichert werden: {error}. Es ist weiterhin am bisherigen Ort geöffnet."
+
+msgid "Not saved as {path}: the project was closed, or another one was opened meanwhile."
+msgstr "Nicht als {path} gespeichert: Das Projekt wurde inzwischen geschlossen oder ein anderes geöffnet."
+
+
+
+msgid "Not exported to {path}: the project was closed, or another one was opened meanwhile."
+msgstr "Nicht nach {path} exportiert: Das Projekt wurde inzwischen geschlossen oder ein anderes geöffnet."

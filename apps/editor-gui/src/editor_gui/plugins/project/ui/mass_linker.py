@@ -31,9 +31,15 @@ from editor_gui.plugins.project.strings import S
 from editor_gui.theme import status_color
 from editor_gui.widgets.checkbox import checkbox
 from editor_gui.widgets.combo import begin_combo, end_combo
-from editor_gui.widgets.dialog import begin_dialog, dialog_buttons, end_dialog
+from editor_gui.widgets.dialog import (
+    begin_dialog,
+    close_dialogs_here,
+    dialog_buttons,
+    end_dialog,
+)
 from editor_gui.widgets.dpi import px, px_vec2
 from editor_gui.widgets.filter_box import filter_box
+from editor_gui.widgets.project_session import GetSession, SessionWatch, one_session
 from editor_gui.widgets.tables import begin_data_table, data_table_headers
 from editor_gui.widgets.tabs import begin_tab_bar
 from editor_gui.widgets.tree import tree_node
@@ -373,7 +379,9 @@ class MassLinkerPanel:
         get_selected_node_id: Callable[[], int | None],
         group_style: Callable[[], GroupAddressStyle],
         get_links_for_co: Callable[[int], list[Assignment]] | None = None,
+        get_session: GetSession = one_session,
     ) -> None:
+        self._session = SessionWatch(get_session)
         self._get_devices = get_devices
         self._get_range_tree = get_range_tree
         self._is_open = is_open
@@ -401,7 +409,6 @@ class MassLinkerPanel:
         self._log_entries: list[_LogEntry] = []
         self._result: _LogEntry | None = None
         self._result_errors: list[str] = []
-        self._was_open = False
 
         # Object picker state (adds rows to whichever list is active).
         self._pick_into: list[_Row] | None = None
@@ -422,11 +429,10 @@ class MassLinkerPanel:
     # -- rendering ---------------------------------------------------------
 
     def render(self) -> None:
-        open_now = self._is_open()
-        if self._was_open and not open_now:
+        if self._session.switched():
+            close_dialogs_here()
             self._reset()  # dropped project: queued db-ids are now stale
-        self._was_open = open_now
-        if not open_now:
+        if not self._is_open():
             _hint(S.ML_NO_PROJECT)
             return
         if begin_tab_bar("##mass_linker_tabs"):
@@ -452,6 +458,11 @@ class MassLinkerPanel:
     def _reset(self) -> None:
         self._rows1.clear()
         self._rows2.clear()
+        self._pending_remove = None
+        self._pick_into = None
+        self._pick_obj_selected.clear()
+        self._open_obj_pending = False
+        self._open_result_pending = False
         self._suggestion_cache = None
         self._flat_cache = None
 

@@ -2,15 +2,17 @@
 
 from __future__ import annotations
 
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+from threading import RLock
 from types import SimpleNamespace
 from typing import Any, cast
 
 import pytest
 from sqlalchemy import event
 
-from editor_gui.plugins.project import service as service_module
 from editor_gui.plugins.project.service import GroupAddressInfo, ProjectService
+from editor_gui.plugins.project.service_mixins import group_links
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.tests.test_application_change import _setup
 from xknxeditor.download.filter_table import (
@@ -40,7 +42,7 @@ def _service(monkeypatch: pytest.MonkeyPatch) -> Any:
     )
     links = {10: [_SHARED, _TUNNEL, _SPARE, _OWN], 30: [_SHARED]}
     monkeypatch.setattr(
-        service_module,
+        group_links,
         "_bus_interfaces",
         lambda device: (
             [
@@ -54,9 +56,11 @@ def _service(monkeypatch: pytest.MonkeyPatch) -> Any:
     )
     service = cast(Any, SimpleNamespace())
     service._pid = "P"
+    service._io_lock = RLock()
     service.devices = [actuator, router, sensor]
+    service.unloaded_devices = []
     service.device_links = lambda: [
-        SimpleNamespace(com_object_id=co, group_address_id=ga)
+        SimpleNamespace(device_id=co // 10, com_object_id=co, group_address_id=ga)
         for co, addresses in links.items()
         for ga in addresses
     ]
@@ -144,6 +148,35 @@ def test_more_links_take_no_more_queries(tmp_path: Path) -> None:
         catalog._service.close()
 
 
+def test_an_import_cannot_start_while_the_links_are_read(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """An import that starts between two of the reads would leave devices without their links,
+    and the table computed from them would block addresses."""
+    catalog, project, _ = _setup(tmp_path)
+    try:
+        (device,) = project.devices
+        com_object = next(co.db_id for co in device.com_objects if co.db_id is not None)
+        shared = project.create_group_address("1/0/1", "GA")
+        assert shared is not None
+        assert project.link_com_object_to_ga(com_object, shared) is not None
+        held: list[bool] = []
+
+        def read(_project_id: str, _device_id: int) -> dict[str, list[int]]:
+            # The lock is reentrant, so only another thread can tell that it is held.
+            with ThreadPoolExecutor(max_workers=1) as other:
+                held.append(other.submit(lambda: project.loading).result())
+            return {}
+
+        monkeypatch.setattr(project._svc, "bus_interface_group_addresses", read)
+        assert list(project._all_device_group_addresses().values()) == [{_SHARED}]
+        assert held == [True]
+        assert not project.loading
+    finally:
+        project.close()
+        catalog._service.close()
+
+
 def test_no_project_no_interface_links(monkeypatch: pytest.MonkeyPatch) -> None:
     service = _service(monkeypatch)
     service._pid = None
@@ -172,6 +205,7 @@ def _segment_service(segment_coupler: bool) -> Any:
         SimpleNamespace(node_id=node, individual_address=address, name=f"Device {node}")
         for node, (address, _segment, _links) in devices.items()
     ]
+    service.unloaded_devices = []
     service.device_segments = lambda: {
         node: segment for node, (_a, segment, _l) in devices.items()
     }
@@ -255,6 +289,42 @@ def test_a_segment_coupler_filters_between_its_segment_and_the_rest() -> None:
     # sub segment's additional address.
     assert _routed(service, 3) == [_SHARED, _TUNNEL, _OWN]
     assert service.passed == [(0x1164, 2)]
+
+
+@pytest.mark.parametrize("node", [2, 4, 5])
+def test_a_device_without_product_data_is_on_its_side_of_every_coupler(
+    node: int,
+) -> None:
+    service = _segment_service(segment_coupler=True)
+    unloaded = service.devices.pop(node - 1)
+    service.unloaded_devices = [unloaded]
+    by_node = {device.node_id: device for device in service.devices}
+    for coupler, address, routed in (
+        (3, 0x1164, [_SHARED, _TUNNEL, _OWN]),
+        (1, 0x1100, [_TUNNEL]),
+    ):
+        assert (
+            ProjectService._routed_group_addresses_for(  # pyright: ignore[reportPrivateUsage]
+                service, by_node[coupler], address
+            )
+            == routed
+        )
+
+
+def test_a_security_proxy_translates_the_same_without_product_data() -> None:
+    service = _segment_service(segment_coupler=True)
+    coupler = service.devices[2]  # 1.1.100
+    coupler.app = SimpleNamespace(
+        program=SimpleNamespace(max_security_proxy_group_key_table_entries=64)
+    )
+    service.security_proxy_coupler = lambda device: device is coupler
+    service._com_object_can_send = None
+    service._tunnel_senders = dict
+    service._svc.security_proxy_table = lambda pid, node, crossing, *_: crossing
+    proxy = lambda: ProjectService._security_proxy(service, coupler)  # noqa: E731  # pyright: ignore[reportPrivateUsage]
+    assert proxy() == {_SHARED, _TUNNEL}
+    service.unloaded_devices = [service.devices.pop()]  # 1.2.3, the partner on 1/2/3
+    assert proxy() == {_SHARED, _TUNNEL}
 
 
 def test_the_line_coupler_filters_the_whole_line() -> None:

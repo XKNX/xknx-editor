@@ -12,8 +12,8 @@ import pytest
 
 from editor_gui.device import ComObjectFlags
 from editor_gui.languages import product_text_languages
-from editor_gui.plugins.project.service import (
-    ProjectService,
+from editor_gui.plugins.project.service import ProjectService
+from editor_gui.plugins.project.service_mixins.security_rules import (
     _ProductSecurity,  # pyright: ignore[reportPrivateUsage]
     _secure_sender_score,  # pyright: ignore[reportPrivateUsage]
 )

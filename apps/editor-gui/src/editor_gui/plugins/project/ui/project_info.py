@@ -11,10 +11,21 @@ from editor_gui.plugins.project.code_page import PROJECT_CODE_PAGES, code_page_t
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui.status_field import choice_combo, status_combo
 from editor_gui.strings import S as APP_S
-from editor_gui.widgets.dialog import begin_dialog, dialog_buttons, end_dialog
+from editor_gui.widgets.dialog import (
+    begin_dialog,
+    close_dialogs_here,
+    dialog_buttons,
+    end_dialog,
+)
 from editor_gui.widgets.dpi import px
 from editor_gui.widgets.flow import button_width, same_line_if_fits
 from editor_gui.widgets.password_form import NewPasswordForm
+from editor_gui.widgets.project_session import (
+    GetSession,
+    SessionWatch,
+    drop_active_edit,
+    one_session,
+)
 from editor_gui.widgets.tables import begin_data_table, data_table_headers
 from xknxeditor.proj.core.addressing import GroupAddressStyle
 
@@ -48,7 +59,9 @@ class ProjectInfoPanel:
         on_set_status: Callable[[str], None] = lambda _s: None,
         get_path: "Callable[[], Path | None]" = lambda: None,
         on_set_code_page: Callable[[str | None], None] | None = None,
+        get_session: GetSession = one_session,
     ) -> None:
+        self._session = SessionWatch(get_session)
         self._get_project_info = get_project_info
         self._on_set_code_page = on_set_code_page
         self._get_path = get_path
@@ -66,7 +79,19 @@ class ProjectInfoPanel:
         self._on_add_certificate = on_add_certificate
         self._certificates_open = False
 
+    def _forget_project(self) -> None:
+        """Another project is open: neither a name nor a password typed for the one before is
+        stored in it."""
+        close_dialogs_here()
+        drop_active_edit()
+        self._name_editing = False
+        self._password_form.reset()
+        self._password_dialog_open = False
+        self._certificates_open = False
+
     def render(self) -> None:
+        if self._session.switched():
+            self._forget_project()
         info = self._get_project_info()
         if info is None:
             imgui.text_disabled(S.PROJECT_INFO_EMPTY)

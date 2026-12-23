@@ -20,7 +20,12 @@ from xknxeditor.dali.model import (
     GroupState,
     Scene,
     SceneValue,
+    Template,
+    TemplateCommand,
 )
+from xknxeditor.download.errors import MasterResetRefused
+from xknxeditor.download.master_reset import MasterResetResult
+from xknxeditor.proj.core.medium import MEDIUM_RF
 
 from .test_server import _FIXTURE, _build, _build_ctx, _data
 
@@ -48,6 +53,32 @@ def _done(result: Any = None) -> Future[Any]:
     future: Future[Any] = Future()
     future.set_result(result)
     return future
+
+
+@_needs_fixture
+async def test_a_copy_of_an_rf_device(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    mcp, project = _build(tmp_path)
+    async with Client(mcp) as client:
+        await _data(client, "project_new", path=str(tmp_path / "p.xknx"))
+        node_id = await _device(client)
+        monkeypatch.setattr(
+            project._catalog, "program_media", lambda _program: ({MEDIUM_RF}, False)
+        )
+        # On the TP line its hardware does not suit, a copy may go nowhere.
+        await _error(client, "project_copy_device", "incompatible", node_id=node_id)
+        assert len(project.devices) == 1
+
+        area = next(a.id for a in project.get_areas() if a.area_number == 1)
+        line = project.find_line(project.create_line(area, 2, medium_type=MEDIUM_RF))
+        project.move_device_to_segment(node_id, line.main_segment_id)
+        copies = await _data(client, "project_copy_device", node_id=node_id, count=2)
+        addresses = [
+            project.find_device_by_node_id(n).individual_address
+            for n in copies["node_ids"]
+        ]
+        assert addresses == ["1.2.2", "1.2.3"]
 
 
 @_needs_fixture
@@ -221,8 +252,9 @@ async def test_restart_and_master_reset_go_to_the_connection(
         monkeypatch.setattr(
             service,
             "master_reset_device",
-            lambda device, code: calls.append(("reset", code)) or _done(),
+            lambda device, code: calls.append(("reset", code)) or outcome[0],
         )
+        outcome = [_done(MasterResetResult(confirmed=True, process_time=3))]
         recorded: list[int] = []
         monkeypatch.setattr(
             ctx.api.project,
@@ -247,6 +279,41 @@ async def test_restart_and_master_reset_go_to_the_connection(
         assert calls == [("restart", node_id), ("reset", 5), ("reset", 2)]
         # Only a factory reset gives a secure device its certificate key back.
         assert recorded == [node_id]
+
+        # Not one the device did not confirm, or refused.
+        async def factory_reset() -> Any:
+            return await _data(
+                client,
+                "connection_master_reset_device",
+                node_id=node_id,
+                reset="FACTORY_RESET",
+            )
+
+        assert await factory_reset() == {
+            "status": "reset",
+            "node_id": node_id,
+            "reset": "FACTORY_RESET",
+            "process_time": 3,
+        }
+        assert recorded == [node_id, node_id]
+        outcome[0] = _done(MasterResetResult(confirmed=False))
+        assert await factory_reset() == {
+            "status": "not_confirmed",
+            "node_id": node_id,
+            "reset": "FACTORY_RESET",
+            "process_time": None,
+        }
+        refused: Future[Any] = Future()
+        refused.set_exception(MasterResetRefused(2, 0, 2))
+        outcome[0] = refused
+        await _error(
+            client,
+            "connection_master_reset_device",
+            "refused master reset .*unsupported erase code",
+            node_id=node_id,
+            reset="FACTORY_RESET",
+        )
+        assert recorded == [node_id, node_id]
 
 
 class _Commissioner:
@@ -306,6 +373,16 @@ class _Commissioner:
         )
         return scenes
 
+    async def read_templates(self) -> list[Template]:
+        self.calls.append(("read_templates",))
+        templates = [Template(index, mode=1) for index in range(16)]
+        templates[0].groups = (2,)
+        templates[0].commands = [
+            TemplateCommand(16, 6, 0, bytes((76, 0, 0, 0)), 200, 31),
+            TemplateCommand(4, 7, 0, (3000).to_bytes(2, "little") + bytes(2), 15, 127),
+        ]
+        return templates
+
     async def write_scenes(
         self, scenes: list[Any], *, levels_only: bool = False
     ) -> None:
@@ -323,6 +400,33 @@ class _Commissioner:
                 ],
             )
         )
+
+
+def _saved_templates() -> bytes:
+    """A gc16 backup whose first template has one command."""
+    from xml.etree import ElementTree as ET
+
+    from xknxeditor.dali.backup_store import BackupStore, backup_store_element
+
+    root = backup_store_element(BackupStore.defaults(individual_address="1.1.20"))
+    slot = root.find("templates/Tpl[@index='0']")
+    assert slot is not None
+    for child in list(slot):
+        slot.remove(child)
+    slot.set("mode", "Enabled")
+    slot.set("description", "Hall")
+    slot.append(
+        ET.fromstring(
+            '<Members><TplItem itemtype="Dali.DcaApp.Group" itemindex="2"/></Members>'
+        )
+    )
+    slot.append(
+        ET.fromstring(
+            '<Commands><TplCmd func="SetMaxOnValue" value="30" fadeIn="VFadeIn200" '
+            'time="06:00" weekdays="0011111"/></Commands>'
+        )
+    )
+    return ET.tostring(root, encoding="unicode").encode("utf-16-le")
 
 
 async def test_a_read_only_dali_gateway_is_scanned_but_not_changed(
@@ -363,6 +467,26 @@ async def test_a_read_only_dali_gateway_is_scanned_but_not_changed(
         scan = await _data(client, "connection_dali_scan", node_id=7, channel=1)
         assert len(scan["ecgs"]) == 2
         await _data(client, "connection_dali_read_scenes", node_id=7, channel=1)
+        alone = await _data(
+            client, "connection_dali_read_templates", node_id=7, channel=1
+        )
+        assert not alone["compared"] and "same" not in alone["templates"][0]
+        gateway.binary_data = [
+            SimpleNamespace(name="DaliGC16-Backup-Store.1", data=_saved_templates())
+        ]
+        result = await _data(
+            client, "connection_dali_read_templates", node_id=7, channel=1
+        )
+        assert result["compared"] and result["comparison_error"] is None
+        (template,) = result["templates"]
+        assert (template["name"], template["mode"]) == ("Hall", "Enabled")
+        assert template["groups"] == [2] and template["project"]["groups"] == [2]
+        assert template["same"] is False
+        assert [(c["time"], c["value"], c["in"]) for c in template["commands"]] == [
+            ("06:00", "30", "both"),
+            ("07:00", "3000", "gateway"),
+        ]
+        assert template["commands"][0]["weekdays"] == "0011111"
         read = list(commissioner.calls)
         for tool, options in (
             ("connection_dali_identify", {"action": "blink", "slot": 0}),
@@ -668,6 +792,8 @@ async def test_restart_reset_and_dali_run_in_the_operations_queue(
             item.result = asyncio.run(options["op"](commissioner))
         elif kind == "siemens_dca":
             item.result = 4
+        elif kind == "reset":
+            item.result = MasterResetResult(confirmed=False)
         item.state = outcome["state"]
         item.message = outcome["message"]
         assert item.ended is not None
@@ -678,12 +804,13 @@ async def test_restart_reset_and_dali_run_in_the_operations_queue(
     async with Client(mcp) as client:
         restarted = await _data(client, "connection_restart_device", node_id=7)
         assert restarted == {"status": "restarted", "node_id": 7}
-        await _data(
+        reset = await _data(
             client,
             "connection_master_reset_device",
             node_id=7,
             reset="FACTORY_RESET",
         )
+        assert reset["status"] == "not_confirmed"
         scan = await _data(client, "connection_dali_scan", node_id=7)
         assert scan["firmware"] == "1.2.3"
         await _data(client, "connection_dali_identify", node_id=7, action="on")

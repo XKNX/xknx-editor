@@ -28,7 +28,7 @@ from typing import Any, cast
 from uuid import uuid4
 from xml.etree import ElementTree as ET
 
-from sqlalchemy import func, inspect, or_, text
+from sqlalchemy import String, func, inspect, or_, text
 from sqlalchemy.dialects.sqlite import insert as sqlite_insert
 from sqlalchemy.engine import Engine
 from sqlalchemy.orm import Session, joinedload, selectinload
@@ -43,6 +43,8 @@ from xknxeditor.proj.core.addressing import (
     format_ga,
     format_group_range,
     format_ia,
+    is_group_address,
+    numbered_start,
     parse_ia,
     ranges_for,
 )
@@ -161,6 +163,7 @@ from xknxeditor.proj.core.events import (
     addresses_below,
     devices_affected_by_commissioning,
     devices_affected_by_link,
+    moved_range_starts,
     stored_comment,
     stored_completion_status,
 )
@@ -194,6 +197,7 @@ from xknxeditor.proj.core.ip_settings import (
     ASSIGN_AUTO,
     ASSIGN_FIXED,
     ASSIGNMENTS,
+    check_values,
     parse_ipv4,
 )
 from xknxeditor.proj.core.manufacturer_xml import (
@@ -273,6 +277,7 @@ from xknxeditor.proj.models import (
     Trade,
     TradeDevice,
 )
+from xknxeditor.proj.models import Event as EventModel
 
 # A group address linked across at least this many devices is treated as a central/shared function
 # (time, date, day/night, weather) rather than part of a single load, and is excluded from function
@@ -340,6 +345,8 @@ class GroupAddressInfo:
     forced_by: ForcedSecurity | None = None
     # Marked as central (``@Central``).
     central: bool = False
+    # Passed through line couplers unconditionally (``@Unfiltered``), marked on itself.
+    unfiltered: bool = False
     # Marked as written by another program itself, and the main or middle group above it that
     # marks everything below it so (None for none): it has a sender when either is set.
     written_by_another_program: bool = False
@@ -988,6 +995,10 @@ NOT_ENOUGH_ADDITIONAL_ADDRESSES = (
 )
 
 
+class IndividualAddressInUseError(ValueError):
+    """The individual address is another device's on the line, or one of its additional ones."""
+
+
 class AdditionalAddressError(ValueError):
     """An additional individual address that cannot be set or assigned. ``kind`` says why:
     :attr:`NOT_ENOUGH` (the line has too few free device numbers), :attr:`INVALID` (not a device
@@ -1037,6 +1048,19 @@ def _fill_additional_entries(entries: list[dict[str, Any]], used: set[int]) -> N
         entry["address"] = number
 
 
+class GroupAddressInUseError(ValueError):
+    """A group address to create is in use: ``address`` as the project prints it, and the id and
+    name of the group address that has it."""
+
+    def __init__(self, address: str, group_address_id: int, name: str) -> None:
+        super().__init__(
+            f"group address {address} is already in use by {name!r} (id {group_address_id})"
+        )
+        self.address = address
+        self.group_address_id = group_address_id
+        self.name = name
+
+
 class GroupAddressSecurityError(ValueError):
     """A link or Security mode would put a device that is not commissioned securely on a
     secured group address, or a group object that requires security on one in the clear.
@@ -1047,6 +1071,18 @@ class GroupAddressSecurityError(ValueError):
         super().__init__(message)
         self.mode = mode
         self.by_group = by_group
+
+
+class ReservedGroupAddressError(ValueError):
+    """A group cannot get the number 0: its group address ``address`` would become the reserved
+    address ``reserved`` (both as the project prints them)."""
+
+    def __init__(self, address: str, reserved: str) -> None:
+        super().__init__(
+            f"group address {address} would become {reserved}, which is reserved"
+        )
+        self.address = address
+        self.reserved = reserved
 
 
 def declared_programs_of(blob: bytes | None) -> set[str]:
@@ -1074,6 +1110,114 @@ def _with_master(blob: bytes, master: bytes) -> bytes:
             info.compress_type = zipfile.ZIP_DEFLATED
             zf.writestr(info, master)
     return buffer.getvalue()
+
+
+class _ImportFolders:
+    """The folders of a group address import, as :class:`.ImportGroupAddresses` takes them in
+    ``entries``: each with the position of its parent and the folder of the project it is.
+    ``rows`` are the project's folders."""
+
+    def __init__(
+        self, rows: list[GroupRange], style: GroupAddressStyle, names: RangeNames
+    ) -> None:
+        self.entries: list[list[Any]] = []
+        self._style = style
+        self._names = names
+        self._rows: list[GroupRange | None] = []
+        self._windows = [(r.range_start, r.range_end) for r in rows]
+        self._children: dict[int | None, list[GroupRange]] = {}
+        for row in rows:
+            self._children.setdefault(row.parent_id, []).append(row)
+        # Address 0 is reserved, so a range from 0 is the same as one from 1.
+        self._positions: dict[tuple[int | None, int, int], int] = {}
+
+    def add_file_range(self, group_range: GaRange, parent: int | None) -> None:
+        """A folder of the file with those in it; ``parent`` is the position of the one it is in.
+        A middle group goes below its main group wherever the file has it: earlier versions
+        nested the middle groups below middle group 0, and so did their XML exports."""
+        start, end = group_range.range_start, group_range.range_end
+        if self._style is GroupAddressStyle.THREE_LEVEL:
+            main, middle = ranges_for(max(1, start), self._style, self._names)
+            if (max(1, start), end) == middle[:2] and (
+                parent is not None
+                or self._position(None, *main[:2]) is not None
+                or self._row(None, *main[:2]) is not None
+                or self._row(None, start, end) is None
+            ):
+                parent = self._add_default(main, None)
+        position = self._add(start, end, group_range.name, parent, group_range.security)
+        for child in group_range.children:
+            self.add_file_range(child, position)
+
+    def add_missing(self, address: int) -> None:
+        """The default folders a new group address gets, when no folder that can hold it does: in
+        the three-level style a middle group, else any."""
+        three_level = self._style is GroupAddressStyle.THREE_LEVEL
+        if any(
+            start <= address <= end and not (three_level and end - start > 0xFF)
+            for start, end in self._windows
+        ):
+            return
+        parent: int | None = None
+        for level in ranges_for(address, self._style, self._names):
+            parent = self._add_default(level, parent)
+
+    def _add_default(self, level: tuple[int, int, str], parent: int | None) -> int:
+        """The folder ``level`` (see :func:`ranges_for`), named so only when it is new."""
+        start, end, name = level
+        position = self._position(parent, start, end)
+        if position is not None:
+            return position
+        exists = self._row(parent, start, end) is not None
+        return self._add(start, end, "" if exists else name, parent, None)
+
+    def _add(
+        self, start: int, end: int, name: str, parent: int | None, security: str | None
+    ) -> int:
+        position = self._position(parent, start, end)
+        if position is not None:
+            # Twice in the file, or made for a middle group before its main group came.
+            entry = self.entries[position]
+            entry[2] = name or entry[2]
+            entry[4] = security or entry[4]
+            return position
+        position = len(self.entries)
+        self._positions[parent, max(1, start), end] = position
+        row = self._row(parent, start, end)
+        if row is not None:
+            start, end = row.range_start, row.range_end
+        parent_start = None if parent is None else self.entries[parent][0]
+        self.entries.append(
+            [start, end, name, parent_start, security, parent, row and row.id]
+        )
+        self._rows.append(row)
+        self._windows.append((start, end))
+        return position
+
+    def _position(self, parent: int | None, start: int, end: int) -> int | None:
+        return self._positions.get((parent, max(1, start), end))
+
+    def _row(self, parent: int | None, start: int, end: int) -> GroupRange | None:
+        """The project's folder with this span below the entry ``parent`` (None: at the top): the
+        one directly there, else one deeper, where earlier versions put middle groups. Group 0
+        can start at 0 or 1, and an earlier version left it an end one too low."""
+        above = None if parent is None else self._rows[parent]
+        if parent is not None and above is None:
+            return None
+        siblings = self._children.get(None if above is None else above.id, [])
+        below = list(siblings) if above is not None else []
+        for row in below:
+            below += self._children.get(row.id, [])
+        numbered = self._style is not GroupAddressStyle.FREE
+        for rows in (siblings, below):
+            for row in rows:
+                if (row.range_start, row.range_end) == (start, end):
+                    return row
+            for row in rows if start <= 1 else ():
+                ends = (end, end - 1) if numbered else (end,)
+                if row.range_start <= 1 and row.range_end in ends:
+                    return row
+        return None
 
 
 class ProjectService:
@@ -1754,17 +1898,56 @@ class ProjectService:
     def create_group_address(
         self, project_id: str, installation: int, address: int, name: str
     ) -> int:
+        """Create the group address ``address`` with the groups it belongs in and return its id.
+        Raises :class:`GroupAddressInUseError` when the installation has it."""
         state = self._state(project_id)
+        installation_id = self._installation(state, installation).id
+        self._require_unused_group_address(state, installation_id, address)
         levels = ranges_for(address, self._style(state), self.range_names())
         event = CreateGroupAddress(
-            installation_id=self._installation(state, installation).id,
+            installation_id=installation_id,
             address=address,
             name=name,
-            levels=[[start, end, range_name] for start, end, range_name in levels],
+            levels=self._stored_levels(
+                state, self._installation(state, installation).id, levels
+            ),
         )
         state.store.append(event)
         assert event.ga_id is not None
         return event.ga_id
+
+    def _stored_levels(
+        self,
+        state: _Open,
+        installation_id: int,
+        levels: Sequence[tuple[int, int, str]],
+    ) -> list[list[Any]]:
+        """The chain ``levels`` (see :func:`ranges_for`) as an event finds the group ranges:
+        main group 0 and middle group 0/0 with the span they have in the project. It starts at 1,
+        or at 0 when it was imported so or an earlier version gave the group the number 0."""
+        stored: list[list[Any]] = []
+        parent_id: int | None = None
+        for start, end, name in levels:
+            row = None
+            # Below a group that does not exist yet there is none.
+            if start <= 1 and (not stored or parent_id is not None):
+                row = (
+                    state.session.query(GroupRange)
+                    .filter(
+                        GroupRange.installation_id == installation_id,
+                        GroupRange.parent_id.is_(None)
+                        if parent_id is None
+                        else GroupRange.parent_id == parent_id,
+                        GroupRange.range_start <= 1,
+                    )
+                    .order_by(GroupRange.range_start.desc(), GroupRange.id)
+                    .first()
+                )
+            if row is not None:
+                start, end = row.range_start, row.range_end
+            parent_id = None if row is None else row.id
+            stored.append([start, end, name])
+        return stored
 
     def create_group_range(
         self,
@@ -1880,13 +2063,14 @@ class ProjectService:
     ) -> int:
         """Create the group address ``address`` in the group range ``range_id`` (which must hold
         it) and return its id. Raises ``KeyError`` for an unknown range, ``ValueError`` when the
-        address is outside it."""
+        address is outside it, :class:`GroupAddressInUseError` when the installation has it."""
         state = self._state(project_id)
         group_range = state.session.get(GroupRange, range_id)
         if group_range is None:
             raise KeyError(f"No group range with id {range_id}")
         if not group_range.range_start <= address <= group_range.range_end:
             raise ValueError(f"Group address {address} is outside range {range_id}")
+        self._require_unused_group_address(state, group_range.installation_id, address)
         chain: list[GroupRange] = []
         node: GroupRange | None = group_range
         while node is not None:
@@ -1901,6 +2085,27 @@ class ProjectService:
         state.store.append(event)
         assert event.ga_id is not None
         return event.ga_id
+
+    def _require_unused_group_address(
+        self, state: _Open, installation_id: int, address: int
+    ) -> None:
+        """Raise :class:`GroupAddressInUseError` when the installation has ``address``. Not a
+        matter of the event: the history of a project may hold the creation of duplicates."""
+        used = (
+            state.session.query(GroupAddress.id, GroupAddress.name)
+            .join(GroupRange, GroupAddress.group_range_id == GroupRange.id)
+            .filter(
+                GroupRange.installation_id == installation_id,
+                GroupAddress.address == address,
+            )
+            .order_by(GroupAddress.id)
+            .first()
+        )
+        if used is not None:
+            ga_id, name = used
+            raise GroupAddressInUseError(
+                format_ga(address, self._style(state)), ga_id, name
+            )
 
     def used_group_addresses(self, project_id: str, installation: int) -> set[int]:
         """The group addresses the installation has, as numbers."""
@@ -1987,33 +2192,21 @@ class ProjectService:
         if export.style is not style:
             raise GroupAddressStyleMismatch(export.style, style)
         inst = self._installation(state, installation)
-        ranges: list[list[Any]] = []
-
-        def add_range(gr: GaRange, parent_start: int | None) -> None:
-            ranges.append(
-                [gr.range_start, gr.range_end, gr.name, parent_start, gr.security]
-            )
-            for child in gr.children:
-                add_range(child, gr.range_start)
-
+        folders = _ImportFolders(
+            state.session.query(GroupRange)
+            .filter(GroupRange.installation_id == inst.id)
+            .order_by(GroupRange.range_start, GroupRange.id)
+            .all(),
+            style,
+            self.range_names(),
+        )
         for gr in export.ranges:
-            add_range(gr, None)
-        windows = [(entry[0], entry[1]) for entry in ranges] + [
-            (start, end)
-            for start, end in state.session.query(
-                GroupRange.range_start, GroupRange.range_end
-            ).filter(GroupRange.installation_id == inst.id)
-        ]
-        names = self.range_names()
+            folders.add_file_range(gr, None)
+        in_project = self.used_group_addresses(project_id, installation)
         for addr in export.addresses:
-            if any(start <= addr.address <= end for start, end in windows):
-                continue
-            parent_start: int | None = None
-            for start, end, name in ranges_for(addr.address, style, names):
-                if (start, end) not in windows:
-                    ranges.append([start, end, name, parent_start])
-                    windows.append((start, end))
-                parent_start = start
+            if addr.address not in in_project:
+                folders.add_missing(addr.address)
+        ranges = folders.entries
 
         event = ImportGroupAddresses(
             installation_id=inst.id,
@@ -2111,17 +2304,10 @@ class ProjectService:
         from the object it is linked to stays one action."""
         state = self._state(project_id)
         self._check_secure_link(state, com_object_id, group_address_id)
-        if not sending:
-            sending = (
-                state.session.query(ComObjectLink.id)
-                .filter_by(com_object_id=com_object_id, is_sending=True)
-                .first()
-                is None
-            )
         event = LinkComObject(
             com_object_id=com_object_id,
             group_address_id=group_address_id,
-            is_sending=sending,
+            is_sending=sending or self._sends_nowhere(state.session, com_object_id),
             target=target,
         )
         if derive_datapoint_type:
@@ -2144,6 +2330,16 @@ class ProjectService:
         return event.link_id
 
     @staticmethod
+    def _sends_nowhere(session: Session, com_object_id: int) -> bool:
+        """Whether the group object has no sending link yet, so that a new one becomes it."""
+        return (
+            session.query(ComObjectLink.id)
+            .filter_by(com_object_id=com_object_id, is_sending=True)
+            .first()
+            is None
+        )
+
+    @staticmethod
     def _check_secure_link(
         state: _Open, com_object_id: int, group_address_id: int
     ) -> None:
@@ -2159,9 +2355,14 @@ class ProjectService:
                 "a secured group address can only be linked to devices commissioned securely"
             )
 
-    def set_com_object_sending(self, project_id: str, link_id: int) -> None:
-        """Set this link as the com-object's sender, clearing the bit on its siblings."""
-        self._state(project_id).store.append(SetComObjectSending(link_id=link_id))
+    def set_com_object_sending(
+        self, project_id: str, link_id: int, *, target: str = ""
+    ) -> None:
+        """Set this link as the com-object's sender, clearing the bit on its siblings;
+        ``target`` names the group object in the history."""
+        self._state(project_id).store.append(
+            SetComObjectSending(link_id=link_id, target=target)
+        )
 
     def set_com_object_acknowledgement(
         self, project_id: str, com_object_id: int, group_address_id: int, enabled: bool
@@ -2209,6 +2410,61 @@ class ProjectService:
                 )
         rows.append(["device", co.device_id, {"communication_part_loaded": False}])
         self.set_fields(project_id, rows)
+
+    def com_object_flags_set(self, project_id: str) -> dict[int, set[str]]:
+        """The flags the history says were set on a group object, by its id. Early versions
+        stored only the flag itself, not that it was set (its ``_override``)."""
+        found: dict[int, set[str]] = {}
+
+        def read(kind: str, data: dict[str, Any]) -> None:
+            for event in data.get("events", ()):
+                read(event.get("type", ""), event.get("data", {}))
+            if kind == SetComObjectFlag.event_type and "com_object_id" in data:
+                flags = found.setdefault(data["com_object_id"], set())
+                if data["value"] is None:
+                    flags.discard(data["flag"])
+                else:
+                    flags.add(data["flag"])
+
+        # Only the steps that set a flag, alone or together with others, are read.
+        for kind, data in (
+            self._state(project_id)
+            .session.query(EventModel.type, EventModel.data)
+            .filter(
+                EventModel.reverted.is_(False),
+                or_(
+                    EventModel.type == SetComObjectFlag.event_type,
+                    EventModel.data.cast(String).contains(SetComObjectFlag.event_type),
+                ),
+            )
+            .order_by(EventModel.id)
+        ):
+            read(kind, data)
+        return {com_object_id: flags for com_object_id, flags in found.items() if flags}
+
+    def acknowledged_links(self, project_id: str) -> set[tuple[int, int]]:
+        """The links whose group object acknowledges the group address, as (group object id,
+        group address id)."""
+        from xknxeditor.proj.core.acknowledgements import names_address
+
+        rows = (
+            self._state(project_id)
+            .session.query(
+                ComObject.id,
+                ComObject.acknowledges,
+                GroupAddress.id,
+                GroupAddress.source_id,
+            )
+            .join(ComObjectLink, ComObjectLink.com_object_id == ComObject.id)
+            .join(GroupAddress, GroupAddress.id == ComObjectLink.group_address_id)
+            .filter(ComObject.acknowledges.is_not(None))
+            .all()
+        )
+        return {
+            (co_id, ga_id)
+            for co_id, tokens, ga_id, source_id in rows
+            if names_address(tokens, source_id)
+        }
 
     def set_com_object_flag(
         self,
@@ -3063,7 +3319,9 @@ class ProjectService:
         tool_managed: bool = True,
         label: str | None = None,
     ) -> bool:
-        """Change the IP settings of an IP device in one undo step; ``None`` leaves a value.
+        """Change the IP settings of an IP device in one undo step; ``None`` leaves a value. One
+        that is never right raises ``IpSettingsError``, a ``ValueError`` (see
+        :func:`~xknxeditor.proj.core.ip_settings.check_values`).
 
         ``assign`` is "Auto" or "Fixed"; the addresses are read by
         :func:`~xknxeditor.proj.core.ip_settings.parse_ipv4` and stored dotted. Changing
@@ -3078,13 +3336,24 @@ class ProjectService:
             raise ValueError(f"unknown IP assignment: {assign!r}")
         old_assign = current.get("Assign") or ASSIGN_AUTO
         new_assign = assign or old_assign
-        addresses: dict[str, str | None] = {}
-        for key, value in (
-            ("IPAddress", ip_address),
-            ("SubnetMask", subnet_mask),
-            ("DefaultGateway", default_gateway),
-        ):
-            addresses[key] = current.get(key) if value is None else parse_ipv4(value)
+        new = {
+            key: None if value is None else parse_ipv4(value)
+            for key, value in (
+                ("IPAddress", ip_address),
+                ("SubnetMask", subnet_mask),
+                ("DefaultGateway", default_gateway),
+            )
+        }
+        check_values(
+            ip_address=new["IPAddress"],
+            subnet_mask=new["SubnetMask"],
+            default_gateway=new["DefaultGateway"],
+            fixed=tool_managed and new_assign == ASSIGN_FIXED,
+        )
+        addresses = {
+            key: current.get(key) if value is None else value
+            for key, value in new.items()
+        }
         if new_assign == old_assign and all(
             addresses[key] == current.get(key) for key in addresses
         ):
@@ -4411,6 +4680,20 @@ class ProjectService:
                 keys[ga.address] = key
         return keys
 
+    def group_key_digests(self, project_id: str) -> dict[int, str]:
+        """A digest of the stored key of every group address that has one, by the group address's
+        id: tells whether two keys are the same without handing them out. Only reads the project
+        (:meth:`group_keys` makes the keys that are missing)."""
+        state = self._state(project_id)
+        digests: dict[int, str] = {}
+        for ga_id, stored in state.session.query(
+            GroupAddress.id, GroupAddress.security_key
+        ).filter(GroupAddress.security_key.is_not(None)):
+            key = _key(state.cipher.value(stored) if state.cipher else stored)
+            if key is not None:
+                digests[ga_id] = hashlib.sha256(key).hexdigest()
+        return digests
+
     def security_proxy_table(
         self,
         project_id: str,
@@ -4508,19 +4791,30 @@ class ProjectService:
         device_ids: Sequence[int],
         can_send: Callable[[int], bool] | None = None,
         with_link: tuple[int, int] | None = None,
+        sending_link: int | None = None,
+        *,
+        link_sends: bool = False,
     ) -> dict[int, tuple[int, int]]:
         """How many group keys and senders the devices' security tables hold (see
         :meth:`group_security`), with the link ``(com object id, group address id)`` counted in
-        as well (it is not stored)."""
+        as :meth:`link_com_object` makes it (``link_sends`` is its ``sending``), or as if the
+        group object of the link with the id ``sending_link`` sent on that one (neither is
+        stored)."""
         session = self._state(project_id).session
-        nested = session.begin_nested() if with_link is not None else None
+        tried = with_link is not None or sending_link is not None
+        nested = session.begin_nested() if tried else None
         try:
+            if sending_link is not None:
+                SetComObjectSending(link_id=sending_link).apply(session)
+                session.flush()
             if with_link is not None:
-                session.add(
-                    ComObjectLink(
-                        com_object_id=with_link[0], group_address_id=with_link[1]
-                    )
-                )
+                com_object_id, group_address_id = with_link
+                LinkComObject(
+                    com_object_id=com_object_id,
+                    group_address_id=group_address_id,
+                    is_sending=link_sends
+                    or self._sends_nowhere(session, com_object_id),
+                ).apply(session)
                 session.flush()
             security = project_security(session)
             sizes: dict[int, tuple[int, int]] = {}
@@ -4702,7 +4996,7 @@ class ProjectService:
                 group_address_id=group_address_id,
                 installation_id=installation_id,
                 address=new_address,
-                levels=[[start, end, name] for start, end, name in levels],
+                levels=self._stored_levels(state, installation_id, levels),
             )
         )
 
@@ -4799,8 +5093,9 @@ class ProjectService:
         addresses move with it. Undoable.
 
         Raises ``ValueError`` for a number out of range, one in use by another group beside it, or
-        a project in the Free style (its groups have no number); ``KeyError`` for an unknown
-        range."""
+        a project in the Free style (its groups have no number), and
+        :class:`ReservedGroupAddressError` when one of its group addresses would become 0/0/0;
+        ``KeyError`` for an unknown range."""
         state = self._state(project_id)
         group_range = state.session.get(GroupRange, range_id)
         if group_range is None:
@@ -4817,7 +5112,7 @@ class ProjectService:
             if not 0 <= number <= 7:
                 raise ValueError(f"middle group {number} is not between 0 and 7")
             start = (parent.range_start & ~0x7FF) | (number << 8)
-        offset = start - group_range.range_start
+        offset = start - numbered_start(group_range.range_start)
         if offset == 0:
             return
         end = group_range.range_end + offset
@@ -4828,18 +5123,37 @@ class ProjectService:
         )
         if any(s.range_start <= end and start <= s.range_end for s in siblings):
             raise ValueError(f"group {number} is in use")
-        state.store.append(SetGroupRangeAddress(range_id=range_id, offset=offset))
+        if self._holds_address(group_range, -offset):
+            raise ReservedGroupAddressError(
+                format_ga(-offset, style), format_ga(0, style)
+            )
+        self._check_moved_addresses(state, group_range, offset)
+        state.store.append(
+            SetGroupRangeAddress(
+                range_id=range_id,
+                offset=offset,
+                starts=moved_range_starts(group_range, offset, numbered=True),
+            )
+        )
+
+    def _holds_address(self, group_range: GroupRange, address: int) -> bool:
+        """Whether the group range, or one below it, has the group address ``address``."""
+        return any(ga.address == address for ga in group_range.group_addresses) or any(
+            self._holds_address(child, address) for child in group_range.children
+        )
 
     def move_group_range(
         self, project_id: str, range_id: int, main_group_id: int | None
     ) -> None:
         """Put a middle group below another main group (three-level style), with its group
         addresses: it keeps its number when that is free there, else it gets the lowest free
-        one. In the Free style a range goes into any other range, or to the top with
-        ``main_group_id`` None (see :meth:`_move_free_range`). Undoable.
+        one; 0/0 is not free for a group whose first group address would become 0/0/0. In the
+        Free style a range goes into any other range, or to the top with ``main_group_id`` None
+        (see :meth:`_move_free_range`). Undoable.
 
-        Raises ``ValueError`` when it is no middle group, the target no main group, or no middle
-        group is free there; ``KeyError`` for an unknown range."""
+        Raises ``ValueError`` when it is no middle group, the target no main group, no middle
+        group is free there or a group address it moves to is taken; ``KeyError`` for an unknown
+        range."""
         state = self._state(project_id)
         if self._style(state) is GroupAddressStyle.FREE:
             self._move_free_range(state, range_id, main_group_id)
@@ -4859,16 +5173,22 @@ class ProjectService:
         if group_range.parent_id == target.id:
             return
         used = {(child.range_start >> 8) & 7 for child in target.children}
+        old_start = numbered_start(group_range.range_start)
+        if target.range_start <= 1 and self._holds_address(group_range, old_start):
+            used.add(0)
         own = (group_range.range_start >> 8) & 7
         free = [own] if own not in used else [n for n in range(8) if n not in used]
         if not free:
             raise ValueError("the main group has no free middle group")
         start = (target.range_start & ~0x7FF) | (free[0] << 8)
+        offset = start - old_start
+        self._check_moved_addresses(state, group_range, offset)
         state.store.append(
             MoveGroupRange(
                 range_id=range_id,
                 new_parent_id=target.id,
-                offset=start - group_range.range_start,
+                offset=offset,
+                starts=moved_range_starts(group_range, offset, numbered=True),
             )
         )
 
@@ -4895,11 +5215,13 @@ class ProjectService:
             if node.id == range_id:
                 raise ValueError("a group range cannot go into itself")
             node = node.parent
+        # A range can start at 0, but no group address is there.
         low, high = (
-            (parent.range_start, parent.range_end)
+            (max(1, parent.range_start), parent.range_end)
             if parent is not None
             else (1, 0xFFFF)
         )
+        old_start = max(1, group_range.range_start)
         siblings = state.session.query(
             GroupRange.range_start, GroupRange.range_end
         ).filter(
@@ -4908,7 +5230,7 @@ class ProjectService:
             if parent_id is None
             else GroupRange.parent_id == parent_id,
         )
-        size = group_range.range_end - group_range.range_start + 1
+        size = group_range.range_end - old_start + 1
         taken = list(siblings)
         start = place_range(
             low,
@@ -4916,40 +5238,57 @@ class ProjectService:
             taken,
             size,
             Allocation.START_WITH,
-            group_range.range_start,
+            old_start,
         )
         if start is None:
             raise ValueError("the group range does not fit there")
-        offset = start - group_range.range_start
-        if offset:
-            moving: dict[int, int] = {}
-            nodes = [group_range]
-            while nodes:
-                each = nodes.pop()
-                moving.update((ga.id, ga.address) for ga in each.group_addresses)
-                nodes.extend(each.children)
-            used = {
-                address
-                for (ga_id, address) in state.session.query(
-                    GroupAddress.id, GroupAddress.address
-                )
-                .join(GroupRange, GroupAddress.group_range_id == GroupRange.id)
-                .filter(GroupRange.installation_id == group_range.installation_id)
-                if ga_id not in moving
-            }
-            if any(address + offset in used for address in moving.values()):
-                raise ValueError("a group address it moves to is taken")
+        offset = start - old_start
+        self._check_moved_addresses(state, group_range, offset)
         state.store.append(
-            MoveGroupRange(range_id=range_id, new_parent_id=parent_id, offset=offset)
+            MoveGroupRange(
+                range_id=range_id,
+                new_parent_id=parent_id,
+                offset=offset,
+                starts=moved_range_starts(group_range, offset, numbered=False),
+            )
         )
+
+    @staticmethod
+    def _check_moved_addresses(
+        state: _Open, group_range: GroupRange, offset: int
+    ) -> None:
+        """Raise ``ValueError`` when a group address of the range, or of one below it, cannot
+        move by ``offset``. A range can hold one outside its span (in the Free style any address
+        can be typed), or a range outside it (which earlier versions imported)."""
+        if not offset:
+            return
+        moving: dict[int, int] = {}
+        nodes = [group_range]
+        while nodes:
+            node = nodes.pop()
+            moving.update((ga.id, ga.address + offset) for ga in node.group_addresses)
+            nodes.extend(node.children)
+        if not all(is_group_address(address) for address in moving.values()):
+            raise ValueError("the group range does not fit there")
+        used = {
+            address
+            for (ga_id, address) in state.session.query(
+                GroupAddress.id, GroupAddress.address
+            )
+            .join(GroupRange, GroupAddress.group_range_id == GroupRange.id)
+            .filter(GroupRange.installation_id == group_range.installation_id)
+            if ga_id not in moving
+        }
+        if not used.isdisjoint(moving.values()):
+            raise ValueError("a group address it moves to is taken")
 
     def move_group_address(
         self, project_id: str, group_address_id: int, range_id: int
     ) -> None:
         """Put a group address into another group (a middle group, or a main group in the
-        two-level style): it keeps its number within the group when that is free there, else it
-        gets the lowest free one; its links move with it. In the Free style it goes into any
-        range and keeps its address when the range spans it. Undoable.
+        two-level style): it keeps its number within the group when that is free there (0/0/0
+        never is), else it gets the lowest free one; its links move with it. In the Free style it
+        goes into any range and keeps its address when the range spans it. Undoable.
 
         Raises ``ValueError`` when the group holds no group addresses or has none free;
         ``KeyError`` for an unknown group address or range."""
@@ -4973,15 +5312,35 @@ class ProjectService:
             address
             for (address,) in state.session.query(GroupAddress.address)
             .join(GroupRange, GroupAddress.group_range_id == GroupRange.id)
-            .filter(GroupRange.installation_id == target.installation_id)
+            .filter(
+                GroupRange.installation_id == target.installation_id,
+                GroupAddress.id != ga.id,
+            )
         }
-        own = target.range_start + (ga.address - ga.group_range.range_start)
-        candidates = [own] if target.range_start <= own <= target.range_end else []
+        own = (
+            numbered_start(target.range_start)
+            + ga.address
+            - numbered_start(ga.group_range.range_start)
+        )
+        # First the address it has: it can lie in a main group, beside its middle group.
+        candidates = [
+            address
+            for address in (ga.address, own)
+            if target.range_start <= address <= target.range_end
+            and is_group_address(address)
+        ]
         candidates += range(max(target.range_start, 1), target.range_end + 1)
         address = next((a for a in candidates if a not in used), None)
         if address is None:
             raise ValueError("the group has no free group address")
-        self.set_group_address_address(project_id, group_address_id, address)
+        state.store.append(
+            SetGroupAddressAddress(
+                group_address_id=ga.id,
+                installation_id=target.installation_id,
+                address=address,
+                group_range_id=target.id,
+            )
+        )
 
     def _move_free_group_address(
         self, state: _Open, ga: GroupAddress, target: GroupRange
@@ -6594,6 +6953,7 @@ class ProjectService:
             effective_security_mode=effective_mode(ga),
             forced_by=_forced_by(ga.group_range),
             central=ga.central,
+            unfiltered=ga.unfiltered,
             written_by_another_program=ga.written_by_another_program,
             written_by_another_program_from=_written_from(ga.group_range),
         )
@@ -6625,6 +6985,7 @@ class ProjectService:
             comment,
             security_mode,
             central,
+            unfiltered,
             written_by_another_program,
         ) in session.query(
             GroupAddress.id,
@@ -6636,6 +6997,7 @@ class ProjectService:
             GroupAddress.comment,
             GroupAddress.security_mode,
             GroupAddress.central,
+            GroupAddress.unfiltered,
             GroupAddress.written_by_another_program,
         ).order_by(GroupAddress.id):
             forced_by = forced[range_id]
@@ -6655,6 +7017,7 @@ class ProjectService:
                 ),
                 forced_by=forced_by,
                 central=central,
+                unfiltered=unfiltered,
                 written_by_another_program=written_by_another_program,
                 written_by_another_program_from=written[range_id],
             )
@@ -6888,7 +7251,7 @@ class ProjectService:
             query = query.filter(Device.id != exclude)
         clash = query.first()
         if clash is not None:
-            raise ValueError(
+            raise IndividualAddressInUseError(
                 f"Individual address {address} already used on this line by device {clash.id}"
             )
         additional = (
@@ -6902,7 +7265,7 @@ class ProjectService:
             .first()
         )
         if additional is not None:
-            raise ValueError(
+            raise IndividualAddressInUseError(
                 f"Individual address {address} already used on this line as an additional "
                 f"address of device {additional.device_id}"
             )

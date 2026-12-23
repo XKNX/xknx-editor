@@ -29,10 +29,10 @@ another plugin instance.
  └─────────┘ └─────────┘ └─────────┘ └────────┘ └─────────┘ └─────────┘
 ```
 
-Besides the four services, `PluginAPI` (`plugins/base/api.py`) carries UI callbacks set by
-`main.py` (`notify`, `warn`, `main_thread`, `run_background`, `request_project_password`) and some
-set by the project plugin (`ask_device_certificate`, `queue_program`, `queue_action`,
-`cancel_operation`).
+Besides the services, `PluginAPI` (`plugins/base/api.py`) carries UI callbacks set by
+`main.py` (`notify`, `warn`, `main_thread`, `run_background`, `request_project_password`). The project plugin
+sets `ask_device_certificate`. The operations service sets `queue_program`, `queue_action` and
+`cancel_operation`.
 
 `main.py::KnxGuiApp.__init__` instantiates and wires every plugin directly — there is no dynamic
 plugin loading despite `base/registry.PluginRegistry` (entry-point discovery scaffolding) existing;

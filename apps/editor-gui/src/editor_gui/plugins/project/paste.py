@@ -1013,6 +1013,7 @@ class Paster:
         )
         if pool.room() < len(sources) * count:
             raise PasteError("group_ranges")
+        addresses = self._core.used_group_addresses(self._pid, self._installation)
         created: list[int] = []
         for _ in range(count):
             for source in sources:
@@ -1024,7 +1025,7 @@ class Paster:
                 number = pool.take(own)
                 if number is None:
                     continue
-                new_id = self._range_copy(source, parent_id, number)
+                new_id = self._range_copy(source, parent_id, number, addresses)
                 if new_id is not None:
                     created.append(new_id)
         return created
@@ -1103,10 +1104,11 @@ class Paster:
         return new_id
 
     def _range_copy(
-        self, source: GroupRange, parent_id: int | None, number: int
+        self, source: GroupRange, parent_id: int | None, number: int, used: set[int]
     ) -> int | None:
         """A copy of the group ``source`` numbered ``number`` below ``parent_id``, with its
-        middle groups (same numbers) and group addresses (same place in the group)."""
+        middle groups (same numbers) and group addresses (same place in the group, but not on an
+        address in ``used``, which gets those it takes: of duplicates only the first)."""
         new_id = self._core.create_group_range(
             self._pid, self._installation, parent_id, source.name, number=number
         )
@@ -1115,14 +1117,15 @@ class Paster:
         self._set("group_range", new_id, _values(source, _GROUP_RANGE_FIELDS))
         copy = self.row(GroupRange, new_id)
         for child in sorted(source.children, key=lambda r: r.range_start):
-            self._range_copy(child, new_id, (child.range_start >> 8) & 0x7)
+            self._range_copy(child, new_id, (child.range_start >> 8) & 0x7, used)
         source_base = group_base(source.range_start, self._style)
         copy_base = group_base(copy.range_start, self._style)
         for ga in sorted(source.group_addresses, key=lambda ga: ga.address):
             address = copy_base + ga.address - source_base
-            if copy.range_start <= address <= copy.range_end:
+            if copy.range_start <= address <= copy.range_end and address not in used:
                 ga_id = self.new_group_address(ga, copy, address)
                 self.copy_security(ga, ga_id)
+                used.add(address)
         return new_id
 
     # -- lines and segments ---------------------------------------------------------------------

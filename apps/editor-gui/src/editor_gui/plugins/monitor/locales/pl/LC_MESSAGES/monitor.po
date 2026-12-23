@@ -157,6 +157,9 @@ msgstr "Monitor magistrali łączy interfejs w trybie monitora magistrali. Gdy m
 msgid "The bus monitor is not supported for this connection type. It needs a tunnelling connection."
 msgstr "Monitor magistrali nie jest obsługiwany dla tego typu połączenia. Wymaga połączenia tunelowego."
 
+msgid "No gateway address is set."
+msgstr "Nie ustawiono adresu bramki."
+
 msgid "The interface does not support bus monitor mode."
 msgstr "Interfejs nie obsługuje trybu monitora magistrali."
 

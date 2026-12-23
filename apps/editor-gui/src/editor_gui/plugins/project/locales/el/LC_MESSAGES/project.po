@@ -250,6 +250,12 @@ msgstr "Εκτεταμένη Αντιγραφή"
 msgid "Replace Device"
 msgstr "Αντικατάσταση Συσκευής"
 
+msgid "A device cannot replace itself. Select another device."
+msgstr "Μια συσκευή δεν μπορεί να αντικατασταθεί από τον εαυτό της. Επιλέξτε άλλη συσκευή."
+
+msgid "Nothing was changed: {reason}"
+msgstr "Δεν άλλαξε τίποτα: {reason}"
+
 msgid "Swap a device for another model (a template device already in the project), keeping its group-address links. Group objects are matched by number and size; unmatched ones are reported. Parameters are not carried over."
 msgstr "Αντικατάσταση μιας συσκευής με άλλο μοντέλο (μια συσκευή-πρότυπο που υπάρχει ήδη στο έργο), διατηρώντας τις συνδέσεις διευθύνσεων ομάδων. Τα αντικείμενα επικοινωνίας αντιστοιχίζονται κατά αριθμό και μέγεθος· όσα δεν αντιστοιχίζονται αναφέρονται. Οι παράμετροι δεν μεταφέρονται."
 
@@ -288,6 +294,18 @@ msgstr "Έργο KNX (*.knxproj *.xknx *.zip)"
 
 msgid "Compared with {name}:"
 msgstr "Σε σύγκριση με {name}:"
+
+msgid "Unfiltered"
+msgstr "Χωρίς φιλτράρισμα"
+
+msgid "Comment formatted differently"
+msgstr "Διαφορετική μορφοποίηση σχολίου"
+
+msgid "Security key differs"
+msgstr "Το κλειδί ασφαλείας διαφέρει"
+
+msgid "Stored settings differ (not shown as a parameter or group object)"
+msgstr "Οι αποθηκευμένες ρυθμίσεις διαφέρουν (δεν εμφανίζονται ως παράμετρος ή αντικείμενο επικοινωνίας)"
 
 msgid "No differences in devices or group addresses."
 msgstr "Δεν υπάρχουν διαφορές σε συσκευές ή διευθύνσεις ομάδων."
@@ -859,6 +877,12 @@ msgstr "Κατάσταση"
 msgid "no fault reported"
 msgstr "δεν αναφέρθηκε σφάλμα"
 
+msgid "differs from the project: {value}"
+msgstr "διαφέρει από το έργο: {value}"
+
+msgid "now in the project instead of {value}"
+msgstr "τώρα στο έργο αντί για {value}"
+
 msgid "differs from project V{version} — program to apply"
 msgstr "διαφέρει από το έργο V{version} — προγραμματίστε για εφαρμογή"
 
@@ -885,6 +909,21 @@ msgstr "Εκχωρημένη Διεύθυνση IP"
 
 msgid "An invalid IP address was specified."
 msgstr "Καθορίστηκε μη έγκυρη διεύθυνση IP."
+
+msgid "{address} is a multicast address, not a device address"
+msgstr "Η {address} είναι διεύθυνση multicast, όχι διεύθυνση συσκευής"
+
+msgid "{address} is a loopback address, not a device address"
+msgstr "Η {address} είναι διεύθυνση loopback, όχι διεύθυνση συσκευής"
+
+msgid "{address} is a broadcast address, not a device address"
+msgstr "Η {address} είναι διεύθυνση broadcast, όχι διεύθυνση συσκευής"
+
+msgid "{address} is not a device address"
+msgstr "Η {address} δεν είναι διεύθυνση συσκευής"
+
+msgid "{mask} is not a valid subnet mask"
+msgstr "Η {mask} δεν είναι έγκυρη μάσκα υποδικτύου"
 
 msgid "Change assigned IP address of '{0}' to '{1}'."
 msgstr "Η εκχωρημένη διεύθυνση IP του '{0}' άλλαξε σε '{1}'."
@@ -933,6 +972,15 @@ msgstr "Αλλαγή του προγράμματος εφαρμογής…"
 
 msgid "Changing the application program failed"
 msgstr "Η αλλαγή του προγράμματος εφαρμογής απέτυχε"
+
+msgid "Change '{name}' to {program}? The device starts with the defaults of that application program and loses what is listed below. This can be undone."
+msgstr "Αλλαγή του '{name}' σε {program}; Η συσκευή ξεκινά με τις προεπιλογές αυτού του προγράμματος εφαρμογής και χάνει όσα αναφέρονται παρακάτω. Η ενέργεια μπορεί να αναιρεθεί."
+
+msgid "Settings of Group Objects ({count})"
+msgstr "Ρυθμίσεις Αντικειμένων Επικοινωνίας ({count})"
+
+msgid "Names of Channels ({count})"
+msgstr "Ονόματα Καναλιών ({count})"
 
 msgid "Updating the application program failed"
 msgstr "Η ενημέρωση του προγράμματος εφαρμογής απέτυχε"
@@ -1664,8 +1712,38 @@ msgstr "Προωθημένο"
 
 msgid ""
 "XKNX Editor only reads this gateway so far. Use ETS to change its DALI "
-"configuration. The values shown are not verified yet, compare them with ETS."
-msgstr "Το XKNX Editor προς το παρόν μόνο διαβάζει αυτήν την πύλη. Χρησιμοποιήστε το ETS για να αλλάξετε τη διαμόρφωση DALI. Οι τιμές που εμφανίζονται δεν έχουν επαληθευτεί ακόμη, συγκρίνετέ τις με το ETS."
+"configuration."
+msgstr "Το XKNX Editor προς το παρόν μόνο διαβάζει αυτήν την πύλη. Χρησιμοποιήστε το ETS για να αλλάξετε τη διαμόρφωση DALI."
+
+msgid "Read Time Control"
+msgstr "Ανάγνωση χρονικού ελέγχου"
+
+msgid "reading the time control"
+msgstr "ανάγνωση του χρονικού ελέγχου"
+
+msgid "Template {number}"
+msgstr "Πρότυπο {number}"
+
+msgid "Same as in the project"
+msgstr "Ίδιο με το έργο"
+
+msgid "Differs from the project"
+msgstr "Διαφέρει από το έργο"
+
+msgid "The project has no saved time control of this channel to compare with."
+msgstr "Το έργο δεν έχει αποθηκευμένο χρονικό έλεγχο αυτού του καναλιού για σύγκριση."
+
+msgid "In the project: {settings}"
+msgstr "Στο έργο: {settings}"
+
+msgid "In both"
+msgstr "Και στα δύο"
+
+msgid "Only in the gateway"
+msgstr "Μόνο στην πύλη"
+
+msgid "Only in the project"
+msgstr "Μόνο στο έργο"
 
 msgid "Connect to a KNX interface to commission the DALI bus."
 msgstr "Συνδεθείτε σε μια θύρα επικοινωνίας KNX για να θέσετε σε λειτουργία το bus DALI."
@@ -1891,6 +1969,12 @@ msgstr "Ορισμός περιγραφής"
 
 msgid "Set sending group address"
 msgstr "Ορισμός διεύθυνσης ομάδας αποστολής"
+
+msgid "Set sending group address of {target} to {address}"
+msgstr "Ορισμός διεύθυνσης ομάδας αποστολής: {target} → {address}"
+
+msgid "The device's plug-in configuration decides on which address this object sends. Change it there, in Plugin Config."
+msgstr "Η διαμόρφωση plugin της συσκευής καθορίζει σε ποια διεύθυνση στέλνει αυτό το αντικείμενο. Αλλάξτε το εκεί, στη Ρύθμιση plugin."
 
 msgid "Add installation"
 msgstr "Προσθήκη εγκατάστασης"
@@ -2678,6 +2762,12 @@ msgstr "Εισαγάγετε κύρια ομάδα, π.χ. 1."
 msgid "The group has too few free group addresses for the copies."
 msgstr "Η ομάδα έχει πολύ λίγες ελεύθερες διευθύνσεις ομάδας για τα αντίγραφα."
 
+msgid "This was copied in another project, or before this project was opened again. Copy it in this project to paste it."
+msgstr "Αυτό αντιγράφηκε σε άλλο έργο ή πριν ανοίξει ξανά αυτό το έργο. Αντιγράψτε το σε αυτό το έργο για να το επικολλήσετε."
+
+msgid "The configuration was copied in another project, or before this project was opened again: only its parameters can be pasted."
+msgstr "Η διαμόρφωση αντιγράφηκε σε άλλο έργο ή πριν ανοίξει ξανά αυτό το έργο: μπορούν να επικολληθούν μόνο οι παράμετροί της."
+
 msgid "The maximum number of group ranges has been reached."
 msgstr "Έχει επιτευχθεί ο μέγιστος αριθμός ευρών ομάδων."
 
@@ -2800,6 +2890,9 @@ msgstr "Μια περιοχή διευθύνσεων ομάδας δεν μπο�
 
 msgid "A group address of the range is already in use there."
 msgstr "Μια διεύθυνση ομάδας της περιοχής χρησιμοποιείται ήδη εκεί."
+
+msgid "Group address {address} would become {reserved}, which is not valid. Give it another number first."
+msgstr "Η διεύθυνση ομάδας {address} θα γινόταν {reserved}, η οποία δεν είναι έγκυρη. Δώστε της πρώτα άλλον αριθμό."
 
 msgid "Add Areas…"
 msgstr "Προσθήκη Περιοχών…"
@@ -5470,3 +5563,30 @@ msgstr "Η αλλαγή δεν αποθηκεύτηκε: δεν ήταν δυν�
 
 msgid "The project file {path} is write-protected, so changes cannot be saved. To edit the project, save it somewhere else with {save_as}."
 msgstr "Το αρχείο έργου {path} έχει προστασία εγγραφής, επομένως οι αλλαγές δεν μπορούν να αποθηκευτούν. Για να επεξεργαστείτε το έργο, αποθηκεύστε το σε άλλη θέση με {save_as}."
+
+msgid "The reset was sent, but the device did not confirm it. Some devices restart without confirming a reset, so check the device."
+msgstr "Η επαναφορά στάλθηκε, αλλά η συσκευή δεν την επιβεβαίωσε. Ορισμένες συσκευές επανεκκινούν χωρίς να επιβεβαιώσουν την επαναφορά, γι' αυτό ελέγξτε τη συσκευή."
+
+msgid "The device refused the reset (error code {code})."
+msgstr "Η συσκευή απέρριψε την επαναφορά (κωδικός σφάλματος {code})."
+
+msgid "The device refused the reset: access denied."
+msgstr "Η συσκευή απέρριψε την επαναφορά: δεν επιτρέπεται η πρόσβαση."
+
+msgid "The device refused the reset: it does not support this reset type."
+msgstr "Η συσκευή απέρριψε την επαναφορά: δεν υποστηρίζει αυτόν τον τύπο επαναφοράς."
+
+msgid "Not confirmed"
+msgstr "Δεν επιβεβαιώθηκε"
+
+msgid "The other version of the project is kept as {path}."
+msgstr "Η άλλη έκδοση του έργου διατηρείται ως {path}."
+
+msgid "{home} cannot be reached. The editor's local copy was opened instead."
+msgstr "Δεν είναι δυνατή η πρόσβαση στο {home}. Ανοίχτηκε το τοπικό αντίγραφο του επεξεργαστή."
+
+msgid "The project could not be written to {home}: {error}\nYour changes are kept in the editor's local copy. To try again, open the project and close it."
+msgstr "Δεν ήταν δυνατή η εγγραφή του έργου στο {home}: {error}\nΟι αλλαγές σας διατηρούνται στο τοπικό αντίγραφο του επεξεργαστή. Για να δοκιμάσετε ξανά, ανοίξτε το έργο και κλείστε το."
+
+msgid "{home} was changed elsewhere while the project was open, so it was not overwritten. Your changes are kept in the editor's local copy. Open the project again to choose between the two versions."
+msgstr "Το {home} άλλαξε αλλού όσο το έργο ήταν ανοιχτό και γι’ αυτό δεν αντικαταστάθηκε. Οι αλλαγές σας διατηρούνται στο τοπικό αντίγραφο του επεξεργαστή. Ανοίξτε ξανά το έργο για να επιλέξετε μία από τις δύο εκδόσεις."

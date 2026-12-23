@@ -40,6 +40,9 @@ msgstr "Zlúčiť"
 msgid "Keep each target's existing links and only add the copied ones."
 msgstr "Zachovať existujúce prepojenia cieľov a len pridať skopírované."
 
+msgid "This was copied in another project, or before this project was opened again. Copy it in this project to paste it."
+msgstr "Toto bolo skopírované v inom projekte alebo pred opätovným otvorením tohto projektu. Ak to chcete prilepiť, skopírujte to v tomto projekte."
+
 msgid "Copy Links"
 msgstr "Kopírovať prepojenia"
 

@@ -1,7 +1,6 @@
 """GUI project facade: lazy device view over ProjectService with selection and pub/sub."""
 
 import base64
-import binascii
 import contextlib
 import datetime
 import functools
@@ -10,7 +9,6 @@ import io
 import os
 import platform
 import re
-import shutil
 import subprocess
 import threading
 import time
@@ -23,22 +21,19 @@ from collections.abc import (
     Iterable,
     Iterator,
     Mapping,
-    Sequence,
 )
-from dataclasses import dataclass, field, replace
+from dataclasses import dataclass, field
 from pathlib import Path
-from typing import TYPE_CHECKING, Any, Literal, NamedTuple, cast
+from typing import TYPE_CHECKING, Any, cast
 
 from editor_gui.concurrency import (
     io_guarded,
     raise_on_refusal,
     revision_cached,
-    revision_cached_by_args,
 )
 from editor_gui.device import (
     FLAG_LABELS,
     ComObject,
-    ComObjectFlags,
     Device,
     UnloadedDevice,
     address_order,
@@ -46,7 +41,7 @@ from editor_gui.device import (
     flag_letter,
     priority_text,
 )
-from editor_gui.device_info import device_app_version_text, serial_to_project
+from editor_gui.device_info import device_app_version_text
 from editor_gui.device_plugins import ConfigurationApp, configuration_apps
 from editor_gui.device_snapshot import (
     SnapshotState,
@@ -56,10 +51,8 @@ from editor_gui.device_snapshot import (
     snapshot_state,
 )
 from editor_gui.dpt import dpt_from_token
-from editor_gui.hardware_text import current_text
 from editor_gui.plugin_providers import fixed_priority, native_blob_names
 from editor_gui.plugins.project.code_page import code_page_text
-from editor_gui.plugins.project.commissioning import LOADED_PARTS, pending_download_text
 from editor_gui.plugins.project.element_status import status_label, usage_label
 from editor_gui.plugins.project.extended_copy import (
     ExtendedCopyOptions,
@@ -72,11 +65,112 @@ from editor_gui.plugins.project.extended_copy import (
     range_level,
 )
 from editor_gui.plugins.project.history import HistoryEntry
+from editor_gui.plugins.project.local_copy import (
+    Choice,
+    LocalCopy,
+    WriteBack,
+    copy_atomic,
+)
 from editor_gui.plugins.project.medium_text import (
     medium_error_text,
     segment_display_name,
 )
+from editor_gui.plugins.project.object_linking import sending_first
 from editor_gui.plugins.project.paste import PasteError, PasteKind, Paster, PasteTarget
+from editor_gui.plugins.project.service_mixins import ParamMode as ParamMode
+from editor_gui.plugins.project.service_mixins._declared import Declared
+from editor_gui.plugins.project.service_mixins.app_change import AppChangeMixin
+from editor_gui.plugins.project.service_mixins.app_change import (
+    UpdateApplicationResult as UpdateApplicationResult,
+)
+from editor_gui.plugins.project.service_mixins.dali import DaliMixin
+from editor_gui.plugins.project.service_mixins.downloads import (
+    DownloadsMixin,
+)
+from editor_gui.plugins.project.service_mixins.downloads import IpSettings as IpSettings
+from editor_gui.plugins.project.service_mixins.group_links import (
+    Assignment as Assignment,
+)
+from editor_gui.plugins.project.service_mixins.group_links import (
+    CouplerFilterTable as CouplerFilterTable,
+)
+from editor_gui.plugins.project.service_mixins.group_links import (
+    FilterTableEntry as FilterTableEntry,
+)
+from editor_gui.plugins.project.service_mixins.group_links import (
+    GroupAddressInfo as GroupAddressInfo,
+)
+from editor_gui.plugins.project.service_mixins.group_links import GroupLinksMixin
+from editor_gui.plugins.project.service_mixins.mdt import MdtMixin
+from editor_gui.plugins.project.service_mixins.navigation import (
+    NavigationMixin,
+    _NavigationState,
+    _stored_kind,
+)
+from editor_gui.plugins.project.service_mixins.plugin_config import (
+    MissingGroupAddresses as MissingGroupAddresses,
+)
+from editor_gui.plugins.project.service_mixins.plugin_config import (
+    PluginConfigMixin,
+    _qualified_com_object_ref,
+)
+from editor_gui.plugins.project.service_mixins.product_data import (
+    BuildCancelled as BuildCancelled,
+)
+from editor_gui.plugins.project.service_mixins.product_data import (
+    ProductDataMixin,
+    _device_source_key,
+    _ProductJob,
+)
+from editor_gui.plugins.project.service_mixins.project_info import (
+    _INSTALLATION,
+    ProjectInfoMixin,
+)
+from editor_gui.plugins.project.service_mixins.project_info import (
+    BuildingsView as BuildingsView,
+)
+from editor_gui.plugins.project.service_mixins.project_info import (
+    ProjectInfo as ProjectInfo,
+)
+from editor_gui.plugins.project.service_mixins.project_info import (
+    ProjectTrace as ProjectTrace,
+)
+from editor_gui.plugins.project.service_mixins.security import (
+    FACTORY_RESET as FACTORY_RESET,
+)
+from editor_gui.plugins.project.service_mixins.security import SecurityMixin
+from editor_gui.plugins.project.service_mixins.security_rules import (
+    IpSecureInterface as IpSecureInterface,
+)
+from editor_gui.plugins.project.service_mixins.security_rules import (
+    IpSecureSettings as IpSecureSettings,
+)
+from editor_gui.plugins.project.service_mixins.security_rules import (
+    _int_or,
+    _ProductSecurity,
+)
+from editor_gui.plugins.project.service_mixins.security_rules import (
+    ip_secure_users as ip_secure_users,
+)
+from editor_gui.plugins.project.service_mixins.security_rules import (
+    tunnelling_users as tunnelling_users,
+)
+from editor_gui.plugins.project.service_mixins.smarttouch import SmartTouchMixin
+from editor_gui.plugins.project.service_mixins.topology import (
+    RouteCoupler as RouteCoupler,
+)
+from editor_gui.plugins.project.service_mixins.topology import (
+    TopologyMixin,
+    _Area,
+    _Line,
+    _Segment,
+)
+from editor_gui.plugins.project.service_mixins.topology import (
+    additional_address_error_text as additional_address_error_text,
+)
+from editor_gui.plugins.project.service_mixins.topology import (
+    line_display_name as line_display_name,
+)
 from editor_gui.plugins.project.space_text import space_error_text
 from editor_gui.plugins.project.strings import S
 from editor_gui.settings import config_dir
@@ -97,6 +191,7 @@ from xknxeditor.proj import (
     AdditionalAddressError,
     ProjectStorageError,
     ProjectWriteError,
+    ReservedGroupAddressError,
     WriteProblem,
     ensure_sqlite_writable,
 )
@@ -109,37 +204,17 @@ from xknxeditor.proj.core.addressing import (
     RangeNames,
     format_ga,
     parse_ga,
-    parse_ia,
 )
-from xknxeditor.proj.core.bus_load import BusLoad, Hardware
-from xknxeditor.proj.core.coupler_rules import CouplerDevice
 from xknxeditor.proj.core.dpt import normalize_datapoint_type
 from xknxeditor.proj.core.event_store import StepRefused
 from xknxeditor.proj.core.export_inputs import (
     ExportCacheRows,
-    ExportDevice,
-    ExportInputCache,
-    ExportInputs,
-    ModuleArguments,
     TreeRow,
-    evaluate_export_inputs,
-    export_input_key,
 )
-from xknxeditor.proj.core.export_inputs import (
-    group_object_trees as evaluate_group_object_trees,
-)
-from xknxeditor.proj.core.export_inputs import (
-    module_arguments as evaluate_module_arguments,
-)
+from xknxeditor.proj.core.ga_export import GaCsvExport
 from xknxeditor.proj.core.ga_export import write_ga_csv as _write_ga_csv
-from xknxeditor.proj.core.ga_security import SecurityContext
-from xknxeditor.proj.core.identity import qualified_com_object_ref
-from xknxeditor.proj.core.ip_secure import PASSWORD_ACCESS_TYPES
-from xknxeditor.proj.core.manufacturer_xml import DeviceProduct as ProductRefs
 from xknxeditor.proj.core.medium import (
-    IP_ROUTER_MASKS,
     MEDIUM_NAMES,
-    MEDIUM_RF,
     MEDIUM_TP,
     MediumError,
     device_fits,
@@ -148,67 +223,29 @@ from xknxeditor.proj.core.medium import (
     parse_domain_address,
     sub_segment_media,
 )
-from xknxeditor.proj.core.modified import project_timestamp
 from xknxeditor.proj.core.paste import GroupAddressCopy, PasteOptions
-from xknxeditor.proj.core.product_data import Row, missing_programs, product_rows
+from xknxeditor.proj.core.product_data import Row
 from xknxeditor.proj.core.project_secrets import check_project_password
-from xknxeditor.proj.core.rich_text import parse_rich_text, plain_text
 from xknxeditor.proj.core.service import DEFAULT_MULTICAST_ADDRESS
-from xknxeditor.proj.core.space_rules import SpaceRuleError, holds_devices
-from xknxeditor.vendor.smarttouch import ROOT as SMARTTOUCH_ROOT
+from xknxeditor.proj.core.space_rules import SpaceRuleError
 
 if TYPE_CHECKING:
-    from editor_gui.manufacturer_help import HelpFile
-    from editor_gui.plugin_blob_readers.dali_backup.e64pro import Edit as E64Edit
-    from editor_gui.plugin_params import PluginMapping, PluginSectionView
-    from editor_gui.plugin_providers import (
-        NativeConfiguration,
-        NativeObject,
-        PluginCapabilities,
-        PluginProvider,
-    )
     from editor_gui.plugins.base import Logger
     from editor_gui.plugins.catalog.service import CatalogService
-    from editor_gui.plugins.connection.service import SecureTunnel
-    from editor_gui.plugins.keyring.service import KeyringIpSecrets, KeyringService
     from editor_gui.plugins.project.project_diff import (
         DetailRow,
-        DeviceSnap,
-        DiffProgress,
-        DiffResult,
     )
     from editor_gui.plugins.project.project_model import ProjectModelSnapshot
-    from editor_gui.plugins.project.smarttouch import Live
-    from editor_gui.programming_mdt import FirmwareReadTarget, SymbolReadTarget
-    from xknxeditor.catalog import ProductDeletion, ProductSummary, ProgramSummary
+    from editor_gui.programming_mdt import FirmwareReadTarget
+    from xknxeditor.catalog import ProductSummary
     from xknxeditor.dali.report import DiagnosticReport
-    from xknxeditor.download.image import GroupCommunication
-    from xknxeditor.download.ip_config import IpDeviceConfig
-    from xknxeditor.download.ip_secure import IpSecureConfig
-    from xknxeditor.download.prepared import PreparedDownload
-    from xknxeditor.download.project_data import GroupObjectLink
-    from xknxeditor.download.scope import DownloadScope, PartialDownload
-    from xknxeditor.download.secure_config import GroupSecurity
-    from xknxeditor.prod import MasterData
     from xknxeditor.prod.parser_v2.calculation import ChangeSet
-    from xknxeditor.prod.parser_v2.dynamic import DynamicUI
-    from xknxeditor.prod.parser_v2.ui import UiNode
-    from xknxeditor.proj.core.compact import CompactResult
-    from xknxeditor.proj.core.fdsk import Fdsk
-    from xknxeditor.proj.core.import_notes import ImportLoss
-    from xknxeditor.proj.core.product_prune import ProgressCallback
     from xknxeditor.proj.core.service import (
         AdditionalAddressInfo,
-        DeviceInfo,
-        DeviceKeys,
-        DeviceLinkInfo,
         ForcedSecurity,
         FunctionInfo,
         GroupRangeInfo,
-        IpSecrets,
         LinkAddress,
-        ModelSource,
-        SecureCommissioningImpact,
         SpaceDeviceInfo,
         SpaceInfo,
         TradeInfo,
@@ -217,132 +254,17 @@ if TYPE_CHECKING:
     from xknxeditor.proj.core.service import (
         GroupAddressInfo as CoreGroupAddressInfo,
     )
-    from xknxeditor.proj.models import ComObject as ComObjectRow
     from xknxeditor.proj.models import Device as DeviceRow
-    from xknxeditor.vendor.mdt import DcaProfile
-    from xknxeditor.vendor.mdt.firmware import FirmwareCatalog, FirmwareInfo
-    from xknxeditor.vendor.mdt.layout import Layout
-    from xknxeditor.vendor.rcp import Panel
-    from xknxeditor.vendor.smarttouch import Edits, SmartTouch
-    from xknxeditor.vendor.smarttouch.blob import (
-        Favourite,
-        GroupObjectRefValue,
-        ProjectData,
-    )
-    from xknxeditor.vendor.triton import DeviceType as TritonDeviceType
-
-_INSTALLATION = 0
+    from xknxeditor.vendor.mdt.firmware import FirmwareInfo
 # How often the evaluation in the background looks whether the user paused (seconds).
 _RECHECK_IDLE_POLL = 0.1
 # After each device the evaluation in the background rests this many times as long as the device
 # took: it takes at most half of the time, so the editor stays responsive meanwhile.
 _RECHECK_REST = 1.0
 
-ParamMode = Literal["edit", "transfer", "raw"]
-"""How a parameter change is applied: ``edit`` runs calculations and validations, ``transfer``
-calculations only, ``raw`` stores the values as they are."""
-
-
-# The communication flags of a group object, by its field, as a SmartTouch project file holds
-# them.
-_STPL_FLAGS = {
-    "communication": 0x04,
-    "read": 0x08,
-    "write": 0x10,
-    "read_on_init": 0x20,
-    "transmit": 0x40,
-    "update": 0x80,
-}
-
-
-def _check_smarttouch_name(name: str) -> None:
-    from xknxeditor.vendor.smarttouch import SmartTouchError
-    from xknxeditor.vendor.smarttouch.model import NAME_BYTES
-
-    if len(name.encode()) > NAME_BYTES:
-        raise SmartTouchError("name_too_long", name=name, limit=NAME_BYTES)
-
-
-def _navigation_with(
-    stored: "ProjectData | None", favourites: "Sequence[Favourite]"
-) -> "ProjectData":
-    """``stored`` with ``favourites``; without stored data, a fresh one (all expanded)."""
-    from xknxeditor.vendor.smarttouch.blob import NavigationItem, ProjectData
-
-    if stored is not None:
-        return replace(stored, favourites=tuple(favourites))
-    return ProjectData(
-        None, home_room=NavigationItem(is_expanded=True), favourites=tuple(favourites)
-    )
-
-
-class MissingGroupAddresses(ValueError):
-    """A plug-in configuration links group addresses the project lacks (raw ``addresses``)."""
-
-    def __init__(self, message: str, addresses: Sequence[int]) -> None:
-        super().__init__(message)
-        self.addresses = tuple(addresses)
-
-
-class BuildCancelled(Exception):
-    """A device build stopped on request (see ``ProjectService.build_cancelled``)."""
-
-
-@dataclass(frozen=True)
-class UpdateApplicationResult:
-    """Outcome of an application update: the version updated to and how many parameter/
-    com-object rows carried over vs were dropped as incompatible."""
-
-    new_version: int
-    kept: int
-    dropped: int
-
 
 # The file of a project not saved under a name yet (see ProjectService.new_untitled).
 _UNTITLED_NAME = re.compile(r"untitled-\d{4}-\d{2}-\d{2}-\d{6}(-\d+)?\.xknx")
-
-# Which commissioning "loaded" flags a successful download of each scope sets (keyed by
-# DownloadScope.value). FULL/UNLOAD_ALL set all true/false, UNLOAD clears the application's part
-# (not the address); partial scopes set only their part. Flags not listed are left unchanged.
-_ALL_LOADED = tuple(LOADED_PARTS)
-_COMMISSIONING_BY_SCOPE: dict[str, dict[str, bool]] = {
-    "full": dict.fromkeys(_ALL_LOADED, True),
-    "unload": {
-        "application_program_loaded": False,
-        "communication_part_loaded": False,
-        "parameters_loaded": False,
-    },
-    "unload_all": dict.fromkeys(_ALL_LOADED, False),
-    "ap1": {  # APPLICATION: parameters + application + group communication (not the address)
-        "application_program_loaded": True,
-        "communication_part_loaded": True,
-        "medium_config_loaded": True,
-        "parameters_loaded": True,
-    },
-    "par": {"parameters_loaded": True},  # PARAMETERS
-    "grp": {"communication_part_loaded": True},  # GROUP_COMMUNICATION
-    "par,grp": {"parameters_loaded": True, "communication_part_loaded": True},
-    "ia": {"individual_address_loaded": True},  # INDIVIDUAL_ADDRESS
-    "ia_overwrite": {"individual_address_loaded": True},  # OVERWRITE_INDIVIDUAL_ADDRESS
-}
-
-
-# The erase code of a factory reset with the individual address, and the parts of a device a Master
-# Reset takes by its erase code (KNX Application Layer, A_Restart): the individual address, the
-# application, the parameters, the links, everything but the address.
-FACTORY_RESET = 2
-_LOST_BY_RESET: dict[int, tuple[str, ...]] = {
-    FACTORY_RESET: _ALL_LOADED,
-    3: ("individual_address_loaded",),
-    4: (
-        "application_program_loaded",
-        "communication_part_loaded",
-        "parameters_loaded",
-    ),
-    5: ("parameters_loaded",),
-    6: ("communication_part_loaded",),
-    7: tuple(part for part in _ALL_LOADED if part != "individual_address_loaded"),
-}
 
 
 _FLAG_COLUMNS: dict[str, str] = {
@@ -363,42 +285,6 @@ def _preferred_medium(media: set[str]) -> str:
     return next((medium for medium in MEDIUM_NAMES if medium in media), min(media))
 
 
-def _parse_individual_address(text: str) -> int | None:
-    """Parse ``area.line.device`` into a raw 16-bit individual address."""
-    parts = text.split(".")
-    if len(parts) != 3:
-        return None
-    try:
-        area, line, device = (int(p) for p in parts)
-    except ValueError:
-        return None
-    if not (0 <= area <= 0xF and 0 <= line <= 0xF and 0 <= device <= 0xFF):
-        return None
-    return (area << 12) | (line << 8) | device
-
-
-def _three_level_address(raw: int) -> str:
-    """A raw 16-bit group-address value as a three-level string ("1/2/3"); a fallback for a
-    routed address the project has no group address for."""
-    return f"{(raw >> 11) & 0x1F}/{(raw >> 8) & 0x7}/{raw & 0xFF}"
-
-
-def _parse_group_address(text: str) -> int | None:
-    """Parse a 3-level (``a/b/c``), 2-level (``a/b``) or free group address into a raw value."""
-    parts = text.split("/")
-    try:
-        nums = [int(p) for p in parts]
-    except ValueError:
-        return None
-    if len(nums) == 3:
-        return (nums[0] << 11) | (nums[1] << 8) | nums[2]
-    if len(nums) == 2:
-        return (nums[0] << 11) | nums[1]
-    if len(nums) == 1:
-        return nums[0]
-    return None
-
-
 def _parameter_instance_refs(
     parameters: list[tuple[str, str]] | None,
 ) -> list[ParameterInstanceRef]:
@@ -412,24 +298,6 @@ def _parameter_instance_refs(
     return [
         ParameterInstanceRef(ref_id=ref_id, value=value) for ref_id, value in parameters
     ]
-
-
-_COLUMN_KEYS: dict[type[Any], tuple[str, ...]] = {}
-
-
-def _row_values(obj: Any) -> tuple[Any, ...]:
-    row_type = cast(type[Any], type(obj))
-    keys = _COLUMN_KEYS.get(row_type)
-    if keys is None:
-        keys = tuple(column.key for column in obj.__table__.columns)
-        _COLUMN_KEYS[row_type] = keys
-    # The loaded values directly (far cheaper than the mapped attributes), the attributes for
-    # a row whose values are not loaded.
-    values = obj.__dict__
-    try:
-        return tuple(values[key] for key in keys)
-    except KeyError:
-        return tuple(getattr(obj, key) for key in keys)
 
 
 def _instance_refs(
@@ -509,31 +377,6 @@ def _without_objects_of(
         if not ref.startswith(prefixes)
     }
     return None if kept == current else kept
-
-
-def _device_source_key(row: Any) -> tuple[Any, ...]:
-    """Everything a device is built from: its program, parameters, module instances, com objects."""
-    return (
-        row.hardware2program_ref_id,
-        getattr(row, "application_program_ref_id", None),
-        tuple(_row_values(p) for p in row.parameters),
-        tuple(_row_values(mi) for mi in row.module_instances),
-        tuple(_row_values(co) for co in row.com_objects),
-        tuple((r.name, bytes(r.data or b"")) for r in getattr(row, "binary_data", ())),
-    )
-
-
-def _qualified_com_object_ref(co_row: Any, app_program_id: str) -> str:
-    """The app-prefixed, per-instance-qualified com-object ref that the dynamic UI emits.
-
-    Thin adapter over :func:`xknxeditor.proj.core.identity.qualified_com_object_ref` for callers that
-    hold a persisted-row object (ORM ``ComObject`` or a stored-row namespace) rather than the raw
-    strings. The single source of truth for the mapping lives in the proj layer so display,
-    reconciliation, undo, and application upgrades all resolve instance identity identically.
-    """
-    return qualified_com_object_ref(
-        co_row.ref_id, getattr(co_row, "instance_ref_id", "") or "", app_program_id
-    )
 
 
 @dataclass(frozen=True)
@@ -628,17 +471,6 @@ def _compute_device(inputs: _DeviceInputs, app: Application) -> Device:
     return device
 
 
-@dataclass(frozen=True)
-class _ProductJob:
-    """What the project's product data lacks, read under the shared lock for the background sync:
-    the hardware programs that need product data with the devices using them, and the product files
-    with the manufacturers needed from them."""
-
-    generation: int
-    missing: dict[str, list[ProductRefs]]
-    needed: dict[str, set[str]]
-
-
 @dataclass
 class _Recheck:
     """A device opened from a snapshot that other code made, to be evaluated again."""
@@ -691,28 +523,6 @@ def _co_instance_ref_from_row(
     )
 
 
-def _effective_flags(
-    link: "DeviceLinkInfo", flags: ComObjectFlags | None
-) -> "DeviceLinkInfo":
-    """``link`` with the flags its project leaves to the application taken from ``flags`` (the
-    group object's effective flags); off when the object is unknown."""
-
-    def pick(stored: bool | None, effective: bool) -> bool:
-        if stored is not None:
-            return stored
-        return effective if flags is not None else False
-
-    default = flags or ComObjectFlags()
-    return replace(
-        link,
-        communication=pick(link.communication, default.communication),
-        read=pick(link.read, default.read),
-        write=pick(link.write, default.write),
-        transmit=pick(link.transmit, default.transmit),
-        update=pick(link.update, default.update),
-    )
-
-
 def _same_file(a: Path, b: Path) -> bool:
     """Whether ``a`` and ``b`` name the same file (also in another spelling or case)."""
     try:
@@ -744,36 +554,8 @@ def _write_error_text(problem: WriteProblem, path: Path) -> str:
     return _with_save_as(text, path)
 
 
-def additional_address_error_text(exc: AdditionalAddressError) -> str:
-    """The message shown for a rejected additional individual address."""
-    if exc.kind == AdditionalAddressError.NOT_ENOUGH:
-        return S.ADDITIONAL_ADDRESSES_NOT_ENOUGH
-    if exc.kind == AdditionalAddressError.OTHER_LINE:
-        return S.ADDITIONAL_ADDRESS_OTHER_LINE.format(line=exc.address)
-    if exc.kind == AdditionalAddressError.IN_USE:
-        return S.ADDITIONAL_ADDRESS_IN_USE.format(address=exc.address)
-    if exc.kind == AdditionalAddressError.NO_LINE:
-        return S.ADDITIONAL_ADDRESS_NO_LINE
-    return S.ADDITIONAL_ADDRESS_INVALID
-
-
-def _history_device_id(data: dict[str, Any]) -> int | None:
-    """The device id an undone/redone event touched — for a ``SyncDeviceComObjects`` (``device_id``)
-    or a ``Composite`` (from the first sub-event that carries one), so only that device is rebuilt."""
-    if "device_id" in data:
-        try:
-            return int(data["device_id"])
-        except (TypeError, ValueError):
-            return None
-    for sub in data.get("events", []):
-        node_id = _history_device_id(sub.get("data", {}))
-        if node_id is not None:
-            return node_id
-    return None
-
-
-# Events that, wrapped in a composite with the additional addresses they assign, still need the
-# full rebuild they get on their own.
+# Events on one device that still need a full rebuild: they add it, change its address or its
+# application.
 _STRUCTURAL_EVENTS = frozenset(
     ("AddDevice", "ChangeDeviceApplication", "MoveDevice", "UpdateDeviceApplication")
 )
@@ -798,6 +580,29 @@ _DEVICES_KEPT_EVENTS = frozenset(
         "SetDeviceDescription",
     )
 )
+
+
+# Events that change nothing a device is built from (see _device_source_key), nor its name,
+# description or address: what they set is read from the project on every revision.
+_NOT_IN_DEVICES_EVENTS = _DEVICES_KEPT_EVENTS - {
+    "SetDeviceName",
+    "SetDeviceDescription",
+} | {
+    "SetDeviceAdditionalAddresses",
+    "SetDeviceCommissioning",
+    "SetDeviceIpConfig",
+    "SetDeviceSpace",
+    "AddTradeDevice",
+    "RemoveTradeDevice",
+    "SetComment",
+    "SetCompletionStatus",
+    "SetTopologyDescription",
+    "SetGroupDescription",
+    "SetGroupAddressAddress",
+    "SetGroupRangeAddress",
+    "MoveGroupRange",
+    "SetGroupAddressSecurity",
+}
 
 
 def _single_events(
@@ -830,9 +635,21 @@ def _parameter_devices(event_type: str, data: dict[str, Any]) -> set[int]:
     return devices
 
 
-def _changes_structure(data: dict[str, Any]) -> bool:
-    """Whether a composite event holds an event that changes the device structure."""
-    return any(sub.get("type") in _STRUCTURAL_EVENTS for sub in data.get("events", []))
+def _changed_devices(event_type: str, data: dict[str, Any]) -> set[int] | None:
+    """The ids of the devices to build again after an undone/redone event, when its events name
+    all of them; None when they do not (a line's new address is that of all its devices) or a
+    device needs the full rebuild."""
+    devices: set[int] = set()
+    for kind, event in _single_events(event_type, data):
+        if kind in _NOT_IN_DEVICES_EVENTS:
+            continue
+        if kind in _STRUCTURAL_EVENTS:
+            return None
+        try:
+            devices.add(int(event["device_id"]))
+        except (KeyError, TypeError, ValueError):
+            return None
+    return devices
 
 
 def _quoted(data: dict[str, Any], key: str) -> str:
@@ -986,7 +803,9 @@ _HISTORY_LABELS: dict[str, Callable[[dict[str, Any]], str]] = {
     "SetComObjectDescription": _named(
         "HISTORY_EV_SET_DESCRIPTION", "HISTORY_EV_SET_DESCRIPTION_OF"
     ),
-    "SetComObjectSending": lambda d: S.HISTORY_EV_SET_SENDING,
+    "SetComObjectSending": _named(
+        "HISTORY_EV_SET_SENDING", "HISTORY_EV_SET_SENDING_OF", second=True
+    ),
     "SetGroupAddressDatapointType": _dpt_label,
     "AddInstallation": lambda d: S.HISTORY_EV_ADD_INSTALLATION,
     "RemoveDevice": _named("HISTORY_EV_REMOVE_DEVICE", "HISTORY_EV_REMOVE_DEVICE_OF"),
@@ -1216,24 +1035,6 @@ def interface_bus_access(name: str, host: str, port: int) -> str:
     return ConfiguredConnection(name, host, port, "Udp").to_parameter()
 
 
-def line_display_name(area_number: int, line: "_Line") -> str:
-    """A line's name; one without a name is called after its medium ("IP backbone line", "TP
-    main line", "TP line")."""
-    if line.name:
-        return line.name
-    if line.line_number != 0:
-        text = S.LINE_NAME
-    else:
-        text = S.BACKBONE_LINE_NAME if area_number == 0 else S.MAIN_LINE_NAME
-    return text.format(medium=medium_name(line.medium_type)).strip()
-
-
-def _stored_kind(kind: str) -> str:
-    """The kind the project stores an element's status, comment and description under: the
-    backbone is area 0."""
-    return "area" if kind == "backbone" else kind
-
-
 def _addresses_in(node: "GroupRangeInfo") -> "list[CoreGroupAddressInfo]":
     """The group addresses of a group and of every group below it."""
     found = list(node.group_addresses)
@@ -1255,227 +1056,20 @@ def _find_range(
 
 
 @dataclass
-class _Area:
-    id: int
-    area_number: int
-    name: str
-    description: str = ""
-
-
-def _line_of(line: Any) -> "_Line":
-    """A line of the topology (a ``Line`` row) with its medium and its sub-segments."""
-    ordered = sorted(line.segments, key=lambda s: (s.number, s.id))
-    return _Line(
-        id=line.id,
-        area_id=line.area_id,
-        line_number=line.address,
-        name=line.name,
-        description=line.description,
-        medium_type=ordered[0].medium_type if ordered else MEDIUM_TP,
-        domain_address=ordered[0].domain_address if ordered else None,
-        bus_access=ordered[0].bus_access if ordered else None,
-        segments=[
-            _Segment(
-                id=s.id,
-                line_id=line.id,
-                number=s.number,
-                name=s.name,
-                medium_type=s.medium_type,
-                description=s.description,
-                domain_address=s.domain_address,
-            )
-            for s in ordered[1:]
-        ],
-        main_segment_id=ordered[0].id if ordered else None,
-    )
-
-
-@dataclass
-class _Segment:
-    id: int
-    line_id: int
-    number: int
-    name: str
-    medium_type: str
-    description: str = ""
-    domain_address: int | None = None
-
-
-@dataclass(frozen=True)
-class IpSettings:
-    """The IP settings of an IP device as its details show them."""
-
-    # Whether the application leaves its IP configuration to the tool ("Tool"): only then the
-    # assignment and the MAC address are shown and set.
-    tool_managed: bool
-    # "Auto" or "Fixed".
-    assign: str
-    ip_address: str | None
-    subnet_mask: str | None
-    default_gateway: str | None
-    mac_address: str | None
-    # The installation's routing multicast address, shown for a device on an IP medium (or a
-    # line coupler with mask 091A); None otherwise.
-    multicast_address: str | None = None
-
-
-@dataclass
-class _Line:
-    id: int
-    area_id: int
-    line_number: int
-    name: str
-    description: str = ""
-    # Its main segment's medium, domain address and bus connection, the line's.
-    medium_type: str = MEDIUM_TP
-    domain_address: int | None = None
-    bus_access: dict[str, str] | None = None
-    # Its sub-segments, in their order (the main segment is not among them).
-    segments: list[_Segment] = field(default_factory=list[_Segment])
-    main_segment_id: int | None = None
-
-
-@dataclass(frozen=True)
-class BuildingsView:
-    """The three sections of the Buildings panel at one project revision."""
-
-    spaces: list["SpaceInfo"] = field(default_factory=list["SpaceInfo"])
-    trades: list["TradeInfo"] = field(default_factory=list["TradeInfo"])
-    unassigned: list["SpaceDeviceInfo"] = field(default_factory=list["SpaceDeviceInfo"])
-
-
-class RouteCoupler(NamedTuple):
-    """A coupler of the project on the routes to devices (see
-    :meth:`ProjectService.route_couplers`): its individual address, the medium of its primary
-    and of its secondary side (``MT-…``), whether a download makes it block point-to-point and
-    broadcast messages; whether it routes system broadcasts onto IP (a KNXnet/IP router whose
-    application supports it), passes secured system broadcasts (its application is secure
-    enabled), and speaks KNX RF Multi (a TP1/RF Media Coupler)."""
-
-    address: str
-    primary: str
-    secondary: str
-    blocking: bool
-    ip_system_broadcast: bool = False
-    secure_system_broadcast: bool = False
-    rf_multi: bool = False
-
-
-def _program_options(device: Device | None) -> Any:
-    """The ``Static/Options`` of the device's application program, or ``None``."""
-    if device is None or device.app is None:
-        return None
-    static = getattr(device.app.program, "static", None)
-    return getattr(static, "options", None)
-
-
-@dataclass
-class GroupAddressInfo:
-    id: int
-    address: str
-    name: str
-    datapoint_type: str | None = None
-    description: str = ""
-    comment: str = ""
-    data_secure: bool = False
-    raw: int = 0  # raw 16-bit group-address value (style-independent; matches xknx GroupAddress.raw)
-    # Its own Security mode (None = default, Auto), the group above it that forces one, and
-    # whether it is marked central.
-    security_mode: str | None = None
-    forced_by: "ForcedSecurity | None" = None
-    central: bool = False
-    # Marked as written by another program itself, and the main or middle group above it that
-    # marks everything below it so (None for none).
-    written_by_another_program: bool = False
-    written_by_another_program_from: "WrittenByAnotherProgramFrom | None" = None
-
-    @property
-    def has_another_program_sender(self) -> bool:
-        """Written by another program, marked on itself or on a group above it."""
-        return (
-            self.written_by_another_program
-            or self.written_by_another_program_from is not None
-        )
-
-
-@dataclass(frozen=True)
-class FilterTableEntry:
-    """One routed group address of a coupler's filter table."""
-
-    raw: int  # raw 16-bit group-address value
-    address: str  # the style-formatted address ("1/2/3")
-    name: str
-    datapoint_type: str | None
-
-
-@dataclass(frozen=True)
-class CouplerFilterTable:
-    """A coupler's computed group-address filter table: the addresses it routes."""
-
-    device_address: str
-    device_name: str
-    entries: list[FilterTableEntry]  # sorted by raw value
-
-
-@dataclass
-class ProjectInfo:
-    id: str
-    name: str
-    group_address_style: str
-    guid: str
-    created_by: str
-    last_modified: str
-    schema_version: str
-    tool_version: str
-    # The installation's own name (an ETS project can hold several named installations); captured
-    # from the raw XML on import. Empty for a single, unnamed installation.
-    installation_name: str = ""
-    # Protection artifacts carried over from the imported .knxproj (shown as presence/size,
-    # not raw dumps): the source project id the certificate is bound to, the signed master data,
-    # the ".validation" file and the "<pid>.certificate".
-    original_project_id: str = ""
-    master_data_size: int = 0
-    validation_size: int = 0
-    certificate_size: int = 0
-    # The project is password protected: its exports carry the project folder encrypted.
-    password_protected: bool = False
-    # The project's CodePage (None: the system language), see ProjectService.project_code_page.
-    code_page: str | None = None
-
-
-@dataclass
-class ProjectTrace:
-    """One project-log entry. ``comment`` is verbatim from the source (it is encrypted on disk);
-    ``comment_plain`` is the decrypted text when a trace key is installed, else ``None``."""
-
-    date: str
-    user_name: str
-    comment: str
-    comment_plain: str | None = None
-    # The comment is stored encrypted and cannot be read (no trace key installed).
-    encrypted: bool = False
-
-
-@dataclass
-class Assignment:
-    id: int
-    com_object_id: int
-    group_address_id: int
-    is_sending: bool
-
-
-@dataclass
 class DeviceConfigClipboard:
     """A copied device configuration for pasting onto another device of the same application.
 
     ``params`` are (ref_id, value) parameter overrides. ``links`` are
     (com_object_number, com_object_size, group_address_id, is_sending) tuples, re-attached to a
-    target's com-objects matched by number (guarded by object size)."""
+    target's com-objects matched by number (guarded by object size). Their group addresses are
+    ids of the project copied from: they are only linked in its ``session``
+    (:attr:`ProjectService.download_generation`)."""
 
     app_id: str
     source_label: str
     params: list[tuple[str, str]]
     links: list[tuple[int, str, int, bool]]
+    session: int
     addin_data: tuple[tuple[str, str, bytes, str], ...] = ()
 
 
@@ -1502,312 +1096,21 @@ class DeviceProduct:
         )
 
 
-def _security_role_masks(device: Device) -> dict[str, int]:
-    """The device application's security roles: ``SecurityRole @Id`` -> ``@Mask``."""
-    if device.app is None:
-        return {}
-    roles = device.app.program.static.security_roles
-    if roles is None:
-        return {}
-    return {role.id: role.mask for role in roles.security_role}
-
-
-@dataclass(frozen=True)
-class IpSecureInterface:
-    """A bus interface of a KNX IP Secure device as the settings show it: its ``@RefId``, kind
-    (``"Tunneling"``/``"Routing"``), user id (``None`` for routing and for a tunnel without a
-    user, see :func:`tunnelling_users`), tunnelling address (``None`` for routing) and
-    password."""
-
-    ref_id: str
-    access: str
-    user_id: int | None
-    address: str | None
-    password: str
-
-
-@dataclass(frozen=True)
-class IpSecureSettings:
-    """The KNX IP Secure settings of a device: its authentication code, its commissioning
-    password, whether its tunnels are secured and its bus interfaces."""
-
-    authentication_code: str
-    commissioning_password: str
-    secure_tunnelling: bool
-    interfaces: list[IpSecureInterface]
-
-
-def tunnelling_users(
-    management_password: str,
-    passwords: Mapping[str, str | None],
-    tunnelling_interfaces: Mapping[str, int],
-    addresses: Sequence[int | None],
-) -> tuple[list[str], dict[str, int], list[tuple[int, int]]]:
-    """The users of a KNX IP Secure device's tunnels: ``(the password of each user from user 1
-    on, user id by tunnelling bus interface @RefId, tunnelling users as (user id, AddressIndex))``.
-
-    User 1 is the management user (``management_password``). The tunnelling bus interfaces
-    (``tunnelling_interfaces``: ``@RefId`` -> ``@AddressIndex``, their ``passwords`` by @RefId)
-    follow in the order of their AddressIndex, the device's additional address entry of that
-    number (``addresses``: the last octet of each entry, ``None`` without an address). Each
-    password is the user it first appears as, so tunnels with the same password share one user.
-    A tunnel whose entry has no address takes the user of the first tunnel with one; a tunnel
-    without a password has no user. Routing bus interfaces have no user."""
-    users = [management_password]
-    by_index = {index: ref for ref, index in tunnelling_interfaces.items()}
-
-    def has_address(index: int) -> bool:
-        return 0 < index <= len(addresses) and addresses[index - 1] is not None
-
-    first = next((i for i in sorted(by_index) if has_address(i)), None)
-    by_ref: dict[str, int] = {}
-    tunnelling: list[tuple[int, int]] = []
-    for index in sorted(i for i in by_index if i > 0):
-        source = index if has_address(index) else first
-        if source is None:
-            continue
-        password = passwords.get(by_index[source])
-        if not password:
-            continue
-        if password not in users:
-            users.append(password)
-        user_id = users.index(password) + 1
-        if source == index:
-            by_ref[by_index[index]] = user_id
-        tunnelling.append((user_id, index))
-    return users, by_ref, tunnelling
-
-
-def ip_secure_users(
-    project: "IpSecrets",
-    keyring: "KeyringIpSecrets | None",
-    tunnelling_interfaces: dict[str, int],
-    addresses: Sequence[int | None],
-) -> tuple[str | None, dict[int, str], list[tuple[int, int]]]:
-    """``(device authentication code, password by user id, tunnelling users)`` of an IP device,
-    from the project's passwords, else the keyring's.
-
-    The project's tunnels are numbered by :func:`tunnelling_users` (``tunnelling_interfaces``:
-    ``@RefId`` -> ``@AddressIndex``; ``addresses``: the last octet of each additional address
-    entry, ``None`` without an address). A keyring tunnel names its user and its address, the
-    entry with that address; it fills in a user and an entry the project leaves free. Without a
-    management password no password is returned: the hashes are written as one table, which
-    would lock the management access out."""
-    from xknx.exceptions import CouldNotParseAddress
-    from xknx.telegram import IndividualAddress
-
-    authentication = project.device_authentication_code or (
-        keyring.device_authentication_code if keyring else None
-    )
-    management = project.management_password or (
-        keyring.management_password if keyring else None
-    )
-    if not management:
-        return authentication, {}, []
-    users, _by_ref, tunnelling = tunnelling_users(
-        management,
-        {b.ref_id: b.password for b in project.bus_interfaces},
-        tunnelling_interfaces,
-        addresses,
-    )
-    passwords = dict(enumerate(users, start=1))
-    for user_id, address, password in keyring.tunnels if keyring else []:
-        try:
-            octet = IndividualAddress(address).raw & 0xFF
-        except CouldNotParseAddress:
-            continue
-        if user_id in passwords or octet not in addresses:
-            continue
-        index = addresses.index(octet) + 1
-        if any(entry == index for _user, entry in tunnelling):
-            continue
-        passwords[user_id] = password
-        tunnelling.append((user_id, index))
-    return authentication, passwords, tunnelling
-
-
-def _secured_families(
-    kinds: set[str],
-    project: "IpSecrets",
-    passwords: dict[int, str],
-    backbone: bytes | None,
-) -> dict[int, bool]:
-    """Which KNXnet/IP service families a secure download makes require security: device
-    management and tunnelling once their passwords are written (the tunnels as their bus
-    interfaces say, ``@IsSecureEnabled``), routing with the backbone key. A family the
-    application has no bus interface for is left alone, as is one without its passwords."""
-    from xknxeditor.download.ip_secure import (
-        SERVICE_FAMILY_DEVICE_MANAGEMENT,
-        SERVICE_FAMILY_ROUTING,
-        SERVICE_FAMILY_TUNNELLING,
-    )
-
-    families: dict[int, bool] = {}
-    if passwords:
-        families[SERVICE_FAMILY_DEVICE_MANAGEMENT] = True
-        if "Tunneling" in kinds:
-            families[SERVICE_FAMILY_TUNNELLING] = all(
-                bus_interface.secure for bus_interface in project.bus_interfaces
-            )
-    if "Routing" in kinds and backbone is not None:
-        families[SERVICE_FAMILY_ROUTING] = True
-    return families
-
-
-def _bus_interfaces(device: Device) -> list[tuple[str, str, int]]:
-    """The application's bus interfaces as ``(@Id, @AccessType, @AddressIndex)``, in order."""
-    return _app_bus_interfaces(device.app) if device.app is not None else []
-
-
-def _app_bus_interfaces(app: Application) -> list[tuple[str, str, int]]:
-    # From the program's digest: once it is cached, without loading the program. Keyed by the
-    # language the program is read in, as the project model reads it.
-    from xknxeditor.proj.core.application_digest import application_digest
-
-    source = app.source
-    digest = application_digest(app, (source.language or "") if source else "")
-    return [
-        (bus_interface.id, bus_interface.access_type, bus_interface.address_index)
-        for bus_interface in digest.bus_interfaces
-    ]
-
-
-def _tunnelling_interfaces(device: Device) -> dict[str, int]:
-    """The application's tunnelling bus interfaces: ``@Id`` -> ``@AddressIndex``."""
-    return {
-        ref: index
-        for ref, access, index in _bus_interfaces(device)
-        if access == "Tunneling"
-    }
-
-
-class _ProductSecurity(SecurityContext):
-    """What the catalog and the application programs tell the project's security domains: which
-    devices are couplers used as Security Proxy, on which address a bus interface is, and whether
-    an internal bus interface is secured."""
-
-    def __init__(self, service: "ProjectService") -> None:
-        self._service = service
-        # The flags a group object of an application starts with, by application and object.
-        self._flags: dict[tuple[str, str], dict[str, bool]] = {}
-
-    def can_send(self, com_object: "ComObjectRow") -> bool:
-        device = com_object.device
-        app = self._service._resolve_app(  # pyright: ignore[reportPrivateUsage]
-            device.hardware2program_ref_id, device.application_program_ref_id
-        )
-        default: dict[str, bool] = {}
-        if app is not None:
-            key = (app.id, com_object.ref_id)
-            if key not in self._flags:
-                self._flags[key] = _application_flags(app, com_object.ref_id)
-            default = self._flags[key]
-
-        def on(flag: str) -> bool:
-            stored = cast("bool | None", getattr(com_object, flag))
-            # One the application does not tell counts as set, as for an unknown object.
-            return default.get(flag, True) if stored is None else stored
-
-        return on("communication_flag") and (
-            on("transmit_flag") or on("read_flag") or on("read_on_init_flag")
-        )
-
-    def coupler(self, device: "DeviceRow") -> tuple[bool, bool]:
-        program = device.hardware2program_ref_id
-        found = self._service._coupler_device(program)  # pyright: ignore[reportPrivateUsage]
-        if program is None or found is None or not found.is_coupler:
-            return False, False
-        catalog = self._service._catalog  # pyright: ignore[reportPrivateUsage]
-        return True, "SecurityProxy" in catalog.coupler_capabilities(program)
-
-    def interface_index(self, device: "DeviceRow", ref_id: str) -> int:
-        app = self._service._resolve_app(  # pyright: ignore[reportPrivateUsage]
-            device.hardware2program_ref_id, device.application_program_ref_id
-        )
-        if app is None:
-            return 0
-        return next(
-            (
-                index
-                for ref, _access, index in _app_bus_interfaces(app)
-                if ref == ref_id
-            ),
-            0,
-        )
-
-    def interface_secure(self, device: "DeviceRow", ref_id: str, stored: bool) -> bool:
-        app = self._service._resolve_app(  # pyright: ignore[reportPrivateUsage]
-            device.hardware2program_ref_id, device.application_program_ref_id
-        )
-        if app is None:
-            return stored
-        access = next(
-            (
-                access
-                for ref, access, _index in _app_bus_interfaces(app)
-                if ref == ref_id
-            ),
-            None,
-        )
-        if access != "Internal":
-            return stored
-        return bool(app.facts.is_secure_enabled)
-
-
-def _application_flags(app: Application, ref_id: str) -> dict[str, bool]:
-    """The flags that decide whether a group object sends, as the application sets them; empty
-    for an object it does not have."""
-    idx = app.tree_builder().idx
-    # An object of a module has the module instance in its id when it was made in the editor.
-    ref = idx.com_object_refs.get(ref_id) or idx.com_object_refs.get(
-        re.sub(r"_M-[^_]+_MI-[^_]+", "", ref_id)
-    )
-    if ref is None:
-        return {}
-    base = idx.com_objects.get(ref.ref_id)
-    flags: dict[str, bool] = {}
-    for name in (
-        "communication_flag",
-        "transmit_flag",
-        "read_flag",
-        "read_on_init_flag",
-    ):
-        value = getattr(ref, name)
-        if value is None and base is not None:
-            value = getattr(base, name)
-        flags[name] = value is Enable.ENABLED
-    return flags
-
-
-def _int_or(value: str | None, default: int) -> int:
-    try:
-        return int(value) if value is not None else default
-    except ValueError:
-        return default
-
-
-def _float_or(value: str | None, default: float) -> float:
-    try:
-        return float(value) if value is not None else default
-    except ValueError:
-        return default
-
-
-@dataclass
-class _NavigationState:
-    """One-shot panel requests and persistent catalog targets for the current project."""
-
-    requested_ga_id: int | None = None
-    focus_editor_requested: bool = False
-    focus_group_addresses_requested: bool = False
-    focus_bus_diagram_requested: bool = False
-    bus_diagram_request: tuple[int, str] | None = None
-    focus_catalog_requested: bool = False
-    device_target_segment: int | None = None
-    device_target_space: int | None = None
-
-
-class ProjectService:
+class ProjectService(
+    DaliMixin,
+    MdtMixin,
+    SmartTouchMixin,
+    PluginConfigMixin,
+    ProductDataMixin,
+    AppChangeMixin,
+    DownloadsMixin,
+    SecurityMixin,
+    ProjectInfoMixin,
+    GroupLinksMixin,
+    TopologyMixin,
+    NavigationMixin,
+    Declared,
+):
     def __init__(self, catalog: "CatalogService") -> None:
         self._catalog = catalog
         # Share the catalog's re-entrant lock: a background import holds it while writing both stores.
@@ -1848,6 +1151,10 @@ class ProjectService:
         self._read_only = False
         self._log: Logger
         self._listeners: dict[str, list[Callable[..., Any]]] = {}
+        # Messages about the local copy of a project on a network drive: (level, text).
+        self._notices: list[tuple[str, str]] = []
+        # What became of the local copy of the project closed last; None without one.
+        self.last_write_back: WriteBack | None = None
         self._app_cache: dict[str, Application] = {}
         # missing_program_refs() of a revision: it is polled every frame, and every device without
         # an application would otherwise be looked up in the catalog (and logged) again each time.
@@ -2409,8 +1716,10 @@ class ProjectService:
 
     @property
     def download_generation(self) -> int:
-        """The project session a download belongs to. Save As continues that session,
-        even though the file and the device views are reopened."""
+        """The project session a download, a copied element or a selection belongs to: the
+        database ids mean the same while it lasts. Save As continues that session, even though
+        the file and the device views are reopened; opening the same file again does not, as
+        the file may have been changed meanwhile."""
         return self._download_generation
 
     @property
@@ -2457,6 +1766,10 @@ class ProjectService:
         happens inside open/import."""
         return self._needs_mirror(path if path.suffix else path.with_suffix(".xknx"))
 
+    def is_on_network_drive(self, path: Path) -> bool:
+        """Whether ``path`` is on a network drive, as far as the system tells."""
+        return self._is_network_fs(path)
+
     def can_open(self, path: Path) -> bool:
         """Whether opening ``path`` can succeed — the home file exists, OR a local mirror exists for
         it (a mirrored project whose home was not yet written back, e.g. after a crash)."""
@@ -2478,6 +1791,15 @@ class ProjectService:
             "osxfuse",
             "macfuse",
             "ftp",
+            # Linux reports a FUSE mount as "fuse." and the name the program gives. "fuse" and
+            # "fuseblk" alone are left out, because local drives such as NTFS use them too.
+            "fuse.sshfs",
+            "fuse.rclone",
+            "fuse.glusterfs",
+            "fuse.curlftpfs",
+            "fuse.s3fs",
+            "fuse.gvfsd-fuse",  # shares opened in the file manager of GNOME
+            "fuse.kio-fuse",  # and of KDE
         }
     )
 
@@ -2561,6 +1883,7 @@ class ProjectService:
     @classmethod
     def _is_network_fs_linux(cls, target: Path) -> bool:
         # /proc/self/mountinfo: fstype is after " - "; mountpoint is field 5 (0-based 4).
+        # The kernel writes a space, tab, line feed and backslash in it as \040, \011, \012, \134.
         best_mp = ""
         best_type = ""
         s = str(target)
@@ -2570,7 +1893,9 @@ class ProjectService:
                 fields = left.split()
                 if len(fields) < 5 or not right:
                     continue
-                mp = fields[4]
+                mp = re.sub(
+                    r"\\([0-7]{3})", lambda code: chr(int(code[1], 8)), fields[4]
+                )
                 fstype = right.split(maxsplit=1)[0]
                 if (s == mp or s.startswith(mp.rstrip("/") + "/")) and len(mp) >= len(
                     best_mp
@@ -2590,25 +1915,94 @@ class ProjectService:
         key = hashlib.sha1(str(home.resolve(strict=False)).encode("utf-8")).hexdigest()
         return self._mirror_dir() / f"{key}.xknx"
 
-    @staticmethod
-    def _copy_atomic(src: Path, dst: Path) -> None:
-        """Copy ``src`` onto ``dst`` without ever truncating ``dst`` in place: write a sibling temp
-        then ``os.replace`` (atomic same-dir rename), so an interrupted copy can't leave a torn
-        file. Drops a stale ``dst-journal`` so the copied db is never paired with a foreign journal.
-        Used for both seeding a mirror (home→mirror) and writing back (working→home)."""
-        tmp = dst.with_name(f"{dst.name}.writeback-{os.getpid()}.tmp")
-        try:
-            shutil.copyfile(src, tmp)
-            os.replace(tmp, dst)
-        finally:
-            Path(tmp).unlink(missing_ok=True)
-        Path(f"{dst}-journal").unlink(missing_ok=True)
+    _copy_atomic = staticmethod(copy_atomic)
 
-    def _teardown_current(self) -> None:
+    def _local_copy(self, home: Path, working: Path) -> LocalCopy:
+        return LocalCopy(home, working, self._is_network_fs)
+
+    def _working_for(self, path: Path) -> Path:
+        """The file to open for the project at ``path``: a local copy when ``path`` needs one, and
+        also when an earlier one is all there is or has changes that were never written back."""
+        mirror = self._mirror_path(path)
+        if self._needs_mirror(path) or (
+            mirror.is_file()
+            and (not path.exists() or self._local_copy(path, mirror).unwritten)
+        ):
+            return mirror
+        return path
+
+    def _as_opened(self, path: Path) -> Path:
+        """``path``, or the path of the open project when both name its file on a network drive:
+        its local copy is found by the spelling of the path."""
+        if (
+            self.mirroring_active
+            and self._path is not None
+            and _same_file(path, self._path)
+        ):
+            return self._path
+        return path
+
+    def _make_room(self, home: Path) -> None:
+        """Another project is about to take the place of the one at ``home``: an earlier local copy
+        of it must not shadow the new one."""
+        mirror = self._mirror_path(home)
+        if mirror != self._working_path and (
+            mirror.is_file() or self._needs_mirror(home)
+        ):
+            self._notice_kept(self._local_copy(home, mirror).release())
+
+    def _notice_kept(self, kept: Path | None) -> None:
+        if kept is not None:
+            self._log.info("kept the other version of the project", path=str(kept))
+            self._notices.append(("warning", S.LOCAL_COPY_KEPT.format(path=kept)))
+
+    @property
+    def notices(self) -> list[tuple[str, str]]:
+        """The messages about local copies not shown yet, as (level, text)."""
+        return list(self._notices)
+
+    def take_notices(self) -> list[tuple[str, str]]:
+        """The messages about local copies since the last call, as (level, text)."""
+        taken = self.notices
+        del self._notices[: len(taken)]
+        return taken
+
+    def _write_back(self, home: Path, working: Path) -> WriteBack:
+        """Write the local copy of a closed project back to ``home``, if it changed and ``home`` is
+        still the file it came from. The copy stays, so nothing is lost otherwise."""
+        try:
+            result = self._local_copy(home, working).write_back()
+        except OSError as e:
+            error = f"{type(e).__name__}: {e}"
+            self._log.error(
+                "could not write the project back to its network location; your changes are "
+                "kept in the local copy",
+                home=str(home),
+                working=str(working),
+                error=error,
+                shown=True,
+            )
+            self._notices.append(
+                ("error", S.LOCAL_COPY_NOT_WRITTEN.format(home=home, error=e))
+            )
+            return "failed"
+        if result == "conflict":
+            self._log.error(
+                "the project was not written back: the file changed meanwhile",
+                home=str(home),
+                working=str(working),
+                shown=True,
+            )
+            self._notices.append(("error", S.LOCAL_COPY_CONFLICT.format(home=home)))
+        else:
+            self._log.info("local copy of the project", home=str(home), result=result)
+        return result
+
+    def _teardown_current(self, *, write_back: bool = True) -> None:
         """End the active project: close the engine, then (if mirroring) write the local working
-        file back to the network home. The single place project teardown happens, so every switch
-        (open/new/import) and app exit writes the mirror back. A write-back failure (share gone) is
-        logged and KEEPS the local mirror — never loses data.
+        file back to the network home (see :meth:`_write_back`; not when it is replaced right
+        after, ``write_back`` False). The single place project teardown happens, so every switch
+        (open/new/import) and app exit writes the mirror back.
 
         Listeners hear ``closing`` while the project is still open and ``closed`` (with the
         working file, complete and no longer written to) once it is closed."""
@@ -2627,19 +2021,9 @@ class ProjectService:
         self._svc.close(self._pid)
         if working is not None:
             self._emit("closed", working)
-        if working is not None and home is not None and working != home:
-            self._log.info("writing project back to network location", home=str(home))
-            try:
-                self._copy_atomic(working, home)
-                self._log.info("wrote project back to network location", home=str(home))
-            except OSError as e:
-                self._log.error(
-                    "could not write the project back to its network location; your changes are "
-                    "kept in the local copy",
-                    home=str(home),
-                    working=str(working),
-                    error=f"{type(e).__name__}: {e}",
-                )
+        self.last_write_back = None
+        if write_back and working is not None and home is not None and working != home:
+            self.last_write_back = self._write_back(home, working)
         self._dali_reports.clear()
         self._pid = None
         self._path = None
@@ -2676,6 +2060,7 @@ class ProjectService:
             path = path.with_suffix(".xknx")
         with self._io_lock:
             self._teardown_current()  # close + write back any previous project first
+            self._make_room(path)
             working = self._mirror_path(path) if self._needs_mirror(path) else path
             # New project = a fresh file. The save dialog lets the user pick an existing path to
             # overwrite; without clearing the WORKING db, create()'s seed collides with the old
@@ -2761,6 +2146,7 @@ class ProjectService:
                 if self._needs_mirror(new_path)
                 else new_path
             )
+            self._make_room(new_path)
             # The new file is complete before the project closes. Written beside the destination
             # first, so a failed copy leaves a file there as it was; then it replaces any stale
             # destination db/mirror (a leftover mirror for this home must not shadow the
@@ -2780,15 +2166,30 @@ class ProjectService:
             # Save As continues the session: the same project with the same IDs.
             session = self._download_generation
             navigation = self._navigation
-            self.open(new_path, password)
+            self.open(new_path, password, placed=True)
             self._download_generation = session
             self._navigation = navigation
         self._log.info("project saved as", path=str(new_path))
         return new_path
 
-    def open(self, path: Path, password: str | None = None) -> None:
+    def open(
+        self,
+        path: Path,
+        password: str | None = None,
+        *,
+        on_conflict: Choice | None = None,
+        placed: bool = False,
+    ) -> None:
         """Open the project at ``path``; a password-protected one needs its ``password`` (raises
-        ``ProjectPasswordRequired``/``InvalidProjectPassword``, with the open project kept)."""
+        ``ProjectPasswordRequired``/``InvalidProjectPassword``, with the open project kept).
+
+        For a project on a network drive, the newer one of the file there and its local copy is
+        opened. When both changed, ``on_conflict`` names the one to open, and the other is kept as
+        a file of its own; without it, ``LocalCopyConflict`` is raised, with the open project
+        kept. ``placed``: this editor has just put the project there, so its version is the one to
+        open, and its file may not be on the drive before the project is closed."""
+        if placed:
+            on_conflict = "local"
         # Hold the shared lock for the whole open (incl. the device-view build) so per-frame UI reads
         # on other threads bail to empty placeholders instead of racing it — lets a background open
         # run behind a progress spinner. Re-entrant, so our own nested reads still work.
@@ -2801,21 +2202,32 @@ class ProjectService:
             # different files can carry the same project-id (P-XXXX); the core keys engines by id,
             # so opening-before-closing could collide and then close the just-opened project. The
             # trade-off — a corrupt target leaves nothing open — is acceptable for this fallback.
-            working = self._mirror_path(path) if self._needs_mirror(path) else path
-            if working.is_file():
-                # Check the password before closing the current project, so a wrong one keeps it.
-                check_project_password(working, password)
-            self._teardown_current()
-            # First open of a network home: seed the local mirror from it. If the home is missing
-            # but a mirror exists (crash before write-back), reuse the mirror as-is (never lose the
-            # unsynced local edits) — that is why we only seed when the mirror is absent.
-            if working != path and not working.exists() and path.is_file():
-                self._log.info(
-                    "seeding local copy from network home",
-                    home=str(path),
-                    working=str(working),
+            path = self._as_opened(path)
+            working = self._working_for(path)
+            copy = self._local_copy(path, working) if working != path else None
+            incoming = copy.fetch(on_conflict) if copy is not None else None
+            try:
+                replaces = incoming is not None and incoming.replaces
+                opened = incoming.file if incoming is not None and replaces else working
+                if opened.is_file():
+                    # Check the password before closing the current project, so a wrong one keeps
+                    # it.
+                    check_project_password(opened, password)
+                if copy is not None and incoming is not None and not replaces:
+                    self._notice_kept(copy.settle(incoming))
+                self._teardown_current(
+                    write_back=not (replaces and working == self._working_path)
                 )
-                self._copy_atomic(path, working)
+                if copy is not None and incoming is not None and replaces:
+                    self._log.info(
+                        "taking the file on the network drive",
+                        home=str(path),
+                        working=str(working),
+                    )
+                    self._notice_kept(copy.settle(incoming))
+            finally:
+                if incoming is not None:
+                    incoming.file.unlink(missing_ok=True)
             with gc_paused():
                 new_pid = self._svc.open(working, password)
                 self._pid = new_pid
@@ -2832,6 +2244,10 @@ class ProjectService:
                         "network location: working on a local copy",
                         home=str(path),
                         working=str(working),
+                    )
+                if copy is not None and copy.home_missing and not placed:
+                    self._notices.append(
+                        ("warning", S.LOCAL_COPY_ONLY.format(home=path))
                     )
                 self._import_product_data()
                 self._sync_product_data()
@@ -2948,6 +2364,7 @@ class ProjectService:
         keeps reading the previous project (stable, no schema mutation) until the swap."""
         if not dest.suffix:
             dest = dest.with_suffix(".xknx")
+        dest = self._as_opened(dest)
         self._log.debug(
             "knxproj import requested",
             source=str(source),
@@ -3015,11 +2432,13 @@ class ProjectService:
                 # down first so no engine holds its inode when we replace it (old-inode/new-file +
                 # pooled-connection hazard). A different working file needs no early close — open()
                 # tears down the previous project after the swap.
-                if (
-                    self._working_path is not None
-                    and self._working_path.resolve() == working.resolve()
+                if self._working_path is not None and self._working_path.resolve() in (
+                    working.resolve(),
+                    # Open from its local copy, which the folder no longer needs.
+                    self._mirror_path(dest).resolve(),
                 ):
                     self._teardown_current()
+                self._make_room(dest)
                 os.replace(tmp, working)
                 # Drop the journal a crash left for the replaced project, so SQLite can't replay it
                 # into the imported file on open (see _copy_atomic).
@@ -3029,7 +2448,7 @@ class ProjectService:
                 # Clean up the temp file if it survived a failure (a successful replace consumed it).
                 Path(tmp).unlink(missing_ok=True)
             # The new project is protected with the archive's password, else the one given for it.
-            self.open(dest, project_password or password)
+            self.open(dest, project_password or password, placed=True)
         self._log.info("project imported", source=str(source), path=str(dest))
 
     @staticmethod
@@ -3054,6 +2473,7 @@ class ProjectService:
         ``committing`` work as in :meth:`import_knxproj`."""
         if not dest.suffix:
             dest = dest.with_suffix(".xknx")
+        dest = self._as_opened(dest)
         working = self._mirror_path(dest) if self._needs_mirror(dest) else dest
         with self._io_lock:
             self._log.debug("importing ga export", source=str(source), dest=str(dest))
@@ -3065,18 +2485,20 @@ class ProjectService:
                 check_cancelled(cancel)
                 if committing is not None:
                     committing()
-                if (
-                    self._working_path is not None
-                    and self._working_path.resolve() == working.resolve()
+                if self._working_path is not None and self._working_path.resolve() in (
+                    working.resolve(),
+                    # Open from its local copy, which the folder no longer needs.
+                    self._mirror_path(dest).resolve(),
                 ):
                     self._teardown_current()
+                self._make_room(dest)
                 os.replace(tmp, working)
                 # Drop a stale DELETE-mode journal left by a prior db at this path, so SQLite can't
                 # replay a foreign journal into the freshly imported file on open (see _copy_atomic).
                 Path(f"{working}-journal").unlink(missing_ok=True)
             finally:
                 Path(tmp).unlink(missing_ok=True)
-            self.open(dest)
+            self.open(dest, placed=True)
         self._log.info("ga export imported", source=str(source), path=str(dest))
 
     def export_ga_export(self, dest: Path) -> int:
@@ -3096,20 +2518,30 @@ class ProjectService:
 
     def export_ga_csv(
         self, dest: Path, *, layout: str, separator: str, header: bool
-    ) -> int:
+    ) -> GaCsvExport:
         """Write the open project's group-address tree to ``dest`` as CSV (see
-        :func:`write_ga_csv`). Returns the number of addresses written."""
+        :func:`write_ga_csv`). Returns the number of addresses written, and of the addresses and
+        groups that lost characters."""
         if not dest.suffix:
             dest = dest.with_suffix(".csv")
         source = self._working_path
         if source is None:
             raise RuntimeError("no project open")
         with self._io_lock:
-            count = _write_ga_csv(
+            written = _write_ga_csv(
                 source, dest, layout=layout, separator=separator, header=header
             )
-        self._log.info("ga csv written", path=str(dest), addresses=count)
-        return count
+        self._log.info("ga csv written", path=str(dest), addresses=written.addresses)
+        if written.lossy_addresses or written.lossy_groups:
+            # The caller tells the user.
+            self._log.warning(
+                "ga csv: characters outside Windows-1252 became question marks",
+                path=str(dest),
+                addresses=written.lossy_addresses,
+                groups=written.lossy_groups,
+                shown="toast",
+            )
+        return written
 
     def close(self) -> None:
         if self._pid is not None:
@@ -3167,19 +2599,12 @@ class ProjectService:
         check_project_password(source, password)
         home, working = self._path, self._working_path
         with self._io_lock:
-            self._teardown_current()
-            self._copy_atomic(source, working)
-            if working != home:
-                try:
-                    self._copy_atomic(source, home)
-                except OSError as e:
-                    self._log.error(
-                        "could not write the restored project to its network location; it is "
-                        "written there when the project is closed",
-                        home=str(home),
-                        error=f"{type(e).__name__}: {e}",
-                    )
-            self.open(home, password)
+            self._teardown_current(write_back=False)
+            if working == home:
+                self._copy_atomic(source, working)
+            else:
+                self._local_copy(home, working).replace(source)
+            self.open(home, password, placed=True)
         self._log.info("project replaced", path=str(home), source=str(source))
 
     def _reset(self) -> None:
@@ -3291,9 +2716,22 @@ class ProjectService:
             return
         for i, d in enumerate(self._devices_cache):
             if d.node_id == node_id:
+                self._keep_rejected_inputs(d, rebuilt)
                 self._devices_cache[i] = rebuilt
                 self._object_index = None
                 return
+
+    @staticmethod
+    def _keep_rejected_inputs(replaced: Device, device: Device) -> None:
+        """Keep the rejected inputs, which are not stored, on the ``device`` built again. Both
+        share them: the edit that built it adds and removes them on the ``replaced`` one."""
+        if (
+            replaced.app is not None
+            and device.app is not None
+            and replaced.app.id == device.app.id
+        ):
+            device.param_errors = replaced.param_errors
+            device.param_inputs = replaced.param_inputs
 
     def _prepare_calculation(self, device: Device) -> None:
         """Have the device calculated anew by its first evaluation since the project opened (or
@@ -3961,10 +3399,14 @@ class ProjectService:
         Only its name, description and individual address are refreshed then. Rebuilding every
         device after e.g. an address change would load every application again."""
         old = previous.get(row.id)
+        # Where _resolve_app keeps it.
+        app = self._app_cache.get(
+            row.hardware2program_ref_id or ""
+        ) or self._app_cache.get(row.application_program_ref_id or "")
         if (
             old is None
             or old.edited_in_place
-            or old.app is not self._app_cache.get(row.hardware2program_ref_id or "")
+            or old.app is not app
             or self._build_keys.get(row.id) != _device_source_key(row)
         ):
             return None
@@ -4024,6 +3466,8 @@ class ProjectService:
                                 )
                             )
                         else:
+                            if row.id in previous:
+                                self._keep_rejected_inputs(previous[row.id], device)
                             devices.append(device)
                             # Verbose per-device trace: the build is otherwise a silent gap
                             # between "opening project" and "project opened".
@@ -4133,296 +3577,6 @@ class ProjectService:
     def find_device_by_address(self, address: str) -> Device | None:
         return next((d for d in self.devices if d.individual_address == address), None)
 
-    @property
-    def selected_device(self) -> Device | None:
-        if self._selected_node_id is None:
-            return None
-        return self.find_device_by_node_id(self._selected_node_id)
-
-    @selected_device.setter
-    def selected_device(self, device: Device | None) -> None:
-        new_id = device.node_id if device is not None else None
-        # Selecting a device (also the one already selected) shows its details again.
-        self._selected_space_id = None
-        self._comment_target = ("device", new_id) if new_id is not None else None
-        self._selected_element = None
-        if new_id != self._selected_node_id:
-            self._selected_node_id = new_id
-            # Any single-device select (command palette, Health/Cockpit navigate) collapses the
-            # multi-selection to just this device; set_multi_selection re-widens it afterwards.
-            self._selected_node_ids = {new_id} if new_id is not None else set[int]()
-            # Keep the few most-recently-viewed devices' DynamicUI resident (instant toggling);
-            # release those that fall out of the small LRU (no-op if they have unsaved edits).
-            if new_id is not None:
-                if new_id in self._dynui_lru:
-                    self._dynui_lru.remove(new_id)
-                self._dynui_lru.insert(0, new_id)
-                for evicted in self._dynui_lru[self._dynui_keep :]:
-                    dev = self.find_device_by_node_id(evicted)
-                    if dev is not None:
-                        dev.release_dynamic_ui()
-                del self._dynui_lru[self._dynui_keep :]
-            self._emit("device_selected", device)
-
-    def set_resident_devices(self, count: int) -> None:
-        """Keep the evaluated parameters of the ``count`` devices viewed last (at least one);
-        those of the others beyond it are dropped now (see Device.release_dynamic_ui)."""
-        self._dynui_keep = max(1, count)
-        for evicted in self._dynui_lru[self._dynui_keep :]:
-            device = self.find_device_by_node_id(evicted)
-            if device is not None:
-                device.release_dynamic_ui()
-        del self._dynui_lru[self._dynui_keep :]
-
-    def _note_dynamic_ui_use(self, device: Device) -> None:
-        self._dynui_used[device.node_id] = device
-
-    def release_unused_dynamic_ui(self) -> None:
-        """Release the evaluated parameters of the devices outside the selection and its last
-        viewed devices that nothing used in a whole frame (call once per frame, on the UI thread).
-        Whatever reads a device's parameters outside the selection (MCP, a check, another panel)
-        keeps them as long as it uses them every frame, like a panel showing the device; after
-        that the next use evaluates them again (see Device.release_dynamic_ui)."""
-        used, self._dynui_used = self._dynui_used, {}
-        # A background job (a download evaluating a device) may still note a use in the dict
-        # just taken: work on a copy, so it never changes size while it is iterated.
-        used_items = list(used.items())
-        used_ids = {node_id for node_id, _device in used_items}
-        keep = {*self._dynui_lru, *self._selected_node_ids}
-        for node_id, device in self._dynui_idle.items():
-            if node_id not in used_ids and node_id not in keep:
-                device.release_dynamic_ui()
-        self._dynui_idle = {
-            node_id: device for node_id, device in used_items if node_id not in keep
-        }
-
-    @property
-    def selected_node_ids(self) -> set[int]:
-        """The full multi-selection (device node ids); empty when a single/no device is selected."""
-        return set(self._selected_node_ids)
-
-    def set_multi_selection(self, primary_id: int | None, node_ids: list[int]) -> None:
-        """Set the selection set and its primary (the device the single-device panels track). The
-        primary is forced into the set; an empty selection clears everything."""
-        ids = set(node_ids)
-        if primary_id is not None and primary_id not in ids:
-            primary_id = None
-        if primary_id is None and ids:
-            primary_id = min(ids)
-        # Assign the primary first (the setter collapses _selected_node_ids to {primary}), then
-        # widen to the full multi-selection set.
-        self.selected_device = (
-            self.find_device_by_node_id(primary_id) if primary_id is not None else None
-        )
-        self._selected_node_ids = ids
-
-    def request_group_address(self, ga_id: int) -> None:
-        """Ask the Group Addresses panel to select ``ga_id`` (cross-panel navigation, e.g. Health)."""
-        self._navigation.requested_ga_id = ga_id
-
-    def take_requested_group_address(self) -> int | None:
-        """One-shot: the pending externally-requested group-address selection, then cleared."""
-        ga_id = self._navigation.requested_ga_id
-        self._navigation.requested_ga_id = None
-        return ga_id
-
-    def focus_editor(self) -> None:
-        """Ask the editor tab to come to the front (after selecting a device from another view)."""
-        self._navigation.focus_editor_requested = True
-
-    def take_focus_editor(self) -> bool:
-        """One-shot: whether the editor tab was asked to focus, then cleared."""
-        requested = self._navigation.focus_editor_requested
-        self._navigation.focus_editor_requested = False
-        return requested
-
-    def focus_group_addresses(self) -> None:
-        """Ask the Group Addresses tab to come to the front (e.g. clicking a linked GA)."""
-        self._navigation.focus_group_addresses_requested = True
-
-    def take_focus_group_addresses(self) -> bool:
-        """One-shot: whether the Group Addresses tab was asked to focus, then cleared."""
-        requested = self._navigation.focus_group_addresses_requested
-        self._navigation.focus_group_addresses_requested = False
-        return requested
-
-    def show_in_bus_diagram(self, node_id: int, channel: str = "") -> None:
-        """Ask the Bus Diagram to come to the front and show the links of a device, or of its
-        channel ``channel`` (the channel's id)."""
-        self._navigation.bus_diagram_request = (node_id, channel)
-        self._navigation.focus_bus_diagram_requested = True
-
-    def take_focus_bus_diagram(self) -> bool:
-        """One-shot: whether the Bus Diagram was asked to focus, then cleared."""
-        requested = self._navigation.focus_bus_diagram_requested
-        self._navigation.focus_bus_diagram_requested = False
-        return requested
-
-    def take_bus_diagram_request(self) -> tuple[int, str] | None:
-        """One-shot: the device and channel the Bus Diagram was asked to show, then cleared."""
-        request, self._navigation.bus_diagram_request = (
-            self._navigation.bus_diagram_request,
-            None,
-        )
-        return request
-
-    def add_devices_to(self, segment_id: int | None) -> None:
-        """ "Add → Devices…" in the Topology tree: the catalog comes to the front and adds
-        devices to the segment ``segment_id`` (a line's main segment or a sub-segment; None:
-        the space's Current Line or the first TP line), into no room."""
-        self._navigation.device_target_segment = segment_id
-        self._navigation.device_target_space = None
-        self._navigation.focus_catalog_requested = True
-
-    def add_devices_into(self, space_id: int) -> None:
-        """ "Add → Devices…" in the Buildings tree: the catalog comes to the front and adds
-        devices into the space ``space_id``, on its Current Line ("Automatic")."""
-        self._navigation.device_target_space = space_id
-        self._navigation.device_target_segment = None
-        self._navigation.focus_catalog_requested = True
-
-    @property
-    def device_target_space(self) -> int | None:
-        """The space the catalog adds devices into; None (also when it is gone or holds no
-        devices): none."""
-        space = self._navigation.device_target_space
-        if space is None:
-            return None
-
-        def holds(spaces: "list[SpaceInfo]") -> bool:
-            return any(
-                (s.id == space and holds_devices(s.space_type)) or holds(s.children)
-                for s in spaces
-            )
-
-        return space if holds(self.get_space_tree()) else None
-
-    @device_target_space.setter
-    def device_target_space(self, space_id: int | None) -> None:
-        self._navigation.device_target_space = space_id
-
-    def take_focus_catalog(self) -> bool:
-        """One-shot: whether the catalog was asked to focus, then cleared."""
-        requested, self._navigation.focus_catalog_requested = (
-            self._navigation.focus_catalog_requested,
-            False,
-        )
-        return requested
-
-    @property
-    def device_target_segment(self) -> int | None:
-        """The segment the catalog adds devices to; None (also when it is gone): the space's
-        Current Line or the first TP line."""
-        segment = self._navigation.device_target_segment
-        if segment is None or all(s != segment for s, _text in self.segment_choices()):
-            return None
-        return segment
-
-    @device_target_segment.setter
-    def device_target_segment(self, segment_id: int | None) -> None:
-        self._navigation.device_target_segment = segment_id
-
-    def segment_choices(self) -> list[tuple[int, str]]:
-        """Every line (as its main segment) and sub-segment devices can go on, as the segment
-        id and its text ("1.1 Name", a sub-segment's indented below its line), in address
-        order."""
-        out: list[tuple[int, str]] = []
-        for area in sorted(self.get_areas(), key=lambda a: a.area_number):
-            for line in sorted(self.get_lines(area.id), key=lambda ln: ln.line_number):
-                prefix = f"{area.area_number}.{line.line_number}"
-                if line.main_segment_id is not None:
-                    name = line_display_name(area.area_number, line)
-                    out.append((line.main_segment_id, f"{prefix} {name}".rstrip()))
-                out.extend(
-                    (
-                        segment.id,
-                        f"  {prefix} "
-                        + segment_display_name(segment.name, segment.medium_type),
-                    )
-                    for segment in line.segments
-                )
-        return out
-
-    def _installation(self) -> Any:
-        assert self._pid is not None
-        return self._svc.topology(self._pid, _INSTALLATION)
-
-    def _default_device_segment_id(self) -> int:
-        """Segment a new device lands on when no line is chosen: the first TP line (end devices
-        belong on a TP line, not the IP backbone/main line). Falls back to the very first segment
-        if the project has no TP line (e.g. an IP-only setup)."""
-        installation = self._installation()
-        for area in installation.areas:
-            for line in area.lines:
-                for segment in line.segments:
-                    if segment.medium_type == MEDIUM_TP:
-                        return segment.id
-        return installation.areas[0].lines[0].segments[0].id
-
-    def _ensure_topology_cache(self) -> None:
-        if (
-            self._areas_cache is not None
-            and self._topology_cache_version == self._version
-        ):
-            return
-        if self._pid is None:
-            self._areas_cache = []
-            self._lines_cache = {}
-            return
-        installation = self._svc.topology(self._pid, _INSTALLATION)
-        self._areas_cache = [
-            _Area(
-                id=a.id, area_number=a.address, name=a.name, description=a.description
-            )
-            for a in installation.areas
-        ]
-        self._lines_cache = {
-            a.id: [_line_of(ln) for ln in a.lines] for a in installation.areas
-        }
-        self._topology_cache_version = self._version
-
-    @io_guarded(list)
-    def get_areas(self) -> list[_Area]:
-        if self._pid is None:
-            return []
-        self._ensure_topology_cache()
-        return self._areas_cache or []
-
-    @io_guarded(list)
-    def get_lines(self, area_id: int) -> list[_Line]:
-        if self._pid is None:
-            return []
-        self._ensure_topology_cache()
-        return (self._lines_cache or {}).get(area_id, [])
-
-    @property
-    @io_guarded(list)
-    def group_addresses(self) -> list[GroupAddressInfo]:
-        if self._pid is None:
-            return []
-        grouped = self._grouped_addresses()
-        if self._ga_cache is None or self._ga_cache[0] is not grouped:
-            listed = [
-                GroupAddressInfo(
-                    id=g.id,
-                    address=g.text,
-                    name=g.name,
-                    datapoint_type=g.datapoint_type,
-                    description=g.description,
-                    comment=plain_text(parse_rich_text(g.comment)),
-                    data_secure=g.data_secure,
-                    raw=g.address,
-                    security_mode=g.security_mode,
-                    forced_by=g.forced_by,
-                    central=g.central,
-                    written_by_another_program=g.written_by_another_program,
-                    written_by_another_program_from=g.written_by_another_program_from,
-                )
-                for _range_id, g in grouped
-            ]
-            self._ga_cache = (grouped, listed)
-        return self._ga_cache[1]
-
     @io_guarded(list)
     def _grouped_addresses(self) -> list[tuple[int, "CoreGroupAddressInfo"]]:
         """The one read of all group addresses for their list and their tree: the same list until
@@ -4438,4204 +3592,6 @@ class ProjectService:
                 self._svc.set_security_context(self._pid, _ProductSecurity(self))
             self._grouped = (stamp, self._svc.grouped_addresses(self._pid))
         return self._grouped[1]
-
-    @io_guarded(lambda: None)
-    @revision_cached_by_args
-    def get_group_address(self, ga_id: int) -> GroupAddressInfo | None:
-        if self._pid is None:
-            return None
-        try:
-            g = self._svc.group_address(self._pid, ga_id)
-        except KeyError:
-            return None
-        return GroupAddressInfo(
-            id=g.id,
-            address=g.text,
-            name=g.name,
-            datapoint_type=g.datapoint_type,
-            description=g.description,
-            comment=plain_text(parse_rich_text(g.comment)),
-            data_secure=g.data_secure,
-            raw=g.address,
-            security_mode=g.security_mode,
-            forced_by=g.forced_by,
-            central=g.central,
-            written_by_another_program=g.written_by_another_program,
-            written_by_another_program_from=g.written_by_another_program_from,
-        )
-
-    @io_guarded(list)
-    def group_address_ids(self, address: str) -> list[int]:
-        """The ids of the group addresses shown as ``address``, without reading the others if it
-        is a valid one. Several when the project uses an address more than once."""
-        if self._pid is None:
-            return []
-        style = self.group_address_style
-        try:
-            value = parse_ga(address, style)
-        except ValueError:
-            value = -1
-        if not 0 <= value <= 0xFFFF:
-            # A project can contain and show an address beyond the KNX range.
-            return [g.id for g in self.group_addresses if g.address == address]
-        # parse_ga also reads "1/8/1" or "01/0/1", which no group address is shown as.
-        if format_ga(value, style) != address:
-            return []
-        return self._svc.group_address_ids(self._pid, value)
-
-    @io_guarded(lambda: False)
-    def has_group_address(self, ga_id: int) -> bool:
-        """Whether there is a group address with this id, without reading its details."""
-        return self._pid is not None and self._svc.has_group_address(self._pid, ga_id)
-
-    @io_guarded(list)
-    @revision_cached_by_args
-    def get_assignments_for_ga(self, ga_id: int) -> list[Assignment]:
-        if self._pid is None:
-            return []
-        return [
-            Assignment(
-                id=link.id,
-                com_object_id=link.com_object_id,
-                group_address_id=link.group_address_id,
-                is_sending=link.is_sending,
-            )
-            for link in self._svc.group_address_links(self._pid, ga_id)
-        ]
-
-    @io_guarded(list)
-    @revision_cached
-    def device_links(self) -> list["DeviceLinkInfo"]:
-        """Every group-address link with its device (``node_id``) and its com-object's flags, read in
-        one query: for views over the whole project, where a read per com-object is far too slow.
-        A flag the project leaves to the application comes from the device's group object, as the
-        Group Objects view shows it."""
-        if self._pid is None:
-            return []
-        flags = {
-            co.db_id: co.flags
-            for device in self.devices
-            for co in device.com_objects
-            if co.db_id is not None
-        }
-        return [
-            _effective_flags(link, flags.get(link.com_object_id))
-            for link in self._svc.device_links(self._pid)
-        ]
-
-    @io_guarded(list)
-    @revision_cached_by_args
-    def get_links_for_com_object(self, com_object_db_id: int) -> list[Assignment]:
-        """A device com-object's group-address links (the per-com-object direction, for the editor's
-        Group Objects view). ``com_object_db_id`` is ``ComObject.db_id``."""
-        if self._pid is None:
-            return []
-        return [
-            Assignment(
-                id=link.id,
-                com_object_id=link.com_object_id,
-                group_address_id=link.group_address_id,
-                is_sending=link.is_sending,
-            )
-            for link in self._svc.com_object_links(self._pid, com_object_db_id)
-        ]
-
-    def group_address_names(self) -> dict[int, str]:
-        """Map of group-address value (16-bit int) -> name, for labelling read-out addresses."""
-        out: dict[int, str] = {}
-        for ga in self.group_addresses:
-            address = _parse_group_address(ga.address)
-            if address is not None and ga.name:
-                out[address] = ga.name
-        return out
-
-    def expected_group_addresses(self, device: Device) -> dict[int, set[int]]:
-        """The project's planned group-address values (16-bit ints) per group-object number, for the
-        read-out comparison in the device-info view. Mirrors the links used for programming."""
-        out: dict[int, set[int]] = {}
-        for com_object in device.com_objects:
-            if com_object.db_id is None:
-                continue
-            for assignment in self.get_links_for_com_object(com_object.db_id):
-                ga = self.get_group_address(assignment.group_address_id)
-                if ga is None:
-                    continue
-                address = _parse_group_address(ga.address)
-                if address is not None:
-                    out.setdefault(com_object.number, set()).add(address)
-        return out
-
-    def group_communication_for(self, device: Device) -> "GroupCommunication | None":
-        """Collect a device's group-address links into a :class:`GroupCommunication` for programming.
-
-        Returns ``None`` when the device has no (parseable) individual address. Used by both the GUI
-        download flow and the embedded MCP server so both program identical address/association data.
-        """
-        from xknxeditor.download import GroupCommunication
-
-        device_address = _parse_individual_address(device.individual_address)
-        if device_address is None:
-            return None
-        domain_address, repeater_present, speakers = self._powerline_communication(
-            device
-        )
-        links = self.group_links_for(device, speakers)
-        return GroupCommunication(
-            device_address=device_address,
-            links=links,
-            filter_table=self._filter_table_for(device, device_address),
-            security=self._group_security(device),
-            domain_address=domain_address,
-            repeater_present=repeater_present,
-        )
-
-    def group_links_for(
-        self, device: Device, speakers: Collection[tuple[str, int]] = ()
-    ) -> "list[GroupObjectLink]":
-        """The device's group links by ComObjectRef, a sending one per linked object, also of a
-        device without an individual address; ``speakers`` are the (reference, address)
-        pairs of powerline group speakers."""
-        from xknxeditor.download.project_data import (
-            GroupObjectLink,
-            with_sending_links,
-        )
-
-        links: list[GroupObjectLink] = []
-        object_rows = [
-            (co.id, co.db_id) for co in device.com_objects if co.db_id is not None
-        ]
-        from editor_gui.plugin_providers import provider_for
-
-        if (
-            self._pid is not None
-            and device.app is not None
-            and provider_for(device) is not None
-        ):
-            row = next(
-                r for r in self._svc.devices(self._pid) if r.id == device.node_id
-            )
-            object_rows = [
-                (_qualified_com_object_ref(co, device.app.id), co.id)
-                for co in row.com_objects
-            ]
-        for reference, object_id in object_rows:
-            assert object_id is not None
-            for assignment in self.get_links_for_com_object(object_id):
-                ga = self.get_group_address(assignment.group_address_id)
-                if ga is None:
-                    continue
-                address = _parse_group_address(ga.address)
-                if address is None:
-                    continue
-                links.append(
-                    GroupObjectLink(
-                        com_object_ref_id=reference,
-                        group_address=address,
-                        sending=assignment.is_sending,
-                        group_speaker=(reference, address) in speakers,
-                    )
-                )
-        # A linked group object always sends on one of its group addresses.
-        return with_sending_links(links)
-
-    def _filter_table_for(self, device: Device, device_address: int) -> bytes | None:
-        """The group-address filter table of a coupler, computed from the whole topology (which
-        group addresses cross it); None for a device that is no coupler.
-
-        A line/backbone coupler (address x.y.0) filters between its line (or area) and the rest:
-        a non-coupler at .0 gets a table too, but its load procedure has no Router-object write,
-        so the extra image segment is unused. A segment coupler filters between its own segment
-        and the rest. The project's pass-through addresses are included, or the table blocks
-        addresses it was configured to always route: group addresses (or whole ranges) flagged
-        Unfiltered, and the AdditionalGroupAddresses of the segment the coupler feeds."""
-        from xknxeditor.download.filter_table import build_filter_table
-
-        routed = self._routed_group_addresses_for(device, device_address)
-        if routed is None:
-            return None
-        return build_filter_table(routed)
-
-    def _routed_group_addresses_for(
-        self,
-        device: Device,
-        device_address: int,
-        links: dict[int, set[int]] | None = None,
-    ) -> list[int] | None:
-        """The raw group-address values a coupler routes (see :meth:`_filter_table_for`); None
-        for a device that is no coupler. ``links`` reuses a prebuilt device→group-address map."""
-        from xknxeditor.download.filter_table import routed_group_addresses
-
-        sides = self._coupler_sides(device, device_address, links)
-        if sides is None:
-            return None
-        inside, outside, segment_id = sides
-        unfiltered, additional = self._coupler_pass_through(device_address, segment_id)
-        return routed_group_addresses(
-            inside, outside, unfiltered=unfiltered, additional=additional
-        )
-
-    @revision_cached
-    def _coupler_node_ids(self) -> frozenset[int]:
-        """Node ids of the devices that route group addresses through a filter table: segment
-        couplers, and line/area/backbone couplers (address x.y.0) whose application is a coupler;
-        a device without a settled address is excluded (its table cannot be computed). Cached per
-        revision because the device context menu asks per frame while it is open."""
-        from xknxeditor.download.filter_table import is_coupler_address
-
-        if self._pid is None:
-            return frozenset()
-        programs = self._svc.device_programs(self._pid)
-        ids: set[int] = set()
-        for device in self.devices:
-            address = _parse_individual_address(device.individual_address)
-            if address is None:
-                continue
-            if self._coupled_segment(device) is not None or (
-                is_coupler_address(address)
-                and self._coupler_device(programs.get(device.node_id)) is not None
-            ):
-                ids.add(device.node_id)
-        return frozenset(ids)
-
-    def is_coupler(self, node_id: int) -> bool:
-        """Whether the device routes group addresses through a filter table (a coupler with a
-        settled address); see :meth:`_coupler_node_ids`."""
-        return node_id in self._coupler_node_ids()
-
-    def coupler_filter_table(self, node_id: int) -> CouplerFilterTable | None:
-        """The coupler's computed filter table as the group addresses it routes, in address
-        order, each with its name and data type; None for a device that is no coupler (see
-        :meth:`is_coupler`). The same set the download writes into the coupler."""
-        device = self.find_device_by_node_id(node_id)
-        if device is None or not self.is_coupler(node_id):
-            return None
-        address = _parse_individual_address(device.individual_address)
-        if address is None:
-            return None
-        routed = self._routed_group_addresses_for(device, address)
-        if routed is None:
-            return None
-        by_raw = {g.raw: g for g in self.group_addresses}
-        entries: list[FilterTableEntry] = []
-        for raw in routed:
-            info = by_raw.get(raw)
-            if info is not None:
-                entries.append(
-                    FilterTableEntry(raw, info.address, info.name, info.datapoint_type)
-                )
-            else:
-                entries.append(
-                    FilterTableEntry(raw, _three_level_address(raw), "", None)
-                )
-        return CouplerFilterTable(device.individual_address, device.name, entries)
-
-    def _coupler_sides(
-        self,
-        device: Device,
-        device_address: int,
-        links: dict[int, set[int]] | None = None,
-    ) -> tuple[set[int], set[int], int | None] | None:
-        """The group addresses linked behind a coupler and in front of it, and the segment it
-        feeds for a segment coupler; None for a device that is no coupler (see
-        :meth:`_filter_table_for`). ``links`` reuses a prebuilt device→group-address map (see
-        :meth:`couplers_needing_download`) instead of reading it again."""
-        from xknxeditor.download.filter_table import is_behind, is_coupler_address
-
-        segment_id = self._coupled_segment(device)
-        if segment_id is None and not is_coupler_address(device_address):
-            return None
-        if links is None:
-            links = self._all_device_group_addresses()
-        segments = self.device_segments() if segment_id is not None else {}
-        inside: set[int] = set()
-        outside: set[int] = set()
-        for dev in self.devices:
-            ia = _parse_individual_address(dev.individual_address)
-            if ia is None:
-                continue
-            behind = (
-                segments.get(dev.node_id) == segment_id
-                if segment_id is not None
-                else is_behind(ia, device_address)
-            )
-            (inside if behind else outside).update(links.get(ia, ()))
-        return inside, outside, segment_id
-
-    def _coupled_segment(self, device: Device) -> int | None:
-        """The segment a segment coupler feeds (the one it sits in, never a line's main segment);
-        None for any other device."""
-        if self._pid is None:
-            return None
-        segment_id = self.device_segments().get(device.node_id)
-        medium = self.segment_medium(segment_id) if segment_id is not None else None
-        if medium is None or medium[1]:
-            return None
-        program = self._svc.device_programs(self._pid).get(device.node_id)
-        coupler = self._coupler_device(program)
-        return segment_id if coupler is not None and coupler.segment_coupler else None
-
-    def _powerline_communication(
-        self, device: Device
-    ) -> tuple[int | None, bool, set[tuple[str, int]]]:
-        if (
-            self._pid is None
-            or device.app is None
-            or str(device.app.facts.mask_version).upper().removeprefix("MV-") != "17B0"
-        ):
-            return None, False, set()
-        rows = self._svc.devices(self._pid)
-        row = next((r for r in rows if r.id == device.node_id), None)
-        if row is None or row.segment is None or row.segment.domain_address is None:
-            raise ValueError("Set a Powerline domain address on the device's segment")
-        domain = row.segment.domain_address
-        repeater = any(
-            self._catalog.hardware_is_powerline_repeater(r.hardware2program_ref_id)
-            for r in rows
-            if r.segment is not None
-            and r.segment.medium_type == "MT-1"
-            and r.segment.domain_address == domain
-            and r.hardware2program_ref_id
-        )
-        speakers: set[tuple[str, int]] = set()
-        from xknxeditor.proj.core.acknowledgements import acknowledges
-
-        for co in row.com_objects:
-            for link in co.links:
-                ga = link.group_address
-                if acknowledges(co, ga):
-                    speakers.add(
-                        (_qualified_com_object_ref(co, device.app.id), ga.address)
-                    )
-        return domain, repeater, speakers
-
-    def com_object_acknowledges(
-        self, com_object_id: int, group_address_id: int
-    ) -> bool | None:
-        """Return the link's Powerline acknowledgement, or None for other media."""
-        from xknxeditor.proj.core.acknowledgements import acknowledges
-        from xknxeditor.proj.models import ComObject as StoredComObject
-        from xknxeditor.proj.models import GroupAddress
-
-        if self._pid is None:
-            return None
-        co = self._svc.row(self._pid, StoredComObject, com_object_id)
-        ga = self._svc.row(self._pid, GroupAddress, group_address_id)
-        if (
-            co is None
-            or ga is None
-            or co.device.segment is None
-            or co.device.segment.medium_type != "MT-1"
-        ):
-            return None
-        return acknowledges(co, ga)
-
-    def set_com_object_acknowledgement(
-        self, com_object_id: int, group_address_id: int, enabled: bool
-    ) -> None:
-        """Change the acknowledging object on a Powerline device, with undo."""
-        if self._object_blocked(com_object_id):
-            return
-        if (
-            self._pid is None
-            or self.com_object_acknowledges(com_object_id, group_address_id) is None
-        ):
-            raise ValueError("Acknowledgement requires a Powerline group-address link")
-        self._svc.set_com_object_acknowledgement(
-            self._pid, com_object_id, group_address_id, enabled
-        )
-        self._bump(structural=False)
-
-    def _group_security(self, device: Device) -> "GroupSecurity | None":
-        """The keys of the device's secured group addresses and their senders, for a device whose
-        application supports KNX Data Secure, with the Security Proxy Group Key Table of a coupler
-        used as Security Proxy; ``None`` when none of its group addresses is secured and it is no
-        such coupler."""
-        from xknxeditor.download.secure_config import GroupSecurity, ProxyEntry
-
-        if self._pid is None or device.app is None:
-            return None
-        if not device.app.facts.is_secure_enabled:
-            return None
-        keys, senders = self._svc.group_security(
-            self._pid,
-            device.node_id,
-            self._com_object_can_send,
-            self._tunnel_senders(),
-        )
-        p2p = self._svc.p2p_security(
-            self._pid, device.node_id, _security_role_masks(device)
-        )
-        proxy = self._security_proxy(device)
-        entries: list[ProxyEntry] | None = None
-        if proxy is not None:
-            rows, proxy_senders = proxy
-            entries = [
-                ProxyEntry(address, key, primary) for address, key, primary in rows
-            ]
-            merged = dict(senders)
-            for address, sequence in proxy_senders:
-                merged[address] = max(sequence, merged.get(address, 0))
-            senders = sorted(merged.items())
-        if not keys and not p2p and entries is None:
-            return None
-        return GroupSecurity(keys=keys, senders=senders, p2p=p2p, proxy=entries)
-
-    @io_guarded(dict)
-    def _objects_by_id(self) -> dict[int, tuple[Device, ComObject]]:
-        """Look up live objects across link edits. Replacing the list or any device drops
-        the index. Security decisions and flags must still be read for each link."""
-        devices = self.devices
-        if self._object_index is None:
-            self._object_index = {
-                co.db_id: (device, co)
-                for device in devices
-                for co in device.com_objects
-                if co.db_id is not None
-            }
-        return self._object_index
-
-    def com_object_requires_security(self, com_object_id: int) -> bool:
-        """Whether the application requires KNX Data Secure for a group object (its
-        ``SecurityRequired``): it may then only be linked to secured group addresses."""
-        from xknxeditor.prod.parser_v2.application_indexer import (
-            com_object_security_required,
-        )
-
-        entry = self._objects_by_id().get(com_object_id)
-        if entry is None:
-            return False
-        device, co = entry
-        if device.app is None:
-            return False
-        return (
-            com_object_security_required(device.app.tree_builder().idx, co.id) != "None"
-        )
-
-    def _security_tables_overflow(
-        self, com_object_id: int, ga: "LinkAddress"
-    ) -> str | None:
-        """The device (``address name``) whose security tables the link would make larger than
-        its application allows (``MaxSecurityGroupKeyTableEntries``,
-        ``MaxSecurityIndividualAddressEntries``), or ``None`` when they fit."""
-        if self._pid is None:
-            return None
-        objects = self._objects_by_id()
-        devices: dict[int, Device] = {}
-        for co_id in [*ga.links, com_object_id]:
-            if co_id not in objects:
-                continue
-            device, _ = objects[co_id]
-            if (
-                device.node_id not in devices
-                and device.app is not None
-                and device.app.facts.is_secure_enabled
-                and self._svc.secure_commissioning(self._pid, device.node_id)
-            ):
-                devices[device.node_id] = device
-        if not devices:
-            return None
-        sizes = self._svc.security_table_sizes(
-            self._pid,
-            list(devices),
-            self._com_object_can_send,
-            with_link=(com_object_id, ga.id),
-        )
-        for node_id, (keys, senders) in sizes.items():
-            device = devices[node_id]
-            assert device.app is not None
-            program = device.app.program
-            key_limit = program.max_security_group_key_table_entries or 0
-            sender_limit = program.max_security_individual_address_entries or 0
-            if (key_limit and keys > key_limit) or (
-                sender_limit and senders > sender_limit
-            ):
-                return (
-                    f"{device.individual_address or '-'} {device.display_name}".strip()
-                )
-        return None
-
-    def _link_would_unsecure(self, com_object_id: int, ga: "LinkAddress") -> bool:
-        """Whether linking the group object would put a group object that requires security on a
-        group address in the clear: the object requires it and the group address would not be
-        secured, or the object's device is commissioned in the clear and a group object on the
-        group address requires it (3/5/3 1.5.3)."""
-        if self._pid is None:
-            return False
-        objects = self._objects_by_id()
-        if com_object_id not in objects:
-            return False
-        device, _ = objects[com_object_id]
-
-        def secure(other: Device) -> bool:
-            return bool(self._svc.secure_commissioning(self._pid or "", other.node_id))
-
-        # The mode that counts: a group above the address may force it.
-        mode = ga.effective_security_mode
-        if self.com_object_requires_security(com_object_id):
-            if mode == "Off" or not secure(device):
-                return True
-            if mode != "On" and not all(
-                secure(objects[link][0]) for link in ga.links if link in objects
-            ):
-                return True
-        if mode not in ("On", "Off") and not secure(device):
-            return any(self.com_object_requires_security(link) for link in ga.links)
-        return False
-
-    def _tunnel_senders(self) -> dict[int, list[tuple[int, int]]]:
-        """The tunnels of the project's KNX IP Secure interfaces by the group addresses assigned
-        to them (raw group address -> ``(raw tunnelling address, device node id)``): a tool sends
-        on those secured group addresses through that tunnel, so the devices on them accept it as
-        a sender."""
-        from xknx.telegram import IndividualAddress
-
-        if self._pid is None:
-            return {}
-        result: dict[int, list[tuple[int, int]]] = {}
-        for device in self.devices:
-            settings = self.ip_secure_settings(device)
-            if settings is None:
-                continue
-            assigned = self._svc.bus_interface_group_addresses(
-                self._pid, device.node_id
-            )
-            for interface in settings.interfaces:
-                if interface.address is None:
-                    continue
-                tunnel = IndividualAddress(interface.address).raw
-                for group_address in assigned.get(interface.ref_id, []):
-                    result.setdefault(group_address, []).append(
-                        (tunnel, device.node_id)
-                    )
-        return result
-
-    def _com_object_can_send(self, com_object_id: int) -> bool:
-        """Whether a group object can send on its group addresses: it communicates and transmits,
-        answers read requests or requests a read on init. An object not in the cached view-models
-        counts as one that can."""
-        entry = self._objects_by_id().get(com_object_id)
-        if entry is None:
-            return True
-        flags = entry[1].flags
-        return flags.communication and (
-            flags.transmit or flags.read or flags.read_on_init
-        )
-
-    def download_tool_key(self, device: Device) -> bytes | None:
-        """The Tool Key a download gives the device: its own when its secure commissioning is
-        activated, else ``None`` (a download in the clear, or with a keyring's key)."""
-        if self._pid is None or device.app is None:
-            return None
-        if not device.app.facts.is_secure_enabled:
-            return None
-        keys = self.device_keys(device)
-        return keys.tool_key if keys is not None else None
-
-    def download_disables_security(self, device: Device) -> bool:
-        """Whether a download switches the device to plain communication: its secure
-        commissioning is deactivated, but it still holds a Tool Key from an earlier secure
-        download, so it is reached with that key once more."""
-        if self._pid is None or device.app is None:
-            return False
-        if not device.app.facts.is_secure_enabled:
-            return False
-        keys = self.device_keys(device)
-        return (
-            keys is not None
-            and keys.tool_key is None
-            and keys.loaded_tool_key is not None
-        )
-
-    def secure_commissioning(self, device: Device) -> bool | None:
-        """Whether the device is commissioned securely; ``None`` when its application does not
-        support KNX Data Secure."""
-        if self._pid is None or device.app is None:
-            return None
-        if not device.app.facts.is_secure_enabled:
-            return None
-        return self._svc.secure_commissioning(self._pid, device.node_id)
-
-    @io_guarded(frozenset)
-    @revision_cached
-    def secure_device_ids(self) -> frozenset[int]:
-        """The devices commissioned securely (KNX Data Secure), by node id; read once per change
-        for the rows that mark them."""
-        if self._pid is None:
-            return frozenset()
-        return frozenset(self._svc.secure_commissioned_devices(self._pid))
-
-    def secure_commissioning_of(self, node_id: int) -> bool:
-        """Whether the device with ``node_id`` is commissioned securely."""
-        return self._pid is not None and self._svc.secure_commissioning(
-            self._pid, node_id
-        )
-
-    def secure_commissioning_impact(
-        self, device: Device
-    ) -> "SecureCommissioningImpact | None":
-        """What deactivating the device's secure commissioning would change."""
-        if self._pid is None:
-            return None
-        return self._svc.secure_commissioning_impact(
-            self._pid, device.node_id, self.com_object_requires_security
-        )
-
-    def set_secure_commissioning(self, device: Device, activated: bool) -> None:
-        """Activate or deactivate the device's secure commissioning (one undo step); activating
-        needs a project password (``ProjectPasswordRequired``)."""
-        if self._pid is None:
-            return
-        with self._io_lock:
-            if self._refuse_edit(
-                self.commissioning_conflict(device.node_id, activating=activated)
-            ):
-                return
-            step = functools.partial(
-                self._svc.set_secure_commissioning,
-                self._pid,
-                device.node_id,
-                activated,
-                self.com_object_requires_security,
-                ip_secure=self.ip_secure_device(device),
-            )
-            if self._step_blocked(step):
-                return
-            step()
-            if activated:
-                self._ensure_ip_secrets(
-                    device.node_id,
-                    device.app,
-                    self._svc.device(self._pid, device.node_id).hardware2program_ref_id,
-                )
-        self._bump(structural=True)
-
-    def ip_secure_device(self, device: Device) -> bool:
-        """Whether the device is a KNX IP Secure device: an IP device whose application supports
-        KNX Data Secure and has tunnelling or routing bus interfaces."""
-        if self._pid is None or device.app is None:
-            return False
-        try:
-            ref = self._svc.device(self._pid, device.node_id).hardware2program_ref_id
-        except KeyError:
-            return False
-        return self._ip_secure_application(device.app, ref)
-
-    def secure_tunnels(self, host_address: str) -> "list[SecureTunnel]":
-        """The KNX IP Secure tunnels of the project's interface at ``host_address`` (secure
-        commissioning activated), with their passwords."""
-        from editor_gui.plugins.connection.service import SecureTunnel
-
-        device = next(
-            (d for d in self.devices if d.individual_address == host_address), None
-        )
-        settings = self.ip_secure_settings(device) if device is not None else None
-        if settings is None:
-            return []
-        return [
-            SecureTunnel(
-                interface.user_id,
-                interface.address,
-                interface.password,
-                settings.authentication_code or None,
-            )
-            for interface in settings.interfaces
-            if interface.access == "Tunneling"
-            and interface.address
-            and interface.password
-            and interface.user_id is not None
-        ]
-
-    def secure_backbone(self) -> tuple[bytes, int] | None:
-        """The project's KNX IP Secure routing backbone ``(key, latency ms)``, unless its backbone
-        security is switched off."""
-        if self._pid is None:
-            return None
-        installation = self._svc.installation_attributes(self._pid)
-        if installation.get("IPRoutingBackboneSecurity") == "Off":
-            return None
-        key = self._svc.ip_backbone_key(self._pid)
-        if key is None:
-            return None
-        return key, _int_or(installation.get("IPRoutingLatencyTolerance"), 2000)
-
-    def access_key(self) -> int:
-        """The project's access key (BCU key) devices with access protection are authorized
-        with; the free access key without a project."""
-        if self._pid is None:
-            return 0xFFFFFFFF
-        return self._svc.bcu_key(self._pid)
-
-    def data_secure_tables(
-        self, local_address: int | None = None, rf_domain_address: int | None = None
-    ) -> tuple[dict[int, bytes], dict[int, int], set[int]] | None:
-        """The project's Data Secure tables for a connection whose individual address is
-        ``local_address`` (raw; None when unknown), through an RF interface with
-        ``rf_domain_address``: the key of every group address that has one,
-        every device that can send on a secured group address with its last valid Sequence
-        Number, and the group addresses the connection sends secured (see
-        ``ProjectService.connection_group_security`` of the core)."""
-        from xknxeditor.proj import ProjectPasswordRequired
-
-        if self._pid is None:
-            return None
-        with self._io_lock:
-            try:
-                keys, secured = self._svc.connection_group_security(
-                    self._pid, local_address, rf_domain_address
-                )
-            except ProjectPasswordRequired:
-                return None
-            if not keys:
-                return None
-            senders = self._svc.secure_senders(self._pid, self._com_object_can_send)
-            return keys, senders, secured
-
-    def secure_group_sender(self, group_address: int, *, write: bool) -> Device | None:
-        """The device that sends a write (``write``) or read on the group address (raw) for a
-        connection that sends it secured (see
-        ``xknxeditor.download.group_object_diagnostics``): of the group objects sending on it
-        in a security domain where it is secured, the one that suits best (see
-        :func:`_secure_sender_score`), the first of equals; None when none suits."""
-        if self._pid is None:
-            return None
-        with self._io_lock:
-            candidates = self._svc.secure_sender_candidates(self._pid, group_address)
-        flags = {
-            co.db_id: co.flags
-            for device in self.devices
-            for co in device.com_objects
-            if co.db_id is not None
-        }
-        best: tuple[int, int] | None = None
-        for candidate in candidates:
-            if not candidate.individual_address_loaded:
-                continue
-            if not candidate.application_program_loaded:
-                continue
-            co_flags = flags.get(candidate.com_object_id)
-            if co_flags is None:
-                continue
-            tx, rx = (
-                self._rf_capabilities(candidate.device_id)
-                if candidate.rf
-                else (None, None)
-            )
-            score = _secure_sender_score(
-                co_flags,
-                write=write,
-                transmit_only=candidate.rf and rx is None and tx is not None,
-                slow=candidate.rf and rx == "Slow",
-            )
-            if best is None or score > best[0]:
-                best = (score, candidate.device_id)
-        return None if best is None else self.find_device_by_node_id(best[1])
-
-    def group_address_security(self, ga_id: int) -> dict[str, Any]:
-        """Why a group address is secured or in the clear, per security domain (see
-        ``xknxeditor.proj.core.ga_security.group_address_security``). KeyError for an unknown
-        id."""
-        if self._pid is None:
-            raise KeyError("No project is open.")
-        with self._io_lock:
-            return self._svc.group_address_security(self._pid, ga_id)
-
-    def export_keyring(self, path: Path, password: str) -> int:
-        """Write the project's key material as a keyring (``.knxkeys``) to ``path``, encrypted and
-        signed with ``password``: the backbone key, every device commissioned securely (with the
-        Tool Key it holds, else the one it gets), the tunnels of the KNX IP Secure devices (with
-        the group addresses assigned to them that are secured where the device is, and their
-        senders there) and the key of every group address that has one. Returns how many
-        devices it holds."""
-        from xknx.telegram import IndividualAddress
-
-        from xknxeditor.datasecure import (
-            KeyringDevice,
-            KeyringTunnel,
-            create_keyring,
-            serialize_keyring,
-        )
-
-        if self._pid is None:
-            raise ValueError("No project is open.")
-        installation = self._svc.installation_attributes(self._pid)
-        with self._io_lock:
-            group_keys = self._svc.group_keys(self._pid)
-        tunnel_senders = self._tunnel_senders()
-        devices: list[KeyringDevice] = []
-        tunnels: list[KeyringTunnel] = []
-        for device in self.devices:
-            address = device.individual_address
-            keys = self.device_keys(device)
-            tool_key = (keys.loaded_tool_key or keys.tool_key) if keys else None
-            if not address or tool_key is None:
-                continue
-            settings = self.ip_secure_settings(device)
-            devices.append(
-                KeyringDevice(
-                    address,
-                    tool_key=tool_key,
-                    sequence_number=self._svc.device_sequence_number(
-                        self._pid, device.node_id
-                    ),
-                    management_password=settings.commissioning_password or None
-                    if settings
-                    else None,
-                    authentication=settings.authentication_code or None
-                    if settings
-                    else None,
-                )
-            )
-            if settings is None:
-                continue
-            assigned = self._svc.bus_interface_group_addresses(
-                self._pid, device.node_id
-            )
-            for interface in settings.interfaces:
-                if interface.access != "Tunneling" or not interface.address:
-                    continue
-                if not interface.password or interface.user_id is None:
-                    continue
-                tunnel = IndividualAddress(interface.address)
-                with self._io_lock:
-                    secured = self._svc.tunnel_group_addresses(
-                        self._pid,
-                        device.node_id,
-                        tunnel.raw,
-                        assigned.get(interface.ref_id, []),
-                        self._com_object_can_send,
-                        tunnel_senders,
-                    )
-                tunnels.append(
-                    KeyringTunnel(
-                        host=address,
-                        individual_address=interface.address,
-                        user_id=interface.user_id,
-                        password=interface.password,
-                        authentication=settings.authentication_code or None,
-                        group_addresses={
-                            ga: [str(IndividualAddress(raw)) for raw in senders]
-                            for ga, senders in secured.items()
-                            if ga in group_keys
-                        },
-                    )
-                )
-        created = datetime.datetime.now(datetime.UTC).strftime("%Y-%m-%dT%H:%M:%S")
-        keyring = create_keyring(
-            self._project_name_for_keyring(),
-            password,
-            created,
-            backbone_key=self._svc.ip_backbone_key(self._pid),
-            multicast_address=installation.get("IPRoutingMulticastAddress")
-            or "224.0.23.12",
-            latency=_int_or(installation.get("IPRoutingLatencyTolerance"), 2000),
-            tunnels=tunnels,
-            devices=devices,
-            group_keys=group_keys,
-        )
-        path.write_bytes(serialize_keyring(keyring))
-        self._log.info("keyring exported", devices=len(devices), tunnels=len(tunnels))
-        return len(devices)
-
-    def _project_name_for_keyring(self) -> str:
-        info = self.get_project_metadata()
-        return (info.name if info is not None else "") or "Project"
-
-    def ip_secure_settings(self, device: Device) -> IpSecureSettings | None:
-        """The device's KNX IP Secure settings, for a KNX IP Secure device commissioned securely;
-        ``None`` otherwise. Cached per project revision (the settings panel asks every frame)."""
-        key = (device.node_id, self._version)
-        cached = self._ip_secure_cache.get(device.node_id)
-        if cached is not None and cached[0] == key:
-            return cached[1]
-        settings = self._read_ip_secure_settings(device)
-        self._ip_secure_cache[device.node_id] = (key, settings)
-        return settings
-
-    def _read_ip_secure_settings(self, device: Device) -> IpSecureSettings | None:
-        # The project's secure commissioning first: it rules out nearly every device without
-        # loading its application program.
-        if self._pid is None or not self._svc.secure_commissioning(
-            self._pid, device.node_id
-        ):
-            return None
-        if not self.ip_secure_device(device):
-            return None
-        secrets = self._svc.ip_secrets(self._pid, device.node_id)
-        kinds = {ref: (access, index) for ref, access, index in _bus_interfaces(device)}
-        octets = self._svc.device_additional_addresses(self._pid, device.node_id)
-        _users, user_ids, _tunnelling = tunnelling_users(
-            secrets.management_password or "",
-            {b.ref_id: b.password for b in secrets.bus_interfaces},
-            _tunnelling_interfaces(device),
-            octets,
-        )
-        prefix = device.individual_address.rsplit(".", 1)[0]
-        interfaces: list[IpSecureInterface] = []
-        for bus_interface in secrets.bus_interfaces:
-            access, index = kinds.get(bus_interface.ref_id, ("", 0))
-            if access not in PASSWORD_ACCESS_TYPES:
-                continue
-            address = None
-            octet = octets[index - 1] if 0 < index <= len(octets) else None
-            if access == "Tunneling" and octet is not None and prefix:
-                address = f"{prefix}.{octet}"
-            interfaces.append(
-                IpSecureInterface(
-                    ref_id=bus_interface.ref_id,
-                    access=access,
-                    user_id=user_ids.get(bus_interface.ref_id),
-                    address=address,
-                    password=bus_interface.password or "",
-                )
-            )
-        return IpSecureSettings(
-            authentication_code=secrets.device_authentication_code or "",
-            commissioning_password=secrets.management_password or "",
-            secure_tunnelling=all(b.secure for b in secrets.bus_interfaces),
-            interfaces=interfaces,
-        )
-
-    def set_ip_secure_settings(
-        self,
-        device: Device,
-        *,
-        authentication_code: str | None = None,
-        commissioning_password: str | None = None,
-        interface_password: tuple[str, str] | None = None,
-        secure_tunnelling: bool | None = None,
-    ) -> None:
-        """Change one of the device's KNX IP Secure settings (see the core ``set_ip_secrets``);
-        ``ValueError`` for a password the device cannot take."""
-        if self._pid is None or self._edit_blocked(device.node_id):
-            return
-        step = functools.partial(
-            self._svc.set_ip_secrets,
-            self._pid,
-            device.node_id,
-            authentication_code=authentication_code,
-            management_password=commissioning_password,
-            bus_interface_passwords=dict([interface_password])
-            if interface_password
-            else None,
-            secure_tunnelling=secure_tunnelling,
-        )
-        if self._step_blocked(step):
-            return
-        with self._io_lock:
-            step()
-        self._bump(structural=False)
-
-    def _ip_secure_application(
-        self, app: Application, hardware_ref: str | None
-    ) -> bool:
-        # The hardware first: the catalog tells it without loading the application program.
-        if not hardware_ref or not self._catalog.hardware_is_ip_enabled(hardware_ref):
-            return False
-        return app.facts.is_secure_enabled and any(
-            access in PASSWORD_ACCESS_TYPES
-            for _ref, access, _index in _app_bus_interfaces(app)
-        )
-
-    def _ensure_ip_secrets(
-        self, node_id: int, app: Application | None, hardware_ref: str | None
-    ) -> None:
-        """Give a KNX IP Secure device its passwords when it has none yet (the caller holds the
-        IO lock)."""
-        if self._pid is None or app is None:
-            return
-        if not self._ip_secure_application(app, hardware_ref):
-            return
-        kinds = _app_bus_interfaces(app)
-        refs = [ref for ref, access, _index in kinds if access in PASSWORD_ACCESS_TYPES]
-        self._svc.ensure_ip_secrets(self._pid, node_id, refs)
-        # A secure IP router routes with the installation's backbone key.
-        if any(access == "Routing" for _ref, access, _index in kinds):
-            self._svc.ensure_backbone_key(self._pid)
-
-    def backbone_security(self) -> str | None:
-        """The installation's KNX IP Secure routing setting (``"On"``/``"Off"``, ``None`` =
-        Auto); see the core ``backbone_security``."""
-        return self._svc.backbone_security(self._pid) if self._pid is not None else None
-
-    def set_backbone_security(self, mode: str | None) -> None:
-        """Set the installation's KNX IP Secure routing; On needs a project password
-        (``ProjectPasswordRequired``) for its key."""
-        if self._pid is None:
-            return
-        if self._refuse_edit(self._routing_conflict()):
-            return
-        with self._io_lock:
-            self._svc.set_backbone_security(self._pid, mode)
-        self._bump(structural=False)
-
-    def device_certificate_list(self) -> list[tuple[bytes, str]]:
-        """The project's device certificates as ``(serial number, the device with it)``, the
-        device as ``address name`` or empty when no device has its serial number."""
-        if self._pid is None:
-            return []
-        owners = {
-            serial: f"{d.individual_address or '-'} {d.display_name}".strip()
-            for d in self.devices
-            if (serial := self._device_serial(d.node_id)) is not None
-        }
-        return [
-            (fdsk.serial_number, owners.get(fdsk.serial_number, ""))
-            for fdsk in self._svc.device_certificates(self._pid).values()
-        ]
-
-    def _device_serial(self, node_id: int) -> bytes | None:
-        from editor_gui.device_info import serial_from_project
-
-        info = self.get_device_info(node_id)
-        return serial_from_project(info.serial_number) if info is not None else None
-
-    def remove_device_certificate(self, serial_number: bytes) -> None:
-        """Remove a device certificate from the project (one undo step)."""
-        if self._pid is None:
-            return
-        if self._refuse_edit(self._certificate_conflict(serial_number)):
-            return
-        with self._io_lock:
-            self._svc.remove_device_certificate(self._pid, serial_number)
-        self._bump(structural=False)
-
-    def security_proxy_coupler(self, device: Device) -> bool:
-        """Whether the device is a coupler with the security extensions (its hardware program's
-        ``CouplerCapabilities`` has ``SecurityProxy``) commissioned securely. Cached (see
-        _device_read): the device settings ask every frame."""
-        if self._pid is None or device.app is None:
-            return False
-        return self._device_read(
-            "security_proxy_coupler",
-            device.node_id,
-            lambda: self._security_proxy_coupler(device.node_id),
-        )
-
-    def _security_proxy_coupler(self, node_id: int) -> bool:
-        assert self._pid is not None
-        try:
-            ref = self._svc.device(self._pid, node_id).hardware2program_ref_id
-        except KeyError:
-            return False
-        if not ref or "SecurityProxy" not in self._catalog.coupler_capabilities(ref):
-            return False
-        return self._svc.secure_commissioning(self._pid, node_id)
-
-    def unicast_broadcast_blocking(self, device: Device) -> str | None:
-        """The coupler's blocking setting (``"On"``/``"Off"``, ``None`` = Auto)."""
-        if self._pid is None:
-            return None
-        return self._svc.unicast_broadcast_blocking(self._pid, device.node_id)
-
-    def set_unicast_broadcast_blocking(self, device: Device, mode: str | None) -> None:
-        if self._edit_blocked(device.node_id):
-            return
-        if self._pid is None:
-            return
-        with self._io_lock:
-            self._svc.set_unicast_broadcast_blocking(self._pid, device.node_id, mode)
-        self._bump(structural=False)
-
-    def persist_dali_backup(
-        self,
-        device: Device,
-        name: str,
-        data: bytes,
-        *,
-        label: str | None = None,
-        strict: bool = False,
-    ) -> None:
-        """Persist a DALI DCA backup blob into the device's ``BinaryData`` as one undo step.
-
-        ``name`` is the BinaryData entry name (e.g. ``DaliGC16-Backup-Store``); ``data`` the
-        raw UTF-16 XML. Refreshes the device so a later read sees the new blob, then bumps the
-        revision. Where the application keeps a copy of a changed field in a parameter (the
-        Eelectron gateway: descriptions, an ECG's group and type, template modes), the parameter
-        is set in the same step. A value the parameter does not take raises ``ValueError`` and
-        stores nothing when ``strict`` (an edit by the user); otherwise the blob is stored
-        without that parameter and a warning is logged, because the blob then records what a
-        run on the bus has already done to the gateway.
-        """
-        from editor_gui.plugin_blob_readers.dali_backup import gc16
-
-        with self._io_lock:
-            current = self.find_device_by_node_id(device.node_id) or device
-            edits = gc16.parameter_edits(
-                current, name, self.device_binary_data(current, name), data
-            )
-            self._persist_dali_backup(current, name, data, edits, label, strict)
-
-    def edit_dali_backup(
-        self, device: Device, name: str, expected: bytes, ref_id: str, value: str
-    ) -> None:
-        """Edit the current GC16 backup with its parameter mirrors in the same step."""
-        from copy import deepcopy
-
-        from editor_gui.plugin_blob_readers.dali_backup import (
-            apply_edit,
-            gc16,
-            parse_device,
-        )
-
-        with self._io_lock:
-            current = self.find_device_by_node_id(device.node_id)
-            if current is None or self.device_binary_data(current, name) != expected:
-                raise ValueError(S.E64_CONFIGURATION_CHANGED)
-            before = parse_device(expected)
-            if before is None:
-                raise ValueError("payload is not a DALI backup blob")
-            updated = deepcopy(before)
-            data = apply_edit(expected, ref_id, value, root=updated)
-            edits = gc16.parameter_edits(current, name, before, updated)
-            self._persist_dali_backup(current, name, data, edits, None, strict=True)
-
-    def _persist_dali_backup(
-        self,
-        current: Device,
-        name: str,
-        data: bytes,
-        edits: list[tuple[str, str]],
-        label: str | None,
-        strict: bool,
-    ) -> None:
-        if self._edit_blocked(current.node_id):
-            return
-        if not edits:
-            self.persist_device_blob(current, name, data, label=label)
-            return
-        old_active = self.parameter_driven_com_objects(current)
-        try:
-            changes = current.change_param_values(
-                edits, validate=True, skip_invalid=not strict
-            )
-            refused = [ref for ref, _ in edits if ref not in changes]
-            if refused:
-                self._log.warning(
-                    "dali backup stored without parameters that do not take its values",
-                    device=current.node_id,
-                    blob=name,
-                    parameters=refused,
-                )
-            self._persist_param_changes(
-                current, changes, old_active, label=label, binary_data={name: data}
-            )
-        except Exception:
-            self._refresh_device(current.node_id)
-            raise
-
-    def edit_e64pro(
-        self, device: Device, expected: bytes, edit: "E64Edit | list[E64Edit]"
-    ) -> bytes:
-        """Store offline DCA edits as one undo step against the expected revision."""
-        from editor_gui.plugin_blob_readers.dali_backup import e64pro
-
-        with self._io_lock:
-            current = self.find_device_by_node_id(device.node_id)
-            entry = e64pro.backup(current) if current is not None else None
-            if current is None or entry is None or entry[1] != expected:
-                raise ValueError(S.E64_CONFIGURATION_CHANGED)
-            data = expected
-            operations = edit if isinstance(edit, list) else (edit,)
-            for operation in operations:
-                data = e64pro.apply(data, operation)
-            self._persist_e64pro(
-                current,
-                expected,
-                data,
-                S.E64_HISTORY_EDIT,
-                imported_templates=frozenset(
-                    op.slot
-                    for op in operations
-                    if op.action == "import" and op.section == "templates"
-                ),
-            )
-            return data
-
-    def import_e64pro(
-        self, device: Device, expected: bytes | None, data: bytes
-    ) -> bytes:
-        """Replace the offline DCA configuration in one undo step."""
-        from editor_gui.plugin_blob_readers.dali_backup import e64pro
-
-        with self._io_lock:
-            current = self.find_device_by_node_id(device.node_id)
-            if self._pid is None or current is None or not e64pro.supports(current):
-                raise ValueError(S.E64_INVALID_SELECTION)
-            entry = e64pro.backup(current)
-            if (entry[1] if entry else None) != expected:
-                raise ValueError(S.E64_CONFIGURATION_CHANGED)
-            data = e64pro.import_configuration(
-                data, current.individual_address or "", self._project_name_for_keyring()
-            )
-            self._persist_e64pro(
-                current, expected, data, S.E64_HISTORY_IMPORT, imported=True
-            )
-            return data
-
-    def apply_e64pro_readback(
-        self, device: Device, expected: bytes, data: bytes
-    ) -> None:
-        """Save verified gateway readback with parameter mirrors in one undo step."""
-        from editor_gui.plugin_blob_readers.dali_backup import e64pro
-
-        with self._io_lock:
-            current = self.find_device_by_node_id(device.node_id)
-            entry = e64pro.backup(current) if current is not None else None
-            if current is None or entry is None or entry[1] != expected:
-                raise ValueError(S.E64_CONFIGURATION_CHANGED)
-            e64pro.document(data)
-            self._persist_e64pro(current, expected, data, S.DALI_PERSIST_LABEL)
-
-    def _persist_e64pro(
-        self,
-        device: Device,
-        before: bytes | None,
-        data: bytes,
-        label: str,
-        *,
-        imported: bool = False,
-        imported_templates: frozenset[str] = frozenset(),
-    ) -> None:
-        if self._edit_blocked(device.node_id):
-            return
-        from editor_gui.plugin_blob_readers.dali_backup import e64pro
-
-        edits = e64pro.description_parameters(
-            device, None if imported else before, data
-        )
-        mode_edits = e64pro.template_mode_parameters(
-            device,
-            None if imported else before,
-            data,
-            imported_slots=imported_templates,
-        )
-        if not edits and not mode_edits:
-            self.persist_device_blob(device, e64pro.BACKUP_NAME, data, label=label)
-            return
-        old_active = self.parameter_driven_com_objects(device)
-        try:
-            changes = device.change_param_values(edits, validate=True) if edits else {}
-            changes.update(
-                {ref: (device.get_param_value(ref), value) for ref, value in mode_edits}
-            )
-            device.apply_param_values(dict(mode_edits))
-            for ref, change in device.recalculate_params(
-                ref for ref, _ in mode_edits
-            ).items():
-                changes[ref] = (changes.get(ref, change)[0], change[1])
-            self._persist_param_changes(
-                device,
-                changes,
-                old_active,
-                label=label,
-                binary_data={e64pro.BACKUP_NAME: data},
-            )
-        except Exception:
-            self._refresh_device(device.node_id)
-            raise
-
-    def export_e64pro(self, device: Device) -> bytes:
-        """Export the current offline DCA configuration as standalone device XML."""
-        from editor_gui.plugin_blob_readers.dali_backup import e64pro
-
-        with self._io_lock:
-            current = self.find_device_by_node_id(device.node_id)
-            entry = e64pro.backup(current) if current is not None else None
-            if entry is None:
-                raise ValueError(S.E64_INVALID_CONFIGURATION)
-            return e64pro.export_configuration(entry[1])
-
-    def store_dali_report(
-        self, device: Device, channel: int, generation: int, report: "DiagnosticReport"
-    ) -> None:
-        with self._io_lock:
-            current = self.find_device_by_node_id(device.node_id)
-            if (
-                generation != self.generation
-                or current is None
-                or current.individual_address != device.individual_address
-                or current.app is None
-                or device.app is None
-                or current.app.id != device.app.id
-            ):
-                raise ValueError(S.E64_CONFIGURATION_CHANGED)
-            self._dali_reports[device.node_id, channel] = (
-                current.individual_address or "",
-                current.app.id,
-                report,
-            )
-
-    def dali_report(
-        self, device: Device, channel: int = 0
-    ) -> "DiagnosticReport | None":
-        with self._io_lock:
-            cached = self._dali_reports.get((device.node_id, channel))
-            if (
-                cached is None
-                or device.app is None
-                or cached[:2] != (device.individual_address or "", device.app.id)
-            ):
-                return None
-            return cached[2]
-
-    def persist_device_blob(
-        self,
-        device: Device,
-        name: str,
-        data: bytes,
-        *,
-        label: str | None = None,
-    ) -> None:
-        """Upsert a device ``BinaryData`` entry (by ``name``) as one undo step, then refresh.
-
-        Generic vendor-blob persistence: a DALI DCA backup, a triton LCD display config, etc. A
-        later ``.knxproj`` export carries whatever is stored here.
-        """
-        if self._edit_blocked(device.node_id):
-            return
-        if self._pid is None:
-            return
-        with self._io_lock:
-            current = self.find_device_by_node_id(device.node_id) or device
-            if self.device_binary_data(current, name) == data:
-                return
-            previous = next(
-                (entry for entry in current.binary_data if entry.name == name), None
-            )
-            self._svc.upsert_device_binary_data(
-                self._pid,
-                device.node_id,
-                name,
-                data,
-                label=label,
-                ref_id=previous.ref_id if previous else "",
-                do_not_copy=previous.do_not_copy if previous else False,
-            )
-        self._refresh_device(device.node_id)
-        self._bump(structural=False)
-
-    @staticmethod
-    def has_mdt_firmware(device: Device) -> bool:
-        return device.app is not None and device.app.manufacturer_id == "M-0083"
-
-    def prepare_mdt_firmware_read(self, node_id: int) -> "FirmwareReadTarget":
-        from editor_gui.programming_mdt import FirmwareReadTarget
-
-        device = self.find_device_by_node_id(node_id)
-        if self._pid is None or device is None or not self.has_mdt_firmware(device):
-            raise ValueError("Device is not an MDT device")
-        assert device.app is not None
-        target = FirmwareReadTarget(
-            self.generation,
-            node_id,
-            device.individual_address or "",
-            device.app.id,
-            device.order_number,
-        )
-        stored = self._mdt_firmware_reads.get(node_id)
-        if stored is not None and stored[0] != target:
-            del self._mdt_firmware_reads[node_id]
-        return target
-
-    def apply_mdt_firmware_read(
-        self, target: "FirmwareReadTarget", info: "FirmwareInfo"
-    ) -> dict[str, Any]:
-        """Keep a session readout without changing configuration or history."""
-        if self.prepare_mdt_firmware_read(target.node_id) != target:
-            raise ValueError("Device changed while reading; read it again")
-        self._mdt_firmware_reads[target.node_id] = (
-            target,
-            info,
-            datetime.datetime.now(datetime.UTC).isoformat(),
-        )
-        return self.mdt_firmware(target.node_id)
-
-    @revision_cached
-    def mdt_firmware_catalog(self) -> "FirmwareCatalog":
-        from xknxeditor.vendor.mdt.firmware import bundled_catalog, load_catalog
-
-        data = (
-            self._svc.project_user_file(self._pid, "MDT-Firmware-Catalog.json")
-            if self._pid
-            else None
-        )
-        return load_catalog(data) if data is not None else bundled_catalog()
-
-    def import_mdt_firmware_catalog(self, data: bytes, source: str) -> None:
-        """Store release metadata once for the project; never store firmware payloads."""
-        from xknxeditor.vendor.mdt.firmware import import_catalog
-
-        if self._pid is None:
-            raise ValueError("No project open")
-        catalog = import_catalog(data, source)
-        with self._io_lock:
-            self._svc.set_project_user_file(
-                self._pid,
-                "MDT-Firmware-Catalog.json",
-                catalog.dump(),
-                label=S.MDT_FIRMWARE_IMPORT,
-            )
-        self._bump(structural=False)
-
-    @revision_cached_by_args
-    def _mdt_firmware_releases(
-        self, product: str, info: "FirmwareInfo | None"
-    ) -> dict[str, Any]:
-        from dataclasses import asdict
-
-        from xknxeditor.vendor.mdt.firmware import version_key
-
-        catalog = self.mdt_firmware_catalog()
-        releases = catalog.compatible_releases(product, info) if info else ()
-        latest = releases[-1].version if releases else None
-        if info is None or info.hardware_key is None:
-            status = "hardware_identity_not_read"
-        elif latest is None:
-            status = "no_compatible_release"
-        elif info.version is None or info.version == "0.0":
-            status = "installed_version_unknown"
-        elif version_key(info.version) < version_key(latest):
-            status = "update_available"
-        elif version_key(info.version) > version_key(latest):
-            # The catalog may be older than the device's firmware.
-            status = "newer_than_catalog"
-        else:
-            status = "up_to_date"
-        return {
-            "catalog_source": catalog.source,
-            "catalog_latest_modified": catalog.latest_modified,
-            "catalog_variants": [
-                {"hardware_key": key, "releases": [asdict(r) for r in releases]}
-                for key, releases in catalog.variants_for_product(product)
-            ],
-            "compatible_releases": [asdict(r) for r in releases],
-            "latest_compatible_version": latest,
-            "compatibility_status": status,
-            "hardware_compatibility_verified": bool(releases),
-        }
-
-    def mdt_firmware(self, node_id: int) -> dict[str, Any]:
-        """Compare read device identity and version with the project's firmware catalog."""
-        from dataclasses import asdict
-
-        target = self.prepare_mdt_firmware_read(node_id)
-        stored = self._mdt_firmware_reads.get(node_id)
-        info = stored[1] if stored is not None and stored[0] == target else None
-        bootloader = info.bootloader if info else None
-        return {
-            "node_id": node_id,
-            "address": target.address,
-            "product": target.product,
-            "installed_version": info.version if info else None,
-            "read_at": stored[2] if info is not None and stored else None,
-            "order_info_hex": info.order_info.hex()
-            if info and info.order_info
-            else None,
-            "hardware_type_hex": info.hardware_type.hex()
-            if info and info.hardware_type
-            else None,
-            "version_property_hex": info.version_property.hex()
-            if info and info.version_property
-            else None,
-            "hardware_key": info.hardware_key.hex()
-            if info and info.hardware_key
-            else None,
-            "bsl_info_hex": info.bsl_info.hex() if info and info.bsl_info else None,
-            "bootloader": asdict(bootloader) if bootloader is not None else None,
-            "identity_error": info.identity_error if info else None,
-            **self._mdt_firmware_releases(target.product, info),
-        }
-
-    @staticmethod
-    def mdt_dca_profile(device: Device) -> "DcaProfile | None":
-        from xknxeditor.vendor.mdt import profile_for_application
-
-        return (
-            profile_for_application(device.app.id) if device.app is not None else None
-        )
-
-    def mdt_symbols(self, node_id: int) -> dict[str, Any]:
-        """Named symbol slots and the selected library, without changing the project."""
-        return self._mdt_symbols(
-            node_id,
-            tuple(S.MDT_SYMBOL_ROLES.items()),
-            tuple(S.MDT_SYMBOL_GROUPS.items()),
-            S.MDT_SYMBOL,
-        )
-
-    def recover_mdt_dca(
-        self, node_id: int, addin_data: Mapping[str, Mapping[str, bytes]]
-    ) -> dict[int, str] | None:
-        """Apply validated DCA data before the read-back object flags and links.
-
-        The Recover service calls this inside the undo step that adds the device.
-        Layouts and VisuControl blobs are already held by recovered parameters.
-        """
-        from xknxeditor.vendor.mdt.symbols import read_symbols, recovered_symbol_entries
-
-        device = self.find_device_by_node_id(node_id)
-        profile = self.mdt_dca_profile(device) if device is not None else None
-        if device is None or self._pid is None:
-            raise ValueError("Recovered device no longer exists")
-        if addin_data and (
-            profile is None
-            or profile.kind != "symbols"
-            or set(addin_data) != {profile.app_id}
-        ):
-            raise ValueError("Recovered DCA data does not match this application")
-        if profile is None or profile.kind == "layout":
-            return None
-        if profile.kind == "symbols":
-            entries = addin_data.get(profile.app_id, {})
-            symbols = read_symbols(entries, profile)
-            expected = recovered_symbol_entries(
-                {symbol.slot: symbol.data for symbol in symbols}, profile
-            )
-            if dict(entries) != expected:
-                raise ValueError("Invalid recovered MDT symbol data")
-            self._svc.set_device_addin_data(
-                self._pid, node_id, profile.app_id, expected
-            )
-        else:
-            self.import_mdt_visucontrol(node_id, self.export_mdt_visucontrol(node_id))
-            current = self.find_device_by_node_id(node_id)
-            assert current is not None
-            return {co.number: co.id for co in current.get_visible_com_objects()}
-        self._bump(structural=False)
-        return None
-
-    def prepare_mdt_symbol_read(self, node_id: int) -> "SymbolReadTarget":
-        from editor_gui.programming_mdt import SymbolReadTarget
-
-        device = self.find_device_by_node_id(node_id)
-        profile = self.mdt_dca_profile(device) if device is not None else None
-        if (
-            self._pid is None
-            or device is None
-            or device.app is None
-            or not device.individual_address
-            or profile is None
-            or profile.kind != "symbols"
-        ):
-            raise ValueError("Device has no MDT symbol configuration or address")
-        return SymbolReadTarget(
-            self.generation,
-            node_id,
-            device.individual_address,
-            device.app.id,
-            tuple(
-                sorted(
-                    self._svc.device_addin_data(
-                        self._pid, node_id, profile.app_id
-                    ).items()
-                )
-            ),
-        )
-
-    def apply_mdt_symbol_read(
-        self, target: "SymbolReadTarget", symbols: Mapping[int, bytes]
-    ) -> int:
-        """Replace device symbols after a complete read, retaining all other configuration."""
-        if reason := self.programming_conflict(target.node_id):
-            raise ValueError(reason)
-        from xknxeditor.vendor.mdt import profile_for_application
-        from xknxeditor.vendor.mdt.symbols import recovered_symbol_entries
-
-        with self._io_lock:
-            if self.prepare_mdt_symbol_read(target.node_id) != target:
-                raise ValueError(
-                    "Device or symbols changed while reading; read them again"
-                )
-            profile = profile_for_application(target.application_id)
-            assert profile is not None and self._pid is not None
-            entries: dict[str, bytes | None] = dict(
-                recovered_symbol_entries(symbols, profile)
-            )
-            entries["Lib"] = None
-            self._svc.set_device_addin_data(
-                self._pid,
-                target.node_id,
-                profile.app_id,
-                entries,
-                label=f"{target.address}: {S.MDT_READ_SYMBOLS}",
-            )
-        self._bump(structural=False)
-        return len(symbols)
-
-    @revision_cached_by_args
-    def _mdt_symbols(
-        self,
-        node_id: int,
-        role_names: tuple[tuple[str, str], ...],
-        group_names: tuple[tuple[str, str], ...],
-        symbol_name: str,
-    ) -> dict[str, Any]:
-        from xknxeditor.vendor.mdt.symbols import read_symbols
-
-        device = self.find_device_by_node_id(node_id)
-        profile = self.mdt_dca_profile(device) if device is not None else None
-        if self._pid is None or profile is None or profile.kind != "symbols":
-            raise ValueError("Device has no MDT symbol configuration")
-        entries = self._svc.device_addin_data(self._pid, node_id, profile.app_id)
-        symbols = read_symbols(entries, profile)
-        library_unknown = (
-            profile.app_id == "M0083-A0041"
-            and "Lib" not in entries
-            and len(symbols) == profile.slots
-        )
-        library = self._mdt_symbol_library(node_id)
-        names = dict(role_names)
-        slot_info: list[dict[str, Any]] = []
-        for slot in range(profile.slots):
-            role = (
-                profile.symbol_roles[slot] if slot < len(profile.symbol_roles) else None
-            )
-            name = f"{symbol_name} {slot + 1}"
-            slot_info.append(
-                {
-                    "slot": slot,
-                    "name": f"{name}: {names[role]}" if role else name,
-                    "role": role,
-                    "group": "functional" if role else "normal",
-                    "editable": slot >= profile.first_custom_slot,
-                }
-            )
-        return {
-            "app_id": profile.app_id,
-            "slots": profile.slots,
-            "first_custom_slot": profile.first_custom_slot,
-            "slot_info": slot_info,
-            "groups": dict(group_names),
-            "new_library": None
-            if library_unknown
-            else entries.get(
-                "Lib",
-                b"\x01"
-                if device is not None and ".02" in device.order_number
-                else b"\x00",
-            )
-            == b"\x01",
-            "symbols": [
-                {
-                    "slot": symbol.slot,
-                    "grayscale_hex": symbol.grayscale.hex(),
-                    "data_hex": symbol.data.hex(),
-                }
-                for symbol in symbols
-            ],
-            "defaults": library,
-            "default_libraries": [
-                newer
-                for newer in (
-                    (False, True) if profile.app_id == "M0083-A0041" else (False,)
-                )
-                if len(self._mdt_symbol_library(node_id, newer)) == profile.slots
-            ],
-        }
-
-    @revision_cached_by_args
-    def _mdt_symbol_library(
-        self, node_id: int, new_library: bool | None = None
-    ) -> list[dict[str, Any]]:
-        from xknxeditor.vendor.mdt.symbols import read_symbol_library
-
-        device = self.find_device_by_node_id(node_id)
-        profile = self.mdt_dca_profile(device) if device is not None else None
-        if (
-            self._pid is None
-            or profile is None
-            or profile.kind != "symbols"
-            or device is None
-        ):
-            return []
-        entries = self._svc.device_addin_data(self._pid, node_id, profile.app_id)
-        if (
-            profile.app_id == "M0083-A0041"
-            and new_library is None
-            and "Lib" not in entries
-            and all(f"Symbol_{slot}_data" in entries for slot in range(profile.slots))
-        ):
-            return []
-        second = ".02" in device.order_number
-        newer = (
-            entries.get("Lib", bytes([second])) == b"\x01"
-            if new_library is None
-            else new_library
-        )
-        for filename in (f"{profile.app_id}.etsapp", f"{profile.app_id}-symbols.zip"):
-            archive = self._svc.project_user_file(self._pid, filename)
-            if archive is None:
-                continue
-            try:
-                if filename.endswith("-symbols.zip"):
-                    from xknxeditor.vendor.mdt.symbol_resources import (
-                        prepare_default_library,
-                    )
-
-                    assert device.app is not None
-                    archive = prepare_default_library(archive, device.app.id)
-                symbols = read_symbol_library(
-                    archive,
-                    profile,
-                    new_library=newer,
-                    second_generation=second,
-                )
-            except ValueError:
-                continue
-            return [
-                {
-                    "slot": s.slot,
-                    "grayscale_hex": s.grayscale.hex(),
-                    "data_hex": s.data.hex(),
-                }
-                for s in symbols
-            ]
-        return []
-
-    def import_mdt_default_library(self, node_id: int, archive: bytes) -> None:
-        """Attach validated standard pixels once for matching devices, retaining all overrides."""
-        from xknxeditor.vendor.mdt.symbol_resources import prepare_default_library
-
-        device = self.find_device_by_node_id(node_id)
-        profile = self.mdt_dca_profile(device) if device is not None else None
-        if self._pid is None or profile is None or device is None or device.app is None:
-            raise ValueError("Device has no MDT symbol configuration")
-        resources = prepare_default_library(archive, device.app.id)
-        with self._io_lock:
-            self._svc.set_project_user_file(
-                self._pid,
-                f"{profile.app_id}-symbols.zip",
-                resources,
-                label=S.MDT_ADD_DEFAULT_LIBRARY,
-            )
-        self._bump(structural=False)
-
-    def restore_mdt_symbol(self, node_id: int, slot: int) -> None:
-        symbol = next(
-            (s for s in self._mdt_symbol_library(node_id) if s["slot"] == slot), None
-        )
-        if symbol is None:
-            raise ValueError(
-                "The default symbol library is not available in this project"
-            )
-        self.set_mdt_symbol(node_id, slot, symbol["grayscale_hex"])
-
-    def set_mdt_symbol(
-        self, node_id: int, slot: int, grayscale_hex: str | None
-    ) -> None:
-        """Set a custom symbol, or remove its override; one undo step."""
-        if self._edit_blocked(node_id):
-            return
-        from xknxeditor.vendor.mdt.symbols import Symbol
-
-        device = self.find_device_by_node_id(node_id)
-        profile = self.mdt_dca_profile(device) if device is not None else None
-        if self._pid is None or profile is None or profile.kind != "symbols":
-            raise ValueError("Device has no MDT symbol configuration")
-        if (
-            type(slot) is not int
-            or not profile.first_custom_slot <= slot < profile.slots
-        ):
-            raise ValueError("Symbol slot is outside this device's library")
-        assert device is not None
-        entries: dict[str, bytes | None] = {
-            f"Symbol_{slot}_bmp": None,
-            f"Symbol_{slot}_data": None,
-        }
-        if grayscale_hex is not None:
-            entries.update(Symbol(slot, bytes.fromhex(grayscale_hex)).entries(profile))
-        self._svc.set_device_addin_data(
-            self._pid,
-            node_id,
-            profile.app_id,
-            entries,
-            label=f"{device_label(device)}: {S.MDT_SYMBOL} {slot + 1}",
-        )
-        self._bump(structural=False)
-
-    def set_mdt_symbol_library(self, node_id: int, new_library: bool) -> None:
-        if self._edit_blocked(node_id):
-            return
-        if type(new_library) is not bool:
-            raise ValueError("Symbol library selection must be a boolean")
-        device = self.find_device_by_node_id(node_id)
-        profile = self.mdt_dca_profile(device) if device is not None else None
-        if self._pid is None or profile is None or profile.app_id != "M0083-A0041":
-            raise ValueError("Device has no selectable MDT symbol library")
-        self._svc.set_device_addin_data(
-            self._pid, node_id, profile.app_id, {"Lib": bytes([new_library])}
-        )
-        self._bump(structural=False)
-
-    def mdt_symbol_payload(
-        self, node_id: int, *, include_defaults: bool = False
-    ) -> dict[int, bytes]:
-        """Resolve and validate the exact symbols for a queued bus operation."""
-        view = self.mdt_symbols(node_id)
-        entries = (
-            [*view["defaults"], *view["symbols"]]
-            if include_defaults
-            else view["symbols"]
-        )
-        symbols = {s["slot"]: bytes.fromhex(s["data_hex"]) for s in entries}
-        if include_defaults and set(symbols) != set(range(view["slots"])):
-            raise ValueError(
-                "The complete default symbol library is not attached to this project"
-            )
-        if not symbols:
-            raise ValueError("No custom symbols to transfer")
-        return symbols
-
-    def load_mdt_default_symbols(
-        self, node_id: int, *, new_library: bool = False
-    ) -> None:
-        """Select a complete default library and remove custom overrides in one undo step."""
-        if self._edit_blocked(node_id):
-            return
-        if type(new_library) is not bool:
-            raise ValueError("Symbol library selection must be a boolean")
-        device = self.find_device_by_node_id(node_id)
-        profile = self.mdt_dca_profile(device) if device is not None else None
-        if self._pid is None or profile is None or profile.kind != "symbols":
-            raise ValueError("Device has no MDT symbol configuration")
-        if new_library and profile.app_id != "M0083-A0041":
-            raise ValueError("Device has only one default symbol library")
-        if len(self._mdt_symbol_library(node_id, new_library)) != profile.slots:
-            raise ValueError(
-                "The complete default symbol library is not attached to this project"
-            )
-        entries: dict[str, bytes | None] = {
-            f"Symbol_{slot}_{suffix}": None
-            for slot in range(profile.slots)
-            for suffix in ("bmp", "data")
-        }
-        if profile.app_id == "M0083-A0041":
-            entries["Lib"] = bytes([new_library])
-        assert device is not None
-        self._svc.set_device_addin_data(
-            self._pid,
-            node_id,
-            profile.app_id,
-            entries,
-            label=f"{device_label(device)}: {S.MDT_LOAD_DEFAULTS}",
-        )
-        self._bump(structural=False)
-
-    def import_mdt_symbol_library(
-        self, node_id: int, archive: bytes, *, invert: bool = False
-    ) -> None:
-        """Replace all editable symbols from a complete ZIP library in one undo step."""
-        if self._edit_blocked(node_id):
-            return
-        from xknxeditor.vendor.mdt.symbols import import_symbol_library
-
-        device = self.find_device_by_node_id(node_id)
-        profile = self.mdt_dca_profile(device) if device is not None else None
-        if self._pid is None or profile is None or profile.kind != "symbols":
-            raise ValueError("Device has no MDT symbol configuration")
-        symbols = import_symbol_library(archive, profile, invert=invert)
-        entries = {
-            key: value for s in symbols for key, value in s.entries(profile).items()
-        }
-        assert device is not None
-        self._svc.set_device_addin_data(
-            self._pid,
-            node_id,
-            profile.app_id,
-            entries,
-            label=f"{device_label(device)}: {S.MDT_IMPORT_LIBRARY}",
-        )
-        self._bump(structural=False)
-
-    def export_mdt_symbol_library(self, node_id: int) -> bytes:
-        """Export every editable effective symbol as a numbered BMP in a ZIP archive."""
-        from xknxeditor.vendor.mdt.symbols import export_symbol_library
-
-        device = self.find_device_by_node_id(node_id)
-        profile = self.mdt_dca_profile(device) if device is not None else None
-        if profile is None:
-            raise ValueError("Device has no MDT symbol configuration")
-        view = self.mdt_symbols(node_id)
-        symbols = {
-            s["slot"]: bytes.fromhex(s["data_hex"])
-            for s in (*view["defaults"], *view["symbols"])
-        }
-        return export_symbol_library(symbols, profile)
-
-    def _mdt_layout(self, node_id: int) -> "tuple[Device, Layout]":
-        from xknxeditor.vendor.mdt.layout import Layout
-
-        device = self.find_device_by_node_id(node_id)
-        if device is None or self.mdt_dca_profile(device) is None:
-            raise ValueError("Device has no MDT layout configuration")
-        profile = self.mdt_dca_profile(device)
-        assert profile is not None
-        if profile.kind != "layout" or device.dynamic_ui is None:
-            raise ValueError("Device has no MDT layout configuration")
-        return device, Layout(
-            {
-                ref: device.get_param_value(ref)
-                for ref in device.dynamic_ui.parameter_ref_ids()
-            }
-        )
-
-    @revision_cached_by_args
-    def mdt_layout(self, node_id: int) -> dict[str, Any]:
-        """Read page layouts and function choices from the current parameter state."""
-        import re
-        from dataclasses import asdict
-
-        _device, layout = self._mdt_layout(node_id)
-        orientation = "V"
-        functions: dict[int, str] = {}
-        status_functions: dict[int, str] = {}
-        for ref, value in layout.values.items():
-            if ref.endswith("_P-28_R-128"):
-                orientation = "H" if value == "1" else "V"
-            match = re.search(r"MD-2_M-(\d+)_MI-(\d+)_P-1_R-\d+$", ref)
-            if match:
-                module, instance = map(int, match.groups())
-                number = instance if module == 2 else (module - 5) * 8 + instance
-                functions.setdefault(number, str(value or ""))
-            status_match = re.search(r"MD-1_M-\d+_MI-(\d+)_P-7_R-\d+$", ref)
-            if status_match:
-                status_functions[int(status_match[1])] = str(value or "")
-        return {
-            "orientation": orientation,
-            "width": 720,
-            "height": layout.height,
-            "status_functions": [
-                {"number": n, "name": name}
-                for n, name in sorted(status_functions.items())
-            ],
-            "pages": [asdict(page) for page in layout.pages(orientation)],
-            "functions": [
-                {"number": key, "name": value}
-                for key, value in sorted(functions.items())
-            ],
-        }
-
-    def set_mdt_layout(
-        self,
-        node_id: int,
-        page_number: int,
-        name: str,
-        orientation: str,
-        tiles: list[dict[str, int]],
-    ) -> None:
-        if self._edit_blocked(node_id):
-            return
-        from xknxeditor.vendor.mdt.layout import Page, Tile
-
-        if orientation not in ("V", "H"):
-            raise ValueError("Orientation must be V or H")
-        device, layout = self._mdt_layout(node_id)
-        page = Page(
-            page_number, name, orientation, tuple(Tile(**tile) for tile in tiles)
-        )
-        changes = layout.changes(page)
-        function_key = "status_functions" if page_number <= 0 else "functions"
-        available = {0, *(f["number"] for f in self.mdt_layout(node_id)[function_key])}
-        if any(tile.function not in available for tile in page.tiles):
-            raise ValueError(
-                "Tile function is not available in this device configuration"
-            )
-        self.edit_params(
-            device,
-            list(changes.items()),
-            mode="transfer",
-            label=f"{device_label(device)}: {name or page_number}",
-        )
-
-    @staticmethod
-    def is_smarttouch(device: Device | None) -> bool:
-        """Whether the device is a Busch-Jaeger SmartTouch panel."""
-        from editor_gui.plugins.project.smarttouch import is_smarttouch
-
-        return is_smarttouch(device)
-
-    def _smarttouch(self, node_id: int) -> "tuple[Device, DynamicUI, SmartTouch]":
-        from editor_gui.plugins.project.smarttouch import touch_of
-
-        device = self.find_device_by_node_id(node_id)
-        found = touch_of(device)
-        if device is None or found is None:
-            raise ValueError(S.SMARTTOUCH_NOT_A_PANEL)
-        return device, *found
-
-    @revision_cached_by_args
-    def smarttouch(self, node_id: int) -> dict[str, Any]:
-        """The SmartTouch panel of a device, read from its parameters (see
-        ``smarttouch.panel_dict``), with the favourite controls of its navigation data. Shared
-        by every caller: do not change it."""
-        from editor_gui.plugins.project.smarttouch import favourites_list, panel_dict
-
-        device, _dyn, touch = self._smarttouch(node_id)
-        return {
-            **panel_dict(touch),
-            "favourites": favourites_list(touch, self._smarttouch_favourites(device)),
-        }
-
-    def _apply_smarttouch(
-        self,
-        node_id: int,
-        plan: "Callable[[SmartTouch], tuple[Edits, str]]",
-        mode: ParamMode = "transfer",
-    ) -> int | None:
-        """Apply the edits ``plan`` gives for the panel as one undo step labelled with the text
-        it gives; the id of the first item the edits added, if any."""
-        from editor_gui.plugins.project.smarttouch import item_ids
-
-        if self._edit_blocked(node_id):
-            return None
-        _device, _dyn, touch = self._smarttouch(node_id)
-        edits, label = plan(touch)
-        if not edits:
-            return None
-        before = set(item_ids(touch.panel))
-
-        def run(live: "Live") -> None:
-            if mode == "raw":
-                live.set(edits, calculate=False)
-            else:
-                live.edit(edits)
-
-        self._smarttouch_live(node_id, label, run)
-        after = item_ids(self._smarttouch(node_id)[2].panel)
-        return next((i for i in after if i not in before), None)
-
-    def _add_smarttouch(
-        self, node_id: int, plan: "Callable[[SmartTouch], Edits]", label: str
-    ) -> int:
-        added = self._apply_smarttouch(node_id, lambda t: (plan(t), label))
-        if added is None:
-            raise RuntimeError("The SmartTouch operation added no item")
-        return added
-
-    def smarttouch_add_main_homepage(self, node_id: int) -> int:
-        """Set the panel up with its main homepage; returns its id."""
-        return self._add_smarttouch(
-            node_id, lambda t: t.add_main_homepage(), S.SMARTTOUCH_ADD_MAIN_HOMEPAGE
-        )
-
-    def smarttouch_add_page(
-        self, node_id: int, parent_id: int = SMARTTOUCH_ROOT, name: str | None = None
-    ) -> int:
-        """Add a homepage (``parent_id`` 1000) or a page of the room ``parent_id``."""
-        return self._add_smarttouch(
-            node_id,
-            lambda t: t.add_page(parent_id, name),
-            S.SMARTTOUCH_ADD_HOMEPAGE
-            if parent_id == SMARTTOUCH_ROOT
-            else S.SMARTTOUCH_ADD_ROOM_PAGE,
-        )
-
-    def smarttouch_add_floor(self, node_id: int, name: str | None = None) -> int:
-        return self._add_smarttouch(
-            node_id, lambda t: t.add_floor(name), S.SMARTTOUCH_ADD_FLOOR
-        )
-
-    def smarttouch_add_room(
-        self, node_id: int, parent_id: int = SMARTTOUCH_ROOT, name: str | None = None
-    ) -> int:
-        """Add a room on the top level (``parent_id`` 1000) or to the floor ``parent_id``."""
-        return self._add_smarttouch(
-            node_id, lambda t: t.add_room(parent_id, name), S.SMARTTOUCH_ADD_ROOM
-        )
-
-    def smarttouch_add_control(
-        self,
-        node_id: int,
-        page_id: int,
-        function_code: int,
-        position: int,
-        name: str | None = None,
-    ) -> int:
-        """Add a control of the type ``function_code`` at ``position`` (row * 4 + column)."""
-        return self._add_smarttouch(
-            node_id,
-            lambda t: t.add_control(page_id, function_code, position, name),
-            S.SMARTTOUCH_ADD_CONTROL,
-        )
-
-    def smarttouch_add_function(
-        self, node_id: int, key: str, name: str | None = None
-    ) -> int:
-        """Add a function to the list ``key`` of the panel (``alarms``, ``logic_functions``,
-        ``scene_actuators``, ``time_programs`` or ``rtc_internals``); returns its id."""
-        labels = {
-            "alarms": S.SMARTTOUCH_ADD_ALARM,
-            "logic_functions": S.SMARTTOUCH_ADD_LOGIC_FUNCTION,
-            "scene_actuators": S.SMARTTOUCH_ADD_SCENE_ACTUATOR,
-            "time_programs": S.SMARTTOUCH_ADD_TIME_PROGRAM,
-            "rtc_internals": S.SMARTTOUCH_ADD_RTC,
-        }
-        if key not in labels:
-            raise ValueError(f"Unknown list of functions {key!r}")
-        return self._add_smarttouch(
-            node_id, lambda t: t.add_function(key, name), labels[key]
-        )
-
-    def smarttouch_add_alarm(self, node_id: int, name: str | None = None) -> int:
-        return self.smarttouch_add_function(node_id, "alarms", name)
-
-    def smarttouch_add_logic_function(
-        self, node_id: int, name: str | None = None
-    ) -> int:
-        return self.smarttouch_add_function(node_id, "logic_functions", name)
-
-    def smarttouch_add_scene_actuator(
-        self, node_id: int, name: str | None = None
-    ) -> int:
-        return self.smarttouch_add_function(node_id, "scene_actuators", name)
-
-    def smarttouch_rename(self, node_id: int, item_id: int, name: str) -> None:
-        """Rename an item of the panel; a function whose name the navigation data keeps (an
-        RTC) is renamed there."""
-        from xknxeditor.vendor.smarttouch import SmartTouchError
-        from xknxeditor.vendor.smarttouch.model import NAME_BYTES
-
-        _device, _dyn, touch = self._smarttouch(node_id)
-        if not touch.names_kept(item_id):
-            self._apply_smarttouch(
-                node_id,
-                lambda t: (
-                    t.rename(item_id, name),
-                    S.SMARTTOUCH_RENAME.format(old=t.item(item_id).name, new=name),
-                ),
-            )
-            return
-        old = touch.item(item_id).name
-        if len(name.encode()) > NAME_BYTES:
-            raise SmartTouchError("name_too_long", name=name, limit=NAME_BYTES)
-        if not name or name == old:
-            return
-
-        def renamed(stored: "ProjectData | None") -> "ProjectData | None":
-            if stored is None:
-                return None
-            return replace(
-                stored,
-                rtc_internals=tuple(
-                    replace(entry, name=name) if entry.id == item_id else entry
-                    for entry in stored.rtc_internals or ()
-                ),
-            )
-
-        self._store_smarttouch_navigation(
-            node_id, renamed, S.SMARTTOUCH_RENAME.format(old=old, new=name)
-        )
-
-    def smarttouch_move(
-        self, node_id: int, item_id: int, index: int, parent_id: int | None = None
-    ) -> None:
-        """Move a page, room or floor to ``index`` among its siblings of ``parent_id`` (default:
-        its own parent)."""
-        self._apply_smarttouch(
-            node_id,
-            lambda t: (
-                t.move(item_id, index, parent_id),
-                S.SMARTTOUCH_MOVE.format(name=t.item(item_id).name),
-            ),
-        )
-
-    def smarttouch_move_control(
-        self, node_id: int, control_id: int, position: int
-    ) -> None:
-        self._apply_smarttouch(
-            node_id,
-            lambda t: (
-                t.move_control(control_id, position),
-                S.SMARTTOUCH_MOVE_CONTROL.format(name=t.item(control_id).name),
-            ),
-        )
-
-    def smarttouch_resize_control(
-        self, node_id: int, control_id: int, columns: int, rows: int | None = None
-    ) -> None:
-        """Make a control ``columns`` cells wide (and ``rows`` high, where its type offers
-        sizes of other heights)."""
-        self._apply_smarttouch(
-            node_id,
-            lambda t: (
-                t.resize_control(control_id, columns, rows),
-                S.SMARTTOUCH_RESIZE_CONTROL.format(name=t.item(control_id).name),
-            ),
-        )
-
-    def smarttouch_delete(self, node_id: int, item_id: int) -> None:
-        """Delete a page, room, floor, control or function with everything in it; its
-        parameters go back to their defaults, also those not active now (``SmartTouch.delete``,
-        set as they are)."""
-        self._apply_smarttouch(
-            node_id,
-            lambda t: (
-                t.delete(item_id),
-                S.SMARTTOUCH_DELETE.format(name=t.item(item_id).name),
-            ),
-            mode="raw",
-        )
-
-    def smarttouch_set_mounting(self, node_id: int, vertical: bool) -> None:
-        """Mount a RoomTouch upright (``vertical``) or on its side, as one undo step: every
-        page is deleted with its controls, the mounting set and the main homepage made
-        again. A panel not set up yet is set up so."""
-        _device, _dyn, touch = self._smarttouch(node_id)
-        if touch.family.vertical is None or touch.orientation_ref is None:
-            raise ValueError(S.SMARTTOUCH_NO_MOUNTING)
-        if touch.vertical == vertical and touch.is_set_up():
-            return
-
-        def run(live: "Live") -> None:
-            if live.touch().vertical != vertical:
-                while pages := (now := live.touch()).panel.homepages:
-                    live.set(now.delete(pages[-1].id), calculate=False)
-                ref = live.touch().orientation_ref
-                if ref is None:
-                    raise ValueError(S.SMARTTOUCH_NO_MOUNTING)
-                live.set([(ref, "1" if vertical else "0")])
-            if live.touch().main_homepage() is None:
-                live.edit(live.touch().add_main_homepage())
-
-        self._smarttouch_live(node_id, S.SMARTTOUCH_CHANGE_MOUNTING, run)
-
-    def smarttouch_set_alarms_enabled(self, node_id: int, enabled: bool) -> None:
-        """Switch the fault and alarm messages on or off; the messages stay in the parameters."""
-        from xknxeditor.vendor.smarttouch import ALARMS
-
-        device, dyn, touch = self._smarttouch(node_id)
-        if touch.panel.alarms_enabled == enabled:
-            return
-        active = dyn.active_parameter_ref_ids()
-        ref = next(
-            (r for r in touch.layout.named(ALARMS, "UseAlarmmessages") if r in active),
-            None,
-        )
-        if ref is None:
-            raise ValueError(S.SMARTTOUCH_NO_ALARM_SETTING)
-        label = S.SMARTTOUCH_ENABLE_ALARMS if enabled else S.SMARTTOUCH_DISABLE_ALARMS
-        self.edit_params(
-            device,
-            [(ref, "1" if enabled else "0")],
-            mode="transfer",
-            label=f"{device_label(device)}: {label}",
-        )
-
-    def smarttouch_set_parameter(
-        self, node_id: int, ref_id: str, value: str
-    ) -> "ChangeSet":
-        """Set one parameter of the panel as the user edits it, as one undo step: refused when
-        the configuration keeps it itself or the value breaks a rule of the panel (a name too
-        long, a page link to no page, a minimum above its maximum, a control that no longer
-        fits its page)."""
-        if self._edit_blocked(node_id):
-            return {}
-        from editor_gui.plugins.project.smarttouch import item_ids, touch_of
-
-        device, _dyn, touch = self._smarttouch(node_id)
-        touch.check_edit(ref_id, value)
-        found = touch.layout.slot_of(ref_id)
-        profile = touch.profile
-        page = (
-            profile.page_id(found[0].number)
-            if found is not None and profile.is_page(found[0].number)
-            else None
-        )
-        old_active = self.parameter_driven_com_objects(device)
-        changes = device.change_param_values([(ref_id, value)], validate=True)
-        try:
-            after = touch_of(device)
-            if (
-                page is not None
-                and after is not None
-                and page in item_ids(after[1].panel)
-            ):
-                after[1].check_grid(page)
-            self.commit_param_changes(device, changes, old_active)
-        except Exception:
-            # Refused or not stored: the device is built again from the project.
-            self._refresh_device(device.node_id)
-            raise
-        return changes
-
-    @revision_cached_by_args
-    def smarttouch_item_parameters(self, node_id: int, item_id: int) -> "list[UiNode]":
-        """The parameters of a page, room, floor, control or function of the panel as the
-        parameter view shows them (see ``smarttouch.item_parameters``). Shared by every caller
-        until the next change: do not change it."""
-        from editor_gui.plugins.project.smarttouch import item_parameters
-
-        device, _dyn, touch = self._smarttouch(node_id)
-        return item_parameters(device.get_ui(), touch, item_id)
-
-    @revision_cached_by_args
-    def smarttouch_channel_parameters(
-        self, node_id: int, channel: int
-    ) -> "list[UiNode]":
-        """The parameters of a settings channel of the panel, or the shared ones of its fault
-        and alarm messages, logic functions or scene actuators (see
-        ``smarttouch.channel_parameters``). Shared by every caller: do not change it."""
-        from editor_gui.plugins.project.smarttouch import channel_parameters
-
-        device, _dyn, touch = self._smarttouch(node_id)
-        return channel_parameters(device.get_ui(), touch, channel)
-
-    # -- SmartTouch: project files, image file, clear all, repair ---------------------------
-
-    def _smarttouch_live[T](
-        self,
-        node_id: int,
-        label: str,
-        run: "Callable[[Live], T]",
-        *,
-        sync_navigation: bool = True,
-    ) -> T:
-        """Run ``run``'s steps on the live device and store them as one undo step labelled
-        ``label``; refused or failed, the device is built again from the project.
-        A caller that stores the final navigation in the same step can skip navigation sync.
-        """
-        if reason := self.programming_conflict(node_id):
-            raise ValueError(reason)
-        from editor_gui.plugins.project.smarttouch import Live
-
-        device, _dyn, _touch = self._smarttouch(node_id)
-        old_active = self.parameter_driven_com_objects(device)
-        live = Live(device, lambda: self._com_object_changes(device, old_active)[0])
-        try:
-            result = run(live)
-            self._persist_param_changes(
-                device,
-                live.changes,
-                old_active,
-                label=f"{device_label(device)}: {label}",
-                sync_navigation=sync_navigation,
-            )
-        except Exception:
-            self._refresh_device(device.node_id)
-            raise
-        return result
-
-    def _smarttouch_navigation(self, device: Device) -> "ProjectData | None":
-        """The navigation data stored for a panel, None without (or unreadable)."""
-        from xknxeditor.vendor.smarttouch.blob import BLOB_NAME
-
-        return self._read_smarttouch_navigation(
-            device, self.device_binary_data(device, BLOB_NAME)
-        )
-
-    def _read_smarttouch_navigation(
-        self, device: Device, data: bytes | None
-    ) -> "ProjectData | None":
-        from editor_gui.plugins.project.smarttouch import stored_navigation
-
-        return stored_navigation(
-            data,
-            lambda message, error: self._log.warning(
-                message, device=device.node_id, error=error
-            ),
-        )
-
-    def _smarttouch_favourites(self, device: Device) -> "tuple[Favourite, ...]":
-        stored = self._smarttouch_navigation(device)
-        return stored.favourites if stored is not None else ()
-
-    def _store_smarttouch_navigation(
-        self,
-        node_id: int,
-        previous: "ProjectData | Callable[[ProjectData | None], ProjectData | None] | None",
-        label: str | None = None,
-    ) -> bool:
-        """Store navigation from the panel's parameters and supplied or transformed navigation data."""
-        if self._edit_blocked(node_id):
-            return False
-        from editor_gui.plugins.project.smarttouch import has_main_homepage
-        from xknxeditor.vendor.smarttouch.blob import BLOB_NAME, write_project_data
-        from xknxeditor.vendor.smarttouch.project_data import project_data
-
-        device, dyn, touch = self._smarttouch(node_id)
-        if self._pid is None or device.app is None:
-            return False
-        if not has_main_homepage(touch):
-            raise ValueError(S.SMARTTOUCH_NOT_SET_UP)
-        existing = self.device_binary_data(device, BLOB_NAME)
-        if callable(previous):
-            previous = previous(self._read_smarttouch_navigation(device, existing))
-        data = write_project_data(
-            project_data(
-                touch,
-                dyn.get_parameter_ref,
-                device.app.id,
-                previous,
-            )
-        )
-        if data == existing:
-            return False
-        self._svc.set_parameters(
-            self._pid,
-            node_id,
-            [],
-            label=None if label is None else f"{device_label(device)}: {label}",
-            binary_data={BLOB_NAME: data},
-        )
-        self._refresh_device(node_id)
-        self._bump(structural=False)
-        return True
-
-    def _smarttouch_unlink(self, device: Device) -> None:
-        """Remove every group address link of the device's group objects."""
-        for co in device.com_objects:
-            if co.db_id is None:
-                continue
-            for link in self.get_links_for_com_object(co.db_id):
-                self.unlink_com_object_from_ga(link.id, co.db_id)
-
-    def _smarttouch_group_objects(self, device: Device) -> "list[GroupObjectRefValue]":
-        """The device's group objects as a project file lists them: their links, their flags
-        where the project sets them and the datapoint subtype where it pins one."""
-        from xknxeditor.vendor.smarttouch.blob import Connector, GroupObjectRefValue
-
-        coirs = {r.ref_id: r for r in device.com_object_instance_refs}
-        found: list[GroupObjectRefValue] = []
-        for co in device.com_objects:
-            if co.db_id is None:
-                continue
-            connectors: list[Connector] = []
-            for link in self.get_links_for_com_object(co.db_id):
-                ga = self.get_group_address(link.group_address_id)
-                if ga is not None:
-                    connectors.append(Connector(ga.raw, link.is_sending, ga.name))
-            coir = coirs.get(co.id)
-            flags: int | None = None
-            if coir is not None and any(
-                getattr(coir, f"{name}_flag") is not None for name in _STPL_FLAGS
-            ):
-                flags = sum(
-                    bit for name, bit in _STPL_FLAGS.items() if getattr(co.flags, name)
-                )
-            token = co.datapoint_type_override or ""
-            parts = token.split("-")
-            subtype = int(parts[2]) if parts[0] == "DPST" and len(parts) == 3 else None
-            found.append(
-                GroupObjectRefValue(co.id, tuple(connectors), None, flags, subtype)
-            )
-        return found
-
-    def smarttouch_export_project(self, node_id: int) -> bytes:
-        """The panel as a project file of the Busch-Jaeger configuration tool (``.stpl``):
-        its navigation data, its parameters, module instances and group objects with their
-        links. No change."""
-        from xknxeditor.vendor.smarttouch import build_export, write_stpl
-
-        device, dyn, _touch = self._smarttouch(node_id)
-        assert device.app is not None
-        active = dyn.active_parameter_ref_ids()
-        return write_stpl(
-            build_export(
-                device.app.program,
-                dyn.get_parameter_ref,
-                active.__contains__,
-                self._smarttouch_group_objects(device),
-                self._smarttouch_navigation(device),
-            )
-        )
-
-    def smarttouch_import_project(
-        self, node_id: int, data: bytes, assignments: bool = False
-    ) -> dict[str, int]:
-        """Replace the panel's configuration with a project file (``.stpl``) of the same
-        application, not of a newer version of it, as one undo step: every group address link
-        of the device is removed and every parameter set back to its default first, then the
-        file's parameters, module parameters and navigation data (favourites included) are
-        taken. With ``assignments`` its group objects take the file's flags, datapoint
-        subtypes and links (missing group addresses are created; a link to a group address
-        whose type has another size is left out). Refused before anything changes when the
-        file's panel is not set up; a failure on the way stores nothing of it. Returns how
-        many links were made, group addresses created and links left out."""
-        from xknxeditor.vendor.smarttouch import plan_import, read_stpl
-
-        device, _dyn, _touch = self._smarttouch(node_id)
-        assert device.app is not None
-        try:
-            imported = read_stpl(data)
-        except ValueError as exc:
-            raise ValueError(S.SMARTTOUCH_INVALID_PROJECT_FILE) from exc
-        try:
-            plan = plan_import(imported, device.app.program)
-        except ValueError as exc:
-            raise ValueError(S.SMARTTOUCH_INCOMPATIBLE_PROJECT) from exc
-        if not plan.set_up:
-            raise ValueError(S.SMARTTOUCH_PROJECT_NOT_SET_UP)
-        label = S.SMARTTOUCH_IMPORT_PROJECT_STEP
-        result = {"linked": 0, "created_group_addresses": 0, "not_linked": 0}
-
-        def run(live: "Live") -> None:
-            live.set(live.touch().clear_all(keep_mounting=False), calculate=False)
-            live.set(list(plan.parameters.items()))
-            # Module values only take in the instances the application values switched on.
-            instances = {i for i, _ in live.device.get_module_instances()}
-            live.set(
-                [
-                    (ref_id, value)
-                    for instance, values in plan.modules.items()
-                    if instance in instances
-                    for ref_id, value in values.items()
-                ]
-            )
-
-        with self.one_undo_step(f"{device_label(device)}: {label}", atomic=True):
-            self._smarttouch_unlink(device)
-            self._smarttouch_live(node_id, label, run, sync_navigation=False)
-            if assignments:
-                result = self._smarttouch_assign(node_id, plan.group_objects)
-            navigation = replace(imported, favourites=plan.favourites)
-            self._store_smarttouch_navigation(node_id, navigation)
-        return result
-
-    def _smarttouch_assign(
-        self, node_id: int, group_objects: "Sequence[GroupObjectRefValue]"
-    ) -> dict[str, int]:
-        from editor_gui.plugins.project.smarttouch import link_fits
-
-        counts = {"linked": 0, "created_group_addresses": 0, "not_linked": 0}
-        device = self.find_device_by_node_id(node_id)
-        if self._pid is None or device is None:
-            return counts
-        for entry in group_objects:
-            co = device.find_com_object(entry.ref_id or "")
-            if co is None or co.db_id is None:
-                continue
-            if entry.flags is not None:
-                for name, bit in _STPL_FLAGS.items():
-                    self.set_flag(device, co.id, name, bool(entry.flags & bit))
-            if entry.sub_type_number is not None and co.dpt.major:
-                self.set_com_object_datapoint_type(
-                    device, co.id, f"DPST-{co.dpt.major}-{entry.sub_type_number}"
-                )
-            for connector in entry.connectors:
-                ga_id = self._svc.find_group_address(self._pid, connector.address)
-                if ga_id is None:
-                    ga_id = self.create_group_address_value(
-                        connector.address, connector.name or ""
-                    )
-                    counts["created_group_addresses"] += 1
-                ga = self.get_group_address(ga_id) if ga_id is not None else None
-                if (
-                    ga_id is None
-                    or ga is None
-                    or not link_fits(co.object_size, ga.datapoint_type)
-                    or self.link_com_object_to_ga(co.db_id, ga_id, connector.send)
-                    is None
-                ):
-                    counts["not_linked"] += 1
-                else:
-                    counts["linked"] += 1
-        return counts
-
-    def smarttouch_pid(self, node_id: int) -> tuple[str, bytes]:
-        """The image file (``.pid``) of the panel for its SD card, with the name the
-        configuration tool proposes for it (e.g. ``010110.pid`` for 1.1.10): the memory a
-        download writes and the properties its load procedure sets. No change."""
-        from xknx.exceptions import CouldNotParseAddress
-        from xknx.telegram import IndividualAddress
-
-        from editor_gui.programming import download_image
-        from xknxeditor.vendor.smarttouch import (
-            image_resources,
-            load_properties,
-            pid_file,
-            pid_file_name,
-        )
-
-        device, _dyn, _touch = self._smarttouch(node_id)
-        assert device.app is not None
-        try:
-            address = IndividualAddress(device.individual_address).raw
-        except CouldNotParseAddress as exc:
-            raise ValueError(S.SMARTTOUCH_NO_ADDRESS) from exc
-        image = download_image(device, self.group_communication_for(device))
-        data = pid_file(
-            image_resources(image), load_properties(device.app.program), address
-        )
-        return pid_file_name(address), data
-
-    def smarttouch_clear_all(self, node_id: int) -> None:
-        """Set the panel back to its start, as one undo step: every group address link of the
-        device is removed, every parameter set back to its default, the main homepage made
-        again and the navigation data made anew; the favourite controls are kept."""
-        from editor_gui.plugins.project.smarttouch import has_main_homepage
-
-        device, _dyn, _touch = self._smarttouch(node_id)
-        favourites = self._smarttouch_favourites(device)
-        label = S.SMARTTOUCH_CLEAR_ALL_STEP
-
-        def run(live: "Live") -> None:
-            live.set(live.touch().clear_all(), calculate=False)
-            touch = live.touch()
-            if not has_main_homepage(touch):
-                live.edit(touch.add_main_homepage())
-
-        with self.one_undo_step(f"{device_label(device)}: {label}", atomic=True):
-            self._smarttouch_unlink(device)
-            self._smarttouch_live(node_id, label, run, sync_navigation=False)
-            self._store_smarttouch_navigation(
-                node_id, _navigation_with(None, favourites)
-            )
-
-    def smarttouch_repair(self, node_id: int) -> bool:
-        """Repair the panel as one undo step: the parameters the configuration keeps itself
-        get the values the panel reads (``SmartTouch.repair``) and the navigation data is made
-        anew from the parameters, keeping its favourite controls and what is expanded;
-        whether anything changed."""
-        from editor_gui.plugins.project.smarttouch import has_main_homepage
-
-        device, _dyn, touch = self._smarttouch(node_id)
-        if not has_main_homepage(touch):
-            raise ValueError(S.SMARTTOUCH_NOT_SET_UP)
-        label = S.SMARTTOUCH_REPAIR_STEP
-
-        def run(live: "Live") -> int:
-            count = 0
-            # Rooms and floors switched on first, then their ids.
-            for _ in range(2):
-                edits = live.touch().repair()
-                live.edit(edits)
-                count += len(edits)
-            return count
-
-        with self.one_undo_step(f"{device_label(device)}: {label}", atomic=True):
-            edited = self._smarttouch_live(node_id, label, run)
-            stored = self._store_smarttouch_navigation(node_id, lambda data: data)
-        return bool(edited) or stored
-
-    # -- SmartTouch: copy, cut and paste, favourite controls, building structure ------------
-
-    def smarttouch_paste(
-        self,
-        node_id: int,
-        item_id: int,
-        target_id: int,
-        position: int | None = None,
-        *,
-        cut: bool = False,
-    ) -> int:
-        """Paste the item ``item_id`` into ``target_id`` as one undo step (see
-        ``smarttouch.paste`` and ``smarttouch.cut``): a copy with its parameters, or (``cut``)
-        the item itself moved there. The main homepage is neither copied nor cut. Returns the
-        id of the pasted item."""
-        from editor_gui.plugins.project import smarttouch
-
-        _device, _dyn, touch = self._smarttouch(node_id)
-        main = touch.main_homepage()
-        if main is not None and item_id == main.id:
-            raise ValueError("The main homepage cannot be copied or cut")
-        name = touch.item(item_id).name
-        if cut:
-            return self._smarttouch_live(
-                node_id,
-                S.SMARTTOUCH_MOVE.format(name=name),
-                lambda live: smarttouch.cut(live, item_id, target_id, position),
-            )
-        return self._smarttouch_live(
-            node_id,
-            S.SMARTTOUCH_PASTE_STEP.format(name=name),
-            lambda live: smarttouch.paste(live, item_id, target_id, position),
-        )
-
-    def _smarttouch_favourite(self, device: Device, index: int) -> "Favourite":
-        found = next(
-            (f for f in self._smarttouch_favourites(device) if f.index == index), None
-        )
-        if found is None:
-            raise ValueError(f"There is no favourite control {index}")
-        return found
-
-    def _set_smarttouch_favourites(
-        self, node_id: int, favourites: "Sequence[Favourite]", label: str
-    ) -> None:
-        self._store_smarttouch_navigation(
-            node_id, lambda stored: _navigation_with(stored, favourites), label
-        )
-
-    def smarttouch_favourite_name(self, node_id: int, control_id: int) -> str:
-        """The name a favourite control kept of the control ``control_id`` gets by default:
-        "<control> Template <n>", n the index it gets. No change."""
-        from editor_gui.plugins.project.smarttouch import fitted
-        from xknxeditor.vendor.smarttouch.favourites import free_index
-
-        device, _dyn, touch = self._smarttouch(node_id)
-        return fitted(
-            S.SMARTTOUCH_FAVOURITE_NAME.format(
-                name=touch.item(control_id).name,
-                number=free_index(self._smarttouch_favourites(device)),
-            )
-        )
-
-    def smarttouch_add_favourite(
-        self, node_id: int, control_id: int, name: str | None = None
-    ) -> int:
-        """Keep the control ``control_id`` as a favourite control, its type, size and
-        parameters, as one undo step; ``name`` defaults to "<control> Template <n>" (see
-        :meth:`smarttouch_favourite_name`). Returns its index."""
-        from xknxeditor.vendor.smarttouch.favourites import favourite, free_index
-
-        device, dyn, touch = self._smarttouch(node_id)
-        items = list(self._smarttouch_favourites(device))
-        index = free_index(items)
-        if name is None:
-            name = self.smarttouch_favourite_name(node_id, control_id)
-        _check_smarttouch_name(name)
-        items.insert(
-            index - 1, favourite(touch, dyn.get_parameter_ref, control_id, name, index)
-        )
-        self._set_smarttouch_favourites(
-            node_id, items, S.SMARTTOUCH_ADD_FAVOURITE_STEP.format(name=name)
-        )
-        return index
-
-    def smarttouch_rename_favourite(self, node_id: int, index: int, name: str) -> None:
-        device, _dyn, _touch = self._smarttouch(node_id)
-        old = self._smarttouch_favourite(device, index)
-        _check_smarttouch_name(name)
-        self._set_smarttouch_favourites(
-            node_id,
-            [
-                replace(f, name=name) if f.index == index else f
-                for f in self._smarttouch_favourites(device)
-            ],
-            S.SMARTTOUCH_RENAME.format(old=old.name, new=name),
-        )
-
-    def smarttouch_delete_favourite(self, node_id: int, index: int) -> None:
-        device, _dyn, _touch = self._smarttouch(node_id)
-        old = self._smarttouch_favourite(device, index)
-        self._set_smarttouch_favourites(
-            node_id,
-            [f for f in self._smarttouch_favourites(device) if f.index != index],
-            S.SMARTTOUCH_DELETE.format(name=old.name),
-        )
-
-    def smarttouch_place_favourite(
-        self, node_id: int, index: int, page_id: int, position: int
-    ) -> int:
-        """Add a control from the favourite control ``index`` at ``position`` of the page
-        ``page_id``, with the favourite's parameters and name, as one undo step; its id."""
-        from xknxeditor.vendor.smarttouch import favourites
-
-        device, _dyn, _touch = self._smarttouch(node_id)
-        item = self._smarttouch_favourite(device, index)
-
-        def run(live: "Live") -> int:
-            touch = live.touch()
-            new = live.add(
-                touch.add_control(
-                    page_id,
-                    item.function_code,
-                    position,
-                    size=favourites.size(touch, item),
-                )
-            )
-            live.set(favourites.values(live.touch(), live.value, item, new))
-            return new
-
-        return self._smarttouch_live(
-            node_id, S.SMARTTOUCH_PLACE_FAVOURITE_STEP.format(name=item.name), run
-        )
-
-    @revision_cached
-    def smarttouch_building_structure(self) -> list[dict[str, Any]]:
-        """The floors and rooms of the project's buildings a SmartTouch panel takes (see
-        ``smarttouch.building_structure``): ``[{floor: {id, name} | None, rooms: [{id,
-        name}]}]``, ``floor`` None for the rooms right in a building."""
-        from editor_gui.plugins.project.smarttouch import building_structure
-
-        return [
-            {
-                "floor": None
-                if floor is None
-                else {"id": floor.id, "name": floor.name},
-                "rooms": [{"id": r.id, "name": r.name} for r in rooms],
-            }
-            for floor, rooms in building_structure(self.get_space_tree())
-        ]
-
-    def smarttouch_import_building(
-        self, node_id: int, space_ids: Collection[int] | None = None
-    ) -> dict[str, list[Any]]:
-        """Add the floors and rooms of the project's buildings to the panel as one undo step
-        (see ``smarttouch.import_building``; ``space_ids`` the chosen ones, default all):
-        ``{floors, rooms}`` the ids added, ``skipped`` the names a limit left out."""
-        from editor_gui.plugins.project.smarttouch import (
-            building_structure,
-            import_building,
-        )
-
-        structure = building_structure(self.get_space_tree())
-        return self._smarttouch_live(
-            node_id,
-            S.SMARTTOUCH_IMPORT_BUILDING_STEP,
-            lambda live: import_building(live, structure, space_ids),
-        )
-
-    def _smarttouch_blob(self, device: Device, existing: bytes | None) -> bytes | None:
-        """The SmartTouch navigation data for the device's parameters as they are now (None:
-        it needs none), with what only the ``existing`` data holds."""
-        from editor_gui.plugins.project.smarttouch import navigation_blob, touch_of
-
-        found = touch_of(device)
-        if found is None or device.app is None:
-            return None
-        dyn, touch = found
-        return navigation_blob(
-            touch,
-            dyn.get_parameter_ref,
-            device.app.id,
-            existing,
-            lambda message, error: self._log.warning(
-                message, device=device.node_id, error=error
-            ),
-        )
-
-    def _synced_binary_data(
-        self,
-        device: Device,
-        values: Mapping[str, str],
-        binary_data: dict[str, bytes] | None = None,
-        *,
-        backup: bool = True,
-        sync_navigation: bool = True,
-    ) -> dict[str, bytes] | None:
-        """``binary_data`` with the entries that follow the parameters of ``device`` after a
-        change of ``values``, where they differ from the stored ones: the backup of an IPAS e64
-        Pro gateway and the backups of an Eelectron DALI gateway (unless ``backup`` is false)
-        and the navigation data of a SmartTouch panel (unless ``sync_navigation`` is false)."""
-        from editor_gui.plugin_blob_readers.dali_backup import e64pro, gc16
-        from xknxeditor.vendor.smarttouch.blob import BLOB_NAME
-
-        if backup and (not binary_data or e64pro.BACKUP_NAME not in binary_data):
-            synced = e64pro.sync_parameters(device, dict(values))
-            if synced is not None:
-                binary_data = {**(binary_data or {}), e64pro.BACKUP_NAME: synced}
-        if backup and any(
-            gc16.channel_of(entry.name or "") is not None
-            for entry in device.binary_data
-        ):
-            synced_channels = gc16.sync_parameters(
-                device, values, supplied=binary_data or ()
-            )
-            if synced_channels:
-                # A backup stored in this step already holds what its parameters were set from.
-                binary_data = {**synced_channels, **(binary_data or {})}
-        if sync_navigation and values and self.is_smarttouch(device):
-            existing = self.device_binary_data(device, BLOB_NAME)
-            navigation = self._smarttouch_blob(device, existing)
-            if navigation is not None and navigation != existing:
-                binary_data = {**(binary_data or {}), BLOB_NAME: navigation}
-        return binary_data
-
-    def sync_binary_data(self, node_id: int, values: Mapping[str, str]) -> None:
-        """Store the binary data that follows a device's parameters after ``values`` were
-        stored without it (a device added with its parameters, such as one read back from the
-        bus), as a parameter change does (see ``_synced_binary_data``, the backup of an IPAS
-        e64 Pro left out): a SmartTouch panel gets its navigation data."""
-        if self._edit_blocked(node_id):
-            return
-        device = self.find_device_by_node_id(node_id)
-        if self._pid is None or device is None:
-            return
-        binary_data = self._synced_binary_data(device, values, backup=False)
-        if binary_data:
-            self._svc.set_parameters(self._pid, node_id, [], binary_data=binary_data)
-            self._refresh_device(node_id)
-            self._bump(structural=False)
-
-    def _mdt_visucontrol_device(self, node_id: int) -> Device:
-        device = self.find_device_by_node_id(node_id)
-        profile = self.mdt_dca_profile(device) if device else None
-        if self._pid is None or profile is None or profile.kind != "visucontrol":
-            raise ValueError("Device has no MDT VisuControl configuration")
-        assert device is not None
-        return device
-
-    def export_mdt_visucontrol(self, node_id: int) -> bytes:
-        import base64
-
-        from xknxeditor.vendor.mdt.visucontrol import create_configuration
-
-        device = self._mdt_visucontrol_device(node_id)
-        assert device.app is not None
-        blobs = tuple(
-            base64.b64decode(
-                device.get_param_value(f"{device.app.id}_P-{n}_R-{n}") or "",
-                validate=True,
-            )
-            for n in (2, 3, 4)
-        )
-        return create_configuration(
-            (blobs[0], blobs[1], blobs[2]),
-            self.device_binary_data(device, "FunctionTexts") or b"",
-            {
-                "name": device.name,
-                "address": device.individual_address,
-                "project": "",
-                "location": "",
-                "rooms": [],
-            },
-        ).write()
-
-    def import_mdt_visucontrol(self, node_id: int, data: bytes) -> list[dict[str, Any]]:
-        if self._edit_blocked(node_id):
-            return []
-        import base64
-        import re
-
-        from xknx.dpt.dpt import DPTBase
-        from xknx.dpt.payload import DPTBinary
-        from xknx.telegram import GroupAddress
-
-        from editor_gui.languages import product_language
-        from xknxeditor.download import build_image
-        from xknxeditor.vendor.mdt.visucontrol import Configuration
-
-        config = Configuration.read(data)
-        device = self._mdt_visucontrol_device(node_id)
-        assert device.app is not None and self._pid is not None
-        app_id = device.app.id
-        objects = config.objects((product_language() or "en").split("-")[0])
-        sizes = self._mdt_datapoint_sizes()
-        rows = {co.id: co for co in self._svc.devices(self._pid) if co.id == node_id}
-        row = rows[node_id]
-        parameters = {p.ref_id: p.value for p in row.parameters}
-        assert device.dynamic_ui is not None
-        for ref in device.dynamic_ui.parameter_ref_ids():
-            match = re.search(r"_P-(\d+)_R-\d+$", ref)
-            if match and int(match[1]) >= 16:
-                parameters[ref] = "0"
-        parameters[f"{app_id}_P-1_R-1"] = str(config.version)
-        for number, blob in enumerate(config.parts[1:4], 2):
-            if blob:
-                parameters[f"{app_id}_P-{number}_R-{number}"] = base64.b64encode(
-                    blob
-                ).decode("ascii")
-        for obj in objects:
-            size = sizes.get(obj.dpt)
-            if size is None:
-                transcoder = DPTBase.parse_transcoder(f"DPT-{obj.dpt}")
-                if transcoder is None:
-                    raise ValueError(f"Unsupported data point type: {obj.dpt}")
-                size = transcoder.payload_length * (
-                    1 if transcoder.payload_type is DPTBinary else 8
-                )
-            for p, value in (
-                (2 * obj.number + 14, size),
-                (2 * obj.number + 15, obj.dpt),
-            ):
-                ref = f"{app_id}_P-{p}_R-{p}"
-                if not device.dynamic_ui.has_parameter(ref):
-                    raise ValueError(
-                        f"Communication object {obj.number} is outside the product capacity"
-                    )
-                parameters[ref] = str(value)
-        probe = self._initial_device(device.name, device.app, list(parameters.items()))
-        probe.individual_address = device.individual_address
-        assert probe.dynamic_ui is not None
-        image = build_image(device.app, ui=probe.dynamic_ui)
-        static = device.app.program.static
-        assert static is not None and static.code is not None
-        memory = {
-            segment.id: block.memory.data
-            for segment in static.code.relative_segment
-            for block in image.application_segments
-            if block.object_index == segment.load_state_machine
-            and block.memory.address == segment.offset
-        }
-        decoded = probe.dynamic_ui.decode_memory_parameters(memory)
-        for n, blob in enumerate(config.parts[1:4], 2):
-            if blob and decoded.get(f"{app_id}_P-{n}") != base64.b64encode(blob).decode(
-                "ascii"
-            ):
-                raise ValueError(
-                    f"Configuration part {n - 1} does not fit the product image"
-                )
-        targets: list[dict[str, Any]] = []
-        old = {co.number: co for co in device.get_visible_com_objects()}
-        new = {co.number: co for co in probe.get_visible_com_objects()}
-        kept: set[int] = set()
-        flags = {
-            "C": "communication",
-            "T": "transmit",
-            "U": "update",
-            "R": "read",
-            "W": "write",
-            "I": "read_on_init",
-        }
-        for obj in objects:
-            co = new.get(obj.number)
-            if co is None:
-                raise ValueError(
-                    f"The product cannot activate communication object {obj.number}"
-                )
-            previous = old.get(obj.number)
-            compatible = (
-                previous is not None
-                and previous.object_size == co.object_size
-                and previous.dpt.major in (0, obj.dpt)
-                and (
-                    obj.subtype is None
-                    or not previous.dpt.has_subtype
-                    or previous.dpt.minor == obj.subtype
-                )
-            )
-            source_id = previous.db_id if compatible and previous is not None else None
-            if source_id is not None:
-                kept.add(source_id)
-            token = (
-                f"DPST-{obj.dpt}-{obj.subtype}"
-                if obj.subtype is not None
-                else f"DPT-{obj.dpt}"
-            )
-            fields: dict[str, Any] = {
-                "ref_id": co.id,
-                "instance_ref_id": "",
-                "channel_id": None,
-                "text_override": obj.name,
-                "function_text_override": obj.function_text,
-                "datapoint_type_override": token,
-            }
-            for flag, name in flags.items():
-                fields[name + "_flag"] = fields[name + "_flag_override"] = (
-                    flag in obj.flags
-                )
-            targets.append({"source_id": source_id, "fields": fields})
-        lost = [
-            {
-                "com_object_ref_id": co.ref_id,
-                "group_address_id": link.group_address_id,
-                "address": str(GroupAddress(link.group_address.address)),
-            }
-            for co in row.com_objects
-            if co.id not in kept
-            for link in co.links
-        ]
-        step = functools.partial(
-            self._svc.configure_native_device,
-            self._pid,
-            node_id,
-            "FunctionTexts",
-            config.function_texts,
-            parameters,
-            targets,
-            label=f"{device_label(device)}: VisuControl",
-        )
-        if self._step_blocked(step):
-            return []
-        step()
-        self._refresh_device(node_id)
-        self._bump(structural=False)
-        current = self.find_device_by_node_id(node_id)
-        if current is not None:
-            current.last_lost_links = lost
-        return lost
-
-    @revision_cached
-    def _mdt_datapoint_sizes(self) -> dict[int, int]:
-        from xknxeditor.prod import parse_master_xml
-        from xknxeditor.proj import master_cache_path
-
-        if self._pid is None:
-            return {}
-        data = self._svc.project(self._pid).knx_master_xml
-        if data is None:
-            path = master_cache_path(config_dir(), "23")
-            if path.is_file():
-                data = path.read_bytes()
-        if data is None:
-            return {}
-        master = parse_master_xml(data).raw
-        if master is None or master.datapoint_types is None:
-            return {}
-        return {
-            dpt.number: dpt.size_in_bit for dpt in master.datapoint_types.datapoint_type
-        }
-
-    def device_binary_data(self, device: Device, name: str) -> bytes | None:
-        """The raw bytes of the device's ``BinaryData`` entry named ``name``, or ``None``."""
-        for row in device.binary_data:
-            if getattr(row, "name", None) == name:
-                return bytes(getattr(row, "data", b"") or b"")
-        return None
-
-    def _plugin_read[T](self, name: str, device: Device, read: Callable[[], T]) -> T:
-        from editor_gui.languages import plugin_language, product_language
-        from editor_gui.strings import get_locale
-
-        stamp = (
-            self.generation,
-            self.revision,
-            self._catalog.generation,
-            product_language(),
-            plugin_language(),
-            get_locale(),
-        )
-        if stamp != self._plugin_read_stamp:
-            self._plugin_reads.clear()
-            self._plugin_read_stamp = stamp
-        key = (name, device.node_id)
-        cached = self._plugin_reads.get(key)
-        if cached is not None and cached[0] is device:
-            result = cached[1]
-        else:
-            try:
-                result = read()
-            except ValueError as exc:
-                result = ValueError(str(exc))
-            self._plugin_reads[key] = (device, result)
-        if isinstance(result, ValueError):
-            raise ValueError(str(result))
-        return cast("T", result)
-
-    def plugin_mapping(self, device: Device) -> "PluginMapping | None":
-        """The display mapping, cached until project or product data changes."""
-        from editor_gui.plugin_params import mapping_for_device
-
-        return self._plugin_read("mapping", device, lambda: mapping_for_device(device))
-
-    def plugin_sections(
-        self, device: Device, mapping: "PluginMapping"
-    ) -> "list[PluginSectionView]":
-        """Current parameter rows shared by the GUI and MCP, with the provider's status
-        section (computed with the device's group links) last."""
-        from editor_gui.plugin_params import collect_from_device
-        from editor_gui.plugin_providers import StatusSectionProvider, providers
-
-        def read() -> "list[PluginSectionView]":
-            sections = collect_from_device(device, mapping)
-            provider = next((p for p in providers() if p.id == mapping.provider), None)
-            if isinstance(provider, StatusSectionProvider):
-                status = provider.status_section(device, self.group_links_for(device))
-                if status is not None:
-                    sections.append(status)
-            return sections
-
-        return self._plugin_read("sections", device, read)
-
-    def plugin_capabilities(self, device: Device) -> "PluginCapabilities | None":
-        """Cached display eligibility; execution still validates the current image."""
-        from editor_gui.plugin_providers import provider_for
-
-        def read() -> "PluginCapabilities | None":
-            provider = provider_for(device)
-            return provider.capabilities(device) if provider is not None else None
-
-        return self._plugin_read("capabilities", device, read)
-
-    def setup_plugin(self, device: Device) -> list[dict[str, Any]]:
-        """Explicitly initialize the mapped native provider in one undo step."""
-        from editor_gui.plugin_providers import require_provider
-
-        with self._io_lock:
-            current = self.find_device_by_node_id(device.node_id) or device
-            provider = require_provider(current)
-            return self._configure_plugin(current, provider, provider.setup(current))
-
-    def edit_plugin_parameter(
-        self, device: Device, ref_id: str, value: str
-    ) -> list[dict[str, Any]]:
-        """Edit one native parameter through its mapped provider."""
-        from editor_gui.plugin_providers import LinkedEditProvider, require_provider
-
-        with self._io_lock:
-            current = self.find_device_by_node_id(device.node_id) or device
-            provider = require_provider(current)
-            if isinstance(provider, LinkedEditProvider):
-                config = provider.edit_linked(
-                    current, ref_id, value, self.group_links_for(current)
-                )
-            else:
-                config = provider.edit(current, ref_id, value)
-            if provider.read(current).data == config.data:
-                return []
-            parameter = next(
-                (
-                    p
-                    for section in provider.sections(current)
-                    for p in section.parameters
-                    if p.ref_id == ref_id
-                ),
-                None,
-            )
-            label = S.HISTORY_EV_SET_PARAMETER.format(
-                ref=parameter.label if parameter is not None else ref_id,
-                value=f'"{dict(parameter.choices).get(value, value) if parameter else value}"',
-            )
-            return self._configure_plugin(current, provider, config, label=label)
-
-    def export_insta_dgwd(self, device: Device) -> bytes:
-        """Export the current typed DALI parameters without changing the project."""
-        from editor_gui import insta_dgwd
-
-        with self._io_lock:
-            current = self.find_device_by_node_id(device.node_id)
-            if (
-                current is None
-                or current.app is None
-                or device.app is None
-                or current.app.id != device.app.id
-            ):
-                raise ValueError(S.E64_CONFIGURATION_CHANGED)
-            return insta_dgwd.export_configuration(current)
-
-    def import_insta_dgwd(self, device: Device, revision: str, data: bytes) -> str:
-        """Validate all DALI exchange values before persisting them as one undo step."""
-        if reason := self.programming_conflict(device.node_id):
-            raise ValueError(reason)
-        from editor_gui import insta_dgwd
-
-        with self._io_lock:
-            current = self.find_device_by_node_id(device.node_id)
-            if (
-                current is None
-                or current.app is None
-                or device.app is None
-                or current.app.id != device.app.id
-                or insta_dgwd.revision(current) != revision
-            ):
-                raise ValueError(S.E64_CONFIGURATION_CHANGED)
-            edits = insta_dgwd.import_configuration(current, data)
-            if edits:
-                old_active = self.parameter_driven_com_objects(current)
-                changes: ChangeSet = {
-                    ref: (current.get_param_value(ref), value) for ref, value in edits
-                }
-                try:
-                    current.apply_param_values(
-                        {ref: value for ref, value in edits if "_MI-" not in ref}
-                    )
-                    current.get_module_instances()
-                    current.apply_param_values(dict(edits))
-                    self.commit_param_changes(
-                        current, changes, old_active, label=S.E64_IMPORT_XML
-                    )
-                except Exception:
-                    self._refresh_device(current.node_id)
-                    raise
-            current = self.find_device_by_node_id(device.node_id)
-            if current is None:
-                raise ValueError(S.E64_CONFIGURATION_CHANGED)
-            return insta_dgwd.revision(current)
-
-    def import_plugin_config(self, device: Device, data: bytes) -> list[dict[str, Any]]:
-        """Validate and persist a provider's configuration in one undo step."""
-        from editor_gui.plugin_providers import require_provider
-
-        with self._io_lock:
-            current = self.find_device_by_node_id(device.node_id) or device
-            provider = require_provider(current)
-            return self._configure_plugin(
-                current, provider, provider.decode(current, data)
-            )
-
-    def export_plugin_config(self, device: Device) -> bytes:
-        """Return the mapped provider's current validated configuration."""
-        from editor_gui.plugin_providers import require_provider
-
-        with self._io_lock:
-            current = self.find_device_by_node_id(device.node_id) or device
-            return require_provider(current).export(current)
-
-    def import_plugin_project(
-        self, device: Device, data: bytes, *, group_addresses: str = "link"
-    ) -> list[dict[str, Any]]:
-        """Import a provider's project file with complete link replacement in one undo step.
-        ``group_addresses``: "link" links the objects as the file does and raises
-        ``MissingGroupAddresses`` when the project lacks some of its group addresses, "create"
-        creates those first, "none" imports the objects without links (only where the
-        provider's capabilities have ``import_without_links``)."""
-        from editor_gui.plugin_providers import ProjectFileProvider, require_provider
-
-        if group_addresses not in ("link", "create", "none"):
-            raise ValueError(f"Unknown group address handling {group_addresses!r}")
-        with self._io_lock:
-            current = self.find_device_by_node_id(device.node_id) or device
-            provider = require_provider(current)
-            if not isinstance(provider, ProjectFileProvider):
-                raise ValueError("This provider does not support project files")
-            if (
-                group_addresses == "none"
-                and not provider.capabilities(current).import_without_links
-            ):
-                raise ValueError(
-                    "This provider imports a project file only with its links"
-                )
-            config = provider.import_project(current, data)
-            invalid = sorted(
-                {
-                    address
-                    for o in config.objects
-                    for address, _ in o.links
-                    if not 0 < address <= 0xFFFF
-                }
-            )
-            if invalid:
-                raise ValueError(f"The file links invalid group addresses {invalid}")
-            if group_addresses == "none":
-                config = replace(
-                    config,
-                    objects=tuple(replace(o, links=()) for o in config.objects),
-                    replace_links=True,
-                )
-            if group_addresses != "create":
-                return self._configure_plugin(current, provider, config)
-            with self.one_undo_step(atomic=True):
-                for address in sorted(
-                    {address for o in config.objects for address, _ in o.links}
-                ):
-                    self.create_group_address_value(address)
-                return self._configure_plugin(current, provider, config)
-
-    def export_plugin_project(
-        self, device: Device, *, require_readable: bool = False
-    ) -> bytes:
-        """Export the provider's project file without changing the project."""
-        from editor_gui.plugin_providers import ProjectFileProvider, require_provider
-
-        with self._io_lock:
-            current = self.find_device_by_node_id(device.node_id) or device
-            provider = require_provider(current)
-            if not isinstance(provider, ProjectFileProvider):
-                raise ValueError("This provider does not support project files")
-            return provider.export_project(
-                current,
-                require_readable=require_readable,
-                links=self.group_links_for(current),
-            )
-
-    def edit_plugin_actions(
-        self, device: Device, edits: Sequence[Mapping[str, Any]]
-    ) -> list[dict[str, Any]]:
-        """Apply native actions atomically, including changed objects and links."""
-        from editor_gui.plugin_providers import (
-            LinkedEditProvider,
-            NativeActionProvider,
-            require_provider,
-        )
-
-        with self._io_lock:
-            current = self.find_device_by_node_id(device.node_id) or device
-            provider = require_provider(current)
-            if not provider.capabilities(current).action_editor:
-                raise ValueError("This provider does not support native action editing")
-            if isinstance(provider, LinkedEditProvider):
-                config = provider.edit_linked_actions(
-                    current, edits, self.group_links_for(current)
-                )
-            else:
-                config = cast(NativeActionProvider, provider).edit_actions(
-                    current, edits
-                )
-            if not config.forced and config.data == provider.read(current).data:
-                return []
-            return self._configure_plugin(current, provider, config)
-
-    def edit_rcp(
-        self, device: Device, edits: Sequence[Mapping[str, Any]]
-    ) -> list[dict[str, Any]]:
-        """Validate the panel family and apply one list of native edits."""
-        self.rcp_panel(device)
-        return self.edit_plugin_actions(device, edits)
-
-    def rcp_panel(self, device: Device) -> "Panel":
-        """The configuration of a Busch-Jaeger/ABB SMARTtouch (RCP), read-only from its
-        stored SystemBDownload data. Raises ValueError for another
-        device or unreadable data."""
-        from editor_gui.plugin_providers import busch_jaeger_rcp as rcp
-        from editor_gui.plugin_providers import provider_for
-
-        with self._io_lock:
-            current = self.find_device_by_node_id(device.node_id) or device
-            if provider_for(current) is not rcp.PROVIDER:
-                raise ValueError(S.RCP_NOT_A_PANEL)
-            return rcp.panel(current)
-
-    def export_plugin_image(self, device: Device) -> bytes:
-        """Compile a provider's image from current project state without changing it."""
-        from editor_gui.plugin_providers import CompiledImageProvider, require_provider
-
-        with self._io_lock:
-            current = self.find_device_by_node_id(device.node_id) or device
-            provider = require_provider(current)
-            if not isinstance(provider, CompiledImageProvider):
-                raise ValueError("This provider does not support compiled image export")
-            return provider.export_image(current, self.group_communication_for(current))
-
-    def refresh_plugin_product_data(self) -> None:
-        """Refresh views after imported provider data changes setup or compilation eligibility."""
-        with self._io_lock:
-            self._plugin_reads.clear()
-
-    def rcp_link_check(self, device: Device) -> list[dict[str, Any]]:
-        """Per object size, the group addresses of the SMARTtouch's objects against those its
-        group objects of that size are linked to (see ``busch_jaeger_rcp.compare_links``)."""
-        from editor_gui.plugin_providers import busch_jaeger_rcp as rcp
-
-        value = self.rcp_panel(device)
-        current = self.find_device_by_node_id(device.node_id) or device
-        linked: dict[str, set[int]] = {}
-        for co in current.com_objects:
-            if co.db_id is None or not co.object_size:
-                continue
-            addresses = linked.setdefault(co.object_size, set())
-            for link in self.get_links_for_com_object(co.db_id):
-                ga = self.get_group_address(link.group_address_id)
-                if ga is not None:
-                    addresses.add(ga.raw)
-        return rcp.compare_links(value, linked)
-
-    def import_stored_plugin_config(self, device: Device) -> list[dict[str, Any]]:
-        """Explicitly convert the provider's supported stored blob as one undo step."""
-        from editor_gui.plugin_providers import require_provider
-
-        with self._io_lock:
-            current = self.find_device_by_node_id(device.node_id) or device
-            provider = require_provider(current)
-            name = provider.capabilities(current).importable_blob
-            if name is None:
-                provider.read(current)
-                raise ValueError(
-                    "No verified conversion for this stored plugin configuration"
-                )
-            data = self.device_binary_data(current, name)
-            if data is None:
-                raise ValueError("Stored plugin configuration is missing")
-            return self._configure_plugin(
-                current, provider, provider.decode(current, data)
-            )
-
-    def _configure_plugin(
-        self,
-        device: Device,
-        provider: "PluginProvider",
-        config: "NativeConfiguration",
-        *,
-        label: str | None = None,
-        object_changes: Mapping[str, Mapping[str, Any]] | None = None,
-        label_as: Mapping[str, Any] | None = None,
-    ) -> list[dict[str, Any]]:
-        from xknx.telegram import GroupAddress
-
-        from editor_gui.plugin_providers import compatible_dpt
-
-        if self._pid is None:
-            raise ValueError("No project open")
-        if self._edit_blocked(device.node_id):
-            return []
-        current = self.find_device_by_node_id(device.node_id) or device
-        previous = self.device_binary_data(current, provider.blob_name)
-        try:
-            old_state = provider.read(current)
-            old_roles = {
-                r.key: r
-                for r in (
-                    old_state.objects
-                    if old_state.source_objects is None
-                    else old_state.source_objects
-                )
-            }
-        except ValueError:
-            old_roles = {}
-        row = next(r for r in self._svc.devices(self._pid) if r.id == current.node_id)
-        rows = {
-            _qualified_com_object_ref(co, current.app.id if current.app else ""): co
-            for co in row.com_objects
-        }
-        targets: list[dict[str, Any]] = []
-        effective_objects: list[NativeObject] = []
-        preserved: set[int] = set()
-        address_ids = self._link_address_ids(config.objects)
-        for role in config.objects:
-            old = old_roles.get(role.key)
-            source = rows.get(old.reference) if old is not None else None
-            compatible = (
-                old is not None
-                and old.size == role.size
-                and old.dpt == role.dpt
-                and source is not None
-                and compatible_dpt(role.dpt, source.datapoint_type_override)
-            )
-            fields_: dict[str, Any] = {
-                "ref_id": role.reference,
-                "instance_ref_id": "",
-                "channel_id": None,
-            }
-            if compatible:
-                assert source is not None
-                preserved.add(source.id)
-                if previous is None or config.preserve_project_flags:
-                    assert old is not None
-                    fields_["priority"] = source.priority or old.priority
-                    for name, value in role.flags.items():
-                        effective = getattr(source, name + "_flag")
-                        fields_[name + "_flag"] = fields_[name + "_flag_override"] = (
-                            old.flags.get(name, value)
-                            if effective is None
-                            else effective
-                        )
-            else:
-                fields_["priority"] = role.priority
-                fields_["datapoint_type_override"] = normalize_datapoint_type(role.dpt)
-                for name, value in role.flags.items():
-                    fields_[name + "_flag"] = value
-                    fields_[name + "_flag_override"] = value
-            if config.replace_links:
-                fields_["priority"] = role.priority
-                for name, value in role.flags.items():
-                    fields_[name + "_flag"] = fields_[name + "_flag_override"] = value
-            if role.text:
-                fields_["text_override"] = role.text
-            fields_.update((object_changes or {}).get(role.reference, {}))
-            effective_objects.append(
-                replace(
-                    role,
-                    priority=role.default_priority
-                    if "priority" in fields_ and fields_["priority"] is None
-                    else fields_.get("priority")
-                    or (
-                        source.priority
-                        if compatible and source and "priority" not in fields_
-                        else None
-                    )
-                    or role.priority,
-                    flags={
-                        name: fields_.get(
-                            name + "_flag",
-                            getattr(source, name + "_flag")
-                            if compatible
-                            and source
-                            and previous is not None
-                            and getattr(source, name + "_flag") is not None
-                            else value,
-                        )
-                        for name, value in role.flags.items()
-                    },
-                )
-            )
-            target: dict[str, Any] = {
-                "source_id": source.id if compatible and source else None,
-                "fields": fields_,
-            }
-            if role.links or config.replace_links:
-                target["links"] = [
-                    {"group_address_id": address_ids[address], "is_sending": sending}
-                    for address, sending in role.links
-                ]
-                target["replace_links"] = config.replace_links
-            targets.append(target)
-        replacement_addresses = {
-            target["source_id"]: {
-                link["group_address_id"] for link in target.get("links", ())
-            }
-            for target in targets
-        }
-        lost = [
-            {
-                "com_object_ref_id": co.ref_id,
-                "group_address_id": link.group_address_id,
-                "address": str(GroupAddress(link.group_address.address)),
-            }
-            for co in row.com_objects
-            for link in co.links
-            if co.id not in preserved
-            or (
-                config.replace_links
-                and link.group_address_id not in replacement_addresses.get(co.id, set())
-            )
-        ]
-        persisted = provider.serialize(current, config, tuple(effective_objects))
-        linked = {
-            (co.id, link.group_address_id)
-            for co in row.com_objects
-            for link in co.links
-        }
-        if (
-            previous == persisted.data
-            and not object_changes
-            and not config.replace_links
-            and all(
-                (target["source_id"], link["group_address_id"]) in linked
-                for target in targets
-                for link in target.get("links", ())
-            )
-            and all(
-                self.device_binary_data(current, name) == payload
-                for name, payload in persisted.binary_data.items()
-            )
-        ):
-            return []
-        step = functools.partial(
-            self._svc.configure_native_device,
-            self._pid,
-            current.node_id,
-            provider.blob_name,
-            persisted.data,
-            persisted.parameters,
-            targets,
-            binary_data=persisted.binary_data,
-            label=f"{device_label(current)}: "
-            + (label or S.HISTORY_EV_STORE_PLUGIN_DATA.format(name=provider.id)),
-            label_as=label_as,
-        )
-        if self._step_blocked(step):
-            return []
-        step()
-        self._refresh_device(current.node_id)
-        self._bump(structural=False)
-        updated = self.find_device_by_node_id(current.node_id)
-        if updated is not None:
-            updated.last_lost_links = lost
-        device.last_lost_links = lost
-        return lost
-
-    def _link_address_ids(self, objects: Sequence["NativeObject"]) -> dict[int, int]:
-        """The project's group address id for each group address the objects' configuration
-        links them to; raises ValueError naming those the project lacks."""
-        from xknx.telegram import GroupAddress
-
-        wanted = {address for role in objects for address, _sending in role.links}
-        if not wanted or self._pid is None:
-            return {}
-        found: dict[int, int] = {}
-        for ga in self._svc.group_addresses(self._pid):
-            if ga.address in wanted:
-                found.setdefault(ga.address, ga.id)
-        missing = sorted(wanted - found.keys())
-        if missing:
-            raise MissingGroupAddresses(
-                S.PLUGIN_MISSING_GROUP_ADDRESSES.format(
-                    addresses=", ".join(
-                        str(GroupAddress(address)) for address in missing
-                    )
-                ),
-                missing,
-            )
-        return found
-
-    def prepared_download(self, device: Device) -> "PreparedDownload | None":
-        """Build the mapped provider's complete image for preview and preflight."""
-        from editor_gui.plugin_providers import prepared_for
-
-        current = self.find_device_by_node_id(device.node_id) or device
-        return prepared_for(current, self.group_communication_for(current))
-
-    def preview_plugin(
-        self, device: Device, master: "MasterData | None" = None
-    ) -> dict[str, Any]:
-        """Return the same complete plan used for read-only preflight."""
-        from editor_gui.plugin_providers import preview
-
-        current = self.find_device_by_node_id(device.node_id) or device
-        prepared = self.prepared_download(current)
-        if prepared is None:
-            raise ValueError("Device has no native image provider")
-        return preview(current, prepared, master)
-
-    def triton_device_type(self, device: Device) -> "TritonDeviceType | None":
-        """Guess the triton LCD display type from the device's app id, else its naming."""
-        from xknxeditor.vendor.triton import (
-            device_type_from_app_id,
-            device_type_from_text,
-        )
-
-        app = getattr(device, "app", None)
-        from_app = device_type_from_app_id(str(getattr(app, "id", "") or ""))
-        if from_app is not None:
-            return from_app
-        for text in (
-            getattr(device, "name", "") or "",
-            getattr(device, "order_number", "") or "",
-            getattr(device, "hardware_name", "") or "",
-            getattr(app, "name", "") or "",
-        ):
-            found = device_type_from_text(text)
-            if found is not None:
-                return found
-        return None
-
-    def triton_default_blob(
-        self, device: Device, device_type: "TritonDeviceType | None" = None
-    ) -> bytes | None:
-        """Build (but do not persist) a default triton LCD config blob for ``device``.
-
-        Returns ``None`` when the device is not a recognised triton LCD display.
-        """
-        from xknxeditor.vendor.triton import (
-            default_device,
-            to_json_bytes,
-            validate_device,
-        )
-
-        resolved = device_type or self.triton_device_type(device)
-        if resolved is None:
-            return None
-        config = default_device(
-            resolved, device.name or "", device.individual_address or ""
-        )
-        issues = validate_device(config)
-        if issues:
-            raise ValueError(f"edit would make the config invalid: {issues[0]}")
-        return to_json_bytes(config)
-
-    def setup_triton_display(
-        self,
-        device: Device,
-        name: str,
-        *,
-        force: bool = False,
-        device_type: "TritonDeviceType | None" = None,
-    ) -> bytes | None:
-        """Seed a default triton LCD display config into ``device`` (undoable); return its bytes.
-
-        Does nothing and returns the existing blob when one is already stored, unless ``force``.
-        The type is taken from ``device_type`` when given, else guessed from the device naming;
-        returns ``None`` when neither yields a recognised triton LCD display.
-        """
-        from xknxeditor.vendor.triton import from_json_bytes, validate_device
-
-        device = self.find_device_by_node_id(device.node_id) or device
-        existing = self.device_binary_data(device, name)
-        if existing is not None and not force:
-            issues = validate_device(from_json_bytes(existing))
-            if issues:
-                raise ValueError(f"edit would make the config invalid: {issues[0]}")
-            return existing
-        blob = self.triton_default_blob(device, device_type)
-        if blob is None:
-            return None
-        self.persist_device_blob(device, name, blob, label="Set up LCD display")
-        return blob
-
-    def export_triton_prj(self, device: Device) -> bytes | None:
-        """Build a Busch-Jaeger LVS 2 ".prj" from this device's stored LCD config.
-
-        Returns the ".prj" bytes, or ``None`` when the device carries no triton LCD config. The
-        file re-reads to the same configuration; every byte the layout analysis left unresolved is
-        zero (see :func:`blank_prj`), so it is not a byte-copy of a file LVS itself saved.
-        """
-        from editor_gui.plugin_blob_readers.triton_lcd import BLOB_NAME
-        from xknxeditor.vendor.triton import blank_prj, from_json_bytes
-
-        device = self.find_device_by_node_id(device.node_id) or device
-        blob = self.device_binary_data(device, BLOB_NAME)
-        if blob is None:
-            return None
-        return blank_prj([from_json_bytes(blob)])
-
-    def apply_triton_prj_to_device(self, device: Device, data: bytes) -> str | None:
-        """Import one display from a Busch-Jaeger LVS 2 ".prj" onto ``device`` (undoable).
-
-        Used by the device's own setup area: picks the display whose physical address equals the
-        device's individual address, failing that the sole display in the file, and stores it as
-        this device's LCD config blob (one undo step, like the GUI). Returns the source address, or
-        ``None`` when the resulting config is byte-identical to the stored one (no undo step).
-        Raises :class:`PrjError` on a structurally invalid file, an invalid configuration, or when
-        the file holds several displays and none matches this device's address.
-        """
-        from editor_gui.plugin_blob_readers.triton_lcd import BLOB_NAME
-        from xknxeditor.vendor.triton import (
-            LineDataType,
-            PrjError,
-            read_prj,
-            to_json_bytes,
-            validate_device,
-        )
-
-        displays = read_prj(data)
-        if not displays:
-            raise PrjError("no display in this file")
-        address = device.individual_address or ""
-        chosen = next((d for d in displays if d.physical_address == address), None)
-        if chosen is None:
-            if len(displays) != 1:
-                raise PrjError(
-                    "several displays in this file; none matches this device's address"
-                )
-            chosen = displays[0]
-        detected = self.triton_device_type(device)
-        if detected is not None and detected != chosen.device_type:
-            raise PrjError(
-                f"this file is for a {chosen.device_type.value} display, "
-                f"but the device is a {detected.value}"
-            )
-        extra = chosen.lines[chosen.device_type.max_lines :]
-        if any(line.data_type is not LineDataType.FREE for line in extra):
-            raise PrjError("no such line: active line beyond the display capacity")
-        chosen.lines = chosen.lines[: chosen.device_type.max_lines]
-        chosen.physical_address = address
-        issues = validate_device(chosen)
-        if issues:
-            raise PrjError(f"edit would make the config invalid: {issues[0]}")
-        blob = to_json_bytes(chosen)
-        if self.device_binary_data(device, BLOB_NAME) == blob:
-            return None
-        self.persist_device_blob(device, BLOB_NAME, blob, label="Import LCD display")
-        return chosen.physical_address
-
-    def import_triton_prj(self, data: bytes) -> dict[str, Any]:
-        """Import a Busch-Jaeger LVS 2 ".prj" file onto the matching project devices.
-
-        Parses ``data`` and, for each decoded display, finds the project device whose individual
-        address equals the display's physical address. A match stores the display's configuration
-        as the device's LCD config blob (one undo step per device, like the GUI). A display with no
-        device at its address is skipped. Returns ``{"imported": [address, ...], "skipped":
-        [{"address": ..., "reason": ...}, ...]}``. Raises :class:`PrjError` on a structurally
-        invalid file or configuration; never on a missing device. Only the device's editable line
-        slots enter the JSON blob. Repeated source addresses use the last record; ambiguous project
-        addresses are skipped. Byte-identical configurations create no undo step and are not reported
-        as imported. All configurations are checked before the first write.
-        """
-        from editor_gui.plugin_blob_readers.triton_lcd import BLOB_NAME
-        from xknxeditor.vendor.triton import (
-            LineDataType,
-            PrjError,
-            read_prj,
-            to_json_bytes,
-            validate_device,
-        )
-
-        displays = read_prj(data)
-        blobs: dict[str, bytes] = {}
-        kinds: dict[str, Any] = {}
-        for display in displays:
-            extra = display.lines[display.device_type.max_lines :]
-            if any(line.data_type is not LineDataType.FREE for line in extra):
-                raise PrjError("no such line: active line beyond the display capacity")
-            display.lines = display.lines[: display.device_type.max_lines]
-            issues = validate_device(display)
-            if issues:
-                raise PrjError(f"edit would make the config invalid: {issues[0]}")
-            blobs[display.physical_address] = to_json_bytes(display)
-            kinds[display.physical_address] = display.device_type
-        imported: list[str] = []
-        skipped: list[dict[str, str]] = []
-        for address, blob in blobs.items():
-            matches = [d for d in self.devices if d.individual_address == address]
-            if len(matches) != 1:
-                skipped.append(
-                    {
-                        "address": address,
-                        "reason": "no device at this address"
-                        if not matches
-                        else "ambiguous device address",
-                    }
-                )
-                continue
-            device = matches[0]
-            detected = self.triton_device_type(device)
-            if detected is not None and detected != kinds[address]:
-                skipped.append(
-                    {
-                        "address": address,
-                        "reason": "display type does not match the device",
-                    }
-                )
-                continue
-            if self.device_binary_data(device, BLOB_NAME) == blob:
-                continue
-            self.persist_device_blob(
-                device, BLOB_NAME, blob, label="Import LCD display"
-            )
-            imported.append(address)
-        return {"imported": imported, "skipped": skipped}
-
-    def download_routing_blocking(self, device: Device) -> bool | None:
-        """Whether a download blocks point-to-point and broadcast messages on both sides of the
-        device, a coupler with the security extensions; ``None`` for any other device. Auto
-        blocks them while the coupler is used as a Security Proxy (KNX AN192 3.5.2.2): while it
-        translates a group address secured on one of its sides only."""
-        if not self.security_proxy_coupler(device):
-            return None
-        mode = self.unicast_broadcast_blocking(device)
-        if mode in ("On", "Off"):
-            return mode == "On"
-        proxy = self._security_proxy(device)
-        return bool(proxy and proxy[0])
-
-    def _security_proxy(
-        self, device: Device
-    ) -> tuple[list[tuple[int, bytes, bool]], list[tuple[int, int]]] | None:
-        """The Security Proxy Group Key Table of a coupler with the security extensions
-        commissioned securely (see the core ``security_proxy_table``): the group addresses it
-        routes, secured on one of its sides only, and their senders on the secured side; None
-        for any other device."""
-        if self._pid is None or device.app is None:
-            return None
-        program = device.app.program
-        if not program.max_security_proxy_group_key_table_entries:
-            return None
-        if not self.security_proxy_coupler(device):
-            return None
-        address = _parse_individual_address(device.individual_address)
-        sides = self._coupler_sides(device, address) if address is not None else None
-        if sides is None:
-            return None
-        inside, outside, _segment = sides
-        return self._svc.security_proxy_table(
-            self._pid,
-            device.node_id,
-            inside & outside,
-            self._com_object_can_send,
-            self._tunnel_senders(),
-        )
-
-    def record_factory_reset(self, device: Device) -> None:
-        """A factory reset (with the individual address) gave the device its FDSK back: it no
-        longer holds a Tool Key, so its next secure download needs its device certificate."""
-        if self._pid is None:
-            return
-        with self._io_lock:
-            self._svc.set_tool_key_unloaded(self._pid, device.node_id)
-        self._bump(structural=False)
-
-    def record_master_reset(self, device: Device, erase_code: int) -> None:
-        """Record what a Master Reset with ``erase_code`` (an erase code of A_Restart) took from
-        the device; a confirmed restart takes nothing."""
-        lost = _LOST_BY_RESET.get(erase_code)
-        if self._pid is None or lost is None:
-            return
-        flags: dict[str, Any] = dict.fromkeys(lost, False)
-        self.set_device_commissioning(
-            device.node_id,
-            download=True,
-            clear_load_data="application_program_loaded" in lost,
-            **flags,
-        )
-        if erase_code == FACTORY_RESET:
-            self.record_factory_reset(device)
-
-    def record_secure_download(self, device: Device, result: object) -> None:
-        """Record what a secured download left in the device (its ``DownloadResult``): the Tool
-        Key it uses now and its next Sequence Number Sending, or the FDSK again after an
-        unload that reset it to its factory state."""
-        if self._pid is None:
-            return
-        if getattr(result, "factory_reset", False):
-            self.record_factory_reset(device)
-            return
-        if getattr(result, "tool_key_loaded", False):
-            self.set_tool_key_loaded(device)
-        sequence = getattr(result, "sequence_number", None)
-        if isinstance(sequence, int):
-            with self._io_lock:
-                self._svc.set_device_sequence_number(
-                    self._pid, device.node_id, sequence
-                )
-            self._bump(structural=False)
-
-    def set_tool_key_loaded(self, device: Device) -> None:
-        """Record that the device uses its Tool Key after a secure download."""
-        if self._pid is None:
-            return
-        with self._io_lock:
-            self._svc.set_tool_key_loaded(self._pid, device.node_id)
-        self._bump(structural=False)
-
-    def add_device_certificate(self, code: str) -> "Fdsk":
-        """Add the device certificate (FDSK label code) to the project; see the core method."""
-        if self._pid is None:
-            raise ValueError("no project is open")
-        with self._io_lock:
-            from xknxeditor.proj.core.fdsk import parse_fdsk
-
-            if reason := self._certificate_conflict(parse_fdsk(code).serial_number):
-                raise ValueError(reason)
-            fdsk = self._svc.add_device_certificate(self._pid, code)
-        self._bump(structural=False)
-        self._log.info("device certificate added")
-        return fdsk
-
-    def _coupler_pass_through(
-        self, coupler_address: int, segment_id: int | None = None
-    ) -> tuple[list[int], list[int]]:
-        """``(unfiltered, additional)`` pass-through addresses for a coupler (of the segment
-        ``segment_id`` for a segment coupler); empty when unknown."""
-        if self._pid is None:
-            return [], []
-        return self._svc.coupler_pass_through(self._pid, coupler_address, segment_id)
-
-    def _all_device_group_addresses(self) -> dict[int, set[int]]:
-        """Map every device's raw individual address to the raw group addresses it links (send or
-        receive): those of its group objects and those assigned to its bus interfaces (a
-        visualisation reached over a tunnelling connection, for example). The coupler filter-table
-        computation uses this to decide which addresses cross a coupler (linked both behind it and
-        in front of it)."""
-        raw_addresses = {ga.id: ga.raw for ga in self.group_addresses}
-        linked: dict[int, set[int]] = {}  # by com object
-        for link in self.device_links():
-            raw = raw_addresses.get(link.group_address_id)
-            if raw is not None:
-                linked.setdefault(link.com_object_id, set()).add(raw)
-        result: dict[int, set[int]] = {}
-        for dev in self.devices:
-            ia = _parse_individual_address(dev.individual_address)
-            if ia is None:
-                continue
-            gas = self._bus_interface_group_addresses(dev)
-            for co in dev.com_objects:
-                if co.db_id is not None:
-                    gas |= linked.get(co.db_id, set())
-            result[ia] = gas
-        return result
-
-    def _bus_interface_group_addresses(self, device: Device) -> set[int]:
-        """The raw group addresses assigned to the device's bus interfaces in use: those on the
-        device's own address (address index 0) always, those on an additional address only while
-        that address is set."""
-        if self._pid is None:
-            return set()
-        assigned = self._svc.bus_interface_group_addresses(self._pid, device.node_id)
-        if not assigned:
-            return set()
-        indices = {ref: index for ref, _access, index in _bus_interfaces(device)}
-        addressed = {
-            info.index
-            for info in self._svc.additional_addresses(self._pid, device.node_id)
-            if info.address is not None
-        }
-        return {
-            address
-            for ref, addresses in assigned.items()
-            if indices.get(ref, 0) == 0 or indices[ref] in addressed
-            for address in addresses
-        }
-
-    @io_guarded(list)
-    def get_group_range_tree(self) -> list["GroupRangeInfo"]:
-        """The named group-address range tree (roots → children → GAs) for the GA view."""
-        if self._pid is None:
-            return []
-        grouped = self._grouped_addresses()
-        if self._ga_tree_cache is None or self._ga_tree_cache[0] is not grouped:
-            tree = self._svc.group_ranges(self._pid, _INSTALLATION, grouped)
-            self._ga_tree_cache = (grouped, tree)
-        return self._ga_tree_cache[1]
-
-    @io_guarded(BuildingsView)
-    def buildings_view(self) -> BuildingsView:
-        """Hold the project across all three cached reads, returning an empty view if busy."""
-        return BuildingsView(
-            self.get_space_tree(), self.get_trade_tree(), self.get_unassigned_devices()
-        )
-
-    @io_guarded(list)
-    @revision_cached
-    def get_space_tree(self) -> list["SpaceInfo"]:
-        """The building/location tree (spaces → devices/functions) for the Buildings view."""
-        if self._pid is None:
-            return []
-        return self._svc.space_tree(self._pid, _INSTALLATION)
-
-    @io_guarded(lambda: None)
-    def model_source(self) -> "ModelSource | None":
-        """The rows of the whole project for a full description of it (``ModelSource``); None
-        with no project open or while a background import holds the project."""
-        if self._pid is None:
-            return None
-        return self._svc.model_source(self._pid)
-
-    @io_guarded(lambda: None)
-    def model_source_as_exported(self) -> "tuple[ModelSource, ExportInputs] | None":
-        """Read model rows and evaluated export inputs in one hold of the project."""
-        source = self.model_source()
-        if source is None:
-            return None
-        return source, self.export_inputs(trees_first=True)
-
-    @io_guarded(lambda: None)
-    @revision_cached
-    def get_project_metadata(self) -> ProjectInfo | None:
-        """Project-level metadata (name, author, tool/schema version, …) from the imported project."""
-        if self._pid is None:
-            return None
-        p = self._svc.project(self._pid)
-        installations = self._svc.installations(self._pid)
-        return ProjectInfo(
-            id=p.id,
-            name=p.name,
-            group_address_style=p.group_address_style,
-            guid=p.guid,
-            created_by=p.created_by,
-            last_modified=p.last_modified,
-            schema_version=p.schema_version,
-            tool_version=p.tool_version,
-            installation_name=installations[0].name if installations else "",
-            original_project_id=p.original_project_id,
-            master_data_size=len(p.knx_master_xml) if p.knx_master_xml else 0,
-            validation_size=len(p.knx_validation),
-            certificate_size=len(p.knx_certificate),
-            password_protected=self._svc.is_password_protected(self._pid),
-            code_page=self._code_page,
-        )
-
-    def compare_projects(
-        self,
-        mine: _ProjectService,
-        mine_pid: str,
-        other: _ProjectService,
-        other_pid: str,
-        name: str,
-        *,
-        resolve_app: "Callable[[str | None, str | None], Application | None] | None" = None,
-        progress: "DiffProgress | None" = None,
-        canceled: Callable[[], bool] = lambda: False,
-    ) -> "DiffResult":
-        """How the project ``other_pid`` of ``other`` (another file) differs from ``mine_pid`` of
-        ``mine`` (the open project's file on a connection of its own): its devices, with the
-        parameters and group objects that differ, and its group addresses.
-
-        It reads nothing of the open project's session, so it runs on any thread: ``resolve_app``
-        finds an application (default: here, on this thread), ``progress`` learns how many
-        devices are compared, and it stops with ``DiffCanceled`` once ``canceled()``."""
-        from editor_gui.plugins.project.project_diff import (
-            DiffCanceled,
-            diff_projects,
-        )
-        from editor_gui.plugins.project.project_snapshot import read_project_snapshot
-
-        resolve = resolve_app or self._resolve_app
-        base = read_project_snapshot(mine, mine_pid, "current")
-        theirs = read_project_snapshot(other, other_pid, name)
-        rows: dict[tuple[int, int], Any] = {}
-
-        def row(side: int, svc: _ProjectService, pid: str, device_id: int) -> Any:
-            if not any(key[0] == side for key in rows):
-                rows.update(
-                    ((side, r.id), r) for r in svc.devices(pid, with_contents=True)
-                )
-            return rows.get((side, device_id))
-
-        def details(a: "DeviceSnap", b: "DeviceSnap") -> "list[DetailRow]":
-            if canceled():
-                raise DiffCanceled
-            try:
-                return self._device_differences(
-                    (mine, mine_pid, row(0, mine, mine_pid, a.id)),
-                    (other, other_pid, row(1, other, other_pid, b.id)),
-                    resolve,
-                )
-            except Exception as e:
-                self._log.warning(
-                    "device not compared",
-                    device=b.ia or b.name,
-                    error=f"{type(e).__name__}: {e}",
-                )
-                return []
-
-        return diff_projects(base, theirs, details, progress)
-
-    def resolve_application(
-        self, program_ref: str | None, application_ref: str | None = None
-    ) -> Application | None:
-        """The application of a device with the hardware program ``program_ref`` (and the
-        application ref ``application_ref``), from the catalog; None when it is not there."""
-        return self._resolve_app(program_ref, application_ref)
 
     def _device_differences(
         self,
@@ -8700,812 +3656,6 @@ class ProjectService:
             if r.kind != "same"
         ]
 
-    def set_project_name(self, name: str) -> None:
-        """Rename the project (one undo step); an empty name keeps the current one."""
-        name = name.strip()
-        if self._pid is None or not name or name == self._svc.project(self._pid).name:
-            return
-        self._svc.set_project_name(self._pid, name)
-        self._bump(structural=False)
-
-    def set_project_password(self, password: str | None) -> None:
-        """Set or change the project password, or remove it with ``None``. The project's secrets
-        are encrypted again with it, so this is not an undo step. A project with KNX Secure data
-        keeps its password (see :meth:`project_needs_password`)."""
-        if self._pid is None:
-            return
-        if not password and self.project_needs_password():
-            raise ValueError("a project with KNX Secure data needs a password")
-        with self._io_lock:
-            self._svc.set_project_password(self._pid, password or None)
-        self._bump(structural=False)
-        self._log.info(
-            "project password set" if password else "project password removed"
-        )
-
-    @property
-    def project_password(self) -> str | None:
-        """The password of the open project, ``None`` when it is not protected."""
-        return self._svc.project_password(self._pid) if self._pid is not None else None
-
-    def needs_password_setup(self) -> bool:
-        """Whether the open project holds KNX Secure data but no password protects it yet."""
-        return self._pid is not None and self._svc.needs_password(self._pid)
-
-    def reveal(self, data: bytes) -> bytes:
-        """Serialized project XML with the project's encrypted secrets in the clear."""
-        return self._svc.reveal(self._pid, data) if self._pid is not None else data
-
-    @io_guarded(lambda: False)
-    @revision_cached
-    def project_needs_password(self) -> bool:
-        """Whether the project holds KNX Secure data, whose keys an export protects only with the
-        project password."""
-        return self._pid is not None and self._svc.has_secure_data(self._pid)
-
-    def device_keys(self, device: Device) -> "DeviceKeys | None":
-        """The device's KNX Data Secure tool keys from the project, or ``None`` when it has none."""
-        if self._pid is None:
-            return None
-        return self._svc.device_keys(self._pid, device.node_id)
-
-    def device_certificate_state(self, device: Device) -> tuple[bytes | None, bool]:
-        """The serial number the project holds the device's certificate for (``None`` without
-        one) and whether the device uses its own Tool Key (the certificate is then needed again
-        only after a factory reset). Cached by revision: the device settings read it every
-        frame."""
-        if self._pid is None:
-            return None, False
-        cache_key = f"device_certificate_state:{device.node_id}"
-        hit = self._revision_cache.get(cache_key)
-        if hit is not None and hit[0] == self.revision:
-            return cast("tuple[bytes | None, bool]", hit[1])
-        keys = self.device_keys(device)
-        serial = (
-            self._device_serial(device.node_id)
-            if keys is not None and keys.fdsk is not None
-            else None
-        )
-        state = (serial, keys is not None and keys.loaded_tool_key is not None)
-        self._revision_cache[cache_key] = (self.revision, state)
-        return state
-
-    @io_guarded(lambda: None)
-    def has_project_log(self) -> bool | None:
-        """Whether the open project has entries in its log (only an imported project has, the
-        editor writes none); None while that cannot be read (an import is running)."""
-        return bool(self.get_project_traces())
-
-    def get_project_traces(self) -> list[ProjectTrace]:
-        """The project log (ProjectInformation/ProjectTraces), in document order.
-
-        Comments are stored verbatim (they are encrypted on disk); ``comment_plain`` is filled with
-        the decrypted text when a trace key has been installed (see :mod:`editor_gui.trace_key`).
-        Cached by revision and installed key: the Project Log reads it every frame.
-        """
-        from xknxeditor.proj import current_marker, decrypt_comment, looks_encrypted
-
-        if self._pid is None:
-            return []
-        cache_key = f"project_traces:{current_marker()}"
-        hit = self._revision_cache.get(cache_key)
-        if hit is not None and hit[0] == self.revision:
-            return cast("list[ProjectTrace]", hit[1])
-        traces: list[ProjectTrace] = []
-        for date, user_name, comment in self._svc.project_traces(self._pid):
-            plain = decrypt_comment(comment)
-            traces.append(
-                ProjectTrace(
-                    date=date,
-                    user_name=user_name,
-                    comment=comment,
-                    comment_plain=plain,
-                    encrypted=plain is None and looks_encrypted(comment),
-                )
-            )
-        self._revision_cache[cache_key] = (self.revision, traces)
-        return traces
-
-    def get_import_notes(self) -> list["ImportLoss"]:
-        """Lossy-import notes recorded when the current project was built from a ``.knxproj``
-        (data ETS/xknxproject carried that our store cannot fully represent). Empty when the
-        project was not imported or nothing was dropped."""
-        if self._pid is None:
-            return []
-        from xknxeditor.proj.core.import_notes import loads
-
-        p = self._svc.project(self._pid)
-        return loads(p.import_notes)
-
-    def next_free_group_address(self) -> str | None:
-        """The next unused group address, style-formatted (e.g. ``"0/0/2"``); None if no project."""
-        if self._pid is None:
-            return None
-        from xknxeditor.proj.core.addressing import format_ga
-
-        value = self._svc.next_free_group_address(self._pid, _INSTALLATION)
-        return format_ga(value, self.group_address_style)
-
-    def manufacturer_help(
-        self, device: Device, filenames: Mapping[str, str], language: str
-    ) -> "HelpFile":
-        """Cache help from this device's imported product, with language fallback."""
-        from editor_gui.manufacturer_help import extract_help
-
-        info = self.get_device_info(device.node_id)
-        program = info.hardware2program_ref_id if info is not None else None
-        source = self._catalog.get_program_source(program) if program else None
-        return extract_help(source, filenames, language)
-
-    @io_guarded(lambda: None)
-    def get_device_info(self, node_id: int) -> "DeviceInfo | None":
-        """Descriptive device metadata (manufacturer/order number/hardware/description) from the
-        imported project, independent of catalog resolution.
-
-        Cached by revision per node id. The Configure panel reads this every frame; an uncached read
-        there is a 60 Hz SQLite query that both churns the CPU and, when a background writer (import,
-        download) holds the database lock, can raise ``database is locked`` straight out of the render
-        loop. @revision_cached only memoises zero-arg reads, so this keys the shared revision cache by
-        node id itself; the dict is cleared on project open/close like the other per-frame caches."""
-        if self._pid is None:
-            return None
-        cache_key = f"get_device_info:{node_id}"
-        hit = self._revision_cache.get(cache_key)
-        if hit is not None and hit[0] == self.revision:
-            return cast("DeviceInfo | None", hit[1])
-        try:
-            info = self._svc.device(self._pid, node_id)
-        except KeyError:
-            info = None
-        self._revision_cache[cache_key] = (self.revision, info)
-        return info
-
-    @io_guarded(lambda: None)
-    def ip_settings(self, node_id: int) -> IpSettings | None:
-        """The IP settings of an IP device (its hardware ``IsIPEnabled``), None for any other
-        device. Cached by revision, as the device details read it every frame."""
-        if self._pid is None:
-            return None
-        cache_key = f"ip_settings:{node_id}"
-        hit = self._revision_cache.get(cache_key)
-        if hit is not None and hit[0] == self.revision:
-            return cast("IpSettings | None", hit[1])
-        settings = self._read_ip_settings(node_id)
-        self._revision_cache[cache_key] = (self.revision, settings)
-        return settings
-
-    def _read_ip_settings(self, node_id: int) -> IpSettings | None:
-        from xknxeditor.proj.core.ip_settings import ASSIGN_AUTO
-        from xknxeditor.proj.core.medium import MEDIUM_IP
-
-        info = self.get_device_info(node_id)
-        program = info.hardware2program_ref_id if info is not None else None
-        if (
-            self._pid is None
-            or info is None
-            or not program
-            or not self._catalog.hardware_is_ip_enabled(program)
-        ):
-            return None
-        config = info.ip_config or {}
-        tool_managed = self._catalog.ip_config(program) != "Custom"
-        multicast: str | None = None
-        if tool_managed:
-            device = self.find_device_by_node_id(node_id)
-            segment = self.device_segments().get(node_id)
-            medium = self.segment_medium(segment) if segment is not None else None
-            coupler = (
-                device is not None
-                and device.app is not None
-                and device.app.facts.mask_version == "MV-091A"
-            )
-            if coupler or (medium is not None and medium[0] == MEDIUM_IP):
-                multicast = (
-                    self._svc.installation_attributes(self._pid).get(
-                        "IPRoutingMulticastAddress"
-                    )
-                    or "224.0.23.12"
-                )
-        return IpSettings(
-            tool_managed=tool_managed,
-            assign=config.get("Assign") or ASSIGN_AUTO,
-            ip_address=config.get("IPAddress"),
-            subnet_mask=config.get("SubnetMask"),
-            default_gateway=config.get("DefaultGateway"),
-            mac_address=config.get("MACAddress"),
-            multicast_address=multicast,
-        )
-
-    def set_ip_settings(
-        self,
-        node_id: int,
-        *,
-        assign: str | None = None,
-        ip_address: str | None = None,
-        subnet_mask: str | None = None,
-        default_gateway: str | None = None,
-    ) -> str | None:
-        """Change the IP settings of an IP device in one undo step; ``None`` leaves a value. The
-        addresses are read like :func:`~xknxeditor.proj.core.ip_settings.parse_ipv4`. Returns
-        the message for an address that cannot be read (nothing changes then), else None."""
-        from xknxeditor.proj.core.ip_settings import parse_ipv4
-
-        if self._edit_blocked(node_id):
-            return None
-        settings = self.ip_settings(node_id)
-        if self._pid is None or settings is None:
-            return None
-        name = self._device_history_name(node_id)
-        try:
-            label = (
-                S.HISTORY_IP_ADDRESS_CHANGED.format(name, parse_ipv4(ip_address))
-                if ip_address is not None
-                else S.HISTORY_IP_CONFIG_CHANGED.format(name)
-            )
-            changed = self._svc.set_device_ip_config(
-                self._pid,
-                node_id,
-                assign=assign,
-                ip_address=ip_address,
-                subnet_mask=subnet_mask,
-                default_gateway=default_gateway,
-                tool_managed=settings.tool_managed,
-                label=label,
-            )
-        except ValueError:
-            return S.CONFIGURE_IP_INVALID
-        if changed:
-            self._bump(structural=False)
-        return None
-
-    @io_guarded(lambda: None)
-    def ip_download_config(self, device: Device) -> "IpDeviceConfig | None":
-        """The project's IP settings a full download writes to ``device``, or ``None`` when its
-        hardware is not an IP device."""
-        from xknx.telegram import IndividualAddress
-
-        from xknxeditor.download.ip_config import (
-            DEFAULT_ROUTING_MULTICAST_ADDRESS,
-            IpDeviceConfig,
-        )
-
-        if self._pid is None or not device.individual_address:
-            return None
-        row = next(
-            (r for r in self._svc.devices(self._pid) if r.id == device.node_id), None
-        )
-        if (
-            row is None
-            or row.segment is None
-            or not row.hardware2program_ref_id
-            or not self._catalog.hardware_is_ip_enabled(row.hardware2program_ref_id)
-        ):
-            return None
-        ip = row.ip_config or {}
-        installation = row.segment.line.area.installation.extra_attributes or {}
-        # A device without a name of its own gives its product's text (Product/@Text, e.g.
-        # "ABA/S1.2.1 Logic Controller" where the catalog entry says "ABA/S 1.2.1"), else
-        # the product name the device has.
-        name = row.name or (
-            row.product_ref_id
-            and self._catalog.product_text(
-                row.hardware2program_ref_id, row.product_ref_id
-            )
-        )
-        return IpDeviceConfig(
-            individual_address=IndividualAddress(device.individual_address).raw,
-            friendly_name=name or row.product_name or "",
-            routing_multicast_address=installation.get("IPRoutingMulticastAddress")
-            or DEFAULT_ROUTING_MULTICAST_ADDRESS,
-            fixed_address=ip.get("Assign") == "Fixed",
-            ip_address=ip.get("IPAddress"),
-            subnet_mask=ip.get("SubnetMask"),
-            default_gateway=ip.get("DefaultGateway"),
-            additional_addresses=tuple(a.address for a in row.additional_addresses),
-        )
-
-    @io_guarded(dict)
-    @revision_cached
-    def pending_downloads(self) -> dict[int, tuple[str, ...]]:
-        """Devices with unloaded commissioning parts, including missing product data.
-
-        Read the stored flags once per revision, without evaluating applications. Products
-        known to have no application program do not need programming.
-        """
-        if self._pid is None:
-            return {}
-        pending: dict[int, tuple[str, ...]] = {}
-        without_application: dict[str | None, bool] = {}
-        for row in self._svc.devices(self._pid):
-            program = row.hardware2program_ref_id
-            if program not in without_application:
-                without_application[program] = self._without_application(program)
-            if without_application[program]:
-                continue
-            parts = tuple(
-                part for flag, part in LOADED_PARTS.items() if not getattr(row, flag)
-            )
-            if parts:
-                pending[row.id] = parts
-        return pending
-
-    def pending_download_text(self, node_id: int) -> str:
-        """The pending parts of a device as shown in the trees, in the current language; for a
-        coupler whose filter table is out of date (a device it routes has unsynced group
-        communication) the filter-table hint, when the coupler itself has nothing else pending."""
-        text = pending_download_text(self.pending_downloads().get(node_id, ()))
-        if text:
-            return text
-        if node_id in self.couplers_needing_download():
-            return S.FILTER_TABLE_PENDING
-        return ""
-
-    @revision_cached
-    def couplers_needing_download(self) -> frozenset[int]:
-        """Couplers whose filter table may be out of date: a device whose links cross the coupler
-        has group communication that is not loaded yet, so the routed set differs from what the
-        coupler holds. A display hint only (it clears once that device is programmed, even if the
-        coupler itself has not been re-programmed); the table is recomputed fresh at the next
-        coupler download regardless."""
-        coupler_ids = self._coupler_node_ids()
-        if not coupler_ids:
-            return frozenset()
-        pending = self.pending_downloads()
-        ia_by_node: dict[int, int] = {}
-        for device in self.devices:
-            ia = _parse_individual_address(device.individual_address)
-            if ia is not None:
-                ia_by_node[device.node_id] = ia
-        pending_comm = {
-            ia_by_node[node_id]
-            for node_id, parts in pending.items()
-            if "group_communication" in parts and node_id in ia_by_node
-        }
-        if not pending_comm:
-            return frozenset()
-        links = self._all_device_group_addresses()
-        result: set[int] = set()
-        for node_id in coupler_ids:
-            device = self.find_device_by_node_id(node_id)
-            address = ia_by_node.get(node_id)
-            if device is None or address is None:
-                continue
-            routed = set(self._routed_group_addresses_for(device, address, links) or ())
-            if routed and any(links.get(ia, set()) & routed for ia in pending_comm):
-                result.add(node_id)
-        return frozenset(result)
-
-    def download_parts(self, node_id: int, scope: "DownloadScope") -> "PartialDownload":
-        """What a download of ``scope`` loads into the device: a partial one
-        (``DownloadScope.PARTIAL``) what the device still needs, from its loaded flags (see
-        ``partial_scope``); any other scope as it is. During project I/O the queue keeps
-        PARTIAL unresolved until it can read the loaded flags under the lock."""
-        from xknxeditor.download.scope import (
-            DownloadScope,
-            PartialDownload,
-            partial_scope,
-        )
-
-        if scope is not DownloadScope.PARTIAL:
-            return PartialDownload(scope)
-        if not self._io_lock.acquire(blocking=False):
-            return PartialDownload(scope)
-        try:
-            info = self.get_device_info(node_id)
-        finally:
-            self._io_lock.release()
-        return partial_scope(
-            individual_address_loaded=info is not None
-            and info.individual_address_loaded,
-            application_program_loaded=info is not None
-            and info.application_program_loaded,
-            parameters_loaded=info is not None and info.parameters_loaded,
-            communication_part_loaded=info is not None
-            and info.communication_part_loaded,
-            medium_config_loaded=info is not None and info.medium_config_loaded,
-        )
-
-    def download_ip_config(
-        self, device: Device, parts: "PartialDownload"
-    ) -> "IpDeviceConfig | None":
-        """The IP settings a download of ``parts`` writes to ``device``: those of a full or
-        application download, of a partial one only when its medium configuration is loaded
-        too (see ``ip_download_config``)."""
-        from xknxeditor.download.scope import DownloadScope
-
-        if parts.medium_config or parts.scope in (
-            DownloadScope.FULL,
-            DownloadScope.APPLICATION,
-        ):
-            return self.ip_download_config(device)
-        return None
-
-    def download_ip_secure(
-        self,
-        device: Device,
-        parts: "PartialDownload",
-        keyring: "KeyringService | None" = None,
-    ) -> "IpSecureConfig | None":
-        """The KNX IP Secure settings a download of ``parts`` writes to ``device`` (see
-        :meth:`ip_secure_config`): like its IP settings (:meth:`download_ip_config`), a partial
-        download only writes them when they are not loaded."""
-        from xknxeditor.download.scope import DownloadScope
-
-        if parts.medium_config or parts.scope in (
-            DownloadScope.FULL,
-            DownloadScope.APPLICATION,
-        ):
-            return self.ip_secure_config(device, keyring)
-        return None
-
-    def ip_secure_config(
-        self, device: Device, keyring: "KeyringService | None" = None
-    ) -> "IpSecureConfig | None":
-        """The KNX IP Secure settings a secured download writes to ``device``, a secure-enabled IP
-        device: the installation's routing backbone key, and the device authentication code, the
-        management password and the tunnelling users' passwords from the project (else from the
-        loaded ``keyring``). The password hashes are only written with the management password
-        known, so the device's management access is never replaced by an unknown one. ``None``
-        when the device is not such a device or nothing is known for it."""
-        from xknxeditor.download.ip_secure import IpSecureConfig
-
-        if (
-            self._pid is None
-            or device.app is None
-            or not device.app.facts.is_secure_enabled
-        ):
-            return None
-        row = next(
-            (r for r in self._svc.devices(self._pid) if r.id == device.node_id), None
-        )
-        if (
-            row is None
-            or row.segment is None
-            or not row.hardware2program_ref_id
-            or not self._catalog.hardware_is_ip_enabled(row.hardware2program_ref_id)
-        ):
-            return None
-        installation = row.segment.line.area.installation.extra_attributes or {}
-        kinds = {access for _ref, access, _index in _bus_interfaces(device)}
-        # The backbone key is the routing one: only a device that routes takes it, and not while
-        # the installation's backbone security is switched off.
-        backbone = (
-            self._svc.ip_backbone_key(self._pid)
-            if "Routing" in kinds
-            and installation.get("IPRoutingBackboneSecurity") != "Off"
-            else None
-        )
-        project = self._svc.ip_secrets(self._pid, device.node_id)
-        ring = (
-            keyring.ip_secrets(device.individual_address)
-            if keyring is not None
-            else None
-        )
-        authentication, passwords, tunnelling = ip_secure_users(
-            project,
-            ring,
-            _tunnelling_interfaces(device),
-            [a.address for a in row.additional_addresses],
-        )
-        if backbone is None and authentication is None and not passwords:
-            return None
-        tolerance = _int_or(installation.get("IPRoutingLatencyTolerance"), 2000)
-        fraction = _float_or(installation.get("IPSyncLatencyFraction"), 0.1)
-        return IpSecureConfig(
-            backbone_key=backbone,
-            device_authentication_passphrase=authentication,
-            user_passwords=passwords,
-            tunnelling_users=tunnelling,
-            secured_families=_secured_families(kinds, project, passwords, backbone),
-            multicast_latency_tolerance_ms=tolerance,
-            # PID_SYNC_LATENCY_FRACTION is a DPT 5.001 scaling: 0..255 for 0..100 %.
-            sync_latency_fraction=max(0, min(255, round(fraction * 255))),
-        )
-
-    def record_ip_secure_download(
-        self, device: Device, config: "IpSecureConfig"
-    ) -> None:
-        """Record the KNX IP Secure settings a secure download wrote (``config``)."""
-        from xknxeditor.download.ip_secure import (
-            MANAGEMENT_USER_ID,
-            device_authentication_code,
-            password_hash,
-        )
-
-        if self._pid is None:
-            return
-        management = config.user_passwords.get(MANAGEMENT_USER_ID)
-        authentication = config.device_authentication_passphrase
-        with self._io_lock:
-            self._svc.set_ip_secure_loaded(
-                self._pid,
-                device.node_id,
-                backbone_key=config.backbone_key,
-                authentication_code_hash=device_authentication_code(authentication)
-                if authentication is not None
-                else None,
-                management_password_hash=password_hash(management)
-                if management is not None
-                else None,
-            )
-        self._bump(structural=False)
-
-    def record_download(
-        self,
-        node_id: int,
-        scope_value: str,
-        serial: bytes | None = None,
-        mac_address: bytes | None = None,
-        *,
-        medium_config: bool = False,
-        result: object = None,
-    ) -> None:
-        """Record a successful download of ``scope_value`` (a DownloadScope value): its loaded
-        flags, the serial number and MAC address read and, except for an unload, the time. An
-        unload clears the image of the last download, an unload of everything also the serial
-        number, MAC and IP address. ``medium_config``: a partial download loaded the medium
-        configuration too. A serial number that cannot tell the device apart is not
-        recorded. Only the individual address went into the device: with another serial number
-        than the project has for it, it is another one, which holds nothing else of it."""
-        from xknxeditor.download.serial_numbers import suspicious_serial_number
-
-        flags = _COMMISSIONING_BY_SCOPE.get(scope_value)
-        if flags is None:
-            return
-        if medium_config:
-            flags = {**flags, "medium_config_loaded": True}
-        unload = scope_value in ("unload", "unload_all")
-        other = (
-            scope_value in ("ia", "ia_overwrite")
-            and serial is not None
-            and self._is_another_device(node_id, serial_to_project(serial))
-        )
-        if other:
-            flags = {**dict.fromkeys(_ALL_LOADED, False), **flags}
-        recorded = serial is not None and not suspicious_serial_number(serial)
-        self.set_device_commissioning(
-            node_id,
-            serial_number=serial_to_project(serial)
-            if serial and recorded and not unload
-            else None,
-            last_download=None if unload else project_timestamp(),
-            mac_address=":".join(f"{b:02X}" for b in mac_address)
-            if mac_address and not unload
-            else None,
-            download=True,
-            ip_address=None,
-            clear_load_data=unload or other,
-            clear_network=scope_value == "unload_all",
-            binary_updates=getattr(result, "binary_updates", None),
-            **flags,
-        )
-
-    def _is_another_device(self, node_id: int, serial_number: str) -> bool:
-        """Whether the project has another serial number for the device than ``serial_number``
-        (as the project stores it); not when it has none."""
-        if self._pid is None:
-            return False
-        try:
-            stored = self._svc.device(self._pid, node_id).serial_number
-        except KeyError:
-            return False
-        return bool(stored) and stored != serial_number
-
-    def set_device_commissioning(
-        self,
-        node_id: int,
-        *,
-        serial_number: str | None = None,
-        last_download: str | None = None,
-        individual_address_loaded: bool | None = None,
-        application_program_loaded: bool | None = None,
-        communication_part_loaded: bool | None = None,
-        medium_config_loaded: bool | None = None,
-        parameters_loaded: bool | None = None,
-        mac_address: str | None = None,
-        download: bool = False,
-        from_device: bool = False,
-        ip_address: str | None = None,
-        clear_load_data: bool = False,
-        clear_network: bool = False,
-        binary_updates: Mapping[str, tuple[bytes, bytes]] | None = None,
-    ) -> None:
-        """Record a device's commissioning state (loaded ticks / serial / last download / MAC
-        address / the IP address it was found at); ``download`` for what a download recorded
-        (the device's "Last Modified" stays); ``clear_load_data`` / ``clear_network`` for what an
-        unload removed.
-
-        A download can report its own result, as can a device read or a confirmed serial
-        takeover (``from_device``). Manual edits must wait until programming ends. A serial number
-        read from the device that is not the one the project has is that of another device: what
-        the project counts as loaded is not in it, and like a download it is not undone.
-        Non-structural: the device's parameter/com-object UI is
-        unchanged, so the expensive device cache is preserved (only the revision bumps)."""
-        if self._pid is None:
-            return
-        if not (download or from_device) and self._edit_blocked(node_id):
-            return
-        if (
-            from_device
-            and serial_number
-            and self._is_another_device(node_id, serial_number)
-        ):
-            download = clear_load_data = True
-            application_program_loaded = communication_part_loaded = False
-            medium_config_loaded = parameters_loaded = False
-        self._svc.set_device_commissioning(
-            self._pid,
-            node_id,
-            serial_number=serial_number,
-            last_download=last_download,
-            individual_address_loaded=individual_address_loaded,
-            application_program_loaded=application_program_loaded,
-            communication_part_loaded=communication_part_loaded,
-            medium_config_loaded=medium_config_loaded,
-            parameters_loaded=parameters_loaded,
-            mac_address=mac_address,
-            download=download,
-            ip_address=ip_address,
-            clear_load_data=clear_load_data,
-            clear_network=clear_network,
-            binary_updates=binary_updates,
-        )
-        if binary_updates:
-            self._refresh_device(node_id)
-        self._bump(structural=False)
-
-    def serial_to_find_ip(self, node_id: int) -> bytes | None:
-        """The serial number to find an IP device by on the network after a download: one that
-        obtains its address automatically (or whose application sets it) and whose address is
-        not known. None for any other device, or one without a serial number."""
-        from xknxeditor.proj.core.ip_settings import ASSIGN_AUTO, known_address
-
-        settings = self.ip_settings(node_id)
-        info = self.get_device_info(node_id)
-        if (
-            settings is None
-            or info is None
-            or not info.serial_number
-            or known_address(settings.ip_address) is not None
-            or (settings.tool_managed and settings.assign != ASSIGN_AUTO)
-        ):
-            return None
-        try:
-            return base64.b64decode(info.serial_number)
-        except (ValueError, binascii.Error):
-            return None
-
-    def record_found_ip(self, node_id: int, address: str) -> None:
-        """Keep the address a download found the IP device at, when the device still needs one
-        (see :meth:`serial_to_find_ip`); a known address is never replaced."""
-        from xknxeditor.proj.core.ip_settings import NONE_ADDRESS
-
-        if address != NONE_ADDRESS and self.serial_to_find_ip(node_id) is not None:
-            self.set_device_commissioning(node_id, ip_address=address, download=True)
-
-    @io_guarded(set)
-    def program_refs(self) -> set[str]:
-        """Distinct hardware-program refs (fallback product refs) across all project devices.
-
-        Used to collect the manufacturer archives a ``.knxproj`` export needs to bundle.
-        """
-        if self._pid is None:
-            return set()
-        refs: set[str] = set()
-        for row in self._svc.devices(self._pid):
-            ref = row.hardware2program_ref_id or row.product_ref_id
-            if ref:
-                refs.add(ref)
-        return refs
-
-    @io_guarded(dict)
-    def module_arguments(self) -> ModuleArguments:
-        """The evaluated module arguments and instances for export."""
-        return evaluate_module_arguments(self.devices)
-
-    def group_object_trees(self) -> dict[int, str]:
-        """The evaluated replacement group object trees for export."""
-        return evaluate_group_object_trees(
-            self._export_tree_rows(),
-            self.find_device_by_node_id,
-            self._retain_tree_evaluator,
-        )
-
-    def export_inputs(self, *, trees_first: bool = False) -> ExportInputs:
-        """Compute the evaluated inputs for the archive or project model under the project guard."""
-        with self._io_lock:
-            if self._pid is None:
-                return ExportInputs()
-            pid = self._pid
-            rows = {row.id: row for row in self._svc.devices(pid, with_contents=True)}
-            language = self._catalog.product_languages()
-
-            def cache_key(device: ExportDevice) -> str | None:
-                # Only cache evaluation of committed values. A script or a calculation
-                # anew can have live results that the next project open would not see.
-                if (
-                    not isinstance(device, Device)
-                    or device.app is None
-                    or device.edited_in_place
-                    or device.native_objects is not None
-                    or (row := rows.get(device.node_id)) is None
-                    or (source := device.app.source) is None
-                    or source.language != language
-                ):
-                    return None
-                origin = f"{source.archive_hash}|{device.app.id}|{device.app.version}|{language}"
-                return export_input_key(
-                    snapshot_key(_device_source_key(row), origin),
-                    row.group_object_tree,
-                    self._code_page,
-                )
-
-            committed: dict[int, Device | None] = {}
-
-            def readable(device: Device | None) -> Device | None:
-                # A button script owns its device's evaluator until it ends (see
-                # Device.begin_script): the export evaluates the stored values instead.
-                if device is None or not device.script_running:
-                    return device
-                if device.node_id not in committed:
-                    row = rows.get(device.node_id)
-                    committed[device.node_id] = (
-                        None if row is None else self._committed_device(row)
-                    )
-                return committed[device.node_id]
-
-            def anew(device: ExportDevice) -> bool:
-                return isinstance(device, Device) and device.calculate_anew
-
-            def settled(device: ExportDevice, anew: bool) -> bool:
-                # Calculating the device anew would change nothing: its application has no
-                # Assign, or the evaluation just was that calculation and changed nothing.
-                if not isinstance(device, Device):
-                    return False
-                ui = device.dynamic_ui if device.evaluated else None
-                if ui is not None and not ui.has_assigns:
-                    return True
-                with self._calculated_lock:
-                    return (
-                        anew
-                        and device.node_id in self._calculated_anew
-                        and device.node_id not in self._calculated_pending
-                    )
-
-            cache = ExportInputCache(
-                self._svc.device_export_input_snapshots(pid),
-                cache_key,
-                anew=anew,
-                settled=settled,
-            )
-
-            def tree_rows() -> Iterator[TreeRow]:
-                for row in rows.values():
-                    if self.build_cancelled is not None and self.build_cancelled():
-                        raise BuildCancelled
-                    yield row.id, row.group_object_tree, list(row.com_objects)
-
-            def devices_for_export() -> Iterator[Device]:
-                for device in self.devices:
-                    if self.build_cancelled is not None and self.build_cancelled():
-                        raise BuildCancelled
-                    if (export_device := readable(device)) is not None:
-                        yield export_device
-
-            inputs = evaluate_export_inputs(
-                tree_rows,
-                devices_for_export,
-                lambda node_id: readable(self.find_device_by_node_id(node_id)),
-                self._retain_tree_evaluator,
-                trees_first=trees_first,
-                cache=cache,
-            )
-            try:
-                self._svc.store_device_export_input_snapshots(pid, cache.updates())
-            except Exception as exc:
-                self._log.debug("export inputs not cached", error=str(exc))
-            return inputs
-
     def _committed_device(self, row: Any) -> Device | None:
         """A private device evaluated from ``row``'s stored values, for a reader that must not
         use the live one (its evaluator belongs to a running button script)."""
@@ -9536,658 +3686,6 @@ class ProjectService:
 
     def _retain_tree_evaluator(self, device_id: int) -> bool:
         return device_id in self._selected_node_ids or device_id in self._dynui_lru
-
-    @io_guarded(list)
-    def missing_program_refs(self) -> list[str]:
-        """Hardware-program refs of devices whose application is NOT in the local catalog.
-
-        These are the devices dropped from the view with "application not found"; the refs can be
-        fetched from the online catalog (they are a prefix of the online catalog item id).
-        Guarded because it is polled every frame and also read from the fetch worker. Kept until
-        the next revision: the catalog lookups change only with one (an import or a deleted
-        product calls refresh_catalog_resolution / forget_deleted_product, which advance it)."""
-        if self._pid is None:
-            return []
-        if self._missing_refs is not None and self._missing_refs[0] == self._version:
-            return list(self._missing_refs[1])
-        missing: list[str] = []
-        for row in self._svc.devices(self._pid):
-            ref = row.hardware2program_ref_id
-            if (
-                ref
-                and ref not in missing
-                and self._resolve_app(ref, row.application_program_ref_id) is None
-                and not self._without_application(ref)
-            ):
-                missing.append(ref)
-        self._missing_refs = (self._version, missing)
-        return list(missing)
-
-    def refresh_catalog_resolution(
-        self,
-        *,
-        rebuild: bool = False,
-        cancelled: Callable[[], bool] | None = None,
-    ) -> bool:
-        """Drop the cached catalog lookups and invalidate the device view — call after new .knxprod
-        products were imported (so unresolved apps now resolve) or after a UI-language change (so
-        device labels re-parse in the new language).
-
-        With ``rebuild=True`` the device views are rebuilt *now*, while the lock is held — use this
-        from a worker thread (behind the progress modal) so the slow re-parse doesn't freeze the UI
-        thread on the next frame. Holds the shared lock across clear + rebuild so per-frame UI reads
-        (which acquire it non-blocking and bail otherwise) never see a half-cleared cache or trigger
-        the rebuild themselves. The lock is re-entrant, so the ``devices`` read below still works.
-
-        ``cancelled`` is asked between devices; once it answers ``True`` the rebuild stops and the
-        lookups are back as before, so the next device read reuses every device built before.
-        Returns whether the rebuild was not cancelled."""
-        with self._io_lock:
-            kept_apps, kept_sources = dict(self._app_cache), dict(self._source_cache)
-            self._app_cache.clear()
-            self._source_cache.clear()
-            with self._loading_lock:
-                self._failed_loads.clear()
-            self._handled_failures.clear()
-            self._bump()
-            if rebuild:
-                self.build_cancelled = cancelled
-                try:
-                    # Rebuild under the held lock instead of lazily on the UI thread.
-                    _ = self.devices
-                except BuildCancelled:
-                    self._app_cache.clear()
-                    self._app_cache.update(kept_apps)
-                    self._source_cache.clear()
-                    self._source_cache.update(kept_sources)
-                    # Snapshots of the devices built so far are of the abandoned rebuild.
-                    self._new_snapshots.clear()
-                    self._bump()
-                    return False
-                finally:
-                    self.build_cancelled = None
-        return True
-
-    def forget_deleted_product(
-        self, deletion: "ProductDeletion", *, rebuild: bool = False
-    ) -> None:
-        """Drop the cached catalog lookups that went through the hardware programs or applications
-        of a product deleted from the catalog, and invalidate the device view. Only devices built
-        from a dropped lookup are rebuilt; ``rebuild`` as in :meth:`refresh_catalog_resolution`."""
-        programs = set(deletion.removed_programs)
-        apps = {a for a in deletion.program_applications.values() if a is not None}
-        with self._io_lock:
-            for key, app in list(self._app_cache.items()):
-                if key in programs or key in apps or app.id in apps:
-                    del self._app_cache[key]
-            for ref in programs:
-                self._plugin_cache.pop(ref, None)
-            self._source_cache.clear()
-            self._bump()
-            if rebuild:
-                _ = self.devices
-
-    @io_guarded(int)
-    def count_devices_losing_product(self, deletion: "ProductDeletion") -> int:
-        """How many devices of the open project could no longer be loaded once ``deletion`` is
-        applied: they use a removed hardware program or application and nothing else resolves."""
-        if self._pid is None:
-            return 0
-        programs = set(deletion.removed_programs)
-        apps = set(deletion.removed_applications)
-        count = 0
-        for row in self._svc.devices(self._pid):
-            program = row.hardware2program_ref_id
-            app_ref = row.application_program_ref_id
-            if program not in programs and app_ref not in apps:
-                continue
-            if (
-                program is not None
-                and program not in programs
-                and self._catalog.get_program_application_id(program) is not None
-            ):
-                continue
-            if (
-                app_ref is not None
-                and app_ref not in apps
-                and self._catalog.has_application(app_ref)
-            ):
-                continue
-            count += 1
-        return count
-
-    # --- compact project ---------------------------------------------------
-
-    def analyse_compaction(
-        self, progress: "ProgressCallback | None" = None
-    ) -> "CompactResult | None":
-        """What "Compact Project" would remove and the estimated file size (no changes)."""
-        if self._pid is None:
-            return None
-        with self._io_lock:
-            return self._svc.analyse_compaction(self._pid, progress)
-
-    # --- product data in the project ------------------------------------
-
-    def _import_product_data(self) -> None:
-        """Import the project's product data into the catalog when its devices use hardware programs
-        the catalog does not have and the project carries: the project then opens with them
-        editable, also on a computer it was not made on. Best effort, as a missing product only
-        leaves its devices not editable."""
-        if self._pid is None:
-            return
-        try:
-            programs = set(self._svc.device_programs(self._pid).values())
-            unknown = {
-                p for p in programs if self._catalog.get_program_source(p) is None
-            }
-            if not unknown:
-                return
-            carried = unknown & self._svc.product_data_programs(self._pid)
-            if not carried:
-                return
-            from editor_gui.master_data import master_xml_bytes
-
-            # The app's master data only when the project has none of its own (it may download).
-            own_master = self._svc.project(self._pid).knx_master_xml is not None
-            archives = self._svc.product_archives(
-                self._pid, None if own_master else master_xml_bytes()
-            )
-            if not archives:
-                self._log.warning(
-                    "product data of the project not imported: no master data",
-                    programs=len(carried),
-                )
-                return
-            self._log.info(
-                "importing the project's product data into the catalog",
-                programs=len(carried),
-            )
-            report = self.product_import_progress
-            if report is not None:
-                report(0, 0)
-            added = [
-                product
-                for archive in archives
-                for product in self._catalog.import_project_archive(
-                    archive, progress=report, parsed_share=self.product_import_share
-                )
-            ]
-            self._log.info(
-                "catalog updated from the project's product data",
-                programs=len(carried),
-                added=len(added),
-            )
-        except Exception as e:
-            self._log.warning(
-                "could not import the project's product data",
-                error=f"{type(e).__name__}: {e}",
-            )
-
-    def _sync_product_data(self) -> None:
-        """Add to the project's product data what its devices use and it does not carry yet (a
-        device added from the catalog, or given another application program), from the product files
-        the catalog has them from, so the project carries the product data of every device. Called
-        after each structural change: finding what is missing is cheap, the rest runs in the
-        background (it reads and packs megabytes) and the main thread stores the result
-        (take_product_data). A change while it runs makes it look again afterwards."""
-        with self._product_lock:
-            if self._product_running:
-                self._product_again = True
-                return
-        job = self._product_job()
-        if job is None:
-            return
-        with self._product_lock:
-            self._product_running = True
-            self._product_again = False
-        threading.Thread(
-            target=self._run_product_sync, args=(job,), name="product-data", daemon=True
-        ).start()
-
-    def _product_job(self) -> _ProductJob | None:
-        """What the background sync needs (under the shared lock), or ``None`` when the project's
-        product data lacks nothing a product file of the catalog has. Best effort."""
-        if self._pid is None:
-            return None
-        try:
-            if self._imported_programs is None:
-                self._imported_programs = frozenset(
-                    self._svc.imported_product_programs(self._pid)
-                )
-            if self._unavailable_generation != self._catalog.generation:
-                self._unavailable_products.clear()
-                self._unavailable_generation = self._catalog.generation
-            missing = {
-                program: users
-                for program, users in missing_programs(
-                    self._svc.device_products(self._pid),
-                    self._imported_programs,
-                    self._svc.stored_products(self._pid),
-                ).items()
-                if program not in self._unavailable_products
-            }
-            if not missing:
-                return None
-            from editor_gui.plugins.project.knxproj_manufacturer import program_sources
-
-            needed, skipped = program_sources(missing, self._catalog)
-            # What no product file has stays missing until the catalog changes.
-            self._unavailable_products |= skipped
-            if not needed:
-                return None
-            return _ProductJob(
-                generation=self._load_generation,
-                missing={p: u for p, u in missing.items() if p not in skipped},
-                needed=needed,
-            )
-        except Exception as e:
-            self._log.warning(
-                "could not add product data to the project",
-                error=f"{type(e).__name__}: {e}",
-            )
-            return None
-
-    def _product_rows(self, job: _ProductJob) -> dict[str, Row]:
-        """The product data of each program ``job`` lacks (no lock needed)."""
-        from editor_gui.plugins.project.knxproj_manufacturer import (
-            read_manufacturer_bundle,
-        )
-
-        try:
-            return product_rows(
-                read_manufacturer_bundle(job.needed).extra_files, job.missing
-            )
-        except Exception as e:
-            self._log.warning(
-                "could not add product data to the project",
-                error=f"{type(e).__name__}: {e}",
-            )
-            return {}
-
-    def _run_product_sync(self, job: _ProductJob) -> None:
-        rows = self._product_rows(job)
-        with self._product_lock:
-            self._product_results.append((job, rows))
-            self._product_running = False
-
-    @io_guarded(lambda: None)
-    def take_product_data(self) -> None:
-        """Store what the background sync grew (main thread, every frame), and look again when the
-        project changed while it ran."""
-        with self._product_lock:
-            if not self._product_results and not (
-                self._product_again and not self._product_running
-            ):
-                return
-            results, self._product_results = self._product_results, []
-        for job, rows in results:
-            self._store_product_data(job, rows)
-        with self._product_lock:
-            again = self._product_again and not self._product_running
-            if again:
-                self._product_again = False
-        if again:
-            self._sync_product_data()
-
-    def _store_product_data(self, job: _ProductJob, rows: dict[str, Row]) -> None:
-        """Store what the sync of ``job`` read (under the shared lock), unless another project is
-        open by now."""
-        if self._pid is None or job.generation != self._load_generation:
-            return
-        if rows:
-            try:
-                self._svc.store_product_rows(self._pid, rows)
-            except ProjectWriteError as e:
-                # The project can still be closed, or saved somewhere else.
-                self._log.warning(
-                    "could not add product data to the project", error=str(e)
-                )
-                return
-        unavailable = set(job.missing) - set(rows)
-        self._unavailable_products |= unavailable
-        self._log.info(
-            "product data added to the project",
-            programs=len(rows),
-            unavailable=len(unavailable),
-        )
-
-    def _finish_product_data(self) -> None:
-        """Complete a sync still due before the project closes: what a device added just before
-        needs is then in the file, not only in the catalog."""
-        with self._product_lock:
-            results, self._product_results = self._product_results, []
-            due = self._product_running or self._product_again
-            self._product_again = False
-        for job, rows in results:
-            self._store_product_data(job, rows)
-        if not due:
-            return
-        job = self._product_job()
-        if job is not None:
-            self._store_product_data(job, self._product_rows(job))
-
-    def compact(
-        self,
-        progress: "ProgressCallback | None" = None,
-        cancelled: Callable[[], bool] | None = None,
-    ) -> "CompactResult | None":
-        """Remove stored product data no device uses and compact the project file.
-
-        Not undoable. Holds the shared lock for the whole operation; raises
-        :class:`~xknxeditor.proj.CompactCancelled` when ``cancelled`` is set before the write."""
-        if self._pid is None:
-            return None
-        with self._io_lock:
-            result = self._svc.compact(self._pid, progress, cancelled)
-            self._revision_cache.clear()
-            self._imported_programs = None
-            self._bump(structural=False)
-        self._log.info(
-            "project compacted",
-            removed_applications=len(result.report.application_programs),
-            removed_manufacturers=len(result.report.manufacturers),
-            size_before=result.file_size_before,
-            size_after=result.file_size_after,
-        )
-        return result
-
-    # --- application update ("Update Application Program") -------------
-
-    def _device_program(self, node_id: int) -> str | None:
-        if self._pid is None:
-            return None
-        return self._svc.device(self._pid, node_id).hardware2program_ref_id
-
-    @io_guarded(list)
-    def application_change_targets(self, device: Device) -> "list[ProgramSummary]":
-        """The other application programs of the device's hardware in the local catalog, for
-        "Change Application Program": every program that loads an application and is not
-        unregistered, older or newer. Cached (see _device_read): the device settings ask every
-        frame."""
-        return self._device_read(
-            "application_change_targets",
-            device.node_id,
-            lambda: self._application_change_targets(device.node_id),
-        )
-
-    def _application_change_targets(self, node_id: int) -> "list[ProgramSummary]":
-        current = self._device_program(node_id)
-        if current is None or "_HP-" not in current:
-            return []
-        hardware_id = current.split("_HP-", 1)[0]
-        return [
-            program
-            for program in self._catalog.hardware_programs(hardware_id)
-            if program.id != current
-            and program.application_id is not None
-            and program.application_version is not None
-            and program.registration_status != "Unregistered"
-        ]
-
-    @io_guarded(lambda: None)
-    def local_update_target(self, device: Device) -> "ProgramSummary | None":
-        """The local program "Update Application Program Version" switches to: the highest
-        version of the same application whose ``ReplacesVersions`` names the current version.
-        Cached (see _device_read): the device settings ask every frame."""
-        if device.app is None:
-            return None
-        return self._device_read(
-            "local_update_target",
-            device.node_id,
-            lambda: self._local_update_target(device),
-        )
-
-    def _local_update_target(self, device: Device) -> "ProgramSummary | None":
-        assert device.app is not None
-        current = device.app.program
-        candidates = [
-            program
-            for program in self.application_change_targets(device)
-            if program.application_number == current.application_number
-            and current.application_version
-            in self._catalog.replaces_versions(program.id)
-        ]
-        return max(
-            candidates,
-            key=lambda program: program.application_version or 0,
-            default=None,
-        )
-
-    def _device_read[T](self, name: str, node_id: int, read: Callable[[], T]) -> T:
-        """``read()`` for a device, cached until the project or the catalog changes: for reads
-        from both that the device settings make every frame. Changing a device's application is
-        an edit, importing or removing a product a catalog change."""
-        stamp = (self.revision, self._catalog.generation)
-        key = (name, node_id)
-        hit = self._device_reads.get(key)
-        if hit is not None and hit[0] == stamp:
-            return cast("T", hit[1])
-        value = read()
-        self._device_reads[key] = (stamp, value)
-        return value
-
-    @io_guarded(lambda: None)
-    def newer_application_version(self, device: Device) -> int | None:
-        """The application version "Update" switches the device to, or ``None``."""
-        target = self.local_update_target(device)
-        return target.application_version if target is not None else None
-
-    def update_application(self, device: Device) -> UpdateApplicationResult | None:
-        """See :meth:`_update_application`; holds the IO lock so it can run on a worker."""
-        with self._io_lock:
-            if self._edit_blocked(device.node_id):
-                return None
-            return self._update_application(device)
-
-    def _update_application(self, device: Device) -> UpdateApplicationResult | None:
-        """Update ``device`` to the local application version that replaces its own ("Update
-        Application Program Version"). Every parameter of the old device is matched by
-        ParameterRef number and set on the new one in the old application's order, its value or,
-        without one, its old default, as an edit sets it (see ``carry_values``): a value the new
-        version refuses is left out and logged, one whose calculations fail is kept and logged.
-        Group objects of the same size carry over by ComObjectRef number with their flags,
-        priority, datapoint type and links. Returns the outcome, or ``None`` when there is no
-        such version or it cannot be resolved."""
-        from editor_gui.plugins.project.application_update import (
-            carry_com_objects,
-            carry_parameters,
-            carry_values,
-            in_application_order,
-            module_instances,
-            unstored_defaults,
-            with_argument_values,
-        )
-        from xknxeditor.prod.parser_v2.application_indexer import ApplicationIndexer
-
-        if self._pid is None or device.app is None:
-            return None
-        target = self.local_update_target(device)
-        if (
-            target is None
-            or target.application_id is None
-            or target.application_version is None
-        ):
-            return None
-        new_app = self._catalog.get_application(target.application_id)
-        row = next(
-            (r for r in self._svc.devices(self._pid) if r.id == device.node_id), None
-        )
-        if new_app is None or row is None:
-            return None
-        indexer = ApplicationIndexer(new_app.program)
-        old_ui = device.dynamic_ui
-        old_indexer = (
-            old_ui.indexer
-            if old_ui is not None
-            else ApplicationIndexer(device.app.program)
-        )
-        stored_rows = in_application_order(
-            [(p.ref_id, p.value) for p in row.parameters], old_indexer
-        )
-        parameters = carry_parameters(stored_rows, device.app.id, new_app.id, indexer)
-        values = parameters.values
-        stored = {ref for ref, _ in values}
-        # Every parameter of the old device in the old application's order: its values and
-        # the defaults of the parameters it holds none for, each as the parameter has it (a
-        # module parameter that takes the value of an argument has the argument's).
-        old_refs = (
-            old_ui.parameter_ref_ids()
-            if old_ui is not None
-            else [
-                ref
-                for ref in old_indexer.parameter_refs
-                if old_indexer.ref_owner.get(ref) is None
-            ]
-        )
-        defaults = unstored_defaults(
-            old_refs, (ref for ref, _ in stored_rows), device.app.id, old_indexer
-        )
-        old_values = in_application_order([*stored_rows, *defaults], old_indexer)
-        if old_ui is not None:
-            old_values = with_argument_values(old_values, old_ui)
-        everything = carry_parameters(
-            old_values, device.app.id, new_app.id, indexer
-        ).values
-        not_taken = 0
-        probe = self._initial_device(device.name, new_app, [])
-        ui = probe.dynamic_ui
-        if ui is not None:
-
-            def refused(ref: str, value: str, message: str) -> None:
-                self._log.warning(
-                    "application update: value not taken over",
-                    device=device.node_id,
-                    parameter=ref,
-                    value=value,
-                    reason=message,
-                )
-
-            def failed(ref: str, value: str, message: str) -> None:
-                self._log.warning(
-                    "application update: calculation of a value taken over failed",
-                    device=device.node_id,
-                    parameter=ref,
-                    value=value,
-                    reason=message,
-                )
-
-            carried = carry_values(
-                ui,
-                everything,
-                stored,
-                module_instances(old_refs, device.app.id, new_app.id),
-                refused,
-                failed,
-            )
-            values = carried.values
-            not_taken = len(stored & carried.not_taken)
-        # The change removes the binary data: what follows the parameters is made anew.
-        binary_data = self._updated_binary_data(device, probe)
-        probe.release_dynamic_ui()
-        instances, new_objects = self._initial_rows(device.name, new_app, values)
-        objects = carry_com_objects(
-            row.com_objects,
-            {co.id: co.object_size for co in device.com_objects},
-            device.app.id,
-            [(co.id, co.object_size) for co in new_objects],
-            new_app.id,
-        )
-        step = functools.partial(
-            self._svc.change_device_application,
-            self._pid,
-            device.node_id,
-            hardware2program_ref_id=target.id,
-            new_app_id=new_app.id,
-            com_objects=[(co.id, None) for co in new_objects],
-            module_instances=instances or None,
-            parameters=values,
-            com_object_data=objects.data,
-            additional_addresses=new_app.facts.additional_addresses_count or 0,
-            binary_data=binary_data,
-        )
-        if self._step_blocked(step):
-            return None
-        step()
-        self._app_cache[target.id] = new_app
-        self._bump()
-        # Of the new application: calculated anew, as on the project's next open, so the device
-        # stays as the update leaves it.
-        self._calculate_anew({device.node_id}, now=True)
-        # The values the device held that the new one took, and those it did not.
-        kept = len(stored) - not_taken + objects.kept
-        dropped = parameters.dropped + not_taken + objects.dropped
-        self._log.info(
-            "application updated",
-            device=device.node_id,
-            to_version=target.application_version,
-            kept=kept,
-            dropped=dropped,
-        )
-        return UpdateApplicationResult(
-            new_version=target.application_version, kept=kept, dropped=dropped
-        )
-
-    def _updated_binary_data(
-        self, device: Device, updated: Device
-    ) -> dict[str, bytes] | None:
-        """The binary data that follows the parameters of ``updated``, ``device`` after an
-        application update: a SmartTouch panel's navigation data, with what only the old one
-        holds."""
-        from xknxeditor.vendor.smarttouch.blob import BLOB_NAME
-
-        if not self.is_smarttouch(updated):
-            return None
-        navigation = self._smarttouch_blob(
-            updated, self.device_binary_data(device, BLOB_NAME)
-        )
-        return None if navigation is None else {BLOB_NAME: navigation}
-
-    def change_application(self, device: Device, program: "ProgramSummary") -> bool:
-        """See :meth:`_change_application`; holds the IO lock so it can run on a worker."""
-        with self._io_lock:
-            if self._edit_blocked(device.node_id):
-                return False
-            return self._change_application(device, program)
-
-    def _change_application(self, device: Device, program: "ProgramSummary") -> bool:
-        """Switch ``device`` to another application program of its hardware, starting from that
-        application's defaults ("Change Application Program"). Returns whether it changed."""
-        if self._pid is None or device.app is None or program.application_id is None:
-            return False
-        new_app = self._catalog.get_application(program.application_id)
-        if new_app is None:
-            self._log.warning(
-                "change application: application not resolvable",
-                device=device.node_id,
-                application=program.application_id,
-            )
-            return False
-        module_instances, com_objects = self._initial_rows(device.name, new_app, [])
-        step = functools.partial(
-            self._svc.change_device_application,
-            self._pid,
-            device.node_id,
-            hardware2program_ref_id=program.id,
-            new_app_id=new_app.id,
-            com_objects=[(co.id, None) for co in com_objects],
-            module_instances=module_instances or None,
-            additional_addresses=new_app.facts.additional_addresses_count or 0,
-        )
-        if self._step_blocked(step):
-            return False
-        step()
-        self._app_cache[program.id] = new_app
-        self._bump()
-        # Of the new application: calculated anew, as on the project's next open.
-        self._calculate_anew({device.node_id}, now=True)
-        self._log.info(
-            "application changed",
-            device=device.node_id,
-            old=device.app.id,
-            new=new_app.id,
-        )
-        return True
 
     def find_or_create_segment_for_address(
         self, individual_address: str, hardware2program_ref_id: str | None = None
@@ -10342,9 +3840,11 @@ class ProjectService:
         product: DeviceProduct | None = None,
         secure_commissioning: bool | None = None,
         with_additional_addresses: bool = True,
+        require_additional_addresses: bool = False,
         space_id: int | None = None,
         no_address: bool = False,
         unassigned: bool = False,
+        check_medium: bool = True,
     ) -> int | None:
         """Add a device. A device that supports KNX Data Secure is commissioned securely by
         default when the project has a password (``secure_commissioning`` ``None``); ``True``
@@ -10352,12 +3852,13 @@ class ProjectService:
         ``False`` adds it commissioned in the clear. The device gets the additional individual
         addresses its application has (its tunnelling addresses), the highest free ones of the
         line, unless ``with_additional_addresses`` is off; when the line has too few free, it is
-        added without them. A device added to the space ``space_id`` goes on the space's Current
-        Line when no ``segment_id`` is given, in the same undo step. Without ``address`` it gets
-        the next free one of the line, none with ``no_address``; ``unassigned`` adds it on no
-        line. Raises ``MediumError`` when the device's hardware does not support the medium of
-        the segment. ``app`` is ``None`` for a product without an application program (e.g. a
-        power supply): the device has its name and address only."""
+        added without them, or with ``require_additional_addresses`` not at all
+        (``AdditionalAddressError``). A device added to the space ``space_id`` goes on the
+        space's Current Line when no ``segment_id`` is given, in the same undo step. Without
+        ``address`` it gets the next free one of the line, none with ``no_address``;
+        ``unassigned`` adds it on no line. Raises ``MediumError`` when the device's hardware
+        does not support the medium of the segment (not with ``check_medium`` off). ``app`` is ``None`` for a product without an
+        application program (e.g. a power supply): the device has its name and address only."""
         if self._pid is None:
             return None
         if app is None or not app.facts.is_secure_enabled:
@@ -10372,11 +3873,14 @@ class ProjectService:
                 segment_id = self._svc.current_line_segment(self._pid, space_id)
             if segment_id is None:
                 segment_id = self._default_device_segment_id()
-            self.check_device_medium(
-                hardware2program_ref_id,
-                segment_id,
-                name or product.product_name or (app.name if app is not None else ""),
-            )
+            if check_medium:
+                self.check_device_medium(
+                    hardware2program_ref_id,
+                    segment_id,
+                    name
+                    or product.product_name
+                    or (app.name if app is not None else ""),
+                )
         if address is None and not no_address and segment_id is not None:
             # Assign the next free individual address on the target line (standard behaviour), instead of
             # leaving the device address-less. Editable afterwards in Configure. If the line is full,
@@ -10427,6 +3931,8 @@ class ProjectService:
             try:
                 return add(additional)
             except AdditionalAddressError as exc:
+                if require_additional_addresses:
+                    raise
                 self._log.warning(
                     "device added without its additional addresses",
                     count=additional,
@@ -10449,6 +3955,15 @@ class ProjectService:
         """A user edit of one parameter; raises ``ValueError`` when it is rejected."""
         if self._pid is None or self._edit_blocked(device.node_id):
             return
+        self._submit_input(device, param_id, value)
+        self._retry_rejected_inputs(device.node_id)
+
+    def _submit_input(self, device: Device, param_id: str, value: str) -> None:
+        """Make a user edit of one parameter, or keep its input for the red field when it is
+        rejected (raises ``ValueError``)."""
+        # Two fields can change in one frame (typing in one, then clicking the arrow of another):
+        # the first edit has built the device again, with the group objects it now has.
+        device = self.find_device_by_node_id(device.node_id) or device
         self._log.debug(
             "param clicked",
             device=device.node_id,
@@ -10463,21 +3978,26 @@ class ProjectService:
 
             if isinstance(exc, NativeConfirmationRequired):
                 raise
-            device.param_errors[param_id] = _rejection_text(exc)
-            device.param_inputs[param_id] = value
+            # One of several devices may not show the parameter: it has no field for the input.
+            if self._shows_parameter(device, param_id):
+                device.param_errors[param_id] = _rejection_text(exc)
+                device.param_inputs[param_id] = value
             raise
         device.param_errors.pop(param_id, None)
         device.param_inputs.pop(param_id, None)
-        self._retry_rejected_inputs(device)
         self._log_param_tree(device, param_id)
 
     def set_param_in_channels(
         self, device: Device, param_id: str, value: str
     ) -> list[str]:
         """Set a GUI field across its channels and retain per-field rejection feedback."""
-        _, applied, rejected = self.edit_param_in_channels(
-            device, param_id, value, self.set_param, self.set_param
-        )
+        if self._pid is None or self._edit_blocked(device.node_id):
+            return []
+        with self.one_undo_step(atomic=True):
+            _, applied, rejected = self.edit_param_in_channels(
+                device, param_id, value, self._submit_input, self._submit_input
+            )
+            self._retry_rejected_inputs(device.node_id)
         for target, error in rejected:
             self._log.warning(
                 "parameter change in another channel rejected",
@@ -10520,16 +4040,53 @@ class ProjectService:
                     applied.append(target)
         return result, applied, rejected
 
-    def _retry_rejected_inputs(self, device: Device) -> None:
+    @staticmethod
+    def _shows_parameter(device: Device, ref_id: str) -> bool:
+        dyn = device.dynamic_ui
+        return dyn is not None and ref_id in dyn.active_parameter_ref_ids()
+
+    def _retry_rejected_inputs(self, node_id: int) -> None:
         """Submit the inputs still shown in rejected fields again, as after every edit."""
-        for ref_id, value in list(device.param_inputs.items()):
+        from editor_gui.native_pages import (
+            NativeConfirmationRequired,
+            unconfirmed_native_changes,
+        )
+
+        device = self.find_device_by_node_id(node_id)
+        for ref_id, value in list(device.param_inputs.items()) if device else ():
+            # Each accepted edit builds the device again, with the group objects it now has.
+            device = self.find_device_by_node_id(node_id)
+            if device is None or ref_id not in device.param_inputs:
+                continue  # an input accepted before it set this parameter
             try:
-                self.edit_params(device, [(ref_id, value)], mode="edit")
+                if self._shows_parameter(device, ref_id):
+                    with unconfirmed_native_changes():
+                        self.edit_params(device, [(ref_id, value)], mode="edit")
+            except NativeConfirmationRequired:
+                pass  # the field cannot ask: its value has to be entered again
             except ValueError as exc:
                 device.param_errors[ref_id] = _rejection_text(exc)
                 continue
+            # Accepted, or of a parameter that is no longer shown.
             device.param_errors.pop(ref_id, None)
             device.param_inputs.pop(ref_id, None)
+
+    def _forget_rejected_inputs(self, node_ids: Collection[int]) -> None:
+        """Forget the rejected inputs of devices whose parameters an undo, a redo or a jump in
+        the history sets: they were entered for other values."""
+        for device in self._devices_cache or []:
+            if device.node_id in node_ids:
+                device.param_errors.clear()
+                device.param_inputs.clear()
+
+    @staticmethod
+    def _forget_replaced_inputs(device: Device, changes: "ChangeSet") -> None:
+        """After stored ``changes``, forget the rejected inputs of the changed parameters, which
+        would replace the new values when submitted again, and the messages of buttons."""
+        for ref_id in changes:
+            device.param_inputs.pop(ref_id, None)
+        for ref_id in device.param_errors.keys() - device.param_inputs.keys():
+            del device.param_errors[ref_id]
 
     def param_error(self, node_id: int, param_id: str) -> str | None:
         """The message of the last rejected edit of a parameter, until it is edited again."""
@@ -10644,6 +4201,8 @@ class ProjectService:
             if device
             else None,
         )
+        if device is not None:
+            self._forget_replaced_inputs(device, changes)
         self._bump(structural=False)
 
     def finish_script_changes(
@@ -10730,6 +4289,7 @@ class ProjectService:
         if target is not None:
             device.last_lost_links = self._removed_links(device, target)
         step()
+        self._forget_replaced_inputs(device, changes)
         # Rebuild the device so that subsequent reads of ``parameter_instance_refs`` and
         # ``module_instances`` reflect the just-committed state. Without this, panels that
         # drop their caches but re-read the Device's ORM collections (e.g. the Plugin
@@ -10974,13 +4534,20 @@ class ProjectService:
         *,
         include_params: bool = True,
         include_links: bool = False,
+        segment_id: int | None = None,
+        address: int | None = None,
+        require_additional_addresses: bool = False,
+        unassigned: bool = False,
     ) -> list[int]:
         """Create ``count`` copies of a device.
 
         Copies keep the source product/application; parameter values are carried over when
-        ``include_params`` (default), and group-address links when ``include_links``. The individual
-        address is left unset (the copies land in the first segment) so the user assigns fresh
-        addresses. Returns the new device node ids."""
+        ``include_params`` (default), and group-address links when ``include_links``. They go to
+        the segment ``segment_id`` (see :meth:`_segment_or_main`), else where
+        :meth:`_segment_for_copy` says, with the device number ``address``, else the next free
+        one; with ``unassigned`` on no line. ``require_additional_addresses``: see :meth:`add_device`. Raises ``MediumError``
+        when the device may not go there, ``IndividualAddressInUseError`` for a taken
+        ``address``. Returns the new device node ids."""
         if self._pid is None:
             return []
         row = next((r for r in self._svc.devices(self._pid) if r.id == node_id), None)
@@ -10998,6 +4565,14 @@ class ProjectService:
         source = self.find_device_by_node_id(node_id) if include_links else None
         source_links = self._capture_links(source) if source is not None else []
         secure = self._svc.secure_commissioning(self._pid, node_id)
+        label = row.name or row.product_name or app.name or ""
+        program = row.hardware2program_ref_id
+        if unassigned:
+            target = None
+        elif segment_id is None:
+            target = self._segment_for_copy(node_id, program, label)
+        else:
+            target = self._segment_or_main(segment_id, program, label)
         created: list[int] = []
         for i in range(max(1, count)):
             suffix = " (copy)" if count == 1 else f" (copy {i + 1})"
@@ -11006,6 +4581,11 @@ class ProjectService:
                 row.hardware2program_ref_id,
                 f"{row.name}{suffix}" if row.name else "",
                 app,
+                segment_id=target,
+                address=address,
+                unassigned=target is None,
+                require_additional_addresses=require_additional_addresses,
+                check_medium=segment_id is None,
                 parameters=params,
                 addin_data=tuple(
                     (r.app_id, r.suffix, r.data, r.metadata_xml) for r in row.addin_data
@@ -11029,6 +4609,46 @@ class ProjectService:
         self._log.info("device cloned", source=node_id, copies=len(created))
         return created
 
+    def _segment_for_copy(
+        self, node_id: int, hardware2program_ref_id: str | None, label: str
+    ) -> int | None:
+        """Where a copy of a device goes: where any new device does, or when it may not go there
+        (an RF device next to a TP line) beside the device itself; None for on no line. Raises
+        ``MediumError`` (naming the device ``label``) when it may not go there either."""
+        segment_id = self._default_device_segment_id()
+        try:
+            self.check_device_medium(hardware2program_ref_id, segment_id, label)
+        except MediumError:
+            own = self.device_segments().get(node_id)
+            if own is not None:
+                self.check_device_medium(hardware2program_ref_id, own, label)
+            return own
+        return segment_id
+
+    def _segment_or_main(
+        self, segment_id: int, hardware2program_ref_id: str | None, label: str
+    ) -> int:
+        """The segment ``segment_id``, or the main segment of its line when the device
+        ``label`` does not suit a sub-segment's medium. As for an edited address, the coupler
+        rules do not count. Raises ``MediumError`` when it suits neither."""
+        try:
+            self.check_device_medium(
+                hardware2program_ref_id, segment_id, label, check_couplers=False
+            )
+        except MediumError:
+            segment = self.find_segment(segment_id)
+            line = self.find_line(segment.line_id) if segment is not None else None
+            if line is None or line.main_segment_id is None:
+                raise
+            self.check_device_medium(
+                hardware2program_ref_id,
+                line.main_segment_id,
+                label,
+                check_couplers=False,
+            )
+            return line.main_segment_id
+        return segment_id
+
     def copy_device_config(self, node_id: int) -> DeviceConfigClipboard | None:
         """Snapshot a device's parameter values and group-address links for pasting onto another
         device of the same application."""
@@ -11047,6 +4667,7 @@ class ProjectService:
             source_label=device.name or getattr(device.app, "name", "") or "",
             params=params,
             links=self._capture_links(device),
+            session=self.download_generation,
             addin_data=tuple(
                 (r.app_id, r.suffix, r.data, r.metadata_xml) for r in row.addin_data
             )
@@ -11063,12 +4684,15 @@ class ProjectService:
         include_links: bool = True,
     ) -> tuple[bool, int, int]:
         """Apply a copied configuration onto a device running the same application. Returns
-        (ok, params_changed, links_mapped); ``ok`` is False when the target's application differs."""
+        (ok, params_changed, links_mapped); ``ok`` is False when the target's application differs.
+        The links of a configuration copied in another project are left out: their ids are other
+        group addresses here."""
         if self._pid is None or self._edit_blocked(node_id):
             return (False, 0, 0)
         device = self.find_device_by_node_id(node_id)
         if device is None or getattr(device.app, "id", None) != clip.app_id:
             return (False, 0, 0)
+        include_links = include_links and clip.session == self.download_generation
         with self.one_undo_step():
             params_changed = (
                 self._apply_params(node_id, clip.params) if include_params else 0
@@ -11157,7 +4781,7 @@ class ProjectService:
             if replace_matching:
                 mapped += self.replace_com_object_links(nco.db_id, gas)
                 continue
-            for ga_id, is_sending in gas:
+            for ga_id, is_sending in sending_first(gas):
                 self.link_com_object_to_ga(nco.db_id, ga_id, is_sending=is_sending)
             mapped += 1
         return mapped
@@ -11178,7 +4802,7 @@ class ProjectService:
                     self.unlink_com_object_from_ga(assignment.id)
                 if self.get_links_for_com_object(com_object_id):
                     raise Refused
-                for ga_id, is_sending in links:
+                for ga_id, is_sending in sending_first(links):
                     if (
                         self.link_com_object_to_ga(
                             com_object_id, ga_id, is_sending=is_sending
@@ -11205,7 +4829,10 @@ class ProjectService:
         return sum(1 for ref, _ in edits if ref in changes)
 
     def set_device_individual_address(
-        self, node_id: int, old_address: str, new_address: str
+        self,
+        node_id: int,
+        old_address: str,
+        new_address: str,
     ) -> bool:
         """Persist a new individual address. Returns ``True`` on success, ``False`` when rejected
         (e.g. the address is already used) so the caller can avoid mutating its live device object
@@ -11558,744 +5185,6 @@ class ProjectService:
                     return c
         return None
 
-    def create_area(
-        self, area_number: int, name: str = "", medium_type: str | None = None
-    ) -> int | None:
-        """A new area; with ``medium_type`` also its main line of that medium (one undo
-        step). Raises ``ValueError`` for a number in use, ``MediumError`` for a medium the
-        rules refuse."""
-        if self._pid is None:
-            return None
-        area_id = self._svc.create_area(
-            self._pid, _INSTALLATION, area_number, name, medium_type=medium_type
-        )
-        self._bump()
-        return area_id
-
-    def new_line_media(self, area_number: int, line_number: int) -> list[str]:
-        """The media a new line ``line_number`` of the area ``area_number`` can have (line 0
-        of an area not there yet: a new area's main line)."""
-        if self._pid is None:
-            return []
-        return self._svc.new_line_media(
-            self._pid, _INSTALLATION, area_number, line_number
-        )
-
-    def remove_area(self, area_id: int, area_number: int = 0, name: str = "") -> None:
-        if self._topology_blocked("area", area_id, changes_addresses=True):
-            return
-        if self._pid is None:
-            return
-        step = functools.partial(self._svc.remove_area, self._pid, area_id)
-        if self._step_blocked(step):
-            return
-        step()
-        self._bump()
-
-    def rename_area(self, area_id: int, old_name: str, new_name: str) -> None:
-        if self._pid is None or old_name == new_name:
-            return
-        self._svc.rename_area(self._pid, area_id, new_name)
-        self._bump()
-
-    def create_line(
-        self,
-        area_id: int,
-        line_number: int,
-        name: str = "",
-        medium_type: str | None = None,
-    ) -> int | None:
-        """A new line of ``medium_type`` (by default the one a new line there gets); one undo
-        step. Raises ``ValueError`` for a number in use, ``MediumError`` for a medium the rules
-        refuse."""
-        if self._pid is None:
-            return None
-        line_id = self._svc.create_line(
-            self._pid, area_id, line_number, name, medium_type=medium_type
-        )
-        self._bump()
-        return line_id
-
-    def remove_line(
-        self, line_id: int, area_id: int = 0, line_number: int = 0, name: str = ""
-    ) -> None:
-        if self._topology_blocked("line", line_id, changes_addresses=True):
-            return
-        if self._pid is None:
-            return
-        step = functools.partial(self._svc.remove_line, self._pid, line_id)
-        if self._step_blocked(step):
-            return
-        step()
-        self._bump()
-
-    def rename_line(self, line_id: int, old_name: str, new_name: str) -> None:
-        if self._pid is None or old_name == new_name:
-            return
-        self._svc.rename_line(self._pid, line_id, new_name)
-        self._bump()
-
-    @io_guarded(dict)
-    @revision_cached
-    def device_segments(self) -> dict[int, int]:
-        """Every device's segment: ``node id -> segment id``."""
-        if self._pid is None:
-            return {}
-        return self._svc.device_segments(self._pid)
-
-    def device_rf_domain_address(self, device: Device) -> bytes | None:
-        """The domain address of the KNX RF line or segment ``device`` is on, as its 6 octets;
-        ``None`` on any other medium or without a domain address. A sub-segment without one of its
-        own has its RF line's."""
-        segment_id = self.device_segments().get(device.node_id)
-        if segment_id is None:
-            return None
-        self._ensure_topology_cache()
-        for lines in (self._lines_cache or {}).values():
-            for line in lines:
-                if line.main_segment_id == segment_id:
-                    medium, domain = line.medium_type, line.domain_address
-                else:
-                    segment = next(
-                        (s for s in line.segments if s.id == segment_id), None
-                    )
-                    if segment is None:
-                        continue
-                    medium, domain = segment.medium_type, segment.domain_address
-                    if domain is None and line.medium_type == MEDIUM_RF:
-                        domain = line.domain_address
-                if medium != MEDIUM_RF or domain is None:
-                    return None
-                return domain.to_bytes(6, "big")
-        return None
-
-    def route_couplers(self) -> list[RouteCoupler]:
-        """The couplers frames to a device can pass, as the project has them: every device at
-        a line's coupler address ``a.l.0`` (between the area's main line and the line) and at
-        an area's ``a.0.0`` (between the backbone and the main line), with the medium of its
-        primary side, of its secondary side, whether a download makes it block point-to-point
-        and broadcast messages (see :meth:`download_routing_blocking`), and what its product
-        supports (see :class:`RouteCoupler`)."""
-        if self._pid is None:
-            return []
-        self._ensure_topology_cache()
-        areas = {area.id: area.area_number for area in self._areas_cache or []}
-        media: dict[tuple[int, int], str] = {}
-        for area_id, lines in (self._lines_cache or {}).items():
-            for line in lines:
-                media[(areas.get(area_id, 0), line.line_number)] = line.medium_type
-        nodes: dict[str, int] = {}
-        for node_id, segment_id in self.device_segments().items():
-            address = self._device_address(node_id, segment_id)
-            if address is not None:
-                nodes.setdefault(address, node_id)
-        couplers: list[RouteCoupler] = []
-        for (area, line), medium in sorted(media.items()):
-            if line:
-                address = f"{area}.{line}.0"
-                primary = media.get((area, 0), MEDIUM_TP)
-            elif area:
-                address = f"{area}.0.0"
-                primary = media.get((0, 0), MEDIUM_TP)
-            else:
-                continue
-            node_id = nodes.get(address)
-            if node_id is None:
-                continue
-            device = self.find_device_by_node_id(node_id)
-            blocking = device is not None and bool(
-                self.download_routing_blocking(device)
-            )
-            options = _program_options(device)
-            tx, _rx = self._rf_capabilities(node_id)
-            couplers.append(
-                RouteCoupler(
-                    address,
-                    primary,
-                    medium,
-                    blocking,
-                    ip_system_broadcast=bool(
-                        options is not None and options.supports_ip_system_broadcast
-                    ),
-                    secure_system_broadcast=bool(
-                        device is not None
-                        and device.app is not None
-                        and device.app.facts.is_secure_enabled
-                    ),
-                    rf_multi=tx not in (None, "Ready"),
-                )
-            )
-        return couplers
-
-    def _rf_capabilities(self, node_id: int) -> tuple[str | None, str | None]:
-        """The RFTxCapabilities and RFRxCapabilities of the device's hardware program."""
-        assert self._pid is not None
-        try:
-            ref = self._svc.device(self._pid, node_id).hardware2program_ref_id
-        except KeyError:
-            return None, None
-        if not ref:
-            return None, None
-        return self._catalog.rf_capabilities(ref)
-
-    def rf_device_modes(self) -> dict[str, str]:
-        """The project's KNX RF Multi devices (whose hardware program's RF capabilities are
-        not Ready), by individual address, with the RF mode a media coupler uses towards them:
-        ``MultiFast`` for one that receives fast or slow, else ``Ready``."""
-        if self._pid is None:
-            return {}
-        modes: dict[str, str] = {}
-        for node_id, segment_id in self.device_segments().items():
-            tx, rx = self._rf_capabilities(node_id)
-            if tx in (None, "Ready") and rx in (None, "Ready"):
-                continue
-            address = self._device_address(node_id, segment_id)
-            if address is None:
-                continue
-            modes[address] = "MultiFast" if rx in ("ReadyFast", "Slow") else "Ready"
-        return modes
-
-    def device_ip_domain_address(self, device: Device) -> tuple[bytes | None, bool]:
-        """The domain address a KNX IP device gets by serial number with its individual
-        address, and whether it takes the commissioning as system broadcasts. The domain
-        address is the installation's routing multicast address, with the backbone key when
-        the device supports KNX IP Secure and the installation routes secured; ``None`` for a
-        device that is no IP device or whose IP configuration is not set by the tool."""
-        import ipaddress
-
-        from xknxeditor.download.ip_config import DEFAULT_ROUTING_MULTICAST_ADDRESS
-        from xknxeditor.download.rf_commissioning import ip_domain_address
-
-        if self._pid is None or device.app is None:
-            return None, False
-        try:
-            ref = self._svc.device(self._pid, device.node_id).hardware2program_ref_id
-        except KeyError:
-            return None, False
-        facts = device.app.facts
-        mask = str(facts.mask_version or "")
-        if not ref or not (
-            self._catalog.hardware_is_ip_enabled(ref)
-            or mask.startswith("MV-5")
-            or mask == "MV-091A"
-        ):
-            return None, False
-        if self._catalog.ip_config(ref) == "Custom":
-            return None, False
-        options = _program_options(device)
-        secure = facts.is_secure_enabled
-        system_broadcast = secure or bool(
-            options is not None and options.supports_ip_system_broadcast
-        )
-        installation = self._svc.installation_attributes(self._pid)
-        text = installation.get("IPRoutingMulticastAddress") or (
-            DEFAULT_ROUTING_MULTICAST_ADDRESS
-        )
-        try:
-            multicast = ipaddress.IPv4Address(text).packed
-        except ValueError:
-            return None, False
-        backbone = self.secure_backbone() if secure else None
-        key = backbone[0] if backbone is not None else None
-        return ip_domain_address(multicast, key), system_broadcast
-
-    def serial_number_known(self, device: Device) -> bool:
-        """Whether the serial number stored for ``device`` is known to be its own: a KNX IP
-        device with KNX IP Secure that was downloaded securely (it uses its Tool Key). Its address
-        then goes to it by serial number without looking for a device in programming mode first."""
-        if device.app is None or not device.app.facts.is_secure_enabled:
-            return False
-        if self.device_ip_domain_address(device)[0] is None:
-            return False
-        keys = self.device_keys(device)
-        return keys is not None and keys.loaded_tool_key is not None
-
-    def _line_of_segment(self, segment_id: int | None) -> tuple[int, _Line] | None:
-        """The area number and the line of the segment ``segment_id``."""
-        if segment_id is None:
-            return None
-        self._ensure_topology_cache()
-        areas = {area.id: area.area_number for area in self._areas_cache or []}
-        for area_id, lines in (self._lines_cache or {}).items():
-            for line in lines:
-                if segment_id == line.main_segment_id or any(
-                    s.id == segment_id for s in line.segments
-                ):
-                    return areas.get(area_id, 0), line
-        return None
-
-    def _device_address(self, node_id: int, segment_id: int | None) -> str | None:
-        """The individual address of the device ``node_id`` on ``segment_id``."""
-        found = self._line_of_segment(segment_id)
-        if found is None or self._pid is None:
-            return None
-        number = self._svc.device_placement(self._pid, node_id).address
-        if number is None:
-            return None
-        return f"{found[0]}.{found[1].line_number}.{number}"
-
-    def find_line(self, line_id: int) -> _Line | None:
-        """The line ``line_id`` with its medium and its sub-segments."""
-        found = self.find_topology("line", line_id)
-        return found if isinstance(found, _Line) else None
-
-    def find_segment(self, segment_id: int) -> _Segment | None:
-        """The sub-segment ``segment_id`` (a line's main segment is the line itself)."""
-        self._ensure_topology_cache()
-        return next(
-            (
-                segment
-                for lines in (self._lines_cache or {}).values()
-                for line in lines
-                for segment in line.segments
-                if segment.id == segment_id
-            ),
-            None,
-        )
-
-    def add_segment(
-        self, line_id: int, name: str | None = None, medium_type: str | None = None
-    ) -> int | None:
-        """A new sub-segment of the line, of ``medium_type`` (by default the medium a line
-        gives a new one); undoable. Raises ``MediumError`` when the line allows none."""
-        if self._pid is None:
-            return None
-        segment_id = self._svc.add_segment(
-            self._pid,
-            line_id,
-            medium_type=medium_type,
-            name=name or "",
-        )
-        self._bump()
-        return segment_id
-
-    def remove_segment(self, segment_id: int) -> None:
-        """Remove a sub-segment and its devices; undoable."""
-        if self._topology_blocked("segment", segment_id, changes_addresses=True):
-            return
-        if self._pid is None:
-            return
-        step = functools.partial(self._svc.remove_segment, self._pid, segment_id)
-        if self._step_blocked(step):
-            return
-        step()
-        self._bump()
-
-    def rename_segment(self, segment_id: int, name: str) -> None:
-        segment = self.find_segment(segment_id)
-        if self._pid is None or segment is None or segment.name == name:
-            return
-        self._svc.rename_segment(self._pid, segment_id, name)
-        self._bump()
-
-    def set_line_medium(self, line_id: int, medium_type: str) -> None:
-        """Change a line's medium (its main segment's); undoable. Raises ``MediumError`` when
-        the line holds devices or its segments do not allow it."""
-        if self._topology_blocked("line", line_id):
-            return
-        line = self.find_line(line_id)
-        if self._pid is None or line is None or line.medium_type == medium_type:
-            return
-        couplers, ip_routers = self._device_roles()
-        self._svc.set_line_medium(
-            self._pid,
-            line_id,
-            medium_type,
-            couplers=couplers,
-            ip_routers=ip_routers,
-            line_names=self._line_names(),
-        )
-        self._bump()
-
-    def _device_roles(self) -> tuple[set[int], set[int]]:
-        """The devices whose hardware is a coupler, and those that are KNXnet/IP routers (by
-        their application's mask version), as the catalog knows them."""
-        programs = self._svc.device_programs(cast(str, self._pid))
-        roles = self._catalog.program_roles(sorted(set(programs.values())))
-        couplers = {d for d, p in programs.items() if p in roles and roles[p][0]}
-        ip_routers = {
-            d
-            for d, p in programs.items()
-            if p in roles and roles[p][1] in IP_ROUTER_MASKS
-        }
-        return couplers, ip_routers
-
-    def _line_couplers(self) -> set[int]:
-        """The devices whose hardware is a coupler but no segment coupler: a change of their
-        individual address takes their group communication's downloaded state too."""
-        if self._pid is None:
-            return set()
-        couplers, _ip_routers = self._device_roles()
-        programs = self._svc.device_programs(self._pid)
-        return {
-            d
-            for d in couplers
-            if "SegmentCoupler" not in self._catalog.coupler_capabilities(programs[d])
-        }
-
-    @io_guarded(lambda: (dict[int, BusLoad](), dict[int, BusLoad]()))
-    @revision_cached
-    def bus_loads(self) -> "tuple[dict[int, BusLoad], dict[int, BusLoad]]":
-        """The devices and the bus current of every line and every segment (by line id and by
-        segment id), with the hardware the catalog knows."""
-        if self._pid is None:
-            return {}, {}
-        return self._svc.bus_loads(self._pid, self._hardware())
-
-    def _hardware(self) -> "dict[str, Hardware]":
-        """What the catalog tells about the hardware of the project's devices, by program."""
-        programs = self._svc.device_programs(cast(str, self._pid))
-        power = self._catalog.program_power(sorted(set(programs.values())))
-        return {
-            program: Hardware(current, power_supply, coupler)
-            for program, (current, power_supply, coupler) in power.items()
-        }
-
-    def bus_load_texts(self, kind: str, element_id: int) -> tuple[int, str] | None:
-        """The number of devices and the bus current of a line, a segment, an area's main line
-        or the backbone, as their details show them; None for other elements."""
-        lines, segments = self.bus_loads()
-        if kind == "segment":
-            load = segments.get(element_id)
-        elif kind in ("area", "backbone"):
-            main = self._main_line(element_id)
-            load = lines.get(main.id) if main is not None else None
-        elif kind == "line":
-            load = lines.get(element_id)
-        else:
-            return None
-        if load is None:
-            return None
-        return load.devices, current_text(
-            load.current, load.estimated, S.BUS_CURRENT_ESTIMATED
-        )
-
-    def device_bus_current_text(self, node_id: int) -> str:
-        """A device's own bus current as its details show it: its hardware's, else the
-        estimate it needs on its line; "-" for neither."""
-        if self._pid is None:
-            return "-"
-        try:
-            program = self._svc.device_placement(
-                self._pid, node_id
-            ).hardware2program_ref_id
-            power = self._catalog.program_power([program]) if program else {}
-            row = power.get(program or "")
-            value, estimated = self._svc.device_bus_current(
-                self._pid, node_id, Hardware(*row) if row is not None else None
-            )
-        except KeyError:
-            return "-"
-        return current_text(value, estimated, S.BUS_CURRENT_ESTIMATED)
-
-    def _line_names(self) -> dict[int, str]:
-        """Every line's name as the tree shows it ("IP main line" for an unnamed main line)."""
-        return {
-            line.id: line_display_name(area.area_number, line)
-            for area in self.get_areas()
-            for line in self.get_lines(area.id)
-        }
-
-    def set_segment_medium(self, segment_id: int, medium_type: str) -> None:
-        """Change a sub-segment's medium; undoable. Raises ``MediumError`` when it holds devices
-        or its line does not allow it."""
-        if self._topology_blocked("segment", segment_id):
-            return
-        segment = self.find_segment(segment_id)
-        if self._pid is None or segment is None or segment.medium_type == medium_type:
-            return
-        couplers, ip_routers = self._device_roles()
-        self._svc.set_segment_medium(
-            self._pid,
-            segment_id,
-            medium_type,
-            couplers=couplers,
-            ip_routers=ip_routers,
-            line_names=self._line_names(),
-        )
-        self._bump()
-
-    def segment_medium(self, segment_id: int) -> tuple[str, bool] | None:
-        """A segment's medium and whether it is its line's main segment; None for no such
-        segment."""
-        self._ensure_topology_cache()
-        for lines in (self._lines_cache or {}).values():
-            for line in lines:
-                if line.main_segment_id == segment_id:
-                    return line.medium_type, True
-                for segment in line.segments:
-                    if segment.id == segment_id:
-                        return segment.medium_type, False
-        return None
-
-    def _coupler_device(
-        self, hardware2program_ref_id: str | None
-    ) -> CouplerDevice | None:
-        """What the coupler rules need of a device's hardware program; None for a device that
-        is neither a coupler nor a KNXnet/IP router (or one the catalog lacks)."""
-        if not hardware2program_ref_id:
-            return None
-        profile = self._catalog.program_media(hardware2program_ref_id)
-        roles = self._catalog.program_roles([hardware2program_ref_id]).get(
-            hardware2program_ref_id
-        )
-        if profile is None or roles is None:
-            return None
-        is_coupler, mask = roles
-        if not is_coupler and mask not in IP_ROUTER_MASKS:
-            return None
-        capabilities = self._catalog.coupler_capabilities(hardware2program_ref_id)
-        return CouplerDevice(
-            media=frozenset(profile[0]),
-            mask=mask,
-            is_coupler=is_coupler,
-            segment_coupler="SegmentCoupler" in capabilities,
-            ip_router=is_coupler
-            and self._catalog.hardware_is_ip_enabled(hardware2program_ref_id)
-            and self._catalog.ip_config(hardware2program_ref_id) != "Custom",
-        )
-
-    def _coupler_of(
-        self, node_id: int, hardware2program_ref_id: str | None
-    ) -> tuple[CouplerDevice, str] | None:
-        """A device's coupler data and name for the coupler rules (see ``CouplerOf``)."""
-        device = self._coupler_device(hardware2program_ref_id)
-        if device is None:
-            return None
-        found = self.find_device_by_node_id(node_id)
-        return device, device_label(found) if found is not None else str(node_id)
-
-    def move_line(self, line_id: int, area_id: int) -> str | None:
-        """Put a sub line into another area ("Move to"), one undo step: it keeps its number when
-        that is free there, else gets the lowest free one; its devices keep their device
-        numbers. The reason it cannot be, or None."""
-        if self._topology_blocked("line", line_id, changes_addresses=True):
-            return
-        if self._pid is None:
-            return None
-        _couplers, ip_routers = self._device_roles()
-        try:
-            step = functools.partial(
-                self._svc.move_line,
-                self._pid,
-                line_id,
-                area_id,
-                coupler_of=self._coupler_of,
-                ip_routers=ip_routers,
-                line_names=self._line_names(),
-                couplers=self._line_couplers(),
-            )
-            if self._step_blocked(step):
-                return None
-            step()
-        except MediumError as error:
-            return medium_error_text(error)
-        except KeyError as error:
-            return str(error.args[0])
-        self._bump()
-        return None
-
-    def move_segment(self, segment_id: int, line_id: int) -> str | None:
-        """Put a sub-segment onto another line ("Move to"), one undo step: it gets the line's
-        lowest free segment number, its devices keep their numbers unless one is taken there.
-        The reason it cannot be, or None."""
-        if self._topology_blocked("segment", segment_id, changes_addresses=True):
-            return
-        if self._pid is None:
-            return None
-        _couplers, ip_routers = self._device_roles()
-        try:
-            step = functools.partial(
-                self._svc.move_segment,
-                self._pid,
-                segment_id,
-                line_id,
-                coupler_of=self._coupler_of,
-                ip_routers=ip_routers,
-                line_names=self._line_names(),
-                couplers=self._line_couplers(),
-            )
-            if self._step_blocked(step):
-                return None
-            step()
-        except MediumError as error:
-            return medium_error_text(error)
-        except AdditionalAddressError as error:
-            return additional_address_error_text(error)
-        except KeyError as error:
-            return str(error.args[0])
-        self._bump()
-        return None
-
-    def check_device_medium(
-        self,
-        hardware2program_ref_id: str | None,
-        segment_id: int,
-        label: str,
-        *,
-        moving: Collection[int] = (),
-        check_couplers: bool = True,
-    ) -> None:
-        """Raise a ``MediumError`` naming the device ``label`` when it may not go to the segment:
-        a coupler or KNXnet/IP router by the rules of ``coupler_rules`` (unless not
-        ``check_couplers``; ``moving`` are the devices being moved there), any other device when
-        its hardware does not support the segment's medium. A device whose hardware the catalog
-        lacks or lists without media is not checked."""
-        if not hardware2program_ref_id:
-            return
-        profile = self._catalog.program_media(hardware2program_ref_id)
-        target = self.segment_medium(segment_id)
-        if profile is None or target is None:
-            return
-        media, coupler = profile
-        medium, main = target
-        device = (
-            self._coupler_device(hardware2program_ref_id) if check_couplers else None
-        )
-        if device is not None and self._pid is not None:
-            _couplers, ip_routers = self._device_roles()
-            self._svc.check_coupler(
-                self._pid,
-                segment_id,
-                device,
-                label,
-                ip_routers=ip_routers,
-                moving=moving,
-                line_names=self._line_names(),
-            )
-        if coupler or not media or device_fits(medium, media):
-            return
-        raise MediumError(
-            "device_line_medium" if main else "device_segment_medium", device=label
-        )
-
-    def _check_line_medium(self, node_id: int, address: str) -> None:
-        """Raise a ``MediumError`` when the individual address ``address`` moves the device to
-        another line, onto a main segment whose medium its hardware does not support."""
-        try:
-            area_number, line_number, _device = parse_ia(address)
-            placement = self._svc.device_placement(cast(str, self._pid), node_id)
-        except (KeyError, ValueError):
-            return
-        area = next((a for a in self.get_areas() if a.area_number == area_number), None)
-        line = next(
-            (
-                ln
-                for ln in (self.get_lines(area.id) if area is not None else [])
-                if ln.line_number == line_number
-            ),
-            None,
-        )
-        if line is None or line.id == placement.line_id or line.main_segment_id is None:
-            return
-        device = self.find_device_by_node_id(node_id)
-        self.check_device_medium(
-            placement.hardware2program_ref_id,
-            line.main_segment_id,
-            device_label(device) if device is not None else address,
-            check_couplers=False,
-        )
-
-    def unlink_device(self, node_id: int) -> None:
-        """Take a device off its line ("Unlink"): it is on no line then, without an individual
-        address. Undoable; nothing for a device on no line."""
-        if self._pid is None or self._address_change_blocked(node_id):
-            return
-        step = functools.partial(
-            self._svc.unlink_device,
-            self._pid,
-            node_id,
-            couplers=self._line_couplers(),
-        )
-        if self._step_blocked(step):
-            return
-        step()
-        self._bump()
-
-    def park_device(self, node_id: int) -> None:
-        """Clear a device's device number ("Park"): it stays on its line ("1.5.-"). Undoable;
-        nothing for a device without one."""
-        if self._pid is None or self._address_change_blocked(node_id):
-            return
-        step = functools.partial(
-            self._svc.park_device, self._pid, node_id, couplers=self._line_couplers()
-        )
-        if self._step_blocked(step):
-            return
-        step()
-        self._bump()
-
-    @io_guarded(dict)
-    @revision_cached
-    def device_lines(self) -> dict[int, str]:
-        """The line of every device on one, as its individual address starts: ``node id ->
-        "1.5"``; a device without a device number shows as "1.5.-"."""
-        place: dict[int, str] = {}
-        for area in self.get_areas():
-            for line in self.get_lines(area.id):
-                text = f"{area.area_number}.{line.line_number}"
-                for segment_id in (
-                    line.main_segment_id,
-                    *(s.id for s in line.segments),
-                ):
-                    if segment_id is not None:
-                        place[segment_id] = text
-        return {
-            node_id: place[segment_id]
-            for node_id, segment_id in self.device_segments().items()
-            if segment_id in place
-        }
-
-    def parked_address(self, node_id: int) -> str:
-        """Its line's address with "-" ("1.5.-") for a device on a line, "" on no line: what
-        shows for it while it has no device number."""
-        line = self.device_lines().get(node_id)
-        return f"{line}.-" if line is not None else ""
-
-    def move_device_to_segment(self, node_id: int, segment_id: int) -> None:
-        """Move a device to a segment: within its line it keeps its address, into another line
-        it gets that line's lowest free one. Undoable. Raises ``MediumError`` when the device's
-        hardware does not support the segment's medium, ``ValueError`` when the line is full."""
-        if self._pid is None or self._address_change_blocked(node_id):
-            return
-        placement = self._svc.device_placement(self._pid, node_id)
-        if placement.segment_id == segment_id:
-            return
-        device = self.find_device_by_node_id(node_id)
-        label = device_label(device) if device is not None else str(node_id)
-        self.check_device_medium(
-            placement.hardware2program_ref_id, segment_id, label, moving={node_id}
-        )
-        target_line = next(
-            (
-                line
-                for lines in (self._lines_cache or {}).values()
-                for line in lines
-                if line.main_segment_id == segment_id
-                or any(s.id == segment_id for s in line.segments)
-            ),
-            None,
-        )
-        if target_line is None:
-            raise ValueError(f"no segment with id {segment_id}")
-        address = (
-            placement.address
-            if target_line.id == placement.line_id
-            else self._svc.next_free_individual_address(self._pid, target_line.id)
-        )
-        step = functools.partial(
-            self._svc.move_device,
-            self._pid,
-            node_id,
-            segment_id,
-            address,
-            couplers=self._line_couplers(),
-        )
-        if self._step_blocked(step):
-            return
-        step()
-        self._bump()
-
     @property
     @io_guarded(lambda: GroupAddressStyle.THREE_LEVEL)
     @revision_cached
@@ -12314,7 +5203,8 @@ class ProjectService:
         self, address: str | None = None, name: str = "", dpt: str | None = None
     ) -> int | None:
         """Create a group address. ``address`` is a style-formatted string (e.g. ``"1/2/3"``); when
-        omitted, the next free address is allocated. Returns ``None`` on an invalid address.
+        omitted, the next free address is allocated. Returns ``None`` on an invalid address and
+        raises ``GroupAddressInUseError`` (a ``ValueError``) for one the project has.
         ``dpt`` (``"1.001"`` or ``"DPST-1-1"``) sets its data point type in the same undo step;
         one that cannot be parsed raises ``ValueError`` before anything is created."""
         if self._pid is None:
@@ -12621,7 +5511,7 @@ class ProjectService:
         self, range_id: int, address: int, name: str
     ) -> int | None:
         """Create the group address ``address`` in the group ``range_id``. Raises
-        ``ValueError`` when the address is outside it or taken."""
+        ``ValueError`` when the address is outside it or in use (``GroupAddressInUseError``)."""
         if self._pid is None:
             return None
         ga_id = self._svc.create_group_address_in(self._pid, range_id, address, name)
@@ -12718,12 +5608,22 @@ class ProjectService:
     @contextlib.contextmanager
     def _native_group_edit(self) -> Generator[None]:
         """Keep embedded address records in the same undo step as project addresses."""
-        from editor_gui.plugin_providers import NativeGroupProvider, provider_for
+        from editor_gui.plugin_providers import (
+            NativeGroupProvider,
+            provider_for,
+            providers,
+        )
 
+        # A target holds data under one of these names, and so does a device provider_for
+        # refuses. It is not asked about the others: it would load their application programs.
+        names = native_blob_names() | {
+            p.blob_name for p in providers() if hasattr(p, "update_groups")
+        }
         targets = [
             (device, provider)
             for device in self.devices
-            if (provider := provider_for(device)) is not None
+            if any(row.name in names for row in device.binary_data)
+            and (provider := provider_for(device)) is not None
             and hasattr(provider, "update_groups")
             and self.device_binary_data(device, provider.blob_name) is not None
         ]
@@ -12753,11 +5653,23 @@ class ProjectService:
                         self.persist_device_blob(device, provider.blob_name, data)
 
     def link_com_object_to_ga(
-        self, com_object_id: int, group_address_id: int, is_sending: bool = False
+        self,
+        com_object_id: int,
+        group_address_id: int,
+        is_sending: bool = False,
+        *,
+        on_refused: Callable[[str], None] | None = None,
     ) -> int | None:
+        """Link a group object to a group address; the id of the link, or None when it was
+        refused. ``on_refused`` gets the reason when KNX Secure does not allow the link."""
         if self._pid is None or self._link_blocked(com_object_id, group_address_id):
             return None
         from xknxeditor.proj import GroupAddressSecurityError
+
+        def refuse(reason: str) -> None:
+            self._log.error(reason)
+            if on_refused is not None:
+                on_refused(reason)
 
         with self._svc.address_for_link(
             self._pid, group_address_id, com_object_id
@@ -12765,11 +5677,13 @@ class ProjectService:
             if ga is None:
                 return None
             if self._link_would_unsecure(com_object_id, ga):
-                self._log.error(S.GA_SECURE_REQUIRED)
+                refuse(S.GA_SECURE_REQUIRED)
                 return None
-            full = self._security_tables_overflow(com_object_id, ga)
+            full = self._security_tables_overflow(
+                com_object_id, ga, is_sending=is_sending
+            )
             if full is not None:
-                self._log.error(S.GA_SECURE_TABLES_FULL.format(device=full))
+                refuse(S.GA_SECURE_TABLES_FULL.format(device=full))
                 return None
             derive = self._dpt_to_derive_on_link(com_object_id, ga)
             step = functools.partial(
@@ -12786,10 +5700,69 @@ class ProjectService:
             try:
                 link_id = step()
             except GroupAddressSecurityError:
-                self._log.error(S.GA_SECURE_LINK_REFUSED)
+                refuse(S.GA_SECURE_LINK_REFUSED)
                 return None
         self._bump(structural=False)
         return link_id
+
+    def set_com_object_sending(self, com_object_id: int, group_address_id: int) -> bool:
+        """Let a group object send on this one of the group addresses it is linked to, in place
+        of the one it sent on, as one undo step. Checked like a new link; refused also when the
+        device's plug-in configuration decides on it. Returns whether the object sends on the
+        group address now; raises ``ValueError`` when it is not linked to it."""
+        if self._pid is None:
+            return False
+        link = next(
+            (
+                link
+                for link in self.get_links_for_com_object(com_object_id)
+                if link.group_address_id == group_address_id
+            ),
+            None,
+        )
+        if link is None:
+            raise ValueError("The group object is not linked to this group address")
+        if link.is_sending:
+            return True
+        if self._plugin_decides_sending(com_object_id):
+            self._refuse_edit(S.PLUGIN_DECIDES_SENDING)
+            return False
+        with self._svc.address_for_link(
+            self._pid, group_address_id, com_object_id
+        ) as ga:
+            if ga is None:
+                return False
+            full = self._security_tables_overflow(com_object_id, ga, link.id)
+            if full is not None:
+                self._refuse_edit(S.GA_SECURE_TABLES_FULL.format(device=full))
+                return False
+            step = functools.partial(
+                self._svc.set_com_object_sending,
+                self._pid,
+                link.id,
+                target=self._object_history_target_of(com_object_id),
+            )
+            if self._step_blocked(step):
+                return False
+            # A type that differs is told, as on linking. The address keeps the one it has.
+            self._dpt_to_derive_on_link(com_object_id, ga)
+            step()
+        self._bump(structural=False)
+        return True
+
+    def _plugin_decides_sending(self, com_object_id: int) -> bool:
+        """Whether the plug-in configuration of the group object's device decides on which
+        address the object sends, so that the project's choice would not reach the device."""
+        from editor_gui.plugin_providers import SendingAddressProvider, provider_for
+
+        entry = self._objects_by_id().get(com_object_id)
+        if entry is None:
+            return False
+        device, co = entry
+        provider = provider_for(device)
+        return isinstance(
+            provider, SendingAddressProvider
+        ) and provider.decides_sending(device, co.id)
 
     def _object_history_target_of(self, co_db_id: int) -> str:
         """The group object with the database id ``co_db_id`` as the history names it ("" when
@@ -12938,42 +5911,6 @@ class ProjectService:
             return
         self._svc.rename_space(self._pid, space_id, name)
         self._bump(structural=False)
-
-    @property
-    def selected_space_id(self) -> int | None:
-        """The space selected in the Buildings tree, if a space rather than a device is."""
-        return self._selected_space_id
-
-    @selected_space_id.setter
-    def selected_space_id(self, space_id: int | None) -> None:
-        self._selected_space_id = space_id
-        if space_id is not None:
-            self._comment_target = ("space", space_id)
-            self._selected_element = None
-
-    @property
-    def selected_element(self) -> tuple[str, int] | None:
-        """``(kind, id)`` of the area, line, group range or group address selected, if one rather
-        than a device or a space is."""
-        return self._selected_element
-
-    @property
-    def selected_topology(self) -> tuple[str, int] | None:
-        """The selected element if it is the backbone, an area, a line or a segment."""
-        element = self._selected_element
-        return (
-            element
-            if element is not None
-            and element[0] in ("backbone", "area", "line", "segment")
-            else None
-        )
-
-    def select_element(self, kind: str, element_id: int) -> None:
-        """An area, line, group range or group address was selected: its details show in place of
-        the device's, its comment in the Comment tab. The backbone is area 0 ("backbone")."""
-        self._selected_element = (kind, element_id)
-        self._selected_space_id = None
-        self._comment_target = (_stored_kind(kind), element_id)
 
     def _main_line(self, area_id: int) -> _Line | None:
         """The main line (address 0) of the area ``area_id``."""
@@ -13365,7 +6302,14 @@ class ProjectService:
                 step()
                 # What fails now is a panel that cannot take the new addresses.
                 reason = S.GA_RENUMBER_FAILED
-        except ValueError:
+        except ReservedGroupAddressError as error:
+            return S.GROUP_NUMBER_RESERVED.format(
+                address=error.address, reserved=error.reserved
+            )
+        except ValueError as error:
+            # A group that holds a group address or a group beside its own.
+            if "is taken" in str(error):
+                return S.GROUP_MOVE_ADDRESS_TAKEN
             return reason
         self._bump()
         return None
@@ -13418,65 +6362,6 @@ class ProjectService:
             return S.TOPOLOGY_ADDRESS_IN_USE.format(address=address)
         self._bump()
         return None
-
-    @property
-    def comment_target(self) -> tuple[str, int] | None:
-        """``(kind, id)`` of the element selected last in a tree, whose comment the Comment panel
-        shows; None when nothing is selected."""
-        return self._comment_target
-
-    def select_comment_target(self, kind: str, element_id: int) -> None:
-        """An element without its own details panel (area, line, group range, group address,
-        function) was selected: the Comment panel shows its comment."""
-        self._comment_target = (kind, element_id)
-
-    def comment(self, kind: str, element_id: int, field: str = "comment") -> str | None:
-        """An element's comment (RTF as stored) or a device's installation hints (``field``
-        "installation_hints"); None when the element does not exist (any more)."""
-        if self._pid is None:
-            return None
-        key = (kind, element_id, field)
-        cached = self._comment_cache.get(key)
-        if cached is not None and cached[0] == self._version:
-            return cached[1]
-        value = self._svc.comment(self._pid, kind, element_id, field)
-        self._comment_cache[key] = (self._version, value)
-        return value
-
-    def set_comment(
-        self, kind: str, element_id: int, value: str, field: str = "comment"
-    ) -> None:
-        """Store an element's comment or a device's installation hints (RTF); undoable."""
-        if self._pid is None or self.comment(kind, element_id, field) in (None, value):
-            return
-        self._svc.set_comment(self._pid, kind, element_id, value, field)
-        self._bump(structural=False)
-
-    def completion_status(self, kind: str, element_id: int) -> str | None:
-        """The "Status" of the project (``kind`` "project"), an area, a line, a device (its
-        database id), a space or a function; None when it does not exist (any more). The
-        backbone's is area 0's."""
-        if self._pid is None:
-            return None
-        kind = _stored_kind(kind)
-        key = (kind, element_id)
-        cached = self._status_cache.get(key)
-        if cached is not None and cached[0] == self._version:
-            return cached[1]
-        value = self._svc.completion_status(self._pid, kind, element_id)
-        self._status_cache[key] = (self._version, value)
-        return value
-
-    def set_completion_status(self, kind: str, element_id: int, status: str) -> None:
-        """Set an element's "Status" (one of ``COMPLETION_STATUSES``); undoable."""
-        kind = _stored_kind(kind)
-        if self._pid is None or self.completion_status(kind, element_id) in (
-            None,
-            status,
-        ):
-            return
-        self._svc.set_completion_status(self._pid, kind, element_id, status)
-        self._bump(structural=False)
 
     def find_space(self, space_id: int) -> "SpaceInfo | None":
         """The space ``space_id`` of the building tree."""
@@ -13716,7 +6601,8 @@ class ProjectService:
         affected device (like a live edit); a composite param+com-object change rebuilds only that one
         device (its com-object rows changed in the DB) — both instant, instead of discarding and
         re-parsing every device's dynamic UI. Links, group addresses and device names leave the
-        devices as they are. Anything else falls back to a full structural rebuild.
+        devices as they are. Anything else falls back to a full structural rebuild, also a step
+        that changes several devices or the address of a line or an area.
 
         A device whose parameter values the step sets is calculated anew from them (every Assign
         that applies writes its target, see Device.calculate_anew): at once when it is the only
@@ -13726,6 +6612,7 @@ class ProjectService:
             return
         event_type, data = peek
         calculated = _parameter_devices(event_type, data)
+        self._forget_rejected_inputs(calculated)
         if self._devices_cache is not None:
             if self._devices_kept(event_type, data, undo=undo):
                 self._bump(structural=False)
@@ -13740,25 +6627,17 @@ class ProjectService:
                     self._calculate_anew(calculated, now=True)
                     self._bump(structural=False)
                     return
-            elif event_type in (
-                "SetDeviceAdditionalAddresses",
-                "SetDeviceIpConfig",
-                "SetComment",
-                "SetCompletionStatus",
-                "SetTopologyDescription",
-                "SetGroupDescription",
-            ):
-                # Read from the project on every revision; no device structure changes.
+            elif event_type in _NOT_IN_DEVICES_EVENTS:
                 self._bump(structural=False)
                 return
-            elif event_type in (
-                "Composite",
-                "SyncDeviceComObjects",
-            ) and not _changes_structure(data):
-                node_id = _history_device_id(data)
-                # The parameters of several devices: each of them is built again (below).
-                if node_id is not None and calculated <= {node_id}:
-                    self._refresh_device(node_id)  # rebuild only this device (not all)
+            elif event_type in ("Composite", "SyncDeviceComObjects"):
+                changed = _changed_devices(event_type, data)
+                built = {device.node_id for device in self._devices_cache}
+                # Several devices: a full rebuild, which builds only the changed ones again.
+                # Also one whose application is missing: only that lists it anew.
+                if changed is not None and len(changed) <= 1 and changed <= built:
+                    for node_id in changed:
+                        self._refresh_device(node_id)
                     self._calculate_anew(calculated, now=True)
                     self._bump(structural=False)
                     return
@@ -14169,6 +7048,7 @@ class ProjectService:
         if self._step_blocked(lambda: self._svc.jump_to(pid, event_id)):
             return
         self._svc.jump_to(self._pid, event_id)
+        self._forget_rejected_inputs(calculated)
         self._read_code_page()
         self._bump()
         self._calculate_anew(calculated)
@@ -14216,24 +7096,3 @@ class ProjectService:
         Opening a previously-edited project is not "modified"; only edits (or undo/redo) made in
         this session since the open count. Used to gate the read-only pre-flight self-test."""
         return self._history_key() != self._history_baseline
-
-
-def _secure_sender_score(
-    flags: ComObjectFlags, *, write: bool, transmit_only: bool, slow: bool
-) -> int:
-    """How well a group object of a device suits for sending a secured group telegram for a
-    connection (the higher the better): a write best from one that communicates and transmits,
-    a read best from one that communicates and reads on init, then from one that communicates
-    and transmits; on RF, a device that only transmits, then one that receives slowly, comes
-    after the others."""
-    if write:
-        scores = (10, 5, 4) if flags.communication and flags.transmit else (3, 2, 1)
-    elif flags.communication and flags.read_on_init:
-        scores = (10, 6, 4)
-    elif flags.communication and flags.transmit:
-        scores = (6, 5, 4)
-    else:
-        scores = (3, 2, 1)
-    if transmit_only:
-        return scores[2]
-    return scores[1] if slow else scores[0]

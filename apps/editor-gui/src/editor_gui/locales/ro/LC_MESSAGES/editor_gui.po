@@ -679,6 +679,18 @@ msgstr "Această locație se află pe o unitate de rețea:\n{home}\n\nFișierele
 msgid "Use a Local Copy"
 msgstr "Utilizare copie locală"
 
+msgid "Two Versions of the Project"
+msgstr "Două versiuni ale proiectului"
+
+msgid "{name} on the network drive and the editor's local copy of it are different, and each may have changes the other one lacks.\n\nNetwork file, last changed: {network}\nLocal copy, last changed: {local}\n\nChoose the version to go on with. The other one is kept as a separate file."
+msgstr "{name} de pe unitatea de rețea și copia locală a editorului sunt diferite, iar fiecare poate avea modificări care lipsesc din cealaltă.\n\nFișier din rețea, ultima modificare: {network}\nCopie locală, ultima modificare: {local}\n\nAlegeți versiunea cu care doriți să continuați. Cealaltă este păstrată ca fișier separat."
+
+msgid "Use Local Copy"
+msgstr "Utilizare copie locală"
+
+msgid "Use Network File"
+msgstr "Utilizare fișier din rețea"
+
 msgid "Working on a local copy; written back to {home} when you close the project."
 msgstr "Se lucrează pe o copie locală; aceasta este scrisă înapoi în {home} când închideți proiectul."
 
@@ -1693,6 +1705,21 @@ msgstr[0] "S-a exportat {count} adresă de grup"
 msgstr[1] "S-au exportat {count} adrese de grup"
 msgstr[2] "S-au exportat {count} de adrese de grup"
 
+msgid "Some characters became question marks, as the CSV file (Windows-1252) cannot hold them. Affected: {items}. Export as XML to keep them."
+msgstr "Unele caractere au devenit semne de întrebare, deoarece fișierul CSV (Windows-1252) nu le poate conține. Afectate: {items}. Exportați ca XML pentru a le păstra."
+
+msgid "{count} group address"
+msgid_plural "{count} group addresses"
+msgstr[0] "{count} adresă de grup"
+msgstr[1] "{count} adrese de grup"
+msgstr[2] "{count} de adrese de grup"
+
+msgid "{count} group"
+msgid_plural "{count} groups"
+msgstr[0] "{count} grupă"
+msgstr[1] "{count} grupe"
+msgstr[2] "{count} de grupe"
+
 msgid "The original file had {count} installation. It was combined into one."
 msgid_plural "The original file had {count} installations. They were combined into one."
 msgstr[0] "Fișierul original avea {count} instalație. A fost combinată într-una singură."
@@ -1866,3 +1893,11 @@ msgstr "Proiectul se salvează automat la fiecare modificare"
 
 msgid "The project could not be saved as {path}: {error}. It is still open where it was."
 msgstr "Proiectul nu a putut fi salvat ca {path}: {error}. Este în continuare deschis în locul inițial."
+
+msgid "Not saved as {path}: the project was closed, or another one was opened meanwhile."
+msgstr "Nu a fost salvat ca {path}: între timp proiectul a fost închis sau a fost deschis altul."
+
+
+
+msgid "Not exported to {path}: the project was closed, or another one was opened meanwhile."
+msgstr "Nu a fost exportat în {path}: între timp proiectul a fost închis sau a fost deschis altul."

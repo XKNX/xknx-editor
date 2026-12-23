@@ -4,6 +4,7 @@ open (see xknxeditor.prod.gc_pause), and looked at again once it closes."""
 from __future__ import annotations
 
 import gc
+import sys
 import weakref
 from collections import Counter
 from collections.abc import Iterator
@@ -35,6 +36,12 @@ def no_automatic_collections() -> Iterator[None]:
         keep_long_lived(False)
         release_long_lived()
         gc.enable()
+
+
+@pytest.fixture(autouse=True)
+def _room_for_every_application(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The applications earlier tests left in memory push none of a test's own out."""
+    monkeypatch.setattr(residency, "_budget", [sys.maxsize])
 
 
 class _Cycle:

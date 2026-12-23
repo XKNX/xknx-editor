@@ -11,9 +11,8 @@ import pytest
 from fastmcp import Client
 
 from editor_gui.plugins.mcp.server import build_server
-from editor_gui.plugins.project.plugin import ProjectPlugin
 
-from .test_server import _FIXTURE, _build_ctx, _data
+from .test_server import _FIXTURE, _build_ctx, _build_project_plugin, _data
 
 pytestmark = pytest.mark.skipif(not _FIXTURE.exists(), reason="knxprod fixture missing")
 
@@ -28,7 +27,7 @@ _ALTERNATIVES = (
 
 def _server(tmp_path: Path) -> Any:
     ctx = _build_ctx(tmp_path)
-    ctx.project_plugin = ProjectPlugin(ctx.api)
+    ctx.project_plugin = _build_project_plugin(ctx.api)
     return build_server(ctx)
 
 

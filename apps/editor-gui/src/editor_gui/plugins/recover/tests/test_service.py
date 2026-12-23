@@ -5,6 +5,7 @@ from __future__ import annotations
 import contextlib
 import dataclasses
 import struct
+import threading
 import zlib
 from collections.abc import Iterator
 from pathlib import Path
@@ -48,6 +49,7 @@ class _FakeComObject:
 class _FakeDevice:
     def __init__(self, node_id: int, refs: list[str]) -> None:
         self.node_id = node_id
+        self.individual_address = "1.1.3"
         self._by_ref = {ref: _FakeComObject(ref, i + 1) for i, ref in enumerate(refs)}
 
     def find_com_object(self, ref_id: str) -> _FakeComObject | None:
@@ -57,6 +59,7 @@ class _FakeDevice:
 class _FakeProject:
     def __init__(self, refs: list[str]) -> None:
         self.is_open = True
+        self.io_lock = threading.RLock()
         self._device = _FakeDevice(node_id=7, refs=refs)
         self._next_ga = 100
         self.links: list[tuple[int, int, bool]] = []
@@ -69,6 +72,7 @@ class _FakeProject:
         self.segments_for: list[str] = []
         self.programs_for: list[str | None] = []
         self.path = Path("site.xknx")
+        self.download_generation = 1
         # The error the next ``add_device`` calls raise (None: they add the device).
         self.add_error: Exception | None = None
         self.add_calls = 0
@@ -80,6 +84,8 @@ class _FakeProject:
         self.history: list[str] = []
         self.undone: list[str] = []
         self.removed: list[int] = []
+        # The product of the device added last.
+        self.product: tuple[str, str | None] = ("", None)
 
     @property
     def cursor(self) -> int:
@@ -136,6 +142,7 @@ class _FakeProject:
             raise self.add_error
         self.addresses.append((segment_id, address))
         self.names.append(name)
+        self.product = (product_ref_id, h2p)
         self.params.extend(parameters or [])
         return 7
 
@@ -163,6 +170,11 @@ class _FakeProject:
 
     def find_device_by_node_id(self, node_id: int) -> _FakeDevice | None:
         return self._device if node_id == self._device.node_id else None
+
+    def get_device_info(self, node_id: int) -> Any:
+        return SimpleNamespace(
+            product_ref_id=self.product[0], hardware2program_ref_id=self.product[1]
+        )
 
     def remove_device(self, node_id: int) -> None:
         self.removed.append(node_id)
@@ -615,7 +627,6 @@ def test_the_actions_work_on_the_selected_devices(application) -> None:  # type:
 
 
 def test_a_snapshot_is_imported_as_read(application) -> None:  # type: ignore[no-untyped-def]
-    import threading
 
     from xknxeditor.catalog.core.products import ProductFacts
     from xknxeditor.recover import snapshots_json

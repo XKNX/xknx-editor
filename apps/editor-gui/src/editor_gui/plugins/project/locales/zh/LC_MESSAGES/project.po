@@ -250,6 +250,12 @@ msgstr "扩展复制"
 msgid "Replace Device"
 msgstr "更换设备"
 
+msgid "A device cannot replace itself. Select another device."
+msgstr "设备不能替换其自身。请选择其他设备。"
+
+msgid "Nothing was changed: {reason}"
+msgstr "未进行任何更改：{reason}"
+
 msgid "Swap a device for another model (a template device already in the project), keeping its group-address links. Group objects are matched by number and size; unmatched ones are reported. Parameters are not carried over."
 msgstr "将设备更换为另一型号（项目中已有的模板设备），并保留其组地址链接。组对象按编号和大小匹配；无法匹配的将会报告。参数不会转移。"
 
@@ -288,6 +294,18 @@ msgstr "KNX 项目 (*.knxproj *.xknx *.zip)"
 
 msgid "Compared with {name}:"
 msgstr "与 {name} 比较："
+
+msgid "Unfiltered"
+msgstr "不过滤"
+
+msgid "Comment formatted differently"
+msgstr "备注格式不同"
+
+msgid "Security key differs"
+msgstr "安全密钥不同"
+
+msgid "Stored settings differ (not shown as a parameter or group object)"
+msgstr "存储的设置不同（未显示为参数或组对象）"
 
 msgid "No differences in devices or group addresses."
 msgstr "设备或组地址没有差异。"
@@ -859,6 +877,12 @@ msgstr "状态"
 msgid "no fault reported"
 msgstr "未报告故障"
 
+msgid "differs from the project: {value}"
+msgstr "与项目不同：{value}"
+
+msgid "now in the project instead of {value}"
+msgstr "现已写入项目，替换 {value}"
+
 msgid "differs from project V{version} — program to apply"
 msgstr "与项目 V{version} 不同——需编程以应用"
 
@@ -885,6 +909,21 @@ msgstr "分配的 IP 地址"
 
 msgid "An invalid IP address was specified."
 msgstr "指定的 IP 地址无效。"
+
+msgid "{address} is a multicast address, not a device address"
+msgstr "{address} 是组播地址，不是设备地址"
+
+msgid "{address} is a loopback address, not a device address"
+msgstr "{address} 是环回地址，不是设备地址"
+
+msgid "{address} is a broadcast address, not a device address"
+msgstr "{address} 是广播地址，不是设备地址"
+
+msgid "{address} is not a device address"
+msgstr "{address} 不是设备地址"
+
+msgid "{mask} is not a valid subnet mask"
+msgstr "{mask} 不是有效的子网掩码"
 
 msgid "Change assigned IP address of '{0}' to '{1}'."
 msgstr "已将 '{0}' 的分配 IP 地址更改为 '{1}'。"
@@ -933,6 +972,15 @@ msgstr "正在更改应用程序…"
 
 msgid "Changing the application program failed"
 msgstr "更改应用程序失败"
+
+msgid "Change '{name}' to {program}? The device starts with the defaults of that application program and loses what is listed below. This can be undone."
+msgstr "将“{name}”更改为 {program}？设备将以该应用程序的默认值开始，并丢失下列内容。此操作可以撤消。"
+
+msgid "Settings of Group Objects ({count})"
+msgstr "组对象设置（{count}）"
+
+msgid "Names of Channels ({count})"
+msgstr "通道名称（{count}）"
 
 msgid "Updating the application program failed"
 msgstr "更新应用程序失败"
@@ -1661,8 +1709,38 @@ msgstr "已转发"
 
 msgid ""
 "XKNX Editor only reads this gateway so far. Use ETS to change its DALI "
-"configuration. The values shown are not verified yet, compare them with ETS."
-msgstr "XKNX Editor 目前只能读取此网关。请使用 ETS 更改其 DALI 配置。显示的值尚未经过验证，请与 ETS 进行比较。"
+"configuration."
+msgstr "XKNX Editor 目前只能读取此网关。请使用 ETS 更改其 DALI 配置。"
+
+msgid "Read Time Control"
+msgstr "读取定时控制"
+
+msgid "reading the time control"
+msgstr "正在读取定时控制"
+
+msgid "Template {number}"
+msgstr "模板 {number}"
+
+msgid "Same as in the project"
+msgstr "与项目相同"
+
+msgid "Differs from the project"
+msgstr "与项目不同"
+
+msgid "The project has no saved time control of this channel to compare with."
+msgstr "项目中没有保存此通道的定时控制，无法比较。"
+
+msgid "In the project: {settings}"
+msgstr "项目中：{settings}"
+
+msgid "In both"
+msgstr "两者都有"
+
+msgid "Only in the gateway"
+msgstr "仅在网关中"
+
+msgid "Only in the project"
+msgstr "仅在项目中"
 
 msgid "Connect to a KNX interface to commission the DALI bus."
 msgstr "请连接 KNX 接口以调试 DALI 总线。"
@@ -1888,6 +1966,12 @@ msgstr "设置说明"
 
 msgid "Set sending group address"
 msgstr "设置发送组地址"
+
+msgid "Set sending group address of {target} to {address}"
+msgstr "设置发送组地址：{target} → {address}"
+
+msgid "The device's plug-in configuration decides on which address this object sends. Change it there, in Plugin Config."
+msgstr "该对象在哪个地址上发送由设备的插件配置决定。请在“插件配置”中更改。"
 
 msgid "Add installation"
 msgstr "添加安装"
@@ -2675,6 +2759,12 @@ msgstr "请输入主组，例如 1。"
 msgid "The group has too few free group addresses for the copies."
 msgstr "该组空闲的组地址不足以容纳副本。"
 
+msgid "This was copied in another project, or before this project was opened again. Copy it in this project to paste it."
+msgstr "此内容是在其他项目中复制的，或在重新打开本项目之前复制的。请在本项目中复制后再粘贴。"
+
+msgid "The configuration was copied in another project, or before this project was opened again: only its parameters can be pasted."
+msgstr "该配置是在其他项目中复制的，或在重新打开本项目之前复制的：只能粘贴其参数。"
+
 msgid "The maximum number of group ranges has been reached."
 msgstr "已达到组范围的最大数量。"
 
@@ -2797,6 +2887,9 @@ msgstr "组地址范围不能放入自身或其内部的范围。"
 
 msgid "A group address of the range is already in use there."
 msgstr "该范围的某个组地址在那里已被使用。"
+
+msgid "Group address {address} would become {reserved}, which is not valid. Give it another number first."
+msgstr "组地址 {address} 将变为 {reserved}，该地址无效。请先为其指定其他编号。"
 
 msgid "Add Areas…"
 msgstr "添加区域…"
@@ -5407,3 +5500,30 @@ msgstr "更改未保存：无法写入项目文件 {path}。请检查磁盘后�
 
 msgid "The project file {path} is write-protected, so changes cannot be saved. To edit the project, save it somewhere else with {save_as}."
 msgstr "项目文件 {path} 受写保护，因此无法保存更改。要编辑项目，请使用 {save_as} 将其保存到其他位置。"
+
+msgid "The reset was sent, but the device did not confirm it. Some devices restart without confirming a reset, so check the device."
+msgstr "复位已发送，但设备未确认。有些设备会在不确认复位的情况下重启，因此请检查设备。"
+
+msgid "The device refused the reset (error code {code})."
+msgstr "设备拒绝了复位（错误代码 {code}）。"
+
+msgid "The device refused the reset: access denied."
+msgstr "设备拒绝了复位：访问被拒绝。"
+
+msgid "The device refused the reset: it does not support this reset type."
+msgstr "设备拒绝了复位：不支持此复位类型。"
+
+msgid "Not confirmed"
+msgstr "未确认"
+
+msgid "The other version of the project is kept as {path}."
+msgstr "项目的另一个版本已保留为 {path}。"
+
+msgid "{home} cannot be reached. The editor's local copy was opened instead."
+msgstr "无法访问 {home}。已改为打开编辑器的本地副本。"
+
+msgid "The project could not be written to {home}: {error}\nYour changes are kept in the editor's local copy. To try again, open the project and close it."
+msgstr "无法将项目写入 {home}：{error}\n您的更改保留在编辑器的本地副本中。要重试，请打开项目然后关闭。"
+
+msgid "{home} was changed elsewhere while the project was open, so it was not overwritten. Your changes are kept in the editor's local copy. Open the project again to choose between the two versions."
+msgstr "项目打开期间，{home} 在别处被更改，因此未被覆盖。您的更改保留在编辑器的本地副本中。请重新打开项目，在两个版本之间进行选择。"

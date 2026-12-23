@@ -5,12 +5,14 @@ IP download."""
 from __future__ import annotations
 
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
 from editor_gui.plugins.base import Logger
 from editor_gui.plugins.catalog.service import CatalogService
 from editor_gui.plugins.logger.service import LogService
+from editor_gui.plugins.project.plugin import ProjectPlugin
 from editor_gui.plugins.project.service import (
     ProjectService,
     _history_label,
@@ -52,8 +54,13 @@ def proj(tmp_path: Path) -> ProjectService:
     return service
 
 
-def _add(proj: ProjectService, app: Application, name: str = "Interface") -> int:
-    node_id = proj.add_device("P-1", "HP-1", name, app)
+def _add(
+    proj: ProjectService,
+    app: Application,
+    name: str = "Interface",
+    program: str = "HP-1",
+) -> int:
+    node_id = proj.add_device("P-1", program, name, app)
     assert node_id is not None
     return node_id
 
@@ -204,3 +211,59 @@ def test_history_label_without_a_label() -> None:
         _history_label("SetDeviceAdditionalAddresses", {"device_id": 1, "entries": []})
         == S.HISTORY_ADDITIONAL_ADDRESSES
     )
+
+
+def _replace(proj: ProjectService, target: int, template: int) -> tuple[int, list[str]]:
+    plugin = ProjectPlugin.__new__(ProjectPlugin)
+    log = SimpleNamespace(info=lambda *_a, **_k: None)
+    plugin._api = SimpleNamespace(project=proj, log=log)  # type: ignore[assignment]
+    return plugin.tools_replace_device(target, template)
+
+
+def test_a_replacement_gets_its_additional_addresses_beside_the_old_address(
+    proj: ProjectService, app: Application
+) -> None:
+    template = _add(proj, app)
+    target = _add(proj, _app(0), "Old", "HP-2")
+    line = _line(proj, target)
+    # One of the highest free numbers, which additional addresses take first.
+    assert proj.set_device_individual_address(target, f"{line}.2", f"{line}.247")
+    assert _replace(proj, target, template) == (0, [])
+    (new,) = (d for d in proj.devices if d.node_id != template)
+    assert (new.individual_address, new.name) == (f"{line}.247", "Old")
+    assert [e.address for e in proj.additional_addresses(new.node_id)] == [
+        f"{line}.{n}" for n in range(246, 238, -1)
+    ]
+
+
+def test_a_replacement_without_room_for_its_additional_addresses_is_refused(
+    proj: ProjectService,
+) -> None:
+    template = _add(proj, _app(200))
+    target = _add(proj, _app(0), "Old", "HP-2")
+    before = proj.history()
+    mapped, (error,) = _replace(proj, target, template)
+    assert mapped == 0
+    assert error.endswith(S.ADDITIONAL_ADDRESSES_NOT_ENOUGH)
+    assert proj.history() == before
+    assert {d.node_id for d in proj.devices} == {target, template}
+    # A plain copy is still made, without them.
+    (copy,) = proj.clone_device(template)
+    assert proj.additional_addresses(copy) == []
+
+
+@pytest.mark.parametrize("parked", [True, False])
+def test_a_replacement_is_no_worse_than_a_device_without_its_additional_addresses(
+    proj: ProjectService, parked: bool
+) -> None:
+    # A copy added without its additional addresses, as the line is full, or a parked device.
+    template = _add(proj, _app(200))
+    if parked:
+        target = _add(proj, _app(0), "Old", "HP-2")
+        proj.park_device(target)
+    else:
+        (target,) = proj.clone_device(template)
+    assert _replace(proj, target, template) == (0, [])
+    (new,) = (d for d in proj.devices if d.node_id != template)
+    assert new.node_id != target
+    assert bool(new.individual_address) is not parked

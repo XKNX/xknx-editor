@@ -188,6 +188,12 @@ msgstr "Bestellinfo"
 msgid "Hardware Type"
 msgstr "Hardware-Typ"
 
+msgid "differs from the project: {value}"
+msgstr "weicht vom Projekt ab: {value}"
+
+msgid "now in the project instead of {value}"
+msgstr "jetzt im Projekt statt {value}"
+
 msgid "differs from project V{version} — program to apply"
 msgstr "weicht von Projekt V{version} ab — programmieren"
 
@@ -648,6 +654,12 @@ msgstr "Geräte filtern…"
 
 msgid "Replace Device"
 msgstr "Gerät ersetzen"
+
+msgid "A device cannot replace itself. Select another device."
+msgstr "Ein Gerät kann nicht durch sich selbst ersetzt werden. Wählen Sie ein anderes Gerät."
+
+msgid "Nothing was changed: {reason}"
+msgstr "Es wurde nichts geändert: {reason}"
 
 msgid ""
 "Swap a device for another model (a template device already in the project), "
@@ -1164,6 +1176,15 @@ msgstr "Aktualisieren"
 msgid "Changing the application program failed"
 msgstr "Ändern des Applikationsprogramms fehlgeschlagen"
 
+msgid "Change '{name}' to {program}? The device starts with the defaults of that application program and loses what is listed below. This can be undone."
+msgstr "'{name}' auf {program} ändern? Das Gerät beginnt mit den Standardwerten dieses Applikationsprogramms und verliert, was unten aufgeführt ist. Dies kann rückgängig gemacht werden."
+
+msgid "Settings of Group Objects ({count})"
+msgstr "Einstellungen von Kommunikationsobjekten ({count})"
+
+msgid "Names of Channels ({count})"
+msgstr "Namen von Kanälen ({count})"
+
 msgid "Updating the application program failed"
 msgstr "Aktualisieren des Applikationsprogramms fehlgeschlagen"
 
@@ -1341,6 +1362,21 @@ msgstr "Zugewiesene IP-Adresse"
 msgid "An invalid IP address was specified."
 msgstr "Es wurde eine ungültige IP-Adresse angegeben."
 
+msgid "{address} is a multicast address, not a device address"
+msgstr "{address} ist eine Multicast-Adresse, keine Geräteadresse"
+
+msgid "{address} is a loopback address, not a device address"
+msgstr "{address} ist eine Loopback-Adresse, keine Geräteadresse"
+
+msgid "{address} is a broadcast address, not a device address"
+msgstr "{address} ist eine Broadcast-Adresse, keine Geräteadresse"
+
+msgid "{address} is not a device address"
+msgstr "{address} ist keine Geräteadresse"
+
+msgid "{mask} is not a valid subnet mask"
+msgstr "{mask} ist keine gültige Subnetzmaske"
+
 msgid "Change assigned IP address of '{0}' to '{1}'."
 msgstr "Zugewiesene IP-Adresse von '{0}' zu '{1}' geändert."
 
@@ -1388,6 +1424,18 @@ msgstr "Rand oben/links (mm)"
 
 msgid "No .NET runtime found (install the .NET SDK, or run on Windows with ETS)."
 msgstr "Keine .NET-Laufzeitumgebung gefunden (installieren Sie das .NET SDK oder starten Sie unter Windows mit ETS)."
+
+msgid "Unfiltered"
+msgstr "Ungefiltert"
+
+msgid "Comment formatted differently"
+msgstr "Kommentar anders formatiert"
+
+msgid "Security key differs"
+msgstr "Sicherheitsschlüssel weicht ab"
+
+msgid "Stored settings differ (not shown as a parameter or group object)"
+msgstr "Gespeicherte Einstellungen weichen ab (nicht als Parameter oder Kommunikationsobjekt sichtbar)"
 
 msgid "No differences in devices or group addresses."
 msgstr "Keine Unterschiede bei Geräten oder Gruppenadressen."
@@ -1700,8 +1748,38 @@ msgstr "Ein Teil der Gerätedaten ist nicht verfügbar."
 
 msgid ""
 "XKNX Editor only reads this gateway so far. Use ETS to change its DALI "
-"configuration. The values shown are not verified yet, compare them with ETS."
-msgstr "XKNX Editor liest dieses Gateway bisher nur. Die DALI-Konfiguration lässt sich in der ETS ändern. Die angezeigten Werte sind noch nicht überprüft, vergleichen Sie sie mit der ETS."
+"configuration."
+msgstr "XKNX Editor liest dieses Gateway bisher nur. Die DALI-Konfiguration lässt sich in der ETS ändern."
+
+msgid "Read Time Control"
+msgstr "Zeitsteuerung auslesen"
+
+msgid "reading the time control"
+msgstr "Zeitsteuerung wird ausgelesen"
+
+msgid "Template {number}"
+msgstr "Vorlage {number}"
+
+msgid "Same as in the project"
+msgstr "Wie im Projekt"
+
+msgid "Differs from the project"
+msgstr "Weicht vom Projekt ab"
+
+msgid "The project has no saved time control of this channel to compare with."
+msgstr "Im Projekt ist für diesen Kanal keine Zeitsteuerung gespeichert, mit der verglichen werden kann."
+
+msgid "In the project: {settings}"
+msgstr "Im Projekt: {settings}"
+
+msgid "In both"
+msgstr "In beiden"
+
+msgid "Only in the gateway"
+msgstr "Nur im Gateway"
+
+msgid "Only in the project"
+msgstr "Nur im Projekt"
 
 msgid "Connect to a KNX interface to commission the DALI bus."
 msgstr "Für die Inbetriebnahme des DALI-Busses mit einer KNX-Schnittstelle verbinden."
@@ -2034,6 +2112,12 @@ msgstr "Beschreibung festlegen"
 
 msgid "Set sending group address"
 msgstr "Sendende Gruppenadresse festlegen"
+
+msgid "Set sending group address of {target} to {address}"
+msgstr "Sendende Gruppenadresse von {target} auf {address} festlegen"
+
+msgid "The device's plug-in configuration decides on which address this object sends. Change it there, in Plugin Config."
+msgstr "Die Plugin-Konfiguration des Geräts bestimmt, auf welcher Adresse dieses Objekt sendet. Ändern Sie es dort, unter Plugin-Konfiguration."
 
 msgid "Add installation"
 msgstr "Installation hinzufügen"
@@ -2809,6 +2893,12 @@ msgstr "Eine Hauptgruppe eingeben, z. B. 1."
 msgid "The group has too few free group addresses for the copies."
 msgstr "Die Gruppe hat zu wenige freie Gruppenadressen für die Kopien."
 
+msgid "This was copied in another project, or before this project was opened again. Copy it in this project to paste it."
+msgstr "Dies wurde in einem anderen Projekt kopiert oder bevor dieses Projekt erneut geöffnet wurde. Zum Einfügen in diesem Projekt kopieren."
+
+msgid "The configuration was copied in another project, or before this project was opened again: only its parameters can be pasted."
+msgstr "Die Konfiguration wurde in einem anderen Projekt kopiert oder bevor dieses Projekt erneut geöffnet wurde: Nur ihre Parameter können eingefügt werden."
+
 msgid "The maximum number of group ranges has been reached."
 msgstr "Die maximale Anzahl an Adressbereichen ist erreicht."
 
@@ -2931,6 +3021,9 @@ msgstr "Ein Gruppenadressbereich kann nicht in sich selbst oder einen Bereich da
 
 msgid "A group address of the range is already in use there."
 msgstr "Eine Gruppenadresse des Bereichs ist dort schon vergeben."
+
+msgid "Group address {address} would become {reserved}, which is not valid. Give it another number first."
+msgstr "Aus der Gruppenadresse {address} würde {reserved}, und das ist keine gültige Adresse. Geben Sie ihr zuerst eine andere Nummer."
 
 msgid "Add Areas…"
 msgstr "Bereiche hinzufügen…"
@@ -5605,3 +5698,30 @@ msgstr "Die Änderung wurde nicht gespeichert: Die Projektdatei {path} konnte ni
 
 msgid "The project file {path} is write-protected, so changes cannot be saved. To edit the project, save it somewhere else with {save_as}."
 msgstr "Die Projektdatei {path} ist schreibgeschützt, Änderungen können deshalb nicht gespeichert werden. Um das Projekt zu bearbeiten, speichern Sie es mit {save_as} an einem anderen Ort."
+
+msgid "The reset was sent, but the device did not confirm it. Some devices restart without confirming a reset, so check the device."
+msgstr "Der Reset wurde gesendet, aber das Gerät hat ihn nicht bestätigt. Manche Geräte starten neu, ohne einen Reset zu bestätigen. Prüfen Sie deshalb das Gerät."
+
+msgid "The device refused the reset (error code {code})."
+msgstr "Das Gerät hat den Reset abgelehnt (Fehlercode {code})."
+
+msgid "The device refused the reset: access denied."
+msgstr "Das Gerät hat den Reset abgelehnt: Zugriff verweigert."
+
+msgid "The device refused the reset: it does not support this reset type."
+msgstr "Das Gerät hat den Reset abgelehnt: Es unterstützt diesen Reset-Typ nicht."
+
+msgid "Not confirmed"
+msgstr "Nicht bestätigt"
+
+msgid "The other version of the project is kept as {path}."
+msgstr "Die andere Version des Projekts liegt jetzt unter {path}."
+
+msgid "{home} cannot be reached. The editor's local copy was opened instead."
+msgstr "{home} ist nicht erreichbar. Stattdessen wurde die lokale Kopie des Editors geöffnet."
+
+msgid "The project could not be written to {home}: {error}\nYour changes are kept in the editor's local copy. To try again, open the project and close it."
+msgstr "Das Projekt konnte nicht nach {home} geschrieben werden: {error}\nIhre Änderungen bleiben in der lokalen Kopie des Editors erhalten. Für einen neuen Versuch öffnen Sie das Projekt und schließen es wieder."
+
+msgid "{home} was changed elsewhere while the project was open, so it was not overwritten. Your changes are kept in the editor's local copy. Open the project again to choose between the two versions."
+msgstr "{home} wurde an anderer Stelle geändert, während das Projekt geöffnet war, und deshalb nicht überschrieben. Ihre Änderungen bleiben in der lokalen Kopie des Editors erhalten. Öffnen Sie das Projekt erneut, um zwischen den beiden Versionen zu wählen."

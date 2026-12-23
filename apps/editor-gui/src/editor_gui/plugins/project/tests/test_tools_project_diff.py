@@ -14,6 +14,7 @@ from editor_gui.plugins.project.project_diff import (
     DiffJob,
     DiffOutcome,
     DiffResult,
+    FieldChange,
 )
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui import tools
@@ -221,4 +222,35 @@ def test_a_changed_device_lists_its_parameters_and_group_objects(
         "Switch",
         "1.001 -> 1/0/1",
         "-",
+    ]
+
+
+@pytest.mark.usefixtures("context")
+def test_changed_fields_are_shown_in_the_language_of_the_editor(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from editor_gui.plugins.project.project_diff import FIELD_NAMES
+
+    # Every field has a text.
+    assert {*S.TOOLS_DIFF_FIELD, *S.TOOLS_DIFF_DIFFERS} == set(FIELD_NAMES)
+    entry = DiffEntry(
+        "1/1/1",
+        "changed",
+        "the detail in English",
+        changes=(
+            FieldChange("description", "Auto", ""),
+            FieldChange("security", "Auto", "On"),
+            FieldChange("central", True, False),
+            FieldChange("key"),
+        ),
+    )
+    shown: list[str] = []
+    monkeypatch.setattr(tools.imgui, "text_wrapped", shown.append)
+    _frame(_panel(), DiffResult(devices=[entry], group_addresses=[]))
+    fields = S.TOOLS_DIFF_FIELD
+    assert shown == [
+        f"1/1/1  {fields['description']} 'Auto' -> '', "
+        f"{fields['security']} '{S.GA_SECURITY_AUTO}' -> '{S.SECURITY_FORCED_ON}', "
+        f"{fields['central']} '{S.BTN_YES}' -> '{S.BTN_NO}', "
+        f"{S.TOOLS_DIFF_DIFFERS['key']}"
     ]

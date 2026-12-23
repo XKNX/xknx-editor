@@ -74,7 +74,7 @@ def _recover(proj: ProjectService, device: Device, table: bytes, number: int) ->
         ),
     )
     service = RecoverService(cast(Any, SimpleNamespace(project=proj)))
-    assert service._add_recovered(entry, {}), entry.error  # pyright: ignore[reportPrivateUsage]
+    assert service._add_recovered(entry), entry.error  # pyright: ignore[reportPrivateUsage]
     recovered = proj.find_device_by_address(_ADDRESS)
     assert recovered is not None
     return recovered

@@ -250,6 +250,12 @@ msgstr "Расширенное копирование"
 msgid "Replace Device"
 msgstr "Заменить устройство"
 
+msgid "A device cannot replace itself. Select another device."
+msgstr "Устройство нельзя заменить им самим. Выберите другое устройство."
+
+msgid "Nothing was changed: {reason}"
+msgstr "Ничего не изменено: {reason}"
+
 msgid "Swap a device for another model (a template device already in the project), keeping its group-address links. Group objects are matched by number and size; unmatched ones are reported. Parameters are not carried over."
 msgstr "Заменить устройство другой моделью (устройством-шаблоном, уже имеющимся в проекте) с сохранением связей с групповыми адресами. Групповые объекты сопоставляются по номеру и размеру; несопоставленные выводятся в отчёте. Параметры не переносятся."
 
@@ -288,6 +294,18 @@ msgstr "Проект KNX (*.knxproj *.xknx *.zip)"
 
 msgid "Compared with {name}:"
 msgstr "В сравнении с {name}:"
+
+msgid "Unfiltered"
+msgstr "Без фильтрации"
+
+msgid "Comment formatted differently"
+msgstr "Комментарий отформатирован иначе"
+
+msgid "Security key differs"
+msgstr "Ключ защиты отличается"
+
+msgid "Stored settings differ (not shown as a parameter or group object)"
+msgstr "Сохранённые настройки отличаются (не отображаются как параметр или групповой объект)"
 
 msgid "No differences in devices or group addresses."
 msgstr "Нет различий в устройствах и групповых адресах."
@@ -859,6 +877,12 @@ msgstr "Статус"
 msgid "no fault reported"
 msgstr "ошибок не сообщается"
 
+msgid "differs from the project: {value}"
+msgstr "отличается от проекта: {value}"
+
+msgid "now in the project instead of {value}"
+msgstr "теперь в проекте вместо {value}"
+
 msgid "differs from project V{version} — program to apply"
 msgstr "отличается от проекта V{version} — запрограммируйте для применения"
 
@@ -885,6 +909,21 @@ msgstr "Назначенный IP-адрес"
 
 msgid "An invalid IP address was specified."
 msgstr "Указан недопустимый IP-адрес."
+
+msgid "{address} is a multicast address, not a device address"
+msgstr "{address} — адрес многоадресной рассылки, а не адрес устройства"
+
+msgid "{address} is a loopback address, not a device address"
+msgstr "{address} — адрес обратной петли, а не адрес устройства"
+
+msgid "{address} is a broadcast address, not a device address"
+msgstr "{address} — широковещательный адрес, а не адрес устройства"
+
+msgid "{address} is not a device address"
+msgstr "{address} не является адресом устройства"
+
+msgid "{mask} is not a valid subnet mask"
+msgstr "{mask} не является допустимой маской подсети"
 
 msgid "Change assigned IP address of '{0}' to '{1}'."
 msgstr "Назначенный IP-адрес '{0}' изменён на '{1}'."
@@ -933,6 +972,15 @@ msgstr "Замена прикладной программы…"
 
 msgid "Changing the application program failed"
 msgstr "Не удалось заменить прикладную программу"
+
+msgid "Change '{name}' to {program}? The device starts with the defaults of that application program and loses what is listed below. This can be undone."
+msgstr "Сменить «{name}» на {program}? Устройство начнёт со значений по умолчанию этой прикладной программы и потеряет перечисленное ниже. Это действие можно отменить."
+
+msgid "Settings of Group Objects ({count})"
+msgstr "Настройки групповых объектов ({count})"
+
+msgid "Names of Channels ({count})"
+msgstr "Названия каналов ({count})"
 
 msgid "Updating the application program failed"
 msgstr "Не удалось обновить прикладную программу"
@@ -1664,8 +1712,38 @@ msgstr "Пересылается"
 
 msgid ""
 "XKNX Editor only reads this gateway so far. Use ETS to change its DALI "
-"configuration. The values shown are not verified yet, compare them with ETS."
-msgstr "Пока XKNX Editor только считывает данные этого шлюза. Изменить его конфигурацию DALI можно в ETS. Показанные значения ещё не проверены, сравните их с ETS."
+"configuration."
+msgstr "Пока XKNX Editor только считывает данные этого шлюза. Изменить его конфигурацию DALI можно в ETS."
+
+msgid "Read Time Control"
+msgstr "Считать управление по времени"
+
+msgid "reading the time control"
+msgstr "считывание управления по времени"
+
+msgid "Template {number}"
+msgstr "Шаблон {number}"
+
+msgid "Same as in the project"
+msgstr "Как в проекте"
+
+msgid "Differs from the project"
+msgstr "Отличается от проекта"
+
+msgid "The project has no saved time control of this channel to compare with."
+msgstr "В проекте нет сохранённого управления по времени этого канала для сравнения."
+
+msgid "In the project: {settings}"
+msgstr "В проекте: {settings}"
+
+msgid "In both"
+msgstr "В обоих"
+
+msgid "Only in the gateway"
+msgstr "Только в шлюзе"
+
+msgid "Only in the project"
+msgstr "Только в проекте"
 
 msgid "Connect to a KNX interface to commission the DALI bus."
 msgstr "Для ввода шины DALI в эксплуатацию подключитесь к интерфейсу KNX."
@@ -1891,6 +1969,12 @@ msgstr "Задать описание"
 
 msgid "Set sending group address"
 msgstr "Задать передающий групповой адрес"
+
+msgid "Set sending group address of {target} to {address}"
+msgstr "Задать передающий групповой адрес: {target} → {address}"
+
+msgid "The device's plug-in configuration decides on which address this object sends. Change it there, in Plugin Config."
+msgstr "На какой адрес передаёт этот объект, определяет настройка плагина устройства. Измените это там, в разделе «Настройка плагина»."
 
 msgid "Add installation"
 msgstr "Добавить инсталляцию"
@@ -2678,6 +2762,12 @@ msgstr "Введите главную группу, например 1."
 msgid "The group has too few free group addresses for the copies."
 msgstr "В группе слишком мало свободных групповых адресов для копий."
 
+msgid "This was copied in another project, or before this project was opened again. Copy it in this project to paste it."
+msgstr "Это было скопировано в другом проекте или до повторного открытия этого проекта. Чтобы вставить, скопируйте это в этом проекте."
+
+msgid "The configuration was copied in another project, or before this project was opened again: only its parameters can be pasted."
+msgstr "Конфигурация была скопирована в другом проекте или до повторного открытия этого проекта: можно вставить только её параметры."
+
 msgid "The maximum number of group ranges has been reached."
 msgstr "Достигнуто максимальное количество диапазонов групп."
 
@@ -2800,6 +2890,9 @@ msgstr "Диапазон групповых адресов нельзя поме
 
 msgid "A group address of the range is already in use there."
 msgstr "Групповой адрес диапазона там уже используется."
+
+msgid "Group address {address} would become {reserved}, which is not valid. Give it another number first."
+msgstr "Групповой адрес {address} стал бы {reserved}, а это недопустимый адрес. Сначала присвойте ему другой номер."
 
 msgid "Add Areas…"
 msgstr "Добавить области…"
@@ -5523,3 +5616,30 @@ msgstr "Изменение не сохранено: не удалось запи
 
 msgid "The project file {path} is write-protected, so changes cannot be saved. To edit the project, save it somewhere else with {save_as}."
 msgstr "Файл проекта {path} защищён от записи, поэтому изменения нельзя сохранить. Чтобы редактировать проект, сохраните его в другом месте с помощью {save_as}."
+
+msgid "The reset was sent, but the device did not confirm it. Some devices restart without confirming a reset, so check the device."
+msgstr "Сброс отправлен, но устройство его не подтвердило. Некоторые устройства перезапускаются без подтверждения сброса, поэтому проверьте устройство."
+
+msgid "The device refused the reset (error code {code})."
+msgstr "Устройство отклонило сброс (код ошибки {code})."
+
+msgid "The device refused the reset: access denied."
+msgstr "Устройство отклонило сброс: доступ запрещён."
+
+msgid "The device refused the reset: it does not support this reset type."
+msgstr "Устройство отклонило сброс: этот тип сброса не поддерживается."
+
+msgid "Not confirmed"
+msgstr "Не подтверждено"
+
+msgid "The other version of the project is kept as {path}."
+msgstr "Другая версия проекта сохранена как {path}."
+
+msgid "{home} cannot be reached. The editor's local copy was opened instead."
+msgstr "Нет доступа к {home}. Вместо этого открыта локальная копия редактора."
+
+msgid "The project could not be written to {home}: {error}\nYour changes are kept in the editor's local copy. To try again, open the project and close it."
+msgstr "Не удалось записать проект в {home}: {error}\nВаши изменения сохранены в локальной копии редактора. Чтобы повторить попытку, откройте проект и закройте его."
+
+msgid "{home} was changed elsewhere while the project was open, so it was not overwritten. Your changes are kept in the editor's local copy. Open the project again to choose between the two versions."
+msgstr "Файл {home} был изменён в другом месте, пока проект был открыт, поэтому он не перезаписан. Ваши изменения сохранены в локальной копии редактора. Откройте проект заново, чтобы выбрать одну из двух версий."

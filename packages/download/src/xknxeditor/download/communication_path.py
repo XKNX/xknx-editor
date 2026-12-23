@@ -67,6 +67,9 @@ _BROADCAST_MODE = 0x00
 _SYSTEM_BROADCAST_MODE = 0x01
 # The couplers get their settings again this often; the temporary ones end after 60 s.
 RETRIGGER_INTERVAL_S = 30.0
+# A canceled operation waits this long for the couplers to be set back, enough for one repeated
+# telegram (3 s) to a coupler; after that they are set back while the operation has ended.
+CANCEL_WAIT_S = 5.0
 
 
 class KnxMedium(Enum):
@@ -304,6 +307,8 @@ class CommunicationPaths:
         self._added: dict[IndividualAddress, set[IndividualAddress]] = {}
         self._lock = asyncio.Lock()
         self._retrigger: asyncio.Task[None] | None = None
+        # The requests being removed: the event loop itself keeps no reference to a task.
+        self._removing: set[asyncio.Task[None]] = set()
         # The couplers of the connection's own RF line that got their RF mode towards it.
         self._rf_multi_set: set[IndividualAddress] = set()
 
@@ -402,14 +407,22 @@ class CommunicationPaths:
 
     async def add(self, request: _Request) -> None:
         """Prepare the couplers for ``request``; raises :class:`CommunicationPathError` when
-        one can't be reached, after setting back those this prepared."""
-        async with self._lock:
-            await self._rf_multi_interface(request)
-            await self._apply(_merge([*self._requests, request]))
-            self._requests.append(request)
-            if self._retrigger is None:
-                self._retrigger = asyncio.create_task(self._retrigger_loop())
-            await self._rf_mode(request)
+        one can't be reached, after setting back those this prepared, as it does when it is
+        canceled (see :meth:`remove`)."""
+        try:
+            async with self._lock:
+                await self._rf_multi_interface(request)
+                await self._apply(_merge([*self._requests, request]))
+                self._requests.append(request)
+                if self._retrigger is None:
+                    self._retrigger = asyncio.create_task(self._retrigger_loop())
+                await self._rf_mode(request)
+        except asyncio.CancelledError:
+            await asyncio.wait({self._start_removing(request)}, timeout=CANCEL_WAIT_S)
+            raise
+        except Exception:
+            await self.remove(request)
+            raise
 
     async def close_system_broadcast(self, request: _Request) -> None:
         """End the system broadcast routing ``request`` asked for, on the coupler towards the
@@ -572,47 +585,62 @@ class CommunicationPaths:
         return switch
 
     async def remove(self, request: _Request) -> None:
-        """``request`` is done: set back the couplers nothing needs any more."""
+        """``request`` is done: set back the couplers nothing needs any more. This is always
+        finished: a cancellation waits for it up to :data:`CANCEL_WAIT_S` (a second one not at
+        all), then it goes on by itself."""
+        removing = self._start_removing(request)
+        try:
+            await asyncio.shield(removing)
+        except asyncio.CancelledError:
+            await asyncio.wait({removing}, timeout=CANCEL_WAIT_S)
+            raise
+
+    def _start_removing(self, request: _Request) -> asyncio.Task[None]:
+        task = asyncio.create_task(self._remove(request))
+        self._removing.add(task)
+        task.add_done_callback(self._removing.discard)
+        return task
+
+    async def _remove(self, request: _Request) -> None:
         async with self._lock:
             with contextlib.suppress(ValueError):
                 self._requests.remove(request)
+            if not self._requests and self._retrigger is not None:
+                self._retrigger.cancel()
+                self._retrigger = None
             try:
                 await self._apply(_merge(self._requests))
             except CommunicationPathError as exc:
                 logger.warning("%s", exc)
-            if not self._requests and self._retrigger is not None:
-                self._retrigger.cancel()
-                self._retrigger = None
 
     async def _apply(self, needs: Mapping[IndividualAddress, _Need]) -> None:
         for address in reversed([a for a in self._applied if a not in needs]):
             await self._disable(address)
-        enabled: list[IndividualAddress] = []
-        try:
-            for address, need in needs.items():
-                applied = _Applied(
-                    need.coupler, need.actions, frozenset(need.white_list)
-                )
-                old = self._applied.get(address)
-                if old == applied:
-                    continue
+        for address, need in needs.items():
+            applied = _Applied(need.coupler, need.actions, frozenset(need.white_list))
+            old = self._applied.get(address)
+            if old == applied:
+                continue
+            # Noted before it is set, so that it is set back when this is canceled meanwhile.
+            self._applied[address] = applied
+            try:
                 await self._set(applied, enable=True)
+            except CommunicationPathError:
+                # What it did is undone already.
                 if old is None:
-                    enabled.append(address)
-                self._applied[address] = applied
-        except CommunicationPathError:
-            for address in reversed(enabled):
-                await self._disable(address)
-            raise
+                    del self._applied[address]
+                else:
+                    self._applied[address] = old
+                raise
 
     async def _disable(self, address: IndividualAddress) -> None:
         """Set a coupler back; one that fails is only warned about, its temporary settings
         end by themselves."""
-        applied = self._applied.pop(address)
         try:
-            await self._set(applied, enable=False)
+            await self._set(self._applied[address], enable=False)
         except CommunicationPathError as exc:
             logger.warning("%s", exc)
+        del self._applied[address]
         self._added.pop(address, None)
 
     async def _retrigger_loop(self) -> None:

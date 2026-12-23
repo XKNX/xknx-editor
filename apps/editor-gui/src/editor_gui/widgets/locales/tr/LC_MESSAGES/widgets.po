@@ -40,6 +40,9 @@ msgstr "Birleştir"
 msgid "Keep each target's existing links and only add the copied ones."
 msgstr "Her hedefin mevcut bağlantılarını koru ve yalnızca kopyalananları ekle."
 
+msgid "This was copied in another project, or before this project was opened again. Copy it in this project to paste it."
+msgstr "Bu, başka bir projede veya bu proje yeniden açılmadan önce kopyalandı. Yapıştırmak için bu projede kopyalayın."
+
 msgid "Copy Links"
 msgstr "Bağlantıları Kopyala"
 
@@ -286,14 +289,17 @@ msgstr "Yapıştır"
 msgid "Enter at most {count} character."
 msgid_plural "Enter at most {count} characters."
 msgstr[0] "En fazla {count} karakter girin."
+msgstr[1] "En fazla {count} karakter girin."
 
 msgid "The text may take at most {count} byte."
 msgid_plural "The text may take at most {count} bytes."
 msgstr[0] "Metin en fazla {count} bayt olabilir."
+msgstr[1] "Metin en fazla {count} bayt olabilir."
 
 msgid "{count} difference"
 msgid_plural "{count} differences"
 msgstr[0] "{count} fark"
+msgstr[1] "{count} fark"
 
 msgid "Modules"
 msgstr "Modüller"
@@ -310,6 +316,7 @@ msgstr "Modülsüz"
 msgid "{count} Module Selected"
 msgid_plural "{count} Modules Selected"
 msgstr[0] "{count} modül seçili"
+msgstr[1] "{count} modül seçili"
 
 msgid "Offset:"
 msgstr "Ofset:"

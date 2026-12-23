@@ -96,6 +96,7 @@ class HardwareProgram(Base):
     application_id: Mapped[str | None] = mapped_column(
         ForeignKey("applications.id"), index=True
     )
+    # As stored by the import, maybe on another computer: read it through core.stored_files.
     knxprod_path: Mapped[str] = mapped_column(Text, nullable=False)
 
     registration_status: Mapped[str | None] = mapped_column(String)

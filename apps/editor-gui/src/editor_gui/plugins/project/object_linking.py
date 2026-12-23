@@ -1,10 +1,21 @@
-"""Project operations shared by the Mass Linker and its MCP entry point."""
+"""Linking group objects: the order of an object's links, and the operations shared by the Mass
+Linker and its MCP entry point."""
 
+from collections.abc import Iterable
 from typing import TYPE_CHECKING
+
+from xknxeditor.proj import GroupAddressInUseError
 
 if TYPE_CHECKING:
     from editor_gui.device import ComObject
     from editor_gui.plugins.project.service import ProjectService
+
+
+def sending_first(links: Iterable[tuple[int, bool]]) -> list[tuple[int, bool]]:
+    """The links ``(group address id, sending)`` of a group object in the order to make them:
+    its first link always sends, so another one before the sending one would take a place in the
+    security tables of the devices on its group address until the sending one is made."""
+    return sorted(links, key=lambda link: not link[1])
 
 
 class _PairRejected(Exception):
@@ -18,7 +29,6 @@ def link_object_pairs(
     """Create and link one group address per pair, rolling back rejected pairs."""
     errors: list[str] = []
     count = 0
-    used_addresses: set[str] = set()
     for src, tgt, address, name in specs:
         if src.db_id is None or tgt.db_id is None:
             errors.append(f"{src.name} <-> {tgt.name}: no persistent id")
@@ -28,11 +38,6 @@ def link_object_pairs(
             continue
         addr = address.strip() or None
         name = name.strip() or (src.name or "GA")
-        if addr is not None and addr in used_addresses:
-            # Two rows target the same explicit address; skip the later ones instead of
-            # creating a partially-applied batch (some GAs made, later ones failing).
-            errors.append(f"{name}: address {addr} used twice in this batch, skipped")
-            continue
         try:
             with project.rollback_on_error(group=True):
                 ga_id = project.create_group_address(addr, name)
@@ -57,7 +62,8 @@ def link_object_pairs(
         except _PairRejected as exc:
             errors.append(str(exc))
             continue
-        if addr is not None:
-            used_addresses.add(addr)
+        except GroupAddressInUseError as exc:
+            errors.append(f"{name}: {exc}")
+            continue
         count += 1
     return count, errors

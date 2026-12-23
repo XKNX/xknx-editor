@@ -40,6 +40,9 @@ msgstr "Sameina"
 msgid "Keep each target's existing links and only add the copied ones."
 msgstr "Halda fyrirliggjandi tengingum hvers markhlutar og bæta aðeins afrituðu tengingunum við."
 
+msgid "This was copied in another project, or before this project was opened again. Copy it in this project to paste it."
+msgstr "Þetta var afritað í öðru verkefni eða áður en þetta verkefni var opnað aftur. Afritaðu það í þessu verkefni til að líma það."
+
 msgid "Copy Links"
 msgstr "Afrita tengingar"
 

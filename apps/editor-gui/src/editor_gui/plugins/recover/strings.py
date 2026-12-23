@@ -229,6 +229,13 @@ class RecoverStrings:
         )
 
     @property
+    def NOT_REPLACED(self) -> str:
+        return _(
+            "Not replaced in the project: the device added before was removed, or its address "
+            'or product was changed. "Add to Open Project" adds the result as a new device.'
+        )
+
+    @property
     def STATUS_NOT_CONNECTED(self) -> str:
         return _("Not connected to a KNX bus.")
 

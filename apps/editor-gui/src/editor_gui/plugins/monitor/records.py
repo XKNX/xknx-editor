@@ -9,6 +9,7 @@ from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
 from enum import Enum
 from functools import cached_property
+from typing import NamedTuple
 
 from editor_gui.plugins.connection.busmonitor import TP1Acknowledgement
 from editor_gui.plugins.monitor.frames import (
@@ -59,6 +60,8 @@ class Mode(Enum):
     UNKNOWN = "Unknown"
 
 
+# What a log holds: its generation and the number of its next record (see TelegramLog.state).
+type LogState = tuple[int, int]
 type GroupSample = tuple[int, int, int]
 type StatisticsSample = GroupSample | RawSample
 
@@ -150,6 +153,16 @@ class MonitorRecord:
         self.cells = None
 
 
+class Replaced(NamedTuple):
+    """What :meth:`TelegramLog.replace` took out of a log."""
+
+    records: list[MonitorRecord]
+    # Whether telegrams were among them that are in no file yet (see TelegramLog.has_unsaved).
+    unsaved: bool
+    # The state of the log with its new records.
+    state: LogState
+
+
 class TelegramLog:
     """The records of one monitor, appended from bus threads and read by the UI."""
 
@@ -191,18 +204,16 @@ class TelegramLog:
         return self._unsaved
 
     @property
-    def sequence(self) -> int:
-        """A token that increases with every appended record. Capture it before writing the
-        log out, then pass it to :meth:`mark_saved` so a telegram that arrives during the write
-        is not wrongly counted as saved."""
+    def state(self) -> LogState:
+        """Differs whenever the log changed (a new record, cleared, trimmed or replaced)."""
         with self._lock:
-            return self._next_number
+            return self._generation, self._next_number
 
-    def mark_saved(self, upto: int | None = None) -> None:
-        """Mark the log saved. With ``upto`` (a value from :attr:`sequence`) only when no record
-        has been appended since it was taken, so a concurrent append stays unsaved."""
+    def mark_saved(self, upto: LogState | None = None) -> None:
+        """Mark the log saved. With ``upto`` (from :meth:`snapshot_state`) only when the log has
+        not changed since, so a telegram that arrived during the write stays unsaved."""
         with self._lock:
-            if upto is None or upto == self._next_number:
+            if upto is None or upto == (self._generation, self._next_number):
                 self._unsaved = False
 
     def append(self, record: MonitorRecord) -> None:
@@ -227,9 +238,11 @@ class TelegramLog:
             self._generation += 1
             self._unsaved = False
 
-    def replace(self, records: Iterable[MonitorRecord]) -> None:
-        """Replace the content (e.g. with a loaded recording), numbering it from 1."""
+    def replace(self, records: Iterable[MonitorRecord]) -> Replaced:
+        """Replace the content (e.g. with a loaded recording), numbering it from 1. Returns what
+        it held until then."""
         with self._lock:
+            previous, unsaved = self._records, self._unsaved
             self._records = []
             self._next_number = 1
             for record in records:
@@ -241,10 +254,16 @@ class TelegramLog:
                 self._records = self._records[-self._max :]
             self._generation += 1
             self._unsaved = False
+            return Replaced(previous, unsaved, (self._generation, self._next_number))
 
     def snapshot(self) -> list[MonitorRecord]:
         with self._lock:
             return list(self._records)
+
+    def snapshot_state(self) -> tuple[list[MonitorRecord], LogState]:
+        """The records together with the :attr:`state` they are of."""
+        with self._lock:
+            return list(self._records), (self._generation, self._next_number)
 
     def since(self, generation: int, seen: int) -> list[MonitorRecord] | None:
         """The records after the first ``seen`` ones, or ``None`` when the log changed in another

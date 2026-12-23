@@ -250,6 +250,12 @@ msgstr "Rozšířené kopírování"
 msgid "Replace Device"
 msgstr "Vyměnit zařízení"
 
+msgid "A device cannot replace itself. Select another device."
+msgstr "Zařízení nelze vyměnit za ně samo. Vyberte jiné zařízení."
+
+msgid "Nothing was changed: {reason}"
+msgstr "Nic nebylo změněno: {reason}"
+
 msgid "Swap a device for another model (a template device already in the project), keeping its group-address links. Group objects are matched by number and size; unmatched ones are reported. Parameters are not carried over."
 msgstr "Nahradit zařízení jiným modelem (vzorovým zařízením, které už je v projektu) se zachováním propojení se skupinovými adresami. Skupinové objekty se přiřazují podle čísla a velikosti; nepřiřazené se nahlásí. Parametry se nepřenášejí."
 
@@ -288,6 +294,18 @@ msgstr "Projekt KNX (*.knxproj *.xknx *.zip)"
 
 msgid "Compared with {name}:"
 msgstr "Porovnáno s {name}:"
+
+msgid "Unfiltered"
+msgstr "Nefiltrováno"
+
+msgid "Comment formatted differently"
+msgstr "Komentář je jinak formátován"
+
+msgid "Security key differs"
+msgstr "Bezpečnostní klíč se liší"
+
+msgid "Stored settings differ (not shown as a parameter or group object)"
+msgstr "Uložená nastavení se liší (nezobrazují se jako parametr ani skupinový objekt)"
 
 msgid "No differences in devices or group addresses."
 msgstr "Žádné rozdíly v zařízeních ani skupinových adresách."
@@ -859,6 +877,12 @@ msgstr "Stav"
 msgid "no fault reported"
 msgstr "nehlášena žádná chyba"
 
+msgid "differs from the project: {value}"
+msgstr "liší se od projektu: {value}"
+
+msgid "now in the project instead of {value}"
+msgstr "nyní v projektu místo {value}"
+
 msgid "differs from project V{version} — program to apply"
 msgstr "liší se od projektu V{version} — pro použití naprogramujte"
 
@@ -885,6 +909,21 @@ msgstr "Přiřazená IP adresa"
 
 msgid "An invalid IP address was specified."
 msgstr "Byla zadána neplatná IP adresa."
+
+msgid "{address} is a multicast address, not a device address"
+msgstr "{address} je adresa multicast, ne adresa zařízení"
+
+msgid "{address} is a loopback address, not a device address"
+msgstr "{address} je adresa zpětné smyčky, ne adresa zařízení"
+
+msgid "{address} is a broadcast address, not a device address"
+msgstr "{address} je adresa všesměrového vysílání, ne adresa zařízení"
+
+msgid "{address} is not a device address"
+msgstr "{address} není adresa zařízení"
+
+msgid "{mask} is not a valid subnet mask"
+msgstr "{mask} není platná maska podsítě"
 
 msgid "Change assigned IP address of '{0}' to '{1}'."
 msgstr "Přiřazená IP adresa zařízení '{0}' změněna na '{1}'."
@@ -933,6 +972,15 @@ msgstr "Změna aplikačního programu…"
 
 msgid "Changing the application program failed"
 msgstr "Změna aplikačního programu selhala"
+
+msgid "Change '{name}' to {program}? The device starts with the defaults of that application program and loses what is listed below. This can be undone."
+msgstr "Změnit '{name}' na {program}? Zařízení začne s výchozími hodnotami tohoto aplikačního programu a ztratí níže uvedené. Tuto akci lze vrátit zpět."
+
+msgid "Settings of Group Objects ({count})"
+msgstr "Nastavení skupinových objektů ({count})"
+
+msgid "Names of Channels ({count})"
+msgstr "Názvy kanálů ({count})"
 
 msgid "Updating the application program failed"
 msgstr "Aktualizace aplikačního programu selhala"
@@ -1664,8 +1712,38 @@ msgstr "Směrováno"
 
 msgid ""
 "XKNX Editor only reads this gateway so far. Use ETS to change its DALI "
-"configuration. The values shown are not verified yet, compare them with ETS."
-msgstr "XKNX Editor tuto bránu zatím jen čte. Její konfiguraci DALI změňte v ETS. Zobrazené hodnoty zatím nejsou ověřené, porovnejte je s ETS."
+"configuration."
+msgstr "XKNX Editor tuto bránu zatím jen čte. Její konfiguraci DALI změňte v ETS."
+
+msgid "Read Time Control"
+msgstr "Přečíst časové řízení"
+
+msgid "reading the time control"
+msgstr "čtení časového řízení"
+
+msgid "Template {number}"
+msgstr "Šablona {number}"
+
+msgid "Same as in the project"
+msgstr "Stejná jako v projektu"
+
+msgid "Differs from the project"
+msgstr "Liší se od projektu"
+
+msgid "The project has no saved time control of this channel to compare with."
+msgstr "V projektu není pro tento kanál uloženo časové řízení, se kterým by bylo možné porovnání."
+
+msgid "In the project: {settings}"
+msgstr "V projektu: {settings}"
+
+msgid "In both"
+msgstr "V obou"
+
+msgid "Only in the gateway"
+msgstr "Jen v bráně"
+
+msgid "Only in the project"
+msgstr "Jen v projektu"
 
 msgid "Connect to a KNX interface to commission the DALI bus."
 msgstr "Pro uvedení sběrnice DALI do provozu se připojte k rozhraní KNX."
@@ -1891,6 +1969,12 @@ msgstr "Nastavit popis"
 
 msgid "Set sending group address"
 msgstr "Nastavit vysílací skupinovou adresu"
+
+msgid "Set sending group address of {target} to {address}"
+msgstr "Nastavit vysílací skupinovou adresu: {target} → {address}"
+
+msgid "The device's plug-in configuration decides on which address this object sends. Change it there, in Plugin Config."
+msgstr "O tom, na kterou adresu tento objekt vysílá, rozhoduje konfigurace pluginu zařízení. Změňte to tam, v části Konfigurace pluginu."
 
 msgid "Add installation"
 msgstr "Přidat instalaci"
@@ -2678,6 +2762,12 @@ msgstr "Zadejte hlavní skupinu, např. 1."
 msgid "The group has too few free group addresses for the copies."
 msgstr "Skupina nemá dost volných skupinových adres pro kopie."
 
+msgid "This was copied in another project, or before this project was opened again. Copy it in this project to paste it."
+msgstr "Toto bylo zkopírováno v jiném projektu nebo před opětovným otevřením tohoto projektu. Chcete-li to vložit, zkopírujte to v tomto projektu."
+
+msgid "The configuration was copied in another project, or before this project was opened again: only its parameters can be pasted."
+msgstr "Konfigurace byla zkopírována v jiném projektu nebo před opětovným otevřením tohoto projektu: vložit lze jen její parametry."
+
 msgid "The maximum number of group ranges has been reached."
 msgstr "Bylo dosaženo maximálního počtu rozsahů skupin."
 
@@ -2800,6 +2890,9 @@ msgstr "Rozsah skupinových adres nelze vložit do sebe ani do rozsahu v něm."
 
 msgid "A group address of the range is already in use there."
 msgstr "Skupinová adresa rozsahu je tam již použita."
+
+msgid "Group address {address} would become {reserved}, which is not valid. Give it another number first."
+msgstr "Ze skupinové adresy {address} by se stala {reserved}, která není platná. Nejprve jí dejte jiné číslo."
 
 msgid "Add Areas…"
 msgstr "Přidat oblasti…"
@@ -5522,3 +5615,30 @@ msgstr "Změna nebyla uložena: do souboru projektu {path} nelze zapisovat. Zkon
 
 msgid "The project file {path} is write-protected, so changes cannot be saved. To edit the project, save it somewhere else with {save_as}."
 msgstr "Soubor projektu {path} je chráněn proti zápisu, změny proto nelze uložit. Chcete-li projekt upravovat, uložte jej na jiné místo pomocí {save_as}."
+
+msgid "The reset was sent, but the device did not confirm it. Some devices restart without confirming a reset, so check the device."
+msgstr "Reset byl odeslán, ale zařízení ho nepotvrdilo. Některá zařízení se restartují bez potvrzení resetu, proto zařízení zkontrolujte."
+
+msgid "The device refused the reset (error code {code})."
+msgstr "Zařízení reset odmítlo (kód chyby {code})."
+
+msgid "The device refused the reset: access denied."
+msgstr "Zařízení reset odmítlo: přístup odepřen."
+
+msgid "The device refused the reset: it does not support this reset type."
+msgstr "Zařízení reset odmítlo: tento typ resetu nepodporuje."
+
+msgid "Not confirmed"
+msgstr "Nepotvrzeno"
+
+msgid "The other version of the project is kept as {path}."
+msgstr "Druhá verze projektu je uložena jako {path}."
+
+msgid "{home} cannot be reached. The editor's local copy was opened instead."
+msgstr "{home} není dostupný. Místo něj byla otevřena místní kopie editoru."
+
+msgid "The project could not be written to {home}: {error}\nYour changes are kept in the editor's local copy. To try again, open the project and close it."
+msgstr "Projekt nebylo možné zapsat do {home}: {error}\nVaše změny zůstávají v místní kopii editoru. Chcete-li to zkusit znovu, otevřete projekt a zavřete ho."
+
+msgid "{home} was changed elsewhere while the project was open, so it was not overwritten. Your changes are kept in the editor's local copy. Open the project again to choose between the two versions."
+msgstr "{home} byl během otevření projektu změněn jinde, proto nebyl přepsán. Vaše změny zůstávají v místní kopii editoru. Otevřete projekt znovu a zvolte jednu z obou verzí."

@@ -1,0 +1,665 @@
+from collections.abc import (
+    Collection,
+)
+from dataclasses import dataclass, replace
+from typing import TYPE_CHECKING
+
+from editor_gui.concurrency import (
+    io_guarded,
+    revision_cached,
+    revision_cached_by_args,
+)
+from editor_gui.device import (
+    ComObjectFlags,
+    Device,
+    UnloadedDevice,
+)
+from editor_gui.plugins.project.service_mixins._declared import Declared
+from editor_gui.plugins.project.service_mixins.downloads import (
+    _parse_individual_address,
+)
+from editor_gui.plugins.project.service_mixins.plugin_config import (
+    _qualified_com_object_ref,
+)
+from editor_gui.plugins.project.service_mixins.project_info import (
+    _INSTALLATION,
+)
+from editor_gui.plugins.project.service_mixins.security_rules import (
+    _bus_interfaces,
+)
+from editor_gui.plugins.project.service_mixins.topology import _Area, _Line, _line_of
+from xknxeditor.proj.core.addressing import (
+    format_ga,
+    parse_ga,
+)
+from xknxeditor.proj.core.rich_text import parse_rich_text, plain_text
+
+if TYPE_CHECKING:
+    from xknxeditor.download.image import GroupCommunication
+    from xknxeditor.download.project_data import GroupObjectLink
+    from xknxeditor.proj.core.service import (
+        DeviceLinkInfo,
+        ForcedSecurity,
+        WrittenByAnotherProgramFrom,
+    )
+
+__all__ = [
+    "Assignment",
+    "CouplerFilterTable",
+    "FilterTableEntry",
+    "GroupAddressInfo",
+    "GroupLinksMixin",
+    "_effective_flags",
+    "_parse_group_address",
+    "_three_level_address",
+]
+
+
+def _three_level_address(raw: int) -> str:
+    """A raw 16-bit group-address value as a three-level string ("1/2/3"); a fallback for a
+    routed address the project has no group address for."""
+    return f"{(raw >> 11) & 0x1F}/{(raw >> 8) & 0x7}/{raw & 0xFF}"
+
+
+def _parse_group_address(text: str) -> int | None:
+    """Parse a 3-level (``a/b/c``), 2-level (``a/b``) or free group address into a raw value."""
+    parts = text.split("/")
+    try:
+        nums = [int(p) for p in parts]
+    except ValueError:
+        return None
+    if len(nums) == 3:
+        return (nums[0] << 11) | (nums[1] << 8) | nums[2]
+    if len(nums) == 2:
+        return (nums[0] << 11) | nums[1]
+    if len(nums) == 1:
+        return nums[0]
+    return None
+
+
+def _effective_flags(
+    link: "DeviceLinkInfo", flags: ComObjectFlags | None
+) -> "DeviceLinkInfo":
+    """``link`` with the flags its project leaves to the application taken from ``flags`` (the
+    group object's effective flags); off when the object is unknown."""
+
+    def pick(stored: bool | None, effective: bool) -> bool:
+        if stored is not None:
+            return stored
+        return effective if flags is not None else False
+
+    default = flags or ComObjectFlags()
+    return replace(
+        link,
+        communication=pick(link.communication, default.communication),
+        read=pick(link.read, default.read),
+        write=pick(link.write, default.write),
+        transmit=pick(link.transmit, default.transmit),
+        update=pick(link.update, default.update),
+    )
+
+
+@dataclass
+class GroupAddressInfo:
+    id: int
+    address: str
+    name: str
+    datapoint_type: str | None = None
+    description: str = ""
+    comment: str = ""
+    data_secure: bool = False
+    raw: int = 0  # raw 16-bit group-address value (style-independent; matches xknx GroupAddress.raw)
+    # Its own Security mode (None = default, Auto), the group above it that forces one, and
+    # whether it is marked central.
+    security_mode: str | None = None
+    forced_by: "ForcedSecurity | None" = None
+    central: bool = False
+    # Marked as written by another program itself, and the main or middle group above it that
+    # marks everything below it so (None for none).
+    written_by_another_program: bool = False
+    written_by_another_program_from: "WrittenByAnotherProgramFrom | None" = None
+
+    @property
+    def has_another_program_sender(self) -> bool:
+        """Written by another program, marked on itself or on a group above it."""
+        return (
+            self.written_by_another_program
+            or self.written_by_another_program_from is not None
+        )
+
+
+@dataclass(frozen=True)
+class FilterTableEntry:
+    """One routed group address of a coupler's filter table."""
+
+    raw: int  # raw 16-bit group-address value
+    address: str  # the style-formatted address ("1/2/3")
+    name: str
+    datapoint_type: str | None
+
+
+@dataclass(frozen=True)
+class CouplerFilterTable:
+    """A coupler's computed group-address filter table: the addresses it routes."""
+
+    device_address: str
+    device_name: str
+    entries: list[FilterTableEntry]  # sorted by raw value
+
+
+@dataclass
+class Assignment:
+    id: int
+    com_object_id: int
+    group_address_id: int
+    is_sending: bool
+
+
+class GroupLinksMixin(Declared):
+    def _ensure_topology_cache(self) -> None:
+        if (
+            self._areas_cache is not None
+            and self._topology_cache_version == self._version
+        ):
+            return
+        if self._pid is None:
+            self._areas_cache = []
+            self._lines_cache = {}
+            return
+        installation = self._svc.topology(self._pid, _INSTALLATION)
+        self._areas_cache = [
+            _Area(
+                id=a.id, area_number=a.address, name=a.name, description=a.description
+            )
+            for a in installation.areas
+        ]
+        self._lines_cache = {
+            a.id: [_line_of(ln) for ln in a.lines] for a in installation.areas
+        }
+        self._topology_cache_version = self._version
+
+    @io_guarded(list)
+    def get_areas(self) -> list[_Area]:
+        if self._pid is None:
+            return []
+        self._ensure_topology_cache()
+        return self._areas_cache or []
+
+    @io_guarded(list)
+    def get_lines(self, area_id: int) -> list[_Line]:
+        if self._pid is None:
+            return []
+        self._ensure_topology_cache()
+        return (self._lines_cache or {}).get(area_id, [])
+
+    @property
+    @io_guarded(list)
+    def group_addresses(self) -> list[GroupAddressInfo]:
+        if self._pid is None:
+            return []
+        grouped = self._grouped_addresses()
+        if self._ga_cache is None or self._ga_cache[0] is not grouped:
+            listed = [
+                GroupAddressInfo(
+                    id=g.id,
+                    address=g.text,
+                    name=g.name,
+                    datapoint_type=g.datapoint_type,
+                    description=g.description,
+                    comment=plain_text(parse_rich_text(g.comment)),
+                    data_secure=g.data_secure,
+                    raw=g.address,
+                    security_mode=g.security_mode,
+                    forced_by=g.forced_by,
+                    central=g.central,
+                    written_by_another_program=g.written_by_another_program,
+                    written_by_another_program_from=g.written_by_another_program_from,
+                )
+                for _range_id, g in grouped
+            ]
+            self._ga_cache = (grouped, listed)
+        return self._ga_cache[1]
+
+    @io_guarded(lambda: None)
+    @revision_cached_by_args
+    def get_group_address(self, ga_id: int) -> GroupAddressInfo | None:
+        if self._pid is None:
+            return None
+        try:
+            g = self._svc.group_address(self._pid, ga_id)
+        except KeyError:
+            return None
+        return GroupAddressInfo(
+            id=g.id,
+            address=g.text,
+            name=g.name,
+            datapoint_type=g.datapoint_type,
+            description=g.description,
+            comment=plain_text(parse_rich_text(g.comment)),
+            data_secure=g.data_secure,
+            raw=g.address,
+            security_mode=g.security_mode,
+            forced_by=g.forced_by,
+            central=g.central,
+            written_by_another_program=g.written_by_another_program,
+            written_by_another_program_from=g.written_by_another_program_from,
+        )
+
+    @io_guarded(list)
+    def group_address_ids(self, address: str) -> list[int]:
+        """The ids of the group addresses shown as ``address``, without reading the others if it
+        is a valid one. Several when the project uses an address more than once."""
+        if self._pid is None:
+            return []
+        style = self.group_address_style
+        try:
+            value = parse_ga(address, style)
+        except ValueError:
+            value = -1
+        if not 0 <= value <= 0xFFFF:
+            # A project can contain and show an address beyond the KNX range.
+            return [g.id for g in self.group_addresses if g.address == address]
+        # parse_ga also reads "1/8/1" or "01/0/1", which no group address is shown as.
+        if format_ga(value, style) != address:
+            return []
+        return self._svc.group_address_ids(self._pid, value)
+
+    @io_guarded(lambda: False)
+    def has_group_address(self, ga_id: int) -> bool:
+        """Whether there is a group address with this id, without reading its details."""
+        return self._pid is not None and self._svc.has_group_address(self._pid, ga_id)
+
+    @io_guarded(list)
+    @revision_cached_by_args
+    def get_assignments_for_ga(self, ga_id: int) -> list[Assignment]:
+        if self._pid is None:
+            return []
+        return [
+            Assignment(
+                id=link.id,
+                com_object_id=link.com_object_id,
+                group_address_id=link.group_address_id,
+                is_sending=link.is_sending,
+            )
+            for link in self._svc.group_address_links(self._pid, ga_id)
+        ]
+
+    @io_guarded(list)
+    @revision_cached
+    def device_links(self) -> list["DeviceLinkInfo"]:
+        """Every group-address link with its device (``node_id``) and its com-object's flags, read in
+        one query: for views over the whole project, where a read per com-object is far too slow.
+        A flag the project leaves to the application comes from the device's group object, as the
+        Group Objects view shows it."""
+        if self._pid is None:
+            return []
+        flags = {
+            co.db_id: co.flags
+            for device in self.devices
+            for co in device.com_objects
+            if co.db_id is not None
+        }
+        return [
+            _effective_flags(link, flags.get(link.com_object_id))
+            for link in self._svc.device_links(self._pid)
+        ]
+
+    @io_guarded(list)
+    @revision_cached_by_args
+    def get_links_for_com_object(self, com_object_db_id: int) -> list[Assignment]:
+        """A device com-object's group-address links (the per-com-object direction, for the editor's
+        Group Objects view). ``com_object_db_id`` is ``ComObject.db_id``."""
+        if self._pid is None:
+            return []
+        return [
+            Assignment(
+                id=link.id,
+                com_object_id=link.com_object_id,
+                group_address_id=link.group_address_id,
+                is_sending=link.is_sending,
+            )
+            for link in self._svc.com_object_links(self._pid, com_object_db_id)
+        ]
+
+    def group_address_names(self) -> dict[int, str]:
+        """Map of group-address value (16-bit int) -> name, for labelling read-out addresses."""
+        out: dict[int, str] = {}
+        for ga in self.group_addresses:
+            address = _parse_group_address(ga.address)
+            if address is not None and ga.name:
+                out[address] = ga.name
+        return out
+
+    def expected_group_addresses(self, device: Device) -> dict[int, set[int]]:
+        """The project's planned group-address values (16-bit ints) per group-object number, for the
+        read-out comparison in the device-info view. Mirrors the links used for programming."""
+        out: dict[int, set[int]] = {}
+        for com_object in device.com_objects:
+            if com_object.db_id is None:
+                continue
+            for assignment in self.get_links_for_com_object(com_object.db_id):
+                ga = self.get_group_address(assignment.group_address_id)
+                if ga is None:
+                    continue
+                address = _parse_group_address(ga.address)
+                if address is not None:
+                    out.setdefault(com_object.number, set()).add(address)
+        return out
+
+    def group_communication_for(self, device: Device) -> "GroupCommunication | None":
+        """Collect a device's group-address links into a :class:`GroupCommunication` for programming.
+
+        Returns ``None`` when the device has no (parseable) individual address. Used by both the GUI
+        download flow and the embedded MCP server so both program identical address/association data.
+        """
+        from xknxeditor.download import GroupCommunication
+
+        device_address = _parse_individual_address(device.individual_address)
+        if device_address is None:
+            return None
+        domain_address, repeater_present, speakers = self._powerline_communication(
+            device
+        )
+        links = self.group_links_for(device, speakers)
+        return GroupCommunication(
+            device_address=device_address,
+            links=links,
+            filter_table=self._filter_table_for(device, device_address),
+            security=self._group_security(device),
+            domain_address=domain_address,
+            repeater_present=repeater_present,
+        )
+
+    def group_links_for(
+        self, device: Device, speakers: Collection[tuple[str, int]] = ()
+    ) -> "list[GroupObjectLink]":
+        """The device's group links by ComObjectRef, a sending one per linked object, also of a
+        device without an individual address; ``speakers`` are the (reference, address)
+        pairs of powerline group speakers."""
+        from xknxeditor.download.project_data import (
+            GroupObjectLink,
+            with_sending_links,
+        )
+
+        links: list[GroupObjectLink] = []
+        object_rows = [
+            (co.id, co.db_id) for co in device.com_objects if co.db_id is not None
+        ]
+        from editor_gui.plugin_providers import provider_for
+
+        if (
+            self._pid is not None
+            and device.app is not None
+            and provider_for(device) is not None
+        ):
+            row = next(
+                r for r in self._svc.devices(self._pid) if r.id == device.node_id
+            )
+            object_rows = [
+                (_qualified_com_object_ref(co, device.app.id), co.id)
+                for co in row.com_objects
+            ]
+        for reference, object_id in object_rows:
+            assert object_id is not None
+            for assignment in self.get_links_for_com_object(object_id):
+                ga = self.get_group_address(assignment.group_address_id)
+                if ga is None:
+                    continue
+                address = _parse_group_address(ga.address)
+                if address is None:
+                    continue
+                links.append(
+                    GroupObjectLink(
+                        com_object_ref_id=reference,
+                        group_address=address,
+                        sending=assignment.is_sending,
+                        group_speaker=(reference, address) in speakers,
+                    )
+                )
+        # A linked group object always sends on one of its group addresses.
+        return with_sending_links(links)
+
+    def _filter_table_for(self, device: Device, device_address: int) -> bytes | None:
+        """The group-address filter table of a coupler, computed from the whole topology (which
+        group addresses cross it); None for a device that is no coupler.
+
+        A line/backbone coupler (address x.y.0) filters between its line (or area) and the rest:
+        a non-coupler at .0 gets a table too, but its load procedure has no Router-object write,
+        so the extra image segment is unused. A segment coupler filters between its own segment
+        and the rest. The project's pass-through addresses are included, or the table blocks
+        addresses it was configured to always route: group addresses (or whole ranges) flagged
+        Unfiltered, and the AdditionalGroupAddresses of the segment the coupler feeds."""
+        from xknxeditor.download.filter_table import build_filter_table
+
+        routed = self._routed_group_addresses_for(device, device_address)
+        if routed is None:
+            return None
+        return build_filter_table(routed)
+
+    def _routed_group_addresses_for(
+        self,
+        device: Device,
+        device_address: int,
+        links: dict[int, set[int]] | None = None,
+    ) -> list[int] | None:
+        """The raw group-address values a coupler routes (see :meth:`_filter_table_for`); None
+        for a device that is no coupler. ``links`` reuses a prebuilt device→group-address map."""
+        from xknxeditor.download.filter_table import routed_group_addresses
+
+        sides = self._coupler_sides(device, device_address, links)
+        if sides is None:
+            return None
+        inside, outside, segment_id = sides
+        unfiltered, additional = self._coupler_pass_through(device_address, segment_id)
+        return routed_group_addresses(
+            inside, outside, unfiltered=unfiltered, additional=additional
+        )
+
+    @revision_cached
+    def _coupler_node_ids(self) -> frozenset[int]:
+        """Node ids of the devices that route group addresses through a filter table: segment
+        couplers, and line/area/backbone couplers (address x.y.0) whose application is a coupler;
+        a device without a settled address is excluded (its table cannot be computed). Cached per
+        revision because the device context menu asks per frame while it is open."""
+        from xknxeditor.download.filter_table import is_coupler_address
+
+        if self._pid is None:
+            return frozenset()
+        programs = self._svc.device_programs(self._pid)
+        ids: set[int] = set()
+        for device in self.devices:
+            address = _parse_individual_address(device.individual_address)
+            if address is None:
+                continue
+            if self._coupled_segment(device) is not None or (
+                is_coupler_address(address)
+                and self._coupler_device(programs.get(device.node_id)) is not None
+            ):
+                ids.add(device.node_id)
+        return frozenset(ids)
+
+    def is_coupler(self, node_id: int) -> bool:
+        """Whether the device routes group addresses through a filter table (a coupler with a
+        settled address); see :meth:`_coupler_node_ids`."""
+        return node_id in self._coupler_node_ids()
+
+    def coupler_filter_table(self, node_id: int) -> CouplerFilterTable | None:
+        """The coupler's computed filter table as the group addresses it routes, in address
+        order, each with its name and data type; None for a device that is no coupler (see
+        :meth:`is_coupler`). The same set the download writes into the coupler."""
+        device = self.find_device_by_node_id(node_id)
+        if device is None or not self.is_coupler(node_id):
+            return None
+        address = _parse_individual_address(device.individual_address)
+        if address is None:
+            return None
+        routed = self._routed_group_addresses_for(device, address)
+        if routed is None:
+            return None
+        by_raw = {g.raw: g for g in self.group_addresses}
+        entries: list[FilterTableEntry] = []
+        for raw in routed:
+            info = by_raw.get(raw)
+            if info is not None:
+                entries.append(
+                    FilterTableEntry(raw, info.address, info.name, info.datapoint_type)
+                )
+            else:
+                entries.append(
+                    FilterTableEntry(raw, _three_level_address(raw), "", None)
+                )
+        return CouplerFilterTable(device.individual_address, device.name, entries)
+
+    def _coupler_sides(
+        self,
+        device: Device,
+        device_address: int,
+        links: dict[int, set[int]] | None = None,
+    ) -> tuple[set[int], set[int], int | None] | None:
+        """The group addresses linked behind a coupler and in front of it, and the segment it
+        feeds for a segment coupler; None for a device that is no coupler (see
+        :meth:`_filter_table_for`). ``links`` reuses a prebuilt device→group-address map (see
+        :meth:`couplers_needing_download`) instead of reading it again."""
+        from xknxeditor.download.filter_table import is_behind, is_coupler_address
+
+        segment_id = self._coupled_segment(device)
+        if segment_id is None and not is_coupler_address(device_address):
+            return None
+        if links is None:
+            links = self._all_device_group_addresses()
+        segments = self.device_segments() if segment_id is not None else {}
+        inside: set[int] = set()
+        outside: set[int] = set()
+        for dev in (*self.devices, *self.unloaded_devices):
+            ia = _parse_individual_address(dev.individual_address)
+            if ia is None:
+                continue
+            behind = (
+                segments.get(dev.node_id) == segment_id
+                if segment_id is not None
+                else is_behind(ia, device_address)
+            )
+            (inside if behind else outside).update(links.get(ia, ()))
+        return inside, outside, segment_id
+
+    def _coupled_segment(self, device: Device) -> int | None:
+        """The segment a segment coupler feeds (the one it sits in, never a line's main segment);
+        None for any other device."""
+        if self._pid is None:
+            return None
+        segment_id = self.device_segments().get(device.node_id)
+        medium = self.segment_medium(segment_id) if segment_id is not None else None
+        if medium is None or medium[1]:
+            return None
+        program = self._svc.device_programs(self._pid).get(device.node_id)
+        coupler = self._coupler_device(program)
+        return segment_id if coupler is not None and coupler.segment_coupler else None
+
+    def _powerline_communication(
+        self, device: Device
+    ) -> tuple[int | None, bool, set[tuple[str, int]]]:
+        if (
+            self._pid is None
+            or device.app is None
+            or str(device.app.facts.mask_version).upper().removeprefix("MV-") != "17B0"
+        ):
+            return None, False, set()
+        rows = self._svc.devices(self._pid)
+        row = next((r for r in rows if r.id == device.node_id), None)
+        if row is None or row.segment is None or row.segment.domain_address is None:
+            raise ValueError("Set a Powerline domain address on the device's segment")
+        domain = row.segment.domain_address
+        repeater = any(
+            self._catalog.hardware_is_powerline_repeater(r.hardware2program_ref_id)
+            for r in rows
+            if r.segment is not None
+            and r.segment.medium_type == "MT-1"
+            and r.segment.domain_address == domain
+            and r.hardware2program_ref_id
+        )
+        speakers: set[tuple[str, int]] = set()
+        from xknxeditor.proj.core.acknowledgements import acknowledges
+
+        for co in row.com_objects:
+            for link in co.links:
+                ga = link.group_address
+                if acknowledges(co, ga):
+                    speakers.add(
+                        (_qualified_com_object_ref(co, device.app.id), ga.address)
+                    )
+        return domain, repeater, speakers
+
+    def _coupler_pass_through(
+        self, coupler_address: int, segment_id: int | None = None
+    ) -> tuple[list[int], list[int]]:
+        """``(unfiltered, additional)`` pass-through addresses for a coupler (of the segment
+        ``segment_id`` for a segment coupler); empty when unknown."""
+        if self._pid is None:
+            return [], []
+        return self._svc.coupler_pass_through(self._pid, coupler_address, segment_id)
+
+    # One guard for all reads: an import must not start between them and leave links out.
+    @io_guarded(dict)
+    def _all_device_group_addresses(self) -> dict[int, set[int]]:
+        """Map every device's raw individual address to the raw group addresses it links (send or
+        receive): those of its group objects and those assigned to its bus interfaces (a
+        visualisation reached over a tunnelling connection, for example). The coupler filter-table
+        computation uses this to decide which addresses cross a coupler (linked both behind it and
+        in front of it). A device whose product data is missing counts too: the project has its
+        links, and a table without them blocks telegrams the coupler has to route."""
+        raw_addresses = {ga.id: ga.raw for ga in self.group_addresses}
+        devices, without_product_data = self.devices, self.unloaded_devices
+        unloaded = {dev.node_id: set[int]() for dev in without_product_data}
+        linked: dict[int, set[int]] = {}  # by com object
+        for link in self.device_links():
+            raw = raw_addresses.get(link.group_address_id)
+            if raw is None:
+                continue
+            if link.device_id in unloaded:
+                unloaded[link.device_id].add(raw)
+            else:
+                linked.setdefault(link.com_object_id, set()).add(raw)
+        result: dict[int, set[int]] = {}
+        for dev in devices:
+            ia = _parse_individual_address(dev.individual_address)
+            if ia is None:
+                continue
+            gas = self._bus_interface_group_addresses(dev)
+            for co in dev.com_objects:
+                if co.db_id is not None:
+                    gas |= linked.get(co.db_id, set())
+            result[ia] = gas
+        for dev in without_product_data:
+            ia = _parse_individual_address(dev.individual_address)
+            if ia is not None:
+                gas = unloaded[dev.node_id] | self._bus_interface_group_addresses(dev)
+                result[ia] = result.get(ia, set()) | gas
+        return result
+
+    def _bus_interface_group_addresses(
+        self, device: Device | UnloadedDevice
+    ) -> set[int]:
+        """The raw group addresses assigned to the device's bus interfaces in use: those on the
+        device's own address (address index 0) always, those on an additional address only while
+        that address is set. Which address an interface is on is only in the product data; without
+        it all count, as an address too many in a filter table does less harm than a blocked
+        one."""
+        if self._pid is None:
+            return set()
+        assigned = self._svc.bus_interface_group_addresses(self._pid, device.node_id)
+        if not assigned:
+            return set()
+        if isinstance(device, UnloadedDevice):
+            return {address for addresses in assigned.values() for address in addresses}
+        indices = {ref: index for ref, _access, index in _bus_interfaces(device)}
+        addressed = {
+            info.index
+            for info in self._svc.additional_addresses(self._pid, device.node_id)
+            if info.address is not None
+        }
+        return {
+            address
+            for ref, addresses in assigned.items()
+            if indices.get(ref, 0) == 0 or indices[ref] in addressed
+            for address in addresses
+        }

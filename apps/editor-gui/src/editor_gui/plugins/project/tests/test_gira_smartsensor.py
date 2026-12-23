@@ -1064,6 +1064,64 @@ def test_compile_and_download_take_the_project_links(
     assert {"type": "DeviceRoutine", "name": "SmartSensor"} in shown["controls"]
 
 
+def test_compile_takes_the_sending_address_chosen(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, app: Any, config: Path
+) -> None:
+    (config / lkext.CHARSET_FILE).write_bytes(CHARSET)
+    proj, node_id = sensor(tmp_path, monkeypatch, app)
+    proj.setup_plugin(current(proj, node_id))
+    obj = model(proj, node_id).objects()[0]
+    _link(proj, node_id, obj.number, "1/2/4")
+    first = _link(proj, node_id, obj.number, "1/2/3")
+    reference = _ref(obj.number, obj.object_type)
+    co = next(c for c in current(proj, node_id).com_objects if c.id == reference)
+    assert co.db_id is not None
+
+    def compiled() -> tuple[Any, list[tuple[str, ...]]]:
+        device = current(proj, node_id)
+        data = proj.export_plugin_project(device)
+        image = read_x19(proj.export_plugin_image(device))
+        links = Model.read(read_stream(data)).objects()[0].links
+        return links, [block.lines for block in image.blocks]
+
+    links, before = compiled()
+    assert links == ((0x0A03, True), (0x0A04, False))
+    other = next(ga.id for ga in proj.group_addresses if ga.id != first)
+    assert proj.set_com_object_sending(co.db_id, other)
+    links, after = compiled()
+    assert links == ((0x0A04, True), (0x0A03, False))
+    assert after != before
+    assert proj.undo()
+    assert compiled() == (((0x0A03, True), (0x0A04, False)), before)
+
+
+def test_an_internal_group_that_sends_keeps_the_choice_from_the_project(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, app: Any, config: Path
+) -> None:
+    proj, node_id = sensor(tmp_path, monkeypatch, app)
+    proj.setup_plugin(current(proj, node_id))
+    number = model(proj, node_id).objects()[0].number
+    proj.edit_plugin_actions(current(proj, node_id), [{"action": "internal_create"}])
+    group = model(proj, node_id).internal_groups()[-1]
+    # Linked before any group address, the internal group is the sending one.
+    link = {"action": "internal_link", "group": group.handle, "object": number}
+    proj.edit_plugin_actions(current(proj, node_id), [link])
+    first = _link(proj, node_id, number, "1/2/4")
+    _link(proj, node_id, number, "1/2/3")
+    obj = model(proj, node_id).objects()[0]
+    reference = _ref(obj.number, obj.object_type)
+    co = next(c for c in current(proj, node_id).com_objects if c.id == reference)
+    assert co.db_id is not None
+    history = proj.history()
+    with pytest.raises(ValueError) as error:
+        proj.set_com_object_sending(co.db_id, first)
+    assert str(error.value) == S.PLUGIN_DECIDES_SENDING
+    assert proj.history() == history
+    unlink = {**link, "action": "internal_unlink"}
+    proj.edit_plugin_actions(current(proj, node_id), [unlink])
+    assert proj.set_com_object_sending(co.db_id, first)
+
+
 def _resources(proj: ProjectService, node_id: int) -> dict[str, str]:
     device = current(proj, node_id)
     mapping = proj.plugin_mapping(device)

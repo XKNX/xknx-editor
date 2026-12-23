@@ -43,6 +43,18 @@ msgstr "この場所はネットワーク・ドライブ上にあります：\n{
 msgid "Use a Local Copy"
 msgstr "ローカル・コピーを使用"
 
+msgid "Two Versions of the Project"
+msgstr "プロジェクトの2つのバージョン"
+
+msgid "{name} on the network drive and the editor's local copy of it are different, and each may have changes the other one lacks.\n\nNetwork file, last changed: {network}\nLocal copy, last changed: {local}\n\nChoose the version to go on with. The other one is kept as a separate file."
+msgstr "ネットワーク・ドライブ上の{name}とエディターのローカル・コピーの内容が異なります。それぞれに、もう一方にはない変更が含まれている可能性があります。\n\nネットワーク上のファイルの最終更新：{network}\nローカル・コピーの最終更新：{local}\n\n作業を続けるバージョンを選択してください。もう一方は別のファイルとして残されます。"
+
+msgid "Use Local Copy"
+msgstr "ローカル・コピーを使用"
+
+msgid "Use Network File"
+msgstr "ネットワーク上のファイルを使用"
+
 msgid "Working on a local copy; written back to {home} when you close the project."
 msgstr "ローカル・コピーで作業中です。プロジェクトを閉じるときに{home}へ書き戻されます。"
 
@@ -1615,6 +1627,17 @@ msgid "Exported {count} group address"
 msgid_plural "Exported {count} group addresses"
 msgstr[0] "{count}件のグループ・アドレスをエクスポートしました"
 
+msgid "Some characters became question marks, as the CSV file (Windows-1252) cannot hold them. Affected: {items}. Export as XML to keep them."
+msgstr "CSVファイル（Windows-1252）で表せない文字は疑問符に置き換えられました。対象: {items}。XMLでエクスポートすると文字は保持されます。"
+
+msgid "{count} group address"
+msgid_plural "{count} group addresses"
+msgstr[0] "グループ・アドレス{count}件"
+
+msgid "{count} group"
+msgid_plural "{count} groups"
+msgstr[0] "グループ{count}件"
+
 msgid "The original file had {count} installation. It was combined into one."
 msgid_plural "The original file had {count} installations. They were combined into one."
 msgstr[0] "元のファイルには{count}個のインストレーションがありました。1つに統合されました。"
@@ -1762,3 +1785,11 @@ msgstr "プロジェクトは変更のたびに自動的に保存されます"
 
 msgid "The project could not be saved as {path}: {error}. It is still open where it was."
 msgstr "プロジェクトを {path} として保存できませんでした: {error}。プロジェクトは元の場所で開いたままです。"
+
+msgid "Not saved as {path}: the project was closed, or another one was opened meanwhile."
+msgstr "{path} として保存しませんでした: その間にプロジェクトが閉じられたか、別のプロジェクトが開かれました。"
+
+
+
+msgid "Not exported to {path}: the project was closed, or another one was opened meanwhile."
+msgstr "{path} にエクスポートしませんでした: その間にプロジェクトが閉じられたか、別のプロジェクトが開かれました。"

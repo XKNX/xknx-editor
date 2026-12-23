@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 from pathlib import Path
+from typing import Any
 
 import pytest
 
@@ -748,6 +749,90 @@ def test_all_panel_sections_render_with_inventory(
         imgui.destroy_context(ctx)
 
 
+@pytest.mark.parametrize(
+    ("mac", "key", "pending"),
+    [
+        (False, "delete", "delete"),
+        (False, "backspace", ""),
+        (True, "delete", "delete"),
+        # The Delete key of a Mac's keyboard sends Backspace.
+        (True, "backspace", "delete"),
+    ],
+)
+def test_the_delete_key_deletes_in_the_tree_but_not_in_a_text_field(
+    project: ProjectService,
+    monkeypatch: pytest.MonkeyPatch,
+    mac: bool,
+    key: str,
+    pending: str,
+) -> None:
+    from imgui_bundle import imgui
+
+    from editor_gui.plugins.project.ui import gira_gateway as ui
+
+    device = add_device(project)
+    node_id = device.node_id
+    # The last channel cannot be deleted.
+    edit_configuration(project, device, action="channel", number=2)
+    device = project.find_device_by_node_id(node_id)
+    assert device is not None
+    panel = ui.GiraGatewayPanel(lambda *_: None, project)
+    state = panel._state(device)
+    state.selected_item = ("channel", 1, 1)
+    monkeypatch.setattr(ui, "mac_keys", lambda: mac)
+    focus = ""
+    real_child, real_input = imgui.begin_child, imgui.input_text
+
+    def begin_child(*args: Any) -> bool:
+        if focus == "tree":
+            imgui.set_next_window_focus()
+        return real_child(*args)
+
+    def input_text(*args: Any) -> tuple[bool, str]:
+        if focus == "field":
+            imgui.set_keyboard_focus_here()
+        return real_input(*args)
+
+    monkeypatch.setattr(imgui, "begin_child", begin_child)
+    monkeypatch.setattr(imgui, "input_text", input_text)
+    ctx = imgui.create_context()
+    try:
+        io = imgui.get_io()
+        io.display_size = imgui.ImVec2(900, 700)
+        io.backend_flags |= imgui.BackendFlags_.renderer_has_textures
+
+        def frames(count: int) -> None:
+            for _ in range(count):
+                imgui.new_frame()
+                imgui.begin("Test")
+                panel._tree(device, state)
+                imgui.end()
+                imgui.end_frame()
+
+        def press() -> None:
+            io.add_key_event(imgui.Key[key], True)
+            frames(1)
+            io.add_key_event(imgui.Key[key], False)
+            frames(1)
+
+        focus = "tree"
+        frames(2)
+        press()
+        assert state.tree_pending == pending
+
+        # The name typed for "Rename" is edited; the channel stays.
+        state.tree_pending, state.tree_name = "rename", "Desk"
+        focus = "field"
+        frames(2)
+        focus = ""
+        frames(2)
+        assert io.want_text_input
+        press()
+        assert state.tree_pending == "rename"
+    finally:
+        imgui.destroy_context(ctx)
+
+
 def test_native_page_dispatch_leaves_siblings_disabled() -> None:
     from editor_gui.native_pages import native_pages
 
@@ -997,7 +1082,7 @@ def test_recovered_parameters_are_added_and_undone_through_shared_recovery(
     )
     service = RecoverService(SimpleNamespace(project=project))
     cursor = project.cursor
-    assert service._add_recovered(entry, {}), entry.error
+    assert service._add_recovered(entry), entry.error
     device = project.find_device_by_address("1.1.8")
     assert device is not None
     current = configuration(device)
@@ -1547,3 +1632,34 @@ def test_r3_individual_battery_preserves_external_detection_reset(project, mode)
     assert configuration(device)[65029] == "0"
     edit_configuration(project, device, action="parameters", parameters={65026: "2"})
     assert configuration(project.find_device_by_node_id(node))[65029] == "1"
+
+
+@pytest.mark.parametrize(("level", "maximum"), [("90", "100"), ("170", "173")])
+def test_a_rejected_input_is_not_applied_with_the_approval_of_another_edit(
+    project: ProjectService, level: str, maximum: str
+) -> None:
+    from editor_gui.native_pages import confirmed_native_changes
+
+    node_id = project.add_device(
+        "P-1",
+        "HP-1",
+        "TW",
+        synthetic_application({1102: "120", 1103: "173", 1104: level, 1610: "90"}),
+    )
+    assert node_id is not None
+
+    def current() -> Device:
+        device = project.find_device_by_node_id(node_id)
+        assert device is not None
+        return device
+
+    with pytest.raises(ValueError):
+        project.set_param(current(), ref(1103), "100")
+    assert current().param_inputs == {ref(1103): "100"}
+    # Above the new minimum, the maximum is allowed. It would cut a power-on level of 170,
+    # which needs an approval of its own.
+    with confirmed_native_changes():
+        project.set_param(current(), ref(1102), "50")
+    values = configuration(current())
+    assert (values[1103], values[1104]) == (maximum, level)
+    assert current().param_inputs == {}

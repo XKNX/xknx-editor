@@ -691,10 +691,24 @@ def _apply(io: imgui.IO, event: dict[str, Any]) -> None:
         key = imgui_key(str(event.get("code", "")))
         if key is not None:
             io.add_key_event(key, bool(event["d"]))
+    elif kind == "press":
+        # A key pressed with Cmd on a Mac, whose release the browser does not report. ImGui takes
+        # two frames for it: a repeat ("r") that comes before the last press is through is left
+        # out, or a slow app would go on after the key is released.
+        key = imgui_key(str(event.get("code", "")))
+        if key is not None and not (event.get("r") and _keys_waiting()):
+            io.add_key_event(key, True)
+            io.add_key_event(key, False)
     elif kind == "text":
         io.add_input_characters_utf8(str(event.get("s", "")))
     elif kind == "focus":
         io.add_focus_event(bool(event.get("f")))
+
+
+def _keys_waiting() -> bool:
+    """Whether ImGui has key events it has not handled yet (it spreads them over frames)."""
+    queue = imgui.get_current_context().input_events_queue
+    return any(event.type == imgui.internal.InputEventType.key for event in queue)
 
 
 def encoded_texture(data: bytes) -> tuple[imgui.ImTextureRef, float, float] | None:

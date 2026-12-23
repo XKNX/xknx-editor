@@ -75,8 +75,11 @@ from xknxeditor.proj.core.product_prune import (
 from xknxeditor.proj.core.service import (
     AdditionalAddressError,
     AdditionalAddressInfo,
+    GroupAddressInUseError,
     GroupAddressSecurityError,
+    IndividualAddressInUseError,
     ProjectService,
+    ReservedGroupAddressError,
 )
 from xknxeditor.proj.core.trace_crypto import (
     current_marker,
@@ -106,12 +109,15 @@ __all__ = [
     "ExportCancelled",
     "ExportResult",
     "GaExport",
+    "GroupAddressInUseError",
     "GroupAddressSecurityError",
+    "IndividualAddressInUseError",
     "KeyExtractionError",
     "MyKnxError",
     "MyKnxSession",
     "ProductPruneReport",
     "ProjectService",
+    "ReservedGroupAddressError",
     "current_marker",
     "current_signing_key",
     "decrypt_comment",

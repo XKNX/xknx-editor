@@ -1,0 +1,905 @@
+import functools
+from collections.abc import (
+    Collection,
+)
+from dataclasses import dataclass, field
+from typing import Any, NamedTuple, cast
+
+from editor_gui.concurrency import (
+    io_guarded,
+    revision_cached,
+)
+from editor_gui.device import (
+    Device,
+    device_label,
+)
+from editor_gui.hardware_text import current_text
+from editor_gui.plugins.project.medium_text import (
+    medium_error_text,
+)
+from editor_gui.plugins.project.service_mixins._declared import Declared
+from editor_gui.plugins.project.service_mixins.project_info import (
+    _INSTALLATION,
+)
+from editor_gui.plugins.project.strings import S
+from xknxeditor.proj import (
+    AdditionalAddressError,
+)
+from xknxeditor.proj.core.addressing import (
+    parse_ia,
+)
+from xknxeditor.proj.core.bus_load import BusLoad, Hardware
+from xknxeditor.proj.core.coupler_rules import CouplerDevice
+from xknxeditor.proj.core.medium import (
+    IP_ROUTER_MASKS,
+    MEDIUM_RF,
+    MEDIUM_TP,
+    MediumError,
+    device_fits,
+    medium_name,
+)
+
+__all__ = [
+    "RouteCoupler",
+    "TopologyMixin",
+    "_Area",
+    "_Line",
+    "_Segment",
+    "_line_of",
+    "_program_options",
+    "additional_address_error_text",
+    "line_display_name",
+]
+
+
+def additional_address_error_text(exc: AdditionalAddressError) -> str:
+    """The message shown for a rejected additional individual address."""
+    if exc.kind == AdditionalAddressError.NOT_ENOUGH:
+        return S.ADDITIONAL_ADDRESSES_NOT_ENOUGH
+    if exc.kind == AdditionalAddressError.OTHER_LINE:
+        return S.ADDITIONAL_ADDRESS_OTHER_LINE.format(line=exc.address)
+    if exc.kind == AdditionalAddressError.IN_USE:
+        return S.ADDITIONAL_ADDRESS_IN_USE.format(address=exc.address)
+    if exc.kind == AdditionalAddressError.NO_LINE:
+        return S.ADDITIONAL_ADDRESS_NO_LINE
+    return S.ADDITIONAL_ADDRESS_INVALID
+
+
+def line_display_name(area_number: int, line: "_Line") -> str:
+    """A line's name; one without a name is called after its medium ("IP backbone line", "TP
+    main line", "TP line")."""
+    if line.name:
+        return line.name
+    if line.line_number != 0:
+        text = S.LINE_NAME
+    else:
+        text = S.BACKBONE_LINE_NAME if area_number == 0 else S.MAIN_LINE_NAME
+    return text.format(medium=medium_name(line.medium_type)).strip()
+
+
+@dataclass
+class _Area:
+    id: int
+    area_number: int
+    name: str
+    description: str = ""
+
+
+def _line_of(line: Any) -> "_Line":
+    """A line of the topology (a ``Line`` row) with its medium and its sub-segments."""
+    ordered = sorted(line.segments, key=lambda s: (s.number, s.id))
+    return _Line(
+        id=line.id,
+        area_id=line.area_id,
+        line_number=line.address,
+        name=line.name,
+        description=line.description,
+        medium_type=ordered[0].medium_type if ordered else MEDIUM_TP,
+        domain_address=ordered[0].domain_address if ordered else None,
+        bus_access=ordered[0].bus_access if ordered else None,
+        segments=[
+            _Segment(
+                id=s.id,
+                line_id=line.id,
+                number=s.number,
+                name=s.name,
+                medium_type=s.medium_type,
+                description=s.description,
+                domain_address=s.domain_address,
+            )
+            for s in ordered[1:]
+        ],
+        main_segment_id=ordered[0].id if ordered else None,
+    )
+
+
+@dataclass
+class _Segment:
+    id: int
+    line_id: int
+    number: int
+    name: str
+    medium_type: str
+    description: str = ""
+    domain_address: int | None = None
+
+
+@dataclass
+class _Line:
+    id: int
+    area_id: int
+    line_number: int
+    name: str
+    description: str = ""
+    # Its main segment's medium, domain address and bus connection, the line's.
+    medium_type: str = MEDIUM_TP
+    domain_address: int | None = None
+    bus_access: dict[str, str] | None = None
+    # Its sub-segments, in their order (the main segment is not among them).
+    segments: list[_Segment] = field(default_factory=list[_Segment])
+    main_segment_id: int | None = None
+
+
+class RouteCoupler(NamedTuple):
+    """A coupler of the project on the routes to devices (see
+    :meth:`ProjectService.route_couplers`): its individual address, the medium of its primary
+    and of its secondary side (``MT-…``), whether a download makes it block point-to-point and
+    broadcast messages; whether it routes system broadcasts onto IP (a KNXnet/IP router whose
+    application supports it), passes secured system broadcasts (its application is secure
+    enabled), and speaks KNX RF Multi (a TP1/RF Media Coupler)."""
+
+    address: str
+    primary: str
+    secondary: str
+    blocking: bool
+    ip_system_broadcast: bool = False
+    secure_system_broadcast: bool = False
+    rf_multi: bool = False
+
+
+def _program_options(device: Device | None) -> Any:
+    """The ``Static/Options`` of the device's application program, or ``None``."""
+    if device is None or device.app is None:
+        return None
+    static = getattr(device.app.program, "static", None)
+    return getattr(static, "options", None)
+
+
+class TopologyMixin(Declared):
+    def create_area(
+        self, area_number: int, name: str = "", medium_type: str | None = None
+    ) -> int | None:
+        """A new area; with ``medium_type`` also its main line of that medium (one undo
+        step). Raises ``ValueError`` for a number in use, ``MediumError`` for a medium the
+        rules refuse."""
+        if self._pid is None:
+            return None
+        area_id = self._svc.create_area(
+            self._pid, _INSTALLATION, area_number, name, medium_type=medium_type
+        )
+        self._bump()
+        return area_id
+
+    def new_line_media(self, area_number: int, line_number: int) -> list[str]:
+        """The media a new line ``line_number`` of the area ``area_number`` can have (line 0
+        of an area not there yet: a new area's main line)."""
+        if self._pid is None:
+            return []
+        return self._svc.new_line_media(
+            self._pid, _INSTALLATION, area_number, line_number
+        )
+
+    def remove_area(self, area_id: int, area_number: int = 0, name: str = "") -> None:
+        if self._topology_blocked("area", area_id, changes_addresses=True):
+            return
+        if self._pid is None:
+            return
+        step = functools.partial(self._svc.remove_area, self._pid, area_id)
+        if self._step_blocked(step):
+            return
+        step()
+        self._bump()
+
+    def rename_area(self, area_id: int, old_name: str, new_name: str) -> None:
+        if self._pid is None or old_name == new_name:
+            return
+        self._svc.rename_area(self._pid, area_id, new_name)
+        self._bump()
+
+    def create_line(
+        self,
+        area_id: int,
+        line_number: int,
+        name: str = "",
+        medium_type: str | None = None,
+    ) -> int | None:
+        """A new line of ``medium_type`` (by default the one a new line there gets); one undo
+        step. Raises ``ValueError`` for a number in use, ``MediumError`` for a medium the rules
+        refuse."""
+        if self._pid is None:
+            return None
+        line_id = self._svc.create_line(
+            self._pid, area_id, line_number, name, medium_type=medium_type
+        )
+        self._bump()
+        return line_id
+
+    def remove_line(
+        self, line_id: int, area_id: int = 0, line_number: int = 0, name: str = ""
+    ) -> None:
+        if self._topology_blocked("line", line_id, changes_addresses=True):
+            return
+        if self._pid is None:
+            return
+        step = functools.partial(self._svc.remove_line, self._pid, line_id)
+        if self._step_blocked(step):
+            return
+        step()
+        self._bump()
+
+    def rename_line(self, line_id: int, old_name: str, new_name: str) -> None:
+        if self._pid is None or old_name == new_name:
+            return
+        self._svc.rename_line(self._pid, line_id, new_name)
+        self._bump()
+
+    @io_guarded(dict)
+    @revision_cached
+    def device_segments(self) -> dict[int, int]:
+        """Every device's segment: ``node id -> segment id``."""
+        if self._pid is None:
+            return {}
+        return self._svc.device_segments(self._pid)
+
+    def device_rf_domain_address(self, device: Device) -> bytes | None:
+        """The domain address of the KNX RF line or segment ``device`` is on, as its 6 octets;
+        ``None`` on any other medium or without a domain address. A sub-segment without one of its
+        own has its RF line's."""
+        segment_id = self.device_segments().get(device.node_id)
+        if segment_id is None:
+            return None
+        self._ensure_topology_cache()
+        for lines in (self._lines_cache or {}).values():
+            for line in lines:
+                if line.main_segment_id == segment_id:
+                    medium, domain = line.medium_type, line.domain_address
+                else:
+                    segment = next(
+                        (s for s in line.segments if s.id == segment_id), None
+                    )
+                    if segment is None:
+                        continue
+                    medium, domain = segment.medium_type, segment.domain_address
+                    if domain is None and line.medium_type == MEDIUM_RF:
+                        domain = line.domain_address
+                if medium != MEDIUM_RF or domain is None:
+                    return None
+                return domain.to_bytes(6, "big")
+        return None
+
+    def route_couplers(self) -> list[RouteCoupler]:
+        """The couplers frames to a device can pass, as the project has them: every device at
+        a line's coupler address ``a.l.0`` (between the area's main line and the line) and at
+        an area's ``a.0.0`` (between the backbone and the main line), with the medium of its
+        primary side, of its secondary side, whether a download makes it block point-to-point
+        and broadcast messages (see :meth:`download_routing_blocking`), and what its product
+        supports (see :class:`RouteCoupler`)."""
+        if self._pid is None:
+            return []
+        self._ensure_topology_cache()
+        areas = {area.id: area.area_number for area in self._areas_cache or []}
+        media: dict[tuple[int, int], str] = {}
+        for area_id, lines in (self._lines_cache or {}).items():
+            for line in lines:
+                media[(areas.get(area_id, 0), line.line_number)] = line.medium_type
+        nodes: dict[str, int] = {}
+        for node_id, segment_id in self.device_segments().items():
+            address = self._device_address(node_id, segment_id)
+            if address is not None:
+                nodes.setdefault(address, node_id)
+        couplers: list[RouteCoupler] = []
+        for (area, line), medium in sorted(media.items()):
+            if line:
+                address = f"{area}.{line}.0"
+                primary = media.get((area, 0), MEDIUM_TP)
+            elif area:
+                address = f"{area}.0.0"
+                primary = media.get((0, 0), MEDIUM_TP)
+            else:
+                continue
+            node_id = nodes.get(address)
+            if node_id is None:
+                continue
+            device = self.find_device_by_node_id(node_id)
+            blocking = device is not None and bool(
+                self.download_routing_blocking(device)
+            )
+            options = _program_options(device)
+            tx, _rx = self._rf_capabilities(node_id)
+            couplers.append(
+                RouteCoupler(
+                    address,
+                    primary,
+                    medium,
+                    blocking,
+                    ip_system_broadcast=bool(
+                        options is not None and options.supports_ip_system_broadcast
+                    ),
+                    secure_system_broadcast=bool(
+                        device is not None
+                        and device.app is not None
+                        and device.app.facts.is_secure_enabled
+                    ),
+                    rf_multi=tx not in (None, "Ready"),
+                )
+            )
+        return couplers
+
+    def _rf_capabilities(self, node_id: int) -> tuple[str | None, str | None]:
+        """The RFTxCapabilities and RFRxCapabilities of the device's hardware program."""
+        assert self._pid is not None
+        try:
+            ref = self._svc.device(self._pid, node_id).hardware2program_ref_id
+        except KeyError:
+            return None, None
+        if not ref:
+            return None, None
+        return self._catalog.rf_capabilities(ref)
+
+    def rf_device_modes(self) -> dict[str, str]:
+        """The project's KNX RF Multi devices (whose hardware program's RF capabilities are
+        not Ready), by individual address, with the RF mode a media coupler uses towards them:
+        ``MultiFast`` for one that receives fast or slow, else ``Ready``."""
+        if self._pid is None:
+            return {}
+        modes: dict[str, str] = {}
+        for node_id, segment_id in self.device_segments().items():
+            tx, rx = self._rf_capabilities(node_id)
+            if tx in (None, "Ready") and rx in (None, "Ready"):
+                continue
+            address = self._device_address(node_id, segment_id)
+            if address is None:
+                continue
+            modes[address] = "MultiFast" if rx in ("ReadyFast", "Slow") else "Ready"
+        return modes
+
+    def device_ip_domain_address(self, device: Device) -> tuple[bytes | None, bool]:
+        """The domain address a KNX IP device gets by serial number with its individual
+        address, and whether it takes the commissioning as system broadcasts. The domain
+        address is the installation's routing multicast address, with the backbone key when
+        the device supports KNX IP Secure and the installation routes secured; ``None`` for a
+        device that is no IP device or whose IP configuration is not set by the tool."""
+        import ipaddress
+
+        from xknxeditor.download.ip_config import DEFAULT_ROUTING_MULTICAST_ADDRESS
+        from xknxeditor.download.rf_commissioning import ip_domain_address
+
+        if self._pid is None or device.app is None:
+            return None, False
+        try:
+            ref = self._svc.device(self._pid, device.node_id).hardware2program_ref_id
+        except KeyError:
+            return None, False
+        facts = device.app.facts
+        mask = str(facts.mask_version or "")
+        if not ref or not (
+            self._catalog.hardware_is_ip_enabled(ref)
+            or mask.startswith("MV-5")
+            or mask == "MV-091A"
+        ):
+            return None, False
+        if self._catalog.ip_config(ref) == "Custom":
+            return None, False
+        options = _program_options(device)
+        secure = facts.is_secure_enabled
+        system_broadcast = secure or bool(
+            options is not None and options.supports_ip_system_broadcast
+        )
+        installation = self._svc.installation_attributes(self._pid)
+        text = installation.get("IPRoutingMulticastAddress") or (
+            DEFAULT_ROUTING_MULTICAST_ADDRESS
+        )
+        try:
+            multicast = ipaddress.IPv4Address(text).packed
+        except ValueError:
+            return None, False
+        backbone = self.secure_backbone() if secure else None
+        key = backbone[0] if backbone is not None else None
+        return ip_domain_address(multicast, key), system_broadcast
+
+    def serial_number_known(self, device: Device) -> bool:
+        """Whether the serial number stored for ``device`` is known to be its own: a KNX IP
+        device with KNX IP Secure that was downloaded securely (it uses its Tool Key). Its address
+        then goes to it by serial number without looking for a device in programming mode first."""
+        if device.app is None or not device.app.facts.is_secure_enabled:
+            return False
+        if self.device_ip_domain_address(device)[0] is None:
+            return False
+        keys = self.device_keys(device)
+        return keys is not None and keys.loaded_tool_key is not None
+
+    def _line_of_segment(self, segment_id: int | None) -> tuple[int, _Line] | None:
+        """The area number and the line of the segment ``segment_id``."""
+        if segment_id is None:
+            return None
+        self._ensure_topology_cache()
+        areas = {area.id: area.area_number for area in self._areas_cache or []}
+        for area_id, lines in (self._lines_cache or {}).items():
+            for line in lines:
+                if segment_id == line.main_segment_id or any(
+                    s.id == segment_id for s in line.segments
+                ):
+                    return areas.get(area_id, 0), line
+        return None
+
+    def _device_address(self, node_id: int, segment_id: int | None) -> str | None:
+        """The individual address of the device ``node_id`` on ``segment_id``."""
+        found = self._line_of_segment(segment_id)
+        if found is None or self._pid is None:
+            return None
+        number = self._svc.device_placement(self._pid, node_id).address
+        if number is None:
+            return None
+        return f"{found[0]}.{found[1].line_number}.{number}"
+
+    def find_line(self, line_id: int) -> _Line | None:
+        """The line ``line_id`` with its medium and its sub-segments."""
+        found = self.find_topology("line", line_id)
+        return found if isinstance(found, _Line) else None
+
+    def find_segment(self, segment_id: int) -> _Segment | None:
+        """The sub-segment ``segment_id`` (a line's main segment is the line itself)."""
+        self._ensure_topology_cache()
+        return next(
+            (
+                segment
+                for lines in (self._lines_cache or {}).values()
+                for line in lines
+                for segment in line.segments
+                if segment.id == segment_id
+            ),
+            None,
+        )
+
+    def add_segment(
+        self, line_id: int, name: str | None = None, medium_type: str | None = None
+    ) -> int | None:
+        """A new sub-segment of the line, of ``medium_type`` (by default the medium a line
+        gives a new one); undoable. Raises ``MediumError`` when the line allows none."""
+        if self._pid is None:
+            return None
+        segment_id = self._svc.add_segment(
+            self._pid,
+            line_id,
+            medium_type=medium_type,
+            name=name or "",
+        )
+        self._bump()
+        return segment_id
+
+    def remove_segment(self, segment_id: int) -> None:
+        """Remove a sub-segment and its devices; undoable."""
+        if self._topology_blocked("segment", segment_id, changes_addresses=True):
+            return
+        if self._pid is None:
+            return
+        step = functools.partial(self._svc.remove_segment, self._pid, segment_id)
+        if self._step_blocked(step):
+            return
+        step()
+        self._bump()
+
+    def rename_segment(self, segment_id: int, name: str) -> None:
+        segment = self.find_segment(segment_id)
+        if self._pid is None or segment is None or segment.name == name:
+            return
+        self._svc.rename_segment(self._pid, segment_id, name)
+        self._bump()
+
+    def set_line_medium(self, line_id: int, medium_type: str) -> None:
+        """Change a line's medium (its main segment's); undoable. Raises ``MediumError`` when
+        the line holds devices or its segments do not allow it."""
+        if self._topology_blocked("line", line_id):
+            return
+        line = self.find_line(line_id)
+        if self._pid is None or line is None or line.medium_type == medium_type:
+            return
+        couplers, ip_routers = self._device_roles()
+        self._svc.set_line_medium(
+            self._pid,
+            line_id,
+            medium_type,
+            couplers=couplers,
+            ip_routers=ip_routers,
+            line_names=self._line_names(),
+        )
+        self._bump()
+
+    def _device_roles(self) -> tuple[set[int], set[int]]:
+        """The devices whose hardware is a coupler, and those that are KNXnet/IP routers (by
+        their application's mask version), as the catalog knows them."""
+        programs = self._svc.device_programs(cast(str, self._pid))
+        roles = self._catalog.program_roles(sorted(set(programs.values())))
+        couplers = {d for d, p in programs.items() if p in roles and roles[p][0]}
+        ip_routers = {
+            d
+            for d, p in programs.items()
+            if p in roles and roles[p][1] in IP_ROUTER_MASKS
+        }
+        return couplers, ip_routers
+
+    def _line_couplers(self) -> set[int]:
+        """The devices whose hardware is a coupler but no segment coupler: a change of their
+        individual address takes their group communication's downloaded state too."""
+        if self._pid is None:
+            return set()
+        couplers, _ip_routers = self._device_roles()
+        programs = self._svc.device_programs(self._pid)
+        return {
+            d
+            for d in couplers
+            if "SegmentCoupler" not in self._catalog.coupler_capabilities(programs[d])
+        }
+
+    @io_guarded(lambda: (dict[int, BusLoad](), dict[int, BusLoad]()))
+    @revision_cached
+    def bus_loads(self) -> "tuple[dict[int, BusLoad], dict[int, BusLoad]]":
+        """The devices and the bus current of every line and every segment (by line id and by
+        segment id), with the hardware the catalog knows."""
+        if self._pid is None:
+            return {}, {}
+        return self._svc.bus_loads(self._pid, self._hardware())
+
+    def _hardware(self) -> "dict[str, Hardware]":
+        """What the catalog tells about the hardware of the project's devices, by program."""
+        programs = self._svc.device_programs(cast(str, self._pid))
+        power = self._catalog.program_power(sorted(set(programs.values())))
+        return {
+            program: Hardware(current, power_supply, coupler)
+            for program, (current, power_supply, coupler) in power.items()
+        }
+
+    def bus_load_texts(self, kind: str, element_id: int) -> tuple[int, str] | None:
+        """The number of devices and the bus current of a line, a segment, an area's main line
+        or the backbone, as their details show them; None for other elements."""
+        lines, segments = self.bus_loads()
+        if kind == "segment":
+            load = segments.get(element_id)
+        elif kind in ("area", "backbone"):
+            main = self._main_line(element_id)
+            load = lines.get(main.id) if main is not None else None
+        elif kind == "line":
+            load = lines.get(element_id)
+        else:
+            return None
+        if load is None:
+            return None
+        return load.devices, current_text(
+            load.current, load.estimated, S.BUS_CURRENT_ESTIMATED
+        )
+
+    def device_bus_current_text(self, node_id: int) -> str:
+        """A device's own bus current as its details show it: its hardware's, else the
+        estimate it needs on its line; "-" for neither."""
+        if self._pid is None:
+            return "-"
+        try:
+            program = self._svc.device_placement(
+                self._pid, node_id
+            ).hardware2program_ref_id
+            power = self._catalog.program_power([program]) if program else {}
+            row = power.get(program or "")
+            value, estimated = self._svc.device_bus_current(
+                self._pid, node_id, Hardware(*row) if row is not None else None
+            )
+        except KeyError:
+            return "-"
+        return current_text(value, estimated, S.BUS_CURRENT_ESTIMATED)
+
+    def _line_names(self) -> dict[int, str]:
+        """Every line's name as the tree shows it ("IP main line" for an unnamed main line)."""
+        return {
+            line.id: line_display_name(area.area_number, line)
+            for area in self.get_areas()
+            for line in self.get_lines(area.id)
+        }
+
+    def set_segment_medium(self, segment_id: int, medium_type: str) -> None:
+        """Change a sub-segment's medium; undoable. Raises ``MediumError`` when it holds devices
+        or its line does not allow it."""
+        if self._topology_blocked("segment", segment_id):
+            return
+        segment = self.find_segment(segment_id)
+        if self._pid is None or segment is None or segment.medium_type == medium_type:
+            return
+        couplers, ip_routers = self._device_roles()
+        self._svc.set_segment_medium(
+            self._pid,
+            segment_id,
+            medium_type,
+            couplers=couplers,
+            ip_routers=ip_routers,
+            line_names=self._line_names(),
+        )
+        self._bump()
+
+    def segment_medium(self, segment_id: int) -> tuple[str, bool] | None:
+        """A segment's medium and whether it is its line's main segment; None for no such
+        segment."""
+        self._ensure_topology_cache()
+        for lines in (self._lines_cache or {}).values():
+            for line in lines:
+                if line.main_segment_id == segment_id:
+                    return line.medium_type, True
+                for segment in line.segments:
+                    if segment.id == segment_id:
+                        return segment.medium_type, False
+        return None
+
+    def _coupler_device(
+        self, hardware2program_ref_id: str | None
+    ) -> CouplerDevice | None:
+        """What the coupler rules need of a device's hardware program; None for a device that
+        is neither a coupler nor a KNXnet/IP router (or one the catalog lacks)."""
+        if not hardware2program_ref_id:
+            return None
+        profile = self._catalog.program_media(hardware2program_ref_id)
+        roles = self._catalog.program_roles([hardware2program_ref_id]).get(
+            hardware2program_ref_id
+        )
+        if profile is None or roles is None:
+            return None
+        is_coupler, mask = roles
+        if not is_coupler and mask not in IP_ROUTER_MASKS:
+            return None
+        capabilities = self._catalog.coupler_capabilities(hardware2program_ref_id)
+        return CouplerDevice(
+            media=frozenset(profile[0]),
+            mask=mask,
+            is_coupler=is_coupler,
+            segment_coupler="SegmentCoupler" in capabilities,
+            ip_router=is_coupler
+            and self._catalog.hardware_is_ip_enabled(hardware2program_ref_id)
+            and self._catalog.ip_config(hardware2program_ref_id) != "Custom",
+        )
+
+    def _coupler_of(
+        self, node_id: int, hardware2program_ref_id: str | None
+    ) -> tuple[CouplerDevice, str] | None:
+        """A device's coupler data and name for the coupler rules (see ``CouplerOf``)."""
+        device = self._coupler_device(hardware2program_ref_id)
+        if device is None:
+            return None
+        found = self.find_device_by_node_id(node_id)
+        return device, device_label(found) if found is not None else str(node_id)
+
+    def move_line(self, line_id: int, area_id: int) -> str | None:
+        """Put a sub line into another area ("Move to"), one undo step: it keeps its number when
+        that is free there, else gets the lowest free one; its devices keep their device
+        numbers. The reason it cannot be, or None."""
+        if self._topology_blocked("line", line_id, changes_addresses=True):
+            return
+        if self._pid is None:
+            return None
+        _couplers, ip_routers = self._device_roles()
+        try:
+            step = functools.partial(
+                self._svc.move_line,
+                self._pid,
+                line_id,
+                area_id,
+                coupler_of=self._coupler_of,
+                ip_routers=ip_routers,
+                line_names=self._line_names(),
+                couplers=self._line_couplers(),
+            )
+            if self._step_blocked(step):
+                return None
+            step()
+        except MediumError as error:
+            return medium_error_text(error)
+        except KeyError as error:
+            return str(error.args[0])
+        self._bump()
+        return None
+
+    def move_segment(self, segment_id: int, line_id: int) -> str | None:
+        """Put a sub-segment onto another line ("Move to"), one undo step: it gets the line's
+        lowest free segment number, its devices keep their numbers unless one is taken there.
+        The reason it cannot be, or None."""
+        if self._topology_blocked("segment", segment_id, changes_addresses=True):
+            return
+        if self._pid is None:
+            return None
+        _couplers, ip_routers = self._device_roles()
+        try:
+            step = functools.partial(
+                self._svc.move_segment,
+                self._pid,
+                segment_id,
+                line_id,
+                coupler_of=self._coupler_of,
+                ip_routers=ip_routers,
+                line_names=self._line_names(),
+                couplers=self._line_couplers(),
+            )
+            if self._step_blocked(step):
+                return None
+            step()
+        except MediumError as error:
+            return medium_error_text(error)
+        except AdditionalAddressError as error:
+            return additional_address_error_text(error)
+        except KeyError as error:
+            return str(error.args[0])
+        self._bump()
+        return None
+
+    def check_device_medium(
+        self,
+        hardware2program_ref_id: str | None,
+        segment_id: int,
+        label: str,
+        *,
+        moving: Collection[int] = (),
+        check_couplers: bool = True,
+    ) -> None:
+        """Raise a ``MediumError`` naming the device ``label`` when it may not go to the segment:
+        a coupler or KNXnet/IP router by the rules of ``coupler_rules`` (unless not
+        ``check_couplers``; ``moving`` are the devices being moved there), any other device when
+        its hardware does not support the segment's medium. A device whose hardware the catalog
+        lacks or lists without media is not checked."""
+        if not hardware2program_ref_id:
+            return
+        profile = self._catalog.program_media(hardware2program_ref_id)
+        target = self.segment_medium(segment_id)
+        if profile is None or target is None:
+            return
+        media, coupler = profile
+        medium, main = target
+        device = (
+            self._coupler_device(hardware2program_ref_id) if check_couplers else None
+        )
+        if device is not None and self._pid is not None:
+            _couplers, ip_routers = self._device_roles()
+            self._svc.check_coupler(
+                self._pid,
+                segment_id,
+                device,
+                label,
+                ip_routers=ip_routers,
+                moving=moving,
+                line_names=self._line_names(),
+            )
+        if coupler or not media or device_fits(medium, media):
+            return
+        raise MediumError(
+            "device_line_medium" if main else "device_segment_medium", device=label
+        )
+
+    def _check_line_medium(self, node_id: int, address: str) -> None:
+        """Raise a ``MediumError`` when the individual address ``address`` moves the device to
+        another line, onto a main segment whose medium its hardware does not support."""
+        try:
+            area_number, line_number, _device = parse_ia(address)
+            placement = self._svc.device_placement(cast(str, self._pid), node_id)
+        except (KeyError, ValueError):
+            return
+        area = next((a for a in self.get_areas() if a.area_number == area_number), None)
+        line = next(
+            (
+                ln
+                for ln in (self.get_lines(area.id) if area is not None else [])
+                if ln.line_number == line_number
+            ),
+            None,
+        )
+        if line is None or line.id == placement.line_id or line.main_segment_id is None:
+            return
+        device = self.find_device_by_node_id(node_id)
+        self.check_device_medium(
+            placement.hardware2program_ref_id,
+            line.main_segment_id,
+            device_label(device) if device is not None else address,
+            check_couplers=False,
+        )
+
+    def unlink_device(self, node_id: int) -> None:
+        """Take a device off its line ("Unlink"): it is on no line then, without an individual
+        address. Undoable; nothing for a device on no line."""
+        if self._pid is None or self._address_change_blocked(node_id):
+            return
+        step = functools.partial(
+            self._svc.unlink_device,
+            self._pid,
+            node_id,
+            couplers=self._line_couplers(),
+        )
+        if self._step_blocked(step):
+            return
+        step()
+        self._bump()
+
+    def park_device(self, node_id: int) -> None:
+        """Clear a device's device number ("Park"): it stays on its line ("1.5.-"). Undoable;
+        nothing for a device without one."""
+        if self._pid is None or self._address_change_blocked(node_id):
+            return
+        step = functools.partial(
+            self._svc.park_device, self._pid, node_id, couplers=self._line_couplers()
+        )
+        if self._step_blocked(step):
+            return
+        step()
+        self._bump()
+
+    @io_guarded(dict)
+    @revision_cached
+    def device_lines(self) -> dict[int, str]:
+        """The line of every device on one, as its individual address starts: ``node id ->
+        "1.5"``; a device without a device number shows as "1.5.-"."""
+        place: dict[int, str] = {}
+        for area in self.get_areas():
+            for line in self.get_lines(area.id):
+                text = f"{area.area_number}.{line.line_number}"
+                for segment_id in (
+                    line.main_segment_id,
+                    *(s.id for s in line.segments),
+                ):
+                    if segment_id is not None:
+                        place[segment_id] = text
+        return {
+            node_id: place[segment_id]
+            for node_id, segment_id in self.device_segments().items()
+            if segment_id in place
+        }
+
+    def parked_address(self, node_id: int) -> str:
+        """Its line's address with "-" ("1.5.-") for a device on a line, "" on no line: what
+        shows for it while it has no device number."""
+        line = self.device_lines().get(node_id)
+        return f"{line}.-" if line is not None else ""
+
+    def move_device_to_segment(self, node_id: int, segment_id: int) -> None:
+        """Move a device to a segment: within its line it keeps its address, into another line
+        it gets that line's lowest free one. Undoable. Raises ``MediumError`` when the device's
+        hardware does not support the segment's medium, ``ValueError`` when the line is full."""
+        if self._pid is None or self._address_change_blocked(node_id):
+            return
+        placement = self._svc.device_placement(self._pid, node_id)
+        if placement.segment_id == segment_id:
+            return
+        device = self.find_device_by_node_id(node_id)
+        label = device_label(device) if device is not None else str(node_id)
+        self.check_device_medium(
+            placement.hardware2program_ref_id, segment_id, label, moving={node_id}
+        )
+        target_line = next(
+            (
+                line
+                for lines in (self._lines_cache or {}).values()
+                for line in lines
+                if line.main_segment_id == segment_id
+                or any(s.id == segment_id for s in line.segments)
+            ),
+            None,
+        )
+        if target_line is None:
+            raise ValueError(f"no segment with id {segment_id}")
+        address = (
+            placement.address
+            if target_line.id == placement.line_id
+            else self._svc.next_free_individual_address(self._pid, target_line.id)
+        )
+        step = functools.partial(
+            self._svc.move_device,
+            self._pid,
+            node_id,
+            segment_id,
+            address,
+            couplers=self._line_couplers(),
+        )
+        if self._step_blocked(step):
+            return
+        step()
+        self._bump()

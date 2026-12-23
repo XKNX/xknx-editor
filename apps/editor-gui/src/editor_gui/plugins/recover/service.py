@@ -83,16 +83,21 @@ class RecoverEntry:
     verify_changed: int | None = None
     verify_default: int | None = None
     verify_runtime: int | None = None
-    # True once this device has been written into the open project (so it is not
-    # added twice by live auto-apply and a later explicit apply).
+    # True once this device has been written into a project, or was found in it (live
+    # auto-apply does not add it again). Whether that is the project open now:
+    # ``RecoverService.is_applied``.
     applied: bool = False
     # True once live auto-apply has tried this device: a failed one is not retried every
     # frame, only by an explicit add.
     auto_tried: bool = False
-    # Why the last attempt to add it to a project failed, shown in its details.
+    # Why the last attempt to add it to a project failed, or why a search again did not
+    # replace it there, shown in its details.
     error: str | None = None
     # The device this recovery added to the project, which a search again replaces.
     device_id: int | None = None
+    # The project session ``applied`` and ``device_id`` belong to: in another project, that id
+    # is another device's.
+    session: int | None = None
 
     @property
     def recoverable(self) -> bool:
@@ -241,6 +246,8 @@ class RecoverService:
         self.effort = RecoveryEffort.MEDIUM
         # A search again in what was read (no bus), run on a worker thread.
         self._search: Future[list[tuple[RecoverEntry, RecoveredDevice]]] | None = None
+        # The devices with a new result of it, still to be replaced in the project.
+        self._searched: list[RecoverEntry] = []
 
     def set_logger(self, log: Logger) -> None:
         self._log = log
@@ -252,6 +259,10 @@ class RecoverService:
 
     def has_project(self) -> bool:
         return self._api.project.is_open
+
+    def waiting(self) -> bool:
+        """Whether a background task holds the project, so nothing can be added right now."""
+        return self._api.project.loading
 
     @property
     def busy(self) -> bool:
@@ -644,13 +655,23 @@ class RecoverService:
     # --- polling (UI thread) ----------------------------------------------
 
     def poll(self) -> None:
-        """Add newly read devices to the open project (when ``auto_apply``) and advance the
-        phase when a pending bus operation has finished."""
-        # Live: as soon as a device has been read, add it to the open project so it
-        # shows under Devices immediately (not only after an explicit apply).
-        self._auto_apply()
+        """Advance the phase when a pending bus operation or search has finished, and write what
+        was read into the open project: the new results of a search again, and newly read
+        devices (when ``auto_apply``)."""
         self.advance()
         self._finish_search()
+        # While a background task holds the project it reads as empty: a later frame writes. The
+        # lock is kept for the whole write, so none can take the project in the middle of it.
+        lock = self._api.project.io_lock
+        if not lock.acquire(blocking=False):
+            return
+        try:
+            self._replace_searched()
+            # Live: as soon as a device has been read, add it to the open project so it
+            # shows under Devices immediately (not only after an explicit apply).
+            self._auto_apply()
+        finally:
+            lock.release()
 
     def advance(self) -> None:
         """Advance the phase when a pending bus operation has finished (no project edits)."""
@@ -694,7 +715,7 @@ class RecoverService:
     def start_search_again(self) -> None:
         """Search the parameters of the selected devices whose result does not fit what was read
         off them again, with ``effort``, in what was read: no bus. A device already added to
-        the project is replaced when the search ends (see :meth:`_finish_search`)."""
+        the open project is replaced when the search ends (see :meth:`_replace_searched`)."""
         if self.busy or self._search is not None:
             return
         targets = [entry for entry in self.entries if _incomplete(entry)]
@@ -743,15 +764,14 @@ class RecoverService:
         threading.Thread(target=run, name="recover-search", daemon=True).start()
 
     def _finish_search(self) -> None:
-        """Take the results of a finished search again: each device gets its new result, and
-        one this recovery added to the project is replaced by it (one undo step)."""
+        """Take the results of a finished search again: each device gets its new result (no
+        project edits)."""
         search = self._search
         if search is None or not search.done():
             return
         self._search = None
         self.recover_current = ""
         self.phase = "recovered"
-        ga_ids: dict[int, int] = {}
         for entry, recovered in search.result():
             entry.recovered = recovered
             entry.state = _recovered_state(recovered)
@@ -765,13 +785,47 @@ class RecoverService:
                     differing_bytes=recovered.parameters.differing_bytes,
                     differing_objects=recovered.parameters.differing_objects,
                 )
-            replaced = entry.device_id
+            self._searched.append(entry)
+
+    def _replace_searched(self) -> None:
+        """Replace the devices this recovery added to the project open now by their new results
+        (one undo step each). One that was removed or changed since is left alone."""
+        from editor_gui.plugins.recover.strings import S
+
+        entries, self._searched = self._searched, []
+        for entry in entries:
             if (
-                entry.applied
-                and replaced is not None
-                and self._api.project.find_device_by_node_id(replaced) is not None
+                entry.recovered is None
+                or entry.device_id is None
+                or not self.is_applied(entry)
             ):
-                self._add_recovered(entry, ga_ids, replace=replaced)
+                continue
+            if self._is_added_device(entry, entry.device_id):
+                self._add_recovered(entry, replace=entry.device_id)
+                continue
+            # The new result is not in the project: it can be added when asked for, but is not
+            # added by itself next to what the user made of the device.
+            entry.applied = False
+            entry.auto_tried = True
+            entry.device_id = None
+            entry.error = S.NOT_REPLACED
+            if self._log is not None:
+                self._log.warning("device not replaced", address=entry.address)
+
+    def _is_added_device(self, entry: RecoverEntry, device_id: int) -> bool:
+        """Whether the device ``device_id`` is still the one ``entry`` was added as. The database
+        gives the id of a removed device to the next one, so the address and the product have
+        to be the same too."""
+        project = self._api.project
+        device = project.find_device_by_node_id(device_id)
+        info = project.get_device_info(device_id)
+        return (
+            device is not None
+            and info is not None
+            and device.individual_address == entry.address
+            and info.product_ref_id == entry.product_ref_id
+            and info.hardware2program_ref_id == entry.hardware2program_ref_id
+        )
 
     # --- read-only round-trip verification --------------------------------
 
@@ -1236,14 +1290,30 @@ class RecoverService:
         """Add newly-recovered devices to the open project (live), if enabled."""
         if not self.auto_apply or not self._api.project.is_open:
             return
-        ga_ids: dict[int, int] = {}
         for entry in self.entries:
             if entry.applied or entry.auto_tried or entry.version_mismatch:
                 continue
             if entry.recovered is None or entry.product_ref_id is None:
                 continue
             entry.auto_tried = True
-            self._add_recovered(entry, ga_ids)
+            self._add_recovered(entry)
+
+    def is_applied(self, entry: RecoverEntry) -> bool:
+        """Whether ``entry`` was added to the project open now, or found in it."""
+        return entry.applied and entry.session == self._api.project.download_generation
+
+    def entry_state(self, entry: RecoverEntry) -> str:
+        """The state of ``entry`` as shown: that it was found in a project says nothing about
+        another one opened since."""
+        from editor_gui.plugins.recover.strings import S
+
+        if (
+            entry.state == S.STATE_EXISTS
+            and entry.recovered is not None
+            and not self.is_applied(entry)
+        ):
+            return _recovered_state(entry.recovered)
+        return entry.state
 
     def apply_to_project(self) -> int:
         """Write every selected recovered device not yet added into the open project, retrying
@@ -1253,18 +1323,19 @@ class RecoverService:
 
     def _apply_pending(self) -> tuple[int, int]:
         """Add every selected recovered device not yet added; returns (added, failed)."""
-        ga_ids: dict[int, int] = {}
         added = 0
         failed = 0
-        for entry in self.chosen():
-            if entry.applied or entry.application is None:
-                continue
-            if entry.product_ref_id is None:
-                continue
-            if self._add_recovered(entry, ga_ids):
-                added += 1
-            elif entry.error is not None:
-                failed += 1
+        # Held for all of them: the project reads as empty while a background task has it.
+        with self._api.project.io_lock:
+            for entry in self.chosen():
+                if self.is_applied(entry) or entry.application is None:
+                    continue
+                if entry.product_ref_id is None:
+                    continue
+                if self._add_recovered(entry):
+                    added += 1
+                elif entry.error is not None:
+                    failed += 1
         return added, failed
 
     def _report_apply(self, status: str, failed: int) -> None:
@@ -1304,7 +1375,7 @@ class RecoverService:
         return added
 
     def _add_recovered(
-        self, entry: RecoverEntry, ga_ids: dict[int, int], *, replace: int | None = None
+        self, entry: RecoverEntry, *, replace: int | None = None
     ) -> bool:
         """Add a recovered device to the project; with ``replace`` instead of the device of
         that node id (in the same undo step). Returns whether it was added."""
@@ -1323,6 +1394,9 @@ class RecoverService:
             and project.find_device_by_address(entry.address) is not None
         ):
             entry.applied = True
+            entry.session = project.download_generation
+            # Not the device an earlier add may have made, in another project.
+            entry.device_id = None
             entry.state = S.STATE_EXISTS
             # Not a failure any more, even if an earlier attempt failed.
             entry.error = None
@@ -1457,7 +1531,7 @@ class RecoverService:
                     device, number_to_ref = native
                 else:
                     self._apply_flags(device, recovered, number_to_ref)
-                self._apply_links(device, recovered, number_to_ref, ga_ids)
+                self._apply_links(device, recovered, number_to_ref)
                 project.recalculate_params(
                     device_id, list(recovered.parameters.values), stored=True
                 )
@@ -1487,6 +1561,9 @@ class RecoverService:
                     )
             return False
         entry.applied = True
+        entry.session = project.download_generation
+        # Not "skipped" or "failed" any more, as an earlier attempt may have left it.
+        entry.state = _recovered_state(recovered)
         entry.error = None
         return True
 
@@ -1563,10 +1640,12 @@ class RecoverService:
         device: Any,
         recovered: RecoveredDevice,
         number_to_ref: dict[int, str],
-        ga_ids: dict[int, int],
     ) -> None:
         project = self._api.project
-        for link in recovered.links:
+        # Only for this device: when adding it fails, the group addresses made here are gone.
+        ga_ids: dict[int, int] = {}
+        # The sending ones first (see object_linking.sending_first).
+        for link in sorted(recovered.links, key=lambda link: not link.sending):
             ref_id = number_to_ref.get(link.group_object_number)
             com_object = device.find_com_object(ref_id) if ref_id is not None else None
             db_id = (

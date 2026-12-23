@@ -250,6 +250,12 @@ msgstr "拡張コピー"
 msgid "Replace Device"
 msgstr "デバイスを置換する"
 
+msgid "A device cannot replace itself. Select another device."
+msgstr "デバイスをそれ自体で置換することはできません。別のデバイスを選択してください。"
+
+msgid "Nothing was changed: {reason}"
+msgstr "何も変更されていません：{reason}"
+
 msgid "Swap a device for another model (a template device already in the project), keeping its group-address links. Group objects are matched by number and size; unmatched ones are reported. Parameters are not carried over."
 msgstr "デバイスを別のモデル（プロジェクト内にあるテンプレート・デバイス）に置き換え、グループ・アドレスのリンクを保持します。グループ・オブジェクトは番号とサイズで照合され、一致しないものは報告されます。パラメータは引き継がれません。"
 
@@ -288,6 +294,18 @@ msgstr "KNX プロジェクト (*.knxproj *.xknx *.zip)"
 
 msgid "Compared with {name}:"
 msgstr "{name} と比較："
+
+msgid "Unfiltered"
+msgstr "フィルタなし"
+
+msgid "Comment formatted differently"
+msgstr "コメントの書式が異なる"
+
+msgid "Security key differs"
+msgstr "セキュリティキーが異なる"
+
+msgid "Stored settings differ (not shown as a parameter or group object)"
+msgstr "保存された設定が異なる（パラメータやグループ・オブジェクトとしては表示されない）"
 
 msgid "No differences in devices or group addresses."
 msgstr "デバイスやグループ・アドレスに差異はありません。"
@@ -859,6 +877,12 @@ msgstr "状態"
 msgid "no fault reported"
 msgstr "異常は報告されていません"
 
+msgid "differs from the project: {value}"
+msgstr "プロジェクトと異なります: {value}"
+
+msgid "now in the project instead of {value}"
+msgstr "{value} の代わりにプロジェクトに保存されました"
+
 msgid "differs from project V{version} — program to apply"
 msgstr "プロジェクトの V{version} と異なります — 反映するにはプログラムしてください"
 
@@ -885,6 +909,21 @@ msgstr "割り当てられた IP アドレス"
 
 msgid "An invalid IP address was specified."
 msgstr "無効な IP アドレスが指定されました。"
+
+msgid "{address} is a multicast address, not a device address"
+msgstr "{address} はマルチキャストアドレスであり、デバイスのアドレスではありません"
+
+msgid "{address} is a loopback address, not a device address"
+msgstr "{address} はループバックアドレスであり、デバイスのアドレスではありません"
+
+msgid "{address} is a broadcast address, not a device address"
+msgstr "{address} はブロードキャストアドレスであり、デバイスのアドレスではありません"
+
+msgid "{address} is not a device address"
+msgstr "{address} はデバイスのアドレスではありません"
+
+msgid "{mask} is not a valid subnet mask"
+msgstr "{mask} は有効なサブネットマスクではありません"
 
 msgid "Change assigned IP address of '{0}' to '{1}'."
 msgstr "'{0}' の割り当て IP アドレスを '{1}' に変更しました。"
@@ -933,6 +972,15 @@ msgstr "アプリケーションプログラムを変更中…"
 
 msgid "Changing the application program failed"
 msgstr "アプリケーションプログラムの変更に失敗しました"
+
+msgid "Change '{name}' to {program}? The device starts with the defaults of that application program and loses what is listed below. This can be undone."
+msgstr "「{name}」を{program}に変更しますか？デバイスはそのアプリケーションプログラムのデフォルトから始まり、以下の内容が失われます。この操作は元に戻せます。"
+
+msgid "Settings of Group Objects ({count})"
+msgstr "グループ・オブジェクトの設定（{count}）"
+
+msgid "Names of Channels ({count})"
+msgstr "チャンネルの名前（{count}）"
 
 msgid "Updating the application program failed"
 msgstr "アプリケーションプログラムの更新に失敗しました"
@@ -1662,8 +1710,38 @@ msgstr "転送"
 
 msgid ""
 "XKNX Editor only reads this gateway so far. Use ETS to change its DALI "
-"configuration. The values shown are not verified yet, compare them with ETS."
-msgstr "XKNX Editorは現在、このゲートウェイの読み取りのみに対応しています。DALI設定の変更にはETSを使用してください。表示される値はまだ検証されていないため、ETSと比較してください。"
+"configuration."
+msgstr "XKNX Editorは現在、このゲートウェイの読み取りのみに対応しています。DALI設定の変更にはETSを使用してください。"
+
+msgid "Read Time Control"
+msgstr "時間制御を読み取る"
+
+msgid "reading the time control"
+msgstr "時間制御を読み取り中"
+
+msgid "Template {number}"
+msgstr "テンプレート{number}"
+
+msgid "Same as in the project"
+msgstr "プロジェクトと同じ"
+
+msgid "Differs from the project"
+msgstr "プロジェクトと異なる"
+
+msgid "The project has no saved time control of this channel to compare with."
+msgstr "このチャンネルについて、比較できる時間制御がプロジェクトに保存されていません。"
+
+msgid "In the project: {settings}"
+msgstr "プロジェクト：{settings}"
+
+msgid "In both"
+msgstr "両方"
+
+msgid "Only in the gateway"
+msgstr "ゲートウェイのみ"
+
+msgid "Only in the project"
+msgstr "プロジェクトのみ"
 
 msgid "Connect to a KNX interface to commission the DALI bus."
 msgstr "DALIバスをコミッショニングするには、KNXインターフェイスに接続してください。"
@@ -1889,6 +1967,12 @@ msgstr "説明を設定"
 
 msgid "Set sending group address"
 msgstr "送信グループ・アドレスを設定"
+
+msgid "Set sending group address of {target} to {address}"
+msgstr "送信グループ・アドレスを設定: {target} → {address}"
+
+msgid "The device's plug-in configuration decides on which address this object sends. Change it there, in Plugin Config."
+msgstr "このオブジェクトがどのアドレスに送信するかは、デバイスのプラグイン設定で決まります。「プラグイン設定」で変更してください。"
 
 msgid "Add installation"
 msgstr "インストレーションを追加"
@@ -2676,6 +2760,12 @@ msgstr "メイン・グループを入力してください (例: 1)。"
 msgid "The group has too few free group addresses for the copies."
 msgstr "このグループにはコピーに必要な空きグループ・アドレスが足りません。"
 
+msgid "This was copied in another project, or before this project was opened again. Copy it in this project to paste it."
+msgstr "これは別のプロジェクトで、またはこのプロジェクトを開き直す前にコピーされました。貼り付けるには、このプロジェクトでコピーしてください。"
+
+msgid "The configuration was copied in another project, or before this project was opened again: only its parameters can be pasted."
+msgstr "この構成は別のプロジェクトで、またはこのプロジェクトを開き直す前にコピーされました。貼り付けられるのはパラメータだけです。"
+
 msgid "The maximum number of group ranges has been reached."
 msgstr "グループ範囲の最大数に達しました。"
 
@@ -2798,6 +2888,9 @@ msgstr "グループアドレス範囲は、それ自身やその中の範囲に
 
 msgid "A group address of the range is already in use there."
 msgstr "範囲のグループアドレスがそこで既に使われています。"
+
+msgid "Group address {address} would become {reserved}, which is not valid. Give it another number first."
+msgstr "グループアドレス {address} は {reserved} になりますが、これは無効です。先に別の番号を付けてください。"
 
 msgid "Add Areas…"
 msgstr "エリアを追加…"
@@ -5408,3 +5501,30 @@ msgstr "変更は保存されませんでした。プロジェクトファイル
 
 msgid "The project file {path} is write-protected, so changes cannot be saved. To edit the project, save it somewhere else with {save_as}."
 msgstr "プロジェクトファイル {path} は書き込み禁止のため、変更を保存できません。プロジェクトを編集するには、{save_as} で別の場所に保存してください。"
+
+msgid "The reset was sent, but the device did not confirm it. Some devices restart without confirming a reset, so check the device."
+msgstr "リセットを送信しましたが、デバイスは確認を返しませんでした。リセットを確認せずに再起動するデバイスもあるため、デバイスを確認してください。"
+
+msgid "The device refused the reset (error code {code})."
+msgstr "デバイスがリセットを拒否しました（エラーコード {code}）。"
+
+msgid "The device refused the reset: access denied."
+msgstr "デバイスがリセットを拒否しました: アクセスが拒否されました。"
+
+msgid "The device refused the reset: it does not support this reset type."
+msgstr "デバイスがリセットを拒否しました: このリセット・タイプに対応していません。"
+
+msgid "Not confirmed"
+msgstr "未確認"
+
+msgid "The other version of the project is kept as {path}."
+msgstr "プロジェクトのもう一方のバージョンは{path}として残されています。"
+
+msgid "{home} cannot be reached. The editor's local copy was opened instead."
+msgstr "{home}にアクセスできません。代わりにエディターのローカル・コピーを開きました。"
+
+msgid "The project could not be written to {home}: {error}\nYour changes are kept in the editor's local copy. To try again, open the project and close it."
+msgstr "プロジェクトを{home}に書き込めませんでした：{error}\n変更はエディターのローカル・コピーに残されています。もう一度試すには、プロジェクトを開いてから閉じてください。"
+
+msgid "{home} was changed elsewhere while the project was open, so it was not overwritten. Your changes are kept in the editor's local copy. Open the project again to choose between the two versions."
+msgstr "プロジェクトを開いている間に{home}が別の場所で変更されたため、上書きしませんでした。変更はエディターのローカル・コピーに残されています。プロジェクトを開き直して、2つのバージョンのどちらかを選択してください。"

@@ -40,6 +40,9 @@ msgstr "Об'єднати"
 msgid "Keep each target's existing links and only add the copied ones."
 msgstr "Зберегти наявні зв'язки кожної цілі й лише додати скопійовані."
 
+msgid "This was copied in another project, or before this project was opened again. Copy it in this project to paste it."
+msgstr "Це було скопійовано в іншому проєкті або до повторного відкриття цього проєкту. Щоб вставити, скопіюйте це в цьому проєкті."
+
 msgid "Copy Links"
 msgstr "Копіювати зв'язки"
 

@@ -14,9 +14,20 @@ from fastmcp import Client
 
 from editor_gui.plugins.mcp.server import build_server
 from editor_gui.plugins.project.plugin import ProjectPlugin
-from editor_gui.plugins.project.program_queue import ProgramQueue, QueueItem, ScriptRun
+from editor_gui.plugins.project.program_queue import (
+    OperationState,
+    ProgramQueue,
+    QueueItem,
+    ScriptRun,
+)
 
-from .test_server import _FIXTURE, _build_ctx, _data, _hold_project_lock
+from .test_server import (
+    _FIXTURE,
+    _build_ctx,
+    _build_project_plugin,
+    _data,
+    _hold_project_lock,
+)
 
 pytestmark = pytest.mark.skipif(not _FIXTURE.exists(), reason="knxprod fixture missing")
 
@@ -41,7 +52,7 @@ async def _devices(client: Client, tmp_path: Path, *addresses: str) -> list[int]
 
 def _setup(tmp_path: Path) -> tuple[Any, Any, ProjectPlugin, dict[int, Future[Any]]]:
     ctx = _build_ctx(tmp_path)
-    plugin = ProjectPlugin(ctx.api)
+    plugin = _build_project_plugin(ctx.api)
     ctx.project_plugin = plugin
     started: dict[int, Future[Any]] = {}
 
@@ -49,7 +60,7 @@ def _setup(tmp_path: Path) -> tuple[Any, Any, ProjectPlugin, dict[int, Future[An
         started[item.node_id] = Future()
         return started[item.node_id]
 
-    plugin._program_queue = ProgramQueue(is_busy=lambda: False, start=start)  # pyright: ignore[reportPrivateUsage]
+    plugin.operations.program_queue = ProgramQueue(is_busy=lambda: False, start=start)  # pyright: ignore[reportPrivateUsage]
     return ctx, build_server(ctx), plugin, started
 
 
@@ -143,6 +154,21 @@ async def test_cancel_operations_of_devices_or_all(tmp_path: Path) -> None:
         assert await _data(
             client, "connection_cancel_operations", node_ids=[first]
         ) == {"canceled": 0}
+
+
+@pytest.mark.parametrize("unconfirmed", [True, False])
+async def test_an_unconfirmed_reset_is_marked_in_the_history(
+    tmp_path: Path, unconfirmed: bool
+) -> None:
+    _ctx, mcp, plugin, _started = _setup(tmp_path)
+    async with Client(mcp) as client:
+        (node_id,) = await _devices(client, tmp_path, "1.1.5")
+        item = _item(node_id, "1.1.5")
+        item.unconfirmed = unconfirmed
+        plugin.program_queue._end(item, OperationState.FINISHED)
+        (entry,) = (await _data(client, "connection_operations"))["history"]
+        assert (entry["state"], entry["unconfirmed"]) == ("finished", unconfirmed)
+        assert entry["state_text"] == ("Not confirmed" if unconfirmed else "Finished")
 
 
 async def test_answer_overwrite_question(tmp_path: Path) -> None:
@@ -279,7 +305,7 @@ async def test_read_device_info_runs_in_the_queue_and_returns_its_rows(
             )
         ]
 
-    plugin._program_queue = ProgramQueue(  # pyright: ignore[reportPrivateUsage]
+    plugin.operations.program_queue = ProgramQueue(  # pyright: ignore[reportPrivateUsage]
         is_busy=lambda: False, start=start, on_finished=show
     )
     async with Client(mcp) as client:
@@ -361,7 +387,6 @@ async def test_symbol_read_refused_at_completion_fails_mcp_and_operations(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     from editor_gui.plugins.mcp.tools import connection
-    from editor_gui.plugins.project.program_queue import OperationState
     from editor_gui.programming_mdt import SymbolReadTarget
     from xknxeditor.download.scope import DownloadScope
 

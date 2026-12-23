@@ -250,6 +250,12 @@ msgstr "Laajennettu Kopiointi"
 msgid "Replace Device"
 msgstr "Vaihda laite"
 
+msgid "A device cannot replace itself. Select another device."
+msgstr "Laitetta ei voi vaihtaa itseensä. Valitse toinen laite."
+
+msgid "Nothing was changed: {reason}"
+msgstr "Mitään ei muutettu: {reason}"
+
 msgid "Swap a device for another model (a template device already in the project), keeping its group-address links. Group objects are matched by number and size; unmatched ones are reported. Parameters are not carried over."
 msgstr "Vaihda laite toiseen malliin (projektissa jo olevaan mallilaitteeseen) säilyttäen sen ryhmäosoitelinkit. Ryhmäobjektit yhdistetään numeron ja koon mukaan; yhdistämättä jääneet raportoidaan. Parametreja ei siirretä."
 
@@ -288,6 +294,18 @@ msgstr "KNX-projekti (*.knxproj *.xknx *.zip)"
 
 msgid "Compared with {name}:"
 msgstr "Vertailu kohteeseen {name}:"
+
+msgid "Unfiltered"
+msgstr "Suodattamaton"
+
+msgid "Comment formatted differently"
+msgstr "Kommentin muotoilu poikkeaa"
+
+msgid "Security key differs"
+msgstr "Turva-avain poikkeaa"
+
+msgid "Stored settings differ (not shown as a parameter or group object)"
+msgstr "Tallennetut asetukset poikkeavat (ei näytetä parametrina tai ryhmäobjektina)"
 
 msgid "No differences in devices or group addresses."
 msgstr "Laitteissa tai ryhmäosoitteissa ei ole eroja."
@@ -859,6 +877,12 @@ msgstr "Tila"
 msgid "no fault reported"
 msgstr "vikaa ei ilmoitettu"
 
+msgid "differs from the project: {value}"
+msgstr "poikkeaa projektista: {value}"
+
+msgid "now in the project instead of {value}"
+msgstr "nyt projektissa arvon {value} sijaan"
+
 msgid "differs from project V{version} — program to apply"
 msgstr "poikkeaa projektin versiosta V{version} — ohjelmoi käyttöön"
 
@@ -885,6 +909,21 @@ msgstr "Määritetty IP-osoite"
 
 msgid "An invalid IP address was specified."
 msgstr "Annettiin virheellinen IP-osoite."
+
+msgid "{address} is a multicast address, not a device address"
+msgstr "{address} on monilähetysosoite, ei laitteen osoite"
+
+msgid "{address} is a loopback address, not a device address"
+msgstr "{address} on silmukkaosoite, ei laitteen osoite"
+
+msgid "{address} is a broadcast address, not a device address"
+msgstr "{address} on yleislähetysosoite, ei laitteen osoite"
+
+msgid "{address} is not a device address"
+msgstr "{address} ei ole laitteen osoite"
+
+msgid "{mask} is not a valid subnet mask"
+msgstr "{mask} ei ole kelvollinen aliverkon peite"
 
 msgid "Change assigned IP address of '{0}' to '{1}'."
 msgstr "Laitteen '{0}' määritetty IP-osoite muutettu: '{1}'."
@@ -933,6 +972,15 @@ msgstr "Vaihdetaan sovellusohjelmaa…"
 
 msgid "Changing the application program failed"
 msgstr "Sovellusohjelman vaihto epäonnistui"
+
+msgid "Change '{name}' to {program}? The device starts with the defaults of that application program and loses what is listed below. This can be undone."
+msgstr "Vaihdetaanko laitteen '{name}' sovellusohjelmaksi {program}? Laite aloittaa tämän sovellusohjelman oletusarvoilla ja menettää alla luetellut tiedot. Tämän voi kumota."
+
+msgid "Settings of Group Objects ({count})"
+msgstr "Ryhmäobjektien asetukset ({count})"
+
+msgid "Names of Channels ({count})"
+msgstr "Kanavien nimet ({count})"
 
 msgid "Updating the application program failed"
 msgstr "Sovellusohjelman päivitys epäonnistui"
@@ -1664,8 +1712,38 @@ msgstr "Reititetty"
 
 msgid ""
 "XKNX Editor only reads this gateway so far. Use ETS to change its DALI "
-"configuration. The values shown are not verified yet, compare them with ETS."
-msgstr "XKNX Editor vain lukee tätä yhdyskäytävää toistaiseksi. Muuta sen DALI-määrityksiä ETS:ssä. Näytettyjä arvoja ei ole vielä varmistettu, joten vertaa niitä ETS:ään."
+"configuration."
+msgstr "XKNX Editor vain lukee tätä yhdyskäytävää toistaiseksi. Muuta sen DALI-määrityksiä ETS:ssä."
+
+msgid "Read Time Control"
+msgstr "Lue aikaohjaus"
+
+msgid "reading the time control"
+msgstr "luetaan aikaohjausta"
+
+msgid "Template {number}"
+msgstr "Malli {number}"
+
+msgid "Same as in the project"
+msgstr "Sama kuin projektissa"
+
+msgid "Differs from the project"
+msgstr "Poikkeaa projektista"
+
+msgid "The project has no saved time control of this channel to compare with."
+msgstr "Projektiin ei ole tallennettu tämän kanavan aikaohjausta, johon verrata."
+
+msgid "In the project: {settings}"
+msgstr "Projektissa: {settings}"
+
+msgid "In both"
+msgstr "Molemmissa"
+
+msgid "Only in the gateway"
+msgstr "Vain yhdyskäytävässä"
+
+msgid "Only in the project"
+msgstr "Vain projektissa"
 
 msgid "Connect to a KNX interface to commission the DALI bus."
 msgstr "Yhdistä KNX-rajapintaan DALI-väylän käyttöönottoa varten."
@@ -1891,6 +1969,12 @@ msgstr "Aseta kuvaus"
 
 msgid "Set sending group address"
 msgstr "Aseta lähettävä ryhmäosoite"
+
+msgid "Set sending group address of {target} to {address}"
+msgstr "Aseta lähettävä ryhmäosoite: {target} → {address}"
+
+msgid "The device's plug-in configuration decides on which address this object sends. Change it there, in Plugin Config."
+msgstr "Laitteen plugin-asetukset määräävät, mihin osoitteeseen tämä objekti lähettää. Muuta se siellä, kohdassa Plugin-asetukset."
 
 msgid "Add installation"
 msgstr "Lisää asennus"
@@ -2678,6 +2762,12 @@ msgstr "Anna pääryhmä, esim. 1."
 msgid "The group has too few free group addresses for the copies."
 msgstr "Ryhmässä on liian vähän vapaita ryhmäosoitteita kopioille."
 
+msgid "This was copied in another project, or before this project was opened again. Copy it in this project to paste it."
+msgstr "Tämä kopioitiin toisessa projektissa tai ennen kuin tämä projekti avattiin uudelleen. Kopioi se tässä projektissa, jos haluat liittää sen."
+
+msgid "The configuration was copied in another project, or before this project was opened again: only its parameters can be pasted."
+msgstr "Konfiguraatio kopioitiin toisessa projektissa tai ennen kuin tämä projekti avattiin uudelleen: vain sen parametrit voidaan liittää."
+
 msgid "The maximum number of group ranges has been reached."
 msgstr "Ryhmäalueiden enimmäismäärä on saavutettu."
 
@@ -2800,6 +2890,9 @@ msgstr "Ryhmäosoitealuetta ei voi siirtää itseensä tai sen sisällä olevaan
 
 msgid "A group address of the range is already in use there."
 msgstr "Jokin alueen ryhmäosoite on siellä jo käytössä."
+
+msgid "Group address {address} would become {reserved}, which is not valid. Give it another number first."
+msgstr "Ryhmäosoitteesta {address} tulisi {reserved}, joka ei ole kelvollinen. Anna sille ensin toinen numero."
 
 msgid "Add Areas…"
 msgstr "Lisää Alueita…"
@@ -5467,3 +5560,30 @@ msgstr "Muutosta ei tallennettu: projektitiedostoon {path} ei voitu kirjoittaa. 
 
 msgid "The project file {path} is write-protected, so changes cannot be saved. To edit the project, save it somewhere else with {save_as}."
 msgstr "Projektitiedosto {path} on kirjoitussuojattu, joten muutoksia ei voi tallentaa. Jos haluat muokata projektia, tallenna se muualle valinnalla {save_as}."
+
+msgid "The reset was sent, but the device did not confirm it. Some devices restart without confirming a reset, so check the device."
+msgstr "Nollaus lähetettiin, mutta laite ei vahvistanut sitä. Jotkin laitteet käynnistyvät uudelleen vahvistamatta nollausta, joten tarkista laite."
+
+msgid "The device refused the reset (error code {code})."
+msgstr "Laite hylkäsi nollauksen (virhekoodi {code})."
+
+msgid "The device refused the reset: access denied."
+msgstr "Laite hylkäsi nollauksen: pääsy evätty."
+
+msgid "The device refused the reset: it does not support this reset type."
+msgstr "Laite hylkäsi nollauksen: se ei tue tätä nollauksen tyyppiä."
+
+msgid "Not confirmed"
+msgstr "Ei vahvistettu"
+
+msgid "The other version of the project is kept as {path}."
+msgstr "Projektin toinen versio säilytetään tiedostona {path}."
+
+msgid "{home} cannot be reached. The editor's local copy was opened instead."
+msgstr "{home} ei ole tavoitettavissa. Sen sijaan avattiin editorin paikallinen kopio."
+
+msgid "The project could not be written to {home}: {error}\nYour changes are kept in the editor's local copy. To try again, open the project and close it."
+msgstr "Projektia ei voitu kirjoittaa kohteeseen {home}: {error}\nMuutoksesi säilyvät editorin paikallisessa kopiossa. Yritä uudelleen avaamalla projekti ja sulkemalla se."
+
+msgid "{home} was changed elsewhere while the project was open, so it was not overwritten. Your changes are kept in the editor's local copy. Open the project again to choose between the two versions."
+msgstr "{home} muuttui muualla projektin ollessa auki, joten sitä ei korvattu. Muutoksesi säilyvät editorin paikallisessa kopiossa. Avaa projekti uudelleen ja valitse toinen versioista."

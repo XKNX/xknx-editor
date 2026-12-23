@@ -103,6 +103,9 @@ msgstr "(ei huonetta)"
 msgid "Open or create a project first to add a device."
 msgstr "Avaa tai luo ensin projekti, jotta voit lisätä laitteen."
 
+msgid "The device was not added: its project was closed, or another one was opened meanwhile."
+msgstr "Laitetta ei lisätty: sen projekti suljettiin tai toinen avattiin sillä välin."
+
 msgid "This product has no usable application program."
 msgstr "Tällä tuotteella ei ole käyttökelpoista sovellusohjelmaa."
 

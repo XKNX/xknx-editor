@@ -1,0 +1,553 @@
+import threading
+from collections.abc import (
+    Callable,
+    Iterator,
+)
+from dataclasses import dataclass
+from typing import TYPE_CHECKING, Any, cast
+
+from editor_gui.concurrency import (
+    io_guarded,
+)
+from editor_gui.device import (
+    Device,
+)
+from editor_gui.device_snapshot import (
+    snapshot_key,
+)
+from editor_gui.plugins.project.service_mixins._declared import Declared
+from xknxeditor.proj import (
+    ProjectWriteError,
+)
+from xknxeditor.proj.core.export_inputs import (
+    ExportDevice,
+    ExportInputCache,
+    ExportInputs,
+    ModuleArguments,
+    TreeRow,
+    evaluate_export_inputs,
+    export_input_key,
+)
+from xknxeditor.proj.core.export_inputs import (
+    group_object_trees as evaluate_group_object_trees,
+)
+from xknxeditor.proj.core.export_inputs import (
+    module_arguments as evaluate_module_arguments,
+)
+from xknxeditor.proj.core.manufacturer_xml import DeviceProduct as ProductRefs
+from xknxeditor.proj.core.product_data import Row, missing_programs, product_rows
+
+if TYPE_CHECKING:
+    from xknxeditor.catalog import ProductDeletion
+    from xknxeditor.proj.core.compact import CompactResult
+    from xknxeditor.proj.core.product_prune import ProgressCallback
+
+__all__ = ["BuildCancelled", "ProductDataMixin", "_ProductJob", "_device_source_key"]
+
+
+class BuildCancelled(Exception):
+    """A device build stopped on request (see ``ProjectService.build_cancelled``)."""
+
+
+_COLUMN_KEYS: dict[type[Any], tuple[str, ...]] = {}
+
+
+def _row_values(obj: Any) -> tuple[Any, ...]:
+    row_type = cast(type[Any], type(obj))
+    keys = _COLUMN_KEYS.get(row_type)
+    if keys is None:
+        keys = tuple(column.key for column in obj.__table__.columns)
+        _COLUMN_KEYS[row_type] = keys
+    # The loaded values directly (far cheaper than the mapped attributes), the attributes for
+    # a row whose values are not loaded.
+    values = obj.__dict__
+    try:
+        return tuple(values[key] for key in keys)
+    except KeyError:
+        return tuple(getattr(obj, key) for key in keys)
+
+
+def _device_source_key(row: Any) -> tuple[Any, ...]:
+    """Everything a device is built from: its program, parameters, module instances, com objects."""
+    return (
+        row.hardware2program_ref_id,
+        getattr(row, "application_program_ref_id", None),
+        tuple(_row_values(p) for p in row.parameters),
+        tuple(_row_values(mi) for mi in row.module_instances),
+        tuple(_row_values(co) for co in row.com_objects),
+        tuple((r.name, bytes(r.data or b"")) for r in getattr(row, "binary_data", ())),
+    )
+
+
+@dataclass(frozen=True)
+class _ProductJob:
+    """What the project's product data lacks, read under the shared lock for the background sync:
+    the hardware programs that need product data with the devices using them, and the product files
+    with the manufacturers needed from them."""
+
+    generation: int
+    missing: dict[str, list[ProductRefs]]
+    needed: dict[str, set[str]]
+
+
+class ProductDataMixin(Declared):
+    @io_guarded(dict)
+    def module_arguments(self) -> ModuleArguments:
+        """The evaluated module arguments and instances for export."""
+        return evaluate_module_arguments(self.devices)
+
+    def group_object_trees(self) -> dict[int, str]:
+        """The evaluated replacement group object trees for export."""
+        return evaluate_group_object_trees(
+            self._export_tree_rows(),
+            self.find_device_by_node_id,
+            self._retain_tree_evaluator,
+        )
+
+    def export_inputs(self, *, trees_first: bool = False) -> ExportInputs:
+        """Compute the evaluated inputs for the archive or project model under the project guard."""
+        with self._io_lock:
+            if self._pid is None:
+                return ExportInputs()
+            pid = self._pid
+            rows = {row.id: row for row in self._svc.devices(pid, with_contents=True)}
+            language = self._catalog.product_languages()
+
+            def cache_key(device: ExportDevice) -> str | None:
+                # Only cache evaluation of committed values. A script or a calculation
+                # anew can have live results that the next project open would not see.
+                if (
+                    not isinstance(device, Device)
+                    or device.app is None
+                    or device.edited_in_place
+                    or device.native_objects is not None
+                    or (row := rows.get(device.node_id)) is None
+                    or (source := device.app.source) is None
+                    or source.language != language
+                ):
+                    return None
+                origin = f"{source.archive_hash}|{device.app.id}|{device.app.version}|{language}"
+                return export_input_key(
+                    snapshot_key(_device_source_key(row), origin),
+                    row.group_object_tree,
+                    self._code_page,
+                )
+
+            committed: dict[int, Device | None] = {}
+
+            def readable(device: Device | None) -> Device | None:
+                # A button script owns its device's evaluator until it ends (see
+                # Device.begin_script): the export evaluates the stored values instead.
+                if device is None or not device.script_running:
+                    return device
+                if device.node_id not in committed:
+                    row = rows.get(device.node_id)
+                    committed[device.node_id] = (
+                        None if row is None else self._committed_device(row)
+                    )
+                return committed[device.node_id]
+
+            def anew(device: ExportDevice) -> bool:
+                return isinstance(device, Device) and device.calculate_anew
+
+            def settled(device: ExportDevice, anew: bool) -> bool:
+                # Calculating the device anew would change nothing: its application has no
+                # Assign, or the evaluation just was that calculation and changed nothing.
+                if not isinstance(device, Device):
+                    return False
+                ui = device.dynamic_ui if device.evaluated else None
+                if ui is not None and not ui.has_assigns:
+                    return True
+                with self._calculated_lock:
+                    return (
+                        anew
+                        and device.node_id in self._calculated_anew
+                        and device.node_id not in self._calculated_pending
+                    )
+
+            cache = ExportInputCache(
+                self._svc.device_export_input_snapshots(pid),
+                cache_key,
+                anew=anew,
+                settled=settled,
+            )
+
+            def tree_rows() -> Iterator[TreeRow]:
+                for row in rows.values():
+                    if self.build_cancelled is not None and self.build_cancelled():
+                        raise BuildCancelled
+                    yield row.id, row.group_object_tree, list(row.com_objects)
+
+            def devices_for_export() -> Iterator[Device]:
+                for device in self.devices:
+                    if self.build_cancelled is not None and self.build_cancelled():
+                        raise BuildCancelled
+                    if (export_device := readable(device)) is not None:
+                        yield export_device
+
+            inputs = evaluate_export_inputs(
+                tree_rows,
+                devices_for_export,
+                lambda node_id: readable(self.find_device_by_node_id(node_id)),
+                self._retain_tree_evaluator,
+                trees_first=trees_first,
+                cache=cache,
+            )
+            try:
+                self._svc.store_device_export_input_snapshots(pid, cache.updates())
+            except Exception as exc:
+                self._log.debug("export inputs not cached", error=str(exc))
+            return inputs
+
+    @io_guarded(list)
+    def missing_program_refs(self) -> list[str]:
+        """Hardware-program refs of devices whose application is NOT in the local catalog.
+
+        These are the devices dropped from the view with "application not found"; the refs can be
+        fetched from the online catalog (they are a prefix of the online catalog item id).
+        Guarded because it is polled every frame and also read from the fetch worker. Kept until
+        the next revision: the catalog lookups change only with one (an import or a deleted
+        product calls refresh_catalog_resolution / forget_deleted_product, which advance it)."""
+        if self._pid is None:
+            return []
+        if self._missing_refs is not None and self._missing_refs[0] == self._version:
+            return list(self._missing_refs[1])
+        missing: list[str] = []
+        for row in self._svc.devices(self._pid):
+            ref = row.hardware2program_ref_id
+            if (
+                ref
+                and ref not in missing
+                and self._resolve_app(ref, row.application_program_ref_id) is None
+                and not self._without_application(ref)
+            ):
+                missing.append(ref)
+        self._missing_refs = (self._version, missing)
+        return list(missing)
+
+    def refresh_catalog_resolution(
+        self,
+        *,
+        rebuild: bool = False,
+        cancelled: Callable[[], bool] | None = None,
+    ) -> bool:
+        """Drop the cached catalog lookups and invalidate the device view — call after new .knxprod
+        products were imported (so unresolved apps now resolve) or after a UI-language change (so
+        device labels re-parse in the new language).
+
+        With ``rebuild=True`` the device views are rebuilt *now*, while the lock is held — use this
+        from a worker thread (behind the progress modal) so the slow re-parse doesn't freeze the UI
+        thread on the next frame. Holds the shared lock across clear + rebuild so per-frame UI reads
+        (which acquire it non-blocking and bail otherwise) never see a half-cleared cache or trigger
+        the rebuild themselves. The lock is re-entrant, so the ``devices`` read below still works.
+
+        ``cancelled`` is asked between devices; once it answers ``True`` the rebuild stops and the
+        lookups are back as before, so the next device read reuses every device built before.
+        Returns whether the rebuild was not cancelled."""
+        with self._io_lock:
+            kept_apps, kept_sources = dict(self._app_cache), dict(self._source_cache)
+            self._app_cache.clear()
+            self._source_cache.clear()
+            with self._loading_lock:
+                self._failed_loads.clear()
+            self._handled_failures.clear()
+            self._bump()
+            if rebuild:
+                self.build_cancelled = cancelled
+                try:
+                    # Rebuild under the held lock instead of lazily on the UI thread.
+                    _ = self.devices
+                except BuildCancelled:
+                    self._app_cache.clear()
+                    self._app_cache.update(kept_apps)
+                    self._source_cache.clear()
+                    self._source_cache.update(kept_sources)
+                    # Snapshots of the devices built so far are of the abandoned rebuild.
+                    self._new_snapshots.clear()
+                    self._bump()
+                    return False
+                finally:
+                    self.build_cancelled = None
+        return True
+
+    def forget_deleted_product(
+        self, deletion: "ProductDeletion", *, rebuild: bool = False
+    ) -> None:
+        """Drop the cached catalog lookups that went through the hardware programs or applications
+        of a product deleted from the catalog, and invalidate the device view. Only devices built
+        from a dropped lookup are rebuilt; ``rebuild`` as in :meth:`refresh_catalog_resolution`."""
+        programs = set(deletion.removed_programs)
+        apps = {a for a in deletion.program_applications.values() if a is not None}
+        with self._io_lock:
+            for key, app in list(self._app_cache.items()):
+                if key in programs or key in apps or app.id in apps:
+                    del self._app_cache[key]
+            for ref in programs:
+                self._plugin_cache.pop(ref, None)
+            self._source_cache.clear()
+            self._bump()
+            if rebuild:
+                _ = self.devices
+
+    @io_guarded(int)
+    def count_devices_losing_product(self, deletion: "ProductDeletion") -> int:
+        """How many devices of the open project could no longer be loaded once ``deletion`` is
+        applied: they use a removed hardware program or application and nothing else resolves."""
+        if self._pid is None:
+            return 0
+        programs = set(deletion.removed_programs)
+        apps = set(deletion.removed_applications)
+        count = 0
+        for row in self._svc.devices(self._pid):
+            program = row.hardware2program_ref_id
+            app_ref = row.application_program_ref_id
+            if program not in programs and app_ref not in apps:
+                continue
+            if (
+                program is not None
+                and program not in programs
+                and self._catalog.get_program_application_id(program) is not None
+            ):
+                continue
+            if (
+                app_ref is not None
+                and app_ref not in apps
+                and self._catalog.has_application(app_ref)
+            ):
+                continue
+            count += 1
+        return count
+
+    # --- compact project ---------------------------------------------------
+
+    def analyse_compaction(
+        self, progress: "ProgressCallback | None" = None
+    ) -> "CompactResult | None":
+        """What "Compact Project" would remove and the estimated file size (no changes)."""
+        if self._pid is None:
+            return None
+        with self._io_lock:
+            return self._svc.analyse_compaction(self._pid, progress)
+
+    # --- product data in the project ------------------------------------
+
+    def _import_product_data(self) -> None:
+        """Import the project's product data into the catalog when its devices use hardware programs
+        the catalog does not have (or whose product file is gone) and the project carries: the
+        project then opens with them editable, also on a computer it was not made on. Best effort,
+        as a missing product only leaves its devices not editable."""
+        if self._pid is None:
+            return
+        try:
+            programs = set(self._svc.device_programs(self._pid).values())
+            unknown = {p for p in programs if not self._catalog.has_product_file(p)}
+            if not unknown:
+                return
+            carried = unknown & self._svc.product_data_programs(self._pid)
+            if not carried:
+                return
+            from editor_gui.master_data import master_xml_bytes
+
+            # The app's master data only when the project has none of its own (it may download).
+            own_master = self._svc.project(self._pid).knx_master_xml is not None
+            archives = self._svc.product_archives(
+                self._pid, None if own_master else master_xml_bytes()
+            )
+            if not archives:
+                self._log.warning(
+                    "product data of the project not imported: no master data",
+                    programs=len(carried),
+                )
+                return
+            self._log.info(
+                "importing the project's product data into the catalog",
+                programs=len(carried),
+            )
+            report = self.product_import_progress
+            if report is not None:
+                report(0, 0)
+            added = [
+                product
+                for archive in archives
+                for product in self._catalog.import_project_archive(
+                    archive, progress=report, parsed_share=self.product_import_share
+                )
+            ]
+            self._log.info(
+                "catalog updated from the project's product data",
+                programs=len(carried),
+                added=len(added),
+            )
+        except Exception as e:
+            self._log.warning(
+                "could not import the project's product data",
+                error=f"{type(e).__name__}: {e}",
+            )
+
+    def _sync_product_data(self) -> None:
+        """Add to the project's product data what its devices use and it does not carry yet (a
+        device added from the catalog, or given another application program), from the product files
+        the catalog has them from, so the project carries the product data of every device. Called
+        after each structural change: finding what is missing is cheap, the rest runs in the
+        background (it reads and packs megabytes) and the main thread stores the result
+        (take_product_data). A change while it runs makes it look again afterwards."""
+        with self._product_lock:
+            if self._product_running:
+                self._product_again = True
+                return
+        job = self._product_job()
+        if job is None:
+            return
+        with self._product_lock:
+            self._product_running = True
+            self._product_again = False
+        threading.Thread(
+            target=self._run_product_sync, args=(job,), name="product-data", daemon=True
+        ).start()
+
+    def _product_job(self) -> _ProductJob | None:
+        """What the background sync needs (under the shared lock), or ``None`` when the project's
+        product data lacks nothing a product file of the catalog has. Best effort."""
+        if self._pid is None:
+            return None
+        try:
+            if self._imported_programs is None:
+                self._imported_programs = frozenset(
+                    self._svc.imported_product_programs(self._pid)
+                )
+            if self._unavailable_generation != self._catalog.generation:
+                self._unavailable_products.clear()
+                self._unavailable_generation = self._catalog.generation
+            missing = {
+                program: users
+                for program, users in missing_programs(
+                    self._svc.device_products(self._pid),
+                    self._imported_programs,
+                    self._svc.stored_products(self._pid),
+                ).items()
+                if program not in self._unavailable_products
+            }
+            if not missing:
+                return None
+            from editor_gui.plugins.project.knxproj_manufacturer import program_sources
+
+            needed, skipped = program_sources(missing, self._catalog)
+            # What no product file has stays missing until the catalog changes.
+            self._unavailable_products |= skipped
+            if not needed:
+                return None
+            return _ProductJob(
+                generation=self._load_generation,
+                missing={p: u for p, u in missing.items() if p not in skipped},
+                needed=needed,
+            )
+        except Exception as e:
+            self._log.warning(
+                "could not add product data to the project",
+                error=f"{type(e).__name__}: {e}",
+            )
+            return None
+
+    def _product_rows(self, job: _ProductJob) -> dict[str, Row]:
+        """The product data of each program ``job`` lacks (no lock needed)."""
+        from editor_gui.plugins.project.knxproj_manufacturer import (
+            read_manufacturer_bundle,
+        )
+
+        try:
+            return product_rows(
+                read_manufacturer_bundle(job.needed).extra_files, job.missing
+            )
+        except Exception as e:
+            self._log.warning(
+                "could not add product data to the project",
+                error=f"{type(e).__name__}: {e}",
+            )
+            return {}
+
+    def _run_product_sync(self, job: _ProductJob) -> None:
+        rows = self._product_rows(job)
+        with self._product_lock:
+            self._product_results.append((job, rows))
+            self._product_running = False
+
+    @io_guarded(lambda: None)
+    def take_product_data(self) -> None:
+        """Store what the background sync grew (main thread, every frame), and look again when the
+        project changed while it ran."""
+        with self._product_lock:
+            if not self._product_results and not (
+                self._product_again and not self._product_running
+            ):
+                return
+            results, self._product_results = self._product_results, []
+        for job, rows in results:
+            self._store_product_data(job, rows)
+        with self._product_lock:
+            again = self._product_again and not self._product_running
+            if again:
+                self._product_again = False
+        if again:
+            self._sync_product_data()
+
+    def _store_product_data(self, job: _ProductJob, rows: dict[str, Row]) -> None:
+        """Store what the sync of ``job`` read (under the shared lock), unless another project is
+        open by now."""
+        if self._pid is None or job.generation != self._load_generation:
+            return
+        if rows:
+            try:
+                self._svc.store_product_rows(self._pid, rows)
+            except ProjectWriteError as e:
+                # The project can still be closed, or saved somewhere else.
+                self._log.warning(
+                    "could not add product data to the project", error=str(e)
+                )
+                return
+        unavailable = set(job.missing) - set(rows)
+        self._unavailable_products |= unavailable
+        self._log.info(
+            "product data added to the project",
+            programs=len(rows),
+            unavailable=len(unavailable),
+        )
+
+    def _finish_product_data(self) -> None:
+        """Complete a sync still due before the project closes: what a device added just before
+        needs is then in the file, not only in the catalog."""
+        with self._product_lock:
+            results, self._product_results = self._product_results, []
+            due = self._product_running or self._product_again
+            self._product_again = False
+        for job, rows in results:
+            self._store_product_data(job, rows)
+        if not due:
+            return
+        job = self._product_job()
+        if job is not None:
+            self._store_product_data(job, self._product_rows(job))
+
+    def compact(
+        self,
+        progress: "ProgressCallback | None" = None,
+        cancelled: Callable[[], bool] | None = None,
+    ) -> "CompactResult | None":
+        """Remove stored product data no device uses and compact the project file.
+
+        Not undoable. Holds the shared lock for the whole operation; raises
+        :class:`~xknxeditor.proj.CompactCancelled` when ``cancelled`` is set before the write."""
+        if self._pid is None:
+            return None
+        with self._io_lock:
+            result = self._svc.compact(self._pid, progress, cancelled)
+            self._revision_cache.clear()
+            self._imported_programs = None
+            self._bump(structural=False)
+        self._log.info(
+            "project compacted",
+            removed_applications=len(result.report.application_programs),
+            removed_manufacturers=len(result.report.manufacturers),
+            size_before=result.file_size_before,
+            size_after=result.file_size_after,
+        )
+        return result

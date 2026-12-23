@@ -313,6 +313,12 @@ msgstr "Apparaten filteren…"
 msgid "Replace Device"
 msgstr "Apparaat vervangen"
 
+msgid "A device cannot replace itself. Select another device."
+msgstr "Een apparaat kan niet door zichzelf worden vervangen. Selecteer een ander apparaat."
+
+msgid "Nothing was changed: {reason}"
+msgstr "Er is niets gewijzigd: {reason}"
+
 msgid "Swap a device for another model (a template device already in the project), keeping its group-address links. Group objects are matched by number and size; unmatched ones are reported. Parameters are not carried over."
 msgstr "Vervang een apparaat door een ander model (een sjabloonapparaat in het project) met behoud van de groepsadreskoppelingen. Groepsobjecten worden gematcht op nummer en grootte; niet-gematchte worden gemeld. Parameters worden niet overgenomen."
 
@@ -766,6 +772,15 @@ msgstr "Bijwerken"
 msgid "Changing the application program failed"
 msgstr "Wijzigen van het applicatieprogramma mislukt"
 
+msgid "Change '{name}' to {program}? The device starts with the defaults of that application program and loses what is listed below. This can be undone."
+msgstr "'{name}' wijzigen in {program}? Het apparaat begint met de standaardwaarden van dat applicatieprogramma en verliest wat hieronder staat. Dit kan ongedaan worden gemaakt."
+
+msgid "Settings of Group Objects ({count})"
+msgstr "Instellingen van groepsobjecten ({count})"
+
+msgid "Names of Channels ({count})"
+msgstr "Namen van kanalen ({count})"
+
 msgid "Updating the application program failed"
 msgstr "Bijwerken van het applicatieprogramma mislukt"
 
@@ -1042,6 +1057,21 @@ msgstr "Toegewezen IP-adres"
 msgid "An invalid IP address was specified."
 msgstr "Er is een ongeldig IP-adres opgegeven."
 
+msgid "{address} is a multicast address, not a device address"
+msgstr "{address} is een multicastadres, geen apparaatadres"
+
+msgid "{address} is a loopback address, not a device address"
+msgstr "{address} is een loopbackadres, geen apparaatadres"
+
+msgid "{address} is a broadcast address, not a device address"
+msgstr "{address} is een broadcastadres, geen apparaatadres"
+
+msgid "{address} is not a device address"
+msgstr "{address} is geen apparaatadres"
+
+msgid "{mask} is not a valid subnet mask"
+msgstr "{mask} is geen geldig subnetmasker"
+
 msgid "Change assigned IP address of '{0}' to '{1}'."
 msgstr "Toegewezen IP-adres van '{0}' gewijzigd in '{1}'."
 
@@ -1128,6 +1158,18 @@ msgstr "Geen geconfigureerde verschillen: het apparaat heeft deze configuratie a
 
 msgid "No devices. Open or import a project ({menu} menu), or right-click here to add an area."
 msgstr "Geen apparaten. Open of importeer een project (menu {menu}), of klik hier met de rechtermuisknop om een gebied toe te voegen."
+
+msgid "Unfiltered"
+msgstr "Ongefilterd"
+
+msgid "Comment formatted differently"
+msgstr "Opmerking anders opgemaakt"
+
+msgid "Security key differs"
+msgstr "Beveiligingssleutel wijkt af"
+
+msgid "Stored settings differ (not shown as a parameter or group object)"
+msgstr "Opgeslagen instellingen wijken af (niet zichtbaar als parameter of groepsobject)"
 
 msgid "No differences in devices or group addresses."
 msgstr "Geen verschillen in apparaten of groepsadressen."
@@ -1313,6 +1355,12 @@ msgstr "Vergeleken met {name}:"
 
 msgid "Device-managed"
 msgstr "Door apparaat beheerd"
+
+msgid "differs from the project: {value}"
+msgstr "wijkt af van het project: {value}"
+
+msgid "now in the project instead of {value}"
+msgstr "nu in het project in plaats van {value}"
 
 msgid "differs from project V{version} — program to apply"
 msgstr "wijkt af van project V{version} — programmeer om toe te passen"
@@ -1598,8 +1646,38 @@ msgstr "Een deel van de apparaatgegevens ontbreekt."
 
 msgid ""
 "XKNX Editor only reads this gateway so far. Use ETS to change its DALI "
-"configuration. The values shown are not verified yet, compare them with ETS."
-msgstr "XKNX Editor leest deze gateway voorlopig alleen. Gebruik ETS om de DALI-configuratie te wijzigen. De getoonde waarden zijn nog niet gecontroleerd, vergelijk ze met ETS."
+"configuration."
+msgstr "XKNX Editor leest deze gateway voorlopig alleen. Gebruik ETS om de DALI-configuratie te wijzigen."
+
+msgid "Read Time Control"
+msgstr "Tijdsturing uitlezen"
+
+msgid "reading the time control"
+msgstr "tijdsturing wordt uitgelezen"
+
+msgid "Template {number}"
+msgstr "Sjabloon {number}"
+
+msgid "Same as in the project"
+msgstr "Gelijk aan het project"
+
+msgid "Differs from the project"
+msgstr "Wijkt af van het project"
+
+msgid "The project has no saved time control of this channel to compare with."
+msgstr "Het project heeft geen opgeslagen tijdsturing van dit kanaal om mee te vergelijken."
+
+msgid "In the project: {settings}"
+msgstr "In het project: {settings}"
+
+msgid "In both"
+msgstr "In beide"
+
+msgid "Only in the gateway"
+msgstr "Alleen in de gateway"
+
+msgid "Only in the project"
+msgstr "Alleen in het project"
 
 msgid "Connect to a KNX interface to commission the DALI bus."
 msgstr "Maak verbinding met een KNX-interface om de DALI-bus in bedrijf te stellen."
@@ -1932,6 +2010,12 @@ msgstr "Beschrijving instellen"
 
 msgid "Set sending group address"
 msgstr "Zendend groepsadres instellen"
+
+msgid "Set sending group address of {target} to {address}"
+msgstr "Zendend groepsadres van {target} instellen op {address}"
+
+msgid "The device's plug-in configuration decides on which address this object sends. Change it there, in Plugin Config."
+msgstr "De plug-inconfiguratie van het apparaat bepaalt op welk adres dit object zendt. Wijzig het daar, onder Plug-inconfiguratie."
 
 msgid "Add installation"
 msgstr "Installatie toevoegen"
@@ -2707,6 +2791,12 @@ msgstr "Voer een hoofdgroep in, bijv. 1."
 msgid "The group has too few free group addresses for the copies."
 msgstr "De groep heeft te weinig vrije groepsadressen voor de kopieën."
 
+msgid "This was copied in another project, or before this project was opened again. Copy it in this project to paste it."
+msgstr "Dit is gekopieerd in een ander project of voordat dit project opnieuw werd geopend. Kopieer het in dit project om het te plakken."
+
+msgid "The configuration was copied in another project, or before this project was opened again: only its parameters can be pasted."
+msgstr "De configuratie is gekopieerd in een ander project of voordat dit project opnieuw werd geopend: alleen de parameters kunnen worden geplakt."
+
 msgid "The maximum number of group ranges has been reached."
 msgstr "Het maximale aantal groepsbereiken is bereikt."
 
@@ -2829,6 +2919,9 @@ msgstr "Een groepsadresbereik kan niet in zichzelf of in een bereik daarbinnen."
 
 msgid "A group address of the range is already in use there."
 msgstr "Een groepsadres van het bereik is daar al in gebruik."
+
+msgid "Group address {address} would become {reserved}, which is not valid. Give it another number first."
+msgstr "Groepsadres {address} zou {reserved} worden, en dat is niet geldig. Geef het eerst een ander nummer."
 
 msgid "Add Areas…"
 msgstr "Gebieden Toevoegen…"
@@ -5501,3 +5594,30 @@ msgstr "De wijziging is niet opgeslagen: er kon niet naar het projectbestand {pa
 
 msgid "The project file {path} is write-protected, so changes cannot be saved. To edit the project, save it somewhere else with {save_as}."
 msgstr "Het projectbestand {path} is tegen schrijven beveiligd, dus wijzigingen kunnen niet worden opgeslagen. Sla het project ergens anders op met {save_as} om het te bewerken."
+
+msgid "The reset was sent, but the device did not confirm it. Some devices restart without confirming a reset, so check the device."
+msgstr "De reset is verzonden, maar het apparaat heeft deze niet bevestigd. Sommige apparaten starten opnieuw zonder een reset te bevestigen, controleer daarom het apparaat."
+
+msgid "The device refused the reset (error code {code})."
+msgstr "Het apparaat heeft de reset geweigerd (foutcode {code})."
+
+msgid "The device refused the reset: access denied."
+msgstr "Het apparaat heeft de reset geweigerd: toegang geweigerd."
+
+msgid "The device refused the reset: it does not support this reset type."
+msgstr "Het apparaat heeft de reset geweigerd: het ondersteunt dit reset-type niet."
+
+msgid "Not confirmed"
+msgstr "Niet bevestigd"
+
+msgid "The other version of the project is kept as {path}."
+msgstr "De andere versie van het project is bewaard als {path}."
+
+msgid "{home} cannot be reached. The editor's local copy was opened instead."
+msgstr "{home} is niet bereikbaar. In plaats daarvan is de lokale kopie van de editor geopend."
+
+msgid "The project could not be written to {home}: {error}\nYour changes are kept in the editor's local copy. To try again, open the project and close it."
+msgstr "Het project kon niet naar {home} worden geschreven: {error}\nUw wijzigingen blijven bewaard in de lokale kopie van de editor. Open het project en sluit het om het opnieuw te proberen."
+
+msgid "{home} was changed elsewhere while the project was open, so it was not overwritten. Your changes are kept in the editor's local copy. Open the project again to choose between the two versions."
+msgstr "{home} is elders gewijzigd terwijl het project geopend was en is daarom niet overschreven. Uw wijzigingen blijven bewaard in de lokale kopie van de editor. Open het project opnieuw om tussen de twee versies te kiezen."

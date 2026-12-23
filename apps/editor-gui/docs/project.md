@@ -99,6 +99,23 @@ so `history()` (newest first) always reflects the full log, reverted or not.
 
 ## GUI Facade (`plugins/project/service.py`)
 
+DALI backups and E64 operations live in `service_mixins/dali.py`, MDT firmware, symbols,
+layouts and VisuControl in `service_mixins/mdt.py`, and SmartTouch edits and file operations
+in `service_mixins/smarttouch.py`. The other modules in that directory cover:
+
+- `plugin_config.py` — plug-in providers, Insta, RCP and Triton
+- `product_data.py` — export inputs, catalog resolution, product data sync and compaction
+- `app_change.py` — changing and updating a device's application program
+- `downloads.py` — IP settings, pending downloads, download results and commissioning
+- `security.py` — acknowledgements, group security, commissioning, keyring export, IP Secure, certificates and passwords
+- `security_rules.py` — security helpers shared by the service and its mixins
+- `project_info.py` — project trees, metadata, comparisons, the project log and import notes
+- `group_links.py` — topology and group address caches, device links, coupler filter tables and powerline communication
+- `topology.py` — areas, lines, segments, RF and IP domains, bus load and device moves
+- `navigation.py` — selection, panel requests, dynamic UI state, comments and completion status
+
+The GUI and MCP call these methods on the same service.
+
 The GUI's `ProjectService` wraps `xknxeditor.proj.ProjectService` and adds:
 
 - **Device resolution**: turns a `devices` row + its `parameters`/`com_objects`/`module_instances`

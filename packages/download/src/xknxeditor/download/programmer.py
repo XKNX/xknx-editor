@@ -67,8 +67,6 @@ from xknx.telegram.apci import (
     PropertyValueResponse,
     PropertyValueWrite,
     Restart,
-    RestartMasterReset,
-    RestartMasterResetResponse,
     ReturnCode,
     UserMemoryRead,
     UserMemoryResponse,
@@ -94,6 +92,7 @@ from .errors import (
     VerificationError,
 )
 from .function_property import EmptyFunctionPropertyStateResponse
+from .master_reset import MasterResetResult, request_master_reset
 
 logger = logging.getLogger(__name__)
 
@@ -2217,7 +2216,9 @@ class DeviceProgrammer:
         self._memory_verify_known = False
         self._verify_mode_absent = False
 
-    async def master_reset(self, erase_code: int, channel_number: int) -> int | None:
+    async def master_reset(
+        self, erase_code: int, channel_number: int, *, must_be_sent: bool = False
+    ) -> int | None:
         """Perform a Master Reset and return the device's process time in seconds, or
         None when the device restarted without confirming it.
 
@@ -2229,45 +2230,24 @@ class DeviceProgrammer:
         reachable again. A non-zero error code means the device refused the reset.
         The device restarts afterwards, tearing down the connection.
 
-        Existing implementations may not answer at all, or only perform a Basic
-        Restart (3/5/2 sections 3.7.2/3.7.3, footnotes 10 and 11): a device that
-        drops the connection or stays silent instead is taken as restarting, and
-        the load controls that follow verify it.
+        A device that does not confirm it (see :func:`.master_reset.request_master_reset`), or
+        that the reset could not be sent to, is taken as restarting, and the load controls that
+        follow verify it. With ``must_be_sent`` (an unload, where none do) one that could not be
+        sent raises.
         """
         try:
-            telegram = await self.connection.request(
-                RestartMasterReset(
-                    erase_code=erase_code, channel_number=channel_number
-                ),
-                RestartMasterResetResponse,
+            result = await request_master_reset(
+                self.connection, erase_code, channel_number
             )
         except ManagementConnectionError as exc:
-            logger.warning(
-                "master reset (erase code %d, channel %d) not confirmed, taking the "
-                "device as restarting: %s",
-                erase_code,
-                channel_number,
-                exc,
-            )
-            self.memory_auto_verify = False
-            self._memory_verify_known = False
-            self._verify_mode_absent = False
-            return None
-        logger.debug(
-            "master_reset: erase_code=%d channel=%d", erase_code, channel_number
-        )
-        payload = telegram.payload
-        if not isinstance(payload, RestartMasterResetResponse):
-            raise LoadStateError("no master reset response received")
-        if payload.error_code != 0:
-            raise LoadStateError(
-                f"device refused master reset (erase code {erase_code}, channel "
-                f"{channel_number}): error code {payload.error_code:#04x}"
-            )
+            if must_be_sent:
+                raise
+            logger.warning("master reset not sent: %s", exc)
+            result = MasterResetResult(confirmed=False)
         self.memory_auto_verify = False
         self._memory_verify_known = False
         self._verify_mode_absent = False
-        return payload.process_time
+        return result.process_time
 
 
 def _resend_is_safe(property_id: int, data: bytes) -> bool:

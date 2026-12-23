@@ -250,6 +250,12 @@ msgstr "Copia Ampliada"
 msgid "Replace Device"
 msgstr "Reemplazar Dispositivo"
 
+msgid "A device cannot replace itself. Select another device."
+msgstr "Un dispositivo no puede reemplazarse a sí mismo. Seleccione otro dispositivo."
+
+msgid "Nothing was changed: {reason}"
+msgstr "No se ha cambiado nada: {reason}"
+
 msgid "Swap a device for another model (a template device already in the project), keeping its group-address links. Group objects are matched by number and size; unmatched ones are reported. Parameters are not carried over."
 msgstr "Sustituye un dispositivo por otro modelo (un dispositivo plantilla ya presente en el proyecto), conservando sus enlaces a direcciones de grupo. Los objetos de grupo se asignan por número y tamaño; los que no coinciden se notifican. Los parámetros no se transfieren."
 
@@ -288,6 +294,18 @@ msgstr "Proyecto KNX (*.knxproj *.xknx *.zip)"
 
 msgid "Compared with {name}:"
 msgstr "Comparado con {name}:"
+
+msgid "Unfiltered"
+msgstr "Sin filtrar"
+
+msgid "Comment formatted differently"
+msgstr "Comentario con otro formato"
+
+msgid "Security key differs"
+msgstr "La clave de seguridad difiere"
+
+msgid "Stored settings differ (not shown as a parameter or group object)"
+msgstr "Los ajustes guardados difieren (no se muestran como parámetro ni objeto de grupo)"
 
 msgid "No differences in devices or group addresses."
 msgstr "No hay diferencias en dispositivos ni direcciones de grupo."
@@ -859,6 +877,12 @@ msgstr "Estado"
 msgid "no fault reported"
 msgstr "sin errores notificados"
 
+msgid "differs from the project: {value}"
+msgstr "difiere del proyecto: {value}"
+
+msgid "now in the project instead of {value}"
+msgstr "ahora en el proyecto en lugar de {value}"
+
 msgid "differs from project V{version} — program to apply"
 msgstr "difiere del proyecto V{version} — programar para aplicar"
 
@@ -885,6 +909,21 @@ msgstr "Dirección IP Asignada"
 
 msgid "An invalid IP address was specified."
 msgstr "Se especificó una dirección IP no válida."
+
+msgid "{address} is a multicast address, not a device address"
+msgstr "{address} es una dirección multicast, no una dirección de dispositivo"
+
+msgid "{address} is a loopback address, not a device address"
+msgstr "{address} es una dirección de bucle invertido, no una dirección de dispositivo"
+
+msgid "{address} is a broadcast address, not a device address"
+msgstr "{address} es una dirección de difusión, no una dirección de dispositivo"
+
+msgid "{address} is not a device address"
+msgstr "{address} no es una dirección de dispositivo"
+
+msgid "{mask} is not a valid subnet mask"
+msgstr "{mask} no es una máscara de subred válida"
 
 msgid "Change assigned IP address of '{0}' to '{1}'."
 msgstr "Dirección IP asignada de '{0}' cambiada a '{1}'."
@@ -933,6 +972,15 @@ msgstr "Cambiando el programa de aplicación…"
 
 msgid "Changing the application program failed"
 msgstr "Error al cambiar el programa de aplicación"
+
+msgid "Change '{name}' to {program}? The device starts with the defaults of that application program and loses what is listed below. This can be undone."
+msgstr "¿Cambiar '{name}' a {program}? El dispositivo empieza con los valores predeterminados de ese programa de aplicación y pierde lo que se indica a continuación. Esto se puede deshacer."
+
+msgid "Settings of Group Objects ({count})"
+msgstr "Ajustes de Objetos de Grupo ({count})"
+
+msgid "Names of Channels ({count})"
+msgstr "Nombres de Canales ({count})"
 
 msgid "Updating the application program failed"
 msgstr "Error al actualizar el programa de aplicación"
@@ -1664,8 +1712,38 @@ msgstr "Enrutado"
 
 msgid ""
 "XKNX Editor only reads this gateway so far. Use ETS to change its DALI "
-"configuration. The values shown are not verified yet, compare them with ETS."
-msgstr "Por ahora, XKNX Editor solo lee esta pasarela. Use ETS para cambiar su configuración DALI. Los valores mostrados aún no están verificados, compárelos con ETS."
+"configuration."
+msgstr "Por ahora, XKNX Editor solo lee esta pasarela. Use ETS para cambiar su configuración DALI."
+
+msgid "Read Time Control"
+msgstr "Leer programación horaria"
+
+msgid "reading the time control"
+msgstr "leyendo la programación horaria"
+
+msgid "Template {number}"
+msgstr "Plantilla {number}"
+
+msgid "Same as in the project"
+msgstr "Igual que en el proyecto"
+
+msgid "Differs from the project"
+msgstr "Difiere del proyecto"
+
+msgid "The project has no saved time control of this channel to compare with."
+msgstr "El proyecto no tiene guardada ninguna programación horaria de este canal con la que comparar."
+
+msgid "In the project: {settings}"
+msgstr "En el proyecto: {settings}"
+
+msgid "In both"
+msgstr "En ambos"
+
+msgid "Only in the gateway"
+msgstr "Solo en la pasarela"
+
+msgid "Only in the project"
+msgstr "Solo en el proyecto"
 
 msgid "Connect to a KNX interface to commission the DALI bus."
 msgstr "Conéctese a una interfaz KNX para poner en marcha el bus DALI."
@@ -1891,6 +1969,12 @@ msgstr "Establecer descripción"
 
 msgid "Set sending group address"
 msgstr "Establecer dirección de grupo de envío"
+
+msgid "Set sending group address of {target} to {address}"
+msgstr "Establecer la dirección de grupo de envío de {target} en {address}"
+
+msgid "The device's plug-in configuration decides on which address this object sends. Change it there, in Plugin Config."
+msgstr "La configuración del plugin del dispositivo decide en qué dirección envía este objeto. Cámbielo allí, en Configuración del plugin."
 
 msgid "Add installation"
 msgstr "Añadir instalación"
@@ -2678,6 +2762,12 @@ msgstr "Introduzca un grupo principal, p. ej. 1."
 msgid "The group has too few free group addresses for the copies."
 msgstr "El grupo tiene muy pocas direcciones de grupo libres para las copias."
 
+msgid "This was copied in another project, or before this project was opened again. Copy it in this project to paste it."
+msgstr "Esto se copió en otro proyecto o antes de volver a abrir este proyecto. Cópielo en este proyecto para pegarlo."
+
+msgid "The configuration was copied in another project, or before this project was opened again: only its parameters can be pasted."
+msgstr "La configuración se copió en otro proyecto o antes de volver a abrir este proyecto: solo se pueden pegar sus parámetros."
+
 msgid "The maximum number of group ranges has been reached."
 msgstr "Se ha alcanzado el número máximo de rangos de grupos."
 
@@ -2800,6 +2890,9 @@ msgstr "Un rango de direcciones de grupo no puede ir dentro de sí mismo ni de u
 
 msgid "A group address of the range is already in use there."
 msgstr "Una dirección de grupo del rango ya está en uso ahí."
+
+msgid "Group address {address} would become {reserved}, which is not valid. Give it another number first."
+msgstr "La dirección de grupo {address} pasaría a ser {reserved}, que no es válida. Asígnele primero otro número."
 
 msgid "Add Areas…"
 msgstr "Añadir Áreas…"
@@ -2939,207 +3032,248 @@ msgstr "The LVS project could not be exported: {error}"
 msgid "Copied {count} device to '{target}'."
 msgid_plural "Copied {count} devices to '{target}'."
 msgstr[0] "{count} dispositivo copiado a '{target}'."
-msgstr[1] "{count} dispositivos copiados a '{target}'."
+msgstr[1] "{count} de dispositivos copiados a '{target}'."
+msgstr[2] "{count} dispositivos copiados a '{target}'."
 
 msgid "Copied {count} building part to '{target}'."
 msgid_plural "Copied {count} building parts to '{target}'."
 msgstr[0] "{count} parte del edificio copiada a '{target}'."
-msgstr[1] "{count} partes del edificio copiadas a '{target}'."
+msgstr[1] "{count} de partes del edificio copiadas a '{target}'."
+msgstr[2] "{count} partes del edificio copiadas a '{target}'."
 
 msgid "Copied {count} trade to '{target}'."
 msgid_plural "Copied {count} trades to '{target}'."
 msgstr[0] "{count} oficio copiado a '{target}'."
-msgstr[1] "{count} oficios copiados a '{target}'."
+msgstr[1] "{count} de oficios copiados a '{target}'."
+msgstr[2] "{count} oficios copiados a '{target}'."
 
 msgid "Copied {count} function to '{target}'."
 msgid_plural "Copied {count} functions to '{target}'."
 msgstr[0] "{count} función copiada a '{target}'."
-msgstr[1] "{count} funciones copiadas a '{target}'."
+msgstr[1] "{count} de funciones copiadas a '{target}'."
+msgstr[2] "{count} funciones copiadas a '{target}'."
 
 msgid "Copied {count} group address to '{target}'."
 msgid_plural "Copied {count} group addresses to '{target}'."
 msgstr[0] "{count} dirección de grupo copiada a '{target}'."
-msgstr[1] "{count} direcciones de grupo copiadas a '{target}'."
+msgstr[1] "{count} de direcciones de grupo copiadas a '{target}'."
+msgstr[2] "{count} direcciones de grupo copiadas a '{target}'."
 
 msgid "Copied {count} middle group to '{target}'."
 msgid_plural "Copied {count} middle groups to '{target}'."
 msgstr[0] "{count} grupo intermedio copiado a '{target}'."
-msgstr[1] "{count} grupos intermedios copiados a '{target}'."
+msgstr[1] "{count} de grupos intermedios copiados a '{target}'."
+msgstr[2] "{count} grupos intermedios copiados a '{target}'."
 
 msgid "Copied {count} main group to '{target}'."
 msgid_plural "Copied {count} main groups to '{target}'."
 msgstr[0] "{count} grupo principal copiado a '{target}'."
-msgstr[1] "{count} grupos principales copiados a '{target}'."
+msgstr[1] "{count} de grupos principales copiados a '{target}'."
+msgstr[2] "{count} grupos principales copiados a '{target}'."
 
 msgid "Copied {count} group range to '{target}'."
 msgid_plural "Copied {count} group ranges to '{target}'."
 msgstr[0] "{count} rango de direcciones de grupo copiado a '{target}'."
-msgstr[1] "{count} rangos de direcciones de grupo copiados a '{target}'."
+msgstr[1] "{count} de rangos de direcciones de grupo copiados a '{target}'."
+msgstr[2] "{count} rangos de direcciones de grupo copiados a '{target}'."
 
 msgid "Copied {count} line to '{target}'."
 msgid_plural "Copied {count} lines to '{target}'."
 msgstr[0] "{count} línea copiada a '{target}'."
-msgstr[1] "{count} líneas copiadas a '{target}'."
+msgstr[1] "{count} de líneas copiadas a '{target}'."
+msgstr[2] "{count} líneas copiadas a '{target}'."
 
 msgid "Copied {count} segment to '{target}'."
 msgid_plural "Copied {count} segments to '{target}'."
 msgstr[0] "{count} segmento copiado a '{target}'."
-msgstr[1] "{count} segmentos copiados a '{target}'."
+msgstr[1] "{count} de segmentos copiados a '{target}'."
+msgstr[2] "{count} segmentos copiados a '{target}'."
 
 msgid "Added {count} area to '{target}'."
 msgid_plural "Added {count} areas to '{target}'."
 msgstr[0] "{count} área añadida a '{target}'."
-msgstr[1] "{count} áreas añadidas a '{target}'."
+msgstr[1] "{count} de áreas añadidas a '{target}'."
+msgstr[2] "{count} áreas añadidas a '{target}'."
 
 msgid "Added {count} line to '{target}'."
 msgid_plural "Added {count} lines to '{target}'."
 msgstr[0] "{count} línea añadida a '{target}'."
-msgstr[1] "{count} líneas añadidas a '{target}'."
+msgstr[1] "{count} de líneas añadidas a '{target}'."
+msgstr[2] "{count} líneas añadidas a '{target}'."
 
 msgid "Added {count} segment to '{target}'."
 msgid_plural "Added {count} segments to '{target}'."
 msgstr[0] "{count} segmento añadido a '{target}'."
-msgstr[1] "{count} segmentos añadidos a '{target}'."
+msgstr[1] "{count} de segmentos añadidos a '{target}'."
+msgstr[2] "{count} segmentos añadidos a '{target}'."
 
 msgid "Added {count} building part to '{target}'."
 msgid_plural "Added {count} building parts to '{target}'."
 msgstr[0] "{count} parte del edificio añadida a '{target}'."
-msgstr[1] "{count} partes del edificio añadidas a '{target}'."
+msgstr[1] "{count} de partes del edificio añadidas a '{target}'."
+msgstr[2] "{count} partes del edificio añadidas a '{target}'."
 
 msgid "Added {count} trade to '{target}'."
 msgid_plural "Added {count} trades to '{target}'."
 msgstr[0] "{count} oficio añadido a '{target}'."
-msgstr[1] "{count} oficios añadidos a '{target}'."
+msgstr[1] "{count} de oficios añadidos a '{target}'."
+msgstr[2] "{count} oficios añadidos a '{target}'."
 
 msgid "Added {count} function to '{target}'."
 msgid_plural "Added {count} functions to '{target}'."
 msgstr[0] "{count} función añadida a '{target}'."
-msgstr[1] "{count} funciones añadidas a '{target}'."
+msgstr[1] "{count} de funciones añadidas a '{target}'."
+msgstr[2] "{count} funciones añadidas a '{target}'."
 
 msgid "Added {count} group range to '{target}'."
 msgid_plural "Added {count} group ranges to '{target}'."
 msgstr[0] "{count} rango de direcciones de grupo añadido a '{target}'."
-msgstr[1] "{count} rangos de direcciones de grupo añadidos a '{target}'."
+msgstr[1] "{count} de rangos de direcciones de grupo añadidos a '{target}'."
+msgstr[2] "{count} rangos de direcciones de grupo añadidos a '{target}'."
 
 msgid "Added {count} main group to '{target}'."
 msgid_plural "Added {count} main groups to '{target}'."
 msgstr[0] "{count} grupo principal añadido a '{target}'."
-msgstr[1] "{count} grupos principales añadidos a '{target}'."
+msgstr[1] "{count} de grupos principales añadidos a '{target}'."
+msgstr[2] "{count} grupos principales añadidos a '{target}'."
 
 msgid "Added {count} middle group to '{target}'."
 msgid_plural "Added {count} middle groups to '{target}'."
 msgstr[0] "{count} grupo intermedio añadido a '{target}'."
-msgstr[1] "{count} grupos intermedios añadidos a '{target}'."
+msgstr[1] "{count} de grupos intermedios añadidos a '{target}'."
+msgstr[2] "{count} grupos intermedios añadidos a '{target}'."
 
 msgid "Added {count} group address to '{target}'."
 msgid_plural "Added {count} group addresses to '{target}'."
 msgstr[0] "{count} dirección de grupo añadida a '{target}'."
-msgstr[1] "{count} direcciones de grupo añadidas a '{target}'."
+msgstr[1] "{count} de direcciones de grupo añadidas a '{target}'."
+msgstr[2] "{count} direcciones de grupo añadidas a '{target}'."
 
 msgid "Remove {count} device"
 msgid_plural "Remove {count} devices"
 msgstr[0] "Quitar {count} dispositivo"
-msgstr[1] "Quitar {count} dispositivos"
+msgstr[1] "Quitar {count} de dispositivos"
+msgstr[2] "Quitar {count} dispositivos"
 
 msgid "{count} device"
 msgid_plural "{count} devices"
 msgstr[0] "{count} dispositivo"
-msgstr[1] "{count} dispositivos"
+msgstr[1] "{count} de dispositivos"
+msgstr[2] "{count} dispositivos"
 
 msgid "{count} item"
 msgid_plural "{count} items"
 msgstr[0] "{count} elemento"
-msgstr[1] "{count} elementos"
+msgstr[1] "{count} de elementos"
+msgstr[2] "{count} elementos"
 
 msgid "{count} pair"
 msgid_plural "{count} pairs"
 msgstr[0] "{count} par"
-msgstr[1] "{count} pares"
+msgstr[1] "{count} de pares"
+msgstr[2] "{count} pares"
 
 msgid "Linked {count} object to a group address"
 msgid_plural "Linked {count} objects to group addresses"
 msgstr[0] "{count} objeto enlazado a una dirección de grupo"
-msgstr[1] "{count} objetos enlazados a direcciones de grupo"
+msgstr[1] "{count} de objetos enlazados a direcciones de grupo"
+msgstr[2] "{count} objetos enlazados a direcciones de grupo"
 
 msgid "Linked {count} object pair via a new group address"
 msgid_plural "Linked {count} object pairs via new group addresses"
 msgstr[0] "{count} par de objetos enlazado mediante una nueva dirección de grupo"
-msgstr[1] "{count} pares de objetos enlazados mediante nuevas direcciones de grupo"
+msgstr[1] "{count} de pares de objetos enlazados mediante nuevas direcciones de grupo"
+msgstr[2] "{count} pares de objetos enlazados mediante nuevas direcciones de grupo"
 
 msgid "{count} error"
 msgid_plural "{count} errors"
 msgstr[0] "{count} error"
-msgstr[1] "{count} errores"
+msgstr[1] "{count} de errores"
+msgstr[2] "{count} errores"
 
 msgid "{count} object will be re-mapped"
 msgid_plural "{count} objects will be re-mapped"
 msgstr[0] "Se reasignará {count} objeto"
-msgstr[1] "Se reasignarán {count} objetos"
+msgstr[1] "Se reasignarán {count} de objetos"
+msgstr[2] "Se reasignarán {count} objetos"
 
 msgid "Replaced; re-mapped {count} group object"
 msgid_plural "Replaced; re-mapped {count} group objects"
 msgstr[0] "Reemplazado; {count} objeto de grupo reasignado"
-msgstr[1] "Reemplazado; {count} objetos de grupo reasignados"
+msgstr[1] "Reemplazado; {count} de objetos de grupo reasignados"
+msgstr[2] "Reemplazado; {count} objetos de grupo reasignados"
 
 msgid "{count} difference"
 msgid_plural "{count} differences"
 msgstr[0] "{count} diferencia"
-msgstr[1] "{count} diferencias"
+msgstr[1] "{count} de diferencias"
+msgstr[2] "{count} diferencias"
 
 msgid "Created {count} copy"
 msgid_plural "Created {count} copies"
 msgstr[0] "{count} copia creada"
-msgstr[1] "{count} copias creadas"
+msgstr[1] "{count} de copias creadas"
+msgstr[2] "{count} copias creadas"
 
 msgid "{count} address will change"
 msgid_plural "{count} addresses will change"
 msgstr[0] "Cambiará {count} dirección"
-msgstr[1] "Cambiarán {count} direcciones"
+msgstr[1] "Cambiarán {count} de direcciones"
+msgstr[2] "Cambiarán {count} direcciones"
 
 msgid "Shifted {count} address"
 msgid_plural "Shifted {count} addresses"
 msgstr[0] "{count} dirección desplazada"
-msgstr[1] "{count} direcciones desplazadas"
+msgstr[1] "{count} de direcciones desplazadas"
+msgstr[2] "{count} direcciones desplazadas"
 
 msgid "Shifted {count} group address"
 msgid_plural "Shifted {count} group addresses"
 msgstr[0] "{count} dirección de grupo desplazada"
-msgstr[1] "{count} direcciones de grupo desplazadas"
+msgstr[1] "{count} de direcciones de grupo desplazadas"
+msgstr[2] "{count} direcciones de grupo desplazadas"
 
 msgid "{count} issue"
 msgid_plural "{count} issues"
 msgstr[0] "{count} problema"
-msgstr[1] "{count} problemas"
+msgstr[1] "{count} de problemas"
+msgstr[2] "{count} problemas"
 
 msgid "present ({size} byte)"
 msgid_plural "present ({size} bytes)"
 msgstr[0] "presente ({size} byte)"
-msgstr[1] "presente ({size} bytes)"
+msgstr[1] "presente ({size} de bytes)"
+msgstr[2] "presente ({size} bytes)"
 
 msgid "Imported the display configuration into {count} device."
 msgid_plural "Imported the display configuration into {count} devices."
 msgstr[0] "Se importó la configuración de visualización en {count} dispositivo."
-msgstr[1] "Se importó la configuración de visualización en {count} dispositivos."
+msgstr[1] "Se importó la configuración de visualización en {count} de dispositivos."
+msgstr[2] "Se importó la configuración de visualización en {count} dispositivos."
 
 msgid "{count} ECG present on line {line}"
 msgid_plural "{count} ECGs present on line {line}"
 msgstr[0] "{count} ECG presente en la línea {line}"
-msgstr[1] "{count} ECG presentes en la línea {line}"
+msgstr[1] "{count} de ECG presentes en la línea {line}"
+msgstr[2] "{count} ECG presentes en la línea {line}"
 
 msgid "Apply Changes to {count} Identical Device"
 msgid_plural "Apply Changes to All {count} Identical Devices"
 msgstr[0] "Aplicar Cambios a {count} Dispositivo Idéntico"
-msgstr[1] "Aplicar Cambios a los {count} Dispositivos Idénticos"
+msgstr[1] "Aplicar Cambios a los {count} de Dispositivos Idénticos"
+msgstr[2] "Aplicar Cambios a los {count} Dispositivos Idénticos"
 
 msgid "Editing {count} device — edits apply to all, diverging values show <differs>"
 msgid_plural "Editing {count} devices — edits apply to all, diverging values show <differs>"
 msgstr[0] "Editando {count} dispositivo — los cambios se aplican a todos, los valores divergentes muestran <distinto>"
-msgstr[1] "Editando {count} dispositivos — los cambios se aplican a todos, los valores divergentes muestran <distinto>"
+msgstr[1] "Editando {count} de dispositivos — los cambios se aplican a todos, los valores divergentes muestran <distinto>"
+msgstr[2] "Editando {count} dispositivos — los cambios se aplican a todos, los valores divergentes muestran <distinto>"
 
 msgid "{count} byte"
 msgid_plural "{count} bytes"
 msgstr[0] "{count} byte"
-msgstr[1] "{count} bytes"
+msgstr[1] "{count} de bytes"
+msgstr[2] "{count} bytes"
 
 msgid "Mismatch: {bytes} from the device in {locations}."
 msgstr "No coincide: {bytes} del dispositivo en {locations}."
@@ -3147,57 +3281,68 @@ msgstr "No coincide: {bytes} del dispositivo en {locations}."
 msgid "{count} byte differs"
 msgid_plural "{count} bytes differ"
 msgstr[0] "{count} byte difiere"
-msgstr[1] "{count} bytes difieren"
+msgstr[1] "{count} de bytes difieren"
+msgstr[2] "{count} bytes difieren"
 
 msgid "{count} location"
 msgid_plural "{count} locations"
 msgstr[0] "{count} ubicación"
-msgstr[1] "{count} ubicaciones"
+msgstr[1] "{count} de ubicaciones"
+msgstr[2] "{count} ubicaciones"
 
 msgid "Plus {bytes} device-managed runtime byte (expected, benign)"
 msgid_plural "Plus {bytes} device-managed runtime bytes (expected, benign)"
 msgstr[0] "Más {bytes} byte de tiempo de ejecución gestionado por el dispositivo (esperado, inofensivo)"
-msgstr[1] "Más {bytes} bytes de tiempo de ejecución gestionados por el dispositivo (esperado, inofensivo)"
+msgstr[1] "Más {bytes} de bytes de tiempo de ejecución gestionados por el dispositivo (esperado, inofensivo)"
+msgstr[2] "Más {bytes} bytes de tiempo de ejecución gestionados por el dispositivo (esperado, inofensivo)"
 
 msgid "Plus {bytes} byte reset to the application default (the device holds an older value; benign, will be normalised on programming)"
 msgid_plural "Plus {bytes} bytes reset to the application default (the device holds an older value; benign, will be normalised on programming)"
 msgstr[0] "Más {bytes} byte restablecido al valor por defecto de la aplicación (el dispositivo tiene un valor antiguo; inofensivo, se normalizará al programar)"
-msgstr[1] "Más {bytes} bytes restablecidos al valor por defecto de la aplicación (el dispositivo tiene un valor antiguo; inofensivo, se normalizará al programar)"
+msgstr[1] "Más {bytes} de bytes restablecidos al valor por defecto de la aplicación (el dispositivo tiene un valor antiguo; inofensivo, se normalizará al programar)"
+msgstr[2] "Más {bytes} bytes restablecidos al valor por defecto de la aplicación (el dispositivo tiene un valor antiguo; inofensivo, se normalizará al programar)"
 
 msgid "Paste configuration onto {count} selected device:"
 msgid_plural "Paste configuration onto {count} selected devices:"
 msgstr[0] "Pegar configuración en {count} dispositivo seleccionado:"
-msgstr[1] "Pegar configuración en {count} dispositivos seleccionados:"
+msgstr[1] "Pegar configuración en {count} de dispositivos seleccionados:"
+msgstr[2] "Pegar configuración en {count} dispositivos seleccionados:"
 
 msgid "Delete the {count} selected device? Its group objects and group-address links are removed and its individual address is freed. This can be undone."
 msgid_plural "Delete the {count} selected devices? Their group objects and group-address links are removed and their individual addresses are freed. This can be undone."
 msgstr[0] "¿Eliminar {count} dispositivo seleccionado? Se quitan sus objetos de grupo y sus vínculos con direcciones de grupo, y se libera su dirección individual. Se puede deshacer."
-msgstr[1] "¿Eliminar los {count} dispositivos seleccionados? Se quitan sus objetos de grupo y sus vínculos con direcciones de grupo, y se liberan sus direcciones individuales. Se puede deshacer."
+msgstr[1] "¿Eliminar los {count} de dispositivos seleccionados? Se quitan sus objetos de grupo y sus vínculos con direcciones de grupo, y se liberan sus direcciones individuales. Se puede deshacer."
+msgstr[2] "¿Eliminar los {count} dispositivos seleccionados? Se quitan sus objetos de grupo y sus vínculos con direcciones de grupo, y se liberan sus direcciones individuales. Se puede deshacer."
 
 msgid "{count} group address added"
 msgid_plural "{count} group addresses added"
 msgstr[0] "{count} dirección de grupo añadida"
-msgstr[1] "{count} direcciones de grupo añadidas"
+msgstr[1] "{count} de direcciones de grupo añadidas"
+msgstr[2] "{count} direcciones de grupo añadidas"
 
 msgid "{count} updated"
 msgid_plural "{count} updated"
 msgstr[0] "{count} actualizada"
 msgstr[1] "{count} actualizadas"
+msgstr[2] "{count} actualizadas"
 
 msgid "{count} group address could not be placed in a group."
 msgid_plural "{count} group addresses could not be placed in a group."
 msgstr[0] "{count} dirección de grupo no se pudo asignar a ningún grupo."
-msgstr[1] "{count} direcciones de grupo no se pudieron asignar a ningún grupo."
+msgstr[1] "{count} de direcciones de grupo no se pudieron asignar a ningún grupo."
+msgstr[2] "{count} direcciones de grupo no se pudieron asignar a ningún grupo."
 
 msgid "{count} ECG present"
 msgid_plural "{count} ECGs present"
 msgstr[0] "{count} ECG presente"
-msgstr[1] "{count} ECG presentes"
+msgstr[1] "{count} de ECG presentes"
+msgstr[2] "{count} ECG presentes"
 
 msgid "Procedure {number}  ({count} step)"
 msgid_plural "Procedure {number}  ({count} steps)"
 msgstr[0] "Procedimiento {number}  ({count} paso)"
-msgstr[1] "Procedimiento {number}  ({count} pasos)"
+msgstr[1] "Procedimiento {number}  ({count} de pasos)"
+msgstr[2] "Procedimiento {number}  ({count} pasos)"
 
 msgid "Download pending: {parts}"
 msgstr "Programación pendiente: {parts}"
@@ -5475,3 +5620,30 @@ msgstr "El cambio no se ha guardado: no se ha podido escribir en el archivo del 
 
 msgid "The project file {path} is write-protected, so changes cannot be saved. To edit the project, save it somewhere else with {save_as}."
 msgstr "El archivo del proyecto {path} está protegido contra escritura, por lo que no se pueden guardar cambios. Para editar el proyecto, guárdelo en otro lugar con {save_as}."
+
+msgid "The reset was sent, but the device did not confirm it. Some devices restart without confirming a reset, so check the device."
+msgstr "El restablecimiento se envió, pero el dispositivo no lo confirmó. Algunos dispositivos se reinician sin confirmarlo, así que compruebe el dispositivo."
+
+msgid "The device refused the reset (error code {code})."
+msgstr "El dispositivo rechazó el restablecimiento (código de error {code})."
+
+msgid "The device refused the reset: access denied."
+msgstr "El dispositivo rechazó el restablecimiento: acceso denegado."
+
+msgid "The device refused the reset: it does not support this reset type."
+msgstr "El dispositivo rechazó el restablecimiento: no admite este tipo de restablecimiento."
+
+msgid "Not confirmed"
+msgstr "Sin confirmar"
+
+msgid "The other version of the project is kept as {path}."
+msgstr "La otra versión del proyecto se conserva como {path}."
+
+msgid "{home} cannot be reached. The editor's local copy was opened instead."
+msgstr "No se puede acceder a {home}. En su lugar se ha abierto la copia local del editor."
+
+msgid "The project could not be written to {home}: {error}\nYour changes are kept in the editor's local copy. To try again, open the project and close it."
+msgstr "No se ha podido escribir el proyecto en {home}: {error}\nSus cambios se conservan en la copia local del editor. Para volver a intentarlo, abra el proyecto y ciérrelo."
+
+msgid "{home} was changed elsewhere while the project was open, so it was not overwritten. Your changes are kept in the editor's local copy. Open the project again to choose between the two versions."
+msgstr "{home} se modificó en otro lugar mientras el proyecto estaba abierto, por lo que no se ha sobrescrito. Sus cambios se conservan en la copia local del editor. Vuelva a abrir el proyecto para elegir entre las dos versiones."

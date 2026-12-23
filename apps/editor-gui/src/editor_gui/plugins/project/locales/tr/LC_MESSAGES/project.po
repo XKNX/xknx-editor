@@ -250,6 +250,12 @@ msgstr "Gelişmiş Kopya"
 msgid "Replace Device"
 msgstr "Cihazı Yenisiyle Değiştir"
 
+msgid "A device cannot replace itself. Select another device."
+msgstr "Bir cihaz kendisiyle değiştirilemez. Başka bir cihaz seçin."
+
+msgid "Nothing was changed: {reason}"
+msgstr "Hiçbir şey değiştirilmedi: {reason}"
+
 msgid "Swap a device for another model (a template device already in the project), keeping its group-address links. Group objects are matched by number and size; unmatched ones are reported. Parameters are not carried over."
 msgstr "Bir cihazı grup adresi bağlantılarını koruyarak başka bir modelle (projede zaten bulunan bir şablon cihazla) değiştirin. Grup nesneleri numara ve boyuta göre eşleştirilir; eşleşmeyenler bildirilir. Parametreler aktarılmaz."
 
@@ -288,6 +294,18 @@ msgstr "KNX projesi (*.knxproj *.xknx *.zip)"
 
 msgid "Compared with {name}:"
 msgstr "{name} ile karşılaştırma:"
+
+msgid "Unfiltered"
+msgstr "Filtrelenmemiş"
+
+msgid "Comment formatted differently"
+msgstr "Yorumun biçimlendirmesi farklı"
+
+msgid "Security key differs"
+msgstr "Güvenlik anahtarı farklı"
+
+msgid "Stored settings differ (not shown as a parameter or group object)"
+msgstr "Kayıtlı ayarlar farklı (parametre veya grup nesnesi olarak gösterilmez)"
 
 msgid "No differences in devices or group addresses."
 msgstr "Cihazlarda veya grup adreslerinde fark yok."
@@ -859,6 +877,12 @@ msgstr "Durum"
 msgid "no fault reported"
 msgstr "hata bildirilmedi"
 
+msgid "differs from the project: {value}"
+msgstr "projeden farklı: {value}"
+
+msgid "now in the project instead of {value}"
+msgstr "artık projede {value} yerine bu var"
+
 msgid "differs from project V{version} — program to apply"
 msgstr "proje V{version} ile farklı — uygulamak için programlayın"
 
@@ -885,6 +909,21 @@ msgstr "Atanan IP Adresi"
 
 msgid "An invalid IP address was specified."
 msgstr "Geçersiz bir IP adresi belirtildi."
+
+msgid "{address} is a multicast address, not a device address"
+msgstr "{address} bir multicast adresidir, cihaz adresi değildir"
+
+msgid "{address} is a loopback address, not a device address"
+msgstr "{address} bir geri döngü adresidir, cihaz adresi değildir"
+
+msgid "{address} is a broadcast address, not a device address"
+msgstr "{address} bir yayın adresidir, cihaz adresi değildir"
+
+msgid "{address} is not a device address"
+msgstr "{address} bir cihaz adresi değildir"
+
+msgid "{mask} is not a valid subnet mask"
+msgstr "{mask} geçerli bir alt ağ maskesi değildir"
 
 msgid "Change assigned IP address of '{0}' to '{1}'."
 msgstr "'{0}' için atanan IP adresi '{1}' olarak değiştirildi."
@@ -933,6 +972,15 @@ msgstr "Uygulama programı değiştiriliyor…"
 
 msgid "Changing the application program failed"
 msgstr "Uygulama programı değiştirilemedi"
+
+msgid "Change '{name}' to {program}? The device starts with the defaults of that application program and loses what is listed below. This can be undone."
+msgstr "'{name}' için uygulama programı {program} olarak değiştirilsin mi? Cihaz bu uygulama programının varsayılan değerleriyle başlar ve aşağıda listelenenleri kaybeder. Bu işlem geri alınabilir."
+
+msgid "Settings of Group Objects ({count})"
+msgstr "Grup Nesnelerinin Ayarları ({count})"
+
+msgid "Names of Channels ({count})"
+msgstr "Kanal Adları ({count})"
 
 msgid "Updating the application program failed"
 msgstr "Uygulama programı güncellenemedi"
@@ -1664,8 +1712,38 @@ msgstr "Yönlendirildi"
 
 msgid ""
 "XKNX Editor only reads this gateway so far. Use ETS to change its DALI "
-"configuration. The values shown are not verified yet, compare them with ETS."
-msgstr "XKNX Editor şimdilik bu ağ geçidini yalnızca okuyor. DALI yapılandırmasını değiştirmek için ETS kullanın. Gösterilen değerler henüz doğrulanmadı, bunları ETS ile karşılaştırın."
+"configuration."
+msgstr "XKNX Editor şimdilik bu ağ geçidini yalnızca okuyor. DALI yapılandırmasını değiştirmek için ETS kullanın."
+
+msgid "Read Time Control"
+msgstr "Zaman kontrolünü oku"
+
+msgid "reading the time control"
+msgstr "zaman kontrolü okunuyor"
+
+msgid "Template {number}"
+msgstr "Şablon {number}"
+
+msgid "Same as in the project"
+msgstr "Projedekiyle aynı"
+
+msgid "Differs from the project"
+msgstr "Projeden farklı"
+
+msgid "The project has no saved time control of this channel to compare with."
+msgstr "Projede bu kanal için karşılaştırılacak kayıtlı bir zaman kontrolü yok."
+
+msgid "In the project: {settings}"
+msgstr "Projede: {settings}"
+
+msgid "In both"
+msgstr "Her ikisinde"
+
+msgid "Only in the gateway"
+msgstr "Yalnızca ağ geçidinde"
+
+msgid "Only in the project"
+msgstr "Yalnızca projede"
 
 msgid "Connect to a KNX interface to commission the DALI bus."
 msgstr "DALI bus'ını devreye almak için bir KNX arabirimine bağlanın."
@@ -1891,6 +1969,12 @@ msgstr "Tanımı belirle"
 
 msgid "Set sending group address"
 msgstr "Gönderen grup adresini belirle"
+
+msgid "Set sending group address of {target} to {address}"
+msgstr "Gönderen grup adresini belirle: {target} → {address}"
+
+msgid "The device's plug-in configuration decides on which address this object sends. Change it there, in Plugin Config."
+msgstr "Bu nesnenin hangi adrese gönderdiğini cihazın eklenti yapılandırması belirler. Bunu orada, Eklenti yapılandırması bölümünde değiştirin."
 
 msgid "Add installation"
 msgstr "Kurulum ekle"
@@ -2678,6 +2762,12 @@ msgstr "Bir ana grup girin, örn. 1."
 msgid "The group has too few free group addresses for the copies."
 msgstr "Grupta kopyalar için yeterli boş grup adresi yok."
 
+msgid "This was copied in another project, or before this project was opened again. Copy it in this project to paste it."
+msgstr "Bu, başka bir projede veya bu proje yeniden açılmadan önce kopyalandı. Yapıştırmak için bu projede kopyalayın."
+
+msgid "The configuration was copied in another project, or before this project was opened again: only its parameters can be pasted."
+msgstr "Yapılandırma başka bir projede veya bu proje yeniden açılmadan önce kopyalandı: yalnızca parametreleri yapıştırılabilir."
+
 msgid "The maximum number of group ranges has been reached."
 msgstr "Azami grup aralığı sayısına ulaşıldı."
 
@@ -2800,6 +2890,9 @@ msgstr "Bir grup adresi aralığı kendisine veya içindeki bir aralığa taşı
 
 msgid "A group address of the range is already in use there."
 msgstr "Aralığın bir grup adresi orada zaten kullanılıyor."
+
+msgid "Group address {address} would become {reserved}, which is not valid. Give it another number first."
+msgstr "{address} grup adresi {reserved} olurdu, bu ise geçerli değil. Önce ona başka bir numara verin."
 
 msgid "Add Areas…"
 msgstr "Alan Ekle…"
@@ -2939,166 +3032,207 @@ msgstr "The LVS project could not be exported: {error}"
 msgid "Copied {count} device to '{target}'."
 msgid_plural "Copied {count} devices to '{target}'."
 msgstr[0] "{count} cihaz '{target}' konumuna kopyalandı."
+msgstr[1] "{count} cihaz '{target}' konumuna kopyalandı."
 
 msgid "Copied {count} building part to '{target}'."
 msgid_plural "Copied {count} building parts to '{target}'."
 msgstr[0] "{count} bina bölümü '{target}' konumuna kopyalandı."
+msgstr[1] "{count} bina bölümü '{target}' konumuna kopyalandı."
 
 msgid "Copied {count} trade to '{target}'."
 msgid_plural "Copied {count} trades to '{target}'."
 msgstr[0] "{count} iş kolu '{target}' konumuna kopyalandı."
+msgstr[1] "{count} iş kolu '{target}' konumuna kopyalandı."
 
 msgid "Copied {count} function to '{target}'."
 msgid_plural "Copied {count} functions to '{target}'."
 msgstr[0] "{count} işlev '{target}' konumuna kopyalandı."
+msgstr[1] "{count} işlev '{target}' konumuna kopyalandı."
 
 msgid "Copied {count} group address to '{target}'."
 msgid_plural "Copied {count} group addresses to '{target}'."
 msgstr[0] "{count} grup adresi '{target}' konumuna kopyalandı."
+msgstr[1] "{count} grup adresi '{target}' konumuna kopyalandı."
 
 msgid "Copied {count} middle group to '{target}'."
 msgid_plural "Copied {count} middle groups to '{target}'."
 msgstr[0] "{count} orta grup '{target}' konumuna kopyalandı."
+msgstr[1] "{count} orta grup '{target}' konumuna kopyalandı."
 
 msgid "Copied {count} main group to '{target}'."
 msgid_plural "Copied {count} main groups to '{target}'."
 msgstr[0] "{count} ana grup '{target}' konumuna kopyalandı."
+msgstr[1] "{count} ana grup '{target}' konumuna kopyalandı."
 
 msgid "Copied {count} group range to '{target}'."
 msgid_plural "Copied {count} group ranges to '{target}'."
 msgstr[0] "{count} grup adresi aralığı '{target}' konumuna kopyalandı."
+msgstr[1] "{count} grup adresi aralığı '{target}' konumuna kopyalandı."
 
 msgid "Copied {count} line to '{target}'."
 msgid_plural "Copied {count} lines to '{target}'."
 msgstr[0] "{count} hat '{target}' konumuna kopyalandı."
+msgstr[1] "{count} hat '{target}' konumuna kopyalandı."
 
 msgid "Copied {count} segment to '{target}'."
 msgid_plural "Copied {count} segments to '{target}'."
 msgstr[0] "{count} segment '{target}' konumuna kopyalandı."
+msgstr[1] "{count} segment '{target}' konumuna kopyalandı."
 
 msgid "Added {count} area to '{target}'."
 msgid_plural "Added {count} areas to '{target}'."
 msgstr[0] "{count} alan '{target}' konumuna eklendi."
+msgstr[1] "{count} alan '{target}' konumuna eklendi."
 
 msgid "Added {count} line to '{target}'."
 msgid_plural "Added {count} lines to '{target}'."
 msgstr[0] "{count} hat '{target}' konumuna eklendi."
+msgstr[1] "{count} hat '{target}' konumuna eklendi."
 
 msgid "Added {count} segment to '{target}'."
 msgid_plural "Added {count} segments to '{target}'."
 msgstr[0] "{count} segment '{target}' konumuna eklendi."
+msgstr[1] "{count} segment '{target}' konumuna eklendi."
 
 msgid "Added {count} building part to '{target}'."
 msgid_plural "Added {count} building parts to '{target}'."
 msgstr[0] "{count} bina bölümü '{target}' konumuna eklendi."
+msgstr[1] "{count} bina bölümü '{target}' konumuna eklendi."
 
 msgid "Added {count} trade to '{target}'."
 msgid_plural "Added {count} trades to '{target}'."
 msgstr[0] "{count} iş kolu '{target}' konumuna eklendi."
+msgstr[1] "{count} iş kolu '{target}' konumuna eklendi."
 
 msgid "Added {count} function to '{target}'."
 msgid_plural "Added {count} functions to '{target}'."
 msgstr[0] "{count} fonksiyon '{target}' konumuna eklendi."
+msgstr[1] "{count} fonksiyon '{target}' konumuna eklendi."
 
 msgid "Added {count} group range to '{target}'."
 msgid_plural "Added {count} group ranges to '{target}'."
 msgstr[0] "{count} grup adresi aralığı '{target}' konumuna eklendi."
+msgstr[1] "{count} grup adresi aralığı '{target}' konumuna eklendi."
 
 msgid "Added {count} main group to '{target}'."
 msgid_plural "Added {count} main groups to '{target}'."
 msgstr[0] "{count} ana grup '{target}' konumuna eklendi."
+msgstr[1] "{count} ana grup '{target}' konumuna eklendi."
 
 msgid "Added {count} middle group to '{target}'."
 msgid_plural "Added {count} middle groups to '{target}'."
 msgstr[0] "{count} orta grup '{target}' konumuna eklendi."
+msgstr[1] "{count} orta grup '{target}' konumuna eklendi."
 
 msgid "Added {count} group address to '{target}'."
 msgid_plural "Added {count} group addresses to '{target}'."
 msgstr[0] "{count} grup adresi '{target}' konumuna eklendi."
+msgstr[1] "{count} grup adresi '{target}' konumuna eklendi."
 
 msgid "Remove {count} device"
 msgid_plural "Remove {count} devices"
 msgstr[0] "{count} cihazı kaldır"
+msgstr[1] "{count} cihazı kaldır"
 
 msgid "{count} device"
 msgid_plural "{count} devices"
 msgstr[0] "{count} cihaz"
+msgstr[1] "{count} cihaz"
 
 msgid "{count} item"
 msgid_plural "{count} items"
 msgstr[0] "{count} öğe"
+msgstr[1] "{count} öğe"
 
 msgid "{count} pair"
 msgid_plural "{count} pairs"
 msgstr[0] "{count} çift"
+msgstr[1] "{count} çift"
 
 msgid "Linked {count} object to a group address"
 msgid_plural "Linked {count} objects to group addresses"
 msgstr[0] "{count} nesne grup adreslerine bağlandı"
+msgstr[1] "{count} nesne grup adreslerine bağlandı"
 
 msgid "Linked {count} object pair via a new group address"
 msgid_plural "Linked {count} object pairs via new group addresses"
 msgstr[0] "{count} nesne çifti yeni grup adresleri üzerinden bağlandı"
+msgstr[1] "{count} nesne çifti yeni grup adresleri üzerinden bağlandı"
 
 msgid "{count} error"
 msgid_plural "{count} errors"
 msgstr[0] "{count} hata"
+msgstr[1] "{count} hata"
 
 msgid "{count} object will be re-mapped"
 msgid_plural "{count} objects will be re-mapped"
 msgstr[0] "{count} nesne yeniden eşlenecek"
+msgstr[1] "{count} nesne yeniden eşlenecek"
 
 msgid "Replaced; re-mapped {count} group object"
 msgid_plural "Replaced; re-mapped {count} group objects"
 msgstr[0] "Değiştirildi; {count} grup nesnesi yeniden eşlendi"
+msgstr[1] "Değiştirildi; {count} grup nesnesi yeniden eşlendi"
 
 msgid "{count} difference"
 msgid_plural "{count} differences"
 msgstr[0] "{count} fark"
+msgstr[1] "{count} fark"
 
 msgid "Created {count} copy"
 msgid_plural "Created {count} copies"
 msgstr[0] "{count} kopya oluşturuldu"
+msgstr[1] "{count} kopya oluşturuldu"
 
 msgid "{count} address will change"
 msgid_plural "{count} addresses will change"
 msgstr[0] "{count} adres değişecek"
+msgstr[1] "{count} adres değişecek"
 
 msgid "Shifted {count} address"
 msgid_plural "Shifted {count} addresses"
 msgstr[0] "{count} adres kaydırıldı"
+msgstr[1] "{count} adres kaydırıldı"
 
 msgid "Shifted {count} group address"
 msgid_plural "Shifted {count} group addresses"
 msgstr[0] "{count} grup adresi kaydırıldı"
+msgstr[1] "{count} grup adresi kaydırıldı"
 
 msgid "{count} issue"
 msgid_plural "{count} issues"
 msgstr[0] "{count} sorun"
+msgstr[1] "{count} sorun"
 
 msgid "present ({size} byte)"
 msgid_plural "present ({size} bytes)"
 msgstr[0] "mevcut ({size} bayt)"
+msgstr[1] "mevcut ({size} bayt)"
 
 msgid "Imported the display configuration into {count} device."
 msgid_plural "Imported the display configuration into {count} devices."
 msgstr[0] "Görüntü yapılandırması {count} cihaza içe aktarıldı."
+msgstr[1] "Görüntü yapılandırması {count} cihaza içe aktarıldı."
 
 msgid "{count} ECG present on line {line}"
 msgid_plural "{count} ECGs present on line {line}"
 msgstr[0] "{line} hattında {count} ECG mevcut"
+msgstr[1] "{line} hattında {count} ECG mevcut"
 
 msgid "Apply Changes to {count} Identical Device"
 msgid_plural "Apply Changes to All {count} Identical Devices"
 msgstr[0] "Değişiklikleri Tüm {count} Özdeş Cihaza Uygula"
+msgstr[1] "Değişiklikleri Tüm {count} Özdeş Cihaza Uygula"
 
 msgid "Editing {count} device — edits apply to all, diverging values show <differs>"
 msgid_plural "Editing {count} devices — edits apply to all, diverging values show <differs>"
 msgstr[0] "{count} cihaz düzenleniyor — değişiklikler tümüne uygulanır, farklı değerler <farklı> olarak gösterilir"
+msgstr[1] "{count} cihaz düzenleniyor — değişiklikler tümüne uygulanır, farklı değerler <farklı> olarak gösterilir"
 
 msgid "{count} byte"
 msgid_plural "{count} bytes"
 msgstr[0] "{count} bayt"
+msgstr[1] "{count} bayt"
 
 msgid "Mismatch: {bytes} from the device in {locations}."
 msgstr "Uyuşmazlık: {locations} {bytes}."
@@ -3106,46 +3240,57 @@ msgstr "Uyuşmazlık: {locations} {bytes}."
 msgid "{count} byte differs"
 msgid_plural "{count} bytes differ"
 msgstr[0] "{count} bayt cihazdan farklı"
+msgstr[1] "{count} bayt cihazdan farklı"
 
 msgid "{count} location"
 msgid_plural "{count} locations"
 msgstr[0] "{count} konumda"
+msgstr[1] "{count} konumda"
 
 msgid "Plus {bytes} device-managed runtime byte (expected, benign)"
 msgid_plural "Plus {bytes} device-managed runtime bytes (expected, benign)"
 msgstr[0] "Artı {bytes} cihaz yönetimli çalışma zamanı baytı (beklenen, zararsız)"
+msgstr[1] "Artı {bytes} cihaz yönetimli çalışma zamanı baytı (beklenen, zararsız)"
 
 msgid "Plus {bytes} byte reset to the application default (the device holds an older value; benign, will be normalised on programming)"
 msgid_plural "Plus {bytes} bytes reset to the application default (the device holds an older value; benign, will be normalised on programming)"
 msgstr[0] "Artı uygulama varsayılanına sıfırlanan {bytes} bayt (cihaz eski bir değer taşıyor; zararsız, programlamada normalleştirilir)"
+msgstr[1] "Artı uygulama varsayılanına sıfırlanan {bytes} bayt (cihaz eski bir değer taşıyor; zararsız, programlamada normalleştirilir)"
 
 msgid "Paste configuration onto {count} selected device:"
 msgid_plural "Paste configuration onto {count} selected devices:"
 msgstr[0] "Yapılandırmayı seçili {count} cihaza yapıştır:"
+msgstr[1] "Yapılandırmayı seçili {count} cihaza yapıştır:"
 
 msgid "Delete the {count} selected device? Its group objects and group-address links are removed and its individual address is freed. This can be undone."
 msgid_plural "Delete the {count} selected devices? Their group objects and group-address links are removed and their individual addresses are freed. This can be undone."
 msgstr[0] "Seçili {count} cihaz silinsin mi? Grup nesneleri ve grup adresi bağlantıları kaldırılır, bireysel adresleri serbest bırakılır. Bu işlem geri alınabilir."
+msgstr[1] "Seçili {count} cihaz silinsin mi? Grup nesneleri ve grup adresi bağlantıları kaldırılır, bireysel adresleri serbest bırakılır. Bu işlem geri alınabilir."
 
 msgid "{count} group address added"
 msgid_plural "{count} group addresses added"
 msgstr[0] "{count} grup adresi eklendi"
+msgstr[1] "{count} grup adresi eklendi"
 
 msgid "{count} updated"
 msgid_plural "{count} updated"
 msgstr[0] "{count} güncellendi"
+msgstr[1] "{count} güncellendi"
 
 msgid "{count} group address could not be placed in a group."
 msgid_plural "{count} group addresses could not be placed in a group."
 msgstr[0] "{count} grup adresi bir gruba yerleştirilemedi."
+msgstr[1] "{count} grup adresi bir gruba yerleştirilemedi."
 
 msgid "{count} ECG present"
 msgid_plural "{count} ECGs present"
 msgstr[0] "{count} balast mevcut"
+msgstr[1] "{count} balast mevcut"
 
 msgid "Procedure {number}  ({count} step)"
 msgid_plural "Procedure {number}  ({count} steps)"
 msgstr[0] "Prosedür {number}  ({count} adım)"
+msgstr[1] "Prosedür {number}  ({count} adım)"
 
 msgid "Download pending: {parts}"
 msgstr "Programlama bekliyor: {parts}"
@@ -5415,3 +5560,30 @@ msgstr "Değişiklik kaydedilmedi: {path} proje dosyasına yazılamadı. Diski k
 
 msgid "The project file {path} is write-protected, so changes cannot be saved. To edit the project, save it somewhere else with {save_as}."
 msgstr "{path} proje dosyası yazmaya karşı korumalı olduğundan değişiklikler kaydedilemez. Projeyi düzenlemek için {save_as} ile başka bir yere kaydedin."
+
+msgid "The reset was sent, but the device did not confirm it. Some devices restart without confirming a reset, so check the device."
+msgstr "Sıfırlama gönderildi, ancak cihaz bunu onaylamadı. Bazı cihazlar sıfırlamayı onaylamadan yeniden başlar, bu nedenle cihazı kontrol edin."
+
+msgid "The device refused the reset (error code {code})."
+msgstr "Cihaz sıfırlamayı reddetti (hata kodu {code})."
+
+msgid "The device refused the reset: access denied."
+msgstr "Cihaz sıfırlamayı reddetti: erişim engellendi."
+
+msgid "The device refused the reset: it does not support this reset type."
+msgstr "Cihaz sıfırlamayı reddetti: bu sıfırlama tipini desteklemiyor."
+
+msgid "Not confirmed"
+msgstr "Onaylanmadı"
+
+msgid "The other version of the project is kept as {path}."
+msgstr "Projenin diğer sürümü şu adla saklandı: {path}"
+
+msgid "{home} cannot be reached. The editor's local copy was opened instead."
+msgstr "{home} konumuna erişilemiyor. Bunun yerine düzenleyicinin yerel kopyası açıldı."
+
+msgid "The project could not be written to {home}: {error}\nYour changes are kept in the editor's local copy. To try again, open the project and close it."
+msgstr "Proje {home} konumuna yazılamadı: {error}\nDeğişiklikleriniz düzenleyicinin yerel kopyasında saklanıyor. Yeniden denemek için projeyi açıp kapatın."
+
+msgid "{home} was changed elsewhere while the project was open, so it was not overwritten. Your changes are kept in the editor's local copy. Open the project again to choose between the two versions."
+msgstr "{home} proje açıkken başka bir yerde değiştirildiği için üzerine yazılmadı. Değişiklikleriniz düzenleyicinin yerel kopyasında saklanıyor. İki sürüm arasında seçim yapmak için projeyi yeniden açın."

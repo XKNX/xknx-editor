@@ -387,6 +387,7 @@ def test_single_plugin_tab_includes_comparison_only_devices(
     panel = SimpleNamespace(
         _current_device=lambda: device,
         _begin_details=lambda: None,
+        _follow_project=lambda _window: None,
         _render_title_row=lambda _device: None,
         _render_native_confirmation=lambda _device: None,
         _ready=lambda _device: True,

@@ -9,6 +9,8 @@ from typing import Any, cast
 
 import pytest
 
+from editor_gui.plugins.project.operation_text import operation_text, state_text
+from editor_gui.plugins.project.operations_service import OperationsService
 from editor_gui.plugins.project.plugin import ProjectPlugin
 from editor_gui.plugins.project.program_queue import (
     OperationState,
@@ -16,7 +18,12 @@ from editor_gui.plugins.project.program_queue import (
     QueueItem,
 )
 from editor_gui.plugins.project.strings import S
-from editor_gui.plugins.project.ui.program_queue import operation_text, state_text
+from xknxeditor.download.download import DownloadResult
+from xknxeditor.download.errors import MasterResetRefused
+from xknxeditor.download.master_reset import MasterResetResult
+from xknxeditor.download.scope import DownloadScope
+
+_CONFIRMED = MasterResetResult(confirmed=True, process_time=0)
 
 
 def _done(result: Any = None) -> Future[Any]:
@@ -85,12 +92,12 @@ class _Connection:
 
 def _plugin(
     order_number: str = "SCN-DA641.03",
-) -> tuple[Any, _Connection, list[tuple[int, int]]]:
+) -> tuple[Any, _Connection, list[tuple[int, int, bool]]]:
     connection = _Connection()
     device = SimpleNamespace(
         node_id=1, individual_address="1.1.5", name="Gateway", app=None
     )
-    recorded: list[tuple[int, int]] = []
+    recorded: list[tuple[int, int, bool]] = []
     plugin: Any = ProjectPlugin.__new__(ProjectPlugin)
     plugin._api = SimpleNamespace(
         connection=connection,
@@ -99,17 +106,24 @@ def _plugin(
             generation=0,
             find_device_by_node_id=lambda node_id: device if node_id == 1 else None,
             get_device_info=lambda node_id: SimpleNamespace(order_number=order_number),
-            record_master_reset=lambda d, code: recorded.append((d.node_id, code)),
+            record_master_reset=lambda d, code, *, confirmed: recorded.append(
+                (d.node_id, code, confirmed)
+            ),
         ),
     )
-    plugin._program_queue = ProgramQueue(
-        is_busy=lambda: connection.busy, start=plugin._start_program
+    plugin.operations = OperationsService.__new__(OperationsService)
+    plugin.operations._api = plugin._api
+    plugin.operations.program_queue = ProgramQueue(
+        is_busy=lambda: connection.busy,
+        start=plugin.operations._start_program,
+        on_finished=plugin.operations._on_operation_finished,
+        error_text=plugin.operations.program_error_text,
     )
     return plugin, connection, recorded
 
 
 def _queue(plugin: Any) -> ProgramQueue:
-    return cast(ProgramQueue, plugin._program_queue)
+    return cast(ProgramQueue, plugin.operations.program_queue)
 
 
 def test_a_restart_runs_in_the_queue_and_ends_in_its_history() -> None:
@@ -131,21 +145,22 @@ def test_a_restart_runs_in_the_queue_and_ends_in_its_history() -> None:
 def test_a_master_reset_names_its_reset_and_is_recorded() -> None:
     plugin, connection, recorded = _plugin()
     plugin._master_reset_device(SimpleNamespace(node_id=1), 5)
-    connection.futures[0].set_result(None)
+    connection.futures[0].set_result(_CONFIRMED)
     plugin._master_reset_device(SimpleNamespace(node_id=1), 2)
-    connection.futures[1].set_result(None)
+    connection.futures[1].set_result(_CONFIRMED)
     first, second = reversed(_queue(plugin).history)
+    assert (state_text(first), first.message) == (S.OPERATION_FINISHED, None)
     assert operation_text(first) == f"{S.RESET_POPUP_TITLE} ({S.RESET_PARAM})"
     assert operation_text(second) == f"{S.RESET_POPUP_TITLE} ({S.RESET_FACTORY})"
     assert connection.calls == [("reset", 1, 5), ("reset", 1, 2)]
-    assert recorded == [(1, 5), (1, 2)]
+    assert recorded == [(1, 5, True), (1, 2, True)]
 
 
 def test_a_reset_that_ends_in_another_project_is_not_recorded() -> None:
     plugin, connection, recorded = _plugin()
     plugin._master_reset_device(SimpleNamespace(node_id=1), 5)
     plugin._api.project.generation += 1
-    connection.futures[0].set_result(None)
+    connection.futures[0].set_result(_CONFIRMED)
     assert recorded == []
 
 
@@ -155,6 +170,60 @@ def test_a_failed_factory_reset_records_nothing() -> None:
     connection.futures[0].set_exception(RuntimeError("no ack"))
     assert _queue(plugin).history[0].state is OperationState.FAILED
     assert recorded == []
+
+
+@pytest.mark.parametrize(
+    ("error_code", "text"),
+    [
+        (1, "The device refused the reset: access denied."),
+        (
+            2,
+            "The device refused the reset: it does not support this reset type.",
+        ),
+        (3, "The device refused the reset (error code 3)."),
+    ],
+)
+def test_a_refused_factory_reset_failed_and_is_not_recorded(
+    error_code: int, text: str
+) -> None:
+    plugin, connection, recorded = _plugin()
+    plugin._master_reset_device(SimpleNamespace(node_id=1), 2)
+    connection.futures[0].set_exception(MasterResetRefused(2, 0, error_code))
+    (item,) = _queue(plugin).history
+    assert (item.state, item.message) == (OperationState.FAILED, text)
+    assert recorded == []
+
+
+def test_an_unconfirmed_reset_says_so_and_is_recorded_as_such() -> None:
+    plugin, connection, recorded = _plugin()
+    plugin._master_reset_device(SimpleNamespace(node_id=1), 2)
+    connection.futures[0].set_result(MasterResetResult(confirmed=False))
+    (item,) = _queue(plugin).history
+    assert item.state is OperationState.FINISHED
+    assert state_text(item) == S.OPERATION_NOT_CONFIRMED
+    assert item.message == S.RESET_NOT_CONFIRMED
+    assert recorded == [(1, 2, False)]
+
+
+@pytest.mark.parametrize("scope", [DownloadScope.UNLOAD_ALL, DownloadScope.UNLOAD])
+@pytest.mark.parametrize("unconfirmed", [True, False])
+def test_an_unload_by_an_unconfirmed_reset_says_so(
+    scope: DownloadScope, unconfirmed: bool
+) -> None:
+    plugin, _, _ = _plugin()
+    queue = ProgramQueue(
+        is_busy=lambda: False,
+        start=lambda item: _done(DownloadResult(reset_unconfirmed=unconfirmed)),
+        on_finished=plugin.operations._on_operation_finished,
+    )
+    queue.enqueue(QueueItem(1, "1.1.5", "Gateway", scope))
+    (item,) = queue.history
+    assert item.state is OperationState.FINISHED
+    assert (state_text(item), item.message) == (
+        (S.OPERATION_NOT_CONFIRMED, S.RESET_NOT_CONFIRMED)
+        if unconfirmed
+        else (S.OPERATION_FINISHED, None)
+    )
 
 
 def test_operations_wait_behind_the_running_one() -> None:
@@ -295,15 +364,15 @@ def test_a_refused_operation_names_the_reason() -> None:
 
 def test_a_device_not_in_the_project_is_not_queued() -> None:
     plugin, _, _ = _plugin()
-    assert plugin._queue_bus_action(2, "restart") is None
+    assert plugin.operations.enqueue_action(2, "restart") is None
     with pytest.raises(ValueError, match="unknown bus operation"):
-        plugin._queue_bus_action(1, "teleport")
+        plugin.operations.enqueue_action(1, "teleport")
 
 
 def test_the_device_is_looked_up_when_it_starts() -> None:
     plugin, connection, _ = _plugin()
     connection.busy = True
-    item = plugin._queue_bus_action(1, "restart")
+    item = plugin.operations.enqueue_action(1, "restart")
     assert isinstance(item, QueueItem)
     # Removed from the project while it waited: it fails without touching the bus.
     plugin._api.project.find_device_by_node_id = lambda node_id: None
@@ -318,7 +387,7 @@ def test_changed_dali_target_never_reaches_connection(kind, change):
     plugin, connection, _ = _plugin()
     connection.busy = True
     ended = []
-    item = plugin._queue_bus_action(
+    item = plugin.operations.enqueue_action(
         1, kind, op=lambda _: None, text="Scan", ended=lambda: ended.append(True)
     )
     device = plugin._api.project.find_device_by_node_id(1)
@@ -361,8 +430,8 @@ def test_mdt_compare_is_read_only_but_synchronizing_writes() -> None:
     plugin, connection, _ = _plugin()
     connection.busy = True
     plugin._api.connection = SimpleNamespace(run_mdt_symbols=lambda **kw: None)
-    compare = plugin._queue_bus_action(1, "mdt_symbols", symbols={})
-    synchronize = plugin._queue_bus_action(
+    compare = plugin.operations.enqueue_action(1, "mdt_symbols", symbols={})
+    synchronize = plugin.operations.enqueue_action(
         1, "mdt_symbols", symbols={}, synchronize=True
     )
     assert not compare.writes_device

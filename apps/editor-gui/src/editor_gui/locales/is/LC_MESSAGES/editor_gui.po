@@ -679,6 +679,18 @@ msgstr "Þessi staðsetning er á netdrifi:\n{home}\n\nKNX-verkefnisskrár nota 
 msgid "Use a Local Copy"
 msgstr "Nota staðbundið afrit"
 
+msgid "Two Versions of the Project"
+msgstr "Tvær útgáfur af verkefninu"
+
+msgid "{name} on the network drive and the editor's local copy of it are different, and each may have changes the other one lacks.\n\nNetwork file, last changed: {network}\nLocal copy, last changed: {local}\n\nChoose the version to go on with. The other one is kept as a separate file."
+msgstr "{name} á netdrifinu og staðbundið afrit ritilsins eru ólík og hvort um sig getur haft breytingar sem hitt vantar.\n\nSkrá á neti, síðast breytt: {network}\nStaðbundið afrit, síðast breytt: {local}\n\nVeldu útgáfuna sem þú vilt halda áfram með. Hin er geymd sem sérstök skrá."
+
+msgid "Use Local Copy"
+msgstr "Nota staðbundið afrit"
+
+msgid "Use Network File"
+msgstr "Nota skrá á neti"
+
 msgid "Working on a local copy; written back to {home} when you close the project."
 msgstr "Unnið með staðbundið afrit; skrifað aftur í {home} þegar þú lokar verkefninu."
 
@@ -1690,6 +1702,19 @@ msgid_plural "Exported {count} group addresses"
 msgstr[0] "{count} hópvistfang flutt út"
 msgstr[1] "{count} hópvistföng flutt út"
 
+msgid "Some characters became question marks, as the CSV file (Windows-1252) cannot hold them. Affected: {items}. Export as XML to keep them."
+msgstr "Sumir stafir urðu að spurningarmerkjum þar sem CSV-skráin (Windows-1252) getur ekki geymt þá. Á við um: {items}. Þeir haldast ef flutt er út sem XML."
+
+msgid "{count} group address"
+msgid_plural "{count} group addresses"
+msgstr[0] "{count} hópvistfang"
+msgstr[1] "{count} hópvistföng"
+
+msgid "{count} group"
+msgid_plural "{count} groups"
+msgstr[0] "{count} hópur"
+msgstr[1] "{count} hópar"
+
 msgid "The original file had {count} installation. It was combined into one."
 msgid_plural "The original file had {count} installations. They were combined into one."
 msgstr[0] "Upprunalega skráin hafði {count} uppsetningu. Hún var sameinuð í eina."
@@ -1850,3 +1875,11 @@ msgstr "Verkefnið er vistað sjálfkrafa við hverja breytingu"
 
 msgid "The project could not be saved as {path}: {error}. It is still open where it was."
 msgstr "Ekki tókst að vista verkefnið sem {path}: {error}. Það er enn opið á sínum stað."
+
+msgid "Not saved as {path}: the project was closed, or another one was opened meanwhile."
+msgstr "Ekki vistað sem {path}: verkefninu var lokað eða annað opnað í millitíðinni."
+
+
+
+msgid "Not exported to {path}: the project was closed, or another one was opened meanwhile."
+msgstr "Ekki flutt út í {path}: verkefninu var lokað eða annað opnað í millitíðinni."

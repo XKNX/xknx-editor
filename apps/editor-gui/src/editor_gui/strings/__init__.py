@@ -195,6 +195,28 @@ class BaseStrings:
         return _("Use a Local Copy")
 
     @property
+    def COPY_CONFLICT_TITLE(self) -> str:
+        return _("Two Versions of the Project")
+
+    @property
+    def COPY_CONFLICT_TEXT(self) -> str:
+        return _(
+            "{name} on the network drive and the editor's local copy of it are different, and "
+            "each may have changes the other one lacks.\n\n"
+            "Network file, last changed: {network}\n"
+            "Local copy, last changed: {local}\n\n"
+            "Choose the version to go on with. The other one is kept as a separate file."
+        )
+
+    @property
+    def COPY_CONFLICT_USE_LOCAL(self) -> str:
+        return _("Use Local Copy")
+
+    @property
+    def COPY_CONFLICT_USE_NETWORK(self) -> str:
+        return _("Use Network File")
+
+    @property
     def MIRROR_NOTICE(self) -> str:
         return _(
             "Working on a local copy; written back to {home} when you close the project."
@@ -353,6 +375,12 @@ class MenuStrings:
     def SAVE_AS_FAILED(self) -> str:
         return _(
             "The project could not be saved as {path}: {error}. It is still open where it was."
+        )
+
+    @property
+    def SAVE_AS_OTHER_PROJECT(self) -> str:
+        return _(
+            "Not saved as {path}: the project was closed, or another one was opened meanwhile."
         )
 
     @property
@@ -740,6 +768,21 @@ class MenuStrings:
         )
 
     @property
+    def GA_EXPORT_LOSSY(self) -> str:
+        # {items}: GA_EXPORT_LOSSY_ADDRESSES and/or GA_EXPORT_LOSSY_GROUPS.
+        return _(
+            "Some characters became question marks, as the CSV file (Windows-1252) cannot hold "
+            "them. Affected: {items}. Export as XML to keep them."
+        )
+
+    def GA_EXPORT_LOSSY_ADDRESSES(self, count: int) -> str:
+        return _.plural("{count} group address", "{count} group addresses", count)
+
+    def GA_EXPORT_LOSSY_GROUPS(self, count: int) -> str:
+        # Main and middle groups.
+        return _.plural("{count} group", "{count} groups", count)
+
+    @property
     def GA_EXPORT_OPTIONS_TITLE(self) -> str:
         return _("Export Group Addresses")
 
@@ -986,6 +1029,12 @@ class MenuStrings:
     @property
     def EXPORT_CANCELLED(self) -> str:
         return _("Export cancelled, no file was written")
+
+    @property
+    def EXPORT_OTHER_PROJECT(self) -> str:
+        return _(
+            "Not exported to {path}: the project was closed, or another one was opened meanwhile."
+        )
 
     @property
     def EXPORT_FAILED_TITLE(self) -> str:

@@ -1,9 +1,10 @@
 from __future__ import annotations
 
 import threading
+from collections import deque
 from collections.abc import Callable
 from dataclasses import dataclass, field
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, NamedTuple
 
 from imgui_bundle import imgui
 from imgui_bundle.imgui import internal
@@ -39,6 +40,7 @@ from editor_gui.widgets.flow import (
     fits_beside,
     same_line_if_fits,
 )
+from editor_gui.widgets.project_session import GetSession, one_session
 from editor_gui.widgets.spinner import loading
 from editor_gui.widgets.strings import S as WIDGET_S
 from editor_gui.widgets.tabs import begin_tab_bar
@@ -276,6 +278,19 @@ def updated_time(updated: str) -> str:
     return stamp_text(updated)
 
 
+class _Add(NamedTuple):
+    """An online product to add to the project once it is downloaded, and where: as chosen at the
+    click, whatever is chosen for other products meanwhile."""
+
+    item_id: str
+    # None: "Automatic".
+    segment: int | None
+    # None: no room.
+    space: int | None
+    # The project session: only added to that project.
+    session: int
+
+
 class CatalogPanel:
     def __init__(
         self,
@@ -307,18 +322,25 @@ class CatalogPanel:
         get_lines: Callable[[], list[tuple[int, str]]] | None = None,
         get_line: Callable[[], int | None] = lambda: None,
         set_line: Callable[[int | None], None] = lambda _s: None,
-        on_add_to_line: Callable[[ProductSummary, int, int | None], None] | None = None,
+        on_add_to_line: Callable[[ProductSummary, int | None, int | None], None]
+        | None = None,
         tell_refused: Callable[[str], None] = lambda _text: None,
         get_space: Callable[[], int | None] | None = None,
         set_space: Callable[[int | None], None] | None = None,
+        get_session: GetSession = one_session,
+        can_add_now: Callable[[], bool] = lambda: True,
+        catalog_lock: threading.RLock | None = None,
     ) -> None:
         """``get_lines`` lists the lines (and sub-segments) a new device can go on, as (segment
         id, text); ``get_line`` is the one chosen (None: automatic), ``set_line`` chooses
         one; ``get_space`` and ``set_space`` the same of the room (None: no room; kept by the
-        panel when not given). ``on_add_to_line`` adds a product on a line (segment id) into a
-        room (space id or None) right away (a product's "Add to"). ``find_local_product`` gives
+        panel when not given). ``on_add_to_line`` adds a product on a line (segment id, None:
+        automatic) into a room (space id or None) right away. ``find_local_product`` gives
         the local product an online one (by item id) was imported as, None while it is not in
-        the local catalog."""
+        the local catalog. A product still downloading is only added in the ``get_session`` it
+        was chosen in. Once downloaded, it waits while ``can_add_now`` says that adding would be
+        dropped, and while another thread holds ``catalog_lock``: the catalog looks empty then."""
+        self._get_session = get_session
         self._get_lines = get_lines
         self._on_add_to_line = on_add_to_line
         self._tell_refused = tell_refused
@@ -369,7 +391,8 @@ class CatalogPanel:
             int, tuple[list[OnlineCatalogItem], tuple[object, ...], _SectionNode]
         ] = {}
         self._online_items_loading: set[int] = set()
-        self._online_downloading: set[str] = set()
+        # The products downloading, each with where to add it then (see _pending_adds).
+        self._online_downloading: dict[str, list[_Add]] = {}
         self._selected_product: ProductSummary | None = None
         # The online product selected (its item id), highlighted and added by "Add Device".
         self._selected_online: str | None = None
@@ -394,11 +417,13 @@ class CatalogPanel:
         self._flat_total = 0
         # An online product is added as the local product it was imported as
         # (``find_local_product``), downloaded first when it is not in the local catalog yet. The
-        # one to add once its download is done: (item id, line or None for the one chosen); set
-        # from the download worker thread under _online_lock, added on the GUI thread.
+        # ones downloaded and still to add, oldest first: set from the download worker threads
+        # under _online_lock, added on the GUI thread.
         self._find_local_product = find_local_product
         self._can_add_to_project = can_add_to_project
-        self._pending_add: tuple[str, int | None] | None = None
+        self._can_add_now = can_add_now
+        self._catalog_lock = catalog_lock or threading.RLock()
+        self._pending_adds: deque[_Add] = deque()
         # A failed online download: its error text (set by the worker under _online_lock), shown
         # in a modal window on the GUI thread instead of failing silently.
         self._download_error: str | None = None
@@ -457,7 +482,6 @@ class CatalogPanel:
                 self.render_alternative()
                 imgui.end_tab_item()
             imgui.end_tab_bar()
-        self._add_downloaded()
         self._render_delete_modal()
         self._render_download_error_modal()
         self._poll_export()
@@ -850,7 +874,13 @@ class CatalogPanel:
         whether it was shown."""
         if self._get_spaces is None:
             return False
-        spaces = self._get_spaces()
+        # There seem to be no rooms while another thread holds the project: the one chosen is kept.
+        if not self._catalog_lock.acquire(blocking=False):
+            return False
+        try:
+            spaces = self._get_spaces()
+        finally:
+            self._catalog_lock.release()
         if not spaces:
             self._add_space_id = None
             return False
@@ -1102,7 +1132,12 @@ class CatalogPanel:
             else None
         )
         if local is None:
-            self._start_download(item_id, add=(item_id, segment))
+            if segment is None and self._get_line is not None:
+                segment = self._get_line()
+            self._start_download(
+                item_id,
+                _Add(item_id, segment, self._add_space_id, self._get_session()),
+            )
         elif segment is None:
             self._request_add(local)
         else:
@@ -1129,22 +1164,24 @@ class CatalogPanel:
             self._online_items[manufacturer_id] = items
             self._online_items_loading.discard(manufacturer_id)
 
-    def _start_download(
-        self, item_id: str, add: tuple[str, int | None] | None = None
-    ) -> None:
+    def _start_download(self, item_id: str, add: _Add | None = None) -> None:
         """Download the online product ``item_id`` into the local catalog (on a worker); with
-        ``add`` (item id, line or None), add it to the project once that worked."""
+        ``add``, add it to the project once that worked, also when it is downloading already. The
+        same ``add`` again changes nothing."""
         if self._download_online_item is None:
             return
         with self._online_lock:
-            if item_id in self._online_downloading:
-                return
-            self._online_downloading.add(item_id)
+            running = item_id in self._online_downloading
+            adds = self._online_downloading.setdefault(item_id, [])
+            if add is not None and add not in adds:
+                adds.append(add)
+        if running:
+            return
         threading.Thread(
-            target=self._download_item, args=(item_id, add), daemon=True
+            target=self._download_item, args=(item_id,), daemon=True
         ).start()
 
-    def _download_item(self, item_id: str, add: tuple[str, int | None] | None) -> None:
+    def _download_item(self, item_id: str) -> None:
         assert self._download_online_item is not None
         ok = False
         err: str | None = None
@@ -1157,34 +1194,45 @@ class CatalogPanel:
             not_offered = isinstance(exc, OnlineCatalogHTTPError) and exc.not_offered
         finally:
             with self._online_lock:
-                self._online_downloading.discard(item_id)
-                # Added on the GUI thread (_add_downloaded), only after a successful import.
-                if ok and add is not None:
-                    self._pending_add = add
+                adds = self._online_downloading.pop(item_id, [])
+                # Added on the GUI thread (add_downloaded), only after a successful import.
+                if ok:
+                    self._pending_adds.extend(adds)
                 if err is not None:
                     self._download_error = err
                     self._download_not_offered = not_offered
                     self._open_download_error = True
 
-    def _add_downloaded(self) -> None:
-        """Add the online product whose download (to add it) just finished."""
-        with self._online_lock:
-            pending, self._pending_add = self._pending_add, None
-        if pending is None:
+    def add_downloaded(self) -> None:
+        """Add the online product downloaded first (to add it). Called every frame, also while the
+        panel is not shown. One per frame: adding it is a task of its own, which the next one has
+        to wait for."""
+        if not self._pending_adds or not self._can_add_now():
             return
-        item_id, segment = pending
-        local = (
-            self._find_local_product(item_id)
-            if self._find_local_product is not None
-            else None
-        )
+        # Not waited for on the GUI thread: the next frame tries again.
+        if not self._catalog_lock.acquire(blocking=False):
+            return
+        try:
+            with self._online_lock:
+                add = self._pending_adds.popleft()
+            if add.session != self._get_session():
+                # It is in the local catalog now, but its line is another one in this project.
+                self._tell_refused(S.CATALOG_ADD_OTHER_PROJECT)
+                return
+            local = (
+                self._find_local_product(add.item_id)
+                if self._find_local_product is not None
+                else None
+            )
+        finally:
+            self._catalog_lock.release()
         if local is None:
             self._tell_refused(S.CATALOG_ADD_NO_APP)
             return
-        if segment is None:
-            self._request_add(local)
+        if self._on_add_to_line is not None:
+            self._on_add_to_line(local, add.segment, add.space)
         else:
-            self._add_to_line(local, segment)
+            self._on_select(local, add.space)
 
     # --- full product index: build + flat cross-manufacturer search ------
 

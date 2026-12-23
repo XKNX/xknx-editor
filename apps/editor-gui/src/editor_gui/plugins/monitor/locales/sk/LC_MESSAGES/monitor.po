@@ -34,6 +34,9 @@ msgstr "Spojenie monitora zbernice sa nepodarilo nadviazať."
 msgid "The normal connection is restored."
 msgstr "Normálne pripojenie je obnovené."
 
+msgid "No gateway address is set."
+msgstr "Nie je nastavená žiadna adresa brány."
+
 msgid "The interface does not support bus monitor mode."
 msgstr "Rozhranie nepodporuje režim monitora zbernice."
 

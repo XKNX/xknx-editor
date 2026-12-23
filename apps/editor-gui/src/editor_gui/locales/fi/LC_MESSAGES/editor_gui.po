@@ -43,6 +43,18 @@ msgstr "Tämä sijainti on verkkoasemalla:\n{home}\n\nKNX-projektitiedostot käy
 msgid "Use a Local Copy"
 msgstr "Käytä paikallista kopiota"
 
+msgid "Two Versions of the Project"
+msgstr "Projektin kaksi versiota"
+
+msgid "{name} on the network drive and the editor's local copy of it are different, and each may have changes the other one lacks.\n\nNetwork file, last changed: {network}\nLocal copy, last changed: {local}\n\nChoose the version to go on with. The other one is kept as a separate file."
+msgstr "Verkkoaseman {name} ja editorin paikallinen kopio siitä ovat erilaiset, ja kummassakin voi olla muutoksia, jotka toisesta puuttuvat.\n\nVerkkotiedosto, viimeksi muutettu: {network}\nPaikallinen kopio, viimeksi muutettu: {local}\n\nValitse versio, jolla haluat jatkaa. Toinen säilytetään erillisenä tiedostona."
+
+msgid "Use Local Copy"
+msgstr "Käytä paikallista kopiota"
+
+msgid "Use Network File"
+msgstr "Käytä verkkotiedostoa"
+
 msgid "Working on a local copy; written back to {home} when you close the project."
 msgstr "Työskennellään paikallisella kopiolla; se kirjoitetaan takaisin sijaintiin {home}, kun suljet projektin."
 
@@ -1618,6 +1630,19 @@ msgid_plural "Exported {count} group addresses"
 msgstr[0] "Vietiin {count} ryhmäosoite"
 msgstr[1] "Vietiin {count} ryhmäosoitetta"
 
+msgid "Some characters became question marks, as the CSV file (Windows-1252) cannot hold them. Affected: {items}. Export as XML to keep them."
+msgstr "Jotkin merkit muuttuivat kysymysmerkeiksi, koska CSV-tiedosto (Windows-1252) ei tue niitä. Tämä koskee: {items}. XML-viennissä ne säilyvät."
+
+msgid "{count} group address"
+msgid_plural "{count} group addresses"
+msgstr[0] "{count} ryhmäosoite"
+msgstr[1] "{count} ryhmäosoitetta"
+
+msgid "{count} group"
+msgid_plural "{count} groups"
+msgstr[0] "{count} ryhmä"
+msgstr[1] "{count} ryhmää"
+
 msgid "The original file had {count} installation. It was combined into one."
 msgid_plural "The original file had {count} installations. They were combined into one."
 msgstr[0] "Alkuperäisessä tiedostossa oli {count} asennus. Se yhdistettiin yhdeksi."
@@ -1778,3 +1803,11 @@ msgstr "Projekti tallennetaan automaattisesti jokaisen muutoksen yhteydessä"
 
 msgid "The project could not be saved as {path}: {error}. It is still open where it was."
 msgstr "Projektia ei voitu tallentaa nimellä {path}: {error}. Se on edelleen auki entisessä paikassaan."
+
+msgid "Not saved as {path}: the project was closed, or another one was opened meanwhile."
+msgstr "Ei tallennettu nimellä {path}: projekti suljettiin tai toinen avattiin sillä välin."
+
+
+
+msgid "Not exported to {path}: the project was closed, or another one was opened meanwhile."
+msgstr "Ei viety kohteeseen {path}: projekti suljettiin tai toinen avattiin sillä välin."

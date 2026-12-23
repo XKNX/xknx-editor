@@ -103,6 +103,9 @@ msgstr "(brak pokoju)"
 msgid "Open or create a project first to add a device."
 msgstr "Aby dodać urządzenie, należy najpierw otworzyć lub utworzyć projekt."
 
+msgid "The device was not added: its project was closed, or another one was opened meanwhile."
+msgstr "Urządzenie nie zostało dodane: jego projekt został w międzyczasie zamknięty lub otwarto inny."
+
 msgid "This product has no usable application program."
 msgstr "Ten produkt nie ma programu aplikacyjnego, którego można użyć."
 

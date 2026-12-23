@@ -88,6 +88,7 @@ def test_store_export_uses_snapshot_during_live_edit(
     app = SimpleNamespace(
         _project_service=SimpleNamespace(
             working_path=source,
+            download_generation=1,
             program_refs=lambda: {},
             export_inputs=ExportInputs,
             project_password=None,
@@ -129,6 +130,7 @@ def test_store_export_uses_snapshot_during_live_edit(
             app,
             tmp_path / "store",
             "8084aff1-f6d2-4368-b7f8-186ae9dadcaa",
+            1,
             create_copy=False,
         )
         assert ready.wait(timeout=10)
@@ -192,13 +194,21 @@ def _start_export(app, mode, tmp_path):
             app,
             tmp_path / "store",
             "8084aff1-f6d2-4368-b7f8-186ae9dadcaa",
+            app._project_service.download_generation,
             create_copy=False,
         )
     elif mode == "archive":
-        main.KnxGuiApp._do_export_knxproj(app, str(tmp_path / "archive.knxproj"))
+        main.KnxGuiApp._do_export_knxproj(
+            app,
+            str(tmp_path / "archive.knxproj"),
+            app._project_service.download_generation,
+        )
     else:
         main.KnxGuiApp._do_export_via_ets(
-            app, str(tmp_path / "signed.knxproj"), accept_untested=True
+            app,
+            str(tmp_path / "signed.knxproj"),
+            app._project_service.download_generation,
+            accept_untested=True,
         )
 
 
@@ -394,7 +404,9 @@ def test_snapshot_preparation_failure_cleans_partial_copy(tmp_path, monkeypatch)
     try:
         with pytest.raises(OSError, match="Snapshot failed"):
             export_snapshot.capture_export(
-                app._project_service, app._catalog_service.io_lock
+                app._project_service,
+                app._catalog_service.io_lock,
+                app._project_service.download_generation,
             )
         assert len(paths) == 1
         assert not paths[0].parent.exists()
@@ -444,6 +456,7 @@ def test_protected_store_uses_captured_password_and_cleans_snapshot(
     app = SimpleNamespace(
         _project_service=SimpleNamespace(
             working_path=source,
+            download_generation=1,
             program_refs=lambda: set(),
             export_inputs=ExportInputs,
             project_password=password,

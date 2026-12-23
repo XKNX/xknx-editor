@@ -236,6 +236,10 @@ class MonitorStrings:
         )
 
     @property
+    def BUSMON_NO_ADDRESS(self) -> str:
+        return _("No gateway address is set.")
+
+    @property
     def BUSMON_UNSUPPORTED(self) -> str:
         return _("The interface does not support bus monitor mode.")
 

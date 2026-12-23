@@ -449,6 +449,8 @@ class TelegramView:
         error = self._connection.busmonitor_error
         if error == "routing":
             return S.BUSMON_UNSUPPORTED_CONNECTION
+        if error == "no_address":
+            return S.BUSMON_NO_ADDRESS
         if error == "local_device":
             from editor_gui.plugins.connection.strings import S as connection_strings
 

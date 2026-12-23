@@ -197,9 +197,16 @@ def test_table_limits_include_the_current_links_and_the_proposed_link() -> None:
     service._objects_by_id = lambda: {n: (d, None) for n, d in devices.items()}
     service._com_object_can_send = lambda _co: True
 
-    def sizes(pid: str, nodes: list[int], can_send: Any, *, with_link: tuple[int, int]):
+    def sizes(
+        pid: str,
+        nodes: list[int],
+        can_send: Any,
+        *,
+        with_link: tuple[int, int],
+        link_sends: bool,
+    ):
         assert set(nodes) == {1, 2}
-        assert with_link == (2, 7)
+        assert with_link == (2, 7) and not link_sends
         return {1: (1, 2), 2: (2, 1)}
 
     service._svc.security_table_sizes = sizes

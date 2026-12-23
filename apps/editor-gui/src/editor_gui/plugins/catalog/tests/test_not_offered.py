@@ -74,8 +74,7 @@ def test_the_failed_download_explains_a_product_no_market_offers(
 ) -> None:
     panel: Any = CatalogPanel.__new__(CatalogPanel)
     panel._online_lock = panel_module.threading.Lock()
-    panel._online_downloading = {"no-market"}
-    panel._pending_add = None
+    panel._online_downloading = {"no-market": []}
     panel._download_error = None
     panel._download_not_offered = False
     panel._open_download_error = False
@@ -87,7 +86,7 @@ def test_the_failed_download_explains_a_product_no_market_offers(
         )
 
     panel._download_online_item = download
-    panel._download_item("no-market", None)
+    panel._download_item("no-market")
 
     shown: list[str] = []
     monkeypatch.setattr(panel_module.imgui, "text_wrapped", shown.append)

@@ -988,8 +988,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         like "1.0.30"), the template by ``template_node_id`` OR ``template_device_address``; one
         of each pair. The copy gets the replaced device's name and individual address, and its
         group objects the group address links of the replaced device's objects with the same
-        number and size. Undoable with project_undo (several steps). Returns {mapped, errors}:
-        mapped counts the objects whose links moved."""
+        number and size. Undoable with project_undo (one step). Returns {replaced, mapped, errors}:
+        replaced is false when nothing was changed, e.g. because KNX Secure does not allow one
+        of the links (errors then names the group object, the group address and the reason);
+        mapped counts the objects whose links moved, errors lists the objects without a match."""
         require_project(ctx)
         plugin = _plugin()
         if (template_node_id is None) == (template_device_address is None):
@@ -1004,7 +1006,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             ).node_id
             if nid == template:
                 raise ToolError("a device cannot replace itself")
-            return _result(*plugin.tools_replace_device(nid, template), key="mapped")
+            result = _result(*plugin.tools_replace_device(nid, template), key="mapped")
+            # Refused or taken back: the device is still there, as it was.
+            return {"replaced": project.find_device_by_node_id(nid) is None, **result}
 
         return ctx.run_locked(_replace, timeout=300.0)
 
@@ -1081,12 +1085,24 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         Devices are matched as the same device, not only by address: by the id of the project
         file they were imported from, then (two files of the same project) by their id, then by
-        individual address; so a device with another address is one changed device ("address
-        '1.1.5' -> '1.1.7'" in its detail). The detail of a changed device names its differing
-        address, name, product, order number, application and location (building > ... > room).
+        individual address (those without one by name, product, application and location); so a
+        device with another address is one changed device ("address '1.1.5' -> '1.1.7'" in its
+        detail). The detail of a changed device names its differing address, name, product, order
+        number, application and location (building > ... > room). "stored settings differ" means
+        a setting no parameter or group object shows. What follows from the application (group
+        object channels, default flags, module arguments) is no difference where only one project
+        has it stored, so a project equals its own export.
         A changed device also has ``parameters`` and ``group_objects``: the differing ones as
         {label, kind, current, other} (their values in the open and in the other project, "" where
         absent; a group object's value sums up DPT, flags, priority and linked group addresses).
+
+        Group addresses are matched by address. The detail of a changed one names its differing
+        name, DPT, description, comment ("formatting of the comment differs" for the same text),
+        security (Auto, On or Off, as a main or middle group may force it), central and
+        unfiltered (yes or no), each with the value in the open and in the other project. Of a
+        security key it only says "security key differs", never the key, and only where both
+        projects have one. Not compared: main and
+        middle groups themselves and "Written by Another Program", which is not exported.
 
         It runs in the background like in the Tools window; ``timeout`` in seconds, after which
         it is stopped."""
@@ -1149,7 +1165,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         Objects tab. Identify the device by node_id OR device_address; com_object_ref_ids (ref_id
         from project_list_com_objects) limits it to those objects, else every visible one.
         ``start_address`` numbers them from that address on, else each gets the next free one; one
-        that is no group address, or has too few after it, is refused and creates nothing.
+        that is no group address, has too few after it, or runs into one in use is refused and
+        creates nothing; the message names the group address in use, with its id.
         ``name_template`` names them (placeholders as in the GUI, e.g. {object}, {room}, {device},
         {n}); omitted, the program-wide template is used. Each step is undoable with project_undo.
         Returns {created, group_address_ids}."""
@@ -1198,8 +1215,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         target_device_address, target_com_object_ref_id, address?, name?}: each device by its
         node_id OR its individual address (like "1.0.30"), address (in the project's style) or
         empty for the next free one, name or empty for the source object's name. An address that
-        is no group address refuses the whole call. Each step is undoable with project_undo.
-        Returns {linked, errors}."""
+        is no group address refuses the whole call; a pair whose address is in use is left out, and
+        its error names the group address that has it, with its id. Each step is undoable with
+        project_undo. Returns {linked, errors}."""
         require_project(ctx)
         plugin = _plugin()
 

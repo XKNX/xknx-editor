@@ -331,6 +331,18 @@ msgstr "Deze locatie staat op een netwerkstation:\n{home}\n\nKNX-projectbestande
 msgid "Use a Local Copy"
 msgstr "Lokale kopie gebruiken"
 
+msgid "Two Versions of the Project"
+msgstr "Twee versies van het project"
+
+msgid "{name} on the network drive and the editor's local copy of it are different, and each may have changes the other one lacks.\n\nNetwork file, last changed: {network}\nLocal copy, last changed: {local}\n\nChoose the version to go on with. The other one is kept as a separate file."
+msgstr "{name} op het netwerkstation en de lokale kopie van de editor zijn verschillend, en elk kan wijzigingen bevatten die in de andere ontbreken.\n\nNetwerkbestand, laatst gewijzigd: {network}\nLokale kopie, laatst gewijzigd: {local}\n\nKies de versie waarmee u verder wilt gaan. De andere blijft als apart bestand bewaard."
+
+msgid "Use Local Copy"
+msgstr "Lokale kopie gebruiken"
+
+msgid "Use Network File"
+msgstr "Netwerkbestand gebruiken"
+
 msgid "Working on a local copy; written back to {home} when you close the project."
 msgstr "Er wordt met een lokale kopie gewerkt; die wordt bij het sluiten van het project teruggeschreven naar {home}."
 
@@ -1675,6 +1687,19 @@ msgid_plural "Exported {count} group addresses"
 msgstr[0] "{count} groepsadres geëxporteerd"
 msgstr[1] "{count} groepsadressen geëxporteerd"
 
+msgid "Some characters became question marks, as the CSV file (Windows-1252) cannot hold them. Affected: {items}. Export as XML to keep them."
+msgstr "Sommige tekens zijn vraagtekens geworden, omdat het CSV-bestand (Windows-1252) ze niet kan bevatten. Betreft: {items}. Exporteer als XML om ze te behouden."
+
+msgid "{count} group address"
+msgid_plural "{count} group addresses"
+msgstr[0] "{count} groepsadres"
+msgstr[1] "{count} groepsadressen"
+
+msgid "{count} group"
+msgid_plural "{count} groups"
+msgstr[0] "{count} groep"
+msgstr[1] "{count} groepen"
+
 msgid "The original file had {count} installation. It was combined into one."
 msgid_plural "The original file had {count} installations. They were combined into one."
 msgstr[0] "Het originele bestand bevatte {count} installatie. Deze is samengevoegd tot één."
@@ -1835,3 +1860,11 @@ msgstr "Het project wordt bij elke wijziging automatisch opgeslagen"
 
 msgid "The project could not be saved as {path}: {error}. It is still open where it was."
 msgstr "Het project kon niet worden opgeslagen als {path}: {error}. Het is nog geopend op de vorige locatie."
+
+msgid "Not saved as {path}: the project was closed, or another one was opened meanwhile."
+msgstr "Niet opgeslagen als {path}: het project is intussen gesloten of er is een ander geopend."
+
+
+
+msgid "Not exported to {path}: the project was closed, or another one was opened meanwhile."
+msgstr "Niet geëxporteerd naar {path}: het project is intussen gesloten of er is een ander geopend."
