@@ -6762,19 +6762,19 @@ class ProjectService(
         """Paste Special: ``options.count`` copies of the elements ``ids`` of ``kind`` in
         ``target`` (see :mod:`.paste`), one undo step named after them; the ids of the copies.
         A group typed for new group addresses that does not exist yet is made first, an undo
-        step of its own. Raises ``PasteError`` when the paste cannot be made."""
+        step of its own. Raises ``PasteError`` when the paste cannot be made, ``ValueError`` when
+        the elements may not go into ``target``. Whatever ends it, nothing is changed then."""
         paster = self._paster()
         if paster is None or not ids:
             return []
-        if options.group_addresses is GroupAddressCopy.CREATE_NEW:
-            with self.one_undo_step():
-                paster.target_range(options, create=True)
 
         def paste() -> list[int]:
-            # All or nothing when a device being programmed can end it in the middle.
-            atomic = self.programming_conflict(None) is not None
-            with self.one_undo_step(paster.label(kind, ids, target), atomic=atomic):
-                return paster.paste(kind, ids, target, options)
+            with self.rollback_on_error():
+                if options.group_addresses is GroupAddressCopy.CREATE_NEW:
+                    with self.one_undo_step():
+                        paster.target_range(options, create=True)
+                with self.one_undo_step(paster.label(kind, ids, target)):
+                    return paster.paste(kind, ids, target, options)
 
         created = self._checked_steps(paste, [])
         self._log.info("pasted", kind=kind, sources=len(ids), copies=len(created))
