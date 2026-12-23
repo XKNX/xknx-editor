@@ -297,21 +297,21 @@ if start == "cached":
 elif start == "broken cache":
     cache.write_bytes(b"")
 
-from editor_gui.main import KnxGuiApp
+from editor_gui.runtime import RuntimeHooks, build_runtime
 
-app = KnxGuiApp(Path("catalog.xknxcatalog"))
-connection = app._connection_service
+runtime = build_runtime(Path("catalog.xknxcatalog"), RuntimeHooks())
+connection = runtime.connection
 
 def state():
-    info = app._master_info
+    info = runtime.master_info
     return {
         "names": len(cached_master_names(connection.master)),
         "version": info.version if info else None,
-        "loader": app._master_loader is not None,
+        "loader": runtime.master_loader is not None,
         "fetches": len(fetches),
         "log": [
             [r.level, r.payload.get("error")]
-            for r in app._log_service.get_records()
+            for r in runtime.log.get_records()
             if "master data" in r.event
         ],
     }
@@ -319,11 +319,11 @@ def state():
 states = [state()]
 if connection.load_master is not None:
     if start == "filled later":
-        # As a catalog import does; the frames of the running app notice it.
+        # As a catalog import does; the loader notices it.
         cache.write_bytes(Path(sys.argv[1]).read_bytes())
         end = time.monotonic() + 20
-        while app._master_info is None and time.monotonic() < end:
-            app._poll_background()
+        while runtime.master_info is None and time.monotonic() < end:
+            runtime.master_loader.poll()
             time.sleep(0.01)
         # The master data is there before its thread ends. Python aborts when it exits while
         # that thread still writes its log line to stdout.
@@ -332,6 +332,7 @@ if connection.load_master is not None:
         online = True
         connection.load_master(True).result(timeout=20)
     states.append(state())
+runtime.shutdown()
 print(json.dumps(states))
 """
 
@@ -346,7 +347,7 @@ _DPT_MASTER = (
 
 
 def _start(tmp_path: Path, cache: str) -> list[dict[str, Any]]:
-    """The states of a real app, started without network, in a data folder of its own."""
+    """The states of the services, started without network, in a data folder of its own."""
     master = tmp_path / "master.xml"
     master.write_bytes(_DPT_MASTER)
     env = os.environ | {
