@@ -291,3 +291,38 @@ def test_disconnect_during_server_start_wins(
     plugin._start_ip_server = disconnect
     _connect(plugin)
     assert plugin.state == ConnectionState.DISCONNECTING
+
+
+@pytest.mark.parametrize("accepted", [True, False])
+def test_switching_the_type_ends_only_with_the_new_connection(
+    monkeypatch: pytest.MonkeyPatch, accepted: bool
+) -> None:
+    """The old connection is closed first: who waits for the new one must not take that for the
+    result."""
+    plugin = _plugin(monkeypatch, secure=False)
+    _Interface.accepted = {2}
+    _connect(plugin)
+    _Interface.accepted = {2} if accepted else set()
+    started: list[Any] = []
+    plugin._run_async = started.append
+    plugin._busmonitor_blocks = lambda _action: False
+    plugin._save_current_settings = lambda: None
+    plugin._ip_server = _Interface(connection_config=None)
+    plugin._ip_after_usb = False
+    plugin._error_message = None
+    plugin._api.connection.dispatch_link_state = lambda _up: None
+    plugin._api.connection.dispatch_disconnected = lambda: None
+    state: Any = ConnectionService.state
+    states: list[ConnectionState] = []
+
+    def publish(service: ConnectionService, value: ConnectionState) -> None:
+        states.append(value)
+        state.fset(service, value)
+
+    monkeypatch.setattr(ConnectionService, "state", state.setter(publish))
+    plugin.switch_connection_type(ConnectionType.TUNNELING_TCP)
+    asyncio.run(started.pop())
+    assert _Interface.created[0].stopped
+    *before, result = states
+    assert set(before) == {ConnectionState.CONNECTING}
+    assert result is (ConnectionState.CONNECTED if accepted else ConnectionState.ERROR)

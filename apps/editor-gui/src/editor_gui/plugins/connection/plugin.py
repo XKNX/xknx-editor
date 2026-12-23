@@ -2291,7 +2291,9 @@ class ConnectionPlugin:
                 self._usb_target = None
                 self._ip_after_usb = False
             self._link_up = False
-            self._state = ConnectionState.DISCONNECTED
+            if not (reopen and self._state is ConnectionState.CONNECTING):
+                # Else who waits for the new connection would take this for its end.
+                self._state = ConnectionState.DISCONNECTED
             self._api.connection.set_connection(None, None)
             if was_connected and not reopen:
                 self._api.connection.dispatch_disconnected()
