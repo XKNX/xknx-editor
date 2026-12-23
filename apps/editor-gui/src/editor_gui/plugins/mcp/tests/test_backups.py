@@ -3,7 +3,14 @@ compare, restore and delete, as in File > Backups."""
 
 from __future__ import annotations
 
+import errno
+import os
+import re
 import shutil
+import sqlite3
+from collections.abc import AsyncIterator, Generator
+from contextlib import asynccontextmanager, closing, contextmanager
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
@@ -17,6 +24,11 @@ from editor_gui.plugins.base import Logger
 from editor_gui.plugins.mcp.server import build_server
 
 from .test_server import _build_ctx, _build_project_plugin, _data
+
+_needs_permissions = pytest.mark.skipif(
+    os.name == "nt" or (hasattr(os, "geteuid") and os.geteuid() == 0),
+    reason="permissions do not stop this user from writing",
+)
 
 
 @pytest.fixture(autouse=True)
@@ -194,3 +206,184 @@ async def test_without_the_backups_service(tmp_path: Path) -> None:
     mcp, _ctx = _server(tmp_path, with_backups=False)
     async with Client(mcp) as client:
         await _error(client, "backup_settings", "not available")
+
+
+# --- when a step fails ---------------------------------------------------------------------
+
+
+@dataclass
+class _Home:
+    """An open project "Changed" with a backup of it as "Home"."""
+
+    client: Client
+    ctx: Any
+    folder: Path
+    path: Path
+    backup: Path
+
+    def name(self) -> str:
+        info = self.ctx.api.project.get_project_metadata()
+        assert info is not None
+        return info.name
+
+    def files(self) -> dict[str, bytes]:
+        """The files of the backup folder with their content."""
+        return {
+            str(p.relative_to(self.folder)): p.read_bytes()
+            for p in self.folder.rglob("*")
+            if p.is_file()
+        }
+
+    def damage(self) -> None:
+        """Change bytes of the project in the backup; it stays in the list."""
+        data = bytearray(self.backup.read_bytes())
+        middle = len(data) // 2
+        data[middle : middle + 16] = bytes(b ^ 0xFF for b in data[middle : middle + 16])
+        self.backup.write_bytes(data)
+
+
+@asynccontextmanager
+async def _home(tmp_path: Path, kind: str = "manual") -> AsyncIterator[_Home]:
+    mcp, ctx = _server(tmp_path)
+    folder, path = tmp_path / "backups", tmp_path / "home.xknx"
+    async with Client(mcp) as client:
+        await _data(client, "backup_set_settings", folder=str(folder))
+        await _data(client, "project_new", path=str(path))
+        await _data(client, "project_set_name", name="Home")
+        made = ctx.backups.create(kind=kind).future.result(timeout=30)
+        await _data(client, "project_set_name", name="Changed")
+        yield _Home(client, ctx, folder, path, made.path)
+
+
+@contextmanager
+def _write_protected(folder: Path) -> Generator[None]:
+    folder.chmod(0o555)
+    try:
+        yield
+    finally:
+        folder.chmod(0o755)
+
+
+def _disk_full(*_args: object, **_kwargs: object) -> None:
+    raise OSError(errno.ENOSPC, "No space left on device")
+
+
+async def test_a_damaged_backup_is_told_and_changes_nothing(tmp_path: Path) -> None:
+    async with _home(tmp_path) as home:
+        home.damage()
+        before, path = home.files(), str(home.backup)
+        checked = await _data(home.client, "backup_check", path=path)
+        assert checked["ok"] is False
+        assert checked["problem"]
+        # A message about the backup, not an internal error of the tool.
+        reason = r"^(?!Error calling tool).*(CRC|damaged|decompressing)"
+        await _error(home.client, "backup_restore", reason, path=path)
+        dest = tmp_path / "exported.xknx"
+        dest.write_bytes(b"another project")
+        await _error(home.client, "backup_export", reason, path=path, dest=str(dest))
+        diff = await _data(home.client, "project_compare_projects", path=path)
+        assert diff["error"]
+        assert diff["needs_password"] is False
+
+        assert dest.read_bytes() == b"another project"
+        assert home.name() == "Changed"
+        assert home.files() == before
+
+
+async def test_export_writes_the_project_of_the_backup(tmp_path: Path) -> None:
+    async with _home(tmp_path) as home:
+        dest = tmp_path / "exported.xknx"
+        dest.write_bytes(b"replaced")
+        await _data(home.client, "backup_export", path=str(home.backup), dest=str(dest))
+        with closing(sqlite3.connect(dest)) as db:
+            assert db.execute("SELECT name FROM projects").fetchone()[0] == "Home"
+
+
+async def test_a_backup_folder_that_cannot_be_used(tmp_path: Path) -> None:
+    async with _home(tmp_path) as home:
+        before = home.files()
+        blocked = tmp_path / "file"
+        blocked.write_bytes(b"not a folder")
+        await _data(home.client, "backup_set_settings", folder=str(blocked))
+        assert (await _data(home.client, "backup_list"))["backups"] == []
+        await _error(
+            home.client, "backup_create", rf"^\[Errno.*{re.escape(str(blocked))}"
+        )
+        # A backup of another folder is not the open project's any more.
+        await _error(home.client, "backup_restore", "no backup", path=str(home.backup))
+        assert blocked.read_bytes() == b"not a folder"
+        assert home.name() == "Changed"
+        assert home.files() == before
+
+        # "" is the default folder.
+        changed = await _data(home.client, "backup_set_settings", folder="")
+        assert changed["effective_folder"] == changed["default_folder"]
+        made = await _data(home.client, "backup_create")
+        assert Path(made["path"]).is_relative_to(changed["default_folder"])
+
+
+async def test_a_full_disk_is_told_and_changes_nothing(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    async with _home(tmp_path) as home:
+        before, path = home.files(), str(home.backup)
+        full = r"^\[Errno \d+\] No space left on device$"
+        with monkeypatch.context() as patch:
+            patch.setattr(os, "replace", _disk_full)
+            await _error(home.client, "backup_create", full)
+            # The state before is not kept, so nothing is restored.
+            await _error(home.client, "backup_restore", full, path=path)
+            dest = tmp_path / "exported.xknx"
+            await _error(home.client, "backup_export", full, path=path, dest=str(dest))
+        assert not dest.exists()
+        assert home.name() == "Changed"
+        assert home.files() == before
+
+
+async def test_a_restored_project_that_cannot_be_written(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    async with _home(tmp_path) as home:
+        with monkeypatch.context() as patch:
+            patch.setattr(shutil, "copyfile", _disk_full)
+            await _error(
+                home.client,
+                "backup_restore",
+                r"^\[Errno \d+\] No space left on device$",
+                path=str(home.backup),
+            )
+        assert home.name() == "Changed"
+
+
+@_needs_permissions
+async def test_a_write_protected_folder_is_told_and_changes_nothing(
+    tmp_path: Path,
+) -> None:
+    async with _home(tmp_path, kind="close") as home:
+        before, path = home.files(), str(home.backup)
+        denied = r"^\[Errno \d+\] Permission denied"
+        with _write_protected(home.backup.parent):
+            await _error(home.client, "backup_create", denied)
+            await _error(home.client, "backup_restore", denied, path=path)
+            await _error(home.client, "backup_pin", denied, path=path)
+            await _error(home.client, "backup_delete", denied, path=path)
+            dest = str(home.backup.with_name("exported.xknx"))
+            await _error(home.client, "backup_export", denied, path=path, dest=dest)
+        assert home.name() == "Changed"
+        assert home.files() == before
+
+
+async def test_only_backups_of_the_open_project_are_taken(tmp_path: Path) -> None:
+    async with _home(tmp_path) as home:
+        other = tmp_path / "other.zip"
+        shutil.copyfile(home.backup, other)
+        for tool in ("backup_restore", "backup_pin", "backup_delete", "backup_check"):
+            await _error(home.client, tool, "no backup of the open", path=str(other))
+        assert other.exists()
+
+        await _data(home.client, "project_close")
+        path = str(home.backup)
+        for tool in ("backup_restore", "backup_pin", "backup_delete", "backup_check"):
+            await _error(home.client, tool, "no project is open", path=path)
+        await _error(home.client, "backup_create", "no project is open")
+        assert home.backup.exists()

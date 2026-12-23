@@ -245,7 +245,10 @@ def write_backup(
     """Write a backup of ``project_file`` (a snapshot nothing writes to) into ``folder``: to a
     temporary file first, checked by reading it back, then renamed, so the folder never holds a
     half-written backup (a cloud folder never uploads one)."""
-    folder.mkdir(parents=True, exist_ok=True)
+    try:
+        folder.mkdir(parents=True, exist_ok=True)
+    except OSError as e:
+        raise BackupError(str(e)) from e
     local = info.created.astimezone()
     name = safe_name(info.project_name)
     path = _unique(folder / f"{name} {local:%Y-%m-%d %H-%M-%S}.zip")

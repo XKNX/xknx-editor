@@ -462,9 +462,15 @@ class BackupService:
 
     def restore_file(self, backup: Backup, path: Path) -> Path | None:
         """Write the project of ``backup`` to ``path`` (a project file that is damaged or gone);
-        a file there is renamed first, and its new path returned."""
+        a file there is renamed first, and its new path returned; it gets its name back when
+        the backup cannot be written (raises :class:`BackupError`)."""
         kept = move_aside(path, self._now()) if path.exists() else None
-        extract_project(backup.path, path)
+        try:
+            extract_project(backup.path, path)
+        except BackupError:
+            if kept is not None:
+                kept.replace(path)
+            raise
         self._log.info(
             "project file restored",
             path=str(path),
