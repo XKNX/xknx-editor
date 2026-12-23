@@ -248,3 +248,6 @@ msgstr "A(z) %(version)s verzió termékadatainak betöltése"
 
 msgid "Different application version: device %(installed)s, recovery %(used)s. Not added to the project automatically."
 msgstr "Eltérő alkalmazásverzió: eszköz %(installed)s, helyreállítás %(used)s. Nem kerül automatikusan a projektbe."
+
+msgid "Not replaced in the project: the device added before was removed, or its address or product was changed. \"Add to Open Project\" adds the result as a new device."
+msgstr "Nincs lecserélve a projektben: a korábban hozzáadott eszközt eltávolították, vagy megváltozott a címe vagy a terméke. A „Hozzáadás a megnyitott projekthez” új eszközként adja hozzá az eredményt."

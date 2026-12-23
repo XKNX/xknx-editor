@@ -18,6 +18,7 @@ class HealthPlugin:
             on_navigate_ga=api.project.request_group_address,
             is_open=lambda: api.project.is_open,
             on_mark_written=self._mark_written,
+            get_session=lambda: api.project.download_generation,
         )
         self._panels = [
             PanelDefinition(

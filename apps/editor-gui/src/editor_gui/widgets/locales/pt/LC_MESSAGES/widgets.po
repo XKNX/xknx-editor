@@ -40,6 +40,9 @@ msgstr "Combinar"
 msgid "Keep each target's existing links and only add the copied ones."
 msgstr "Manter as vinculações existentes de cada destino e apenas adicionar as copiadas."
 
+msgid "This was copied in another project, or before this project was opened again. Copy it in this project to paste it."
+msgstr "Isto foi copiado em outro projeto ou antes de este projeto ser reaberto. Copie-o neste projeto para colá-lo."
+
 msgid "Copy Links"
 msgstr "Copiar Vinculações"
 

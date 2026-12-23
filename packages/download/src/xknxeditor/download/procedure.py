@@ -669,6 +669,10 @@ class LoadProcedureRunner:
         # Object type of each object a control addressed by type.
         self._index_types: dict[int, int] = {}
         self.restarted = False
+        # A Master Reset the device did not confirm: it may have been reset or not.
+        self.reset_unconfirmed = False
+        # A Master Reset is on its way to the device or was answered: it can't be called back.
+        self.reset_sent = False
         # Set once a state-changing control has run, so a caller can tell a
         # failure that touched nothing from one that may have left the device
         # with partially rewritten or unloaded tables.
@@ -1794,10 +1798,19 @@ class LoadProcedureRunner:
             self._restart_at = time.monotonic()
             return
         if isinstance(control, LdCtrlMasterReset):
+            unload = self.scope in (DownloadScope.UNLOAD, DownloadScope.UNLOAD_ALL)
             programmer = await self._bus()
-            process_time = await programmer.master_reset(
-                control.erase_code, control.channel_number
-            )
+            try:
+                process_time = await programmer.master_reset(
+                    control.erase_code,
+                    control.channel_number,
+                    must_be_sent=unload,
+                )
+            except asyncio.CancelledError:
+                self.reset_sent = self.reset_unconfirmed = True
+                raise
+            self.reset_sent = True
+            self.reset_unconfirmed = process_time is None
             self.restarted = True
             # Like a Restart, the device drops the connection; additionally it
             # reports how long it stays unreachable, so honour that as the
@@ -1810,7 +1823,8 @@ class LoadProcedureRunner:
             if process_time is None:
                 process_time = UNCONFIRMED_MASTER_RESET_COOLDOWN
             self._pending_cooldown = max(self._restart_cooldown, process_time)
-            await self._register_factory(control.erase_code)
+            if not unload:
+                await self._register_factory(control.erase_code)
             return
         if isinstance(control, LdCtrlUnload):
             await self._unload(await self._resolve_index(control))
@@ -4271,7 +4285,7 @@ class LoadProcedureRunner:
         control: LdCtrlWriteRelMem,
         segments: list[SegmentDiff],
         *,
-        index: int | None = None,
+        index: int,
     ) -> None:
         """Diff a relative segment: image at ``offset``, device at ``base + run``.
 
@@ -4312,6 +4326,7 @@ class LoadProcedureRunner:
                     table_bytes=frozenset(range(len(planned)))
                     if table
                     else frozenset(),
+                    relative_address=(index, run_offset),
                 )
             )
 

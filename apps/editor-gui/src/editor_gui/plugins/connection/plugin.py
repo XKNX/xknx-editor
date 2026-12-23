@@ -484,8 +484,9 @@ class ConnectionPlugin:
         # probed and its result (True/False, or None while unknown / still checking).
         self._manual_probe_ip = ""
         self._manual_tcp: bool | None = None
-        # The project revision the connection's Data Secure tables were built from.
-        self._data_secure_revision = -1
+        # The project (its generation) and its revision the connection's Data Secure tables were
+        # built from: every project starts at revision 0.
+        self._data_secure_seen = (-1, -1)
         self._scanning = False
         # One-shot re-scan after autostart found nothing: on macOS the first discovery triggers the
         # "Local Network" permission prompt and returns no gateways; a delayed retry picks them up
@@ -915,19 +916,27 @@ class ConnectionPlugin:
         connection_type: ConnectionType | None = None,
         startup: bool = False,
     ) -> None:
-        """Manual IP connect over ``connection_type`` (UDP or TCP tunnelling); without one, the
-        saved tunnelling preference, else UDP. ``startup``: the connection made at startup."""
+        """Connect over ``connection_type`` (UDP or TCP tunnelling); without one, over the type
+        set, routing included. ``startup``: the connection made at startup, always a tunnel:
+        routing opens without any router there, so the search would not be repeated."""
         if not self._state.can_connect:
             return
         if self._busmonitor_blocks("connect"):
             return
-        if not self._controller_ip.strip():
+        routing = (
+            not startup
+            and connection_type not in _TUNNEL_TYPES
+            and self._connection_type == ConnectionType.ROUTING
+        )
+        if not routing and not self._controller_ip.strip():
             self._log.warning("connect refused: no gateway address is set")
             return
         self._chosen_connection(startup)
         if connection_type in _TUNNEL_TYPES:
             self._connection_type = connection_type
-        elif self._connection_type not in _TUNNEL_TYPES:
+        elif self._connection_type not in _TUNNEL_TYPES and (
+            startup or self._connection_type != ConnectionType.ROUTING
+        ):
             self._connection_type = ConnectionType.TUNNELING
         self._selected_gateway = None
         self._usb_target = None
@@ -1584,12 +1593,16 @@ class ConnectionPlugin:
             rf_domain_address = (
                 int.from_bytes(rf_domain, "big") if rf_domain is not None else None
             )
-            self._xknx.cemi_handler.data_secure = await self._on_main_thread(
-                lambda: self._api.connection.data_secure(
-                    local_address, rf_domain_address
+            project = self._api.project
+            # Read before the tables: a project opened meanwhile has them built again.
+            seen, data_secure = await self._on_main_thread(
+                lambda: (
+                    (project.generation, project.revision),
+                    self._api.connection.data_secure(local_address, rf_domain_address),
                 )
             )
-            self._data_secure_revision = self._api.project.revision
+            self._xknx.cemi_handler.data_secure = data_secure
+            self._data_secure_seen = seen
             self._gateway_info = gateway
             self._config = config
             self._link_up = True
@@ -1962,17 +1975,19 @@ class ConnectionPlugin:
         self._run_async(self._connect_async())
 
     def _refresh_data_secure(self) -> None:
-        """Hand the open connection the current Data Secure tables after a project change."""
-        revision = self._api.project.revision
-        if self._xknx is None or revision == self._data_secure_revision:
+        """Hand the open connection the current Data Secure tables after a project change or
+        with another project."""
+        project = self._api.project
+        seen = (project.generation, project.revision)
+        if self._xknx is None or seen == self._data_secure_seen:
             return
         if self._api.connection.busy_operation is not None:
             return
         # Not while a background task holds the project (an open, a language switch): reading the
         # tables would wait for it on the UI thread. A frame after it tries again.
-        if self._api.project.loading:
+        if project.loading:
             return
-        self._data_secure_revision = revision
+        self._data_secure_seen = seen
         self._api.connection.refresh_data_secure()
 
     # --- connections for online operations --------------------------------------------

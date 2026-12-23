@@ -270,3 +270,6 @@ msgstr "Načíst produktová data pro verzi %(version)s"
 
 msgid "Different application version: device %(installed)s, recovery %(used)s. Not added to the project automatically."
 msgstr "Odlišná verze aplikace: zařízení %(installed)s, obnova %(used)s. Nebude automaticky přidáno do projektu."
+
+msgid "Not replaced in the project: the device added before was removed, or its address or product was changed. \"Add to Open Project\" adds the result as a new device."
+msgstr "V projektu nenahrazeno: dříve přidané zařízení bylo odstraněno nebo byla změněna jeho adresa nebo produkt. „Přidat do otevřeného projektu“ přidá výsledek jako nové zařízení."

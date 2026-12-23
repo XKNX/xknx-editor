@@ -256,3 +256,6 @@ msgstr "Carregar dados do produto para a versão %(version)s"
 
 msgid "Different application version: device %(installed)s, recovery %(used)s. Not added to the project automatically."
 msgstr "Versão da aplicação diferente: dispositivo %(installed)s, recuperação %(used)s. Não é adicionado automaticamente ao projeto."
+
+msgid "Not replaced in the project: the device added before was removed, or its address or product was changed. \"Add to Open Project\" adds the result as a new device."
+msgstr "Não substituído no projeto: o dispositivo adicionado antes foi removido, ou o seu endereço ou produto foi alterado. \"Adicionar ao Projeto Aberto\" adiciona o resultado como novo dispositivo."

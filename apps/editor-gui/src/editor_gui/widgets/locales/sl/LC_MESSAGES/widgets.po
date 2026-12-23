@@ -40,6 +40,9 @@ msgstr "Združi"
 msgid "Keep each target's existing links and only add the copied ones."
 msgstr "Ohrani obstoječe povezave vsakega cilja in le dodaj kopirane."
 
+msgid "This was copied in another project, or before this project was opened again. Copy it in this project to paste it."
+msgstr "To je bilo kopirano v drugem projektu ali pred ponovnim odprtjem tega projekta. Če želite to prilepiti, kopirajte v tem projektu."
+
 msgid "Copy Links"
 msgstr "Kopiraj povezave"
 

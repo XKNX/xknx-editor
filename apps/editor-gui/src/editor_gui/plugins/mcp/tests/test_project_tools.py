@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import sqlite3
+from contextlib import closing
 from pathlib import Path
 from typing import Any
 
@@ -136,6 +137,23 @@ async def test_replace_says_why_nothing_was_changed(tmp_path: Path) -> None:
         assert error.startswith(f"#{obj.number} {obj.name}")
         assert error.endswith(f", 1/1/1: {S.GA_SECURE_LINK_REFUSED}")
         assert project.history() == before
+
+
+async def test_the_newest_device_can_be_replaced(tmp_path: Path) -> None:
+    mcp, project = _server(tmp_path)
+    async with Client(mcp) as client:
+        await _data(client, "project_new", path=str(tmp_path / "p.xknx"))
+        template = await _device(client, "1.1.20")
+        newest = await _device(client, "1.1.10")
+        result = await _data(
+            client,
+            "project_replace_device",
+            node_id=newest,
+            template_node_id=template,
+        )
+        assert result == {"replaced": True, "mapped": 0, "errors": []}
+        assert project.find_device_by_node_id(newest) is None
+        assert {d.individual_address for d in project.devices} == {"1.1.10", "1.1.20"}
 
 
 async def test_change_application_returns_what_was_removed(tmp_path: Path) -> None:
@@ -568,6 +586,24 @@ async def test_compare_projects(tmp_path: Path) -> None:
             client, "project_compare_projects", path=str(tmp_path / "p.xknx")
         )
         assert same == {"devices": [], "group_addresses": []}
+
+
+async def test_compare_projects_only_reads_a_file_of_an_older_editor(
+    tmp_path: Path,
+) -> None:
+    mcp, project = _server(tmp_path)
+    other = tmp_path / "old.xknx"
+    async with Client(mcp) as client:
+        await _data(client, "project_new", path=str(other))
+        await _device(client, "1.1.40")
+        assert project.save_as(tmp_path / "new.xknx") is not None
+        with closing(sqlite3.connect(other)) as db, db:
+            db.execute("ALTER TABLE group_addresses DROP COLUMN unfiltered")
+            db.execute("PRAGMA user_version = 5")
+        before = other.read_bytes()
+        same = await _data(client, "project_compare_projects", path=str(other))
+    assert same == {"devices": [], "group_addresses": []}
+    assert other.read_bytes() == before
 
 
 async def test_generic_plugin_parameters(

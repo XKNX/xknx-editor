@@ -1741,6 +1741,14 @@ class ProjectStrings:
         return _("The group has too few free group addresses for the copies.")
 
     @property
+    def PASTE_OTHER_PROJECT(self) -> str:
+        # What was copied (or cut) cannot be pasted here.
+        return _(
+            "This was copied in another project, or before this project was opened again. Copy "
+            "it in this project to paste it."
+        )
+
+    @property
     def PASTE_NO_RANGE_ROOM(self) -> str:
         return _("The maximum number of group ranges has been reached.")
 
@@ -2397,6 +2405,35 @@ class ProjectStrings:
             "added": _("added"),
             "removed": _("removed"),
             "changed": _("changed"),
+        }
+
+    # A field that differs (keys match project_diff.FIELD_NAMES).
+    @property
+    def TOOLS_DIFF_FIELD(self) -> dict[str, str]:
+        return {
+            "address": _("Address"),
+            "name": _("Name"),
+            "product": _("Product"),
+            "order": _("Order Number"),
+            "application": _("Application"),
+            "location": _("Location"),
+            "dpt": _("DPT"),
+            "description": _("Description"),
+            "comment": _("Comment"),
+            "security": _("Security"),
+            "central": _("Central"),
+            "unfiltered": _("Unfiltered"),
+        }
+
+    # The fields that are only reported to differ, without their values.
+    @property
+    def TOOLS_DIFF_DIFFERS(self) -> dict[str, str]:
+        return {
+            "comment_format": _("Comment formatted differently"),
+            "key": _("Security key differs"),
+            "settings": _(
+                "Stored settings differ (not shown as a parameter or group object)"
+            ),
         }
 
     @property
@@ -5485,6 +5522,14 @@ class ProjectStrings:
     @property
     def CONFIG_INCLUDE_LINKS(self) -> str:
         return _("Group Address Links")
+
+    @property
+    def CONFIG_NO_LINKS_OTHER_PROJECT(self) -> str:
+        # Below the disabled "Group Address Links" of a paste.
+        return _(
+            "The configuration was copied in another project, or before this project was opened "
+            "again: only its parameters can be pasted."
+        )
 
     @property
     def CONFIG_PASTE_BTN(self) -> str:

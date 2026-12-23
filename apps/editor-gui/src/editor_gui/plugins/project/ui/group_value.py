@@ -35,6 +35,11 @@ class GroupValueActions:
         if not connected:
             imgui.set_item_tooltip(S.GA_NOT_CONNECTED)
 
+    def cancel(self) -> None:
+        """Write nothing (more): the group address is one of another project."""
+        self._open = False
+        self._address = ""
+
     def connected(self) -> bool:
         """Whether a read or write can be sent now."""
         return self._bus.connected()
@@ -51,6 +56,10 @@ class GroupValueActions:
         bus = self._bus
         # At least the usual width; wider when a value field needs the room.
         if not begin_dialog(S.GA_WRITE_VALUE_TITLE, min_width=480.0):
+            return
+        if not self._address:
+            imgui.close_current_popup()
+            end_dialog()
             return
         formats = bus.formats()
         fields = self._value.field_labels(self._dpt, formats) if self._dpt else []

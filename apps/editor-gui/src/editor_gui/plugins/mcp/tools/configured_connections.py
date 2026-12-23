@@ -223,7 +223,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         from editor_gui.plugins.connection.configured import export_xml
 
         return {
-            "xml": export_xml(conn.configured_connections).decode("utf-8"),
+            "xml": export_xml(
+                ctx.run_on_ui(lambda: conn.configured_connections)
+            ).decode("utf-8"),
         }
 
     @tool("write", open_world=True)

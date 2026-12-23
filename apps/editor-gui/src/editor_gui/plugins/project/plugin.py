@@ -37,8 +37,9 @@ from editor_gui.plugins.project.ga_name_template import (
     DEFAULT_GA_NAME_TEMPLATE,
     render_name_template,
 )
+from editor_gui.plugins.project.local_copy import copy_to_read
 from editor_gui.plugins.project.medium_text import medium_error_text
-from editor_gui.plugins.project.object_linking import link_object_pairs
+from editor_gui.plugins.project.object_linking import link_object_pairs, sending_first
 from editor_gui.plugins.project.operation_text import scope_label
 from editor_gui.plugins.project.paste import (
     PasteError,
@@ -110,10 +111,16 @@ from editor_gui.widgets.icons import (
     load_icon,
     load_picture,
 )
+from editor_gui.widgets.project_session import SessionWatch
 from editor_gui.widgets.strings import S as WIDGET_S
 from xknxeditor.prod.baggage import Baggages
 from xknxeditor.prod.errors import ArchiveError
-from xknxeditor.proj import GroupAddressInUseError
+from xknxeditor.proj import (
+    AdditionalAddressError,
+    GroupAddressInUseError,
+    IndividualAddressInUseError,
+)
+from xknxeditor.proj.core.addressing import parse_ia
 from xknxeditor.proj.core.medium import MediumError
 from xknxeditor.proj.core.paste import PasteOptions
 from xknxeditor.vendor.siemens_generic import (
@@ -246,6 +253,8 @@ class ProjectPlugin:
         )
         self._preflight_result = PreflightResultWindow()
         self._read_device_dialog = ReadDeviceDialog(self._request_device_info)
+        # The device the dialog asks about.
+        self._read_device_target: DownloadTarget | None = None
         # The device a certificate is asked for, while the dialog is open.
         self._certificate_device: Device | None = None
         self._certificate_target: DownloadTarget | None = None
@@ -304,6 +313,8 @@ class ProjectPlugin:
             paste_dialog=self._paste_dialog("topology"),
             is_coupler=api.project.is_coupler,
             get_filter_table=api.project.coupler_filter_table,
+            why_no_pasted_links=self._why_no_pasted_links,
+            get_session=lambda: api.project.download_generation,
         )
         self._compare_panel = DeviceComparePanel(
             get_devices=lambda: api.project.devices,
@@ -335,6 +346,7 @@ class ProjectPlugin:
             names=lambda: cached_master_names(api.connection.master),
         )
         self._object_group_value = GroupValueActions(group_bus, "object_write_value")
+        self._overlay_session = SessionWatch(lambda: api.project.download_generation)
 
         self._configure_panel = ConfigurePanel(
             get_devices=lambda: api.project.devices,
@@ -432,6 +444,7 @@ class ProjectPlugin:
             use_serial_number_default=lambda: api.connection.use_serial_number,
             find_serial_owner=self._serial_owner,
             find_product=api.catalog.find_product,
+            get_session=lambda: api.project.download_generation,
         )
         from editor_gui.plugins.project.ui.mdt_firmware import MdtFirmwarePanel
         from editor_gui.plugins.project.ui.native_plugin import NativePluginPanel
@@ -492,6 +505,7 @@ class ProjectPlugin:
             paste_dialog=self._paste_dialog("group_addresses"),
             get_project_generation=lambda: api.project.generation,
             get_revision=lambda: api.project.revision,
+            get_session=lambda: api.project.download_generation,
         )
 
         # Drawn below a group address's details with its raw address (e.g. what uses it in Home
@@ -588,6 +602,8 @@ class ProjectPlugin:
             on_create_ga_in=api.project.create_group_address_in,
             get_selected_element=lambda: api.project.selected_element,
             on_add_devices=api.project.add_devices_into,
+            why_no_pasted_links=self._why_no_pasted_links,
+            get_session=lambda: api.project.download_generation,
         )
 
         self._project_info_panel = ProjectInfoPanel(
@@ -604,6 +620,7 @@ class ProjectPlugin:
             ),
             get_path=lambda: api.project.path,
             on_set_code_page=api.project.set_project_code_page,
+            get_session=lambda: api.project.download_generation,
         )
         self._project_log_panel = ProjectLogPanel(
             get_traces=api.project.get_project_traces,
@@ -625,6 +642,7 @@ class ProjectPlugin:
             get_selected_node_id=self._selected_node_id,
             group_style=lambda: api.project.group_address_style,
             get_links_for_co=api.project.get_links_for_com_object,
+            get_session=lambda: api.project.download_generation,
         )
 
         self._tools_panel = ToolsPanel(
@@ -826,6 +844,14 @@ class ProjectPlugin:
                 targets.append(nid)
         return targets
 
+    def _why_no_pasted_links(self) -> str:
+        """Why pasting the copied configuration leaves its group address links out ("": it does
+        not): they are ids of the project it was copied in."""
+        clip = self._device_config_clipboard
+        if clip is None or clip.session == self._api.project.download_generation:
+            return ""
+        return S.CONFIG_NO_LINKS_OTHER_PROJECT
+
     def _count_paste_targets(self, node_id: int) -> int:
         return len(self._paste_config_targets(node_id))
 
@@ -850,12 +876,15 @@ class ProjectPlugin:
     def _on_duplicate_config(
         self, node_id: int, include_params: bool, include_links: bool
     ) -> None:
-        self._api.project.clone_device(
-            node_id,
-            1,
-            include_params=include_params,
-            include_links=include_links,
-        )
+        try:
+            self._api.project.clone_device(
+                node_id,
+                1,
+                include_params=include_params,
+                include_links=include_links,
+            )
+        except MediumError as error:
+            self._medium_error(error)
 
     def _on_delete_device(self, device: "Device | UnloadedDevice") -> None:
         self._delete_device(device.node_id)
@@ -1845,6 +1874,7 @@ class ProjectPlugin:
         if device is None:
             return
         label = f"{device.individual_address or ''} {device.name}".strip()
+        self._read_device_target = DownloadTarget.capture(self._api.project, device)
         self._read_device_dialog.open(node_id, label)
 
     def _open_compare(self, node_id: int) -> None:
@@ -1959,7 +1989,7 @@ class ProjectPlugin:
             return
         linked_gas = {a.group_address_id for a in existing}
         has_sender = any(a.is_sending for a in existing)
-        for ga_id, is_sending in links:
+        for ga_id, is_sending in sending_first(links):
             if ga_id in linked_gas:
                 continue
             sending = is_sending and not has_sender
@@ -2200,11 +2230,12 @@ class ProjectPlugin:
         self, target_node_id: int, template_node_id: int
     ) -> tuple[int, list[str]]:
         """Replace a device by a template (another project device), keeping its group-address
-        links. Composition: capture the target's links, clone the template, remove the target,
-        move the clone to the target's individual address, then re-attach the links to the clone's
-        com-objects matched by number + object size. Roll back if a matched link cannot be restored:
-        the target is then still in the project, and the error says why. A device cannot replace
-        itself, that would only lose what a clone does not take over (its room, serial number, ...).
+        links. Composition: capture the target's links, take the target off its line, clone the
+        template to the target's segment and individual address, remove the target, then
+        re-attach the links to the clone's com-objects matched by number + object size. Roll back
+        if a matched link cannot be restored: the target is then still in the project, and the
+        error says why. A device cannot replace itself, that would only lose what a clone does
+        not take over (its room, serial number, ...).
         """
         if target_node_id == template_node_id:
             return 0, [S.TOOLS_REPLACE_ITSELF]
@@ -2218,13 +2249,11 @@ class ProjectPlugin:
         ):
             return 0, [reason]
         errors: list[str] = []
-        # Why the project refused the step that ends the replacement.
+        # Why the project refused the link that ends the replacement.
         reasons: list[str] = []
         target_ia = target.individual_address
-        parked_segment = (
-            None if target_ia else project.device_segments().get(target_node_id)
-        )
-        target_name = target.name
+        segment = project.device_segments().get(target_node_id)
+        target_name, target_label = target.name, device_label(target)
         # number -> (object, [(ga_id, is_sending)]) for the target's linked objects.
         old_links: dict[int, tuple[ComObject, list[tuple[int, bool]]]] = {}
         for co in target.get_visible_com_objects():
@@ -2236,32 +2265,47 @@ class ProjectPlugin:
                     co,
                     [(link.group_address_id, link.is_sending) for link in links],
                 )
-        new_ids = self._api.project.clone_device(template_node_id, 1)
+        # The replacement has to get all its additional addresses, unless the target lacks some
+        # itself or has no address.
+        has_all_addresses = project.additional_address_count(target) <= sum(
+            1 for entry in project.additional_addresses(target_node_id) if entry.address
+        )
+        # Its addresses are free then. It is removed only once the copy is there, which would
+        # get its id otherwise.
+        project.unlink_device(target_node_id)
+        if project.device_segments().get(target_node_id) is not None:
+            raise _BulkEditFailed(f"{target_label}: {S.OPERATION_FAILED}")
+        try:
+            new_ids = project.clone_device(
+                template_node_id,
+                1,
+                segment_id=segment,
+                address=parse_ia(target_ia)[2] if target_ia else None,
+                require_additional_addresses=bool(target_ia) and has_all_addresses,
+                unassigned=segment is None,
+            )
+        except IndividualAddressInUseError as exc:
+            raise _BulkEditFailed(
+                S.TOPOLOGY_ADDRESS_IN_USE.format(address=target_ia)
+            ) from exc
+        except AdditionalAddressError as exc:
+            raise _BulkEditFailed(
+                f"{target_label}: {additional_address_error_text(exc)}"
+            ) from exc
         if not new_ids:
-            return 0, [f"{device_label(template)}: {S.DEVICE_PRODUCT_DATA_MISSING}"]
+            raise _BulkEditFailed(
+                f"{device_label(template)}: {S.DEVICE_PRODUCT_DATA_MISSING}"
+            )
         new_id = new_ids[0]
-        new_dev = self._api.project.find_device_by_node_id(new_id)
+        new_dev = project.find_device_by_node_id(new_id)
         if new_dev is None:
             raise _BulkEditFailed(f"{device_label(template)}: {S.OPERATION_FAILED}")
+        project.remove_device(target_node_id)
+        if project.find_device_by_node_id(target_node_id) is not None:
+            raise _BulkEditFailed(f"{target_label}: {S.OPERATION_FAILED}")
         project.set_device_name(new_id, new_dev.name, target_name)
-        project.remove_device(target_node_id)  # frees the individual address
-        if not target_ia:
-            if parked_segment is None:
-                project.unlink_device(new_id)
-            else:
-                project.move_device_to_segment(new_id, parked_segment)
-                project.park_device(new_id)
-        elif (
-            new_dev.individual_address != target_ia
-            and not project.set_device_individual_address(
-                new_id,
-                new_dev.individual_address or "",
-                target_ia,
-                on_refused=reasons.append,
-            )
-        ):
-            reason = " ".join(reasons) or S.OPERATION_FAILED
-            raise _BulkEditFailed(f"{target_ia}: {reason}")
+        if segment is not None and not target_ia:
+            project.park_device(new_id)
         new_by_number = {
             co.number: co
             for co in new_dev.get_visible_com_objects()
@@ -2277,7 +2321,7 @@ class ProjectPlugin:
             assert (
                 nco.db_id is not None
             )  # new_by_number only holds objects with a db_id
-            for ga_id, is_sending in gas:
+            for ga_id, is_sending in sending_first(gas):
                 if (
                     project.link_com_object_to_ga(
                         nco.db_id,
@@ -2461,8 +2505,8 @@ class ProjectPlugin:
         a comparison on another one.
 
         On failure the outcome has no result but the message to show, and ``needs_password`` when
-        the other project needs a (different) password. Both projects are opened read-only on
-        engines of their own, so the open project is untouched."""
+        the other project needs a (different) password. The other project is read from
+        a copy and the open one on an engine of its own, so both stay as they are."""
         from xknxproject.exceptions import InvalidPasswordException
 
         from xknxeditor.proj import InvalidProjectPassword, ProjectPasswordRequired
@@ -2500,8 +2544,8 @@ class ProjectPlugin:
         current: tuple[Path | None, str | None],
     ) -> DiffResult:
         """Open a project file and compare the open project (its file ``current[0]``, opened
-        with ``current[1]``) with it (a .knxproj is converted first, the project of a backup .zip
-        read out). ``password`` opens a password-protected project or archive."""
+        with ``current[1]``) with it (a .xknx is copied first, a .knxproj converted, the project of
+        a backup .zip read out). ``password`` opens a password-protected project or archive."""
         from editor_gui.plugins.backups.store import extract_project
         from xknxeditor.proj import ProjectService as CoreProjectService
         from xknxeditor.proj import import_knxproj
@@ -2510,17 +2554,26 @@ class ProjectPlugin:
         if working is None:
             raise ValueError("no project is open")
         src = Path(path)
-        tmpdir: tempfile.TemporaryDirectory[str] | None = None
+
+        def check_canceled() -> None:
+            if job is not None and job.cancel_requested:
+                raise DiffCanceled
+
+        tmpdir = tempfile.TemporaryDirectory(prefix="xknx-diff-")
         try:
+            xknx_path = Path(tmpdir.name) / "other.xknx"
             if src.suffix.lower() == ".xknx":
-                xknx_path = src
+                # Named like the file, as messages about it name its path.
+                xknx_path = Path(tmpdir.name) / src.name
+                copy_to_read(
+                    src,
+                    xknx_path,
+                    network=self._api.project.is_on_network_drive(src),
+                    check=check_canceled,
+                )
             elif src.suffix.lower() == ".zip":
-                tmpdir = tempfile.TemporaryDirectory(prefix="xknx-diff-")
-                xknx_path = Path(tmpdir.name) / "other.xknx"
                 extract_project(src, xknx_path)
             else:
-                tmpdir = tempfile.TemporaryDirectory(prefix="xknx-diff-")
-                xknx_path = Path(tmpdir.name) / "other.xknx"
                 # The temporary conversion is protected like any project: with the archive's
                 # password, else (KNX Secure data in an unprotected archive) a throwaway one.
                 password = password or secrets.token_urlsafe(16)
@@ -2550,8 +2603,7 @@ class ProjectPlugin:
             finally:
                 svc.close(pid)
         finally:
-            if tmpdir is not None:
-                tmpdir.cleanup()
+            tmpdir.cleanup()
 
     def _resolve_on_ui(
         self, program_ref: str | None, application_ref: str | None
@@ -2920,6 +2972,7 @@ class ProjectPlugin:
             on_paste=self._paste,
             notify=self._report,
             on_move=project.move_pasted,
+            get_session=lambda: project.download_generation,
         )
 
     def _paste(
@@ -3061,7 +3114,10 @@ class ProjectPlugin:
         target: DownloadTarget | None = None,
     ) -> None:
         """The certificate dialog for ``device``, with the certificate the project holds for it."""
-        self._certificate_target = target
+        # The certificate is only stored for this device of this project.
+        self._certificate_target = target or DownloadTarget.capture(
+            self._api.project, device
+        )
         self._certificate_device = device
         label = f"{device.individual_address or '-'} {device.display_name}".strip()
         serial, key_in_use = self._api.project.device_certificate_state(device)
@@ -3132,8 +3188,6 @@ class ProjectPlugin:
     ) -> str | None:
         """An edit of the device's additional address ``index`` (``field`` ``"address"``,
         ``"name"`` or ``"description"``); the message to show when rejected."""
-        from xknxeditor.proj import AdditionalAddressError
-
         project = self._api.project
         try:
             if field == "address":
@@ -3149,8 +3203,6 @@ class ProjectPlugin:
     def _assign_additional_addresses(self, device: "Device") -> str | None:
         """Assign the device's missing additional addresses; the message when the line has too
         few free."""
-        from xknxeditor.proj import AdditionalAddressError
-
         try:
             self._api.project.assign_additional_addresses(device)
         except AdditionalAddressError as exc:
@@ -3178,9 +3230,10 @@ class ProjectPlugin:
         """Deactivate the device's secure commissioning, after confirming what it changes when its
         group addresses are affected; ``then`` runs once it is done."""
         impact = self._api.project.secure_commissioning_impact(device)
+        asked_for = target or DownloadTarget.capture(self._api.project, device)
 
         def deactivate() -> None:
-            if target is not None and not target.matches(self._api.project):
+            if not asked_for.matches(self._api.project):
                 self._api.log.error(S.DEVICE_CHANGED, plugin="project")
                 return
             self._api.project.set_secure_commissioning(device, False)
@@ -3259,6 +3312,10 @@ class ProjectPlugin:
 
     def _request_device_info(self, node_id: int, group_communication: bool) -> None:
         """Queue a device info readout; its result shows in the Operations panel."""
+        target = self._read_device_target
+        if target is None or not target.matches(self._api.project):
+            self._api.tell_refused(S.DEVICE_CHANGED)
+            return
         self.operations.queue_device_info(node_id, group_communication)
 
     def _on_main(self, fn: Callable[[], None]) -> None:
@@ -3455,6 +3512,8 @@ class ProjectPlugin:
     def render_overlays(self) -> None:
         self._end_gira_dali_frame()
         self._comment_panel.tick()
+        if self._overlay_session.switched():
+            self._object_group_value.cancel()
         self._group_addresses_panel.render_import()
         self._read_device_dialog.render()
         self._certificate_dialog.render()

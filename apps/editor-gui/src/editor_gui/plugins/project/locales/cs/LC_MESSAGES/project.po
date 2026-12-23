@@ -295,6 +295,18 @@ msgstr "Projekt KNX (*.knxproj *.xknx *.zip)"
 msgid "Compared with {name}:"
 msgstr "Porovnáno s {name}:"
 
+msgid "Unfiltered"
+msgstr "Nefiltrováno"
+
+msgid "Comment formatted differently"
+msgstr "Komentář je jinak formátován"
+
+msgid "Security key differs"
+msgstr "Bezpečnostní klíč se liší"
+
+msgid "Stored settings differ (not shown as a parameter or group object)"
+msgstr "Uložená nastavení se liší (nezobrazují se jako parametr ani skupinový objekt)"
+
 msgid "No differences in devices or group addresses."
 msgstr "Žádné rozdíly v zařízeních ani skupinových adresách."
 
@@ -2743,6 +2755,12 @@ msgstr "Zadejte hlavní skupinu, např. 1."
 
 msgid "The group has too few free group addresses for the copies."
 msgstr "Skupina nemá dost volných skupinových adres pro kopie."
+
+msgid "This was copied in another project, or before this project was opened again. Copy it in this project to paste it."
+msgstr "Toto bylo zkopírováno v jiném projektu nebo před opětovným otevřením tohoto projektu. Chcete-li to vložit, zkopírujte to v tomto projektu."
+
+msgid "The configuration was copied in another project, or before this project was opened again: only its parameters can be pasted."
+msgstr "Konfigurace byla zkopírována v jiném projektu nebo před opětovným otevřením tohoto projektu: vložit lze jen její parametry."
 
 msgid "The maximum number of group ranges has been reached."
 msgstr "Bylo dosaženo maximálního počtu rozsahů skupin."

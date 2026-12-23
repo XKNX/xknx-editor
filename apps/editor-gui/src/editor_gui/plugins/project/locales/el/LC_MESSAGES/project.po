@@ -295,6 +295,18 @@ msgstr "Έργο KNX (*.knxproj *.xknx *.zip)"
 msgid "Compared with {name}:"
 msgstr "Σε σύγκριση με {name}:"
 
+msgid "Unfiltered"
+msgstr "Χωρίς φιλτράρισμα"
+
+msgid "Comment formatted differently"
+msgstr "Διαφορετική μορφοποίηση σχολίου"
+
+msgid "Security key differs"
+msgstr "Το κλειδί ασφαλείας διαφέρει"
+
+msgid "Stored settings differ (not shown as a parameter or group object)"
+msgstr "Οι αποθηκευμένες ρυθμίσεις διαφέρουν (δεν εμφανίζονται ως παράμετρος ή αντικείμενο επικοινωνίας)"
+
 msgid "No differences in devices or group addresses."
 msgstr "Δεν υπάρχουν διαφορές σε συσκευές ή διευθύνσεις ομάδων."
 
@@ -2743,6 +2755,12 @@ msgstr "Εισαγάγετε κύρια ομάδα, π.χ. 1."
 
 msgid "The group has too few free group addresses for the copies."
 msgstr "Η ομάδα έχει πολύ λίγες ελεύθερες διευθύνσεις ομάδας για τα αντίγραφα."
+
+msgid "This was copied in another project, or before this project was opened again. Copy it in this project to paste it."
+msgstr "Αυτό αντιγράφηκε σε άλλο έργο ή πριν ανοίξει ξανά αυτό το έργο. Αντιγράψτε το σε αυτό το έργο για να το επικολλήσετε."
+
+msgid "The configuration was copied in another project, or before this project was opened again: only its parameters can be pasted."
+msgstr "Η διαμόρφωση αντιγράφηκε σε άλλο έργο ή πριν ανοίξει ξανά αυτό το έργο: μπορούν να επικολληθούν μόνο οι παράμετροί της."
 
 msgid "The maximum number of group ranges has been reached."
 msgstr "Έχει επιτευχθεί ο μέγιστος αριθμός ευρών ομάδων."

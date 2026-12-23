@@ -2216,7 +2216,9 @@ class DeviceProgrammer:
         self._memory_verify_known = False
         self._verify_mode_absent = False
 
-    async def master_reset(self, erase_code: int, channel_number: int) -> int | None:
+    async def master_reset(
+        self, erase_code: int, channel_number: int, *, must_be_sent: bool = False
+    ) -> int | None:
         """Perform a Master Reset and return the device's process time in seconds, or
         None when the device restarted without confirming it.
 
@@ -2230,13 +2232,16 @@ class DeviceProgrammer:
 
         A device that does not confirm it (see :func:`.master_reset.request_master_reset`), or
         that the reset could not be sent to, is taken as restarting, and the load controls that
-        follow verify it.
+        follow verify it. With ``must_be_sent`` (an unload, where none do) one that could not be
+        sent raises.
         """
         try:
             result = await request_master_reset(
                 self.connection, erase_code, channel_number
             )
         except ManagementConnectionError as exc:
+            if must_be_sent:
+                raise
             logger.warning("master reset not sent: %s", exc)
             result = MasterResetResult(confirmed=False)
         self.memory_auto_verify = False

@@ -3,9 +3,12 @@ time is canceled, so it does not keep the bus from the next call."""
 
 from __future__ import annotations
 
+import threading
 import time
+from collections.abc import Callable
 from concurrent.futures import Future
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any, cast
 
 import pytest
@@ -14,10 +17,15 @@ from fastmcp.exceptions import ToolError
 
 from editor_gui.plugins.connection.service import ConnectionService
 from editor_gui.plugins.mcp.server import build_server
-from editor_gui.plugins.mcp.tools.connection import await_operation, not_started
+from editor_gui.plugins.mcp.tools.connection import (
+    await_operation,
+    finished,
+    not_started,
+    wait_for_operation,
+)
 
 from .test_operations import _devices
-from .test_server import _FIXTURE, _build_ctx
+from .test_server import _FIXTURE, _build_ctx, _data
 
 
 class _Service:
@@ -436,3 +444,77 @@ def test_a_canceled_operation_that_ended_all_the_same_tells_its_result() -> None
             future.set_result("done")
 
     assert await_operation(Service(), future, 0, "the reset") == "done"
+
+
+@pytest.mark.skipif(not _FIXTURE.exists(), reason="knxprod fixture missing")
+@pytest.mark.parametrize("queued", [True, False])
+@pytest.mark.parametrize("scope", ["UNLOAD_ALL", "UNLOAD"])
+async def test_an_unload_running_too_long_tells_that_its_reset_was_sent(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, scope: str, queued: bool
+) -> None:
+    """Canceled after the reset was sent, it ends as not confirmed a moment later."""
+    from editor_gui.plugins.project.program_queue import OperationState, QueueItem
+    from xknxeditor.download.download import DownloadResult
+
+    ctx = _build_ctx(tmp_path)
+    connection = ctx.api.connection
+    monkeypatch.setattr(ConnectionService, "xknx", property(lambda self: object()))
+    result = DownloadResult(reset_unconfirmed=True)
+    future: Future[Any] = Future()
+    monkeypatch.setattr(connection, "program_device", lambda *_a, **_k: future)
+
+    def later(end: Callable[[], None]) -> None:
+        threading.Timer(0.1, end).start()
+
+    monkeypatch.setattr(
+        connection,
+        "cancel_operation",
+        lambda _: later(lambda: future.set_result(result)),
+    )
+    if queued:
+
+        def queue_program(
+            node_id: int, scope: Any, *, origin: str, **_options: Any
+        ) -> QueueItem:
+            return QueueItem(
+                node_id, "1.1.5", "D", scope, origin=origin, ended=Future()
+            )
+
+        def cancel(item: QueueItem) -> None:
+            def end() -> None:
+                item.state, item.result = OperationState.FINISHED, result
+                assert item.ended is not None
+                item.ended.set_result(item)
+
+            later(end)
+
+        ctx.api.queue_program = queue_program
+        ctx.api.cancel_operation = cancel
+    async with Client(build_server(ctx)) as client:
+        (node_id,) = await _devices(client, tmp_path, "1.1.5")
+        unloaded = await _data(
+            client,
+            "connection_program_device",
+            node_id=node_id,
+            scope=scope,
+            timeout=0.2,
+        )
+    assert unloaded == {"status": "not_confirmed", "node_id": node_id, "scope": scope}
+
+
+def test_an_unload_that_could_not_be_recorded_is_not_called_canceled() -> None:
+    """Another project was opened meanwhile: its reset was sent all the same."""
+    from editor_gui.plugins.project.program_queue import OperationState, QueueItem
+
+    item = QueueItem(1, "1.1.5", "D", None, ended=Future())
+
+    def cancel(_item: QueueItem) -> None:
+        item.state, item.message = OperationState.FAILED, "not recorded"
+        assert item.ended is not None
+        item.ended.set_result(item)
+
+    ctx: Any = SimpleNamespace(
+        api=SimpleNamespace(cancel_operation=cancel), run_on_ui=lambda fn: fn()
+    )
+    with pytest.raises(ToolError, match=r"^not recorded$"):
+        finished(wait_for_operation(ctx, item, 0.05, unwind=5.0))

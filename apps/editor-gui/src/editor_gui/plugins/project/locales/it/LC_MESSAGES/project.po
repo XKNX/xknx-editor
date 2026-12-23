@@ -295,6 +295,18 @@ msgstr "Progetto KNX (*.knxproj *.xknx *.zip)"
 msgid "Compared with {name}:"
 msgstr "Confrontato con {name}:"
 
+msgid "Unfiltered"
+msgstr "Non filtrato"
+
+msgid "Comment formatted differently"
+msgstr "Commento formattato diversamente"
+
+msgid "Security key differs"
+msgstr "La chiave di sicurezza è diversa"
+
+msgid "Stored settings differ (not shown as a parameter or group object)"
+msgstr "Le impostazioni salvate sono diverse (non visibili come parametro o oggetto di comunicazione)"
+
 msgid "No differences in devices or group addresses."
 msgstr "Nessuna differenza nei dispositivi o negli indirizzi di gruppo."
 
@@ -2744,6 +2756,12 @@ msgstr "Inserisci un gruppo principale, ad es. 1."
 
 msgid "The group has too few free group addresses for the copies."
 msgstr "Il gruppo ha troppo pochi indirizzi di gruppo liberi per le copie."
+
+msgid "This was copied in another project, or before this project was opened again. Copy it in this project to paste it."
+msgstr "Questo elemento è stato copiato in un altro progetto o prima che questo progetto venisse riaperto. Copiarlo in questo progetto per incollarlo."
+
+msgid "The configuration was copied in another project, or before this project was opened again: only its parameters can be pasted."
+msgstr "La configurazione è stata copiata in un altro progetto o prima che questo progetto venisse riaperto: si possono incollare solo i suoi parametri."
 
 msgid "The maximum number of group ranges has been reached."
 msgstr "È stato raggiunto il numero massimo di intervalli di gruppi."

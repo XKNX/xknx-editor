@@ -40,6 +40,9 @@ msgstr "Scal"
 msgid "Keep each target's existing links and only add the copied ones."
 msgstr "Zachowuje istniejące powiązania obiektów docelowych i tylko dodaje skopiowane."
 
+msgid "This was copied in another project, or before this project was opened again. Copy it in this project to paste it."
+msgstr "To zostało skopiowane w innym projekcie lub przed ponownym otwarciem tego projektu. Aby to wkleić, skopiuj to w tym projekcie."
+
 msgid "Copy Links"
 msgstr "Kopiuj powiązania"
 

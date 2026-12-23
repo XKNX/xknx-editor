@@ -612,4 +612,8 @@ def make_engine(url: str) -> Engine:
             "(SMB/NFS) or a read-only folder; KNX project files use SQLite and must be on a local "
             "disk."
         ) from e
+    except Exception:
+        # E.g. not a database: a connection left open keeps the file from being deleted on Windows.
+        engine.dispose()
+        raise
     return engine

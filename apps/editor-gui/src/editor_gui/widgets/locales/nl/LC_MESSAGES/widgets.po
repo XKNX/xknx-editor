@@ -47,6 +47,9 @@ msgstr ""
 "Bestaande koppelingen van elk doel behouden en alleen de gekopieerde "
 "toevoegen."
 
+msgid "This was copied in another project, or before this project was opened again. Copy it in this project to paste it."
+msgstr "Dit is gekopieerd in een ander project of voordat dit project opnieuw werd geopend. Kopieer het in dit project om het te plakken."
+
 msgid "Copy Links"
 msgstr "Koppelingen kopiëren"
 

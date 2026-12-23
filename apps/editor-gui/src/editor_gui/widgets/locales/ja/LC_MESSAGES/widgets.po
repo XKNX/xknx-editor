@@ -40,6 +40,9 @@ msgstr "マージする"
 msgid "Keep each target's existing links and only add the copied ones."
 msgstr "各対象の既存のリンクを保持し、コピーしたリンクのみを追加します。"
 
+msgid "This was copied in another project, or before this project was opened again. Copy it in this project to paste it."
+msgstr "これは別のプロジェクトで、またはこのプロジェクトを開き直す前にコピーされました。貼り付けるには、このプロジェクトでコピーしてください。"
+
 msgid "Copy Links"
 msgstr "リンクをコピー"
 

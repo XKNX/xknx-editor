@@ -90,7 +90,12 @@ from editor_gui.widgets.backgrounds import (
 )
 from editor_gui.widgets.checkbox import checkbox, radio_button
 from editor_gui.widgets.combo import begin_combo, combo
-from editor_gui.widgets.dialog import begin_dialog, dialog_buttons, end_dialog
+from editor_gui.widgets.dialog import (
+    begin_dialog,
+    close_dialogs_here,
+    dialog_buttons,
+    end_dialog,
+)
 from editor_gui.widgets.group_objects_widgets import (
     GroupAddressCatalog,
     GroupLinkResolver,
@@ -101,6 +106,12 @@ from editor_gui.widgets.module_table import (
     ModuleTable,
     build_module_tables,
     render_module_tables,
+)
+from editor_gui.widgets.project_session import (
+    GetSession,
+    SessionWatch,
+    drop_active_edit,
+    one_session,
 )
 from editor_gui.widgets.tabs import begin_tab_bar
 from editor_gui.widgets.text_selection import TextSelection
@@ -373,7 +384,14 @@ class ConfigurePanel:
         application_ready: Callable[[Device], bool] | None = None,
         get_parked_address: Callable[[int], str] = lambda _n: "",
         on_show_links: Callable[[int, str], None] | None = None,
+        get_session: GetSession = one_session,
     ) -> None:
+        self._session = SessionWatch(get_session)
+        # Each of the panel's windows closes its own dialogs once another project is open.
+        self._window_sessions = {
+            window: SessionWatch(get_session)
+            for window in ("editor", "device", "manufacturer")
+        }
         # "1.5.-" for a device (node id) on a line without a device number, else "".
         self._get_parked_address = get_parked_address
         # "Show in Bus Diagram" on a channel page: the device (node id) and the channel's id.
@@ -467,6 +485,8 @@ class ConfigurePanel:
             get_ga_range_tree=get_ga_range_tree,
             on_navigate_ga=on_navigate_ga,
             on_paste_links=on_paste_links,
+            get_session=get_session,
+            tell=warn or notify,
             on_set_dpt=set_dpt,
             on_set_priority=set_priority,
             on_set_description=set_description,
@@ -548,6 +568,27 @@ class ConfigurePanel:
         self._lv_seq: int = 0  # per-frame counter for unique _render_label_value ids
         self._label_w = 0.0  # start of the value column next to field labels
 
+    def _follow_project(self, window: str) -> None:
+        """Once another project is open: no dialog of ``window`` stays, and nothing noted for a
+        device goes on for the one with its id there."""
+        if self._window_sessions[window].switched():
+            close_dialogs_here()
+        if not self._session.switched():
+            return
+        drop_active_edit()
+        self._confirm_program_open = False
+        self._open_change_confirm = False
+        self._change_request = None
+        self._native_confirmation = None
+        self._edit_plugin_params_override.clear()
+        self._multi_targets = []
+        self._help = None
+        self._shown_device = None
+        self._buffer_device_id = None
+        self._ip_secure_device = None
+        self._additional_device = None
+        self._ip_device = None
+
     def _current_device(self) -> Device | None:
         """The selected device, defaulting to the first one.
 
@@ -608,6 +649,7 @@ class ConfigurePanel:
 
     def render_device(self) -> None:
         """Device panel: name, address, description and the device actions."""
+        self._follow_project("device")
         self._begin_details()
         if self._current_device() is None:
             imgui.text_disabled(S.CONFIGURE_NO_DEVICES)
@@ -616,6 +658,7 @@ class ConfigurePanel:
 
     def render_manufacturer(self) -> None:
         """Manufacturer panel: product and application details of the selected device."""
+        self._follow_project("manufacturer")
         self._begin_details()
         device = self._current_device()
         if device is None:
@@ -1318,6 +1361,7 @@ class ConfigurePanel:
         self._render_load_procedures(device)
 
     def render(self) -> None:
+        self._follow_project("editor")
         device = self._current_device()
         if device is None:
             imgui.text_disabled(S.CONFIGURE_NO_DEVICES)

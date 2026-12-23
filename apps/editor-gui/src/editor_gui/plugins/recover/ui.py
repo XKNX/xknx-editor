@@ -261,7 +261,7 @@ class RecoverPanel:
                     or (entry.app_id.manufacturer_id if entry.app_id else "-")
                 )
             imgui.table_set_column_index(4)
-            text_clipped_tooltip(entry.state)
+            text_clipped_tooltip(service.entry_state(entry))
             imgui.table_set_column_index(5)
             text_clipped_tooltip(service.entry_detail(entry))
             if entry.other_versions_available:
@@ -354,7 +354,10 @@ class RecoverPanel:
             (S.BTN_IMPORT_SNAPSHOT, busy),
             (S.BTN_EXPORT_SNAPSHOT, not chosen),
             (S.BTN_ADD_NEW, busy or not chosen),
-            (S.BTN_ADD_MERGE, busy or not chosen or not service.has_project()),
+            (
+                S.BTN_ADD_MERGE,
+                busy or not chosen or not service.has_project() or service.waiting(),
+            ),
         )
         for index, (label, disabled) in enumerate(actions):
             if index:

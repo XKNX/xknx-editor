@@ -1803,3 +1803,11 @@ msgstr "Projektet gemmes automatisk ved hver ændring"
 
 msgid "The project could not be saved as {path}: {error}. It is still open where it was."
 msgstr "Projektet kunne ikke gemmes som {path}: {error}. Det er stadig åbent, hvor det var."
+
+msgid "Not saved as {path}: the project was closed, or another one was opened meanwhile."
+msgstr "Ikke gemt som {path}: Projektet blev lukket, eller et andet blev åbnet i mellemtiden."
+
+
+
+msgid "Not exported to {path}: the project was closed, or another one was opened meanwhile."
+msgstr "Ikke eksporteret til {path}: Projektet blev lukket, eller et andet blev åbnet i mellemtiden."

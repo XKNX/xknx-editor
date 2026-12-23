@@ -75,6 +75,7 @@ from editor_gui.plugins.project.medium_text import (
     medium_error_text,
     segment_display_name,
 )
+from editor_gui.plugins.project.object_linking import sending_first
 from editor_gui.plugins.project.paste import PasteError, PasteKind, Paster, PasteTarget
 from editor_gui.plugins.project.service_mixins import ParamMode as ParamMode
 from editor_gui.plugins.project.service_mixins._declared import Declared
@@ -1060,12 +1061,15 @@ class DeviceConfigClipboard:
 
     ``params`` are (ref_id, value) parameter overrides. ``links`` are
     (com_object_number, com_object_size, group_address_id, is_sending) tuples, re-attached to a
-    target's com-objects matched by number (guarded by object size)."""
+    target's com-objects matched by number (guarded by object size). Their group addresses are
+    ids of the project copied from: they are only linked in its ``session``
+    (:attr:`ProjectService.download_generation`)."""
 
     app_id: str
     source_label: str
     params: list[tuple[str, str]]
     links: list[tuple[int, str, int, bool]]
+    session: int
     addin_data: tuple[tuple[str, str, bytes, str], ...] = ()
 
 
@@ -1712,8 +1716,10 @@ class ProjectService(
 
     @property
     def download_generation(self) -> int:
-        """The project session a download belongs to. Save As continues that session,
-        even though the file and the device views are reopened."""
+        """The project session a download, a copied element or a selection belongs to: the
+        database ids mean the same while it lasts. Save As continues that session, even though
+        the file and the device views are reopened; opening the same file again does not, as
+        the file may have been changed meanwhile."""
         return self._download_generation
 
     @property
@@ -1760,6 +1766,10 @@ class ProjectService(
         happens inside open/import."""
         return self._needs_mirror(path if path.suffix else path.with_suffix(".xknx"))
 
+    def is_on_network_drive(self, path: Path) -> bool:
+        """Whether ``path`` is on a network drive, as far as the system tells."""
+        return self._is_network_fs(path)
+
     def can_open(self, path: Path) -> bool:
         """Whether opening ``path`` can succeed — the home file exists, OR a local mirror exists for
         it (a mirrored project whose home was not yet written back, e.g. after a crash)."""
@@ -1781,6 +1791,15 @@ class ProjectService(
             "osxfuse",
             "macfuse",
             "ftp",
+            # Linux reports a FUSE mount as "fuse." and the name the program gives. "fuse" and
+            # "fuseblk" alone are left out, because local drives such as NTFS use them too.
+            "fuse.sshfs",
+            "fuse.rclone",
+            "fuse.glusterfs",
+            "fuse.curlftpfs",
+            "fuse.s3fs",
+            "fuse.gvfsd-fuse",  # shares opened in the file manager of GNOME
+            "fuse.kio-fuse",  # and of KDE
         }
     )
 
@@ -1864,6 +1883,7 @@ class ProjectService(
     @classmethod
     def _is_network_fs_linux(cls, target: Path) -> bool:
         # /proc/self/mountinfo: fstype is after " - "; mountpoint is field 5 (0-based 4).
+        # The kernel writes a space, tab, line feed and backslash in it as \040, \011, \012, \134.
         best_mp = ""
         best_type = ""
         s = str(target)
@@ -1873,7 +1893,9 @@ class ProjectService(
                 fields = left.split()
                 if len(fields) < 5 or not right:
                     continue
-                mp = fields[4]
+                mp = re.sub(
+                    r"\\([0-7]{3})", lambda code: chr(int(code[1], 8)), fields[4]
+                )
                 fstype = right.split(maxsplit=1)[0]
                 if (s == mp or s.startswith(mp.rstrip("/") + "/")) and len(mp) >= len(
                     best_mp
@@ -3818,9 +3840,11 @@ class ProjectService(
         product: DeviceProduct | None = None,
         secure_commissioning: bool | None = None,
         with_additional_addresses: bool = True,
+        require_additional_addresses: bool = False,
         space_id: int | None = None,
         no_address: bool = False,
         unassigned: bool = False,
+        check_medium: bool = True,
     ) -> int | None:
         """Add a device. A device that supports KNX Data Secure is commissioned securely by
         default when the project has a password (``secure_commissioning`` ``None``); ``True``
@@ -3828,12 +3852,13 @@ class ProjectService(
         ``False`` adds it commissioned in the clear. The device gets the additional individual
         addresses its application has (its tunnelling addresses), the highest free ones of the
         line, unless ``with_additional_addresses`` is off; when the line has too few free, it is
-        added without them. A device added to the space ``space_id`` goes on the space's Current
-        Line when no ``segment_id`` is given, in the same undo step. Without ``address`` it gets
-        the next free one of the line, none with ``no_address``; ``unassigned`` adds it on no
-        line. Raises ``MediumError`` when the device's hardware does not support the medium of
-        the segment. ``app`` is ``None`` for a product without an application program (e.g. a
-        power supply): the device has its name and address only."""
+        added without them, or with ``require_additional_addresses`` not at all
+        (``AdditionalAddressError``). A device added to the space ``space_id`` goes on the
+        space's Current Line when no ``segment_id`` is given, in the same undo step. Without
+        ``address`` it gets the next free one of the line, none with ``no_address``;
+        ``unassigned`` adds it on no line. Raises ``MediumError`` when the device's hardware
+        does not support the medium of the segment (not with ``check_medium`` off). ``app`` is ``None`` for a product without an
+        application program (e.g. a power supply): the device has its name and address only."""
         if self._pid is None:
             return None
         if app is None or not app.facts.is_secure_enabled:
@@ -3848,11 +3873,14 @@ class ProjectService(
                 segment_id = self._svc.current_line_segment(self._pid, space_id)
             if segment_id is None:
                 segment_id = self._default_device_segment_id()
-            self.check_device_medium(
-                hardware2program_ref_id,
-                segment_id,
-                name or product.product_name or (app.name if app is not None else ""),
-            )
+            if check_medium:
+                self.check_device_medium(
+                    hardware2program_ref_id,
+                    segment_id,
+                    name
+                    or product.product_name
+                    or (app.name if app is not None else ""),
+                )
         if address is None and not no_address and segment_id is not None:
             # Assign the next free individual address on the target line (standard behaviour), instead of
             # leaving the device address-less. Editable afterwards in Configure. If the line is full,
@@ -3903,6 +3931,8 @@ class ProjectService(
             try:
                 return add(additional)
             except AdditionalAddressError as exc:
+                if require_additional_addresses:
+                    raise
                 self._log.warning(
                     "device added without its additional addresses",
                     count=additional,
@@ -4504,13 +4534,20 @@ class ProjectService(
         *,
         include_params: bool = True,
         include_links: bool = False,
+        segment_id: int | None = None,
+        address: int | None = None,
+        require_additional_addresses: bool = False,
+        unassigned: bool = False,
     ) -> list[int]:
         """Create ``count`` copies of a device.
 
         Copies keep the source product/application; parameter values are carried over when
-        ``include_params`` (default), and group-address links when ``include_links``. The individual
-        address is left unset (the copies land in the first segment) so the user assigns fresh
-        addresses. Returns the new device node ids."""
+        ``include_params`` (default), and group-address links when ``include_links``. They go to
+        the segment ``segment_id`` (see :meth:`_segment_or_main`), else where
+        :meth:`_segment_for_copy` says, with the device number ``address``, else the next free
+        one; with ``unassigned`` on no line. ``require_additional_addresses``: see :meth:`add_device`. Raises ``MediumError``
+        when the device may not go there, ``IndividualAddressInUseError`` for a taken
+        ``address``. Returns the new device node ids."""
         if self._pid is None:
             return []
         row = next((r for r in self._svc.devices(self._pid) if r.id == node_id), None)
@@ -4528,6 +4565,14 @@ class ProjectService(
         source = self.find_device_by_node_id(node_id) if include_links else None
         source_links = self._capture_links(source) if source is not None else []
         secure = self._svc.secure_commissioning(self._pid, node_id)
+        label = row.name or row.product_name or app.name or ""
+        program = row.hardware2program_ref_id
+        if unassigned:
+            target = None
+        elif segment_id is None:
+            target = self._segment_for_copy(node_id, program, label)
+        else:
+            target = self._segment_or_main(segment_id, program, label)
         created: list[int] = []
         for i in range(max(1, count)):
             suffix = " (copy)" if count == 1 else f" (copy {i + 1})"
@@ -4536,6 +4581,11 @@ class ProjectService(
                 row.hardware2program_ref_id,
                 f"{row.name}{suffix}" if row.name else "",
                 app,
+                segment_id=target,
+                address=address,
+                unassigned=target is None,
+                require_additional_addresses=require_additional_addresses,
+                check_medium=segment_id is None,
                 parameters=params,
                 addin_data=tuple(
                     (r.app_id, r.suffix, r.data, r.metadata_xml) for r in row.addin_data
@@ -4559,6 +4609,46 @@ class ProjectService(
         self._log.info("device cloned", source=node_id, copies=len(created))
         return created
 
+    def _segment_for_copy(
+        self, node_id: int, hardware2program_ref_id: str | None, label: str
+    ) -> int | None:
+        """Where a copy of a device goes: where any new device does, or when it may not go there
+        (an RF device next to a TP line) beside the device itself; None for on no line. Raises
+        ``MediumError`` (naming the device ``label``) when it may not go there either."""
+        segment_id = self._default_device_segment_id()
+        try:
+            self.check_device_medium(hardware2program_ref_id, segment_id, label)
+        except MediumError:
+            own = self.device_segments().get(node_id)
+            if own is not None:
+                self.check_device_medium(hardware2program_ref_id, own, label)
+            return own
+        return segment_id
+
+    def _segment_or_main(
+        self, segment_id: int, hardware2program_ref_id: str | None, label: str
+    ) -> int:
+        """The segment ``segment_id``, or the main segment of its line when the device
+        ``label`` does not suit a sub-segment's medium. As for an edited address, the coupler
+        rules do not count. Raises ``MediumError`` when it suits neither."""
+        try:
+            self.check_device_medium(
+                hardware2program_ref_id, segment_id, label, check_couplers=False
+            )
+        except MediumError:
+            segment = self.find_segment(segment_id)
+            line = self.find_line(segment.line_id) if segment is not None else None
+            if line is None or line.main_segment_id is None:
+                raise
+            self.check_device_medium(
+                hardware2program_ref_id,
+                line.main_segment_id,
+                label,
+                check_couplers=False,
+            )
+            return line.main_segment_id
+        return segment_id
+
     def copy_device_config(self, node_id: int) -> DeviceConfigClipboard | None:
         """Snapshot a device's parameter values and group-address links for pasting onto another
         device of the same application."""
@@ -4577,6 +4667,7 @@ class ProjectService(
             source_label=device.name or getattr(device.app, "name", "") or "",
             params=params,
             links=self._capture_links(device),
+            session=self.download_generation,
             addin_data=tuple(
                 (r.app_id, r.suffix, r.data, r.metadata_xml) for r in row.addin_data
             )
@@ -4593,12 +4684,15 @@ class ProjectService(
         include_links: bool = True,
     ) -> tuple[bool, int, int]:
         """Apply a copied configuration onto a device running the same application. Returns
-        (ok, params_changed, links_mapped); ``ok`` is False when the target's application differs."""
+        (ok, params_changed, links_mapped); ``ok`` is False when the target's application differs.
+        The links of a configuration copied in another project are left out: their ids are other
+        group addresses here."""
         if self._pid is None or self._edit_blocked(node_id):
             return (False, 0, 0)
         device = self.find_device_by_node_id(node_id)
         if device is None or getattr(device.app, "id", None) != clip.app_id:
             return (False, 0, 0)
+        include_links = include_links and clip.session == self.download_generation
         with self.one_undo_step():
             params_changed = (
                 self._apply_params(node_id, clip.params) if include_params else 0
@@ -4687,7 +4781,7 @@ class ProjectService(
             if replace_matching:
                 mapped += self.replace_com_object_links(nco.db_id, gas)
                 continue
-            for ga_id, is_sending in gas:
+            for ga_id, is_sending in sending_first(gas):
                 self.link_com_object_to_ga(nco.db_id, ga_id, is_sending=is_sending)
             mapped += 1
         return mapped
@@ -4708,7 +4802,7 @@ class ProjectService(
                     self.unlink_com_object_from_ga(assignment.id)
                 if self.get_links_for_com_object(com_object_id):
                     raise Refused
-                for ga_id, is_sending in links:
+                for ga_id, is_sending in sending_first(links):
                     if (
                         self.link_com_object_to_ga(
                             com_object_id, ga_id, is_sending=is_sending
@@ -4739,14 +4833,11 @@ class ProjectService(
         node_id: int,
         old_address: str,
         new_address: str,
-        *,
-        on_refused: Callable[[str], None] | None = None,
     ) -> bool:
         """Persist a new individual address. Returns ``True`` on success, ``False`` when rejected
         (e.g. the address is already used) so the caller can avoid mutating its live device object
         with an address the project never accepted. Raises ``MediumError`` when the address
-        moves the device to a line whose medium its hardware does not support. ``on_refused``
-        gets the reason when the line has too few addresses for the device's additional ones."""
+        moves the device to a line whose medium its hardware does not support."""
         if (
             self._pid is None
             or old_address == new_address
@@ -4769,8 +4860,6 @@ class ProjectService(
             self._log.warning(
                 "could not set individual address", address=new_address, error=str(e)
             )
-            if on_refused is not None and isinstance(e, AdditionalAddressError):
-                on_refused(additional_address_error_text(e))
             return False
         self._bump()
         return True
@@ -5519,12 +5608,22 @@ class ProjectService(
     @contextlib.contextmanager
     def _native_group_edit(self) -> Generator[None]:
         """Keep embedded address records in the same undo step as project addresses."""
-        from editor_gui.plugin_providers import NativeGroupProvider, provider_for
+        from editor_gui.plugin_providers import (
+            NativeGroupProvider,
+            provider_for,
+            providers,
+        )
 
+        # A target holds data under one of these names, and so does a device provider_for
+        # refuses. It is not asked about the others: it would load their application programs.
+        names = native_blob_names() | {
+            p.blob_name for p in providers() if hasattr(p, "update_groups")
+        }
         targets = [
             (device, provider)
             for device in self.devices
-            if (provider := provider_for(device)) is not None
+            if any(row.name in names for row in device.binary_data)
+            and (provider := provider_for(device)) is not None
             and hasattr(provider, "update_groups")
             and self.device_binary_data(device, provider.blob_name) is not None
         ]
@@ -5580,7 +5679,9 @@ class ProjectService(
             if self._link_would_unsecure(com_object_id, ga):
                 refuse(S.GA_SECURE_REQUIRED)
                 return None
-            full = self._security_tables_overflow(com_object_id, ga)
+            full = self._security_tables_overflow(
+                com_object_id, ga, is_sending=is_sending
+            )
             if full is not None:
                 refuse(S.GA_SECURE_TABLES_FULL.format(device=full))
                 return None

@@ -265,7 +265,7 @@ async def test_bus_snapshot_apply_undo_reopen_and_export(
     )
     try:
         cursor = project.cursor
-        assert service._add_recovered(entry, {}), entry.error
+        assert service._add_recovered(entry), entry.error
         device = project.find_device_by_node_id(entry.device_id)
         names = [
             profile.backup_blob_base + (f".{ch}" if ch else "") for ch in range(count)
@@ -382,7 +382,7 @@ async def test_truncated_readback_is_not_applied(tmp_path, monkeypatch):
     try:
         cursor = project.cursor
         assert not RecoverService(SimpleNamespace(project=project))._add_recovered(
-            entry, {}
+            entry
         )
         assert "Incomplete recovered DALI" in entry.error
         assert project.cursor == cursor
@@ -496,13 +496,13 @@ async def test_incomplete_snapshot_cannot_overwrite_an_existing_project_device(
         recovered=_recovered(app, capture),
     )
     try:
-        assert service._add_recovered(entry, {})
+        assert service._add_recovered(entry)
         original = project.find_device_by_address("1.1.50")
         saved = project.device_binary_data(original, profile.backup_blob_base)
         cursor = project.cursor
         invalid = _recovered(app, {app.id: {"dali-recovery.json": b"[]"}})
         entry.recovered = invalid
-        assert not service._add_recovered(entry, {}, replace=original.node_id)
+        assert not service._add_recovered(entry, replace=original.node_id)
         assert project.cursor == cursor
         current = project.find_device_by_address("1.1.50")
         assert current.node_id == original.node_id

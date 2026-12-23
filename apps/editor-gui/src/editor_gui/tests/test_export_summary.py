@@ -34,7 +34,8 @@ def _app() -> Any:
         _export_summary_signer=None,
         _export_summary_requested=True,
         _export_summary_incompat_rows=[],
-        _schema_incompat_devices=lambda _products: [],
+        _export_summary_session=1,
+        _project_service=SimpleNamespace(download_generation=1),
         _ets_result=None,
         _ets_result_requested=False,
     )

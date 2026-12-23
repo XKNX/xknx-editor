@@ -309,6 +309,53 @@ def test_a_master_reset_takes_its_part_of_the_device(
         assert pending() == lost
 
 
+@pytest.mark.parametrize("confirmed", [True, False])
+def test_an_unload_by_a_factory_reset_keeps_the_keys_until_it_is_confirmed(
+    loaded: tuple[ProjectService, Any], confirmed: bool
+) -> None:
+    from types import SimpleNamespace
+
+    from editor_gui.plugins.project.operations_service import OperationsService
+    from xknxeditor.download.download import DownloadResult
+    from xknxeditor.proj.core.fdsk import Fdsk
+
+    service, device = loaded
+    node = device.node_id
+    certificate = Fdsk(_SERIAL, bytes(range(16)))
+    service.set_project_password("test")
+    service.add_device_certificate(certificate.label)
+    service.set_secure_commissioning(device, True)
+    service.set_tool_key_loaded(device)
+    service.record_download(node, "full", _SERIAL)
+    before = service.device_keys(device)
+    assert before is not None and before.loaded_tool_key and before.fdsk
+
+    operations: Any = OperationsService.__new__(OperationsService)
+    operations._api = SimpleNamespace(project=service)
+    operations._record_commissioning(
+        node,
+        "unload_all",
+        target=SimpleNamespace(matches=lambda project: True),
+        result=DownloadResult(
+            secured=True, factory_reset=confirmed, reset_unconfirmed=not confirmed
+        ),
+    )
+
+    # Either way everything has to be loaded again.
+    assert set(service.pending_downloads()[node]) == {
+        "individual_address",
+        *_NOT_THE_ADDRESS,
+    }
+    keys = service.device_keys(device)
+    assert keys is not None
+    if confirmed:
+        assert keys.loaded_tool_key is None
+    else:
+        # The device is reached with its Tool Key, or with the FDSK of its certificate, which
+        # the project finds by the serial number.
+        assert keys == before
+
+
 def test_a_changed_ip_secure_password_has_to_be_loaded(
     loaded: tuple[ProjectService, Any],
 ) -> None:

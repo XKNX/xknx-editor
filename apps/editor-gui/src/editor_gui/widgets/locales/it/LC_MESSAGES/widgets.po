@@ -40,6 +40,9 @@ msgstr "Unisci"
 msgid "Keep each target's existing links and only add the copied ones."
 msgstr "Mantiene i collegamenti esistenti di ogni destinazione e aggiunge solo quelli copiati."
 
+msgid "This was copied in another project, or before this project was opened again. Copy it in this project to paste it."
+msgstr "Questo elemento è stato copiato in un altro progetto o prima che questo progetto venisse riaperto. Copiarlo in questo progetto per incollarlo."
+
 msgid "Copy Links"
 msgstr "Copia collegamenti"
 

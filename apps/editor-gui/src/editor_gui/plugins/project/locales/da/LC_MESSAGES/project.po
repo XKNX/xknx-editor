@@ -295,6 +295,18 @@ msgstr "KNX-projekt (*.knxproj *.xknx *.zip)"
 msgid "Compared with {name}:"
 msgstr "Sammenlignet med {name}:"
 
+msgid "Unfiltered"
+msgstr "Ufiltreret"
+
+msgid "Comment formatted differently"
+msgstr "Bemærkning formateret anderledes"
+
+msgid "Security key differs"
+msgstr "Sikkerhedsnøglen afviger"
+
+msgid "Stored settings differ (not shown as a parameter or group object)"
+msgstr "Gemte indstillinger afviger (vises ikke som parameter eller gruppeobjekt)"
+
 msgid "No differences in devices or group addresses."
 msgstr "Ingen forskelle i enheder eller gruppeadresser."
 
@@ -2743,6 +2755,12 @@ msgstr "Angiv en hovedgruppe, f.eks. 1."
 
 msgid "The group has too few free group addresses for the copies."
 msgstr "Gruppen har for få ledige gruppeadresser til kopierne."
+
+msgid "This was copied in another project, or before this project was opened again. Copy it in this project to paste it."
+msgstr "Dette blev kopieret i et andet projekt, eller før dette projekt blev åbnet igen. Kopier det i dette projekt for at sætte det ind."
+
+msgid "The configuration was copied in another project, or before this project was opened again: only its parameters can be pasted."
+msgstr "Konfigurationen blev kopieret i et andet projekt, eller før dette projekt blev åbnet igen: kun dens parametre kan sættes ind."
 
 msgid "The maximum number of group ranges has been reached."
 msgstr "Det maksimale antal gruppeområder er nået."

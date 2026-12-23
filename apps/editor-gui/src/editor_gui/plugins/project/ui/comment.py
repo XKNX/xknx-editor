@@ -65,7 +65,8 @@ class CommentPanel:
         stored: str,
         height: float,
     ) -> None:
-        self._apply(editor.render((*target, field), stored, height, title))
+        key = (*target, field, self._project.download_generation)
+        self._apply(editor.render(key, stored, height, title))
 
     def tick(self) -> None:
         """Every frame: store an edit whose tab was left."""
@@ -76,5 +77,8 @@ class CommentPanel:
         if commit is None:
             return
         key, rtf = commit
-        kind, element_id, field = cast(tuple[str, int, str], key)
+        kind, element_id, field, session = cast(tuple[str, int, str, int], key)
+        if session != self._project.download_generation:
+            # Another project was opened during the edit: the id is another element there.
+            return
         self._project.set_comment(kind, element_id, rtf, field)

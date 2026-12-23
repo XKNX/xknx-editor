@@ -378,6 +378,12 @@ class MenuStrings:
         )
 
     @property
+    def SAVE_AS_OTHER_PROJECT(self) -> str:
+        return _(
+            "Not saved as {path}: the project was closed, or another one was opened meanwhile."
+        )
+
+    @property
     def SAVED_AUTOMATICALLY(self) -> str:
         # Ctrl+S: there is nothing to save by hand.
         return _("The project is saved automatically with every change")
@@ -1023,6 +1029,12 @@ class MenuStrings:
     @property
     def EXPORT_CANCELLED(self) -> str:
         return _("Export cancelled, no file was written")
+
+    @property
+    def EXPORT_OTHER_PROJECT(self) -> str:
+        return _(
+            "Not exported to {path}: the project was closed, or another one was opened meanwhile."
+        )
 
     @property
     def EXPORT_FAILED_TITLE(self) -> str:

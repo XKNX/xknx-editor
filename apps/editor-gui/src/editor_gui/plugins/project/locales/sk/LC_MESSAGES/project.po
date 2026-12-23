@@ -1320,6 +1320,18 @@ msgstr "Okraj hore/vľavo (mm)"
 msgid "No .NET runtime found (install the .NET SDK, or run on Windows with ETS)."
 msgstr "Nenašlo sa prostredie runtime .NET (nainštalujte .NET SDK alebo spustite vo Windows s ETS)."
 
+msgid "Unfiltered"
+msgstr "Nefiltrované"
+
+msgid "Comment formatted differently"
+msgstr "Komentár je inak formátovaný"
+
+msgid "Security key differs"
+msgstr "Bezpečnostný kľúč sa líši"
+
+msgid "Stored settings differ (not shown as a parameter or group object)"
+msgstr "Uložené nastavenia sa líšia (nezobrazujú sa ako parameter ani skupinový objekt)"
+
 msgid "No differences in devices or group addresses."
 msgstr "Žiadne rozdiely v zariadeniach ani skupinových adresách."
 
@@ -2770,6 +2782,12 @@ msgstr "Zadajte hlavnú skupinu, napr. 1."
 
 msgid "The group has too few free group addresses for the copies."
 msgstr "Skupina nemá dosť voľných skupinových adries pre kópie."
+
+msgid "This was copied in another project, or before this project was opened again. Copy it in this project to paste it."
+msgstr "Toto bolo skopírované v inom projekte alebo pred opätovným otvorením tohto projektu. Ak to chcete prilepiť, skopírujte to v tomto projekte."
+
+msgid "The configuration was copied in another project, or before this project was opened again: only its parameters can be pasted."
+msgstr "Konfigurácia bola skopírovaná v inom projekte alebo pred opätovným otvorením tohto projektu: prilepiť možno len jej parametre."
 
 msgid "The maximum number of group ranges has been reached."
 msgstr "Dosiahol sa maximálny počet skupinových rozsahov."

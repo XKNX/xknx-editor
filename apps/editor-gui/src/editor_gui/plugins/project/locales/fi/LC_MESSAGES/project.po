@@ -295,6 +295,18 @@ msgstr "KNX-projekti (*.knxproj *.xknx *.zip)"
 msgid "Compared with {name}:"
 msgstr "Vertailu kohteeseen {name}:"
 
+msgid "Unfiltered"
+msgstr "Suodattamaton"
+
+msgid "Comment formatted differently"
+msgstr "Kommentin muotoilu poikkeaa"
+
+msgid "Security key differs"
+msgstr "Turva-avain poikkeaa"
+
+msgid "Stored settings differ (not shown as a parameter or group object)"
+msgstr "Tallennetut asetukset poikkeavat (ei näytetä parametrina tai ryhmäobjektina)"
+
 msgid "No differences in devices or group addresses."
 msgstr "Laitteissa tai ryhmäosoitteissa ei ole eroja."
 
@@ -2743,6 +2755,12 @@ msgstr "Anna pääryhmä, esim. 1."
 
 msgid "The group has too few free group addresses for the copies."
 msgstr "Ryhmässä on liian vähän vapaita ryhmäosoitteita kopioille."
+
+msgid "This was copied in another project, or before this project was opened again. Copy it in this project to paste it."
+msgstr "Tämä kopioitiin toisessa projektissa tai ennen kuin tämä projekti avattiin uudelleen. Kopioi se tässä projektissa, jos haluat liittää sen."
+
+msgid "The configuration was copied in another project, or before this project was opened again: only its parameters can be pasted."
+msgstr "Konfiguraatio kopioitiin toisessa projektissa tai ennen kuin tämä projekti avattiin uudelleen: vain sen parametrit voidaan liittää."
 
 msgid "The maximum number of group ranges has been reached."
 msgstr "Ryhmäalueiden enimmäismäärä on saavutettu."

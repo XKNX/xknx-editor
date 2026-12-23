@@ -1803,3 +1803,11 @@ msgstr "Il progetto viene salvato automaticamente a ogni modifica"
 
 msgid "The project could not be saved as {path}: {error}. It is still open where it was."
 msgstr "Impossibile salvare il progetto come {path}: {error}. Il progetto è ancora aperto nella posizione precedente."
+
+msgid "Not saved as {path}: the project was closed, or another one was opened meanwhile."
+msgstr "Non salvato come {path}: nel frattempo il progetto è stato chiuso o ne è stato aperto un altro."
+
+
+
+msgid "Not exported to {path}: the project was closed, or another one was opened meanwhile."
+msgstr "Non esportato in {path}: nel frattempo il progetto è stato chiuso o ne è stato aperto un altro."

@@ -18,8 +18,10 @@ from editor_gui.plugins.project.program_queue import (
     QueueItem,
 )
 from editor_gui.plugins.project.strings import S
+from xknxeditor.download.download import DownloadResult
 from xknxeditor.download.errors import MasterResetRefused
 from xknxeditor.download.master_reset import MasterResetResult
+from xknxeditor.download.scope import DownloadScope
 
 _CONFIRMED = MasterResetResult(confirmed=True, process_time=0)
 
@@ -201,6 +203,27 @@ def test_an_unconfirmed_reset_says_so_and_is_recorded_as_such() -> None:
     assert state_text(item) == S.OPERATION_NOT_CONFIRMED
     assert item.message == S.RESET_NOT_CONFIRMED
     assert recorded == [(1, 2, False)]
+
+
+@pytest.mark.parametrize("scope", [DownloadScope.UNLOAD_ALL, DownloadScope.UNLOAD])
+@pytest.mark.parametrize("unconfirmed", [True, False])
+def test_an_unload_by_an_unconfirmed_reset_says_so(
+    scope: DownloadScope, unconfirmed: bool
+) -> None:
+    plugin, _, _ = _plugin()
+    queue = ProgramQueue(
+        is_busy=lambda: False,
+        start=lambda item: _done(DownloadResult(reset_unconfirmed=unconfirmed)),
+        on_finished=plugin.operations._on_operation_finished,
+    )
+    queue.enqueue(QueueItem(1, "1.1.5", "Gateway", scope))
+    (item,) = queue.history
+    assert item.state is OperationState.FINISHED
+    assert (state_text(item), item.message) == (
+        (S.OPERATION_NOT_CONFIRMED, S.RESET_NOT_CONFIRMED)
+        if unconfirmed
+        else (S.OPERATION_FINISHED, None)
+    )
 
 
 def test_operations_wait_behind_the_running_one() -> None:

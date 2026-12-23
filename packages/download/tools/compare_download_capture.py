@@ -132,6 +132,42 @@ class EtsTrace:
 
 
 @dataclass(frozen=True)
+class GroupObjectData:
+    """What a project sets for one group object."""
+
+    ref_id: str
+    instance_ref_id: str = ""
+    # Communication, read, write, transmit, update, read on init; None as in the product.
+    flags: tuple[bool | None, ...] = (None,) * 6
+    priority: str | None = None
+    # Raw group addresses, each with whether the object sends to it.
+    links: tuple[tuple[int, bool], ...] = ()
+
+
+@dataclass(frozen=True)
+class DeviceData:
+    """What a download needs from the project, besides the product data."""
+
+    address: str
+    hardware2program_ref_id: str | None = None
+    application_program_ref_id: str | None = None
+    code_page: str | None = None
+    # The device has data of a manufacturer's plug-in.
+    plugin_data: bool = False
+    # Reference and value.
+    parameters: tuple[tuple[str, str], ...] = ()
+    # Instance and module.
+    modules: tuple[tuple[str, str], ...] = ()
+    group_objects: tuple[GroupObjectData, ...] = ()
+    # The project's key for devices with access protection.
+    access_key: int = FREE_ACCESS_KEY
+
+
+class MissingProductData(ValueError):
+    """The catalog does not have the device's application program."""
+
+
+@dataclass(frozen=True)
 class EditorDownload:
     """What the editor downloads into a device."""
 
@@ -154,6 +190,8 @@ class Frame:
     target: object
     payload: APCI | None
     tpci: TPCI
+    # The cEMI frame as recorded, in hex.
+    raw: str = ""
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -170,7 +208,7 @@ def main(argv: list[str] | None = None) -> int:
     try:
         editor = editor_download(
             Path(args.project),
-            Path(args.catalog) if args.catalog else _default_catalog(),
+            Path(args.catalog) if args.catalog else default_catalog(),
             trace.device,
             args.password,
         )
@@ -178,14 +216,27 @@ def main(argv: list[str] | None = None) -> int:
         _print_trace(trace)
         print(f"\nCould not build the editor's download: {exc}", file=sys.stderr)
         return 2
+    return report(trace, editor, asyncio.run(compare_download(trace, editor)))
+
+
+def report(trace: EtsTrace, editor: EditorDownload, result: Comparison) -> int:
+    """Print both downloads and how they differ; 0 when they match."""
     # The mask tells where its load control is; without one it is a guess.
     address = load_control(device_mask_version(editor.application)).address
     trace.control_address = address
     trace.controls = _control_records(trace.ops, address)
     _print_trace(trace)
     _print_editor(editor)
-    result = asyncio.run(compare_download(trace, editor))
     return _print_compare(trace, result)
+
+
+def verdict(trace: EtsTrace, result: Comparison) -> str:
+    """``match``, ``diffs``, or ``incomplete`` when the dump does not tell."""
+    if trace.unpaired:
+        return "incomplete"
+    if not result.matches:
+        return "diffs"
+    return "incomplete" if trace.missing or trace.gaps else "match"
 
 
 async def compare_download(
@@ -219,7 +270,7 @@ def _parser() -> argparse.ArgumentParser:
     return parser
 
 
-def _default_catalog() -> Path:
+def default_catalog() -> Path:
     import platformdirs
 
     return Path(platformdirs.user_data_dir("xknx-editor")) / "catalog.xknxcatalog"
@@ -227,7 +278,7 @@ def _default_catalog() -> Path:
 
 def decode_ets(path: Path, device: str | None) -> EtsTrace:
     """The management telegrams ETS exchanged with one device."""
-    frames, undecoded = _frames(path)
+    frames, undecoded = read_frames(path)
     chosen, tool = _choose_device(frames, device)
     trace = EtsTrace(
         device=chosen,
@@ -247,7 +298,7 @@ def decode_ets(path: Path, device: str | None) -> EtsTrace:
             frame.payload, IndividualAddressWrite | IndividualAddressSerialWrite
         ):
             address_written |= str(frame.payload.address) == chosen
-        if not _between_devices(frame) or chosen not in (
+        if not between_devices(frame) or chosen not in (
             str(frame.source),
             str(frame.target),
         ):
@@ -303,7 +354,7 @@ def _may_concern(raw: str, device: str) -> bool:
     return IndividualAddress(device).to_knx() in ends
 
 
-def _frames(path: Path) -> tuple[list[Frame], list[str]]:
+def read_frames(path: Path) -> tuple[list[Frame], list[str]]:
     """The telegrams of the dump, and those that could not be decoded."""
     frames: list[Frame] = []
     undecoded: list[str] = []
@@ -320,13 +371,15 @@ def _frames(path: Path) -> tuple[list[Frame], list[str]]:
             undecoded.append(raw)
             continue
         if isinstance(data, CEMILData):
-            frames.append(Frame(data.src_addr, data.dst_addr, data.payload, data.tpci))
+            frames.append(
+                Frame(data.src_addr, data.dst_addr, data.payload, data.tpci, raw)
+            )
     if not frames:
         raise ValueError(f"{path} has no Telegram RawData elements")
     return frames, undecoded
 
 
-def _between_devices(frame: Frame) -> bool:
+def between_devices(frame: Frame) -> bool:
     return isinstance(frame.target, IndividualAddress)
 
 
@@ -428,7 +481,7 @@ def _choose_device(frames: list[Frame], requested: str | None) -> tuple[str, str
     secured: Counter[str] = Counter()
     tools: dict[str, Counter[str]] = {}
     for frame in frames:
-        if not _between_devices(frame):
+        if not between_devices(frame):
             continue
         address = str(frame.target)
         if isinstance(frame.payload, SecureAPDU):
@@ -559,8 +612,64 @@ def editor_download(
     device_address: str,
     password: str | None,
 ) -> EditorDownload:
-    """What the editor downloads into the saved device: the image the GUI builds, the
-    product's second application program and the mask's master data."""
+    """What the editor downloads into the saved device (see :func:`device_download`)."""
+    if not catalog_path.is_file():
+        raise ValueError(f"catalog not found: {catalog_path}")
+    return device_download(
+        project_device(project_path, device_address, password), catalog_path
+    )
+
+
+def project_device(
+    project_path: Path, device_address: str, password: str | None
+) -> DeviceData:
+    """What the saved project tells of a device for its download."""
+    from xknxeditor.proj.core.service import ProjectService
+
+    projects = ProjectService()
+    project_id = projects.open(project_path, password)
+    try:
+        device = _project_device(projects, project_id, device_address)
+        return DeviceData(
+            address=device_address,
+            hardware2program_ref_id=device.hardware2program_ref_id,
+            application_program_ref_id=device.application_program_ref_id,
+            code_page=projects.project_code_page(project_id),
+            plugin_data=bool(device.binary_data),
+            parameters=tuple((row.ref_id, row.value) for row in device.parameters),
+            modules=tuple(
+                (row.instance_id, row.ref_id) for row in device.module_instances
+            ),
+            group_objects=tuple(
+                GroupObjectData(
+                    row.ref_id,
+                    row.instance_ref_id or "",
+                    (
+                        row.communication_flag,
+                        row.read_flag,
+                        row.write_flag,
+                        row.transmit_flag,
+                        row.update_flag,
+                        row.read_on_init_flag,
+                    ),
+                    row.priority,
+                    tuple(
+                        (link.group_address.address, link.is_sending)
+                        for link in row.links
+                    ),
+                )
+                for row in device.com_objects
+            ),
+            access_key=projects.bcu_key(project_id),
+        )
+    finally:
+        projects.close(project_id)
+
+
+def device_download(device: DeviceData, catalog_path: Path) -> EditorDownload:
+    """What the editor downloads into the device: the image the GUI builds, the product's
+    second application program and the mask's master data. Raises
+    :class:`MissingProductData` when the catalog lacks the application."""
     from xknxeditor.catalog.core.service import CatalogService
     from xknxeditor.download.factory_image import (
         parse_factory_image,
@@ -581,129 +690,103 @@ def editor_download(
     )
     from xknxeditor.prod.parser_v2.dynamic import DynamicUI
     from xknxeditor.proj.core.identity import qualified_com_object_ref
-    from xknxeditor.proj.core.service import ProjectService
 
-    if not catalog_path.is_file():
-        raise ValueError(f"catalog not found: {catalog_path}")
     catalog = CatalogService(catalog_path)
-    projects = ProjectService()
-    project_id = projects.open(project_path, password)
-    try:
-        device = _project_device(projects, project_id, device_address)
-        application_id = device.application_program_ref_id
-        if device.hardware2program_ref_id:
-            application_id = (
-                catalog.get_program_application_id(device.hardware2program_ref_id)
-                or application_id
-            )
-        if not application_id:
-            raise ValueError(f"{device_address} has no application program")
-        application = catalog.get_application(application_id)
-        if application is None:
-            raise ValueError(f"application {application_id} is not in the catalog")
-        factory = application2 = None
-        if device.hardware2program_ref_id:
-            application2 = catalog.get_second_application(
-                device.hardware2program_ref_id
-            )
-            loaded = catalog.get_factory_image(device.hardware2program_ref_id)
-            factory = parse_factory_image(loaded.image if loaded else None)
-            if factory is not None and loaded is not None:
-                factory = replace(factory, stamp=parse_factory_stamp(loaded.stamp))
-        program, tree, program_pin = application.resolved(pin=True)
-
-        def enable(value: bool | None) -> Enable | None:
-            if value is None:
-                return None
-            return Enable.ENABLED if value else Enable.DISABLED
-
-        parameters = [
-            ParameterInstanceRef(ref_id=row.ref_id, value=row.value)
-            for row in device.parameters
-        ]
-        modules = [
-            ModuleInstance(id=row.instance_id, ref_id=row.ref_id)
-            for row in device.module_instances
-        ]
-        com_objects: list[ComObjectInstanceRef] = []
-        links: list[GroupObjectLink] = []
-        refs: list[str] = []
-        for row in device.com_objects:
-            ref_id = qualified_com_object_ref(
-                row.ref_id, row.instance_ref_id or "", application.id
-            )
-            refs.append(ref_id)
-            flags = (
-                row.communication_flag,
-                row.read_flag,
-                row.write_flag,
-                row.transmit_flag,
-                row.update_flag,
-                row.read_on_init_flag,
-            )
-            if row.priority is None and all(flag is None for flag in flags):
-                com_objects.append(ComObjectInstanceRef(ref_id=ref_id))
-            else:
-                com_objects.append(
-                    ComObjectInstanceRef(
-                        ref_id=ref_id,
-                        priority=ComObjectPriority(row.priority)
-                        if row.priority is not None
-                        else None,
-                        communication_flag=enable(row.communication_flag),
-                        read_flag=enable(row.read_flag),
-                        write_flag=enable(row.write_flag),
-                        transmit_flag=enable(row.transmit_flag),
-                        update_flag=enable(row.update_flag),
-                        read_on_init_flag=enable(row.read_on_init_flag),
-                    )
-                )
-        ui = DynamicUI(
-            program,
-            parameter_instance_refs=parameters,
-            module_instances=modules,
-            com_object_instance_refs=com_objects,
-            tree_builder=tree,
-            program_pin=program_pin,
-            keep_assigned=True,
+    application_id = device.application_program_ref_id
+    if device.hardware2program_ref_id:
+        application_id = (
+            catalog.get_program_application_id(device.hardware2program_ref_id)
+            or application_id
         )
-        ui.project_code_page = projects.project_code_page(project_id)
-        # The values may be from before the product's own calculations, as in an import.
-        ui.calculate_anew()
-        plugin = _has_plugin(application, device)
-        # An object the parameters hide keeps its links in the project, not in the device.
-        shown = set(refs) if plugin else _shown_com_objects(ui)
-        for ref_id, row in zip(refs, device.com_objects, strict=True):
-            if ref_id not in shown:
-                continue
-            for link in row.links:
-                links.append(
-                    GroupObjectLink(
-                        com_object_ref_id=ref_id,
-                        group_address=link.group_address.address,
-                        sending=link.is_sending,
-                    )
-                )
-        area, line, octet = (int(part) for part in device_address.split("."))
-        image = build_image(
-            application,
-            ui=ui,
-            group_communication=GroupCommunication(
-                device_address=(area << 12) | (line << 8) | octet,
-                links=with_sending_links(links),
-            ),
-            factory_image=factory,
-        )
-        access_key = projects.bcu_key(project_id)
-    finally:
-        projects.close(project_id)
+    if not application_id:
+        raise ValueError(f"{device.address} has no application program")
+    application = catalog.get_application(application_id)
+    if application is None:
+        raise MissingProductData(f"application {application_id} is not in the catalog")
+    factory = application2 = None
+    if device.hardware2program_ref_id:
+        application2 = catalog.get_second_application(device.hardware2program_ref_id)
+        loaded = catalog.get_factory_image(device.hardware2program_ref_id)
+        factory = parse_factory_image(loaded.image if loaded else None)
+        if factory is not None and loaded is not None:
+            factory = replace(factory, stamp=parse_factory_stamp(loaded.stamp))
+    program, tree, program_pin = application.resolved(pin=True)
 
+    def enable(value: bool | None) -> Enable | None:
+        if value is None:
+            return None
+        return Enable.ENABLED if value else Enable.DISABLED
+
+    com_objects: list[ComObjectInstanceRef] = []
+    refs: list[str] = []
+    for row in device.group_objects:
+        ref_id = qualified_com_object_ref(
+            row.ref_id, row.instance_ref_id, application.id
+        )
+        refs.append(ref_id)
+        if row.priority is None and all(flag is None for flag in row.flags):
+            com_objects.append(ComObjectInstanceRef(ref_id=ref_id))
+            continue
+        communication, read, write, transmit, update, read_on_init = row.flags
+        com_objects.append(
+            ComObjectInstanceRef(
+                ref_id=ref_id,
+                priority=ComObjectPriority(row.priority)
+                if row.priority is not None
+                else None,
+                communication_flag=enable(communication),
+                read_flag=enable(read),
+                write_flag=enable(write),
+                transmit_flag=enable(transmit),
+                update_flag=enable(update),
+                read_on_init_flag=enable(read_on_init),
+            )
+        )
+    ui = DynamicUI(
+        program,
+        parameter_instance_refs=[
+            ParameterInstanceRef(ref_id=ref_id, value=value)
+            for ref_id, value in device.parameters
+        ],
+        module_instances=[
+            ModuleInstance(id=instance_id, ref_id=ref_id)
+            for instance_id, ref_id in device.modules
+        ],
+        com_object_instance_refs=com_objects,
+        tree_builder=tree,
+        program_pin=program_pin,
+        keep_assigned=True,
+    )
+    ui.project_code_page = device.code_page
+    # The values may be from before the product's own calculations, as in an import.
+    ui.calculate_anew()
+    plugin = device.plugin_data or _has_plugin(application)
+    # An object the parameters hide keeps its links in the project, not in the device.
+    shown = set(refs) if plugin else _shown_com_objects(ui)
+    links = [
+        GroupObjectLink(
+            com_object_ref_id=ref_id, group_address=group_address, sending=sending
+        )
+        for ref_id, row in zip(refs, device.group_objects, strict=True)
+        if ref_id in shown
+        for group_address, sending in row.links
+    ]
+    area, line, octet = (int(part) for part in device.address.split("."))
+    image = build_image(
+        application,
+        ui=ui,
+        group_communication=GroupCommunication(
+            device_address=(area << 12) | (line << 8) | octet,
+            links=with_sending_links(links),
+        ),
+        factory_image=factory,
+    )
     return EditorDownload(
         application,
         image,
         application2,
         _master_data(catalog_path),
-        access_key,
+        device.access_key,
         plugin,
     )
 
@@ -728,7 +811,7 @@ def _master_data(catalog_path: Path) -> MasterData | None:
     masks, which an application may leave to them."""
     from xknxeditor.prod import parse_master_xml
 
-    for folder in (catalog_path.parent, _default_catalog().parent):
+    for folder in (catalog_path.parent, default_catalog().parent):
         path = folder / "knx_master.xml"
         if path.is_file():
             return parse_master_xml(path.read_bytes())
@@ -755,9 +838,9 @@ def _project_device(
     )
 
 
-def _has_plugin(application: Application, device: Device) -> bool:
+def _has_plugin(application: Application) -> bool:
     extension = application.program.static.extension
-    return bool(device.binary_data) or any(
+    return any(
         getattr(extension, name, None)
         for name in ("ets_download_plugin", "ets_ui_plugin", "ets_data_handler")
     )
@@ -927,17 +1010,9 @@ def _print_compare(trace: EtsTrace, result: Comparison) -> int:
         if len(result.sequence) > _MAX_LINES:
             print(f"  … {len(result.sequence) - _MAX_LINES} more lines")
     _print_hints(diffs, result)
-    if trace.unpaired:
-        print("RESULT incomplete")
-        return 1
-    if not result.matches:
-        print("RESULT diffs")
-        return 1
-    if trace.missing or trace.gaps:
-        print("RESULT incomplete")
-        return 1
-    print("RESULT match")
-    return 0
+    outcome = verdict(trace, result)
+    print(f"RESULT {outcome}")
+    return 0 if outcome == "match" else 1
 
 
 def _short(line: str) -> str:

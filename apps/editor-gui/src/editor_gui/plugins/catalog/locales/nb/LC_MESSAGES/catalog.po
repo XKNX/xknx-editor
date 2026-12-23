@@ -103,6 +103,9 @@ msgstr "(uten rom)"
 msgid "Open or create a project first to add a device."
 msgstr "Åpne eller opprett et prosjekt først for å legge til en enhet."
 
+msgid "The device was not added: its project was closed, or another one was opened meanwhile."
+msgstr "Enheten ble ikke lagt til: Prosjektet ble lukket, eller et annet ble åpnet i mellomtiden."
+
 msgid "This product has no usable application program."
 msgstr "Dette produktet har ikke noe brukbart applikasjonsprogram."
 

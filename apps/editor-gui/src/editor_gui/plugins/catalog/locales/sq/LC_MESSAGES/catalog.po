@@ -103,6 +103,9 @@ msgstr "(pa dhomë)"
 msgid "Open or create a project first to add a device."
 msgstr "Për të shtuar një pajisje, fillimisht hapni ose krijoni një projekt."
 
+msgid "The device was not added: its project was closed, or another one was opened meanwhile."
+msgstr "Pajisja nuk u shtua: ndërkohë projekti i saj u mbyll ose u hap një tjetër."
+
 msgid "This product has no usable application program."
 msgstr "Ky produkt nuk ka program aplikativ të përdorshëm."
 

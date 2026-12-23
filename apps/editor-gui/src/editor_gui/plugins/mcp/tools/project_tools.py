@@ -1085,12 +1085,24 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         Devices are matched as the same device, not only by address: by the id of the project
         file they were imported from, then (two files of the same project) by their id, then by
-        individual address; so a device with another address is one changed device ("address
-        '1.1.5' -> '1.1.7'" in its detail). The detail of a changed device names its differing
-        address, name, product, order number, application and location (building > ... > room).
+        individual address (those without one by name, product, application and location); so a
+        device with another address is one changed device ("address '1.1.5' -> '1.1.7'" in its
+        detail). The detail of a changed device names its differing address, name, product, order
+        number, application and location (building > ... > room). "stored settings differ" means
+        a setting no parameter or group object shows. What follows from the application (group
+        object channels, default flags, module arguments) is no difference where only one project
+        has it stored, so a project equals its own export.
         A changed device also has ``parameters`` and ``group_objects``: the differing ones as
         {label, kind, current, other} (their values in the open and in the other project, "" where
         absent; a group object's value sums up DPT, flags, priority and linked group addresses).
+
+        Group addresses are matched by address. The detail of a changed one names its differing
+        name, DPT, description, comment ("formatting of the comment differs" for the same text),
+        security (Auto, On or Off, as a main or middle group may force it), central and
+        unfiltered (yes or no), each with the value in the open and in the other project. Of a
+        security key it only says "security key differs", never the key, and only where both
+        projects have one. Not compared: main and
+        middle groups themselves and "Written by Another Program", which is not exported.
 
         It runs in the background like in the Tools window; ``timeout`` in seconds, after which
         it is stopped."""

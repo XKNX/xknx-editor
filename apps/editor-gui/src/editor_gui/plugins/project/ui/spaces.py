@@ -45,16 +45,21 @@ from editor_gui.plugins.project.ui.paste_special import (
     no_paste,
     render_copy_device_address_item,
     render_copy_group_address_item,
-    render_copy_item,
     render_copy_name_path_items,
     render_delete_item,
 )
 from editor_gui.plugins.project.ui.topology import render_read_device_item
 from editor_gui.plugins.project.ui.tree_drag import Dragged, drag_source, drop_target
 from editor_gui.widgets.description import render_description, render_device_marks
-from editor_gui.widgets.dialog import begin_dialog, dialog_buttons, end_dialog
+from editor_gui.widgets.dialog import (
+    begin_dialog,
+    close_dialogs_here,
+    dialog_buttons,
+    end_dialog,
+)
 from editor_gui.widgets.dpi import px_vec2
 from editor_gui.widgets.filter_box import filter_box
+from editor_gui.widgets.project_session import GetSession, SessionWatch, one_session
 from editor_gui.widgets.tree import (
     begin_tree_area,
     context_menu,
@@ -196,6 +201,8 @@ class SpacesPanel:
         on_create_ga_in: Callable[[int, int, str], int | None] | None = None,
         get_selected_element: Callable[[], tuple[str, int] | None] = lambda: None,
         on_add_devices: Callable[[int], None] | None = None,
+        why_no_pasted_links: Callable[[], str] = lambda: "",
+        get_session: GetSession = one_session,
     ) -> None:
         """``on_add_devices`` opens the catalog to add new devices into a space (by id);
         ``notify`` shows the reason an edit was refused; ``one_undo_step`` makes the edits of
@@ -205,7 +212,10 @@ class SpacesPanel:
         on a line without a device number. ``on_create_ga_in`` creates a group address (group
         id, address, name) for a function's "Add Group Addresses…", giving its id and raising
         ``ValueError`` when it does not fit there; ``get_selected_element`` is the element
-        selected in any tree (kind, id)."""
+        selected in any tree (kind, id). ``why_no_pasted_links`` tells why a configuration is
+        pasted without its links ("": with them). In another ``get_session`` nothing of the
+        project before stays selected."""
+        self._session = SessionWatch(get_session)
         self._get_parked_address = get_parked_address
         self._group_style = group_style
         self._on_create_ga_in = on_create_ga_in
@@ -268,6 +278,7 @@ class SpacesPanel:
             on_paste_config or (lambda _n, _p, _l: None),
             on_duplicate_config or (lambda _n, _p, _l: None),
             count_paste_targets or (lambda _n: 1),
+            why_no_pasted_links,
         )
         self._filter_text: str = ""
         # "Link with Group Address" dialog state.
@@ -286,7 +297,23 @@ class SpacesPanel:
         # Actions invoked outside render need the current project.
         return self._frame if self._frame is not None else self._get_buildings_view()
 
+    def _forget_project(self) -> None:
+        """Another project is open: nothing is selected and no dialog asks about an element of
+        the one before."""
+        close_dialogs_here()
+        self._adder.cancel()
+        self._config_dialog.cancel()
+        if self._paste_dialog is not None:
+            self._paste_dialog.cancel()
+        self._pending_popup_id = None
+        self._delete_device = None
+        self._open_delete_device = False
+        self._shortcut_row = None
+        self._clear_selection()
+
     def render(self) -> None:
+        if self._session.switched():
+            self._forget_project()
         self._frame = self._get_buildings_view()
         try:
             self._render_frame()
@@ -682,7 +709,7 @@ class SpacesPanel:
                 self._report(self._on_move_space(space.id, chosen[0]))
         if self._paste_dialog is not None:
             imgui.separator()
-            render_copy_item(Dragged("space", (space.id,)))
+            self._paste_dialog.render_copy_item(Dragged("space", (space.id,)))
             self._paste_dialog.render_paste_items(
                 lambda c: self._space_copy_target(space, c)
             )
@@ -1042,7 +1069,7 @@ class SpacesPanel:
                 self._report(self._on_set_device_space(device.id, None))
             groups.next()
             if self._paste_dialog is not None and groups.show():
-                render_copy_item(Dragged("device", (device.id,)))
+                self._paste_dialog.render_copy_item(Dragged("device", (device.id,)))
                 # What is pasted on a device goes where the device is.
                 self._paste_dialog.render_paste_items(
                     lambda c: self._beside_device_target(space_id, trade_id, c)
@@ -1169,7 +1196,7 @@ class SpacesPanel:
                 self._on_move_trade(trade.id, chosen[0])
         if self._paste_dialog is not None:
             imgui.separator()
-            render_copy_item(Dragged("trade", (trade.id,)))
+            self._paste_dialog.render_copy_item(Dragged("trade", (trade.id,)))
             self._paste_dialog.render_paste_items(
                 lambda c: self._trade_copy_target(trade, c)
             )
@@ -1394,7 +1421,7 @@ class SpacesPanel:
                 self._on_move_function(function.id, chosen[0])
         if self._paste_dialog is not None:
             imgui.separator()
-            render_copy_item(Dragged("function", (function.id,)))
+            self._paste_dialog.render_copy_item(Dragged("function", (function.id,)))
             # What is pasted on a function goes into its building part.
             self._paste_dialog.render_paste_items(
                 lambda c: self._beside_device_target(space_id, None, c)

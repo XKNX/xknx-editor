@@ -24,6 +24,11 @@ if TYPE_CHECKING:
     from xknxeditor.prod import Application
 
 
+def _still_there(chosen: int | None, choices: list[tuple[int, str]]) -> int | None:
+    """``chosen``, or None when it is not one of the ``choices`` (id, text) any more."""
+    return chosen if any(chosen == one for one, _text in choices) else None
+
+
 class CatalogPlugin:
     name = "catalog"
 
@@ -32,7 +37,7 @@ class CatalogPlugin:
         self._log = Logger(api.log, "catalog")
         self._panel = CatalogPanel(
             get_products=api.catalog.get_products,
-            on_select=self._on_select,
+            on_select=self._add_to_chosen_line,
             get_spaces=self._space_options,
             get_online_manufacturers=api.catalog.online_manufacturers,
             on_online_refresh=self._refresh_online,
@@ -46,20 +51,25 @@ class CatalogPlugin:
             online_filters=api.catalog.online_filters,
             find_local_product=self._local_product_of,
             can_add_to_project=lambda: api.project.is_open,
+            can_add_now=lambda: (
+                api.can_run_background is None or api.can_run_background()
+            ),
+            catalog_lock=api.catalog.io_lock,
             plan_delete_product=self._plan_delete_product,
             delete_product=self._delete_product,
             export_product=self._export_product,
             get_lines=lambda: (
                 api.project.segment_choices() if api.project.is_open else []
             ),
-            get_line=lambda: api.project.device_target_segment,
+            get_line=lambda: api.project.device_target[0],
             set_line=self._set_line,
             on_add_to_line=lambda product, segment, space: self._on_select(
                 product, space, segment
             ),
             tell_refused=api.tell_refused,
-            get_space=lambda: api.project.device_target_space,
+            get_space=lambda: api.project.device_target[1],
             set_space=self._set_space,
+            get_session=lambda: api.project.download_generation,
         )
         self._alternative = AlternativeCatalogPanel(
             api.catalog.alternative,
@@ -88,6 +98,11 @@ class CatalogPlugin:
         self._alternative.poll()
         self._panel.render()
 
+    def poll(self) -> None:
+        """Add what was downloaded for the project, every frame: also while the catalog is behind
+        another tab, where it is not drawn."""
+        self._panel.add_downloaded()
+
     def stop_alternative(self) -> None:
         self._alternative.stop()
 
@@ -98,6 +113,13 @@ class CatalogPlugin:
         if self._api.notify is not None:
             self._api.notify(text)
 
+    def _add_to_chosen_line(
+        self, product: ProductSummary, space_id: int | None = None
+    ) -> None:
+        """Add ``product`` on the line chosen in the catalog now: another one can be chosen before
+        the device is added."""
+        self._on_select(product, space_id, self._api.project.device_target[0])
+
     def _on_select(
         self,
         product: ProductSummary,
@@ -105,7 +127,7 @@ class CatalogPlugin:
         segment_id: int | None = None,
     ) -> None:
         """Add ``product`` to the project (in the space ``space_id``), on the line (segment)
-        ``segment_id``, else on the one chosen in the catalog."""
+        ``segment_id``, else ("Automatic") on the space's Current Line or the first TP line."""
         # "Add device" needs a project to add into; without one add_device is a silent no-op, so give
         # explicit feedback instead of the button appearing to do nothing.
         if not self._api.project.is_open:
@@ -116,7 +138,10 @@ class CatalogPlugin:
             return
         # Loading a large application program and building the device take seconds: behind the
         # progress dialog, not in the user interface's frames.
-        self._in_background(lambda: self._load_and_add(product, space_id, segment_id))
+        session = self._api.project.download_generation
+        self._in_background(
+            lambda: self._load_and_add(product, space_id, segment_id, session)
+        )
 
     def _in_background(self, work: Callable[[], None]) -> None:
         """Run ``work`` behind the progress dialog, or directly without one."""
@@ -133,15 +158,33 @@ class CatalogPlugin:
             fn()
 
     def _load_and_add(
-        self, product: ProductSummary, space_id: int | None, segment_id: int | None
+        self,
+        product: ProductSummary,
+        space_id: int | None,
+        segment_id: int | None,
+        session: int,
     ) -> None:
-        """Load the application program of ``product`` and add the device (see _on_select)."""
+        """Load the application program of ``product`` and add the device (see _on_select) to
+        the project of ``session``, not to one opened meanwhile."""
+
+        def add(app: Application | None, secure: bool | None = None) -> None:
+            # The lock keeps the project open while the device is added.
+            with self._api.catalog.io_lock:
+                if self._is_open(session):
+                    self._add(
+                        product, app, space_id, segment_id, secure_commissioning=secure
+                    )
+
         if product.application_id is None:
             # A product without an application program (e.g. a power supply) is a device with a
             # name and an address only.
-            self._add(product, None, space_id, segment_id)
+            add(None)
             return
         app = self._api.catalog.get_application(product.application_id)
+        if app is None:
+            # Also None while another thread holds the catalog: asked again once it is free.
+            with self._api.catalog.io_lock:
+                app = self._api.catalog.get_application(product.application_id)
         if app is None:
             self._log.warning(
                 "application not found", application_id=product.application_id
@@ -157,31 +200,26 @@ class CatalogPlugin:
             and request is not None
             and self._api.project.project_password is None
         ):
-            self._on_main(
-                lambda: request(
-                    S.CATALOG_ADD_SECURE_PASSWORD,
-                    lambda: self._in_background(
-                        lambda: self._add(
-                            product,
-                            app,
-                            space_id,
-                            segment_id,
-                            secure_commissioning=True,
-                        )
-                    ),
-                    lambda: self._in_background(
-                        lambda: self._add(
-                            product,
-                            app,
-                            space_id,
-                            segment_id,
-                            secure_commissioning=False,
-                        )
-                    ),
-                )
-            )
+
+            def ask() -> None:
+                if self._is_open(session):
+                    request(
+                        S.CATALOG_ADD_SECURE_PASSWORD,
+                        lambda: self._in_background(lambda: add(app, True)),
+                        lambda: self._in_background(lambda: add(app, False)),
+                    )
+
+            self._on_main(ask)
             return
-        self._add(product, app, space_id, segment_id)
+        add(app)
+
+    def _is_open(self, session: int) -> bool:
+        """Whether the project a device is added to is still open. Tells the user if not."""
+        if self._api.project.download_generation == session:
+            return True
+        self._log.warning("device not added: another project is open", shown=True)
+        self._api.tell_refused(S.CATALOG_ADD_OTHER_PROJECT)
+        return False
 
     def _add(
         self,
@@ -193,10 +231,11 @@ class CatalogPlugin:
         secure_commissioning: bool | None = None,
     ) -> None:
         # A new device has no name of its own; it shows its product's name until renamed. It
-        # goes on the line given ("Add to"), else the one chosen in the catalog, else (added to a
-        # space) on the space's Current Line; its hardware must support the line's medium.
-        if segment_id is None:
-            segment_id = self._api.project.device_target_segment
+        # goes on the line given, else (added to a space) on the space's Current Line; its hardware
+        # must support the line's medium. A line or a space that is gone since it was chosen is
+        # none, as in the pickers.
+        segment_id = _still_there(segment_id, self._api.project.segment_choices())
+        space_id = _still_there(space_id, self._space_options())
         # The product's name in the product language, where its file has it.
         product_name = self._api.catalog.product_name(product)
         try:
@@ -222,7 +261,14 @@ class CatalogPlugin:
         if device_id:
             ask = self._api.ask_device_certificate
             if ask is not None and self._api.project.secure_commissioning_of(device_id):
-                self._on_main(lambda: ask(device_id))
+                session = self._api.project.download_generation
+
+                def ask_certificate() -> None:
+                    # The id is another device in another project.
+                    if self._api.project.download_generation == session:
+                        ask(device_id)
+
+                self._on_main(ask_certificate)
             label = product_name or (app.name if app is not None else "")
             self._log.info("device added", name=label, id=device_id)
             self._notify(S.CATALOG_ADD_OK.format(name=label))

@@ -1,5 +1,7 @@
-"""Project operations shared by the Mass Linker and its MCP entry point."""
+"""Linking group objects: the order of an object's links, and the operations shared by the Mass
+Linker and its MCP entry point."""
 
+from collections.abc import Iterable
 from typing import TYPE_CHECKING
 
 from xknxeditor.proj import GroupAddressInUseError
@@ -7,6 +9,13 @@ from xknxeditor.proj import GroupAddressInUseError
 if TYPE_CHECKING:
     from editor_gui.device import ComObject
     from editor_gui.plugins.project.service import ProjectService
+
+
+def sending_first(links: Iterable[tuple[int, bool]]) -> list[tuple[int, bool]]:
+    """The links ``(group address id, sending)`` of a group object in the order to make them:
+    its first link always sends, so another one before the sending one would take a place in the
+    security tables of the devices on its group address until the sending one is made."""
+    return sorted(links, key=lambda link: not link[1])
 
 
 class _PairRejected(Exception):
