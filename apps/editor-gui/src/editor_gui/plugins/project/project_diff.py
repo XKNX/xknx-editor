@@ -71,7 +71,7 @@ class GaSnap:
 
     ``security`` is the mode that counts ("Auto", "On" or "Off"), ``own_security`` its own one,
     which a main or middle group can override. ``key_digest`` tells keys apart without holding
-    one; "" without a key in use. ``comment`` is stored with its formatting."""
+    one; "" without a stored key. ``comment`` is stored with its formatting."""
 
     address: str
     name: str
@@ -416,14 +416,16 @@ def _field_changes(
 
 
 def _device_changes(b: DeviceSnap, o: DeviceSnap) -> tuple[FieldChange, ...]:
-    # The same catalog product read in another language is no difference.
+    # The same catalog product read in another language is no difference, nor is an application
+    # a project of an early version does not name.
     same_product = bool(b.product_ref) and b.product_ref == o.product_ref
+    unnamed = same_product and not (b.application and o.application)
     return _field_changes(
         ("address", b.ia, o.ia),
         ("name", b.name, o.name),
         ("product", b.product, b.product if same_product else o.product),
         ("order", b.order, b.order if same_product else o.order),
-        ("application", b.application, o.application),
+        ("application", b.application, b.application if unnamed else o.application),
         ("location", b.location, o.location),
     )
 
@@ -438,14 +440,12 @@ def _ga_changes(b: GaSnap, o: GaSnap) -> tuple[FieldChange, ...]:
     )
     changes += _comment_changes(b.comment, o.comment)
     # Its own mode is only named where the one that counts is the same.
-    security = _field_changes(("security", b.security, o.security)) or _field_changes(
+    changes += _field_changes(("security", b.security, o.security)) or _field_changes(
         ("security", b.own_security, o.own_security)
     )
-    changes += security
-    # That only one has a key in use follows from another mode.
-    if b.key_digest != o.key_digest and (
-        not security or (b.key_digest and o.key_digest)
-    ):
+    # A project file has a key only while it is in use, the editor keeps it: that only one
+    # project has one is no difference.
+    if b.key_digest and o.key_digest and b.key_digest != o.key_digest:
         changes.append(FieldChange("key"))
     changes += _field_changes(
         ("central", b.central, o.central), ("unfiltered", b.unfiltered, o.unfiltered)

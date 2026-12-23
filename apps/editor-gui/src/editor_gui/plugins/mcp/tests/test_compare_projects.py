@@ -345,3 +345,55 @@ async def test_a_differing_key_is_reported_but_never_shown(
     captured = capfd.readouterr()
     shown = json.dumps(result) + captured.out + captured.err
     assert not any(key in shown for key in keys)
+
+
+async def test_what_older_projects_store_is_no_difference_to_their_export(
+    tmp_path: Path,
+) -> None:
+    """Early versions kept no application id and stored datapoint types as they were typed."""
+    editor = _Editor(tmp_path)
+    async with editor.client:
+        await editor.new()
+        node_id = await editor.device("1.1.40")
+        await editor("project_create_group_address", address="1/1/1", name="Light")
+        core, pid = editor.core
+        (ga,) = core.group_addresses(pid)
+        (row,) = core.devices(pid)
+        assert row.id == node_id and row.application_program_ref_id
+        exported = editor.export()
+        core.set_fields(
+            pid,
+            [
+                ["group_address", ga.id, {"datapoint_type": "1.001"}],
+                ["device", node_id, {"application_program_ref_id": None}],
+            ],
+        )
+        changed = await editor.compare(exported)
+        assert changed["devices"] == []
+        assert [e["detail"] for e in changed["group_addresses"]] == [
+            "DPT 'DPST-1-1' -> ''"
+        ]
+        assert await editor.compare(editor.export()) == _SAME
+
+
+async def test_a_key_no_longer_in_use_is_no_difference(tmp_path: Path) -> None:
+    editor = _Editor(tmp_path)
+    async with editor.client:
+        await editor.new()
+        editor.project.set_project_password("correct horse")
+        node_id = await editor.device("1.1.40")
+        core, pid = editor.core
+        core.set_secure_commissioning(pid, node_id, False)
+        await editor("project_create_group_address", address="1/1/1", name="Light")
+        for mode in ("On", "Auto"):
+            await editor(
+                "project_set_group_address_security", group_address="1/1/1", mode=mode
+            )
+        before = editor.copy("new.xknx")
+        await editor.link(node_id, (await editor.objects(node_id))[0], "1/1/1")
+        result = await editor.compare(before, "correct horse")
+        assert len(result["devices"]) == 1
+        # The link gave the address its type. Its key is the same, though not in use now.
+        assert [e["detail"] for e in result["group_addresses"]] == [
+            "DPT 'DPST-1-1' -> ''"
+        ]

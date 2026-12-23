@@ -5,7 +5,7 @@ from __future__ import annotations
 
 import json
 from collections import Counter
-from collections.abc import Iterable, Iterator
+from collections.abc import Collection, Iterable, Iterator, Mapping
 from typing import TYPE_CHECKING, Any
 
 from editor_gui.plugins.project.project_diff import (
@@ -39,8 +39,10 @@ def read_project_snapshot(svc: ProjectService, pid: str, name: str) -> ProjectSn
                 (link.com_object_id, link.group_address_id) in acknowledged,
             )
         )
+    flags_set = svc.com_object_flags_set(pid)
     devices = tuple(
-        _device(svc, pid, row, links) for row in svc.devices(pid, with_contents=True)
+        _device(svc, pid, row, links, flags_set)
+        for row in svc.devices(pid, with_contents=True)
     )
     keys = svc.group_key_digests(pid)
     return ProjectSnapshot(
@@ -50,7 +52,7 @@ def read_project_snapshot(svc: ProjectService, pid: str, name: str) -> ProjectSn
             g.text: GaSnap(
                 address=g.text,
                 name=g.name,
-                dpt=g.datapoint_type or "",
+                dpt=_datapoint_type(g.datapoint_type),
                 description=g.description,
                 comment=g.comment,
                 # Without a mode it is the automatic one.
@@ -66,8 +68,22 @@ def read_project_snapshot(svc: ProjectService, pid: str, name: str) -> ProjectSn
     )
 
 
+def _datapoint_type(stored: str | None) -> str:
+    """The type as it is exported: early versions stored it as it was typed ("1.001")."""
+    from xknxeditor.proj.core.dpt import normalize_datapoint_type
+
+    try:
+        return normalize_datapoint_type(stored) or ""
+    except ValueError:
+        return stored or ""
+
+
 def _device(
-    svc: ProjectService, pid: str, row: Any, links: dict[int, list[_Link]]
+    svc: ProjectService,
+    pid: str,
+    row: Any,
+    links: dict[int, list[_Link]],
+    flags_set: Mapping[int, Collection[str]],
 ) -> DeviceSnap:
     return DeviceSnap(
         ia=svc.individual_address(pid, row.id) or "",
@@ -78,7 +94,7 @@ def _device(
         source_id=row.source_id or "",
         application=row.application_program_ref_id or "",
         location=location_text(row.space),
-        settings=stored_settings(row, links),
+        settings=stored_settings(row, links, flags_set),
         product_ref=row.product_ref_id or "",
     )
 
@@ -92,23 +108,33 @@ def location_text(space: Any) -> str:
     return " > ".join(reversed(names))
 
 
-def stored_settings(row: Any, links: dict[int, list[_Link]]) -> StoredSettings:
+def stored_settings(
+    row: Any,
+    links: dict[int, list[_Link]],
+    flags_set: Mapping[int, Collection[str]] | None = None,
+) -> StoredSettings:
     """What the device ``row`` is built from: its parameters, module instances and group objects
-    with their overrides and ``links`` (by the group object's database id).
+    with their overrides, ``links`` and ``flags_set``, the flags its history says were set (both
+    by the group object's database id).
 
     The editor and an import store the same device differently: a device added in the editor has
     neither its group objects' channels and resolved flags nor its modules' arguments, and names a
     group object by another id. So a group object is named as a project file names it, which keeps
     the instances of one module apart, and what an import works out counts as derived."""
     from xknxeditor.namespaces import unpadded_id
-    from xknxeditor.proj.core.knxproj_export import module_instance_of, relidref
+    from xknxeditor.proj.core.knxproj_export import (
+        module_instance_of,
+        module_instances_in,
+        relidref,
+    )
 
     chosen: dict[str, str] = {}
     derived: dict[str, str] = {}
     objects = list(_named_objects(row.com_objects))
     instances = {unpadded_id(relidref(mi.instance_id)) for mi in row.module_instances}
     # A project saved before module instances were stored has them only in its group objects.
-    instances.update(filter(None, (module_instance_of(name) for name, _ in objects)))
+    for name, _ in objects:
+        instances.update(module_instances_in(name))
     for mi in row.module_instances:
         instance = unpadded_id(relidref(mi.instance_id))
         if mi.repeat_index:
@@ -131,7 +157,7 @@ def stored_settings(row: Any, links: dict[int, list[_Link]]) -> StoredSettings:
         )
     for name, co in objects:
         chosen[f"group object {name}"] = _text(_overrides(co))
-        derived.update(_resolved_flags(name, co))
+        derived.update(_resolved_flags(name, co, (flags_set or {}).get(co.id, ())))
         if co.id in links:
             chosen[f"links {name}"] = _text(_sending_first(links[co.id]))
     return StoredSettings(chosen, derived)
@@ -165,10 +191,13 @@ def _overrides(co: Any) -> dict[str, Any]:
     return {name: value for name, value in values.items() if value is not None}
 
 
-def _resolved_flags(name: str, co: Any) -> Iterator[tuple[str, str]]:
+def _resolved_flags(
+    name: str, co: Any, flags_set: Collection[str]
+) -> Iterator[tuple[str, str]]:
     """The group object's flags that are not stored as set on it. An import writes all six out as
-    the application has them. Where only some are there, they were set in the editor before the
-    project told both apart: then they also count against an object that has none."""
+    the application has them. Early versions did not store that a flag was set: it was where only
+    some are there or the history says so (``flags_set``), and then it also counts against an
+    object that has none."""
     flags = {
         flag: getattr(co, f"{flag}_flag")
         for flag in _FLAGS
@@ -181,7 +210,10 @@ def _resolved_flags(name: str, co: Any) -> Iterator[tuple[str, str]]:
     }
     for flag, value in own.items():
         yield f"{flag} flag {name}", str(value)
-    if len(flags) < len(_FLAGS):
+    resolved = len(flags) == len(_FLAGS)
+    if resolved:
+        own = {flag: v for flag, v in own.items() if f"{flag}_flag" in flags_set}
+    if own or not resolved:
         yield f"flags set {name}", _text(own)
 
 

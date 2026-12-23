@@ -288,8 +288,6 @@ _RTF = r"{\rtf1\ansi{\fonttbl{\f0 Arial;}}\f0 %s\par}"
         ({"central": True}, {}, ("central", True, False)),
         ({}, {"unfiltered": True}, ("unfiltered", False, True)),
         ({"key_digest": "1"}, {"key_digest": "2"}, ("key",)),
-        # Secured in one project only, by its links.
-        ({"key_digest": "1"}, {}, ("key",)),
     ],
 )
 def test_each_field_of_a_group_address_is_compared(
@@ -307,11 +305,23 @@ def test_the_same_comment_stored_differently_is_no_difference():
     assert diff_projects(plain, rich).total == 0
 
 
-def test_a_key_that_comes_with_another_mode_is_not_named_again():
-    on = GaSnap("1/0/1", "L", "", security="On", own_security="On", key_digest="1")
-    base, other = _snap("A", [], [on]), _snap("B", [], [GaSnap("1/0/1", "L", "")])
-    (entry,) = diff_projects(base, other).group_addresses
-    assert entry.detail == "security 'On' -> 'Auto'"
+def test_a_key_only_one_project_has_is_no_difference():
+    """A project file has the key only while it is in use, the editor keeps it."""
+    base = _snap("A", [], [GaSnap("1/0/1", "L", "", key_digest="1")])
+    assert diff_projects(base, _snap("B", [], [GaSnap("1/0/1", "L", "")])).total == 0
+
+
+def test_an_application_an_older_project_does_not_name_is_no_difference():
+    def project(application: str, ref: str = "H-1_P-1") -> ProjectSnapshot:
+        device = DeviceSnap(
+            "1.1.1", "S", "P", "O", application=application, product_ref=ref
+        )
+        return _snap("A", [device], [])
+
+    assert diff_projects(project(""), project("A-1")).total == 0
+    assert diff_projects(project("A-1"), project("")).total == 0
+    assert diff_projects(project("A-2"), project("A-1")).total == 1
+    assert diff_projects(project(""), project("A-1", "H-2_P-1")).total == 1
 
 
 def test_a_key_is_only_said_to_differ():

@@ -3025,4 +3025,5 @@ group_object_tree_instances = _group_object_tree_instances
 has_override = _has_override
 localname = _localname
 module_instance_of = _module_instance_of
+module_instances_in = _module_instances_in
 relidref = _relidref

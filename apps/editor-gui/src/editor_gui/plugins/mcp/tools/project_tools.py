@@ -1100,7 +1100,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         name, DPT, description, comment ("formatting of the comment differs" for the same text),
         security (Auto, On or Off, as a main or middle group may force it), central and
         unfiltered (yes or no), each with the value in the open and in the other project. Of a
-        security key it only says "security key differs", never the key. Not compared: main and
+        security key it only says "security key differs", never the key, and only where both
+        projects have one. Not compared: main and
         middle groups themselves and "Written by Another Program", which is not exported.
 
         It runs in the background like in the Tools window; ``timeout`` in seconds, after which

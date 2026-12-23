@@ -122,6 +122,17 @@ def test_a_flag_set_before_the_project_told_it_from_a_default_counts() -> None:
     )
 
 
+def test_a_flag_an_older_project_set_on_an_imported_object_counts() -> None:
+    """All six flags are stored there; its history tells which one was set."""
+    row = _device(_imported(**{**_RESOLVED, "write_flag": False}))
+    added = stored_settings(_device(_added()), {})
+    assert not stored_settings(row, {}).differs(added)
+    assert stored_settings(row, {}, {0: {"write_flag"}}).differs(added)
+    assert not stored_settings(row, {}, {0: {"write_flag"}}).differs(
+        stored_settings(row, {})
+    )
+
+
 def test_links_count_with_their_sender_and_acknowledgement() -> None:
     device = _device(_added())
     one, two = ("1/1/1", True, False), ("1/1/2", False, False)
@@ -152,6 +163,12 @@ def test_parameters_count_unless_their_module_instance_ended() -> None:
     # A project saved without its module instances still has them in its group objects.
     assert _differ(_device(_added(TWO), parameters={ref: "1"}), _device(_added(TWO)))
     assert _differ(_device(parameters={f"{APP}_P-1_R-1": "1"}), _device())
+
+
+def test_a_submodule_shows_that_the_instance_it_is_in_is_there() -> None:
+    inner = f"{TWO}_SM-1_M-1_MI-1-1-1"
+    set_outside = _device(_added(inner), parameters={f"{APP}_{TWO}_P-1_R-1": "5"})
+    assert _differ(set_outside, _device(_added(inner)))
 
 
 def test_a_custom_label_and_the_customer_release_of_a_parameter_count() -> None:
