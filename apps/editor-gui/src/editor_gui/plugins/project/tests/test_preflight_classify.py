@@ -34,6 +34,7 @@ from xknxeditor.download.preflight import (
     SegmentDiff,
     memory_key,
 )
+from xknxeditor.namespaces.intermediate.access_t import Access
 
 if TYPE_CHECKING:
     from editor_gui.device import Device
@@ -278,8 +279,8 @@ def test_the_parameter_maps_key_a_user_memory_segment_apart() -> None:
     def written_bit_mask() -> dict[str, bytes]:
         return {"AS-0100": b"\x40", "AS-U0100": b"\x01"}
 
-    def memory_param_map() -> dict[str, dict[int, tuple[str, int]]]:
-        return {"AS-0100": {0: ("P-1", 0)}, "AS-U0100": {0: ("P-2", 0)}}
+    def written_parameter_cells() -> dict[tuple[str, int], set[str]]:
+        return {("AS-0100", 0): {"P-1"}, ("AS-U0100", 0): {"P-2"}}
 
     def segment_base_addrs() -> dict[str, int]:
         return {"AS-0100": 0x100, "AS-U0100": 0x100}
@@ -288,14 +289,15 @@ def test_the_parameter_maps_key_a_user_memory_segment_apart() -> None:
         absolute_segment=[
             SimpleNamespace(id="AS-0100", user_memory=False),
             SimpleNamespace(id="AS-U0100", user_memory=True),
-        ]
+        ],
+        relative_segment=[],
     )
     device = cast(
         "Device",
         SimpleNamespace(
             dynamic_ui=SimpleNamespace(
                 written_bit_mask=written_bit_mask,
-                memory_param_map=memory_param_map,
+                written_parameter_cells=written_parameter_cells,
                 segment_base_addrs=segment_base_addrs,
             ),
             app=SimpleNamespace(
@@ -313,9 +315,10 @@ def test_the_parameter_maps_key_a_user_memory_segment_apart() -> None:
         "xknxeditor.prod.parser_v2.application_indexer.ApplicationIndexer",
         lambda _program: SimpleNamespace(
             parameters={
-                "P-1": SimpleNamespace(access=SimpleNamespace(name="NONE")),
-                "P-2": SimpleNamespace(access=SimpleNamespace(name="NONE")),
-            }
+                "P-1": SimpleNamespace(access=Access.NONE),
+                "P-2": SimpleNamespace(access=Access.NONE),
+            },
+            parameter_refs={},
         ),
     ):
         assert runtime_managed_addresses(device) == {
@@ -338,13 +341,14 @@ def test_a_line_coupler_keeps_its_status_octets(mask: str, expected: set[int]) -
     # A Zennio ZSYLCCL (MV-0912) puts its own mode (fb) back at 0x0119 after every write; a
     # hidden parameter of its application plans 00 there (#430).
     code = SimpleNamespace(
-        absolute_segment=[SimpleNamespace(id="AS-0100", user_memory=False)]
+        absolute_segment=[SimpleNamespace(id="AS-0100", user_memory=False)],
+        relative_segment=[],
     )
     device = cast(
         "Device",
         SimpleNamespace(
             dynamic_ui=SimpleNamespace(
-                memory_param_map=dict,
+                written_parameter_cells=dict,
                 segment_base_addrs=lambda: {"AS-0100": 0x100},
             ),
             app=SimpleNamespace(
@@ -356,7 +360,7 @@ def test_a_line_coupler_keeps_its_status_octets(mask: str, expected: set[int]) -
     )
     with patch(
         "xknxeditor.prod.parser_v2.application_indexer.ApplicationIndexer",
-        lambda _program: SimpleNamespace(parameters={}),
+        lambda _program: SimpleNamespace(parameters={}, parameter_refs={}),
     ):
         runtime = runtime_managed_addresses(device)
     assert runtime == expected
