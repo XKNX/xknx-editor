@@ -104,6 +104,9 @@ class RecoverEntry:
     # Why it could not be read, why the last attempt to add it to a project failed, or why a
     # search again did not replace it there, shown in its details.
     error: str | None = None
+    # Why ``recovered`` is still the earlier result after the device was read again, shown in
+    # its details.
+    kept_reason: str | None = None
     # The device this recovery added to the project, which a search again replaces.
     device_id: int | None = None
     # The project session ``applied`` and ``device_id`` belong to: in another project, that id
@@ -175,6 +178,28 @@ def _incomplete(entry: RecoverEntry) -> bool:
         and entry.recovered is not None
         and not entry.recovered.parameters.complete
     )
+
+
+def _take_result(entry: RecoverEntry, recovered: RecoveredDevice) -> None:
+    """Give ``entry`` what was read off its device. A complete earlier result is not replaced by
+    one that is not."""
+    from editor_gui.plugins.recover.strings import S
+
+    earlier = entry.recovered
+    if (
+        earlier is not None
+        and earlier.parameters.complete
+        and not recovered.parameters.complete
+    ):
+        entry.kept_reason = S.KEPT_COMPLETE
+        return
+    entry.recovered = recovered
+    entry.state = _recovered_state(recovered)
+    entry.error = None
+    entry.kept_reason = None
+    # What Verify found was about the earlier result.
+    entry.verify_changed = entry.verify_default = entry.verify_runtime = None
+    entry.verify_not_loaded = ()
 
 
 def _recovered_state(recovered: RecoveredDevice) -> str:
@@ -525,7 +550,7 @@ class RecoverService:
 
                 # A device configured through a manufacturer's plug-in keeps that
                 # configuration of its own: it is read as well.
-                entry.recovered = await recover_device_at(
+                recovered = await recover_device_at(
                     xknx,
                     entry.address,
                     entry.application,
@@ -542,22 +567,23 @@ class RecoverService:
                     master=self._api.connection.master,
                     factory_image=self._factory_image(entry),
                 )
-                entry.recovered = replace(entry.recovered, observed_app_id=entry.app_id)
-                entry.state = _recovered_state(entry.recovered)
-                entry.error = None
+                _take_result(entry, replace(recovered, observed_app_id=entry.app_id))
                 if self._log is not None:
                     self._log.info(
                         "device recovered",
                         address=entry.address,
-                        group_addresses=len(entry.recovered.group_addresses),
-                        links=len(entry.recovered.links),
-                        parameters=len(entry.recovered.parameters.values),
-                        unknown=len(entry.recovered.parameters.unknown),
+                        group_addresses=len(recovered.group_addresses),
+                        links=len(recovered.links),
+                        parameters=len(recovered.parameters.values),
+                        unknown=len(recovered.parameters.unknown),
+                        earlier_result_kept=entry.kept_reason is not None,
                     )
             except Exception as exc:  # bus/read failure for one device: keep going
-                entry.recovered = None
-                entry.state = S.STATE_ERROR
-                entry.error = _error_text(exc)
+                if entry.recovered is None:
+                    entry.state = S.STATE_ERROR
+                    entry.error = _error_text(exc)
+                else:
+                    entry.kept_reason = S.KEPT_FAILED % {"error": _error_text(exc)}
                 if self._log is not None:
                     self._log.warning(
                         "recover failed", address=entry.address, error=str(exc)
@@ -672,6 +698,8 @@ class RecoverService:
                 else S.DETAIL_VERIFY_DIFFERS(entry.verify_changed)
                 % {"count": entry.verify_changed}
             )
+        if entry.kept_reason:
+            detail += f" | {entry.kept_reason}"
         if entry.error:
             detail += f" | {entry.error}"
         if version_note:

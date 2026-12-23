@@ -244,6 +244,62 @@ def test_a_device_read_in_part_is_shown_and_searched_again(
     assert S.STATE_INCOMPLETE not in window.texts
 
 
+def test_reading_again_keeps_the_earlier_result_when_the_device_does_not_answer(
+    window: Window,
+) -> None:
+    window.read(d3=KNOWN, d4=KNOWN)
+    earlier = window.entry("1.1.3").recovered
+    window.entry("1.1.3").verify_changed = window.entry("1.1.4").verify_changed = 0
+    window.bus.before_read = _raise("1.1.3", TimeoutError("no answer"))
+    window.click(S.BTN_RECOVER_SELECTED)
+    window.finish()
+    assert window.entry("1.1.3").recovered is earlier
+    assert window.state("1.1.3") == S.STATE_RECOVERED
+    why = S.KEPT_FAILED % {"error": "no answer"}
+    assert any(why in shown for shown in window.texts)
+    assert window.entry("1.1.4").kept_reason is None
+    # What Verify found belongs to the result it checked.
+    assert window.entry("1.1.3").verify_changed == 0
+    assert window.entry("1.1.4").verify_changed is None
+    # It is a result like before, and adding it does not hide the reason.
+    window.open("A")
+    window.click(S.BTN_ADD_MERGE)
+    assert "1.1.3" in window.in_project()
+    assert window.service.apply_error == ""
+    assert any(why in shown for shown in window.texts)
+    # Read again with an answer, the new result counts.
+    window.bus.before_read = lambda _address: None
+    window.click(S.BTN_RECOVER_SELECTED)
+    window.finish()
+    assert window.entry("1.1.3").recovered is not earlier
+    assert not any("no answer" in shown for shown in window.texts)
+
+
+def test_an_incomplete_result_does_not_replace_a_complete_one(window: Window) -> None:
+    complete = window.bus.parameters
+    in_part = RecoveredParameters({}, [], differing_bytes=3)
+    window.bus.parameters = in_part
+    window.read(d3=KNOWN)
+    # One that is not complete either is replaced.
+    window.bus.parameters = dataclasses.replace(in_part, differing_bytes=2)
+    window.click(S.BTN_RECOVER_SELECTED)
+    window.finish()
+    found = window.entry("1.1.3").recovered
+    assert found is not None and found.parameters.differing_bytes == 2
+    window.bus.parameters = complete
+    window.click(S.BTN_RECOVER_SELECTED)
+    window.finish()
+    earlier = window.entry("1.1.3").recovered
+    assert earlier is not None and earlier.parameters.complete
+    assert not any(S.KEPT_COMPLETE in shown for shown in window.texts)
+    window.bus.parameters = in_part
+    window.click(S.BTN_RECOVER_SELECTED)
+    window.finish()
+    assert window.entry("1.1.3").recovered is earlier
+    assert window.state("1.1.3") == S.STATE_RECOVERED
+    assert any(S.KEPT_COMPLETE in shown for shown in window.texts)
+
+
 def test_verify_checks_the_selected_devices(
     window: Window, monkeypatch: pytest.MonkeyPatch
 ) -> None:

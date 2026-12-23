@@ -113,6 +113,7 @@ def _entry(service: RecoverService, entry: RecoverEntry) -> dict[str, Any]:
         "verify_not_loaded": list(entry.verify_not_loaded),
         "applied": service.is_applied(entry),
         "error": entry.error,
+        "kept_reason": entry.kept_reason,
         "details": service.entry_detail(entry),
     }
 
@@ -259,7 +260,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         (bytes only reset to a default, and bytes the device manages itself, as
         connection_evaluate_device classifies them), verify_not_loaded (parts the device tells
         are not loaded, as not_loaded of connection_evaluate_device), applied (in the open project), error (why
-        reading or adding it failed, or why a search again did not replace it), details}."""
+        reading or adding it failed, or why a search again did not replace it), kept_reason (after another
+        read-back that failed, or was incomplete where the earlier one was complete: why
+        recovered is still the earlier result; else null), details}."""
         return state()
 
     @tool("read", open_world=True)
@@ -342,7 +345,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         all pixels and validates their checksums; unreadable pixels fail that device.
         Siemens classic gateways include their stored DCA property images; supported
         DALI-2 gateways include cached discovery data alongside KNX parameters. No fresh
-        DALI discovery is started. GTS layouts and VisuControl data come from parameter memory. Only reads from the devices. With auto_apply on and
+        DALI discovery is started. GTS layouts and VisuControl data come from parameter memory. Only reads from the devices.
+        A device read before keeps its earlier result when reading it again fails, or gives an
+        incomplete result where the earlier one is complete (kept_reason says so). With auto_apply on and
         a project open, each device read with the same application version is added to it when
         recover_status or this tool sees it. Waits up to ``timeout`` s; returns the state as
         recover_status does."""
