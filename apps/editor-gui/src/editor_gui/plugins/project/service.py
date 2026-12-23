@@ -2134,7 +2134,8 @@ class ProjectService(
         building_name: str | None = None,
     ) -> None:
         """Create a new project at ``path`` and open it; without ``name`` it is called "New
-        project" in the UI language."""
+        project" in the UI language, without ``building_name`` its building is named after the
+        file."""
         name = name or S.PROJECT_DEFAULT_NAME
         if not path.suffix:
             path = path.with_suffix(".xknx")
@@ -2150,7 +2151,8 @@ class ProjectService(
                 working,
                 name=name,
                 group_address_style=group_address_style,
-                building_name=building_name,
+                # Not left to create(), which would take the name of the local copy.
+                building_name=path.stem if building_name is None else building_name,
             )
             self._generation += 1
             self._download_generation = self._generation
