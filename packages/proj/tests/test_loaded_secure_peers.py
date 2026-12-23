@@ -4,20 +4,35 @@ loaded too, and undo and redo follow."""
 
 from __future__ import annotations
 
-from collections.abc import Callable, Iterator
+import random
+import shutil
+from collections.abc import Callable, Collection, Iterator
 from dataclasses import dataclass, field
+from functools import partial
 from pathlib import Path
 from typing import Any
 
 import pytest
 from sqlalchemy import text
-from sqlalchemy.exc import IntegrityError
+from sqlalchemy.exc import IntegrityError, SAWarning, SQLAlchemyError
 from sqlalchemy.orm import Session
 
 from xknxeditor.proj import GroupAddressSecurityError, ProjectService
+from xknxeditor.proj.core.event_store import StepRefused
+from xknxeditor.proj.core.events import (
+    LOADED_FIELDS,
+    CompositeEvent,
+    Event,
+    LinkComObject,
+    SetDeviceSecureCommissioning,
+    SetGroupAddressSecurity,
+    SetParameter,
+    SyncDeviceComObjects,
+    UnlinkComObject,
+)
 from xknxeditor.proj.core.ga_export import read_group_address_file
 from xknxeditor.proj.core.ga_security import SecurityContext
-from xknxeditor.proj.models import ComObject, Device, GroupAddress
+from xknxeditor.proj.models import ComObject, ComObjectLink, Device, GroupAddress
 
 _COMMUNICATION = "communication_part_loaded"
 
@@ -725,6 +740,354 @@ def test_kept_tables_follow_what_changes_between_two_steps(
     calls = _counted(monkeypatch)
     site.link("A", "G3")
     assert len(calls) == 2
+
+
+# -- Parameter edits, which show and hide group objects ------------------------------------------
+
+
+def _edit(site: _Site, name: str, *objects: int, value: str = "1") -> None:
+    """A parameter edit after which the device has the group objects ``objects``."""
+    site.svc.set_parameters(
+        site.pid,
+        site.devices[name],
+        [("P-1_R-1", value)],
+        com_object_target=[(f"O-{n}_R-1", None) for n in objects],
+        binary_data={"plugin": value.encode()},
+    )
+
+
+def _object(site: _Site, name: str, number: int) -> int:
+    return next(
+        co.id
+        for d in site.svc.devices(site.pid)
+        if d.id == site.devices[name]
+        for co in d.com_objects
+        if co.ref_id == f"O-{number}_R-1"
+    )
+
+
+def _link_unrecorded(site: _Site, com_object: int, ga: str) -> None:
+    """A link that comes by no undo step and is not written to the file yet. Its id is free:
+    an undo brings links back with theirs."""
+    site.svc._state(site.pid).session.add(  # type: ignore[attr-defined]
+        ComObjectLink(
+            id=900,
+            com_object_id=com_object,
+            group_address_id=site.gas[ga],
+            is_sending=True,
+        )
+    )
+
+
+def test_an_edit_of_unlinked_objects_computes_no_security_tables(
+    site: _Site, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _chain(site)
+    calls = _counted(monkeypatch)
+    site.check(lambda: _edit(site, "A", 1, 2, 3), {"A"})  # shows two
+    _edit(site, "A", 1, 2, 3)
+    site.check(lambda: _edit(site, "A", 1, 3, value="2"), {"A"})  # hides one
+    site.check(lambda: _edit(site, "A", 1, 2, 3, value="3"), set())  # neither
+    site.svc.set_parameters(
+        site.pid,
+        site.devices["A"],
+        [("P-1_R-1", "4")],
+        com_object_target=[("O-1_R-1", None), ("O-2_R-1", None)],
+        module_instances=[("MD-1_M-1_MI-1", "MD-1_M-1")],
+    )
+    assert site.svc.undo(site.pid) and site.svc.redo(site.pid)
+    with site.svc.trial(site.pid) as affected:
+        _edit(site, "A", 1)
+    assert affected == {site.devices["A"]}
+    assert not calls
+
+
+def test_an_edit_that_removes_a_linked_object_marks_the_peers(site: _Site) -> None:
+    """The last plain link of G1 goes, which secures G1 and with it G2."""
+    _chain(site)
+    site.link("C", "G1")
+    step = partial(_edit, site, "C", 2)
+    site.check(step, {"A", "B", "C"})
+    with site.svc.trial(site.pid) as affected:
+        step()
+    assert affected == set(site.devices.values())
+    refused: list[set[int]] = []
+
+    def refusal(devices: Collection[int]) -> str:
+        refused.append(set(devices))
+        return "busy"
+
+    with site.svc.check_steps(site.pid, refusal), pytest.raises(StepRefused):
+        step()
+    assert refused == [set(site.devices.values())]
+
+
+def test_undoing_an_edit_whose_new_object_is_linked_since(site: _Site) -> None:
+    """The link came by no undo step, and goes with the object: G1 is secured again."""
+    _chain(site)
+    site.loaded()
+    _edit(site, "C", 1, 2)
+    linked = _object(site, "C", 2)
+    _link_unrecorded(site, linked, "G1")
+    with site.svc.trial(site.pid) as affected:
+        assert site.svc.undo(site.pid)
+    assert affected == set(site.devices.values())
+    # The trial took it back, as it was not written yet.
+    _link_unrecorded(site, linked, "G1")
+    assert site.marked() == {"C"}
+    assert site.svc.undo(site.pid)
+    assert site.marked() == {"A", "B"}
+    assert site.svc.redo(site.pid)
+    assert site.marked() == {"A", "B", "C"}
+
+
+def test_undoing_an_edit_that_brings_back_a_link_to_what_is_secured_since(
+    site: _Site,
+) -> None:
+    """The peers were not linked to the group address when the edit was made, so it does not
+    know them."""
+    _chain(site)
+    site.link("C", "G3")
+    site.loaded()
+    _edit(site, "C", 2)
+    assert site.marked() == {"C"}
+    _link_unrecorded(site, site.objects["A"], "G3")
+    with site.svc.trial(site.pid) as affected:
+        assert site.svc.undo(site.pid)
+    assert affected == set(site.devices.values())
+    _link_unrecorded(site, site.objects["A"], "G3")
+    assert site.svc.undo(site.pid)
+    assert site.marked() == {"A", "B"}
+
+
+def test_an_edit_tells_the_objects_of_module_instances_apart(
+    site: _Site, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Imported ones share their ``ref_id``."""
+    _chain(site)
+    _edit(site, "C", 1, 2)
+    site.link("C", "G1")
+    session = site.svc._state(site.pid).session  # type: ignore[attr-defined]
+    for number in (1, 2):
+        row = session.get_one(ComObject, _object(site, "C", number))
+        row.instance_ref_id = f"MD-1_M-1_MI-{number}_O-1_R-1"
+    for row in session.query(ComObject).filter_by(device_id=site.devices["C"]):
+        row.ref_id = "A-1_MD-1_O-1_R-1"
+    session.commit()
+    calls = _counted(monkeypatch)
+
+    def keep(number: int) -> None:
+        site.svc.sync_device_com_objects(
+            site.pid,
+            site.devices["C"],
+            [(f"A-1_MD-1_M-1_MI-{number}_O-1_R-1", None)],
+            app_program_id="A-1",
+        )
+
+    site.check(partial(keep, 1), {"C"})
+    assert not calls
+    site.check(partial(keep, 2), {"A", "B", "C"})
+
+
+@pytest.mark.parametrize(
+    "what", ["link", "unlink", "two edits", "edits of edits", "security"]
+)
+@pytest.mark.parametrize("grouped", [False, True])
+def test_an_edit_in_one_step_with_what_changes_the_tables(
+    site: _Site, what: str, grouped: bool
+) -> None:
+    _chain(site)
+    svc, pid = site.svc, site.pid
+    plain = site.link("C", "G1") if what not in ("link", "security") else 0
+
+    def sync(name: str, *objects: int) -> SyncDeviceComObjects:
+        return SyncDeviceComObjects(
+            site.devices[name], [[f"O-{n}_R-1", None] for n in objects]
+        )
+
+    events: dict[str, list[Event]] = {
+        "link": [
+            LinkComObject(site.objects["C"], site.gas["G1"], True),
+            sync("C", 1, 2),
+        ],
+        "unlink": [UnlinkComObject(target_id=plain), sync("C", 2)],
+        "two edits": [sync("A", 1, 2), sync("C", 2)],
+        "edits of edits": [
+            CompositeEvent(events=[SetParameter(site.devices[name], "P", "1"), edit])
+            for name, edit in (("A", sync("A", 1, 2)), ("C", sync("C", 2)))
+        ],
+        "security": [
+            sync("A", 1, 2),
+            SetGroupAddressSecurity(site.gas["G2"], "Off", False, None),
+        ],
+    }
+    expected = {"A", "B"} if what == "security" else {"A", "B", "C"}
+
+    def step() -> None:
+        store = svc._state(pid).store  # type: ignore[attr-defined]
+        start = store.cursor
+        if grouped:
+            for event in events[what]:
+                store.append(event)
+            store.group_since(start)
+        else:
+            store.append(CompositeEvent(events=events[what]))
+
+    site.check(step, expected)
+
+
+def _random_steps(svc: ProjectService, pid: str, seed: int) -> list[Any]:
+    """Random edits, undos, redos and trials. What each one left: the devices with their loaded
+    state, the links, the stored history, and what a trial or a check told."""
+    rng = random.Random(seed)
+    state = svc._state(pid)  # type: ignore[attr-defined]
+    session, store = state.session, state.store
+    devices = [ident for (ident,) in session.query(Device.id).order_by(Device.id)]
+    gas = [i for (i,) in session.query(GroupAddress.id).order_by(GroupAddress.id)]
+    told: list[Any] = []
+
+    def ids(model: Any) -> list[int]:
+        with session.no_autoflush:
+            rows = session.query(model.id).order_by(model.id).all()
+        return [ident for (ident,) in rows] or [0]
+
+    def sync(device: int) -> SyncDeviceComObjects:
+        refs = rng.sample(range(1, 5), rng.randint(1, 4))
+        target: list[list[str | None]] = [[f"O-{n}_R-1", None] for n in refs]
+        return SyncDeviceComObjects(device, target)
+
+    def parameter(device: int) -> SetParameter:
+        return SetParameter(device, "P-1_R-1", str(rng.randrange(9)))
+
+    def link(_device: int) -> LinkComObject:
+        return LinkComObject(
+            rng.choice(ids(ComObject)), rng.choice(gas), rng.random() < 0.7
+        )
+
+    def unlink(_device: int) -> UnlinkComObject:
+        return UnlinkComObject(target_id=rng.choice(ids(ComObjectLink)))
+
+    def security(_device: int) -> SetGroupAddressSecurity:
+        mode = rng.choice(["Auto", "On", "Off"])
+        return SetGroupAddressSecurity(rng.choice(gas), mode, mode == "On", None)
+
+    def tool_key(device: int) -> SetDeviceSecureCommissioning:
+        return SetDeviceSecureCommissioning(device, rng.choice([None, "enc1:key"]))
+
+    def mixed() -> list[Event]:
+        """Three events, each of another device: a second one of a device can meet group
+        objects read before the first, or not, as the garbage collector has it."""
+        kinds: list[Callable[[int], Event]] = [sync, parameter, link, unlink, security]
+        return [rng.choice(kinds)(device) for device in rng.sample(devices, 3)]
+
+    def edit() -> None:
+        device = rng.choice(devices)
+        store.append(CompositeEvent(events=[parameter(device), sync(device)]))
+
+    def composite() -> None:
+        store.append(CompositeEvent(events=mixed()))
+
+    def other() -> None:
+        store.append(rng.choice([link, unlink, tool_key])(rng.choice(devices)))
+
+    def grouped() -> None:
+        start = store.cursor
+        with store.keep_security_tables():
+            for event in mixed():
+                store.append(event)
+        store.group_since(start)
+
+    def undo_some() -> None:
+        for _ in range(rng.randint(1, 4)):
+            store.undo()
+
+    def redo_some() -> None:
+        for _ in range(rng.randint(1, 4)):
+            store.redo()
+
+    def download() -> None:
+        for device in rng.sample(devices, 3):
+            svc.set_device_commissioning(
+                pid, device, communication_part_loaded=True, download=True
+            )
+
+    def unrecorded() -> None:
+        # Not written yet when the next step comes.
+        if (com_object := rng.choice(ids(ComObject))) != 0:
+            session.add(
+                ComObjectLink(
+                    com_object_id=com_object,
+                    group_address_id=rng.choice(gas),
+                    is_sending=True,
+                )
+            )
+
+    def tried() -> None:
+        with store.trial() as affected:
+            rng.choice([edit, composite, store.undo, store.redo])()
+        told.append(sorted(affected))
+
+    def checked() -> None:
+        def refusal(affected: Collection[int]) -> str | None:
+            told.append(sorted(affected))
+            return "busy" if devices[0] in affected else None
+
+        with store.check_steps(refusal):
+            rng.choice([edit, composite])()
+
+    steps = [
+        *[edit] * 5,
+        *[undo_some] * 3,
+        *[redo_some] * 2,
+        *[download] * 2,
+        *[other] * 3,
+        *[composite, grouped, unrecorded, tried, tried, checked],
+    ]
+    left: list[Any] = []
+    for _ in range(60):
+        told.clear()
+        try:
+            rng.choice(steps)()
+        except (SAWarning, SQLAlchemyError, StepRefused) as exc:
+            # Not every mix fits together, as a link to an object that the same step removes.
+            session.rollback()
+            told.append(type(exc).__name__)
+        with session.no_autoflush:
+            columns = ("id", *LOADED_FIELDS, "loaded_revision")
+            rows = session.query(Device).order_by(Device.id)
+            links = session.query(*ComObjectLink.__table__.columns)
+            left.append(
+                (
+                    list(told),
+                    [[getattr(row, name) for name in columns] for row in rows],
+                    [tuple(link) for link in links],
+                    [(e.id, e.event_type, e.data, e.reverted) for e in store.history()],
+                )
+            )
+    return left
+
+
+@pytest.mark.parametrize("seed", range(5))
+def test_random_steps_mark_the_same_as_with_the_tables_always_compared(
+    site: _Site, monkeypatch: pytest.MonkeyPatch, tmp_path: Path, seed: int
+) -> None:
+    from xknxeditor.proj.core import event_store
+
+    _chain(site)
+    site.add("D", 4)
+    site.link("D", "G3")
+    site.svc.close(site.pid)
+    copy = Path(shutil.copy(tmp_path / "p.xknx", tmp_path / "compared.xknx"))
+    calls = _counted(monkeypatch)
+    pid = site.svc.open(tmp_path / "p.xknx", "test-only")
+    left = _random_steps(site.svc, pid, seed)
+    evaluated = len(calls)
+    monkeypatch.setattr(event_store, "_keeps_links", lambda *_a, **_k: False)
+    svc = ProjectService()
+    compared = _random_steps(svc, svc.open(copy, "test-only"), seed)
+    for number, (one, other) in enumerate(zip(left, compared, strict=True)):
+        assert one == other, f"step {number}"
+    assert evaluated < len(calls) - evaluated  # some were not compared
 
 
 # -- KNX IP Secure ------------------------------------------------------------------------------
