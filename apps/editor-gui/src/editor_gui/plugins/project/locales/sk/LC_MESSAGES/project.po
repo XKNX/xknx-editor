@@ -618,6 +618,9 @@ msgstr "Nájdené zariadenia DALI a ich priradenia"
 msgid "Not copied: {items}"
 msgstr "Neskopírované: {items}"
 
+msgid "New fixed IP: {items}. Only checked within the project, not in the network."
+msgstr "Nová pevná IP: {items}. Overené iba v projekte, nie v sieti."
+
 msgid "Group object flags"
 msgstr "Príznaky skupinových objektov"
 

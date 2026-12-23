@@ -5675,6 +5675,13 @@ class ProjectStrings:
         return _("Not copied: {items}")
 
     @property
+    def COPY_NEW_IP(self) -> str:
+        # {items}: the fixed IP addresses copies got, each with the name of the device
+        return _(
+            "New fixed IP: {items}. Only checked within the project, not in the network."
+        )
+
+    @property
     def CONFIG_PASTE_BTN(self) -> str:
         return _("Paste")
 

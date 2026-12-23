@@ -277,9 +277,11 @@ class FakeReplaceProject:
         unassigned=False,
         on_lost=None,
         link_plugin_groups=True,
+        include_place=True,
     ):
-        # The settings of the template's objects belong to its place.
+        # The settings of the template's objects belong to its place, as its IP settings do.
         assert not include_objects
+        assert not include_place
         # The address is free, and the target still there, so the copy gets another id.
         assert (self.unlinked, self.removed) == ([1], [])
         self.cloned.append((node_id, segment_id, address))

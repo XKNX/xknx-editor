@@ -14,7 +14,7 @@ one after the other and a project that brings them along still opens.
 from __future__ import annotations
 
 import ipaddress
-from collections.abc import Mapping
+from collections.abc import Collection, Mapping
 from enum import Enum, auto
 
 ASSIGN_AUTO = "Auto"
@@ -26,6 +26,8 @@ NO_ADDRESS = "0.0.0.0"
 UNKNOWN_ADDRESSES = frozenset({NO_ADDRESS, "255.255.255.255"})
 # The value a missing address of a fixed assignment shows.
 NONE_ADDRESS = "255.255.255.255"
+# How far next_free_address looks.
+_MAX_TRIES = 1 << 16
 
 _DIGITS = "0123456789abcdef"
 
@@ -155,6 +157,28 @@ def fixed_address_faults(config: Mapping[str, str]) -> list[IpFault]:
     if gateway and ((ip := _read(gateway)) is None or ip not in network):
         faults.append(IpFault.GATEWAY_OUTSIDE)
     return faults
+
+
+def next_free_address(address: str, mask: str, used: Collection[str]) -> str | None:
+    """The address after ``address`` in its network (the subnet ``mask`` gives it) that is not in
+    ``used``, going on at the start of the network after its end. None when there is none, or when
+    the two name no network."""
+    if address_fault(address) or not is_subnet_mask(mask):
+        return None
+    interface = ipaddress.IPv4Interface(f"{address.strip()}/{mask.strip()}")
+    network = interface.network
+    first, last = int(network.network_address), int(network.broadcast_address)
+    # A network of two addresses uses both (RFC 3021).
+    if network.prefixlen < 31:
+        first, last = first + 1, last - 1
+    size = last - first + 1
+    for step in range(1, min(size, _MAX_TRIES)):
+        candidate = str(
+            ipaddress.IPv4Address(first + (int(interface.ip) - first + step) % size)
+        )
+        if candidate not in used and address_fault(candidate) is None:
+            return candidate
+    return None
 
 
 def check_values(

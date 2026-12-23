@@ -1569,6 +1569,10 @@ def _status(status: str) -> str | None:
     return None if status in ("", UNDEFINED_STATUS) else status
 
 
+# An id made of the one of its device and the rest: ``P-04BB-0_DI-1_CI-2``.
+_IN_DEVICE = re.compile(r"P-[^_]+_DI-\d+_(.+)")
+
+
 def _local_id(source_id: str) -> str:
     """``source_id`` without its project prefix (``P-04BB-0_F-1_GF-0`` -> ``F-1_GF-0``); an id
     without one is returned as is."""
@@ -2723,6 +2727,10 @@ class _Writer:
             return
         # A bus interface's Connectors name group addresses by id, which the export renumbers.
         self._refs.remap(src, self._pid)
+        for channel in src.iter("ChannelInstance"):
+            # An id that names its device: a copy has the one of its source.
+            if part := _IN_DEVICE.fullmatch(channel.get("Id", "")):
+                channel.set("Id", f"{di.get('Id')}_{part[1]}")
         self._graft(di, src)
 
     def _device_tree(self, device: Device) -> str:

@@ -99,7 +99,7 @@ def _functions(project: ProjectService) -> dict[int, Any]:
 
 
 def _lost() -> tuple[list[dict[str, str]], OnLost]:
-    """A list of the plug-in data copies do not get, and what fills it."""
+    """A list of what copies do not get, and what fills it."""
     lost: list[dict[str, str]] = []
 
     def on_lost(device: str, what: str) -> None:
@@ -108,6 +108,14 @@ def _lost() -> tuple[list[dict[str, str]], OnLost]:
             lost.append(entry)
 
     return lost, on_lost
+
+
+def new_ip_addresses(project: ProjectService, before: set[int]) -> list[dict[str, Any]]:
+    """The fixed IP addresses of the copies made since the devices ``before``."""
+    return [
+        {"node_id": node_id, "ip_address": address}
+        for node_id, address in project.new_ip_addresses(before).items()
+    ]
 
 
 def register(mcp: FastMCP, ctx: McpContext) -> None:
@@ -154,15 +162,23 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         priorities, datapoint types and texts set on the group objects (the flags and datapoint
         types of a Carel gateway belong to its datapoints and come with
         ``include_parameters``). A copy has the device's
-        description, comment, installation hints and completion status, and its name with
-        " (copy)"; it is in no building part and no trade (project_paste_special copies into
-        one). The copies go on the first TP line, or beside the device when its hardware may not
+        description, comment, installation hints and completion status, its channel names, the
+        names and descriptions of its additional individual addresses (the addresses are the
+        copy's own), and its name with " (copy)". It has its IP settings too, without the MAC
+        address and an address the network assigned; in place of a fixed IP address it gets the
+        next one of the same network that no device of the project has, named in
+        ``new_ip_addresses`` ({node_id, ip_address}): check that it is free in the network, which
+        the editor does not know. KNX Secure keys and passwords are
+        never copied. The copy is in no building part and no trade (project_paste_special copies
+        into one). The copies go on the first TP line, or beside the device when its hardware may not
         go there (e.g. an RF device), with the next free individual addresses. Refused, with
         nothing changed, when a KNX Secure table of a device would outgrow what its application
         allows (the error names the device). Undoable with project_undo (one step). Returns
-        {node_ids, not_copied}: node_ids of the copies, not_copied names the plug-in data they do not have, each with the ``device`` copied and
-        ``what``: e.g. the DALI devices found on the gateway's line, or data its plug-in does
-        not allow to copy. A copy without ``include_links`` has no group addresses in its
+        {node_ids, new_ip_addresses, not_copied}: node_ids of the copies, not_copied names what they do not have,
+        each with the ``device`` copied and ``what``: e.g. the names and group addresses of the
+        tunnels of an IP interface, a fixed IP address when its network has no other free one,
+        the DALI devices found on the gateway's line, or data its plug-in does not allow to copy.
+        A copy without ``include_links`` has no group addresses in its
         plug-in data either."""
         require_project(ctx)
         if not 1 <= count <= _MAX_COPIES:
@@ -171,6 +187,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         def _copy() -> dict[str, Any]:
             nid = require_device(project, node_id, device_address).node_id
             lost, on_lost = _lost()
+            before = {d.node_id for d in project.devices}
             try:
                 new_ids = project.clone_device(
                     nid,
@@ -186,7 +203,11 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 raise ToolError(
                     f"device {nid} cannot be copied (its application is not loaded)"
                 )
-            return {"node_ids": new_ids, "not_copied": lost}
+            return {
+                "node_ids": new_ids,
+                "new_ip_addresses": new_ip_addresses(project, before),
+                "not_copied": lost,
+            }
 
         return ctx.run_locked(_copy)
 
@@ -319,13 +340,14 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         source's own place plus ``offset``.
 
         Device copies have the data of configuration plug-ins (Plugin Config, DALI) too, with
-        the group addresses the copy links.
+        the group addresses the copy links, and the IP settings (with a new address for a fixed
+        one), channel names and texts of additional addresses, as project_copy_device does.
 
         Refused, with nothing changed, when a KNX Secure table of a device would outgrow what its
         application allows (the error names the device).
 
-        Returns {created: ids of the copies, label: the history entry, not_copied: the plug-in
-        data device copies do not have, as project_copy_device tells it}."""
+        Returns {created: ids of the copies, label: the history entry, new_ip_addresses and
+        not_copied: the fixed IP addresses of device copies and what they do not have, as project_copy_device tells it}."""
         require_project(ctx)
         if not 1 <= copies <= _MAX_COPIES:
             raise ToolError(f"copies must be 1 to {_MAX_COPIES}")
@@ -356,6 +378,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             if not sources:
                 raise ToolError("pass ids, device_addresses or group_addresses")
             lost, on_lost = _lost()
+            before = {d.node_id for d in project.devices}
             try:
                 created = project.paste(
                     kind,
@@ -373,6 +396,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             return {
                 "created": created,
                 "label": project.history()[0].display_text,
+                "new_ip_addresses": new_ip_addresses(project, before),
                 "not_copied": lost,
             }
 

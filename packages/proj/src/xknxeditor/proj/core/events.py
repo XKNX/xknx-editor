@@ -616,7 +616,8 @@ class AddDevice(Event):
     # The filter table a coupler held then, which may be noted in no step.
     filter_table_digest: str | None = None
     # The KNX Secure data it had then, encrypted as in the device: the loaded Tool Key and the
-    # KNX IP Secure passwords are stored in no step.
+    # KNX IP Secure passwords are stored in no step. Also the ``ChannelInstances`` of a copy: a
+    # field of their own would keep an earlier version from undoing the step.
     security: dict[str, str] = field(default_factory=dict[str, str])
 
     def apply(self, session: Session) -> None:
@@ -688,7 +689,9 @@ class AddDevice(Event):
             set_serial_number(device, "")
             subtrees = device.extra_subtrees or {}
             self.security = {
-                name: xml for name in SECURITY_SUBTREES if (xml := subtrees.get(name))
+                name: xml
+                for name in (*SECURITY_SUBTREES, "ChannelInstances")
+                if (xml := subtrees.get(name))
             }
             session.delete(device)
 

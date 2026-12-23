@@ -618,6 +618,9 @@ msgstr "Dispozitivele DALI găsite și alocările lor"
 msgid "Not copied: {items}"
 msgstr "Nu s-au copiat: {items}"
 
+msgid "New fixed IP: {items}. Only checked within the project, not in the network."
+msgstr "IP fix nou: {items}. Verificat doar în proiect, nu și în rețea."
+
 msgid "Group object flags"
 msgstr "Indicatorii obiectelor de comunicare"
 
