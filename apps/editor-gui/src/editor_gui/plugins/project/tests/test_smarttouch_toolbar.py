@@ -886,7 +886,7 @@ class _Stepwise:
 def stepwise(proj, monkeypatch) -> None:
     """Make the several-step operations of ``proj`` store each of their steps on its own."""
 
-    def run(node_id, label, steps):
+    def run(node_id, label, steps, *, sync_navigation=True):
         with proj.one_undo_step(label):
             return steps(_Stepwise(proj, node_id))
 

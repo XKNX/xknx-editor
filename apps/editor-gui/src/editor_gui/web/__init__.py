@@ -47,11 +47,12 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, cast
 
-from imgui_bundle import hello_imgui, imgui
-
 from editor_gui.ports import bind_port
+from editor_gui.web.wake import wake_frame as wake_frame
 
 if TYPE_CHECKING:
+    from imgui_bundle import hello_imgui, imgui
+
     from editor_gui.web.server import WebHub
     from editor_gui.web.tray import Tray
 
@@ -249,6 +250,8 @@ def _port_in_use(options: WebOptions) -> None:
 def windowless(runner_params: hello_imgui.RunnerParams) -> None:
     """Run without a window or a renderer (the browser draws), and with the input as the browser
     sends it."""
+    from imgui_bundle import hello_imgui
+
     runner_params.platform_backend_type = hello_imgui.PlatformBackendType.null
     runner_params.renderer_backend_type = hello_imgui.RendererBackendType.null
     # A finger reaches the app already turned into mouse input by TouchGestures (web.touch):
@@ -282,19 +285,13 @@ def frame_period(
     return 1.0 / fps
 
 
-def wake_frame() -> None:
-    """Start the next frame of the browser view now, e.g. for work handed to the main thread from
-    another thread; nothing outside the browser view (its frames run at their own rate)."""
-    hub = active_hub
-    if hub is not None:
-        hub.wake.set()
-
-
 def enable_web_mode(
     runner_params: hello_imgui.RunnerParams, options: WebOptions
 ) -> WebHub:
     """Switch ``runner_params`` to the windowless web mode and start the server."""
     global active_hub, page_url
+    from imgui_bundle import hello_imgui, imgui
+
     from editor_gui.settings import config_dir
     from editor_gui.web.frames import Frame, encode_frame
     from editor_gui.web.server import WebHub
@@ -651,6 +648,8 @@ def _css(colour: imgui.ImVec4) -> str:
 
 def _theme() -> dict[str, Any]:
     """The app's colours and font size, for the page's own elements."""
+    from imgui_bundle import imgui
+
     style = imgui.get_style()
     col = imgui.Col_
     return {
@@ -668,6 +667,8 @@ def _theme() -> dict[str, Any]:
 
 def _apply(io: imgui.IO, event: dict[str, Any]) -> None:
     """Feed one browser input event to ImGui."""
+    from imgui_bundle import imgui
+
     from editor_gui.web.keys import imgui_key
 
     kind = event.get("t")
@@ -707,6 +708,8 @@ def _apply(io: imgui.IO, event: dict[str, Any]) -> None:
 
 def _keys_waiting() -> bool:
     """Whether ImGui has key events it has not handled yet (it spreads them over frames)."""
+    from imgui_bundle import imgui
+
     queue = imgui.get_current_context().input_events_queue
     return any(event.type == imgui.internal.InputEventType.key for event in queue)
 
@@ -716,6 +719,8 @@ def encoded_texture(data: bytes) -> tuple[imgui.ImTextureRef, float, float] | No
     hub = active_hub
     if hub is None:
         return None
+    from imgui_bundle import imgui
+
     size = _image_size(data)
     if size is None:
         return None

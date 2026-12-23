@@ -4,14 +4,25 @@ teardown/reconnect is forced (what a manual disconnect/connect does). A USB link
 
 from __future__ import annotations
 
+import asyncio
+from collections.abc import Coroutine
+from concurrent.futures import Future
 from types import SimpleNamespace
 from typing import Any, cast
+from unittest.mock import MagicMock
 
 import pytest
+from xknx import XKNX
 from xknx.core.connection_state import XknxConnectionState
 
 import editor_gui.plugins.connection.plugin as plugin_module
 from editor_gui.plugins.connection.plugin import ConnectionPlugin, ConnectionType
+from editor_gui.plugins.connection.service import ConnectionService
+from editor_gui.plugins.connection.xknx_server import KNXIPTunnellingServer
+
+from .conftest import until
+from .server.conftest import FakeInterface
+from .test_usb_connection import _plugin as _connectable_plugin
 
 
 def _plugin(*, usb: bool = False) -> Any:
@@ -155,3 +166,93 @@ def test_grace_is_measured_per_outage(monkeypatch: pytest.MonkeyPatch) -> None:
     assert plugin._lost_since is None  # outage ended
     ConnectionPlugin._on_link_state(plugin, XknxConnectionState.DISCONNECTED)  # pyright: ignore[reportPrivateUsage]
     assert plugin._lost_since == 100.0  # fresh grace for the new outage
+
+
+async def _tunnelling_server(port: int = 0) -> KNXIPTunnellingServer:
+    """A KNXnet/IP server on this computer only, in front of a bus that is not there."""
+    xknx = XKNX()
+    interface = FakeInterface(xknx)
+    xknx.knxip_interface._interface = interface
+    await interface.connect()
+    server = KNXIPTunnellingServer(
+        xknx,
+        individual_addresses=["1.1.240"],
+        local_ip="127.0.0.1",
+        port=port,
+        discovery=False,
+        tcp=True,
+    )
+    await server.start()
+    return server
+
+
+async def test_an_outage_after_a_forced_reconnect_has_its_own_grace(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    now = 100.0
+    monkeypatch.setattr(plugin_module, "time", SimpleNamespace(monotonic=lambda: now))
+    monkeypatch.setattr(plugin_module, "_REOPEN_SECONDS", 0.01)
+    # No search of the network, whatever fails.
+    monkeypatch.setattr(ConnectionPlugin, "_scan_async", MagicMock(side_effect=OSError))
+    server = await _tunnelling_server()
+    port = server.port
+    plugin = _connectable_plugin()
+    connection = plugin._api.connection = ConnectionService()
+    connection.set_logger(MagicMock())
+    plugin._controller_ip = f"127.0.0.1:{port}"
+    plugin._watching_lost = False
+    loop = asyncio.get_running_loop()
+    watchdogs: list[Future[None]] = []
+
+    def run_async(coro: Coroutine[Any, Any, None]) -> None:
+        # called on the thread of the connection, as the loss is noticed there
+        watchdogs.append(asyncio.run_coroutine_threadsafe(coro, loop))
+
+    plugin._run_async = run_async
+    forced = 0
+    checks = 0
+    reopen, reopen_if_changed = plugin._reopen, plugin._reopen_if_changed
+
+    async def counted_reopen(session: int, retry: bool = True) -> None:
+        nonlocal forced
+        forced += 1
+        await reopen(session, retry)
+
+    async def counted_check(session: int) -> bool:
+        nonlocal checks
+        checks += 1
+        return await reopen_if_changed(session)
+
+    async def watched() -> None:
+        """Let the watchdog look at the lost connection a few times."""
+        before = checks
+        await until(lambda: checks >= before + 3)
+
+    plugin._reopen = counted_reopen
+    plugin._reopen_if_changed = counted_check
+    await plugin._connect_async()
+    try:
+        assert plugin.connected, plugin._error_message
+        await server.stop()
+        await until(lambda: not plugin._link_up)
+        await watched()
+        assert forced == 0
+        now += 21
+        await until(lambda: forced == 1)
+        server = await _tunnelling_server(port)
+        await until(lambda: plugin.connected and plugin._link_up, timeout=10)
+
+        now += 3600
+        await server.stop()
+        await until(lambda: not plugin._link_up)
+        await watched()
+        now += 19
+        await watched()
+        assert forced == 1  # xknx has its 20 seconds again
+        now += 2
+        await until(lambda: forced == 2)
+    finally:
+        plugin._session += 1
+        await asyncio.gather(*map(asyncio.wrap_future, watchdogs))
+        await plugin._disconnect_async()
+        await server.stop()

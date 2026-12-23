@@ -396,13 +396,12 @@ async def test_family_complete_plan_and_preserved_masks(
     fake.table_references = {i: 0x1000 + i * 0x1000 for i in range(1, 6)}
     for prop in compiled.properties:
         fake.property_element_sizes[prop.object_index, prop.pid] = len(prop.data)
-    holes = []
-    for resource in compiled.resources:
-        for i, mask in enumerate(resource.mask):
-            if not mask:
-                address = fake.table_references[resource.object_index] + i
-                fake.memory[address] = 0xA5
-                holes.append(address)
+    holes = {
+        fake.table_references[resource.object_index] + i
+        for resource in compiled.resources
+        for i, mask in enumerate(resource.mask)
+        if not mask
+    }
     base = fake.table_references[3]
     tail = {base + i: 0xA5 for i in range(prepared.resource_sizes[3], reservation)}
     fake.memory.update(tail)
@@ -435,7 +434,14 @@ async def test_family_complete_plan_and_preserved_masks(
         commission=False,
         max_apdu_length=15,
     )
-    assert all(fake.memory[a] == 0xA5 for a in holes)
+    # The holes keep what the allocation left there: no write reaches them.
+    written = {
+        p.address + n
+        for p in fake.sent
+        if isinstance(p, MemoryWrite)
+        for n in range(len(p.data))
+    }
+    assert not written & holes
     assert all(fake.memory[a] == value for a, value in tail.items())
     assert any(
         isinstance(p, PropertyValueWrite)

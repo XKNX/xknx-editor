@@ -1524,6 +1524,9 @@ msgstr "Цьому пристрою потрібні майстер-дані KNX
 msgid "Incompatible mask version: {found} instead of {expected}"
 msgstr "Несумісна версія маски: {found} замість {expected}"
 
+msgid "The device that answered is of another type than the one in the project. Its application was not changed. Check that it is the right device and that no other device uses its address."
+msgstr "Пристрій, що відповів, іншого типу, ніж пристрій у проєкті. Його застосунок не змінено. Перевірте, що це потрібний пристрій і що його адресу не використовує інший пристрій."
+
 msgid "Waiting"
 msgstr "Очікування"
 
@@ -2119,6 +2122,9 @@ msgstr "Адреса — це число від 0 до 15."
 
 msgid "Address {address} is already in use."
 msgstr "Адреса {address} уже використовується."
+
+msgid "The project has no line {line}."
+msgstr "У проєкті немає лінії {line}."
 
 msgid "Set area description"
 msgstr "Задати опис області"
@@ -3173,6 +3179,12 @@ msgstr[0] "{count} пара"
 msgstr[1] "{count} пари"
 msgstr[2] "{count} пар"
 
+msgid "Pasted configuration"
+msgstr "Конфігурацію вставлено"
+
+msgid "Pasted group objects"
+msgstr "Групові об'єкти вставлено"
+
 msgid "Linked {count} object to a group address"
 msgid_plural "Linked {count} objects to group addresses"
 msgstr[0] "Зв'язано {count} об'єкт із груповою адресою"
@@ -3331,6 +3343,18 @@ msgid_plural "{count} group addresses could not be placed in a group."
 msgstr[0] "Не вдалося розмістити в групі {count} групову адресу."
 msgstr[1] "Не вдалося розмістити в групі {count} групові адреси."
 msgstr[2] "Не вдалося розмістити в групі {count} групових адрес."
+
+msgid "{count} entry left out, as its address is not valid: {addresses}"
+msgid_plural "{count} entries left out, as their addresses are not valid: {addresses}"
+msgstr[0] "Пропущено {count} запис через неприпустиму адресу: {addresses}"
+msgstr[1] "Пропущено {count} записи через неприпустимі адреси: {addresses}"
+msgstr[2] "Пропущено {count} записів через неприпустимі адреси: {addresses}"
+
+msgid "More than once in the file (later entries overwrite earlier ones): {addresses}"
+msgstr "Кілька разів у файлі (пізніші записи перезаписують попередні): {addresses}"
+
+msgid "+ {count} more"
+msgstr "+ ще {count}"
 
 msgid "{count} ECG present"
 msgid_plural "{count} ECGs present"

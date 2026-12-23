@@ -1,0 +1,305 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: xknx-editor carel 1.0\n"
+"Language: pt\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "Carel"
+msgstr "Carel"
+
+msgid "General Settings"
+msgstr "Definições gerais"
+
+msgid "Datapoints Settings"
+msgstr "Definições dos datapoints"
+
+msgid "String Tables"
+msgstr "Tabelas de texto"
+
+msgid "Modbus Settings"
+msgstr "Definições Modbus"
+
+msgid "KNX Settings"
+msgstr "Definições KNX"
+
+msgid "Slave Address"
+msgstr "Endereço do escravo"
+
+msgid "Baud"
+msgstr "Baud"
+
+msgid "Max Multiple Coils"
+msgstr "Máx. coils múltiplos"
+
+msgid "Max Multiple Regs"
+msgstr "Máx. registos múltiplos"
+
+msgid "Selected Crosstable"
+msgstr "Crosstable selecionada"
+
+msgid "Transmission Delay (Seconds) After Bus Voltage Recovery"
+msgstr "Atraso de transmissão (segundos) após recuperação da tensão do bus"
+
+msgid "Max Number of Telegrams per Second (0 = Unlimited)"
+msgstr "Número máx. de telegramas por segundo (0 = ilimitado)"
+
+msgid "Import 2CF…"
+msgstr "Importar 2CF…"
+
+msgid "Carel variable files (*.2cf *.2ct)"
+msgstr "Ficheiros de variáveis Carel (*.2cf *.2ct)"
+
+msgid "Import a variable file (.2cf) in General Settings to add datapoints."
+msgstr "Importe um ficheiro de variáveis (.2cf) em Definições gerais para adicionar datapoints."
+
+msgid "Obj #"
+msgstr "Obj. #"
+
+msgid "Variable"
+msgstr "Variável"
+
+msgid "Description"
+msgstr "Descrição"
+
+msgid "Add…"
+msgstr "Adicionar…"
+
+msgid "Delete"
+msgstr "Apagar"
+
+msgid "Select a datapoint to edit it."
+msgstr "Selecione um datapoint para o editar."
+
+msgid "Modbus Datapoint"
+msgstr "Datapoint Modbus"
+
+msgid "Name"
+msgstr "Nome"
+
+msgid "Type"
+msgstr "Tipo"
+
+msgid "Address Read"
+msgstr "Endereço de leitura"
+
+msgid "Address Write"
+msgstr "Endereço de escrita"
+
+msgid "Number of Regs"
+msgstr "Número de registos"
+
+msgid "Endianness"
+msgstr "Ordem dos bytes"
+
+msgid "Value Conversion"
+msgstr "Conversão do valor"
+
+msgid "Value"
+msgstr "Valor"
+
+msgid "Bit Position"
+msgstr "Posição do bit"
+
+msgid "Number of Bits"
+msgstr "Número de bits"
+
+msgid "A"
+msgstr "A"
+
+msgid "B"
+msgstr "B"
+
+msgid "Rounding"
+msgstr "Arredondamento"
+
+msgid "Truth Value"
+msgstr "Valor de verdade"
+
+msgid "Invert Boolean"
+msgstr "Inverter booleano"
+
+msgid "KNX Datapoint"
+msgstr "Datapoint KNX"
+
+msgid "KNX Type"
+msgstr "Tipo KNX"
+
+msgid "Mapping Table"
+msgstr "Tabela de correspondência"
+
+msgid "Not used"
+msgstr "Não utilizado"
+
+msgid "Sending Condition"
+msgstr "Condição de envio"
+
+msgid "No send"
+msgstr "Sem envio"
+
+msgid "On change"
+msgstr "Na alteração"
+
+msgid "On difference"
+msgstr "Por diferença"
+
+msgid "Sending Difference"
+msgstr "Diferença de envio"
+
+msgid "Cyclic Sending"
+msgstr "Envio cíclico"
+
+msgid "Interval [s]"
+msgstr "Intervalo [s]"
+
+msgid "Yes"
+msgstr "Sim"
+
+msgid "No"
+msgstr "Não"
+
+msgid "Add Datapoint"
+msgstr "Adicionar datapoint"
+
+msgid "Filter"
+msgstr "Filtro"
+
+msgid "OK"
+msgstr "OK"
+
+msgid "Cancel"
+msgstr "Cancelar"
+
+msgid "Every object of the gateway is used."
+msgstr "Todos os objetos do gateway estão em uso."
+
+msgid "Select Crosstable"
+msgstr "Selecionar crosstable"
+
+msgid "The file asks where the integer variables are in the controller's address range."
+msgstr "O ficheiro pergunta onde estão as variáveis inteiras no intervalo de endereços do controlador."
+
+msgid "#"
+msgstr "#"
+
+msgid "Number of Entries"
+msgstr "Número de entradas"
+
+msgid "Text"
+msgstr "Texto"
+
+msgid "Warning"
+msgstr "Aviso"
+
+msgid "Importing a new 2CF file deletes all configured datapoints. Do you want to continue?"
+msgstr "Importar um novo ficheiro 2CF apaga todos os datapoints configurados. Deseja continuar?"
+
+msgid "Remove Group Associations"
+msgstr "Remover associações de grupo"
+
+msgid "This change removes group associations. Do you really want to delete them?"
+msgstr "Esta alteração remove associações de grupo. Deseja mesmo apagá-las?"
+
+msgid "The device is no Carel Modbus-KNX gateway."
+msgstr "O dispositivo não é um gateway Modbus-KNX Carel."
+
+msgid "No variable file is imported."
+msgstr "Nenhum ficheiro de variáveis foi importado."
+
+msgid "The imported variable file has no variable {index}."
+msgstr "O ficheiro de variáveis importado não tem a variável {index}."
+
+msgid "The variable file cannot be read: {error}"
+msgstr "Não é possível ler o ficheiro de variáveis: {error}"
+
+msgid "Import Carel variables"
+msgstr "Importar variáveis Carel"
+
+msgid "Add Carel datapoint"
+msgstr "Adicionar datapoint Carel"
+
+msgid "Delete Carel datapoint"
+msgstr "Apagar datapoint Carel"
+
+msgid "Change Carel datapoint"
+msgstr "Alterar datapoint Carel"
+
+msgid "Change Carel settings"
+msgstr "Alterar definições Carel"
+
+msgid "Change Carel string table"
+msgstr "Alterar tabela de texto Carel"
+
+msgid "Coil"
+msgstr "Coil"
+
+msgid "Discrete input"
+msgstr "Discrete input"
+
+msgid "Holding register"
+msgstr "Holding register"
+
+msgid "Input register"
+msgstr "Input register"
+
+msgid "Boolean"
+msgstr "Booleano"
+
+msgid "Integer signed"
+msgstr "Inteiro com sinal"
+
+msgid "Integer unsigned"
+msgstr "Inteiro sem sinal"
+
+msgid "Floating point"
+msgstr "Vírgula flutuante"
+
+msgid "To nearest"
+msgstr "Ao mais próximo"
+
+msgid "Down"
+msgstr "Para baixo"
+
+msgid "Up"
+msgstr "Para cima"
+
+msgid "Towards zero"
+msgstr "Em direção ao zero"
+
+msgid "Away from zero"
+msgstr "Afastando do zero"
+
+msgid "Big (2,1)"
+msgstr "Big (2,1)"
+
+msgid "Little (1,2)"
+msgstr "Little (1,2)"
+
+msgid "Big (4,3,2,1)"
+msgstr "Big (4,3,2,1)"
+
+msgid "Little (1,2,3,4)"
+msgstr "Little (1,2,3,4)"
+
+msgid "Big swapped (3,4,1,2)"
+msgstr "Big trocado (3,4,1,2)"
+
+msgid "Little swapped (2,1,4,3)"
+msgstr "Little trocado (2,1,4,3)"
+
+msgid "{rate} Baud"
+msgstr "{rate} Baud"
+
+msgid "Table {number}"
+msgstr "Tabela {number}"
+
+msgid "{count} variable imported"
+msgid_plural "{count} variables imported"
+msgstr[0] "{count} variável importada"
+msgstr[1] "{count} de variáveis importadas"
+msgstr[2] "{count} variáveis importadas"
+
+msgid "The group associations of the following datapoints cannot be moved, so the datapoint is not deleted."
+msgstr "As associações de grupo dos seguintes datapoints não podem ser movidas, pelo que o datapoint não é apagado."

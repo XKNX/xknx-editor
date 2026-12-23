@@ -2519,6 +2519,30 @@ def decode_memory_values(
     return result
 
 
+def decode_memory_fields(
+    app: ApplicationProgram,
+    idx: ApplicationIndexer,
+    segments: Mapping[str, bytes],
+    parameter_ids: Collection[str],
+    text_encoding: str | None = None,
+) -> dict[str, str | None]:
+    """The value each of ``parameter_ids`` (memory parameters or union members of the
+    application's own) has in ``segments``, read at its field whatever the state; an id
+    without a field is left out, one whose bytes give no value maps to ``None``."""
+    fields = _memory_fields(app, idx)
+    little_endian = _program_little_endian(app)
+    text_encoding = text_encoding or text_parameter_encoding(app)
+    result: dict[str, str | None] = {}
+    for parameter in parameter_ids:
+        field = fields.get(parameter)
+        if field is None:
+            continue
+        found = _decoded_field(field, segments, idx, little_endian, text_encoding)
+        if found is not _NOT_DECODED:
+            result[parameter] = found  # type: ignore[assignment]
+    return result
+
+
 # What _decoded_field gives a field decode_memory_parameters leaves out.
 _NOT_DECODED = object()
 
@@ -2561,7 +2585,8 @@ def _memory_fields(
     indexer."""
     found = idx.memory_fields
     if found is None:
-        found = idx.memory_fields = {}
+        # Shared once complete: a decode on another thread meanwhile makes its own.
+        found = dict[str, MemWrite]()
         parameters = app.static.parameters
         for item in parameters.choice if parameters is not None else []:
             writes = Writes()
@@ -2573,6 +2598,7 @@ def _memory_fields(
                 )
             for w in writes.mem:
                 found[w.param_id] = w._replace(value="")
+        idx.memory_fields = found
     return found
 
 
@@ -2707,9 +2733,10 @@ def _refs_of_parameters(idx: ApplicationIndexer) -> Mapping[str, list[str]]:
     indexer: a recovery decodes the module instances again and again)."""
     found = idx.refs_of_parameters
     if found is None:
-        found = idx.refs_of_parameters = {}
+        found = dict[str, list[str]]()
         for ref_id, ref in idx.parameter_refs.items():
             found.setdefault(ref.ref_id, []).append(ref_id)
+        idx.refs_of_parameters = found
     return found
 
 

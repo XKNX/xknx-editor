@@ -8,6 +8,7 @@ from unittest.mock import Mock
 import pytest
 
 from editor_gui.main import KnxGuiApp
+from editor_gui.tests.app_patch import patch_app_global
 from xknxeditor.proj import ExportInputs
 
 
@@ -33,7 +34,7 @@ def _app(tmp_path: Path, *, acknowledged: bool) -> SimpleNamespace:
 def test_placeholder_key_defers_export(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.setattr("editor_gui.main.signing_key_is_placeholder", lambda: True)
+    patch_app_global(monkeypatch, "signing_key_is_placeholder", lambda: True)
     app = _app(tmp_path, acknowledged=False)
     dest = str(tmp_path / "export.knxproj")
 
@@ -47,7 +48,7 @@ def test_placeholder_key_defers_export(
 def test_acknowledged_warning_lets_export_through(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.setattr("editor_gui.main.signing_key_is_placeholder", lambda: True)
+    patch_app_global(monkeypatch, "signing_key_is_placeholder", lambda: True)
     app = _app(tmp_path, acknowledged=True)
     # Stop right after the gate so the worker setup is not exercised here.
     app._project_service.program_refs = Mock(side_effect=RuntimeError("past gate"))
@@ -62,7 +63,7 @@ def test_acknowledged_warning_lets_export_through(
 def test_valid_key_does_not_warn(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.setattr("editor_gui.main.signing_key_is_placeholder", lambda: False)
+    patch_app_global(monkeypatch, "signing_key_is_placeholder", lambda: False)
     app = _app(tmp_path, acknowledged=False)
     app._project_service.program_refs = Mock(side_effect=RuntimeError("past gate"))
 

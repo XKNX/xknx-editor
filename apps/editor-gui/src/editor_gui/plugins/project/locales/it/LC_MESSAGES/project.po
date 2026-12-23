@@ -1525,6 +1525,9 @@ msgstr "Questo dispositivo richiede i dati master KNX, che non è stato ancora p
 msgid "Incompatible mask version: {found} instead of {expected}"
 msgstr "Versione maschera incompatibile: {found} invece di {expected}"
 
+msgid "The device that answered is of another type than the one in the project. Its application was not changed. Check that it is the right device and that no other device uses its address."
+msgstr "Il dispositivo che ha risposto è di un tipo diverso da quello del progetto. La sua applicazione non è stata modificata. Verificare che sia il dispositivo giusto e che nessun altro dispositivo usi il suo indirizzo."
+
 msgid "Waiting"
 msgstr "In attesa"
 
@@ -2120,6 +2123,9 @@ msgstr "L'indirizzo è un numero da 0 a 15."
 
 msgid "Address {address} is already in use."
 msgstr "L'indirizzo {address} è già in uso."
+
+msgid "The project has no line {line}."
+msgstr "Il progetto non ha la linea {line}."
 
 msgid "Set area description"
 msgstr "Imposta descrizione area"
@@ -3174,6 +3180,12 @@ msgstr[0] "{count} coppia"
 msgstr[1] "{count} di coppie"
 msgstr[2] "{count} coppie"
 
+msgid "Pasted configuration"
+msgstr "Configurazione incollata"
+
+msgid "Pasted group objects"
+msgstr "Oggetti di comunicazione incollati"
+
 msgid "Linked {count} object to a group address"
 msgid_plural "Linked {count} objects to group addresses"
 msgstr[0] "{count} oggetto collegato a un indirizzo di gruppo"
@@ -3332,6 +3344,18 @@ msgid_plural "{count} group addresses could not be placed in a group."
 msgstr[0] "Impossibile inserire in un gruppo {count} indirizzo di gruppo."
 msgstr[1] "Impossibile inserire in un gruppo {count} di indirizzi di gruppo."
 msgstr[2] "Impossibile inserire in un gruppo {count} indirizzi di gruppo."
+
+msgid "{count} entry left out, as its address is not valid: {addresses}"
+msgid_plural "{count} entries left out, as their addresses are not valid: {addresses}"
+msgstr[0] "{count} voce tralasciata perché il suo indirizzo non è valido: {addresses}"
+msgstr[1] "{count} di voci tralasciate perché i loro indirizzi non sono validi: {addresses}"
+msgstr[2] "{count} voci tralasciate perché i loro indirizzi non sono validi: {addresses}"
+
+msgid "More than once in the file (later entries overwrite earlier ones): {addresses}"
+msgstr "Più volte nel file (le voci successive sovrascrivono le precedenti): {addresses}"
+
+msgid "+ {count} more"
+msgstr "+ altri {count}"
 
 msgid "{count} ECG present"
 msgid_plural "{count} ECGs present"

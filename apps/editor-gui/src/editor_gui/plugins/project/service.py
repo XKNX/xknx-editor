@@ -14,6 +14,7 @@ import threading
 import time
 import xml.etree.ElementTree as ET
 import zipfile
+from collections import Counter
 from collections.abc import (
     Callable,
     Collection,
@@ -52,6 +53,7 @@ from editor_gui.device_snapshot import (
 )
 from editor_gui.dpt import dpt_from_token
 from editor_gui.plugin_providers import fixed_priority, native_blob_names
+from editor_gui.plugins.connection.strings import S as CONNECTION_S
 from editor_gui.plugins.project.code_page import code_page_text
 from editor_gui.plugins.project.element_status import status_label, usage_label
 from editor_gui.plugins.project.extended_copy import (
@@ -83,6 +85,7 @@ from editor_gui.plugins.project.service_mixins.app_change import AppChangeMixin
 from editor_gui.plugins.project.service_mixins.app_change import (
     UpdateApplicationResult as UpdateApplicationResult,
 )
+from editor_gui.plugins.project.service_mixins.carel import CarelMixin
 from editor_gui.plugins.project.service_mixins.dali import DaliMixin
 from editor_gui.plugins.project.service_mixins.downloads import (
     DownloadsMixin,
@@ -189,6 +192,7 @@ from xknxeditor.prod.parser_v2.calculation import VALIDATION_FAILED
 from xknxeditor.prod.parser_v2.ui.channel_parameters import channel_apply_targets
 from xknxeditor.proj import (
     AdditionalAddressError,
+    IndividualAddressInUseError,
     ProjectStorageError,
     ProjectWriteError,
     ReservedGroupAddressError,
@@ -1097,6 +1101,7 @@ class DeviceProduct:
 
 
 class ProjectService(
+    CarelMixin,
     DaliMixin,
     MdtMixin,
     SmartTouchMixin,
@@ -4835,8 +4840,9 @@ class ProjectService(
         new_address: str,
     ) -> bool:
         """Persist a new individual address. Returns ``True`` on success, ``False`` when rejected
-        (e.g. the address is already used) so the caller can avoid mutating its live device object
-        with an address the project never accepted. Raises ``MediumError`` when the address
+        (e.g. the address is already used), after the user was told why (an MCP call gets a
+        ``ValueError`` with the reason instead), so the caller can avoid mutating its live device
+        object with an address the project never accepted. Raises ``MediumError`` when the address
         moves the device to a line whose medium its hardware does not support."""
         if (
             self._pid is None
@@ -4857,12 +4863,30 @@ class ProjectService(
         try:
             step()
         except (KeyError, ValueError) as e:
+            # shown: the user gets the reason below instead of a toast of this record.
             self._log.warning(
-                "could not set individual address", address=new_address, error=str(e)
+                "could not set individual address",
+                address=new_address,
+                error=str(e),
+                shown=True,
             )
+            self._refuse_edit(self._address_refusal(new_address, e))
             return False
         self._bump()
         return True
+
+    def _address_refusal(self, address: str, error: Exception) -> str:
+        """The message for an individual address the project did not accept."""
+        if isinstance(error, IndividualAddressInUseError):
+            devices = (*self.devices, *self.unloaded_devices)
+            used = (device_label(d) for d in devices if d.individual_address == address)
+            return S.TOPOLOGY_ADDRESS_IN_USE.format(address=next(used, address))
+        if isinstance(error, AdditionalAddressError):
+            return additional_address_error_text(error)
+        if isinstance(error, KeyError):
+            return S.ADDRESS_NO_LINE.format(line=address.rpartition(".")[0])
+        # In quotes, as the text can be empty.
+        return CONNECTION_S.USB_ADDRESS_INVALID.format(address=f"'{address}'")
 
     def next_free_device_number(self, area_number: int, line_number: int) -> int | None:
         """The lowest device number of the line ``area_number.line_number`` that no device and no
@@ -5253,7 +5277,11 @@ class ProjectService(
     def set_group_address_address(self, ga_id: int, address: str) -> bool:
         """Renumber a group address (ETS-style change-address): its com-object links move with it.
         ``address`` is a style-formatted string (e.g. ``"1/2/3"``). Returns False on an invalid
-        address or when another group address already uses it."""
+        address or when another group address already uses it; raises
+        ``GroupAddressSecurityError``, with the reason to show, when a linked device cannot take
+        the Security of the group it would be in."""
+        from xknxeditor.proj import GroupAddressSecurityError
+
         if self._pid is None or self._address_blocked(ga_id):
             return False
         style = GroupAddressStyle(self._svc.project(self._pid).group_address_style)
@@ -5269,13 +5297,21 @@ class ProjectService(
             self._log.warning("malformed group address", address=address)
             return False
         step = functools.partial(
-            self._svc.set_group_address_address, self._pid, ga_id, value
+            self._svc.set_group_address_address,
+            self._pid,
+            ga_id,
+            value,
+            requires_security=self.com_object_requires_security,
         )
         if self._step_blocked(step):
             return False
         try:
             with self._native_group_edit():
                 step()
+        except GroupAddressSecurityError as exc:
+            raise GroupAddressSecurityError(
+                self._new_place_refused(exc), mode=exc.mode
+            ) from exc
         except ValueError:
             return False
         self._bump(structural=True)
@@ -5285,11 +5321,17 @@ class ProjectService(
         """Put a group address into another group ("Move to"): it keeps its number within the
         group when free, else gets the lowest free one; undoable. The reason it cannot be, or
         None."""
+        from xknxeditor.proj import GroupAddressSecurityError
+
         if self._pid is None or self._address_blocked(ga_id):
             return None
         try:
             step = functools.partial(
-                self._svc.move_group_address, self._pid, ga_id, range_id
+                self._svc.move_group_address,
+                self._pid,
+                ga_id,
+                range_id,
+                requires_security=self.com_object_requires_security,
             )
             if self._step_blocked(step):
                 return None
@@ -5297,6 +5339,8 @@ class ProjectService(
                 step()
         except KeyError as exc:
             return str(exc.args[0])
+        except GroupAddressSecurityError as exc:
+            return self._new_place_refused(exc)
         except ValueError as exc:
             # The menu offers only groups that hold group addresses; others come from MCP.
             return S.GA_MOVE_NO_FREE if "no free" in str(exc) else str(exc)
@@ -5308,13 +5352,19 @@ class ProjectService(
         it keeps its number when free, else gets the lowest free one. A Free style range goes
         into the range ``parent_id`` (None: to the top), keeping its addresses when they fit
         there. Undoable. The reason it cannot be, or None."""
+        from xknxeditor.proj import GroupAddressSecurityError
+
         if self._range_blocked(range_id):
             return
         if self._pid is None:
             return None
         try:
             step = functools.partial(
-                self._svc.move_group_range, self._pid, range_id, parent_id
+                self._svc.move_group_range,
+                self._pid,
+                range_id,
+                parent_id,
+                requires_security=self.com_object_requires_security,
             )
             if self._step_blocked(step):
                 return None
@@ -5322,6 +5372,8 @@ class ProjectService(
                 step()
         except KeyError as exc:
             return str(exc.args[0])
+        except GroupAddressSecurityError as exc:
+            return self._new_place_refused(exc)
         except ValueError as exc:
             # The menu offers only the places it may go; others come from MCP.
             text = str(exc)
@@ -5537,12 +5589,16 @@ class ProjectService(
         self._svc.rename_group_range(self._pid, range_id, name)
         self._bump(structural=False)
 
-    def import_group_addresses(self, path: Path) -> tuple[int, int, int]:
+    def import_group_addresses(
+        self, path: Path
+    ) -> tuple[int, int, int, list[str], list[str]]:
         """Import a group address export (XML or CSV) into the open project as one undo step.
 
-        Returns ``(added, updated, skipped)``. Raises ``ValueError`` for a file that cannot be read
-        or uses another address style than the project, and for one whose Security the devices
-        linked to its group addresses cannot take: nothing of it is imported then."""
+        Returns ``(added, updated, skipped, invalid, repeated)``: three counts, the addresses left
+        out because they are not valid, and the addresses that are in the file more than once.
+        Raises ``ValueError`` for a file that cannot be read or uses another address style than the
+        project, and for one whose Security the devices linked to its group addresses cannot take:
+        nothing of it is imported then."""
         from xknxeditor.proj import GroupAddressSecurityError
         from xknxeditor.proj.core.ga_export import read_group_address_file
 
@@ -5591,7 +5647,23 @@ class ProjectService(
                 S.GROUP_SECURE_ON_REFUSED if exc.by_group else S.GA_SECURE_ON_REFUSED
             ) from exc
         self._bump(structural=False)
-        return event.added, event.updated, event.skipped
+        if export.invalid:
+            # The dialog names the first ones, the log has all of them.
+            self._log.warning(
+                "group addresses left out, as they are not valid",
+                file=path.name,
+                addresses=", ".join(export.invalid),
+                shown=True,
+            )
+        rows = Counter(ga.address for ga in export.addresses)
+        repeated = [format_ga(a, export.style) for a, n in rows.items() if n > 1]
+        return (
+            event.added,
+            event.updated,
+            event.skipped,
+            list(export.invalid),
+            repeated,
+        )
 
     def remove_group_range(self, range_id: int) -> None:
         if self._range_blocked(range_id):
@@ -6270,13 +6342,18 @@ class ProjectService(
 
     def set_element_address(self, kind: str, element_id: int, text: str) -> str | None:
         """Give the element another address; the reason it cannot be, or None."""
+        from xknxeditor.proj import GroupAddressSecurityError
+
         if kind in ("area", "line"):
             return self.set_topology_address(kind, element_id, text)
         details = self.element_details(kind, element_id)
         if self._pid is None or details is None or details.address == text.strip():
             return None
         if kind == "group_address":
-            ok = self.set_group_address_address(element_id, text.strip())
+            try:
+                ok = self.set_group_address_address(element_id, text.strip())
+            except GroupAddressSecurityError as error:
+                return str(error)
             return None if ok else S.GA_RENUMBER_FAILED
         if self._range_blocked(element_id):
             return None
@@ -6762,19 +6839,19 @@ class ProjectService(
         """Paste Special: ``options.count`` copies of the elements ``ids`` of ``kind`` in
         ``target`` (see :mod:`.paste`), one undo step named after them; the ids of the copies.
         A group typed for new group addresses that does not exist yet is made first, an undo
-        step of its own. Raises ``PasteError`` when the paste cannot be made."""
+        step of its own. Raises ``PasteError`` when the paste cannot be made. Whatever ends it,
+        nothing is changed then."""
         paster = self._paster()
         if paster is None or not ids:
             return []
-        if options.group_addresses is GroupAddressCopy.CREATE_NEW:
-            with self.one_undo_step():
-                paster.target_range(options, create=True)
 
         def paste() -> list[int]:
-            # All or nothing when a device being programmed can end it in the middle.
-            atomic = self.programming_conflict(None) is not None
-            with self.one_undo_step(paster.label(kind, ids, target), atomic=atomic):
-                return paster.paste(kind, ids, target, options)
+            with self.rollback_on_error():
+                if options.group_addresses is GroupAddressCopy.CREATE_NEW:
+                    with self.one_undo_step():
+                        paster.target_range(options, create=True)
+                with self.one_undo_step(paster.label(kind, ids, target)):
+                    return paster.paste(kind, ids, target, options)
 
         created = self._checked_steps(paste, [])
         self._log.info("pasted", kind=kind, sources=len(ids), copies=len(created))

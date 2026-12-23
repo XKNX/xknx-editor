@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import threading
+from collections.abc import Callable
 from dataclasses import replace
 from types import SimpleNamespace
 from typing import Any
@@ -278,7 +279,7 @@ class OnlineCatalog(FetchCatalog):
             )
         ]
 
-    def download_online_products(self, item_ids: list[str]) -> list[Any]:
+    def download_online_products(self, item_ids: list[str], **_: Any) -> list[Any]:
         from editor_gui.plugins.catalog.online_catalog import OnlineCatalogError
 
         self.requests.append(list(item_ids))
@@ -339,6 +340,34 @@ def test_download_counts_successful_product_versions(
     assert service._download_online("M-0002", ["wanted", "wanted-too"]) == added
 
 
+@pytest.mark.parametrize("failing", [{"wanted-too"}, {"wanted", "wanted-too"}])
+def test_products_the_catalog_could_not_download_are_reported_once(
+    failing: set[str],
+) -> None:
+    """The catalog repeats a refused request product by product itself (#396)."""
+    from editor_gui.plugins.catalog.online_catalog import OnlineCatalogError
+
+    service, catalog = _online_setup()
+
+    def download(
+        item_ids: list[str], *, on_failure: Callable[[str, Exception], None]
+    ) -> list[Any]:
+        catalog.requests.append(list(item_ids))
+        for item_id in item_ids:
+            if item_id in failing:
+                on_failure(item_id, OnlineCatalogError("timed out"))
+        if failing == set(item_ids):
+            raise OnlineCatalogError("timed out")
+        return [object()]
+
+    catalog.download_online_products = download  # type: ignore[method-assign]
+    service._autofetch()
+    assert catalog.requests == [["wanted", "wanted-too"]]
+    assert service.fetch_error.splitlines() == [
+        f"{item_id}: timed out" for item_id in sorted(failing)
+    ]
+
+
 def online_item(
     item_id: str,
     number: int = 0x6322,
@@ -385,7 +414,7 @@ def test_official_fetch_selects_only_exact_application_variants(
     monkeypatch.setattr(catalog, "online_catalog_items", lambda mid: items)
     downloads: list[list[str]] = []
 
-    def download(ids: list[str]) -> list[Any]:
+    def download(ids: list[str], **_: Any) -> list[Any]:
         downloads.append(ids)
         catalog.items.extend(product(item_id) for item_id in ids)
         return []
@@ -444,7 +473,7 @@ def test_market_rejection_does_not_block_other_application_product(
     )
     downloads: list[list[str]] = []
 
-    def download(ids: list[str]) -> list[Any]:
+    def download(ids: list[str], **_: Any) -> list[Any]:
         downloads.append(ids)
         if "a" in ids:
             raise OnlineCatalogError('400 Bad Request: {"Id":"NotInAnyMarket"}')
@@ -472,7 +501,7 @@ def test_stop_between_official_products_keeps_imported_result(
     )
     downloads: list[list[str]] = []
 
-    def download(ids: list[str]) -> list[Any]:
+    def download(ids: list[str], **_: Any) -> list[Any]:
         downloads.append(ids)
         if len(ids) > 1:
             raise OnlineCatalogError("batch refused")
@@ -532,7 +561,7 @@ def test_index_identity_matches_the_identity_read_from_the_device(
     monkeypatch.setattr(catalog, "online_catalog_items", lambda mid: items)
     downloads = []
 
-    def download(ids):
+    def download(ids, **_):
         downloads.append(ids)
         catalog.items.append(
             product(
@@ -559,7 +588,7 @@ def test_failed_single_import_does_not_stop_the_next_manufacturer(monkeypatch) -
     )
     downloads = []
 
-    def download(ids):
+    def download(ids, **_):
         downloads.append(ids)
         if ids == ["article-2"]:
             raise ValueError("invalid product archive")

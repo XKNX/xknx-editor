@@ -5538,7 +5538,15 @@ class ImportGroupAddresses(Event):
 
     @property
     def updated(self) -> int:
-        return sum(1 for old in self.old_values if old)
+        """How many group addresses that were in the project got other values. One that is in
+        the file more than once counts once."""
+        changed = {
+            g for g, old in zip(self.ga_ids, self.old_values, strict=True) if old
+        }
+        created = {
+            g for g, new in zip(self.ga_ids, self.created_gas, strict=True) if new
+        }
+        return len(changed - created)
 
     @property
     def skipped(self) -> int:

@@ -1524,6 +1524,9 @@ msgstr "Bu cihaz, henüz indirilemeyen KNX ana verilerine ihtiyaç duyuyor. Düz
 msgid "Incompatible mask version: {found} instead of {expected}"
 msgstr "Uyumsuz maske sürümü: {expected} yerine {found}"
 
+msgid "The device that answered is of another type than the one in the project. Its application was not changed. Check that it is the right device and that no other device uses its address."
+msgstr "Yanıt veren cihaz, projedeki cihazdan farklı bir türdedir. Uygulaması değiştirilmedi. Doğru cihaz olduğunu ve adresini başka bir cihazın kullanmadığını kontrol edin."
+
 msgid "Waiting"
 msgstr "Bekliyor"
 
@@ -2119,6 +2122,9 @@ msgstr "Adres 0 ile 15 arasında bir sayıdır."
 
 msgid "Address {address} is already in use."
 msgstr "{address} adresi zaten kullanılıyor."
+
+msgid "The project has no line {line}."
+msgstr "Projede {line} linyesi yok."
 
 msgid "Set area description"
 msgstr "Alan tanımını belirle"
@@ -3149,6 +3155,12 @@ msgid_plural "{count} pairs"
 msgstr[0] "{count} çift"
 msgstr[1] "{count} çift"
 
+msgid "Pasted configuration"
+msgstr "Yapılandırma yapıştırıldı"
+
+msgid "Pasted group objects"
+msgstr "Grup nesneleri yapıştırıldı"
+
 msgid "Linked {count} object to a group address"
 msgid_plural "Linked {count} objects to group addresses"
 msgstr[0] "{count} nesne grup adreslerine bağlandı"
@@ -3281,6 +3293,17 @@ msgid "{count} group address could not be placed in a group."
 msgid_plural "{count} group addresses could not be placed in a group."
 msgstr[0] "{count} grup adresi bir gruba yerleştirilemedi."
 msgstr[1] "{count} grup adresi bir gruba yerleştirilemedi."
+
+msgid "{count} entry left out, as its address is not valid: {addresses}"
+msgid_plural "{count} entries left out, as their addresses are not valid: {addresses}"
+msgstr[0] "{count} kayıt, adresi geçerli olmadığı için dışarıda bırakıldı: {addresses}"
+msgstr[1] "{count} kayıt, adresi geçerli olmadığı için dışarıda bırakıldı: {addresses}"
+
+msgid "More than once in the file (later entries overwrite earlier ones): {addresses}"
+msgstr "Dosyada birden fazla kez var (sonraki kayıtlar öncekilerin üzerine yazar): {addresses}"
+
+msgid "+ {count} more"
+msgstr "+ {count} tane daha"
 
 msgid "{count} ECG present"
 msgid_plural "{count} ECGs present"

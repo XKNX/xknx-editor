@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import io
 import json
+import os
 import subprocess
 import sys
 import threading
@@ -142,8 +143,11 @@ async def _schemas(client: Client) -> dict[str, Any]:
 
 
 async def _headless_server() -> None:
+    from editor_gui.log_file import set_session_log
     from editor_gui.settings_model import Setting, SettingsModel, SettingsPage
 
+    # This process loads no conftest, which keeps the other tests out of the user's log folder.
+    set_session_log(open(os.devnull, "w", encoding="utf-8"))  # noqa: SIM115 - kept for the run
     ctx = _build_ctx(Path.cwd())
     setting = Setting("language", lambda: "Language", "text", get=lambda: "en")
     page = SettingsPage("general", lambda: "General", [setting])
@@ -2130,6 +2134,7 @@ async def test_programming_tools_record_the_download(
     from concurrent.futures import Future
 
     from xknxeditor.download.download import DownloadResult
+    from xknxeditor.download.errors import PartialDownloadError
     from xknxeditor.download.master_reset import MasterResetResult
 
     ctx = _build_ctx(tmp_path)
@@ -2231,6 +2236,32 @@ async def test_programming_tools_record_the_download(
         )
         assert unloaded["status"] == "not_confirmed"
         assert recorded.pop() == (node_id, "unload_all", None, None)
+
+        # One that ends after it had begun to write leaves the device partially loaded.
+        failed: Future[Any] = Future()
+        failed.set_exception(
+            PartialDownloadError("failed after ...", tool_key_loaded=True)
+        )
+        interrupted: list[tuple[Any, ...]] = []
+        monkeypatch.setattr(
+            ctx.api.project,
+            "record_interrupted_download",
+            lambda *args, **kwargs: interrupted.append((*args, kwargs)),
+        )
+        monkeypatch.setattr(connection, "program_device", lambda *a, **k: failed)
+        with pytest.raises(Exception, match="failed after"):
+            await client.call_tool("connection_program_device", {"node_id": node_id})
+        assert interrupted == [
+            (
+                node_id,
+                "full",
+                {
+                    "medium_config": False,
+                    "tool_key_loaded": True,
+                    "tool_key_sent": True,
+                },
+            )
+        ]
 
         # The headless server has no queue. Never apply the first project's results
         # to a second project opened before the bus operation finishes.

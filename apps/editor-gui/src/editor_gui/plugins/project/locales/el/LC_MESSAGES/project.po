@@ -1524,6 +1524,9 @@ msgstr "Αυτή η συσκευή χρειάζεται τα βασικά δεδ
 msgid "Incompatible mask version: {found} instead of {expected}"
 msgstr "Μη συμβατή έκδοση μάσκας: {found} αντί για {expected}"
 
+msgid "The device that answered is of another type than the one in the project. Its application was not changed. Check that it is the right device and that no other device uses its address."
+msgstr "Η συσκευή που απάντησε είναι άλλου τύπου από αυτήν του έργου. Η εφαρμογή της δεν άλλαξε. Ελέγξτε ότι είναι η σωστή συσκευή και ότι καμία άλλη συσκευή δεν χρησιμοποιεί τη διεύθυνσή της."
+
 msgid "Waiting"
 msgstr "Σε αναμονή"
 
@@ -2119,6 +2122,9 @@ msgstr "Η διεύθυνση είναι ένας αριθμός από 0 έως
 
 msgid "Address {address} is already in use."
 msgstr "Η διεύθυνση {address} χρησιμοποιείται ήδη."
+
+msgid "The project has no line {line}."
+msgstr "Το έργο δεν έχει γραμμή {line}."
 
 msgid "Set area description"
 msgstr "Ορισμός περιγραφής περιοχής"
@@ -3149,6 +3155,12 @@ msgid_plural "{count} pairs"
 msgstr[0] "{count} ζεύγος"
 msgstr[1] "{count} ζεύγη"
 
+msgid "Pasted configuration"
+msgstr "Επικολλήθηκε η διαμόρφωση"
+
+msgid "Pasted group objects"
+msgstr "Επικολλήθηκαν αντικείμενα επικοινωνίας"
+
 msgid "Linked {count} object to a group address"
 msgid_plural "Linked {count} objects to group addresses"
 msgstr[0] "Συνδέθηκε {count} αντικείμενο με διεύθυνση ομάδας"
@@ -3281,6 +3293,17 @@ msgid "{count} group address could not be placed in a group."
 msgid_plural "{count} group addresses could not be placed in a group."
 msgstr[0] "{count} διεύθυνση ομάδας δεν ήταν δυνατό να τοποθετηθεί σε ομάδα."
 msgstr[1] "{count} διευθύνσεις ομάδων δεν ήταν δυνατό να τοποθετηθούν σε ομάδα."
+
+msgid "{count} entry left out, as its address is not valid: {addresses}"
+msgid_plural "{count} entries left out, as their addresses are not valid: {addresses}"
+msgstr[0] "{count} καταχώριση παραλείφθηκε, επειδή η διεύθυνσή της δεν είναι έγκυρη: {addresses}"
+msgstr[1] "{count} καταχωρίσεις παραλείφθηκαν, επειδή οι διευθύνσεις τους δεν είναι έγκυρες: {addresses}"
+
+msgid "More than once in the file (later entries overwrite earlier ones): {addresses}"
+msgstr "Περισσότερες από μία φορές στο αρχείο (οι μεταγενέστερες καταχωρίσεις αντικαθιστούν τις προηγούμενες): {addresses}"
+
+msgid "+ {count} more"
+msgstr "+ {count} ακόμη"
 
 msgid "{count} ECG present"
 msgid_plural "{count} ECGs present"

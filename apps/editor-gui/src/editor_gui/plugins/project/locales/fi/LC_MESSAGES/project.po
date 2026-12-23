@@ -1524,6 +1524,9 @@ msgstr "Tämä laite tarvitsee KNX-perustiedot, joita ei ole vielä voitu ladata
 msgid "Incompatible mask version: {found} instead of {expected}"
 msgstr "Yhteensopimaton maskiversio: {found}, odotettiin {expected}"
 
+msgid "The device that answered is of another type than the one in the project. Its application was not changed. Check that it is the right device and that no other device uses its address."
+msgstr "Vastannut laite on eri tyyppiä kuin projektissa oleva laite. Sen sovellusta ei muutettu. Tarkista, että laite on oikea ja ettei mikään muu laite käytä sen osoitetta."
+
 msgid "Waiting"
 msgstr "Odottaa"
 
@@ -2119,6 +2122,9 @@ msgstr "Osoite on luku väliltä 0–15."
 
 msgid "Address {address} is already in use."
 msgstr "Osoite {address} on jo käytössä."
+
+msgid "The project has no line {line}."
+msgstr "Projektissa ei ole linjaa {line}."
 
 msgid "Set area description"
 msgstr "Aseta alueen kuvaus"
@@ -3149,6 +3155,12 @@ msgid_plural "{count} pairs"
 msgstr[0] "{count} pari"
 msgstr[1] "{count} paria"
 
+msgid "Pasted configuration"
+msgstr "Konfiguraatio liitetty"
+
+msgid "Pasted group objects"
+msgstr "Ryhmäobjektit liitetty"
+
 msgid "Linked {count} object to a group address"
 msgid_plural "Linked {count} objects to group addresses"
 msgstr[0] "{count} objekti linkitetty ryhmäosoitteeseen"
@@ -3281,6 +3293,17 @@ msgid "{count} group address could not be placed in a group."
 msgid_plural "{count} group addresses could not be placed in a group."
 msgstr[0] "{count} ryhmäosoitetta ei voitu sijoittaa ryhmään."
 msgstr[1] "{count} ryhmäosoitetta ei voitu sijoittaa ryhmään."
+
+msgid "{count} entry left out, as its address is not valid: {addresses}"
+msgid_plural "{count} entries left out, as their addresses are not valid: {addresses}"
+msgstr[0] "{count} merkintä jätettiin pois, koska sen osoite ei ole kelvollinen: {addresses}"
+msgstr[1] "{count} merkintää jätettiin pois, koska niiden osoitteet eivät ole kelvollisia: {addresses}"
+
+msgid "More than once in the file (later entries overwrite earlier ones): {addresses}"
+msgstr "Tiedostossa useammin kuin kerran (myöhemmät merkinnät korvaavat aiemmat): {addresses}"
+
+msgid "+ {count} more"
+msgstr "+ {count} lisää"
 
 msgid "{count} ECG present"
 msgid_plural "{count} ECGs present"

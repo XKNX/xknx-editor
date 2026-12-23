@@ -116,7 +116,9 @@ def _entry(service: RecoverService, entry: RecoverEntry) -> dict[str, Any]:
     }
 
 
-def _state(service: RecoverService, connected: bool) -> dict[str, Any]:
+def _state(
+    service: RecoverService, connected: bool, interrupted: bool
+) -> dict[str, Any]:
     from xknxeditor.proj.core.addressing import GroupAddressStyle, format_ga
 
     progress: dict[str, Any] | None = None
@@ -141,6 +143,7 @@ def _state(service: RecoverService, connected: bool) -> dict[str, Any]:
         }
     return {
         "connected": connected,
+        "interrupted": interrupted,
         "phase": service.phase,
         "busy": service.busy,
         "progress": progress,
@@ -180,7 +183,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         def _read() -> dict[str, Any]:
             recover.advance()
-            return _state(recover, recover.connected())
+            return _state(recover, recover.connected(), ctx.api.connection.interrupted)
 
         return ctx.run_on_ui(_read)
 
@@ -227,18 +230,21 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
     @tool("read")
     def recover_status() -> dict[str, Any]:
         """The state of the recovery from the bus, as the Recover window shows it. Returns
-        {connected, phase (idle | scanning | scanned | recovering | verifying | recovered),
+        {connected, interrupted (the open connection is lost at the moment, see
+        connection_status), phase (idle | scanning | scanned | recovering | verifying | recovered),
         busy, progress ({done, total, address, stage?} while scanning or reading back, else
         null), error, auto_apply, catalog_fetch (the online-catalog fetch after a scan, or
         null), apply_status, apply_error (the outcome of the last add to a project), totals
         {devices, group_addresses, links, unknown}, link_warnings [{group_address, kind
         (no_sender | multiple_senders), senders, receivers}], entries}. Each entry has
         {address, mask_version, manufacturer_id, application_number, application_version,
-        application_version_text (major.minor, 0x2A is 2.10), product_ref_id, product_name, status (found | ambiguous | no_application | unprogrammed
+        application_version_text (major.minor, 0x2A is 2.10), product_ref_id, product_name (in
+        the product language), status (found | ambiguous | no_application | unprogrammed
         | recovered | exists | error), state (the window's text), selected, recoverable,
         ambiguous (multiple variants or another version: check before selecting),
         candidates (count), catalog_candidates [{index, product_ref_id, hardware2program_ref_id,
-        application_id, product_name, mask_version, application_version, mediums, match_reason}],
+        application_id, product_name, hardware_name, order_number, manufacturer_name,
+        mask_version, application_version, mediums, match_reason}],
         hardware2program_ref_id, product_mask_version, compatibility_checked (master declaration
         available), match_reason (exact | compatible_mask | different_version |
         different_version_compatible_mask). catalog_fetch_error retains download/import errors.
