@@ -526,7 +526,11 @@ class BackupsPlugin:
                 if self._open_project is not None:
                     self._open_project(str(path))
 
-            self._on_ui(reopen)
+            # Opening is a background task of its own.
+            if self._api.after_background is not None:
+                self._api.after_background(reopen)
+            else:
+                self._on_ui(reopen)
 
         self._background(S.PROGRESS_RESTORE, work)
 
