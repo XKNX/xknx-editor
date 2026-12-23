@@ -320,10 +320,8 @@ def test_an_export_keeps_what_the_target_schema_defines(
                 kept.pop(name, None)
         assert kept == expected
 
-    infos = [
-        dict(e.attrib) for e in roots["0.xml"].iter() if e.tag.endswith("}SplitInfo")
-    ]
-    assert infos == ([_SPLIT_INFO] if int(source) >= 11 else [])
+    # Its paths could name other elements after the export (see ``schema_attributes``).
+    assert not [e for e in roots["0.xml"].iter() if e.tag.endswith("}SplitInfos")]
     tags = [e for e in roots["project.xml"].iter() if e.tag.endswith("}Tag")]
     assert len(tags) == (int(source) >= 21 and int(target) >= 21)
 
@@ -342,32 +340,6 @@ def test_an_attribute_no_schema_defines_stays_with_its_own_schema(
         with zipfile.ZipFile(out) as archive:
             root = ET.fromstring(archive.read("P-01D2/0.xml"))
         assert _find(root, "DeviceInstance").get("NewInKnx") == expected
-
-
-@pytest.mark.parametrize("target", _TARGETS)
-def test_a_project_of_an_older_editor_exports(
-    imported: dict[str, Path], tmp_path: Path, target: str
-) -> None:
-    """One stored before the split information was kept: its device attributes, which it has,
-    are exported as well."""
-    path = tmp_path / "project.xknx"
-    path.write_bytes(imported["20"].read_bytes())
-    _update(path, "ALTER TABLE installations DROP COLUMN split_infos_xml")
-
-    roots = _export(path, tmp_path / "out.knxproj", target)
-    assert _find(roots["0.xml"], "DeviceInstance").get("DownloadCounter") == "7"
-    assert not [e for e in roots["0.xml"].iter() if e.tag.endswith("}SplitInfos")]
-
-
-def test_split_infos_that_cannot_be_read_are_left_out(
-    imported: dict[str, Path], tmp_path: Path
-) -> None:
-    path = tmp_path / "project.xknx"
-    path.write_bytes(imported["23"].read_bytes())
-    _update(path, "UPDATE installations SET split_infos_xml = '<SplitInfos'")
-
-    roots = _export(path, tmp_path / "out.knxproj", "23")
-    assert not [e for e in roots["0.xml"].iter() if e.tag.endswith("}SplitInfos")]
 
 
 def test_group_links_are_connectors_before_project_20(

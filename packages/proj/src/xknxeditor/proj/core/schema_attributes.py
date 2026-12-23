@@ -37,7 +37,9 @@ PROJECT_INFORMATION: Mapping[str, Schemas] = {
 
 # ``Installation``. The keys (BCUKey, IPRoutingBackboneKey) are kept like the group-address and
 # device keys, so a re-imported project can still reach its secured devices. ``DefaultLine`` is
-# kept separately (``Installation.default_line``, a line id).
+# kept separately (``Installation.default_line``, a line id). The ``<SplitInfos>`` element is not
+# kept: its ``ObjectPath`` names elements in a form no schema describes, so it could not follow the
+# new ids of an export.
 INSTALLATION: Mapping[str, Schemas] = {
     "InstallationId": _ALL,
     "IPRoutingMulticastAddress": _ALL,

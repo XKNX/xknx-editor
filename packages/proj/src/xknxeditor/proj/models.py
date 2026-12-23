@@ -212,9 +212,6 @@ class Installation(Base):
     # The installation's ``<P2PLinks>`` subtree (point-to-point links incl. their keys/endpoint
     # security), captured verbatim (namespace-stripped XML) and re-emitted. Empty when absent.
     p2p_links_xml: Mapped[str] = mapped_column(Text, nullable=False, default="")
-    # The installation's ``<SplitInfos>`` subtree (the parts of a split project), kept like the
-    # point-to-point links.
-    split_infos_xml: Mapped[str] = mapped_column(Text, nullable=False, default="")
     # The source's ``@DefaultLine`` (a line ``@Id``), written back on export: "" when an imported
     # installation had none (so none is written), None when unknown (created in the editor or
     # imported before this was kept), for which the export picks a line holding devices.

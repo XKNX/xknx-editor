@@ -2329,14 +2329,6 @@ class _Writer:
                     self._graft(inst, p2p)
 
         self._build_trades(inst, installation, di_id)
-        # <SplitInfos> (schema order: last), captured verbatim on import.
-        if installation.split_infos_xml:
-            try:
-                split_infos = ET.fromstring(installation.split_infos_xml)
-            except ET.ParseError:
-                logger.debug("skipping malformed stored SplitInfos")
-            else:
-                self._graft(inst, split_infos)
         return root
 
     def _build_trades(

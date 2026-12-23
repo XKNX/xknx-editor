@@ -501,8 +501,6 @@ class _RawExtras:
         self.installation_extra_attributes: dict[str, str] = {}
         # The installation's <P2PLinks> subtree as a namespace-stripped XML string ("" if absent).
         self.installation_p2p_links: str = ""
-        # Its <SplitInfos> subtree, the same way.
-        self.installation_split_infos: str = ""
         # Per-instance ComObjectInstanceRef overrides (flags/DPT/texts), per device: device id ->
         # {(RefId, ChannelId): override}. Read from the raw XML because xknxproject backfills texts
         # and resolves flags from the app default post-parse, so the parsed object can no longer tell
@@ -855,9 +853,6 @@ def _read_device_extras(contents: _ProjectContents) -> _RawExtras:
             if (value := installation.get(name)) is not None
         }
         extras.installation_p2p_links = _read_named_subtree(installation, "P2PLinks")
-        extras.installation_split_infos = _read_named_subtree(
-            installation, "SplitInfos"
-        )
     _best_effort("coupler extras", lambda: _read_coupler_extras(root, extras), None)
     _best_effort("locations extras", lambda: _read_locations_extras(root, extras), None)
     extras.trades = _best_effort("trades", lambda: _read_trades(root), [])
@@ -1766,7 +1761,6 @@ def _build(
     )
     installation.extra_attributes = extras.installation_extra_attributes or None
     installation.p2p_links_xml = extras.installation_p2p_links
-    installation.split_infos_xml = extras.installation_split_infos
     installation.default_line = extras.installation_default_line
     session.add(installation)
 
