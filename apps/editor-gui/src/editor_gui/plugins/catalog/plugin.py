@@ -46,6 +46,7 @@ class CatalogPlugin:
             online_filters=api.catalog.online_filters,
             find_local_product=self._local_product_of,
             can_add_to_project=lambda: api.project.is_open,
+            get_project_session=lambda: api.project.download_generation,
             plan_delete_product=self._plan_delete_product,
             delete_product=self._delete_product,
             export_product=self._export_product,

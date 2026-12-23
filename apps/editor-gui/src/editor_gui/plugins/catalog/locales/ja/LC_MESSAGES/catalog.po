@@ -106,6 +106,9 @@ msgstr "デバイスを追加するには、先にプロジェクトを開くか
 msgid "This product has no usable application program."
 msgstr "この製品には使用可能なアプリケーションプログラムがありません。"
 
+msgid "The product is in the local catalog now, but no device was added: the project it was chosen for has been closed."
+msgstr "製品はローカルカタログに追加されましたが、デバイスは追加されませんでした。選択時に開いていたプロジェクトが閉じられたためです。"
+
 msgid "Adding device…"
 msgstr "デバイスを追加中…"
 

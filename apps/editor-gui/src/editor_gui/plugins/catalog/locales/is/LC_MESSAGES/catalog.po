@@ -106,6 +106,9 @@ msgstr "Opnaðu eða búðu til verkefni fyrst til að bæta við tæki."
 msgid "This product has no usable application program."
 msgstr "Þessi vara hefur ekkert nothæft verkforrit."
 
+msgid "The product is in the local catalog now, but no device was added: the project it was chosen for has been closed."
+msgstr "Varan er nú í staðbundna vörulistanum, en engu tæki var bætt við: verkefninu sem hún var valin fyrir hefur verið lokað."
+
 msgid "Adding device…"
 msgstr "Bæti við tæki…"
 

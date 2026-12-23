@@ -311,6 +311,7 @@ class CatalogPanel:
         tell_refused: Callable[[str], None] = lambda _text: None,
         get_space: Callable[[], int | None] | None = None,
         set_space: Callable[[int | None], None] | None = None,
+        get_project_session: Callable[[], int] = lambda: 0,
     ) -> None:
         """``get_lines`` lists the lines (and sub-segments) a new device can go on, as (segment
         id, text); ``get_line`` is the one chosen (None: automatic), ``set_line`` chooses
@@ -318,7 +319,8 @@ class CatalogPanel:
         panel when not given). ``on_add_to_line`` adds a product on a line (segment id) into a
         room (space id or None) right away (a product's "Add to"). ``find_local_product`` gives
         the local product an online one (by item id) was imported as, None while it is not in
-        the local catalog."""
+        the local catalog. ``get_project_session`` identifies the open project: a product
+        downloaded to be added is only added to the one open when it was asked for."""
         self._get_lines = get_lines
         self._on_add_to_line = on_add_to_line
         self._tell_refused = tell_refused
@@ -394,11 +396,13 @@ class CatalogPanel:
         self._flat_total = 0
         # An online product is added as the local product it was imported as
         # (``find_local_product``), downloaded first when it is not in the local catalog yet. The
-        # one to add once its download is done: (item id, line or None for the one chosen); set
-        # from the download worker thread under _online_lock, added on the GUI thread.
+        # one to add once its download is done: (item id, line or None for the one chosen, the
+        # project session it was asked for in); set from the download worker thread under
+        # _online_lock, added on the GUI thread.
         self._find_local_product = find_local_product
         self._can_add_to_project = can_add_to_project
-        self._pending_add: tuple[str, int | None] | None = None
+        self._get_project_session = get_project_session
+        self._pending_add: tuple[str, int | None, int] | None = None
         # A failed online download: its error text (set by the worker under _online_lock), shown
         # in a modal window on the GUI thread instead of failing silently.
         self._download_error: str | None = None
@@ -1102,7 +1106,9 @@ class CatalogPanel:
             else None
         )
         if local is None:
-            self._start_download(item_id, add=(item_id, segment))
+            self._start_download(
+                item_id, add=(item_id, segment, self._get_project_session())
+            )
         elif segment is None:
             self._request_add(local)
         else:
@@ -1130,10 +1136,11 @@ class CatalogPanel:
             self._online_items_loading.discard(manufacturer_id)
 
     def _start_download(
-        self, item_id: str, add: tuple[str, int | None] | None = None
+        self, item_id: str, add: tuple[str, int | None, int] | None = None
     ) -> None:
         """Download the online product ``item_id`` into the local catalog (on a worker); with
-        ``add`` (item id, line or None), add it to the project once that worked."""
+        ``add`` (item id, line or None, project session), add it to that project once that
+        worked."""
         if self._download_online_item is None:
             return
         with self._online_lock:
@@ -1144,7 +1151,9 @@ class CatalogPanel:
             target=self._download_item, args=(item_id, add), daemon=True
         ).start()
 
-    def _download_item(self, item_id: str, add: tuple[str, int | None] | None) -> None:
+    def _download_item(
+        self, item_id: str, add: tuple[str, int | None, int] | None
+    ) -> None:
         assert self._download_online_item is not None
         ok = False
         err: str | None = None
@@ -1167,12 +1176,16 @@ class CatalogPanel:
                     self._open_download_error = True
 
     def _add_downloaded(self) -> None:
-        """Add the online product whose download (to add it) just finished."""
+        """Add the online product whose download (to add it) just finished, unless its project
+        was closed meanwhile: in another one, the id of its line means another line."""
         with self._online_lock:
             pending, self._pending_add = self._pending_add, None
         if pending is None:
             return
-        item_id, segment = pending
+        item_id, segment, session = pending
+        if session != self._get_project_session():
+            self._tell_refused(S.CATALOG_ADD_PROJECT_CLOSED)
+            return
         local = (
             self._find_local_product(item_id)
             if self._find_local_product is not None

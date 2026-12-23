@@ -353,6 +353,14 @@ class CatalogStrings:
         return _("This product has no usable application program.")
 
     @property
+    def CATALOG_ADD_PROJECT_CLOSED(self) -> str:
+        # An online product chosen for a project was downloaded after that project was closed.
+        return _(
+            "The product is in the local catalog now, but no device was added: the project it "
+            "was chosen for has been closed."
+        )
+
+    @property
     def ADDING_DEVICE(self) -> str:
         return _("Adding device…")
 

@@ -106,6 +106,9 @@ msgstr "Щоб додати пристрій, спочатку відкрийт�
 msgid "This product has no usable application program."
 msgstr "Цей продукт не має придатної прикладної програми."
 
+msgid "The product is in the local catalog now, but no device was added: the project it was chosen for has been closed."
+msgstr "Продукт тепер у локальному каталозі, але пристрій не додано: проєкт, для якого його вибрано, закрито."
+
 msgid "Adding device…"
 msgstr "Додавання пристрою…"
 

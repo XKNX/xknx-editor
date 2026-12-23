@@ -106,6 +106,9 @@ msgstr "Për të shtuar një pajisje, fillimisht hapni ose krijoni një projekt.
 msgid "This product has no usable application program."
 msgstr "Ky produkt nuk ka program aplikativ të përdorshëm."
 
+msgid "The product is in the local catalog now, but no device was added: the project it was chosen for has been closed."
+msgstr "Produkti tani është në katalogun lokal, por nuk u shtua asnjë pajisje: projekti për të cilin u zgjodh është mbyllur."
+
 msgid "Adding device…"
 msgstr "Po shtohet pajisja…"
 

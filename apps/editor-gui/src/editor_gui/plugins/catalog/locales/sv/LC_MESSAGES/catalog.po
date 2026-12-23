@@ -106,6 +106,9 @@ msgstr "Öppna eller skapa ett projekt först för att lägga till en apparat."
 msgid "This product has no usable application program."
 msgstr "Den här produkten har inget användbart applikationsprogram."
 
+msgid "The product is in the local catalog now, but no device was added: the project it was chosen for has been closed."
+msgstr "Produkten finns nu i den lokala katalogen, men ingen apparat lades till: projektet den valdes för har stängts."
+
 msgid "Adding device…"
 msgstr "Lägger till enhet…"
 

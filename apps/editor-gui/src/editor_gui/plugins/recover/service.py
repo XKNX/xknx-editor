@@ -93,6 +93,8 @@ class RecoverEntry:
     error: str | None = None
     # The device this recovery added to the project, which a search again replaces.
     device_id: int | None = None
+    # The project session it was added in: in another project, its id is another device's.
+    device_session: int | None = None
 
     @property
     def recoverable(self) -> bool:
@@ -694,7 +696,7 @@ class RecoverService:
     def start_search_again(self) -> None:
         """Search the parameters of the selected devices whose result does not fit what was read
         off them again, with ``effort``, in what was read: no bus. A device already added to
-        the project is replaced when the search ends (see :meth:`_finish_search`)."""
+        the open project is replaced when the search ends (see :meth:`_finish_search`)."""
         if self.busy or self._search is not None:
             return
         targets = [entry for entry in self.entries if _incomplete(entry)]
@@ -744,7 +746,7 @@ class RecoverService:
 
     def _finish_search(self) -> None:
         """Take the results of a finished search again: each device gets its new result, and
-        one this recovery added to the project is replaced by it (one undo step)."""
+        one this recovery added to the project open now is replaced by it (one undo step)."""
         search = self._search
         if search is None or not search.done():
             return
@@ -769,6 +771,7 @@ class RecoverService:
             if (
                 entry.applied
                 and replaced is not None
+                and entry.device_session == self._api.project.download_generation
                 and self._api.project.find_device_by_node_id(replaced) is not None
             ):
                 self._add_recovered(entry, ga_ids, replace=replaced)
@@ -1464,6 +1467,7 @@ class RecoverService:
                 if smarttouch.supports(application):
                     smarttouch.apply_recovered(project, device_id, recovered)
                 entry.device_id = device_id
+                entry.device_session = project.download_generation
                 added = True
         except Exception as exc:  # never crash the render loop / batch on one device
             # Not marked applied: an explicit add tries it again (live auto-apply does

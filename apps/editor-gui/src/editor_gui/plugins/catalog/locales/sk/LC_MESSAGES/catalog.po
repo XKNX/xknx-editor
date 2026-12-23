@@ -106,6 +106,9 @@ msgstr "Na pridanie zariadenia najprv otvorte alebo vytvorte projekt."
 msgid "This product has no usable application program."
 msgstr "Tento produkt nemá žiadny použiteľný aplikačný program."
 
+msgid "The product is in the local catalog now, but no device was added: the project it was chosen for has been closed."
+msgstr "Produkt je teraz v lokálnom katalógu, ale nebolo pridané žiadne zariadenie: projekt, pre ktorý bol vybraný, bol zatvorený."
+
 msgid "Adding device…"
 msgstr "Pridáva sa zariadenie…"
 

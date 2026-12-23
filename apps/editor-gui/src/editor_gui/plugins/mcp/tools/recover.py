@@ -411,8 +411,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         """Search the parameters of the selected devices whose result does not fit what was read
         off them (an entry's recovered.complete is false) again, in what was read, with the
         search effort set (Search Again); needs no bus. A device this recovery already added to
-        the open project is replaced by the new result, one undoable step. Waits up to
-        ``timeout`` s; returns the state as recover_status does."""
+        the open project is replaced by the new result, one undoable step; not when the project
+        was closed or opened again since, or another one opened. Waits up to ``timeout`` s;
+        returns the state as recover_status does."""
         recover = service()
 
         def _start() -> str | None:
