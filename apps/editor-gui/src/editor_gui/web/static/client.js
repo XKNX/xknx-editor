@@ -908,7 +908,30 @@
     "F1", "F2", "F3", "F4", "F5", "F6", "F7", "F8", "F9", "F10", "F11", "F12", "BrowserBack",
     "BrowserForward"]);
 
+  // While Cmd is held, macOS reports no keyup for other keys, only repeated keydowns: the app would
+  // take Z for held after Cmd+Z and repeat it. So a key pressed with Cmd goes out as a complete
+  // press, a repeat as another one, and keys already down are released when Cmd goes down.
+  const heldKeys = new Set();
+  // To the app each repeat is a new press: only keys where that is wanted (undo, redo, moving and
+  // deleting), so that a held Cmd+S saves once. Backspace repeats only in a text field: elsewhere
+  // it goes back once (Bus Diagram).
+  const REPEATED_WITH_CMD = new Set(["KeyZ", "KeyY", "Backspace", "Delete", "ArrowLeft", "ArrowRight",
+    "ArrowUp", "ArrowDown", "PageUp", "PageDown"]);
+  // Their keyup is reported with Cmd held too.
+  const MODIFIER_KEYS = new Set(["Meta", "Control", "Shift", "Alt", "CapsLock"]);
+
+  function repeatsWithCmd(code) {
+    return REPEATED_WITH_CMD.has(code) && (textInput || code !== "Backspace");
+  }
+
+  function releaseHeldKeys() {
+    for (const code of heldKeys) send({ t: "key", code, d: false });
+    heldKeys.clear();
+  }
+
   keys.addEventListener("keydown", (e) => {
+    // Also while a word is composed: the key that started it may still be down.
+    if (IS_MAC && e.key === "Meta") releaseHeldKeys();
     if (e.isComposing) return;
     if (e.key === "Control" || e.key === "Meta") selectForCopy(true);
     const m = mods(e);
@@ -925,12 +948,19 @@
       e.preventDefault();
       return;
     }
+    const modifier = MODIFIER_KEYS.has(e.key);
     send(m);
-    send({ t: "key", code: keyCode(e.code), d: true });
+    if (IS_MAC && e.metaKey && !modifier) {
+      if (!e.repeat || repeatsWithCmd(e.code)) send({ t: "press", code: e.code, r: e.repeat });
+    } else {
+      send({ t: "key", code: keyCode(e.code), d: true });
+      if (!modifier) heldKeys.add(e.code);
+    }
     if (OWN_KEYS.has(e.code) || (shortcut && e.code !== "KeyC" && e.code !== "KeyX")) e.preventDefault();
   });
   keys.addEventListener("keyup", (e) => {
     if (e.key === "Control" || e.key === "Meta") selectForCopy(false);
+    heldKeys.delete(e.code);
     send(mods(e));
     send({ t: "key", code: keyCode(e.code), d: false });
   });
@@ -1182,6 +1212,7 @@
   });
   keys.addEventListener("blur", () => {
     if (refocusing || pasteBoxOpen || !copyBox.hidden) return;
+    heldKeys.clear();  // the app releases every key when it loses the focus
     send({ t: "mods", c: false, s: false, a: false, m: false });
     send({ t: "focus", f: false });
   });
