@@ -5662,6 +5662,9 @@ msgstr "Ndryshimi nuk u ruajt: një program tjetër po përdor skedarin e projek
 msgid "The change was not saved: the project file {path} could not be written. Check the disk and try again, or save the project somewhere else with {save_as}."
 msgstr "Ndryshimi nuk u ruajt: nuk mund të shkruhej në skedarin e projektit {path}. Kontrolloni diskun dhe provoni përsëri, ose ruajeni projektin diku tjetër me {save_as}."
 
+msgid "The change was not saved: another editor has changed the project {path} since it was opened here. Open the project again to go on with its current state."
+msgstr "Ndryshimi nuk u ruajt: një editor tjetër e ka ndryshuar projektin {path} që kur u hap këtu. Hapeni përsëri projektin për të vazhduar me gjendjen e tij aktuale."
+
 msgid "The project file {path} is write-protected, so changes cannot be saved. To edit the project, save it somewhere else with {save_as}."
 msgstr "Skedari i projektit {path} është i mbrojtur nga shkrimi, prandaj ndryshimet nuk mund të ruhen. Për ta redaktuar projektin, ruajeni diku tjetër me {save_as}."
 

@@ -5599,6 +5599,9 @@ msgstr "変更は保存されませんでした。別のプログラムがプロ
 msgid "The change was not saved: the project file {path} could not be written. Check the disk and try again, or save the project somewhere else with {save_as}."
 msgstr "変更は保存されませんでした。プロジェクトファイル {path} に書き込めませんでした。ディスクを確認してもう一度試すか、{save_as} でプロジェクトを別の場所に保存してください。"
 
+msgid "The change was not saved: another editor has changed the project {path} since it was opened here. Open the project again to go on with its current state."
+msgstr "変更は保存されませんでした。プロジェクト {path} は、ここで開いた後に別のエディターによって変更されています。現在の状態で作業を続けるには、プロジェクトを開き直してください。"
+
 msgid "The project file {path} is write-protected, so changes cannot be saved. To edit the project, save it somewhere else with {save_as}."
 msgstr "プロジェクトファイル {path} は書き込み禁止のため、変更を保存できません。プロジェクトを編集するには、{save_as} で別の場所に保存してください。"
 

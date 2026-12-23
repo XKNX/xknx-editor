@@ -698,9 +698,11 @@ class DownloadsMixin(Declared):
         taken it. A device that held no Tool Key counts as having it then: its FDSK is tried too.
         Else the key it held stays noted, as the project would lose that one."""
         device = self.find_device_by_node_id(node_id)
-        if device is not None and (tool_key_loaded or tool_key_sent):
+        if device is not None and tool_key_loaded:
+            self.set_tool_key_loaded(device)
+        elif device is not None and tool_key_sent:
             keys = self.device_keys(device)
-            if tool_key_loaded or (keys is not None and keys.loaded_tool_key is None):
+            if keys is not None and keys.loaded_tool_key is None:
                 self.set_tool_key_loaded(device)
         parts = {
             part

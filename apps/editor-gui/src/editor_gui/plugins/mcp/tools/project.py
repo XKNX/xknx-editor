@@ -33,6 +33,7 @@ from editor_gui.device import (
 )
 from editor_gui.device_plugins import parameters_in_plugin
 from editor_gui.import_note_texts import notes_data
+from editor_gui.instances import others, with_project
 from editor_gui.parameter_search import parameter_matches
 from editor_gui.plugins.mcp.context import (
     McpContext,
@@ -51,6 +52,7 @@ from editor_gui.plugins.project.space_text import default_name, space_error_text
 from editor_gui.plugins.project.space_usages import SPACE_USAGES
 from editor_gui.plugins.project.strings import S as PROJECT_S
 from editor_gui.settings import config_dir, export_schema
+from editor_gui.strings import S as APP_S
 from editor_gui.time_format import time_pattern, time_text, unit_text
 from xknxeditor.proj.core.ga_export import CSV_SEPARATORS, GaCsvExport
 from xknxeditor.proj.core.medium import (
@@ -1749,7 +1751,11 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         local copy changed but is damaged, and the file on the drive is intact, that file is
         opened. ``notices`` then names the file the damaged copy is kept as. Tell the user: the
         project may lack their last changes. "network" also opens the file on the drive when only
-        the local copy changed, for a copy that cannot be opened though no damage was found."""
+        the local copy changed, for a copy that cannot be opened though no damage was found.
+
+        ``notices`` also tells when another editor on this computer has the project open. Tell
+        the user, and close it in one of the two before changing it: once one editor has changed
+        the project, every change in the other fails until the project is opened there again."""
 
         def _open() -> None:
             try:
@@ -1761,7 +1767,11 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                     "other one is kept as a separate file."
                 ) from exc
 
+        # Not on the UI thread: it asks the other editors.
+        running = others()
         notices = _switch(_open)
+        if project.path is not None and with_project(str(project.path), running):
+            notices.append(APP_S.PROJECT_ELSEWHERE_TEXT.format(name=project.path.name))
         return {
             "open": True,
             "path": str(project.path) if project.path else None,

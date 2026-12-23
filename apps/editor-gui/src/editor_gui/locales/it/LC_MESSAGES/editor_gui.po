@@ -1315,8 +1315,8 @@ msgstr "Quell'istanza di XKNX Editor è stata chiusa nel frattempo."
 msgid "Project Already Open"
 msgstr "Progetto già aperto"
 
-msgid "{name} is already open in another XKNX Editor. Editing it in two editors at once can overwrite changes."
-msgstr "{name} è già aperto in un altro XKNX Editor. Modificarlo contemporaneamente in due editor può sovrascrivere le modifiche."
+msgid "{name} is already open in another XKNX Editor. Once one of the two has changed it, the other can change it only after opening it again."
+msgstr "{name} è già aperto in un altro XKNX Editor. Quando uno dei due lo ha modificato, l'altro può modificarlo solo dopo averlo riaperto."
 
 msgid "Open Anyway"
 msgstr "Apri comunque"

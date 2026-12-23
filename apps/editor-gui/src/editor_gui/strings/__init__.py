@@ -2734,8 +2734,8 @@ class _CombinedStrings(BaseStrings, MenuStrings):
     @property
     def PROJECT_ELSEWHERE_TEXT(self) -> str:
         return _(
-            "{name} is already open in another XKNX Editor. Editing it in two editors at once can "
-            "overwrite changes."
+            "{name} is already open in another XKNX Editor. Once one of the two has changed it, "
+            "the other can change it only after opening it again."
         )
 
     @property

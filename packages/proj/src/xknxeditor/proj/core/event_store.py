@@ -11,11 +11,12 @@ a parameter edit that shows and hides group objects without links is not, as it 
 """
 
 import json
+import sqlite3
 from collections.abc import Callable, Collection, Generator, Sequence
 from contextlib import contextmanager
 from dataclasses import dataclass
 from datetime import UTC, datetime
-from typing import Any
+from typing import Any, NamedTuple
 
 from sqlalchemy import delete, inspect, select
 from sqlalchemy import event as sa_event
@@ -178,12 +179,38 @@ def _entry(model: EventModel) -> HistoryEntry:
     )
 
 
-class EventStore:
-    """The redo cache assumes this store is the only writer of the events table."""
+# Every step made, undone, redone or grouped changes one of the first two. A step is known by its
+# time too, as SQLite gives the number of a dropped one to the next.
+_HISTORY_STATE = """SELECT
+  (SELECT id || ' ' || timestamp FROM events WHERE NOT reverted ORDER BY id DESC LIMIT 1),
+  (SELECT id || ' ' || timestamp FROM events ORDER BY id DESC LIMIT 1),
+  (SELECT password_check FROM projects LIMIT 1)"""
 
-    def __init__(self, session: Session) -> None:
+
+class _HistoryState(NamedTuple):
+    # The last step that is done, and the last one of all.
+    done: str | None
+    last: str | None
+    password: str | None
+
+
+def _changed_elsewhere() -> Exception:
+    return RuntimeError("another program has changed the project")
+
+
+class EventStore:
+    """The redo cache assumes this store is the only writer of the events table. Another editor
+    with the same file open can be one too: each step is refused then with the error ``changed``
+    makes (see :meth:`_begin_step`), or it would drop the other's steps as a redo branch."""
+
+    def __init__(
+        self, session: Session, changed: Callable[[], Exception] = _changed_elsewhere
+    ) -> None:
         self._session = session
+        self._changed = changed
         self._cursor = self._calculate_cursor()
+        # The history in the file as this store left it.
+        self._left = self._history_state()
         # The Edit menu asks every frame. Only opening and redoing leave the
         # existence of another reverted event unknown.
         self._can_redo: bool | None = None
@@ -285,14 +312,14 @@ class EventStore:
         """Try steps out: what is appended, undone or redone inside is taken back at the end,
         with the history as it was. Yields a set that fills with the devices whose group
         communication the steps change, loaded or not."""
-        cursor, can_redo = self._cursor, self._can_redo
+        cursor, can_redo, left = self._cursor, self._can_redo, self._left
         self._trial = affected = set[int]()
         try:
             yield affected
         finally:
             self._trial = None
             self._session.rollback()
-            self._cursor, self._can_redo = cursor, can_redo
+            self._cursor, self._can_redo, self._left = cursor, can_redo, left
 
     def commit(self) -> None:
         """Store what was changed; a trial only tries it out."""
@@ -300,6 +327,49 @@ class EventStore:
             self._session.commit()
         else:
             self._session.flush()
+
+    def _history_state(self) -> _HistoryState:
+        """The history as it is in the file, or will be with what is written so far."""
+        # Asked twice at every step, so past the ORM. The password is before the large columns.
+        connection = self._session.connection().connection.driver_connection
+        assert isinstance(connection, sqlite3.Connection)
+        return _HistoryState(*connection.execute(_HISTORY_STATE).fetchone())
+
+    def commit_history(self) -> None:
+        """:meth:`commit` a change of the history or of the project's password."""
+        self._session.flush()
+        left = self._history_state()
+        self.commit()
+        self._left = left
+
+    def _known_state(self) -> _HistoryState:
+        """The state in the file, read so that a locked file raises a ``ProjectWriteError``."""
+        row = self._session.connection().exec_driver_sql(_HISTORY_STATE).one()
+        return _HistoryState(*row)
+
+    def require_unchanged(self) -> None:
+        """Raise when another program has changed the history or the password since this store
+        did last: what was read before is out of date then, and only opening the project again
+        helps. For a change that is no step; a step begins with :meth:`_begin_step`."""
+        if self._known_state() != self._left:
+            raise self._changed()
+
+    def require_same_password(self) -> None:
+        """Raise when another program has changed the project's password: what is encrypted with
+        the one known here could not be read any more."""
+        if self._known_state().password != self._left.password:
+            raise self._changed()
+
+    def _begin_step(self) -> None:
+        """Keep other programs from writing until the step is committed or rolled back, and
+        raise when one has changed the project before (see :meth:`require_unchanged`)."""
+        connection = self._session.connection()
+        driver = connection.connection.driver_connection
+        assert isinstance(driver, sqlite3.Connection)
+        if not driver.in_transaction:
+            connection.exec_driver_sql("BEGIN IMMEDIATE")
+        if self._history_state() != self._left:
+            raise self._changed()
 
     def _run(
         self, event: Event, step: Callable[[Session], None], *, undo: bool
@@ -408,6 +478,7 @@ class EventStore:
         # re-raise: the redo-branch truncation is undone too, and the cursor stays put, so the store
         # is left exactly as before the failed append.
         try:
+            self._begin_step()
             # Consecutive edits have no redo branch to discard. After opening or
             # redoing it may still be unknown, even with the cursor at zero.
             if self._can_redo is not False:
@@ -427,7 +498,7 @@ class EventStore:
             self._session.add(model)
             self._session.flush()
             event_id = model.id
-            self.commit()
+            self.commit_history()
         except Exception:
             self._session.rollback()
             raise
@@ -470,12 +541,14 @@ class EventStore:
         if any(model.reverted for model in models):
             return
         if len(models) == 1 and label is not None:
+            self.require_unchanged()
             self._name_composite(models[0], label)
         if len(models) < 2:
             return
         events = [deserialize_event(model.type, model.data) for model in models]
         composite = CompositeEvent(events=events, label=label)
         try:
+            self._begin_step()
             for model in models:
                 self._session.delete(model)
             grouped = EventModel(
@@ -487,7 +560,7 @@ class EventStore:
             self._session.add(grouped)
             self._session.flush()
             event_id = grouped.id
-            self._session.commit()
+            self.commit_history()
         except Exception:
             self._session.rollback()
             raise
@@ -496,9 +569,11 @@ class EventStore:
 
     def undo(self) -> bool:
         if not self.can_undo():
+            self.require_unchanged()
             return False
 
         try:
+            self._begin_step()
             model = self._session.get(EventModel, self._cursor)
             if model is None:
                 return False
@@ -516,7 +591,7 @@ class EventStore:
                 .order_by(EventModel.id.desc())
                 .limit(1)
             ).scalar()
-            self.commit()
+            self.commit_history()
         except Exception:
             self._session.rollback()
             raise
@@ -542,6 +617,7 @@ class EventStore:
         """Drop the events above the cursor and put ``branch`` (a :meth:`redo_branch` taken at
         this cursor) back as the events ``redo`` applies again, with their ids."""
         try:
+            self._begin_step()
             self._session.execute(
                 delete(EventModel).where(EventModel.id > self._cursor)
             )
@@ -555,14 +631,19 @@ class EventStore:
                 )
                 for entry in branch
             )
-            self._session.commit()
+            self.commit_history()
         except Exception:
             self._session.rollback()
             raise
         self._can_redo = bool(branch)
 
     def redo(self) -> bool:
+        if not self.can_redo():
+            self.require_unchanged()
+            return False
+
         try:
+            self._begin_step()
             next_id = self._session.execute(
                 select(EventModel.id)
                 .where(EventModel.id > self._cursor)
@@ -583,7 +664,7 @@ class EventStore:
             stamp_modified(self._session, event)
             self._store(model, event)
             model.reverted = False
-            self.commit()
+            self.commit_history()
         except Exception:
             self._session.rollback()
             raise

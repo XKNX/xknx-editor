@@ -51,6 +51,7 @@ class WriteProblem(Enum):
     FULL = auto()  # no space left on the disk
     IN_USE = auto()  # another program holds the file
     FAILED = auto()  # the disk or the connection to it fails
+    CHANGED = auto()  # another editor has changed the project since it was opened
 
 
 class ProjectWriteError(ProjectStorageError):
@@ -70,6 +71,8 @@ def write_error_text(problem: WriteProblem, path: Path) -> str:
         WriteProblem.FULL: "the disk is full",
         WriteProblem.IN_USE: "another program is using it",
         WriteProblem.FAILED: "the disk reports an error",
+        WriteProblem.CHANGED: "another editor has changed the project since it was opened here, "
+        "so it has to be opened again",
     }[problem]
     return f"The change was not saved to the project file {path}: {reason}."
 
