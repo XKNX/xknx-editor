@@ -14,9 +14,10 @@ from typing import Any, cast
 import pytest
 from imgui_bundle import imgui
 
-from editor_gui import main
+from editor_gui import main, settings
 from editor_gui.concurrency import MainThreadExecutor
 from editor_gui.main import KnxGuiApp
+from editor_gui.plugins.backups import settings as backup_settings
 from editor_gui.plugins.backups.plugin import BackupsPlugin
 from editor_gui.plugins.base.api import API_VERSION, PluginAPI
 from editor_gui.plugins.catalog.plugin import CatalogPlugin
@@ -121,8 +122,12 @@ def test_a_secure_device_is_added_once_the_password_is_answered(
 
 
 def test_a_restored_project_is_opened_again(
-    app: _RealTasks, monkeypatch: pytest.MonkeyPatch
+    app: _RealTasks, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
+    # Not the user's own backup settings and folder, nor their running editors.
+    monkeypatch.setattr(settings, "config_dir", lambda: tmp_path)
+    monkeypatch.setattr(backup_settings, "config_dir", lambda: tmp_path)
+    monkeypatch.setattr(main, "others", list)
     app._project_service.close()
     plugin = BackupsPlugin(app.api, open_project=app._do_open_project)
     monkeypatch.setattr(plugin._service, "restore_file", lambda _backup, _path: None)
