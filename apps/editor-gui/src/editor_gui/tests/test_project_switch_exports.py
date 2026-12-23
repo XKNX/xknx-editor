@@ -119,6 +119,8 @@ class _ExportApp(_App):
 
 @pytest.fixture
 def app(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[_ExportApp]:
+    # Use the fake file picker directly unless the test installs a fake Linux portal.
+    monkeypatch.setattr(main, "sys", SimpleNamespace(platform="win32"))
     config = tmp_path / "config"
     config.mkdir()
     monkeypatch.setattr(settings, "config_dir", lambda: config)
