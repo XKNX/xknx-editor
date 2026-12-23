@@ -4,29 +4,59 @@ device confirmed it."""
 from __future__ import annotations
 
 import importlib
+from collections.abc import Callable
+from dataclasses import replace
 from types import SimpleNamespace
-from typing import cast
+from typing import Any, cast
 
 import pytest
 from xknx import XKNX
 from xknx.exceptions import ManagementConnectionRefused, ManagementConnectionTimeout
+from xknx.telegram import IndividualAddress
+from xknx.telegram.apci import RestartMasterReset
 
+from xknxeditor.download.data_secure import DeviceSecurity
 from xknxeditor.download.download import DownloadResult
-from xknxeditor.download.errors import ConnectionNotTaken, MasterResetRefused
+from xknxeditor.download.errors import (
+    ConnectionNotTaken,
+    FrameNotSent,
+    MasterResetRefused,
+)
+from xknxeditor.download.factory_image import FactoryImage
+from xknxeditor.download.image import DownloadImage
+from xknxeditor.download.load_state import LoadState
 from xknxeditor.download.scope import DownloadScope
+from xknxeditor.namespaces.intermediate.ld_ctrl_connect_t import LdCtrlConnect
+from xknxeditor.namespaces.intermediate.ld_ctrl_disconnect_t import LdCtrlDisconnect
+from xknxeditor.namespaces.intermediate.ld_ctrl_master_reset_t import LdCtrlMasterReset
 from xknxeditor.prod import MasterData
 
+from .test_factory_optimization import (
+    _FACTORY,  # pyright: ignore[reportPrivateUsage]
+    _PRODUCT_STAMP,  # pyright: ignore[reportPrivateUsage]
+)
+from .test_secure_config import _tables  # pyright: ignore[reportPrivateUsage]
 from .test_wire_audit import CaptureDevice, capture_application, capture_master
 
 
-async def _unload(
-    monkeypatch: pytest.MonkeyPatch, device: CaptureDevice, scope: DownloadScope
+async def _download(
+    monkeypatch: pytest.MonkeyPatch,
+    device: CaptureDevice,
+    scope: DownloadScope,
+    *,
+    secure: bool = True,
+    prepare: Callable[[DownloadImage], DownloadImage] = lambda image: image,
+    **options: Any,
 ) -> DownloadResult:
+    """Download to ``device``, which is gone from its address once it has got a reset that
+    takes the address (erase code 2)."""
     dl = importlib.import_module("xknxeditor.download.download")
     app, image = capture_application()
-    monkeypatch.setattr(app.program, "is_secure_enabled", True)
+    monkeypatch.setattr(app.program, "is_secure_enabled", secure)
 
     async def open_() -> CaptureDevice:
+        if device.master_reset == (2, 0):
+            raise ManagementConnectionTimeout("no device at the old address")
         return device
 
     async def close() -> None:
@@ -41,11 +71,12 @@ async def _unload(
         cast(XKNX, object()),
         "1.1.5",
         app,
-        image=image,
+        image=prepare(image),
         master=cast(MasterData, SimpleNamespace(raw=capture_master())),
         scope=scope,
         max_apdu_length=15,
         expected_descriptor=0x07B0,
+        **options,
     )
 
 
@@ -64,15 +95,14 @@ async def test_a_confirmed_reset(
 ) -> None:
     device = CaptureDevice()
     device.master_reset_process_time = process_time
-    result = await _unload(monkeypatch, device, scope)
+    result = await _download(monkeypatch, device, scope)
     assert device.master_reset == (erase_code, 0)
     assert result.factory_reset is factory_reset
     assert not result.reset_unconfirmed
 
 
 @pytest.mark.parametrize(
-    "unanswered",
-    [ManagementConnectionRefused, ManagementConnectionTimeout, ConnectionNotTaken],
+    "unanswered", [ManagementConnectionRefused, ManagementConnectionTimeout]
 )
 @pytest.mark.parametrize(("scope", "erase_code", "_factory_reset"), _SCOPES)
 async def test_a_reset_the_device_did_not_confirm(
@@ -84,16 +114,135 @@ async def test_a_reset_the_device_did_not_confirm(
 ) -> None:
     device = CaptureDevice()
     device.master_reset_unanswered = unanswered
-    result = await _unload(monkeypatch, device, scope)
+    result = await _download(monkeypatch, device, scope)
     assert device.master_reset == (erase_code, 0)
     assert not result.factory_reset
     assert result.reset_unconfirmed
 
 
-async def test_a_refused_reset_fails_the_unload(
+@pytest.mark.parametrize("unsent", [ConnectionNotTaken, FrameNotSent])
+@pytest.mark.parametrize("scope", [DownloadScope.UNLOAD_ALL, DownloadScope.UNLOAD])
+async def test_a_reset_that_could_not_be_sent_fails_the_download(
+    monkeypatch: pytest.MonkeyPatch, scope: DownloadScope, unsent: type[Exception]
+) -> None:
+    # Nothing follows it that would find the device not reset.
+    device = CaptureDevice()
+    device.master_reset_unanswered = unsent
+    with pytest.raises(unsent):
+        await _download(monkeypatch, device, scope)
+
+
+async def test_a_refused_reset_fails_the_download(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     device = CaptureDevice()
     device.master_reset_error_code = 1
     with pytest.raises(MasterResetRefused, match="access denied"):
-        await _unload(monkeypatch, device, DownloadScope.UNLOAD_ALL)
+        await _download(monkeypatch, device, DownloadScope.UNLOAD_ALL)
+
+
+@pytest.mark.usefixtures("no_pauses")
+async def test_a_download_goes_on_after_a_reset_that_is_not_confirmed(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    # Some devices (Hager, mask 07B0, #130) restart without answering it. What follows in the
+    # download finds a device that was not reset, so its result is not in doubt.
+    dl = importlib.import_module("xknxeditor.download.download")
+    resolve = dl._resolve_controls
+
+    def with_reset(*args: Any) -> list[object]:
+        return [LdCtrlMasterReset(erase_code=5, channel_number=0), *resolve(*args)]
+
+    monkeypatch.setattr(dl, "_resolve_controls", with_reset)
+    device = CaptureDevice()
+    device.master_reset_unanswered = ManagementConnectionTimeout
+    result = await _download(monkeypatch, device, DownloadScope.APPLICATION)
+    assert device.master_reset == (5, 0)
+    assert LoadState.LOADED in device.load_states.values()
+    assert not result.reset_unconfirmed
+    assert not result.factory_reset
+
+
+@pytest.fixture
+def no_pauses(monkeypatch: pytest.MonkeyPatch) -> None:
+    async def sleep(_seconds: float) -> None:
+        pass
+
+    monkeypatch.setattr("xknxeditor.download.procedure.asyncio.sleep", sleep)
+
+
+def _with_secured_groups(image: DownloadImage) -> DownloadImage:
+    return replace(image, security_tables=_tables())
+
+
+def _with_factory_stamp(image: DownloadImage) -> DownloadImage:
+    return replace(image, factory_image=FactoryImage(_FACTORY, _PRODUCT_STAMP))
+
+
+_SECURITY: dict[str, Any] = {
+    "security": DeviceSecurity(IndividualAddress("1.1.5"), bytes(range(16)))
+}
+
+
+@pytest.mark.usefixtures("no_pauses")
+@pytest.mark.parametrize(
+    ("prepare", "options"),
+    [
+        (_with_secured_groups, {"tool_key": bytes(range(16))}),
+        (lambda image: image, {"disable_security": True}),
+        (lambda image: image, {"routing_blocking": True}),
+        (_with_factory_stamp, {}),
+    ],
+    ids=["secured groups", "security deactivated", "coupler", "factory stamp"],
+)
+@pytest.mark.parametrize("scope", [DownloadScope.UNLOAD_ALL, DownloadScope.UNLOAD])
+async def test_the_reset_of_an_unload_is_all_the_device_gets(
+    monkeypatch: pytest.MonkeyPatch,
+    scope: DownloadScope,
+    prepare: Callable[[DownloadImage], DownloadImage],
+    options: dict[str, Any],
+) -> None:
+    # Whatever followed it would go to an address the device no longer has, or into the device
+    # that was just emptied.
+    device = CaptureDevice()
+    result = await _download(
+        monkeypatch, device, scope, prepare=prepare, **_SECURITY, **options
+    )
+    assert result.factory_reset is (scope is DownloadScope.UNLOAD_ALL)
+    assert isinstance(device.sent[-1], RestartMasterReset)
+
+    device = CaptureDevice()
+    device.master_reset_unanswered = FrameNotSent
+    with pytest.raises(FrameNotSent):
+        await _download(
+            monkeypatch, device, scope, prepare=prepare, **_SECURITY, **options
+        )
+
+
+@pytest.mark.usefixtures("no_pauses")
+async def test_an_unload_procedure_with_a_reset_tells_whether_it_was_confirmed(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    # That of a TP/RF media coupler (mask 2920), without KNX Data Secure.
+    dl = importlib.import_module("xknxeditor.download.download")
+    monkeypatch.setattr(
+        dl,
+        "resolve_download_controls",
+        lambda *_args, **_kwargs: [
+            LdCtrlConnect(),
+            LdCtrlMasterReset(erase_code=7, channel_number=0),
+            LdCtrlDisconnect(),
+        ],
+    )
+    for unanswered in (None, ManagementConnectionTimeout):
+        device = CaptureDevice()
+        device.master_reset_unanswered = unanswered
+        result = await _download(
+            monkeypatch, device, DownloadScope.UNLOAD, secure=False
+        )
+        assert result.reset_unconfirmed is (unanswered is not None)
+        assert not result.factory_reset
+    device = CaptureDevice()
+    device.master_reset_unanswered = FrameNotSent
+    with pytest.raises(FrameNotSent):
+        await _download(monkeypatch, device, DownloadScope.UNLOAD, secure=False)

@@ -132,8 +132,8 @@ class DownloadResult:
     # Whether an unload reset the device to its factory state with its individual address
     # (a secure device then uses its FDSK again), confirmed by the device.
     factory_reset: bool = False
-    # Whether an unload by a reset was not confirmed by the device (or the reset could not be
-    # sent): it may have been reset or still hold everything, its Tool Key too.
+    # Whether an unload sent the device a reset it did not confirm: it may have been reset or
+    # still hold everything, its Tool Key too.
     reset_unconfirmed: bool = False
     property_reads: Mapping[tuple[int, int, int], bytes] = field(
         default_factory=dict[tuple[int, int, int], bytes]
@@ -208,6 +208,10 @@ def _resolve_controls(
     ):
         controls = with_ip_config_controls(application, controls, ip_config)
     if security is None:
+        return controls
+    if scope in _UNLOAD_SCOPES and unloads_by_master_reset(application):
+        # Nothing goes with the reset: it empties the device, and one that takes the address
+        # leaves none to write to.
         return controls
     if disable_security:
         position = insert_position(application, controls)
@@ -1139,7 +1143,7 @@ async def download(
             used_memory_cap,
         )
     # The factory reset of an unload of everything took the individual address too.
-    reset_unconfirmed = master_reset and runner.reset_unconfirmed
+    reset_unconfirmed = scope in _UNLOAD_SCOPES and runner.reset_unconfirmed
     factory_reset = (
         scope is DownloadScope.UNLOAD_ALL and master_reset and not reset_unconfirmed
     )

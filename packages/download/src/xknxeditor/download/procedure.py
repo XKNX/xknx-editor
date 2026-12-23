@@ -1796,9 +1796,12 @@ class LoadProcedureRunner:
             self._restart_at = time.monotonic()
             return
         if isinstance(control, LdCtrlMasterReset):
+            unload = self.scope in (DownloadScope.UNLOAD, DownloadScope.UNLOAD_ALL)
             programmer = await self._bus()
             process_time = await programmer.master_reset(
-                control.erase_code, control.channel_number
+                control.erase_code,
+                control.channel_number,
+                must_be_sent=unload,
             )
             self.restarted = True
             # Like a Restart, the device drops the connection; additionally it
@@ -1813,7 +1816,8 @@ class LoadProcedureRunner:
                 self.reset_unconfirmed = True
                 process_time = UNCONFIRMED_MASTER_RESET_COOLDOWN
             self._pending_cooldown = max(self._restart_cooldown, process_time)
-            await self._register_factory(control.erase_code)
+            if not unload:
+                await self._register_factory(control.erase_code)
             return
         if isinstance(control, LdCtrlUnload):
             await self._unload(await self._resolve_index(control))

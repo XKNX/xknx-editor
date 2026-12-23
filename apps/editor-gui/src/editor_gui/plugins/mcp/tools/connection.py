@@ -1137,7 +1137,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         cancellation is pending. Check connection_operations before retrying.
         While it runs it reports the load control's
         progress, so a progress-capable client can show a bar. Returns {status, node_id, scope}: the
-        scope that ran (for PARTIAL the one it resolved to)."""
+        scope that ran (for PARTIAL the one it resolved to). ``status`` is "programmed", or
+        "not_confirmed" for an UNLOAD or UNLOAD_ALL whose reset the device did not confirm (some
+        devices restart without confirming): check the device, e.g. with
+        connection_read_device_info."""
 
         def read_capabilities(device: Device) -> PluginCapabilities | None:
             return ctx.run_locked(lambda: ctx.api.project.plugin_capabilities(device))
@@ -1201,22 +1204,28 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             raise ToolError(
                 "the device is commissioned securely: set a project password first"
             ) from exc
-        programmed = {"status": "programmed", "node_id": nid, "scope": resolved.name}
+
+        def programmed(result: object) -> dict[str, Any]:
+            unconfirmed = getattr(result, "reset_unconfirmed", False)
+            return {
+                "status": "not_confirmed" if unconfirmed else "programmed",
+                "node_id": nid,
+                "scope": resolved.name,
+            }
+
         address = device.individual_address
-        if (
-            _run_queued(
-                target,
-                requested,
-                timeout,
-                address,
-                mcp_ctx,
-                without_plugin=without_plugin,
-                current_address=current_address,
-                serial_number=serial,
-            )
-            is not None
-        ):
-            return programmed
+        item = _run_queued(
+            target,
+            requested,
+            timeout,
+            address,
+            mcp_ctx,
+            without_plugin=without_plugin,
+            current_address=current_address,
+            serial_number=serial,
+        )
+        if item is not None:
+            return programmed(item.result)
 
         # Prepare and start under one lock. Wait for the bus only after releasing it.
         def start() -> tuple[Future[Any] | None, IpSecureConfig | None]:
@@ -1269,7 +1278,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 project.record_ip_secure_download(device, ip_secure)
 
         _for_target(target, record, completed=True)
-        return programmed
+        return programmed(result)
 
     @tool("read", open_world=True)
     def connection_evaluate_device(
