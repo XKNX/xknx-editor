@@ -306,8 +306,9 @@ def test_new_layout_forgets_the_remembered_usual_layout(
     monkeypatch.setattr(main, "save_settings", lambda _name, data: saved.append(data))
     params = hello_imgui.DockingParams()
     _apply_new_layout_once(params)
+    # The version is saved at the end of the app, with the new layout.
     assert saved == [
-        {"layout_version": main._LAYOUT_VERSION, "locale": "de"}  # pyright: ignore[reportPrivateUsage]
+        {"layout_version": main._LAYOUT_VERSION - 1, "locale": "de"}  # pyright: ignore[reportPrivateUsage]
     ]
     assert (
         params.layout_condition == hello_imgui.DockingLayoutCondition.application_start
