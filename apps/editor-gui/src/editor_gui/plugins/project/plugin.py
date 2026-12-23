@@ -675,6 +675,7 @@ class ProjectPlugin:
             group_style=lambda: api.project.group_address_style,
             get_links_for_co=api.project.get_links_for_com_object,
             get_session=lambda: api.project.download_generation,
+            is_loading=lambda: api.project.loading,
         )
 
         self._tools_panel = ToolsPanel(
@@ -2248,11 +2249,12 @@ class ProjectPlugin:
                 errors.append(f"{co.name}: already linked")
                 continue
             # First *sending* link only: keep an existing sender rather than adding a second.
+            reasons: list[str] = []
             link_id = self._api.project.link_com_object_to_ga(
-                co.db_id, ga_id, is_sending=not has_sender
+                co.db_id, ga_id, is_sending=not has_sender, on_refused=reasons.append
             )
             if link_id is None:
-                errors.append(f"{co.name}: link failed")
+                errors.append(f"{co.name}: {' '.join(reasons) or 'link failed'}")
                 continue
             linked_addresses.add(ga_id)
             if not has_sender:
