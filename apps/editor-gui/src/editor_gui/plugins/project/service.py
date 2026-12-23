@@ -92,6 +92,7 @@ from editor_gui.plugins.project.service_mixins.app_change import AppChangeMixin
 from editor_gui.plugins.project.service_mixins.app_change import (
     UpdateApplicationResult as UpdateApplicationResult,
 )
+from editor_gui.plugins.project.service_mixins.carel import CarelMixin
 from editor_gui.plugins.project.service_mixins.carry_over import (
     CarryOverMixin,
     ObjectSettings,
@@ -1122,6 +1123,7 @@ class DeviceProduct:
 
 
 class ProjectService(
+    CarelMixin,
     DaliMixin,
     MdtMixin,
     SmartTouchMixin,
