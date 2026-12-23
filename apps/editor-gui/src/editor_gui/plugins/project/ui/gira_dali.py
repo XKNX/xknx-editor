@@ -1728,8 +1728,11 @@ class GiraDaliPanel:
                     with self._lock:
                         state.allow_multi_groups = new_m
 
-            if imgui.begin_child("##gira_assign_scroll", imgui.ImVec2(0.0, pane_h)):
-                try:
+            visible = imgui.begin_child(
+                "##gira_assign_scroll", imgui.ImVec2(0.0, pane_h)
+            )
+            try:
+                if visible:
                     if line_config.groups:
                         imgui.separator_text(S.E64_GROUPS)
                         for grp in line_config.groups:
@@ -1835,8 +1838,8 @@ class GiraDaliPanel:
                                 imgui.end_disabled()
                             finally:
                                 imgui.pop_id()
-                finally:
-                    imgui.end_child()
+            finally:
+                imgui.end_child()
         finally:
             imgui.end_disabled()
 
