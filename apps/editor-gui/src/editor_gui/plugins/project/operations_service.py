@@ -20,7 +20,11 @@ from editor_gui.plugins.project.abb_ibus.strings import S as IBUS
 from editor_gui.plugins.project.compare_match import compare_mismatch, matching_devices
 from editor_gui.plugins.project.device_info_view import device_info_sections
 from editor_gui.plugins.project.online_runner import OnlineButtonRunner
-from editor_gui.plugins.project.operation_text import reset_presets, scope_label
+from editor_gui.plugins.project.operation_text import (
+    CONFIRMED_RESTART,
+    reset_presets,
+    scope_label,
+)
 from editor_gui.plugins.project.problem_report import (
     ProblemReport,
     problem_report,
@@ -505,6 +509,7 @@ class OperationsService:
             or writes
             or options.get("synchronize", False),
             english=english,
+            erase_code=options["erase_code"] if kind == "reset" else None,
         )
         self.program_queue.enqueue(item)
         return item
@@ -918,7 +923,12 @@ class OperationsService:
             isinstance(result, DownloadResult) and result.reset_unconfirmed
         ):
             item.unconfirmed = True
-            item.message = S.RESET_NOT_CONFIRMED
+            item.message = (
+                S.RESTART_NOT_CONFIRMED.format(button=S.BTN_RESTART_DEVICE)
+                if item.action is not None
+                and item.action.erase_code == CONFIRMED_RESTART
+                else S.RESET_NOT_CONFIRMED
+            )
             return
         if item.device_info is None or not isinstance(result, DeviceInfo):
             return

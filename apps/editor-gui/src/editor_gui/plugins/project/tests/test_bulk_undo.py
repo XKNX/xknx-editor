@@ -4,6 +4,7 @@ device's group objects."""
 
 from __future__ import annotations
 
+import functools
 import re
 from collections.abc import Callable, Iterator
 from concurrent.futures import ThreadPoolExecutor
@@ -1307,6 +1308,22 @@ def test_a_tunnelling_address_waits_for_its_receivers(proj: ProjectService) -> N
     assert device is not None
     proj.set_additional_address(interface, 1, None)
     _refused_both_ways(proj, peer, lambda: proj.assign_additional_addresses(device, 1))
+
+
+def test_an_assignment_to_a_tunnel_waits_for_the_receivers(
+    proj: ProjectService, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from .test_tunnel_group_addresses import with_tunnels
+
+    with_tunnels(monkeypatch)
+    interface, peer = _interface(proj)
+    (shared,) = [ga.id for ga in proj.group_addresses if ga.name == "Shared"]
+    change = functools.partial(
+        proj.change_bus_interface_group_addresses, interface, "BI-1"
+    )
+    _refused_both_ways(proj, peer, lambda: change(remove=[shared]))
+    change(remove=[shared])
+    _refused_both_ways(proj, peer, lambda: change(add=[shared]))
 
 
 def test_secure_tunnelling_waits_for_the_receivers(proj: ProjectService) -> None:

@@ -1598,7 +1598,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         ``process_time`` is null). The next operation on the device waits for its process time (5 s
         when it named none, 60 s at most), which counts toward that operation's ``timeout``. After
         "not_confirmed" check the device, e.g. with connection_read_device_info; what it may have
-        lost counts as not loaded then too. A device that refuses the reset gives an error with the
+        lost counts as not loaded then too. If a CONFIRMED_RESTART was not confirmed and the device
+        did not restart, use connection_restart_device. A device that refuses the reset gives an error with the
         reason; it was not reset, and nothing counts as lost."""
         _ensure_connected()
         device = _device(node_id, device_address)

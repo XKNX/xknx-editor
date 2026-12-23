@@ -1593,6 +1593,18 @@ msgstr "Deaktivované"
 msgid "A secured group address can only be linked to devices that are commissioned securely."
 msgstr "Zabezpečenú skupinovú adresu je možné prepojiť len so zariadeniami, ktoré sa uvádzajú do prevádzky zabezpečene."
 
+msgid "These secured group addresses will be removed from the device's tunnels:"
+msgstr "Tieto zabezpečené skupinové adresy sa odstránia z tunelov zariadenia:"
+
+msgid "Deactivate Secure Tunneling"
+msgstr "Deaktivovať zabezpečené tunelovanie"
+
+msgid "Deactivate secure tunneling of {target}"
+msgstr "Deaktivovať zabezpečené tunelovanie: {target}"
+
+msgid "A secured group address can only be assigned to a secured tunnel of a device that is commissioned securely."
+msgstr "Zabezpečenú skupinovú adresu je možné priradiť len zabezpečenému tunelu zariadenia, ktoré sa uvádza do prevádzky zabezpečene."
+
 msgid "Not every device linked to this group address is commissioned securely, so it cannot be secured."
 msgstr "Nie všetky zariadenia prepojené s touto skupinovou adresou sa uvádzajú do prevádzky zabezpečene, preto ju nemožno zabezpečiť."
 
@@ -2074,6 +2086,9 @@ msgstr "Nastaviť vysielaciu skupinovú adresu"
 
 msgid "Set sending group address of {target} to {address}"
 msgstr "Nastaviť vysielaciu skupinovú adresu: {target} → {address}"
+
+msgid "Change group addresses of the tunnels of {target}"
+msgstr "Zmeniť skupinové adresy tunelov: {target}"
 
 msgid "The device's plug-in configuration decides on which address this object sends. Change it there, in Plugin Config."
 msgstr "O tom, na ktorú adresu tento objekt vysiela, rozhoduje konfigurácia pluginu zariadenia. Zmeňte to tam, v časti Konfigurácia pluginu."
@@ -5738,6 +5753,9 @@ msgstr "Súbor projektu {path} je chránený proti zápisu, preto sa zmeny nedaj
 
 msgid "The reset was sent, but the device did not confirm it. Some devices ignore this command, others restart without confirming it, so check the device."
 msgstr "Reset bol odoslaný, ale zariadenie ho nepotvrdilo. Niektoré zariadenia tento príkaz ignorujú, iné sa reštartujú bez potvrdenia, preto zariadenie skontrolujte."
+
+msgid "The restart was sent, but the device did not confirm it. Some devices ignore this command, others restart without confirming it, so check the device. If it did not restart, use “{button}”."
+msgstr "Reštart bol odoslaný, ale zariadenie ho nepotvrdilo. Niektoré zariadenia tento príkaz ignorujú, iné sa reštartujú bez potvrdenia, preto zariadenie skontrolujte. Ak sa zariadenie nereštartovalo, použite „{button}“."
 
 msgid "The device refused the reset (error code {code})."
 msgstr "Zariadenie reset odmietlo (kód chyby {code})."

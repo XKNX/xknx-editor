@@ -2,7 +2,7 @@ import collections
 import contextlib
 import functools
 import gc
-import hashlib
+import hashlib as hashlib
 
 # The imports below make some 350,000 objects that stay as long as the program does: without the
 # collector, which would look at them again and again meanwhile, they take a tenth less time.
@@ -12,8 +12,8 @@ gc.disable()
 import os
 import platform
 import re
-import shutil
-import sqlite3
+import shutil as shutil
+import sqlite3 as sqlite3
 import subprocess
 import sys
 import tempfile
@@ -33,7 +33,7 @@ _screenshot_patch._get_caller_filename = lambda depth: ""  # type: ignore[assign
 
 from imgui_bundle import hello_imgui, imgui
 from imgui_bundle import portable_file_dialogs as pfd
-from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy.exc import SQLAlchemyError as SQLAlchemyError
 from sqlalchemy.orm import Session as Session
 
 from editor_gui import (
@@ -49,10 +49,7 @@ from editor_gui import (
 from editor_gui import signing_key as signing_key_store
 from editor_gui import trace_key as trace_key_store
 from editor_gui.app._declared import Declared
-from editor_gui.app.export_signing import (
-    ExportSigningMixin,
-    _keep_popup_open,  # pyright: ignore[reportPrivateUsage]
-)
+from editor_gui.app.export_signing import ExportSigningMixin
 from editor_gui.app.export_signing import (
     resolve_oauth_credentials as resolve_oauth_credentials,
 )
@@ -61,6 +58,16 @@ from editor_gui.app.export_signing import (
 )
 from editor_gui.app.ga_export import GaExportMixin
 from editor_gui.app.knxproj_export import KnxprojExportMixin
+from editor_gui.app.lifecycle import PROJECT_PASSWORD_ENV as PROJECT_PASSWORD_ENV
+from editor_gui.app.lifecycle import LifecycleMixin
+from editor_gui.app.lifecycle import _any_popup_open as _any_popup_open  # pyright: ignore[reportPrivateUsage]
+from editor_gui.app.lifecycle import (
+    _find_linux_file_dialog_helper as _find_linux_file_dialog_helper,  # pyright: ignore[reportPrivateUsage]
+)
+from editor_gui.app.lifecycle import writes_note as writes_note
+from editor_gui.app.project_files import ProjectFilesMixin
+from editor_gui.app.project_files import read_password_file as read_password_file
+from editor_gui.app.project_import import ProjectImportMixin
 from editor_gui.cache import (
     cache_dir,
     cache_has_files,
@@ -77,17 +84,31 @@ from editor_gui.dock_proportions import SectionProportions, stored_dock_size
 from editor_gui.draw_guard import protect_drawing
 from editor_gui.export_snapshot import OtherProjectOpen as OtherProjectOpen
 from editor_gui.export_snapshot import capture_export as capture_export
-from editor_gui.import_note_texts import note_text, notes_intro, notes_title
+from editor_gui.import_note_texts import note_text as note_text
+from editor_gui.import_note_texts import notes_intro as notes_intro
+from editor_gui.import_note_texts import notes_title as notes_title
 from editor_gui.instances import (
-    BROWSER,
-    DESKTOP,
+    BROWSER as BROWSER,
+)
+from editor_gui.instances import (
+    DESKTOP as DESKTOP,
+)
+from editor_gui.instances import (
     Instance,
     Registry,
-    allow_foreground,
     others,
-    request,
-    same_file,
-    with_project,
+)
+from editor_gui.instances import (
+    allow_foreground as allow_foreground,
+)
+from editor_gui.instances import (
+    request as request,
+)
+from editor_gui.instances import (
+    same_file as same_file,
+)
+from editor_gui.instances import (
+    with_project as with_project,
 )
 from editor_gui.keep_awake import KeepAwake
 from editor_gui.languages import (
@@ -102,7 +123,9 @@ from editor_gui.languages import (
     set_product_language,
     supported,
 )
-from editor_gui.local_time import MISSING, date_text, date_time_text, iso_date_text
+from editor_gui.local_time import MISSING as MISSING
+from editor_gui.local_time import date_text, iso_date_text
+from editor_gui.local_time import date_time_text as date_time_text
 from editor_gui.log_file import log_dir
 from editor_gui.master_data import (
     MasterDataInfo,
@@ -137,7 +160,8 @@ from editor_gui.plugins.keyring import KeyringPlugin
 from editor_gui.plugins.logger import LoggerPlugin, LogService
 from editor_gui.plugins.mcp import McpServerPlugin
 from editor_gui.plugins.mcp.plugin import advertise_url as _mcp_advertise_url
-from editor_gui.plugins.monitor import MonitorPlugin, persistence
+from editor_gui.plugins.monitor import MonitorPlugin
+from editor_gui.plugins.monitor import persistence as persistence
 from editor_gui.plugins.project import ProjectPlugin, ProjectService
 from editor_gui.plugins.project.knxproj_manufacturer import (
     catalog_export_sources as catalog_export_sources,
@@ -150,7 +174,9 @@ from editor_gui.plugins.project.operations_service import OperationsService
 from editor_gui.plugins.project.plugin_export import (
     binary_data_for_export as binary_data_for_export,
 )
-from editor_gui.plugins.project.program_queue import operations_pending
+from editor_gui.plugins.project.program_queue import (
+    operations_pending as operations_pending,
+)
 from editor_gui.plugins.project.schema_products import (
     devices_of_manufacturers as devices_of_manufacturers,
 )
@@ -161,7 +187,7 @@ from editor_gui.plugins.recover.plugin import RecoverPlugin
 from editor_gui.plugins.signing.plugin import SigningPlugin
 from editor_gui.plugins.timeline import TimelinePlugin
 from editor_gui.portal_save import PortalSaveDialog
-from editor_gui.ports import PortInUseError
+from editor_gui.ports import PortInUseError as PortInUseError
 from editor_gui.settings import config_dir, export_schema, load_settings, save_settings
 from editor_gui.settings_model import Setting, SettingsPage, matches
 from editor_gui.settings_window import SettingsWindow
@@ -177,9 +203,13 @@ from editor_gui.theme import (
 )
 from editor_gui.update_check import (
     ReleaseAsset,
-    UpdateCheckError,
     UpdateInfo,
-    fetch_update,
+)
+from editor_gui.update_check import (
+    UpdateCheckError as UpdateCheckError,
+)
+from editor_gui.update_check import (
+    fetch_update as fetch_update,
 )
 from editor_gui.web import enable_web_mode, wake_frame, web_options
 from editor_gui.widgets import dialog
@@ -214,8 +244,10 @@ from editor_gui.widgets.fonts import (
 )
 from editor_gui.widgets.fonts import (
     follow_language,
-    heading,
     load_fonts,
+)
+from editor_gui.widgets.fonts import (
+    heading as heading,
 )
 from editor_gui.widgets.icon_button import (
     ICON_COPY as ICON_COPY,
@@ -245,7 +277,9 @@ from editor_gui.widgets.text_selection import TextSelection
 from editor_gui.widgets.text_util import fit_text, human_size, text_clipped_tooltip
 from editor_gui.widgets.toasts import Toasts, log_toast
 from editor_gui.widgets.tree import collapsing_header
-from editor_gui.window_title import bring_to_front, set_window_title, wake
+from editor_gui.window_title import bring_to_front as bring_to_front
+from editor_gui.window_title import set_window_title
+from editor_gui.window_title import wake as wake
 from xknxeditor.catalog import ProductSummary
 from xknxeditor.prod import MasterData
 from xknxeditor.prod.app_id import parse_app_id
@@ -266,11 +300,7 @@ from xknxeditor.proj import (
     EtsDetection,
     EtsInstall,
     ExportResult,
-    InvalidProjectPassword,
     MyKnxSession,
-    ProjectPasswordRequired,
-    ProjectStorageError,
-    ProjectWriteError,
 )
 from xknxeditor.proj import (
     EtsExportError as EtsExportError,
@@ -279,7 +309,19 @@ from xknxeditor.proj import (
     ExportCancelled as ExportCancelled,
 )
 from xknxeditor.proj import (
+    InvalidProjectPassword as InvalidProjectPassword,
+)
+from xknxeditor.proj import (
     MyKnxError as MyKnxError,
+)
+from xknxeditor.proj import (
+    ProjectPasswordRequired as ProjectPasswordRequired,
+)
+from xknxeditor.proj import (
+    ProjectStorageError as ProjectStorageError,
+)
+from xknxeditor.proj import (
+    ProjectWriteError as ProjectWriteError,
 )
 from xknxeditor.proj import (
     default_myknx_dll_path as default_myknx_dll_path,
@@ -362,43 +404,6 @@ _COMPAT_ASSET = (
     else "XKNX-Editor-windows-portable-x64-softwaregl.zip"
 )
 _COMPAT_BUILD_URL = f"{_REPO_URL}/releases/latest/download/{_COMPAT_ASSET}"
-_LINUX_FILE_DIALOG_HELPERS = ("zenity", "kdialog", "matedialog", "qarma")
-
-
-def _find_linux_file_dialog_helper(path: str | None = None) -> str | None:
-    """Return the first portable-file-dialog helper available on ``path``."""
-    return next(
-        (
-            helper
-            for helper in _LINUX_FILE_DIALOG_HELPERS
-            if shutil.which(helper, path=path)
-        ),
-        None,
-    )
-
-
-def _any_popup_open() -> bool:
-    """Whether a popup or dialog is open now."""
-    return imgui.is_popup_open("", imgui.PopupFlags_.any_popup_id)
-
-
-# The part of the exit question's title that stays the same in every language.
-_EXIT_QUESTION = "###exit-pending"
-
-
-def _in_topmost_dialog(but: str) -> bool:
-    """Whether a dialog opened now goes on top of all others: in the topmost open one, or outside
-    any while none is open (not in one that closes in this frame). Never while the dialog whose
-    title ends with ``but`` is open."""
-    context = imgui.get_current_context()
-    top = imgui.internal.get_top_most_popup_modal()
-    # The bindings type it as non-optional, but it is None without a modal dialog.
-    if top is None:  # pyright: ignore[reportUnnecessaryComparison]
-        return len(context.begin_popup_stack) == 0
-    return (
-        not top.name.endswith(but)
-        and imgui.internal.get_current_window().id_ == top.id_
-    )
 
 
 def window_title(name: str, path: Path | None) -> str:
@@ -417,10 +422,6 @@ def window_title(name: str, path: Path | None) -> str:
     return S.WINDOW_TITLE.format(project=name, app=S.APP_TITLE)
 
 
-def _file_digest(path: Path) -> bytes:
-    return hashlib.sha256(path.read_bytes()).digest()
-
-
 def startup_file(argv: list[str]) -> str | None:
     """The file to open at start: the first argument that is not an option, as an absolute path.
     Opening a project from the file manager (the .xknx file association) passes it this way."""
@@ -436,15 +437,6 @@ def no_bus_writes(argv: list[str]) -> bool:
     return "--no-bus-writes" in argv[1:]
 
 
-def writes_note(running: list[Instance], blocked_here: bool) -> str | None:
-    """What the dialog at a start while ``running`` editors run says about bus writes: that this
-    one writes to the bus (``blocked_here`` False) while one of them blocks them, as a start from
-    the Start menu has no --no-bus-writes; else nothing."""
-    if blocked_here or not any(other.bus_writes_blocked for other in running):
-        return None
-    return S.EDITOR_WRITES_NOT_BLOCKED
-
-
 def log_frames(argv: list[str]) -> bool:
     """Whether ``--log-frames`` logs every frame exchanged with the KNX interface, raw."""
     return "--log-frames" in argv[1:]
@@ -456,10 +448,6 @@ def no_connect(argv: list[str]) -> bool:
     return "--no-connect" in argv[1:]
 
 
-# The password of the project given on the command line, without --password-file.
-PROJECT_PASSWORD_ENV = "XKNX_PROJECT_PASSWORD"
-
-
 def startup_password_file(argv: list[str]) -> str | None:
     """The file ``--password-file=FILE`` names, as an absolute path: its first line is the
     password of the project given on the command line."""
@@ -468,13 +456,6 @@ def startup_password_file(argv: list[str]) -> str | None:
             value = arg.partition("=")[2]
             return os.path.abspath(value) if value else None
     return None
-
-
-def read_password_file(path: str) -> str | None:
-    """The first line of the file at ``path`` (a byte order mark, as Windows editors write, left
-    out); None when it is empty. Raises OSError when it cannot be read."""
-    lines = Path(path).read_text(encoding="utf-8-sig").splitlines()
-    return lines[0] if lines and lines[0] else None
 
 
 def _restore_subprocess_library_path() -> None:
@@ -490,21 +471,6 @@ def _restore_subprocess_library_path() -> None:
         os.environ["LD_LIBRARY_PATH"] = original
     else:
         os.environ.pop("LD_LIBRARY_PATH", None)
-
-
-def _linux_display_env() -> dict[str, str]:
-    """Snapshot the display/sandbox variables that decide whether a file-dialog helper can show a
-    window. A helper present on PATH but unable to reach a display server returns no selection, which
-    looks like 'nothing happens'; logging this on an empty result pins the cause without a repro."""
-    return {
-        "helper": _find_linux_file_dialog_helper() or "none",
-        "session_type": os.environ.get("XDG_SESSION_TYPE", ""),
-        "display": os.environ.get("DISPLAY", ""),
-        "wayland_display": os.environ.get("WAYLAND_DISPLAY", ""),
-        "flatpak": os.environ.get("FLATPAK_ID", ""),
-        "snap": os.environ.get("SNAP", ""),
-        "appimage": os.environ.get("APPIMAGE", ""),
-    }
 
 
 def _github_release_api_url(url: str) -> str | None:
@@ -740,7 +706,15 @@ class PaletteItem:
     shortcut: str = ""
 
 
-class KnxGuiApp(KnxprojExportMixin, ExportSigningMixin, GaExportMixin, Declared):
+class KnxGuiApp(
+    KnxprojExportMixin,
+    ExportSigningMixin,
+    GaExportMixin,
+    ProjectFilesMixin,
+    ProjectImportMixin,
+    LifecycleMixin,
+    Declared,
+):
     def __init__(self, catalog_path: Path) -> None:
         self._catalog_service_path = catalog_path
         self._catalog_service = CatalogService(
@@ -1334,261 +1308,6 @@ class KnxGuiApp(KnxprojExportMixin, ExportSigningMixin, GaExportMixin, Declared)
         """``--log-frames``: every frame exchanged with the KNX interface goes into the log."""
         self._log_service.log_frames()
 
-    def _start_session(self) -> None:
-        """What a start does besides showing the app: connect, restart the MCP server, and open the
-        project given on the command line."""
-        # Discover KNX gateways at startup and auto-connect to the last-used (or first) one,
-        # unless Connect at Startup is off or --no-connect was given.
-        self._connection_plugin.skip_startup_connect = self.no_connect
-        self._connection_plugin.autostart()
-        # The MCP server set up by the program that started the editor, else the one that was
-        # running at the last exit.
-        if host.current().mcp_managed or load_settings("mcp").get("running"):
-            self._start_mcp(save=False)
-        self._session_started = True
-        startup = self.startup_file or self._last_project_to_reopen()
-        if startup is not None:
-            self._do_open_project(
-                startup,
-                password_file=self.startup_password_file,
-                password=os.environ.get(PROJECT_PASSWORD_ENV) or None,
-            )
-
-    def open_files(self, files: list[str]) -> None:
-        """The Finder opens ``files`` with this app (see mac_open.py): the first one, as one project
-        is open at a time. Until the session starts it is the project given at the start, later it
-        is opened like another editor's request, once nothing else is in progress."""
-        if not files:
-            return
-        if self._session_started:
-            self._finder_file, self._finder_file_waits = files[0], 2
-        else:
-            self.startup_file = files[0]
-
-    def _finder_file_can_open(self) -> bool:
-        """Whether no task runs, no dialog waits for the user and no other editor's request is left:
-        another project would take the dialog's place, or be the one saved or exported by its
-        answer. Nor in the two frames before: a closed file dialog is taken in the next frame, and
-        what is asked then (a password, to overwrite a file) is a popup only at its end."""
-        if (
-            self._bg_thread is not None
-            or self._import_thread is not None
-            or self._editor_requests
-            or _any_popup_open()
-            or file_dialogs.any_open()
-        ):
-            self._finder_file_waits = 2
-            return False
-        self._finder_file_waits -= 1
-        return self._finder_file_waits < 0
-
-    def _last_project_to_reopen(self) -> str | None:
-        """The project to open at a start without one given: the most recent one, while Open
-        Last Project on Startup is on, it can still be opened (``ProjectService.can_open``, like
-        the normal open) and no other editor has it open. Otherwise nothing is reported at the
-        start: a missing file stays in Open Recent until it is picked, and a project open in
-        another editor stays there."""
-        if not self._open_last_project_enabled():
-            return None
-        recent = self._recent_files()
-        if not recent:
-            return None
-        if not self._project_service.can_open(Path(recent[0])):
-            self._log.info("last project not found, not reopened", path=recent[0])
-            return None
-        if with_project(recent[0], others()):
-            self._log.info(
-                "last project open in another editor, not reopened", path=recent[0]
-            )
-            return None
-        self._log.info("reopening the last project", path=recent[0])
-        return recent[0]
-
-    # --- other running editors (instances.py) -----------------------------
-
-    def _register_editor(self) -> None:
-        """Make this editor known to others started later, and answer their requests."""
-        hub = web.active_hub
-
-        def received(command: dict[str, Any]) -> None:
-            # On the registry's thread: queue it and wake the idle render loop.
-            self._editor_requests.append(command)
-            if hub is not None:
-                hub.wake.set()
-            else:
-                wake()
-
-        mode = BROWSER if hub is not None else DESKTOP
-        try:
-            self._registry = Registry(
-                mode,
-                web.page_url,
-                received,
-                bus_writes_blocked=self._connection_service.writes_blocked,
-            )
-        except OSError as e:
-            self._log.warning("not registered for other editors", error=str(e))
-
-    def _handle_editor_requests(self) -> None:
-        """Another editor asked this one to come to the front, and maybe to open a project."""
-        if self._registry is not None:
-            path = self._project_service.path
-            self._registry.set_project(str(path) if path is not None else "")
-        if self._finder_file is not None and self._finder_file_can_open():
-            self._editor_requests.append({"cmd": "activate", "file": self._finder_file})
-            self._finder_file = None
-        while self._editor_requests:
-            command = self._editor_requests[0]
-            file = command.get("file")
-            if isinstance(file, str) and file:
-                current = self._project_service.path
-                if current is None or not same_file(str(current), file):
-                    if self._bg_thread is not None or self._import_thread is not None:
-                        return  # opened once the running task is done
-                    # The file with the password, not the password, comes with the request.
-                    password_file = command.get("password_file")
-                    self._do_open_project(
-                        file,
-                        password_file=password_file
-                        if isinstance(password_file, str) and password_file
-                        else None,
-                    )
-            self._editor_requests.popleft()
-            if web.active_hub is None:
-                bring_to_front()
-
-    def _switch_to(
-        self, other: Instance, file: str | None, password_file: str | None = None
-    ) -> bool:
-        """Bring ``other`` to the front (or its browser UI), opening ``file`` there (with the
-        password in ``password_file``); whether it answered."""
-        allow_foreground(other.pid)
-        command: dict[str, Any] = {"cmd": "activate"}
-        if file:
-            command["file"] = file
-            if password_file:
-                command["password_file"] = password_file
-        if request(other, command) is None:
-            self._flash_toast(S.EDITOR_GONE)
-            return False
-        if other.mode == BROWSER:
-            if web.active_hub is not None:
-                web.active_hub.go_to(other.url)
-            else:
-                open_url(other.url)
-        return True
-
-    def _editor_label(self, other: Instance) -> str:
-        kind = (
-            S.EDITOR_BROWSER.format(url=other.url)
-            if other.mode == BROWSER
-            else S.EDITOR_WINDOW
-        )
-        project = Path(other.project).name if other.project else S.EDITOR_NO_PROJECT
-        entry = (
-            S.EDITOR_ENTRY_WRITES_BLOCKED
-            if other.bus_writes_blocked
-            else S.EDITOR_ENTRY
-        )
-        return entry.format(kind=kind, project=project)
-
-    def _render_running_editors_modal(self) -> None:
-        """At a start while other editors run: switch to one of them, or start this one too."""
-        title = f"{S.EDITOR_RUNNING_TITLE}###editor-running"
-        # Opened (again) while no other dialog is open: one opened meanwhile would replace it.
-        if self.running_editors and not _any_popup_open():
-            imgui.open_popup(title)
-        if not begin_dialog(title, width=560.0):
-            return
-        imgui.text_wrapped(S.EDITOR_RUNNING_TEXT)
-        imgui.spacing()
-        switched = self._render_editor_rows(
-            self.running_editors, self.startup_file, self.startup_password_file
-        )
-        note = writes_note(
-            self.running_editors, self._connection_service.writes_blocked()
-        )
-        if note is not None:
-            imgui.spacing()
-            imgui.text_wrapped(note)
-        imgui.spacing()
-        clicked = dialog_buttons(S.EDITOR_START_ANOTHER, S.BTN_CANCEL)
-        if switched or clicked == 1:
-            imgui.close_current_popup()
-            self.running_editors = []
-            hello_imgui.get_runner_params().app_shall_exit = True
-        elif clicked == 0:
-            imgui.close_current_popup()
-            self.running_editors = []
-            self._start_session()
-        end_dialog()
-
-    def _render_editor_rows(
-        self,
-        editors: list[Instance],
-        file: str | None,
-        password_file: str | None = None,
-    ) -> bool:
-        """One row per editor with its "Switch to It" button; whether one was switched to. On a
-        narrow screen (a phone) the label wraps and the button goes below it."""
-        switched = False
-        style = imgui.get_style()
-        button = imgui.calc_text_size(S.EDITOR_SWITCH).x + 2 * style.frame_padding.x
-        indent = imgui.get_tree_node_to_label_spacing()
-        for index, other in enumerate(editors):
-            imgui.push_id(f"editor-{index}")
-            label = self._editor_label(other)
-            one_line = (
-                indent + imgui.calc_text_size(label).x + style.item_spacing.x + button
-                <= imgui.get_content_region_avail().x
-            )
-            imgui.align_text_to_frame_padding()
-            if one_line:
-                imgui.bullet_text(label)
-                imgui.same_line()
-            else:
-                imgui.bullet()
-                imgui.text_wrapped(label)
-                imgui.indent(indent)
-            clicked = imgui.button(S.EDITOR_SWITCH)
-            if not one_line:
-                imgui.unindent(indent)
-            if clicked and self._switch_to(other, file, password_file):
-                switched = True
-            imgui.pop_id()
-        return switched
-
-    def _render_project_elsewhere_modal(self) -> None:
-        """Before opening a project another editor has open: switch there, or open it anyway."""
-        title = f"{S.PROJECT_ELSEWHERE_TITLE}###project-elsewhere"
-        if self._elsewhere is not None and not _any_popup_open():
-            imgui.open_popup(title)
-        if not begin_dialog(title, width=560.0):
-            return
-        if self._elsewhere is None:
-            imgui.close_current_popup()
-            end_dialog()
-            return
-        path, editors, password_file, password = self._elsewhere
-        imgui.text_wrapped(S.PROJECT_ELSEWHERE_TEXT.format(name=Path(path).name))
-        imgui.spacing()
-        switched = self._render_editor_rows(editors, None)
-        imgui.spacing()
-        clicked = dialog_buttons(S.PROJECT_OPEN_ANYWAY, S.BTN_CANCEL)
-        if switched or clicked == 1:
-            imgui.close_current_popup()
-            self._elsewhere = None
-        elif clicked == 0:
-            imgui.close_current_popup()
-            self._elsewhere = None
-            self._do_open_project(
-                path,
-                open_anyway=True,
-                password_file=password_file,
-                password=password,
-            )
-        end_dialog()
-
     def _set_master(self, master: MasterData, info: MasterDataInfo) -> None:
         """Use ``master`` everywhere: the readers take it from the connection service each time."""
         self._connection_service.master = master
@@ -1651,48 +1370,6 @@ class KnxGuiApp(KnxprojExportMixin, ExportSigningMixin, GaExportMixin, Declared)
         data["skipped_update_version"] = version
         save_settings("app", data)
 
-    def _start_update_check(self, *, manual: bool) -> None:
-        if manual:
-            # A dialog shows the check running and then its result (or the update found).
-            self._update_check_state = "checking"
-            self._update_check_open_requested = True
-        if self._update_thread is not None and self._update_thread.is_alive():
-            self._update_manual = self._update_manual or manual
-            return
-        self._update_manual = manual
-
-        def worker() -> None:
-            error = ""
-            try:
-                info = fetch_update(__version__)
-            except UpdateCheckError as e:
-                info, error = None, str(e)
-            # Marshal the result back onto the UI thread (touches settings + popups).
-            self._ui_executor.submit(lambda: self._on_update_result(info, error))
-
-        self._update_thread = threading.Thread(
-            target=worker, daemon=True, name="update-check"
-        )
-        self._update_thread.start()
-
-    def _on_update_result(self, info: UpdateInfo | None, error: str = "") -> None:
-        self._update_thread = None
-        manual, self._update_manual = self._update_manual, False
-        # A user-triggered check ignores a previously skipped version and tells when up to date or
-        # when the check failed; the startup check stays silent then.
-        if info is not None and (
-            manual or info.version != self._skipped_update_version()
-        ):
-            self._update_check_state = None
-            self._update_info = info
-            self._update_prompt_requested = True
-        elif manual and error:
-            self._log.warning("update check failed", error=error)
-            self._update_check_state = "failed"
-            self._update_check_error = error
-        elif manual:
-            self._update_check_state = "current"
-
     def _save_layout_state(self) -> None:
         """Save which layout hello_imgui has just stored. It does so only at the end of the app:
         saved any earlier, this would not fit the stored layout after a crash."""
@@ -1722,132 +1399,6 @@ class KnxGuiApp(KnxprojExportMixin, ExportSigningMixin, GaExportMixin, Declared)
         self._drop_unchanged_untitled()
         # The backup made when the project closed is written before the app ends.
         self._backups_plugin.shutdown()
-
-    # --- recent files (persisted in the app settings) ---------------------
-
-    def _recent_files(self) -> list[str]:
-        raw = load_settings("app").get("recent_files")
-        return (
-            [p for p in cast(list[object], raw) if isinstance(p, str)]
-            if isinstance(raw, list)
-            else []
-        )
-
-    def _add_recent(self, path: str) -> None:
-        recent = [p for p in self._recent_files() if p != path]
-        recent.insert(0, path)
-        data = load_settings("app")
-        data["recent_files"] = recent[:10]  # keep the 10 most recent
-        save_settings("app", data)
-
-    def _remove_recent(self, path: str) -> None:
-        """Drop a path from the recent list (e.g. a file that no longer exists)."""
-        recent = [p for p in self._recent_files() if p != path]
-        data = load_settings("app")
-        data["recent_files"] = recent
-        save_settings("app", data)
-
-    def _new_project(self) -> None:
-        # Open the wizard first; it collects name + GA style, then opens the save dialog on confirm.
-        self._new_project_name = PROJECT_S.PROJECT_DEFAULT_NAME
-        self._new_project_style = GroupAddressStyle.THREE_LEVEL
-        self._new_project_requested = True
-
-    def _open_new_project_save_dialog(self) -> None:
-        if not self._can_launch_file_dialog():
-            return
-        self._save_project_dialog = file_dialogs.save_file(
-            S.FILE_DIALOG_PROJECT_SAVE_TITLE,
-            f"{self._new_project_name.strip() or 'New project'}.xknx",
-            [S.FILE_DIALOG_PROJECT_FILTER, "*.xknx", S.FILE_DIALOG_ALL_FILES, "*"],
-            pfd.opt.force_overwrite,
-        )
-
-    def _save_as(self) -> None:
-        if not self._project_service.is_open or not self._can_launch_file_dialog():
-            return
-        self._save_as_session = self._project_service.download_generation
-        self._save_as_dialog = file_dialogs.save_file(
-            S.FILE_DIALOG_SAVE_AS_TITLE,
-            "",
-            [S.FILE_DIALOG_PROJECT_FILTER, "*.xknx", S.FILE_DIALOG_ALL_FILES, "*"],
-            pfd.opt.force_overwrite,
-        )
-
-    def _open_project(self) -> None:
-        if not self._can_launch_file_dialog():
-            return
-        # Accept .knxproj and .xml here too: _do_open_project routes .knxproj archives and ETS
-        # group-address exports (ga-export/01 .xml) through their importers.
-        self._log.debug("opening project file dialog")
-        self._open_project_dialog = file_dialogs.open_file(
-            S.FILE_DIALOG_PROJECT_TITLE,
-            "",
-            [
-                S.FILE_DIALOG_OPEN_FILTER,
-                "*.xknx *.knxproj *.xml *.csv",
-                S.FILE_DIALOG_PROJECT_FILTER,
-                "*.xknx",
-                S.FILE_DIALOG_KNXPROJ_FILTER,
-                "*.knxproj",
-                S.FILE_DIALOG_GA_IMPORT_FILTER,
-                "*.xml *.csv",
-                S.FILE_DIALOG_ALL_FILES,
-                "*",
-            ],
-        )
-        self._log.debug("project file dialog opened")
-
-    def _can_launch_file_dialog(self, *, show_error: bool = True) -> bool:
-        # The browser view draws its own file dialogs; only a desktop on Linux needs a helper.
-        if sys.platform != "linux" or web.active_hub is not None:
-            return True
-        if self._file_dialogs_available is None:
-            helper = _find_linux_file_dialog_helper()
-            self._file_dialog_missing = []
-            packages: list[str] = []
-            if helper is None:
-                self._file_dialog_missing.append(
-                    "zenity / kdialog / matedialog / qarma"
-                )
-                packages.append("zenity")
-            if shutil.which("which") is None:
-                self._file_dialog_missing.append("which")
-                packages.append("gnu-which")
-            self._file_dialogs_available = not self._file_dialog_missing
-            self._file_dialog_install_command = "sudo apt install " + " ".join(packages)
-            if not self._file_dialogs_available:
-                self._log.error(
-                    "file dialog unavailable",
-                    missing=", ".join(self._file_dialog_missing),
-                    error="Install the missing programs, then restart the app.",
-                )
-            else:
-                self._log.debug("file dialog helper found", helper=helper)
-        if not self._file_dialogs_available and show_error:
-            self._file_dialog_error_requested = True
-        return self._file_dialogs_available
-
-    def _render_file_dialog_error_modal(self) -> None:
-        title = f"{S.FILE_DIALOG_UNAVAILABLE_TITLE}###file-dialog-unavailable"
-        if self._file_dialog_error_requested and not _any_popup_open():
-            imgui.open_popup(title)
-            self._file_dialog_error_requested = False
-        if not begin_dialog(title, width=560.0):
-            return
-        # The command ends the text: on its own line, with the copy button right of it.
-        imgui.text_wrapped(
-            S.FILE_DIALOG_UNAVAILABLE_TEXT.format(
-                programs=", ".join(self._file_dialog_missing), command=""
-            ).rstrip()
-        )
-        if text_with_copy_button(
-            "file_dialog_command", self._file_dialog_install_command, disabled=False
-        ):
-            self._flash_toast(S.COPIED)
-        if dialog_buttons(S.BTN_CLOSE) == 0:
-            imgui.close_current_popup()
-        end_dialog()
 
     def _cache_holds_files(self) -> bool:
         """Whether the cache folder holds files, looked up at most once a second."""
@@ -1881,145 +1432,6 @@ class KnxGuiApp(KnxprojExportMixin, ExportSigningMixin, GaExportMixin, Declared)
         elif clicked == 1:
             imgui.close_current_popup()
         end_dialog()
-
-    def _exit(self) -> None:
-        """File > Exit (on the desktop only): the window closes."""
-        if self.confirm_exit():
-            hello_imgui.get_runner_params().app_shall_exit = True
-
-    def _operations_pending(self) -> bool:
-        return operations_pending(
-            self._operations.program_queue, self._connection_service
-        )
-
-    def confirm_exit(self) -> bool:
-        """Whether the app may exit now; while bus operations run or wait, the user is asked
-        first. Also hello_imgui's callback for a closed window and Cmd+Q, called outside a frame:
-        no imgui here, the question opens in the next frame."""
-        if not self._operations_pending():
-            return True
-        self._exit_requested = True
-        # Asked from the Dock or the taskbar, the window may be minimized.
-        bring_to_front()
-        return False
-
-    def render_exit_modal(self) -> None:
-        """The question before an exit that would cut bus operations off, until it is answered or
-        the last operation has ended. Called after the app's windows and at the end of every
-        dialog (``dialog.nested_content``): it opens inside the topmost one, which stays open
-        below it."""
-        title = f"{S.EXIT_PENDING_TITLE}{_EXIT_QUESTION}"
-        pending = self._operations_pending()
-        self._exit_requested = self._exit_requested and pending
-        if self._exit_requested and _in_topmost_dialog(_EXIT_QUESTION):
-            imgui.open_popup(title)
-        if not begin_dialog(title, width=480.0):
-            return
-        imgui.text_wrapped(S.EXIT_PENDING_TEXT)
-        imgui.spacing()
-        imgui.text_wrapped(
-            operation_status(self._operations.program_queue, self._connection_service)
-        )
-        clicked = dialog_buttons(S.EXIT_ANYWAY, S.EXIT_KEEP_WORKING)
-        if imgui.is_window_appearing():
-            # The Enter that chose File > Exit in this frame does not answer the question.
-            clicked = None
-        if clicked == 0:
-            hello_imgui.get_runner_params().app_shall_exit = True
-        if clicked is not None or not pending:
-            self._exit_requested = False
-            imgui.close_current_popup()
-        end_dialog()
-
-    def _do_import_knxproj(self, source: str, dest: str) -> None:
-        self._log.info("knxproj import requested", source=source, dest=dest)
-        self._import_knxproj_source = source
-        self._import_knxproj_dest = dest
-        # A network destination asks for consent (work on a local copy) before the import runs.
-        self._maybe_consent_then(dest, lambda: self._start_import(None))
-
-    def _start_import(
-        self, password: str | None, project_password: str | None = None
-    ) -> None:
-        """Run the import on a worker thread so the UI stays responsive (the facade holds the shared
-        lock, so per-frame reads bail to empty placeholders while it runs)."""
-        source, dest = self._import_knxproj_source, self._import_knxproj_dest
-        if source is None or dest is None:
-            self._log.warning(
-                "knxproj import not started",
-                source=source or "",
-                dest=dest or "",
-                reason="missing source or destination",
-            )
-            return
-        if self._import_thread is not None:
-            self._log.warning(
-                "knxproj import not started; worker busy",
-                source=source,
-                dest=dest,
-                thread=self._import_thread.name,
-                alive=self._import_thread.is_alive(),
-            )
-            return
-        self._log.info("importing knxproj", source=source, dest=dest)
-        self._import_pw = password
-        self._import_project_password = project_password
-        self._import_needs_password = False
-        self._import_needs_project_password = False
-        self._begin_progress(S.IMPORT_PROGRESS_TEXT)
-        cancel = threading.Event()
-        self._offer_cancel(cancel)
-        self._import_thread = threading.Thread(
-            target=self._run_import,
-            args=(source, dest, password, project_password, cancel),
-            daemon=True,
-            name="knxproj-import",
-        )
-        self._import_thread.start()
-        self._log.debug("knxproj import dispatched", thread=self._import_thread.name)
-
-    def _run_import(
-        self,
-        source: str,
-        dest: str,
-        password: str | None,
-        project_password: str | None,
-        cancel: threading.Event | None = None,
-    ) -> None:
-        # Worker thread: only touches services + logging (never imgui). Outcome is read in
-        # _poll_import on the UI thread once the thread has finished.
-        self._import_needs_password = self._try_import_knxproj(
-            source, dest, password, project_password, cancel
-        )
-
-    def _poll_import(self) -> None:
-        thread = self._import_thread
-        if thread is None or thread.is_alive():
-            return
-        self._log.debug("knxproj import worker finished", thread=thread.name)
-        self._import_thread = None
-        self._progress_running = False
-        if self._import_needs_project_password:
-            # An archive with KNX Secure data but no password: the new project needs one.
-            password = self._import_pw
-            self._request_new_password(
-                lambda chosen: self._start_import(password, chosen),
-                self._clear_import_prompt,
-            )
-        elif self._import_needs_password:
-            # Wrong password on retry (a password was supplied); otherwise the first prompt.
-            self._import_password_error = (
-                S.IMPORT_PASSWORD_WRONG if self._import_pw is not None else None
-            )
-            self._import_password = ""
-            self._password_prompt_requested = True
-        else:
-            self._clear_import_prompt()
-            if self._import_notes:
-                self._import_notes_intro = notes_intro(
-                    self._import_notes, exported=False
-                )
-                self._import_notes_requested = True
 
     def _begin_progress(self, text: str) -> None:
         self._progress_text = text
@@ -2060,95 +1472,6 @@ class KnxGuiApp(KnxprojExportMixin, ExportSigningMixin, GaExportMixin, Declared)
     def _cancel_no_longer_possible(self) -> None:
         """Hide Cancel from the progress modal (called by a worker that started storing)."""
         self._progress_cancel = None
-
-    def _run_bg(
-        self,
-        text: str,
-        fn: "Callable[[], None]",
-        *,
-        cancel: threading.Event | None = None,
-    ) -> None:
-        """Run ``fn`` on a worker thread behind the progress modal. ``fn`` must hold the shared IO
-        lock while it writes so per-frame UI reads bail (see ProjectService/CatalogService). With
-        ``cancel``, the modal offers Cancel, which sets it."""
-        if self._bg_thread is not None or self._import_thread is not None:
-            busy_threads: dict[str, Any] = {}
-            if self._bg_thread is not None:
-                busy_threads["background_thread"] = self._bg_thread.name
-                busy_threads["background_alive"] = self._bg_thread.is_alive()
-            if self._import_thread is not None:
-                busy_threads["import_thread"] = self._import_thread.name
-                busy_threads["import_alive"] = self._import_thread.is_alive()
-            self._log.warning(
-                "background task not started; worker busy",
-                task=text,
-                **busy_threads,
-            )
-            return
-        self._begin_progress(text)
-        if cancel is not None:
-            self._offer_cancel(cancel)
-
-        def worker() -> None:
-            try:
-                fn()
-            except Exception as e:
-                self._log.error(
-                    "background task failed", error=f"{type(e).__name__}: {e}"
-                )
-
-        self._bg_thread = threading.Thread(
-            target=worker, daemon=True, name="background-task"
-        )
-        self._bg_thread.start()
-        self._log.debug(
-            "background task dispatched", task=text, thread=self._bg_thread.name
-        )
-
-    def _can_run_bg(self) -> bool:
-        """Whether _run_bg would run a task now, and no question of the task before is left. Such a
-        question comes over the UI thread's queue and is a popup only at the end of the next frame,
-        so two frames without a task or a popup are needed."""
-        return (
-            self._bg_thread is None
-            and self._import_thread is None
-            and self._idle_frames >= 2
-        )
-
-    def _count_idle_frames(self) -> None:
-        busy = (
-            self._bg_thread is not None
-            or self._import_thread is not None
-            # Requests are left for the next frame, a question of the task may be among them.
-            or self._ui_executor.pending
-            or _any_popup_open()
-            # The file chosen there starts a task.
-            or file_dialogs.any_open()
-        )
-        self._idle_frames = 0 if busy else self._idle_frames + 1
-
-    def _poll_bg(self) -> None:
-        if self._bg_thread is not None and not self._bg_thread.is_alive():
-            self._log.debug(
-                "background task worker finished", thread=self._bg_thread.name
-            )
-            self._bg_thread = None
-            self._progress_running = False
-            self._progress_cancel = None
-        # A followup can start the next task; the others then wait for that one.
-        while (
-            self._bg_followups
-            and self._bg_thread is None
-            and self._import_thread is None
-        ):
-            self._bg_followups.popleft()()
-
-    def _after_bg(self, fn: "Callable[[], None]") -> None:
-        """Run ``fn`` on the UI thread once the running background task is over, so it can start
-        the next one. Any thread, also the task itself: handed to ``_ui_executor`` from there,
-        ``fn`` would run while the task still counts as running, and ``_run_bg`` would refuse
-        the next one."""
-        self._bg_followups.append(fn)
 
     def _render_progress_modal(self) -> None:
         # Without input the window drops to the idle refresh rate, at which a progress bar looks
@@ -2211,195 +1534,6 @@ class KnxGuiApp(KnxprojExportMixin, ExportSigningMixin, GaExportMixin, Declared)
             imgui.close_current_popup()
         end_dialog()
 
-    def _try_import_knxproj(
-        self,
-        source: str,
-        dest: str,
-        password: str | None,
-        project_password: str | None = None,
-        cancel: threading.Event | None = None,
-    ) -> bool:
-        """Attempt the import. Returns ``True`` if a password is required (or wrong) and the caller
-        should prompt; ``False`` on success, cancel (``cancel`` set before the new project was
-        installed) or any other failure (which is logged)."""
-        from xknxproject.exceptions import (
-            InvalidPasswordException,
-            XknxProjectException,
-        )
-
-        def report(done: int, total: int, label: str = "") -> None:
-            text = S.PROGRESS_DEVICES.format(done=done, total=total)
-            self.set_progress(
-                done / total if total else None,
-                f"{text} — {label}" if label else text,
-            )
-
-        self._project_service.build_progress = report
-        self._import_notes = []
-        try:
-            self._project_service.import_knxproj(
-                Path(source),
-                Path(dest),
-                password=password,
-                project_password=project_password,
-                cancel=cancel,
-                committing=self._cancel_no_longer_possible,
-            )
-            self._prepare_views()
-            # Import opens the freshly built .xknx; record it in Open Recent like a normal open.
-            self._add_recent(dest)
-            # Lossy-import notes detected during the build; _poll_import raises the readable modal on
-            # the UI thread when this is non-empty (setting state here is thread-safe; imgui is not).
-            self._import_notes = self._project_service.get_import_notes()
-            if self._project_service.mirroring_active:
-                self._mirror_notice = str(self._project_service.mirror_home)
-        except ImportCancelled:
-            self._log.info("knxproj import cancelled", source=source)
-            self._knxprod_result = S.IMPORT_CANCELLED
-        except InvalidPasswordException:
-            return True
-        except ProjectPasswordRequired:
-            self._import_needs_project_password = True
-        except ProjectStorageError as e:
-            # A location that can't host the SQLite project (network share, read-only). The toast
-            # system surfaces this error record; keep the text short and actionable.
-            self._log.error("Cannot save the project here", source=source, error=str(e))
-        except XknxProjectException as e:
-            self._log.error("knxproj import failed", source=source, error=str(e))
-        except Exception as e:
-            # Runs on a worker thread: never let an unexpected error kill the thread silently, or
-            # the UI would wait on a spinner that never clears. Log and report as a plain failure.
-            self._log.error(
-                "knxproj import error", source=source, error=f"{type(e).__name__}: {e}"
-            )
-        finally:
-            self._project_service.build_progress = None
-        return False
-
-    def _render_import_password_modal(self) -> None:
-        if self._password_prompt_requested:
-            imgui.open_popup(S.IMPORT_PASSWORD_TITLE)
-            self._password_prompt_requested = False
-        if not begin_dialog(S.IMPORT_PASSWORD_TITLE, width=420.0):
-            return
-        imgui.text_wrapped(S.IMPORT_PASSWORD_PROMPT)
-        imgui.set_next_item_width(-1)
-        focus_when_appearing()
-        submitted, self._import_password = imgui.input_text(
-            "##import-password",
-            self._import_password,
-            imgui.InputTextFlags_.password | imgui.InputTextFlags_.enter_returns_true,
-        )
-        if self._import_password_error:
-            imgui.text_colored(status_color("error"), self._import_password_error)
-        clicked = dialog_buttons(S.BTN_OK, S.BTN_CANCEL)
-        confirm = clicked == 0 or submitted
-        cancel = clicked == 1
-        source, dest = self._import_knxproj_source, self._import_knxproj_dest
-        if confirm and source is not None and dest is not None:
-            # Retry on a worker thread; _poll_import re-opens this modal if the password was wrong.
-            imgui.close_current_popup()
-            self._start_import(self._import_password)
-        elif cancel:
-            self._clear_import_prompt()
-            imgui.close_current_popup()
-        end_dialog()
-
-    def _maybe_consent_then(self, home: str, action: Callable[[], None]) -> None:
-        """Run ``action`` now, or — if ``home`` is a location SQLite can't use (network share) —
-        ask the user first and run it only on consent. The mirroring itself happens in the facade."""
-        if self._project_service.location_needs_local_copy(Path(home)):
-            self._network_consent_home = home
-            self._network_consent_action = action
-            self._network_consent_requested = True
-        else:
-            action()
-
-    def _maybe_overwrite_then(
-        self,
-        path: str,
-        action: Callable[[], None],
-        *,
-        save_in_place_ok: bool = False,
-        default_suffix: str | None = None,
-        confirmed: bool = False,
-    ) -> None:
-        """Run ``action`` now, or — if ``path`` already exists — ask for overwrite confirmation
-        first. This is the one confirmation on every OS: the native save dialogs are opened with
-        ``force_overwrite`` (no prompt of their own, which they do not show the same way on every
-        OS). ``confirmed`` skips it for a path the save dialog already confirmed (the XDG portal
-        always asks), unless a suffix is appended to it here. ``save_in_place_ok`` skips
-        the prompt when the target is the currently-open project itself (a plain save is no loss);
-        it is NOT set for New/Import/Export, which would replace that file with different content.
-        ``default_suffix`` mirrors the suffix the action appends to a suffixless path (``.xknx`` for
-        New/Save-as/Import): without it the existence check would test the raw, suffixless path and
-        silently overwrite the real target. Requests queue so a second dialog resolving
-        mid-confirmation never drops the first action."""
-        if default_suffix is not None and not Path(path).suffix:
-            path = str(Path(path).with_suffix(default_suffix))
-            confirmed = False
-        target = Path(path)
-        current = self._project_service.path
-        same_as_open = (
-            save_in_place_ok
-            and current is not None
-            and target.resolve() == current.resolve()
-            # Another file at its place would be lost.
-            and self._project_service.file_in_place
-        )
-        if target.exists() and not same_as_open and not confirmed:
-            self._overwrite_queue.append((path, action))
-        else:
-            action()
-
-    def _render_overwrite_modal(self) -> None:
-        if not self._overwrite_queue:
-            return
-        # Don't steal the stage from another modal — the action of a prior confirmation may have
-        # opened one (e.g. Export opens the MyKnx sign prompt).
-        if not _keep_popup_open(S.OVERWRITE_TITLE):
-            return
-        if not begin_dialog(S.OVERWRITE_TITLE, width=460.0):
-            return
-        path, action = self._overwrite_queue[0]
-        target = Path(path)
-        with heading():
-            imgui.text_wrapped(S.OVERWRITE_HEADING.format(name=target.name))
-        imgui.text_wrapped(S.OVERWRITE_PROMPT.format(dir=str(target.parent)))
-        clicked = dialog_buttons(S.BTN_OVERWRITE, S.BTN_CANCEL)
-        replace, cancel = clicked == 0, clicked == 1
-        if replace or cancel:
-            # Pop and close before running the action: the action may open its own modal (e.g. the
-            # export sign prompt), and a queued request re-opens this popup on the next frame.
-            self._overwrite_queue.pop(0)
-            imgui.close_current_popup()
-            if replace:
-                action()
-        end_dialog()
-
-    def _render_network_consent_modal(self) -> None:
-        if self._network_consent_requested:
-            imgui.open_popup(S.NETWORK_CONSENT_TITLE)
-            self._network_consent_requested = False
-        if not begin_dialog(S.NETWORK_CONSENT_TITLE, width=460.0):
-            return
-        imgui.text_wrapped(
-            S.NETWORK_CONSENT_PROMPT.format(home=self._network_consent_home or "")
-        )
-        clicked = dialog_buttons(S.NETWORK_CONSENT_USE_LOCAL, S.BTN_CANCEL)
-        use_local, cancel = clicked == 0, clicked == 1
-        if use_local:
-            action = self._network_consent_action
-            self._network_consent_action = None
-            imgui.close_current_popup()
-            if action is not None:
-                action()
-        elif cancel:
-            self._network_consent_action = None
-            self._clear_import_prompt()  # harmless when opening (import fields are None)
-            imgui.close_current_popup()
-        end_dialog()
-
     def _render_url_prompt_modal(self) -> None:
         # In the browser UI a folder would be one on the server, so product files are uploaded.
         files = web.active_hub is not None
@@ -2447,41 +1581,6 @@ class KnxGuiApp(KnxprojExportMixin, ExportSigningMixin, GaExportMixin, Declared)
             imgui.close_current_popup()
             self._start_url_import(url)
         elif cancel:
-            imgui.close_current_popup()
-        end_dialog()
-
-    def _render_new_project_modal(self) -> None:
-        if self._new_project_requested:
-            imgui.open_popup(S.NEW_PROJECT_TITLE)
-            self._new_project_requested = False
-        if not begin_dialog(S.NEW_PROJECT_TITLE, width=420.0):
-            return
-        styles = (
-            (GroupAddressStyle.FREE, S.NEW_PROJECT_STYLE_FREE),
-            (GroupAddressStyle.TWO_LEVEL, S.NEW_PROJECT_STYLE_TWO_LEVEL),
-            (GroupAddressStyle.THREE_LEVEL, S.NEW_PROJECT_STYLE_THREE_LEVEL),
-        )
-        imgui.text_disabled(S.NEW_PROJECT_NAME_LABEL)
-        imgui.set_next_item_width(-1)
-        _, self._new_project_name = imgui.input_text(
-            "##new_project_name", self._new_project_name
-        )
-        imgui.spacing()
-        imgui.text_disabled(S.NEW_PROJECT_STYLE_LABEL)
-        imgui.set_next_item_width(-1)
-        current = next(
-            label for style, label in styles if style is self._new_project_style
-        )
-        if begin_combo("##new_project_style", current):
-            for style, label in styles:
-                if imgui.selectable(label, style is self._new_project_style)[0]:
-                    self._new_project_style = style
-            end_combo()
-        clicked = dialog_buttons(S.NEW_PROJECT_CREATE, S.BTN_CANCEL)
-        if clicked == 0:
-            imgui.close_current_popup()
-            self._open_new_project_save_dialog()
-        elif clicked == 1:
             imgui.close_current_popup()
         end_dialog()
 
@@ -2648,386 +1747,6 @@ class KnxGuiApp(KnxprojExportMixin, ExportSigningMixin, GaExportMixin, Declared)
 
         self._run_bg(importing, worker, cancel=cancel)
 
-    def _clear_import_prompt(self) -> None:
-        self._import_knxproj_source = None
-        self._import_knxproj_dest = None
-        self._import_password = ""
-        self._import_password_error = None
-        self._import_project_password = None
-
-    def _do_new_project(self, path: str) -> None:
-        name = self._new_project_name.strip() or None
-        self._project_service.new(
-            Path(path),
-            name=name,
-            group_address_style=self._new_project_style,
-            building_name=name,
-        )
-        self._add_recent(path)
-        self._log.info("project created", path=path)
-
-    def _do_save_as(self, path: str, session: int) -> None:
-        """Save the project of ``session`` to ``path``, not one opened since the file was asked
-        for."""
-        service = self._project_service
-        # An import or open in the background may switch the project while this waits for the
-        # lock: only the project that is saved here is removed from its old place.
-        with self._catalog_service.io_lock:
-            if service.download_generation != session:
-                self._refuse_save_as(path)
-                return
-            untitled = service.path if service.is_untitled else None
-            try:
-                saved = service.save_as(Path(path))
-            except (OSError, sqlite3.Error) as e:
-                # The project is still open.
-                self._log.error("save as failed", path=path, error=str(e), shown=True)
-                self._toasts.add(
-                    S.SAVE_AS_FAILED.format(path=path, error=str(e)), "error", 15.0
-                )
-                return
-            if (
-                saved is not None
-                and untitled is not None
-                and not same_file(str(untitled), str(saved))
-            ):
-                self._remove_untitled(untitled)
-        if saved is not None:
-            self._add_recent(str(saved))
-            self._flash_toast(S.SAVE_AS_OK.format(name=saved.name))
-
-    def _refuse_save_as(self, path: str) -> None:
-        self._log.warning(
-            "save as refused: another project is open", path=path, shown=True
-        )
-        self._warn_toast(S.SAVE_AS_OTHER_PROJECT.format(path=path))
-
-    def _new_untitled_project(self) -> None:
-        """Create a project the user has not named yet, so closing the Welcome screen never leaves
-        the app project-less. It stays in the app's data folder and in Open Recent, however the
-        app ends; Save As… moves it to a real, user-chosen location."""
-        service = self._project_service
-        path = service.new_untitled()
-        self._add_recent(str(path))
-        guid = service.ensure_guid()
-        # With a local copy at work, the file itself does not tell what was changed: it stays.
-        self._fresh_untitled = (
-            None if service.mirroring_active else (path, _file_digest(path), guid)
-        )
-        self._toasts.add(
-            S.UNTITLED_NOTICE.format(recent=S.MENU_OPEN_RECENT, save_as=S.MENU_SAVE_AS),
-            "success",
-            10.0,
-        )
-        self._log.info("untitled project created", path=str(path))
-
-    def _drop_unchanged_untitled(self) -> None:
-        """Once the untitled project made last is closed: remove it if nothing was ever written to
-        it, so starts without any work leave no empty projects behind. Called every frame and at
-        the exit. Not while an open or import runs: that closes a project before it opens one,
-        maybe the same one again."""
-        if self._fresh_untitled is None:
-            return
-        if self._bg_thread is not None or self._import_thread is not None:
-            return
-        lock = self._catalog_service.io_lock
-        # Not waited for on the UI thread: the next frame tries again.
-        if not lock.acquire(blocking=False):
-            return
-        try:
-            path, content, guid = self._fresh_untitled
-            current = self._project_service.path
-            if current is not None and same_file(str(current), str(path)):
-                return
-            self._fresh_untitled = None
-            with contextlib.suppress(OSError):
-                # A recording of the Group Monitor belongs to the project, but is a file apart.
-                recorded = persistence.load(persistence.group_file(guid, ""))
-                if not recorded and _file_digest(path) == content:
-                    self._remove_untitled(path)
-        finally:
-            lock.release()
-
-    def _remove_untitled(self, path: Path) -> None:
-        """Delete the file of an untitled project (empty, or saved elsewhere), unless another
-        editor has it open."""
-        if with_project(str(path), others()):
-            return
-        try:
-            path.unlink(missing_ok=True)
-        except OSError as e:
-            self._log.warning(
-                "untitled project not removed", path=str(path), error=str(e)
-            )
-            return
-        self._remove_recent(str(path))
-        self._log.info("untitled project removed", path=str(path))
-
-    def _do_open_project(
-        self,
-        path: str,
-        *,
-        open_anyway: bool = False,
-        password_file: str | None = None,
-        password: str | None = None,
-    ) -> None:
-        """Open the project at ``path`` (or import it); an ``.xknx`` with the password in the
-        first line of ``password_file`` (--password-file), else ``password``, instead of asking
-        for it."""
-        suffix = Path(path).suffix.lower()
-        self._log.info(
-            "routing open project",
-            path=path,
-            is_knxproj=suffix == ".knxproj",
-            is_xml=suffix == ".xml",
-            is_xknx=suffix == ".xknx",
-        )
-        # A .knxproj is a project archive, not an .xknx SQLite document. If one is picked here (a common
-        # mix-up), route it through the importer instead of trying to open it as a database.
-        if suffix == ".knxproj":
-            self._log.info(
-                "open project route selected", path=path, route="knxproj import"
-            )
-            self._prompt_import_dest(path)
-            return
-
-        # An ETS group-address export is a plain .xml holding only the GA tree. Detect it and route
-        # it through its own importer (builds a new project whose GA tree mirrors the export).
-        if suffix == ".csv":
-            self._log.info(
-                "open project route selected", path=path, route="ga csv import"
-            )
-            self._prompt_ga_export_dest(path)
-            return
-        if suffix == ".xml":
-            is_ga_export = self._project_service.is_ga_export(Path(path))
-            self._log.debug(
-                "xml project classification", path=path, ga_export=is_ga_export
-            )
-            if is_ga_export:
-                self._log.info(
-                    "open project route selected", path=path, route="ga export import"
-                )
-                self._prompt_ga_export_dest(path)
-                return
-
-        self._log.info(
-            "open project route selected",
-            path=path,
-            route="xknx open" if suffix == ".xknx" else "project open",
-        )
-
-        # A recent entry (or a startup default) may point at a file that was moved or deleted. Report
-        # it clearly (a red toast via the error log) and drop it from the recent list, instead of
-        # failing later on the opaque SQLite "unable to open database file" error. can_open() also
-        # accepts a network home whose file is missing but has a local mirror (crash recovery).
-        if not self._project_service.can_open(Path(path)):
-            self._log.error("project file no longer exists", path=path)
-            self._remove_recent(path)
-            self._backups_plugin.offer_restore(path, "")
-            return
-        # Another editor has it open: ask first, as two editors would overwrite each other's changes.
-        if not open_anyway:
-            elsewhere = with_project(path, others())
-            if elsewhere:
-                self._elsewhere = (path, elsewhere, password_file, password)
-                return
-
-        def report(done: int, total: int, label: str = "") -> None:
-            text = S.PROGRESS_DEVICES.format(done=done, total=total)
-            self.set_progress(
-                done / total if total else None,
-                f"{text} — {label}" if label else text,
-            )
-
-        if password_file is not None:
-            try:
-                password = read_password_file(password_file)
-            except OSError as e:
-                # Opened as without the file: a protected project asks for its password.
-                self._log.error(
-                    "cannot read the project password file",
-                    path=password_file,
-                    error=str(e),
-                )
-        self._open_xknx(path, report, password, consented=False)
-
-    def _open_xknx(
-        self,
-        path: str,
-        report: Callable[[int, int, str], None],
-        password: str | None = None,
-        *,
-        consented: bool | None = None,
-        on_conflict: Choice | None = None,
-    ) -> None:
-        """Open the ``.xknx`` at ``path`` behind the progress modal. A protected project asks for
-        its password (also when ``password`` is wrong); one with KNX Secure data but no password
-        asks to set one. A project on a network location asks for consent to work on a local
-        copy first, unless ``consented`` (by default: when a password is given, as the password
-        prompt is answered after that question), and, when both the file there and the local copy
-        changed, which one to open, unless ``on_conflict`` says so."""
-
-        # The application programs parsed, out of how many, and the share of their XML.
-        counted = [0, 0]
-        parsed: list[float | None] = [None]
-
-        def show_products() -> None:
-            done, total = counted
-            share = parsed[0]
-            if share is None and total:
-                share = done / total
-            self.set_progress(
-                share,
-                S.PROGRESS_PROJECT_PRODUCTS_COUNT.format(done=done, total=total)
-                if total
-                else S.PROGRESS_PROJECT_PRODUCTS,
-                note=S.PROGRESS_PROJECT_PRODUCTS_NOTE,
-            )
-
-        def products(done: int, total: int) -> None:
-            counted[:] = [done, total]
-            if not total:
-                parsed[0] = None
-            show_products()
-
-        def products_parsed(share: float) -> None:
-            parsed[0] = share
-            show_products()
-
-        def worker() -> None:
-            self._project_service.build_progress = report
-            self._project_service.product_import_progress = products
-            self._project_service.product_import_share = products_parsed
-            try:
-                self._project_service.open(
-                    Path(path), password, on_conflict=on_conflict
-                )
-                self._prepare_views()
-                self._add_recent(path)
-                if self._project_service.mirroring_active:
-                    self._mirror_notice = str(self._project_service.mirror_home)
-                self._read_only_notice = self._project_service.read_only_notice
-                self._require_password_if_secure()
-            except ProjectPasswordRequired:
-                self._request_open_password(path, None, on_conflict)
-            except InvalidProjectPassword:
-                self._request_open_password(path, S.IMPORT_PASSWORD_WRONG, on_conflict)
-            except LocalCopyConflict as e:
-                self._copy_conflict = (e, open_version)
-            except ProjectStorageError as e:
-                # The file lives somewhere SQLite can't operate (network share, read-only dir).
-                self._log.error("Cannot open the project here", path=path, error=str(e))
-            except (ValueError, SQLAlchemyError, FileNotFoundError) as e:
-                # A missing/stale/corrupt file must not take down the app (e.g. the demo project
-                # opened at startup, or a bad file picked via "Open Project"). Its newest backup
-                # is offered.
-                self._log.error("could not open project", path=path, error=str(e))
-                self._backups_plugin.offer_restore(path, str(e))
-            finally:
-                self._project_service.build_progress = None
-                self._project_service.product_import_progress = None
-                self._project_service.product_import_share = None
-
-        def open_version(choice: Choice) -> None:
-            self._open_xknx(path, report, password, consented=True, on_conflict=choice)
-
-        # Open on a worker thread behind the spinner: building a large project's device view is slow.
-        # A network location asks for consent first (work on a local copy), then runs the worker.
-        if consented if consented is not None else password is not None:
-            self._run_bg(S.PROGRESS_OPEN_PROJECT, worker)
-            return
-        self._maybe_consent_then(
-            path, lambda: self._run_bg(S.PROGRESS_OPEN_PROJECT, worker)
-        )
-
-    def _render_copy_conflict_modal(self) -> None:
-        """Ask which version of a project to open when the file on the network drive and the
-        local copy both changed."""
-        title = f"{S.COPY_CONFLICT_TITLE}###copy-conflict"
-        # Opened once the open's worker (and its progress modal) is gone.
-        if (
-            self._copy_conflict is not None
-            and self._bg_thread is None
-            and not _any_popup_open()
-        ):
-            imgui.open_popup(title)
-        if not begin_dialog(title, width=560.0):
-            return
-        if self._copy_conflict is None:
-            imgui.close_current_popup()
-            end_dialog()
-            return
-        conflict, open_version = self._copy_conflict
-        network, local = (
-            MISSING if moment is None else date_time_text(moment)
-            for moment in (conflict.network_changed, conflict.local_changed)
-        )
-        imgui.text_wrapped(
-            S.COPY_CONFLICT_TEXT.format(
-                name=conflict.home.name, network=network, local=local
-            )
-        )
-        clicked = dialog_buttons(
-            S.COPY_CONFLICT_USE_LOCAL, S.COPY_CONFLICT_USE_NETWORK, S.BTN_CANCEL
-        )
-        if clicked is not None:
-            self._copy_conflict = None
-            imgui.close_current_popup()
-        if clicked in (0, 1):
-            open_version("local" if clicked == 0 else "network")
-        end_dialog()
-
-    def _request_open_password(
-        self, path: str, error: str | None, on_conflict: Choice | None = None
-    ) -> None:
-        # Worker thread: only flags; the modal opens on the UI thread.
-        self._open_password_conflict = on_conflict
-        self._open_password_path = path
-        self._open_password = ""
-        self._open_password_error = error
-        self._open_password_requested = True
-
-    def _render_open_password_modal(self) -> None:
-        title = f"{S.IMPORT_PASSWORD_TITLE}###open-password"
-        # Opened once the open's worker (and its progress modal) is gone.
-        if self._open_password_requested and self._bg_thread is None:
-            imgui.open_popup(title)
-            self._open_password_requested = False
-        if not begin_dialog(title, width=420.0):
-            return
-        imgui.text_wrapped(S.OPEN_PASSWORD_PROMPT)
-        imgui.set_next_item_width(-1)
-        focus_when_appearing()
-        submitted, self._open_password = imgui.input_text(
-            "##open-password",
-            self._open_password,
-            imgui.InputTextFlags_.password | imgui.InputTextFlags_.enter_returns_true,
-        )
-        if self._open_password_error:
-            imgui.text_colored(status_color("error"), self._open_password_error)
-        clicked = dialog_buttons(S.BTN_OK, S.BTN_CANCEL)
-        path = self._open_password_path
-        if (clicked == 0 or submitted) and path is not None and self._open_password:
-            imgui.close_current_popup()
-            password, self._open_password = self._open_password, ""
-
-            def report(done: int, total: int, label: str = "") -> None:
-                text = S.PROGRESS_DEVICES.format(done=done, total=total)
-                self.set_progress(
-                    done / total if total else None,
-                    f"{text} — {label}" if label else text,
-                )
-
-            self._open_xknx(
-                path, report, password, on_conflict=self._open_password_conflict
-            )
-        elif clicked == 1:
-            self._open_password_path = None
-            self._open_password = ""
-            imgui.close_current_popup()
-        end_dialog()
-
     def _ask_vd_password(self, retry: Callable[[], None]) -> None:
         """Ask for a product database's password; ``retry`` runs once it is stored."""
         self._vd_password_retry = retry
@@ -3070,339 +1789,6 @@ class KnxGuiApp(KnxprojExportMixin, ExportSigningMixin, GaExportMixin, Declared)
             self._vd_password_retry = None
             imgui.close_current_popup()
         end_dialog()
-
-    def _require_password_if_secure(self) -> None:
-        """Ask for a password when the open project holds KNX Secure data without one (from an
-        earlier version); without it the project is closed again."""
-        # Worker thread: the lock keeps the project that is asked about open.
-        with self._catalog_service.io_lock:
-            if not self._project_service.needs_password_setup():
-                return
-            session = self._project_service.download_generation
-
-        def protect(password: str) -> None:
-            def work() -> None:
-                self._protect_project(password, session)
-
-            self._run_bg(S.PROGRESS_PROTECT_PROJECT, work)
-
-        def give_up() -> None:
-            self._log.warning(
-                "project closed: a project with KNX Secure data needs a password"
-            )
-            self._project_service.close()
-
-        self._request_new_password(protect, give_up, session=session)
-
-    def _protect_project(self, password: str, session: int) -> bool:
-        """Set the password of the project of ``session``. ``False`` when it is not open any
-        more."""
-        with self._catalog_service.io_lock:
-            if self._project_service.download_generation != session:
-                self._log.warning("password not set: another project is open")
-                return False
-            self._project_service.set_project_password(password)
-            return True
-
-    def _request_new_password(
-        self,
-        action: Callable[[str], None],
-        cancel: Callable[[], None],
-        prompt: str | None = None,
-        *,
-        session: int | None = None,
-    ) -> None:
-        """Ask for a new password: ``action`` gets it, ``cancel`` runs when the user declines.
-        With ``session``, it is for that project session: once another one is open, the dialog
-        closes and neither runs."""
-        # First: this can run on a worker, while a frame looks at the session.
-        self._new_password_session = session
-        self._new_password_action = action
-        self._new_password_cancel = cancel
-        self._new_password_prompt = prompt
-        self._new_password_form.reset()
-        self._new_password_requested = True
-
-    def _ask_project_password(
-        self, prompt: str, then: Callable[[], None], cancel: Callable[[], None]
-    ) -> None:
-        """Ask for a new password of the open project (see ``PluginAPI``): it is set behind the
-        progress modal, then ``then`` runs on the UI thread."""
-        session = self._project_service.download_generation
-
-        def protect(password: str) -> None:
-            def work() -> None:
-                if self._protect_project(password, session):
-                    self._after_bg(then)
-
-            self._run_bg(S.PROGRESS_PROTECT_PROJECT, work)
-
-        self._request_new_password(protect, cancel, prompt, session=session)
-
-    def _render_new_password_modal(self) -> None:
-        title = f"{S.IMPORT_PASSWORD_TITLE}###new-password"
-        session = self._new_password_session
-        if session not in (None, self._project_service.download_generation):
-            # Another project is open: the password was for the one before.
-            self._new_password_action = self._new_password_cancel = None
-            self._new_password_session = None
-            self._new_password_requested = False
-            self._new_password_form.reset()
-        # Opened once the worker that asked for it (and its progress modal) is gone.
-        if (
-            self._new_password_requested
-            and self._bg_thread is None
-            and self._import_thread is None
-        ):
-            imgui.open_popup(title)
-            self._new_password_requested = False
-        if not begin_dialog(title, width=460.0):
-            return
-        if self._new_password_action is None:
-            imgui.close_current_popup()
-            end_dialog()
-            return
-        imgui.text_wrapped(self._new_password_prompt or S.NEW_PASSWORD_PROMPT)
-        imgui.spacing()
-        form = self._new_password_form
-        submitted = form.render(
-            S.PASSWORD_LABEL, S.PASSWORD_REPEAT_LABEL, S.PASSWORD_MISMATCH
-        )
-        clicked = dialog_buttons(S.BTN_OK, S.BTN_CANCEL, enabled=[form.valid, True])
-        if clicked == 0 or (submitted and form.valid):
-            action, password = self._new_password_action, form.password
-            self._new_password_action = self._new_password_cancel = None
-            self._new_password_session = None
-            form.reset()
-            imgui.close_current_popup()
-            if action is not None:
-                action(password)
-        elif clicked == 1:
-            cancel = self._new_password_cancel
-            self._new_password_action = self._new_password_cancel = None
-            self._new_password_session = None
-            form.reset()
-            imgui.close_current_popup()
-            if cancel is not None:
-                cancel()
-        end_dialog()
-
-    def _prompt_import_dest(self, source: str) -> None:
-        """Remember the .knxproj source and ask where to save the imported .xknx project."""
-        if not self._can_launch_file_dialog():
-            return
-        self._import_knxproj_source = source
-        # Pass only the default file name, not a full path: on macOS a path with "/" in the save
-        # dialog's name field gets mangled into ":"-separated segments.
-        self._log.debug("opening knxproj import destination dialog", source=source)
-        self._import_knxproj_save_dialog = file_dialogs.save_file(
-            S.FILE_DIALOG_PROJECT_SAVE_TITLE,
-            Path(source).with_suffix(".xknx").name,
-            [S.FILE_DIALOG_PROJECT_FILTER, "*.xknx", S.FILE_DIALOG_ALL_FILES, "*"],
-            pfd.opt.force_overwrite,
-        )
-        self._log.debug("knxproj import destination dialog opened", source=source)
-
-    def _undo(self) -> None:
-        self._project_service.undo()
-
-    def _redo(self) -> None:
-        self._project_service.redo()
-
-    def _can_undo(self) -> bool:
-        return self._project_service.is_open and self._project_service.can_undo()
-
-    def _can_redo(self) -> bool:
-        return self._project_service.is_open and self._project_service.can_redo()
-
-    def _poll_dialogs(self) -> None:
-        self._poll_import()
-        self._poll_bg()
-
-        if self._open_file_dialog is not None and self._open_file_dialog.ready():
-            result = self._open_file_dialog.result()
-            self._open_file_dialog = None
-            if result:
-                self._load_product(result[0])
-
-        if self._url_folder_dialog is not None and self._url_folder_dialog.ready():
-            folder = self._url_folder_dialog.result()
-            self._url_folder_dialog = None
-            if folder:
-                self._start_folder_import(folder)
-
-        if self._url_files_dialog is not None and self._url_files_dialog.ready():
-            paths = self._url_files_dialog.result()
-            self._url_files_dialog = None
-            if paths:
-                self._start_files_import(paths)
-
-        if self._save_project_dialog is not None and self._save_project_dialog.ready():
-            result = self._save_project_dialog.result()
-            self._save_project_dialog = None
-            if result:
-                self._maybe_overwrite_then(
-                    result,
-                    lambda r=result: self._do_new_project(r),
-                    default_suffix=".xknx",
-                )
-
-        if self._save_as_dialog is not None and self._save_as_dialog.ready():
-            result = self._save_as_dialog.result()
-            self._save_as_dialog = None
-            session = self._save_as_session
-            if result and self._project_service.download_generation != session:
-                # Not asked first whether to replace a file.
-                self._refuse_save_as(result)
-            elif result:
-                self._maybe_overwrite_then(
-                    result,
-                    lambda r=result, s=session: self._do_save_as(r, s),
-                    save_in_place_ok=True,
-                    default_suffix=".xknx",
-                )
-
-        if self._open_project_dialog is not None and self._open_project_dialog.ready():
-            self._log.debug("project file dialog ready")
-            result = self._open_project_dialog.result()
-            self._log.info(
-                "project file dialog result", result=result[0] if result else ""
-            )
-            self._open_project_dialog = None
-            if result:
-                self._do_open_project(result[0])
-            elif sys.platform == "linux":
-                # Empty result on Linux usually means the helper could not display a window (no
-                # display server reachable), not a user cancel. Record the environment so the cause
-                # is visible in the log.
-                self._log.warning(
-                    "file dialog returned no selection", **_linux_display_env()
-                )
-
-        if (
-            self._export_knxproj_dialog is not None
-            and self._export_knxproj_dialog.ready()
-        ):
-            dialog = self._export_knxproj_dialog
-            result = dialog.result()
-            self._export_knxproj_dialog = None
-            session = self._export_knxproj_session
-            other = self._project_service.download_generation != session
-            if isinstance(dialog, PortalSaveDialog) and dialog.error:
-                # The portal dialog never opened. Fall back to the helper dialog; the
-                # format combo in the next window still chooses ETS 5 or ETS 6.
-                self._log.warning("portal save dialog failed", error=dialog.error)
-                if other:
-                    self._refuse_export(self._export_knxproj_default)
-                    return
-                self._export_knxproj_dialog = file_dialogs.save_file(
-                    S.FILE_DIALOG_KNXPROJ_SAVE_TITLE,
-                    self._export_knxproj_default,
-                    [
-                        S.FILE_DIALOG_KNXPROJ_FILTER,
-                        "*.knxproj",
-                        S.FILE_DIALOG_ALL_FILES,
-                        "*",
-                    ],
-                    pfd.opt.force_overwrite,
-                )
-                return
-            if isinstance(dialog, PortalSaveDialog):
-                schemas = {
-                    S.FILE_DIALOG_ETS6_FILTER: "23",
-                    S.FILE_DIALOG_ETS5_FILTER: "20",
-                }
-                chosen = schemas.get(dialog.selected_filter)
-                if chosen is not None:
-                    self._set_export_schema(chosen)
-            if result and other:
-                # Not asked first whether to replace a file.
-                self._refuse_export(result)
-            elif result:
-                # Ask about MyKnx certificate signing before running the export.
-                self._maybe_overwrite_then(
-                    result,
-                    lambda r=result, s=session: self._begin_export_sign_prompt(r, s),
-                    confirmed=isinstance(dialog, PortalSaveDialog),
-                )
-
-        if (
-            self._export_ga_export_dialog is not None
-            and self._export_ga_export_dialog.ready()
-        ):
-            result = self._export_ga_export_dialog.result()
-            self._export_ga_export_dialog = None
-            session = self._export_ga_export_session
-            if result and self._project_service.download_generation != session:
-                self._refuse_export(result)
-            elif result:
-                self._maybe_overwrite_then(
-                    result,
-                    lambda r=result, s=session: self._do_export_ga_export(r, s),
-                    default_suffix=".csv"
-                    if self._ga_export_options.get("format") == "csv"
-                    else ".xml",
-                )
-
-        if self._projectstore_dialog is not None and self._projectstore_dialog.ready():
-            folder = self._projectstore_dialog.result()
-            self._projectstore_dialog = None
-            if folder:
-                self._resolve_installer_guid_then_export(
-                    Path(folder), self._projectstore_session
-                )
-
-        if (
-            self._installer_guid_dialog is not None
-            and self._installer_guid_dialog.ready()
-        ):
-            picked = self._installer_guid_dialog.result()
-            self._installer_guid_dialog = None
-            pending_store = self._pending_store
-            self._pending_store = None
-            if picked and pending_store is not None:
-                try:
-                    guid = Path(picked[0]).read_text(encoding="utf-8-sig").strip()
-                except OSError as e:
-                    self._log.error("could not read installer.guid", error=str(e))
-                    guid = ""
-                if guid:
-                    store, session = pending_store
-                    self._prepare_projectstore_export(store, guid, session)
-
-        if (
-            self._import_knxproj_save_dialog is not None
-            and self._import_knxproj_save_dialog.ready()
-        ):
-            self._log.debug("knxproj import destination dialog ready")
-            result = self._import_knxproj_save_dialog.result()
-            self._log.info(
-                "knxproj import destination dialog result", result=result or ""
-            )
-            self._import_knxproj_save_dialog = None
-            source = self._import_knxproj_source
-            self._import_knxproj_source = None
-            if result and source is not None:
-                self._maybe_overwrite_then(
-                    result,
-                    lambda r=result, s=source: self._do_import_knxproj(s, r),
-                    default_suffix=".xknx",
-                )
-
-        if (
-            self._import_ga_export_save_dialog is not None
-            and self._import_ga_export_save_dialog.ready()
-        ):
-            result = self._import_ga_export_save_dialog.result()
-            self._import_ga_export_save_dialog = None
-            source = self._import_ga_export_source
-            self._import_ga_export_source = None
-            if result and source is not None:
-                self._maybe_overwrite_then(
-                    result,
-                    lambda r=result, s=source: self._do_import_ga_export(s, r),
-                    default_suffix=".xknx",
-                )
 
     def _open_palette(self) -> None:
         """The command palette (Edit menu, Ctrl+P), with an empty query."""
@@ -3952,13 +2338,6 @@ class KnxGuiApp(KnxprojExportMixin, ExportSigningMixin, GaExportMixin, Declared)
         self._catalog_plugin.poll()
         self._handle_shortcuts()
 
-    def _poll_background(self) -> None:
-        """What other threads handed over, and the background work that is due, every frame."""
-        self._ui_executor.drain()
-        if self._master_loader is not None:
-            self._master_loader.poll()
-        self._home_assistant_plugin.poll()
-
     def _menus(self) -> list[tuple[str, Callable[[], None]]]:
         """The menus of the menu bar, in their order: their labels and contents (Home Assistant
         only inside Home Assistant)."""
@@ -4451,23 +2830,6 @@ class KnxGuiApp(KnxprojExportMixin, ExportSigningMixin, GaExportMixin, Declared)
         self._fresh_untitled = None
         hello_imgui.get_runner_params().app_shall_exit = True
 
-    def _render_import_notes_modal(self) -> None:
-        title = notes_title(self._import_notes)
-        if self._import_notes_requested:
-            imgui.open_popup(title)
-            self._import_notes_requested = False
-        if not begin_dialog(title, min_width=520.0):
-            return
-        if self._import_notes_intro:
-            imgui.text_wrapped(self._import_notes_intro)
-            imgui.spacing()
-        for note in self._import_notes:
-            imgui.bullet()
-            imgui.text_wrapped(note_text(note))
-        if dialog_buttons(S.IMPORT_NOTES_CLOSE) == 0:
-            imgui.close_current_popup()
-        end_dialog()
-
     # --- compact project ---------------------------------------------------
 
     def _can_compact(self) -> bool:
@@ -4909,13 +3271,6 @@ class KnxGuiApp(KnxprojExportMixin, ExportSigningMixin, GaExportMixin, Declared)
                     break
         if settled and seen:
             self._tab_order = []
-
-    def _tick_runtime(self) -> None:
-        # A recovery can finish behind another tab. Apply its results and release the
-        # bus before the programming queue tries to start the next operation.
-        self._recover_plugin.service.poll()
-        self._operations.tick()
-        self._keep_awake.hold(self._operations_pending())
 
     def render_overlays(self) -> None:
         if web.active_hub is not None:
@@ -5441,18 +3796,6 @@ class KnxGuiApp(KnxprojExportMixin, ExportSigningMixin, GaExportMixin, Declared)
         """Go on after an error in a panel, a menu or an overlay, and show it as a toast."""
         protect_drawing(runner_params, self._render_toasts, self._show_not_saved)
 
-    def _show_not_saved(self, error: ProjectWriteError) -> None:
-        """Say why a change was not written to the project file, in a toast that stays long enough
-        to read what helps. Not again while it shows: the same edit may be tried in every
-        frame."""
-        text = str(error)
-        if any(toast.text == text for toast in self._toasts.items):
-            return
-        self._log.error(
-            "change not saved", error=text, cause=str(error.__cause__), shown=True
-        )
-        self._toasts.add(text, "error", 15.0)
-
     def _choose_language(self, code: str, *, ask: bool = True) -> None:
         """A new interface language chosen (in the settings, the command palette): ask whether
         the product texts are shown in its language too, where that would change them; else, and
@@ -5705,23 +4048,6 @@ class KnxGuiApp(KnxprojExportMixin, ExportSigningMixin, GaExportMixin, Declared)
         otherwise be lost on the next app launch. Call after every edit of these fields."""
         self._save_mcp_settings(running=self._mcp_plugin.is_running)
 
-    def _start_mcp(self, *, save: bool = True) -> None:
-        """Start the MCP server; when it cannot start, say why (a toast, and beside the status)."""
-        self._mcp_error = None
-        try:
-            self._mcp_plugin.start(
-                self._mcp_host, int(self._mcp_port or "8765"), self._mcp_token
-            )
-        except PortInUseError as e:
-            self._mcp_error = S.MCP_PORT_IN_USE.format(port=e.port)
-        except Exception as e:
-            self._log.error("MCP server start failed", error=f"{type(e).__name__}: {e}")
-            self._mcp_error = S.MCP_START_FAILED.format(error=str(e))
-        if self._mcp_error is not None:
-            self._flash_toast(self._mcp_error)
-        elif save:
-            self._save_mcp_settings(running=True)
-
     def _render_mcp_error(self) -> None:
         """Why the last start failed, while the server is stopped."""
         if self._mcp_error is None or self._mcp_plugin.is_running:
@@ -5729,11 +4055,6 @@ class KnxGuiApp(KnxprojExportMixin, ExportSigningMixin, GaExportMixin, Declared)
         imgui.push_text_wrap_pos(imgui.get_cursor_pos_x() + px(360.0))
         imgui.text_colored(status_color("error"), self._mcp_error)
         imgui.pop_text_wrap_pos()
-
-    def _stop_mcp(self) -> None:
-        self._mcp_plugin.stop()
-        self._save_mcp_settings(running=False)
-        self._log.info("MCP server stopped")
 
     def _render_mcp_menu(self) -> None:
         """The MCP menu's content (the app draws the menu itself): whether the embedded server

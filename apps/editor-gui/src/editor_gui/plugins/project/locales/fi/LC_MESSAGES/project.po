@@ -1275,6 +1275,18 @@ msgstr "Automaattinen"
 msgid "A secured group address can only be linked to devices that are commissioned securely."
 msgstr "Suojatun ryhmäosoitteen voi linkittää vain laitteisiin, jotka otetaan käyttöön suojatusti."
 
+msgid "These secured group addresses will be removed from the device's tunnels:"
+msgstr "Nämä suojatut ryhmäosoitteet poistetaan laitteen tunneleista:"
+
+msgid "Deactivate Secure Tunneling"
+msgstr "Poista turvallinen tunnelointi käytöstä"
+
+msgid "Deactivate secure tunneling of {target}"
+msgstr "Poista turvallinen tunnelointi käytöstä: {target}"
+
+msgid "A secured group address can only be assigned to a secured tunnel of a device that is commissioned securely."
+msgstr "Suojatun ryhmäosoitteen voi määrittää vain suojatusti käyttöön otettavan laitteen suojatulle tunnelille."
+
 msgid "Not every device linked to this group address is commissioned securely, so it cannot be secured."
 msgstr "Kaikkia tähän ryhmäosoitteeseen linkitettyjä laitteita ei oteta käyttöön suojatusti, joten sitä ei voi suojata."
 
@@ -2035,6 +2047,9 @@ msgstr "Aseta lähettävä ryhmäosoite"
 
 msgid "Set sending group address of {target} to {address}"
 msgstr "Aseta lähettävä ryhmäosoite: {target} → {address}"
+
+msgid "Change group addresses of the tunnels of {target}"
+msgstr "Muuta tunnelien ryhmäosoitteita: {target}"
 
 msgid "The device's plug-in configuration decides on which address this object sends. Change it there, in Plugin Config."
 msgstr "Laitteen plugin-asetukset määräävät, mihin osoitteeseen tämä objekti lähettää. Muuta se siellä, kohdassa Plugin-asetukset."
@@ -5655,6 +5670,9 @@ msgstr "Projektitiedosto {path} on kirjoitussuojattu, joten muutoksia ei voi tal
 
 msgid "The reset was sent, but the device did not confirm it. Some devices ignore this command, others restart without confirming it, so check the device."
 msgstr "Nollaus lähetettiin, mutta laite ei vahvistanut sitä. Jotkin laitteet ohittavat tämän komennon, toiset käynnistyvät uudelleen vahvistamatta sitä, joten tarkista laite."
+
+msgid "The restart was sent, but the device did not confirm it. Some devices ignore this command, others restart without confirming it, so check the device. If it did not restart, use “{button}”."
+msgstr "Uudelleenkäynnistys lähetettiin, mutta laite ei vahvistanut sitä. Jotkin laitteet ohittavat tämän komennon, toiset käynnistyvät uudelleen vahvistamatta sitä, joten tarkista laite. Jos laite ei käynnistynyt uudelleen, käytä painiketta ”{button}”."
 
 msgid "The device refused the reset (error code {code})."
 msgstr "Laite hylkäsi nollauksen (virhekoodi {code})."
