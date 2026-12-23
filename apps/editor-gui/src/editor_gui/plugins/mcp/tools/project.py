@@ -16,7 +16,7 @@ List tools return a ``{items, count}`` envelope; single-entity mutations return 
 from __future__ import annotations
 
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from functools import partial
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, Literal, overload
@@ -1488,12 +1488,14 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         Identify the device by ``node_id`` OR ``device_address`` (an individual address like
         "1.0.30"); pass exactly one. Returns {items, count}; each item has
         {hardware2program_ref_id, application_id, name, version}. Pass hardware2program_ref_id to
-        project_change_application for the same device. This lookup is read-only."""
+        project_change_application for the same device. ``would_remove`` is what the device loses
+        by the change, whichever program is chosen, as project_change_application returns it in
+        ``removed``. This lookup is read-only."""
         require_project(ctx)
 
-        def _read() -> list[dict[str, Any]]:
+        def _read() -> dict[str, Any]:
             device = _require_device(node_id, device_address)
-            return [
+            programs = [
                 {
                     "hardware2program_ref_id": program.id,
                     "application_id": program.application_id,
@@ -1502,8 +1504,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 }
                 for program in project.application_change_targets(device)
             ]
+            loss = asdict(project.application_change_loss(device))
+            return {**_items(programs), "would_remove": loss}
 
-        return _items(ctx.run_locked(_read, timeout=_SLOW))
+        return ctx.run_locked(_read, timeout=_SLOW)
 
     @tool("destructive")
     def project_change_application(
@@ -1515,10 +1519,15 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         device by ``node_id`` OR ``device_address`` (an individual address like "1.0.30"); pass
         exactly one. Use hardware2program_ref_id from project_list_application_programs for that
         device. Parameters, group-object links and flags reset to the new application's
-        defaults; address, name and serial number stay.
+        defaults; address, name and serial number stay. The change is made at once, without a
+        question: read what it would remove with project_list_application_programs before.
 
         Undoable with project_undo. Apply it on the bus with connection_program_device(scope="FULL").
-        Returns {node_id, application_id, version, note}."""
+        Returns {node_id, application_id, version, removed, note}; removed is what the device
+        lost: {parameters (with another value than the default or a text of their own), links (to
+        group addresses), group_objects (those with flags, priority, datapoint type or texts of
+        their own), channels (those with a name or description), plugin_config (whether it had a
+        manufacturer plugin's configuration)}."""
         require_project(ctx)
 
         def _do() -> dict[str, Any]:
@@ -1536,6 +1545,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                     f"{hardware2program_ref_id!r} is not an application program device "
                     f"{device.node_id} can be changed to; see project_list_application_programs"
                 )
+            loss = project.application_change_loss(device)
             if not project.change_application(device, program):
                 raise ToolError(
                     f"application {program.application_id!r} not resolvable"
@@ -1544,6 +1554,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 "node_id": device.node_id,
                 "application_id": program.application_id,
                 "version": program.application_version,
+                "removed": asdict(loss),
                 "note": "project changed; program the device to apply it on the bus",
             }
 

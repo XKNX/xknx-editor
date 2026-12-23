@@ -570,6 +570,12 @@ msgstr "Filtrare dispozitive…"
 msgid "Replace Device"
 msgstr "Înlocuire dispozitiv"
 
+msgid "A device cannot replace itself. Select another device."
+msgstr "Un dispozitiv nu poate fi înlocuit cu el însuși. Selectați alt dispozitiv."
+
+msgid "Nothing was changed: {reason}"
+msgstr "Nu s-a modificat nimic: {reason}"
+
 msgid "Swap a device for another model (a template device already in the project), keeping its group-address links. Group objects are matched by number and size; unmatched ones are reported. Parameters are not carried over."
 msgstr "Înlocuiți un dispozitiv cu alt model (un dispozitiv șablon aflat deja în proiect), păstrând legăturile lui cu adresele de grup. Obiectele de comunicare sunt asociate după număr și dimensiune; cele neasociate sunt raportate. Parametrii nu sunt preluați."
 
@@ -1064,6 +1070,15 @@ msgstr "Actualizare"
 
 msgid "Changing the application program failed"
 msgstr "Schimbarea programului de aplicație a eșuat"
+
+msgid "Change '{name}' to {program}? The device starts with the defaults of that application program and loses what is listed below. This can be undone."
+msgstr "Schimbați '{name}' la {program}? Dispozitivul pornește cu valorile implicite ale acestui program de aplicație și pierde cele enumerate mai jos. Operația poate fi anulată."
+
+msgid "Settings of Group Objects ({count})"
+msgstr "Setări ale obiectelor de comunicare ({count})"
+
+msgid "Names of Channels ({count})"
+msgstr "Numele canalelor ({count})"
 
 msgid "Updating the application program failed"
 msgstr "Actualizarea programului de aplicație a eșuat"

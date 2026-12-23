@@ -250,6 +250,12 @@ msgstr "Rozšířené kopírování"
 msgid "Replace Device"
 msgstr "Vyměnit zařízení"
 
+msgid "A device cannot replace itself. Select another device."
+msgstr "Zařízení nelze vyměnit za ně samo. Vyberte jiné zařízení."
+
+msgid "Nothing was changed: {reason}"
+msgstr "Nic nebylo změněno: {reason}"
+
 msgid "Swap a device for another model (a template device already in the project), keeping its group-address links. Group objects are matched by number and size; unmatched ones are reported. Parameters are not carried over."
 msgstr "Nahradit zařízení jiným modelem (vzorovým zařízením, které už je v projektu) se zachováním propojení se skupinovými adresami. Skupinové objekty se přiřazují podle čísla a velikosti; nepřiřazené se nahlásí. Parametry se nepřenášejí."
 
@@ -948,6 +954,15 @@ msgstr "Změna aplikačního programu…"
 
 msgid "Changing the application program failed"
 msgstr "Změna aplikačního programu selhala"
+
+msgid "Change '{name}' to {program}? The device starts with the defaults of that application program and loses what is listed below. This can be undone."
+msgstr "Změnit '{name}' na {program}? Zařízení začne s výchozími hodnotami tohoto aplikačního programu a ztratí níže uvedené. Tuto akci lze vrátit zpět."
+
+msgid "Settings of Group Objects ({count})"
+msgstr "Nastavení skupinových objektů ({count})"
+
+msgid "Names of Channels ({count})"
+msgstr "Názvy kanálů ({count})"
 
 msgid "Updating the application program failed"
 msgstr "Aktualizace aplikačního programu selhala"

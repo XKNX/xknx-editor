@@ -252,11 +252,11 @@ class FakeReplaceProject:
     def remove_device(self, nid):
         self.removed.append(nid)
 
-    def set_device_individual_address(self, nid, old, new):
+    def set_device_individual_address(self, nid, old, new, *, on_refused=None):
         self.ia_set.append((nid, old, new))
         return True
 
-    def link_com_object_to_ga(self, co, ga, is_sending=False):
+    def link_com_object_to_ga(self, co, ga, is_sending=False, *, on_refused=None):
         self.linked.append((co, ga, is_sending))
         return len(self.linked)
 

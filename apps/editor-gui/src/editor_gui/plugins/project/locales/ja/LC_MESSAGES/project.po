@@ -250,6 +250,12 @@ msgstr "拡張コピー"
 msgid "Replace Device"
 msgstr "デバイスを置換する"
 
+msgid "A device cannot replace itself. Select another device."
+msgstr "デバイスをそれ自体で置換することはできません。別のデバイスを選択してください。"
+
+msgid "Nothing was changed: {reason}"
+msgstr "何も変更されていません：{reason}"
+
 msgid "Swap a device for another model (a template device already in the project), keeping its group-address links. Group objects are matched by number and size; unmatched ones are reported. Parameters are not carried over."
 msgstr "デバイスを別のモデル（プロジェクト内にあるテンプレート・デバイス）に置き換え、グループ・アドレスのリンクを保持します。グループ・オブジェクトは番号とサイズで照合され、一致しないものは報告されます。パラメータは引き継がれません。"
 
@@ -948,6 +954,15 @@ msgstr "アプリケーションプログラムを変更中…"
 
 msgid "Changing the application program failed"
 msgstr "アプリケーションプログラムの変更に失敗しました"
+
+msgid "Change '{name}' to {program}? The device starts with the defaults of that application program and loses what is listed below. This can be undone."
+msgstr "「{name}」を{program}に変更しますか？デバイスはそのアプリケーションプログラムのデフォルトから始まり、以下の内容が失われます。この操作は元に戻せます。"
+
+msgid "Settings of Group Objects ({count})"
+msgstr "グループ・オブジェクトの設定（{count}）"
+
+msgid "Names of Channels ({count})"
+msgstr "チャンネルの名前（{count}）"
 
 msgid "Updating the application program failed"
 msgstr "アプリケーションプログラムの更新に失敗しました"

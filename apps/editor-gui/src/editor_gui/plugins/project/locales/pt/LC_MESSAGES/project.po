@@ -250,6 +250,12 @@ msgstr "Cópia Estendida"
 msgid "Replace Device"
 msgstr "Substituir Dispositivo"
 
+msgid "A device cannot replace itself. Select another device."
+msgstr "Um dispositivo não pode ser substituído por si próprio. Selecione outro dispositivo."
+
+msgid "Nothing was changed: {reason}"
+msgstr "Nada foi alterado: {reason}"
+
 msgid "Swap a device for another model (a template device already in the project), keeping its group-address links. Group objects are matched by number and size; unmatched ones are reported. Parameters are not carried over."
 msgstr "Trocar um dispositivo por outro modelo (um dispositivo modelo já existente no projeto) e manter as vinculações aos endereços de grupo. Os objetos de grupo são correspondidos por número e tamanho; os que não correspondem são reportados. Os parâmetros não são transferidos."
 
@@ -948,6 +954,15 @@ msgstr "A alterar o programa de aplicação…"
 
 msgid "Changing the application program failed"
 msgstr "Falha ao alterar o programa de aplicação"
+
+msgid "Change '{name}' to {program}? The device starts with the defaults of that application program and loses what is listed below. This can be undone."
+msgstr "Alterar '{name}' para {program}? O dispositivo começa com os valores predefinidos desse programa de aplicação e perde o que está indicado abaixo. Esta ação pode ser anulada."
+
+msgid "Settings of Group Objects ({count})"
+msgstr "Definições de Objetos de Grupo ({count})"
+
+msgid "Names of Channels ({count})"
+msgstr "Nomes de Canais ({count})"
 
 msgid "Updating the application program failed"
 msgstr "Falha ao atualizar o programa de aplicação"

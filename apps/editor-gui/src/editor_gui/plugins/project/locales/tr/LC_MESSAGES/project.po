@@ -250,6 +250,12 @@ msgstr "Gelişmiş Kopya"
 msgid "Replace Device"
 msgstr "Cihazı Yenisiyle Değiştir"
 
+msgid "A device cannot replace itself. Select another device."
+msgstr "Bir cihaz kendisiyle değiştirilemez. Başka bir cihaz seçin."
+
+msgid "Nothing was changed: {reason}"
+msgstr "Hiçbir şey değiştirilmedi: {reason}"
+
 msgid "Swap a device for another model (a template device already in the project), keeping its group-address links. Group objects are matched by number and size; unmatched ones are reported. Parameters are not carried over."
 msgstr "Bir cihazı grup adresi bağlantılarını koruyarak başka bir modelle (projede zaten bulunan bir şablon cihazla) değiştirin. Grup nesneleri numara ve boyuta göre eşleştirilir; eşleşmeyenler bildirilir. Parametreler aktarılmaz."
 
@@ -948,6 +954,15 @@ msgstr "Uygulama programı değiştiriliyor…"
 
 msgid "Changing the application program failed"
 msgstr "Uygulama programı değiştirilemedi"
+
+msgid "Change '{name}' to {program}? The device starts with the defaults of that application program and loses what is listed below. This can be undone."
+msgstr "'{name}' için uygulama programı {program} olarak değiştirilsin mi? Cihaz bu uygulama programının varsayılan değerleriyle başlar ve aşağıda listelenenleri kaybeder. Bu işlem geri alınabilir."
+
+msgid "Settings of Group Objects ({count})"
+msgstr "Grup Nesnelerinin Ayarları ({count})"
+
+msgid "Names of Channels ({count})"
+msgstr "Kanal Adları ({count})"
 
 msgid "Updating the application program failed"
 msgstr "Uygulama programı güncellenemedi"

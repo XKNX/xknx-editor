@@ -250,6 +250,12 @@ msgstr "Laajennettu Kopiointi"
 msgid "Replace Device"
 msgstr "Vaihda laite"
 
+msgid "A device cannot replace itself. Select another device."
+msgstr "Laitetta ei voi vaihtaa itseensä. Valitse toinen laite."
+
+msgid "Nothing was changed: {reason}"
+msgstr "Mitään ei muutettu: {reason}"
+
 msgid "Swap a device for another model (a template device already in the project), keeping its group-address links. Group objects are matched by number and size; unmatched ones are reported. Parameters are not carried over."
 msgstr "Vaihda laite toiseen malliin (projektissa jo olevaan mallilaitteeseen) säilyttäen sen ryhmäosoitelinkit. Ryhmäobjektit yhdistetään numeron ja koon mukaan; yhdistämättä jääneet raportoidaan. Parametreja ei siirretä."
 
@@ -948,6 +954,15 @@ msgstr "Vaihdetaan sovellusohjelmaa…"
 
 msgid "Changing the application program failed"
 msgstr "Sovellusohjelman vaihto epäonnistui"
+
+msgid "Change '{name}' to {program}? The device starts with the defaults of that application program and loses what is listed below. This can be undone."
+msgstr "Vaihdetaanko laitteen '{name}' sovellusohjelmaksi {program}? Laite aloittaa tämän sovellusohjelman oletusarvoilla ja menettää alla luetellut tiedot. Tämän voi kumota."
+
+msgid "Settings of Group Objects ({count})"
+msgstr "Ryhmäobjektien asetukset ({count})"
+
+msgid "Names of Channels ({count})"
+msgstr "Kanavien nimet ({count})"
 
 msgid "Updating the application program failed"
 msgstr "Sovellusohjelman päivitys epäonnistui"

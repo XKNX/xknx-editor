@@ -444,7 +444,7 @@ def test_replace_rolls_back_if_the_address_is_rejected(
     target = _device(proj).node_id
     template = proj.clone_device(target)[0]
     before = proj.history()
-    monkeypatch.setattr(proj, "set_device_individual_address", lambda *args: False)
+    monkeypatch.setattr(proj, "set_device_individual_address", lambda *_a, **_k: False)
     mapped, errors = _plugin(proj).tools_replace_device(target, template)
     assert mapped == 0 and errors
     assert proj.history() == before

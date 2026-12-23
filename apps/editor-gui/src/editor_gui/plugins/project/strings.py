@@ -2220,6 +2220,15 @@ class ProjectStrings:
         )
 
     @property
+    def TOOLS_REPLACE_ITSELF(self) -> str:
+        return _("A device cannot replace itself. Select another device.")
+
+    @property
+    def TOOLS_NOTHING_CHANGED(self) -> str:
+        # {reason}: a sentence saying why the action was refused
+        return _("Nothing was changed: {reason}")
+
+    @property
     def TOOLS_REPLACE_RUN(self) -> str:
         return _("Replace Device")
 
@@ -4832,6 +4841,22 @@ class ProjectStrings:
     @property
     def CHANGING_APPLICATION(self) -> str:
         return _("Changing the application program…")
+
+    @property
+    def CHANGE_APP_CONFIRM(self) -> str:
+        # A list of what is lost follows, e.g. "Parameters (12)", "Group Address Links (3)".
+        return _(
+            "Change '{name}' to {program}? The device starts with the defaults of that "
+            "application program and loses what is listed below. This can be undone."
+        )
+
+    @property
+    def CHANGE_APP_LOSS_OBJECTS(self) -> str:
+        return _("Settings of Group Objects ({count})")
+
+    @property
+    def CHANGE_APP_LOSS_CHANNELS(self) -> str:
+        return _("Names of Channels ({count})")
 
     @property
     def CHANGE_APP_FAILED(self) -> str:

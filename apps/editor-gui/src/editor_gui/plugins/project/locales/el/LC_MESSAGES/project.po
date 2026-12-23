@@ -250,6 +250,12 @@ msgstr "Εκτεταμένη Αντιγραφή"
 msgid "Replace Device"
 msgstr "Αντικατάσταση Συσκευής"
 
+msgid "A device cannot replace itself. Select another device."
+msgstr "Μια συσκευή δεν μπορεί να αντικατασταθεί από τον εαυτό της. Επιλέξτε άλλη συσκευή."
+
+msgid "Nothing was changed: {reason}"
+msgstr "Δεν άλλαξε τίποτα: {reason}"
+
 msgid "Swap a device for another model (a template device already in the project), keeping its group-address links. Group objects are matched by number and size; unmatched ones are reported. Parameters are not carried over."
 msgstr "Αντικατάσταση μιας συσκευής με άλλο μοντέλο (μια συσκευή-πρότυπο που υπάρχει ήδη στο έργο), διατηρώντας τις συνδέσεις διευθύνσεων ομάδων. Τα αντικείμενα επικοινωνίας αντιστοιχίζονται κατά αριθμό και μέγεθος· όσα δεν αντιστοιχίζονται αναφέρονται. Οι παράμετροι δεν μεταφέρονται."
 
@@ -948,6 +954,15 @@ msgstr "Αλλαγή του προγράμματος εφαρμογής…"
 
 msgid "Changing the application program failed"
 msgstr "Η αλλαγή του προγράμματος εφαρμογής απέτυχε"
+
+msgid "Change '{name}' to {program}? The device starts with the defaults of that application program and loses what is listed below. This can be undone."
+msgstr "Αλλαγή του '{name}' σε {program}; Η συσκευή ξεκινά με τις προεπιλογές αυτού του προγράμματος εφαρμογής και χάνει όσα αναφέρονται παρακάτω. Η ενέργεια μπορεί να αναιρεθεί."
+
+msgid "Settings of Group Objects ({count})"
+msgstr "Ρυθμίσεις Αντικειμένων Επικοινωνίας ({count})"
+
+msgid "Names of Channels ({count})"
+msgstr "Ονόματα Καναλιών ({count})"
 
 msgid "Updating the application program failed"
 msgstr "Η ενημέρωση του προγράμματος εφαρμογής απέτυχε"

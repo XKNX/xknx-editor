@@ -570,6 +570,12 @@ msgstr "Filtrovať zariadenia…"
 msgid "Replace Device"
 msgstr "Vymeniť zariadenie"
 
+msgid "A device cannot replace itself. Select another device."
+msgstr "Zariadenie nemožno vymeniť za seba samé. Vyberte iné zariadenie."
+
+msgid "Nothing was changed: {reason}"
+msgstr "Nič sa nezmenilo: {reason}"
+
 msgid "Swap a device for another model (a template device already in the project), keeping its group-address links. Group objects are matched by number and size; unmatched ones are reported. Parameters are not carried over."
 msgstr "Nahradiť zariadenie iným modelom (vzorovým zariadením, ktoré už je v projekte) so zachovaním prepojení so skupinovými adresami. Skupinové objekty sa priraďujú podľa čísla a veľkosti; nepriradené sa nahlásia. Parametre sa neprenášajú."
 
@@ -1064,6 +1070,15 @@ msgstr "Aktualizovať"
 
 msgid "Changing the application program failed"
 msgstr "Zmena aplikačného programu zlyhala"
+
+msgid "Change '{name}' to {program}? The device starts with the defaults of that application program and loses what is listed below. This can be undone."
+msgstr "Zmeniť '{name}' na {program}? Zariadenie začne s predvolenými hodnotami tohto aplikačného programu a stratí to, čo je uvedené nižšie. Túto akciu je možné vrátiť späť."
+
+msgid "Settings of Group Objects ({count})"
+msgstr "Nastavenia skupinových objektov ({count})"
+
+msgid "Names of Channels ({count})"
+msgstr "Názvy kanálov ({count})"
 
 msgid "Updating the application program failed"
 msgstr "Aktualizácia aplikačného programu zlyhala"

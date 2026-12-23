@@ -17,6 +17,7 @@ from editor_gui.plugins.project.service import (
     ProjectService,
     _parameter_devices,  # pyright: ignore[reportPrivateUsage]
 )
+from xknxeditor.catalog.core.hardware import ProgramSummary
 from xknxeditor.prod import Application
 from xknxeditor.prod.application import parse_application_xml
 
@@ -198,6 +199,45 @@ def test_a_device_first_used_after_opening_is_calculated_anew(
     _set(proj, node_id, MODE, "1")
     _set(proj, node_id, f"{APP}_P-4_R-4", "1")
     assert _value(proj, node_id, MODE) == "1"
+
+
+@pytest.mark.parametrize("evaluated", [False, True])
+def test_a_changed_application_gets_nothing_calculated_for_the_old_one(
+    proj: ProjectService,
+    app: Application,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    evaluated: bool,
+) -> None:
+    # As over MCP: what is lost is read and the application changed before the next frame
+    # stores what the first evaluation after opening calculated.
+    node_id = _mode_set_directly(proj, app)
+    proj = _reopened(proj, app, tmp_path / "p.xknx")
+    other_id = APP.replace("A-0007", "A-0008")
+    xml = _fixture().read_text(encoding="utf-8").replace("A-0007", "A-0008")
+    other = parse_application_xml(xml.encode(), "M-00FA")[0]
+    monkeypatch.setattr(proj._catalog, "get_application", lambda _id: other)
+    device = proj.find_device_by_node_id(node_id)
+    assert device is not None
+    if evaluated:
+        assert device.dynamic_ui is not None
+    assert proj.application_change_loss(device).parameters
+    # Reading the loss calculates nothing.
+    assert device.evaluated == evaluated
+    before = _row_values(proj, node_id)
+
+    program = ProgramSummary("HP-2", "H-1", other_id, "Other", 8, 1, "Registered")
+    proj._resolve_app = lambda program_ref, application_ref=None: (  # type: ignore[method-assign]
+        other if program_ref == "HP-2" else app
+    )
+    assert proj.change_application(device, program)
+    assert proj._pid is not None
+    row = next(r for r in proj._svc.devices(proj._pid) if r.id == node_id)
+    refs = [p.ref_id for p in row.parameters] + [co.ref_id for co in row.com_objects]
+    assert refs and not [ref for ref in refs if ref.startswith(APP)]
+    assert proj.undo()
+    # As before the change, with what the first evaluation calculates.
+    assert _row_values(proj, node_id) == {**before, MODE: "2"}
 
 
 def test_an_undo_or_redo_calculates_the_device_anew(
