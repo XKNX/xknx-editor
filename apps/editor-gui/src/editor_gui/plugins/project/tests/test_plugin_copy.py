@@ -28,6 +28,7 @@ from editor_gui.plugins.project.tests.test_busch_jaeger_rcp import (
     links,
     rcp_project,
 )
+from editor_gui.plugins.project.tests.test_carel import carel, imported
 from editor_gui.plugins.project.tests.test_device_config_copy_paste import (
     _add,
     _project,
@@ -60,6 +61,7 @@ from xknxeditor.prod import parse_application_xml
 from xknxeditor.proj import export_knxproj
 from xknxeditor.proj.core.paste import GroupAddressCopy, PasteOptions
 from xknxeditor.proj.models import Device as DeviceRow
+from xknxeditor.vendor.carel.blob import BLOB_NAME as CAREL
 from xknxeditor.vendor.lkext.blob import read_blob
 from xknxeditor.vendor.powertool.model import BLOB_NAME as POWERTOOL
 from xknxeditor.vendor.powertool.project_blob import PLUGIN_BLOB_NAME
@@ -74,7 +76,7 @@ from xknxeditor.vendor.triton import (
     to_json_bytes,
 )
 
-__all__ = ["app", "config", "gateway", "synthetic"]
+__all__ = ["app", "carel", "config", "gateway", "synthetic"]
 
 Lost = list[tuple[str, str]]
 
@@ -609,6 +611,58 @@ def test_the_navigation_of_a_panel_follows_its_parameters(
     assert device is not None
     data = _data(proj, target, SMARTTOUCH)
     assert data == proj._smarttouch_blob(device, data)
+
+
+# -- Carel ---------------------------------------------------------------------------------------
+
+
+def _carel_objects(proj: ProjectService, node_id: int) -> list[tuple[Any, ...]]:
+    device = proj.find_device_by_node_id(node_id)
+    assert device is not None
+    return [
+        (co.number, co.flags, co.priority, co.datapoint_type_override)
+        for co in device.get_visible_com_objects()
+    ]
+
+
+def _carel_configured(proj: ProjectService, node_id: int) -> None:
+    imported(proj, node_id)
+    for variable in (0, 1, 2):
+        proj.carel_add(node_id, variable)
+    proj.carel_set_knx_type(node_id, 3, "DPST-7-7")
+    proj.carel_set_table(node_id, 0, name="Modes", count=2)
+    device = proj.find_device_by_node_id(node_id)
+    assert device is not None
+    first = device.get_visible_com_objects()[0]
+    proj.set_flag(device, first.id, "read_on_init", True)
+
+
+@WAYS
+def test_a_copy_of_a_carel_gateway_has_its_variables_and_datapoints(
+    carel: tuple[ProjectService, int], copy_device: Callable[..., int]
+) -> None:
+    proj, source = carel
+    _carel_configured(proj, source)
+    lost, on_lost = _told()
+    copy = copy_device(proj, source, on_lost)
+    assert lost == []
+    assert _data(proj, copy, CAREL) == _data(proj, source, CAREL)
+    assert proj.carel(copy) == proj.carel(source)
+    assert _carel_objects(proj, copy) == _carel_objects(proj, source)
+
+
+def test_a_replacement_for_a_carel_gateway_has_the_variables_of_the_template(
+    carel: tuple[ProjectService, int],
+) -> None:
+    proj, old = carel
+    (template,) = proj.clone_device(old)
+    _carel_configured(proj, template)
+    imported(proj, old)
+    _, errors = _plugin(proj).tools_replace_device(old, template)
+    assert errors == []
+    (new,) = (d.node_id for d in proj.devices if d.node_id != template)
+    assert _data(proj, new, CAREL) == _data(proj, template, CAREL)
+    assert proj.carel(new).points == proj.carel(template).points
 
 
 # -- PowerTool -----------------------------------------------------------------------------------
