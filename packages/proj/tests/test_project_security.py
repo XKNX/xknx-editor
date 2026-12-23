@@ -5,18 +5,43 @@ from __future__ import annotations
 import base64
 import gc
 import json
+import random
 import sqlite3
 import weakref
+from collections.abc import Iterator, Sequence
 from contextlib import closing
 from pathlib import Path
 
 import pytest
+from sqlalchemy.orm import Session
 
 from xknxeditor.proj import ProjectService
 from xknxeditor.proj.core.ga_security import (
+    AUTO_MODES,
     ProjectSecurity,
     SecurityContext,
+    is_secured,
+    linked_devices,
     project_security,
+)
+from xknxeditor.proj.core.medium import MEDIUM_IP
+from xknxeditor.proj.core.security_domains import (
+    PLAIN,
+    SECURE,
+    GroupSecurity,
+    SecurityContradiction,
+)
+from xknxeditor.proj.db import make_engine
+from xknxeditor.proj.models import (
+    Area,
+    Base,
+    ComObject,
+    ComObjectLink,
+    GroupAddress,
+    GroupRange,
+    Installation,
+    Line,
+    Segment,
 )
 from xknxeditor.proj.models import Device as DeviceRow
 
@@ -251,10 +276,7 @@ def test_a_secured_bus_interface_on_a_line_of_its_own(tmp_path: Path) -> None:
     """The layout of issue #334: a sensor commissioned in the clear on line 2.2, whose coupler is
     not in the project, and a secured bus interface on line 2.1 the group address is assigned
     to."""
-    from sqlalchemy.orm import Session
-
-    from xknxeditor.proj.db import make_engine, url_for
-    from xknxeditor.proj.models import GroupAddress
+    from xknxeditor.proj.db import url_for
 
     svc, pid, devices = _project(tmp_path)
     for name in ("actuator", "coupler"):
@@ -319,3 +341,231 @@ def test_a_secured_bus_interface_on_a_line_of_its_own(tmp_path: Path) -> None:
     assert report["state"] == "plain"
     assert {d["state"] for d in report["domains"]} == {"plain"}
     svc.close(pid)
+
+
+# -- group addresses without links --------------------------------------------------------------
+
+
+@pytest.fixture
+def session() -> Iterator[Session]:
+    engine = make_engine("sqlite://")
+    Base.metadata.create_all(engine)
+    with Session(engine) as session:
+        yield session
+    engine.dispose()
+
+
+def _lines(session: Session, *media: str) -> list[int]:
+    """The main segments (ids) of lines without a coupler: a domain each, on IP a common one."""
+    area = Area(installation=Installation(index=0), address=1)
+    segments = [
+        Segment(line=Line(area=area, address=number), medium_type=medium)
+        for number, medium in enumerate(media, start=1)
+    ]
+    session.add_all(segments)
+    session.flush()
+    return [segment.id for segment in segments]
+
+
+def _addresses(session: Session, modes: Sequence[str | None]) -> list[int]:
+    """Group addresses (ids) with these Security modes, 1/0/1 and up."""
+    group = GroupRange(
+        installation=session.query(Installation).one(), range_start=1, range_end=0xFFFF
+    )
+    addresses = [
+        GroupAddress(
+            group_range=group,
+            address=0x0800 + number,
+            security_mode=mode,
+            source_id=f"P-0_GA-{number}",
+        )
+        for number, mode in enumerate(modes, start=1)
+    ]
+    session.add_all(addresses)
+    session.flush()
+    return [address.id for address in addresses]
+
+
+def _device(
+    session: Session,
+    segment: int | None,
+    address: int | None,
+    *,
+    secure: bool,
+    objects: Sequence[Sequence[int]] = (),
+    interface: Sequence[int] = (),
+) -> None:
+    """A device with a group object for each list of group addresses (ids) in ``objects``, and
+    a secured bus interface assigned to those in ``interface``."""
+    subtrees: dict[str, str] = {}
+    if secure:
+        subtrees["Security"] = f'<Security ToolKey="{_TOOL_KEY}" />'
+    if interface:
+        connectors = "".join(
+            f'<Connector GroupAddressRefId="{session.get_one(GroupAddress, ga).source_id}" />'
+            for ga in interface
+        )
+        subtrees["BusInterfaces"] = (
+            '<BusInterfaces><BusInterface RefId="BI-1"><Connectors>'
+            f"{connectors}</Connectors></BusInterface></BusInterfaces>"
+        )
+    device = DeviceRow(
+        segment_id=segment,
+        address=address,
+        product_ref_id="P",
+        extra_subtrees=subtrees,
+    )
+    session.add(device)
+    session.flush()
+    for linked in objects:
+        com_object = ComObject(device_id=device.id, ref_id="O")
+        session.add(com_object)
+        session.flush()
+        for ga in linked:
+            session.add(ComObjectLink(com_object_id=com_object.id, group_address_id=ga))
+    session.flush()
+
+
+def test_an_unlinked_address_is_secured_by_mode_on_only(session: Session) -> None:
+    [line] = _lines(session, "MT-0")
+    on, off, auto, default, linked = _addresses(
+        session, ["On", "Off", "Auto", None, None]
+    )
+    _device(session, line, 5, secure=True, objects=[[linked]])
+    security = ProjectSecurity(session)
+    assert security.secured_anywhere == {on, linked}
+    states = {ga: security.state(ga) for ga in (on, off, auto, default, linked)}
+    assert states == {
+        on: "secure",
+        off: "plain",
+        auto: "none",
+        default: "none",
+        linked: "secure",
+    }
+    # Looking a group address up leaves no entry for it.
+    assert not security.interfaces
+    assert set(security._objects) == {linked}  # pyright: ignore[reportPrivateUsage]
+
+
+@pytest.mark.parametrize("on_line", [False, True])
+def test_a_device_without_an_address_secures_nothing(
+    session: Session, on_line: bool
+) -> None:
+    """It takes part in no security domain, even commissioned securely."""
+    [line] = _lines(session, "MT-0")
+    on, off, auto, default = _addresses(session, ["On", "Off", "Auto", None])
+    segment = line if on_line else None
+    _device(session, segment, None, secure=True, objects=[[on, off, auto], [default]])
+    security = ProjectSecurity(session)
+    assert security.secured_anywhere == {on}
+    assert [security.state(ga) for ga in (on, off, auto, default)] == [
+        "secure",
+        "plain",
+        "none",
+        "none",
+    ]
+
+
+def test_a_bus_interface_alone_secures_an_address(session: Session) -> None:
+    [line] = _lines(session, "MT-0")
+    off, auto, default, unlinked = _addresses(session, ["Off", "Auto", None, None])
+    _device(session, line, 5, secure=True, interface=[off, auto, default])
+    security = ProjectSecurity(session)
+    assert security.secured_anywhere == {auto, default}
+    assert [security.state(ga) for ga in (off, auto, default, unlinked)] == [
+        "plain",
+        "secure",
+        "secure",
+        "none",
+    ]
+
+
+def test_only_linked_addresses_are_decided_from_links(
+    session: Session, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Most group addresses of a large project can be unlinked, and each evaluation decides
+    all."""
+    [line] = _lines(session, "MT-0")
+    unlinked = _addresses(session, [None] * 20)
+    linked, assigned = unlinked.pop(3), unlinked.pop(7)
+    _device(session, line, 5, secure=True, objects=[[linked]], interface=[assigned])
+    asked: set[int] = set()
+    states = GroupSecurity.states
+
+    def record(self: GroupSecurity, ga: int) -> dict[int, int]:
+        asked.add(ga)
+        return states(self, ga)
+
+    monkeypatch.setattr(GroupSecurity, "states", record)
+    security = ProjectSecurity(session)
+    assert {security.state(ga) for ga in unlinked} == {"none"}
+    assert asked == {linked, assigned}
+
+
+def test_every_address_is_decided_as_its_links_say(session: Session) -> None:
+    """Random projects: the same answers as asking :class:`GroupSecurity` for every address,
+    with and without links, contradictions included."""
+    rng = random.Random(7)
+    seen: set[str] = set()
+    for _ in range(150):
+        lines = _lines(session, *rng.choices(["MT-0", MEDIUM_IP], k=3))
+        forced = rng.choice([0.0, 0.3])
+        addresses = _addresses(
+            session,
+            [
+                rng.choice(["On", "Off"])
+                if rng.random() < forced
+                else rng.choice(["Auto", None])
+                for _ in range(10)
+            ],
+        )
+        secure_share = rng.choice([0.6, 1.0])
+        for number in range(1, rng.randint(2, 7)):
+            _device(
+                session,
+                rng.choice(lines),
+                number if rng.random() < 0.7 else None,
+                secure=rng.random() < secure_share,
+                objects=[
+                    rng.sample(addresses, rng.randint(1, 3))
+                    for _ in range(rng.randint(0, 2))
+                ],
+                interface=rng.sample(addresses, rng.choice([0, 0, 1])),
+            )
+        security = ProjectSecurity(session)
+        linked = linked_devices(session)
+        expected: dict[int, str] = {}
+        for ga in addresses:
+            mode = security.modes[ga]
+            if mode not in AUTO_MODES:
+                expected[ga] = "secure" if mode == "On" else "plain"
+                continue
+            try:
+                states = set(security.security.states(ga).values())
+            except SecurityContradiction:
+                seen.add("contradiction")
+                alone = is_secured(mode, linked.get(ga, ()), security.commissioned)
+                expected[ga] = "secure" if alone else "plain"
+                continue
+            expected[ga] = {
+                frozenset[int](): "none",
+                frozenset({PLAIN}): "plain",
+                frozenset({SECURE}): "secure",
+                frozenset({PLAIN, SECURE}): "mixed",
+            }[frozenset(states)]
+            seen.add(expected[ga])
+            if ga in linked and expected[ga] == "none":
+                seen.add("linked by devices without an address only")
+        assert {ga: security.state(ga) for ga in addresses} == expected
+        assert security.secured_anywhere == {
+            ga for ga, state in expected.items() if state in ("secure", "mixed")
+        }
+        session.rollback()
+    assert seen == {
+        "none",
+        "plain",
+        "secure",
+        "mixed",
+        "contradiction",
+        "linked by devices without an address only",
+    }
