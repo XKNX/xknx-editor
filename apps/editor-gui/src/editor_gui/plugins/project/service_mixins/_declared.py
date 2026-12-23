@@ -5,9 +5,11 @@ if TYPE_CHECKING:
     import threading
     from collections.abc import (
         Callable,
+        Collection,
         Generator,
         Mapping,
     )
+    from typing import Any
 
     from editor_gui.concurrency import (
         io_guarded,
@@ -15,18 +17,32 @@ if TYPE_CHECKING:
         revision_cached_by_args,
     )
     from editor_gui.device import (
+        ComObject,
         Device,
     )
+    from editor_gui.plugin_providers import (
+        NativeConfiguration,
+        PluginProvider,
+    )
     from editor_gui.plugins.base import Logger
+    from editor_gui.plugins.catalog.service import CatalogService
     from editor_gui.plugins.project.service import Assignment, GroupAddressInfo
     from editor_gui.plugins.project.service_mixins import ParamMode
+    from editor_gui.plugins.project.service_mixins.product_data import _ProductJob
     from editor_gui.programming_mdt import FirmwareReadTarget
     from xknxeditor.dali.report import DiagnosticReport
     from xknxeditor.download.image import GroupCommunication
+    from xknxeditor.download.project_data import GroupObjectLink
     from xknxeditor.prod import Application
     from xknxeditor.prod.parser_v2.calculation import ChangeSet
     from xknxeditor.proj import ProjectService as _ProjectService
+    from xknxeditor.proj.core.export_inputs import (
+        ExportInputs,
+        TreeRow,
+    )
+    from xknxeditor.proj.core.product_data import Row
     from xknxeditor.proj.core.service import (
+        DeviceInfo,
         SpaceInfo,
     )
     from xknxeditor.vendor.mdt.firmware import FirmwareInfo
@@ -34,12 +50,41 @@ if TYPE_CHECKING:
 
 class Declared:
     if TYPE_CHECKING:
+        _app_cache: dict[str, Application]
+        _calculated_anew: set[int]
+        _calculated_lock: threading.Lock
+        _calculated_pending: dict[int, tuple[Device, ChangeSet, set[str]]]
+        _catalog: CatalogService
+        _code_page: str | None
         _dali_reports: dict[tuple[int, int], tuple[str, str, DiagnosticReport]]
+        _device_reads: dict[tuple[str, int], tuple[tuple[int, int], object]]
+        _failed_loads: set[str]
+        _handled_failures: set[str]
+        _imported_programs: frozenset[str] | None
         _io_lock: threading.RLock
+        _load_generation: int
+        _loading_lock: threading.Lock
         _log: Logger
         _mdt_firmware_reads: dict[int, tuple[FirmwareReadTarget, FirmwareInfo, str]]
+        _missing_refs: tuple[int, list[str]] | None
+        _new_snapshots: dict[int, tuple[str, str]]
         _pid: str | None
+        _plugin_cache: dict[str, bool]
+        _plugin_read_stamp: tuple[int, int, int, str, str, str] | None
+        _plugin_reads: dict[tuple[str, int], tuple[Device, object]]
+        _product_again: bool
+        _product_lock: threading.Lock
+        _product_results: list[tuple[_ProductJob, dict[str, Row]]]
+        _product_running: bool
+        _revision_cache: dict[str, tuple[int, object]]
+        _source_cache: dict[str, str | None]
         _svc: _ProjectService
+        _unavailable_generation: int
+        _unavailable_products: set[str]
+        _version: int
+        build_cancelled: Callable[[], bool] | None
+        product_import_progress: Callable[[int, int], None] | None
+        product_import_share: Callable[[float], None] | None
 
         def programming_conflict(self, node_id: int | None) -> str | None: ...
         def _edit_blocked(self, node_id: int) -> bool: ...
@@ -48,6 +93,18 @@ class Declared:
         def generation(self) -> int: ...
         def _bump(self, *, structural: bool = True) -> None: ...
         def _refresh_device(self, node_id: int) -> None: ...
+        def _calculate_anew(
+            self, node_ids: Collection[int], *, now: bool = False
+        ) -> None: ...
+        @property
+        def revision(self) -> int: ...
+        def _resolve_app(
+            self, program_ref: str | None, application_ref: str | None = None
+        ) -> Application | None: ...
+        def _without_application(self, program_ref: str | None) -> bool: ...
+        @property
+        @io_guarded(list)
+        def devices(self) -> list[Device]: ...
         def find_device_by_node_id(self, node_id: int) -> Device | None: ...
         @io_guarded(lambda: None)
         @revision_cached_by_args
@@ -60,28 +117,67 @@ class Declared:
         def group_communication_for(
             self, device: Device
         ) -> "GroupCommunication | None": ...
-        def _project_name_for_keyring(self) -> str: ...
-        def persist_device_blob(
-            self, device: Device, name: str, data: bytes, *, label: str | None = None
-        ) -> None: ...
-        @staticmethod
-        def is_smarttouch(device: Device | None) -> bool: ...
-        def _smarttouch_blob(
-            self, device: Device, existing: bytes | None
-        ) -> bytes | None: ...
-        def _synced_binary_data(
+        def group_links_for(
+            self, device: Device, speakers: Collection[tuple[str, int]] = ()
+        ) -> "list[GroupObjectLink]": ...
+        def _routed_group_addresses_for(
             self,
             device: Device,
-            values: Mapping[str, str],
-            binary_data: dict[str, bytes] | None = None,
-            *,
-            backup: bool = True,
-            sync_navigation: bool = True,
-        ) -> dict[str, bytes] | None: ...
+            device_address: int,
+            links: dict[int, set[int]] | None = None,
+        ) -> list[int] | None: ...
+        @revision_cached
+        def _coupler_node_ids(self) -> frozenset[int]: ...
+        def _project_name_for_keyring(self) -> str: ...
         def device_binary_data(self, device: Device, name: str) -> bytes | None: ...
+        def _configure_plugin(
+            self,
+            device: Device,
+            provider: "PluginProvider",
+            config: "NativeConfiguration",
+            *,
+            label: str | None = None,
+            object_changes: Mapping[str, Mapping[str, Any]] | None = None,
+            label_as: Mapping[str, Any] | None = None,
+        ) -> list[dict[str, Any]]: ...
+        def _all_device_group_addresses(self) -> dict[int, set[int]]: ...
         @io_guarded(list)
         @revision_cached
         def get_space_tree(self) -> list["SpaceInfo"]: ...
+        @io_guarded(lambda: None)
+        def get_device_info(self, node_id: int) -> "DeviceInfo | None": ...
+        def set_device_commissioning(
+            self,
+            node_id: int,
+            *,
+            serial_number: str | None = None,
+            last_download: str | None = None,
+            individual_address_loaded: bool | None = None,
+            application_program_loaded: bool | None = None,
+            communication_part_loaded: bool | None = None,
+            medium_config_loaded: bool | None = None,
+            parameters_loaded: bool | None = None,
+            mac_address: str | None = None,
+            download: bool = False,
+            from_device: bool = False,
+            ip_address: str | None = None,
+            clear_load_data: bool = False,
+            clear_network: bool = False,
+            binary_updates: Mapping[str, tuple[bytes, bytes]] | None = None,
+        ) -> None: ...
+        def export_inputs(self, *, trees_first: bool = False) -> ExportInputs: ...
+        def _committed_device(self, row: Any) -> Device | None: ...
+        def _export_tree_rows(self) -> list[TreeRow]: ...
+        def _retain_tree_evaluator(self, device_id: int) -> bool: ...
+        def _import_product_data(self) -> None: ...
+        def _sync_product_data(self) -> None: ...
+        def _finish_product_data(self) -> None: ...
+        def _device_read[T](
+            self, name: str, node_id: int, read: Callable[[], T]
+        ) -> T: ...
+        def _initial_rows(
+            self, name: str, app: Application, parameters: list[tuple[str, str]] | None
+        ) -> tuple[list[tuple[str, str]], list[ComObject]]: ...
         def _initial_device(
             self, name: str, app: Application, parameters: list[tuple[str, str]] | None
         ) -> Device: ...
@@ -116,12 +212,17 @@ class Declared:
         def _com_object_changes(
             self, device: Device, old_active: set[str]
         ) -> tuple[set[str] | None, list[tuple[str, str]], list[str]]: ...
+        def _device_history_name(self, node_id: int) -> str: ...
         def set_flag(
             self, device: Device, co_id: str, flag_name: str, value: bool
         ) -> None: ...
         def set_com_object_datapoint_type(
             self, device: Device, co_id: str, value: str | None
         ) -> None: ...
+        @io_guarded(dict)
+        @revision_cached
+        def device_segments(self) -> dict[int, int]: ...
+        def segment_medium(self, segment_id: int) -> tuple[str, bool] | None: ...
         def create_group_address_value(
             self, value: int, name: str = ""
         ) -> int | None: ...
@@ -143,3 +244,20 @@ class Declared:
             atomic: bool = False,
             structural: bool = True,
         ) -> Generator[None]: ...
+        def persist_device_blob(
+            self, device: Device, name: str, data: bytes, *, label: str | None = None
+        ) -> None: ...
+        @staticmethod
+        def is_smarttouch(device: Device | None) -> bool: ...
+        def _smarttouch_blob(
+            self, device: Device, existing: bytes | None
+        ) -> bytes | None: ...
+        def _synced_binary_data(
+            self,
+            device: Device,
+            values: Mapping[str, str],
+            binary_data: dict[str, bytes] | None = None,
+            *,
+            backup: bool = True,
+            sync_navigation: bool = True,
+        ) -> dict[str, bytes] | None: ...
