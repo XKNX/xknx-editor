@@ -843,7 +843,10 @@ class OperationsService:
             return S.DEVICE_NOT_RESPONDING.format(detail=str(error))
         if isinstance(error, PartialDownloadError) and error.__cause__ is not None:
             cause = error.__cause__
-            return S.PARTIAL_DOWNLOAD_FAILED.format(
+            text = (
+                S.PARTIAL_UNLOAD_FAILED if error.unload else S.PARTIAL_DOWNLOAD_FAILED
+            )
+            return text.format(
                 cause=OperationsService.program_error_text(cause) or str(cause)
             )
         if confirmation_timed_out(error):

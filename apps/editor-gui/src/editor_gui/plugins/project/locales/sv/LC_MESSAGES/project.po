@@ -3059,6 +3059,12 @@ msgstr "För en ny enhet sätter du exakt en enhet i programmeringsläge. Kontro
 msgid "The download failed after it had begun to write the device, so the device may be partially loaded. Program it again to restore a working state. Cause: {cause}"
 msgstr "Nedladdningen misslyckades efter att den hade börjat skriva till enheten, så enheten kan vara endast delvis laddad. Programmera den igen för att återställa ett fungerande tillstånd. Orsak: {cause}"
 
+msgid "The unload failed after it had begun to write the device, so the device may be partially unloaded. Unload it again, or program it to use it. Cause: {cause}"
+msgstr "Avprogrammeringen misslyckades efter att den hade börjat skriva till enheten, så enheten kan vara endast delvis avprogrammerad. Avprogrammera den igen, eller programmera den för att använda den. Orsak: {cause}"
+
+msgid "The unload was canceled after it had begun to write the device, so the device may be partially unloaded. Unload it again, or program it to use it."
+msgstr "Avprogrammeringen avbröts efter att den hade börjat skriva till enheten, så enheten kan vara endast delvis avprogrammerad. Avprogrammera den igen, eller programmera den för att använda den."
+
 msgid "Running"
 msgstr "Körs"
 

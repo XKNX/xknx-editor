@@ -3059,6 +3059,12 @@ msgstr "For en ny enhed skal præcis én enhed sættes i programmeringstilstand.
 msgid "The download failed after it had begun to write the device, so the device may be partially loaded. Program it again to restore a working state. Cause: {cause}"
 msgstr "Download mislykkedes, efter at den var begyndt at skrive til enheden, så enheden kan være delvist indlæst. Programmér den igen for at genoprette en fungerende tilstand. Årsag: {cause}"
 
+msgid "The unload failed after it had begun to write the device, so the device may be partially unloaded. Unload it again, or program it to use it. Cause: {cause}"
+msgstr "Fjernelsen mislykkedes, efter at den var begyndt at skrive til enheden, så enheden kan være delvist fjernet. Fjern igen, eller programmér enheden for at bruge den. Årsag: {cause}"
+
+msgid "The unload was canceled after it had begun to write the device, so the device may be partially unloaded. Unload it again, or program it to use it."
+msgstr "Fjernelsen blev annulleret, efter at den var begyndt at skrive til enheden, så enheden kan være delvist fjernet. Fjern igen, eller programmér enheden for at bruge den."
+
 msgid "Running"
 msgstr "Kører"
 

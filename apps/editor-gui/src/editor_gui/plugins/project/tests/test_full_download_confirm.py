@@ -124,6 +124,13 @@ def test_a_device_that_did_not_respond_says_what_to_check() -> None:
         assert item.message == f"{not_responding} {S.NO_RESPONSE_HINT}"
 
 
+def test_an_unload_that_failed_after_writing_says_so() -> None:
+    error = PartialDownloadError("Unloading 1.0.1 failed after ...", unload=True)
+    error.__cause__ = RuntimeError("connection lost")
+    item = _finish(error, _error_text, None, _describe)
+    assert item.message == S.PARTIAL_UNLOAD_FAILED.format(cause="connection lost")
+
+
 def test_a_download_that_failed_after_writing_names_its_cause() -> None:
     timeout = ManagementConnectionTimeout("Timeout while waiting for MemoryResponse")
     error = PartialDownloadError("Downloading 1.0.1 failed after ...")

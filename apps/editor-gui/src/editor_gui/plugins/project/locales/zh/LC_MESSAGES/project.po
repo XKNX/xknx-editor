@@ -3056,6 +3056,12 @@ msgstr "对于新设备，请将恰好一个设备置于编程模式。否则请
 msgid "The download failed after it had begun to write the device, so the device may be partially loaded. Program it again to restore a working state. Cause: {cause}"
 msgstr "下载在开始写入设备后失败，因此设备可能只加载了一部分。请重新编程以恢复正常工作状态。原因：{cause}"
 
+msgid "The unload failed after it had begun to write the device, so the device may be partially unloaded. Unload it again, or program it to use it. Cause: {cause}"
+msgstr "卸载在开始写入设备后失败，因此设备可能只卸载了一部分。请重新卸载，或对其编程以便使用。原因：{cause}"
+
+msgid "The unload was canceled after it had begun to write the device, so the device may be partially unloaded. Unload it again, or program it to use it."
+msgstr "卸载在开始写入设备后被取消，因此设备可能只卸载了一部分。请重新卸载，或对其编程以便使用。"
+
 msgid "Running"
 msgstr "正在运行"
 

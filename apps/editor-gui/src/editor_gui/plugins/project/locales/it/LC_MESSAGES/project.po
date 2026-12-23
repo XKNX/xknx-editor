@@ -3060,6 +3060,12 @@ msgstr "Per un nuovo dispositivo, mettere esattamente un dispositivo in modalit�
 msgid "The download failed after it had begun to write the device, so the device may be partially loaded. Program it again to restore a working state. Cause: {cause}"
 msgstr "Il download non è riuscito dopo aver iniziato a scrivere nel dispositivo, quindi il dispositivo potrebbe essere caricato solo in parte. Programmarlo di nuovo per ripristinare uno stato funzionante. Causa: {cause}"
 
+msgid "The unload failed after it had begun to write the device, so the device may be partially unloaded. Unload it again, or program it to use it. Cause: {cause}"
+msgstr "La ripulitura non è riuscita dopo aver iniziato a scrivere nel dispositivo, quindi il dispositivo potrebbe essere ripulito solo in parte. Ripulirlo di nuovo o programmarlo per usarlo. Causa: {cause}"
+
+msgid "The unload was canceled after it had begun to write the device, so the device may be partially unloaded. Unload it again, or program it to use it."
+msgstr "La ripulitura è stata annullata dopo aver iniziato a scrivere nel dispositivo, quindi il dispositivo potrebbe essere ripulito solo in parte. Ripulirlo di nuovo o programmarlo per usarlo."
+
 msgid "Running"
 msgstr "In esecuzione"
 

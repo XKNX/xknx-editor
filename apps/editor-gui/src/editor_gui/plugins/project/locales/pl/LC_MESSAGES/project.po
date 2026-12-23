@@ -3059,6 +3059,12 @@ msgstr "W przypadku nowego urządzenia przełącz dokładnie jedno urządzenie w
 msgid "The download failed after it had begun to write the device, so the device may be partially loaded. Program it again to restore a working state. Cause: {cause}"
 msgstr "Pobieranie nie powiodło się po rozpoczęciu zapisu do urządzenia, więc urządzenie może być załadowane tylko częściowo. Zaprogramuj je ponownie, aby przywrócić stan działania. Przyczyna: {cause}"
 
+msgid "The unload failed after it had begun to write the device, so the device may be partially unloaded. Unload it again, or program it to use it. Cause: {cause}"
+msgstr "Rozprogramowywanie nie powiodło się po rozpoczęciu zapisu do urządzenia, więc urządzenie może być rozprogramowane tylko częściowo. Rozprogramuj je ponownie albo zaprogramuj, aby go używać. Przyczyna: {cause}"
+
+msgid "The unload was canceled after it had begun to write the device, so the device may be partially unloaded. Unload it again, or program it to use it."
+msgstr "Rozprogramowywanie anulowano po rozpoczęciu zapisu do urządzenia, więc urządzenie może być rozprogramowane tylko częściowo. Rozprogramuj je ponownie albo zaprogramuj, aby go używać."
+
 msgid "Running"
 msgstr "W toku"
 

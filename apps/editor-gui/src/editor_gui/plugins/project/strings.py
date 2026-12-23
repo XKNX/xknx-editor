@@ -6401,6 +6401,20 @@ class ProjectStrings:
         )
 
     @property
+    def PARTIAL_UNLOAD_FAILED(self) -> str:
+        return _(
+            "The unload failed after it had begun to write the device, so the device may be "
+            "partially unloaded. Unload it again, or program it to use it. Cause: {cause}"
+        )
+
+    @property
+    def UNLOAD_CANCELED_PARTIALLY_UNLOADED(self) -> str:
+        return _(
+            "The unload was canceled after it had begun to write the device, so the device "
+            "may be partially unloaded. Unload it again, or program it to use it."
+        )
+
+    @property
     def PARTIAL_DOWNLOAD_FAILED(self) -> str:
         return _(
             "The download failed after it had begun to write the device, so the device "

@@ -9,6 +9,7 @@ from unittest.mock import MagicMock
 
 import pytest
 
+from editor_gui.device_info import serial_to_project
 from editor_gui.plugins.project.service import ProjectService
 
 
@@ -388,7 +389,8 @@ def test_a_changed_ip_secure_password_has_to_be_loaded(
         ("par", False, {"application_program", "parameters"}),
         ("grp", True, {"application_program", "group_communication", "medium_config"}),
         ("ia", False, set()),
-        ("unload", False, set()),
+        ("unload", False, set(_NOT_THE_ADDRESS) - {"medium_config"}),
+        ("unload_all", False, set(_NOT_THE_ADDRESS)),
     ],
 )
 def test_an_interrupted_download_leaves_its_parts_not_loaded(
@@ -409,6 +411,10 @@ def test_an_interrupted_download_leaves_its_parts_not_loaded(
         return set(service.pending_downloads().get(node, ()))
 
     assert pending() == lost
+    # The device did not confirm another address, and it is still the same device.
+    info = service.get_device_info(node)
+    assert info is not None and info.individual_address_loaded
+    assert info.serial_number == serial_to_project(_SERIAL)
     if lost:
         # The device does not run the application any more: the next partial download loads all
         # of it. It happened on the bus, so undo leaves it.

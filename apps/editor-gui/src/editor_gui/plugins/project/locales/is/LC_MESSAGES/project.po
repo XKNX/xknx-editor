@@ -3085,6 +3085,12 @@ msgstr "Fyrir nýtt tæki skaltu setja nákvæmlega eitt tæki í forritunarham.
 msgid "The download failed after it had begun to write the device, so the device may be partially loaded. Program it again to restore a working state. Cause: {cause}"
 msgstr "Niðurhalið mistókst eftir að það var byrjað að skrifa í tækið, svo tækið gæti verið aðeins hlaðið að hluta. Forritaðu það aftur til að koma því í virkt ástand. Orsök: {cause}"
 
+msgid "The unload failed after it had begun to write the device, so the device may be partially unloaded. Unload it again, or program it to use it. Cause: {cause}"
+msgstr "Afhleðslan mistókst eftir að hún var byrjuð að skrifa í tækið, svo tækið gæti verið aðeins afhlaðið að hluta. Afhlaðið það aftur eða forritið það til að nota það. Orsök: {cause}"
+
+msgid "The unload was canceled after it had begun to write the device, so the device may be partially unloaded. Unload it again, or program it to use it."
+msgstr "Hætt var við afhleðsluna eftir að hún var byrjuð að skrifa í tækið, svo tækið gæti verið aðeins afhlaðið að hluta. Afhlaðið það aftur eða forritið það til að nota það."
+
 msgid "Running"
 msgstr "Í gangi"
 

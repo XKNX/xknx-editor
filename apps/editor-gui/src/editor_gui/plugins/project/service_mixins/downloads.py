@@ -690,8 +690,8 @@ class DownloadsMixin(Declared):
         tool_key_loaded: bool = False,
         tool_key_sent: bool = False,
     ) -> None:
-        """Record a download of ``scope_value`` that ended after it had begun to write the device:
-        the parts it was loading count as not loaded, and so does the application program, which
+        """Record a download or unload of ``scope_value`` that ended after it had begun to write
+        the device: the parts it was loading or unloading count as not loaded, and so does the application program, which
         the device runs again only after a complete download. The next partial download then loads
         it completely. The individual address stays as it was. ``tool_key_loaded``: the device took
         its new Tool Key first, so it is reached with that one. ``tool_key_sent``: it may have
@@ -704,8 +704,8 @@ class DownloadsMixin(Declared):
                 self.set_tool_key_loaded(device)
         parts = {
             part
-            for part, loaded in _COMMISSIONING_BY_SCOPE.get(scope_value, {}).items()
-            if loaded and part != "individual_address_loaded"
+            for part in _COMMISSIONING_BY_SCOPE.get(scope_value, {})
+            if part != "individual_address_loaded"
         }
         if not parts:
             return

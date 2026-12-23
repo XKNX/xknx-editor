@@ -3059,6 +3059,12 @@ msgstr "Για νέα συσκευή, θέστε ακριβώς μία συσκ�
 msgid "The download failed after it had begun to write the device, so the device may be partially loaded. Program it again to restore a working state. Cause: {cause}"
 msgstr "Η λήψη απέτυχε αφού είχε αρχίσει να γράφει στη συσκευή, οπότε η συσκευή μπορεί να είναι μερικώς φορτωμένη. Προγραμματίστε την ξανά για να επανέλθει σε λειτουργική κατάσταση. Αιτία: {cause}"
 
+msgid "The unload failed after it had begun to write the device, so the device may be partially unloaded. Unload it again, or program it to use it. Cause: {cause}"
+msgstr "Η αποφόρτιση απέτυχε αφού είχε αρχίσει να γράφει στη συσκευή, οπότε η συσκευή μπορεί να είναι μερικώς αποφορτισμένη. Αποφορτίστε την ξανά ή προγραμματίστε την για να τη χρησιμοποιήσετε. Αιτία: {cause}"
+
+msgid "The unload was canceled after it had begun to write the device, so the device may be partially unloaded. Unload it again, or program it to use it."
+msgstr "Η αποφόρτιση ακυρώθηκε αφού είχε αρχίσει να γράφει στη συσκευή, οπότε η συσκευή μπορεί να είναι μερικώς αποφορτισμένη. Αποφορτίστε την ξανά ή προγραμματίστε την για να τη χρησιμοποιήσετε."
+
 msgid "Running"
 msgstr "Εκτέλεση σε εξέλιξη"
 

@@ -390,7 +390,6 @@ _STATE_MUTATING_CONTROLS = frozenset(
     {
         "DeviceRoutine",
         "LdCtrlRestart",
-        "LdCtrlMasterReset",
         "LdCtrlUnload",
         "LdCtrlLoad",
         "LdCtrlLoadCompleted",
@@ -1874,9 +1873,10 @@ class LoadProcedureRunner:
                     must_be_sent=unload,
                 )
             except asyncio.CancelledError:
-                self.reset_sent = self.reset_unconfirmed = True
+                self.reset_sent = self.reset_unconfirmed = self.state_mutated = True
                 raise
-            self.reset_sent = True
+            # One that was refused or could not be sent changed nothing.
+            self.reset_sent = self.state_mutated = True
             self.reset_unconfirmed = process_time is None
             self.restarted = True
             # Like a Restart, the device drops the connection; additionally it

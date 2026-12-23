@@ -3057,6 +3057,12 @@ msgstr "新しいデバイスの場合は、ちょうど 1 台のデバイスを
 msgid "The download failed after it had begun to write the device, so the device may be partially loaded. Program it again to restore a working state. Cause: {cause}"
 msgstr "デバイスへの書き込みを開始した後でダウンロードに失敗したため、デバイスは一部しかロードされていない可能性があります。正常な状態に戻すには、もう一度プログラムしてください。原因: {cause}"
 
+msgid "The unload failed after it had begun to write the device, so the device may be partially unloaded. Unload it again, or program it to use it. Cause: {cause}"
+msgstr "デバイスへの書き込みを開始した後でアンロードに失敗したため、デバイスは一部しかアンロードされていない可能性があります。もう一度アンロードするか、使用する場合はプログラムしてください。原因: {cause}"
+
+msgid "The unload was canceled after it had begun to write the device, so the device may be partially unloaded. Unload it again, or program it to use it."
+msgstr "デバイスへの書き込みを開始した後でアンロードがキャンセルされたため、デバイスは一部しかアンロードされていない可能性があります。もう一度アンロードするか、使用する場合はプログラムしてください。"
+
 msgid "Running"
 msgstr "実行中"
 

@@ -3059,6 +3059,12 @@ msgstr "Aseta uutta laitetta varten täsmälleen yksi laite ohjelmointitilaan. M
 msgid "The download failed after it had begun to write the device, so the device may be partially loaded. Program it again to restore a working state. Cause: {cause}"
 msgstr "Lataus epäonnistui sen jälkeen, kun se oli alkanut kirjoittaa laitteeseen, joten laite voi olla vain osittain ladattu. Ohjelmoi se uudelleen toimivan tilan palauttamiseksi. Syy: {cause}"
 
+msgid "The unload failed after it had begun to write the device, so the device may be partially unloaded. Unload it again, or program it to use it. Cause: {cause}"
+msgstr "Purku epäonnistui sen jälkeen, kun se oli alkanut kirjoittaa laitteeseen, joten laite voi olla vain osittain purettu. Pura se uudelleen tai ohjelmoi se, jos haluat käyttää sitä. Syy: {cause}"
+
+msgid "The unload was canceled after it had begun to write the device, so the device may be partially unloaded. Unload it again, or program it to use it."
+msgstr "Purku peruttiin sen jälkeen, kun se oli alkanut kirjoittaa laitteeseen, joten laite voi olla vain osittain purettu. Pura se uudelleen tai ohjelmoi se, jos haluat käyttää sitä."
+
 msgid "Running"
 msgstr "Käynnissä"
 
