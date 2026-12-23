@@ -718,6 +718,53 @@ def test_security_table_sizes_with_a_link(tmp_path: Path) -> None:
     svc.close(pid)
 
 
+@pytest.mark.parametrize("linked", [True, False])
+@pytest.mark.parametrize("sending", [True, False])
+def test_security_table_sizes_count_the_link_as_it_is_made(
+    tmp_path: Path, linked: bool, sending: bool
+) -> None:
+    """The group object sends on the new link when asked for, and always on its first one."""
+    svc, pid, first, second, _ = _project(tmp_path)
+    segment = next(d.segment_id for d in svc.devices(pid) if d.id == first)
+    assert segment is not None
+    receiver = svc.add_device(
+        pid,
+        segment,
+        "M-1_H-1_P-1",
+        address=7,
+        name="Receiver",
+        hardware2program_ref_id="M-1_H-1_HP-1",
+        com_objects=[("M-1_A-1_O-1_R-1", None)],
+    )
+    svc.set_secure_commissioning(pid, receiver, True)
+    third = svc.create_group_address(pid, 0, 0x0803, "Third")
+    svc.link_com_object(pid, _co(svc, pid, receiver), third)
+    com_object = _co(svc, pid, first)
+    if not linked:
+        for link in svc.com_object_links(pid, com_object):
+            svc.unlink_com_object(pid, link.id)
+    devices = [first, second, receiver]
+    before = svc.security_table_sizes(pid, devices)
+    links = svc.com_object_links(pid, com_object)
+    assert before[receiver] == (1, 0)
+    assert before[second][1] == (1 if linked else 0)
+
+    sizes = svc.security_table_sizes(
+        pid, devices, with_link=(com_object, third), link_sends=sending
+    )
+    sends = sending or not linked
+    assert sizes[receiver] == (1, 1 if sends else 0)
+    # The object sends on one group address: the second device no longer hears it then.
+    assert sizes[second][1] == (1 if linked and not sending else 0)
+    # Nothing of it is stored...
+    assert svc.com_object_links(pid, com_object) == links
+    assert svc.security_table_sizes(pid, devices) == before
+    # ...and the link makes the tables as large as told.
+    svc.link_com_object(pid, com_object, third, sending=sending)
+    assert svc.security_table_sizes(pid, devices) == sizes
+    svc.close(pid)
+
+
 def test_unicast_broadcast_blocking(tmp_path: Path) -> None:
     svc, pid, first, _second, _ = _project(tmp_path)
     assert svc.unicast_broadcast_blocking(pid, first) is None

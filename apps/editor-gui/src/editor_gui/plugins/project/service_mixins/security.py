@@ -166,11 +166,17 @@ class SecurityMixin(Declared):
         )
 
     def _security_tables_overflow(
-        self, com_object_id: int, ga: "LinkAddress", sending_link: int | None = None
+        self,
+        com_object_id: int,
+        ga: "LinkAddress",
+        sending_link: int | None = None,
+        *,
+        is_sending: bool = False,
     ) -> str | None:
         """The device (``address name``) whose security tables the link would make larger than
         its application allows (``MaxSecurityGroupKeyTableEntries``,
-        ``MaxSecurityIndividualAddressEntries``), or ``None`` when they fit. ``sending_link``:
+        ``MaxSecurityIndividualAddressEntries``), or ``None`` when they fit. ``is_sending``: the
+        new link is to be the object's sending one (its first always is). ``sending_link``:
         the group object has the link already, with this id, and is to send on it; a table that
         is too large already but does not grow is no obstacle then."""
         if self._pid is None:
@@ -198,7 +204,7 @@ class SecurityMixin(Declared):
         )
         if sending_link is None:
             before: dict[int, tuple[int, int]] = {}
-            sizes = table_sizes(with_link=(com_object_id, ga.id))
+            sizes = table_sizes(with_link=(com_object_id, ga.id), link_sends=is_sending)
         else:
             before = table_sizes()
             sizes = table_sizes(sending_link=sending_link)

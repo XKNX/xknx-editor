@@ -2297,17 +2297,10 @@ class ProjectService:
         from the object it is linked to stays one action."""
         state = self._state(project_id)
         self._check_secure_link(state, com_object_id, group_address_id)
-        if not sending:
-            sending = (
-                state.session.query(ComObjectLink.id)
-                .filter_by(com_object_id=com_object_id, is_sending=True)
-                .first()
-                is None
-            )
         event = LinkComObject(
             com_object_id=com_object_id,
             group_address_id=group_address_id,
-            is_sending=sending,
+            is_sending=sending or self._sends_nowhere(state.session, com_object_id),
             target=target,
         )
         if derive_datapoint_type:
@@ -2328,6 +2321,16 @@ class ProjectService:
             state.store.append(event)
         assert event.link_id is not None
         return event.link_id
+
+    @staticmethod
+    def _sends_nowhere(session: Session, com_object_id: int) -> bool:
+        """Whether the group object has no sending link yet, so that a new one becomes it."""
+        return (
+            session.query(ComObjectLink.id)
+            .filter_by(com_object_id=com_object_id, is_sending=True)
+            .first()
+            is None
+        )
 
     @staticmethod
     def _check_secure_link(
@@ -4713,11 +4716,14 @@ class ProjectService:
         can_send: Callable[[int], bool] | None = None,
         with_link: tuple[int, int] | None = None,
         sending_link: int | None = None,
+        *,
+        link_sends: bool = False,
     ) -> dict[int, tuple[int, int]]:
         """How many group keys and senders the devices' security tables hold (see
         :meth:`group_security`), with the link ``(com object id, group address id)`` counted in
-        as well, or as if the group object of the link with the id ``sending_link`` sent on that
-        one (neither is stored)."""
+        as :meth:`link_com_object` makes it (``link_sends`` is its ``sending``), or as if the
+        group object of the link with the id ``sending_link`` sent on that one (neither is
+        stored)."""
         session = self._state(project_id).session
         tried = with_link is not None or sending_link is not None
         nested = session.begin_nested() if tried else None
@@ -4726,11 +4732,13 @@ class ProjectService:
                 SetComObjectSending(link_id=sending_link).apply(session)
                 session.flush()
             if with_link is not None:
-                session.add(
-                    ComObjectLink(
-                        com_object_id=with_link[0], group_address_id=with_link[1]
-                    )
-                )
+                com_object_id, group_address_id = with_link
+                LinkComObject(
+                    com_object_id=com_object_id,
+                    group_address_id=group_address_id,
+                    is_sending=link_sends
+                    or self._sends_nowhere(session, com_object_id),
+                ).apply(session)
                 session.flush()
             security = project_security(session)
             sizes: dict[int, tuple[int, int]] = {}

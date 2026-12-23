@@ -75,6 +75,7 @@ from editor_gui.plugins.project.medium_text import (
     medium_error_text,
     segment_display_name,
 )
+from editor_gui.plugins.project.object_linking import sending_first
 from editor_gui.plugins.project.paste import PasteError, PasteKind, Paster, PasteTarget
 from editor_gui.plugins.project.service_mixins import ParamMode as ParamMode
 from editor_gui.plugins.project.service_mixins._declared import Declared
@@ -4607,7 +4608,7 @@ class ProjectService(
             if replace_matching:
                 mapped += self.replace_com_object_links(nco.db_id, gas)
                 continue
-            for ga_id, is_sending in gas:
+            for ga_id, is_sending in sending_first(gas):
                 self.link_com_object_to_ga(nco.db_id, ga_id, is_sending=is_sending)
             mapped += 1
         return mapped
@@ -4628,7 +4629,7 @@ class ProjectService(
                     self.unlink_com_object_from_ga(assignment.id)
                 if self.get_links_for_com_object(com_object_id):
                     raise Refused
-                for ga_id, is_sending in links:
+                for ga_id, is_sending in sending_first(links):
                     if (
                         self.link_com_object_to_ga(
                             com_object_id, ga_id, is_sending=is_sending
@@ -5500,7 +5501,9 @@ class ProjectService(
             if self._link_would_unsecure(com_object_id, ga):
                 refuse(S.GA_SECURE_REQUIRED)
                 return None
-            full = self._security_tables_overflow(com_object_id, ga)
+            full = self._security_tables_overflow(
+                com_object_id, ga, is_sending=is_sending
+            )
             if full is not None:
                 refuse(S.GA_SECURE_TABLES_FULL.format(device=full))
                 return None

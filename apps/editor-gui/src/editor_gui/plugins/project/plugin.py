@@ -38,7 +38,7 @@ from editor_gui.plugins.project.ga_name_template import (
     render_name_template,
 )
 from editor_gui.plugins.project.medium_text import medium_error_text
-from editor_gui.plugins.project.object_linking import link_object_pairs
+from editor_gui.plugins.project.object_linking import link_object_pairs, sending_first
 from editor_gui.plugins.project.operation_text import scope_label
 from editor_gui.plugins.project.paste import (
     PasteError,
@@ -1959,7 +1959,7 @@ class ProjectPlugin:
             return
         linked_gas = {a.group_address_id for a in existing}
         has_sender = any(a.is_sending for a in existing)
-        for ga_id, is_sending in links:
+        for ga_id, is_sending in sending_first(links):
             if ga_id in linked_gas:
                 continue
             sending = is_sending and not has_sender
@@ -2277,7 +2277,7 @@ class ProjectPlugin:
             assert (
                 nco.db_id is not None
             )  # new_by_number only holds objects with a db_id
-            for ga_id, is_sending in gas:
+            for ga_id, is_sending in sending_first(gas):
                 if (
                     project.link_com_object_to_ga(
                         nco.db_id,

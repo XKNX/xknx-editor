@@ -418,6 +418,8 @@ class Declared:
             com_object_id: int,
             ga: "LinkAddress",
             sending_link: int | None = None,
+            *,
+            is_sending: bool = False,
         ) -> str | None: ...
         def _link_would_unsecure(
             self, com_object_id: int, ga: "LinkAddress"
