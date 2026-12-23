@@ -10,6 +10,7 @@ from xknxeditor.proj import ProjectService
 from xknxeditor.proj.core.addressing import GroupAddressStyle
 from xknxeditor.proj.core.ga_export import (
     CSV_LAYOUTS,
+    GaCsvExport,
     read_group_address_file,
     write_ga_csv,
     write_ga_export,
@@ -602,3 +603,33 @@ def test_a_folder_twice_in_the_file_is_one(tmp_path: Path) -> None:
     pid = svc.create(tmp_path / "p.xknx", "P-0C01")
     svc.import_group_addresses(pid, 0, read_group_address_file(path))
     assert _groups(svc, pid) == [(0, "Eins", ()), (1, "Neu", ())]
+
+
+@pytest.mark.parametrize("layout", CSV_LAYOUTS)
+def test_csv_export_counts_what_loses_characters(tmp_path: Path, layout: str) -> None:
+    lines = [
+        '"Licht"\t"1/-/-"\t""\t""\t""\t""\t"Auto"',
+        '"EG"\t"1/0/-"\t""\t""\t""\t""\t"Auto"',
+        '"Küche 5 €"\t"1/0/1"\t""\t""\t"Größe"\t""\t"Auto"',
+        '"Świątło"\t"1/0/2"\t""\t""\t""\t""\t"Auto"',
+        '"Why?"\t"1/0/3"\t""\t""\t"Освещение"\t""\t"Auto"',
+        '"Τεχνικά"\t"2/-/-"\t""\t""\t""\t""\t"Auto"',
+        '"Φως"\t"2/0/-"\t""\t""\t""\t""\t"Auto"',
+        '"Φως"\t"2/0/1"\t""\t""\t"ισόγειο"\t""\t"Auto"',
+    ]
+    source = _file(tmp_path, "in.csv", "".join(f"{line}\r\n" for line in lines))
+    project = _project_from(tmp_path, source)
+
+    result = write_ga_csv(project, tmp_path / "out.csv", layout=layout)
+
+    assert result == GaCsvExport(addresses=4, lossy_addresses=3, lossy_groups=2)
+    text = (tmp_path / "out.csv").read_bytes().decode("cp1252")
+    assert "Küche 5 €" in text
+    assert "?wi?t?o" in text
+
+
+def test_csv_export_without_a_loss(tmp_path: Path, files: dict[str, Path]) -> None:
+    result = write_ga_csv(
+        _project_from(tmp_path, files["xml"]), tmp_path / "out.csv", header=True
+    )
+    assert result == GaCsvExport(addresses=3)

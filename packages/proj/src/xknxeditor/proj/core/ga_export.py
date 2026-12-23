@@ -477,9 +477,22 @@ _FORMAT_NOTES = (
     "separated, e.g. '1.001, 1.002'",
 )
 
+# The text encoding of the CSV exports this format comes from.
+_CSV_ENCODING = "cp1252"
 CSV_SEPARATORS = {"tab": "\t", "comma": ",", "semicolon": ";"}
 # Value of the central/unfiltered columns for a set flag.
 _CSV_YES = "true"
+
+
+@dataclass(frozen=True)
+class GaCsvExport:
+    """What :func:`write_ga_csv` wrote: the number of group addresses, and how many group
+    addresses and groups have characters in their texts that Windows-1252 does not have (each
+    became a question mark)."""
+
+    addresses: int
+    lossy_addresses: int = 0
+    lossy_groups: int = 0
 
 
 def write_ga_csv(
@@ -489,7 +502,7 @@ def write_ga_csv(
     layout: str = "3/1",
     separator: str = "\t",
     header: bool = False,
-) -> int:
+) -> GaCsvExport:
     """Write the group-address tree of the project at ``source`` to ``dest`` as CSV.
 
     ``layout`` is one of :data:`CSV_LAYOUTS`; ``header`` adds a line with the column names.
@@ -497,7 +510,8 @@ def write_ga_csv(
     address, with the main, middle and address name in three columns, followed by address,
     central, unfiltered, description, datapoint type and security. Names are trimmed, every
     field is quoted, lines end with CRLF and the text is Windows-1252, like the exports this
-    format comes from. Returns the number of addresses written."""
+    format comes from. Other characters become question marks, which the result counts;
+    :func:`write_ga_export` keeps them."""
     rows: list[list[str]] = []
     engine = _open_source(Path(source))
     try:
@@ -513,6 +527,10 @@ def write_ga_csv(
             count = sum(_csv_range(gr, rows, style, 0) for gr in roots)
     finally:
         engine.dispose()
+    lossy = [row for row in rows if not _fits_csv("".join(row))]
+    # The address of a group ends in a dash (``1/2/-``).
+    lossy_groups = sum(row[3].endswith("-") for row in lossy)
+    result = GaCsvExport(count, len(lossy) - lossy_groups, lossy_groups)
     out = [_csv_layout_row(row, layout) for row in rows]
     if header:
         out.insert(0, _CSV_HEADERS[layout] + _CSV_TAIL)
@@ -521,9 +539,19 @@ def write_ga_csv(
         for row in out
     ]
     text = "".join(line + "\r\n" for line in lines)
-    Path(dest).write_bytes(text.encode("cp1252", errors="replace"))
-    logger.info("ga csv write done: addresses=%d -> %s", count, dest)
-    return count
+    Path(dest).write_bytes(text.encode(_CSV_ENCODING, errors="replace"))
+    logger.info(
+        "ga csv write done: addresses=%d lossy=%d -> %s", count, len(lossy), dest
+    )
+    return result
+
+
+def _fits_csv(text: str) -> bool:
+    try:
+        text.encode(_CSV_ENCODING)
+    except UnicodeEncodeError:
+        return False
+    return True
 
 
 def _csv_layout_row(row: list[str], layout: str) -> list[str]:

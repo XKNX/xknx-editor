@@ -1632,3 +1632,34 @@ def test_r3_individual_battery_preserves_external_detection_reset(project, mode)
     assert configuration(device)[65029] == "0"
     edit_configuration(project, device, action="parameters", parameters={65026: "2"})
     assert configuration(project.find_device_by_node_id(node))[65029] == "1"
+
+
+@pytest.mark.parametrize(("level", "maximum"), [("90", "100"), ("170", "173")])
+def test_a_rejected_input_is_not_applied_with_the_approval_of_another_edit(
+    project: ProjectService, level: str, maximum: str
+) -> None:
+    from editor_gui.native_pages import confirmed_native_changes
+
+    node_id = project.add_device(
+        "P-1",
+        "HP-1",
+        "TW",
+        synthetic_application({1102: "120", 1103: "173", 1104: level, 1610: "90"}),
+    )
+    assert node_id is not None
+
+    def current() -> Device:
+        device = project.find_device_by_node_id(node_id)
+        assert device is not None
+        return device
+
+    with pytest.raises(ValueError):
+        project.set_param(current(), ref(1103), "100")
+    assert current().param_inputs == {ref(1103): "100"}
+    # Above the new minimum, the maximum is allowed. It would cut a power-on level of 170,
+    # which needs an approval of its own.
+    with confirmed_native_changes():
+        project.set_param(current(), ref(1102), "50")
+    values = configuration(current())
+    assert (values[1103], values[1104]) == (maximum, level)
+    assert current().param_inputs == {}

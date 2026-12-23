@@ -26,7 +26,7 @@ from editor_gui.settings import load_settings, save_settings
 from editor_gui.settings_model import Setting
 
 _SETTINGS = "monitor"
-# Seconds between periodic autosaves of the persisted Group Monitor while it records.
+# Seconds from the end of an autosave of the persisted Group Monitor to the next one.
 _AUTOSAVE_SECONDS = 10.0
 
 
@@ -38,7 +38,8 @@ class MonitorPlugin:
         frames.secure_group_keys = api.connection.secure_group_keys
         self._api = api
         self._service = MonitorService(api.connection)
-        self._service.set_logger(Logger(api.log, "monitor"))
+        logger = Logger(api.log, "monitor")
+        self._service.set_logger(logger)
         # Restore the persisted caps (each set in its monitor's toolbar); one number is the
         # Group Monitor's, from when the monitors shared one cap.
         stored = load_settings(_SETTINGS).get("max_records")
@@ -59,7 +60,12 @@ class MonitorPlugin:
         # The project whose telegrams the log currently holds (its file is the flush target).
         self._owner_guid = ""
         self._owner_name = ""
-        self._flushed_generation = -1
+        self._saver = persistence.LogSaver(
+            self._group_log(),
+            lambda path, error: logger.warning(
+                "telegrams of the group monitor not saved", path=str(path), error=error
+            ),
+        )
         self._last_autosave = 0.0
         self._unsubscribe_closing = api.project.subscribe(
             "closing", self._on_project_closing
@@ -150,12 +156,10 @@ class MonitorPlugin:
             self._owner_guid = ""
             return
         self._owner_guid, self._owner_name = current
-        log = self._group_log()
-        if len(log) == 0:
-            log.replace(persistence.load(persistence.group_file(*current)))
+        if len(self._group_log()) == 0:
+            self._saver.restore(persistence.group_file(*current), self._max_file_mb)
         else:
             self.flush_current()
-        self._flushed_generation = log.generation
         self._last_autosave = time.monotonic()
 
     def set_max_file_mb(self, value: int) -> None:
@@ -266,44 +270,50 @@ class MonitorPlugin:
         ) or "Project"
 
     def flush_current(self) -> None:
-        """Write the Group Monitor's log to its owning project's file, if persisting. Flushes to
+        """Write the Group Monitor's log to its owning project's file, if persisting and it
+        changed. The file is complete on return, also when it was being written. Flushes to
         the owner the log currently holds (not the project that happens to be open now), so a quick
         close right after a switch cannot write one project's telegrams into another's file."""
         if not self._persist or not self._owner_guid:
             return
-        log = self._group_log()
-        if persistence.flush(
-            log,
+        self._saver.save(
             persistence.group_file(self._owner_guid, self._owner_name),
             self._max_file_mb,
-        ):
-            self._flushed_generation = log.generation
+        )
 
     def _on_project_closing(self) -> None:
         self.flush_current()
 
     def autosave_tick(self) -> None:
-        """Called each frame from the app loop: load a newly-opened project's file, flush
-        periodically. Does nothing while a project is loading, so a transient import does not make
-        the log reload and drop telegrams recorded since."""
+        """Called each frame from the app loop: load a newly-opened project's file, write it
+        periodically in the background. Does nothing while a project is loading, so a transient
+        import does not make the log reload and drop telegrams recorded since."""
         current = self._current_project()
         if current is None:
             return
         guid, name = current
         if guid != self._owner_guid:
-            # A different project is open now: adopt it and load its persisted telegrams.
+            # A different project is open now: adopt it and load its persisted telegrams. Those
+            # recorded since the last project closed are still its own.
+            previous = (
+                persistence.group_file(self._owner_guid, self._owner_name)
+                if self._owner_guid
+                else None
+            )
             self._owner_guid, self._owner_name = guid, name
-            log = self._group_log()
-            log.replace(persistence.load(persistence.group_file(guid, name)))
-            self._flushed_generation = log.generation
+            self._saver.restore(
+                persistence.group_file(guid, name), self._max_file_mb, previous
+            )
             self._last_autosave = time.monotonic()
             return
         self._owner_name = name  # keep the file name current across a rename
-        log = self._group_log()
         now = time.monotonic()
-        dirty = log.has_unsaved or log.generation != self._flushed_generation
-        if dirty and now - self._last_autosave >= _AUTOSAVE_SECONDS:
-            self.flush_current()
+        if self._saver.writing:
+            self._last_autosave = now
+        elif now - self._last_autosave >= _AUTOSAVE_SECONDS and self._saver.changed(
+            self._max_file_mb
+        ):
+            self._saver.start(persistence.group_file(guid, name), self._max_file_mb)
             self._last_autosave = now
 
     def _project_index(self) -> ProjectIndex:
