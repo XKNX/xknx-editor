@@ -9,8 +9,8 @@ from typing import Any, cast
 import pytest
 from sqlalchemy import event
 
-from editor_gui.plugins.project import service as service_module
 from editor_gui.plugins.project.service import GroupAddressInfo, ProjectService
+from editor_gui.plugins.project.service_mixins import group_links
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.tests.test_application_change import _setup
 from xknxeditor.download.filter_table import (
@@ -40,7 +40,7 @@ def _service(monkeypatch: pytest.MonkeyPatch) -> Any:
     )
     links = {10: [_SHARED, _TUNNEL, _SPARE, _OWN], 30: [_SHARED]}
     monkeypatch.setattr(
-        service_module,
+        group_links,
         "_bus_interfaces",
         lambda device: (
             [
