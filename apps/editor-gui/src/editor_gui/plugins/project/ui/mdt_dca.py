@@ -35,7 +35,7 @@ class _SymbolState:
     drawing: bool = False
     ink: bool = True
     error: str = ""
-    pending: bool = False
+    pending_revision: int | None = None
     include_defaults: bool = True
     invert_library: bool = False
     operation: Any = None
@@ -532,11 +532,11 @@ class MdtDcaPanel:
             not complete if state.include_defaults else not view["symbols"]
         )
         if imgui.button(S.MDT_PROGRAM_SYMBOLS):
-            state.pending = True
+            state.pending_revision = project.revision
         imgui.end_disabled()
         imgui.end_disabled()
         title = S.MDT_PROGRAM_SYMBOLS + "###mdt_symbols_confirm"
-        if state.pending:
+        if state.pending_revision is not None:
             imgui.open_popup(title)
         if begin_dialog(title):
             imgui.text_wrapped(
@@ -545,7 +545,8 @@ class MdtDcaPanel:
                 else S.MDT_PROGRAM_CONFIRM
             )
             clicked = dialog_buttons(S.DALI_CONTINUE, S.BTN_CANCEL)
-            if clicked == 0:
+            stale = state.pending_revision != project.revision
+            if clicked == 0 and not stale:
                 self._start_symbols(
                     device,
                     project,
@@ -554,8 +555,8 @@ class MdtDcaPanel:
                     True,
                     include_defaults=state.include_defaults,
                 )
-            if clicked is not None:
-                state.pending = False
+            if stale or clicked is not None:
+                state.pending_revision = None
                 imgui.close_current_popup()
             end_dialog()
         for slot, match in state.comparison.items():
