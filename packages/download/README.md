@@ -55,10 +55,12 @@ connection).
   3/3/7 section 3.4.7).
 
 Not covered yet: clearing a line coupler filter table without the function property
-(`LdCtrlClearLCFilterTable` alone; the whole table is written instead), and USB
-transport. Unsupported
+(`LdCtrlClearLCFilterTable` alone; the whole table is written instead). Unsupported
 Load Controls are reported via `UnsupportedProcedureError` (see
 [Implementation gaps](#implementation-gaps-and-diagnostics)).
+
+The package has no USB transport of its own. The editor brings one and downloads
+through KNX USB interfaces with it.
 
 ## KNX Data Secure (Tool Key)
 
@@ -80,8 +82,8 @@ The Tool Key can be supplied directly (`DeviceSecurity(address, tool_key)`) or r
 from a KNX keyring: `load_device_security(path, password, address)` loads and
 decrypts a `.knxkeys` file and returns the `DeviceSecurity` for the device, and
 `device_security_from_keyring(keyring, address)` does the same from an already
-loaded keyring. Decryption uses xknx's keyring loader. Wiring this into the GUI is
-not part of this package yet.
+loaded keyring. Decryption uses xknx's keyring loader. The editor
+takes the Tool Key from the project, else from the keyring loaded in it.
 
 ## Group telegrams through a device
 

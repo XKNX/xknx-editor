@@ -9,8 +9,8 @@ using [PyInstaller](https://pyinstaller.org/). Based on the imgui_bundle desktop
 apps/editor-gui/tools/build_desktop.sh
 ```
 
-This regenerates the app icon and runs PyInstaller from [`xknx-editor.spec`](xknx-editor.spec).
-Output lands in `apps/editor-gui/dist/` — `XKNX Editor.app` on macOS, an `XKNX Editor/` folder
+This runs PyInstaller from [`xknx-editor.spec`](xknx-editor.spec).
+Output lands in `apps/editor-gui/dist/` — `XKNX-Editor.app` on macOS, an `XKNX-Editor/` folder
 (with the executable + dependencies) on Windows/Linux. PyInstaller is fetched ephemerally via
 `uv --with`, so it is not added to the project dependencies.
 
