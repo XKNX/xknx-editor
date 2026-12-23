@@ -69,6 +69,8 @@ def app(tmp_path: Path, data_folder: Path, running: list[Any]) -> Iterator[KnxGu
     app._log = Logger(log, "app")
     app._toasts = MagicMock()
     app._fresh_untitled = None
+    app._form = "wide"
+    app.bottom_expanded = False
     yield app
     project.close()
 
