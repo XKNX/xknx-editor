@@ -205,6 +205,33 @@ def test_an_unconfirmed_reset_says_so_and_is_recorded_as_such() -> None:
     assert recorded == [(1, 2, False)]
 
 
+def test_an_unconfirmed_restart_points_to_the_restart_button() -> None:
+    plugin, connection, recorded = _plugin()
+    plugin._master_reset_device(SimpleNamespace(node_id=1), 1)
+    connection.futures[0].set_result(MasterResetResult(confirmed=False))
+    (item,) = _queue(plugin).history
+    assert state_text(item) == S.OPERATION_NOT_CONFIRMED
+    assert item.message == (
+        "The restart was sent, but the device did not confirm it. Some devices ignore this "
+        "command, others restart without confirming it, so check the device. If it did not "
+        "restart, use “Restart”."
+    )
+    assert recorded == [(1, 1, False)]
+    # The hint only names the button: nothing else is sent.
+    assert connection.calls == [("reset", 1, 1)]
+
+
+@pytest.mark.parametrize("erase_code", [2, 3, 4, 5, 6, 7])
+def test_an_unconfirmed_reset_does_not_point_to_the_restart_button(
+    erase_code: int,
+) -> None:
+    plugin, connection, _ = _plugin()
+    plugin._master_reset_device(SimpleNamespace(node_id=1), erase_code)
+    connection.futures[0].set_result(MasterResetResult(confirmed=False))
+    (item,) = _queue(plugin).history
+    assert item.message == S.RESET_NOT_CONFIRMED
+
+
 @pytest.mark.parametrize("scope", [DownloadScope.UNLOAD_ALL, DownloadScope.UNLOAD])
 @pytest.mark.parametrize("unconfirmed", [True, False])
 def test_an_unload_by_an_unconfirmed_reset_says_so(

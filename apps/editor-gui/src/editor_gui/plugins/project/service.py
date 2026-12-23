@@ -111,6 +111,9 @@ from editor_gui.plugins.project.service_mixins.group_links import (
     Assignment as Assignment,
 )
 from editor_gui.plugins.project.service_mixins.group_links import (
+    BusInterfaceInfo as BusInterfaceInfo,
+)
+from editor_gui.plugins.project.service_mixins.group_links import (
     CouplerFilterTable as CouplerFilterTable,
 )
 from editor_gui.plugins.project.service_mixins.group_links import (
@@ -618,6 +621,8 @@ _NOT_IN_DEVICES_EVENTS = _DEVICES_KEPT_EVENTS - {
     "SetDeviceName",
     "SetDeviceDescription",
 } | {
+    "SetBusInterfaceGroupAddresses",
+    "SetSecureTunnelling",
     "SetDeviceAdditionalAddresses",
     "SetDeviceCommissioning",
     "SetDeviceIpConfig",
@@ -843,6 +848,12 @@ _HISTORY_LABELS: dict[str, Callable[[dict[str, Any]], str]] = {
     "MoveDevice": _move_device_label,
     "SetDeviceAdditionalAddresses": lambda d: str(
         d.get("label") or S.HISTORY_ADDITIONAL_ADDRESSES
+    ),
+    "SetBusInterfaceGroupAddresses": lambda d: S.HISTORY_EV_TUNNEL_GAS_OF.format(
+        target=d.get("target", "")
+    ),
+    "SetSecureTunnelling": lambda d: S.HISTORY_EV_SECURE_TUNNELLING_OFF_OF.format(
+        target=d.get("target", "")
     ),
     "SetComObjectFlag": _flag_label,
     "SetComObjectDatapointType": _dpt_label,
@@ -2141,8 +2152,9 @@ class ProjectService(
         building_name: str | None = None,
     ) -> None:
         """Create a new project at ``path`` and open it; without ``name`` it is called "New
-        project" in the UI language. A file at ``path`` is replaced, but stays as it was when
-        the new one cannot be written."""
+        project" in the UI language, without ``building_name`` its building is named after the
+        file. A file at ``path`` is replaced, but stays as it was when the new one cannot be
+        written."""
         name = name or S.PROJECT_DEFAULT_NAME
         if not path.suffix:
             path = path.with_suffix(".xknx")
@@ -2160,6 +2172,7 @@ class ProjectService(
                         tmp,
                         name=name,
                         group_address_style=group_address_style,
+                        # Not left to create(), which would take the name of ``tmp``.
                         building_name=path.stem
                         if building_name is None
                         else building_name,
@@ -5652,8 +5665,8 @@ class ProjectService(
         (a key is generated, so the project needs a password), ``"Off"`` does not, and ``"Auto"``
         secures it while every linked device is commissioned securely (see the core
         ``ga_security``). Raises ``GroupAddressSecurityError`` for ``"On"`` while a linked device
-        is not commissioned securely, or for ``"Off"`` while a linked group object requires
-        security."""
+        is not commissioned securely or the group address is assigned to a tunnel that is not
+        secured, or for ``"Off"`` while a linked group object requires security."""
         from xknxeditor.proj import GroupAddressSecurityError
 
         if self._pid is None or self._address_blocked(ga_id):
@@ -5673,14 +5686,15 @@ class ProjectService(
             )
             if self._step_blocked(step) or self._tables_full(step):
                 return
-            step()
+            self._make_secured(step)
         self._bump(structural=False)
 
     def set_group_range_security(self, range_id: int, mode: str) -> None:
         """Set a main or middle group's Security mode (``"Auto"``/``"On"``/``"Off"``): ``"On"`` and
         ``"Off"`` force it on every group address below it. Raises
         ``GroupAddressSecurityError`` for ``"On"`` while a device linked below it is not
-        commissioned securely, or for ``"Off"`` while a group object linked below it requires
+        commissioned securely or a group address below it is assigned to a tunnel that is not
+        secured, or for ``"Off"`` while a group object linked below it requires
         security; ``ProjectPasswordRequired`` when it secures an address without a key."""
         if self._range_blocked(range_id):
             return
@@ -5705,7 +5719,7 @@ class ProjectService(
             )
             if self._step_blocked(step) or self._tables_full(step):
                 return
-            step()
+            self._make_secured(step)
         self._bump(structural=False)
 
     def set_group_address_central(self, ga_id: int, central: bool) -> None:
@@ -5764,7 +5778,9 @@ class ProjectService(
                 self.set_group_range_security(element_id, mode)
         except ProjectPasswordRequired:
             return S.SECURE_DOWNLOAD_PASSWORD_REQUIRED
-        except GroupAddressSecurityError:
+        except GroupAddressSecurityError as exc:
+            if exc.bus_interface:
+                return str(exc)
             if mode != "On":
                 return S.GA_SECURE_REQUIRED
             return (
@@ -5884,6 +5900,8 @@ class ProjectService(
         except GroupAddressSecurityError as exc:
             if exc.mode != "On":
                 raise ValueError(S.GA_SECURE_REQUIRED) from exc
+            if exc.bus_interface:
+                raise ValueError(self._new_place_refused(exc)) from exc
             raise ValueError(
                 S.GROUP_SECURE_ON_REFUSED if exc.by_group else S.GA_SECURE_ON_REFUSED
             ) from exc

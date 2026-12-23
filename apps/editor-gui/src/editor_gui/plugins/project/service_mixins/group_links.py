@@ -1,3 +1,4 @@
+import functools
 from collections.abc import (
     Collection,
 )
@@ -28,6 +29,7 @@ from editor_gui.plugins.project.service_mixins.security_rules import (
     _bus_interfaces,
 )
 from editor_gui.plugins.project.service_mixins.topology import _Area, _Line, _line_of
+from editor_gui.plugins.project.strings import S
 from xknxeditor.proj.core.addressing import (
     format_ga,
     parse_ga,
@@ -45,6 +47,7 @@ if TYPE_CHECKING:
 
 __all__ = [
     "Assignment",
+    "BusInterfaceInfo",
     "CouplerFilterTable",
     "CouplerWithoutFilterTable",
     "FilterTableEntry",
@@ -157,6 +160,21 @@ class CouplerFilterTable:
     device_address: str
     device_name: str
     entries: list[FilterTableEntry]  # sorted by raw value
+
+
+@dataclass(frozen=True)
+class BusInterfaceInfo:
+    """A bus interface of an IP device (a tunnel, its USB port) with the group addresses assigned
+    to it: what a visualisation connected through it uses. ``address`` is the individual address
+    it uses, the device's own (``index`` 0) or its additional address ``index``; ``None`` while
+    that is not set, the interface is not in use then."""
+
+    ref_id: str
+    access: str  # "Tunneling", "USB", "Routing" or "Internal"
+    index: int
+    address: str | None
+    name: str  # of the additional address
+    group_addresses: list[GroupAddressInfo]
 
 
 @dataclass
@@ -729,6 +747,92 @@ class GroupLinksMixin(Declared):
                 gas = unloaded[dev.node_id] | self._bus_interface_group_addresses(dev)
                 result[ia] = result.get(ia, set()) | gas
         return result
+
+    def bus_interfaces(self, node_id: int) -> list[BusInterfaceInfo]:
+        """The bus interfaces the device's application has, in its order, each with the group
+        addresses assigned to it; empty for a device without its product data."""
+        device = self.find_device_by_node_id(node_id)
+        if self._pid is None or device is None:
+            return []
+        assigned = self._svc.bus_interface_group_address_ids(self._pid, node_id)
+        by_id = {ga.id: ga for ga in self.group_addresses} if assigned else {}
+        additional = {
+            info.index: info
+            for info in self._svc.additional_addresses(self._pid, node_id)
+        }
+        return [
+            BusInterfaceInfo(
+                ref_id=ref,
+                access=access,
+                index=index,
+                address=(device.individual_address or None)
+                if index == 0
+                else additional[index].address
+                if index in additional
+                else None,
+                name=additional[index].name if index in additional else "",
+                group_addresses=[
+                    by_id[ga_id] for ga_id in assigned.get(ref, ()) if ga_id in by_id
+                ],
+            )
+            for ref, access, index in _bus_interfaces(device)
+        ]
+
+    def group_range_address_ids(self, group_range_id: int) -> list[int]:
+        """The ids of the group addresses in a main or middle group now, those of its middle
+        groups included, in address order."""
+        if self._pid is None:
+            return []
+        return self._svc.group_range_address_ids(self._pid, group_range_id)
+
+    def change_bus_interface_group_addresses(
+        self,
+        node_id: int,
+        ref_id: str,
+        *,
+        add: Collection[int] = (),
+        remove: Collection[int] = (),
+    ) -> set[int] | None:
+        """Assign the group addresses ``add`` to a bus interface of the device (a tunnel; see
+        :meth:`bus_interfaces`) and take ``remove`` from it. One undo step. Returns the
+        devices that need a download because of it: the couplers that do not hold their filter
+        table any more (:meth:`couplers_needing_download`), and with KNX Data Secure the devices
+        that get the tunnel as a sender or lose it; ``None`` when nothing changed or it was
+        refused: a group address with Security ``On`` needs a secured tunnel of a device
+        commissioned securely, one in the clear cannot have a group object that requires
+        security, and the devices linked to a secured one need room for the tunnel in their
+        security tables. ``ValueError`` for a bus interface the device does not have."""
+        from xknxeditor.proj import GroupAddressSecurityError
+
+        device = self.find_device_by_node_id(node_id)
+        if self._pid is None or device is None:
+            return None
+        if ref_id not in {ref for ref, _access, _index in _bus_interfaces(device)}:
+            raise ValueError(f"The device has no bus interface {ref_id!r}")
+        if self._interface_would_unsecure(device, ref_id, add):
+            self._refuse_edit(S.GA_SECURE_REQUIRED)
+            return None
+        with self._io_lock:
+            step = functools.partial(
+                self._svc.change_bus_interface_group_addresses,
+                self._pid,
+                node_id,
+                ref_id,
+                add=add,
+                remove=remove,
+            )
+            if self._step_blocked(step) or (add and self._tables_full(step)):
+                return None
+            outdated = self.couplers_needing_download()
+            try:
+                marked = step()
+            except GroupAddressSecurityError:
+                self._refuse_edit(S.GA_SECURE_TUNNEL_REFUSED)
+                return None
+            if marked is None:
+                return None
+            self._bump(structural=False)
+            return marked | (self.couplers_needing_download() - outdated)
 
     def _bus_interface_group_addresses(
         self, device: Device | UnloadedDevice
