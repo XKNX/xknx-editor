@@ -193,6 +193,9 @@ msgstr "Projektia {name} ei voitu avata: {error}"
 msgid "The project file {name} no longer exists."
 msgstr "Projektitiedostoa {name} ei ole enää olemassa."
 
+msgid "The project file {name} was replaced while it was copied. Try again."
+msgstr "Projektitiedosto {name} korvattiin kopioinnin aikana. Yritä uudelleen."
+
 msgid "Its newest backup is from {created}. Restore the project from it? A file that is there now is kept under another name."
 msgstr "Sen uusin varmuuskopio on ajalta {created}. Palautetaanko projekti siitä? Siellä nyt oleva tiedosto säilytetään toisella nimellä."
 

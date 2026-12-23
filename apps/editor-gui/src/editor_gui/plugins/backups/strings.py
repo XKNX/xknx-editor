@@ -270,6 +270,10 @@ class BackupStrings:
         return _("The project file {name} no longer exists.")
 
     @property
+    def FILE_REPLACED(self) -> str:
+        return _("The project file {name} was replaced while it was copied. Try again.")
+
+    @property
     def DAMAGED_OFFER(self) -> str:
         return _(
             "Its newest backup is from {created}. Restore the project from it? A file that is "

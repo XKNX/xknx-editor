@@ -193,6 +193,9 @@ msgstr "Het project {name} kon niet worden geopend: {error}"
 msgid "The project file {name} no longer exists."
 msgstr "Het projectbestand {name} bestaat niet meer."
 
+msgid "The project file {name} was replaced while it was copied. Try again."
+msgstr "Het projectbestand {name} is tijdens het kopiëren vervangen. Probeer het opnieuw."
+
 msgid "Its newest backup is from {created}. Restore the project from it? A file that is there now is kept under another name."
 msgstr "De nieuwste back-up is van {created}. Het project daaruit herstellen? Een bestand dat er nu staat, wordt onder een andere naam bewaard."
 
