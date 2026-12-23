@@ -4,6 +4,7 @@ the same project, so a dialog stays."""
 
 from __future__ import annotations
 
+from collections import deque
 from collections.abc import Callable, Iterator
 from pathlib import Path
 from typing import Any
@@ -60,6 +61,7 @@ class _App(KnxGuiApp):
         self._project_service.set_logger(Logger(log, "project"))
         self._toasts = Toasts()
         self._bg_thread = self._import_thread = self._myknx_thread = None
+        self._bg_followups = deque()
         for name in (
             "open_file",
             "url_folder",

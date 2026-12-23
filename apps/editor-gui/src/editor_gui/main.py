@@ -907,6 +907,8 @@ class KnxGuiApp:
         self._import_needs_project_password = False
         # Generic background worker (catalog load, project open) sharing the progress modal.
         self._bg_thread: threading.Thread | None = None
+        # What runs on the UI thread once no worker is left (see _after_bg).
+        self._bg_followups: collections.deque[Callable[[], None]] = collections.deque()
         # Shared progress-modal state, driven by both the importer and generic background ops.
         self._progress_running = False
         self._progress_requested = False
@@ -1104,6 +1106,7 @@ class KnxGuiApp:
             warn=self._warn_toast,
             main_thread=self._ui_executor,
             run_background=self._run_bg,
+            after_background=self._after_bg,
             request_project_password=self._ask_project_password,
             request_vd_password=self._ask_vd_password,
         )
@@ -3293,6 +3296,20 @@ class KnxGuiApp:
             self._bg_thread = None
             self._progress_running = False
             self._progress_cancel = None
+        # A followup can start the next task; the others then wait for that one.
+        while (
+            self._bg_followups
+            and self._bg_thread is None
+            and self._import_thread is None
+        ):
+            self._bg_followups.popleft()()
+
+    def _after_bg(self, fn: "Callable[[], None]") -> None:
+        """Run ``fn`` on the UI thread once the running background task is over, so it can start
+        the next one. Any thread, also the task itself: handed to ``_ui_executor`` from there,
+        ``fn`` would run while the task still counts as running, and ``_run_bg`` would refuse
+        the next one."""
+        self._bg_followups.append(fn)
 
     def _render_progress_modal(self) -> None:
         # Without input the window drops to the idle refresh rate, at which a progress bar looks
@@ -4277,7 +4294,7 @@ class KnxGuiApp:
         def protect(password: str) -> None:
             def work() -> None:
                 if self._protect_project(password, session):
-                    self._ui_executor.submit(then)
+                    self._after_bg(then)
 
             self._run_bg(S.PROGRESS_PROTECT_PROJECT, work)
 
