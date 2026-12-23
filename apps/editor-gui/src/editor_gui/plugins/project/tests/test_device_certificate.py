@@ -1,4 +1,4 @@
-"""The certificate dialog's texts follow what the project holds for the device."""
+"""Device certificate prompts, storage and commissioning choices."""
 
 from __future__ import annotations
 
@@ -14,6 +14,7 @@ from imgui_bundle import imgui
 from editor_gui.plugins.base import Logger
 from editor_gui.plugins.catalog.service import CatalogService
 from editor_gui.plugins.logger.service import LogService
+from editor_gui.plugins.project.plugin import ProjectPlugin
 from editor_gui.plugins.project.service import ProjectService
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui import device_certificate as ui
@@ -103,12 +104,14 @@ def test_certificate_state_is_read_once_per_revision() -> None:
 
 @pytest.fixture
 def project(tmp_path: Path) -> Iterator[ProjectService]:
-    service = ProjectService(CatalogService(tmp_path / "catalog.xknxcatalog"))
+    catalog = CatalogService(tmp_path / "catalog.xknxcatalog")
+    service = ProjectService(catalog)
     service.set_logger(Logger(LogService(), "project"))
     service.new(tmp_path / "test.xknx")
     service.set_project_password("test")
     yield service
     service.close()
+    catalog.close_snapshot_catalog()
 
 
 @pytest.fixture
@@ -152,3 +155,108 @@ def test_refused_removal_keeps_the_certificate_visible(
     monkeypatch.setattr(imgui, "button", lambda label: False)
     _frame(dialog)
     assert S.DEVICE_CERTIFICATE_REPLACE in prompts
+
+
+@pytest.mark.usefixtures("context")
+def test_retry_invalid_code_and_undo_addition(
+    project: ProjectService, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    plugin = cast(
+        Any,
+        SimpleNamespace(
+            _api=SimpleNamespace(project=project), _certificate_device=None
+        ),
+    )
+    dialog = ui.DeviceCertificateDialog(
+        lambda code: ProjectPlugin._add_certificate(plugin, code)
+    )
+    actions: list[str] = []
+    dialog.open("Switch", then=lambda: actions.append("resume"))
+    errors: list[str] = []
+    monkeypatch.setattr(imgui, "text_colored", lambda color, text: errors.append(text))
+    code = Fdsk(_SERIAL, _KEY).label
+    inputs = iter([(True, " "), (True, "invalid"), (False, "invalid"), (True, code)])
+    monkeypatch.setattr(imgui, "input_text", lambda *_: next(inputs))
+    _frame(dialog)
+    _frame(dialog)
+    assert not errors
+    _frame(dialog)
+    assert errors == [S.DEVICE_CERTIFICATE_INVALID]
+    assert not actions
+    assert project.device_certificate_list() == []
+    _frame(dialog)
+    _frame(dialog)
+    assert actions == ["resume"]
+    assert project.device_certificate_list() == [(_SERIAL, "")]
+    assert project.undo()
+    assert project.device_certificate_list() == []
+
+
+@pytest.mark.usefixtures("context")
+@pytest.mark.parametrize(("choice", "expected"), [(1, ["plain"]), (2, [])])
+def test_plain_and_cancel_do_not_submit_the_code(
+    monkeypatch: pytest.MonkeyPatch, choice: int, expected: list[str]
+) -> None:
+    actions: list[str] = []
+    dialog = ui.DeviceCertificateDialog(actions.append)
+    dialog.open(
+        "Switch",
+        then=lambda: actions.append("resume"),
+        plain=lambda: actions.append("plain"),
+    )
+    monkeypatch.setattr(imgui, "input_text", lambda *_: (False, "entered"))
+    monkeypatch.setattr(ui, "dialog_buttons", lambda *labels, **kwargs: choice)
+    _frame(dialog)
+    assert actions == expected
+
+
+@pytest.mark.usefixtures("context")
+def test_later_remembers_only_the_current_choice(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    choices: list[bool] = []
+    dialog = ui.DeviceCertificateDialog(lambda _: pytest.fail("unexpected save"))
+    monkeypatch.setattr(
+        ui,
+        "dialog_buttons",
+        lambda *labels, **kwargs: labels.index(S.DEVICE_CERTIFICATE_LATER),
+    )
+    dialog.open("Switch", on_dont_ask=choices.append)
+    with monkeypatch.context() as patch:
+        patch.setattr(ui, "checkbox", lambda *_: (True, True))
+        _frame(dialog)
+    dialog.open("Dimmer", on_dont_ask=choices.append)
+    _frame(dialog)
+    assert choices == [True, False]
+
+
+@pytest.mark.usefixtures("context")
+@pytest.mark.parametrize("confirm", [False, True], ids=["cancel", "remove"])
+def test_remove_requires_confirmation_and_can_be_undone(
+    project: ProjectService, monkeypatch: pytest.MonkeyPatch, confirm: bool
+) -> None:
+    project.add_device_certificate(Fdsk(_SERIAL, _KEY).label)
+    dialog = ui.DeviceCertificateDialog(
+        lambda _: None, project.remove_device_certificate
+    )
+    dialog.open("Switch", state=ui.CertificateState(_SERIAL, True))
+    monkeypatch.setattr(
+        imgui, "button", lambda label: label == S.PROJECT_CERTIFICATES_REMOVE
+    )
+    clicks = iter([None, 0 if confirm else 1, None])
+    monkeypatch.setattr(ui, "dialog_buttons", lambda *labels, **kwargs: next(clicks))
+    _frame(dialog)
+    assert project.device_certificate_list() == [(_SERIAL, "")]
+    monkeypatch.setattr(imgui, "button", lambda label: False)
+    _frame(dialog)
+
+    prompts: list[str] = []
+    monkeypatch.setattr(imgui, "text_wrapped", prompts.append)
+    _frame(dialog)
+    if confirm:
+        assert S.DEVICE_CERTIFICATE_ENTER in prompts
+        assert project.device_certificate_list() == []
+        assert project.undo()
+    else:
+        assert S.DEVICE_CERTIFICATE_REPLACE in prompts
+    assert project.device_certificate_list() == [(_SERIAL, "")]
