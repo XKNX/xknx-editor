@@ -108,16 +108,19 @@ def _online_hint(item: OnlineCatalogItem) -> str:
     return f"  {S.ONLINE_NOT_DOWNLOADABLE}"
 
 
+_LocalVersions = dict[tuple[str, str], set[int | None]]
+
+
 def _online_label(
     item: OnlineCatalogItem,
-    local: dict[str, set[int | None]],
+    local: _LocalVersions,
     *,
     with_manufacturer: bool = False,
     locale: str = "",
 ) -> str:
     """An online product as listed: its name (localized to ``locale`` when given), order number
     and application version, its manufacturer when asked for, and whether the local catalog has it
-    already (``local``: the versions there by lower-case order number)."""
+    already (``local``: the versions by manufacturer and order number)."""
     name = item.name_in(locale) if locale else item.name
     order = f"  ({item.order_number})" if item.order_number else ""
     ver = (
@@ -130,7 +133,12 @@ def _online_label(
         if with_manufacturer and item.manufacturer_name
         else ""
     )
-    have = local.get(item.order_number.lower())
+    manufacturer = (
+        f"M-{item.manufacturer_id:04X}"
+        if item.manufacturer_id
+        else item.id.partition("_")[0]
+    )
+    have = local.get((manufacturer, item.order_number.lower()))
     imported = have is not None and (
         item.application_version is None
         or None in have
@@ -372,11 +380,9 @@ class CatalogPanel:
         self._fetch_online_items = fetch_online_items
         self._download_online_item = download_online_item
         self._online_lock = threading.Lock()
-        self._online_items: dict[int, list[OnlineCatalogItem]] = {}
+        self._online_items: dict[int, list[OnlineCatalogItem] | None] = {}
         # The local products last read, and their versions by order number.
-        self._local_versions: tuple[
-            list[ProductSummary], dict[str, set[int | None]]
-        ] = ([], {})
+        self._local_versions: tuple[list[ProductSummary], _LocalVersions] = ([], {})
         # The local products last read by manufacturer, and what the search last found of them.
         self._local_groups: tuple[list[ProductSummary], list[_LocalManufacturer]] = (
             [],
@@ -1001,9 +1007,13 @@ class CatalogPanel:
         ``query`` (the online search text) filters the products by name / order number."""
         with self._online_lock:
             items = self._online_items.get(manufacturer_id)
+            failed = items is None and manufacturer_id in self._online_items
             fetching = manufacturer_id in self._online_items_loading
             downloading = set(self._online_downloading)
         if items is None:
+            if failed:
+                imgui.text_disabled(S.ONLINE_FAILED)
+                return
             if not fetching:
                 self._start_fetch_items(manufacturer_id)
             loading(f"##products-loading-{manufacturer_id}", S.ONLINE_LOADING_PRODUCTS)
@@ -1072,7 +1082,7 @@ class CatalogPanel:
         item: OnlineCatalogItem,
         leaf_flags: int,
         downloading: set[str],
-        local: dict[str, set[int | None]],
+        local: _LocalVersions,
     ) -> None:
         label = _online_label(item, local, locale=product_text_languages())
         with leaf_rows(nodes=True):
@@ -1159,7 +1169,7 @@ class CatalogPanel:
         try:
             items = self._fetch_online_items(manufacturer_id)
         except Exception:
-            items = []  # error already logged by the plugin; show "no products"
+            items = None  # Retry on the next explicit refresh, not on every frame.
         with self._online_lock:
             self._online_items[manufacturer_id] = items
             self._online_items_loading.discard(manufacturer_id)
@@ -1355,19 +1365,18 @@ class CatalogPanel:
             hint = _online_hint(item)
             self._render_online_row(f"{label}{hint}##flat_{item.id}", item, leaf_flags)
 
-    def _local_versions_by_order(self) -> dict[str, set[int | None]]:
-        """Map order number (lower-case) -> set of application versions already in the local
+    def _local_versions_by_order(self) -> _LocalVersions:
+        """Map manufacturer and lower-case order number to application versions in the local
         catalog, so online search hits can be marked as already imported. Built once per product
         list: the catalog returns the same one until it changes."""
         products = self._get_products()
         if self._local_versions[0] is products:
             return self._local_versions[1]
-        out: dict[str, set[int | None]] = {}
+        out: _LocalVersions = {}
         for product in products:
             if product.order_number:
-                out.setdefault(product.order_number.lower(), set()).add(
-                    product.application_version
-                )
+                key = (product.manufacturer_id, product.order_number.lower())
+                out.setdefault(key, set()).add(product.application_version)
         self._local_versions = (products, out)
         return out
 
@@ -1407,6 +1416,12 @@ class CatalogPanel:
             return
         try:
             self._on_online_refresh()
+            with self._online_lock:
+                self._online_items = {
+                    mid: items
+                    for mid, items in self._online_items.items()
+                    if items is not None
+                }
             self._online_shown = True
         except Exception:
             self._online_error = True

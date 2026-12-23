@@ -5765,6 +5765,9 @@ msgstr "A készülék elutasította az alaphelyzetbe állítást: nem támogatja
 msgid "Not confirmed"
 msgstr "Nincs megerősítve"
 
+msgid "{path} (the editor's local copy of it)"
+msgstr "{path} (a szerkesztő helyi másolata)"
+
 msgid "The other version of the project is kept as {path}."
 msgstr "A projekt másik változata itt található: {path}"
 

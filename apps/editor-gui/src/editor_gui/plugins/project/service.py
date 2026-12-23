@@ -598,13 +598,13 @@ def _rejection_text(exc: ValueError) -> str:
     return S.VALIDATION_FAILED if message == VALIDATION_FAILED else message
 
 
-def _with_save_as(text: str, path: Path) -> str:
+def _with_save_as(text: str, path: Path | str) -> str:
     """``text`` with the project file ``path`` and the menu command that saves the project
     somewhere else."""
     return text.format(path=path, save_as=f'"{APP_S.MENU_FILE} > {APP_S.MENU_SAVE_AS}"')
 
 
-def _write_error_text(problem: WriteProblem, path: Path) -> str:
+def _write_error_text(problem: WriteProblem, path: Path | str) -> str:
     """Why a change was not written to the project file ``path``, and what helps."""
     text = {
         WriteProblem.MOVED: S.WRITE_ERROR_MOVED,
@@ -1241,7 +1241,9 @@ class ProjectService(
         self._svc.range_names = lambda: RangeNames(
             S.GA_AUTO_MAIN_GROUP, S.GA_AUTO_MIDDLE_GROUP, S.GA_AUTO_GROUP_RANGE
         )
-        self._svc.write_error_text = _write_error_text
+        self._svc.write_error_text = lambda problem, path: _write_error_text(
+            problem, self._named_file(path)
+        )
         self._pid: str | None = None
         self._model_snapshot = False
         # The open project's CodePage, read on the UI thread whenever it can change (open, edit,
@@ -1877,7 +1879,13 @@ class ProjectService(
         would fail), else ``None``. Checked when the project is opened."""
         if not self._read_only or self._working_path is None:
             return None
-        return _with_save_as(S.PROJECT_READ_ONLY, self._working_path)
+        return _with_save_as(S.PROJECT_READ_ONLY, self._named_file(self._working_path))
+
+    def _named_file(self, working: Path) -> Path | str:
+        """The open project's file ``working`` as a message names it: a local copy by the project
+        file it belongs to, as the user does not know its own name."""
+        home = self.mirror_home
+        return working if home is None else S.LOCAL_COPY_OF.format(path=home)
 
     @property
     def working_path(self) -> Path | None:
@@ -2357,7 +2365,8 @@ class ProjectService(
         placed: bool = False,
     ) -> None:
         """Open the project at ``path``; a password-protected one needs its ``password`` (raises
-        ``ProjectPasswordRequired``/``InvalidProjectPassword``, with the open project kept).
+        ``ProjectPasswordRequired``/``InvalidProjectPassword``, with the open project kept). It is
+        kept too when the file is missing (``FileNotFoundError``).
 
         For a project on a network drive, the newer one of the file there and its local copy is
         opened. When both changed, ``on_conflict`` names the one to open, and the other is kept as
@@ -2381,6 +2390,7 @@ class ProjectService(
             # different files can carry the same project-id (P-XXXX); the core keys engines by id,
             # so opening-before-closing could collide and then close the just-opened project. The
             # trade-off — a corrupt target leaves nothing open — is acceptable for this fallback.
+            # A missing one is found before that.
             path = self._as_opened(path)
             working = self._working_for(path)
             copy = self._local_copy(path, working) if working != path else None
@@ -2388,10 +2398,11 @@ class ProjectService(
             try:
                 replaces = incoming is not None and incoming.replaces
                 opened = incoming.file if incoming is not None and replaces else working
-                if opened.is_file():
-                    # Check the password before closing the current project, so a wrong one keeps
-                    # it.
-                    check_project_password(opened, password)
+                # Check the file and the password before closing the current project, so a mistyped
+                # path or a wrong password keeps it.
+                if not opened.is_file():
+                    raise FileNotFoundError(f"{path} is missing")
+                check_project_password(opened, password)
                 if copy is not None and incoming is not None and not replaces:
                     self._notice_kept(copy.settle(incoming))
                 self._teardown_current(
@@ -2409,8 +2420,12 @@ class ProjectService(
             finally:
                 if incoming is not None:
                     incoming.file.unlink(missing_ok=True)
+            named = str(path)
+            if incoming is not None and not replaces:
+                # The file on the drive may be intact.
+                named += " (the editor's local copy of it)"
             with gc_paused():
-                new_pid = self._svc.open(working, password)
+                new_pid = self._svc.open(working, password, copy_of=named)
                 self._pid = new_pid
                 self._generation += 1
                 self._download_generation = self._generation
@@ -4055,7 +4070,9 @@ class ProjectService(
         :meth:`_starts_at_zero`), none with ``no_address``;
         ``unassigned`` adds it on no line. Raises ``MediumError`` when the device's hardware
         does not support the medium of the segment (not with ``check_medium`` off). ``app`` is ``None`` for a product without an
-        application program (e.g. a power supply): the device has its name and address only."""
+        application program (e.g. a power supply): the device has its name and address only.
+        Refused (``None``) when the device is a coupler that would make the security tables of
+        another one larger than its application allows."""
         if self._pid is None:
             return None
         if app is None or not app.facts.is_secure_enabled:
@@ -4139,8 +4156,16 @@ class ProjectService(
                 )
                 return add(0)
 
+        def add_with_room() -> int | None:
+            # Its additional addresses are in no table: they have no group address yet.
+            if self._can_feed_segment(
+                hardware2program_ref_id, address
+            ) and self._place_full(functools.partial(add, 0)):
+                return None
+            return add_with_addresses()
+
         # A new coupler can be the Security Proxy of the devices already on its line.
-        device_id = self._checked_steps(add_with_addresses, None)
+        device_id = self._checked_steps(add_with_room, None)
         if device_id is None:
             return None
         if secure_commissioning and app is not None:
@@ -4813,7 +4838,7 @@ class ProjectService(
         one; with ``unassigned`` on no line. ``require_additional_addresses``: see :meth:`add_device`. Raises ``MediumError``
         when the device may not go there, ``IndividualAddressInUseError`` for a taken
         ``address``. Refused, with nothing changed, when the security tables of a device have
-        no room for the links. Returns the new device node ids."""
+        no room for the copies. Returns the new device node ids."""
         if self._pid is None:
             return []
         row = next((r for r in self._svc.devices(self._pid) if r.id == node_id), None)
@@ -4906,9 +4931,8 @@ class ProjectService(
         def copies() -> list[int]:
             # All or nothing when a device being programmed can end it in the middle.
             atomic = self.programming_conflict(None) is not None
-            # Without links it takes no place in a security table.
-            checked = self.whole_copy() if source_links else contextlib.nullcontext()
-            with checked, self.one_undo_step(atomic=atomic):
+            # Without links too: a coupler can send as Security Proxy.
+            with self.whole_copy(), self.one_undo_step(atomic=atomic):
                 made = [
                     copy(" (copy)" if count <= 1 else f" (copy {i + 1})")
                     for i in range(max(1, count))
@@ -7221,11 +7245,13 @@ class ProjectService(
             raise
 
     @contextlib.contextmanager
-    def whole_copy(self) -> Generator[None]:
+    def whole_copy(self, replaced: Device | None = None) -> Generator[None]:
         """For copies made in many edits: either all of them or none. The security tables are
         not checked for each edit inside but once all are made, when it is clear which group
         addresses are secured. When a device has no room there, ``SecurityTablesFull`` names it.
-        On an exception the edits made inside are undone and the history is left as it was."""
+        ``replaced``: the copy takes the place of this device, whose tables may have been too
+        large already. On an exception the edits made inside are undone and the history is left
+        as it was."""
         if self._pid is None or self._tables_checked_later:
             yield
             return
@@ -7242,7 +7268,9 @@ class ProjectService(
             finally:
                 self._tables_checked_later = False
             # A device that is not commissioned securely has no copies that are.
-            if before and (reason := self._copies_full_reason(before, existing)):
+            if before and (
+                reason := self._copies_full_reason(before, existing, replaced)
+            ):
                 raise SecurityTablesFull(reason)
 
     @contextlib.contextmanager

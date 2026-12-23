@@ -5673,6 +5673,9 @@ msgstr "设备拒绝了复位：不支持此复位类型。"
 msgid "Not confirmed"
 msgstr "未确认"
 
+msgid "{path} (the editor's local copy of it)"
+msgstr "{path}（编辑器的本地副本）"
+
 msgid "The other version of the project is kept as {path}."
 msgstr "项目的另一个版本已保留为 {path}。"
 

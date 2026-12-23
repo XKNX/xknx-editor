@@ -22,7 +22,7 @@ msgstr "Scannaa"
 msgid "Stop"
 msgstr "Pysäytä"
 
-msgid "Add to Open Project When Read"
+msgid "Add to open project when read"
 msgstr "Lisää avoimeen projektiin luettaessa"
 
 msgid "Recover Selected"

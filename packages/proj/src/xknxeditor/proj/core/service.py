@@ -1367,20 +1367,29 @@ class ProjectService:
         self._register(pid, engine, session)
         return pid
 
-    def open(self, path: Path | str, password: str | None = None) -> str:
+    def open(
+        self,
+        path: Path | str,
+        password: str | None = None,
+        *,
+        copy_of: Path | str | None = None,
+    ) -> str:
         """Open the project at ``path``. A password-protected project needs its ``password``:
         :class:`ProjectPasswordRequired` without one, :class:`InvalidProjectPassword` for a wrong
         one. The password is ignored for an unprotected project. A missing or empty file raises
-        :class:`FileNotFoundError` and is left as it is, never made into an empty project."""
+        :class:`FileNotFoundError` and is left as it is, never made into an empty project.
+        ``copy_of``: the file the user knows, named in these errors when ``path`` is a copy of
+        it."""
+        named = copy_of or path
         if not Path(path).is_file() or Path(path).stat().st_size == 0:
-            raise FileNotFoundError(f"{path} is missing or empty, not a project")
+            raise FileNotFoundError(f"{named} is missing or empty, not a project")
         engine = make_engine(url_for(Path(path)))
         session = Session(engine)
         try:
             legacy = _take_legacy_password(session)
             project = session.query(Project).first()
             if project is None:
-                raise ValueError(f"{path} is not a project (no project row)")
+                raise ValueError(f"{named} is not a project (no project row)")
             cipher: ProjectCipher | None = None
             if project.password_salt:
                 if not password:

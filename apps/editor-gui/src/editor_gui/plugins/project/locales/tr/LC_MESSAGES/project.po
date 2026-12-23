@@ -5737,6 +5737,9 @@ msgstr "Cihaz sıfırlamayı reddetti: bu sıfırlama tipini desteklemiyor."
 msgid "Not confirmed"
 msgstr "Onaylanmadı"
 
+msgid "{path} (the editor's local copy of it)"
+msgstr "{path} (düzenleyicinin yerel kopyası)"
+
 msgid "The other version of the project is kept as {path}."
 msgstr "Projenin diğer sürümü şu adla saklandı: {path}"
 

@@ -5740,6 +5740,9 @@ msgstr "Η συσκευή απέρριψε την επαναφορά: δεν υ�
 msgid "Not confirmed"
 msgstr "Δεν επιβεβαιώθηκε"
 
+msgid "{path} (the editor's local copy of it)"
+msgstr "{path} (τοπικό αντίγραφο του επεξεργαστή)"
+
 msgid "The other version of the project is kept as {path}."
 msgstr "Η άλλη έκδοση του έργου διατηρείται ως {path}."
 

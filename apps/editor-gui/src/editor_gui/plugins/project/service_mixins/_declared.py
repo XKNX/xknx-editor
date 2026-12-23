@@ -357,6 +357,9 @@ class Declared:
         def _coupler_device(
             self, hardware2program_ref_id: str | None
         ) -> CouplerDevice | None: ...
+        def _can_feed_segment(
+            self, hardware2program_ref_id: str | None, number: int | None
+        ) -> bool: ...
         def _placed_as_coupler(
             self, hardware2program_ref_id: str | None, segment_id: int
         ) -> bool: ...

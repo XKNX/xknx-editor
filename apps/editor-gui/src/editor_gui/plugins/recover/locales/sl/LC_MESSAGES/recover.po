@@ -28,7 +28,7 @@ msgstr "Išči"
 msgid "Stop"
 msgstr "Ustavi"
 
-msgid "Add to Open Project When Read"
+msgid "Add to open project when read"
 msgstr "Dodaj v odprti projekt ob branju"
 
 msgid "Recover Selected"

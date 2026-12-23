@@ -28,7 +28,7 @@ msgstr "Hľadať"
 msgid "Stop"
 msgstr "Zastaviť"
 
-msgid "Add to Open Project When Read"
+msgid "Add to open project when read"
 msgstr "Pridať do otvoreného projektu po načítaní"
 
 msgid "Recover Selected"

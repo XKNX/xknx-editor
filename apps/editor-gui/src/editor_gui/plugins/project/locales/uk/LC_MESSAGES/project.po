@@ -5797,6 +5797,9 @@ msgstr "Пристрій відхилив скидання: цей тип ски
 msgid "Not confirmed"
 msgstr "Не підтверджено"
 
+msgid "{path} (the editor's local copy of it)"
+msgstr "{path} (локальна копія редактора)"
+
 msgid "The other version of the project is kept as {path}."
 msgstr "Іншу версію проєкту збережено як {path}."
 

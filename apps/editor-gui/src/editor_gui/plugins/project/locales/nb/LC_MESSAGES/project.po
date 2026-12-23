@@ -5737,6 +5737,9 @@ msgstr "Enheten avviste tilbakestillingen: den støtter ikke denne tilbakestilli
 msgid "Not confirmed"
 msgstr "Ikke bekreftet"
 
+msgid "{path} (the editor's local copy of it)"
+msgstr "{path} (editorens lokale kopi)"
+
 msgid "The other version of the project is kept as {path}."
 msgstr "Den andre versjonen av prosjektet er lagret som {path}."
 

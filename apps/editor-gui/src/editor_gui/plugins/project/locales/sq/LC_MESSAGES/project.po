@@ -5740,6 +5740,9 @@ msgstr "Pajisja e refuzoi rivendosjen: nuk e mbështet këtë lloj rivendosjeje.
 msgid "Not confirmed"
 msgstr "E pakonfirmuar"
 
+msgid "{path} (the editor's local copy of it)"
+msgstr "{path} (kopja lokale e redaktuesit)"
+
 msgid "The other version of the project is kept as {path}."
 msgstr "Versioni tjetër i projektit është ruajtur si {path}."
 
