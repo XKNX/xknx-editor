@@ -104,6 +104,7 @@ def _plugin(
         main_thread=None,
         project=SimpleNamespace(
             generation=0,
+            require_unchanged=lambda: None,
             find_device_by_node_id=lambda node_id: device if node_id == 1 else None,
             get_device_info=lambda node_id: SimpleNamespace(order_number=order_number),
             record_master_reset=lambda d, code, *, confirmed: recorded.append(

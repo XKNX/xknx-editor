@@ -184,14 +184,29 @@ msgstr "Kopia zapasowa jest uszkodzona: {error}"
 msgid "Backup of {created}"
 msgstr "Kopia zapasowa z {created}"
 
-msgid "Restore from Backup"
-msgstr "Przywróć z kopii zapasowej"
+msgid "Project Not Opened"
+msgstr "Nie otwarto projektu"
 
-msgid "The project {name} could not be opened: {error}"
-msgstr "Nie można otworzyć projektu {name}: {error}"
+msgid "The project {name} could not be opened. The file is damaged or is not a project file."
+msgstr "Nie można otworzyć projektu {name}. Plik jest uszkodzony lub nie jest plikiem projektu."
+
+msgid "The project {name} could not be opened. Its local copy is damaged."
+msgstr "Nie można otworzyć projektu {name}. Jego kopia lokalna jest uszkodzona."
 
 msgid "The project file {name} no longer exists."
 msgstr "Plik projektu {name} już nie istnieje."
+
+msgid "The project {name} could not be opened. The reason is in the log."
+msgstr "Nie można otworzyć projektu {name}. Przyczyna jest podana w dzienniku."
+
+msgid "No backup of this file was found in the backup folder."
+msgstr "W folderze kopii zapasowych nie znaleziono kopii zapasowej tego pliku."
+
+msgid "The project {name} that was open before is now closed."
+msgstr "Otwarty wcześniej projekt {name} jest teraz zamknięty."
+
+msgid "The project file {name} was replaced while it was copied. Try again."
+msgstr "Plik projektu {name} został zastąpiony podczas kopiowania. Spróbuj ponownie."
 
 msgid "Its newest backup is from {created}. Restore the project from it? A file that is there now is kept under another name."
 msgstr "Jego najnowsza kopia zapasowa pochodzi z {created}. Przywrócić z niej projekt? Plik, który tam teraz jest, zostanie zachowany pod inną nazwą."

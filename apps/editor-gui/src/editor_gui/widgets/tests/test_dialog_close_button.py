@@ -26,14 +26,21 @@ def context() -> Iterator[None]:
     dialog._closed.clear()  # pyright: ignore[reportPrivateUsage]
 
 
-def _frame(enabled: list[bool] | None = None, *, open_it: bool = False) -> int | None:
+def _frame(
+    enabled: list[bool] | None = None,
+    *,
+    open_it: bool = False,
+    close_result: int | None = None,
+) -> int | None:
     imgui.new_frame()
     if open_it:
         imgui.open_popup(_TITLE)
     clicked = None
     if begin_dialog(_TITLE, width=300.0):
         imgui.text("Delete it?")
-        clicked = dialog_buttons("Delete", "Cancel", enabled=enabled)
+        clicked = dialog_buttons(
+            "Delete", "Cancel", enabled=enabled, close_result=close_result
+        )
         end_dialog()
     imgui.end_frame()
     return clicked
@@ -47,6 +54,17 @@ def test_the_close_button_dismisses_like_escape() -> None:
     dialog._closed.add(_TITLE)  # pyright: ignore[reportPrivateUsage]
     assert _frame() == 1
     assert _TITLE not in dialog._closed  # pyright: ignore[reportPrivateUsage]
+
+
+@pytest.mark.parametrize("with_escape", [False, True])
+def test_closing_can_differ_from_the_last_button(with_escape: bool) -> None:
+    _frame(open_it=True, close_result=2)
+    assert _frame(close_result=2) is None
+    if with_escape:
+        imgui.get_io().add_key_event(imgui.Key.escape, True)
+    else:
+        dialog._closed.add(_TITLE)  # pyright: ignore[reportPrivateUsage]
+    assert _frame(close_result=2) == 2
 
 
 def test_no_close_button_while_the_dialog_cannot_be_dismissed() -> None:

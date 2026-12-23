@@ -18,9 +18,14 @@ from editor_gui.main import KnxGuiApp
 from editor_gui.plugins.base import Logger
 from editor_gui.plugins.catalog.service import CatalogService
 from editor_gui.plugins.logger.service import LogService
+from editor_gui.plugins.project.local_copy import LocalCopy
 from editor_gui.plugins.project.service import ProjectService
 from editor_gui.plugins.project.tests._clicks import Clicks
-from editor_gui.plugins.project.tests._damage import damaged_page
+from editor_gui.plugins.project.tests._damage import (
+    damaged_page,
+    damaged_text,
+    garbage,
+)
 from editor_gui.strings import S
 from editor_gui.tests.app_patch import patch_app_global
 from editor_gui.widgets.password_form import NewPasswordForm
@@ -92,7 +97,9 @@ class _App(KnxGuiApp):
         self._export_remove_unused = False
         self._export_schema = "20"
         self._ui_executor = MagicMock(submit=lambda work: work())
+        # These write the settings of the user.
         self._add_recent = MagicMock()
+        self._remove_recent = MagicMock()
         # What the dialogs of a plugin called.
         self.ran: list[str] = []
         self.later = False
@@ -190,7 +197,21 @@ def _name_in(file: Path, folder: Path) -> str | None:
     return info.name if info is not None else None
 
 
-# --- a damaged local copy ----------------------------------------------------------------------
+# --- a project that cannot be opened -----------------------------------------------------------
+
+
+@pytest.mark.parametrize("damage", [garbage, damaged_page])
+def test_a_damaged_project_is_told_in_a_dialog_and_does_not_stay_open(
+    app: _App, damage: Callable[[Path], None]
+) -> None:
+    damage(app.file("B"))
+    app._open_xknx(str(app.file("B")), lambda *_: None, consented=True)
+    app._backups_plugin.offer_restore.assert_called_once_with(
+        str(app.file("B")), app.file("A")
+    )
+    assert not app._project_service.is_open
+    assert app.told == []
+    app._add_recent.assert_not_called()
 
 
 def _on_a_drive(
@@ -223,6 +244,66 @@ def test_the_file_on_the_drive_is_opened_when_the_local_copy_is_damaged(
     ((level, text),) = project.take_notices()
     assert level == "warning"
     assert str(kept) in text
+
+
+@pytest.mark.parametrize("on_drive", [True, False])
+def test_a_damaged_local_copy_is_not_written_to_the_drive(
+    app: _App, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, on_drive: bool
+) -> None:
+    project = app._project_service
+    home, copy = _on_a_drive(app, tmp_path, monkeypatch)
+    intact = home.read_bytes()
+    damaged_text(copy)
+    damaged = copy.read_bytes()
+    if not on_drive:
+        home.unlink()
+    app._open_xknx(str(home), lambda *_: None, consented=True)
+    app._backups_plugin.offer_restore.assert_called_once()
+    assert not project.is_open
+    assert (home.read_bytes() if home.exists() else None) == (
+        intact if on_drive else None
+    )
+    assert copy.read_bytes() == damaged
+    # Nor is it said that the copy was opened.
+    assert project.take_notices() == []
+
+
+def test_a_project_the_disk_has_no_room_for_is_told_in_a_dialog(
+    app: _App, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    home, copy = _on_a_drive(app, tmp_path, monkeypatch)
+    app._project_service.open(app.file("A"))
+    damaged_page(copy)
+    monkeypatch.setattr(
+        LocalCopy, "_keep", MagicMock(side_effect=OSError(28, "No space left"))
+    )
+    app._open_xknx(str(home), lambda *_: None, consented=True)
+    app._backups_plugin.offer_restore.assert_called_once_with(str(home), app.file("A"))
+    assert not app._project_service.is_open
+    assert app.told == []
+
+
+def test_a_project_stays_open_when_the_next_one_fails_before_it_is_closed(
+    app: _App, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(
+        app._project_service, "_working_for", MagicMock(side_effect=ValueError("no"))
+    )
+    app._open_xknx(str(app.file("B")), lambda *_: None, consented=True)
+    app._backups_plugin.offer_restore.assert_called_once_with(str(app.file("B")), None)
+    assert app.open_project == "A"
+    assert app.told == []
+
+
+def test_a_missing_project_is_told_in_a_dialog_and_the_open_one_stays(
+    app: _App,
+) -> None:
+    missing = str(app.file("C"))
+    app._do_open_project(missing)
+    app._backups_plugin.offer_restore.assert_called_once_with(missing)
+    app._remove_recent.assert_called_once_with(missing)
+    assert app.open_project == "A"
+    assert app.told == []
 
 
 # --- Save As -----------------------------------------------------------------------------------

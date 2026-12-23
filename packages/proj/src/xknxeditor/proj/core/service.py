@@ -264,6 +264,7 @@ from xknxeditor.proj.core.project_secrets import (
 from xknxeditor.proj.core.skeleton import seed_new_project
 from xknxeditor.proj.core.space_rules import SpaceRuleError, check_child, holds_devices
 from xknxeditor.proj.db import (
+    ProjectWriteError,
     WriteProblem,
     explain_write_errors,
     make_engine,
@@ -1366,20 +1367,29 @@ class ProjectService:
         self._register(pid, engine, session)
         return pid
 
-    def open(self, path: Path | str, password: str | None = None) -> str:
+    def open(
+        self,
+        path: Path | str,
+        password: str | None = None,
+        *,
+        copy_of: Path | str | None = None,
+    ) -> str:
         """Open the project at ``path``. A password-protected project needs its ``password``:
         :class:`ProjectPasswordRequired` without one, :class:`InvalidProjectPassword` for a wrong
         one. The password is ignored for an unprotected project. A missing or empty file raises
-        :class:`FileNotFoundError` and is left as it is, never made into an empty project."""
+        :class:`FileNotFoundError` and is left as it is, never made into an empty project.
+        ``copy_of``: the file the user knows, named in these errors when ``path`` is a copy of
+        it."""
+        named = copy_of or path
         if not Path(path).is_file() or Path(path).stat().st_size == 0:
-            raise FileNotFoundError(f"{path} is missing or empty, not a project")
+            raise FileNotFoundError(f"{named} is missing or empty, not a project")
         engine = make_engine(url_for(Path(path)))
         session = Session(engine)
         try:
             legacy = _take_legacy_password(session)
             project = session.query(Project).first()
             if project is None:
-                raise ValueError(f"{path} is not a project (no project row)")
+                raise ValueError(f"{named} is not a project (no project row)")
             cipher: ProjectCipher | None = None
             if project.password_salt:
                 if not password:
@@ -1959,6 +1969,7 @@ class ProjectService:
         group objects and the ``binary_data`` entries are made what the calculation left, as
         with :meth:`set_parameters`. Returns the refs stored."""
         state = self._state(project_id)
+        state.store.require_unchanged()
         session = state.session
         stored: list[str] = []
         try:
@@ -2932,6 +2943,7 @@ class ProjectService:
             raise ProjectPasswordRequired(
                 "a group address key is stored with the project password"
             )
+        state.store.require_same_password()
         return state.cipher.seal(base64.b64encode(secrets.token_bytes(16)).decode())
 
     # --- building functions -----------------------------------------------
@@ -3763,6 +3775,8 @@ class ProjectService:
         """:meth:`set_project_password`; with ``stamp`` False the project's "Last Modified" stays
         (a password kept in the clear by an earlier build, protected on open)."""
         state = self._state(project_id)
+        # Encrypting again with the key another editor has replaced would destroy the secrets.
+        state.store.require_unchanged()
         if not password and has_secure_data(state.session):
             raise ValueError("a project with KNX Secure data needs a password")
         salt = new_salt() if password else None
@@ -3774,7 +3788,7 @@ class ProjectService:
             project.password_check = cipher.check_value() if cipher else None
             if stamp:
                 stamp_project(state.session)
-            state.session.commit()
+            state.store.commit_history()
         except Exception:
             state.session.rollback()
             raise
@@ -3954,6 +3968,7 @@ class ProjectService:
         if mode not in (None, "Auto", "On", "Off"):
             raise ValueError(f"Unknown backbone security {mode!r}")
         state = self._state(project_id)
+        state.store.require_unchanged()
         installation = state.session.query(Installation).first()
         if installation is None:
             raise KeyError("The project has no installation")
@@ -3989,6 +4004,7 @@ class ProjectService:
             return False
         if state.cipher is None:
             raise ProjectPasswordRequired(_BACKBONE_KEY_NEEDS_PASSWORD)
+        state.store.require_same_password()
         attributes["IPRoutingBackboneKey"] = state.cipher.seal(
             base64.b64encode(secrets.token_bytes(16)).decode("ascii")
         )
@@ -4666,6 +4682,7 @@ class ProjectService:
             raise ProjectPasswordRequired(
                 "KNX IP Secure passwords are stored with the project password"
             )
+        state.store.require_same_password()
         cipher = state.cipher
         device = state.session.get(Device, device_id)
         if device is None:
@@ -4737,6 +4754,7 @@ class ProjectService:
             raise ProjectPasswordRequired(
                 "KNX IP Secure passwords are stored with the project password"
             )
+        state.store.require_unchanged()
         cipher = state.cipher
         device = state.session.get(Device, device_id)
         if device is None:
@@ -4884,6 +4902,7 @@ class ProjectService:
             raise ProjectPasswordRequired(
                 "KNX IP Secure keys are stored with the project password"
             )
+        state.store.require_same_password()
         security = self._security_element(state, device_id)
         for name, value in (
             ("LoadedIPRoutingBackboneKey", backbone_key),
@@ -5046,6 +5065,7 @@ class ProjectService:
         if mode not in (None, "Auto", "On", "Off"):
             raise ValueError(f"Unknown blocking {mode!r}")
         state = self._state(project_id)
+        state.store.require_unchanged()
         security = self._security_element(state, device_id)
         if mode in (None, "Auto"):
             security.attrib.pop("UnicastBroadcastBlocking", None)
@@ -6767,6 +6787,11 @@ class ProjectService:
     def redo(self, project_id: str) -> bool:
         return self._state(project_id).store.redo()
 
+    def require_unchanged(self, project_id: str) -> None:
+        """Raise a :class:`ProjectWriteError` when another editor has changed the project since
+        it was opened here: no edit can be made then until it is opened again."""
+        self._state(project_id).store.require_unchanged()
+
     @contextlib.contextmanager
     def trial(self, project_id: str) -> Generator[set[int]]:
         """Try edits, undo or redo out: nothing done inside is kept. Yields the set of the
@@ -7857,7 +7882,13 @@ class ProjectService:
         state = _Open(
             engine,
             session,
-            EventStore(session),
+            EventStore(
+                session,
+                lambda: ProjectWriteError(
+                    WriteProblem.CHANGED,
+                    self.write_error_text(WriteProblem.CHANGED, self._path(state)),
+                ),
+            ),
             AddressWrites(engine),
             cipher,
             password,

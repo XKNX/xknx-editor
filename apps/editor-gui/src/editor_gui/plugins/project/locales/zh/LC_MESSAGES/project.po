@@ -1990,6 +1990,30 @@ msgstr "分配附加地址"
 msgid "Change additional addresses"
 msgstr "更改附加地址"
 
+msgid "Assigned Group Addresses"
+msgstr "已分配的组地址"
+
+msgid "The group addresses used by programs connected through this device, such as Home Assistant. The couplers let them through."
+msgstr "通过此设备连接的程序（例如 Home Assistant）使用的组地址。耦合器会让它们通过。"
+
+msgid "Without an individual address the tunnel is not in use, and its group addresses do not count for the filter tables."
+msgstr "没有物理地址的隧道不会被使用，其组地址不计入过滤表。"
+
+msgid "No group addresses assigned"
+msgstr "未分配组地址"
+
+msgid "Assign Group Addresses…"
+msgstr "分配组地址…"
+
+msgid "Assign Group Addresses"
+msgstr "分配组地址"
+
+msgid "A main or middle group assigns the group addresses it has now, not the ones created in it later."
+msgstr "主组或中间组会分配其当前包含的组地址，不包括之后在其中创建的组地址。"
+
+msgid "Internal"
+msgstr "内部"
+
 msgid "Add device {name}"
 msgstr "添加设备 {name}"
 
@@ -3374,6 +3398,10 @@ msgstr "设置Plugin"
 
 msgid "The change removed these group address links:"
 msgstr "此更改移除了以下组地址链接："
+
+msgid "The change removed {count} group address link. Undo brings it back."
+msgid_plural "The change removed {count} group address links. Undo brings them back."
+msgstr[0] "此更改移除了 {count} 个组地址链接。“撤消”可将其恢复。"
 
 msgid "Import Plugin Configuration…"
 msgstr "导入Plugin配置…"
@@ -5621,6 +5649,9 @@ msgstr "更改未保存：另一个程序正在使用项目文件 {path}。请�
 msgid "The change was not saved: the project file {path} could not be written. Check the disk and try again, or save the project somewhere else with {save_as}."
 msgstr "更改未保存：无法写入项目文件 {path}。请检查磁盘后重试，或使用 {save_as} 将项目保存到其他位置。"
 
+msgid "The change was not saved: another editor has changed the project {path} since it was opened here. Open the project again to go on with its current state."
+msgstr "更改未保存：项目 {path} 在此处打开后已被另一个编辑器更改。请重新打开项目，以便从其当前状态继续。"
+
 msgid "The project file {path} is write-protected, so changes cannot be saved. To edit the project, save it somewhere else with {save_as}."
 msgstr "项目文件 {path} 受写保护，因此无法保存更改。要编辑项目，请使用 {save_as} 将其保存到其他位置。"
 
@@ -5641,6 +5672,9 @@ msgstr "设备拒绝了复位：不支持此复位类型。"
 
 msgid "Not confirmed"
 msgstr "未确认"
+
+msgid "{path} (the editor's local copy of it)"
+msgstr "{path}（编辑器的本地副本）"
 
 msgid "The other version of the project is kept as {path}."
 msgstr "项目的另一个版本已保留为 {path}。"

@@ -22,6 +22,15 @@ msgstr "Forbind ved opstart"
 msgid "At start, the editor looks for KNX interfaces and connects to the one used last. Turned off, it connects only when you choose."
 msgstr "Ved start søger editoren efter KNX-interfaces og forbinder til det senest brugte. Slået fra forbinder den kun, når du vælger det."
 
+msgid "Connect to the KNX Bus at Startup?"
+msgstr "Forbind til KNX-bussen ved opstart?"
+
+msgid "The editor can look for KNX interfaces and connect to one, now and at every start. Otherwise it connects only when you choose. You can change both answers later in the settings."
+msgstr "Editoren kan søge efter KNX-interfaces og forbinde til et af dem, nu og ved hver start. Ellers forbinder den kun, når du vælger det. Du kan ændre begge svar senere i indstillingerne."
+
+msgid "Don't Connect"
+msgstr "Forbind ikke"
+
 msgid "Block Bus Writes"
 msgstr "Bloker skrivning til bussen"
 

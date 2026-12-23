@@ -1,8 +1,8 @@
 """Colour and date parameter fields with a picker popup.
 
 A colour is stored as ``#RRGGBB``, a date as ``YYYY-MM-DD``. A date is shown in a date pattern
-(``yyyy``/``yy`` year, ``MMMM`` month name, ``MM``/``M`` month, ``dd``/``d`` day, quoted
-literals), without the year in a day-and-month pattern.
+(``yyyy``/``yy`` year, ``MMMM`` month name, ``MMM`` abbreviated month name,
+``MM``/``M`` month, ``dd``/``d`` day, quoted literals), without the year in a day-and-month pattern.
 """
 
 from __future__ import annotations
@@ -99,9 +99,16 @@ def parse_date(
             year = 2000 + int(match["yy"])
         else:
             year = _date_of(stored).year
-        if match["name"]:
-            names = [name.casefold() for name in regional.months]
-            month = names.index(match["name"].casefold()) + 1
+        if name := match["name"] or match["abbr"]:
+            names = regional.months
+            if match["abbr"] and len(name) <= 3:
+                names = tuple(m[:3] for m in names)
+            matches = [
+                i for i, m in enumerate(names, 1) if m.casefold() == name.casefold()
+            ]
+            if len(matches) != 1:
+                return None
+            month = matches[0]
         else:
             month = int(match["m"])
         try:
@@ -114,11 +121,12 @@ def parse_date(
 @cache
 def _date_regex(pattern: str, months: Sequence[str]) -> re.Pattern[str]:
     names = "|".join(re.escape(name) for name in months)
+    abbreviations = "|".join(re.escape(name[:3]) for name in months)
     groups = {
         "yyyy": r"(?P<y>\d{4})",
         "yy": r"(?P<yy>\d{2})",
         "MMMM": rf"(?P<name>{names})",
-        "MMM": rf"(?P<name>{names})",
+        "MMM": rf"(?P<abbr>{abbreviations}|{names})",
         "MM": r"(?P<m>\d{1,2})",
         "M": r"(?P<m>\d{1,2})",
         "dd": r"(?P<d>\d{1,2})",
@@ -135,7 +143,7 @@ def _date_regex(pattern: str, months: Sequence[str]) -> re.Pattern[str]:
         position = token.end()
     parts.append(re.escape(pattern[position:]))
     regex = "".join(parts).replace(r"\ ", r"\s*")
-    for name in ("y", "yy", "name", "m"):
+    for name in ("y", "yy", "name", "abbr", "m"):
         if f"(?P<{name}>" not in regex:
             regex += f"(?P<{name}>)"
     return re.compile(regex, re.IGNORECASE)
@@ -189,19 +197,23 @@ def _render_color_popup(current: int) -> int | None:
             for col, base in enumerate(_THEME_COLORS):
                 if col:
                     imgui.same_line()
-                picked = _swatch(base, current) or picked
+                if _swatch(base, current):
+                    picked = base
             shades = {0xFFFFFF: _WHITE_SHADES, 0x000000: _BLACK_SHADES}
             for row in range(len(_SHADES)):
                 for col, base in enumerate(_THEME_COLORS):
                     if col:
                         imgui.same_line()
                     amount = shades.get(base, _SHADES)[row]
-                    picked = _swatch(shade(base, amount), current) or picked
+                    rgb = shade(base, amount)
+                    if _swatch(rgb, current):
+                        picked = rgb
             imgui.text_disabled(S.COLOR_STANDARD_COLORS)
             for col, rgb in enumerate(_STANDARD_COLORS):
                 if col:
                     imgui.same_line()
-                picked = _swatch(rgb, current) or picked
+                if _swatch(rgb, current):
+                    picked = rgb
             imgui.end_tab_item()
         if imgui.begin_tab_item(S.COLOR_ADVANCED)[0]:
             color = [((current >> s) & 0xFF) / 255.0 for s in (16, 8, 0)]
@@ -223,7 +235,7 @@ def _render_color_popup(current: int) -> int | None:
     return picked
 
 
-def _swatch(rgb: int, current: int) -> int | None:
+def _swatch(rgb: int, current: int) -> bool:
     size = imgui.ImVec2(px(18.0), px(18.0))
     if rgb == current:
         imgui.push_style_var(imgui.StyleVar_.frame_border_size, px(2.0))
@@ -234,7 +246,7 @@ def _swatch(rgb: int, current: int) -> int | None:
         imgui.pop_style_var()
     if imgui.is_item_hovered():
         imgui.set_tooltip(f"#{rgb:06X}")
-    return rgb if clicked else None
+    return clicked
 
 
 def _vec4(rgb: int) -> imgui.ImVec4:
@@ -297,14 +309,19 @@ def _render_calendar(
     widget_id: str, selected: datetime.date, months: Sequence[str]
 ) -> datetime.date | None:
     year, month = _shown_month.get(widget_id, (selected.year, selected.month))
-    if imgui.arrow_button("##prev_month", imgui.Dir.left):
+    if imgui.arrow_button("##prev_month", imgui.Dir.left) and (year, month) > (
+        datetime.MINYEAR,
+        1,
+    ):
         year, month = (year, month - 1) if month > 1 else (year - 1, 12)
     imgui.same_line()
     imgui.text(f"{months[month - 1]} {year}")
     imgui.same_line()
-    if imgui.arrow_button("##next_month", imgui.Dir.right):
+    if imgui.arrow_button("##next_month", imgui.Dir.right) and (year, month) < (
+        datetime.MAXYEAR,
+        12,
+    ):
         year, month = (year, month + 1) if month < 12 else (year + 1, 1)
-    year = min(max(year, datetime.MINYEAR), datetime.MAXYEAR)
     _shown_month[widget_id] = (year, month)
 
     picked: datetime.date | None = None
@@ -313,24 +330,27 @@ def _render_calendar(
         for name in S.CALENDAR_WEEKDAYS.split():
             imgui.table_next_column()
             imgui.text_disabled(name)
-        for week in calendar.Calendar(firstweekday=0).monthdatescalendar(year, month):
-            imgui.table_next_row()
-            for day in week:
-                imgui.table_next_column()
-                if day.month != month:
-                    imgui.push_style_color(
-                        imgui.Col_.text,
-                        imgui.get_style_color_vec4(imgui.Col_.text_disabled),
-                    )
-                clicked = imgui.selectable(
-                    f"{day.day:2d}##{day.isoformat()}",
-                    day == selected,
-                    0,
-                    imgui.ImVec2(imgui.calc_text_size("00").x, 0),
-                )[0]
-                if day.month != month:
-                    imgui.pop_style_color()
-                if clicked:
-                    picked = day
+        # The last week of December 9999 extends beyond datetime.date.max.
+        days = calendar.Calendar(firstweekday=0).itermonthdays3(year, month)
+        for y, m, d in days:
+            if y > datetime.MAXYEAR:
+                break
+            day = datetime.date(y, m, d)
+            imgui.table_next_column()
+            if day.month != month:
+                imgui.push_style_color(
+                    imgui.Col_.text,
+                    imgui.get_style_color_vec4(imgui.Col_.text_disabled),
+                )
+            clicked = imgui.selectable(
+                f"{day.day:2d}##{day.isoformat()}",
+                day == selected,
+                0,
+                imgui.ImVec2(imgui.calc_text_size("00").x, 0),
+            )[0]
+            if day.month != month:
+                imgui.pop_style_color()
+            if clicked:
+                picked = day
         imgui.end_table()
     return picked

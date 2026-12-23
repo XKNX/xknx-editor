@@ -714,24 +714,7 @@ def test_gira_dali_ecg_sensor_and_group_names() -> None:
     assert panel._state(device).error == ""
 
 
-def test_line_config_validation_sensor_rename_and_single_device_assign() -> None:
-    from editor_gui.gira_dali import (
-        GiraAddressingMode,
-        GiraConfiguredGroup,
-        GiraConfiguredSingleDevice,
-        GiraGroupScope,
-        assign_single_device_sa,
-        ecg_colour_capabilities,
-        group_scope_label,
-        instance_type_label,
-        read_line_config,
-        save_sensor_name,
-        single_device_type_label,
-        validate_group_assignment,
-        validate_single_device_assignment,
-    )
-    from xknxeditor.dali.gira import GiraDaliEcg
-
+def _configured_device() -> tuple[Any, dict[str, str]]:
     device, values = _fake_gira_device(line=0)
     idx = device.dynamic_ui.indexer
 
@@ -805,6 +788,28 @@ def test_line_config_validation_sensor_rename_and_single_device_assign() -> None
         "MD-1_M-4_MI-11": [("MD-1_A-3", "2"), ("MD-1_A-7", "1")],
     }
 
+    return device, values
+
+
+def test_line_config_validation_sensor_rename_and_single_device_assign() -> None:
+    from editor_gui.gira_dali import (
+        GiraAddressingMode,
+        GiraConfiguredGroup,
+        GiraConfiguredSingleDevice,
+        GiraGroupScope,
+        assign_single_device_sa,
+        ecg_colour_capabilities,
+        group_scope_label,
+        instance_type_label,
+        read_line_config,
+        save_sensor_name,
+        single_device_type_label,
+        validate_group_assignment,
+        validate_single_device_assignment,
+    )
+    from xknxeditor.dali.gira import GiraDaliEcg
+
+    device, values = _configured_device()
     cfg = read_line_config(device, 0)
     assert cfg.addressing_mode == GiraAddressingMode.GROUPS_16_AND_DEVICES
     assert cfg.compatibility_mode is True

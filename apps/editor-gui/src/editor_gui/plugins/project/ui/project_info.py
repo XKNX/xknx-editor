@@ -53,7 +53,7 @@ class ProjectInfoPanel:
         on_set_password: Callable[[str | None], None] | None = None,
         needs_password: Callable[[], bool] = lambda: False,
         get_certificates: Callable[[], list[tuple[bytes, str]]] | None = None,
-        on_remove_certificate: Callable[[bytes], None] | None = None,
+        on_remove_certificate: Callable[[bytes], bool] | None = None,
         on_add_certificate: Callable[[], None] | None = None,
         get_status: Callable[[], str | None] = lambda: None,
         on_set_status: Callable[[str], None] = lambda _s: None,

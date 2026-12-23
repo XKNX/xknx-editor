@@ -24,6 +24,7 @@ from xknx.io.self_description import request_description
 from xknx.knxip.knxip_enum import KNXMedium
 from xknx.telegram import IndividualAddress
 
+from editor_gui import host
 from editor_gui.cemi_diagnostics import DiagnosticCEMIHandler
 from editor_gui.color import color_u32
 from editor_gui.device_info import application_version_text
@@ -399,8 +400,13 @@ class ConnectionPlugin:
         self._ip_draft: IpServerSettings | None = None
         self._ip_error: str | None = None
         # Whether the editor looks for interfaces at start and connects to one (Settings >
-        # Connection); off, it connects only when the user asks.
-        self._connect_at_startup = True
+        # Connection); off, it connects only when the user asks. None until the user answered the
+        # question of the first start.
+        self._connect_at_startup: bool | None = True
+        # That question's dialog is to be shown, and Block Bus Writes as ticked in it (None:
+        # untouched).
+        self._startup_question_due = False
+        self._startup_question_block: bool | None = None
         # This start only (``--no-connect``): no connection at start, whatever the setting says.
         self.skip_startup_connect = False
         # Block Bus Writes as stored (Settings > Connection), and this start only
@@ -834,6 +840,8 @@ class ConnectionPlugin:
         self._ip_settings = settings.ip_settings
         self._api.connection.use_serial_number = settings.use_serial_number
         self._connect_at_startup = settings.connect_at_startup
+        if self._connect_at_startup is None and host.home_assistant():
+            self._connect_at_startup = True  # not asked there
         self._use_project_bus = settings.use_project_bus
         self._configured = settings.configured
         self._block_bus_writes_setting = settings.block_bus_writes
@@ -2652,7 +2660,12 @@ class ConnectionPlugin:
     def autostart(self) -> None:
         """Discover gateways at startup and connect to the preferred (last-used) or first one,
         unless the connection at startup is turned off (the setting, or ``--no-connect``): then
-        nothing is searched or connected until the user asks."""
+        nothing is searched or connected until the user asks. On the first start the user is asked
+        first (:meth:`_render_startup_question`)."""
+        if self.startup_question_open:
+            self._log.info("no connection at startup", reason="not answered yet")
+            self._startup_question_due = True
+            return
         if not self._connect_at_startup or self.skip_startup_connect:
             self._log.info(
                 "no connection at startup",
@@ -2663,6 +2676,84 @@ class ConnectionPlugin:
             return
         self._log.info("auto-discovering gateways")
         self.scan(auto_connect=True)
+
+    @property
+    def startup_question_open(self) -> bool:
+        """Whether the user still has to answer if the editor connects at startup: on the first
+        start, and on later ones until it is answered. Not with ``--no-connect``."""
+        return self._connect_at_startup is None and not self.skip_startup_connect
+
+    def _answer_startup_question(
+        self, connect: bool, block_bus_writes: bool | None = None
+    ) -> None:
+        """Store the answer as Connect at Startup and Block Bus Writes (None: as it is; kept on
+        by ``--no-bus-writes``, it is not stored), and connect right away on a yes."""
+        self._startup_question_due = False
+        self._connect_at_startup = connect
+        if block_bus_writes is not None and not self._block_bus_writes_forced:
+            self._block_bus_writes_setting = block_bus_writes
+        self._save_current_settings()
+        # Before anything connects.
+        self._apply_block_bus_writes()
+        if not connect:
+            return
+        if self._state == ConnectionState.ERROR:
+            # A connect that failed before the answer does not keep it from connecting.
+            self._state = ConnectionState.DISCONNECTED
+            self._error_message = None
+        if self._scanning:
+            self._run_async(self._autostart_after_scan(self._discovery_context))
+        else:
+            self.autostart()
+
+    async def _autostart_after_scan(self, context: tuple[int, int]) -> None:
+        """Connect once the search that runs already has ended, unless the user chose another
+        connection meanwhile."""
+        while self._scanning:
+            await asyncio.sleep(0.1)
+        if context == self._discovery_context:
+            self.autostart()
+
+    def _render_startup_question(self) -> None:
+        """The first start's question whether to connect at startup. Closed without an answer it
+        comes again on the next start; closed by another dialog (the progress of opening the
+        project given at the start), once that one is gone."""
+        title = f"{S.STARTUP_QUESTION_TITLE}###startup_question"
+        if self._startup_question_due and not imgui.is_popup_open(
+            "", imgui.PopupFlags_.any_popup_id
+        ):
+            imgui.open_popup(title)
+        if not begin_dialog(title, width=460.0):
+            return
+        if not self._startup_question_due:
+            # Answered by an MCP client, with the setting.
+            imgui.close_current_popup()
+            end_dialog()
+            return
+        imgui.text_wrapped(S.STARTUP_QUESTION_TEXT)
+        imgui.spacing()
+        chosen = self._startup_question_block
+        imgui.begin_disabled(self._block_bus_writes_forced)
+        changed, block = wrapped_checkbox(
+            f"{S.SETTING_BLOCK_BUS_WRITES}##startup_question_block",
+            self._api.connection.block_bus_writes if chosen is None else chosen,
+        )
+        imgui.end_disabled()
+        if changed:
+            self._startup_question_block = block
+        control_hint(S.SETTING_BLOCK_BUS_WRITES_HINT)
+        closed = 2
+        clicked = dialog_buttons(
+            S.MENU_CONNECT, S.BTN_DONT_CONNECT, close_result=closed
+        )
+        if clicked is not None:
+            imgui.close_current_popup()
+            self._startup_question_due = False
+            if clicked != closed:
+                self._answer_startup_question(
+                    clicked == 0, self._startup_question_block
+                )
+        end_dialog()
 
     async def _scan_async(
         self,
@@ -2911,8 +3002,9 @@ class ConnectionPlugin:
         future.add_done_callback(_done)
 
     def render_window(self) -> None:
-        """The 'Devices in programming mode' window, the "Select Connection" dialog and the
-        question before a disconnect; called from the overlay pass."""
+        """The 'Devices in programming mode' window, the "Select Connection" dialog, the first
+        start's question and the question before a disconnect; called from the overlay pass."""
+        self._render_startup_question()
         self._render_disconnect_question()
         self._render_select_connection()
         self._render_usb_interface()
@@ -3649,7 +3741,8 @@ class ConnectionPlugin:
                 "connect_at_startup",
                 lambda: S.SETTING_CONNECT_AT_STARTUP,
                 "bool",
-                get=lambda: self._connect_at_startup,
+                # Off while the question is open: nothing connects until it is answered.
+                get=lambda: bool(self._connect_at_startup),
                 set=self._set_connect_at_startup,
                 hint=lambda: S.SETTING_CONNECT_AT_STARTUP_HINT,
             ),
@@ -4033,6 +4126,8 @@ class ConnectionPlugin:
         self._api.connection.block_bus_writes = blocked
 
     def _set_connect_at_startup(self, value: object) -> None:
+        # Answers the first start's question too.
+        self._startup_question_due = False
         self._connect_at_startup = bool(value)
         self._save_current_settings()
 

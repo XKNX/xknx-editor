@@ -8,8 +8,10 @@ facade's ``config_dir``.
 
 from __future__ import annotations
 
+import os
 import shutil
 import sqlite3
+from contextlib import closing
 from pathlib import Path
 
 import pytest
@@ -19,6 +21,8 @@ from editor_gui.plugins.catalog.service import CatalogService
 from editor_gui.plugins.logger.service import LogService
 from editor_gui.plugins.project import service as service_mod
 from editor_gui.plugins.project.service import ProjectService
+from editor_gui.strings import set_locale
+from xknxeditor.proj import ProjectWriteError, WriteProblem
 
 
 def _setup(
@@ -199,3 +203,126 @@ def test_import_to_network_mirrors_then_writes_back(
     assert not dest.exists()
     proj.close()
     assert dest.exists()
+
+
+@pytest.mark.parametrize("content", ["missing", "empty", "no project"])
+def test_a_failed_open_names_the_project_file(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, content: str
+) -> None:
+    proj, net = _setup(tmp_path, monkeypatch)
+    home = net / "p.xknx"
+    if content == "empty":
+        home.touch()
+    elif content == "no project":
+        other = tmp_path / "other.xknx"
+        proj.new(other)
+        proj.close()
+        with closing(sqlite3.connect(other)) as db:
+            db.execute("DELETE FROM projects")
+            db.commit()
+        shutil.copyfile(other, home)
+    with pytest.raises((FileNotFoundError, ValueError)) as caught:
+        proj.open(home)
+    assert str(caught.value).startswith(f"{home} is ")
+    assert "mirrors" not in str(caught.value)
+
+
+@pytest.mark.skipif(
+    os.name == "nt", reason="Windows does not delete an open project file"
+)
+def test_a_failed_change_names_the_project_file_and_its_local_copy(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    proj, net = _setup(tmp_path, monkeypatch)
+    home = net / "p.xknx"
+    proj.new(home)
+    assert proj.working_path is not None
+    proj.working_path.unlink()
+    with pytest.raises(ProjectWriteError) as caught:
+        proj.create_group_address(address="1/1/1")
+    text = str(caught.value)
+    assert f"the project file {home} (the editor's local copy of it) was" in text
+    assert "mirrors" not in text
+
+
+@pytest.mark.parametrize("locale", ["en", "de"])
+@pytest.mark.parametrize("problem", list(WriteProblem))
+def test_every_write_problem_names_the_local_copy(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, problem: WriteProblem, locale: str
+) -> None:
+    proj, net = _setup(tmp_path, monkeypatch)
+    home = net / "p.xknx"
+    proj.new(home)
+    assert proj.working_path is not None
+    set_locale(locale)
+    try:
+        text = proj._svc.write_error_text(problem, proj.working_path)  # pyright: ignore[reportPrivateUsage]
+    finally:
+        set_locale("en")
+    copy = {"en": "the editor's local copy of it", "de": "lokale Kopie des Editors"}
+    assert f"{home} ({copy[locale]})" in text
+    assert "mirrors" not in text
+
+
+@pytest.mark.skipif(
+    os.name == "nt" or (hasattr(os, "geteuid") and os.geteuid() == 0),
+    reason="permissions do not stop this user from writing",
+)
+def test_a_write_protected_local_copy_is_told_with_the_project_file(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    proj, net = _setup(tmp_path, monkeypatch)
+    home = net / "p.xknx"
+    proj.new(home)
+    copy = proj.working_path
+    assert copy is not None
+    proj.close()
+    copy.chmod(0o444)
+    proj.open(home)
+    notice = proj.read_only_notice
+    assert notice is not None
+    assert f"{home} (the editor's local copy of it) is write-protected" in notice
+    assert "mirrors" not in notice
+
+
+@pytest.mark.parametrize("folder", ["net", "local"])
+def test_the_open_project_stays_when_there_is_no_file_to_open(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, folder: str
+) -> None:
+    proj, net = _setup(tmp_path, monkeypatch)
+    before = net / "open.xknx"
+    proj.new(before)
+    proj.create_group_address(address="1/1/1")
+    generation = proj.generation
+    wrong = tmp_path / folder / "wrong.xknx"
+    wrong.parent.mkdir(exist_ok=True)
+    files = sorted((tmp_path / "cfg" / "mirrors").iterdir())
+    with pytest.raises(FileNotFoundError, match=r"wrong\.xknx is missing"):
+        proj.open(wrong)
+    assert (proj.path, proj.generation) == (before, generation)
+    assert [ga.address for ga in proj.group_addresses] == ["1/1/1"]
+    assert proj.take_notices() == []
+    assert sorted((tmp_path / "cfg" / "mirrors").iterdir()) == files
+    assert not wrong.exists()
+    proj.create_group_address(address="1/1/2")
+    proj.close()
+    assert _ga_count(before) == 2
+
+
+def test_an_empty_local_copy_is_not_taken_for_the_file_on_the_drive(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    proj, net = _setup(tmp_path, monkeypatch)
+    home, other = net / "p.xknx", tmp_path / "other.xknx"
+    proj.new(other)
+    proj.new(home)
+    copy = proj.working_path
+    assert copy is not None
+    proj.close()
+    copy.write_bytes(b"")
+    shutil.copyfile(other, home)
+    with pytest.raises(FileNotFoundError) as caught:
+        proj.open(home, on_conflict="local")
+    assert f"{home} (the editor's local copy of it) is missing" in str(caught.value)
+    proj.open(home, on_conflict="network")
+    assert proj.path == home

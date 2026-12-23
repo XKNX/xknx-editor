@@ -1997,6 +1997,30 @@ msgstr "Назначить дополнительные адреса"
 msgid "Change additional addresses"
 msgstr "Изменить дополнительные адреса"
 
+msgid "Assigned Group Addresses"
+msgstr "Назначенные групповые адреса"
+
+msgid "The group addresses used by programs connected through this device, such as Home Assistant. The couplers let them through."
+msgstr "Групповые адреса, которые используют программы, подключённые через это устройство, например Home Assistant. Соединители их пропускают."
+
+msgid "Without an individual address the tunnel is not in use, and its group addresses do not count for the filter tables."
+msgstr "Без индивидуального адреса туннель не используется, и его групповые адреса не учитываются в таблицах фильтрации."
+
+msgid "No group addresses assigned"
+msgstr "Групповые адреса не назначены"
+
+msgid "Assign Group Addresses…"
+msgstr "Назначить групповые адреса…"
+
+msgid "Assign Group Addresses"
+msgstr "Назначить групповые адреса"
+
+msgid "A main or middle group assigns the group addresses it has now, not the ones created in it later."
+msgstr "Главная или средняя группа назначает групповые адреса, которые в ней есть сейчас, но не созданные в ней позже."
+
+msgid "Internal"
+msgstr "Внутренний"
+
 msgid "Add device {name}"
 msgstr "Добавить устройство {name}"
 
@@ -3487,6 +3511,12 @@ msgstr "Настроить Plugin"
 
 msgid "The change removed these group address links:"
 msgstr "Изменение удалило эти связи групповых адресов:"
+
+msgid "The change removed {count} group address link. Undo brings it back."
+msgid_plural "The change removed {count} group address links. Undo brings them back."
+msgstr[0] "Изменение удалило {count} связь группового адреса. Команда «Отменить» восстановит её."
+msgstr[1] "Изменение удалило {count} связи групповых адресов. Команда «Отменить» восстановит их."
+msgstr[2] "Изменение удалило {count} связей групповых адресов. Команда «Отменить» восстановит их."
 
 msgid "Import Plugin Configuration…"
 msgstr "Импортировать конфигурацию Plugin…"
@@ -5743,6 +5773,9 @@ msgstr "Изменение не сохранено: файл проекта {pat
 msgid "The change was not saved: the project file {path} could not be written. Check the disk and try again, or save the project somewhere else with {save_as}."
 msgstr "Изменение не сохранено: не удалось записать файл проекта {path}. Проверьте диск и повторите попытку или сохраните проект в другом месте с помощью {save_as}."
 
+msgid "The change was not saved: another editor has changed the project {path} since it was opened here. Open the project again to go on with its current state."
+msgstr "Изменение не сохранено: другой редактор изменил проект {path} после того, как он был открыт здесь. Откройте проект снова, чтобы продолжить работу с его текущим состоянием."
+
 msgid "The project file {path} is write-protected, so changes cannot be saved. To edit the project, save it somewhere else with {save_as}."
 msgstr "Файл проекта {path} защищён от записи, поэтому изменения нельзя сохранить. Чтобы редактировать проект, сохраните его в другом месте с помощью {save_as}."
 
@@ -5763,6 +5796,9 @@ msgstr "Устройство отклонило сброс: этот тип сб
 
 msgid "Not confirmed"
 msgstr "Не подтверждено"
+
+msgid "{path} (the editor's local copy of it)"
+msgstr "{path} (локальная копия редактора)"
 
 msgid "The other version of the project is kept as {path}."
 msgstr "Другая версия проекта сохранена как {path}."

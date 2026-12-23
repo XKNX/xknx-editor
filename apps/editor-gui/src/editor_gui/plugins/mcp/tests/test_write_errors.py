@@ -1,13 +1,21 @@
-"""A project file that cannot be written: the MCP client gets the message the user sees."""
+"""A project file that cannot be written or read: the MCP client gets a message it can use."""
 
 from __future__ import annotations
 
 import os
+from collections.abc import Callable
 from pathlib import Path
 
 import pytest
 from fastmcp import Client
 from fastmcp.exceptions import ToolError
+
+from editor_gui.plugins.project.tests._damage import (
+    damaged_page,
+    damaged_text,
+    garbage,
+    undecodable_schema,
+)
 
 from .test_server import _build, _data
 
@@ -49,3 +57,88 @@ async def test_write_protected_project_is_told_on_opening(tmp_path: Path) -> Non
         status = await _data(client, "project_status")
     assert "is write-protected" in opened["read_only"]
     assert status["read_only"] == opened["read_only"]
+
+
+@pytest.mark.parametrize(
+    ("damage", "reason"),
+    [
+        (garbage, "damaged or is not a project file"),
+        (damaged_page, "damaged or is not a project file"),
+        (damaged_text, "The reason is in the editor's log"),
+    ],
+)
+async def test_a_damaged_project_is_told_and_does_not_stay_open(
+    tmp_path: Path, damage: Callable[[Path], None], reason: str
+) -> None:
+    mcp, project = _build(tmp_path)
+    path = tmp_path / "p.xknx"
+    async with Client(mcp) as client:
+        await _data(client, "project_new", path=str(path))
+        await _data(client, "project_new", path=str(tmp_path / "other.xknx"))
+        damage(path)
+        with pytest.raises(ToolError) as caught:
+            await client.call_tool("project_open", {"path": str(path)})
+        status = await _data(client, "project_status")
+    text = str(caught.value)
+    assert str(path) in text
+    assert reason in text
+    for raw in ("sqlite3", "SQL", "sqlalche.me"):
+        assert raw not in text
+    assert "No project is open now." in text
+    assert not status["open"]
+    assert not project.is_open
+
+
+async def test_an_intact_project_is_not_called_damaged_without_its_suffix(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    mcp, project = _build(tmp_path)
+
+    def fail() -> None:
+        raise ValueError("no product data")
+
+    async with Client(mcp) as client:
+        await _data(client, "project_new", path=str(tmp_path / "p.xknx"))
+        project.close()
+        monkeypatch.setattr(project, "_import_product_data", fail)
+        with pytest.raises(ToolError) as caught:
+            await client.call_tool("project_open", {"path": str(tmp_path / "p")})
+    assert str(caught.value) == (
+        f"{tmp_path / 'p.xknx'} could not be opened. The reason is in the editor's log. "
+        "No project is open now."
+    )
+
+
+async def test_the_open_project_stays_when_a_damaged_one_fails_before_it_is_closed(
+    tmp_path: Path,
+) -> None:
+    mcp, _ = _build(tmp_path)
+    path, other = tmp_path / "p.xknx", tmp_path / "other.xknx"
+    async with Client(mcp) as client:
+        await _data(client, "project_new", path=str(path))
+        await _data(client, "project_new", path=str(other))
+        undecodable_schema(path)
+        with pytest.raises(ToolError) as caught:
+            await client.call_tool("project_open", {"path": str(path)})
+        status = await _data(client, "project_status")
+    assert str(caught.value) == (
+        f"{path} could not be opened. The file is damaged or is not a project file."
+    )
+    assert status["path"] == str(other)
+
+
+async def test_a_missing_or_wrong_password_is_told_as_such(tmp_path: Path) -> None:
+    mcp, project = _build(tmp_path)
+    path, other = tmp_path / "p.xknx", tmp_path / "other.xknx"
+    async with Client(mcp) as client:
+        await _data(client, "project_new", path=str(path))
+        project.set_project_password("geheim")
+        await _data(client, "project_new", path=str(other))
+        with pytest.raises(ToolError, match="ProjectPasswordRequired"):
+            await client.call_tool("project_open", {"path": str(path)})
+        with pytest.raises(ToolError, match="InvalidProjectPassword"):
+            await client.call_tool(
+                "project_open", {"path": str(path), "password": "falsch"}
+            )
+        status = await _data(client, "project_status")
+    assert status["path"] == str(other)

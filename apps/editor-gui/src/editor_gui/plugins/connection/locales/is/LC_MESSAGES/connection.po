@@ -79,6 +79,15 @@ msgstr "Tengjast við ræsingu"
 msgid "At start, the editor looks for KNX interfaces and connects to the one used last. Turned off, it connects only when you choose."
 msgstr "Við ræsingu leitar ritillinn að KNX-tengjum og tengist því sem síðast var notað. Ef slökkt er á þessu tengist hann aðeins þegar þú velur það."
 
+msgid "Connect to the KNX Bus at Startup?"
+msgstr "Tengjast KNX-bus við ræsingu?"
+
+msgid "The editor can look for KNX interfaces and connect to one, now and at every start. Otherwise it connects only when you choose. You can change both answers later in the settings."
+msgstr "Ritillinn getur leitað að KNX-tengjum og tengst einu þeirra, núna og við hverja ræsingu. Annars tengist hann aðeins þegar þú velur það. Þú getur breytt báðum svörum síðar í stillingunum."
+
+msgid "Don't Connect"
+msgstr "Ekki tengjast"
+
 msgid "Block Bus Writes"
 msgstr "Loka á skrif á bus"
 
