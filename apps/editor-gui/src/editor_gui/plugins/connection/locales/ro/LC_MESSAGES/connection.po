@@ -645,3 +645,78 @@ msgstr "Fișierul nu a putut fi scris: {error}"
 
 msgid "Device {device} is queued for programming or is being programmed. Wait for it to finish or cancel the operation."
 msgstr "Dispozitivul {device} este în coada de programare sau este în curs de programare. Așteptați finalizarea programării sau anulați operațiunea."
+
+msgid "Not connected to the bus. Connect in the Gateway menu first."
+msgstr "Nu există conexiune la magistrală. Conectați-vă mai întâi din meniul Gateway."
+
+msgid "Nothing was written to the bus, because Block Bus Writes is on (Settings > Connection)."
+msgstr "Nu s-a scris nimic pe magistrală, deoarece „Blocare scrieri pe magistrală” este activată (Setări > Conexiune)."
+
+msgid "The editor can only read this DALI gateway so far. Nothing was written to it."
+msgstr "Deocamdată editorul poate doar citi acest gateway DALI. Nu s-a scris nimic în el."
+
+msgid "The operation was not started, because the project was closed."
+msgstr "Operațiunea nu a fost pornită, deoarece proiectul a fost închis."
+
+msgid "Another operation is running on the bus. Try again when it has ended."
+msgstr "Pe magistrală rulează altă operațiune. Încercați din nou după ce se termină."
+
+msgid "{device} has no individual address. Give it one first."
+msgstr "{device} nu are adresă fizică. Atribuiți-i mai întâi una."
+
+msgid "The individual address {device} has now is missing. Enter it first."
+msgstr "Lipsește adresa fizică pe care {device} o are acum. Introduceți-o mai întâi."
+
+msgid "{device} can only be programmed with the manufacturer's plug-in."
+msgstr "{device} poate fi programat numai cu plugin-ul producătorului."
+
+msgid "Programming only the individual address cannot be tested."
+msgstr "Programarea doar a adresei fizice nu poate fi testată."
+
+msgid "The operation was not started, because the way to the device could not be prepared: {error}"
+msgstr "Operațiunea nu a fost pornită, deoarece calea către dispozitiv nu a putut fi pregătită: {error}"
+
+msgid "The loaded keyring has no key for {device}, so the device is accessed without KNX Secure. If it was commissioned securely, load its keyring first."
+msgstr "Setul de chei încărcat nu are cheie pentru {device}, de aceea dispozitivul este accesat fără KNX Secure. Dacă a fost pus în funcțiune securizat, încărcați mai întâi setul lui de chei."
+
+msgid "The value was not sent to {address}: no securely commissioned device can send it. Commission a device that sends to this address first."
+msgstr "Valoarea nu a fost trimisă la {address}: niciun dispozitiv pus în funcțiune securizat nu o poate trimite. Puneți mai întâi în funcțiune un dispozitiv care trimite la această adresă."
+
+msgid "{address} was not read: no securely commissioned device can send the request. Commission a device that sends to this address first."
+msgstr "{address} nu a fost citită: niciun dispozitiv pus în funcțiune securizat nu poate trimite cererea. Puneți mai întâi în funcțiune un dispozitiv care trimite la această adresă."
+
+msgid "The device {sender} did not send the secured telegram to {address}: {error}"
+msgstr "Dispozitivul {sender} nu a trimis telegrama securizată la {address}: {error}"
+
+msgid "The telegram is damaged and was not sent."
+msgstr "Telegrama este deteriorată și nu a fost trimisă."
+
+msgid "Nothing was sent, because the group address is protected (Settings > Connection)."
+msgstr "Nu s-a trimis nimic, deoarece adresa de grup este protejată (Setări > Conexiune)."
+
+msgid "The interface did not confirm the telegram. Check the connection to the bus."
+msgstr "Interfața nu a confirmat telegrama. Verificați conexiunea la magistrală."
+
+msgid "The telegram was not sent: {error}"
+msgstr "Telegrama nu a fost trimisă: {error}"
+
+msgid "The DALI gateway {address} did not keep everything that was written. Repeat the operation."
+msgstr "Gateway-ul DALI {address} nu a păstrat tot ce s-a scris. Repetați operațiunea."
+
+msgid "No gateway address is set. Enter one or choose an interface in the Gateway menu."
+msgstr "Nu este setată nicio adresă de gateway. Introduceți una sau alegeți o interfață din meniul Gateway."
+
+msgid "Could not connect to {target}: {error}"
+msgstr "Conectarea la {target} nu a reușit: {error}"
+
+msgid "No KNX interface was found on the network. Check that it is switched on, or enter its address in the Gateway menu."
+msgstr "Nu s-a găsit nicio interfață KNX în rețea. Verificați dacă este pornită sau introduceți adresa ei în meniul Gateway."
+
+msgid "The search for KNX interfaces failed: {error}"
+msgstr "Căutarea interfețelor KNX a eșuat: {error}"
+
+msgid "The USB interface {interface} is not plugged in. Plug it in or choose another connection."
+msgstr "Interfața USB {interface} nu este conectată. Conectați-o sau alegeți altă conexiune."
+
+msgid "{entry} is no group address and is not protected. Correct the protected group addresses in Settings > Connection."
+msgstr "{entry} nu este o adresă de grup și nu este protejată. Corectați adresele de grup protejate în Setări > Conexiune."

@@ -424,6 +424,15 @@ class AddressBus:
             device.off_until = asyncio.get_running_loop().time() + device.restart_time
             device.release_the_button()
             return None
+        if isinstance(payload, apci.PropertyValueRead):
+            assert (payload.object_index, payload.property_id) == (0, 54)
+            return apci.PropertyValueResponse(
+                object_index=0,
+                property_id=54,
+                count=1,
+                start_index=1,
+                data=bytes([device.programming_mode]),
+            )
         if isinstance(payload, apci.PropertyValueWrite):
             assert (payload.object_index, payload.property_id) == (0, 54)
             device.programming_mode = bool(payload.data[0])

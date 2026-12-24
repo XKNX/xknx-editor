@@ -149,14 +149,15 @@ class ProjectImportMixin(Declared):
         self._project_service.build_progress = report
         self._import_notes = []
         try:
-            self._project_service.import_knxproj(
-                Path(source),
-                Path(dest),
-                password=password,
-                project_password=project_password,
-                cancel=cancel,
-                committing=self._cancel_no_longer_possible,
-            )
+            with self._showing_product_import(cancel):
+                self._project_service.import_knxproj(
+                    Path(source),
+                    Path(dest),
+                    password=password,
+                    project_password=project_password,
+                    cancel=cancel,
+                    committing=self._cancel_no_longer_possible,
+                )
             self._prepare_views()
             # Import opens the freshly built .xknx; record it in Open Recent like a normal open.
             self._add_recent(dest)

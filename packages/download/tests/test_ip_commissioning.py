@@ -22,7 +22,10 @@ from xknxeditor.download.communication_path import (
     KnxMedium,
     SecureSystemBroadcastBlocked,
 )
-from xknxeditor.download.data_secure import SecureProgrammingError
+from xknxeditor.download.data_secure import (
+    BackboneKeyNotWritten,
+    SecureProgrammingError,
+)
 from xknxeditor.download.errors import SerialNumberNotFoundError
 
 SERIAL = bytes.fromhex("00837AA2039C")
@@ -365,7 +368,7 @@ async def test_the_backbone_key_is_never_written_in_the_clear(
     calls: list[tuple[str, object]] = []
     _path(monkeypatch, calls)
     _ip_bus(monkeypatch, calls)
-    with pytest.raises(SecureProgrammingError, match="Tool Key"):
+    with pytest.raises(BackboneKeyNotWritten, match="Tool Key"):
         await commissioning.program_individual_address(
             cast("XKNX", None),
             _NEW,

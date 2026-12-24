@@ -18,7 +18,7 @@ from editor_gui.device_plugins import (
     parameters_in_plugin,
 )
 from editor_gui.plugins.catalog.service import CatalogService
-from editor_gui.plugins.connection.service import ConnectionService
+from editor_gui.plugins.connection.service import LOG_ONLY, ConnectionService
 
 
 def _device(
@@ -89,7 +89,9 @@ def test_program_device_without_plugin_after_confirmation() -> None:
     # No event loop runs here, so the download itself is not started.
     service.program_device(device, without_plugin=True)
     log.warning.assert_any_call(
-        "Programming without the manufacturer's plugin, as confirmed", device="Dev"
+        "Programming without the manufacturer's plugin, as confirmed",
+        device="Dev",
+        shown=LOG_ONLY,
     )
     log.error.assert_not_called()
 

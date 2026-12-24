@@ -6,6 +6,7 @@ from unittest.mock import AsyncMock
 import pytest
 from imgui_bundle import imgui
 
+from editor_gui.dali_lamps import LampNumbers
 from editor_gui.plugins.project.ui.siemens_dali2 import SiemensDali2Panel
 from editor_gui.programming_siemens_dali2 import prepare_operation
 from xknxeditor.dali.siemens_dali2 import (
@@ -149,6 +150,22 @@ async def test_gear_tests_use_shared_plan_on_selected_line(monkeypatch, version)
     commissioner.set_level.assert_awaited_once_with(7, 120, timeout=15)
     assert all(args[1] == 1 for args in factory)
     assert state.gear_states[(1, 7)] is result
+
+
+async def test_a_click_on_a_list_that_just_got_old_is_refused():
+    from editor_gui.plugins.project.strings import S
+
+    calls = []
+    panel = SiemensDali2Panel(lambda *args: calls.append(args))
+    gateway = device()
+    state = panel._state(gateway)
+    state.address = 7
+    panel._store(state, prepare_operation(APP, "read"), inventory())
+    # A tool changed the addresses after the tab was drawn.
+    panel._lamps.changed(gateway.node_id, 0)
+    panel._start(gateway, "blink", "Blink")
+    with pytest.raises(ValueError, match=S.SIEMENS_DALI2_OUTDATED):
+        await calls[0][1](object())
 
 
 def test_refresh_clears_only_queried_line_status():
@@ -387,7 +404,11 @@ async def test_failed_status_refresh_drops_previous_values_and_releases_panel(
 def test_panel_keeps_guard_through_wrapper_and_rejects_changed_target(change):
     gateway = device()
     current = [gateway]
-    project = SimpleNamespace(generation=1, find_device_by_node_id=lambda _: current[0])
+    project = SimpleNamespace(
+        generation=1,
+        find_device_by_node_id=lambda _: current[0],
+        dali_lamps=LampNumbers(),
+    )
     calls = []
     panel = SiemensDali2Panel(
         lambda *args: calls.append(args), lambda: project.generation, _project=project
@@ -664,5 +685,5 @@ def test_hint_before_a_scan_names_the_scan_buttons(monkeypatch):
         imgui.destroy_context(context)
     assert S.SIEMENS_DALI2_NO_SCAN in hints
     scan_buttons = [S.E64_BUS_ACTIONS["read"], S.DALI_SCAN]
-    assert all(label in buttons for label in scan_buttons)
+    assert {S.E64_BUS_ACTIONS["read"], f"{S.DALI_SCAN}…"} <= set(buttons)
     assert all(f"'{label}'" in S.SIEMENS_DALI2_NO_SCAN for label in scan_buttons)

@@ -71,9 +71,11 @@ from editor_gui.plugins.project.service import (
     additional_address_error_text,
     interface_bus_access,
     object_history_target,
+    rejection_text,
 )
 from editor_gui.plugins.project.service_mixins.carry_over import matching_object
 from editor_gui.plugins.project.service_mixins.plugin_copy import not_copied_text
+from editor_gui.plugins.project.service_mixins.topology import SegmentGone
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui import (
     ConfigurePanel,
@@ -109,6 +111,7 @@ from editor_gui.plugins.project.ui.problem_report import ProblemReportDialog
 from editor_gui.plugins.project.ui.program_queue import (
     ProgramQueuePanel,
 )
+from editor_gui.plugins.project.ui.programming_led import ProgrammingLedActions
 from editor_gui.plugins.project.ui.read_device_dialog import ReadDeviceDialog
 from editor_gui.plugins.project.ui.secure_commissioning import SecureCommissioningDialog
 from editor_gui.plugins.project.ui.smarttouch import SmartTouchPanel
@@ -156,6 +159,7 @@ if TYPE_CHECKING:
 
     from editor_gui.device import ComObject, Device, UnloadedDevice
     from editor_gui.plugin_params import CollectionBinding
+    from editor_gui.plugins.project.preflight_names import TestedProject
     from editor_gui.plugins.project.ui.abb_ibus import AbbIbusPanel
     from editor_gui.plugins.project.ui.carel import CarelPanel
     from editor_gui.plugins.project.ui.configure import ProgramRequest
@@ -435,6 +439,11 @@ class ProjectPlugin:
             on_read_device_info=self._read_device_info,
             on_restart_device=self._restart_device,
             on_master_reset_device=self._master_reset_device,
+            programming_led=ProgrammingLedActions(
+                current=lambda: api.connection.programming_led.led,
+                refusal=self.operations.programming_led_refusal,
+                switch=self._switch_programming_led,
+            ),
             suggest_ga=self._suggest_ga_for_object,
             get_name_template=self.ga_name_template,
             set_name_template=self._set_ga_name_template,
@@ -879,9 +888,13 @@ class ProjectPlugin:
         except MediumError as error:
             self._medium_error(error)
         except ValueError as error:
-            self._api.log.warning(
-                "could not move the device", plugin="project", error=str(error)
-            )
+            if isinstance(error, AdditionalAddressError):
+                reason = additional_address_error_text(error)
+            elif isinstance(error, SegmentGone):
+                reason = S.REFUSED_SEGMENT_GONE
+            else:
+                reason = S.REFUSED_LINE_FULL
+            self._tell("could not move the device", reason, error=str(error))
 
     def _on_select_device(self, device: "Device") -> None:
         self._api.project.selected_device = device
@@ -1392,6 +1405,12 @@ class ProjectPlugin:
         """Restart (reboot) the device over the bus (non-destructive)."""
         self.operations.enqueue_action(device.node_id, "restart")
 
+    def _switch_programming_led(self, device: "Device", on: bool) -> None:
+        if on:
+            self.operations.enqueue_action(device.node_id, "programming_led_on")
+        else:
+            self.operations.queue_programming_led_off()
+
     def _master_reset_device(self, device: "Device", erase_code: int) -> None:
         """DESTRUCTIVE: master-reset the device (factory reset etc.) over the bus."""
         self.operations.enqueue_action(device.node_id, "reset", erase_code=erase_code)
@@ -1785,9 +1804,11 @@ class ProjectPlugin:
                             show_unfitted,
                         )
                 except Exception as exc:  # a damaged blob must not break the tab bar
-                    self._api.log.warning(
+                    self._tell(
                         "generic plug-in settings unreadable",
-                        plugin="project",
+                        S.PLUGIN_SETTINGS_UNREADABLE.format(
+                            device=device_label(device)
+                        ),
                         error=str(exc),
                     )
                     view = None
@@ -1860,7 +1881,10 @@ class ProjectPlugin:
         except ValueError as exc:
             # e.g. a device name longer than the display allows, or an invalid stored blob.
             self._api.log.warning(
-                "triton display setup failed", plugin="project", error=str(exc)
+                "triton display setup failed",
+                plugin="project",
+                error=str(exc),
+                shown=True,
             )
             self._api.tell_refused(S.PLUGIN_PARAMS_PRJ_FAILED.format(error=str(exc)))
             return
@@ -1905,7 +1929,10 @@ class ProjectPlugin:
             applied = self._api.project.apply_triton_prj_to_device(device, data)
         except (PrjError, OSError) as exc:
             self._api.log.warning(
-                "triton .prj import failed", plugin="project", error=str(exc)
+                "triton .prj import failed",
+                plugin="project",
+                error=str(exc),
+                shown=True,
             )
             self._api.tell_refused(S.PLUGIN_PARAMS_PRJ_FAILED.format(error=str(exc)))
             return
@@ -1930,7 +1957,10 @@ class ProjectPlugin:
             data = self._api.project.export_triton_prj(device)
         except (PrjError, ValueError) as exc:
             self._api.log.warning(
-                "triton .prj export failed", plugin="project", error=str(exc)
+                "triton .prj export failed",
+                plugin="project",
+                error=str(exc),
+                shown=True,
             )
             self._api.tell_refused(
                 S.PLUGIN_PARAMS_PRJ_EXPORT_FAILED.format(error=str(exc))
@@ -1961,7 +1991,10 @@ class ProjectPlugin:
             write_whole(dest, data)
         except OSError as exc:
             self._api.log.warning(
-                "triton .prj export failed", plugin="project", error=str(exc)
+                "triton .prj export failed",
+                plugin="project",
+                error=str(exc),
+                shown=True,
             )
             self._api.tell_refused(
                 S.PLUGIN_PARAMS_PRJ_EXPORT_FAILED.format(error=str(exc))
@@ -1997,9 +2030,12 @@ class ProjectPlugin:
             None,
         )
         if entry is None:
-            self._api.log.warning(
+            reason = S.PLUGIN_CONFIG_MISSING.format(device=device_label(device))
+            if raise_on_error:
+                raise ValueError(reason)
+            self._tell(
                 "add collection item: device has no BLOB_PARA",
-                plugin="project",
+                reason,
                 device=device.individual_address,
             )
             return
@@ -2007,10 +2043,10 @@ class ProjectPlugin:
             data = add_item(entry.data, binding, type_id, name)
         except EditError as exc:
             if raise_on_error:
-                raise ValueError(str(exc)) from exc
-            self._api.log.warning(
+                raise ValueError(exc.reason or str(exc)) from exc
+            self._tell(
                 "add collection item rejected",
-                plugin="project",
+                self._change_refused_text(device, exc),
                 device=device.individual_address,
                 container=binding.container_tag,
                 error=str(exc),
@@ -2048,9 +2084,12 @@ class ProjectPlugin:
             None,
         )
         if entry is None:
-            self._api.log.warning(
+            reason = S.PLUGIN_CONFIG_MISSING.format(device=device_label(device))
+            if raise_on_error:
+                raise ValueError(reason)
+            self._tell(
                 "remove collection item: device has no BLOB_PARA",
-                plugin="project",
+                reason,
                 device=device.individual_address,
             )
             return
@@ -2058,10 +2097,10 @@ class ProjectPlugin:
             data = remove_item(entry.data, binding, item_id)
         except EditError as exc:
             if raise_on_error:
-                raise ValueError(str(exc)) from exc
-            self._api.log.warning(
+                raise ValueError(exc.reason or str(exc)) from exc
+            self._tell(
                 "remove collection item rejected",
-                plugin="project",
+                self._change_refused_text(device, exc),
                 device=device.individual_address,
                 container=binding.container_tag,
                 item=item_id,
@@ -2088,9 +2127,9 @@ class ProjectPlugin:
             None,
         )
         if entry is None:
-            self._api.log.warning(
+            self._tell(
                 "program DCA: no BLOB_PARA on device",
-                plugin="project",
+                S.PLUGIN_CONFIG_MISSING.format(device=device_label(device)),
                 device=device.individual_address,
             )
             return
@@ -2322,9 +2361,9 @@ class ProjectPlugin:
             try:
                 base = parse_ga(start_address, style)
             except (ValueError, IndexError):
-                self._api.log.warning(
+                self._tell(
                     "invalid start address; using auto",
-                    plugin="project",
+                    S.GA_START_ADDRESS_INVALID.format(address=start_address),
                     address=start_address,
                 )
         cut = False
@@ -2936,6 +2975,7 @@ class ProjectPlugin:
             self._api.log.warning(
                 "project diff failed",
                 plugin="project",
+                shown=True,  # in the window of the comparison
                 error=f"{type(e).__name__}: {e}",
             )
             return DiffOutcome(None, str(e))
@@ -3065,9 +3105,9 @@ class ProjectPlugin:
             try:
                 baggages = Baggages.from_archive(*source)
             except (OSError, ArchiveError, zipfile.BadZipFile) as exc:
-                self._api.log.warning(
+                self._tell(
                     "help unavailable",
-                    plugin="project",
+                    S.PRODUCT_HELP_UNAVAILABLE.format(device=device_label(device)),
                     source=source[0],
                     error=str(exc),
                 )
@@ -3097,8 +3137,10 @@ class ProjectPlugin:
             except ValueError as exc:
                 if raise_on_error:
                     raise
-                self._api.log.warning(
-                    "native edit rejected", plugin="project", error=str(exc)
+                self._tell(
+                    "native edit rejected",
+                    self._change_refused_text(device, exc, param_id),
+                    error=str(exc),
                 )
             return
         if param_id.startswith("siemens_blob:"):
@@ -3108,13 +3150,15 @@ class ProjectPlugin:
             return
         if param_id.startswith("dali_backup:"):
             try:
-                self._apply_dali_backup_edit(device, param_id, new_value)
+                self._apply_dali_backup_edit(
+                    device, param_id, new_value, raise_on_error=raise_on_error
+                )
             except ValueError as exc:
                 if raise_on_error:
                     raise
-                self._api.log.warning(
+                self._tell(
                     "dali backup edit rejected",
-                    plugin="project",
+                    self._change_refused_text(device, exc, param_id),
                     device=device.individual_address,
                     ref=param_id,
                     error=str(exc),
@@ -3126,9 +3170,9 @@ class ProjectPlugin:
             except ValueError as exc:
                 if raise_on_error:
                     raise
-                self._api.log.warning(
+                self._tell(
                     "triton lcd edit rejected",
-                    plugin="project",
+                    self._change_refused_text(device, exc, param_id),
                     device=device.individual_address,
                     ref=param_id,
                     error=str(exc),
@@ -3142,12 +3186,7 @@ class ProjectPlugin:
 
             if isinstance(exc, NativeConfirmationRequired) or raise_on_error:
                 raise
-            self._api.log.warning(
-                "parameter change rejected",
-                plugin="project",
-                param=param_id,
-                error=str(exc),
-            )
+            self._parameter_rejected(device, param_id, exc)
             return
         if tell_removed_links:
             self._tell_removed_links(removed)
@@ -3188,9 +3227,12 @@ class ProjectPlugin:
             e for e in getattr(device, "binary_data", []) or [] if e.data is not None
         ]
         if not entries:
-            self._api.log.warning(
+            reason = S.PLUGIN_CONFIG_MISSING.format(device=device_label(device))
+            if raise_on_error:
+                raise ValueError(reason)
+            self._tell(
                 "siemens blob edit: device has no binary_data entry",
-                plugin="project",
+                reason,
                 device=device.individual_address,
                 ref=ref_id,
             )
@@ -3201,10 +3243,10 @@ class ProjectPlugin:
             new_blob = apply_edit(entry.data, ref_id, new_value)
         except EditError as exc:
             if raise_on_error:
-                raise ValueError(str(exc)) from exc
-            self._api.log.warning(
+                raise ValueError(exc.reason or str(exc)) from exc
+            self._tell(
                 "siemens blob edit rejected",
-                plugin="project",
+                self._change_refused_text(device, exc, ref_id),
                 device=device.individual_address,
                 ref=ref_id,
                 error=str(exc),
@@ -3219,7 +3261,12 @@ class ProjectPlugin:
         )
 
     def _apply_dali_backup_edit(
-        self, device: "Device", ref_id: str, new_value: str
+        self,
+        device: "Device",
+        ref_id: str,
+        new_value: str,
+        *,
+        raise_on_error: bool = False,
     ) -> None:
         """Write an edited DALI backup-blob field (e.g. an ECG type select box) back into the
         device's BinaryData. The blob name is encoded in ``ref_id``
@@ -3242,9 +3289,12 @@ class ProjectPlugin:
             None,
         )
         if entry is None:
-            self._api.log.warning(
+            reason = S.PLUGIN_CONFIG_MISSING.format(device=device_label(device))
+            if raise_on_error:
+                raise ValueError(reason)
+            self._tell(
                 "dali backup edit: blob not found",
-                plugin="project",
+                reason,
                 device=device.individual_address,
                 blob=blob_name,
             )
@@ -3359,12 +3409,7 @@ class ProjectPlugin:
 
             if isinstance(exc, NativeConfirmationRequired):
                 raise
-            self._api.log.warning(
-                "parameter change rejected",
-                plugin="project",
-                param=param_id,
-                error=str(exc),
-            )
+            self._parameter_rejected(device, param_id, exc)
             return
         if edit is None:
             return
@@ -3425,6 +3470,41 @@ class ProjectPlugin:
             "rejected by the medium", plugin="project", error=str(error), shown=True
         )
         return medium_error_text(error)
+
+    def _tell(self, event: str, reason: str, **fields: Any) -> None:
+        """Log ``event`` and tell the user ``reason`` instead of the technical entry."""
+        self._api.log.warning(event, plugin="project", **fields, shown=True)
+        self._api.tell_refused(reason)
+
+    def _change_refused_text(
+        self, device: "Device", error: Exception, ref_id: str | None = None
+    ) -> str:
+        """Why a change of plug-in settings was refused, for the user. An error that names a part
+        of the stored data (``ref_id``) means that this does not fit the change."""
+        from editor_gui.plugin_blob_readers.siemens_dali.writer import EditError
+
+        if isinstance(error, EditError) and error.reason is not None:
+            return error.reason
+        text = str(error)
+        if isinstance(error, EditError) or (ref_id is not None and ref_id in text):
+            return S.PLUGIN_CONFIG_NOT_CHANGED.format(device=device_label(device))
+        return S.PLUGIN_CHANGE_REFUSED.format(error=text)
+
+    def _parameter_rejected(
+        self, device: "Device", param_id: str, error: ValueError
+    ) -> None:
+        """Log a refused parameter edit; tell it unless the field shows it in red already."""
+        now = self._api.project.find_device_by_node_id(device.node_id) or device
+        at_field = param_id in now.param_errors
+        self._api.log.warning(
+            "parameter change rejected",
+            plugin="project",
+            param=param_id,
+            error=str(error),
+            shown=True,
+        )
+        if not at_field:
+            self._api.tell_refused(rejection_text(error))
 
     def _report(self, reason: str | None) -> None:
         """Tell the user why an edit was refused (``reason``; None: it was not)."""
@@ -3723,7 +3803,9 @@ class ProjectPlugin:
         try:
             self._api.project.set_secure_commissioning(device, True)
         except ProjectPasswordRequired:
-            self._api.log.error(S.SECURE_DOWNLOAD_PASSWORD_REQUIRED, plugin="project")
+            reason = S.SECURE_DOWNLOAD_PASSWORD_REQUIRED
+            self._api.log.error(reason, plugin="project", shown=True)
+            self._api.tell_refused(reason)
 
     def _deactivate_secure_commissioning(
         self,
@@ -3738,7 +3820,8 @@ class ProjectPlugin:
 
         def deactivate() -> None:
             if not asked_for.matches(self._api.project):
-                self._api.log.error(S.DEVICE_CHANGED, plugin="project")
+                self._api.log.error(S.DEVICE_CHANGED, plugin="project", shown=True)
+                self._api.tell_refused(S.DEVICE_CHANGED)
                 return
             done = self._api.project.set_secure_commissioning(device, False)
             if done and then is not None:
@@ -3771,7 +3854,8 @@ class ProjectPlugin:
 
         def deactivate() -> None:
             if not asked_for.matches(project):
-                self._api.log.error(S.DEVICE_CHANGED, plugin="project")
+                self._api.log.error(S.DEVICE_CHANGED, plugin="project", shown=True)
+                self._api.tell_refused(S.DEVICE_CHANGED)
                 return
             project.set_ip_secure_settings(device, secure_tunnelling=False)
 
@@ -3944,6 +4028,7 @@ class ProjectPlugin:
         future: "Future[Any]",
         powertool: bool = False,
         changed: Callable[[], bool] | None = None,
+        project: "TestedProject | None" = None,
     ) -> None:
         """Runs on the async loop thread; only hands the result to the (thread-safe) window."""
         if future.cancelled():
@@ -3959,7 +4044,14 @@ class ProjectPlugin:
             self._preflight_result.submit_error(label, scope_name, text)
             return
         self._preflight_result.submit_result(
-            label, scope_name, future.result(), runtime, driven, powertool, changed
+            label,
+            scope_name,
+            future.result(),
+            runtime,
+            driven,
+            powertool,
+            changed,
+            project,
         )
 
     def _get_history_entries(self):
@@ -4078,8 +4170,13 @@ class ProjectPlugin:
         except Exception as e:
             error = str(e)
         self._api.log.error(
-            "could not open the bug report form", plugin="project", url=url, error=error
+            "could not open the bug report form",
+            plugin="project",
+            url=url,
+            error=error,
+            shown=True,
         )
+        self._api.tell_refused(S.BUG_REPORT_NOT_OPENED)
 
     def reset_layout(self) -> None:
         """Sizes the user dragged in the panels back to their defaults (Restore Default Layout)."""

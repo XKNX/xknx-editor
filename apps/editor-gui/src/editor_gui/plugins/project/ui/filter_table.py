@@ -6,14 +6,13 @@ a download; this only shows and exports it."""
 
 from __future__ import annotations
 
-import csv
-import io
 from collections.abc import Callable
 from typing import TYPE_CHECKING
 
 from imgui_bundle import imgui
 
 from editor_gui import file_dialogs
+from editor_gui.csv_file import csv_text, write_csv
 from editor_gui.plugins.project.strings import S
 from editor_gui.theme import status_color
 from editor_gui.widgets.dialog import (
@@ -26,7 +25,6 @@ from editor_gui.widgets.dpi import px
 from editor_gui.widgets.dpt_value import dpt_label
 from editor_gui.widgets.tables import begin_data_table, data_table_headers
 from editor_gui.widgets.text_util import text_clipped_tooltip
-from xknxeditor.proj.core.whole_file import write_whole_text
 
 if TYPE_CHECKING:
     from editor_gui.plugins.project.service import CouplerFilterTable
@@ -132,33 +130,20 @@ class FilterTableDialog:
         path = self._save.result()
         self._save = None
         if path and self._table is not None:
+            path = file_dialogs.with_extension(path, ".csv")
             try:
-                write_whole_text(path, _csv(self._table), newline="")
+                write_csv(path, _csv(self._table))
                 self._error = ""
             except OSError as exc:
                 self._error = str(exc)
 
 
-def _safe_cell(text: str) -> str:
-    """A CSV cell that a spreadsheet will not run as a formula: a leading =, +, -, @, tab,
-    carriage return or newline (through which formula injection works) is prefixed with an
-    apostrophe."""
-    if text[:1] in ("=", "+", "-", "@", "\t", "\r", "\n"):
-        return "'" + text
-    return text
-
-
 def _csv(table: CouplerFilterTable) -> str:
     """The filter table as CSV: a header row, then one row per routed group address."""
-    buffer = io.StringIO()
-    writer = csv.writer(buffer)
-    writer.writerow([S.GA_WRITE_ADDRESS, S.FILTER_TABLE_NAME, S.GA_WRITE_DPT])
-    for entry in table.entries:
-        writer.writerow(
-            [
-                _safe_cell(entry.address),
-                _safe_cell(entry.name),
-                _safe_cell(dpt_label(entry.datapoint_type)),
-            ]
-        )
-    return buffer.getvalue()
+    return csv_text(
+        (S.GA_WRITE_ADDRESS, S.FILTER_TABLE_NAME, S.GA_WRITE_DPT),
+        (
+            (entry.address, entry.name, dpt_label(entry.datapoint_type))
+            for entry in table.entries
+        ),
+    )

@@ -492,43 +492,15 @@ class ProjectFilesMixin(Declared):
         prompt is answered after that question), and, when both the file there and the local copy
         changed, which one to open, unless ``on_conflict`` says so."""
 
-        # The application programs parsed, out of how many, and the share of their XML.
-        counted = [0, 0]
-        parsed: list[float | None] = [None]
-
-        def show_products() -> None:
-            done, total = counted
-            share = parsed[0]
-            if share is None and total:
-                share = done / total
-            self.set_progress(
-                share,
-                S.PROGRESS_PROJECT_PRODUCTS_COUNT.format(done=done, total=total)
-                if total
-                else S.PROGRESS_PROJECT_PRODUCTS,
-                note=S.PROGRESS_PROJECT_PRODUCTS_NOTE,
-            )
-
-        def products(done: int, total: int) -> None:
-            counted[:] = [done, total]
-            if not total:
-                parsed[0] = None
-            show_products()
-
-        def products_parsed(share: float) -> None:
-            parsed[0] = share
-            show_products()
-
         def worker() -> None:
             self._project_service.build_progress = report
-            self._project_service.product_import_progress = products
-            self._project_service.product_import_share = products_parsed
             service = self._project_service
             before, generation = service.path, service.generation
             try:
-                self._project_service.open(
-                    Path(path), password, on_conflict=on_conflict
-                )
+                with self._showing_product_import():
+                    self._project_service.open(
+                        Path(path), password, on_conflict=on_conflict
+                    )
                 self._prepare_views()
                 self._add_recent(path)
                 if self._project_service.mirroring_active:
@@ -560,8 +532,6 @@ class ProjectFilesMixin(Declared):
                     service.close(write_back=False)
             finally:
                 self._project_service.build_progress = None
-                self._project_service.product_import_progress = None
-                self._project_service.product_import_share = None
 
         def open_version(choice: Choice) -> None:
             self._open_xknx(path, report, password, consented=True, on_conflict=choice)

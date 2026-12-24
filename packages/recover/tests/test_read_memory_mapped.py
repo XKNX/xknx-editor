@@ -144,3 +144,22 @@ async def test_a_table_in_an_eeprom_segment_or_a_memory_write_is_read() -> None:
         programmer = cast(Any, _Programmer(_memory(_BASE + 0x40, _M112_TABLE)))
         read = await _read_memory_mapped(programmer, application)
         assert sorted(read.group_objects) == [0, 1, 2]
+
+
+async def test_without_group_objects_their_table_is_not_read() -> None:
+    class Noting(_Programmer):
+        def __init__(self, memory: dict[int, int]) -> None:
+            super().__init__(memory)
+            self.reads: list[int] = []
+
+        async def read_memory(self, address: int, count: int) -> bytes:
+            self.reads.append(address)
+            return await super().read_memory(address, count)
+
+    application = _application("MV-0705", table_offset=0x40, size=0x80)
+    programmer = Noting(_memory(_BASE + 0x40, _M112_TABLE))
+    read = await _read_memory_mapped(
+        cast(Any, programmer), application, links_only=True
+    )
+    assert read.group_objects == {} and read.unread == ()
+    assert programmer.reads and _BASE + 0x40 not in programmer.reads

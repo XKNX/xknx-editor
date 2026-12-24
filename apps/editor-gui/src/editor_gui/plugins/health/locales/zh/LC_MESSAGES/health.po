@@ -19,8 +19,11 @@ msgstr "未发现问题"
 msgid "{device}: no individual address"
 msgstr "{device}：没有物理地址"
 
-msgid "Duplicate individual address {address} ({device})"
-msgstr "物理地址 {address} 重复（{device}）"
+msgid "Duplicate individual address {address}: {devices}"
+msgstr "物理地址 {address} 重复：{devices}"
+
+msgid "{device} (additional address {index})"
+msgstr "{device}（附加地址 {index}）"
 
 msgid "Invalid individual address {address} ({device})"
 msgstr "物理地址 {address} 无效（{device}）"

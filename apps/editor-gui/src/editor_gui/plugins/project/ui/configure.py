@@ -36,6 +36,11 @@ from editor_gui.plugins.project.service_mixins.carel import is_carel
 from editor_gui.plugins.project.smarttouch import is_smarttouch
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui import name_focus
+from editor_gui.plugins.project.ui.programming_led import (
+    ProgrammingLedActions,
+    programming_led_button,
+    programming_led_state,
+)
 from editor_gui.plugins.project.ui.status_field import status_combo
 from editor_gui.plugins.project.ui.tunnel_group_addresses import (
     ChangeGroupAddresses,
@@ -375,6 +380,7 @@ class ConfigurePanel:
         on_read_device_info: Callable[[Device], None] | None = None,
         on_restart_device: Callable[[Device], None] | None = None,
         on_master_reset_device: Callable[[Device, int], None] | None = None,
+        programming_led: ProgrammingLedActions | None = None,
         suggest_ga: Callable[[Device, ComObject], tuple[str, str]] | None = None,
         get_name_template: Callable[[], str] | None = None,
         set_name_template: Callable[[str], None] | None = None,
@@ -511,6 +517,7 @@ class ConfigurePanel:
         self._on_read_device_info = on_read_device_info
         self._on_restart_device = on_restart_device
         self._on_master_reset_device = on_master_reset_device
+        self._programming_led = programming_led
         # What the change removes from the device; asked about before it is made.
         self._get_change_loss = get_change_loss
         # (node id, program, what is lost) the open "Change Application Program" dialog asks for.
@@ -1268,8 +1275,8 @@ class ConfigurePanel:
             end_combo()
 
     def _render_device_actions(self, device: Device) -> None:
-        """The device's occasional actions (read-out, restart, reset) in one row that wraps when
-        the panel is narrow."""
+        """The device's occasional actions (read-out, programming LED, restart, reset) in one row
+        that wraps when the panel is narrow."""
         enabled = bool(device.individual_address)
         placed = False
 
@@ -1284,6 +1291,9 @@ class ConfigurePanel:
             ):
                 imgui.set_tooltip(S.READOUT_NEEDS_ADDRESS)
             placed = True
+        if self._programming_led is not None:
+            programming_led_button(self._programming_led, device, first=not placed)
+            placed = True
         if self._on_restart_device is not None:
             if placed:
                 _same_line_if_fits(S.BTN_RESTART_DEVICE)
@@ -1296,6 +1306,8 @@ class ConfigurePanel:
             if placed:
                 _same_line_if_fits(S.BTN_RESET_DEVICE)
             self._render_master_reset(device, enabled)
+        if self._programming_led is not None:
+            programming_led_state(self._programming_led, device)
 
     def _render_application_program(self, device: Device) -> None:
         """Change the application program, or update it to the version that replaces it."""
