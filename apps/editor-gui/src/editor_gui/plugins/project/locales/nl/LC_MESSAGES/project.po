@@ -6032,3 +6032,64 @@ msgstr "Wordt aangemaakt: {count}/{total}"
 
 msgid "Without a room: {count}"
 msgstr "Zonder kamer: {count}"
+
+msgid "Move {count} group address"
+msgid_plural "Move {count} group addresses"
+msgstr[0] "{count} groepsadres verplaatsen"
+msgstr[1] "{count} groepsadressen verplaatsen"
+
+msgid "Remove {count} group address"
+msgid_plural "Remove {count} group addresses"
+msgstr[0] "{count} groepsadres verwijderen"
+msgstr[1] "{count} groepsadressen verwijderen"
+
+msgid "Set the data type of {count} group address"
+msgid_plural "Set the data type of {count} group addresses"
+msgstr[0] "Datatype van {count} groepsadres instellen"
+msgstr[1] "Datatype van {count} groepsadressen instellen"
+
+msgid "Nothing was moved, as {count} group address cannot be moved there:"
+msgid_plural "Nothing was moved, as {count} group addresses cannot be moved there:"
+msgstr[0] "Er is niets verplaatst, omdat {count} groepsadres daar niet naartoe kan worden verplaatst:"
+msgstr[1] "Er is niets verplaatst, omdat {count} groepsadressen daar niet naartoe kunnen worden verplaatst:"
+
+msgid "{count} group address"
+msgid_plural "{count} group addresses"
+msgstr[0] "{count} groepsadres"
+msgstr[1] "{count} groepsadressen"
+
+msgid "{count} group address selected"
+msgid_plural "{count} group addresses selected"
+msgstr[0] "{count} groepsadres geselecteerd"
+msgstr[1] "{count} groepsadressen geselecteerd"
+
+msgid "Delete the {count} selected group address? This can be undone."
+msgid_plural "Delete the {count} selected group addresses? This can be undone."
+msgstr[0] "{count} geselecteerd groepsadres verwijderen? Dit kan ongedaan worden gemaakt."
+msgstr[1] "De {count} geselecteerde groepsadressen verwijderen? Dit kan ongedaan worden gemaakt."
+
+msgid "{count} link with a group object is removed too."
+msgid_plural "{count} links with group objects are removed too."
+msgstr[0] "{count} koppeling met een groepsobject wordt ook verwijderd."
+msgstr[1] "{count} koppelingen met groepsobjecten worden ook verwijderd."
+
+msgid "Add to Selection"
+msgstr "Aan selectie toevoegen"
+
+msgid "Remove from Selection"
+msgstr "Uit selectie verwijderen"
+
+msgid "Select Up to Here"
+msgstr "Tot hier selecteren"
+
+msgid "Set Data Type"
+msgstr "Datatype instellen"
+
+msgid "Set Data Type…"
+msgstr "Datatype instellen…"
+
+msgid "Delete Group Addresses"
+msgstr "Groepsadressen verwijderen"
+
+msgid "None of them is linked with a group object."
+msgstr "Geen ervan is gekoppeld aan een groepsobject."

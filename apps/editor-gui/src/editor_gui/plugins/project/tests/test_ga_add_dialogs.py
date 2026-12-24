@@ -214,7 +214,7 @@ def test_group_addresses_are_added_from_the_panel_into_the_chosen_group(
     clicks = Clicks(monkeypatch, group_addresses, add_dialog)
     notes: list[str] = []
     panel = _panel(project, notes)
-    panel._selected_ga_id = dimmer  # pyright: ignore[reportPrivateUsage]
+    panel._selection.choose(dimmer)  # pyright: ignore[reportPrivateUsage]
     _frames(panel)
     # The toolbar button: the group of the selected group address is chosen at first.
     clicks.items.add(f"{S.GA_ADD_GROUP_ADDRESSES}{TOOLBAR_ID}")

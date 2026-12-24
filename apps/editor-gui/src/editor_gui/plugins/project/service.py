@@ -6096,10 +6096,25 @@ class ProjectService(
         """Put a group address into another group ("Move to"): it keeps its number within the
         group when free, else gets the lowest free one; undoable. The reason it cannot be, or
         None."""
+        moved, reason = self._place_group_address(
+            ga_id, range_id, self._native_group_edit
+        )
+        if moved:
+            self._bump()
+        return reason
+
+    def _place_group_address(
+        self,
+        ga_id: int,
+        range_id: int,
+        around: Callable[[], contextlib.AbstractContextManager[None]],
+    ) -> tuple[bool, str | None]:
+        """Move a group address (see :meth:`move_group_address`) without refreshing the views,
+        the edit made inside ``around()``: whether it was, and the reason it cannot be."""
         from xknxeditor.proj import GroupAddressSecurityError
 
         if self._pid is None or self._address_blocked(ga_id):
-            return None
+            return False, None
         try:
             step = functools.partial(
                 self._svc.move_group_address,
@@ -6109,20 +6124,19 @@ class ProjectService(
                 requires_security=self.com_object_requires_security,
             )
             if self._step_blocked(step):
-                return None
+                return False, None
             if (reason := self._group_place_full(step)) is not None:
-                return reason
-            with self._native_group_edit():
+                return False, reason
+            with around():
                 step()
         except KeyError as exc:
-            return str(exc.args[0])
+            return False, str(exc.args[0])
         except GroupAddressSecurityError as exc:
-            return self._new_place_refused(exc)
+            return False, self._new_place_refused(exc)
         except ValueError as exc:
             # The menu offers only groups that hold group addresses; others come from MCP.
-            return S.GA_MOVE_NO_FREE if "no free" in str(exc) else str(exc)
-        self._bump()
-        return None
+            return False, S.GA_MOVE_NO_FREE if "no free" in str(exc) else str(exc)
+        return True, None
 
     def move_group_range(self, range_id: int, parent_id: int | None) -> str | None:
         """Put a middle group with its group addresses below another main group ("Move to"):
@@ -7823,11 +7837,19 @@ class ProjectService(
     ) -> str | None:
         """Paste what "Cut" took: move the elements ``ids`` of ``kind`` to ``target`` as their
         "Move to" or a drop does, all in one undo step; the reason it cannot be (what moved
-        before stays moved), or None."""
+        before stays moved, except that of several group addresses none is moved then), or
+        None."""
         if self._pid is None:
             return None
         if not self.paste_exists(kind, tuple(ids)):
             return S.ELEMENT_DELETED
+        if (
+            kind == "group_address"
+            and target.kind == "group_range"
+            and target.element_id
+            and len(ids) > 1
+        ):
+            return self.move_group_addresses(ids, target.element_id)
         # What is refused is a reason here too, not told on its own.
         token = raise_on_refusal.set(True)
         try:

@@ -6063,3 +6063,72 @@ msgstr "Будет создано: {count}/{total}"
 
 msgid "Without a room: {count}"
 msgstr "Без комнаты: {count}"
+
+msgid "Move {count} group address"
+msgid_plural "Move {count} group addresses"
+msgstr[0] "Переместить {count} групповой адрес"
+msgstr[1] "Переместить {count} групповых адреса"
+msgstr[2] "Переместить {count} групповых адресов"
+
+msgid "Remove {count} group address"
+msgid_plural "Remove {count} group addresses"
+msgstr[0] "Удалить {count} групповой адрес"
+msgstr[1] "Удалить {count} групповых адреса"
+msgstr[2] "Удалить {count} групповых адресов"
+
+msgid "Set the data type of {count} group address"
+msgid_plural "Set the data type of {count} group addresses"
+msgstr[0] "Задать тип данных {count} группового адреса"
+msgstr[1] "Задать тип данных {count} групповых адресов"
+msgstr[2] "Задать тип данных {count} групповых адресов"
+
+msgid "Nothing was moved, as {count} group address cannot be moved there:"
+msgid_plural "Nothing was moved, as {count} group addresses cannot be moved there:"
+msgstr[0] "Ничего не перемещено, так как туда нельзя переместить {count} групповой адрес:"
+msgstr[1] "Ничего не перемещено, так как туда нельзя переместить {count} групповых адреса:"
+msgstr[2] "Ничего не перемещено, так как туда нельзя переместить {count} групповых адресов:"
+
+msgid "{count} group address"
+msgid_plural "{count} group addresses"
+msgstr[0] "{count} групповой адрес"
+msgstr[1] "{count} групповых адреса"
+msgstr[2] "{count} групповых адресов"
+
+msgid "{count} group address selected"
+msgid_plural "{count} group addresses selected"
+msgstr[0] "Выбран {count} групповой адрес"
+msgstr[1] "Выбрано {count} групповых адреса"
+msgstr[2] "Выбрано {count} групповых адресов"
+
+msgid "Delete the {count} selected group address? This can be undone."
+msgid_plural "Delete the {count} selected group addresses? This can be undone."
+msgstr[0] "Удалить {count} выбранный групповой адрес? Это можно отменить."
+msgstr[1] "Удалить {count} выбранных групповых адреса? Это можно отменить."
+msgstr[2] "Удалить {count} выбранных групповых адресов? Это можно отменить."
+
+msgid "{count} link with a group object is removed too."
+msgid_plural "{count} links with group objects are removed too."
+msgstr[0] "Также будет удалена {count} связь с групповым объектом."
+msgstr[1] "Также будут удалены {count} связи с групповыми объектами."
+msgstr[2] "Также будет удалено {count} связей с групповыми объектами."
+
+msgid "Add to Selection"
+msgstr "Добавить к выделению"
+
+msgid "Remove from Selection"
+msgstr "Убрать из выделения"
+
+msgid "Select Up to Here"
+msgstr "Выделить до этого места"
+
+msgid "Set Data Type"
+msgstr "Задать тип данных"
+
+msgid "Set Data Type…"
+msgstr "Задать тип данных…"
+
+msgid "Delete Group Addresses"
+msgstr "Удалить групповые адреса"
+
+msgid "None of them is linked with a group object."
+msgstr "Ни один из них не связан с групповым объектом."

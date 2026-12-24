@@ -1,14 +1,18 @@
+import contextlib
 import functools
 from collections.abc import (
+    Callable,
     Collection,
     Iterable,
     Mapping,
+    Sequence,
 )
 from dataclasses import dataclass, field, replace
 from typing import TYPE_CHECKING, NamedTuple
 
 from editor_gui.concurrency import (
     io_guarded,
+    raise_on_refusal,
     revision_cached,
     revision_cached_by_args,
 )
@@ -31,6 +35,7 @@ from editor_gui.plugins.project.service_mixins.security_rules import (
     _bus_interfaces,
 )
 from editor_gui.plugins.project.service_mixins.topology import _Area, _Line, _line_of
+from editor_gui.plugins.project.strings import S
 from xknxeditor.proj.core.addressing import (
     format_ga,
     parse_ga,
@@ -66,10 +71,29 @@ __all__ = [
 ]
 
 
+# The most group addresses a message names that several cannot be moved for.
+_REFUSED_SHOWN = 10
+
+
+class _NoneChanged(Exception):
+    """Takes back the edits of several group addresses, as one of them is refused; its text is
+    the reason."""
+
+
 def _three_level_address(raw: int) -> str:
     """A raw 16-bit group-address value as a three-level string ("1/2/3"); a fallback for a
     routed address the project has no group address for."""
     return f"{(raw >> 11) & 0x1F}/{(raw >> 8) & 0x7}/{raw & 0xFF}"
+
+
+def _none_moved_text(refused: Sequence[str]) -> str:
+    """The message that no group address was moved, with the first of those ``refused`` and
+    why."""
+    count = len(refused)
+    lines = [S.GA_NONE_MOVED(count).format(count=count), *refused[:_REFUSED_SHOWN]]
+    if (more := count - _REFUSED_SHOWN) > 0:
+        lines.append(S.PARAMETER_REMOVED_LINKS_MORE.format(count=more))
+    return "\n".join(lines)
 
 
 def _parse_group_address(text: str) -> int | None:
@@ -367,6 +391,128 @@ class GroupLinksMixin(Declared):
         if format_ga(value, style) != address:
             return []
         return self._svc.group_address_ids(self._pid, value)
+
+    def group_address_link_count(self, ga_ids: Collection[int]) -> int:
+        """How many links of group objects the group addresses ``ga_ids`` have together."""
+        wanted = set(ga_ids)
+        return sum(link.group_address_id in wanted for link in self.device_links())
+
+    def _edit_group_addresses(
+        self,
+        ga_ids: Sequence[int],
+        edits: Callable[[], int],
+        label: Callable[[int], str],
+        *,
+        structural: bool = False,
+    ) -> str | None:
+        """Make ``edits``, which change the group addresses ``ga_ids`` and give how many they
+        changed, as one undo step named by ``label``: either all of them or none. The reason
+        they cannot be made, or None."""
+        if self._pid is None or not ga_ids:
+            return None
+        if not all(map(self.has_group_address, ga_ids)):
+            return S.ELEMENT_DELETED
+        changed = 0
+        # What is refused is a reason here too, not told on its own.
+        token = raise_on_refusal.set(True)
+        try:
+            self._refuse_edit(self.group_address_conflict(set(ga_ids)))
+            with (
+                self.one_undo_step(
+                    lambda: label(changed), atomic=True, structural=structural
+                ),
+                self._native_group_edit(),
+            ):
+                changed = edits()
+        except (ValueError, _NoneChanged) as exc:
+            return str(exc)
+        finally:
+            raise_on_refusal.reset(token)
+        return None
+
+    def move_group_addresses(self, ga_ids: Sequence[int], range_id: int) -> str | None:
+        """Put several group addresses into another group, each as :meth:`move_group_address`
+        does, one undo step. When some cannot be moved none is, and the reason names them;
+        None when they were. Those that are in the group already stay as they are."""
+        shown = {
+            ga.id: f"{ga.address} {ga.name}".strip() for ga in self.group_addresses
+        }
+        inside = set(self._addresses_directly_in(range_id))
+        moving = [ga_id for ga_id in ga_ids if ga_id not in inside]
+
+        def move() -> int:
+            refused: list[str] = []
+            for ga_id in moving:
+                _, reason = self._place_group_address(
+                    ga_id, range_id, contextlib.nullcontext
+                )
+                if reason:
+                    refused.append(f"{shown.get(ga_id, ga_id)}: {reason}")
+            if refused:
+                raise _NoneChanged(_none_moved_text(refused))
+            return len(moving)
+
+        return self._edit_group_addresses(
+            moving,
+            move,
+            lambda count: S.HISTORY_EV_MOVE_GROUP_ADDRESSES(count).format(count=count),
+            structural=True,
+        )
+
+    def _addresses_directly_in(self, range_id: int) -> list[int]:
+        """The ids of the group addresses in the group ``range_id`` itself."""
+        stack = list(self.get_group_range_tree())
+        while stack:
+            node = stack.pop()
+            if node.id == range_id:
+                return [ga.id for ga in node.group_addresses]
+            stack.extend(node.children)
+        return []
+
+    def remove_group_addresses(self, ga_ids: Sequence[int]) -> str | None:
+        """Delete several group addresses with their links, one undo step. The reason they
+        cannot be deleted (none is then), or None."""
+
+        def remove() -> int:
+            assert self._pid is not None
+            for ga_id in ga_ids:
+                step = functools.partial(
+                    self._svc.remove_group_address, self._pid, ga_id
+                )
+                self._step_blocked(step)
+                step()
+            return len(ga_ids)
+
+        return self._edit_group_addresses(
+            ga_ids,
+            remove,
+            lambda count: S.HISTORY_EV_REMOVE_GROUP_ADDRESSES(count).format(
+                count=count
+            ),
+        )
+
+    def set_group_addresses_dpt(
+        self, ga_ids: Sequence[int], dpt: str | None
+    ) -> str | None:
+        """Set the data point type of several group addresses (None or "" for none), one undo
+        step. The reason it cannot be set (for none is it then), or None."""
+
+        def set_type() -> int:
+            assert self._pid is not None
+            return sum(
+                self._svc.set_group_address_datapoint_type(
+                    self._pid, ga_id, dpt or None
+                )
+                for ga_id in ga_ids
+            )
+
+        return self._edit_group_addresses(
+            ga_ids,
+            set_type,
+            lambda count: S.HISTORY_EV_SET_GROUP_ADDRESSES_DPT(count).format(
+                count=count
+            ),
+        )
 
     @io_guarded(lambda: False)
     def has_link(self, link_id: int) -> bool:

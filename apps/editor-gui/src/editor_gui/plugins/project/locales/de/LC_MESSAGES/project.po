@@ -6129,3 +6129,64 @@ msgstr "Werden erstellt: {count}/{total}"
 
 msgid "Without a room: {count}"
 msgstr "Ohne Raum: {count}"
+
+msgid "Move {count} group address"
+msgid_plural "Move {count} group addresses"
+msgstr[0] "{count} Gruppenadresse verschieben"
+msgstr[1] "{count} Gruppenadressen verschieben"
+
+msgid "Remove {count} group address"
+msgid_plural "Remove {count} group addresses"
+msgstr[0] "{count} Gruppenadresse entfernen"
+msgstr[1] "{count} Gruppenadressen entfernen"
+
+msgid "Set the data type of {count} group address"
+msgid_plural "Set the data type of {count} group addresses"
+msgstr[0] "Datentyp von {count} Gruppenadresse festlegen"
+msgstr[1] "Datentyp von {count} Gruppenadressen festlegen"
+
+msgid "Nothing was moved, as {count} group address cannot be moved there:"
+msgid_plural "Nothing was moved, as {count} group addresses cannot be moved there:"
+msgstr[0] "Es wurde nichts verschoben, da {count} Gruppenadresse nicht dorthin verschoben werden kann:"
+msgstr[1] "Es wurde nichts verschoben, da {count} Gruppenadressen nicht dorthin verschoben werden können:"
+
+msgid "{count} group address"
+msgid_plural "{count} group addresses"
+msgstr[0] "{count} Gruppenadresse"
+msgstr[1] "{count} Gruppenadressen"
+
+msgid "{count} group address selected"
+msgid_plural "{count} group addresses selected"
+msgstr[0] "{count} Gruppenadresse ausgewählt"
+msgstr[1] "{count} Gruppenadressen ausgewählt"
+
+msgid "Delete the {count} selected group address? This can be undone."
+msgid_plural "Delete the {count} selected group addresses? This can be undone."
+msgstr[0] "{count} ausgewählte Gruppenadresse löschen? Dies kann rückgängig gemacht werden."
+msgstr[1] "Die {count} ausgewählten Gruppenadressen löschen? Dies kann rückgängig gemacht werden."
+
+msgid "{count} link with a group object is removed too."
+msgid_plural "{count} links with group objects are removed too."
+msgstr[0] "{count} Verbindung mit einem Kommunikationsobjekt wird ebenfalls entfernt."
+msgstr[1] "{count} Verbindungen mit Kommunikationsobjekten werden ebenfalls entfernt."
+
+msgid "Add to Selection"
+msgstr "Zur Auswahl hinzufügen"
+
+msgid "Remove from Selection"
+msgstr "Aus der Auswahl entfernen"
+
+msgid "Select Up to Here"
+msgstr "Bis hierher auswählen"
+
+msgid "Set Data Type"
+msgstr "Datentyp festlegen"
+
+msgid "Set Data Type…"
+msgstr "Datentyp festlegen…"
+
+msgid "Delete Group Addresses"
+msgstr "Gruppenadressen löschen"
+
+msgid "None of them is linked with a group object."
+msgstr "Keine davon ist mit einem Kommunikationsobjekt verbunden."

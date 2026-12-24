@@ -6089,3 +6089,72 @@ msgstr "Vytvorí sa: {count}/{total}"
 
 msgid "Without a room: {count}"
 msgstr "Bez miestnosti: {count}"
+
+msgid "Move {count} group address"
+msgid_plural "Move {count} group addresses"
+msgstr[0] "Presunúť {count} skupinovú adresu"
+msgstr[1] "Presunúť {count} skupinové adresy"
+msgstr[2] "Presunúť {count} skupinových adries"
+
+msgid "Remove {count} group address"
+msgid_plural "Remove {count} group addresses"
+msgstr[0] "Odstrániť {count} skupinovú adresu"
+msgstr[1] "Odstrániť {count} skupinové adresy"
+msgstr[2] "Odstrániť {count} skupinových adries"
+
+msgid "Set the data type of {count} group address"
+msgid_plural "Set the data type of {count} group addresses"
+msgstr[0] "Nastaviť dátový typ {count} skupinovej adresy"
+msgstr[1] "Nastaviť dátový typ {count} skupinových adries"
+msgstr[2] "Nastaviť dátový typ {count} skupinových adries"
+
+msgid "Nothing was moved, as {count} group address cannot be moved there:"
+msgid_plural "Nothing was moved, as {count} group addresses cannot be moved there:"
+msgstr[0] "Nič sa nepresunulo, pretože tam nemožno presunúť {count} skupinovú adresu:"
+msgstr[1] "Nič sa nepresunulo, pretože tam nemožno presunúť {count} skupinové adresy:"
+msgstr[2] "Nič sa nepresunulo, pretože tam nemožno presunúť {count} skupinových adries:"
+
+msgid "{count} group address"
+msgid_plural "{count} group addresses"
+msgstr[0] "{count} skupinová adresa"
+msgstr[1] "{count} skupinové adresy"
+msgstr[2] "{count} skupinových adries"
+
+msgid "{count} group address selected"
+msgid_plural "{count} group addresses selected"
+msgstr[0] "Vybraná {count} skupinová adresa"
+msgstr[1] "Vybrané {count} skupinové adresy"
+msgstr[2] "Vybraných {count} skupinových adries"
+
+msgid "Delete the {count} selected group address? This can be undone."
+msgid_plural "Delete the {count} selected group addresses? This can be undone."
+msgstr[0] "Odstrániť {count} vybranú skupinovú adresu? Túto akciu je možné vrátiť späť."
+msgstr[1] "Odstrániť {count} vybrané skupinové adresy? Túto akciu je možné vrátiť späť."
+msgstr[2] "Odstrániť {count} vybraných skupinových adries? Túto akciu je možné vrátiť späť."
+
+msgid "{count} link with a group object is removed too."
+msgid_plural "{count} links with group objects are removed too."
+msgstr[0] "Odstráni sa aj {count} prepojenie so skupinovým objektom."
+msgstr[1] "Odstránia sa aj {count} prepojenia so skupinovými objektmi."
+msgstr[2] "Odstráni sa aj {count} prepojení so skupinovými objektmi."
+
+msgid "Add to Selection"
+msgstr "Pridať k výberu"
+
+msgid "Remove from Selection"
+msgstr "Odobrať z výberu"
+
+msgid "Select Up to Here"
+msgstr "Vybrať až sem"
+
+msgid "Set Data Type"
+msgstr "Nastaviť dátový typ"
+
+msgid "Set Data Type…"
+msgstr "Nastaviť dátový typ…"
+
+msgid "Delete Group Addresses"
+msgstr "Odstrániť skupinové adresy"
+
+msgid "None of them is linked with a group object."
+msgstr "Žiadna z nich nie je prepojená so skupinovým objektom."

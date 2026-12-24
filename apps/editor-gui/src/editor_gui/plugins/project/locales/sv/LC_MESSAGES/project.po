@@ -5998,3 +5998,64 @@ msgstr "Skapas: {count}/{total}"
 
 msgid "Without a room: {count}"
 msgstr "Utan rum: {count}"
+
+msgid "Move {count} group address"
+msgid_plural "Move {count} group addresses"
+msgstr[0] "Flytta {count} gruppadress"
+msgstr[1] "Flytta {count} gruppadresser"
+
+msgid "Remove {count} group address"
+msgid_plural "Remove {count} group addresses"
+msgstr[0] "Ta bort {count} gruppadress"
+msgstr[1] "Ta bort {count} gruppadresser"
+
+msgid "Set the data type of {count} group address"
+msgid_plural "Set the data type of {count} group addresses"
+msgstr[0] "Ange datatypen för {count} gruppadress"
+msgstr[1] "Ange datatypen för {count} gruppadresser"
+
+msgid "Nothing was moved, as {count} group address cannot be moved there:"
+msgid_plural "Nothing was moved, as {count} group addresses cannot be moved there:"
+msgstr[0] "Inget flyttades, eftersom {count} gruppadress inte kan flyttas dit:"
+msgstr[1] "Inget flyttades, eftersom {count} gruppadresser inte kan flyttas dit:"
+
+msgid "{count} group address"
+msgid_plural "{count} group addresses"
+msgstr[0] "{count} gruppadress"
+msgstr[1] "{count} gruppadresser"
+
+msgid "{count} group address selected"
+msgid_plural "{count} group addresses selected"
+msgstr[0] "{count} gruppadress vald"
+msgstr[1] "{count} gruppadresser valda"
+
+msgid "Delete the {count} selected group address? This can be undone."
+msgid_plural "Delete the {count} selected group addresses? This can be undone."
+msgstr[0] "Ta bort {count} vald gruppadress? Detta kan ångras."
+msgstr[1] "Ta bort de {count} valda gruppadresserna? Detta kan ångras."
+
+msgid "{count} link with a group object is removed too."
+msgid_plural "{count} links with group objects are removed too."
+msgstr[0] "{count} koppling till ett gruppobjekt tas också bort."
+msgstr[1] "{count} kopplingar till gruppobjekt tas också bort."
+
+msgid "Add to Selection"
+msgstr "Lägg till i markeringen"
+
+msgid "Remove from Selection"
+msgstr "Ta bort från markeringen"
+
+msgid "Select Up to Here"
+msgstr "Markera hit"
+
+msgid "Set Data Type"
+msgstr "Ange datatyp"
+
+msgid "Set Data Type…"
+msgstr "Ange datatyp…"
+
+msgid "Delete Group Addresses"
+msgstr "Ta bort gruppadresser"
+
+msgid "None of them is linked with a group object."
+msgstr "Ingen av dem är kopplad till ett gruppobjekt."

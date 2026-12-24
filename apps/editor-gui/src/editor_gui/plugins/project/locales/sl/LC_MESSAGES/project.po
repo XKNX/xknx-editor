@@ -6153,3 +6153,80 @@ msgstr "Ustvarjeno bo: {count}/{total}"
 
 msgid "Without a room: {count}"
 msgstr "Brez prostora: {count}"
+
+msgid "Move {count} group address"
+msgid_plural "Move {count} group addresses"
+msgstr[0] "Premik {count} skupinskega naslova"
+msgstr[1] "Premik {count} skupinskih naslovov"
+msgstr[2] "Premik {count} skupinskih naslovov"
+msgstr[3] "Premik {count} skupinskih naslovov"
+
+msgid "Remove {count} group address"
+msgid_plural "Remove {count} group addresses"
+msgstr[0] "Odstranitev {count} skupinskega naslova"
+msgstr[1] "Odstranitev {count} skupinskih naslovov"
+msgstr[2] "Odstranitev {count} skupinskih naslovov"
+msgstr[3] "Odstranitev {count} skupinskih naslovov"
+
+msgid "Set the data type of {count} group address"
+msgid_plural "Set the data type of {count} group addresses"
+msgstr[0] "Nastavitev podatkovnega tipa {count} skupinskega naslova"
+msgstr[1] "Nastavitev podatkovnega tipa {count} skupinskih naslovov"
+msgstr[2] "Nastavitev podatkovnega tipa {count} skupinskih naslovov"
+msgstr[3] "Nastavitev podatkovnega tipa {count} skupinskih naslovov"
+
+msgid "Nothing was moved, as {count} group address cannot be moved there:"
+msgid_plural "Nothing was moved, as {count} group addresses cannot be moved there:"
+msgstr[0] "Nič ni bilo premaknjeno, ker tja ni mogoče premakniti {count} skupinskega naslova:"
+msgstr[1] "Nič ni bilo premaknjeno, ker tja ni mogoče premakniti {count} skupinskih naslovov:"
+msgstr[2] "Nič ni bilo premaknjeno, ker tja ni mogoče premakniti {count} skupinskih naslovov:"
+msgstr[3] "Nič ni bilo premaknjeno, ker tja ni mogoče premakniti {count} skupinskih naslovov:"
+
+msgid "{count} group address"
+msgid_plural "{count} group addresses"
+msgstr[0] "{count} skupinski naslov"
+msgstr[1] "{count} skupinska naslova"
+msgstr[2] "{count} skupinski naslovi"
+msgstr[3] "{count} skupinskih naslovov"
+
+msgid "{count} group address selected"
+msgid_plural "{count} group addresses selected"
+msgstr[0] "Izbran {count} skupinski naslov"
+msgstr[1] "Izbrana {count} skupinska naslova"
+msgstr[2] "Izbrani {count} skupinski naslovi"
+msgstr[3] "Izbranih {count} skupinskih naslovov"
+
+msgid "Delete the {count} selected group address? This can be undone."
+msgid_plural "Delete the {count} selected group addresses? This can be undone."
+msgstr[0] "Želite izbrisati {count} izbrani skupinski naslov? To je mogoče razveljaviti."
+msgstr[1] "Želite izbrisati {count} izbrana skupinska naslova? To je mogoče razveljaviti."
+msgstr[2] "Želite izbrisati {count} izbrane skupinske naslove? To je mogoče razveljaviti."
+msgstr[3] "Želite izbrisati {count} izbranih skupinskih naslovov? To je mogoče razveljaviti."
+
+msgid "{count} link with a group object is removed too."
+msgid_plural "{count} links with group objects are removed too."
+msgstr[0] "Odstrani se tudi {count} povezava s komunikacijskim objektom."
+msgstr[1] "Odstranita se tudi {count} povezavi s komunikacijskimi objekti."
+msgstr[2] "Odstranijo se tudi {count} povezave s komunikacijskimi objekti."
+msgstr[3] "Odstrani se tudi {count} povezav s komunikacijskimi objekti."
+
+msgid "Add to Selection"
+msgstr "Dodaj k izboru"
+
+msgid "Remove from Selection"
+msgstr "Odstrani iz izbora"
+
+msgid "Select Up to Here"
+msgstr "Izberi do sem"
+
+msgid "Set Data Type"
+msgstr "Nastavi podatkovni tip"
+
+msgid "Set Data Type…"
+msgstr "Nastavi podatkovni tip…"
+
+msgid "Delete Group Addresses"
+msgstr "Brisanje skupinskih naslovov"
+
+msgid "None of them is linked with a group object."
+msgstr "Nobeden od njih ni povezan s komunikacijskim objektom."

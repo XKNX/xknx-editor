@@ -5930,3 +5930,56 @@ msgstr "作成予定：{count}/{total}"
 
 msgid "Without a room: {count}"
 msgstr "部屋なし：{count}"
+
+msgid "Move {count} group address"
+msgid_plural "Move {count} group addresses"
+msgstr[0] "{count}件のグループ・アドレスを移動"
+
+msgid "Remove {count} group address"
+msgid_plural "Remove {count} group addresses"
+msgstr[0] "{count}件のグループ・アドレスを削除"
+
+msgid "Set the data type of {count} group address"
+msgid_plural "Set the data type of {count} group addresses"
+msgstr[0] "{count}件のグループ・アドレスのデータ・タイプを設定"
+
+msgid "Nothing was moved, as {count} group address cannot be moved there:"
+msgid_plural "Nothing was moved, as {count} group addresses cannot be moved there:"
+msgstr[0] "{count}件のグループ・アドレスをそこへ移動できないため、何も移動しませんでした:"
+
+msgid "{count} group address"
+msgid_plural "{count} group addresses"
+msgstr[0] "{count}件のグループ・アドレス"
+
+msgid "{count} group address selected"
+msgid_plural "{count} group addresses selected"
+msgstr[0] "{count}件のグループ・アドレスを選択中"
+
+msgid "Delete the {count} selected group address? This can be undone."
+msgid_plural "Delete the {count} selected group addresses? This can be undone."
+msgstr[0] "選択した{count}件のグループ・アドレスを削除しますか? 元に戻すことができます。"
+
+msgid "{count} link with a group object is removed too."
+msgid_plural "{count} links with group objects are removed too."
+msgstr[0] "グループオブジェクトとのリンク{count}件も削除されます。"
+
+msgid "Add to Selection"
+msgstr "選択に追加"
+
+msgid "Remove from Selection"
+msgstr "選択から除外"
+
+msgid "Select Up to Here"
+msgstr "ここまで選択"
+
+msgid "Set Data Type"
+msgstr "データ・タイプを設定"
+
+msgid "Set Data Type…"
+msgstr "データ・タイプを設定…"
+
+msgid "Delete Group Addresses"
+msgstr "グループ・アドレスを削除"
+
+msgid "None of them is linked with a group object."
+msgstr "いずれもグループオブジェクトにリンクされていません。"

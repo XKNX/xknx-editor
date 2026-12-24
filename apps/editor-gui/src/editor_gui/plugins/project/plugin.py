@@ -567,6 +567,11 @@ class ProjectPlugin:
             reading=api.project.reading,
             get_session=lambda: api.project.download_generation,
             is_open=lambda: api.project.is_open,
+            on_move_gas=api.project.move_group_addresses,
+            on_remove_gas=api.project.remove_group_addresses,
+            count_links=api.project.group_address_link_count,
+            on_set_dpt=api.project.set_group_addresses_dpt,
+            dpt_names=lambda: cached_master_names(api.connection.master),
         )
 
         # Drawn below a group address's details with its raw address (e.g. what uses it in Home
@@ -4018,6 +4023,11 @@ class ProjectPlugin:
             return True
         if kind == "element":
             element_kind, element_id = cast(tuple[str, int], key)
+            if (
+                element_kind == "group_address"
+                and self._group_addresses_panel.render_several(element_id)
+            ):
+                return True
             element = self._api.project.element_details(element_kind, element_id)
             if element is None:
                 return False

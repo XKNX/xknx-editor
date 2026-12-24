@@ -437,7 +437,7 @@ def _select_address(editor: Editor) -> Any:
     editor.project.set_comment("group_address", _SECOND, "A comment")
     editor.project.request_group_address(_SECOND)
     _frames(panel.render)
-    assert panel._selected_ga_id == _SECOND
+    assert panel._selection.lead == _SECOND
     assert panel._selected_ga_text == "1/1/2  A address 2"
     assert panel._selected_ga_comment == "A comment"
     return panel
@@ -452,7 +452,7 @@ def test_no_group_address_is_selected_in_another_project(
     switch(editor)
     before = editor.addresses()
     _frames(panel.render, keys=(imgui.Key.delete,))
-    assert panel._selected_ga_id is None
+    assert panel._selection.lead is None
     assert panel._selected_ga_text == panel._selected_ga_comment == ""
     assert panel._shortcut_row is None
     assert editor.addresses() == before
@@ -471,7 +471,7 @@ def test_the_group_address_stays_selected_after_save_as(editor: Editor) -> None:
     panel = _select_address(editor)
     editor.project.save_as(editor.folder / "copy.xknx")
     _frames(panel.render)
-    assert panel._selected_ga_id == _SECOND
+    assert panel._selection.lead == _SECOND
 
 
 def test_no_group_is_selected_in_another_project(editor: Editor) -> None:
@@ -490,7 +490,7 @@ def test_a_group_address_requested_after_the_switch_is_selected(
     editor.open("B")
     editor.project.request_group_address(_FIRST)
     _frames(panel.render)
-    assert panel._selected_ga_id == _FIRST
+    assert panel._selection.lead == _FIRST
     assert panel._selected_ga_text == "1/1/1  B address 1"
 
 
