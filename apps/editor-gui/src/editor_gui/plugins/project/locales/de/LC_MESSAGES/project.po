@@ -450,8 +450,11 @@ msgstr "Linie {number} entfernt"
 msgid "Line: {old} -> {new}"
 msgstr "Linie: {old} -> {new}"
 
-msgid "Cannot run: the project was changed since it was opened and may no longer match the device. Undo the changes of this session, or reopen the project."
-msgstr "Kann nicht ausgeführt werden: Das Projekt wurde seit dem Öffnen geändert und passt eventuell nicht mehr zum Gerät. Machen Sie die Änderungen dieser Sitzung rückgängig oder öffnen Sie das Projekt erneut."
+msgid "Cannot run: the project was changed since it was opened, and something is still to be downloaded for this device. Download it, undo the changes of this session, or reopen the project."
+msgstr "Kann nicht ausgeführt werden: Das Projekt wurde seit dem Öffnen geändert, und für dieses Gerät steht noch eine Programmierung aus. Programmieren Sie es, machen Sie die Änderungen dieser Sitzung rückgängig oder öffnen Sie das Projekt erneut."
+
+msgid "Cannot run: a change since the project was opened can concern this device, although it is not marked as to be downloaded. Run a full download, undo the changes of this session, or reopen the project."
+msgstr "Kann nicht ausgeführt werden: Eine Änderung seit dem Öffnen des Projekts kann dieses Gerät betreffen, obwohl für es keine Programmierung aussteht. Programmieren Sie es vollständig, machen Sie die Änderungen dieser Sitzung rückgängig oder öffnen Sie das Projekt erneut."
 
 msgid "Duplicate"
 msgstr "Duplizieren"

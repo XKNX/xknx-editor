@@ -1105,8 +1105,11 @@ msgstr "Testi dështoi"
 msgid "Read-only test: compares what a download would write with what is on the device. Nothing is written to the device."
 msgstr "Test vetëm për lexim: krahason të dhënat që do të shkruheshin në pajisje gjatë programimit me të dhënat që ndodhen aktualisht në të. Asgjë nuk shkruhet në pajisje."
 
-msgid "Cannot run: the project was changed since it was opened and may no longer match the device. Undo the changes of this session, or reopen the project."
-msgstr "Nuk mund të ekzekutohet: projekti është ndryshuar që kur u hap dhe mund të mos përputhet më me pajisjen. Zhbëni ndryshimet e kësaj seance ose rihapeni projektin."
+msgid "Cannot run: the project was changed since it was opened, and something is still to be downloaded for this device. Download it, undo the changes of this session, or reopen the project."
+msgstr "Nuk mund të ekzekutohet: projekti është ndryshuar që kur u hap dhe programimi i kësaj pajisjeje është ende në pritje. Programojeni, zhbëni ndryshimet e këtij sesioni ose rihapni projektin."
+
+msgid "Cannot run: a change since the project was opened can concern this device, although it is not marked as to be downloaded. Run a full download, undo the changes of this session, or reopen the project."
+msgstr "Nuk mund të ekzekutohet: një ndryshim që nga hapja e projektit mund të ketë të bëjë me këtë pajisje, edhe pse programimi i saj nuk është shënuar në pritje. Kryeni një programim të plotë, zhbëni ndryshimet e këtij sesioni ose rihapni projektin."
 
 msgid "Cannot run: no KNX connection. Connect to a gateway ({menu} menu) and make sure the device is reachable at its individual address."
 msgstr "Nuk mund të ekzekutohet: pa lidhje KNX. Lidhuni me një gateway (menyja {menu}) dhe sigurohuni që pajisja arrihet në adresën e saj individuale."

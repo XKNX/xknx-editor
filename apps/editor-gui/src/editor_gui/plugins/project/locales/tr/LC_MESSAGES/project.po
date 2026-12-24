@@ -1105,8 +1105,11 @@ msgstr "Değerlendirme başarısız"
 msgid "Read-only test: compares what a download would write with what is on the device. Nothing is written to the device."
 msgstr "Salt okunur test: bir indirmenin yazacaklarını cihazdakilerle karşılaştırır. Cihaza hiçbir şey yazılmaz."
 
-msgid "Cannot run: the project was changed since it was opened and may no longer match the device. Undo the changes of this session, or reopen the project."
-msgstr "Çalıştırılamıyor: proje açıldığından beri değiştirildi ve artık cihazla eşleşmeyebilir. Bu oturumdaki değişiklikleri geri alın veya projeyi yeniden açın."
+msgid "Cannot run: the project was changed since it was opened, and something is still to be downloaded for this device. Download it, undo the changes of this session, or reopen the project."
+msgstr "Çalıştırılamıyor: proje açıldıktan sonra değiştirildi ve bu cihaz hâlâ programlama bekliyor. Cihazı programlayın, bu oturumdaki değişiklikleri geri alın veya projeyi yeniden açın."
+
+msgid "Cannot run: a change since the project was opened can concern this device, although it is not marked as to be downloaded. Run a full download, undo the changes of this session, or reopen the project."
+msgstr "Çalıştırılamıyor: proje açıldıktan sonra yapılan bir değişiklik, programlama bekliyor olarak işaretlenmemiş olsa da bu cihazı ilgilendirebilir. Tam yükleme yapın, bu oturumdaki değişiklikleri geri alın veya projeyi yeniden açın."
 
 msgid "Cannot run: no KNX connection. Connect to a gateway ({menu} menu) and make sure the device is reachable at its individual address."
 msgstr "Çalıştırılamıyor: KNX bağlantısı yok. Bir ağ geçidine bağlanın ({menu} menüsü) ve cihaza bireysel adresinden erişilebildiğinden emin olun."

@@ -5258,11 +5258,19 @@ class ProjectStrings:
         )
 
     @property
-    def PREFLIGHT_PROJECT_MODIFIED(self) -> str:
+    def PREFLIGHT_NOT_DOWNLOADED(self) -> str:
         return _(
-            "Cannot run: the project was changed since it was opened and may no "
-            "longer match the device. Undo the changes of this session, or "
-            "reopen the project."
+            "Cannot run: the project was changed since it was opened, and something "
+            "is still to be downloaded for this device. Download it, undo the changes "
+            "of this session, or reopen the project."
+        )
+
+    @property
+    def PREFLIGHT_EDIT_NOT_LISTED(self) -> str:
+        return _(
+            "Cannot run: a change since the project was opened can concern this "
+            "device, although it is not marked as to be downloaded. Run a full "
+            "download, undo the changes of this session, or reopen the project."
         )
 
     @property

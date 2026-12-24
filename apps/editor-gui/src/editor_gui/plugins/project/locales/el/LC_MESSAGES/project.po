@@ -1105,8 +1105,11 @@ msgstr "Η αξιολόγηση απέτυχε"
 msgid "Read-only test: compares what a download would write with what is on the device. Nothing is written to the device."
 msgstr "Δοκιμή μόνο ανάγνωσης: συγκρίνει ό,τι θα έγραφε μια λήψη με ό,τι υπάρχει στη συσκευή. Δεν γράφεται τίποτα στη συσκευή."
 
-msgid "Cannot run: the project was changed since it was opened and may no longer match the device. Undo the changes of this session, or reopen the project."
-msgstr "Δεν είναι δυνατή η εκτέλεση: το έργο άλλαξε από τότε που ανοίχτηκε και ενδέχεται να μην αντιστοιχεί πλέον στη συσκευή. Αναιρέστε τις αλλαγές αυτής της συνεδρίας ή ανοίξτε ξανά το έργο."
+msgid "Cannot run: the project was changed since it was opened, and something is still to be downloaded for this device. Download it, undo the changes of this session, or reopen the project."
+msgstr "Δεν είναι δυνατή η εκτέλεση: το έργο άλλαξε από τότε που ανοίχτηκε και εκκρεμεί ακόμη προγραμματισμός για αυτήν τη συσκευή. Προγραμματίστε την, αναιρέστε τις αλλαγές αυτής της συνεδρίας ή ανοίξτε ξανά το έργο."
+
+msgid "Cannot run: a change since the project was opened can concern this device, although it is not marked as to be downloaded. Run a full download, undo the changes of this session, or reopen the project."
+msgstr "Δεν είναι δυνατή η εκτέλεση: μια αλλαγή μετά το άνοιγμα του έργου μπορεί να αφορά αυτήν τη συσκευή, αν και δεν εμφανίζεται εκκρεμής προγραμματισμός. Εκτελέστε πλήρη φόρτιση, αναιρέστε τις αλλαγές αυτής της συνεδρίας ή ανοίξτε ξανά το έργο."
 
 msgid "Cannot run: no KNX connection. Connect to a gateway ({menu} menu) and make sure the device is reachable at its individual address."
 msgstr "Δεν είναι δυνατή η εκτέλεση: δεν υπάρχει σύνδεση KNX. Συνδεθείτε σε ένα gateway (μενού {menu}) και βεβαιωθείτε ότι η συσκευή είναι προσβάσιμη στην ατομική της διεύθυνση."

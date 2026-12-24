@@ -1592,6 +1592,12 @@ class OperationsService:
 
         if item.scope is None:
             return None
+        # An MCP client previews its edits with the test, before it downloads them.
+        if item.origin is None and (
+            refusal := self._api.project.test_programming_refusal(item.node_id)
+        ):
+            item.message = refusal
+            return None
         label = device_label(device)
         view = TestView(
             self._runtime_managed_addresses(device),
@@ -1640,10 +1646,11 @@ class OperationsService:
 
     def _changed_since_test(self, item: QueueItem) -> Callable[[], bool]:
         """Whether the result of the test ``item`` may be outdated, asked in every frame its
-        window is open: the project was edited or closed, or the device written to. A test only
-        starts in a project without edits."""
+        window is open: the project was edited since the test started or closed, or the device
+        written to."""
         project = self._api.project
         generation = project.download_generation
+        tested = project.edits()
         revision: int | None = None
         edited = written = False
 
@@ -1654,7 +1661,7 @@ class OperationsService:
             # Compares the whole history: only after a change, and not while a save holds the
             # project (it has no state key then, and would tell no edits).
             if project.revision != revision and project.state_key():
-                revision, edited = project.revision, project.edited_since_open()
+                revision, edited = project.revision, project.edits() != tested
             queue = self.program_queue
             # Kept: the history can be cleared.
             written = written or any(

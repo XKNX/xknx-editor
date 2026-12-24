@@ -1102,8 +1102,11 @@ msgstr "评估失败"
 msgid "Read-only test: compares what a download would write with what is on the device. Nothing is written to the device."
 msgstr "只读测试：将下载会写入的内容与设备上的内容进行比较。不会向设备写入任何内容。"
 
-msgid "Cannot run: the project was changed since it was opened and may no longer match the device. Undo the changes of this session, or reopen the project."
-msgstr "无法运行：项目自打开后已被更改，可能不再与设备匹配。请撤销本次会话的更改，或重新打开项目。"
+msgid "Cannot run: the project was changed since it was opened, and something is still to be downloaded for this device. Download it, undo the changes of this session, or reopen the project."
+msgstr "无法运行：项目自打开以来已被更改，此设备仍在等待编程。请对其编程、撤销本次会话的更改，或重新打开项目。"
+
+msgid "Cannot run: a change since the project was opened can concern this device, although it is not marked as to be downloaded. Run a full download, undo the changes of this session, or reopen the project."
+msgstr "无法运行：自项目打开以来的某项更改可能涉及此设备，尽管它未被标记为等待编程。请执行完整下载、撤销本次会话的更改，或重新打开项目。"
 
 msgid "Cannot run: no KNX connection. Connect to a gateway ({menu} menu) and make sure the device is reachable at its individual address."
 msgstr "无法运行：没有 KNX 连接。请连接到网关（“{menu}”菜单），并确保设备可通过其物理地址访问。"
