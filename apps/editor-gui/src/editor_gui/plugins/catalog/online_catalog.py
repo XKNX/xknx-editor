@@ -30,6 +30,7 @@ from pathlib import Path
 from typing import TypeGuard, cast
 
 from editor_gui.languages import culture, ui_cultures
+from editor_gui.plugins.catalog.search_words import search_words, squash
 
 DEFAULT_BASE_URL = "https://onlinecatalog.knx.org"
 MASTER_DATA_URL = "https://update.knx.org/data/XML/project-23/knx_master.xml"
@@ -665,13 +666,6 @@ def _item_from_dict(d: dict[str, object]) -> OnlineCatalogItem:
     )
 
 
-def _squash(text: str) -> str:
-    """Lower-case and drop all whitespace, so a query matches regardless of spacing around a
-    separator: ``TXA207C-a2`` then finds the catalogue's ``TXA207C - a2``, and ``TXA 207C`` finds
-    ``TXA207C``."""
-    return re.sub(r"\s+", "", text.lower())
-
-
 def search_index(
     index: dict[int, list[OnlineCatalogItem]],
     query: str,
@@ -689,7 +683,7 @@ def search_index(
     Returns ``(results, total_matches)``; ``results`` is capped at ``limit`` and ordered so the
     most relevant come first (order-number exact > order-number prefix > order-number contains >
     name > other). ``keep`` leaves out the items it rejects (the market and language filters)."""
-    tokens = [token for token in (_squash(t) for t in query.split()) if token]
+    tokens = search_words(query)
     if not tokens:
         return [], 0
     joined = "".join(tokens)
@@ -699,11 +693,11 @@ def search_index(
         # translated names follow so a query in the preferred product language still matches a
         # product whose default name is in another language.
         return (
-            _squash(item.order_number),
-            _squash(item.name),
-            _squash(item.application_program_name),
-            _squash(item.manufacturer_name),
-            *(_squash(text) for _, text in item.name_translations),
+            squash(item.order_number),
+            squash(item.name),
+            squash(item.application_program_name),
+            squash(item.manufacturer_name),
+            *(squash(text) for _, text in item.name_translations),
         )
 
     def rank(order: str, name: str) -> int:
