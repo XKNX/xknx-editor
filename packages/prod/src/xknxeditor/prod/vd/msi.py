@@ -38,13 +38,17 @@ class _Compound:
         self.data = data
         self.sector = 1 << struct.unpack_from("<H", data, 0x1E)[0]
         self.mini = 1 << struct.unpack_from("<H", data, 0x20)[0]
+        # sectors of 512 or 4096 bytes, mini sectors of 64: a damaged size would read without end
+        if self.sector not in (512, 4096) or self.mini != 64:
+            raise ValueError("The installer package is damaged: unknown sector size")
+        self.sectors = len(data) // self.sector
         n_fat, first_dir = struct.unpack_from("<II", data, 0x2C)
         self.cutoff, first_minifat, n_minifat, first_difat, n_difat = (
             struct.unpack_from("<IIIII", data, 0x38)
         )
         difat = list(struct.unpack_from("<109I", data, 0x4C))
         sec = first_difat
-        for _ in range(n_difat):
+        for _ in range(min(n_difat, self.sectors)):
             if sec in (_FREE, _END):
                 break
             block = self._sector(sec)
@@ -52,7 +56,7 @@ class _Compound:
             difat.extend(entries[:-1])
             sec = entries[-1]
         self.fat: list[int] = []
-        for s in difat[:n_fat]:
+        for s in difat[: min(n_fat, self.sectors)]:
             if s in (_FREE, _END):
                 continue
             self.fat.extend(struct.unpack(f"<{self.sector // 4}I", self._sector(s)))
@@ -88,7 +92,7 @@ class _Compound:
         while (
             sec not in (_FREE, _END)
             and sec < len(self.fat)
-            and len(parts) <= len(self.fat)
+            and len(parts) <= self.sectors
             and (size is None or total < size)
         ):
             at = (sec + 1) * self.sector
@@ -123,9 +127,17 @@ def cabinets(data: bytes) -> list[bytes]:
     ``data`` is none."""
     try:
         cf = _Compound(data)
-        streams = [
-            cf.read(start, size) for _, kind, start, size in cf.entries if kind == 2
-        ]
+        streams: list[bytes] = []
+        total = 0
+        for _, kind, start, size in cf.entries:
+            if kind != 2:
+                continue
+            stream = cf.read(start, size)
+            total += len(stream)
+            # every sector belongs to one stream at most
+            if total > len(data):
+                raise ValueError("The installer package is damaged: streams overlap")
+            streams.append(stream)
     except (struct.error, IndexError) as exc:
         raise ValueError(f"The installer package is damaged: {exc}") from exc
     return [s for s in streams if s.startswith(b"MSCF")]

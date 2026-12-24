@@ -2989,9 +2989,6 @@ msgstr "Ruaj skenën"
 msgid "Store the current position of the output as the selected position?"
 msgstr "Të ruhet pozicioni aktual i daljes si pozicioni i zgjedhur?"
 
-msgid "Store the current position of the output in the scene?"
-msgstr "Të ruhet pozicioni aktual i daljes në skenë?"
-
 msgid "Subline"
 msgstr "Nënlinja"
 
@@ -3127,6 +3124,12 @@ msgstr "Testo pozicionin e transmetuesit"
 msgid "Text (*.txt)"
 msgstr "Tekst (*.txt)"
 
+msgid "The DALI devices may have other addresses now. Read the page again."
+msgstr "Pajisjet DALI mund të kenë tani adresa të tjera. Lexojeni faqen përsëri."
+
+msgid "The ECG gets the chosen address. An ECG that has this address already gets the old address of the selected one. Swap the addresses?"
+msgstr "ECG-ja merr adresën e zgjedhur. Një ECG që e ka tashmë këtë adresë merr adresën e vjetër të asaj të përzgjedhur. Të ndërrohen adresat?"
+
 msgid "The ECG is not on the output"
 msgstr "ECG-ja nuk është në dalje"
 
@@ -3147,6 +3150,9 @@ msgstr "Kanali nuk përdoret"
 
 msgid "The channels are merged for a double pump: channel A shows both pumps"
 msgstr "Kanalet janë bashkuar për një pompë të dyfishtë: kanali A shfaq të dyja pompat"
+
+msgid "The current state replaces what is stored for the scene. Store the scene?"
+msgstr "Gjendja aktuale zëvendëson atë që është ruajtur për skenën. Të ruhet skena?"
 
 msgid "The device changed in the project while the operation was waiting. Try again."
 msgstr "Pajisja ndryshoi në projekt ndërsa veprimi priste. Provoni përsëri."
@@ -3198,6 +3204,12 @@ msgstr "Grupi nuk monitoron energji"
 
 msgid "The input is not used"
 msgstr "Hyrja nuk përdoret"
+
+msgid "The output is calibrated for artificial light, which replaces the stored calibration. Continue?"
+msgstr "Dalja kalibrohet për dritë artificiale, gjë që zëvendëson kalibrimin e ruajtur. Të vazhdohet?"
+
+msgid "The output is calibrated for daylight, which replaces the stored calibration. Continue?"
+msgstr "Dalja kalibrohet për dritën e ditës, gjë që zëvendëson kalibrimin e ruajtur. Të vazhdohet?"
 
 msgid "The output is no blind or roller shutter output"
 msgstr "Dalja nuk është dalje për grila ose rolete"

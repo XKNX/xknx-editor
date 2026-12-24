@@ -2989,9 +2989,6 @@ msgstr "シーンを保存"
 msgid "Store the current position of the output as the selected position?"
 msgstr "出力の現在の位置を選択した位置として保存しますか？"
 
-msgid "Store the current position of the output in the scene?"
-msgstr "出力の現在の位置をシーンに保存しますか？"
-
 msgid "Subline"
 msgstr "サブライン"
 
@@ -3127,6 +3124,12 @@ msgstr "送信機の位置をテスト"
 msgid "Text (*.txt)"
 msgstr "テキスト (*.txt)"
 
+msgid "The DALI devices may have other addresses now. Read the page again."
+msgstr "DALIデバイスのアドレスが変わっている可能性があります。ページをもう一度読み取ってください。"
+
+msgid "The ECG gets the chosen address. An ECG that has this address already gets the old address of the selected one. Swap the addresses?"
+msgstr "この安定器に選択したアドレスを割り当てます。すでにこのアドレスを持つ安定器には、選択中の安定器の元のアドレスを割り当てます。アドレスを交換しますか？"
+
 msgid "The ECG is not on the output"
 msgstr "安定器はこの出力にありません"
 
@@ -3147,6 +3150,9 @@ msgstr "このチャンネルは使用されていません"
 
 msgid "The channels are merged for a double pump: channel A shows both pumps"
 msgstr "ダブル・ポンプのためにチャンネルが統合されています：チャンネル A に両方のポンプが表示されます"
+
+msgid "The current state replaces what is stored for the scene. Store the scene?"
+msgstr "現在の状態で、シーンに保存されている内容を置き換えます。シーンを保存しますか？"
 
 msgid "The device changed in the project while the operation was waiting. Try again."
 msgstr "操作の待機中にプロジェクト内のデバイスが変更されました。もう一度お試しください。"
@@ -3198,6 +3204,12 @@ msgstr "このグループはエネルギーを監視していません"
 
 msgid "The input is not used"
 msgstr "この入力は使用されていません"
+
+msgid "The output is calibrated for artificial light, which replaces the stored calibration. Continue?"
+msgstr "出力を人工光用に校正し、保存されている校正を置き換えます。続けますか？"
+
+msgid "The output is calibrated for daylight, which replaces the stored calibration. Continue?"
+msgstr "出力を昼光用に校正し、保存されている校正を置き換えます。続けますか？"
 
 msgid "The output is no blind or roller shutter output"
 msgstr "この出力はブラインドまたはローラーシャッターの出力ではありません"

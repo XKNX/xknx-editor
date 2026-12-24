@@ -1,6 +1,9 @@
 """Connection settings on disk, without a running editor."""
 
+import json
+from dataclasses import replace
 from pathlib import Path
+from typing import Any
 
 import pytest
 from xknx.io.connection import ConnectionType
@@ -41,12 +44,75 @@ def test_all_connection_settings_round_trip(
     assert settings_store.load() == settings
 
 
-@pytest.mark.parametrize(
-    "text", ["{", "[]", '{"connection_type":"unknown","old_key":42}']
-)
-def test_unreadable_or_unknown_settings_use_defaults(
+def test_unknown_settings_use_defaults(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(app_settings, "config_dir", lambda: tmp_path)
+    (tmp_path / "connection.json").write_text(
+        '{"connection_type":"unknown","old_key":42}', encoding="utf-8"
+    )
+    assert settings_store.load() == ConnectionSettings()
+
+
+@pytest.mark.parametrize("text", ["{", "[]", ""])
+def test_a_damaged_file_blocks_bus_writes_until_the_user_decides(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, text: str
 ) -> None:
     monkeypatch.setattr(app_settings, "config_dir", lambda: tmp_path)
     (tmp_path / "connection.json").write_text(text, encoding="utf-8")
+    careful = ConnectionSettings(connect_at_startup=None, block_bus_writes=True)
+    # Also at the next start, when nothing was saved meanwhile.
+    for _ in range(2):
+        assert settings_store.load() == careful
+    settings_store.save(replace(careful, connect_at_startup=True))
+    assert settings_store.load().block_bus_writes is True
+    settings_store.save(ConnectionSettings())
     assert settings_store.load() == ConnectionSettings()
+
+
+@pytest.mark.parametrize(
+    ("stored", "blocked", "protected"),
+    [
+        ({}, False, ""),
+        ({"block_bus_writes": False, "protected_group_addresses": "7/"}, False, "7/"),
+        ({"block_bus_writes": None, "protected_group_addresses": "7/"}, True, "7/"),
+        ({"block_bus_writes": 0}, True, ""),
+        ({"block_bus_writes": False, "protected_group_addresses": ["7/"]}, True, ""),
+    ],
+)
+def test_a_protection_that_cannot_be_read_is_never_off(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    stored: dict[str, Any],
+    blocked: bool,
+    protected: str,
+) -> None:
+    monkeypatch.setattr(app_settings, "config_dir", lambda: tmp_path)
+    monkeypatch.setattr(app_settings, "_problems", [])
+    (tmp_path / "connection.json").write_text(json.dumps(stored), encoding="utf-8")
+    settings = settings_store.load()
+    assert settings.block_bus_writes is blocked
+    assert settings.protected_group_addresses == protected
+    assert [p.kind for p in app_settings.take_problems()] == (
+        ["protection"] if blocked else []
+    )
+
+
+@pytest.mark.parametrize("first_start", [False, True])
+def test_a_change_keeps_what_another_editor_changed(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, first_start: bool
+) -> None:
+    monkeypatch.setattr(app_settings, "config_dir", lambda: tmp_path)
+    if not first_start:
+        settings_store.save(ConnectionSettings())
+    mine = settings_store.load()
+    path = tmp_path / "connection.json"
+    other: dict[str, Any] = {} if first_start else json.loads(path.read_bytes())
+    other |= {"block_bus_writes": True, "protected_group_addresses": "1/2/3", "new": 1}
+    path.write_text(json.dumps(other), encoding="utf-8")
+    settings_store.save(replace(mine, timeouts=BusTimeouts(9, 9, 9)))
+    stored = settings_store.load()
+    assert stored.block_bus_writes is True
+    assert stored.protected_group_addresses == "1/2/3"
+    assert stored.timeouts == BusTimeouts(9, 9, 9)
+    assert json.loads(path.read_bytes())["new"] == 1

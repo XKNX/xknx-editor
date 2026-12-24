@@ -113,6 +113,7 @@ from editor_gui.plugins.project.service_mixins.downloads import (
     DownloadsMixin,
 )
 from editor_gui.plugins.project.service_mixins.downloads import IpSettings as IpSettings
+from editor_gui.plugins.project.service_mixins.functions import FunctionsMixin
 from editor_gui.plugins.project.service_mixins.group_links import (
     Assignment as Assignment,
 )
@@ -1277,6 +1278,7 @@ class ProjectService(
     SecurityMixin,
     ProjectInfoMixin,
     GroupLinksMixin,
+    FunctionsMixin,
     TopologyMixin,
     NavigationMixin,
     Declared,
@@ -1329,6 +1331,10 @@ class ProjectService(
         self._listeners: dict[str, list[Callable[..., Any]]] = {}
         # Messages about the local copy of a project on a network drive: (level, text).
         self._notices: list[tuple[str, str]] = []
+        # The group addresses edits put in the clear, not told yet (see noticing_unsecured), and
+        # whether the running edit looks for them.
+        self._unsecured: set[int] = set()
+        self._noticing_unsecured = False
         # Where the running edit collects the links it removes (see collect_removed_links).
         self._removed_links_seen: list[RemovedLink] | None = None
         self._refuse_removed_links = False
@@ -1878,6 +1884,18 @@ class ProjectService(
         self._io_lock.release()
         return False
 
+    @contextlib.contextmanager
+    def reading(self) -> Generator[bool]:
+        """Holds the project for the reads in the block, unless another thread does; whether they
+        give the project's data. Otherwise they return placeholders, which say nothing about what
+        is in the project."""
+        held = self._io_lock.acquire(blocking=False)
+        try:
+            yield held
+        finally:
+            if held:
+                self._io_lock.release()
+
     @property
     def io_lock(self) -> threading.RLock:
         """The guard shared with catalog operations and background project opens."""
@@ -2191,9 +2209,12 @@ class ProjectService(
         return list(self._notices)
 
     def take_notices(self) -> list[tuple[str, str]]:
-        """The messages about local copies since the last call, as (level, text)."""
+        """The messages since the last call, as (level, text): about local copies, and about group
+        addresses edits put in the clear."""
         taken = self.notices
         del self._notices[: len(taken)]
+        if (unsecured := self._unsecured_notice()) is not None:
+            taken.append(("warning", unsecured))
         return taken
 
     def _write_back(self, home: Path, working: Path) -> WriteBack:
@@ -2962,6 +2983,7 @@ class ProjectService(
         self._navigation = _NavigationState()
         self._devices_cache = None
         self._object_index = None
+        self._unsecured.clear()
         self._build_keys.clear()
         self._areas_cache = None
         self._lines_cache = None
@@ -5453,7 +5475,10 @@ class ProjectService(
             pass
 
         try:
-            with self.one_undo_step(atomic=True, structural=False):
+            with (
+                self.noticing_unsecured(),
+                self.one_undo_step(atomic=True, structural=False),
+            ):
                 for assignment in self.get_links_for_com_object(com_object_id):
                     self.unlink_com_object_from_ga(assignment.id)
                 if self.get_links_for_com_object(com_object_id):
@@ -5975,7 +6000,7 @@ class ProjectService(
         ``address`` is a style-formatted string (e.g. ``"1/2/3"``). Returns False on an invalid
         address or when another group address already uses it; raises
         ``GroupAddressSecurityError``, with the reason to show, when a linked device cannot take
-        the Security of the group it would be in."""
+        the Security of the group it would be in, or has no room for it in its security tables."""
         from xknxeditor.proj import GroupAddressSecurityError
 
         if self._pid is None or self._address_blocked(ga_id):
@@ -6001,6 +6026,8 @@ class ProjectService(
         )
         if self._step_blocked(step):
             return False
+        if (reason := self._group_place_full(step)) is not None:
+            raise GroupAddressSecurityError(reason)
         try:
             with self._native_group_edit():
                 step()
@@ -6031,6 +6058,8 @@ class ProjectService(
             )
             if self._step_blocked(step):
                 return None
+            if (reason := self._group_place_full(step)) is not None:
+                return reason
             with self._native_group_edit():
                 step()
         except KeyError as exc:
@@ -6064,6 +6093,8 @@ class ProjectService(
             )
             if self._step_blocked(step):
                 return None
+            if (reason := self._group_place_full(step)) is not None:
+                return reason
             with self._native_group_edit():
                 step()
         except KeyError as exc:
@@ -6466,7 +6497,8 @@ class ProjectService(
             if self._step_blocked(step):
                 return None
             try:
-                link_id = step()
+                with self.noticing_unsecured():
+                    link_id = step()
             except GroupAddressSecurityError:
                 refuse(S.GA_SECURE_LINK_REFUSED)
                 return None
@@ -7526,6 +7558,7 @@ class ProjectService(
             return
         pid = self._pid
         with (
+            self.noticing_unsecured(),
             self._svc.keep_security_tables(pid),
             self.rollback_on_error(group=True),
         ):
@@ -7747,6 +7780,8 @@ class ProjectService(
         before stays moved), or None."""
         if self._pid is None:
             return None
+        if not self.paste_exists(kind, tuple(ids)):
+            return S.ELEMENT_DELETED
         # What is refused is a reason here too, not told on its own.
         token = raise_on_refusal.set(True)
         try:
@@ -7791,6 +7826,8 @@ class ProjectService(
                 return self.move_group_range(ident, place)
         except MediumError as error:
             return medium_error_text(error)
+        except KeyError:
+            return S.ELEMENT_DELETED
         except ValueError as error:
             return str(error)
         return S.PASTE_CANNOT_MOVE
@@ -7842,6 +7879,20 @@ class ProjectService(
             self.add_trade_device(place, node_id)
             return None
         return S.PASTE_CANNOT_MOVE
+
+    @io_guarded(lambda: True)
+    @revision_cached_by_args
+    def paste_exists(self, kind: PasteKind, ids: tuple[int, ...]) -> bool:
+        """Whether all the elements ``ids`` of ``kind`` are (still) in the project. Asked in every
+        frame while something is on the trees' clipboard."""
+        paster = self._paster()
+        if paster is None:
+            return False
+        try:
+            paster.names(kind, ids)
+        except KeyError:
+            return False
+        return True
 
     def paste_names(self, kind: PasteKind, ids: list[int]) -> list[str]:
         """The names of the elements a paste copies, as the Paste Special dialog lists them."""

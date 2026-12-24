@@ -5,7 +5,7 @@ import threading
 from collections.abc import Callable
 from pathlib import Path
 
-from imgui_bundle import hello_imgui, imgui
+from imgui_bundle import imgui
 
 from editor_gui import __version__, build_info, host, self_update, web
 from editor_gui.app._declared import Declared
@@ -233,11 +233,11 @@ class UpdatesMixin(Declared):
                 return
             self._ui_executor.submit(lambda: self._exit_for_update(target, scope))
 
-        self._run_bg(S.PROGRESS_DOWNLOAD_UPDATE, worker)
+        self._run_bg(S.PROGRESS_DOWNLOAD_UPDATE, worker, ask_on_exit=False)
 
     def _exit_for_update(self, installer: Path, scope: str) -> None:
         """Install the downloaded update, which ends the app: as with Exit, the user is asked first
-        while bus operations run or wait."""
+        while bus operations or other tasks run or wait."""
 
         def finish(install: bool) -> None:
             # The project open now: another one may have been opened during the download (MCP).
@@ -248,7 +248,7 @@ class UpdatesMixin(Declared):
             if not (install and self._start_update(installer, scope, open_project)):
                 shutil.rmtree(installer.parent, ignore_errors=True)
 
-        if self.confirm_exit():
+        if self._ask_before_exit():
             finish(True)
         else:
             self._finish_update = finish
@@ -274,7 +274,7 @@ class UpdatesMixin(Declared):
         self._log.info("update installer started", path=str(installer))
         # The updated app opens it again.
         self._fresh_untitled = None
-        hello_imgui.get_runner_params().app_shall_exit = True
+        self._exit_now()
         return True
 
     def _start_update_check(self, *, manual: bool) -> None:

@@ -2989,9 +2989,6 @@ msgstr "Spara scen"
 msgid "Store the current position of the output as the selected position?"
 msgstr "Spara utgångens aktuella position som den valda positionen?"
 
-msgid "Store the current position of the output in the scene?"
-msgstr "Spara utgångens aktuella position i scenen?"
-
 msgid "Subline"
 msgstr "Underlinje"
 
@@ -3127,6 +3124,12 @@ msgstr "Testa sändarens position"
 msgid "Text (*.txt)"
 msgstr "Text (*.txt)"
 
+msgid "The DALI devices may have other addresses now. Read the page again."
+msgstr "DALI-enheterna kan ha andra adresser nu. Läs sidan igen."
+
+msgid "The ECG gets the chosen address. An ECG that has this address already gets the old address of the selected one. Swap the addresses?"
+msgstr "Driftdonet får den valda adressen. Ett driftdon som redan har den här adressen får det markerade driftdonets gamla adress. Byta adresserna?"
+
 msgid "The ECG is not on the output"
 msgstr "Driftdonet finns inte på utgången"
 
@@ -3147,6 +3150,9 @@ msgstr "Kanalen används inte"
 
 msgid "The channels are merged for a double pump: channel A shows both pumps"
 msgstr "Kanalerna är sammanslagna för en dubbelpump: kanal A visar båda pumparna"
+
+msgid "The current state replaces what is stored for the scene. Store the scene?"
+msgstr "Det aktuella läget ersätter det som är sparat för scenen. Spara scenen?"
 
 msgid "The device changed in the project while the operation was waiting. Try again."
 msgstr "Enheten ändrades i projektet medan åtgärden väntade. Försök igen."
@@ -3198,6 +3204,12 @@ msgstr "Gruppen övervakar ingen energi"
 
 msgid "The input is not used"
 msgstr "Ingången används inte"
+
+msgid "The output is calibrated for artificial light, which replaces the stored calibration. Continue?"
+msgstr "Utgången kalibreras för konstljus, vilket ersätter den sparade kalibreringen. Fortsätta?"
+
+msgid "The output is calibrated for daylight, which replaces the stored calibration. Continue?"
+msgstr "Utgången kalibreras för dagsljus, vilket ersätter den sparade kalibreringen. Fortsätta?"
 
 msgid "The output is no blind or roller shutter output"
 msgstr "Utgången är ingen persienn- eller rulljalusiutgång"

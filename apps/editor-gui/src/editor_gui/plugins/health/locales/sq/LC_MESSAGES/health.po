@@ -79,10 +79,8 @@ msgstr "{address} {name}: pa lloj pike të dhënash"
 msgid "{address} {name}: no known value source in the project"
 msgstr "{address} {name}: nuk ka burim të njohur vlerash në projekt"
 
-msgid "{count} device skipped: application not in catalog"
-msgid_plural "{count} devices skipped: application not in catalog"
-msgstr[0] "{count} pajisje u anashkalua: programi aplikativ nuk është në katalog"
-msgstr[1] "{count} pajisje u anashkaluan: programi aplikativ nuk është në katalog"
+msgid "{device}: product data missing"
+msgstr "{device}: mungojnë të dhënat e produktit"
 
 msgid "{device}: {count} unlinked group object"
 msgid_plural "{device}: {count} unlinked group objects"
@@ -145,8 +143,8 @@ msgstr "Router pa rutim të sigurt"
 msgid "Group Object Size Mismatch"
 msgstr "Madhësia e objektit të grupit nuk përputhet"
 
-msgid "Application Not in Catalog"
-msgstr "Programi aplikativ nuk është në katalog"
+msgid "Product Data Missing"
+msgstr "Mungojnë të dhënat e produktit"
 
 msgid "Programming Pending"
 msgstr "Programimi në pritje"
@@ -163,7 +161,8 @@ msgstr "Asnjë burim i njohur vlerash"
 msgid "Several Transmit-Capable Group Objects"
 msgstr "Disa objekte grupi me aftësi transmetimi"
 
-msgid "Group addresses no device of the project sends to.\nAlso counted as a source:\n- Home Assistant\n- the mark \"Written by Another Program\"\n- Group Monitor telegrams from outside the project"
+msgid "Group addresses no device of the project sends to.\nAlso counted as a source:\n- Home Assistant\n- the mark \"Written by Another Program\"\n- Group Monitor telegrams from outside the project"
+
 msgstr "Adresa grupi te të cilat nuk dërgon asnjë pajisje e projektit.\nNumërohen si burim edhe:\n- Home Assistant\n- shenja «E shkruar nga një program tjetër»\n- telegramet e Monitorit të grupeve nga jashtë projektit"
 
 msgid "Shown Checks"

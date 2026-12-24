@@ -58,6 +58,7 @@ from .load_state import LoadEvent, LoadState
 from .merge import resolve_download_controls
 from .preflight import (
     ByteRange,
+    FunctionCall,
     LoadablePart,
     PartLoadState,
     PreflightReport,
@@ -114,6 +115,7 @@ __all__ = [
     "DownloadImage",
     "DownloadResult",
     "DownloadScope",
+    "FunctionCall",
     "GroupCommunication",
     "GroupObjectLink",
     "ImageError",

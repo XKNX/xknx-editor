@@ -11,6 +11,8 @@ from imgui_bundle import imgui
 
 from editor_gui.device import Device
 from editor_gui.plugin_blob_readers.siemens_dali.layout import line_count
+from editor_gui.plugins.project.operation_text import not_done
+from editor_gui.plugins.project.program_queue import QueueItem
 from editor_gui.plugins.project.strings import S
 from editor_gui.theme import status_color
 from editor_gui.widgets.combo import combo
@@ -25,16 +27,18 @@ from xknxeditor.dali.siemens import (
 )
 
 # (device, operation, its name in the Operations panel, called once it has ended); the runner
-# queues the operation. It invokes ``op`` with a raw Programmer because Siemens N141/03 has no
+# queues the operation and returns its entry in the queue, which tells how it ended (None when the
+# device is gone). It invokes ``op`` with a raw Programmer because Siemens N141/03 has no
 # vendor-specific commissioner wrapper.
 SiemensDaliRunner = Callable[
-    [Device, Callable[[Programmer], Awaitable[object]], str, Callable[[], None]], None
+    [Device, Callable[[Programmer], Awaitable[object]], str, Callable[[], None]],
+    QueueItem | None,
 ]
 
 
 @dataclass
 class _DeviceUi:
-    """Per-device panel state (keyed by individual address)."""
+    """Per-device panel state."""
 
     scan: SiemensN141BusState | None = None
     line: int = 0
@@ -42,6 +46,8 @@ class _DeviceUi:
     # Counts the operations started, so the end of an older one does not free a newer one.
     run: int = 0
     error: str = ""
+    # The queue's entry of the last operation, until how it ended was looked at.
+    operation: QueueItem | None = None
 
 
 _DEVICE_TYPE_LABEL: dict[int, str] = {
@@ -104,10 +110,13 @@ class SiemensDaliPanel:
                 return
             state.busy = label
             state.error = ""
+            state.operation = None
             state.run += 1
             run = state.run
         wrapped = self._wrap(state, op)
-        self._run(device, wrapped, text, functools.partial(self._ended, state, run))
+        state.operation = self._run(
+            device, wrapped, text, functools.partial(self._ended, state, run)
+        )
 
     def _ended(self, state: _DeviceUi, run: int) -> None:
         """The operation ``run`` has ended: free the device also when it never ran or was
@@ -127,7 +136,7 @@ class SiemensDaliPanel:
             except Exception as exc:
                 with self._lock:
                     st = state
-                    st.error = f"{type(exc).__name__}: {exc}"
+                    st.error = str(exc)
                     st.busy = ""
                 raise
             with self._lock:
@@ -150,11 +159,13 @@ class SiemensDaliPanel:
     def _render(self, device: Device, connected: bool, key: tuple[int, str]) -> None:
         with self._lock:
             state = self._state(key)
+            if state.operation is not None and state.operation.ended_at is not None:
+                state.error = not_done(state.operation, state.error)
+                state.operation = None
             busy, error, scan = state.busy, state.error, state.scan
 
         if not connected:
             imgui.text_disabled(S.SIEMENS_DALI_CONNECT_FIRST)
-            return
 
         imgui.begin_disabled(bool(busy))
         count = line_count(device.app.id) if device.app else 0
@@ -167,7 +178,9 @@ class SiemensDaliPanel:
             if changed:
                 state.line = line
                 state.scan = scan = None
+                state.error = error = ""
         line = state.line
+        imgui.begin_disabled(not connected)
         if imgui.button(S.SIEMENS_DALI_SCAN_BUS):
             self._start(
                 device,
@@ -175,6 +188,7 @@ class SiemensDaliPanel:
                 S.SIEMENS_DALI_SCAN_BUS,
                 lambda p: scan_n141_03(p, line=line),
             )
+        imgui.end_disabled()
         imgui.end_disabled()
 
         if busy:

@@ -480,6 +480,50 @@ def test_commissioning_state_round_trip(tmp_path: Path) -> None:
     assert dev.medium_config_loaded is False
 
 
+@pytest.mark.parametrize("schema", ["14", "20", "23"])
+def test_an_outdated_coupler_is_exported_without_its_group_communication(
+    tmp_path: Path, schema: str
+) -> None:
+    src = tmp_path / "src.xknx"
+    svc = ProjectService()
+    pid = svc.create(src, "P-OC")
+    svc.create_line(pid, svc.create_area(pid, 0, 2, "Area"), 1, "Line")
+    (segment_id,) = [
+        segment.id
+        for area in svc.topology(pid, 0).areas
+        for line in area.lines
+        if (area.address, line.address) == (2, 1)
+        for segment in line.segments
+    ]
+    ids = [
+        svc.add_device(pid, segment_id, "M-1_H-1_P-1", address=address, name="Device")
+        for address in (0, 5)
+    ]
+    for device_id in ids:
+        svc.set_device_commissioning(
+            pid,
+            device_id,
+            individual_address_loaded=True,
+            application_program_loaded=True,
+            communication_part_loaded=True,
+            parameters_loaded=True,
+        )
+    svc.close(pid)
+
+    out = tmp_path / "out.knxproj"
+    export_knxproj(src, out, schema=schema, outdated_couplers={ids[0]})
+    round_path = tmp_path / "round.xknx"
+    imported = import_knxproj(out, round_path)
+    svc.open(round_path)
+    coupler, other = sorted(svc.devices(imported), key=lambda d: d.address or 0)
+    assert not coupler.communication_part_loaded
+    assert other.communication_part_loaded
+    # The rest of the coupler is loaded as before.
+    assert coupler.individual_address_loaded
+    assert coupler.application_program_loaded and coupler.parameters_loaded
+    svc.close(imported)
+
+
 def test_commissioning_set_is_undoable(tmp_path: Path) -> None:
     src = tmp_path / "src.xknx"
     svc = ProjectService()

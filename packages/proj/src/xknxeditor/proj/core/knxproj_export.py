@@ -934,6 +934,7 @@ def export_knxproj(
     module_arguments: Mapping[int, Mapping[str, Sequence[tuple[str, str]]]]
     | None = None,
     group_object_trees: Mapping[int, str] | None = None,
+    outdated_couplers: Collection[int] = (),
     binary_data_transform: Callable[[Device, Mapping[int, str]], Mapping[str, bytes]]
     | None = None,
 ) -> ExportResult:
@@ -1008,6 +1009,9 @@ def export_knxproj(
         trees are kept (namespace-free XML). The importer takes the objects a tree lists as the
         device's active ones; a device whose tree still misses one is exported to have its
         activity calculated again (``IsActivityCalculated="false"``).
+      outdated_couplers: The couplers, by device id, whose filter table changed since they were
+        loaded. Their group communication is written as not loaded: the archive has no other mark
+        for it, and an importer takes the table of a coupler marked as loaded to be the current one.
     """
 
     def check_cancelled() -> None:
@@ -1125,6 +1129,7 @@ def export_knxproj(
                 tool_version,
                 module_arguments=module_arguments,
                 group_object_trees=group_object_trees,
+                outdated_couplers=outdated_couplers,
                 binary_data_transform=binary_data_transform,
             ).write_archive(
                 Path(dest),
@@ -1873,6 +1878,7 @@ class _Writer:
         module_arguments: Mapping[int, Mapping[str, Sequence[tuple[str, str]]]]
         | None = None,
         group_object_trees: Mapping[int, str] | None = None,
+        outdated_couplers: Collection[int] = (),
         binary_data_transform: Callable[
             [Device, Mapping[int, str]], Mapping[str, bytes]
         ]
@@ -1881,6 +1887,7 @@ class _Writer:
         self._ns = ns
         self._module_arguments = module_arguments or {}
         self._group_object_trees = group_object_trees or {}
+        self._outdated_couplers = frozenset(outdated_couplers)
         self._binary_data_transform = binary_data_transform
         self._created_by = created_by
         self._tool_version = tool_version
@@ -2560,6 +2567,7 @@ class _Writer:
             else None,
             CommunicationPartLoaded="true"
             if device.communication_part_loaded
+            and device.id not in self._outdated_couplers
             else None,
             MediumConfigLoaded="true" if device.medium_config_loaded else None,
             ParametersLoaded="true" if device.parameters_loaded else None,
