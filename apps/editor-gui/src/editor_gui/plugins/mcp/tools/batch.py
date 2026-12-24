@@ -1035,7 +1035,11 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         def _apply() -> dict[str, Any]:
             results: list[dict[str, Any]] = []
             rolled_back = False
-            with suppress(_BatchFailed), project.rollback_on_error(enabled=atomic):
+            with (
+                suppress(_BatchFailed),
+                project.keep_used_addresses(),
+                project.rollback_on_error(enabled=atomic),
+            ):
                 rolled_back = _apply_operations(results) and atomic
                 if rolled_back:
                     raise _BatchFailed
