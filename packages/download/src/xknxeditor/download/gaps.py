@@ -43,6 +43,7 @@ PREFLIGHT_NO_WRITE: frozenset[str] = frozenset(
         "LdCtrlLoadImageProp",
         "LdCtrlLoadImageRelMem",
         "LdCtrlReadFunctionProp",
+        # Not called, but named in the report (PreflightReport.function_calls).
         "LdCtrlInvokeFunctionProp",
         "LdCtrlMaxLength",
         "LdCtrlSetControlVariable",

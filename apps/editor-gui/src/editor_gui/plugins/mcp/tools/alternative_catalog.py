@@ -12,6 +12,8 @@ from editor_gui.plugins.mcp.context import McpContext, make_tool
 if TYPE_CHECKING:
     from fastmcp import FastMCP
 
+    from xknxeditor.prod.vd import LeftOut
+
 
 def register(mcp: FastMCP, ctx: McpContext) -> None:
     tool = make_tool(mcp, ctx)
@@ -68,12 +70,12 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         """Download one file id from catalog_alternative_search using the saved login, check
         SHA-256 and size, and import into the local catalog (a .vd1-.vd5 product database is
         converted to .knxprod first, which can take minutes). Refreshes open-project resolution.
-        Returns {added_refs, added_versions}, as catalog_download_online_products; use these refs
+        Returns {added_refs, added_versions, left_out?}, as catalog_import_product; use these refs
         with project_add_device. Outside project undo history. Does not program the bus.
         An INVALID_TOKEN response renews the token and retries once; other errors are reported.
         Daily limits and Retry-After are respected without automatic repeated downloads."""
         from editor_gui.plugins.catalog.alternative import AlternativeCatalogError
-        from editor_gui.plugins.mcp.tools.catalog import added_products
+        from editor_gui.plugins.mcp.tools.catalog import added_products, with_left_out
 
         try:
             data = client.download(entry_id)
@@ -86,12 +88,13 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 ) from exc
             raise
         # A .vd1-.vd5 product database is converted outside the lock (it can take minutes).
-        data = catalog.knxprod_bytes(data)
+        parts: list[LeftOut] = []
+        data = catalog.knxprod_bytes(data, left_out=parts.append)
 
         def import_product() -> dict[str, Any]:
             added = catalog.import_alternative_product(data)
             ctx.api.project.refresh_catalog_resolution()
-            return added_products(added)
+            return with_left_out(added_products(added), parts)
 
         return ctx.run_locked(import_product, timeout=300)
 

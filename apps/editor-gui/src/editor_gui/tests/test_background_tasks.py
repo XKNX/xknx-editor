@@ -15,6 +15,7 @@ import pytest
 from imgui_bundle import imgui
 
 from editor_gui import main, settings
+from editor_gui.app import background
 from editor_gui.concurrency import MainThreadExecutor
 from editor_gui.main import KnxGuiApp
 from editor_gui.plugins.backups import settings as backup_settings
@@ -25,6 +26,7 @@ from editor_gui.plugins.connection.service import ConnectionService
 from editor_gui.plugins.project.tests._clicks import Clicks
 from editor_gui.strings import S
 from editor_gui.tests.app_patch import patch_app_global
+from editor_gui.widgets.toasts import Toasts
 from xknxeditor.catalog import ProductSummary
 
 from .test_project_switch_dialogs import _PASSWORD, _App, _type_password
@@ -156,6 +158,153 @@ def test_a_followup_waits_until_the_worker_is_gone(app: _RealTasks) -> None:
     end.set()
     app.finish_tasks()
     assert ran == ["second", "third"]
+
+
+def _wait(event: threading.Event) -> None:
+    event.wait(20)
+
+
+def _toasts(app: _RealTasks) -> list[tuple[str, str]]:
+    """What the app shows at the bottom right after the next frame."""
+    app._log_service = app.log
+    app._mirror_notice = app._read_only_notice = None
+    app._toasts = Toasts()
+    app._toasts.render = lambda: None
+    app._render_toasts()
+    return [(toast.level, toast.text) for toast in app._toasts.items]
+
+
+@pytest.mark.parametrize(
+    ("error", "text"),
+    [
+        (ValueError("no space left"), "ValueError: no space left"),
+        (TimeoutError(), "TimeoutError"),
+        (RuntimeError("  "), "RuntimeError"),
+    ],
+    ids=["text", "no text", "blank text"],
+)
+def test_a_failed_task_is_told_and_the_next_one_can_start(
+    app: _RealTasks, error: Exception, text: str
+) -> None:
+    def fail() -> None:
+        raise error
+
+    app._run_bg("First", fail)
+    assert app._progress_running
+    app.finish_tasks()
+    assert not app._progress_running
+    assert _toasts(app) == [("error", f"[app] background task failed: {text}")]
+    ran: list[int] = []
+    app._run_bg("Second", lambda: ran.append(1))
+    app.finish_tasks()
+    assert ran == [1]
+
+
+def test_a_followup_runs_also_after_a_failed_task(app: _RealTasks) -> None:
+    ran: list[int] = []
+
+    def fail() -> None:
+        app._after_bg(lambda: ran.append(1))
+        raise ValueError
+
+    app._run_bg("First", fail)
+    app.finish_tasks()
+    assert ran == [1]
+
+
+def test_a_task_refused_while_another_one_runs_is_told(app: _RealTasks) -> None:
+    end = threading.Event()
+    ran: list[int] = []
+    app._run_bg("First", lambda: _wait(end))
+    app._run_bg("Second", lambda: ran.append(2))
+    end.set()
+    app.finish_tasks()
+    assert ran == []
+    ((level, text),) = _toasts(app)
+    assert level == "warning"
+    assert "background task not started" in text
+
+
+def test_every_failure_is_shown_also_at_the_same_time(
+    app: _RealTasks, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The clock of Windows moves in steps, and any clock can be set back."""
+    clock = [1000.0]
+    monkeypatch.setattr("editor_gui.plugins.logger.service.time.time", lambda: clock[0])
+    shown: list[str] = []
+    for text, now in (("a", 1000.0), ("b", 1000.0), ("c", 500.0)):
+        clock[0] = now
+        app.log.error(text, "app")
+        shown += [toast for _level, toast in _toasts(app)]
+    assert shown == ["[app] a", "[app] b", "[app] c"]
+    assert _toasts(app) == []
+
+
+def test_a_canceled_task_shows_it_until_it_ends(app: _RealTasks) -> None:
+    cancel, stopped = threading.Event(), threading.Event()
+
+    def work() -> None:
+        cancel.wait(20)
+        stopped.wait(20)
+
+    app._run_bg("Import", work, cancel=cancel)
+    app.frames(1)
+    request = app._progress_cancel
+    assert request is not None and not cancel.is_set()
+    request()
+    assert cancel.is_set()
+    assert app._progress_stage == S.PROGRESS_CANCELLING
+    app.frames(1)
+    assert app._progress_running
+    stopped.set()
+    app.finish_tasks()
+    assert not app._progress_running
+    assert app._progress_cancel is None
+    # The next task starts with nothing of the canceled one.
+    app._run_bg("Next", lambda: None)
+    assert app._progress_stage == ""
+    assert app._progress_cancel is None
+    app.finish_tasks()
+
+
+def test_the_progress_dialog_shows_the_step_and_cancels(
+    app: _RealTasks, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    end = threading.Event()
+    cancel = threading.Event()
+    app._run_bg("Import", lambda: _wait(end), cancel=cancel)
+    app.set_progress(1.7, "Step " + "long " * 100, note="Takes a while")
+    bars: list[tuple[float, str]] = []
+    shown: list[str] = []
+    monkeypatch.setattr(
+        imgui, "progress_bar", lambda part, _size, text: bars.append((part, text))
+    )
+    monkeypatch.setattr(imgui, "text_wrapped", shown.append)
+    pressed = [1, 0]
+    monkeypatch.setattr(
+        background, "dialog_buttons", lambda *_: pressed.pop(0) if pressed else -1
+    )
+    idling = SimpleNamespace(fps_idle=0.0, fps_max=60.0)
+    monkeypatch.setattr(
+        background.hello_imgui,
+        "get_runner_params",
+        lambda: SimpleNamespace(fps_idling=idling),
+    )
+
+    def frame() -> None:
+        imgui.new_frame()
+        KnxGuiApp._render_progress_modal(cast(Any, app))
+        imgui.end_frame()
+
+    frame()
+    assert shown == ["Import", "Takes a while"]
+    assert bars == [(1.0, "100%")]
+    assert idling.fps_idle == background.progress_fps()
+    assert not cancel.is_set()
+    frame()
+    assert cancel.is_set()
+    end.set()
+    app.finish_tasks()
 
 
 def test_a_followup_without_a_running_task_runs_in_the_next_frame(

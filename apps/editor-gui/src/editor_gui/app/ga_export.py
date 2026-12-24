@@ -49,7 +49,7 @@ class GaExportMixin(Declared):
             options.update(
                 (key, value)
                 for key, value in saved.items()  # type: ignore[reportUnknownVariableType]
-                if key in options
+                if key in options and isinstance(value, type(options[key]))
             )
         if options["format"] not in ("xml", "csv"):
             options["format"] = "xml"

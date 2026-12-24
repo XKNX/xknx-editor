@@ -7,6 +7,7 @@ closed, the same one after Save As, which goes on with the same project and the 
 from __future__ import annotations
 
 from collections.abc import Callable
+from contextlib import AbstractContextManager, nullcontext
 
 from imgui_bundle import imgui
 
@@ -17,6 +18,16 @@ GetSession = Callable[[], int]
 def one_session() -> int:
     """The session where projects are never switched."""
     return 0
+
+
+# Holds the project for the reads in its block, and gives whether they get the project's data: while
+# another thread holds it (a product being stored), they return empty placeholders.
+Reading = Callable[[], AbstractContextManager[bool]]
+
+
+def never_busy() -> AbstractContextManager[bool]:
+    """A :data:`Reading` of a project no other thread uses."""
+    return nullcontext(True)
 
 
 def drop_active_edit() -> None:

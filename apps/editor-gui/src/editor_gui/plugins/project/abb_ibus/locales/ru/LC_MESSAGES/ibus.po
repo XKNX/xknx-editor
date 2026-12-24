@@ -2989,9 +2989,6 @@ msgstr "Сохранить сцену"
 msgid "Store the current position of the output as the selected position?"
 msgstr "Сохранить текущее положение выхода как выбранное положение?"
 
-msgid "Store the current position of the output in the scene?"
-msgstr "Сохранить текущее положение выхода в сцене?"
-
 msgid "Subline"
 msgstr "Подлиния"
 
@@ -3127,6 +3124,12 @@ msgstr "Проверить положение передатчика"
 msgid "Text (*.txt)"
 msgstr "Текст (*.txt)"
 
+msgid "The DALI devices may have other addresses now. Read the page again."
+msgstr "У устройств DALI теперь могут быть другие адреса. Прочитайте страницу снова."
+
+msgid "The ECG gets the chosen address. An ECG that has this address already gets the old address of the selected one. Swap the addresses?"
+msgstr "ЭПРА получит выбранный адрес. ЭПРА, у которого уже есть этот адрес, получит прежний адрес выделенного. Поменять адреса?"
+
 msgid "The ECG is not on the output"
 msgstr "ЭПРА отсутствует на выходе"
 
@@ -3147,6 +3150,9 @@ msgstr "Канал не используется"
 
 msgid "The channels are merged for a double pump: channel A shows both pumps"
 msgstr "Каналы объединены для сдвоенного насоса: канал A показывает оба насоса"
+
+msgid "The current state replaces what is stored for the scene. Store the scene?"
+msgstr "Текущее состояние заменит то, что сохранено для сцены. Сохранить сцену?"
 
 msgid "The device changed in the project while the operation was waiting. Try again."
 msgstr "Устройство было изменено в проекте, пока операция ожидала. Повторите попытку."
@@ -3198,6 +3204,12 @@ msgstr "Группа не контролирует энергию"
 
 msgid "The input is not used"
 msgstr "Вход не используется"
+
+msgid "The output is calibrated for artificial light, which replaces the stored calibration. Continue?"
+msgstr "Выход будет откалиброван для искусственного света, это заменит сохранённую калибровку. Продолжить?"
+
+msgid "The output is calibrated for daylight, which replaces the stored calibration. Continue?"
+msgstr "Выход будет откалиброван для дневного света, это заменит сохранённую калибровку. Продолжить?"
 
 msgid "The output is no blind or roller shutter output"
 msgstr "Выход не является выходом жалюзи или рольставней"

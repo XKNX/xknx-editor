@@ -218,6 +218,28 @@ class PropertyDiff:
         return self.changed_bytes > 0
 
 
+@dataclass(frozen=True, slots=True)
+class FunctionCall:
+    """A function property the download calls. A preview does not call it, as a call can change
+    the device, so it cannot tell whether the device already holds what the call sets."""
+
+    property_id: int
+    # As the procedure addresses the object: by its index, or by its type and the number of
+    # the object among those of the type, from zero.
+    object_index: int | None = None
+    object_type: int | None = None
+    occurrence: int = 0
+
+    @property
+    def object_label(self) -> str:
+        """The object as shown: its index, or ``type N`` when addressed by type, with
+        ``#2`` for the second object of the type and so on."""
+        if self.object_index is not None:
+            return str(self.object_index)
+        number = f" #{self.occurrence + 1}" if self.occurrence else ""
+        return f"type {self.object_type}{number}"
+
+
 class LoadablePart(Enum):
     """The parts of a device whose load state a preview tells, in the order it lists them."""
 
@@ -255,6 +277,8 @@ class PreflightReport:
     # The parts the full download loads, with the load state the device tells. Empty for an
     # unload, and for a device without load states (BCU 1).
     load_states: tuple[PartLoadState, ...] = ()
+    # The function properties the download calls, each once: not compared.
+    function_calls: tuple[FunctionCall, ...] = ()
 
     @property
     def nothing_compared(self) -> bool:
@@ -273,8 +297,10 @@ class PreflightReport:
 
     @property
     def incomplete(self) -> bool:
-        """Whether some of what the download writes was not compared."""
-        return bool(self.unread_segments or self.unread_properties)
+        """Whether some of what the download writes or calls was not compared."""
+        return bool(
+            self.unread_segments or self.unread_properties or self.function_calls
+        )
 
     @property
     def not_loaded(self) -> tuple[PartLoadState, ...]:
@@ -347,6 +373,11 @@ class PreflightReport:
             lines.append(
                 f"  not compared: object {prop.object_label} property "
                 f"{prop.property_id}, not read from the device"
+            )
+        for call in self.function_calls:
+            lines.append(
+                f"  not compared: object {call.object_label} function property "
+                f"{call.property_id}, only a download calls it"
             )
         for segment in changed_segments:
             lines.append(

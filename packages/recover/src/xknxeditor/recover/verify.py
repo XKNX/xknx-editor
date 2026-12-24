@@ -2,11 +2,11 @@
 
 Re-encodes the recovered group communication and compares it, read-only, to what
 is actually on the device using :func:`xknxeditor.download.preflight`. A clean result
-(zero changed bytes) means the reconstruction re-encodes exactly to the device's
-tables - a strong correctness signal. Verification is limited to the group
-communication scope: re-encoding parameters would drive the product evaluator with
-values for possibly-inactive references, which is exactly the fragile path recovery
-avoids, so parameter round-tripping is intentionally not attempted here.
+(zero changed bytes, and nothing left out: ``PreflightReport.incomplete``) means the
+reconstruction re-encodes exactly to the device's tables - a strong correctness signal.
+Verification is limited to the group communication scope: re-encoding parameters would
+drive the product evaluator with values for possibly-inactive references, which is exactly
+the fragile path recovery avoids, so parameter round-tripping is intentionally not attempted here.
 """
 
 from __future__ import annotations
@@ -93,7 +93,8 @@ async def verify_recovered(
     """Read-only re-encode-and-diff of the recovered group communication vs. device.
 
     Returns a :class:`PreflightReport`; ``total_changed_bytes == 0`` means the
-    recovered tables re-encode exactly to what is on the device. ``xknx`` must be
+    recovered tables re-encode exactly to what is on the device, as far as the report
+    compared it (``incomplete``, ``nothing_compared``). ``xknx`` must be
     started; nothing is written.
     """
     group_communication = build_group_communication(recovered, application)

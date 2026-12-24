@@ -18,7 +18,9 @@ def learned_memory_cap(application_id: str | None) -> int | None:
     if not application_id:
         return None
     value = load_settings(_STORE).get(application_id)
-    return value if isinstance(value, int) else None
+    # A broken entry is no limit: the download finds it out again.
+    usable = isinstance(value, int) and not isinstance(value, bool) and value > 0
+    return value if usable else None
 
 
 def remember_memory_cap(application_id: str | None, cap: int | None) -> None:

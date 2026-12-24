@@ -27,7 +27,9 @@ class CockpitStrings:
 
     def COCKPIT_SKIPPED(self, count: int) -> str:
         return _.plural(
-            "{count} device not in catalog", "{count} devices not in catalog", count
+            "{count} device without product data",
+            "{count} devices without product data",
+            count,
         )
 
     @property

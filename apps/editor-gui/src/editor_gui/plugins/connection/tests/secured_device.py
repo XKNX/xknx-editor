@@ -55,6 +55,8 @@ class SecuredDevice(SimulatedDevice):
         # Called when a Tool Key arrives, before the device takes it: whether it answers.
         self.on_tool_key: Callable[[], bool] = lambda: True
         self.takes_tool_key = True
+        # Whether it ends the connection when it does not answer (3/3/4: after 6 s, here at once).
+        self.ends_connection = True
         # How many telegrams were secured with another key.
         self.unanswered = 0
         # The payloads it acted on.
@@ -79,8 +81,10 @@ class SecuredDevice(SimulatedDevice):
                 payload = APCI.from_knx(self._decrypted(frame, payload))
             except SecureProgrammingError:
                 self.unanswered += 1  # another key: it says nothing
+                self._end_connection()
                 return
         elif self.security_mode:
+            self._end_connection()
             return
         assert payload is not None
         self.taken.append(payload)
@@ -106,6 +110,10 @@ class SecuredDevice(SimulatedDevice):
             plain = self._numbered()
             plain.payload = answer.payload
             self._receive(plain)
+
+    def _end_connection(self) -> None:
+        if self.ends_connection:
+            self._send(tpci.TDisconnect())
 
     def _is_tool_key(self, payload: APCI) -> bool:
         if isinstance(payload, PropertyExtValueWriteCon):

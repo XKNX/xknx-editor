@@ -253,7 +253,12 @@ async def test_undoing_the_new_key_does_not_lose_it(house: _House, loss: _Loss) 
     await house.loaded()
 
 
-async def test_every_key_that_got_lost_is_kept(house: _House) -> None:
+@pytest.mark.parametrize("ends_connection", [True, False])
+async def test_every_key_that_got_lost_is_kept(
+    house: _House, ends_connection: bool
+) -> None:
+    """Whether or not the device ends the connection after each wrong key."""
+    house.bus.ends_connection = ends_connection
     await _rekeyed(house, _Loss.ANSWER)
     second = house.bus.tool_key
     for _ in range(2):
@@ -320,8 +325,7 @@ async def test_no_key_is_shown(house: _House, capfd: Any) -> None:
     shown = [
         out.out,
         out.err,
-        # The telegrams the download logs are not the subject here (#1184).
-        *(repr(entry) for entry in house.log._records if entry.plugin != "download"),
+        *(repr(entry) for entry in house.log._records),
         repr(house.project.history()),
         *(repr(item) for item in house.operations.program_queue.history),
     ]

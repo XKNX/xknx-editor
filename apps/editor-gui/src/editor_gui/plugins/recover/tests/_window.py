@@ -56,6 +56,8 @@ class Bus:
         self.probed: list[str] = []
         self.read: list[tuple[str, str]] = []
         self.parameters = RecoveredParameters(values={}, unknown=[])
+        # The parts each device does not give, by address.
+        self.unread: dict[str, tuple[str, ...]] = {}
 
     async def probe(
         self, _xknx: XKNX, address: Any
@@ -80,6 +82,7 @@ class Bus:
             group_objects={},
             parameters=self.parameters,
             mask_version=_MASK,
+            unread=self.unread.get(address, ()),
         )
 
 

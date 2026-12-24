@@ -13,8 +13,19 @@ import pytest
 from fastmcp import Client
 
 from editor_gui.plugins.mcp.server import build_server
-from editor_gui.plugins.recover.service import RecoverEntry, RecoverService
+from editor_gui.plugins.recover.service import (
+    RecoverEntry,
+    RecoverService,
+    Verification,
+)
 from editor_gui.plugins.recover.strings import S
+from xknxeditor.download.load_state import LoadState
+from xknxeditor.download.preflight import (
+    LoadablePart,
+    PartLoadState,
+    PreflightReport,
+    SegmentDiff,
+)
 from xknxeditor.recover import (
     AppId,
     RecoveredDevice,
@@ -186,6 +197,10 @@ async def test_devices_read_back_are_added_to_the_project(tmp_path: Path) -> Non
         assert entry["kept_reason"] == "kept: no answer"
         assert "kept: no answer" in entry["details"]
         assert (entry["error"], entry["recovered"] is None) == (None, False)
+        assert entry["recovered"]["not_read"] == ["group object table"]
+        assert "flags of the group objects" in entry["details"]
+        status = await _data(client, "recover_status")
+        assert (status["apply_warning"], status["added_partly_read"]) == (None, [])
 
         with pytest.raises(Exception, match="no project is open"):
             await client.call_tool("recover_add_to_project", {})
@@ -195,8 +210,10 @@ async def test_devices_read_back_are_added_to_the_project(tmp_path: Path) -> Non
         await _data(client, "project_new", path=str(tmp_path / "p.xknx"))
         result = await _data(client, "recover_add_to_project")
         assert (result["added"], result["failed"]) == (1, 0)
+        assert result["added_partly_read"] == ["1.1.3"]
+        assert "could not be read" in result["apply_warning"]
         entry = result["entries"][0]
-        assert entry["applied"] is True
+        assert (entry["applied"], entry["status"]) == (True, "partly_read")
         assert entry["recovered"]["group_addresses"] == ["1/2/3"]
         assert entry["recovered"]["complete"] is True
         assert entry["recovered"]["not_read"] == ["group object table"]
@@ -555,14 +572,19 @@ async def test_the_verify_result_by_kind_of_byte(tmp_path: Path) -> None:
     """Verify's bytes come apart as the download preview's: configured, default and
     runtime; only the configured ones make a device differ."""
     mcp, service = _server(tmp_path)
+    report = PreflightReport(
+        (
+            SegmentDiff(0x10, b"\x00\x00", b"\x01\x01"),
+            SegmentDiff(0x20, b"\x00", b"\x01", corrected_bytes=frozenset({0})),
+        ),
+        (),
+        load_states=(PartLoadState(LoadablePart.ADDRESS_TABLE, LoadState.UNLOADED),),
+    )
     service.entries = [
         RecoverEntry(
             address="1.1.3",
             mask_version=0x0705,
-            verify_changed=0,
-            verify_default=2,
-            verify_runtime=1,
-            verify_not_loaded=("address_table",),
+            verification=Verification.of(report),
         ),
         RecoverEntry(address="1.1.4", mask_version=0x0705),
     ]
@@ -581,6 +603,8 @@ async def test_the_verify_result_by_kind_of_byte(tmp_path: Path) -> None:
     ) == (None, None, None)
     assert verified["verify_not_loaded"] == ["address_table"]
     assert unverified["verify_not_loaded"] == []
+    assert unverified["verify_result"] is unverified["verify_error"] is None
+    assert unverified["verify_not_compared"] == []
 
 
 @pytest.mark.skipif(not _FIXTURE.exists(), reason="knxprod fixture missing")

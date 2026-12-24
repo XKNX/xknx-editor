@@ -1,19 +1,46 @@
-"""Infer building-function candidates from how group addresses are wired to device channels.
+"""Find the lights and blinds of a project from the links of its actuator channels.
 
-The signal is the resolved datapoint type of the group addresses linked to a device channel's
-communication objects: a switch (DPT 1.001), a dimming-control object (DPT 3.007), a blind
-up/down object (DPT 1.008) and so on. :func:`classify_function` maps a channel's set of DPTs to a
-KNX FunctionType code, or ``None`` when the wiring matches no recognised function. Scope is
-deliberately conservative (lighting + blinds); unrecognised channels are not suggested, so an
-accepted suggestion is almost always right rather than merely plausible.
+An actuator's channel is recognised by two things about its group objects for commands (switching,
+dimming, up/down). The first of them only listens, that of a push button or a window contact
+sends. And on a channel that is only switched, one that sends tells the state: it can be read and
+does not listen. Neither is enough alone: a push button that can be read and shows the state has
+the flags of an actuator, and a presence detector may have the object that locks it before its
+output. That a channel has the object it is for first, and those for the state after it, is how
+products are made and not a rule of KNX. The datapoint type says which command it is, and with the direction it gives the role of
+each group address in the function (see :mod:`.function_roles`).
+
+Lights and blinds only, and in doubt nothing: a flag or a datapoint type that is not known, or a
+channel that could also be something else, gives no function.
 """
 
 from __future__ import annotations
+
+from collections import Counter
+from collections.abc import Collection, Iterable
+from dataclasses import dataclass, field
+from itertools import pairwise
 
 # KNX FunctionType codes (verified against knx_master.xml, matching the GUI type picker).
 FT_SWITCH = "FT-1"
 FT_DIM = "FT-6"
 FT_BLIND = "FT-7"
+
+# The datapoint types of the commands an actuator channel receives.
+_SWITCH = frozenset({(1, 1)})
+_DIM = frozenset({(3, 7)})
+_VALUE = frozenset({(5, 1)})
+_MOVE = frozenset({(1, 8)})
+_STEP = frozenset({(1, 7), (1, 10)})
+_BLIND_CONTROL = frozenset({(3, 8)})
+# Those only an actuator receives: they have no state of the same type.
+_ACTUATOR = _DIM | _MOVE | _STEP | _BLIND_CONTROL
+_COMMANDS = _SWITCH | _VALUE | _ACTUATOR
+# The state of a switched output: "switch" or "state".
+_SWITCH_STATE = frozenset({(1, 1), (1, 11)})
+
+# A group address that commands this many actuator channels is a central one ("all off"), not that
+# of one light. Set by hand: two or three channels switched together are common in one room.
+CENTRAL_MIN_CHANNELS = 4
 
 
 def parse_dpt(dpt: str | None) -> tuple[int, int | None] | None:
@@ -31,31 +58,272 @@ def parse_dpt(dpt: str | None) -> tuple[int, int | None] | None:
     return (main, sub)
 
 
-def classify_function(dpts: list[str | None]) -> str | None:
-    """Infer the FunctionType from the datapoint types wired to one channel, or ``None``.
+@dataclass(frozen=True, slots=True)
+class LinkedObject:
+    """A group object with its links, if it has any: ``(group address id, the address's datapoint
+    type, whether the object sends on it)`` each. A flag is ``None`` where it is not known."""
 
-    - blind: an up/down (DPT 1.008/1.009) or blind-control (DPT 3.008) object.
-    - dimmable light: a dimming-control object (DPT 3.007), or a switch plus a value (DPT 5.x).
-    - switchable light: a switch object (DPT 1.001).
+    device_id: int
+    channel_id: str | None
+    # Its place among the objects of its channel: its number, one more for each module.
+    order: tuple[int, ...]
+    datapoint_type: str | None
+    communication: bool | None
+    read: bool | None
+    write: bool | None
+    transmit: bool | None
+    links: tuple[tuple[int, str | None, bool], ...]
 
-    Returns ``None`` when the channel is incoherent — a blind command together with a light command
-    (switch or dimming). That is not one load but a whole room's worth of addresses wired to one
-    device (a visualisation/logic/central device), and must not be offered as a single function.
-    """
-    pairs = [p for p in (parse_dpt(d) for d in dpts) if p is not None]
-    if not pairs:
+    def has_type(self, wanted: Collection[tuple[int, int]]) -> bool:
+        """Whether its datapoint type, or that of its first group address (the sending one, which
+        a listening object has too), is one of ``wanted``, and neither is another one."""
+        first = next((dpt for _ga, dpt, sends in self.links if sends), None)
+        exact = 0
+        for main, sub in filter(None, map(parse_dpt, (self.datapoint_type, first))):
+            if sub is None:
+                if all(main != w for w, _sub in wanted):
+                    return False
+            elif (main, sub) in wanted:
+                exact += 1
+            else:
+                return False
+        return exact > 0
+
+    @property
+    def only_receives(self) -> bool:
+        return bool(self.communication and self.write) and self.transmit is False
+
+    @property
+    def sends(self) -> bool:
+        return bool(self.communication and self.transmit)
+
+    @property
+    def sending_address(self) -> int | None:
+        """The group address it sends on; for an object that only listens, its first one."""
+        return next((ga for ga, _dpt, sends in self.links if sends), None)
+
+
+@dataclass(frozen=True, slots=True)
+class DetectedLoad:
+    """A light or blind: the actuator channel it is on, and its group addresses with their roles,
+    the one that commands it first."""
+
+    device_id: int
+    channel_id: str
+    function_type: str
+    group_addresses: tuple[tuple[int, str], ...]
+    # Those that command it, without the ones telling its state.
+    commands: frozenset[int]
+
+
+@dataclass(slots=True)
+class _Channel:
+    """What an actuator channel links: the objects of each command (role -> objects), and the
+    group addresses it tells its state on."""
+
+    device_id: int
+    channel_id: str
+    function_type: str
+    commands: list[tuple[str, LinkedObject]]
+    states: list[tuple[str, int]] = field(default_factory=list[tuple[str, int]])
+
+
+def _channel(
+    device_id: int, channel_id: str, objects: list[LinkedObject]
+) -> _Channel | None:
+    """The channel as an actuator's, None when it is not one or could be something else."""
+    commands = [
+        o for o in objects if (o.sends or o.only_receives) and o.has_type(_COMMANDS)
+    ]
+    if not commands or commands[0].sends:
         return None
-    mains = {main for main, _ in pairs}
-    subs = set(pairs)
-    has_blind = (1, 8) in subs or (1, 9) in subs or (3, 8) in subs
-    has_switch = (1, 1) in subs
-    has_dim = (3, 7) in subs
-    if has_blind and (has_switch or has_dim):
+
+    def received(types: frozenset[tuple[int, int]]) -> list[LinkedObject]:
+        return [o for o in objects if o.only_receives and o.has_type(types)]
+
+    dims = received(_DIM)
+    if not received(_ACTUATOR):
+        # Only switched, or set to a value: a push button or a detector can look the same when an
+        # object that locks it comes before its output. What it sends has to be a state, which can
+        # be read and does not listen.
+        for obj in objects:
+            if not obj.sends:
+                continue
+            command = obj.has_type(_COMMANDS)
+            if command and (obj.write or obj.read is False or obj.has_type(_ACTUATOR)):
+                return None
+            if obj.write and obj.links and obj.has_type(_SWITCH_STATE):
+                return None
+
+    def tells(types: frozenset[tuple[int, int]]) -> list[LinkedObject]:
+        return [o for o in objects if o.sends and not o.write and o.has_type(types)]
+
+    def linked(found: list[LinkedObject]) -> list[LinkedObject]:
+        return [o for o in found if o.links][:1]
+
+    def main(found: list[LinkedObject]) -> list[LinkedObject]:
+        """The first one, if it is linked: the next ones are for a colour (temperature)."""
+        return linked(found[:1])
+
+    switch = linked(received(_SWITCH))
+    value = main(received(_VALUE))
+    move, control = linked(received(_MOVE)), linked(received(_BLIND_CONTROL))
+    percent = [o.sending_address for o in tells(_VALUE)]
+    if move or control:
+        # A blind and a light on one channel, or several blinds: not one load. Without a link, a
+        # percentage may also be a battery level or the like.
+        if (
+            switch
+            or dims
+            or sum(ga is not None for ga in percent) > 2
+            or sum(bool(o.links) for o in received(_MOVE)) > 1
+        ):
+            return None
+        # Actuators have the height before the slats.
+        positions = (
+            "CurrentAbsolutePositionBlindsPercentage",
+            "CurrentAbsolutePositionSlatPercentage",
+        )
+        return _Channel(
+            device_id,
+            channel_id,
+            FT_BLIND,
+            [
+                *(("MoveUpDown", o) for o in move),
+                *(("", o) for o in control),
+                *(("StopStepUpDown", o) for o in linked(received(_STEP))),
+            ],
+            [
+                (role, ga)
+                for role, ga in zip(positions, percent, strict=False)
+                if ga is not None
+            ],
+        )
+    switched = tells(_SWITCH_STATE)
+    # Several lights on one channel, as some gateways have them.
+    if dims:
+        # The same module more than once, or a second state in percent after another one that is
+        # switched. A single lamp has more switching objects of its own (a lock, a night light).
+        in_percent = [o.has_type(_VALUE) for o in tells(_SWITCH_STATE | _VALUE)]
+        again = sum(value and not before for before, value in pairwise(in_percent))
+        if len({o.order for o in dims}) < len(dims) or again > 1:
+            return None
+    elif all(
+        sum(bool(o.links) for o in found) > 1 for found in (received(_SWITCH), switched)
+    ):
         return None
-    if has_blind:
-        return FT_BLIND
-    if 3 in mains or (1 in mains and 5 in mains):
-        return FT_DIM
-    if 1 in mains:
-        return FT_SWITCH
+    # The next state may be that of a lock.
+    states = [
+        ("InfoOnOff", ga)
+        for o in main(switched)
+        if (ga := o.sending_address) is not None
+    ]
+    shown = percent[0] if percent else None
+    dim = main(dims)
+    if dim or (switch and (value or (dims and shown is not None))):
+        if shown is not None:
+            states.append(("InfoDimmingValue", shown))
+        return _Channel(
+            device_id,
+            channel_id,
+            FT_DIM,
+            [
+                *(("SwitchOnOff", o) for o in switch),
+                *(("DimmingControl", o) for o in dim),
+                *(("DimmingValue", o) for o in value),
+            ],
+            states,
+        )
+    # Switched, with a state in percent, and nothing to dim it: a heating valve.
+    if switch and (dims or not percent):
+        return _Channel(
+            device_id, channel_id, FT_SWITCH, [("SwitchOnOff", switch[0])], states
+        )
     return None
+
+
+def may_be_load(obj: LinkedObject) -> bool:
+    """Whether ``obj`` can be what commands a light or blind, whatever its channel is."""
+    return bool(obj.links) and obj.only_receives and obj.has_type(_COMMANDS)
+
+
+def detect_loads(
+    objects: Iterable[LinkedObject], central: Collection[int] = ()
+) -> list[DetectedLoad]:
+    """The lights and blinds on the channels of ``objects``, which are all of each channel, also
+    those without links. ``central`` are the group addresses
+    marked as central ones. Objects in no channel are left out: they are those of the whole
+    device, and nothing says which of them belong together."""
+    grouped: dict[tuple[int, str], list[LinkedObject]] = {}
+    for obj in objects:
+        if obj.channel_id is not None:
+            grouped.setdefault((obj.device_id, obj.channel_id), []).append(obj)
+    channels = [
+        found
+        for (device_id, channel_id), members in grouped.items()
+        if (
+            found := _channel(
+                device_id, channel_id, sorted(members, key=lambda o: o.order)
+            )
+        )
+    ]
+    # The channels each group address commands.
+    commanded: Counter[int] = Counter(
+        ga
+        for channel in channels
+        for ga in {ga for _role, obj in channel.commands for ga, _dpt, _s in obj.links}
+    )
+    states: dict[int, set[int]] = {}
+    # The channels that tell a state, by the group addresses that command them.
+    actuators: dict[int, set[int]] = {}
+    for index, channel in enumerate(channels):
+        for _role, ga in channel.states:
+            states.setdefault(ga, set()).add(index)
+        if channel.states:
+            for _role, obj in channel.commands:
+                for ga, _dpt, _sends in obj.links:
+                    actuators.setdefault(ga, set()).add(index)
+
+    def own_address(obj: LinkedObject) -> int | None:
+        """The group address of the load itself among those the object listens to: the one that
+        commands the fewest channels, the first of equal ones."""
+        own = [
+            ga
+            for ga, _dpt, _sends in sorted(obj.links, key=lambda link: not link[2])
+            if ga not in central and commanded[ga] < CENTRAL_MIN_CHANNELS
+        ]
+        return min(own, key=lambda ga: commanded[ga], default=None)
+
+    loads: dict[int, DetectedLoad] = {}
+    for index, channel in enumerate(channels):
+        roles: dict[int, str] = {}
+        first = own_address(channel.commands[0][1])
+        for role, obj in channel.commands:
+            ga = own_address(obj)
+            if ga is not None:
+                roles.setdefault(ga, role)
+        # A channel whose first command is only a central one has no address of its own. One that
+        # tells no state and listens to that of another channel shows it (an LED).
+        if first is None or (
+            not channel.states
+            and any(states.get(ga, set[int]()) - {index} for ga in roles)
+        ):
+            continue
+        # What seems to be a state commands an actuator: the output of a presence detector.
+        if any(index not in actuators.get(ga, {index}) for _role, ga in channel.states):
+            continue
+        commands = frozenset(roles)
+        for role, ga in channel.states:
+            roles.setdefault(ga, role)
+        load = DetectedLoad(
+            channel.device_id,
+            channel.channel_id,
+            channel.function_type,
+            tuple(roles.items()),
+            commands,
+        )
+        # Channels switched together are one function: the one that knows most about it.
+        known = loads.get(first)
+        if known is None or len(load.group_addresses) > len(known.group_addresses):
+            loads[first] = load
+    return list(loads.values())
