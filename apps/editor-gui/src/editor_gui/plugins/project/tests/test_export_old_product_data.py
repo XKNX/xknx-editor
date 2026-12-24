@@ -228,6 +228,15 @@ def test_the_exported_project_opens_completely_with_an_empty_catalog(
     finally:
         other.close()
 
+    # Exported once more, the file has the new name in both cases.
+    once_more = tmp_path / "once_more.knxproj"
+    empty = tmp_path / "empty.xknxcatalog"
+    _export(tmp_path / "again.xknx", empty, once_more, schema)
+    with zipfile.ZipFile(once_more) as archive:
+        application = archive.read(f"{_MID}/{_APP}.xml")
+    assert b"<Rename " in application
+    assert b"ParameterBlockRename" not in application
+
 
 def test_the_project_shows_what_the_program_renames(
     project: tuple[Path, Path, dict[str, object]],

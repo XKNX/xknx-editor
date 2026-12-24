@@ -522,7 +522,8 @@ def _heal_manufacturer_member(data: bytes, schema: str) -> bytes:
     .knxprod only in the root's namespace and ``CreatedBy``/``ToolVersion``), and ETS6 rejects an
     archive with a project/20 member ("unsupported namespace"). A member of a newer schema cannot
     be converted down: it is kept verbatim and reported (:func:`_schema_incompatible_folders`). A
-    member already at the project schema has an unreleased tool identity restamped. Childless
+    member already at the project schema has an unreleased tool identity restamped, and an element
+    still under its older name renamed (earlier exports of this editor left it). Childless
     parameter types are always filled (ETS aborts the import with a NullReferenceException otherwise)."""
     data = _schema_object_sizes(data)
     detected = _schema_from_knx_xml(data)
@@ -535,6 +536,7 @@ def _heal_manufacturer_member(data: bytes, schema: str) -> bytes:
             data = current_element_names(data, schema)
             data = _restamp_tool_identity(data, schema)
         return _fill_empty_parameter_types(data)
+    data = current_element_names(data, schema)
     data = _restamp_tool_identity(data, schema)
     return _fill_empty_parameter_types(data)
 

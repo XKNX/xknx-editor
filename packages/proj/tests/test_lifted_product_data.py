@@ -189,7 +189,19 @@ def test_lifted_data_has_the_names_of_the_newer_schema(source: str) -> None:
     )
 
 
+@pytest.mark.parametrize("schema", ["14", "20", "22", "23"])
+def test_an_old_name_left_in_data_of_the_schema_is_corrected(schema: str) -> None:
+    """Exports of this editor had it: a project imported from one holds such data."""
+    assert _heal_manufacturer_member(_member(schema), schema) == (
+        _heal_manufacturer_member(
+            _member(schema, _BODY.replace("<ParameterBlockRename Id", "<Rename Id")),
+            schema,
+        )
+    )
+
+
 def test_data_that_stays_at_its_schema_is_not_changed() -> None:
     # Of the project's schema, and of a newer one, which is kept as it is.
-    assert _heal_manufacturer_member(_member("23"), "23") == _member("23")
+    current = _member("23", _BODY.replace("<ParameterBlockRename Id", "<Rename Id"))
+    assert _heal_manufacturer_member(current, "23") == current
     assert _heal_manufacturer_member(_member("23"), "20") == _member("23")
