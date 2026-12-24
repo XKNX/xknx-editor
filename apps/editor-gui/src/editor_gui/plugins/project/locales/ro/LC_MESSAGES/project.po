@@ -1880,6 +1880,18 @@ msgstr "Programare grupuri…"
 msgid "Scenes"
 msgstr "Scene"
 
+msgid "Only ticked levels are programmed. The gateway keeps all others as they are."
+msgstr "Se programează doar valorile bifate. Gateway-ul le păstrează pe toate celelalte neschimbate."
+
+msgid "Levels of groups without a lamp are not programmed: {groups}"
+msgstr "Valorile grupurilor fără lampă nu se programează: {groups}"
+
+msgid "The scan found another lamp or none at these numbers. Their group changes were dropped: {changes}"
+msgstr "Scanarea a găsit la aceste numere o altă lampă sau niciuna. Modificările lor de grup au fost abandonate: {changes}"
+
+msgid "The lamps may have new addresses now. Scan the bus before you program the groups."
+msgstr "Lămpile pot avea acum adrese noi. Scanați magistrala înainte de a programa grupurile."
+
 msgid "Assign the ECGs to groups above to define scenes."
 msgstr "Alocați balasturile la grupurile de mai sus pentru a defini scene."
 

@@ -7229,6 +7229,28 @@ class ProjectStrings:
         return _("Assign the ECGs to groups above to define scenes.")
 
     @property
+    def DALI_SCENE_LEVELS_HINT(self) -> str:
+        return _(
+            "Only ticked levels are programmed. The gateway keeps all others as they are."
+        )
+
+    @property
+    def DALI_SCENE_LEVELS_HIDDEN(self) -> str:
+        return _("Levels of groups without a lamp are not programmed: {groups}")
+
+    @property
+    def DALI_GROUP_EDITS_LOST(self) -> str:
+        return _(
+            "The scan found another lamp or none at these numbers. Their group changes were dropped: {changes}"
+        )
+
+    @property
+    def DALI_SCAN_OUTDATED(self) -> str:
+        return _(
+            "The lamps may have new addresses now. Scan the bus before you program the groups."
+        )
+
+    @property
     def DALI_SCENE(self) -> str:
         return _("Scene")
 

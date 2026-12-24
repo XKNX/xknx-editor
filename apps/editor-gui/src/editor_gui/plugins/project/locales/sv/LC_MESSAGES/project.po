@@ -1938,6 +1938,18 @@ msgstr "Programmera grupper…"
 msgid "Scenes"
 msgstr "Scener"
 
+msgid "Only ticked levels are programmed. The gateway keeps all others as they are."
+msgstr "Endast markerade värden programmeras. Gatewayen behåller alla andra som de är."
+
+msgid "Levels of groups without a lamp are not programmed: {groups}"
+msgstr "Värden för grupper utan lampa programmeras inte: {groups}"
+
+msgid "The scan found another lamp or none at these numbers. Their group changes were dropped: {changes}"
+msgstr "Avsökningen hittade en annan lampa eller ingen vid dessa nummer. Deras gruppändringar förkastades: {changes}"
+
+msgid "The lamps may have new addresses now. Scan the bus before you program the groups."
+msgstr "Lamporna kan nu ha nya adresser. Avsök bussen innan du programmerar grupperna."
+
 msgid "Assign the ECGs to groups above to define scenes."
 msgstr "Tilldela driftdonen ovan till grupper för att definiera scener."
 

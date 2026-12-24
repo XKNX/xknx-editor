@@ -1940,6 +1940,18 @@ msgstr "Programar Grupos…"
 msgid "Scenes"
 msgstr "Escenas"
 
+msgid "Only ticked levels are programmed. The gateway keeps all others as they are."
+msgstr "Solo se programan los valores marcados. La pasarela conserva todos los demás sin cambios."
+
+msgid "Levels of groups without a lamp are not programmed: {groups}"
+msgstr "Los valores de los grupos sin luminaria no se programan: {groups}"
+
+msgid "The scan found another lamp or none at these numbers. Their group changes were dropped: {changes}"
+msgstr "El escaneo encontró otra luminaria o ninguna en estos números. Se descartaron sus cambios de grupo: {changes}"
+
+msgid "The lamps may have new addresses now. Scan the bus before you program the groups."
+msgstr "Las luminarias pueden tener ahora direcciones nuevas. Escanee el bus antes de programar los grupos."
+
 msgid "Assign the ECGs to groups above to define scenes."
 msgstr "Asigne los ECG a grupos arriba para definir escenas."
 

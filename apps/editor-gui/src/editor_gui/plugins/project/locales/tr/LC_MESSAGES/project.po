@@ -1938,6 +1938,18 @@ msgstr "Grupları Programla…"
 msgid "Scenes"
 msgstr "Sahneler"
 
+msgid "Only ticked levels are programmed. The gateway keeps all others as they are."
+msgstr "Yalnızca işaretli değerler programlanır. Ağ geçidi diğerlerinin tümünü olduğu gibi korur."
+
+msgid "Levels of groups without a lamp are not programmed: {groups}"
+msgstr "Lambası olmayan grupların değerleri programlanmaz: {groups}"
+
+msgid "The scan found another lamp or none at these numbers. Their group changes were dropped: {changes}"
+msgstr "Tarama bu numaralarda başka bir lamba buldu veya hiç bulamadı. Grup değişiklikleri atıldı: {changes}"
+
+msgid "The lamps may have new addresses now. Scan the bus before you program the groups."
+msgstr "Lambaların artık yeni adresleri olabilir. Grupları programlamadan önce bus'ı tarayın."
+
 msgid "Assign the ECGs to groups above to define scenes."
 msgstr "Sahne tanımlamak için yukarıda balastları gruplara atayın."
 

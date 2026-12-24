@@ -1933,6 +1933,18 @@ msgstr "编程群组…"
 msgid "Scenes"
 msgstr "场景"
 
+msgid "Only ticked levels are programmed. The gateway keeps all others as they are."
+msgstr "仅写入勾选的值。网关中的其他值保持不变。"
+
+msgid "Levels of groups without a lamp are not programmed: {groups}"
+msgstr "没有灯具的群组的值不会被写入：{groups}"
+
+msgid "The scan found another lamp or none at these numbers. Their group changes were dropped: {changes}"
+msgstr "扫描在这些编号处发现了其他灯具或没有灯具。其群组更改已被丢弃：{changes}"
+
+msgid "The lamps may have new addresses now. Scan the bus before you program the groups."
+msgstr "灯具现在可能有新地址。请在写入群组之前扫描总线。"
+
 msgid "Assign the ECGs to groups above to define scenes."
 msgstr "请在上方将镇流器分配到群组以定义场景。"
 
