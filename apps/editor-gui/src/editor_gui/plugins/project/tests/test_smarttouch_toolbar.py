@@ -55,7 +55,7 @@ def _object(object_id: str) -> str:
     )
 
 
-def objects_app() -> Application:
+def objects_xml() -> str:
     """The synthetic application with a group object of its own (in the system settings)
     and one of each switch control."""
     xml = synthetic_xml().decode().replace(SYNTHETIC, APP_ID)
@@ -81,7 +81,11 @@ def objects_app() -> Application:
     settings = xml.index('Text="Settings 4400"')
     block = xml.index('Text="Settings">', settings) + len('Text="Settings">')
     xml = xml[:block] + f'<ComObjectRefRef RefId="{APP_OBJECT}" />' + xml[block:]
-    return parse_application_xml(xml.encode(), "M-0007")[0]
+    return xml
+
+
+def objects_app() -> Application:
+    return parse_application_xml(objects_xml().encode(), "M-0007")[0]
 
 
 @pytest.fixture

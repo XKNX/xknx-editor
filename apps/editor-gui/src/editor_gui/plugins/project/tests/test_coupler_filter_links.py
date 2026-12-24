@@ -18,15 +18,9 @@ from xknxeditor.download.filter_table import (
     addresses_in_filter_table,
     compute_coupler_filter_table,
 )
-from xknxeditor.proj.core.service import AdditionalAddressInfo
 
 _SHARED, _TUNNEL, _SPARE, _OWN = 0x0801, 0x0A03, 0x0A04, 0x0A05
 _COUPLER = 0x1100  # 1.1.0
-
-
-def _info(index: int, octet: int | None) -> AdditionalAddressInfo:
-    address = None if octet is None else f"1.0.{octet}"
-    return AdditionalAddressInfo(index, address, octet, "", "")
 
 
 def _service(monkeypatch: pytest.MonkeyPatch) -> Any:
@@ -66,17 +60,12 @@ def _service(monkeypatch: pytest.MonkeyPatch) -> Any:
     service.group_addresses = [
         SimpleNamespace(id=ga, raw=ga) for ga in (_SHARED, _TUNNEL, _SPARE, _OWN)
     ]
-    service._bus_interface_group_addresses = lambda device: (
-        ProjectService._bus_interface_group_addresses(  # pyright: ignore[reportPrivateUsage]
-            service, device
-        )
-    )
     service._svc = SimpleNamespace(
         # The tunnel on additional address 1 is set, the one on 2 is not.
-        bus_interface_group_addresses=lambda pid, node: (
-            {"BI-0": [_OWN], "BI-1": [_TUNNEL], "BI-2": [_SPARE]} if node == 2 else {}
-        ),
-        additional_addresses=lambda pid, node: [_info(1, 250), _info(2, None)],
+        all_bus_interface_group_addresses=lambda pid: {
+            2: {"BI-0": [_OWN], "BI-1": [_TUNNEL], "BI-2": [_SPARE]}
+        },
+        additional_addresses_in_use=lambda pid: {2: {1}},
     )
     return service
 
@@ -161,13 +150,13 @@ def test_an_import_cannot_start_while_the_links_are_read(
         assert project.link_com_object_to_ga(com_object, shared) is not None
         held: list[bool] = []
 
-        def read(_project_id: str, _device_id: int) -> dict[str, list[int]]:
+        def read(_project_id: str) -> dict[int, dict[str, list[int]]]:
             # The lock is reentrant, so only another thread can tell that it is held.
             with ThreadPoolExecutor(max_workers=1) as other:
                 held.append(other.submit(lambda: project.loading).result())
             return {}
 
-        monkeypatch.setattr(project._svc, "bus_interface_group_addresses", read)
+        monkeypatch.setattr(project._svc, "all_bus_interface_group_addresses", read)
         assert list(project._all_device_group_addresses().values()) == [{_SHARED}]
         assert held == [True]
         assert not project.loading
@@ -179,12 +168,11 @@ def test_an_import_cannot_start_while_the_links_are_read(
 def test_no_project_no_interface_links(monkeypatch: pytest.MonkeyPatch) -> None:
     service = _service(monkeypatch)
     service._pid = None
-    router = service.devices[1]
     assert (
-        ProjectService._bus_interface_group_addresses(  # pyright: ignore[reportPrivateUsage]
-            service, router
+        ProjectService._all_device_group_addresses(  # pyright: ignore[reportPrivateUsage]
+            service
         )
-        == set()
+        == {}
     )
 
 
@@ -254,9 +242,9 @@ def _segment_service(segment_coupler: bool) -> Any:
     service._coupler_node_ids = (
         lambda: ProjectService._coupler_node_ids(service)  # pyright: ignore[reportPrivateUsage]
     )
-    service._routed_group_addresses_for = lambda device, address, links=None: (
+    service._routed_group_addresses_for = lambda *args: (
         ProjectService._routed_group_addresses_for(  # pyright: ignore[reportPrivateUsage]
-            service, device, address, links
+            service, *args
         )
     )
     service.coupler_filter_table = lambda node: ProjectService.coupler_filter_table(

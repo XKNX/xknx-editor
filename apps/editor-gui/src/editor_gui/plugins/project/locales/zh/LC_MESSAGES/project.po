@@ -1041,6 +1041,10 @@ msgid "Not changed in {count} channel: {channels}"
 msgid_plural "Not changed in {count} channels: {channels}"
 msgstr[0] "{count} 个通道未更改：{channels}"
 
+msgid "Not changed in {count} device: {devices}"
+msgid_plural "Not changed in {count} devices: {devices}"
+msgstr[0] "{count} 个设备未更改：{devices}"
+
 msgid "No matching parameter found in other channels"
 msgstr "在其他通道中未找到对应的参数"
 
@@ -3301,6 +3305,13 @@ msgid "Added {count} group address to '{target}'."
 msgid_plural "Added {count} group addresses to '{target}'."
 msgstr[0] "已向“{target}”添加 {count} 个组地址。"
 
+msgid "Delete '{name}' and every device in it? This can be undone."
+msgstr "删除“{name}”及其中的所有设备？此操作可以撤消。"
+
+msgid "This also deletes the KNX Secure key of {count} device that was downloaded securely. Without its key, the device can only be used again after a reset by hand. Keep a copy of the project, or unload or reset the device first."
+msgid_plural "This also deletes the KNX Secure keys of {count} devices that were downloaded securely. Without its key, a device can only be used again after a reset by hand. Keep a copy of the project, or unload or reset these devices first."
+msgstr[0] "这还会删除 {count} 个已安全下载的设备的 KNX Secure 密钥。没有密钥，设备只有在手动复位后才能再次使用。请保留项目副本，或先卸载或复位设备。"
+
 msgid "Remove {count} device"
 msgid_plural "Remove {count} devices"
 msgstr[0] "删除 {count} 个设备"
@@ -3643,6 +3654,18 @@ msgstr "颜色"
 
 msgid "Transparency"
 msgstr "透明度"
+
+msgid "Not saved yet: {pages}. These changes are lost when the project or the editor is closed."
+msgstr "尚未保存：{pages}。关闭项目或编辑器后，这些更改将丢失。"
+
+msgid "The stored page was changed meanwhile. Overwrite it with your changes, or discard them to see it."
+msgstr "已保存的页面在此期间已更改。请用您的更改覆盖它，或放弃更改以查看它。"
+
+msgid "Overwrite Stored Page"
+msgstr "覆盖已保存的页面"
+
+msgid "Discard Changes"
+msgstr "放弃更改"
 
 msgid "Program Symbols…"
 msgstr "编程符号…"
@@ -5047,6 +5070,12 @@ msgstr "将面板的所有参数恢复为默认值？该设备的所有组地址
 msgid "The panel is repaired."
 msgstr "面板已修复。"
 
+msgid "The change removes these group address links. Undo brings them back."
+msgstr "此更改将移除以下组地址链接。可通过“撤消”恢复。"
+
+msgid "The panel has changed meanwhile. Please try again."
+msgstr "面板在此期间已更改。请重试。"
+
 msgid "There was nothing to repair."
 msgstr "没有需要修复的内容。"
 
@@ -5470,6 +5499,9 @@ msgstr "由于未能创建所有新区域，部分区域将丢失。"
 msgid "Some devices will get lost, because their group objects can not be associated with extended group addresses."
 msgstr "由于设备的组对象无法关联到扩展组地址，部分设备将丢失。"
 
+msgid "Some devices will get lost, because their product data is missing."
+msgstr "由于缺少产品数据，部分设备将丢失。"
+
 msgid "Some lines get lost, because not all new lines could be created."
 msgstr "由于未能创建所有新支线，部分支线将丢失。"
 
@@ -5754,3 +5786,9 @@ msgstr "无法将项目写入 {home}：{error}\n您的更改保留在编辑器�
 
 msgid "{home} was changed elsewhere while the project was open, so it was not overwritten. Your changes are kept in the editor's local copy. Open the project again to choose between the two versions."
 msgstr "项目打开期间，{home} 在别处被更改，因此未被覆盖。您的更改保留在编辑器的本地副本中。请重新打开项目，在两个版本之间进行选择。"
+
+msgid "Linked: {addresses}"
+msgstr "已链接：{addresses}"
+
+msgid "Pairs that already share a group address are left out, unless you enter a new one."
+msgstr "已共用组地址的对象对会被跳过，除非输入新的组地址。"

@@ -26,7 +26,9 @@ from editor_gui.theme import status_color
 from editor_gui.widgets.checkbox import checkbox
 from editor_gui.widgets.dpi import label_column_width
 from editor_gui.widgets.dpt_select import dpt_combo
+from editor_gui.widgets.limited_text import limited_input
 from xknxeditor.proj.core.medium import has_domain_address
+from xknxeditor.proj.core.text_limits import MAX_NAME
 
 if TYPE_CHECKING:
     from editor_gui.plugins.project.service import ElementDetails
@@ -254,7 +256,7 @@ class ElementDetailsPanel:
     def _number_field(self, details: ElementDetails, number: str) -> None:
         """A trade's number, a free text."""
         imgui.set_next_item_width(-1)
-        _, self._number = imgui.input_text("##element_number", self._number)
+        _, self._number = limited_input("##element_number", self._number, MAX_NAME)
         if imgui.is_item_deactivated_after_edit() and self._number != number:
             self._on_set_number(details.element_id, self._number.strip())
         if not imgui.is_item_active() and self._number != number:
@@ -443,7 +445,7 @@ class ElementDetailsPanel:
     def _name_field(self, details: ElementDetails) -> None:
         imgui.set_next_item_width(-1)
         name_focus.focus_name_field()
-        _, self._name = imgui.input_text("##element_name", self._name)
+        _, self._name = limited_input("##element_name", self._name, MAX_NAME)
         name_focus.select_name()
         if imgui.is_item_deactivated_after_edit() and self._name != details.name:
             self._on_rename(details.kind, details.element_id, self._name.strip())

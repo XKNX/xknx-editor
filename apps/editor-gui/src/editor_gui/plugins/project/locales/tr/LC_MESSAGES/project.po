@@ -1043,6 +1043,11 @@ msgid_plural "Not changed in {count} channels: {channels}"
 msgstr[0] "{count} kanalda değiştirilmedi: {channels}"
 msgstr[1] "{count} kanalda değiştirilmedi: {channels}"
 
+msgid "Not changed in {count} device: {devices}"
+msgid_plural "Not changed in {count} devices: {devices}"
+msgstr[0] "{count} cihazda değiştirilmedi: {devices}"
+msgstr[1] "{count} cihazda değiştirilmedi: {devices}"
+
 msgid "No matching parameter found in other channels"
 msgstr "Diğer kanallarda karşılık gelen parametre bulunamadı"
 
@@ -3327,6 +3332,14 @@ msgid_plural "Added {count} group addresses to '{target}'."
 msgstr[0] "{count} grup adresi '{target}' konumuna eklendi."
 msgstr[1] "{count} grup adresi '{target}' konumuna eklendi."
 
+msgid "Delete '{name}' and every device in it? This can be undone."
+msgstr "'{name}' ve içindeki tüm cihazlar silinsin mi? Bu işlem geri alınabilir."
+
+msgid "This also deletes the KNX Secure key of {count} device that was downloaded securely. Without its key, the device can only be used again after a reset by hand. Keep a copy of the project, or unload or reset the device first."
+msgid_plural "This also deletes the KNX Secure keys of {count} devices that were downloaded securely. Without its key, a device can only be used again after a reset by hand. Keep a copy of the project, or unload or reset these devices first."
+msgstr[0] "Bu işlem, güvenli olarak yüklenmiş {count} cihazın KNX Secure anahtarını da siler. Anahtarı olmadan cihaz ancak elle sıfırlandıktan sonra yeniden kullanılabilir. Projenin bir kopyasını saklayın ya da önce cihazı boşaltın veya sıfırlayın."
+msgstr[1] "Bu işlem, güvenli olarak yüklenmiş {count} cihazın KNX Secure anahtarlarını da siler. Anahtarı olmadan bir cihaz ancak elle sıfırlandıktan sonra yeniden kullanılabilir. Projenin bir kopyasını saklayın ya da önce bu cihazları boşaltın veya sıfırlayın."
+
 msgid "Remove {count} device"
 msgid_plural "Remove {count} devices"
 msgstr[0] "{count} cihazı kaldır"
@@ -3703,6 +3716,18 @@ msgstr "Renk"
 
 msgid "Transparency"
 msgstr "Saydamlık"
+
+msgid "Not saved yet: {pages}. These changes are lost when the project or the editor is closed."
+msgstr "Henüz kaydedilmedi: {pages}. Proje veya düzenleyici kapatıldığında bu değişiklikler kaybolur."
+
+msgid "The stored page was changed meanwhile. Overwrite it with your changes, or discard them to see it."
+msgstr "Kayıtlı sayfa bu arada değişti. Üzerine kendi değişikliklerinizi yazın veya sayfayı görmek için değişikliklerinizi atın."
+
+msgid "Overwrite Stored Page"
+msgstr "Kayıtlı Sayfanın Üzerine Yaz"
+
+msgid "Discard Changes"
+msgstr "Değişiklikleri at"
 
 msgid "Program Symbols…"
 msgstr "Sembolleri Programla…"
@@ -5109,6 +5134,12 @@ msgstr "Panelin tüm parametreleri varsayılan değerlerine sıfırlansın mı? 
 msgid "The panel is repaired."
 msgstr "Panel onarıldı."
 
+msgid "The change removes these group address links. Undo brings them back."
+msgstr "Değişiklik şu grup adresi bağlantılarını kaldırır. Geri al onları geri getirir."
+
+msgid "The panel has changed meanwhile. Please try again."
+msgstr "Panel bu arada değişti. Lütfen yeniden deneyin."
+
 msgid "There was nothing to repair."
 msgstr "Onarılacak bir şey yoktu."
 
@@ -5535,6 +5566,9 @@ msgstr "Tüm yeni alanlar oluşturulamadığı için bazı alanlar kaybolur."
 msgid "Some devices will get lost, because their group objects can not be associated with extended group addresses."
 msgstr "Grup nesneleri genişletilmiş grup adresleriyle ilişkilendirilemediği için bazı cihazlar kaybolur."
 
+msgid "Some devices will get lost, because their product data is missing."
+msgstr "Ürün verileri eksik olduğu için bazı cihazlar kaybolur."
+
 msgid "Some lines get lost, because not all new lines could be created."
 msgstr "Tüm yeni linyeler oluşturulamadığı için bazı linyeler kaybolur."
 
@@ -5819,3 +5853,9 @@ msgstr "Proje {home} konumuna yazılamadı: {error}\nDeğişiklikleriniz düzenl
 
 msgid "{home} was changed elsewhere while the project was open, so it was not overwritten. Your changes are kept in the editor's local copy. Open the project again to choose between the two versions."
 msgstr "{home} proje açıkken başka bir yerde değiştirildiği için üzerine yazılmadı. Değişiklikleriniz düzenleyicinin yerel kopyasında saklanıyor. İki sürüm arasında seçim yapmak için projeyi yeniden açın."
+
+msgid "Linked: {addresses}"
+msgstr "Bağlı: {addresses}"
+
+msgid "Pairs that already share a group address are left out, unless you enter a new one."
+msgstr "Zaten ortak bir grup adresi olan çiftler, yeni bir adres girmediğiniz sürece atlanır."

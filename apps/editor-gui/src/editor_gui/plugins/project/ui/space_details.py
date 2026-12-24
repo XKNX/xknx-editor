@@ -17,6 +17,8 @@ from editor_gui.plugins.project.ui.status_field import (
     usage_combo,
 )
 from editor_gui.widgets.dpi import label_column_width
+from editor_gui.widgets.limited_text import limited_input
+from xknxeditor.proj.core.text_limits import MAX_NAME
 
 if TYPE_CHECKING:
     from xknxeditor.proj.core.service import SpaceInfo
@@ -127,7 +129,7 @@ class SpaceDetailsPanel:
     def _name_field(self, space: SpaceInfo) -> None:
         imgui.set_next_item_width(-1)
         name_focus.focus_name_field()
-        _, self._name = imgui.input_text("##space_name", self._name)
+        _, self._name = limited_input("##space_name", self._name, MAX_NAME)
         name_focus.select_name()
         if imgui.is_item_deactivated_after_edit():
             name = self._name.strip()
@@ -155,7 +157,7 @@ class SpaceDetailsPanel:
 
     def _number_field(self, space: SpaceInfo) -> None:
         imgui.set_next_item_width(-1)
-        _, self._number = imgui.input_text("##space_number", self._number)
+        _, self._number = limited_input("##space_number", self._number, MAX_NAME)
         if imgui.is_item_deactivated_after_edit() and self._number != space.number:
             self._on_set_number(space.id, self._number.strip())
         if not imgui.is_item_active() and self._number != space.number:

@@ -840,6 +840,12 @@ msgstr[0] "Nezmenené v {count} kanáli: {channels}"
 msgstr[1] "Nezmenené v {count} kanáloch: {channels}"
 msgstr[2] "Nezmenené v {count} kanáloch: {channels}"
 
+msgid "Not changed in {count} device: {devices}"
+msgid_plural "Not changed in {count} devices: {devices}"
+msgstr[0] "Nezmenené v {count} zariadení: {devices}"
+msgstr[1] "Nezmenené v {count} zariadeniach: {devices}"
+msgstr[2] "Nezmenené v {count} zariadeniach: {devices}"
+
 msgid "No matching parameter found in other channels"
 msgstr "V iných kanáloch sa nenašiel zodpovedajúci parameter"
 
@@ -3377,6 +3383,15 @@ msgstr[0] "{count} skupinová adresa pridaná do '{target}'."
 msgstr[1] "{count} skupinové adresy pridané do '{target}'."
 msgstr[2] "{count} skupinových adries pridaných do '{target}'."
 
+msgid "Delete '{name}' and every device in it? This can be undone."
+msgstr "Odstrániť '{name}' a všetky zariadenia v ňom? Túto akciu je možné vrátiť späť."
+
+msgid "This also deletes the KNX Secure key of {count} device that was downloaded securely. Without its key, the device can only be used again after a reset by hand. Keep a copy of the project, or unload or reset the device first."
+msgid_plural "This also deletes the KNX Secure keys of {count} devices that were downloaded securely. Without its key, a device can only be used again after a reset by hand. Keep a copy of the project, or unload or reset these devices first."
+msgstr[0] "Tým sa odstráni aj kľúč KNX Secure {count} zariadenia, ktoré bolo nahrané zabezpečene. Bez svojho kľúča sa zariadenie dá znova použiť až po ručnom resete. Uschovajte si kópiu projektu alebo zariadenie najprv uvoľnite či resetujte."
+msgstr[1] "Tým sa odstránia aj kľúče KNX Secure {count} zariadení, ktoré boli nahrané zabezpečene. Bez svojho kľúča sa zariadenie dá znova použiť až po ručnom resete. Uschovajte si kópiu projektu alebo tieto zariadenia najprv uvoľnite či resetujte."
+msgstr[2] "Tým sa odstránia aj kľúče KNX Secure {count} zariadení, ktoré boli nahrané zabezpečene. Bez svojho kľúča sa zariadenie dá znova použiť až po ručnom resete. Uschovajte si kópiu projektu alebo tieto zariadenia najprv uvoľnite či resetujte."
+
 msgid "Remove {count} device"
 msgid_plural "Remove {count} devices"
 msgstr[0] "Odstrániť {count} zariadenie"
@@ -3787,6 +3802,18 @@ msgstr "Farba"
 
 msgid "Transparency"
 msgstr "Priehľadnosť"
+
+msgid "Not saved yet: {pages}. These changes are lost when the project or the editor is closed."
+msgstr "Zatiaľ neuložené: {pages}. Tieto zmeny sa po zatvorení projektu alebo editora stratia."
+
+msgid "The stored page was changed meanwhile. Overwrite it with your changes, or discard them to see it."
+msgstr "Uložená stránka sa medzitým zmenila. Prepíšte ju svojimi zmenami alebo ich zahoďte a zobrazí sa."
+
+msgid "Overwrite Stored Page"
+msgstr "Prepísať uloženú stránku"
+
+msgid "Discard Changes"
+msgstr "Zahodiť zmeny"
 
 msgid "Program Symbols…"
 msgstr "Naprogramovať symboly…"
@@ -5195,6 +5222,12 @@ msgstr "Nastaviť všetky parametre panela na predvolené hodnoty? Všetky prepo
 msgid "The panel is repaired."
 msgstr "Panel je opravený."
 
+msgid "The change removes these group address links. Undo brings them back."
+msgstr "Zmena odstráni tieto prepojenia skupinových adries. Funkcia Späť ich obnoví."
+
+msgid "The panel has changed meanwhile. Please try again."
+msgstr "Panel sa medzitým zmenil. Skúste to znova."
+
 msgid "There was nothing to repair."
 msgstr "Nebolo čo opravovať."
 
@@ -5622,6 +5655,9 @@ msgstr "Niektoré oblasti sa stratia, pretože nebolo možné vytvoriť všetky 
 msgid "Some devices will get lost, because their group objects can not be associated with extended group addresses."
 msgstr "Niektoré zariadenia sa stratia, pretože ich skupinové objekty nemožno priradiť k rozšíreným skupinovým adresám."
 
+msgid "Some devices will get lost, because their product data is missing."
+msgstr "Niektoré zariadenia sa stratia, pretože chýbajú ich produktové údaje."
+
 msgid "Some lines get lost, because not all new lines could be created."
 msgstr "Niektoré línie sa stratia, pretože nebolo možné vytvoriť všetky nové línie."
 
@@ -5906,3 +5942,9 @@ msgstr "Projekt sa nepodarilo zapísať do {home}: {error}\nVaše zmeny zostáva
 
 msgid "{home} was changed elsewhere while the project was open, so it was not overwritten. Your changes are kept in the editor's local copy. Open the project again to choose between the two versions."
 msgstr "{home} bol počas otvorenia projektu zmenený inde, preto nebol prepísaný. Vaše zmeny zostávajú v lokálnej kópii editora. Otvorte projekt znova a vyberte jednu z oboch verzií."
+
+msgid "Linked: {addresses}"
+msgstr "Prepojené: {addresses}"
+
+msgid "Pairs that already share a group address are left out, unless you enter a new one."
+msgstr "Páry, ktoré už majú spoločnú skupinovú adresu, sa vynechajú, ak nezadáte novú."

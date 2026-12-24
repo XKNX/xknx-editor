@@ -1058,6 +1058,26 @@ class ProjectStrings:
         )
 
     @property
+    def MDT_UNSAVED_PAGES(self) -> str:
+        return _(
+            "Not saved yet: {pages}. These changes are lost when the project or the editor is closed."
+        )
+
+    @property
+    def MDT_PAGE_CHANGED(self) -> str:
+        return _(
+            "The stored page was changed meanwhile. Overwrite it with your changes, or discard them to see it."
+        )
+
+    @property
+    def MDT_OVERWRITE_PAGE(self) -> str:
+        return _("Overwrite Stored Page")
+
+    @property
+    def MDT_DISCARD_PAGE(self) -> str:
+        return _("Discard Changes")
+
+    @property
     def MDT_PROGRAM_SYMBOLS(self) -> str:
         return _("Program Symbols…")
 
@@ -1977,6 +1997,13 @@ class ProjectStrings:
         return _('"{link_all}" creates the group addresses and links them.')
 
     @property
+    def ML_GUIDE_CO_CO_4(self) -> str:
+        return _(
+            "Pairs that already share a group address are left out, unless you enter a new "
+            "one."
+        )
+
+    @property
     def ML_LINK_ALL_NAME(self) -> str:
         return _("Link All")
 
@@ -2138,6 +2165,15 @@ class ProjectStrings:
     @property
     def ML_COL_GA_NAME(self) -> str:
         return _("Group Address Name")
+
+    @property
+    def ML_COL_STATUS(self) -> str:
+        return _("Status")
+
+    @property
+    def ML_PAIR_LINKED(self) -> str:
+        """The state of a pair of objects, with the group addresses both are linked to."""
+        return _("Linked: {addresses}")
 
     @property
     def ML_TARGET_NONE(self) -> str:
@@ -2785,6 +2821,10 @@ class ProjectStrings:
             "Some devices will get lost, because their group objects can not be associated "
             "with extended group addresses."
         )
+
+    @property
+    def COPY_LOST_PRODUCT_DATA(self) -> str:
+        return _("Some devices will get lost, because their product data is missing.")
 
     @property
     def COPY_CONTINUE(self) -> str:
@@ -5054,6 +5094,19 @@ class ProjectStrings:
             )
         return "\n".join(lines) or _("No matching parameter found in other channels")
 
+    def DEVICES_LEFT_OUT(self, devices: list[str]) -> str:
+        """The devices that did not take the value of an edit of several devices (the first of
+        a long list)."""
+        shown, more = devices[:10], len(devices) - 10
+        text = _.plural(
+            "Not changed in {count} device: {devices}",
+            "Not changed in {count} devices: {devices}",
+            len(devices),
+        ).format(count=len(devices), devices=", ".join(shown))
+        if more <= 0:
+            return text
+        return f"{text}\n{self.PARAMETER_REMOVED_LINKS_MORE.format(count=more)}"
+
     def CONFIGURE_MULTI_EDIT(self, count: int) -> str:
         return _.plural(
             "Editing {count} device — edits apply to all, diverging values show "
@@ -5735,6 +5788,21 @@ class ProjectStrings:
             "Delete the {count} selected devices? Their group objects and "
             "group-address links are removed and their individual addresses are freed. "
             "This can be undone.",
+            count,
+        )
+
+    @property
+    def TOPOLOGY_DELETE_CONFIRM(self) -> str:
+        return _("Delete '{name}' and every device in it? This can be undone.")
+
+    def DELETE_LOADED_KEYS(self, count: int) -> str:
+        return _.plural(
+            "This also deletes the KNX Secure key of {count} device that was downloaded "
+            "securely. Without its key, the device can only be used again after a reset by "
+            "hand. Keep a copy of the project, or unload or reset the device first.",
+            "This also deletes the KNX Secure keys of {count} devices that were downloaded "
+            "securely. Without its key, a device can only be used again after a reset by "
+            "hand. Keep a copy of the project, or unload or reset these devices first.",
             count,
         )
 
@@ -8510,6 +8578,14 @@ class ProjectStrings:
     @property
     def SMARTTOUCH_REPAIRED(self) -> str:
         return _("The panel is repaired.")
+
+    @property
+    def SMARTTOUCH_REMOVES_LINKS(self) -> str:
+        return _("The change removes these group address links. Undo brings them back.")
+
+    @property
+    def SMARTTOUCH_CHANGED_MEANWHILE(self) -> str:
+        return _("The panel has changed meanwhile. Please try again.")
 
     @property
     def SMARTTOUCH_NOTHING_TO_REPAIR(self) -> str:
