@@ -254,3 +254,20 @@ def test_invalid_object_address_names_the_element(address):
     data = f'<KnxDaliGateway><DeviceInfo><Application>49184</Application><Version>18</Version><Manufacturer>8</Manufacturer></DeviceInfo><Objects><Object ObjectNr="1" Flags="0">{address}</Object></Objects></KnxDaliGateway>'.encode()
     with pytest.raises(ValueError, match="Object"):
         parse(data)
+
+
+@pytest.mark.parametrize("mode", ["-1", "3", "99", "x"])
+def test_unknown_error_feedback_mode_of_an_older_file_is_refused(mode: str) -> None:
+    from xknxeditor.dali.gira_xml import for_profile
+
+    document = GatewayXml(0xC00C, 18, 8, {"Common": {724: "1", 65043: mode}})
+    with pytest.raises(ValueError):
+        for_profile(document)
+
+
+@pytest.mark.parametrize("value", [-1, 1 << 32])
+def test_a_number_that_does_not_fit_is_a_value_error(value: int) -> None:
+    from xknxeditor.dali.gira_gateway_model import swap_word
+
+    with pytest.raises(ValueError):
+        swap_word(value)

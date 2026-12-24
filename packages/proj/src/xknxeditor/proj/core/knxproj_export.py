@@ -114,6 +114,7 @@ from xknxeditor.proj.core.project_secrets import (
     ProjectCipher,
     ProjectPasswordRequired,
 )
+from xknxeditor.proj.core.repeat_index_cache import RepeatIndexCache
 from xknxeditor.proj.core.schema_attributes import (
     DEVICE,
     INSTALLATION,
@@ -122,6 +123,7 @@ from xknxeditor.proj.core.schema_attributes import (
     known,
 )
 from xknxeditor.proj.core.text_limits import LongText, long_texts
+from xknxeditor.proj.core.whole_file import whole_file
 from xknxeditor.proj.db import make_engine, url_for
 from xknxeditor.proj.models import (
     UNDEFINED_STATUS,
@@ -1286,6 +1288,10 @@ def _module_instance_of(ref: str) -> str | None:
 _MAX_REPEAT_COUNT = 1024
 
 
+# The repeat indexes of the programs exported last, for the next export.
+repeat_index_cache = RepeatIndexCache()
+
+
 def _repeat_index_program(app_xml: bytes) -> ET.Element | None:
     """Keep the first program's relevant Dynamic trees and repeat metadata."""
     program: ET.Element | None = None
@@ -2151,15 +2157,10 @@ class _Writer:
 
         # Written next to ``dest`` and moved over it when complete: a cancelled or failed export
         # leaves no partial archive and an existing file unchanged.
-        partial = dest.with_name(f".{dest.name}.{os.getpid()}.part")
-        try:
+        with whole_file(dest) as partial:
             # The encrypted folder is stored as it is, like in genuine archives.
             stored = {f"{pid}.zip"} if password else set[str]()
             _write_members(partial, members, stored, check_cancelled)
-            os.replace(partial, dest)
-        except BaseException:
-            partial.unlink(missing_ok=True)
-            raise
         return (
             audit,
             missing_refs,
@@ -2904,7 +2905,9 @@ class _Writer:
         if indexes is None:
             data = self._product_members.get(f"{app_id.split('_', 1)[0]}/{app_id}.xml")
             try:
-                indexes = module_repeat_indexes(data) if data else {}
+                indexes = (
+                    repeat_index_cache.get(data, module_repeat_indexes) if data else {}
+                )
             except ET.ParseError:
                 indexes = {}
             self._repeat_indexes[app_id] = indexes

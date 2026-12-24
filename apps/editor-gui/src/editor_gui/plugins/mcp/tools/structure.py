@@ -11,6 +11,7 @@ from typing import TYPE_CHECKING, Any, Literal
 from fastmcp.exceptions import ToolError
 
 from editor_gui.plugins.mcp.context import McpContext, make_tool, require_project
+from editor_gui.plugins.mcp.loaded_keys import removed_loaded_keys
 from editor_gui.plugins.mcp.tools.project import (
     Name,
     NumberAllocation,
@@ -133,15 +134,23 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         "Delete" in the device's menu does. Identify
         it by ``node_id`` OR ``device_address`` (an individual address like "1.0.30"); pass
         exactly one. Undoable with project_undo; the device on the bus is unchanged. Returns
-        {status: "removed", node_id}."""
+        {status: "removed", node_id, devices_with_loaded_key}. devices_with_loaded_key is
+        [{node_id, name, individual_address}] of the device when it was downloaded with KNX
+        Secure, else []: its key was deleted with it, and without the key it can only be used
+        again after a reset by hand. Tell the user, who can undo this, keep a copy of the project,
+        or unload or reset the device first."""
         require_project(ctx)
 
         def _remove() -> dict[str, Any]:
             nid = require_device(project, node_id, device_address).node_id
-            project.remove_device(nid)
+            keys = removed_loaded_keys(project, lambda: project.remove_device(nid))
             if nid in project.selected_node_ids:
                 project.set_multi_selection(None, [])
-            return {"status": "removed", "node_id": nid}
+            return {
+                "status": "removed",
+                "node_id": nid,
+                "devices_with_loaded_key": keys,
+            }
 
         return ctx.run_locked(_remove)
 
@@ -154,7 +163,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         include_links: bool = False,
         include_object_settings: bool = True,
     ) -> dict[str, Any]:
-        """Add ``count`` copies (1-100) of a device, with the same product and application.
+        """Add ``count`` copies (1-100) of a device, with the same product and application (or
+        none, such as a power supply). Refused when its product data is missing.
         A copy of a coupler gets x.y.0 on a line's main segment when that is free.
         Identify the device by ``node_id`` OR ``device_address`` (an individual address like
         "1.0.30"); pass exactly one. ``include_parameters`` carries the parameter values and the
@@ -186,7 +196,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             raise ToolError(f"count must be 1 to {_MAX_COPIES}")
 
         def _copy() -> dict[str, Any]:
-            nid = require_device(project, node_id, device_address).node_id
+            nid = require_device(
+                project, node_id, device_address, include_unloaded=True
+            ).node_id
             lost, on_lost = _lost()
             before = {d.node_id for d in project.devices}
             try:
@@ -201,9 +213,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             except MediumError as error:
                 raise ToolError(str(error)) from error
             if not new_ids:
-                raise ToolError(
-                    f"device {nid} cannot be copied (its application is not loaded)"
-                )
+                raise ToolError(f"device {nid} cannot be copied")
             return {
                 "node_ids": new_ids,
                 "new_ip_addresses": new_ip_addresses(project, before),
@@ -265,6 +275,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 ),
             ]
             results: list[dict[str, Any]] = []
+            # A target can be given by its id and by its address.
+            targets = list(dict.fromkeys(targets))
             with project.one_undo_step(PROJECT_S.HISTORY_EV_PASTED_CONFIG, atomic=True):
                 for target in targets:
                     refused: list[str] = []
@@ -334,7 +346,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         trades, functions, lines and segments link: nothing ("dont_copy"), the same group
         addresses ("keep") or new ones ("create_new": one per group address the sources link,
         per copy, in the middle group ``new_group`` like "1/2" (three-level style) or main group
-        "1" (two-level), made when it is missing; in free style the range
+        "1" (two-level), made when it is missing (an undo step of its own); in free style the range
         ``new_group_range_id``). ``allocation`` places new group addresses, and copied group
         addresses and groups, in their group: "fill_up" the lowest free, "append" after the
         highest used, "start_with" the first free from ``start_with`` on, "offset" at the
@@ -376,6 +388,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                     for a in group_addresses or ()
                 ),
             ]
+            # An element can be given by its id and by its address.
+            sources = list(dict.fromkeys(sources))
             if not sources:
                 raise ToolError("pass ids, device_addresses or group_addresses")
             lost, on_lost = _lost()
@@ -437,7 +451,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 else None
             )
             ids: list[int] = []
-            with project.one_undo_step(label):
+            with project.one_undo_step(label, atomic=True):
                 for _ in range(count):
                     function_id = project.create_function(
                         space_id, function_type, title
@@ -502,8 +516,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         require_project(ctx)
 
         def _set() -> dict[str, Any]:
-            _require_function(function_id)
-            project.set_function_type(function_id, function_type)
+            if _require_function(function_id).function_type != function_type:
+                project.set_function_type(function_id, function_type)
             return {"function_id": function_id, "function_type": function_type}
 
         return ctx.run_locked(_set)
@@ -579,7 +593,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         ``number`` asks for that number (count 1 only); without it the numbers are given as
         "Generate Addresses" does: ``allocation`` "fill_up" takes the lowest free one, "append"
         the one after the highest (then the lowest free), "start_with" the first free from
-        ``start_with`` on. In the Free style a group range spans ``capacity`` addresses (1 to
+        ``start_with`` on (then the lowest free). In the Free style a group range spans ``capacity`` addresses (1 to
         65535; 1024 at the top, a quarter of ``parent_id`` in one), is called "New group range"
         without a name, and is placed where it fits beside the others: the lowest place, right
         after the highest one, or the first place from the address ``start_with`` on. Undoable
@@ -632,7 +646,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             label = (
                 several(count).format(count=count, target=target) if count > 1 else None
             )
-            with project.one_undo_step(label):
+            with project.one_undo_step(label, atomic=True):
                 for _ in range(count):
                     wanted = number if number is not None else pool.take()
                     range_id = (
@@ -671,11 +685,13 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 siblings = parent.children
             if number is not None:
                 raise ToolError("Free style ranges have no number; pass start_with")
-            size = capacity or (
-                1024
-                if parent is None
-                else max(1, (parent.range_end - parent.range_start) // 4)
-            )
+            size = capacity
+            if size is None:
+                size = (
+                    1024
+                    if parent is None
+                    else max(1, (parent.range_end - parent.range_start) // 4)
+                )
             if not 1 <= size <= 0xFFFF:
                 raise ToolError("capacity must be 1 to 65535")
             taken = [(n.range_start, n.range_end) for n in siblings]
@@ -690,7 +706,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             )
             ids: list[int] = []
             spans: list[str] = []
-            with project.one_undo_step(label):
+            with project.one_undo_step(label, atomic=True):
                 for _ in range(count):
                     start = place_range(
                         low, high, taken, size, Allocation(allocation), start_with
@@ -734,8 +750,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         project_get_element or the group tree), as its "Add Group Addresses" dialog does.
         Without a ``name`` they are called "New group address" (in the editor's language).
         ``allocation`` "fill_up" takes the lowest free address of the group, "append" the one
-        after the highest, "start_with" the first free from ``start_with`` on, counted within
-        the group (10 in 1/2 is 1/2/10; in the Free style the address itself); the address
+        after the highest, "start_with" the first free from ``start_with`` on (both then the
+        lowest free), counted within the group (10 in 1/2 is 1/2/10; in the Free style the address itself); the address
         0/0/0 is never given. With ``function_id`` (a building function, from project_spaces)
         each new group address is linked with that function, with ``role``, in the same undo
         step, as the function's "Add Group Addresses…" does. Undoable with project_undo.
@@ -778,7 +794,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             )
             ids: list[int] = []
             addresses: list[str] = []
-            with project.one_undo_step(label):
+            with project.one_undo_step(label, atomic=True):
                 for _ in range(count):
                     address = pool.take()
                     if address is None:

@@ -3,11 +3,20 @@ from __future__ import annotations
 import asyncio
 import datetime
 import functools
+import inspect
 import threading
 import time
 import traceback
-from collections.abc import Awaitable, Callable, Collection, Coroutine, Sequence
+from collections.abc import (
+    Awaitable,
+    Callable,
+    Collection,
+    Coroutine,
+    Generator,
+    Sequence,
+)
 from concurrent.futures import Future
+from contextlib import contextmanager
 from dataclasses import dataclass
 from enum import Enum
 from typing import TYPE_CHECKING, Any, Literal, Protocol, cast
@@ -26,6 +35,8 @@ from xknx.management.procedures.network.nm_individual_address_serial_number_writ
 from xknx.telegram import GroupAddress, IndividualAddress, Telegram
 from xknx.telegram.apci import GroupValueRead, GroupValueWrite
 
+from editor_gui.canceled_operation import CanceledWithHint
+from editor_gui.identifying import Gateway, Identifying, RunnerKind
 from editor_gui.plugins.connection.state import ConnectionState as ConnectionState
 from editor_gui.plugins.connection.state import ConnectionStateMonitor
 
@@ -256,9 +267,20 @@ def _connects[F: Callable[..., Any]](op: str) -> Callable[[F], F]:
                     prepared.check_scope(scope or DownloadScope.FULL, writing=True)
                 del prepared
             if connects:
-                return self.connect_for_operation(
-                    op, lambda: self.start_operation(method, args, kwargs)
-                )
+                closings = self.identifying.closings
+                run_op = args[1] if len(args) > 1 else kwargs.get("op")
+
+                def start() -> Any:
+                    if (
+                        getattr(run_op, "identifies", None) is not None
+                        and closings != self.identifying.closings
+                    ):
+                        # Nobody would stop what it starts.
+                        self.refuse(op, f"{op} refused: the project was closed")
+                        return None
+                    return self.start_operation(method, args, kwargs)
+
+                return self.connect_for_operation(op, start)
             return self.start_operation(method, args, kwargs)
 
         return cast(F, run)
@@ -418,6 +440,7 @@ class ConnectionService(ConnectionStateMonitor):
         self._busy_lock = threading.Lock()
         self._busy: tuple[str, str] | None = None
         self._resume_queue: Callable[[], None] | None = None
+        self._queue_holds = 0
         self._busy_progress: tuple[int, int] | None = None
         # (done, total) octets the running load control wrote of its memory.
         self._busy_memory_progress: tuple[int, int] | None = None
@@ -454,10 +477,27 @@ class ConnectionService(ConnectionStateMonitor):
         slot in between. Repeated checks while waiting share one wake-up.
         """
         with self._busy_lock:
-            if self._busy is None:
+            if self._busy is None and not self._queue_holds:
                 return False
             self._resume_queue = resume
             return True
+
+    @contextmanager
+    def queue_held(self) -> Generator[None]:
+        """Keep the programming queue from starting its next operation on a connection that is
+        about to close. It goes on afterwards."""
+        with self._busy_lock:
+            self._queue_holds += 1
+        try:
+            yield
+        finally:
+            resume: Callable[[], None] | None = None
+            with self._busy_lock:
+                self._queue_holds -= 1
+                if not self._queue_holds and self._busy is None:
+                    resume, self._resume_queue = self._resume_queue, None
+            if resume is not None:
+                resume()
 
     def busy_progress_detail_for(self, address: str) -> DownloadProgress | None:
         """Load controls and optional octets of the current control, each (done, total).
@@ -483,6 +523,34 @@ class ConnectionService(ConnectionStateMonitor):
         from editor_gui.programming_siemens_dali2 import IdentificationControl
 
         return IdentificationControl()
+
+    @functools.cached_property
+    def identifying(self) -> Identifying:
+        """What the editor's DALI operations left blinking, to stop it when the project or the
+        connection closes."""
+        return Identifying()
+
+    def run_dali_while_closing(
+        self,
+        kind: RunnerKind,
+        device: Device,
+        op: Callable[[Any], Coroutine[Any, Any, Any]],
+        *,
+        channel: int = 0,
+    ) -> Future[Any] | None:
+        """Run ``op`` at a DALI gateway on the open connection before that or the project closes;
+        the caller may wait for it on the main thread. So it never opens a connection for the operation, nor waits for one
+        opened for others, which both need that thread."""
+        options: dict[str, Any] = {"op": op, "writes": True}
+        match kind:
+            case "dali":
+                method: Callable[..., Any] = ConnectionService.run_dali
+                options["channel"] = channel
+            case "gira_dali":
+                method = ConnectionService.run_gira_dali
+            case "siemens_dali":
+                method = ConnectionService.run_siemens_dali
+        return self.start_operation(inspect.unwrap(method), (device,), options)
 
     def _set_busy(self, kind: str, address: str) -> None:
         with self._busy_lock:
@@ -612,6 +680,13 @@ class ConnectionService(ConnectionStateMonitor):
             "The editor only reads this DALI gateway so far, nothing is written to it",
         )
         return True
+
+    def no_connection_reason(self) -> str | None:
+        """Why nothing reaches the bus while no connection is open, when that is not just a
+        missing connection: the bus monitor holds the interface."""
+        from editor_gui.plugins.connection.strings import S
+
+        return S.STATUS_BUSMONITOR_BLOCKED if self.busmonitor_active else None
 
     def not_connected(self, op: str) -> bool:
         """Guard for every connection-requiring call: log + a status-bar notice if no KNX link.
@@ -1280,21 +1355,22 @@ class ConnectionService(ConnectionStateMonitor):
         return self.run_async(program_individual_address(self._connected_xknx, address))
 
     def individual_address_occupied(self, address: str) -> Future[Any] | None:
-        """Whether a device on the bus answers at ``address`` (NM_IndividualAddress_Check: a
-        connection and a device descriptor read), over the open connection; the future's result
-        is a bool. ``None`` when no connection is open."""
+        """Whether a device on the bus is at ``address`` (NM_IndividualAddress_Check: a
+        connection and a device descriptor read), also one that only acknowledges, over the open
+        connection; the future's result is a bool. ``None`` when no connection is open."""
         if self.not_connected(
             "individual_address_occupied"
         ) or self.local_device_refused("individual_address_occupied", address):
             return None
-        from xknx.management.procedures.network.nm_individual_address_check import (
-            nm_individual_address_check,
-        )
+        from xknxeditor.download.commissioning import address_in_use
+
+        xknx = self._connected_xknx
+
+        async def occupied() -> bool:
+            return await address_in_use(xknx, IndividualAddress(address)) is not None
 
         self._log.debug("Checking individual address", address=address)
-        return self.run_async(
-            nm_individual_address_check(self._connected_xknx, address)
-        )
+        return self.run_async(occupied())
 
     def assign_individual_address_for_device(
         self, device: Device
@@ -2599,7 +2675,7 @@ class ConnectionService(ConnectionStateMonitor):
                 device.individual_address,
                 security,
                 channel,
-                op,
+                self.identifying.tracked(op, Gateway.of("dali", device, channel)),
                 object_index_base=object_index_base,
                 app_id=app_id,
                 interface_max_apdu_length=self.interface_max_apdu_length,
@@ -2625,6 +2701,14 @@ class ConnectionService(ConnectionStateMonitor):
         if future.cancelled():
             return
         exc = future.exception()
+        if isinstance(exc, CanceledWithHint):
+            self._log.warning(
+                f"{what} canceled",
+                address=address,
+                error=str(exc),
+                shown=SHOWN_IN_OPERATIONS,
+            )
+            return
         if exc is not None:
             self._log.error(
                 f"{what} failed",
@@ -2685,7 +2769,7 @@ class ConnectionService(ConnectionStateMonitor):
                 self._connected_xknx,
                 device.individual_address,
                 security,
-                op,
+                self.identifying.tracked(op, Gateway.of("siemens_dali", device)),
                 interface_max_apdu_length=self.interface_max_apdu_length,
             )
         )
@@ -2775,7 +2859,7 @@ class ConnectionService(ConnectionStateMonitor):
                 self._connected_xknx,
                 device.individual_address,
                 security,
-                op,
+                self.identifying.tracked(op, Gateway.of("gira_dali", device)),
                 interface_max_apdu_length=self.interface_max_apdu_length,
             )
         )

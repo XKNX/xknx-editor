@@ -444,6 +444,10 @@ def enable_web_mode(
                 if kind in ("move", "button", "wheel") and touch[0]:
                     touch[0] = False
                     io.add_mouse_source_event(imgui.MouseSource.mouse)
+                if kind == "focus" and not event.get("f") and gestures:
+                    # The page went out of use or its connection broke: a finger that was down
+                    # is not told to have lifted.
+                    gestures[0].cancel()
                 _apply(io, event)
         if gestures:
             gestures[0].step(time.monotonic())

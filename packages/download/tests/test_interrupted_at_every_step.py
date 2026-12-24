@@ -58,28 +58,29 @@ class _Disturbance(StrEnum):
     CANCELED = "canceled"
     # Canceled once the device has taken the telegram, waiting for its answer.
     CANCELED_WAITING = "canceled waiting"
+    # The device does not do what the telegram asks for and says so where it can.
+    REFUSED = "refused"
 
 
-class _Device(CaptureDevice):
-    """Is disturbed once, at the telegram numbered ``step`` (from 1). It was loaded with other
-    parameters and group addresses before."""
+# What the System B device goes through.
+_LOST_OR_CANCELED = [d for d in _Disturbance if d is not _Disturbance.REFUSED]
 
-    def __init__(
-        self, step: int | None = None, disturbance: _Disturbance | None = None
-    ) -> None:
-        super().__init__()
-        for index, row in WIRE.items():
-            data = bytes(octet ^ 0xFF for octet in bytes.fromhex(row["data"]))
-            self.memory.update({row["base"] + n: octet for n, octet in enumerate(data)})
-            block = bytes.fromhex(row["mcb"])
-            self.properties[int(index), 27] = block[:-2] + segment_crc(data).to_bytes(
-                2, "big"
-            )
-        self.count = 0
-        self.gone = self.closed = False
-        self.disturbed: APCI | None = None
-        self.cancel: Callable[[], object] = lambda: None
+
+class _Disturbed(FakeDevice):
+    """Is disturbed once, at the telegram numbered ``step`` (from 1)."""
+
+    count = 0
+    gone = closed = False
+    disturbed: APCI | None = None
+    cancel: Callable[[], object] = staticmethod(lambda: None)
+    _step: int | None = None
+    _disturbance: _Disturbance | None = None
+
+    def disturb(self, step: int | None, disturbance: _Disturbance | None) -> None:
         self._step, self._disturbance = step, disturbance
+
+    def connected(self) -> None:
+        self.closed = False
 
     def recover(self) -> None:
         self.gone = self.restarted = False
@@ -110,6 +111,8 @@ class _Device(CaptureDevice):
         if disturbance is _Disturbance.CANCELED:
             self.cancel()
             await asyncio.sleep(0)
+        if disturbance is _Disturbance.REFUSED:
+            return self.refusal(payload)
         answer = await send()
         if disturbance is _Disturbance.CANCELED_WAITING:
             self.cancel()
@@ -120,6 +123,10 @@ class _Device(CaptureDevice):
                 raise ManagementAckTimeout("no acknowledgement")
             raise ManagementConnectionTimeout("no answer")
         return answer
+
+    def refusal(self, payload: APCI) -> Telegram | None:
+        """The answer to a ``payload`` that is not carried out, none where there is none."""
+        raise NotImplementedError
 
     async def send_data(self, payload: APCI, wait_for_ack: bool = True) -> None:
         await self._exchange(payload, lambda: self.take(payload, wait_for_ack))
@@ -132,6 +139,23 @@ class _Device(CaptureDevice):
 
     async def answer(self, payload: APCI, expected: type[APCI] | None) -> Telegram:
         return await super().request(payload, expected)
+
+
+class _Device(_Disturbed, CaptureDevice):
+    """It was loaded with other parameters and group addresses before."""
+
+    def __init__(
+        self, step: int | None = None, disturbance: _Disturbance | None = None
+    ) -> None:
+        super().__init__()
+        for index, row in WIRE.items():
+            data = bytes(octet ^ 0xFF for octet in bytes.fromhex(row["data"]))
+            self.memory.update({row["base"] + n: octet for n, octet in enumerate(data)})
+            block = bytes.fromhex(row["mcb"])
+            self.properties[int(index), 27] = block[:-2] + segment_crc(data).to_bytes(
+                2, "big"
+            )
+        self.disturb(step, disturbance)
 
 
 class _SecureDevice(_Device):
@@ -159,16 +183,16 @@ class _SecureDevice(_Device):
 
 
 class _Connection:
-    def __init__(self, device: _Device, security: DeviceSecurity | None) -> None:
+    def __init__(self, device: _Disturbed, security: DeviceSecurity | None) -> None:
         self.device = device
         self._keys = security.keys if security is not None else []
         self.active_key = security.tool_key if security is not None else None
         self.device_sequence_number = None
 
-    async def open(self) -> _Device:
+    async def open(self) -> _Disturbed:
         if self.device.gone:
             raise ManagementConnectionError("device gone")
-        self.device.closed = False
+        self.device.connected()
         if isinstance(self.device, _SecureDevice):
             if self.device.key not in self._keys:
                 raise SecureProgrammingError("the device answered none of the keys")
@@ -215,7 +239,7 @@ async def _run(device: _Device, scope: DownloadScope, **options: Any) -> Downloa
         raise
 
 
-@pytest.mark.parametrize("disturbance", _Disturbance)
+@pytest.mark.parametrize("disturbance", _LOST_OR_CANCELED)
 @pytest.mark.parametrize("scope", [DownloadScope.FULL, DownloadScope.PARAMETERS])
 async def test_a_disturbed_download_is_told_and_can_be_repeated(
     scope: DownloadScope, disturbance: _Disturbance
@@ -269,7 +293,7 @@ async def _secure(
     )
 
 
-@pytest.mark.parametrize("disturbance", _Disturbance)
+@pytest.mark.parametrize("disturbance", _LOST_OR_CANCELED)
 async def test_a_device_is_reached_after_a_disturbed_secure_commissioning(
     disturbance: _Disturbance,
 ) -> None:
