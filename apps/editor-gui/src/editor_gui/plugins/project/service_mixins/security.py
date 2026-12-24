@@ -2,7 +2,15 @@ import contextlib
 import datetime
 import functools
 from collections import defaultdict
-from collections.abc import Callable, Collection, Generator, Iterable, Mapping
+from collections.abc import (
+    Callable,
+    Collection,
+    Generator,
+    Iterable,
+    Iterator,
+    Mapping,
+)
+from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, cast
 
@@ -48,10 +56,12 @@ if TYPE_CHECKING:
         SecureCommissioningImpact,
     )
 
-# How many group addresses the message about those now in the clear names.
+# How many group addresses the message about those now in the clear names, and how many devices
+# the one about security tables that are too small.
 _UNSECURED_SHOWN = 5
+_OUTGROWN_SHOWN = 5
 
-__all__ = ["FACTORY_RESET", "SecurityMixin", "SecurityTablesFull"]
+__all__ = ["FACTORY_RESET", "OutgrownTables", "SecurityMixin", "SecurityTablesFull"]
 
 
 # The erase code of a factory reset with the individual address, and the parts of a device a Master
@@ -96,12 +106,36 @@ def _limits(device: Device) -> tuple[int, int]:
     )
 
 
-def _outgrown(
+@dataclass(frozen=True)
+class OutgrownTables:
+    """A device whose security tables need more than its application allows: how many group keys
+    and individual addresses (of senders) they need, and how many places they have (0: any
+    number)."""
+
+    device: Device
+    group_keys: int
+    group_key_places: int
+    senders: int
+    sender_places: int
+
+    def lines(self) -> list[str]:
+        """What a message says about it, a line per table."""
+        return [
+            text.format(device=_table_owner(self.device), places=places, needed=needed)
+            for text, needed, places in (
+                (S.SECURE_TABLES_KEYS_NEEDED, self.group_keys, self.group_key_places),
+                (S.SECURE_TABLES_SENDERS_NEEDED, self.senders, self.sender_places),
+            )
+            if places and needed > places
+        ]
+
+
+def _all_outgrown(
     devices: Mapping[int, Device],
     before: Mapping[int, tuple[int, int]],
     after: Mapping[int, tuple[int, int]],
-) -> Device | None:
-    """The first of ``devices`` (by node id) with a security table that has outgrown what its
+) -> Iterator[OutgrownTables]:
+    """Those of ``devices`` (by node id) with a security table that has outgrown what their
     application allows, by the sizes ``before`` and ``after`` a step: a table that is too large
     already but does not grow is no obstacle."""
     for node_id, size in after.items():
@@ -112,8 +146,17 @@ def _outgrown(
             continue
         limits = _limits(device)
         if any(limits[n] and size[n] > limits[n] for n in grown):
-            return device
-    return None
+            yield OutgrownTables(device, size[0], limits[0], size[1], limits[1])
+
+
+def _outgrown(
+    devices: Mapping[int, Device],
+    before: Mapping[int, tuple[int, int]],
+    after: Mapping[int, tuple[int, int]],
+) -> Device | None:
+    """The first device of :func:`_all_outgrown`."""
+    first = next(_all_outgrown(devices, before, after), None)
+    return None if first is None else first.device
 
 
 class SecurityMixin(Declared):
@@ -333,6 +376,95 @@ class SecurityMixin(Declared):
         lines = [S.GA_NO_LONGER_SECURED(count).format(count=count)]
         lines += unsecured[:_UNSECURED_SHOWN]
         if (more := count - _UNSECURED_SHOWN) > 0:
+            lines.append(S.PARAMETER_REMOVED_LINKS_MORE.format(count=more))
+        return "\n".join(lines)
+
+    @contextlib.contextmanager
+    def noticing_outgrown(self) -> Generator[list[OutgrownTables]]:
+        """Tell the user which devices have too little room in their security tables after the
+        edits made inside (see :meth:`_outgrown_notice`): a group address is secured once the
+        last device in the clear has gone from it, and then takes places in the tables of the
+        others. Nothing is refused, as a device that is gone has to be deletable. Filled at the
+        end; empty within another one, which tells them, and within ``whole_copy``, which
+        refuses what has no room. Without a grown table it costs nothing: the steps themselves
+        find those."""
+        found: list[OutgrownTables] = []
+        pid = self._pid
+        if pid is None or self._noticing_outgrown or self._tables_checked_later:
+            yield found
+            return
+        start = self._svc.cursor(pid)
+        grown: set[int] = set()
+        self._noticing_outgrown = True
+        try:
+            with self._svc.grown_security_tables(pid) as grown:
+                yield found
+        finally:
+            self._noticing_outgrown = False
+            if self._pid == pid and grown and self._svc.cursor(pid) > start:
+                with self._io_lock:
+                    before = self._outgrown_since(pid, start, grown)
+                    found += self._outgrown_now(before)
+                for tables in found:
+                    node_id = tables.device.node_id
+                    self._outgrown_before.setdefault(node_id, before[node_id])
+
+    def _outgrown_since(
+        self, pid: str, start: int, grown: Collection[int]
+    ) -> dict[int, tuple[int, int]]:
+        """How large the security tables of the devices ``grown`` were when the history was at
+        ``start``, of those that need more than their application allows now. Not of a device
+        that was not there yet: a copy that takes a device's place may be as full as that was."""
+        sizes = self._svc.security_table_sizes(pid, sorted(grown))
+        devices = {device.node_id: device for device in self.devices}
+        too_large = [t.device.node_id for t in _all_outgrown(devices, {}, sizes)]
+        if not too_large:
+            return {}
+        # Only now, as it is rarely needed: the edits are taken back for a moment.
+        with self._svc.trial(pid):
+            while self._svc.cursor(pid) > start and self._svc.undo(pid):
+                pass
+            there = {device.id for device in self._svc.devices(pid)}
+            secure = self._svc.secure_commissioned_devices(pid)
+            before = self._svc.security_table_sizes(
+                pid, [node_id for node_id in too_large if node_id in secure]
+            )
+        return {
+            node_id: before.get(node_id, (0, 0))
+            for node_id in too_large
+            if node_id in there
+        }
+
+    def _outgrown_now(
+        self, before: Mapping[int, tuple[int, int]]
+    ) -> list[OutgrownTables]:
+        """Those of the devices ``before`` (by node id, with the sizes of their security tables
+        then) whose tables have outgrown their application since."""
+        if self._pid is None or not before:
+            return []
+        there = self._svc.secure_commissioned_devices(self._pid) & before.keys()
+        sizes = self._svc.security_table_sizes(self._pid, sorted(there))
+        devices = {device.node_id: device for device in self.devices}
+        return list(_all_outgrown(devices, before, sizes))
+
+    def _outgrown_notice(self) -> str | None:
+        """The message about the devices whose security tables edits have made too large since
+        the last call; None without one. Those with enough room again by now, as after an undo,
+        are left out."""
+        # Not while another thread has the project: the next frame tells it.
+        if not self._outgrown_before or not self._io_lock.acquire(blocking=False):
+            return None
+        try:
+            found = self._outgrown_now(self._outgrown_before)
+            self._outgrown_before.clear()
+        finally:
+            self._io_lock.release()
+        if not found:
+            return None
+        lines = [S.SECURE_TABLES_TOO_SMALL]
+        for tables in found[:_OUTGROWN_SHOWN]:
+            lines += tables.lines()
+        if (more := len(found) - _OUTGROWN_SHOWN) > 0:
             lines.append(S.PARAMETER_REMOVED_LINKS_MORE.format(count=more))
         return "\n".join(lines)
 

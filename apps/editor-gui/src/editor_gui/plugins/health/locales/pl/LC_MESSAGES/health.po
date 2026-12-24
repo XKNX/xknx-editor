@@ -19,8 +19,11 @@ msgstr "Nie znaleziono problemów"
 msgid "{device}: no individual address"
 msgstr "{device}: brak adresu indywidualnego"
 
-msgid "Duplicate individual address {address} ({device})"
-msgstr "Zduplikowany adres indywidualny {address} ({device})"
+msgid "Duplicate individual address {address}: {devices}"
+msgstr "Zduplikowany adres indywidualny {address}: {devices}"
+
+msgid "{device} (additional address {index})"
+msgstr "{device} (adres dodatkowy {index})"
 
 msgid "Invalid individual address {address} ({device})"
 msgstr "Nieprawidłowy adres indywidualny {address} ({device})"

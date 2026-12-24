@@ -1245,6 +1245,60 @@ msgstr "请打开至少包含两个设备的项目以进行比较。"
 msgid "Filter devices by address, name or description…"
 msgstr "按地址、名称或说明过滤设备…"
 
+msgid "Differences ({count})"
+msgstr "差异 ({count})"
+
+msgid "Memory ({count})"
+msgstr "存储器 ({count})"
+
+msgid "Setting"
+msgstr "设置"
+
+msgid "In the Device"
+msgstr "设备中"
+
+msgid "In the Project"
+msgstr "项目中"
+
+msgid "{name} (not shown in the parameters)"
+msgstr "{name}（参数中不显示）"
+
+msgid "{bytes} (not a valid value)"
+msgstr "{bytes}（无效值）"
+
+msgid "{bytes} (only part of the value)"
+msgstr "{bytes}（仅为值的一部分）"
+
+msgid "Not read"
+msgstr "未读取"
+
+msgid "Other settings use the same place in the device's memory. If the device is set up differently, the value shown belongs to one of them."
+msgstr "其他设置也使用设备存储器中的同一位置。如果设备的设置不同，显示的值属于其中之一。"
+
+msgid "Group object {number}: {name}"
+msgstr "组对象 {number}：{name}"
+
+msgid "Group object {number}"
+msgstr "组对象 {number}"
+
+msgid "{object} (flags, priority, length)"
+msgstr "{object}（标志、优先级、长度）"
+
+msgid "Group address {address}"
+msgstr "组地址 {address}"
+
+msgid "Only in the device"
+msgstr "仅在设备中"
+
+msgid "Sends on it"
+msgstr "在该地址上发送"
+
+msgid "Only receives"
+msgstr "仅接收"
+
+msgid "Not assigned to a setting: {location}"
+msgstr "未分配给任何设置：{location}"
+
 msgid "Parameters"
 msgstr "参数"
 
@@ -1824,6 +1878,15 @@ msgstr "{device} 的安全表无法容纳此链接。"
 
 msgid "The security tables of {device} have no room for this change."
 msgstr "{device} 的安全表没有空间容纳此更改。"
+
+msgid "KNX Secure tables too small for the next download:"
+msgstr "KNX Secure 表对于下次下载来说太小："
+
+msgid "{device}: places for group keys: {places}, needed: {needed}"
+msgstr "{device}：组密钥位置：{places}，需要：{needed}"
+
+msgid "{device}: places for senders: {places}, needed: {needed}"
+msgstr "{device}：发送方位置：{places}，需要：{needed}"
 
 msgid "The copy “{device}” needs larger security tables than its application allows."
 msgstr "副本“{device}”需要的安全表大于其应用程序所允许的大小。"
@@ -2406,6 +2469,15 @@ msgstr "插件配置"
 
 msgid "Press 'Read DALI Bus' to list the ECGs on the gateway."
 msgstr "按下「读取 DALI 总线」以列出网关上的 ECG。"
+
+msgid "The DALI devices may have other addresses now. Read them again."
+msgstr "DALI 设备现在可能有其他地址。请重新读取。"
+
+msgid "The scan may give short addresses to DALI devices that have none. This cannot be undone. Scan the bus?"
+msgstr "扫描可能会为没有短地址的 DALI 设备分配短地址。此操作无法撤消。是否扫描总线？"
+
+msgid "The DALI device with the short address {old} gets the short address {new}. The bus is scanned before and after, which may give short addresses to devices that have none. This cannot be undone. Change the address?"
+msgstr "短地址为 {old} 的 DALI 设备将获得短地址 {new}。之前和之后都会扫描总线，这可能会为没有短地址的设备分配短地址。此操作无法撤消。是否更改地址？"
 
 msgid "Press 'Read from Device' or 'Scan Bus' to list the DALI devices."
 msgstr "按下「从设备读取」或「扫描总线」以列出 DALI 设备。"
@@ -3206,8 +3278,8 @@ msgstr "将代码页设置为 {code_page}"
 msgid "Encrypted"
 msgstr "已加密"
 
-msgid "The device did not respond ({detail})."
-msgstr "设备没有响应 ({detail})。"
+msgid "The device did not respond."
+msgstr "设备没有响应。"
 
 msgid "The device at {address} refused the connection. Another program may be connected to it. Try again in a moment."
 msgstr "地址为 {address} 的设备拒绝了连接。可能有其他程序正在与其连接。请稍后重试。"
@@ -3215,8 +3287,8 @@ msgstr "地址为 {address} 的设备拒绝了连接。可能有其他程序正�
 msgid "A device at {address} acknowledges, but does not answer, so the address is not free. Check which device it is and restart it, or use another address. Then try again."
 msgstr "地址为 {address} 的设备确认了接收，但没有应答，因此该地址并未空闲。请检查是哪个设备并将其重启，或使用其他地址。然后重试。"
 
-msgid "A device already uses the address {address}, but it cannot be programmed ({detail}). Check which device it is."
-msgstr "已有设备使用地址 {address}，但无法对其编程（{detail}）。请检查是哪个设备。"
+msgid "A device already uses the address {address}, but it cannot be programmed. Check which device it is."
+msgstr "已有设备使用地址 {address}，但无法对其编程。请检查是哪个设备。"
 
 msgid "Check that the device is powered and can be reached from this interface (line, coupler)."
 msgstr "请检查设备是否通电，以及能否从此接口访问 (支线、耦合器)。"
@@ -4071,14 +4143,14 @@ msgstr "将组范围 {target} 重命名为 {name}"
 msgid "Rename trade {target} to {name}"
 msgstr "将工程作业 {target} 重命名为 {name}"
 
-msgid "The interface did not confirm sending in time ({detail})."
-msgstr "接口未及时确认发送（{detail}）。"
+msgid "The interface did not confirm sending in time."
+msgstr "接口未及时确认发送。"
 
 msgid "A slow connection, such as a remote tunnel or a VPN, needs longer waits: raise the Confirmation Timeout in Settings > Connection."
 msgstr "较慢的连接（例如远程隧道或 VPN）需要更长的等待时间：请在 配置 > 连接 中增大确认超时。"
 
-msgid "The communication path through the coupler {coupler} could not be opened ({detail}). Check the coupler and its security settings."
-msgstr "无法打开经过耦合器 {coupler} 的通信路径（{detail}）。请检查耦合器及其安全设置。"
+msgid "The communication path through the coupler {coupler} could not be opened. Check the coupler and its security settings."
+msgstr "无法打开经过耦合器 {coupler} 的通信路径。请检查耦合器及其安全设置。"
 
 msgid "The domain address of this secure device could not be loaded because the coupler {coupler} does not support security."
 msgstr "无法加载此安全设备的域地址，因为耦合器 {coupler} 不支持安全功能。"
@@ -5876,6 +5948,39 @@ msgstr "已链接：{addresses}"
 msgid "Pairs that already share a group address are left out, unless you enter a new one."
 msgstr "已共用组地址的对象对会被跳过，除非输入新的组地址。"
 
+msgid "Switch Programming LED On"
+msgstr "打开编程 LED"
+
+msgid "Switch Programming LED Off"
+msgstr "关闭编程 LED"
+
+msgid "Shows which of several devices this one is. While its programming LED is on, the device is in programming mode. The LED goes off by itself after 10 minutes, before a download, and when you disconnect, close the project or exit."
+msgstr "显示多个设备中哪一个是此设备。编程 LED 亮起时，设备处于编程模式。LED 会在 10 分钟后、下载之前，以及断开连接、关闭项目或退出时自动熄灭。"
+
+msgid "The programming LED of {device} is switched off first."
+msgstr "将先关闭 {device} 的编程 LED。"
+
+msgid "The programming LED is on and goes off in {time}."
+msgstr "编程 LED 已亮起，将在 {time} 后熄灭。"
+
+msgid "{device} did not confirm that its programming LED is off. If it is still on, the device may take the next individual address that is assigned. Check the LED on the device."
+msgstr "{device} 未确认其编程 LED 已熄灭。如果它仍然亮着，该设备可能会接收下一个分配的物理地址。请检查设备上的 LED。"
+
+msgid "The programming LED of {device} is on and could not be switched off. The device would take the address meant for another one. Press its programming button, then try again."
+msgstr "{device} 的编程 LED 亮着，无法关闭。该设备会接收本应分配给其他设备的地址。请按下其编程按钮，然后重试。"
+
+msgid "The programming LED of {address} can't be switched from here: the editor does not know how for this type of device ({mask}). Press the programming button on the device instead."
+msgstr "无法从此处切换 {address} 的编程 LED：编辑器不知道如何对此类设备 ({mask}) 执行该操作。请改为按下设备上的编程按钮。"
+
+msgid "Not possible while a bus operation is running or waiting"
+msgstr "总线操作正在运行或等待时无法执行"
+
+msgid "Block Bus Writes is on (Settings > Connection)"
+msgstr "“阻止写入总线”已开启（设置 > 连接）"
+
+msgid "{device} did not confirm that its programming LED is off, and may take the address meant for another device. Check the LED on the device, then try again."
+msgstr "{device} 未确认其编程 LED 已熄灭，可能会接收本应分配给其他设备的地址。请检查设备上的 LED，然后重试。"
+
 msgid "Suggest Functions…"
 msgstr "建议功能…"
 
@@ -5982,3 +6087,132 @@ msgstr "删除组地址"
 
 msgid "None of them is linked with a group object."
 msgstr "它们均未与组对象关联。"
+
+msgid "The device was not moved, because the segment no longer exists."
+msgstr "设备未移动，因为该网段已不存在。"
+
+msgid "The project has no plug-in settings for {device}."
+msgstr "项目中没有 {device} 的插件设置。"
+
+msgid "The change does not fit the plug-in settings stored for {device}. Nothing was changed."
+msgstr "该更改与为 {device} 存储的插件设置不符。未作任何更改。"
+
+msgid "The change was not accepted: {error}"
+msgstr "更改未被接受：{error}"
+
+msgid "The plug-in settings of {device} cannot be read and are not shown."
+msgstr "无法读取 {device} 的插件设置，因此不予显示。"
+
+msgid "This value is not allowed here. Nothing was changed."
+msgstr "此处不允许使用该值。未作任何更改。"
+
+msgid "The list is full. Remove an entry first."
+msgstr "列表已满。请先删除一个条目。"
+
+msgid "The devices on this DALI line would need more than 190 mA. Remove one first."
+msgstr "此 DALI 线路上的设备将需要超过 190 mA。请先移除一个。"
+
+msgid "The sensors on this DALI line would need more than 64 addresses. Remove one first."
+msgstr "此 DALI 线路上的传感器将需要超过 64 个地址。请先移除一个。"
+
+msgid "{address} is no valid group address. The next free addresses were used instead."
+msgstr "{address} 不是有效的组地址。已改用接下来的空闲地址。"
+
+msgid "The help and pictures of {device} cannot be read from its product file. Import the product again."
+msgstr "无法从产品文件中读取 {device} 的帮助和图片。请重新导入该产品。"
+
+msgid "The form for the bug report could not be opened in a browser."
+msgstr "无法在浏览器中打开错误报告表单。"
+
+msgid "The device was not moved, because the line has no free individual address."
+msgstr "设备未移动，因为该线路没有空闲的物理地址。"
+
+msgid "No device is in programming mode. Press the programming button of the device, then start the operation again."
+msgstr "没有设备处于编程模式。请按下设备的编程按钮，然后重新开始操作。"
+
+msgid "More than one device is in programming mode. End the programming mode of the others, then start the operation again."
+msgstr "有多个设备处于编程模式。请结束其他设备的编程模式，然后重新开始操作。"
+
+msgid "The device in programming mode has the address {found}, not {expected}. End its programming mode, then start the operation again."
+msgstr "处于编程模式的设备的地址为 {found}，而不是 {expected}。请结束它的编程模式，然后重新开始操作。"
+
+msgid "The device at {address} may still be in programming mode. If its programming LED is on, press its programming button. Otherwise it may take the next address that is downloaded."
+msgstr "地址为 {address} 的设备可能仍处于编程模式。如果其编程 LED 亮起，请按下其编程按钮。否则它可能会采用下一个下载的地址。"
+
+msgid "No device with the serial number {serial} answers. Check the serial number in the project, and that the device is powered and can be reached from this interface (line, coupler)."
+msgstr "没有序列号为 {serial} 的设备应答。请检查项目中的序列号、设备是否通电，以及能否从此接口访问 (支线、耦合器)。"
+
+msgid "The serial number of the device at {address} could not be read, but the device gets its new address by it. Check that it is the right device, then start the operation again."
+msgstr "无法读取地址为 {address} 的设备的序列号，而设备需要通过序列号获得新地址。请确认它是正确的设备，然后重新开始操作。"
+
+msgid "The device with the serial number {serial} did not confirm the address {address}. Check that it is powered and can be reached, then start the operation again."
+msgstr "序列号为 {serial} 的设备未确认地址 {address}。请检查它是否通电且可以访问，然后重新开始操作。"
+
+msgid "The device has the serial number {found}, the project has {stored} for it. Check that it is the right device, or correct the serial number in the project."
+msgstr "设备的序列号为 {found}，而项目中为 {stored}。请确认它是正确的设备，或更正项目中的序列号。"
+
+msgid "The device in programming mode did not tell its serial number, so it may not be the device with the serial number {stored}. Check that it is the right device, then start the operation again."
+msgstr "处于编程模式的设备未提供其序列号，因此它可能不是序列号为 {stored} 的设备。请确认它是正确的设备，然后重新开始操作。"
+
+msgid "Another device already uses the address {address}. Give one of the two another address, then start the operation again."
+msgstr "另一个设备已在使用地址 {address}。请为其中一个设备分配其他地址，然后重新开始操作。"
+
+msgid "The device answered none of the keys known for it. Check that it is the right device, and that its device certificate in the project or the loaded keyring belongs to it."
+msgstr "设备对所有已知密钥均未应答。请确认它是正确的设备，并且项目中的设备证书或已加载的密钥环属于该设备。"
+
+msgid "The key of the secured IP backbone is only given to a secured device. Add the device certificate of this device to the project, then download it completely."
+msgstr "受保护的 IP 主干网的密钥只会写入受保护的设备。请将此设备的设备证书添加到项目中，然后对其进行完整下载。"
+
+msgid "The address {address} was written, but no device can be reached there. Check which address the device has now, then start the operation again."
+msgstr "地址 {address} 已写入，但在该地址无法访问任何设备。请检查设备当前的地址，然后重新开始操作。"
+
+msgid "The device got the address {address}, but did not answer any more after its restart. Nothing of its application was written. Start the download again once the device is running."
+msgstr "设备已获得地址 {address}，但重新启动后不再应答。其应用程序未写入任何内容。请在设备运行后重新开始下载。"
+
+msgid "The device at {address} stopped responding. Start the operation again."
+msgstr "地址为 {address} 的设备不再应答。请重新开始操作。"
+
+msgid "The connection to the device was disturbed. Start the operation again. If it fails again, check the bus and the interface."
+msgstr "与设备的连接受到干扰。请重新开始操作。如果再次失败，请检查总线和接口。"
+
+msgid "The device ended the connection. Another program may be connected to it. Try again in a moment."
+msgstr "设备结束了连接。可能有其他程序连接到该设备。请稍后重试。"
+
+msgid "A telegram could not be sent. Check the connection to the interface, and that the interface is connected to the bus."
+msgstr "无法发送报文。请检查与接口的连接，以及接口是否已连接到总线。"
+
+msgid "The device only takes short telegrams, but this operation needs longer ones (possible: {usable}, needed: {required}). Check that the application fits the device."
+msgstr "设备只接受短报文，但此操作需要更长的报文 (可用：{usable}，需要：{required})。请检查应用程序是否适合该设备。"
+
+msgid "The connection only carries short telegrams, but this operation needs longer ones (possible: {usable}, needed: {required}). Use an interface and couplers that pass long telegrams."
+msgstr "此连接只能传输短报文，但此操作需要更长的报文 (可用：{usable}，需要：{required})。请使用能传输长报文的接口和耦合器。"
+
+msgid "The device gave an unexpected answer. Start the operation again. If it fails again, restart the device and check that the application fits it."
+msgstr "设备给出了意外的应答。请重新开始操作。如果再次失败，请重新启动设备，并检查应用程序是否适合该设备。"
+
+msgid "The device reports {read}, the application expects {expected} (object {object}, property {property}). Check that the application fits the device."
+msgstr "设备报告 {read}，应用程序期望 {expected} (对象 {object}，属性 {property})。请检查应用程序是否适合该设备。"
+
+msgid "The device does not hold the data that is expected. Download it completely. If that fails, check that the application fits the device."
+msgstr "设备中没有预期的数据。请进行完整下载。如果失败，请检查应用程序是否适合该设备。"
+
+msgid "The device refused access to a part of its data. Check that the application fits the device."
+msgstr "设备拒绝访问其部分数据。请检查应用程序是否适合该设备。"
+
+msgid "The device did not answer while its memory was read or written. Start the operation again."
+msgstr "读取或写入设备内存时，设备未应答。请重新开始操作。"
+
+msgid "The device did not carry out a step of the operation. Restart it, then start the operation again. If it fails again, check that the application fits the device."
+msgstr "设备未执行操作中的某个步骤。请重新启动设备，然后重新开始操作。如果再次失败，请检查应用程序是否适合该设备。"
+
+msgid "The project has more group addresses, links or KNX Secure keys for this device than it can hold. Remove some of them, then start the operation again."
+msgstr "项目中此设备的组地址、链接或 KNX Secure 密钥数量超出了设备的容量。请删除其中一些，然后重新开始操作。"
+
+msgid "The device did not take its new Tool Key and still uses the one before. Download it again."
+msgstr "设备未采用新的 Tool Key，仍在使用之前的密钥。请重新下载。"
+
+msgid "Message of the manufacturer: \"{text}\"."
+msgstr "制造商的消息：“{text}”。"
+
+msgid "It may also be secured with KNX Secure: then it only answers with its key. If so, add its device certificate to the project, or load the keyring that has its Tool Key."
+msgstr "它也可能受 KNX Secure 保护：此时它只对自己的密钥应答。如果是这样，请将其设备证书添加到项目中，或加载包含其 Tool Key 的密钥环。"

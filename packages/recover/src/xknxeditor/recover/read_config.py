@@ -24,6 +24,7 @@ from xknx.profile.const import ResourceObjectType
 from xknxeditor.download.errors import (
     DownloadError,
     LoadStateError,
+    SegmentNotAllocated,
     VerificationError,
 )
 from xknxeditor.download.merge import device_mask_version
@@ -191,12 +192,15 @@ async def read_group_communication(
     application: Application | None,
     *,
     linked_objects_only: bool = False,
+    links_only: bool = False,
 ) -> RawGroupCommunication:
     """Read and decode the three group communication tables from a device.
 
     Without ``application`` the device must be System B, which reports where its tables
     are. With ``linked_objects_only``, a System B group object table is read only where
-    the association table links an object, instead of for every object number.
+    the association table links an object, instead of for every object number. With
+    ``links_only`` the group object table is not read, no group objects are returned, and a
+    System B table the device has no memory for (never loaded, or unloaded) is empty.
     """
     if application is not None:
         if not _has_com_objects(application):
@@ -215,9 +219,12 @@ async def read_group_communication(
                 device_address=None, group_addresses=[], links=[], group_objects={}
             )
     if application is not None and _is_memory_mapped(application):
-        return await _read_memory_mapped(programmer, application)
+        return await _read_memory_mapped(programmer, application, links_only=links_only)
     return await _read_system_b(
-        programmer, application, linked_objects_only=linked_objects_only
+        programmer,
+        application,
+        linked_objects_only=linked_objects_only,
+        links_only=links_only,
     )
 
 
@@ -845,7 +852,10 @@ async def _association_table_address(
 
 
 async def _read_memory_mapped(
-    programmer: DeviceProgrammer, application: Application
+    programmer: DeviceProgrammer,
+    application: Application,
+    *,
+    links_only: bool = False,
 ) -> RawGroupCommunication:
     static = application.program.static
     base_addresses, sizes = _segment_layout(application)
@@ -894,10 +904,11 @@ async def _read_memory_mapped(
                     or bcu2_association_table(mask_version),
                 )
 
-    group_objects: dict[int, DecodedGroupObject] = {}
+    objects: dict[int, DecodedGroupObject] = {}
     com_object_table = static.com_object_table
     if (
-        com_object_table is not None
+        not links_only
+        and com_object_table is not None
         and com_object_table.code_segment is not None
         and com_object_table.code_segment in base_addresses
         and not _only_allocated(
@@ -937,7 +948,7 @@ async def _read_memory_mapped(
                 co_bytes = b""
                 unread.append(_GROUP_OBJECT_TABLE)
             if co_bytes:
-                group_objects = (
+                objects = (
                     decode_short_com_object_table(co_bytes)
                     if short
                     else decode_com_object_table(
@@ -951,7 +962,7 @@ async def _read_memory_mapped(
         device_address=device_address,
         group_addresses=group_addresses,
         links=links,
-        group_objects=group_objects,
+        group_objects=objects,
         unread=tuple(unread),
     )
 
@@ -1084,26 +1095,55 @@ async def _read_system_b(
     application: Application | None,
     *,
     linked_objects_only: bool = False,
+    links_only: bool = False,
 ) -> RawGroupCommunication:
-    with _reading(_ADDRESS_TABLE):
-        addr_base = await programmer.read_table_reference(
-            await programmer.locate_object(ResourceObjectType.OBJECT_ADDRESS_TABLE)
+    async def table_reference(object_type: int) -> int:
+        return await programmer.read_table_reference(
+            await programmer.locate_object(object_type)
         )
+
+    def links_read(
+        group_addresses: list[int],
+        links: list[DecodedLink],
+        unread: tuple[str, ...] = (),
+    ) -> RawGroupCommunication:
+        return RawGroupCommunication(
+            device_address=None,
+            group_addresses=group_addresses,
+            links=links,
+            group_objects={},
+            unread=unread,
+        )
+
+    with _reading(_ADDRESS_TABLE):
+        try:
+            addr_base = await table_reference(ResourceObjectType.OBJECT_ADDRESS_TABLE)
+        except SegmentNotAllocated:
+            if links_only:
+                return links_read([], [])
+            raise
         addr_bytes = await _read_count_table(
             programmer, addr_base, count_width=2, entry_width=2
         )
         group_addresses = decode_group_address_table_b(addr_bytes)
 
     with _reading(_ASSOCIATION_TABLE):
-        assoc_base = await programmer.read_table_reference(
-            await programmer.locate_object(ResourceObjectType.OBJECT_ASSOCIATION_TABLE)
-        )
+        try:
+            assoc_base = await table_reference(
+                ResourceObjectType.OBJECT_ASSOCIATION_TABLE
+            )
+        except SegmentNotAllocated:
+            if links_only:
+                return links_read(group_addresses, [])
+            raise
     # An association entry is [group address index + 1][group object number], with
     # one octet (format 0) or two octets (format 1) per field as the device reports.
-    with _reading(_GROUP_OBJECT_TABLE):
-        go_base = await programmer.read_table_reference(
-            await programmer.locate_object(ResourceObjectType.OBJECT_GROUP_OBJECT_TABLE)
-        )
+    go_base: int | None = None
+    if not links_only:
+        with _reading(_GROUP_OBJECT_TABLE):
+            go_base = await table_reference(
+                ResourceObjectType.OBJECT_GROUP_OBJECT_TABLE
+            )
     with _reading(_ASSOCIATION_TABLE):
         wide = await programmer.read_association_table_wide()
     told = wide is not None
@@ -1112,6 +1152,10 @@ async def _read_system_b(
             highest_number = _highest_com_object_number(application)
         else:
             with _reading(_GROUP_OBJECT_TABLE):
+                if go_base is None:
+                    go_base = await table_reference(
+                        ResourceObjectType.OBJECT_GROUP_OBJECT_TABLE
+                    )
                 highest_number = int.from_bytes(
                     await programmer.read_memory(go_base, 2), "big"
                 )
@@ -1128,7 +1172,7 @@ async def _read_system_b(
         # The device may use the other width: these need not be its links.
         links = []
         unread = (_ASSOCIATION_TABLE,)
-        if linked_objects_only:
+        if linked_objects_only and not links_only:
             # Which group objects to read is not known either.
             return RawGroupCommunication(
                 device_address=None,
@@ -1138,6 +1182,9 @@ async def _read_system_b(
                 unread=(_ASSOCIATION_TABLE, _GROUP_OBJECT_TABLE),
             )
 
+    if links_only:
+        return links_read(group_addresses, links, unread)
+    assert go_base is not None
     # The group object table's count is the highest object number; every number
     # 1..highest has a two-octet record.
     with _reading(_GROUP_OBJECT_TABLE):

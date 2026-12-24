@@ -11,7 +11,6 @@ from xknx import XKNX
 from xknx.cemi.cemi_frame import CEMIFrame, CEMILData
 from xknx.cemi.const import CEMIMessageCode
 from xknx.cemi.flags import CEMIFlags, CEMIPriority
-from xknx.exceptions import ManagementConnectionError
 from xknx.secure.data_secure_asdu import (
     SecureData,
     SecurityAlgorithmIdentifier,
@@ -23,8 +22,16 @@ from xknx.telegram.tpci import TDataBroadcast
 
 import xknxeditor.download.rf_commissioning as rf
 from xknxeditor.download import data_secure
-from xknxeditor.download.data_secure import DeviceSecurity, SecureProgrammingError
-from xknxeditor.download.errors import AddressInUseError, SerialNumberNotFoundError
+from xknxeditor.download.data_secure import (
+    DeviceSecurity,
+    KeysNotAccepted,
+    SecureProgrammingError,
+)
+from xknxeditor.download.errors import (
+    AddressInUseError,
+    AddressNotTaken,
+    SerialNumberNotFoundError,
+)
 
 DOMAIN_ADDRESS = bytes.fromhex("00fa12345678")
 SERIAL = bytes.fromhex("00837aa2039c")
@@ -219,19 +226,22 @@ async def test_failures(monkeypatch: pytest.MonkeyPatch) -> None:
     # no key the device answers to
     xknx, device = _bus(monkeypatch, FDSK, [])
     device.answers = False
-    with pytest.raises(SecureProgrammingError, match="Tool Key or FDSK"):
+    with pytest.raises(KeysNotAccepted, match="Tool Key or FDSK"):
         await rf.secure_addresses_by_serial_number(xknx, SERIAL, _NEW, _security(FDSK))
     assert xknx.cemi_handler.data_secure is None
     # not found by serial number after the domain address
     xknx, _ = _bus(monkeypatch, FDSK, [None])
-    with pytest.raises(SerialNumberNotFoundError):
+    with pytest.raises(SerialNumberNotFoundError) as raised:
         await rf.secure_addresses_by_serial_number(
             xknx, SERIAL, _NEW, _security(FDSK), domain_address=DOMAIN_ADDRESS
         )
+    assert raised.value.serial_number == bytes.fromhex("00837AA2039C")
     # the individual address not taken
     xknx, _ = _bus(monkeypatch, FDSK, [_DEVICE, _DEVICE])
-    with pytest.raises(ManagementConnectionError, match=r"answers at 15\.15\.255"):
+    with pytest.raises(AddressNotTaken, match=r"answers at 15\.15\.255") as raised:
         await rf.secure_addresses_by_serial_number(xknx, SERIAL, _NEW, _security(FDSK))
+    assert raised.value.serial_number == bytes.fromhex("00837AA2039C")
+    assert str(raised.value.address) == "1.2.20"
 
 
 async def test_other_frames_go_to_the_securer_before(

@@ -654,7 +654,7 @@ def _keep_file(path: Path, kept: Path) -> None:
     shutil.copy2(path, kept, follow_symlinks=False)
 
 
-def _rejection_text(exc: ValueError) -> str:
+def rejection_text(exc: ValueError) -> str:
     message = str(exc)
     return S.VALIDATION_FAILED if message == VALIDATION_FAILED else message
 
@@ -1380,6 +1380,10 @@ class ProjectService(
         # whether the running edit looks for them.
         self._unsecured: set[int] = set()
         self._noticing_unsecured = False
+        # The devices whose security tables edits have made too large, not told yet, with the
+        # sizes from before (see noticing_outgrown), and whether the running edit looks for them.
+        self._outgrown_before: dict[int, tuple[int, int]] = {}
+        self._noticing_outgrown = False
         # Where the running edit collects the links it removes (see collect_removed_links).
         self._removed_links_seen: list[RemovedLink] | None = None
         self._refuse_removed_links = False
@@ -2234,12 +2238,14 @@ class ProjectService(
         return list(self._notices)
 
     def take_notices(self) -> list[tuple[str, str]]:
-        """The messages since the last call, as (level, text): about local copies, and about group
-        addresses edits put in the clear."""
+        """The messages since the last call, as (level, text): about local copies, about group
+        addresses edits put in the clear, and about devices whose security tables are too small
+        after an edit."""
         taken = self.notices
         del self._notices[: len(taken)]
-        if (unsecured := self._unsecured_notice()) is not None:
-            taken.append(("warning", unsecured))
+        for text in (self._unsecured_notice(), self._outgrown_notice()):
+            if text is not None:
+                taken.append(("warning", text))
         return taken
 
     def _write_back(self, home: Path, working: Path) -> WriteBack:
@@ -3027,6 +3033,7 @@ class ProjectService(
         self._devices_cache = None
         self._object_index = None
         self._unsecured.clear()
+        self._outgrown_before.clear()
         self._build_keys.clear()
         self._areas_cache = None
         self._lines_cache = None
@@ -4277,8 +4284,9 @@ class ProjectService(
         space's Current Line when no ``segment_id`` is given, in the same undo step. Without
         ``address`` it gets the next free one of the line (a coupler x.y.0 when that is free, see
         :meth:`_starts_at_zero`), none with ``no_address``;
-        ``unassigned`` adds it on no line. Raises ``MediumError`` when the device's hardware
-        does not support the medium of the segment (not with ``check_medium`` off).
+        ``unassigned`` adds it on no line, as does a project without lines. Raises
+        ``MediumError`` when the device's hardware does not support the medium of the segment
+        (not with ``check_medium`` off).
         ``copied`` is what a copy has from its source. ``app`` is ``None`` for a product without an
         application program (e.g. a power supply): the device has its name and address only.
         Refused (``None``) when the device is a coupler that would make the security tables of
@@ -4298,7 +4306,10 @@ class ProjectService(
                 segment_id = self._svc.current_line_segment(self._pid, space_id)
             if segment_id is None:
                 segment_id = self._default_device_segment_id()
-            if check_medium:
+            if segment_id is None:
+                # The project has no line: the device goes on none, as an unassigned one.
+                address = None
+            elif check_medium:
                 self.check_device_medium(
                     hardware2program_ref_id,
                     segment_id,
@@ -4427,7 +4438,7 @@ class ProjectService(
                 raise
             # One of several devices may not show the parameter: it has no field for the input.
             if self._shows_parameter(device, param_id):
-                device.param_errors[param_id] = _rejection_text(exc)
+                device.param_errors[param_id] = rejection_text(exc)
                 device.param_inputs[param_id] = value
             raise
         device.param_errors.pop(param_id, None)
@@ -4555,7 +4566,7 @@ class ProjectService(
             except NativeConfirmationRequired:
                 pass  # the field cannot ask: its value has to be entered again
             except ValueError as exc:
-                device.param_errors[ref_id] = _rejection_text(exc)
+                device.param_errors[ref_id] = rejection_text(exc)
                 continue
             # Accepted, or of a parameter that is no longer shown.
             device.param_errors.pop(ref_id, None)
@@ -4811,7 +4822,8 @@ class ProjectService(
             device.last_lost_links = self._removed_links(device, target)
             if self._refuse_removed_links and device.last_lost_links:
                 raise RemovesLinks(self._links_as_shown(device))
-        step()
+        with self.noticing_outgrown():
+            step()
         self._report_removed_links(device)
         self._forget_replaced_inputs(device, changes)
         # Rebuild the device so that subsequent reads of ``parameter_instance_refs`` and
@@ -5116,7 +5128,8 @@ class ProjectService(
         step = functools.partial(self._svc.remove_device, self._pid, node_id)
         if self._step_blocked(step):
             return
-        step()
+        with self.noticing_outgrown():
+            step()
         self._bump()
 
     def clone_device(
@@ -5277,9 +5290,12 @@ class ProjectService(
         self, node_id: int, hardware2program_ref_id: str | None, label: str
     ) -> int | None:
         """Where a copy of a device goes: where any new device does, or when it may not go there
-        (an RF device next to a TP line) beside the device itself; None for on no line. Raises
-        ``MediumError`` (naming the device ``label``) when it may not go there either."""
+        (an RF device next to a TP line) beside the device itself; None for on no line, also when
+        the project has none. Raises ``MediumError`` (naming the device ``label``) when it may not
+        go there either."""
         segment_id = self._default_device_segment_id()
+        if segment_id is None:
+            return None
         try:
             self.check_device_medium(hardware2program_ref_id, segment_id, label)
         except MediumError:
@@ -5683,6 +5699,14 @@ class ProjectService(
         if self._pid is None:
             return {}
         return self._svc.device_infos(self._pid)
+
+    @io_guarded(dict)
+    def additional_addresses_in_use(self) -> dict[int, dict[int, str]]:
+        """The additional individual addresses of every device that are set, by node id and by
+        their index, read together. Not cached."""
+        if self._pid is None:
+            return {}
+        return self._svc.additional_addresses_in_use(self._pid)
 
     def additional_addresses(self, node_id: int) -> "list[AdditionalAddressInfo]":
         """The device's additional individual addresses, every entry in order."""
@@ -6337,7 +6361,7 @@ class ProjectService(
         step = functools.partial(self._svc.remove_group_address, self._pid, ga_id)
         if self._step_blocked(step):
             return
-        with self._native_group_edit():
+        with self.noticing_outgrown(), self._native_group_edit():
             step()
         self._bump(structural=False)
 
@@ -6465,7 +6489,7 @@ class ProjectService(
         step = functools.partial(self._svc.remove_group_range, self._pid, range_id)
         if self._step_blocked(step):
             return
-        with self._native_group_edit():
+        with self.noticing_outgrown(), self._native_group_edit():
             step()
         self._bump(structural=False)
 
@@ -6682,7 +6706,8 @@ class ProjectService(
         )
         if self._step_blocked(step):
             return
-        step()
+        with self.noticing_outgrown():
+            step()
         self._bump(structural=False)
 
     def create_function(
@@ -7652,17 +7677,21 @@ class ProjectService(
             yield
             return
         pid, start = self._pid, self._svc.cursor(self._pid)
-        try:
-            with (
-                self._svc.keep_security_tables(pid),
-                self._svc.keep_used_addresses(pid),
-                self.rollback_on_error(enabled=atomic, group=True),
-            ):
-                yield
-        finally:
-            if self._pid == pid and self._svc.cursor(pid) > start:
-                self._svc.group_since(pid, start, label() if callable(label) else label)
-                self._bump(structural=structural)
+        # Once for all edits: one can fill a table that a later one empties.
+        with self.noticing_outgrown():
+            try:
+                with (
+                    self._svc.keep_security_tables(pid),
+                    self._svc.keep_used_addresses(pid),
+                    self.rollback_on_error(enabled=atomic, group=True),
+                ):
+                    yield
+            finally:
+                if self._pid == pid and self._svc.cursor(pid) > start:
+                    self._svc.group_since(
+                        pid, start, label() if callable(label) else label
+                    )
+                    self._bump(structural=structural)
 
     def _paster(self, on_lost: OnLost | None = None) -> Paster | None:
         if self._pid is None:

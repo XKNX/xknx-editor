@@ -1904,3 +1904,6 @@ msgstr "Ikke lagret som {path}: Prosjektet ble lukket, eller et annet ble åpnet
 
 msgid "Not exported to {path}: the project was closed, or another one was opened meanwhile."
 msgstr "Ikke eksportert til {path}: Prosjektet ble lukket, eller et annet ble åpnet i mellomtiden."
+
+msgid "{device} did not confirm that its programming LED is off. If you exit now, it may stay on, and the device may take the next individual address that is assigned."
+msgstr "{device} bekreftet ikke at programmerings-LED-en er av. Hvis du avslutter nå, kan den fortsette å lyse, og enheten kan ta den neste individuelle adressen som tildeles."

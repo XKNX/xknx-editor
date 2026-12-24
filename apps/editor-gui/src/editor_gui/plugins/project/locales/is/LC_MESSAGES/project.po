@@ -1720,6 +1720,15 @@ msgstr "Öryggistöflur {device} rúma ekki þessa tengingu."
 msgid "The security tables of {device} have no room for this change."
 msgstr "Öryggistöflur {device} hafa ekki pláss fyrir þessa breytingu."
 
+msgid "KNX Secure tables too small for the next download:"
+msgstr "KNX Secure-töflur of litlar fyrir næstu niðurhleðslu:"
+
+msgid "{device}: places for group keys: {places}, needed: {needed}"
+msgstr "{device}: pláss fyrir hóplykla: {places}, þarf: {needed}"
+
+msgid "{device}: places for senders: {places}, needed: {needed}"
+msgstr "{device}: pláss fyrir sendendur: {places}, þarf: {needed}"
+
 msgid "The copy “{device}” needs larger security tables than its application allows."
 msgstr "Afritið „{device}“ þarf stærri öryggistöflur en forrit þess leyfir."
 
@@ -1752,6 +1761,60 @@ msgstr "Reitur"
 
 msgid "Filter devices by address, name or description…"
 msgstr "Sía tæki eftir vistfangi, heiti eða lýsingu…"
+
+msgid "Differences ({count})"
+msgstr "Mismunur ({count})"
+
+msgid "Memory ({count})"
+msgstr "Minni ({count})"
+
+msgid "Setting"
+msgstr "Stilling"
+
+msgid "In the Device"
+msgstr "Í tækinu"
+
+msgid "In the Project"
+msgstr "Í verkefninu"
+
+msgid "{name} (not shown in the parameters)"
+msgstr "{name} (birtist ekki í færibreytunum)"
+
+msgid "{bytes} (not a valid value)"
+msgstr "{bytes} (ekki gilt gildi)"
+
+msgid "{bytes} (only part of the value)"
+msgstr "{bytes} (aðeins hluti gildisins)"
+
+msgid "Not read"
+msgstr "Ekki lesið"
+
+msgid "Other settings use the same place in the device's memory. If the device is set up differently, the value shown belongs to one of them."
+msgstr "Aðrar stillingar nota sama stað í minni tækisins. Ef tækið er stillt á annan hátt tilheyrir gildið sem birtist einni þeirra."
+
+msgid "Group object {number}: {name}"
+msgstr "Samskiptahlutur {number}: {name}"
+
+msgid "Group object {number}"
+msgstr "Samskiptahlutur {number}"
+
+msgid "{object} (flags, priority, length)"
+msgstr "{object} (flögg, forgangur, lengd)"
+
+msgid "Group address {address}"
+msgstr "Hópvistfang {address}"
+
+msgid "Only in the device"
+msgstr "Aðeins í tækinu"
+
+msgid "Sends on it"
+msgstr "Sendir á það"
+
+msgid "Only receives"
+msgstr "Tekur aðeins á móti"
+
+msgid "Not assigned to a setting: {location}"
+msgstr "Tilheyrir engri stillingu: {location}"
 
 msgid "Group Objects"
 msgstr "Samskiptahlutir"
@@ -2410,6 +2473,15 @@ msgstr "Les DALI-brautina frá hlut {object_index}…"
 
 msgid "Press 'Read DALI Bus' to list the ECGs on the gateway."
 msgstr "Ýttu á 'Lesa DALI-braut' til að birta straumfestana á gáttinni."
+
+msgid "The DALI devices may have other addresses now. Read them again."
+msgstr "DALI-tækin gætu nú verið með önnur vistföng. Lestu þau aftur."
+
+msgid "The scan may give short addresses to DALI devices that have none. This cannot be undone. Scan the bus?"
+msgstr "Leitin getur gefið DALI-tækjum sem ekkert stutt vistfang hafa slíkt vistfang. Ekki er hægt að afturkalla þetta. Leita á brautinni?"
+
+msgid "The DALI device with the short address {old} gets the short address {new}. The bus is scanned before and after, which may give short addresses to devices that have none. This cannot be undone. Change the address?"
+msgstr "DALI-tækið með stutta vistfangið {old} fær stutta vistfangið {new}. Leitað er á brautinni á undan og eftir, sem getur gefið tækjum án stutts vistfangs slíkt vistfang. Ekki er hægt að afturkalla þetta. Breyta vistfanginu?"
 
 msgid "Press 'Read from Device' or 'Scan Bus' to list the DALI devices."
 msgstr "Ýttu á 'Lesa úr tæki' eða 'Leita á braut' til að birta DALI-tækin."
@@ -3241,8 +3313,8 @@ msgstr "Setja kóðasíðu: {code_page}"
 msgid "Encrypted"
 msgstr "Dulritað"
 
-msgid "The device did not respond ({detail})."
-msgstr "Tækið svaraði ekki ({detail})."
+msgid "The device did not respond."
+msgstr "Tækið svaraði ekki."
 
 msgid "The device at {address} refused the connection. Another program may be connected to it. Try again in a moment."
 msgstr "Tækið á vistfanginu {address} hafnaði tengingunni. Annað forrit gæti verið tengt við það. Reyndu aftur eftir smástund."
@@ -3250,8 +3322,8 @@ msgstr "Tækið á vistfanginu {address} hafnaði tengingunni. Annað forrit gæ
 msgid "A device at {address} acknowledges, but does not answer, so the address is not free. Check which device it is and restart it, or use another address. Then try again."
 msgstr "Tæki á vistfanginu {address} staðfestir móttöku en svarar ekki, svo vistfangið er ekki laust. Athugaðu hvaða tæki þetta er og endurræstu það, eða notaðu annað vistfang. Reyndu svo aftur."
 
-msgid "A device already uses the address {address}, but it cannot be programmed ({detail}). Check which device it is."
-msgstr "Tæki notar nú þegar vistfangið {address} en ekki er hægt að forrita það ({detail}). Athugaðu hvaða tæki þetta er."
+msgid "A device already uses the address {address}, but it cannot be programmed. Check which device it is."
+msgstr "Tæki notar nú þegar vistfangið {address} en ekki er hægt að forrita það. Athugaðu hvaða tæki þetta er."
 
 msgid "Check that the device is powered and can be reached from this interface (line, coupler)."
 msgstr "Athugaðu hvort tækið fái straum og náist frá þessu skili (lína, tengir)."
@@ -4161,14 +4233,14 @@ msgstr "Endurnefna hópasvið {target} í {name}"
 msgid "Rename trade {target} to {name}"
 msgstr "Endurnefna iðngrein {target} í {name}"
 
-msgid "The interface did not confirm sending in time ({detail})."
-msgstr "Viðmótið staðfesti ekki sendinguna í tæka tíð ({detail})."
+msgid "The interface did not confirm sending in time."
+msgstr "Viðmótið staðfesti ekki sendinguna í tæka tíð."
 
 msgid "A slow connection, such as a remote tunnel or a VPN, needs longer waits: raise the Confirmation Timeout in Settings > Connection."
 msgstr "Hæg tenging, t.d. fjargöng eða VPN, þarf lengri bið: hækkaðu Tímamörk staðfestingar í Stillingar > Tenging."
 
-msgid "The communication path through the coupler {coupler} could not be opened ({detail}). Check the coupler and its security settings."
-msgstr "Ekki tókst að opna samskiptaleiðina um tengilinn {coupler} ({detail}). Athugaðu tengilinn og öryggisstillingar hans."
+msgid "The communication path through the coupler {coupler} could not be opened. Check the coupler and its security settings."
+msgstr "Ekki tókst að opna samskiptaleiðina um tengilinn {coupler}. Athugaðu tengilinn og öryggisstillingar hans."
 
 msgid "The domain address of this secure device could not be loaded because the coupler {coupler} does not support security."
 msgstr "Ekki tókst að hlaða lénsvistfangi þessa örugga tækis vegna þess að tengillinn {coupler} styður ekki öryggi."
@@ -5971,6 +6043,39 @@ msgstr "Tengt: {addresses}"
 msgid "Pairs that already share a group address are left out, unless you enter a new one."
 msgstr "Pörum sem deila þegar hópvistfangi er sleppt nema þú sláir inn nýtt."
 
+msgid "Switch Programming LED On"
+msgstr "Kveikja á forritunarljósi"
+
+msgid "Switch Programming LED Off"
+msgstr "Slökkva á forritunarljósi"
+
+msgid "Shows which of several devices this one is. While its programming LED is on, the device is in programming mode. The LED goes off by itself after 10 minutes, before a download, and when you disconnect, close the project or exit."
+msgstr "Sýnir hvert af nokkrum tækjum þetta er. Meðan kveikt er á forritunarljósinu er tækið í forritunarham. Ljósið slokknar af sjálfu sér eftir 10 mínútur, á undan niðurhali og þegar þú aftengist, lokar verkefninu eða hættir."
+
+msgid "The programming LED of {device} is switched off first."
+msgstr "Fyrst er slökkt á forritunarljósi tækisins {device}."
+
+msgid "The programming LED is on and goes off in {time}."
+msgstr "Kveikt er á forritunarljósinu og það slokknar eftir {time}."
+
+msgid "{device} did not confirm that its programming LED is off. If it is still on, the device may take the next individual address that is assigned. Check the LED on the device."
+msgstr "{device} staðfesti ekki að slökkt væri á forritunarljósinu. Ef enn er kveikt á því gæti tækið tekið næsta einstaklingsvistfang sem er úthlutað. Athugaðu ljósið á tækinu."
+
+msgid "The programming LED of {device} is on and could not be switched off. The device would take the address meant for another one. Press its programming button, then try again."
+msgstr "Kveikt er á forritunarljósi tækisins {device} og ekki tókst að slökkva á því. Tækið myndi taka vistfangið sem ætlað er öðru. Ýttu á forritunarhnapp þess og reyndu aftur."
+
+msgid "The programming LED of {address} can't be switched from here: the editor does not know how for this type of device ({mask}). Press the programming button on the device instead."
+msgstr "Ekki er hægt að stjórna forritunarljósi {address} héðan: ritillinn veit ekki hvernig það er gert fyrir þessa gerð tækis ({mask}). Ýttu í staðinn á forritunarhnappinn á tækinu."
+
+msgid "Not possible while a bus operation is running or waiting"
+msgstr "Ekki hægt meðan aðgerð er í gangi eða í bið á tengibrautinni"
+
+msgid "Block Bus Writes is on (Settings > Connection)"
+msgstr "Kveikt er á „Loka á skrif á bus“ (Stillingar > Tenging)"
+
+msgid "{device} did not confirm that its programming LED is off, and may take the address meant for another device. Check the LED on the device, then try again."
+msgstr "{device} staðfesti ekki að slökkt væri á forritunarljósinu og gæti tekið vistfangið sem ætlað er öðru tæki. Athugaðu ljósið á tækinu og reyndu aftur."
+
 msgid "Suggest Functions…"
 msgstr "Stinga upp á aðgerðum…"
 
@@ -6085,3 +6190,132 @@ msgstr "Eyða hópvistföngum"
 
 msgid "None of them is linked with a group object."
 msgstr "Ekkert þeirra er tengt við samskiptahlut."
+
+msgid "The device was not moved, because the segment no longer exists."
+msgstr "Tækið var ekki fært því hlutinn er ekki lengur til."
+
+msgid "The project has no plug-in settings for {device}."
+msgstr "Verkefnið hefur engar viðbótarstillingar fyrir {device}."
+
+msgid "The change does not fit the plug-in settings stored for {device}. Nothing was changed."
+msgstr "Breytingin passar ekki við vistaðar viðbótarstillingar fyrir {device}. Engu var breytt."
+
+msgid "The change was not accepted: {error}"
+msgstr "Breytingin var ekki samþykkt: {error}"
+
+msgid "The plug-in settings of {device} cannot be read and are not shown."
+msgstr "Ekki er hægt að lesa viðbótarstillingar {device} og þær eru ekki sýndar."
+
+msgid "This value is not allowed here. Nothing was changed."
+msgstr "Þetta gildi er ekki leyfilegt hér. Engu var breytt."
+
+msgid "The list is full. Remove an entry first."
+msgstr "Listinn er fullur. Fjarlægðu fyrst færslu."
+
+msgid "The devices on this DALI line would need more than 190 mA. Remove one first."
+msgstr "Tækin á þessari DALI-línu þyrftu meira en 190 mA. Fjarlægðu fyrst eitt þeirra."
+
+msgid "The sensors on this DALI line would need more than 64 addresses. Remove one first."
+msgstr "Skynjararnir á þessari DALI-línu þyrftu meira en 64 vistföng. Fjarlægðu fyrst einn þeirra."
+
+msgid "{address} is no valid group address. The next free addresses were used instead."
+msgstr "{address} er ekki gilt hópvistfang. Næstu lausu vistföng voru notuð í staðinn."
+
+msgid "The help and pictures of {device} cannot be read from its product file. Import the product again."
+msgstr "Ekki er hægt að lesa hjálp og myndir fyrir {device} úr vöruskránni. Flyttu vöruna inn aftur."
+
+msgid "The form for the bug report could not be opened in a browser."
+msgstr "Ekki tókst að opna eyðublaðið fyrir villuskýrsluna í vafra."
+
+msgid "The device was not moved, because the line has no free individual address."
+msgstr "Tækið var ekki fært því línan hefur ekkert laust einstaklingsvistfang."
+
+msgid "No device is in programming mode. Press the programming button of the device, then start the operation again."
+msgstr "Ekkert tæki er í forritunarham. Ýttu á forritunarhnapp tækisins og byrjaðu aðgerðina aftur."
+
+msgid "More than one device is in programming mode. End the programming mode of the others, then start the operation again."
+msgstr "Fleiri en eitt tæki eru í forritunarham. Taktu hin úr forritunarham og byrjaðu aðgerðina aftur."
+
+msgid "The device in programming mode has the address {found}, not {expected}. End its programming mode, then start the operation again."
+msgstr "Tækið í forritunarham hefur vistfangið {found}, ekki {expected}. Taktu það úr forritunarham og byrjaðu aðgerðina aftur."
+
+msgid "The device at {address} may still be in programming mode. If its programming LED is on, press its programming button. Otherwise it may take the next address that is downloaded."
+msgstr "Tækið með vistfangið {address} er hugsanlega enn í forritunarham. Ef forritunarljósið logar skaltu ýta á forritunarhnapp þess. Annars gæti það tekið næsta vistfang sem er forritað."
+
+msgid "No device with the serial number {serial} answers. Check the serial number in the project, and that the device is powered and can be reached from this interface (line, coupler)."
+msgstr "Ekkert tæki með raðnúmerið {serial} svarar. Athugaðu raðnúmerið í verkefninu og hvort tækið fái straum og náist frá þessu skili (lína, tengir)."
+
+msgid "The serial number of the device at {address} could not be read, but the device gets its new address by it. Check that it is the right device, then start the operation again."
+msgstr "Ekki tókst að lesa raðnúmer tækisins með vistfangið {address}, en tækið fær nýja vistfangið með því. Athugaðu hvort þetta sé rétta tækið og byrjaðu aðgerðina aftur."
+
+msgid "The device with the serial number {serial} did not confirm the address {address}. Check that it is powered and can be reached, then start the operation again."
+msgstr "Tækið með raðnúmerið {serial} staðfesti ekki vistfangið {address}. Athugaðu hvort það fái straum og náist og byrjaðu aðgerðina aftur."
+
+msgid "The device has the serial number {found}, the project has {stored} for it. Check that it is the right device, or correct the serial number in the project."
+msgstr "Tækið hefur raðnúmerið {found}, verkefnið hefur {stored} fyrir það. Athugaðu hvort þetta sé rétta tækið eða leiðréttu raðnúmerið í verkefninu."
+
+msgid "The device in programming mode did not tell its serial number, so it may not be the device with the serial number {stored}. Check that it is the right device, then start the operation again."
+msgstr "Tækið í forritunarham gaf ekki upp raðnúmer sitt, svo það er hugsanlega ekki tækið með raðnúmerið {stored}. Athugaðu hvort þetta sé rétta tækið og byrjaðu aðgerðina aftur."
+
+msgid "Another device already uses the address {address}. Give one of the two another address, then start the operation again."
+msgstr "Annað tæki notar nú þegar vistfangið {address}. Gefðu öðru þeirra annað vistfang og byrjaðu aðgerðina aftur."
+
+msgid "The device answered none of the keys known for it. Check that it is the right device, and that its device certificate in the project or the loaded keyring belongs to it."
+msgstr "Tækið svaraði engum af þekktu lyklunum. Athugaðu hvort þetta sé rétta tækið og hvort tækjaskírteini þess í verkefninu eða hlaðna lyklakippan tilheyri því."
+
+msgid "The key of the secured IP backbone is only given to a secured device. Add the device certificate of this device to the project, then download it completely."
+msgstr "Lykill varða IP-grunnnetsins er aðeins settur í varið tæki. Bættu tækjaskírteini þessa tækis við verkefnið og forritaðu það síðan að fullu."
+
+msgid "The address {address} was written, but no device can be reached there. Check which address the device has now, then start the operation again."
+msgstr "Vistfangið {address} var skrifað en ekkert tæki næst þar. Athugaðu hvaða vistfang tækið hefur núna og byrjaðu aðgerðina aftur."
+
+msgid "The device got the address {address}, but did not answer any more after its restart. Nothing of its application was written. Start the download again once the device is running."
+msgstr "Tækið fékk vistfangið {address} en svaraði ekki lengur eftir endurræsinguna. Ekkert af forriti þess var skrifað. Byrjaðu forritunina aftur þegar tækið er komið í gang."
+
+msgid "The device at {address} stopped responding. Start the operation again."
+msgstr "Tækið með vistfangið {address} svarar ekki lengur. Byrjaðu aðgerðina aftur."
+
+msgid "The connection to the device was disturbed. Start the operation again. If it fails again, check the bus and the interface."
+msgstr "Tengingin við tækið truflaðist. Byrjaðu aðgerðina aftur. Ef hún mistekst aftur skaltu athuga bussinn og skilið."
+
+msgid "The device ended the connection. Another program may be connected to it. Try again in a moment."
+msgstr "Tækið sleit tengingunni. Annað forrit gæti verið tengt því. Reyndu aftur eftir smástund."
+
+msgid "A telegram could not be sent. Check the connection to the interface, and that the interface is connected to the bus."
+msgstr "Ekki tókst að senda skeyti. Athugaðu tenginguna við skilið og hvort skilið sé tengt við bussinn."
+
+msgid "The device only takes short telegrams, but this operation needs longer ones (possible: {usable}, needed: {required}). Check that the application fits the device."
+msgstr "Tækið tekur aðeins við stuttum skeytum en þessi aðgerð þarf lengri (mögulegt: {usable}, þarf: {required}). Athugaðu hvort forritið passi við tækið."
+
+msgid "The connection only carries short telegrams, but this operation needs longer ones (possible: {usable}, needed: {required}). Use an interface and couplers that pass long telegrams."
+msgstr "Tengingin flytur aðeins stutt skeyti en þessi aðgerð þarf lengri (mögulegt: {usable}, þarf: {required}). Notaðu skil og tengla sem flytja löng skeyti."
+
+msgid "The device gave an unexpected answer. Start the operation again. If it fails again, restart the device and check that the application fits it."
+msgstr "Tækið gaf óvænt svar. Byrjaðu aðgerðina aftur. Ef hún mistekst aftur skaltu endurræsa tækið og athuga hvort forritið passi við það."
+
+msgid "The device reports {read}, the application expects {expected} (object {object}, property {property}). Check that the application fits the device."
+msgstr "Tækið gefur upp {read}, forritið býst við {expected} (hlutur {object}, eiginleiki {property}). Athugaðu hvort forritið passi við tækið."
+
+msgid "The device does not hold the data that is expected. Download it completely. If that fails, check that the application fits the device."
+msgstr "Tækið inniheldur ekki þau gögn sem búist er við. Forritaðu það að fullu. Ef það mistekst skaltu athuga hvort forritið passi við tækið."
+
+msgid "The device refused access to a part of its data. Check that the application fits the device."
+msgstr "Tækið neitaði aðgangi að hluta gagna sinna. Athugaðu hvort forritið passi við tækið."
+
+msgid "The device did not answer while its memory was read or written. Start the operation again."
+msgstr "Tækið svaraði ekki meðan minni þess var lesið eða skrifað. Byrjaðu aðgerðina aftur."
+
+msgid "The device did not carry out a step of the operation. Restart it, then start the operation again. If it fails again, check that the application fits the device."
+msgstr "Tækið framkvæmdi ekki eitt skref aðgerðarinnar. Endurræstu það og byrjaðu aðgerðina aftur. Ef hún mistekst aftur skaltu athuga hvort forritið passi við tækið."
+
+msgid "The project has more group addresses, links or KNX Secure keys for this device than it can hold. Remove some of them, then start the operation again."
+msgstr "Verkefnið hefur fleiri hópvistföng, tengingar eða KNX Secure-lykla fyrir þetta tæki en það rúmar. Fjarlægðu einhver þeirra og byrjaðu aðgerðina aftur."
+
+msgid "The device did not take its new Tool Key and still uses the one before. Download it again."
+msgstr "Tækið tók ekki við nýja Tool Key og notar enn þann fyrri. Forritaðu það aftur."
+
+msgid "Message of the manufacturer: \"{text}\"."
+msgstr "Skilaboð frá framleiðandanum: „{text}“."
+
+msgid "It may also be secured with KNX Secure: then it only answers with its key. If so, add its device certificate to the project, or load the keyring that has its Tool Key."
+msgstr "Það gæti líka verið varið með KNX Secure: þá svarar það aðeins með lykli sínum. Bættu þá tækjaskírteini þess við verkefnið eða hlaðdu lyklakippunni sem hefur Tool Key þess."

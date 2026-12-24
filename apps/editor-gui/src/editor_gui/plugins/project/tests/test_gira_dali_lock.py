@@ -52,7 +52,7 @@ def _run(
     connection.set_logger(Logger(log, "connection"))
     plugin: Any = ProjectPlugin.__new__(ProjectPlugin)
     plugin._api = SimpleNamespace(
-        connection=connection, main_thread=None, project=window.project
+        connection=connection, main_thread=None, project=window.project, log=log
     )
     plugin.operations = queued_operations(plugin._api)
     queue = plugin.operations.program_queue

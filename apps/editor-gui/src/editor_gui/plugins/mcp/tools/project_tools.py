@@ -1751,15 +1751,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                     "lost_links": lost,
                 }
             plugin = _plugin()
-            if ref_id.startswith(("triton_lcd:", "dali_backup:")):
-                try:
-                    plugin.handle_param_change(
-                        device, ref_id, value, raise_on_error=True
-                    )
-                except ValueError as exc:
-                    raise ToolError(str(exc)) from exc
-            else:
-                plugin.handle_param_change(device, ref_id, value)
+            try:
+                plugin.handle_param_change(device, ref_id, value, raise_on_error=True)
+            except ValueError as exc:
+                raise ToolError(str(exc)) from exc
             # A parameter edit can rebuild the device: read the value back from the new one.
             _mapping, after = _plugin_sections(require_device(project, device.node_id))
             now = next(
@@ -2107,7 +2102,12 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             if types and item_type not in types:
                 raise ToolError("item_type must be one of: " + ", ".join(sorted(types)))
             before = len(found.parameters)
-            plugin.add_plugin_collection_item(device, binding, item_type, name)
+            try:
+                plugin.add_plugin_collection_item(
+                    device, binding, item_type, name, raise_on_error=True
+                )
+            except ValueError as exc:
+                raise ToolError(str(exc)) from exc
             count = len(
                 _find_section(
                     require_device(project, device.node_id), section
@@ -2139,7 +2139,12 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             if item_id not in {collection_item_id(p.label) for p in found.parameters}:
                 raise ToolError(f"no item {item_id!r} in {section!r}")
             before = len(found.parameters)
-            plugin.remove_plugin_collection_item(device, found.collection, item_id)
+            try:
+                plugin.remove_plugin_collection_item(
+                    device, found.collection, item_id, raise_on_error=True
+                )
+            except ValueError as exc:
+                raise ToolError(str(exc)) from exc
             count = len(
                 _find_section(
                     require_device(project, device.node_id), section

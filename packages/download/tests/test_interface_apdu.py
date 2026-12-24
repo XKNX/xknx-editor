@@ -128,7 +128,7 @@ class _Runner:
         self.kwargs = kwargs
         _Runner.attempts.append(kwargs)
 
-    async def preflight(self) -> str:
+    async def preflight(self, read_more: object = None) -> str:
         if self.kwargs["memory_service_count"] is None:
             raise MemoryReadNotAnswered("no response to a 63-octet read")
         return "report"
