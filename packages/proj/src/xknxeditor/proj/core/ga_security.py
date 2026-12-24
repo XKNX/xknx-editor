@@ -164,6 +164,15 @@ def commissioned_devices(session: Session) -> set[int]:
     }
 
 
+def loaded_key_devices(session: Session) -> set[int]:
+    """The ids of the devices that hold a Tool Key of the project (``@LoadedToolKey``)."""
+    return {
+        device_id
+        for device_id, subtrees in session.query(Device.id, Device.extra_subtrees)
+        if subtrees and _has_key(subtrees.get("Security"), "LoadedToolKey")
+    }
+
+
 def linked_devices(session: Session) -> dict[int, set[int]]:
     """Each linked group address's id -> the ids of the devices linked to it."""
     linked: dict[int, set[int]] = defaultdict(set)
@@ -902,9 +911,14 @@ def exports_key(group_address: GroupAddress, secured: bool) -> bool:
 
 
 def _has_tool_key(raw: str | None) -> bool:
+    return _has_key(raw, "ToolKey")
+
+
+def _has_key(raw: str | None, name: str) -> bool:
+    """Whether the stored ``<Security>`` ``raw`` has the key attribute ``name``."""
     if not raw:
         return False
     try:
-        return bool(ET.fromstring(raw).get("ToolKey"))
+        return bool(ET.fromstring(raw).get(name))
     except ET.ParseError:
         return False

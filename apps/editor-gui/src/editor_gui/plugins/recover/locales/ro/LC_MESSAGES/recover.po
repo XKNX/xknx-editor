@@ -289,6 +289,9 @@ msgstr "Recitirea a dat un rezultat incomplet, rezultatul anterior complet este 
 msgid "Not replaced in the project: the device added before was removed, or its address or product was changed. \"Add to Open Project\" adds the result as a new device."
 msgstr "Neînlocuit în proiect: dispozitivul adăugat anterior a fost eliminat sau i s-a schimbat adresa ori produsul. „Adăugare la proiectul deschis” adaugă rezultatul ca dispozitiv nou."
 
+msgid "Not replaced in the project: the device was downloaded securely, and its KNX Secure key would be deleted with it. The new result is kept here."
+msgstr "Neînlocuit în proiect: dispozitivul a fost descărcat securizat, iar cheia lui KNX Secure ar fi ștearsă odată cu el. Noul rezultat se păstrează aici."
+
 msgid "%(name)s is the open project and is not replaced. Choose another name."
 msgstr "%(name)s este proiectul deschis și nu este înlocuit. Alegeți alt nume."
 

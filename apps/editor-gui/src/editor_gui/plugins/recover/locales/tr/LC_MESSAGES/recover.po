@@ -269,6 +269,9 @@ msgstr "Yeniden okuma eksik bir sonuç verdi, önceki tam sonuç korunuyor."
 msgid "Not replaced in the project: the device added before was removed, or its address or product was changed. \"Add to Open Project\" adds the result as a new device."
 msgstr "Projede değiştirilmedi: daha önce eklenen cihaz kaldırıldı ya da adresi veya ürünü değiştirildi. \"Açık Projeye Ekle\" sonucu yeni bir cihaz olarak ekler."
 
+msgid "Not replaced in the project: the device was downloaded securely, and its KNX Secure key would be deleted with it. The new result is kept here."
+msgstr "Projede değiştirilmedi: cihaz güvenli olarak yüklenmiş ve KNX Secure anahtarı da onunla birlikte silinirdi. Yeni sonuç burada saklanır."
+
 msgid "%(name)s is the open project and is not replaced. Choose another name."
 msgstr "%(name)s açık proje olduğundan değiştirilmez. Başka bir ad seçin."
 

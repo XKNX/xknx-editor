@@ -246,6 +246,13 @@ class RecoverStrings:
         )
 
     @property
+    def NOT_REPLACED_LOADED_KEY(self) -> str:
+        return _(
+            "Not replaced in the project: the device was downloaded securely, and its KNX "
+            "Secure key would be deleted with it. The new result is kept here."
+        )
+
+    @property
     def STATUS_NOT_CONNECTED(self) -> str:
         return _("Not connected to a KNX bus.")
 

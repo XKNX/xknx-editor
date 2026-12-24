@@ -289,6 +289,9 @@ msgstr "Opätovné čítanie dalo neúplný výsledok, predchádzajúci úplný 
 msgid "Not replaced in the project: the device added before was removed, or its address or product was changed. \"Add to Open Project\" adds the result as a new device."
 msgstr "V projekte nenahradené: predtým pridané zariadenie bolo odstránené alebo bola zmenená jeho adresa alebo produkt. „Pridať do otvoreného projektu“ pridá výsledok ako nové zariadenie."
 
+msgid "Not replaced in the project: the device was downloaded securely, and its KNX Secure key would be deleted with it. The new result is kept here."
+msgstr "V projekte nenahradené: zariadenie bolo nahrané zabezpečene a spolu s ním by sa odstránil aj jeho kľúč KNX Secure. Nový výsledok zostáva tu."
+
 msgid "%(name)s is the open project and is not replaced. Choose another name."
 msgstr "%(name)s je otvorený projekt a nenahradí sa. Zvoľte iný názov."
 
