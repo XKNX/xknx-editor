@@ -13,7 +13,12 @@ from typing import TYPE_CHECKING, Any
 
 from fastmcp.exceptions import ToolError
 
-from editor_gui.plugins.mcp.context import McpContext, make_tool, require_project
+from editor_gui.plugins.mcp.context import (
+    McpContext,
+    make_tool,
+    no_connection,
+    require_project,
+)
 from editor_gui.plugins.mcp.tools.project import hidden_block, require_device
 
 if TYPE_CHECKING:
@@ -204,10 +209,11 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             if not enabled:
                 raise ToolError(reason or f"button {button_id!r} cannot be pressed now")
             if button.online is not None and not ctx.api.connection.can_reach_bus():
-                raise ToolError(
+                raise no_connection(
+                    ctx.api.connection,
                     "no KNX connection; connect first with connection_connect (configured "
                     "gateway) or connection_scan + connection_connect_gateway / "
-                    "connection_connect_usb"
+                    "connection_connect_usb",
                 )
             if button.online is not None:
                 return (

@@ -18,6 +18,9 @@ from editor_gui.plugins.base import Logger
 from editor_gui.plugins.catalog.service import CatalogService
 from editor_gui.plugins.logger.service import LogService
 from editor_gui.plugins.project.service import ProjectService
+from xknxeditor.proj.core.manufacturer_xml import merge_members
+from xknxeditor.proj.core.product_data import unzip_members, zip_members
+from xknxeditor.proj.core.service import ProjectService as CoreProjectService
 
 _APP_ID = "M-0008_A-7072-21-5CC3-O000A"
 
@@ -133,6 +136,118 @@ def test_project_opens_with_its_product_data_on_another_computer(
     # The catalog has the product now, for further devices of it too.
     assert other.get_program_source(program) is not None
     proj.close()
+
+
+def _second_product() -> dict[str, bytes]:
+    """The members of the fixture product as another one: its own hardware, program and
+    application program, the same pictures and catalog sections."""
+    ids = {
+        _APP_ID: _APP_ID.replace("7072", "7073"),
+        "205192.2000-0": "205193.2000-0",
+        "HP-7072": "HP-7073",
+    }
+    members: dict[str, bytes] = {}
+    with zipfile.ZipFile(_fixture()) as zf:
+        for name in zf.namelist():
+            data = zf.read(name)
+            if name.endswith(".xml"):
+                for old, new in ids.items():
+                    data = data.replace(old.encode(), new.encode())
+            members[name.replace(_APP_ID, ids[_APP_ID])] = data
+    return members
+
+
+def _catalog_rows(path: Path) -> dict[str, list[tuple[object, ...]]]:
+    """Every table of a catalog, with the paths of the store as file names only."""
+    with sqlite3.connect(path) as db:
+        tables = [
+            name
+            for (name,) in db.execute(
+                "SELECT name FROM sqlite_master WHERE type = 'table' ORDER BY name"
+            )
+        ]
+        return {
+            table: sorted(
+                (
+                    tuple(
+                        Path(value).name
+                        if isinstance(value, str) and value.endswith(".knxprod")
+                        else value
+                        for value in row
+                    )
+                    for row in db.execute(f'SELECT * FROM "{table}"')
+                ),
+                key=repr,
+            )
+            for table in tables
+        }
+
+
+def test_the_catalog_gets_the_same_as_from_product_data_packed_again(
+    tmp_path: Path,
+) -> None:
+    """Opening a project hands its product data over as it is packed in the project. The catalog
+    has the same products, programs and stored file as from an archive with every member packed
+    again, and neither it nor the project gets larger."""
+    path, _device_id, first = _project_with_device(tmp_path)
+    second = first.replace("205192", "205193").replace("HP-7072", "HP-7073")
+    core = CoreProjectService()
+    pid = core.open(path)
+    core.add_device(
+        pid,
+        None,
+        "M-0008_H-8.20.2F.2F.205193.2000-0-O000A_P-5192.2000",
+        hardware2program_ref_id=second,
+        application_program_ref_id=_APP_ID.replace("7072", "7073"),
+    )
+    assert core.add_product_data(pid, _second_product())
+    core.close(pid)
+    with sqlite3.connect(path) as db:
+        rows = [
+            data
+            for (data,) in db.execute(
+                "SELECT data FROM product_data ORDER BY hardware2program_ref_id"
+            )
+        ]
+    assert len(rows) == 2
+    members: dict[str, bytes] = {}
+    for data in rows:
+        members = merge_members(members, unzip_members(data))
+    master = editor_gui.master_data.master_xml_bytes()
+    assert master is not None
+    for folder in ("other", "expected"):
+        (tmp_path / folder).mkdir()
+    expected = CatalogService(tmp_path / "expected" / "c.xknxcatalog")
+    expected.import_project_archive(zip_members({"knx_master.xml": master, **members}))
+    size = path.stat().st_size
+
+    other = CatalogService(tmp_path / "other" / "c.xknxcatalog")
+    proj = _service(other)
+    proj.open(path)
+    assert len(proj.devices) == 2
+    assert proj.unloaded_devices == []
+    proj.close()
+
+    assert {p.hardware2program_ref_id for p in other.get_products()} == {first, second}
+    assert other.get_products() == expected.get_products()
+    assert _catalog_rows(tmp_path / "other" / "c.xknxcatalog") == _catalog_rows(
+        tmp_path / "expected" / "c.xknxcatalog"
+    )
+    stored, wanted = (
+        {f.name: f.read_bytes() for f in (tmp_path / folder).rglob("*.knxprod")}
+        for folder in ("other", "expected")
+    )
+    assert len(stored) == 1
+    assert stored == wanted
+    # The project keeps its product data as it was.
+    with sqlite3.connect(path) as db:
+        assert rows == [
+            data
+            for (data,) in db.execute(
+                "SELECT data FROM product_data ORDER BY hardware2program_ref_id"
+            )
+        ]
+    assert path.stat().st_size <= size
 
 
 def _move(tmp_path: Path, *, with_files: bool) -> Path:

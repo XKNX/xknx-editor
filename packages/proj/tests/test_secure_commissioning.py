@@ -142,7 +142,7 @@ def test_certificate_and_tool_key(tmp_path: Path) -> None:
         keys is not None and keys.tool_key is not None and keys.loaded_tool_key is None
     )
     tool_key = keys.tool_key
-    svc.set_tool_key_loaded(pid, first)
+    svc.set_tool_key_loaded(pid, first, tool_key)
     keys = svc.device_keys(pid, first)
     assert keys is not None and keys.loaded_tool_key == tool_key
     svc.close(pid)
@@ -400,7 +400,7 @@ def test_activating_secure_commissioning_makes_a_tool_key(tmp_path: Path) -> Non
         keys is not None and keys.tool_key is not None and keys.loaded_tool_key is None
     )
     tool_key = keys.tool_key
-    svc.set_tool_key_loaded(pid, first)
+    svc.set_tool_key_loaded(pid, first, tool_key)
     # Deactivating keeps the key the device holds: the next download switches it to plain.
     svc.set_secure_commissioning(pid, first, False)
     keys = svc.device_keys(pid, first)
@@ -658,9 +658,9 @@ def test_senders_for_the_connection_and_tunnels(tmp_path: Path) -> None:
 
 def test_a_factory_reset_forgets_the_loaded_tool_key(tmp_path: Path) -> None:
     svc, pid, first, _second, _ = _project(tmp_path)
-    svc.set_tool_key_loaded(pid, first)
+    svc.set_tool_key_loaded(pid, first, bytes(range(16)))
     keys = svc.device_keys(pid, first)
-    assert keys is not None and keys.loaded_tool_key is not None
+    assert keys is not None and keys.loaded_tool_key == bytes(range(16))
     svc.set_tool_key_unloaded(pid, first)
     keys = svc.device_keys(pid, first)
     # The device uses its FDSK again; the Tool Key it gets next stays.

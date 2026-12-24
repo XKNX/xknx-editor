@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from contextlib import nullcontext
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -12,9 +13,12 @@ from editor_gui.plugin_providers import provider_named
 from editor_gui.plugins.project.strings import S
 from editor_gui.theme import status_color
 
+from .plugin_changes import LinksQuestion, failure
 from .plugin_files import ButtonRows, PluginFilesPanel
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
+
     from editor_gui.device import Device
     from editor_gui.plugin_providers import PluginCapabilities
     from editor_gui.plugins.project.service import ProjectService
@@ -31,6 +35,7 @@ class NativePluginPanel:
         self._errors: dict[tuple[int, int], str] = {}
         self._generation: int | None = None
         self._save_target: tuple[int, int] | None = None
+        self._question = LinksQuestion()
 
     def render(self, device: Device, project: ProjectService) -> None:
         if self._generation != project.generation:
@@ -62,10 +67,14 @@ class NativePluginPanel:
         self._files.render_files(device, project, capabilities, rows)
         if capabilities.supported and capabilities.plugin_config_files:
             self._config_files(device, project, capabilities, rows, provider.id)
-        self._files.render_status(provider, capabilities)
+        self._files.render_status(device, project, provider, capabilities)
         self._files.render_missing_group_addresses(device, project, capabilities)
+        self._files.render_question(device, project)
         if not capabilities.supported:
             return
+        stamp = (project.generation, project.revision)
+        if call := self._question.render(device.node_id, stamp):
+            self._change(project, key, call, confirmed=True)
         if device.last_lost_links:
             imgui.text_wrapped(S.PLUGIN_NATIVE_LOST_LINKS)
             for link in device.last_lost_links:
@@ -84,11 +93,7 @@ class NativePluginPanel:
             return
         if rows.button(S.PLUGIN_NATIVE_SETUP):
             key = (project.generation, device.node_id)
-            try:
-                project.setup_plugin(device)
-                self._errors.pop(key, None)
-            except ValueError as exc:
-                self._errors[key] = str(exc)
+            self._change(project, key, lambda: project.setup_plugin(device))
         rows.explain(S.PLUGIN_NATIVE_SETUP_HINT)
 
     def _config_files(
@@ -114,9 +119,32 @@ class NativePluginPanel:
                     default_path=f"{provider_id}-config.json",
                     filters=["JSON", "*.json"],
                 )
-            except ValueError as exc:
-                self._errors[key] = str(exc)
+            except Exception as exc:
+                self._errors[key] = failure(exc)
         rows.explain(S.PLUGIN_NATIVE_CONFIG_HINT)
+
+    def _change(
+        self,
+        project: ProjectService,
+        key: tuple[int, int],
+        call: Callable[[], object],
+        *,
+        confirmed: bool = False,
+    ) -> None:
+        """Make a change of the device ``key``; one that removes group address links only once
+        the user has ``confirmed`` it. Its refusal or failure is shown with the device."""
+        from editor_gui.plugins.project.service import RemovesLinks
+
+        self._question.drop(key[1])
+        self._errors.pop(key, None)
+        try:
+            with nullcontext() if confirmed else project.refuse_removed_links():
+                call()
+        except RemovesLinks as refused:
+            stamp = (project.generation, project.revision)
+            self._question.ask(key[1], stamp, refused, call)
+        except Exception as exc:
+            self._errors[key] = failure(exc)
 
     def _poll(self, project: ProjectService) -> None:
         if self._open is not None and self._open.ready():
@@ -131,12 +159,15 @@ class NativePluginPanel:
                 device = project.find_device_by_node_id(key[1])
                 if device is not None:
                     try:
-                        project.import_plugin_config(
-                            device, Path(result[0]).read_bytes()
-                        )
-                        self._errors.pop(key, None)
-                    except (ValueError, OSError) as exc:
+                        data = Path(result[0]).read_bytes()
+                    except OSError as exc:
                         self._errors[key] = str(exc)
+                    else:
+                        self._change(
+                            project,
+                            key,
+                            lambda: project.import_plugin_config(device, data),
+                        )
         if self._save is not None and self._save.ready():
             result = self._save.result()
             self._save = None
