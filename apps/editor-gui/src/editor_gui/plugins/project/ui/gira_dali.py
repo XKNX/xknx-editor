@@ -38,6 +38,7 @@ from editor_gui.gira_dali import (
     save_sensor_name,
     single_device_type_label,
 )
+from editor_gui.plugins.project.program_queue import OperationState, QueueItem
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui.gira_gateway import GiraGatewayPanel
 from editor_gui.theme import status_color
@@ -106,6 +107,7 @@ from xknxeditor.download import DeviceProgrammer
 if TYPE_CHECKING:
     from editor_gui.plugins.project.service import ProjectService
 
+# Queues an operation; returns its entry in the queue, which tells how it ended.
 GiraDaliRunner = Callable[
     [
         Device,
@@ -114,7 +116,7 @@ GiraDaliRunner = Callable[
         Callable[[], None],
         bool,
     ],
-    None,
+    QueueItem | None,
 ]
 
 
@@ -157,12 +159,15 @@ class _DeviceUi:
     )
     busy: str = ""
     run: int = 0
+    # The queue's entry of the last operation, until its outcome was taken over.
+    operation: QueueItem | None = None
     error: str = ""
     selected_sa: int = 0
     target_sa: int = 0
     name_input: str = ""
     groups_input: str = ""
     synced_groups: tuple[int, ...] = ()
+    synced_name: str = ""
     synced_sa: tuple[int, int] | None = None
     brightness: int = 254
     kelvin: int = 3000
@@ -173,6 +178,7 @@ class _DeviceUi:
     selected_single: int = 1
     selected_sensor_sa: int = 0
     sensor_name_input: str = ""
+    synced_sensor_name: str = ""
     synced_sensor_sa: tuple[int, int] | None = None
     auto_blink: bool = False
     blinking_sa: tuple[int, int] | None = None
@@ -289,37 +295,42 @@ class GiraDaliPanel:
     _rendered_keys: set[tuple[int, str, str]] = field(
         default_factory=set[tuple[int, str, str]]
     )
-    _device_refs: dict[tuple[int, str, str], Device] = field(
-        default_factory=dict[tuple[int, str, str], Device]
-    )
     _lock: threading.RLock = field(default_factory=threading.RLock)
     _gira_gateway: GiraGatewayPanel | None = None
 
-    def _key(self, device: Device) -> tuple[int, str, str]:
+    def _forget_other_project(self) -> None:
+        """Drop what belongs to a project that is not open any more."""
         generation = self._project.generation
         with self._lock:
             if generation != self._project_generation:
                 if self._project_generation is not None:
                     self._ui.clear()
-                    self._device_refs.clear()
                     self._rendered_keys.clear()
                 self._project_generation = generation
+
+    @staticmethod
+    def _device_key(device: Device) -> tuple[int, str, str]:
         return (
             device.node_id,
             device.app.id if device.app else "",
             device.individual_address,
         )
 
+    def _key(self, device: Device) -> tuple[int, str, str]:
+        self._forget_other_project()
+        return self._device_key(device)
+
     def _state(self, device: Device) -> _DeviceUi:
         key = self._key(device)
         with self._lock:
-            self._device_refs[key] = device
             return self._ui.setdefault(key, _DeviceUi())
 
     def end_frame(self, *, connected: bool) -> None:
         """Stop auto-blink / auto-identify on devices whose Gira DALI tab did not render this frame."""
+        # The same node id is another device in another project.
+        self._forget_other_project()
         to_stop: list[
-            tuple[Device, _DeviceUi, tuple[int, int] | None, tuple[int, int] | None]
+            tuple[Device, tuple[int, int] | None, tuple[int, int] | None]
         ] = []
         with self._lock:
             rendered = set(self._rendered_keys)
@@ -327,29 +338,29 @@ class GiraDaliPanel:
             for key, state in self._ui.items():
                 if key in rendered:
                     continue
+                state.auto_blink = False
+                state.auto_identify_sensor = False
                 blink = state.blinking_sa
                 ident = state.identifying_sensor_sa
                 if blink is None and ident is None:
                     continue
-                dev = self._device_refs.get(key)
-                if not connected or dev is None or not dev.individual_address:
-                    state.blinking_sa = None
-                    state.identifying_sensor_sa = None
-                    state.auto_blink = False
-                    state.auto_identify_sensor = False
-                    continue
-                if state.busy:
+                dev = self._project.find_device_by_node_id(key[0])
+                reachable = (
+                    connected
+                    and dev is not None
+                    and bool(dev.individual_address)
+                    # With another address the telegram would reach another device.
+                    and self._device_key(dev) == key
+                )
+                if reachable and state.busy:
                     # Wait for the in-flight bus call to end; next frame will stop cleanly.
-                    state.auto_blink = False
-                    state.auto_identify_sensor = False
                     continue
                 state.blinking_sa = None
                 state.identifying_sensor_sa = None
-                state.auto_blink = False
-                state.auto_identify_sensor = False
-                to_stop.append((dev, state, blink, ident))
+                if reachable and dev is not None:
+                    to_stop.append((dev, blink, ident))
 
-        for dev, _state, blink, ident in to_stop:
+        for dev, blink, ident in to_stop:
 
             async def _stop_op(
                 programmer: DeviceProgrammer,
@@ -382,17 +393,34 @@ class GiraDaliPanel:
                 return
             state.busy = label
             state.error = ""
+            state.operation = None
             state.run += 1
             run = state.run
         wrapped = self._wrap(state, op)
-        self._run(
+        operation = self._run(
             device, wrapped, text, functools.partial(self._ended, state, run), writes
         )
+        with self._lock:
+            state.operation = operation
 
     def _ended(self, state: _DeviceUi, run: int) -> None:
         with self._lock:
             if state.run == run:
                 state.busy = ""
+
+    def _take_outcome(self, state: _DeviceUi) -> None:
+        """Show why the last operation did not finish, also when it never reached the gateway:
+        refused, canceled while it waited, or no connection to the device."""
+        with self._lock:
+            operation = state.operation
+            if operation is None or state.busy:
+                return
+            state.operation = None
+            if operation.state is OperationState.CANCELED:
+                # What the interrupted exchange raised is only the cancellation.
+                state.error = operation.message or S.OPERATION_CANCELED
+            elif operation.state is OperationState.FAILED and not state.error:
+                state.error = operation.message or S.OPERATION_FAILED
 
     def _wrap(
         self,
@@ -687,10 +715,13 @@ class GiraDaliPanel:
             enabled = state.auto_blink
             current = state.blinking_sa
             selected = state.selected_sa
+            # Something may have been started since the frame began.
+            busy = busy or bool(state.busy)
         if not can_bus:
-            if current is not None:
-                with self._lock:
-                    state.blinking_sa = None
+            # Not started again by itself once there is a connection.
+            with self._lock:
+                state.blinking_sa = None
+                state.auto_blink = False
             return
         if busy:
             return
@@ -726,10 +757,12 @@ class GiraDaliPanel:
             enabled = state.auto_identify_sensor
             current = state.identifying_sensor_sa
             selected = state.selected_sensor_sa
+            busy = busy or bool(state.busy)
         if not can_bus:
-            if current is not None:
-                with self._lock:
-                    state.identifying_sensor_sa = None
+            # Not started again by itself once there is a connection.
+            with self._lock:
+                state.identifying_sensor_sa = None
+                state.auto_identify_sensor = False
             return
         if busy:
             return
@@ -1247,6 +1280,7 @@ class GiraDaliPanel:
         with self._lock:
             self._rendered_keys.add(key)
         self._flush_pending_auto_sync(device, state)
+        self._take_outcome(state)
 
         with self._lock:
             if state.line >= lines:
@@ -1366,8 +1400,10 @@ class GiraDaliPanel:
                     (),
                 )
                 selection_changed = state.synced_sa != (line, state.selected_sa)
-                if selection_changed:
-                    state.name_input = ecg_names.get(state.selected_sa, "")
+                name = ecg_names.get(state.selected_sa, "")
+                if selection_changed or state.synced_name != name:
+                    state.name_input = name
+                    state.synced_name = name
                     state.synced_sa = (line, state.selected_sa)
                 if selection_changed or state.synced_groups != groups:
                     state.groups_input = ", ".join(str(g) for g in groups)
@@ -1516,10 +1552,13 @@ class GiraDaliPanel:
                     )
                 )
                 with self._lock:
-                    if state.synced_sensor_sa != (line, state.selected_sensor_sa):
-                        state.sensor_name_input = sensor_names.get(
-                            state.selected_sensor_sa, ""
-                        )
+                    sensor_name = sensor_names.get(state.selected_sensor_sa, "")
+                    if (
+                        state.synced_sensor_sa != (line, state.selected_sensor_sa)
+                        or state.synced_sensor_name != sensor_name
+                    ):
+                        state.sensor_name_input = sensor_name
+                        state.synced_sensor_name = sensor_name
                         state.synced_sensor_sa = (line, state.selected_sensor_sa)
                 sensor_action = self._render_sensors_section(
                     device,
@@ -1551,7 +1590,12 @@ class GiraDaliPanel:
                         imgui.pop_style_color()
                         imgui.spacing()
                     imgui.text_wrapped(_confirm_message(pending))
-                    choice = dialog_buttons(S.DALI_CONTINUE, S.DALI_CANCEL)
+                    # The connection can end while the dialog is open.
+                    choice = dialog_buttons(
+                        S.DALI_CONTINUE,
+                        S.DALI_CANCEL,
+                        enabled=(can_bus and not busy, True),
+                    )
                     if choice is not None:
                         with self._lock:
                             state.pending_confirm = ""
@@ -1901,6 +1945,7 @@ class GiraDaliPanel:
                     with self._lock:
                         state.selected_sa = ecg.short_address
                         state.name_input = ecg_names.get(ecg.short_address, "")
+                        state.synced_name = state.name_input
                         state.groups_input = ", ".join(str(g) for g in ecg.groups)
                         state.synced_groups = ecg.groups
                         state.synced_sa = (line, ecg.short_address)
@@ -2804,6 +2849,7 @@ class GiraDaliPanel:
                     with self._lock:
                         state.selected_sensor_sa = sensor_sa
                         state.sensor_name_input = sensor_names.get(sensor_sa, "")
+                        state.synced_sensor_name = state.sensor_name_input
                         state.synced_sensor_sa = (line, sensor_sa)
 
                 if imgui.button(f"{S.GIRA_DALI_IDENTIFY}##sensor_ident"):
@@ -2883,6 +2929,7 @@ class GiraDaliPanel:
                         state.sensor_name_input = sensor_names.get(
                             sensor.short_address, ""
                         )
+                        state.synced_sensor_name = state.sensor_name_input
                         state.synced_sensor_sa = (line, sensor.short_address)
                     selected_sensor_sa = sensor.short_address
                 imgui.table_next_column()
