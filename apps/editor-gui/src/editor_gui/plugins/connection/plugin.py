@@ -2438,11 +2438,11 @@ class ConnectionPlugin:
             self._operation_pending = None
             self._select_open = False
             self._operation_open = True
-            if pending is None:
-                # The selection was canceled while it connected: it closes unless used.
-                self._close_when_unused()
-            else:
+            if pending is not None:
                 pending.set_result(None)
+            # The selection or the operations were canceled while it connected: it closes
+            # unless used.
+            self._close_when_unused()
             return
         self._select_failures.append(
             (self._operation_name, self._error_message or S.STATUS_CONNECTION_FAILED)
@@ -2450,7 +2450,9 @@ class ConnectionPlugin:
         self._restore_connection_settings()
         self._state = ConnectionState.DISCONNECTED
         self._error_message = None
-        if pending is not None:
+        if not self._operation_users:
+            self._cancel_select_connection()
+        elif pending is not None:
             self._open_select_connection()
 
     def _restore_connection_settings(self) -> None:
@@ -2480,6 +2482,14 @@ class ConnectionPlugin:
     def _render_select_connection(self) -> None:
         """The "Select Connection" dialog: why no connection could be opened (the attempts that
         failed) and the interfaces found, or one entered, to use instead."""
+        if (
+            self._operation_pending is not None
+            and not self._operation_users
+            and self._state != ConnectionState.CONNECTING
+        ):
+            # The operations that waited were canceled, e.g. by an MCP client. Looked at here, so
+            # the dialog stays for one that took their place meanwhile.
+            self._cancel_select_connection()
         title = f"{S.SELECT_CONNECTION_TITLE}###select_connection"
         if self._select_open and not self._select_shown:
             imgui.open_popup(title)

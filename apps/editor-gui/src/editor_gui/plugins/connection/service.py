@@ -808,35 +808,54 @@ class ConnectionService(ConnectionStateMonitor):
             return None
         result: Future[Any] = Future()
         self._connected_operations[result] = None
-        result.add_done_callback(lambda f: self._connected_operations.pop(f, None))
+        # Whether it holds the connection (``open`` without its ``release``); main thread only.
+        holds = False
+
+        def release() -> None:
+            nonlocal holds
+            if holds:
+                holds = False
+                connector.release()
+
+        def forget(done: Future[Any]) -> None:
+            operation = self._connected_operations.pop(done, None)
+            if operation is None and done.cancelled():
+                # Canceled while it waited: nobody is asked for its connection any more.
+                connector.submit(release)
+
+        result.add_done_callback(forget)
 
         def begin() -> None:
             # On the main thread, where the connection is opened.
+            nonlocal holds
+            if result.done():  # canceled before its turn
+                return
+            holds = True
             opening = connector.open()
             opening.add_done_callback(lambda _f: connector.submit(lambda: run(opening)))
 
         def run(opening: Future[None]) -> None:
             if result.done():  # canceled while it connected
-                connector.release()
+                release()
                 return
             if opening.cancelled():
-                connector.release()
+                release()
                 result.cancel()
                 return
             error = opening.exception()
             if error is not None:
-                connector.release()
+                release()
                 self.not_connected(op)
                 result.set_exception(error)
                 return
             try:
                 operation = start()
             except BaseException as exc:
-                connector.release()
+                release()
                 result.set_exception(exc)
                 return
             if operation is None:
-                connector.release()
+                release()
                 reason = self.take_refusal()
                 result.set_exception(
                     OperationNotStarted(reason or f"{op} could not start")
@@ -855,7 +874,7 @@ class ConnectionService(ConnectionStateMonitor):
                     result.set_exception(failure)
                 else:
                     result.set_result(done.result())
-                connector.submit(connector.release)
+                connector.submit(release)
 
             operation.add_done_callback(ended)
 
