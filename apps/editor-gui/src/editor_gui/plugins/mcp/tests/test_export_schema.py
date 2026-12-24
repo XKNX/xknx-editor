@@ -29,6 +29,7 @@ async def test_export_uses_the_export_format(
     ctx = _build_ctx(tmp_path)
     project = ctx.api.project
     project.new(tmp_path / "project.xknx")
+    monkeypatch.setattr(project, "couplers_needing_download", lambda: frozenset({7}))
     export = Mock(
         return_value=SimpleNamespace(
             unverifiable_folders=[],
@@ -49,6 +50,8 @@ async def test_export_uses_the_export_format(
             )
         assert result["status"] == "exported"
         assert export.call_args.kwargs["schema"] == chosen
+        # Couplers with an outdated filter table are exported as such, as from the menu.
+        assert export.call_args.kwargs["outdated_couplers"] == {7}
     finally:
         project.close()
 
@@ -72,6 +75,7 @@ async def test_local_export_uses_the_export_format(
     ctx = _build_ctx(tmp_path)
     project = ctx.api.project
     project.new(tmp_path / "project.xknx")
+    monkeypatch.setattr(project, "couplers_needing_download", lambda: frozenset({7}))
     stage = Mock(return_value=SimpleNamespace(unverifiable_files=[]))
     asked: list[str] = []
 
@@ -109,6 +113,7 @@ async def test_local_export_uses_the_export_format(
         assert stage.call_args.kwargs["schema"] == staged
         (label,) = asked
         assert "out.knxproj" in label
+        assert stage.call_args.kwargs["outdated_couplers"] == {7}
     finally:
         project.close()
 

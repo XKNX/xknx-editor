@@ -212,6 +212,7 @@ class KnxprojExportMixin(Declared):
                     cancelled=cancel_requested.is_set,
                     module_arguments=inputs.module_arguments,
                     group_object_trees=inputs.group_object_trees,
+                    outdated_couplers=inputs.outdated_couplers,
                     binary_data_transform=binary_data_for_export,
                 )
                 used_schema = result.schema
@@ -896,6 +897,7 @@ class KnxprojExportMixin(Declared):
                     cancelled=cancel_requested.is_set,
                     module_arguments=inputs.module_arguments,
                     group_object_trees=inputs.group_object_trees,
+                    outdated_couplers=inputs.outdated_couplers,
                     binary_data_transform=binary_data_for_export,
                 )
                 if result.missing_references:

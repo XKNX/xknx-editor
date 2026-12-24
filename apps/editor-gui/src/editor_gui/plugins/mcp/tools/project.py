@@ -2379,6 +2379,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                     master_cache_dir=config_dir(),
                     module_arguments=inputs.module_arguments,
                     group_object_trees=inputs.group_object_trees,
+                    outdated_couplers=inputs.outdated_couplers,
                     binary_data_transform=binary_data_for_export,
                 )
             import_notes.extend(notes_data(result.import_notes))
@@ -2511,6 +2512,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 master_cache_dir=config_dir(),
                 module_arguments=inputs.module_arguments,
                 group_object_trees=inputs.group_object_trees,
+                outdated_couplers=inputs.outdated_couplers,
                 binary_data_transform=binary_data_for_export,
             )
             unsigned_files.extend(staged_export.unverifiable_files)
