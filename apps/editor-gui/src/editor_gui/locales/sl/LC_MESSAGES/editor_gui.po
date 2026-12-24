@@ -643,6 +643,9 @@ msgstr "Velikost prej"
 msgid "Size after"
 msgstr "Velikost potem"
 
+msgid "The project was changed meanwhile and more would be removed now. Nothing was removed yet, please check the list again."
+msgstr "Projekt je bil medtem spremenjen in zdaj bi bilo odstranjenih več podatkov. Nič še ni bilo odstranjeno, znova preverite seznam."
+
 msgid "Compacting cancelled, the project was not changed"
 msgstr "Strnjevanje je preklicano, projekt ni bil spremenjen"
 

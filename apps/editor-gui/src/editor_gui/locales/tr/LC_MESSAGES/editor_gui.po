@@ -1144,6 +1144,9 @@ msgstr "Önceki boyut"
 msgid "Size after"
 msgstr "Sonraki boyut"
 
+msgid "The project was changed meanwhile and more would be removed now. Nothing was removed yet, please check the list again."
+msgstr "Proje bu arada değiştirildi ve şimdi daha fazla veri kaldırılacaktı. Henüz hiçbir şey kaldırılmadı, lütfen listeyi yeniden kontrol edin."
+
 msgid "Compacting cancelled, the project was not changed"
 msgstr "Sıkıştırma iptal edildi, proje değiştirilmedi"
 

@@ -1144,6 +1144,9 @@ msgstr "Μέγεθος πριν"
 msgid "Size after"
 msgstr "Μέγεθος μετά"
 
+msgid "The project was changed meanwhile and more would be removed now. Nothing was removed yet, please check the list again."
+msgstr "Το έργο άλλαξε στο μεταξύ και τώρα θα αφαιρούνταν περισσότερα. Δεν έχει αφαιρεθεί ακόμη τίποτα, ελέγξτε ξανά τη λίστα."
+
 msgid "Compacting cancelled, the project was not changed"
 msgstr "Η συμπίεση ακυρώθηκε, το έργο δεν άλλαξε"
 

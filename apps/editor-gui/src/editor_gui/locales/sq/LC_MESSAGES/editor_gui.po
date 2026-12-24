@@ -1144,6 +1144,9 @@ msgstr "Madhësia para ngjeshjes"
 msgid "Size after"
 msgstr "Madhësia pas ngjeshjes"
 
+msgid "The project was changed meanwhile and more would be removed now. Nothing was removed yet, please check the list again."
+msgstr "Ndërkohë projekti u ndryshua dhe tani do të hiqeshin më shumë të dhëna. Ende nuk është hequr asgjë, kontrolloni përsëri listën."
+
 msgid "Compacting cancelled, the project was not changed"
 msgstr "Ngjeshja u anulua, projekti nuk ndryshoi"
 

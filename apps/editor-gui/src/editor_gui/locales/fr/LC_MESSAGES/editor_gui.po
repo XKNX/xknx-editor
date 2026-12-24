@@ -1147,6 +1147,9 @@ msgstr "Taille avant"
 msgid "Size after"
 msgstr "Taille après"
 
+msgid "The project was changed meanwhile and more would be removed now. Nothing was removed yet, please check the list again."
+msgstr "Le projet a été modifié entre-temps et davantage de données seraient maintenant supprimées. Rien n'a encore été supprimé, veuillez vérifier à nouveau la liste."
+
 msgid "Compacting cancelled, the project was not changed"
 msgstr "Compactage annulé, le projet n'a pas été modifié"
 

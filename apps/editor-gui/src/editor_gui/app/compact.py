@@ -10,12 +10,13 @@ from editor_gui.widgets.dialog import begin_dialog, dialog_buttons, end_dialog
 from editor_gui.widgets.dpi import px_vec2
 from editor_gui.widgets.text_util import human_size
 from editor_gui.widgets.tree import collapsing_header
-from xknxeditor.proj import CompactCancelled
+from xknxeditor.proj import CompactCancelled, CompactChanged, ProjectWriteError
 from xknxeditor.proj.core.product_prune import (
     STEP_DEVICES,
     STEP_MANUFACTURER,
     STEP_STORE,
     STEP_VACUUM,
+    ProductPruneReport,
 )
 
 
@@ -89,6 +90,10 @@ class CompactMixin(Declared):
         """Analyse in the background what Compact Project would remove, then ask to confirm."""
         if not self._can_compact():
             return
+        read_only = self._project_service.read_only_notice
+        if read_only is not None:
+            self._warn_toast(read_only)
+            return
         self._compact_session = self._project_service.download_generation
 
         def worker() -> None:
@@ -103,15 +108,18 @@ class CompactMixin(Declared):
 
         self._run_bg(S.PROGRESS_COMPACT_ANALYSE, worker, ask_on_exit=False)
 
-    def _start_compact(self) -> None:
+    def _start_compact(self, expected: ProductPruneReport) -> None:
         """Compact the project that was analysed in the background; cancellable until it starts
-        writing."""
+        writing. When an edit made since would remove more than ``expected``, which the user agreed
+        to, it asks again instead."""
         if not self._can_compact():
             return
         self._compact_cancel = False
         session = self._compact_session
 
         def worker() -> None:
+            # From here, so that the step that ends it cannot come first.
+            self._progress_cancel = self._request_compact_cancel
             try:
                 with self._catalog_service.io_lock:
                     if self._project_service.download_generation != session:
@@ -122,17 +130,26 @@ class CompactMixin(Declared):
                             step, done, total, applying=True
                         ),
                         cancelled=lambda: self._compact_cancel,
+                        expected=expected,
                     )
             except CompactCancelled:
                 self._log.info("compact project cancelled")
                 self._flash_toast(S.COMPACT_CANCELLED)
+                return
+            except CompactChanged as changed:
+                self._log.info("not compacted: the project was changed meanwhile")
+                self._warn_toast(S.COMPACT_CHANGED)
+                self._compact_analysis = changed.analysis
+                self._compact_confirm_requested = True
+                return
+            except ProjectWriteError as error:
+                self._show_not_saved(error)
                 return
             if result is not None:
                 self._compact_result = result
                 self._compact_result_requested = True
 
         self._run_bg(S.PROGRESS_COMPACT, worker)
-        self._progress_cancel = self._request_compact_cancel
 
     def _request_compact_cancel(self) -> None:
         self._compact_cancel = True
@@ -221,7 +238,7 @@ class CompactMixin(Declared):
         if clicked == 0:
             self._compact_analysis = None
             imgui.close_current_popup()
-            self._start_compact()
+            self._start_compact(report)
         elif clicked == 1:
             self._compact_analysis = None
             imgui.close_current_popup()

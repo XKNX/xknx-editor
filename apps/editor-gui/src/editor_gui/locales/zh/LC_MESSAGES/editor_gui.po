@@ -1141,6 +1141,9 @@ msgstr "压缩前大小"
 msgid "Size after"
 msgstr "压缩后大小"
 
+msgid "The project was changed meanwhile and more would be removed now. Nothing was removed yet, please check the list again."
+msgstr "项目在此期间已更改，现在会移除更多内容。目前尚未移除任何内容，请再次检查列表。"
+
 msgid "Compacting cancelled, the project was not changed"
 msgstr "压缩已取消，项目未更改"
 

@@ -1144,6 +1144,9 @@ msgstr "Koko ennen"
 msgid "Size after"
 msgstr "Koko jälkeen"
 
+msgid "The project was changed meanwhile and more would be removed now. Nothing was removed yet, please check the list again."
+msgstr "Projektia on muutettu sillä välin, ja nyt poistettaisiin enemmän. Mitään ei ole vielä poistettu, tarkista luettelo uudelleen."
+
 msgid "Compacting cancelled, the project was not changed"
 msgstr "Tiivistys peruutettu, projektia ei muutettu"
 

@@ -587,5 +587,5 @@ def test_what_is_simply_done_again_is_not_asked_about(tmp_path: Path) -> None:
     }
     # Compacting itself rewrites the project file.
     app._compact_session = 1
-    app._start_compact()
+    app._start_compact(cast(Any, None))
     assert started[S.PROGRESS_COMPACT] is True

@@ -637,6 +637,9 @@ msgstr "Méret előtte"
 msgid "Size after"
 msgstr "Méret utána"
 
+msgid "The project was changed meanwhile and more would be removed now. Nothing was removed yet, please check the list again."
+msgstr "A projekt időközben megváltozott, és most több adat törlődne. Még semmi sem törlődött, kérjük, ellenőrizze újra a listát."
+
 msgid "Compacting cancelled, the project was not changed"
 msgstr "A tömörítés megszakítva, a projekt nem változott"
 
