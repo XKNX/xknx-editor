@@ -7,6 +7,7 @@ import threading
 from typing import Any
 
 import pytest
+from xknx.telegram import IndividualAddress
 
 from editor_gui.plugins.mcp.tools.recover import (
     _scan_result,  # pyright: ignore[reportPrivateUsage]
@@ -260,3 +261,19 @@ def test_mcp_gives_the_same(project: Window) -> None:
         ],
         "not_readable": [{"address": "1.1.6", "node_id": None, "name": None}],
     }
+
+
+def test_the_address_the_editor_sends_from_is_left_out(project: Window) -> None:
+    """That of a USB interface is one of the project's devices."""
+    window = project
+    _device(window, "Interface", "1.1.4")
+    kitchen = _device(window, "Kitchen", "1.1.5")
+    xknx = window.connection.xknx
+    assert xknx is not None
+    xknx.current_address = IndividualAddress("1.1.4")
+    window.scan(d3=KNOWN)
+    assert "1.1.4" in window.bus.probed
+    assert _silent(window) == [("1.1.5", "Kitchen")]
+    result = _scan_result(window.service)
+    assert [device["node_id"] for device in result["not_answering"]] == [kitchen]
+    assert result["scan_complete"] is True

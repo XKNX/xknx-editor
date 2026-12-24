@@ -302,7 +302,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         answer the last scan, as the project has them now; possible reasons: no power, not
         connected to the bus, another address than in the project, or a coupler in between that
         does not pass the telegrams on. programmed false: according to the project never
-        programmed with this address, so it cannot answer there yet. Empty when no project, or
+        programmed with this address, so it cannot answer there yet. The address the editor
+        itself sends from, as that of a USB interface, is not listed. Empty when no project, or
         another one, was open during the scan), not_readable [{address, node_id, name}] (a device
         responded, but its data could not be read; node_id and name null when the project has no
         device there), entries}. Each entry has

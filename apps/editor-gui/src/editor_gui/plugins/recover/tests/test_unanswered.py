@@ -7,6 +7,7 @@ from collections.abc import Callable, Iterator
 from types import SimpleNamespace
 
 import pytest
+from xknx.telegram import IndividualAddress
 
 from editor_gui.plugins.recover.unanswered import ScanReport
 
@@ -184,6 +185,21 @@ def test_a_connection_lost_before_the_scan(bus: _Make) -> None:
     scan.scan("1.1.1", "1.1.2")
     assert _report(scan).silent == set()
     assert _report(scan).interrupted
+
+
+@pytest.mark.parametrize("there", [None, MUTE])
+def test_the_address_the_editor_sends_from_is_not_silent(
+    bus: _Make, there: str | None
+) -> None:
+    scan = bus({} if there is None else {"1.1.2": there})
+    scan.xknx.current_address = IndividualAddress("1.1.2")
+    scan.scan("1.1.1", "1.1.3")
+    # It is asked as before.
+    assert {address for _, address, _ in scan.sent} == {"1.1.1", "1.1.2", "1.1.3"}
+    report = _report(scan)
+    assert report.silent == {"1.1.1", "1.1.3"}
+    assert report.unreadable == (set() if there is None else {"1.1.2"})
+    assert report.complete
 
 
 def test_the_scan_leaves_no_listener_behind(bus: _Make) -> None:

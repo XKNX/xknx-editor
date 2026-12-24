@@ -481,6 +481,7 @@ class RecoverService:
                     stopped=self._cancel,
                     lost=link.losses > 0,
                     lost_meanwhile=link.losses > losses,
+                    own=address == xknx.current_address,
                 )
                 device = probe.device
                 if device is None:

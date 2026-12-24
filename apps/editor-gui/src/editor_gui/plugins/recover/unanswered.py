@@ -70,11 +70,13 @@ class ScanReport:
         stopped: bool,
         lost: bool,
         lost_meanwhile: bool,
+        own: bool = False,
     ) -> None:
         """Take the result of one address. One without a device says nothing when the scan was
         ``stopped`` while it was asked. Once the connection to the interface was ``lost``, silence
         says nothing any more, and nor does a failed read it was lost during
-        (``lost_meanwhile``)."""
+        (``lost_meanwhile``). The editor's ``own`` address, which it sends from, cannot answer
+        it: no device is missing there."""
         self.interrupted |= lost
         if outcome is not ProbeOutcome.ANSWERED:
             if stopped or outcome is ProbeOutcome.NOT_ASKED:
@@ -82,7 +84,8 @@ class ScanReport:
             if outcome is ProbeOutcome.SILENT:
                 if lost:
                     return
-                self.silent.add(address)
+                if not own:
+                    self.silent.add(address)
             else:
                 if lost_meanwhile:
                     return
