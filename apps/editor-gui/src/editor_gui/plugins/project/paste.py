@@ -471,7 +471,15 @@ class Paster:
         """Raise ``PasteError`` when the elements ``ids`` may not go into ``target``: a building
         part, a trade or a group into itself or one below it (its copy would be copied again
         without end), a building part where its type may not go, or a group on a level that is
-        not its own."""
+        not its own, or without a target where one is needed."""
+        if target.element_id is None and kind in (
+            "function",
+            "group_address",
+            "line",
+            "segment",
+        ):
+            place = target.kind.replace("_", " ")
+            raise PasteError("target", text=f"no {place} to paste into: pass its id")
         if kind == "space":
             into = self._ancestry(Space, target.element_id)
             for source in (self.row(Space, ident) for ident in ids):

@@ -55,6 +55,7 @@ class _Device:
     individual_address: str = ""
     inactive: set[int] = field(default_factory=set)
     program_ref: str | None = None
+    has_application: bool = True
 
     @property
     def display_name(self) -> str:
@@ -79,6 +80,7 @@ class _Project:
     fixed_ips: dict[int, dict[str, str]] = field(default_factory=dict)
     couplers: list[CouplerWithoutFilterTable] = field(default_factory=list)
     routers: list[RouterWithoutSecuredRouting] = field(default_factory=list)
+    additional: dict[int, dict[int, str]] = field(default_factory=dict)
 
     @property
     def io_lock(self) -> Any:
@@ -86,6 +88,9 @@ class _Project:
         return SimpleNamespace(
             acquire=lambda blocking=True: not self.loading, release=lambda: None
         )
+
+    def additional_addresses_in_use(self) -> dict[int, dict[int, str]]:
+        return self.additional
 
     def fixed_ip_configs(self) -> dict[int, dict[str, str]]:
         return self.fixed_ips
