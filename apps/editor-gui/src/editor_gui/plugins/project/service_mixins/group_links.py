@@ -4,11 +4,12 @@ from collections.abc import (
     Callable,
     Collection,
     Iterable,
+    Iterator,
     Mapping,
     Sequence,
 )
 from dataclasses import dataclass, field, replace
-from typing import TYPE_CHECKING, NamedTuple
+from typing import TYPE_CHECKING, Literal, NamedTuple
 
 from editor_gui.concurrency import (
     io_guarded,
@@ -20,6 +21,7 @@ from editor_gui.device import (
     ComObjectFlags,
     Device,
     UnloadedDevice,
+    com_object_display_name,
 )
 from editor_gui.plugins.project.service_mixins._declared import Declared
 from editor_gui.plugins.project.service_mixins.downloads import (
@@ -49,6 +51,7 @@ if TYPE_CHECKING:
         DeviceLinkInfo,
         ForcedSecurity,
         LinkInfo,
+        SpaceInfo,
         WrittenByAnotherProgramFrom,
     )
     from xknxeditor.proj.core.service import (
@@ -63,6 +66,7 @@ __all__ = [
     "CouplerWithoutFilterTable",
     "FilterTableEntry",
     "GroupAddressInfo",
+    "GroupAddressUse",
     "GroupLinksMixin",
     "SuggestedGroupAddresses",
     "_effective_flags",
@@ -71,12 +75,12 @@ __all__ = [
 ]
 
 
-# The most group addresses a message names that several cannot be moved for.
+# The most group addresses or links a message names that nothing was changed for.
 _REFUSED_SHOWN = 10
 
 
 class _NoneChanged(Exception):
-    """Takes back the edits of several group addresses, as one of them is refused; its text is
+    """Takes back the edits of several group addresses or links, as one of them is refused; its text is
     the reason."""
 
 
@@ -86,11 +90,11 @@ def _three_level_address(raw: int) -> str:
     return f"{(raw >> 11) & 0x1F}/{(raw >> 8) & 0x7}/{raw & 0xFF}"
 
 
-def _none_moved_text(refused: Sequence[str]) -> str:
-    """The message that no group address was moved, with the first of those ``refused`` and
-    why."""
+def _none_changed_text(headline: Callable[[int], str], refused: Sequence[str]) -> str:
+    """The message (``headline``, by their number) that nothing was changed, with the first of
+    those ``refused`` and why."""
     count = len(refused)
-    lines = [S.GA_NONE_MOVED(count).format(count=count), *refused[:_REFUSED_SHOWN]]
+    lines = [headline(count).format(count=count), *refused[:_REFUSED_SHOWN]]
     if (more := count - _REFUSED_SHOWN) > 0:
         lines.append(S.PARAMETER_REMOVED_LINKS_MORE.format(count=more))
     return "\n".join(lines)
@@ -269,6 +273,16 @@ class Assignment:
     is_sending: bool
 
 
+class GroupAddressUse(NamedTuple):
+    """What uses a group address other than a group object: Home Assistant, a bus interface of a
+    device (``name``: the device), a building function (``name``: its room and name), or another
+    program, as it is marked "Written by Another Program" (``name``: the group marked, "" for the
+    address itself)."""
+
+    kind: Literal["home_assistant", "tunnel", "function", "another_program"]
+    name: str = ""
+
+
 # By a coupler's raw individual address and the segment it feeds (for a segment coupler): the
 # ``(unfiltered, additional)`` group addresses it lets through whatever is linked.
 type PassThrough = dict[tuple[int, int | None], tuple[list[int], list[int]]]
@@ -306,7 +320,22 @@ def is_powerline(device: Device) -> bool:
     )
 
 
+def _used_by_functions(
+    spaces: "Iterable[SpaceInfo]",
+) -> Iterator[tuple[int, GroupAddressUse]]:
+    """The group addresses (ids) of the building functions in ``spaces``, each with its use."""
+    for space in spaces:
+        for function in space.functions:
+            name = " / ".join(filter(None, (space.name, function.name)))
+            for ga in function.group_addresses:
+                yield ga.group_address_id, GroupAddressUse("function", name)
+        yield from _used_by_functions(space.children)
+
+
 class GroupLinksMixin(Declared):
+    # The group addresses (raw) Home Assistant uses; set by the app.
+    home_assistant_uses: Callable[[], frozenset[int]] = staticmethod(frozenset[int])
+
     def _ensure_topology_cache(self) -> None:
         if (
             self._areas_cache is not None
@@ -449,7 +478,7 @@ class GroupLinksMixin(Declared):
                 if reason:
                     refused.append(f"{shown.get(ga_id, ga_id)}: {reason}")
             if refused:
-                raise _NoneChanged(_none_moved_text(refused))
+                raise _NoneChanged(_none_changed_text(S.GA_NONE_MOVED, refused))
             return len(moving)
 
         return self._edit_group_addresses(
@@ -513,6 +542,111 @@ class GroupLinksMixin(Declared):
                 count=count
             ),
         )
+
+    def remove_links(self, link_ids: Sequence[int]) -> str | None:
+        """Remove links of group objects, each as :meth:`unlink_com_object_from_ga` does, as one
+        undo step. When some cannot be removed none is, and the reason names them; None when they
+        were."""
+        link_ids = list(dict.fromkeys(link_ids))
+        if self._pid is None or not link_ids:
+            return None
+        if not all(map(self.has_link, link_ids)):
+            return S.ELEMENT_DELETED
+        # What is refused is a reason here, not told on its own.
+        token = raise_on_refusal.set(True)
+        try:
+            if len(link_ids) == 1:
+                # Its step names the object and the group address.
+                self.unlink_com_object_from_ga(link_ids[0])
+                return None
+            with self.one_undo_step(
+                S.HISTORY_EV_REMOVE_LINKS(len(link_ids)).format(count=len(link_ids)),
+                atomic=True,
+                structural=False,
+            ):
+                refused: list[str] = []
+                for link_id in link_ids:
+                    name = self._link_text(link_id)
+                    try:
+                        self.unlink_com_object_from_ga(link_id)
+                    except ValueError as exc:
+                        refused.append(f"{name}: {exc}")
+                if refused:
+                    raise _NoneChanged(_none_changed_text(S.GA_NONE_REMOVED, refused))
+        except (ValueError, _NoneChanged) as exc:
+            return str(exc)
+        finally:
+            raise_on_refusal.reset(token)
+        return None
+
+    def _link_text(self, link_id: int) -> str:
+        """The device and group object of a link, as a message names them."""
+        assert self._pid is not None
+        object_id = self._svc.com_object_of_link(self._pid, link_id)
+        entry = self._objects_by_id().get(object_id) if object_id is not None else None
+        if entry is None:
+            # The device's product data is missing.
+            return f"[{link_id}]"
+        device, com_object = entry
+        address = device.individual_address
+        shown = f"{address} {device.display_name}" if address else device.display_name
+        return f"{shown}, {com_object_display_name(com_object)}"
+
+    @io_guarded(lambda: False)
+    @revision_cached_by_args
+    def sending_can_be_chosen(self, com_object_id: int) -> bool:
+        """Whether :meth:`set_com_object_sending` can change on which group address the group
+        object sends: not while its device's product data is missing, nor when the device's
+        plug-in configuration decides on it."""
+        return com_object_id in self._objects_by_id() and not (
+            self._plugin_decides_sending(com_object_id)
+        )
+
+    @io_guarded(frozenset)
+    @revision_cached
+    def group_addresses_without_link(self) -> frozenset[int]:
+        """The ids of the group addresses no group object is linked with."""
+        linked = {link.group_address_id for link in self.device_links()}
+        return frozenset(ga.id for ga in self.group_addresses if ga.id not in linked)
+
+    def group_address_uses(self) -> Mapping[int, tuple[GroupAddressUse, ...]]:
+        """What uses each group address (by id) other than group objects; those without such a
+        use are left out."""
+        return self._uses_with(self.home_assistant_uses())
+
+    @io_guarded(dict)
+    @revision_cached_by_args
+    def _uses_with(
+        self, home_assistant: frozenset[int]
+    ) -> dict[int, tuple[GroupAddressUse, ...]]:
+        if self._pid is None:
+            return {}
+        # By raw address: a dict keeps each use once, in this order.
+        tunnels: dict[int, dict[GroupAddressUse, None]] = {}
+        interfaces = self._svc.all_bus_interface_group_addresses(self._pid)
+        if interfaces:
+            for device in (*self.devices, *self.unloaded_devices):
+                name = f"{device.individual_address} {device.display_name}".strip()
+                for assigned in interfaces.get(device.node_id, {}).values():
+                    for raw in assigned:
+                        use = GroupAddressUse("tunnel", name)
+                        tunnels.setdefault(raw, {})[use] = None
+        functions: dict[int, dict[GroupAddressUse, None]] = {}
+        for ga_id, use in _used_by_functions(self.get_space_tree()):
+            functions.setdefault(ga_id, {})[use] = None
+        uses: dict[int, tuple[GroupAddressUse, ...]] = {}
+        for ga in self.group_addresses:
+            found = [*tunnels.get(ga.raw, ()), *functions.get(ga.id, ())]
+            if ga.raw in home_assistant:
+                found.insert(0, GroupAddressUse("home_assistant"))
+            if ga.has_another_program_sender:
+                group = ga.written_by_another_program_from
+                own = ga.written_by_another_program
+                name = "" if group is None or own else group.name
+                found.append(GroupAddressUse("another_program", name))
+            if found:
+                uses[ga.id] = tuple(found)
+        return uses
 
     @io_guarded(lambda: False)
     def has_link(self, link_id: int) -> bool:

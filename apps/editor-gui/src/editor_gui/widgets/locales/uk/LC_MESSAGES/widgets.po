@@ -381,3 +381,6 @@ msgstr "Задовгий: {length}/{limit}. Скоротіть текст, що�
 
 msgid "Not changed, the text was still too long: {length}/{limit}."
 msgstr "Не змінено, текст усе ще був задовгим: {length}/{limit}."
+
+msgid "The parameters of the device hide this group object at the moment."
+msgstr "Параметри пристрою наразі приховують цей груповий об'єкт."

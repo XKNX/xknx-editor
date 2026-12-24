@@ -128,6 +128,7 @@ from editor_gui.widgets.module_table import (
     build_module_tables,
     render_module_tables,
 )
+from editor_gui.widgets.object_jump import ObjectJump
 from editor_gui.widgets.project_session import (
     GetSession,
     SessionWatch,
@@ -444,6 +445,7 @@ class ConfigurePanel:
         get_parked_address: Callable[[int], str] = lambda _n: "",
         on_show_links: Callable[[int, str], None] | None = None,
         get_session: GetSession = one_session,
+        object_jump: ObjectJump | None = None,
     ) -> None:
         self._session = SessionWatch(get_session)
         # Each of the panel's windows closes its own dialogs once another project is open.
@@ -561,7 +563,9 @@ class ConfigurePanel:
             dpt_names=dpt_names,
             type_size=datapoint_type_size,
             row_drop=object_drop,
+            jump=object_jump,
         )
+        self._object_jump = object_jump
         self._name_buffer: str = ""
         self._original_name = ""
         self._original_description = ""
@@ -1540,7 +1544,9 @@ class ConfigurePanel:
 
             visible_cos = device.get_visible_com_objects()
             if imgui.begin_tab_item(
-                f"{S.EDITOR_TAB_GROUP_OBJECTS.format(count=len(visible_cos))}###editor_tab_gos"
+                f"{S.EDITOR_TAB_GROUP_OBJECTS.format(count=len(visible_cos))}###editor_tab_gos",
+                None,
+                self._object_jump.tab_flags(device) if self._object_jump else 0,
             )[0]:
                 self._group_objects_table.render(
                     device, visible_cos, self._get_links, self._get_all_gas

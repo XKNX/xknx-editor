@@ -4760,6 +4760,74 @@ class ProjectStrings:
         )
 
     @property
+    def GA_LINK_SHOW_OBJECT(self) -> str:
+        return _("Show Group Object")
+
+    @property
+    def GA_LINK_REMOVE(self) -> str:
+        return _("Remove Link")
+
+    @property
+    def GA_LINKS_REMOVE(self) -> str:
+        return _("Remove Links…")
+
+    @property
+    def GA_LINKS_REMOVE_TITLE(self) -> str:
+        return _("Remove Links")
+
+    def GA_LINKS_REMOVE_CONFIRM(self, count: int) -> str:
+        return _.plural(
+            "Remove the {count} selected link with a group object? This can be undone.",
+            "Remove the {count} selected links with group objects? This can be undone.",
+            count,
+        )
+
+    def GA_NONE_REMOVED(self, count: int) -> str:
+        return _.plural(
+            "Nothing was removed, as {count} link cannot be removed:",
+            "Nothing was removed, as {count} links cannot be removed:",
+            count,
+        )
+
+    def HISTORY_EV_REMOVE_LINKS(self, count: int) -> str:
+        return _.plural(
+            "Remove {count} link of a group object",
+            "Remove {count} links of group objects",
+            count,
+        )
+
+    @property
+    def GA_ONLY_WITHOUT_LINK(self) -> str:
+        # A switch: only the group addresses no group object is linked with are listed.
+        return _("Only without a link")
+
+    @property
+    def GA_ALL_LINKED(self) -> str:
+        return _("Every group address is linked with a group object.")
+
+    @property
+    def GA_USED_ELSEWHERE(self) -> str:
+        # A mark: no group object uses the group address, but something else does.
+        return _("Used elsewhere")
+
+    @property
+    def GA_USE_TUNNEL(self) -> str:
+        return _("Tunnel or USB port of {device}")
+
+    @property
+    def GA_USE_FUNCTION(self) -> str:
+        return _("Building function {name}")
+
+    def GA_DELETE_SEVERAL_USED(self, count: int) -> str:
+        return _.plural(
+            "{count} of them is used elsewhere, for example by Home Assistant, a tunnel or a "
+            "building function.",
+            "{count} of them are used elsewhere, for example by Home Assistant, a tunnel or a "
+            "building function.",
+            count,
+        )
+
+    @property
     def GA_OBJECT_OPEN_TOOLTIP(self) -> str:
         return _("Click to open this device in the editor")
 

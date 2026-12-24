@@ -6372,5 +6372,56 @@ msgstr "Komunikat producenta: „{text}”."
 msgid "It may also be secured with KNX Secure: then it only answers with its key. If so, add its device certificate to the project, or load the keyring that has its Tool Key."
 msgstr "Może też być zabezpieczone za pomocą KNX Secure: wtedy odpowiada tylko ze swoim kluczem. W takim przypadku dodaj jego certyfikat urządzenia do projektu lub załaduj plik kluczy, który zawiera jego Tool Key."
 
+msgid "Show Group Object"
+msgstr "Pokaż obiekt grupowy"
+
+msgid "Remove Link"
+msgstr "Usuń powiązanie"
+
+msgid "Remove Links…"
+msgstr "Usuń powiązania…"
+
+msgid "Remove Links"
+msgstr "Usuń powiązania"
+
+msgid "Remove the {count} selected link with a group object? This can be undone."
+msgid_plural "Remove the {count} selected links with group objects? This can be undone."
+msgstr[0] "Usunąć {count} zaznaczone powiązanie z obiektem grupowym? Można to cofnąć."
+msgstr[1] "Usunąć {count} zaznaczone powiązania z obiektami grupowymi? Można to cofnąć."
+msgstr[2] "Usunąć {count} zaznaczonych powiązań z obiektami grupowymi? Można to cofnąć."
+
+msgid "Nothing was removed, as {count} link cannot be removed:"
+msgid_plural "Nothing was removed, as {count} links cannot be removed:"
+msgstr[0] "Niczego nie usunięto, ponieważ nie można usunąć {count} powiązania:"
+msgstr[1] "Niczego nie usunięto, ponieważ nie można usunąć {count} powiązań:"
+msgstr[2] "Niczego nie usunięto, ponieważ nie można usunąć {count} powiązań:"
+
+msgid "Remove {count} link of a group object"
+msgid_plural "Remove {count} links of group objects"
+msgstr[0] "Usuń {count} powiązanie obiektu grupowego"
+msgstr[1] "Usuń {count} powiązania obiektów grupowych"
+msgstr[2] "Usuń {count} powiązań obiektów grupowych"
+
+msgid "Only without a link"
+msgstr "Tylko bez powiązania"
+
+msgid "Every group address is linked with a group object."
+msgstr "Każdy adres grupowy jest powiązany z obiektem grupowym."
+
+msgid "Used elsewhere"
+msgstr "Używany gdzie indziej"
+
+msgid "Tunnel or USB port of {device}"
+msgstr "Tunel lub port USB urządzenia {device}"
+
+msgid "Building function {name}"
+msgstr "Funkcja budynku {name}"
+
+msgid "{count} of them is used elsewhere, for example by Home Assistant, a tunnel or a building function."
+msgid_plural "{count} of them are used elsewhere, for example by Home Assistant, a tunnel or a building function."
+msgstr[0] "{count} z nich jest używany gdzie indziej, na przykład przez Home Assistant, tunel lub funkcję budynku."
+msgstr[1] "{count} z nich są używane gdzie indziej, na przykład przez Home Assistant, tunel lub funkcję budynku."
+msgstr[2] "{count} z nich jest używanych gdzie indziej, na przykład przez Home Assistant, tunel lub funkcję budynku."
+
 msgid "The connection to the interface was lost. Restore it and try again."
 msgstr "Połączenie z interfejsem zostało przerwane. Przywróć je i spróbuj ponownie."

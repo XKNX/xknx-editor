@@ -6372,5 +6372,56 @@ msgstr "Zpráva výrobce: „{text}“."
 msgid "It may also be secured with KNX Secure: then it only answers with its key. If so, add its device certificate to the project, or load the keyring that has its Tool Key."
 msgstr "Může být také zabezpečené pomocí KNX Secure: pak odpovídá jen se svým klíčem. V tom případě přidejte jeho certifikát zařízení do projektu nebo načtěte svazek klíčů, který obsahuje jeho Tool Key."
 
+msgid "Show Group Object"
+msgstr "Zobrazit skupinový objekt"
+
+msgid "Remove Link"
+msgstr "Odstranit propojení"
+
+msgid "Remove Links…"
+msgstr "Odstranit propojení…"
+
+msgid "Remove Links"
+msgstr "Odstranit propojení"
+
+msgid "Remove the {count} selected link with a group object? This can be undone."
+msgid_plural "Remove the {count} selected links with group objects? This can be undone."
+msgstr[0] "Odstranit {count} vybrané propojení se skupinovým objektem? Lze to vrátit zpět."
+msgstr[1] "Odstranit {count} vybraná propojení se skupinovými objekty? Lze to vrátit zpět."
+msgstr[2] "Odstranit {count} vybraných propojení se skupinovými objekty? Lze to vrátit zpět."
+
+msgid "Nothing was removed, as {count} link cannot be removed:"
+msgid_plural "Nothing was removed, as {count} links cannot be removed:"
+msgstr[0] "Nic nebylo odstraněno, protože nelze odstranit {count} propojení:"
+msgstr[1] "Nic nebylo odstraněno, protože nelze odstranit {count} propojení:"
+msgstr[2] "Nic nebylo odstraněno, protože nelze odstranit {count} propojení:"
+
+msgid "Remove {count} link of a group object"
+msgid_plural "Remove {count} links of group objects"
+msgstr[0] "Odstranit {count} propojení skupinového objektu"
+msgstr[1] "Odstranit {count} propojení skupinových objektů"
+msgstr[2] "Odstranit {count} propojení skupinových objektů"
+
+msgid "Only without a link"
+msgstr "Pouze bez propojení"
+
+msgid "Every group address is linked with a group object."
+msgstr "Každá skupinová adresa je propojena se skupinovým objektem."
+
+msgid "Used elsewhere"
+msgstr "Použito jinde"
+
+msgid "Tunnel or USB port of {device}"
+msgstr "Tunel nebo port USB zařízení {device}"
+
+msgid "Building function {name}"
+msgstr "Funkce budovy {name}"
+
+msgid "{count} of them is used elsewhere, for example by Home Assistant, a tunnel or a building function."
+msgid_plural "{count} of them are used elsewhere, for example by Home Assistant, a tunnel or a building function."
+msgstr[0] "{count} z nich se používá jinde, například v Home Assistant, tunelu nebo funkci budovy."
+msgstr[1] "{count} z nich se používají jinde, například v Home Assistant, tunelu nebo funkci budovy."
+msgstr[2] "{count} z nich se používá jinde, například v Home Assistant, tunelu nebo funkci budovy."
+
 msgid "The connection to the interface was lost. Restore it and try again."
 msgstr "Spojení s rozhraním bylo přerušeno. Obnovte je a zkuste to znovu."

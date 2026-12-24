@@ -103,6 +103,7 @@ from editor_gui.plugins.project.ui.element_details import ElementDetailsPanel
 from editor_gui.plugins.project.ui.function_suggestions import FunctionSuggestions
 from editor_gui.plugins.project.ui.generic_plugin_panel import GenericPluginPanel
 from editor_gui.plugins.project.ui.group_value import GroupValueActions
+from editor_gui.plugins.project.ui.linked_objects import LinkActions
 from editor_gui.plugins.project.ui.mdt_dca import MdtDcaPanel
 from editor_gui.plugins.project.ui.memory_preview import MemoryPreviewWindow
 from editor_gui.plugins.project.ui.object_drop import GroupObjectDrop
@@ -129,6 +130,7 @@ from editor_gui.widgets.icons import (
     load_icon,
     load_picture,
 )
+from editor_gui.widgets.object_jump import ObjectJump
 from editor_gui.widgets.project_session import SessionWatch
 from editor_gui.widgets.strings import S as WIDGET_S
 from xknxeditor.prod.baggage import Baggages
@@ -524,6 +526,11 @@ class ProjectPlugin:
             find_serial_owner=self._serial_owner,
             find_product=api.catalog.find_product,
             get_session=lambda: api.project.download_generation,
+            object_jump=ObjectJump(
+                lambda: api.project.requested_group_object,
+                api.project.group_object_shown,
+                api.tell_refused,
+            ),
         )
         from editor_gui.plugins.project.ui.mdt_firmware import MdtFirmwarePanel
         from editor_gui.plugins.project.ui.native_plugin import NativePluginPanel
@@ -592,6 +599,14 @@ class ProjectPlugin:
             count_links=api.project.group_address_link_count,
             on_set_dpt=api.project.set_group_addresses_dpt,
             dpt_names=lambda: cached_master_names(api.connection.master),
+            link_actions=LinkActions(
+                remove=api.project.remove_links,
+                send=api.project.set_com_object_sending,
+                can_send=api.project.sending_can_be_chosen,
+                show=api.project.request_group_object,
+            ),
+            get_without_link=api.project.group_addresses_without_link,
+            get_uses=api.project.group_address_uses,
         )
 
         # Drawn below a group address's details with its raw address (e.g. what uses it in Home

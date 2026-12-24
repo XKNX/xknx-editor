@@ -6299,5 +6299,52 @@ msgstr "Meddelelse fra producenten: \"{text}\"."
 msgid "It may also be secured with KNX Secure: then it only answers with its key. If so, add its device certificate to the project, or load the keyring that has its Tool Key."
 msgstr "Den kan også være sikret med KNX Secure: så svarer den kun med sin nøgle. Føj i så fald dens enhedscertifikat til projektet, eller indlæs den nøglering, der har dens Tool Key."
 
+msgid "Show Group Object"
+msgstr "Vis gruppeobjekt"
+
+msgid "Remove Link"
+msgstr "Fjern forbindelse"
+
+msgid "Remove Links…"
+msgstr "Fjern forbindelser…"
+
+msgid "Remove Links"
+msgstr "Fjern forbindelser"
+
+msgid "Remove the {count} selected link with a group object? This can be undone."
+msgid_plural "Remove the {count} selected links with group objects? This can be undone."
+msgstr[0] "Fjern {count} valgt forbindelse til et gruppeobjekt? Dette kan fortrydes."
+msgstr[1] "Fjern de {count} valgte forbindelser til gruppeobjekter? Dette kan fortrydes."
+
+msgid "Nothing was removed, as {count} link cannot be removed:"
+msgid_plural "Nothing was removed, as {count} links cannot be removed:"
+msgstr[0] "Intet blev fjernet, da {count} forbindelse ikke kan fjernes:"
+msgstr[1] "Intet blev fjernet, da {count} forbindelser ikke kan fjernes:"
+
+msgid "Remove {count} link of a group object"
+msgid_plural "Remove {count} links of group objects"
+msgstr[0] "Fjern {count} forbindelse til et gruppeobjekt"
+msgstr[1] "Fjern {count} forbindelser til gruppeobjekter"
+
+msgid "Only without a link"
+msgstr "Kun uden forbindelse"
+
+msgid "Every group address is linked with a group object."
+msgstr "Hver gruppeadresse er forbundet med et gruppeobjekt."
+
+msgid "Used elsewhere"
+msgstr "Bruges andetsteds"
+
+msgid "Tunnel or USB port of {device}"
+msgstr "Tunnel eller USB-port på {device}"
+
+msgid "Building function {name}"
+msgstr "Bygningsfunktion {name}"
+
+msgid "{count} of them is used elsewhere, for example by Home Assistant, a tunnel or a building function."
+msgid_plural "{count} of them are used elsewhere, for example by Home Assistant, a tunnel or a building function."
+msgstr[0] "{count} af dem bruges andetsteds, for eksempel af Home Assistant, en tunnel eller en bygningsfunktion."
+msgstr[1] "{count} af dem bruges andetsteds, for eksempel af Home Assistant, en tunnel eller en bygningsfunktion."
+
 msgid "The connection to the interface was lost. Restore it and try again."
 msgstr "Forbindelsen til interfacet blev afbrudt. Genopret den, og prøv igen."
