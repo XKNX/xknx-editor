@@ -196,6 +196,18 @@ msgstr "Ndalo monitorin e busit"
 msgid "The interface requires KNX IP Secure, but neither the project nor a loaded keyring has its passwords."
 msgstr "Ndërfaqja kërkon KNX IP Secure, por as projekti as ndonjë keyring i ngarkuar nuk i ka fjalëkalimet e saj."
 
+msgid "The interface cannot be reached or does not answer."
+msgstr "Ndërfaqja nuk mund të arrihet ose nuk përgjigjet."
+
+msgid "All tunnels of the interface are in use."
+msgstr "Të gjithë tunelet e ndërfaqes janë në përdorim."
+
+msgid "The interface refused the connection ({code})."
+msgstr "Ndërfaqja e refuzoi lidhjen ({code})."
+
+msgid "The interface did not accept the passwords for KNX IP Secure."
+msgstr "Ndërfaqja nuk i pranoi fjalëkalimet për KNX IP Secure."
+
 msgid "Error: {error}"
 msgstr "Gabim: {error}"
 
@@ -559,6 +571,24 @@ msgstr "Përdor modalitetin NAT"
 
 msgid "No configured connections yet."
 msgstr "Ende nuk ka lidhje të konfiguruara."
+
+msgid "This is a multicast address. No interface can have it."
+msgstr "Kjo është një adresë multicast. Asnjë ndërfaqe nuk mund ta ketë."
+
+msgid "The editor cannot connect to an IPv6 address. Enter an IPv4 address or a host name."
+msgstr "Redaktuesi nuk mund të lidhet me një adresë IPv6. Jepni një adresë IPv4 ose një emër hosti."
+
+msgid "{mine} was also changed elsewhere, to {theirs}. OK keeps the entry as it is here."
+msgstr "{mine} u ndryshua edhe diku tjetër, në {theirs}. OK e mban zërin siç është këtu."
+
+msgid "{mine} was deleted elsewhere. OK adds it again."
+msgstr "{mine} u fshi diku tjetër. OK e shton përsëri."
+
+msgid "{theirs} was deleted here but changed elsewhere, so it is listed again. OK keeps it."
+msgstr "{theirs} u fshi këtu, por u ndryshua diku tjetër, prandaj është sërish në listë. OK e mban."
+
+msgid "The project is no longer open. The connection was not set as its connection."
+msgstr "Projekti nuk është më i hapur. Lidhja nuk u caktua si lidhja e tij."
 
 msgid "The address is neither an IP address nor a valid host name."
 msgstr "Adresa nuk është as adresë IP, as emër i vlefshëm hosti."

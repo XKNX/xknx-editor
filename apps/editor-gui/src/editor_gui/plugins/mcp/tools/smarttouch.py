@@ -8,6 +8,7 @@ each change is one undo step with the same checks."""
 from __future__ import annotations
 
 from collections.abc import Callable, Mapping
+from dataclasses import asdict
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, Literal, cast, get_args
 
@@ -94,6 +95,30 @@ def add_item(
             return project.smarttouch_add_function(node_id, _FUNCTION_LISTS[kind], name)
 
 
+def _item_name(panel: object, item_id: int) -> str | None:
+    """The name of the item ``item_id`` in what ``ProjectService.smarttouch`` returns."""
+    if isinstance(panel, dict):
+        entry = cast("dict[str, object]", panel)
+        name = entry.get("name")
+        if entry.get("id") == item_id and isinstance(name, str):
+            return name
+        children = list(entry.values())
+    elif isinstance(panel, list):
+        children = cast("list[object]", panel)
+    else:
+        return None
+    return next(
+        (n for c in children if (n := _item_name(c, item_id)) is not None), None
+    )
+
+
+def rename_item(project: ProjectService, node_id: int, item_id: int, name: str) -> None:
+    """Rename an item of the panel; raises ValueError for an empty name an RTC does not take."""
+    project.smarttouch_rename(node_id, item_id, name)
+    if not name and _item_name(project.smarttouch(node_id), item_id):
+        raise ValueError(f"item {item_id} needs a name")
+
+
 def edit(
     project: ProjectService, node_id: int, action: str, p: Mapping[str, Any]
 ) -> int | None:
@@ -121,7 +146,7 @@ def edit(
                 p.get("position"),
             )
         case "rename":
-            project.smarttouch_rename(node_id, int(p["item_id"]), str(p["name"]))
+            rename_item(project, node_id, int(p["item_id"]), str(p["name"]))
             return int(p["item_id"])
         case "move":
             parent = p.get("parent_id")
@@ -198,14 +223,17 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         change: Callable[[int], int | None],
         item_id: int | None = None,
     ) -> dict[str, Any]:
-        """Run ``change`` on the addressed device; ``id``: what it returns, else ``item_id``."""
+        """Run ``change`` on the addressed device; ``id``: what it returns, else ``item_id``;
+        ``removed_links``: the group address links that went with their group objects."""
         require_project(ctx)
 
         def apply() -> dict[str, Any]:
             node = require_device(project, node_id, device_address).node_id
-            added = change(node)
+            with project.collect_removed_links() as removed:
+                added = change(node)
             return {
                 "id": item_id if added is None else added,
+                "removed_links": [asdict(link) for link in removed],
                 "panel": project.smarttouch(node),
             }
 
@@ -264,7 +292,11 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
           controls per page, controls, floors, rooms and functions of each list fit.
         - page_link_targets {id, name}: where a page link control may lead.
         - favourites {index, name, function_code, type, columns, rows}: the favourite controls
-          kept in the navigation data (see project_smarttouch_add_favourite)."""
+          kept in the navigation data (see project_smarttouch_add_favourite).
+
+        Where a tool returns removed_links [{group_object, group_address}], these are the
+        group address links removed because the change took their group objects away. The
+        editor's window asks before it removes them; undo brings them back."""
         require_project(ctx)
         return ctx.run_locked(
             lambda: project.smarttouch(
@@ -299,7 +331,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         (rename it then). Refused with the reason when a limit is reached or a control does
         not fit.
 
-        Returns {id, panel}: the new item's id and the panel as project_smarttouch reads it."""
+        Returns {id, panel, removed_links}: the new item's id and the panel as
+        project_smarttouch reads it."""
         return _write(
             node_id,
             device_address,
@@ -318,11 +351,11 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         """Rename a page, room, floor, control or function (item_id from project_smarttouch) of
         a touch panel in one undo step (an RTC's name is kept in the navigation data). Address
         the device by node_id OR device_address. Refused when the name is too long for the
-        panel. Returns {id, panel}."""
+        panel. Returns {id, panel, removed_links}."""
         return _write(
             node_id,
             device_address,
-            lambda node: project.smarttouch_rename(node, item_id, name),
+            lambda node: rename_item(project, node, item_id, name),
             item_id,
         )
 
@@ -340,7 +373,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         id; floors stay on the top level); default its own parent. Among the homepages the main
         homepage keeps index 0, except where main_homepage_rule is "first": there the page
         moved to index 0 becomes the main homepage. Address the device by node_id OR
-        device_address. Returns {id, panel}."""
+        device_address. Returns {id, panel, removed_links}."""
         return _write(
             node_id,
             device_address,
@@ -358,7 +391,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         """Move a control of a touch panel's page to ``position`` (row * columns + column of
         its top left cell on the page's grid) in one undo step. Refused when it would leave the
         grid or overlap another control. Address the device by node_id OR device_address.
-        Returns {id, panel}."""
+        Returns {id, panel, removed_links}."""
         return _write(
             node_id,
             device_address,
@@ -377,7 +410,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         """Make a control of a touch panel's page ``columns`` cells wide (and ``rows`` high,
         default its height) in one undo step: one of its sizes from project_smarttouch.
         Refused when its type does not offer the size or it would not fit. Address the device
-        by node_id OR device_address. Returns {id, panel}."""
+        by node_id OR device_address. Returns {id, panel, removed_links}."""
         return _write(
             node_id,
             device_address,
@@ -398,7 +431,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         tool's mounting position does: every page is deleted with its controls and their group
         address links, the mounting set and the main homepage made again. A panel not set up
         yet is set up so. Only for panels with can_rotate. Address the device by node_id OR
-        device_address. No bus access. Returns {id: null, panel}."""
+        device_address. No bus access. Returns {id: null, panel, removed_links}."""
         return _write(
             node_id,
             device_address,
@@ -417,7 +450,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         starts with the defaults) and their group objects are removed with their group address
         links. The main homepage cannot be deleted where main_homepage_rule is "fixed" or
         "first"; the first RTC only while it is the only one. Address the device by node_id OR
-        device_address. Returns {id, panel} (id: the deleted item's)."""
+        device_address. Returns {id, panel, removed_links} (id: the deleted item's)."""
         return _write(
             node_id,
             device_address,
@@ -433,7 +466,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
     ) -> dict[str, Any]:
         """Switch the fault and alarm messages of a SmartTouch panel on or off in one undo
         step. Switched off, existing messages keep their parameters and are back when switched
-        on again. Address the device by node_id OR device_address. Returns {id: null, panel}."""
+        on again. Address the device by node_id OR device_address. Returns {id: null, panel,
+        removed_links}."""
         return _write(
             node_id,
             device_address,
@@ -501,16 +535,18 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         page link leads to no page, a minimum is above its maximum, or a control no longer fits
         its page (its width, or the extra row an RGBW or display control can take). Address the
         device by node_id OR device_address. No bus access. Returns {ref_id, value (as stored
-        now), panel (as project_smarttouch reads it)}."""
+        now), panel (as project_smarttouch reads it), removed_links}."""
         require_project(ctx)
 
         def apply() -> dict[str, Any]:
             device = require_device(project, node_id, device_address)
-            project.smarttouch_set_parameter(device.node_id, ref_id, value)
+            with project.collect_removed_links() as removed:
+                project.smarttouch_set_parameter(device.node_id, ref_id, value)
             stored = project.find_device_by_node_id(device.node_id)
             return {
                 "ref_id": ref_id,
                 "value": stored.get_param_value(ref_id) if stored else None,
+                "removed_links": [asdict(link) for link in removed],
                 "panel": project.smarttouch(device.node_id),
             }
 
@@ -595,11 +631,14 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         is made again and the navigation data anew; the favourite controls and the mounting
         position are kept. Address the device by node_id OR device_address. No bus access.
         Returns {id: null, panel}."""
-        return _write(
+        result = _write(
             node_id,
             device_address,
             lambda node: project.smarttouch_clear_all(node),
         )
+        # Every link of the device is removed, also of group objects that stay.
+        del result["removed_links"]
+        return result
 
     @tool("write")
     def project_smarttouch_repair(
@@ -637,7 +676,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         and comes after its new siblings. The main homepage and a function that is not
         copyable are not copied. Refused with the
         reason when a limit is reached or a control does not fit. Address the device by
-        node_id OR device_address. Returns {id, panel} (id: the copy's)."""
+        node_id OR device_address. Returns {id, panel, removed_links} (id: the copy's)."""
         return _write(
             node_id,
             device_address,
@@ -657,7 +696,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         onto another page it is copied there and deleted (its group address links go with
         it); a page or room moves to the end of the pages or rooms of the target, with its
         links. Floors, the main homepage and functions cannot be cut. Address the device by
-        node_id OR device_address. Returns {id, panel} (id: the item's now)."""
+        node_id OR device_address. Returns {id, panel, removed_links} (id: the item's now)."""
         return _write(
             node_id,
             device_address,
@@ -677,7 +716,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         type, size and every parameter, kept in the navigation data as the Busch-Jaeger
         configuration tool keeps them. name defaults to "<control name> Template <n>" (n its
         index, the first one free from 1); at most 36 bytes. Address the device by node_id
-        OR device_address. Returns {id, panel} (id: the favourite's index)."""
+        OR device_address. Returns {id, panel, removed_links} (id: the favourite's index)."""
         return _write(
             node_id,
             device_address,
@@ -693,7 +732,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
     ) -> dict[str, Any]:
         """Rename the favourite control ``index`` (from project_smarttouch's favourites) of a
         SmartTouch panel in one undo step; at most 36 bytes. Address the device by node_id OR
-        device_address. Returns {id, panel}."""
+        device_address. Returns {id, panel, removed_links}."""
         return _write(
             node_id,
             device_address,
@@ -707,7 +746,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
     ) -> dict[str, Any]:
         """Delete the favourite control ``index`` of a SmartTouch panel in one undo step; the
         controls placed from it stay. Address the device by node_id OR device_address.
-        Returns {id, panel}."""
+        Returns {id, panel, removed_links}."""
         return _write(
             node_id,
             device_address,
@@ -727,7 +766,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         + column of its top left cell) of the page ``page_id`` of a SmartTouch panel, in one
         undo step: of its type and size, with its parameters and its name. Refused when it does
         not fit there or the page has no free control. Address the device by node_id OR
-        device_address. Returns {id, panel} (id: the new control's)."""
+        device_address. Returns {id, panel, removed_links} (id: the new control's)."""
         return _write(
             node_id,
             device_address,

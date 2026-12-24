@@ -13,6 +13,7 @@ configured region is read. All reads are read-only.
 
 from __future__ import annotations
 
+import contextlib
 import re
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
@@ -20,7 +21,11 @@ from typing import TYPE_CHECKING
 from xknx.exceptions import ManagementConnectionError, XKNXException
 from xknx.profile.const import ResourceObjectType
 
-from xknxeditor.download.errors import LoadStateError, VerificationError
+from xknxeditor.download.errors import (
+    DownloadError,
+    LoadStateError,
+    VerificationError,
+)
 from xknxeditor.download.merge import device_mask_version
 from xknxeditor.download.resources import (
     bcu1_association_table,
@@ -42,6 +47,7 @@ from xknxeditor.namespaces.intermediate.resource_name_t import ResourceName
 from .tables_decode import (
     DecodedGroupObject,
     DecodedLink,
+    TableDecodeError,
     decode_association_table,
     decode_association_table_b,
     decode_com_object_table,
@@ -53,7 +59,7 @@ from .tables_decode import (
 )
 
 if TYPE_CHECKING:
-    from collections.abc import Awaitable, Callable, Iterable, Iterator
+    from collections.abc import Awaitable, Callable, Generator, Iterable, Iterator
 
     from xknxeditor.download import DeviceProgrammer
     from xknxeditor.prod import Application, MasterData
@@ -77,6 +83,25 @@ class RawGroupCommunication:
     group_addresses: list[int]
     links: list[DecodedLink]
     group_objects: dict[int, DecodedGroupObject]
+    # The tables that could not be read: what they hold is missing above, not empty.
+    unread: tuple[str, ...] = ()
+
+
+# The parts of a configuration as errors and the lists of unread parts name them.
+_ADDRESS_TABLE = "group address table"
+_ASSOCIATION_TABLE = "association table"
+_GROUP_OBJECT_TABLE = "group object table"
+
+
+@contextlib.contextmanager
+def _reading(part: str) -> Generator[None]:
+    """Name ``part`` in an error that ends reading it. The error stays the same object: its
+    type decides whether the device is read again."""
+    try:
+        yield
+    except (DownloadError, XKNXException, TableDecodeError) as exc:
+        exc.args = (f"{exc} while reading the {part}",)
+        raise
 
 
 @dataclass(frozen=True, slots=True)
@@ -185,7 +210,10 @@ async def read_group_communication(
 
 
 async def read_property_values(
-    programmer: DeviceProgrammer, application: Application
+    programmer: DeviceProgrammer,
+    application: Application,
+    *,
+    unread: list[str] | None = None,
 ) -> dict[TypedPropertyKey, bytes]:
     """Read the interface-object properties that back the application's parameters.
 
@@ -199,8 +227,9 @@ async def read_property_values(
     object per instance), are read from every object of that type the device has, as the
     instances are only known once the parameters are decoded; a property the application
     shares with them is read as far as theirs. Absent or unreadable properties are skipped,
-    and elements after the first that cannot be read are left out. This is the raw material
-    property parameter recovery decodes.
+    and elements after the first that cannot be read are left out; ``unread`` gets the name
+    of each such property (the device does not tell an absent one from a protected one).
+    This is the raw material property parameter recovery decodes.
     """
     from xknxeditor.prod.parser_v2.application_indexer import ApplicationIndexer
     from xknxeditor.prod.parser_v2.encode import collect_writes
@@ -220,6 +249,7 @@ async def read_property_values(
     for target, key, size in _union_properties(application):
         needed[target] = max(needed.get(target, 0), size)
         stored.append((target, key))
+    unread = [] if unread is None else unread
     cache: dict[_PropertyTarget, bytes] = {}
     result: dict[TypedPropertyKey, bytes] = {}
     for target, key in stored:
@@ -229,7 +259,7 @@ async def read_property_values(
             if object_type is not None:
                 # Module instances keep parameters further on in the same property.
                 size = max(size, module_sizes.get((object_type, target[3]), 0))
-            cache[target] = await _read_target(programmer, target, size)
+            cache[target] = await _read_target(programmer, target, size, unread)
         if cache[target]:
             result[key] = cache[target]
     for (object_type, property_id), size in module_sizes.items():
@@ -242,7 +272,7 @@ async def read_property_values(
                 break  # no more objects of the type
             target = (None, object_type, occurrence, property_id)
             if target not in cache:
-                cache[target] = await _read_target(programmer, target, size)
+                cache[target] = await _read_target(programmer, target, size, unread)
             if cache[target]:
                 result[(None, object_type, property_id, occurrence)] = cache[target]
     return result
@@ -418,24 +448,39 @@ def _property_target(write: PropWrite) -> _PropertyTarget | None:
 
 
 async def _read_target(
-    programmer: DeviceProgrammer, target: _PropertyTarget, size: int
+    programmer: DeviceProgrammer,
+    target: _PropertyTarget,
+    size: int,
+    unread: list[str],
 ) -> bytes:
     """The property ``target`` as far as the device holds it, up to ``size`` octets (at
-    least its first element); empty when the device has no such object or property."""
+    least its first element); empty when the device has no such object or property.
+    ``unread`` gets its name when it, or an element the device holds, could not be read."""
     object_index, object_type, occurrence, property_id = target
-    try:
-        if object_index is None:
-            assert object_type is not None
-            object_index = await programmer.locate_object(object_type, occurrence)
-        data = await programmer.read_property(object_index, property_id)
-    except ManagementConnectionError:
-        raise
-    except (LoadStateError, VerificationError, XKNXException):
-        return b""
-    if data and len(data) < size:
-        data += await _read_more_elements(
-            programmer, (object_index, property_id), len(data), size
-        )
+    name = f"property {property_id} of object " + (
+        f"{object_index}"
+        if object_index is not None
+        else f"type {object_type} (occurrence {occurrence})"
+    )
+    with _reading(name):
+        try:
+            if object_index is None:
+                assert object_type is not None
+                object_index = await programmer.locate_object(object_type, occurrence)
+            data = await programmer.read_property(object_index, property_id)
+        except ManagementConnectionError:
+            raise
+        except (LoadStateError, VerificationError, XKNXException):
+            data = b""
+        if not data or object_index is None:
+            unread.append(name)
+        elif len(data) < size:
+            more, complete = await _read_more_elements(
+                programmer, (object_index, property_id), len(data), size
+            )
+            data += more
+            if not complete:
+                unread.append(f"{name} after octet {len(data)}")
     return data
 
 
@@ -462,12 +507,12 @@ def _property_sizes(
 
 async def _read_more_elements(
     programmer: DeviceProgrammer, key: tuple[int, int], width: int, size: int
-) -> bytes:
+) -> tuple[bytes, bool]:
     """The elements after the first of the property ``key`` (``width`` octets each, as the
     first read gave it) up to ``size`` octets, as far as the device holds them (its current
     number of elements, element 0), in frames that fit the APDU; those before an element that
-    cannot be read. A property of a single element holds a parameter of more octets than the
-    element has nowhere else: nothing more is read."""
+    cannot be read, and whether all of them were read. A property of a single element holds a
+    parameter of more octets than the element has nowhere else: nothing more is read."""
     object_index, property_id = key
     try:
         held = int.from_bytes(
@@ -478,22 +523,29 @@ async def _read_more_elements(
     except ManagementConnectionError:
         raise
     except (LoadStateError, VerificationError, XKNXException):
-        return b""
+        return b"", False
+    if not held:
+        # The first element is there, so the device did not tell its number of elements.
+        return b"", False
     count = min(-(-size // width), held)
     data = b""
     start = 2
     while start <= count:
         frame = min(per_frame, count - start + 1)
         try:
-            data += await programmer.read_property(
+            elements = await programmer.read_property(
                 object_index, property_id, count=frame, start_index=start
             )
         except ManagementConnectionError:
             raise
         except (LoadStateError, VerificationError, XKNXException):
-            break
+            return data, False
+        if len(elements) != frame * width:
+            # Which elements are missing is unknown, and those after them would move up.
+            return data, False
+        data += elements
         start += frame
-    return data
+    return data, True
 
 
 # Relative-segment ids embed the interface object index as "..._RS-<objidx>-...".
@@ -512,6 +564,7 @@ async def read_parameter_memory(
     application: Application,
     *,
     read_segment: SegmentReader | None = None,
+    unread: list[str] | None = None,
 ) -> dict[str, bytes]:
     """Read every non-empty code segment's current bytes off the device.
 
@@ -526,8 +579,11 @@ async def read_parameter_memory(
     the application's own load procedure writes nothing of (see :func:`_never_written`).
     This is the raw material parameter recovery matches against, keyed by segment id like
     the download image's segments (the user memory's included). ``read_segment`` reads the
-    segments outside the user memory instead of a read of each as a whole.
+    segments outside the user memory instead of a read of each as a whole. ``unread`` gets
+    the name of each segment that could not be read, not of those skipped because a
+    download writes nothing there.
     """
+    unread = [] if unread is None else unread
 
     async def read(segment_id: str, address: int, size: int) -> bytes | None:
         if read_segment is not None:
@@ -553,7 +609,10 @@ async def read_parameter_memory(
         }
         for segment_id, size in sizes.items():
             base = base_addresses.get(segment_id)
-            if not size or base is None:
+            if not size:
+                continue
+            if base is None:
+                unread.append(_segment_name(segment_id))
                 continue
             user = segment_id in user_memory
             if (
@@ -562,15 +621,18 @@ async def read_parameter_memory(
                 else _never_written(application, base, size)
             ):
                 continue
+            name = _segment_name(segment_id)
             try:
-                data = (
-                    await programmer.read_memory(base, size, user=True)
-                    if user
-                    else await read(segment_id, base, size)
-                )
+                with _reading(name):
+                    data = (
+                        await programmer.read_memory(base, size, user=True)
+                        if user
+                        else await read(segment_id, base, size)
+                    )
             except ManagementConnectionError:
                 raise
             except (LoadStateError, VerificationError, XKNXException):
+                unread.append(name)
                 continue
             if data is not None:
                 result[segment_id] = data
@@ -583,21 +645,30 @@ async def read_parameter_memory(
     for segment_id, size in sizes.items():
         if not size:
             continue
+        name = _segment_name(segment_id)
         match = _RELATIVE_SEGMENT.search(segment_id)
         if match is None:
+            unread.append(name)
             continue
         object_index = int(match.group(1))
         try:
-            base = await programmer.read_table_reference(object_index)
-            data = await read(segment_id, base + offsets.get(segment_id, 0), size)
+            with _reading(name):
+                base = await programmer.read_table_reference(object_index)
+                data = await read(segment_id, base + offsets.get(segment_id, 0), size)
         except ManagementConnectionError:
             raise
         except (LoadStateError, VerificationError, XKNXException):
             # Segment not allocated / no table reference / unreadable: skip it.
+            unread.append(name)
             continue
         if data is not None:
             result[segment_id] = data
     return result
+
+
+def _segment_name(segment_id: str) -> str:
+    """How errors and the list of unread parts name a code segment."""
+    return f"memory segment {segment_id}"
 
 
 async def _read_count_table(
@@ -635,24 +706,26 @@ async def _read_system_300(programmer: DeviceProgrammer) -> RawGroupCommunicatio
     properties (see :mod:`xknxeditor.download.tables_system300`): the address table and the
     association table elements without their count. Its group object elements carry the
     flags but no size, so the group objects are not read."""
-    address_object = await programmer.locate_object(ADDRESS_TABLE[0])
-    addresses = await _read_property_array(
-        programmer, address_object, ADDRESS_TABLE[1], 2
-    )
-    group_addresses = decode_group_address_table_b(
-        (len(addresses) // 2).to_bytes(2, "big") + addresses
-    )
-    association_object = await programmer.locate_object(ASSOCIATION_TABLE[0])
-    width = await programmer.read_property_element_size(
-        association_object, ASSOCIATION_TABLE[1]
-    )
-    associations = await _read_property_array(
-        programmer, association_object, ASSOCIATION_TABLE[1], width
-    )
-    links = decode_association_table_b(
-        (len(associations) // max(width, 1)).to_bytes(2, "big") + associations,
-        group_addresses,
-    )
+    with _reading(_ADDRESS_TABLE):
+        address_object = await programmer.locate_object(ADDRESS_TABLE[0])
+        addresses = await _read_property_array(
+            programmer, address_object, ADDRESS_TABLE[1], 2
+        )
+        group_addresses = decode_group_address_table_b(
+            (len(addresses) // 2).to_bytes(2, "big") + addresses
+        )
+    with _reading(_ASSOCIATION_TABLE):
+        association_object = await programmer.locate_object(ASSOCIATION_TABLE[0])
+        width = await programmer.read_property_element_size(
+            association_object, ASSOCIATION_TABLE[1]
+        )
+        associations = await _read_property_array(
+            programmer, association_object, ASSOCIATION_TABLE[1], width
+        )
+        links = decode_association_table_b(
+            (len(associations) // max(width, 1)).to_bytes(2, "big") + associations,
+            group_addresses,
+        )
     return RawGroupCommunication(
         device_address=None,
         group_addresses=group_addresses,
@@ -706,10 +779,11 @@ async def _read_memory_mapped(
     )
     # The address table's count includes the leading device-address entry, so the
     # table is count entries of two octets plus the count octet.
-    addr_bytes = await _read_count_table(
-        programmer, addr_address, count_width=1, entry_width=2
-    )
-    device_address, group_addresses = decode_group_address_table(addr_bytes)
+    with _reading(_ADDRESS_TABLE):
+        addr_bytes = await _read_count_table(
+            programmer, addr_address, count_width=1, entry_width=2
+        )
+        device_address, group_addresses = decode_group_address_table(addr_bytes)
 
     links: list[DecodedLink] = []
     association_table = static.association_table
@@ -719,24 +793,26 @@ async def _read_memory_mapped(
         # A pointer to the start of the declared segment is the segment's table
         # reference: the table lies at its offset in it, where the download writes it.
         segment_address = base_addresses[association_table.code_segment]
-        pointer = await _association_table_address(programmer, application)
-        assoc_address = (
-            pointer
-            if pointer is not None and pointer != segment_address
-            else segment_address + (association_table.offset or 0)
-        )
-        assoc_bytes = await _read_count_table(
-            programmer, assoc_address, count_width=1, entry_width=2
-        )
-        mask_version = device_mask_version(application)
-        links = decode_association_table(
-            assoc_bytes,
-            group_addresses,
-            reserved_slots=bcu1_association_table(mask_version)
-            or bcu2_association_table(mask_version),
-        )
+        with _reading(_ASSOCIATION_TABLE):
+            pointer = await _association_table_address(programmer, application)
+            assoc_address = (
+                pointer
+                if pointer is not None and pointer != segment_address
+                else segment_address + (association_table.offset or 0)
+            )
+            assoc_bytes = await _read_count_table(
+                programmer, assoc_address, count_width=1, entry_width=2
+            )
+            mask_version = device_mask_version(application)
+            links = decode_association_table(
+                assoc_bytes,
+                group_addresses,
+                reserved_slots=bcu1_association_table(mask_version)
+                or bcu2_association_table(mask_version),
+            )
 
     group_objects: dict[int, DecodedGroupObject] = {}
+    unread: tuple[str, ...] = ()
     com_object_table = static.com_object_table
     if (
         com_object_table is not None
@@ -771,11 +847,13 @@ async def _read_memory_mapped(
             highest = _highest_com_object_number(application)
             table_length = min(seg_size, header + (highest + 1) * record)
             try:
-                co_bytes = await programmer.read_memory(co_address, table_length)
+                with _reading(_GROUP_OBJECT_TABLE):
+                    co_bytes = await programmer.read_memory(co_address, table_length)
             except ManagementConnectionError:
                 raise
             except (LoadStateError, VerificationError, XKNXException):
                 co_bytes = b""
+                unread = (_GROUP_OBJECT_TABLE,)
             if co_bytes:
                 group_objects = (
                     decode_short_com_object_table(co_bytes)
@@ -792,6 +870,7 @@ async def _read_memory_mapped(
         group_addresses=group_addresses,
         links=links,
         group_objects=group_objects,
+        unread=unread,
     )
 
 
@@ -924,56 +1003,63 @@ async def _read_system_b(
     *,
     linked_objects_only: bool = False,
 ) -> RawGroupCommunication:
-    addr_base = await programmer.read_table_reference(
-        await programmer.locate_object(ResourceObjectType.OBJECT_ADDRESS_TABLE)
-    )
-    addr_bytes = await _read_count_table(
-        programmer, addr_base, count_width=2, entry_width=2
-    )
-    group_addresses = decode_group_address_table_b(addr_bytes)
+    with _reading(_ADDRESS_TABLE):
+        addr_base = await programmer.read_table_reference(
+            await programmer.locate_object(ResourceObjectType.OBJECT_ADDRESS_TABLE)
+        )
+        addr_bytes = await _read_count_table(
+            programmer, addr_base, count_width=2, entry_width=2
+        )
+        group_addresses = decode_group_address_table_b(addr_bytes)
 
-    assoc_base = await programmer.read_table_reference(
-        await programmer.locate_object(ResourceObjectType.OBJECT_ASSOCIATION_TABLE)
-    )
+    with _reading(_ASSOCIATION_TABLE):
+        assoc_base = await programmer.read_table_reference(
+            await programmer.locate_object(ResourceObjectType.OBJECT_ASSOCIATION_TABLE)
+        )
     # An association entry is [group address index + 1][group object number], with
     # one octet (format 0) or two octets (format 1) per field as the device reports.
-    go_base = await programmer.read_table_reference(
-        await programmer.locate_object(ResourceObjectType.OBJECT_GROUP_OBJECT_TABLE)
-    )
-    wide = await programmer.read_association_table_wide()
+    with _reading(_GROUP_OBJECT_TABLE):
+        go_base = await programmer.read_table_reference(
+            await programmer.locate_object(ResourceObjectType.OBJECT_GROUP_OBJECT_TABLE)
+        )
+    with _reading(_ASSOCIATION_TABLE):
+        wide = await programmer.read_association_table_wide()
     if wide is None:
         if application is not None:
             highest_number = _highest_com_object_number(application)
         else:
-            highest_number = int.from_bytes(
-                await programmer.read_memory(go_base, 2), "big"
-            )
+            with _reading(_GROUP_OBJECT_TABLE):
+                highest_number = int.from_bytes(
+                    await programmer.read_memory(go_base, 2), "big"
+                )
         wide = association_table_wide(len(group_addresses), highest_number)
-    assoc_bytes = await _read_count_table(
-        programmer, assoc_base, count_width=2, entry_width=4 if wide else 2
-    )
-    links = decode_association_table_b(assoc_bytes, group_addresses)
+    with _reading(_ASSOCIATION_TABLE):
+        assoc_bytes = await _read_count_table(
+            programmer, assoc_base, count_width=2, entry_width=4 if wide else 2
+        )
+        links = decode_association_table_b(assoc_bytes, group_addresses)
 
     # The group object table's count is the highest object number; every number
     # 1..highest has a two-octet record.
-    if linked_objects_only:
-        highest = int.from_bytes(await programmer.read_memory(go_base, 2), "big")
-        linked = [
-            link.group_object_number
-            for link in links
-            if 1 <= link.group_object_number <= highest
-        ]
-        group_objects: dict[int, DecodedGroupObject] = {}
-        for first, count in _record_ranges(
-            linked, max(programmer.memory_chunk_size // 2, 1)
-        ):
-            data = await programmer.read_memory(go_base + first * 2, count * 2)
-            group_objects.update(decode_group_object_records_b(first, data))
-    else:
-        go_bytes = await _read_count_table(
-            programmer, go_base, count_width=2, entry_width=2
-        )
-        group_objects = decode_group_object_table_b(go_bytes)
+    with _reading(_GROUP_OBJECT_TABLE):
+        if linked_objects_only:
+            highest = int.from_bytes(await programmer.read_memory(go_base, 2), "big")
+            linked = [
+                link.group_object_number
+                for link in links
+                if 1 <= link.group_object_number <= highest
+            ]
+            group_objects: dict[int, DecodedGroupObject] = {}
+            for first, count in _record_ranges(
+                linked, max(programmer.memory_chunk_size // 2, 1)
+            ):
+                data = await programmer.read_memory(go_base + first * 2, count * 2)
+                group_objects.update(decode_group_object_records_b(first, data))
+        else:
+            go_bytes = await _read_count_table(
+                programmer, go_base, count_width=2, entry_width=2
+            )
+            group_objects = decode_group_object_table_b(go_bytes)
 
     return RawGroupCommunication(
         device_address=None,

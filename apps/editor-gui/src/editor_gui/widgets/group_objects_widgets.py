@@ -3,7 +3,7 @@ including the group-address assignment column with linking/unlinking.
 """
 
 import time
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -44,7 +44,7 @@ from editor_gui.widgets.tables import (
     table_header,
     table_header_menu,
 )
-from editor_gui.widgets.tree import tree_node
+from editor_gui.widgets.tree import VisibleRows, row_height, tree_node
 from xknxeditor.proj.core.addressing import GroupAddressStyle
 from xknxeditor.proj.core.text_limits import MAX_NAME
 
@@ -67,6 +67,28 @@ class _CopiedObject:
     links: list[tuple[int, bool]]  # (ga_id, is_sending), in the source's display order
     # attr -> value (C/R/W/T/U)
     flags: dict[str, bool] = field(default_factory=dict[str, bool])
+
+
+@dataclass
+class _PickerGroup:
+    """A group range in the window for linking, with what is shown in it."""
+
+    id: int
+    label: str
+    groups: "list[_PickerGroup]"
+    addresses: list[tuple[int, str]]
+
+
+@dataclass
+class _PickerRows:
+    """What the window for linking lists, worked out once for each ``source`` (the project's groups
+    or addresses: another list after each change), search and set of linked addresses."""
+
+    source: list[Any]
+    linked: set[int]
+    needle: str
+    groups: list[_PickerGroup]
+    addresses: list[tuple[int, str]]
 
 
 # Colour of the last value a group address was seen carrying, by what the object does with it
@@ -336,6 +358,8 @@ class GroupObjectsTable:
         self._add_open = False
         self._add_device: Device | None = None
         self._add_co: ComObject | None = None
+        self._picker_rows: _PickerRows | None = None
+        self._picker_view = VisibleRows()
 
     def render(
         self,
@@ -348,6 +372,7 @@ class GroupObjectsTable:
             # The window and the popup are for an object of the project before.
             self._add_open = False
             self._add_device = self._add_co = None
+            self._picker_rows = None
             self._open_desc_popup = False
             self._desc_popup_device = self._desc_popup_co_id = None
         if self._filter_device is not device:
@@ -1162,48 +1187,104 @@ class GroupObjectsTable:
             )
             needle = self._picker_filter.lower()
             if imgui.begin_child("##ga_list", imgui.ImVec2(0.0, 0.0)):
-                if self._get_ga_range_tree is not None:
-                    # Show the group-address folder tree (ranges), collapsed by default; a filter
-                    # force-opens matching folders.
-                    for node in self._get_ga_range_tree():
-                        self._render_ga_range(node, db_id, already, needle)
-                else:
-                    for ga_id, text in get_all_group_addresses():
-                        if ga_id in already or (needle and needle not in text.lower()):
-                            continue
-                        if imgui.selectable(f"{text}##pick{db_id}_{ga_id}", False)[0]:
-                            self._on_link(db_id, ga_id)
+                # The group-address folder tree (ranges), collapsed by default; a filter shows
+                # the matching folders open. Without a tree, the addresses alone.
+                rows = self._rows_to_pick(get_all_group_addresses, already, needle)
+                self._picker_view.begin()
+                for group in rows.groups:
+                    self._render_picker_group(group, db_id, searching=bool(needle))
+                self._render_picker_addresses(rows.addresses, db_id)
             imgui.end_child()
         imgui.end()
 
-    def _render_ga_range(
-        self, node: Any, db_id: int, already: set[int], needle: str
+    def _rows_to_pick(
+        self,
+        get_all_group_addresses: GroupAddressCatalog,
+        linked: set[int],
+        needle: str,
+    ) -> _PickerRows:
+        tree = self._get_ga_range_tree
+        source: list[Any] = get_all_group_addresses() if tree is None else tree()
+        rows = self._picker_rows
+        if (
+            rows is None
+            or rows.source is not source
+            or rows.linked != linked
+            or rows.needle != needle
+        ):
+            groups: list[_PickerGroup] = []
+            addresses: list[tuple[int, str]] = []
+            if tree is None:
+                addresses = _addresses_to_pick(source, linked, needle)
+            else:
+                groups = _groups_to_pick(source, linked, needle)
+            rows = _PickerRows(source, linked, needle, groups, addresses)
+            self._picker_rows = rows
+        return rows
+
+    def _render_picker_group(
+        self, group: _PickerGroup, db_id: int, *, searching: bool
     ) -> None:
-        """One group-range folder in the link picker; recurses into children and lists selectable
-        group addresses. While filtering, only matching folders/addresses show (folder auto-open)."""
-        if needle and not self._range_matches(node, needle):
+        """One group-range folder in the link picker, with its folders and group addresses."""
+        # Ids of their own while searching, when every group is open: the groups are open or
+        # closed as before once the search is cleared.
+        label = f"{group.label}##{'grfound' if searching else 'grpick'}{group.id}"
+        opened = drawn = False
+        for _ in self._picker_view.rows(1, row_height(), 0.0):
+            if searching:
+                imgui.set_next_item_open(True, imgui.Cond_.always)
+            opened, drawn = tree_node(label), True
+            self._picker_view.drawn()
+        if not drawn:
+            # What tree_node would return and do.
+            opened = searching or imgui.get_state_storage().get_bool(
+                imgui.get_id(label)
+            )
+            if opened:
+                imgui.tree_push(label)
+        if not opened:
             return
-        label = f"{ga_range_label(node)}##grpick{node.id}"
-        if needle:
-            imgui.set_next_item_open(True, imgui.Cond_.always)
-        if not tree_node(label):
-            return
-        for child in node.children:
-            self._render_ga_range(child, db_id, already, needle)
-        for ga in node.group_addresses:
-            if ga.id in already:
-                continue
-            text = f"{ga.text}  {ga.name}"
-            if needle and needle not in text.lower():
-                continue
-            if imgui.selectable(f"{text}##pick{db_id}_{ga.id}", False)[0]:
-                self._on_link(db_id, ga.id)
+        for child in group.groups:
+            self._render_picker_group(child, db_id, searching=searching)
+        self._render_picker_addresses(group.addresses, db_id)
         imgui.tree_pop()
 
-    def _range_matches(self, node: Any, needle: str) -> bool:
-        """True if this range or any descendant has a group address matching ``needle``."""
-        if any(
-            needle in f"{ga.text}  {ga.name}".lower() for ga in node.group_addresses
-        ):
-            return True
-        return any(self._range_matches(child, needle) for child in node.children)
+    def _render_picker_addresses(
+        self, addresses: list[tuple[int, str]], db_id: int
+    ) -> None:
+        """The group addresses to link, one line each; a click links."""
+        height = imgui.get_text_line_height() + imgui.get_style().item_spacing.y
+        for index in self._picker_view.rows(len(addresses), float(int(height))):
+            ga_id, text = addresses[index]
+            clicked = imgui.selectable(f"{text}##pick{db_id}_{ga_id}", False)[0]
+            self._picker_view.drawn()
+            if clicked:
+                self._on_link(db_id, ga_id)
+
+
+def _addresses_to_pick(
+    addresses: Iterable[tuple[int, str]], linked: set[int], needle: str
+) -> list[tuple[int, str]]:
+    """The ``addresses`` not ``linked`` yet that match the search, each text on one line."""
+    return [
+        (ga_id, text.replace("\n", " "))
+        for ga_id, text in addresses
+        if ga_id not in linked and needle in text.lower()
+    ]
+
+
+def _groups_to_pick(
+    nodes: Iterable[Any], linked: set[int], needle: str
+) -> list[_PickerGroup]:
+    """The group ranges ``nodes`` with what is shown in them; while searching only those in which
+    a group address matches, also one that is linked already."""
+    groups: list[_PickerGroup] = []
+    for node in nodes:
+        texts = [(ga.id, f"{ga.text}  {ga.name}") for ga in node.group_addresses]
+        inner = _groups_to_pick(node.children, linked, needle)
+        if needle and not inner and not any(needle in t.lower() for _id, t in texts):
+            continue
+        label = ga_range_label(node).replace("\n", " ")
+        addresses = _addresses_to_pick(texts, linked, needle)
+        groups.append(_PickerGroup(node.id, label, inner, addresses))
+    return groups

@@ -259,6 +259,16 @@ def edit_being_stored() -> bool:
     )
 
 
+@dataclass(frozen=True, slots=True)
+class _EditTargets:
+    """What a parameter edit changes: the devices edited together (none: the shown one), or with
+    the shown device all identical ones or its other channels."""
+
+    selected: tuple[int, ...]
+    identical: bool
+    channels: bool
+
+
 def leave_text_field() -> bool:
     """End the typing in a text field of the window being drawn, as clicking elsewhere does: the
     field reports its edit when it is drawn next, also in this frame. Whether there was one."""
@@ -439,7 +449,10 @@ class ConfigurePanel:
         self._get_selected_device = get_selected_device
         self._set_selected_device = set_selected_device
         self._on_param_change = on_param_change
-        self._native_confirmation: tuple[Device, str, str, str] | None = None
+        # An edit that asks first: device, parameter, value, question and what it changes.
+        self._native_confirmation: tuple[Device, str, str, str, _EditTargets] | None = (
+            None
+        )
         self._buttons = buttons
         self._get_help = get_help
         self._get_icon = get_icon
@@ -466,12 +479,14 @@ class ConfigurePanel:
         self._get_selected_node_ids = get_selected_node_ids
         self._on_param_change_selected = on_param_change_selected
         self._diff_refs: frozenset[str] = frozenset()
-        self._diff_selection: frozenset[tuple[int, int]] = frozenset()
+        self._diff_devices: list[Device] = []
         self._multi_targets: list[int] = []
         # The device shown last, and whether it is still shown although another one is
         # selected (see _current_device).
         self._shown_device: Device | None = None
         self._holding = False
+        # The imgui windows the panel's sections were drawn in last, by section.
+        self._window_ids: dict[str, int] = {}
         self._on_individual_address_change = on_individual_address_change
         self._on_name_change = on_name_change
         self._on_description_change = on_description_change
@@ -502,10 +517,10 @@ class ConfigurePanel:
         self._reset_erase_idx = 0
         self._open_change_confirm = False
         # Parameter count + module ("Channels") tables, derived from the device UI tree every frame
-        # otherwise (count_parameters + build_module_tables walk the whole tree with regex). Keyed by
-        # id(ui_nodes): device.get_ui() returns a fresh list when a parameter edit rebuilds the UI, so
-        # the id changes exactly when the derived data must be recomputed.
-        self._ui_derived_key: int | None = None
+        # otherwise (count_parameters + build_module_tables walk the whole tree with regex). Kept with
+        # the list it is derived from: device.get_ui() returns a fresh one when a parameter edit
+        # rebuilds the UI. (Not with its id alone, which a new list can get from the old one.)
+        self._ui_derived_nodes: list[UiNode] | None = None
         self._ui_derived: tuple[int, list[ModuleTable]] | None = None
         self._manual_busy: bool = False  # a manual lookup thread is running
         self._group_objects_table = GroupObjectsTable(
@@ -623,6 +638,7 @@ class ConfigurePanel:
     def _follow_project(self, window: str) -> None:
         """Once another project is open: no dialog of ``window`` stays, and nothing noted for a
         device goes on for the one with its id there."""
+        self._window_ids[window] = imgui.internal.get_current_window().root_window.id_
         if self._window_sessions[window].switched():
             close_dialogs_here()
         if not self._session.switched():
@@ -634,6 +650,9 @@ class ConfigurePanel:
         self._native_confirmation = None
         self._edit_plugin_params_override.clear()
         self._multi_targets = []
+        self._diff_devices = []
+        self._ui_derived_nodes = None
+        self._ui_derived = None
         self._help = None
         self._shown_device = None
         self._buffer_device_id = None
@@ -648,7 +667,8 @@ class ConfigurePanel:
 
         A field stores its edit when it loses the focus, which is reported to the field a frame
         later. When that happens by selecting another device, the device shown so far stays
-        shown until then, so the edit is stored for it and not dropped or given to the other."""
+        shown until then, so the edit is stored for it and not dropped or given to the other.
+        A field that kept the focus (an MCP client selects another device) loses it here."""
         devices = self._get_devices()
         if not devices:
             return None
@@ -658,19 +678,32 @@ class ConfigurePanel:
             self._set_selected_device(device)
         shown = self._shown_device
         self._holding = False
-        if (
-            shown is not None
-            and shown.node_id != device.node_id
-            and edit_being_stored()
-        ):
+        if shown is not None and shown.node_id != device.node_id:
             # The current object of that device: storing the edit may have rebuilt it.
             current = next((d for d in devices if d.node_id == shown.node_id), None)
-            if current is not None:
+            if self._field_in_use():
+                if current is None:
+                    drop_active_edit()  # its device was deleted
+                else:
+                    imgui.internal.clear_active_id()
+            if current is not None and edit_being_stored():
                 self._holding = True
                 self._shown_device = current
                 return current
         self._shown_device = device
         return device
+
+    def _field_in_use(self) -> bool:
+        """Whether a field of the panel's windows has the focus. The same field of another device
+        would take over the text in it."""
+        context = imgui.get_current_context()
+        window = context.active_id_window
+        return (
+            context.active_id != 0
+            # The bindings type the window as non-optional, but it is None without one.
+            and window is not None  # pyright: ignore[reportUnnecessaryComparison]
+            and window.root_window.id_ in self._window_ids.values()
+        )
 
     def _begin_details(self) -> None:
         self._lv_seq = 0  # reset per-frame id counter for _render_label_value
@@ -1425,6 +1458,9 @@ class ConfigurePanel:
         self._begin_details()
         self._render_title_row(device)
         imgui.separator()
+        # For every tab with parameters, whichever is open.
+        joint = self._joint_devices(device)
+        self._multi_targets = [d.node_id for d in joint] if len(joint) > 1 else []
         self._render_native_confirmation(device)
         if not self._ready(device):
             _render_loading_application()
@@ -1456,25 +1492,7 @@ class ConfigurePanel:
                         S.CONFIGURE_PARAM_FILTER_HINT,
                         self._param_filter,
                     )
-                    joint = self._joint_devices(device)
-                    differing: frozenset[str] = frozenset()
-                    if len(joint) > 1:
-                        self._multi_targets = [d.node_id for d in joint]
-                        differing = self._differing_refs(joint)
-                        imgui.text_disabled(
-                            S.CONFIGURE_MULTI_EDIT(len(joint)).format(count=len(joint))
-                        )
-                    else:
-                        self._multi_targets = []
-                        if (
-                            self._render_multi_fill_toggle(device)
-                            and self._on_param_change_channels is not None
-                        ):
-                            _same_line_if_fits_checkbox(S.CONFIGURE_APPLY_ALL_CHANNELS)
-                        if self._on_param_change_channels is not None:
-                            _, self._apply_all_channels = checkbox(
-                                S.CONFIGURE_APPLY_ALL_CHANNELS, self._apply_all_channels
-                            )
+                    differing = self._render_edit_targets(device, joint)
                     help_text = self._help_text(device) if self.show_help else None
                     imgui.begin_disabled(device.script_running)
                     render_ui_tree(
@@ -1520,13 +1538,17 @@ class ConfigurePanel:
                         S.CONFIGURE_PARAM_FILTER_HINT,
                         self._module_filter,
                     )
+                    differing = self._render_edit_targets(device, joint)
+                    imgui.begin_disabled(device.script_running)
                     render_module_tables(
                         device,
                         module_tables,
                         self._dispatch_param,
                         filter_text=self._module_filter,
                         get_icon=self._icon_getter(device),
+                        differing_refs=differing,
                     )
+                    imgui.end_disabled()
                     imgui.end_tab_item()
 
             # "DALI (Bus)" tab: live commissioning of an MDT DALI gateway (scan/identify/install).
@@ -1701,18 +1723,17 @@ class ConfigurePanel:
     def _ui_derived_tables(
         self, ui_nodes: list[UiNode]
     ) -> tuple[int, list[ModuleTable]]:
-        """Parameter count and module ("Channels") tables for the device UI tree, cached by
-        id(ui_nodes). Both walk the whole tree (count_parameters, build_module_tables with regex) and
+        """Parameter count and module ("Channels") tables for the device UI tree, cached for the
+        list ``ui_nodes``. Both walk the whole tree (count_parameters, build_module_tables with regex) and
         ran every frame of the Configure panel — build_module_tables even when its tab is inactive,
         only to decide tab visibility. device.get_ui() returns a fresh list after a parameter edit, so
-        the id key recomputes exactly then."""
-        key = id(ui_nodes)
-        if self._ui_derived_key != key or self._ui_derived is None:
+        this recomputes exactly then."""
+        if self._ui_derived_nodes is not ui_nodes or self._ui_derived is None:
             self._ui_derived = (
                 count_parameters(ui_nodes),
                 build_module_tables(ui_nodes),
             )
-            self._ui_derived_key = key
+            self._ui_derived_nodes = ui_nodes
         return self._ui_derived
 
     def _render_master_reset(self, device: Device, enabled: bool) -> None:
@@ -1762,6 +1783,29 @@ class ConfigurePanel:
             1 for d in self._get_devices() if getattr(d.app, "id", None) == app_id
         )
 
+    def _render_edit_targets(
+        self, device: Device, joint: list[Device]
+    ) -> frozenset[str]:
+        """What an edit in the tab changes besides the shown device: the devices selected with it
+        or, to choose, all identical ones or all channels. Returns the parameters whose value
+        differs between the selected devices."""
+        if len(joint) > 1:
+            imgui.text_disabled(
+                S.CONFIGURE_MULTI_EDIT(len(joint)).format(count=len(joint))
+            )
+            return self._differing_refs(joint)
+        self._diff_devices = []
+        if (
+            self._render_multi_fill_toggle(device)
+            and self._on_param_change_channels is not None
+        ):
+            _same_line_if_fits_checkbox(S.CONFIGURE_APPLY_ALL_CHANNELS)
+        if self._on_param_change_channels is not None:
+            _, self._apply_all_channels = checkbox(
+                S.CONFIGURE_APPLY_ALL_CHANNELS, self._apply_all_channels
+            )
+        return frozenset()
+
     def _render_multi_fill_toggle(self, device: Device) -> bool:
         """Multi-fill toggle: apply parameter edits to all identical devices at once. Returns
         whether it is shown."""
@@ -1804,13 +1848,14 @@ class ConfigurePanel:
 
     def _differing_refs(self, joint: list[Device]) -> frozenset[str]:
         """Cached set of ref_ids whose value diverges across ``joint``. Recomputed only when the
-        selection changes (computing it builds every device's DynamicUI, far too costly per frame).
-        The key includes each device's object identity, so a rebuild (undo/redo, import, any _bump
-        that recreates Device objects) invalidates it — an in-place param edit keeps it (we drop the
-        just-edited ref explicitly in _dispatch_param)."""
-        key = frozenset((d.node_id, id(d)) for d in joint)
-        if key != self._diff_selection:
-            self._diff_selection = key
+        selection changes (computing it builds every device's DynamicUI, far too costly per frame),
+        when a device was built again (undo/redo, import, any _bump that recreates Device objects)
+        and after an edit of them (see _apply_param)."""
+        kept = self._diff_devices
+        if len(kept) != len(joint) or any(
+            a is not b for a, b in zip(kept, joint, strict=True)
+        ):
+            self._diff_devices = joint
             self._diff_refs = differing_param_refs(joint)
         return self._diff_refs
 
@@ -1953,7 +1998,18 @@ class ConfigurePanel:
         try:
             self._apply_param(device, ref_id, value)
         except NativeConfirmationRequired as exc:
-            self._native_confirmation = (device, ref_id, value, str(exc))
+            self._native_confirmation = (
+                device,
+                ref_id,
+                value,
+                str(exc),
+                self._edit_targets(),
+            )
+
+    def _edit_targets(self) -> _EditTargets:
+        return _EditTargets(
+            tuple(self._multi_targets), self._apply_all, self._apply_all_channels
+        )
 
     def _render_native_confirmation(self, device: Device) -> None:
         from editor_gui.native_pages import confirmed_native_changes
@@ -1961,8 +2017,13 @@ class ConfigurePanel:
         pending = self._native_confirmation
         if pending is None:
             return
-        source, ref, value, message = pending
-        if source.node_id != device.node_id or source.app is not device.app:
+        source, ref, value, message, targets = pending
+        if (
+            source.node_id != device.node_id
+            or source.app is not device.app
+            # It would change other devices or channels than it was asked for.
+            or targets != self._edit_targets()
+        ):
             self._native_confirmation = None
             return
         imgui.text_wrapped(message)
@@ -1979,9 +2040,8 @@ class ConfigurePanel:
         identical devices (multi-fill toggle), or to just this device."""
         if self._multi_targets and self._on_param_change_selected is not None:
             self._on_param_change_selected(self._multi_targets, ref_id, value)
-            self._diff_refs = self._diff_refs - {
-                ref_id
-            }  # now converged across the subset
+            # Compared again: a device may have kept its value.
+            self._diff_devices = []
         elif self._apply_all and self._on_param_change_all is not None:
             self._on_param_change_all(device, ref_id, value)
         elif self._apply_all_channels and self._on_param_change_channels is not None:
