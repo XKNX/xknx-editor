@@ -562,6 +562,24 @@ msgstr "Utiliser le mode NAT"
 msgid "No configured connections yet."
 msgstr "Aucune connexion configurée pour l'instant."
 
+msgid "This is a multicast address. No interface can have it."
+msgstr "Ceci est une adresse multicast. Aucune interface ne peut l'avoir."
+
+msgid "The editor cannot connect to an IPv6 address. Enter an IPv4 address or a host name."
+msgstr "L'éditeur ne peut pas se connecter à une adresse IPv6. Saisissez une adresse IPv4 ou un nom d'hôte."
+
+msgid "{mine} was also changed elsewhere, to {theirs}. OK keeps the entry as it is here."
+msgstr "{mine} a aussi été modifié ailleurs, en {theirs}. OK conserve l'entrée telle qu'elle est ici."
+
+msgid "{mine} was deleted elsewhere. OK adds it again."
+msgstr "{mine} a été supprimé ailleurs. OK l'ajoute de nouveau."
+
+msgid "{theirs} was deleted here but changed elsewhere, so it is listed again. OK keeps it."
+msgstr "{theirs} a été supprimé ici mais modifié ailleurs, et figure donc de nouveau dans la liste. OK conserve l'entrée."
+
+msgid "The project is no longer open. The connection was not set as its connection."
+msgstr "Le projet n'est plus ouvert. La connexion n'a pas été définie comme sa connexion."
+
 msgid "The address is neither an IP address nor a valid host name."
 msgstr "L'adresse n'est ni une adresse IP ni un nom d'hôte valide."
 

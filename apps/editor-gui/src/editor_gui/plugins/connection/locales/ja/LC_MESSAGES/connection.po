@@ -558,6 +558,24 @@ msgstr "NAT モードを使用"
 msgid "No configured connections yet."
 msgstr "構成済みの接続はまだありません。"
 
+msgid "This is a multicast address. No interface can have it."
+msgstr "これはマルチキャストアドレスです。インターフェースのアドレスには使用できません。"
+
+msgid "The editor cannot connect to an IPv6 address. Enter an IPv4 address or a host name."
+msgstr "エディターは IPv6 アドレスに接続できません。IPv4 アドレスまたはホスト名を入力してください。"
+
+msgid "{mine} was also changed elsewhere, to {theirs}. OK keeps the entry as it is here."
+msgstr "{mine} は別の場所でも {theirs} に変更されました。OK を押すと、ここでの内容が保持されます。"
+
+msgid "{mine} was deleted elsewhere. OK adds it again."
+msgstr "{mine} は別の場所で削除されました。OK を押すと、再び追加されます。"
+
+msgid "{theirs} was deleted here but changed elsewhere, so it is listed again. OK keeps it."
+msgstr "{theirs} はここで削除されましたが、別の場所で変更されたため、再び一覧に表示されています。OK を押すと保持されます。"
+
+msgid "The project is no longer open. The connection was not set as its connection."
+msgstr "プロジェクトはすでに開かれていません。接続はプロジェクトの接続として設定されませんでした。"
+
 msgid "The address is neither an IP address nor a valid host name."
 msgstr "このアドレスは IP アドレスでも有効なホスト名でもありません。"
 

@@ -37,7 +37,7 @@ from editor_gui.plugins.connection.busmonitor import (
 )
 from editor_gui.plugins.connection.configured import (
     ConfiguredConnection,
-    host_valid,
+    host_error,
     parse_fields,
     parse_parameter,
     unique_name,
@@ -348,6 +348,8 @@ class ConnectionPlugin:
     _project_restore: _KeptSettings | None = None
     _configured: tuple[ConfiguredConnection, ...] = ()
     _configured_dialog: ConfiguredConnectionsDialog | None = None
+    # The project the dialog was opened for (its session, see ProjectService.download_generation).
+    _configured_project = -1
     _configured_in_settings = False
     _ip_after_usb = False
 
@@ -535,6 +537,7 @@ class ConnectionPlugin:
             self._apply_configured,
             notify=api.notify or (lambda _text: None),
             warn=api.tell_refused,
+            stored=self._stored_configured,
         )
         self._configured_in_settings = False
         api.connection.operation_connector = _OperationConnector(self)
@@ -669,8 +672,9 @@ class ConnectionPlugin:
     ) -> ConfiguredConnection:
         """Add a connection (an empty name: the next free default one); the one added. Raises
         ``ValueError`` for an address no interface can have."""
-        if not host_valid(connection.host):
-            raise ValueError(S.CONFIGURED_HOST_INVALID)
+        error = host_error(connection.host)
+        if error is not None:
+            raise ValueError(error)
         if not connection.name:
             connection = replace(
                 connection,
@@ -704,11 +708,25 @@ class ConnectionPlugin:
         if dialog is None or dialog.is_open:
             return
         self._configured_in_settings = in_settings
+        self._configured_project = self._api.project.download_generation
         dialog.open(
             self._configured,
             self.project_connection(),
             project_open=self._api.project.is_open,
         )
+
+    def _stored_configured(
+        self,
+    ) -> tuple[list[ConfiguredConnection], ConfiguredConnection | None]:
+        """What the Configured Connections dialog's OK has to keep: the connections, and the
+        project's connection. With another project open, that of the project it was opened for."""
+        dialog = self._configured_dialog
+        if (
+            dialog is not None
+            and self._api.project.download_generation != self._configured_project
+        ):
+            return self.configured_connections, dialog.project_before
+        return self.configured_connections, self.project_connection()
 
     def _apply_configured(
         self,
@@ -717,10 +735,15 @@ class ConnectionPlugin:
         changed: bool,
     ) -> None:
         """The Configured Connections dialog's OK: the connections, and the project's
-        connection when its marking changed."""
+        connection when its marking changed. Not that of another project opened meanwhile (over
+        MCP)."""
         self.set_configured_connections(connections)
-        if changed:
-            self.set_project_connection(project)
+        if not changed:
+            return
+        if self._api.project.download_generation != self._configured_project:
+            self._api.tell_refused(S.CONFIGURED_PROJECT_CHANGED)
+            return
+        self.set_project_connection(project)
 
     def tunnel_type_of(self, connection: ConfiguredConnection) -> ConnectionType:
         """The tunnelling a configured connection uses: its protocol; for Automatic TCP when a
