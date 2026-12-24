@@ -7,7 +7,7 @@ from collections.abc import (
     Mapping,
 )
 from dataclasses import dataclass
-from typing import TYPE_CHECKING, cast
+from typing import TYPE_CHECKING, NamedTuple, cast
 
 from editor_gui.concurrency import (
     io_guarded,
@@ -15,6 +15,7 @@ from editor_gui.concurrency import (
 )
 from editor_gui.device import (
     Device,
+    UnloadedDevice,
 )
 from editor_gui.device_info import serial_to_project
 from editor_gui.plugins.project.commissioning import LOADED_PARTS, pending_download_text
@@ -35,8 +36,15 @@ if TYPE_CHECKING:
     from xknxeditor.download.ip_config import IpDeviceConfig
     from xknxeditor.download.ip_secure import IpSecureConfig
     from xknxeditor.download.scope import DownloadScope, PartialDownload
+    from xknxeditor.proj.models import Device as DeviceRow
 
-__all__ = ["_ALL_LOADED", "DownloadsMixin", "IpSettings", "_parse_individual_address"]
+__all__ = [
+    "_ALL_LOADED",
+    "DownloadsMixin",
+    "IpSettings",
+    "RouterWithoutSecuredRouting",
+    "_parse_individual_address",
+]
 
 # Which commissioning "loaded" flags a successful download of each scope sets (keyed by
 # DownloadScope.value). FULL/UNLOAD_ALL set all true/false, UNLOAD clears the application's part
@@ -69,6 +77,19 @@ _COMMISSIONING_BY_SCOPE: dict[str, dict[str, bool]] = {
 
 def _filter_table_digest(table: bytes) -> str:
     return hashlib.sha256(table).hexdigest()
+
+
+class RouterWithoutSecuredRouting(NamedTuple):
+    """A KNXnet/IP router that is cut off once the routing on the IP backbone is secured, and
+    whether its application supports secured routing."""
+
+    node_id: int
+    supports_it: bool
+
+
+def _routes_secured(device: Device) -> bool:
+    """Whether the application has a bus interface for the routing, which can be secured."""
+    return any(access == "Routing" for _ref, access, _index in _bus_interfaces(device))
 
 
 def _parse_individual_address(text: str) -> int | None:
@@ -211,36 +232,95 @@ class DownloadsMixin(Declared):
     @revision_cached
     def fixed_ip_configs(self) -> dict[int, dict[str, str]]:
         """The stored IP settings (``IPConfig``) of the devices, by node id, that a download gives
-        a fixed address: IP devices on a line whose application leaves its IP configuration to
-        the tool. A program whose product file cannot be read is left out: who sets it is not
-        known then."""
-        from xknxeditor.prod.errors import ArchiveError
+        a fixed address (see :meth:`_tool_sets_ip`)."""
         from xknxeditor.proj.core.ip_settings import ASSIGN_FIXED
 
         if self._pid is None:
             return {}
         written: dict[str, bool] = {}
-        configs: dict[int, dict[str, str]] = {}
+        return {
+            row.id: row.ip_config
+            for row in self._svc.devices(self._pid)
+            if row.ip_config
+            and row.ip_config.get("Assign") == ASSIGN_FIXED
+            and self._tool_sets_ip(row, written)
+        }
+
+    def _tool_sets_ip(self, row: "DeviceRow", known: dict[str, bool]) -> bool:
+        """Whether a download writes the device's IP settings: that of an IP device on a line
+        whose application leaves its IP configuration to the tool. Not for a program whose
+        product file cannot be read: who sets it is not known then. ``known``: the answers of
+        the programs asked for before."""
+        from xknxeditor.prod.errors import ArchiveError
+
+        program = row.hardware2program_ref_id
+        if not program or row.segment_id is None:
+            return False
+        if program not in known:
+            try:
+                known[program] = (
+                    self._catalog.hardware_is_ip_enabled(program)
+                    and self._catalog.ip_config(program) == "Tool"
+                )
+            except (OSError, ArchiveError, zipfile.BadZipFile):
+                known[program] = False
+        return known[program]
+
+    def multicast_address_devices(self) -> list[int]:
+        """The devices whose download writes the routing multicast address of the backbone: it is
+        one of the IP settings (:meth:`ip_download_config`)."""
+        if self._pid is None:
+            return []
+        known: dict[str, bool] = {}
+        return [
+            row.id
+            for row in self._svc.devices(self._pid)
+            if self._tool_sets_ip(row, known)
+        ]
+
+    def latency_devices(self) -> list[int]:
+        """The devices whose download writes the network latency of the backbone: it goes with the
+        KNX IP Secure settings (:meth:`ip_secure_config`)."""
+        return [
+            device.node_id
+            for device in self._secured_ip_devices()
+            if self.ip_secure_config(device, self.keyring) is not None
+        ]
+
+    def backbone_key_devices(self) -> list[int]:
+        """The devices whose download writes the backbone key once the backbone is secured: those
+        with KNX IP Secure settings that route (as :meth:`_routing_key` tells)."""
+        return [
+            device.node_id
+            for device in self._secured_ip_devices()
+            if _routes_secured(device)
+        ]
+
+    def _secured_ip_devices(self) -> list[Device]:
+        """The IP devices on a line that support KNX IP Secure and are downloaded secured: with
+        their Tool Key of the project or, without keys in it, of the loaded keyring."""
+        if self._pid is None:
+            return []
+        devices: list[Device] = []
         for row in self._svc.devices(self._pid):
-            config, program = row.ip_config, row.hardware2program_ref_id
-            if (
-                not config
-                or not program
-                or row.segment_id is None
-                or config.get("Assign") != ASSIGN_FIXED
-            ):
+            # The hardware first: the catalog tells it without loading the application program.
+            if not self._is_ip_device_on_line(row):
                 continue
-            if program not in written:
-                try:
-                    written[program] = (
-                        self._catalog.hardware_is_ip_enabled(program)
-                        and self._catalog.ip_config(program) == "Tool"
-                    )
-                except (OSError, ArchiveError, zipfile.BadZipFile):
-                    written[program] = False
-            if written[program]:
-                configs[row.id] = config
-        return configs
+            device = self.find_device_by_node_id(row.id)
+            if device is None or not self._takes_ip_secure_settings(device, row):
+                continue
+            keys = self.device_keys(device)
+            if keys is not None:
+                secured = keys.tool_key is not None
+            else:
+                secured = (
+                    self.keyring is not None
+                    and self.keyring.device_security(device.individual_address)
+                    is not None
+                )
+            if secured:
+                devices.append(device)
+        return devices
 
     @io_guarded(lambda: None)
     def ip_download_config(self, device: Device) -> "IpDeviceConfig | None":
@@ -359,23 +439,24 @@ class DownloadsMixin(Declared):
         coupler_ids = self._coupler_node_ids()
         if self._pid is None or not coupler_ids:
             return {}
-        # Kept until the end: the reads of each device below then need no query of their own.
-        rows = self._svc.devices(self._pid)
         loaded = {
             row.id: row.filter_table_digest
-            for row in rows
+            for row in self._svc.devices(self._pid)
             if row.communication_part_loaded
         }
-        links: dict[int, set[int]] | None = None
+        coupler_ids &= loaded.keys()
+        if not coupler_ids:
+            return {}
+        # Read once for all couplers.
+        links = self._all_device_group_addresses()
+        pass_through = self._pass_through_of(coupler_ids)
         digests: dict[int, tuple[str | None, str]] = {}
-        for node_id in coupler_ids & loaded.keys():
+        for node_id in coupler_ids:
             device = self.find_device_by_node_id(node_id)
             address = device and _parse_individual_address(device.individual_address)
             if device is None or address is None:
                 continue
-            if links is None:
-                links = self._all_device_group_addresses()
-            table = self._filter_table_for(device, address, links)
+            table = self._filter_table_for(device, address, links, pass_through)
             if table is not None:
                 digests[node_id] = (loaded[node_id], _filter_table_digest(table))
         return digests
@@ -425,12 +506,17 @@ class DownloadsMixin(Declared):
             address = addresses.get(node_id)
             if _GROUP_COMMUNICATION in parts and address is not None:
                 waiting |= links.get(address, set())
+        if not waiting:
+            return set()
+        pass_through = self._pass_through_of(coupler_ids)
         result: set[int] = set()
-        for node_id in coupler_ids if waiting else ():
+        for node_id in coupler_ids:
             device, address = self.find_device_by_node_id(node_id), addresses[node_id]
             if device is None or address is None:
                 continue
-            routed = self._routed_group_addresses_for(device, address, links)
+            routed = self._routed_group_addresses_for(
+                device, address, links, pass_through
+            )
             if waiting.intersection(routed or ()):
                 result.add(node_id)
         return result
@@ -542,11 +628,7 @@ class DownloadsMixin(Declared):
         when the device is not such a device or nothing is known for it."""
         from xknxeditor.download.ip_secure import IpSecureConfig
 
-        if (
-            self._pid is None
-            or device.app is None
-            or not device.app.facts.is_secure_enabled
-        ):
+        if self._pid is None:
             return None
         row = next(
             (r for r in self._svc.devices(self._pid) if r.id == device.node_id), None
@@ -554,20 +636,12 @@ class DownloadsMixin(Declared):
         if (
             row is None
             or row.segment is None
-            or not row.hardware2program_ref_id
-            or not self._catalog.hardware_is_ip_enabled(row.hardware2program_ref_id)
+            or not self._takes_ip_secure_settings(device, row)
         ):
             return None
         installation = row.segment.line.area.installation.extra_attributes or {}
         kinds = {access for _ref, access, _index in _bus_interfaces(device)}
-        # The backbone key is the routing one: only a device that routes takes it, and not while
-        # the installation's backbone security is switched off.
-        backbone = (
-            self._svc.ip_backbone_key(self._pid)
-            if "Routing" in kinds
-            and installation.get("IPRoutingBackboneSecurity") != "Off"
-            else None
-        )
+        backbone = self._routing_key(device, row)
         project = self._svc.ip_secrets(self._pid, device.node_id)
         ring = (
             keyring.ip_secrets(device.individual_address)
@@ -594,6 +668,97 @@ class DownloadsMixin(Declared):
             # PID_SYNC_LATENCY_FRACTION is a DPT 5.001 scaling: 0..255 for 0..100 %.
             sync_latency_fraction=max(0, min(255, round(fraction * 255))),
         )
+
+    def _takes_ip_secure_settings(self, device: Device, row: "DeviceRow") -> bool:
+        """Whether a secured download writes KNX IP Secure settings to ``device`` (``row``: as
+        stored): an IP device on a line whose application supports KNX Secure."""
+        return (
+            self._is_ip_device_on_line(row)
+            and device.app is not None
+            and device.app.facts.is_secure_enabled
+        )
+
+    def _is_ip_device_on_line(self, row: "DeviceRow") -> bool:
+        """Whether the device's hardware is an IP device, and it is on a line."""
+        return (
+            row.segment_id is not None
+            and bool(row.hardware2program_ref_id)
+            and self._catalog.hardware_is_ip_enabled(row.hardware2program_ref_id)
+        )
+
+    def _routing_key(self, device: Device, row: "DeviceRow") -> bytes | None:
+        """The backbone key a secured download writes to ``device``, which secures its routing;
+        ``None`` when it writes none. Only a device that routes takes it, and not while the
+        installation's backbone security is switched off."""
+        if (
+            self._pid is None
+            or row.segment is None
+            or not self._takes_ip_secure_settings(device, row)
+            or not _routes_secured(device)
+        ):
+            return None
+        installation = row.segment.line.area.installation.extra_attributes or {}
+        if installation.get("IPRoutingBackboneSecurity") == "Off":
+            return None
+        return self._svc.ip_backbone_key(self._pid)
+
+    @io_guarded(list)
+    @revision_cached
+    def routers_without_secured_routing(self) -> list[RouterWithoutSecuredRouting]:
+        """The KNXnet/IP routers that can no longer take part in the routing on the IP backbone
+        once every device is downloaded, because the download secures it for others (see
+        :meth:`_routing_key`) but not for them; none when it secures it for no device.
+
+        A router that is not at x.y.0 is only an interface (see
+        :meth:`couplers_without_filter_table`), so it counts on neither side. Nor does a device
+        commissioned securely whose application is not known."""
+        from xknxeditor.download.filter_table import is_coupler_address
+
+        if self._pid is None:
+            return []
+        secure = self.secure_device_ids()
+        if not secure:
+            return []
+        couplers, ip_masks = self._device_roles()
+        routers: list[Device | UnloadedDevice] = []
+        others: list[Device] = []
+        for device in (*self.devices, *self.unloaded_devices):
+            if device.node_id in couplers and device.node_id in ip_masks:
+                address = _parse_individual_address(device.individual_address)
+                if address is not None and is_coupler_address(address):
+                    routers.append(device)
+            elif isinstance(device, Device):
+                others.append(device)
+        if not routers:
+            return []
+        rows = {row.id: row for row in self._svc.devices(self._pid)}
+        # Only a device commissioned securely is downloaded secured. The application, which may
+        # have to be loaded, is asked for no other.
+        secured = {
+            device.node_id
+            for device in (*routers, *others)
+            if device.node_id in secure
+            and isinstance(device, Device)
+            and device.node_id in rows
+            and self._routing_key(device, rows[device.node_id]) is not None
+        }
+        if not secured:
+            return []
+        return [
+            RouterWithoutSecuredRouting(
+                device.node_id,
+                supports_it=isinstance(device, Device)
+                and device.app is not None
+                and device.app.facts.is_secure_enabled
+                and _routes_secured(device),
+            )
+            for device in routers
+            if device.node_id not in secured
+            and not (
+                device.node_id in secure
+                and (not isinstance(device, Device) or device.app is None)
+            )
+        ]
 
     def record_ip_secure_download(
         self, device: Device, config: "IpSecureConfig"

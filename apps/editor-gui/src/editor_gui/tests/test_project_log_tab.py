@@ -49,7 +49,7 @@ def tab(monkeypatch: pytest.MonkeyPatch) -> SimpleNamespace:
         docking_params=SimpleNamespace(dockable_windows=[other, elsewhere, window])
     )
     # No imgui window is shown here, so no section has a selected tab.
-    monkeypatch.setattr("editor_gui.main._selected_tab_window", lambda _names: None)
+    patch_app_global(monkeypatch, "_selected_tab_window", lambda _names: None)
     monkeypatch.setattr("editor_gui.main.hello_imgui.get_runner_params", lambda: params)
     return window
 
@@ -104,7 +104,7 @@ def test_its_section_keeps_showing_its_tab_when_it_comes_back(
         asked.append(names)
         return "Monitor###monitor"
 
-    monkeypatch.setattr("editor_gui.main._selected_tab_window", selected)
+    patch_app_global(monkeypatch, "_selected_tab_window", selected)
     monkeypatch.setattr("editor_gui.main.imgui.get_frame_count", lambda: 5)
     tab.is_visible = False
     app = _app(has_log=True, hidden=True)

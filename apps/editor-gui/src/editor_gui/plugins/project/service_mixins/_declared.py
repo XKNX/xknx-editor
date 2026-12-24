@@ -30,6 +30,7 @@ if TYPE_CHECKING:
     )
     from editor_gui.plugins.base import Logger
     from editor_gui.plugins.catalog.service import CatalogService
+    from editor_gui.plugins.keyring.service import KeyringService
     from editor_gui.plugins.project.project_diff import (
         DetailRow,
     )
@@ -37,6 +38,7 @@ if TYPE_CHECKING:
     from editor_gui.plugins.project.service_mixins import ParamMode
     from editor_gui.plugins.project.service_mixins.carry_over import ObjectSettings
     from editor_gui.plugins.project.service_mixins.downloads import IpSettings
+    from editor_gui.plugins.project.service_mixins.group_links import PassThrough
     from editor_gui.plugins.project.service_mixins.navigation import _NavigationState
     from editor_gui.plugins.project.service_mixins.product_data import (
         _ProductJob,
@@ -92,6 +94,7 @@ class Declared:
     if TYPE_CHECKING:
         _app_cache: dict[str, Application]
         _areas_cache: list[_Area] | None
+        keyring: KeyringService | None
         _calculated_anew: set[int]
         _calculated_lock: threading.Lock
         _calculated_pending: dict[int, tuple[Device, ChangeSet, set[str]]]
@@ -227,13 +230,16 @@ class Declared:
             device: Device,
             device_address: int,
             links: dict[int, set[int]] | None = None,
+            pass_through: PassThrough | None = None,
         ) -> bytes | None: ...
         def _routed_group_addresses_for(
             self,
             device: Device,
             device_address: int,
             links: dict[int, set[int]] | None = None,
+            pass_through: PassThrough | None = None,
         ) -> list[int] | None: ...
+        def _pass_through_of(self, node_ids: Iterable[int]) -> PassThrough: ...
         @revision_cached
         def _coupler_node_ids(self) -> frozenset[int]: ...
         def _coupler_sides(
@@ -517,6 +523,7 @@ class Declared:
         ) -> str | None: ...
         def _new_place_refused(self, error: "GroupAddressSecurityError") -> str: ...
         def secure_commissioning(self, device: Device) -> bool | None: ...
+        def secure_device_ids(self) -> frozenset[int]: ...
         def secure_backbone(self) -> tuple[bytes, int] | None: ...
         def _project_name_for_keyring(self) -> str: ...
         def _ensure_ip_secrets(
@@ -530,6 +537,7 @@ class Declared:
             self, node_id: int, app: Application, hardware_ref: str | None
         ) -> None: ...
         def set_backbone_security(self, mode: str | None) -> None: ...
+        def backbone_key_devices(self) -> list[int]: ...
         def download_routing_blocking(self, device: Device) -> bool | None: ...
         @property
         def project_password(self) -> str | None: ...

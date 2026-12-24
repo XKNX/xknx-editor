@@ -493,7 +493,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         the parameter of one of project_get_backbone's configured_connections or
         found_interfaces or of its current bus_connection: an online operation (programming, a device test, a group value read or
         write …) that finds no open connection connects through it and closes it afterwards.
-        Each change is an undo step (project_undo), except the security. Returns
+        Each change is an undo step (project_undo), except the security. The devices whose
+        download writes the new latency, multicast address or backbone key get medium_config
+        among their pending_download_parts (project_list_devices). Returns
         what project_get_backbone returns."""
         require_project(ctx)
 

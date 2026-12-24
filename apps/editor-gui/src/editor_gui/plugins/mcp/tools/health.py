@@ -89,7 +89,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         duplicate_address, invalid_address (individual addresses), coupler_without_filter_table,
         duplicate_group_address, invalid_group_address, incomplete_ip_settings,
         duplicate_ip_address, invalid_ip_address,
-        invalid_subnet_mask, gateway_outside_network, size_mismatch, no_address,
+        invalid_subnet_mask, gateway_outside_network, router_without_secured_routing,
+        size_mismatch, no_address,
         missing_application, download_pending, unlinked_objects, no_datapoint_type,
         no_value_source, several_senders; Health groups its list by it. A duplicate has a finding
         for each device or group address that shares it. coupler_without_filter_table is a line
@@ -99,7 +100,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         download gives a static IP address (project_get_ip_settings: tool_managed, assign
         "Fixed"): one without an IP address or subnet mask, an address no device can have
         (multicast, loopback, 0.x.x.x, the network or broadcast address of its subnet), and, as
-        a warning, a default gateway its subnet does not contain. size_mismatch is an active
+        a warning, a default gateway its subnet does not contain. router_without_secured_routing (a warning)
+        is on each IP router at x.y.0 that is cut off because a download secures the routing on
+        the IP backbone for another device but not for it; its message says what can be done.
+        size_mismatch is an active
         group object linked to a group address whose datapoint type has another size (4 Bit to
         1.001), with both device_node_id and ga_id; a group address without a datapoint type has
         none.
@@ -168,7 +172,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         ``checks``: any of duplicate_address, invalid_address, coupler_without_filter_table,
         duplicate_group_address,
         invalid_group_address, incomplete_ip_settings, duplicate_ip_address, invalid_ip_address,
-        invalid_subnet_mask, gateway_outside_network, size_mismatch, no_address,
+        invalid_subnet_mask, gateway_outside_network, router_without_secured_routing,
+        size_mismatch, no_address,
         missing_application, download_pending, unlinked_objects, no_datapoint_type,
         no_value_source, several_senders. Returns {hidden_checks, names}: the checks hidden now
         and the name of each check as Health shows it."""

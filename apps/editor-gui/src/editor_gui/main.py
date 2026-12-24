@@ -1,6 +1,6 @@
 import collections
-import contextlib
-import functools
+import contextlib as contextlib
+import functools as functools
 import gc
 import hashlib as hashlib
 
@@ -14,14 +14,16 @@ import platform
 import re
 import shutil as shutil
 import sqlite3 as sqlite3
-import subprocess
+import subprocess as subprocess
 import sys
 import tempfile as tempfile
 import threading
 import time
-import unicodedata
-from collections.abc import Callable, Generator, Sequence
-from dataclasses import dataclass
+import unicodedata as unicodedata
+from collections.abc import Callable
+from collections.abc import Generator as Generator
+from collections.abc import Sequence as Sequence
+from dataclasses import dataclass as dataclass
 from datetime import datetime as datetime
 from functools import partial as partial
 from pathlib import Path
@@ -42,7 +44,9 @@ from editor_gui import (
     build_info as build_info,
 )
 from editor_gui import (
-    feedback,
+    feedback as feedback,
+)
+from editor_gui import (
     file_dialogs,
     host,
     mac_open,
@@ -63,16 +67,38 @@ from editor_gui.app.export_signing import (
 from editor_gui.app.export_signing import (
     save_myknx_oauth_credentials as save_myknx_oauth_credentials,
 )
+from editor_gui.app.frame import _BUSY_AFTER_INPUT as _BUSY_AFTER_INPUT  # pyright: ignore[reportPrivateUsage]
+from editor_gui.app.frame import FrameMixin
+from editor_gui.app.frame import window_title as window_title
 from editor_gui.app.ga_export import GaExportMixin
 from editor_gui.app.instances import InstancesMixin
 from editor_gui.app.instances import writes_note as writes_note
 from editor_gui.app.knxproj_export import KnxprojExportMixin
+from editor_gui.app.language import LanguageMixin
+from editor_gui.app.language import _product_language_items as _product_language_items  # pyright: ignore[reportPrivateUsage]
+from editor_gui.app.layout import _DOCK_LABELS as _DOCK_LABELS  # pyright: ignore[reportPrivateUsage]
+from editor_gui.app.layout import _DOCK_TAB_ORDER as _DOCK_TAB_ORDER  # pyright: ignore[reportPrivateUsage]
+from editor_gui.app.layout import _LAYOUT_VERSION as _LAYOUT_VERSION  # pyright: ignore[reportPrivateUsage]
+from editor_gui.app.layout import LayoutMixin
+from editor_gui.app.layout import _dock_window_name as _dock_window_name  # pyright: ignore[reportPrivateUsage]
+from editor_gui.app.layout import _keep_window_sections as _keep_window_sections  # pyright: ignore[reportPrivateUsage]
+from editor_gui.app.layout import _restore_wide_layout as _restore_wide_layout  # pyright: ignore[reportPrivateUsage]
+from editor_gui.app.layout import _selected_tab_window as _selected_tab_window  # pyright: ignore[reportPrivateUsage]
+from editor_gui.app.layout import compact_docking_splits as compact_docking_splits
+from editor_gui.app.layout import compact_section as compact_section
+from editor_gui.app.layout import create_docking_splits as create_docking_splits
+from editor_gui.app.layout import form_factor as form_factor
 from editor_gui.app.lifecycle import PROJECT_PASSWORD_ENV as PROJECT_PASSWORD_ENV
 from editor_gui.app.lifecycle import LifecycleMixin
 from editor_gui.app.lifecycle import _any_popup_open as _any_popup_open  # pyright: ignore[reportPrivateUsage]
 from editor_gui.app.lifecycle import (
     _find_linux_file_dialog_helper as _find_linux_file_dialog_helper,  # pyright: ignore[reportPrivateUsage]
 )
+from editor_gui.app.menus import MenusMixin
+from editor_gui.app.menus import _bar_menu as _bar_menu  # pyright: ignore[reportPrivateUsage]
+from editor_gui.app.menus import menus_shown as menus_shown
+from editor_gui.app.palette import PaletteItem as PaletteItem
+from editor_gui.app.palette import PaletteMixin
 from editor_gui.app.product_import import _DOWNLOAD_CHUNK as _DOWNLOAD_CHUNK  # pyright: ignore[reportPrivateUsage]
 from editor_gui.app.product_import import ProductImportMixin
 from editor_gui.app.product_import import _download_bytes as _download_bytes  # pyright: ignore[reportPrivateUsage]
@@ -86,28 +112,41 @@ from editor_gui.app.product_import import pfd as pfd
 from editor_gui.app.project_files import ProjectFilesMixin
 from editor_gui.app.project_files import read_password_file as read_password_file
 from editor_gui.app.project_import import ProjectImportMixin
+from editor_gui.app.settings_pages import _MCP_DISCOVERY as _MCP_DISCOVERY  # pyright: ignore[reportPrivateUsage]
+from editor_gui.app.settings_pages import _MCP_TOOLS_SETTINGS as _MCP_TOOLS_SETTINGS  # pyright: ignore[reportPrivateUsage]
+from editor_gui.app.settings_pages import BACKUPS_SETTINGS_PAGE as BACKUPS_SETTINGS_PAGE
+from editor_gui.app.settings_pages import (
+    CONNECTION_SETTINGS_PAGE as CONNECTION_SETTINGS_PAGE,
+)
+from editor_gui.app.settings_pages import (
+    HOME_ASSISTANT_SETTINGS_PAGE as HOME_ASSISTANT_SETTINGS_PAGE,
+)
+from editor_gui.app.settings_pages import SettingsPagesMixin
+from editor_gui.app.settings_pages import _language_items as _language_items  # pyright: ignore[reportPrivateUsage]
 from editor_gui.app.updates import _REPO_URL as _REPO_URL  # pyright: ignore[reportPrivateUsage]
 from editor_gui.app.updates import COMPACT_MARKDOWN as COMPACT_MARKDOWN
 from editor_gui.app.updates import UpdatesMixin
 from editor_gui.app.updates import _link as _link  # pyright: ignore[reportPrivateUsage]
 from editor_gui.cache import (
-    cache_dir,
-    cache_size,
-    move_product_cache,
-    product_cache_dir,
+    cache_dir as cache_dir,
 )
 from editor_gui.cache import (
     cache_has_files as cache_has_files,
 )
 from editor_gui.cache import (
+    cache_size as cache_size,
+)
+from editor_gui.cache import (
     clear_cache as clear_cache,
 )
+from editor_gui.cache import (
+    move_product_cache,
+)
 from editor_gui.certs import ensure_ca_bundle
-from editor_gui.concurrency import MainThreadExecutor
-from editor_gui.device import device_label
-from editor_gui.dock_menus import render_section_menus
+from editor_gui.device import device_label as device_label
+from editor_gui.dock_menus import render_section_menus as render_section_menus
 from editor_gui.dock_proportions import SectionProportions, stored_dock_size
-from editor_gui.draw_guard import protect_drawing
+from editor_gui.draw_guard import protect_drawing as protect_drawing
 from editor_gui.export_snapshot import OtherProjectOpen as OtherProjectOpen
 from editor_gui.export_snapshot import capture_export as capture_export
 from editor_gui.import_note_texts import note_text as note_text
@@ -138,26 +177,38 @@ from editor_gui.instances import (
 )
 from editor_gui.keep_awake import KeepAwake
 from editor_gui.languages import (
-    LANGUAGES,
-    PRODUCT_LANGUAGES,
-    chosen_product_language,
-    culture,
+    LANGUAGES as LANGUAGES,
+)
+from editor_gui.languages import (
+    PRODUCT_LANGUAGES as PRODUCT_LANGUAGES,
+)
+from editor_gui.languages import (
+    chosen_product_language as chosen_product_language,
+)
+from editor_gui.languages import (
+    culture as culture,
+)
+from editor_gui.languages import (
     default_locale,
-    plugin_language,
-    product_language,
-    product_text_languages,
     set_product_language,
     supported,
+)
+from editor_gui.languages import (
+    plugin_language as plugin_language,
+)
+from editor_gui.languages import (
+    product_language as product_language,
+)
+from editor_gui.languages import (
+    product_text_languages as product_text_languages,
 )
 from editor_gui.local_time import MISSING as MISSING
 from editor_gui.local_time import date_text as date_text
 from editor_gui.local_time import date_time_text as date_time_text
-from editor_gui.local_time import iso_date_text
-from editor_gui.log_file import log_dir
+from editor_gui.local_time import iso_date_text as iso_date_text
+from editor_gui.log_file import log_dir as log_dir
 from editor_gui.master_data import (
     MasterDataInfo,
-    MasterDataLoader,
-    load_master,
 )
 from editor_gui.master_data import (
     master_xml_bytes as master_xml_bytes,
@@ -167,31 +218,23 @@ from editor_gui.myknx_oauth import (
 )
 from editor_gui.os_open import open_url as open_url
 from editor_gui.plugins.backups import BackupsPlugin
-from editor_gui.plugins.backups.plugin import SETTINGS_PAGE as BACKUPS_SETTINGS_PAGE
-from editor_gui.plugins.base import API_VERSION, Logger, PanelDefinition, PluginAPI
+from editor_gui.plugins.base import Logger, PanelDefinition
 from editor_gui.plugins.bus_diagram import BusDiagramPlugin
-from editor_gui.plugins.catalog import CatalogPlugin, CatalogService
+from editor_gui.plugins.catalog import CatalogPlugin
 from editor_gui.plugins.cockpit.plugin import CockpitPlugin
 from editor_gui.plugins.connection.configured_ui import connection_label
+from editor_gui.plugins.connection.plugin import ConnectionPlugin
 from editor_gui.plugins.connection.plugin import (
-    SETTINGS_PAGE as CONNECTION_SETTINGS_PAGE,
+    parse_connection_type as parse_connection_type,
 )
-from editor_gui.plugins.connection.plugin import ConnectionPlugin, parse_connection_type
-from editor_gui.plugins.connection.service import ConnectionService
-from editor_gui.plugins.connection.strings import S as _connection_strings
 from editor_gui.plugins.health import HealthPlugin
-from editor_gui.plugins.home_assistant.plugin import (
-    SETTINGS_PAGE as HOME_ASSISTANT_SETTINGS_PAGE,
-)
 from editor_gui.plugins.home_assistant.plugin import HomeAssistantPlugin
-from editor_gui.plugins.home_assistant.strings import S as _home_assistant_strings
 from editor_gui.plugins.keyring import KeyringPlugin
-from editor_gui.plugins.logger import LoggerPlugin, LogService
+from editor_gui.plugins.logger import LoggerPlugin
 from editor_gui.plugins.mcp import McpServerPlugin
-from editor_gui.plugins.mcp.plugin import advertise_url as _mcp_advertise_url
 from editor_gui.plugins.monitor import MonitorPlugin
 from editor_gui.plugins.monitor import persistence as persistence
-from editor_gui.plugins.project import ProjectPlugin, ProjectService
+from editor_gui.plugins.project import ProjectPlugin
 from editor_gui.plugins.project.knxproj_manufacturer import (
     catalog_export_sources as catalog_export_sources,
 )
@@ -199,7 +242,6 @@ from editor_gui.plugins.project.knxproj_manufacturer import (
     collect_manufacturer_bundle as collect_manufacturer_bundle,
 )
 from editor_gui.plugins.project.local_copy import Choice, LocalCopyConflict
-from editor_gui.plugins.project.operations_service import OperationsService
 from editor_gui.plugins.project.plugin_export import (
     binary_data_for_export as binary_data_for_export,
 )
@@ -209,26 +251,40 @@ from editor_gui.plugins.project.program_queue import (
 from editor_gui.plugins.project.schema_products import (
     devices_of_manufacturers as devices_of_manufacturers,
 )
-from editor_gui.plugins.project.space_text import space_type_name
+from editor_gui.plugins.project.space_text import space_type_name as space_type_name
 from editor_gui.plugins.project.strings import S as PROJECT_S
-from editor_gui.plugins.project.ui.program_queue import operation_status
+from editor_gui.plugins.project.ui.program_queue import (
+    operation_status as operation_status,
+)
 from editor_gui.plugins.recover.plugin import RecoverPlugin
 from editor_gui.plugins.signing.plugin import SigningPlugin
 from editor_gui.plugins.timeline import TimelinePlugin
 from editor_gui.portal_save import PortalSaveDialog
 from editor_gui.ports import PortInUseError as PortInUseError
+from editor_gui.runtime import RuntimeHooks, build_runtime
 from editor_gui.settings import config_dir, export_schema, load_settings, save_settings
-from editor_gui.settings_model import Setting, SettingsPage, matches
+from editor_gui.settings_model import Setting as Setting
+from editor_gui.settings_model import SettingsPage
+from editor_gui.settings_model import matches as matches
 from editor_gui.settings_window import SettingsWindow
-from editor_gui.strings import S, get_locale, set_locale
+from editor_gui.strings import S, set_locale
+from editor_gui.strings import get_locale as get_locale
 from editor_gui.theme import (
-    FontScaleSlider,
+    FontScaleSlider as FontScaleSlider,
+)
+from editor_gui.theme import (
     ThemeWindow,
     apply_start_style,
-    apply_theme,
-    status_color,
     system_theme,
-    theme_menu_groups,
+)
+from editor_gui.theme import (
+    apply_theme as apply_theme,
+)
+from editor_gui.theme import (
+    status_color as status_color,
+)
+from editor_gui.theme import (
+    theme_menu_groups as theme_menu_groups,
 )
 from editor_gui.update_check import (
     ReleaseAsset as ReleaseAsset,
@@ -245,23 +301,34 @@ from editor_gui.update_check import (
 from editor_gui.web import enable_web_mode, wake_frame, web_options
 from editor_gui.widgets import dialog
 from editor_gui.widgets.bidi import install as install_bidi
-from editor_gui.widgets.checkbox import checkbox
+from editor_gui.widgets.checkbox import checkbox as checkbox
 from editor_gui.widgets.checkbox import radio_button as radio_button
-from editor_gui.widgets.combo import begin_combo, end_combo
+from editor_gui.widgets.combo import begin_combo as begin_combo
+from editor_gui.widgets.combo import end_combo as end_combo
 from editor_gui.widgets.description import set_pending_downloads, set_secure_devices
 from editor_gui.widgets.dialog import (
-    begin_dialog,
-    closed_from_tab,
-    dialog_buttons,
-    end_dialog,
-    floating_window_border,
-    follow_screen,
+    begin_dialog as begin_dialog,
+)
+from editor_gui.widgets.dialog import (
+    closed_from_tab as closed_from_tab,
+)
+from editor_gui.widgets.dialog import (
+    dialog_buttons as dialog_buttons,
 )
 from editor_gui.widgets.dialog import (
     dialog_room as dialog_room,
 )
 from editor_gui.widgets.dialog import (
+    end_dialog as end_dialog,
+)
+from editor_gui.widgets.dialog import (
+    floating_window_border as floating_window_border,
+)
+from editor_gui.widgets.dialog import (
     focus_when_appearing as focus_when_appearing,
+)
+from editor_gui.widgets.dialog import (
+    follow_screen as follow_screen,
 )
 from editor_gui.widgets.dialog import (
     outlined_tabs as outlined_tabs,
@@ -272,8 +339,9 @@ from editor_gui.widgets.dialog import (
 from editor_gui.widgets.dialog import (
     tab_page as tab_page,
 )
-from editor_gui.widgets.dpi import px, px_vec2
-from editor_gui.widgets.filter_box import filter_box
+from editor_gui.widgets.dpi import px as px
+from editor_gui.widgets.dpi import px_vec2 as px_vec2
+from editor_gui.widgets.filter_box import filter_box as filter_box
 from editor_gui.widgets.fonts import (
     fitted_heading as fitted_heading,
 )
@@ -294,7 +362,7 @@ from editor_gui.widgets.icon_button import (
     icon_button_width as icon_button_width,
 )
 from editor_gui.widgets.icon_button import (
-    text_with_copy_button,
+    text_with_copy_button as text_with_copy_button,
 )
 from editor_gui.widgets.markdown import render_markdown as render_markdown
 from editor_gui.widgets.parameter_widgets import set_highlight_changes
@@ -307,20 +375,21 @@ from editor_gui.widgets.tables import (
     data_table_headers as data_table_headers,
 )
 from editor_gui.widgets.tables import (
-    reset_all_tables,
+    reset_all_tables as reset_all_tables,
 )
 from editor_gui.widgets.tables import (
     text_table_height as text_table_height,
 )
 from editor_gui.widgets.tabs import begin_tab_bar as begin_tab_bar
 from editor_gui.widgets.text_selection import TextSelection
-from editor_gui.widgets.text_util import fit_text
+from editor_gui.widgets.text_util import fit_text as fit_text
 from editor_gui.widgets.text_util import human_size as human_size
 from editor_gui.widgets.text_util import text_clipped_tooltip as text_clipped_tooltip
-from editor_gui.widgets.toasts import Toasts, log_toast
+from editor_gui.widgets.toasts import Toasts
+from editor_gui.widgets.toasts import log_toast as log_toast
 from editor_gui.widgets.tree import collapsing_header as collapsing_header
 from editor_gui.window_title import bring_to_front as bring_to_front
-from editor_gui.window_title import set_window_title
+from editor_gui.window_title import set_window_title as set_window_title
 from editor_gui.window_title import wake as wake
 from xknxeditor.catalog import ProductSummary as ProductSummary
 from xknxeditor.prod import MasterData
@@ -461,22 +530,6 @@ _COMPAT_ASSET = (
 _COMPAT_BUILD_URL = f"{_REPO_URL}/releases/latest/download/{_COMPAT_ASSET}"
 
 
-def window_title(name: str, path: Path | None) -> str:
-    """The window title of a project named ``name`` in the file ``path``: its name, followed by
-    the file name when that is not the name, so a file renamed or saved under another name shows
-    which one is open; the file name alone for a project without a name."""
-    file = path.name if path is not None else ""
-    if not name:
-        name, file = (path.stem if path is not None else ""), ""
-    elif path is not None and path.stem == name:
-        file = ""
-    if not name:
-        return S.APP_TITLE
-    if file:
-        return S.WINDOW_TITLE_FILE.format(project=name, file=file, app=S.APP_TITLE)
-    return S.WINDOW_TITLE.format(project=name, app=S.APP_TITLE)
-
-
 def startup_file(argv: list[str]) -> str | None:
     """The file to open at start: the first argument that is not an option, as an absolute path.
     Opening a project from the file manager (the .xknx file association) passes it this way."""
@@ -528,70 +581,6 @@ def _restore_subprocess_library_path() -> None:
         os.environ.pop("LD_LIBRARY_PATH", None)
 
 
-# Room at 100 % scaling above and below the status bar's text.
-_STATUS_PADDING = 7.0
-
-
-# The user counts as working in the app this long after the last input (seconds): work in the
-# background that would slow the frames down waits for a pause (see ProjectService.ui_busy).
-_BUSY_AFTER_INPUT = 1.0
-
-
-@functools.cache
-def _named_keys() -> tuple[imgui.Key, ...]:
-    """Every key ImGui knows by name (keyboard, gamepad and mouse buttons)."""
-    begin, end = int(imgui.Key.named_key_begin), int(imgui.Key.named_key_end)
-    return tuple(imgui.Key(value) for value in range(begin, end))
-
-
-def _log_gl_renderer(log: Logger) -> None:
-    """Query glGetString once and log the active OpenGL vendor/renderer/version.
-
-    glGetString is a core GL 1.x entry point exported directly by the platform GL library, so no
-    GL loader or extension lookup is needed. Called from post_init, where the context is current.
-    Diagnostics only: any failure is swallowed so a missing/odd GL stack never blocks startup."""
-    import ctypes
-
-    gl_vendor, gl_renderer, gl_version = 0x1F00, 0x1F01, 0x1F02
-    try:
-        if sys.platform == "win32":
-            lib = ctypes.WinDLL("opengl32")
-        elif sys.platform == "darwin":
-            lib = ctypes.CDLL("/System/Library/Frameworks/OpenGL.framework/OpenGL")
-        else:
-            lib = ctypes.CDLL("libGL.so.1")
-        lib.glGetString.restype = ctypes.c_char_p
-        lib.glGetString.argtypes = [ctypes.c_uint]
-        vendor = lib.glGetString(gl_vendor)
-        renderer = lib.glGetString(gl_renderer)
-        version = lib.glGetString(gl_version)
-    except Exception as exc:  # diagnostics only; never fatal
-        log.debug("opengl query failed", error=str(exc))
-        return
-
-    def decode(value: bytes | None) -> str:
-        return value.decode("ascii", "replace") if value else "?"
-
-    log.info(
-        "opengl",
-        vendor=decode(vendor),
-        renderer=decode(renderer),
-        version=decode(version),
-        gallium_driver=os.environ.get("GALLIUM_DRIVER", ""),
-    )
-
-
-@dataclass(frozen=True, slots=True)
-class PaletteItem:
-    """A row of the command palette: what it does, where it is (a menu, the settings, a device),
-    what it runs, and its shortcut."""
-
-    label: str
-    where: str
-    action: Callable[[], None]
-    shortcut: str = ""
-
-
 class KnxGuiApp(
     KnxprojExportMixin,
     ExportSigningMixin,
@@ -604,13 +593,16 @@ class KnxGuiApp(
     CompactMixin,
     InstancesMixin,
     UpdatesMixin,
+    MenusMixin,
+    FrameMixin,
+    LayoutMixin,
+    SettingsPagesMixin,
+    PaletteMixin,
+    LanguageMixin,
     Declared,
 ):
     def __init__(self, catalog_path: Path) -> None:
         self._catalog_service_path = catalog_path
-        self._catalog_service = CatalogService(
-            catalog_path, parse_cache_dir=product_cache_dir()
-        )
 
         self._open_file_dialog: file_dialogs.OpenFileDialog | None = None
         self._save_file_dialog: file_dialogs.SaveFileDialog | None = None
@@ -837,8 +829,6 @@ class KnxGuiApp(
         # Why the last start failed (port in use, ...), shown with the server status until the next
         # start.
         self._mcp_error: str | None = None
-        # Runs MCP tool bodies on this (imgui) thread; drained each frame in gui_menu.
-        self._ui_executor = MainThreadExecutor(wake=wake_frame)
         # Transient toasts, auto-raised from warning/error log records (visible failure feedback).
         self._toasts = Toasts()
         self._toast_seen_ts = time.time()
@@ -953,62 +943,38 @@ class KnxGuiApp(
             [],
         )
 
-        self._project_service = ProjectService(self._catalog_service)
-        # When the user last moved the mouse, clicked or typed (see note_input).
-        self._last_input = 0.0
-        self._project_service.ui_busy = self._ui_busy
-        self._connection_service = ConnectionService(wake=wake_frame)
-        self._log_service = LogService()
-        self._log = Logger(self._log_service, "app")
-
-        # Global KNX master data (mask-version default procedures): needed to resolve
-        # an UNLOAD scope and default/merged load procedures during a download.
-        # Failure leaves master unset: the footer omits the version, and the loader gets it
-        # while the editor runs (see gui_menu), at the latest for a download that needs it.
-        self._master_info: MasterDataInfo | None = None
-        self._master_loader: MasterDataLoader | None = None
-        try:
-            self._set_master(*load_master())
-        except Exception as exc:  # whatever it is, the editor starts without it
-            self._log.warning(
-                "KNX master data could not be loaded; until it is, some devices cannot be "
-                "programmed and data point types have no names",
-                error=str(exc) or type(exc).__name__,
-            )
-            self._master_loader = MasterDataLoader(self._set_master, self._log)
-            self._connection_service.load_master = self._master_loader.load
-        from editor_gui.programming_abb_ibus import restore_descriptions
-
-        restore_descriptions(config_dir())
-
-        self._plugin_api = PluginAPI(
-            api_version=API_VERSION,
-            project=self._project_service,
-            catalog=self._catalog_service,
-            connection=self._connection_service,
-            log=self._log_service,
+        hooks = RuntimeHooks(
+            wake=wake_frame,
+            master_reloaded=self._set_master,
             notify=self._flash_toast,
             warn=self._warn_toast,
-            main_thread=self._ui_executor,
             run_background=self._run_bg,
             after_background=self._after_bg,
             can_run_background=self._can_run_bg,
             request_project_password=self._ask_project_password,
             request_vd_password=self._ask_vd_password,
         )
+        rt = build_runtime(catalog_path, hooks)
+        self._catalog_service = rt.api.catalog
+        self._project_service = rt.project
+        self._connection_service = rt.connection
+        self._log_service = rt.log
+        self._log = Logger(rt.log, "app")
+        self._ui_executor = rt.executor
+        self._plugin_api = rt.api
+        self._operations = rt.operations
+        self._master_info = rt.master_info
+        self._master_loader = rt.master_loader
+        # When the user last moved the mouse, clicked or typed (see note_input).
+        self._last_input = 0.0
+        self._project_service.ui_busy = self._ui_busy
 
         self._catalog_plugin = CatalogPlugin(self._plugin_api)
         self._connection_plugin = ConnectionPlugin(self._plugin_api)
         self._monitor_plugin = MonitorPlugin(self._plugin_api)
         self._keyring_plugin = KeyringPlugin(self._plugin_api)
 
-        from editor_gui.runtime.wiring import use_project_lookups
-
-        use_project_lookups(
-            self._connection_service,
-            self._project_service,
-            self._keyring_plugin.service,
-        )
+        self._connection_service.keyring = self._keyring_plugin.service
         self._signing_plugin = SigningPlugin(self._plugin_api)
         self._recover_plugin = RecoverPlugin(self._plugin_api)
         self._home_assistant_plugin = HomeAssistantPlugin(
@@ -1029,9 +995,6 @@ class KnxGuiApp(
             self._plugin_api,
             get_telegrams=lambda: self._monitor_plugin.service.telegrams(limit=4000),
             get_log_state=self._monitor_plugin.service.group_log_state,
-        )
-        self._operations = self._plugin_api.operations = OperationsService(
-            self._plugin_api
         )
         self._project_plugin = ProjectPlugin(
             self._plugin_api,
@@ -1208,56 +1171,6 @@ class KnxGuiApp(
         self._master_info = info
         wake_frame()
 
-    def _memory_use(self) -> str:
-        from editor_gui.memory_use import normalized
-
-        return normalized(load_settings("app").get("memory_use"))
-
-    def _set_memory_use(self, mode: str) -> None:
-        from editor_gui.memory_use import normalized
-
-        data = load_settings("app")
-        data["memory_use"] = normalized(mode)
-        save_settings("app", data)
-        self._apply_memory_use()
-
-    def _apply_memory_use(self) -> None:
-        """Size what stays in memory to switch between devices (see :mod:`memory_use`):
-        at the start and when the setting changes."""
-        from editor_gui.memory_use import available_memory, memory_use
-        from xknxeditor.prod.application import set_resident_budget
-
-        mode = self._memory_use()
-        use = memory_use(mode, available_memory() if mode == "automatic" else None)
-        set_resident_budget(use.applications)
-        self._project_service.set_resident_devices(use.devices)
-        self._log.info(
-            "memory use",
-            mode=mode,
-            applications_mb=use.applications // 1_000_000,
-            devices=use.devices,
-        )
-
-    def _open_last_project_enabled(self) -> bool:
-        return bool(load_settings("app").get("open_last_project", False))
-
-    def _set_open_last_project_enabled(self, enabled: bool) -> None:
-        data = load_settings("app")
-        data["open_last_project"] = enabled
-        save_settings("app", data)
-
-    def _save_layout_state(self) -> None:
-        """Save which layout hello_imgui has just stored. It does so only at the end of the app:
-        saved any earlier, this would not fit the stored layout after a crash."""
-        data = load_settings("app")
-        data["layout_version"] = _LAYOUT_VERSION
-        data["bottom_expanded"] = self.bottom_expanded
-        if self._form == "wide":
-            data.pop("wide_layout", None)
-        else:
-            data["wide_layout"] = self._wide_layout
-        save_settings("app", data)
-
     def shutdown(self) -> None:
         self._save_layout_state()
         if self._registry is not None:
@@ -1276,2441 +1189,11 @@ class KnxGuiApp(
         # The backup made when the project closed is written before the app ends.
         self._backups_plugin.shutdown()
 
-    def _open_palette(self) -> None:
-        """The command palette (Edit menu, Ctrl+P), with an empty query."""
-        self._palette_open = True
-        self._palette_focus = True
-        self._palette_query = ""
-        self._palette_index = 0
-
-    def _handle_shortcuts(self) -> None:
-        io = imgui.get_io()
-        ctrl = io.key_ctrl or io.key_super
-        # Command palette opens even from a focused text field (Ctrl+P is not a printable char).
-        if ctrl and imgui.is_key_pressed(imgui.Key.p):
-            self._open_palette()
-        # The project is saved with every change: Ctrl+S (also from a text field) says so, or asks
-        # where to keep a project that has no name yet.
-        if (
-            ctrl
-            and not io.key_shift
-            and imgui.is_key_pressed(imgui.Key.s, False)
-            and self._project_service.is_open
-        ):
-            if not self._project_service.is_untitled:
-                self._flash_toast(S.SAVED_AUTOMATICALLY)
-            elif self._save_as_dialog is None and not _any_popup_open():
-                self._save_as()
-        if imgui.get_io().want_text_input:
-            return  # don't steal typing in text fields
-        if ctrl and imgui.is_key_pressed(imgui.Key.comma):
-            self._settings_window.open()
-        if ctrl and imgui.is_key_pressed(imgui.Key.z):
-            self._redo() if io.key_shift else self._undo()
-        elif ctrl and imgui.is_key_pressed(imgui.Key.y):
-            self._redo()
-        elif ctrl and imgui.is_key_pressed(imgui.Key.n):
-            self._new_project()
-        elif ctrl and imgui.is_key_pressed(imgui.Key.o):
-            self._open_project()
-        elif (
-            ctrl and imgui.is_key_pressed(imgui.Key.e) and self._project_service.is_open
-        ):
-            self._export_knxproj()
-
-    def _sync_device_section(self) -> None:
-        """While a space is selected in the Buildings tree, an area or a line in the Topology tree,
-        or a group range or group address, the Device tab shows it, titled with its type
-        (Building, Floor, …, Area, Line, Main Group, …), and the Manufacturer tab is hidden and
-        left out of the menus; selecting a device again restores both."""
-        space = self._project_plugin.selected_space()
-        element = self._project_plugin.selected_element() if space is None else None
-        if space is not None:
-            title = space_type_name(space.space_type) or _DOCK_LABELS["device"]()
-        elif element is not None:
-            title = _ELEMENT_TITLES[element.title_kind]()
-        else:
-            title = _DOCK_LABELS["device"]()
-        other = space is not None or element is not None
-        for window in hello_imgui.get_runner_params().docking_params.dockable_windows:
-            name = _dock_window_name(window)
-            if name == "device":
-                label = f"{title}###device"
-                if window.label != label:
-                    window.label = label
-            elif name == "manufacturer":
-                window.include_in_view_menu = not other
-                if other and window.is_visible:
-                    # Shown again, a tab comes last: the section's order is put back then.
-                    self._manufacturer_tabs = _section_tab_names(window.label)
-                    window.is_visible = False
-                    self._manufacturer_hidden = True
-                elif not other and self._manufacturer_hidden:
-                    selected = _selected_tab_window(self._manufacturer_tabs)
-                    if selected is not None:
-                        self._kept_tab = (selected, imgui.get_frame_count() + 10)
-                    # Not focused when it appears: imgui selects the focused window's tab.
-                    window.imgui_window_flags |= (
-                        imgui.WindowFlags_.no_focus_on_appearing
-                    )
-                    window.is_visible = True
-                    self._manufacturer_hidden = False
-                    if self._manufacturer_tabs:
-                        self._tab_order = self._manufacturer_tabs
-                        self._tab_order_from = imgui.get_frame_count() + 2
-                        self._tab_order_until = imgui.get_frame_count() + 300
-
-    def _sync_project_log(self) -> None:
-        """The Project Log tab only while the open project has entries in its log: they come only
-        from an imported project, the editor writes none. Otherwise it is hidden and left out of
-        the menus, and it comes back once a project with a log is open (unless the user had
-        closed it). Its section keeps showing the tab it showed: also at a start, where the tab
-        is hidden until the project is open."""
-        has_log = self._project_service.has_project_log()
-        if has_log is None:
-            return
-        windows = hello_imgui.get_runner_params().docking_params.dockable_windows
-        for window in windows:
-            if _dock_window_name(window) != "project_log":
-                continue
-            window.include_in_view_menu = has_log
-            if not has_log and window.is_visible:
-                window.is_visible = False
-                self._set_project_log_hidden(True)
-            elif has_log and self._project_log_hidden:
-                # A tab that comes back is selected: keep the one its section shows.
-                selected = _selected_tab_window(
-                    [
-                        _dock_window_name(w)
-                        for w in windows
-                        if w is not window
-                        and w.dock_space_name == window.dock_space_name
-                    ]
-                )
-                if selected is not None:
-                    self._kept_tab = (selected, imgui.get_frame_count() + 10)
-                # Not focused when it appears: imgui selects the focused window's tab.
-                window.imgui_window_flags |= imgui.WindowFlags_.no_focus_on_appearing
-                window.is_visible = True
-                self._set_project_log_hidden(False)
-
-    def _set_project_log_hidden(self, hidden: bool) -> None:
-        self._project_log_hidden = hidden
-        data = load_settings("app")
-        data["project_log_hidden"] = hidden
-        save_settings("app", data)
-
-    def _keep_selected_tab(self) -> None:
-        """Keep the tab that was selected in the Manufacturer tab's section selected while that
-        tab comes back."""
-        if self._kept_tab is None:
-            return
-        label, until = self._kept_tab
-        if imgui.get_frame_count() > until:
-            self._kept_tab = None
-            return
-        window = imgui.internal.find_window_by_name(label)
-        # The bindings type these as non-optional, but they can be None.
-        node = window.dock_node if window is not None else None  # pyright: ignore[reportUnnecessaryComparison]
-        bar = node.tab_bar if node is not None else None  # pyright: ignore[reportUnnecessaryComparison]
-        if bar is None:  # pyright: ignore[reportUnnecessaryComparison]
-            return
-        for tab in bar.tabs:
-            if tab.window is not None and tab.window.name == label:  # pyright: ignore[reportUnnecessaryComparison]
-                if bar.selected_tab_id != tab.id_:
-                    imgui.internal.tab_bar_queue_focus(bar, tab)
-                return
-
-    def _render_status_bar(self) -> None:
-        """The status bar along the bottom of the window, below the docked panels: a thin line on
-        top, and as much room above its text as below it. The docked panels end above it."""
-        window_params = hello_imgui.get_runner_params().imgui_window_params
-        if not self._show_status_bar:
-            window_params.full_screen_window_margin_bottom_right = imgui.ImVec2(
-                0.0, 0.0
-            )
-            return
-        pad = px(_STATUS_PADDING)
-        # One line of text; the idling checkbox of the FPS display fits that line too.
-        height = 1.0 + 2 * pad + imgui.get_text_line_height()
-        # The margin is in units of the font size.
-        window_params.full_screen_window_margin_bottom_right = imgui.ImVec2(
-            0.0, height / imgui.get_font_size()
-        )
-        viewport = imgui.get_main_viewport()
-        imgui.set_next_window_pos(
-            imgui.ImVec2(viewport.pos.x, viewport.pos.y + viewport.size.y - height)
-        )
-        imgui.set_next_window_size(imgui.ImVec2(viewport.size.x, height))
-        style = imgui.get_style()
-        imgui.push_style_var(
-            imgui.StyleVar_.window_padding,
-            imgui.ImVec2(style.window_padding.x, pad + 1.0),
-        )
-        imgui.push_style_var(imgui.StyleVar_.window_border_size, 0.0)
-        imgui.push_style_var(imgui.StyleVar_.window_rounding, 0.0)
-        flags = (
-            imgui.WindowFlags_.no_decoration
-            | imgui.WindowFlags_.no_move
-            | imgui.WindowFlags_.no_saved_settings
-            | imgui.WindowFlags_.no_docking
-            | imgui.WindowFlags_.no_focus_on_appearing
-            | imgui.WindowFlags_.no_bring_to_front_on_focus
-            | imgui.WindowFlags_.no_nav
-            | imgui.WindowFlags_.no_nav_focus
-        )
-        if imgui.begin("##status_bar", None, flags)[0]:
-            top_left = imgui.get_window_pos()
-            top_right = imgui.ImVec2(
-                top_left.x + imgui.get_window_width(), top_left.y + 1.0
-            )
-            draw_list = imgui.get_window_draw_list()
-            draw_list.push_clip_rect(top_left, top_right, False)
-            draw_list.add_rect_filled(
-                top_left, top_right, imgui.get_color_u32(imgui.Col_.border)
-            )
-            draw_list.pop_clip_rect()
-            self.gui_status_bar()
-        imgui.end()
-        imgui.pop_style_var(3)
-
-    def gui_status_bar(self) -> None:
-        self._connection_plugin.render_status_indicator()
-        self._status_full = False
-        self._status_reserved = (
-            self._status_fps_width() if self._show_status_fps else 0.0
-        )
-
-        text = operation_status(
-            self._operations.program_queue, self._connection_service
-        )
-        if text:
-            self._status_part(text, status_color("warning"))
-        elif self._connection_service.not_connected_notice():
-            # A connection-requiring feature (program/test/send) was just refused:
-            # flash the reason so the user sees *why* nothing happened.
-            self._status_part(
-                _connection_strings.STATUS_BUSMONITOR_BLOCKED
-                if self._connection_service.busmonitor_active
-                else S.STATUS_NO_CONNECTION,
-                status_color("error"),
-            )
-        else:
-            # Briefly show the last programming outcome after the busy indicator clears.
-            notice = self._connection_service.program_notice()
-            if notice is not None:
-                ok = notice
-                color = status_color("success" if ok else "error")
-                self._status_part(
-                    S.STATUS_PROGRAM_DONE if ok else S.STATUS_PROGRAM_FAILED, color
-                )
-
-        # Current project summary.
-        if self._project_service.is_open:
-            meta = self._project_service.get_project_metadata()
-            name = meta.name if meta and meta.name else None
-            path = self._project_service.path
-            if not name and path is not None:
-                name = path.name
-            devices = len(self._project_service.devices)
-            gas = len(self._project_service.group_addresses)
-            self._status_part(
-                S.STATUS_PROJECT.format(
-                    name=name or "?",
-                    devices=S.STATUS_DEVICES(devices).format(count=devices),
-                    gas=S.STATUS_GROUP_ADDRESSES(gas).format(count=gas),
-                ),
-                tooltip=str(path) if path is not None else None,
-            )
-        else:
-            self._status_part(S.STATUS_NO_PROJECT)
-
-        if self._mcp_plugin.is_running:
-            self._status_part(S.STATUS_MCP_RUNNING, status_color("success"))
-        self._home_assistant_plugin.render_status(self._status_part)
-
-        # KNX master data (mask-version procedures) version and date.
-        if self._master_info is not None:
-            self._status_part(
-                S.STATUS_MASTER_DATA.format(
-                    version=self._master_info.version,
-                    date=iso_date_text(self._master_info.date),
-                )
-            )
-
-        if self._show_status_fps:
-            self._render_status_fps()
-
-    def _status_part(
-        self,
-        text: str,
-        color: imgui.ImVec4 | None = None,
-        tooltip: str | None = None,
-    ) -> None:
-        """The next part of the status bar after a separator, greyed without ``color``, with
-        ``tooltip`` on hover. In a narrow window the part that no longer fits is shortened (all
-        of it in its tooltip) and the parts after it are left out."""
-        if self._status_full:
-            return
-        imgui.same_line()
-        style = imgui.get_style()
-        separator = " | "
-        room = (
-            imgui.get_window_width()
-            - style.window_padding.x
-            - imgui.get_cursor_pos_x()
-            - self._status_reserved
-            - imgui.calc_text_size(separator).x
-            - style.item_spacing.x
-        )
-        if room < imgui.calc_text_size("MMM…").x:
-            self._status_full = True
-            return
-        imgui.text_disabled(separator)
-        imgui.same_line()
-        shown = fit_text(text, room)
-        if shown != text:
-            self._status_full = True
-        if color is None:
-            imgui.text_disabled(shown)
-        else:
-            imgui.text_colored(color, shown)
-        hint = "\n".join(
-            part for part in (text if shown != text else None, tooltip) if part
-        )
-        if hint and imgui.is_item_hovered():
-            imgui.set_tooltip(hint)
-
-    def _status_fps_width(self) -> float:
-        """Width of the FPS display at the right of the status bar, its idling toggle included."""
-        style = imgui.get_style()
-        width = imgui.calc_text_size(
-            S.STATUS_FPS.format(fps=999.9, idling=S.STATUS_IDLING)
-        ).x
-        if web.active_hub is None:
-            width += (
-                imgui.get_text_line_height()
-                + style.frame_padding.y / 2
-                + style.item_inner_spacing.x
-                + imgui.calc_text_size(S.SETTING_IDLING).x
-                + style.item_spacing.x
-            )
-        return width
-
-    def _render_status_fps(self) -> None:
-        """FPS and the idling toggle, right-aligned in the status bar. The web mode paces its frames
-        itself, so it has no idling to toggle: only the FPS then."""
-        toggle = web.active_hub is None
-        idling = hello_imgui.get_runner_params().fps_idling
-        fps = S.STATUS_FPS.format(
-            fps=hello_imgui.frame_rate(),
-            idling=S.STATUS_IDLING if idling.is_idling else "",
-        )
-        style = imgui.get_style()
-        width = self._status_fps_width()
-        imgui.same_line(
-            max(imgui.get_window_width() - width - style.window_padding.x, 0.0)
-        )
-        if toggle:
-            # The checkbox, a little higher than the text, centred on the text line so the status
-            # bar keeps its height.
-            imgui.set_cursor_pos_y(imgui.get_cursor_pos_y() - style.frame_padding.y / 4)
-            _, idling.enable_idling = checkbox(S.SETTING_IDLING, idling.enable_idling)
-            imgui.same_line()
-        imgui.text_disabled(fps)
-
-    def _render_menu_separator(self) -> None:
-        """The line between the menu bar and the docked panels, drawn from the menu bar like the
-        line above the status bar: 1 px in the border color over the window background. A menu
-        bar in a theme with window borders ends in its own 1 px border, which the line covers; the
-        panels start below the rest of it."""
-        style = imgui.get_style()
-        gap = 1.0
-        own = 1.0 if style.window_border_size > 0 else 0.0
-        window_params = hello_imgui.get_runner_params().imgui_window_params
-        # The margin is in units of the font size.
-        window_params.full_screen_window_margin_top_left = imgui.ImVec2(
-            0.0, (gap - own) / imgui.get_font_size()
-        )
-        pos, size = imgui.get_window_pos(), imgui.get_window_size()
-        top = pos.y + size.y - own
-        top_left = imgui.ImVec2(pos.x, top)
-        bottom_right = imgui.ImVec2(pos.x + size.x, top + gap)
-        draw_list = imgui.get_window_draw_list()
-        draw_list.push_clip_rect(top_left, bottom_right, False)
-        draw_list.add_rect_filled(
-            top_left, bottom_right, imgui.get_color_u32(imgui.Col_.window_bg)
-        )
-        draw_list.add_rect_filled(
-            top_left, bottom_right, imgui.get_color_u32(imgui.Col_.border)
-        )
-        draw_list.pop_clip_rect()
-
-    def gui_menu(self) -> None:
-        # The menu bar is not a window to switch to with Ctrl+Tab (it would be listed there with
-        # an untranslated name).
-        imgui.internal.get_current_window().flags |= imgui.WindowFlags_.no_nav_focus
-        self._render_menu_separator()
-        self._render_menus()
-        self._poll_background()
-        self._poll_dialogs()
-        self._count_idle_frames()
-        self._catalog_plugin.poll()
-        self._handle_shortcuts()
-
-    def _menus(self) -> list[tuple[str, Callable[[], None]]]:
-        """The menus of the menu bar, in their order: their labels and contents (Home Assistant
-        only inside Home Assistant)."""
-        home_assistant = self._home_assistant_plugin
-        return [
-            (S.MENU_FILE, self._render_file_menu),
-            (S.MENU_EDIT, self._render_edit_menu),
-            (S.MENU_VIEW, self._render_view_menu),
-            (self._connection_plugin.menu_label, self._connection_plugin.render_menu),
-            (S.MENU_MCP, self._render_mcp_menu),
-            *(
-                [(home_assistant.menu_label, home_assistant.render_menu)]
-                if home_assistant.active
-                else []
-            ),
-            (self._keyring_plugin.menu_label, self._keyring_plugin.render_menu),
-            (S.MENU_HELP, self._render_help_menu),
-        ]
-
-    def _render_menus(self) -> None:
-        """The menus side by side, and the Settings button at the right end. The menus that do
-        not fit (a narrow window, a phone) are in one menu after the others, from the right."""
-        menus = self._menus()
-        style = imgui.get_style()
-        settings_width = _menu_width(_ICON_SETTINGS)
-        room = imgui.get_window_width() - 2 * style.window_padding.x - settings_width
-        widths = [
-            self._menu_widths.get(label) or _menu_width(label) for label, _ in menus
-        ]
-        shown = menus_shown(widths, room, _menu_width(_ICON_MENU))
-        left = imgui.get_cursor_screen_pos().x
-        for label, render in menus[:shown]:
-            if _bar_menu(label):
-                render()
-                imgui.end_menu()
-            right = imgui.get_item_rect_max().x + style.item_spacing.x
-            self._menu_widths[label] = right - left
-            left = right
-        if shown < len(menus) and _bar_menu(f"{_ICON_MENU}##all_menus"):
-            for label, render in menus[shown:]:
-                if imgui.begin_menu(label):
-                    render()
-                    imgui.end_menu()
-            imgui.end_menu()
-        settings_x = imgui.get_window_width() - style.window_padding.x - settings_width
-        imgui.set_cursor_pos_x(max(settings_x, imgui.get_cursor_pos_x()))
-        with _bar_item_spacing():
-            settings = imgui.menu_item(f"{_ICON_SETTINGS}##settings", "", False)[0]
-        if settings:
-            self._settings_window.open()
-        if imgui.is_item_hovered():
-            imgui.set_tooltip(f"{S.SETTINGS_TITLE} ({S.SHORTCUT_SETTINGS})")
-
-    def _render_file_menu(self) -> None:
-        if imgui.menu_item(S.MENU_NEW_PROJECT, S.SHORTCUT_NEW, False)[0]:
-            self._new_project()
-        if imgui.menu_item(S.MENU_OPEN_PROJECT, S.SHORTCUT_OPEN, False)[0]:
-            self._open_project()
-        recent = self._recent_files()
-        if imgui.begin_menu(S.MENU_OPEN_RECENT, bool(recent)):
-            for path in recent:
-                # Append the full path as a hidden id part: two recents can share a filename
-                # (e.g. the same project on a share and locally), and a bare label would give
-                # them the same imgui ID ("conflicting ID" warning, see _render_welcome).
-                if imgui.menu_item(f"{Path(path).name}##{path}", "", False)[0]:
-                    self._do_open_project(path)
-                if imgui.is_item_hovered():
-                    imgui.set_tooltip(path)
-            imgui.end_menu()
-        if imgui.menu_item(S.MENU_SAVE_AS, "", False, self._project_service.is_open)[0]:
-            self._save_as()
-        if imgui.menu_item(
-            S.MENU_EXPORT_KNXPROJ,
-            S.SHORTCUT_EXPORT,
-            False,
-            self._project_service.is_open,
-        )[0]:
-            self._export_knxproj()
-        if imgui.menu_item(S.MENU_COMPACT_PROJECT, "", False, self._can_compact())[0]:
-            self._start_compact_analysis()
-        self._backups_plugin.render_file_menu()
-        imgui.separator()
-        if imgui.menu_item(
-            S.MENU_EXPORT_GA_EXPORT,
-            "",
-            False,
-            self._can_export_ga(),
-        )[0]:
-            self._export_ga_export()
-        if imgui.menu_item(
-            S.MENU_IMPORT_GA,
-            "",
-            False,
-            self._project_service.is_open,
-        )[0]:
-            self._import_group_addresses()
-        imgui.separator()
-        if imgui.menu_item(S.MENU_LOAD_PRODUCT, "", False)[0]:
-            self._choose_product_file()
-        load_from_url = (
-            S.MENU_LOAD_FROM_URL_FILES
-            if web.active_hub is not None
-            else S.MENU_LOAD_FROM_URL
-        )
-        if imgui.menu_item(load_from_url, "", False)[0]:
-            self._url_input = ""
-            self._url_prompt_requested = True
-        imgui.separator()
-        if imgui.menu_item(S.MENU_SETTINGS, S.SHORTCUT_SETTINGS, False)[0]:
-            self._settings_window.open()
-        # On the desktop only: the browser UI is stopped from the tray icon or by the program
-        # that started it (Home Assistant, a service, Ctrl+C), not from a browser.
-        if web.active_hub is None:
-            imgui.separator()
-            if imgui.menu_item(S.MENU_EXIT, "", False)[0]:
-                self._exit()
-
-    def _render_edit_menu(self) -> None:
-        if imgui.menu_item(S.MENU_UNDO, S.SHORTCUT_UNDO, False, self._can_undo())[0]:
-            self._undo()
-        if imgui.menu_item(S.MENU_REDO, S.SHORTCUT_REDO, False, self._can_redo())[0]:
-            self._redo()
-        imgui.separator()
-        if imgui.menu_item(S.MENU_COMMAND_PALETTE, S.SHORTCUT_PALETTE, False)[0]:
-            self._open_palette()
-
-    def _render_help_menu(self) -> None:
-        if imgui.menu_item(S.MENU_CHECK_UPDATES, "", False)[0]:
-            self._start_update_check(manual=True)
-        imgui.separator()
-        if imgui.menu_item(S.MENU_REPORT_BUG, "", False)[0]:
-            self._open_feedback(feedback.bug_report_url())
-        if imgui.menu_item(S.MENU_SUGGEST_FEATURE, "", False)[0]:
-            self._open_feedback(feedback.feature_request_url())
-        if imgui.menu_item(S.MENU_SHOW_ISSUES, "", False)[0]:
-            self._open_feedback(feedback.ISSUES_URL)
-        imgui.separator()
-        if imgui.menu_item(S.SETTING_CONFIG_FOLDER, "", False)[0]:
-            self._open_folder(config_dir())
-        if imgui.menu_item(S.SETTING_CACHE_FOLDER, "", False)[0]:
-            self._open_folder(cache_dir())
-        imgui.separator()
-        if imgui.menu_item(S.MENU_ABOUT, "", False)[0]:
-            self._about_requested = True
-
-    def _open_folder(self, path: Path) -> None:
-        """Reveal a directory in the OS file manager (created if missing); in the browser UI, list
-        its files for download."""
-        if web.active_hub is not None:
-            path.mkdir(parents=True, exist_ok=True)
-            web.active_hub.show_folder(path)
-            return
-        try:
-            path.mkdir(parents=True, exist_ok=True)
-            if sys.platform == "darwin":
-                subprocess.Popen(["open", str(path)])
-            elif sys.platform == "win32":
-                getattr(os, "startfile")(str(path))  # noqa: B009 - Windows-only API
-            else:
-                subprocess.Popen(["xdg-open", str(path)])
-        except Exception as e:
-            self._log.error("could not open folder", path=str(path), error=str(e))
-
-    def release_unused_parameters(self) -> None:
-        """Release the evaluated parameters no panel or tool used in the last frame, outside the
-        selection (once per frame, before it starts; see Settings > General > Memory Use)."""
-        self._project_service.release_unused_dynamic_ui()
-
-    def note_input(self) -> None:
-        """Note the time when the last frame had input: the mouse moved, scrolled or held, a key
-        held, or a field in use (once per frame, before it starts)."""
-        io = imgui.get_io()
-        if (
-            io.mouse_delta.x
-            or io.mouse_delta.y
-            or io.mouse_wheel
-            or io.mouse_wheel_h
-            or imgui.is_any_mouse_down()
-            or imgui.is_any_item_active()
-            or any(imgui.is_key_down(key) for key in _named_keys())
-        ):
-            self._last_input = time.monotonic()
-
-    def _ui_busy(self) -> bool:
-        """Whether the user works in the app just now (any thread)."""
-        return time.monotonic() - self._last_input < _BUSY_AFTER_INPUT
-
-    def watch_db_frame(self) -> None:
-        """Dev watchdog (XKNX_DEBUG_DB_FRAMES=1): log when the render thread keeps issuing DB queries
-        across frames in which the project did not change — an uncached per-frame read in a panel."""
-        msg = frame_db_profiler.end_frame(self._project_service.revision)
-        if msg:
-            self._log.warning(msg)
-
-    def _toggle_bottom_expanded(self) -> None:
-        if self._form != "wide":
-            # The smaller layouts have no section across the full width: only the columns
-            # change, and the usual layout has it when it is shown again.
-            expanded = not self.bottom_expanded
-            self._monitor_plugin.set_monitor_extended(expanded)
-            self.bottom_expanded = expanded
-            self._wide_layout["expanded"] = expanded
-            data = load_settings("app")
-            data["bottom_expanded"] = expanded
-            data["wide_layout"] = self._wide_layout
-            save_settings("app", data)
-            return
-        params = hello_imgui.get_runner_params().docking_params
-        _keep_window_sections(params)
-        expanded = not self.bottom_expanded
-        self._rebuild_layout(expanded, _current_ratios(params, expanded))
-
-    def _rebuild_layout(self, expanded: bool, ratios: dict[str, float]) -> None:
-        """Rebuild the layout; the expanded bottom section shows every Group Monitor column."""
-        params = hello_imgui.get_runner_params().docking_params
-        params.docking_splits = create_docking_splits(expanded, ratios)
-        params.layout_reset = True
-        self._monitor_plugin.set_monitor_extended(expanded)
-        if expanded != self.bottom_expanded:
-            self.bottom_expanded = expanded
-            data = load_settings("app")
-            data["bottom_expanded"] = expanded
-            save_settings("app", data)
-
-    def _update_web_layout(self) -> None:
-        """In the browser UI: switch to the layout for the size the app is shown in, once that
-        size has settled; not while typing (a touch screen's keyboard makes the app shorter for
-        a while) or with a button held."""
-        io = imgui.get_io()
-        wanted = form_factor(io.display_size.x, io.display_size.y, self._form)
-        if wanted == self._form:
-            self._form_since = None
-            now = time.monotonic()
-            if wanted == "wide" and now - self._wide_measured >= 1.0:
-                params = hello_imgui.get_runner_params().docking_params
-                self._wide_ratios = _current_ratios(params, self.bottom_expanded)
-                if self._wide_ratios:
-                    self._wide_measured = now
-            return
-        if io.want_text_input or any(imgui.is_mouse_down(b) for b in range(3)):
-            return
-        now = time.monotonic()
-        if self._form_since is None:
-            self._form_since = now
-        if now - self._form_since < _LAYOUT_SETTLE:
-            return
-        self._form_since = None
-        self._show_form(wanted)
-
-    def _show_form(self, form: str) -> None:
-        params = hello_imgui.get_runner_params().docking_params
-        _keep_window_sections(params)
-        if self._form == "wide":
-            # Shown again when there is room, also after a restart (see _restore_wide_layout).
-            self._wide_layout = {
-                "docks": {
-                    _dock_window_name(w): w.dock_space_name
-                    for w in params.dockable_windows
-                },
-                "ratios": self._wide_ratios
-                or _current_ratios(params, self.bottom_expanded),
-                "expanded": self.bottom_expanded,
-                "selected": [
-                    _dock_window_name(w)
-                    for w in params.dockable_windows
-                    if w.focus_window_at_next_frame
-                ],
-            }
-        from_wide = self._form == "wide"
-        self._form = form
-        key, default = self._context_help_setting()
-        self._project_plugin.show_context_help = bool(
-            load_settings("app").get(key, default)
-        )
-        if form == "wide":
-            _restore_wide_layout(params, self._wide_layout)
-            self._order_tabs(params)
-            return
-        data = load_settings("app")
-        data["wide_layout"] = self._wide_layout
-        save_settings("app", data)
-        self._show_compact_layout(form, from_wide=from_wide)
-
-    def start_with_stored_sections(self, size: tuple[float, float] | None) -> None:
-        """Before the first frame: the stored section sizes belong to a dock space of ``size``, or
-        the layout is built anew (None)."""
-        self._section_proportions = SectionProportions(size)
-        self._stored_layout_replaced = size is None
-
-    def _keep_section_shares(self) -> None:
-        if self._stored_layout_replaced:
-            # The first frame still has the stored sections, the next one those of the new layout.
-            self._stored_layout_replaced = False
-            return
-        params = hello_imgui.get_runner_params().docking_params
-
-        def node(name: str) -> imgui.internal.DockNode | None:
-            node_id = params.dock_space_id_from_name(name)
-            return imgui.internal.dock_builder_get_node(node_id) if node_id else None
-
-        self._section_proportions.update(
-            node("MainDockSpace"), (node(name) for name in _SECTIONS)
-        )
-
-    def _context_help_setting(self) -> tuple[str, bool]:
-        """The setting whether the editor shows its context help, and its default: on a phone
-        (navigation and one section) apart and off at first, as there is little room."""
-        if self._form in ("rows", "columns"):
-            return "show_context_help_phone", False
-        return "show_context_help", True
-
-    def _show_compact_layout(self, form: str, *, from_wide: bool) -> None:
-        """Build the smaller layout ``form``; its sections take the panels of the usual layout's
-        sections (see compact_section). Coming ``from_wide``, each shows the tab its usual
-        section of the same name showed; otherwise the tabs shown stay."""
-        params = hello_imgui.get_runner_params().docking_params
-        docks: dict[str, str] = self._wide_layout.get("docks", {})
-        selected: set[str] = set(self._wide_layout.get("selected") or [])
-        for w in params.dockable_windows:
-            name = _dock_window_name(w)
-            wide = docks.get(name, w.dock_space_name)
-            w.dock_space_name = compact_section(wide, form)
-            if from_wide:
-                w.focus_window_at_next_frame = (
-                    name in selected and w.dock_space_name == wide
-                )
-        # A section's tabs come in the order its windows are docked: a shared section lists the
-        # main section's tabs first, then those of the top right, the bottom right and the
-        # bottom left one (the usual sections keep their own order).
-        rank = {section: i for i, section in enumerate(_SECTION_ORDER)}
-        params.dockable_windows = sorted(
-            params.dockable_windows,
-            key=lambda w: rank.get(
-                docks.get(_dock_window_name(w), w.dock_space_name), len(rank)
-            ),
-        )
-        # A shared section shows the first of the tabs its sections showed (the main one's).
-        shown: set[str] = set()
-        for w in params.dockable_windows:
-            if w.focus_window_at_next_frame:
-                if w.dock_space_name in shown:
-                    w.focus_window_at_next_frame = False
-                shown.add(w.dock_space_name)
-        _forget_tab_order(params)
-        self._order_tabs(params)
-        params.docking_splits = compact_docking_splits(form)
-        params.layout_reset = True
-
-    def _order_tabs(self, params: hello_imgui.DockingParams) -> None:
-        """Have the tabs of the layout being built come in the order of the dockable windows."""
-        self._tab_order = [_dock_window_name(w) for w in params.dockable_windows]
-        # hello_imgui builds it in the next frame.
-        self._tab_order_from = imgui.get_frame_count() + 2
-        self._tab_order_until = imgui.get_frame_count() + 300
-
-    def _settle_tab_order(self) -> None:
-        """After a layout switch: move the tabs of each section into the order of the dockable
-        windows, one tab per section and frame. Imgui keeps the place a window's tab had in a
-        section whose id the new layout uses again, so the order of docking is not enough."""
-        if not self._tab_order or imgui.get_frame_count() < self._tab_order_from:
-            return
-        if imgui.get_frame_count() > self._tab_order_until:
-            self._tab_order = []
-            return
-        rank = {name: i for i, name in enumerate(self._tab_order)}
-        internal = imgui.internal
-        seen: set[int] = set()
-        settled = True
-        for w in hello_imgui.get_runner_params().docking_params.dockable_windows:
-            window = internal.find_window_by_name(w.label)
-            # The bindings type these as non-optional, but they can be None.
-            node = window.dock_node if window is not None else None  # pyright: ignore[reportUnnecessaryComparison]
-            bar = node.tab_bar if node is not None else None  # pyright: ignore[reportUnnecessaryComparison]
-            if bar is None or bar.id_ in seen:  # pyright: ignore[reportUnnecessaryComparison]
-                continue
-            seen.add(bar.id_)
-            tabs = list(bar.tabs)
-            places = [
-                i
-                for i, tab in enumerate(tabs)
-                if tab.window is not None  # pyright: ignore[reportUnnecessaryComparison]
-                and tab.window.name.split("###")[-1] in rank
-            ]
-            wanted = sorted(
-                places, key=lambda i: rank[tabs[i].window.name.split("###")[-1]]
-            )
-            for place, tab_index in zip(places, wanted, strict=True):
-                if place != tab_index:
-                    internal.tab_bar_queue_reorder(
-                        bar, tabs[tab_index], place - tab_index
-                    )
-                    settled = False
-                    break
-        if settled and seen:
-            self._tab_order = []
-
-    def render_overlays(self) -> None:
-        if web.active_hub is not None:
-            self._update_web_layout()
-        self._keep_section_shares()
-        self._handle_editor_requests()
-        self._drop_unchanged_untitled()
-        self._settle_tab_order()
-        self._project_service.take_rechecked_devices()
-        self._project_service.take_calculated_values()
-        self._project_service.take_product_data()
-        self._sync_device_section()
-        self._sync_project_log()
-        self._keep_selected_tab()
-        self._connection_plugin.tick()
-        self._render_status_bar()
-        render_section_menus()
-        set_window_title(self._window_title())
-        # Log the active OpenGL renderer once, from the frame path (context guaranteed current).
-        # Skip it in the windowless web mode: its null backend has no GL context, so a context-less
-        # glGetString would segfault at the C level (uncatchable) and crash startup.
-        if not self._gl_logged:
-            self._gl_logged = True
-            if web.active_hub is None:
-                _log_gl_renderer(self._log)
-        self._theme_window.render()
-        # Bring the Editor tab to the front when another view (Device Overview, Bus Diagram, Health)
-        # selected a device. Consumed here (a per-frame global callback) rather than in the Editor
-        # panel itself, because a background dock tab is not rendered and would never see the flag.
-        # Use hello_imgui's docking API (focus_window_at_next_frame) — calling imgui.set_window_focus
-        # by name from this post-render phase re-enters the docking layout and crashes.
-        # An Editor already shown keeps the focus where it is: the arrow keys go on moving through
-        # the tree a device was chosen in.
-        editor_label = f"{_DOCK_LABELS['editor']()}###editor"
-        if self._project_service.take_focus_editor() and not _window_shown(
-            editor_label
-        ):
-            # Dockable windows are labelled "Title###name"; focus by the exact current label so the
-            # ###editor identity matches after the language-aware title change.
-            hello_imgui.get_runner_params().docking_params.focus_dockable_window(
-                editor_label
-            )
-        if self._project_service.take_focus_group_addresses():
-            hello_imgui.get_runner_params().docking_params.focus_dockable_window(
-                f"{_DOCK_LABELS['group_addresses']()}###group_addresses"
-            )
-        # "Compare with…" from a device's context menu: the Tools panel; F2 on an element in a
-        # tree: the Device tab (its name takes the keyboard); "Add → Devices…" in the Topology
-        # tree: the catalog; "Show in Bus Diagram": the Bus Diagram. Each shown again when it was
-        # closed, in front of the other tabs of its dock.
-        asked = {
-            "tools": self._project_plugin.take_focus_tools(),
-            "device": self._project_plugin.take_focus_device(),
-            "catalog": self._project_plugin.take_focus_catalog(),
-            "bus_diagram": self._project_service.take_focus_bus_diagram(),
-        }
-        if any(asked.values()):
-            for (
-                window
-            ) in hello_imgui.get_runner_params().docking_params.dockable_windows:
-                if asked.get(_dock_window_name(window)):
-                    window.is_visible = True
-                    window.focus_window_at_next_frame = True
-        if self._recover_plugin.take_focus_request():
-            # Shown again when it was closed, and in front of the other tabs of its dock.
-            for (
-                window
-            ) in hello_imgui.get_runner_params().docking_params.dockable_windows:
-                if _dock_window_name(window) == "recover":
-                    window.is_visible = True
-                    window.focus_window_at_next_frame = True
-        self._project_plugin.render_overlays()
-        # Reload the group monitor on a project switch, flush it periodically.
-        self._monitor_plugin.autosave_tick()
-        self._render_progress_modal()
-        self._render_import_password_modal()
-        self._render_open_password_modal()
-        self._render_copy_conflict_modal()
-        self._render_vd_password_modal()
-        self._render_running_editors_modal()
-        self._render_project_elsewhere_modal()
-        self._render_new_password_modal()
-        self._render_network_consent_modal()
-        self._render_overwrite_modal()
-        self._render_ga_export_options_modal()
-        self._render_ga_export_empty_modal()
-        self._settings_window.render()
-        # Asked from the Settings window inside it, else (the command palette) here.
-        if not self._settings_window.is_open():
-            self._render_language_question()
-        self._render_projectstore_confirm_modal()
-        self._render_url_prompt_modal()
-        self._render_new_project_modal()
-        self._render_myknx_sign_modal()
-        self._render_about_modal()
-        self._render_update_check_modal()
-        self._render_update_modal()
-        self._render_import_notes_modal()
-        self._render_export_summary_modal()
-        self._render_export_failure_modal()
-        self._render_ets_result_modal()
-        self._render_signing_warning_modal()
-        self._render_compact_modal()
-        self._render_compact_result_modal()
-        self._render_knxprod_result_modal()
-        self._keyring_plugin.render_window()
-        self._backups_plugin.render_window()
-        self._home_assistant_plugin.render_window()
-        # The Signing Key dialog asked for from the Signing menu.
-        if self._signing_plugin.take_open_request():
-            imgui.open_popup(S.SIGNING_KEY_TITLE)
-        self._render_signing_key_modal()
-        self._connection_plugin.render_window()
-        self._render_welcome()
-        self._tick_runtime()
-        if self._project_plugin.take_operations_focus():
-            hello_imgui.get_runner_params().docking_params.focus_dockable_window(
-                f"{_DOCK_LABELS['operations']()}###operations"
-            )
-        self._render_command_palette()
-        self._render_file_dialog_error_modal()
-        self.render_exit_modal()
-        self._render_toasts()
-        self._keep_dialog_open()
-
-    def _keep_dialog_open(self) -> None:
-        """Bringing a panel to the front closes an open modal dialog (imgui focuses the panel): while
-        one is open, the panels asked to come to the front wait until it is closed, e.g. the tabs a
-        switch to another layout shows (see _update_web_layout)."""
-        windows = hello_imgui.get_runner_params().docking_params.dockable_windows
-        # The bindings type it as non-optional, but it is None without a modal dialog.
-        if imgui.internal.get_top_most_popup_modal() is not None:  # pyright: ignore[reportUnnecessaryComparison]
-            for window in windows:
-                if window.focus_window_at_next_frame:
-                    window.focus_window_at_next_frame = False
-                    self._focus_after_dialog.append(_dock_window_name(window))
-            return
-        if self._focus_after_dialog:
-            for window in windows:
-                if _dock_window_name(window) in self._focus_after_dialog:
-                    window.focus_window_at_next_frame = True
-            self._focus_after_dialog = []
-
-    def _palette_items(self) -> list[PaletteItem]:
-        """What the command palette offers: the commands of the menus that can run now, the
-        settings, the panels, and the open project's devices and group addresses."""
-        return [
-            *self._palette_commands(),
-            *self._palette_settings(),
-            *self._palette_languages(),
-            *self._palette_panels(),
-            *self._palette_project(),
-        ]
-
-    def _palette_commands(self) -> list[PaletteItem]:
-        is_open = self._project_service.is_open
-        connected = self._connection_plugin.connected
-        running = self._mcp_plugin.is_running
-        managed = host.current().mcp_managed
-        theme = hello_imgui.get_runner_params().imgui_window_params.tweaked_theme.theme
-        file, edit, view = S.MENU_FILE, S.MENU_EDIT, S.MENU_VIEW
-        mcp, helps = S.MENU_MCP, S.MENU_HELP
-        gateway = self._connection_plugin.menu_label
-        commands: list[tuple[bool, str, str, str, Callable[[], None]]] = [
-            (True, file, S.MENU_NEW_PROJECT, S.SHORTCUT_NEW, self._new_project),
-            (True, file, S.MENU_OPEN_PROJECT, S.SHORTCUT_OPEN, self._open_project),
-            (is_open, file, S.MENU_SAVE_AS, "", self._save_as),
-            (
-                is_open,
-                file,
-                S.MENU_EXPORT_KNXPROJ,
-                S.SHORTCUT_EXPORT,
-                self._export_knxproj,
-            ),
-            (
-                self._can_compact(),
-                file,
-                S.MENU_COMPACT_PROJECT,
-                "",
-                self._start_compact_analysis,
-            ),
-            (
-                is_open,
-                file,
-                self._backups_plugin.create_label,
-                "",
-                self._backups_plugin.ask_create,
-            ),
-            (
-                True,
-                file,
-                self._backups_plugin.show_label,
-                "",
-                self._backups_plugin.show_window,
-            ),
-            (
-                self._can_export_ga(),
-                file,
-                S.MENU_EXPORT_GA_EXPORT,
-                "",
-                self._export_ga_export,
-            ),
-            (
-                is_open,
-                file,
-                S.MENU_IMPORT_GA,
-                "",
-                self._import_group_addresses,
-            ),
-            (
-                True,
-                file,
-                S.MENU_LOAD_PRODUCT,
-                "",
-                self._choose_product_file,
-            ),
-            (
-                True,
-                file,
-                S.MENU_SETTINGS,
-                S.SHORTCUT_SETTINGS,
-                self._settings_window.open,
-            ),
-            (self._can_undo(), edit, S.MENU_UNDO, S.SHORTCUT_UNDO, self._undo),
-            (self._can_redo(), edit, S.MENU_REDO, S.SHORTCUT_REDO, self._redo),
-            (True, view, S.MENU_RESTORE_LAYOUT, "", self._restore_default_layout),
-            (
-                True,
-                view,
-                S.MENU_HIGHLIGHT_CHANGES,
-                "",
-                lambda: self._set_highlight_changes(not self._highlight_changes),
-            ),
-            (
-                True,
-                view,
-                S.MENU_CONTEXT_HELP,
-                "",
-                lambda: self._set_context_help(
-                    not self._project_plugin.show_context_help
-                ),
-            ),
-            *(
-                (t != theme, view, label, "", lambda n=t.name: self._set_theme(n))
-                for label, t in theme_menu_groups()[0]
-            ),
-            (
-                connected,
-                gateway,
-                self._connection_plugin.disconnect_label,
-                "",
-                self._connection_plugin.disconnect,
-            ),
-            (
-                not managed and not running,
-                mcp,
-                S.SETTINGS_MCP_START,
-                "",
-                self._start_mcp,
-            ),
-            (not managed and running, mcp, S.SETTINGS_MCP_STOP, "", self._stop_mcp),
-            (
-                True,
-                S.MENU_SETTINGS,
-                self._signing_plugin.menu_label,
-                "",
-                self._signing_plugin.open_window,
-            ),
-            (
-                True,
-                helps,
-                S.MENU_CHECK_UPDATES,
-                "",
-                lambda: self._start_update_check(manual=True),
-            ),
-            (
-                True,
-                helps,
-                S.MENU_REPORT_BUG,
-                "",
-                lambda: self._open_feedback(feedback.bug_report_url()),
-            ),
-            (
-                True,
-                helps,
-                S.MENU_SUGGEST_FEATURE,
-                "",
-                lambda: self._open_feedback(feedback.feature_request_url()),
-            ),
-            (
-                True,
-                helps,
-                S.MENU_SHOW_ISSUES,
-                "",
-                lambda: self._open_feedback(feedback.ISSUES_URL),
-            ),
-            (
-                True,
-                helps,
-                S.MENU_ABOUT,
-                "",
-                lambda: setattr(self, "_about_requested", True),
-            ),
-        ]
-        return [
-            PaletteItem(label, where, action, shortcut)
-            for shown, where, label, shortcut, action in commands
-            if shown
-        ]
-
-    def _palette_settings(self) -> list[PaletteItem]:
-        """Each setting, opening the Settings window where it is."""
-        return [
-            PaletteItem(
-                setting.label(),
-                f"{S.SETTINGS_TITLE} > {page.title()}",
-                lambda p=page.key: self._settings_window.open(p),
-            )
-            for page in self._settings_window.pages()
-            for setting in page.settings
-        ]
-
-    def _palette_languages(self) -> list[PaletteItem]:
-        """The other interface and product languages, switched to as in the settings."""
-        current, product = get_locale(), product_language()
-        return [
-            *(
-                PaletteItem(
-                    label, S.SETTING_LANGUAGE, lambda c=code: self._choose_language(c)
-                )
-                for code, label in _language_items()
-                if code != current
-            ),
-            *(
-                PaletteItem(
-                    label,
-                    S.SETTING_PRODUCT_LANGUAGE,
-                    lambda c=code: self._switch_product_language(c),
-                )
-                for code, label in _product_language_items()
-                if code != product
-            ),
-        ]
-
-    def _palette_panels(self) -> list[PaletteItem]:
-        """Each panel, shown and brought to the front."""
-
-        def show(window: hello_imgui.DockableWindow) -> None:
-            window.is_visible = True
-            window.focus_window_at_next_frame = True
-
-        return [
-            PaletteItem(w.label.split("###")[0], S.MENU_PANELS, lambda w=w: show(w))
-            for w in _view_menu_windows()
-        ]
-
-    def _palette_project(self) -> list[PaletteItem]:
-        """The open project's devices and group addresses, as their lists name them; built
-        again when the project changes."""
-        service = self._project_service
-        if not service.is_open or service.loading:
-            return []
-        key = (service.generation, service.revision)
-        if self._palette_project_items[0] == key:
-            return self._palette_project_items[1]
-        items: list[PaletteItem] = []
-        for device in service.devices:
-
-            def select(dev: object = device) -> None:
-                service.selected_device = dev  # type: ignore[assignment]
-                service.focus_editor()
-
-            items.append(
-                PaletteItem(device_label(device), PROJECT_S.PANEL_DEVICE, select)
-            )
-        for ga in service.group_addresses:
-
-            def reveal(ga_id: int = ga.id) -> None:
-                service.request_group_address(ga_id)
-                service.focus_group_addresses()
-
-            label = f"{ga.address}  {ga.name}" if ga.name else ga.address
-            items.append(PaletteItem(label, PROJECT_S.PANEL_GROUP_ADDRESS, reveal))
-        self._palette_project_items = (key, items)
-        return items
-
-    def _render_command_palette(self) -> None:
-        if self._palette_open:
-            imgui.open_popup("##cmd_palette")
-            self._palette_open = False
-        center = imgui.get_main_viewport().get_center()
-        imgui.set_next_window_pos(
-            imgui.ImVec2(center.x, center.y - px(180.0)),
-            imgui.Cond_.appearing,
-            imgui.ImVec2(0.5, 0.0),
-        )
-        width = min(px(620.0), imgui.get_main_viewport().size.x - px(16.0))
-        imgui.set_next_window_size(imgui.ImVec2(width, 0.0), imgui.Cond_.appearing)
-        # Its own arrow keys and Enter move through and pick from the list below its field, so
-        # imgui's keyboard navigation stays out of it (it would move away from the field).
-        if not imgui.begin_popup("##cmd_palette", imgui.WindowFlags_.no_nav_inputs):
-            return
-        if self._palette_focus:
-            imgui.set_keyboard_focus_here()
-            self._palette_focus = False
-        # The search field with its clear button, as everywhere; as wide as the list below.
-        self._palette_query = filter_box(
-            "##cmd_query", S.PALETTE_HINT, self._palette_query
-        )
-        found = [
-            item
-            for item in self._palette_items()
-            if matches(self._palette_query, (item.label, item.where))
-        ][:_PALETTE_ROWS]
-        if found:
-            self._palette_index = max(0, min(self._palette_index, len(found) - 1))
-            keyed = True
-            if imgui.is_key_pressed(imgui.Key.down_arrow):
-                self._palette_index = (self._palette_index + 1) % len(found)
-            elif imgui.is_key_pressed(imgui.Key.up_arrow):
-                self._palette_index = (self._palette_index - 1) % len(found)
-            else:
-                keyed = False
-            chosen = -1
-            if imgui.is_key_pressed(imgui.Key.enter) or imgui.is_key_pressed(
-                imgui.Key.keypad_enter
-            ):
-                chosen = self._palette_index
-            # A framed list as wide as the field above it, as high as its rows (up to 16).
-            rows = min(len(found), 16) * imgui.get_text_line_height_with_spacing()
-            padding = imgui.get_style().window_padding.y
-            if imgui.begin_child(
-                "##cmd_list",
-                imgui.ImVec2(0.0, rows + 2 * padding),
-                imgui.ChildFlags_.borders,
-            ):
-                for i, item in enumerate(found):
-                    current = i == self._palette_index
-                    if self._render_palette_row(item, i, current):
-                        chosen = i
-                    # The row moved to with the arrow keys stays in sight.
-                    if current and keyed and not imgui.is_item_visible():
-                        imgui.set_scroll_here_y()
-                imgui.end_child()
-            if chosen >= 0:
-                imgui.close_current_popup()
-                found[chosen].action()
-        else:
-            imgui.text_disabled(S.PALETTE_NO_MATCH)
-        if imgui.is_key_pressed(imgui.Key.escape):
-            imgui.close_current_popup()
-        imgui.end_popup()
-
-    @staticmethod
-    def _render_palette_row(item: PaletteItem, index: int, current: bool) -> bool:
-        """One row: what it does, with its shortcut, and where it is (a menu, the settings, a
-        device) at the right, greyed. Whether it was clicked."""
-        start = imgui.get_cursor_pos_x()
-        # The visible width, without the scrollbar (the row's highlight reaches under it).
-        right = start + imgui.get_content_region_avail().x
-        clicked = imgui.selectable(f"##cmd{index}", current)[0]
-        imgui.same_line(start)
-        imgui.text(item.label)
-        if item.shortcut:
-            imgui.same_line()
-            imgui.text_disabled(item.shortcut)
-        # Where it is, at the right; left out where the row has no room for it (a phone).
-        imgui.same_line()
-        where = imgui.calc_text_size(item.where).x
-        if imgui.get_cursor_pos_x() + where <= right:
-            imgui.same_line(right - where)
-            imgui.text_disabled(item.where)
-        else:
-            imgui.new_line()
-        return clicked
-
-    def _window_title(self) -> str:
-        """The app name, preceded by the open project's name and file (see ``window_title``)."""
-        service = self._project_service
-        if not service.is_open:
-            return S.APP_TITLE
-        key = (service.generation, service.revision)
-        if key != self._title_key and not service.loading:
-            info = service.get_project_metadata()
-            self._title_key = key
-            self._title_name = info.name.strip() if info is not None else ""
-        name = (
-            self._title_name if self._title_key and self._title_key[0] == key[0] else ""
-        )
-        return window_title(name, service.path)
-
-    def _flash_toast(self, text: str) -> None:
-        """Show a short green feedback toast (e.g. 'Copied'). Called from panels via PluginAPI."""
-        self._toasts.add(text, "success", 2.0)
-
-    def _warn_toast(self, text: str) -> None:
-        """Show why something was refused or failed, in an orange toast that stays a while (a
-        click closes it). Called from panels via PluginAPI."""
-        self._toasts.add(text, "warning", 8.0)
-
-    def _render_toasts(self) -> None:
-        """Surface new warning/error log records as transient bottom-right toasts."""
-        if self._mirror_notice is not None:
-            self._toasts.add(
-                S.MIRROR_NOTICE.format(home=self._mirror_notice), "success", 10.0
-            )
-            self._mirror_notice = None
-        if self._read_only_notice is not None:
-            self._toasts.add(self._read_only_notice, "warning", 15.0)
-            self._read_only_notice = None
-        for level, text in self._project_service.take_notices():
-            self._toasts.add(text, level, 15.0)
-        for rec in self._log_service.get_records():
-            if rec.timestamp <= self._toast_seen_ts:
-                continue
-            self._toast_seen_ts = rec.timestamp
-            text = log_toast(rec.level, rec.plugin, rec.event, rec.payload)
-            if text is not None:
-                self._toasts.add(text, rec.level, 6.0)
-        self._toasts.render()
-
-    def protect_drawing(self, runner_params: hello_imgui.RunnerParams) -> None:
-        """Go on after an error in a panel, a menu or an overlay, and show it as a toast."""
-        protect_drawing(runner_params, self._render_toasts, self._show_not_saved)
-
-    def _choose_language(self, code: str, *, ask: bool = True) -> None:
-        """A new interface language chosen (in the settings, the command palette): ask whether
-        the product texts are shown in its language too, where that would change them; else, and
-        without ``ask``, switch at once and keep the product language."""
-        if code == get_locale():
-            return
-        known = {language.culture for language in PRODUCT_LANGUAGES}
-        new = culture(code)
-        if new == product_language() or new not in known or not ask:
-            self._switch_language(code, product_language())
-        else:
-            self._language_question = code
-
-    def _render_settings_dialogs(self) -> None:
-        """The dialogs a setting opens, on top of the Settings window."""
-        self._render_clear_cache_modal()
-        self._render_language_question()
-
-    def _render_language_question(self) -> None:
-        title = f"{S.SETTING_PRODUCT_LANGUAGE}###language_question"
-        code = self._language_question
-        if code is not None and not imgui.is_popup_open(title):
-            imgui.open_popup(title)
-        if not begin_dialog(title, width=460.0):
-            return
-        name = next(
-            (
-                label
-                for c, label in _product_language_items()
-                if c == culture(code or "")
-            ),
-            "",
-        )
-        imgui.text_wrapped(S.LANGUAGE_PRODUCT_TOO.format(language=name))
-        clicked = dialog_buttons(S.BTN_YES, S.BTN_NO, S.BTN_CANCEL)
-        if clicked is not None:
-            imgui.close_current_popup()
-            self._language_question = None
-            if code is not None and clicked == 0:
-                # The product texts follow the interface language.
-                self._switch_language(code, None)
-            elif code is not None and clicked == 1:
-                self._switch_language(code, product_language())
-        end_dialog()
-
-    def _switch_language(self, code: str, product: str | None) -> None:
-        """Show the UI in ``code`` from now on and remember it, with the product texts in
-        ``product`` (None: in the UI's language). The devices are built again only when that
-        changes their texts; cancelling that returns to the languages before."""
-        previous, previous_product = get_locale(), chosen_product_language()
-        texts = (product_text_languages(), plugin_language())
-        self._apply_language(code, product)
-        if (product_text_languages(), plugin_language()) == texts:
-            return
-
-        def undo() -> None:
-            set_locale(previous)
-            set_product_language(previous_product)
-            self._ui_executor.submit(
-                lambda: self._apply_language(previous, previous_product)
-            )
-
-        self._rebuild_in_language(undo)
-
-    def _switch_product_language(self, code: str) -> None:
-        """Prefer product texts in ``code`` from now on and remember it; the UI language stays.
-        Cancelling the device rebuild returns to the product language before."""
-        previous = chosen_product_language()
-        self._apply_product_language(code)
-
-        def undo() -> None:
-            set_product_language(previous)
-            self._ui_executor.submit(lambda: self._apply_product_language(previous))
-
-        self._rebuild_in_language(undo)
-
-    def _rebuild_in_language(self, undo: Callable[[], None]) -> None:
-        """Rebuild the devices in the languages just set, behind the progress bar; ``undo`` brings
-        back the languages before when the rebuild is cancelled."""
-        cancel = threading.Event()
-
-        # Device labels are parsed per language; re-resolve + rebuild the device views in
-        # the new language on a worker thread behind the progress bar, so the (slow)
-        # re-parse of every application doesn't freeze the UI on the next frame.
-        def _reresolve() -> None:
-            def report(done: int, total: int, sub: str = "") -> None:
-                if cancel.is_set():
-                    return
-                text = S.PROGRESS_DEVICES.format(done=done, total=total)
-                self.set_progress(
-                    done / total if total else None,
-                    f"{text} — {sub}" if sub else text,
-                )
-
-            self._project_service.build_progress = report
-            try:
-                done = self._project_service.refresh_catalog_resolution(
-                    rebuild=True, cancelled=cancel.is_set
-                )
-            finally:
-                self._project_service.build_progress = None
-            if not done:
-                # Back to the languages before; their devices are all reused, not built again.
-                undo()
-                _ = self._project_service.devices
-
-        def _cancel() -> None:
-            cancel.set()
-            self.set_progress(None, S.PROGRESS_CANCELLING)
-
-        self._run_bg(S.PROGRESS_LANGUAGE, _reresolve)
-        if self._progress_running:
-            self._progress_cancel = _cancel
-
-    def _apply_language(self, code: str, product: str | None) -> None:
-        set_locale(code)
-        set_product_language(product)
-        data = load_settings("app")
-        data["locale"] = code
-        data["product_language"] = product
-        save_settings("app", data)
-        # Re-translate the docked panel/tab titles in place (kept identity via ###name).
-        self._refresh_dock_titles()
-
-    def _apply_product_language(self, code: str | None) -> None:
-        set_product_language(code)
-        data = load_settings("app")
-        data["product_language"] = code
-        save_settings("app", data)
-
-    def _render_view_menu(self) -> None:
-        """View menu: the default layout, which panels are shown, the status bar, and the light
-        and the dark theme."""
-        params = hello_imgui.get_runner_params()
-        if imgui.menu_item(S.MENU_RESTORE_LAYOUT, "", False)[0]:
-            self._restore_default_layout()
-        zoom = web.zoom()
-        if zoom is not None:
-            imgui.separator()
-            if imgui.menu_item(
-                S.MENU_ZOOM_IN, S.SHORTCUT_ZOOM_IN, False, zoom < web.ZOOMS[-1]
-            )[0]:
-                web.zoom_step(1)
-            if imgui.menu_item(
-                S.MENU_ZOOM_OUT, S.SHORTCUT_ZOOM_OUT, False, zoom > web.ZOOMS[0]
-            )[0]:
-                web.zoom_step(-1)
-            reset = f"{S.MENU_ZOOM_RESET} ({round(zoom * 100)} %)"
-            if imgui.menu_item(
-                reset, S.SHORTCUT_ZOOM_RESET, False, abs(zoom - 1.0) > 0.001
-            )[0]:
-                web.zoom_step(0)
-        imgui.separator()
-        windows = _view_menu_windows()
-        # The panels in a submenu of their own: they are many.
-        if imgui.begin_menu(S.MENU_PANELS):
-            if imgui.menu_item(S.MENU_SHOW_ALL, "", False)[0]:
-                for w in windows:
-                    w.is_visible = True
-            if imgui.menu_item(S.MENU_HIDE_ALL, "", False)[0]:
-                for w in windows:
-                    if w.can_be_closed:
-                        w.is_visible = False
-            imgui.separator()
-            for w in windows:
-                changed, visible = imgui.menu_item(
-                    w.label, "", w.is_visible, w.can_be_closed
-                )
-                if changed:
-                    w.is_visible = visible
-            imgui.end_menu()
-        imgui.separator()
-        if imgui.menu_item(S.MENU_HIGHLIGHT_CHANGES, "", self._highlight_changes)[0]:
-            self._set_highlight_changes(not self._highlight_changes)
-        context_help = self._project_plugin.show_context_help
-        if imgui.menu_item(S.MENU_CONTEXT_HELP, "", context_help)[0]:
-            self._set_context_help(not context_help)
-        changed, shown = imgui.menu_item(S.MENU_STATUS_BAR, "", self._show_status_bar)
-        if changed:
-            self._show_status_bar = shown
-        # The light and the dark theme at hand; the others in the settings.
-        imgui.separator()
-        current = params.imgui_window_params.tweaked_theme.theme
-        for label, theme in theme_menu_groups()[0]:
-            if imgui.menu_item(label, "", theme == current)[0] and theme != current:
-                self._set_theme(theme.name)
-        if imgui.menu_item(S.MENU_MORE_THEMES, "", False)[0]:
-            self._settings_window.open("general")
-
-    def _restore_default_layout(self) -> None:
-        params = hello_imgui.get_runner_params()
-        docks = {panel.name: panel.dock for panel in self.get_all_panels()}
-        if self._form != "wide":
-            # The smaller layout from the start, and the usual one when there is room.
-            self._wide_layout = {"docks": docks, "ratios": {}, "expanded": False}
-            if self.bottom_expanded:
-                self._toggle_bottom_expanded()
-            self._show_compact_layout(self._form, from_wide=True)
-        else:
-            for w in params.docking_params.dockable_windows:
-                w.dock_space_name = docks.get(_dock_window_name(w), w.dock_space_name)
-            self._rebuild_layout(expanded=False, ratios={})
-        reset_all_tables()
-        self._project_plugin.reset_layout()
-
-    def _set_highlight_changes(self, shown: bool) -> None:
-        self._highlight_changes = shown
-        set_highlight_changes(shown)
-        data = load_settings("app")
-        data["highlight_changes"] = shown
-        save_settings("app", data)
-
-    def _set_context_help(self, shown: bool) -> None:
-        self._project_plugin.show_context_help = shown
-        data = load_settings("app")
-        data[self._context_help_setting()[0]] = shown
-        save_settings("app", data)
-
-    def _refresh_dock_titles(self) -> None:
-        """Update docked panel/tab titles to the current language without recreating windows.
-
-        The visible title is rebuilt from the translated string while the ``###name`` id stays fixed,
-        so imgui keeps each window's identity and dock position across the language switch."""
-        params = hello_imgui.get_runner_params()
-        for w in params.docking_params.dockable_windows:
-            name = _dock_window_name(w)
-            getter = _DOCK_LABELS.get(name)
-            if getter is not None:
-                w.label = f"{getter()}###{name}"
-
-    def _save_mcp_settings(self, running: bool) -> None:
-        """Host, port, token and whether the server runs, restored on the next start; nothing
-        when the program that started the editor set up the server (--mcp)."""
-        if host.current().mcp_managed:
-            return
-        save_settings(
-            "mcp",
-            {
-                "host": self._mcp_host,
-                "port": self._mcp_port,
-                "token": self._mcp_token,
-                "running": running,
-            },
-        )
-
-    def _persist_mcp_fields(self) -> None:
-        """Store the current host/port/token without changing the stored running flag.
-
-        The main save path only fires on start/stop; typing a new host without restarting would
-        otherwise be lost on the next app launch. Call after every edit of these fields."""
-        self._save_mcp_settings(running=self._mcp_plugin.is_running)
-
-    def _render_mcp_error(self) -> None:
-        """Why the last start failed, while the server is stopped."""
-        if self._mcp_error is None or self._mcp_plugin.is_running:
-            return
-        imgui.push_text_wrap_pos(imgui.get_cursor_pos_x() + px(360.0))
-        imgui.text_colored(status_color("error"), self._mcp_error)
-        imgui.pop_text_wrap_pos()
-
-    def _render_mcp_menu(self) -> None:
-        """The MCP menu's content (the app draws the menu itself): whether the embedded server
-        runs, Start/Stop, its address, and its settings (the AI/MCP page of the Settings window)."""
-        running = self._mcp_plugin.is_running
-        managed = host.current().mcp_managed
-        self._render_mcp_status_row(running)
-        self._render_mcp_error()
-        if managed:
-            imgui.push_text_wrap_pos(imgui.get_cursor_pos_x() + px(360.0))
-            imgui.text_disabled(self._mcp_managed_text())
-            imgui.pop_text_wrap_pos()
-        if running or managed:
-            imgui.text_disabled(self._mcp_url())
-        imgui.separator()
-        if imgui.menu_item(S.MENU_SETTINGS, "", False)[0]:
-            self._settings_window.open(_MCP_SETTINGS_PAGE)
-
-    def _render_mcp_status_row(self, running: bool) -> None:
-        """Whether the server runs, and the button that starts or stops it right-aligned beside
-        it (not where the program that started the editor runs it)."""
-        if host.current().mcp_managed:
-            self._render_mcp_status(running)
-            return
-        imgui.align_text_to_frame_padding()
-        self._render_mcp_status(running)
-        label = S.SETTINGS_MCP_STOP if running else S.SETTINGS_MCP_START
-        button_w = imgui.calc_text_size(label).x + 2 * imgui.get_style().frame_padding.x
-        imgui.same_line()
-        right = imgui.get_cursor_pos_x() + imgui.get_content_region_avail().x - button_w
-        imgui.set_cursor_pos_x(max(right, imgui.get_cursor_pos_x()))
-        if imgui.button(label):
-            if running:
-                self._stop_mcp()
-            else:
-                self._start_mcp()
-
-    def _render_mcp_status(self, running: bool) -> None:
-        if running:
-            imgui.text_colored(status_color("success"), S.SETTINGS_MCP_RUNNING)
-        else:
-            imgui.text_disabled(S.SETTINGS_MCP_STOPPED)
-
-    def _mcp_url(self) -> str:
-        """The address MCP clients use: the one the program that started the editor gave
-        (--mcp-url, a proxy in front), else the server's own."""
-        return host.current().mcp_url or _mcp_advertise_url(
-            self._mcp_host, self._mcp_port
-        )
-
-    @staticmethod
-    def _mcp_managed_text() -> str:
-        """Who set up the MCP server and how clients sign in, when the editor did not."""
-        if host.home_assistant():
-            return S.MCP_HOME_ASSISTANT
-        return S.MCP_MANAGED
-
-    # --- the Settings window ---------------------------------------------------------------
-
-    def _connect_like_home_assistant(self, transport: str, address: str) -> None:
-        """Connect the editor over the interface or router Home Assistant's KNX integration
-        uses (``address``: the gateway, or the multicast group for routing)."""
-        routing = transport == "routing"
-        self._connection_plugin.configure(
-            "" if routing else address,
-            address if routing else "",
-            routing,
-            connection_type=parse_connection_type(transport),
-        )
-        self._connection_plugin.connect()
-
-    def _settings_pages(self) -> list[SettingsPage]:
-        """The pages of the Settings window (built once; their settings read the live state)."""
-        if self._settings_page_list is None:
-            self._settings_page_list = [
-                SettingsPage(
-                    "general", lambda: S.SETTINGS_PAGE_GENERAL, self._general_settings()
-                ),
-                SettingsPage(
-                    CONNECTION_SETTINGS_PAGE,
-                    lambda: S.SETTINGS_PAGE_CONNECTION,
-                    self._connection_plugin.settings(),
-                ),
-                SettingsPage(
-                    BACKUPS_SETTINGS_PAGE,
-                    lambda: S.SETTINGS_PAGE_BACKUPS,
-                    self._backups_plugin.settings(),
-                ),
-                SettingsPage(
-                    _MCP_SETTINGS_PAGE,
-                    lambda: S.SETTINGS_PAGE_MCP,
-                    self._mcp_settings(),
-                    intro=lambda: (
-                        S.MCP_INFO_MANAGED if host.current().mcp_managed else S.MCP_INFO
-                    ),
-                ),
-                SettingsPage(
-                    "folders", lambda: S.SETTINGS_PAGE_FOLDERS, self._folder_settings()
-                ),
-                SettingsPage(
-                    "catalog",
-                    lambda: S.SETTINGS_PAGE_CATALOG,
-                    self._catalog_plugin.settings(),
-                ),
-                SettingsPage(
-                    "monitor",
-                    lambda: S.SETTINGS_PAGE_MONITOR,
-                    self._monitor_plugin.settings(self._open_folder),
-                ),
-            ]
-            if host.home_assistant():
-                self._settings_page_list.append(
-                    SettingsPage(
-                        HOME_ASSISTANT_SETTINGS_PAGE,
-                        lambda: _home_assistant_strings.MENU,
-                        self._home_assistant_plugin.settings(),
-                    )
-                )
-        return self._settings_page_list
-
-    def _general_settings(self) -> list[Setting]:
-        params = hello_imgui.get_runner_params()
-        font_scale = FontScaleSlider()
-
-        def set_language(code: object) -> None:
-            # Asked only in the Settings window; through MCP the product language stays.
-            self._choose_language(str(code), ask=self._settings_window.is_open())
-
-        def set_product_language(code: object) -> None:
-            if str(code) != product_language():
-                self._switch_product_language(str(code))
-
-        def set_fps(shown: object) -> None:
-            self._show_status_fps = bool(shown)
-
-        def set_idling(enabled: object) -> None:
-            params.fps_idling.enable_idling = bool(enabled)
-
-        return [
-            Setting(
-                "language",
-                lambda: S.SETTING_LANGUAGE,
-                "choice",
-                get=get_locale,
-                set=set_language,
-                choices=_language_items,
-            ),
-            Setting(
-                "product_language",
-                lambda: S.SETTING_PRODUCT_LANGUAGE,
-                "choice",
-                get=product_language,
-                set=set_product_language,
-                choices=_product_language_items,
-                hint=lambda: S.SETTING_PRODUCT_LANGUAGE_HINT,
-            ),
-            Setting(
-                "theme",
-                lambda: S.SETTING_THEME,
-                "custom",
-                get=lambda: params.imgui_window_params.tweaked_theme.theme.name,
-                set=self._set_theme,
-                choices=_theme_choices,
-                render=self._render_theme_setting,
-            ),
-            Setting(
-                "font_scale",
-                lambda: S.THEME_FONT_SCALE,
-                "int",
-                get=font_scale.get,
-                set=lambda percent: font_scale.set(int(percent)),
-                bounds=(font_scale.MIN, font_scale.MAX),
-                render=font_scale.render,
-            ),
-            Setting(
-                "status_fps",
-                lambda: S.SETTING_STATUS_FPS,
-                "bool",
-                get=lambda: self._show_status_fps,
-                set=set_fps,
-            ),
-            # The web mode paces its frames itself: no idling to toggle there.
-            Setting(
-                "idling",
-                lambda: S.SETTING_IDLING,
-                "bool",
-                get=lambda: params.fps_idling.enable_idling,
-                set=set_idling,
-                hint=lambda: S.SETTING_IDLING_HINT,
-                shown=lambda: web.active_hub is None,
-            ),
-            Setting(
-                "update_check",
-                lambda: S.SETTING_UPDATE_CHECK,
-                "bool",
-                get=self._update_check_enabled,
-                set=lambda enabled: self._set_update_check_enabled(bool(enabled)),
-            ),
-            Setting(
-                "memory_use",
-                lambda: S.SETTING_MEMORY_USE,
-                "choice",
-                get=self._memory_use,
-                set=lambda mode: self._set_memory_use(str(mode)),
-                choices=lambda: [
-                    ("automatic", S.MEMORY_USE_AUTOMATIC),
-                    ("low", S.MEMORY_USE_LOW),
-                    ("high", S.MEMORY_USE_HIGH),
-                ],
-                hint=lambda: S.SETTING_MEMORY_USE_HINT,
-            ),
-            Setting(
-                "open_last_project",
-                lambda: S.SETTING_OPEN_LAST_PROJECT,
-                "bool",
-                get=self._open_last_project_enabled,
-                set=lambda enabled: self._set_open_last_project_enabled(bool(enabled)),
-                hint=lambda: S.SETTING_OPEN_LAST_PROJECT_HINT,
-            ),
-            Setting(
-                "export_format",
-                lambda: S.SETTING_EXPORT_FORMAT,
-                "choice",
-                get=lambda: self._export_schema,
-                set=lambda value: self._set_export_schema(str(value)),
-                choices=lambda: [
-                    ("23", S.EXPORT_FORMAT_ETS6),
-                    ("20", S.EXPORT_FORMAT_ETS5),
-                ],
-            ),
-            Setting(
-                "export_method",
-                lambda: S.SETTING_EXPORT_METHOD,
-                "choice",
-                get=lambda: self._export_method or "auto",
-                set=lambda value: self._set_export_method(
-                    "" if str(value) == "auto" else str(value)
-                ),
-                choices=lambda: [
-                    ("auto", S.SETTING_EXPORT_METHOD_AUTO),
-                    ("ets", S.MYKNX_ETS_TAB),
-                    ("myknx", S.MYKNX_SIGN_TAB),
-                    ("dongle", S.MYKNX_DONGLE_TAB),
-                ],
-            ),
-            Setting(
-                "signing_key",
-                lambda: S.SIGNING_KEY_TITLE,
-                "custom",
-                render=self._render_signing_setting,
-            ),
-        ]
-
-    def _render_signing_setting(self) -> None:
-        """Open the Signing Key dialog (the key that signs .knxproj exports); like the theme
-        button, close the Settings window first so the dialog is not covered by it."""
-        if imgui.button(S.SIGNING_KEY_BUTTON):
-            imgui.close_current_popup()
-            self._signing_plugin.open_window()
-
-    def _set_theme(self, name: object) -> None:
-        theme = next((t for _, t in _theme_items() if t.name == str(name)), None)
-        if theme is None:
-            raise ValueError(f"unknown theme {name!r}")
-        tweaked = hello_imgui.get_runner_params().imgui_window_params.tweaked_theme
-        tweaked.theme = theme
-        apply_theme(tweaked)
-
-    def _render_theme_setting(self) -> None:
-        """The theme: a drop-down with the light and the dark theme first, and the button that
-        opens the theme's colours (closing the Settings window, which would cover them)."""
-        tweaked = hello_imgui.get_runner_params().imgui_window_params.tweaked_theme
-        current = next(
-            (label for label, theme in _theme_items() if theme == tweaked.theme), ""
-        )
-        customize = S.SETTING_THEME_CUSTOMIZE
-        button = (
-            imgui.calc_text_size(customize).x + 2 * imgui.get_style().frame_padding.x
-        )
-        room = (
-            imgui.get_content_region_avail().x
-            - button
-            - imgui.get_style().item_spacing.x
-        )
-        beside = room >= px(160.0)
-        imgui.set_next_item_width(room if beside else -1)
-        if begin_combo("##theme", current):
-            for index, group in enumerate(theme_menu_groups()):
-                if index:
-                    imgui.separator()
-                for label, theme in group:
-                    if imgui.selectable(label, theme == tweaked.theme)[0]:
-                        self._set_theme(theme.name)
-            end_combo()
-        if beside:
-            imgui.same_line()
-        if imgui.button(customize):
-            imgui.close_current_popup()
-            self._theme_window.open = True
-
-    def _folder_settings(self) -> list[Setting]:
-        def folder(
-            key: str, label: Callable[[], str], path: Callable[[], Path]
-        ) -> Setting:
-            def render() -> None:
-                imgui.align_text_to_frame_padding()
-                imgui.push_text_wrap_pos(0.0)
-                imgui.text_disabled(str(path()))
-                imgui.pop_text_wrap_pos()
-                if imgui.button(f"{S.BTN_OPEN_FOLDER}##{key}"):
-                    self._open_folder(path())
-                if key == "cache_folder":
-                    imgui.same_line()
-                    imgui.begin_disabled(not self._cache_holds_files())
-                    if imgui.button(S.BTN_CLEAR_CACHE):
-                        self._clear_cache_size = cache_size()
-                        self._clear_cache_requested = True
-                    imgui.end_disabled()
-
-            return Setting(key, label, "custom", get=lambda: str(path()), render=render)
-
-        return [
-            folder("cache_folder", lambda: S.SETTING_CACHE_FOLDER, cache_dir),
-            folder("config_folder", lambda: S.SETTING_CONFIG_FOLDER, config_dir),
-            folder("log_folder", lambda: S.SETTING_LOG_FOLDER, log_dir),
-        ]
-
-    def _mcp_settings(self) -> list[Setting]:
-        """The AI/MCP page: the embedded MCP server, its address, and how to register it in
-        an AI tool. Where the program that started the editor runs the server (Home Assistant),
-        only its status, address and how to sign in."""
-
-        def managed() -> bool:
-            return host.current().mcp_managed
-
-        def configurable() -> bool:
-            return not managed()
-
-        def set_host(value: object) -> None:
-            self._mcp_host = str(value).strip()
-            self._persist_mcp_fields()
-
-        def set_port(value: object) -> None:
-            port = str(value).strip()
-            if port and not (port.isdigit() and 0 < int(port) < 65536):
-                raise ValueError(f"not a port: {value!r}")
-            self._mcp_port = port
-            self._persist_mcp_fields()
-
-        def set_token(value: object) -> None:
-            self._mcp_token = str(value)
-            self._persist_mcp_fields()
-
-        def set_discovery(value: object) -> None:
-            if value not in _MCP_DISCOVERY:
-                raise ValueError(f"not a tool discovery: {value!r}")
-            self._mcp_discovery = str(value)
-            save_settings(_MCP_TOOLS_SETTINGS, {"discovery": self._mcp_discovery})
-
-        return [
-            Setting(
-                "mcp_status",
-                lambda: S.PANEL_MCP,
-                "custom",
-                get=lambda: "running" if self._mcp_plugin.is_running else "stopped",
-                render=self._render_mcp_status_setting,
-            ),
-            Setting(
-                "mcp_host",
-                lambda: S.SETTINGS_MCP_HOST,
-                "custom",
-                get=lambda: self._mcp_host,
-                set=set_host,
-                hint=lambda: S.MCP_HOST_HINT,
-                render=self._render_mcp_host_setting,
-                shown=configurable,
-            ),
-            Setting(
-                "mcp_port",
-                lambda: S.SETTINGS_MCP_PORT,
-                "text",
-                get=lambda: self._mcp_port,
-                set=set_port,
-                shown=configurable,
-            ),
-            Setting(
-                "mcp_token",
-                lambda: S.SETTINGS_MCP_TOKEN,
-                "password",
-                get=lambda: self._mcp_token,
-                set=set_token,
-                shown=configurable,
-                secret=True,
-            ),
-            Setting(
-                "mcp_tool_discovery",
-                lambda: S.SETTING_MCP_TOOL_DISCOVERY,
-                "choice",
-                get=lambda: self._mcp_discovery,
-                set=set_discovery,
-                # Approximate initial-context sizes for each discovery mode.
-                choices=lambda: [
-                    ("all", f"{S.MCP_DISCOVERY_ALL} (~63k tokens)"),
-                    ("search", f"{S.MCP_DISCOVERY_SEARCH} (~3k tokens)"),
-                    ("catalog", f"{S.MCP_DISCOVERY_CATALOG} (~12k tokens)"),
-                ],
-                hint=lambda: S.SETTING_MCP_TOOL_DISCOVERY_HINT,
-            ),
-            Setting(
-                "mcp_endpoint",
-                lambda: S.MCP_ENDPOINT,
-                "custom",
-                get=self._mcp_url,
-                hint=lambda: self._mcp_managed_text() if managed() else "",
-                render=lambda: self._copy_row(self._mcp_url(), "endpoint"),
-            ),
-            Setting(
-                "mcp_clients",
-                lambda: S.SETTING_MCP_CLIENTS,
-                "custom",
-                get=lambda: dict(self._mcp_client_commands(placeholder=True)),
-                # Found by the names of the tools too.
-                keywords=lambda: " ".join(n for n, _ in self._mcp_client_commands()),
-                render=self._render_mcp_clients,
-                wide=True,
-            ),
-        ]
-
-    def _render_mcp_status_setting(self) -> None:
-        self._render_mcp_status_row(self._mcp_plugin.is_running)
-        self._render_mcp_error()
-
-    def _render_mcp_host_setting(self) -> None:
-        """Host preset first (this computer only / all networks), then the free host input below
-        it: a specific interface's address shows as neither preset."""
-        presets = ("127.0.0.1", "0.0.0.0")
-        try:
-            selected = presets.index(self._mcp_host.strip())
-        except ValueError:
-            selected = -1
-        labels = [S.MCP_HOST_PRESET_LOCAL, S.MCP_HOST_PRESET_NETWORK]
-        chosen: str | None = None
-        imgui.set_next_item_width(-1)
-        if begin_combo("##mcp_host_preset", labels[selected] if selected >= 0 else ""):
-            for preset, label in zip(presets, labels, strict=True):
-                if imgui.selectable(label, preset == self._mcp_host.strip())[0]:
-                    chosen = preset
-            end_combo()
-        imgui.set_next_item_width(-1)
-        changed, self._mcp_host = imgui.input_text("##mcp_host", self._mcp_host)
-        if chosen is not None:
-            self._mcp_host = chosen
-            changed = True
-        if changed:
-            self._persist_mcp_fields()
-
-    def _render_mcp_clients(self) -> None:
-        imgui.push_text_wrap_pos(0.0)
-        managed = host.current().mcp_managed
-        if host.home_assistant() and managed:
-            imgui.text_disabled(S.MCP_COMMANDS_HINT_HOME_ASSISTANT)
-        else:
-            imgui.text_disabled(
-                S.MCP_COMMANDS_HINT_MANAGED if managed else S.MCP_COMMANDS_HINT
-            )
-        imgui.pop_text_wrap_pos()
-        for label, command in self._mcp_client_commands():
-            # Each tool as the section itself: its name, then the text, as close as the
-            # section's title is to its text; the copy button right of the text it copies.
-            imgui.spacing()
-            imgui.text(label)
-            if text_with_copy_button(f"mcp_cmd_{label}", command):
-                self._flash_toast(S.COPIED)
-
-    def _mcp_client_commands(
-        self, *, placeholder: bool = False
-    ) -> list[tuple[str, str]]:
-        """The commands that register the MCP server in the AI tools, with the tools' names. A
-        bearer token, when set, is woven in (an inline header for the first, an env var for the
-        second, which only takes the token by env-var name); ``placeholder`` puts ``<token>`` in
-        its place."""
-        url = self._mcp_url()
-        token = self._mcp_command_token()
-        if token and placeholder:
-            token = "<token>"
-        claude_cmd = (
-            S.MCP_CLAUDE_CMD_AUTH.format(url=url, token=token)
-            if token
-            else S.MCP_CLAUDE_CMD.format(url=url)
-        )
-        codex_cmd = (
-            S.MCP_CODEX_CMD_AUTH.format(url=url, token=token)
-            if token
-            else S.MCP_CODEX_CMD.format(url=url)
-        )
-        return [("Claude Code", claude_cmd), ("Codex", codex_cmd)]
-
-    def _mcp_command_token(self) -> str:
-        """The bearer token in the example commands: the one set here; inside Home Assistant a
-        placeholder for the user's Home Assistant token (MCP_HOME_ASSISTANT says so); else the
-        one the program that started the editor set."""
-        if not host.current().mcp_managed:
-            return self._mcp_token.strip()
-        if host.home_assistant():
-            return host.HOME_ASSISTANT_TOKEN_PLACEHOLDER
-        return os.environ.get("XKNX_MCP_AUTH_TOKEN", "").strip()
-
-    def _copy_row(self, text: str, ident: str) -> None:
-        """``text`` with a button that copies it, on the line of the setting's name."""
-        if text_with_copy_button(ident, text, aligned=True):
-            self._flash_toast(S.COPIED)
-
-    def _render_welcome(self) -> None:
-        """A centered welcome card shown while no project is open: New / Open / Recent."""
-        if self._project_service.is_open or self._progress_running:
-            self._welcome_dismissed = False  # show again next time there's no project
-            return
-        if self._welcome_dismissed:
-            return
-        viewport = imgui.get_main_viewport()
-        imgui.set_next_window_pos(
-            viewport.get_center(), imgui.Cond_.appearing, imgui.ImVec2(0.5, 0.5)
-        )
-        imgui.set_next_window_size(px_vec2(580.0, 0.0), imgui.Cond_.appearing)
-        flags = imgui.WindowFlags_.no_collapse | imgui.WindowFlags_.no_saved_settings
-        flags |= follow_screen(S.WELCOME_TITLE, 580.0)
-        # p_open=True gives the window a close (X) button; when clicked it returns open=False.
-        with floating_window_border():
-            expanded, still_open = imgui.begin(S.WELCOME_TITLE, True, flags)
-        # Docked, its tab's close button closes it.
-        still_open = still_open and not closed_from_tab(S.WELCOME_TITLE)
-        if expanded:
-            imgui.text_wrapped(S.WELCOME_HINT)
-            imgui.spacing()
-            # New / Open / Recover side by side, split evenly across the card width.
-            spacing = imgui.get_style().item_spacing.x
-            btn_w = (imgui.get_content_region_avail().x - spacing * 2) / 3.0
-            if imgui.button(S.MENU_NEW_PROJECT, imgui.ImVec2(btn_w, 0)):
-                self._new_project()
-            imgui.same_line()
-            if imgui.button(S.MENU_OPEN_PROJECT, imgui.ImVec2(btn_w, 0)):
-                self._open_project()
-            imgui.same_line()
-            # Recover reconstructs a project by reading devices off the bus (no file needed).
-            # Recover is a docked tab now, so dismiss the welcome card and focus that tab.
-            if imgui.button(S.WELCOME_RECOVER, imgui.ImVec2(btn_w, 0)):
-                self._recover_plugin.open_window()
-                self._welcome_dismissed = True
-            recent = self._recent_files()
-            if recent:
-                imgui.spacing()
-                imgui.separator()
-                imgui.text_disabled(S.WELCOME_RECENT)
-                for path in recent:
-                    # Append the full path as a hidden id part: two recents can share a filename
-                    # (e.g. the same project on a share and locally), and a bare label would give
-                    # them the same imgui ID ("conflicting ID" warning). Show the full path on hover
-                    # so identically-named entries are distinguishable.
-                    if imgui.selectable(f"{Path(path).name}##{path}", False)[0]:
-                        self._do_open_project(path)
-                    if imgui.is_item_hovered():
-                        imgui.set_tooltip(path)
-            imgui.spacing()
-            if imgui.button(S.WELCOME_CLOSE, imgui.ImVec2(-1, 0)):
-                still_open = False
-        imgui.end()
-        if not still_open:
-            self._welcome_dismissed = True
-            # Closing the Welcome (X or the Close button) without picking New/Open/Recover would
-            # otherwise strand the user with no project (every action is then a no-op). Give them a
-            # fresh untitled project instead; "Save As…" lets them name it later.
-            if not self._project_service.is_open:
-                self._new_untitled_project()
-
     def get_all_panels(self) -> list[PanelDefinition]:
         panels: list[PanelDefinition] = []
         for plugin in self._plugins:
             panels.extend(plugin.panels)
         return panels
-
-
-# Bumped whenever the default docking layout changes, so a stored layout is replaced once.
-_LAYOUT_VERSION = 19
-
-
-_SECTIONS = ("RightSpace", "DeviceSpace", "LeftSpace", "BottomSpace")
-# The one menu that holds the menus that do not fit side by side (Font Awesome "bars").
-_ICON_MENU = ""
-# The button at the right end of the menu bar that opens the Settings window (Font Awesome "gear").
-_ICON_SETTINGS = ""
-# The page of the Settings window with the MCP server.
-_MCP_SETTINGS_PAGE = "mcp"
-# The settings file of the MCP server's Tool Discovery, and its choices.
-_MCP_TOOLS_SETTINGS = "mcp_tools"
-_MCP_DISCOVERY = ("all", "search", "catalog")
-
-
-# Rows the command palette shows at most.
-_PALETTE_ROWS = 60
-
-
-def _view_menu_windows() -> list[hello_imgui.DockableWindow]:
-    """The panels the View menu shows and hides."""
-    docking = hello_imgui.get_runner_params().docking_params
-    return [w for w in docking.dockable_windows if w.include_in_view_menu]
-
-
-def menus_shown(widths: Sequence[float], room: float, overflow: float) -> int:
-    """How many menus ``widths`` wide fit side by side in ``room``: all, or as many as fit
-    beside the one menu ``overflow`` wide that holds the others."""
-    if sum(widths) <= room:
-        return len(widths)
-    used, shown = overflow, 0
-    for width in widths:
-        if used + width > room:
-            break
-        used += width
-        shown += 1
-    return shown
-
-
-def _menu_width(label: str) -> float:
-    """About as wide as a menu ``label`` is in the menu bar, with the spacing after it."""
-    return (
-        imgui.calc_text_size(label, hide_text_after_double_hash=True).x
-        + 2 * imgui.get_style().item_spacing.x
-    )
-
-
-@contextlib.contextmanager
-def _bar_item_spacing() -> Generator[None]:
-    """The spacing for an entry of the menu bar: its highlight reaches half the item spacing
-    past the text, and so down to the bar's lower edge (one pixel stays free at the top, as
-    imgui rounds the upper half down)."""
-    style = imgui.get_style()
-    reach = style.frame_padding.y * 2 - 1.0
-    imgui.push_style_var(
-        imgui.StyleVar_.item_spacing, imgui.ImVec2(style.item_spacing.x, reach)
-    )
-    try:
-        yield
-    finally:
-        imgui.pop_style_var()
-
-
-def _bar_menu(label: str) -> bool:
-    """``imgui.begin_menu`` for a menu of the menu bar, highlighted down to the bar's edge; its
-    contents keep the usual spacing."""
-    with _bar_item_spacing():
-        return imgui.begin_menu(label)
-
-
-def _theme_items() -> list[tuple[str, hello_imgui.ImGuiTheme_]]:
-    """The themes with their labels, the light and the dark theme first."""
-    return [item for group in theme_menu_groups() for item in group]
-
-
-def _theme_choices() -> list[tuple[str, str]]:
-    """The themes as choices of the theme setting: their names and labels."""
-    return [(theme.name, label) for label, theme in _theme_items()]
-
-
-# The usual sections in the order their tabs are listed where they share one section.
-_SECTION_ORDER = (
-    "LeftSpace",
-    "MainDockSpace",
-    "DeviceSpace",
-    "RightSpace",
-    "BottomSpace",
-)
-_DEFAULT_RATIOS = {
-    # Wide enough for the Device panel's action buttons in one row.
-    "right": 0.2,
-    "device": 0.5,
-    # Wide enough that the stacked navigation tabs (Buildings, Devices, Group Addresses, Catalog)
-    # all fit without the tab-bar overflow (">>") arrow.
-    "left": 0.39,
-    "bottom": 0.345,
-}
-
-
-def _split(
-    initial: str, new: str, direction: imgui.Dir, ratio: float
-) -> hello_imgui.DockingSplit:
-    split = hello_imgui.DockingSplit()
-    split.initial_dock = initial
-    split.new_dock = new
-    split.direction = direction
-    split.ratio = ratio
-    return split
-
-
-def create_docking_splits(
-    bottom_expanded: bool = False, ratios: dict[str, float] | None = None
-) -> list[hello_imgui.DockingSplit]:
-    """The sections of the layout. The bottom section sits under the left column, or with
-    ``bottom_expanded`` across the full width."""
-    r = {**_DEFAULT_RATIOS, **(ratios or {})}
-    right = _split("MainDockSpace", "RightSpace", imgui.Dir.right, r["right"])
-    device = _split("RightSpace", "DeviceSpace", imgui.Dir.up, r["device"])
-    left = _split("MainDockSpace", "LeftSpace", imgui.Dir.left, r["left"])
-    if bottom_expanded:
-        bottom = _split("MainDockSpace", "BottomSpace", imgui.Dir.down, r["bottom"])
-        return [bottom, right, device, left]
-    bottom = _split("LeftSpace", "BottomSpace", imgui.Dir.down, r["bottom"])
-    return [right, device, left, bottom]
-
-
-# The browser UI's layouts by the size the app is shown in (app units, the browser's size divided
-# by its zoom): the usual one from this width on, and smaller ones below it. Switching back and
-# forth needs a little more or less than the limit, so a size right at it does not flip.
-_WIDE_MIN = 1000.0
-_WIDE_MARGIN = 40.0
-# How long a new size has to stay before the layout changes (resizing, turning the device).
-_LAYOUT_SETTLE = 0.4
-
-
-def form_factor(width: float, height: float, current: str | None = None) -> str:
-    """The layout for an app of this size: ``"wide"`` (the usual one), ``"rows"`` (navigation
-    above the rest: a portrait screen), ``"rows3"`` (also the bottom section: a large portrait
-    screen) or ``"columns"`` (navigation beside the rest: a small landscape screen)."""
-    limit = _WIDE_MIN
-    if current == "wide":
-        limit -= _WIDE_MARGIN
-    elif current is not None:
-        limit += _WIDE_MARGIN
-    if width >= limit:
-        return "wide"
-    if height < width:
-        return "columns"
-    return "rows3" if width >= 600.0 and height >= 800.0 else "rows"
-
-
-def compact_section(section: str, form: str) -> str:
-    """The section of a smaller layout that takes the panels of a section of the usual one: the
-    navigation keeps its own, the bottom one too with ``rows3``, all others share the main one."""
-    if section == "LeftSpace" or (form == "rows3" and section == "BottomSpace"):
-        return section
-    return "MainDockSpace"
-
-
-def compact_docking_splits(form: str) -> list[hello_imgui.DockingSplit]:
-    """The sections of a smaller layout (see form_factor)."""
-    if form == "columns":
-        return [_split("MainDockSpace", "LeftSpace", imgui.Dir.left, 0.42)]
-    if form == "rows3":
-        return [
-            _split("MainDockSpace", "BottomSpace", imgui.Dir.down, 0.28),
-            _split("MainDockSpace", "LeftSpace", imgui.Dir.up, 0.45),
-        ]
-    return [_split("MainDockSpace", "LeftSpace", imgui.Dir.up, 0.42)]
-
-
-def _restore_wide_layout(
-    params: hello_imgui.DockingParams, layout: dict[str, Any]
-) -> None:
-    """Rebuild the usual layout as remembered when a smaller one replaced it."""
-    docks: dict[str, str] = layout.get("docks", {})
-    selected: set[str] = set(layout.get("selected") or [])
-    for w in params.dockable_windows:
-        name = _dock_window_name(w)
-        w.dock_space_name = docks.get(name, w.dock_space_name)
-        if name in selected:
-            w.focus_window_at_next_frame = True
-    _forget_tab_order(params)
-    params.docking_splits = create_docking_splits(
-        bool(layout.get("expanded", False)), layout.get("ratios") or {}
-    )
-    params.layout_reset = True
-
-
-def _section_tab_names(label: str) -> list[str]:
-    """The stable names of the tabs in the section of the window ``label``, in their order."""
-    window = imgui.internal.find_window_by_name(label)
-    # The bindings type these as non-optional, but they can be None.
-    node = window.dock_node if window is not None else None  # pyright: ignore[reportUnnecessaryComparison]
-    bar = node.tab_bar if node is not None else None  # pyright: ignore[reportUnnecessaryComparison]
-    if bar is None:  # pyright: ignore[reportUnnecessaryComparison]
-        return []
-    return [
-        tab.window.name.split("###")[-1]
-        for tab in bar.tabs
-        if tab.window is not None  # pyright: ignore[reportUnnecessaryComparison]
-    ]
-
-
-def _selected_tab_window(names: list[str]) -> str | None:
-    """The window name of the selected tab in the section of the tabs ``names`` (stable names)."""
-    for w in hello_imgui.get_runner_params().docking_params.dockable_windows:
-        if _dock_window_name(w) not in names:
-            continue
-        window = imgui.internal.find_window_by_name(w.label)
-        # The bindings type these as non-optional, but they can be None.
-        node = window.dock_node if window is not None else None  # pyright: ignore[reportUnnecessaryComparison]
-        bar = node.tab_bar if node is not None else None  # pyright: ignore[reportUnnecessaryComparison]
-        if bar is None:  # pyright: ignore[reportUnnecessaryComparison]
-            continue
-        for tab in bar.tabs:
-            if tab.id_ == bar.selected_tab_id and tab.window is not None:  # pyright: ignore[reportUnnecessaryComparison]
-                return tab.window.name
-    return None
-
-
-def _forget_tab_order(params: hello_imgui.DockingParams) -> None:
-    """Let the tabs of a rebuilt layout come in the order of the dockable windows: imgui keeps
-    the place a window's tab had in a section whose id the rebuilt layout uses again. Before
-    imgui runs (the start) there are no windows yet."""
-    if cast("object | None", imgui.get_current_context()) is None:
-        return
-    for w in params.dockable_windows:
-        window = imgui.internal.find_window_by_name(w.label)
-        if window is not None:  # pyright: ignore[reportUnnecessaryComparison]
-            window.dock_order = -1
-
-
-def _current_ratios(
-    params: hello_imgui.DockingParams, bottom_expanded: bool
-) -> dict[str, float]:
-    """Split ratios that give the layout for ``bottom_expanded`` the current section sizes, or
-    none if a section is missing or not laid out yet (the first frame with a stored layout)."""
-    nodes: dict[str, imgui.internal.DockNode] = {}
-    for name in _SECTIONS:
-        node_id = params.dock_space_id_from_name(name)
-        node = imgui.internal.dock_builder_get_node(node_id) if node_id else None
-        if node is None:
-            return {}
-        # One without panels has no size either, but stays that way.
-        if not node.is_empty() and not (node.size.x and node.size.y):
-            return {}
-        nodes[name] = node
-    root = nodes["RightSpace"]
-    # The bindings type the dock nodes and windows as non-optional, but they can be None.
-    while root.parent_node is not None:  # pyright: ignore[reportUnnecessaryComparison]
-        root = root.parent_node
-    # A split shares its parent's size minus the separator between the two parts.
-    gap = imgui.get_style().docking_separator_size
-    width, height = root.size.x - gap, root.size.y - gap
-    right = nodes["RightSpace"].size.x
-    bottom = nodes["BottomSpace"].size.y
-    # The right column is above the expanded bottom section.
-    column = height - bottom - gap if bottom_expanded else height
-    if width - right - gap <= 0 or column <= 0 or height <= 0:
-        return {}
-    ratios = {
-        "right": right / width,
-        "device": nodes["DeviceSpace"].size.y / column,
-        "left": nodes["LeftSpace"].size.x / (width - right - gap),
-        "bottom": bottom / height,
-    }
-    return {key: min(max(value, 0.05), 0.95) for key, value in ratios.items()}
-
-
-def _keep_window_sections(params: hello_imgui.DockingParams) -> None:
-    """Make a layout rebuild keep each window in the section it is in now, and the selected tabs."""
-    sections = {params.dock_space_id_from_name(name): name for name in _SECTIONS}
-    # The main section's id is that of the whole dock space.
-    root_id = params.dock_space_id_from_name("MainDockSpace")
-    root = imgui.internal.dock_builder_get_node(root_id) if root_id else None
-    if root is not None:
-        sections[root.central_node.id_] = "MainDockSpace"
-    for window in params.dockable_windows:
-        imgui_window = imgui.internal.find_window_by_name(window.label)
-        if imgui_window is None:  # pyright: ignore[reportUnnecessaryComparison]
-            continue
-        name = sections.get(imgui_window.dock_id)
-        if name is not None:
-            window.dock_space_name = name
-        node = imgui_window.dock_node
-        if (
-            window.is_visible
-            and node is not None  # pyright: ignore[reportUnnecessaryComparison]
-            and node.selected_tab_id == imgui_window.tab_id
-        ):
-            window.focus_window_at_next_frame = True
 
 
 def _use_stored_layout(
@@ -3762,101 +1245,6 @@ def _stored_layout_size(
     return stored_dock_size(ini_path)
 
 
-# Stable dock id (the panel's ``name``) -> a getter for its translated title. Dockable windows are
-# labelled ``"Title###name"`` so the imgui window identity (the part after ``###``) stays fixed while
-# the visible title follows the UI language. This lets _refresh_dock_titles() re-translate tab titles
-# live on a language change without recreating windows (see _render_language_menu).
-def _dock_label_getters() -> "dict[str, Callable[[], str]]":
-    from editor_gui.plugins.bus_diagram.strings import S as _bus_diagram
-    from editor_gui.plugins.catalog.strings import S as _cat
-    from editor_gui.plugins.cockpit.strings import S as _cockpit
-    from editor_gui.plugins.health.strings import S as _health
-    from editor_gui.plugins.logger.strings import S as _logger
-    from editor_gui.plugins.monitor.strings import S as _monitor
-    from editor_gui.plugins.project.strings import S as _proj
-    from editor_gui.plugins.recover.strings import S as _recover
-    from editor_gui.plugins.timeline.strings import S as _timeline
-
-    return {
-        "topology": lambda: _proj.PANEL_TOPOLOGY,
-        "buildings": lambda: _proj.PANEL_BUILDINGS,
-        "group_addresses": lambda: _proj.PANEL_GROUP_ADDRESSES,
-        "editor": lambda: _proj.PANEL_EDITOR,
-        "device": lambda: _proj.PANEL_DEVICE,
-        "manufacturer": lambda: _proj.PANEL_MANUFACTURER,
-        "comment": lambda: _proj.PANEL_COMMENT,
-        "mass_linker": lambda: _proj.PANEL_MASS_LINKER,
-        "tools": lambda: _proj.PANEL_TOOLS,
-        "history": lambda: _proj.PANEL_HISTORY,
-        "project_info": lambda: _proj.PANEL_PROJECT_INFO,
-        "project_log": lambda: _proj.PANEL_PROJECT_LOG,
-        "operations": lambda: _proj.PANEL_OPERATIONS,
-        "catalog": lambda: _cat.PANEL_CATALOG,
-        "bus_diagram": lambda: _bus_diagram.PANEL_BUS_DIAGRAM,
-        "monitor": lambda: _monitor.PANEL_MONITOR,
-        "logger": lambda: _logger.PANEL_LOGGER,
-        "health": lambda: _health.PANEL_HEALTH,
-        "cockpit": lambda: _cockpit.PANEL_COCKPIT,
-        "timeline": lambda: _timeline.PANEL_TIMELINE,
-        "recover": lambda: _recover.WINDOW_TITLE,
-    }
-
-
-_DOCK_LABELS: "dict[str, Callable[[], str]]" = _dock_label_getters()
-
-# The Device tab's title while it shows an area, line, group range or group address.
-_ELEMENT_TITLES: "dict[str, Callable[[], str]]" = {
-    "area": lambda: PROJECT_S.PANEL_AREA,
-    "line": lambda: PROJECT_S.PANEL_LINE,
-    "segment": lambda: PROJECT_S.PANEL_SEGMENT,
-    "backbone": lambda: PROJECT_S.PANEL_BACKBONE,
-    "main_group": lambda: PROJECT_S.PANEL_MAIN_GROUP,
-    "middle_group": lambda: PROJECT_S.PANEL_MIDDLE_GROUP,
-    "group_range": lambda: PROJECT_S.PANEL_GROUP_RANGE,
-    "group_address": lambda: PROJECT_S.PANEL_GROUP_ADDRESS,
-    "function": lambda: PROJECT_S.PANEL_FUNCTION,
-    "trade": lambda: PROJECT_S.PANEL_TRADE,
-}
-
-# Initial tab order per dock space, by stable panel name (order only matters within each space).
-_DOCK_TAB_ORDER = [
-    "buildings",
-    "topology",
-    "group_addresses",
-    "catalog",
-    "editor",
-    "cockpit",
-    "device",
-    "manufacturer",
-    "comment",
-    "operations",
-    "history",
-    "health",
-    "mass_linker",
-    "tools",
-    "bus_diagram",
-    "recover",
-    # Bottom bus/log group, then the project info and log.
-    "monitor",
-    "timeline",
-    "logger",
-    "project_info",
-    "project_log",
-]
-
-
-def _dock_window_name(window: hello_imgui.DockableWindow) -> str:
-    """The stable id embedded after ``###`` in a dockable window's label."""
-    return window.label.split("###")[-1]
-
-
-def _window_shown(label: str) -> bool:
-    """Whether the window ``label`` was drawn in this frame and is not a tab behind another."""
-    window = imgui.internal.find_window_by_name(label)
-    # The bindings type it as non-optional, but it is None for a window never drawn.
-    return window is not None and window.active and not window.hidden  # pyright: ignore[reportUnnecessaryComparison]
-
-
 def create_dockable_windows(app: KnxGuiApp) -> list[hello_imgui.DockableWindow]:
     windows: list[hello_imgui.DockableWindow] = []
     for panel in app.get_all_panels():
@@ -3877,36 +1265,6 @@ def create_dockable_windows(app: KnxGuiApp) -> list[hello_imgui.DockableWindow]:
             sections.add(w.dock_space_name)
             w.focus_window_at_next_frame = True
     return windows
-
-
-def _language_items() -> list[tuple[str, str]]:
-    """The interface languages' ``(code, label)`` choices, alphabetical as they read: by the name in the
-    current language, ignoring case and accents."""
-    items: list[tuple[str, str]] = []
-    for language in LANGUAGES:
-        label = language.name()
-        if label != language.native:
-            label = S.LANGUAGE_ITEM.format(name=label, native=language.native)
-        items.append((language.code, label))
-    return sorted(items, key=lambda item: _alphabetical(item[1]))
-
-
-def _alphabetical(text: str) -> str:
-    """``text`` for sorting as it reads: without case and accents."""
-    letters = unicodedata.normalize("NFKD", text.casefold())
-    return "".join(c for c in letters if not unicodedata.combining(c))
-
-
-def _product_language_items() -> list[tuple[str, str]]:
-    """The preferred product languages' ``(culture, label)`` choices, alphabetical as they
-    read, like the languages above them."""
-    items: list[tuple[str, str]] = []
-    for language in PRODUCT_LANGUAGES:
-        label = language.name()
-        if label != language.native:
-            label = S.LANGUAGE_ITEM.format(name=label, native=language.native)
-        items.append((language.culture, label))
-    return sorted(items, key=lambda item: _alphabetical(item[1]))
 
 
 def _detect_locale() -> str:

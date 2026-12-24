@@ -114,7 +114,7 @@ class DeviceProduct:
     imported: bool
 
 
-def _is_manufacturer_file(name: str) -> bool:
+def is_manufacturer_file(name: str) -> bool:
     """A file directly in an ``M-XXXX/`` folder that :func:`merge_manufacturer_xml` can merge
     (``Hardware.xml``, ``Catalog.xml``, ``Baggages.xml``), not an application program."""
     folder, _, file = name.partition("/")
@@ -136,7 +136,7 @@ def merge_members(
     for name, data in extra.items():
         if name not in result:
             result[name] = data
-        elif _is_manufacturer_file(name):
+        elif is_manufacturer_file(name):
             result[name] = merge_manufacturer_xml(result[name], data)
     return result
 
@@ -276,7 +276,7 @@ def add_product_members(
                 continue
             data = catalog
         if name in result:
-            if _is_manufacturer_file(name):
+            if is_manufacturer_file(name):
                 result[name] = merge_manufacturer_xml(result[name], data)
             continue
         result[name] = data

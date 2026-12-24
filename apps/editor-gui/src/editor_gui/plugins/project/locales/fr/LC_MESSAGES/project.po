@@ -1194,8 +1194,11 @@ msgstr "Aucun participant. Ouvrez ou importez un projet (menu {menu}), ou faites
 msgid "Filter group addresses (address, name)…"
 msgstr "Filtrer les adresses de groupe (adresse, nom)…"
 
-msgid "Filter rooms, devices, functions…"
-msgstr "Filtrer les pièces, participants, fonctions…"
+msgid "Filter group addresses by address, name or description…"
+msgstr "Filtrer les adresses de groupe par adresse, nom ou description…"
+
+msgid "Filter rooms, devices, functions, descriptions…"
+msgstr "Filtrer les pièces, participants, fonctions, descriptions…"
 
 msgid "Unassigned ({count})"
 msgstr "Non affectés ({count})"

@@ -11,7 +11,7 @@ from __future__ import annotations
 import base64
 import xml.etree.ElementTree as ET
 from abc import ABC, abstractmethod
-from collections.abc import Collection, Iterable, Mapping, Sequence
+from collections.abc import Collection, Iterable, Iterator, Mapping, Sequence
 from dataclasses import dataclass, field, fields
 from typing import Any, ClassVar, cast
 
@@ -431,7 +431,8 @@ class SetSegmentBusAccess(Event):
 @dataclass
 class SetInstallationAttribute(Event):
     """Set one attribute of the installation (``IPRoutingLatencyTolerance``, ...), or remove it
-    with ``value`` None."""
+    with ``value`` None. ``devices`` get it with their medium configuration, which is marked as
+    not loaded."""
 
     event_type: ClassVar[str] = "SetInstallationAttribute"
 
@@ -440,11 +441,14 @@ class SetInstallationAttribute(Event):
     value: str | None
     old_value: str | None = None
     captured: bool = False
+    devices: list[int] = field(default_factory=list[int])
+    medium_loaded: dict[str, Any] = field(default_factory=dict[str, Any])
 
     def apply(self, session: Session) -> None:
         installation = session.get(Installation, self.installation_id)
         if installation is None:
             return
+        self.medium_loaded = mark_not_loaded(session, self.devices, _MEDIUM)
         attributes = dict(installation.extra_attributes or {})
         self.old_value = attributes.get(self.name)
         self.captured = True
@@ -458,15 +462,19 @@ class SetInstallationAttribute(Event):
         attributes = dict(installation.extra_attributes or {})
         _set_attribute(attributes, self.name, self.old_value)
         installation.extra_attributes = attributes or None
+        restore_loaded(session, self.medium_loaded, _MEDIUM, also=self.devices)
 
     def to_dict(self) -> dict[str, Any]:
-        return {
+        data: dict[str, Any] = {
             "installation_id": self.installation_id,
             "name": self.name,
             "value": self.value,
             "old_value": self.old_value,
             "captured": self.captured,
         }
+        if self.devices:
+            data |= {"devices": self.devices, "medium_loaded": self.medium_loaded}
+        return data
 
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> SetInstallationAttribute:
@@ -6197,6 +6205,20 @@ class SetFields(Event):
                     restore_loaded(session, {str(row.id): saved}, name)
                 elif name != "loaded_revision":
                     setattr(row, name, value)
+
+    def changes(
+        self, session: Session, *, undo: bool
+    ) -> Iterator[tuple[str, Base | None, set[str]]]:
+        """Each row's kind, the row (None: not there) and the fields that applying (or undoing)
+        the event now gives another value."""
+        for number, (kind, row_id, values) in enumerate(self.rows):
+            row = session.get(_FIELD_ROWS[kind], row_id)
+            wanted = cast("dict[str, Any]", self.old[number] if undo else values)
+            yield (
+                kind,
+                row,
+                {n for n, value in wanted.items() if getattr(row, n, None) != value},
+            )
 
     def to_dict(self) -> dict[str, Any]:
         return {"rows": self.rows, "old": self.old}

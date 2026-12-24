@@ -8,6 +8,7 @@ from pathlib import Path
 import pytest
 from fastmcp import Client
 
+from editor_gui.plugins.mcp.server import build_server
 from editor_gui.plugins.project.tests.test_application_update_defaults import (
     NEW,
     OLD,
@@ -15,8 +16,14 @@ from editor_gui.plugins.project.tests.test_application_update_defaults import (
     project_with_device,
     ref,
 )
+from editor_gui.plugins.project.tests.test_application_update_loads import (
+    DEVICES,
+    count_loads,
+    fill_project,
+)
+from xknxeditor.prod import application as applications
 
-from .test_server import _build, _data
+from .test_server import _build, _build_ctx, _data
 
 
 async def test_the_update_keeps_the_old_defaults_and_undoes_in_one_step(
@@ -51,3 +58,29 @@ async def test_the_update_keeps_the_old_defaults_and_undoes_in_one_step(
         (device,) = project.devices
         assert device.app is not None and device.app.id == OLD
     project.close()
+
+
+async def test_the_list_of_devices_with_update_loads_no_program(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    ctx = _build_ctx(tmp_path)
+    project = ctx.api.project
+    budget = applications.resident_budget()
+    applications.set_resident_budget(0)
+    try:
+        fill_project(tmp_path, ctx.api.catalog, project)
+        loads = count_loads(monkeypatch)
+        async with Client(build_server(ctx)) as client:
+            listed = (await _data(client, "project_devices_with_update"))["items"]
+        assert loads == []
+        assert {
+            item["name"]: (item["current_version"], item["available_version"])
+            for item in listed
+        } == {
+            name: (version, newer)
+            for name, (_, _, version, newer) in DEVICES.items()
+            if newer is not None
+        }
+    finally:
+        applications.set_resident_budget(budget)
+        project.close()

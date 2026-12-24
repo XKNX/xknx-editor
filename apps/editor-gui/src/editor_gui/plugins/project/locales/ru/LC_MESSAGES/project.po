@@ -1194,8 +1194,11 @@ msgstr "Нет устройств. Откройте или импортируй�
 msgid "Filter group addresses (address, name)…"
 msgstr "Фильтр групповых адресов (адрес, имя)…"
 
-msgid "Filter rooms, devices, functions…"
-msgstr "Фильтр комнат, устройств, функций…"
+msgid "Filter group addresses by address, name or description…"
+msgstr "Фильтр групповых адресов по адресу, имени или описанию…"
+
+msgid "Filter rooms, devices, functions, descriptions…"
+msgstr "Фильтр комнат, устройств, функций, описаний…"
 
 msgid "Unassigned ({count})"
 msgstr "Не назначено ({count})"

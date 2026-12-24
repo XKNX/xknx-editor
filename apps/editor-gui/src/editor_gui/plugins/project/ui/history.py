@@ -7,9 +7,12 @@ the row cuts off shows whole in a tooltip and at the top of the step's context m
 """
 
 import datetime
+from bisect import bisect_left, bisect_right
 from collections.abc import Callable
+from itertools import accumulate
 
 from imgui_bundle import imgui
+from imgui_bundle.imgui import internal
 
 from editor_gui.local_time import recent_text
 from editor_gui.plugins.project.history import HistoryEntry as HistoryEntry
@@ -20,6 +23,8 @@ from editor_gui.widgets.tree import header_arrow, header_title_offset
 
 # Where the step's text in its context menu wraps, in font heights.
 _MENU_TEXT_EMS = 25
+# What the places of the steps depend on besides the steps: see HistoryPanel._laid_out.
+_LayoutKey = tuple[float, float, float, float, datetime.date]
 
 
 def history_time_text(
@@ -28,6 +33,48 @@ def history_time_text(
     """When a history step was made, in local time in the regional formats: the time of day for
     a step of today, else the date too; "" when unknown."""
     return "" if moment is None else recent_text(moment, now)
+
+
+def _row_height(text: str) -> float:
+    """How high the row of a step with ``text`` is: as a section header, more with several
+    lines."""
+    height = imgui.get_frame_height()
+    if "\n" not in text:
+        return height
+    style = imgui.get_style()
+    lines = imgui.calc_text_size(text).y
+    return max(height, style.frame_padding.y + lines + style.cell_padding.y)
+
+
+class _Layout:
+    """Where the steps are in the list, worked out once for each list of them."""
+
+    def __init__(
+        self,
+        entries: list[HistoryEntry],
+        key: _LayoutKey,
+        time_text: Callable[[datetime.datetime | None], str],
+    ) -> None:
+        self.entries = entries
+        self.key = key
+        # The place of each step in the list, by its id.
+        self.index = {entry.id: i for i, entry in enumerate(entries)}
+        # The top of each row below the top of the first one, then the bottom of the last.
+        self.tops = list(
+            accumulate((_row_height(e.display_text) for e in entries), initial=0.0)
+        )
+        # The width of the widest time.
+        self.time_width = max(
+            imgui.calc_text_size(text).x
+            for text in {time_text(entry.timestamp) for entry in entries}
+        )
+
+    def rows(self, top: float, bottom: float) -> range:
+        """The rows between ``top`` and ``bottom`` (as in ``tops``), and one more on each side:
+        the arrow keys move to it."""
+        first = bisect_right(self.tops, top) - 2
+        last = bisect_left(self.tops, bottom) + 1
+        return range(max(first, 0), min(last, len(self.entries)))
 
 
 class HistoryPanel:
@@ -45,6 +92,10 @@ class HistoryPanel:
         # The shown time of each step, made once per day (the panel renders every frame).
         self._times: dict[datetime.datetime, str] = {}
         self._times_day: datetime.date | None = None
+        self._layout: _Layout | None = None
+        # The steps the keyboard is on and whose context menu is open: drawn also out of view.
+        self._focused: int | None = None
+        self._menu: int | None = None
 
     def _time_text(self, moment: datetime.datetime | None) -> str:
         if moment is None:
@@ -73,7 +124,8 @@ class HistoryPanel:
         if not entries:
             imgui.text_disabled(S.HISTORY_NO_HISTORY)
             return
-        if self.selected is not None and all(e.id != self.selected for e in entries):
+        layout = self._laid_out(entries)
+        if self.selected not in layout.index:
             self.selected = None
 
         self._render_toolbar(cursor)
@@ -86,11 +138,70 @@ class HistoryPanel:
         content_x = imgui.get_cursor_screen_pos().x
         if not imgui.begin_table("##history", 2, flags, imgui.ImVec2(0.0, 0.0)):
             return
-        imgui.table_setup_column("", imgui.TableColumnFlags_.width_fixed)
+        # As wide as with every row drawn: the texts stay in place while the list scrolls.
+        imgui.table_setup_column(
+            "",
+            imgui.TableColumnFlags_.width_fixed,
+            header_title_offset() + layout.time_width,
+        )
         imgui.table_setup_column("", imgui.TableColumnFlags_.width_stretch)
-        for entry in entries:
-            self._render_row(entry, entry.id == cursor, content_x)
+        end = 0
+        for i in self._rows_to_draw(layout):
+            self._skip_rows(layout, end, i)
+            self._render_row(entries[i], entries[i].id == cursor, content_x)
+            end = i + 1
+        self._skip_rows(layout, end, len(entries))
         imgui.end_table()
+
+    def _laid_out(self, entries: list[HistoryEntry]) -> _Layout:
+        """Where ``entries`` are: worked out anew for another list (the service returns the same
+        one until something changes), font size or day."""
+        style = imgui.get_style()
+        key = (
+            imgui.get_font_size(),
+            imgui.get_frame_height(),
+            style.frame_padding.y,
+            style.cell_padding.y,
+            datetime.date.today(),
+        )
+        layout = self._layout
+        if layout is None or layout.entries is not entries or layout.key != key:
+            layout = self._layout = _Layout(entries, key, self._time_text)
+        return layout
+
+    def _rows_to_draw(self, layout: _Layout) -> list[int]:
+        """The rows in view, and those needed wherever the list is scrolled: the one the keyboard
+        is on, the one whose context menu is open (it closes when its row is not drawn) and,
+        while a pressed key looks for the row to move to, those around its target and both ends
+        of the list (Home, End, Tab). ``imgui.ListClipper`` does the same, but only for rows of
+        one height."""
+        window = internal.get_current_window()
+        start = imgui.get_cursor_screen_pos().y
+        clip = window.clip_rect
+        rows = set(layout.rows(clip.min.y - start, clip.max.y - start))
+        for entry_id in (self._focused, self._menu):
+            if entry_id in layout.index:
+                rows.add(layout.index[entry_id])
+        context = imgui.get_current_context()
+        focused = context.nav_window
+        if (
+            context.nav_move_scoring_items
+            and focused is not None  # pyright: ignore[reportUnnecessaryComparison]
+            and focused.id_ == window.id_
+        ):
+            target = context.nav_scoring_rect
+            rows.update(layout.rows(target.min.y - start, target.max.y - start))
+            rows.update((0, len(layout.entries) - 1))
+        return sorted(rows)
+
+    @staticmethod
+    def _skip_rows(layout: _Layout, first: int, end: int) -> None:
+        """Leave the room of the rows from ``first`` to before ``end`` empty."""
+        if first >= end:
+            return
+        imgui.table_next_row(0, layout.tops[end] - layout.tops[first])
+        # The row after them keeps its background of the alternating ones.
+        internal.get_current_table().row_bg_color_counter += end - first - 1
 
     def _render_toolbar(self, cursor: int) -> None:
         enabled = self.restorable(cursor)
@@ -130,8 +241,12 @@ class HistoryPanel:
                 and not is_current
             ):
                 self.restore(entry.id)
+        if imgui.is_item_focused():
+            self._focused = entry.id
+        elif self._focused == entry.id:
+            self._focused = None
         if imgui.begin_popup_context_item(f"##history_menu_{entry.id}"):
-            self.selected = entry.id
+            self.selected = self._menu = entry.id
             # The whole text, also where the row cuts it off (touch screens have no tooltip).
             imgui.push_text_wrap_pos(imgui.get_font_size() * _MENU_TEXT_EMS)
             imgui.text_disabled(entry.display_text)
@@ -140,6 +255,8 @@ class HistoryPanel:
             if imgui.menu_item(S.HISTORY_REVERT, "", False, not is_current)[0]:
                 self.restore(entry.id)
             imgui.end_popup()
+        elif self._menu == entry.id:
+            self._menu = None
         text_x = content_x + header_title_offset()
         if is_current:
             header_arrow(content_x, top, imgui.get_color_u32(status_color("success")))

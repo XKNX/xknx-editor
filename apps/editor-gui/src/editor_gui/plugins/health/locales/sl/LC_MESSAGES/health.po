@@ -64,6 +64,12 @@ msgstr "{device}: {address} je naslov za oddajanje vsem v svojem podomrežju (ma
 msgid "{device}: default gateway {gateway} is outside the subnet of {address} (subnet mask {mask})"
 msgstr "{device}: privzeti prehod {gateway} je zunaj podomrežja naslova {address} (maska podomrežja {mask})"
 
+msgid "{device}: cut off from the routers that use secured routing on the IP backbone; activate its secure commissioning, or turn off the security of the backbone"
+msgstr "{device}: odrezan od usmerjevalnikov, ki na hrbtenici IP uporabljajo varno usmerjanje; vklopite njegov varni zagon ali izklopite varnost hrbtenice"
+
+msgid "{device}: cut off from the routers that use secured routing on the IP backbone, which it does not support; replace it, or turn off the security of the backbone"
+msgstr "{device}: odrezan od usmerjevalnikov, ki na hrbtenici IP uporabljajo varno usmerjanje, ki ga ne podpira; zamenjajte ga ali izklopite varnost hrbtenice"
+
 msgid "{device}: group object {object} ({size}) does not fit {address} {name} ({type}, {type_size})"
 msgstr "{device}: komunikacijski objekt {object} ({size}) ne ustreza {address} {name} ({type}, {type_size})"
 
@@ -138,6 +144,9 @@ msgstr "Neveljavna maska podomrežja"
 
 msgid "Default Gateway Outside the Subnet"
 msgstr "Privzeti prehod zunaj podomrežja"
+
+msgid "Router Without Secured Routing"
+msgstr "Usmerjevalnik brez varnega usmerjanja"
 
 msgid "Group Object Size Mismatch"
 msgstr "Neujemanje velikosti komunikacijskega objekta"

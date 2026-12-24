@@ -61,6 +61,7 @@ CHECK_DUPLICATE_IP_ADDRESS = "duplicate_ip_address"
 CHECK_INVALID_IP_ADDRESS = "invalid_ip_address"
 CHECK_INVALID_SUBNET_MASK = "invalid_subnet_mask"
 CHECK_GATEWAY_OUTSIDE = "gateway_outside_network"
+CHECK_ROUTER_WITHOUT_SECURED_ROUTING = "router_without_secured_routing"
 CHECK_SIZE_MISMATCH = "size_mismatch"
 CHECK_MISSING_APPLICATION = "missing_application"
 CHECK_DOWNLOAD_PENDING = "download_pending"
@@ -79,6 +80,7 @@ CHECKS = (
     CHECK_INVALID_IP_ADDRESS,
     CHECK_INVALID_SUBNET_MASK,
     CHECK_GATEWAY_OUTSIDE,
+    CHECK_ROUTER_WITHOUT_SECURED_ROUTING,
     CHECK_SIZE_MISMATCH,
     CHECK_NO_ADDRESS,
     CHECK_MISSING_APPLICATION,
@@ -140,6 +142,7 @@ def check_names() -> Mapping[str, str]:
             CHECK_INVALID_IP_ADDRESS: S.CHECK_INVALID_IP_ADDRESS,
             CHECK_INVALID_SUBNET_MASK: S.CHECK_INVALID_SUBNET_MASK,
             CHECK_GATEWAY_OUTSIDE: S.CHECK_GATEWAY_OUTSIDE,
+            CHECK_ROUTER_WITHOUT_SECURED_ROUTING: S.CHECK_ROUTER_WITHOUT_SECURED_ROUTING,
             CHECK_SIZE_MISMATCH: S.CHECK_SIZE_MISMATCH,
             CHECK_NO_ADDRESS: S.CHECK_NO_ADDRESS,
             CHECK_MISSING_APPLICATION: S.CHECK_MISSING_APPLICATION,
@@ -505,6 +508,9 @@ class HealthService:
         out = self._check_addresses([*devices, *self._project.unloaded_devices])
         out.extend(self._check_couplers(devices))
         out.extend(self._check_ip_settings([*devices, *self._project.unloaded_devices]))
+        out.extend(
+            self._check_secured_routing([*devices, *self._project.unloaded_devices])
+        )
         out.extend(self._check_sizes(devices, links, active_objects))
         out.extend(self._check_missing_apps())
         pending = self._project.pending_downloads()
@@ -656,6 +662,27 @@ class HealthService:
                     )
                 )
         return out
+
+    def _check_secured_routing(
+        self, devices: list[Device | UnloadedDevice]
+    ) -> list[Finding]:
+        """KNXnet/IP routers cut off from the others, whose routing a download secures."""
+        labels = {d.node_id: device_label(d) for d in devices}
+        return [
+            Finding(
+                Severity.WARNING,
+                "ip-settings",
+                (
+                    S.HEALTH_ROUTER_NOT_SECURED
+                    if router.supports_it
+                    else S.HEALTH_ROUTER_CANNOT_BE_SECURED
+                ).format(device=labels[router.node_id]),
+                router.node_id,
+                check=CHECK_ROUTER_WITHOUT_SECURED_ROUTING,
+            )
+            for router in self._project.routers_without_secured_routing()
+            if router.node_id in labels
+        ]
 
     def _check_sizes(
         self,

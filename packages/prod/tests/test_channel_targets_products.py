@@ -107,6 +107,16 @@ def test_the_reached_channels_are_named() -> None:
     }
 
 
+def test_what_the_product_can_show_is_worked_out_once() -> None:
+    program, tree, pin = _abb().resolved(pin=True)
+    layouts: list[object] = []
+    for _ in range(2):
+        ui = DynamicUI(program, tree_builder=tree, program_pin=pin)
+        assert find_channel_targets(ui.ui(), f"{_ABB}P-214_R-214", ui).targets
+        layouts.append(ui.indexer.channel_layouts[""])
+    assert layouts[0] is layouts[1]
+
+
 def test_a_parameter_of_no_channel_has_no_targets() -> None:
     general = "M-0008_A-7072-21-5CC3-O000A_"
     assert _find(_gira(), general, "P-99_R-110") == ([], [])

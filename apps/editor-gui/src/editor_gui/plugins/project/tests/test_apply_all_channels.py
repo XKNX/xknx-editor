@@ -4,6 +4,8 @@ told in how many channels it was made and which ones it left out."""
 
 from __future__ import annotations
 
+from collections.abc import Iterator
+from dataclasses import replace
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
@@ -18,7 +20,11 @@ from editor_gui.plugins.logger.service import LogService
 from editor_gui.plugins.project.plugin import ProjectPlugin
 from editor_gui.plugins.project.service import ParamMode, ProjectService
 from editor_gui.plugins.project.strings import S
+from xknxeditor.namespaces.intermediate.access_t import Access
 from xknxeditor.prod.parser_v2.calculation import ChangeSet
+from xknxeditor.prod.parser_v2.dynamic import DynamicUI
+from xknxeditor.prod.parser_v2.ui import UiNode, UiParameter, UiParameterBlock, UiTab
+from xknxeditor.prod.parser_v2.ui.channel_parameters import flatten_parameters
 
 _PROG = "M-0008_A-7072-21-5CC3-O000A_MD-1"
 # "Use disabling function" (a checkbox) of the two channels, M-100 and M-200.
@@ -245,3 +251,177 @@ def test_the_message_counts_the_changed_and_the_left_out_channels() -> None:
         "Also changed in 3 other channels\n"
         "Not changed in 2 channels: Channel B, Channel D"
     )
+
+
+_ABB = "M-0002_A-A066-14-550B_"
+# "DOWN time" of the four channels of a shutter actuator.
+_DOWN_TIME = [f"{_ABB}{ref}" for ref in ("P-59_R-250", "P-630_R-630")] + [
+    f"{_ABB}P-{n}_R-{n}" for n in (1148, 1666)
+]
+
+
+@pytest.fixture
+def four_channels(tmp_path: Path) -> Iterator[tuple[ProjectService, int]]:
+    knxproj = _fixture().parents[3] / "proj/tests/fixtures"
+    service = ProjectService(CatalogService(tmp_path / "c.xknxcatalog"))
+    service.set_logger(Logger(LogService(), "project"))
+    service.import_knxproj(
+        knxproj / "xknx_test_project_no_password.knxproj", tmp_path / "p.xknx"
+    )
+    (device_id,) = (
+        d.node_id for d in service.devices if d.app and d.app.id == _ABB.rstrip("_")
+    )
+    yield service, device_id
+    service.close()
+
+
+def _record_edits(
+    service: ProjectService, monkeypatch: pytest.MonkeyPatch, refused: str | None = None
+) -> list[list[str]]:
+    """The parameters of each edit made; ``refused`` does not take a value."""
+    made: list[list[str]] = []
+    original = service.edit_params
+
+    def edit(device: Device, edits: list[tuple[str, str]], **options: Any) -> ChangeSet:
+        made.append([ref_id for ref_id, _ in edits])
+        if refused in made[-1]:
+            raise ValueError("This channel refuses the value")
+        return original(device, edits, **options)
+
+    monkeypatch.setattr(service, "edit_params", edit)
+    return made
+
+
+def test_all_other_channels_are_edited_together(
+    four_channels: tuple[ProjectService, int], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # Each edit evaluates and builds the device again, seconds for many channels.
+    service, device_id = four_channels
+    device = service.find_device_by_node_id(device_id)
+    assert device is not None
+    # The second channel has the value already, and a rejected input in its field.
+    service.set_param(device, _DOWN_TIME[1], "77")
+    device = service.find_device_by_node_id(device_id)
+    assert device is not None
+    before = [_value(service, device_id, ref) for ref in _DOWN_TIME]
+    steps = len(service.history())
+    device.param_errors[_DOWN_TIME[1]] = "Rejected before"
+    device.param_inputs[_DOWN_TIME[1]] = "x"
+    made = _record_edits(service, monkeypatch)
+    together: list[bool] = []
+    evaluate = DynamicUI.edit_parameters
+
+    def record(self: DynamicUI, edits: Any, **options: Any) -> ChangeSet:
+        together.append(options.get("together", False))
+        return evaluate(self, edits, **options)
+
+    monkeypatch.setattr(DynamicUI, "edit_parameters", record)
+
+    assert _applied(service, device, _DOWN_TIME[0], "77") == _DOWN_TIME[1:]
+    assert made == [[_DOWN_TIME[0]], _DOWN_TIME[1:]]
+    assert together == [False, True]
+    assert [_value(service, device_id, ref) for ref in _DOWN_TIME] == ["77"] * 4
+    assert service.param_error(device_id, _DOWN_TIME[1]) is None
+
+    assert len(service.history()) == steps + 1
+    assert service.undo()
+    assert [_value(service, device_id, ref) for ref in _DOWN_TIME] == before
+    assert service.redo()
+    assert [_value(service, device_id, ref) for ref in _DOWN_TIME] == ["77"] * 4
+
+
+def test_when_one_channel_refuses_the_others_still_take_the_value(
+    four_channels: tuple[ProjectService, int], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    service, device_id = four_channels
+    device = service.find_device_by_node_id(device_id)
+    assert device is not None
+    refusing = _DOWN_TIME[2]
+    before = _value(service, device_id, refusing)
+    made = _record_edits(service, monkeypatch, refused=refusing)
+
+    edit = service.set_param_in_channels(device, _DOWN_TIME[0], "77")
+    assert edit is not None
+    assert edit.applied == [_DOWN_TIME[1], _DOWN_TIME[3]]
+    assert edit.left_out == ["C: Drive"]
+    assert made[:5] == [
+        [_DOWN_TIME[0]],
+        _DOWN_TIME[1:],
+        *([ref] for ref in _DOWN_TIME[1:]),
+    ]
+    assert _value(service, device_id, refusing) == before
+    assert _value(service, device_id, _DOWN_TIME[3]) == "77"
+    assert service.param_error(device_id, refusing) == "This channel refuses the value"
+
+
+def test_a_channel_that_became_read_only_is_not_written(
+    four_channels: tuple[ProjectService, int], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    service, device_id = four_channels
+    device = service.find_device_by_node_id(device_id)
+    assert device is not None
+    locked = _DOWN_TIME[2]
+    before = _value(service, device_id, locked)
+
+    def access(current: Device, ref_id: str) -> Access:
+        parameters = flatten_parameters(current.get_ui())
+        return next(p.access for p in parameters if p.ref_id == ref_id)
+
+    def edit_primary(current: Device, ref_id: str, value: str) -> None:
+        service.set_param(current, ref_id, value)
+        get_ui = Device.get_ui
+
+        def with_lock(self: Device) -> list[UiNode]:
+            return [_read_only(node, locked) for node in get_ui(self)]
+
+        monkeypatch.setattr(Device, "get_ui", with_lock)
+
+    def edit_peer(current: Device, ref_id: str, value: str) -> None:
+        if access(current, ref_id) is not Access.READ_WRITE:
+            raise ValueError("read-only")
+        service.edit_params(current, [(ref_id, value)])
+
+    edit = service.edit_param_in_channels(
+        device, _DOWN_TIME[0], "77", edit_primary, edit_peer
+    )
+    assert edit.applied == [_DOWN_TIME[1], _DOWN_TIME[3]]
+    assert [ref_id for ref_id, _, _ in edit.rejected] == [locked]
+    assert _value(service, device_id, locked) == before
+
+
+def _read_only(node: UiNode, ref_id: str) -> UiNode:
+    if isinstance(node, UiParameter) and node.ref_id == ref_id:
+        return replace(node, access=Access.READ)
+    if isinstance(node, (UiTab, UiParameterBlock)):
+        children = tuple(_read_only(child, ref_id) for child in node.children)
+        return replace(node, children=children)
+    return node
+
+
+def test_native_pages_edit_channel_by_channel(
+    four_channels: tuple[ProjectService, int], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # Their edits have rules of their own and can ask the user.
+    service, device_id = four_channels
+    made = _record_edits(service, monkeypatch)
+    monkeypatch.setattr("editor_gui.native_pages.native_pages", lambda _app: object())
+    assert not service._edit_peers_together(device_id, _DOWN_TIME[1:], "77")  # pyright: ignore[reportPrivateUsage]
+    assert made == []
+
+
+def test_no_other_device_is_read_again(
+    four_channels: tuple[ProjectService, int], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # In a project with many devices that takes longer than the edit.
+    service, device_id = four_channels
+    others = {id(d) for d in service.devices if d.node_id != device_id}
+    device = service.find_device_by_node_id(device_id)
+    assert device is not None
+
+    def read_all(*_args: Any, **_options: Any) -> list[Any]:
+        raise AssertionError("all devices are read")
+
+    monkeypatch.setattr(service._svc, "devices", read_all)  # pyright: ignore[reportPrivateUsage]
+    assert _applied(service, device, _DOWN_TIME[0], "77") == _DOWN_TIME[1:]
+    assert _value(service, device_id, _DOWN_TIME[3]) == "77"
+    assert {id(d) for d in service.devices if d.node_id != device_id} == others

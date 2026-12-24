@@ -1192,8 +1192,11 @@ msgstr "Δεν υπάρχουν συσκευές. Ανοίξτε ή εισαγά
 msgid "Filter group addresses (address, name)…"
 msgstr "Φιλτράρισμα διευθύνσεων ομάδων (διεύθυνση, όνομα)…"
 
-msgid "Filter rooms, devices, functions…"
-msgstr "Φιλτράρισμα δωματίων, συσκευών, λειτουργιών…"
+msgid "Filter group addresses by address, name or description…"
+msgstr "Φιλτράρισμα διευθύνσεων ομάδων κατά διεύθυνση, όνομα ή περιγραφή…"
+
+msgid "Filter rooms, devices, functions, descriptions…"
+msgstr "Φιλτράρισμα δωματίων, συσκευών, λειτουργιών, περιγραφών…"
 
 msgid "Unassigned ({count})"
 msgstr "Μη ανατεθειμένα ({count})"

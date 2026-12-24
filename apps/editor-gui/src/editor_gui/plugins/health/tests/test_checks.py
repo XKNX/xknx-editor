@@ -28,6 +28,7 @@ from editor_gui.plugins.health.service import (
     CHECK_NO_ADDRESS,
     CHECK_NO_DATAPOINT_TYPE,
     CHECK_NO_VALUE_SOURCE,
+    CHECK_ROUTER_WITHOUT_SECURED_ROUTING,
     CHECK_SEVERAL_SENDERS,
     CHECK_SIZE_MISMATCH,
     CHECK_UNLINKED_OBJECTS,
@@ -39,6 +40,9 @@ from editor_gui.plugins.health.service import (
     group_findings,
 )
 from editor_gui.plugins.health.strings import S
+from editor_gui.plugins.project.service_mixins.downloads import (
+    RouterWithoutSecuredRouting,
+)
 from editor_gui.plugins.project.service_mixins.group_links import (
     CouplerWithoutFilterTable,
 )
@@ -88,6 +92,7 @@ def _every_kind() -> _Project:
             3: {"IPAddress": "224.0.23.12", "SubnetMask": "1.2.3.4"},
         },
         couplers=[CouplerWithoutFilterTable(1, "1.1.0", None, False)],
+        routers=[RouterWithoutSecuredRouting(2, supports_it=True)],
     )
 
 
@@ -106,6 +111,7 @@ def test_every_check_has_its_findings_and_a_name() -> None:
     assert by_check[CHECK_INVALID_IP_ADDRESS].device_node_id == 3
     assert by_check[CHECK_INVALID_SUBNET_MASK].device_node_id == 3
     assert by_check[CHECK_GATEWAY_OUTSIDE].device_node_id == 1
+    assert by_check[CHECK_ROUTER_WITHOUT_SECURED_ROUTING].device_node_id == 2
     assert by_check[CHECK_SIZE_MISMATCH].device_node_id == 1
     assert by_check[CHECK_DOWNLOAD_PENDING].category == "download-pending"
     assert by_check[CHECK_MISSING_APPLICATION].category == "catalog"

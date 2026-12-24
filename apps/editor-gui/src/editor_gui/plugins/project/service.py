@@ -221,6 +221,7 @@ from xknxeditor.namespaces.intermediate import (
     ComObjectInstanceRef,
     ParameterInstanceRef,
 )
+from xknxeditor.namespaces.intermediate.access_t import Access
 from xknxeditor.namespaces.intermediate.enable_t import Enable
 from xknxeditor.prod import Application
 from xknxeditor.prod.application import unload_idle_applications
@@ -230,6 +231,7 @@ from xknxeditor.prod.parser_v2.calculation import VALIDATION_FAILED
 from xknxeditor.prod.parser_v2.ui.channel_parameters import (
     ChannelTargets,
     find_channel_targets,
+    flatten_parameters,
 )
 from xknxeditor.proj import (
     AdditionalAddressError,
@@ -278,6 +280,7 @@ from xknxeditor.proj.core.space_rules import SpaceRuleError
 if TYPE_CHECKING:
     from editor_gui.plugins.base import Logger
     from editor_gui.plugins.catalog.service import CatalogService
+    from editor_gui.plugins.keyring.service import KeyringService
     from editor_gui.plugins.project.project_diff import (
         DetailRow,
     )
@@ -289,6 +292,7 @@ if TYPE_CHECKING:
     from xknxeditor.prod.parser_v2.ui import UiNode
     from xknxeditor.proj.core.service import (
         AdditionalAddressInfo,
+        DeviceInfo,
         ForcedSecurity,
         FunctionInfo,
         GroupRangeInfo,
@@ -301,6 +305,7 @@ if TYPE_CHECKING:
     from xknxeditor.proj.core.service import (
         GroupAddressInfo as CoreGroupAddressInfo,
     )
+    from xknxeditor.proj.models import ComObject as ComObjectRow
     from xknxeditor.proj.models import Device as DeviceRow
     from xknxeditor.vendor.mdt.firmware import FirmwareInfo
 # How often the evaluation in the background looks whether the user paused (seconds).
@@ -632,9 +637,9 @@ _STRUCTURAL_EVENTS = frozenset(
 )
 
 
-# Events that leave every device as it was built, as the edits that make them do: links and group
-# addresses are read from the project on every revision, and a name or description is set on the
-# device (see ProjectService._devices_kept).
+# Events that leave every device as it was built, as the edits that make them do: links, group
+# addresses and the names of areas, lines and segments are read from the project on every revision,
+# and a device's name or description is set on the device (see ProjectService._devices_kept).
 _DEVICES_KEPT_EVENTS = frozenset(
     (
         "LinkComObject",
@@ -647,6 +652,9 @@ _DEVICES_KEPT_EVENTS = frozenset(
         "CreateGroupRange",
         "RenameGroupRange",
         "RemoveGroupRange",
+        "RenameArea",
+        "RenameLine",
+        "RenameSegment",
         "SetDeviceName",
         "SetDeviceDescription",
     )
@@ -1391,6 +1399,8 @@ class ProjectService(
         self._ip_secure_cache: dict[
             int, tuple[tuple[int, int], IpSecureSettings | None]
         ] = {}
+        # The loaded keyring a download takes the keys and passwords from that the project lacks.
+        self.keyring: KeyringService | None = None
         self._selected_node_id: int | None = None
         # A space selected in the Buildings tree: its details replace the device's until a device
         # is selected again.
@@ -2174,14 +2184,26 @@ class ProjectService(
             self._log.info("local copy of the project", home=str(home), result=result)
         return result
 
+    def _store_open_edits(self) -> None:
+        """Before the project is closed or copied: listeners of ``storing`` store what the user is
+        still typing. A failure is logged and does not keep the project open."""
+        try:
+            self._emit("storing")
+        except Exception as e:
+            self._log.error(
+                "could not store the text being edited",
+                error=f"{type(e).__name__}: {e}",
+            )
+
     def _teardown_current(self, *, write_back: bool = True) -> None:
         """End the active project: close the engine, then (if mirroring) write the local working
         file back to the network home (see :meth:`_write_back`; not when it is replaced right
         after or could not be opened, ``write_back`` False). The single place project teardown
         happens, so every switch (open/new/import) and app exit writes the mirror back.
 
-        Listeners hear ``closing`` while the project is still open and ``closed`` (with the
-        working file, complete and no longer written to) once it is closed."""
+        Listeners hear ``storing`` first (see :meth:`_store_open_edits`), ``closing`` while the
+        project is still open and ``closed`` (with the working file, complete and no longer
+        written to) once it is closed."""
         if self._pid is None:
             return
         working, home = self._working_path, self._path
@@ -2191,6 +2213,7 @@ class ProjectService(
             working=str(working) if working else None,
             mirroring=working is not None and home is not None and working != home,
         )
+        self._store_open_edits()
         self._finish_product_data()
         self._store_calculated(refresh=False)
         self._emit("closing")
@@ -2331,6 +2354,7 @@ class ProjectService(
             return new_path
         with self._io_lock:
             # What is stored when a project closes belongs in the copy too.
+            self._store_open_edits()
             self._finish_product_data()
             self._store_calculated(refresh=False)
             working = (
@@ -2924,7 +2948,7 @@ class ProjectService(
             return
         # Built from the stored values: those a calculation anew changed are stored first.
         self._store_calculated(rebuilt=node_id)
-        row = next((r for r in self._svc.devices(self._pid) if r.id == node_id), None)
+        row = self._svc.device_row(self._pid, node_id)
         if row is None:
             return
         rebuilt = self._build_device(row)
@@ -4241,7 +4265,7 @@ class ProjectService(
         when the device cannot be edited now."""
         if self._pid is None or self._edit_blocked(device.node_id):
             return None
-        with self.one_undo_step(atomic=True):
+        with self.one_undo_step(atomic=True, structural=False):
             edit = self.edit_param_in_channels(
                 device, param_id, value, self._submit_input, self._submit_input
             )
@@ -4266,6 +4290,8 @@ class ProjectService(
         """Edit the primary field and its original peers in one undo step.
 
         The peers are the same parameter in the other channels (see ``find_channel_targets``).
+        Two or more are set with one edit when they can be edited and take the value.
+        ``edit_peer`` edits them one by one otherwise, so it must check no more than that.
         A primary failure or a native confirmation request aborts the whole operation.
         """
         from editor_gui.native_pages import NativeConfirmationRequired
@@ -4278,8 +4304,11 @@ class ProjectService(
         )
         applied: list[str] = []
         rejected: list[tuple[str, str, str]] = []
-        with self.one_undo_step(atomic=True):
+        # Not structural: each edit builds its device again, and no other one changes.
+        with self.one_undo_step(atomic=True, structural=False):
             result = edit_primary(device, param_id, value)
+            if self._edit_peers_together(device.node_id, list(found.targets), value):
+                return ChannelEdit(result, list(found.targets), found.skipped, [])
             for target, channel in found.targets.items():
                 # A change of the com-object set rebuilds the device.
                 current = self.find_device_by_node_id(device.node_id) or device
@@ -4292,6 +4321,38 @@ class ProjectService(
                 else:
                     applied.append(target)
         return ChannelEdit(result, applied, found.skipped, rejected)
+
+    def _edit_peers_together(
+        self, node_id: int, targets: list[str], value: str
+    ) -> bool:
+        """Set ``value`` in all ``targets`` of a device with one edit: each edit evaluates and
+        builds the whole device again, which adds up to seconds for the channels of a large one.
+        ``False`` when that is not possible and nothing was changed, as when one of them does not
+        take the value: they are then edited one by one, which tells which."""
+        from editor_gui.native_pages import native_pages
+
+        device = self.find_device_by_node_id(node_id)
+        if device is None or device.app is None or len(targets) < 2:
+            return False
+        if native_pages(device.app.id) is not None:
+            return False  # its edits have rules of their own and can ask the user
+        editable = {
+            p.ref_id
+            for p in flatten_parameters(device.get_ui())
+            if p.access is Access.READ_WRITE
+        }
+        if not editable.issuperset(targets):
+            return False
+        edits = [(ref_id, value) for ref_id in targets]
+        try:
+            self.edit_params(device, edits, mode="edit", together=True)
+        except ValueError as exc:
+            self._log.debug("channels are edited one by one", reason=str(exc))
+            return False
+        for ref_id in targets:
+            device.param_errors.pop(ref_id, None)
+            device.param_inputs.pop(ref_id, None)
+        return True
 
     @staticmethod
     def _shows_parameter(device: Device, ref_id: str) -> bool:
@@ -4354,9 +4415,11 @@ class ProjectService(
         mode: ParamMode = "edit",
         label: str | None = None,
         skip_invalid: bool = False,
+        together: bool = False,
     ) -> "ChangeSet":
         """Apply parameter edits to a live device and persist them, including calculated values
-        and the com-object changes they cause, as one undo step."""
+        and the com-object changes they cause, as one undo step. ``together``: edits that do not
+        depend on each other, evaluated once (see ``DynamicUI.edit_parameters``)."""
         if self._pid is None or self._edit_blocked(device.node_id):
             return {}
         old_active = (
@@ -4375,7 +4438,10 @@ class ProjectService(
             device.apply_param_values(dict(edits))
         else:
             changes = device.change_param_values(
-                edits, validate=mode == "edit", skip_invalid=skip_invalid
+                edits,
+                validate=mode == "edit",
+                skip_invalid=skip_invalid,
+                together=together,
             )
         try:
             from editor_gui.native_pages import (
@@ -5381,6 +5447,14 @@ class ProjectService(
             return 0
         return device.app.facts.additional_addresses_count or 0
 
+    @io_guarded(dict)
+    def get_device_infos(self) -> "dict[int, DeviceInfo]":
+        """What :meth:`get_device_info` tells of every device, by node id, read together. Not
+        cached: for a view that shows all devices and keeps what it made of them."""
+        if self._pid is None:
+            return {}
+        return self._svc.device_infos(self._pid)
+
     def additional_addresses(self, node_id: int) -> "list[AdditionalAddressInfo]":
         """The device's additional individual addresses, every entry in order."""
         info = self.get_device_info(node_id)
@@ -5671,15 +5745,13 @@ class ProjectService(
         device.edited_in_place = True
         self._bump(structural=False)
 
-    def _find_com_object_row(self, co_db_id: int) -> Any | None:
+    def _find_com_object_row(self, co_db_id: int) -> "ComObjectRow | None":
         """The core ComObject ORM row for ``co_db_id`` (to rebuild its instance-ref overrides)."""
         if self._pid is None:
             return None
-        for d in self._svc.devices(self._pid):
-            for c in d.com_objects:
-                if c.id == co_db_id:
-                    return c
-        return None
+        from xknxeditor.proj.models import ComObject as ComObjectRow
+
+        return self._svc.row(self._pid, ComObjectRow, co_db_id)
 
     @property
     @io_guarded(lambda: GroupAddressStyle.THREE_LEVEL)
@@ -6179,15 +6251,10 @@ class ProjectService(
         if not targets or self._pid is None:
             yield
             return
-        before = {
-            ga.id: (ga.address, ga.name) for ga in self._svc.group_addresses(self._pid)
-        }
+        before = self._svc.group_address_labels(self._pid)
         with self.one_undo_step(atomic=True):
             yield
-            after = {
-                ga.id: (ga.address, ga.name)
-                for ga in self._svc.group_addresses(self._pid)
-            }
+            after = self._svc.group_address_labels(self._pid)
             changes = {
                 old[0]: after.get(key)
                 for key, old in before.items()
@@ -6544,14 +6611,20 @@ class ProjectService(
         self, *, latency: int | None = None, multicast_address: str | None = None
     ) -> str | None:
         """Set the backbone's network latency (ms) or routing multicast address; the reason it
-        cannot be, or None."""
+        cannot be, or None. The devices whose download writes it have to be downloaded."""
         if self._pid is None:
             return None
         if self._refuse_edit(self._routing_conflict()):
             return None
         try:
             self._svc.set_ip_routing(
-                self._pid, latency=latency, multicast_address=multicast_address
+                self._pid,
+                latency=latency,
+                multicast_address=multicast_address,
+                latency_devices=self.latency_devices() if latency is not None else (),
+                multicast_devices=self.multicast_address_devices()
+                if multicast_address is not None
+                else (),
             )
         except ValueError:
             return (

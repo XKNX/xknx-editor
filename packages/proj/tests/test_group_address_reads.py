@@ -222,3 +222,28 @@ def test_the_reads_show_an_edit_and_its_undo(
     assert changed.forced_by is None
     assert svc.undo(pid) and svc.undo(pid)
     assert (svc.group_addresses(pid), svc.group_ranges(pid, 0)) == before
+
+
+def test_labels_are_the_numbers_and_names_of_the_list_in_one_read(
+    project: tuple[ProjectService, str],
+) -> None:
+    svc, pid = project
+    listed = svc.group_addresses(pid)
+    # Creating a duplicate is refused, but a project may already have one.
+    svc.set_fields(pid, [["group_address", listed[0].id, {"address": 0x1002}]])
+    expected = [(ga.id, (ga.address, ga.name)) for ga in svc.group_addresses(pid)]
+    assert (listed[0].id, (0x1002, "GA 1101")) in expected
+    assert expected[-1][1] == (0x1801, "Elsewhere")
+    statements: list[str] = []
+
+    def record(*args: object) -> None:
+        statements.append(str(args[2]))
+
+    engine = svc._state(pid).engine  # pyright: ignore[reportPrivateUsage]
+    event.listen(engine, "before_cursor_execute", record)
+    try:
+        labels = svc.group_address_labels(pid)
+    finally:
+        event.remove(engine, "before_cursor_execute", record)
+    assert list(labels.items()) == expected
+    assert len(statements) == 1

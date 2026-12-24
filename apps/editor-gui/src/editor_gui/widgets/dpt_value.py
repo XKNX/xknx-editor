@@ -13,7 +13,7 @@ import enum
 import math
 import re
 import struct
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
 from typing import Any, cast
 
@@ -170,6 +170,11 @@ def _raw_payload(transcoder: type[DPTBase] | None, main: int, raw: int) -> Paylo
     return DPTArray(raw.to_bytes(max(1, (raw.bit_length() + 7) // 8), "big"))
 
 
+def _index_of(value: object, options: Sequence[object]) -> int:
+    """The place of ``value`` in ``options``, -1 when it is none of them."""
+    return options.index(value) if value in options else -1
+
+
 class _Editor:
     def render(self, widget_id: str, *, inline: bool) -> bool:
         raise NotImplementedError
@@ -184,7 +189,7 @@ class _Editor:
 @dataclass
 class _Choice(_Editor):
     options: list[tuple[str, Payload]]
-    selected: int = 0
+    selected: int = 0  # -1: a value from the bus that is none of the options
 
     def render(self, widget_id: str, *, inline: bool) -> bool:
         if len(self.options) == 2:
@@ -197,7 +202,7 @@ class _Choice(_Editor):
                     self.selected = index
             return False
         imgui.set_next_item_width(px(170.0 if inline else 260.0))
-        current = self.options[self.selected][0] if self.options else ""
+        current = self.options[self.selected][0] if self.selected >= 0 else ""
         if begin_combo(f"##{widget_id}", current):
             for index, (label, _) in enumerate(self.options):
                 if imgui.selectable(f"{label}##{index}", self.selected == index)[0]:
@@ -206,12 +211,14 @@ class _Choice(_Editor):
         return False
 
     def payload(self) -> Payload:
+        if self.selected < 0:
+            raise ValueError(S.DPT_VALUE_REQUIRED)
         return self.options[self.selected][1]
 
     def set_payload(self, payload: Payload) -> None:
-        for index, (_, option) in enumerate(self.options):
-            if option.value == payload.value:
-                self.selected = index
+        self.selected = _index_of(
+            payload.value, [option.value for _, option in self.options]
+        )
 
 
 @dataclass
@@ -221,8 +228,20 @@ class _Number(_Editor):
     integer: bool
     text: str = ""
 
+    @property
+    def step(self) -> int | float:
+        """What one count of an integer type stands for, e.g. 10 (ms) for 7.003."""
+        return self.transcoder.resolution if self.integer else 1
+
+    def limits(self) -> tuple[float, float]:
+        """The smallest and largest value; xknx has them in counts, not in the unit."""
+        low, high = self.transcoder.value_min, self.transcoder.value_max
+        if self.step == 1:
+            return low, high
+        return round(low * self.step, 6), round(high * self.step, 6)
+
     def render(self, widget_id: str, *, inline: bool) -> bool:
-        hint = _range_hint(self.transcoder.value_min, self.transcoder.value_max)
+        hint = _range_hint(*self.limits())
         imgui.set_next_item_width(px(140.0 if inline else 200.0))
         submitted, self.text = imgui.input_text_with_hint(
             f"##{widget_id}", hint, self.text, imgui.InputTextFlags_.enter_returns_true
@@ -236,18 +255,25 @@ class _Number(_Editor):
         value = _parse_number(self.text)
         if value is None:
             raise ValueError(S.DPT_VALUE_NOT_A_NUMBER)
-        if self.integer and isinstance(value, float):
+        if self.integer and self.step >= 1 and isinstance(value, float):
             if not value.is_integer():
                 raise ValueError(S.DPT_VALUE_WHOLE_NUMBER)
             value = int(value)
-        minimum, maximum = self.transcoder.value_min, self.transcoder.value_max
+        minimum, maximum = self.limits()
         if not minimum <= value <= maximum:
             raise ValueError(
                 S.DPT_VALUE_RANGE.format(
                     minimum=_number_text(minimum), maximum=_number_text(maximum)
                 )
             )
-        return self.transcoder.to_knx(value)
+        if self.step == 1:
+            return self.transcoder.to_knx(value)
+        # xknx cuts off to the count below: 15 ms would be sent as 10 ms, 1.39 % as 1.38 %.
+        count = round(value / self.step)
+        if not math.isclose(count * self.step, value, abs_tol=1e-9):
+            raise ValueError(S.DPT_VALUE_INVALID)
+        octets = self.transcoder.payload_length
+        return DPTArray((count % (1 << 8 * octets)).to_bytes(octets, "big"))
 
     def set_payload(self, payload: Payload) -> None:
         value = self.transcoder.from_knx(payload)
@@ -274,7 +300,11 @@ class _Text(_Editor):
             raise ValueError(
                 S.DPT_VALUE_TOO_LONG(self.length).format(count=self.length)
             )
-        return self.transcoder.to_knx(self.text)
+        payload = self.transcoder.to_knx(self.text)
+        # xknx sends "?" for a character the type does not have.
+        if self.transcoder.from_knx(payload) != self.text:
+            raise ValueError(S.DPT_VALUE_INVALID)
+        return payload
 
     def set_payload(self, payload: Payload) -> None:
         self.text = str(self.transcoder.from_knx(payload))
@@ -320,8 +350,15 @@ class _Free(_Editor):
             self.text = str(value)
 
 
+# The states of a switch that can be not valid, in the order of its drop-down.
+_SWITCH_STATES = (None, False, True)
+
+
 @dataclass
 class _Field:
+    """One value of a compound type. Its kind is that of xknx, or ``switch``: a boolean that can
+    also be not valid (left out), with ``selected`` the index in :data:`_SWITCH_STATES`."""
+
     name: str
     kind: str
     required: bool
@@ -329,8 +366,16 @@ class _Field:
     maximum: float | None = None
     options: list[str] = field(default_factory=list[str])
     text: str = ""
-    selected: int = 0
+    selected: int = 0  # -1: a value from the bus that is none of the options
     checked: bool = False
+
+
+def _option_texts(item: _Field) -> list[str]:
+    """The texts of the drop-down of ``item``; "-" leaves the value out."""
+    if item.kind == "switch":
+        return ["-", S.PARAM_OFF, S.PARAM_ON]
+    options = [_option_text(option) for option in item.options]
+    return options if item.required else ["-", *options]
 
 
 @dataclass
@@ -364,14 +409,13 @@ class _Fields(_Editor):
                 0.0 if inline else column if column is not None else label_w + px(16.0)
             )
             item_id = f"##{widget_id}_{item.name}"
-            if item.kind == "enum":
-                options = item.options if item.required else ["-", *item.options]
+            if item.kind in ("enum", "switch"):
+                options = _option_texts(item)
                 imgui.set_next_item_width(px(110.0 if inline else 180.0))
-                if begin_combo(item_id, _option_text(options[item.selected])):
+                current = options[item.selected] if item.selected >= 0 else ""
+                if begin_combo(item_id, current):
                     for option_index, option in enumerate(options):
-                        if imgui.selectable(
-                            _option_text(option), item.selected == option_index
-                        )[0]:
+                        if imgui.selectable(option, item.selected == option_index)[0]:
                             item.selected = option_index
                     end_combo()
             elif item.kind == "boolean":
@@ -390,9 +434,15 @@ class _Fields(_Editor):
         for item in self.fields:
             label = _title(item.name)
             if item.kind == "enum":
+                if item.selected < 0:
+                    raise ValueError(f"{label}: {S.DPT_VALUE_REQUIRED}")
                 options = item.options if item.required else [None, *item.options]
                 if options[item.selected] is not None:
                     values[item.name] = options[item.selected]
+            elif item.kind == "switch":
+                state = _SWITCH_STATES[item.selected]
+                if state is not None:
+                    values[item.name] = state
             elif item.kind == "boolean":
                 values[item.name] = item.checked
             elif item.text.strip():
@@ -417,9 +467,20 @@ class _Fields(_Editor):
             elif item.required:
                 raise ValueError(f"{label}: {S.DPT_VALUE_REQUIRED}")
         try:
-            return self.transcoder.to_knx(values)
+            payload = self.transcoder.to_knx(values)
+            sent = cast("dict[str, Any]", self.transcoder.from_knx(payload).as_dict())
         except Exception as exc:  # xknx raises ConversionError for inconsistent fields
             raise ValueError(S.DPT_VALUE_INVALID) from exc
+        # xknx leaves out a number that needs another one (a month without a day), and cuts off to
+        # the type's steps (100 ms in 225.001).
+        for item in self.fields:
+            if (
+                item.kind == "integer"
+                and item.name in values
+                and sent.get(item.name) != values[item.name]
+            ):
+                raise ValueError(S.DPT_VALUE_INVALID)
+        return payload
 
     def set_payload(self, payload: Payload) -> None:
         data = cast("dict[str, Any]", self.transcoder.from_knx(payload).as_dict())
@@ -429,11 +490,14 @@ class _Fields(_Editor):
                 options: list[str | None] = (
                     [*item.options] if item.required else [None, *item.options]
                 )
-                if value in options:
-                    item.selected = options.index(cast("str | None", value))
+                item.selected = _index_of(value, options)
+            elif item.kind == "switch":
+                item.selected = _index_of(value, _SWITCH_STATES)
             elif item.kind == "boolean":
                 item.checked = bool(value)
-            elif value is not None:
+            elif value is None:
+                item.text = ""
+            else:
                 item.text = (
                     _number_text(value) if isinstance(value, float) else str(value)
                 )
@@ -483,7 +547,7 @@ class _MasterField:
     fmt: FieldFormat
     label: str = ""
     text: str = ""
-    selected: int = 0
+    selected: int = 0  # -1: a value from the bus that is none of the texts
 
     @property
     def whole(self) -> bool:
@@ -505,11 +569,13 @@ class _MasterField:
         if self.fmt.kind == "float":
             return self.fmt.minimum, self.fmt.maximum
         low, high = self.raw_range()
+        minimum, maximum = self.fmt.minimum, self.fmt.maximum
+        if (minimum, maximum) == (low, high):
+            # Given for the bits, not in shown units (the time period of 287.600).
+            minimum = maximum = None
         # Scaled limits are rounded: 255 * 0.3921566 is shown as 100, not 99.99993.
-        minimum = self.fmt.minimum
         if minimum is None:
             minimum = round(self.shown(low), 2)
-        maximum = self.fmt.maximum
         if maximum is None:
             maximum = round(self.shown(high), 2)
         return minimum, maximum
@@ -528,7 +594,8 @@ class _MasterField:
             return False
         if kind == "enum":
             texts = self.fmt.texts
-            current = value_text(texts[self.selected][1]) if texts else ""
+            known = texts and self.selected >= 0
+            current = value_text(texts[self.selected][1]) if known else ""
             imgui.set_next_item_width(px(170.0 if inline else 260.0))
             if begin_combo(f"##{widget_id}", current):
                 for index, (_, text) in enumerate(texts):
@@ -563,9 +630,11 @@ class _MasterField:
             return 0
         if kind == "bit":
             return self.selected
-        if kind == "enum":
-            return self.fmt.texts[self.selected][0] if self.fmt.texts else 0
         prefix = f"{self.label}: " if self.label else ""
+        if kind == "enum":
+            if self.selected < 0:
+                raise ValueError(prefix + S.DPT_VALUE_REQUIRED)
+            return self.fmt.texts[self.selected][0] if self.fmt.texts else 0
         value = _parse_number(self.text)
         if value is None:
             raise ValueError(prefix + S.DPT_VALUE_NOT_A_NUMBER)
@@ -606,9 +675,7 @@ class _MasterField:
         if kind == "bit":
             self.selected = value & 1
         elif kind == "enum":
-            for index, (raw, _) in enumerate(self.fmt.texts):
-                if raw == value:
-                    self.selected = index
+            self.selected = _index_of(value, [raw for raw, _ in self.fmt.texts])
         elif kind == "float":
             self.text = _number_text(self.shown(_bits_float(value, self.fmt.width)))
         elif kind in ("unsigned", "signed"):
@@ -738,6 +805,9 @@ def _complex_fields(transcoder: type[DPTComplex[Any]]) -> list[_Field] | None:
             if default in options:
                 item.selected = options.index(default)
         elif item.kind == "boolean":
+            if not item.required and default is None:
+                # xknx has None for it: neither on nor off, but not valid.
+                item.kind = "switch"
             item.checked = bool(default)
         fields.append(item)
     return fields

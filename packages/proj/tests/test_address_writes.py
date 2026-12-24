@@ -215,7 +215,7 @@ def _steps(p: _Project) -> list[Callable[[], object]]:
         lambda: svc.set_domain_address(pid, new["segment"], 0x1_0000_0077),
         lambda: svc.set_segment_bus_access(pid, p.segment, None),
         lambda: p.append(ev.SetSegmentBusAccess(p.segment, "USB")),
-        lambda: svc.set_ip_routing(pid, latency=2000),
+        lambda: svc.set_ip_routing(pid, latency=400),
         lambda: svc.rename_segment(pid, new["segment"], "Garden"),
         lambda: p.append(ev.SetSegmentMedium(p.segment, MEDIUM_IP)),
         lambda: p.append(ev.SetSegmentMedium(p.segment, MEDIUM_TP)),
