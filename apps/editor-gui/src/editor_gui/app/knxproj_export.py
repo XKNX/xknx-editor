@@ -12,7 +12,7 @@ from imgui_bundle import imgui
 from imgui_bundle import portable_file_dialogs as pfd
 from sqlalchemy.orm import Session
 
-from editor_gui import file_dialogs, web
+from editor_gui import file_dialogs, running_tasks, web
 from editor_gui.app._declared import Declared
 from editor_gui.app.export_signing import _keep_popup_open  # pyright: ignore[reportPrivateUsage]
 from editor_gui.export_snapshot import OtherProjectOpen, capture_export
@@ -341,8 +341,11 @@ class KnxprojExportMixin(Declared):
         try:
             self._begin_progress(S.EXPORT_PROGRESS_TEXT.format(name=Path(dest).name))
             self._progress_cancel = cancel_export
-            self._myknx_thread = threading.Thread(target=_run, daemon=True)
-            self._myknx_thread.start()
+            self._myknx_thread = running_tasks.start(
+                S.EXPORT_PROGRESS_TEXT.format(name=Path(dest).name),
+                _run,
+                name="project-export",
+            )
         except Exception as e:
             self._progress_running = False
             prepared.cleanup()
@@ -572,8 +575,11 @@ class KnxprojExportMixin(Declared):
                 prepared.cleanup()
 
         try:
-            self._myknx_thread = threading.Thread(target=_run, daemon=True)
-            self._myknx_thread.start()
+            self._myknx_thread = running_tasks.start(
+                S.EXPORT_PROGRESS_TEXT.format(name=store.name),
+                _run,
+                name="project-export",
+            )
         except Exception as e:
             prepared.cleanup()
             self._log.error("ProjectStore export start failed", error=str(e))
@@ -930,8 +936,11 @@ class KnxprojExportMixin(Declared):
         try:
             self._begin_progress(S.EXPORT_PROGRESS_TEXT.format(name=Path(dest).name))
             self._progress_cancel = cancel_export
-            self._myknx_thread = threading.Thread(target=_run, daemon=True)
-            self._myknx_thread.start()
+            self._myknx_thread = running_tasks.start(
+                S.EXPORT_PROGRESS_TEXT.format(name=Path(dest).name),
+                _run,
+                name="project-export",
+            )
         except Exception as e:
             self._progress_running = False
             prepared.cleanup()

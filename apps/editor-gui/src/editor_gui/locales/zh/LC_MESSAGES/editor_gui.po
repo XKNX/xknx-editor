@@ -649,6 +649,12 @@ msgstr "操作尚未完成"
 msgid "Operations on the bus are still running or waiting. If you exit now, a running download stops partway and can leave its device partially loaded, and waiting operations are dropped."
 msgstr "总线上仍有正在运行或等待的操作。如果现在退出，正在进行的下载会中途停止，设备可能只加载了一部分，等待中的操作将被丢弃。"
 
+msgid "Tasks are still running. If you exit now, they are canceled, or finished first if they cannot be canceled:"
+msgstr "仍有任务正在运行。如果现在退出，这些任务将被取消；无法取消的任务会先完成："
+
+msgid "The editor exits once these tasks have ended. A task that does not end is cut off after a while."
+msgstr "这些任务结束后，编辑器将退出。一直不结束的任务会在一段时间后被中断。"
+
 msgid "Exit Anyway"
 msgstr "仍然退出"
 

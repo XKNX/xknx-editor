@@ -652,6 +652,12 @@ msgstr "Toimintoja on kesken"
 msgid "Operations on the bus are still running or waiting. If you exit now, a running download stops partway and can leave its device partially loaded, and waiting operations are dropped."
 msgstr "Väylällä on vielä käynnissä olevia tai odottavia toimintoja. Jos lopetat nyt, käynnissä oleva lataus keskeytyy ja laite voi jäädä vain osittain ladatuksi. Odottavat toiminnot hylätään."
 
+msgid "Tasks are still running. If you exit now, they are canceled, or finished first if they cannot be canceled:"
+msgstr "Tehtäviä on vielä käynnissä. Jos lopetat nyt, ne peruutetaan tai suoritetaan ensin loppuun, jos niitä ei voi peruuttaa:"
+
+msgid "The editor exits once these tasks have ended. A task that does not end is cut off after a while."
+msgstr "Editori sulkeutuu, kun nämä tehtävät ovat päättyneet. Tehtävä, joka ei pääty, keskeytetään jonkin ajan kuluttua."
+
 msgid "Exit Anyway"
 msgstr "Lopeta silti"
 

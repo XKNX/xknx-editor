@@ -181,6 +181,12 @@ msgstr "Operații nefinalizate"
 msgid "Operations on the bus are still running or waiting. If you exit now, a running download stops partway and can leave its device partially loaded, and waiting operations are dropped."
 msgstr "Pe magistrală încă rulează sau așteaptă operații. Dacă ieșiți acum, o descărcare în curs se oprește la jumătate și poate lăsa dispozitivul încărcat doar parțial, iar operațiile în așteptare se pierd."
 
+msgid "Tasks are still running. If you exit now, they are canceled, or finished first if they cannot be canceled:"
+msgstr "Încă rulează activități. Dacă ieșiți acum, ele sunt anulate sau, dacă nu pot fi anulate, mai întâi finalizate:"
+
+msgid "The editor exits once these tasks have ended. A task that does not end is cut off after a while."
+msgstr "Editorul se închide imediat ce aceste activități s-au încheiat. O activitate care nu se încheie este întreruptă după un timp."
+
 msgid "Exit Anyway"
 msgstr "Ieșire oricum"
 

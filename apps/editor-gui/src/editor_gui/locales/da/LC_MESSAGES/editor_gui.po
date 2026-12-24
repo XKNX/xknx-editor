@@ -652,6 +652,12 @@ msgstr "Handlinger ikke afsluttet"
 msgid "Operations on the bus are still running or waiting. If you exit now, a running download stops partway and can leave its device partially loaded, and waiting operations are dropped."
 msgstr "Der kører eller venter stadig handlinger på bussen. Hvis du afslutter nu, stopper en igangværende download midtvejs og kan efterlade enheden delvist indlæst, og ventende handlinger kasseres."
 
+msgid "Tasks are still running. If you exit now, they are canceled, or finished first if they cannot be canceled:"
+msgstr "Der kører stadig opgaver. Hvis du afslutter nu, annulleres de, eller de gøres først færdige, hvis de ikke kan annulleres:"
+
+msgid "The editor exits once these tasks have ended. A task that does not end is cut off after a while."
+msgstr "Editoren afsluttes, når disse opgaver er slut. En opgave, der ikke slutter, afbrydes efter et stykke tid."
+
 msgid "Exit Anyway"
 msgstr "Afslut alligevel"
 

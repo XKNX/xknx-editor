@@ -200,6 +200,11 @@ class WebHub:
         # Whether the app holds a file of the file folder open (the open project), set by the
         # app: such a file is not deleted.
         self.file_in_use: Callable[[Path], bool] | None = None
+        # Asked to exit from outside the app's window: "ask" (the tray icon) or "now" (a signal).
+        # Taken by the app in its next frame.
+        self.exit_request = ""
+        # Shows the page in a browser on this computer, for a question asked there.
+        self.show_page: Callable[[], object] | None = None
         # The connection of the program that started the editor (Home Assistant's integration).
         self.host_link = HostLink(self.wake.set)
         # The app's theme colours for the page's own elements.

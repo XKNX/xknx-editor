@@ -390,7 +390,7 @@ def test_a_product_is_selected_added_by_the_button_and_added_to_a_line(
 class _SyncThread:
     """A thread that runs its target when started (the download of a test)."""
 
-    def __init__(self, target: Any, args: tuple[Any, ...] = (), daemon: bool = False):
+    def __init__(self, target: Any, args: tuple[Any, ...] = (), **_options: Any):
         self._target, self._args = target, args
 
     def start(self) -> None:

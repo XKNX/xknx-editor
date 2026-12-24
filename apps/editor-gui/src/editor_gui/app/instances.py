@@ -1,9 +1,11 @@
+import time
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
 from imgui_bundle import hello_imgui, imgui
 
-from editor_gui import web
+from editor_gui import running_tasks, web
 from editor_gui.app._declared import Declared
 from editor_gui.app.lifecycle import _any_popup_open  # pyright: ignore[reportPrivateUsage]
 from editor_gui.instances import (
@@ -19,12 +21,22 @@ from editor_gui.instances import (
 from editor_gui.os_open import open_url
 from editor_gui.plugins.project.program_queue import operations_pending
 from editor_gui.plugins.project.ui.program_queue import operation_status
+from editor_gui.running_tasks import RunningTask
 from editor_gui.strings import S
 from editor_gui.widgets.dialog import begin_dialog, dialog_buttons, end_dialog
+from editor_gui.widgets.spinner import busy_bar
 from editor_gui.window_title import bring_to_front, wake
 
 # The part of the exit question's title that stays the same in every language.
 _EXIT_QUESTION = "###exit-pending"
+
+# How long (seconds) an exit waits for the tasks it ends, and then for the shutdown while one of
+# them still hangs.
+_TASK_END_SECONDS = 60.0
+
+
+def _tasks_to_ask_about() -> list[RunningTask]:
+    return [task for task in running_tasks.tasks() if task.asks]
 
 
 def _in_topmost_dialog(but: str) -> bool:
@@ -54,6 +66,9 @@ def writes_note(running: list[Instance], blocked_here: bool) -> str | None:
 class InstancesMixin(Declared):
     # The sent file a toast said of that it waits for bus operations.
     _file_told_waiting: str | None = None
+    # Since when (monotonic) an exit waits for the tasks it canceled, and what exits then.
+    _ending_since: float | None = None
+    _after_ending: Callable[[], None] | None = None
 
     def open_files(self, files: list[str]) -> None:
         """The Finder opens ``files`` with this app (see mac_open.py): the first one, as one project
@@ -295,49 +310,141 @@ class InstancesMixin(Declared):
 
     def _exit(self) -> None:
         """File > Exit (on the desktop only): the window closes."""
-        if self.confirm_exit():
-            hello_imgui.get_runner_params().app_shall_exit = True
+        if self._ask_before_exit():
+            self._exit_now()
 
     def _operations_pending(self) -> bool:
         return operations_pending(
             self._operations.program_queue, self._connection_service
         )
 
-    def confirm_exit(self) -> bool:
-        """Whether the app may exit now; while bus operations run or wait, the user is asked
-        first. Also hello_imgui's callback for a closed window and Cmd+Q, called outside a frame:
-        no imgui here, the question opens in the next frame."""
-        if not self._operations_pending():
+    def _ask_before_exit(self) -> bool:
+        """Whether the app may exit now; else the question opens in the next frame. No imgui
+        here."""
+        if self._ending_since is not None:
+            return False  # exits by itself
+        if not self._operations_pending() and not _tasks_to_ask_about():
             return True
         self._exit_requested = True
         # Asked from the Dock or the taskbar, the window may be minimized.
         bring_to_front()
         return False
 
+    def _watch_exit(self) -> None:
+        """The app exits now, even if a task that still runs hangs."""
+        if running_tasks.tasks():
+            running_tasks.end_process_if_stuck(
+                _TASK_END_SECONDS, self._backups_plugin.shutdown
+            )
+
+    def _exit_now(self) -> None:
+        self._watch_exit()
+        hello_imgui.get_runner_params().app_shall_exit = True
+
+    def confirm_exit(self) -> bool:
+        """hello_imgui's callback for a closed window and Cmd+Q: whether the app may exit now;
+        while bus operations run or wait, or a task runs whose work would be lost, the user is asked
+        first. Called outside a frame: no imgui here."""
+        if not self._ask_before_exit():
+            return False
+        self._watch_exit()
+        return True
+
+    def _end_tasks_and_exit(self, then: Callable[[], None]) -> None:
+        """Cancel the running tasks and run ``then``, which exits, once they have ended. Frames go
+        on meanwhile: a task may wait for something done in one."""
+        self._exit_requested = False
+        self._ending_since = time.monotonic()
+        self._after_ending = then
+        self._go_on_ending()
+
+    def _go_on_ending(self) -> None:
+        """Every frame while the running tasks end; one that hangs is not waited for longer than
+        ``_TASK_END_SECONDS``."""
+        since, then = self._ending_since, self._after_ending
+        if since is None or then is None:
+            return
+        # Also of a task that started since, and None once a task can no longer be canceled.
+        cancel, self._progress_cancel = self._progress_cancel, None
+        if cancel is not None:
+            cancel()
+        left = _tasks_to_ask_about()
+        for task in left:
+            if task.cancel is not None:
+                task.cancel()
+        if left and time.monotonic() - since < _TASK_END_SECONDS:
+            return
+        if left:
+            self._log.warning(
+                "exiting although tasks still run", tasks=[task.label for task in left]
+            )
+        self._ending_since = self._after_ending = None
+        then()
+
+    def _take_web_exit_request(self) -> None:
+        """The browser UI's tray icon or a signal asked the app to exit (it has no File > Exit)."""
+        hub = web.active_hub
+        if hub is None or not hub.exit_request:
+            return
+        how, hub.exit_request = hub.exit_request, ""
+        if self._ending_since is not None:
+            # Asked again while it waits for the tasks: it does not any longer.
+            self._ending_since = float("-inf")
+            return
+        # The second click on Stop answers the question the first one asked.
+        if how == "now" or self._exit_requested:
+            update = self._take_finish_update()
+            if update is not None:
+                update(False)
+            self._end_tasks_and_exit(self._exit_now)
+        elif self._ask_before_exit():
+            self._exit_now()
+        elif hub.show_page is not None:
+            hub.show_page()
+
     def render_exit_modal(self) -> None:
-        """The question before an exit that would cut bus operations off, until it is answered or
-        the last operation has ended. Called after the app's windows and at the end of every
-        dialog (``dialog.nested_content``): it opens inside the topmost one, which stays open
-        below it."""
+        """The question before an exit that would cut bus operations or tasks off, until it is
+        answered or the last of them has ended; then, after Exit Anyway, what is waited for.
+        Called after the app's windows and at the end of every dialog (``dialog.nested_content``):
+        it opens inside the topmost one, which stays open below it."""
+        self._take_web_exit_request()
+        self._go_on_ending()
         title = f"{S.EXIT_PENDING_TITLE}{_EXIT_QUESTION}"
-        pending = self._operations_pending()
+        operations = self._operations_pending()
+        tasks = _tasks_to_ask_about()
+        ending = self._ending_since is not None
+        pending = operations or bool(tasks)
         if self._exit_requested and not pending:
             self._exit_requested = False
             update = self._take_finish_update()
             if update is not None:
                 update(False)
                 self._log.warning(
-                    "update not installed, as bus operations were running; it can be now"
+                    "update not installed, as other work was running; it can be now"
                 )
-        if self._exit_requested and _in_topmost_dialog(_EXIT_QUESTION):
+        if (self._exit_requested or ending) and _in_topmost_dialog(_EXIT_QUESTION):
             imgui.open_popup(title)
         if not begin_dialog(title, width=480.0):
             return
-        imgui.text_wrapped(S.EXIT_PENDING_TEXT)
-        imgui.spacing()
-        imgui.text_wrapped(
-            operation_status(self._operations.program_queue, self._connection_service)
-        )
+        if ending:
+            imgui.text_wrapped(S.EXIT_ENDING_TEXT)
+            self._render_task_labels(tasks)
+            busy_bar("##exit-ending", imgui.ImVec2(-1, 0))
+            end_dialog()
+            return
+        if operations:
+            imgui.text_wrapped(S.EXIT_PENDING_TEXT)
+            imgui.spacing()
+            imgui.text_wrapped(
+                operation_status(
+                    self._operations.program_queue, self._connection_service
+                )
+            )
+        if tasks:
+            if operations:
+                imgui.spacing()
+            imgui.text_wrapped(S.EXIT_TASKS_TEXT)
+            self._render_task_labels(tasks)
         clicked = dialog_buttons(S.EXIT_ANYWAY, S.EXIT_KEEP_WORKING)
         if imgui.is_window_appearing():
             # The Enter that chose File > Exit in this frame does not answer the question.
@@ -345,9 +452,20 @@ class InstancesMixin(Declared):
         if clicked is not None or not pending:
             self._exit_requested = False
             update = self._take_finish_update()
-            if update is not None:
-                update(clicked == 0)
-            elif clicked == 0:
-                hello_imgui.get_runner_params().app_shall_exit = True
-            imgui.close_current_popup()
+            if clicked == 0:
+                self._end_tasks_and_exit(
+                    self._exit_now if update is None else lambda: update(True)
+                )
+            elif update is not None:
+                update(False)
+            if self._ending_since is None:
+                imgui.close_current_popup()
         end_dialog()
+
+    @staticmethod
+    def _render_task_labels(tasks: list[RunningTask]) -> None:
+        imgui.spacing()
+        for task in tasks:
+            imgui.bullet()
+            imgui.text_wrapped(task.label)
+        imgui.spacing()

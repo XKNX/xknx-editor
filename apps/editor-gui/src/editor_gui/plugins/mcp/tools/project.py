@@ -24,6 +24,7 @@ from typing import TYPE_CHECKING, Any, Literal, overload
 from fastmcp.exceptions import ToolError
 from sqlalchemy.exc import SQLAlchemyError
 
+from editor_gui import running_tasks
 from editor_gui.device import (
     collect_ui_parameters as _collect_ui_parameters,
 )
@@ -2443,12 +2444,15 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         try:
             password = ctx.run_locked(_stage, timeout=_SLOW)
-            sign = sign_local(
-                staged,
-                dest,
-                password=password or None,
-                accept_untested=accept_untested,
-            )
+            with running_tasks.running(
+                APP_S.EXPORT_PROGRESS_TEXT.format(name=Path(dest).name)
+            ):
+                sign = sign_local(
+                    staged,
+                    dest,
+                    password=password or None,
+                    accept_untested=accept_untested,
+                )
         except EtsExportError as exc:
             if not unsigned_files:
                 raise

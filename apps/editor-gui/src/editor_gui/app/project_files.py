@@ -567,10 +567,11 @@ class ProjectFilesMixin(Declared):
         # Open on a worker thread behind the spinner: building a large project's device view is slow.
         # A network location asks for consent first (work on a local copy), then runs the worker.
         if consented if consented is not None else password is not None:
-            self._run_bg(S.PROGRESS_OPEN_PROJECT, worker)
+            self._run_bg(S.PROGRESS_OPEN_PROJECT, worker, ask_on_exit=False)
             return
         self._maybe_consent_then(
-            path, lambda: self._run_bg(S.PROGRESS_OPEN_PROJECT, worker)
+            path,
+            lambda: self._run_bg(S.PROGRESS_OPEN_PROJECT, worker, ask_on_exit=False),
         )
 
     def _render_copy_conflict_modal(self) -> None:

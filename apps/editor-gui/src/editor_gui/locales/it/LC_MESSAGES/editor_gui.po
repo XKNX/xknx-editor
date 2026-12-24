@@ -655,6 +655,12 @@ msgstr "Operazioni non terminate"
 msgid "Operations on the bus are still running or waiting. If you exit now, a running download stops partway and can leave its device partially loaded, and waiting operations are dropped."
 msgstr "Sul bus ci sono ancora operazioni in corso o in attesa. Uscendo ora, un download in corso si interrompe a metà e può lasciare il dispositivo caricato solo in parte, e le operazioni in attesa vengono scartate."
 
+msgid "Tasks are still running. If you exit now, they are canceled, or finished first if they cannot be canceled:"
+msgstr "Ci sono ancora attività in corso. Uscendo ora vengono annullate o, se non è possibile, prima completate:"
+
+msgid "The editor exits once these tasks have ended. A task that does not end is cut off after a while."
+msgstr "L'editor si chiude non appena queste attività sono terminate. Un'attività che non termina viene interrotta dopo un po'."
+
 msgid "Exit Anyway"
 msgstr "Esci comunque"
 
