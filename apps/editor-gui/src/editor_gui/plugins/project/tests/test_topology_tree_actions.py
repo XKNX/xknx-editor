@@ -578,3 +578,31 @@ def test_an_open_menu_closes_when_its_device_goes_to_another_line(
     user.project.move_device_to_segment(user.id("Delta"), 3)
     user.frames(3)
     assert S.CONTEXT_DELETE not in user.drawn
+
+
+# -- while another thread holds the project ----------------------------------------------------
+
+
+def test_the_question_about_devices_stays_open_while_the_project_is_busy(
+    user: TreeUser,
+) -> None:
+    user.mark("Alpha", "Beta")
+    user.hit(KEY.delete)
+    user.frames_while_busy()
+    before = set(user.devices())
+    user.press(S.CONTEXT_DELETE)
+    assert before - set(user.devices()) == {"Alpha", "Beta"}
+
+
+@pytest.mark.parametrize(
+    ("row", "path"),
+    [("##line_4", S.TOPOLOGY_ADD_SEGMENTS), ("##area_3", S.TOPOLOGY_ADD_LINES)],
+)
+def test_adding_goes_on_after_the_project_was_busy(
+    user: TreeUser, row: str, path: str
+) -> None:
+    user.menu(row, S.SPACES_ADD_MENU, path)
+    user.frames_while_busy()
+    steps = user.steps()
+    user.press(S.BTN_OK)
+    assert user.told == [] and user.steps() == steps + 1

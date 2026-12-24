@@ -415,3 +415,34 @@ def test_what_was_deleted_is_not_pasted(
     user.hit(KEY.v, CTRL)
     assert user.told == [S.ELEMENT_DELETED]
     assert (user.state(), user.steps()) == (state, steps)
+
+
+# -- while another thread holds the project ----------------------------------------------------
+
+
+def test_the_question_about_a_device_stays_open_while_the_project_is_busy(
+    user: TreeUser,
+) -> None:
+    user.press("Beta")
+    user.hit(KEY.delete)
+    user.frames_while_busy()
+    user.press(S.CONTEXT_DELETE)
+    assert "Beta" not in user.devices()
+
+
+@pytest.mark.parametrize("row", ["Light", "Heating"])
+def test_the_selection_stays_while_the_project_is_busy(
+    user: TreeUser, row: str
+) -> None:
+    """Otherwise the Delete key would mean the device the editor shows."""
+    user.press("Beta")
+    user.press(row)
+    marked = user.marked()
+    assert len(marked) == 1
+    user.frames_while_busy()
+    assert user.marked() == marked
+    before = user.devices()
+    user.hit(KEY.delete)
+    if S.CONTEXT_DELETE in user.drawn:
+        user.press(S.CONTEXT_DELETE)
+    assert user.devices() == before

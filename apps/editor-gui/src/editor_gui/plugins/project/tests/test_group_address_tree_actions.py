@@ -310,3 +310,17 @@ def test_the_project_names_what_is_gone_when_it_is_moved(user: TreeUser) -> None
         S.ELEMENT_DELETED
     )
     assert user.steps() == steps
+
+
+# -- while another thread holds the project ----------------------------------------------------
+
+
+def test_the_question_about_a_group_stays_open_while_the_project_is_busy(
+    user: TreeUser,
+) -> None:
+    user.press(_MIDDLE_21)
+    user.hit(KEY.delete)
+    user.frames_while_busy()
+    before = user.groups()
+    user.press(S.CONTEXT_DELETE)
+    assert len(user.groups()) < len(before)

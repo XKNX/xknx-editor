@@ -9,6 +9,7 @@ project what became of its elements.
 from __future__ import annotations
 
 import shutil
+import threading
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from pathlib import Path
@@ -296,6 +297,27 @@ class TreeUser(TreeInput):
     def filter(self, tree: str, text: str) -> None:
         self.panel(tree)._filter_text = text
         self.frames(3)
+
+    def frames_while_busy(self, count: int = 5) -> None:
+        """Draw frames while another thread holds the project, as the online catalog does when it
+        stores a product."""
+        held, done = threading.Event(), threading.Event()
+
+        def store() -> None:
+            with self.project.io_lock:
+                held.set()
+                done.wait(30)
+
+        thread = threading.Thread(target=store)
+        thread.start()
+        try:
+            assert held.wait(30)
+            assert self.project.devices == []
+            self.frames(count)
+        finally:
+            done.set()
+            thread.join()
+        self.frames(2)
 
     # -- the project -------------------------------------------------------------------------
 

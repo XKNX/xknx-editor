@@ -330,6 +330,7 @@ class ProjectPlugin:
             is_coupler=api.project.is_coupler,
             get_filter_table=api.project.coupler_filter_table,
             why_no_pasted_links=self._why_no_pasted_links,
+            reading=api.project.reading,
             get_session=lambda: api.project.download_generation,
         )
         self._compare_panel = DeviceComparePanel(
@@ -533,6 +534,7 @@ class ProjectPlugin:
             paste_dialog=self._paste_dialog("group_addresses"),
             get_project_generation=lambda: api.project.generation,
             get_revision=lambda: api.project.revision,
+            reading=api.project.reading,
             get_session=lambda: api.project.download_generation,
             is_open=lambda: api.project.is_open,
         )
@@ -635,6 +637,7 @@ class ProjectPlugin:
             get_selected_element=lambda: api.project.selected_element,
             on_add_devices=api.project.add_devices_into,
             why_no_pasted_links=self._why_no_pasted_links,
+            reading=api.project.reading,
             get_session=lambda: api.project.download_generation,
         )
 

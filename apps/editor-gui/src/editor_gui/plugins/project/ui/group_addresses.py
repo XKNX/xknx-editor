@@ -64,7 +64,13 @@ from editor_gui.widgets.dpi import px
 from editor_gui.widgets.dpt_value import GroupValueBus, dpt_label
 from editor_gui.widgets.filter_box import filter_box
 from editor_gui.widgets.flow import button_width, same_line_if_fits
-from editor_gui.widgets.project_session import GetSession, SessionWatch, one_session
+from editor_gui.widgets.project_session import (
+    GetSession,
+    Reading,
+    SessionWatch,
+    never_busy,
+    one_session,
+)
 from editor_gui.widgets.tables import begin_data_table, table_header, table_header_menu
 from editor_gui.widgets.text_util import text_clipped_tooltip
 from editor_gui.widgets.tree import (
@@ -263,6 +269,7 @@ class GroupAddressesPanel:
         get_project_generation: Callable[[], int] = lambda: 0,
         get_revision: Callable[[], int] = lambda: 0,
         get_session: GetSession = one_session,
+        reading: Reading = never_busy,
         is_open: Callable[[], bool] = lambda: True,
     ) -> None:
         """``on_create_range`` adds a main group (parent None) or a middle group below a main
@@ -277,6 +284,7 @@ class GroupAddressesPanel:
         ``paste_dialog`` asks how to copy what is dropped with Ctrl held (no copies without
         it). In another ``get_session`` nothing of the project before stays selected."""
         self._session = SessionWatch(get_session)
+        self._reading = reading
         self._is_open = is_open
         self._one_undo_step = one_undo_step
         # The "Add …" dialog of main groups, middle groups and group addresses.
@@ -1150,10 +1158,10 @@ class GroupAddressesPanel:
         target = f"{node.address} {node.name}".strip()
 
         def add(request: AddRequest) -> None:
-            main = self._find_range(node.id)
-            if main is None:
+            if self._range_deleted(node.id):
                 self._notify(S.ELEMENT_DELETED)
                 return
+            main = self._find_range(node.id) or node
             used = {(child.range_start >> 8) & 7 for child in main.children}
             self._add_groups(
                 request, node.id, used, 7, S.GA_DEFAULT_MIDDLE_GROUP, target, main=False
@@ -1227,10 +1235,10 @@ class GroupAddressesPanel:
         target = f"{node.address} {node.name}".strip() or node.name
 
         def add(request: AddRequest) -> None:
-            group = self._find_range(node.id)
-            if group is None:
+            if self._range_deleted(node.id):
                 self._notify(S.ELEMENT_DELETED)
                 return
+            group = self._find_range(node.id) or node
             add_group_addresses(
                 request,
                 lambda _row: group,
@@ -1346,11 +1354,10 @@ class GroupAddressesPanel:
         def add(request: AddRequest) -> None:
             siblings = self._get_range_tree()
             if parent is not None:
-                now = self._find_range(parent.id)
-                if now is None:
+                if self._range_deleted(parent.id):
                     self._notify(S.ELEMENT_DELETED)
                     return
-                siblings = now.children
+                siblings = (self._find_range(parent.id) or parent).children
             taken = [(n.range_start, n.range_end) for n in siblings]
 
             def add_one(row: AddRow) -> str | None:
@@ -1445,12 +1452,18 @@ class GroupAddressesPanel:
             stack.extend(node.children)
         return None
 
+    def _range_deleted(self, range_id: int) -> bool:
+        """Whether the group ``range_id`` is gone. Not known, so False, while another thread holds
+        the project."""
+        with self._reading() as real:
+            return real and self._find_range(range_id) is None
+
     def _render_delete_range_popup(self) -> None:
         if self._on_remove_range is None:
             return
         if not begin_dialog(S.GA_FOLDER_DELETE, width=420.0):
             return
-        if self._find_range(self._popup_range_id) is None:
+        if self._range_deleted(self._popup_range_id):
             # Deleted elsewhere (over MCP) while the question was open.
             imgui.close_current_popup()
             end_dialog()

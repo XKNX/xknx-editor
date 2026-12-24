@@ -64,7 +64,13 @@ from editor_gui.widgets.dialog import (
 )
 from editor_gui.widgets.dpi import px_vec2
 from editor_gui.widgets.filter_box import filter_box
-from editor_gui.widgets.project_session import GetSession, SessionWatch, one_session
+from editor_gui.widgets.project_session import (
+    GetSession,
+    Reading,
+    SessionWatch,
+    never_busy,
+    one_session,
+)
 from editor_gui.widgets.tree import (
     begin_tree_area,
     context_menu,
@@ -208,6 +214,7 @@ class SpacesPanel:
         on_add_devices: Callable[[int], None] | None = None,
         why_no_pasted_links: Callable[[], str] = lambda: "",
         get_session: GetSession = one_session,
+        reading: Reading = never_busy,
     ) -> None:
         """``on_add_devices`` opens the catalog to add new devices into a space (by id);
         ``notify`` shows the reason an edit was refused; ``one_undo_step`` makes the edits of
@@ -221,6 +228,9 @@ class SpacesPanel:
         pasted without its links ("": with them). In another ``get_session`` nothing of the
         project before stays selected."""
         self._session = SessionWatch(get_session)
+        self._reading = reading
+        # Whether ``_frame`` is the project's data, not the placeholder of a busy project.
+        self._frame_is_real = True
         self._get_parked_address = get_parked_address
         self._group_style = group_style
         self._on_create_ga_in = on_create_ga_in
@@ -323,7 +333,8 @@ class SpacesPanel:
     def render(self) -> None:
         if self._session.switched():
             self._forget_project()
-        self._frame = self._get_buildings_view()
+        with self._reading() as self._frame_is_real:
+            self._frame = self._get_buildings_view()
         try:
             self._render_frame()
         finally:
@@ -352,6 +363,8 @@ class SpacesPanel:
     def _forget_deleted(self) -> None:
         """A function, a function's group address or a trade that is gone is not selected any
         more: the device the editor shows gets the highlight again."""
+        if not self._frame_is_real:
+            return
         functions = (
             [f for space, _depth in self._all_spaces() for f in space.functions]
             if self._selected_function is not None or self._selected_link is not None
@@ -368,14 +381,25 @@ class SpacesPanel:
         ):
             self._selected_trade = None
 
+    # While another thread holds the project, nothing counts as deleted.
+
     def _space_exists(self, space_id: int) -> bool:
-        return _find_node(self._view.spaces, space_id) is not None
+        return (
+            not self._frame_is_real
+            or _find_node(self._view.spaces, space_id) is not None
+        )
 
     def _trade_exists(self, trade_id: int) -> bool:
-        return _find_node(self._view.trades, trade_id) is not None
+        return (
+            not self._frame_is_real
+            or _find_node(self._view.trades, trade_id) is not None
+        )
 
     def _device_exists(self, device_id: int) -> bool:
-        return any(device.id == device_id for device in self._get_space_devices())
+        with self._reading() as real:
+            return not real or any(
+                device.id == device_id for device in self._get_space_devices()
+            )
 
     def _render_tree(self, tree: list["SpaceInfo"], flt: str) -> None:
         """The buildings and trades below the filter box, with their menus and dialogs."""

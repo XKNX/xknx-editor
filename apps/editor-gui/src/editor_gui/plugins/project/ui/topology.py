@@ -52,7 +52,13 @@ from editor_gui.widgets.dialog import (
     end_dialog,
 )
 from editor_gui.widgets.filter_box import filter_box
-from editor_gui.widgets.project_session import GetSession, SessionWatch, one_session
+from editor_gui.widgets.project_session import (
+    GetSession,
+    Reading,
+    SessionWatch,
+    never_busy,
+    one_session,
+)
 from editor_gui.widgets.tree import (
     begin_tree_area,
     context_menu,
@@ -240,6 +246,7 @@ class TopologyPanel:
         get_filter_table: "Callable[[int], CouplerFilterTable | None] | None" = None,
         why_no_pasted_links: Callable[[], str] = lambda: "",
         get_session: GetSession = one_session,
+        reading: Reading = never_busy,
     ) -> None:
         """``on_park_device`` clears a device's (by id) device number, keeping it on its line
         ("Park"). ``on_add_devices`` opens the catalog to add devices to a segment (by id; None:
@@ -256,6 +263,7 @@ class TopologyPanel:
         configuration is pasted without its links ("": with them). In another ``get_session``
         no dialog asks about a device of the project before."""
         self._session = SessionWatch(get_session)
+        self._reading = reading
         self._get_devices = get_devices
         self._get_new_line_media = get_new_line_media
         self._notify = notify
@@ -354,10 +362,11 @@ class TopologyPanel:
         if self._session.switched():
             self._forget_project()
         self._settle_press_in_selection()
-        devices: list[TreeDevice] = sorted(
-            [*self._get_devices(), *self._get_unloaded_devices()],
-            key=_address_order,
-        )
+        with self._reading() as real:
+            devices: list[TreeDevice] = sorted(
+                [*self._get_devices(), *self._get_unloaded_devices()],
+                key=_address_order,
+            )
         areas = self._get_areas()
         lines_of = {area.id: self._get_lines(area.id) for area in areas}
         segment_of = self._get_device_segments()
@@ -402,7 +411,8 @@ class TopologyPanel:
 
         selected = self._selected_node_ids()
         self._marked = tuple(i for i in ordered_ids if i in selected)
-        self._forget_deleted({device.node_id for device in devices})
+        if real:
+            self._forget_deleted({device.node_id for device in devices})
 
         self._render_tree(
             areas, rows, unassigned, ordered_ids, flt, empty=not devices and not areas
@@ -1316,7 +1326,9 @@ class TopologyPanel:
         )
 
     def _add_lines(self, request: AddRequest, area: Area, target: str) -> None:
-        if all(each.id != area.id for each in self._get_areas()):
+        with self._reading() as real:
+            deleted = real and all(each.id != area.id for each in self._get_areas())
+        if deleted:
             self._notify(S.ELEMENT_DELETED)
             return
         pool = AddressPool(
@@ -1363,7 +1375,9 @@ class TopologyPanel:
         )
 
     def _add_segments(self, request: AddRequest, line: Line, target: str) -> None:
-        if line.id not in self._area_of_lines():
+        with self._reading() as real:
+            deleted = real and line.id not in self._area_of_lines()
+        if deleted:
             self._notify(S.ELEMENT_DELETED)
             return
         self._add_rows(

@@ -1835,6 +1835,18 @@ class ProjectService(
         self._io_lock.release()
         return False
 
+    @contextlib.contextmanager
+    def reading(self) -> Generator[bool]:
+        """Holds the project for the reads in the block, unless another thread does; whether they
+        give the project's data. Otherwise they return placeholders, which say nothing about what
+        is in the project."""
+        held = self._io_lock.acquire(blocking=False)
+        try:
+            yield held
+        finally:
+            if held:
+                self._io_lock.release()
+
     @property
     def io_lock(self) -> threading.RLock:
         """The guard shared with catalog operations and background project opens."""
