@@ -954,6 +954,24 @@ msgstr "Hardware"
 msgid "Registered"
 msgstr "Registreret"
 
+msgid "Not imported"
+msgstr "Ikke importeret"
+
+msgid "Program missing"
+msgstr "Program mangler"
+
+msgid "Left out, as it could not be converted ({count}):"
+msgstr "Udeladt, da det ikke kunne konverteres ({count}):"
+
+msgid "Application program {name}: {reason}"
+msgstr "Applikationsprogram {name}: {reason}"
+
+msgid "Additional file {name}: {reason}"
+msgstr "Ekstra fil {name}: {reason}"
+
+msgid "More, all of them in the log: {count}"
+msgstr "Flere, alle findes i loggen: {count}"
+
 msgid "No products found in {name}, nothing was imported"
 msgstr "Ingen produkter fundet i {name}, intet blev importeret"
 

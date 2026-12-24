@@ -66,6 +66,24 @@ msgstr "Project opslaan als"
 msgid "Product catalog imported: {count} new product version(s) from {name}"
 msgstr "Productcatalogus geïmporteerd: {count} nieuwe productversie(s) uit {name}"
 
+msgid "Not imported"
+msgstr "Niet geïmporteerd"
+
+msgid "Program missing"
+msgstr "Programma ontbreekt"
+
+msgid "Left out, as it could not be converted ({count}):"
+msgstr "Weggelaten omdat converteren niet mogelijk was ({count}):"
+
+msgid "Application program {name}: {reason}"
+msgstr "Applicatieprogramma {name}: {reason}"
+
+msgid "Additional file {name}: {reason}"
+msgstr "Extra bestand {name}: {reason}"
+
+msgid "More, all of them in the log: {count}"
+msgstr "Meer, alles staat in het logboek: {count}"
+
 msgid "No products found in {name}, nothing was imported"
 msgstr "Geen producten gevonden in {name}, er is niets geïmporteerd"
 

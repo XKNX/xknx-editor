@@ -427,6 +427,24 @@ msgstr "Napríklad: {examples}"
 msgid "Product catalog imported: {count} new product version(s) from {name}"
 msgstr "Produktový katalóg importovaný z {name} – nové verzie produktov: {count}"
 
+msgid "Not imported"
+msgstr "Neimportované"
+
+msgid "Program missing"
+msgstr "Chýba program"
+
+msgid "Left out, as it could not be converted ({count}):"
+msgstr "Vynechané, pretože prevod nebol možný ({count}):"
+
+msgid "Application program {name}: {reason}"
+msgstr "Aplikačný program {name}: {reason}"
+
+msgid "Additional file {name}: {reason}"
+msgstr "Doplnkový súbor {name}: {reason}"
+
+msgid "More, all of them in the log: {count}"
+msgstr "Ďalšie, všetky sú v denníku: {count}"
+
 msgid "No products found in {name}, nothing was imported"
 msgstr "V {name} sa nenašli žiadne produkty, nič sa neimportovalo"
 

@@ -954,6 +954,24 @@ msgstr "Υλικό"
 msgid "Registered"
 msgstr "Καταχωρισμένη"
 
+msgid "Not imported"
+msgstr "Δεν εισήχθη"
+
+msgid "Program missing"
+msgstr "Λείπει το πρόγραμμα"
+
+msgid "Left out, as it could not be converted ({count}):"
+msgstr "Παραλείφθηκαν, επειδή δεν ήταν δυνατή η μετατροπή τους ({count}):"
+
+msgid "Application program {name}: {reason}"
+msgstr "Πρόγραμμα εφαρμογής {name}: {reason}"
+
+msgid "Additional file {name}: {reason}"
+msgstr "Πρόσθετο αρχείο {name}: {reason}"
+
+msgid "More, all of them in the log: {count}"
+msgstr "Περισσότερα, όλα βρίσκονται στο αρχείο καταγραφής: {count}"
+
 msgid "No products found in {name}, nothing was imported"
 msgstr "Δεν βρέθηκαν προϊόντα στο {name}, δεν εισήχθη τίποτα"
 

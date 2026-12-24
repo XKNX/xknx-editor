@@ -426,6 +426,24 @@ msgstr "Például: {examples}"
 msgid "Product catalog imported: {count} new product version(s) from {name}"
 msgstr "Termékkatalógus importálva: új termékverziók: {count}, forrás: {name}"
 
+msgid "Not imported"
+msgstr "Nincs importálva"
+
+msgid "Program missing"
+msgstr "Hiányzik a program"
+
+msgid "Left out, as it could not be converted ({count}):"
+msgstr "Kihagyva, mert nem sikerült átalakítani ({count}):"
+
+msgid "Application program {name}: {reason}"
+msgstr "Alkalmazásprogram {name}: {reason}"
+
+msgid "Additional file {name}: {reason}"
+msgstr "Kiegészítő fájl {name}: {reason}"
+
+msgid "More, all of them in the log: {count}"
+msgstr "További, mind megtalálható a naplóban: {count}"
+
 msgid "No products found in {name}, nothing was imported"
 msgstr "Nem található termék ebben: {name}, semmi sem lett importálva"
 

@@ -955,6 +955,24 @@ msgstr "Hardware"
 msgid "Registered"
 msgstr "Зареєстровано"
 
+msgid "Not imported"
+msgstr "Не імпортовано"
+
+msgid "Program missing"
+msgstr "Немає програми"
+
+msgid "Left out, as it could not be converted ({count}):"
+msgstr "Пропущено, бо не вдалося перетворити ({count}):"
+
+msgid "Application program {name}: {reason}"
+msgstr "Прикладна програма {name}: {reason}"
+
+msgid "Additional file {name}: {reason}"
+msgstr "Додатковий файл {name}: {reason}"
+
+msgid "More, all of them in the log: {count}"
+msgstr "Інші, усі вказані в журналі: {count}"
+
 msgid "No products found in {name}, nothing was imported"
 msgstr "У {name} не знайдено продуктів, нічого не імпортовано"
 

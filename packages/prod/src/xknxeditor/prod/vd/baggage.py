@@ -334,7 +334,14 @@ def _unzip(ctx: Context, data: bytes) -> tuple[bytes, tuple[dt.datetime, int]] |
     return content, mtime
 
 
+def _shown_path(row: Row) -> str:
+    """The folder and name of a baggage row, as the database has them."""
+    parts = (row["LOCALFILEDIR"], row["LOCALFILENAME"])
+    return "\\".join(str(p) for p in parts if p not in (None, "")) or f"Id {row['ID']}"
+
+
 def append_baggage(ctx: Context, doc: BaggageDoc, row: Row) -> None:
+    before = len(ctx.errors)
     try:
         _append_baggage(ctx, doc, row)
     except (
@@ -344,9 +351,14 @@ def append_baggage(ctx: Context, doc: BaggageDoc, row: Row) -> None:
         TypeError,
         ValueError,
     ) as error:
-        ctx.errors.append(
+        # (an archive with several files is told apart before it fails)
+        told = ctx.errors[before:]
+        ctx.leave_out(
+            "file",
+            _shown_path(row),
+            told[0].partition(": ")[2] if told else str(error),
             f"CreatingBaggageFailed: Creating Baggage failed! TargetPath:"
-            f" {row['LOCALFILEDIR']}, LocalFileName: {row['LOCALFILENAME']}, {error}"
+            f" {row['LOCALFILEDIR']}, LocalFileName: {row['LOCALFILENAME']}, {error}",
         )
 
 
@@ -465,8 +477,11 @@ def convert_baggages(ctx: Context) -> list[BaggageDoc]:
     for row in sort_rows(ctx.rows("baggage"), "MANUFACTURERID"):
         number = int(row["MANUFACTURERID"] or 0)
         if not ctx.known_manufacturer(ctx.manufacturer_ref(number)):
-            ctx.errors.append(
-                f"UnknownManufacturerId: Baggage {row['LOCALFILEDIR']}/{row['LOCALFILENAME']}"
+            ctx.leave_out(
+                "file",
+                _shown_path(row),
+                f"The manufacturer {ctx.manufacturer_ref(number)} is unknown",
+                f"UnknownManufacturerId: Baggage {row['LOCALFILEDIR']}/{row['LOCALFILENAME']}",
             )
             continue
         if doc is None or number != current:

@@ -428,6 +428,24 @@ msgstr "Na primer: {examples}"
 msgid "Product catalog imported: {count} new product version(s) from {name}"
 msgstr "Katalog izdelkov uvožen iz {name} – nove različice izdelkov: {count}"
 
+msgid "Not imported"
+msgstr "Ni uvoženo"
+
+msgid "Program missing"
+msgstr "Program manjka"
+
+msgid "Left out, as it could not be converted ({count}):"
+msgstr "Izpuščeno, ker pretvorba ni bila mogoča ({count}):"
+
+msgid "Application program {name}: {reason}"
+msgstr "Aplikacijski program {name}: {reason}"
+
+msgid "Additional file {name}: {reason}"
+msgstr "Dodatna datoteka {name}: {reason}"
+
+msgid "More, all of them in the log: {count}"
+msgstr "Drugo, vse je v dnevniku: {count}"
+
 msgid "No products found in {name}, nothing was imported"
 msgstr "V {name} ni bilo najdenih izdelkov, nič ni bilo uvoženo"
 

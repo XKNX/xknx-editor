@@ -26,6 +26,8 @@ if TYPE_CHECKING:
     import threading
     from collections.abc import Callable, Sequence
 
+    from xknxeditor.prod.vd import LeftOut
+
 # Manufacturer/application identifiers as they appear in the monolithic XML (and the package paths).
 _MANUFACTURER_RE = re.compile(rb'<Manufacturer\s+RefId="(M-[0-9A-Fa-f]{4})"')
 _APPLICATION_RE = re.compile(rb'<ApplicationProgram\s+Id="(M-[0-9A-Fa-f]{4}_A-[^"]+)"')
@@ -106,13 +108,14 @@ def knxprod_from_source(
     opened: Callable[[bytes], None] | None = None,
     cancel: threading.Event | None = None,
     progress: Callable[[int, int], None] | None = None,
+    left_out: Callable[[LeftOut], None] | None = None,
 ) -> bytes:
     """Return ``.knxprod`` bytes for any supported source, ready for :func:`~.loader.load`.
 
     Accepts a real ``.knxprod`` (returned unchanged), an OpenKNX release ZIP, a ``.vd1`` … ``.vd5``
     product database (converted), or a raw monolithic KNX product XML. ``master_xml`` supplies
     ``knx_master.xml`` for the other cases. ``passwords``, ``opened``,
-    ``cancel`` and ``progress`` go to the conversion of a product database (see
+    ``cancel``, ``progress`` and ``left_out`` go to the conversion of a product database (see
     :func:`~.vd.vd_to_knxprod`). Data that is none of these is a
     :class:`~.errors.NotAProductFile`."""
     # A ZIP is a real .knxprod, an OpenKNX release or a .vd* database.
@@ -133,6 +136,7 @@ def knxprod_from_source(
                 opened=opened,
                 cancel=cancel,
                 progress=progress,
+                left_out=left_out,
             )
         raise NotAProductFile(
             "ZIP is neither a .knxprod (no knx_master.xml), an OpenKNX release (no content.xml) "

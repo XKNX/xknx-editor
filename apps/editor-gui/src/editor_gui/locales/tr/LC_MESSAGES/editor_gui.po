@@ -954,6 +954,24 @@ msgstr "Donanım"
 msgid "Registered"
 msgstr "Kayıtlı"
 
+msgid "Not imported"
+msgstr "İçe aktarılmadı"
+
+msgid "Program missing"
+msgstr "Program eksik"
+
+msgid "Left out, as it could not be converted ({count}):"
+msgstr "Dönüştürülemediği için atlandı ({count}):"
+
+msgid "Application program {name}: {reason}"
+msgstr "Uygulama programı {name}: {reason}"
+
+msgid "Additional file {name}: {reason}"
+msgstr "Ek dosya {name}: {reason}"
+
+msgid "More, all of them in the log: {count}"
+msgstr "Diğerleri, tümü günlükte yer alır: {count}"
+
 msgid "No products found in {name}, nothing was imported"
 msgstr "{name} içinde ürün bulunamadı, hiçbir şey içe aktarılmadı"
 

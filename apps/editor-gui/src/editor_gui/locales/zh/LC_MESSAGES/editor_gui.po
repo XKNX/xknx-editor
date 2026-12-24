@@ -953,6 +953,24 @@ msgstr "硬件"
 msgid "Registered"
 msgstr "已注册"
 
+msgid "Not imported"
+msgstr "未导入"
+
+msgid "Program missing"
+msgstr "缺少程序"
+
+msgid "Left out, as it could not be converted ({count}):"
+msgstr "因无法转换而省略（{count}）："
+
+msgid "Application program {name}: {reason}"
+msgstr "应用程序 {name}：{reason}"
+
+msgid "Additional file {name}: {reason}"
+msgstr "附加文件 {name}：{reason}"
+
+msgid "More, all of them in the log: {count}"
+msgstr "其余部分，全部见日志：{count}"
+
 msgid "No products found in {name}, nothing was imported"
 msgstr "在 {name} 中未找到产品，未导入任何内容"
 
