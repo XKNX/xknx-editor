@@ -57,6 +57,15 @@ class ProjectStrings:
         )
 
     @property
+    def WRITE_ERROR_KEY_NOT_STORED(self) -> str:
+        return _(
+            "The Tool Key the device has now could not be stored in the project {path}: during "
+            "the download, another editor has removed the device, or changed its key and the "
+            "project password. Undo this there. Otherwise the device can only be reached after "
+            "a factory reset."
+        )
+
+    @property
     def PROJECT_READ_ONLY(self) -> str:
         return _(
             "The project file {path} is write-protected, so changes cannot be saved. "

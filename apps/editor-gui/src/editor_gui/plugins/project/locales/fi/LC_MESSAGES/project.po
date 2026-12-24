@@ -5839,6 +5839,9 @@ msgstr "Muutosta ei tallennettu: projektitiedostoon {path} ei voitu kirjoittaa. 
 msgid "The change was not saved: another editor has changed the project {path} since it was opened here. Open the project again to go on with its current state."
 msgstr "Muutosta ei tallennettu: toinen editori on muuttanut projektia {path} sen jälkeen, kun se avattiin tässä. Avaa projekti uudelleen, niin voit jatkaa sen nykyisestä tilasta."
 
+msgid "The Tool Key the device has now could not be stored in the project {path}: during the download, another editor has removed the device, or changed its key and the project password. Undo this there. Otherwise the device can only be reached after a factory reset."
+msgstr "Laitteen nykyistä Tool Key -avainta ei voitu tallentaa projektiin {path}: latauksen aikana toinen editori poisti laitteen tai muutti sen avaimen ja projektin salasanan. Kumoa tämä siellä. Muuten laitteeseen saa yhteyden vasta tehdasasetusten palautuksen jälkeen."
+
 msgid "The project file {path} is write-protected, so changes cannot be saved. To edit the project, save it somewhere else with {save_as}."
 msgstr "Projektitiedosto {path} on kirjoitussuojattu, joten muutoksia ei voi tallentaa. Jos haluat muokata projektia, tallenna se muualle valinnalla {save_as}."
 

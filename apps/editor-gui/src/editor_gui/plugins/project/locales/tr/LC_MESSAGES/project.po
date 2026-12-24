@@ -5839,6 +5839,9 @@ msgstr "Değişiklik kaydedilmedi: {path} proje dosyasına yazılamadı. Diski k
 msgid "The change was not saved: another editor has changed the project {path} since it was opened here. Open the project again to go on with its current state."
 msgstr "Değişiklik kaydedilmedi: {path} projesi burada açıldığından beri başka bir düzenleyici tarafından değiştirildi. Güncel durumuyla devam etmek için projeyi yeniden açın."
 
+msgid "The Tool Key the device has now could not be stored in the project {path}: during the download, another editor has removed the device, or changed its key and the project password. Undo this there. Otherwise the device can only be reached after a factory reset."
+msgstr "Cihazın şu anda kullandığı Tool Key, {path} projesine kaydedilemedi: indirme sırasında başka bir düzenleyici cihazı kaldırdı ya da cihazın anahtarını ve proje parolasını değiştirdi. Bunu orada geri alın. Aksi halde cihaza ancak fabrika ayarlarına sıfırlandıktan sonra erişilebilir."
+
 msgid "The project file {path} is write-protected, so changes cannot be saved. To edit the project, save it somewhere else with {save_as}."
 msgstr "{path} proje dosyası yazmaya karşı korumalı olduğundan değişiklikler kaydedilemez. Projeyi düzenlemek için {save_as} ile başka bir yere kaydedin."
 

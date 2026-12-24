@@ -5773,6 +5773,9 @@ msgstr "変更は保存されませんでした。プロジェクトファイル
 msgid "The change was not saved: another editor has changed the project {path} since it was opened here. Open the project again to go on with its current state."
 msgstr "変更は保存されませんでした。プロジェクト {path} は、ここで開いた後に別のエディターによって変更されています。現在の状態で作業を続けるには、プロジェクトを開き直してください。"
 
+msgid "The Tool Key the device has now could not be stored in the project {path}: during the download, another editor has removed the device, or changed its key and the project password. Undo this there. Otherwise the device can only be reached after a factory reset."
+msgstr "デバイスが現在使用している Tool Key をプロジェクト {path} に保存できませんでした。ダウンロード中に別のエディターがデバイスを削除したか、そのキーとプロジェクトのパスワードを変更しました。そのエディターで元に戻してください。戻さない場合、デバイスには工場出荷時リセット後にしかアクセスできません。"
+
 msgid "The project file {path} is write-protected, so changes cannot be saved. To edit the project, save it somewhere else with {save_as}."
 msgstr "プロジェクトファイル {path} は書き込み禁止のため、変更を保存できません。プロジェクトを編集するには、{save_as} で別の場所に保存してください。"
 

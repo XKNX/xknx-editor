@@ -5842,6 +5842,9 @@ msgstr "Ndryshimi nuk u ruajt: nuk mund të shkruhej në skedarin e projektit {p
 msgid "The change was not saved: another editor has changed the project {path} since it was opened here. Open the project again to go on with its current state."
 msgstr "Ndryshimi nuk u ruajt: një editor tjetër e ka ndryshuar projektin {path} që kur u hap këtu. Hapeni përsëri projektin për të vazhduar me gjendjen e tij aktuale."
 
+msgid "The Tool Key the device has now could not be stored in the project {path}: during the download, another editor has removed the device, or changed its key and the project password. Undo this there. Otherwise the device can only be reached after a factory reset."
+msgstr "Tool Key që pajisja ka tani nuk mund të ruhej në projektin {path}: gjatë shkarkimit, një editor tjetër e hoqi pajisjen, ose ndryshoi çelësin e saj dhe fjalëkalimin e projektit. Zhbëjeni këtë atje. Përndryshe pajisja mund të arrihet vetëm pas një rivendosjeje në gjendjen e fabrikës."
+
 msgid "The project file {path} is write-protected, so changes cannot be saved. To edit the project, save it somewhere else with {save_as}."
 msgstr "Skedari i projektit {path} është i mbrojtur nga shkrimi, prandaj ndryshimet nuk mund të ruhen. Për ta redaktuar projektin, ruajeni diku tjetër me {save_as}."
 

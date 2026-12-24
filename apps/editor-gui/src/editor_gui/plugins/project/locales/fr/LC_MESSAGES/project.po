@@ -5908,6 +5908,9 @@ msgstr "La modification n'a pas été enregistrée : impossible d'écrire dans l
 msgid "The change was not saved: another editor has changed the project {path} since it was opened here. Open the project again to go on with its current state."
 msgstr "La modification n'a pas été enregistrée : un autre éditeur a modifié le projet {path} depuis son ouverture ici. Rouvrez le projet pour continuer avec son état actuel."
 
+msgid "The Tool Key the device has now could not be stored in the project {path}: during the download, another editor has removed the device, or changed its key and the project password. Undo this there. Otherwise the device can only be reached after a factory reset."
+msgstr "La Tool Key que l'appareil possède maintenant n'a pas pu être enregistrée dans le projet {path} : pendant le téléchargement, un autre éditeur a supprimé l'appareil, ou modifié sa clé et le mot de passe du projet. Annulez cela dans cet éditeur. Sinon, l'appareil ne sera accessible qu'après une réinitialisation aux paramètres d'usine."
+
 msgid "The project file {path} is write-protected, so changes cannot be saved. To edit the project, save it somewhere else with {save_as}."
 msgstr "Le fichier de projet {path} est protégé en écriture : les modifications ne peuvent pas être enregistrées. Pour modifier le projet, enregistrez-le ailleurs avec {save_as}."
 

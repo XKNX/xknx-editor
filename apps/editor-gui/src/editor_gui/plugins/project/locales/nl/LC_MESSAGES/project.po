@@ -5873,6 +5873,9 @@ msgstr "De wijziging is niet opgeslagen: er kon niet naar het projectbestand {pa
 msgid "The change was not saved: another editor has changed the project {path} since it was opened here. Open the project again to go on with its current state."
 msgstr "De wijziging is niet opgeslagen: een andere editor heeft het project {path} gewijzigd sinds het hier is geopend. Open het project opnieuw om met de huidige stand verder te gaan."
 
+msgid "The Tool Key the device has now could not be stored in the project {path}: during the download, another editor has removed the device, or changed its key and the project password. Undo this there. Otherwise the device can only be reached after a factory reset."
+msgstr "De Tool Key die het apparaat nu heeft, kon niet in het project {path} worden opgeslagen: tijdens de download heeft een andere editor het apparaat verwijderd, of de sleutel ervan en het projectwachtwoord gewijzigd. Maak dit daar ongedaan. Anders is het apparaat pas na een fabrieksreset weer bereikbaar."
+
 msgid "The project file {path} is write-protected, so changes cannot be saved. To edit the project, save it somewhere else with {save_as}."
 msgstr "Het projectbestand {path} is tegen schrijven beveiligd, dus wijzigingen kunnen niet worden opgeslagen. Sla het project ergens anders op met {save_as} om het te bewerken."
 

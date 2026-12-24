@@ -5867,6 +5867,9 @@ msgstr "A módosítás nem lett mentve: a(z) {path} projektfájl nem írható. E
 msgid "The change was not saved: another editor has changed the project {path} since it was opened here. Open the project again to go on with its current state."
 msgstr "A módosítás nem lett mentve: egy másik szerkesztő módosította a(z) {path} projektet, mióta itt megnyitották. Nyissa meg újra a projektet, hogy az aktuális állapotával folytathassa."
 
+msgid "The Tool Key the device has now could not be stored in the project {path}: during the download, another editor has removed the device, or changed its key and the project password. Undo this there. Otherwise the device can only be reached after a factory reset."
+msgstr "Az eszköz mostani Tool Key kulcsát nem sikerült menteni a(z) {path} projektbe: a letöltés közben egy másik szerkesztő eltávolította az eszközt, vagy megváltoztatta a kulcsát és a projekt jelszavát. Vonja vissza ezt ott. Különben az eszköz csak a gyári beállítások visszaállítása után érhető el."
+
 msgid "The project file {path} is write-protected, so changes cannot be saved. To edit the project, save it somewhere else with {save_as}."
 msgstr "A(z) {path} projektfájl írásvédett, ezért a módosítások nem menthetők. A projekt szerkesztéséhez mentse máshová a {save_as} paranccsal."
 

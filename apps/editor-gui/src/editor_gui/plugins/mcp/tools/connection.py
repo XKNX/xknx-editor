@@ -1467,6 +1467,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                             nid,
                             resolved.value,
                             medium_config=parts.medium_config,
+                            tool_key=tool_key,
                             tool_key_loaded=key_loaded,
                             tool_key_sent=key_sent,
                         ),
@@ -1492,7 +1493,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 )
             finally:
                 # As in OperationsService: also when the rest is refused.
-                project.record_secure_download(device, result)
+                project.record_secure_download(device, result, tool_key)
             if ip_secure is not None and getattr(result, "secured", False):
                 project.record_ip_secure_download(device, ip_secure)
 

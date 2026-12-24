@@ -891,8 +891,8 @@ class OperationsService:
             # device with the number before.
             same_device=keys is not None and keys.loaded_tool_key == key,
         )
-        if keys is not None and keys.tool_key == key:
-            self._api.project.set_tool_key_loaded(device)
+        if key is not None and keys is not None and keys.tool_key == key:
+            self._api.project.set_tool_key_loaded(device, key)
         self.program_queue.enqueue(
             QueueItem(
                 node_id=item.node_id,
@@ -1361,6 +1361,7 @@ class OperationsService:
                 self._record_interrupted(
                     item,
                     scope_value,
+                    tool_key=tool_key,
                     tool_key_loaded=error.tool_key_loaded,
                     tool_key_sent=error.tool_key_sent,
                 )
@@ -1388,6 +1389,7 @@ class OperationsService:
                 getattr(result, "mac_address", None),
                 target=item.download_target,
                 result=result,
+                tool_key=tool_key,
                 ip_secure=ip_secure,
                 medium_config=parts.medium_config,
                 # The one written: links may have changed during the download.
@@ -1426,6 +1428,7 @@ class OperationsService:
         *,
         target: DownloadTarget | None,
         result: object = None,
+        tool_key: bytes | None = None,
         ip_secure: "IpSecureConfig | None" = None,
         medium_config: bool = False,
         filter_table: bytes | None = None,
@@ -1448,7 +1451,7 @@ class OperationsService:
             # because another editor has changed the project: without the Tool Key it uses, the
             # device could not be reached any more.
             if result is not None and device is not None:
-                self._api.project.record_secure_download(device, result)
+                self._api.project.record_secure_download(device, result, tool_key)
         # IP Secure settings are only written over a secured connection.
         if (
             device is not None
@@ -1464,6 +1467,7 @@ class OperationsService:
         item: QueueItem,
         scope_value: str,
         *,
+        tool_key: bytes | None = None,
         tool_key_loaded: bool = False,
         tool_key_sent: bool = False,
     ) -> None:
@@ -1476,6 +1480,7 @@ class OperationsService:
             item.node_id,
             scope_value,
             medium_config=item.medium_config,
+            tool_key=tool_key,
             tool_key_loaded=tool_key_loaded,
             tool_key_sent=tool_key_sent,
         )

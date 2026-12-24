@@ -5901,6 +5901,9 @@ msgstr "Zmiana nie została zapisana: nie można zapisać pliku projektu {path}.
 msgid "The change was not saved: another editor has changed the project {path} since it was opened here. Open the project again to go on with its current state."
 msgstr "Zmiana nie została zapisana: inny edytor zmienił projekt {path} od czasu otwarcia go tutaj. Otwórz projekt ponownie, aby kontynuować pracę z jego aktualnym stanem."
 
+msgid "The Tool Key the device has now could not be stored in the project {path}: during the download, another editor has removed the device, or changed its key and the project password. Undo this there. Otherwise the device can only be reached after a factory reset."
+msgstr "Nie można było zapisać w projekcie {path} klucza Tool Key, który urządzenie ma teraz: podczas pobierania inny edytor usunął urządzenie albo zmienił jego klucz i hasło projektu. Cofnij to w tamtym edytorze. W przeciwnym razie urządzenie będzie dostępne dopiero po przywróceniu ustawień fabrycznych."
+
 msgid "The project file {path} is write-protected, so changes cannot be saved. To edit the project, save it somewhere else with {save_as}."
 msgstr "Plik projektu {path} jest chroniony przed zapisem, więc zmian nie można zapisać. Aby edytować projekt, zapisz go w innym miejscu za pomocą {save_as}."
 

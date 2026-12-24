@@ -816,7 +816,9 @@ def test_a_copy_has_no_key_serial_number_or_mark_of_the_original(
         device = proj.find_device_by_node_id(node)
         assert device is not None
         assert proj.set_secure_commissioning(device, True)
-        proj.set_tool_key_loaded(device)
+        stored = proj.device_keys(device)
+        assert stored is not None and stored.tool_key is not None
+        proj.set_tool_key_loaded(device, stored.tool_key)
         row = _row(proj, Device, node)
         security = ET.fromstring(row.extra_subtrees["Security"])
         security.set("SequenceNumber", f"12345{number}")

@@ -5865,6 +5865,9 @@ msgstr "Breytingin var ekki vistuð: ekki tókst að skrifa í verkefnisskrána 
 msgid "The change was not saved: another editor has changed the project {path} since it was opened here. Open the project again to go on with its current state."
 msgstr "Breytingin var ekki vistuð: annar ritill hefur breytt verkefninu {path} síðan það var opnað hér. Opnaðu verkefnið aftur til að halda áfram með núverandi stöðu þess."
 
+msgid "The Tool Key the device has now could not be stored in the project {path}: during the download, another editor has removed the device, or changed its key and the project password. Undo this there. Otherwise the device can only be reached after a factory reset."
+msgstr "Ekki tókst að vista Tool Key sem tækið hefur núna í verkefninu {path}: meðan á niðurhalinu stóð fjarlægði annar ritill tækið, eða breytti lykli þess og aðgangsorði verkefnisins. Afturkallaðu þetta þar. Annars næst aðeins samband við tækið eftir endurstillingu á verksmiðjustillingar."
+
 msgid "The project file {path} is write-protected, so changes cannot be saved. To edit the project, save it somewhere else with {save_as}."
 msgstr "Verkefnisskráin {path} er ritvarin og því er ekki hægt að vista breytingar. Til að breyta verkefninu skaltu vista það annars staðar með {save_as}."
 

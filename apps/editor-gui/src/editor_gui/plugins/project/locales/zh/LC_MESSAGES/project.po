@@ -5772,6 +5772,9 @@ msgstr "更改未保存：无法写入项目文件 {path}。请检查磁盘后�
 msgid "The change was not saved: another editor has changed the project {path} since it was opened here. Open the project again to go on with its current state."
 msgstr "更改未保存：项目 {path} 在此处打开后已被另一个编辑器更改。请重新打开项目，以便从其当前状态继续。"
 
+msgid "The Tool Key the device has now could not be stored in the project {path}: during the download, another editor has removed the device, or changed its key and the project password. Undo this there. Otherwise the device can only be reached after a factory reset."
+msgstr "无法将设备当前使用的 Tool Key 保存到项目 {path}：下载期间，另一个编辑器删除了该设备，或更改了其密钥和项目密码。请在那个编辑器中撤消此操作。否则，只有在恢复出厂设置后才能访问该设备。"
+
 msgid "The project file {path} is write-protected, so changes cannot be saved. To edit the project, save it somewhere else with {save_as}."
 msgstr "项目文件 {path} 受写保护，因此无法保存更改。要编辑项目，请使用 {save_as} 将其保存到其他位置。"
 
