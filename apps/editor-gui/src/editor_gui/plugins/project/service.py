@@ -3315,6 +3315,18 @@ class ProjectService(
         if self._calculated_pending:
             self._store_calculated()
 
+    def _load_ahead_anew(self, dropped: Iterable[Application]) -> None:
+        """The devices get other applications (any thread, with the lock held): stop loading the
+        ones before ahead, begin again once the devices are built, and no longer keep those in
+        ``dropped`` in memory that none uses any more."""
+        self._applications_ahead.stop()
+        self._ahead_generation = -1
+        used = {id(app) for app in self._app_cache.values()}
+        for app in dropped:
+            if id(app) not in used:
+                app.discard()
+
+    @io_guarded(lambda: None)
     def load_applications_ahead(self) -> None:
         """Begin to load the open project's applications ahead, once it is open and the user
         pauses (main thread, every frame; see ApplicationsAhead). Not where so little memory is
@@ -3324,6 +3336,7 @@ class ProjectService(
             or not self.is_open
             or self.loading
             or self._devices_cache is None
+            or self._devices_cache_version != self._version
             or self._dynui_keep <= 1
             or self.ui_busy()
             # Being evaluated again after an update, which loads them.

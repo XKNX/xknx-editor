@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import threading
 import time
+from collections import OrderedDict
 from collections.abc import Callable
 from pathlib import Path
 from types import SimpleNamespace
@@ -22,6 +23,8 @@ from editor_gui.plugins.project.applications_ahead import (
     applications_by_use,
 )
 from editor_gui.plugins.project.service import ProjectService
+from editor_gui.plugins.project.tests.test_device_snapshots import _project, _service
+from xknxeditor.prod import application as residency
 
 
 class _App:
@@ -171,3 +174,79 @@ def test_a_project_starts_once_when_there_is_memory(
     _ = project.devices
     project.load_applications_ahead()
     assert len(started) == 2
+
+
+def _reopened(tmp_path: Path) -> tuple[ProjectService, list[Any]]:
+    """A project with devices not evaluated, and what it began to load ahead."""
+    catalog, path, _nodes = _project(tmp_path)
+    project = _service(catalog)
+    project.open(path)
+    project.set_resident_devices(3)
+    started: list[Any] = []
+    project._applications_ahead.start = started.append  # type: ignore[method-assign]
+    return project, started
+
+
+@pytest.mark.parametrize("rebuild", [True, False])
+def test_a_changed_catalog_begins_anew(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, rebuild: bool
+) -> None:
+    """After an import the devices have other application objects: those are loaded, and the ones
+    before are not kept in memory."""
+    monkeypatch.setattr(residency, "_resident", OrderedDict())
+    project, started = _reopened(tmp_path)
+    project.load_applications_ahead()
+    ((before,),) = started
+    before.resolved()
+    assert list(residency._resident.values()) == [before]
+    stopped: list[bool] = []
+    monkeypatch.setattr(
+        project._applications_ahead, "stop", lambda: stopped.append(True)
+    )
+
+    project.refresh_catalog_resolution(rebuild=rebuild)
+    assert stopped
+    assert before not in residency._resident.values()
+    if not rebuild:
+        # Not with the devices from before.
+        project.load_applications_ahead()
+        assert len(started) == 1
+    (now,) = {id(d.app): d.app for d in project.devices}.values()
+    assert now is not None and now is not before
+    project.load_applications_ahead()
+    project.load_applications_ahead()
+    assert started[1:] == [[now]]
+    project.close()
+
+
+def test_a_cancelled_refresh_keeps_the_applications(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(residency, "_resident", OrderedDict())
+    project, _started = _reopened(tmp_path)
+    app = project.devices[0].app
+    assert app is not None
+    app.resolved()
+    assert not project.refresh_catalog_resolution(rebuild=True, cancelled=lambda: True)
+    assert app in residency._resident.values()
+    assert project.devices[0].app is app
+    project.close()
+
+
+def test_a_deleted_product_is_not_kept(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(residency, "_resident", OrderedDict())
+    project, started = _reopened(tmp_path)
+    project.load_applications_ahead()
+    ((app,),) = started
+    app.resolved()
+    deletion: Any = SimpleNamespace(
+        removed_programs=[], program_applications={"HP": app.id}
+    )
+    project.forget_deleted_product(deletion)
+    assert app not in residency._resident.values()
+    _ = project.devices
+    project.load_applications_ahead()
+    assert len(started) == 2 and app not in started[1]
+    project.close()
