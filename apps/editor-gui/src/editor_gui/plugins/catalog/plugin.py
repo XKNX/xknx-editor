@@ -3,7 +3,6 @@ from __future__ import annotations
 from collections.abc import Callable
 from typing import TYPE_CHECKING, Any
 
-from editor_gui.atomic_file import write_whole
 from editor_gui.plugins.base import Logger, PanelDefinition, PluginAPI
 from editor_gui.plugins.catalog.online_catalog import (
     OnlineCatalogError,
@@ -17,6 +16,7 @@ from editor_gui.settings_model import Setting
 from xknxeditor.prod.errors import ParseError
 from xknxeditor.proj.core.medium import MediumError
 from xknxeditor.proj.core.space_rules import holds_devices
+from xknxeditor.proj.core.whole_file import write_whole
 
 if TYPE_CHECKING:
     from editor_gui.plugins.catalog.online_catalog import OnlineCatalogItem

@@ -30,6 +30,7 @@ from editor_gui.widgets.combo import begin_combo, end_combo
 from editor_gui.widgets.dialog import begin_dialog, dialog_buttons, end_dialog
 from editor_gui.widgets.dpi import px
 from editor_gui.widgets.flow import button_width, same_line_if_fits
+from xknxeditor.proj.core.whole_file import write_whole
 
 # Applied with OK: the connections, the one marked as the project's connection (None: none), and
 # whether that marking changed.
@@ -345,7 +346,7 @@ class ConfiguredConnectionsDialog:
                 if not path.suffix:
                     path = Path(file_dialogs.with_extension(dest, ".xml"))
                 try:
-                    path.write_bytes(self.export_data())
+                    write_whole(path, self.export_data())
                 except OSError as error:
                     self._warn(S.CONFIGURED_EXPORT_FAILED.format(error=error))
                 else:

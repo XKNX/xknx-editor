@@ -28,6 +28,7 @@ from editor_gui.widgets.tables import (
     table_header_menu,
 )
 from editor_gui.widgets.text_util import text_clipped_tooltip
+from xknxeditor.proj.core.whole_file import write_whole_text
 from xknxeditor.recover import RecoveryEffort
 from xknxeditor.recover.recover import STAGE_GROUP_COMMUNICATION, STAGE_PARAMETERS
 
@@ -427,7 +428,7 @@ class RecoverPanel:
                 self._service.apply_status = ""
                 self._service.apply_error = ""
                 try:
-                    target.write_text(self._service.snapshot_text(), encoding="utf-8")
+                    write_whole_text(target, self._service.snapshot_text())
                 except OSError as exc:
                     self._service.apply_error = str(exc)
         if self._import_dialog is not None and self._import_dialog.ready():

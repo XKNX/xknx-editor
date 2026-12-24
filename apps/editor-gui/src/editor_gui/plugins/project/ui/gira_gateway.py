@@ -83,6 +83,7 @@ from xknxeditor.dali.gira_gateway_model import (
 )
 from xknxeditor.dali.gira_xml import parse as parse_gateway_xml
 from xknxeditor.dali.profiles import GIRA_TW, GiraGatewayProfile
+from xknxeditor.proj.core.whole_file import write_whole, write_whole_text
 
 if TYPE_CHECKING:
     from editor_gui.device import Device
@@ -660,11 +661,11 @@ class GiraGatewayPanel:
             if path:
                 self._edit(
                     state,
-                    lambda: Path(path).write_text(
+                    lambda: write_whole_text(
+                        path,
                         export_report(
                             self.project, device, overview=state.report_kind == 1
                         ),
-                        encoding="utf-8",
                     ),
                 )
         if state.open_file is not None and state.open_file.ready():
@@ -681,7 +682,7 @@ class GiraGatewayPanel:
             if path:
                 self._edit(
                     state,
-                    lambda: Path(path).write_bytes(export_xml(self.project, device)),
+                    lambda: write_whole(path, export_xml(self.project, device)),
                 )
         imgui.begin_disabled(state.busy)
         if imgui.button(S.GIRA_GATEWAY_IMPORT_XML):

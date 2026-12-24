@@ -31,6 +31,7 @@ from sqlalchemy.orm import Session
 from xknxeditor.proj.core.addressing import GroupAddressStyle, format_ga, parse_ga
 from xknxeditor.proj.core.dpt import normalize_datapoint_type
 from xknxeditor.proj.core.skeleton import DEFAULT_INSTALLATION, seed_new_project
+from xknxeditor.proj.core.whole_file import write_whole
 from xknxeditor.proj.db import make_engine, url_for
 from xknxeditor.proj.models import GroupAddress, GroupRange, Installation, Project
 
@@ -492,7 +493,7 @@ def write_ga_export(source: Path | str, dest: Path | str) -> int:
     body = ET.tostring(root_el, encoding="unicode")
     declaration = '<?xml version="1.0" encoding="utf-8" standalone="yes"?>'
     text = f"{declaration}\n{body}".replace("\n", "\r\n")
-    Path(dest).write_bytes(b"\xef\xbb\xbf" + text.encode())
+    write_whole(dest, b"\xef\xbb\xbf" + text.encode())
     logger.info("ga-export write done: addresses=%d -> %s", count, dest)
     return count
 
@@ -579,7 +580,7 @@ def write_ga_csv(
         for row in out
     ]
     text = "".join(line + "\r\n" for line in lines)
-    Path(dest).write_bytes(text.encode(_CSV_ENCODING, errors="replace"))
+    write_whole(dest, text.encode(_CSV_ENCODING, errors="replace"))
     logger.info(
         "ga csv write done: addresses=%d lossy=%d -> %s", count, len(lossy), dest
     )

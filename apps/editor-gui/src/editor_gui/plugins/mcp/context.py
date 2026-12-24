@@ -12,8 +12,9 @@ from __future__ import annotations
 
 import contextlib
 import functools
-from collections.abc import Callable
+from collections.abc import Callable, Generator
 from dataclasses import dataclass
+from pathlib import Path
 from typing import TYPE_CHECKING, Any, Literal, Protocol, TypeVar
 
 import anyio
@@ -25,6 +26,7 @@ from editor_gui.concurrency import raise_on_refusal
 from editor_gui.plugins.catalog.online_catalog import OnlineCatalogError
 from xknxeditor.prod.errors import ArchiveError
 from xknxeditor.proj import ProjectStorageError
+from xknxeditor.proj.core.whole_file import write_whole
 
 if TYPE_CHECKING:
     from fastmcp import FastMCP
@@ -252,6 +254,22 @@ def make_tool(mcp: FastMCP, ctx: McpContext) -> ToolDecorator:
         return decorator
 
     return tool
+
+
+@contextlib.contextmanager
+def writing(path: str | Path) -> Generator[None]:
+    """Around writing the file ``path`` a client chose: a ToolError says why it could not be."""
+    try:
+        yield
+    except OSError as exc:
+        raise ToolError(f"cannot write {str(path)!r}: {exc}") from exc
+
+
+def write_file(path: str | Path, data: bytes) -> None:
+    """Write ``data`` to the file ``path`` a client chose, as a whole; when it fails (ToolError), an
+    existing one is unchanged."""
+    with writing(path):
+        write_whole(path, data)
 
 
 def require_project(ctx: McpContext) -> None:

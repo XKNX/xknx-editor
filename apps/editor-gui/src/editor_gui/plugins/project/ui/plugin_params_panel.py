@@ -39,6 +39,7 @@ from editor_gui.widgets.filter_box import filter_box
 from editor_gui.widgets.flow import button_width, same_line_if_fits
 from editor_gui.widgets.tables import headers_row
 from editor_gui.widgets.tree import begin_tree_area, collapsing_header, tree_node
+from xknxeditor.proj.core.whole_file import write_whole
 from xknxeditor.vendor.triton import DeviceType
 
 if TYPE_CHECKING:
@@ -860,7 +861,8 @@ class PluginParamsPanel:
             target = dialog.result()
             if target:
                 try:
-                    Path(target).write_bytes(data)
+                    write_whole(target, data)
+                    self._edit_errors.pop(device.node_id, None)
                 except OSError as exc:
                     self._edit_errors[device.node_id] = str(exc)
 

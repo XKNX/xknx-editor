@@ -34,6 +34,7 @@ from editor_gui.plugins.project.service_mixins.security_rules import (
 from editor_gui.plugins.project.strings import S
 from xknxeditor.prod import Application
 from xknxeditor.proj.core.ip_secure import PASSWORD_ACCESS_TYPES
+from xknxeditor.proj.core.whole_file import write_whole
 
 if TYPE_CHECKING:
     from editor_gui.plugins.connection.service import SecureTunnel
@@ -796,7 +797,7 @@ class SecurityMixin(Declared):
             devices=devices,
             group_keys=group_keys,
         )
-        path.write_bytes(serialize_keyring(keyring))
+        write_whole(path, serialize_keyring(keyring))
         self._log.info("keyring exported", devices=len(devices), tunnels=len(tunnels))
         return len(devices)
 

@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from pathlib import Path
 from typing import TYPE_CHECKING
 
 from imgui_bundle import imgui
@@ -13,6 +12,7 @@ from editor_gui.plugin_blob_readers.dali_backup.e64pro import ecg_names
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui.e64pro import cells, table
 from editor_gui.widgets.flow import button_width, same_line_if_fits
+from xknxeditor.proj.core.whole_file import write_whole
 
 if TYPE_CHECKING:
     from editor_gui.device import Device
@@ -35,7 +35,8 @@ class ReportView:
             self.save = None
             if path:
                 try:
-                    Path(path).write_bytes(self.export_data)
+                    write_whole(path, self.export_data)
+                    self.error = ""
                 except OSError as exc:
                     self.error = str(exc)
             self.export_data = b""

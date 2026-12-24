@@ -48,6 +48,7 @@ from editor_gui.widgets.tables import headers_row
 from editor_gui.widgets.tabs import begin_tab_bar
 from editor_gui.widgets.tree import tree_node
 from xknxeditor.proj.core.addressing import GroupAddressStyle, format_ga
+from xknxeditor.proj.core.whole_file import write_whole_text
 
 if TYPE_CHECKING:
     from editor_gui.device import ComObject, Device
@@ -935,12 +936,12 @@ class ToolsPanel:
         path = file_dialogs.with_extension(path, ".html" if is_html else ".csv")
         try:
             if is_html:
-                with open(path, "w", encoding="utf-8") as fh:
-                    fh.write(self._label_content)
+                write_whole_text(path, self._label_content)
             else:
                 # utf-8-sig: the BOM makes Excel open the CSV with correct umlauts by default.
-                with open(path, "w", encoding="utf-8-sig", newline="") as fh:
-                    fh.write(self._label_content)
+                write_whole_text(
+                    path, self._label_content, encoding="utf-8-sig", newline=""
+                )
             self._status = S.TOOLS_LABELS_DONE.format(path=path)
             if is_html:
                 open_path(path)

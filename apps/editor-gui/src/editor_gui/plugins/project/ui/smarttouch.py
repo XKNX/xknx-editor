@@ -42,6 +42,7 @@ from editor_gui.widgets.tree import (
     row_selectable,
     tree_node,
 )
+from xknxeditor.proj.core.whole_file import write_whole
 from xknxeditor.vendor.smarttouch import ALARMS, ROOT, cells
 
 if TYPE_CHECKING:
@@ -524,7 +525,8 @@ class SmartTouchPanel:
             self._save = None
             if result and state is not None:
                 try:
-                    Path(result).write_bytes(self._export)
+                    write_whole(result, self._export)
+                    state.error = ""
                 except OSError as exc:
                     state.error = str(exc)
             self._export = b""

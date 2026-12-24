@@ -16,6 +16,7 @@ from editor_gui.strings import S as AppS
 from editor_gui.theme import status_color
 from editor_gui.widgets.dpi import px
 from editor_gui.widgets.flow import button_width, right_edge, same_line_if_fits
+from xknxeditor.proj.core.whole_file import write_whole
 
 if TYPE_CHECKING:
     from editor_gui.device import Device
@@ -325,7 +326,7 @@ class PluginFilesPanel:
             self._save = None
             if target:
                 try:
-                    Path(target).write_bytes(self._data)
+                    write_whole(target, self._data)
                     self._error = ""
                 except OSError as exc:
                     self._error = str(exc)

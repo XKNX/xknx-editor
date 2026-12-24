@@ -121,6 +121,7 @@ from xknxeditor.proj.core.schema_attributes import (
     PROJECT_INFORMATION,
     known,
 )
+from xknxeditor.proj.core.whole_file import whole_file
 from xknxeditor.proj.db import make_engine, url_for
 from xknxeditor.proj.models import (
     UNDEFINED_STATUS,
@@ -2130,15 +2131,10 @@ class _Writer:
 
         # Written next to ``dest`` and moved over it when complete: a cancelled or failed export
         # leaves no partial archive and an existing file unchanged.
-        partial = dest.with_name(f".{dest.name}.{os.getpid()}.part")
-        try:
+        with whole_file(dest) as partial:
             # The encrypted folder is stored as it is, like in genuine archives.
             stored = {f"{pid}.zip"} if password else set[str]()
             _write_members(partial, members, stored, check_cancelled)
-            os.replace(partial, dest)
-        except BaseException:
-            partial.unlink(missing_ok=True)
-            raise
         return (
             audit,
             missing_refs,

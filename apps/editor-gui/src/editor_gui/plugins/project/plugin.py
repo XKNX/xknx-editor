@@ -129,6 +129,7 @@ from xknxeditor.proj import (
 from xknxeditor.proj.core.addressing import parse_ia
 from xknxeditor.proj.core.medium import MediumError
 from xknxeditor.proj.core.paste import PasteOptions
+from xknxeditor.proj.core.whole_file import write_whole
 from xknxeditor.vendor.siemens_generic import (
     GenericView,
     Sources,
@@ -1848,7 +1849,7 @@ class ProjectPlugin:
         if not dest or data is None:
             return
         try:
-            Path(dest).write_bytes(data)
+            write_whole(dest, data)
         except OSError as exc:
             self._api.log.warning(
                 "triton .prj export failed", plugin="project", error=str(exc)

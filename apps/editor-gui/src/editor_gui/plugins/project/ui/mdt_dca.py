@@ -19,6 +19,7 @@ from editor_gui.widgets.dialog import begin_dialog, dialog_buttons, end_dialog
 from editor_gui.widgets.dpi import px
 from editor_gui.widgets.flow import button_width, same_line_if_fits
 from editor_gui.widgets.tree import collapsing_header
+from xknxeditor.proj.core.whole_file import write_whole
 from xknxeditor.vendor.mdt.layout import TILE_SIZES, TRANSPARENCY, Tile
 from xknxeditor.vendor.mdt.symbols import export_symbol_image, import_symbol_image
 
@@ -819,7 +820,7 @@ class MdtDcaPanel:
             self._save = None
             if result:
                 try:
-                    Path(result).write_bytes(self._export)
+                    write_whole(result, self._export)
                 except OSError as exc:
                     if (
                         self._target is not None

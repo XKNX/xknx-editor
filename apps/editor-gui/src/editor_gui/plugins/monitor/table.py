@@ -46,6 +46,7 @@ from editor_gui.widgets.tables import (
     data_table_headers,
     row_selectable,
 )
+from xknxeditor.proj.core.whole_file import write_whole
 
 if TYPE_CHECKING:
     from editor_gui.plugins.connection.service import ConnectionService
@@ -912,7 +913,7 @@ class TelegramView:
         path = file_dialogs.with_extension(path, ".xml")
         records = self._pending_export
         try:
-            Path(path).write_bytes(export_xml(records))
+            write_whole(path, export_xml(records))
         except OSError as err:
             self._message = (S.EXPORT_FAILED.format(error=err), True)
             return
