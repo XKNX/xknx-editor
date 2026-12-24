@@ -4,12 +4,13 @@ import threading
 from collections import deque
 from collections.abc import Callable
 from dataclasses import dataclass, field
+from itertools import chain
 from typing import TYPE_CHECKING, NamedTuple
 
 from imgui_bundle import imgui
 from imgui_bundle.imgui import internal
 
-from editor_gui import file_dialogs
+from editor_gui import file_dialogs, running_tasks
 from editor_gui.device_info import application_version_text
 from editor_gui.hardware_text import bus_current_text, rail_text
 from editor_gui.languages import product_text_languages
@@ -18,6 +19,10 @@ from editor_gui.plugins.catalog.online_catalog import (
     BLOCKED_NO_MARKET,
     OnlineCatalogError,
     OnlineCatalogHTTPError,
+)
+from editor_gui.plugins.catalog.search_words import (
+    having_words,
+    product_search_text,
 )
 from editor_gui.plugins.catalog.strings import S
 from editor_gui.plugins.project.ui.move_menu import render_move_menu
@@ -200,6 +205,8 @@ class _LocalManufacturer:
     id: str
     label: str
     products: _ProductRows
+    # What a search looks for its words in, for each row: kept, as it is needed at every key typed.
+    search_texts: list[str]
 
 
 def _by_manufacturer(products: list[ProductSummary]) -> list[_LocalManufacturer]:
@@ -215,38 +222,38 @@ def _by_manufacturer(products: list[ProductSummary]) -> list[_LocalManufacturer]
         by_manufacturer.setdefault(product.manufacturer_id, {}).setdefault(
             _key(product), product
         )
-    return [
-        _LocalManufacturer(
-            mfr_id,
-            labels[mfr_id],
-            _ProductRows(
-                [
-                    (f"{_label(product)}##{_key(product)}", product)
-                    # Newest version first within a product.
-                    for product in sorted(
-                        by_manufacturer[mfr_id].values(),
-                        key=lambda p: (
-                            (p.name or p.product_ref_id).lower(),
-                            (p.order_number or "").lower(),
-                            -(p.application_version or 0),
-                        ),
-                    )
-                ]
+    manufacturers: list[_LocalManufacturer] = []
+    for mfr_id in sorted(by_manufacturer, key=lambda m: labels[m].lower()):
+        listed = sorted(
+            by_manufacturer[mfr_id].values(),
+            # Newest version first within a product.
+            key=lambda p: (
+                (p.name or p.product_ref_id).lower(),
+                (p.order_number or "").lower(),
+                -(p.application_version or 0),
             ),
         )
-        for mfr_id in sorted(by_manufacturer, key=lambda m: labels[m].lower())
-    ]
+        manufacturers.append(
+            _LocalManufacturer(
+                mfr_id,
+                labels[mfr_id],
+                _ProductRows([(f"{_label(p)}##{_key(p)}", p) for p in listed]),
+                [product_search_text(p) for p in listed],
+            )
+        )
+    return manufacturers
 
 
 def _matching(manufacturers: list[_LocalManufacturer], search: str) -> _ProductRows:
-    """The products whose name, order number, version or manufacturer contains ``search``
-    (lower case), each with its manufacturer."""
+    """The products that have every word of ``search`` in their name, order number, version or
+    manufacturer (as the online catalog is searched), each with its manufacturer."""
     return _ProductRows(
         [
             (f"{mfr.label} - {label}", product)
             for mfr in manufacturers
-            for label, product in mfr.products.rows
-            if search in mfr.label.lower() or search in _label(product).lower()
+            for label, product in having_words(
+                zip(mfr.search_texts, mfr.products.rows, strict=True), search
+            )
         ]
     )
 
@@ -603,7 +610,9 @@ class CatalogPanel:
             return
         if imgui.button(S.MISSING_APPS_FETCH(count).format(count=count)):
             self._fetching_missing = True
-            threading.Thread(target=self._run_fetch_missing, daemon=True).start()
+            running_tasks.start(
+                S.MISSING_APPS_FETCHING, self._run_fetch_missing, name="catalog-fetch"
+            )
         imgui.separator()
 
     def _run_fetch_missing(self) -> None:
@@ -855,7 +864,11 @@ class CatalogPanel:
         self._deleting = product.name or product.product_ref_id
         if _same(self._selected_product, product):
             self._selected_product = None
-        threading.Thread(target=self._run_delete, args=(product,), daemon=True).start()
+        running_tasks.start(
+            S.DELETING.format(name=self._deleting),
+            lambda: self._run_delete(product),
+            name="catalog-delete",
+        )
 
     def _run_delete(self, product: ProductSummary) -> None:
         assert self._delete_product is not None
@@ -1259,9 +1272,20 @@ class CatalogPanel:
                 adds.append(add)
         if running:
             return
-        threading.Thread(
-            target=self._download_item, args=(item_id,), daemon=True
-        ).start()
+        running_tasks.start(
+            S.ONLINE_DOWNLOADING.format(name=self._online_name(item_id)),
+            lambda: self._download_item(item_id),
+            name="catalog-download",
+        )
+
+    def _online_name(self, item_id: str) -> str:
+        """The name of the online product ``item_id`` as the tab shows it."""
+        with self._online_lock:
+            groups = [items or [] for items in self._online_items.values()]
+        shown = chain(self._flat_results, *groups)
+        locale = product_text_languages()
+        names = (item.name_in(locale) for item in shown if item.id == item_id)
+        return next(names, item_id)
 
     def _download_item(self, item_id: str) -> None:
         assert self._download_online_item is not None
@@ -1466,7 +1490,7 @@ class CatalogPanel:
                 self._on_build_progress, lambda: self._index_cancel
             )
         except Exception:
-            pass  # network error already logged by the plugin
+            self._online_error = True  # already logged by the plugin
         finally:
             self._index_building = False
             self._flat_query = (

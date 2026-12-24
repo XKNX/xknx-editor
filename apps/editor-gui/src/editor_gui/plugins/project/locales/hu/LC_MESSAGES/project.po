@@ -309,6 +309,15 @@ msgstr "Szűrőtábla: {address}"
 msgid "Object {object} property {property}"
 msgstr "Objektum: {object}, tulajdonság: {property}"
 
+msgid "Not compared"
+msgstr "Nincs összehasonlítva"
+
+msgid "Object {object} function property {property}"
+msgstr "Objektum: {object}, függvénytulajdonság: {property}"
+
+msgid "The download calls this function of the device. The test does not call it, as that can change the device."
+msgstr "A programozás meghívja az eszköznek ezt a függvényét. A teszt nem hívja meg, mert az megváltoztathatja az eszközt."
+
 msgid "Filter devices (name, address)…"
 msgstr "Készülékek szűrése (név, cím)…"
 
@@ -1650,6 +1659,11 @@ msgstr "Biztonságos csoportcím csak biztonságosan üzembe helyezett készül�
 msgid "Not every device linked to this group address is commissioned securely, so it cannot be secured."
 msgstr "Nem minden, ehhez a csoportcímhez kapcsolt készülék van biztonságosan üzembe helyezve, ezért a csoportcím nem tehető biztonságossá."
 
+msgid "{count} group address now communicates in the clear:"
+msgid_plural "{count} group addresses now communicate in the clear:"
+msgstr[0] "{count} csoportcím mostantól titkosítás nélkül kommunikál:"
+msgstr[1] "{count} csoportcím mostantól titkosítás nélkül kommunikál:"
+
 msgid "A group object that requires secure communication would end up on a group address in the clear."
 msgstr "Egy biztonságos kommunikációt igénylő kommunikációs objektum titkosítatlan csoportcímre kerülne."
 
@@ -2929,6 +2943,17 @@ msgstr "Középcsoport áthelyezése"
 msgid "The group has no free group address."
 msgstr "A csoportban nincs szabad csoportcím."
 
+msgid "There is no free group address left."
+msgstr "Nincs több szabad csoportcím."
+
+msgid "The project has no such group object."
+msgstr "A projektben nincs ilyen kommunikációs objektum."
+
+msgid "{count} object got no group address:"
+msgid_plural "{count} objects got no group address:"
+msgstr[0] "{count} objektum nem kapott csoportcímet:"
+msgstr[1] "{count} objektum nem kapott csoportcímet:"
+
 msgid "The main group has no free middle group."
 msgstr "A főcsoportban nincs szabad középcsoport."
 
@@ -3075,6 +3100,9 @@ msgstr "Új csoportcím"
 
 msgid "Cut"
 msgstr "Kivágás"
+
+msgid "The element was deleted in the meantime."
+msgstr "Az elemet időközben törölték."
 
 msgid "What was cut cannot be moved there."
 msgstr "A kivágott elem nem helyezhető át oda."
@@ -3899,6 +3927,30 @@ msgstr "A teljes alapértelmezett könyvtár nincs a projekthez csatolva."
 
 msgid "The project changed while choosing the library. Please import it again."
 msgstr "A projekt megváltozott a könyvtár kiválasztása közben. Importáld újra."
+
+msgid "This is not an MDT device."
+msgstr "Ez nem MDT-eszköz."
+
+msgid "The device at this address is not from MDT."
+msgstr "Az ezen a címen lévő eszköz nem az MDT gyártmánya."
+
+msgid "The device was changed while it was read. Please read it again."
+msgstr "Az eszköz megváltozott a beolvasás közben. Olvassa be újra."
+
+msgid "This device does not provide its hardware/software identity."
+msgstr "Ez az eszköz nem adja meg a hardver-/szoftverazonosítóját."
+
+msgid "The device answered with an invalid hardware/software identity."
+msgstr "Az eszköz érvénytelen hardver-/szoftverazonosítóval válaszolt."
+
+msgid "The device stopped answering before its hardware/software identity was read. Please read it again."
+msgstr "Az eszköz nem válaszolt tovább, mielőtt a hardver-/szoftverazonosítója beolvasásra került volna. Olvassa be újra."
+
+msgid "The firmware catalog stored in the project is damaged. The editor's own is used until one is imported again."
+msgstr "A projektben tárolt firmware-katalógus sérült. A szerkesztő saját katalógusa van használatban, amíg újra nem importál egyet."
+
+msgid "This file contains no valid firmware catalog. Choose the MDT Firmware Update .etsapp or Firmware.zip."
+msgstr "Ez a fájl nem tartalmaz érvényes firmware-katalógust. Válassza az MDT Firmware Update .etsapp vagy a Firmware.zip fájlt."
 
 msgid "Read Symbols from Device"
 msgstr "Szimbólumok olvasása az eszközről"
@@ -5917,3 +5969,57 @@ msgstr "Összekapcsolva: {addresses}"
 
 msgid "Pairs that already share a group address are left out, unless you enter a new one."
 msgstr "A már közös csoportcímmel rendelkező párok kimaradnak, hacsak nem ad meg új címet."
+
+msgid "Suggest Functions…"
+msgstr "Funkciók javaslata…"
+
+msgid "Suggest Functions"
+msgstr "Funkciók javaslata"
+
+msgid "Lights and blinds found in the group addresses linked to the actuators. A socket looks like a light here: change its type."
+msgstr "Az aktorokhoz kapcsolt csoportcímek alapján talált lámpák és redőnyök. A dugaszolóaljzat itt lámpának látszik: módosítsa a típusát."
+
+msgid "No light or blind was found that is not in a function yet."
+msgstr "Nem található olyan lámpa vagy redőny, amely még nincs funkcióban."
+
+msgid "Add the rooms of the building first: every function is in one."
+msgstr "Először adja hozzá az épület helyiségeit: minden funkció egy helyiségben van."
+
+msgid "Searching for lights and blinds…"
+msgstr "Lámpák és redőnyök keresése…"
+
+msgid "The search failed: {error}"
+msgstr "A keresés sikertelen: {error}"
+
+msgid "Filter suggestions…"
+msgstr "Javaslatok szűrése…"
+
+msgid "Choose a room"
+msgstr "Válasszon helyiséget"
+
+msgid "Choose a room: {rooms}"
+msgstr "Válasszon helyiséget: {rooms}"
+
+msgid "Possible Rooms"
+msgstr "Lehetséges helyiségek"
+
+msgid "Whole Building"
+msgstr "Teljes épület"
+
+msgid "Selected Suggestions"
+msgstr "Kijelölt javaslatok"
+
+msgid "Click a suggestion to change it. With {key} or Shift you select several and change them together."
+msgstr "Kattintson egy javaslatra a módosításához. A {key} vagy a Shift billentyűvel többet is kijelölhet, és együtt módosíthatja őket."
+
+msgid "Tap the suggestions you want to change. Several are changed together."
+msgstr "Koppintson a módosítani kívánt javaslatokra. Több javaslat együtt módosul."
+
+msgid "(different)"
+msgstr "(eltérő)"
+
+msgid "To be created: {count}/{total}"
+msgstr "Létrejön: {count}/{total}"
+
+msgid "Without a room: {count}"
+msgstr "Helyiség nélkül: {count}"

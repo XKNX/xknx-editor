@@ -27,8 +27,16 @@ import re
 import struct
 import xml.parsers.expat
 import zipfile
-from collections.abc import Callable, Iterable, Mapping
-from dataclasses import dataclass, field
+from collections.abc import Callable, Collection, Iterable, Mapping
+from dataclasses import dataclass, field, replace
+
+from xknxeditor.proj.core.packed_members import (
+    PackedMembers,
+    head_of,
+    held,
+    read_packed,
+    size_of,
+)
 
 # (step, done, total): ``step`` is one of the STEP_* keys, a manufacturer step carries the id
 # after a colon (``"manufacturer:M-00FA"``).
@@ -79,6 +87,50 @@ class ProductPruneReport:
     @property
     def nothing_removed(self) -> bool:
         return not self.removed_members and not self.changed_members
+
+    def named(self) -> set[str]:
+        """The ids and archive paths of everything the report names as removed."""
+        return {
+            *self.application_programs,
+            *self.hardware,
+            *self.products,
+            *self.catalog_items,
+            *self.baggages,
+            *self.manufacturers,
+        }
+
+    def without(self, kept: Collection[str]) -> ProductPruneReport:
+        """The report without what ``kept`` names, and each removed id once."""
+
+        def gone(ids: list[str]) -> list[str]:
+            return [i for i in dict.fromkeys(ids) if i not in kept]
+
+        return replace(
+            self,
+            application_programs=gone(self.application_programs),
+            hardware=gone(self.hardware),
+            products=gone(self.products),
+            catalog_items=gone(self.catalog_items),
+            baggages=gone(self.baggages),
+            manufacturers=gone(self.manufacturers),
+        )
+
+
+def combine_reports(a: ProductPruneReport, b: ProductPruneReport) -> ProductPruneReport:
+    """One report of what two prunes removed."""
+    return ProductPruneReport(
+        application_programs=a.application_programs + b.application_programs,
+        hardware=a.hardware + b.hardware,
+        products=a.products + b.products,
+        catalog_items=a.catalog_items + b.catalog_items,
+        baggages=a.baggages + b.baggages,
+        manufacturers=a.manufacturers + b.manufacturers,
+        removed_members=a.removed_members + b.removed_members,
+        changed_members=a.changed_members + b.changed_members,
+        names={**a.names, **b.names},
+        size_before=a.size_before + b.size_before,
+        size_after=a.size_after + b.size_after,
+    )
 
 
 @dataclass(eq=False)
@@ -270,6 +322,7 @@ class _Folder:
         plan: _Plan,
         *,
         read_removed_baggage_refs: Callable[[str], set[str]] | None = None,
+        read_head: Callable[[str], bytes] | None = None,
     ) -> None:
         self.mid = mid
         self.names = names
@@ -279,6 +332,7 @@ class _Folder:
         self.applications = applications
         self.plan = plan
         self.read_removed_baggage_refs = read_removed_baggage_refs
+        self.read_head = read_head or read
 
     def _app_files(self) -> dict[str, str]:
         prefix = f"{self.mid}/{self.mid}_A-"
@@ -350,14 +404,22 @@ class _Folder:
         if not removed_hw and len(used_apps) == len(apps):
             return
 
-        removed_content: list[bytes] = []
+        # The baggages the removed data refers to. Only the references are kept of it.
+        candidates: set[str] = set()
+        has_baggages = f"{mid}/Baggages.xml" in self.names
+
+        def note_removed(data: bytes) -> None:
+            if has_baggages:
+                candidates.update(_baggage_refs(data))
+
         changed: dict[str, bytes] = {}
         hw_removals = _close_containers(
             removed_hw + _translation_removals(hw_root, removed_ids)
         )
         if hw_removals:
             changed[hw_name] = _cut(hw_data, hw_removals)
-            removed_content += [hw_data[el.start : el.end] for el in hw_removals]
+            for el in hw_removals:
+                note_removed(hw_data[el.start : el.end])
 
         removed_files: set[str] = set()
         for app_id, name in apps.items():
@@ -365,9 +427,9 @@ class _Folder:
                 removed_files.add(name)
                 report.application_programs.append(app_id)
                 if self.read_removed_baggage_refs is None:
-                    data = self.read(name)
+                    data = self.read(name) if has_baggages else self.read_head(name)
                     _application_name(report, app_id, data)
-                    removed_content.append(data)
+                    note_removed(data)
 
         cat_name = f"{mid}/Catalog.xml"
         if cat_name in self.names:
@@ -393,11 +455,10 @@ class _Folder:
                 )
                 if cat_removals:
                     changed[cat_name] = _cut(cat_data, cat_removals)
-                    removed_content += [
-                        cat_data[el.start : el.end] for el in cat_removals
-                    ]
+                    for el in cat_removals:
+                        note_removed(cat_data[el.start : el.end])
 
-        self._prune_baggages(removed_content, removed_files, changed, report)
+        self._prune_baggages(candidates, removed_files, changed, report)
 
         self.plan.removed |= removed_files
         self.plan.replaced.update(changed)
@@ -405,7 +466,7 @@ class _Folder:
 
     def _prune_baggages(
         self,
-        removed_content: list[bytes],
+        candidates: set[str],
         removed_files: set[str],
         changed: dict[str, bytes],
         report: ProductPruneReport,
@@ -413,9 +474,6 @@ class _Folder:
         bag_name = f"{self.mid}/Baggages.xml"
         if bag_name not in self.names:
             return
-        candidates: set[str] = set()
-        for data in removed_content:
-            candidates |= _baggage_refs(data)
         if self.read_removed_baggage_refs is not None:
             for name in removed_files:
                 candidates |= self.read_removed_baggage_refs(name)
@@ -458,7 +516,7 @@ class _Folder:
         report.application_programs += sorted(apps)
         if self.read_removed_baggage_refs is None:
             for app_id, name in apps.items():
-                _application_name(report, app_id, self.read(name))
+                _application_name(report, app_id, self.read_head(name))
             cat_name = f"{mid}/Catalog.xml"
             if cat_name in self.names:
                 cat_root = _parse(self.read(cat_name))
@@ -490,13 +548,15 @@ def _name(report: ProductPruneReport, element: _Element, attribute: str) -> None
         report.names[element_id] = text
 
 
+# How much of an application program is searched for its name.
+_APPLICATION_HEAD = 65536
 _APPLICATION_TAG = re.compile(rb"<ApplicationProgram\s[^>]*>")
 _ATTRIBUTE = re.compile(rb'\s(Name|ApplicationVersion)="([^"]*)"')
 
 
 def _application_name(report: ProductPruneReport, app_id: str, data: bytes) -> None:
     """Record ``Name`` and version of the application program in ``data``."""
-    tag = _APPLICATION_TAG.search(data, 0, 65536)
+    tag = _APPLICATION_TAG.search(data, 0, _APPLICATION_HEAD)
     if tag is None:
         return
     attrs = {
@@ -522,6 +582,7 @@ def _plan(
     progress: ProgressCallback | None,
     *,
     read_removed_baggage_refs: Callable[[str], set[str]] | None = None,
+    read_head: Callable[[str], bytes] | None = None,
 ) -> _Plan:
     products = frozenset(i for i in product_ids if i)
     programs = frozenset(i for i in hardware2program_ids if i)
@@ -545,6 +606,7 @@ def _plan(
             applications,
             plan,
             read_removed_baggage_refs=read_removed_baggage_refs,
+            read_head=read_head,
         ).run()
         if mid in plan.report.manufacturers and f"{mid}.signature" in names:
             plan.removed.add(f"{mid}.signature")
@@ -562,7 +624,7 @@ def prune_product_members(
     application_ids: Iterable[str] = (),
     *,
     progress: ProgressCallback | None = None,
-) -> tuple[dict[str, bytes], ProductPruneReport]:
+) -> tuple[PackedMembers, ProductPruneReport]:
     """Return ``members`` without the product data no device uses, plus a report.
 
     ``product_ids``/``hardware2program_ids`` are the devices' ``ProductRefId``s and
@@ -576,14 +638,16 @@ def prune_product_members(
         hardware2program_ids,
         application_ids,
         progress,
+        read_head=lambda name: head_of(held(members, name), _APPLICATION_HEAD),
     )
-    out = {
-        name: plan.replaced.get(name, data)
-        for name, data in members.items()
-        if name not in plan.removed
-    }
-    plan.report.size_before = sum(len(d) for d in members.values())
-    plan.report.size_after = sum(len(d) for d in out.values())
+    out = PackedMembers()
+    for name in names:
+        if name in plan.replaced and name not in plan.removed:
+            out[name] = plan.replaced[name]
+        elif name not in plan.removed:
+            out.put(name, held(members, name))
+    plan.report.size_before = sum(size_of(held(members, n)) for n in names)
+    plan.report.size_after = sum(size_of(out.held(n)) for n in out)
     return out, plan.report
 
 
@@ -593,14 +657,17 @@ def read_product_subset(
     product_ids: Iterable[str],
     hardware2program_ids: Iterable[str],
     application_ids: Iterable[str],
-) -> dict[str, bytes]:
+) -> PackedMembers:
     """Read a catalog subset, streaming unused applications for baggage references."""
-    cache: dict[str, bytes] = {}
+    cache = PackedMembers()
+
+    def load(name: str) -> PackedMembers:
+        if name not in cache:
+            cache.put(name, read_packed(archive, name))
+        return cache
 
     def read(name: str) -> bytes:
-        if name not in cache:
-            cache[name] = archive.read(name)
-        return cache[name]
+        return load(name)[name]
 
     def read_removed_baggage_refs(name: str) -> set[str]:
         with archive.open(name) as member:
@@ -615,11 +682,13 @@ def read_product_subset(
         None,
         read_removed_baggage_refs=read_removed_baggage_refs,
     )
-    return {
-        name: plan.replaced[name] if name in plan.replaced else read(name)
-        for name in names
-        if name not in plan.removed
-    }
+    subset = PackedMembers()
+    for name in names:
+        if name in plan.replaced and name not in plan.removed:
+            subset[name] = plan.replaced[name]
+        elif name not in plan.removed:
+            subset.put(name, load(name).held(name))
+    return subset
 
 
 def prune_product_blob(
@@ -651,6 +720,46 @@ def prune_product_blob(
         out = _rewrite_zip(blob, src, plan.removed, plan.replaced)
     plan.report.size_after = len(out)
     return out, plan.report
+
+
+def describe_product_blob(blob: bytes) -> ProductPruneReport:
+    """Report everything the ZIP ``blob`` holds, as removing all of it would."""
+    if not blob:
+        return ProductPruneReport()
+    with zipfile.ZipFile(io.BytesIO(blob)) as src:
+        names = [n for n in src.namelist() if not n.endswith("/")]
+        report = _plan(names, src.read, (), (), (), None).report
+    # Also what is in a folder that could not be understood goes with the ZIP.
+    report.removed_members = names
+    report.changed_members = []
+    return report
+
+
+_ID_ATTRIBUTE = re.compile(rb"""\sId\s*=\s*["']([^"']+)["']""")
+
+
+def product_blob_ids(blob: bytes) -> set[str]:
+    """What the ZIP ``blob`` holds, named as in a :class:`ProductPruneReport`: the ids of its
+    manufacturers, hardware, products, catalog items and application programs, and the paths of
+    its members."""
+    ids: set[str] = set()
+    if not blob:
+        return ids
+    with zipfile.ZipFile(io.BytesIO(blob)) as src:
+        for name in src.namelist():
+            if name.endswith("/") or "/" not in name:
+                continue
+            ids.add(name)
+            mid, file = name.split("/", 1)
+            ids.add(mid)
+            if file in ("Hardware.xml", "Catalog.xml"):
+                ids |= {
+                    html.unescape(i.decode("utf-8", "replace"))
+                    for i in _ID_ATTRIBUTE.findall(src.read(name))
+                }
+            elif file.startswith(f"{mid}_A-") and file.endswith(".xml"):
+                ids.add(file.removesuffix(".xml"))
+    return ids
 
 
 def _rewrite_zip(

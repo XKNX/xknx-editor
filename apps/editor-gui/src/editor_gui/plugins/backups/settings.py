@@ -7,7 +7,7 @@ from dataclasses import asdict, dataclass, fields, replace
 from pathlib import Path
 from typing import Any
 
-from editor_gui.settings import config_dir, load_settings, save_settings
+from editor_gui.settings import config_dir, load_settings, save_changed_settings
 
 _NAME = "backups"
 
@@ -78,7 +78,7 @@ def load() -> BackupSettings:
 
 def save(settings: BackupSettings) -> BackupSettings:
     """Keep ``settings``, with the folder trimmed and the numbers within bounds; returns them as
-    kept."""
+    kept. What another editor changed meanwhile stays, but for the settings changed here."""
     kept = replace(settings.clamped(), folder=settings.folder.strip())
-    save_settings(_NAME, kept.to_dict())
+    save_changed_settings(_NAME, kept.to_dict(), BackupSettings().to_dict())
     return kept

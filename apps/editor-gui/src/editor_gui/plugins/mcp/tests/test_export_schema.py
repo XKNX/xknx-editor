@@ -14,6 +14,8 @@ import pytest
 from fastmcp import Client
 from fastmcp.exceptions import ToolError
 
+from editor_gui import running_tasks
+from editor_gui.plugins.mcp.context import McpContext
 from editor_gui.plugins.mcp.server import build_server
 from packages.proj.tests.project_model_fixture import knxproj_fixture
 from xknxeditor.proj import EtsExportError, export_knxproj
@@ -28,6 +30,7 @@ async def test_export_uses_the_export_format(
     ctx = _build_ctx(tmp_path)
     project = ctx.api.project
     project.new(tmp_path / "project.xknx")
+    monkeypatch.setattr(project, "couplers_needing_download", lambda: frozenset({7}))
     export = Mock(
         return_value=SimpleNamespace(
             unverifiable_folders=[],
@@ -48,6 +51,8 @@ async def test_export_uses_the_export_format(
             )
         assert result["status"] == "exported"
         assert export.call_args.kwargs["schema"] == chosen
+        # Couplers with an outdated filter table are exported as such, as from the menu.
+        assert export.call_args.kwargs["outdated_couplers"] == {7}
     finally:
         project.close()
 
@@ -71,16 +76,24 @@ async def test_local_export_uses_the_export_format(
     ctx = _build_ctx(tmp_path)
     project = ctx.api.project
     project.new(tmp_path / "project.xknx")
-    stage = Mock(return_value=SimpleNamespace(unverifiable_files=[]))
-    signer = Mock(
-        return_value=SimpleNamespace(
+    monkeypatch.setattr(project, "couplers_needing_download", lambda: frozenset({7}))
+    stage = Mock(
+        return_value=SimpleNamespace(missing_references=[], unverifiable_files=[])
+    )
+    asked: list[str] = []
+
+    def sign(*_args: Any, **_options: Any) -> SimpleNamespace:
+        # Exiting the editor meanwhile asks first.
+        asked.extend(task.label for task in running_tasks.tasks() if task.asks)
+        return SimpleNamespace(
             certificate_written=True,
             validation_ok=True,
             license_name="Owner",
             licensed_devices=1,
             notes=(),
         )
-    )
+
+    signer = Mock(side_effect=sign)
     monkeypatch.setattr("xknxeditor.proj.ets_local_available", lambda: version_6)
     monkeypatch.setattr("xknxeditor.proj.ets5_local_available", lambda: True)
     monkeypatch.setattr(
@@ -101,6 +114,9 @@ async def test_local_export_uses_the_export_format(
         assert result["status"] == "exported"
         signer.assert_called_once()
         assert stage.call_args.kwargs["schema"] == staged
+        (label,) = asked
+        assert "out.knxproj" in label
+        assert stage.call_args.kwargs["outdated_couplers"] == {7}
     finally:
         project.close()
 
@@ -206,7 +222,9 @@ async def test_a_failed_local_export_names_files_without_a_reliable_signature(
     monkeypatch.setattr(
         "xknxeditor.proj.export_knxproj",
         Mock(
-            return_value=SimpleNamespace(unverifiable_files=["P-1/UserFiles/план.pdf"])
+            return_value=SimpleNamespace(
+                missing_references=[], unverifiable_files=["P-1/UserFiles/план.pdf"]
+            )
         ),
     )
     try:
@@ -217,3 +235,80 @@ async def test_a_failed_local_export_names_files_without_a_reliable_signature(
                 )
     finally:
         project.close()
+
+
+@pytest.mark.parametrize("version_6", [True, False])
+async def test_an_export_that_lacks_product_data_is_not_handed_to_ets(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, version_6: bool
+) -> None:
+    ctx = _build_ctx(tmp_path)
+    project = ctx.api.project
+    project.import_knxproj(knxproj_fixture(), tmp_path / "project.xknx")
+    (missing,) = _lose_product_data(ctx)
+    signer = Mock(
+        return_value=SimpleNamespace(
+            certificate_written=True,
+            validation_ok=True,
+            license_name="Owner",
+            licensed_devices=1,
+            notes=(),
+        )
+    )
+    monkeypatch.setattr("xknxeditor.proj.ets_local_available", lambda: version_6)
+    monkeypatch.setattr("xknxeditor.proj.ets5_local_available", lambda: True)
+    monkeypatch.setattr("xknxeditor.proj.ets_local_sign", signer)
+    monkeypatch.setattr("xknxeditor.proj.ets5_local_sign", signer)
+    monkeypatch.setattr(
+        "xknxeditor.proj.export_knxproj", partial(_export_offline, export_knxproj)
+    )
+    (tmp_path / "temp").mkdir()
+    monkeypatch.setattr("tempfile.tempdir", str(tmp_path / "temp"))
+    dest = tmp_path / "out.knxproj"
+    try:
+        async with Client(build_server(ctx)) as client:
+            with pytest.raises(ToolError) as error:
+                await client.call_tool("project_export_via_ets", {"dest": str(dest)})
+    finally:
+        project.close()
+
+    assert f"hardware2program {missing}" in str(error.value)
+    assert "catalog" in str(error.value)
+    signer.assert_not_called()
+    assert not dest.exists()
+    assert list((tmp_path / "temp").iterdir()) == []
+
+
+async def test_an_export_that_lacks_product_data_is_incomplete(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    ctx = _build_ctx(tmp_path)
+    project = ctx.api.project
+    project.import_knxproj(knxproj_fixture(), tmp_path / "project.xknx")
+    (missing,) = _lose_product_data(ctx)
+    monkeypatch.setattr(
+        "xknxeditor.proj.export_knxproj", partial(_export_offline, export_knxproj)
+    )
+    dest = tmp_path / "out.knxproj"
+    try:
+        async with Client(build_server(ctx)) as client:
+            result = await _data(client, "project_export_knxproj", dest=str(dest))
+    finally:
+        project.close()
+
+    assert result["status"] == "incomplete"
+    assert f"hardware2program {missing}" in result["warning"]
+    assert dest.exists()
+
+
+def _lose_product_data(ctx: McpContext) -> set[str]:
+    """Take the product data of the project's devices out of the catalog and the project."""
+    project = ctx.api.project
+    refs = set(project.program_refs())
+    for ref in refs:
+        source = ctx.api.catalog.get_program_source(ref)
+        if source is not None:
+            Path(source[0]).unlink(missing_ok=True)
+    assert project.working_path is not None
+    with closing(sqlite3.connect(project.working_path)) as connection, connection:
+        connection.execute("UPDATE projects SET imported_product_members = NULL")
+    return refs

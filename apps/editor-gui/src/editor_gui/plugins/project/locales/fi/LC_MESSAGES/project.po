@@ -1200,6 +1200,15 @@ msgstr "Suodatustaulukko {address}"
 msgid "Object {object} property {property}"
 msgstr "Objekti {object} ominaisuus {property}"
 
+msgid "Not compared"
+msgstr "Ei verrattu"
+
+msgid "Object {object} function property {property}"
+msgstr "Objekti {object} funktio-ominaisuus {property}"
+
+msgid "The download calls this function of the device. The test does not call it, as that can change the device."
+msgstr "Lataus kutsuu tätä laitteen toimintoa. Testi ei kutsu sitä, koska se voi muuttaa laitetta."
+
 msgid "Filter devices (name, address)…"
 msgstr "Suodata laitteita (nimi, osoite)…"
 
@@ -1760,6 +1769,11 @@ msgstr "Aktivoitu"
 
 msgid "Deactivated"
 msgstr "Deaktivoitu"
+
+msgid "{count} group address now communicates in the clear:"
+msgid_plural "{count} group addresses now communicate in the clear:"
+msgstr[0] "{count} ryhmäosoite viestii nyt salaamattomana:"
+msgstr[1] "{count} ryhmäosoitetta viestii nyt salaamattomina:"
 
 msgid "A group object that requires secure communication would end up on a group address in the clear."
 msgstr "Suojattua viestintää vaativa ryhmäobjekti päätyisi salaamattomaan ryhmäosoitteeseen."
@@ -2902,6 +2916,17 @@ msgstr "Siirrä keskiryhmä"
 msgid "The group has no free group address."
 msgstr "Ryhmässä ei ole vapaata ryhmäosoitetta."
 
+msgid "There is no free group address left."
+msgstr "Vapaita ryhmäosoitteita ei ole enää jäljellä."
+
+msgid "The project has no such group object."
+msgstr "Projektissa ei ole tätä ryhmäobjektia."
+
+msgid "{count} object got no group address:"
+msgid_plural "{count} objects got no group address:"
+msgstr[0] "{count} objekti ei saanut ryhmäosoitetta:"
+msgstr[1] "{count} objektia ei saanut ryhmäosoitetta:"
+
 msgid "The main group has no free middle group."
 msgstr "Pääryhmässä ei ole vapaata keskiryhmää."
 
@@ -3048,6 +3073,9 @@ msgstr "Uusi ryhmäosoite"
 
 msgid "Cut"
 msgstr "Leikkaa"
+
+msgid "The element was deleted in the meantime."
+msgstr "Elementti on sillä välin poistettu."
 
 msgid "What was cut cannot be moved there."
 msgstr "Leikattua ei voi siirtää sinne."
@@ -3872,6 +3900,30 @@ msgstr "Täydellistä oletuskirjastoa ei ole liitetty tähän projektiin."
 
 msgid "The project changed while choosing the library. Please import it again."
 msgstr "Projekti muuttui kirjastoa valittaessa. Tuo se uudelleen."
+
+msgid "This is not an MDT device."
+msgstr "Tämä ei ole MDT-laite."
+
+msgid "The device at this address is not from MDT."
+msgstr "Tässä osoitteessa oleva laite ei ole MDT:n valmistama."
+
+msgid "The device was changed while it was read. Please read it again."
+msgstr "Laite muuttui lukemisen aikana. Lue se uudelleen."
+
+msgid "This device does not provide its hardware/software identity."
+msgstr "Tämä laite ei ilmoita laitteisto-/ohjelmistotunnistettaan."
+
+msgid "The device answered with an invalid hardware/software identity."
+msgstr "Laite vastasi virheellisellä laitteisto-/ohjelmistotunnisteella."
+
+msgid "The device stopped answering before its hardware/software identity was read. Please read it again."
+msgstr "Laite lakkasi vastaamasta ennen kuin sen laitteisto-/ohjelmistotunniste oli luettu. Lue se uudelleen."
+
+msgid "The firmware catalog stored in the project is damaged. The editor's own is used until one is imported again."
+msgstr "Projektiin tallennettu laiteohjelmistoluettelo on vioittunut. Editorin omaa luetteloa käytetään, kunnes luettelo tuodaan uudelleen."
+
+msgid "This file contains no valid firmware catalog. Choose the MDT Firmware Update .etsapp or Firmware.zip."
+msgstr "Tämä tiedosto ei sisällä kelvollista laiteohjelmistoluetteloa. Valitse MDT Firmware Update .etsapp tai Firmware.zip."
 
 msgid "Read Symbols from Device"
 msgstr "Lue symbolit laitteesta"
@@ -5889,3 +5941,57 @@ msgstr "Linkitetty: {addresses}"
 
 msgid "Pairs that already share a group address are left out, unless you enter a new one."
 msgstr "Parit, joilla on jo yhteinen ryhmäosoite, ohitetaan, ellet anna uutta osoitetta."
+
+msgid "Suggest Functions…"
+msgstr "Ehdota toimintoja…"
+
+msgid "Suggest Functions"
+msgstr "Ehdota toimintoja"
+
+msgid "Lights and blinds found in the group addresses linked to the actuators. A socket looks like a light here: change its type."
+msgstr "Valot ja kaihtimet, jotka löytyivät toimilaitteisiin linkitetyistä ryhmäosoitteista. Pistorasia näyttää tässä valolta: vaihda sen tyyppi."
+
+msgid "No light or blind was found that is not in a function yet."
+msgstr "Yhtään valoa tai kaihdinta, joka ei ole jo toiminnossa, ei löytynyt."
+
+msgid "Add the rooms of the building first: every function is in one."
+msgstr "Lisää ensin rakennuksen huoneet: jokainen toiminto on jossakin huoneessa."
+
+msgid "Searching for lights and blinds…"
+msgstr "Etsitään valoja ja kaihtimia…"
+
+msgid "The search failed: {error}"
+msgstr "Haku epäonnistui: {error}"
+
+msgid "Filter suggestions…"
+msgstr "Suodata ehdotuksia…"
+
+msgid "Choose a room"
+msgstr "Valitse huone"
+
+msgid "Choose a room: {rooms}"
+msgstr "Valitse huone: {rooms}"
+
+msgid "Possible Rooms"
+msgstr "Mahdolliset huoneet"
+
+msgid "Whole Building"
+msgstr "Koko rakennus"
+
+msgid "Selected Suggestions"
+msgstr "Valitut ehdotukset"
+
+msgid "Click a suggestion to change it. With {key} or Shift you select several and change them together."
+msgstr "Muuta ehdotusta napsauttamalla sitä. {key}- tai Shift-näppäimellä valitset useita ja muutat ne yhdessä."
+
+msgid "Tap the suggestions you want to change. Several are changed together."
+msgstr "Napauta ehdotuksia, joita haluat muuttaa. Useat muutetaan yhdessä."
+
+msgid "(different)"
+msgstr "(eri arvoja)"
+
+msgid "To be created: {count}/{total}"
+msgstr "Luodaan: {count}/{total}"
+
+msgid "Without a room: {count}"
+msgstr "Ilman huonetta: {count}"

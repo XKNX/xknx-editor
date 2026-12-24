@@ -1195,6 +1195,15 @@ msgstr "フィルターテーブル {address}"
 msgid "Object {object} property {property}"
 msgstr "オブジェクト {object} プロパティ {property}"
 
+msgid "Not compared"
+msgstr "未比較"
+
+msgid "Object {object} function property {property}"
+msgstr "オブジェクト {object} ファンクションプロパティ {property}"
+
+msgid "The download calls this function of the device. The test does not call it, as that can change the device."
+msgstr "ダウンロードはデバイスのこの機能を呼び出します。デバイスが変更される可能性があるため、テストでは呼び出しません。"
+
 msgid "Filter devices (name, address)…"
 msgstr "デバイスをフィルター（名前、アドレス）…"
 
@@ -1755,6 +1764,10 @@ msgstr "有効"
 
 msgid "Deactivated"
 msgstr "無効"
+
+msgid "{count} group address now communicates in the clear:"
+msgid_plural "{count} group addresses now communicate in the clear:"
+msgstr[0] "{count} 件のグループ・アドレスが暗号化されずに通信するようになりました："
 
 msgid "A group object that requires secure communication would end up on a group address in the clear."
 msgstr "セキュア通信が必要なグループ・オブジェクトが、暗号化されていないグループ・アドレスに割り当てられることになります。"
@@ -2896,6 +2909,16 @@ msgstr "中間グループを移動"
 msgid "The group has no free group address."
 msgstr "このグループには空いているグループアドレスがありません。"
 
+msgid "There is no free group address left."
+msgstr "空いているグループアドレスはもうありません。"
+
+msgid "The project has no such group object."
+msgstr "プロジェクトにこのグループ・オブジェクトはありません。"
+
+msgid "{count} object got no group address:"
+msgid_plural "{count} objects got no group address:"
+msgstr[0] "{count} 個のオブジェクトにグループ・アドレスが割り当てられませんでした:"
+
 msgid "The main group has no free middle group."
 msgstr "このメイングループには空いている中間グループがありません。"
 
@@ -3042,6 +3065,9 @@ msgstr "新しいグループアドレス"
 
 msgid "Cut"
 msgstr "切り取り"
+
+msgid "The element was deleted in the meantime."
+msgstr "この要素はその間に削除されました。"
 
 msgid "What was cut cannot be moved there."
 msgstr "切り取ったものはそこへ移動できません。"
@@ -3811,6 +3837,30 @@ msgstr "このプロジェクトには完全な既定ライブラリが添付さ
 
 msgid "The project changed while choosing the library. Please import it again."
 msgstr "ライブラリの選択中にプロジェクトが変更されました。再度インポートしてください。"
+
+msgid "This is not an MDT device."
+msgstr "これは MDT のデバイスではありません。"
+
+msgid "The device at this address is not from MDT."
+msgstr "このアドレスのデバイスは MDT 製ではありません。"
+
+msgid "The device was changed while it was read. Please read it again."
+msgstr "読み取り中にデバイスが変更されました。もう一度読み取ってください。"
+
+msgid "This device does not provide its hardware/software identity."
+msgstr "このデバイスはハードウェア／ソフトウェア識別情報を提供していません。"
+
+msgid "The device answered with an invalid hardware/software identity."
+msgstr "デバイスから無効なハードウェア／ソフトウェア識別情報が返されました。"
+
+msgid "The device stopped answering before its hardware/software identity was read. Please read it again."
+msgstr "ハードウェア／ソフトウェア識別情報を読み取る前にデバイスが応答しなくなりました。もう一度読み取ってください。"
+
+msgid "The firmware catalog stored in the project is damaged. The editor's own is used until one is imported again."
+msgstr "プロジェクトに保存されているファームウェアカタログが破損しています。再度インポートするまで、エディター付属のカタログを使用します。"
+
+msgid "This file contains no valid firmware catalog. Choose the MDT Firmware Update .etsapp or Firmware.zip."
+msgstr "このファイルには有効なファームウェアカタログが含まれていません。MDT Firmware Update の .etsapp または Firmware.zip を選択してください。"
 
 msgid "Read Symbols from Device"
 msgstr "デバイスからシンボルを読み取り"
@@ -5823,3 +5873,57 @@ msgstr "リンク済み: {addresses}"
 
 msgid "Pairs that already share a group address are left out, unless you enter a new one."
 msgstr "すでに共通のグループ・アドレスを持つペアは、新しいアドレスを入力しない限り除外されます。"
+
+msgid "Suggest Functions…"
+msgstr "機能を提案…"
+
+msgid "Suggest Functions"
+msgstr "機能を提案"
+
+msgid "Lights and blinds found in the group addresses linked to the actuators. A socket looks like a light here: change its type."
+msgstr "アクチュエーターにリンクされたグループ・アドレスから見つかったライトとブラインドです。コンセントはここではライトのように見えるため、タイプを変更してください。"
+
+msgid "No light or blind was found that is not in a function yet."
+msgstr "まだ機能に含まれていないライトやブラインドは見つかりませんでした。"
+
+msgid "Add the rooms of the building first: every function is in one."
+msgstr "先に建物の部屋を追加してください。機能は必ずいずれかの部屋に属します。"
+
+msgid "Searching for lights and blinds…"
+msgstr "ライトとブラインドを検索しています…"
+
+msgid "The search failed: {error}"
+msgstr "検索に失敗しました：{error}"
+
+msgid "Filter suggestions…"
+msgstr "提案をフィルター…"
+
+msgid "Choose a room"
+msgstr "部屋を選択"
+
+msgid "Choose a room: {rooms}"
+msgstr "部屋を選択：{rooms}"
+
+msgid "Possible Rooms"
+msgstr "候補の部屋"
+
+msgid "Whole Building"
+msgstr "建物全体"
+
+msgid "Selected Suggestions"
+msgstr "選択した提案"
+
+msgid "Click a suggestion to change it. With {key} or Shift you select several and change them together."
+msgstr "提案をクリックすると変更できます。{key} または Shift を押しながら複数を選択し、まとめて変更できます。"
+
+msgid "Tap the suggestions you want to change. Several are changed together."
+msgstr "変更する提案をタップしてください。複数の提案はまとめて変更されます。"
+
+msgid "(different)"
+msgstr "（異なる値）"
+
+msgid "To be created: {count}/{total}"
+msgstr "作成予定：{count}/{total}"
+
+msgid "Without a room: {count}"
+msgstr "部屋なし：{count}"

@@ -1204,6 +1204,15 @@ msgstr "Tabella di filtro {address}"
 msgid "Object {object} property {property}"
 msgstr "Oggetto {object} proprietà {property}"
 
+msgid "Not compared"
+msgstr "Non confrontato"
+
+msgid "Object {object} function property {property}"
+msgstr "Oggetto {object} proprietà di funzione {property}"
+
+msgid "The download calls this function of the device. The test does not call it, as that can change the device."
+msgstr "Lo scaricamento chiama questa funzione del dispositivo. Il test non la chiama, perché ciò può modificare il dispositivo."
+
 msgid "Filter devices (name, address)…"
 msgstr "Filtra dispositivi (nome, indirizzo)…"
 
@@ -1764,6 +1773,12 @@ msgstr "Attivato"
 
 msgid "Deactivated"
 msgstr "Disattivato"
+
+msgid "{count} group address now communicates in the clear:"
+msgid_plural "{count} group addresses now communicate in the clear:"
+msgstr[0] "{count} indirizzo di gruppo comunica ora in chiaro:"
+msgstr[1] "{count} di indirizzi di gruppo comunicano ora in chiaro:"
+msgstr[2] "{count} indirizzi di gruppo comunicano ora in chiaro:"
 
 msgid "A group object that requires secure communication would end up on a group address in the clear."
 msgstr "Un oggetto di comunicazione che richiede una comunicazione sicura finirebbe su un indirizzo di gruppo in chiaro."
@@ -2907,6 +2922,18 @@ msgstr "Sposta gruppo intermedio"
 msgid "The group has no free group address."
 msgstr "Il gruppo non ha indirizzi di gruppo liberi."
 
+msgid "There is no free group address left."
+msgstr "Non ci sono più indirizzi di gruppo liberi."
+
+msgid "The project has no such group object."
+msgstr "Il progetto non ha questo oggetto di comunicazione."
+
+msgid "{count} object got no group address:"
+msgid_plural "{count} objects got no group address:"
+msgstr[0] "{count} oggetto non ha ricevuto un indirizzo di gruppo:"
+msgstr[1] "{count} di oggetti non hanno ricevuto un indirizzo di gruppo:"
+msgstr[2] "{count} oggetti non hanno ricevuto un indirizzo di gruppo:"
+
 msgid "The main group has no free middle group."
 msgstr "Il gruppo principale non ha gruppi intermedi liberi."
 
@@ -3053,6 +3080,9 @@ msgstr "Nuovo indirizzo di gruppo"
 
 msgid "Cut"
 msgstr "Taglia"
+
+msgid "The element was deleted in the meantime."
+msgstr "L'elemento è stato eliminato nel frattempo."
 
 msgid "What was cut cannot be moved there."
 msgstr "L'elemento tagliato non può essere spostato lì."
@@ -3936,6 +3966,30 @@ msgstr "La libreria predefinita completa non è allegata a questo progetto."
 
 msgid "The project changed while choosing the library. Please import it again."
 msgstr "Il progetto è cambiato durante la scelta della libreria. Importala di nuovo."
+
+msgid "This is not an MDT device."
+msgstr "Questo non è un dispositivo MDT."
+
+msgid "The device at this address is not from MDT."
+msgstr "Il dispositivo a questo indirizzo non è di MDT."
+
+msgid "The device was changed while it was read. Please read it again."
+msgstr "Il dispositivo è cambiato durante la lettura. Leggerlo di nuovo."
+
+msgid "This device does not provide its hardware/software identity."
+msgstr "Questo dispositivo non fornisce la propria identità hardware/software."
+
+msgid "The device answered with an invalid hardware/software identity."
+msgstr "Il dispositivo ha risposto con un’identità hardware/software non valida."
+
+msgid "The device stopped answering before its hardware/software identity was read. Please read it again."
+msgstr "Il dispositivo ha smesso di rispondere prima che la sua identità hardware/software fosse letta. Leggerlo di nuovo."
+
+msgid "The firmware catalog stored in the project is damaged. The editor's own is used until one is imported again."
+msgstr "Il catalogo firmware salvato nel progetto è danneggiato. Viene usato quello dell’editor finché non ne viene importato di nuovo uno."
+
+msgid "This file contains no valid firmware catalog. Choose the MDT Firmware Update .etsapp or Firmware.zip."
+msgstr "Questo file non contiene un catalogo firmware valido. Scegliere il file .etsapp di MDT Firmware Update o Firmware.zip."
 
 msgid "Read Symbols from Device"
 msgstr "Leggi simboli dal dispositivo"
@@ -5959,3 +6013,57 @@ msgstr "Collegati: {addresses}"
 
 msgid "Pairs that already share a group address are left out, unless you enter a new one."
 msgstr "Le coppie che condividono già un indirizzo di gruppo vengono saltate, a meno che non ne inserisca uno nuovo."
+
+msgid "Suggest Functions…"
+msgstr "Suggerisci funzioni…"
+
+msgid "Suggest Functions"
+msgstr "Suggerisci funzioni"
+
+msgid "Lights and blinds found in the group addresses linked to the actuators. A socket looks like a light here: change its type."
+msgstr "Luci e veneziane trovate negli indirizzi di gruppo collegati agli attuatori. Una presa qui sembra una luce: cambiarne il tipo."
+
+msgid "No light or blind was found that is not in a function yet."
+msgstr "Non è stata trovata alcuna luce o veneziana che non sia già in una funzione."
+
+msgid "Add the rooms of the building first: every function is in one."
+msgstr "Aggiungere prima le stanze dell'edificio: ogni funzione si trova in una di esse."
+
+msgid "Searching for lights and blinds…"
+msgstr "Ricerca di luci e veneziane…"
+
+msgid "The search failed: {error}"
+msgstr "La ricerca non è riuscita: {error}"
+
+msgid "Filter suggestions…"
+msgstr "Filtra suggerimenti…"
+
+msgid "Choose a room"
+msgstr "Scegliere una stanza"
+
+msgid "Choose a room: {rooms}"
+msgstr "Scegliere una stanza: {rooms}"
+
+msgid "Possible Rooms"
+msgstr "Stanze possibili"
+
+msgid "Whole Building"
+msgstr "Intero edificio"
+
+msgid "Selected Suggestions"
+msgstr "Suggerimenti selezionati"
+
+msgid "Click a suggestion to change it. With {key} or Shift you select several and change them together."
+msgstr "Fare clic su un suggerimento per modificarlo. Con {key} o Maiusc se ne selezionano diversi e si modificano insieme."
+
+msgid "Tap the suggestions you want to change. Several are changed together."
+msgstr "Toccare i suggerimenti da modificare. Se sono più di uno, vengono modificati insieme."
+
+msgid "(different)"
+msgstr "(diversi)"
+
+msgid "To be created: {count}/{total}"
+msgstr "Da creare: {count}/{total}"
+
+msgid "Without a room: {count}"
+msgstr "Senza stanza: {count}"

@@ -1203,6 +1203,15 @@ msgstr "Таблиця фільтрації {address}"
 msgid "Object {object} property {property}"
 msgstr "Об'єкт {object} властивість {property}"
 
+msgid "Not compared"
+msgstr "Не порівнювалося"
+
+msgid "Object {object} function property {property}"
+msgstr "Об'єкт {object} функціональна властивість {property}"
+
+msgid "The download calls this function of the device. The test does not call it, as that can change the device."
+msgstr "Завантаження викликає цю функцію пристрою. Тест її не викликає, оскільки це може змінити пристрій."
+
 msgid "Filter devices (name, address)…"
 msgstr "Фільтрувати пристрої (ім'я, адреса)…"
 
@@ -1763,6 +1772,12 @@ msgstr "Активовано"
 
 msgid "Deactivated"
 msgstr "Деактивовано"
+
+msgid "{count} group address now communicates in the clear:"
+msgid_plural "{count} group addresses now communicate in the clear:"
+msgstr[0] "{count} групова адреса тепер обмінюється даними без шифрування:"
+msgstr[1] "{count} групові адреси тепер обмінюються даними без шифрування:"
+msgstr[2] "{count} групових адрес тепер обмінюються даними без шифрування:"
 
 msgid "A group object that requires secure communication would end up on a group address in the clear."
 msgstr "Груповий об'єкт, який вимагає захищеного обміну, опинився б на незахищеній груповій адресі."
@@ -2906,6 +2921,18 @@ msgstr "Перемістити середню групу"
 msgid "The group has no free group address."
 msgstr "У групі немає вільної групової адреси."
 
+msgid "There is no free group address left."
+msgstr "Вільних групових адрес більше немає."
+
+msgid "The project has no such group object."
+msgstr "У проєкті немає цього групового об'єкта."
+
+msgid "{count} object got no group address:"
+msgid_plural "{count} objects got no group address:"
+msgstr[0] "{count} об'єкт не отримав групової адреси:"
+msgstr[1] "{count} об'єкти не отримали групової адреси:"
+msgstr[2] "{count} об'єктів не отримали групової адреси:"
+
 msgid "The main group has no free middle group."
 msgstr "У головній групі немає вільної середньої групи."
 
@@ -3052,6 +3079,9 @@ msgstr "Нова групова адреса"
 
 msgid "Cut"
 msgstr "Вирізати"
+
+msgid "The element was deleted in the meantime."
+msgstr "Елемент тим часом було видалено."
 
 msgid "What was cut cannot be moved there."
 msgstr "Вирізане не можна перемістити туди."
@@ -3931,6 +3961,30 @@ msgstr "Повна стандартна бібліотека не прикріп
 
 msgid "The project changed while choosing the library. Please import it again."
 msgstr "Проєкт змінився під час вибору бібліотеки. Імпортуйте її знову."
+
+msgid "This is not an MDT device."
+msgstr "Це не пристрій MDT."
+
+msgid "The device at this address is not from MDT."
+msgstr "Пристрій за цією адресою вироблений не MDT."
+
+msgid "The device was changed while it was read. Please read it again."
+msgstr "Пристрій змінився під час читання. Прочитайте його знову."
+
+msgid "This device does not provide its hardware/software identity."
+msgstr "Цей пристрій не повідомляє свій ідентифікатор обладнання/ПЗ."
+
+msgid "The device answered with an invalid hardware/software identity."
+msgstr "Пристрій відповів недійсним ідентифікатором обладнання/ПЗ."
+
+msgid "The device stopped answering before its hardware/software identity was read. Please read it again."
+msgstr "Пристрій перестав відповідати до того, як було прочитано його ідентифікатор обладнання/ПЗ. Прочитайте його знову."
+
+msgid "The firmware catalog stored in the project is damaged. The editor's own is used until one is imported again."
+msgstr "Каталог прошивок, збережений у проєкті, пошкоджено. Доки каталог не буде імпортовано знову, використовується власний каталог редактора."
+
+msgid "This file contains no valid firmware catalog. Choose the MDT Firmware Update .etsapp or Firmware.zip."
+msgstr "Цей файл не містить дійсного каталогу прошивок. Виберіть файл .etsapp MDT Firmware Update або Firmware.zip."
 
 msgid "Read Symbols from Device"
 msgstr "Прочитати символи з пристрою"
@@ -5952,3 +6006,57 @@ msgstr "Зв'язані: {addresses}"
 
 msgid "Pairs that already share a group address are left out, unless you enter a new one."
 msgstr "Пари, які вже мають спільну групову адресу, пропускаються, якщо не ввести нову."
+
+msgid "Suggest Functions…"
+msgstr "Запропонувати функції…"
+
+msgid "Suggest Functions"
+msgstr "Запропонувати функції"
+
+msgid "Lights and blinds found in the group addresses linked to the actuators. A socket looks like a light here: change its type."
+msgstr "Світильники й жалюзі, знайдені за груповими адресами, пов'язаними з актуаторами. Розетка тут схожа на світильник: змініть її тип."
+
+msgid "No light or blind was found that is not in a function yet."
+msgstr "Не знайдено світильників або жалюзі, які ще не входять до функції."
+
+msgid "Add the rooms of the building first: every function is in one."
+msgstr "Спершу додайте кімнати будівлі: кожна функція розташована в одній із них."
+
+msgid "Searching for lights and blinds…"
+msgstr "Пошук світильників і жалюзі…"
+
+msgid "The search failed: {error}"
+msgstr "Пошук не вдався: {error}"
+
+msgid "Filter suggestions…"
+msgstr "Фільтр пропозицій…"
+
+msgid "Choose a room"
+msgstr "Виберіть кімнату"
+
+msgid "Choose a room: {rooms}"
+msgstr "Виберіть кімнату: {rooms}"
+
+msgid "Possible Rooms"
+msgstr "Можливі кімнати"
+
+msgid "Whole Building"
+msgstr "Уся будівля"
+
+msgid "Selected Suggestions"
+msgstr "Вибрані пропозиції"
+
+msgid "Click a suggestion to change it. With {key} or Shift you select several and change them together."
+msgstr "Клацніть пропозицію, щоб змінити її. З клавішею {key} або Shift можна вибрати кілька й змінити їх разом."
+
+msgid "Tap the suggestions you want to change. Several are changed together."
+msgstr "Торкніться пропозицій, які хочете змінити. Кілька пропозицій змінюються разом."
+
+msgid "(different)"
+msgstr "(різні)"
+
+msgid "To be created: {count}/{total}"
+msgstr "Буде створено: {count}/{total}"
+
+msgid "Without a room: {count}"
+msgstr "Без кімнати: {count}"

@@ -320,7 +320,14 @@ def enable_web_mode(
     active_hub = hub
     # The web file dialogs are the app's own: nested in the topmost open dialog, else after the
     # app's windows.
-    dialog.nested_content = hub.host.draw
+    exit_question = dialog.nested_content
+
+    def nested_content() -> None:
+        hub.host.draw()
+        if exit_question is not None:
+            exit_question()
+
+    dialog.nested_content = nested_content
     windowless(runner_params)
 
     callbacks = runner_params.callbacks
@@ -582,16 +589,26 @@ def enable_web_mode(
     print(f"XKNX Editor web UI: {url}", flush=True)
     logger.info("web UI listening on %s:%d, files in %s", options.host, port, files)
 
-    def stop(_signum: int, _frame: object) -> None:
-        # Like File > Exit; the next frame ends the app (an idle one is woken).
-        hello_imgui.get_runner_params().app_shall_exit = True
+    hub.show_page = lambda: webbrowser.open(url)
+
+    def request_exit(how: str) -> None:
+        # The next frame (an idle one is woken) asks like File > Exit, or ends what runs and then
+        # the app. A signal the app has not taken by the next one ends it without.
+        if how == hub.exit_request == "now":
+            hello_imgui.get_runner_params().app_shall_exit = True
+        hub.exit_request = how
         hub.wake.set()
+
+    def stop(_signum: int, _frame: object) -> None:
+        # From a terminal, a container or the program that started the editor: maybe nobody sees
+        # a question.
+        request_exit("now")
 
     for name in ("SIGINT", "SIGTERM", "SIGBREAK"):  # SIGBREAK: Ctrl+Break on Windows
         if hasattr(signal, name):
             signal.signal(getattr(signal, name), stop)
     if options.tray:
-        trays.extend(_start_tray(url, lambda: stop(0, None)))
+        trays.extend(_start_tray(url, lambda: request_exit("ask")))
     if options.local and options.open_browser:
         threading.Thread(
             target=_open_when_listening,

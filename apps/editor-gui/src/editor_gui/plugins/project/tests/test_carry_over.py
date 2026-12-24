@@ -371,6 +371,7 @@ def test_a_pasted_configuration_has_the_object_settings(
     steps = len(proj.history())
     plugin = _plugin(proj)
     plugin._device_config_clipboard = proj.copy_device_config(source)
+    plugin._topology_panel = SimpleNamespace(marked_with=lambda node: (node,))  # pyright: ignore[reportAttributeAccessIssue]
 
     plugin._on_paste_config(target, False, False, False)
     assert len(proj.history()) == steps
@@ -640,6 +641,7 @@ def test_paste_configuration_tells_what_a_plug_in_refuses(
     told: list[str] = []
     plugin._api.tell_refused = told.append  # pyright: ignore[reportAttributeAccessIssue]
     plugin._device_config_clipboard = proj.copy_device_config(source)
+    plugin._topology_panel = SimpleNamespace(marked_with=lambda node: (node,))  # pyright: ignore[reportAttributeAccessIssue]
     monkeypatch.setattr(plugin_providers, "provider_for", lambda _device: object())
     monkeypatch.setattr(proj, "_set_native_object_fields", lambda *_a: False)
 

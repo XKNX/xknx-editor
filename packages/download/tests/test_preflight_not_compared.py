@@ -19,6 +19,7 @@ from xknx.telegram.apci import (
 from xknxeditor.download.image import DownloadImage, MemorySegment
 from xknxeditor.download.preflight import (
     ByteRange,
+    FunctionCall,
     PreflightReport,
     PropertyDiff,
     SegmentDiff,
@@ -26,6 +27,12 @@ from xknxeditor.download.preflight import (
 from xknxeditor.download.procedure import LoadProcedureRunner
 from xknxeditor.download.programmer import DeviceProgrammer
 from xknxeditor.download.scope import DownloadScope
+from xknxeditor.namespaces.intermediate.ld_ctrl_invoke_function_prop_t import (
+    LdCtrlInvokeFunctionProp,
+)
+from xknxeditor.namespaces.intermediate.ld_ctrl_read_function_prop_t import (
+    LdCtrlReadFunctionProp,
+)
 from xknxeditor.namespaces.intermediate.ld_ctrl_write_mem_t import LdCtrlWriteMem
 from xknxeditor.namespaces.intermediate.ld_ctrl_write_prop_t import LdCtrlWriteProp
 
@@ -230,3 +237,58 @@ async def test_the_keys_of_a_secured_device_are_in_no_part_of_the_report(
     assert report.total_changed_bytes == 1
     for text in (repr(report), report.summary()):
         assert key.hex() not in text.lower() and repr(key)[2:-1] not in text
+
+
+async def test_a_function_property_is_named_and_not_called() -> None:
+    calls = (
+        LdCtrlInvokeFunctionProp(obj_idx=5, prop_id=70, inline_data=b"\x01"),
+        # Object type 11 is not in the device: a preview does not look for it.
+        LdCtrlInvokeFunctionProp(obj_type=11, occurrence=1, prop_id=71),
+        LdCtrlInvokeFunctionProp(obj_type=11, prop_id=71),
+        LdCtrlInvokeFunctionProp(obj_idx=5, prop_id=70, inline_data=b"\x02"),
+    )
+    device, plain = FakeDevice({0: 0}), FakeDevice({0: 0})
+    report = await _preview(device, *calls)
+    without = await _preview(plain)
+    assert report.function_calls == (
+        FunctionCall(70, object_index=5),
+        FunctionCall(71, object_type=11, occurrence=1),
+        FunctionCall(71, object_type=11),
+    )
+    # Nothing is sent for them, not even to find the object.
+    assert device.sent == plain.sent
+    assert report.incomplete and not report.nothing_compared and not report.has_changes
+    named = [
+        line for line in report.summary().splitlines() if "function property" in line
+    ]
+    assert named == [
+        f"  not compared: object {what}, only a download calls it"
+        for what in (
+            "5 function property 70",
+            "type 11 #2 function property 71",
+            "type 11 function property 71",
+        )
+    ]
+    # A procedure without one shows what it showed before.
+    assert not without.function_calls and not without.incomplete
+    assert "not compared" not in without.summary()
+
+
+async def test_reading_a_function_property_leaves_nothing_out() -> None:
+    """The download only reads it and keeps nothing of the answer."""
+    report = await _preview(
+        FakeDevice({0: 0}), LdCtrlReadFunctionProp(obj_idx=5, prop_id=70)
+    )
+    assert not report.function_calls and not report.incomplete
+
+
+async def test_naming_a_function_property_is_no_comparison() -> None:
+    control = LdCtrlInvokeFunctionProp(obj_idx=5, prop_id=70)
+    report = await LoadProcedureRunner(
+        _application(control),
+        DownloadImage((), ()),
+        DeviceProgrammer(FakeDevice({0: 0})),
+        controls=[control],
+    ).preflight()
+    assert report.function_calls == (FunctionCall(70, object_index=5),)
+    assert report.nothing_compared

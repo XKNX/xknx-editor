@@ -1200,6 +1200,15 @@ msgstr "Filtre tablosu {address}"
 msgid "Object {object} property {property}"
 msgstr "Nesne {object} özellik {property}"
 
+msgid "Not compared"
+msgstr "Karşılaştırılmadı"
+
+msgid "Object {object} function property {property}"
+msgstr "Nesne {object} işlev özelliği {property}"
+
+msgid "The download calls this function of the device. The test does not call it, as that can change the device."
+msgstr "Yükleme, cihazın bu işlevini çağırır. Test bunu çağırmaz, çünkü bu cihazı değiştirebilir."
+
 msgid "Filter devices (name, address)…"
 msgstr "Cihazları filtrele (ad, adres)…"
 
@@ -1760,6 +1769,11 @@ msgstr "Etkinleştirildi"
 
 msgid "Deactivated"
 msgstr "Devre dışı bırakıldı"
+
+msgid "{count} group address now communicates in the clear:"
+msgid_plural "{count} group addresses now communicate in the clear:"
+msgstr[0] "{count} grup adresi artık şifrelenmeden iletişim kuruyor:"
+msgstr[1] "{count} grup adresi artık şifrelenmeden iletişim kuruyor:"
 
 msgid "A group object that requires secure communication would end up on a group address in the clear."
 msgstr "Güvenli iletişim gerektiren bir grup nesnesi şifrelenmemiş bir grup adresine düşerdi."
@@ -2902,6 +2916,17 @@ msgstr "Orta grubu taşı"
 msgid "The group has no free group address."
 msgstr "Grupta boş grup adresi yok."
 
+msgid "There is no free group address left."
+msgstr "Boş grup adresi kalmadı."
+
+msgid "The project has no such group object."
+msgstr "Projede bu grup nesnesi yok."
+
+msgid "{count} object got no group address:"
+msgid_plural "{count} objects got no group address:"
+msgstr[0] "{count} nesne grup adresi almadı:"
+msgstr[1] "{count} nesne grup adresi almadı:"
+
 msgid "The main group has no free middle group."
 msgstr "Ana grupta boş orta grup yok."
 
@@ -3048,6 +3073,9 @@ msgstr "Yeni grup adresi"
 
 msgid "Cut"
 msgstr "Kes"
+
+msgid "The element was deleted in the meantime."
+msgstr "Öğe bu arada silindi."
 
 msgid "What was cut cannot be moved there."
 msgstr "Kesilen öğe oraya taşınamaz."
@@ -3872,6 +3900,30 @@ msgstr "Varsayılan kitaplığın tamamı bu projeye eklenmemiş."
 
 msgid "The project changed while choosing the library. Please import it again."
 msgstr "Kitaplık seçilirken proje değişti. Lütfen yeniden içe aktarın."
+
+msgid "This is not an MDT device."
+msgstr "Bu bir MDT cihazı değil."
+
+msgid "The device at this address is not from MDT."
+msgstr "Bu adresteki cihaz MDT'ye ait değil."
+
+msgid "The device was changed while it was read. Please read it again."
+msgstr "Cihaz okunurken değişti. Lütfen yeniden okuyun."
+
+msgid "This device does not provide its hardware/software identity."
+msgstr "Bu cihaz donanım/yazılım kimliğini sağlamıyor."
+
+msgid "The device answered with an invalid hardware/software identity."
+msgstr "Cihaz geçersiz bir donanım/yazılım kimliğiyle yanıt verdi."
+
+msgid "The device stopped answering before its hardware/software identity was read. Please read it again."
+msgstr "Cihaz, donanım/yazılım kimliği okunmadan önce yanıt vermeyi bıraktı. Lütfen yeniden okuyun."
+
+msgid "The firmware catalog stored in the project is damaged. The editor's own is used until one is imported again."
+msgstr "Projede kayıtlı donanım yazılımı kataloğu bozuk. Yeniden bir katalog içe aktarılana kadar düzenleyicinin kendi kataloğu kullanılır."
+
+msgid "This file contains no valid firmware catalog. Choose the MDT Firmware Update .etsapp or Firmware.zip."
+msgstr "Bu dosya geçerli bir donanım yazılımı kataloğu içermiyor. MDT Firmware Update .etsapp dosyasını veya Firmware.zip dosyasını seçin."
 
 msgid "Read Symbols from Device"
 msgstr "Cihazdan Sembolleri Oku"
@@ -5889,3 +5941,57 @@ msgstr "Bağlı: {addresses}"
 
 msgid "Pairs that already share a group address are left out, unless you enter a new one."
 msgstr "Zaten ortak bir grup adresi olan çiftler, yeni bir adres girmediğiniz sürece atlanır."
+
+msgid "Suggest Functions…"
+msgstr "Fonksiyon Öner…"
+
+msgid "Suggest Functions"
+msgstr "Fonksiyon Öner"
+
+msgid "Lights and blinds found in the group addresses linked to the actuators. A socket looks like a light here: change its type."
+msgstr "Aktüatörlere bağlı grup adreslerinde bulunan ışıklar ve panjurlar. Priz burada ışık gibi görünür: türünü değiştirin."
+
+msgid "No light or blind was found that is not in a function yet."
+msgstr "Henüz bir fonksiyonda olmayan ışık veya panjur bulunamadı."
+
+msgid "Add the rooms of the building first: every function is in one."
+msgstr "Önce binanın odalarını ekleyin: her fonksiyon bir odadadır."
+
+msgid "Searching for lights and blinds…"
+msgstr "Işıklar ve panjurlar aranıyor…"
+
+msgid "The search failed: {error}"
+msgstr "Arama başarısız oldu: {error}"
+
+msgid "Filter suggestions…"
+msgstr "Önerileri filtrele…"
+
+msgid "Choose a room"
+msgstr "Oda seçin"
+
+msgid "Choose a room: {rooms}"
+msgstr "Oda seçin: {rooms}"
+
+msgid "Possible Rooms"
+msgstr "Olası Odalar"
+
+msgid "Whole Building"
+msgstr "Tüm Bina"
+
+msgid "Selected Suggestions"
+msgstr "Seçilen Öneriler"
+
+msgid "Click a suggestion to change it. With {key} or Shift you select several and change them together."
+msgstr "Değiştirmek için bir öneriye tıklayın. {key} veya Shift ile birkaçını seçip birlikte değiştirirsiniz."
+
+msgid "Tap the suggestions you want to change. Several are changed together."
+msgstr "Değiştirmek istediğiniz önerilere dokunun. Birden fazlası birlikte değiştirilir."
+
+msgid "(different)"
+msgstr "(farklı)"
+
+msgid "To be created: {count}/{total}"
+msgstr "Oluşturulacak: {count}/{total}"
+
+msgid "Without a room: {count}"
+msgstr "Odasız: {count}"

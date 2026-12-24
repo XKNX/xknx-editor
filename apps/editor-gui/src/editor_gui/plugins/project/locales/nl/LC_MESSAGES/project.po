@@ -1482,6 +1482,15 @@ msgstr "geen"
 msgid "Object {object} property {property}"
 msgstr "Object {object} eigenschap {property}"
 
+msgid "Not compared"
+msgstr "Niet vergeleken"
+
+msgid "Object {object} function property {property}"
+msgstr "Object {object} functie-eigenschap {property}"
+
+msgid "The download calls this function of the device. The test does not call it, as that can change the device."
+msgstr "De download roept deze functie van het apparaat aan. De test roept haar niet aan, omdat dat het apparaat kan wijzigen."
+
 msgid "removed"
 msgstr "verwijderd"
 
@@ -1646,6 +1655,11 @@ msgstr "Een beveiligd groepsadres kan alleen worden toegewezen aan een beveiligd
 
 msgid "Not every device linked to this group address is commissioned securely, so it cannot be secured."
 msgstr "Niet alle apparaten die aan dit groepsadres zijn gekoppeld worden beveiligd in bedrijf gesteld, daarom kan het niet worden beveiligd."
+
+msgid "{count} group address now communicates in the clear:"
+msgid_plural "{count} group addresses now communicate in the clear:"
+msgstr[0] "{count} groepsadres communiceert nu onversleuteld:"
+msgstr[1] "{count} groepsadressen communiceren nu onversleuteld:"
 
 msgid "A group object that requires secure communication would end up on a group address in the clear."
 msgstr "Een groepsobject dat beveiligde communicatie vereist, zou op een onversleuteld groepsadres terechtkomen."
@@ -2931,6 +2945,17 @@ msgstr "Middengroep verplaatsen"
 msgid "The group has no free group address."
 msgstr "De groep heeft geen vrij groepsadres."
 
+msgid "There is no free group address left."
+msgstr "Er is geen vrij groepsadres meer."
+
+msgid "The project has no such group object."
+msgstr "Het project heeft dit groepsobject niet."
+
+msgid "{count} object got no group address:"
+msgid_plural "{count} objects got no group address:"
+msgstr[0] "{count} object heeft geen groepsadres gekregen:"
+msgstr[1] "{count} objecten hebben geen groepsadres gekregen:"
+
 msgid "The main group has no free middle group."
 msgstr "De hoofdgroep heeft geen vrije middengroep."
 
@@ -3077,6 +3102,9 @@ msgstr "Nieuw groepsadres"
 
 msgid "Cut"
 msgstr "Knippen"
+
+msgid "The element was deleted in the meantime."
+msgstr "Het element is intussen verwijderd."
 
 msgid "What was cut cannot be moved there."
 msgstr "Wat geknipt is, kan daar niet naartoe worden verplaatst."
@@ -3903,6 +3931,30 @@ msgstr "De volledige standaardbibliotheek is niet bij dit project gevoegd."
 
 msgid "The project changed while choosing the library. Please import it again."
 msgstr "Het project is gewijzigd tijdens het kiezen van de bibliotheek. Importeer deze opnieuw."
+
+msgid "This is not an MDT device."
+msgstr "Dit is geen MDT-apparaat."
+
+msgid "The device at this address is not from MDT."
+msgstr "Het apparaat op dit adres is niet van MDT."
+
+msgid "The device was changed while it was read. Please read it again."
+msgstr "Het apparaat is tijdens het uitlezen gewijzigd. Lees het opnieuw uit."
+
+msgid "This device does not provide its hardware/software identity."
+msgstr "Dit apparaat geeft zijn hardware-/software-identiteit niet door."
+
+msgid "The device answered with an invalid hardware/software identity."
+msgstr "Het apparaat antwoordde met een ongeldige hardware-/software-identiteit."
+
+msgid "The device stopped answering before its hardware/software identity was read. Please read it again."
+msgstr "Het apparaat antwoordde niet meer voordat de hardware-/software-identiteit was uitgelezen. Lees het opnieuw uit."
+
+msgid "The firmware catalog stored in the project is damaged. The editor's own is used until one is imported again."
+msgstr "De firmwarecatalogus in het project is beschadigd. De eigen catalogus van de editor wordt gebruikt totdat er opnieuw een wordt geïmporteerd."
+
+msgid "This file contains no valid firmware catalog. Choose the MDT Firmware Update .etsapp or Firmware.zip."
+msgstr "Dit bestand bevat geen geldige firmwarecatalogus. Kies de .etsapp van MDT Firmware Update of Firmware.zip."
 
 msgid "Read Symbols from Device"
 msgstr "Symbolen van apparaat lezen"
@@ -5923,3 +5975,57 @@ msgstr "Gekoppeld: {addresses}"
 
 msgid "Pairs that already share a group address are left out, unless you enter a new one."
 msgstr "Paren die al een groepsadres delen, worden overgeslagen, tenzij u een nieuw adres invoert."
+
+msgid "Suggest Functions…"
+msgstr "Functies voorstellen…"
+
+msgid "Suggest Functions"
+msgstr "Functies voorstellen"
+
+msgid "Lights and blinds found in the group addresses linked to the actuators. A socket looks like a light here: change its type."
+msgstr "Lampen en jaloezieën gevonden in de groepsadressen die aan de actoren zijn gekoppeld. Een stopcontact lijkt hier op een lamp: wijzig het type."
+
+msgid "No light or blind was found that is not in a function yet."
+msgstr "Er is geen lamp of jaloezie gevonden die nog niet in een functie zit."
+
+msgid "Add the rooms of the building first: every function is in one."
+msgstr "Voeg eerst de kamers van het gebouw toe: elke functie zit in een kamer."
+
+msgid "Searching for lights and blinds…"
+msgstr "Lampen en jaloezieën zoeken…"
+
+msgid "The search failed: {error}"
+msgstr "Het zoeken is mislukt: {error}"
+
+msgid "Filter suggestions…"
+msgstr "Voorstellen filteren…"
+
+msgid "Choose a room"
+msgstr "Kies een kamer"
+
+msgid "Choose a room: {rooms}"
+msgstr "Kies een kamer: {rooms}"
+
+msgid "Possible Rooms"
+msgstr "Mogelijke kamers"
+
+msgid "Whole Building"
+msgstr "Hele gebouw"
+
+msgid "Selected Suggestions"
+msgstr "Geselecteerde voorstellen"
+
+msgid "Click a suggestion to change it. With {key} or Shift you select several and change them together."
+msgstr "Klik op een voorstel om het te wijzigen. Met {key} of Shift selecteert u er meerdere en wijzigt u ze samen."
+
+msgid "Tap the suggestions you want to change. Several are changed together."
+msgstr "Tik op de voorstellen die u wilt wijzigen. Meerdere worden samen gewijzigd."
+
+msgid "(different)"
+msgstr "(verschillend)"
+
+msgid "To be created: {count}/{total}"
+msgstr "Wordt aangemaakt: {count}/{total}"
+
+msgid "Without a room: {count}"
+msgstr "Zonder kamer: {count}"

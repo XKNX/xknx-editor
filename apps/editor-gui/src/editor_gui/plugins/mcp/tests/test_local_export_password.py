@@ -9,6 +9,7 @@ from unittest.mock import Mock
 import pytest
 from fastmcp import Client
 
+from editor_gui.export_snapshot import ExportSnapshot
 from editor_gui.plugins.mcp.server import build_server
 from xknxeditor.proj import EtsExportError
 
@@ -36,12 +37,14 @@ async def test_local_export_forwards_password(
 
     def stage_then_change(fn: Callable[[], Any], *, timeout: float) -> Any:
         result = run_locked(fn, timeout=timeout)
-        if change_after_staging:
+        if change_after_staging and isinstance(result, ExportSnapshot):
             project.set_project_password("changed-password")
         return result
 
     monkeypatch.setattr(ctx, "run_locked", stage_then_change)
-    stage = Mock(return_value=SimpleNamespace(unverifiable_files=[]))
+    stage = Mock(
+        return_value=SimpleNamespace(missing_references=[], unverifiable_files=[])
+    )
     signer = Mock(
         return_value=SimpleNamespace(
             certificate_written=True,

@@ -1422,6 +1422,9 @@ def _collect_scope_writes(
         members = [up for up in item.parameter if up.id in referenced]
         if any(up.id in values for up in item.parameter):
             _collect_union(item, values, ms, target, gated=True, ranks=ranks)
+            hidden = [up for up in members if up.id not in values]
+            if hidden and keep:
+                _collect_kept(item, ms, target, hidden)
         elif members and defaults:
             _collect_union(item, {}, ms, target)
         elif members and keep:
@@ -1517,7 +1520,8 @@ def collect_writes(
     """Gather every parameter write into a Writes bundle, split into mem and prop.
 
     With ``inactive_ranges``, an application downloading invisible parameters as
-    ``Background`` also yields the ranges of inactive parameters, marked ``keep``.
+    ``Background`` also yields the ranges of inactive parameters, marked ``keep``, those
+    of union members hidden beside a shown one included.
     """
     out = Writes()
     s = app.static
@@ -1570,6 +1574,9 @@ def collect_writes(
                 gated=active_ids is not None,
                 ranks=ranks,
             )
+            hidden = [up for up in members if up.id not in overrides]
+            if hidden and active_ids is not None:
+                _collect_kept(item, None, target, hidden)
 
         if state is None or ranks is None:
             for item in s.parameters.choice:

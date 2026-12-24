@@ -14,6 +14,7 @@ class MasterManufacturer:
     id: str
     number: int
     default_language: str | None
+    name: str = ""
 
 
 @dataclass(slots=True)
@@ -68,6 +69,7 @@ class MasterData:
                     ident,
                     int(el.get("KnxManufacturerId", "0")),
                     el.get("DefaultLanguage"),
+                    el.get("Name") or ident,
                 )
                 self.manufacturers[ident] = m
                 self.manufacturers_by_number[m.number] = m

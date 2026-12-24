@@ -105,7 +105,7 @@ XKNX-Editor.exe --password-file=C:\Users\Me\xknx-password.txt C:\Projekte\Haus.x
 | `--new-instance` | Start another editor without offering to switch to one that runs already |
 | `--no-bus-writes` | Read from the bus only: Settings > Connection > Block Bus Writes stays on until the editor ends (downloads, address changes, restarts and group writes are refused, also for MCP clients) |
 | `--no-connect` | Connect to no KNX interface at start, whatever Settings > Connection > Connect at Startup says |
-| `--log-frames` | Log every frame sent to and received from the KNX interface, raw (for error reports) |
+| `--log-frames` | Log every frame sent to and received from the KNX interface, raw (for error reports). The log can then contain keys and passwords, so do not post it publicly |
 | `--profile` | Print where the time went when the editor ends (for developers) |
 | `-h`, `--help` | List all options and end |
 
@@ -138,7 +138,8 @@ all its text columns. Bulk actions use only the selected, shown objects.
 A coupler's context menu shows and exports (CSV) the group-address filter table it routes.
 Group addresses used through a tunnel of an IP interface, for example by Home Assistant, are assigned
 to it in the Device panel, so that the couplers let them through. Inside Home Assistant the editor
-suggests those that are missing.
+suggests those that are missing. In the Buildings view, "Suggest Functions…" suggests functions for
+the lights and blinds the project controls, with their room.
 **Extended Copy** (Tools) copies devices, building parts, trades, areas, lines, segments, groups or
 group addresses many times with what is in them, linking the same group addresses, none, or new ones
 per copy (central ones stay shared), numbered and renamed as you choose, with a preview.

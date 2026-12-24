@@ -14,6 +14,7 @@ from typing import Any, cast
 import pytest
 from fastmcp import Client
 from fastmcp.exceptions import ToolError
+from xknx.telegram import IndividualAddress
 
 from editor_gui.plugins.connection.service import ConnectionService
 from editor_gui.plugins.mcp.server import build_server
@@ -394,6 +395,59 @@ def test_queued_timeout_rechecks_completion_before_canceling(
         assert bus.cancelled()
 
 
+@pytest.mark.parametrize("unwind", [0.0, 5.0])
+@pytest.mark.parametrize(
+    ("asked", "reason"),
+    [
+        (
+            "serial_number_question",
+            "it was waiting for an answer: the device has the serial number 00FAD6B25D85, the "
+            "project 00FAE70AA822 (connection_answer_serial_number)",
+        ),
+        (
+            "full_download_question",
+            "it was waiting for an answer: whether to overwrite the application in the device "
+            "(connection_answer_overwrite)",
+        ),
+        ("answered", None),
+        (None, None),
+    ],
+)
+def test_a_timeout_names_the_question_nobody_answered(
+    tmp_path: Path, asked: str | None, reason: str | None, unwind: float
+) -> None:
+    from editor_gui.plugins.project.program_queue import ProgramQueue, QueueItem
+    from xknxeditor.download.scope import DownloadScope
+
+    ctx = _build_ctx(tmp_path)
+    bus: Future[Any] = Future()
+    queue = ProgramQueue(is_busy=lambda: False, start=lambda item: bus)
+    item = QueueItem(1, "1.1.5", "Dimmer", DownloadScope.FULL, ended=Future())
+    queue.enqueue(item)
+    item.serial_number_asked = (
+        bytes.fromhex("00FAD6B25D85"),
+        bytes.fromhex("00FAE70AA822"),
+    )
+    question: Future[bool] = Future()
+    if asked == "full_download_question":
+        item.full_download_question = question
+    elif asked is not None:
+        item.serial_number_question = question
+    if asked == "answered":
+        question.set_result(True)
+
+    def cancel(canceled: QueueItem) -> None:
+        # The end of the download takes its question back.
+        queue.cancel_item(canceled)
+        item.full_download_question = item.serial_number_question = None
+
+    ctx.api.cancel_operation = cancel
+    with pytest.raises(ToolError) as raised:
+        wait_for_operation(ctx, item, 0, unwind=unwind)
+    ended = "the operation did not finish within 0 s and was canceled"
+    assert str(raised.value) == (f"{ended}; {reason}" if reason else ended)
+
+
 @pytest.mark.parametrize("sent", [True, False, None])
 def test_a_reset_that_was_sent_is_not_told_as_canceled(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, sent: bool | None
@@ -434,7 +488,9 @@ def test_a_reset_that_was_sent_is_not_told_as_canceled(
     elif sent is None:
         # The connection is lost, so the reset has not ended yet.
         monkeypatch.setattr(connection_tools, "_UNWIND_TIMEOUT", 0.05)
-        with pytest.raises(ToolError, match="may have reached the device"):
+        with pytest.raises(
+            ToolError, match=r"may have reached the device.*\(operation_id \d+\)"
+        ):
             run_queued_action(ctx, 1, "reset", 0)
     else:
         with pytest.raises(ToolError, match="s and was canceled"):
@@ -506,7 +562,60 @@ async def test_an_unload_running_too_long_tells_that_its_reset_was_sent(
             scope=scope,
             timeout=0.2,
         )
+    # Its entry in the operations, which there is none of without the queue.
+    assert (unloaded.pop("operation_id", None) is not None) is queued
     assert unloaded == {"status": "not_confirmed", "node_id": node_id, "scope": scope}
+
+
+@pytest.mark.skipif(not _FIXTURE.exists(), reason="knxprod fixture missing")
+@pytest.mark.parametrize("queued", [True, False])
+async def test_an_overwrite_running_too_long_tells_of_the_programming_mode(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, queued: bool
+) -> None:
+    """Canceled, it could not switch the device off again."""
+    from editor_gui.plugins.project.program_queue import ProgramQueue, QueueItem
+    from xknxeditor.download.errors import ProgrammingModeLeftOn
+
+    ctx = _build_ctx(tmp_path)
+    connection = ctx.api.connection
+    monkeypatch.setattr(ConnectionService, "xknx", property(lambda self: object()))
+    future: Future[Any] = Future()
+    monkeypatch.setattr(connection, "program_device", lambda *_a, **_k: future)
+    error = ProgrammingModeLeftOn("Canceled", IndividualAddress("1.1.9"))
+
+    def cancel(_future: Future[Any]) -> None:
+        threading.Timer(0.1, lambda: future.set_exception(error)).start()
+
+    monkeypatch.setattr(connection, "cancel_operation", cancel)
+    if queued:
+        queue = ProgramQueue(
+            is_busy=lambda: False, start=lambda _item: future, cancel=cancel
+        )
+
+        def queue_program(
+            node_id: int, scope: Any, *, origin: str, **_options: Any
+        ) -> QueueItem:
+            item = QueueItem(
+                node_id, "1.1.5", "D", scope, origin=origin, ended=Future()
+            )
+            queue.enqueue(item)
+            return item
+
+        ctx.api.queue_program = queue_program
+        ctx.api.cancel_operation = lambda _item: queue.cancel_current()
+    async with Client(build_server(ctx)) as client:
+        (node_id,) = await _devices(client, tmp_path, "1.1.5")
+        with pytest.raises(ToolError) as told:
+            await _data(
+                client,
+                "connection_program_device",
+                node_id=node_id,
+                scope="OVERWRITE_INDIVIDUAL_ADDRESS",
+                current_address="1.1.9",
+                timeout=0.2,
+            )
+    assert "was canceled" in str(told.value)
+    assert str(told.value).endswith(str(error))
 
 
 def test_an_unload_that_could_not_be_recorded_is_not_called_canceled() -> None:

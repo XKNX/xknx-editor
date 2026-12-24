@@ -1,5 +1,5 @@
 """The whole editor in the browser UI on a phone's screen, used with nothing but what a finger and
-the phone's keyboard send. It runs in a process of its own (see :func:`run_app`): the app and
+the phone's keyboard send (or with a mouse, on a screen of any size). It runs in a process of its own (see :func:`run_app`): the app and
 hello_imgui leave more behind than a test may."""
 
 from __future__ import annotations
@@ -155,7 +155,25 @@ class Phone:
         hub: Any = self.hub
         hub._loop.call_soon_threadsafe(hub._on_disconnect, None)
 
+    def show_on(self, width: float, height: float) -> Steps:
+        """The browser's window gets this size."""
+        self.send(t="size", w=width, h=height, r=1)
+        yield 4
+
     # What the user does
+
+    def click_at(self, x: float, y: float) -> Steps:
+        """With the mouse."""
+        self.send(t="move", x=x, y=y)
+        yield 2
+        self.send(t="button", b=0, d=True)
+        yield 2
+        self.send(t="button", b=0, d=False)
+        yield 6
+
+    def click(self, text: str) -> Steps:
+        yield from self.wait(text)
+        yield from self.click_at(*self.middle(text))
 
     def find(self, text: str) -> str | None:
         """The label drawn now with this text: the whole of it, or what is shown of it."""
@@ -189,9 +207,10 @@ class Phone:
         yield from self.wait(text)
         yield from self.tap_at(*self.middle(text))
 
-    def tap_at(self, x: float, y: float) -> Steps:
+    def tap_at(self, x: float, y: float, rest: int = 2) -> Steps:
+        """The finger is down for ``rest`` frames."""
         self.finger("down", x, y)
-        yield 2
+        yield rest
         self.finger("up", x, y)
         yield 12
 
@@ -285,11 +304,13 @@ def _note_items(phone: Phone) -> None:
             )
             if seen[2] - seen[0] > 4 and seen[3] - seen[1] > 4 and not window.hidden:
                 phone.drawing[label] = seen
+                if real is menu_item:  # a tab can have the same label
+                    phone.drawing[f"menu:{label}"] = seen
             return result
 
         return item
 
-    begin_menu = imgui.begin_menu
+    begin_menu, menu_item = imgui.begin_menu, imgui.menu_item
     for name in _ITEMS:
         setattr(imgui, name, noted(getattr(imgui, name)))
 
@@ -319,35 +340,18 @@ def _note_panels(phone: Phone) -> None:
                 )
 
 
-def run_app(folder: Path, script: Callable[[Phone], Steps]) -> None:
-    """Start the editor with its data in ``folder`` and a project "house.xknx" in the browser
-    UI's file folder, go through ``script`` and end it."""
-    for name in ("XDG_DATA_HOME", "WIN_PD_OVERRIDE_LOCAL_APPDATA"):
-        os.environ[name] = str(folder)
-    from imgui_bundle import hello_imgui
-
-    from editor_gui import main, web
-    from editor_gui.master_data import MasterDataInfo
+def _make_project(product: bytes, files: Path) -> None:
     from editor_gui.plugins.base import Logger
     from editor_gui.plugins.catalog.service import CatalogService
     from editor_gui.plugins.logger.service import LogService
     from editor_gui.plugins.project.service import ProjectService
-    from editor_gui.settings import config_dir, save_settings
-    from editor_gui.web import touch
-    from xknxeditor.prod.master import parse_master_xml
+    from editor_gui.settings import config_dir
 
-    assert config_dir().is_relative_to(folder)  # never the user's own data
-    save_settings("app", {"locale": "en", "update_check_enabled": False})
-    product, master_xml = _product()
-    master = parse_master_xml(master_xml)
-    info = MasterDataInfo(version=0, date="", source="cached")
-    main.load_master = lambda: (master, info)
     catalog = CatalogService(config_dir() / "catalog.xknxcatalog")
     catalog.import_knxprod_data(product)
     (entry,) = catalog.get_products()
     project = ProjectService(catalog)
     project.set_logger(Logger(LogService(), "test"))
-    files = config_dir() / "files"
     files.mkdir()
     project.new(files / "house.xknx")
     for name in ("Hall", "Kitchen"):
@@ -361,6 +365,38 @@ def run_app(folder: Path, script: Callable[[Phone], Steps]) -> None:
     (building,) = project.get_space_tree()
     project.create_space(building.id, "Room", "Room")
     project.close()
+
+
+def run_app(
+    folder: Path,
+    script: Callable[[Phone], Steps],
+    screen: tuple[int, int] = SCREEN,
+) -> None:
+    """Start the editor with its data in ``folder`` and a project "house.xknx" in the browser
+    UI's file folder, go through ``script`` and end it. The same folder again is a restart."""
+    for name in ("XDG_DATA_HOME", "XDG_CACHE_HOME", "WIN_PD_OVERRIDE_LOCAL_APPDATA"):
+        os.environ[name] = str(folder)
+    from imgui_bundle import hello_imgui
+
+    from editor_gui import main, runtime, web
+    from editor_gui.cache import cache_dir
+    from editor_gui.master_data import MasterDataInfo
+    from editor_gui.settings import config_dir, save_settings
+    from editor_gui.web import touch
+    from xknxeditor.prod.master import parse_master_xml
+
+    # never the user's own data
+    assert config_dir().is_relative_to(folder) and cache_dir().is_relative_to(folder)
+    files = config_dir() / "files"
+    first = not files.exists()
+    if first:
+        save_settings("app", {"locale": "en", "update_check_enabled": False})
+    product, master_xml = _product()
+    master = parse_master_xml(master_xml)
+    info = MasterDataInfo(version=0, date="", source="cached")
+    runtime.load_master = lambda: (master, info)
+    if first:
+        _make_project(product, files)
 
     # Every frame takes a sixtieth of a second for the app, however long it really took.
     clock = [time.monotonic()]
@@ -382,7 +418,7 @@ def run_app(folder: Path, script: Callable[[Phone], Steps]) -> None:
         params.fps_idling.fps_max = 0.0  # as fast as the frames come
         phone = Phone(apps[0], hub, clock, fingers)
         _note_items(phone)
-        phone.send(t="size", w=SCREEN[0], h=SCREEN[1], r=2)
+        phone.send(t="size", w=screen[0], h=screen[1], r=2)
         after_swap = params.callbacks.after_swap
         before_render = params.callbacks.before_imgui_render
         steps = script(phone)

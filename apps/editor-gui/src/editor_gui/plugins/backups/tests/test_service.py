@@ -564,6 +564,8 @@ def test_a_replaced_file_that_cannot_be_copied_is_reported(
     env: Env, temporary: Path, monkeypatch: pytest.MonkeyPatch, step: str
 ) -> None:
     earlier = _wait(env.backups.create())
+    # The backup is there a moment before its thread ends, and a tick until then does nothing.
+    env.backups.wait_idle(30)
     env.later(minutes=5)
 
     def fail(*_args: Any, **_kwargs: Any) -> None:

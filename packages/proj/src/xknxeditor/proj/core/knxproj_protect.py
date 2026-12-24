@@ -23,7 +23,7 @@ import re
 import struct
 import zipfile
 import zlib
-from collections.abc import Mapping
+from collections.abc import Mapping, MutableMapping
 from datetime import datetime
 from pathlib import Path
 from typing import Any
@@ -66,13 +66,15 @@ def archive_schema(master_xml: bytes) -> int:
     return int(match.group(1))
 
 
-def protect_project_folder(members: dict[str, bytes], pid: str, password: str) -> None:
+def protect_project_folder(
+    members: MutableMapping[str, bytes], pid: str, password: str
+) -> None:
     """Replace the project folder ``pid/`` in the archive ``members`` with its encrypted
     ``pid.zip``, encrypted for the schema of the archive's ``knx_master.xml``."""
     prefix = f"{pid}/"
     files = {
-        path[len(prefix) :]: data
-        for path, data in members.items()
+        path[len(prefix) :]: members[path]
+        for path in members
         if path.startswith(prefix)
     }
     for path in files:

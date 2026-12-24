@@ -652,6 +652,12 @@ msgstr "Operasjoner ikke fullført"
 msgid "Operations on the bus are still running or waiting. If you exit now, a running download stops partway and can leave its device partially loaded, and waiting operations are dropped."
 msgstr "Det kjører eller venter fortsatt operasjoner på bussen. Hvis du avslutter nå, stopper en pågående nedlasting midtveis og kan etterlate enheten bare delvis lastet, og ventende operasjoner forkastes."
 
+msgid "Tasks are still running. If you exit now, they are canceled, or finished first if they cannot be canceled:"
+msgstr "Det kjører fortsatt oppgaver. Hvis du avslutter nå, avbrytes de, eller de fullføres først hvis de ikke kan avbrytes:"
+
+msgid "The editor exits once these tasks have ended. A task that does not end is cut off after a while."
+msgstr "Editoren avsluttes når disse oppgavene er ferdige. En oppgave som ikke blir ferdig, stoppes etter en stund."
+
 msgid "Exit Anyway"
 msgstr "Avslutt likevel"
 
@@ -964,8 +970,32 @@ msgstr "Maskinvare"
 msgid "Registered"
 msgstr "Registrert"
 
-msgid "{name} was already in the catalog, nothing new imported"
-msgstr "{name} var allerede i katalogen, ingenting nytt importert"
+msgid "Not imported"
+msgstr "Ikke importert"
+
+msgid "Program missing"
+msgstr "Program mangler"
+
+msgid "Left out, as it could not be converted ({count}):"
+msgstr "Utelatt fordi det ikke kunne konverteres ({count}):"
+
+msgid "Application program {name}: {reason}"
+msgstr "Applikasjonsprogram {name}: {reason}"
+
+msgid "Additional file {name}: {reason}"
+msgstr "Tilleggsfil {name}: {reason}"
+
+msgid "More, all of them in the log: {count}"
+msgstr "Flere, alle finnes i loggen: {count}"
+
+msgid "No products found in {name}, nothing was imported"
+msgstr "Fant ingen produkter i {name}, ingenting ble importert"
+
+msgid "Import of {name} failed: {error}"
+msgstr "Import av {name} mislyktes: {error}"
+
+msgid "Files not imported ({count}):"
+msgstr "Filer som ikke ble importert ({count}):"
 
 msgid "Product Catalog Import"
 msgstr "Import av produktkatalog"
@@ -1131,6 +1161,9 @@ msgstr "Størrelse før"
 
 msgid "Size after"
 msgstr "Størrelse etter"
+
+msgid "The project was changed meanwhile and more would be removed now. Nothing was removed yet, please check the list again."
+msgstr "Prosjektet er endret i mellomtiden, og nå ville mer blitt fjernet. Ingenting er fjernet ennå, kontroller listen på nytt."
 
 msgid "Compacting cancelled, the project was not changed"
 msgstr "Komprimering avbrutt, prosjektet ble ikke endret"
@@ -1320,6 +1353,15 @@ msgstr "Start en til"
 
 msgid "That XKNX Editor has ended in the meantime."
 msgstr "Den XKNX Editor-instansen er avsluttet i mellomtiden."
+
+msgid "That XKNX Editor does not answer."
+msgstr "Den XKNX Editor-instansen svarer ikke."
+
+msgid "{name} opens once the operations on the bus have ended."
+msgstr "{name} åpnes når operasjonene på bussen er avsluttet."
+
+msgid "Not opened, as only one project can be open at a time: {names}"
+msgstr "Ikke åpnet, siden bare ett prosjekt kan være åpent om gangen: {names}"
 
 msgid "Project Already Open"
 msgstr "Prosjektet er allerede åpent"
@@ -1557,6 +1599,24 @@ msgstr "Søk i innstillinger"
 
 msgid "No setting matches the search."
 msgstr "Ingen innstilling samsvarer med søket."
+
+msgid "This value cannot be used and is not saved."
+msgstr "Denne verdien kan ikke brukes og lagres ikke."
+
+msgid "The settings file {file} is damaged. Its settings are back to the defaults."
+msgstr "Innstillingsfilen {file} er skadet. Innstillingene i den er tilbake til standardverdiene."
+
+msgid "The damaged file was kept as {file}."
+msgstr "Den skadede filen ble beholdt som {file}."
+
+msgid "The settings file {file} cannot be read. Its settings are back to the defaults."
+msgstr "Innstillingsfilen {file} kan ikke leses. Innstillingene i den er tilbake til standardverdiene."
+
+msgid "Settings cannot be saved in {folder}. Changes are lost when the editor ends."
+msgstr "Innstillinger kan ikke lagres i {folder}. Endringer går tapt når editoren avsluttes."
+
+msgid "The settings that protect the bus cannot be read, so Block Bus Writes is on. Check it and the Protected Group Addresses in Settings > Connection."
+msgstr "Innstillingene som beskytter bussen, kan ikke leses, så «Blokker skriving til bussen» er på. Kontroller den og «Beskyttede Gruppeadresser» i Innstillinger > Tilkobling."
 
 msgid "General"
 msgstr "Generelt"

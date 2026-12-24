@@ -15,7 +15,6 @@ import threading
 import time
 import xml.etree.ElementTree as ET
 import zipfile
-from collections import Counter
 from collections.abc import (
     Callable,
     Collection,
@@ -113,6 +112,7 @@ from editor_gui.plugins.project.service_mixins.downloads import (
     DownloadsMixin,
 )
 from editor_gui.plugins.project.service_mixins.downloads import IpSettings as IpSettings
+from editor_gui.plugins.project.service_mixins.functions import FunctionsMixin
 from editor_gui.plugins.project.service_mixins.group_links import (
     Assignment as Assignment,
 )
@@ -261,7 +261,7 @@ from xknxeditor.proj.core.export_inputs import (
     ExportCacheRows,
     TreeRow,
 )
-from xknxeditor.proj.core.ga_export import GaCsvExport
+from xknxeditor.proj.core.ga_export import GaCsvExport, NewGaProject
 from xknxeditor.proj.core.ga_export import write_ga_csv as _write_ga_csv
 from xknxeditor.proj.core.medium import (
     MEDIUM_NAMES,
@@ -276,7 +276,7 @@ from xknxeditor.proj.core.medium import (
 from xknxeditor.proj.core.paste import GroupAddressCopy, PasteOptions
 from xknxeditor.proj.core.product_data import Row
 from xknxeditor.proj.core.project_secrets import check_project_password
-from xknxeditor.proj.core.service import DEFAULT_MULTICAST_ADDRESS
+from xknxeditor.proj.core.service import DEFAULT_MULTICAST_ADDRESS, BinaryDataEntry
 from xknxeditor.proj.core.space_rules import SpaceRuleError
 
 if TYPE_CHECKING:
@@ -499,7 +499,8 @@ class _DeviceInputs:
     com_objects: tuple[_ComObjectOverrides, ...]
     # Raw plug-in blobs attached to the device row (e.g. the Siemens N141/03 DCA
     # ``BLOB_PARA``). Carried through so :func:`_compute_device` can hand the live
-    # SQLAlchemy-mapped rows to the ``Device`` without re-querying.
+    # SQLAlchemy-mapped rows to the ``Device`` without re-querying; copies of them
+    # (``BinaryDataEntry``) for an evaluation on another thread.
     binary_data: tuple[Any, ...] = ()
     # Gives the product's factory image (see Device.factory_image).
     factory_image: Callable[[], FactoryData | None] | None = None
@@ -1277,6 +1278,7 @@ class ProjectService(
     SecurityMixin,
     ProjectInfoMixin,
     GroupLinksMixin,
+    FunctionsMixin,
     TopologyMixin,
     NavigationMixin,
     Declared,
@@ -1329,6 +1331,10 @@ class ProjectService(
         self._listeners: dict[str, list[Callable[..., Any]]] = {}
         # Messages about the local copy of a project on a network drive: (level, text).
         self._notices: list[tuple[str, str]] = []
+        # The group addresses edits put in the clear, not told yet (see noticing_unsecured), and
+        # whether the running edit looks for them.
+        self._unsecured: set[int] = set()
+        self._noticing_unsecured = False
         # Where the running edit collects the links it removes (see collect_removed_links).
         self._removed_links_seen: list[RemovedLink] | None = None
         self._refuse_removed_links = False
@@ -1878,6 +1884,18 @@ class ProjectService(
         self._io_lock.release()
         return False
 
+    @contextlib.contextmanager
+    def reading(self) -> Generator[bool]:
+        """Holds the project for the reads in the block, unless another thread does; whether they
+        give the project's data. Otherwise they return placeholders, which say nothing about what
+        is in the project."""
+        held = self._io_lock.acquire(blocking=False)
+        try:
+            yield held
+        finally:
+            if held:
+                self._io_lock.release()
+
     @property
     def io_lock(self) -> threading.RLock:
         """The guard shared with catalog operations and background project opens."""
@@ -2191,9 +2209,12 @@ class ProjectService(
         return list(self._notices)
 
     def take_notices(self) -> list[tuple[str, str]]:
-        """The messages about local copies since the last call, as (level, text)."""
+        """The messages since the last call, as (level, text): about local copies, and about group
+        addresses edits put in the clear."""
         taken = self.notices
         del self._notices[: len(taken)]
+        if (unsecured := self._unsecured_notice()) is not None:
+            taken.append(("warning", unsecured))
         return taken
 
     def _write_back(self, home: Path, working: Path) -> WriteBack:
@@ -2816,8 +2837,9 @@ class ProjectService(
         *,
         cancel: threading.Event | None = None,
         committing: Callable[[], None] | None = None,
-    ) -> None:
-        """Import a GA export (``ga-export/01`` XML) into a new project at ``dest`` and open it.
+    ) -> NewGaProject:
+        """Import a GA export (XML or CSV) into a new project at ``dest`` and open it. Returns
+        how many addresses were taken over and which were not (see the core).
 
         A GA export carries only the group-address tree (no devices, topology or product
         data), so there is no catalog ingest and no password - unlike import_knxproj. The
@@ -2835,7 +2857,12 @@ class ProjectService(
             try:
                 # Name the project after the user-chosen dest, not the temp file we build into.
                 check_cancelled(cancel)
-                _import_ga_export(source, tmp, project_name=dest.stem)
+                made = _import_ga_export(
+                    source,
+                    tmp,
+                    project_name=dest.stem,
+                    range_names=self._svc.range_names(),
+                )
                 check_cancelled(cancel)
                 if committing is not None:
                     committing()
@@ -2843,6 +2870,18 @@ class ProjectService(
             finally:
                 Path(tmp).unlink(missing_ok=True)
         self._log.info("ga export imported", source=str(source), path=str(dest))
+        self._log_left_out(source, made.invalid)
+        return made
+
+    def _log_left_out(self, source: Path, invalid: Collection[str]) -> None:
+        """The result dialog names the first addresses left out, the log has all of them."""
+        if invalid:
+            self._log.warning(
+                "group addresses left out, as they are not valid",
+                file=source.name,
+                addresses=", ".join(invalid),
+                shown=True,
+            )
 
     def export_ga_export(self, dest: Path) -> int:
         """Write the open project's group-address tree to ``dest`` as a ga-export .xml.
@@ -2962,6 +3001,7 @@ class ProjectService(
         self._navigation = _NavigationState()
         self._devices_cache = None
         self._object_index = None
+        self._unsecured.clear()
         self._build_keys.clear()
         self._areas_cache = None
         self._lines_cache = None
@@ -3489,7 +3529,14 @@ class ProjectService(
             with self._recheck_lock:
                 self._recheck_queue[row.id] = _Recheck(
                     device=device,
-                    inputs=self._device_inputs(row, app.id),
+                    # Copies of the rows, which a commit expires: using them on the other thread
+                    # would read them again in the main thread's session.
+                    inputs=replace(
+                        self._device_inputs(row, app.id),
+                        binary_data=tuple(
+                            BinaryDataEntry.of(entry) for entry in row.binary_data
+                        ),
+                    ),
                     content=content,
                     source=source,
                     data=stored[1],
@@ -3601,6 +3648,8 @@ class ProjectService(
                 device.product_name = job.device.product_name
                 device.description = job.device.description
                 device.individual_address = job.device.individual_address
+                # The project's rows in place of their copies.
+                device.binary_data = job.device.binary_data
                 self._log.info(
                     "device group objects changed by the new version",
                     device_id=node_id,
@@ -5453,7 +5502,10 @@ class ProjectService(
             pass
 
         try:
-            with self.one_undo_step(atomic=True, structural=False):
+            with (
+                self.noticing_unsecured(),
+                self.one_undo_step(atomic=True, structural=False),
+            ):
                 for assignment in self.get_links_for_com_object(com_object_id):
                     self.unlink_com_object_from_ga(assignment.id)
                 if self.get_links_for_com_object(com_object_id):
@@ -5975,7 +6027,7 @@ class ProjectService(
         ``address`` is a style-formatted string (e.g. ``"1/2/3"``). Returns False on an invalid
         address or when another group address already uses it; raises
         ``GroupAddressSecurityError``, with the reason to show, when a linked device cannot take
-        the Security of the group it would be in."""
+        the Security of the group it would be in, or has no room for it in its security tables."""
         from xknxeditor.proj import GroupAddressSecurityError
 
         if self._pid is None or self._address_blocked(ga_id):
@@ -6001,6 +6053,8 @@ class ProjectService(
         )
         if self._step_blocked(step):
             return False
+        if (reason := self._group_place_full(step)) is not None:
+            raise GroupAddressSecurityError(reason)
         try:
             with self._native_group_edit():
                 step()
@@ -6031,6 +6085,8 @@ class ProjectService(
             )
             if self._step_blocked(step):
                 return None
+            if (reason := self._group_place_full(step)) is not None:
+                return reason
             with self._native_group_edit():
                 step()
         except KeyError as exc:
@@ -6064,6 +6120,8 @@ class ProjectService(
             )
             if self._step_blocked(step):
                 return None
+            if (reason := self._group_place_full(step)) is not None:
+                return reason
             with self._native_group_edit():
                 step()
         except KeyError as exc:
@@ -6299,7 +6357,10 @@ class ProjectService(
         project, and for one whose Security the devices linked to its group addresses cannot take:
         nothing of it is imported then."""
         from xknxeditor.proj import GroupAddressSecurityError
-        from xknxeditor.proj.core.ga_export import read_group_address_file
+        from xknxeditor.proj.core.ga_export import (
+            read_group_address_file,
+            repeated_addresses,
+        )
 
         if self._pid is None:
             raise ValueError("No project is open.")
@@ -6348,22 +6409,13 @@ class ProjectService(
                 S.GROUP_SECURE_ON_REFUSED if exc.by_group else S.GA_SECURE_ON_REFUSED
             ) from exc
         self._bump(structural=False)
-        if export.invalid:
-            # The dialog names the first ones, the log has all of them.
-            self._log.warning(
-                "group addresses left out, as they are not valid",
-                file=path.name,
-                addresses=", ".join(export.invalid),
-                shown=True,
-            )
-        rows = Counter(ga.address for ga in export.addresses)
-        repeated = [format_ga(a, export.style) for a, n in rows.items() if n > 1]
+        self._log_left_out(path, export.invalid)
         return (
             event.added,
             event.updated,
             event.skipped,
             list(export.invalid),
-            repeated,
+            repeated_addresses(export),
         )
 
     def remove_group_range(self, range_id: int) -> None:
@@ -6466,7 +6518,8 @@ class ProjectService(
             if self._step_blocked(step):
                 return None
             try:
-                link_id = step()
+                with self.noticing_unsecured():
+                    link_id = step()
             except GroupAddressSecurityError:
                 refuse(S.GA_SECURE_LINK_REFUSED)
                 return None
@@ -7526,6 +7579,7 @@ class ProjectService(
             return
         pid = self._pid
         with (
+            self.noticing_unsecured(),
             self._svc.keep_security_tables(pid),
             self.rollback_on_error(group=True),
         ):
@@ -7747,6 +7801,8 @@ class ProjectService(
         before stays moved), or None."""
         if self._pid is None:
             return None
+        if not self.paste_exists(kind, tuple(ids)):
+            return S.ELEMENT_DELETED
         # What is refused is a reason here too, not told on its own.
         token = raise_on_refusal.set(True)
         try:
@@ -7791,6 +7847,8 @@ class ProjectService(
                 return self.move_group_range(ident, place)
         except MediumError as error:
             return medium_error_text(error)
+        except KeyError:
+            return S.ELEMENT_DELETED
         except ValueError as error:
             return str(error)
         return S.PASTE_CANNOT_MOVE
@@ -7842,6 +7900,20 @@ class ProjectService(
             self.add_trade_device(place, node_id)
             return None
         return S.PASTE_CANNOT_MOVE
+
+    @io_guarded(lambda: True)
+    @revision_cached_by_args
+    def paste_exists(self, kind: PasteKind, ids: tuple[int, ...]) -> bool:
+        """Whether all the elements ``ids`` of ``kind`` are (still) in the project. Asked in every
+        frame while something is on the trees' clipboard."""
+        paster = self._paster()
+        if paster is None:
+            return False
+        try:
+            paster.names(kind, ids)
+        except KeyError:
+            return False
+        return True
 
     def paste_names(self, kind: PasteKind, ids: list[int]) -> list[str]:
         """The names of the elements a paste copies, as the Paste Special dialog lists them."""

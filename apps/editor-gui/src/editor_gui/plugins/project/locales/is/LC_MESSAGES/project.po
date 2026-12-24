@@ -308,6 +308,15 @@ msgstr "Síutafla {address}"
 msgid "Object {object} property {property}"
 msgstr "Hlutur {object} eiginleiki {property}"
 
+msgid "Not compared"
+msgstr "Ekki borið saman"
+
+msgid "Object {object} function property {property}"
+msgstr "Hlutur {object} fallseiginleiki {property}"
+
+msgid "The download calls this function of the device. The test does not call it, as that can change the device."
+msgstr "Niðurhleðslan kallar á þetta fall tækisins. Prófunin kallar ekki á það, því það getur breytt tækinu."
+
 msgid "Filter devices (name, address)…"
 msgstr "Sía tæki (heiti, vistfang)…"
 
@@ -1649,6 +1658,11 @@ msgstr "Aðeins er hægt að úthluta öruggu hópvistfangi á örugg göng tæk
 msgid "Not every device linked to this group address is commissioned securely, so it cannot be secured."
 msgstr "Ekki eru öll tæki sem tengd eru þessu hópvistfangi gangsett á öruggan hátt, svo ekki er hægt að gera það öruggt."
 
+msgid "{count} group address now communicates in the clear:"
+msgid_plural "{count} group addresses now communicate in the clear:"
+msgstr[0] "{count} hópvistfang á nú ódulrituð samskipti:"
+msgstr[1] "{count} hópvistföng eiga nú ódulrituð samskipti:"
+
 msgid "A group object that requires secure communication would end up on a group address in the clear."
 msgstr "Samskiptahlutur sem krefst öruggra samskipta myndi lenda á ódulrituðu hópvistfangi."
 
@@ -2928,6 +2942,17 @@ msgstr "Færa miðhóp"
 msgid "The group has no free group address."
 msgstr "Hópurinn hefur ekkert laust hópvistfang."
 
+msgid "There is no free group address left."
+msgstr "Ekkert laust hópvistfang er eftir."
+
+msgid "The project has no such group object."
+msgstr "Verkefnið hefur ekki þennan samskiptahlut."
+
+msgid "{count} object got no group address:"
+msgid_plural "{count} objects got no group address:"
+msgstr[0] "{count} hlutur fékk ekkert hópvistfang:"
+msgstr[1] "{count} hlutir fengu ekkert hópvistfang:"
+
 msgid "The main group has no free middle group."
 msgstr "Aðalhópurinn hefur engan lausan miðhóp."
 
@@ -3074,6 +3099,9 @@ msgstr "Nýtt hópvistfang"
 
 msgid "Cut"
 msgstr "Klippa"
+
+msgid "The element was deleted in the meantime."
+msgstr "Einingunni var eytt í millitíðinni."
 
 msgid "What was cut cannot be moved there."
 msgstr "Ekki er hægt að færa það sem var klippt þangað."
@@ -3898,6 +3926,30 @@ msgstr "Allt sjálfgefna safnið fylgir ekki þessu verkefni."
 
 msgid "The project changed while choosing the library. Please import it again."
 msgstr "Verkefnið breyttist á meðan safnið var valið. Flyttu það inn aftur."
+
+msgid "This is not an MDT device."
+msgstr "Þetta er ekki MDT-tæki."
+
+msgid "The device at this address is not from MDT."
+msgstr "Tækið á þessu vistfangi er ekki frá MDT."
+
+msgid "The device was changed while it was read. Please read it again."
+msgstr "Tækinu var breytt á meðan það var lesið. Lestu það aftur."
+
+msgid "This device does not provide its hardware/software identity."
+msgstr "Þetta tæki gefur ekki upp auðkenni vélbúnaðar/hugbúnaðar."
+
+msgid "The device answered with an invalid hardware/software identity."
+msgstr "Tækið svaraði með ógildu auðkenni vélbúnaðar/hugbúnaðar."
+
+msgid "The device stopped answering before its hardware/software identity was read. Please read it again."
+msgstr "Tækið hætti að svara áður en auðkenni vélbúnaðar/hugbúnaðar var lesið. Lestu það aftur."
+
+msgid "The firmware catalog stored in the project is damaged. The editor's own is used until one is imported again."
+msgstr "Fastbúnaðarskráin sem er vistuð í verkefninu er skemmd. Skrá ritilsins er notuð þar til ný er flutt inn."
+
+msgid "This file contains no valid firmware catalog. Choose the MDT Firmware Update .etsapp or Firmware.zip."
+msgstr "Þessi skrá inniheldur enga gilda fastbúnaðarskrá. Veldu MDT Firmware Update .etsapp eða Firmware.zip."
 
 msgid "Read Symbols from Device"
 msgstr "Lesa tákn úr tæki"
@@ -5915,3 +5967,57 @@ msgstr "Tengt: {addresses}"
 
 msgid "Pairs that already share a group address are left out, unless you enter a new one."
 msgstr "Pörum sem deila þegar hópvistfangi er sleppt nema þú sláir inn nýtt."
+
+msgid "Suggest Functions…"
+msgstr "Stinga upp á aðgerðum…"
+
+msgid "Suggest Functions"
+msgstr "Stinga upp á aðgerðum"
+
+msgid "Lights and blinds found in the group addresses linked to the actuators. A socket looks like a light here: change its type."
+msgstr "Ljós og gluggatjöld sem fundust í hópvistföngum tengdum stýribúnaði. Innstunga lítur hér út eins og ljós: breyttu gerð hennar."
+
+msgid "No light or blind was found that is not in a function yet."
+msgstr "Ekkert ljós eða gluggatjald fannst sem er ekki þegar í aðgerð."
+
+msgid "Add the rooms of the building first: every function is in one."
+msgstr "Bættu fyrst við herbergjum byggingarinnar: hver aðgerð er í einu þeirra."
+
+msgid "Searching for lights and blinds…"
+msgstr "Leitar að ljósum og gluggatjöldum…"
+
+msgid "The search failed: {error}"
+msgstr "Leitin mistókst: {error}"
+
+msgid "Filter suggestions…"
+msgstr "Sía tillögur…"
+
+msgid "Choose a room"
+msgstr "Veldu herbergi"
+
+msgid "Choose a room: {rooms}"
+msgstr "Veldu herbergi: {rooms}"
+
+msgid "Possible Rooms"
+msgstr "Möguleg herbergi"
+
+msgid "Whole Building"
+msgstr "Öll byggingin"
+
+msgid "Selected Suggestions"
+msgstr "Valdar tillögur"
+
+msgid "Click a suggestion to change it. With {key} or Shift you select several and change them together."
+msgstr "Smelltu á tillögu til að breyta henni. Með {key} eða Shift velurðu nokkrar og breytir þeim saman."
+
+msgid "Tap the suggestions you want to change. Several are changed together."
+msgstr "Ýttu á tillögurnar sem þú vilt breyta. Nokkrum er breytt saman."
+
+msgid "(different)"
+msgstr "(mismunandi)"
+
+msgid "To be created: {count}/{total}"
+msgstr "Verður búið til: {count}/{total}"
+
+msgid "Without a room: {count}"
+msgstr "Án herbergis: {count}"

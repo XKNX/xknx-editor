@@ -15,8 +15,11 @@ from typing import TYPE_CHECKING
 from imgui_bundle import imgui
 
 from editor_gui import file_dialogs
+from editor_gui.dali_lamps import LampNumbers
 from editor_gui.device import Device
 from editor_gui.plugins.project.abb_ibus.strings import S, label
+from editor_gui.plugins.project.program_queue import OperationState, QueueItem
+from editor_gui.plugins.project.strings import S as PROJECT
 from editor_gui.programming_abb_ibus import (
     GuardedOperation,
     format_value,
@@ -24,6 +27,7 @@ from editor_gui.programming_abb_ibus import (
     keep_descriptions,
     prepare_operation,
     report_text,
+    with_lamp_numbers,
 )
 from editor_gui.settings import config_dir
 from editor_gui.theme import status_color
@@ -52,7 +56,8 @@ from xknxeditor.vendor.ibus.model import (
 from xknxeditor.vendor.ibus.model import Device as IbusDevice
 
 # Device, operation, its name, called once it has ended, whether it writes, whether it is a
-# periodic refresh.
+# periodic refresh. Returns its entry in the queue, which tells how it ended, None when the
+# device is gone.
 Runner = Callable[
     [
         Device,
@@ -62,7 +67,7 @@ Runner = Callable[
         bool,
         bool,
     ],
-    None,
+    QueueItem | None,
 ]
 
 if TYPE_CHECKING:
@@ -99,6 +104,8 @@ class _State:
     busy: bool = False
     error: str = ""
     run: int = 0
+    # The queue's entry of the last operation, until how it ended was looked at.
+    operation: QueueItem | None = None
     allow_changes: bool = False
     asking_changes: bool = False
     auto_refresh: bool = False
@@ -115,6 +122,10 @@ class _State:
     )
     items: dict[str, ParamValue] = field(default_factory=dict[str, ParamValue])
     selected: dict[_TableKey, str] = field(default_factory=dict[_TableKey, str])
+    # Per channel, which addresses of the DALI devices (LampNumbers) what is kept is for.
+    versions: dict[int, int] = field(default_factory=dict[int, int])
+    # Channels whose rows were dropped as the devices may have other addresses now.
+    outdated: set[int] = field(default_factory=set[int])
     # The device lacked device descriptions when it was shown last.
     lacking: bool = False
     # A report read from the device, not offered for saving yet.
@@ -143,6 +154,17 @@ def _in_thread[T](work: Callable[[], T]) -> Future[T]:
 
     threading.Thread(target=run, name="ibus-descriptions", daemon=True).start()
     return future
+
+
+def _not_done(operation: QueueItem, error: str) -> str:
+    """Why an ended operation did not do what was asked, "" when it did. ``error`` is what the
+    device answered; one refused before (Block Bus Writes, no connection) has only the queue's
+    reason."""
+    if operation.state is OperationState.CANCELED:
+        return operation.message or PROJECT.OPERATION_CANCELED
+    if operation.state is OperationState.FAILED:
+        return error or operation.message or PROJECT.OPERATION_FAILED
+    return error
 
 
 def _wrapped(text: str, color: imgui.ImVec4) -> None:
@@ -229,6 +251,11 @@ class AbbIbusPanel:
     _lock: threading.Lock = field(default_factory=threading.Lock)
     _loading: _Loading = field(default_factory=_Loading)
     _folder: Callable[[], Path] = config_dir
+    _own_lamps: LampNumbers = field(default_factory=LampNumbers)
+
+    @property
+    def _lamps(self) -> LampNumbers:
+        return self._own_lamps if self._project is None else self._project.dali_lamps
 
     def _state(self, device: Device) -> _State:
         generation = self._generation()
@@ -243,6 +270,26 @@ class AbbIbusPanel:
             ),
             _State(),
         )
+
+    def _drop_outdated(self, device: Device, state: _State, channel: int) -> None:
+        """Drop what was read, changed, selected and asked on ``channel`` when its DALI
+        devices may have got other addresses since, also through MCP."""
+        version = self._lamps.version(device.node_id, channel)
+        if state.versions.setdefault(channel, version) == version:
+            return
+        state.versions[channel] = version
+        pages = [k for k in state.pages if k[1] == channel]
+        if (
+            pages
+            or any(k[1] == channel for k in (*state.edits, *state.selected))
+            or (state.pending is not None and state.channel == channel)
+        ):
+            state.outdated.add(channel)
+        for key in pages:
+            del state.pages[key]
+        self._forget_channel(state, channel)
+        if state.channel == channel:
+            state.pending = None
 
     def _ended(self, state: _State, run: int) -> None:
         with self._lock:
@@ -308,8 +355,15 @@ class AbbIbusPanel:
             except ValueError as exc:
                 state.error = str(exc)
                 return
+            # What the user acts on was shown for these addresses.
+            lamps = self._lamps
+            version = state.versions.setdefault(
+                channel, lamps.version(device.node_id, channel)
+            )
+            numbered = with_lamp_numbers(lamps, device.node_id, operation, version)
             state.busy = True
             state.error = ""
+            state.operation = None
             state.run += 1
             run = state.run
             target = (
@@ -321,16 +375,20 @@ class AbbIbusPanel:
         view: _Key = (page, channel, operation.item)
 
         def stale() -> None:
+            self._drop_outdated(device, state, channel)
             # Also when the action failed: it may have run in part.
             if renumbers:
                 self._forget_channel(state, channel)
             if renumbers or resets:
                 for key in [k for k in state.pages if k[1] == channel]:
                     del state.pages[key]
+            if applied:
+                # Some of the cells may be written, so what was read may be old.
+                state.pages.pop(view, None)
 
         async def execute(programmer: Programmer) -> PageState | Report | None:
             try:
-                result = await operation(programmer)
+                result = await numbered(programmer)
             except BaseException as exc:
                 with self._lock:
                     state.error = str(exc) or type(exc).__name__
@@ -340,8 +398,6 @@ class AbbIbusPanel:
                 stale()
                 if applied:
                     state.edits.pop((*view, applied), None)
-                    if result is None:
-                        state.pages.pop(view, None)
                 if isinstance(result, Report):
                     state.report = result
                 elif result is not None:
@@ -349,11 +405,12 @@ class AbbIbusPanel:
                         # The device may now report other things under the same rows.
                         self._forget(state, view)
                     state.pages[view] = result
+                    state.outdated.discard(channel)
                     self._drop_edits(state, view, result)
             return result
 
         try:
-            self._run(
+            state.operation = self._run(
                 device,
                 GuardedOperation(self._project, target, execute)
                 if self._project
@@ -400,7 +457,10 @@ class AbbIbusPanel:
             return
         with self._lock:
             state = self._state(device)
-            busy, error = state.busy, state.error
+            busy = state.busy
+            if not busy and state.operation is not None:
+                state.error = _not_done(state.operation, state.error)
+                state.operation = None
         imgui.push_id(f"abb_ibus_{self._project_generation}_{device.node_id}")
         try:
             _hint(f"{found.product.name}: {S.NOT_VERIFIED}")
@@ -424,6 +484,10 @@ class AbbIbusPanel:
                 else:
                     state.allow_changes = False
             imgui.end_disabled()
+            with self._lock:
+                self._drop_outdated(device, state, state.channel)
+                error = state.error
+                outdated = state.channel in state.outdated
             if not device.individual_address:
                 _hint(S.NO_ADDRESS)
                 connected = False
@@ -431,6 +495,8 @@ class AbbIbusPanel:
                 _hint(S.CONNECT_FIRST)
             if error:
                 _wrapped(error, status_color("error"))
+            if outdated and not busy and error != S.ADDRESSES_CHANGED:
+                _wrapped(S.ADDRESSES_CHANGED, status_color("warning"))
             self._save_report(device, state)
             self._ask_changes(state)
             self._confirm(device, state)
@@ -488,7 +554,8 @@ class AbbIbusPanel:
         reading, loading.reading = loading.reading, None
         try:
             families = keep_descriptions(reading.result(), self._folder())
-        except (OSError, ValueError) as exc:
+        except Exception as exc:
+            # Whatever a damaged file raises.
             loading.message = S.DESCRIPTIONS_FAILED.format(error=exc)
             loading.failed = True
             return
@@ -563,12 +630,16 @@ class AbbIbusPanel:
         if pending is not None:
             imgui.open_popup(title)
         if begin_dialog(title):
-            if pending is not None:
-                imgui.text_wrapped(label(pending.action.confirm))
+            if pending is None:
+                # What was asked about is out of date.
+                imgui.close_current_popup()
+                end_dialog()
+                return
+            imgui.text_wrapped(label(pending.action.confirm))
             clicked = dialog_buttons(S.CONTINUE, S.CANCEL)
             if clicked is not None:
                 state.pending = None
-                if clicked == 0 and pending is not None:
+                if clicked == 0:
                     self._run_action(
                         device, state, pending.page, pending.action, pending.row
                     )

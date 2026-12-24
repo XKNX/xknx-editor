@@ -76,6 +76,7 @@ async def test_firmware_read_and_catalog_share_gui_service(
             )
             cursor = project.cursor
             view = await _data(client, "project_read_mdt_firmware", node_id=1)
+            assert (view.pop("operation_id", None) is not None) is queued
             assert view == project.mdt_firmware(1)
             assert view["installed_version"] == "4.10"
             assert view["latest_compatible_version"] == "4.10"
@@ -236,6 +237,8 @@ async def test_a_read_over_mcp_gives_what_the_window_reads(
     prepare(editor)
     async with _client(editor, tmp_path) as client:
         view = await _data(client, "project_read_mdt_firmware", node_id=editor.node)
+        # Only a read is an operation.
+        assert view.pop("operation_id")
         assert view == await _data(
             client, "project_get_mdt_firmware", device_address=ADDRESS
         )
@@ -329,7 +332,7 @@ async def test_a_catalog_that_cannot_be_imported_over_mcp_changes_nothing(
     stored = editor.stored()
     before = editor.project.mdt_firmware_catalog()
     async with _client(editor, tmp_path) as client:
-        with pytest.raises(ToolError, match="Invalid firmware metadata"):
+        with pytest.raises(ToolError, match=S.MDT_FIRMWARE_CATALOG_INVALID):
             await _data(
                 client,
                 "project_import_mdt_firmware_catalog",

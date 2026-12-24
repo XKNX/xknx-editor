@@ -4,7 +4,11 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from xknx.exceptions import ManagementConnectionError, ManagementConnectionTimeout
+from xknx.exceptions import (
+    ManagementConnectionError,
+    ManagementConnectionRefused,
+    ManagementConnectionTimeout,
+)
 
 if TYPE_CHECKING:
     from xknx.telegram.address import IndividualAddress
@@ -17,6 +21,11 @@ class ManagementAckTimeout(ManagementConnectionTimeout):
 class ConnectionNotTaken(ManagementAckTimeout):
     """No device on the bus took the connection (a negative L_Data.con of its T_Connect), so
     nothing was sent over it."""
+
+
+class ConnectionEndedUnanswered(ManagementConnectionRefused):
+    """The device acknowledged the frame and ended the connection without an answer. One that is
+    busy with another connection ends it without the acknowledgement."""
 
 
 class FrameNotSent(ManagementConnectionError):
@@ -294,6 +303,22 @@ class AddressNotAnswering(AddressInUseError):
             "again."
         )
         self.address = address
+
+
+class ProgrammingModeLeftOn(ProgrammingModeError):
+    """An address download ended early, and the device it had to switch to programming mode may
+    still be in it: it could not be switched off again. What ended it is the exception's cause (``__cause__``), an
+    ``asyncio.CancelledError`` when it was canceled."""
+
+    def __init__(self, reason: str, *addresses: IndividualAddress) -> None:
+        where = " or ".join(map(str, addresses))
+        super().__init__(
+            f"{reason.rstrip('.')}. The device at {where} may still be in programming mode, as "
+            "it could not be switched off again. Check its programming LED and press its "
+            "programming button if the LED is on, or it may take the next address that is "
+            "downloaded."
+        )
+        self.addresses = addresses
 
 
 class SerialNumberNotFoundError(DownloadError):

@@ -2989,9 +2989,6 @@ msgstr "Jelenet tárolása"
 msgid "Store the current position of the output as the selected position?"
 msgstr "Eltárolja a kimenet aktuális pozícióját kiválasztott pozícióként?"
 
-msgid "Store the current position of the output in the scene?"
-msgstr "Eltárolja a kimenet aktuális pozícióját a jelenetben?"
-
 msgid "Subline"
 msgstr "Alvonal"
 
@@ -3127,6 +3124,12 @@ msgstr "Adó helyzetének tesztelése"
 msgid "Text (*.txt)"
 msgstr "Szöveg (*.txt)"
 
+msgid "The DALI devices may have other addresses now. Read the page again."
+msgstr "A DALI-készülékeknek most más címük lehet. Olvassa be újra az oldalt."
+
+msgid "The ECG gets the chosen address. An ECG that has this address already gets the old address of the selected one. Swap the addresses?"
+msgstr "Az előtét a választott címet kapja. Az az előtét, amelyiknek már ez a címe, a kijelölt előtét régi címét kapja. Felcseréli a címeket?"
+
 msgid "The ECG is not on the output"
 msgstr "Az előtét nincs a kimeneten"
 
@@ -3147,6 +3150,9 @@ msgstr "A csatorna nincs használatban"
 
 msgid "The channels are merged for a double pump: channel A shows both pumps"
 msgstr "A csatornák ikerszivattyúhoz össze vannak vonva: az A csatorna mindkét szivattyút mutatja"
+
+msgid "The current state replaces what is stored for the scene. Store the scene?"
+msgstr "Az aktuális állapot felülírja a jelenethez tárolt értékeket. Eltárolja a jelenetet?"
 
 msgid "The device changed in the project while the operation was waiting. Try again."
 msgstr "Az eszköz megváltozott a projektben, amíg a művelet várakozott. Próbálja újra."
@@ -3198,6 +3204,12 @@ msgstr "A csoport nem felügyel energiát"
 
 msgid "The input is not used"
 msgstr "A bemenet nincs használatban"
+
+msgid "The output is calibrated for artificial light, which replaces the stored calibration. Continue?"
+msgstr "A kimenet kalibrálása műfényre történik, ez felülírja a tárolt kalibrálást. Folytatja?"
+
+msgid "The output is calibrated for daylight, which replaces the stored calibration. Continue?"
+msgstr "A kimenet kalibrálása nappali fényre történik, ez felülírja a tárolt kalibrálást. Folytatja?"
 
 msgid "The output is no blind or roller shutter output"
 msgstr "A kimenet nem zsalu- vagy redőnykimenet"

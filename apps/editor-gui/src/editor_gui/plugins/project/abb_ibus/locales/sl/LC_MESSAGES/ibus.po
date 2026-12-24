@@ -2989,9 +2989,6 @@ msgstr "Shrani sceno"
 msgid "Store the current position of the output as the selected position?"
 msgstr "Shranim trenutni položaj izhoda kot izbrani položaj?"
 
-msgid "Store the current position of the output in the scene?"
-msgstr "Shranim trenutni položaj izhoda v sceno?"
-
 msgid "Subline"
 msgstr "Podlinija"
 
@@ -3127,6 +3124,12 @@ msgstr "Preizkus položaja oddajnika"
 msgid "Text (*.txt)"
 msgstr "Besedilo (*.txt)"
 
+msgid "The DALI devices may have other addresses now. Read the page again."
+msgstr "Naprave DALI imajo zdaj morda druge naslove. Znova preberite stran."
+
+msgid "The ECG gets the chosen address. An ECG that has this address already gets the old address of the selected one. Swap the addresses?"
+msgstr "Predstikalna naprava dobi izbrani naslov. Predstikalna naprava, ki ta naslov že ima, dobi stari naslov izbrane. Zamenjam naslova?"
+
 msgid "The ECG is not on the output"
 msgstr "Predstikalne naprave ni na izhodu"
 
@@ -3147,6 +3150,9 @@ msgstr "Kanal ni v uporabi"
 
 msgid "The channels are merged for a double pump: channel A shows both pumps"
 msgstr "Kanala sta združena za dvojno črpalko: kanal A prikazuje obe črpalki"
+
+msgid "The current state replaces what is stored for the scene. Store the scene?"
+msgstr "Trenutno stanje nadomesti to, kar je shranjeno za sceno. Shranim sceno?"
 
 msgid "The device changed in the project while the operation was waiting. Try again."
 msgstr "Naprava se je v projektu spremenila, medtem ko je operacija čakala. Poskusite znova."
@@ -3198,6 +3204,12 @@ msgstr "Skupina ne nadzoruje energije"
 
 msgid "The input is not used"
 msgstr "Vhod ni v uporabi"
+
+msgid "The output is calibrated for artificial light, which replaces the stored calibration. Continue?"
+msgstr "Izhod se kalibrira za umetno svetlobo, kar nadomesti shranjeno kalibracijo. Nadaljujem?"
+
+msgid "The output is calibrated for daylight, which replaces the stored calibration. Continue?"
+msgstr "Izhod se kalibrira za dnevno svetlobo, kar nadomesti shranjeno kalibracijo. Nadaljujem?"
 
 msgid "The output is no blind or roller shutter output"
 msgstr "Izhod ni izhod za žaluzije ali rolete"

@@ -881,6 +881,44 @@ class ProjectStrings:
         }
 
     @property
+    def MDT_FIRMWARE_NOT_MDT(self) -> str:
+        return _("This is not an MDT device.")
+
+    @property
+    def MDT_FIRMWARE_OTHER_MANUFACTURER(self) -> str:
+        return _("The device at this address is not from MDT.")
+
+    @property
+    def MDT_FIRMWARE_DEVICE_CHANGED(self) -> str:
+        return _("The device was changed while it was read. Please read it again.")
+
+    @property
+    def MDT_FIRMWARE_IDENTITY_PROBLEMS(self) -> dict[str, str]:
+        return {
+            "unavailable": _(
+                "This device does not provide its hardware/software identity."
+            ),
+            "invalid": _(
+                "The device answered with an invalid hardware/software identity."
+            ),
+            "unanswered": _(
+                "The device stopped answering before its hardware/software identity was read. Please read it again."
+            ),
+        }
+
+    @property
+    def MDT_FIRMWARE_CATALOG_DAMAGED(self) -> str:
+        return _(
+            "The firmware catalog stored in the project is damaged. The editor's own is used until one is imported again."
+        )
+
+    @property
+    def MDT_FIRMWARE_CATALOG_INVALID(self) -> str:
+        return _(
+            "This file contains no valid firmware catalog. Choose the MDT Firmware Update .etsapp or Firmware.zip."
+        )
+
+    @property
     def MDT_READ_SYMBOLS(self) -> str:
         return _("Read Symbols from Device")
 
@@ -1826,6 +1864,12 @@ class ProjectStrings:
     @property
     def PASTE_NO_GA_ROOM(self) -> str:
         return _("The group has too few free group addresses for the copies.")
+
+    @property
+    def ELEMENT_DELETED(self) -> str:
+        # An element something was asked for (to paste, to add to) was deleted elsewhere before
+        # the user answered.
+        return _("The element was deleted in the meantime.")
 
     @property
     def PASTE_OTHER_PROJECT(self) -> str:
@@ -3365,6 +3409,100 @@ class ProjectStrings:
     @property
     def SPACES_ADD_FUNCTIONS(self) -> str:
         return _("Functions…")
+
+    @property
+    def SUGGEST_FUNCTIONS(self) -> str:
+        # In the menu of "Buildings": opens the dialog of the same name.
+        return _("Suggest Functions…")
+
+    @property
+    def SUGGEST_FUNCTIONS_TITLE(self) -> str:
+        return _("Suggest Functions")
+
+    @property
+    def SUGGEST_FUNCTIONS_INTRO(self) -> str:
+        return _(
+            "Lights and blinds found in the group addresses linked to the actuators. A socket "
+            "looks like a light here: change its type."
+        )
+
+    @property
+    def SUGGEST_FUNCTIONS_NONE(self) -> str:
+        return _("No light or blind was found that is not in a function yet.")
+
+    @property
+    def SUGGEST_FUNCTIONS_NO_ROOMS(self) -> str:
+        return _("Add the rooms of the building first: every function is in one.")
+
+    @property
+    def SUGGEST_FUNCTIONS_SEARCHING(self) -> str:
+        return _("Searching for lights and blinds…")
+
+    @property
+    def SUGGEST_FUNCTIONS_FAILED(self) -> str:
+        return _("The search failed: {error}")
+
+    @property
+    def SUGGEST_FUNCTIONS_FILTER_HINT(self) -> str:
+        return _("Filter suggestions…")
+
+    @property
+    def SUGGEST_FUNCTIONS_CREATE(self) -> str:
+        # Column with a checkbox per suggestion, and the checkbox of the selected ones.
+        return _("Create")
+
+    @property
+    def SUGGEST_FUNCTIONS_CHOOSE_ROOM(self) -> str:
+        # In place of the room of a suggestion whose room is not known.
+        return _("Choose a room")
+
+    @property
+    def SUGGEST_FUNCTIONS_CHOOSE_ROOM_OF(self) -> str:
+        # The same when it is one of a few: their names, separated by commas.
+        return _("Choose a room: {rooms}")
+
+    @property
+    def SUGGEST_FUNCTIONS_POSSIBLE_ROOMS(self) -> str:
+        # Heading of the first entries in the drop-down of the room.
+        return _("Possible Rooms")
+
+    @property
+    def SUGGEST_FUNCTIONS_WHOLE_BUILDING(self) -> str:
+        # Heading of the entries after them.
+        return _("Whole Building")
+
+    @property
+    def SUGGEST_FUNCTIONS_SELECTED(self) -> str:
+        # Heading above the fields that change the selected suggestions, with their count beside
+        # it.
+        return _("Selected Suggestions")
+
+    @property
+    def SUGGEST_FUNCTIONS_SELECT_HINT(self) -> str:
+        # {key}: Ctrl, on a Mac Cmd.
+        return _(
+            "Click a suggestion to change it. With {key} or Shift you select several and change "
+            "them together."
+        )
+
+    @property
+    def SUGGEST_FUNCTIONS_SELECT_HINT_TOUCH(self) -> str:
+        return _(
+            "Tap the suggestions you want to change. Several are changed together."
+        )
+
+    @property
+    def SUGGEST_FUNCTIONS_DIFFERENT(self) -> str:
+        # In a field, when the selected suggestions have different values.
+        return _("(different)")
+
+    @property
+    def SUGGEST_FUNCTIONS_COUNT(self) -> str:
+        return _("To be created: {count}/{total}")
+
+    @property
+    def SUGGEST_FUNCTIONS_WITHOUT_ROOM(self) -> str:
+        return _("Without a room: {count}")
 
     @property
     def SPACES_TITLE_BUILDINGS(self) -> str:
@@ -5308,6 +5446,21 @@ class ProjectStrings:
         return _("Not fully read")
 
     @property
+    def PREFLIGHT_STATUS_NOT_COMPARED(self) -> str:
+        return _("Not compared")
+
+    @property
+    def PREFLIGHT_FUNCTION_LABEL(self) -> str:
+        return _("Object {object} function property {property}")
+
+    @property
+    def PREFLIGHT_FUNCTION_TOOLTIP(self) -> str:
+        return _(
+            "The download calls this function of the device. The test does not call it, "
+            "as that can change the device."
+        )
+
+    @property
     def PREFLIGHT_NOT_LOADED(self) -> str:
         # The parts with their load states follow in the next lines.
         return _(
@@ -5976,6 +6129,21 @@ class ProjectStrings:
     @property
     def GA_RENUMBER_FAILED(self) -> str:
         return _("Invalid address or already in use.")
+
+    def GA_CREATE_NOT_LINKED(self, count: int) -> str:
+        return _.plural(
+            "{count} object got no group address:",
+            "{count} objects got no group address:",
+            count,
+        )
+
+    @property
+    def GA_CREATE_NONE_FREE(self) -> str:
+        return _("There is no free group address left.")
+
+    @property
+    def GA_CREATE_NOT_IN_PROJECT(self) -> str:
+        return _("The project has no such group object.")
 
     @property
     def GA_SECURITY(self) -> str:
@@ -7000,6 +7168,13 @@ class ProjectStrings:
     @property
     def SECURE_COMMISSIONING_OFF(self) -> str:
         return _("Deactivated")
+
+    def GA_NO_LONGER_SECURED(self, count: int) -> str:
+        return _.plural(
+            "{count} group address now communicates in the clear:",
+            "{count} group addresses now communicate in the clear:",
+            count,
+        )
 
     @property
     def GA_SECURE_REQUIRED(self) -> str:

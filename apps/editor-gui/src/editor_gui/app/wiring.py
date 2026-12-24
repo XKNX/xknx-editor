@@ -1,0 +1,725 @@
+import collections
+import os
+import threading
+import time
+from collections.abc import Callable
+from pathlib import Path
+from typing import TYPE_CHECKING, Any
+
+from imgui_bundle import hello_imgui, imgui
+
+from editor_gui import (
+    file_dialogs,
+    host,
+    self_update,
+    web,
+)
+from editor_gui import signing_key as signing_key_store
+from editor_gui import trace_key as trace_key_store
+from editor_gui.app._declared import Declared
+from editor_gui.app.layout import (
+    _DOCK_LABELS,  # pyright: ignore[reportPrivateUsage]
+    _DOCK_TAB_ORDER,  # pyright: ignore[reportPrivateUsage]
+    _dock_window_name,  # pyright: ignore[reportPrivateUsage]
+)
+from editor_gui.app.palette import PaletteItem
+from editor_gui.app.product_import import _ProductRow  # pyright: ignore[reportPrivateUsage]
+from editor_gui.app.settings_pages import (
+    _MCP_DISCOVERY,  # pyright: ignore[reportPrivateUsage]
+    _MCP_TOOLS_SETTINGS,  # pyright: ignore[reportPrivateUsage]
+)
+from editor_gui.dock_proportions import SectionProportions
+from editor_gui.instances import (
+    Instance,
+    Registry,
+)
+from editor_gui.keep_awake import KeepAwake
+from editor_gui.master_data import MasterDataInfo
+from editor_gui.myknx_oauth import (
+    load_cached_credentials as load_myknx_oauth_credentials,
+)
+from editor_gui.plugins.backups import BackupsPlugin
+from editor_gui.plugins.base import Logger, PanelDefinition
+from editor_gui.plugins.bus_diagram import BusDiagramPlugin
+from editor_gui.plugins.catalog import CatalogPlugin
+from editor_gui.plugins.cockpit.plugin import CockpitPlugin
+from editor_gui.plugins.connection.configured_ui import connection_label
+from editor_gui.plugins.connection.plugin import ConnectionPlugin
+from editor_gui.plugins.health import HealthPlugin
+from editor_gui.plugins.home_assistant.plugin import HomeAssistantPlugin
+from editor_gui.plugins.keyring import KeyringPlugin
+from editor_gui.plugins.logger import LoggerPlugin
+from editor_gui.plugins.mcp import McpServerPlugin
+from editor_gui.plugins.monitor import MonitorPlugin
+from editor_gui.plugins.project import ProjectPlugin
+from editor_gui.plugins.project.local_copy import Choice, LocalCopyConflict
+from editor_gui.plugins.project.strings import S as PROJECT_S
+from editor_gui.plugins.recover.plugin import RecoverPlugin
+from editor_gui.plugins.signing.plugin import SigningPlugin
+from editor_gui.plugins.timeline import TimelinePlugin
+from editor_gui.portal_save import PortalSaveDialog
+from editor_gui.runtime import RuntimeHooks, build_runtime
+from editor_gui.settings import export_schema, load_settings
+from editor_gui.settings_model import SettingsPage
+from editor_gui.settings_window import SettingsWindow
+from editor_gui.strings import S
+from editor_gui.theme import (
+    ThemeWindow,
+)
+from editor_gui.update_check import (
+    UpdateInfo,
+)
+from editor_gui.web import wake_frame
+from editor_gui.widgets.description import set_pending_downloads, set_secure_devices
+from editor_gui.widgets.parameter_widgets import set_highlight_changes
+from editor_gui.widgets.password_form import NewPasswordForm
+from editor_gui.widgets.text_selection import TextSelection
+from editor_gui.widgets.toasts import Toasts
+from xknxeditor.prod import MasterData
+from xknxeditor.prod.gc_pause import keep_long_lived
+from xknxeditor.prod.parse_cache import set_tree_code
+from xknxeditor.proj import (
+    CompactResult,
+    EtsDetection,
+    EtsInstall,
+    ExportResult,
+    MyKnxSession,
+)
+from xknxeditor.proj.core import project_store
+from xknxeditor.proj.core.addressing import GroupAddressStyle
+from xknxeditor.proj.core.import_notes import ImportLoss
+
+if TYPE_CHECKING:
+    from editor_gui.main import KnxGuiApp
+
+
+def create_dockable_windows(app: "KnxGuiApp") -> list[hello_imgui.DockableWindow]:
+    windows: list[hello_imgui.DockableWindow] = []
+    for panel in app.get_all_panels():
+        window = hello_imgui.DockableWindow()
+        getter = _DOCK_LABELS.get(panel.name)
+        title = getter() if getter is not None else panel.label
+        window.label = f"{title}###{panel.name}"
+        window.dock_space_name = panel.dock
+        window.gui_function = panel.render
+        windows.append(window)
+    rank = {name: i for i, name in enumerate(_DOCK_TAB_ORDER)}
+    windows.sort(key=lambda w: rank.get(_dock_window_name(w), len(_DOCK_TAB_ORDER)))
+    # Each section starts on its first tab. Every window appearing takes the focus, and imgui shows
+    # the focused window's tab: the last one created (the Project Log) would win its section.
+    sections: set[str] = set()
+    for w in windows:
+        if w.dock_space_name not in sections:
+            sections.add(w.dock_space_name)
+            w.focus_window_at_next_frame = True
+    return windows
+
+
+def configure_app_window(params: hello_imgui.AppWindowParams) -> None:
+    """Start maximized (fills the screen, keeps the title bar); 1280x720 when un-maximized.
+
+    The last run's geometry is not restored: a maximized start ignores its size and position,
+    and hello_imgui still scales the maximized window by the ratio of the current monitor's
+    scale to the one saved at exit. Closed on a 100 % monitor and started on a 175 % one, the
+    window grew 1.75 times and spread over both monitors.
+    """
+    params.window_title = S.APP_TITLE
+    params.window_geometry.size = (1280, 720)
+    params.window_geometry.window_size_state = hello_imgui.WindowSizeState.maximized
+    params.restore_previous_geometry = False
+
+
+class WiringMixin(Declared):
+    def __init__(self, catalog_path: Path) -> None:
+        self._catalog_service_path = catalog_path
+
+        self._open_file_dialog: file_dialogs.OpenFileDialog | None = None
+        self._save_file_dialog: file_dialogs.SaveFileDialog | None = None
+        self._open_project_dialog: file_dialogs.OpenFileDialog | None = None
+        self._save_project_dialog: file_dialogs.SaveFileDialog | None = None
+        # New-project wizard: collected before the save dialog opens, then applied to the fresh file.
+        self._new_project_requested = False
+        self._new_project_name = PROJECT_S.PROJECT_DEFAULT_NAME
+        self._new_project_style = GroupAddressStyle.THREE_LEVEL
+        self._save_as_dialog: file_dialogs.SaveFileDialog | None = None
+        # The project session (see ProjectService.download_generation) Save As was chosen in.
+        self._save_as_session = 0
+        # The untitled project made last: its file, the file's content then and the project's GUID.
+        # While the content is the same, the file goes away with the project (see
+        # _drop_unchanged_untitled).
+        self._fresh_untitled: tuple[Path, bytes, str] | None = None
+        self._import_knxproj_save_dialog: file_dialogs.SaveFileDialog | None = None
+        self._import_ga_export_save_dialog: file_dialogs.SaveFileDialog | None = None
+        self._import_ga_export_source: str | None = None
+        self._export_knxproj_dialog: (
+            file_dialogs.SaveFileDialog | PortalSaveDialog | None
+        ) = None
+        self._export_knxproj_default = ""
+        # The project session each of these dialogs was opened in. One of its own for each: the
+        # next export can be chosen while a file dialog of the one before is still open.
+        self._export_knxproj_session = 0
+        self._ga_export_options_session = 0
+        self._export_ga_export_session = 0
+        self._export_ga_export_dialog: file_dialogs.SaveFileDialog | None = None
+        self._ga_export_options_requested = False
+        self._ga_export_options: dict[str, Any] = {}
+        # The project has no group addresses: say so instead of exporting an empty file.
+        self._ga_export_empty_requested = False
+        # Clear Cache…: the confirmation, with the size the cache had when it was asked for.
+        self._clear_cache_requested = False
+        self._clear_cache_size = 0
+        # Whether the cache holds files, and when that was looked up (at most once a second, for
+        # the Clear Cache button, which is off while it is empty).
+        self._cache_has_files = True
+        self._cache_checked = float("-inf")
+        # Folder picker for the ProjectStore export when the default path is not found, and which
+        # ETS generation that export is aimed at (set when the export starts, read by the dialogs).
+        self._projectstore_dialog: file_dialogs.SelectFolderDialog | None = None
+        self._projectstore_format = project_store.StoreFormat.ETS6
+        # File picker for the ETS installer.guid when it is not found locally (e.g. exporting on a
+        # Mac for a Windows ETS), plus the store folder resolved in the step before it and the project
+        # session.
+        self._installer_guid_dialog: file_dialogs.OpenFileDialog | None = None
+        self._pending_store: tuple[Path, int] | None = None
+        # The project session the folder dialog was opened in.
+        self._projectstore_session = 0
+        # Set when a P-XXXX folder already exists in the store: (store_root, installer_guid, project
+        # session) held until the user picks overwrite vs. new copy in the confirmation modal.
+        self._projectstore_confirm: tuple[Path, str, int] | None = None
+        self._last_export_path: str | None = None
+        self._file_dialogs_available: bool | None = None
+        self._file_dialog_missing: list[str] = []
+        self._file_dialog_install_command = ""
+        self._file_dialog_error_requested = False
+        # One-shot guard for the startup OpenGL renderer log (see _log_gl_renderer). Done from the
+        # frame path, not post_init, so the GL context is guaranteed current (a context-less
+        # glGetString segfaults at the C level and would be uncatchable).
+        self._gl_logged = False
+        self._title_key: tuple[int, int] | None = None
+        self._title_name = ""
+        self._theme_window = ThemeWindow()
+        # FPS and the idling toggle at the end of the status bar.
+        self._show_status_fps = False
+        self._show_status_bar = True
+        # The Manufacturer tab was hidden for a selected space (see _sync_device_section), and the
+        # tabs of its section in their order then.
+        self._manufacturer_hidden = False
+        self._manufacturer_tabs: list[str] = []
+        # The Project Log tab hidden because the open project has no log (see _sync_project_log);
+        # kept in the settings, as the window's visibility is.
+        self._project_log_hidden = bool(load_settings("app").get("project_log_hidden"))
+        # The window whose tab stays selected in its section while the Manufacturer tab comes
+        # back (imgui selects a tab added to a section), until the frame given.
+        self._kept_tab: tuple[str, int] | None = None
+        # Overwrite guard: the portable file dialog does not confirm replacing an existing file on
+        # macOS (it wraps AppleScript's "choose file name"), so we ask here. Requests queue as
+        # (target, action) pairs so a second dialog resolving mid-confirmation cannot drop the first.
+        self._overwrite_queue: list[tuple[str, Callable[[], None]]] = []
+        self._myknx_thread: threading.Thread | None = None
+        # MyKnx sign-on-export prompt: after the save dialog, ask whether to also request a
+        # project certificate. Credentials are prefilled from the environment for convenience.
+        # The file chosen, and the project session it was chosen in.
+        self._export_pending: tuple[str, int] | None = None
+        self._myknx_prompt_requested = False
+        self._myknx_username = os.environ.get("MYKNX_USERNAME", "") or str(
+            load_settings("app").get("myknx_username", "")
+        )
+        self._myknx_password = os.environ.get("MYKNX_PASSWORD", "")
+        # After login we fetch the account's licenses so the user picks one instead of typing an
+        # opaque product id. None = not logged in yet; [] = logged in but no licenses.
+        self._myknx_products: list[tuple[str, str, bool]] | None = None
+        self._myknx_selected_pid = os.environ.get("MYKNX_PRODUCT_ID", "")
+        self._myknx_login_thread: threading.Thread | None = None
+        self._myknx_login_error = ""
+        # OAuth device-code login for 2FA accounts: an established session (used instead of
+        # username/password for the signer) and the user code to display while the browser is open.
+        self._myknx_oauth_session: MyKnxSession | None = None
+        self._myknx_oauth_user_code = ""
+        self._myknx_oauth_url = ""
+        # Shown after a 401: ask whether the password was wrong or the account uses 2FA.
+        self._myknx_2fa_prompt = False
+        # Request to open the OAuth-credentials config modal next frame (set from a button handler).
+        self._myknx_open_oauth_config = False
+        # The dongle steps wrapped to the width of their box: ((text, width), wrapped text).
+        self._dongle_steps_wrapped: tuple[tuple[str, float], str] = (("", 0.0), "")
+        # Local-ETS re-export: the detected installation (probed per dialog open), whether it is an
+        # ETS 5 (dongle-only cert), whether the build backend is present, the full probe report (for
+        # the message + log), and whether the user accepted an untested version.
+        self._ets_install_checked = False
+        self._ets_install: EtsInstall | None = None
+        self._ets_is5 = False
+        self._ets_backend_ok = False
+        self._ets_detection: EtsDetection | None = None
+        self._ets_accept_untested = False
+        # Width of the Sign Export fields' titles column (set each frame the dialog shows).
+        self._sign_title_w = 0.0
+        # OAuth client credentials (client id/secret) for the device-code flow: entered by hand or
+        # extracted from the user's Knx.Ets.MyKnx.dll, cached per-user.
+        _oauth_creds = load_myknx_oauth_credentials()
+        self._myknx_client_id = _oauth_creds[0] if _oauth_creds else ""
+        self._myknx_client_secret = _oauth_creds[1] if _oauth_creds else ""
+        self._myknx_oauth_dll_dialog: file_dialogs.OpenFileDialog | None = None
+        self._myknx_oauth_extract_thread: threading.Thread | None = None
+        self._myknx_oauth_extract_error = ""
+        self._import_knxproj_source: str | None = None
+        self._import_knxproj_dest: str | None = None
+        self._password_prompt_requested = False
+        self._import_password = ""
+        self._import_password_error: str | None = None
+        # The password for an import of an archive with KNX Secure data but without a password.
+        self._import_project_password: str | None = None
+        # Opening a password-protected project: the file, the entered password and the last error.
+        self._open_password_path: str | None = None
+        self._open_password_requested = False
+        self._open_password = ""
+        self._open_password_error: str | None = None
+        # The version chosen before the password was asked for (see _copy_conflict).
+        self._open_password_conflict: Choice | None = None
+        # The file on a network drive and its local copy both changed: which one to open is asked,
+        # and the function then opens it.
+        self._copy_conflict: (
+            tuple[LocalCopyConflict, Callable[[Choice], None]] | None
+        ) = None
+        # Importing a password-protected product database (.vd): entered password and the retry.
+        self._vd_password_requested = False
+        self._vd_password = ""
+        self._vd_password_retry: Callable[[], None] | None = None
+        # The password a project with KNX Secure data needs: set it (``_action``) or give up.
+        self._new_password_requested = False
+        self._new_password_action: Callable[[str], None] | None = None
+        self._new_password_cancel: Callable[[], None] | None = None
+        self._new_password_prompt: str | None = None
+        # The project session the password is for; None for one of an import.
+        self._new_password_session: int | None = None
+        self._new_password_form = NewPasswordForm()
+        # Network-drive consent: when opening/importing to a location SQLite can't use (SMB/NFS), we
+        # ask before working on a local copy. `_action` runs on "Use local copy"; `_home` is shown.
+        self._network_consent_requested = False
+        self._network_consent_home: str | None = None
+        self._network_consent_action: Callable[[], None] | None = None
+        # "Load product from URL" prompt (imports a .knxprod / OpenKNX release / product XML).
+        self._url_prompt_requested = False
+        self._url_input = ""
+        # Folder picker launched from that prompt, to import every product source in a folder.
+        self._url_folder_dialog: file_dialogs.SelectFolderDialog | None = None
+        # In the browser UI, a pick of product files (uploaded or in the file folder) instead.
+        self._url_files_dialog: file_dialogs.OpenFileDialog | None = None
+        # Background import (keeps the UI responsive during the slow parse/catalog/device build).
+        self._import_thread: threading.Thread | None = None
+        self._import_pw: str | None = None
+        self._import_needs_password = False
+        self._import_needs_project_password = False
+        # Generic background worker (catalog load, project open) sharing the progress modal.
+        self._bg_thread: threading.Thread | None = None
+        # What runs on the UI thread once no worker is left (see _after_bg).
+        self._bg_followups: collections.deque[Callable[[], None]] = collections.deque()
+        # Shared progress-modal state, driven by both the importer and generic background ops.
+        self._progress_running = False
+        self._progress_requested = False
+        self._progress_started_at = 0.0
+        self._progress_text = ""
+        # Optional determinate progress: fraction in [0,1] (None = indeterminate animated bar) and a
+        # sub-step label. Assigned from worker threads (float/str assignment is atomic under the GIL).
+        self._progress_fraction: float | None = None
+        self._progress_stage = ""
+        # Optional explanation of the current step, wrapped under the title.
+        self._progress_note = ""
+        # Optional cancel action for the running background task (a Cancel button in the modal).
+        self._progress_cancel: Callable[[], None] | None = None
+        # Compact Project: the analysis shown for confirmation, the result shown at the end, and the
+        # cancel request the worker polls before writing (worker->render handoff via the flags).
+        self._compact_analysis: CompactResult | None = None
+        # The project session that was analysed.
+        self._compact_session = 0
+        self._compact_confirm_requested = False
+        self._compact_result: CompactResult | None = None
+        self._compact_result_requested = False
+        self._compact_cancel = False
+        # Export option: leave out product data no device uses (persisted).
+        self._export_remove_unused = bool(
+            load_settings("app").get("export_remove_unused_products", False)
+        )
+        # MCP tab state (host/port for the embedded MCP server), loaded from the local config.
+        _mcp_cfg = load_settings("mcp")
+        self._mcp_host = str(_mcp_cfg.get("host") or "127.0.0.1")
+        self._mcp_port = str(_mcp_cfg.get("port") or "8765")
+        # Optional bearer token; when set, the server requires it on every request. Empty = no auth.
+        self._mcp_token = str(_mcp_cfg.get("token") or "")
+        # Tool discovery is stored separately from the launcher-managed server settings.
+        discovery = load_settings(_MCP_TOOLS_SETTINGS).get("discovery")
+        self._mcp_discovery = discovery if discovery in _MCP_DISCOVERY else "all"
+        options = host.current()
+        if options.mcp_managed:
+            # Set up by the program that started the editor (--mcp); the token comes from
+            # XKNX_MCP_AUTH_TOKEN, and nothing of it is stored.
+            self._mcp_host = options.mcp_host or "127.0.0.1"
+            self._mcp_port = str(options.mcp_port)
+            self._mcp_token = ""
+        # Why the last start failed (port in use, ...), shown with the server status until the next
+        # start.
+        self._mcp_error: str | None = None
+        # Transient toasts, auto-raised from warning/error log records (visible failure feedback).
+        self._toasts = Toasts()
+        self._toast_seen_ts = time.time()
+        # Set by the export worker on success; the render loop opens a summary window with the
+        # archive's details (size, counts, signing). Worker->render handoff via the request flag.
+        self._export_summary: ExportResult | None = None
+        self._export_summary_path = ""
+        self._export_summary_schema = ""
+        self._export_summary_at = ""
+        self._export_summary_requested = False
+        # A failed .knxproj export: (heading, reason, whether getting the certificate
+        # failed). Set by the export worker; the Export Failed window shows it.
+        self._export_failure: tuple[str, str, bool] | None = None
+        self._export_failure_requested = False
+        # The result of an export through the installed ETS, shown in its own window (not a toast).
+        self._ets_result: str | None = None
+        self._ets_result_requested = False
+        # A one-time warning before an export signs with a placeholder key (ETS would reject the
+        # signature on import). Acknowledged once per session; the deferred export is re-run then.
+        self._signing_warning_acknowledged = False
+        self._signing_warning_pending: (
+            tuple[str, int, Callable[[str, bytes, str], bytes | None] | None] | None
+        ) = None
+        # The certificate signer used for the export, kept so the export-complete window can
+        # re-export after removing a device whose product data is too new for the chosen ETS.
+        self._export_summary_signer: (
+            Callable[[str, bytes, str], bytes | None] | None
+        ) = None
+        # Devices (node_id, label) the summary flags as incompatible with the chosen ETS version,
+        # and the project session they were exported in: their ids are only valid there.
+        self._export_summary_incompat_rows: list[tuple[int, str]] = []
+        self._export_summary_session = 0
+        # Set by the .knxprod load worker; the render loop opens a modal message box with it so a
+        # catalog import gives explicit, click-to-dismiss feedback (not just a log line). _msg holds
+        # the text while the modal is open (worker->render handoff via _result, latched into _msg).
+        self._knxprod_result: str | None = None
+        self._knxprod_msg: str | None = None
+        # A detailed product-import result rendered as a table: (header, rows). The worker sets
+        # ``_import_rows_result``; the render loop latches it into ``_import_rows`` until OK.
+        self._import_rows_result: tuple[str, list[_ProductRow]] | None = None
+        self._import_rows: tuple[str, list[_ProductRow]] | None = None
+        # The content width of the table's columns: ((rows id, font size), widths).
+        self._product_widths: tuple[tuple[int, float], list[float]] = ((0, 0.0), [])
+        # Lossy-import notes to show in a readable modal (set after a lossy import or before an
+        # export that echoes them); rendered by _render_import_notes_modal.
+        self._import_notes: list[ImportLoss] = []
+        self._import_notes_intro: str = ""
+        self._import_notes_requested = False
+        # Set by the open/import worker when a network project is mirrored locally; the toast
+        # renderer turns it into an info toast on the UI thread.
+        self._mirror_notice: str | None = None
+        # The opened project's file is write-protected: the note shown about it.
+        self._read_only_notice: str | None = None
+        self._welcome_dismissed = False  # user closed the welcome card this session
+        self._about_requested = False
+        # GitHub update check (best-effort, off the UI thread; see update_check.py).
+        self._update_info: UpdateInfo | None = None
+        # The text selected in the release notes of the update dialog (it can be copied).
+        self._update_notes_selection = TextSelection("update_notes")
+        self._update_prompt_requested = False
+        self._update_thread: threading.Thread | None = None
+        # "user"/"machine" when running from an installation of the Windows installer, which
+        # updates in place (self_update.py); None opens the release page instead.
+        self._update_scope = self_update.installed_scope()
+        # A project passed on the command line, opened once the window is up, and the file with
+        # its password (--password-file).
+        self.startup_file: str | None = None
+        self.startup_password_file: str | None = None
+        # Whether that project was taken (_start_session), so a later one is a request of its own.
+        self._session_started = False
+        # A file opened from the Finder while the app runs, and the frames it still waits.
+        self._finder_file: str | None = None
+        self._finder_file_waits = 0
+        # Frames in a row without a task or a dialog (see _can_run_bg).
+        self._idle_frames = 0
+        # --no-connect: this start connects to no KNX interface, whatever the setting says.
+        self.no_connect = False
+        # Keeps the computer awake while bus operations run or wait (set every frame).
+        self._keep_awake = KeepAwake()
+        # The user wants to exit while bus operations run or wait: asked about first.
+        self._exit_requested = False
+        # Other editors running when this one started: asked about first (see instances.py).
+        self.running_editors: list[Instance] = []
+        # This editor's entry for the others, and their requests (handled on the UI thread).
+        self._registry: Registry | None = None
+        self._editor_requests: collections.deque[dict[str, Any]] = collections.deque()
+        # A project another editor has open, and those editors: asked about before opening it.
+        self._elsewhere: tuple[str, list[Instance], str | None, str | None] | None = (
+            None
+        )
+        self._update_manual = False  # a user-triggered check also reports "up to date"
+        # The dialog of a user-triggered check: "checking", "current", "failed", or None (closed).
+        self._update_check_state: str | None = None
+        self._update_check_error = ""
+        self._update_check_open_requested = False
+        # Target schema for .knxproj export. ETS 6 (project/23) is the default; ETS 5 is project/20.
+        # Persisted so a chosen ETS version sticks across sessions.
+        self._export_schema = export_schema()
+        # The export way (sign-dialog tab) to preselect: the last one used, or an explicit General
+        # choice; empty = pick by availability. Applied once when the sign dialog opens.
+        _method = str(load_settings("app").get("export_method") or "")
+        self._export_method = _method if _method in ("ets", "myknx", "dongle") else ""
+        self._export_preselect = False
+        # Command palette (Ctrl+P): fuzzy jump to devices / run actions.
+        self._palette_open = False
+        self._palette_query = ""
+        self._palette_index = 0
+        self._palette_focus = False
+        # The open project's devices and group addresses in the palette, by project state.
+        self._palette_project_items: tuple[tuple[int, int], list[PaletteItem]] = (
+            (-1, -1),
+            [],
+        )
+
+        hooks = RuntimeHooks(
+            wake=wake_frame,
+            master_reloaded=self._set_master,
+            notify=self._flash_toast,
+            warn=self._warn_toast,
+            run_background=self._run_bg,
+            after_background=self._after_bg,
+            can_run_background=self._can_run_bg,
+            request_project_password=self._ask_project_password,
+            request_vd_password=self._ask_vd_password,
+        )
+        rt = build_runtime(catalog_path, hooks)
+        self._catalog_service = rt.api.catalog
+        self._project_service = rt.project
+        self._connection_service = rt.connection
+        self._log_service = rt.log
+        self._log = Logger(rt.log, "app")
+        self._ui_executor = rt.executor
+        self._plugin_api = rt.api
+        self._operations = rt.operations
+        self._master_info = rt.master_info
+        self._master_loader = rt.master_loader
+        # When the user last moved the mouse, clicked or typed (see note_input).
+        self._last_input = 0.0
+        self._project_service.ui_busy = self._ui_busy
+
+        self._catalog_plugin = CatalogPlugin(self._plugin_api)
+        self._connection_plugin = ConnectionPlugin(self._plugin_api)
+        self._monitor_plugin = MonitorPlugin(self._plugin_api)
+        self._keyring_plugin = KeyringPlugin(self._plugin_api)
+
+        self._connection_service.keyring = self._keyring_plugin.service
+        self._signing_plugin = SigningPlugin(self._plugin_api)
+        self._recover_plugin = RecoverPlugin(self._plugin_api)
+        self._home_assistant_plugin = HomeAssistantPlugin(
+            self._plugin_api, self._project_service, self._monitor_plugin.service
+        )
+        self._health_plugin = HealthPlugin(self._plugin_api)
+        # A group address Home Assistant sends to has a sender.
+        self._health_plugin.service.external_senders = (
+            self._home_assistant_plugin.service.senders
+        )
+        # So does one the Group Monitor saw written from outside the project.
+        self._health_plugin.service.bus_writers = (
+            self._monitor_plugin.service.group_writers
+        )
+        self._cockpit_plugin = CockpitPlugin(self._plugin_api)
+        self._bus_diagram_plugin = BusDiagramPlugin(self._plugin_api)
+        self._timeline_plugin = TimelinePlugin(
+            self._plugin_api,
+            get_telegrams=lambda: self._monitor_plugin.service.telegrams(limit=4000),
+            get_log_state=self._monitor_plugin.service.group_log_state,
+        )
+        self._project_plugin = ProjectPlugin(
+            self._plugin_api,
+            get_selected_node_ids=lambda: [],
+            export_group_addresses=self._export_ga_export,
+            get_latest_value=self._monitor_plugin.service.latest_text,
+            get_interfaces=lambda: [
+                (
+                    g.name,
+                    g.ip_addr,
+                    g.port,
+                    str(g.individual_address) if g.individual_address else "",
+                )
+                for g in self._connection_plugin.gateways
+                if g.supports_tunnelling
+            ],
+            get_configured_interfaces=lambda: [
+                (c.to_parameter(), connection_label(c))
+                for c in self._connection_plugin.configured_connections
+            ],
+        )
+        self._project_plugin.show_context_help = bool(
+            load_settings("app").get("show_context_help", True)
+        )
+        self._highlight_changes = bool(
+            load_settings("app").get("highlight_changes", True)
+        )
+        set_highlight_changes(self._highlight_changes)
+        # Device rows mark the devices commissioned with KNX Data Secure with a shield.
+        set_secure_devices(
+            self._project_service.secure_device_ids, lambda: S.DATA_SECURE_DEVICE
+        )
+        set_pending_downloads(self._project_service.pending_download_text)
+        self.bottom_expanded = bool(load_settings("app").get("bottom_expanded", False))
+        # The browser UI's layout for the size it is shown in (see form_factor), the usual one
+        # meanwhile remembered, and since when another one would fit.
+        self._form = "wide"
+        self._wide_layout: dict[str, Any] = {}
+        self._form_since: float | None = None
+        # Panels to bring to the front once the open modal dialog is closed (see
+        # _keep_dialog_open).
+        self._focus_after_dialog: list[str] = []
+        # The status bar's parts: whether one no longer fitted, and the room kept at the right.
+        self._status_full = False
+        self._status_reserved = 0.0
+        # Width each menu takes in the menu bar, by its label (see gui_menu).
+        self._menu_widths: dict[str, float] = {}
+        # After a layout switch: the order the tabs are moved into (window ids), from the frame
+        # the new layout is built until a later one.
+        self._tab_order: list[str] = []
+        self._tab_order_from = 0
+        self._tab_order_until = 0
+        # The usual layout's section sizes, measured while it had its room (a smaller browser
+        # squeezes it before the layout changes).
+        self._wide_ratios: dict[str, float] = {}
+        self._wide_measured = 0.0
+        # The sections beside the main one keep their share when the app's size changes.
+        self._section_proportions = SectionProportions()
+        self._stored_layout_replaced = False
+        self._monitor_plugin.set_monitor_extended(self.bottom_expanded)
+        self._monitor_plugin.set_layout_toggler(self._toggle_bottom_expanded)
+
+        self._logger_plugin = LoggerPlugin(self._log_service)
+
+        self._backups_plugin = BackupsPlugin(
+            self._plugin_api,
+            open_folder=self._open_folder,
+            open_project=self._do_open_project,
+            compare=self._project_plugin.open_project_diff,
+        )
+        self._project_plugin.set_show_backups(self._backups_plugin.show_window)
+        self._project_plugin.group_address_extras = (
+            self._home_assistant_plugin.render_group_address
+        )
+        self._project_plugin.suggest_tunnel_group_addresses = (
+            self._home_assistant_plugin.addresses_for_tunnel
+        )
+        self._home_assistant_plugin.connect_like = self._connect_like_home_assistant
+        # The Settings window, its pages built once (their settings read the live state).
+        self._settings_page_list: list[SettingsPage] | None = None
+        self._settings_window = SettingsWindow(
+            self._settings_pages, nested=self._render_settings_dialogs
+        )
+        # A new interface language chosen in the settings, while asked whether the product
+        # texts change with it.
+        self._language_question: str | None = None
+        self._backups_plugin.open_settings = self._settings_window.open
+        self._connection_plugin.open_settings = self._settings_window.open
+        self._home_assistant_plugin.open_settings = self._settings_window.open
+
+        # Embedded MCP server: drives these same live services (no panels, so not in _plugins).
+        self._mcp_plugin = McpServerPlugin(
+            self._plugin_api,
+            self._ui_executor.run,
+            self._connection_plugin,
+            self._monitor_plugin.service,
+            self._keyring_plugin.service,
+            self._project_plugin,
+            self._backups_plugin.service,
+            self._settings_window,
+            self._recover_plugin.service,
+            home_assistant=self._home_assistant_plugin.service,
+            tool_discovery=lambda: self._mcp_discovery,
+        )
+
+        self._plugins: list[Any] = [
+            self._catalog_plugin,
+            self._connection_plugin,
+            self._monitor_plugin,
+            self._keyring_plugin,
+            self._backups_plugin,
+            self._signing_plugin,
+            self._recover_plugin,
+            self._project_plugin,
+            self._cockpit_plugin,
+            self._bus_diagram_plugin,
+            self._timeline_plugin,
+            self._health_plugin,
+            self._logger_plugin,
+        ]
+
+    def setup(self) -> None:
+        self._log.info("editor started", installation=self._update_scope or "none")
+        if web.active_hub is None:
+            # Imgui raises what it finds wrong (see draw_guard), so it neither prints it as well,
+            # in every frame, nor shows its tooltip for developers. The web mode sets its own.
+            io = imgui.get_io()
+            io.config_error_recovery_enable_debug_log = False
+            io.config_error_recovery_enable_tooltip = False
+        self._apply_memory_use()
+        # Programs and devices are left out of the garbage collections (see gc_pause), which
+        # would otherwise stop the user interface for seconds now and then.
+        keep_long_lived(True)
+        # The parse cache keeps the evaluation trees too, as this code builds them.
+        from editor_gui.device_snapshot import code_fingerprint
+
+        set_tree_code(code_fingerprint())
+        self._can_launch_file_dialog(show_error=False)
+        # In the browser UI, notes about downloads show as this app's toasts.
+        if web.active_hub is not None:
+            web.active_hub.notify = self._flash_toast
+            # The open project's files are not deleted from the browser.
+            from editor_gui.web.files import held_open
+
+            web.active_hub.file_in_use = lambda path: held_open(
+                path,
+                [self._project_service.path, self._project_service.working_path],
+            )
+        # Apply a previously extracted/saved signing key so exports are signed with it.
+        if signing_key_store.apply_cached_key():
+            self._log.info("signing key loaded")
+        # Apply a previously extracted project-log (trace) key so comments decrypt on open.
+        if trace_key_store.apply_cached_key():
+            self._log.info("trace key loaded")
+        self._register_editor()
+        # Best-effort check for a newer release on GitHub (unless the user disabled it).
+        if self._update_check_enabled():
+            self._start_update_check(manual=False)
+        # With other editors running, the user is asked first (_render_running_editors_modal).
+        if not self.running_editors:
+            self._start_session()
+
+    def block_bus_writes_this_start(self) -> None:
+        """``--no-bus-writes``: nothing is written to the bus until the editor ends."""
+        self._connection_plugin.block_bus_writes_this_start()
+
+    def log_frames(self) -> None:
+        """``--log-frames``: every frame exchanged with the KNX interface goes into the log."""
+        self._log_service.log_frames()
+
+    def _set_master(self, master: MasterData, info: MasterDataInfo) -> None:
+        """Use ``master`` everywhere: the readers take it from the connection service each time."""
+        self._connection_service.master = master
+        self._master_info = info
+        wake_frame()
+
+    def shutdown(self) -> None:
+        self._save_layout_state()
+        if self._registry is not None:
+            self._registry.close()
+        self._keep_awake.hold(False)
+        # Stop the MCP server first so in-flight tool calls stop before the bus loop and project they
+        # depend on are torn down.
+        self._mcp_plugin.stop()
+        self._catalog_plugin.stop_alternative()
+        self._connection_plugin.shutdown()
+        # Persist the group monitor while the project is still open (closing it flushes too).
+        self._monitor_plugin.flush_current()
+        if self._project_service.is_open:
+            self._project_service.close()
+        self._drop_unchanged_untitled()
+        # The backup made when the project closed is written before the app ends.
+        self._backups_plugin.shutdown()
+
+    def get_all_panels(self) -> list[PanelDefinition]:
+        panels: list[PanelDefinition] = []
+        for plugin in self._plugins:
+            panels.extend(plugin.panels)
+        return panels

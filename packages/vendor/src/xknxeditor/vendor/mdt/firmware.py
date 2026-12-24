@@ -12,7 +12,7 @@ from datetime import datetime
 from functools import lru_cache
 from importlib.resources import files
 from io import BytesIO
-from typing import Protocol
+from typing import Literal, Protocol
 from xml.etree import ElementTree as ET
 from zipfile import ZipFile
 
@@ -24,6 +24,18 @@ from .symbols import ARCHIVE_ERRORS
 
 MAX_ARCHIVE_SIZE = 128 * 1024 * 1024
 MAX_CATALOG_SIZE = 2 * 1024 * 1024
+
+
+# Why a device's identity is missing: it does not have it, answered with something else, or did
+# not answer (any more).
+IdentityProblem = Literal["unavailable", "invalid", "unanswered"]
+
+
+class NotMdtDevice(ValueError):
+    """The device that answered is not from MDT."""
+
+    def __init__(self) -> None:
+        super().__init__("Device does not report MDT manufacturer 0083")
 
 
 @dataclass(frozen=True)
@@ -49,7 +61,9 @@ class FirmwareInfo:
     hardware_type: bytes | None
     version_property: bytes | None
     bsl_info: bytes | None = None
+    # What went wrong while the identity was read, for the log; and what that means.
     identity_error: str | None = None
+    identity_problem: IdentityProblem | None = None
 
     @property
     def bootloader(self) -> BootloaderInfo | None:
@@ -145,7 +159,7 @@ async def read_firmware(reader: PropertyReader) -> FirmwareInfo:
     manufacturer, the connection is lost: that error is raised."""
     manufacturer = await reader.read_property(0, 12)
     if manufacturer != b"\x00\x83":
-        raise ValueError("Device does not report MDT manufacturer 0083")
+        raise NotMdtDevice
 
     unanswered: XKNXException | None = None
     answered = False
@@ -167,12 +181,19 @@ async def read_firmware(reader: PropertyReader) -> FirmwareInfo:
     version = await optional(25, 2) if order and order[8] == 0xFF else None
     hardware = await optional(78, 6)
     bsl_info = None
+    identity_problem: IdentityProblem | None = None
     identity_error = None
     try:
         bsl_info = await read_bsl_info(reader)
     except (DownloadError, XKNXException, ValueError) as exc:
         if unanswered is not None and not answered and isinstance(exc, XKNXException):
             raise unanswered from exc
+        if isinstance(exc, XKNXException):
+            identity_problem = "unanswered"
+        elif isinstance(exc, DownloadError):
+            identity_problem = "unavailable"
+        else:
+            identity_problem = "invalid"
         # A connection the device closed has an error without a text.
         identity_error = str(exc) or type(exc).__name__
     return FirmwareInfo(
@@ -183,6 +204,7 @@ async def read_firmware(reader: PropertyReader) -> FirmwareInfo:
         version,
         bsl_info,
         identity_error,
+        identity_problem,
     )
 
 

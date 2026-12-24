@@ -25,10 +25,12 @@ def link_info(connection: dict[str, Any] | None) -> LinkInfo:
     """The connection Home Assistant's telegrams come over, as recordings name it."""
     connection = connection or {}
     routing = connection.get("type") == "routing"
+    port: object = connection.get("port")
+    known = isinstance(port, int) and not isinstance(port, bool) and 0 < port <= 0xFFFF
     return LinkInfo(
         name="Home Assistant",
         host=str(connection.get("host") or ""),
-        port=int(connection.get("port") or 3671),
+        port=cast("int", port) if known else 3671,
         connector="IpRouting" if routing else "IpTunneling",
     )
 
@@ -60,10 +62,10 @@ def _apci(kind: object, payload: object) -> APCI | None:
 def telegram_frame(telegram: dict[str, Any]) -> tuple[bytes, datetime] | None:
     """The frame of ``telegram`` and when it was on the bus (local time); None for one that
     cannot be rebuilt."""
-    apci = _apci(telegram.get("telegramtype"), telegram.get("payload"))
-    if apci is None:
-        return None
     try:
+        apci = _apci(telegram.get("telegramtype"), telegram.get("payload"))
+        if apci is None:
+            return None
         rebuilt = Telegram(
             destination_address=GroupAddress(str(telegram["destination"])),
             source_address=IndividualAddress(str(telegram["source"])),
@@ -74,8 +76,9 @@ def telegram_frame(telegram: dict[str, Any]) -> tuple[bytes, datetime] | None:
             code=CEMIMessageCode.L_DATA_IND, data=CEMILData.init_from_telegram(rebuilt)
         )
         raw = frame.to_knx()
-    except (KeyError, ValueError, XKNXException):
+        if when.tzinfo is not None:
+            when = when.astimezone().replace(tzinfo=None)
+    # OSError: a date out of range, on Windows.
+    except (KeyError, ValueError, OverflowError, OSError, XKNXException):
         return None
-    if when.tzinfo is not None:
-        when = when.astimezone().replace(tzinfo=None)
     return raw, when
