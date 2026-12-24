@@ -369,6 +369,10 @@ async def test_a_refused_call_changes_nothing(tmp_path: Path) -> None:
             datapoint_type="nothing",
         )
         await refused("project_create_group_range", "all numbers are", count=33)
+        await house.call("project_add_segment", line_id=ids["line"], count=100)
+        await refused(
+            "project_add_segment", "maximum number", line_id=ids["line"], count=100
+        )
         await refused(
             "project_create_group_range",
             "all numbers are",
