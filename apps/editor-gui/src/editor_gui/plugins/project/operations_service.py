@@ -478,7 +478,7 @@ class OperationsService:
             if future is not None:
                 item.address = current.individual_address or ""
             elif conn.xknx is None:
-                item.message = S.SCRIPT_NOT_CONNECTED
+                item.message = conn.no_connection_reason() or S.SCRIPT_NOT_CONNECTED
             return future
 
         def start_action() -> Future[Any] | None:
@@ -765,7 +765,9 @@ class OperationsService:
         if future is not None:
             item.address = device.individual_address or ""
         elif self._api.connection.xknx is None:
-            item.message = S.SCRIPT_NOT_CONNECTED
+            item.message = (
+                self._api.connection.no_connection_reason() or S.SCRIPT_NOT_CONNECTED
+            )
         return future
 
     def _wait_for_button(self, item: QueueItem) -> None:
@@ -1277,7 +1279,10 @@ class OperationsService:
                     else S.PLUGIN_DOWNLOAD_REQUIRED
                 )
             elif self._api.connection.xknx is None:
-                item.message = S.SCRIPT_NOT_CONNECTED
+                item.message = (
+                    self._api.connection.no_connection_reason()
+                    or S.SCRIPT_NOT_CONNECTED
+                )
             self._api.log.debug(
                 "program: cannot start, not connected",
                 plugin="project",
@@ -1562,7 +1567,10 @@ class OperationsService:
         )
         if future is None:
             if self._api.connection.xknx is None:
-                item.message = S.SCRIPT_NOT_CONNECTED
+                item.message = (
+                    self._api.connection.no_connection_reason()
+                    or S.SCRIPT_NOT_CONNECTED
+                )
             return None
         item.address = device.individual_address or ""
         if item.origin is None:

@@ -680,6 +680,13 @@ class ConnectionService(ConnectionStateMonitor):
         )
         return True
 
+    def no_connection_reason(self) -> str | None:
+        """Why nothing reaches the bus while no connection is open, when that is not just a
+        missing connection: the bus monitor holds the interface."""
+        from editor_gui.plugins.connection.strings import S
+
+        return S.STATUS_BUSMONITOR_BLOCKED if self.busmonitor_active else None
+
     def not_connected(self, op: str) -> bool:
         """Guard for every connection-requiring call: log + a status-bar notice if no KNX link.
 

@@ -202,6 +202,7 @@ def _quit(editor: _Editor) -> None:
     plugin._api = editor.api
     plugin._busmonitor = plugin._interface = plugin._async_loop = None
     plugin._state = ConnectionState.CONNECTED
+    plugin._session = 0
     plugin.shutdown()
     editor.connection.set_connection(None, None)
     editor.project.close()

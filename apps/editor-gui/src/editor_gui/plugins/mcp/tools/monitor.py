@@ -16,7 +16,12 @@ from editor_gui.dpt_fields import CompoundType, compound_type
 from editor_gui.dpt_formats import cached_master_formats
 from editor_gui.plugins.connection.write_guard import protected_reason
 from editor_gui.plugins.mcp.compound_values import decode_value, encode_value
-from editor_gui.plugins.mcp.context import McpContext, ProjectBusyError, make_tool
+from editor_gui.plugins.mcp.context import (
+    McpContext,
+    ProjectBusyError,
+    make_tool,
+    no_connection,
+)
 
 if TYPE_CHECKING:
     from fastmcp import FastMCP
@@ -46,7 +51,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
     def _require_connection() -> None:
         # Also through Home Assistant's connection while the editor has none.
         if not monitor.can_send():
-            raise ToolError("no KNX connection")
+            raise no_connection(ctx.api.connection, "no KNX connection")
 
     def _project_dpts() -> dict[int, str | None]:
         """The datapoint type of each group address of the project; empty while an import or

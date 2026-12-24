@@ -221,6 +221,8 @@ class MonitorService:
 
     def on_busmonitor_cemi(self, raw_cemi: bytes) -> None:
         """A frame of the bus monitor connection (L_Busmon.ind)."""
+        if not raw_cemi:
+            return
         channel = self.channels[MonitorKind.BUS]
         record = MonitorRecord(
             kind=RecordKind.TELEGRAM, ticks=self._clock(), raw=raw_cemi
