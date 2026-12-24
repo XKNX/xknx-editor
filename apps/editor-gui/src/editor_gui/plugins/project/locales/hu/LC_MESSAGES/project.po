@@ -6051,12 +6051,6 @@ msgstr "Programozó LED bekapcsolása"
 msgid "Switch Programming LED Off"
 msgstr "Programozó LED kikapcsolása"
 
-msgid "Shows which of several devices this one is. While its programming LED is on, the device is in programming mode. The LED goes off by itself after 10 minutes, before a download, and when you disconnect, close the project or exit."
-msgstr "Megmutatja, hogy több készülék közül melyik ez. Amíg a programozó LED világít, a készülék programozási módban van. A LED magától kialszik 10 perc után, letöltés előtt, valamint ha bontja a kapcsolatot, bezárja a projektet vagy kilép."
-
-msgid "The programming LED of {device} is switched off first."
-msgstr "Előbb kikapcsol ennek a készüléknek a programozó LED-je: {device}."
-
 msgid "The programming LED is on and goes off in {time}."
 msgstr "A programozó LED világít, és ennyi idő múlva kialszik: {time}."
 
@@ -6068,12 +6062,6 @@ msgstr "A készülék programozó LED-je világít, és nem sikerült kikapcsoln
 
 msgid "The programming LED of {address} can't be switched from here: the editor does not know how for this type of device ({mask}). Press the programming button on the device instead."
 msgstr "A készülék programozó LED-je innen nem kapcsolható: {address}. A szerkesztő nem tudja, hogyan kell ennél a készüléktípusnál ({mask}). Nyomja meg helyette a készülék programozó gombját."
-
-msgid "Not possible while a bus operation is running or waiting"
-msgstr "Nem lehetséges, amíg egy buszművelet fut vagy várakozik"
-
-msgid "Block Bus Writes is on (Settings > Connection)"
-msgstr "„Busz írásának tiltása” be van kapcsolva (Beállítások > Kapcsolat)"
 
 msgid "{device} did not confirm that its programming LED is off, and may take the address meant for another device. Check the LED on the device, then try again."
 msgstr "A készülék nem erősítette meg, hogy a programozó LED-je kialudt, és átveheti a másik készüléknek szánt címet: {device}. Ellenőrizze a LED-et a készüléken, majd próbálja újra."

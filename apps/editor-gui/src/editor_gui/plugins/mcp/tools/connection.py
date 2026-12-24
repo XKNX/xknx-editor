@@ -1958,12 +1958,13 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         device that has one, use connection_program_device with scope OVERWRITE_INDIVIDUAL_ADDRESS.
         Switch it off yourself once the user has found the device.
 
-        ``on`` true is refused while a bus operation runs or waits (connection_operations) and with
-        Block Bus Writes. A securely commissioned device is switched with its Tool Key. ``on`` false switches off what this tool or the user in the editor switched on, not
-        a device whose programming button was pressed. When the device does not confirm it, this is
-        an error and the LED may still be on: connection_status tells it as ``programming_led``.
+        ``on`` true is refused with Block Bus Writes. A securely commissioned device is switched with
+        its Tool Key. ``on`` false switches off what this tool or the user in the editor switched on,
+        not a device whose programming button was pressed. When the device does not confirm it, this
+        is an error and the LED may still be on: connection_status tells it as ``programming_led``.
 
-        It runs in the editor's Operations queue and shows in its history. Returns {status: "on" or
+        It runs in the editor's Operations queue (after the operations already waiting there) and
+        shows in its history. Returns {status: "on" or
         "off", node_id, programming_led} with ``programming_led`` as in connection_status."""
         _ensure_connected()
         device = _device(node_id, device_address)

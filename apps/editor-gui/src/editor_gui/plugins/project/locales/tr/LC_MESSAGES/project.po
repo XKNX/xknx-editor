@@ -6023,12 +6023,6 @@ msgstr "Programlama LED'ini Aç"
 msgid "Switch Programming LED Off"
 msgstr "Programlama LED'ini Kapat"
 
-msgid "Shows which of several devices this one is. While its programming LED is on, the device is in programming mode. The LED goes off by itself after 10 minutes, before a download, and when you disconnect, close the project or exit."
-msgstr "Birkaç cihazdan hangisinin bu olduğunu gösterir. Programlama LED'i yanarken cihaz programlama modundadır. LED 10 dakika sonra, bir indirmeden önce ve bağlantıyı kestiğinizde, projeyi kapattığınızda veya çıktığınızda kendiliğinden söner."
-
-msgid "The programming LED of {device} is switched off first."
-msgstr "Önce {device} cihazının programlama LED'i kapatılır."
-
 msgid "The programming LED is on and goes off in {time}."
 msgstr "Programlama LED'i yanıyor ve {time} sonra sönecek."
 
@@ -6040,12 +6034,6 @@ msgstr "{device} cihazının programlama LED'i yanıyor ve kapatılamadı. Cihaz
 
 msgid "The programming LED of {address} can't be switched from here: the editor does not know how for this type of device ({mask}). Press the programming button on the device instead."
 msgstr "{address} cihazının programlama LED'i buradan açılıp kapatılamıyor: düzenleyici bunun bu cihaz türünde nasıl yapıldığını bilmiyor ({mask}). Bunun yerine cihazdaki programlama düğmesine basın."
-
-msgid "Not possible while a bus operation is running or waiting"
-msgstr "Bir bus işlemi çalışırken veya beklerken mümkün değil"
-
-msgid "Block Bus Writes is on (Settings > Connection)"
-msgstr "“Hatta Yazmayı Engelle” açık (Ayarlar > Bağlantı)"
 
 msgid "{device} did not confirm that its programming LED is off, and may take the address meant for another device. Check the LED on the device, then try again."
 msgstr "{device} programlama LED'inin söndüğünü onaylamadı ve başka bir cihaz için olan adresi alabilir. Cihazdaki LED'i kontrol edin ve yeniden deneyin."

@@ -6057,12 +6057,6 @@ msgstr "Programmeer-LED inschakelen"
 msgid "Switch Programming LED Off"
 msgstr "Programmeer-LED uitschakelen"
 
-msgid "Shows which of several devices this one is. While its programming LED is on, the device is in programming mode. The LED goes off by itself after 10 minutes, before a download, and when you disconnect, close the project or exit."
-msgstr "Laat zien welk van meerdere apparaten dit is. Zolang de programmeer-LED brandt, staat het apparaat in programmeermodus. De LED gaat vanzelf uit na 10 minuten, vóór een download en wanneer u de verbinding verbreekt, het project sluit of afsluit."
-
-msgid "The programming LED of {device} is switched off first."
-msgstr "Eerst wordt de programmeer-LED van {device} uitgeschakeld."
-
 msgid "The programming LED is on and goes off in {time}."
 msgstr "De programmeer-LED brandt en gaat uit over {time}."
 
@@ -6074,12 +6068,6 @@ msgstr "De programmeer-LED van {device} brandt en kon niet worden uitgeschakeld.
 
 msgid "The programming LED of {address} can't be switched from here: the editor does not know how for this type of device ({mask}). Press the programming button on the device instead."
 msgstr "De programmeer-LED van {address} kan van hieruit niet worden geschakeld: de editor weet niet hoe dat bij dit type apparaat gaat ({mask}). Druk in plaats daarvan op de programmeerknop op het apparaat."
-
-msgid "Not possible while a bus operation is running or waiting"
-msgstr "Niet mogelijk zolang een busbewerking actief is of wacht"
-
-msgid "Block Bus Writes is on (Settings > Connection)"
-msgstr "‘Schrijven naar de bus blokkeren’ is ingeschakeld (Instellingen > Verbinding)"
 
 msgid "{device} did not confirm that its programming LED is off, and may take the address meant for another device. Check the LED on the device, then try again."
 msgstr "{device} heeft niet bevestigd dat de programmeer-LED uit is en kan het adres overnemen dat voor een ander apparaat bedoeld is. Controleer de LED op het apparaat en probeer het opnieuw."

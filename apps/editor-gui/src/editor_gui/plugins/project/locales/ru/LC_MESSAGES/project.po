@@ -6088,12 +6088,6 @@ msgstr "Включить светодиод программирования"
 msgid "Switch Programming LED Off"
 msgstr "Выключить светодиод программирования"
 
-msgid "Shows which of several devices this one is. While its programming LED is on, the device is in programming mode. The LED goes off by itself after 10 minutes, before a download, and when you disconnect, close the project or exit."
-msgstr "Показывает, какое из нескольких устройств это. Пока светодиод программирования горит, устройство находится в режиме программирования. Светодиод гаснет сам через 10 минут, перед загрузкой, а также при отсоединении, закрытии проекта или выходе."
-
-msgid "The programming LED of {device} is switched off first."
-msgstr "Сначала будет выключен светодиод программирования устройства {device}."
-
 msgid "The programming LED is on and goes off in {time}."
 msgstr "Светодиод программирования горит и погаснет через {time}."
 
@@ -6105,12 +6099,6 @@ msgstr "Светодиод программирования устройства
 
 msgid "The programming LED of {address} can't be switched from here: the editor does not know how for this type of device ({mask}). Press the programming button on the device instead."
 msgstr "Светодиод программирования устройства {address} нельзя переключить отсюда: редактор не знает, как это сделать для устройства такого типа ({mask}). Вместо этого нажмите кнопку программирования на устройстве."
-
-msgid "Not possible while a bus operation is running or waiting"
-msgstr "Невозможно, пока операция на шине выполняется или ожидает"
-
-msgid "Block Bus Writes is on (Settings > Connection)"
-msgstr "Включено «Блокировать запись на шину» (Настройки > Подключение)"
 
 msgid "{device} did not confirm that its programming LED is off, and may take the address meant for another device. Check the LED on the device, then try again."
 msgstr "{device} не подтвердило, что светодиод программирования погас, и может принять адрес, предназначенный для другого устройства. Проверьте светодиод на устройстве и повторите попытку."

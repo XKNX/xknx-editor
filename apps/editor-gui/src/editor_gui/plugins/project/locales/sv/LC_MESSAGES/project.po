@@ -6023,12 +6023,6 @@ msgstr "Tänd programmerings-LED"
 msgid "Switch Programming LED Off"
 msgstr "Släck programmerings-LED"
 
-msgid "Shows which of several devices this one is. While its programming LED is on, the device is in programming mode. The LED goes off by itself after 10 minutes, before a download, and when you disconnect, close the project or exit."
-msgstr "Visar vilken av flera apparater detta är. Medan programmerings-LED:n lyser är apparaten i programmeringsläge. LED:n släcks av sig själv efter 10 minuter, före en nedladdning och när du kopplar ifrån, stänger projektet eller avslutar."
-
-msgid "The programming LED of {device} is switched off first."
-msgstr "Programmerings-LED:n på {device} släcks först."
-
 msgid "The programming LED is on and goes off in {time}."
 msgstr "Programmerings-LED:n lyser och släcks om {time}."
 
@@ -6040,12 +6034,6 @@ msgstr "Programmerings-LED:n på {device} lyser och kunde inte släckas. Apparat
 
 msgid "The programming LED of {address} can't be switched from here: the editor does not know how for this type of device ({mask}). Press the programming button on the device instead."
 msgstr "Programmerings-LED:n på {address} kan inte styras härifrån: editorn vet inte hur det görs för den här apparattypen ({mask}). Tryck i stället på programmeringsknappen på apparaten."
-
-msgid "Not possible while a bus operation is running or waiting"
-msgstr "Inte möjligt medan en bussåtgärd körs eller väntar"
-
-msgid "Block Bus Writes is on (Settings > Connection)"
-msgstr "”Blockera skrivning till bussen” är på (Inställningar > Anslutning)"
 
 msgid "{device} did not confirm that its programming LED is off, and may take the address meant for another device. Check the LED on the device, then try again."
 msgstr "{device} bekräftade inte att dess programmerings-LED är släckt och kan ta adressen som är avsedd för en annan apparat. Kontrollera LED:n på apparaten och försök igen."

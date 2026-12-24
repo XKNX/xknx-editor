@@ -6178,12 +6178,6 @@ msgstr "Vklopi LED za programiranje"
 msgid "Switch Programming LED Off"
 msgstr "Izklopi LED za programiranje"
 
-msgid "Shows which of several devices this one is. While its programming LED is on, the device is in programming mode. The LED goes off by itself after 10 minutes, before a download, and when you disconnect, close the project or exit."
-msgstr "Pokaže, katera od več naprav je ta. Dokler LED za programiranje sveti, je naprava v načinu programiranja. LED ugasne sama po 10 minutah, pred prenosom ter ko prekinete povezavo, zaprete projekt ali program."
-
-msgid "The programming LED of {device} is switched off first."
-msgstr "Najprej se izklopi LED za programiranje naprave {device}."
-
 msgid "The programming LED is on and goes off in {time}."
 msgstr "LED za programiranje sveti in ugasne čez {time}."
 
@@ -6195,12 +6189,6 @@ msgstr "LED za programiranje naprave {device} sveti in je ni bilo mogoče izklop
 
 msgid "The programming LED of {address} can't be switched from here: the editor does not know how for this type of device ({mask}). Press the programming button on the device instead."
 msgstr "LED za programiranje naprave {address} od tukaj ni mogoče preklopiti: urejevalnik ne ve, kako se to naredi pri tej vrsti naprave ({mask}). Namesto tega pritisnite tipko za programiranje na napravi."
-
-msgid "Not possible while a bus operation is running or waiting"
-msgstr "Ni mogoče, dokler se operacija na vodilu izvaja ali čaka"
-
-msgid "Block Bus Writes is on (Settings > Connection)"
-msgstr "Vklopljeno je »Blokiraj pisanje na vodilo« (Nastavitve > Povezava)"
 
 msgid "{device} did not confirm that its programming LED is off, and may take the address meant for another device. Check the LED on the device, then try again."
 msgstr "{device} ni potrdila, da je njena LED za programiranje ugasnjena, in lahko prevzame naslov, namenjen drugi napravi. Preverite LED na napravi in poskusite znova."

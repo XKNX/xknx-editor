@@ -234,7 +234,6 @@ def test_the_button_switches_and_the_view_says_so(
     switched: list[tuple[int, bool]] = []
     actions = ProgrammingLedActions(
         current=lambda: _led(editor),
-        refusal=editor.operations.programming_led_refusal,
         switch=lambda device, on: switched.append((device.node_id, on)),
     )
     texts: list[str] = []

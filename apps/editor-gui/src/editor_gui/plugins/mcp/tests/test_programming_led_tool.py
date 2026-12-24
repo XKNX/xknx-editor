@@ -22,7 +22,6 @@ from editor_gui.plugins.connection.tests.led_bus import no_pauses
 from editor_gui.plugins.mcp.context import McpContext
 from editor_gui.plugins.mcp.server import build_server
 from editor_gui.plugins.project.program_queue import ORIGIN_MCP
-from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.tests.test_programming_led import LedEditor
 
 _FIRST, _SECOND = "1.1.30", "1.1.31"
@@ -100,10 +99,6 @@ def test_on_and_off_and_the_status_tells(editor: _McpEditor) -> None:
 
 
 def test_refused_with_the_reason(editor: _McpEditor) -> None:
-    assert editor.connection.begin_operation("program", _SECOND)
-    with pytest.raises(ToolError, match=S.PROGRAMMING_LED_BUS_BUSY):
-        editor.switch_led(True, device_address=_FIRST)
-    editor.connection.end_operation()
     editor.connection.block_bus_writes = True
     with pytest.raises(ToolError, match="Block Bus Writes"):
         editor.switch_led(True, device_address=_FIRST)

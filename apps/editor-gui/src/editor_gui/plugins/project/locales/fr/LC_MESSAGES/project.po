@@ -6094,12 +6094,6 @@ msgstr "Allumer la LED de programmation"
 msgid "Switch Programming LED Off"
 msgstr "Éteindre la LED de programmation"
 
-msgid "Shows which of several devices this one is. While its programming LED is on, the device is in programming mode. The LED goes off by itself after 10 minutes, before a download, and when you disconnect, close the project or exit."
-msgstr "Montre lequel de plusieurs participants est celui-ci. Tant que sa LED de programmation est allumée, le participant est en mode programmation. La LED s'éteint d'elle-même après 10 minutes, avant un téléchargement et lorsque vous vous déconnectez, fermez le projet ou quittez."
-
-msgid "The programming LED of {device} is switched off first."
-msgstr "La LED de programmation de {device} est d'abord éteinte."
-
 msgid "The programming LED is on and goes off in {time}."
 msgstr "La LED de programmation est allumée et s'éteint dans {time}."
 
@@ -6111,12 +6105,6 @@ msgstr "La LED de programmation de {device} est allumée et n'a pas pu être ét
 
 msgid "The programming LED of {address} can't be switched from here: the editor does not know how for this type of device ({mask}). Press the programming button on the device instead."
 msgstr "La LED de programmation de {address} ne peut pas être commandée d'ici : l'éditeur ne sait pas comment faire pour ce type de participant ({mask}). Appuyez plutôt sur le bouton de programmation du participant."
-
-msgid "Not possible while a bus operation is running or waiting"
-msgstr "Impossible tant qu'une opération sur le bus est en cours ou en attente"
-
-msgid "Block Bus Writes is on (Settings > Connection)"
-msgstr "« Bloquer les écritures sur le bus » est activé (Paramètres > Connexion)"
 
 msgid "{device} did not confirm that its programming LED is off, and may take the address meant for another device. Check the LED on the device, then try again."
 msgstr "{device} n'a pas confirmé que sa LED de programmation est éteinte et peut prendre l'adresse destinée à un autre participant. Vérifiez la LED sur le participant, puis réessayez."

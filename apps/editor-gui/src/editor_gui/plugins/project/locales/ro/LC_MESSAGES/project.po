@@ -6114,12 +6114,6 @@ msgstr "Aprinde LED-ul de programare"
 msgid "Switch Programming LED Off"
 msgstr "Stinge LED-ul de programare"
 
-msgid "Shows which of several devices this one is. While its programming LED is on, the device is in programming mode. The LED goes off by itself after 10 minutes, before a download, and when you disconnect, close the project or exit."
-msgstr "Arată care dintre mai multe dispozitive este acesta. Cât timp LED-ul de programare este aprins, dispozitivul este în modul de programare. LED-ul se stinge singur după 10 minute, înaintea unei descărcări și când vă deconectați, închideți proiectul sau ieșiți."
-
-msgid "The programming LED of {device} is switched off first."
-msgstr "Mai întâi se stinge LED-ul de programare al dispozitivului {device}."
-
 msgid "The programming LED is on and goes off in {time}."
 msgstr "LED-ul de programare este aprins și se stinge în {time}."
 
@@ -6131,12 +6125,6 @@ msgstr "LED-ul de programare al dispozitivului {device} este aprins și nu a put
 
 msgid "The programming LED of {address} can't be switched from here: the editor does not know how for this type of device ({mask}). Press the programming button on the device instead."
 msgstr "LED-ul de programare al dispozitivului {address} nu poate fi comutat de aici: editorul nu știe cum se face la acest tip de dispozitiv ({mask}). Apăsați în schimb butonul de programare de pe dispozitiv."
-
-msgid "Not possible while a bus operation is running or waiting"
-msgstr "Nu este posibil cât timp o operație pe magistrală rulează sau așteaptă"
-
-msgid "Block Bus Writes is on (Settings > Connection)"
-msgstr "„Blocare scrieri pe magistrală” este activată (Setări > Conexiune)"
 
 msgid "{device} did not confirm that its programming LED is off, and may take the address meant for another device. Check the LED on the device, then try again."
 msgstr "{device} nu a confirmat că LED-ul său de programare este stins și poate prelua adresa destinată altui dispozitiv. Verificați LED-ul de pe dispozitiv, apoi încercați din nou."

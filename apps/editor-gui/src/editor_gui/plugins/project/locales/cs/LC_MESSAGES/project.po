@@ -6087,12 +6087,6 @@ msgstr "Zapnout programovací LED"
 msgid "Switch Programming LED Off"
 msgstr "Vypnout programovací LED"
 
-msgid "Shows which of several devices this one is. While its programming LED is on, the device is in programming mode. The LED goes off by itself after 10 minutes, before a download, and when you disconnect, close the project or exit."
-msgstr "Ukáže, které z několika zařízení je toto. Dokud svítí programovací LED, je zařízení v programovacím režimu. LED zhasne sama po 10 minutách, před stahováním a když se odpojíte, zavřete projekt nebo program ukončíte."
-
-msgid "The programming LED of {device} is switched off first."
-msgstr "Nejprve se vypne programovací LED zařízení {device}."
-
 msgid "The programming LED is on and goes off in {time}."
 msgstr "Programovací LED svítí a zhasne za {time}."
 
@@ -6104,12 +6098,6 @@ msgstr "Programovací LED zařízení {device} svítí a nepodařilo se ji vypno
 
 msgid "The programming LED of {address} can't be switched from here: the editor does not know how for this type of device ({mask}). Press the programming button on the device instead."
 msgstr "Programovací LED zařízení {address} odtud nelze přepnout: editor neví, jak to u tohoto typu zařízení udělat ({mask}). Stiskněte místo toho programovací tlačítko na zařízení."
-
-msgid "Not possible while a bus operation is running or waiting"
-msgstr "Není možné, dokud na sběrnici běží nebo čeká operace"
-
-msgid "Block Bus Writes is on (Settings > Connection)"
-msgstr "Je zapnuto „Blokovat zápisy na sběrnici“ (Nastavení > Připojení)"
 
 msgid "{device} did not confirm that its programming LED is off, and may take the address meant for another device. Check the LED on the device, then try again."
 msgstr "{device} nepotvrdilo, že je jeho programovací LED vypnutá, a může převzít adresu určenou jinému zařízení. Zkontrolujte LED na zařízení a zkuste to znovu."

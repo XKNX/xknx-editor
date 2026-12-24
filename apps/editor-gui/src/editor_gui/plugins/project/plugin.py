@@ -441,7 +441,6 @@ class ProjectPlugin:
             on_master_reset_device=self._master_reset_device,
             programming_led=ProgrammingLedActions(
                 current=lambda: api.connection.programming_led.led,
-                refusal=self.operations.programming_led_refusal,
                 switch=self._switch_programming_led,
             ),
             suggest_ga=self._suggest_ga_for_object,

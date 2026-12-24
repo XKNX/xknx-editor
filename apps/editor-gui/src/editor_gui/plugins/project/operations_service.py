@@ -368,8 +368,7 @@ class OperationsService:
         - ``"restart"``: a basic restart;
         - ``"reset"``: a master reset with ``erase_code``;
         - ``"programming_led_on"``: its programming LED on, see :mod:`editor_gui.programming_led`;
-          raises ValueError when :meth:`programming_led_refusal` has a reason, or the device is not
-          at ``address`` (when given);
+          raises ValueError when the device is not at ``address`` (when given);
         - ``"programming_led_off"``: that LED off again, whichever device has it on;
         - ``"dali"``: the DALI run ``op`` (a coroutine of the commissioner) on ``channel``, named
           ``text`` (what the user started, e.g. "Scan");
@@ -390,13 +389,10 @@ class OperationsService:
         device = self._api.project.find_device_by_node_id(node_id)
         if device is None:
             return None
-        if kind == "programming_led_on":
-            if device.individual_address != options.get(
-                "address", device.individual_address
-            ):
-                raise ValueError(S.DEVICE_CHANGED)
-            if (refusal := self.programming_led_refusal(device)) is not None:
-                raise ValueError(refusal)
+        if kind == "programming_led_on" and device.individual_address != options.get(
+            "address", device.individual_address
+        ):
+            raise ValueError(S.DEVICE_CHANGED)
         conn = self._api.connection
         start: Callable[[Device], Future[Any] | None]
         finish: Callable[[Any], Any] | None = None
@@ -621,18 +617,6 @@ class OperationsService:
         )
         self.program_queue.enqueue(item)
         return item
-
-    def programming_led_refusal(self, device: "Device") -> str | None:
-        """Why the programming LED of ``device`` can't be switched on now, None when it can."""
-        from editor_gui.plugins.project.program_queue import operations_pending
-
-        if not device.individual_address:
-            return S.READOUT_NEEDS_ADDRESS
-        if self._api.connection.writes_blocked():
-            return S.PROGRAMMING_LED_WRITES_BLOCKED
-        if operations_pending(self.program_queue, self._api.connection):
-            return S.PROGRAMMING_LED_BUS_BUSY
-        return None
 
     def _on_main_thread(self, fn: Callable[[], None]) -> None:
         main_thread = self._api.main_thread
