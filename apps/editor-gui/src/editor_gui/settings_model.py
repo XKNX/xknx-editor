@@ -7,6 +7,7 @@ from dataclasses import dataclass
 from typing import Any, Literal
 
 from editor_gui.strings import get_locale, in_english
+from editor_gui.word_search import matches as matches
 
 Kind = Literal["bool", "choice", "text", "password", "int", "info", "custom"]
 
@@ -68,13 +69,6 @@ class SettingsPage:
 
 def _words(text: str) -> str:
     return " ".join(text.casefold().split())
-
-
-def matches(query: str, texts: Sequence[str]) -> bool:
-    """Whether every word of ``query`` is in one of ``texts`` (ignoring case)."""
-    words = _words(query).split()
-    haystack = [_words(text) for text in texts]
-    return all(any(word in text for text in haystack) for word in words)
 
 
 class SettingsModel:

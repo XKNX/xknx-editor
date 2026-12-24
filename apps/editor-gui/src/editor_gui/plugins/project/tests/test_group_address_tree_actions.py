@@ -208,6 +208,27 @@ def test_the_menus_act_on_the_row_clicked(user: TreeUser, filtered: bool) -> Non
     assert set(_addresses(user)) == {"One", "Two", "Three"}
 
 
+def test_an_address_hidden_by_a_word_of_its_group_is_left_alone(user: TreeUser) -> None:
+    groups = user.project.get_group_range_tree()
+    user.project.rename_group_range(groups[0].children[0].id, "Lamps")
+    user.arrow("Lamps")
+    user.press("One")
+    user.filter("group addresses", "two lamps")
+    assert user.shows("Two") and not user.shows("One")
+    user.hit(KEY.delete)
+    user.hit(KEY.x, CTRL)
+    assert set(_addresses(user)) == {"One", "Two", "Three", "Four"}
+    # A group that is shown for one address is still moved with all of them.
+    user.menu("Lamps", S.CONTEXT_CUT)
+    user.filter("group addresses", "")
+    user.menu(_MAIN_2, S.CONTEXT_PASTE)
+    assert len(_addresses(user)) == 4
+    main_1, main_2 = user.project.get_group_range_tree()
+    lamps = next(node for node in main_2.children if node.name == "Lamps")
+    assert [ga.name for ga in lamps.group_addresses] == ["One", "Two"]
+    assert [node.name for node in main_1.children] != ["Lamps"]
+
+
 @pytest.mark.parametrize("hide", ["filter", "close"])
 @pytest.mark.parametrize("row", ["One", _MIDDLE_11])
 def test_the_keys_do_nothing_when_the_selected_row_is_not_shown(
