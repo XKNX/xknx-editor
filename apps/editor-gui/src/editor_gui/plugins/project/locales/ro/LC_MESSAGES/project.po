@@ -5885,3 +5885,9 @@ msgstr "Proiectul nu a putut fi scris în {home}: {error}\nModificările dumneav
 
 msgid "{home} was changed elsewhere while the project was open, so it was not overwritten. Your changes are kept in the editor's local copy. Open the project again to choose between the two versions."
 msgstr "{home} a fost modificat în altă parte cât timp proiectul era deschis, așa că nu a fost suprascris. Modificările dumneavoastră sunt păstrate în copia locală a editorului. Deschideți din nou proiectul pentru a alege între cele două versiuni."
+
+msgid "Linked: {addresses}"
+msgstr "Legate: {addresses}"
+
+msgid "Pairs that already share a group address are left out, unless you enter a new one."
+msgstr "Perechile care au deja o adresă de grup comună sunt omise, dacă nu introduceți una nouă."

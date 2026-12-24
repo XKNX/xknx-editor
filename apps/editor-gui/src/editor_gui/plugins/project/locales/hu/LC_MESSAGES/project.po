@@ -5826,3 +5826,9 @@ msgstr "A projektet nem sikerült ide írni: {home}: {error}\nA módosításai m
 
 msgid "{home} was changed elsewhere while the project was open, so it was not overwritten. Your changes are kept in the editor's local copy. Open the project again to choose between the two versions."
 msgstr "Ez a fájl máshol módosult, miközben a projekt nyitva volt, ezért nem lett felülírva: {home}. A módosításai megmaradnak a szerkesztő helyi másolatában. Nyissa meg újra a projektet, és válasszon a két változat közül."
+
+msgid "Linked: {addresses}"
+msgstr "Összekapcsolva: {addresses}"
+
+msgid "Pairs that already share a group address are left out, unless you enter a new one."
+msgstr "A már közös csoportcímmel rendelkező párok kimaradnak, hacsak nem ad meg új címet."

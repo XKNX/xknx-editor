@@ -5865,3 +5865,9 @@ msgstr "Le projet n'a pas pu être écrit dans {home} : {error}\nVos modificatio
 
 msgid "{home} was changed elsewhere while the project was open, so it was not overwritten. Your changes are kept in the editor's local copy. Open the project again to choose between the two versions."
 msgstr "{home} a été modifié ailleurs pendant que le projet était ouvert et n'a donc pas été remplacé. Vos modifications sont conservées dans la copie locale de l'éditeur. Rouvrez le projet pour choisir entre les deux versions."
+
+msgid "Linked: {addresses}"
+msgstr "Liés : {addresses}"
+
+msgid "Pairs that already share a group address are left out, unless you enter a new one."
+msgstr "Les paires qui partagent déjà une adresse de groupe sont ignorées, sauf si vous en saisissez une nouvelle."

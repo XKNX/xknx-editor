@@ -27,6 +27,7 @@ from editor_gui.plugins.project.extended_copy import (
     copy_options_error_text,
 )
 from editor_gui.plugins.project.extended_copy import pages as copy_pages
+from editor_gui.plugins.project.object_linking import shared_group_addresses
 from xknxeditor.proj.core.addressing import is_group_address, parse_ga
 from xknxeditor.vendor.mdt.display_text import (
     DISPLAYS,
@@ -1236,8 +1237,12 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         node_id OR its individual address (like "1.0.30"), address (in the project's style) or
         empty for the next free one, name or empty for the source object's name. An address that
         is no group address refuses the whole call; a pair whose address is in use is left out, and
-        its error names the group address that has it, with its id. Each step is undoable with
-        project_undo. Returns {linked, errors}."""
+        its error names the group address that has it, with its id. A pair whose objects shared a
+        group address before the call is linked through another one all the same, and reported in
+        already_linked: its index in ``pairs`` and the group_address_ids both were linked to,
+        whichever of them sends. To leave such pairs out, check project_list_links first. The
+        call is one undo step for project_undo.
+        Returns {linked, errors, already_linked: [{index, group_address_ids}]}."""
         require_project(ctx)
         plugin = _plugin()
 
@@ -1277,7 +1282,17 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                         str(pair.get("name") or ""),
                     )
                 )
-            return _result(*plugin.mass_link_objects(specs), key="linked")
+            already_linked = [
+                {"index": index, "group_address_ids": shared}
+                for index, (source, target, _address, _name) in enumerate(specs)
+                if (
+                    shared := shared_group_addresses(
+                        project.get_links_for_com_object, source, target
+                    )
+                )
+            ]
+            result = _result(*plugin.mass_link_objects(specs), key="linked")
+            return {**result, "already_linked": already_linked}
 
         return ctx.run_locked(_link, timeout=300.0)
 

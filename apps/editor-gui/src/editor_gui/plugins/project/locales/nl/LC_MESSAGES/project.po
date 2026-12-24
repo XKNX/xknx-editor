@@ -5832,3 +5832,9 @@ msgstr "Het project kon niet naar {home} worden geschreven: {error}\nUw wijzigin
 
 msgid "{home} was changed elsewhere while the project was open, so it was not overwritten. Your changes are kept in the editor's local copy. Open the project again to choose between the two versions."
 msgstr "{home} is elders gewijzigd terwijl het project geopend was en is daarom niet overschreven. Uw wijzigingen blijven bewaard in de lokale kopie van de editor. Open het project opnieuw om tussen de twee versies te kiezen."
+
+msgid "Linked: {addresses}"
+msgstr "Gekoppeld: {addresses}"
+
+msgid "Pairs that already share a group address are left out, unless you enter a new one."
+msgstr "Paren die al een groepsadres delen, worden overgeslagen, tenzij u een nieuw adres invoert."

@@ -1961,6 +1961,13 @@ class ProjectStrings:
         return _('"{link_all}" creates the group addresses and links them.')
 
     @property
+    def ML_GUIDE_CO_CO_4(self) -> str:
+        return _(
+            "Pairs that already share a group address are left out, unless you enter a new "
+            "one."
+        )
+
+    @property
     def ML_LINK_ALL_NAME(self) -> str:
         return _("Link All")
 
@@ -2122,6 +2129,15 @@ class ProjectStrings:
     @property
     def ML_COL_GA_NAME(self) -> str:
         return _("Group Address Name")
+
+    @property
+    def ML_COL_STATUS(self) -> str:
+        return _("Status")
+
+    @property
+    def ML_PAIR_LINKED(self) -> str:
+        """The state of a pair of objects, with the group addresses both are linked to."""
+        return _("Linked: {addresses}")
 
     @property
     def ML_TARGET_NONE(self) -> str:

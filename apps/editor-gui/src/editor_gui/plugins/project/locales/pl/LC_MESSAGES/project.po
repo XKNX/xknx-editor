@@ -5858,3 +5858,9 @@ msgstr "Nie udało się zapisać projektu w {home}: {error}\nTwoje zmiany pozost
 
 msgid "{home} was changed elsewhere while the project was open, so it was not overwritten. Your changes are kept in the editor's local copy. Open the project again to choose between the two versions."
 msgstr "Plik {home} został zmieniony gdzie indziej, gdy projekt był otwarty, dlatego nie został nadpisany. Twoje zmiany pozostają w kopii lokalnej edytora. Otwórz projekt ponownie, aby wybrać jedną z dwóch wersji."
+
+msgid "Linked: {addresses}"
+msgstr "Połączone: {addresses}"
+
+msgid "Pairs that already share a group address are left out, unless you enter a new one."
+msgstr "Pary, które mają już wspólny adres grupowy, są pomijane, chyba że podasz nowy."

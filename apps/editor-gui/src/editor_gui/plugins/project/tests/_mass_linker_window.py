@@ -31,10 +31,10 @@ class MassLinkerWindow:
         log = SimpleNamespace(info=lambda *_a, **_k: None)
         plugin._api = SimpleNamespace(project=project, log=log)  # pyright: ignore[reportPrivateUsage, reportAttributeAccessIssue]
 
-        def counted(link: Callable[[Any], Any]) -> Callable[[Any], Any]:
-            def run(request: Any) -> Any:
+        def counted(link: Callable[..., Any]) -> Callable[..., Any]:
+            def run(*request: Any) -> Any:
                 self.calls += 1
-                return link(request)
+                return link(*request)
 
             return run
 

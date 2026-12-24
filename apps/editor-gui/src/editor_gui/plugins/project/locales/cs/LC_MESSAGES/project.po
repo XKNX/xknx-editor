@@ -5858,3 +5858,9 @@ msgstr "Projekt nebylo možné zapsat do {home}: {error}\nVaše změny zůstáva
 
 msgid "{home} was changed elsewhere while the project was open, so it was not overwritten. Your changes are kept in the editor's local copy. Open the project again to choose between the two versions."
 msgstr "{home} byl během otevření projektu změněn jinde, proto nebyl přepsán. Vaše změny zůstávají v místní kopii editoru. Otevřete projekt znovu a zvolte jednu z obou verzí."
+
+msgid "Linked: {addresses}"
+msgstr "Propojeno: {addresses}"
+
+msgid "Pairs that already share a group address are left out, unless you enter a new one."
+msgstr "Páry, které už sdílejí skupinovou adresu, se vynechají, pokud nezadáte novou."

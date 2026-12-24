@@ -5859,3 +5859,9 @@ msgstr "Не удалось записать проект в {home}: {error}\nВ
 
 msgid "{home} was changed elsewhere while the project was open, so it was not overwritten. Your changes are kept in the editor's local copy. Open the project again to choose between the two versions."
 msgstr "Файл {home} был изменён в другом месте, пока проект был открыт, поэтому он не перезаписан. Ваши изменения сохранены в локальной копии редактора. Откройте проект заново, чтобы выбрать одну из двух версий."
+
+msgid "Linked: {addresses}"
+msgstr "Связаны: {addresses}"
+
+msgid "Pairs that already share a group address are left out, unless you enter a new one."
+msgstr "Пары, у которых уже есть общий групповой адрес, пропускаются, если не ввести новый."
