@@ -1251,6 +1251,60 @@ msgstr "Åbn et projekt med mindst to enheder for at sammenligne."
 msgid "Filter devices by address, name or description…"
 msgstr "Filtrer enheder efter adresse, navn eller beskrivelse…"
 
+msgid "Differences ({count})"
+msgstr "Forskelle ({count})"
+
+msgid "Memory ({count})"
+msgstr "Hukommelse ({count})"
+
+msgid "Setting"
+msgstr "Indstilling"
+
+msgid "In the Device"
+msgstr "I enheden"
+
+msgid "In the Project"
+msgstr "I projektet"
+
+msgid "{name} (not shown in the parameters)"
+msgstr "{name} (vises ikke i parametrene)"
+
+msgid "{bytes} (not a valid value)"
+msgstr "{bytes} (ikke en gyldig værdi)"
+
+msgid "{bytes} (only part of the value)"
+msgstr "{bytes} (kun en del af værdien)"
+
+msgid "Not read"
+msgstr "Ikke læst"
+
+msgid "Other settings use the same place in the device's memory. If the device is set up differently, the value shown belongs to one of them."
+msgstr "Andre indstillinger bruger samme sted i enhedens hukommelse. Hvis enheden er sat anderledes op, hører den viste værdi til en af dem."
+
+msgid "Group object {number}: {name}"
+msgstr "Gruppeobjekt {number}: {name}"
+
+msgid "Group object {number}"
+msgstr "Gruppeobjekt {number}"
+
+msgid "{object} (flags, priority, length)"
+msgstr "{object} (flag, prioritet, længde)"
+
+msgid "Group address {address}"
+msgstr "Gruppeadresse {address}"
+
+msgid "Only in the device"
+msgstr "Kun i enheden"
+
+msgid "Sends on it"
+msgstr "Sender på den"
+
+msgid "Only receives"
+msgstr "Modtager kun"
+
+msgid "Not assigned to a setting: {location}"
+msgstr "Ikke tilknyttet en indstilling: {location}"
+
 msgid "Parameters"
 msgstr "Parametre"
 

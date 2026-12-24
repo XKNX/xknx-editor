@@ -1762,6 +1762,60 @@ msgstr "Reitur"
 msgid "Filter devices by address, name or description…"
 msgstr "Sía tæki eftir vistfangi, heiti eða lýsingu…"
 
+msgid "Differences ({count})"
+msgstr "Mismunur ({count})"
+
+msgid "Memory ({count})"
+msgstr "Minni ({count})"
+
+msgid "Setting"
+msgstr "Stilling"
+
+msgid "In the Device"
+msgstr "Í tækinu"
+
+msgid "In the Project"
+msgstr "Í verkefninu"
+
+msgid "{name} (not shown in the parameters)"
+msgstr "{name} (birtist ekki í færibreytunum)"
+
+msgid "{bytes} (not a valid value)"
+msgstr "{bytes} (ekki gilt gildi)"
+
+msgid "{bytes} (only part of the value)"
+msgstr "{bytes} (aðeins hluti gildisins)"
+
+msgid "Not read"
+msgstr "Ekki lesið"
+
+msgid "Other settings use the same place in the device's memory. If the device is set up differently, the value shown belongs to one of them."
+msgstr "Aðrar stillingar nota sama stað í minni tækisins. Ef tækið er stillt á annan hátt tilheyrir gildið sem birtist einni þeirra."
+
+msgid "Group object {number}: {name}"
+msgstr "Samskiptahlutur {number}: {name}"
+
+msgid "Group object {number}"
+msgstr "Samskiptahlutur {number}"
+
+msgid "{object} (flags, priority, length)"
+msgstr "{object} (flögg, forgangur, lengd)"
+
+msgid "Group address {address}"
+msgstr "Hópvistfang {address}"
+
+msgid "Only in the device"
+msgstr "Aðeins í tækinu"
+
+msgid "Sends on it"
+msgstr "Sendir á það"
+
+msgid "Only receives"
+msgstr "Tekur aðeins á móti"
+
+msgid "Not assigned to a setting: {location}"
+msgstr "Tilheyrir engri stillingu: {location}"
+
 msgid "Group Objects"
 msgstr "Samskiptahlutir"
 

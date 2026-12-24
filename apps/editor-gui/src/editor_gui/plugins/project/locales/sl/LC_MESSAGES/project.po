@@ -1771,6 +1771,60 @@ msgstr "Polje"
 msgid "Filter devices by address, name or description…"
 msgstr "Filtriraj naprave po naslovu, imenu ali opisu…"
 
+msgid "Differences ({count})"
+msgstr "Razlike ({count})"
+
+msgid "Memory ({count})"
+msgstr "Pomnilnik ({count})"
+
+msgid "Setting"
+msgstr "Nastavitev"
+
+msgid "In the Device"
+msgstr "V napravi"
+
+msgid "In the Project"
+msgstr "V projektu"
+
+msgid "{name} (not shown in the parameters)"
+msgstr "{name} (ni prikazano med parametri)"
+
+msgid "{bytes} (not a valid value)"
+msgstr "{bytes} (neveljavna vrednost)"
+
+msgid "{bytes} (only part of the value)"
+msgstr "{bytes} (le del vrednosti)"
+
+msgid "Not read"
+msgstr "Ni prebrano"
+
+msgid "Other settings use the same place in the device's memory. If the device is set up differently, the value shown belongs to one of them."
+msgstr "Isto mesto v pomnilniku naprave uporabljajo tudi druge nastavitve. Če je naprava nastavljena drugače, prikazana vrednost pripada eni od njih."
+
+msgid "Group object {number}: {name}"
+msgstr "Komunikacijski objekt {number}: {name}"
+
+msgid "Group object {number}"
+msgstr "Komunikacijski objekt {number}"
+
+msgid "{object} (flags, priority, length)"
+msgstr "{object} (zastavice, prioriteta, dolžina)"
+
+msgid "Group address {address}"
+msgstr "Skupinski naslov {address}"
+
+msgid "Only in the device"
+msgstr "Samo v napravi"
+
+msgid "Sends on it"
+msgstr "Pošilja nanj"
+
+msgid "Only receives"
+msgstr "Samo sprejema"
+
+msgid "Not assigned to a setting: {location}"
+msgstr "Ne pripada nobeni nastavitvi: {location}"
+
 msgid "Group Objects"
 msgstr "Komunikacijski objekti"
 

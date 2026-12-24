@@ -1251,6 +1251,60 @@ msgstr "Karşılaştırmak için en az iki cihaz içeren bir proje açın."
 msgid "Filter devices by address, name or description…"
 msgstr "Cihazları adrese, ada veya tanıma göre filtrele…"
 
+msgid "Differences ({count})"
+msgstr "Farklar ({count})"
+
+msgid "Memory ({count})"
+msgstr "Bellek ({count})"
+
+msgid "Setting"
+msgstr "Ayar"
+
+msgid "In the Device"
+msgstr "Cihazda"
+
+msgid "In the Project"
+msgstr "Projede"
+
+msgid "{name} (not shown in the parameters)"
+msgstr "{name} (parametrelerde gösterilmez)"
+
+msgid "{bytes} (not a valid value)"
+msgstr "{bytes} (geçerli bir değer değil)"
+
+msgid "{bytes} (only part of the value)"
+msgstr "{bytes} (değerin yalnızca bir bölümü)"
+
+msgid "Not read"
+msgstr "Okunmadı"
+
+msgid "Other settings use the same place in the device's memory. If the device is set up differently, the value shown belongs to one of them."
+msgstr "Cihazın belleğindeki aynı yeri başka ayarlar da kullanır. Cihaz farklı ayarlanmışsa gösterilen değer bunlardan birine aittir."
+
+msgid "Group object {number}: {name}"
+msgstr "Grup nesnesi {number}: {name}"
+
+msgid "Group object {number}"
+msgstr "Grup nesnesi {number}"
+
+msgid "{object} (flags, priority, length)"
+msgstr "{object} (bayraklar, öncelik, uzunluk)"
+
+msgid "Group address {address}"
+msgstr "Grup adresi {address}"
+
+msgid "Only in the device"
+msgstr "Yalnızca cihazda"
+
+msgid "Sends on it"
+msgstr "Bu adrese gönderir"
+
+msgid "Only receives"
+msgstr "Yalnızca alır"
+
+msgid "Not assigned to a setting: {location}"
+msgstr "Hiçbir ayara atanmadı: {location}"
+
 msgid "Parameters"
 msgstr "Parametreler"
 

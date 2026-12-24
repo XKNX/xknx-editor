@@ -35,6 +35,81 @@ class Association:
     sending: bool = True
 
 
+@dataclass(frozen=True, slots=True)
+class GroupLink:
+    """A group address linked to a group object, as the group tables tell it."""
+
+    group_address: int
+    group_object_number: int
+    # The address the object sends on: one per object, told by the order of the table.
+    sending: bool
+
+
+@dataclass(frozen=True, slots=True)
+class GroupTableMemory:
+    """Where a download writes the group tables at absolute addresses."""
+
+    # The start and the end of the group address table.
+    addresses: tuple[int, int] | None = None
+    # Those of the association table, and of the octet that points to it.
+    associations: tuple[tuple[int, int], ...] = ()
+    # The group object table: the address of object 0's flag octet, the size of a record and
+    # the number of records. The octet after the flags holds the size code.
+    objects: tuple[int, int, int] | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class GroupTableContents:
+    """What the group address table and the association table hold."""
+
+    group_addresses: tuple[int, ...]
+    # ``None``: the association table is not known.
+    links: tuple[GroupLink, ...] | None
+    # Where a download writes them, unless it is relative memory.
+    memory: GroupTableMemory | None = None
+
+
+def table_links(
+    associations: Sequence[Association],
+    group_addresses: Sequence[int],
+    *,
+    first_index: int,
+    reserved_slots: bool = False,
+    low_object_octet: bool = False,
+) -> tuple[GroupLink, ...]:
+    """The links of ``associations``, in the order of their table, whose address indexes count
+    the ``group_addresses`` from ``first_index``. A device sends on the first association of an
+    object, with ``reserved_slots`` (BCU1/BCU2, see :func:`association_slots`) on the one in the
+    object's own slot. With ``low_object_octet`` the table holds that octet of a number alone (see
+    :func:`build_association_list`), so objects that share it are one there."""
+    seen: set[int] = set()
+    links: list[GroupLink] = []
+    for slot, association in enumerate(associations):
+        position = association.group_address_index - first_index
+        number = association.group_object_number
+        held = number & 0xFF if low_object_octet else number
+        if not 0 <= position < len(group_addresses):
+            continue
+        links.append(
+            GroupLink(
+                group_addresses[position],
+                number,
+                number == slot if reserved_slots else held not in seen,
+            )
+        )
+        seen.add(held)
+    return tuple(links)
+
+
+def in_table_order(associations: Sequence[Association]) -> list[Association]:
+    """``associations`` as an association table without reserved slots orders them: the sending
+    ones first, then by group object number, then by group address index."""
+    return sorted(
+        associations,
+        key=lambda a: (not a.sending, a.group_object_number, a.group_address_index),
+    )
+
+
 def build_group_address_table(
     device_address: int, group_addresses: Sequence[int]
 ) -> bytes:
@@ -74,15 +149,7 @@ def build_association_table(
     as its low octet (see :func:`build_association_list`).
     """
     return build_association_list(
-        sorted(
-            associations,
-            key=lambda a: (
-                not a.sending,
-                a.group_object_number,
-                a.group_address_index,
-            ),
-        ),
-        low_object_octet=low_object_octet,
+        in_table_order(associations), low_object_octet=low_object_octet
     )
 
 

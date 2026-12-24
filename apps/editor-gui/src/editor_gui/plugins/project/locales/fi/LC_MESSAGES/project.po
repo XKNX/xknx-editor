@@ -1251,6 +1251,60 @@ msgstr "Avaa projekti, jossa on vähintään kaksi laitetta verrattavaksi."
 msgid "Filter devices by address, name or description…"
 msgstr "Suodata laitteita osoitteen, nimen tai kuvauksen mukaan…"
 
+msgid "Differences ({count})"
+msgstr "Erot ({count})"
+
+msgid "Memory ({count})"
+msgstr "Muisti ({count})"
+
+msgid "Setting"
+msgstr "Asetus"
+
+msgid "In the Device"
+msgstr "Laitteessa"
+
+msgid "In the Project"
+msgstr "Projektissa"
+
+msgid "{name} (not shown in the parameters)"
+msgstr "{name} (ei näy parametreissa)"
+
+msgid "{bytes} (not a valid value)"
+msgstr "{bytes} (ei kelvollinen arvo)"
+
+msgid "{bytes} (only part of the value)"
+msgstr "{bytes} (vain osa arvosta)"
+
+msgid "Not read"
+msgstr "Ei luettu"
+
+msgid "Other settings use the same place in the device's memory. If the device is set up differently, the value shown belongs to one of them."
+msgstr "Muutkin asetukset käyttävät samaa kohtaa laitteen muistissa. Jos laitteen asetukset ovat toiset, näytetty arvo kuuluu jollekin niistä."
+
+msgid "Group object {number}: {name}"
+msgstr "Ryhmäobjekti {number}: {name}"
+
+msgid "Group object {number}"
+msgstr "Ryhmäobjekti {number}"
+
+msgid "{object} (flags, priority, length)"
+msgstr "{object} (liput, prioriteetti, pituus)"
+
+msgid "Group address {address}"
+msgstr "Ryhmäosoite {address}"
+
+msgid "Only in the device"
+msgstr "Vain laitteessa"
+
+msgid "Sends on it"
+msgstr "Lähettää siihen"
+
+msgid "Only receives"
+msgstr "Vain vastaanottaa"
+
+msgid "Not assigned to a setting: {location}"
+msgstr "Ei kuulu mihinkään asetukseen: {location}"
+
 msgid "Parameters"
 msgstr "Parametrit"
 

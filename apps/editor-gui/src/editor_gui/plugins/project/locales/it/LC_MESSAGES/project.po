@@ -1255,6 +1255,60 @@ msgstr "Aprire un progetto con almeno due dispositivi da confrontare."
 msgid "Filter devices by address, name or description…"
 msgstr "Filtra dispositivi per indirizzo, nome o descrizione…"
 
+msgid "Differences ({count})"
+msgstr "Differenze ({count})"
+
+msgid "Memory ({count})"
+msgstr "Memoria ({count})"
+
+msgid "Setting"
+msgstr "Impostazione"
+
+msgid "In the Device"
+msgstr "Nel dispositivo"
+
+msgid "In the Project"
+msgstr "Nel progetto"
+
+msgid "{name} (not shown in the parameters)"
+msgstr "{name} (non mostrato nei parametri)"
+
+msgid "{bytes} (not a valid value)"
+msgstr "{bytes} (valore non valido)"
+
+msgid "{bytes} (only part of the value)"
+msgstr "{bytes} (solo una parte del valore)"
+
+msgid "Not read"
+msgstr "Non letto"
+
+msgid "Other settings use the same place in the device's memory. If the device is set up differently, the value shown belongs to one of them."
+msgstr "Altre impostazioni usano lo stesso punto della memoria del dispositivo. Se il dispositivo è configurato diversamente, il valore mostrato appartiene a una di esse."
+
+msgid "Group object {number}: {name}"
+msgstr "Oggetto di comunicazione {number}: {name}"
+
+msgid "Group object {number}"
+msgstr "Oggetto di comunicazione {number}"
+
+msgid "{object} (flags, priority, length)"
+msgstr "{object} (flag, priorità, lunghezza)"
+
+msgid "Group address {address}"
+msgstr "Indirizzo di gruppo {address}"
+
+msgid "Only in the device"
+msgstr "Solo nel dispositivo"
+
+msgid "Sends on it"
+msgstr "Trasmette su di esso"
+
+msgid "Only receives"
+msgstr "Riceve soltanto"
+
+msgid "Not assigned to a setting: {location}"
+msgstr "Non assegnato a un'impostazione: {location}"
+
 msgid "Parameters"
 msgstr "Parametri"
 

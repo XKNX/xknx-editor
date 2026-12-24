@@ -1763,6 +1763,60 @@ msgstr "Mező"
 msgid "Filter devices by address, name or description…"
 msgstr "Készülékek szűrése cím, név vagy leírás szerint…"
 
+msgid "Differences ({count})"
+msgstr "Eltérések ({count})"
+
+msgid "Memory ({count})"
+msgstr "Memória ({count})"
+
+msgid "Setting"
+msgstr "Beállítás"
+
+msgid "In the Device"
+msgstr "A készülékben"
+
+msgid "In the Project"
+msgstr "A projektben"
+
+msgid "{name} (not shown in the parameters)"
+msgstr "{name} (a paraméterek között nem látható)"
+
+msgid "{bytes} (not a valid value)"
+msgstr "{bytes} (nem érvényes érték)"
+
+msgid "{bytes} (only part of the value)"
+msgstr "{bytes} (az értéknek csak egy része)"
+
+msgid "Not read"
+msgstr "Nincs beolvasva"
+
+msgid "Other settings use the same place in the device's memory. If the device is set up differently, the value shown belongs to one of them."
+msgstr "A készülék memóriájának ugyanezt a helyét más beállítások is használják. Ha a készülék másképp van beállítva, a megjelenített érték azok egyikéhez tartozik."
+
+msgid "Group object {number}: {name}"
+msgstr "Kommunikációs objektum {number}: {name}"
+
+msgid "Group object {number}"
+msgstr "Kommunikációs objektum {number}"
+
+msgid "{object} (flags, priority, length)"
+msgstr "{object} (flagek, prioritás, hossz)"
+
+msgid "Group address {address}"
+msgstr "Csoportcím {address}"
+
+msgid "Only in the device"
+msgstr "Csak a készülékben"
+
+msgid "Sends on it"
+msgstr "Erre küld"
+
+msgid "Only receives"
+msgstr "Csak fogad"
+
+msgid "Not assigned to a setting: {location}"
+msgstr "Egyik beállításhoz sem tartozik: {location}"
+
 msgid "Group Objects"
 msgstr "Kommunikációs objektumok"
 

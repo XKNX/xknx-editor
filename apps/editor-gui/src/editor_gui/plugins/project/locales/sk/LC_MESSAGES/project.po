@@ -1767,6 +1767,60 @@ msgstr "Pole"
 msgid "Filter devices by address, name or description…"
 msgstr "Filtrovať zariadenia podľa adresy, názvu alebo popisu…"
 
+msgid "Differences ({count})"
+msgstr "Rozdiely ({count})"
+
+msgid "Memory ({count})"
+msgstr "Pamäť ({count})"
+
+msgid "Setting"
+msgstr "Nastavenie"
+
+msgid "In the Device"
+msgstr "V zariadení"
+
+msgid "In the Project"
+msgstr "V projekte"
+
+msgid "{name} (not shown in the parameters)"
+msgstr "{name} (v parametroch sa nezobrazuje)"
+
+msgid "{bytes} (not a valid value)"
+msgstr "{bytes} (neplatná hodnota)"
+
+msgid "{bytes} (only part of the value)"
+msgstr "{bytes} (len časť hodnoty)"
+
+msgid "Not read"
+msgstr "Neprečítané"
+
+msgid "Other settings use the same place in the device's memory. If the device is set up differently, the value shown belongs to one of them."
+msgstr "Rovnaké miesto v pamäti zariadenia používajú aj iné nastavenia. Ak je zariadenie nastavené inak, zobrazená hodnota patrí niektorému z nich."
+
+msgid "Group object {number}: {name}"
+msgstr "Skupinový objekt {number}: {name}"
+
+msgid "Group object {number}"
+msgstr "Skupinový objekt {number}"
+
+msgid "{object} (flags, priority, length)"
+msgstr "{object} (príznaky, priorita, dĺžka)"
+
+msgid "Group address {address}"
+msgstr "Skupinová adresa {address}"
+
+msgid "Only in the device"
+msgstr "Iba v zariadení"
+
+msgid "Sends on it"
+msgstr "Vysiela na ňu"
+
+msgid "Only receives"
+msgstr "Iba prijíma"
+
+msgid "Not assigned to a setting: {location}"
+msgstr "Nepriradené žiadnemu nastaveniu: {location}"
+
 msgid "Group Objects"
 msgstr "Skupinové objekty"
 

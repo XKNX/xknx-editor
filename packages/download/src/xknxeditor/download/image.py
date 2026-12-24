@@ -72,14 +72,18 @@ from .tables import (
     SEGMENT_SELECTOR_BIT,
     Association,
     ComObjectDescriptor,
+    GroupTableContents,
+    GroupTableMemory,
     association_slots,
     build_association_list,
     build_association_table,
     build_com_object_table,
     build_group_address_table,
     com_object_flag_byte,
+    in_table_order,
     memory_size_code,
     size_code,
+    table_links,
 )
 from .tables_system300 import PropertyTables, property_tables
 from .tables_systemb import (
@@ -232,6 +236,7 @@ class GroupTables:
     moved: MovedTables | None = None
     # The address of each record's flag byte in the group object table.
     object_flags: frozenset[int] = frozenset()
+    contents: GroupTableContents | None = None
 
 
 def _packs_group_tables(application: Application) -> bool:
@@ -559,6 +564,9 @@ class DownloadImage:
     group_table_memory: tuple[tuple[int, int], ...] = ()
     # The address of each record's flag byte in a group object table at an absolute address.
     group_object_flag_memory: frozenset[int] = frozenset()
+    # The group addresses and links the group communication tables hold; ``None`` for an image
+    # without them, or one another program compiled.
+    group_table_contents: GroupTableContents | None = None
     # Absolute address -> the bits of the octet the product data gives (a Mask of the code
     # segment that covers part of an octet): the download reads the octet first and writes
     # these bits only, keeping the others as the device holds them.
@@ -910,6 +918,7 @@ def build_image(
     moved: MovedTables | None = None
     table_memory: list[tuple[int, int]] = []
     object_flag_memory: frozenset[int] = frozenset()
+    contents: GroupTableContents | None = None
     first_group_object_number = 0
     if group_communication is not None:
         static = application.program.static
@@ -950,6 +959,7 @@ def build_image(
             )
             table_memory.extend(table_ranges(group_tables.segments))
             object_flag_memory = group_tables.object_flags
+            contents = group_tables.contents
             moved = group_tables.moved
         else:
             first_group_object_number = 1
@@ -958,6 +968,7 @@ def build_image(
                     application, ui, group_communication, factory_image
                 )
             )
+            contents = _relative_contents(relative_segments)
     for address, octets in _identity_octets(
         application, device_mask_version(application)
     ):
@@ -1053,6 +1064,7 @@ def build_image(
         user_segments=tuple(user_segments),
         group_table_memory=tuple(table_memory),
         group_object_flag_memory=object_flag_memory,
+        group_table_contents=contents,
         bit_masks=MappingProxyType(bit_masks),
     )
 
@@ -1520,6 +1532,7 @@ def _group_communication_segments(
 
     result: list[MemorySegment] = []
     object_flags: set[int] = set()
+    memory = GroupTableMemory()
     packed: PackedGroupTables | None = None
     com_object_table = static.com_object_table
     referenced_numbers = set(number_of.values())
@@ -1676,6 +1689,9 @@ def _group_communication_segments(
                 if short
                 else (table_offset + _COM_OBJECT_HEADER, _COM_OBJECT_RECORD)
             )
+            memory = GroupTableMemory(
+                objects=(base + first_flags, record_size, record_count)
+            )
             object_flags.update(
                 base + offset
                 for number in range(record_count)
@@ -1693,7 +1709,7 @@ def _group_communication_segments(
                 )
             )
     if bcu:
-        moved = _bcu_group_tables(
+        moved, contents = _bcu_group_tables(
             application,
             base_addresses,
             gc.device_address,
@@ -1705,7 +1721,11 @@ def _group_communication_segments(
             system1=system1,
             easy=easy,
         )
-        return GroupTables(result, moved, frozenset(object_flags))
+        assert contents.memory is not None
+        contents = replace(
+            contents, memory=replace(contents.memory, objects=memory.objects)
+        )
+        return GroupTables(result, moved, frozenset(object_flags), contents)
     address_table = static.address_table
     if address_table is not None and address_table.code_segment is not None:
         base = base_addresses.get(address_table.code_segment)
@@ -1715,6 +1735,8 @@ def _group_communication_segments(
             address = base + offset
             result.append(MemorySegment(address, data, mask=_address_table_mask(data)))
             packed = packed_group_tables(application, len(data))
+            memory = replace(memory, addresses=(address, address + len(data)))
+    contents = GroupTableContents(tuple(group_addresses), None)
     association_table = static.association_table
     if association_table is not None and association_table.code_segment is not None:
         base = base_addresses.get(association_table.code_segment)
@@ -1740,7 +1762,21 @@ def _group_communication_segments(
                     )
                 address = packed.association_address
             result.append(MemorySegment(address, data, mask=b"\xff" * len(data)))
-    return GroupTables(result, object_flags=frozenset(object_flags))
+            contents = replace(
+                contents,
+                links=table_links(
+                    in_table_order(associations),
+                    group_addresses,
+                    first_index=1,
+                    low_object_octet=True,
+                ),
+            )
+            memory = replace(memory, associations=((address, address + len(data)),))
+    return GroupTables(
+        result,
+        object_flags=frozenset(object_flags),
+        contents=replace(contents, memory=memory),
+    )
 
 
 def _address_table_mask(data: bytes) -> bytes:
@@ -1830,7 +1866,7 @@ def _bcu_group_tables(
     *,
     system1: bool,
     easy: bool,
-) -> MovedTables | None:
+) -> tuple[MovedTables | None, GroupTableContents]:
     """Add the BCU1 (``system1``) or BCU2 address and association tables to ``result``.
 
     The address table lies at 0116h. The association list follows the group object
@@ -1843,7 +1879,7 @@ def _bcu_group_tables(
     managed one there too, after the checksum octet of the address table's segment;
     it points GrAssocTabPtr at the table when the product declares it in
     0100h..01FFh. The seed octets of the declared table areas are not written.
-    Returns the BCU2 placement for the load procedure.
+    Returns the BCU2 placement for the load procedure, and what the tables hold.
     """
     static = application.program.static
     index_of = {address: i + 1 for i, address in enumerate(group_addresses)}
@@ -1859,6 +1895,11 @@ def _bcu_group_tables(
         associations = association_slots(associations, object_count)
     address_data = build_group_address_table(device_address, group_addresses)
     association_data = build_association_list(associations)
+    contents = GroupTableContents(
+        tuple(group_addresses),
+        table_links(associations, group_addresses, first_index=1, reserved_slots=True),
+        GroupTableMemory((_ADDRESS_TABLE, _ADDRESS_TABLE + len(address_data))),
+    )
     address_entries = (
         static.address_table.max_entries if static.address_table is not None else 0
     )
@@ -1922,7 +1963,7 @@ def _bcu_group_tables(
                     _ADDRESS_TABLE, address_data, mask=_address_table_mask(address_data)
                 )
             )
-            return None
+            return None, replace(contents, links=None)
         end = nominal + 1 + 2 * association_entries
         _invalidate(result, nominal, end)
         address = nominal
@@ -1950,7 +1991,13 @@ def _bcu_group_tables(
     )
     if pointer is not None:
         _set_octet(result, _ASSOCIATION_POINTER, pointer & 0xFF)
-    return moved
+    associations_memory = ((address, address + len(association_data)),)
+    if pointer is not None:
+        associations_memory += ((_ASSOCIATION_POINTER, _ASSOCIATION_POINTER + 1),)
+    assert contents.memory is not None
+    return moved, replace(
+        contents, memory=replace(contents.memory, associations=associations_memory)
+    )
 
 
 def _check_in_memory(
@@ -2238,6 +2285,25 @@ def _group_communication_relative_segments(
             b"\xff" * len(group_object_data),
         ),
     ]
+
+
+def _relative_contents(segments: Sequence[RelativeSegment]) -> GroupTableContents:
+    """What the System B address and association tables ``segments`` hold."""
+    addresses: list[int] = []
+    associations: tuple[Association, ...] = ()
+    for segment in segments:
+        if segment.object_type == ResourceObjectType.OBJECT_ADDRESS_TABLE:
+            data = segment.data
+            addresses = [
+                int.from_bytes(data[at : at + 2], "big")
+                for at in range(2, len(data), 2)
+            ]
+        elif segment.associations is not None:
+            associations = segment.associations
+    return GroupTableContents(
+        tuple(addresses),
+        table_links(in_table_order(associations), addresses, first_index=0),
+    )
 
 
 _SYSTEM_300 = 0x0300

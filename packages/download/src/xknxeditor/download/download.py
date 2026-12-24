@@ -66,7 +66,12 @@ from .merge import (
     system300_mask_unresolved,
 )
 from .prepared import PreparedDownload
-from .procedure import LoadProcedureRunner, memory_services, swapped_access_key
+from .procedure import (
+    LoadProcedureRunner,
+    ReadMore,
+    memory_services,
+    swapped_access_key,
+)
 from .programmer import (
     DEFAULT_MAX_APDU_LENGTH,
     FREE_ACCESS_KEY,
@@ -1469,6 +1474,7 @@ async def preflight(
     interface_max_apdu_length: int | None = None,
     application2: Application | None = None,
     access_key: int = FREE_ACCESS_KEY,
+    read_more: ReadMore | None = None,
 ) -> PreflightReport:
     """Report what :func:`download` would change on the device, changing nothing.
 
@@ -1482,6 +1488,8 @@ async def preflight(
     :func:`download`; a long memory read that gets no response is repeated with
     smaller blocks. ``xknx`` has to be started. ``application2`` is the product's second
     application program and ``access_key`` the project's access key, as for :func:`download`.
+    ``read_more`` gets the finished report and the connection, to read more of the device and
+    add it (only to read: a preview writes nothing).
     """
     prepared_steps: list[object] = []
     if prepared is not None:
@@ -1557,7 +1565,7 @@ async def preflight(
             full_controls=full_controls,
         )
         try:
-            report = await runner.preflight()
+            report = await runner.preflight(read_more)
             if prepared is not None:
                 report = replace(
                     report,

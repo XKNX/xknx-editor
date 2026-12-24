@@ -37,6 +37,7 @@ from editor_gui.plugins.connection.service import (
     EndedBusOperation,
     OperationNotStarted,
 )
+from editor_gui.plugins.project.preflight_names import TestedProject
 from editor_gui.plugins.project.strings import S
 from xknxeditor.download.errors import (
     PartialDownloadError,
@@ -140,7 +141,8 @@ class BusAction:
 @dataclass(frozen=True, slots=True)
 class TestView:
     """The project as a test was started with it: what tells the classes of the differences
-    found (``runtime_managed_addresses``, ``parameter_driven_bits``), and its state's key."""
+    found (``runtime_managed_addresses``, ``parameter_driven_bits``), its state's key, and what
+    names the differences."""
 
     # Not a test case, whatever pytest makes of the name.
     __test__: ClassVar[bool] = False
@@ -148,6 +150,7 @@ class TestView:
     runtime: set[int]
     driven: Mapping[int, int]
     state_key: str
+    project: TestedProject = field(default_factory=TestedProject)
 
 
 class OperationState(Enum):

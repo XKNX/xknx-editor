@@ -1245,6 +1245,60 @@ msgstr "请打开至少包含两个设备的项目以进行比较。"
 msgid "Filter devices by address, name or description…"
 msgstr "按地址、名称或说明过滤设备…"
 
+msgid "Differences ({count})"
+msgstr "差异 ({count})"
+
+msgid "Memory ({count})"
+msgstr "存储器 ({count})"
+
+msgid "Setting"
+msgstr "设置"
+
+msgid "In the Device"
+msgstr "设备中"
+
+msgid "In the Project"
+msgstr "项目中"
+
+msgid "{name} (not shown in the parameters)"
+msgstr "{name}（参数中不显示）"
+
+msgid "{bytes} (not a valid value)"
+msgstr "{bytes}（无效值）"
+
+msgid "{bytes} (only part of the value)"
+msgstr "{bytes}（仅为值的一部分）"
+
+msgid "Not read"
+msgstr "未读取"
+
+msgid "Other settings use the same place in the device's memory. If the device is set up differently, the value shown belongs to one of them."
+msgstr "其他设置也使用设备存储器中的同一位置。如果设备的设置不同，显示的值属于其中之一。"
+
+msgid "Group object {number}: {name}"
+msgstr "组对象 {number}：{name}"
+
+msgid "Group object {number}"
+msgstr "组对象 {number}"
+
+msgid "{object} (flags, priority, length)"
+msgstr "{object}（标志、优先级、长度）"
+
+msgid "Group address {address}"
+msgstr "组地址 {address}"
+
+msgid "Only in the device"
+msgstr "仅在设备中"
+
+msgid "Sends on it"
+msgstr "在该地址上发送"
+
+msgid "Only receives"
+msgstr "仅接收"
+
+msgid "Not assigned to a setting: {location}"
+msgstr "未分配给任何设置：{location}"
+
 msgid "Parameters"
 msgstr "参数"
 

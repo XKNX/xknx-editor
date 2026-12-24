@@ -159,6 +159,7 @@ if TYPE_CHECKING:
 
     from editor_gui.device import ComObject, Device, UnloadedDevice
     from editor_gui.plugin_params import CollectionBinding
+    from editor_gui.plugins.project.preflight_names import TestedProject
     from editor_gui.plugins.project.ui.abb_ibus import AbbIbusPanel
     from editor_gui.plugins.project.ui.carel import CarelPanel
     from editor_gui.plugins.project.ui.configure import ProgramRequest
@@ -4026,6 +4027,7 @@ class ProjectPlugin:
         future: "Future[Any]",
         powertool: bool = False,
         changed: Callable[[], bool] | None = None,
+        project: "TestedProject | None" = None,
     ) -> None:
         """Runs on the async loop thread; only hands the result to the (thread-safe) window."""
         if future.cancelled():
@@ -4041,7 +4043,14 @@ class ProjectPlugin:
             self._preflight_result.submit_error(label, scope_name, text)
             return
         self._preflight_result.submit_result(
-            label, scope_name, future.result(), runtime, driven, powertool, changed
+            label,
+            scope_name,
+            future.result(),
+            runtime,
+            driven,
+            powertool,
+            changed,
+            project,
         )
 
     def _get_history_entries(self):

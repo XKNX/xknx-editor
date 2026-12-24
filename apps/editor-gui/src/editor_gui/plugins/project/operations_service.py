@@ -3,6 +3,7 @@
 import asyncio
 import functools
 from collections.abc import Callable, Coroutine, Iterable, Mapping
+from dataclasses import replace
 from typing import TYPE_CHECKING, Any
 
 from editor_gui.canceled_operation import gira_lock_hint
@@ -51,6 +52,7 @@ if TYPE_CHECKING:
     from editor_gui.device import Device, UnloadedDevice
     from editor_gui.device_info import DeviceInfo
     from editor_gui.identifying import Gateway, OnMainThread
+    from editor_gui.plugins.project.preflight_names import TestedProject
     from editor_gui.plugins.project.service import ProjectService
     from editor_gui.programming_led import Led
     from xknxeditor.download.errors import SerialNumberTakenOver
@@ -176,6 +178,7 @@ class OperationsService:
                 "Future[Any]",
                 bool,
                 Callable[[], bool],
+                "TestedProject",
             ],
             None,
         ]
@@ -1759,6 +1762,10 @@ class OperationsService:
     def _start_test(self, item: QueueItem, device: "Device") -> "Future[Any] | None":
         """Start a queued test; one started in the editor shows its report in the result
         window."""
+        from editor_gui.plugins.project.preflight_names import (
+            TestedProject,
+            project_tested_with,
+        )
         from xknxeditor.download.scope import PartialDownload
 
         if item.scope is None:
@@ -1774,6 +1781,7 @@ class OperationsService:
             self._runtime_managed_addresses(device),
             self._parameter_driven_bits(device),
             self._api.project.state_key(),
+            project_tested_with(self._api.project, device),
         )
         future = self._api.connection.evaluate_device(
             device,
@@ -1793,6 +1801,8 @@ class OperationsService:
         item.address = device.individual_address or ""
         item.test_view = view
         if item.origin is None:
+            # The window gets it below: the list of operations does not hold on to it.
+            item.test_view = replace(view, project=TestedProject())
             from editor_gui.plugin_params import mapping_for_device
 
             mapping = mapping_for_device(device)
@@ -1810,9 +1820,18 @@ class OperationsService:
                         f,
                         powertool,
                         changed,
+                        view.project,
                     )
 
             future.add_done_callback(done)
+        else:
+
+            def failed(f: "Future[Any]") -> None:
+                # Without a result nobody asks for the names.
+                if f.cancelled() or f.exception() is not None:
+                    item.test_view = replace(view, project=TestedProject())
+
+            future.add_done_callback(failed)
         return future
 
     def _changed_since_test(self, item: QueueItem) -> Callable[[], bool]:

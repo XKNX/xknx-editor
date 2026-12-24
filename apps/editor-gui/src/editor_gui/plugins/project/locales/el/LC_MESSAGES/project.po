@@ -1251,6 +1251,60 @@ msgstr "Ανοίξτε ένα έργο με τουλάχιστον δύο συσ
 msgid "Filter devices by address, name or description…"
 msgstr "Φιλτράρισμα συσκευών κατά διεύθυνση, όνομα ή περιγραφή…"
 
+msgid "Differences ({count})"
+msgstr "Διαφορές ({count})"
+
+msgid "Memory ({count})"
+msgstr "Μνήμη ({count})"
+
+msgid "Setting"
+msgstr "Ρύθμιση"
+
+msgid "In the Device"
+msgstr "Στη συσκευή"
+
+msgid "In the Project"
+msgstr "Στο έργο"
+
+msgid "{name} (not shown in the parameters)"
+msgstr "{name} (δεν εμφανίζεται στις παραμέτρους)"
+
+msgid "{bytes} (not a valid value)"
+msgstr "{bytes} (μη έγκυρη τιμή)"
+
+msgid "{bytes} (only part of the value)"
+msgstr "{bytes} (μόνο μέρος της τιμής)"
+
+msgid "Not read"
+msgstr "Δεν διαβάστηκε"
+
+msgid "Other settings use the same place in the device's memory. If the device is set up differently, the value shown belongs to one of them."
+msgstr "Και άλλες ρυθμίσεις χρησιμοποιούν την ίδια θέση στη μνήμη της συσκευής. Αν η συσκευή είναι ρυθμισμένη διαφορετικά, η τιμή που εμφανίζεται ανήκει σε μία από αυτές."
+
+msgid "Group object {number}: {name}"
+msgstr "Αντικείμενο επικοινωνίας {number}: {name}"
+
+msgid "Group object {number}"
+msgstr "Αντικείμενο επικοινωνίας {number}"
+
+msgid "{object} (flags, priority, length)"
+msgstr "{object} (σημαίες, προτεραιότητα, μήκος)"
+
+msgid "Group address {address}"
+msgstr "Διεύθυνση ομάδας {address}"
+
+msgid "Only in the device"
+msgstr "Μόνο στη συσκευή"
+
+msgid "Sends on it"
+msgstr "Στέλνει σε αυτήν"
+
+msgid "Only receives"
+msgstr "Μόνο λαμβάνει"
+
+msgid "Not assigned to a setting: {location}"
+msgstr "Δεν αντιστοιχεί σε ρύθμιση: {location}"
+
 msgid "Parameters"
 msgstr "Παράμετροι"
 

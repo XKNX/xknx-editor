@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import contextlib
 import time
+from dataclasses import replace
 from typing import TYPE_CHECKING, Any, Literal
 
 from fastmcp import Context
@@ -29,6 +30,7 @@ from editor_gui.plugins.mcp.context import (
     send_progress,
 )
 from editor_gui.plugins.mcp.tools.project import require_device
+from xknxeditor.download.preflight import PropertyDiff
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Mapping
@@ -40,10 +42,11 @@ if TYPE_CHECKING:
     from editor_gui.device import Device
     from editor_gui.plugin_providers import PluginCapabilities
     from editor_gui.plugins.connection.service import ConnectionService
+    from editor_gui.plugins.project.preflight_names import Differences, TestedProject
     from editor_gui.plugins.project.program_queue import DownloadTarget, QueueItem
     from xknxeditor.download.ip_secure import IpSecureConfig
     from xknxeditor.download.master_reset import MasterResetResult
-    from xknxeditor.download.preflight import ByteRange, PreflightReport
+    from xknxeditor.download.preflight import ByteRange, PreflightReport, SegmentDiff
 
 # Download scopes (schema enum); maps to xknxeditor.download.scope.DownloadScope in _resolve_scope.
 Scope = Literal[
@@ -428,6 +431,91 @@ def preflight_locations(
             }
         )
     return locations
+
+
+def _octets_place(location: SegmentDiff | PropertyDiff) -> dict[str, Any]:
+    """A location as ``preflight_locations`` names it."""
+    if isinstance(location, PropertyDiff):
+        return {"object": location.object_label, "property": location.property_id}
+    return {
+        "memory": f"{location.address:#06x}",
+        **({"user_memory": True} if location.user_memory else {}),
+        **({"filter_table": True} if location.filter_table else {}),
+    }
+
+
+def preflight_differences(
+    differences: Differences, project: TestedProject
+) -> dict[str, list[dict[str, Any]]]:
+    """The configured differences by what they are, as the pre-flight window names them: the
+    settings, the links, the group objects, and the bytes that belong to none of them."""
+    from editor_gui.plugins.project.preflight_text import flags_text, setting_values
+
+    def link_state(sending: bool | None) -> str:
+        return (
+            "not_linked" if sending is None else "sending" if sending else "receiving"
+        )
+
+    settings: list[dict[str, Any]] = []
+    for setting in differences.settings:
+        device_text, project_text = setting_values(setting)
+        settings.append(
+            {
+                "ref_id": setting.parameter.ref_id,
+                "label": setting.parameter.label,
+                "path": list(setting.path),
+                "device_value": setting.device_value,
+                "project_value": setting.project_value,
+                "device_text": device_text,
+                "project_text": project_text,
+                **({} if setting.reason is None else {"reason": setting.reason}),
+                **({} if setting.shown else {"hidden": True}),
+                **({"shared_memory": True} if setting.shared else {}),
+            }
+        )
+    links: list[dict[str, Any]] = []
+    for link in differences.links:
+        address: dict[str, Any] = {
+            "group_address": project.address(link.group_address),
+            "group_address_name": project.address_names.get(link.group_address, ""),
+        }
+        if link.number is None:
+            only = "device" if link.in_project is None else "project"
+            links.append({**address, "only_in": only})
+            continue
+        links.append(
+            {
+                "object_number": link.number,
+                "object_name": link.name,
+                **address,
+                "device": link_state(link.in_device),
+                "project": link_state(link.in_project),
+                **({"only_in": "device"} if link.in_project is None else {}),
+                **({"only_in": "project"} if link.in_device is None else {}),
+            }
+        )
+    return {
+        "settings": settings,
+        "links": links,
+        "group_objects": [
+            {
+                "object_number": item.number,
+                "object_name": item.name,
+                "device": flags_text(item.device, read_on_init=item.read_on_init),
+                "project": flags_text(item.project, read_on_init=item.read_on_init),
+            }
+            for item in differences.objects
+        ],
+        "unassigned": [
+            {
+                **_octets_place(octets.location),
+                "offset": octets.offset,
+                "current": octets.current.hex(),
+                "planned": octets.planned.hex(),
+            }
+            for octets in differences.unassigned
+        ],
+    }
 
 
 def preflight_not_compared(report: PreflightReport) -> list[dict[str, Any]]:
@@ -1637,6 +1725,24 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         the parts with a known state other than "loaded". Both are empty for an unload scope and a
         device without load states. changed_segments/
         changed_properties are counts and do not describe unload/restart or address-reset effects.
+        ``differences`` tells what the config_bytes mean, as the pre-flight window does; look here
+        first, before a download overwrites a value changed at the device:
+        - settings: {ref_id, label, path (its channel and pages), device_value, project_value,
+          device_text, project_text (as shown, with the unit)} per parameter with another value.
+          device_value is null where the device tells none, with the reason: "invalid" (its bits
+          are no value of the parameter), "partly" (they are only a part of the value; for both
+          device_text has them in hex) or "not_read" (it returned nothing there).
+          hidden: true for one the parameter view does not show, shared_memory:
+          true when other settings use the same memory: a device set up differently holds one of
+          theirs there. ref_id is that of project_get_parameter.
+        - links: {object_number, object_name ("" when not known), group_address,
+          group_address_name, device, project} with device and project "sending", "receiving" or
+          "not_linked", and only_in: "device" or "project" for a link of only one of them. An entry
+          without object_number is an address of the group address table without a link.
+        - group_objects: {object_number, object_name, device, project} per group object with other
+          flags, priority or length, in the letters of the Group Objects tab.
+        - unassigned: {memory or object and property, offset, current, planned} (hex) per run of
+          bytes that belongs to none of these as far as the editor knows.
         ``locations`` lists every changed location, as the pre-flight window does: a memory segment
         as {memory: "0x4400", ...} (with user_memory: true in the user memory and
         filter_table: true in a coupler's filter table, each an address space of its own) or a property write as {object: "5" (index) or "type 40960"
@@ -1658,6 +1764,11 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         resolved = parts.scope
         if resolved.individual_address_only:
             raise ToolError("an individual address download cannot be evaluated")
+        from editor_gui.plugins.project.preflight_names import (
+            TestedProject,
+            explain,
+            project_tested_with,
+        )
         from editor_gui.programming import (
             classify_preflight,
             parameter_driven_bits,
@@ -1668,12 +1779,15 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         # What classes the differences, of the project the test starts with: an edit meanwhile
         # must not turn a configured difference into a default. They read the device UI, so
         # they run on the UI thread.
-        runtime_addresses, driven_bits, state_key, not_downloaded = ctx.run_locked(
-            lambda: (
-                runtime_managed_addresses(device),
-                parameter_driven_bits(device),
-                ctx.api.project.state_key(),
-                ctx.api.project.test_programming_refusal(device.node_id),
+        runtime_addresses, driven_bits, state_key, tested, not_downloaded = (
+            ctx.run_locked(
+                lambda: (
+                    runtime_managed_addresses(device),
+                    parameter_driven_bits(device),
+                    ctx.api.project.state_key(),
+                    project_tested_with(ctx.api.project, device),
+                    ctx.api.project.test_programming_refusal(device.node_id),
+                )
             )
         )
         queued = _run_queued(target, requested, timeout, test=True)
@@ -1684,6 +1798,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 runtime_addresses = queued.test_view.runtime
                 driven_bits = queued.test_view.driven
                 state_key = queued.test_view.state_key
+                tested = queued.test_view.project
+                # The list of operations does not hold on to it.
+                queued.test_view = replace(queued.test_view, project=TestedProject())
         else:
             # Run evaluate_device under the lock on the UI thread: its synchronous security
             # lookup reads the non-thread-safe project session and must not run on this MCP
@@ -1722,6 +1839,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             "not_loaded": [p.part.value for p in report.not_loaded],
             "not_compared": preflight_not_compared(report),
             "summary": report.summary(),
+            "differences": preflight_differences(
+                explain(report, runtime_addresses, driven_bits, tested), tested
+            ),
             "locations": preflight_locations(report, runtime_addresses, driven_bits),
         }
 

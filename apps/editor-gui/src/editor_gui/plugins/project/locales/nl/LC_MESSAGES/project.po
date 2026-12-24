@@ -1760,6 +1760,60 @@ msgstr "Veld"
 msgid "Filter devices by address, name or description…"
 msgstr "Apparaten filteren op adres, naam of beschrijving…"
 
+msgid "Differences ({count})"
+msgstr "Verschillen ({count})"
+
+msgid "Memory ({count})"
+msgstr "Geheugen ({count})"
+
+msgid "Setting"
+msgstr "Instelling"
+
+msgid "In the Device"
+msgstr "In het apparaat"
+
+msgid "In the Project"
+msgstr "In het project"
+
+msgid "{name} (not shown in the parameters)"
+msgstr "{name} (niet zichtbaar in de parameters)"
+
+msgid "{bytes} (not a valid value)"
+msgstr "{bytes} (geen geldige waarde)"
+
+msgid "{bytes} (only part of the value)"
+msgstr "{bytes} (slechts een deel van de waarde)"
+
+msgid "Not read"
+msgstr "Niet gelezen"
+
+msgid "Other settings use the same place in the device's memory. If the device is set up differently, the value shown belongs to one of them."
+msgstr "Andere instellingen gebruiken dezelfde plaats in het geheugen van het apparaat. Als het apparaat anders is ingesteld, hoort de getoonde waarde bij een daarvan."
+
+msgid "Group object {number}: {name}"
+msgstr "Groepsobject {number}: {name}"
+
+msgid "Group object {number}"
+msgstr "Groepsobject {number}"
+
+msgid "{object} (flags, priority, length)"
+msgstr "{object} (vlaggen, prioriteit, lengte)"
+
+msgid "Group address {address}"
+msgstr "Groepsadres {address}"
+
+msgid "Only in the device"
+msgstr "Alleen in het apparaat"
+
+msgid "Sends on it"
+msgstr "Zendt hierop"
+
+msgid "Only receives"
+msgstr "Ontvangt alleen"
+
+msgid "Not assigned to a setting: {location}"
+msgstr "Niet toegewezen aan een instelling: {location}"
+
 msgid "Group Objects"
 msgstr "Groepsobjecten"
 
