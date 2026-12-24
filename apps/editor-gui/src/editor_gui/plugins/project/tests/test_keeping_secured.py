@@ -384,6 +384,27 @@ def test_many_links_in_one_step_evaluate_the_project_once_before_and_once_after(
     assert len(proj.take_notices()) == (1 if secured else 0)
 
 
+@pytest.mark.parametrize("secured", [True, False])
+def test_links_noticed_together_evaluate_the_project_once_without_an_undo_step(
+    proj: ProjectService,
+    plain: tuple[int, int, int],
+    monkeypatch: pytest.MonkeyPatch,
+    secured: bool,
+) -> None:
+    """As Recover makes them. Also with nothing secured, as in most projects with a password."""
+    node, _secure, shared = plain
+    if not secured:
+        _unlink_all(proj)
+    free = _addresses(proj, "First", "Second", "Third")
+    target = _output(proj, node).db_id
+    made = _evaluations(monkeypatch)
+    with proj.noticing_unsecured() as unsecured:
+        for ga in [*free, shared]:
+            assert proj.link_com_object_to_ga(target, ga) is not None
+    assert len(made) == (2 if secured else 1)
+    assert unsecured == ({shared, _id(proj, "Other")} if secured else set())
+
+
 def test_a_step_that_fails_tells_nothing(
     proj: ProjectService, plain: tuple[int, int, int]
 ) -> None:

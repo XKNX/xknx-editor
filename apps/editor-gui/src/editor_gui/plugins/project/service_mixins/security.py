@@ -348,15 +348,14 @@ class SecurityMixin(Declared):
             self._noticing_unsecured = True
             yield unsecured
             return
-        if not before:
-            yield unsecured
-            return
+        # Also with nothing secured: those within this one need not look again.
         self._noticing_unsecured = True
         try:
             yield unsecured
         finally:
             self._noticing_unsecured = False
-            unsecured |= self._unsecured_since(pid, before)
+            if before:
+                unsecured |= self._unsecured_since(pid, before)
 
     @contextlib.contextmanager
     def _noticing_unsecured_once(self) -> Generator[None]:
