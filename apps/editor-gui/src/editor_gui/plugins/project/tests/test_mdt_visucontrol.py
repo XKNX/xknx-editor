@@ -6,11 +6,13 @@ The device is made up (``mdt_visucontrol``), so nothing here needs the product f
 import base64
 import struct
 from collections.abc import Callable
+from pathlib import Path
 from typing import Any
 
 import pytest
 
 from editor_gui.plugins.project.service import ProjectService
+from editor_gui.plugins.project.service_mixins import mdt
 from xknxeditor.vendor.mdt.visucontrol import Configuration, pack_json
 
 from .mdt_visucontrol import (
@@ -22,6 +24,16 @@ from .mdt_visucontrol import (
 )
 from .test_mdt_service import add_application_device, add_device
 from .test_mdt_service import project as project
+
+
+@pytest.fixture(autouse=True)
+def data_folder(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+    """An empty data folder: the import takes the sizes of the datapoint types from the
+    master data another test, or the editor itself, may have left in the usual one."""
+    folder = tmp_path / "data"
+    folder.mkdir()
+    monkeypatch.setattr(mdt, "config_dir", lambda: folder)
+    return folder
 
 
 @pytest.fixture
@@ -209,6 +221,23 @@ def test_unusable_file_changes_nothing(
         project.import_mdt_visucontrol(node, data)
     assert project.cursor == cursor
     assert _state(project, node) == before
+
+
+def test_the_master_data_knows_more_datapoint_types(
+    project: ProjectService, node: int, data_folder: Path
+) -> None:
+    """A type only the master data has is no unknown one, but this product has no group object
+    of its size."""
+    (data_folder / "knx_master.xml").write_text(
+        '<KNX xmlns="http://knx.org/xml/project/23"><MasterData Id="MD-1" Version="308" Signature="">'
+        '<DatapointTypes><DatapointType Id="DPT-250" Number="250" Name="250.xxx" '
+        'Text="colour" SizeInBit="24" /></DatapointTypes></MasterData></KNX>',
+        encoding="utf-8",
+    )
+    with pytest.raises(ValueError, match="cannot activate communication object 1"):
+        project.import_mdt_visucontrol(
+            node, configuration(item(1, "Known", 250)).write()
+        )
 
 
 def test_other_devices_are_refused(project: ProjectService, node: int) -> None:
