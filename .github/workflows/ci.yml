@@ -6,11 +6,12 @@ on:
   pull_request:
 
 # A newer commit of a pull request cancels the run of the older one. By number, because branches
-# of different forks can have the same name. A push to main has no number: its run gets a group
-# of its own, so every commit there is tested.
+# of different forks can have the same name. On main a run that has started is finished, and of
+# those that wait for it only the newest is kept: many merges in a row would fill the queue, and
+# every other run of the organization would wait behind them for hours.
 concurrency:
-  group: ci-${{ github.event.pull_request.number || github.run_id }}
-  cancel-in-progress: true
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   lint:
