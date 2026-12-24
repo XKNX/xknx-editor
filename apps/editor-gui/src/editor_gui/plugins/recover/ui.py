@@ -247,15 +247,19 @@ class RecoverPanel:
                     ),
                     0,
                 )
+                # A device read already takes the products of the program it was read with.
+                possible = [service.can_choose(entry, item) for item in candidates]
                 imgui.begin_disabled(
-                    busy or entry.recovered is not None or entry.applied
+                    busy or service.is_applied(entry) or sum(possible) < 2
                 )
                 if begin_combo(f"##product{index}", candidates[current].label):
                     for candidate_index, candidate in enumerate(candidates):
+                        imgui.begin_disabled(not possible[candidate_index])
                         clicked, _ = imgui.selectable(
                             f"{candidate.label}##{candidate_index}",
                             current == candidate_index,
                         )
+                        imgui.end_disabled()
                         if clicked:
                             service.choose_candidate(entry.address, candidate_index)
                     end_combo()

@@ -11,6 +11,7 @@ import pytest
 from imgui_bundle import imgui
 
 from editor_gui.main import KnxGuiApp
+from editor_gui.plugins.project.strings import S as PROJECT_S
 from editor_gui.strings import S
 from xknxeditor.proj.core.knxproj_export import ExportResult
 
@@ -91,3 +92,22 @@ def test_the_summary_names_files_without_a_reliable_signature(
     (warning,) = [text for text in texts if S.EXPORT_SUMMARY_UNSIGNED in text]
     # a requested certificate that was left out is explained too
     assert (S.EXPORT_SUMMARY_NOT_CERTIFIED in warning) == (signer is not None)
+
+
+@pytest.mark.usefixtures("context")
+@pytest.mark.parametrize("loaded", [{7}, {9}])
+def test_removing_devices_after_the_export_tells_of_their_keys(
+    monkeypatch: pytest.MonkeyPatch, loaded: set[int]
+) -> None:
+    texts: list[str] = []
+    monkeypatch.setattr(imgui, "text_wrapped", lambda text: texts.append(text))
+    app = _app()
+    app._export_summary = ExportResult(
+        schema="20", schema_incompatible_products=["M-0001"]
+    )
+    app._export_summary_incompat_rows = [(7, "1.1.7"), (8, "1.1.8")]
+    app._project_service.loaded_key_ids = lambda: loaded
+    for _ in range(4):
+        _frame(app)
+    hint = PROJECT_S.DELETE_LOADED_KEYS(1).format(count=1)
+    assert (hint in texts) is (7 in loaded)

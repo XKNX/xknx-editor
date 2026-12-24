@@ -5,15 +5,18 @@ from __future__ import annotations
 import pytest
 from xknx.exceptions import ManagementConnectionTimeout
 from xknx.telegram import IndividualAddress
-from xknx.telegram.apci import PropertyValueRead
+from xknx.telegram.apci import PropertyValueRead, PropertyValueResponse
 
-from xknxeditor.download.programmer import DeviceProgrammer
+from xknxeditor.download.programmer import DeviceProgrammer, negotiated_apdu_length
 from xknxeditor.download.route import (
+    _read_routing_resource,  # pyright: ignore[reportPrivateUsage]
     read_max_routing_apdu_length,
     route_couplers,
     route_max_apdu_length,
     route_steps,
 )
+from xknxeditor.namespaces.intermediate.resource_addr_space_t import ResourceAddrSpace
+from xknxeditor.namespaces.intermediate.resource_location_t import ResourceLocation
 
 from .conftest import FakeDevice
 
@@ -240,3 +243,121 @@ def test_the_direction_on_the_route() -> None:
         (IndividualAddress("2.4.0"), True),
     ]
     assert route_steps(IndividualAddress("1.3.5"), IndividualAddress("1.3.39")) == []
+
+
+@pytest.mark.parametrize(
+    ("interface", "device", "passed", "asked", "length"),
+    [
+        # no coupler: the device's 254 octets, up to the 239 the editor uses
+        ("1.3.5", "1.3.39", {}, [], 239),
+        # one, two and three couplers that pass long frames
+        ("1.0.58", "1.3.39", {"1.3.0": 254}, ["1.3.0"], 239),
+        (
+            "1.2.7",
+            "1.3.39",
+            {"1.2.0": 254, "1.3.0": 220},
+            ["1.2.0", "1.3.0"],
+            220,
+        ),
+        (
+            "1.2.7",
+            "2.0.5",
+            {"1.2.0": 254, "1.0.0": 128, "2.0.0": 254},
+            ["1.2.0", "1.0.0", "2.0.0"],
+            128,
+        ),
+        # one of them passes standard frames only: 15 octets, and the rest is not asked
+        ("1.0.58", "1.3.39", {"1.3.0": 15}, ["1.3.0"], 15),
+        ("1.2.7", "1.3.39", {"1.2.0": 15, "1.3.0": 254}, ["1.2.0"], 15),
+        (
+            "1.2.7",
+            "2.0.5",
+            {"1.2.0": 254, "1.0.0": 15, "2.0.0": 254},
+            ["1.2.0", "1.0.0"],
+            15,
+        ),
+        # one that does not answer tells nothing: the others count, wherever it is
+        (
+            "1.2.7",
+            "2.0.5",
+            {"1.2.0": 254, "1.0.0": None, "2.0.0": 55},
+            ["1.2.0", "1.0.0", "2.0.0"],
+            55,
+        ),
+        ("1.0.58", "1.3.39", {"1.3.0": None}, ["1.3.0"], 239),
+    ],
+)
+async def test_the_length_of_the_frames_over_the_couplers_on_the_way(
+    interface: str,
+    device: str,
+    passed: dict[str, int | None],
+    asked: list[str],
+    length: int,
+) -> None:
+    connected: list[str] = []
+
+    def connect(address: IndividualAddress) -> _Manager:
+        connected.append(str(address))
+        value = passed[str(address)]
+        return _Manager(None if value is None else _coupler(value))
+
+    limit = await route_max_apdu_length(
+        route_couplers(IndividualAddress(interface), IndividualAddress(device)), connect
+    )
+    assert connected == asked
+    assert negotiated_apdu_length(254, limit) == length
+
+
+@pytest.mark.parametrize(
+    ("location", "value"),
+    [
+        # a system property names the object by its index
+        (
+            ResourceLocation(
+                address_space=ResourceAddrSpace.SYSTEM_PROPERTY,
+                interface_object_ref=1,
+                property_id=58,
+            ),
+            b"\x00\x37",
+        ),
+        # no property at all, and a place in the memory
+        (None, b""),
+        (ResourceLocation(address_space=ResourceAddrSpace.SYSTEM_PROPERTY), b""),
+        (
+            ResourceLocation(
+                address_space=ResourceAddrSpace.STANDARD_MEMORY,
+                interface_object_ref=1,
+                property_id=58,
+            ),
+            b"",
+        ),
+    ],
+)
+async def test_where_a_mask_says_the_length_is(
+    location: ResourceLocation | None, value: bytes
+) -> None:
+    programmer = DeviceProgrammer(_coupler(None, routing=55))
+    assert await _read_routing_resource(programmer, location) == value
+
+
+class _RefusesItsRouterProperty(FakeDevice):
+    async def request(self, payload: object, expected: object) -> object:
+        if isinstance(payload, PropertyValueRead) and payload.property_id == 58:
+            # no element: the coupler refuses the read
+            return self._telegram(
+                PropertyValueResponse(
+                    object_index=payload.object_index,
+                    property_id=58,
+                    count=0,
+                    start_index=payload.start_index,
+                    data=b"",
+                )
+            )
+        return await super().request(payload, expected)  # type: ignore[arg-type]
+
+
+async def test_a_property_the_coupler_refuses_tells_nothing() -> None:
+    coupler = _RefusesItsRouterProperty(object_types={0: 0, 1: 6}, descriptor=0x0912)
+    coupler.properties[(0, 56)] = (55).to_bytes(2, "big")
+    # so the device object's length counts
+    assert await read_max_routing_apdu_length(DeviceProgrammer(coupler)) == 55

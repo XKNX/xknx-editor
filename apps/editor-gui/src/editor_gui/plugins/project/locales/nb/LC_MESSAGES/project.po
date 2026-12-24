@@ -1043,6 +1043,11 @@ msgid_plural "Not changed in {count} channels: {channels}"
 msgstr[0] "Ikke endret i {count} kanal: {channels}"
 msgstr[1] "Ikke endret i {count} kanaler: {channels}"
 
+msgid "Not changed in {count} device: {devices}"
+msgid_plural "Not changed in {count} devices: {devices}"
+msgstr[0] "Ikke endret på {count} enhet: {devices}"
+msgstr[1] "Ikke endret på {count} enheter: {devices}"
+
 msgid "No matching parameter found in other channels"
 msgstr "Ingen tilsvarende parameter funnet i andre kanaler"
 
@@ -1108,6 +1113,18 @@ msgstr "Kan ikke kjøres: ingen KNX-tilkobling. Koble til en gateway (menyen {me
 
 msgid "Not loaded: the device does not run this configuration, even if its memory matches. A full download loads these parts:"
 msgstr "Ikke lastet: enheten kjører ikke denne konfigurasjonen, selv om minnet samsvarer. En full nedlasting laster disse delene:"
+
+msgid "Nothing was compared, so the test cannot tell whether the device matches."
+msgstr "Ingenting ble sammenlignet, så testen kan ikke si om enheten samsvarer."
+
+msgid "Not everything could be compared. What was compared shows no configured difference."
+msgstr "Ikke alt kunne sammenlignes. Det som ble sammenlignet, viser ingen konfigurert forskjell."
+
+msgid "The project or the device was changed since this test started. Run the test again for a current result."
+msgstr "Prosjektet eller enheten er endret siden denne testen startet. Kjør testen på nytt for et oppdatert resultat."
+
+msgid "Not fully read"
+msgstr "Ikke lest helt"
 
 msgid "Match: all compared memory bytes and properties match the device."
 msgstr "Samsvar: alle sammenlignede minnebyte og egenskaper samsvarer med enheten."
@@ -1938,6 +1955,18 @@ msgstr "Programmer grupper…"
 msgid "Scenes"
 msgstr "Scener"
 
+msgid "Only ticked levels are programmed. The gateway keeps all others as they are."
+msgstr "Bare avkryssede verdier programmeres. Gatewayen beholder alle andre som de er."
+
+msgid "Levels of groups without a lamp are not programmed: {groups}"
+msgstr "Verdier for grupper uten lampe programmeres ikke: {groups}"
+
+msgid "The scan found another lamp or none at these numbers. Their group changes were dropped: {changes}"
+msgstr "Skanningen fant en annen lampe eller ingen ved disse numrene. Gruppeendringene deres ble forkastet: {changes}"
+
+msgid "The lamps may have new addresses now. Scan the bus before you program the groups."
+msgstr "Lampene kan nå ha nye adresser. Skann bussen før du programmerer gruppene."
+
 msgid "Assign the ECGs to groups above to define scenes."
 msgstr "Tilordne forkoblingene til grupper ovenfor for å definere scener."
 
@@ -2083,6 +2112,9 @@ msgstr "Legg til segment"
 
 msgid "Create group address {address}"
 msgstr "Opprett gruppeadresse {address}"
+
+msgid "Create group address {address} and link {target}"
+msgstr "Opprett gruppeadresse {address} og koble til {target}"
 
 msgid "Import group addresses"
 msgstr "Importer gruppeadresser"
@@ -2392,6 +2424,15 @@ msgstr "Applikasjonen har ingen statiske parametere."
 
 msgid "Program DCA State"
 msgstr "Programmer DCA-tilstand"
+
+msgid "Program DCA State…"
+msgstr "Programmer DCA-tilstand…"
+
+msgid "Program {device}? Its DALI configuration is replaced with the one saved in the project."
+msgstr "Programmere {device}? Enhetens DALI-konfigurasjon erstattes med den som er lagret i prosjektet."
+
+msgid "The project changed while the question was open. Nothing was programmed. Please try again."
+msgstr "Prosjektet ble endret mens spørsmålet var åpent. Ingenting ble programmert. Prøv igjen."
 
 msgid "Sends the DALI device settings to the gateway as property values."
 msgstr "Sender DALI-enhetsinnstillingene til gatewayen som egenskapsverdier."
@@ -3152,6 +3193,9 @@ msgstr "Enheten svarte ikke ({detail})."
 msgid "The device at {address} refused the connection. Another program may be connected to it. Try again in a moment."
 msgstr "Enheten på adressen {address} avviste tilkoblingen. Et annet program kan være koblet til den. Prøv igjen om litt."
 
+msgid "A device at {address} acknowledges, but does not answer, so the address is not free. Check which device it is and restart it, or use another address. Then try again."
+msgstr "En enhet på adressen {address} kvitterer, men svarer ikke, så adressen er ikke ledig. Kontroller hvilken enhet det er, og start den på nytt, eller bruk en annen adresse. Prøv deretter igjen."
+
 msgid "A device already uses the address {address}, but it cannot be programmed ({detail}). Check which device it is."
 msgstr "En enhet bruker allerede adressen {address}, men den kan ikke programmeres ({detail}). Kontroller hvilken enhet det er."
 
@@ -3308,6 +3352,14 @@ msgid "Added {count} group address to '{target}'."
 msgid_plural "Added {count} group addresses to '{target}'."
 msgstr[0] "{count} gruppeadresse lagt til i '{target}'."
 msgstr[1] "{count} gruppeadresser lagt til i '{target}'."
+
+msgid "Delete '{name}' and every device in it? This can be undone."
+msgstr "Slette «{name}» og alle enhetene i den? Dette kan angres."
+
+msgid "This also deletes the KNX Secure key of {count} device that was downloaded securely. Without its key, the device can only be used again after a reset by hand. Keep a copy of the project, or unload or reset the device first."
+msgid_plural "This also deletes the KNX Secure keys of {count} devices that were downloaded securely. Without its key, a device can only be used again after a reset by hand. Keep a copy of the project, or unload or reset these devices first."
+msgstr[0] "Dette sletter også KNX Secure-nøkkelen til {count} enhet som er lastet ned sikkert. Uten nøkkelen kan enheten bare brukes igjen etter en manuell tilbakestilling. Ta vare på en kopi av prosjektet, eller avinstaller eller tilbakestill enheten først."
+msgstr[1] "Dette sletter også KNX Secure-nøklene til {count} enheter som er lastet ned sikkert. Uten nøkkelen sin kan en enhet bare brukes igjen etter en manuell tilbakestilling. Ta vare på en kopi av prosjektet, eller avinstaller eller tilbakestill disse enhetene først."
 
 msgid "Remove {count} device"
 msgid_plural "Remove {count} devices"
@@ -3685,6 +3737,18 @@ msgstr "Farge"
 
 msgid "Transparency"
 msgstr "Gjennomsiktighet"
+
+msgid "Not saved yet: {pages}. These changes are lost when the project or the editor is closed."
+msgstr "Ikke lagret ennå: {pages}. Disse endringene går tapt når prosjektet eller redigeringsprogrammet lukkes."
+
+msgid "The stored page was changed meanwhile. Overwrite it with your changes, or discard them to see it."
+msgstr "Den lagrede siden ble endret i mellomtiden. Overskriv den med endringene dine, eller forkast dem for å se den."
+
+msgid "Overwrite Stored Page"
+msgstr "Overskriv lagret side"
+
+msgid "Discard Changes"
+msgstr "Forkast endringer"
 
 msgid "Program Symbols…"
 msgstr "Programmer symboler…"
@@ -4640,6 +4704,12 @@ msgstr "Sentral adresseringsmodus er aktiv. Gruppe- og enkeltenhetstildelinger e
 msgid "Gateway commissioning is currently busy."
 msgstr "Gatewayens igangkjøring er opptatt for øyeblikket."
 
+msgid "The DALI line may still be locked. Once the gateway can be reached, run the command again: it releases the lock when it ends."
+msgstr "DALI-linjen kan fortsatt være låst. Kjør kommandoen på nytt når gatewayen kan nås: Den frigir låsen når den er ferdig."
+
+msgid "The search has ended, but the gateway did not tell how many devices it found. The scan shows what is there."
+msgstr "Søket er avsluttet, men gatewayen oppga ikke hvor mange enheter den fant. Skanningen viser hva som finnes."
+
 msgid "Bus Project ID differs from the saved project. Confirm before overwriting."
 msgstr "Bussens prosjekt-ID avviker fra det lagrede prosjektet. Bekreft før overskriving."
 
@@ -5091,6 +5161,12 @@ msgstr "Vil du sette alle panelets parametre til standardverdiene? Alle enhetens
 msgid "The panel is repaired."
 msgstr "Panelet er reparert."
 
+msgid "The change removes these group address links. Undo brings them back."
+msgstr "Endringen fjerner disse gruppeadressekoblingene. Angre gjenoppretter dem."
+
+msgid "The panel has changed meanwhile. Please try again."
+msgstr "Panelet er endret i mellomtiden. Prøv igjen."
+
 msgid "There was nothing to repair."
 msgstr "Det var ingenting å reparere."
 
@@ -5517,6 +5593,9 @@ msgstr "Noen områder går tapt, fordi ikke alle nye områder kunne opprettes."
 msgid "Some devices will get lost, because their group objects can not be associated with extended group addresses."
 msgstr "Noen enheter går tapt, fordi gruppeobjektene deres ikke kan tilknyttes utvidede gruppeadresser."
 
+msgid "Some devices will get lost, because their product data is missing."
+msgstr "Noen enheter går tapt, fordi produktdataene deres mangler."
+
 msgid "Some lines get lost, because not all new lines could be created."
 msgstr "Noen linjer går tapt, fordi ikke alle nye linjer kunne opprettes."
 
@@ -5763,6 +5842,9 @@ msgstr "Endringen ble ikke lagret: det var ikke mulig å skrive til prosjektfile
 msgid "The change was not saved: another editor has changed the project {path} since it was opened here. Open the project again to go on with its current state."
 msgstr "Endringen ble ikke lagret: en annen editor har endret prosjektet {path} siden det ble åpnet her. Åpne prosjektet på nytt for å fortsette med den gjeldende tilstanden."
 
+msgid "The Tool Key the device has now could not be stored in the project {path}: during the download, another editor has removed the device, or changed its key and the project password. Undo this there. Otherwise the device can only be reached after a factory reset."
+msgstr "Tool Key som enheten har nå, kunne ikke lagres i prosjektet {path}: Under nedlastingen har en annen editor fjernet enheten eller endret nøkkelen dens og prosjektpassordet. Angre dette der. Ellers kan enheten først nås etter en tilbakestilling til fabrikkinnstillinger."
+
 msgid "The project file {path} is write-protected, so changes cannot be saved. To edit the project, save it somewhere else with {save_as}."
 msgstr "Prosjektfilen {path} er skrivebeskyttet, så endringer kan ikke lagres. Lagre prosjektet et annet sted med {save_as} for å redigere det."
 
@@ -5801,3 +5883,9 @@ msgstr "Prosjektet kunne ikke skrives til {home}: {error}\nEndringene dine er be
 
 msgid "{home} was changed elsewhere while the project was open, so it was not overwritten. Your changes are kept in the editor's local copy. Open the project again to choose between the two versions."
 msgstr "{home} ble endret et annet sted mens prosjektet var åpent, og ble derfor ikke overskrevet. Endringene dine er bevart i editorens lokale kopi. Åpne prosjektet på nytt for å velge mellom de to versjonene."
+
+msgid "Linked: {addresses}"
+msgstr "Koblet: {addresses}"
+
+msgid "Pairs that already share a group address are left out, unless you enter a new one."
+msgstr "Par som allerede deler en gruppeadresse, utelates med mindre du angir en ny."

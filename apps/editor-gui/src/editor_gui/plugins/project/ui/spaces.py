@@ -1,12 +1,13 @@
 """Buildings view: the imported location tree (building -> floor -> room -> ...) with the
 devices placed in each space and the functions assigned to it."""
 
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Collection, Sequence
 from typing import TYPE_CHECKING, Any
 
 from imgui_bundle import imgui
 
 from editor_gui.plugins.project.element_status import usage_label, usage_options
+from editor_gui.plugins.project.loaded_key_text import loaded_key_text
 from editor_gui.plugins.project.paste import PasteTarget
 from editor_gui.plugins.project.space_text import (
     DEFAULT_FUNCTION_TYPE,
@@ -215,6 +216,7 @@ class SpacesPanel:
         why_no_pasted_links: Callable[[], str] = lambda: "",
         get_session: GetSession = one_session,
         reading: Reading = never_busy,
+        get_loaded_key_ids: Callable[[], Collection[int]] = tuple,
     ) -> None:
         """``on_add_devices`` opens the catalog to add new devices into a space (by id);
         ``notify`` shows the reason an edit was refused; ``one_undo_step`` makes the edits of
@@ -226,7 +228,8 @@ class SpacesPanel:
         ``ValueError`` when it does not fit there; ``get_selected_element`` is the element
         selected in any tree (kind, id). ``why_no_pasted_links`` tells why a configuration is
         pasted without its links ("": with them). In another ``get_session`` nothing of the
-        project before stays selected."""
+        project before stays selected. ``get_loaded_key_ids`` gives the devices (ids) that hold a
+        KNX Secure key of the project, which the question before deleting one mentions."""
         self._session = SessionWatch(get_session)
         self._reading = reading
         # Whether ``_frame`` is the project's data, not the placeholder of a busy project.
@@ -244,6 +247,7 @@ class SpacesPanel:
         self._one_undo_step = one_undo_step
         self._paste_dialog = paste_dialog
         self._on_delete_device = on_delete_device
+        self._get_loaded_key_ids = get_loaded_key_ids
         # The device the "Delete Device" confirmation asks about: its id and name.
         self._delete_device: tuple[int, str] | None = None
         self._open_delete_device = False
@@ -926,6 +930,9 @@ class SpacesPanel:
             end_dialog()
             return
         imgui.text_wrapped(S.DEVICE_DELETE_CONFIRM.format(name=device[1]))
+        if text := loaded_key_text([device[0]], self._get_loaded_key_ids()):
+            imgui.spacing()
+            imgui.text_wrapped(text)
         clicked = dialog_buttons(S.CONTEXT_DELETE, S.BTN_CANCEL)
         if clicked == 0:
             if self._on_delete_device is not None:

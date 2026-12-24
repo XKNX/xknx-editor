@@ -1,4 +1,4 @@
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Collection, Iterable, Sequence
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, cast
 
@@ -6,6 +6,7 @@ from imgui_bundle import imgui
 
 from editor_gui.device import Device, UnloadedDevice, address_order, device_label
 from editor_gui.device_info import device_app_version_text
+from editor_gui.plugins.project.loaded_key_text import loaded_key_text
 from editor_gui.plugins.project.medium_text import (
     medium_error_text,
     segment_display_name,
@@ -187,6 +188,23 @@ def _no_segment(line: Line) -> str:
     return no_room(_segment_room(line))
 
 
+@dataclass
+class _DeleteElement:
+    """The area, line or segment a question before deleting is about: its name, the segments it
+    has and what deletes it."""
+
+    name: str
+    segment_ids: frozenset[int]
+    delete: Callable[[], None]
+
+
+def _segment_ids(*lines: Line) -> frozenset[int]:
+    """The main segments and sub-segments of ``lines``."""
+    ids = {segment.id for line in lines for segment in line.segments}
+    ids.update(ln.main_segment_id for ln in lines if ln.main_segment_id is not None)
+    return frozenset(ids)
+
+
 class TopologyPanel:
     def __init__(
         self,
@@ -247,6 +265,7 @@ class TopologyPanel:
         why_no_pasted_links: Callable[[], str] = lambda: "",
         get_session: GetSession = one_session,
         reading: Reading = never_busy,
+        get_loaded_key_ids: Callable[[], Collection[int]] = tuple,
     ) -> None:
         """``on_park_device`` clears a device's (by id) device number, keeping it on its line
         ("Park"). ``on_add_devices`` opens the catalog to add devices to a segment (by id; None:
@@ -261,7 +280,9 @@ class TopologyPanel:
         ``on_show_links`` shows a device (by id) in the Bus Diagram's Links view.
         ``notify`` tells why something was not added. ``why_no_pasted_links`` tells why a
         configuration is pasted without its links ("": with them). In another ``get_session``
-        no dialog asks about a device of the project before."""
+        no dialog asks about a device of the project before. ``get_loaded_key_ids`` gives the
+        devices (ids) that hold a KNX Secure key of the project: an area, line or segment with
+        one is only deleted after a question."""
         self._session = SessionWatch(get_session)
         self._reading = reading
         self._get_devices = get_devices
@@ -339,6 +360,10 @@ class TopologyPanel:
         # The devices "Delete" (or the Delete key) asks about: one, or the selected ones.
         self._delete_targets: list[TreeDevice] = []
         self._open_delete_device_popup: bool = False
+        self._get_loaded_key_ids = get_loaded_key_ids
+        # The area, line or segment "Delete" asks about.
+        self._delete_element: _DeleteElement | None = None
+        self._open_delete_element_popup: bool = False
         # The selected device pressed while several are selected (see _handle_device_click).
         self._press_in_selection: Device | None = None
 
@@ -352,6 +377,8 @@ class TopologyPanel:
             self._paste_dialog.cancel()
         self._delete_targets = []
         self._open_delete_device_popup = False
+        self._delete_element = None
+        self._open_delete_element_popup = False
         self._press_in_selection = None
         self._last_selected = None
         self._shortcut_row = None
@@ -450,9 +477,13 @@ class TopologyPanel:
         if self._open_delete_device_popup:
             imgui.open_popup(self._delete_dialog_title())
             self._open_delete_device_popup = False
+        if self._open_delete_element_popup:
+            imgui.open_popup(self._delete_element_title())
+            self._open_delete_element_popup = False
 
         self._adder.render()
         self._render_delete_device_popup()
+        self._render_delete_element_popup()
         self._config_dialog.render()
         if self._paste_dialog is not None:
             self._paste_dialog.render()
@@ -505,7 +536,7 @@ class TopologyPanel:
                         lambda c, a=area, m=main: self._line_copy_target(
                             a, m, c, area_node=True
                         ),
-                        on_delete=lambda a=area: self._on_remove_area(a),
+                        on_delete=lambda a=area, m=main: self._delete_area(a, m),
                     )
             if flt or any(self._reveals(row) for row in lines):
                 imgui.set_next_item_open(True, imgui.Cond_.always)
@@ -568,7 +599,7 @@ class TopologyPanel:
             self._shortcut_row = ShortcutRow(
                 Dragged("line", (line.id,)),
                 lambda c: self._line_copy_target(area, line, c),
-                on_delete=lambda: self._on_remove_line(line),
+                on_delete=lambda: self._delete_line(area, line),
             )
         if self._filter_text.strip() or self._reveals(row):
             imgui.set_next_item_open(True, imgui.Cond_.always)
@@ -631,7 +662,7 @@ class TopologyPanel:
                 lambda c: (
                     PasteTarget("segment", segment.id) if c.kind == "device" else None
                 ),
-                on_delete=lambda: self._on_remove_segment(segment),
+                on_delete=lambda: self._delete_segment(area, line, segment),
             )
         if self._filter_text.strip() or any(
             device.node_id in self._reveal for device in devices
@@ -657,7 +688,7 @@ class TopologyPanel:
             )
             imgui.separator()
             if render_delete_item():
-                self._on_remove_segment(segment)
+                self._delete_segment(area, line, segment)
             imgui.end_popup()
         drag_source(Dragged("segment", (segment.id,)), label)
         self._drop_devices(
@@ -1030,6 +1061,7 @@ class TopologyPanel:
                     count=len(devices)
                 )
             imgui.text_wrapped(text)
+            self._render_loaded_keys(device.node_id for device in devices)
             clicked = dialog_buttons(S.CONTEXT_DELETE, S.BTN_CANCEL)
             if clicked == 0:
                 # Several in one undo step.
@@ -1047,6 +1079,74 @@ class TopologyPanel:
                 self._delete_targets = []
                 imgui.close_current_popup()
             end_dialog()
+
+    def _render_loaded_keys(self, node_ids: Iterable[int]) -> None:
+        """The paragraph about the KNX Secure keys deleted with the devices ``node_ids``, if
+        any."""
+        if text := loaded_key_text(node_ids, self._get_loaded_key_ids()):
+            imgui.spacing()
+            imgui.text_wrapped(text)
+
+    def _devices_in(self, segment_ids: Collection[int]) -> list[int]:
+        """The ids of the devices on the segments ``segment_ids``."""
+        segment_of = self._get_device_segments()
+        return [node for node, segment in segment_of.items() if segment in segment_ids]
+
+    def _delete_area(self, area: Area, main: Line | None) -> None:
+        self._delete_or_ask(
+            _DeleteElement(
+                self._format_area_label(area, main),
+                _segment_ids(*self._get_lines(area.id)),
+                lambda: self._on_remove_area(area),
+            )
+        )
+
+    def _delete_line(self, area: Area, line: Line) -> None:
+        self._delete_or_ask(
+            _DeleteElement(
+                self._format_line_label(area, line),
+                _segment_ids(line),
+                lambda: self._on_remove_line(line),
+            )
+        )
+
+    def _delete_segment(self, area: Area, line: Line, segment: Segment) -> None:
+        self._delete_or_ask(
+            _DeleteElement(
+                self._format_segment_label(area, line, segment),
+                frozenset({segment.id}),
+                lambda: self._on_remove_segment(segment),
+            )
+        )
+
+    def _delete_or_ask(self, element: _DeleteElement) -> None:
+        """Delete ``element`` with its devices, after a question when one of them holds a KNX
+        Secure key of the project."""
+        loaded = self._get_loaded_key_ids()
+        if not loaded_key_text(self._devices_in(element.segment_ids), loaded):
+            element.delete()
+            return
+        self._delete_element = element
+        self._open_delete_element_popup = True
+
+    @staticmethod
+    def _delete_element_title() -> str:
+        return f"{S.CONTEXT_DELETE}###topology_delete_element"
+
+    def _render_delete_element_popup(self) -> None:
+        if not begin_dialog(self._delete_element_title(), width=420.0):
+            return
+        element = self._delete_element
+        if element is not None:
+            imgui.text_wrapped(S.TOPOLOGY_DELETE_CONFIRM.format(name=element.name))
+            self._render_loaded_keys(self._devices_in(element.segment_ids))
+        clicked = dialog_buttons(S.CONTEXT_DELETE, S.BTN_CANCEL)
+        if clicked == 0 and element is not None:
+            element.delete()
+        if clicked is not None:
+            self._delete_element = None
+            imgui.close_current_popup()
+        end_dialog()
 
     def _device_display_name(self, device: TreeDevice) -> str:
         """Human label for dialogs: name, else product/app name, prefixed with the address."""
@@ -1156,7 +1256,7 @@ class TopologyPanel:
                 )
             imgui.separator()
             if render_delete_item():
-                self._on_remove_area(area)
+                self._delete_area(area, main)
             imgui.end_popup()
 
     def _render_line_context_menu(self, area: Area, line: Line, path: str) -> None:
@@ -1176,7 +1276,7 @@ class TopologyPanel:
             )
             imgui.separator()
             if render_delete_item():
-                self._on_remove_line(line)
+                self._delete_line(area, line)
             imgui.end_popup()
 
     def _render_add_devices_item(self, segment_id: int | None) -> None:

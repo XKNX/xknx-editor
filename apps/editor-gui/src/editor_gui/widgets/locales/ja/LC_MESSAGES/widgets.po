@@ -358,3 +358,12 @@ msgstr "フィールドより幅が広いため、ディスプレイでテキス
 
 msgid "More characters than the display shows in this field: it cuts the rest off."
 msgstr "このフィールドでディスプレイが表示できる文字数を超えているため、残りは切り捨てられます。"
+
+msgid "Maximum length: {limit}. The text was shortened to fit."
+msgstr "最大文字数：{limit}。テキストは短縮されました。"
+
+msgid "Too long: {length}/{limit}. Shorten the text to store it."
+msgstr "長すぎます：{length}/{limit}。保存するにはテキストを短くしてください。"
+
+msgid "Not changed, the text was still too long: {length}/{limit}."
+msgstr "変更されませんでした。テキストがまだ長すぎます：{length}/{limit}。"

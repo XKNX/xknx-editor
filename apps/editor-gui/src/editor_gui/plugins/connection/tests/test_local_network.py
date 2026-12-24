@@ -63,7 +63,7 @@ def shown(monkeypatch: pytest.MonkeyPatch) -> Iterator[list[str]]:
 
 def _picker(plugin: Any) -> None:
     imgui.begin("menu")
-    plugin._render_gateway_picker(retry_label=S.MENU_CONNECT)
+    plugin._render_gateway_picker()
     imgui.end()
 
 

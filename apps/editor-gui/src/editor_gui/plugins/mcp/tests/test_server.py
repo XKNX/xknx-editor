@@ -2270,6 +2270,7 @@ async def test_programming_tools_record_the_download(
                 "full",
                 {
                     "medium_config": False,
+                    "tool_key": None,
                     "tool_key_loaded": True,
                     "tool_key_sent": True,
                 },
