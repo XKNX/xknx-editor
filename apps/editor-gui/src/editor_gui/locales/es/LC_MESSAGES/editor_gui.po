@@ -1330,6 +1330,15 @@ msgstr "Iniciar Otra"
 msgid "That XKNX Editor has ended in the meantime."
 msgstr "Ese XKNX Editor se ha cerrado entretanto."
 
+msgid "That XKNX Editor does not answer."
+msgstr "Ese XKNX Editor no responde."
+
+msgid "{name} opens once the operations on the bus have ended."
+msgstr "{name} se abrirá cuando terminen las operaciones en el bus."
+
+msgid "Not opened, as only one project can be open at a time: {names}"
+msgstr "No abierto, ya que solo puede haber un proyecto abierto a la vez: {names}"
+
 msgid "Project Already Open"
 msgstr "Proyecto ya Abierto"
 

@@ -1327,6 +1327,15 @@ msgstr "Käynnistä toinen"
 msgid "That XKNX Editor has ended in the meantime."
 msgstr "Tuo XKNX Editor on sillä välin suljettu."
 
+msgid "That XKNX Editor does not answer."
+msgstr "Tuo XKNX Editor ei vastaa."
+
+msgid "{name} opens once the operations on the bus have ended."
+msgstr "{name} avataan, kun väylän toiminnot ovat päättyneet."
+
+msgid "Not opened, as only one project can be open at a time: {names}"
+msgstr "Ei avattu, koska vain yksi projekti voi olla auki kerrallaan: {names}"
+
 msgid "Project Already Open"
 msgstr "Projekti on jo auki"
 

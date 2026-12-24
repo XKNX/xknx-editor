@@ -1399,6 +1399,15 @@ msgstr "Ræsa annan"
 msgid "That XKNX Editor has ended in the meantime."
 msgstr "Sá XKNX Editor hefur hætt í millitíðinni."
 
+msgid "That XKNX Editor does not answer."
+msgstr "Sá XKNX Editor svarar ekki."
+
+msgid "{name} opens once the operations on the bus have ended."
+msgstr "{name} opnast þegar aðgerðum á bussinum er lokið."
+
+msgid "Not opened, as only one project can be open at a time: {names}"
+msgstr "Ekki opnað, þar sem aðeins eitt verkefni getur verið opið í einu: {names}"
+
 msgid "Project Already Open"
 msgstr "Verkefnið er þegar opið"
 

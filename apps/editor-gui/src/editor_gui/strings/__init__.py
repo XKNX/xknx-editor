@@ -2758,6 +2758,18 @@ class _CombinedStrings(BaseStrings, MenuStrings):
         return _("That XKNX Editor has ended in the meantime.")
 
     @property
+    def EDITOR_NO_ANSWER(self) -> str:
+        return _("That XKNX Editor does not answer.")
+
+    @property
+    def FILE_WAITS_FOR_BUS(self) -> str:
+        return _("{name} opens once the operations on the bus have ended.")
+
+    @property
+    def FILES_NOT_OPENED(self) -> str:
+        return _("Not opened, as only one project can be open at a time: {names}")
+
+    @property
     def PROJECT_ELSEWHERE_TITLE(self) -> str:
         return _("Project Already Open")
 

@@ -1399,6 +1399,15 @@ msgstr "Újabb indítása"
 msgid "That XKNX Editor has ended in the meantime."
 msgstr "Az az XKNX Editor időközben leállt."
 
+msgid "That XKNX Editor does not answer."
+msgstr "Az az XKNX Editor nem válaszol."
+
+msgid "{name} opens once the operations on the bus have ended."
+msgstr "{name} megnyílik, amint a buszon futó műveletek befejeződtek."
+
+msgid "Not opened, as only one project can be open at a time: {names}"
+msgstr "Nem lett megnyitva, mert egyszerre csak egy projekt lehet nyitva: {names}"
+
 msgid "Project Already Open"
 msgstr "A projekt már meg van nyitva"
 

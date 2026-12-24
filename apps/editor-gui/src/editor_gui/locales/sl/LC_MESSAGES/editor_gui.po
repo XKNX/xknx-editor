@@ -1405,6 +1405,15 @@ msgstr "Zaženi še enega"
 msgid "That XKNX Editor has ended in the meantime."
 msgstr "Ta XKNX Editor se je medtem končal."
 
+msgid "That XKNX Editor does not answer."
+msgstr "Ta XKNX Editor se ne odziva."
+
+msgid "{name} opens once the operations on the bus have ended."
+msgstr "{name} se odpre, ko se operacije na vodilu končajo."
+
+msgid "Not opened, as only one project can be open at a time: {names}"
+msgstr "Ni odprto, ker je hkrati lahko odprt le en projekt: {names}"
+
 msgid "Project Already Open"
 msgstr "Projekt je že odprt"
 
