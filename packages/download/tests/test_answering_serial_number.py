@@ -91,6 +91,7 @@ async def _download(
     )
 
 
+@pytest.mark.usefixtures("no_programming_mode")
 async def test_the_serial_number_is_read_before_anything_is_written(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
@@ -103,6 +104,7 @@ async def test_the_serial_number_is_read_before_anything_is_written(
     assert not any(payload in device.sent_before for payload in _writes(device))
 
 
+@pytest.mark.usefixtures("no_programming_mode")
 async def test_a_device_that_does_not_tell_it_is_downloaded_as_before(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
@@ -118,6 +120,7 @@ async def test_a_device_that_does_not_tell_it_is_downloaded_as_before(
         assert _writes(device)
 
 
+@pytest.mark.usefixtures("no_programming_mode")
 async def test_it_is_only_read_where_it_exists_and_for_a_full_download(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
@@ -204,6 +207,7 @@ async def test_another_device_stops_the_download_without_anyone_to_ask(
     assert _writes(device) == []
 
 
+@pytest.mark.usefixtures("no_programming_mode")
 @pytest.mark.parametrize(
     ("found", "stored"),
     [

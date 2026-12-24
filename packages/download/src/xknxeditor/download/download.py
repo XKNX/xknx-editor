@@ -960,6 +960,9 @@ async def download(
     the one with the serial number, unless ``commission_serial_number_known``;
     ``confirm_serial_number`` is asked when the secured device in programming mode has another
     serial number (see :func:`.commissioning.program_individual_address`).
+    A device that got the address through programming mode, or has it already and is in that
+    mode, is restarted and waited for before its application is loaded, as ETS does; not a
+    KNX RF device.
     When a device answers at the address with another serial number than
     ``project_serial_number``, ``confirm_other_device`` is asked with both before anything is
     written (see :func:`_check_serial_number`).
@@ -1138,6 +1141,11 @@ async def download(
                 confirm_other_device,
                 key=key,
             )
+        if commission_domain_address is None or len(commission_domain_address) != 6:
+            from .commissioning import restart_in_programming_mode
+
+            # Not a KNX RF device: that one is left running, as with a new address.
+            await restart_in_programming_mode(xknx, address, security)
     elif commission and scope is DownloadScope.FULL:
         from .commissioning import distinct_serial_number, program_individual_address
 
@@ -1163,6 +1171,7 @@ async def download(
             confirm_serial_number=confirm_serial_number,
             project_serial_number=project_serial_number,
             mask_check=mask_check,
+            restart=True,
         )
     if prepared is not None:
         await _check_prepared_association_format(xknx, address, security, prepared)
