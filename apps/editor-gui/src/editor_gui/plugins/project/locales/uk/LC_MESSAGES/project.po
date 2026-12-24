@@ -664,6 +664,9 @@ msgstr "Паролі не збігаються."
 msgid "A project with KNX Secure devices needs a password: it protects their keys in the project and in its exports."
 msgstr "Проєкту з пристроями KNX Secure потрібен пароль: він захищає їхні ключі в проєкті та в його експортах."
 
+msgid "The history of this project still holds keys of KNX Secure devices. Without a password they would be readable in the project file."
+msgstr "Історія цього проєкту досі містить ключі пристроїв KNX Secure. Без пароля їх можна було б прочитати у файлі проєкту."
+
 msgid "No project log entries"
 msgstr "Немає записів у журналі проєкту"
 
@@ -6049,6 +6052,15 @@ msgstr "Скидання надіслано, але пристрій його н
 msgid "The restart was sent, but the device did not confirm it. Some devices ignore this command, others restart without confirming it, so check the device. If it did not restart, use “{button}”."
 msgstr "Команду перезавантаження надіслано, але пристрій її не підтвердив. Деякі пристрої ігнорують цю команду, інші перезавантажуються без підтвердження, тому перевірте пристрій. Якщо пристрій не перезавантажився, скористайтеся «{button}»."
 
+msgid "The restart was sent, but the connection was disturbed. Check whether the device restarted, and restart it again if it did not."
+msgstr "Перезапуск надіслано, але з'єднання було порушено. Перевірте, чи перезапустився пристрій, і якщо ні, перезапустіть його ще раз."
+
+msgid "The operation is complete, but the connection was disturbed when the device was restarted. Check whether the device restarted. If it did not, use “{button}”."
+msgstr "Операцію завершено, але під час перезапуску пристрою з'єднання було порушено. Перевірте, чи перезапустився пристрій. Якщо ні, скористайтеся «{button}»."
+
+msgid "The operation is complete, but the device did not take the restart and is still running as before. Use “{button}”. If that does not help, disconnect the device from the bus for a moment."
+msgstr "Операцію завершено, але пристрій не виконав перезапуск і продовжує працювати як раніше. Скористайтеся «{button}». Якщо це не допоможе, ненадовго від'єднайте пристрій від шини."
+
 msgid "The device refused the reset (error code {code})."
 msgstr "Пристрій відхилив скидання (код помилки {code})."
 
@@ -6085,20 +6097,14 @@ msgstr "Зв'язані: {addresses}"
 msgid "Pairs that already share a group address are left out, unless you enter a new one."
 msgstr "Пари, які вже мають спільну групову адресу, пропускаються, якщо не ввести нову."
 
-msgid "Switch Programming LED On"
-msgstr "Увімкнути світлодіод програмування"
+msgid "Switch Programming Mode On"
+msgstr "Увімкнути режим програмування"
 
-msgid "Switch Programming LED Off"
-msgstr "Вимкнути світлодіод програмування"
+msgid "Switch Programming Mode Off"
+msgstr "Вимкнути режим програмування"
 
-msgid "Shows which of several devices this one is. While its programming LED is on, the device is in programming mode. The LED goes off by itself after 10 minutes, before a download, and when you disconnect, close the project or exit."
-msgstr "Показує, який із кількох пристроїв це. Поки світлодіод програмування світиться, пристрій перебуває в режимі програмування. Світлодіод гасне сам через 10 хвилин, перед завантаженням, а також коли ви від'єднуєтеся, закриваєте проєкт або виходите."
-
-msgid "The programming LED of {device} is switched off first."
-msgstr "Спочатку буде вимкнено світлодіод програмування пристрою {device}."
-
-msgid "The programming LED is on and goes off in {time}."
-msgstr "Світлодіод програмування світиться й згасне через {time}."
+msgid "The device is in programming mode, its programming LED is on. This ends in {time}."
+msgstr "Пристрій у режимі програмування, його світлодіод програмування світиться. Режим завершиться через {time}."
 
 msgid "{device} did not confirm that its programming LED is off. If it is still on, the device may take the next individual address that is assigned. Check the LED on the device."
 msgstr "{device} не підтвердив, що його світлодіод програмування згас. Якщо він ще світиться, пристрій може прийняти наступну індивідуальну адресу, яку буде призначено. Перевірте світлодіод на пристрої."
@@ -6108,12 +6114,6 @@ msgstr "Світлодіод програмування пристрою {device
 
 msgid "The programming LED of {address} can't be switched from here: the editor does not know how for this type of device ({mask}). Press the programming button on the device instead."
 msgstr "Світлодіод програмування пристрою {address} не можна перемкнути звідси: редактор не знає, як це зробити для пристрою цього типу ({mask}). Натомість натисніть кнопку програмування на пристрої."
-
-msgid "Not possible while a bus operation is running or waiting"
-msgstr "Неможливо, поки операція на шині виконується або очікує"
-
-msgid "Block Bus Writes is on (Settings > Connection)"
-msgstr "Увімкнено «Блокувати запис на шину» (Налаштування > Підключення)"
 
 msgid "{device} did not confirm that its programming LED is off, and may take the address meant for another device. Check the LED on the device, then try again."
 msgstr "{device} не підтвердив, що його світлодіод програмування згас, і може прийняти адресу, призначену для іншого пристрою. Перевірте світлодіод на пристрої та спробуйте ще раз."
@@ -6252,6 +6252,9 @@ msgstr "Адресу {address} записано, але жоден пристр�
 
 msgid "The device got the address {address}, but did not answer any more after its restart. Nothing of its application was written. Start the download again once the device is running."
 msgstr "Пристрій отримав адресу {address}, але після перезапуску більше не відповів. З його застосунку нічого не записано. Запустіть програмування знову, коли пристрій запрацює."
+
+msgid "The device at {address} did not take the restart and is still running as before. Start the operation again. If it fails again, disconnect the device from the bus for a moment."
+msgstr "Пристрій з адресою {address} не виконав перезапуск і продовжує працювати як раніше. Запустіть операцію знову. Якщо вона знову не вдасться, ненадовго від'єднайте пристрій від шини."
 
 msgid "The device at {address} stopped responding. Start the operation again."
 msgstr "Пристрій з адресою {address} перестав відповідати. Запустіть операцію знову."

@@ -4,7 +4,7 @@ import copy
 import re
 import weakref
 from collections.abc import Iterable, Mapping, Sequence
-from functools import lru_cache
+from functools import cache, lru_cache
 from typing import Any, ClassVar, Self, cast
 
 from xknxeditor.namespaces.ids import unpadded_id
@@ -230,6 +230,17 @@ def _instance_key(ref_id: str, app_id: str | None) -> tuple[str, str, str] | Non
     return _qualified(match.group(1), app_id), match.group(1), match.group(2)
 
 
+@cache
+def _state_fields(cls: type[ParameterState]) -> tuple[str, ...]:
+    """The fields of the state class ``cls`` and its bases."""
+    return tuple(
+        name
+        for klass in cls.__mro__
+        for name in klass.__dict__.get("__slots__", ())
+        if name != "__weakref__"
+    )
+
+
 class ParameterState:
     """Base of GlobalState/ModuleState; nodes form a root/module/submodule tree.
 
@@ -286,13 +297,15 @@ class ParameterState:
         self._parent_ref = weakref.ref(parent) if parent is not None else None
 
     def __deepcopy__(self, memo: dict[int, Any]) -> Self:
+        """A copy with scopes and containers of its own. What the containers hold is shared: ids
+        and texts, the settings of group objects and module arguments, which are replaced and
+        never changed in place. Copied one by one, they took most of the time an edit of a device
+        with many module instances takes."""
         cls = type(self)
         new = cls.__new__(cls)
         memo[id(self)] = new
-        for name in (
-            n for klass in cls.__mro__ for n in getattr(klass, "__slots__", ())
-        ):
-            if name == "__weakref__" or not hasattr(self, name):
+        for name in _state_fields(cls):
+            if not hasattr(self, name):
                 continue
             if name == "_parent_ref":
                 # The copy of the scope this one is in (made with it: the copy of a whole state).
@@ -300,8 +313,13 @@ class ParameterState:
                 new._parent = None if parent is None else copy.deepcopy(parent, memo)
                 continue
             value = getattr(self, name)
-            shared = name in self._SHARED_FIELDS
-            setattr(new, name, value if shared else copy.deepcopy(value, memo))
+            if name in ("_children", "_dormant_children"):
+                value = {
+                    key: copy.deepcopy(child, memo) for key, child in value.items()
+                }
+            elif name not in self._SHARED_FIELDS and isinstance(value, dict | set):
+                value = cast("dict[Any, Any] | set[Any]", value).copy()
+            setattr(new, name, value)
         for name, value in getattr(self, "__dict__", {}).items():
             setattr(new, name, copy.deepcopy(value, memo))
         return new
@@ -1231,10 +1249,8 @@ class ParameterState:
             return None
         cls = type(self)
         new = cls.__new__(cls)
-        for name in (
-            n for klass in cls.__mro__ for n in getattr(klass, "__slots__", ())
-        ):
-            if name != "__weakref__" and hasattr(self, name):
+        for name in _state_fields(cls):
+            if hasattr(self, name):
                 setattr(new, name, getattr(self, name))
         for name, value in getattr(self, "__dict__", {}).items():
             setattr(new, name, value)

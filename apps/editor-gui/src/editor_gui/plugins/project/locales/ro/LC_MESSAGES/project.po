@@ -1569,6 +1569,9 @@ msgstr "Parolele nu coincid."
 msgid "A project with KNX Secure devices needs a password: it protects their keys in the project and in its exports."
 msgstr "Un proiect cu dispozitive KNX Secure are nevoie de o parolă: ea protejează cheile acestora în proiect și în exporturile lui."
 
+msgid "The history of this project still holds keys of KNX Secure devices. Without a password they would be readable in the project file."
+msgstr "Istoricul acestui proiect conține încă chei ale dispozitivelor KNX Secure. Fără o parolă, ele ar putea fi citite în fișierul proiectului."
+
 msgid "The other project is protected with a password. Enter it to compare:"
 msgstr "Celălalt proiect este protejat cu parolă. Introduceți-o pentru comparare:"
 
@@ -6075,6 +6078,15 @@ msgstr "Resetarea a fost trimisă, dar dispozitivul nu a confirmat-o. Unele disp
 msgid "The restart was sent, but the device did not confirm it. Some devices ignore this command, others restart without confirming it, so check the device. If it did not restart, use “{button}”."
 msgstr "Repornirea a fost trimisă, dar dispozitivul nu a confirmat-o. Unele dispozitive ignoră această comandă, altele repornesc fără să o confirme, așa că verificați dispozitivul. Dacă dispozitivul nu a repornit, folosiți „{button}”."
 
+msgid "The restart was sent, but the connection was disturbed. Check whether the device restarted, and restart it again if it did not."
+msgstr "Repornirea a fost trimisă, dar conexiunea a fost perturbată. Verificați dacă dispozitivul a repornit și, dacă nu, reporniți-l din nou."
+
+msgid "The operation is complete, but the connection was disturbed when the device was restarted. Check whether the device restarted. If it did not, use “{button}”."
+msgstr "Operația este finalizată, dar conexiunea a fost perturbată la repornirea dispozitivului. Verificați dacă dispozitivul a repornit. Dacă nu, folosiți „{button}”."
+
+msgid "The operation is complete, but the device did not take the restart and is still running as before. Use “{button}”. If that does not help, disconnect the device from the bus for a moment."
+msgstr "Operația este finalizată, dar dispozitivul nu a executat repornirea și funcționează în continuare ca înainte. Folosiți „{button}”. Dacă nu ajută, deconectați dispozitivul de la magistrală pentru un moment."
+
 msgid "The device refused the reset (error code {code})."
 msgstr "Dispozitivul a refuzat resetarea (cod de eroare {code})."
 
@@ -6111,20 +6123,14 @@ msgstr "Legate: {addresses}"
 msgid "Pairs that already share a group address are left out, unless you enter a new one."
 msgstr "Perechile care au deja o adresă de grup comună sunt omise, dacă nu introduceți una nouă."
 
-msgid "Switch Programming LED On"
-msgstr "Aprinde LED-ul de programare"
+msgid "Switch Programming Mode On"
+msgstr "Activează modul de programare"
 
-msgid "Switch Programming LED Off"
-msgstr "Stinge LED-ul de programare"
+msgid "Switch Programming Mode Off"
+msgstr "Dezactivează modul de programare"
 
-msgid "Shows which of several devices this one is. While its programming LED is on, the device is in programming mode. The LED goes off by itself after 10 minutes, before a download, and when you disconnect, close the project or exit."
-msgstr "Arată care dintre mai multe dispozitive este acesta. Cât timp LED-ul de programare este aprins, dispozitivul este în modul de programare. LED-ul se stinge singur după 10 minute, înaintea unei descărcări și când vă deconectați, închideți proiectul sau ieșiți."
-
-msgid "The programming LED of {device} is switched off first."
-msgstr "Mai întâi se stinge LED-ul de programare al dispozitivului {device}."
-
-msgid "The programming LED is on and goes off in {time}."
-msgstr "LED-ul de programare este aprins și se stinge în {time}."
+msgid "The device is in programming mode, its programming LED is on. This ends in {time}."
+msgstr "Dispozitivul este în modul de programare, iar LED-ul său de programare este aprins. Se încheie în {time}."
 
 msgid "{device} did not confirm that its programming LED is off. If it is still on, the device may take the next individual address that is assigned. Check the LED on the device."
 msgstr "{device} nu a confirmat că LED-ul său de programare este stins. Dacă este încă aprins, dispozitivul poate prelua următoarea adresă fizică atribuită. Verificați LED-ul de pe dispozitiv."
@@ -6134,12 +6140,6 @@ msgstr "LED-ul de programare al dispozitivului {device} este aprins și nu a put
 
 msgid "The programming LED of {address} can't be switched from here: the editor does not know how for this type of device ({mask}). Press the programming button on the device instead."
 msgstr "LED-ul de programare al dispozitivului {address} nu poate fi comutat de aici: editorul nu știe cum se face la acest tip de dispozitiv ({mask}). Apăsați în schimb butonul de programare de pe dispozitiv."
-
-msgid "Not possible while a bus operation is running or waiting"
-msgstr "Nu este posibil cât timp o operație pe magistrală rulează sau așteaptă"
-
-msgid "Block Bus Writes is on (Settings > Connection)"
-msgstr "„Blocare scrieri pe magistrală” este activată (Setări > Conexiune)"
 
 msgid "{device} did not confirm that its programming LED is off, and may take the address meant for another device. Check the LED on the device, then try again."
 msgstr "{device} nu a confirmat că LED-ul său de programare este stins și poate prelua adresa destinată altui dispozitiv. Verificați LED-ul de pe dispozitiv, apoi încercați din nou."
@@ -6278,6 +6278,9 @@ msgstr "Adresa {address} a fost scrisă, dar acolo nu este accesibil niciun disp
 
 msgid "The device got the address {address}, but did not answer any more after its restart. Nothing of its application was written. Start the download again once the device is running."
 msgstr "Dispozitivul a primit adresa {address}, dar nu a mai răspuns după repornire. Nimic din aplicația sa nu a fost scris. Porniți din nou programarea când dispozitivul funcționează."
+
+msgid "The device at {address} did not take the restart and is still running as before. Start the operation again. If it fails again, disconnect the device from the bus for a moment."
+msgstr "Dispozitivul cu adresa {address} nu a executat repornirea și funcționează în continuare ca înainte. Porniți din nou operația. Dacă eșuează iar, deconectați dispozitivul de la magistrală pentru un moment."
 
 msgid "The device at {address} stopped responding. Start the operation again."
 msgstr "Dispozitivul cu adresa {address} nu mai răspunde. Porniți din nou operația."

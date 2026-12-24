@@ -101,13 +101,15 @@ def test_program_device_without_plugin_after_confirmation() -> None:
 def test_catalog_reads_the_hardware_flag() -> None:
     catalog = cast(Any, object.__new__(CatalogService))
     catalog._io_lock = threading.RLock()
+    catalog._facts = {}
     catalog._service = MagicMock()
     catalog._service.get_hardware.return_value = SimpleNamespace(
-        no_download_without_plugin=True
+        no_download_without_plugin=True, is_ip_enabled=False
     )
     assert catalog.requires_download_plugin("M-0083_H-89-1_HP-0057-10-DCE9")
     catalog._service.get_hardware.assert_called_once_with("M-0083_H-89-1")
     catalog._service.get_hardware.return_value = None
+    catalog._facts.clear()
     assert not catalog.requires_download_plugin("M-0083_H-89-1_HP-0057-10-DCE9")
 
 

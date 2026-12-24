@@ -82,7 +82,6 @@ async def _download(
     dl = importlib.import_module("xknxeditor.download.download")
     app, image = _application()
     monkeypatch.setattr(dl, "_connection_manager", bus.connection)
-    monkeypatch.setattr(dl, "_memory_cap_ladder", lambda *_: (None, 12))
     await dl.download(
         cast(XKNX, object()),
         "1.1.5",

@@ -1566,6 +1566,9 @@ msgstr "A jelszavak nem egyeznek."
 msgid "A project with KNX Secure devices needs a password: it protects their keys in the project and in its exports."
 msgstr "A KNX Secure készülékeket tartalmazó projektnek jelszó kell: ez védi a készülékek kulcsait a projektben és az exportokban."
 
+msgid "The history of this project still holds keys of KNX Secure devices. Without a password they would be readable in the project file."
+msgstr "A projekt előzményei még tartalmazzák KNX Secure készülékek kulcsait. Jelszó nélkül ezek olvashatók lennének a projektfájlban."
+
 msgid "The other project is protected with a password. Enter it to compare:"
 msgstr "A másik projekt jelszóval védett. Az összehasonlításhoz adja meg a jelszót:"
 
@@ -6012,6 +6015,15 @@ msgstr "Az alaphelyzetbe állítás elküldve, de a készülék nem erősítette
 msgid "The restart was sent, but the device did not confirm it. Some devices ignore this command, others restart without confirming it, so check the device. If it did not restart, use “{button}”."
 msgstr "Az újraindítás elküldve, de a készülék nem erősítette meg. Egyes készülékek figyelmen kívül hagyják ezt a parancsot, mások megerősítés nélkül indulnak újra, ezért ellenőrizze a készüléket. Ha a készülék nem indult újra, használja a következőt: „{button}”."
 
+msgid "The restart was sent, but the connection was disturbed. Check whether the device restarted, and restart it again if it did not."
+msgstr "Az újraindítás el lett küldve, de a kapcsolat zavart szenvedett. Ellenőrizze, hogy az eszköz újraindult-e, és ha nem, indítsa újra ismét."
+
+msgid "The operation is complete, but the connection was disturbed when the device was restarted. Check whether the device restarted. If it did not, use “{button}”."
+msgstr "A művelet befejeződött, de a kapcsolat az eszköz újraindításakor zavart szenvedett. Ellenőrizze, hogy az eszköz újraindult-e. Ha nem, használja ezt: „{button}”."
+
+msgid "The operation is complete, but the device did not take the restart and is still running as before. Use “{button}”. If that does not help, disconnect the device from the bus for a moment."
+msgstr "A művelet befejeződött, de az eszköz nem hajtotta végre az újraindítást, és ugyanúgy fut tovább, mint korábban. Használja ezt: „{button}”. Ha ez nem segít, válassza le egy pillanatra az eszközt a buszról."
+
 msgid "The device refused the reset (error code {code})."
 msgstr "A készülék elutasította az alaphelyzetbe állítást (hibakód: {code})."
 
@@ -6048,20 +6060,14 @@ msgstr "Összekapcsolva: {addresses}"
 msgid "Pairs that already share a group address are left out, unless you enter a new one."
 msgstr "A már közös csoportcímmel rendelkező párok kimaradnak, hacsak nem ad meg új címet."
 
-msgid "Switch Programming LED On"
-msgstr "Programozó LED bekapcsolása"
+msgid "Switch Programming Mode On"
+msgstr "Programozási mód bekapcsolása"
 
-msgid "Switch Programming LED Off"
-msgstr "Programozó LED kikapcsolása"
+msgid "Switch Programming Mode Off"
+msgstr "Programozási mód kikapcsolása"
 
-msgid "Shows which of several devices this one is. While its programming LED is on, the device is in programming mode. The LED goes off by itself after 10 minutes, before a download, and when you disconnect, close the project or exit."
-msgstr "Megmutatja, hogy több készülék közül melyik ez. Amíg a programozó LED világít, a készülék programozási módban van. A LED magától kialszik 10 perc után, letöltés előtt, valamint ha bontja a kapcsolatot, bezárja a projektet vagy kilép."
-
-msgid "The programming LED of {device} is switched off first."
-msgstr "Előbb kikapcsol ennek a készüléknek a programozó LED-je: {device}."
-
-msgid "The programming LED is on and goes off in {time}."
-msgstr "A programozó LED világít, és ennyi idő múlva kialszik: {time}."
+msgid "The device is in programming mode, its programming LED is on. This ends in {time}."
+msgstr "Az eszköz programozási módban van, a programozó LED-je világít. Ennyi idő múlva ér véget: {time}."
 
 msgid "{device} did not confirm that its programming LED is off. If it is still on, the device may take the next individual address that is assigned. Check the LED on the device."
 msgstr "A készülék nem erősítette meg, hogy a programozó LED-je kialudt: {device}. Ha még világít, a készülék átveheti a következő kiosztott fizikai címet. Ellenőrizze a LED-et a készüléken."
@@ -6071,12 +6077,6 @@ msgstr "A készülék programozó LED-je világít, és nem sikerült kikapcsoln
 
 msgid "The programming LED of {address} can't be switched from here: the editor does not know how for this type of device ({mask}). Press the programming button on the device instead."
 msgstr "A készülék programozó LED-je innen nem kapcsolható: {address}. A szerkesztő nem tudja, hogyan kell ennél a készüléktípusnál ({mask}). Nyomja meg helyette a készülék programozó gombját."
-
-msgid "Not possible while a bus operation is running or waiting"
-msgstr "Nem lehetséges, amíg egy buszművelet fut vagy várakozik"
-
-msgid "Block Bus Writes is on (Settings > Connection)"
-msgstr "„Busz írásának tiltása” be van kapcsolva (Beállítások > Kapcsolat)"
 
 msgid "{device} did not confirm that its programming LED is off, and may take the address meant for another device. Check the LED on the device, then try again."
 msgstr "A készülék nem erősítette meg, hogy a programozó LED-je kialudt, és átveheti a másik készüléknek szánt címet: {device}. Ellenőrizze a LED-et a készüléken, majd próbálja újra."
@@ -6215,6 +6215,9 @@ msgstr "A(z) {address} cím beírása megtörtént, de ott egyetlen eszköz sem 
 
 msgid "The device got the address {address}, but did not answer any more after its restart. Nothing of its application was written. Start the download again once the device is running."
 msgstr "Az eszköz megkapta a(z) {address} címet, de az újraindulása után már nem válaszolt. Az alkalmazásából semmi sem lett beírva. Indítsa újra a programozást, amint az eszköz működik."
+
+msgid "The device at {address} did not take the restart and is still running as before. Start the operation again. If it fails again, disconnect the device from the bus for a moment."
+msgstr "A(z) {address} című eszköz nem hajtotta végre az újraindítást, és ugyanúgy fut tovább, mint korábban. Indítsa el újra a műveletet. Ha ismét sikertelen, válassza le egy pillanatra az eszközt a buszról."
 
 msgid "The device at {address} stopped responding. Start the operation again."
 msgstr "A(z) {address} című eszköz már nem válaszol. Indítsa újra a műveletet."

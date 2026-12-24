@@ -3876,6 +3876,13 @@ class ProjectStrings:
         )
 
     @property
+    def PROJECT_PASSWORD_REQUIRED_BY_HISTORY(self) -> str:
+        return _(
+            "The history of this project still holds keys of KNX Secure devices. Without a "
+            "password they would be readable in the project file."
+        )
+
+    @property
     def PROJECT_LOG_EMPTY(self) -> str:
         return _("No project log entries")
 
@@ -4964,29 +4971,22 @@ class ProjectStrings:
         return _("Restart")
 
     @property
+    def BTN_PROGRAMMING_MODE(self) -> str:
+        return _("Programming Mode")
+
+    @property
     def BTN_PROGRAMMING_LED_ON(self) -> str:
-        return _("Switch Programming LED On")
+        return _("Switch Programming Mode On")
 
     @property
     def BTN_PROGRAMMING_LED_OFF(self) -> str:
-        return _("Switch Programming LED Off")
-
-    @property
-    def PROGRAMMING_LED_HINT(self) -> str:
-        # The time is editor_gui.programming_led.ON_SECONDS.
-        return _(
-            "Shows which of several devices this one is. While its programming LED is on, the "
-            "device is in programming mode. The LED goes off by itself after 10 minutes, before a "
-            "download, and when you disconnect, close the project or exit."
-        )
-
-    @property
-    def PROGRAMMING_LED_OTHER_FIRST(self) -> str:
-        return _("The programming LED of {device} is switched off first.")
+        return _("Switch Programming Mode Off")
 
     @property
     def PROGRAMMING_LED_IS_ON(self) -> str:
-        return _("The programming LED is on and goes off in {time}.")
+        return _(
+            "The device is in programming mode, its programming LED is on. This ends in {time}."
+        )
 
     @property
     def PROGRAMMING_LED_UNCONFIRMED(self) -> str:
@@ -5018,14 +5018,6 @@ class ProjectStrings:
             "know how for this type of device ({mask}). Press the programming button on the "
             "device instead."
         )
-
-    @property
-    def PROGRAMMING_LED_BUS_BUSY(self) -> str:
-        return _("Not possible while a bus operation is running or waiting")
-
-    @property
-    def PROGRAMMING_LED_WRITES_BLOCKED(self) -> str:
-        return _("Block Bus Writes is on (Settings > Connection)")
 
     @property
     def BTN_RESET_DEVICE(self) -> str:
@@ -5095,6 +5087,28 @@ class ProjectStrings:
             "The restart was sent, but the device did not confirm it. Some devices ignore "
             "this command, others restart without confirming it, so check the device. "
             "If it did not restart, use “{button}”."
+        )
+
+    @property
+    def RESTART_NOT_KNOWN(self) -> str:
+        return _(
+            "The restart was sent, but the connection was disturbed. Check whether the device "
+            "restarted, and restart it again if it did not."
+        )
+
+    @property
+    def DONE_RESTART_NOT_KNOWN(self) -> str:
+        return _(
+            "The operation is complete, but the connection was disturbed when the device was "
+            "restarted. Check whether the device restarted. If it did not, use “{button}”."
+        )
+
+    @property
+    def DONE_RESTART_NOT_TAKEN(self) -> str:
+        return _(
+            "The operation is complete, but the device did not take the restart and is still "
+            "running as before. Use “{button}”. If that does not help, disconnect the device "
+            "from the bus for a moment."
         )
 
     @property
@@ -7093,6 +7107,14 @@ class ProjectStrings:
             "The device got the address {address}, but did not answer any more after its "
             "restart. Nothing of its application was written. Start the download again once"
             " the device is running."
+        )
+
+    @property
+    def RESTART_NOT_TAKEN(self) -> str:
+        return _(
+            "The device at {address} did not take the restart and is still running as "
+            "before. Start the operation again. If it fails again, disconnect the device "
+            "from the bus for a moment."
         )
 
     @property

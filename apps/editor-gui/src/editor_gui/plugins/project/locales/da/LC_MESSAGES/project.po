@@ -664,6 +664,9 @@ msgstr "Adgangskoderne stemmer ikke overens."
 msgid "A project with KNX Secure devices needs a password: it protects their keys in the project and in its exports."
 msgstr "Et projekt med KNX Secure-enheder kræver en adgangskode: den beskytter deres nøgler i projektet og i dets eksporter."
 
+msgid "The history of this project still holds keys of KNX Secure devices. Without a password they would be readable in the project file."
+msgstr "Projektets historik indeholder stadig nøgler til KNX Secure-enheder. Uden en adgangskode ville de kunne læses i projektfilen."
+
 msgid "No project log entries"
 msgstr "Ingen poster i projektloggen"
 
@@ -5984,6 +5987,15 @@ msgstr "Nulstillingen blev sendt, men enheden bekræftede den ikke. Nogle enhede
 msgid "The restart was sent, but the device did not confirm it. Some devices ignore this command, others restart without confirming it, so check the device. If it did not restart, use “{button}”."
 msgstr "Genstarten blev sendt, men enheden bekræftede den ikke. Nogle enheder ignorerer denne kommando, andre genstarter uden at bekræfte den, så kontrollér enheden. Hvis enheden ikke genstartede, så brug “{button}”."
 
+msgid "The restart was sent, but the connection was disturbed. Check whether the device restarted, and restart it again if it did not."
+msgstr "Genstarten blev sendt, men forbindelsen blev forstyrret. Kontrollér, om enheden er genstartet, og genstart den igen, hvis den ikke er."
+
+msgid "The operation is complete, but the connection was disturbed when the device was restarted. Check whether the device restarted. If it did not, use “{button}”."
+msgstr "Handlingen er færdig, men forbindelsen blev forstyrret, da enheden blev genstartet. Kontrollér, om enheden er genstartet. Hvis ikke, skal du bruge “{button}”."
+
+msgid "The operation is complete, but the device did not take the restart and is still running as before. Use “{button}”. If that does not help, disconnect the device from the bus for a moment."
+msgstr "Handlingen er færdig, men enheden udførte ikke genstarten og kører videre som før. Brug “{button}”. Hvis det ikke hjælper, skal du afbryde enheden fra bussen et øjeblik."
+
 msgid "The device refused the reset (error code {code})."
 msgstr "Enheden afviste nulstillingen (fejlkode {code})."
 
@@ -6020,20 +6032,14 @@ msgstr "Sammenkædet: {addresses}"
 msgid "Pairs that already share a group address are left out, unless you enter a new one."
 msgstr "Par, der allerede deler en gruppeadresse, udelades, medmindre du angiver en ny."
 
-msgid "Switch Programming LED On"
-msgstr "Tænd programmerings-LED"
+msgid "Switch Programming Mode On"
+msgstr "Slå programmeringstilstand til"
 
-msgid "Switch Programming LED Off"
-msgstr "Sluk programmerings-LED"
+msgid "Switch Programming Mode Off"
+msgstr "Slå programmeringstilstand fra"
 
-msgid "Shows which of several devices this one is. While its programming LED is on, the device is in programming mode. The LED goes off by itself after 10 minutes, before a download, and when you disconnect, close the project or exit."
-msgstr "Viser, hvilken af flere enheder dette er. Mens programmerings-LED'en lyser, er enheden i programmeringstilstand. LED'en slukker af sig selv efter 10 minutter, før en download, og når du afbryder forbindelsen, lukker projektet eller afslutter."
-
-msgid "The programming LED of {device} is switched off first."
-msgstr "Programmerings-LED'en på {device} slukkes først."
-
-msgid "The programming LED is on and goes off in {time}."
-msgstr "Programmerings-LED'en lyser og slukker om {time}."
+msgid "The device is in programming mode, its programming LED is on. This ends in {time}."
+msgstr "Enheden er i programmeringstilstand, og dens programmerings-LED lyser. Det slutter om {time}."
 
 msgid "{device} did not confirm that its programming LED is off. If it is still on, the device may take the next individual address that is assigned. Check the LED on the device."
 msgstr "{device} bekræftede ikke, at dens programmerings-LED er slukket. Hvis den stadig lyser, kan enheden overtage den næste individuelle adresse, der tildeles. Kontrollér LED'en på enheden."
@@ -6043,12 +6049,6 @@ msgstr "Programmerings-LED'en på {device} lyser og kunne ikke slukkes. Enheden 
 
 msgid "The programming LED of {address} can't be switched from here: the editor does not know how for this type of device ({mask}). Press the programming button on the device instead."
 msgstr "Programmerings-LED'en på {address} kan ikke skiftes herfra: Editoren ved ikke, hvordan det gøres for denne enhedstype ({mask}). Tryk i stedet på programmeringsknappen på enheden."
-
-msgid "Not possible while a bus operation is running or waiting"
-msgstr "Ikke muligt, mens en bushandling kører eller venter"
-
-msgid "Block Bus Writes is on (Settings > Connection)"
-msgstr "“Bloker skrivning til bussen” er slået til (Indstillinger > Forbindelse)"
 
 msgid "{device} did not confirm that its programming LED is off, and may take the address meant for another device. Check the LED on the device, then try again."
 msgstr "{device} bekræftede ikke, at dens programmerings-LED er slukket, og kan overtage den adresse, der er beregnet til en anden enhed. Kontrollér LED'en på enheden, og prøv igen."
@@ -6187,6 +6187,9 @@ msgstr "Adressen {address} blev skrevet, men ingen enhed kan nås der. Kontroll�
 
 msgid "The device got the address {address}, but did not answer any more after its restart. Nothing of its application was written. Start the download again once the device is running."
 msgstr "Enheden fik adressen {address}, men svarede ikke mere efter genstarten. Intet af dens applikation blev skrevet. Start programmeringen igen, når enheden kører."
+
+msgid "The device at {address} did not take the restart and is still running as before. Start the operation again. If it fails again, disconnect the device from the bus for a moment."
+msgstr "Enheden med adressen {address} udførte ikke genstarten og kører videre som før. Start handlingen igen. Hvis den mislykkes igen, skal du afbryde enheden fra bussen et øjeblik."
 
 msgid "The device at {address} stopped responding. Start the operation again."
 msgstr "Enheden med adressen {address} svarer ikke længere. Start handlingen igen."

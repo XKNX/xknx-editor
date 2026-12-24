@@ -664,6 +664,9 @@ msgstr "Las contraseñas no coinciden."
 msgid "A project with KNX Secure devices needs a password: it protects their keys in the project and in its exports."
 msgstr "Un proyecto con dispositivos KNX Secure necesita una contraseña: protege sus claves en el proyecto y en sus exportaciones."
 
+msgid "The history of this project still holds keys of KNX Secure devices. Without a password they would be readable in the project file."
+msgstr "El historial de este proyecto todavía contiene claves de dispositivos KNX Secure. Sin contraseña serían legibles en el archivo del proyecto."
+
 msgid "No project log entries"
 msgstr "No hay entradas en el registro del proyecto"
 
@@ -6053,6 +6056,15 @@ msgstr "El restablecimiento se envió, pero el dispositivo no lo confirmó. Algu
 msgid "The restart was sent, but the device did not confirm it. Some devices ignore this command, others restart without confirming it, so check the device. If it did not restart, use “{button}”."
 msgstr "El reinicio se envió, pero el dispositivo no lo confirmó. Algunos dispositivos ignoran este comando y otros se reinician sin confirmarlo, así que compruebe el dispositivo. Si el dispositivo no se reinició, use “{button}”."
 
+msgid "The restart was sent, but the connection was disturbed. Check whether the device restarted, and restart it again if it did not."
+msgstr "El reinicio se envió, pero la conexión sufrió una perturbación. Compruebe si el dispositivo se ha reiniciado y, si no, reinícielo de nuevo."
+
+msgid "The operation is complete, but the connection was disturbed when the device was restarted. Check whether the device restarted. If it did not, use “{button}”."
+msgstr "La operación ha finalizado, pero la conexión sufrió una perturbación al reiniciar el dispositivo. Compruebe si el dispositivo se ha reiniciado. Si no, use “{button}”."
+
+msgid "The operation is complete, but the device did not take the restart and is still running as before. Use “{button}”. If that does not help, disconnect the device from the bus for a moment."
+msgstr "La operación ha finalizado, pero el dispositivo no ejecutó el reinicio y sigue funcionando como antes. Use “{button}”. Si no sirve de ayuda, desconecte el dispositivo del bus un momento."
+
 msgid "The device refused the reset (error code {code})."
 msgstr "El dispositivo rechazó el restablecimiento (código de error {code})."
 
@@ -6089,20 +6101,14 @@ msgstr "Enlazados: {addresses}"
 msgid "Pairs that already share a group address are left out, unless you enter a new one."
 msgstr "Los pares que ya comparten una dirección de grupo se omiten, salvo que introduzca una nueva."
 
-msgid "Switch Programming LED On"
-msgstr "Encender el LED de Programación"
+msgid "Switch Programming Mode On"
+msgstr "Activar el Modo Programación"
 
-msgid "Switch Programming LED Off"
-msgstr "Apagar el LED de Programación"
+msgid "Switch Programming Mode Off"
+msgstr "Desactivar el Modo Programación"
 
-msgid "Shows which of several devices this one is. While its programming LED is on, the device is in programming mode. The LED goes off by itself after 10 minutes, before a download, and when you disconnect, close the project or exit."
-msgstr "Muestra cuál de varios dispositivos es este. Mientras el LED de programación está encendido, el dispositivo está en modo programación. El LED se apaga solo después de 10 minutos, antes de una descarga y al desconectar, cerrar el proyecto o salir."
-
-msgid "The programming LED of {device} is switched off first."
-msgstr "Primero se apaga el LED de programación de {device}."
-
-msgid "The programming LED is on and goes off in {time}."
-msgstr "El LED de programación está encendido y se apaga en {time}."
+msgid "The device is in programming mode, its programming LED is on. This ends in {time}."
+msgstr "El dispositivo está en modo programación y su LED de programación está encendido. Termina en {time}."
 
 msgid "{device} did not confirm that its programming LED is off. If it is still on, the device may take the next individual address that is assigned. Check the LED on the device."
 msgstr "{device} no confirmó que su LED de programación esté apagado. Si sigue encendido, el dispositivo puede tomar la próxima dirección individual que se asigne. Compruebe el LED en el dispositivo."
@@ -6112,12 +6118,6 @@ msgstr "El LED de programación de {device} está encendido y no se pudo apagar.
 
 msgid "The programming LED of {address} can't be switched from here: the editor does not know how for this type of device ({mask}). Press the programming button on the device instead."
 msgstr "El LED de programación de {address} no se puede conmutar desde aquí: el editor no sabe cómo hacerlo con este tipo de dispositivo ({mask}). Pulse en su lugar el botón de programación del dispositivo."
-
-msgid "Not possible while a bus operation is running or waiting"
-msgstr "No es posible mientras una operación del bus está en curso o en espera"
-
-msgid "Block Bus Writes is on (Settings > Connection)"
-msgstr "«Bloquear Escrituras en el Bus» está activado (Ajustes > Conexión)"
 
 msgid "{device} did not confirm that its programming LED is off, and may take the address meant for another device. Check the LED on the device, then try again."
 msgstr "{device} no confirmó que su LED de programación esté apagado y puede tomar la dirección destinada a otro dispositivo. Compruebe el LED en el dispositivo e inténtelo de nuevo."
@@ -6256,6 +6256,9 @@ msgstr "La dirección {address} se escribió, pero allí no se puede acceder a n
 
 msgid "The device got the address {address}, but did not answer any more after its restart. Nothing of its application was written. Start the download again once the device is running."
 msgstr "El dispositivo recibió la dirección {address}, pero no volvió a responder tras su reinicio. No se escribió nada de su aplicación. Vuelva a iniciar la programación cuando el dispositivo esté en marcha."
+
+msgid "The device at {address} did not take the restart and is still running as before. Start the operation again. If it fails again, disconnect the device from the bus for a moment."
+msgstr "El dispositivo con la dirección {address} no ejecutó el reinicio y sigue funcionando como antes. Vuelva a iniciar la operación. Si falla de nuevo, desconecte el dispositivo del bus un momento."
 
 msgid "The device at {address} stopped responding. Start the operation again."
 msgstr "El dispositivo con la dirección {address} ha dejado de responder. Vuelva a iniciar la operación."

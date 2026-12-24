@@ -664,6 +664,9 @@ msgstr "Hesla se neshodují."
 msgid "A project with KNX Secure devices needs a password: it protects their keys in the project and in its exports."
 msgstr "Projekt se zařízeními KNX Secure potřebuje heslo: chrání jejich klíče v projektu a v jeho exportech."
 
+msgid "The history of this project still holds keys of KNX Secure devices. Without a password they would be readable in the project file."
+msgstr "Historie tohoto projektu stále obsahuje klíče zařízení KNX Secure. Bez hesla by byly v souboru projektu čitelné."
+
 msgid "No project log entries"
 msgstr "Žádné záznamy v protokolu projektu"
 
@@ -6048,6 +6051,15 @@ msgstr "Reset byl odeslán, ale zařízení ho nepotvrdilo. Některá zařízen�
 msgid "The restart was sent, but the device did not confirm it. Some devices ignore this command, others restart without confirming it, so check the device. If it did not restart, use “{button}”."
 msgstr "Restart byl odeslán, ale zařízení ho nepotvrdilo. Některá zařízení tento příkaz ignorují, jiná se restartují bez potvrzení, proto zařízení zkontrolujte. Pokud se zařízení nerestartovalo, použijte „{button}“."
 
+msgid "The restart was sent, but the connection was disturbed. Check whether the device restarted, and restart it again if it did not."
+msgstr "Restart byl odeslán, ale spojení bylo narušeno. Zkontrolujte, zda se zařízení restartovalo, a pokud ne, restartujte ho znovu."
+
+msgid "The operation is complete, but the connection was disturbed when the device was restarted. Check whether the device restarted. If it did not, use “{button}”."
+msgstr "Operace je dokončena, ale spojení bylo při restartu zařízení narušeno. Zkontrolujte, zda se zařízení restartovalo. Pokud ne, použijte „{button}“."
+
+msgid "The operation is complete, but the device did not take the restart and is still running as before. Use “{button}”. If that does not help, disconnect the device from the bus for a moment."
+msgstr "Operace je dokončena, ale zařízení neprovedlo restart a běží dál jako předtím. Použijte „{button}“. Pokud to nepomůže, odpojte zařízení na chvíli od sběrnice."
+
 msgid "The device refused the reset (error code {code})."
 msgstr "Zařízení reset odmítlo (kód chyby {code})."
 
@@ -6084,20 +6096,14 @@ msgstr "Propojeno: {addresses}"
 msgid "Pairs that already share a group address are left out, unless you enter a new one."
 msgstr "Páry, které už sdílejí skupinovou adresu, se vynechají, pokud nezadáte novou."
 
-msgid "Switch Programming LED On"
-msgstr "Zapnout programovací LED"
+msgid "Switch Programming Mode On"
+msgstr "Zapnout programovací režim"
 
-msgid "Switch Programming LED Off"
-msgstr "Vypnout programovací LED"
+msgid "Switch Programming Mode Off"
+msgstr "Vypnout programovací režim"
 
-msgid "Shows which of several devices this one is. While its programming LED is on, the device is in programming mode. The LED goes off by itself after 10 minutes, before a download, and when you disconnect, close the project or exit."
-msgstr "Ukáže, které z několika zařízení je toto. Dokud svítí programovací LED, je zařízení v programovacím režimu. LED zhasne sama po 10 minutách, před stahováním a když se odpojíte, zavřete projekt nebo program ukončíte."
-
-msgid "The programming LED of {device} is switched off first."
-msgstr "Nejprve se vypne programovací LED zařízení {device}."
-
-msgid "The programming LED is on and goes off in {time}."
-msgstr "Programovací LED svítí a zhasne za {time}."
+msgid "The device is in programming mode, its programming LED is on. This ends in {time}."
+msgstr "Zařízení je v programovacím režimu, jeho programovací LED svítí. Skončí za {time}."
 
 msgid "{device} did not confirm that its programming LED is off. If it is still on, the device may take the next individual address that is assigned. Check the LED on the device."
 msgstr "{device} nepotvrdilo, že je jeho programovací LED vypnutá. Pokud ještě svítí, může zařízení převzít příští přidělenou individuální adresu. Zkontrolujte LED na zařízení."
@@ -6107,12 +6113,6 @@ msgstr "Programovací LED zařízení {device} svítí a nepodařilo se ji vypno
 
 msgid "The programming LED of {address} can't be switched from here: the editor does not know how for this type of device ({mask}). Press the programming button on the device instead."
 msgstr "Programovací LED zařízení {address} odtud nelze přepnout: editor neví, jak to u tohoto typu zařízení udělat ({mask}). Stiskněte místo toho programovací tlačítko na zařízení."
-
-msgid "Not possible while a bus operation is running or waiting"
-msgstr "Není možné, dokud na sběrnici běží nebo čeká operace"
-
-msgid "Block Bus Writes is on (Settings > Connection)"
-msgstr "Je zapnuto „Blokovat zápisy na sběrnici“ (Nastavení > Připojení)"
 
 msgid "{device} did not confirm that its programming LED is off, and may take the address meant for another device. Check the LED on the device, then try again."
 msgstr "{device} nepotvrdilo, že je jeho programovací LED vypnutá, a může převzít adresu určenou jinému zařízení. Zkontrolujte LED na zařízení a zkuste to znovu."
@@ -6251,6 +6251,9 @@ msgstr "Adresa {address} byla zapsána, ale žádné zařízení na ní není do
 
 msgid "The device got the address {address}, but did not answer any more after its restart. Nothing of its application was written. Start the download again once the device is running."
 msgstr "Zařízení dostalo adresu {address}, ale po restartu už neodpovědělo. Z jeho aplikace nebylo nic zapsáno. Spusťte programování znovu, jakmile zařízení poběží."
+
+msgid "The device at {address} did not take the restart and is still running as before. Start the operation again. If it fails again, disconnect the device from the bus for a moment."
+msgstr "Zařízení s adresou {address} neprovedlo restart a běží dál jako předtím. Spusťte operaci znovu. Pokud znovu selže, odpojte zařízení na chvíli od sběrnice."
 
 msgid "The device at {address} stopped responding. Start the operation again."
 msgstr "Zařízení s adresou {address} přestalo odpovídat. Spusťte operaci znovu."

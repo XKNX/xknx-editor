@@ -796,6 +796,9 @@ class ConfigurePanel:
             self._render_ip_secure(device)
 
     def _ready(self, device: Device) -> bool:
+        if self._holding:
+            # Still shown for a field to store its edit: that field has to be drawn now.
+            return True
         return self._application_ready is None or self._application_ready(device)
 
     def _channel_menu(self, device: Device) -> Callable[[str], None] | None:
@@ -1270,7 +1273,7 @@ class ConfigurePanel:
             end_combo()
 
     def _render_device_actions(self, device: Device) -> None:
-        """The device's occasional actions (read-out, programming LED, restart, reset) in one row
+        """The device's occasional actions (read-out, restart, reset, programming mode) in one row
         that wraps when the panel is narrow."""
         enabled = bool(device.individual_address)
         placed = False
@@ -1286,9 +1289,6 @@ class ConfigurePanel:
             ):
                 imgui.set_tooltip(S.READOUT_NEEDS_ADDRESS)
             placed = True
-        if self._programming_led is not None:
-            programming_led_button(self._programming_led, device, first=not placed)
-            placed = True
         if self._on_restart_device is not None:
             if placed:
                 _same_line_if_fits(S.BTN_RESTART_DEVICE)
@@ -1301,7 +1301,9 @@ class ConfigurePanel:
             if placed:
                 _same_line_if_fits(S.BTN_RESET_DEVICE)
             self._render_master_reset(device, enabled)
+            placed = True
         if self._programming_led is not None:
+            programming_led_button(self._programming_led, device, first=not placed)
             programming_led_state(self._programming_led, device)
 
     def _render_application_program(self, device: Device) -> None:
@@ -1475,7 +1477,9 @@ class ConfigurePanel:
         joint = self._joint_devices(device)
         self._multi_targets = [d.node_id for d in joint] if len(joint) > 1 else []
         self._render_native_confirmation(device)
-        if not self._ready(device):
+        # Each is asked for: those selected together are compared, so all their parameters are
+        # needed.
+        if not all([self._ready(d) for d in joint]):
             _render_loading_application()
             return
 

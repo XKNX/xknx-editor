@@ -336,7 +336,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         each of its words, in any order, has to be in the name, order number, version (as "V1.2")
         or manufacturer of a product, whatever the spaces in those; "mdt akd" finds MDT's AKD
         devices. manufacturer_contains matches a part of the manufacturer name. Both filters are
-        case-insensitive.
+        case-insensitive. Products that came with an imported project are listed too, when the
+        project brought their application program or they need none (a power supply; application_id
+        is null then); without a catalog in the project, each product of a hardware is listed with
+        each such program of it.
         Returns {items, count}; each item has {product_ref_id, hardware2program_ref_id, name,
         order_number, application_id, application_version, manufacturer_id, manufacturer_name}.
         Pass product_ref_id and optional hardware2program_ref_id to project_add_device; pass
@@ -652,7 +655,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         """Delete all versions of a local catalog product using product_ref_id from
         catalog_list_products. Other products stay, also ones that share its hardware program.
         Also removes exclusively used programs, hardware, applications, sections, manufacturers
-        and stored archives. This is irreversible with project_undo.
+        and stored archives. This is irreversible with project_undo. A product that came with an
+        imported project without a catalog leaves the list, but its programs stay while a device of
+        the open project uses them; removed_programs then lacks them.
         Returns {product_ref_id, removed_programs, removed_applications, removed_hardware,
         removed_sections, removed_manufacturers, removed_files, affected_devices}. The removed lists
         contain IDs, except removed_files contains filenames. affected_devices counts open-project
@@ -660,13 +665,14 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         project = ctx.api.project
 
         def _delete() -> dict[str, Any]:
-            plan = catalog.plan_delete_product(product_ref_id)
+            needed = project.product_data_in_use()
+            plan = catalog.plan_delete_product(product_ref_id, needed=needed)
             if plan is None:
                 raise ToolError(
                     f"product {product_ref_id!r} is not in the local catalog"
                 )
             affected = project.count_devices_losing_product(plan)
-            deletion = catalog.delete_product(product_ref_id)
+            deletion = catalog.delete_product(product_ref_id, needed=needed)
             if deletion is None:
                 raise ToolError(
                     f"product {product_ref_id!r} is not in the local catalog"

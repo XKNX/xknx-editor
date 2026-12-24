@@ -13,7 +13,7 @@ from typing import TYPE_CHECKING, Any, cast
 from imgui_bundle import imgui
 
 from editor_gui import host
-from editor_gui.local_time import date_text, iso_date_text, parse_stamp
+from editor_gui.local_time import date_text, iso_date_text, parse_stamp, stamp_text
 from editor_gui.plugins.base import Logger, PanelDefinition, PluginAPI
 from editor_gui.plugins.home_assistant.areas import AreaRow, AreaState
 from editor_gui.plugins.home_assistant.service import (
@@ -84,9 +84,12 @@ class HomeAssistantPlugin:
         # Connects the editor's own connection like Home Assistant's: (transport, address).
         # Set by the app.
         self.connect_like: Callable[[str, str], None] | None = None
-        # The project generation the question was shown for (once per opened project).
-        self._asked: int | None = None
+        # The project generation and the question that was shown (each once per opened project).
+        self._asked: tuple[int, tuple[str, ...] | None] | None = None
         self._question_requested = False
+        # The question of the open window, and whether it was not declined yet when it opened.
+        self._question: tuple[str, ...] | None = None
+        self._question_waiting = False
         # The floors and areas dialog: asked for, and the keys of the spaces chosen in it.
         self._areas_requested = False
         self._areas_chosen: set[str] = set()
@@ -199,13 +202,14 @@ class HomeAssistantPlugin:
         imgui.separator()
         can_send = state in (
             LinkState.NOT_LINKED,
+            LinkState.OLDER_COPY,
             LinkState.PENDING,
             LinkState.UP_TO_DATE,
             LinkState.FAILED,
         )
         label = S.MENU_UPDATE_NOW if service.linked else S.MENU_USE_PROJECT
         if imgui.menu_item(label, "", False, can_send)[0]:
-            if service.linked:
+            if service.linked and state is not LinkState.OLDER_COPY:
                 service.send_now()
             else:
                 self._open_question()
@@ -351,18 +355,21 @@ class HomeAssistantPlugin:
         part(text, color, tooltip=self._detail(state))
 
     def render_window(self) -> None:
-        """The question whether to use the open project in Home Assistant: asked once per opened
-        project, after the other dialogs (e.g. the progress of opening it) have closed."""
+        """The question whether to use the open project in Home Assistant, or whether an older
+        copy replaces the newer version there: asked once per opened project (and version there),
+        after the other dialogs (e.g. the progress of opening it) have closed."""
         if not self.active:
             return
-        generation = self._project.generation
-        if self._asked != generation and self._service.wants_question():
-            self._asked = generation
+        asked = (self._project.generation, self._service.question)
+        if self._asked != asked and self._service.wants_question():
+            self._asked = asked
             self._question_requested = True
         other_dialog = imgui.is_popup_open("", imgui.PopupFlags_.any_popup_id)
         if self._question_requested and not other_dialog:
             imgui.open_popup(_question_title())
             self._question_requested = False
+            self._question = self._service.question
+            self._question_waiting = self._service.wants_question()
         self._render_question()
         if self._areas_requested:
             self._areas_requested = False
@@ -797,8 +804,15 @@ class HomeAssistantPlugin:
         if not begin_dialog(_question_title(), width=460.0):
             return
         service = self._service
+        if self._question_answered():
+            imgui.close_current_popup()
+            end_dialog()
+            return
         held = service.knx_project
         name = service.project_name()
+        if service.state is LinkState.OLDER_COPY:
+            self._render_older_question(name)
+            return
         if held is None:
             imgui.text_wrapped(S.QUESTION_NONE.format(name=name))
         else:
@@ -827,6 +841,43 @@ class HomeAssistantPlugin:
             service.decline()
         end_dialog()
 
+    def _question_answered(self) -> bool:
+        """Whether the open question was answered elsewhere (over MCP), or is another one now."""
+        service = self._service
+        question = service.question
+        if question is None:
+            # Not while the project is busy or the connection is lost for a moment.
+            return service.state in (
+                LinkState.BUILDING,
+                LinkState.SENDING,
+                LinkState.UP_TO_DATE,
+            )
+        return question != self._question or (
+            self._question_waiting and not service.wants_question()
+        )
+
+    def _render_older_question(self, name: str) -> None:
+        """The question's content for an older copy of the project Home Assistant holds."""
+        service = self._service
+        text = S.QUESTION_OLDER if service.older_for_certain else S.QUESTION_MAYBE_OLDER
+        imgui.text_wrapped(
+            text.format(
+                name=name,
+                held=_time(service.held_last_modified),
+                opened=_time(service.opened_last_modified),
+            )
+        )
+        imgui.spacing()
+        imgui.text_wrapped(S.QUESTION_OLDER_NOT_NOW)
+        clicked = dialog_buttons(S.BTN_REPLACE, S.BTN_NOT_NOW)
+        if clicked is not None:
+            imgui.close_current_popup()
+        if clicked == 0:
+            service.send_now()
+        elif clicked == 1:
+            service.decline()
+        end_dialog()
+
     def _status(self, state: LinkState) -> tuple[str, imgui.ImVec4]:
         text, kind = {
             LinkState.UNAVAILABLE: (S.STATUS_UNAVAILABLE, "error"),
@@ -834,6 +885,7 @@ class HomeAssistantPlugin:
             LinkState.UNSUPPORTED: (S.STATUS_UNSUPPORTED, "error"),
             LinkState.NO_PROJECT: (S.STATUS_NOT_LINKED, "warning"),
             LinkState.NOT_LINKED: (S.STATUS_NOT_LINKED, "warning"),
+            LinkState.OLDER_COPY: (S.STATUS_OLDER_COPY, "warning"),
             LinkState.UP_TO_DATE: (S.STATUS_UP_TO_DATE, "success"),
             LinkState.PENDING: (S.STATUS_PENDING, "warning"),
             LinkState.BUILDING: (S.STATUS_BUILDING, "warning"),
@@ -854,6 +906,8 @@ class HomeAssistantPlugin:
                 if service.auto_update
                 else S.DETAIL_PENDING_MANUAL
             )
+        if state is LinkState.OLDER_COPY:
+            return S.DETAIL_OLDER_COPY
         if state is LinkState.KNX_MISSING:
             return S.DETAIL_KNX_MISSING
         if state is LinkState.UNSUPPORTED:
@@ -958,6 +1012,11 @@ def _use_text(user: dict[str, Any]) -> str:
         return S.USER_TIME_SERVER
     entity = str(user.get("entity_id") or user.get("platform") or "")
     return S.USER_YAML.format(entity=entity) if user.get("ui") is False else entity
+
+
+def _time(stamp: str | None) -> str:
+    """The local date and time of a stored time."""
+    return stamp_text(stamp, seconds=True) if stamp else S.UNKNOWN_DATE
 
 
 def _date(value: object) -> str:

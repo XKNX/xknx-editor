@@ -1569,6 +1569,9 @@ msgstr "Heslá sa nezhodujú."
 msgid "A project with KNX Secure devices needs a password: it protects their keys in the project and in its exports."
 msgstr "Projekt so zariadeniami KNX Secure potrebuje heslo: chráni ich kľúče v projekte a v jeho exportoch."
 
+msgid "The history of this project still holds keys of KNX Secure devices. Without a password they would be readable in the project file."
+msgstr "História tohto projektu stále obsahuje kľúče zariadení KNX Secure. Bez hesla by boli v súbore projektu čitateľné."
+
 msgid "The other project is protected with a password. Enter it to compare:"
 msgstr "Druhý projekt je chránený heslom. Na porovnanie ho zadajte:"
 
@@ -6075,6 +6078,15 @@ msgstr "Reset bol odoslaný, ale zariadenie ho nepotvrdilo. Niektoré zariadenia
 msgid "The restart was sent, but the device did not confirm it. Some devices ignore this command, others restart without confirming it, so check the device. If it did not restart, use “{button}”."
 msgstr "Reštart bol odoslaný, ale zariadenie ho nepotvrdilo. Niektoré zariadenia tento príkaz ignorujú, iné sa reštartujú bez potvrdenia, preto zariadenie skontrolujte. Ak sa zariadenie nereštartovalo, použite „{button}“."
 
+msgid "The restart was sent, but the connection was disturbed. Check whether the device restarted, and restart it again if it did not."
+msgstr "Reštart bol odoslaný, ale spojenie bolo narušené. Skontrolujte, či sa zariadenie reštartovalo, a ak nie, reštartujte ho znova."
+
+msgid "The operation is complete, but the connection was disturbed when the device was restarted. Check whether the device restarted. If it did not, use “{button}”."
+msgstr "Operácia je dokončená, ale spojenie bolo pri reštarte zariadenia narušené. Skontrolujte, či sa zariadenie reštartovalo. Ak nie, použite „{button}“."
+
+msgid "The operation is complete, but the device did not take the restart and is still running as before. Use “{button}”. If that does not help, disconnect the device from the bus for a moment."
+msgstr "Operácia je dokončená, ale zariadenie nevykonalo reštart a beží ďalej ako predtým. Použite „{button}“. Ak to nepomôže, odpojte zariadenie na chvíľu od zbernice."
+
 msgid "The device refused the reset (error code {code})."
 msgstr "Zariadenie reset odmietlo (kód chyby {code})."
 
@@ -6111,20 +6123,14 @@ msgstr "Prepojené: {addresses}"
 msgid "Pairs that already share a group address are left out, unless you enter a new one."
 msgstr "Páry, ktoré už majú spoločnú skupinovú adresu, sa vynechajú, ak nezadáte novú."
 
-msgid "Switch Programming LED On"
-msgstr "Zapnúť programovaciu LED"
+msgid "Switch Programming Mode On"
+msgstr "Zapnúť programovací režim"
 
-msgid "Switch Programming LED Off"
-msgstr "Vypnúť programovaciu LED"
+msgid "Switch Programming Mode Off"
+msgstr "Vypnúť programovací režim"
 
-msgid "Shows which of several devices this one is. While its programming LED is on, the device is in programming mode. The LED goes off by itself after 10 minutes, before a download, and when you disconnect, close the project or exit."
-msgstr "Ukáže, ktoré z viacerých zariadení je toto. Kým svieti programovacia LED, zariadenie je v programovacom režime. LED zhasne sama po 10 minútach, pred sťahovaním a keď sa odpojíte, zatvoríte projekt alebo program ukončíte."
-
-msgid "The programming LED of {device} is switched off first."
-msgstr "Najprv sa vypne programovacia LED zariadenia {device}."
-
-msgid "The programming LED is on and goes off in {time}."
-msgstr "Programovacia LED svieti a zhasne o {time}."
+msgid "The device is in programming mode, its programming LED is on. This ends in {time}."
+msgstr "Zariadenie je v programovacom režime, jeho programovacia LED svieti. Skončí sa o {time}."
 
 msgid "{device} did not confirm that its programming LED is off. If it is still on, the device may take the next individual address that is assigned. Check the LED on the device."
 msgstr "{device} nepotvrdilo, že je jeho programovacia LED vypnutá. Ak ešte svieti, zariadenie môže prevziať ďalšiu pridelenú individuálnu adresu. Skontrolujte LED na zariadení."
@@ -6134,12 +6140,6 @@ msgstr "Programovacia LED zariadenia {device} svieti a nepodarilo sa ju vypnúť
 
 msgid "The programming LED of {address} can't be switched from here: the editor does not know how for this type of device ({mask}). Press the programming button on the device instead."
 msgstr "Programovaciu LED zariadenia {address} odtiaľto nemožno prepnúť: editor nevie, ako to pri tomto type zariadenia urobiť ({mask}). Namiesto toho stlačte programovacie tlačidlo na zariadení."
-
-msgid "Not possible while a bus operation is running or waiting"
-msgstr "Nie je možné, kým na zbernici prebieha alebo čaká operácia"
-
-msgid "Block Bus Writes is on (Settings > Connection)"
-msgstr "Je zapnuté „Blokovať zápisy na zbernicu“ (Nastavenia > Pripojenie)"
 
 msgid "{device} did not confirm that its programming LED is off, and may take the address meant for another device. Check the LED on the device, then try again."
 msgstr "{device} nepotvrdilo, že je jeho programovacia LED vypnutá, a môže prevziať adresu určenú inému zariadeniu. Skontrolujte LED na zariadení a skúste to znova."
@@ -6278,6 +6278,9 @@ msgstr "Adresa {address} bola zapísaná, ale žiadne zariadenie na nej nie je d
 
 msgid "The device got the address {address}, but did not answer any more after its restart. Nothing of its application was written. Start the download again once the device is running."
 msgstr "Zariadenie dostalo adresu {address}, ale po reštarte už neodpovedalo. Z jeho aplikácie sa nič nezapísalo. Spustite programovanie znova, keď zariadenie pobeží."
+
+msgid "The device at {address} did not take the restart and is still running as before. Start the operation again. If it fails again, disconnect the device from the bus for a moment."
+msgstr "Zariadenie s adresou {address} nevykonalo reštart a beží ďalej ako predtým. Spustite operáciu znova. Ak opäť zlyhá, odpojte zariadenie na chvíľu od zbernice."
 
 msgid "The device at {address} stopped responding. Start the operation again."
 msgstr "Zariadenie s adresou {address} prestalo odpovedať. Spustite operáciu znova."

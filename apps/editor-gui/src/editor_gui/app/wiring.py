@@ -28,12 +28,14 @@ from editor_gui.app.settings_pages import (
     _MCP_DISCOVERY,  # pyright: ignore[reportPrivateUsage]
     _MCP_TOOLS_SETTINGS,  # pyright: ignore[reportPrivateUsage]
 )
+from editor_gui.cache import repeat_index_dir
 from editor_gui.dock_proportions import SectionProportions
 from editor_gui.instances import (
     Instance,
     Registry,
 )
 from editor_gui.keep_awake import KeepAwake
+from editor_gui.late_views import LateViews
 from editor_gui.master_data import MasterDataInfo
 from editor_gui.myknx_oauth import (
     load_cached_credentials as load_myknx_oauth_credentials,
@@ -75,6 +77,7 @@ from editor_gui.widgets.parameter_widgets import set_highlight_changes
 from editor_gui.widgets.password_form import NewPasswordForm
 from editor_gui.widgets.text_selection import TextSelection
 from editor_gui.widgets.toasts import Toasts
+from editor_gui.window_title import wake
 from xknxeditor.prod import MasterData
 from xknxeditor.prod.gc_pause import keep_long_lived
 from xknxeditor.prod.parse_cache import set_tree_code
@@ -88,9 +91,19 @@ from xknxeditor.proj import (
 from xknxeditor.proj.core import project_store
 from xknxeditor.proj.core.addressing import GroupAddressStyle
 from xknxeditor.proj.core.import_notes import ImportLoss
+from xknxeditor.proj.core.repeat_index_cache import repeat_index_cache
 
 if TYPE_CHECKING:
     from editor_gui.main import KnxGuiApp
+
+
+def wake_for_request() -> None:
+    """Draw the next frame now, of the idle window or the browser UI: another thread queued work
+    for the main thread, e.g. the end of a download, which the next one waits for."""
+    if web.active_hub is None:
+        wake()
+    else:
+        wake_frame()
 
 
 def create_dockable_windows(app: "KnxGuiApp") -> list[hello_imgui.DockableWindow]:
@@ -195,6 +208,8 @@ class WiringMixin(Declared):
         # frame path, not post_init, so the GL context is guaranteed current (a context-less
         # glGetString segfaults at the C level and would be uncatchable).
         self._gl_logged = False
+        # The project state the numbers in the status bar are of, and the numbers.
+        self._counts: tuple[tuple[int, int] | None, tuple[int, int]] = (None, (0, 0))
         self._title_key: tuple[int, int] | None = None
         self._title_name = ""
         self._theme_window = ThemeWindow()
@@ -474,6 +489,7 @@ class WiringMixin(Declared):
 
         hooks = RuntimeHooks(
             wake=wake_frame,
+            wake_for_request=wake_for_request,
             master_reloaded=self._set_master,
             notify=self._flash_toast,
             warn=self._warn_toast,
@@ -494,9 +510,15 @@ class WiringMixin(Declared):
         self._operations = rt.operations
         self._master_info = rt.master_info
         self._master_loader = rt.master_loader
+        project = self._project_service
+        self._late_views = LateViews(
+            lambda: (project.generation, project.revision), wake_frame
+        )
+        self._plugin_api.late_view = self._late_views.turn
         # When the user last moved the mouse, clicked or typed (see note_input).
         self._last_input = 0.0
         self._project_service.ui_busy = self._ui_busy
+        self._project_service.wake_ui = wake_frame
 
         self._catalog_plugin = CatalogPlugin(self._plugin_api)
         self._connection_plugin = ConnectionPlugin(self._plugin_api)
@@ -661,6 +683,8 @@ class WiringMixin(Declared):
         from editor_gui.device_snapshot import code_fingerprint
 
         set_tree_code(code_fingerprint())
+        # The first .knxproj export of a session uses what earlier ones computed.
+        repeat_index_cache.folder = repeat_index_dir()
         self._can_launch_file_dialog(show_error=False)
         # In the browser UI, notes about downloads show as this app's toasts.
         if web.active_hub is not None:

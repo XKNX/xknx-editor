@@ -2138,7 +2138,7 @@ async def test_programming_tools_record_the_download(
     from types import SimpleNamespace
 
     from xknxeditor.download.download import DownloadResult
-    from xknxeditor.download.errors import PartialDownloadError
+    from xknxeditor.download.errors import PartialDownloadError, RestartUnconfirmed
     from xknxeditor.download.master_reset import MasterResetResult
 
     ctx = _build_ctx(tmp_path)
@@ -2253,6 +2253,25 @@ async def test_programming_tools_record_the_download(
         assert unloaded["status"] == "not_confirmed"
         assert recorded.pop() == (node_id, "unload_all", None, None)
 
+        # An address download whose restart is not known still tells the serial number.
+        serial = bytes.fromhex("00FA12345678")
+        doubt = RestartUnconfirmed(IndividualAddress("1.1.5"))
+        monkeypatch.setattr(
+            connection,
+            "program_device",
+            lambda *args, **kwargs: done(
+                DownloadResult(serial_number=serial, restart_doubt=doubt)
+            ),
+        )
+        assigned = await _data(
+            client,
+            "connection_program_device",
+            node_id=node_id,
+            scope="INDIVIDUAL_ADDRESS",
+        )
+        assert assigned["status"] == "restart_not_confirmed"
+        assert recorded.pop() == (node_id, "ia", serial, None)
+
         # One that ends after it had begun to write leaves the device partially loaded.
         failed: Future[Any] = Future()
         failed.set_exception(
@@ -2309,6 +2328,7 @@ async def test_programming_runs_in_the_operations_queue(
         QueueItem,
     )
     from xknxeditor.download.download import DownloadResult
+    from xknxeditor.download.errors import RestartNotTaken, RestartUnconfirmed
     from xknxeditor.download.load_state import LoadState
     from xknxeditor.download.preflight import (
         LoadablePart,
@@ -2404,6 +2424,23 @@ async def test_programming_runs_in_the_operations_queue(
             "operation_id": queued[-1].operation_id,
         }
         assert queued.pop().scope is DownloadScope.UNLOAD_ALL
+        address = IndividualAddress("1.1.5")
+        for doubt, status in (
+            (RestartUnconfirmed(address), "restart_not_confirmed"),
+            (RestartNotTaken(address), "restart_not_taken"),
+        ):
+            outcome.update(result=DownloadResult(restart_doubt=doubt))
+            for scope in ("PARAMETERS", "INDIVIDUAL_ADDRESS"):
+                programmed = await _data(
+                    client, "connection_program_device", node_id=node_id, scope=scope
+                )
+                assert programmed["status"] == status
+                queued.pop()
+            assigned = await _data(
+                client, "connection_assign_individual_address", node_id=node_id
+            )
+            assert assigned["status"] == status
+            queued.pop()
         outcome.update(result=None)
         assigned = await _data(
             client, "connection_assign_individual_address", node_id=node_id
