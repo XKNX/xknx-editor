@@ -260,6 +260,12 @@ msgstr "Last inn produktdata for versjon %(version)s"
 msgid "Different application version: device %(installed)s, recovery %(used)s. Not added to the project automatically."
 msgstr "Avvikende applikasjonsversjon: enhet %(installed)s, gjenoppretting %(used)s. Legges ikke automatisk til i prosjektet."
 
+msgid "Reading it again failed, the earlier result is kept: %(error)s"
+msgstr "Ny lesing mislyktes, det tidligere resultatet beholdes: %(error)s"
+
+msgid "Reading it again gave an incomplete result, the complete earlier one is kept."
+msgstr "Ny lesing ga et ufullstendig resultat, det tidligere fullstendige beholdes."
+
 msgid "Not replaced in the project: the device added before was removed, or its address or product was changed. \"Add to Open Project\" adds the result as a new device."
 msgstr "Ikke erstattet i prosjektet: Enheten som ble lagt til tidligere, er fjernet, eller adressen eller produktet er endret. «Legg til i åpent prosjekt» legger til resultatet som en ny enhet."
 

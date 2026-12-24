@@ -294,6 +294,12 @@ msgstr "Naloži podatke o izdelku za različico %(version)s"
 msgid "Different application version: device %(installed)s, recovery %(used)s. Not added to the project automatically."
 msgstr "Drugačna različica aplikacije: naprava %(installed)s, obnovitev %(used)s. Ne bo samodejno dodana v projekt."
 
+msgid "Reading it again failed, the earlier result is kept: %(error)s"
+msgstr "Ponovno branje ni uspelo, prejšnji rezultat se ohrani: %(error)s"
+
+msgid "Reading it again gave an incomplete result, the complete earlier one is kept."
+msgstr "Ponovno branje je dalo nepopoln rezultat, prejšnji popolni se ohrani."
+
 msgid "Not replaced in the project: the device added before was removed, or its address or product was changed. \"Add to Open Project\" adds the result as a new device."
 msgstr "V projektu ni zamenjano: prej dodana naprava je bila odstranjena ali pa je bil spremenjen njen naslov ali izdelek. »Dodaj v odprti projekt« doda rezultat kot novo napravo."
 

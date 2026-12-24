@@ -558,6 +558,12 @@ msgstr "使用 NAT 模式"
 msgid "No configured connections yet."
 msgstr "尚无已配置的连接。"
 
+msgid "This is a multicast address. No interface can have it."
+msgstr "这是组播地址。任何接口都不能使用该地址。"
+
+msgid "The project is no longer open. The connection was not set as its connection."
+msgstr "该项目已不再打开。未将该连接设为其连接。"
+
 msgid "The address is neither an IP address nor a valid host name."
 msgstr "该地址既不是 IP 地址，也不是有效的主机名。"
 
