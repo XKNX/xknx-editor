@@ -499,3 +499,27 @@ msgstr "Nicht gesendet: Eine geschützte Gruppenadresse ist darunter (Einstellun
 
 msgid "Protected group address: nothing is sent to it (Settings > Connection)"
 msgstr "Geschützte Gruppenadresse: An sie wird nichts gesendet (Einstellungen > Verbindung)"
+
+msgid "Only Group Address {address}"
+msgstr "Nur Gruppenadresse {address}"
+
+msgid "Only Device {address}"
+msgstr "Nur Gerät {address}"
+
+msgid "Hide Group Address {address}"
+msgstr "Gruppenadresse {address} ausblenden"
+
+msgid "Hide Device {address}"
+msgstr "Gerät {address} ausblenden"
+
+msgid "Only: {address}"
+msgstr "Nur: {address}"
+
+msgid "Hidden: {address}"
+msgstr "Ausgeblendet: {address}"
+
+msgid "Click to remove this filter"
+msgstr "Klicken, um diesen Filter zu entfernen"
+
+msgid "Remove Address Filters"
+msgstr "Adressfilter entfernen"

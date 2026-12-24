@@ -235,3 +235,32 @@ def _find_a_room_in_the_palette(phone: Phone) -> Steps:
 
 def test_a_room_found_in_the_palette_shows_in_the_buildings(tmp_path: Path) -> None:
     _run(tmp_path, _find_a_room_in_the_palette)
+
+
+def _filter_the_monitor(phone: Phone) -> Steps:
+    from imgui_bundle import hello_imgui
+
+    from editor_gui.plugins.monitor.records import MonitorRecord, RecordKind
+    from editor_gui.plugins.monitor.service import MonitorKind
+
+    channel = phone.app._monitor_plugin.service.channel(MonitorKind.GROUP)  # pyright: ignore[reportPrivateUsage]
+    yield from _open_project(phone)
+    # Its tab is further right than a phone shows.
+    panels = hello_imgui.get_runner_params().docking_params.dockable_windows
+    (panel,) = [w for w in panels if w.label.endswith("###monitor")]
+    panel.focus_window_at_next_frame = True
+    raw = bytes.fromhex("2900BCE011010901010081")  # 1.1.1 to 1/1/1
+    channel.log.append(MonitorRecord(RecordKind.TELEGRAM, 0, raw))
+    yield from phone.hold("1/1/1")
+    yield from phone.tap("Only Group Address 1/1/1")
+    assert [entry.address for entry in channel.address_filters] == [0x0901]
+    yield from phone.wait("\uf00d Only: 1/1/1 Light")
+    # Another project starts without.
+    phone.project.new(phone.project.path.with_name("other.xknx"))
+    assert not channel.address_filters
+
+
+def test_a_long_press_filters_the_monitor_until_the_project_changes(
+    tmp_path: Path,
+) -> None:
+    _run(tmp_path, _filter_the_monitor)

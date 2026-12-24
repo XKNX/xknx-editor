@@ -496,3 +496,27 @@ msgstr "Inte skickat: en skyddad gruppadress finns bland dem (Inställningar > A
 
 msgid "Protected group address: nothing is sent to it (Settings > Connection)"
 msgstr "Skyddad gruppadress: inget skickas till den (Inställningar > Anslutning)"
+
+msgid "Only Group Address {address}"
+msgstr "Endast gruppadress {address}"
+
+msgid "Only Device {address}"
+msgstr "Endast apparat {address}"
+
+msgid "Hide Group Address {address}"
+msgstr "Dölj gruppadress {address}"
+
+msgid "Hide Device {address}"
+msgstr "Dölj apparat {address}"
+
+msgid "Only: {address}"
+msgstr "Endast: {address}"
+
+msgid "Hidden: {address}"
+msgstr "Dold: {address}"
+
+msgid "Click to remove this filter"
+msgstr "Klicka för att ta bort detta filter"
+
+msgid "Remove Address Filters"
+msgstr "Ta bort adressfilter"

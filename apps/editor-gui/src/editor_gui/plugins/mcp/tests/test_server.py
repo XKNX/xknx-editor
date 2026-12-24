@@ -38,6 +38,11 @@ from editor_gui.plugins.keyring.service import KeyringService
 from editor_gui.plugins.logger.service import LogService
 from editor_gui.plugins.mcp.context import McpContext
 from editor_gui.plugins.mcp.server import build_server
+from editor_gui.plugins.monitor.address_filter import (
+    AddressFilter,
+    AddressFilters,
+    AddressKind,
+)
 from editor_gui.plugins.monitor.records import MonitorRecord, RecordKind
 from editor_gui.plugins.monitor.service import MonitorKind, MonitorService
 from editor_gui.plugins.project.service import ProjectService
@@ -1882,6 +1887,65 @@ async def test_monitor_telegrams_limits_matching_frames(tmp_path: Path) -> None:
         assert full["items"][1:] == tail["items"]
         for limit in (-1, 10):
             assert await _data(client, "monitor_telegrams", limit=limit) == full
+
+
+async def test_monitor_telegrams_of_certain_addresses(tmp_path: Path) -> None:
+    ctx = _build_ctx(tmp_path)
+    channel = ctx.monitor.channels[MonitorKind.GROUP]
+    # 2/1/1 has the same 16 bits as the device 1.1.1.
+    sent = [
+        ("1.1.1", "1/1/1"),
+        ("1.1.1", "1/1/10"),
+        ("1.1.2", "1/1/1"),
+        ("1.1.10", "2/1/1"),
+        ("1.1.2", "1/1/10"),
+    ]
+    channel.log.replace(
+        MonitorRecord(
+            RecordKind.TELEGRAM,
+            ticks,
+            _cemi(
+                CEMIMessageCode.L_DATA_IND,
+                GroupAddress(destination),
+                GroupValueWrite(DPTBinary(1)),
+                source,
+            ),
+        )
+        for ticks, (source, destination) in enumerate(sent)
+    )
+    # Those of the window do not count.
+    channel.address_filters = AddressFilters(
+        (AddressFilter(AddressKind.DEVICE, IndividualAddress("1.1.1").raw, hide=True),)
+    )
+    async with Client(build_server(ctx)) as client:
+
+        async def read(**args: Any) -> list[tuple[str, str]]:
+            data = await _data(client, "monitor_telegrams", **args)
+            assert data["count"] == len(data["items"])
+            return [(item["source"], item["destination"]) for item in data["items"]]
+
+        assert await read() == sent
+        assert await read(group_addresses=[], exclude_senders=[]) == sent
+        assert await read(group_addresses=["1/1/1"]) == [sent[0], sent[2]]
+        # In any spelling.
+        assert await read(group_addresses=["1/257"]) == [sent[0], sent[2]]
+        assert await read(group_addresses=["1/1/1", "2/1/1"]) == [*sent[:3:2], sent[3]]
+        assert await read(senders=["1.1.1"]) == sent[:2]
+        assert await read(senders=["1.1.1"], group_addresses=["1/1/10"]) == [sent[1]]
+        assert await read(exclude_group_addresses=["1/1/1"]) == [sent[1], *sent[3:]]
+        assert await read(exclude_senders=["1.1.2", "1.1.10"]) == sent[:2]
+        assert await read(senders=["1.1.2"], exclude_senders=["1.1.2"]) == []
+        # The newest of what is left.
+        assert await read(group_addresses=["1/1/1"], limit=1) == [sent[2]]
+        assert await read(exclude_senders=["1.1.2"], limit=2) == [sent[1], sent[3]]
+        for wrong in (
+            {"group_addresses": ["1.1.1"]},
+            {"exclude_group_addresses": ["lamp"]},
+            {"senders": ["1/1/1"]},
+            {"exclude_senders": ["1.1"]},
+        ):
+            with pytest.raises(Exception, match=r"is not an? \w+ address"):
+                await client.call_tool("monitor_telegrams", wrong)
 
 
 async def test_network_tools_read_the_monitor_logs(tmp_path: Path) -> None:
