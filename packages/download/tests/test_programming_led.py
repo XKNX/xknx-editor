@@ -5,7 +5,6 @@ real."""
 
 from __future__ import annotations
 
-import functools
 from collections.abc import Callable
 from typing import Any
 
@@ -14,15 +13,11 @@ from xknx.exceptions import ManagementConnectionError, XKNXException
 from xknx.telegram import IndividualAddress, apci
 
 from xknxeditor.download import (
-    DEFAULT_MAX_APDU_LENGTH,
-    DeviceProgrammer,
     ProgrammingModeNotSwitchable,
-    programming_led,
     switch_programming_led,
 )
 from xknxeditor.download.data_secure import DeviceSecurity
 from xknxeditor.download.errors import ProgrammingModeError
-from xknxeditor.download.session import apdu_overhead
 
 from .address_bus import AddressBus, Device, jump_to_the_next_timer
 
@@ -63,19 +58,7 @@ def _switched(bus: AddressBus) -> list[object]:
 @pytest.mark.usefixtures("clock")
 @pytest.mark.parametrize("secured", [False, True], ids=["plain", "secured"])
 @_MASKS
-async def test_the_led_goes_on_and_off_at_one_device(
-    mask: int, secured: bool, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    if secured:
-        # With telegrams of the length a secured one takes, which the editor does not count on yet.
-        monkeypatch.setattr(
-            programming_led,
-            "DeviceProgrammer",
-            functools.partial(
-                DeviceProgrammer,
-                max_apdu_length=DEFAULT_MAX_APDU_LENGTH + apdu_overhead(_security()),
-            ),
-        )
+async def test_the_led_goes_on_and_off_at_one_device(mask: int, secured: bool) -> None:
     device = _device(mask, secured=secured)
     neighbour = Device(_NEIGHBOUR, bytes(6), mask=mask)
     bus = AddressBus(device, neighbour)
@@ -101,22 +84,14 @@ async def test_the_other_bits_of_the_octet_stay() -> None:
     assert device.memory[0x60] == 0x2E
 
 
-@_MASKS
 @pytest.mark.usefixtures("clock")
-async def test_a_secured_device_says_why_and_gets_nothing(mask: int) -> None:
-    """The secured frame is too long for the APDU counted on (point 4 of #1116)."""
-    device = _device(mask, secured=True)
-    bus = AddressBus(device)
+async def test_a_type_without_a_known_programming_mode_gets_nothing() -> None:
+    bus = AddressBus(_device(0x5FFF))
     noted: list[bool] = []
-    with pytest.raises(ProgrammingModeNotSwitchable, match=r"1\.1\.9"):
+    with pytest.raises(ProgrammingModeNotSwitchable, match=r"1\.1\.9.*MV-5FFF"):
         await switch_programming_led(
-            bus.xknx,
-            _ADDRESS,
-            True,
-            security=_security(),
-            before_write=lambda: noted.append(True),
+            bus.xknx, _ADDRESS, True, before_write=lambda: noted.append(True)
         )
-    assert not device.in_programming_mode
     assert not noted
     assert not _switched(bus)
     await bus.assert_closed()

@@ -5992,9 +5992,6 @@ msgstr "{device} staðfesti ekki að slökkt væri á forritunarljósinu. Ef enn
 msgid "The programming LED of {device} is on and could not be switched off. The device would take the address meant for another one. Press its programming button, then try again."
 msgstr "Kveikt er á forritunarljósi tækisins {device} og ekki tókst að slökkva á því. Tækið myndi taka vistfangið sem ætlað er öðru. Ýttu á forritunarhnapp þess og reyndu aftur."
 
-msgid "The programming LED of {address} can't be switched from here yet, as the device is secured with KNX Data Secure. Press the programming button on the device instead."
-msgstr "Ekki er enn hægt að stjórna forritunarljósi {address} héðan því tækið er varið með KNX Data Secure. Ýttu í staðinn á forritunarhnappinn á tækinu."
-
 msgid "The programming LED of {address} can't be switched from here: the editor does not know how for this type of device ({mask}). Press the programming button on the device instead."
 msgstr "Ekki er hægt að stjórna forritunarljósi {address} héðan: ritillinn veit ekki hvernig það er gert fyrir þessa gerð tækis ({mask}). Ýttu í staðinn á forritunarhnappinn á tækinu."
 

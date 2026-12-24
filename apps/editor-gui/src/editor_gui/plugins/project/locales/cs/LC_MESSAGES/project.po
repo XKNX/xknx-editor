@@ -6030,9 +6030,6 @@ msgstr "{device} nepotvrdilo, že je jeho programovací LED vypnutá. Pokud ješ
 msgid "The programming LED of {device} is on and could not be switched off. The device would take the address meant for another one. Press its programming button, then try again."
 msgstr "Programovací LED zařízení {device} svítí a nepodařilo se ji vypnout. Zařízení by převzalo adresu určenou jinému. Stiskněte jeho programovací tlačítko a zkuste to znovu."
 
-msgid "The programming LED of {address} can't be switched from here yet, as the device is secured with KNX Data Secure. Press the programming button on the device instead."
-msgstr "Programovací LED zařízení {address} odtud zatím nelze přepnout, protože je zařízení zabezpečeno pomocí KNX Data Secure. Stiskněte místo toho programovací tlačítko na zařízení."
-
 msgid "The programming LED of {address} can't be switched from here: the editor does not know how for this type of device ({mask}). Press the programming button on the device instead."
 msgstr "Programovací LED zařízení {address} odtud nelze přepnout: editor neví, jak to u tohoto typu zařízení udělat ({mask}). Stiskněte místo toho programovací tlačítko na zařízení."
 

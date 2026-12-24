@@ -4996,13 +4996,6 @@ class ProjectStrings:
         )
 
     @property
-    def PROGRAMMING_LED_SECURED(self) -> str:
-        return _(
-            "The programming LED of {address} can't be switched from here yet, as the device is "
-            "secured with KNX Data Secure. Press the programming button on the device instead."
-        )
-
-    @property
     def PROGRAMMING_LED_UNKNOWN_TYPE(self) -> str:
         return _(
             "The programming LED of {address} can't be switched from here: the editor does not "

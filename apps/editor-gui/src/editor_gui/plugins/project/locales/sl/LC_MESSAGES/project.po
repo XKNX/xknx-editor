@@ -6121,9 +6121,6 @@ msgstr "{device} ni potrdila, da je njena LED za programiranje ugasnjena. Če š
 msgid "The programming LED of {device} is on and could not be switched off. The device would take the address meant for another one. Press its programming button, then try again."
 msgstr "LED za programiranje naprave {device} sveti in je ni bilo mogoče izklopiti. Naprava bi prevzela naslov, namenjen drugi. Pritisnite njeno tipko za programiranje in poskusite znova."
 
-msgid "The programming LED of {address} can't be switched from here yet, as the device is secured with KNX Data Secure. Press the programming button on the device instead."
-msgstr "LED za programiranje naprave {address} od tukaj še ni mogoče preklopiti, ker je naprava zaščitena s KNX Data Secure. Namesto tega pritisnite tipko za programiranje na napravi."
-
 msgid "The programming LED of {address} can't be switched from here: the editor does not know how for this type of device ({mask}). Press the programming button on the device instead."
 msgstr "LED za programiranje naprave {address} od tukaj ni mogoče preklopiti: urejevalnik ne ve, kako se to naredi pri tej vrsti naprave ({mask}). Namesto tega pritisnite tipko za programiranje na napravi."
 

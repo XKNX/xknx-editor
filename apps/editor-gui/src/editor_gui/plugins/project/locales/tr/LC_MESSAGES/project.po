@@ -5966,9 +5966,6 @@ msgstr "{device} programlama LED'inin söndüğünü onaylamadı. Hâlâ yanıyo
 msgid "The programming LED of {device} is on and could not be switched off. The device would take the address meant for another one. Press its programming button, then try again."
 msgstr "{device} cihazının programlama LED'i yanıyor ve kapatılamadı. Cihaz, başka bir cihaz için olan adresi alırdı. Programlama düğmesine basın ve yeniden deneyin."
 
-msgid "The programming LED of {address} can't be switched from here yet, as the device is secured with KNX Data Secure. Press the programming button on the device instead."
-msgstr "{address} cihazının programlama LED'i henüz buradan açılıp kapatılamıyor, çünkü cihaz KNX Data Secure ile korunuyor. Bunun yerine cihazdaki programlama düğmesine basın."
-
 msgid "The programming LED of {address} can't be switched from here: the editor does not know how for this type of device ({mask}). Press the programming button on the device instead."
 msgstr "{address} cihazının programlama LED'i buradan açılıp kapatılamıyor: düzenleyici bunun bu cihaz türünde nasıl yapıldığını bilmiyor ({mask}). Bunun yerine cihazdaki programlama düğmesine basın."
 

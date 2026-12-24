@@ -19,7 +19,7 @@ from .errors import (
     VerificationError,
 )
 from .merge import mask_authorize_levels
-from .programmer import FREE_ACCESS_KEY, DeviceProgrammer
+from .programmer import DEFAULT_MAX_APDU_LENGTH, FREE_ACCESS_KEY, DeviceProgrammer
 from .resources import mask_resources
 from .session import apdu_overhead, management_session
 
@@ -53,10 +53,15 @@ async def switch_programming_led(
     device can't be switched over the bus, and :class:`ProgrammingModeError` when it stays as it
     was."""
     address = IndividualAddress(individual_address)
+    overhead = apdu_overhead(security)
     manager = management_session(xknx, address, security)
     connection = await manager.open()
     try:
-        programmer = DeviceProgrammer(connection, apdu_overhead=apdu_overhead(security))
+        programmer = DeviceProgrammer(
+            connection,
+            max_apdu_length=DEFAULT_MAX_APDU_LENGTH + overhead,
+            apdu_overhead=overhead,
+        )
         mask_id = f"MV-{await programmer.read_device_descriptor():04X}"
         resources = mask_resources(master, mask_id)
         prop = memory = None
@@ -64,17 +69,7 @@ async def switch_programming_led(
             prop = resources.property_ref(ResourceName.PROGRAMMING_MODE)
             memory = resources.memory_address(ResourceName.PROGRAMMING_MODE)
         if resources is None or (prop is None and memory is None):
-            raise ProgrammingModeNotSwitchable(str(address), mask_id, secured=False)
-        try:
-            # Whether one octet fits a telegram: asked before anything is written.
-            if prop is not None:
-                programmer.property_chunk_size(1)
-            else:
-                _ = programmer.memory_chunk_size
-        except VerificationError as exc:
-            raise ProgrammingModeNotSwitchable(
-                str(address), mask_id, secured=True
-            ) from exc
+            raise ProgrammingModeNotSwitchable(str(address), mask_id)
         if security is None and mask_authorize_levels(
             master.raw if master is not None else None, mask_id
         ):

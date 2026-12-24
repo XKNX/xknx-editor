@@ -1085,12 +1085,9 @@ class OperationsService:
             )
             return text.format(device=error.label)
         if isinstance(error, ProgrammingModeNotSwitchable):
-            text = (
-                S.PROGRAMMING_LED_SECURED
-                if error.secured
-                else S.PROGRAMMING_LED_UNKNOWN_TYPE
+            return S.PROGRAMMING_LED_UNKNOWN_TYPE.format(
+                address=error.address, mask=error.mask_id
             )
-            return text.format(address=error.address, mask=error.mask_id)
         if isinstance(error, DifferentProgramLoaded):
             return S.DIFFERENT_PROGRAM_LOADED
         if isinstance(error, MasterDataRequired):

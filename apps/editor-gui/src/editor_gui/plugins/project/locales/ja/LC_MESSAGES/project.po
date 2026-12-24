@@ -5898,9 +5898,6 @@ msgstr "{device} はプログラミング LED の消灯を確認しませんで�
 msgid "The programming LED of {device} is on and could not be switched off. The device would take the address meant for another one. Press its programming button, then try again."
 msgstr "{device} のプログラミング LED が点灯しており、消灯できませんでした。別のデバイス用のアドレスをこのデバイスが受け取ってしまいます。デバイスのプログラミング・ボタンを押してから、もう一度お試しください。"
 
-msgid "The programming LED of {address} can't be switched from here yet, as the device is secured with KNX Data Secure. Press the programming button on the device instead."
-msgstr "デバイスが KNX Data Secure で保護されているため、{address} のプログラミング LED はまだここから切り替えられません。代わりにデバイスのプログラミング・ボタンを押してください。"
-
 msgid "The programming LED of {address} can't be switched from here: the editor does not know how for this type of device ({mask}). Press the programming button on the device instead."
 msgstr "{address} のプログラミング LED はここから切り替えられません。この種類のデバイス ({mask}) での方法がエディターにわかりません。代わりにデバイスのプログラミング・ボタンを押してください。"
 

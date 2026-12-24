@@ -5969,9 +5969,6 @@ msgstr "{device} nuk konfirmoi se LED-i i saj i programimit është fikur. Nëse
 msgid "The programming LED of {device} is on and could not be switched off. The device would take the address meant for another one. Press its programming button, then try again."
 msgstr "LED-i i programimit i {device} është i ndezur dhe nuk mund të fikej. Pajisja do të merrte adresën e caktuar për një tjetër. Shtypni butonin e saj të programimit dhe provoni sërish."
 
-msgid "The programming LED of {address} can't be switched from here yet, as the device is secured with KNX Data Secure. Press the programming button on the device instead."
-msgstr "LED-i i programimit i {address} nuk mund të komandohet ende nga këtu, sepse pajisja është e siguruar me KNX Data Secure. Shtypni në vend të kësaj butonin e programimit në pajisje."
-
 msgid "The programming LED of {address} can't be switched from here: the editor does not know how for this type of device ({mask}). Press the programming button on the device instead."
 msgstr "LED-i i programimit i {address} nuk mund të komandohet nga këtu: redaktori nuk e di si bëhet për këtë lloj pajisjeje ({mask}). Shtypni në vend të kësaj butonin e programimit në pajisje."
 

@@ -5966,9 +5966,6 @@ msgstr "{device} ei vahvistanut, että sen ohjelmointi-LED on sammunut. Jos se p
 msgid "The programming LED of {device} is on and could not be switched off. The device would take the address meant for another one. Press its programming button, then try again."
 msgstr "Laitteen {device} ohjelmointi-LED palaa, eikä sitä voitu sammuttaa. Laite ottaisi toiselle tarkoitetun osoitteen. Paina sen ohjelmointipainiketta ja yritä uudelleen."
 
-msgid "The programming LED of {address} can't be switched from here yet, as the device is secured with KNX Data Secure. Press the programming button on the device instead."
-msgstr "Laitteen {address} ohjelmointi-LEDiä ei voi vielä ohjata täältä, koska laite on suojattu KNX Data Securella. Paina sen sijaan laitteen ohjelmointipainiketta."
-
 msgid "The programming LED of {address} can't be switched from here: the editor does not know how for this type of device ({mask}). Press the programming button on the device instead."
 msgstr "Laitteen {address} ohjelmointi-LEDiä ei voi ohjata täältä: editori ei tiedä, miten se tehdään tälle laitetyypille ({mask}). Paina sen sijaan laitteen ohjelmointipainiketta."
 

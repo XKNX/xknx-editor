@@ -5994,9 +5994,6 @@ msgstr "A készülék nem erősítette meg, hogy a programozó LED-je kialudt: {
 msgid "The programming LED of {device} is on and could not be switched off. The device would take the address meant for another one. Press its programming button, then try again."
 msgstr "A készülék programozó LED-je világít, és nem sikerült kikapcsolni: {device}. A készülék átvenné a másiknak szánt címet. Nyomja meg a programozó gombját, majd próbálja újra."
 
-msgid "The programming LED of {address} can't be switched from here yet, as the device is secured with KNX Data Secure. Press the programming button on the device instead."
-msgstr "A készülék programozó LED-je innen még nem kapcsolható, mert a készüléket KNX Data Secure védi: {address}. Nyomja meg helyette a készülék programozó gombját."
-
 msgid "The programming LED of {address} can't be switched from here: the editor does not know how for this type of device ({mask}). Press the programming button on the device instead."
 msgstr "A készülék programozó LED-je innen nem kapcsolható: {address}. A szerkesztő nem tudja, hogyan kell ennél a készüléktípusnál ({mask}). Nyomja meg helyette a készülék programozó gombját."
 

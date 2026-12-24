@@ -5966,9 +5966,6 @@ msgstr "{device} bekreftet ikke at programmerings-LED-en er av. Hvis den fortsat
 msgid "The programming LED of {device} is on and could not be switched off. The device would take the address meant for another one. Press its programming button, then try again."
 msgstr "Programmerings-LED-en på {device} lyser og kunne ikke slås av. Enheten ville tatt adressen som er ment for en annen. Trykk på programmeringsknappen på enheten, og prøv igjen."
 
-msgid "The programming LED of {address} can't be switched from here yet, as the device is secured with KNX Data Secure. Press the programming button on the device instead."
-msgstr "Programmerings-LED-en på {address} kan ikke styres herfra ennå, fordi enheten er sikret med KNX Data Secure. Trykk i stedet på programmeringsknappen på enheten."
-
 msgid "The programming LED of {address} can't be switched from here: the editor does not know how for this type of device ({mask}). Press the programming button on the device instead."
 msgstr "Programmerings-LED-en på {address} kan ikke styres herfra: Editoren vet ikke hvordan det gjøres for denne enhetstypen ({mask}). Trykk i stedet på programmeringsknappen på enheten."
 

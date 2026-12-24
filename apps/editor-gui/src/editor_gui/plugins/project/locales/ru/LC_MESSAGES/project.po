@@ -6031,9 +6031,6 @@ msgstr "{device} не подтвердило, что светодиод прог
 msgid "The programming LED of {device} is on and could not be switched off. The device would take the address meant for another one. Press its programming button, then try again."
 msgstr "Светодиод программирования устройства {device} горит, и выключить его не удалось. Устройство приняло бы адрес, предназначенный для другого. Нажмите его кнопку программирования и повторите попытку."
 
-msgid "The programming LED of {address} can't be switched from here yet, as the device is secured with KNX Data Secure. Press the programming button on the device instead."
-msgstr "Светодиод программирования устройства {address} пока нельзя переключить отсюда, так как устройство защищено KNX Data Secure. Вместо этого нажмите кнопку программирования на устройстве."
-
 msgid "The programming LED of {address} can't be switched from here: the editor does not know how for this type of device ({mask}). Press the programming button on the device instead."
 msgstr "Светодиод программирования устройства {address} нельзя переключить отсюда: редактор не знает, как это сделать для устройства такого типа ({mask}). Вместо этого нажмите кнопку программирования на устройстве."
 

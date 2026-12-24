@@ -1835,8 +1835,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         Switch it off yourself once the user has found the device.
 
         ``on`` true is refused while a bus operation runs or waits (connection_operations) and with
-        Block Bus Writes. A device secured with KNX Data Secure can't be switched yet and gives an
-        error. ``on`` false switches off what this tool or the user in the editor switched on, not
+        Block Bus Writes. A securely commissioned device is switched with its Tool Key. ``on`` false switches off what this tool or the user in the editor switched on, not
         a device whose programming button was pressed. When the device does not confirm it, this is
         an error and the LED may still be on: connection_status tells it as ``programming_led``.
 

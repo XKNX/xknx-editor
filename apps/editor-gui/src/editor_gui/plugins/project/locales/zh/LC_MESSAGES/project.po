@@ -5897,9 +5897,6 @@ msgstr "{device} 未确认其编程 LED 已熄灭。如果它仍然亮着，该�
 msgid "The programming LED of {device} is on and could not be switched off. The device would take the address meant for another one. Press its programming button, then try again."
 msgstr "{device} 的编程 LED 亮着，无法关闭。该设备会接收本应分配给其他设备的地址。请按下其编程按钮，然后重试。"
 
-msgid "The programming LED of {address} can't be switched from here yet, as the device is secured with KNX Data Secure. Press the programming button on the device instead."
-msgstr "由于设备受 KNX Data Secure 保护，目前还无法从此处切换 {address} 的编程 LED。请改为按下设备上的编程按钮。"
-
 msgid "The programming LED of {address} can't be switched from here: the editor does not know how for this type of device ({mask}). Press the programming button on the device instead."
 msgstr "无法从此处切换 {address} 的编程 LED：编辑器不知道如何对此类设备 ({mask}) 执行该操作。请改为按下设备上的编程按钮。"
 

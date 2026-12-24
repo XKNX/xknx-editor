@@ -5969,9 +5969,6 @@ msgstr "Η συσκευή {device} δεν επιβεβαίωσε ότι το LED
 msgid "The programming LED of {device} is on and could not be switched off. The device would take the address meant for another one. Press its programming button, then try again."
 msgstr "Το LED προγραμματισμού της συσκευής {device} είναι αναμμένο και δεν ήταν δυνατό να σβήσει. Η συσκευή θα έπαιρνε τη διεύθυνση που προορίζεται για άλλη. Πατήστε το πλήκτρο προγραμματισμού της και δοκιμάστε ξανά."
 
-msgid "The programming LED of {address} can't be switched from here yet, as the device is secured with KNX Data Secure. Press the programming button on the device instead."
-msgstr "Το LED προγραμματισμού της συσκευής {address} δεν μπορεί ακόμη να ελεγχθεί από εδώ, επειδή η συσκευή προστατεύεται με KNX Data Secure. Πατήστε το πλήκτρο προγραμματισμού στη συσκευή."
-
 msgid "The programming LED of {address} can't be switched from here: the editor does not know how for this type of device ({mask}). Press the programming button on the device instead."
 msgstr "Το LED προγραμματισμού της συσκευής {address} δεν μπορεί να ελεγχθεί από εδώ: ο επεξεργαστής δεν γνωρίζει πώς γίνεται σε αυτόν τον τύπο συσκευής ({mask}). Πατήστε το πλήκτρο προγραμματισμού στη συσκευή."
 

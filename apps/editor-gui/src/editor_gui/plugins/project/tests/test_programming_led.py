@@ -125,14 +125,23 @@ def test_the_led_goes_on_and_off(editor: LedEditor) -> None:
 
 
 @_MASKS
-def test_a_secured_device_is_refused_with_a_reason(editor: LedEditor) -> None:
+def test_a_secured_device_is_switched_with_its_key(editor: LedEditor) -> None:
     _secured(editor, editor.at_first)
-    item = editor.switch(editor.first)
+    editor.lit(editor.first)
+    assert editor.switch(editor.first, on=False).state is OperationState.FINISHED
+    assert editor.leds.lit == [] and editor.led is None
+
+
+@_MASKS
+def test_a_secured_device_without_its_key_is_not_written(editor: LedEditor) -> None:
+    """It ignores what comes in the clear, so nobody has to be alarmed."""
+    editor.at_first.tool_key = _KEY
+    item = editor.operations.enqueue_action(editor.first.node_id, "programming_led_on")
+    assert item is not None
+    editor.finish(item)
     assert item.state is OperationState.FAILED
-    assert item.message == S.PROGRAMMING_LED_SECURED.format(address=_FIRST)
-    # Nothing was written, so nothing has to be switched off, nor is anyone alarmed.
-    assert editor.led is None
     assert not editor.leds.events
+    assert editor.led is None
     assert not editor.told
 
 
@@ -143,15 +152,6 @@ def test_it_goes_off_before_the_project_closes(
     editor: LedEditor, closing: str, secured: bool, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     if secured:
-        # With telegrams of the length a secured one takes, which the editor does not count on yet.
-        from functools import partial
-
-        from xknxeditor.download import DeviceProgrammer
-        from xknxeditor.download import programming_led as switching
-
-        monkeypatch.setattr(
-            switching, "DeviceProgrammer", partial(DeviceProgrammer, max_apdu_length=27)
-        )
         _secured(editor, editor.at_first)
     editor.lit(editor.first)
     open_then: list[bool] = []

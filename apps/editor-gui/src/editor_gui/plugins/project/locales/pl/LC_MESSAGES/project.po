@@ -6030,9 +6030,6 @@ msgstr "{device} nie potwierdziło, że jego dioda programowania zgasła. Jeśli
 msgid "The programming LED of {device} is on and could not be switched off. The device would take the address meant for another one. Press its programming button, then try again."
 msgstr "Dioda programowania urządzenia {device} świeci i nie udało się jej wyłączyć. Urządzenie przejęłoby adres przeznaczony dla innego. Naciśnij jego przycisk programowania i spróbuj ponownie."
 
-msgid "The programming LED of {address} can't be switched from here yet, as the device is secured with KNX Data Secure. Press the programming button on the device instead."
-msgstr "Diody programowania urządzenia {address} nie można jeszcze stąd przełączyć, ponieważ urządzenie jest zabezpieczone przez KNX Data Secure. Naciśnij zamiast tego przycisk programowania na urządzeniu."
-
 msgid "The programming LED of {address} can't be switched from here: the editor does not know how for this type of device ({mask}). Press the programming button on the device instead."
 msgstr "Diody programowania urządzenia {address} nie można stąd przełączyć: edytor nie wie, jak to zrobić w tym typie urządzenia ({mask}). Naciśnij zamiast tego przycisk programowania na urządzeniu."
 

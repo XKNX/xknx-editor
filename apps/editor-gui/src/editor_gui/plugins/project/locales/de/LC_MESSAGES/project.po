@@ -6097,9 +6097,6 @@ msgstr "{device} hat nicht bestätigt, dass die Programmier-LED aus ist. Leuchte
 msgid "The programming LED of {device} is on and could not be switched off. The device would take the address meant for another one. Press its programming button, then try again."
 msgstr "Die Programmier-LED von {device} leuchtet und ließ sich nicht ausschalten. Das Gerät würde die Adresse übernehmen, die für ein anderes gedacht ist. Drücken Sie seine Programmiertaste und versuchen Sie es dann erneut."
 
-msgid "The programming LED of {address} can't be switched from here yet, as the device is secured with KNX Data Secure. Press the programming button on the device instead."
-msgstr "Die Programmier-LED von {address} lässt sich von hier aus noch nicht schalten, weil das Gerät mit KNX Data Secure gesichert ist. Drücken Sie stattdessen die Programmiertaste am Gerät."
-
 msgid "The programming LED of {address} can't be switched from here: the editor does not know how for this type of device ({mask}). Press the programming button on the device instead."
 msgstr "Die Programmier-LED von {address} lässt sich von hier aus nicht schalten: Der Editor weiß nicht, wie das bei diesem Gerätetyp geht ({mask}). Drücken Sie stattdessen die Programmiertaste am Gerät."
 

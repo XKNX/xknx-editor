@@ -6057,9 +6057,6 @@ msgstr "{device} nu a confirmat că LED-ul său de programare este stins. Dacă 
 msgid "The programming LED of {device} is on and could not be switched off. The device would take the address meant for another one. Press its programming button, then try again."
 msgstr "LED-ul de programare al dispozitivului {device} este aprins și nu a putut fi stins. Dispozitivul ar prelua adresa destinată altuia. Apăsați butonul lui de programare, apoi încercați din nou."
 
-msgid "The programming LED of {address} can't be switched from here yet, as the device is secured with KNX Data Secure. Press the programming button on the device instead."
-msgstr "LED-ul de programare al dispozitivului {address} nu poate fi comutat încă de aici, deoarece dispozitivul este securizat cu KNX Data Secure. Apăsați în schimb butonul de programare de pe dispozitiv."
-
 msgid "The programming LED of {address} can't be switched from here: the editor does not know how for this type of device ({mask}). Press the programming button on the device instead."
 msgstr "LED-ul de programare al dispozitivului {address} nu poate fi comutat de aici: editorul nu știe cum se face la acest tip de dispozitiv ({mask}). Apăsați în schimb butonul de programare de pe dispozitiv."
 
