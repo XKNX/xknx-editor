@@ -11,6 +11,7 @@ from typing import TYPE_CHECKING, Any, Literal
 from fastmcp.exceptions import ToolError
 
 from editor_gui.plugins.mcp.context import McpContext, make_tool, require_project
+from editor_gui.plugins.mcp.loaded_keys import removed_loaded_keys
 from editor_gui.plugins.mcp.tools.project import (
     NumberAllocation,
     require_device,
@@ -132,15 +133,23 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         "Delete" in the device's menu does. Identify
         it by ``node_id`` OR ``device_address`` (an individual address like "1.0.30"); pass
         exactly one. Undoable with project_undo; the device on the bus is unchanged. Returns
-        {status: "removed", node_id}."""
+        {status: "removed", node_id, devices_with_loaded_key}. devices_with_loaded_key is
+        [{node_id, name, individual_address}] of the device when it was downloaded with KNX
+        Secure, else []: its key was deleted with it, and without the key it can only be used
+        again after a reset by hand. Tell the user, who can undo this, keep a copy of the project,
+        or unload or reset the device first."""
         require_project(ctx)
 
         def _remove() -> dict[str, Any]:
             nid = require_device(project, node_id, device_address).node_id
-            project.remove_device(nid)
+            keys = removed_loaded_keys(project, lambda: project.remove_device(nid))
             if nid in project.selected_node_ids:
                 project.set_multi_selection(None, [])
-            return {"status": "removed", "node_id": nid}
+            return {
+                "status": "removed",
+                "node_id": nid,
+                "devices_with_loaded_key": keys,
+            }
 
         return ctx.run_locked(_remove)
 
