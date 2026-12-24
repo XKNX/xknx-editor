@@ -168,6 +168,20 @@ async def test_search_result(name: str) -> None:
     assert (result.line, result.total_found, result.new_found) == (1, 64, 5)
 
 
+@pytest.mark.parametrize("name", ["search all", "search sensors"])
+@pytest.mark.parametrize("idle", ["00000000", "00050309"])
+async def test_search_result_the_gateway_does_not_tell(name: str, idle: str) -> None:
+    gateway = Gateway()
+    command, data = COMMANDS[name]
+    sent = bytes.fromhex(data)
+    gateway.fault = _with_state(gateway, sent, [sent, bytes.fromhex(idle)])
+    result = await command(programmer(gateway), 0)
+    assert (result.total_found, result.new_found, result.state) == (None, None, None)
+    assert result.raw.hex() == idle
+    # The same telegrams as for a search that tells its numbers.
+    assert gateway.sent == _in_lock(0, _command(0, data))
+
+
 async def test_command_without_a_lock_of_its_own() -> None:
     gateway = Gateway()
     await commissioning.delete_group_assignments(
@@ -216,8 +230,9 @@ async def test_command_the_gateway_reports_as_failed(name: str, end: str) -> Non
     reason = {"error": "ERROR state", "0xff": "0xFF|unknown", "unknown": "unknown"}[end]
     with pytest.raises(
         DaliCommissioningError, match=f"command {sent[0]} failed with ({reason})"
-    ):
+    ) as error:
         await command(programmer(gateway), 0)
+    assert not commissioning.line_may_be_locked(error.value)
     assert _writes(gateway)[-1] == _write(0, "d1", "1001", "06000000")
     assert len(_writes(gateway)) == 3
     assert gateway.locked == set()
@@ -319,8 +334,9 @@ async def test_lock_that_is_not_released_is_told(
     if message is None:
         await work
     else:
-        with pytest.raises(DaliCommissioningError, match=message):
+        with pytest.raises(DaliCommissioningError, match=message) as error:
             await work
+        assert commissioning.line_may_be_locked(error.value)
     assert seconds <= clock.now < seconds + 2
 
 
@@ -648,8 +664,19 @@ async def test_cancel_while_the_release_fails(
         return refused if number == refused_at else None
 
     gateway.fault = fault
+    # What ``run`` raises is the cancellation of its task, not the exception raised in it.
+    canceled: list[bool] = []
+
+    async def reset() -> None:
+        try:
+            await commissioning.reset_evgs(programmer(gateway))
+        except asyncio.CancelledError as exc:
+            canceled.append(commissioning.line_may_be_locked(exc))
+            raise
+
     with pytest.raises(asyncio.CancelledError):
-        await run(gateway, commissioning.reset_evgs(programmer(gateway)))
+        await run(gateway, reset())
+    assert canceled == [True]
     assert len(gateway.telegrams) == refused_at + 1
     assert "Failed to release Gira DALI line 0" in caplog.text
 
@@ -664,8 +691,9 @@ async def test_first_error_is_told_when_the_lock_cannot_be_released_either(
         if isinstance(payload, PropertyValueWrite) and payload.data == UNLOCK
         else None
     )
-    with pytest.raises(DaliCommissioningError, match="command 5 failed"):
+    with pytest.raises(DaliCommissioningError, match="command 5 failed") as error:
         await commissioning.reset_evgs(programmer(gateway))
+    assert commissioning.line_may_be_locked(error.value)
     assert "Failed to release Gira DALI line 0" in caplog.text
 
 

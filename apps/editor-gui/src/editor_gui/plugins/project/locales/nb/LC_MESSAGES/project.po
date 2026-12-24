@@ -4686,6 +4686,12 @@ msgstr "Sentral adresseringsmodus er aktiv. Gruppe- og enkeltenhetstildelinger e
 msgid "Gateway commissioning is currently busy."
 msgstr "Gatewayens igangkjøring er opptatt for øyeblikket."
 
+msgid "The DALI line may still be locked. Once the gateway can be reached, run the command again: it releases the lock when it ends."
+msgstr "DALI-linjen kan fortsatt være låst. Kjør kommandoen på nytt når gatewayen kan nås: Den frigir låsen når den er ferdig."
+
+msgid "The search has ended, but the gateway did not tell how many devices it found. The scan shows what is there."
+msgstr "Søket er avsluttet, men gatewayen oppga ikke hvor mange enheter den fant. Skanningen viser hva som finnes."
+
 msgid "Bus Project ID differs from the saved project. Confirm before overwriting."
 msgstr "Bussens prosjekt-ID avviker fra det lagrede prosjektet. Bekreft før overskriving."
 

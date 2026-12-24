@@ -4745,6 +4745,12 @@ msgstr "Aktywny jest tryb adresowania centralnego. Przypisania grup i pojedynczy
 msgid "Gateway commissioning is currently busy."
 msgstr "Uruchamianie bramki jest obecnie zajęte."
 
+msgid "The DALI line may still be locked. Once the gateway can be reached, run the command again: it releases the lock when it ends."
+msgstr "Linia DALI może być nadal zablokowana. Gdy bramka będzie osiągalna, uruchom polecenie ponownie: po zakończeniu zwalnia ono blokadę."
+
+msgid "The search has ended, but the gateway did not tell how many devices it found. The scan shows what is there."
+msgstr "Wyszukiwanie zostało zakończone, ale bramka nie podała, ile urządzeń znalazła. Skan pokazuje, co jest na linii."
+
 msgid "Bus Project ID differs from the saved project. Confirm before overwriting."
 msgstr "Identyfikator projektu na magistrali różni się od zapisanego projektu. Potwierdź przed nadpisaniem."
 

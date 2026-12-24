@@ -8,6 +8,7 @@ from typing import TYPE_CHECKING, Any, Literal, cast
 
 from fastmcp.exceptions import ToolError
 
+from editor_gui.canceled_operation import gira_lock_hint
 from editor_gui.gira_dali import (
     MAX_ECGS_HIGH_GROUP,
     GiraConfiguredSingleDevice,
@@ -36,6 +37,7 @@ from editor_gui.gira_dali import (
 from editor_gui.identifying import Identifies, IdentifyingOperation
 from editor_gui.plugins.mcp.context import McpContext, make_tool, no_connection
 from editor_gui.plugins.mcp.tools.connection import (
+    GIRA_UNWIND_TIMEOUT,
     await_operation,
     not_started,
     run_queued_action,
@@ -339,7 +341,17 @@ def _run_bus_op[T](
     )
     if future is None:
         raise not_started(service, text)
-    return cast(T, await_operation(service, future, timeout, text))
+    try:
+        return cast(
+            T,
+            await_operation(service, future, timeout, text, unwind=GIRA_UNWIND_TIMEOUT),
+        )
+    except ToolError:
+        raise
+    except Exception as exc:
+        if hint := gira_lock_hint(exc):
+            raise ToolError(f"{str(exc) or type(exc).__name__} {hint}") from exc
+        raise
 
 
 def _resolve_target(
@@ -1322,6 +1334,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         """Discover DALI ECGs (or DALI-2 control devices when sensors=True) on a live gateway.
         Triggers PID 209 search (partial=True for new devices only, partial=False for full
         re-discovery), rescans the line, and optionally syncs ``IBN.*`` back to the project.
+        Returns the scanned line and search: {sensors, partial, total_found, new_found, state}.
+        total_found, new_found and state are null when the gateway did not tell them: the search
+        has ended all the same, and the scan (ecgs, control_devices) shows what is there.
         Select by node_id OR device_address; line is zero-based (0 or 1).
         """
         if timeout <= 0:
@@ -1413,7 +1428,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             "partial": partial,
             "total_found": search_res.total_found,
             "new_found": search_res.new_found,
-            "state": int(search_res.state),
+            "state": None if search_res.state is None else int(search_res.state),
         }
         if updated_params is not None:
             payload["updated_parameters"] = updated_params

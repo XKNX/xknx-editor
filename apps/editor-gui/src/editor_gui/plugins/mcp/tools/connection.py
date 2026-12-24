@@ -17,6 +17,7 @@ from fastmcp import Context
 from fastmcp.exceptions import ToolError
 from xknx.io.connection import ConnectionType
 
+from editor_gui.canceled_operation import CanceledWithHint, gira_lock_hint
 from editor_gui.device import address_order
 from editor_gui.plugins.connection.service import ConnectionState
 from editor_gui.plugins.mcp.context import (
@@ -96,6 +97,8 @@ _OPERATION_NAMES: dict[str, str] = {
 }
 # How long a timed-out operation may take to unwind after it was canceled.
 _UNWIND_TIMEOUT = 10.0
+# A Gira DALI command first releases the lock of its line, for up to 10 s.
+GIRA_UNWIND_TIMEOUT = 15.0
 _RECORD_TIMEOUT = 30.0
 # How often a progress-reporting wait wakes to poll the running download and update the client.
 _PROGRESS_POLL = 0.5
@@ -180,10 +183,12 @@ def await_operation(
     timeout: float,
     what: str,
     on_tick: Callable[[], None] | None = None,
+    *,
+    unwind: float = _UNWIND_TIMEOUT,
 ) -> Any:
     """The operation's result. One that does not end within ``timeout`` s is canceled and given
-    a moment to unwind, so it does not keep the bus from later operations. ``on_tick`` (if given)
-    runs every poll interval while waiting, to push a progress update to the client."""
+    ``unwind`` s to tidy up, so it does not keep the bus from later operations. ``on_tick`` (if
+    given) runs every poll interval while waiting, to push a progress update to the client."""
     try:
         return _await_result(future, timeout, on_tick)
     except TimeoutError as exc:
@@ -197,10 +202,16 @@ def await_operation(
                 ) from own
         service.cancel_operation(future)
         # Canceled: it no longer holds the bus. One that ended all the same tells how.
-        with contextlib.suppress(Exception):
-            return future.result(timeout=_UNWIND_TIMEOUT)
+        hint = ""
+        try:
+            return future.result(timeout=unwind)
+        except CanceledWithHint as canceled:
+            hint = f". {canceled}"
+        except Exception as own:
+            if left := gira_lock_hint(own):
+                hint = f". {left}"
         raise ToolError(
-            f"{what} did not finish within {timeout} s and was canceled"
+            f"{what} did not finish within {timeout} s and was canceled{hint}"
         ) from exc
 
 
@@ -245,6 +256,7 @@ def wait_for_operation(
             return ended
         if unwind:
             from editor_gui.plugins.project.program_queue import OperationState
+            from editor_gui.plugins.project.strings import S
 
             try:
                 last = item.ended.result(timeout=unwind)
@@ -258,6 +270,11 @@ def wait_for_operation(
             # Failed: it ran to its end, but could not be recorded in the project.
             if last.state is not OperationState.CANCELED:
                 return last
+            hint = (last.message or "").removeprefix(S.OPERATION_CANCELED_BY_USER)
+            if hint := hint.strip():
+                raise ToolError(
+                    f"the operation did not finish within {timeout} s and was canceled. {hint}"
+                ) from exc
         raise ToolError(
             f"the operation did not finish within {timeout} s and was canceled"
         ) from exc
@@ -293,6 +310,8 @@ def run_queued_action(
     if item is None or item.ended is None:
         raise ToolError(f"no device with node_id {node_id}")
     unwind = _UNWIND_TIMEOUT if kind == "reset" else 0.0
+    if kind == "gira_dali" and options.get("writes"):
+        unwind = GIRA_UNWIND_TIMEOUT
     return finished(wait_for_operation(ctx, item, timeout, unwind=unwind))
 
 

@@ -4336,6 +4336,18 @@ class ProjectStrings:
         return _("Gateway commissioning is currently busy.")
 
     @property
+    def GIRA_DALI_MAY_BE_LOCKED(self) -> str:
+        return _(
+            "The DALI line may still be locked. Once the gateway can be reached, run the command again: it releases the lock when it ends."
+        )
+
+    @property
+    def GIRA_DALI_SEARCH_WITHOUT_NUMBERS(self) -> str:
+        return _(
+            "The search has ended, but the gateway did not tell how many devices it found. The scan shows what is there."
+        )
+
+    @property
     def GIRA_DALI_PROJECT_ID_MISMATCH(self) -> str:
         return _(
             "Bus Project ID differs from the saved project. Confirm before overwriting."

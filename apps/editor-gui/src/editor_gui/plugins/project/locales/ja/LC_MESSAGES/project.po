@@ -4625,6 +4625,12 @@ msgstr "一括アドレス指定モードが有効です。グループおよび
 msgid "Gateway commissioning is currently busy."
 msgstr "ゲートウェイのコミッショニングは現在処理中です。"
 
+msgid "The DALI line may still be locked. Once the gateway can be reached, run the command again: it releases the lock when it ends."
+msgstr "DALIラインがまだロックされている可能性があります。ゲートウェイに接続できるようになったら、コマンドをもう一度実行してください。コマンドは終了時にロックを解除します。"
+
+msgid "The search has ended, but the gateway did not tell how many devices it found. The scan shows what is there."
+msgstr "検索は終了しましたが、ゲートウェイは見つかったデバイスの数を通知しませんでした。スキャン結果に実際のデバイスが表示されます。"
+
 msgid "Bus Project ID differs from the saved project. Confirm before overwriting."
 msgstr "バスのプロジェクトIDが保存済みプロジェクトと異なります。上書き前に確認してください。"
 

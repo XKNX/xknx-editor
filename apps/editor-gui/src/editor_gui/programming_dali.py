@@ -8,6 +8,7 @@ connection service stays thin and this is unit-testable.
 
 from __future__ import annotations
 
+import asyncio
 import contextlib
 import re
 from collections.abc import Awaitable, Callable
@@ -19,6 +20,7 @@ from xml.etree import ElementTree as ET
 from xknx import XKNX
 from xknx.telegram import IndividualAddress
 
+from editor_gui.canceled_operation import CanceledWithHint, gira_lock_hint
 from editor_gui.identifying import Identifies
 from xknxeditor.dali import MdtDaliCommissioner, MdtDaliConnection, profile_for
 from xknxeditor.dali.connection import Programmer
@@ -145,20 +147,30 @@ async def run_gira_dali_operation[T](
     Negotiates APDU length against both the target device and ``interface_max_apdu_length``
     before running Gira/Insta DALI bus operations (scans, ``PID 213`` test/query commands,
     or ``PID 209`` commissioning) and those of the ABB i-bus Tool devices.
+    Raises ``CanceledWithHint`` when it was canceled and a DALI line may still be locked.
     """
     target = IndividualAddress(address)
     manager = management_session(xknx, target, security)
     connection = await manager.open()
     try:
-        programmer = DeviceProgrammer(connection, apdu_overhead=apdu_overhead(security))
-        programmer.max_apdu_length = negotiated_apdu_length(
-            await programmer.read_max_apdu_length(),
-            interface_max_apdu_length,
-        )
-        return await op(programmer)
-    finally:
-        with contextlib.suppress(Exception):
-            await manager.close()
+        try:
+            programmer = DeviceProgrammer(
+                connection, apdu_overhead=apdu_overhead(security)
+            )
+            programmer.max_apdu_length = negotiated_apdu_length(
+                await programmer.read_max_apdu_length(),
+                interface_max_apdu_length,
+            )
+            return await op(programmer)
+        finally:
+            with contextlib.suppress(Exception):
+                await manager.close()
+    except asyncio.CancelledError as exc:
+        # Canceled while the connection was closed after an error: that one knows of the lock.
+        for error in (exc, exc.__context__):
+            if error is not None and (hint := gira_lock_hint(error)):
+                raise CanceledWithHint(hint) from exc
+        raise
 
 
 __all__ = [

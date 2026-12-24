@@ -28,6 +28,7 @@ from enum import Enum
 from threading import Lock
 from typing import TYPE_CHECKING, Any
 
+from editor_gui.canceled_operation import CanceledWithHint, gira_lock_hint
 from editor_gui.concurrency import raise_on_refusal
 from editor_gui.plugins.connection.service import (
     ConnectionService,
@@ -848,9 +849,19 @@ def _outcome(
         if error.unload:
             return OperationState.CANCELED, S.UNLOAD_CANCELED_PARTIALLY_UNLOADED
         return OperationState.CANCELED, S.DOWNLOAD_CANCELED_PARTIALLY_LOADED
+    if isinstance(error, CanceledWithHint) and not stopped:
+        return OperationState.CANCELED, str(error)
     if stopped and error is not None:
         # Stopped while it ran: whatever the interrupted exchange raised is the cancellation.
-        return OperationState.CANCELED, None
+        hint = ""
+        if isinstance(error, CanceledWithHint):
+            hint = str(error)
+        elif item.action is not None and item.action.kind == "gira_dali":
+            hint = gira_lock_hint(error)
+        return (
+            OperationState.CANCELED,
+            f"{S.OPERATION_CANCELED_BY_USER} {hint}" if hint else None,
+        )
     if isinstance(
         error,
         ScriptAborted

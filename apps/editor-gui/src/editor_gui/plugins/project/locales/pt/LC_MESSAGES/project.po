@@ -4750,6 +4750,12 @@ msgstr "O modo de endereçamento central está ativo. As atribuições de grupos
 msgid "Gateway commissioning is currently busy."
 msgstr "O comissionamento do gateway está atualmente ocupado."
 
+msgid "The DALI line may still be locked. Once the gateway can be reached, run the command again: it releases the lock when it ends."
+msgstr "A linha DALI pode ainda estar bloqueada. Quando o gateway estiver acessível, execute o comando novamente: liberta o bloqueio ao terminar."
+
+msgid "The search has ended, but the gateway did not tell how many devices it found. The scan shows what is there."
+msgstr "A pesquisa terminou, mas o gateway não indicou quantos dispositivos encontrou. A leitura mostra o que existe."
+
 msgid "Bus Project ID differs from the saved project. Confirm before overwriting."
 msgstr "O ID do projeto no barramento difere do projeto guardado. Confirme antes de substituir."
 

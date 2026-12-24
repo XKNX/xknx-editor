@@ -4745,6 +4745,12 @@ msgstr "Активен режим центральной адресации. Н�
 msgid "Gateway commissioning is currently busy."
 msgstr "Шлюз сейчас занят выполнением операции ввода в эксплуатацию."
 
+msgid "The DALI line may still be locked. Once the gateway can be reached, run the command again: it releases the lock when it ends."
+msgstr "Линия DALI может быть всё ещё заблокирована. Когда шлюз станет доступен, выполните команду ещё раз: по завершении она снимает блокировку."
+
+msgid "The search has ended, but the gateway did not tell how many devices it found. The scan shows what is there."
+msgstr "Поиск завершён, но шлюз не сообщил, сколько устройств он нашёл. Сканирование показывает, что есть на линии."
+
 msgid "Bus Project ID differs from the saved project. Confirm before overwriting."
 msgstr "Идентификатор проекта на шине отличается от сохранённого проекта. Подтвердите перед перезаписью."
 

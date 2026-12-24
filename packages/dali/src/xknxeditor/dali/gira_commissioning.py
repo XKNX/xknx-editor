@@ -339,9 +339,18 @@ async def _release_lock(
         await asyncio.sleep(poll_interval)
 
 
+_LOCK_LEFT = "gira_line_may_be_locked"
+
+
+def line_may_be_locked(error: BaseException) -> bool:
+    """Whether ``error``, raised by a commissioning command, left the line possibly locked: the
+    lock could not be released, or not for certain. ``error`` is what ended the command first."""
+    return getattr(error, _LOCK_LEFT, False)
+
+
 async def _finish(work: Coroutine[Any, Any, None], failed: str) -> None:
-    """Run ``work`` to its end also when canceled meanwhile, and pass the cancel on after it.
-    An error of ``work`` is logged as ``failed`` then."""
+    """Run the release ``work`` to its end also when canceled meanwhile, and pass the cancel on
+    after it. An error of ``work`` is logged as ``failed`` then, and noted at the cancel."""
     task = asyncio.ensure_future(work)
     canceled: asyncio.CancelledError | None = None
     while not task.done():
@@ -354,6 +363,7 @@ async def _finish(work: Coroutine[Any, Any, None], failed: str) -> None:
         return
     if not task.cancelled() and (error := task.exception()) is not None:
         _LOG.warning(failed, exc_info=error)
+        setattr(canceled, _LOCK_LEFT, True)
     raise canceled
 
 
@@ -365,10 +375,13 @@ async def commissioning_lock(
     timeout: float = 10.0,
     poll_interval: float = 0.1,
 ) -> AsyncGenerator[None]:
-    """Acquire and release the gateway ``PID 209`` commissioning lock for ``line``."""
+    """Acquire and release the gateway ``PID 209`` commissioning lock for ``line``.
+
+    What is raised when the release fails is still the first error, see
+    :func:`line_may_be_locked`."""
     odx = object_index_for_line(line)
     loop = asyncio.get_running_loop()
-    exited_with_exc = False
+    first_error: BaseException | None = None
     try:
         await _write_commissioning(
             programmer,
@@ -391,8 +404,8 @@ async def commissioning_lock(
                 )
             await asyncio.sleep(poll_interval)
         yield
-    except BaseException:
-        exited_with_exc = True
+    except BaseException as exc:
+        first_error = exc
         raise
     finally:
         try:
@@ -408,8 +421,9 @@ async def commissioning_lock(
                 ),
                 f"Failed to release Gira DALI line {line} commissioning lock after a cancel",
             )
-        except Exception:
-            if not exited_with_exc:
+        except Exception as exc:
+            setattr(first_error or exc, _LOCK_LEFT, True)
+            if first_error is None:
                 raise
             _LOG.warning(
                 "Failed to release Gira DALI line %d commissioning lock during cleanup",
@@ -483,6 +497,19 @@ def _lock_ctx(
     return nullcontext()
 
 
+def _search_result(line: int, state: GiraCommissioningState) -> GiraSearchResult:
+    """The result of a search. A register that is idle again holds no numbers of it."""
+    if state.command == GiraCommissioningCommand.IDLE:
+        return GiraSearchResult(line, None, None, None, state.raw)
+    return GiraSearchResult(
+        line=line,
+        total_found=state.arg1,
+        new_found=state.arg2,
+        state=GiraFunctionState(state.state),
+        raw=state.raw,
+    )
+
+
 async def search_evgs(
     programmer: GiraDaliProgrammer,
     *,
@@ -513,13 +540,7 @@ async def search_evgs(
             poll_interval=poll_interval,
             check_ff_error=True,
         )
-    return GiraSearchResult(
-        line=line,
-        total_found=st.arg1,
-        new_found=st.arg2,
-        state=GiraFunctionState(st.state),
-        raw=st.raw,
-    )
+    return _search_result(line, st)
 
 
 async def delete_group_assignments(
@@ -660,13 +681,7 @@ async def search_control_devices(
             timeout=timeout,
             poll_interval=poll_interval,
         )
-    return GiraSearchResult(
-        line=line,
-        total_found=st.arg1,
-        new_found=st.arg2,
-        state=GiraFunctionState(st.state),
-        raw=st.raw,
-    )
+    return _search_result(line, st)
 
 
 async def reset_control_devices(

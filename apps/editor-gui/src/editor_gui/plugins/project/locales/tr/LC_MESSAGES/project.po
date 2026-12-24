@@ -4686,6 +4686,12 @@ msgstr "Merkezi adresleme modu etkin. Grup ve tek cihaz atamaları kilitli."
 msgid "Gateway commissioning is currently busy."
 msgstr "Ağ geçidi devreye alma şu anda meşgul."
 
+msgid "The DALI line may still be locked. Once the gateway can be reached, run the command again: it releases the lock when it ends."
+msgstr "DALI hattı hâlâ kilitli olabilir. Ağ geçidine ulaşılabildiğinde komutu yeniden çalıştırın: komut bittiğinde kilidi kaldırır."
+
+msgid "The search has ended, but the gateway did not tell how many devices it found. The scan shows what is there."
+msgstr "Arama sona erdi, ancak ağ geçidi kaç cihaz bulduğunu bildirmedi. Tarama, hatta neler olduğunu gösterir."
+
 msgid "Bus Project ID differs from the saved project. Confirm before overwriting."
 msgstr "Veri yolu Proje Kimliği kayıtlı projeden farklı. Üzerine yazmadan önce onaylayın."
 
