@@ -363,6 +363,37 @@ class CatalogStrings:
     def ADDING_DEVICE(self) -> str:
         return _("Adding device…")
 
+    def ADDING_DEVICES(self, count: int) -> str:
+        return _.plural("Adding {count} device…", "Adding {count} devices…", count)
+
+    @property
+    def CATALOG_ADD_COUNT_LABEL(self) -> str:
+        # The number of devices "Add Device" adds; beside its field, below "Line" and "Room".
+        return _("Quantity")
+
+    def CATALOG_ADDED(self, count: int) -> str:
+        # Also the undo step's name in the history. {name}: the product.
+        return _.plural(
+            "Added {count} device: {name}", "Added {count} devices: {name}", count
+        )
+
+    def CATALOG_ADDED_SOME(self, count: int) -> str:
+        # Followed by the reason, a sentence of its own. {count}: how many were to be added.
+        return _.plural(
+            "Added {added} of {count} device: {name}.",
+            "Added {added} of {count} devices: {name}.",
+            count,
+        )
+
+    @property
+    def CATALOG_ADD_LINE_FULL(self) -> str:
+        return _("The line has no free individual address left.")
+
+    @property
+    def CATALOG_ADD_CERTIFICATES_LATER(self) -> str:
+        # KNX Secure: after several devices were added at once.
+        return _("The certificate of each device is asked for when it is downloaded.")
+
     @property
     def CATALOG_ADD_OK(self) -> str:
         return _("Added device: {name}")

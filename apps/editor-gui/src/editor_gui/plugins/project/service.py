@@ -1272,6 +1272,17 @@ class DeviceProduct:
         )
 
 
+@dataclass(frozen=True)
+class AddedDevices:
+    """What :meth:`ProjectService.add_same_devices` added, and what kept it from adding more."""
+
+    node_ids: list[int]
+    # The line has no free individual address left.
+    line_full: bool = False
+    # Why the next device was refused, as the user is told; "" when none was.
+    refused: str = ""
+
+
 type _StepKey = tuple[int, str, str]
 
 
@@ -4395,6 +4406,82 @@ class ProjectService(
             self._app_cache[hardware2program_ref_id] = app
         self._bump()
         return device_id
+
+    def add_same_devices(
+        self,
+        count: int,
+        label: Callable[[int], str],
+        *,
+        product_ref_id: str,
+        hardware2program_ref_id: str | None,
+        app: Application | None,
+        product: DeviceProduct,
+        secure_commissioning: bool | None = None,
+        space_id: int | None = None,
+        segment_id: int | None = None,
+    ) -> AddedDevices:
+        """Add ``count`` devices of one product as :meth:`add_device` adds one, all on the same
+        line, in one undo step named ``label(number added)``. The first one that is refused, or
+        that would get no individual address as the line is full, ends it; the ones before it
+        stay. Raises ``MediumError`` as :meth:`add_device`, nothing is added then."""
+        added: list[int] = []
+        if self._pid is None:
+            return AddedDevices(added)
+        segment_id = self._segment_for_new_device(segment_id, space_id)
+        # The reason of a refusal is returned with the number, not shown on its own.
+        token = raise_on_refusal.set(True)
+        try:
+            with self.one_undo_step(lambda: label(len(added)), atomic=True):
+                for _ in range(count):
+                    if self._line_full(segment_id, hardware2program_ref_id):
+                        return AddedDevices(added, line_full=True)
+                    try:
+                        node_id = self.add_device(
+                            product_ref_id,
+                            hardware2program_ref_id=hardware2program_ref_id,
+                            name="",
+                            app=app,
+                            product=product,
+                            secure_commissioning=secure_commissioning,
+                            space_id=space_id,
+                            segment_id=segment_id,
+                        )
+                    except MediumError:
+                        # The same for every device: the first one is refused already.
+                        raise
+                    except ValueError as exc:
+                        return AddedDevices(added, refused=str(exc))
+                    if node_id is None:
+                        break
+                    added.append(node_id)
+        finally:
+            raise_on_refusal.reset(token)
+        return AddedDevices(added)
+
+    def _segment_for_new_device(
+        self, segment_id: int | None, space_id: int | None
+    ) -> int | None:
+        """The segment :meth:`add_device` puts a device on: the one given, else the Current Line
+        of its space, else the default one."""
+        if segment_id is None and space_id is not None and self._pid is not None:
+            segment_id = self._svc.current_line_segment(self._pid, space_id)
+        return self._default_device_segment_id() if segment_id is None else segment_id
+
+    def _line_full(
+        self, segment_id: int | None, hardware2program_ref_id: str | None
+    ) -> bool:
+        """Whether a new device on ``segment_id`` finds no free individual address."""
+        if self._pid is None or segment_id is None:
+            return False
+        try:
+            self._svc.next_free_individual_address_for_segment(
+                self._pid,
+                segment_id,
+                coupler=self._starts_at_zero(hardware2program_ref_id, segment_id),
+            )
+        except ValueError:
+            return True
+        return False
 
     def set_param(self, device: Device, param_id: str, value: str) -> None:
         """A user edit of one parameter; raises ``ValueError`` when it is rejected."""
