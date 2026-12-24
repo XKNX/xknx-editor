@@ -45,6 +45,13 @@ from editor_gui.widgets.tables import (
     table_header_menu,
 )
 from editor_gui.widgets.tree import VisibleRows, row_height, tree_node
+from editor_gui.word_search import (
+    Words,
+    has_words,
+    missing_words,
+    search_text,
+    search_words,
+)
 from xknxeditor.proj.core.addressing import GroupAddressStyle
 from xknxeditor.proj.core.text_limits import MAX_NAME
 
@@ -79,6 +86,11 @@ class _PickerGroup:
     addresses: list[tuple[int, str]]
 
 
+# Of each group range by its id, its group addresses in the window for linking: the id, the text
+# shown and the text searched.
+_PickerTexts = dict[int, list[tuple[int, str, str]]]
+
+
 @dataclass
 class _PickerRows:
     """What the window for linking lists, worked out once for each ``source`` (the project's groups
@@ -86,9 +98,10 @@ class _PickerRows:
 
     source: list[Any]
     linked: set[int]
-    needle: str
+    words: Words
     groups: list[_PickerGroup]
     addresses: list[tuple[int, str]]
+    texts: _PickerTexts
 
 
 # Colour of the last value a group address was seen carrying, by what the object does with it
@@ -246,16 +259,16 @@ def _value_role(com_object: ComObject) -> tuple[str, imgui.ImVec4]:
 
 
 def _object_matches(
-    com_object: ComObject, get_links: GroupLinkResolver, needle: str
+    com_object: ComObject, get_links: GroupLinkResolver, words: Words
 ) -> bool:
-    """Whether a text in the object's row, or a group address linked to it, contains ``needle``
-    (casefolded)."""
-    if any(needle in text.casefold() for text in com_object_search_texts(com_object)):
-        return True
+    """Whether every one of ``words`` is in a text of the object's row or in a group address
+    linked to it."""
+    left = missing_words(words, search_text(com_object_search_texts(com_object)))
     db_id = com_object.db_id
-    return db_id is not None and any(
-        needle in text.casefold() for _aid, _ga_id, text, _sending in get_links(db_id)
-    )
+    if not left or db_id is None:
+        return not left
+    links = get_links(db_id)
+    return has_words(left, search_text(text for _aid, _ga, text, _sending in links))
 
 
 class GroupObjectsTable:
@@ -388,10 +401,10 @@ class GroupObjectsTable:
                 co.id for co in device.get_filtered_com_objects(list(self._module_ids))
             }
             com_objects = [co for co in com_objects if co.id in visible]
-        needle = self._object_search.casefold().strip()
-        if needle:
+        words = search_words(self._object_search)
+        if words:
             com_objects = [
-                co for co in com_objects if _object_matches(co, get_links, needle)
+                co for co in com_objects if _object_matches(co, get_links, words)
             ]
         self._selected.intersection_update(co.id for co in com_objects)
         # Bulk action: create + link a group address for every selected com-object.
@@ -1185,14 +1198,14 @@ class GroupObjectsTable:
             self._picker_filter = filter_box(
                 "##ga_filter", S.SEARCH_HINT, self._picker_filter
             )
-            needle = self._picker_filter.lower()
+            words = search_words(self._picker_filter)
             if imgui.begin_child("##ga_list", imgui.ImVec2(0.0, 0.0)):
                 # The group-address folder tree (ranges), collapsed by default; a filter shows
                 # the matching folders open. Without a tree, the addresses alone.
-                rows = self._rows_to_pick(get_all_group_addresses, already, needle)
+                rows = self._rows_to_pick(get_all_group_addresses, already, words)
                 self._picker_view.begin()
                 for group in rows.groups:
-                    self._render_picker_group(group, db_id, searching=bool(needle))
+                    self._render_picker_group(group, db_id, searching=bool(words))
                 self._render_picker_addresses(rows.addresses, db_id)
             imgui.end_child()
         imgui.end()
@@ -1201,7 +1214,7 @@ class GroupObjectsTable:
         self,
         get_all_group_addresses: GroupAddressCatalog,
         linked: set[int],
-        needle: str,
+        words: Words,
     ) -> _PickerRows:
         tree = self._get_ga_range_tree
         source: list[Any] = get_all_group_addresses() if tree is None else tree()
@@ -1210,15 +1223,18 @@ class GroupObjectsTable:
             rows is None
             or rows.source is not source
             or rows.linked != linked
-            or rows.needle != needle
+            or rows.words != words
         ):
             groups: list[_PickerGroup] = []
             addresses: list[tuple[int, str]] = []
+            texts: _PickerTexts = {}
             if tree is None:
-                addresses = _addresses_to_pick(source, linked, needle)
+                addresses = _addresses_to_pick(source, linked, words)
             else:
-                groups = _groups_to_pick(source, linked, needle)
-            rows = _PickerRows(source, linked, needle, groups, addresses)
+                # The texts stay the same until the project changes.
+                texts = rows.texts if rows and rows.source is source else {}
+                groups = _groups_to_pick(source, linked, words, texts)
+            rows = _PickerRows(source, linked, words, groups, addresses, texts)
             self._picker_rows = rows
         return rows
 
@@ -1263,28 +1279,39 @@ class GroupObjectsTable:
 
 
 def _addresses_to_pick(
-    addresses: Iterable[tuple[int, str]], linked: set[int], needle: str
+    addresses: Iterable[tuple[int, str]], linked: set[int], words: Words
 ) -> list[tuple[int, str]]:
     """The ``addresses`` not ``linked`` yet that match the search, each text on one line."""
     return [
         (ga_id, text.replace("\n", " "))
         for ga_id, text in addresses
-        if ga_id not in linked and needle in text.lower()
+        if ga_id not in linked and has_words(words, text.casefold())
     ]
 
 
 def _groups_to_pick(
-    nodes: Iterable[Any], linked: set[int], needle: str
+    nodes: Iterable[Any], linked: set[int], words: Words, texts: _PickerTexts
 ) -> list[_PickerGroup]:
     """The group ranges ``nodes`` with what is shown in them; while searching only those in which
-    a group address matches, also one that is linked already."""
+    a group address matches, also one that is linked already. The names of the ranges an address
+    is in count for it. ``texts`` keeps the texts of the addresses for the next search."""
     groups: list[_PickerGroup] = []
     for node in nodes:
-        texts = [(ga.id, f"{ga.text}  {ga.name}") for ga in node.group_addresses]
-        inner = _groups_to_pick(node.children, linked, needle)
-        if needle and not inner and not any(needle in t.lower() for _id, t in texts):
+        left = missing_words(words, (node.name or "").casefold())
+        inner = _groups_to_pick(node.children, linked, left, texts)
+        rows = texts.get(node.id)
+        if rows is None:
+            shown = [(ga.id, f"{ga.text}  {ga.name}") for ga in node.group_addresses]
+            rows = [
+                (ga_id, text.replace("\n", " "), text.casefold())
+                for ga_id, text in shown
+            ]
+            texts[node.id] = rows
+        if left:
+            rows = [row for row in rows if has_words(left, row[2])]
+        if words and not inner and not rows:
             continue
         label = ga_range_label(node).replace("\n", " ")
-        addresses = _addresses_to_pick(texts, linked, needle)
+        addresses = [(ga_id, text) for ga_id, text, _ in rows if ga_id not in linked]
         groups.append(_PickerGroup(node.id, label, inner, addresses))
     return groups

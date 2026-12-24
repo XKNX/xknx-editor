@@ -85,6 +85,13 @@ from editor_gui.widgets.tree import (
     same_row,
     tree_node,
 )
+from editor_gui.word_search import (
+    Words,
+    has_words,
+    missing_words,
+    search_text,
+    search_words,
+)
 from xknxeditor.proj.core.addressing import GroupAddressStyle
 from xknxeditor.proj.core.paste import AddressPool, place_range
 from xknxeditor.proj.core.rich_text import parse_rich_text, plain_text
@@ -327,7 +334,10 @@ class GroupAddressesPanel:
         self._take_requested_ga = take_requested_ga
         self._filter_text: str = ""
         self._filtered_tree: list[GroupRangeInfo] | None = None
-        self._filtered_query = ""
+        self._filtered_words: Words = ()
+        # Of each range in the filtered tree, the search texts of its group addresses: with
+        # thousands of them, typing on only looks through these.
+        self._ga_texts: dict[int, list[str]] = {}
         self._matches: dict[int, list[GroupAddressInfo]] = {}
         self._selected_ga_id: int | None = None
         # Com-object name/label map for the assignments table, cached by the project's revision (a
@@ -436,7 +446,7 @@ class GroupAddressesPanel:
             self._paste_dialog.render()
 
         if not tree:
-            self._update_matches(tree, "")
+            self._update_matches(tree, ())
             imgui.text_disabled(
                 S.TOOLS_SHIFT_NO_GAS if self._is_open() else S.GA_NO_PROJECT
             )
@@ -445,7 +455,7 @@ class GroupAddressesPanel:
         self._filter_text = filter_box(
             "##ga_filter", S.GA_TREE_FILTER_HINT, self._filter_text
         )
-        flt = self._filter_text.strip().lower()
+        words = search_words(self._filter_text)
 
         avail = imgui.get_content_region_avail()
         tree_height = max(avail.y * 0.6, 0.0)
@@ -458,9 +468,9 @@ class GroupAddressesPanel:
                 self._render_create_menu_items()
                 imgui.end_popup()
             self._shortcut_row = None
-            self._update_matches(tree, flt)
+            self._update_matches(tree, words)
             for node in tree:
-                self._render_range(node, flt, is_root=True)
+                self._render_range(node, words, is_root=True)
             if self._paste_dialog is not None:
                 self._paste_dialog.handle_shortcuts(self._shortcut_row)
             else:
@@ -572,9 +582,9 @@ class GroupAddressesPanel:
         end_dialog()
 
     def _render_range(
-        self, node: "GroupRangeInfo", flt: str = "", is_root: bool = False
+        self, node: "GroupRangeInfo", words: Words = (), is_root: bool = False
     ) -> None:
-        if flt and node.id not in self._matches:
+        if words and node.id not in self._matches:
             return  # while filtering, hide ranges with no match in them
         # Show the folder's main/middle-group number before its name (like the leaf GA rows),
         # e.g. "0  Safety" and "0/1  Alarm". Free style has no number, so this stays the name only.
@@ -582,7 +592,7 @@ class GroupAddressesPanel:
         number = getattr(node, "address", "")
         shown = f"{number}  {base}" if number else base
         label = f"{shown}##gr{node.id}"
-        if flt:
+        if words:
             imgui.set_next_item_open(True, imgui.Cond_.always)
         elif self._reveal_ga_id is not None and self._range_contains_ga(
             node, self._reveal_ga_id
@@ -627,9 +637,9 @@ class GroupAddressesPanel:
         if not open_node:
             return
         for child in node.children:
-            self._render_range(child, flt)
+            self._render_range(child, words)
         with leaf_rows():
-            self._render_group_addresses(node, flt)
+            self._render_group_addresses(node, words)
         imgui.tree_pop()
 
     def _drag_and_drop_range(
@@ -728,7 +738,7 @@ class GroupAddressesPanel:
             return PasteTarget("group_range", node.id)
         return None
 
-    def _render_group_addresses(self, node: "GroupRangeInfo", flt: str) -> None:
+    def _render_group_addresses(self, node: "GroupRangeInfo", words: Words) -> None:
         spacing = imgui.get_style().item_spacing.x
         # Drawn wherever they are.
         always = {
@@ -736,7 +746,7 @@ class GroupAddressesPanel:
             self._reveal_ga_id,
             *dragged_ids("group_address"),
         }
-        for ga in self._matches[node.id] if flt else node.group_addresses:
+        for ga in self._matches[node.id] if words else node.group_addresses:
             if row_out_of_view(keep=ga.id in always):
                 continue
             selected = ga.id == self._selected_ga_id and self._selected_range_id is None
@@ -822,47 +832,47 @@ class GroupAddressesPanel:
                 if lines:
                     imgui.set_tooltip("\n".join(lines))
 
-    @staticmethod
-    def _ga_matches(ga: "GroupAddressInfo", flt: str) -> bool:
-        return (
-            flt in ga.text.lower()
-            or flt in (ga.name or "").lower()
-            or flt in (ga.description or "").lower()
-        )
-
-    def _update_matches(self, tree: "list[GroupRangeInfo]", flt: str) -> None:
+    def _update_matches(self, tree: "list[GroupRangeInfo]", words: Words) -> None:
         # ProjectService returns a fresh tree when it can have changed. Keep the original nodes
         # for actions (e.g. moving a range must include its hidden addresses).
-        if not flt:
+        if not words:
             self._filtered_tree = None
             self._matches.clear()
+            self._ga_texts.clear()
             return
-        if tree is self._filtered_tree and flt == self._filtered_query:
+        if tree is self._filtered_tree and words == self._filtered_words:
             return
 
+        if tree is not self._filtered_tree:
+            self._ga_texts.clear()
+        texts = self._ga_texts
         matches: dict[int, list[GroupAddressInfo]] = {}
 
-        def visit(node: "GroupRangeInfo") -> None:
+        def matching(node: "GroupRangeInfo", left: Words) -> "list[GroupAddressInfo]":
+            if not left:
+                return node.group_addresses
+            if node.id not in texts:
+                texts[node.id] = [
+                    search_text((ga.text, ga.name, ga.description))
+                    for ga in node.group_addresses
+                ]
+            rows = zip(node.group_addresses, texts[node.id], strict=True)
+            return [ga for ga, text in rows if has_words(left, text)]
+
+        def visit(node: "GroupRangeInfo", words: Words) -> None:
+            # What the name and description of a range have counts for everything in it.
+            left = missing_words(words, search_text((node.name, node.description)))
             for child in node.children:
-                visit(child)
-            # A range found by its own name or description shows all its group addresses.
-            found = (
-                flt in (node.name or "").lower()
-                or flt in (node.description or "").lower()
-            )
-            rows = (
-                node.group_addresses
-                if found
-                else [ga for ga in node.group_addresses if self._ga_matches(ga, flt)]
-            )
-            if found or rows or any(child.id in matches for child in node.children):
+                visit(child, left)
+            rows = matching(node, left)
+            if not left or rows or any(child.id in matches for child in node.children):
                 matches[node.id] = rows
 
         for node in tree:
-            visit(node)
+            visit(node, words)
         self._matches = matches
         self._filtered_tree = tree
-        self._filtered_query = flt
+        self._filtered_words = words
 
     def _range_contains_ga(self, node: "GroupRangeInfo", ga_id: int) -> bool:
         if any(ga.id == ga_id for ga in node.group_addresses):

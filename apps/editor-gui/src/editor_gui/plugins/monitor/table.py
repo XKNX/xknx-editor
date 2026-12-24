@@ -49,6 +49,7 @@ from editor_gui.widgets.tables import (
     data_table_headers,
     row_selectable,
 )
+from editor_gui.word_search import Words, has_words, search_words
 from xknxeditor.proj.core.whole_file import write_whole
 
 if TYPE_CHECKING:
@@ -171,7 +172,7 @@ class TelegramView:
         self._view: list[MonitorRecord] = []
         self._pos = 0
         self._view_gen: int = -1
-        self._view_filter = ""
+        self._view_filter: Words = ()
         self._view_key: object = None
         self._last_rows = 0
         # Selected rows by record number, and the row clicked last.
@@ -228,11 +229,11 @@ class TelegramView:
         """Bring the shown rows up to date with the log, filtering in small steps."""
         log = self._channel.log
         key = (index.revision, get_locale())
-        needle = self.filter.strip().lower()
+        words = search_words(self.filter)
         rebuild: bool = (
-            needle != self._view_filter
+            words != self._view_filter
             or log.generation != self._view_gen
-            or (bool(needle) and key != self._view_key)
+            or (bool(words) and key != self._view_key)
         )
         if not rebuild:
             new = log.since(self._view_gen, len(self._source))
@@ -250,13 +251,13 @@ class TelegramView:
                 self._forget_range_start = True
             self._view = []
             self._pos = 0
-            self._view_filter = needle
+            self._view_filter = words
             self._view_key = key
             # By the records, not their numbers: a log that was replaced counts from 1 again, and
             # the selection would go over to other telegrams.
             known = {id(record) for record in self._source} if chosen else set[int]()
             self.selected = {r.number for r in chosen if id(r) in known}
-        if not needle:
+        if not words:
             self._view.extend(self._source[self._pos :])
             self._pos = len(self._source)
             return
@@ -265,7 +266,7 @@ class TelegramView:
         while self._pos < len(source):
             record = source[self._pos]
             record_cells(record, index, key)
-            if needle in record.haystack:
+            if has_words(words, record.haystack):
                 self._view.append(record)
             self._pos += 1
             if self._pos % 256 == 0 and time.perf_counter() > deadline:

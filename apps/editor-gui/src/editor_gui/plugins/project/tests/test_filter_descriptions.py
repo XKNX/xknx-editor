@@ -150,11 +150,24 @@ def test_group_addresses_and_their_groups_are_found_by_description(
         assert shown(text) == [*parents, "1/1/1  Light"]
     # A group found itself shows the group addresses in it, as a building part does.
     assert shown("shading") == [main, f"1/2  {second.name}", "1/2/1  Blind"]
-    assert shown("ventilation") == [other]
-    # The same by its name; the groups in it show only when they match too.
+    fan = [other, f"2/1  {fans.children[0].name}", "2/1/1  Fan"]
+    assert shown("ventilation") == fan
+    # The same by its name, with the groups in it.
     assert shown("WINDOWS") == [main, f"1/2  {second.name}", "1/2/1  Blind"]
     assert shown("lamps") == [*parents, "1/1/1  Light", "1/1/2  Socket"]
-    assert shown("upstairs") == [main]
+    everything = [
+        *parents,
+        "1/1/1  Light",
+        "1/1/2  Socket",
+        f"1/2  {second.name}",
+        "1/2/1  Blind",
+    ]
+    assert shown("upstairs") == everything
+    # Several words in any order, also those of the groups above.
+    for text in ("light lamps", "LAMPS light", "ceiling upstairs", "hall 1/1/1 lamps"):
+        assert shown(text) == [*parents, "1/1/1  Light"], text
+    assert shown("shading upstairs") == [main, f"1/2  {second.name}", "1/2/1  Blind"]
+    assert shown("light windows") == [] and shown("light nothing") == []
     # Names and addresses are found as before.
     assert shown("socket") == [*parents, "1/1/2  Socket"]
     assert shown("2/1/1")[-1] == "2/1/1  Fan"
@@ -196,14 +209,32 @@ def test_devices_areas_lines_and_segments_are_found_by_description(
     assert shown("CEILING") == [area, office, "1.1.5  Dimmer"]
     assert shown("attic") == [area, "1.2 Roof", "1.2.1  Lost"]
     assert shown("drawer")[-1].endswith("Spare")
-    # An element found itself shows the devices directly in it.
-    assert shown("whole building") == [area, "1.0.1  Switch"]
-    assert shown("first floor") == [area, office, "1.1.0  Coupler", "1.1.5  Dimmer"]
+    # An element found itself shows everything in it.
+    everything = shown("")
+    in_area = everything[: everything.index("1.0.1  Switch") + 1]
+    in_office = [area, *in_area[in_area.index(office) : in_area.index("1.2 Roof")]]
+    assert len(in_office) == 7
+    assert shown("whole building") == in_area
+    assert shown("first floor") == in_office
     assert shown("outside") == [area, office, segment, "1.1.6  Sensor"]
     # The same by its name.
-    assert shown("HOUSE") == [area, "1.0.1  Switch"]
-    assert shown("office") == [area, office, "1.1.0  Coupler", "1.1.5  Dimmer"]
+    assert shown("HOUSE") == in_area
+    assert shown("office") == in_office
     assert shown("garden") == [area, office, segment, "1.1.6  Sensor"]
+    # Several words in any order, also those of the area, the line and the segment.
+    for text in (
+        "dimmer office",
+        "OFFICE dimmer",
+        "house ceiling",
+        "floor 1.1.5 house",
+    ):
+        assert shown(text) == [area, office, "1.1.5  Dimmer"], text
+    assert shown("sensor yard") == [] and shown("sensor roof") == []
+    for text in ("sensor garden", "outside office sensor", "house garden"):
+        assert shown(text) == [area, office, segment, "1.1.6  Sensor"], text
+    assert shown("building switch 1.0.1") == [area, "1.0.1  Switch"]
+    assert shown("drawer spare")[-1].endswith("Spare")
+    assert shown("dimmer nothing") == [] and shown("house spare") == []
     # The tree shows the area's name and description in place of its main line's.
     assert shown("riser") == [] and shown("trunk") == []
     # Names and addresses are found as before.
@@ -219,12 +250,29 @@ def test_an_empty_line_or_segment_is_found(
     line.description = "First floor"
     panel = _topology([], lambda: [Area(1, 1, "House")], lambda _a: [line])
     shown = _shown(monkeypatch, topology, panel)
-    assert shown("house") == ["1.0 House"]
+    assert shown("house")[:2] == ["1.0 House", "1.1 Office"]
+    assert "Garden" in shown("house")[2]
     for text in ("first", "office"):
-        assert shown(text) == ["1.0 House", "1.1 Office"]
+        rows = shown(text)
+        assert rows[:2] == ["1.0 House", "1.1 Office"] and "Garden" in rows[2]
     for text in ("outside", "garden"):
         rows = shown(text)
         assert rows[:2] == ["1.0 House", "1.1 Office"] and "Garden" in rows[2]
+
+
+def test_an_empty_group_is_found(
+    project: ProjectService, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    light = project.create_group_address("1/1/1", "Light")
+    assert light is not None
+    main = project.get_group_range_tree()[0]
+    project.rename_group_range(main.id, "Upstairs")
+    project.rename_group_range(main.children[0].id, "Lamps")
+    project.remove_group_address(light)
+    shown = _shown(monkeypatch, group_addresses, _group_addresses(project))
+    for text in ("lamps", "lamps upstairs", "UPSTAIRS lamps"):
+        assert shown(text) == ["1  Upstairs", "1/1  Lamps"], text
+    assert shown("lamps cellar") == []
 
 
 def test_building_parts_devices_functions_and_trades_are_found_by_description(

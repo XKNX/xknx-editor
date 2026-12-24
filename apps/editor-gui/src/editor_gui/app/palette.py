@@ -11,11 +11,11 @@ from editor_gui.app.settings_pages import _language_items  # pyright: ignore[rep
 from editor_gui.device import device_label
 from editor_gui.languages import product_language
 from editor_gui.plugins.project.strings import S as PROJECT_S
-from editor_gui.settings_model import matches
 from editor_gui.strings import S, get_locale
 from editor_gui.theme import theme_menu_groups
 from editor_gui.widgets.dpi import px
 from editor_gui.widgets.filter_box import filter_box
+from editor_gui.word_search import matches
 
 
 @dataclass(frozen=True, slots=True)

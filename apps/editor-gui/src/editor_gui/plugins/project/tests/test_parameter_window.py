@@ -304,6 +304,11 @@ def test_the_search_shows_the_matching_parameters_of_every_page(
     # By the name of a page: all of it.
     assert _search(window, a, "main") == [{MODE, OTHER, TIME}]
     assert _search(window, a, "nowhere") == []
+    # Several words in any order: of the label, the value and the page.
+    for text in ("main mode", "MODE main"):
+        assert _search(window, a, text) == [{MODE}], text
+    assert _search(window, a, "hall title") == [{TITLE}]
+    assert _search(window, a, "hall main") == []
     everything = [{lamp(n), lamp(n, 2)} for n in (1, 2, 3)]
     window.enter("##param_filter", "")
     assert window.pages.keys()
@@ -330,6 +335,23 @@ def test_the_search_in_the_channels_shows_the_matching_rows(
     window.open_channels()
     window.enter(window.cell(a, 2, 2), "Kitchen")
     window.enter("##module_filter", "kitchen")
+    rows = [n for n in (1, 2, 3) if window.cell(a, n) in window.rects]
+    assert rows == [2]
+    # Several words in any order, also with the title of the table.
+    for text, expected in (
+        ("2 kitchen", [2]),
+        ("KITCHEN 2", [2]),
+        ("kitchen 3", []),
+        ("kitchen lamp", [2]),
+        ("lamp", [1, 2, 3]),
+    ):
+        window.enter("##module_filter", text)
+        rows = [n for n in (1, 2, 3) if window.cell(a, n) in window.rects]
+        assert rows == expected, text
+    # A row edited while searching stays, also once it matches no more.
+    window.enter("##module_filter", "kitchen")
+    window.enter(window.cell(a, 2, 2), "Hall")
+    window.frames(2)
     rows = [n for n in (1, 2, 3) if window.cell(a, n) in window.rects]
     assert rows == [2]
 

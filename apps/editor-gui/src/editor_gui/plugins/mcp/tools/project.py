@@ -71,6 +71,12 @@ from editor_gui.plugins.project.strings import S as PROJECT_S
 from editor_gui.settings import config_dir, export_schema
 from editor_gui.strings import S as APP_S
 from editor_gui.time_format import time_pattern, time_text, unit_text
+from editor_gui.word_search import (
+    Words,
+    has_words,
+    missing_words,
+    search_words,
+)
 from xknxeditor.proj.core.dpt import normalize_datapoint_type
 from xknxeditor.proj.core.ga_export import CSV_SEPARATORS, GaCsvExport
 from xknxeditor.proj.core.medium import (
@@ -806,11 +812,12 @@ def _ui_node(
     return {"kind": type(node).__name__.removeprefix("Ui").lower()}
 
 
-def _search_node(node: Any, needle: str, path: str = "0") -> dict[str, Any] | None:
+def _search_node(node: Any, words: Words, path: str = "0") -> dict[str, Any] | None:
     """``node`` as :func:`_ui_node` returns it, pruned to what the parameter view's search filter
-    shows for ``needle`` (lower case): a parameter whose label or shown value contains it, a button
-    whose text contains it, and the tabs/blocks leading to them. A tab or block whose heading contains it
-    comes with all its content. ``None`` when nothing in ``node`` matches."""
+    shows for ``words``: a parameter that has each of them in its label or shown value, a button
+    that has them in its text, and the tabs/blocks leading to them. The words in the heading of
+    a tab or block count for everything in it; one that has them all comes with all its content.
+    ``None`` when nothing in ``node`` matches."""
     from xknxeditor.prod.parser_v2.ui import (
         UiButton,
         UiParameter,
@@ -819,18 +826,20 @@ def _search_node(node: Any, needle: str, path: str = "0") -> dict[str, Any] | No
     )
 
     if isinstance(node, UiParameter):
-        return _ui_node(node, False, path) if parameter_matches(node, needle) else None
+        return _ui_node(node, False, path) if parameter_matches(node, words) else None
     if isinstance(node, UiButton):
-        return _ui_node(node, False, path) if needle in node.text.lower() else None
+        found = has_words(words, node.text.casefold())
+        return _ui_node(node, False, path) if found else None
     if not isinstance(node, (UiTab, UiParameterBlock)) or hidden_block(node):
         return None
     heading = getattr(node, "text", None) or getattr(node, "name", None) or ""
-    if needle in heading.lower():
+    left = missing_words(words, heading.casefold())
+    if not left:
         return _ui_node(node, False, path)
     children = [
         d
         for i, ch in enumerate(node.children)
-        if (d := _search_node(ch, needle, f"{path}.{i}")) is not None
+        if (d := _search_node(ch, left, f"{path}.{i}")) is not None
     ]
     if not children:
         return None
@@ -1265,13 +1274,13 @@ def _activation_hint(device: Any, ref_id: str) -> str:
 
 
 def hidden_parameter_rows(
-    device: Any, compact: bool, *, modified_only: bool = False, needle: str = ""
+    device: Any, compact: bool, *, modified_only: bool = False, words: Words = ()
 ) -> list[dict[str, Any]]:
     """The parameters the device's configuration hides now, once each, with ``visible: false``
     and the ``section`` (tabs and blocks, outermost first) of the first place they appear in.
     Parameters no user ever sees (Access None, or in a block that is never shown) are left out;
-    ``modified_only`` keeps those whose value differs from their default, ``needle`` those whose
-    label or shown value contains it."""
+    ``modified_only`` keeps those whose value differs from their default, ``words`` those that
+    have each of them in their label or shown value."""
     from dataclasses import replace
 
     from xknxeditor.namespaces.intermediate.access_t import Access
@@ -1299,7 +1308,7 @@ def hidden_parameter_rows(
         )
         if modified_only and parameter.value == parameter.default_value:
             continue
-        if needle and not parameter_matches(parameter, needle):
+        if not parameter_matches(parameter, words):
             continue
         row = (
             _compact_parameter_dict(parameter)
@@ -2976,9 +2985,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         e.g. "240 seconds (00:04 hh:mm)", and its ``widget`` the ``unit`` that ``value``, min and
         max count and the ``format`` it is shown in, if any. ``suffix`` is the text the parameter view
         shows after the field, mostly the unit (e.g. "%"). Optional ``search``
-        keeps only items whose label or value, as the parameter view shows it (an enum's
-        value_label), contains it (case-insensitive) — use it on a large device
-        instead of pulling every parameter; project_parameter_tree(search=...) gives each match
+        keeps only items that have each of its words, in any order, in their label or value, as
+        the parameter view shows it (an enum's value_label; case-insensitive) — use it on a large
+        device instead of pulling every parameter; project_parameter_tree(search=...) gives each match
         with its tab/block, which tells repeated labels (one per channel) apart. ``modified_only`` keeps only the parameters whose value
         differs from their default (those the parameter view marks as changed). ``compact`` gives
         each item only ref_id, label and value (plus value_label for an enum, value_text for a
@@ -3013,7 +3022,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 "include_hidden lists the whole device; pass it without subtree_id and use "
                 "search, each hidden parameter carries its section"
             )
-        needle = (search or "").strip()
+        words = search_words(search or "")
 
         def _read() -> list[dict[str, Any]]:
             device = _require_device(node_id, device_address)
@@ -3026,7 +3035,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 else parameter_dict(p, include_choices=False)
                 for p in _collect_ui_parameters(roots)
                 if (not modified_only or p.value != p.default_value)
-                and (not needle or parameter_matches(p, needle))
+                and parameter_matches(p, words)
             ]
             displays = display_text_dicts(device, list(device.get_ui()))
             for row in rows:
@@ -3036,7 +3045,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 for row in rows:
                     row["visible"] = True
                 rows += hidden_parameter_rows(
-                    device, compact, modified_only=modified_only, needle=needle
+                    device, compact, modified_only=modified_only, words=words
                 )
             return rows
 
@@ -3055,11 +3064,12 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         ``device_address`` (an individual address like "1.0.30"); pass exactly one. Group
         headings distinguish repeated labels for different channels, buttons or display levels.
 
-        ``search`` filters the tree like the search field of the parameter view (case-insensitive
-        substring): it keeps the parameters whose label or shown value (an enum's value_label) and
-        the buttons whose text contain it, with the tabs/blocks leading to them, and a tab or block whose heading contains it with all
-        its content. Every match so comes with its section (e.g. which channel's "Function" it
-        is) and the section ids for a scoped read. Combine it with ``subtree_id`` to search one
+        ``search`` filters the tree like the search field of the parameter view (case-insensitive,
+        each word anywhere, in any order): it keeps the parameters that have every word in their
+        label or shown value (an enum's value_label) or in the headings above them, the buttons
+        likewise by their text, with the tabs/blocks leading to them, and a tab or block whose
+        headings have every word with all its content. Every match so comes with its section (e.g.
+        which channel's "Function" it is) and the section ids for a scoped read. Combine it with ``subtree_id`` to search one
         section; not with ``outline``. A search that matches nothing returns no items.
         Returns {items, count, outline, tree_token}; count is the number of top-level nodes. Node
         fields depend on kind:
@@ -3096,8 +3106,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         Pass a parameter's ref_id as parameter_ref_id to project_get_parameter/project_set_parameter.
         This reads project configuration."""
 
-        needle = (search or "").lower().strip()
-        if needle and outline:
+        words = search_words(search or "")
+        if words and outline:
             raise ToolError(
                 "search returns the matching nodes; pass it without outline"
             )
@@ -3113,11 +3123,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 scoped = [
                     (str(i), n) for i, n in enumerate(roots) if not hidden_block(n)
                 ]
-            if needle:
+            if words:
                 rows = [
-                    d
-                    for p, n in scoped
-                    if (d := _search_node(n, needle, p)) is not None
+                    d for p, n in scoped if (d := _search_node(n, words, p)) is not None
                 ]
                 return {
                     "items": rows,
