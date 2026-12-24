@@ -58,7 +58,12 @@ from editor_gui.dpt import dpt_from_token
 from editor_gui.parameter_search import value_display
 from editor_gui.plugin_providers import fixed_priority, native_blob_names
 from editor_gui.plugins.connection.strings import S as CONNECTION_S
+from editor_gui.plugins.project.applications_ahead import (
+    ApplicationsAhead,
+    applications_by_use,
+)
 from editor_gui.plugins.project.code_page import code_page_text
+from editor_gui.plugins.project.device_loading import DeviceLoader
 from editor_gui.plugins.project.element_status import status_label, usage_label
 from editor_gui.plugins.project.extended_copy import (
     ExtendedCopyOptions,
@@ -1380,6 +1385,8 @@ class ProjectService(
         # whether the running edit looks for them.
         self._unsecured: set[int] = set()
         self._noticing_unsecured = False
+        # Those secured before the first such edit of the running undo step; None outside one.
+        self._secured_before_step: set[int] | None = None
         # The devices whose security tables edits have made too large, not told yet, with the
         # sizes from before (see noticing_outgrown), and whether the running edit looks for them.
         self._outgrown_before: dict[int, tuple[int, int]] = {}
@@ -1436,10 +1443,12 @@ class ProjectService(
         self._product_running = False
         self._product_again = False
         self._product_results: list[tuple[_ProductJob, dict[str, Row]]] = []
-        # Applications loading in the background, and those that failed to load (their devices
-        # are then built without a snapshot, which shows them as not loadable).
+        # Loads and evaluates the devices shown, and the applications that failed to load (their
+        # devices are then built without a snapshot, which shows them as not loadable).
+        self._device_loader = DeviceLoader(
+            lambda: self._selected_node_id, lambda: self.wake_ui()
+        )
         self._loading_lock = threading.Lock()
-        self._loading: set[str] = set()
         self._failed_loads: set[str] = set()
         self._handled_failures: set[str] = set()
         # Bumped whenever the project changes (_reset); a background load started for an earlier
@@ -1463,6 +1472,8 @@ class ProjectService(
         # Whether the user works in the app just now (set by the app): the evaluation in the
         # background waits for a pause, its Python code would slow every frame down.
         self.ui_busy: Callable[[], bool] = lambda: False
+        # Starts the next frame at once (any thread; set by the app).
+        self.wake_ui: Callable[[], None] = lambda: None
         self._areas_cache: list[_Area] | None = None
         self._lines_cache: dict[int, list[_Line]] | None = None
         # All group addresses with what they were read at (see _grouped_addresses), and the list
@@ -1522,11 +1533,15 @@ class ProjectService(
         # between a few devices is instant instead of re-parsing each time. Older ones are released.
         self._dynui_lru: list[int] = []
         self._dynui_keep = 3
-        # Devices whose evaluated parameters were used since the last frame ended, and those
-        # outside the selection that were used in the frame before (see release_unused_dynamic_ui).
+        # Devices whose evaluated parameters were used since the last frame ended, and those used
+        # before and not released yet (see release_unused_dynamic_ui), by their object's identity.
         self._dynui_used: dict[int, Device] = {}
         self._dynui_idle: dict[int, Device] = {}
         self._navigation = _NavigationState()
+        # Loads the project's applications while the user pauses, and the project it did so for
+        # (its load generation).
+        self._applications_ahead = ApplicationsAhead(lambda: self.ui_busy())
+        self._ahead_generation = -1
         # Re-instantiate a device's persisted com-objects on a function/mode parameter change, scoped
         # to exactly the objects that parameter controls (its ChooseWhenNode branches). Only the
         # objects the parameter governs are added/removed; channels and globals stay as configured.
@@ -3079,8 +3094,8 @@ class ProjectService(
         self._source_cache.clear()
         self._imported_programs = None
         self._unavailable_products.clear()
+        self._device_loader.clear()
         with self._loading_lock:
-            self._loading.clear()
             self._failed_loads.clear()
             self._load_generation += 1
         with self._recheck_lock:
@@ -3090,6 +3105,7 @@ class ProjectService(
             self._calculated_anew.clear()
             self._calculated_pending.clear()
         self._calculated_stored = 0
+        self._applications_ahead.stop()
         self._handled_failures.clear()
         self._read_code_page()
 
@@ -3153,9 +3169,27 @@ class ProjectService(
         for i, d in enumerate(self._devices_cache):
             if d.node_id == node_id:
                 self._keep_rejected_inputs(d, rebuilt)
+                if d.evaluated and self._shown_in_editor(node_id, rebuilt.app):
+                    # Restored from its snapshot, as after a refused edit: its pages stay.
+                    rebuilt.dynamic_ui  # noqa: B018 - evaluates it
                 self._devices_cache[i] = rebuilt
                 self._object_index = None
+                self._forget_replaced(d)
                 return
+
+    def _shown_in_editor(self, node_id: int, app: Application | None) -> bool:
+        """Whether the editor shows the device, or did last: the selected one and those edited
+        together with it."""
+        if node_id in self._dynui_lru:
+            return True
+        if app is None or node_id not in self._selected_node_ids:
+            return False
+        return any(
+            d.node_id == self._selected_node_id
+            and d.app is not None
+            and d.app.id == app.id
+            for d in self._devices_cache or ()
+        )
 
     @staticmethod
     def _keep_rejected_inputs(replaced: Device, device: Device) -> None:
@@ -3305,6 +3339,37 @@ class ProjectService(
         frame)."""
         if self._calculated_pending:
             self._store_calculated()
+
+    def _load_ahead_anew(self, dropped: Iterable[Application]) -> None:
+        """The devices get other applications (any thread, with the lock held): stop loading the
+        ones before ahead, begin again once the devices are built, and no longer keep those in
+        ``dropped`` in memory that none uses any more."""
+        self._applications_ahead.stop()
+        self._ahead_generation = -1
+        used = {id(app) for app in self._app_cache.values()}
+        for app in dropped:
+            if id(app) not in used:
+                app.discard()
+
+    @io_guarded(lambda: None)
+    def load_applications_ahead(self) -> None:
+        """Begin to load the open project's applications ahead, once it is open and the user
+        pauses (main thread, every frame; see ApplicationsAhead). Not where so little memory is
+        free that only one device stays evaluated (see set_resident_devices)."""
+        if (
+            self._ahead_generation == self._load_generation
+            or not self.is_open
+            or self.loading
+            or self._devices_cache is None
+            or self._devices_cache_version != self._version
+            or self._dynui_keep <= 1
+            or self.ui_busy()
+            # Being evaluated again after an update, which loads them.
+            or self._recheck_queue
+        ):
+            return
+        self._ahead_generation = self._load_generation
+        self._applications_ahead.start(applications_by_use(self._devices_cache))
 
     @property
     def revision(self) -> int:
@@ -3746,7 +3811,13 @@ class ProjectService(
                     device_id=row.id,
                     app=app.id,
                 )
-            device = _compute_device(self._device_inputs(row, app.id), app)
+            # A device that is shown would be evaluated again at once.
+            shown = self._shown_in_editor(row.id, app)
+            device = _compute_device(
+                self._device_inputs(row, app.id), app, release=not shown
+            )
+            if shown and device.evaluated:
+                self._note_dynamic_ui_use(device)
             self._build_keys[row.id] = _device_source_key(row)
             return device
         except Exception as e:
@@ -3950,6 +4021,10 @@ class ProjectService(
             )
             self._devices_cache = devices
             self._object_index = None
+            reused = {id(d) for d in devices}
+            for old in previous.values():
+                if id(old) not in reused:
+                    self._forget_replaced(old)
             self._unloaded_devices = unloaded
             self._devices_cache_version = self._version
         return self._devices_cache
@@ -3961,24 +4036,22 @@ class ProjectService(
         return self._unloaded_devices
 
     def application_ready(self, device: Device) -> bool:
-        """Whether ``device``'s application is loaded. If not, it is loaded in the background and
-        this answers ``False`` until it is; a device restored from its snapshot loads it only
+        """Whether the parameters of ``device`` can be shown. If not, its application is loaded
+        and its parameters are evaluated in the background and this answers ``False`` until they
+        are (see DeviceLoader); a device restored from its snapshot loads its application only
         when it is used."""
         app = device.app
-        if app is None or app.loaded or device.evaluated:
+        if app is None or device.parameters_ready:
             return True
         with self._loading_lock:
-            failed = app.id in self._failed_loads
-            if not failed and app.id not in self._loading:
-                self._loading.add(app.id)
-                generation = self._load_generation
-                threading.Thread(
-                    target=self._load_application,
-                    args=(app, generation),
-                    name="application-load",
-                    daemon=True,
-                ).start()
-        if failed and app.id not in self._handled_failures:
+            # Not once another load of it worked: its devices are then shown as any other.
+            failed = app.id in self._failed_loads and not app.loaded
+            generation = self._load_generation
+        if not failed:
+            return self._device_loader.ready(
+                device, lambda: self._load_application(app, generation)
+            )
+        if app.id not in self._handled_failures:
             # Build its devices again from their application, which reports them as not
             # loadable, as a project open without snapshots does. Drop every cached wrapper for
             # this application id, not just this instance: two hardware programs can resolve to the
@@ -3991,7 +4064,8 @@ class ProjectService(
             self._bump()
         return False
 
-    def _load_application(self, app: Application, generation: int) -> None:
+    def _load_application(self, app: Application, generation: int) -> bool:
+        """Load ``app`` (any thread); whether it could be loaded."""
         try:
             app.resolved()
         except Exception as e:
@@ -4004,10 +4078,8 @@ class ProjectService(
                 # A load started for an earlier project must not write into the current one.
                 if generation == self._load_generation:
                     self._failed_loads.add(app.id)
-        finally:
-            with self._loading_lock:
-                if generation == self._load_generation:
-                    self._loading.discard(app.id)
+            return False
+        return True
 
     def find_device_by_node_id(self, node_id: int) -> Device | None:
         return next((d for d in self.devices if d.node_id == node_id), None)
@@ -7675,8 +7747,9 @@ class ProjectService(
             yield
             return
         pid, start = self._pid, self._svc.cursor(self._pid)
-        # Once for all edits: one can fill a table that a later one empties.
-        with self.noticing_outgrown():
+        # Once for all edits: one can fill a table that a later one empties, and each look at
+        # what is secured evaluates the whole project.
+        with self.noticing_outgrown(), self._noticing_unsecured_once():
             try:
                 with (
                     self._svc.keep_security_tables(pid),

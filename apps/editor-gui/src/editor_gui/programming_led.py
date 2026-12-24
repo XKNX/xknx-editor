@@ -276,7 +276,7 @@ class ProgrammingLed:
             address = self._led.address if self._led is not None else ""
             until = time.monotonic() + _SLOT_TIMEOUT
             while not (
-                free := connection.begin_operation("programming_led_off", address)
+                free := connection.begin_operation("programming_mode_off", address)
             ):
                 if time.monotonic() >= until:
                     break
@@ -307,9 +307,9 @@ def switches_with(
     async def switch(
         led: Led, on: bool, before_write: Callable[[], None] | None
     ) -> None:
-        from xknxeditor.download.programming_led import switch_programming_led
+        from xknxeditor.download.commissioning import switch_programming_mode
 
-        await switch_programming_led(
+        await switch_programming_mode(
             xknx,
             led.address,
             on,
@@ -317,6 +317,7 @@ def switches_with(
             master=await master(),
             access_key=access_key,
             before_write=before_write,
+            verify=True,
         )
 
     return switch

@@ -1655,6 +1655,9 @@ msgstr "Die Passwörter stimmen nicht überein."
 msgid "A project with KNX Secure devices needs a password: it protects their keys in the project and in its exports."
 msgstr "Ein Projekt mit KNX Secure Geräten braucht ein Passwort: Es schützt deren Schlüssel im Projekt und in seinen Exporten."
 
+msgid "The history of this project still holds keys of KNX Secure devices. Without a password they would be readable in the project file."
+msgstr "Die Historie dieses Projekts enthält noch Schlüssel von KNX Secure Geräten. Ohne Passwort wären sie in der Projektdatei lesbar."
+
 msgid "The other project is protected with a password. Enter it to compare:"
 msgstr "Das andere Projekt ist mit einem Passwort geschützt. Geben Sie es zum Vergleichen ein:"
 
@@ -6157,20 +6160,14 @@ msgstr "Verbunden: {addresses}"
 msgid "Pairs that already share a group address are left out, unless you enter a new one."
 msgstr "Paare mit einer gemeinsamen Gruppenadresse werden ausgelassen, außer Sie geben eine neue ein."
 
-msgid "Switch Programming LED On"
-msgstr "Programmier-LED einschalten"
+msgid "Switch Programming Mode On"
+msgstr "Programmiermodus einschalten"
 
-msgid "Switch Programming LED Off"
-msgstr "Programmier-LED ausschalten"
+msgid "Switch Programming Mode Off"
+msgstr "Programmiermodus ausschalten"
 
-msgid "Shows which of several devices this one is. While its programming LED is on, the device is in programming mode. The LED goes off by itself after 10 minutes, before a download, and when you disconnect, close the project or exit."
-msgstr "Zeigt, welches von mehreren Geräten dieses ist. Solange die Programmier-LED leuchtet, ist das Gerät im Programmiermodus. Die LED geht von selbst aus: nach 10 Minuten, vor einer Programmierung und wenn Sie trennen, das Projekt schließen oder beenden."
-
-msgid "The programming LED of {device} is switched off first."
-msgstr "Vorher wird die Programmier-LED von {device} ausgeschaltet."
-
-msgid "The programming LED is on and goes off in {time}."
-msgstr "Die Programmier-LED leuchtet und geht in {time} aus."
+msgid "The device is in programming mode, its programming LED is on. This ends in {time}."
+msgstr "Das Gerät ist im Programmiermodus, seine Programmier-LED leuchtet. Er endet in {time}."
 
 msgid "{device} did not confirm that its programming LED is off. If it is still on, the device may take the next individual address that is assigned. Check the LED on the device."
 msgstr "{device} hat nicht bestätigt, dass die Programmier-LED aus ist. Leuchtet sie noch, übernimmt das Gerät womöglich die nächste physikalische Adresse, die vergeben wird. Prüfen Sie die LED am Gerät."
@@ -6180,12 +6177,6 @@ msgstr "Die Programmier-LED von {device} leuchtet und ließ sich nicht ausschalt
 
 msgid "The programming LED of {address} can't be switched from here: the editor does not know how for this type of device ({mask}). Press the programming button on the device instead."
 msgstr "Die Programmier-LED von {address} lässt sich von hier aus nicht schalten: Der Editor weiß nicht, wie das bei diesem Gerätetyp geht ({mask}). Drücken Sie stattdessen die Programmiertaste am Gerät."
-
-msgid "Not possible while a bus operation is running or waiting"
-msgstr "Nicht möglich, solange ein Busvorgang läuft oder wartet"
-
-msgid "Block Bus Writes is on (Settings > Connection)"
-msgstr "„Schreiben auf den Bus sperren“ ist eingeschaltet (Einstellungen > Verbindung)"
 
 msgid "{device} did not confirm that its programming LED is off, and may take the address meant for another device. Check the LED on the device, then try again."
 msgstr "{device} hat nicht bestätigt, dass die Programmier-LED aus ist, und übernimmt womöglich die Adresse, die für ein anderes Gerät gedacht ist. Prüfen Sie die LED am Gerät und versuchen Sie es dann erneut."

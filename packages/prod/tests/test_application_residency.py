@@ -2,6 +2,7 @@
 many as their estimated memory fits in the budget."""
 
 import gc
+import tracemalloc
 import weakref
 from collections import OrderedDict
 from collections.abc import Callable
@@ -15,8 +16,13 @@ import pytest
 
 import xknxeditor.prod.application as application_module
 from xknxeditor.prod import parse_application_xml
-from xknxeditor.prod.application import Application, unload_idle_applications
+from xknxeditor.prod.application import (
+    Application,
+    cached_applications,
+    unload_idle_applications,
+)
 from xknxeditor.prod.archive import Archive
+from xknxeditor.prod.parse_cache import set_tree_code
 from xknxeditor.prod.parser_v2.dynamic import DynamicTreeBuilder, DynamicUI
 from xknxeditor.prod.registry import ApplicationFacts
 
@@ -31,6 +37,9 @@ def _isolated_residency(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(application_module, "_memory", {})
     # A budget no application fits in: only the one used last stays.
     monkeypatch.setattr(application_module, "_budget", [0])
+    monkeypatch.setattr(application_module, "_given", [None])
+    monkeypatch.setattr(application_module, "_budget_now", [None])
+    monkeypatch.setattr(application_module, "_most", [0])
 
 
 def _parse() -> Application:
@@ -110,12 +119,112 @@ def test_applications_stay_while_they_fit_in_the_budget() -> None:
     assert second._program is None
 
 
-def test_the_estimate_follows_the_size_of_the_xml() -> None:
-    app = _parse()
+def _xml() -> tuple[str, bytes]:
     with Archive(str(_FIXTURE)) as archive:
         mid = min(archive.manufacturer_ids)
-        _app_id, xml = next(iter(archive.get_application_xmls(mid).items()))
-    assert application_module._memory[app.id] == len(xml) * 5
+        return mid, next(iter(archive.get_application_xmls(mid).values()))
+
+
+def test_the_estimate_follows_the_size_of_the_xml_without_a_cache_entry() -> None:
+    app = _parse()
+    assert application_module._memory[app.id] == len(_xml()[1]) * 5
+
+
+def test_the_estimate_is_what_a_cached_application_takes(tmp_path: Path) -> None:
+    """Never less, and not much more: a host with little memory keeps as many as fit."""
+    mid, xml = _xml()
+    set_tree_code("residency test")
+    try:
+        parse_application_xml(xml, mid, cache_dir=tmp_path, source="product")
+        cached_applications("product", mid, cache_dir=tmp_path)  # imports, first use
+        gc.collect()
+        tracemalloc.start()
+        try:
+            loaded = cached_applications("product", mid, cache_dir=tmp_path)
+            gc.collect()
+            taken, _peak = tracemalloc.get_traced_memory()
+        finally:
+            tracemalloc.stop()
+    finally:
+        set_tree_code(None)
+    assert loaded is not None
+    estimate = application_module._memory[loaded[0].id]
+    assert taken < estimate < 2 * taken
+
+
+def test_applications_stop_growing_while_memory_is_short() -> None:
+    first, _ = _reloadable()
+    estimate = application_module._memory[first.id]
+    second, third = _unloaded(first, _parse), _unloaded(first, _parse)
+    free = [10 * estimate]
+    application_module.set_resident_budget(
+        3 * estimate, now=lambda most: most + free[0]
+    )
+    first.resolved()
+    second.resolved()
+    assert first.loaded and second.loaded
+
+    free[0] = 0  # another program took it
+    third.resolved()
+    assert not first.loaded  # replaced, and no more than before
+    assert second.loaded and third.loaded
+    first.resolved()
+    assert not second.loaded
+    assert third.loaded and first.loaded
+
+    free[0] = 10 * estimate
+    second.resolved()
+    assert first.loaded and second.loaded and third.loaded
+    assert application_module.resident_budget() == 3 * estimate
+
+
+def test_an_application_that_could_not_be_loaded_took_no_memory() -> None:
+    first, _ = _reloadable()
+    estimate = application_module._memory[first.id]
+    application_module.set_resident_budget(9 * estimate, now=lambda most: most)
+    application_module._most[0] = 0
+
+    def fail() -> Application:
+        raise ValueError("broken application")
+
+    with (
+        pytest.raises(ValueError, match="broken application"),
+        application_module.reserve_application_memory("broken", memory=5 * estimate),
+    ):
+        _unloaded(first, fail).resolved()
+    first.resolved()
+    assert application_module._most[0] == estimate
+
+
+def test_the_next_project_starts_anew_when_memory_is_short() -> None:
+    first, _ = _reloadable()
+    estimate = application_module._memory[first.id]
+    second = _unloaded(first, _parse)
+    free = [9 * estimate]
+    application_module.set_resident_budget(
+        9 * estimate, now=lambda most: most + free[0]
+    )
+    first.resolved()
+    second.resolved()
+    unload_idle_applications()  # the project closes
+    free[0] = estimate
+    first.resolved()
+    second.resolved()
+    assert second.loaded and first.loaded  # grown by what is free
+    unload_idle_applications()
+    free[0] = 0
+    first.resolved()
+    second.resolved()
+    assert second.loaded and not first.loaded
+
+
+def test_plenty_of_memory_later_does_not_raise_the_budget() -> None:
+    first, _ = _reloadable()
+    estimate = application_module._memory[first.id]
+    application_module.set_resident_budget(estimate, now=lambda _most: 9 * estimate)
+    second = _unloaded(first, _parse)
+    second.resolved()
+    assert second.loaded and not first.loaded
 
 
 @pytest.mark.parametrize("fits", [False, True])
@@ -259,9 +368,7 @@ def test_xml_metadata_resizes_a_warm_load_before_decoding() -> None:
 
     def load():
         assert first.loaded and second.loaded
-        application_module.note_application_size(
-            app_id, (unknown + estimate) // application_module._MEMORY_PER_XML_OCTET
-        )
+        application_module.note_application_memory(app_id, unknown + estimate)
         assert not first.loaded
         assert second.loaded  # The resized estimate is counted once.
         return program
@@ -286,7 +393,7 @@ def test_pre_eviction_error_releases_its_reservation(
     monkeypatch.setattr(application_module, "_evict", fail)
     with pytest.raises(RuntimeError, match="eviction failed"):
         if eager:
-            with application_module.reserve_application_memory(app.id, xml_size=100):
+            with application_module.reserve_application_memory(app.id, memory=500):
                 pytest.fail("entered the reservation")
         else:
             _unloaded(app, _parse).resolved()

@@ -664,6 +664,9 @@ msgstr "パスワードが一致しません。"
 msgid "A project with KNX Secure devices needs a password: it protects their keys in the project and in its exports."
 msgstr "KNX Secure デバイスを含むプロジェクトにはパスワードが必要です：パスワードはプロジェクトおよびそのエクスポート内のデバイスのキーを保護します。"
 
+msgid "The history of this project still holds keys of KNX Secure devices. Without a password they would be readable in the project file."
+msgstr "このプロジェクトの履歴には、KNX Secure デバイスのキーがまだ含まれています。パスワードがないと、プロジェクトファイル内でキーを読み取れる状態になります。"
+
 msgid "No project log entries"
 msgstr "プロジェクト・ログのエントリはありません"
 
@@ -5958,20 +5961,14 @@ msgstr "リンク済み: {addresses}"
 msgid "Pairs that already share a group address are left out, unless you enter a new one."
 msgstr "すでに共通のグループ・アドレスを持つペアは、新しいアドレスを入力しない限り除外されます。"
 
-msgid "Switch Programming LED On"
-msgstr "プログラミング LED を点灯"
+msgid "Switch Programming Mode On"
+msgstr "プログラミング・モードをオン"
 
-msgid "Switch Programming LED Off"
-msgstr "プログラミング LED を消灯"
+msgid "Switch Programming Mode Off"
+msgstr "プログラミング・モードをオフ"
 
-msgid "Shows which of several devices this one is. While its programming LED is on, the device is in programming mode. The LED goes off by itself after 10 minutes, before a download, and when you disconnect, close the project or exit."
-msgstr "複数のデバイスのうち、どれがこのデバイスかを示します。プログラミング LED の点灯中、デバイスはプログラミング・モードです。LED は 10 分後、ダウンロードの前、および接続の解除時、プロジェクトを閉じるとき、終了時に自動で消灯します。"
-
-msgid "The programming LED of {device} is switched off first."
-msgstr "先に {device} のプログラミング LED を消灯します。"
-
-msgid "The programming LED is on and goes off in {time}."
-msgstr "プログラミング LED は点灯中です。{time} 後に消灯します。"
+msgid "The device is in programming mode, its programming LED is on. This ends in {time}."
+msgstr "デバイスはプログラミング・モードで、プログラミング LED が点灯しています。{time} 後に終了します。"
 
 msgid "{device} did not confirm that its programming LED is off. If it is still on, the device may take the next individual address that is assigned. Check the LED on the device."
 msgstr "{device} はプログラミング LED の消灯を確認しませんでした。まだ点灯している場合、次に割り当てる個別アドレスをこのデバイスが受け取る可能性があります。デバイスの LED を確認してください。"
@@ -5981,12 +5978,6 @@ msgstr "{device} のプログラミング LED が点灯しており、消灯で�
 
 msgid "The programming LED of {address} can't be switched from here: the editor does not know how for this type of device ({mask}). Press the programming button on the device instead."
 msgstr "{address} のプログラミング LED はここから切り替えられません。この種類のデバイス ({mask}) での方法がエディターにわかりません。代わりにデバイスのプログラミング・ボタンを押してください。"
-
-msgid "Not possible while a bus operation is running or waiting"
-msgstr "バス操作の実行中または待機中はできません"
-
-msgid "Block Bus Writes is on (Settings > Connection)"
-msgstr "「バスへの書き込みをブロック」がオンです（設定 > 接続）"
 
 msgid "{device} did not confirm that its programming LED is off, and may take the address meant for another device. Check the LED on the device, then try again."
 msgstr "{device} はプログラミング LED の消灯を確認しませんでした。別のデバイス用のアドレスをこのデバイスが受け取る可能性があります。デバイスの LED を確認してから、もう一度お試しください。"

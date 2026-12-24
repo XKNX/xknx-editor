@@ -132,11 +132,11 @@ def _fake_bus(
         address: IndividualAddress,
         enable: bool,
         *,
-        switching: Callable[[], None] | None = None,
+        before_write: Callable[[], None] | None = None,
         **kwargs: object,
     ) -> None:
-        if switching is not None:
-            switching()
+        if before_write is not None:
+            before_write()
         calls.append(("switch", (address, enable)))
 
     async def fake_verify(
@@ -153,7 +153,7 @@ def _fake_bus(
 
     monkeypatch.setattr(commissioning, "address_in_use", fake_check)
     monkeypatch.setattr(commissioning, "nm_individual_address_read", fake_read)
-    monkeypatch.setattr(commissioning, "_switch_programming_mode", fake_switch)
+    monkeypatch.setattr(commissioning, "switch_programming_mode", fake_switch)
     monkeypatch.setattr(commissioning, "_verify_and_restart", fake_verify)
     monkeypatch.setattr(commissioning.asyncio, "sleep", fake_sleep)
     return calls

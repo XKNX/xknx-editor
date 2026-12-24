@@ -68,6 +68,7 @@ from .errors import (
     OtherDeviceInProgrammingMode,
     ProgrammingModeError,
     ProgrammingModeLeftOn,
+    ProgrammingModeNotSwitchable,
     RestartDoubt,
     RestartNotTaken,
     SerialNumberDeclined,
@@ -78,6 +79,7 @@ from .errors import (
     SerialNumberTakenOver,
     SeveralDevicesInProgrammingMode,
     UnsupportedProcedureError,
+    VerificationError,
 )
 from .rf_commissioning import (
     domain_address_serial_number_write,
@@ -847,28 +849,21 @@ async def switch_programming_mode(
     *,
     security: DeviceSecurity | None = None,
     master: MasterData | None = None,
+    access_key: int | None = None,
+    before_write: Callable[[], None] | None = None,
+    verify: bool = False,
 ) -> None:
-    """Switch the programming mode of the device at ``individual_address``.
+    """Switch the programming mode of the device at ``individual_address``, which its programming
+    LED shows. While it is on, the device also takes an individual address written by broadcast.
 
-    The mask's ``ProgrammingMode`` resource selects the Device Object property
-    PID_PROGMODE or the memory octet at 60h (read, modify, write).
-    """
-    await _switch_programming_mode(
-        xknx, individual_address, enable, security=security, master=master
-    )
+    The mask's ``ProgrammingMode`` resource selects the Device Object property PID_PROGMODE or the
+    memory octet at 60h (read, modify, write). ``access_key`` is presented to a device with access
+    protection besides the free one. ``before_write`` is called once the device was reached, right
+    before it is switched: when that ends early, it may have been switched all the same.
 
-
-async def _switch_programming_mode(
-    xknx: XKNX,
-    individual_address: IndividualAddressableType,
-    enable: bool,
-    *,
-    security: DeviceSecurity | None,
-    master: MasterData | None,
-    switching: Callable[[], None] | None = None,
-) -> None:
-    """:func:`switch_programming_mode`. ``switching`` is called once the device was reached,
-    right before it is switched: when that ends early, it may have been switched all the same."""
+    Raises :class:`.errors.ProgrammingModeNotSwitchable`, with nothing written, when the editor
+    does not know how for the mask, and with ``verify``, which reads the mode back,
+    :class:`.errors.ProgrammingModeError` when it stayed as it was."""
     from .merge import mask_authorize_levels
     from .programmer import DEFAULT_MAX_APDU_LENGTH, DeviceProgrammer
     from .resources import mask_resources
@@ -888,20 +883,56 @@ async def _switch_programming_mode(
         )
         mask_id = f"MV-{await programmer.read_device_descriptor():04X}"
         resources = mask_resources(master, mask_id)
-        if resources is None:
-            raise UnsupportedProcedureError(f"no resources known for mask {mask_id}")
+        if resources is None or (
+            resources.property_ref(ResourceName.PROGRAMMING_MODE) is None
+            and resources.memory_address(ResourceName.PROGRAMMING_MODE) is None
+        ):
+            raise ProgrammingModeNotSwitchable(str(address), mask_id)
         if security is None and mask_authorize_levels(
             master.raw if master is not None else None, mask_id
         ):
-            await programmer.authorize()
-        if switching is not None:
-            switching()
-        await set_programming_mode(programmer, resources, enable)
+            if access_key is None:
+                await programmer.authorize()
+            else:
+                await programmer.authorize_best(access_key)
+        if before_write is not None:
+            before_write()
+        if verify:
+            await _set_and_verify_programming_mode(
+                programmer, resources, enable, address
+            )
+        else:
+            await set_programming_mode(programmer, resources, enable)
         logger.debug(
             "Switched programming mode of %s %s.", address, "on" if enable else "off"
         )
     finally:
         await manager.close()
+
+
+async def _set_and_verify_programming_mode(
+    programmer: DeviceProgrammer,
+    resources: MaskResources,
+    enable: bool,
+    address: IndividualAddress,
+) -> None:
+    """:func:`set_programming_mode`, and read back whether the device did it."""
+    not_switched = ProgrammingModeError(
+        f"The programming LED of {address} did not switch {'on' if enable else 'off'}."
+    )
+    prop = resources.property_ref(ResourceName.PROGRAMMING_MODE)
+    memory = resources.memory_address(ResourceName.PROGRAMMING_MODE)
+    try:
+        await set_programming_mode(programmer, resources, enable)
+        if prop is not None:
+            value = await programmer.read_property(*prop)
+        else:
+            assert memory is not None
+            value = await programmer.read_memory(memory, 1)
+    except VerificationError as exc:
+        raise not_switched from exc
+    if not value or bool(value[0] & _PROG_MODE_BIT) != enable:
+        raise not_switched
 
 
 async def set_programming_mode(
@@ -1159,13 +1190,13 @@ async def _overwrite_tp(
         restarted = True
 
     try:
-        await _switch_programming_mode(
+        await switch_programming_mode(
             xknx,
             current,
             True,
             security=current_security,
             master=master,
-            switching=switching,
+            before_write=switching,
         )
         (found,) = await wait_for_programming_mode(xknx, None)
         if found != current:
@@ -1214,7 +1245,7 @@ async def _switched_off(
                 # The restart ends the programming mode. Without it, it may still be on.
                 return restarted
         for address in addresses:
-            await _switch_programming_mode(
+            await switch_programming_mode(
                 xknx, address, False, security=switched[address], master=master
             )
     except (XKNXException, DownloadError, TimeoutError, asyncio.CancelledError) as exc:

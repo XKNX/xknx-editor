@@ -108,13 +108,17 @@ MEMORY_OVERHEAD = 3
 # A_Memory_Write/Read encode the octet count in 6 bits. By default the chunk is sized
 # from the negotiated APDU (fast). A device that rejects a long classic memory write
 # (some firmwares advertise a large APDU yet only accept short memory services) is
-# retried with a lowered cap set via ``max_memory_service_count``.
+# retried with a lowered cap set via ``max_memory_service_count``, and with frames no longer
+# than that cap needs (see ``fallback_apdu_length``).
 _MAX_MEMORY_CHUNK = 0x3F
-# Fallback memory-service caps tried, in order, after a memory write is not
-# acknowledged. 52 octets fill APDU 55 (with the 3-octet memory header), the most many
-# TP couplers forward in a long frame; 15 octets still need a long frame (an 18-octet
-# APDU); 12 is the most a standard frame carries.
+# Fallback memory-service caps tried, in order, after a long frame got no answer. 52 octets
+# fill APDU 55 (with the 3-octet memory header), the most many TP couplers forward in a long
+# frame; 15 octets still need a long frame (an 18-octet APDU); 12 is the most a standard frame
+# carries.
 MEMORY_SERVICE_FALLBACKS = (52, 15, 12)
+# A secured session keeps at least this APDU length: its own overhead and a 16-octet key do
+# not fit much less, and a path that passes standard frames only does not carry it at all.
+_SECURED_FALLBACK_APDU_LENGTH = 55
 # Only response timeouts are retried here; transport ACK retries belong to the connection.
 _TRANSIENT_RETRIES = 2
 _TRANSIENT_RETRY_DELAY = 0.2
@@ -134,6 +138,8 @@ _EXT_PROPERTY_OVERHEAD = 9
 _MAX_EXT_PROPERTY_ELEMENTS = 0xFF
 # A_PropertyValue_Write encodes the element count in 4 bits.
 _MAX_PROPERTY_ELEMENTS = 0xF
+# Most octets of a property value one frame takes here.
+_MAX_PROPERTY_OCTETS = 250
 # Default APDU length every KNX device has to support.
 DEFAULT_MAX_APDU_LENGTH = 15
 # Key that requests free access; a device with no access key set grants its
@@ -163,6 +169,13 @@ _EXTENDED_OBJECT_BASE = _MAX_OBJECT_INDEX + 1
 _MAX_OBJECT_INSTANCE = 0xFFF
 
 
+def fallback_apdu_length(memory_service_count: int, apdu_overhead: int = 0) -> int:
+    """The longest APDU of a session with a lowered memory-service cap: what the cap needs, so
+    the properties and their answers stay within it too."""
+    length = memory_service_count + MEMORY_OVERHEAD
+    return max(length, _SECURED_FALLBACK_APDU_LENGTH) if apdu_overhead else length
+
+
 def swapped_key(key: int) -> int:
     """``key`` (4 octets) with its octets in reverse order."""
     return int.from_bytes(key.to_bytes(4, "big"), "little")
@@ -190,10 +203,10 @@ _USER_MEMORY_BOUNDARY = 0x10000
 # A_UserMemory_Read/Write encode the octet count in 4 bits, after an APCI octet and an octet
 # of count and address extension, ahead of a 16-bit address.
 _MAX_USER_MEMORY_CHUNK = 0xF
-_USER_MEMORY_OVERHEAD = 4
+USER_MEMORY_OVERHEAD = 4
 # A_MemoryExtended_Read/Write (KNX 3/3/7 3.4.9): an 8-bit count and a 24-bit address after
 # the APCI.
-_EXTENDED_MEMORY_OVERHEAD = 5
+EXTENDED_MEMORY_OVERHEAD = 5
 _MAX_EXTENDED_MEMORY_CHUNK = 0xFF
 _EXTENDED_MEMORY_END = 0x1000000
 _STANDARD_MEMORY_END = 0x100000
@@ -317,6 +330,9 @@ class DeviceProgrammer:
         self.connection = connection
         self.diagnostic_context = "control=direct"
         self.max_apdu_length = max_apdu_length
+        # The negotiated length while ``max_apdu_length`` is a fallback's shorter one: what
+        # shorter frames cannot carry (one long property element) still goes up to it.
+        self.negotiated_apdu_length: int | None = None
         # Named when a service does not fit: a length given as it is comes from the settings.
         self.apdu_restricted_by = ApduRestriction.SETTINGS
         self.apdu_overhead = apdu_overhead
@@ -385,53 +401,55 @@ class DeviceProgrammer:
             )
         return size
 
-    def _check_property_element(
-        self, element_size: int, overhead: int, max_bytes: int
-    ) -> None:
-        """Refuse an element that does not fit one frame: a value is split between elements
-        only, so it needs an APDU of the element plus the frame's header (and a secured
-        session's overhead)."""
+    @property
+    def _longest_apdu_length(self) -> int:
+        """The APDU length nothing may exceed, also what a fallback's one cannot carry."""
+        return max(self.max_apdu_length, self.negotiated_apdu_length or 0)
+
+    def _property_elements(self, element_size: int, overhead: int, most: int) -> int:
+        """Elements of ``element_size`` per frame, at most ``most``. An element that does not
+        fit one frame is refused: a value is split between elements only, so it needs an APDU
+        of the element plus the frame's header (and a secured session's overhead)."""
+        max_bytes = self._payload_budget(overhead, _MAX_PROPERTY_OCTETS)
         if element_size < 0:
             raise VerificationError(f"invalid property element size {element_size}")
-        if element_size > max_bytes:
+        if element_size <= max_bytes:
+            return min(most, max_bytes // element_size) if element_size else most
+        required = element_size + overhead + self.apdu_overhead
+        if element_size > _MAX_PROPERTY_OCTETS or required > self._longest_apdu_length:
             raise InsufficientApduLength(
-                self.max_apdu_length,
-                self.apdu_restricted_by,
-                element_size + overhead + self.apdu_overhead,
+                self._longest_apdu_length, self.apdu_restricted_by, required
             )
+        return 1
 
     def property_chunk_size(self, element_size: int) -> int:
         """Elements that fit a property value frame, including its response."""
-        max_bytes = self._payload_budget(_PROPERTY_OVERHEAD, 250)
-        self._check_property_element(element_size, _PROPERTY_OVERHEAD, max_bytes)
-        return (
-            min(_MAX_PROPERTY_ELEMENTS, max_bytes // element_size)
-            if element_size
-            else _MAX_PROPERTY_ELEMENTS
+        return self._property_elements(
+            element_size, _PROPERTY_OVERHEAD, _MAX_PROPERTY_ELEMENTS
         )
 
     def extended_property_chunk_size(self, element_size: int) -> int:
         """Elements that fit an extended property value frame."""
-        max_bytes = self._payload_budget(_EXT_PROPERTY_OVERHEAD, 250)
-        self._check_property_element(element_size, _EXT_PROPERTY_OVERHEAD, max_bytes)
-        return (
-            min(_MAX_EXT_PROPERTY_ELEMENTS, max_bytes // element_size)
-            if element_size
-            else _MAX_EXT_PROPERTY_ELEMENTS
+        return self._property_elements(
+            element_size, _EXT_PROPERTY_OVERHEAD, _MAX_EXT_PROPERTY_ELEMENTS
         )
 
     def check_property_fits(self, element_size: int) -> None:
         """Raise :class:`InsufficientApduLength` when one element of a property of
         ``element_size`` does not fit a frame of this connection, before one is sent."""
         required = element_size + _PROPERTY_OVERHEAD + self.apdu_overhead
-        if self.max_apdu_length < required:
+        if self._longest_apdu_length < required:
             raise InsufficientApduLength(
-                self.max_apdu_length, self.apdu_restricted_by, required
+                self._longest_apdu_length, self.apdu_restricted_by, required
             )
 
     def fits_extended_property(self, element_size: int) -> bool:
-        """Whether one element fits an extended property value frame."""
-        return self._plain_apdu_length > element_size + _EXT_PROPERTY_OVERHEAD
+        """Whether one element fits an extended property value frame. One that fits no
+        property frame of a fallback's shorter APDU goes by the negotiated length."""
+        length = self._plain_apdu_length
+        if length < element_size + _PROPERTY_OVERHEAD:
+            length = self._longest_apdu_length - self.apdu_overhead
+        return length > element_size + _EXT_PROPERTY_OVERHEAD
 
     async def read_property_ext_element_size(
         self, object_type: int, instance: int, property_id: int
@@ -678,7 +696,7 @@ class DeviceProgrammer:
         """Most octets one A_Memory_ or A_UserMemory_ transfer at ``address`` carries."""
         if user or address >= _USER_MEMORY_BOUNDARY:
             return self._payload_budget(
-                _USER_MEMORY_OVERHEAD, self._user_memory_service_count
+                USER_MEMORY_OVERHEAD, self._user_memory_service_count
             )
         return self.memory_chunk_size
 
@@ -795,7 +813,7 @@ class DeviceProgrammer:
     @property
     def _extended_chunk_size(self) -> int:
         return self._payload_budget(
-            _EXTENDED_MEMORY_OVERHEAD, _MAX_EXTENDED_MEMORY_CHUNK
+            EXTENDED_MEMORY_OVERHEAD, _MAX_EXTENDED_MEMORY_CHUNK
         )
 
     async def _read_standard(
@@ -921,7 +939,7 @@ class DeviceProgrammer:
         if user:
             return min(_OPTIMISTIC_USER_MEMORY_BLOCK, apdu_block)
         if self.extended_memory:
-            return max(1, self.max_apdu_length - _EXTENDED_MEMORY_OVERHEAD)
+            return max(1, self.max_apdu_length - EXTENDED_MEMORY_OVERHEAD)
         if address >= _USER_MEMORY_BOUNDARY:
             return min(_OPTIMISTIC_USER_MEMORY_BLOCK, apdu_block)
         return min(_OPTIMISTIC_MEMORY_BLOCK, apdu_block)

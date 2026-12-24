@@ -934,6 +934,14 @@ def communication_paths(xknx: XKNX) -> CommunicationPaths | None:
     return entry[1]
 
 
+def coupler_security(xknx: XKNX, address: IndividualAddress) -> DeviceSecurity | None:
+    """The Data Secure material the coupler at ``address`` is reached with, from the installation
+    given for ``xknx``'s connection; None for one without a key or that is not known."""
+    paths = communication_paths(xknx)
+    coupler = paths.installation.couplers.get(address) if paths is not None else None
+    return coupler.security if coupler is not None else None
+
+
 async def _nothing_to_close() -> None:
     """No system broadcast routing to close."""
 

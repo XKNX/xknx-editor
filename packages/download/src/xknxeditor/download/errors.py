@@ -141,7 +141,7 @@ class MemoryWriteNotAcknowledged(DownloadError):
 
     Some firmwares advertise a large APDU yet only accept short memory services;
     a write sized to the advertised APDU then goes unacknowledged. The download
-    retries with a lowered memory-service cap when this is raised.
+    retries with shorter frames when this is raised.
     """
 
 
@@ -149,8 +149,7 @@ class MemoryReadNotAnswered(DownloadError):
     """A memory read that needs a long frame received no response.
 
     The device may answer it, yet the interface or a coupler on the way drops a frame that
-    long. The download and its preflight retry with a lowered memory-service cap, so every
-    response fits a standard frame, when this is raised.
+    long. The download and its preflight retry with shorter frames when this is raised.
     """
 
 

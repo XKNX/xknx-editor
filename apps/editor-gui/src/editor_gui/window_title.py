@@ -58,8 +58,12 @@ def bring_to_front() -> None:
 
 
 def wake() -> None:
-    """Let an idle render loop run its next frame now; callable from any thread."""
-    library = _library() if _window() else None
+    """Let an idle render loop run its next frame now; callable from any thread. Without a window
+    yet (or any more) nothing is idle."""
+    try:
+        library = _library() if _window() else None
+    except RuntimeError:  # hello_imgui does not run
+        return
     if library is not None:
         library.glfwPostEmptyEvent()
 

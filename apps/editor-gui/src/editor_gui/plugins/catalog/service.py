@@ -10,7 +10,7 @@ from collections.abc import Generator
 from dataclasses import dataclass, replace
 from functools import cached_property, partial
 from pathlib import Path
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any, cast
 
 from editor_gui.concurrency import io_guarded
 from editor_gui.languages import product_language, product_text_languages
@@ -66,8 +66,6 @@ class ImportedProducts:
 
 
 def _stored_strings(raw: object) -> list[str]:
-    from typing import cast
-
     if not isinstance(raw, list):
         return []
     return [p for p in cast("list[object]", raw) if isinstance(p, str) and p]
@@ -233,6 +231,8 @@ class CatalogService:
         self._replaces: dict[str, list[int]] = {}
         # Product files by hardware program id (the device page asks every frame for its help).
         self._sources: dict[str, tuple[str, str] | None] = {}
+        # What is known of hardware programs and their hardware, see _fact.
+        self._facts: dict[tuple[str, str], Any] = {}
         # Counts the changes of the catalog's products, for caches of what is read from them.
         self.generation = 0
         # Factory images (``LoadedImage`` and ``CheckSums``) by hardware program id, read once.
@@ -525,10 +525,13 @@ class CatalogService:
         with self._io_lock:
             # Asked of the file, not of the catalog's list: a version without a catalog item
             # (a product database converted without catalog entries) is in no list.
-            before, products = self._service.import_knxprod_contents(
-                data, cancel=cancel, parsed_share=parsed_share
-            )
-            self._forget_products()
+            try:
+                before, products = self._service.import_knxprod_contents(
+                    data, cancel=cancel, parsed_share=parsed_share
+                )
+            finally:
+                # Also after an error: it can come when the products are stored already.
+                self._forget_products()
         # A version several catalog items name (each with its own text) is one version.
         products = list({_version_key(p): p for p in reversed(products)}.values())[::-1]
         return ImportedProducts(
@@ -553,23 +556,29 @@ class CatalogService:
         # entries) is in no list: the file's own versions are asked too.
         in_file: set[tuple[str, str]] = set()
         file_products: list[ProductSummary] = []
-        if require_catalog:
-            previous_file_products, file_products = (
-                self._service.import_knxprod_contents(
-                    data, cancel=cancel, progress=progress, parsed_share=parsed_share
+        try:
+            if require_catalog:
+                previous_file_products, file_products = (
+                    self._service.import_knxprod_contents(
+                        data,
+                        cancel=cancel,
+                        progress=progress,
+                        parsed_share=parsed_share,
+                    )
                 )
-            )
-            in_file = {_version_key(p) for p in previous_file_products}
-        else:
-            self._service.import_knxprod(
-                data,
-                require_catalog=False,
-                cancel=cancel,
-                progress=progress,
-                parsed_share=parsed_share,
-                parsed=parsed,
-            )
-        self._forget_products()
+                in_file = {_version_key(p) for p in previous_file_products}
+            else:
+                self._service.import_knxprod(
+                    data,
+                    require_catalog=False,
+                    cancel=cancel,
+                    progress=progress,
+                    parsed_share=parsed_share,
+                    parsed=parsed,
+                )
+        finally:
+            # Also after an error: it can come when the products are stored already.
+            self._forget_products()
         added: dict[tuple[str, str], ProductSummary] = {}
         for product in self.get_products():
             if (key := _version_key(product)) not in before:
@@ -758,7 +767,13 @@ class CatalogService:
     @io_guarded(lambda: False)
     def is_program_without_application(self, program_id: str) -> bool:
         """Whether a known hardware program loads no application (e.g. a power supply's)."""
-        return self._service.is_program_without_application(program_id)
+        known = self._fact(
+            "application", program_id, self._service.get_program_application_id
+        )
+        # Not kept without one: another editor can add it to the same catalog.
+        return known is None and self._service.is_program_without_application(
+            program_id
+        )
 
     @io_guarded(lambda: "")
     def program_resolution_hint(self, program_ref: str) -> str:
@@ -882,9 +897,7 @@ class CatalogService:
     @io_guarded(lambda: False)
     def requires_download_plugin(self, hardware2program_id: str) -> bool:
         """Whether a product's hardware may only be programmed with the manufacturer's plugin."""
-        hardware_id = hardware2program_id.split("_HP-", 1)[0]
-        hardware = self._service.get_hardware(hardware_id)
-        return bool(hardware is not None and hardware.no_download_without_plugin)
+        return self._hardware(hardware2program_id)[0]
 
     def factory_image(self, hardware2program_id: str) -> FactoryData | None:
         """The image devices of a hardware program leave the factory with (its
@@ -909,9 +922,7 @@ class CatalogService:
     @io_guarded(lambda: False)
     def hardware_is_ip_enabled(self, hardware2program_id: str) -> bool:
         """Whether a product's hardware is an IP device (``IsIPEnabled``)."""
-        hardware_id = hardware2program_id.split("_HP-", 1)[0]
-        hardware = self._service.get_hardware(hardware_id)
-        return bool(hardware is not None and hardware.is_ip_enabled)
+        return self._hardware(hardware2program_id)[1]
 
     @io_guarded(lambda: None)
     def product_text(self, hardware2program_id: str, product_ref_id: str) -> str | None:
@@ -983,13 +994,20 @@ class CatalogService:
     @io_guarded(lambda: set[str]())
     def coupler_capabilities(self, hardware2program_id: str) -> set[str]:
         """The coupler capabilities of a hardware program (e.g. ``SecurityProxy``)."""
-        return self._service.coupler_capabilities(hardware2program_id)
+
+        def read(program_id: str) -> set[str] | None:
+            if self.program_media(program_id) is None:
+                return None
+            return self._service.coupler_capabilities(program_id)
+
+        return set(self._fact("coupler_capabilities", hardware2program_id, read) or ())
 
     @io_guarded(lambda: None)
     def program_media(self, hardware2program_id: str) -> tuple[set[str], bool] | None:
         """The media a hardware program supports and whether it is a coupler; None when the
         catalog lacks the program."""
-        return self._service.program_media(hardware2program_id)
+        found = self._fact("media", hardware2program_id, self._service.program_media)
+        return None if found is None else (set(found[0]), found[1])
 
     @io_guarded(dict)
     def program_roles(
@@ -997,7 +1015,13 @@ class CatalogService:
     ) -> dict[str, tuple[bool, str]]:
         """Per hardware program the catalog has: whether its hardware is a coupler, and the
         mask version of its application."""
-        return self._service.program_roles(hardware2program_ids)
+        return self._facts_of(
+            "roles",
+            hardware2program_ids,
+            self._service.program_roles,
+            # Without a mask version: another editor can add the application.
+            complete=lambda role: bool(role[1]),
+        )
 
     @io_guarded(dict)
     def program_power(
@@ -1005,7 +1029,9 @@ class CatalogService:
     ) -> dict[str, tuple[float | None, bool, bool]]:
         """Per hardware program the catalog has: its hardware's bus current (mA, None for
         none), whether it is a power supply, and whether it is a coupler."""
-        return self._service.program_power(hardware2program_ids)
+        return self._facts_of(
+            "power", hardware2program_ids, self._service.program_power
+        )
 
     @io_guarded(lambda: False)
     def has_application(self, application_id: str) -> bool:
@@ -1039,10 +1065,64 @@ class CatalogService:
         self._forget_products()
 
     def _forget_products(self) -> None:
-        self.generation += 1
         self._products = None
         self._product_index = None
         self._programs = {}
         self._replaces = {}
         self._sources = {}
         self._rf_capabilities = {}
+        self._facts = {}
+        # Last: what is read for the new count is not from before.
+        self.generation += 1
+
+    def _fact[T](
+        self,
+        kind: str,
+        key: str,
+        read: Callable[[str], T | None],
+        complete: Callable[[T], bool] = lambda _fact: True,
+    ) -> T | None:
+        """What ``read`` gives for ``key`` (a hardware program), read once until the catalog
+        changes: the views ask after every edit of the project, for every product in it. None,
+        for one the catalog lacks, and what is not ``complete`` is not kept: another editor can
+        add the rest to the same catalog."""
+        # The import of a download, which runs without the lock, puts a new dict in its place:
+        # an answer from before it ends in the old one.
+        facts = self._facts
+        fact = facts.get((kind, key))
+        if fact is None and (fact := read(key)) is not None and complete(fact):
+            facts[kind, key] = fact
+        return cast("T | None", fact)
+
+    def _hardware(self, hardware2program_id: str) -> tuple[bool, bool]:
+        """Whether a product's hardware needs the manufacturer's plugin for a download, and
+        whether it is an IP device."""
+
+        def read(hardware_id: str) -> tuple[bool, bool] | None:
+            hardware = self._service.get_hardware(hardware_id)
+            if hardware is None:
+                return None
+            return bool(hardware.no_download_without_plugin), bool(
+                hardware.is_ip_enabled
+            )
+
+        hardware_id = hardware2program_id.split("_HP-", 1)[0]
+        return self._fact("hardware", hardware_id, read) or (False, False)
+
+    def _facts_of[T](
+        self,
+        kind: str,
+        program_ids: list[str],
+        read: Callable[[list[str]], dict[str, T]],
+        complete: Callable[[T], bool] = lambda _fact: True,
+    ) -> dict[str, T]:
+        """:meth:`_fact` of several programs, without those the catalog lacks."""
+        facts = {
+            program_id: self._fact(
+                kind, program_id, lambda p: read([p]).get(p), complete
+            )
+            for program_id in program_ids
+        }
+        return {
+            program_id: fact for program_id, fact in facts.items() if fact is not None
+        }

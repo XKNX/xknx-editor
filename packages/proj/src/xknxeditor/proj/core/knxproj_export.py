@@ -121,7 +121,7 @@ from xknxeditor.proj.core.project_secrets import (
     ProjectCipher,
     ProjectPasswordRequired,
 )
-from xknxeditor.proj.core.repeat_index_cache import RepeatIndexCache
+from xknxeditor.proj.core.repeat_index_cache import repeat_index_cache
 from xknxeditor.proj.core.schema_attributes import (
     DEVICE,
     INSTALLATION,
@@ -1335,10 +1335,6 @@ def _module_instance_of(ref: str) -> str | None:
 
 # The iterations of a repeat counted at most (see module_repeat_indexes).
 _MAX_REPEAT_COUNT = 1024
-
-
-# The repeat indexes of the programs exported last, for the next export.
-repeat_index_cache = RepeatIndexCache()
 
 
 def _repeat_index_program(app_xml: bytes) -> ET.Element | None:

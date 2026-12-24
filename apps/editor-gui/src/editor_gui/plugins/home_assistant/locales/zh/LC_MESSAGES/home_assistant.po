@@ -37,6 +37,9 @@ msgstr "Home Assistant：正在准备项目数据…"
 msgid "Home Assistant: other project"
 msgstr "Home Assistant：其他项目"
 
+msgid "Home Assistant: this copy is not sent"
+msgstr "Home Assistant：此副本不会发送"
+
 msgid "Home Assistant: KNX integration not set up"
 msgstr "Home Assistant：未设置 KNX 集成"
 
@@ -64,6 +67,9 @@ msgstr "自动更新已关闭：Home Assistant 菜单中的“立即更新 Home 
 msgid "Home Assistant's KNX integration holds no project."
 msgstr "Home Assistant 的 KNX 集成中没有项目。"
 
+msgid "This copy is or may be older than the project in Home Assistant, so it is only sent when you decide so: with Update Home Assistant Now in the Home Assistant menu."
+msgstr "此副本比 Home Assistant 中的项目旧，或可能更旧，因此只有在您决定时才会发送：使用 Home Assistant 菜单中的“立即更新 Home Assistant”。"
+
 msgid "Home Assistant's KNX integration holds the project \"{name}\" ({tool}, {date})."
 msgstr "Home Assistant 的 KNX 集成中有项目“{name}”（{tool}，{date}）。"
 
@@ -81,6 +87,15 @@ msgstr "Home Assistant 的 KNX 集成中还没有项目。是否将“{name}”�
 
 msgid "Home Assistant's KNX integration holds the project \"{other}\" ({tool}, {date}). Replace it with \"{name}\"?"
 msgstr "Home Assistant 的 KNX 集成中有项目“{other}”（{tool}，{date}）。是否将其替换为“{name}”？"
+
+msgid "Home Assistant has a newer version of \"{name}\" (last change: {held}). The copy you opened is older (last change: {opened}). Replace the newer version with it?"
+msgstr "Home Assistant 中有“{name}”的较新版本（最后更改：{held}）。您打开的副本较旧（最后更改：{opened}）。是否用它替换较新版本？"
+
+msgid "Home Assistant got \"{name}\" from an earlier version of the editor (sent: {held}), which did not say when the project was last changed. The copy you opened may be older (last change: {opened}). Replace the project in Home Assistant with it?"
+msgstr "Home Assistant 中的“{name}”来自早期版本的编辑器（发送时间：{held}），该版本未提供项目的最后更改时间。您打开的副本可能更旧（最后更改：{opened}）。是否用它替换 Home Assistant 中的项目？"
+
+msgid "With Not Now, Home Assistant keeps its version, and changes to this copy are not sent either."
+msgstr "选择“暂不”时，Home Assistant 保留其版本，对此副本的更改也不会发送。"
 
 msgid "Its group monitor, project view, address pickers and entity suggestions then know this project's group addresses, devices and buildings. Entities, automations and the KNX integration's other settings stay as they are."
 msgstr "之后，其群组监控、项目视图、地址选择器和实体建议将识别此项目的组地址、设备和建筑。实体、自动化以及 KNX 集成的其他设置保持不变。"

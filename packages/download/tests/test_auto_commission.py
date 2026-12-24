@@ -67,6 +67,8 @@ async def _run(
     class FakeRunner:
         def __init__(self, *args: Any, **kwargs: Any) -> None:
             self.property_reads: dict[tuple[int, int, int], bytes] = {}
+            self.shortened = False
+            self.longest_frame = 0
 
         restarted = False
         reset_unconfirmed = False

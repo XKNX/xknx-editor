@@ -664,6 +664,9 @@ msgstr "Lösenorden överensstämmer inte."
 msgid "A project with KNX Secure devices needs a password: it protects their keys in the project and in its exports."
 msgstr "Ett projekt med KNX Secure-apparater behöver ett lösenord: det skyddar deras nycklar i projektet och i dess exporter."
 
+msgid "The history of this project still holds keys of KNX Secure devices. Without a password they would be readable in the project file."
+msgstr "Projektets historik innehåller fortfarande nycklar till KNX Secure-apparater. Utan lösenord skulle de vara läsbara i projektfilen."
+
 msgid "No project log entries"
 msgstr "Inga poster i projektloggen"
 
@@ -6026,20 +6029,14 @@ msgstr "Förbundna: {addresses}"
 msgid "Pairs that already share a group address are left out, unless you enter a new one."
 msgstr "Par som redan delar en gruppadress utelämnas om du inte anger en ny."
 
-msgid "Switch Programming LED On"
-msgstr "Tänd programmerings-LED"
+msgid "Switch Programming Mode On"
+msgstr "Slå på programmeringsläge"
 
-msgid "Switch Programming LED Off"
-msgstr "Släck programmerings-LED"
+msgid "Switch Programming Mode Off"
+msgstr "Slå av programmeringsläge"
 
-msgid "Shows which of several devices this one is. While its programming LED is on, the device is in programming mode. The LED goes off by itself after 10 minutes, before a download, and when you disconnect, close the project or exit."
-msgstr "Visar vilken av flera apparater detta är. Medan programmerings-LED:n lyser är apparaten i programmeringsläge. LED:n släcks av sig själv efter 10 minuter, före en nedladdning och när du kopplar ifrån, stänger projektet eller avslutar."
-
-msgid "The programming LED of {device} is switched off first."
-msgstr "Programmerings-LED:n på {device} släcks först."
-
-msgid "The programming LED is on and goes off in {time}."
-msgstr "Programmerings-LED:n lyser och släcks om {time}."
+msgid "The device is in programming mode, its programming LED is on. This ends in {time}."
+msgstr "Enheten är i programmeringsläge och dess programmerings-LED lyser. Det avslutas om {time}."
 
 msgid "{device} did not confirm that its programming LED is off. If it is still on, the device may take the next individual address that is assigned. Check the LED on the device."
 msgstr "{device} bekräftade inte att dess programmerings-LED är släckt. Om den fortfarande lyser kan apparaten ta nästa individuella adress som tilldelas. Kontrollera LED:n på apparaten."
@@ -6049,12 +6046,6 @@ msgstr "Programmerings-LED:n på {device} lyser och kunde inte släckas. Apparat
 
 msgid "The programming LED of {address} can't be switched from here: the editor does not know how for this type of device ({mask}). Press the programming button on the device instead."
 msgstr "Programmerings-LED:n på {address} kan inte styras härifrån: editorn vet inte hur det görs för den här apparattypen ({mask}). Tryck i stället på programmeringsknappen på apparaten."
-
-msgid "Not possible while a bus operation is running or waiting"
-msgstr "Inte möjligt medan en bussåtgärd körs eller väntar"
-
-msgid "Block Bus Writes is on (Settings > Connection)"
-msgstr "”Blockera skrivning till bussen” är på (Inställningar > Anslutning)"
 
 msgid "{device} did not confirm that its programming LED is off, and may take the address meant for another device. Check the LED on the device, then try again."
 msgstr "{device} bekräftade inte att dess programmerings-LED är släckt och kan ta adressen som är avsedd för en annan apparat. Kontrollera LED:n på apparaten och försök igen."
