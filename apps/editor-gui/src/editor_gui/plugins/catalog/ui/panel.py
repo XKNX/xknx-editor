@@ -1484,7 +1484,7 @@ class CatalogPanel:
                 self._on_build_progress, lambda: self._index_cancel
             )
         except Exception:
-            pass  # network error already logged by the plugin
+            self._online_error = True  # already logged by the plugin
         finally:
             self._index_building = False
             self._flat_query = (
