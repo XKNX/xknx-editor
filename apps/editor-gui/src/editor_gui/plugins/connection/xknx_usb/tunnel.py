@@ -1053,10 +1053,12 @@ class USBTunnel(Interface):
         await self._send_tunnel_frame(
             emi.pc_set_value(self._emi, emi.SYSTEM_STATUS_ADDRESS, status)
         )
-        if (await self._memory_read(emi.SYSTEM_STATUS_ADDRESS, 1)) != status:
-            raise CommunicationError(
-                f"KNX USB interface did not switch to {layer.value}"
-            )
+        # read once more before giving up: a late or repeated answer to the read
+        # before the write is taken for the first one, with the status of before
+        for _ in range(2):
+            if (await self._memory_read(emi.SYSTEM_STATUS_ADDRESS, 1)) == status:
+                return
+        raise CommunicationError(f"KNX USB interface did not switch to {layer.value}")
 
     async def _read_system_status(self) -> int | None:
         """Read the "system status" of an EMI1/EMI2 interface; None when it isn't answered."""
