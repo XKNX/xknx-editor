@@ -1405,7 +1405,7 @@ class ProjectPlugin:
 
     def _switch_programming_led(self, device: "Device", on: bool) -> None:
         if on:
-            self.operations.enqueue_action(device.node_id, "programming_led_on")
+            self.operations.enqueue_action(device.node_id, "programming_mode_on")
         else:
             self.operations.queue_programming_led_off()
 

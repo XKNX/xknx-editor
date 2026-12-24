@@ -276,7 +276,7 @@ class ProgrammingLed:
             address = self._led.address if self._led is not None else ""
             until = time.monotonic() + _SLOT_TIMEOUT
             while not (
-                free := connection.begin_operation("programming_led_off", address)
+                free := connection.begin_operation("programming_mode_off", address)
             ):
                 if time.monotonic() >= until:
                     break

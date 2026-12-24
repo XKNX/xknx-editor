@@ -56,7 +56,7 @@ class _McpEditor(LedEditor):
         return result.result()
 
     def switch_led(self, on: bool, **device: Any) -> Any:
-        return self.call("connection_switch_programming_led", on=on, **device)
+        return self.call("connection_switch_programming_mode", on=on, **device)
 
 
 @pytest.fixture(name="editor")
@@ -73,11 +73,11 @@ def _editor(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[_McpEdi
 
 
 def test_on_and_off_and_the_status_tells(editor: _McpEditor) -> None:
-    assert editor.call("connection_status")["programming_led"] is None
+    assert editor.call("connection_status")["programming_mode"] is None
     result = editor.switch_led(True, device_address=_FIRST)
     assert result["status"] == "on" and result["node_id"] == editor.first.node_id
     assert editor.leds.lit == [_FIRST]
-    status = editor.call("connection_status")["programming_led"]
+    status = editor.call("connection_status")["programming_mode"]
     assert 590 <= status.pop("seconds_left") <= 600
     assert status == {
         "node_id": editor.first.node_id,
@@ -92,7 +92,7 @@ def test_on_and_off_and_the_status_tells(editor: _McpEditor) -> None:
     assert editor.switch_led(False, device_address=_FIRST)["status"] == "off"
     assert editor.leds.lit == [_SECOND]
     result = editor.switch_led(False, device_address=_SECOND)
-    assert result["status"] == "off" and result["programming_led"] is None
+    assert result["status"] == "off" and result["programming_mode"] is None
     assert editor.leds.lit == []
     history = editor.operations.program_queue.history
     assert [item.origin for item in history] == [ORIGIN_MCP] * 3
@@ -112,10 +112,10 @@ def test_an_unconfirmed_led_is_an_error_and_stays_in_the_status(
     editor.at_first.stuck = True
     with pytest.raises(ToolError, match="did not switch off"):
         editor.switch_led(False, device_address=_FIRST)
-    assert editor.call("connection_status")["programming_led"]["unconfirmed"]
+    assert editor.call("connection_status")["programming_mode"]["unconfirmed"]
     editor.at_first.stuck = False
     editor.switch_led(False, device_address=_FIRST)
-    assert editor.call("connection_status")["programming_led"] is None
+    assert editor.call("connection_status")["programming_mode"] is None
 
 
 def test_without_the_operations_queue(editor: _McpEditor) -> None:

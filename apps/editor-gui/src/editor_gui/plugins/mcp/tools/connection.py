@@ -91,8 +91,8 @@ _OPERATION_NAMES: dict[str, str] = {
     "scan_progmode": "a programming mode scan",
     "restart": "a restart",
     "reset": "a Master Reset",
-    "programming_led_on": "switching a programming LED",
-    "programming_led_off": "switching a programming LED",
+    "programming_mode_on": "switching the programming mode",
+    "programming_mode_off": "switching the programming mode",
     "device_info": "a device info read",
     "dali": "a DALI operation",
     "siemens_dali": "a DALI operation",
@@ -790,8 +790,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         applies from the next start on; to connect now, use connection_scan and
         connection_connect_gateway or connection_connect_usb.
 
-        ``programming_led`` {node_id, address, name, seconds_left, unconfirmed} is the device whose
-        programming LED the editor has switched on (connection_switch_programming_led), else null.
+        ``programming_mode`` {node_id, address, name, seconds_left, unconfirmed} is the device whose
+        programming LED the editor has switched on (connection_switch_programming_mode), else null.
         ``unconfirmed`` true: the device did not confirm that its LED went off, so it may still be
         in programming mode; tell the user which device it is. ``node_id`` is null when that was in
         a project closed since."""
@@ -837,7 +837,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             "busmonitor": ctx.api.connection.busmonitor_state.value,
             "local_device": None,
             "startup_question": conn.startup_question_open,
-            "programming_led": _programming_led(),
+            "programming_mode": _programming_led(),
             "error": conn.connect_error,
             "retry": {"target": conn.retry_target, "refused": conn.retry_refusal}
             if conn.retry_target is not None
@@ -1939,16 +1939,16 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         return {"status": "restarted", "node_id": device.node_id}
 
     @tool("destructive", open_world=True, queued=True)
-    def connection_switch_programming_led(
+    def connection_switch_programming_mode(
         on: bool,
         node_id: int | None = None,
         device_address: str | None = None,
         timeout: float = 30.0,
     ) -> dict[str, Any]:
-        """Switch the programming LED of a device on or off over the bus, so the user can see which
-        of several devices it is. Identify it by ``node_id`` OR ``device_address`` (its individual
-        address like "1.0.30"); pass exactly one. Needs an open connection and the device's
-        individual address.
+        """Switch the programming mode of a device on or off over the bus. Its programming LED lights
+        meanwhile, so the user can see which of several devices it is. Identify it by ``node_id`` OR
+        ``device_address`` (its individual address like "1.0.30"); pass exactly one. Needs an open
+        connection and the device's individual address.
 
         While the LED is on, the device is in programming mode. So only one is on at a time
         (switching one on switches the one before off first), and the editor switches it off by
@@ -1961,11 +1961,11 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         ``on`` true is refused with Block Bus Writes. A securely commissioned device is switched with
         its Tool Key. ``on`` false switches off what this tool or the user in the editor switched on,
         not a device whose programming button was pressed. When the device does not confirm it, this
-        is an error and the LED may still be on: connection_status tells it as ``programming_led``.
+        is an error and the LED may still be on: connection_status tells it as ``programming_mode``.
 
         It runs in the editor's Operations queue (after the operations already waiting there) and
-        shows in its history. Returns {status: "on" or
-        "off", node_id, programming_led} with ``programming_led`` as in connection_status."""
+        shows in its history. Returns {status: "on" or "off", node_id, programming_mode} with
+        ``programming_mode`` as in connection_status."""
         _ensure_connected()
         device = _device(node_id, device_address)
 
@@ -1974,7 +1974,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             return led is not None and led.is_at(device)
 
         if on or noted():
-            kind = "programming_led_on" if on else "programming_led_off"
+            kind = "programming_mode_on" if on else "programming_mode_off"
             address = device.individual_address
             if (
                 run_queued_action(ctx, device.node_id, kind, timeout, address=address)
@@ -1988,12 +1988,12 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                     )
                 )
                 if future is None:
-                    raise _not_started("switching the programming LED")
-                _await(future, timeout, "switching the programming LED")
+                    raise _not_started("switching the programming mode")
+                _await(future, timeout, "switching the programming mode")
         return {
             "status": "on" if on else "off",
             "node_id": device.node_id,
-            "programming_led": _programming_led(),
+            "programming_mode": _programming_led(),
         }
 
     @tool("destructive", open_world=True, queued=True)

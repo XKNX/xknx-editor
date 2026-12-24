@@ -67,7 +67,7 @@ class _LedOnline(_Online):
         return "closed" in self.bus_events
 
     def queue_on(self, device: Any) -> QueueItem:
-        item = self.operations.enqueue_action(device.node_id, "programming_led_on")
+        item = self.operations.enqueue_action(device.node_id, "programming_mode_on")
         assert item is not None
         return item
 

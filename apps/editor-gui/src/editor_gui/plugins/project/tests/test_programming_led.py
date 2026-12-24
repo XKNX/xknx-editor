@@ -67,7 +67,7 @@ class LedEditor(_Editor):
 
     def switch(self, device: Any, on: bool = True) -> QueueItem:
         item = (
-            self.operations.enqueue_action(device.node_id, "programming_led_on")
+            self.operations.enqueue_action(device.node_id, "programming_mode_on")
             if on
             else self.operations.queue_programming_led_off()
         )
@@ -138,7 +138,7 @@ def test_a_secured_device_is_switched_with_its_key(editor: LedEditor) -> None:
 def test_a_secured_device_without_its_key_is_not_written(editor: LedEditor) -> None:
     """It ignores what comes in the clear, so nobody has to be alarmed."""
     editor.at_first.tool_key = _KEY
-    item = editor.operations.enqueue_action(editor.first.node_id, "programming_led_on")
+    item = editor.operations.enqueue_action(editor.first.node_id, "programming_mode_on")
     assert item is not None
     editor.finish(item)
     assert item.state is OperationState.FAILED
@@ -274,7 +274,7 @@ def test_a_switching_off_that_cannot_start_is_told(
 
 def test_a_download_can_be_queued_behind_the_switching(editor: LedEditor) -> None:
     switching = editor.operations.enqueue_action(
-        editor.first.node_id, "programming_led_on"
+        editor.first.node_id, "programming_mode_on"
     )
     program = _program(editor, editor.first, DownloadScope.INDIVIDUAL_ADDRESS)
     assert switching is not None and program.state is OperationState.WAITING
@@ -406,7 +406,7 @@ def test_it_waits_while_the_bus_is_used(editor: LedEditor) -> None:
     assert editor.connection.begin_operation("program", _SECOND)
     led, restart = (
         editor.operations.enqueue_action(editor.first.node_id, kind)
-        for kind in ("programming_led_on", "restart")
+        for kind in ("programming_mode_on", "restart")
     )
     assert led is not None and restart is not None
     for _ in range(5):
@@ -445,7 +445,7 @@ def test_ended_while_it_goes_on_it_goes_off_again(
         return answer
 
     monkeypatch.setattr(editor.at_first, "_reply", one_answer_lost)
-    item = editor.operations.enqueue_action(editor.first.node_id, "programming_led_on")
+    item = editor.operations.enqueue_action(editor.first.node_id, "programming_mode_on")
     assert item is not None
     editor.until(lambda: bool(lost))
     if ended == "canceled":
@@ -510,7 +510,7 @@ def test_the_device_has_another_address_by_the_time_it_is_queued(
 ) -> None:
     with pytest.raises(ValueError, match=S.DEVICE_CHANGED[:20]):
         editor.operations.enqueue_action(
-            editor.first.node_id, "programming_led_on", address="1.1.99"
+            editor.first.node_id, "programming_mode_on", address="1.1.99"
         )
 
 

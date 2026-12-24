@@ -78,8 +78,8 @@ _QUEUED_OPERATIONS = frozenset(
         "test",
         "restart",
         "reset",
-        "programming_led_on",
-        "programming_led_off",
+        "programming_mode_on",
+        "programming_mode_off",
         "dali",
         "gira_dali",
         "siemens_dali",
@@ -125,9 +125,9 @@ def _action_text(
     match kind:
         case "restart":
             return S.BTN_RESTART_DEVICE
-        case "programming_led_on":
+        case "programming_mode_on":
             return S.BTN_PROGRAMMING_LED_ON
-        case "programming_led_off":
+        case "programming_mode_off":
             return S.BTN_PROGRAMMING_LED_OFF
         case "reset":
             erase_code: int = options["erase_code"]
@@ -367,9 +367,9 @@ class OperationsService:
 
         - ``"restart"``: a basic restart;
         - ``"reset"``: a master reset with ``erase_code``;
-        - ``"programming_led_on"``: its programming LED on, see :mod:`editor_gui.programming_led`;
+        - ``"programming_mode_on"``: its programming LED on, see :mod:`editor_gui.programming_led`;
           raises ValueError when the device is not at ``address`` (when given);
-        - ``"programming_led_off"``: that LED off again, whichever device has it on;
+        - ``"programming_mode_off"``: that LED off again, whichever device has it on;
         - ``"dali"``: the DALI run ``op`` (a coroutine of the commissioner) on ``channel``, named
           ``text`` (what the user started, e.g. "Scan");
         - ``"siemens_dali"``: the Siemens DALI run ``op``, named ``text``;
@@ -384,12 +384,12 @@ class OperationsService:
         operation's), or None for a device not in the project."""
         from concurrent.futures import Future
 
-        if kind == "programming_led_off":
+        if kind == "programming_mode_off":
             return self.queue_programming_led_off(origin=origin)
         device = self._api.project.find_device_by_node_id(node_id)
         if device is None:
             return None
-        if kind == "programming_led_on" and device.individual_address != options.get(
+        if kind == "programming_mode_on" and device.individual_address != options.get(
             "address", device.individual_address
         ):
             raise ValueError(S.DEVICE_CHANGED)
@@ -405,7 +405,7 @@ class OperationsService:
                 start = functools.partial(
                     self._start_master_reset, erase_code=erase_code
                 )
-            case "programming_led_on":
+            case "programming_mode_on":
                 start = conn.switch_programming_led_on
             case "dali":
                 channel: int = options.get("channel", 0)
@@ -492,7 +492,7 @@ class OperationsService:
                 "mdt_symbols",
                 "read_mdt_symbols",
                 "mdt_firmware",
-                "programming_led_on",
+                "programming_mode_on",
             ) and (
                 self._api.project.generation != generation
                 or current.individual_address != item.address
@@ -585,7 +585,7 @@ class OperationsService:
             if (
                 item.origin == origin
                 and item.action is not None
-                and item.action.kind == "programming_led_off"
+                and item.action.kind == "programming_mode_off"
             ):
                 return item
         text = S.BTN_PROGRAMMING_LED_OFF
@@ -610,7 +610,7 @@ class OperationsService:
         )
         # Not ``writes``: a download of the device may be queued behind it.
         item.action = BusAction(
-            "programming_led_off",
+            "programming_mode_off",
             text,
             start,
             english=english,
