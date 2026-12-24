@@ -693,6 +693,7 @@ class ProjectPlugin:
             on_rename=api.project.set_project_name,
             on_set_password=api.project.set_project_password,
             needs_password=api.project.project_needs_password,
+            history_needs_password=api.project.history_needs_password,
             get_certificates=api.project.device_certificate_list,
             on_remove_certificate=api.project.remove_device_certificate,
             on_add_certificate=self._add_project_certificate,

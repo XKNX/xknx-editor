@@ -664,6 +664,9 @@ msgstr "Parola uyuşmuyor."
 msgid "A project with KNX Secure devices needs a password: it protects their keys in the project and in its exports."
 msgstr "KNX Secure cihazlar içeren bir proje parola gerektirir: parola, cihazların anahtarlarını projede ve dışa aktarılan dosyalarda korur."
 
+msgid "The history of this project still holds keys of KNX Secure devices. Without a password they would be readable in the project file."
+msgstr "Bu projenin tarihçesi hâlâ KNX Secure cihazlarının anahtarlarını içeriyor. Parola olmadan bunlar proje dosyasında okunabilir olurdu."
+
 msgid "No project log entries"
 msgstr "Proje geçmişinde kayıt yok"
 
