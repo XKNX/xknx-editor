@@ -599,14 +599,17 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         require_project(ctx)
 
         def _suggest() -> dict[str, Any]:
-            devices = {d.node_id: d for d in project.devices}
+            devices = {
+                d.node_id: d for d in (*project.devices, *project.unloaded_devices)
+            }
             items: list[dict[str, Any]] = []
             for found in project.function_candidates():
                 device = devices.get(found.device_id)
                 items.append(
                     {
                         "suggestion_id": _suggestion_id(found),
-                        "name": found.name,
+                        "name": found.name
+                        or default_function_name(found.function_type),
                         "function_type": found.function_type,
                         "space_id": found.space_id,
                         "space_name": found.space_name,
@@ -679,11 +682,14 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                     )
                 if project.find_space(space_id) is None:
                     raise ToolError(f"no space with id {space_id}")
+                function_type = wanted.function_type or candidate.function_type
                 accepted.append(
                     replace(
                         candidate,
-                        name=(wanted.name or "").strip() or candidate.name,
-                        function_type=wanted.function_type or candidate.function_type,
+                        name=(wanted.name or "").strip()
+                        or candidate.name
+                        or default_function_name(function_type),
+                        function_type=function_type,
                         space_id=space_id,
                     )
                 )

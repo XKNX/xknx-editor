@@ -499,8 +499,8 @@ class FunctionInfo:
 
 @dataclass(frozen=True)
 class GroupObjectFacts:
-    """What the application says about a group object. The project stores it for the linked objects
-    of an imported device only, not for the others nor for a device added in the editor."""
+    """What the application says about a group object. The project stores most of it for the linked
+    objects of an imported device only, not for the others nor for a device added in the editor."""
 
     channel_id: str | None
     datapoint_type: str | None
@@ -827,7 +827,8 @@ def _linked_object(
     number = re.search(r"O-([\d-]*\d)", row.ref_id)
     return LinkedObject(
         device_id=row.device_id,
-        channel_id=row.channel_id or (known.channel_id if known else None),
+        # The application's first: an import stores it for some objects of a channel only.
+        channel_id=(known.channel_id if known else None) or row.channel_id,
         order=(*map(int, number.group(1).split("-")),) if number else (),
         datapoint_type=row.datapoint_type_override
         or (known.datapoint_type if known else None),
@@ -3100,14 +3101,15 @@ class ProjectService:
     ) -> list[FunctionCandidate]:
         """The lights and blinds the actuator channels control, as building functions to create
         (see :mod:`.function_detect` for what counts as one). ``facts`` are those of the
-        application by group object id, for what the project does not store;
+        application by group object id: its channels, and the flags and datapoint types the
+        project does not store;
         ``not_rail_mounted`` the devices known not to be made for a DIN rail.
 
         The room is that of the devices that send the commands, a push button mostly. An actuator
         that is not made for a DIN rail counts with its own room as well, a device in a cabinet
         never. With several rooms, or none, the room is left open.
 
-        Loads with a group address that is in a function already are left out."""
+        Loads whose switching or up/down address is in a function already are left out."""
         state = self._state(project_id)
         inst = self._installation(state, installation)
         style = self._style(state)
@@ -3165,7 +3167,7 @@ class ProjectService:
         central = {ga.id for ga in addresses.values() if ga.central}
         for load in detect_loads(objects, central):
             ga_ids = [ga_id for ga_id, _role in load.group_addresses]
-            if any(ga_id in assigned for ga_id in ga_ids):
+            if ga_ids[0] in assigned:
                 continue
             placed = {
                 device_id
@@ -3202,17 +3204,6 @@ class ProjectService:
             )
         candidates.sort(key=lambda c: (c.device_name, c.device_id, c.channel_id))
         return candidates
-
-    def devices_without_channels(self, project_id: str) -> set[int]:
-        """The devices with linked group objects for none of which the project stores the
-        channel: those added in the editor, and those without channels."""
-        rows = (
-            self._state(project_id)
-            .session.query(ComObject.device_id, func.max(ComObject.channel_id))
-            .filter(ComObject.links.any())
-            .group_by(ComObject.device_id)
-        )
-        return {device_id for device_id, channel_id in rows if not channel_id}
 
     def accept_function_candidate(
         self, project_id: str, candidate: FunctionCandidate

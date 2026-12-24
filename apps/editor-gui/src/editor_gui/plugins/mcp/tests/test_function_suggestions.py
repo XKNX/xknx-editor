@@ -9,8 +9,15 @@ import pytest
 from fastmcp import Client
 
 from editor_gui.plugins.project.service import ProjectService
+from editor_gui.plugins.project.space_text import default_function_name
 from editor_gui.plugins.project.strings import S as PROJECT_S
-from xknxeditor.proj.models import ComObject, ComObjectLink, Device, Segment
+from xknxeditor.proj.models import (
+    ComObject,
+    ComObjectLink,
+    Device,
+    GroupAddress,
+    Segment,
+)
 
 from .test_server import _FIXTURE, _build, _data
 
@@ -34,7 +41,11 @@ def _actuator(
     segment = session.query(Segment).first()
     assert segment is not None
     device = Device(
-        segment_id=segment.id, product_ref_id="x", space_id=space_id, name="Actuator"
+        segment_id=segment.id,
+        address=77,
+        product_ref_id="x",
+        space_id=space_id,
+        name="Actuator",
     )
     session.add(device)
     for number, (channel, addresses) in enumerate(channels.items()):
@@ -58,6 +69,60 @@ def _actuator(
     session.commit()
     project._bump()
     return device.id
+
+
+_PROGRAM = "M-0008_A-7072-21-5CC3-O000A"
+
+
+def _ref(channel: int, number: int) -> str:
+    """Group object ``number`` of a channel of the button interface: 0 the output, 1 the input
+    for the state."""
+    return f"{_PROGRAM}_MD-1_M-{channel}00_MI-1_O-2-{number}_R-{number + 1}"
+
+
+async def _button(client: Client) -> int:
+    await _data(client, "catalog_import_product", path=str(_FIXTURE))
+    product = (await _data(client, "catalog_list_products"))["items"][0]
+    return (
+        await _data(
+            client, "project_add_device", product_ref_id=product["product_ref_id"]
+        )
+    )["node_id"]
+
+
+async def _link(client: Client, ref: str, address: str, name: str) -> None:
+    await _data(client, "project_create_group_address", address=address, name=name)
+    device = (await _data(client, "project_list_devices"))["items"][0]
+    await _data(
+        client,
+        "project_link_com_object",
+        node_id=device["node_id"],
+        com_object_ref_id=ref,
+        group_address=address,
+    )
+
+
+async def _listen_only(client: Client, node_id: int, ref: str) -> None:
+    """Make the output of a channel the switching object of an actuator."""
+    for flag, value in (("transmit", False), ("read", False), ("write", True)):
+        await _data(
+            client,
+            "project_set_com_object_flag",
+            node_id=node_id,
+            com_object_ref_id=ref,
+            flag=flag,
+            value=value,
+        )
+
+
+async def _import_again(client: Client, path: Path) -> None:
+    await _data(client, "project_export_knxproj", dest=str(path / "out.knxproj"))
+    await _data(
+        client,
+        "project_import_knxproj",
+        source=str(path / "out.knxproj"),
+        dest=str(path / "again.xknx"),
+    )
 
 
 class _House:
@@ -142,7 +207,7 @@ async def test_suggestions_for_the_lights_of_an_actuator(tmp_path: Path) -> None
             "space_name": "Kitchen",
             "possible_spaces": [{"id": house.kitchen, "name": "Kitchen"}],
             "node_id": house.actuator,
-            "device_address": kitchen["device_address"],
+            "device_address": "0.0.77",
             "device_name": "Actuator",
             "channel_id": "CH-1",
             "group_addresses": [
@@ -282,3 +347,78 @@ async def test_devices_not_for_a_din_rail_are_told_from_the_catalog(
         monkeypatch.setattr(project._svc, "function_candidates", spy)
         project.function_candidates()
         assert seen == [{house.button}]
+
+
+async def test_an_actuator_added_in_the_editor(tmp_path: Path) -> None:
+    """The project stores no channel for it, the application has it."""
+    mcp, _project = _build(tmp_path)
+    async with Client(mcp) as client:
+        await _data(client, "project_new", path=str(tmp_path / "p.xknx"))
+        node_id = await _button(client)
+        await _listen_only(client, node_id, _ref(1, 0))
+        await _link(client, _ref(1, 0), "1/0/8", "Lamp")
+        (item,) = (await _data(client, _SUGGEST))["items"]
+        assert item["name"] == "Lamp"
+        assert item["channel_id"] == f"{_PROGRAM}_MD-1_M-100_MI-1_CH-1"
+
+        await _import_again(client, tmp_path)
+        assert [i["name"] for i in (await _data(client, _SUGGEST))["items"]] == ["Lamp"]
+        # An object of the other channel, linked after the import, shows a state only.
+        await _link(client, _ref(2, 1), "1/0/9", "Scene LED")
+        assert [i["name"] for i in (await _data(client, _SUGGEST))["items"]] == ["Lamp"]
+
+
+async def test_an_imported_push_button_linked_with_the_state_only(
+    tmp_path: Path,
+) -> None:
+    mcp, project = _build(tmp_path)
+    async with Client(mcp) as client:
+        await _data(client, "project_new", path=str(tmp_path / "p.xknx"))
+        await _button(client)
+        await _link(client, _ref(1, 1), "1/0/9", "Scene LED")
+        assert project.function_candidates() == []
+        await _import_again(client, tmp_path)
+        assert project.function_candidates() == []
+
+
+async def test_a_device_whose_channels_cannot_be_read_does_not_hide_the_others(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from editor_gui.plugins.project.service_mixins import functions
+
+    def broken(_device: object) -> dict[str, str]:
+        raise LookupError("product data missing")
+
+    mcp, project = _build(tmp_path)
+    async with Client(mcp) as client:
+        house = _House(client, project)
+        await house.build(tmp_path)
+        monkeypatch.setattr(functions, "_channels", broken)
+        assert len(await house.suggested()) == 2
+
+
+async def test_a_function_without_any_name_is_named_after_its_type(
+    tmp_path: Path,
+) -> None:
+    mcp, project = _build(tmp_path)
+    async with Client(mcp) as client:
+        house = _House(client, project)
+        await house.build(tmp_path)
+        session = project._svc._state(project._pid or "").session
+        for ga_id in house.gas:
+            ga = session.get(GroupAddress, ga_id)
+            assert ga is not None
+            ga.name = ""
+        actuator = session.get(Device, house.actuator)
+        assert actuator is not None
+        actuator.name = ""
+        session.commit()
+        project._bump()
+        key, item = next(iter((await house.suggested()).items()))
+        assert item["name"] == default_function_name("FT-1")
+        created = await _data(
+            client,
+            _ACCEPT,
+            suggestions=[{"suggestion_id": key, "function_type": "FT-10"}],
+        )
+        assert created["items"][0]["name"] == default_function_name("FT-10")

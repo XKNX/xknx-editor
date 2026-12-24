@@ -34,14 +34,17 @@ class FunctionsMixin(Declared):
     @revision_cached
     def function_candidates(self) -> list[FunctionCandidate]:
         """The lights and blinds the actuators of the project control that are no building
-        function yet. What the project does not store about a group object (its channel, flags and
-        datapoint type, for a device added in the editor) comes from its application."""
+        function yet. The channels come from the applications, as do the flags and datapoint types
+        the project does not store."""
         if self._pid is None:
             return []
-        without_channels = self._svc.devices_without_channels(self._pid)
+        linked = {link.device_id for link in self._svc.device_links(self._pid)}
         facts: dict[int, GroupObjectFacts] = {}
         not_rail_mounted: set[int] = set()
-        for device in self.devices:
+        # By application, so that each is loaded once.
+        for device in sorted(self.devices, key=lambda d: d.app.id if d.app else ""):
+            if device.node_id not in linked:
+                continue
             row = self._device_row(device.node_id)
             product = (
                 self._catalog.find_product(row.product_ref_id)
@@ -50,7 +53,16 @@ class FunctionsMixin(Declared):
             )
             if product is not None and product.is_rail_mounted is False:
                 not_rail_mounted.add(device.node_id)
-            channels = _channels(device) if device.node_id in without_channels else {}
+            channels: dict[str, str] = {}
+            try:
+                channels = _channels(device)
+            except Exception as error:
+                # Its application cannot be loaded; the others are still suggested.
+                self._log.error(
+                    "channels not read",
+                    device=device.node_id,
+                    error=f"{type(error).__name__}: {error}",
+                )
             for co in device.com_objects:
                 if co.db_id is not None:
                     facts[co.db_id] = GroupObjectFacts(

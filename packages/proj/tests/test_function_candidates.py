@@ -207,8 +207,16 @@ def test_a_blind() -> None:
         ),
         pytest.param([_object(1, MOVE, BUTTON)], id="push button for a blind"),
         pytest.param(
+            [_object(9, SWITCH, COMMAND), _object(1, MOVE, BUTTON, order=1)],
+            id="push button for a blind with its lock first",
+        ),
+        pytest.param(
             [_object(1, SWITCH, COMMAND), _object(2, PERCENT, TELLS)],
             id="heating valve",
+        ),
+        pytest.param(
+            [_object(1, SWITCH, COMMAND), _object(None, PERCENT, TELLS, order=1)],
+            id="heating valve with its state not linked",
         ),
         pytest.param([_object(1, PERCENT, COMMAND)], id="continuous heating valve"),
         pytest.param([_object(1, "DPST-1-2", COMMAND)], id="another 1-bit type"),
@@ -259,6 +267,49 @@ def test_an_actuator_and_a_push_button_showing_its_state() -> None:
     assert _found(*button, *actuator) == expected
 
 
+def test_a_state_that_cannot_be_read() -> None:
+    """Some actuators send their state without the read flag. With a command no detector receives,
+    or typed as a state, it is one for certain."""
+    dimmer = [_object(1, SWITCH, COMMAND), _object(None, DIM, COMMAND, order=1)]
+    assert _found(*dimmer, _object(2, PERCENT, "CT", order=2)) == [
+        (FT_DIM, {1: "SwitchOnOff", 2: "InfoDimmingValue"})
+    ]
+    assert _found(_object(1, MOVE, COMMAND), _object(2, PERCENT, "CT", order=1)) == [
+        (
+            FT_BLIND,
+            {1: "MoveUpDown", 2: "CurrentAbsolutePositionBlindsPercentage"},
+        )
+    ]
+    assert _found(_object(1, SWITCH, COMMAND), _object(2, STATE, "CT", order=1)) == [
+        (FT_SWITCH, {1: "SwitchOnOff", 2: "InfoOnOff"})
+    ]
+
+
+def test_the_place_of_an_object_counts_also_when_the_one_before_has_no_link() -> None:
+    assert _found(
+        _object(1, MOVE, COMMAND),
+        _object(None, PERCENT, TELLS, order=1),
+        _object(4, PERCENT, TELLS, order=2),
+    ) == [(FT_BLIND, {1: "MoveUpDown", 4: "CurrentAbsolutePositionSlatPercentage"})]
+    # Only the colour temperature of a lamp is dimmed.
+    assert _found(
+        _object(1, SWITCH, COMMAND),
+        _object(None, DIM, COMMAND, order=1),
+        _object(None, PERCENT, COMMAND, order=2),
+        _object(7, PERCENT, COMMAND, order=3),
+        _object(8, DIM, COMMAND, order=4),
+    ) == [(FT_SWITCH, {1: "SwitchOnOff"})]
+
+
+def test_a_detector_with_a_readable_output_does_not_hide_the_light() -> None:
+    light = [_object(1, SWITCH, COMMAND), _object(2, STATE, TELLS, order=1)]
+    detector = [
+        _object(9, SWITCH, COMMAND, device=2),
+        _object(1, SWITCH, TELLS, device=2, order=1),
+    ]
+    assert (FT_SWITCH, {1: "SwitchOnOff", 2: "InfoOnOff"}) in _found(*light, *detector)
+
+
 def test_an_object_without_links_is_not_a_command() -> None:
     assert _found(_object(None, SWITCH, COMMAND), _object(2, STATE, TELLS)) == []
     assert _found(_object(None, DIM, COMMAND), _object(1, SWITCH, COMMAND)) == [
@@ -270,6 +321,14 @@ def test_command_and_state_on_the_same_group_address() -> None:
     assert _found(_object(1, SWITCH, COMMAND), _object(1, SWITCH, TELLS)) == [
         (FT_SWITCH, {1: "SwitchOnOff"})
     ]
+    # Also on two channels switched together.
+    assert _found(
+        *(
+            _object(1, SWITCH, flags, channel=channel, order=order)
+            for channel in "AB"
+            for order, flags in enumerate((COMMAND, TELLS))
+        )
+    ) == [(FT_SWITCH, {1: "SwitchOnOff"})]
 
 
 def test_a_channel_showing_the_state_of_another_is_none() -> None:
@@ -502,6 +561,27 @@ def test_the_number_of_an_object_says_which_is_first(project: _Project) -> None:
     assert project.candidates() == []
 
 
+def test_the_channel_of_the_application_goes_first(project: _Project) -> None:
+    """An import stores the channel for some objects only, and writes it differently."""
+    light, state = project.ga("1/0/1", "Light"), project.ga("1/0/2", "State")
+    device = project.device(
+        [(light, SWITCH, COMMAND), (state, SWITCH, TELLS)], space=None, channel="CH-1"
+    )
+    session = project.svc._state(project.pid).session
+    first, second = session.query(ComObject).filter_by(device_id=device)
+    second.channel_id = None
+    session.commit()
+    (found,) = project.candidates()
+    assert found.roles == ["SwitchOnOff"]
+
+    channel = GroupObjectFacts(
+        "M-1_CH-1", SWITCH, communication=False, read=False, write=False, transmit=False
+    )
+    (found,) = project.candidates(facts={first.id: channel, second.id: channel})
+    assert found.channel_id == "M-1_CH-1"
+    assert found.roles == ["SwitchOnOff", "InfoOnOff"]
+
+
 def test_an_address_marked_central_in_the_project(project: _Project) -> None:
     light = project.ga("1/0/1", "All")
     project.device([(light, SWITCH, COMMAND)], space=None)
@@ -573,6 +653,19 @@ def test_accepting_is_one_undo_step(project: _Project) -> None:
     assert [link.role for link in restored.group_addresses] == [
         r for _n, r, _d in links
     ]
+
+
+def test_a_shared_dimming_address_does_not_hide_the_other_light(
+    project: _Project,
+) -> None:
+    room = project.room("Kitchen")
+    dim = project.ga("1/1/9", "Dim Both")
+    lamps = [project.ga(f"1/0/{n}", f"Lamp {n}") for n in (1, 2)]
+    for lamp in lamps:
+        project.device([(lamp, SWITCH, COMMAND), (dim, DIM, COMMAND)], space=None)
+    first, second = project.candidates()
+    project.svc.accept_function_candidate(project.pid, replace(first, space_id=room))
+    assert project.candidates() == [second]
 
 
 def test_name_type_and_room_can_be_changed(project: _Project) -> None:

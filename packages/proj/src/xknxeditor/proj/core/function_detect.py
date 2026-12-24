@@ -2,9 +2,10 @@
 
 An actuator's channel is recognised by two things about its group objects for commands (switching,
 dimming, up/down). The first of them only listens, that of a push button or a window contact
-sends. And one that sends tells the state: it can be read and does not listen. Neither is enough
-alone: a push button that can be read and shows the state has the flags of an actuator, and a
-presence detector may have the object that locks it before its output. That a channel has the
+sends. And one that sends tells the state: it does not listen, and on a channel that is only
+switched it can be read. Neither is enough alone: a push button that can be read and shows the
+state has the flags of an actuator, and a presence detector may have the object that locks it
+before its output. That a channel has the
 object it is for first, and those for the state after it, is how products are made and not a rule
 of KNX. The datapoint type says which command it is, and with the direction it gives the role of
 each group address in the function (see :mod:`.function_roles`).
@@ -134,78 +135,87 @@ def _channel(
     ]
     if not commands or commands[0].sends:
         return None
-    # Not a state: the output of a presence detector whose lock comes first.
-    if any(
-        o.sends
-        and (o.write or o.read is False)
-        and (o.has_type(_COMMANDS) or o.has_type(_SWITCH_STATE))
-        for o in objects
-    ):
-        return None
-
-    linked = [o for o in objects if o.links]
 
     def received(types: frozenset[tuple[int, int]]) -> list[LinkedObject]:
-        return [o for o in linked if o.only_receives and o.has_type(types)]
+        return [o for o in objects if o.only_receives and o.has_type(types)]
 
-    def states(types: frozenset[tuple[int, int]]) -> list[int]:
-        found = (o.sending_address for o in linked if o.sends and o.has_type(types))
-        return [ga for ga in found if ga is not None]
+    # No push button and no detector receives these.
+    dims = received(_DIM)
+    actuator = bool(dims) or bool(received(_MOVE | _STEP | _BLIND_CONTROL))
+    for obj in objects:
+        if not obj.sends:
+            continue
+        # A state is not listened to, and mostly it can be read. The output of a presence detector
+        # cannot, and its lock may come before it.
+        command = obj.has_type(_COMMANDS)
+        if obj.write and (command or obj.has_type(_SWITCH_STATE)):
+            return None
+        if command and obj.read is False and not actuator:
+            return None
 
-    switch, dim, value = received(_SWITCH), received(_DIM), received(_VALUE)
-    move, step, control = received(_MOVE), received(_STEP), received(_BLIND_CONTROL)
-    switched, percent = states(_SWITCH_STATE), states(_VALUE)
+    def linked(found: list[LinkedObject]) -> list[LinkedObject]:
+        return [o for o in found if o.links][:1]
+
+    def main(found: list[LinkedObject]) -> list[LinkedObject]:
+        """The first one, if it is linked: the next ones are for a colour (temperature)."""
+        return linked(found[:1])
+
+    switch = linked(received(_SWITCH))
+    value = main(received(_VALUE))
+    move, control = linked(received(_MOVE)), linked(received(_BLIND_CONTROL))
+    switched = [
+        ga
+        for o in objects
+        if o.sends and o.has_type(_SWITCH_STATE) and (ga := o.sending_address)
+    ]
+    percent = [o.sending_address for o in objects if o.sends and o.has_type(_VALUE)]
     if move or control:
         # A blind and a light on one channel, or several blinds: not one load.
-        if switch or dim or len(percent) > 2:
+        if switch or dims or len(percent) > 2:
             return None
+        # Actuators have the height before the slats.
+        positions = (
+            "CurrentAbsolutePositionBlindsPercentage",
+            "CurrentAbsolutePositionSlatPercentage",
+        )
         return _Channel(
             device_id,
             channel_id,
             FT_BLIND,
             [
-                *(("MoveUpDown", o) for o in move[:1]),
-                *(("", o) for o in control[:1]),
-                *(("StopStepUpDown", o) for o in step[:1]),
+                *(("MoveUpDown", o) for o in move),
+                *(("", o) for o in control),
+                *(("StopStepUpDown", o) for o in linked(received(_STEP))),
             ],
-            # Actuators have the height before the slats.
-            list(
-                zip(
-                    (
-                        "CurrentAbsolutePositionBlindsPercentage",
-                        "CurrentAbsolutePositionSlatPercentage",
-                    ),
-                    percent,
-                    strict=False,
-                )
-            ),
+            [
+                (role, ga)
+                for role, ga in zip(positions, percent, strict=False)
+                if ga is not None
+            ],
         )
     if len(switched) > 1:
         return None
-    if dim or (switch and value):
+    states = [("InfoOnOff", ga) for ga in switched]
+    shown = percent[0] if percent else None
+    dim = main(dims)
+    if dim or (switch and (value or (dims and shown is not None))):
+        if shown is not None:
+            states.append(("InfoDimmingValue", shown))
         return _Channel(
             device_id,
             channel_id,
             FT_DIM,
             [
-                *(("SwitchOnOff", o) for o in switch[:1]),
-                # The next ones dim the colour temperature or a colour.
-                *(("DimmingControl", o) for o in dim[:1]),
-                *(("DimmingValue", o) for o in value[:1]),
+                *(("SwitchOnOff", o) for o in switch),
+                *(("DimmingControl", o) for o in dim),
+                *(("DimmingValue", o) for o in value),
             ],
-            [
-                *(("InfoOnOff", ga) for ga in switched),
-                *(("InfoDimmingValue", ga) for ga in percent[:1]),
-            ],
+            states,
         )
-    # Switched with a state in percent: a heating valve.
-    if switch and not percent:
+    # Switched, with a state in percent, and nothing to dim it: a heating valve.
+    if switch and (dims or not percent):
         return _Channel(
-            device_id,
-            channel_id,
-            FT_SWITCH,
-            [("SwitchOnOff", switch[0])],
-            [("InfoOnOff", ga) for ga in switched],
+            device_id, channel_id, FT_SWITCH, [("SwitchOnOff", switch[0])], states
         )
     return None
 
@@ -260,8 +270,11 @@ def detect_loads(
             if ga is not None:
                 roles.setdefault(ga, role)
         # A channel whose first command is only a central one has no address of its own. One that
-        # listens to the state of another channel shows it (the LED of a push button).
-        if first is None or any(states.get(ga, set[int]()) - {index} for ga in roles):
+        # tells no state and listens to that of another channel shows it (an LED).
+        if first is None or (
+            not channel.states
+            and any(states.get(ga, set[int]()) - {index} for ga in roles)
+        ):
             continue
         commands = frozenset(roles)
         for role, ga in channel.states:
