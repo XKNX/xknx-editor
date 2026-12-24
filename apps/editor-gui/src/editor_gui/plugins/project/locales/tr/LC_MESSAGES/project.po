@@ -3233,8 +3233,8 @@ msgstr "Kod sayfasını {code_page} olarak ayarla"
 msgid "Encrypted"
 msgstr "Şifreli"
 
-msgid "The device did not respond ({detail})."
-msgstr "Cihaz yanıt vermedi ({detail})."
+msgid "The device did not respond."
+msgstr "Cihaz yanıt vermedi."
 
 msgid "The device at {address} refused the connection. Another program may be connected to it. Try again in a moment."
 msgstr "{address} adresindeki cihaz bağlantıyı reddetti. Başka bir program ona bağlı olabilir. Biraz sonra yeniden deneyin."
@@ -3242,8 +3242,8 @@ msgstr "{address} adresindeki cihaz bağlantıyı reddetti. Başka bir program o
 msgid "A device at {address} acknowledges, but does not answer, so the address is not free. Check which device it is and restart it, or use another address. Then try again."
 msgstr "{address} adresindeki bir cihaz alındı onayı gönderiyor ancak yanıt vermiyor, bu nedenle adres boş değil. Hangi cihaz olduğunu kontrol edip yeniden başlatın veya başka bir adres kullanın. Ardından yeniden deneyin."
 
-msgid "A device already uses the address {address}, but it cannot be programmed ({detail}). Check which device it is."
-msgstr "{address} adresini zaten bir cihaz kullanıyor, ancak bu cihaz programlanamıyor ({detail}). Hangi cihaz olduğunu kontrol edin."
+msgid "A device already uses the address {address}, but it cannot be programmed. Check which device it is."
+msgstr "{address} adresini zaten bir cihaz kullanıyor, ancak bu cihaz programlanamıyor. Hangi cihaz olduğunu kontrol edin."
 
 msgid "Check that the device is powered and can be reached from this interface (line, coupler)."
 msgstr "Cihazın enerjili olduğunu ve bu arabirimden erişilebildiğini kontrol edin (linye, kuplör)."
@@ -4153,14 +4153,14 @@ msgstr "Grup aralığını yeniden adlandır: {target} → {name}"
 msgid "Rename trade {target} to {name}"
 msgstr "Ticareti yeniden adlandır: {target} → {name}"
 
-msgid "The interface did not confirm sending in time ({detail})."
-msgstr "Arabirim gönderimi zamanında onaylamadı ({detail})."
+msgid "The interface did not confirm sending in time."
+msgstr "Arabirim gönderimi zamanında onaylamadı."
 
 msgid "A slow connection, such as a remote tunnel or a VPN, needs longer waits: raise the Confirmation Timeout in Settings > Connection."
 msgstr "Uzak bir tünel veya VPN gibi yavaş bir bağlantı daha uzun bekleme gerektirir: Ayarlar > Bağlantı altında Onay Zaman Aşımı'nı artırın."
 
-msgid "The communication path through the coupler {coupler} could not be opened ({detail}). Check the coupler and its security settings."
-msgstr "{coupler} kuplörü üzerinden iletişim yolu açılamadı ({detail}). Kuplörü ve güvenlik ayarlarını kontrol edin."
+msgid "The communication path through the coupler {coupler} could not be opened. Check the coupler and its security settings."
+msgstr "{coupler} kuplörü üzerinden iletişim yolu açılamadı. Kuplörü ve güvenlik ayarlarını kontrol edin."
 
 msgid "The domain address of this secure device could not be loaded because the coupler {coupler} does not support security."
 msgstr "{coupler} kuplörü güvenliği desteklemediği için bu güvenli cihazın alan adresi yüklenemedi."
@@ -6055,3 +6055,93 @@ msgstr "Hata raporu formu tarayıcıda açılamadı."
 
 msgid "The device was not moved, because the line has no free individual address."
 msgstr "Hatta boş bireysel adres olmadığı için cihaz taşınmadı."
+
+msgid "No device is in programming mode. Press the programming button of the device, then start the operation again."
+msgstr "Programlama modunda cihaz yok. Cihazın programlama düğmesine basın, ardından işlemi yeniden başlatın."
+
+msgid "More than one device is in programming mode. End the programming mode of the others, then start the operation again."
+msgstr "Programlama modunda birden fazla cihaz var. Diğerlerinin programlama modunu sonlandırın, ardından işlemi yeniden başlatın."
+
+msgid "The device in programming mode has the address {found}, not {expected}. End its programming mode, then start the operation again."
+msgstr "Programlama modundaki cihazın adresi {found}, {expected} değil. Programlama modunu sonlandırın, ardından işlemi yeniden başlatın."
+
+msgid "The device at {address} may still be in programming mode. If its programming LED is on, press its programming button. Otherwise it may take the next address that is downloaded."
+msgstr "{address} adresindeki cihaz hâlâ programlama modunda olabilir. Programlama LED'i yanıyorsa programlama düğmesine basın. Aksi halde programlanan bir sonraki adresi alabilir."
+
+msgid "No device with the serial number {serial} answers. Check the serial number in the project, and that the device is powered and can be reached from this interface (line, coupler)."
+msgstr "{serial} seri numaralı hiçbir cihaz yanıt vermiyor. Projedeki seri numarasını, cihazın enerjili olduğunu ve bu arabirimden erişilebildiğini kontrol edin (linye, kuplör)."
+
+msgid "The serial number of the device at {address} could not be read, but the device gets its new address by it. Check that it is the right device, then start the operation again."
+msgstr "{address} adresindeki cihazın seri numarası okunamadı, ancak cihaz yeni adresini bu numarayla alıyor. Doğru cihaz olduğunu kontrol edin, ardından işlemi yeniden başlatın."
+
+msgid "The device with the serial number {serial} did not confirm the address {address}. Check that it is powered and can be reached, then start the operation again."
+msgstr "{serial} seri numaralı cihaz {address} adresini onaylamadı. Enerjili ve erişilebilir olduğunu kontrol edin, ardından işlemi yeniden başlatın."
+
+msgid "The device has the serial number {found}, the project has {stored} for it. Check that it is the right device, or correct the serial number in the project."
+msgstr "Cihazın seri numarası {found}, projede onun için {stored} var. Doğru cihaz olduğunu kontrol edin veya projedeki seri numarasını düzeltin."
+
+msgid "The device in programming mode did not tell its serial number, so it may not be the device with the serial number {stored}. Check that it is the right device, then start the operation again."
+msgstr "Programlama modundaki cihaz seri numarasını bildirmedi, bu yüzden {stored} seri numaralı cihaz olmayabilir. Doğru cihaz olduğunu kontrol edin, ardından işlemi yeniden başlatın."
+
+msgid "Another device already uses the address {address}. Give one of the two another address, then start the operation again."
+msgstr "{address} adresini zaten başka bir cihaz kullanıyor. İkisinden birine başka bir adres verin, ardından işlemi yeniden başlatın."
+
+msgid "The device answered none of the keys known for it. Check that it is the right device, and that its device certificate in the project or the loaded keyring belongs to it."
+msgstr "Cihaz bilinen anahtarların hiçbirine yanıt vermedi. Doğru cihaz olduğunu ve projedeki cihaz sertifikasının veya yüklü anahtarlığın ona ait olduğunu kontrol edin."
+
+msgid "The key of the secured IP backbone is only given to a secured device. Add the device certificate of this device to the project, then download it completely."
+msgstr "Güvenli IP omurgasının anahtarı yalnızca güvenli bir cihaza verilir. Bu cihazın sertifikasını projeye ekleyin, ardından cihazı tamamen programlayın."
+
+msgid "The address {address} was written, but no device can be reached there. Check which address the device has now, then start the operation again."
+msgstr "{address} adresi yazıldı, ancak orada hiçbir cihaza erişilemiyor. Cihazın şu anda hangi adrese sahip olduğunu kontrol edin, ardından işlemi yeniden başlatın."
+
+msgid "The device got the address {address}, but did not answer any more after its restart. Nothing of its application was written. Start the download again once the device is running."
+msgstr "Cihaz {address} adresini aldı, ancak yeniden başlatıldıktan sonra artık yanıt vermedi. Uygulamasından hiçbir şey yazılmadı. Cihaz çalışır duruma gelince programlamayı yeniden başlatın."
+
+msgid "The device at {address} stopped responding. Start the operation again."
+msgstr "{address} adresindeki cihaz artık yanıt vermiyor. İşlemi yeniden başlatın."
+
+msgid "The connection to the device was disturbed. Start the operation again. If it fails again, check the bus and the interface."
+msgstr "Cihazla bağlantı kesintiye uğradı. İşlemi yeniden başlatın. Yine başarısız olursa hattı ve arabirimi kontrol edin."
+
+msgid "The device ended the connection. Another program may be connected to it. Try again in a moment."
+msgstr "Cihaz bağlantıyı sonlandırdı. Ona başka bir program bağlı olabilir. Birazdan yeniden deneyin."
+
+msgid "A telegram could not be sent. Check the connection to the interface, and that the interface is connected to the bus."
+msgstr "Bir telgraf gönderilemedi. Arabirimle bağlantıyı ve arabirimin hatta bağlı olduğunu kontrol edin."
+
+msgid "The device only takes short telegrams, but this operation needs longer ones (possible: {usable}, needed: {required}). Check that the application fits the device."
+msgstr "Cihaz yalnızca kısa telgrafları kabul ediyor, ancak bu işlem daha uzunlarını gerektiriyor (mümkün: {usable}, gerekli: {required}). Uygulamanın cihaza uygun olduğunu kontrol edin."
+
+msgid "The connection only carries short telegrams, but this operation needs longer ones (possible: {usable}, needed: {required}). Use an interface and couplers that pass long telegrams."
+msgstr "Bağlantı yalnızca kısa telgrafları iletiyor, ancak bu işlem daha uzunlarını gerektiriyor (mümkün: {usable}, gerekli: {required}). Uzun telgrafları ileten bir arabirim ve kuplörler kullanın."
+
+msgid "The device gave an unexpected answer. Start the operation again. If it fails again, restart the device and check that the application fits it."
+msgstr "Cihaz beklenmeyen bir yanıt verdi. İşlemi yeniden başlatın. Yine başarısız olursa cihazı yeniden başlatın ve uygulamanın ona uygun olduğunu kontrol edin."
+
+msgid "The device reports {read}, the application expects {expected} (object {object}, property {property}). Check that the application fits the device."
+msgstr "Cihaz {read} bildiriyor, uygulama {expected} bekliyor (nesne {object}, özellik {property}). Uygulamanın cihaza uygun olduğunu kontrol edin."
+
+msgid "The device does not hold the data that is expected. Download it completely. If that fails, check that the application fits the device."
+msgstr "Cihaz beklenen verileri içermiyor. Cihazı tamamen programlayın. Başarısız olursa uygulamanın cihaza uygun olduğunu kontrol edin."
+
+msgid "The device refused access to a part of its data. Check that the application fits the device."
+msgstr "Cihaz, verilerinin bir kısmına erişimi reddetti. Uygulamanın cihaza uygun olduğunu kontrol edin."
+
+msgid "The device did not answer while its memory was read or written. Start the operation again."
+msgstr "Belleği okunurken veya yazılırken cihaz yanıt vermedi. İşlemi yeniden başlatın."
+
+msgid "The device did not carry out a step of the operation. Restart it, then start the operation again. If it fails again, check that the application fits the device."
+msgstr "Cihaz işlemin bir adımını yerine getirmedi. Cihazı, ardından işlemi yeniden başlatın. Yine başarısız olursa uygulamanın cihaza uygun olduğunu kontrol edin."
+
+msgid "The project has more group addresses, links or KNX Secure keys for this device than it can hold. Remove some of them, then start the operation again."
+msgstr "Projede bu cihaz için alabileceğinden fazla grup adresi, bağlantı veya KNX Secure anahtarı var. Bazılarını kaldırın, ardından işlemi yeniden başlatın."
+
+msgid "The device did not take its new Tool Key and still uses the one before. Download it again."
+msgstr "Cihaz yeni Tool Key anahtarını almadı ve hâlâ öncekini kullanıyor. Cihazı yeniden programlayın."
+
+msgid "Message of the manufacturer: \"{text}\"."
+msgstr "Üreticinin mesajı: \"{text}\"."
+
+msgid "It may also be secured with KNX Secure: then it only answers with its key. If so, add its device certificate to the project, or load the keyring that has its Tool Key."
+msgstr "KNX Secure ile güvenli hale getirilmiş de olabilir: bu durumda yalnızca anahtarıyla yanıt verir. Öyleyse cihaz sertifikasını projeye ekleyin veya Tool Key anahtarını içeren anahtarlığı yükleyin."

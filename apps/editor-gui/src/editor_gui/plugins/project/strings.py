@@ -6773,7 +6773,7 @@ class ProjectStrings:
 
     @property
     def DEVICE_NOT_RESPONDING(self) -> str:
-        return _("The device did not respond ({detail}).")
+        return _("The device did not respond.")
 
     @property
     def DEVICE_BUSY(self) -> str:
@@ -6793,13 +6793,13 @@ class ProjectStrings:
     @property
     def ADDRESS_USED_BY_OTHER_DEVICE(self) -> str:
         return _(
-            "A device already uses the address {address}, but it cannot be programmed "
-            "({detail}). Check which device it is."
+            "A device already uses the address {address}, but it cannot be programmed. "
+            "Check which device it is."
         )
 
     @property
     def INTERFACE_NOT_CONFIRMING(self) -> str:
-        return _("The interface did not confirm sending in time ({detail}).")
+        return _("The interface did not confirm sending in time.")
 
     @property
     def SECURE_SYSTEM_BROADCAST_BLOCKED(self) -> str:
@@ -6811,10 +6811,228 @@ class ProjectStrings:
 
     @property
     def COMMUNICATION_PATH_NOT_OPENED(self) -> str:
-        # {coupler}: the individual address of a coupler on the way to the device; {detail}: why
+        # {coupler}: the individual address of a coupler on the way to the device
         return _(
-            "The communication path through the coupler {coupler} could not be opened "
-            "({detail}). Check the coupler and its security settings."
+            "The communication path through the coupler {coupler} could not be opened. "
+            "Check the coupler and its security settings."
+        )
+
+    @property
+    def NO_DEVICE_IN_PROGRAMMING_MODE(self) -> str:
+        return _(
+            "No device is in programming mode. Press the programming button of the device, "
+            "then start the operation again."
+        )
+
+    @property
+    def SEVERAL_IN_PROGRAMMING_MODE(self) -> str:
+        return _(
+            "More than one device is in programming mode. End the programming mode of the "
+            "others, then start the operation again."
+        )
+
+    @property
+    def OTHER_IN_PROGRAMMING_MODE(self) -> str:
+        return _(
+            "The device in programming mode has the address {found}, not {expected}. End "
+            "its programming mode, then start the operation again."
+        )
+
+    @property
+    def PROGRAMMING_MODE_LEFT_ON(self) -> str:
+        return _(
+            "The device at {address} may still be in programming mode. If its programming "
+            "LED is on, press its programming button. Otherwise it may take the next "
+            "address that is downloaded."
+        )
+
+    @property
+    def SERIAL_NUMBER_NOT_FOUND(self) -> str:
+        return _(
+            "No device with the serial number {serial} answers. Check the serial number in "
+            "the project, and that the device is powered and can be reached from this "
+            "interface (line, coupler)."
+        )
+
+    @property
+    def SERIAL_NUMBER_NOT_READABLE(self) -> str:
+        return _(
+            "The serial number of the device at {address} could not be read, but the device"
+            " gets its new address by it. Check that it is the right device, then start the"
+            " operation again."
+        )
+
+    @property
+    def ADDRESS_NOT_TAKEN(self) -> str:
+        return _(
+            "The device with the serial number {serial} did not confirm the address "
+            "{address}. Check that it is powered and can be reached, then start the "
+            "operation again."
+        )
+
+    @property
+    def SERIAL_NUMBER_DIFFERS(self) -> str:
+        return _(
+            "The device has the serial number {found}, the project has {stored} for it. "
+            "Check that it is the right device, or correct the serial number in the "
+            "project."
+        )
+
+    @property
+    def SERIAL_NUMBER_NOT_COMPARED(self) -> str:
+        return _(
+            "The device in programming mode did not tell its serial number, so it may not "
+            "be the device with the serial number {stored}. Check that it is the right "
+            "device, then start the operation again."
+        )
+
+    @property
+    def ADDRESS_TAKEN(self) -> str:
+        return _(
+            "Another device already uses the address {address}. Give one of the two another"
+            " address, then start the operation again."
+        )
+
+    @property
+    def KEYS_NOT_ACCEPTED(self) -> str:
+        return _(
+            "The device answered none of the keys known for it. Check that it is the right "
+            "device, and that its device certificate in the project or the loaded keyring "
+            "belongs to it."
+        )
+
+    @property
+    def BACKBONE_KEY_NOT_WRITTEN(self) -> str:
+        return _(
+            "The key of the secured IP backbone is only given to a secured device. Add the "
+            "device certificate of this device to the project, then download it completely."
+        )
+
+    @property
+    def ADDRESS_NOT_CONFIRMED(self) -> str:
+        return _(
+            "The address {address} was written, but no device can be reached there. Check "
+            "which address the device has now, then start the operation again."
+        )
+
+    @property
+    def NO_ANSWER_AFTER_RESTART(self) -> str:
+        return _(
+            "The device got the address {address}, but did not answer any more after its "
+            "restart. Nothing of its application was written. Start the download again once"
+            " the device is running."
+        )
+
+    @property
+    def DEVICE_STOPPED_ANSWERING(self) -> str:
+        return _(
+            "The device at {address} stopped responding. Start the operation again."
+        )
+
+    @property
+    def CONNECTION_DISTURBED(self) -> str:
+        return _(
+            "The connection to the device was disturbed. Start the operation again. If it "
+            "fails again, check the bus and the interface."
+        )
+
+    @property
+    def CONNECTION_ENDED(self) -> str:
+        return _(
+            "The device ended the connection. Another program may be connected to it. Try "
+            "again in a moment."
+        )
+
+    @property
+    def TELEGRAM_NOT_SENT(self) -> str:
+        return _(
+            "A telegram could not be sent. Check the connection to the interface, and that "
+            "the interface is connected to the bus."
+        )
+
+    @property
+    def DEVICE_TELEGRAMS_TOO_SHORT(self) -> str:
+        return _(
+            "The device only takes short telegrams, but this operation needs longer ones "
+            "(possible: {usable}, needed: {required}). Check that the application fits the "
+            "device."
+        )
+
+    @property
+    def CONNECTION_TELEGRAMS_TOO_SHORT(self) -> str:
+        return _(
+            "The connection only carries short telegrams, but this operation needs longer "
+            "ones (possible: {usable}, needed: {required}). Use an interface and couplers "
+            "that pass long telegrams."
+        )
+
+    @property
+    def UNEXPECTED_ANSWER(self) -> str:
+        return _(
+            "The device gave an unexpected answer. Start the operation again. If it fails "
+            "again, restart the device and check that the application fits it."
+        )
+
+    @property
+    def VALUE_DIFFERS(self) -> str:
+        return _(
+            "The device reports {read}, the application expects {expected} (object "
+            "{object}, property {property}). Check that the application fits the device."
+        )
+
+    @property
+    def CONTENT_DIFFERS(self) -> str:
+        return _(
+            "The device does not hold the data that is expected. Download it completely. If"
+            " that fails, check that the application fits the device."
+        )
+
+    @property
+    def ACCESS_REFUSED(self) -> str:
+        return _(
+            "The device refused access to a part of its data. Check that the application "
+            "fits the device."
+        )
+
+    @property
+    def MEMORY_NOT_ANSWERED(self) -> str:
+        return _(
+            "The device did not answer while its memory was read or written. Start the "
+            "operation again."
+        )
+
+    @property
+    def LOAD_STEP_FAILED(self) -> str:
+        return _(
+            "The device did not carry out a step of the operation. Restart it, then start "
+            "the operation again. If it fails again, check that the application fits the "
+            "device."
+        )
+
+    @property
+    def TOO_MANY_ENTRIES(self) -> str:
+        return _(
+            "The project has more group addresses, links or KNX Secure keys for this device"
+            " than it can hold. Remove some of them, then start the operation again."
+        )
+
+    @property
+    def TOOL_KEY_NOT_TAKEN(self) -> str:
+        return _(
+            "The device did not take its new Tool Key and still uses the one before. "
+            "Download it again."
+        )
+
+    @property
+    def PRODUCT_MESSAGE(self) -> str:
+        return _('Message of the manufacturer: "{text}".')
+
+    @property
+    def NO_RESPONSE_SECURE_HINT(self) -> str:
+        return _(
+            "It may also be secured with KNX Secure: then it only answers with its key. If "
+            "so, add its device certificate to the project, or load the keyring that has "
+            "its Tool Key."
         )
 
     @property

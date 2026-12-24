@@ -19,7 +19,7 @@ from xknx.telegram.apci import (
 from xknx.telegram.tpci import TAck, TDataConnected
 
 from xknxeditor.download import function_property
-from xknxeditor.download.errors import VerificationError
+from xknxeditor.download.errors import UnexpectedAnswer
 from xknxeditor.download.function_property import EmptyFunctionPropertyStateResponse
 from xknxeditor.download.programmer import DeviceProgrammer
 from xknxeditor.download.response_matching import answers
@@ -104,7 +104,7 @@ async def test_raw_function_property_preserves_empty_result(command: bool) -> No
 @pytest.mark.parametrize("command", [False, True])
 async def test_checked_function_property_requires_a_return_code(command: bool) -> None:
     programmer = DeviceProgrammer(_EmptyDevice())
-    with pytest.raises(VerificationError, match="no function property return code"):
+    with pytest.raises(UnexpectedAnswer, match="no function property return code"):
         if command:
             await programmer.invoke_function_property(160, 1, b"\x03")
         else:

@@ -33,6 +33,38 @@ class FrameNotSent(ManagementConnectionError):
     as the interface can tell."""
 
 
+class ConnectionDisturbed(ManagementConnectionError):
+    """A frame to the device was not taken as it should: sending it failed on the way, or the
+    device refused it or acknowledged another one."""
+
+
+class DeviceStoppedAnswering(ManagementConnectionError):
+    """The device at ``address`` answered before, but does not any more."""
+
+    def __init__(self, message: str, address: IndividualAddress) -> None:
+        super().__init__(message)
+        self.address = address
+
+
+class NoAnswerAfterAddressWrite(ManagementConnectionError):
+    """``address`` was written, but no device could be reached there afterwards."""
+
+    def __init__(self, address: IndividualAddress) -> None:
+        super().__init__(f"No device answered at {address} after the address write.")
+        self.address = address
+
+
+class NoAnswerAfterRestart(ManagementConnectionError):
+    """The device got ``address`` and was restarted, but did not come back."""
+
+    def __init__(self, address: IndividualAddress) -> None:
+        super().__init__(
+            f"The device at {address} did not answer any more after its restart. Nothing of "
+            "its application was written."
+        )
+        self.address = address
+
+
 class DownloadError(Exception):
     """Base class for all download errors."""
 
@@ -131,6 +163,11 @@ class VerificationError(DownloadError):
     """Data read back from the device does not match the data written."""
 
 
+class UnexpectedAnswer(VerificationError):
+    """The device answered a request with something else than what belongs to it, with an error
+    or with incomplete data."""
+
+
 class InsufficientApduLength(VerificationError):
     """A service needs a longer APDU than the connection allows, e.g. a property whose single
     element does not fit a standard frame. Nothing is sent: the operation needs the interface,
@@ -165,8 +202,11 @@ class CompareMismatch(VerificationError):
         read: bytes | None = None,
         mask: bytes | None = None,
         object_label: str | None = None,
+        product_text: str | None = None,
     ) -> None:
         super().__init__(message)
+        # The manufacturer's text for it, in the language of the product data.
+        self.product_text = product_text
         self.object_index = object_index
         self.property_id = property_id
         self.expected = expected
@@ -176,8 +216,10 @@ class CompareMismatch(VerificationError):
         # by type); None shows the object index.
         self.object_label = object_label
 
-    def with_message(self, message: str) -> CompareMismatch:
-        """The same mismatch with another message."""
+    def with_message(
+        self, message: str, product_text: str | None = None
+    ) -> CompareMismatch:
+        """The same mismatch with another message, which has the manufacturer's text."""
         return CompareMismatch(
             message,
             object_index=self.object_index,
@@ -186,29 +228,54 @@ class CompareMismatch(VerificationError):
             read=self.read,
             mask=self.mask,
             object_label=self.object_label,
+            product_text=product_text,
         )
+
+    @property
+    def expected_text(self) -> str | None:
+        """The octets the application expects; those the mask excludes are shown as ``xx``. Only
+        their number when they hold a key."""
+        if self.expected is None:
+            return None
+        if hidden := self._key_text(self.expected):
+            return hidden
+        mask = self.mask or b""
+        mask += b"\xff" * max(0, len(self.expected) - len(mask))
+        return " ".join(
+            "xx" if m == 0 else f"{b:02X}"
+            for b, m in zip(self.expected, mask, strict=False)
+        )
+
+    @property
+    def read_text(self) -> str | None:
+        """The octets the device reported, or only their number when they hold a key."""
+        if self.read is None:
+            return None
+        return self._key_text(self.read) or self.read.hex(" ").upper()
+
+    def _key_text(self, data: bytes) -> str | None:
+        """What to show instead of ``data`` when it holds a key, else ``None``."""
+        # Imported here: the modules that name the key properties import this one.
+        from .log_text import data_text
+
+        if self.property_id is None:
+            return None
+        text = data_text(self.property_id, data)
+        return None if text == data.hex() else text
 
     @property
     def details(self) -> str | None:
         """What the device reported against what the application expects, for a property
         compare; octets the mask excludes are shown as ``xx``."""
-        if self.property_id is None or self.expected is None or self.read is None:
+        expected, read = self.expected_text, self.read_text
+        if self.property_id is None or expected is None or read is None:
             return None
         name = _PROPERTY_NAMES.get(self.property_id) if self.object_index == 0 else None
         if self.property_id == _PID_PROGRAM_VERSION:
             name = "application version"
         obj = self.object_label if self.object_label is not None else self.object_index
         what = name or f"property {self.property_id} of object {obj}"
-        mask = self.mask or b""
-        mask += b"\xff" * max(0, len(self.expected) - len(mask))
-        expected = " ".join(
-            "xx" if m == 0 else f"{b:02X}"
-            for b, m in zip(self.expected, mask, strict=False)
-        )
-        return (
-            f"The device reports {what} {self.read.hex(' ').upper()}, "
-            f"the application expects {expected}."
-        )
+        return f"The device reports {what} {read}, the application expects {expected}."
 
 
 def product_message(text: str) -> str:
@@ -242,10 +309,16 @@ class PropertyAccessRejected(VerificationError):
     """
 
     def __init__(
-        self, message: str, *, error_code: int = RESOURCE_WRITE_PROTECTED_ERROR
+        self,
+        message: str,
+        *,
+        error_code: int = RESOURCE_WRITE_PROTECTED_ERROR,
+        product_text: str | None = None,
     ) -> None:
-        """Record the error value the rejection corresponds to."""
+        """Record the error value the rejection corresponds to, and the manufacturer's text for
+        it (``product_text``)."""
         super().__init__(message)
+        self.product_text = product_text
         self.error_code = error_code
 
 
@@ -261,12 +334,77 @@ class ImageError(DownloadError):
     """The download image could not be assembled from the application data."""
 
 
+class TooManyEntries(ImageError):
+    """The project has more group addresses, links or keys for the device than it holds."""
+
+
+class ToolKeyNotTaken(DownloadError):
+    """The device did not take its new Tool Key: it still uses the one before."""
+
+
 class ProgrammingModeError(DownloadError):
     """No device, or more than one, is in programming mode for an address download."""
 
 
+class NoDeviceInProgrammingMode(ProgrammingModeError):
+    """No device is in programming mode."""
+
+    def __init__(self, message: str = "No device is in programming mode.") -> None:
+        super().__init__(message)
+
+
+class SeveralDevicesInProgrammingMode(ProgrammingModeError):
+    """More than one device is in programming mode."""
+
+    def __init__(
+        self, message: str = "More than one device is in programming mode."
+    ) -> None:
+        super().__init__(message)
+
+
+class NoDeviceToAddress(NoDeviceInProgrammingMode, ManagementConnectionError):
+    """:class:`NoDeviceInProgrammingMode` while a new device gets its address: callers know
+    this one as a failed connection, as xknx reports it."""
+
+
+class SeveralDevicesToAddress(
+    SeveralDevicesInProgrammingMode, ManagementConnectionError
+):
+    """:class:`SeveralDevicesInProgrammingMode`, as :class:`NoDeviceToAddress`."""
+
+
+class OtherDeviceInProgrammingMode(ProgrammingModeError):
+    """The device in programming mode has the address ``found``, not ``expected``."""
+
+    def __init__(self, found: IndividualAddress, expected: IndividualAddress) -> None:
+        super().__init__(
+            f"Device {found} is in programming mode instead of {expected}."
+        )
+        self.found = found
+        self.expected = expected
+
+
+class ProgrammingModeStillOn(ProgrammingModeError):
+    """The device at ``address`` is, or may be, still in programming mode after an unload. What
+    ended the unload, if anything, is the exception's cause (``__cause__``)."""
+
+    def __init__(self, message: str, address: IndividualAddress) -> None:
+        super().__init__(message)
+        self.address = address
+
+
 class AddressInUseError(DownloadError):
     """The individual address to download is already used by another device."""
+
+
+class AddressTaken(AddressInUseError):
+    """A device answers at ``address``, which another one should get."""
+
+    def __init__(self, address: IndividualAddress) -> None:
+        super().__init__(
+            f"The individual address {address} is already in use by another device."
+        )
+        self.address = address
 
 
 class DeviceBusyError(AddressInUseError):
@@ -322,12 +460,54 @@ class ProgrammingModeLeftOn(ProgrammingModeError):
 
 
 class SerialNumberNotFoundError(DownloadError):
-    """No device answers to the serial number an address download is addressed to."""
+    """No device answers to the serial number an address download is addressed to
+    (``serial_number``, None when there is none to look for)."""
+
+    def __init__(self, message: str, serial_number: bytes | None = None) -> None:
+        super().__init__(message)
+        self.serial_number = serial_number
+
+
+class SerialNumberNotReadable(SerialNumberNotFoundError):
+    """The device at ``address`` gets its new address by its serial number, which it did not
+    tell."""
+
+    def __init__(self, message: str, address: IndividualAddress) -> None:
+        super().__init__(message)
+        self.address = address
+
+
+class AddressNotTaken(SerialNumberNotFoundError, ManagementConnectionError):
+    """The device with ``serial_number`` did not confirm the ``address`` written to it."""
+
+    def __init__(
+        self, message: str, serial_number: bytes, address: IndividualAddress
+    ) -> None:
+        super().__init__(message, serial_number)
+        self.address = address
 
 
 class SerialNumberMismatchError(DownloadError):
     """The device in programming mode is not the secured device with the serial number of its
     device certificate, or the one at the address not the project's."""
+
+
+class SerialNumberDiffers(SerialNumberMismatchError):
+    """The device has the serial number ``found``, the project ``stored`` for it."""
+
+    def __init__(self, message: str, found: bytes, stored: bytes) -> None:
+        super().__init__(message)
+        self.found = found
+        self.stored = stored
+
+
+class SerialNumberNotCompared(SerialNumberMismatchError):
+    """The device in programming mode did not tell its serial number, which has to be
+    ``stored``, the one of the device certificate."""
+
+    def __init__(self, message: str, stored: bytes) -> None:
+        super().__init__(message)
+        self.stored = stored
 
 
 class SerialNumberDeclined(SerialNumberMismatchError):

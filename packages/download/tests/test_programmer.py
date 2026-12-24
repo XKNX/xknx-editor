@@ -18,8 +18,10 @@ from xknx.telegram.apci import (
 
 from xknxeditor.download.errors import (
     CompareMismatch,
+    InsufficientApduLength,
     LoadStateError,
     PropertyAccessRejected,
+    UnexpectedAnswer,
     VerificationError,
 )
 from xknxeditor.download.load_state import (
@@ -119,7 +121,7 @@ async def test_read_memory_tolerates_short_replies() -> None:
 async def test_read_memory_raises_on_empty_reply() -> None:
     connection = _CappingConnection(b"", cap=0)
     programmer = DeviceProgrammer(connection, max_apdu_length=15)
-    with pytest.raises(VerificationError, match="no memory response"):
+    with pytest.raises(UnexpectedAnswer, match="no memory response"):
         await programmer.read_memory(0, 8)
 
 
@@ -169,7 +171,7 @@ def test_memory_chunk_size_accounts_for_secure_overhead() -> None:
     # 13 before the memory overhead is applied: 55 - 13 - 3 = 39.
     programmer = DeviceProgrammer(FakeDevice(), max_apdu_length=55, apdu_overhead=13)
     assert programmer.memory_chunk_size == 39
-    with pytest.raises(VerificationError, match="APDU budget"):
+    with pytest.raises(InsufficientApduLength):
         _ = DeviceProgrammer(
             FakeDevice(), max_apdu_length=15, apdu_overhead=13
         ).memory_chunk_size
@@ -300,7 +302,7 @@ async def test_read_table_reference() -> None:
 
 
 def test_memory_chunk_size_rejects_impossible_budget() -> None:
-    with pytest.raises(VerificationError, match="APDU budget"):
+    with pytest.raises(InsufficientApduLength):
         _ = DeviceProgrammer(FakeDevice(), max_apdu_length=2).memory_chunk_size
 
 
@@ -971,7 +973,7 @@ async def test_a_raw_function_property_of_an_extended_object() -> None:
         interface_object_type=6, object_instance=2, property_id=84, data=b"\x00\x01"
     )
     # the answer of another object is no answer
-    with pytest.raises(VerificationError, match="object type 6 instance 1"):
+    with pytest.raises(UnexpectedAnswer, match="object type 6 instance 1"):
         await programmer.function_property_raw(
             extended_object_index(6, 1), 84, b"", command=True
         )
@@ -1030,7 +1032,7 @@ async def test_in_verify_mode_a_wrong_filter_table_echo_fails_the_write() -> Non
     programmer = DeviceProgrammer(Shut())
     await programmer.enable_memory_auto_verify()
     await programmer.read_property(0, 14)
-    with pytest.raises(VerificationError, match="filter table write echo mismatch"):
+    with pytest.raises(UnexpectedAnswer, match="filter table write echo mismatch"):
         await programmer.write_filter_table(0x0200, b"\x01", verify=True)
 
 
@@ -1039,7 +1041,7 @@ async def test_a_filter_table_read_the_coupler_refuses_is_an_error() -> None:
         async def send_data(self, payload: Any, wait_for_ack: bool = True) -> None:
             self.sent.append(payload)  # the open is lost: the table stays closed
 
-    with pytest.raises(VerificationError, match="filter table read refused at 0x0200"):
+    with pytest.raises(UnexpectedAnswer, match="filter table read refused at 0x0200"):
         await DeviceProgrammer(Closed()).read_filter_table(0x0200, 4)
 
 
