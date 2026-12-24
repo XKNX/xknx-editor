@@ -1,5 +1,6 @@
-"""A project with a product of schema 11 opens completely again from its export, on a computer
-whose catalog has never seen the product. The program is written for this test."""
+"""A project with a product of schema 10 or 11 opens completely again from its export, on a computer
+whose catalog has never seen the product, and loads the same memory into its device. The programs
+are written for this test."""
 
 from __future__ import annotations
 
@@ -14,6 +15,20 @@ from editor_gui.plugins.catalog.service import CatalogService
 from editor_gui.plugins.logger.service import LogService
 from editor_gui.plugins.project.knxproj_manufacturer import catalog_export_sources
 from editor_gui.plugins.project.service import ProjectService
+from editor_gui.programming import download_image
+from xknxeditor.download.image import DownloadImage
+from xknxeditor.namespaces.adapters import convert as adapter
+from xknxeditor.namespaces.intermediate.parameter_type_t_type_color import (
+    ParameterTypeTypeColor,
+)
+from xknxeditor.namespaces.intermediate.parameter_type_t_type_color_space import (
+    ParameterTypeTypeColorSpace,
+)
+from xknxeditor.namespaces.intermediate.parameter_type_t_type_text import (
+    ParameterTypeTypeText,
+)
+from xknxeditor.prod import parse_cache
+from xknxeditor.prod.data import to_ir
 from xknxeditor.prod.parser_v2.ui import UiParameterBlock, UiTab
 from xknxeditor.proj import export_knxproj
 
@@ -93,6 +108,64 @@ _CATALOG_XML = _product_data(
 )
 
 
+# The parameters of the second program, whose octets follow each other: a colour in RGB, one in HSV
+# and a text that only looks like a colour, each with a number right behind it, where the seven
+# characters of a text would reach over it.
+_COLOURS = {
+    "RGB": "^#[0-9a-fA-F]{6}$(?# TypeColor:RGB)",
+    "HSV": "^#[0-9a-fA-F]{6}$(?# TypeColor:HSV)",
+    "T": "^#[0-9a-fA-F]{6}$",
+}
+_COLOUR_PARAMETERS = (
+    ("RGB", "#FF8000", 0),
+    ("N", "17", 3),
+    ("HSV", "#FF8000", 4),
+    ("N", "34", 7),
+    ("T", "#FF8000", 8),
+    ("N", "51", 15),
+)
+_COLOUR_REFS = tuple(
+    f"{_APP}_P-{n}_R-{n}" for n in range(1, len(_COLOUR_PARAMETERS) + 1)
+)
+_COLOUR_APPLICATION = _product_data(
+    f'<ApplicationPrograms><ApplicationProgram Id="{_APP}" ApplicationNumber="17" '
+    'ApplicationVersion="1" ProgramType="ApplicationProgram" MaskVersion="MV-0701" '
+    'Name="Push Button" LoadProcedureStyle="ProductProcedure" PeiType="0" '
+    'DefaultLanguage="en-US" DynamicTableManagement="false" Linkable="false">'
+    f'<Static><Code><AbsoluteSegment Id="{_APP}_AS-4000" Address="16384" Size="16" />'
+    "</Code><ParameterTypes>"
+    + "".join(
+        f'<ParameterType Id="{_APP}_PT-{name}" Name="{name}"><TypeText SizeInBit="56" '
+        f'Pattern="{pattern}" /></ParameterType>'
+        for name, pattern in _COLOURS.items()
+    )
+    + f'<ParameterType Id="{_APP}_PT-N" Name="N"><TypeNumber SizeInBit="8" '
+    'Type="unsignedInt" minInclusive="0" maxInclusive="255" /></ParameterType>'
+    "</ParameterTypes><Parameters>"
+    + "".join(
+        f'<Parameter Id="{_APP}_P-{n}" Name="P{n}" ParameterType="{_APP}_PT-{kind}" '
+        f'Text="P{n}" Value="{value}"><Memory CodeSegment="{_APP}_AS-4000" '
+        f'Offset="{offset}" BitOffset="0" /></Parameter>'
+        for n, (kind, value, offset) in enumerate(_COLOUR_PARAMETERS, 1)
+    )
+    + "</Parameters><ParameterRefs>"
+    + "".join(
+        f'<ParameterRef Id="{ref}" RefId="{ref.rsplit("_", 1)[0]}" />'
+        for ref in _COLOUR_REFS
+    )
+    + '</ParameterRefs><AddressTable MaxEntries="10" /><AssociationTable '
+    'MaxEntries="10" /><LoadProcedures /></Static><Dynamic><ChannelIndependentBlock>'
+    f'<ParameterBlock Id="{_APP}_PB-1" Name="Main" Text="Colours">'
+    + "".join(f'<ParameterRefRef RefId="{ref}" />' for ref in _COLOUR_REFS)
+    + "</ParameterBlock></ChannelIndependentBlock></Dynamic></ApplicationProgram>"
+    "</ApplicationPrograms>"
+)
+# The memory with the default values, and with those of _CHANGED: a colour takes three octets.
+_CHANGED = ("#0080FF", "18", "#00FF00", "35", "#123456", "52")
+_DEFAULT_MEMORY = "ff8000 11 15ffff 22 23464638303030 33"
+_CHANGED_MEMORY = "0080ff 12 55ffff 23 23313233343536 34"
+
+
 def _master(schema: str) -> str:
     return _knx(
         schema,
@@ -150,25 +223,37 @@ def _content(service: ProjectService) -> dict[str, object]:
     }
 
 
-@pytest.fixture(name="project")
-def _project(tmp_path: Path) -> tuple[Path, Path, dict[str, object]]:
-    """A project with one device of the product, the catalog it is from, and its content."""
-    product = tmp_path / "product.knxprod"
+def _new_project(
+    path: Path, catalog: Path, application: str, schema: str
+) -> ProjectService:
+    """A new project with one device of the product with ``application``, imported into the
+    ``catalog`` as product data of ``schema``."""
+    product = path.with_name("product.knxprod")
     with zipfile.ZipFile(product, "w") as archive:
-        archive.writestr("knx_master.xml", _master("11"))
-        archive.writestr(f"{_MID}/{_APP}.xml", _APPLICATION)
-        archive.writestr(f"{_MID}/Hardware.xml", _HARDWARE_XML)
-        archive.writestr(f"{_MID}/Catalog.xml", _CATALOG_XML)
-    catalog = tmp_path / "own.xknxcatalog"
+        archive.writestr("knx_master.xml", _master(schema))
+        for name, data in (
+            (_APP, application),
+            ("Hardware", _HARDWARE_XML),
+            ("Catalog", _CATALOG_XML),
+        ):
+            archive.writestr(
+                f"{_MID}/{name}.xml", data.replace("project/11", f"project/{schema}")
+            )
     service = _service(catalog)
     service._catalog.import_knxprod(product)  # pyright: ignore[reportPrivateUsage]
     app = service._catalog.get_application(_APP)  # pyright: ignore[reportPrivateUsage]
-    path = tmp_path / "p.xknx"
     service.new(path)
-    node_id = service.add_device(_PRODUCT, _PROGRAM, "Button", app)
-    assert node_id is not None
-    device = service.find_device_by_node_id(node_id)
-    assert device is not None
+    assert service.add_device(_PRODUCT, _PROGRAM, "Button", app) is not None
+    return service
+
+
+@pytest.fixture(name="project")
+def _project(tmp_path: Path) -> tuple[Path, Path, dict[str, object]]:
+    """A project with one device of the product, the catalog it is from, and its content."""
+    catalog = tmp_path / "own.xknxcatalog"
+    path = tmp_path / "p.xknx"
+    service = _new_project(path, catalog, _APPLICATION, "11")
+    (device,) = service.devices
     service.set_param(device, _MODE, "1")
     service.set_param(device, _DELAY, "42")
     for number, address in ((1, "1/2/3"), (2, "1/2/4")):
@@ -250,3 +335,111 @@ def test_the_project_shows_what_the_program_renames(
         "shown": [_MODE, _DELAY],
         "objects": [(1, [(0x0A03, True)]), (2, [(0x0A04, True)])],
     }
+
+
+def _colours(service: ProjectService) -> dict[str, object]:
+    """The parameter types and values of the device, and what a download loads into it."""
+    assert service.unloaded_devices == []
+    (device,) = service.devices
+    assert device.app is not None
+    ui = device.dynamic_ui
+    assert ui is not None
+    static = device.app.program.static
+    assert static.parameter_types is not None
+    return {
+        "types": {t.name: t.choice for t in static.parameter_types.parameter_type},
+        "values": tuple(ui.get_value(ref) for ref in _COLOUR_REFS),
+        "image": download_image(device),
+    }
+
+
+def _memory(content: dict[str, object]) -> bytes:
+    image = content["image"]
+    assert isinstance(image, DownloadImage)
+    (segment,) = image.segments
+    assert segment.address == 0x4000
+    return segment.data
+
+
+def _colour_project(
+    tmp_path: Path, source: str, changed: bool
+) -> tuple[Path, Path, dict[str, object]]:
+    path, catalog = tmp_path / "p.xknx", tmp_path / "own.xknxcatalog"
+    service = _new_project(path, catalog, _COLOUR_APPLICATION, source)
+    if changed:
+        (device,) = service.devices
+        for ref, value in zip(_COLOUR_REFS, _CHANGED, strict=True):
+            service.set_param(device, ref, value)
+    content = _colours(service)
+    service.close()
+    return path, catalog, content
+
+
+@pytest.mark.parametrize("schema", ["14", "20", "22", "23"])
+@pytest.mark.parametrize("source", ["10", "11"])
+@pytest.mark.parametrize("changed", [False, True], ids=["default", "changed"])
+def test_a_colour_loads_the_same_octets_after_export_and_import(
+    tmp_path: Path, source: str, schema: str, changed: bool
+) -> None:
+    path, catalog, content = _colour_project(tmp_path, source, changed)
+    types = content["types"]
+    assert isinstance(types, dict)
+    assert types["RGB"] == ParameterTypeTypeColor(space=ParameterTypeTypeColorSpace.RGB)
+    assert types["HSV"] == ParameterTypeTypeColor(space=ParameterTypeTypeColorSpace.HSV)
+    assert types["T"] == ParameterTypeTypeText(size_in_bit=56, pattern=_COLOURS["T"])
+    assert content["values"] == (
+        _CHANGED if changed else tuple(value for _, value, _ in _COLOUR_PARAMETERS)
+    )
+    memory = _CHANGED_MEMORY if changed else _DEFAULT_MEMORY
+    assert _memory(content) == bytes.fromhex(memory)
+
+    dest = tmp_path / "out.knxproj"
+    _export(path, catalog, dest, schema)
+    with zipfile.ZipFile(dest) as archive:
+        application = archive.read(f"{_MID}/{_APP}.xml")
+    # The export leaves the patterns as they are.
+    assert f"project/{schema}".encode() in application
+    assert all(f'"{pattern}"'.encode() in application for pattern in _COLOURS.values())
+
+    other = _service(tmp_path / "other.xknxcatalog")
+    other.import_knxproj(dest, tmp_path / "again.xknx")
+    try:
+        assert _colours(other) == content
+    finally:
+        other.close()
+
+
+# TODO: remove the mark with the new CACHE_VERSION, which waits for #1337, #1341 and #1343.
+@pytest.mark.xfail(
+    strict=True, reason="CACHE_VERSION goes up after #1337, #1341, #1343"
+)
+def test_a_project_imported_before_gets_its_colours_when_opened_again(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The editor used to read a colour in lifted product data as a text, and what it read is
+    still in the cache."""
+    # Not the parse the conftest keeps for all tests.
+    monkeypatch.setattr(parse_cache, "to_ir", to_ir)
+    path, catalog, content = _colour_project(tmp_path, "11", True)
+    dest = tmp_path / "out.knxproj"
+    _export(path, catalog, dest, "23")
+
+    again, other_catalog = tmp_path / "again.xknx", tmp_path / "other.xknxcatalog"
+    with monkeypatch.context() as before:
+        before.setattr(parse_cache, "CACHE_VERSION", "7")
+        before.setattr(adapter, "_TEXT_COLOR_SPACES", {})
+        other = _service(other_catalog)
+        other.import_knxproj(dest, again)
+        read = _colours(other)
+        other.close()
+    types = read["types"]
+    assert isinstance(types, dict)
+    assert isinstance(types["RGB"], ParameterTypeTypeText)
+    assert _memory(read) != _memory(content)
+
+    other = _service(other_catalog)
+    other.open(again)
+    try:
+        assert _colours(other) == content
+    finally:
+        other.close()
