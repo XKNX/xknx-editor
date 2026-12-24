@@ -191,6 +191,8 @@ class RecoverPanel:
             imgui.text_wrapped(service.fetch_error)
         if service.apply_status:
             imgui.text_colored(status_color("success"), service.apply_status)
+        if warning := service.apply_warning():
+            imgui.text_colored(status_color("warning"), warning)
         if service.apply_error:
             imgui.text_colored(status_color("error"), service.apply_error)
 

@@ -277,3 +277,40 @@ msgstr "%(name)s açık proje olduğundan değiştirilmez. Başka bir ad seçin.
 
 msgid "The project could not be created: %(error)s"
 msgstr "Proje oluşturulamadı: %(error)s"
+
+msgid "Recovered (parts not read)"
+msgstr "Kurtarıldı (okunmayan bölümler var)"
+
+msgid "Could not be read: %(what)s"
+msgstr "Okunamadı: %(what)s"
+
+msgid "group addresses"
+msgstr "grup adresleri"
+
+msgid "links of the group objects"
+msgstr "grup nesnelerinin bağlantıları"
+
+msgid "flags of the group objects"
+msgstr "grup nesnelerinin bayrakları"
+
+msgid "settings in memory area %(name)s"
+msgstr "%(name)s bellek alanındaki ayarlar"
+
+msgid "settings in property %(property)s of object %(object)s"
+msgstr "%(object)s numaralı nesnenin %(property)s özelliğindeki ayarlar"
+
+msgid "settings in property %(property)s of object type %(type)s, no. %(number)d"
+msgstr "%(type)s nesne türünün (no. %(number)d) %(property)s özelliğindeki ayarlar"
+
+msgid "%(part)s (in part)"
+msgstr "%(part)s (kısmen)"
+
+msgid "%(count)d more part"
+msgid_plural "%(count)d more parts"
+msgstr[0] "%(count)d bölüm daha"
+msgstr[1] "%(count)d bölüm daha"
+
+msgid "%(count)d device was added without the parts that could not be read; they are named in the Result column."
+msgid_plural "%(count)d devices were added without the parts that could not be read; they are named in the Result column."
+msgstr[0] "%(count)d cihaz, okunamayan bölümler olmadan eklendi; bunlar \"Sonuç\" sütununda belirtilir."
+msgstr[1] "%(count)d cihaz, okunamayan bölümler olmadan eklendi; bunlar \"Sonuç\" sütununda belirtilir."
