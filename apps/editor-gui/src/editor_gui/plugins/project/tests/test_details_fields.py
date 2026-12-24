@@ -941,3 +941,28 @@ async def test_an_address_is_refused_over_mcp_for_the_same_reason(
                     number=text,
                 )
             assert reason.rstrip(".") in str(error.value)
+
+
+def test_typing_in_another_window_goes_on_when_an_element_is_selected(
+    window: Window,
+) -> None:
+    window.show("room")
+    render = window.fields.draw
+    typed = [""]
+
+    def draw() -> None:
+        render()
+        imgui.end()
+        imgui.set_next_window_pos(imgui.ImVec2(600, 0))
+        imgui.begin("Tree")
+        _, typed[0] = imgui.input_text("##filter", typed[0])
+
+    window.fields.draw = draw
+    window.fields.frames(3)
+    window.begin("##filter", "ab")
+    window.choose(window.elements["line"])
+    window.fields.frames(3)
+    imgui.get_io().add_input_character(ord("c"))
+    window.fields.frames(2)
+    assert typed == ["abc"]
+    assert shown["##element_name"] == "Line"
