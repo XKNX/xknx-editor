@@ -4,6 +4,7 @@ programs into the (simulated) gateway."""
 from __future__ import annotations
 
 import asyncio
+import re
 from collections.abc import Callable, Iterator
 from dataclasses import replace
 from pathlib import Path
@@ -14,8 +15,10 @@ from xml.etree import ElementTree as ET
 
 import pytest
 from imgui_bundle import imgui
+from imgui_bundle.imgui import internal
 
 from editor_gui.device import device_label
+from editor_gui.languages import LANGUAGES
 from editor_gui.plugin_blob_readers.dali_backup import e64pro as dca
 from editor_gui.plugins.base import Logger
 from editor_gui.plugins.catalog.service import CatalogService
@@ -26,6 +29,9 @@ from editor_gui.plugins.project.plugin import ProjectPlugin
 from editor_gui.plugins.project.program_queue import OperationState, ProgramQueue
 from editor_gui.plugins.project.service import ProjectService
 from editor_gui.plugins.project.strings import S
+from editor_gui.plugins.project.ui import e64pro as ui
+from editor_gui.strings import get_locale, set_locale
+from editor_gui.widgets import tables
 from xknxeditor.dali.configuration import compile_configuration
 from xknxeditor.dali.configuration_readback import merge_inputs
 from xknxeditor.dali.inputs import InputDevice, InputInstance
@@ -122,6 +128,13 @@ def _window(
         yield window
 
 
+def _second(window: E64Window, section: str) -> ET.Element:
+    """The second slot of the section."""
+    second = dca.document(window.data).find(f"{section}/*[@index='1']")
+    assert second is not None
+    return second
+
+
 def _slot(window: E64Window, section: str) -> None:
     """Show the second slot of the section."""
     window.show(section)
@@ -130,8 +143,7 @@ def _slot(window: E64Window, section: str) -> None:
         "effects": S.E64_EFFECTS,
         "templates": S.E64_TIME_CONTROL,
     }[section]
-    second = dca.document(window.data).find(f"{section}/*[@index='1']")
-    assert second is not None
+    second = _second(window, section)
     assert window.choose(label, f"2  {second.get('description', '')}".strip())
 
 
@@ -1389,3 +1401,199 @@ def test_an_operation_that_never_reached_the_gateway_says_why(
     window.click(S.E64_READ_REPORT if view == "report" else S.E64_BUS_ACTIONS["read"])
     window.end(state, "The reason")
     assert "The reason" in window.settle()
+
+
+# --- the buttons of a row ----------------------------------------------------------------------
+
+FONT = Path(ui.__file__).parents[3] / "assets/fonts/XKNXSans-Regular.ttf"
+
+
+@pytest.fixture(name="locale")
+def _locale() -> Iterator[None]:
+    before = get_locale()
+    yield
+    set_locale(before)
+
+
+def _longest_languages(count: int) -> list[str]:
+    """The languages in which the buttons of a row are widest side by side."""
+    imgui.new_frame()
+    widths: dict[str, float] = {}
+    for language in LANGUAGES:
+        set_locale(language.code)
+        widths[language.code] = sum(
+            imgui.calc_text_size(text).x
+            for text in (S.E64_INSERT, S.E64_COPY, S.E64_REMOVE)
+        )
+    imgui.end_frame()
+    return sorted(widths, key=lambda code: -widths[code])[:count]
+
+
+class RowButtons:
+    """Scrolls the table of commands and notes which buttons of its rows can be seen whole."""
+
+    def __init__(self, window: E64Window, monkeypatch: pytest.MonkeyPatch) -> None:
+        self.window = window
+        self.scroll = (0.0, 0.0)
+        self.scroll_max = (0.0, 0.0)
+        self.view = (0.0, 0.0)
+        # (row, column, button): whether it was seen whole at some scroll position.
+        self.seen: dict[tuple[int, int, str], bool] = {}
+        # The width and the right border of each column, and the top of the table.
+        self.columns: list[float] = []
+        self.borders: list[float] = []
+        self.top = 0.0
+        headers = ui.data_table_headers
+
+        def scrolled_headers() -> None:
+            table = internal.get_current_table()
+            self.scroll_max = (imgui.get_scroll_max_x(), imgui.get_scroll_max_y())
+            self.view = (imgui.get_window_width(), imgui.get_window_height())
+            imgui.set_scroll_x(self.scroll[0])
+            imgui.set_scroll_y(self.scroll[1])
+            headers()
+            cells = [
+                internal.table_get_cell_bg_rect(table, n)
+                for n in range(table.columns_count)
+            ]
+            self.columns = [cell.max.x - cell.min.x for cell in cells]
+            self.borders = [cell.max.x for cell in cells]
+            self.top = cells[0].min.y
+
+        monkeypatch.setattr(ui, "data_table_headers", scrolled_headers)
+        for name in ("button", "arrow_button"):
+            monkeypatch.setattr(imgui, name, self._noted(getattr(imgui, name)))
+
+    def _noted(self, widget: Any) -> Any:
+        def call(label: str, *args: Any, **kwargs: Any) -> Any:
+            result = widget(label, *args, **kwargs)
+            table = internal.get_current_table()
+            if table is None or table.columns_count < 6:
+                return result
+            low, high = imgui.get_item_rect_min(), imgui.get_item_rect_max()
+            clip = internal.get_current_window().clip_rect
+            text = imgui.calc_text_size(label, hide_text_after_double_hash=True).x
+            whole = (
+                imgui.is_item_visible()
+                and high.x - low.x >= text + 2 * imgui.get_style().frame_padding.x - 1
+                and clip.min.x <= low.x
+                and high.x <= clip.max.x
+                and clip.min.y <= low.y
+                and high.y <= clip.max.y
+            )
+            key = (table.current_row, table.current_column, label)
+            self.seen[key] = self.seen.get(key, False) or whole
+            return result
+
+        return call
+
+    def look(self) -> dict[tuple[int, int, str], bool]:
+        """Every button of the rows, whether it can be seen whole by scrolling."""
+        self.scroll = (0.0, 0.0)
+        self.window.settle()
+        self.seen = {}
+        x_max, y_max = self.scroll_max
+        for x in _steps(x_max, self.view[0] / 4):
+            for y in _steps(y_max, self.view[1] / 4):
+                self.scroll = (x, y)
+                self.window.frame()  # takes the position in the next frame
+                self.window.frame()
+        self.scroll = (0.0, 0.0)
+        return self.seen
+
+
+def _steps(end: float, step: float) -> list[float]:
+    return [*(n * step for n in range(int(end / step) + 1)), end]
+
+
+@pytest.mark.usefixtures("locale")
+@pytest.mark.parametrize("scale", [0.8, 1.6])
+@pytest.mark.parametrize("width", [900, 1500, 2200])
+@pytest.mark.parametrize("section", ["scenes", "effects", "templates"])
+def test_every_button_of_a_row_is_complete(
+    window: E64Window,
+    monkeypatch: pytest.MonkeyPatch,
+    section: str,
+    width: int,
+    scale: float,
+) -> None:
+    imgui.get_io().fonts.add_font_from_file_ttf(str(FONT), 16.0)
+    imgui.get_style().font_scale_main = scale
+    languages = _longest_languages(3)
+    buttons = RowButtons(window, monkeypatch)
+    imgui.get_io().display_size = imgui.ImVec2(width, 1000)
+    per_row = {"scenes": 1, "effects": 3, "templates": 3}[section]
+    # Each language from the start, then again in a table that began in another language.
+    tried = [(code, n) for n, code in enumerate(("en", "de", *languages))]
+    for code, generation in (*tried, *((code, 0) for code, _ in tried)):
+        monkeypatch.setattr(tables, "_generation", [generation])
+        set_locale(code)
+        _slot(window, section)
+        seen = buttons.look()
+        last = max(column for _, column, _ in seen)
+        rows = len(dca.rows(_second(window, section), section))
+        assert len([key for key in seen if key[1] == last]) == rows * per_row, code
+        assert any(column != last for _, column, _ in seen), "no colour button"
+        assert [key for key, whole in seen.items() if not whole] == [], code
+
+
+def _drag_border(
+    window: E64Window, buttons: RowButtons, column: int, by: float
+) -> None:
+    """Drag the right border of a column with the mouse."""
+    window.settle()
+    x, y = buttons.borders[column], buttons.top + 40
+    io = imgui.get_io()
+    io.add_mouse_pos_event(x, y)
+    window.frame()
+    window.frame()
+    io.add_mouse_button_event(0, True)
+    window.frame()
+    io.add_mouse_pos_event(x + by, y)
+    window.frame()
+    window.frame()
+    io.add_mouse_button_event(0, False)
+    window.settle()
+
+
+@pytest.mark.parametrize("stored_by", ["this version", "an earlier version"])
+def test_column_widths_set_by_the_user_are_kept(
+    project: ProjectService, monkeypatch: pytest.MonkeyPatch, stored_by: str
+) -> None:
+    def shown(patch: pytest.MonkeyPatch) -> tuple[E64Window, RowButtons]:
+        window = E64Window(project, patch)
+        buttons = RowButtons(window, patch)
+        window.show("templates")
+        _slot(window, "templates")
+        window.settle()
+        return window, buttons
+
+    with monkeypatch.context() as patch, imgui_screen():
+        window, buttons = shown(patch)
+        default = buttons.columns
+        _drag_border(window, buttons, len(default) - 2, 60)
+        _drag_border(window, buttons, 0, 50)
+        changed = buttons.columns
+        assert changed[0] == pytest.approx(
+            default[0] + 50, abs=6
+        )  # the border is grabbed beside it
+        assert changed[-1] == pytest.approx(
+            default[-1] - 60, abs=6
+        )  # the border is grabbed beside it
+        # Narrower than the buttons are side by side: they wrap and stay complete.
+        seen = buttons.look()
+        assert [key for key, whole in seen.items() if not whole] == []
+        stored = imgui.save_ini_settings_to_memory()
+    if stored_by == "an earlier version":
+        # The last column shared the width by weight there.
+        stored, count = re.subn(r"(Column 11 +)Width=\d+", r"\1Weight=1.4000", stored)
+        assert count == 1
+    with monkeypatch.context() as patch, imgui_screen():
+        imgui.load_ini_settings_from_memory(stored)
+        window, buttons = shown(patch)
+        if stored_by == "this version":
+            assert buttons.columns == pytest.approx(changed, abs=2)
+        else:
+            assert buttons.columns[-1] == pytest.approx(default[-1], abs=2)
+            ratio = buttons.columns[0] / buttons.columns[1]
+            assert ratio == pytest.approx(changed[0] / changed[1], rel=0.05)
