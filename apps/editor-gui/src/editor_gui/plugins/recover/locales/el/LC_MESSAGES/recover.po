@@ -269,6 +269,9 @@ msgstr "Η νέα ανάγνωση έδωσε ελλιπές αποτέλεσμ�
 msgid "Not replaced in the project: the device added before was removed, or its address or product was changed. \"Add to Open Project\" adds the result as a new device."
 msgstr "Δεν αντικαταστάθηκε στο έργο: η συσκευή που είχε προστεθεί αφαιρέθηκε ή άλλαξε η διεύθυνση ή το προϊόν της. Το «Προσθήκη στο Ανοιχτό Έργο» προσθέτει το αποτέλεσμα ως νέα συσκευή."
 
+msgid "Not replaced in the project: the device was downloaded securely, and its KNX Secure key would be deleted with it. The new result is kept here."
+msgstr "Δεν αντικαταστάθηκε στο έργο: η συσκευή φορτίστηκε με ασφάλεια και το κλειδί KNX Secure της θα διαγραφόταν μαζί της. Το νέο αποτέλεσμα διατηρείται εδώ."
+
 msgid "%(name)s is the open project and is not replaced. Choose another name."
 msgstr "Το %(name)s είναι το ανοιχτό έργο και δεν αντικαθίσταται. Επιλέξτε άλλο όνομα."
 

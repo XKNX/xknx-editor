@@ -269,6 +269,9 @@ msgstr "Uudelleenluku antoi puutteellisen tuloksen, aiempi täydellinen tulos s�
 msgid "Not replaced in the project: the device added before was removed, or its address or product was changed. \"Add to Open Project\" adds the result as a new device."
 msgstr "Ei korvattu projektissa: aiemmin lisätty laite on poistettu tai sen osoitetta tai tuotetta on muutettu. ”Lisää avoimeen projektiin” lisää tuloksen uutena laitteena."
 
+msgid "Not replaced in the project: the device was downloaded securely, and its KNX Secure key would be deleted with it. The new result is kept here."
+msgstr "Ei korvattu projektissa: laite on ladattu suojatusti, ja sen KNX Secure -avain poistettaisiin sen mukana. Uusi tulos säilyy täällä."
+
 msgid "%(name)s is the open project and is not replaced. Choose another name."
 msgstr "%(name)s on avoin projekti, eikä sitä korvata. Valitse toinen nimi."
 

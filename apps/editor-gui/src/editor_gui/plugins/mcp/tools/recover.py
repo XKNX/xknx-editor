@@ -449,7 +449,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         the open project is replaced by the new result, one undoable step; not when the project
         was closed or opened again since, or another one opened, nor when the device was removed
         or its address or product was changed (the entry's error says so and applied is false;
-        recover_add_to_project adds the result as a new device). Waits up to ``timeout`` s;
+        recover_add_to_project adds the result as a new device), nor when it was downloaded
+        securely and holds a KNX Secure key, which would be deleted with it (error and applied
+        likewise; the new result stays in the entry). Waits up to ``timeout`` s;
         returns the state as recover_status does."""
         recover = service()
 
@@ -481,6 +483,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         """Add every selected device read back and not yet added to the open project (Add to
         Open Project), trying again the ones an earlier add could not add; each device is one
         undoable step, on the line of its address (a line or segment it needs is created). A
+        result recover_search_again did not use because the device in the project holds a KNX
+        Secure key is refused as long as that device is there. A
         device whose add fails changes nothing; its entry's error says why. Returns {added,
         failed (how many devices this call tried and could not add; one whose address the
         project already has is left out, its status is exists), not_read (the addresses of the

@@ -283,6 +283,9 @@ msgstr "A nova leitura deu um resultado incompleto, o anterior, completo, é man
 msgid "Not replaced in the project: the device added before was removed, or its address or product was changed. \"Add to Open Project\" adds the result as a new device."
 msgstr "Não substituído no projeto: o dispositivo adicionado antes foi removido, ou o seu endereço ou produto foi alterado. \"Adicionar ao Projeto Aberto\" adiciona o resultado como novo dispositivo."
 
+msgid "Not replaced in the project: the device was downloaded securely, and its KNX Secure key would be deleted with it. The new result is kept here."
+msgstr "Não substituído no projeto: o dispositivo foi programado de forma segura e a sua chave KNX Secure seria apagada com ele. O novo resultado é mantido aqui."
+
 msgid "%(name)s is the open project and is not replaced. Choose another name."
 msgstr "%(name)s é o projeto aberto e não é substituído. Escolha outro nome."
 
