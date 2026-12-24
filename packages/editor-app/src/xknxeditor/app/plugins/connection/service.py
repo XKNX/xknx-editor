@@ -2374,6 +2374,16 @@ class ConnectionService(ConnectionStateMonitor):
             if current_address
             else None
         )
+        domain_address = self._rf_domain_address(device)
+        ip_domain_address, ip_system_broadcast = self._ip_domain_address(device)
+        if (
+            security is None
+            and serial_number is not None
+            and current_address is None
+            and domain_address is None
+            and ip_domain_address is None
+        ):
+            security = self._factory_security(device)
         self._log.info(
             "Downloading individual address",
             device=device.name,
@@ -2382,8 +2392,6 @@ class ConnectionService(ConnectionStateMonitor):
             serial=serial_number.hex().upper() if serial_number else None,
             secure=(current_security or security) is not None,
         )
-        domain_address = self._rf_domain_address(device)
-        ip_domain_address, ip_system_broadcast = self._ip_domain_address(device)
         app = getattr(device, "app", None)
         doubts: list[RestartDoubt] = []
 
@@ -2426,6 +2434,15 @@ class ConnectionService(ConnectionStateMonitor):
         else:
             self._clear_busy()
         return future
+
+    def _factory_security(self, device: Device) -> DeviceSecurity | None:
+        """The security of a device the project secures that was never downloaded securely: its
+        factory key, else ``None``. New devices are told apart by it (see
+        :func:`xknxeditor.download.commissioning.download_individual_address`)."""
+        keys = self.project_keys(device) if self.project_keys is not None else None
+        if keys is None or keys.tool_key is None or keys.fdsk is None:
+            return None
+        return self._download_security(device, keys.tool_key)
 
     def _write_local_device_address(
         self, address: str, name: str
