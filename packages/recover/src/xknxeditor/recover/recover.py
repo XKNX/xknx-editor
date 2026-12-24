@@ -37,7 +37,9 @@ from .parameters import (
     recover_parameters,
 )
 from .read_config import (
+    PropertyTarget,
     SegmentReader,
+    absent_properties,
     read_group_communication,
     read_object_indices,
     read_parameter_memory,
@@ -106,7 +108,8 @@ class RecoveredDevice:
         default_factory=dict[tuple[int, int], int]
     )
     # The parts of the configuration that could not be read (see read_config): nothing above
-    # tells their values, and ``parameters.complete`` does not count them.
+    # tells their values, and ``parameters.complete`` does not count them. A property the
+    # device tells it does not have is none of them.
     unread: tuple[str, ...] = ()
 
 
@@ -319,8 +322,9 @@ async def recover_device(
         parameter_segments = await read_parameter_memory(
             programmer, application, read_segment=segment_read, unread=unread
         )
+        refused: dict[str, PropertyTarget] = {}
         property_values = await read_property_values(
-            programmer, application, unread=unread
+            programmer, application, unread=unread, refused=refused
         )
         if isinstance(native_image, ParameterReadResult):
             property_values.update(native_image.properties)
@@ -332,6 +336,8 @@ async def recover_device(
             else {}
         )
         addin_data = await addin_read(programmer) if addin_read is not None else {}
+        absent = await absent_properties(programmer, refused)
+        unread = [name for name in unread if name not in absent]
         if reads_done is not None:
             await reads_done()
         # Decoding takes seconds for a large application: off the event loop, which keeps the

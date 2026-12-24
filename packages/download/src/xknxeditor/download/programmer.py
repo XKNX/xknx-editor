@@ -1239,6 +1239,43 @@ class DeviceProgrammer:
         the one-octet index)."""
         return await self._read_property_layout(object_index, property_id)
 
+    async def lacks_property(self, object_index: int, property_id: int) -> bool:
+        """Whether the device tells that it has no such property: it describes it
+        (A_PropertyDescription_Read) with no element at all. A property it only does not let
+        read has a description. ``False`` when that is not known, as for an object past the
+        one-octet index, which is not asked."""
+        if extended_object(object_index) is not None:
+            return False
+        telegram = await self.connection.request(
+            PropertyDescriptionRead(object_index=object_index, property_id=property_id),
+            PropertyDescriptionResponse,
+        )
+        response = telegram.payload
+        return (
+            isinstance(response, PropertyDescriptionResponse)
+            and response.object_index == object_index
+            and response.property_id == property_id
+            and response.max_count == 0
+        )
+
+    async def lacks_object(self, object_type: int, occurrence: int = 0) -> bool:
+        """Whether the device tells that it has no such object: :meth:`locate_object` does not
+        find it, and the first index without a known type holds no object, rather than one that
+        does not let its type be read."""
+        try:
+            await self.locate_object(object_type, occurrence)
+        except LoadStateError:
+            end = next(
+                (
+                    index
+                    for index in range(_MAX_OBJECT_INDEX + 1)
+                    if self._object_types.get(index) is None
+                ),
+                None,
+            )
+            return end is not None and await self.lacks_property(end, PID_OBJECT_TYPE)
+        return False
+
     async def _read_property_layout(
         self, object_index: int, property_id: int, *, association_format: bool = False
     ) -> tuple[int, int]:

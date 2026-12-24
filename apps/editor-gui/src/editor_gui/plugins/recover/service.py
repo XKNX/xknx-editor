@@ -24,6 +24,7 @@ from editor_gui.plugins.recover.matching import (
     OnlineVersion,
     catalog_candidates,
 )
+from editor_gui.plugins.recover.unread import unread_text
 from editor_gui.programming import classify_preflight
 from xknxeditor.proj.core.medium import MediumError
 from xknxeditor.recover import (
@@ -181,17 +182,22 @@ def _incomplete(entry: RecoverEntry) -> bool:
     )
 
 
+def _less_complete(recovered: RecoveredDevice, earlier: RecoveredDevice) -> bool:
+    """Whether ``earlier`` is to be kept: its parameters fit what was read, and those of
+    ``recovered`` do not, or ``recovered`` lacks further parts of the device. A device with a
+    protected part is never read whole, so its parameters count on their own."""
+    return earlier.parameters.complete and (
+        not recovered.parameters.complete or set(earlier.unread) < set(recovered.unread)
+    )
+
+
 def _take_result(entry: RecoverEntry, recovered: RecoveredDevice) -> None:
-    """Give ``entry`` what was read off its device. A complete earlier result is not replaced by
-    one that is not."""
+    """Give ``entry`` what was read off its device. An earlier result is not replaced
+    by a less complete one."""
     from editor_gui.plugins.recover.strings import S
 
     earlier = entry.recovered
-    if (
-        earlier is not None
-        and earlier.parameters.complete
-        and not recovered.parameters.complete
-    ):
+    if earlier is not None and _less_complete(recovered, earlier):
         entry.kept_reason = S.KEPT_COMPLETE
         return
     entry.recovered = recovered
@@ -204,9 +210,12 @@ def _take_result(entry: RecoverEntry, recovered: RecoveredDevice) -> None:
 
 
 def _recovered_state(recovered: RecoveredDevice) -> str:
-    """The state of a device read back: whether its parameters fit what was read off it."""
+    """The state of a device read back: whether everything was read off it, and whether its
+    parameters fit what was."""
     from editor_gui.plugins.recover.strings import S
 
+    if recovered.unread:
+        return S.STATE_UNREAD
     if recovered.parameters.complete:
         return S.STATE_RECOVERED
     return S.STATE_INCOMPLETE
@@ -640,6 +649,7 @@ class RecoverService:
                         links=len(recovered.links),
                         parameters=len(recovered.parameters.values),
                         unknown=len(recovered.parameters.unknown),
+                        not_read=list(recovered.unread),
                         earlier_result_kept=entry.kept_reason is not None,
                     )
             except Exception as exc:  # bus/read failure for one device: keep going
@@ -738,6 +748,9 @@ class RecoverService:
                 ),
             ]
         )
+        # First, so that a narrow column shows it: the counts say nothing of these parts.
+        if recovered.unread:
+            detail = f"{unread_text(recovered.unread)} | {detail}"
         if not parameters.complete:
             differs = (
                 (S.BYTES, parameters.differing_bytes),
@@ -1503,6 +1516,25 @@ class RecoverService:
         ):
             return _recovered_state(entry.recovered)
         return entry.state
+
+    def added_unread(self) -> list[RecoverEntry]:
+        """The devices this recovery added to the project open now, by itself too, although
+        parts of them could not be read."""
+        return [
+            entry
+            for entry in self.entries
+            if entry.recovered is not None
+            and entry.recovered.unread
+            and entry.device_id is not None
+            and self.is_applied(entry)
+        ]
+
+    def apply_warning(self) -> str:
+        """What the user has to know of the devices added, "" when there is nothing."""
+        from editor_gui.plugins.recover.strings import S
+
+        count = len(self.added_unread())
+        return S.ADDED_UNREAD(count) % {"count": count} if count else ""
 
     def apply_to_project(self) -> int:
         """Write every selected recovered device not yet added into the open project, retrying
