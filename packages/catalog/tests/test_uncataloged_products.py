@@ -372,9 +372,13 @@ def test_a_deleted_item_leaves_the_program_to_the_projects_other_product(
     assert svc.get_hardware(_HW) is not None
 
 
+@pytest.mark.parametrize("known", [False, True], ids=["new", "known_without_it"])
 def test_a_program_that_cannot_be_read_is_not_listed(
-    svc: CatalogService, tmp_path: Path
+    svc: CatalogService, tmp_path: Path, known: bool
 ) -> None:
+    if known:
+        # The catalog has the program, but not its application.
+        _import_project(svc, _APP)
     content = io.BytesIO()
     with (
         zipfile.ZipFile(io.BytesIO(_product_data())) as src,

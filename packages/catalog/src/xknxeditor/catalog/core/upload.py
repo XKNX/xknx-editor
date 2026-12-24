@@ -541,7 +541,7 @@ def upload_knxprod(
                     version: name
                     for version, name in provided.uncataloged.items()
                     if version[1] not in left_out
-                    or session.get(HardwareProgram, version[1]) is not None
+                    or _loads_application(session, version[1])
                 },
             )
             # The last moment to stop: the session is not committed yet, so nothing is stored.
