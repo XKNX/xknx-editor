@@ -1082,6 +1082,9 @@ msgstr "Framleiðandinn stillir þetta tæki með eigin viðbótarglugga; stilli
 msgid "The manufacturer programs this device with its own plugin; the standard download is used here."
 msgstr "Framleiðandinn forritar þetta tæki með eigin viðbót; hér er notuð hefðbundin niðurhleðsla."
 
+msgid "The manufacturer programs this device with its own plugin, which may write more to it than the standard download. The standard download is enough only if the device has already been programmed with the plugin and has not been unloaded since."
+msgstr "Framleiðandinn forritar þetta tæki með eigin viðbót, sem getur skrifað meira í það en hefðbundin niðurhleðsla. Hefðbundin niðurhleðsla nægir aðeins ef tækið hefur þegar verið forritað með viðbótinni og hefur ekki verið afhlaðið síðan."
+
 msgid "The manufacturer keeps part of this device's data with its own plugin, which is not available here."
 msgstr "Framleiðandinn geymir hluta af gögnum þessa tækis með eigin viðbót, sem er ekki tiltæk hér."
 

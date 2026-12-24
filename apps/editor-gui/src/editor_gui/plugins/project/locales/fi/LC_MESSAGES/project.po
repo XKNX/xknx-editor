@@ -1608,6 +1608,9 @@ msgstr "Valmistaja konfiguroi tämän laitteen omalla laajennusikkunallaan; siel
 msgid "The manufacturer programs this device with its own plugin; the standard download is used here."
 msgstr "Valmistaja ohjelmoi tämän laitteen omalla laajennuksellaan; täällä käytetään vakiolatausta."
 
+msgid "The manufacturer programs this device with its own plugin, which may write more to it than the standard download. The standard download is enough only if the device has already been programmed with the plugin and has not been unloaded since."
+msgstr "Valmistaja ohjelmoi tämän laitteen omalla laajennuksellaan, joka voi kirjoittaa siihen enemmän kuin vakiolataus. Vakiolataus riittää vain, jos laite on jo ohjelmoitu laajennuksella eikä sitä ole purettu sen jälkeen."
+
 msgid "The manufacturer keeps part of this device's data with its own plugin, which is not available here."
 msgstr "Valmistaja hallitsee osaa tämän laitteen tiedoista omalla laajennuksellaan, joka ei ole käytettävissä täällä."
 

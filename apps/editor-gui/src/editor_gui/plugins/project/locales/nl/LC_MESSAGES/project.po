@@ -745,6 +745,9 @@ msgstr "De fabrikant configureert dit apparaat met een eigen plug-in-dialoog; in
 msgid "The manufacturer programs this device with its own plugin; the standard download is used here."
 msgstr "De fabrikant programmeert dit apparaat met een eigen plug-in; hier wordt de standaarddownload gebruikt."
 
+msgid "The manufacturer programs this device with its own plugin, which may write more to it than the standard download. The standard download is enough only if the device has already been programmed with the plugin and has not been unloaded since."
+msgstr "De fabrikant programmeert dit apparaat met een eigen plug-in, die er meer in kan schrijven dan de standaarddownload. De standaarddownload is alleen voldoende als het apparaat al eens met de plug-in is geprogrammeerd en sindsdien niet is ontladen."
+
 msgid "The manufacturer keeps part of this device's data with its own plugin, which is not available here."
 msgstr "De fabrikant beheert een deel van de gegevens van dit apparaat met een eigen plug-in, die hier niet beschikbaar is."
 

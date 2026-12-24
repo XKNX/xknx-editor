@@ -1479,8 +1479,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         the way are opened for that time: a TP/RF media coupler passes the commissioning on (in
         KNX RF Multi towards RF Multi devices), a KNXnet/IP router routes its system broadcasts,
         and a coupler that blocks traffic as Security Proxy lets it through (a coupler that can't
-        be reached fails it). A device whose hardware is
-        NoDownloadWithoutPlugin is refused unless ``without_plugin=true``, set only after the user
+        be reached fails it). A device that needs the manufacturer's plugin for its download (its
+        hardware is NoDownloadWithoutPlugin, or the plugin keeps the configuration or may write
+        more than the standard download) is refused unless ``without_plugin=true``, set only after the user
         explicitly confirmed programming it without the manufacturer's plugin.
 
         The programming runs in the editor's operations queue, labelled MCP: the user sees it there
@@ -1531,8 +1532,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                     "project_set_serial_number"
                 )
         from editor_gui.device_plugins import (
+            PluginConfirmation,
             download_needs_plugin_confirmation,
-            download_overwrites_plugin_config,
+            plugin_confirmation,
         )
 
         if (
@@ -1542,13 +1544,18 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 device, read_capabilities=read_capabilities
             )
         ):
-            reason = (
-                "the standard download would overwrite the configuration this device keeps only "
-                "in the manufacturer's plugin (its application was converted from pre-ETS4 data), "
-                "so the device would lose its settings"
-                if download_overwrites_plugin_config(device)
-                else "its hardware is marked NoDownloadWithoutPlugin"
-            )
+            reason = {
+                PluginConfirmation.HARDWARE: "its hardware is marked NoDownloadWithoutPlugin",
+                PluginConfirmation.CONFIGURATION: (
+                    "the standard download would overwrite the configuration this device keeps "
+                    "only in the manufacturer's plugin, so the device would lose its settings"
+                ),
+                PluginConfirmation.INCOMPLETE: (
+                    "the plugin may write more to the device than the standard download, which is "
+                    "enough only for a device already programmed with the plugin and not unloaded "
+                    "since"
+                ),
+            }[plugin_confirmation(device)]
             raise ToolError(
                 f"device {nid} must be programmed with the manufacturer's plugin ({reason}); "
                 "pass without_plugin=true only if the user explicitly confirmed programming it anyway"

@@ -1611,6 +1611,9 @@ msgstr "Производитель настраивает это устройс�
 msgid "The manufacturer programs this device with its own plugin; the standard download is used here."
 msgstr "Производитель программирует это устройство собственным плагином; здесь используется стандартная загрузка."
 
+msgid "The manufacturer programs this device with its own plugin, which may write more to it than the standard download. The standard download is enough only if the device has already been programmed with the plugin and has not been unloaded since."
+msgstr "Производитель программирует это устройство собственным плагином, который может записать в него больше, чем стандартная загрузка. Стандартной загрузки достаточно, только если устройство уже было запрограммировано этим плагином и с тех пор не выгружалось."
+
 msgid "The manufacturer keeps part of this device's data with its own plugin, which is not available here."
 msgstr "Производитель хранит часть данных этого устройства в собственном плагине, который здесь недоступен."
 

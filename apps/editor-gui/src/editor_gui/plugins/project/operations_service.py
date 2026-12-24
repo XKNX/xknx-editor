@@ -1440,17 +1440,18 @@ class OperationsService:
             return None
         if future is None:
             from editor_gui.device_plugins import (
+                PluginConfirmation,
                 download_needs_plugin_confirmation,
-                download_overwrites_plugin_config,
+                plugin_confirmation,
             )
 
             if download_needs_plugin_confirmation(device) and not item.without_plugin:
                 self._api.connection.take_refusal()  # said in more detail
-                item.message = (
-                    S.PLUGIN_DOWNLOAD_OVERWRITES
-                    if download_overwrites_plugin_config(device)
-                    else S.PLUGIN_DOWNLOAD_REQUIRED
-                )
+                item.message = {
+                    PluginConfirmation.HARDWARE: S.PLUGIN_DOWNLOAD_REQUIRED,
+                    PluginConfirmation.CONFIGURATION: S.PLUGIN_DOWNLOAD_OVERWRITES,
+                    PluginConfirmation.INCOMPLETE: S.PLUGIN_DOWNLOAD_INCOMPLETE,
+                }[plugin_confirmation(device)]
             elif self._api.connection.xknx is None:
                 item.message = (
                     self._api.connection.no_connection_reason()

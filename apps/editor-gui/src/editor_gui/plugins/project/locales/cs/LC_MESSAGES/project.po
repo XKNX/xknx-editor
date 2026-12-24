@@ -1611,6 +1611,9 @@ msgstr "Výrobce konfiguruje toto zařízení vlastním dialogem pluginu; nastav
 msgid "The manufacturer programs this device with its own plugin; the standard download is used here."
 msgstr "Výrobce programuje toto zařízení vlastním pluginem; zde se použije standardní nahrání."
 
+msgid "The manufacturer programs this device with its own plugin, which may write more to it than the standard download. The standard download is enough only if the device has already been programmed with the plugin and has not been unloaded since."
+msgstr "Výrobce programuje toto zařízení vlastním pluginem, který do něj může zapsat více než standardní nahrání. Standardní nahrání stačí jen tehdy, pokud už bylo zařízení naprogramováno tímto pluginem a od té doby nebylo uvolněno."
+
 msgid "The manufacturer keeps part of this device's data with its own plugin, which is not available here."
 msgstr "Výrobce spravuje část dat tohoto zařízení vlastním pluginem, který zde není k dispozici."
 

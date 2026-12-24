@@ -41,6 +41,9 @@ from editor_gui.plugins.mcp.server import build_server
 from editor_gui.plugins.monitor.records import MonitorRecord, RecordKind
 from editor_gui.plugins.monitor.service import MonitorKind, MonitorService
 from editor_gui.plugins.project.service import ProjectService
+from xknxeditor.namespaces.intermediate.application_program_static_t_extension import (
+    ApplicationProgramStaticExtension,
+)
 
 if TYPE_CHECKING:
     from editor_gui.plugins.connection.plugin import ConnectionState
@@ -2533,6 +2536,13 @@ async def test_parameters_of_a_plugin_dialog_device_cannot_be_changed(
         )
         assert result.is_error
         assert "plugin dialog" in str(result.content[0])
+        plan = await client.call_tool(
+            "project_plan_parameter",
+            {"node_id": node_id, "parameter_ref_id": ref_id},
+            raise_on_error=False,
+        )
+        assert plan.is_error
+        assert "plugin dialog" in str(plan.content[0])
         batch = await _data(
             client,
             "project_batch",
@@ -2549,6 +2559,76 @@ async def test_parameters_of_a_plugin_dialog_device_cannot_be_changed(
         )
         assert batch["applied"] is False
         assert "plugin dialog" in str(batch)
+
+
+@pytest.mark.skipif(not _FIXTURE.exists(), reason="knxprod fixture missing")
+async def test_parameters_of_a_device_with_a_download_plugin_can_be_changed(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A manufacturer plugin that only programs the device leaves the parameters on the standard
+    pages, so they can be set; one that also has a dialog keeps them to itself."""
+    mcp, project = _build(tmp_path)
+    # Programming is refused before anything is sent.
+    monkeypatch.setattr(ConnectionService, "xknx", property(lambda self: object()))
+    async with Client(mcp) as client:
+        await _data(client, "project_new", path=str(tmp_path / "p.xknx"))
+        await _data(client, "catalog_import_product", path=str(_FIXTURE))
+        products = await _data(client, "catalog_list_products")
+        product_ref = products["items"][0]["product_ref_id"]
+        node_id = (
+            await _data(client, "project_add_device", product_ref_id=product_ref)
+        )["node_id"]
+        (device,) = project.devices
+        assert device.app is not None
+        static = device.app.program.static
+        assert static is not None
+        static.extension = ApplicationProgramStaticExtension(ets_download_plugin="{A}")
+
+        params = (await _data(client, "project_list_parameters", node_id=node_id))[
+            "items"
+        ]
+        listed = next(p for p in params if p["widget"]["type"] == "enum")
+        param = await _data(
+            client,
+            "project_get_parameter",
+            node_id=node_id,
+            parameter_ref_id=listed["ref_id"],
+        )
+        value = next(
+            str(c["value"])
+            for c in param["widget"]["choices"]
+            if str(c["value"]) != str(param["value"])
+        )
+        edit = {
+            "node_id": node_id,
+            "parameter_ref_id": param["ref_id"],
+            "value": value,
+        }
+        await _data(client, "project_set_parameter", **edit)
+        shown = await _data(client, "project_list_parameters", node_id=node_id)
+        assert {p["ref_id"]: p["value"] for p in shown["items"]}[
+            param["ref_id"]
+        ] == value
+
+        # Programming it without the plugin has to be confirmed, for the right reason.
+        device.app.program.converted_from_pre_ets4_data = True
+        result = await client.call_tool(
+            "connection_program_device", {"node_id": node_id}, raise_on_error=False
+        )
+        assert result.is_error
+        assert "may write more to the device" in str(result.content[0])
+
+        static.extension.ets_ui_plugin = "{C}"
+        result = await client.call_tool(
+            "project_set_parameter", edit, raise_on_error=False
+        )
+        assert result.is_error
+        assert "plugin dialog" in str(result.content[0])
+        result = await client.call_tool(
+            "connection_program_device", {"node_id": node_id}, raise_on_error=False
+        )
+        assert result.is_error
+        assert "only in the manufacturer's plugin" in str(result.content[0])
 
 
 async def test_rename_group_ranges_functions_and_device_descriptions(

@@ -1608,6 +1608,9 @@ msgstr "Produsenten konfigurerer denne enheten med sin egen plugin-dialog; innst
 msgid "The manufacturer programs this device with its own plugin; the standard download is used here."
 msgstr "Produsenten programmerer denne enheten med sin egen plugin; her brukes standard nedlasting."
 
+msgid "The manufacturer programs this device with its own plugin, which may write more to it than the standard download. The standard download is enough only if the device has already been programmed with the plugin and has not been unloaded since."
+msgstr "Produsenten programmerer denne enheten med sin egen plugin, som kan skrive mer til den enn standard nedlasting. Standard nedlasting er bare nok hvis enheten allerede er programmert med pluginen og ikke er avinstallert siden."
+
 msgid "The manufacturer keeps part of this device's data with its own plugin, which is not available here."
 msgstr "Produsenten håndterer en del av dataene til denne enheten med sin egen plugin, som ikke er tilgjengelig her."
 

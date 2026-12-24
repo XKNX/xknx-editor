@@ -1612,6 +1612,9 @@ msgstr "O fabricante configura este dispositivo com o seu próprio diálogo de p
 msgid "The manufacturer programs this device with its own plugin; the standard download is used here."
 msgstr "O fabricante programa este dispositivo com o seu próprio plugin; aqui é utilizado o download padrão."
 
+msgid "The manufacturer programs this device with its own plugin, which may write more to it than the standard download. The standard download is enough only if the device has already been programmed with the plugin and has not been unloaded since."
+msgstr "O fabricante programa este dispositivo com o seu próprio plugin, que pode escrever nele mais do que o download padrão. O download padrão só é suficiente se o dispositivo já tiver sido programado com o plugin e não tiver sido desprogramado desde então."
+
 msgid "The manufacturer keeps part of this device's data with its own plugin, which is not available here."
 msgstr "O fabricante gere parte dos dados deste dispositivo com o seu próprio plugin, que não está disponível aqui."
 
