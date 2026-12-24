@@ -2396,6 +2396,15 @@ msgstr "У приложения нет статических параметро
 msgid "Program DCA State"
 msgstr "Запрограммировать состояние DCA"
 
+msgid "Program DCA State…"
+msgstr "Запрограммировать состояние DCA…"
+
+msgid "Program {device}? Its DALI configuration is replaced with the one saved in the project."
+msgstr "Запрограммировать {device}? Конфигурация DALI устройства будет заменена сохранённой в проекте."
+
+msgid "The project changed while the question was open. Nothing was programmed. Please try again."
+msgstr "Проект изменился, пока вопрос был открыт. Ничего не запрограммировано. Повторите попытку."
+
 msgid "Sends the DALI device settings to the gateway as property values."
 msgstr "Отправляет настройки устройств DALI в шлюз как значения свойств."
 
@@ -3748,6 +3757,18 @@ msgstr "Цвет"
 
 msgid "Transparency"
 msgstr "Прозрачность"
+
+msgid "Not saved yet: {pages}. These changes are lost when the project or the editor is closed."
+msgstr "Ещё не сохранено: {pages}. Эти изменения будут потеряны при закрытии проекта или редактора."
+
+msgid "The stored page was changed meanwhile. Overwrite it with your changes, or discard them to see it."
+msgstr "Сохранённая страница тем временем изменилась. Перезапишите её своими изменениями или отмените их, чтобы увидеть её."
+
+msgid "Overwrite Stored Page"
+msgstr "Перезаписать сохранённую страницу"
+
+msgid "Discard Changes"
+msgstr "Отменить изменения"
 
 msgid "Program Symbols…"
 msgstr "Запрограммировать символы…"

@@ -16,11 +16,13 @@ from fastmcp.exceptions import ToolError
 from editor_gui.plugins.mcp.context import McpContext, make_tool, require_project
 from editor_gui.plugins.mcp.loaded_keys import removed_loaded_keys
 from editor_gui.plugins.mcp.tools.project import (
+    Name,
     require_device,
     require_group_address_id,
 )
 from editor_gui.plugins.mcp.tools.structure import new_ip_addresses
 from editor_gui.plugins.project.extended_copy import (
+    MAX_NAME,
     CopyOptionsError,
     ExtendedCopyOptions,
     General,
@@ -552,7 +554,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         status, tiles), functions and status_functions (number, name). Page 0 is standby day,
         -1 standby night, positive numbers regular pages. Tile fields: positive x/y device
         coordinates, kind 0..6, function number, transparency from
-        [255,32,29,26,23,20,16,13,10,6,3,0] (255 default), color 0 default, 1/2 individual colors."""
+        [255,32,29,26,23,20,16,13,10,6,3,0] (255 default), color 0 default, 1/2 individual colors.
+        These are the stored pages: changes not saved yet in the editor's window are not included."""
         require_project(ctx)
         return ctx.run_locked(
             lambda: project.mdt_layout(
@@ -1066,7 +1069,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         def _shift() -> dict[str, Any]:
             nids = [
-                *(node_ids or ()),
+                *(require_device(project, n).node_id for n in node_ids or ()),
                 *(
                     require_device(project, device_address=a).node_id
                     for a in device_addresses or ()
@@ -1095,7 +1098,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         def _shift() -> dict[str, Any]:
             ids = [
-                *(group_address_ids or ()),
+                *(
+                    require_group_address_id(project, i)
+                    for i in group_address_ids or ()
+                ),
                 *(
                     require_group_address_id(project, group_address=a)
                     for a in group_addresses or ()
@@ -1194,7 +1200,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         node_id: int | None = None,
         device_address: str | None = None,
         start_address: str = "",
-        name_template: str | None = None,
+        name_template: Name | None = None,
     ) -> dict[str, Any]:
         """Create a group address for each of a device's group objects and link it (as the
         sending address when the object has none yet), like Create Group Addresses in the Group
@@ -1285,12 +1291,15 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 address = str(pair.get("address") or "").strip()
                 if address:
                     _group_address_value(address)
+                name = str(pair.get("name") or "")
+                if len(name) > MAX_NAME:
+                    raise ToolError(f"a name has at most {MAX_NAME} characters")
                 specs.append(
                     (
                         objects[0],
                         objects[1],
                         address,
-                        str(pair.get("name") or ""),
+                        name,
                     )
                 )
             return _result(*plugin.mass_link_objects(specs), key="linked")

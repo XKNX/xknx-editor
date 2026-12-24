@@ -2426,6 +2426,15 @@ msgstr "Kanal {n}"
 msgid "Program DCA State"
 msgstr "Programiraj stanje DCA"
 
+msgid "Program DCA State…"
+msgstr "Programiraj stanje DCA…"
+
+msgid "Program {device}? Its DALI configuration is replaced with the one saved in the project."
+msgstr "Programiram {device}? Konfiguracija DALI v napravi se zamenja s tisto, ki je shranjena v projektu."
+
+msgid "The project changed while the question was open. Nothing was programmed. Please try again."
+msgstr "Projekt se je spremenil, medtem ko je bilo vprašanje odprto. Nič ni bilo programirano. Poskusite znova."
+
 msgid "Sends the DALI device settings to the gateway as property values."
 msgstr "Pošlje nastavitve naprav DALI prehodu kot vrednosti lastnosti."
 
@@ -3833,6 +3842,18 @@ msgstr "Barva"
 
 msgid "Transparency"
 msgstr "Prosojnost"
+
+msgid "Not saved yet: {pages}. These changes are lost when the project or the editor is closed."
+msgstr "Še ni shranjeno: {pages}. Te spremembe se izgubijo, ko se projekt ali urejevalnik zapre."
+
+msgid "The stored page was changed meanwhile. Overwrite it with your changes, or discard them to see it."
+msgstr "Shranjena stran se je medtem spremenila. Prepiši jo s svojimi spremembami ali jih zavrzi, da jo vidiš."
+
+msgid "Overwrite Stored Page"
+msgstr "Prepiši shranjeno stran"
+
+msgid "Discard Changes"
+msgstr "Zavrzi spremembe"
 
 msgid "Program Symbols…"
 msgstr "Programiraj simbole…"

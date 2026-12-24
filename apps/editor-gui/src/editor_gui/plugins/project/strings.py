@@ -769,6 +769,22 @@ class ProjectStrings:
         )
 
     @property
+    def E64_PROGRAM(self) -> str:
+        return _("Program DCA State…")
+
+    @property
+    def E64_PROGRAM_CONFIRM(self) -> str:
+        return _(
+            "Program {device}? Its DALI configuration is replaced with the one saved in the project."
+        )
+
+    @property
+    def E64_PROGRAM_CHANGED(self) -> str:
+        return _(
+            "The project changed while the question was open. Nothing was programmed. Please try again."
+        )
+
+    @property
     def E64_IMPORTED(self) -> str:
         return _("DCA configuration imported.")
 
@@ -1040,6 +1056,26 @@ class ProjectStrings:
         return _(
             "Select the device type and enable a page in Parameters to edit its layout."
         )
+
+    @property
+    def MDT_UNSAVED_PAGES(self) -> str:
+        return _(
+            "Not saved yet: {pages}. These changes are lost when the project or the editor is closed."
+        )
+
+    @property
+    def MDT_PAGE_CHANGED(self) -> str:
+        return _(
+            "The stored page was changed meanwhile. Overwrite it with your changes, or discard them to see it."
+        )
+
+    @property
+    def MDT_OVERWRITE_PAGE(self) -> str:
+        return _("Overwrite Stored Page")
+
+    @property
+    def MDT_DISCARD_PAGE(self) -> str:
+        return _("Discard Changes")
 
     @property
     def MDT_PROGRAM_SYMBOLS(self) -> str:

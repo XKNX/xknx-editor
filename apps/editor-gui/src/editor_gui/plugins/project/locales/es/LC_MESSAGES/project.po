@@ -2396,6 +2396,15 @@ msgstr "La aplicación no tiene parámetros estáticos."
 msgid "Program DCA State"
 msgstr "Programar estado de DCA"
 
+msgid "Program DCA State…"
+msgstr "Programar estado de DCA…"
+
+msgid "Program {device}? Its DALI configuration is replaced with the one saved in the project."
+msgstr "¿Programar {device}? Su configuración DALI se reemplaza por la guardada en el proyecto."
+
+msgid "The project changed while the question was open. Nothing was programmed. Please try again."
+msgstr "El proyecto cambió mientras la pregunta estaba abierta. No se programó nada. Inténtelo de nuevo."
+
 msgid "Sends the DALI device settings to the gateway as property values."
 msgstr "Envía los ajustes de los dispositivos DALI a la pasarela como valores de propiedades."
 
@@ -3750,6 +3759,18 @@ msgstr "Color"
 
 msgid "Transparency"
 msgstr "Transparencia"
+
+msgid "Not saved yet: {pages}. These changes are lost when the project or the editor is closed."
+msgstr "Aún sin guardar: {pages}. Estos cambios se pierden al cerrar el proyecto o el editor."
+
+msgid "The stored page was changed meanwhile. Overwrite it with your changes, or discard them to see it."
+msgstr "La página guardada cambió entretanto. Sobrescríbela con tus cambios o descártalos para verla."
+
+msgid "Overwrite Stored Page"
+msgstr "Sobrescribir página guardada"
+
+msgid "Discard Changes"
+msgstr "Descartar cambios"
 
 msgid "Program Symbols…"
 msgstr "Programar símbolos…"

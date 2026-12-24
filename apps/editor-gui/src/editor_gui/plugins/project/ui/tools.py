@@ -19,6 +19,7 @@ The pure helpers (:func:`shifted_ia`, :func:`shifted_ga`,
 from __future__ import annotations
 
 from collections.abc import Callable, Collection, Sequence
+from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING, Protocol
 
@@ -110,18 +111,47 @@ def _desc(text: str) -> None:
     imgui.spacing()
 
 
-def _select_all_none(list_id: str, shown: set[int], selected: set[int]) -> None:
+def _select_all_none(
+    list_id: str, shown: set[int], selected: set[int], checked: int | None = None
+) -> None:
     """The All and None buttons of a checked list: they check or uncheck the ``shown`` entries
-    in ``selected``, each only while that would change something (none shown: both off)."""
-    imgui.begin_disabled(shown <= selected)
+    in ``selected``, each only while that would change something (none shown: both off).
+    ``checked``: how many of the shown ones are selected, where the caller knows it."""
+    if checked is None:
+        checked = len(shown & selected)
+    imgui.begin_disabled(checked == len(shown))
     if imgui.button(f"{S.TOOLS_SELECT_ALL}##{list_id}_all"):
         selected |= shown
     imgui.end_disabled()
     imgui.same_line()
-    imgui.begin_disabled(not shown & selected)
+    imgui.begin_disabled(not checked)
     if imgui.button(f"{S.TOOLS_SELECT_NONE}##{list_id}_none"):
         selected -= shown
     imgui.end_disabled()
+
+
+@dataclass
+class _ShownAddresses:
+    """The group addresses the filter of Shift Addresses leaves, worked out once for each list of
+    them (the service returns the same one until something changes) and filter."""
+
+    source: Sequence[GroupAddressRow]
+    needle: str
+    rows: Sequence[GroupAddressRow]
+    ids: set[int]
+
+
+@dataclass
+class _ShiftCounts:
+    """What Shift Addresses counts, for one offset and style, until a check mark changes."""
+
+    shown: _ShownAddresses
+    offset: int
+    style: GroupAddressStyle
+    # The selected ones of all, the selected ones shown, and those of them that can be moved.
+    selected: int
+    checked: int
+    valid: int
 
 
 def shifted_ga(raw: int, offset: int, style: GroupAddressStyle) -> str | None:
@@ -355,6 +385,8 @@ class ToolsPanel:
         # Group-address multi-selection (ga ids) + its own filter.
         self._selected_gas: set[int] = set()
         self._ga_filter = ""
+        self._shown_gas: _ShownAddresses | None = None
+        self._ga_counts: _ShiftCounts | None = None
         # Shared device multi-selection (node ids) used by Shift + Labels.
         self._selected_nodes: set[int] = set()
         self._device_filter = ""
@@ -690,51 +722,103 @@ class ToolsPanel:
         self._ga_filter = filter_box(
             "##flt_shift_ga", S.TOOLS_FILTER_HINT, self._ga_filter
         )
-        flt = self._ga_filter.strip().lower()
-        shown = [g for g in gas if not flt or flt in f"{g.address} {g.name}".lower()]
-        _select_all_none("ga", {g.id for g in shown}, self._selected_gas)
+        shown = self._addresses_to_shift(gas)
+        before = len(self._selected_gas)
+        counts = self._count_addresses(shown, style)
+        _select_all_none("ga", shown.ids, self._selected_gas, counts.checked)
+        if len(self._selected_gas) != before:
+            self._ga_counts = None
+            counts = self._count_addresses(shown, style)
         imgui.same_line()
-        sel = sum(1 for g in gas if g.id in self._selected_gas)
-        imgui.text_disabled(S.TOOLS_SELECTED_COUNT.format(sel=sel, total=len(gas)))
+        imgui.text_disabled(
+            S.TOOLS_SELECTED_COUNT.format(sel=counts.selected, total=len(gas))
+        )
 
-        valid = 0
         if imgui.begin_child("##shift_ga_list", px_vec2(0.0, 260.0), True):
-            for g in shown:
-                selected = g.id in self._selected_gas
-                changed, new_sel = checkbox(f"##shga{g.id}", selected)
-                if changed:
-                    if new_sel:
-                        self._selected_gas.add(g.id)
-                    else:
-                        self._selected_gas.discard(g.id)
-                    selected = new_sel
-                imgui.same_line()
-                imgui.text(f"{g.address}  {g.name}")
-                new = shifted_ga(g.raw, self._shift_offset, style)
-                if selected and new is None:
-                    imgui.same_line()
-                    imgui.text_colored(
-                        status_color("error"), f"  ->  {S.TOOLS_SHIFT_INVALID}"
-                    )
-                elif selected:
-                    valid += 1
-                    imgui.same_line()
-                    imgui.text(f"  ->  {new}")
+            # Only the rows in view: a project can have many thousand group addresses.
+            clipper = imgui.ListClipper()
+            clipper.begin(len(shown.rows), checkbox_row_height())
+            if shown.rows:
+                clipper.include_item_by_index(0)  # where Tab goes from the last one
+            while clipper.step():
+                for index in range(clipper.display_start, clipper.display_end):
+                    self._render_address_to_shift(shown.rows[index], style)
         imgui.end_child()
+        valid = self._count_addresses(shown, style).valid
         imgui.text_disabled(S.TOOLS_SHIFT_COUNT(valid).format(count=valid))
-        selected_ids = [g.id for g in gas if g.id in self._selected_gas]
         imgui.begin_disabled(valid == 0 or self._shift_offset == 0)
         if imgui.button(S.TOOLS_SHIFT_GA_RUN, imgui.ImVec2(-1, 0)):
             count, errors = self._on_shift_group_addresses(
-                selected_ids, self._shift_offset
+                [g.id for g in gas if g.id in self._selected_gas], self._shift_offset
             )
             if count:
                 self._selected_gas.clear()
+                self._ga_counts = None
             self._status = self._summary(
                 S.TOOLS_SHIFT_GA_DONE(count).format(count=count), errors
             )
         imgui.end_disabled()
         self._render_status()
+
+    def _addresses_to_shift(self, gas: Sequence[GroupAddressRow]) -> _ShownAddresses:
+        needle = self._ga_filter.strip().lower()
+        shown = self._shown_gas
+        if shown is None or shown.source is not gas or shown.needle != needle:
+            rows = [g for g in gas if needle in f"{g.address} {g.name}".lower()]
+            shown = _ShownAddresses(gas, needle, rows, {g.id for g in rows})
+            self._shown_gas = shown
+        return shown
+
+    def _count_addresses(
+        self, shown: _ShownAddresses, style: GroupAddressStyle
+    ) -> _ShiftCounts:
+        """The counts for the check marks as they are: ``_ga_counts`` is cleared with each
+        change of one."""
+        counts, offset = self._ga_counts, self._shift_offset
+        if (
+            counts is None
+            or counts.shown is not shown
+            or counts.offset != offset
+            or counts.style != style
+        ):
+            chosen = self._selected_gas
+            checked = [g for g in shown.rows if g.id in chosen]
+            counts = _ShiftCounts(
+                shown,
+                offset,
+                style,
+                selected=sum(g.id in chosen for g in shown.source),
+                checked=len(checked),
+                valid=sum(
+                    shifted_ga(g.raw, offset, style) is not None for g in checked
+                ),
+            )
+            self._ga_counts = counts
+        return counts
+
+    def _render_address_to_shift(
+        self, ga: GroupAddressRow, style: GroupAddressStyle
+    ) -> None:
+        """One row of the list, one line high like all of them: checked, it shows the new
+        address (red if invalid)."""
+        changed, selected = checkbox(f"##shga{ga.id}", ga.id in self._selected_gas)
+        if changed:
+            if selected:
+                self._selected_gas.add(ga.id)
+            else:
+                self._selected_gas.discard(ga.id)
+            self._ga_counts = None
+        imgui.same_line()
+        imgui.text(f"{ga.address}  {ga.name}".replace("\n", " "))
+        if not selected:
+            return
+        new = shifted_ga(ga.raw, self._shift_offset, style)
+        imgui.same_line()
+        if new is None:
+            error = status_color("error")
+            imgui.text_colored(error, f"  ->  {S.TOOLS_SHIFT_INVALID}")
+        else:
+            imgui.text(f"  ->  {new}")
 
     # -- shared device multi-selection (Shift + Labels) --------------------
 

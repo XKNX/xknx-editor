@@ -281,6 +281,8 @@ class RecoverService:
         self.apply_status = ""
         # The devices the last add-to-project action could not add, shown in the window.
         self.apply_error = ""
+        # How many devices the last add-to-project action tried and could not add.
+        self.apply_failed = 0
         # Cooperative cancel flag for a running scan/recover/verify.
         self._cancel = False
         # Add recovered devices to the open project as soon as they are read. Off at first: a
@@ -290,6 +292,8 @@ class RecoverService:
         self.effort = RecoveryEffort.MEDIUM
         # A search again in what was read (no bus), run on a worker thread.
         self._search: Future[list[tuple[RecoverEntry, RecoveredDevice]]] | None = None
+        # The product chosen for the device that search is for: taken with its result.
+        self._chosen: CatalogCandidate | None = None
         # The devices with a new result of it, still to be replaced in the project.
         self._searched: list[RecoverEntry] = []
 
@@ -490,21 +494,80 @@ class RecoverService:
         entry.selected = application is not None and not entry.ambiguous
 
     def choose_candidate(self, address: str, candidate_index: int) -> None:
-        """Choose a zero-based candidate before read-back; selection confirms the layout."""
-        if self.busy:
+        """Choose a zero-based candidate, as long as the device is not in the open project.
+        Before read-back, selection confirms the layout. The result of a device already read
+        is kept, or worked out again in the background from what was read (no bus) when it
+        depends on the product: the product is taken when that ends."""
+        if self.busy or self._search is not None:
             raise ValueError("recovery is still running")
         entry = next(
             (entry for entry in self.entries if entry.address == address), None
         )
         if entry is None:
             raise ValueError(f"not found by the scan: {address}")
-        if entry.recovered is not None or entry.applied:
+        if self.is_applied(entry):
             raise ValueError(
-                "scan again before changing the product of a recovered device"
+                "the device is in the open project: change its product there"
             )
         if not 0 <= candidate_index < len(entry.catalog_candidates):
             raise ValueError("candidate index out of range")
-        self._use_candidate(entry, entry.catalog_candidates[candidate_index])
+        candidate = entry.catalog_candidates[candidate_index]
+        if entry.recovered is None:
+            self._use_candidate(entry, candidate)
+            return
+        if not self.can_choose(entry, candidate):
+            raise ValueError(
+                "the device was read with another application program than this product's: "
+                "scan again before choosing it"
+            )
+        if self._result_depends_on_product(entry):
+            self._chosen = candidate
+            self._search_in_background([entry], entry.recovered.effort, candidate)
+        else:
+            self._change_product(entry, candidate, entry.recovered)
+
+    @staticmethod
+    def can_choose(entry: RecoverEntry, candidate: CatalogCandidate) -> bool:
+        """Whether ``candidate`` can be chosen for ``entry`` without reading the device: what is
+        read off it, and what it means, follows from the application program."""
+        return (
+            entry.recovered is None
+            or candidate.application_id == entry.recovered.application_id
+        )
+
+    def _result_depends_on_product(self, entry: RecoverEntry) -> bool:
+        """Whether the parameters found in what was read off ``entry`` can differ between the
+        products to choose from. Only the contents their properties leave the factory with
+        differ between products of one application program. A snapshot does not tell which
+        product it was read with, so all of them have to be alike."""
+        assert entry.recovered is not None
+        if not entry.recovered.property_values:
+            return False
+        images = [
+            self._factory_image(candidate.hardware2program_ref_id)
+            for candidate in entry.catalog_candidates
+            if self.can_choose(entry, candidate)
+        ]
+        return any(image != images[0] for image in images)
+
+    def _change_product(
+        self,
+        entry: RecoverEntry,
+        candidate: CatalogCandidate,
+        recovered: RecoveredDevice,
+    ) -> None:
+        """Make ``candidate`` the product of ``entry``, already read, with the result
+        ``recovered``. It stays selected or not, as the user left it."""
+        selected = entry.selected
+        self._use_candidate(entry, candidate)
+        entry.selected = selected and entry.recoverable
+        entry.recovered = replace(
+            recovered,
+            factory_image=self._factory_image(candidate.hardware2program_ref_id),
+        )
+        entry.state = _recovered_state(recovered)
+        # Why adding it as the earlier product failed.
+        entry.error = None
 
     # --- read-back --------------------------------------------------------
 
@@ -566,7 +629,7 @@ class RecoverService:
                     effort=self.effort,
                     cancel=self._cancelled,
                     master=self._api.connection.master,
-                    factory_image=self._factory_image(entry),
+                    factory_image=self._factory_image(entry.hardware2program_ref_id),
                 )
                 _take_result(entry, replace(recovered, observed_app_id=entry.app_id))
                 if self._log is not None:
@@ -794,8 +857,17 @@ class RecoverService:
         if self.busy or self._search is not None:
             return
         targets = [entry for entry in self.entries if _incomplete(entry)]
-        if not targets:
-            return
+        if targets:
+            self._search_in_background(targets, self.effort)
+
+    def _search_in_background(
+        self,
+        targets: list[RecoverEntry],
+        effort: RecoveryEffort,
+        product: CatalogCandidate | None = None,
+    ) -> None:
+        """Search the parameters of ``targets``, all read, on a worker thread: as devices of
+        ``product`` when one is given. :meth:`_finish_search` takes the results."""
         self._cancel = False
         self.apply_status = ""
         self.apply_error = ""
@@ -803,7 +875,6 @@ class RecoverService:
         self.recover_total = len(targets)
         self.recover_current = ""
         self.phase = "searching"
-        effort = self.effort
         code_page = self._api.project.project_code_page()
         master = self._api.connection.master
         future: Future[list[tuple[RecoverEntry, RecoveredDevice]]] = Future()
@@ -818,8 +889,16 @@ class RecoverService:
                 self.recover_current = entry.address
                 self.recover_done = done
                 try:
+                    device = entry.recovered
+                    if product is not None:
+                        device = replace(
+                            device,
+                            factory_image=self._factory_image(
+                                product.hardware2program_ref_id
+                            ),
+                        )
                     found = search_again(
-                        entry.recovered,
+                        device,
                         entry.application,
                         effort,
                         code_page,
@@ -832,6 +911,9 @@ class RecoverService:
                         self._log.warning(
                             "search again failed", address=entry.address, error=str(exc)
                         )
+                    if product is not None:
+                        # The product stays as it was: say why.
+                        entry.error = _error_text(exc)
                     continue
                 results.append((entry, found))
             future.set_result(results)
@@ -845,11 +927,18 @@ class RecoverService:
         if search is None or not search.done():
             return
         self._search = None
+        chosen, self._chosen = self._chosen, None
         self.recover_current = ""
         self.phase = "recovered"
         for entry, recovered in search.result():
-            entry.recovered = recovered
-            entry.state = _recovered_state(recovered)
+            if chosen is None:
+                entry.recovered = recovered
+                entry.state = _recovered_state(recovered)
+            elif self.is_applied(entry):
+                # Added meanwhile (over MCP), as the earlier product: the project has that one.
+                continue
+            else:
+                self._change_product(entry, chosen, recovered)
             entry.verify_changed = entry.verify_default = entry.verify_runtime = None
             entry.verify_not_loaded = ()
             if self._log is not None:
@@ -980,17 +1069,19 @@ class RecoverService:
         recovered = [e.recovered for e in self.chosen() if e.recovered is not None]
         return snapshots_json(recovered)
 
-    def _factory_image(self, entry: RecoverEntry) -> FactoryImage | None:
-        """The image devices of the product ``entry`` was matched with leave the factory
-        with (its ``LoadedImage``), or ``None`` when it has none or it cannot be read."""
+    def _factory_image(
+        self, hardware2program_ref_id: str | None
+    ) -> FactoryImage | None:
+        """The image devices of this product leave the factory with (its ``LoadedImage``), or
+        ``None`` when it has none or it cannot be read."""
         from xknxeditor.download.factory_image import (
             FactoryImageError,
             parse_factory_image,
         )
 
-        if entry.hardware2program_ref_id is None:
+        if hardware2program_ref_id is None:
             return None
-        data = self._api.catalog.factory_image(entry.hardware2program_ref_id)
+        data = self._api.catalog.factory_image(hardware2program_ref_id)
         try:
             return parse_factory_image(data.image if data is not None else None)
         except FactoryImageError:
@@ -1055,7 +1146,7 @@ class RecoverService:
                         application, seed_dynamic_ui(application, values)
                     ),
                     # A search again compares the properties with the factory contents too.
-                    factory_image=self._factory_image(entry),
+                    factory_image=self._factory_image(entry.hardware2program_ref_id),
                 )
                 entry.recovered = device
                 entry.state = _recovered_state(device)
@@ -1441,6 +1532,7 @@ class RecoverService:
         from editor_gui.plugins.recover.strings import S
 
         self.apply_status = status
+        self.apply_failed = failed
         self.apply_error = S.APPLY_FAILED(failed) % {"count": failed} if failed else ""
 
     def apply_to_open_project(self) -> int:

@@ -2422,6 +2422,15 @@ msgstr "Kanaal {n}"
 msgid "Program DCA State"
 msgstr "DCA-status programmeren"
 
+msgid "Program DCA State…"
+msgstr "DCA-status programmeren…"
+
+msgid "Program {device}? Its DALI configuration is replaced with the one saved in the project."
+msgstr "{device} programmeren? De DALI-configuratie van het apparaat wordt vervangen door de configuratie die in het project is opgeslagen."
+
+msgid "The project changed while the question was open. Nothing was programmed. Please try again."
+msgstr "Het project is gewijzigd terwijl de vraag openstond. Er is niets geprogrammeerd. Probeer het opnieuw."
+
 msgid "Sends the DALI device settings to the gateway as property values."
 msgstr "Verstuurt de DALI-apparaatinstellingen als eigenschapswaarden naar de gateway."
 
@@ -3721,6 +3730,18 @@ msgstr "Kleur"
 
 msgid "Transparency"
 msgstr "Transparantie"
+
+msgid "Not saved yet: {pages}. These changes are lost when the project or the editor is closed."
+msgstr "Nog niet opgeslagen: {pages}. Deze wijzigingen gaan verloren wanneer het project of de editor wordt gesloten."
+
+msgid "The stored page was changed meanwhile. Overwrite it with your changes, or discard them to see it."
+msgstr "De opgeslagen pagina is intussen gewijzigd. Overschrijf deze met uw wijzigingen of verwerp ze om de pagina te zien."
+
+msgid "Overwrite Stored Page"
+msgstr "Opgeslagen pagina overschrijven"
+
+msgid "Discard Changes"
+msgstr "Wijzigingen verwerpen"
 
 msgid "Program Symbols…"
 msgstr "Symbolen programmeren…"

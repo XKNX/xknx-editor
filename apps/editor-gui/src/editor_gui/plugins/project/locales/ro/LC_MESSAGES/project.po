@@ -2423,6 +2423,15 @@ msgstr "Canalul {n}"
 msgid "Program DCA State"
 msgstr "Programare stare DCA"
 
+msgid "Program DCA State…"
+msgstr "Programare stare DCA…"
+
+msgid "Program {device}? Its DALI configuration is replaced with the one saved in the project."
+msgstr "Programezi {device}? Configurația DALI a dispozitivului este înlocuită cu cea salvată în proiect."
+
+msgid "The project changed while the question was open. Nothing was programmed. Please try again."
+msgstr "Proiectul s-a modificat cât timp întrebarea era deschisă. Nu s-a programat nimic. Încearcă din nou."
+
 msgid "Sends the DALI device settings to the gateway as property values."
 msgstr "Transmite setările dispozitivelor DALI către gateway ca valori de proprietăți."
 
@@ -3775,6 +3784,18 @@ msgstr "Culoare"
 
 msgid "Transparency"
 msgstr "Transparență"
+
+msgid "Not saved yet: {pages}. These changes are lost when the project or the editor is closed."
+msgstr "Încă nesalvat: {pages}. Aceste modificări se pierd la închiderea proiectului sau a editorului."
+
+msgid "The stored page was changed meanwhile. Overwrite it with your changes, or discard them to see it."
+msgstr "Pagina salvată s-a schimbat între timp. Suprascrie-o cu modificările tale sau renunță la ele pentru a o vedea."
+
+msgid "Overwrite Stored Page"
+msgstr "Suprascrie pagina salvată"
+
+msgid "Discard Changes"
+msgstr "Renunțare la modificări"
 
 msgid "Program Symbols…"
 msgstr "Programează simboluri…"

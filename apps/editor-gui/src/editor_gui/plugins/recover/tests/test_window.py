@@ -475,14 +475,49 @@ def test_the_chosen_product_is_added(
     window.click(S.BTN_RECOVER_SELECTED)
     window.finish()
     assert window.recovered() == ["1.1.3"]
-    # Read as this product, it stays this product.
+    # The products have the same application: another one can still be chosen.
+    window.click("##product0")
+    window.click(f"{choices[1].label}##1")
+    assert window.recovered() == ["1.1.3"]
+    window.click(S.BTN_ADD_MERGE)
+    assert _products_in_project(window) == [choices[1].product_ref_id]
+    # In the project, it stays this product.
     window.click("##product0")
     assert not window.shows(f"{choices[0].label}##0")
-    window.click(S.BTN_ADD_MERGE)
-    ((device),) = window.project.devices
-    info = window.project.get_device_info(device.node_id)
-    assert info is not None
-    assert info.product_ref_id == choices[2].product_ref_id
+    # Another project does not have the device.
+    window.open("B")
+    window.click("##product0")
+    window.click(f"{choices[0].label}##0")
+    assert window.entry("1.1.3").product_ref_id == choices[0].product_ref_id
+
+
+def _products_in_project(window: Window) -> list[str | None]:
+    infos = [window.project.get_device_info(d.node_id) for d in window.project.devices]
+    return [info.product_ref_id for info in infos if info is not None]
+
+
+def test_a_device_read_keeps_to_products_of_its_application(
+    window: Window, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    variants(window, monkeypatch, "white", "black")
+    window.scan(d3=KNOWN)
+    window.click("##sel0")
+    window.click(S.BTN_RECOVER_SELECTED)
+    window.finish()
+    entry = window.entry("1.1.3")
+    first, white, black = entry.catalog_candidates
+    other = dataclasses.replace(black, application_id="M-0008_A-7072-21-FFFF")
+    entry.catalog_candidates = [first, white, other]
+    window.click("##product0")
+    window.click(f"{other.label}##2")
+    assert entry.product_ref_id == first.product_ref_id
+    window.click(f"{white.label}##1")
+    assert entry.product_ref_id == white.product_ref_id
+    # Nothing else to choose.
+    entry.catalog_candidates = [white, other]
+    window.frame(3)
+    window.click("##product0")
+    assert not window.shows(f"{other.label}##1")
 
 
 def test_another_version_is_only_added_when_chosen(window: Window) -> None:
@@ -629,6 +664,17 @@ def test_a_snapshot_with_several_products_waits_for_the_user(
     window.answer(S.BTN_IMPORT_SNAPSHOT, [str(path)])
     assert not window.entry("1.1.3").selected
     assert window.in_project() == []
+    # The product can be chosen without the bus, and is the one added.
+    window.disconnect()
+    choices = window.entry("1.1.3").catalog_candidates
+    window.click("##product1")
+    window.click(f"{choices[1].label}##1")
+    assert window.state("1.1.3") == S.STATE_RECOVERED
+    # Choosing the product alone adds nothing.
+    assert not window.entry("1.1.3").selected and window.in_project() == []
+    window.click("##sel1")
+    window.click(S.BTN_ADD_MERGE)
+    assert _products_in_project(window) == [choices[1].product_ref_id]
 
 
 # --- other versions, and the panel ------------------------------------------------------

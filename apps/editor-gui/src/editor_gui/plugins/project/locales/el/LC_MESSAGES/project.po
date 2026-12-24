@@ -2393,6 +2393,15 @@ msgstr "Η εφαρμογή δεν διαθέτει στατικές παραμ�
 msgid "Program DCA State"
 msgstr "Προγραμματισμός κατάστασης DCA"
 
+msgid "Program DCA State…"
+msgstr "Προγραμματισμός κατάστασης DCA…"
+
+msgid "Program {device}? Its DALI configuration is replaced with the one saved in the project."
+msgstr "Να προγραμματιστεί η συσκευή {device}; Η διαμόρφωση DALI της αντικαθίσταται από αυτήν που είναι αποθηκευμένη στο έργο."
+
+msgid "The project changed while the question was open. Nothing was programmed. Please try again."
+msgstr "Το έργο άλλαξε όσο η ερώτηση ήταν ανοιχτή. Δεν προγραμματίστηκε τίποτα. Δοκιμάστε ξανά."
+
 msgid "Sends the DALI device settings to the gateway as property values."
 msgstr "Στέλνει τις ρυθμίσεις των συσκευών DALI στην πύλη ως τιμές ιδιοτήτων."
 
@@ -3690,6 +3699,18 @@ msgstr "Χρώμα"
 
 msgid "Transparency"
 msgstr "Διαφάνεια"
+
+msgid "Not saved yet: {pages}. These changes are lost when the project or the editor is closed."
+msgstr "Δεν έχουν αποθηκευτεί ακόμη: {pages}. Αυτές οι αλλαγές χάνονται όταν κλείσει το έργο ή το πρόγραμμα."
+
+msgid "The stored page was changed meanwhile. Overwrite it with your changes, or discard them to see it."
+msgstr "Η αποθηκευμένη σελίδα άλλαξε στο μεταξύ. Αντικαταστήστε την με τις αλλαγές σας ή απορρίψτε τις για να τη δείτε."
+
+msgid "Overwrite Stored Page"
+msgstr "Αντικατάσταση αποθηκευμένης σελίδας"
+
+msgid "Discard Changes"
+msgstr "Απόρριψη αλλαγών"
 
 msgid "Program Symbols…"
 msgstr "Προγραμματισμός συμβόλων…"

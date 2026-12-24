@@ -2419,6 +2419,15 @@ msgstr "Rás {n}"
 msgid "Program DCA State"
 msgstr "Forrita DCA-stöðu"
 
+msgid "Program DCA State…"
+msgstr "Forrita DCA-stöðu…"
+
+msgid "Program {device}? Its DALI configuration is replaced with the one saved in the project."
+msgstr "Forrita {device}? DALI-stillingum tækisins er skipt út fyrir þær sem vistaðar eru í verkefninu."
+
+msgid "The project changed while the question was open. Nothing was programmed. Please try again."
+msgstr "Verkefnið breyttist á meðan spurningin var opin. Ekkert var forritað. Reyndu aftur."
+
 msgid "Sends the DALI device settings to the gateway as property values."
 msgstr "Sendir stillingar DALI-tækjanna í gáttina sem eiginleikagildi."
 
@@ -3716,6 +3725,18 @@ msgstr "Litur"
 
 msgid "Transparency"
 msgstr "Gagnsæi"
+
+msgid "Not saved yet: {pages}. These changes are lost when the project or the editor is closed."
+msgstr "Ekki enn vistað: {pages}. Þessar breytingar glatast þegar verkefninu eða ritlinum er lokað."
+
+msgid "The stored page was changed meanwhile. Overwrite it with your changes, or discard them to see it."
+msgstr "Vistaða síðan breyttist í millitíðinni. Skrifaðu yfir hana með breytingunum þínum eða fleygðu þeim til að sjá hana."
+
+msgid "Overwrite Stored Page"
+msgstr "Skrifa yfir vistaða síðu"
+
+msgid "Discard Changes"
+msgstr "Fleygja breytingum"
 
 msgid "Program Symbols…"
 msgstr "Forrita tákn…"

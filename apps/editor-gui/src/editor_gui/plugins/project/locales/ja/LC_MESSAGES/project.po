@@ -2388,6 +2388,15 @@ msgstr "このアプリケーションには静的パラメーターがありま
 msgid "Program DCA State"
 msgstr "DCA状態をプログラム"
 
+msgid "Program DCA State…"
+msgstr "DCA状態をプログラム…"
+
+msgid "Program {device}? Its DALI configuration is replaced with the one saved in the project."
+msgstr "{device} をプログラムしますか？デバイスの DALI 設定は、プロジェクトに保存されている設定に置き換えられます。"
+
+msgid "The project changed while the question was open. Nothing was programmed. Please try again."
+msgstr "確認の表示中にプロジェクトが変更されました。何もプログラムされていません。もう一度お試しください。"
+
 msgid "Sends the DALI device settings to the gateway as property values."
 msgstr "DALIデバイスの設定をプロパティ値としてゲートウェイに送信します。"
 
@@ -3630,6 +3639,18 @@ msgstr "色"
 
 msgid "Transparency"
 msgstr "透明度"
+
+msgid "Not saved yet: {pages}. These changes are lost when the project or the editor is closed."
+msgstr "未保存: {pages}。プロジェクトまたはエディターを閉じると、これらの変更は失われます。"
+
+msgid "The stored page was changed meanwhile. Overwrite it with your changes, or discard them to see it."
+msgstr "保存済みのページがその間に変更されました。自分の変更で上書きするか、変更を破棄して保存済みのページを表示してください。"
+
+msgid "Overwrite Stored Page"
+msgstr "保存済みページを上書き"
+
+msgid "Discard Changes"
+msgstr "変更を破棄"
 
 msgid "Program Symbols…"
 msgstr "シンボルを書き込む…"

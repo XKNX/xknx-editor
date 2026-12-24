@@ -2393,6 +2393,15 @@ msgstr "Applikationen har ingen statiske parametre."
 msgid "Program DCA State"
 msgstr "Programmér DCA-tilstand"
 
+msgid "Program DCA State…"
+msgstr "Programmér DCA-tilstand…"
+
+msgid "Program {device}? Its DALI configuration is replaced with the one saved in the project."
+msgstr "Programmér {device}? Enhedens DALI-konfiguration erstattes med den, der er gemt i projektet."
+
+msgid "The project changed while the question was open. Nothing was programmed. Please try again."
+msgstr "Projektet blev ændret, mens spørgsmålet var åbent. Intet blev programmeret. Prøv igen."
+
 msgid "Sends the DALI device settings to the gateway as property values."
 msgstr "Sender DALI-enhedsindstillingerne til gatewayen som egenskabsværdier."
 
@@ -3690,6 +3699,18 @@ msgstr "Farve"
 
 msgid "Transparency"
 msgstr "Gennemsigtighed"
+
+msgid "Not saved yet: {pages}. These changes are lost when the project or the editor is closed."
+msgstr "Endnu ikke gemt: {pages}. Disse ændringer går tabt, når projektet eller editoren lukkes."
+
+msgid "The stored page was changed meanwhile. Overwrite it with your changes, or discard them to see it."
+msgstr "Den gemte side blev ændret i mellemtiden. Overskriv den med dine ændringer, eller kassér dem for at se den."
+
+msgid "Overwrite Stored Page"
+msgstr "Overskriv gemt side"
+
+msgid "Discard Changes"
+msgstr "Kassér ændringer"
 
 msgid "Program Symbols…"
 msgstr "Programmér symboler…"

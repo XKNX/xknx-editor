@@ -16,7 +16,7 @@ the commissioner reads the other assignments immediately before writing.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import TYPE_CHECKING, Any, Literal
+from typing import TYPE_CHECKING, Any, Literal, cast
 
 from fastmcp.exceptions import ToolError
 
@@ -644,7 +644,12 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         if backup_revision(plan.expected) != revision:
             raise ToolError("DALI revision changed")
         operation = GuardedDaliOperation(
-            ctx.api.project, device, plan.expected, generation, plan.execute
+            ctx.api.project,
+            device,
+            plan.expected,
+            generation,
+            plan.execute,
+            identifies=plan.identifies,
         )
         result = _run(
             device, operation, 0, timeout, S.EDITOR_TAB_DALI, writes=plan.writes
@@ -1047,6 +1052,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             raise ToolError("slot must be 0-63")
         if group is not None and not 0 <= group < 16:
             raise ToolError("group must be 0-15")
+        from editor_gui.identifying import IdentifyingOperation
+        from editor_gui.programming_dali import blink_identifies
+
         device = _gateway(node_id, device_address, channel)
         start = action in ("blink", "on")
         if slot is not None:
@@ -1074,13 +1082,20 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             def op(c: Any) -> Any:
                 return c.broadcast(start)
 
+        run: Any = op
         if action in ("blink", "stop_blink"):
+            run = IdentifyingOperation(
+                op,
+                blink_identifies("ecg", slot, start)
+                if slot is not None
+                else blink_identifies("group", cast(int, group), start),
+            )
             text = S.DALI_BLINK if start else S.DALI_STOP
         elif slot is None and group is None:
             text = S.DALI_ALL_ON if start else S.DALI_ALL_OFF
         else:
             text = S.DALI_SWITCH_ON if start else S.DALI_SWITCH_OFF
-        _run(device, op, channel, timeout, text)
+        _run(device, run, channel, timeout, text)
         return {
             "node_id": device.node_id,
             "channel": channel,

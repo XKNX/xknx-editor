@@ -35,6 +35,7 @@ from editor_gui.gira_gateway import (
     tree_actions,
     tree_candidates,
 )
+from editor_gui.identifying import IdentifyingOperation
 from editor_gui.native_pages import NativeConfirmationRequired, confirmed_native_changes
 from editor_gui.plugins.project.strings import S
 from editor_gui.strings import S as AppStrings
@@ -295,7 +296,13 @@ class GiraGatewayPanel:
                 GiraGateway(programmer, messages=expected, profile=state.profile)
             )
 
-        self.run(device, execute, S.GIRA_DALI_COMMISSIONING, ended, action != "scan")
+        self.run(
+            device,
+            IdentifyingOperation(execute, operation.identifies),
+            S.GIRA_DALI_COMMISSIONING,
+            ended,
+            action != "scan",
+        )
 
     def render(self, device: Device, *, connected: bool) -> None:
         with self._lock:

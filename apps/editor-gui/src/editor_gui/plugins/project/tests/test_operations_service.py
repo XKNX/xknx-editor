@@ -9,6 +9,7 @@ import pytest
 from xknx.exceptions import ConfirmationError, ManagementConnectionTimeout
 
 from editor_gui.device_info import serial_to_project
+from editor_gui.identifying import Identifying
 from editor_gui.plugins.base import PluginAPI
 from editor_gui.plugins.connection.service import DeviceCertificateRequired
 from editor_gui.plugins.project.operations_service import OperationsService
@@ -39,7 +40,7 @@ def _setup() -> tuple[OperationsService, Mock, Mock]:
     project.get_device_info.return_value = None
     project.find_device_by_node_id.return_value = device
     project.download_parts.return_value = PartialDownload(DownloadScope.FULL)
-    connection = Mock()
+    connection = Mock(identifying=Identifying())
     connection.busy_for_queue.return_value = False
     connection.take_refusal.return_value = None
     connection.take_ended_operations.return_value = []
