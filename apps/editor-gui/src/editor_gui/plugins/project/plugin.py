@@ -29,6 +29,7 @@ from editor_gui.plugins.base import Logger, PanelDefinition, PluginAPI
 from editor_gui.plugins.connection.strings import S as CONNECTION_S
 from editor_gui.plugins.project.button_runner import ButtonOutcome, ButtonRunner
 from editor_gui.plugins.project.extended_copy import (
+    MAX_NAME,
     CopyOptionsError,
     ExtendedCopyOptions,
     SourceKind,
@@ -2195,7 +2196,7 @@ class ProjectPlugin:
                 co.name or f"{device.name} {co.number}"
             )
             address = format_ga(base + i, style) if base is not None else None
-            ga_id = self._api.project.create_group_address(address, name)
+            ga_id = self._api.project.create_group_address(address, name[:MAX_NAME])
             if ga_id is None:
                 continue
             token = self._dpt_token(co.dpt)

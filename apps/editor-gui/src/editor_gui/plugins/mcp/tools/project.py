@@ -19,9 +19,10 @@ from collections.abc import Callable, Collection
 from dataclasses import asdict, dataclass
 from functools import partial
 from pathlib import Path
-from typing import TYPE_CHECKING, Any, Literal, overload
+from typing import TYPE_CHECKING, Annotated, Any, Literal, overload
 
 from fastmcp.exceptions import ToolError
+from pydantic import Field
 from sqlalchemy.exc import SQLAlchemyError
 
 from editor_gui.device import (
@@ -33,6 +34,7 @@ from editor_gui.device import (
     object_size_text,
 )
 from editor_gui.device_plugins import parameters_in_plugin
+from editor_gui.dpt_formats import cached_master_names
 from editor_gui.import_note_texts import notes_data
 from editor_gui.instances import others, with_project
 from editor_gui.parameter_search import parameter_matches
@@ -44,6 +46,7 @@ from editor_gui.plugins.mcp.context import (
 )
 from editor_gui.plugins.project.code_page import code_page_text
 from editor_gui.plugins.project.element_status import usage_label, usage_options
+from editor_gui.plugins.project.extended_copy import MAX_NAME
 from editor_gui.plugins.project.local_copy import Choice, LocalCopyConflict
 from editor_gui.plugins.project.paste import PasteTarget
 from editor_gui.plugins.project.plugin_export import binary_data_for_export
@@ -55,6 +58,7 @@ from editor_gui.plugins.project.strings import S as PROJECT_S
 from editor_gui.settings import config_dir, export_schema
 from editor_gui.strings import S as APP_S
 from editor_gui.time_format import time_pattern, time_text, unit_text
+from xknxeditor.proj.core.dpt import normalize_datapoint_type
 from xknxeditor.proj.core.ga_export import CSV_SEPARATORS, GaCsvExport
 from xknxeditor.proj.core.medium import (
     MEDIUM_NAMES,
@@ -156,8 +160,23 @@ def _prune(d: dict[str, Any]) -> dict[str, Any]:
 # The media of lines and segments by the name a client passes.
 Medium = Literal["TP", "PL", "RF", "IP", "IoT"]
 _MEDIA: dict[str, str] = {name: medium for medium, name in MEDIUM_NAMES.items()}
+# A name, a number that is a text or a role in a project: no longer than the KNX project schema
+# allows.
+Name = Annotated[str, Field(max_length=MAX_NAME)]
 # How new areas and lines are numbered ("Generate Addresses" of the Add dialog).
 NumberAllocation = Literal["fill_up", "append", "start_with"]
+
+
+def check_datapoint_type(
+    ctx: McpContext, dpt: str | None, supported: Collection[str | None] = ()
+) -> None:
+    """Raise ``ValueError`` for a datapoint type the KNX master data does not have, which the
+    window does not offer either; ``supported`` are the tokens a group object takes besides.
+    Without master data only the notation is checked."""
+    token = normalize_datapoint_type(dpt)
+    names = cached_master_names(ctx.api.connection.master)
+    if token and names and token not in names and token not in supported:
+        raise ValueError(f"no datapoint type {dpt!r} in the KNX master data")
 
 
 def _segment_entry(segment: Any) -> dict[str, Any]:
@@ -3575,7 +3594,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
     @tool("write")
     def project_create_space(
         space_type: str,
-        name: str = "",
+        name: Name = "",
         parent_id: int | None = None,
         usage: str = "",
         count: int = 1,
@@ -3721,7 +3740,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         return ctx.run_locked(_set)
 
     @tool("write")
-    def project_rename_space(space_id: int, name: str) -> dict[str, Any]:
+    def project_rename_space(space_id: int, name: Name) -> dict[str, Any]:
         """Rename a space (``id`` from project_spaces). Undoable project edit. Returns
         {space_id, name}."""
         require_project(ctx)
@@ -3788,7 +3807,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
     @tool("write")
     def project_create_trade(
-        name: str = "", parent_id: int | None = None, count: int = 1
+        name: Name = "", parent_id: int | None = None, count: int = 1
     ) -> dict[str, Any]:
         """Create a trade below the trade ``parent_id`` (id from project_trades), or at the top
         level without one, or ``count`` of them (1 to 100) as the Add dialog does; they come
@@ -3824,8 +3843,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
     @tool("write")
     def project_set_trade(
         trade_id: int,
-        name: str | None = None,
-        number: str | None = None,
+        name: Name | None = None,
+        number: Name | None = None,
         description: str | None = None,
     ) -> dict[str, Any]:
         """Change a trade's name, number (a free text) or description; pass only what changes.
@@ -3910,7 +3929,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
     @tool("write")
     def project_add_device(
         product_ref_id: str,
-        name: str | None = None,
+        name: Name | None = None,
         hardware2program_ref_id: str | None = None,
         space_id: int | None = None,
         segment_id: int | None = None,
@@ -3992,7 +4011,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
     def project_rename_device(
         node_id: int | None = None,
         device_address: str | None = None,
-        name: str | None = None,
+        name: Name | None = None,
         description: str | None = None,
         expected_name: str | None = None,
         expected_description: str | None = None,
@@ -4057,7 +4076,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         address: str | None,
         node_id: int | None = None,
         device_address: str | None = None,
-        name: str | None = None,
+        name: Name | None = None,
         description: str | None = None,
     ) -> dict[str, Any]:
         """Set an additional individual address of a project device (a tunnelling address of an
@@ -4464,7 +4483,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
     @tool("write")
     def project_create_area(
         area_number: int | None = None,
-        name: str = "",
+        name: Name = "",
         medium: Medium = "TP",
         count: int = 1,
         allocation: NumberAllocation = "fill_up",
@@ -4472,7 +4491,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
     ) -> dict[str, Any]:
         """Create a project topology area with its main line (``x.0``) of ``medium`` (see
         project_line_media), or ``count`` of them (1 to 100, one undo step) as the Add dialog
-        does. Without ``area_number`` the numbers 1-15 are given as "Generate Addresses" does:
+        does. ``area_number`` is 0 to 15; without it the numbers 1-15 are given as "Generate Addresses" does:
         ``allocation`` "fill_up" takes the lowest free one, "append" the one after the highest
         (then the lowest free), "start_with" the first free from ``start_with`` on; each next
         one the free one after the last. A project has at most 16 areas. Undoable with
@@ -4510,7 +4529,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         return ctx.run_locked(_create)
 
     @tool("write")
-    def project_rename_area(area_id: int, name: str) -> dict[str, Any]:
+    def project_rename_area(area_id: int, name: Name) -> dict[str, Any]:
         """Rename a project topology area, using an area's id from project_topology as area_id.
         Undoable with project_undo. Returns {area_id, name}."""
         ctx.run_locked(lambda: project.rename_area(area_id, "", name))
@@ -4528,7 +4547,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
     def project_create_line(
         area_id: int,
         line_number: int | None = None,
-        name: str = "",
+        name: Name = "",
         medium: Medium | None = None,
         count: int = 1,
         allocation: NumberAllocation = "fill_up",
@@ -4536,7 +4555,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
     ) -> dict[str, Any]:
         """Create a project topology line in an area (an area's id from project_topology), or
         ``count`` of them (1 to 100, one undo step) as the Add dialog does. Without
-        ``line_number`` the numbers are given as in project_create_area. ``medium`` (see
+        ``line_number`` (0 to 15) the numbers are given as in project_create_area. ``medium`` (see
         project_line_media) defaults to the one a new line there gets (its area main line's).
         An area has at most 16 lines, its main line included. Undoable with project_undo.
         Returns {line_id, line_ids, area_id, line_number, line_numbers}; pass line_id to line
@@ -4582,7 +4601,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         return ctx.run_locked(_create)
 
     @tool("write")
-    def project_rename_line(line_id: int, name: str) -> dict[str, Any]:
+    def project_rename_line(line_id: int, name: Name) -> dict[str, Any]:
         """Rename a project topology line, using a line's id from project_topology as line_id.
         Undoable with project_undo. Returns {line_id, name}."""
         ctx.run_locked(lambda: project.rename_line(line_id, "", name))
@@ -4605,7 +4624,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
     @tool("write")
     def project_add_segment(
         line_id: int,
-        name: str | None = None,
+        name: Name | None = None,
         medium: Medium | None = None,
         count: int = 1,
     ) -> dict[str, Any]:
@@ -4653,7 +4672,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         return ctx.run_locked(_add)
 
     @tool("write")
-    def project_rename_segment(segment_id: int, name: str) -> dict[str, Any]:
+    def project_rename_segment(segment_id: int, name: Name) -> dict[str, Any]:
         """Rename a sub-segment (``id`` from project_topology). Undoable with project_undo.
         Returns the segment as project_topology lists it."""
         require_project(ctx)
@@ -4902,13 +4921,14 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
     @tool("write")
     def project_create_group_address(
-        address: str | None = None, name: str = "", dpt: str | None = None
+        address: str | None = None, name: Name = "", dpt: str | None = None
     ) -> dict[str, Any]:
         """Create a project group address. address follows project_info's group_address_style
         (e.g. "1/2/3"); omit it for the next free address. An address in use is refused, and the
         message names the group address that has it, with its id. ``dpt`` sets its datapoint type right
         away, as project_set_group_address_dpt takes it ("1.001" or "DPST-1-1"); the address and
-        its type are then one undo step, and a type that cannot be parsed creates nothing.
+        its type are then one undo step, and a type that cannot be parsed or that the KNX master data
+        does not have creates nothing.
         Returns {group_address_id, address, name, datapoint_type}, or only {group_address_id} if
         the created row cannot be read. Pass group_address_id to group address and linking tools.
         Undoable with project_undo; hardware changes require linking com-objects and programming
@@ -4917,6 +4937,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         def _create() -> dict[str, Any]:
             try:
+                check_datapoint_type(ctx, dpt)
                 ga_id = project.create_group_address(address, name, dpt)
             except ValueError as e:
                 raise ToolError(str(e)) from e
@@ -4938,7 +4959,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
     @tool("write")
     def project_rename_group_address(
-        name: str,
+        name: Name,
         group_address_id: int | None = None,
         group_address: str | None = None,
     ) -> dict[str, Any]:
@@ -5007,7 +5028,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         return _items(ctx.run_locked(_read))
 
     @tool("write")
-    def project_rename_group_range(group_range_id: int, name: str) -> dict[str, Any]:
+    def project_rename_group_range(group_range_id: int, name: Name) -> dict[str, Any]:
         """Rename a group-address folder (main or middle group). Pass id from
         project_list_group_ranges as group_range_id. Undoable with project_undo. Returns
         {id, address, name}."""
@@ -5038,7 +5059,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         return ids
 
     @tool("write")
-    def project_rename_function(function_id: int, name: str) -> dict[str, Any]:
+    def project_rename_function(function_id: int, name: Name) -> dict[str, Any]:
         """Rename a building function (a function placed in a room). Pass a function ``id`` from
         project_spaces as function_id. Undoable with project_undo. Returns {function_id, name}."""
         require_project(ctx)
@@ -5060,13 +5081,15 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         """Set a project group address's datapoint type, or clear it with dpt=null. Identify it by
         ``group_address_id`` (id from project_list_group_addresses) OR ``group_address`` (a printed
         address like "10/1/2" in the project's style); pass exactly one. dpt accepts dotted codes
-        such as "1.001" or DPST tokens such as "DPST-1-1" and is stored as a DPST token.
+        such as "1.001" or DPST tokens such as "DPST-1-1" and is stored as a DPST token; one
+        the KNX master data does not have is refused.
         Returns {id, address, datapoint_type}. Undoable with project_undo; this updates project
         metadata used for value encoding/decoding without programming hardware."""
 
         def _set() -> dict[str, Any]:
             ga_id = _require_group_address_id(group_address_id, group_address)
             try:
+                check_datapoint_type(ctx, dpt)
                 project.set_group_address_dpt(ga_id, dpt)
             except ValueError as e:
                 raise ToolError(str(e)) from e

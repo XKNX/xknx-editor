@@ -15,11 +15,13 @@ from fastmcp.exceptions import ToolError
 
 from editor_gui.plugins.mcp.context import McpContext, make_tool, require_project
 from editor_gui.plugins.mcp.tools.project import (
+    Name,
     require_device,
     require_group_address_id,
 )
 from editor_gui.plugins.mcp.tools.structure import new_ip_addresses
 from editor_gui.plugins.project.extended_copy import (
+    MAX_NAME,
     CopyOptionsError,
     ExtendedCopyOptions,
     General,
@@ -1178,7 +1180,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         node_id: int | None = None,
         device_address: str | None = None,
         start_address: str = "",
-        name_template: str | None = None,
+        name_template: Name | None = None,
     ) -> dict[str, Any]:
         """Create a group address for each of a device's group objects and link it (as the
         sending address when the object has none yet), like Create Group Addresses in the Group
@@ -1269,12 +1271,15 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 address = str(pair.get("address") or "").strip()
                 if address:
                     _group_address_value(address)
+                name = str(pair.get("name") or "")
+                if len(name) > MAX_NAME:
+                    raise ToolError(f"a name has at most {MAX_NAME} characters")
                 specs.append(
                     (
                         objects[0],
                         objects[1],
                         address,
-                        str(pair.get("name") or ""),
+                        name,
                     )
                 )
             return _result(*plugin.mass_link_objects(specs), key="linked")

@@ -47,6 +47,7 @@ from xknxeditor.proj.core.address_writes import AddressWrites
 from xknxeditor.proj.core.addressing import (
     GroupAddressStyle,
     RangeNames,
+    check_topology_number,
     format_ga,
     format_group_range,
     format_ia,
@@ -910,6 +911,11 @@ def _moved_line_domain(
     return new_domain_address(medium, used)
 
 
+def _check_group_address(address: int) -> None:
+    if not is_group_address(address):
+        raise ValueError(f"group address {address} is not between 1 and 65535")
+
+
 def _free_number(used: set[int], count: int, wanted: int | None) -> int | None:
     """``wanted`` when it is one of ``0..count-1`` and not ``used``, without one the lowest such
     number not used; None when there is none."""
@@ -1473,8 +1479,9 @@ class ProjectService:
         medium_type: str | None = None,
     ) -> int:
         """Add the area ``address``; with ``medium_type`` also its main line (``x.0``) of that
-        medium, in the same undo step. Raises ``ValueError`` for an address in use,
-        ``MediumError`` for a medium the rules refuse (nothing is added then)."""
+        medium, in the same undo step. Raises ``ValueError`` for an address in use or not from
+        0 to 15, ``MediumError`` for a medium the rules refuse (nothing is added then)."""
+        check_topology_number("area", address)
         state = self._state(project_id)
         inst = self._installation(state, installation)
         clash = (
@@ -1512,8 +1519,13 @@ class ProjectService:
     ) -> int:
         """Add the line ``address`` to an area, of ``medium_type`` (by default the medium a new
         line there gets, see :func:`_new_line_medium`), in one undo step. Raises ``ValueError``
-        for an address in use, ``MediumError`` for a medium the rules refuse."""
+        for an address in use or not from 0 to 15, ``MediumError`` for a medium the rules
+        refuse, ``KeyError`` for an unknown area."""
+        check_topology_number("line", address)
         state = self._state(project_id)
+        area = state.session.get(Area, area_id)
+        if area is None:
+            raise KeyError(f"No area with id {area_id}")
         clash = (
             state.session.query(Line)
             .filter_by(area_id=area_id, address=address)
@@ -1525,9 +1537,6 @@ class ProjectService:
             )
         medium, domain_address = _new_line_medium(state.session, area_id, address)
         if medium_type is not None and medium_type != medium:
-            area = state.session.get(Area, area_id)
-            if area is None:
-                raise KeyError(f"No area with id {area_id}")
             self.check_new_line(
                 project_id, area.installation.index, area.address, address, medium_type
             )
@@ -1551,8 +1560,10 @@ class ProjectService:
     ) -> list[str]:
         """The media an empty new line ``line_address`` of the area ``area_address`` can have
         as the medium rules allow them (line 0 of an area not there yet: the main line of a new
-        area), in the order lines offer them."""
+        area), in the order lines offer them; none for a number that is not from 0 to 15."""
         allowed: list[str] = []
+        if not (0 <= area_address <= 15 and 0 <= line_address <= 15):
+            return allowed
         for medium in MEDIUM_NAMES:
             try:
                 self.check_new_line(
@@ -2043,7 +2054,9 @@ class ProjectService:
         self, project_id: str, installation: int, address: int, name: str
     ) -> int:
         """Create the group address ``address`` with the groups it belongs in and return its id.
-        Raises :class:`GroupAddressInUseError` when the installation has it."""
+        Raises ``ValueError`` for a number no group address has (1 to 65535),
+        :class:`GroupAddressInUseError` when the installation has it."""
+        _check_group_address(address)
         state = self._state(project_id)
         installation_id = self._installation(state, installation).id
         self._require_unused_group_address(state, installation_id, address)
@@ -2207,7 +2220,9 @@ class ProjectService:
     ) -> int:
         """Create the group address ``address`` in the group range ``range_id`` (which must hold
         it) and return its id. Raises ``KeyError`` for an unknown range, ``ValueError`` when the
-        address is outside it, :class:`GroupAddressInUseError` when the installation has it."""
+        address is outside it or none a group address can have (1 to 65535; an imported range
+        may start at 0), :class:`GroupAddressInUseError` when the installation has it."""
+        _check_group_address(address)
         state = self._state(project_id)
         group_range = state.session.get(GroupRange, range_id)
         if group_range is None:
@@ -8090,6 +8105,8 @@ class ProjectService:
         address: int,
         exclude: int | None = None,
     ) -> None:
+        if not 0 <= address <= 255:
+            raise ValueError(f"device number {address} is not between 0 and 255")
         segment = state.session.get(Segment, segment_id)
         if segment is None:
             raise KeyError(f"No segment with id {segment_id}")
