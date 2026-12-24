@@ -122,7 +122,8 @@ def read_manufacturer_bundle(
     from several is sorted.
     """
     bundle = ManufacturerBundle()
-    masters: list[bytes] = []
+    # Most sources carry the same master: each is kept, and read by _merge_masters, only once.
+    masters: dict[bytes, None] = {}
     merged: set[str] = set()
     for knxprod_path in sorted(needed, key=_content_key):
         manufacturer_ids = needed[knxprod_path]
@@ -130,7 +131,7 @@ def read_manufacturer_bundle(
             with zipfile.ZipFile(knxprod_path) as zf:
                 names = zf.namelist()
                 if "knx_master.xml" in names:
-                    masters.append(zf.read("knx_master.xml"))
+                    masters.setdefault(zf.read("knx_master.xml"))
                 members = [
                     name
                     for mid in sorted(manufacturer_ids)
@@ -190,7 +191,7 @@ def read_manufacturer_bundle(
             else data
             for name, data in sorted(bundle.extra_files.items())
         }
-    bundle.master_xml = _merge_masters(masters)
+    bundle.master_xml = _merge_masters(list(masters))
     return bundle
 
 

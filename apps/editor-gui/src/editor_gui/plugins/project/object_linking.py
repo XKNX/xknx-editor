@@ -4,6 +4,7 @@ Linker and its MCP entry point."""
 from collections.abc import Iterable
 from typing import TYPE_CHECKING
 
+from editor_gui.plugins.project.strings import S
 from xknxeditor.proj import GroupAddressInUseError
 
 if TYPE_CHECKING:
@@ -42,23 +43,27 @@ def link_object_pairs(
             with project.rollback_on_error(group=True):
                 ga_id = project.create_group_address(addr, name)
                 if ga_id is None:
-                    raise _PairRejected(f"{name}: create failed")
+                    raise _PairRejected(f"{name}: {S.GA_RENUMBER_FAILED}")
                 token = src.dpt.token
                 if token is not None:
                     project.set_group_address_dpt(ga_id, token)
                 src_existing = project.get_links_for_com_object(src.db_id)
+                reasons: list[str] = []
                 src_link = project.link_com_object_to_ga(
                     src.db_id,
                     ga_id,
                     is_sending=not any(link.is_sending for link in src_existing),
+                    on_refused=reasons.append,
                 )
-                if src_link is None:
-                    raise _PairRejected(f"{name}: link failed, rolled back")
                 if (
-                    project.link_com_object_to_ga(tgt.db_id, ga_id, is_sending=False)
+                    src_link is None
+                    or project.link_com_object_to_ga(
+                        tgt.db_id, ga_id, is_sending=False, on_refused=reasons.append
+                    )
                     is None
                 ):
-                    raise _PairRejected(f"{name}: link failed, rolled back")
+                    reason = " ".join(reasons) or "link failed, rolled back"
+                    raise _PairRejected(f"{name}: {reason}")
         except _PairRejected as exc:
             errors.append(str(exc))
             continue

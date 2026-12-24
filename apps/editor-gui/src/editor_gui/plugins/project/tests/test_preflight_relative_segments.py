@@ -40,18 +40,24 @@ _SIZE = 22
 
 
 def _application(
-    *, access: str = "", ref_access: str = "", shared: bool = False
+    *,
+    access: str = "",
+    ref_access: str = "",
+    shared: bool = False,
+    data: bool = True,
 ) -> Any:
     """An application with a relative segment for each of the objects 4 and 5: a number
     (default 5, two octets) at offset 0 of object 4's, a text (default "n=1") at offset 2 of
     object 5's. ``access`` is an attribute of the number, ``ref_access`` of its reference. With
     ``shared`` the number starts in the middle of octet 12, whose first half ends another
-    number (default 4)."""
+    number (default 4). The segments have Data (a zero), so that a download writes them whole,
+    or none (``data``)."""
     root = next(p for p in Path(__file__).resolve().parents if (p / _FIXTURE).exists())
     xml = (root / _FIXTURE).read_text(encoding="utf-8")
     segments = "".join(
         f'<RelativeSegment Id="{_APP}_RS-0{index}-00000" Offset="{offset}" Size="{_SIZE}" '
-        f'LoadStateMachine="{index}" />'
+        f'LoadStateMachine="{index}">{"<Data>AA==</Data>" if data else ""}'
+        "</RelativeSegment>"
         for index, offset in _OFFSETS.items()
     )
     xml = xml.replace("<Static>", f"<Static><Code>{segments}</Code>", 1)
@@ -137,6 +143,18 @@ async def test_an_octet_without_a_parameter_is_a_default(
     classes = _classes(device, report)
 
     assert (classes.config_bytes, classes.default_bytes) == (0, 1)
+
+
+async def test_an_octet_without_a_parameter_is_left_out_in_a_segment_without_data(
+    project: ProjectService,
+) -> None:
+    # A download writes only the parameters there, so another value is no difference.
+    app = _application(data=False)
+    device, report = await _preview(project, app, {0x400A: 0xFF, 0x4001: 7})
+
+    classes = _classes(device, report)
+
+    assert (classes.config_bytes, classes.default_bytes) == (1, 0)
 
 
 async def test_the_parameters_of_another_object_do_not_count(

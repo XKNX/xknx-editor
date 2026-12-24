@@ -1,12 +1,16 @@
 from io import BytesIO
 from pathlib import Path
-from zipfile import ZipFile
+from zipfile import ZIP_DEFLATED, ZIP_LZMA, ZipFile
 
 import pytest
 
 from xknxeditor.vendor.mdt import encode_symbol, profile_for_application
 from xknxeditor.vendor.mdt.symbol_resources import prepare_default_library
-from xknxeditor.vendor.mdt.symbols import read_symbol_library
+from xknxeditor.vendor.mdt.symbols import (
+    export_symbol_library,
+    import_symbol_library,
+    read_symbol_library,
+)
 
 
 def symbol_archive(
@@ -108,3 +112,42 @@ def test_original_app_libraries_remain_byte_exact(filename, application):
             ) == read_symbol_library(
                 raw, profile, new_library=newer, second_generation=second
             )
+
+
+@pytest.mark.parametrize("method", [ZIP_DEFLATED, ZIP_LZMA])
+def test_damaged_compressed_library_is_reported(method):
+    """A compressed block that cannot be read is an error of its own in ``zlib`` and
+    ``lzma``, not one of the ZIP archive."""
+    app = "M-0083_A-0054-14-0D63"
+    profile = profile_for_application(app)
+    library = export_symbol_library(
+        dict.fromkeys(range(20), encode_symbol(bytes(4096))), profile
+    )
+    readers = {
+        "images/Symbol_3.data": (
+            symbol_archive(),
+            lambda data: prepare_default_library(data, app),
+            lambda data: read_symbol_library(
+                data, profile, new_library=False, second_generation=False
+            ),
+        ),
+        "Symbol_3.bmp": (library, lambda data: import_symbol_library(data, profile)),
+    }
+    for member, (archive, *read) in readers.items():
+        output = BytesIO()
+        with (
+            ZipFile(BytesIO(archive)) as source,
+            ZipFile(output, "w", method) as target,
+        ):
+            for name in source.namelist():
+                target.writestr(name, source.read(name))
+            start = target.getinfo(member).header_offset + 30 + len(member)
+        data = bytearray(output.getvalue())
+        for function in read:
+            function(bytes(data))
+        # LZMA has a header of nine bytes in front.
+        start += 9 if method == ZIP_LZMA else 0
+        data[start : start + 12] = b"\xff" * 12
+        for function in read:
+            with pytest.raises(ValueError, match=r"library|archive"):
+                function(bytes(data))

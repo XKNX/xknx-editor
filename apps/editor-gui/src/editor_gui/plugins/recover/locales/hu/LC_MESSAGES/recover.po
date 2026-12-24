@@ -266,8 +266,17 @@ msgstr "A(z) %(version)s verzió termékadatainak betöltése"
 msgid "Different application version: device %(installed)s, recovery %(used)s. Not added to the project automatically."
 msgstr "Eltérő alkalmazásverzió: eszköz %(installed)s, helyreállítás %(used)s. Nem kerül automatikusan a projektbe."
 
+msgid "Reading it again failed, the earlier result is kept: %(error)s"
+msgstr "Az újraolvasás nem sikerült, a korábbi eredmény megmarad: %(error)s"
+
+msgid "Reading it again gave an incomplete result, the complete earlier one is kept."
+msgstr "Az újraolvasás hiányos eredményt adott, a korábbi teljes eredmény megmarad."
+
 msgid "Not replaced in the project: the device added before was removed, or its address or product was changed. \"Add to Open Project\" adds the result as a new device."
 msgstr "Nincs lecserélve a projektben: a korábban hozzáadott eszközt eltávolították, vagy megváltozott a címe vagy a terméke. A „Hozzáadás a megnyitott projekthez” új eszközként adja hozzá az eredményt."
+
+msgid "Not replaced in the project: the device was downloaded securely, and its KNX Secure key would be deleted with it. The new result is kept here."
+msgstr "Nincs lecserélve a projektben: az eszközt biztonságosan töltötték le, és a KNX Secure kulcsa is törlődne vele együtt. Az új eredmény itt megmarad."
 
 msgid "%(name)s is the open project and is not replaced. Choose another name."
 msgstr "A(z) %(name)s a megnyitott projekt, ezért nem cserélődik le. Válasszon másik nevet."
