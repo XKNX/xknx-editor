@@ -69,6 +69,7 @@ from xknx.telegram.apci import (
 )
 from xknx.telegram.tpci import TDataConnected
 
+from .errors import ConnectionEndedUnanswered
 from .log_text import payload_text
 from .management_transport import install as _install_transport
 
@@ -310,7 +311,7 @@ class _MatchingP2PConnection(P2PConnection):
             if not self._connected and not self._response_waiter.done():
                 # the T_Disconnect arrived while the waiter held the skipped telegram, so it
                 # could not fail the waiter
-                raise ManagementConnectionRefused(
+                raise ConnectionEndedUnanswered(
                     "Management connection disconnected by the peer."
                 )
 

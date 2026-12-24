@@ -186,6 +186,59 @@ async def test_a_busy_device_keeps_its_address(
     assert error.value.address == _ADDRESS
 
 
+@pytest.mark.parametrize("not_taken", [False, True])
+async def test_a_device_that_took_the_keys_and_then_says_nothing_keeps_its_address(
+    monkeypatch: pytest.MonkeyPatch, not_taken: bool
+) -> None:
+    """It acknowledged them, so it is there: it restarts, or a frame to it got lost."""
+    monkeypatch.setattr(secure_session, "_SYNC_ATTEMPTS", 3)
+    tries = 0
+
+    def silent(bus: _Bus, telegram: Telegram) -> None:
+        nonlocal tries
+        if tries == 3:
+            if not_taken and isinstance(telegram.tpci, tpci.TConnect):
+                management_transport._CONNECT_WATCHES[  # pyright: ignore[reportPrivateUsage]
+                    id(bus.xknx.cemi_handler)
+                ].negative = True
+        elif _acknowledge(bus, telegram):
+            tries += 1
+            # The end of its connection timeout.
+            bus.answer(tpci.TDisconnect())
+
+    with pytest.raises(AddressUsedByOtherDevice, match="none of the known keys"):
+        await _download(_Bus(silent), secured=True)
+    assert tries == 3
+
+
+async def test_a_device_that_answered_to_its_key_and_then_says_nothing_keeps_its_address(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    async def answered(_manager: object) -> None:
+        pass
+
+    monkeypatch.setattr(
+        secure_session.SecureConnectionManager, "_synchronize", answered
+    )
+    with pytest.raises(AddressUsedByOtherDevice, match="no ACK"):
+        await _download(_Bus(), secured=True)
+
+
+async def test_a_secured_device_that_ends_the_connection_in_the_clear_is_not_busy() -> (
+    None
+):
+    """It acknowledges what it does not answer. A busy one does not."""
+
+    def refuses(bus: _Bus, telegram: Telegram) -> None:
+        if _acknowledge(bus, telegram):
+            bus.answer(tpci.TDisconnect())
+
+    with pytest.raises(AddressUsedByOtherDevice, match="none of the known keys"):
+        await _download(_Bus(refuses), secured=True)
+    with pytest.raises(AddressUsedByOtherDevice, match="disconnected by the peer"):
+        await _download(_Bus(refuses))
+
+
 def _other_key(bus: _Bus, telegram: Telegram) -> None:
     """A device that does not know the key, but tells its mask in the clear."""
     if _acknowledge(bus, telegram) and type(telegram.payload) is (
