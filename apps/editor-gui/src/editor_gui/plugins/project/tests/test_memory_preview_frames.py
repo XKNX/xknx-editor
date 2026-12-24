@@ -11,6 +11,7 @@ from typing import Any, cast
 
 import pytest
 from imgui_bundle import imgui
+from sqlalchemy import event
 
 from editor_gui.device import Device
 from editor_gui.memory_read import preview_segments
@@ -18,6 +19,7 @@ from editor_gui.plugins.base import Logger
 from editor_gui.plugins.catalog.service import CatalogService
 from editor_gui.plugins.logger.service import LogService
 from editor_gui.plugins.project.service import ProjectService
+from editor_gui.plugins.project.tests.test_application_change import _setup
 from editor_gui.plugins.project.ui.memory_preview import MemoryPreviewWindow
 from xknxeditor.prod.application import parse_application_xml
 from xknxeditor.prod.parser_v2.ui import UiNode, UiParameter
@@ -290,6 +292,52 @@ def test_nothing_of_the_evaluation_is_kept_once_it_is_not_shown(left, frame) -> 
         devices.clear()
     frame(window)
     assert window._kept is None
+
+
+def test_the_links_are_not_read_for_a_device_without_a_plug_in(
+    tmp_path: Path,
+    frame: Callable[[MemoryPreviewWindow], None],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Its image holds the parameters only. For a coupler the links, the filter table and the
+    security tables took long enough in each frame to stall the editor."""
+    catalog, project, _ = _setup(tmp_path)
+    collected: list[int] = []
+    collect = project.group_communication_for
+
+    def counted(device: Device) -> Any:
+        collected.append(device.node_id)
+        return collect(device)
+
+    monkeypatch.setattr(project, "group_communication_for", counted)
+    queries: list[str] = []
+
+    def record(*args: Any) -> None:
+        queries.append(str(args[2]))
+
+    try:
+        (device,) = project.devices
+        com_object = next(co.db_id for co in device.com_objects if co.db_id is not None)
+        address = project.create_group_address("1/0/1", "GA")
+        assert address is not None
+        assert project.link_com_object_to_ga(com_object, address) is not None
+        window = _window(project)
+        frame(window)
+        assert window._segments
+        assert project._pid is not None
+        engine = project._svc._state(project._pid).engine
+        event.listen(engine, "after_cursor_execute", record)
+        for _ in range(3):
+            frame(window)
+        assert queries == []
+        # Nor in the frame after a change.
+        project.rename_group_address(address, "Other")
+        frame(window)
+        assert window._segments
+        assert collected == []
+    finally:
+        project.close()
+        catalog._service.close()
 
 
 def test_a_prepared_image_is_asked_for_and_shown_in_every_frame(frame, encoded) -> None:

@@ -290,7 +290,7 @@ msgid "Always"
 msgstr "Gjithmonë"
 
 msgid "An emergency converter: its values are on the emergency page"
-msgstr "Një konvertues emergjence: vlerat e tij janë në faqen 'Emergjencë'"
+msgstr "Një konvertues emergjence: vlerat e tij janë në faqen “Emergjencë”"
 
 msgid "Analog (0-10 V)"
 msgstr "Analog (0-10 V)"
@@ -311,7 +311,7 @@ msgid "Application"
 msgstr "Programi aplikativ"
 
 msgid "Approximate"
-msgstr "I përafërt"
+msgstr "E përafërt"
 
 msgid "Are you sure you want to reset total meter?"
 msgstr "Jeni i sigurt që doni të rivendosni matësin total?"
@@ -449,13 +449,13 @@ msgid "Boiler/Chiller Control"
 msgstr "Kontrolli i kaldajës/ftohësit"
 
 msgid "Boiler/Chiller Off"
-msgstr "Kaldaja/ftohësi fikur"
+msgstr "Fik kaldajën/ftohësin"
 
 msgid "Boiler/Chiller On"
-msgstr "Kaldaja/ftohësi ndezur"
+msgstr "Ndiz kaldajën/ftohësin"
 
 msgid "Boiler/Chiller Switch"
-msgstr "Çelësi i kaldajës/ftohësit"
+msgstr "Komutimi i kaldajës/ftohësit"
 
 msgid "Bootloader"
 msgstr "Bootloader"
@@ -485,10 +485,10 @@ msgid "Brightness right"
 msgstr "Ndriçimi djathtas"
 
 msgid "Broadcast Off"
-msgstr "Broadcast fikur"
+msgstr "Fik të gjitha me broadcast"
 
 msgid "Broadcast On"
-msgstr "Broadcast ndezur"
+msgstr "Ndiz të gjitha me broadcast"
 
 msgid "Broadcast Telegrams"
 msgstr "Telegramet broadcast"
@@ -629,7 +629,7 @@ msgid "Chip ID"
 msgstr "ID-ja e çipit"
 
 msgid "Choose the installer package of ABB's free i-bus Tool (.msi) or its Extension.Sahs.dll or Extension.NGFC.dll. Nothing of it is run, and the descriptions are kept for the next start."
-msgstr "Zgjidhni paketën e instalimit të i-bus Tool falas të ABB (.msi) ose Extension.Sahs.dll ose Extension.NGFC.dll të saj. Asgjë prej saj nuk ekzekutohet dhe përshkrimet ruhen për nisjen e ardhshme."
+msgstr "Zgjidhni paketën e instalimit të i-bus Tool falas të ABB-së (.msi) ose Extension.Sahs.dll ose Extension.NGFC.dll të saj. Asgjë prej saj nuk ekzekutohet dhe përshkrimet ruhen për nisjen e ardhshme."
 
 msgid "Circadian"
 msgstr "Cirkadian"
@@ -968,7 +968,7 @@ msgid "Dew Point"
 msgstr "Pika e vesës"
 
 msgid "Dew Point Alert"
-msgstr "Alarmi i pikës së vesës"
+msgstr "Sinjalizimi i pikës së vesës"
 
 msgid "Dew point"
 msgstr "Pika e vesës"
@@ -1190,10 +1190,10 @@ msgid "Flap Open/Output On"
 msgstr "Klapa e hapur/dalja e ndezur"
 
 msgid "Flashing"
-msgstr "Ndezje intermitente"
+msgstr "Pulsim"
 
 msgid "Flashing Period"
-msgstr "Periudha e ndezjes intermitente"
+msgstr "Periudha e pulsimit"
 
 msgid "Flow Temperature"
 msgstr "Temperatura e dërgimit"
@@ -1205,10 +1205,10 @@ msgid "Forced Operation Active"
 msgstr "Funksionimi i detyruar aktiv"
 
 msgid "Forced Operation Off"
-msgstr "Funksionimi i detyruar fikur"
+msgstr "Detyro vlerën: fikur"
 
 msgid "Forced Operation On"
-msgstr "Funksionimi i detyruar ndezur"
+msgstr "Detyro vlerën: ndezur"
 
 msgid "Forced Operation and Block"
 msgstr "Funksionimi i detyruar dhe bllokimi"
@@ -1466,10 +1466,10 @@ msgid "Individual Control"
 msgstr "Kontrolli individual"
 
 msgid "Inductive load (leading edge)"
-msgstr "Ngarkesë induktive (skaji i përparmë)"
+msgstr "Ngarkesë induktive (prerje e fazës në fillim)"
 
 msgid "Inhibit Mode"
-msgstr "Modaliteti i frenimit"
+msgstr "Modaliteti i bllokimit"
 
 msgid "Input"
 msgstr "Hyrja"
@@ -1529,13 +1529,13 @@ msgid "Intermediate Meter Periods"
 msgstr "Periudhat e matësit të ndërmjetëm"
 
 msgid "Internal Connection of Switch 1"
-msgstr "Lidhja e brendshme e çelësit 1"
+msgstr "Lidhja e brendshme e komutimit 1"
 
 msgid "Internal Connection of Switch 2"
-msgstr "Lidhja e brendshme e çelësit 2"
+msgstr "Lidhja e brendshme e komutimit 2"
 
 msgid "Internal Connection of Switch 3"
-msgstr "Lidhja e brendshme e çelësit 3"
+msgstr "Lidhja e brendshme e komutimit 3"
 
 msgid "Internal communication failure"
 msgstr "Defekt i komunikimit të brendshëm"
@@ -1556,10 +1556,10 @@ msgid "KTY"
 msgstr "KTY"
 
 msgid "LED (leading edge)"
-msgstr "LED (skaji i përparmë)"
+msgstr "LED (prerje e fazës në fillim)"
 
 msgid "LED and RC load (falling edge)"
-msgstr "LED dhe ngarkesë RC (skaji i pasmë)"
+msgstr "LED dhe ngarkesë RC (prerje e fazës në fund)"
 
 msgid "Lamp Failure"
 msgstr "Defekt i llambës"
@@ -1568,7 +1568,7 @@ msgid "Lamp Failures"
 msgstr "Defektet e llambave"
 
 msgid "Last Configuration Download"
-msgstr "Shkarkimi i fundit i konfigurimit"
+msgstr "Programimi i fundit"
 
 msgid "Last ECG"
 msgstr "ECG-ja e fundit"
@@ -1592,7 +1592,7 @@ msgid "Level Sensor"
 msgstr "Sensori i nivelit"
 
 msgid "Level Sensor Alert"
-msgstr "Alarmi i sensorit të nivelit"
+msgstr "Sinjalizimi i sensorit të nivelit"
 
 msgid "Level not reached"
 msgstr "Niveli nuk është arritur"
@@ -1817,7 +1817,7 @@ msgid "Move to Position"
 msgstr "Lëviz në pozicion"
 
 msgid "Move to Slat"
-msgstr "Lëviz te lamelat"
+msgstr "Lëviz në pozicionin e lamelave"
 
 msgid "Move to Slat Position"
 msgstr "Lëviz në pozicionin e lamelave"
@@ -1973,7 +1973,7 @@ msgid "One level"
 msgstr "Një shkallë"
 
 msgid "Only if routed"
-msgstr "Vetëm nëse drejtohet"
+msgstr "Vetëm nëse përcillet"
 
 msgid "Only slat via object"
 msgstr "Vetëm lamelat përmes objektit"
@@ -2105,7 +2105,7 @@ msgid "Override Output Value"
 msgstr "Mbishkruaj vlerën e daljes"
 
 msgid "Override Value"
-msgstr "Vlera e mbishkrimit"
+msgstr "Mbishkruaj vlerën"
 
 msgid "Overtemperature"
 msgstr "Mbitemperaturë"
@@ -2168,7 +2168,7 @@ msgid "Physically Addressed Telegrams"
 msgstr "Telegramet me adresë individuale"
 
 msgid "Ported from ABB's i-bus Tool, not yet tested with a real device of this type."
-msgstr "Transferuar nga i-bus Tool i ABB, ende i patestuar me një pajisje reale të këtij lloji."
+msgstr "Transferuar nga i-bus Tool i ABB-së, ende i patestuar me një pajisje reale të këtij lloji."
 
 msgid "Position"
 msgstr "Pozicioni"
@@ -2219,7 +2219,7 @@ msgid "Present"
 msgstr "I pranishëm"
 
 msgid "Press 'Read from Device' to show what the device reports."
-msgstr "Shtypni 'Lexo nga pajisja' për të shfaqur atë që raporton pajisja."
+msgstr "Shtypni “Lexo nga pajisja” për të shfaqur atë që raporton pajisja."
 
 msgid "Primary colours"
 msgstr "Ngjyrat parësore"
@@ -2246,10 +2246,10 @@ msgid "Pump A"
 msgstr "Pompa A"
 
 msgid "Pump A Off"
-msgstr "Pompa A fikur"
+msgstr "Fik pompën A"
 
 msgid "Pump A On"
-msgstr "Pompa A ndezur"
+msgstr "Ndiz pompën A"
 
 msgid "Pumps"
 msgstr "Pompat"
@@ -2336,13 +2336,13 @@ msgid "Relay"
 msgstr "Rele"
 
 msgid "Relay Off"
-msgstr "Releja fikur"
+msgstr "Fik relenë"
 
 msgid "Relay On"
-msgstr "Releja ndezur"
+msgstr "Ndiz relenë"
 
 msgid "Relay Type"
-msgstr "Lloji i releve"
+msgstr "Lloji i relesë"
 
 msgid "Release Automatic Control"
 msgstr "Liro kontrollin automatik"
@@ -2450,7 +2450,7 @@ msgid "Reset Pump A"
 msgstr "Rivendos pompën A"
 
 msgid "Reset Relay"
-msgstr "Rivendos releun"
+msgstr "Rivendos relenë"
 
 msgid "Reset Setpoint"
 msgstr "Rivendos vlerën e dëshiruar"
@@ -2888,7 +2888,7 @@ msgid "Start Dimming"
 msgstr "Nis zbehjen"
 
 msgid "Start Flashing"
-msgstr "Nis ndezjen intermitente"
+msgstr "Nis pulsimin"
 
 msgid "Start Intermediate Meter"
 msgstr "Nis matësin e ndërmjetëm"
@@ -2918,13 +2918,13 @@ msgid "State"
 msgstr "Gjendja"
 
 msgid "Status"
-msgstr "Statusi"
+msgstr "Gjendja"
 
 msgid "Status Bytes"
-msgstr "Bajtet e statusit"
+msgstr "Bajtet e gjendjes"
 
 msgid "Status Input"
-msgstr "Hyrja e statusit"
+msgstr "Hyrja e gjendjes"
 
 msgid "Status of Output"
 msgstr "Gjendja e daljes"
@@ -2957,7 +2957,7 @@ msgid "Stop Duration"
 msgstr "Kohëzgjatja deri në ndalim"
 
 msgid "Stop Flashing"
-msgstr "Ndalo ndezjen intermitente"
+msgstr "Ndalo pulsimin"
 
 msgid "Stop Intermediate Meter"
 msgstr "Ndalo matësin e ndërmjetëm"
@@ -2975,10 +2975,10 @@ msgid "Stop Time"
 msgstr "Ora e ndalimit"
 
 msgid "Stop down"
-msgstr "Ndalo poshtë"
+msgstr "Ndalo uljen"
 
 msgid "Stop up"
-msgstr "Ndalo lart"
+msgstr "Ndalo rritjen"
 
 msgid "Store"
 msgstr "Ruaj"
@@ -3002,10 +3002,10 @@ msgid "Sun"
 msgstr "Dielli"
 
 msgid "Sun Off"
-msgstr "Dielli fikur"
+msgstr "Pa diell"
 
 msgid "Sun On"
-msgstr "Dielli ndezur"
+msgstr "Me diell"
 
 msgid "Sunday"
 msgstr "E diel"
@@ -3023,16 +3023,16 @@ msgid "Swap Address"
 msgstr "Ndërro adresën"
 
 msgid "Switch"
-msgstr "Çelës"
+msgstr "Komutimi"
 
 msgid "Switch 1 Object Enabled"
-msgstr "Objekti i çelësit 1 i aktivizuar"
+msgstr "Objekti i komutimit 1 i aktivizuar"
 
 msgid "Switch 2 Object Enabled"
-msgstr "Objekti i çelësit 2 i aktivizuar"
+msgstr "Objekti i komutimit 2 i aktivizuar"
 
 msgid "Switch 3 Object Enabled"
-msgstr "Objekti i çelësit 3 i aktivizuar"
+msgstr "Objekti i komutimit 3 i aktivizuar"
 
 msgid "Switch Actuator"
 msgstr "Aktuatori i komutimit"
@@ -3071,13 +3071,13 @@ msgid "Switch-On Time"
 msgstr "Koha e ndezjes"
 
 msgid "Switch/Ventilation Flap"
-msgstr "Çelës/klapë ventilimi"
+msgstr "Komutim/klapë ventilimi"
 
 msgid "Switch/dim actuator"
 msgstr "Aktuatori i komutimit/zbehjes"
 
 msgid "Switch/ventilation flap"
-msgstr "Çelës/klapë ventilimi"
+msgstr "Komutim/klapë ventilimi"
 
 msgid "Switching"
 msgstr "Komutimi"
@@ -3155,10 +3155,10 @@ msgid "The device descriptions could not be loaded: {error}"
 msgstr "Përshkrimet e pajisjeve nuk mund të ngarkoheshin: {error}"
 
 msgid "The device descriptions from Extension.NGFC.dll of ABB's i-bus Tool are needed"
-msgstr "Nevojiten përshkrimet e pajisjeve nga Extension.NGFC.dll i i-bus Tool të ABB"
+msgstr "Nevojiten përshkrimet e pajisjeve nga Extension.NGFC.dll i i-bus Tool të ABB-së"
 
 msgid "The device descriptions from Extension.Sahs.dll of ABB's i-bus Tool are needed"
-msgstr "Nevojiten përshkrimet e pajisjeve nga Extension.Sahs.dll i i-bus Tool të ABB"
+msgstr "Nevojiten përshkrimet e pajisjeve nga Extension.Sahs.dll i i-bus Tool të ABB-së"
 
 msgid "The device has no individual address."
 msgstr "Pajisja nuk ka adresë individuale."
@@ -3254,10 +3254,10 @@ msgid "Thermoelectric valve"
 msgstr "Valvul termoelektrike"
 
 msgid "These settings apply while the coupler works as a repeater."
-msgstr "Këto cilësime zbatohen ndërsa lidhësi punon si përsëritës."
+msgstr "Këto cilësime zbatohen ndërsa çiftuesi punon si përsëritës."
 
 msgid "These settings have no effect while the coupler works as a repeater."
-msgstr "Këto cilësime nuk kanë efekt ndërsa lidhësi punon si përsëritës."
+msgstr "Këto cilësime nuk kanë efekt ndërsa çiftuesi punon si përsëritës."
 
 msgid "Threshold"
 msgstr "Pragu"
@@ -3272,7 +3272,7 @@ msgid "Thursday"
 msgstr "E enjte"
 
 msgid "Time"
-msgstr "Koha"
+msgstr "Ora"
 
 msgid "Time Function"
 msgstr "Funksioni kohor"
@@ -3296,7 +3296,7 @@ msgid "Time Zone"
 msgstr "Zona kohore"
 
 msgid "Timeout"
-msgstr "Koha e skadimit"
+msgstr "Afati i tejkaluar"
 
 msgid "Toggle"
 msgstr "Ndërro gjendjen"
@@ -3344,7 +3344,7 @@ msgid "Travel Times"
 msgstr "Kohët e lëvizjes"
 
 msgid "Travel detection is off in the parameters, so the output makes a reference movement instead"
-msgstr "Zbulimi i kohës së lëvizjes është i çaktivizuar në parametra, prandaj dalja kryen një lëvizje referuese në vend të saj"
+msgstr "Zbulimi i kohës së lëvizjes është i çaktivizuar në parametra, prandaj dalja kryen një lëvizje referuese në vend të tij"
 
 msgid "Trigger Reference Movement"
 msgstr "Nxit lëvizjen referuese"
@@ -3356,7 +3356,7 @@ msgid "Tuesday"
 msgstr "E martë"
 
 msgid "Tungsten (falling edge)"
-msgstr "Llambë me filament (skaji i pasmë)"
+msgstr "Llambë me filament (prerje e fazës në fund)"
 
 msgid "Twilight"
 msgstr "Muzgu"

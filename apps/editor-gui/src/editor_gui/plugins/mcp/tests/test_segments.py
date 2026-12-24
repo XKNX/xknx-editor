@@ -68,7 +68,11 @@ async def test_segments_are_added_renamed_and_removed(tmp_path: Path) -> None:
                 "project_remove_segment", {"segment_id": line["main_segment_id"]}
             )
         removed = await _data(client, "project_remove_segment", segment_id=tp["id"])
-        assert removed == {"status": "removed", "segment_id": tp["id"]}
+        assert removed == {
+            "status": "removed",
+            "segment_id": tp["id"],
+            "devices_with_loaded_key": [],
+        }
         with pytest.raises(Exception, match="no segment with id"):
             await client.call_tool("project_remove_segment", {"segment_id": tp["id"]})
         with pytest.raises(Exception, match="no line with id 999"):

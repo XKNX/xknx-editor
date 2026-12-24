@@ -14,7 +14,7 @@ from fastmcp import Client
 from imgui_bundle import imgui
 
 from editor_gui import web
-from editor_gui.device import ComObject, Device
+from editor_gui.device import ComObject, Device, device_label
 from editor_gui.native_pages import NativeConfirmationRequired
 from editor_gui.plugins.mcp.context import McpContext
 from editor_gui.plugins.mcp.server import build_server
@@ -254,7 +254,10 @@ def test_no_notice_without_a_removed_link(editor: _Editor, way: str) -> None:
     # Refused.
     editor.edit(_DEBOUNCE, "not a number")
     assert editor.links() == links
-    assert (editor.warned, editor.logged()) == ([], [])
+    # Of several devices, those that refused the value are named.
+    names = [device_label(editor.device(index)) for index in (0, 1)]
+    refused = [S.DEVICES_LEFT_OUT(names)] if way in ("selected", "all") else []
+    assert (editor.warned, editor.logged()) == (refused, [])
     # Only the result of the two accepted edits, where there is one.
     results = [S.CHANNEL_EDIT_RESULT(1, [])] * 2 if way == "channels" else []
     assert editor.notified == results

@@ -76,7 +76,7 @@ def test_the_failed_download_explains_a_product_no_market_offers(
     panel._online_lock = panel_module.threading.Lock()
     panel._online_downloading = {"no-market": []}
     panel._download_error = None
-    panel._download_not_offered = False
+    panel._download_failure = ""
     panel._open_download_error = False
 
     def download(_item: str) -> None:

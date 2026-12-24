@@ -1785,6 +1785,9 @@ msgstr "{name} i përket projektit të hapur dhe nuk mund të fshihet."
 msgid "{name} could not be deleted: {error}"
 msgstr "{name} nuk u fshi dot: {error}"
 
+msgid "{name} cannot be used here. Choose another name."
+msgstr "{name} nuk mund të përdoret këtu. Zgjidhni një emër tjetër."
+
 msgid "Delete File"
 msgstr "Fshi skedarin"
 

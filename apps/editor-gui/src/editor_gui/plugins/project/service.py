@@ -33,6 +33,7 @@ from editor_gui.concurrency import (
     revision_cached,
     revision_cached_by_args,
 )
+from editor_gui.dali_lamps import LampNumbers
 from editor_gui.device import (
     FLAG_LABELS,
     ComObject,
@@ -283,8 +284,10 @@ if TYPE_CHECKING:
     from editor_gui.plugins.keyring.service import KeyringService
     from editor_gui.plugins.project.project_diff import (
         DetailRow,
+        DeviceSnap,
     )
     from editor_gui.plugins.project.project_model import ProjectModelSnapshot
+    from editor_gui.plugins.project.project_snapshot import ProjectRead
     from editor_gui.programming_mdt import FirmwareReadTarget
     from xknxeditor.catalog import ProductSummary
     from xknxeditor.dali.report import DiagnosticReport
@@ -439,6 +442,17 @@ class RemovedLink:
     group_address: str  # e.g. "0/0/1 Light"
 
 
+class RemovesLinks(ValueError):
+    """A parameter change was refused, as it would remove ``links`` (see
+    :meth:`ProjectService.refuse_removed_links`)."""
+
+    def __init__(self, links: list[RemovedLink]) -> None:
+        super().__init__(
+            ", ".join(f"{link.group_object}: {link.group_address}" for link in links)
+        )
+        self.links = links
+
+
 @dataclass(frozen=True)
 class ChannelEdit[PrimaryResult]:
     """What "Apply Changes to All Channels" did, besides the edit of the parameter itself."""
@@ -496,9 +510,12 @@ class _DeviceInputs:
     project_code_page: Callable[[], str | None] | None = None
 
 
-def _compute_device(inputs: _DeviceInputs, app: Application) -> Device:
+def _compute_device(
+    inputs: _DeviceInputs, app: Application, *, release: bool = True
+) -> Device:
     """The device evaluated from ``app``; reads nothing from the project, so it runs on any
-    thread."""
+    thread. ``release``: drop its evaluator, else the caller does that once it has read what it
+    needs."""
     device = Device(
         node_id=inputs.node_id,
         name=inputs.name,
@@ -542,7 +559,8 @@ def _compute_device(inputs: _DeviceInputs, app: Application) -> Device:
     # per-device DynamicUI evaluator (~15 MB each) — it is rebuilt lazily only when a device
     # is inspected or edited. This keeps memory bounded to the active device.
     device.get_visible_com_objects()
-    device.release_dynamic_ui()
+    if release:
+        device.release_dynamic_ui()
     return device
 
 
@@ -626,6 +644,7 @@ def _write_error_text(problem: WriteProblem, path: Path | str) -> str:
         WriteProblem.IN_USE: S.WRITE_ERROR_IN_USE,
         WriteProblem.FAILED: S.WRITE_ERROR_FAILED,
         WriteProblem.CHANGED: S.WRITE_ERROR_CHANGED,
+        WriteProblem.KEY_NOT_STORED: S.WRITE_ERROR_KEY_NOT_STORED,
     }[problem]
     return _with_save_as(text, path)
 
@@ -782,7 +801,7 @@ def _renamed(
     return label
 
 
-def _object_history_target(device: Device, co: ComObject) -> str:
+def object_history_target(device: Device, co: ComObject) -> str:
     """A group object as the history names it: the device's individual address (its name
     without one), the object's number and name ("1.1.5 #1 Step")."""
     return " ".join(
@@ -1272,6 +1291,8 @@ class ProjectService(
         self._dali_reports: dict[
             tuple[int, int], tuple[str, str, DiagnosticReport]
         ] = {}
+        # A new one for every project, so an operation of the last one changes nothing here.
+        self.dali_lamps = LampNumbers()
         self._mdt_firmware_reads: dict[
             int, tuple[FirmwareReadTarget, FirmwareInfo, str]
         ] = {}
@@ -1289,6 +1310,7 @@ class ProjectService(
         self._notices: list[tuple[str, str]] = []
         # Where the running edit collects the links it removes (see collect_removed_links).
         self._removed_links_seen: list[RemovedLink] | None = None
+        self._refuse_removed_links = False
         # What became of the local copy of the project closed last; None without one.
         self.last_write_back: WriteBack | None = None
         self._app_cache: dict[str, Application] = {}
@@ -2224,6 +2246,7 @@ class ProjectService(
         if write_back and working is not None and home is not None and working != home:
             self.last_write_back = self._write_back(home, working)
         self._dali_reports.clear()
+        self.dali_lamps = LampNumbers()
         self._pid = None
         self._path = None
         self._working_path = None
@@ -2550,6 +2573,19 @@ class ProjectService(
                 self._svc.store_device_export_input_snapshots(self._pid, rows)
             except Exception as exc:
                 self._log.debug("export inputs not cached", error=str(exc))
+
+    def calculated_devices(self) -> frozenset[int]:
+        """The devices whose calculation anew changed values that are not stored yet."""
+        with self._calculated_lock:
+            return frozenset(self._calculated_pending)
+
+    @io_guarded(lambda: None)
+    def calculate_first(self, node_id: int) -> None:
+        """Evaluate a device that was not evaluated since the project opened, whose calculation
+        anew changes values: they are then stored (see ``take_calculated_values``)."""
+        device = self.find_device_by_node_id(node_id)
+        if device is not None and device.calculate_anew:
+            _ = device.dynamic_ui
 
     def prepare_views(self) -> None:
         """Read what the views show right after a project opened, on the worker that opened it
@@ -3078,6 +3114,9 @@ class ProjectService(
                     ),
                 )
             except Exception as e:
+                # A copy or a rebuild starts from the values before the calculation.
+                with self._calculated_lock:
+                    self._calculated_anew.discard(node_id)
                 self._log.warning(
                     "calculated values not stored",
                     device_id=node_id,
@@ -3838,13 +3877,13 @@ class ProjectService(
 
     def _device_differences(
         self,
-        mine: tuple[_ProjectService, str, Any],
-        theirs: tuple[_ProjectService, str, Any],
+        mine: "tuple[ProjectRead, DeviceSnap]",
+        theirs: "tuple[ProjectRead, DeviceSnap]",
         resolve_app: "Callable[[str | None, str | None], Application | None]",
     ) -> "list[DetailRow]":
         """The parameters and group objects in which a device differs between two projects,
-        each given as (service, project id, device row), as Compare Devices shows them; none
-        when either device cannot be built from its application."""
+        each given as (project, device), as Compare Devices shows them; none when either device
+        cannot be built from its application."""
         from editor_gui.plugins.project.device_diff import (
             DeviceSnapshot,
             diff_devices,
@@ -3852,37 +3891,25 @@ class ProjectService(
         )
         from editor_gui.plugins.project.project_diff import DetailRow
 
-        def snapshot(svc: _ProjectService, pid: str, row: Any) -> DeviceSnapshot | None:
-            if row is None:
-                return None
+        def snapshot(read: "ProjectRead", snap: "DeviceSnap") -> DeviceSnapshot | None:
+            row = read.rows[snap.id]
             app = resolve_app(
                 row.hardware2program_ref_id,
                 getattr(row, "application_program_ref_id", None),
             )
             if app is None:
                 return None
+            # Its evaluator is kept for reading the parameters: released, it would be built and
+            # evaluated a second time.
             device = _compute_device(
-                self._device_inputs(
-                    row,
-                    app.id,
-                    individual_address=svc.individual_address(pid, row.id) or "",
-                ),
+                self._device_inputs(row, app.id, individual_address=snap.ia),
                 app,
+                release=False,
             )
-
-            def links(db_id: int) -> list[tuple[int, bool]]:
-                return [
-                    (link.group_address_id, link.is_sending)
-                    for link in svc.com_object_links(pid, db_id)
-                ]
-
-            def address(ga_id: int) -> str:
-                try:
-                    return svc.group_address(pid, ga_id).text
-                except KeyError:
-                    return ""
-
-            return snapshot_device(device, links, address)
+            try:
+                return snapshot_device(device, read.links_of, read.address)
+            finally:
+                device.release_dynamic_ui()
 
         a = snapshot(*mine)
         b = snapshot(*theirs)
@@ -4619,6 +4646,8 @@ class ProjectService(
             raise ValueError(reason)
         if target is not None:
             device.last_lost_links = self._removed_links(device, target)
+            if self._refuse_removed_links and device.last_lost_links:
+                raise RemovesLinks(self._links_as_shown(device))
         step()
         self._report_removed_links(device)
         self._forget_replaced_inputs(device, changes)
@@ -4668,20 +4697,35 @@ class ProjectService(
         finally:
             self._removed_links_seen = outer
 
+    @contextlib.contextmanager
+    def refuse_removed_links(self) -> Generator[None]:
+        """Refuse a parameter change made inside that would remove group address links: it raises
+        :class:`RemovesLinks` and changes nothing, so that the user can be asked first."""
+        outer, self._refuse_removed_links = self._refuse_removed_links, True
+        try:
+            yield
+        finally:
+            self._refuse_removed_links = outer
+
+    def _links_as_shown(self, device: Device) -> list[RemovedLink]:
+        """The device's ``last_lost_links`` as the user reads them."""
+        objects = {co.id: co for co in device.com_objects}
+        links: list[RemovedLink] = []
+        for link in device.last_lost_links:
+            group = self.get_group_address(link["group_address_id"])
+            links.append(
+                RemovedLink(
+                    object_history_target(device, objects[link["com_object_ref_id"]]),
+                    f"{group.address} {group.name}".strip() if group else "?",
+                )
+            )
+        return links
+
     def _report_removed_links(self, device: Device) -> None:
         """Log the links the change just stored removed, and add them to those collected."""
         if not device.last_lost_links:
             return
-        objects = {co.id: co for co in device.com_objects}
-        removed: list[RemovedLink] = []
-        for link in device.last_lost_links:
-            group = self.get_group_address(link["group_address_id"])
-            removed.append(
-                RemovedLink(
-                    _object_history_target(device, objects[link["com_object_ref_id"]]),
-                    f"{group.address} {group.name}".strip() if group else "?",
-                )
-            )
+        removed = self._links_as_shown(device)
         self._log.info(
             "parameter change removed links",
             device=device.node_id,
@@ -4784,7 +4828,14 @@ class ProjectService(
         )
         return target
 
-    def set_param_on_matching(self, device: Device, param_id: str, value: str) -> int:
+    def set_param_on_matching(
+        self,
+        device: Device,
+        param_id: str,
+        value: str,
+        *,
+        left_out: list[int] | None = None,
+    ) -> int:
         """Set a parameter on every device running the same application (multi-fill).
 
         Same-application devices share parameter ref-ids (they come from the one application
@@ -4797,13 +4848,19 @@ class ProjectService(
             d.node_id for d in self.devices if getattr(d.app, "id", None) == app_id
         ]
         targets.sort(key=lambda node_id: node_id != device.node_id)
-        return self.set_param_on_selected(targets, param_id, value)
+        return self.set_param_on_selected(targets, param_id, value, left_out=left_out)
 
     def set_param_on_selected(
-        self, node_ids: list[int], param_id: str, value: str
+        self,
+        node_ids: list[int],
+        param_id: str,
+        value: str,
+        *,
+        left_out: list[int] | None = None,
     ) -> int:
         """Set a parameter on each of the given devices (multi-device edit over a chosen
-        subset). Same as :meth:`set_param` per device; returns how many were changed."""
+        subset). Same as :meth:`set_param` per device; returns how many were changed. The
+        devices that did not take the value are added to ``left_out``."""
         if self._pid is None or any(self._edit_blocked(n) for n in node_ids):
             return 0
         from editor_gui.native_pages import NativeConfirmationRequired
@@ -4825,6 +4882,8 @@ class ProjectService(
                         param=param_id,
                         error=str(exc),
                     )
+                    if left_out is not None:
+                        left_out.append(nid)
                     continue
                 count += 1
         return count
@@ -4848,7 +4907,8 @@ class ProjectService(
         expected_name: str | None = None,
         expected_description: str | None = None,
     ) -> None:
-        """Check both fields before writing either so a conflict leaves no partial edit."""
+        """Set a device's name, its description or both, as one undo step. Both are checked
+        before either is written, so a conflict leaves no partial edit."""
         if self._pid is None:
             return
         current = self._svc.device(self._pid, node_id)
@@ -4874,16 +4934,17 @@ class ProjectService(
 
         # Both fields are metadata. Update the live device without rebuilding its UI.
         dev = self.find_device_by_node_id(node_id)
-        if name is not None:
-            self._svc.set_device_name(self._pid, node_id, name)
-            if dev is not None:
-                dev.name = name
-            self._bump(structural=False)
-        if description is not None:
-            self._svc.set_device_description(self._pid, node_id, description)
-            if dev is not None:
-                dev.description = description
-            self._bump(structural=False)
+        with self.one_undo_step(structural=False):
+            if name is not None:
+                self._svc.set_device_name(self._pid, node_id, name)
+                if dev is not None:
+                    dev.name = name
+                self._bump(structural=False)
+            if description is not None:
+                self._svc.set_device_description(self._pid, node_id, description)
+                if dev is not None:
+                    dev.description = description
+                self._bump(structural=False)
 
     def remove_device(self, node_id: int) -> None:
         """Delete a device (and its com-objects/links) from the project."""
@@ -4929,7 +4990,8 @@ class ProjectService(
         one; with ``unassigned`` on no line. ``require_additional_addresses``: see :meth:`add_device`. Raises ``MediumError``
         when the device may not go there, ``IndividualAddressInUseError`` for a taken
         ``address``. Refused, with nothing changed, when the security tables of a device have
-        no room for the copies. Returns the new device node ids."""
+        no room for the copies or the device's product data is missing (not when its product has
+        no application, such as a power supply). Returns the new device node ids."""
         if self._pid is None:
             return []
         row = next((r for r in self._svc.devices(self._pid) if r.id == node_id), None)
@@ -4938,8 +5000,9 @@ class ProjectService(
         app = self._resolve_app(
             row.hardware2program_ref_id, row.application_program_ref_id
         )
-        if app is None:
+        if app is None and not self._without_application(row.hardware2program_ref_id):
             self._log.warning("cannot clone: application not resolved", device=node_id)
+            self._refuse_edit(S.DEVICE_PRODUCT_DATA_MISSING)
             return []
         params = (
             [(p.ref_id, p.value) for p in row.parameters] if include_params else None
@@ -4956,7 +5019,7 @@ class ProjectService(
         carel_objects = self.carel_object_settings(source) if source is not None else ()
         plugin_data = self.plugin_data(node_id) if include_params else PluginData()
         secure = self._svc.secure_commissioning(self._pid, node_id)
-        label = row.name or row.product_name or app.name or ""
+        label = row.name or row.product_name or (app.name if app is not None else "")
         program = row.hardware2program_ref_id
         if unassigned:
             target = None
@@ -5558,7 +5621,7 @@ class ProjectService(
             and getattr(row, column + "_override") == value
         ):
             return
-        target = _object_history_target(device, co)
+        target = object_history_target(device, co)
         if self._set_native_object_fields(
             device,
             co_id,
@@ -5615,7 +5678,7 @@ class ProjectService(
             return
         token = normalize_datapoint_type(value) if value else None
         if not self._svc.set_com_object_datapoint_type(
-            self._pid, co.db_id, token, target=_object_history_target(device, co)
+            self._pid, co.db_id, token, target=object_history_target(device, co)
         ):
             return
         # Reflect on the live com-object. With a value, update the override and the resolved display
@@ -5657,7 +5720,7 @@ class ProjectService(
             value is None or fixed_priority(device) in (None, value)
         ):
             return
-        target = _object_history_target(device, co)
+        target = object_history_target(device, co)
         if self._set_native_object_fields(
             device,
             co_id,
@@ -5738,7 +5801,7 @@ class ProjectService(
             return
         normalized = value or None
         if not self._svc.set_com_object_description(
-            self._pid, co.db_id, normalized, target=_object_history_target(device, co)
+            self._pid, co.db_id, normalized, target=object_history_target(device, co)
         ):
             return
         co.description = normalized or ""
@@ -6384,7 +6447,7 @@ class ProjectService(
         """The group object with the database id ``co_db_id`` as the history names it ("" when
         it is not shown)."""
         entry = self._objects_by_id().get(co_db_id)
-        return _object_history_target(*entry) if entry else ""
+        return object_history_target(*entry) if entry else ""
 
     def _com_object_dpt_token(self, co_db_id: int) -> str | None:
         """The ETS DPT token of a com-object (resolved via the cached device view-models)."""
@@ -7323,6 +7386,16 @@ class ProjectService(
             self._svc.require_unchanged(self._pid)
 
     @contextlib.contextmanager
+    def keep_used_addresses(self) -> Generator[None]:
+        """For many edits in a row that are not :meth:`one_undo_step`: finding the next free group
+        address reads those in use only once."""
+        if self._pid is None:
+            yield
+            return
+        with self._svc.keep_used_addresses(self._pid):
+            yield
+
+    @contextlib.contextmanager
     def rollback_on_error(
         self, *, enabled: bool = True, group: bool = False
     ) -> Generator[None]:
@@ -7400,6 +7473,7 @@ class ProjectService(
         try:
             with (
                 self._svc.keep_security_tables(pid),
+                self._svc.keep_used_addresses(pid),
                 self.rollback_on_error(enabled=atomic, group=True),
             ):
                 yield
@@ -7425,6 +7499,9 @@ class ProjectService(
             lambda source, node_id, targets: self.copy_plugin_groups(
                 node_id, targets, plugin_data(source.id), on_lost
             ),
+            self._has_product_data,
+            self.placement_rules,
+            lambda: self._device_roles()[1],
         )
 
     def paste(
@@ -7463,7 +7540,8 @@ class ProjectService(
     ) -> dict[str, Any]:
         """What :meth:`extended_copy` would create, changing nothing (see
         :func:`.extended_copy.plan_summary`). Raises ``CopyOptionsError`` for options that
-        cannot be used, ``KeyError`` for an unknown element or target."""
+        cannot be used, ``KeyError`` for an unknown element or target, ``MediumError`` when the
+        medium rules refuse the copy."""
         paster = self._paster()
         if paster is None or not ids:
             options.validated()
@@ -7482,9 +7560,9 @@ class ProjectService(
         ``options.source`` (devices by node id) with what is in them and their group addresses
         as ``options`` say (see :mod:`.extended_copy`). One undo step; the ids of the copies.
         Raises ``PasteError`` ("lost_group_addresses", "lost_devices", "lost_segments",
-        "lost_lines", "lost_areas") when not everything can be created and ``accept_losses``
-        is not set (nothing is changed then), ``CopyOptionsError`` for options that cannot be
-        used, ``KeyError`` for an unknown element or target, ``MediumError`` when the medium
+        "lost_lines", "lost_areas", "lost_product_data", "group_ranges") when not everything can
+        be created and ``accept_losses`` is not set (nothing is changed then),
+        ``CopyOptionsError`` for options that cannot be used, ``KeyError`` for an unknown element or target, ``MediumError`` when the medium
         rules refuse a copy and ``SecurityTablesFull`` when the security tables of a device
         have no room for it (nothing is changed then). ``on_lost`` is told what the copied
         devices do not get (see :meth:`copy_plugin_data`)."""
@@ -7499,7 +7577,9 @@ class ProjectService(
                 ("lost_lines", plan.lost_lines),
                 ("lost_segments", plan.lost_segments),
                 ("lost_devices", plan.lost_devices),
+                ("lost_product_data", plan.lost_product_data),
                 ("lost_group_addresses", plan.lost_group_addresses),
+                ("group_ranges", plan.lost_group_ranges),
             ):
                 if lost:
                     raise PasteError(reason)
@@ -7684,6 +7764,11 @@ class ProjectService(
         paster = self._paster()
         return paster.target_name(target) if paster is not None else ""
 
+    def _has_product_data(self, source: "DeviceRow") -> bool:
+        """Whether :meth:`_paste_device` can copy ``source``: its application is loaded, or its
+        product has none."""
+        return all(source.id != device.node_id for device in self.unloaded_devices)
+
     def _paste_device(
         self,
         source: "DeviceRow",
@@ -7702,7 +7787,9 @@ class ProjectService(
         app = self._resolve_app(
             source.hardware2program_ref_id, source.application_program_ref_id
         )
-        if app is None:
+        if app is None and not self._without_application(
+            source.hardware2program_ref_id
+        ):
             self._log.warning("cannot copy: application not resolved", device=source.id)
             return None
         copied = self.copied_data(source, include_active=True)
