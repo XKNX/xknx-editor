@@ -439,8 +439,14 @@ msgstr "De exemplu: {examples}"
 msgid "Product catalog imported: {count} new product version(s) from {name}"
 msgstr "Catalog de produse importat din {name}: versiuni noi de produs: {count}"
 
-msgid "{name} was already in the catalog, nothing new imported"
-msgstr "{name} era deja în catalog, nu s-a importat nimic nou"
+msgid "No products found in {name}, nothing was imported"
+msgstr "Nu s-au găsit produse în {name}, nu s-a importat nimic"
+
+msgid "Import of {name} failed: {error}"
+msgstr "Importul {name} a eșuat: {error}"
+
+msgid "Files not imported ({count}):"
+msgstr "Fișiere neimportate ({count}):"
 
 msgid "Product Catalog Import"
 msgstr "Import catalog de produse"
@@ -1395,6 +1401,15 @@ msgstr "Pornire încă unul"
 
 msgid "That XKNX Editor has ended in the meantime."
 msgstr "Acel XKNX Editor s-a închis între timp."
+
+msgid "That XKNX Editor does not answer."
+msgstr "Acel XKNX Editor nu răspunde."
+
+msgid "{name} opens once the operations on the bus have ended."
+msgstr "{name} se va deschide după încheierea operațiilor de pe magistrală."
+
+msgid "Not opened, as only one project can be open at a time: {names}"
+msgstr "Nu s-a deschis, deoarece un singur proiect poate fi deschis la un moment dat: {names}"
 
 msgid "Project Already Open"
 msgstr "Proiect deja deschis"

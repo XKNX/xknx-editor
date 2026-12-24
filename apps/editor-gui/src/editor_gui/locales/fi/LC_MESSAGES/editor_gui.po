@@ -964,8 +964,14 @@ msgstr "Laitteisto"
 msgid "Registered"
 msgstr "Rekisteröity"
 
-msgid "{name} was already in the catalog, nothing new imported"
-msgstr "{name} oli jo luettelossa, mitään uutta ei tuotu"
+msgid "No products found in {name}, nothing was imported"
+msgstr "Kohteesta {name} ei löytynyt tuotteita, mitään ei tuotu"
+
+msgid "Import of {name} failed: {error}"
+msgstr "Kohteen {name} tuonti epäonnistui: {error}"
+
+msgid "Files not imported ({count}):"
+msgstr "Tiedostot, joita ei tuotu ({count}):"
 
 msgid "Product Catalog Import"
 msgstr "Tuoteluettelon tuonti"
@@ -1320,6 +1326,15 @@ msgstr "Käynnistä toinen"
 
 msgid "That XKNX Editor has ended in the meantime."
 msgstr "Tuo XKNX Editor on sillä välin suljettu."
+
+msgid "That XKNX Editor does not answer."
+msgstr "Tuo XKNX Editor ei vastaa."
+
+msgid "{name} opens once the operations on the bus have ended."
+msgstr "{name} avataan, kun väylän toiminnot ovat päättyneet."
+
+msgid "Not opened, as only one project can be open at a time: {names}"
+msgstr "Ei avattu, koska vain yksi projekti voi olla auki kerrallaan: {names}"
 
 msgid "Project Already Open"
 msgstr "Projekti on jo auki"

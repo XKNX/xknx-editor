@@ -90,7 +90,8 @@ def test_swipe_on_a_submenu_scrolls_nothing_behind_it(context: None) -> None:
     (submenu,) = [w for w in _menus() if w.name != view.name]
     assert submenu.scroll_max.y == 0.0
     _point(imgui.ImVec2(submenu.pos.x + 10, submenu.pos.y + 10))
-    assert ui.pointer_window() == submenu.root_window.id_
+    # A window of its own: a tap that opened it under the finger does not click in it.
+    assert ui.pointer_window() == submenu.id_ != view.id_
     # The swipe stays on the submenu (it has nothing to scroll), not on the View menu.
     assert ui.scroll_target(vertical=True) == submenu.name
     assert not ui.scroll(submenu.name, 0.0, 80.0)

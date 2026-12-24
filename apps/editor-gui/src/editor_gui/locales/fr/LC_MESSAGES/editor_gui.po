@@ -967,8 +967,14 @@ msgstr "Matériel"
 msgid "Registered"
 msgstr "Enregistré"
 
-msgid "{name} was already in the catalog, nothing new imported"
-msgstr "{name} était déjà dans le catalogue, rien de nouveau importé"
+msgid "No products found in {name}, nothing was imported"
+msgstr "Aucun produit trouvé dans {name}, rien n'a été importé"
+
+msgid "Import of {name} failed: {error}"
+msgstr "Échec de l'importation de {name} : {error}"
+
+msgid "Files not imported ({count}):"
+msgstr "Fichiers non importés ({count}) :"
 
 msgid "Product Catalog Import"
 msgstr "Importation du catalogue de produits"
@@ -1323,6 +1329,15 @@ msgstr "En démarrer un autre"
 
 msgid "That XKNX Editor has ended in the meantime."
 msgstr "Cet XKNX Editor s'est terminé entre-temps."
+
+msgid "That XKNX Editor does not answer."
+msgstr "Cet XKNX Editor ne répond pas."
+
+msgid "{name} opens once the operations on the bus have ended."
+msgstr "{name} s'ouvrira dès que les opérations sur le bus seront terminées."
+
+msgid "Not opened, as only one project can be open at a time: {names}"
+msgstr "Non ouvert, car un seul projet peut être ouvert à la fois : {names}"
 
 msgid "Project Already Open"
 msgstr "Projet déjà ouvert"

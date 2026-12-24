@@ -500,8 +500,14 @@ msgstr "Zum Beispiel: {examples}"
 msgid "Product catalog imported: {count} new product version(s) from {name}"
 msgstr "Produktkatalog importiert: {count} neue Produktversion(en) aus {name}"
 
-msgid "{name} was already in the catalog, nothing new imported"
-msgstr "{name} war bereits im Katalog, nichts Neues importiert"
+msgid "No products found in {name}, nothing was imported"
+msgstr "Keine Produkte in {name} gefunden, es wurde nichts importiert"
+
+msgid "Import of {name} failed: {error}"
+msgstr "Import von {name} fehlgeschlagen: {error}"
+
+msgid "Files not imported ({count}):"
+msgstr "Nicht importierte Dateien ({count}):"
 
 msgid "Product Catalog Import"
 msgstr "Produktkatalog-Import"
@@ -1474,6 +1480,15 @@ msgstr "Weiteren starten"
 
 msgid "That XKNX Editor has ended in the meantime."
 msgstr "Dieser XKNX Editor wurde inzwischen beendet."
+
+msgid "That XKNX Editor does not answer."
+msgstr "Dieser XKNX Editor antwortet nicht."
+
+msgid "{name} opens once the operations on the bus have ended."
+msgstr "{name} wird geöffnet, sobald die Vorgänge auf dem Bus beendet sind."
+
+msgid "Not opened, as only one project can be open at a time: {names}"
+msgstr "Nicht geöffnet, da nur ein Projekt gleichzeitig geöffnet sein kann: {names}"
 
 msgid "Project Already Open"
 msgstr "Projekt bereits geöffnet"

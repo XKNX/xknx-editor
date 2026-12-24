@@ -436,8 +436,14 @@ msgstr "Til dæmis: {examples}"
 msgid "Product catalog imported: {count} new product version(s) from {name}"
 msgstr "Vörulisti fluttur inn: nýjar vöruútgáfur úr {name}: {count}"
 
-msgid "{name} was already in the catalog, nothing new imported"
-msgstr "{name} var þegar í vörulistanum, ekkert nýtt flutt inn"
+msgid "No products found in {name}, nothing was imported"
+msgstr "Engar vörur fundust í {name}, ekkert var flutt inn"
+
+msgid "Import of {name} failed: {error}"
+msgstr "Innflutningur á {name} mistókst: {error}"
+
+msgid "Files not imported ({count}):"
+msgstr "Skrár sem voru ekki fluttar inn ({count}):"
 
 msgid "Product Catalog Import"
 msgstr "Innflutningur vörulista"
@@ -1392,6 +1398,15 @@ msgstr "Ræsa annan"
 
 msgid "That XKNX Editor has ended in the meantime."
 msgstr "Sá XKNX Editor hefur hætt í millitíðinni."
+
+msgid "That XKNX Editor does not answer."
+msgstr "Sá XKNX Editor svarar ekki."
+
+msgid "{name} opens once the operations on the bus have ended."
+msgstr "{name} opnast þegar aðgerðum á bussinum er lokið."
+
+msgid "Not opened, as only one project can be open at a time: {names}"
+msgstr "Ekki opnað, þar sem aðeins eitt verkefni getur verið opið í einu: {names}"
 
 msgid "Project Already Open"
 msgstr "Verkefnið er þegar opið"

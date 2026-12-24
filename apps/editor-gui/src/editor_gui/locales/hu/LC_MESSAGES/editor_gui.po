@@ -436,8 +436,14 @@ msgstr "Például: {examples}"
 msgid "Product catalog imported: {count} new product version(s) from {name}"
 msgstr "Termékkatalógus importálva: új termékverziók: {count}, forrás: {name}"
 
-msgid "{name} was already in the catalog, nothing new imported"
-msgstr "Már a katalógusban volt, semmi új nem lett importálva: {name}"
+msgid "No products found in {name}, nothing was imported"
+msgstr "Nem található termék ebben: {name}, semmi sem lett importálva"
+
+msgid "Import of {name} failed: {error}"
+msgstr "{name} importálása nem sikerült: {error}"
+
+msgid "Files not imported ({count}):"
+msgstr "Nem importált fájlok ({count}):"
 
 msgid "Product Catalog Import"
 msgstr "Termékkatalógus importálása"
@@ -1392,6 +1398,15 @@ msgstr "Újabb indítása"
 
 msgid "That XKNX Editor has ended in the meantime."
 msgstr "Az az XKNX Editor időközben leállt."
+
+msgid "That XKNX Editor does not answer."
+msgstr "Az az XKNX Editor nem válaszol."
+
+msgid "{name} opens once the operations on the bus have ended."
+msgstr "{name} megnyílik, amint a buszon futó műveletek befejeződtek."
+
+msgid "Not opened, as only one project can be open at a time: {names}"
+msgstr "Nem lett megnyitva, mert egyszerre csak egy projekt lehet nyitva: {names}"
 
 msgid "Project Already Open"
 msgstr "A projekt már meg van nyitva"
