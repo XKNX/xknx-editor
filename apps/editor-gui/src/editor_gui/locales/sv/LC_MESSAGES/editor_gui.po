@@ -387,6 +387,16 @@ msgid_plural "{count} more installations of the original file were not imported 
 msgstr[0] "{count} installation till i originalfilen importerades inte ({files}). Dess apparater och gruppadresser saknas här och i varje export. Behåll originalfilen."
 msgstr[1] "{count} installationer till i originalfilen importerades inte ({files}). Deras apparater och gruppadresser saknas här och i varje export. Behåll originalfilen."
 
+msgid "{count} device of the original file was not imported ({devices}). It is missing here and in every export. Keep the original file."
+msgid_plural "{count} devices of the original file were not imported ({devices}). They are missing here and in every export. Keep the original file."
+msgstr[0] "{count} apparat i originalfilen importerades inte ({devices}). Den saknas här och i varje export. Behåll originalfilen."
+msgstr[1] "{count} apparater i originalfilen importerades inte ({devices}). De saknas här och i varje export. Behåll originalfilen."
+
+msgid "{count} device was imported without some of its data, which could not be read ({devices}). Check it before you program it."
+msgid_plural "{count} devices were imported without some of their data, which could not be read ({devices}). Check them before you program them."
+msgstr[0] "{count} apparat importerades utan en del av sina data, som inte kunde läsas ({devices}). Kontrollera den innan du programmerar den."
+msgstr[1] "{count} apparater importerades utan en del av sina data, som inte kunde läsas ({devices}). Kontrollera dem innan du programmerar dem."
+
 msgid "For example: {examples}"
 msgstr "Till exempel: {examples}"
 

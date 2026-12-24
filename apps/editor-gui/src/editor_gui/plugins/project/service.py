@@ -9,6 +9,7 @@ import io
 import os
 import platform
 import re
+import shutil
 import subprocess
 import threading
 import time
@@ -622,6 +623,26 @@ def _same_file(a: Path, b: Path) -> bool:
         return os.path.samefile(a, b)
     except OSError:
         return a.resolve(strict=False) == b.resolve(strict=False)
+
+
+def _keep_source(source: Path, dest: Path) -> None:
+    """Refuse to import ``source`` into a project that would take its place."""
+    if _same_file(source, dest):
+        raise ProjectStorageError(
+            "The new project would replace the file it is imported from. Choose another name."
+        )
+
+
+def _keep_file(path: Path, kept: Path) -> None:
+    """Give the file ``path`` the second name ``kept``, so it stays when another file takes its
+    place; a copy where the drive has no such names."""
+    if not path.is_symlink():
+        try:
+            os.link(path, kept)
+            return
+        except OSError:
+            pass
+    shutil.copy2(path, kept, follow_symlinks=False)
 
 
 def _rejection_text(exc: ValueError) -> str:
@@ -2632,6 +2653,7 @@ class ProjectService(
         if not dest.suffix:
             dest = dest.with_suffix(".xknx")
         dest = self._as_opened(dest)
+        _keep_source(source, dest)
         self._log.debug(
             "knxproj import requested",
             source=str(source),
@@ -2695,29 +2717,92 @@ class ProjectService(
                 check_cancelled(cancel)
                 if committing is not None:
                     committing()
-                # If we are overwriting the working file the live service currently has open, tear it
-                # down first so no engine holds its inode when we replace it (old-inode/new-file +
-                # pooled-connection hazard). A different working file needs no early close — open()
-                # tears down the previous project after the swap.
-                if self._working_path is not None and self._working_path.resolve() in (
-                    working.resolve(),
-                    # Open from its local copy, which the folder no longer needs.
-                    self._mirror_path(dest).resolve(),
-                ):
-                    self._teardown_current()
-                self._make_room(dest)
-                os.replace(tmp, working)
-                # Drop the journal a crash left for the replaced project, so SQLite can't replay it
-                # into the imported file on open (see _copy_atomic).
-                Path(f"{working}-journal").unlink(missing_ok=True)
-                self._log.debug("knxproj installed", working=str(working))
+                # The new project is protected with the archive's password, else the one given for it.
+                self._place_import(tmp, working, dest, project_password or password)
             finally:
                 # Clean up the temp file if it survived a failure (a successful replace consumed it).
                 Path(tmp).unlink(missing_ok=True)
-            # The new project is protected with the archive's password, else the one given for it.
-            self.open(dest, project_password or password, placed=True)
             self._note_loaded_filter_tables(imported=True)
         self._log.info("project imported", source=str(source), path=str(dest))
+
+    def _place_import(
+        self, tmp: Path, working: Path, dest: Path, password: str | None
+    ) -> None:
+        """Put the finished import ``tmp`` in the place of ``working``, the file (or local copy) of
+        ``dest``, and open it. When that fails, the file there before is put back and the project
+        open before is opened again."""
+        before, before_password = self._path, self.project_password
+        journal = Path(f"{working}-journal")
+        kept = tmp.with_suffix(".old")
+        kept.unlink(missing_ok=True)
+        # If we are overwriting the working file the live service currently has open, tear it down
+        # first so no engine holds its inode when we replace it (old-inode/new-file +
+        # pooled-connection hazard). A different working file needs no early close: open() tears
+        # down the previous project after the swap.
+        replaces_open = self._working_path is not None and (
+            self._working_path.resolve()
+            # Open from its local copy, which the folder no longer needs.
+            in (working.resolve(), self._mirror_path(dest).resolve())
+        )
+        placed = False
+        generation = self._generation
+        try:
+            if replaces_open:
+                self._teardown_current()
+            generation = self._generation
+            self._make_room(dest)
+            if working.is_file():
+                _keep_file(working, kept)
+            os.replace(tmp, working)
+            placed = True
+            # Move away the journal a crash left for the replaced project, so SQLite can't replay
+            # it into the imported file on open (see _copy_atomic).
+            if journal.exists():
+                os.replace(journal, f"{kept}-journal")
+            self._log.debug("import installed", working=str(working))
+            self.open(dest, password, placed=True)
+        except Exception:
+            if placed:
+                self._undo_import(working, kept, opened=self._generation != generation)
+            else:
+                kept.unlink(missing_ok=True)
+            if before is not None and not self.is_open:
+                self._reopen(before, before_password)
+            raise
+        self._remove_project_file(kept)
+
+    def _undo_import(self, working: Path, kept: Path, *, opened: bool) -> None:
+        """Put the file ``kept`` (None was there without it) back in the place of the import at
+        ``working``, which could not be opened, or was only in part (``opened``)."""
+        try:
+            if opened and self._working_path == working:
+                self.close(write_back=False)
+            Path(f"{working}-journal").unlink(missing_ok=True)
+            if kept.exists():
+                os.replace(kept, working)
+            else:
+                working.unlink(missing_ok=True)
+            kept_journal = Path(f"{kept}-journal")
+            if kept_journal.exists():
+                os.replace(kept_journal, f"{working}-journal")
+        except Exception as e:
+            self._log.error(
+                "could not put back the file the import replaced",
+                path=str(working),
+                kept=str(kept) if kept.exists() else "",
+                error=f"{type(e).__name__}: {e}",
+            )
+
+    def _reopen(self, path: Path, password: str | None) -> None:
+        """Open the project again that was closed for one which could not take its place."""
+        try:
+            self.open(path, password)
+        except Exception as e:
+            self._log.error(
+                "could not open the previous project again",
+                path=str(path),
+                error=f"{type(e).__name__}: {e}",
+            )
 
     @staticmethod
     def is_ga_export(path: Path) -> bool:
@@ -2742,6 +2827,7 @@ class ProjectService(
         if not dest.suffix:
             dest = dest.with_suffix(".xknx")
         dest = self._as_opened(dest)
+        _keep_source(source, dest)
         working = self._mirror_path(dest) if self._needs_mirror(dest) else dest
         with self._io_lock:
             self._log.debug("importing ga export", source=str(source), dest=str(dest))
@@ -2753,20 +2839,9 @@ class ProjectService(
                 check_cancelled(cancel)
                 if committing is not None:
                     committing()
-                if self._working_path is not None and self._working_path.resolve() in (
-                    working.resolve(),
-                    # Open from its local copy, which the folder no longer needs.
-                    self._mirror_path(dest).resolve(),
-                ):
-                    self._teardown_current()
-                self._make_room(dest)
-                os.replace(tmp, working)
-                # Drop a stale DELETE-mode journal left by a prior db at this path, so SQLite can't
-                # replay a foreign journal into the freshly imported file on open (see _copy_atomic).
-                Path(f"{working}-journal").unlink(missing_ok=True)
+                self._place_import(tmp, working, dest, None)
             finally:
                 Path(tmp).unlink(missing_ok=True)
-            self.open(dest, placed=True)
         self._log.info("ga export imported", source=str(source), path=str(dest))
 
     def export_ga_export(self, dest: Path) -> int:

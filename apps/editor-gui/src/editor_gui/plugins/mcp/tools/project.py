@@ -1911,7 +1911,12 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         archive as it is; tell the user the ``message``. Whole parts are missing with the codes
         "newer_project_schema" and "newer_product_schema" (the archive has a newer format than
         the editor reads, given in ``detail``; devices whose products are not in the catalog
-        cannot be edited) and "skipped_installations" (``detail`` lists their files)."""
+        cannot be edited), "skipped_installations" (``detail`` lists their files),
+        "skipped_devices" (devices that are not in the project) and "incomplete_devices" (devices
+        without some of their data); for both ``detail`` lists all of them. project_info returns
+        the same list later. When the import fails, the open project and the file at ``dest`` stay
+        as they were; ``dest`` cannot be the ``source`` file itself. While an import runs, also one
+        started in the window, other calls fail with "project busy" and change nothing."""
         import_notes: list[dict[str, Any]] = []
 
         def _import() -> None:
@@ -2575,12 +2580,14 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
     @tool("read")
     def project_info() -> dict[str, Any]:
         """Project metadata. Returns {id, name, path, untitled, group_address_style, guid,
-        created_by, last_modified, schema_version, tool_version, code_page, code_page_name}. ``path`` is the
+        created_by, last_modified, schema_version, tool_version, code_page, code_page_name,
+        import_notes}. ``path`` is the
         project's .xknx file on the editor host, ``untitled`` as in project_status.
         ``group_address_style`` (ThreeLevel/TwoLevel/Free)
         governs how group-address strings parse. ``code_page`` is the codepage the project texts
         are entered in (e.g. iso-8859-1; null: the system language), which some applications
-        encode their text parameters with; change it with project_set_code_page."""
+        encode their text parameters with; change it with project_set_code_page. ``import_notes``
+        lists what the import of the project could not take over, as in project_import_knxproj."""
         require_project(ctx)
         info, path, untitled = ctx.run_locked(
             lambda: (
@@ -2604,6 +2611,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             "tool_version": info.tool_version,
             "code_page": info.code_page,
             "code_page_name": code_page_text(info.code_page),
+            "import_notes": notes_data(info.import_notes),
         }
 
     # --- reads ------------------------------------------------------------
