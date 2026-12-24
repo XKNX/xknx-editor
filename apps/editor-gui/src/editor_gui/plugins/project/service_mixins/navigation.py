@@ -90,7 +90,8 @@ class NavigationMixin(Declared):
         del self._dynui_lru[self._dynui_keep :]
 
     def _note_dynamic_ui_use(self, device: Device) -> None:
-        self._dynui_used[device.node_id] = device
+        # By the object: a device built again may be used after the one it replaced.
+        self._dynui_used[id(device)] = device
 
     def release_unused_dynamic_ui(self) -> None:
         """Release the evaluated parameters of the devices outside the selection and its last
@@ -103,15 +104,17 @@ class NavigationMixin(Declared):
         used, self._dynui_used = self._dynui_used, {}
         # A background job (a download evaluating a device) may still note a use in the dict
         # just taken: work on a copy, so it never changes size while it is iterated.
-        used_items = list(used.items())
-        used_ids = {node_id for node_id, _device in used_items}
+        idle = dict(list(used.items()))
         keep = {*self._dynui_lru, *self._selected_node_ids}
-        for node_id, device in self._dynui_idle.items():
-            if node_id not in used_ids and node_id not in keep:
+        unused = [d for key, d in self._dynui_idle.items() if key not in idle]
+        current = {id(d) for d in self._devices_cache or ()} if unused else set[int]()
+        for device in unused:
+            if device.node_id in keep and id(device) in current:
+                # Selected: released once it is not any more.
+                idle[id(device)] = device
+            else:
                 device.release_dynamic_ui()
-        self._dynui_idle = {
-            node_id: device for node_id, device in used_items if node_id not in keep
-        }
+        self._dynui_idle = idle
 
     @property
     def selected_node_ids(self) -> set[int]:

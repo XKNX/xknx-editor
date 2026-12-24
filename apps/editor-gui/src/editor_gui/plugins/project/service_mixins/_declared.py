@@ -112,6 +112,7 @@ class Declared:
         dali_lamps: LampNumbers
         _device_reads: dict[tuple[str, int], tuple[tuple[int, int], object]]
         _device_loader: DeviceLoader
+        _devices_cache: list[Device] | None
         _dynui_idle: dict[int, Device]
         _dynui_keep: int
         _dynui_lru: list[int]
