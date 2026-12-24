@@ -6263,3 +6263,6 @@ msgstr[0] "そのうち{count}件は、Home Assistant、トンネル、建物の
 
 msgid "The connection to the interface was lost. Restore it and try again."
 msgstr "インターフェースとの接続が切断されました。接続を復旧してから、もう一度お試しください。"
+
+msgid "The editor only knows what is in the project. Another program, for example a visualization, may still use one of these addresses."
+msgstr "エディターが把握しているのはプロジェクトの内容だけです。可視化ソフトなど、別のプログラムがこれらのアドレスを使用している可能性があります。"

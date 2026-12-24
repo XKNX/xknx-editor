@@ -6371,3 +6371,6 @@ msgstr[1] "Közülük {count} máshol használatban van, például a Home Assist
 
 msgid "The connection to the interface was lost. Restore it and try again."
 msgstr "Megszakadt a kapcsolat az interfésszel. Állítsa helyre, majd próbálja újra."
+
+msgid "The editor only knows what is in the project. Another program, for example a visualization, may still use one of these addresses."
+msgstr "A szerkesztő csak azt ismeri, ami a projektben van. Egy másik program, például egy vizualizáció, még használhatja valamelyik címet."

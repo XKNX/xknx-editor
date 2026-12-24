@@ -6346,3 +6346,6 @@ msgstr[1] "{count} από αυτές χρησιμοποιούνται αλλού
 
 msgid "The connection to the interface was lost. Restore it and try again."
 msgstr "Η σύνδεση με τη διεπαφή διακόπηκε. Αποκαταστήστε την και δοκιμάστε ξανά."
+
+msgid "The editor only knows what is in the project. Another program, for example a visualization, may still use one of these addresses."
+msgstr "Ο επεξεργαστής γνωρίζει μόνο ό,τι υπάρχει στο έργο. Ένα άλλο πρόγραμμα, για παράδειγμα μια οπτικοποίηση, ενδέχεται να χρησιμοποιεί ακόμη κάποια από αυτές τις διευθύνσεις."

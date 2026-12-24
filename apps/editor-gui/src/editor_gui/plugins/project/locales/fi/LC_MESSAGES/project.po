@@ -6343,3 +6343,6 @@ msgstr[1] "{count} niistä on käytössä muualla, esimerkiksi Home Assistantiss
 
 msgid "The connection to the interface was lost. Restore it and try again."
 msgstr "Yhteys liitäntään katkesi. Palauta yhteys ja yritä uudelleen."
+
+msgid "The editor only knows what is in the project. Another program, for example a visualization, may still use one of these addresses."
+msgstr "Editori tietää vain sen, mitä projektissa on. Jokin toinen ohjelma, esimerkiksi visualisointi, voi silti käyttää jotakin näistä osoitteista."

@@ -6424,3 +6424,6 @@ msgstr[2] "{count} de ellas se usan en otro lugar, por ejemplo en Home Assistant
 
 msgid "The connection to the interface was lost. Restore it and try again."
 msgstr "Se perdió la conexión con la interfaz. Restablézcala e inténtelo de nuevo."
+
+msgid "The editor only knows what is in the project. Another program, for example a visualization, may still use one of these addresses."
+msgstr "El editor solo conoce lo que hay en el proyecto. Otro programa, por ejemplo una visualización, puede seguir usando alguna de estas direcciones."

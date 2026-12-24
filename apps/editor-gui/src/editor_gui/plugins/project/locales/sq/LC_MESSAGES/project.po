@@ -6346,3 +6346,6 @@ msgstr[1] "{count} prej tyre përdoren diku tjetër, për shembull nga Home Assi
 
 msgid "The connection to the interface was lost. Restore it and try again."
 msgstr "Lidhja me ndërfaqen u ndërpre. Rivendoseni dhe provoni përsëri."
+
+msgid "The editor only knows what is in the project. Another program, for example a visualization, may still use one of these addresses."
+msgstr "Redaktori njeh vetëm atë që është në projekt. Një program tjetër, për shembull një vizualizim, mund ta përdorë ende njërën nga këto adresa."

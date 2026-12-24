@@ -6420,3 +6420,6 @@ msgstr[2] "{count} з них використовуються деінде, на
 
 msgid "The connection to the interface was lost. Restore it and try again."
 msgstr "З'єднання з інтерфейсом перервано. Відновіть його та повторіть спробу."
+
+msgid "The editor only knows what is in the project. Another program, for example a visualization, may still use one of these addresses."
+msgstr "Редактор знає лише те, що є в проєкті. Інша програма, наприклад візуалізація, може й далі використовувати одну з цих адрес."

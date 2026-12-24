@@ -4806,6 +4806,13 @@ class ProjectStrings:
         return _("Every group address is linked with a group object.")
 
     @property
+    def GA_WITHOUT_LINK_HINT(self) -> str:
+        return _(
+            "The editor only knows what is in the project. Another program, for example a "
+            "visualization, may still use one of these addresses."
+        )
+
+    @property
     def GA_USED_ELSEWHERE(self) -> str:
         # A mark: no group object uses the group address, but something else does.
         return _("Used elsewhere")

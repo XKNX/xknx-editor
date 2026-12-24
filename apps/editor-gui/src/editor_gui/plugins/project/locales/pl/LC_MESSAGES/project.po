@@ -6419,3 +6419,6 @@ msgstr[2] "{count} z nich jest używanych gdzie indziej, na przykład przez Home
 
 msgid "The connection to the interface was lost. Restore it and try again."
 msgstr "Połączenie z interfejsem zostało przerwane. Przywróć je i spróbuj ponownie."
+
+msgid "The editor only knows what is in the project. Another program, for example a visualization, may still use one of these addresses."
+msgstr "Edytor zna tylko to, co jest w projekcie. Inny program, na przykład wizualizacja, może nadal używać jednego z tych adresów."

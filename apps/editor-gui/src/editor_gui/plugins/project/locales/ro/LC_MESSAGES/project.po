@@ -6446,3 +6446,6 @@ msgstr[2] "{count} dintre ele sunt folosite în altă parte, de exemplu de Home 
 
 msgid "The connection to the interface was lost. Restore it and try again."
 msgstr "Conexiunea cu interfața s-a întrerupt. Restabiliți-o și încercați din nou."
+
+msgid "The editor only knows what is in the project. Another program, for example a visualization, may still use one of these addresses."
+msgstr "Editorul cunoaște doar ce se află în proiect. Un alt program, de exemplu o vizualizare, poate folosi în continuare una dintre aceste adrese."

@@ -6446,3 +6446,6 @@ msgstr[2] "{count} z nich sa používa inde, napríklad v Home Assistant, tuneli
 
 msgid "The connection to the interface was lost. Restore it and try again."
 msgstr "Spojenie s rozhraním bolo prerušené. Obnovte ho a skúste to znova."
+
+msgid "The editor only knows what is in the project. Another program, for example a visualization, may still use one of these addresses."
+msgstr "Editor pozná len to, čo je v projekte. Iný program, napríklad vizualizácia, môže niektorú z týchto adries stále používať."

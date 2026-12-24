@@ -6343,3 +6343,6 @@ msgstr[1] "{count} af dem bruges andetsteds, for eksempel af Home Assistant, en 
 
 msgid "The connection to the interface was lost. Restore it and try again."
 msgstr "Forbindelsen til interfacet blev afbrudt. Genopret den, og prøv igen."
+
+msgid "The editor only knows what is in the project. Another program, for example a visualization, may still use one of these addresses."
+msgstr "Editoren kender kun det, der er i projektet. Et andet program, for eksempel en visualisering, kan stadig bruge en af disse adresser."

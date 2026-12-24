@@ -6377,3 +6377,6 @@ msgstr[1] "{count} ervan worden elders gebruikt, bijvoorbeeld door Home Assistan
 
 msgid "The connection to the interface was lost. Restore it and try again."
 msgstr "De verbinding met de interface is verbroken. Herstel deze en probeer het opnieuw."
+
+msgid "The editor only knows what is in the project. Another program, for example a visualization, may still use one of these addresses."
+msgstr "De editor kent alleen wat in het project staat. Een ander programma, bijvoorbeeld een visualisatie, kan een van deze adressen nog gebruiken."

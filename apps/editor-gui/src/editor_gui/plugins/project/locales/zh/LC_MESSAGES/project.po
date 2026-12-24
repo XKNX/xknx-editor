@@ -6262,3 +6262,6 @@ msgstr[0] "其中 {count} 个在别处使用，例如被 Home Assistant、隧道
 
 msgid "The connection to the interface was lost. Restore it and try again."
 msgstr "与接口的连接已中断。请恢复连接后重试。"
+
+msgid "The editor only knows what is in the project. Another program, for example a visualization, may still use one of these addresses."
+msgstr "编辑器只了解项目中的内容。其他程序（例如可视化软件）可能仍在使用其中某个地址。"

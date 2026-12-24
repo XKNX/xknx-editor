@@ -6343,3 +6343,6 @@ msgstr[1] "Bunlardan {count} tanesi başka yerde, örneğin Home Assistant, bir 
 
 msgid "The connection to the interface was lost. Restore it and try again."
 msgstr "Arabirimle bağlantı kesildi. Bağlantıyı yeniden kurup tekrar deneyin."
+
+msgid "The editor only knows what is in the project. Another program, for example a visualization, may still use one of these addresses."
+msgstr "Düzenleyici yalnızca projede bulunanları bilir. Başka bir program, örneğin bir görselleştirme, bu adreslerden birini hâlâ kullanıyor olabilir."

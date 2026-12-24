@@ -6369,3 +6369,6 @@ msgstr[1] "{count} þeirra eru notuð annars staðar, til dæmis af Home Assista
 
 msgid "The connection to the interface was lost. Restore it and try again."
 msgstr "Tengingin við viðmótið rofnaði. Komdu henni aftur á og reyndu aftur."
+
+msgid "The editor only knows what is in the project. Another program, for example a visualization, may still use one of these addresses."
+msgstr "Ritillinn þekkir aðeins það sem er í verkefninu. Annað forrit, til dæmis skjámyndakerfi, gæti enn notað eitthvert þessara vistfanga."
