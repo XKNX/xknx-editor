@@ -251,6 +251,10 @@ class BackgroundMixin(Declared):
         drawn while the worker holds the project, its views would be empty for a moment. Only a
         task that takes longer shows the progress modal."""
         toast = self._toasts.add(text, "working", 60.0)
+        # Exiting asks about it already.
+        started = running_tasks.expect(text)
+        # A text field that is being typed in stores its text in these frames.
+        imgui.internal.clear_active_id()
 
         def work() -> None:
             try:
@@ -264,7 +268,10 @@ class BackgroundMixin(Declared):
                 )
 
         def start() -> None:
-            self._run_bg(text, work)
+            try:
+                self._run_bg(text, work)
+            finally:
+                started()
             thread = self._bg_thread
             if thread is not None:
                 thread.join(_SHORT_TASK)

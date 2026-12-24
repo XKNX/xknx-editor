@@ -6,19 +6,22 @@ from __future__ import annotations
 import threading
 import time
 from collections.abc import Callable, Generator, Iterator
+from concurrent.futures import Future
 from contextlib import contextmanager
 from pathlib import Path
 from types import SimpleNamespace
-from typing import Any
+from typing import Any, cast
 
 import pytest
 from imgui_bundle import imgui
 
 from editor_gui import main
 from editor_gui.app import background
+from editor_gui.app.instances import _tasks_to_ask_about
 from editor_gui.main import KnxGuiApp
 from editor_gui.plugins.catalog.tests.test_delete_product import _project_with_device
 from editor_gui.plugins.project import ProjectPlugin
+from editor_gui.plugins.project.operations_service import OperationsService
 from editor_gui.plugins.project.paste import PasteTarget
 from editor_gui.plugins.project.service import ProjectService
 from editor_gui.plugins.project.strings import S
@@ -42,6 +45,8 @@ class _Tasks(_RealTasks):
         self._progress_fraction = self._progress_cancel = None
         self._progress_started_at = 0.0
         self.api.run_short = self._run_short
+        # Drawn in each frame, after the menus.
+        self.panel: Callable[[], None] = lambda: None
         # Whether the progress dialog was open at the end of each frame.
         self.dialogs: list[bool] = []
 
@@ -59,6 +64,7 @@ class _Tasks(_RealTasks):
             imgui.new_frame()
             imgui.begin("Window")
             self.gui_menu()
+            self.panel()
             self._render_progress_modal()
             imgui.end()
             imgui.end_frame()
@@ -251,6 +257,121 @@ def test_a_comment_is_neither_read_nor_stored_beside_another_thread(
     assert used == []
 
 
+def test_text_being_typed_is_stored_before_the_task(
+    app: _Tasks, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Saved with Ctrl+S while the field still has the keyboard: once the project is read again,
+    the text would be gone."""
+    monkeypatch.setattr(background, "_SHORT_TASK", 20.0)
+    project = app._project_service
+    shown = ""
+
+    def field() -> None:
+        nonlocal shown
+        _, shown = imgui.input_text("Name", shown)
+        if imgui.is_item_deactivated_after_edit():
+            project.set_project_name(shown)
+
+    def focused_field() -> None:
+        imgui.set_keyboard_focus_here()
+        field()
+
+    app.panel = focused_field
+    app.frames(2)
+    app.panel = field
+    imgui.get_io().add_input_characters_utf8("Typed")
+    app.frames(2)
+    assert shown == "Typed" and app.open_project == "A"
+    saved: list[str | None] = []
+    app._run_short("Saving", lambda: saved.append(app.open_project))
+    app.frames(4)
+    assert saved == ["Typed"]
+
+
+def test_exiting_asks_about_an_edit_that_has_not_started_yet(app: _Tasks) -> None:
+    done: list[bool] = []
+    app._run_short("Pasting", lambda: done.append(True))
+    assert [task.label for task in _tasks_to_ask_about()] == ["Pasting"]
+    # Exit Anyway goes on with the frames until it is over.
+    app.frames(4)
+    app.finish_tasks()
+    assert done == [True] and _tasks_to_ask_about() == []
+
+
+def test_a_value_from_the_bus_waits_for_the_project_and_the_window_does_not(
+    app: _Tasks,
+) -> None:
+    """An import can hold the project for minutes."""
+    project = app._project_service
+    operations = OperationsService(app.api)
+    app.panel = operations.tick
+    stored: list[str] = []
+    submit = operations._online_runner._submit
+    with _held(project.io_lock):
+        submit(lambda: stored.append("script"))
+        submit(lambda: project.set_project_name("From the bus"))
+        submit(lambda: stored.append("end"))
+        started = time.monotonic()
+        app.frames(3)
+        # Another thread holds the project for as long as this block lasts.
+        assert time.monotonic() - started < 10
+        assert stored == []
+    app.frames(1)
+    assert stored == ["script", "end"]
+    assert app.open_project == "From the bus"
+
+
+def test_one_value_that_cannot_be_stored_does_not_stop_the_next(
+    app: _Tasks, caplog: pytest.LogCaptureFixture
+) -> None:
+    def fails() -> None:
+        raise RuntimeError("broken")
+
+    operations = OperationsService(app.api)
+    stored: list[bool] = []
+    operations._when_project_free(fails)
+    operations._when_project_free(lambda: stored.append(True))
+    # A frame may leave the second request for the next one.
+    app.frames(2)
+    assert stored == [True]
+    assert "was not stored" in caplog.text and "in fails" in caplog.text
+
+
+@pytest.mark.parametrize("value", ["master reset", "IP address"])
+def test_what_a_device_answered_meanwhile_is_recorded_afterwards(
+    app: _Tasks, monkeypatch: pytest.MonkeyPatch, value: str
+) -> None:
+    project = app._project_service
+    answer: Future[Any] = Future()
+    operations = OperationsService(app.api)
+    app.panel = operations._run_waiting
+    connection = app.api.connection
+    monkeypatch.setattr(connection, "master_reset_device", lambda *_: answer)
+    monkeypatch.setattr(connection, "find_device_ip", lambda _serial: answer)
+    recorded: list[object] = []
+    monkeypatch.setattr(project, "serial_to_find_ip", lambda _node: b"123456")
+    monkeypatch.setattr(project, "record_found_ip", lambda *args: recorded.append(args))
+    monkeypatch.setattr(
+        project, "record_master_reset", lambda *args, **_: recorded.append(args)
+    )
+    device = cast(Any, SimpleNamespace(node_id=7))
+    expected: object
+    if value == "IP address":
+        operations._find_ip_after_download(7)
+        result: object = "192.0.2.5"
+        expected = (7, "192.0.2.5")
+    else:
+        operations._start_master_reset(device, 7)
+        result = SimpleNamespace(confirmed=True)
+        expected = (device, 7)
+    with _held(project.io_lock):
+        answer.set_result(result)
+        app.frames(2)
+        assert recorded == []
+    app.frames(1)
+    assert recorded == [expected]
+
+
 class _Editor:
     """The project plugin, whose edits run on a worker that starts when the test says so."""
 
@@ -263,7 +384,6 @@ class _Editor:
         from editor_gui.plugins.base import API_VERSION, PluginAPI
         from editor_gui.plugins.connection.service import ConnectionService
         from editor_gui.plugins.logger.service import LogService
-        from editor_gui.plugins.project.operations_service import OperationsService
 
         api = PluginAPI(
             API_VERSION,
