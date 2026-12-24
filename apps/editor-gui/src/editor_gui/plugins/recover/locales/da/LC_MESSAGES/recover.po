@@ -277,3 +277,40 @@ msgstr "%(name)s er det åbne projekt og erstattes ikke. Vælg et andet navn."
 
 msgid "The project could not be created: %(error)s"
 msgstr "Projektet kunne ikke oprettes: %(error)s"
+
+msgid "Recovered (parts not read)"
+msgstr "Gendannet (dele ikke læst)"
+
+msgid "Could not be read: %(what)s"
+msgstr "Kunne ikke læses: %(what)s"
+
+msgid "group addresses"
+msgstr "gruppeadresser"
+
+msgid "links of the group objects"
+msgstr "gruppeobjekternes sammenkædninger"
+
+msgid "flags of the group objects"
+msgstr "gruppeobjekternes flag"
+
+msgid "settings in memory area %(name)s"
+msgstr "indstillinger i hukommelsesområde %(name)s"
+
+msgid "settings in property %(property)s of object %(object)s"
+msgstr "indstillinger i egenskab %(property)s for objekt %(object)s"
+
+msgid "settings in property %(property)s of object type %(type)s, no. %(number)d"
+msgstr "indstillinger i egenskab %(property)s for objekttype %(type)s, nr. %(number)d"
+
+msgid "%(part)s (in part)"
+msgstr "%(part)s (delvist)"
+
+msgid "%(count)d more part"
+msgid_plural "%(count)d more parts"
+msgstr[0] "%(count)d del mere"
+msgstr[1] "%(count)d dele mere"
+
+msgid "%(count)d device was added without the parts that could not be read; they are named in the Result column."
+msgid_plural "%(count)d devices were added without the parts that could not be read; they are named in the Result column."
+msgstr[0] "%(count)d enhed blev tilføjet uden de dele, der ikke kunne læses; de står i kolonnen \"Resultat\"."
+msgstr[1] "%(count)d enheder blev tilføjet uden de dele, der ikke kunne læses; de står i kolonnen \"Resultat\"."

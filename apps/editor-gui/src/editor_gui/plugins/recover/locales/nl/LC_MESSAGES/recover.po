@@ -283,3 +283,40 @@ msgstr "%(name)s is het geopende project en wordt niet vervangen. Kies een ander
 
 msgid "The project could not be created: %(error)s"
 msgstr "Het project kon niet worden gemaakt: %(error)s"
+
+msgid "Recovered (parts not read)"
+msgstr "Hersteld (delen niet gelezen)"
+
+msgid "Could not be read: %(what)s"
+msgstr "Kon niet worden gelezen: %(what)s"
+
+msgid "group addresses"
+msgstr "groepsadressen"
+
+msgid "links of the group objects"
+msgstr "koppelingen van de groepsobjecten"
+
+msgid "flags of the group objects"
+msgstr "vlaggen van de groepsobjecten"
+
+msgid "settings in memory area %(name)s"
+msgstr "instellingen in geheugengebied %(name)s"
+
+msgid "settings in property %(property)s of object %(object)s"
+msgstr "instellingen in eigenschap %(property)s van object %(object)s"
+
+msgid "settings in property %(property)s of object type %(type)s, no. %(number)d"
+msgstr "instellingen in eigenschap %(property)s van objecttype %(type)s, nr. %(number)d"
+
+msgid "%(part)s (in part)"
+msgstr "%(part)s (gedeeltelijk)"
+
+msgid "%(count)d more part"
+msgid_plural "%(count)d more parts"
+msgstr[0] "nog %(count)d deel"
+msgstr[1] "nog %(count)d delen"
+
+msgid "%(count)d device was added without the parts that could not be read; they are named in the Result column."
+msgid_plural "%(count)d devices were added without the parts that could not be read; they are named in the Result column."
+msgstr[0] "%(count)d apparaat is toegevoegd zonder de delen die niet konden worden gelezen; ze staan in de kolom 'Resultaat'."
+msgstr[1] "%(count)d apparaten zijn toegevoegd zonder de delen die niet konden worden gelezen; ze staan in de kolom 'Resultaat'."

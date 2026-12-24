@@ -33,6 +33,7 @@ from xknxeditor.prod.app_id import parse_app_id
 from xknxeditor.prod.errors import (
     ArchiveError,
     ImportCancelled,
+    NotAProductFile,
     PasswordRequired,
     check_cancelled,
 )
@@ -88,6 +89,37 @@ def _import_summary(count: int, new: int, name: str) -> str:
     )
 
 
+def _reason(error: Exception) -> str:
+    """Why an import failed, for the result window: the error's text, with its type where the
+    text alone says too little (a ``KeyError`` is only its key)."""
+    if isinstance(error, OSError):
+        return error.strerror or str(error) or type(error).__name__
+    if isinstance(error, ArchiveError | ValueError | RuntimeError) and str(error):
+        return str(error)
+    return f"{type(error).__name__}: {error}"
+
+
+def _is_unrelated(path: Path, error: Exception) -> bool:
+    """Whether ``path``, whose import failed with ``error``, is an intact .zip or .xml file that
+    simply holds no product, as a folder may have many."""
+    import zipfile
+    from xml.etree import ElementTree
+
+    if not isinstance(error, NotAProductFile):
+        return False
+    suffix = path.suffix.lower()
+    if suffix == ".zip":
+        return zipfile.is_zipfile(path)
+    if suffix != ".xml":
+        return False
+    try:
+        for _, element in ElementTree.iterparse(path):
+            element.clear()
+    except (OSError, ElementTree.ParseError):
+        return False
+    return True
+
+
 def _resolve_download_url(url: str, *, timeout: float = 30.0) -> str:
     """Resolve a GitHub release *page* URL to its asset download URL; pass any other URL through."""
     api_url = _github_release_api_url(url)
@@ -107,12 +139,15 @@ def _resolve_download_url(url: str, *, timeout: float = 30.0) -> str:
 
 # Bytes a product download reads at a time, between looks whether it was cancelled.
 _DOWNLOAD_CHUNK = 256 * 1024
+_DOWNLOAD_INCOMPLETE = "the connection ended before the whole file was downloaded"
 
 
 def _log_url(url: str) -> str:
     """``url`` for the log: without a user name and password, and without its query, where links to
     private files carry a token."""
     head, sep, rest = url.partition("://")
+    if not sep:  # "https://" was forgotten
+        head, rest = "", url
     path, query, _ = rest.partition("?")
     server, slash, path = path.partition("/")
     server = server.rpartition("@")[2]
@@ -122,7 +157,7 @@ def _log_url(url: str) -> str:
 def _without_credentials(text: str, url: str) -> str:
     """``text`` (of an error) without the password or the query of ``url``: Python names a part of
     ``user:password@server`` as an invalid port."""
-    rest = url.partition("://")[2]
+    rest = url.partition("://")[2] or url
     path, _, query = rest.partition("?")
     credentials = path.partition("/")[0].rpartition("@")[0]
     for secret in (query, credentials, credentials.partition(":")[2]):
@@ -140,8 +175,10 @@ def _download_bytes(
 ) -> bytes:
     """Download ``url`` to bytes. Only http(s) is allowed; the response is capped at ``max_bytes``
     (OpenKNX release ZIPs are a few MB). Follows redirects (GitHub release assets redirect to a CDN).
-    Setting ``cancel`` stops the download with ``ImportCancelled``."""
+    A connection that ends before the whole file arrived is a ``ValueError``. Setting ``cancel``
+    stops the download with ``ImportCancelled``."""
     import urllib.request
+    from http.client import IncompleteRead
     from urllib.parse import urlparse
 
     if urlparse(url).scheme not in ("http", "https"):
@@ -151,12 +188,19 @@ def _download_bytes(
     with urllib.request.urlopen(req, timeout=timeout) as resp:
         while len(data) <= max_bytes:
             check_cancelled(cancel)
-            chunk = resp.read(min(_DOWNLOAD_CHUNK, max_bytes + 1 - len(data)))
+            try:
+                chunk = resp.read(min(_DOWNLOAD_CHUNK, max_bytes + 1 - len(data)))
+            except IncompleteRead as e:
+                raise ValueError(_DOWNLOAD_INCOMPLETE) from e
             if not chunk:
                 break
             data += chunk
+        # What the server announced and did not send: reading in parts ends without an error.
+        missing = getattr(resp, "length", None)
     if len(data) > max_bytes:
         raise ValueError("download exceeds the size limit")
+    if missing:
+        raise ValueError(_DOWNLOAD_INCOMPLETE)
     return bytes(data)
 
 
@@ -291,7 +335,7 @@ class ProductImportMixin(Declared):
                     url=_log_url(url),
                     error=_without_credentials(error_text(e), url),
                 )
-                self._knxprod_result = S.URL_IMPORT_FAILED.format(error=str(e))
+                self._knxprod_result = S.URL_IMPORT_FAILED.format(error=_reason(e))
                 return
             added = imported.products
             new = sum(imported.is_new(product) for product in added)
@@ -304,14 +348,15 @@ class ProductImportMixin(Declared):
                     self._product_import_rows(added, imported.new),
                 )
             else:
-                self._knxprod_result = S.URL_IMPORT_EMPTY
+                self._knxprod_result = S.KNXPROD_IMPORT_NO_PRODUCTS.format(name=url)
 
         self._run_bg(S.URL_DOWNLOADING, worker, cancel=cancel)
 
     def _start_folder_import(self, folder: str) -> None:
         """Import every supported product source found under ``folder`` on a worker thread: a
         .knxprod, a .vd1-.vd5 product database, an OpenKNX release ZIP, or a raw KNX product XML.
-        Files that are not a product source are skipped."""
+        A file that cannot be imported is skipped and named with the reason, except an intact
+        .zip or .xml file that is no product file."""
 
         def candidates() -> list[Path]:
             from xknxeditor.prod.vd import is_vd_file
@@ -330,6 +375,8 @@ class ProductImportMixin(Declared):
             folder,
             candidates,
             (S.FOLDER_IMPORTING, S.FOLDER_IMPORT_EMPTY, S.FOLDER_IMPORT_FAILED),
+            lambda path: str(path.relative_to(folder)),
+            unrelated=_is_unrelated,
         )
 
     def _start_files_import(self, paths: list[str]) -> None:
@@ -346,11 +393,15 @@ class ProductImportMixin(Declared):
         source: str,
         candidates: Callable[[], list[Path]],
         texts: tuple[str, str, str],
+        shown: Callable[[Path], str] = lambda path: path.name,
+        unrelated: Callable[[Path, Exception], bool] = lambda path, error: False,
     ) -> None:
-        """Import each product source ``candidates()`` lists on a worker thread; files that are not
-        a product source are skipped. The imported versions are listed afterwards under ``source``.
-        ``texts``: progress, nothing new, failed. Cancel stops before the next file (and within a
-        file's import, which then stores nothing); the files imported before are kept and listed."""
+        """Import each product source ``candidates()`` lists on a worker thread; files that cannot
+        be imported are skipped. The imported versions are listed afterwards under ``source``, the
+        skipped files (named by ``shown``) with the reason below them, without the ones ``unrelated``
+        tells from their path and error. ``texts``: progress, nothing
+        new, failed. Cancel stops before the next file (and within a file's import, which then stores
+        nothing); the files imported before are kept and listed."""
         importing, empty, failed = texts
         cancel = threading.Event()
 
@@ -364,6 +415,7 @@ class ProductImportMixin(Declared):
                     )
                 added_all: list[ProductSummary] = []
                 new_keys: set[tuple[str, str]] = set()
+                skipped: list[str] = []
                 for path in candidates():
                     if cancel.is_set():
                         break
@@ -380,7 +432,11 @@ class ProductImportMixin(Declared):
                     except ImportCancelled:
                         break
                     except Exception as e:
-                        self._log.debug(
+                        if unrelated(path, e):
+                            self._log.debug("no product file", path=str(path))
+                            continue
+                        skipped.append(f"{shown(path)}: {_reason(e)}")
+                        self._log.warning(
                             "skipped file in product import",
                             path=str(path),
                             error=f"{type(e).__name__}: {e}",
@@ -406,23 +462,38 @@ class ProductImportMixin(Declared):
                     source=source,
                     error=f"{type(e).__name__}: {e}",
                 )
-                self._knxprod_result = failed.format(error=str(e))
+                self._knxprod_result = failed.format(error=_reason(e))
                 return
             self._log.info(
-                "imported products", source=source, versions=len(added_all), new=new
+                "imported products",
+                source=source,
+                versions=len(added_all),
+                new=new,
+                skipped=len(skipped),
+            )
+            not_imported = (
+                "\n".join(
+                    [S.KNXPROD_IMPORT_SKIPPED.format(count=len(skipped)), *skipped]
+                )
+                if skipped
+                else None
             )
             if added_all:
+                self._knxprod_result = not_imported
                 self._import_rows_result = (
                     _import_summary(len(added_all), new, source),
                     self._product_import_rows(added_all, new_keys),
                 )
             else:
-                self._knxprod_result = S.IMPORT_CANCELLED if cancel.is_set() else empty
+                if cancel.is_set():
+                    self._knxprod_result = S.IMPORT_CANCELLED
+                else:
+                    self._knxprod_result = not_imported or empty
 
         self._run_bg(importing, worker, cancel=cancel)
 
     def _ask_vd_password(self, retry: Callable[[], None]) -> None:
-        """Ask for a product database's password; ``retry`` runs once it is stored."""
+        """Ask for a product database's password; ``retry`` runs once it is entered."""
         self._vd_password_retry = retry
         self._vd_password_requested = True
 
@@ -442,6 +513,14 @@ class ProductImportMixin(Declared):
             self._vd_password,
             imgui.InputTextFlags_.password | imgui.InputTextFlags_.enter_returns_true,
         )
+        from editor_gui.plugins.catalog.service import (
+            use_vd_password,
+            wrong_vd_password_entered,
+        )
+
+        # A password entered before was tried: asked again, it was not the right one.
+        if wrong_vd_password_entered():
+            imgui.text_colored(status_color("error"), S.IMPORT_PASSWORD_WRONG)
         imgui.spacing()
         imgui.push_text_wrap_pos(0.0)
         imgui.text_disabled(S.VD_PASSWORD_HINT)
@@ -450,9 +529,7 @@ class ProductImportMixin(Declared):
         clicked = dialog_buttons(S.BTN_OK, S.BTN_CANCEL)
         retry = self._vd_password_retry
         if (clicked == 0 or submitted) and self._vd_password:
-            from editor_gui.plugins.catalog.service import store_vd_password
-
-            store_vd_password(self._vd_password)
+            use_vd_password(self._vd_password)
             self._vd_password = ""
             self._vd_password_retry = None
             imgui.close_current_popup()
@@ -582,29 +659,23 @@ class ProductImportMixin(Declared):
                     )
                 else:
                     self._log.info("knxprod held no products", path=path)
-                    self._knxprod_result = S.KNXPROD_IMPORT_NOTHING_NEW.format(
+                    self._knxprod_result = S.KNXPROD_IMPORT_NO_PRODUCTS.format(
                         name=name
                     )
             except ImportCancelled:
                 self._log.info("knxprod import cancelled", path=path)
                 self._knxprod_result = S.IMPORT_CANCELLED
             except PasswordRequired:
-                # A locally built app with no bundled or stored password: ask, store, retry.
+                # No password at hand, or none that fits: ask, retry.
                 self._log.info("product database needs a password", path=path)
                 self._ask_vd_password(lambda: self._load_product(path))
-            except ArchiveError as e:
-                self._log.error("archive error", path=path, error=str(e))
-            except (OSError, ValueError) as e:
-                self._log.error(
-                    "import error", path=path, error=f"{type(e).__name__}: {e}"
-                )
             except Exception as e:
-                # A product-parser bug on an odd .knxprod (e.g. AssertionError/KeyError, not an
-                # OSError/ValueError) must be reported in the log, not crash the editor.
+                # Also a product-parser bug on an odd .knxprod (e.g. AssertionError/KeyError).
                 self._log.error(
-                    "knxprod load failed (unsupported product data?)",
-                    path=path,
-                    error=f"{type(e).__name__}: {e}",
+                    "knxprod load failed", path=path, error=f"{type(e).__name__}: {e}"
+                )
+                self._knxprod_result = S.KNXPROD_IMPORT_FAILED.format(
+                    name=Path(path).name, error=_reason(e)
                 )
 
         # A .vd1-.vd5 product database is converted first, which takes a while for a big one.
@@ -646,15 +717,15 @@ class ProductImportMixin(Declared):
         )
 
     def _render_knxprod_result_modal(self) -> None:
-        # A finished catalog import shows a modal: a detailed product table on success, else a short
-        # message ("nothing new" / error). The worker hands the result over via _knxprod_result /
-        # _import_rows_result; latch into _knxprod_msg / _import_rows, which stay set until OK.
-        if self._knxprod_result is not None:
-            self._knxprod_msg = self._knxprod_result
-            self._knxprod_result = None
-        if self._import_rows_result is not None:
-            self._import_rows = self._import_rows_result
-            self._import_rows_result = None
+        # A finished catalog import shows a modal: a detailed product table on success (and below it
+        # the files that could not be imported), else a short message ("nothing new" / error). The
+        # worker hands the result over via _knxprod_result / _import_rows_result; latch both into
+        # _knxprod_msg / _import_rows once it ended, which stay set until OK.
+        if self._bg_thread is None and (
+            self._knxprod_result is not None or self._import_rows_result is not None
+        ):
+            self._knxprod_msg, self._knxprod_result = self._knxprod_result, None
+            self._import_rows, self._import_rows_result = self._import_rows_result, None
         if self._knxprod_msg is None and self._import_rows is None:
             return
         if not imgui.is_popup_open(S.KNXPROD_IMPORT_TITLE):
@@ -682,11 +753,13 @@ class ProductImportMixin(Declared):
             imgui.text_wrapped(header)
             imgui.spacing()
             self._render_product_table(product_rows)
-        else:
-            assert self._knxprod_msg is not None
+        if self._knxprod_msg is not None:
+            if self._import_rows is not None:
+                imgui.spacing()
             line_h = imgui.get_text_line_height_with_spacing()
             lines = self._knxprod_msg.count("\n") + 1
-            height = min(px(380.0), lines * line_h + px(8.0))
+            most = px(380.0 if self._import_rows is None else 140.0)
+            height = min(most, lines * line_h + px(8.0))
             if imgui.begin_child("##knxprod_result_body", imgui.ImVec2(0.0, height)):
                 imgui.push_text_wrap_pos(0.0)
                 imgui.text_unformatted(self._knxprod_msg)

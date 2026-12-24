@@ -44,6 +44,7 @@ def _status_code(state: str) -> str:
         S.STATE_UNPROGRAMMED: "unprogrammed",
         S.STATE_RECOVERED: "recovered",
         S.STATE_INCOMPLETE: "incomplete",
+        S.STATE_UNREAD: "partly_read",
         S.STATE_EXISTS: "exists",
         S.STATE_ERROR: "error",
     }.get(state, "")
@@ -157,6 +158,8 @@ def _state(
         "catalog_fetch_error": service.fetch_error or None,
         "apply_status": service.apply_status or None,
         "apply_error": service.apply_error or None,
+        "apply_warning": service.apply_warning() or None,
+        "added_partly_read": [entry.address for entry in service.added_unread()],
         "totals": service.recovery_totals(),
         "link_warnings": [
             {
@@ -246,13 +249,17 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         connection_status), phase (idle | scanning | scanned | recovering | verifying | recovered),
         busy, progress ({done, total, address, stage?} while scanning or reading back, else
         null), error, auto_apply, catalog_fetch (the online-catalog fetch after a scan, or
-        null), apply_status, apply_error (the outcome of the last add to a project), totals
+        null), apply_status, apply_error (the outcome of the last add to a project),
+        apply_warning (devices added, by auto_apply too, lack parts that could not be read; else
+        null), added_partly_read (the addresses of these devices), totals
         {devices, group_addresses, links, unknown}, link_warnings [{group_address, kind
         (no_sender | multiple_senders), senders, receivers}], entries}. Each entry has
         {address, mask_version, manufacturer_id, application_number, application_version,
         application_version_text (major.minor, 0x2A is 2.10), product_ref_id, product_name (in
         the product language), status (found | ambiguous | no_application | unprogrammed
-        | recovered | exists | error), state (the window's text), selected, recoverable,
+        | recovered | incomplete (the values found do not fit what was read,
+        recover_search_again may help) | partly_read (see not_read; tell the user before adding
+        it) | exists | error), state (the window's text), selected, recoverable,
         ambiguous (multiple variants or another version: check before selecting),
         candidates (count), catalog_candidates [{index, product_ref_id, hardware2program_ref_id,
         application_id, product_name, hardware_name, order_number, manufacturer_name,
@@ -266,7 +273,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         recovered ({group_addresses, links, parameters, unknown_parameters,
         complete (the values found fit what was read), not_read [the parts the device gave
         nothing of, e.g. "group object table" or "memory segment ...": what they hold is
-        missing, also when complete is true],
+        missing, also when complete is true; a property the device says it does not have is not
+        listed],
         order_info} once read back, else null), verify_changed_bytes (configured bytes that
         differ, 0 = verified when verify_not_loaded is empty; null before Verify),
         verify_default_bytes and verify_runtime_bytes
@@ -489,7 +497,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         undoable step, on the line of its address (a line or segment it needs is created). A
         result recover_search_again did not use because the device in the project holds a KNX
         Secure key is refused as long as that device is there. A
-        device whose add fails changes nothing; its entry's error says why. Returns {added,
+        device whose add fails changes nothing; its entry's error says why. One read only in
+        part (status partly_read) is added without the rest: apply_warning and
+        added_partly_read say so. Returns {added,
         failed (how many devices this call tried and could not add; one whose address the
         project already has is left out, its status is exists), not_read (the addresses of the
         devices that could not be read, so there was nothing to add), ...the state as
@@ -518,6 +528,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         (Create New Project…). When the file already exists, the call fails and changes nothing.
         With ``overwrite`` true it is replaced and its content is lost (project_undo does not
         bring it back), so ask the user first. The file of the open project is never replaced.
+        Devices read only in part are added as recover_add_to_project does.
         Returns {added, failed (how many devices this call tried and could not add), not_read
         (the addresses of the devices that could not be read, so there was nothing to add), path,
         ...the state as recover_status does}."""

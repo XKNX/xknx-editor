@@ -106,7 +106,7 @@ class _Url:
         self._knxprod_result = ""
         self._catalog_service = SimpleNamespace(
             import_product_source_contents=lambda *_args, **_kwargs: SimpleNamespace(
-                products=[]
+                products=[], left_out=[]
             )
         )
         self._project_service = SimpleNamespace(
@@ -148,6 +148,12 @@ def test_an_address_with_a_password_or_a_token(
 def test_the_address_of_a_public_file_is_logged_as_it_is() -> None:
     for url in ("https://example.com/a/b.zip", "http://example.com", "no address"):
         assert product_import._log_url(url) == url
+
+
+def test_an_address_without_https_is_logged_without_its_secrets() -> None:
+    url = f"user:{SECRET}@example.com/a.zip?token={SECRET}"
+    assert product_import._log_url(url) == "example.com/a.zip?<redacted>"
+    assert SECRET not in product_import._without_credentials(f"bad port {SECRET}", url)
 
 
 def test_a_keyring_and_its_passwords(written: _Written, tmp_path: Path) -> None:

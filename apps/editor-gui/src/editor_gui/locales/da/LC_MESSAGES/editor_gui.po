@@ -652,6 +652,12 @@ msgstr "Handlinger ikke afsluttet"
 msgid "Operations on the bus are still running or waiting. If you exit now, a running download stops partway and can leave its device partially loaded, and waiting operations are dropped."
 msgstr "Der kører eller venter stadig handlinger på bussen. Hvis du afslutter nu, stopper en igangværende download midtvejs og kan efterlade enheden delvist indlæst, og ventende handlinger kasseres."
 
+msgid "Tasks are still running. If you exit now, they are canceled, or finished first if they cannot be canceled:"
+msgstr "Der kører stadig opgaver. Hvis du afslutter nu, annulleres de, eller de gøres først færdige, hvis de ikke kan annulleres:"
+
+msgid "The editor exits once these tasks have ended. A task that does not end is cut off after a while."
+msgstr "Editoren afsluttes, når disse opgaver er slut. En opgave, der ikke slutter, afbrydes efter et stykke tid."
+
 msgid "Exit Anyway"
 msgstr "Afslut alligevel"
 
@@ -964,8 +970,14 @@ msgstr "Hardware"
 msgid "Registered"
 msgstr "Registreret"
 
-msgid "{name} was already in the catalog, nothing new imported"
-msgstr "{name} var allerede i kataloget, intet nyt importeret"
+msgid "No products found in {name}, nothing was imported"
+msgstr "Ingen produkter fundet i {name}, intet blev importeret"
+
+msgid "Import of {name} failed: {error}"
+msgstr "Import af {name} mislykkedes: {error}"
+
+msgid "Files not imported ({count}):"
+msgstr "Filer, der ikke blev importeret ({count}):"
 
 msgid "Product Catalog Import"
 msgstr "Import til produktkatalog"
@@ -1320,6 +1332,15 @@ msgstr "Start en til"
 
 msgid "That XKNX Editor has ended in the meantime."
 msgstr "Den XKNX Editor er afsluttet i mellemtiden."
+
+msgid "That XKNX Editor does not answer."
+msgstr "Den XKNX Editor svarer ikke."
+
+msgid "{name} opens once the operations on the bus have ended."
+msgstr "{name} åbnes, når handlingerne på bussen er afsluttet."
+
+msgid "Not opened, as only one project can be open at a time: {names}"
+msgstr "Ikke åbnet, da kun ét projekt kan være åbent ad gangen: {names}"
 
 msgid "Project Already Open"
 msgstr "Projektet er allerede åbent"
