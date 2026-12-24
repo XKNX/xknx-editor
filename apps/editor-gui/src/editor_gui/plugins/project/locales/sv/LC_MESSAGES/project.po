@@ -1200,6 +1200,15 @@ msgstr "Filtertabell {address}"
 msgid "Object {object} property {property}"
 msgstr "Objekt {object} egenskap {property}"
 
+msgid "Not compared"
+msgstr "Inte jämförd"
+
+msgid "Object {object} function property {property}"
+msgstr "Objekt {object} funktionsegenskap {property}"
+
+msgid "The download calls this function of the device. The test does not call it, as that can change the device."
+msgstr "Programmeringen anropar den här funktionen i enheten. Testet anropar den inte, eftersom det kan ändra enheten."
+
 msgid "Filter devices (name, address)…"
 msgstr "Filtrera apparater (namn, adress)…"
 
@@ -1760,6 +1769,11 @@ msgstr "Aktiverad"
 
 msgid "Deactivated"
 msgstr "Inaktiverad"
+
+msgid "{count} group address now communicates in the clear:"
+msgid_plural "{count} group addresses now communicate in the clear:"
+msgstr[0] "{count} gruppadress kommunicerar nu okrypterat:"
+msgstr[1] "{count} gruppadresser kommunicerar nu okrypterat:"
 
 msgid "A group object that requires secure communication would end up on a group address in the clear."
 msgstr "Ett gruppobjekt som kräver säker kommunikation skulle hamna på en okrypterad gruppadress."
@@ -2902,6 +2916,17 @@ msgstr "Flytta mellangrupp"
 msgid "The group has no free group address."
 msgstr "Gruppen har ingen ledig gruppadress."
 
+msgid "There is no free group address left."
+msgstr "Det finns ingen ledig gruppadress kvar."
+
+msgid "The project has no such group object."
+msgstr "Projektet har inte detta gruppobjekt."
+
+msgid "{count} object got no group address:"
+msgid_plural "{count} objects got no group address:"
+msgstr[0] "{count} objekt fick ingen gruppadress:"
+msgstr[1] "{count} objekt fick ingen gruppadress:"
+
 msgid "The main group has no free middle group."
 msgstr "Huvudgruppen har ingen ledig mellangrupp."
 
@@ -3048,6 +3073,9 @@ msgstr "Ny gruppadress"
 
 msgid "Cut"
 msgstr "Klipp ut"
+
+msgid "The element was deleted in the meantime."
+msgstr "Elementet har tagits bort under tiden."
 
 msgid "What was cut cannot be moved there."
 msgstr "Det som klipptes ut kan inte flyttas dit."

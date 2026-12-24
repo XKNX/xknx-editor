@@ -12,6 +12,7 @@ import logging
 import urllib.error
 import urllib.request
 from email.message import Message
+from functools import partial
 from typing import Any, ClassVar
 from urllib.response import addinfourl
 
@@ -230,6 +231,54 @@ def test_login_does_not_log_the_password(
     assert "hunter2" not in captured
     assert "user@example.com" not in captured
     assert "?<redacted>" in captured
+
+
+def test_the_sign_in_in_the_browser_does_not_log_a_token(
+    monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    """The answers to the OAuth requests hold the tokens of the account."""
+    answers = {
+        "devicecode": {
+            "device_code": "device-secret",
+            "user_code": "ABCD",
+            "verification_uri": "https://id.example/device",
+        },
+        "accesstoken": {
+            "access_token": 'access-\\"secret',
+            "refresh_token": "refresh-secret",
+            "id_token": "id-secret",
+            "expires_in": 3600,
+        },
+    }
+    sent: list[str] = []
+
+    def _fake_urlopen(req: Any, timeout: float = 0.0) -> _FakeResponse:
+        sent.append(req.full_url + (req.data or b"").decode())
+        response = _FakeResponse()
+        for name, answer in answers.items():
+            if req.full_url.endswith(name):
+                read = partial(bytes, json.dumps(answer), "utf-8")
+                monkeypatch.setattr(response, "read", read)
+        return response
+
+    monkeypatch.setattr(urllib.request, "urlopen", _fake_urlopen)
+    with caplog.at_level(logging.DEBUG, logger="xknxeditor.proj.core.myknx_cert"):
+        MyKnxSession(access_token="").oauth_login(
+            "id", "client-secret", lambda _url, _code: None
+        )
+    # The tokens were used, and the rest of the answers is still in the log.
+    assert "device-secret" in sent[1] and "access-" in sent[2]
+    assert '"expires_in": 3600' in caplog.text
+    assert "secret" not in caplog.text
+
+
+def test_a_token_cut_off_at_the_end_of_an_answer_is_not_logged() -> None:
+    assert (
+        myknx_cert._body_preview(b'{"access_token": "abc')
+        == '{"access_token": "<redacted>"'
+    )
+    long = b'{"access_token":"' + b"a" * 5000 + b'"}'
+    assert myknx_cert._body_preview(long) == '{"access_token":"<redacted>"}'
 
 
 def test_certificate_name_is_the_certificate_filename() -> None:

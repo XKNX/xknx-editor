@@ -33,12 +33,15 @@ type Evaluation = Literal["any", "anew", "kept"]
 
 @dataclass(frozen=True, slots=True)
 class ExportInputs:
-    """Replacements for device rows whose stored trees or module arguments need evaluation."""
+    """Replacements for device rows whose stored trees or module arguments need evaluation, and
+    the couplers whose group communication is not up to date although their row has it loaded."""
 
     group_object_trees: dict[int, str] = field(default_factory=dict[int, str])
     module_arguments: ModuleArguments = field(
         default_factory=dict[int, InstanceArguments]
     )
+    # Couplers that hold another filter table than the project has for them now.
+    outdated_couplers: frozenset[int] = frozenset()
 
 
 class InstanceRef(Protocol):

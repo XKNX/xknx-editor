@@ -64,7 +64,13 @@ from editor_gui.widgets.dpi import px
 from editor_gui.widgets.dpt_value import GroupValueBus, dpt_label
 from editor_gui.widgets.filter_box import filter_box
 from editor_gui.widgets.flow import button_width, same_line_if_fits
-from editor_gui.widgets.project_session import GetSession, SessionWatch, one_session
+from editor_gui.widgets.project_session import (
+    GetSession,
+    Reading,
+    SessionWatch,
+    never_busy,
+    one_session,
+)
 from editor_gui.widgets.tables import begin_data_table, table_header, table_header_menu
 from editor_gui.widgets.text_util import text_clipped_tooltip
 from editor_gui.widgets.tree import (
@@ -263,6 +269,7 @@ class GroupAddressesPanel:
         get_project_generation: Callable[[], int] = lambda: 0,
         get_revision: Callable[[], int] = lambda: 0,
         get_session: GetSession = one_session,
+        reading: Reading = never_busy,
         is_open: Callable[[], bool] = lambda: True,
     ) -> None:
         """``on_create_range`` adds a main group (parent None) or a middle group below a main
@@ -277,6 +284,7 @@ class GroupAddressesPanel:
         ``paste_dialog`` asks how to copy what is dropped with Ctrl held (no copies without
         it). In another ``get_session`` nothing of the project before stays selected."""
         self._session = SessionWatch(get_session)
+        self._reading = reading
         self._is_open = is_open
         self._one_undo_step = one_undo_step
         # The "Add …" dialog of main groups, middle groups and group addresses.
@@ -598,6 +606,7 @@ class GroupAddressesPanel:
                     if self._on_remove_range is not None
                     else None
                 ),
+                on_rename=lambda: self._on_select_element("group_range", node.id),
             )
         open_node = tree_node(label, flags)
         if row_chosen():
@@ -639,10 +648,13 @@ class GroupAddressesPanel:
         )
 
         def accepts(dragged: Dragged) -> bool:
-            inside = {ga.id for ga in node.group_addresses} | {
-                c.id for c in node.children
-            }
-            if inside.issuperset(dragged.ids):
+            # Group addresses and groups have ids of their own: the same number may be both.
+            inside = (
+                node.group_addresses
+                if dragged.kind == "group_address"
+                else node.children
+            )
+            if {each.id for each in inside}.issuperset(dragged.ids):
                 return False
             if dragged.kind == "group_address":
                 return holds_addresses and self._on_move_ga is not None
@@ -736,6 +748,9 @@ class GroupAddressesPanel:
                         else None
                     ),
                     on_delete=lambda ga_id=ga.id: self._delete_ga(ga_id),
+                    on_rename=lambda ga_id=ga.id: self._on_select_element(
+                        "group_address", ga_id
+                    ),
                 )
             name = f"{ga.text}  {ga.name}"
             # Full-width row so the whole line is the click / right-click target and the name stays
@@ -1149,7 +1164,10 @@ class GroupAddressesPanel:
         target = f"{node.address} {node.name}".strip()
 
         def add(request: AddRequest) -> None:
-            main = next((n for n in self._get_range_tree() if n.id == node.id), node)
+            if self._range_deleted(node.id):
+                self._notify(S.ELEMENT_DELETED)
+                return
+            main = self._find_range(node.id) or node
             used = {(child.range_start >> 8) & 7 for child in main.children}
             self._add_groups(
                 request, node.id, used, 7, S.GA_DEFAULT_MIDDLE_GROUP, target, main=False
@@ -1223,6 +1241,9 @@ class GroupAddressesPanel:
         target = f"{node.address} {node.name}".strip() or node.name
 
         def add(request: AddRequest) -> None:
+            if self._range_deleted(node.id):
+                self._notify(S.ELEMENT_DELETED)
+                return
             group = self._find_range(node.id) or node
             add_group_addresses(
                 request,
@@ -1337,11 +1358,12 @@ class GroupAddressesPanel:
         target = S.PANEL_GROUP_ADDRESSES if parent is None else parent.name
 
         def add(request: AddRequest) -> None:
-            siblings = (
-                self._get_range_tree()
-                if parent is None
-                else (self._find_range(parent.id) or parent).children
-            )
+            siblings = self._get_range_tree()
+            if parent is not None:
+                if self._range_deleted(parent.id):
+                    self._notify(S.ELEMENT_DELETED)
+                    return
+                siblings = (self._find_range(parent.id) or parent).children
             taken = [(n.range_start, n.range_end) for n in siblings]
 
             def add_one(row: AddRow) -> str | None:
@@ -1436,10 +1458,21 @@ class GroupAddressesPanel:
             stack.extend(node.children)
         return None
 
+    def _range_deleted(self, range_id: int) -> bool:
+        """Whether the group ``range_id`` is gone. Not known, so False, while another thread holds
+        the project."""
+        with self._reading() as real:
+            return real and self._find_range(range_id) is None
+
     def _render_delete_range_popup(self) -> None:
         if self._on_remove_range is None:
             return
         if not begin_dialog(S.GA_FOLDER_DELETE, width=420.0):
+            return
+        if self._range_deleted(self._popup_range_id):
+            # Deleted elsewhere (over MCP) while the question was open.
+            imgui.close_current_popup()
+            end_dialog()
             return
         imgui.text_wrapped(S.GA_FOLDER_DELETE_CONFIRM)
         clicked = dialog_buttons(S.CONTEXT_DELETE, S.BTN_CANCEL)

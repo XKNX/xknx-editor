@@ -500,11 +500,21 @@ def test_nothing_is_selected_in_the_buildings_of_another_project(
 ) -> None:
     panel = editor.plugin._spaces_panel
     _frames(panel.render, 1)
-    setattr(panel, kind, 1)
-    panel._selected_link = 1
-    editor.project.save_as(editor.folder / "copy.xknx")
+    project = editor.project
+    room = project.create_space(project.get_space_tree()[0].id, "Room", "Kitchen")
+    assert room is not None
+    function = project.create_function(room, "FT-1", "Light")
+    assert function is not None
+    selected = {
+        "_selected_function": function,
+        "_selected_trade": project.create_trade(None, "Lighting"),
+    }[kind]
+    link = project.add_function_group_address(function, _FIRST)
+    setattr(panel, kind, selected)
+    panel._selected_link = link
+    project.save_as(editor.folder / "copy.xknx")
     _frames(panel.render, 1)
-    assert getattr(panel, kind) == panel._selected_link == 1
+    assert (getattr(panel, kind), panel._selected_link) == (selected, link)
     editor.open("B")
     _frames(panel.render, 1)
     assert getattr(panel, kind) is None

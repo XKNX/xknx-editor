@@ -398,6 +398,13 @@ def _append_hardware2programs(
             app = ctx.refid(p2p["PROGRAM_ID"])
             if app is not None:
                 refs.append(app)
+            else:
+                message = (
+                    f"MissingApplicationProgram: The database has no ApplicationProgram with Id ="
+                    f" {p2p['PROGRAM_ID']} for {product['Id']}"
+                )
+                ctx.errors.append(message)
+                ctx.missing_programs.setdefault(int(p2p["PROGRAM_ID"] or 0), message)
         if p2p["PEI_PROGRAM_ID"] is not None:
             pei = ctx.refid(p2p["PEI_PROGRAM_ID"])
             if pei is not None:

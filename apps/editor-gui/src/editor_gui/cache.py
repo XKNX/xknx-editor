@@ -62,19 +62,21 @@ def cache_size() -> int:
     for root, _dirs, files in os.walk(cache_dir()):
         for name in files:
             with contextlib.suppress(OSError):
-                total += (Path(root) / name).stat().st_size
+                # Of a link itself, as clearing leaves alone what it leads to.
+                total += (Path(root) / name).lstat().st_size
     return total
 
 
 def clear_cache() -> int:
     """Delete the files in the cache folder; returns the bytes freed. A file in use (being written
-    right now) stays and is deleted the next time."""
+    right now) stays and is deleted the next time. Of a link to a file only the link is deleted, and
+    a linked folder stays as it is."""
     freed = 0
     for root, _dirs, files in os.walk(cache_dir()):
         for name in files:
             path = Path(root) / name
             try:
-                size = path.stat().st_size
+                size = path.lstat().st_size
                 path.unlink()
             except OSError:
                 continue

@@ -85,28 +85,47 @@ def allow_foreground(pid: int) -> None:
         ctypes.windll.user32.AllowSetForegroundWindow(pid)
 
 
-def request(instance: Instance, command: dict[str, Any]) -> dict[str, Any] | None:
-    """Send ``command`` to ``instance``; its answer, None when it does not answer."""
+def _exchange(instance: Instance, command: dict[str, Any]) -> dict[str, Any] | None:
+    """Send ``command`` to ``instance``; its answer, None when what answers there is no
+    editor. Raises TimeoutError when nothing answers in time, another OSError without a
+    connection."""
     message = json.dumps({**command, "token": instance.token}) + "\n"
-    try:
-        with socket.create_connection(
-            ("127.0.0.1", instance.port), timeout=_TIMEOUT
-        ) as sock:
-            sock.sendall(message.encode("utf-8"))
+    with socket.create_connection(
+        ("127.0.0.1", instance.port), timeout=_TIMEOUT
+    ) as sock:
+        sock.sendall(message.encode("utf-8"))
+        try:
             with sock.makefile("r", encoding="utf-8") as reply:
-                line = reply.readline()
+                received: object = json.loads(reply.readline())
+        except ValueError:
+            # No JSON, or no text at all: another program has the port now.
+            return None
+    return cast("dict[str, Any]", received) if isinstance(received, dict) else None
+
+
+def request(instance: Instance, command: dict[str, Any]) -> dict[str, Any] | None:
+    """Send ``command`` to ``instance``; its answer (``ok`` False from another editor than
+    ``instance``, that has its port now), None when it does not answer."""
+    try:
+        return _exchange(instance, command)
     except OSError:
         return None
+
+
+def still_runs(instance: Instance) -> bool:
+    """Whether the process of ``instance`` runs, and not a later one that got its number."""
     try:
-        answer: object = json.loads(line)
-    except ValueError:
-        return None
-    return cast("dict[str, Any]", answer) if isinstance(answer, dict) else None
+        return psutil.Process(instance.pid).create_time() <= instance.started
+    except psutil.NoSuchProcess:
+        return False
+    except psutil.Error:  # not allowed to look at it
+        return True
 
 
 def others(folder: Path | None = None) -> list[Instance]:
     """The other editors running for this user, newest first. Entries of editors that ended without
-    removing theirs are removed."""
+    removing theirs are removed. One that hangs stays: it still has its project open, and would not
+    register again."""
     folder = folder or _folder()
     found: list[Instance] = []
     for path in folder.glob("*.json"):
@@ -118,12 +137,17 @@ def others(folder: Path | None = None) -> list[Instance]:
             continue
         # The entry of an editor that no longer runs is dropped without asking it: a request to a
         # port nobody listens on waits for the whole timeout on Windows.
-        answer = (
-            request(instance, {"cmd": "ping"})
-            if psutil.pid_exists(instance.pid)
-            else None
-        )
-        if answer is None:
+        answer: dict[str, Any] | None = None
+        if psutil.pid_exists(instance.pid):
+            try:
+                answer = _exchange(instance, {"cmd": "ping"})
+            except TimeoutError:
+                if still_runs(instance):
+                    found.append(instance)
+                    continue
+            except OSError:
+                pass  # nobody listens there any more
+        if answer is None or answer.get("ok") is not True:
             with contextlib.suppress(OSError):
                 path.unlink()
             continue
@@ -220,8 +244,10 @@ class Registry:
                     if isinstance(received, dict)
                     else {}
                 )
+                # As bytes: it raises for a text with other than ASCII characters.
                 ok = secrets.compare_digest(
-                    str(command.get("token", "")), self.entry.token
+                    str(command.get("token", "")).encode("utf-8", "replace"),
+                    self.entry.token.encode("utf-8"),
                 )
                 if ok and command.get("cmd") != "ping":
                     try:

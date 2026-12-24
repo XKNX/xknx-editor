@@ -191,7 +191,9 @@ def test_program_of_an_unknown_manufacturer() -> None:
     )
     names, errors = _report(t)
     assert "M-0041/M-0041_A-2001-01-0000.xml" not in names
-    assert "UnknownManufacturerId: M-0041" in errors
+    assert (
+        "UnknownManufacturerId: M-0041 (application program Dimmer app v1.2)" in errors
+    )
 
 
 @pytest.mark.parametrize(

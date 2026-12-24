@@ -2989,9 +2989,6 @@ msgstr "Scène opslaan"
 msgid "Store the current position of the output as the selected position?"
 msgstr "De huidige positie van de uitgang als geselecteerde positie opslaan?"
 
-msgid "Store the current position of the output in the scene?"
-msgstr "De huidige positie van de uitgang in de scène opslaan?"
-
 msgid "Subline"
 msgstr "Sublijn"
 
@@ -3127,6 +3124,12 @@ msgstr "Zenderpositie testen"
 msgid "Text (*.txt)"
 msgstr "Tekst (*.txt)"
 
+msgid "The DALI devices may have other addresses now. Read the page again."
+msgstr "De DALI-apparaten kunnen nu andere adressen hebben. Lees de pagina opnieuw."
+
+msgid "The ECG gets the chosen address. An ECG that has this address already gets the old address of the selected one. Swap the addresses?"
+msgstr "Het EVSA krijgt het gekozen adres. Een EVSA dat dit adres al heeft, krijgt het oude adres van het geselecteerde. Adressen wisselen?"
+
 msgid "The ECG is not on the output"
 msgstr "Het EVSA zit niet op de uitgang"
 
@@ -3147,6 +3150,9 @@ msgstr "Het kanaal wordt niet gebruikt"
 
 msgid "The channels are merged for a double pump: channel A shows both pumps"
 msgstr "De kanalen zijn samengevoegd voor een dubbele pomp: kanaal A toont beide pompen"
+
+msgid "The current state replaces what is stored for the scene. Store the scene?"
+msgstr "De huidige toestand vervangt wat voor de scène is opgeslagen. Scène opslaan?"
 
 msgid "The device changed in the project while the operation was waiting. Try again."
 msgstr "Het apparaat is in het project gewijzigd terwijl de bewerking wachtte. Probeer het opnieuw."
@@ -3198,6 +3204,12 @@ msgstr "De groep bewaakt geen energie"
 
 msgid "The input is not used"
 msgstr "De ingang wordt niet gebruikt"
+
+msgid "The output is calibrated for artificial light, which replaces the stored calibration. Continue?"
+msgstr "De uitgang wordt gekalibreerd voor kunstlicht. Dat vervangt de opgeslagen kalibratie. Doorgaan?"
+
+msgid "The output is calibrated for daylight, which replaces the stored calibration. Continue?"
+msgstr "De uitgang wordt gekalibreerd voor daglicht. Dat vervangt de opgeslagen kalibratie. Doorgaan?"
 
 msgid "The output is no blind or roller shutter output"
 msgstr "De uitgang is geen jaloezie- of rolluikuitgang"

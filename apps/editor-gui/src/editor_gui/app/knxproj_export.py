@@ -12,14 +12,13 @@ from imgui_bundle import imgui
 from imgui_bundle import portable_file_dialogs as pfd
 from sqlalchemy.orm import Session
 
-from editor_gui import file_dialogs, web
+from editor_gui import file_dialogs, running_tasks, web
 from editor_gui.app._declared import Declared
 from editor_gui.app.export_signing import _keep_popup_open  # pyright: ignore[reportPrivateUsage]
 from editor_gui.export_snapshot import OtherProjectOpen, capture_export
 from editor_gui.import_note_texts import notes_intro
 from editor_gui.local_time import date_time_text
 from editor_gui.plugins.project.knxproj_manufacturer import (
-    catalog_export_sources,
     collect_manufacturer_bundle,
 )
 from editor_gui.plugins.project.loaded_key_text import loaded_key_text
@@ -141,7 +140,7 @@ class KnxprojExportMixin(Declared):
             return
         try:
             prepared = capture_export(
-                self._project_service, self._catalog_service.io_lock, session
+                self._project_service, self._catalog_service, session
             )
         except OtherProjectOpen:
             self._refuse_export(dest)
@@ -198,8 +197,7 @@ class KnxprojExportMixin(Declared):
                     password=prepared.password,
                     schema=schema,
                     catalog_sources=partial(
-                        catalog_export_sources,
-                        catalog=self._catalog_service,
+                        prepared.catalog_sources,
                         log=self._log,
                         on_collected=lambda: stage(S.EXPORT_STAGE_WRITE),
                     ),
@@ -212,6 +210,7 @@ class KnxprojExportMixin(Declared):
                     cancelled=cancel_requested.is_set,
                     module_arguments=inputs.module_arguments,
                     group_object_trees=inputs.group_object_trees,
+                    outdated_couplers=inputs.outdated_couplers,
                     binary_data_transform=binary_data_for_export,
                 )
                 used_schema = result.schema
@@ -343,8 +342,11 @@ class KnxprojExportMixin(Declared):
         try:
             self._begin_progress(S.EXPORT_PROGRESS_TEXT.format(name=Path(dest).name))
             self._progress_cancel = cancel_export
-            self._myknx_thread = threading.Thread(target=_run, daemon=True)
-            self._myknx_thread.start()
+            self._myknx_thread = running_tasks.start(
+                S.EXPORT_PROGRESS_TEXT.format(name=Path(dest).name),
+                _run,
+                name="project-export",
+            )
         except Exception as e:
             self._progress_running = False
             prepared.cleanup()
@@ -470,7 +472,7 @@ class KnxprojExportMixin(Declared):
             return
         try:
             prepared = capture_export(
-                self._project_service, self._catalog_service.io_lock, session
+                self._project_service, self._catalog_service, session
             )
         except OtherProjectOpen:
             self._refuse_export(str(store))
@@ -503,7 +505,7 @@ class KnxprojExportMixin(Declared):
                 catalog_members: dict[str, bytes] = {}
                 try:
                     bundle = collect_manufacturer_bundle(
-                        prepared.program_refs, self._catalog_service
+                        prepared.program_refs, prepared.catalog
                     )
                     catalog_members = {
                         name: data
@@ -515,6 +517,7 @@ class KnxprojExportMixin(Declared):
                         "manufacturer bundle failed",
                         error=f"{type(e).__name__}: {e}",
                     )
+                prepared.products.check()
                 engine = make_engine(url_for(prepared.source))
                 try:
                     with Session(engine, autoflush=False) as session:
@@ -600,8 +603,11 @@ class KnxprojExportMixin(Declared):
             if window:
                 self._begin_progress(S.EXPORT_PROGRESS_TEXT.format(name=store.name))
                 self._progress_cancel = cancel_export
-            self._myknx_thread = threading.Thread(target=_run, daemon=True)
-            self._myknx_thread.start()
+            self._myknx_thread = running_tasks.start(
+                S.EXPORT_PROGRESS_TEXT.format(name=store.name),
+                _run,
+                name="project-export",
+            )
         except Exception as e:
             if window:
                 self._progress_running = False
@@ -834,7 +840,7 @@ class KnxprojExportMixin(Declared):
             return
         try:
             prepared = capture_export(
-                self._project_service, self._catalog_service.io_lock, session
+                self._project_service, self._catalog_service, session
             )
         except OtherProjectOpen:
             self._refuse_export(dest)
@@ -879,8 +885,7 @@ class KnxprojExportMixin(Declared):
                     password=prepared.password,
                     schema=schema,
                     catalog_sources=partial(
-                        catalog_export_sources,
-                        catalog=self._catalog_service,
+                        prepared.catalog_sources,
                         log=self._log,
                         on_collected=lambda: stage(S.EXPORT_STAGE_WRITE),
                     ),
@@ -890,6 +895,7 @@ class KnxprojExportMixin(Declared):
                     cancelled=cancel_requested.is_set,
                     module_arguments=inputs.module_arguments,
                     group_object_trees=inputs.group_object_trees,
+                    outdated_couplers=inputs.outdated_couplers,
                     binary_data_transform=binary_data_for_export,
                 )
                 if result.missing_references:
@@ -966,8 +972,11 @@ class KnxprojExportMixin(Declared):
         try:
             self._begin_progress(S.EXPORT_PROGRESS_TEXT.format(name=Path(dest).name))
             self._progress_cancel = cancel_export
-            self._myknx_thread = threading.Thread(target=_run, daemon=True)
-            self._myknx_thread.start()
+            self._myknx_thread = running_tasks.start(
+                S.EXPORT_PROGRESS_TEXT.format(name=Path(dest).name),
+                _run,
+                name="project-export",
+            )
         except Exception as e:
             self._progress_running = False
             prepared.cleanup()

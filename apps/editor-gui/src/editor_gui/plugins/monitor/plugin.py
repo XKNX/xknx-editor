@@ -150,13 +150,13 @@ class MonitorPlugin:
                 self._owner_guid, self._owner_name = current
             self.flush_current()
             self._persist = False
-            self._save_persist_settings()
+            self._save_setting("persist", False)
             return
         # Turn on: bind to the open project and keep what is recorded. An empty log is seeded
         # from the project's persisted file; a non-empty one (telegrams recorded before the user
         # switched persistence on) is written out, not discarded.
         self._persist = True
-        self._save_persist_settings()
+        self._save_setting("persist", True)
         current = self._current_project()
         if current is None:
             self._owner_guid = ""
@@ -173,12 +173,13 @@ class MonitorPlugin:
         if value == self._max_file_mb:
             return
         self._max_file_mb = value
-        self._save_persist_settings()
+        self._save_setting("max_file_mb", value)
 
-    def _save_persist_settings(self) -> None:
+    @staticmethod
+    def _save_setting(key: str, value: bool | int) -> None:
+        """Only the setting changed: another editor may have changed the others."""
         data = load_settings(_SETTINGS)
-        data["persist"] = self._persist
-        data["max_file_mb"] = self._max_file_mb
+        data[key] = value
         save_settings(_SETTINGS, data)
 
     def settings(self, open_folder: Callable[[Any], None]) -> list[Setting]:
