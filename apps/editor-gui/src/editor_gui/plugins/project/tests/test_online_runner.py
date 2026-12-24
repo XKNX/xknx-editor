@@ -79,6 +79,9 @@ class _Connection:
     def security_for(self, device: Any) -> None:
         return None
 
+    def secure_group_keys(self) -> dict[int, bytes]:
+        return {}
+
     def run_async(self, coro: Coroutine[Any, Any, Any]) -> Future[Any]:
         return asyncio.run_coroutine_threadsafe(coro, self.loop)
 

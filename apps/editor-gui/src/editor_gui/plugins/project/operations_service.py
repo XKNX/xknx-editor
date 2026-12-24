@@ -307,6 +307,7 @@ class OperationsService:
             name=device.name,
             scope=None,
             script=ScriptRun(button),
+            download_target=DownloadTarget.capture(self._api.project, device),
             origin=origin,
             ended=Future() if origin is not None else None,
         )

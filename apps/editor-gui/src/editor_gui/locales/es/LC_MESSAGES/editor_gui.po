@@ -388,6 +388,18 @@ msgstr[0] "No se ha importado {count} instalación más del archivo original ({f
 msgstr[1] "No se han importado {count} de instalaciones más del archivo original ({files}). Sus dispositivos y direcciones de grupo faltan aquí y en todas las exportaciones. Conserve el archivo original."
 msgstr[2] "No se han importado {count} instalaciones más del archivo original ({files}). Sus dispositivos y direcciones de grupo faltan aquí y en todas las exportaciones. Conserve el archivo original."
 
+msgid "{count} device of the original file was not imported ({devices}). It is missing here and in every export. Keep the original file."
+msgid_plural "{count} devices of the original file were not imported ({devices}). They are missing here and in every export. Keep the original file."
+msgstr[0] "No se ha importado {count} dispositivo del archivo original ({devices}). Falta aquí y en todas las exportaciones. Conserve el archivo original."
+msgstr[1] "No se han importado {count} de dispositivos del archivo original ({devices}). Faltan aquí y en todas las exportaciones. Conserve el archivo original."
+msgstr[2] "No se han importado {count} dispositivos del archivo original ({devices}). Faltan aquí y en todas las exportaciones. Conserve el archivo original."
+
+msgid "{count} device was imported without some of its data, which could not be read ({devices}). Check it before you program it."
+msgid_plural "{count} devices were imported without some of their data, which could not be read ({devices}). Check them before you program them."
+msgstr[0] "Se ha importado {count} dispositivo sin una parte de sus datos, que no se pudo leer ({devices}). Compruébelo antes de programarlo."
+msgstr[1] "Se han importado {count} de dispositivos sin una parte de sus datos, que no se pudo leer ({devices}). Compruébelos antes de programarlos."
+msgstr[2] "Se han importado {count} dispositivos sin una parte de sus datos, que no se pudo leer ({devices}). Compruébelos antes de programarlos."
+
 msgid "For example: {examples}"
 msgstr "Por ejemplo: {examples}"
 
