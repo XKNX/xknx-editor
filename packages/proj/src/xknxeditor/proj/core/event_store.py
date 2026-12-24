@@ -9,17 +9,21 @@ is also compared with the state before it for KNX Data Secure: a link, an addres
 device can change the security tables of others, whose group communication is not loaded then. Not
 compared are steps that cannot change them: a parameter edit that shows and hides group objects
 without links, and those :mod:`.security_steps` tells.
+
+A step brings its rows back with the ids it remembers. SQLite gives the id of a removed row to the
+next one, and some rows are stored past the history (what a calculation of a device writes). So
+the rows of a device get their ids here, none a second time (see ``EventStore._number_rows``).
 """
 
 import json
 import sqlite3
-from collections.abc import Callable, Collection, Generator, Sequence
+from collections.abc import Callable, Collection, Generator, Iterable, Sequence
 from contextlib import contextmanager
 from dataclasses import dataclass
 from datetime import UTC, datetime
-from typing import Any, NamedTuple
+from typing import Any, NamedTuple, cast
 
-from sqlalchemy import delete, inspect, select
+from sqlalchemy import delete, func, inspect, select
 from sqlalchemy import event as sa_event
 from sqlalchemy.orm import ORMExecuteState, Session
 
@@ -73,7 +77,16 @@ from xknxeditor.proj.core.events import (
 from xknxeditor.proj.core.ga_security import device_security_tables
 from xknxeditor.proj.core.modified import stamp_modified
 from xknxeditor.proj.core.security_steps import leaves_tables
-from xknxeditor.proj.models import ComObjectLink, Device, Project, ProjectTimes
+from xknxeditor.proj.models import (
+    ComObject,
+    ComObjectLink,
+    Device,
+    DeviceBinaryData,
+    ModuleInstance,
+    Parameter,
+    Project,
+    ProjectTimes,
+)
 from xknxeditor.proj.models import Event as EventModel
 
 # The steps that can change which group addresses are secured, or who sends on them.
@@ -129,6 +142,34 @@ _NOT_IN_TABLES = (EventModel, Project, ProjectTimes)
 _DEVICE_NOT_IN_TABLES = frozenset(
     {*LOADED_FIELDS, "loaded_revision", "last_modified", "filter_table_digest"}
 )
+
+
+# The rows of a device that are also added past the history. Links are not: a step may leave
+# their ids to SQLite, which gives its redo the same ones (see RebindDeviceComObjects).
+_NUMBERED = (Parameter, ModuleInstance, ComObject, DeviceBinaryData)
+
+
+def _highest_number(data: Any) -> int:
+    """The highest whole number in the data of an event, so at least the highest row id it
+    remembers, wherever it keeps that. Other numbers (addresses, counters) only leave a gap in
+    the ids. Domain addresses do not count, as they can have 48 bits."""
+    highest = 0
+    waiting = [data]
+    while waiting:
+        node = waiting.pop()
+        if isinstance(node, dict):
+            for key, value in cast("dict[str, Any]", node).items():
+                if key == "renamed":
+                    # UpdateDeviceApplication keeps these ids as text: [kind, id, old, new].
+                    rows = cast("list[list[Any]]", value)
+                    waiting.append([int(row[1]) for row in rows if len(row) == 4])
+                elif not key.endswith("domain_address"):
+                    waiting.append(value)
+        elif isinstance(node, list):
+            waiting.extend(cast("list[Any]", node))
+        elif type(node) is int and node > highest:
+            highest = node
+    return highest
 
 
 def _changes_security(event: Event) -> bool:
@@ -238,6 +279,48 @@ class EventStore:
         self._keeping = 0
         # Whether the devices a step affects may change (see check_steps).
         self._refusal: Callable[[Collection[int]], str | None] | None = None
+        # The highest id of a row of _NUMBERED that is or was there, or that a step remembers.
+        # The history is read for it when the first row is added.
+        self._highest_id = max(map(self._last_id, _NUMBERED))
+        self._history_read = False
+        sa_event.listen(session, "before_flush", self._number_rows)
+
+    def _last_id(self, model: type[Any]) -> int:
+        return self._session.connection().scalar(select(func.max(model.id))) or 0
+
+    def _number_rows(self, session: Session, *_args: object) -> None:
+        """Give new rows of a device ids that no row had before and no step remembers."""
+        for row in session.deleted:
+            # Another program can have added it. The step remembers it now.
+            if isinstance(row, _NUMBERED):
+                self._highest_id = max(self._highest_id, row.id)
+        new = [row for row in session.new if isinstance(row, _NUMBERED)]
+        new = [row for row in new if cast("int | None", row.id) is None]
+        if not new:
+            return
+        self._read_history()
+        # Another program can have added rows.
+        for model in {type(row) for row in new}:
+            self._highest_id = max(self._highest_id, self._last_id(model))
+        for row in new:
+            self._highest_id += 1
+            row.id = self._highest_id
+
+    def _read_history(self) -> None:
+        """Learn, once, the ids the steps of the project remember. The ids of later steps are
+        known when their rows are added."""
+        if self._history_read:
+            return
+        history = self._session.connection().execute(
+            select(EventModel.data), execution_options={"yield_per": 100}
+        )
+        self._note_ids(history.scalars())
+        self._history_read = True
+
+    def _note_ids(self, steps: Iterable[Any]) -> None:
+        """Take the ids that the data of ``steps`` remembers as given."""
+        for data in steps:
+            self._highest_id = max(self._highest_id, _highest_number(data))
 
     @contextmanager
     def check_steps(
@@ -503,9 +586,13 @@ class EventStore:
             # Consecutive edits have no redo branch to discard. After opening or
             # redoing it may still be unknown, even with the cursor at zero.
             if self._can_redo is not False:
-                self._session.execute(
-                    delete(EventModel).where(EventModel.id > self._cursor)
+                dropped = self._session.execute(
+                    delete(EventModel)
+                    .where(EventModel.id > self._cursor)
+                    .returning(EventModel.data)
                 )
+                # A rollback (of a trial) brings them back.
+                self._note_ids(dropped.scalars())
 
             self._run(event, event.apply, undo=False)
             stamp_modified(self._session, event)

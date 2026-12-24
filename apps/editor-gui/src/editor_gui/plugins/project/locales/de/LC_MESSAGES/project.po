@@ -2517,6 +2517,15 @@ msgstr "Kanal {n}"
 msgid "Program DCA State"
 msgstr "DCA-Zustand programmieren"
 
+msgid "Program DCA State…"
+msgstr "DCA-Zustand programmieren…"
+
+msgid "Program {device}? Its DALI configuration is replaced with the one saved in the project."
+msgstr "{device} programmieren? Die DALI-Konfiguration des Geräts wird durch die im Projekt gespeicherte ersetzt."
+
+msgid "The project changed while the question was open. Nothing was programmed. Please try again."
+msgstr "Das Projekt hat sich geändert, während die Frage offen war. Es wurde nichts programmiert. Bitte erneut versuchen."
+
 msgid "Sends the DALI device settings to the gateway as property values."
 msgstr "Sendet die DALI-Geräteeinstellungen als Eigenschaftswerte an das Gateway."
 
@@ -3430,6 +3439,14 @@ msgid_plural "Added {count} group addresses to '{target}'."
 msgstr[0] "{count} Gruppenadresse in '{target}' eingefügt."
 msgstr[1] "{count} Gruppenadressen in '{target}' eingefügt."
 
+msgid "Delete '{name}' and every device in it? This can be undone."
+msgstr "'{name}' und alle Geräte darin löschen? Dies kann rückgängig gemacht werden."
+
+msgid "This also deletes the KNX Secure key of {count} device that was downloaded securely. Without its key, the device can only be used again after a reset by hand. Keep a copy of the project, or unload or reset the device first."
+msgid_plural "This also deletes the KNX Secure keys of {count} devices that were downloaded securely. Without its key, a device can only be used again after a reset by hand. Keep a copy of the project, or unload or reset these devices first."
+msgstr[0] "Damit wird auch der KNX-Secure-Schlüssel von {count} Gerät gelöscht, das sicher geladen wurde. Ohne seinen Schlüssel lässt sich das Gerät erst nach einem Zurücksetzen von Hand wieder verwenden. Bewahren Sie eine Kopie des Projekts auf, oder entladen Sie das Gerät vorher oder setzen Sie es zurück."
+msgstr[1] "Damit werden auch die KNX-Secure-Schlüssel von {count} Geräten gelöscht, die sicher geladen wurden. Ohne seinen Schlüssel lässt sich ein Gerät erst nach einem Zurücksetzen von Hand wieder verwenden. Bewahren Sie eine Kopie des Projekts auf, oder entladen Sie diese Geräte vorher oder setzen Sie sie zurück."
+
 msgid "Remove {count} device"
 msgid_plural "Remove {count} devices"
 msgstr[0] "{count} Gerät entfernen"
@@ -3808,6 +3825,18 @@ msgstr "Farbe"
 
 msgid "Transparency"
 msgstr "Transparenz"
+
+msgid "Not saved yet: {pages}. These changes are lost when the project or the editor is closed."
+msgstr "Noch nicht gespeichert: {pages}. Diese Änderungen gehen verloren, wenn das Projekt oder der Editor geschlossen wird."
+
+msgid "The stored page was changed meanwhile. Overwrite it with your changes, or discard them to see it."
+msgstr "Die gespeicherte Seite wurde inzwischen geändert. Überschreiben Sie sie mit Ihren Änderungen oder verwerfen Sie diese, um sie zu sehen."
+
+msgid "Overwrite Stored Page"
+msgstr "Gespeicherte Seite überschreiben"
+
+msgid "Discard Changes"
+msgstr "Änderungen verwerfen"
 
 msgid "Program Symbols…"
 msgstr "Symbole programmieren…"
