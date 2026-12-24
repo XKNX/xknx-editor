@@ -99,12 +99,14 @@ class SettingsPagesMixin(Declared):
     def _apply_memory_use(self) -> None:
         """Size what stays in memory to switch between devices (see :mod:`memory_use`):
         at the start and when the setting changes."""
-        from editor_gui.memory_use import available_memory, memory_use
+        from editor_gui.memory_use import applications_now, available_memory, memory_use
         from xknxeditor.prod.application import set_resident_budget
 
         mode = self._memory_use()
         use = memory_use(mode, available_memory() if mode == "automatic" else None)
-        set_resident_budget(use.applications)
+        set_resident_budget(
+            use.applications, now=applications_now if mode == "automatic" else None
+        )
         self._project_service.set_resident_devices(use.devices)
         self._log.info(
             "memory use",

@@ -358,6 +358,12 @@ msgstr "Deze locatie staat op een netwerkstation:\n{home}\n\nKNX-projectbestande
 msgid "Use a Local Copy"
 msgstr "Lokale kopie gebruiken"
 
+msgid "Folder Not Writable"
+msgstr "Map niet beschrijfbaar"
+
+msgid "The editor cannot write to this folder:\n{folder}\n\nChoose another folder for the project."
+msgstr "De editor kan niet naar deze map schrijven:\n{folder}\n\nKies een andere map voor het project."
+
 msgid "Two Versions of the Project"
 msgstr "Twee versies van het project"
 

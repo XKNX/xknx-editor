@@ -153,9 +153,11 @@ class TelegramView:
         notify: Callable[[str], None] | None = None,
         on_select_device: Callable[[int], None] | None = None,
         saved_with_project: Callable[[], bool] | None = None,
+        get_current_index: Callable[[], ProjectIndex] | None = None,
     ) -> None:
         """``saved_with_project``: whether the telegrams are kept in a file of the project, which
-        is emptied or replaced together with them."""
+        is emptied or replaced together with them. ``get_current_index``: for what leaves the
+        window (a copy, a printout), as the one it draws can be a few frames behind an edit."""
         self.kind = kind
         self._service = service
         self._connection = connection
@@ -191,6 +193,7 @@ class TelegramView:
         self._message: tuple[str, bool] | None = None
         self._replay_reported: tuple[int, bool] | None = None
         self._last_index = ProjectIndex()
+        self._get_current_index = get_current_index or (lambda: self._last_index)
         # Columns the user has not hidden, from left to right, as of the last frame.
         self._enabled_columns: list[int] = list(PRINT_COLUMNS)
         # Start in the compact column set; the "Show extended information" toggle next to the
@@ -710,10 +713,11 @@ class TelegramView:
         per line, the shown columns separated by tabs."""
         records = [r for r in self._view if r.number in self.selected] or self._view
         columns = self._enabled_columns
-        key = (self._last_index.revision, get_locale())
+        index = self._get_current_index()
+        key = (index.revision, get_locale())
         lines = ["\t".join(COLUMNS[column].label for column in columns)]
         for record in records:
-            cells = record_cells(record, self._last_index, key)
+            cells = record_cells(record, index, key)
             lines.append(
                 "\t".join(
                     cells[column].replace("\r\n", " ").translate(_SEPARATORS)
@@ -951,7 +955,7 @@ class TelegramView:
                 if action == "export":
                     self._export(records, state)
                 else:
-                    self._print(records, self._last_index)
+                    self._print(records, self._get_current_index())
         end_dialog()
 
     def _poll_dialogs(self) -> None:

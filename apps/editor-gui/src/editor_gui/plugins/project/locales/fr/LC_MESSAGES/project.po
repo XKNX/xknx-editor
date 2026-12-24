@@ -664,6 +664,9 @@ msgstr "Les mots de passe ne correspondent pas."
 msgid "A project with KNX Secure devices needs a password: it protects their keys in the project and in its exports."
 msgstr "Un projet comportant des participants KNX Secure nécessite un mot de passe : il protège leurs clés dans le projet et dans ses exportations."
 
+msgid "The history of this project still holds keys of KNX Secure devices. Without a password they would be readable in the project file."
+msgstr "L'historique de ce projet contient encore des clés de participants KNX Secure. Sans mot de passe, elles seraient lisibles dans le fichier du projet."
+
 msgid "No project log entries"
 msgstr "Aucune entrée dans le journal du projet"
 
@@ -1607,6 +1610,9 @@ msgstr "Le fabricant configure ce participant avec sa propre boîte de dialogue 
 
 msgid "The manufacturer programs this device with its own plugin; the standard download is used here."
 msgstr "Le fabricant programme ce participant avec son propre plugin ; le téléchargement standard est utilisé ici."
+
+msgid "The manufacturer programs this device with its own plugin, which may write more to it than the standard download. The standard download is enough only if the device has already been programmed with the plugin and has not been unloaded since."
+msgstr "Le fabricant programme ce participant avec son propre plugin, qui peut y écrire plus que le téléchargement standard. Le téléchargement standard ne suffit que si le participant a déjà été programmé avec le plugin et n'a pas été déchargé depuis."
 
 msgid "The manufacturer keeps part of this device's data with its own plugin, which is not available here."
 msgstr "Le fabricant gère une partie des données de ce participant avec son propre plugin, qui n'est pas disponible ici."
@@ -6052,6 +6058,15 @@ msgstr "La réinitialisation a été envoyée, mais l'appareil ne l'a pas confir
 msgid "The restart was sent, but the device did not confirm it. Some devices ignore this command, others restart without confirming it, so check the device. If it did not restart, use “{button}”."
 msgstr "Le redémarrage a été envoyé, mais l'appareil ne l'a pas confirmé. Certains appareils ignorent cette commande, d'autres redémarrent sans la confirmer ; vérifiez donc l'appareil. Si l'appareil n'a pas redémarré, utilisez « {button} »."
 
+msgid "The restart was sent, but the connection was disturbed. Check whether the device restarted, and restart it again if it did not."
+msgstr "Le redémarrage a été envoyé, mais la connexion a été perturbée. Vérifiez si l'appareil a redémarré, sinon redémarrez-le à nouveau."
+
+msgid "The operation is complete, but the connection was disturbed when the device was restarted. Check whether the device restarted. If it did not, use “{button}”."
+msgstr "L'opération est terminée, mais la connexion a été perturbée lors du redémarrage de l'appareil. Vérifiez si l'appareil a redémarré. Sinon, utilisez « {button} »."
+
+msgid "The operation is complete, but the device did not take the restart and is still running as before. Use “{button}”. If that does not help, disconnect the device from the bus for a moment."
+msgstr "L'opération est terminée, mais l'appareil n'a pas exécuté le redémarrage et continue de fonctionner comme avant. Utilisez « {button} ». Si cela n'aide pas, débranchez un instant l'appareil du bus."
+
 msgid "The device refused the reset (error code {code})."
 msgstr "L'appareil a refusé la réinitialisation (code d'erreur {code})."
 
@@ -6076,6 +6091,9 @@ msgstr "La copie locale de {home} de l'éditeur est endommagée, le fichier sur 
 msgid "{home} cannot be reached. The editor's local copy was opened instead."
 msgstr "{home} est inaccessible. La copie locale de l'éditeur a été ouverte à la place."
 
+msgid "The editor cannot write to the folder {path}, so it can only work on a local copy of the project. Your changes stay in this copy until the folder can be written to. To save the project somewhere else, use {save_as}."
+msgstr "L'éditeur ne peut pas écrire dans le dossier {path} et ne peut donc travailler que sur une copie locale du projet. Vos modifications restent dans cette copie tant qu'il n'est pas possible d'écrire dans le dossier. Pour enregistrer le projet ailleurs, utilisez {save_as}."
+
 msgid "The project could not be written to {home}: {error}\nYour changes are kept in the editor's local copy. To try again, open the project and close it."
 msgstr "Le projet n'a pas pu être écrit dans {home} : {error}\nVos modifications sont conservées dans la copie locale de l'éditeur. Pour réessayer, ouvrez le projet et fermez-le."
 
@@ -6088,20 +6106,14 @@ msgstr "Liés : {addresses}"
 msgid "Pairs that already share a group address are left out, unless you enter a new one."
 msgstr "Les paires qui partagent déjà une adresse de groupe sont ignorées, sauf si vous en saisissez une nouvelle."
 
-msgid "Switch Programming LED On"
-msgstr "Allumer la LED de programmation"
+msgid "Switch Programming Mode On"
+msgstr "Activer le mode de programmation"
 
-msgid "Switch Programming LED Off"
-msgstr "Éteindre la LED de programmation"
+msgid "Switch Programming Mode Off"
+msgstr "Désactiver le mode de programmation"
 
-msgid "Shows which of several devices this one is. While its programming LED is on, the device is in programming mode. The LED goes off by itself after 10 minutes, before a download, and when you disconnect, close the project or exit."
-msgstr "Montre lequel de plusieurs participants est celui-ci. Tant que sa LED de programmation est allumée, le participant est en mode programmation. La LED s'éteint d'elle-même après 10 minutes, avant un téléchargement et lorsque vous vous déconnectez, fermez le projet ou quittez."
-
-msgid "The programming LED of {device} is switched off first."
-msgstr "La LED de programmation de {device} est d'abord éteinte."
-
-msgid "The programming LED is on and goes off in {time}."
-msgstr "La LED de programmation est allumée et s'éteint dans {time}."
+msgid "The device is in programming mode, its programming LED is on. This ends in {time}."
+msgstr "L'appareil est en mode de programmation, sa LED de programmation est allumée. Ce mode prend fin dans {time}."
 
 msgid "{device} did not confirm that its programming LED is off. If it is still on, the device may take the next individual address that is assigned. Check the LED on the device."
 msgstr "{device} n'a pas confirmé que sa LED de programmation est éteinte. Si elle est encore allumée, le participant peut prendre la prochaine adresse individuelle attribuée. Vérifiez la LED sur le participant."
@@ -6111,12 +6123,6 @@ msgstr "La LED de programmation de {device} est allumée et n'a pas pu être ét
 
 msgid "The programming LED of {address} can't be switched from here: the editor does not know how for this type of device ({mask}). Press the programming button on the device instead."
 msgstr "La LED de programmation de {address} ne peut pas être commandée d'ici : l'éditeur ne sait pas comment faire pour ce type de participant ({mask}). Appuyez plutôt sur le bouton de programmation du participant."
-
-msgid "Not possible while a bus operation is running or waiting"
-msgstr "Impossible tant qu'une opération sur le bus est en cours ou en attente"
-
-msgid "Block Bus Writes is on (Settings > Connection)"
-msgstr "« Bloquer les écritures sur le bus » est activé (Paramètres > Connexion)"
 
 msgid "{device} did not confirm that its programming LED is off, and may take the address meant for another device. Check the LED on the device, then try again."
 msgstr "{device} n'a pas confirmé que sa LED de programmation est éteinte et peut prendre l'adresse destinée à un autre participant. Vérifiez la LED sur le participant, puis réessayez."
@@ -6255,6 +6261,9 @@ msgstr "L'adresse {address} a été écrite, mais aucun appareil n'y est joignab
 
 msgid "The device got the address {address}, but did not answer any more after its restart. Nothing of its application was written. Start the download again once the device is running."
 msgstr "L'appareil a reçu l'adresse {address}, mais n'a plus répondu après son redémarrage. Rien de son application n'a été écrit. Relancez la programmation dès que l'appareil fonctionne."
+
+msgid "The device at {address} did not take the restart and is still running as before. Start the operation again. If it fails again, disconnect the device from the bus for a moment."
+msgstr "L'appareil à l'adresse {address} n'a pas exécuté le redémarrage et continue de fonctionner comme avant. Relancez l'opération. Si elle échoue à nouveau, débranchez un instant l'appareil du bus."
 
 msgid "The device at {address} stopped responding. Start the operation again."
 msgstr "L'appareil à l'adresse {address} ne répond plus. Relancez l'opération."

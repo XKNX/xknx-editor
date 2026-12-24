@@ -1,7 +1,6 @@
 """The compact gate indexes preserve the placement maps and survive parse-cache pickling."""
 
 import io
-import pickle
 import re
 from pathlib import Path
 from typing import cast
@@ -10,7 +9,7 @@ import pytest
 
 from xknxeditor.prod import parse_application_xml
 from xknxeditor.prod.loader import load
-from xknxeditor.prod.parse_cache import _CompactPickler
+from xknxeditor.prod.parse_cache import _dump_entry, _read_entry
 from xknxeditor.prod.parser_v2.dynamic import DynamicTreeBuilder, DynamicUI, _GateIndex
 
 _FIXTURES = Path(__file__).parents[1] / "fixtures"
@@ -49,8 +48,9 @@ def test_gate_indexes_round_trip(
     ui = DynamicUI(program, tree_builder=tree)
 
     data = io.BytesIO()
-    _CompactPickler(data).dump(tree)
-    restored = cast("DynamicTreeBuilder", pickle.loads(data.getvalue()))
+    _dump_entry(tree, data)
+    data.seek(0)
+    restored = cast("DynamicTreeBuilder", _read_entry(data))
     cached_ui = DynamicUI(program, tree_builder=restored)
     for builder, evaluator in ((tree, ui), (restored, cached_ui)):
         assert builder.parameter_gates.as_dict() == parameter

@@ -420,7 +420,10 @@ class Device(_SourcePuid, Base):
     )
     # Counts what changed the device or its loaded state for good (a download, an unload, a
     # reset): undo marks a part as loaded again only while it is what it was at the edit.
-    loaded_revision: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    # The default in the database is for editors up to 0.18.0, which add a device without it.
+    loaded_revision: Mapped[int] = mapped_column(
+        Integer, nullable=False, default=0, server_default="0"
+    )
     # A digest of the filter table a coupler was last loaded with. Its table follows from the
     # links of all the other devices, so no change of the coupler itself tells that it is outdated.
     # None while it is not known (loaded by an earlier version), empty when only that it is

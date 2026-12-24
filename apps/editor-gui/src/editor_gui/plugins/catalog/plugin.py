@@ -355,7 +355,9 @@ class CatalogPlugin:
         """Number of open-project devices that deleting ``product`` leaves unloadable, or ``None``
         when the product is not in the local catalog."""
         deletion = self._api.catalog.plan_delete_product(
-            product.product_ref_id, product.hardware2program_ref_id
+            product.product_ref_id,
+            product.hardware2program_ref_id,
+            needed=self._api.project.product_data_in_use(),
         )
         if deletion is None:
             return None
@@ -369,7 +371,9 @@ class CatalogPlugin:
             # reads bail instead of seeing the catalog and the project out of step.
             with self._api.catalog.io_lock:
                 deletion = self._api.catalog.delete_product(
-                    ref, product.hardware2program_ref_id
+                    ref,
+                    product.hardware2program_ref_id,
+                    needed=self._api.project.product_data_in_use(),
                 )
                 if deletion is not None:
                     self._api.project.forget_deleted_product(deletion, rebuild=True)

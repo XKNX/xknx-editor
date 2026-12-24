@@ -89,6 +89,8 @@ class Device:
     # It answers a read of any serial number, with its own.
     answers_any_serial: bool = False
     restarts: int = 0
+    # How many restarts it does not get, as if they were lost on the way.
+    lost_restarts: int = 0
     # Seconds it is off the bus after a restart.
     restart_time: float = 0.0
     off_until: float = 0.0
@@ -328,7 +330,7 @@ class AddressBus:
         elif isinstance(control, tpci.TDataConnected | tpci.TDataIndividual):
             self._note_payload(to, there, data)
             for device in there:
-                if device.busy:
+                if device.busy or self._loses(device, data):
                     continue
                 if isinstance(control, tpci.TDataConnected) and device.acknowledges:
                     self._send_control(
@@ -336,6 +338,15 @@ class AddressBus:
                     )
                 if device.answers and device.acknowledges:
                     self._answer(device, data)
+
+    def _loses(self, device: Device, data: CEMILData) -> bool:
+        payload = data.payload
+        if isinstance(payload, apci.SecureAPDU):
+            payload = self._decrypted(device, data, payload)
+        if not isinstance(payload, apci.Restart) or not device.lost_restarts:
+            return False
+        device.lost_restarts -= 1
+        return True
 
     def _note_payload(self, to: str, there: list[Device], data: CEMILData) -> None:
         payload = data.payload

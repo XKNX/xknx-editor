@@ -11,11 +11,13 @@ from unittest.mock import MagicMock
 
 from editor_gui.device_plugins import (
     DevicePlugins,
+    PluginConfirmation,
     configuration_apps,
     device_plugins,
     download_needs_plugin_confirmation,
     download_overwrites_plugin_config,
     parameters_in_plugin,
+    plugin_confirmation,
 )
 from editor_gui.plugins.catalog.service import CatalogService
 from editor_gui.plugins.connection.service import LOG_ONLY, ConnectionService
@@ -99,13 +101,15 @@ def test_program_device_without_plugin_after_confirmation() -> None:
 def test_catalog_reads_the_hardware_flag() -> None:
     catalog = cast(Any, object.__new__(CatalogService))
     catalog._io_lock = threading.RLock()
+    catalog._facts = {}
     catalog._service = MagicMock()
     catalog._service.get_hardware.return_value = SimpleNamespace(
-        no_download_without_plugin=True
+        no_download_without_plugin=True, is_ip_enabled=False
     )
     assert catalog.requires_download_plugin("M-0083_H-89-1_HP-0057-10-DCE9")
     catalog._service.get_hardware.assert_called_once_with("M-0083_H-89-1")
     catalog._service.get_hardware.return_value = None
+    catalog._facts.clear()
     assert not catalog.requires_download_plugin("M-0083_H-89-1_HP-0057-10-DCE9")
 
 
@@ -153,30 +157,72 @@ def test_parameters_in_the_manufacturer_plugin() -> None:
     )
     assert not parameters_in_plugin(_device(ui_only))
     assert not parameters_in_plugin(_device(None))
-    # A plugin that performs its own device write (download / data-handler) actually keeps
-    # values out of the standard pages; so does hardware that refuses a plain download.
-    writes_data = SimpleNamespace(
-        ets_ui_plugin=None,
-        ets_download_plugin="{A}",
-        ets_data_handler=None,
-        requires_external_software=False,
+    # A plugin with a dialog that also writes the device itself keeps the values to itself (the
+    # Busch-Jaeger 6108); so does a data handler, and hardware that refuses a plain download.
+    assert parameters_in_plugin(_device(_download_plugin(dialog=True)))
+    assert parameters_in_plugin(
+        _device(_download_plugin(download=False, data_handler=True))
     )
-    assert parameters_in_plugin(_device(writes_data))
-    data_handler = SimpleNamespace(
-        ets_ui_plugin=None,
-        ets_download_plugin=None,
-        ets_data_handler="{B}",
-        requires_external_software=False,
-    )
-    assert parameters_in_plugin(_device(data_handler))
     assert parameters_in_plugin(_device(None, required=True))
 
 
+def test_a_plugin_that_only_downloads_leaves_the_parameters_on_the_standard_pages() -> (
+    None
+):
+    """A plugin that only programs the device (Merten ARGUS 6306xx) has no dialog: ETS edits the
+    parameters on the standard pages, and they have memory locations a download writes."""
+    assert not parameters_in_plugin(_device(_download_plugin()))
+    # Also for data converted from before ETS4, as the ARGUS': the locations decide.
+    converted = _device(_download_plugin(), converted=True)
+    assert not parameters_in_plugin(converted)
+    # Programming it still needs the confirmation: the plugin writes more than the parameters.
+    assert download_needs_plugin_confirmation(converted)
+
+
+def test_a_download_plugin_without_stored_parameters_keeps_them() -> None:
+    """A plugin that builds the whole image itself (Ingenium): a download here would not carry
+    an edited value to the device."""
+    assert parameters_in_plugin(_device(_download_plugin(), stored=False))
+
+
+def test_a_download_plugin_on_hardware_that_needs_it_keeps_the_parameters() -> None:
+    assert parameters_in_plugin(_device(_download_plugin(), required=True))
+
+
+def test_a_dialog_the_editor_has_pages_for_still_keeps_the_parameters() -> None:
+    """Native pages (Gira DALI gateways) switch off the note on the dialog, not the plugin."""
+    device = _device(_download_plugin(dialog=True))
+    device.app.id = "M-0008_A-C020-13-ABCD"
+    assert not device_plugins(device).user_interface
+    assert parameters_in_plugin(device)
+
+
+def test_the_reason_to_confirm_a_download_without_the_plugin() -> None:
+    assert (
+        plugin_confirmation(_device(None, required=True)) is PluginConfirmation.HARDWARE
+    )
+    # Only the plugin has the configuration: Busch-Jaeger 6108, Ingenium.
+    in_plugin = (
+        _device(
+            _download_plugin(data_handler=True, dialog=True),
+            converted=True,
+            stored=False,
+        ),
+        _device(_download_plugin(), stored=False),
+        _device(_download_plugin(), converted=True, required=True),
+    )
+    for device in in_plugin:
+        assert plugin_confirmation(device) is PluginConfirmation.CONFIGURATION
+    # The parameters are written, but the plugin may write more: Merten ARGUS 6306xx.
+    argus = _device(_download_plugin(), converted=True)
+    assert plugin_confirmation(argus) is PluginConfirmation.INCOMPLETE
+
+
 def _download_plugin(
-    download: bool = True, data_handler: bool = False
+    download: bool = True, data_handler: bool = False, dialog: bool = False
 ) -> SimpleNamespace:
     return SimpleNamespace(
-        ets_ui_plugin=None,
+        ets_ui_plugin="{C}" if dialog else None,
         ets_download_plugin="{A}" if download else None,
         ets_data_handler="{B}" if data_handler else None,
         requires_external_software=False,

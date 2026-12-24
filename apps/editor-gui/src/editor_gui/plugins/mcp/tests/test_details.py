@@ -616,7 +616,7 @@ async def test_catalog_export_leaves_out_the_project(tmp_path: Path) -> None:
         )
         assert result.is_error
         assert result.content[0].text == CatalogS.EXPORT_KNXPROD_NO_CATALOG.format(  # type: ignore[union-attr]
-            name=program
+            name="Button interface, 2-gang Komfort"
         )
 
 

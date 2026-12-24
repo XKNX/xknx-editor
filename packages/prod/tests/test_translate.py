@@ -1,5 +1,6 @@
 """Tests for the KNX language-translation overlay (:mod:`xknxeditor.prod.translate`)."""
 
+import copy
 import dataclasses
 from dataclasses import dataclass, field
 from enum import Enum
@@ -9,13 +10,18 @@ from typing import Any, List  # noqa: UP035
 import pytest
 
 from xknxeditor.namespaces import detect_version
+from xknxeditor.namespaces.intermediate.knx import Knx
 from xknxeditor.namespaces.intermediate.language_data_t import LanguageData
+from xknxeditor.namespaces.intermediate.manufacturer_data_t_manufacturer import (
+    ManufacturerDataManufacturer,
+)
 from xknxeditor.prod.archive import Archive
 from xknxeditor.prod.data import to_ir
 from xknxeditor.prod.translate import (
     _index_by_id,
     _pick_language,
     apply_translations,
+    take_translations,
 )
 
 _FIXTURE = Path(__file__).parent / "fixtures" / "gira_2gang_button_interface.knxprod"
@@ -219,3 +225,54 @@ def test_index_follows_a_field_that_is_not_clearly_free_of_records(
     record = _Record(id="r")
     assert _index_by_id(cls("", record)) == {"r": record}
     assert _index_by_id(cls("", ["", record])) == {"r": record}
+
+
+def _fixture_ir(default: str) -> tuple[Knx, ManufacturerDataManufacturer]:
+    """The fixture's application as if written in ``default``: its en-US texts are a
+    translation then."""
+    with Archive(str(_FIXTURE)) as archive:
+        mid = sorted(archive.manufacturer_ids)[0]
+        _app_id, xml = next(iter(archive.get_application_xmls(mid).items()))
+    knx = to_ir(xml, detect_version(xml))
+    assert knx.manufacturer_data is not None
+    manufacturer = knx.manufacturer_data.manufacturer[0]
+    assert manufacturer.application_programs is not None
+    manufacturer.application_programs.application_program[0].default_language = default
+    assert manufacturer.languages is not None
+    (english,) = manufacturer.languages.language
+    french = copy.deepcopy(english)
+    french.identifier = "fr-FR"
+    for unit in french.translation_unit:
+        del unit.translation_element[::3]
+        for element in unit.translation_element:
+            for translation in element.translation:
+                translation.text += " (fr)"
+    # The last of two texts for the same field counts.
+    again = copy.deepcopy(french.translation_unit[0].translation_element[0])
+    again.translation[0].text = "last"
+    french.translation_unit[-1].translation_element.append(again)
+    manufacturer.languages.language.append(french)
+    return knx, manufacturer
+
+
+@pytest.mark.parametrize("wanted", ["en-US", "fr", "it-IT,fr-FR", "de-DE", "it-IT"])
+def test_translations_taken_out_give_the_same_texts(wanted: str) -> None:
+    knx, _ = _fixture_ir("de-DE")
+    taken_from, manufacturer = _fixture_ir("de-DE")
+    assert knx == taken_from
+    apply_translations(knx, wanted)
+
+    (translations,) = take_translations(taken_from)
+    assert manufacturer.languages is None
+    translations.apply(wanted)
+
+    assert knx.manufacturer_data is not None
+    expected = knx.manufacturer_data.manufacturer[0]
+    expected.languages = None
+    assert taken_from == knx
+
+
+def test_an_ir_without_translations_has_none_to_take() -> None:
+    knx, manufacturer = _fixture_ir("de-DE")
+    manufacturer.languages = None
+    assert take_translations(knx) == []

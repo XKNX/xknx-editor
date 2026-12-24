@@ -820,6 +820,12 @@ msgstr "Dieser Speicherort liegt auf einem Netzlaufwerk:\n{home}\n\nKNX-Projektd
 msgid "Use a Local Copy"
 msgstr "Lokale Kopie verwenden"
 
+msgid "Folder Not Writable"
+msgstr "Ordner nicht beschreibbar"
+
+msgid "The editor cannot write to this folder:\n{folder}\n\nChoose another folder for the project."
+msgstr "Der Editor kann nicht in diesen Ordner schreiben:\n{folder}\n\nWählen Sie einen anderen Ordner für das Projekt."
+
 msgid "Two Versions of the Project"
 msgstr "Zwei Versionen des Projekts"
 

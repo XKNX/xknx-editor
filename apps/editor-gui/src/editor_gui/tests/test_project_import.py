@@ -726,6 +726,53 @@ def test_closing_the_editor_waits_for_the_import_that_holds_the_project(
     app.assert_nothing_changed()
 
 
+@pytest.mark.parametrize("step", ["prepare_views", "get_import_notes"])
+def test_closing_the_editor_waits_for_what_the_import_reads_at_its_end(
+    app: _ImportApp, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, step: str
+) -> None:
+    service = app._project_service
+    closed_or_waits = threading.Event()
+
+    def close() -> None:
+        # What the exit does, from the UI thread (see KnxGuiApp.shutdown).
+        if service.io_lock.acquire(blocking=False):
+            try:
+                service.close()
+            finally:
+                service.io_lock.release()
+        closed_or_waits.set()
+        service.close()
+
+    closing = threading.Thread(target=close)
+    read = getattr(ProjectService, step)
+
+    def close_meanwhile(self: ProjectService) -> Any:
+        if closing.ident is None:
+            closing.start()
+            assert closed_or_waits.wait(60)
+        return read(self)
+
+    if step == "get_import_notes":
+        # Preparing the views reads the notes too, while it holds the project.
+        prepare = ProjectService.prepare_views
+
+        def then_close(self: ProjectService) -> None:
+            prepare(self)
+            monkeypatch.setattr(ProjectService, step, close_meanwhile)
+
+        monkeypatch.setattr(ProjectService, "prepare_views", then_close)
+    else:
+        monkeypatch.setattr(ProjectService, step, close_meanwhile)
+    with monkeypatch.context() as patch:
+        patch.setattr(knxproj_import, "_build_device", _full)
+        app.import_file(_archive(tmp_path), tmp_path / "new.xknx")
+    closing.join(60)
+    assert not closing.is_alive()
+    assert not service.is_open
+    # Read from the imported project, which was still open.
+    assert [note.code for note in app._import_notes] == [SKIPPED_DEVICES]
+
+
 # --- what could not be taken over -----------------------------------------------------------------
 
 _MANY = ", ".join(f"1.{n // 250}.{n % 250 + 1} Push button {n}" for n in range(500))

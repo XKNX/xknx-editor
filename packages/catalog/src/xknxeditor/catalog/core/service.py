@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import threading
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Collection, Sequence
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -159,23 +159,35 @@ class CatalogService:
         return tidy_store(self._engine, self._knxprod_dir, now)
 
     def delete_product(
-        self, product_ref_id: str, hardware_program_id: str | None = None
+        self,
+        product_ref_id: str,
+        hardware_program_id: str | None = None,
+        *,
+        needed: Collection[str] = (),
     ) -> ProductDeletion | None:
         """Delete a product, or only its ``hardware_program_id`` version, and garbage-collect
         what it leaves unreferenced, including its ``.knxprod`` archives and parse-cache entries.
-        ``None`` when the product is unknown."""
+        A program that came with a project stays while it or its application program is among
+        ``needed``. ``None`` when the product is unknown."""
         return delete_product(
             self._engine,
             product_ref_id,
             hardware_program_id,
+            needed=needed,
             cache_dir=self._parse_cache_dir,
         )
 
     def plan_product_deletion(
-        self, product_ref_id: str, hardware_program_id: str | None = None
+        self,
+        product_ref_id: str,
+        hardware_program_id: str | None = None,
+        *,
+        needed: Collection[str] = (),
     ) -> ProductDeletion | None:
         """What :meth:`delete_product` would remove, without changing anything."""
-        return plan_product_deletion(self._engine, product_ref_id, hardware_program_id)
+        return plan_product_deletion(
+            self._engine, product_ref_id, hardware_program_id, needed=needed
+        )
 
     # --- manufacturers ----------------------------------------------------
 
