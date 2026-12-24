@@ -50,6 +50,8 @@ from xknxeditor.catalog.models import (
 )
 from xknxeditor.prod import DeviceProgram, Registry, load
 from xknxeditor.prod.errors import ArchiveError, check_cancelled
+from xknxeditor.prod.loader import ParsedMembers
+from xknxeditor.prod.loader import parse_ahead as parse_members_ahead
 from xknxeditor.prod.parse_cache import CacheReference
 
 logger = logging.getLogger(__name__)
@@ -384,6 +386,34 @@ def write_stored(path: Path, content: bytes) -> os.stat_result | None:
     return stat
 
 
+def parse_ahead(
+    content: bytes,
+    dest_dir: Path,
+    engine: Engine,
+    cache_dir: Path,
+    *,
+    cancel: threading.Event | None = None,
+    progress: Callable[[int, int], None] | None = None,
+    parsed_share: Callable[[float], None] | None = None,
+) -> ParsedMembers:
+    """Parse the application programs of the product data in ``content`` (a ``.knxproj``) into the
+    parse cache in helper processes, for :func:`upload_knxprod` with ``require_catalog=False`` to
+    get as ``parsed`` later. Nothing is stored, and nothing parsed when the catalog has all of it
+    or no helper processes are needed (see :func:`xknxeditor.prod.loader.parse_ahead`)."""
+    content = product_members(content)
+    provided = archive_versions(content, require_catalog=False)
+    with Session(engine) as session:
+        if _in_catalog(session, provided, dest_dir, project_mode=True):
+            return {}
+    return parse_members_ahead(
+        content,
+        cache_dir,
+        cancel=cancel,
+        progress=progress,
+        parsed_share=parsed_share,
+    )
+
+
 def upload_knxprod(
     content: bytes,
     dest_dir: Path,
@@ -395,6 +425,7 @@ def upload_knxprod(
     progress: Callable[[int, int], None] | None = None,
     parsed_share: Callable[[float], None] | None = None,
     provided: ArchiveVersions | None = None,
+    parsed: ParsedMembers | None = None,
 ) -> Path:
     """Ingest .knxprod bytes into the database behind ``engine``. Returns the path the content is
         stored at, or would be: an archive no hardware program refers to is not stored.
@@ -417,7 +448,8 @@ def upload_knxprod(
         Only the product data is stored (see :func:`product_members`): a ``.knxproj`` is stored without
         its project, and the content hash is that of what is stored. If ``provided`` is supplied,
         ``content`` must already contain only product data and ``provided`` must be its inventory
-        under the same ``require_catalog`` setting.
+        under the same ``require_catalog`` setting. ``parsed`` is what :func:`parse_ahead` parsed
+        of the same ``content`` before.
     """
     if provided is None:
         content = product_members(content)
@@ -436,6 +468,7 @@ def upload_knxprod(
                 progress=progress,
                 parsed_share=parsed_share,
                 cached_members=cached_members,
+                parsed=parsed,
             )
             logger.debug(
                 "catalog import: %d bytes, %d manufacturers, %d hardware",

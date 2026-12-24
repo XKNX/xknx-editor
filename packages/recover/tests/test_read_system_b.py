@@ -4,6 +4,9 @@ from __future__ import annotations
 
 from typing import Any, cast
 
+import pytest
+
+from xknxeditor.download.errors import SegmentNotAllocated
 from xknxeditor.download.tables import Association, com_object_flag_byte
 from xknxeditor.download.tables_systemb import (
     build_association_table_b,
@@ -129,3 +132,40 @@ async def test_tables_in_relative_segments_are_read_from_relative_memory() -> No
     assert {
         (link.group_object_number, link.group_address) for link in tables.links
     } == {(20, 0x0B02), (300, 0x0C00)}
+
+
+async def test_without_group_objects_their_table_is_not_read() -> None:
+    device = _Device()
+    # Told by the device, so that the highest object number is not needed for it.
+    device.read_association_table_wide = _wide  # type: ignore[method-assign]
+    read = await read_group_communication(cast(Any, device), None, links_only=True)
+    assert read.group_objects == {} and read.unread == ()
+    assert [link.group_object_number for link in read.links] == [20, 300]
+    assert not any(address >= _BASES[9] for address, _size in device.reads)
+
+
+async def _wide() -> bool | None:
+    return True
+
+
+@pytest.mark.parametrize(
+    ("missing", "addresses", "links"),
+    [(1, [], []), (2, [0x0B02, 0x0C00], []), (9, [0x0B02, 0x0C00], [20, 300])],
+)
+async def test_the_links_of_a_device_without_one_of_the_tables(
+    missing: int, addresses: list[int], links: list[int]
+) -> None:
+    device = _Device()
+    device.read_association_table_wide = _wide  # type: ignore[method-assign]
+
+    async def reference(object_index: int) -> int:
+        if object_index == missing:
+            raise SegmentNotAllocated("no segment")
+        return _BASES[object_index]
+
+    device.read_table_reference = reference  # type: ignore[method-assign]
+    read = await read_group_communication(cast(Any, device), None, links_only=True)
+    assert read.group_addresses == addresses
+    assert [link.group_object_number for link in read.links] == links
+    with pytest.raises(SegmentNotAllocated):
+        await read_group_communication(cast(Any, device), None)

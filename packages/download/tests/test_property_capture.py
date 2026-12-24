@@ -18,6 +18,7 @@ from xknx.telegram.apci import (
 
 from xknxeditor.download.errors import (
     PropertyAccessRejected,
+    UnexpectedAnswer,
     UnsupportedProcedureError,
     VerificationError,
 )
@@ -399,7 +400,7 @@ async def test_element_zero_is_separate_from_property_value() -> None:
 async def test_capture_rejects_incomplete_element_range() -> None:
     device = PropertyDevice()
     device.elements = {(4, 50, 1): b"AB", (4, 50, 2): b"C"}
-    with pytest.raises(VerificationError, match=r"3 octet.*2 element"):
+    with pytest.raises(UnexpectedAnswer, match=r"3 octet.*2 element"):
         await capture_runner(
             device,
             LdCtrlLoadImageProp(obj_idx=4, prop_id=50, count=2),
@@ -484,7 +485,7 @@ async def test_captured_zero_bytes_cannot_pass_truncated_compare() -> None:
         if done == 1:
             device.elements[(4, 7, 1)] = bytes(2)
 
-    with pytest.raises(VerificationError, match="captured range requires 4"):
+    with pytest.raises(UnexpectedAnswer, match="captured range requires 4"):
         await runner.run(truncate)
 
 

@@ -16,6 +16,7 @@ from pydantic import BaseModel, ConfigDict
 
 from editor_gui.plugins.backups.store import BackupError
 from editor_gui.plugins.mcp.context import McpContext, make_tool, require_project
+from editor_gui.plugins.mcp.full_tables import outgrown_tables
 from editor_gui.plugins.mcp.loaded_keys import removed_loaded_keys
 from editor_gui.plugins.mcp.tools.project import (
     Name,
@@ -163,18 +164,24 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         [{node_id, name, individual_address}] of the device when it was downloaded with KNX
         Secure, else []: its key was deleted with it, and without the key it can only be used
         again after a reset by hand. Tell the user, who can undo this, keep a copy of the project,
-        or unload or reset the device first."""
+        or unload or reset the device first. security_tables_too_small is there only when a group address is secured from now on, because
+        its last device in the clear has gone, and a device has no room for that in its KNX Secure
+        tables, so that its next download is refused: [{node_id, name, individual_address,
+        group_keys_needed, group_key_places, senders_needed, sender_places}] (places null: any
+        number). Tell the user."""
         require_project(ctx)
 
         def _remove() -> dict[str, Any]:
             nid = require_device(project, node_id, device_address).node_id
-            keys = removed_loaded_keys(project, lambda: project.remove_device(nid))
+            with project.noticing_outgrown() as outgrown:
+                keys = removed_loaded_keys(project, lambda: project.remove_device(nid))
             if nid in project.selected_node_ids:
                 project.set_multi_selection(None, [])
             return {
                 "status": "removed",
                 "node_id": nid,
                 "devices_with_loaded_key": keys,
+                **outgrown_tables(outgrown),
             }
 
         return ctx.run_locked(_remove)
@@ -1014,13 +1021,18 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
     def project_remove_group_range(group_range_id: int) -> dict[str, Any]:
         """Remove a group address folder (main or middle group) with everything in it: its middle
         groups, their group addresses and the links of those. Undoable with project_undo.
-        Returns {status: "removed", group_range_id}."""
+        Returns {status: "removed", group_range_id}; security_tables_too_small as for project_remove_device."""
         require_project(ctx)
 
         def _remove() -> dict[str, Any]:
             if project.element_details("group_range", group_range_id) is None:
                 raise ToolError(f"no group range with id {group_range_id}")
-            project.remove_group_range(group_range_id)
-            return {"status": "removed", "group_range_id": group_range_id}
+            with project.noticing_outgrown() as outgrown:
+                project.remove_group_range(group_range_id)
+            return {
+                "status": "removed",
+                "group_range_id": group_range_id,
+                **outgrown_tables(outgrown),
+            }
 
         return ctx.run_locked(_remove)

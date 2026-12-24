@@ -1,8 +1,11 @@
 import threading
 from collections.abc import (
     Callable,
+    Generator,
 )
+from contextlib import contextmanager
 from dataclasses import dataclass, replace
+from pathlib import Path
 from typing import TYPE_CHECKING, Any, cast
 
 from editor_gui.concurrency import (
@@ -15,6 +18,7 @@ from editor_gui.device_snapshot import (
     snapshot_key,
 )
 from editor_gui.plugins.project.service_mixins._declared import Declared
+from xknxeditor.prod.errors import ImportCancelled, check_cancelled
 from xknxeditor.proj import (
     ProjectWriteError,
 )
@@ -37,6 +41,7 @@ from xknxeditor.proj.core.product_data import Row, missing_programs, product_row
 
 if TYPE_CHECKING:
     from xknxeditor.catalog import ProductDeletion
+    from xknxeditor.prod.loader import ParsedMembers
     from xknxeditor.proj.core.compact import CompactResult
     from xknxeditor.proj.core.product_prune import ProductPruneReport, ProgressCallback
 
@@ -86,6 +91,17 @@ class _ProductJob:
     generation: int
     missing: dict[str, list[ProductRefs]]
     needed: dict[str, set[str]]
+
+
+class _Stop(threading.Event):
+    """Set when it is set itself or ``cancel`` is."""
+
+    def __init__(self, cancel: threading.Event | None) -> None:
+        super().__init__()
+        self._cancel = cancel
+
+    def is_set(self) -> bool:
+        return super().is_set() or (self._cancel is not None and self._cancel.is_set())
 
 
 class ProductDataMixin(Declared):
@@ -332,6 +348,75 @@ class ProductDataMixin(Declared):
             return self._svc.analyse_compaction(self._pid, progress)
 
     # --- product data in the project ------------------------------------
+
+    @contextmanager
+    def _parsing_products_ahead(
+        self, source: Path, password: str | None, cancel: threading.Event | None
+    ) -> Generator["Callable[[], ParsedMembers | None]"]:
+        """While the block reads the project of the ``.knxproj`` ``source``, helper processes parse
+        its application programs, which take longest. The block gets a function that waits for
+        them (raising ``ImportCancelled`` once ``cancel`` is set) and returns what the catalog's
+        import takes as ``parsed``, ``None`` when that has to parse them itself.
+
+        Nothing is parsed before ``password`` has proved right. When the block ends early, the
+        parsing stops, without being waited for; what it had parsed stays in the parse cache. From
+        then on it tells no progress either: the listener may show something else by now."""
+        stop = _Stop(cancel)
+        telling = threading.Lock()
+        parsed: list[ParsedMembers] = []
+
+        def until_stopped[*Ts](
+            report: Callable[[*Ts], None] | None,
+        ) -> Callable[[*Ts], None] | None:
+            if report is None:
+                return None
+
+            def tell(*args: *Ts) -> None:
+                with telling:
+                    if not stop.is_set():
+                        report(*args)
+
+            return tell
+
+        progress = until_stopped(self.product_import_progress)
+        parsed_share = until_stopped(self.product_import_share)
+
+        def parse() -> None:
+            from xknxeditor.proj.core.knxproj_import import is_readable
+
+            try:
+                if is_readable(source, password):
+                    parsed.append(
+                        self._catalog.parse_project_products(
+                            source,
+                            cancel=stop,
+                            progress=progress,
+                            parsed_share=parsed_share,
+                        )
+                    )
+            except ImportCancelled:
+                pass
+            except Exception as e:
+                # Not told to the user: the import parses them itself then, and tells what is
+                # wrong with them.
+                self._log.debug(
+                    "could not parse the product data ahead",
+                    error=f"{type(e).__name__}: {e}",
+                )
+
+        def wait() -> "ParsedMembers | None":
+            while thread.is_alive():
+                check_cancelled(cancel)
+                thread.join(0.1)
+            return parsed[0] if parsed else None
+
+        thread = threading.Thread(target=parse, name="parse-ahead", daemon=True)
+        thread.start()
+        try:
+            yield wait
+        finally:
+            with telling:
+                stop.set()
 
     def _import_product_data(self) -> None:
         """Import the project's product data into the catalog when its devices use hardware programs

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import logging
 from typing import Any
 
 import pytest
@@ -64,6 +65,29 @@ async def test_property_range_compare(version: bytes, passes: bool) -> None:
     else:
         with pytest.raises(CompareMismatch):
             await runner.run()
+
+
+async def test_a_range_compare_of_a_key_shows_no_key(
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    app, _ = seeded_application()
+    key = bytes.fromhex("0123456789abcdef0123456789abcdef")
+    device = FakeDevice()
+    device.properties[0, 56] = key
+    fields: dict[str, Any] = {"inline_data": None}
+    runner = LoadProcedureRunner(
+        app,
+        DownloadImage((), ()),
+        DeviceProgrammer(device),
+        controls=[LdCtrlCompareProp(obj_idx=0, prop_id=56, range="[0,1]", **fields)],
+    )
+    with (
+        caplog.at_level(logging.DEBUG, logger="xknxeditor.download"),
+        pytest.raises(CompareMismatch, match="read <16 octets> is outside") as error,
+    ):
+        await runner.run()
+    assert "property range compare" in caplog.text
+    assert key.hex() not in caplog.text + str(error.value)
 
 
 @pytest.mark.parametrize(("device_value", "passes"), [(0x2A, True), (0x2B, False)])

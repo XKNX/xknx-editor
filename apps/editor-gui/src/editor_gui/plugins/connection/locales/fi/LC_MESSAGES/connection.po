@@ -641,3 +641,78 @@ msgstr "Tiedostoa ei voitu kirjoittaa: {error}"
 
 msgid "Device {device} is queued for programming or is being programmed. Wait for it to finish or cancel the operation."
 msgstr "Laite {device} on ohjelmointijonossa tai sitä ohjelmoidaan parhaillaan. Odota ohjelmoinnin valmistumista tai peruuta toiminto."
+
+msgid "Not connected to the bus. Connect in the Gateway menu first."
+msgstr "Ei yhteyttä väylään. Muodosta yhteys ensin Yhdyskäytävä-valikossa."
+
+msgid "Nothing was written to the bus, because Block Bus Writes is on (Settings > Connection)."
+msgstr "Väylälle ei kirjoitettu mitään, koska ”Estä kirjoitukset väylälle” on päällä (Asetukset > Yhteys)."
+
+msgid "The editor can only read this DALI gateway so far. Nothing was written to it."
+msgstr "Editori voi toistaiseksi vain lukea tätä DALI-yhdyskäytävää. Siihen ei kirjoitettu mitään."
+
+msgid "The operation was not started, because the project was closed."
+msgstr "Toimintoa ei käynnistetty, koska projekti suljettiin."
+
+msgid "Another operation is running on the bus. Try again when it has ended."
+msgstr "Väylällä on käynnissä toinen toiminto. Yritä uudelleen, kun se on päättynyt."
+
+msgid "{device} has no individual address. Give it one first."
+msgstr "Laitteella {device} ei ole yksilöllistä osoitetta. Anna sille ensin osoite."
+
+msgid "The individual address {device} has now is missing. Enter it first."
+msgstr "Laitteen {device} nykyinen yksilöllinen osoite puuttuu. Syötä se ensin."
+
+msgid "{device} can only be programmed with the manufacturer's plug-in."
+msgstr "Laitteen {device} voi ohjelmoida vain valmistajan laajennuksella."
+
+msgid "Programming only the individual address cannot be tested."
+msgstr "Pelkän yksilöllisen osoitteen ohjelmointia ei voi testata."
+
+msgid "The operation was not started, because the way to the device could not be prepared: {error}"
+msgstr "Toimintoa ei käynnistetty, koska reittiä laitteeseen ei voitu valmistella: {error}"
+
+msgid "The loaded keyring has no key for {device}, so the device is accessed without KNX Secure. If it was commissioned securely, load its keyring first."
+msgstr "Ladatussa avainnipussa ei ole avainta laitteelle {device}, joten laitetta käytetään ilman KNX Securea. Jos se on otettu käyttöön suojattuna, lataa ensin sen avainnippu."
+
+msgid "The value was not sent to {address}: no securely commissioned device can send it. Commission a device that sends to this address first."
+msgstr "Arvoa ei lähetetty osoitteeseen {address}: mikään suojattuna käyttöön otettu laite ei voi lähettää sitä. Ota ensin käyttöön laite, joka lähettää tähän osoitteeseen."
+
+msgid "{address} was not read: no securely commissioned device can send the request. Commission a device that sends to this address first."
+msgstr "Osoitetta {address} ei luettu: mikään suojattuna käyttöön otettu laite ei voi lähettää pyyntöä. Ota ensin käyttöön laite, joka lähettää tähän osoitteeseen."
+
+msgid "The device {sender} did not send the secured telegram to {address}: {error}"
+msgstr "Laite {sender} ei lähettänyt suojattua sanomaa osoitteeseen {address}: {error}"
+
+msgid "The telegram is damaged and was not sent."
+msgstr "Sanoma on vioittunut, eikä sitä lähetetty."
+
+msgid "Nothing was sent, because the group address is protected (Settings > Connection)."
+msgstr "Mitään ei lähetetty, koska ryhmäosoite on suojattu (Asetukset > Yhteys)."
+
+msgid "The interface did not confirm the telegram. Check the connection to the bus."
+msgstr "Rajapinta ei vahvistanut sanomaa. Tarkista yhteys väylään."
+
+msgid "The telegram was not sent: {error}"
+msgstr "Sanomaa ei lähetetty: {error}"
+
+msgid "The DALI gateway {address} did not keep everything that was written. Repeat the operation."
+msgstr "DALI-yhdyskäytävä {address} ei säilyttänyt kaikkea kirjoitettua. Toista toiminto."
+
+msgid "No gateway address is set. Enter one or choose an interface in the Gateway menu."
+msgstr "Yhdyskäytävän osoitetta ei ole asetettu. Syötä osoite tai valitse rajapinta Yhdyskäytävä-valikosta."
+
+msgid "Could not connect to {target}: {error}"
+msgstr "Yhteyttä kohteeseen {target} ei voitu muodostaa: {error}"
+
+msgid "No KNX interface was found on the network. Check that it is switched on, or enter its address in the Gateway menu."
+msgstr "Verkosta ei löytynyt KNX-rajapintaa. Tarkista, että se on päällä, tai syötä sen osoite Yhdyskäytävä-valikossa."
+
+msgid "The search for KNX interfaces failed: {error}"
+msgstr "KNX-rajapintojen haku epäonnistui: {error}"
+
+msgid "The USB interface {interface} is not plugged in. Plug it in or choose another connection."
+msgstr "USB-rajapinta {interface} ei ole kytkettynä. Kytke se tai valitse toinen yhteys."
+
+msgid "{entry} is no group address and is not protected. Correct the protected group addresses in Settings > Connection."
+msgstr "{entry} ei ole ryhmäosoite, eikä sitä suojata. Korjaa suojatut ryhmäosoitteet kohdassa Asetukset > Yhteys."

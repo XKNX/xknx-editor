@@ -179,3 +179,25 @@ def test_a_device_that_is_missing_is_not_called_incomplete_too(
     devices, notes = _device_notes(with_trades_and_tree(tmp_path))
     assert devices == []
     assert notes == [ImportLoss(SKIPPED_DEVICES, 2, "1.1.1, 1.1.2")]
+
+
+@pytest.mark.parametrize(
+    ("protected_with", "password", "readable"),
+    [
+        (None, None, True),
+        ("secret", "secret", True),
+        ("secret", "wrong", False),
+        ("secret", None, False),
+    ],
+)
+def test_an_archive_is_readable_with_its_password(
+    tmp_path: Path, protected_with: str | None, password: str | None, readable: bool
+) -> None:
+    source = knxproj_variant(tmp_path / "p.knxproj", password=protected_with)
+    assert knxproj_import.is_readable(source, password) is readable
+
+
+def test_what_is_no_archive_is_not_readable(tmp_path: Path) -> None:
+    (tmp_path / "p.knxproj").write_bytes(b"no archive")
+    assert not knxproj_import.is_readable(tmp_path / "p.knxproj", None)
+    assert not knxproj_import.is_readable(tmp_path / "missing.knxproj", None)

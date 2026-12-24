@@ -645,3 +645,78 @@ msgstr "Impossibile scrivere il file: {error}"
 
 msgid "Device {device} is queued for programming or is being programmed. Wait for it to finish or cancel the operation."
 msgstr "Il dispositivo {device} è in coda per la programmazione o è in fase di programmazione. Attendere il termine della programmazione o annullare l’operazione."
+
+msgid "Not connected to the bus. Connect in the Gateway menu first."
+msgstr "Nessuna connessione al bus. Connettersi prima nel menu Gateway."
+
+msgid "Nothing was written to the bus, because Block Bus Writes is on (Settings > Connection)."
+msgstr "Non è stato scritto nulla sul bus, perché «Blocca Scritture sul Bus» è attivo (Impostazioni > Connessione)."
+
+msgid "The editor can only read this DALI gateway so far. Nothing was written to it."
+msgstr "Per ora l'editor può solo leggere questo gateway DALI. Non vi è stato scritto nulla."
+
+msgid "The operation was not started, because the project was closed."
+msgstr "L'operazione non è stata avviata, perché il progetto è stato chiuso."
+
+msgid "Another operation is running on the bus. Try again when it has ended."
+msgstr "Un'altra operazione è in corso sul bus. Riprovare quando è terminata."
+
+msgid "{device} has no individual address. Give it one first."
+msgstr "{device} non ha un indirizzo individuale. Assegnarne prima uno."
+
+msgid "The individual address {device} has now is missing. Enter it first."
+msgstr "Manca l'indirizzo individuale attuale di {device}. Inserirlo prima."
+
+msgid "{device} can only be programmed with the manufacturer's plug-in."
+msgstr "{device} può essere programmato solo con il plugin del costruttore."
+
+msgid "Programming only the individual address cannot be tested."
+msgstr "La programmazione del solo indirizzo individuale non può essere testata."
+
+msgid "The operation was not started, because the way to the device could not be prepared: {error}"
+msgstr "L'operazione non è stata avviata, perché non è stato possibile preparare il percorso verso il dispositivo: {error}"
+
+msgid "The loaded keyring has no key for {device}, so the device is accessed without KNX Secure. If it was commissioned securely, load its keyring first."
+msgstr "Il portachiavi caricato non ha una chiave per {device}, quindi si accede al dispositivo senza KNX Secure. Se è stato messo in servizio in modo sicuro, caricare prima il suo portachiavi."
+
+msgid "The value was not sent to {address}: no securely commissioned device can send it. Commission a device that sends to this address first."
+msgstr "Il valore non è stato inviato a {address}: nessun dispositivo messo in servizio in modo sicuro può inviarlo. Mettere prima in servizio un dispositivo che invia a questo indirizzo."
+
+msgid "{address} was not read: no securely commissioned device can send the request. Commission a device that sends to this address first."
+msgstr "{address} non è stato letto: nessun dispositivo messo in servizio in modo sicuro può inviare la richiesta. Mettere prima in servizio un dispositivo che invia a questo indirizzo."
+
+msgid "The device {sender} did not send the secured telegram to {address}: {error}"
+msgstr "Il dispositivo {sender} non ha inviato il telegramma protetto a {address}: {error}"
+
+msgid "The telegram is damaged and was not sent."
+msgstr "Il telegramma è danneggiato e non è stato inviato."
+
+msgid "Nothing was sent, because the group address is protected (Settings > Connection)."
+msgstr "Non è stato inviato nulla, perché l'indirizzo di gruppo è protetto (Impostazioni > Connessione)."
+
+msgid "The interface did not confirm the telegram. Check the connection to the bus."
+msgstr "L'interfaccia non ha confermato il telegramma. Controllare la connessione al bus."
+
+msgid "The telegram was not sent: {error}"
+msgstr "Il telegramma non è stato inviato: {error}"
+
+msgid "The DALI gateway {address} did not keep everything that was written. Repeat the operation."
+msgstr "Il gateway DALI {address} non ha conservato tutto ciò che è stato scritto. Ripetere l'operazione."
+
+msgid "No gateway address is set. Enter one or choose an interface in the Gateway menu."
+msgstr "Nessun indirizzo del gateway è impostato. Inserirne uno o scegliere un'interfaccia nel menu Gateway."
+
+msgid "Could not connect to {target}: {error}"
+msgstr "Impossibile connettersi a {target}: {error}"
+
+msgid "No KNX interface was found on the network. Check that it is switched on, or enter its address in the Gateway menu."
+msgstr "Nessuna interfaccia KNX trovata nella rete. Controllare che sia accesa o inserire il suo indirizzo nel menu Gateway."
+
+msgid "The search for KNX interfaces failed: {error}"
+msgstr "La ricerca delle interfacce KNX non è riuscita: {error}"
+
+msgid "The USB interface {interface} is not plugged in. Plug it in or choose another connection."
+msgstr "L'interfaccia USB {interface} non è collegata. Collegarla o scegliere un'altra connessione."
+
+msgid "{entry} is no group address and is not protected. Correct the protected group addresses in Settings > Connection."
+msgstr "{entry} non è un indirizzo di gruppo e non è protetto. Correggere gli indirizzi di gruppo protetti in Impostazioni > Connessione."
