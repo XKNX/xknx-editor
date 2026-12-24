@@ -17,6 +17,7 @@ import pytest
 from fastmcp import Client
 from imgui_bundle import imgui
 
+from editor_gui.csv_file import separator
 from editor_gui.device import ComObject, Device
 from editor_gui.plugins.catalog.service import CatalogService
 from editor_gui.plugins.cockpit.service import CockpitService
@@ -217,7 +218,11 @@ class Editor:
             {**asdict(f), "severity": f.severity.value} for f in findings
         ]
         assert listed["count"] == exported["count"] == len(findings)
-        assert exported["csv"] == self.health.export_csv(self.panel.visible(findings))
+        visible = self.panel.visible(findings)
+        labels = self.health.export_labels(visible)
+        # The file may have semicolons, the text of MCP has commas.
+        assert exported["csv"] == labels.to_csv(visible, ",")
+        assert self.health.export_csv(visible) == labels.to_csv(visible, separator())
         messages = [
             row[S.EXPORT_MESSAGE]
             for row in csv.DictReader(io.StringIO(exported["csv"]))
@@ -776,7 +781,7 @@ async def test_a_hidden_check_is_left_out_of_the_window_and_both_exports(
         listed = await _data(client, "project_health", include_hidden=False)
         exported = await _data(client, "project_health_export")
     assert [i["message"] for i in listed["items"]] == [f.message for f in shown]
-    assert exported["csv"] == editor.health.export_csv(shown)
+    assert exported["csv"] == editor.health.export_labels(shown).to_csv(shown, ",")
 
 
 def test_an_element_renamed_under_the_mouse_still_opens(editor: Editor) -> None:
