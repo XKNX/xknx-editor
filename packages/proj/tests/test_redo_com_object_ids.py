@@ -11,9 +11,11 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+from sqlalchemy.exc import IntegrityError
 
 from xknxeditor.proj import ProjectService
 from xknxeditor.proj.core import events as ev
+from xknxeditor.proj.models import ComObject, ComObjectLink, Device
 from xknxeditor.proj.models import Event as EventModel
 
 _APP = "M-1_A-1"
@@ -210,3 +212,103 @@ def test_the_ids_are_stored_where_earlier_versions_ignore_them(
         "removed",
         "cleared",
     }
+
+
+def test_a_link_is_redone_after_a_calculation_showed_its_group_object(
+    project: _Project,
+) -> None:
+    project.show(1, 2, 3)
+    project.link(3)
+    after = project.objects()
+    # O-9 is behind O-3, so that a new O-3 gets another id than the step gave it.
+    project.calculate(7, 1, 2, 3, 9)
+    project.undo(2)
+    project.calculate(8, 1, 2, 9, 3)
+    assert project.objects()[_ref(3)][0] != after[_ref(3)][0]
+
+    for _ in range(2):
+        project.redo(2)
+        assert project.objects() == after
+        assert not project.svc.can_redo(project.pid)
+        project.undo(2)
+        # The calculation has shown O-3, not the step.
+        assert project.objects().keys() == {_ref(1), _ref(2), _ref(3), _ref(9)}
+
+
+def test_group_objects_a_calculation_showed_in_another_order_get_their_ids_back(
+    project: _Project,
+) -> None:
+    project.show(1, 2, 3, 4)
+    project.link(4)
+    after = project.objects()
+    project.undo(2)
+    project.calculate(9, 1, 2, 4, 3)
+
+    project.redo(2)
+    assert project.objects() == after
+
+
+def test_a_group_object_that_a_calculation_gave_the_id_of_another_gets_a_new_one(
+    project: _Project,
+) -> None:
+    project.show(1, 2, 3)
+    project.link(3)
+    after = project.objects()
+    project.undo(2)
+    project.calculate(8, 2)
+    # O-1 is shown again first, and can get the id O-3 had.
+    project.calculate(9, 2, 1, 3)
+
+    project.redo(2)
+    objects = project.objects()
+    assert objects.keys() == after.keys()
+    assert objects[_ref(3)] == after[_ref(3)]
+    assert objects[_ref(1)][1] == []
+
+
+def test_a_group_object_a_calculation_showed_keeps_its_settings_on_redo(
+    project: _Project,
+) -> None:
+    project.show(1, 2, 3)
+    project.calculate(7, 1, 2, 3, 9)
+    project.undo()
+    project.calculate(8, 1, 2, 9, 3)
+    session = project.svc._state(project.pid).session
+    shown, _ = project.objects()[_ref(3)]
+    row = session.get_one(ComObject, shown)
+    row.priority = "High"
+    row.write_flag = row.write_flag_override = False
+    row.links.append(ComObjectLink(group_address_id=project.ga, is_sending=True))
+    session.commit()
+
+    project.redo()
+    row_id, links = project.objects()[_ref(3)]
+    assert row_id != shown
+    assert links == [project.ga]
+    row = session.get_one(ComObject, row_id)
+    assert (row.priority, row.write_flag, row.write_flag_override) == (
+        "High",
+        False,
+        False,
+    )
+
+
+def test_a_redo_does_not_take_an_id_from_another_device(project: _Project) -> None:
+    project.show(1, 2, 3)
+    project.link(3)
+    shown, _ = project.objects()[_ref(3)]
+    line = project.svc.topology(project.pid, 0).areas[0].lines[0]
+    project.undo(2)
+    session = project.svc._state(project.pid).session
+    other = Device(segment_id=line.segments[0].id, address=2, product_ref_id="P")
+    other.com_objects.append(ComObject(id=shown, ref_id=_ref(3)))
+    session.add(other)
+    session.commit()
+    project.calculate(9, 1, 2, 3)
+    before = project.objects()
+
+    # Else the redo of the link would link the group object of the other device.
+    with pytest.raises(IntegrityError):
+        project.redo()
+    assert project.objects() == before
+    assert session.get_one(ComObject, shown).device_id == other.id
