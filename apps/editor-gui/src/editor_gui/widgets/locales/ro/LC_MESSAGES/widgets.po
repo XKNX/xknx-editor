@@ -391,5 +391,29 @@ msgstr "Prea lung: {length}/{limit}. Scurtați textul pentru a-l salva."
 msgid "Not changed, the text was still too long: {length}/{limit}."
 msgstr "Nemodificat, textul era încă prea lung: {length}/{limit}."
 
+msgid "Check several group objects to change their flags or priority together."
+msgstr "Bifați mai multe obiecte de comunicare pentru a le modifica împreună indicatorii sau prioritatea."
+
+msgid "A flag or priority changed in a checked row changes for {count} checked object."
+msgid_plural "A flag or priority changed in a checked row changes for all {count} checked objects."
+msgstr[0] "Un indicator sau o prioritate modificată într-un rând bifat se modifică pentru {count} obiect bifat."
+msgstr[1] "Un indicator sau o prioritate modificată într-un rând bifat se modifică pentru toate cele {count} obiecte bifate."
+msgstr[2] "Un indicator sau o prioritate modificată într-un rând bifat se modifică pentru toate cele {count} de obiecte bifate."
+
+msgid "Remove Links ({count})…"
+msgstr "Eliminare legături ({count})…"
+
+msgid "Remove Links"
+msgstr "Eliminare legături"
+
+msgid "Remove all links of the checked group objects with group addresses? This can be undone."
+msgstr "Eliminați toate legăturile obiectelor de comunicare bifate cu adrese de grup? Această acțiune poate fi anulată."
+
+msgid "Links: {count}"
+msgstr "Legături: {count}"
+
+msgid "Group objects: {count}"
+msgstr "Obiecte de comunicare: {count}"
+
 msgid "The parameters of the device hide this group object at the moment."
 msgstr "Parametrii dispozitivului ascund momentan acest obiect de comunicare."

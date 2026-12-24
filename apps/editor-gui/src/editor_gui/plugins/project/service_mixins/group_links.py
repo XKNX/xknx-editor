@@ -18,11 +18,15 @@ from editor_gui.concurrency import (
     revision_cached_by_args,
 )
 from editor_gui.device import (
+    ComObject,
     ComObjectFlags,
     Device,
     UnloadedDevice,
     com_object_display_name,
+    flag_letter,
+    priority_text,
 )
+from editor_gui.plugin_providers import fixed_priority
 from editor_gui.plugins.project.service_mixins._declared import Declared
 from editor_gui.plugins.project.service_mixins.downloads import (
     _parse_individual_address,
@@ -68,6 +72,7 @@ __all__ = [
     "GroupAddressInfo",
     "GroupAddressUse",
     "GroupLinksMixin",
+    "ObjectsChanged",
     "SuggestedGroupAddresses",
     "_effective_flags",
     "_parse_group_address",
@@ -271,6 +276,15 @@ class Assignment:
     com_object_id: int
     group_address_id: int
     is_sending: bool
+
+
+class ObjectsChanged(NamedTuple):
+    """What an edit of several group objects of a device did: how many it changed, how many it
+    left out as their flag is locked, and why none was changed (None when nothing was refused)."""
+
+    changed: int = 0
+    locked: int = 0
+    refused: str | None = None
 
 
 class GroupAddressUse(NamedTuple):
@@ -541,10 +555,12 @@ class GroupLinksMixin(Declared):
             ),
         )
 
-    def remove_links(self, link_ids: Sequence[int]) -> str | None:
+    def remove_links(
+        self, link_ids: Sequence[int], *, name_refused: bool = True
+    ) -> str | None:
         """Remove links of group objects, each as :meth:`unlink_com_object_from_ga` does, as one
-        undo step. When some cannot be removed none is, and the reason names them; None when they
-        were."""
+        undo step. When some cannot be removed none is, and the reason names them (without
+        ``name_refused`` it is that of the first one alone); None when they were."""
         link_ids = list(dict.fromkeys(link_ids))
         if self._pid is None or not link_ids:
             return None
@@ -568,6 +584,8 @@ class GroupLinksMixin(Declared):
                     try:
                         self.unlink_com_object_from_ga(link_id)
                     except ValueError as exc:
+                        if not name_refused:
+                            raise
                         refused.append(f"{name}: {exc}")
                 if refused:
                     raise _NoneChanged(_none_changed_text(S.GA_NONE_REMOVED, refused))
@@ -589,6 +607,119 @@ class GroupLinksMixin(Declared):
         address = device.individual_address
         shown = f"{address} {device.display_name}" if address else device.display_name
         return f"{shown}, {com_object_display_name(com_object)}"
+
+    def set_com_object_flags(
+        self, device: Device, co_ids: Sequence[str], flag: str, value: bool
+    ) -> ObjectsChanged:
+        """Set a flag of several group objects of a device, each as :meth:`set_flag` does, as one
+        undo step: either all of them or none. Those that have the value already and those whose
+        flag is locked are left out."""
+        changing: list[str] = []
+        locked = 0
+        for co in self._stored_objects(device, co_ids):
+            if getattr(co.flags, flag) == value:
+                continue
+            if getattr(co.flags, f"{flag}_locked", False):
+                locked += 1
+            else:
+                changing.append(co.id)
+        label = S.HISTORY_EV_FLAG_ON_SEVERAL if value else S.HISTORY_EV_FLAG_OFF_SEVERAL
+        count = len(changing)
+        refused = self._change_objects(
+            device,
+            changing,
+            lambda co_id: self.set_flag(device, co_id, flag, value),
+            {f"{flag}_flag": value, f"{flag}_flag_override": value},
+            label(count).format(count=count, flag=flag_letter(flag)),
+        )
+        return ObjectsChanged(0 if refused else count, locked, refused)
+
+    def set_com_object_priorities(
+        self, device: Device, co_ids: Sequence[str], value: str | None
+    ) -> ObjectsChanged:
+        """Set the priority of several group objects of a device (None: the application's), each
+        as :meth:`set_com_object_priority` does, as one undo step: either all of them or none.
+        Those that have it already are left out."""
+        # A device that cannot get the value refuses it also when it is stored.
+        unfit = value is not None and fixed_priority(device) not in (None, value)
+        changing: list[str] = []
+        for co in self._stored_objects(device, co_ids):
+            row = self._find_com_object_row(co.db_id) if co.db_id is not None else None
+            if row is not None and (unfit or row.priority != value):
+                changing.append(co.id)
+        count = len(changing)
+        text = (
+            S.HISTORY_EV_SET_PRIORITY_SEVERAL(count).format(
+                count=count, value=priority_text(value)
+            )
+            if value
+            else S.HISTORY_EV_RESET_PRIORITY_SEVERAL(count).format(count=count)
+        )
+        refused = self._change_objects(
+            device,
+            changing,
+            lambda co_id: self.set_com_object_priority(device, co_id, value),
+            {"priority": value},
+            text,
+            # The application's priority is known once the device is built again: only once.
+            change_stored=None if value else self._clear_priority,
+        )
+        return ObjectsChanged(0 if refused else count, 0, refused)
+
+    def _clear_priority(self, com_object: ComObject) -> None:
+        assert self._pid is not None and com_object.db_id is not None
+        self._svc.set_com_object_priority(
+            self._pid,
+            com_object.db_id,
+            None,
+            target=self._object_history_target_of(com_object.db_id),
+        )
+
+    @staticmethod
+    def _stored_objects(device: Device, co_ids: Sequence[str]) -> list[ComObject]:
+        """The group objects ``co_ids`` of the device, each once, that the project has."""
+        found = map(device.find_com_object, dict.fromkeys(co_ids))
+        return [co for co in found if co is not None and co.db_id is not None]
+
+    def _change_objects(
+        self,
+        device: Device,
+        co_ids: Sequence[str],
+        change: Callable[[str], None],
+        fields: Mapping[str, object],
+        label: str,
+        *,
+        change_stored: Callable[[ComObject], None] | None = None,
+    ) -> str | None:
+        """``change`` each of the group objects ``co_ids`` of a device, as one undo step
+        ``label``; at once with these ``fields`` when the device is configured through a plug-in.
+        For several objects ``change_stored`` can change only what the project stores: the device
+        is built again after all of them. The reason why none was changed, or None."""
+        if self._pid is None or not co_ids:
+            return None
+        # What is refused is a reason here, told once and not on its own.
+        token = raise_on_refusal.set(True)
+        try:
+            if len(co_ids) == 1:
+                # Its step names the group object.
+                change(co_ids[0])
+                return None
+            self._edit_blocked(device.node_id)
+            structural = change_stored is not None
+            # The security tables are checked once for all objects.
+            with self.whole_copy(), self.one_undo_step(label, structural=structural):
+                if self._set_native_objects_fields(device, co_ids, fields, label):
+                    return None
+                for co in self._stored_objects(device, co_ids):
+                    if change_stored is not None:
+                        change_stored(co)
+                    else:
+                        change(co.id)
+        except ValueError as exc:
+            return str(exc)
+        finally:
+            raise_on_refusal.reset(token)
+        return None
 
     @io_guarded(lambda: False)
     @revision_cached_by_args

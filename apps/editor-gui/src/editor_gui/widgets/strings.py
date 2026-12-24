@@ -100,6 +100,43 @@ class WidgetStrings(BaseStrings):
         return _("Keep each target's existing links and only add the copied ones.")
 
     @property
+    def GROUP_OBJECTS_CHECK_SEVERAL(self) -> str:
+        return _(
+            "Check several group objects to change their flags or priority together."
+        )
+
+    def GROUP_OBJECTS_CHANGE_TOGETHER(self, count: int) -> str:
+        # Shown before the user clicks a flag or chooses a priority in one of the checked rows.
+        return _.plural(
+            "A flag or priority changed in a checked row changes for {count} checked object.",
+            "A flag or priority changed in a checked row changes for all {count} checked objects.",
+            count,
+        )
+
+    @property
+    def GROUP_OBJECTS_REMOVE_LINKS(self) -> str:
+        return _("Remove Links ({count})…")
+
+    @property
+    def GROUP_OBJECTS_REMOVE_LINKS_TITLE(self) -> str:
+        return _("Remove Links")
+
+    @property
+    def GROUP_OBJECTS_REMOVE_LINKS_CONFIRM(self) -> str:
+        return _(
+            "Remove all links of the checked group objects with group addresses? This can be "
+            "undone."
+        )
+
+    @property
+    def GROUP_OBJECTS_REMOVE_LINKS_COUNT(self) -> str:
+        return _("Links: {count}")
+
+    @property
+    def GROUP_OBJECTS_REMOVE_LINKS_OBJECTS(self) -> str:
+        return _("Group objects: {count}")
+
+    @property
     def GROUP_OBJECTS_CTX_COPY(self) -> str:
         return _("Copy Links")
 

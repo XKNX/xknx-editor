@@ -6450,3 +6450,33 @@ msgstr "La connexion à l'interface a été interrompue. Rétablissez-la et rée
 
 msgid "The editor only knows what is in the project. Another program, for example a visualization, may still use one of these addresses."
 msgstr "L'éditeur ne connaît que le contenu du projet. Un autre programme, par exemple une visualisation, peut encore utiliser l'une de ces adresses."
+
+msgid "Turn on flag {flag} of {count} group object"
+msgid_plural "Turn on flag {flag} of {count} group objects"
+msgstr[0] "Activer l'indicateur {flag} de {count} objet de groupe"
+msgstr[1] "Activer l'indicateur {flag} de {count} d'objets de groupe"
+msgstr[2] "Activer l'indicateur {flag} de {count} objets de groupe"
+
+msgid "Turn off flag {flag} of {count} group object"
+msgid_plural "Turn off flag {flag} of {count} group objects"
+msgstr[0] "Désactiver l'indicateur {flag} de {count} objet de groupe"
+msgstr[1] "Désactiver l'indicateur {flag} de {count} d'objets de groupe"
+msgstr[2] "Désactiver l'indicateur {flag} de {count} objets de groupe"
+
+msgid "Set priority of {count} group object to {value}"
+msgid_plural "Set priority of {count} group objects to {value}"
+msgstr[0] "Définir la priorité de {count} objet de groupe sur {value}"
+msgstr[1] "Définir la priorité de {count} d'objets de groupe sur {value}"
+msgstr[2] "Définir la priorité de {count} objets de groupe sur {value}"
+
+msgid "Reset priority of {count} group object"
+msgid_plural "Reset priority of {count} group objects"
+msgstr[0] "Réinitialiser la priorité de {count} objet de groupe"
+msgstr[1] "Réinitialiser la priorité de {count} d'objets de groupe"
+msgstr[2] "Réinitialiser la priorité de {count} objets de groupe"
+
+msgid "{count} group object was left out, as its flag is locked."
+msgid_plural "{count} group objects were left out, as their flag is locked."
+msgstr[0] "{count} objet de groupe a été ignoré, car son indicateur est verrouillé."
+msgstr[1] "{count} d'objets de groupe ont été ignorés, car leur indicateur est verrouillé."
+msgstr[2] "{count} objets de groupe ont été ignorés, car leur indicateur est verrouillé."
