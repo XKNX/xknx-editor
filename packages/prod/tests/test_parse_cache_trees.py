@@ -3,16 +3,22 @@ program loaded from it comes with its tree, which another code builds and stores
 
 from __future__ import annotations
 
-import pickle
 import re
 from collections.abc import Iterator
 from pathlib import Path
+from pickle import loads
 from typing import Any
 
 import pytest
 
+from xknxeditor.namespaces import detect_version
 from xknxeditor.prod import parse_cache
-from xknxeditor.prod.application import Application, parse_application_xml
+from xknxeditor.prod.application import (
+    Application,
+    build_trees,
+    parse_application_xml,
+)
+from xknxeditor.prod.data import to_ir
 from xknxeditor.prod.parser_v2.activation import shown_parameters
 from xknxeditor.prod.parser_v2.dynamic import DynamicTreeBuilder, DynamicUI
 from xknxeditor.prod.parser_v2.ui.parameter import EnumWidget
@@ -47,7 +53,7 @@ def _load(cache: Path, language: str | None = None) -> Application:
 def _entry(cache: Path) -> object:
     (path,) = cache.glob("ir_*.pkl")
     with path.open("rb") as file:
-        return pickle.load(file)
+        return parse_cache._read_entry(file)  # pyright: ignore[reportPrivateUsage]
 
 
 def test_a_program_comes_with_its_tree_from_the_cache(
@@ -146,3 +152,85 @@ def test_a_reloaded_application_keeps_the_tree_it_was_loaded_with(
     )
     assert app.resolved()[1] is tree
     assert len(built) == 1
+
+
+_TRANSLATED = _XML.replace(
+    b"</Manufacturer>",
+    b"""<Languages>
+      <Language Identifier="de-DE">
+        <TranslationUnit RefId="M-00FA_A-0007-01-0000">
+          <TranslationElement RefId="M-00FA_A-0007-01-0000_PT-YN_EN-0">
+            <Translation AttributeName="Text" Text="Nein"/>
+          </TranslationElement>
+        </TranslationUnit>
+      </Language>
+      <Language Identifier="fr-FR">
+        <TranslationUnit RefId="M-00FA_A-0007-01-0000">
+          <TranslationElement RefId="M-00FA_A-0007-01-0000_PT-YN_EN-1">
+            <Translation AttributeName="Text" Text="Oui"/>
+          </TranslationElement>
+        </TranslationUnit>
+      </Language>
+    </Languages></Manufacturer>""",
+)
+
+
+def _choices(cache: Path | None, language: str | None) -> list[str]:
+    (app,) = parse_application_xml(
+        _TRANSLATED, _MANUFACTURER, language, cache_dir=cache
+    )
+    ui = app.dynamic_ui()
+    assert ui is not None
+    params = {p.label: p for p in shown_parameters(ui.ui()).values()}
+    widget = params["Fan Coil"].widget
+    assert isinstance(widget, EnumWidget)
+    return [choice.label for choice in widget.choices]
+
+
+_CHOICES = {
+    None: ["No", "Yes"],
+    "de-DE": ["Nein", "Yes"],
+    "it-IT,fr": ["No", "Oui"],
+    "en-US": ["No", "Yes"],
+}
+
+
+@pytest.mark.usefixtures("built")
+@pytest.mark.parametrize("language", _CHOICES)
+def test_translations_come_from_every_state_of_the_cache(
+    tmp_path: Path, language: str | None
+) -> None:
+    expected = _CHOICES[language]
+    assert _choices(None, language) == expected
+    assert _choices(tmp_path, language) == expected  # parsed and stored
+    assert _choices(tmp_path, language) == expected  # read
+    parse_cache.set_tree_code("code B")  # the trees are built and stored again
+    assert _choices(tmp_path, language) == expected
+    assert _choices(tmp_path, language) == expected
+    # Stored by an earlier editor, with the translations in the IR.
+    (path,) = tmp_path.glob("ir_*.pkl")
+    knx = to_ir(_TRANSLATED, detect_version(_TRANSLATED))
+    parse_cache._write_entry(path, (knx, "code B", build_trees(knx)))  # pyright: ignore[reportPrivateUsage]
+    assert _choices(tmp_path, language) == expected
+    parse_cache.set_tree_code("code C")
+    assert _choices(tmp_path, language) == expected
+    assert _choices(tmp_path, language) == expected
+
+
+@pytest.mark.usefixtures("built")
+def test_the_texts_of_a_language_are_only_read_when_it_is_shown(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _choices(tmp_path, None)
+    read: list[str] = []
+
+    def counted(data: bytes) -> object:
+        read.append("texts")
+        return loads(data)
+
+    monkeypatch.setattr("pickle.loads", counted)
+    _choices(tmp_path, None)
+    _choices(tmp_path, "it-IT")
+    assert read == []
+    _choices(tmp_path, "fr-FR")
+    assert read == ["texts"]

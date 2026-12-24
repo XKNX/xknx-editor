@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import gc
+import weakref
 from collections.abc import Callable, Iterator, Sequence
 from dataclasses import replace
 from pathlib import Path
@@ -427,3 +429,31 @@ def test_history_of_a_name_reaches_a_device_without_its_application(
         assert [d.name for d in proj.unloaded_devices] == ["Renamed"]
     finally:
         proj.close()
+
+
+def test_the_plugin_keeps_nothing_of_a_closed_project(tmp_path: Path) -> None:
+    """Its devices are freed with the applications they hold, and the help and pictures of its
+    products, which grow with every product looked at."""
+    from editor_gui.plugins.mcp.tests.test_server import _build_ctx
+    from editor_gui.plugins.project.operations_service import OperationsService
+    from editor_gui.plugins.project.plugin import ProjectPlugin
+    from xknxeditor.prod.baggage import Baggages
+
+    proj, (a, _b) = _project(tmp_path)
+    api = replace(_build_ctx(tmp_path).api, project=proj)
+    api.operations = OperationsService(api)
+    plugin = ProjectPlugin(api)
+    device = proj.find_device_by_node_id(a)
+    assert device is not None
+    plugin.generic_plugin_view(device)
+    plugin._memory_preview.open(device)
+    help_files = Baggages({"help": b"page"})
+    plugin._baggages["product.knxprod", "M-00FA"] = help_files
+    left = [weakref.ref(device), weakref.ref(help_files)]
+    del device, help_files
+    assert all(ref() is not None for ref in left)
+
+    proj.close()
+    gc.collect()
+
+    assert [ref() for ref in left] == [None, None]
