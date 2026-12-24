@@ -3327,6 +3327,14 @@ msgid_plural "Added {count} group addresses to '{target}'."
 msgstr[0] "Προστέθηκε {count} διεύθυνση ομάδας στο '{target}'."
 msgstr[1] "Προστέθηκαν {count} διευθύνσεις ομάδας στο '{target}'."
 
+msgid "Delete '{name}' and every device in it? This can be undone."
+msgstr "Να διαγραφεί το '{name}' και κάθε συσκευή που περιέχει; Η ενέργεια μπορεί να αναιρεθεί."
+
+msgid "This also deletes the KNX Secure key of {count} device that was downloaded securely. Without its key, the device can only be used again after a reset by hand. Keep a copy of the project, or unload or reset the device first."
+msgid_plural "This also deletes the KNX Secure keys of {count} devices that were downloaded securely. Without its key, a device can only be used again after a reset by hand. Keep a copy of the project, or unload or reset these devices first."
+msgstr[0] "Έτσι διαγράφεται και το κλειδί KNX Secure {count} συσκευής που φορτίστηκε με ασφάλεια. Χωρίς το κλειδί της, η συσκευή μπορεί να χρησιμοποιηθεί ξανά μόνο μετά από χειροκίνητη επαναφορά. Κρατήστε ένα αντίγραφο του έργου ή πρώτα αποφορτίστε ή επαναφέρετε τη συσκευή."
+msgstr[1] "Έτσι διαγράφονται και τα κλειδιά KNX Secure {count} συσκευών που φορτίστηκαν με ασφάλεια. Χωρίς το κλειδί της, μια συσκευή μπορεί να χρησιμοποιηθεί ξανά μόνο μετά από χειροκίνητη επαναφορά. Κρατήστε ένα αντίγραφο του έργου ή πρώτα αποφορτίστε ή επαναφέρετε αυτές τις συσκευές."
+
 msgid "Remove {count} device"
 msgid_plural "Remove {count} devices"
 msgstr[0] "Αφαίρεση {count} συσκευής"
@@ -3703,6 +3711,18 @@ msgstr "Χρώμα"
 
 msgid "Transparency"
 msgstr "Διαφάνεια"
+
+msgid "Not saved yet: {pages}. These changes are lost when the project or the editor is closed."
+msgstr "Δεν έχουν αποθηκευτεί ακόμη: {pages}. Αυτές οι αλλαγές χάνονται όταν κλείσει το έργο ή το πρόγραμμα."
+
+msgid "The stored page was changed meanwhile. Overwrite it with your changes, or discard them to see it."
+msgstr "Η αποθηκευμένη σελίδα άλλαξε στο μεταξύ. Αντικαταστήστε την με τις αλλαγές σας ή απορρίψτε τις για να τη δείτε."
+
+msgid "Overwrite Stored Page"
+msgstr "Αντικατάσταση αποθηκευμένης σελίδας"
+
+msgid "Discard Changes"
+msgstr "Απόρριψη αλλαγών"
 
 msgid "Program Symbols…"
 msgstr "Προγραμματισμός συμβόλων…"

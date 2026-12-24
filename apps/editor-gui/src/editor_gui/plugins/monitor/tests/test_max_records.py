@@ -7,15 +7,12 @@ from typing import Any
 
 import pytest
 
-from editor_gui.plugins.base import API_VERSION, PluginAPI
-from editor_gui.plugins.catalog.service import CatalogService
-from editor_gui.plugins.connection.service import ConnectionService
-from editor_gui.plugins.logger import LogService
 from editor_gui.plugins.monitor import plugin as plugin_mod
 from editor_gui.plugins.monitor.plugin import MonitorPlugin
 from editor_gui.plugins.monitor.records import DEFAULT_MAX_RECORDS
 from editor_gui.plugins.monitor.service import MonitorKind, MonitorService
-from editor_gui.plugins.project.service import ProjectService
+from editor_gui.runtime import RuntimeHooks, build_runtime
+from xknxeditor.prod import MasterData
 
 
 def test_each_monitor_has_its_own_cap() -> None:
@@ -40,15 +37,10 @@ def _plugin(
     monkeypatch.setattr(
         plugin_mod, "save_settings", lambda _name, data: stored.update(data)
     )
-    catalog = CatalogService(tmp_path / "catalog.xknxcatalog")
-    api = PluginAPI(
-        api_version=API_VERSION,
-        project=ProjectService(catalog),
-        catalog=catalog,
-        connection=ConnectionService(),
-        log=LogService(),
+    runtime = build_runtime(
+        tmp_path / "catalog.xknxcatalog", RuntimeHooks(), master=MasterData(None)
     )
-    return MonitorPlugin(api)
+    return MonitorPlugin(runtime.api)
 
 
 def test_the_caps_are_kept(tmp_path: Any, monkeypatch: pytest.MonkeyPatch) -> None:
