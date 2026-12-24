@@ -3901,6 +3901,30 @@ msgstr "Varsayılan kitaplığın tamamı bu projeye eklenmemiş."
 msgid "The project changed while choosing the library. Please import it again."
 msgstr "Kitaplık seçilirken proje değişti. Lütfen yeniden içe aktarın."
 
+msgid "This is not an MDT device."
+msgstr "Bu bir MDT cihazı değil."
+
+msgid "The device at this address is not from MDT."
+msgstr "Bu adresteki cihaz MDT'ye ait değil."
+
+msgid "The device was changed while it was read. Please read it again."
+msgstr "Cihaz okunurken değişti. Lütfen yeniden okuyun."
+
+msgid "This device does not provide its hardware/software identity."
+msgstr "Bu cihaz donanım/yazılım kimliğini sağlamıyor."
+
+msgid "The device answered with an invalid hardware/software identity."
+msgstr "Cihaz geçersiz bir donanım/yazılım kimliğiyle yanıt verdi."
+
+msgid "The device stopped answering before its hardware/software identity was read. Please read it again."
+msgstr "Cihaz, donanım/yazılım kimliği okunmadan önce yanıt vermeyi bıraktı. Lütfen yeniden okuyun."
+
+msgid "The firmware catalog stored in the project is damaged. The editor's own is used until one is imported again."
+msgstr "Projede kayıtlı donanım yazılımı kataloğu bozuk. Yeniden bir katalog içe aktarılana kadar düzenleyicinin kendi kataloğu kullanılır."
+
+msgid "This file contains no valid firmware catalog. Choose the MDT Firmware Update .etsapp or Firmware.zip."
+msgstr "Bu dosya geçerli bir donanım yazılımı kataloğu içermiyor. MDT Firmware Update .etsapp dosyasını veya Firmware.zip dosyasını seçin."
+
 msgid "Read Symbols from Device"
 msgstr "Cihazdan Sembolleri Oku"
 

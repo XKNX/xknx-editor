@@ -3989,6 +3989,30 @@ msgstr "K tomuto projektu nie je pripojená úplná predvolená knižnica."
 msgid "The project changed while choosing the library. Please import it again."
 msgstr "Projekt sa počas výberu knižnice zmenil. Importujte ju znova."
 
+msgid "This is not an MDT device."
+msgstr "Toto nie je zariadenie MDT."
+
+msgid "The device at this address is not from MDT."
+msgstr "Zariadenie na tejto adrese nie je od spoločnosti MDT."
+
+msgid "The device was changed while it was read. Please read it again."
+msgstr "Zariadenie sa počas čítania zmenilo. Načítajte ho znova."
+
+msgid "This device does not provide its hardware/software identity."
+msgstr "Toto zariadenie neposkytuje svoju identitu hardvéru/softvéru."
+
+msgid "The device answered with an invalid hardware/software identity."
+msgstr "Zariadenie odpovedalo neplatnou identitou hardvéru/softvéru."
+
+msgid "The device stopped answering before its hardware/software identity was read. Please read it again."
+msgstr "Zariadenie prestalo odpovedať skôr, než sa načítala jeho identita hardvéru/softvéru. Načítajte ho znova."
+
+msgid "The firmware catalog stored in the project is damaged. The editor's own is used until one is imported again."
+msgstr "Katalóg firmvéru uložený v projekte je poškodený. Kým sa znova neimportuje, použije sa katalóg editora."
+
+msgid "This file contains no valid firmware catalog. Choose the MDT Firmware Update .etsapp or Firmware.zip."
+msgstr "Tento súbor neobsahuje platný katalóg firmvéru. Vyberte MDT Firmware Update .etsapp alebo Firmware.zip."
+
 msgid "Read Symbols from Device"
 msgstr "Načítať symboly zo zariadenia"
 

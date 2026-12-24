@@ -3901,6 +3901,30 @@ msgstr "Det fullständiga standardbiblioteket är inte bifogat till projektet."
 msgid "The project changed while choosing the library. Please import it again."
 msgstr "Projektet ändrades medan biblioteket valdes. Importera det igen."
 
+msgid "This is not an MDT device."
+msgstr "Detta är inte en MDT-enhet."
+
+msgid "The device at this address is not from MDT."
+msgstr "Enheten på den här adressen är inte från MDT."
+
+msgid "The device was changed while it was read. Please read it again."
+msgstr "Enheten ändrades under läsningen. Läs den igen."
+
+msgid "This device does not provide its hardware/software identity."
+msgstr "Den här enheten uppger inte sin maskinvaru-/programvaruidentitet."
+
+msgid "The device answered with an invalid hardware/software identity."
+msgstr "Enheten svarade med en ogiltig maskinvaru-/programvaruidentitet."
+
+msgid "The device stopped answering before its hardware/software identity was read. Please read it again."
+msgstr "Enheten slutade svara innan dess maskinvaru-/programvaruidentitet hade lästs. Läs den igen."
+
+msgid "The firmware catalog stored in the project is damaged. The editor's own is used until one is imported again."
+msgstr "Katalogen för fast programvara i projektet är skadad. Editorns egen används tills en importeras igen."
+
+msgid "This file contains no valid firmware catalog. Choose the MDT Firmware Update .etsapp or Firmware.zip."
+msgstr "Den här filen innehåller ingen giltig katalog för fast programvara. Välj MDT Firmware Update .etsapp eller Firmware.zip."
+
 msgid "Read Symbols from Device"
 msgstr "Läs symboler från enheten"
 

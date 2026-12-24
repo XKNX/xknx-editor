@@ -875,6 +875,44 @@ class ProjectStrings:
         }
 
     @property
+    def MDT_FIRMWARE_NOT_MDT(self) -> str:
+        return _("This is not an MDT device.")
+
+    @property
+    def MDT_FIRMWARE_OTHER_MANUFACTURER(self) -> str:
+        return _("The device at this address is not from MDT.")
+
+    @property
+    def MDT_FIRMWARE_DEVICE_CHANGED(self) -> str:
+        return _("The device was changed while it was read. Please read it again.")
+
+    @property
+    def MDT_FIRMWARE_IDENTITY_PROBLEMS(self) -> dict[str, str]:
+        return {
+            "unavailable": _(
+                "This device does not provide its hardware/software identity."
+            ),
+            "invalid": _(
+                "The device answered with an invalid hardware/software identity."
+            ),
+            "unanswered": _(
+                "The device stopped answering before its hardware/software identity was read. Please read it again."
+            ),
+        }
+
+    @property
+    def MDT_FIRMWARE_CATALOG_DAMAGED(self) -> str:
+        return _(
+            "The firmware catalog stored in the project is damaged. The editor's own is used until one is imported again."
+        )
+
+    @property
+    def MDT_FIRMWARE_CATALOG_INVALID(self) -> str:
+        return _(
+            "This file contains no valid firmware catalog. Choose the MDT Firmware Update .etsapp or Firmware.zip."
+        )
+
+    @property
     def MDT_READ_SYMBOLS(self) -> str:
         return _("Read Symbols from Device")
 

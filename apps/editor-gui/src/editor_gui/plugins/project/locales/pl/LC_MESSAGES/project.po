@@ -3962,6 +3962,30 @@ msgstr "Pełna biblioteka domyślna nie jest dołączona do tego projektu."
 msgid "The project changed while choosing the library. Please import it again."
 msgstr "Projekt zmienił się podczas wybierania biblioteki. Zaimportuj ją ponownie."
 
+msgid "This is not an MDT device."
+msgstr "To nie jest urządzenie MDT."
+
+msgid "The device at this address is not from MDT."
+msgstr "Urządzenie pod tym adresem nie jest produktem MDT."
+
+msgid "The device was changed while it was read. Please read it again."
+msgstr "Urządzenie zmieniło się podczas odczytu. Odczytaj je ponownie."
+
+msgid "This device does not provide its hardware/software identity."
+msgstr "To urządzenie nie podaje swojego identyfikatora sprzętu/oprogramowania."
+
+msgid "The device answered with an invalid hardware/software identity."
+msgstr "Urządzenie odpowiedziało nieprawidłowym identyfikatorem sprzętu/oprogramowania."
+
+msgid "The device stopped answering before its hardware/software identity was read. Please read it again."
+msgstr "Urządzenie przestało odpowiadać, zanim odczytano jego identyfikator sprzętu/oprogramowania. Odczytaj je ponownie."
+
+msgid "The firmware catalog stored in the project is damaged. The editor's own is used until one is imported again."
+msgstr "Katalog oprogramowania układowego zapisany w projekcie jest uszkodzony. Do czasu ponownego importu używany jest katalog edytora."
+
+msgid "This file contains no valid firmware catalog. Choose the MDT Firmware Update .etsapp or Firmware.zip."
+msgstr "Ten plik nie zawiera prawidłowego katalogu oprogramowania układowego. Wybierz plik .etsapp MDT Firmware Update lub Firmware.zip."
+
 msgid "Read Symbols from Device"
 msgstr "Odczytaj symbole z urządzenia"
 

@@ -4,6 +4,7 @@ that the version shown is the one of the device shown, and that the device is on
 from __future__ import annotations
 
 import json
+import re
 from collections.abc import Callable, Iterator
 from pathlib import Path
 from types import SimpleNamespace
@@ -13,7 +14,9 @@ import pytest
 from editor_gui import file_dialogs
 from editor_gui.plugins.project.program_queue import OperationState
 from editor_gui.plugins.project.strings import S
+from editor_gui.strings import get_locale, set_locale
 from packages.vendor.tests.test_mdt_firmware import metadata_archive
+from xknxeditor.vendor.mdt.firmware import FirmwareInfo
 
 from ._mdt_firmware_bus import (
     ADDRESS,
@@ -64,7 +67,7 @@ def _disconnected(editor: FirmwareEditor) -> None:
 @pytest.mark.parametrize(
     ("spoil", "message"),
     [
-        (_refuse_as_other_manufacturer, "does not report MDT manufacturer"),
+        (_refuse_as_other_manufacturer, S.MDT_FIRMWARE_OTHER_MANUFACTURER),
         (_disconnected, S.SCRIPT_NOT_CONNECTED),
         (lambda e: e.device.fail("silent", 1), S.NO_RESPONSE_HINT),
         # The device goes away after it told its manufacturer.
@@ -142,7 +145,7 @@ def test_a_device_without_the_identity_shows_its_version_and_says_what_is_missin
     shown = _read(window)
     assert INSTALLED + "4.10" in shown
     assert S.MDT_FIRMWARE_STATUS["hardware_identity_not_read"] in shown
-    assert "MDT firmware identity property is unavailable" in shown
+    assert S.MDT_FIRMWARE_IDENTITY_PROBLEMS["unavailable"] in shown
 
 
 @pytest.mark.parametrize("how", ["silent", "drop", "hang up"])
@@ -154,8 +157,7 @@ def test_an_identity_that_breaks_off_is_explained(
     shown = _read(window)
     assert INSTALLED + "4.10" in shown
     assert S.MDT_FIRMWARE_STATUS["hardware_identity_not_read"] in shown
-    error = editor.project.mdt_firmware(editor.node)["identity_error"]
-    assert error and error in shown
+    assert S.MDT_FIRMWARE_IDENTITY_PROBLEMS["unanswered"] in shown
 
 
 def test_a_canceled_read_keeps_the_last_version(
@@ -410,6 +412,50 @@ def test_a_damaged_catalog_of_the_project_does_not_hide_the_version(
     assert any("new.zip" in line for line in shown)
 
 
+def test_the_messages_follow_the_language_of_the_window(
+    editor: FirmwareEditor, window: FirmwareWindow
+) -> None:
+    before = get_locale()
+    try:
+        set_locale("en")
+        editor.device.identity = None
+        editor.store_catalog(b"{")
+        shown = _read(window)
+        english = (
+            S.MDT_FIRMWARE_CATALOG_DAMAGED,
+            S.MDT_FIRMWARE_IDENTITY_PROBLEMS["unavailable"],
+        )
+        assert set(english) <= set(shown)
+        # Without another read or edit: nothing keeps the English texts.
+        set_locale("de")
+        shown = window.draw()
+        assert not set(english) & set(shown)
+        assert any("Firmware-Katalog ist beschädigt" in line for line in shown)
+        assert any("stellt seine Hardware-/Software-Kennung" in line for line in shown)
+        _refuse_as_other_manufacturer(editor)
+        assert any("ist nicht von MDT" in line for line in _read(window))
+        target = editor.project.prepare_mdt_firmware_read(editor.node)
+        editor.give_address(editor.node, OTHER_ADDRESS)
+        with pytest.raises(ValueError, match="während des Auslesens geändert"):
+            editor.project.apply_mdt_firmware_read(
+                target, FirmwareInfo(131, None, None, None, None)
+            )
+    finally:
+        set_locale(before)
+
+
+def test_a_file_too_large_for_a_catalog_is_refused(
+    editor: FirmwareEditor, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from xknxeditor.vendor.mdt import firmware
+
+    monkeypatch.setattr(firmware, "MAX_ARCHIVE_SIZE", 10)
+    stored = editor.stored()
+    with pytest.raises(ValueError, match=re.escape(S.PLUGIN_ACTION_FILE_TOO_LARGE)):
+        editor.project.import_mdt_firmware_catalog(metadata_archive(), "large.zip")
+    assert editor.stored() == stored
+
+
 def test_importing_a_catalog_in_the_window(
     editor: FirmwareEditor,
     window: FirmwareWindow,
@@ -438,7 +484,7 @@ def test_importing_a_catalog_in_the_window(
     (tmp_path / "good.zip").write_bytes(metadata_archive())
     before = editor.project.mdt_firmware_catalog()
     stored = editor.stored()
-    assert any("Invalid firmware metadata" in line for line in choose("bad.zip"))
+    assert S.MDT_FIRMWARE_CATALOG_INVALID in choose("bad.zip")
     # Closed without a choice, and a file that is gone.
     choose()
     choose("missing.zip")

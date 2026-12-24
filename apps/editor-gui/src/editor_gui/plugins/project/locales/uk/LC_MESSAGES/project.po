@@ -3962,6 +3962,30 @@ msgstr "Повна стандартна бібліотека не прикріп
 msgid "The project changed while choosing the library. Please import it again."
 msgstr "Проєкт змінився під час вибору бібліотеки. Імпортуйте її знову."
 
+msgid "This is not an MDT device."
+msgstr "Це не пристрій MDT."
+
+msgid "The device at this address is not from MDT."
+msgstr "Пристрій за цією адресою вироблений не MDT."
+
+msgid "The device was changed while it was read. Please read it again."
+msgstr "Пристрій змінився під час читання. Прочитайте його знову."
+
+msgid "This device does not provide its hardware/software identity."
+msgstr "Цей пристрій не повідомляє свій ідентифікатор обладнання/ПЗ."
+
+msgid "The device answered with an invalid hardware/software identity."
+msgstr "Пристрій відповів недійсним ідентифікатором обладнання/ПЗ."
+
+msgid "The device stopped answering before its hardware/software identity was read. Please read it again."
+msgstr "Пристрій перестав відповідати до того, як було прочитано його ідентифікатор обладнання/ПЗ. Прочитайте його знову."
+
+msgid "The firmware catalog stored in the project is damaged. The editor's own is used until one is imported again."
+msgstr "Каталог прошивок, збережений у проєкті, пошкоджено. Доки каталог не буде імпортовано знову, використовується власний каталог редактора."
+
+msgid "This file contains no valid firmware catalog. Choose the MDT Firmware Update .etsapp or Firmware.zip."
+msgstr "Цей файл не містить дійсного каталогу прошивок. Виберіть файл .etsapp MDT Firmware Update або Firmware.zip."
+
 msgid "Read Symbols from Device"
 msgstr "Прочитати символи з пристрою"
 

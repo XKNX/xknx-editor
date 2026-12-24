@@ -3838,6 +3838,30 @@ msgstr "このプロジェクトには完全な既定ライブラリが添付さ
 msgid "The project changed while choosing the library. Please import it again."
 msgstr "ライブラリの選択中にプロジェクトが変更されました。再度インポートしてください。"
 
+msgid "This is not an MDT device."
+msgstr "これは MDT のデバイスではありません。"
+
+msgid "The device at this address is not from MDT."
+msgstr "このアドレスのデバイスは MDT 製ではありません。"
+
+msgid "The device was changed while it was read. Please read it again."
+msgstr "読み取り中にデバイスが変更されました。もう一度読み取ってください。"
+
+msgid "This device does not provide its hardware/software identity."
+msgstr "このデバイスはハードウェア／ソフトウェア識別情報を提供していません。"
+
+msgid "The device answered with an invalid hardware/software identity."
+msgstr "デバイスから無効なハードウェア／ソフトウェア識別情報が返されました。"
+
+msgid "The device stopped answering before its hardware/software identity was read. Please read it again."
+msgstr "ハードウェア／ソフトウェア識別情報を読み取る前にデバイスが応答しなくなりました。もう一度読み取ってください。"
+
+msgid "The firmware catalog stored in the project is damaged. The editor's own is used until one is imported again."
+msgstr "プロジェクトに保存されているファームウェアカタログが破損しています。再度インポートするまで、エディター付属のカタログを使用します。"
+
+msgid "This file contains no valid firmware catalog. Choose the MDT Firmware Update .etsapp or Firmware.zip."
+msgstr "このファイルには有効なファームウェアカタログが含まれていません。MDT Firmware Update の .etsapp または Firmware.zip を選択してください。"
+
 msgid "Read Symbols from Device"
 msgstr "デバイスからシンボルを読み取り"
 
