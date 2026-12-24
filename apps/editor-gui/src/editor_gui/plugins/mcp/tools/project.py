@@ -43,6 +43,7 @@ from editor_gui.plugins.mcp.context import (
     change_project,
     make_tool,
     require_project,
+    writing,
 )
 from editor_gui.plugins.mcp.loaded_keys import removed_loaded_keys
 from editor_gui.plugins.project.code_page import code_page_text
@@ -1911,7 +1912,12 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         archive as it is; tell the user the ``message``. Whole parts are missing with the codes
         "newer_project_schema" and "newer_product_schema" (the archive has a newer format than
         the editor reads, given in ``detail``; devices whose products are not in the catalog
-        cannot be edited) and "skipped_installations" (``detail`` lists their files)."""
+        cannot be edited), "skipped_installations" (``detail`` lists their files),
+        "skipped_devices" (devices that are not in the project) and "incomplete_devices" (devices
+        without some of their data); for both ``detail`` lists all of them. project_info returns
+        the same list later. When the import fails, the open project and the file at ``dest`` stay
+        as they were; ``dest`` cannot be the ``source`` file itself. While an import runs, also one
+        started in the window, other calls fail with "project busy" and change nothing."""
         import_notes: list[dict[str, Any]] = []
 
         def _import() -> None:
@@ -2236,7 +2242,12 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         target = Path(dest)
         if target.suffix.lower() != ".knxkeys":
             target = target.with_suffix(".knxkeys")
-        devices = ctx.run_locked(lambda: project.export_keyring(target, password))
+
+        def _export() -> int:
+            with writing(target):
+                return project.export_keyring(target, password)
+
+        devices = ctx.run_locked(_export)
         return {"path": str(target), "devices": devices}
 
     @tool("write")
@@ -2287,14 +2298,15 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         def _export() -> GaCsvExport:
             if not project.group_addresses:
                 raise ToolError("the project has no group addresses to export")
-            if file_format == "xml":
-                return GaCsvExport(project.export_ga_export(target))
-            return project.export_ga_csv(
-                target,
-                layout=csv_layout,
-                separator=CSV_SEPARATORS[csv_separator],
-                header=csv_header,
-            )
+            with writing(target):
+                if file_format == "xml":
+                    return GaCsvExport(project.export_ga_export(target))
+                return project.export_ga_csv(
+                    target,
+                    layout=csv_layout,
+                    separator=CSV_SEPARATORS[csv_separator],
+                    header=csv_header,
+                )
 
         written = ctx.run_locked(_export, timeout=_SLOW)
         out: dict[str, Any] = {
@@ -2351,21 +2363,22 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             if source is None:
                 raise ToolError("no project is open")
             inputs = project.export_inputs()
-            result = export_knxproj(
-                source,
-                Path(dest),
-                schema=export_schema(),
-                password=project.project_password,
-                catalog_sources=partial(
-                    catalog_export_sources, catalog=ctx.api.catalog
-                ),
-                # The current signed master, cached with the app's master data.
-                fetch_master=True,
-                master_cache_dir=config_dir(),
-                module_arguments=inputs.module_arguments,
-                group_object_trees=inputs.group_object_trees,
-                binary_data_transform=binary_data_for_export,
-            )
+            with writing(dest):
+                result = export_knxproj(
+                    source,
+                    Path(dest),
+                    schema=export_schema(),
+                    password=project.project_password,
+                    catalog_sources=partial(
+                        catalog_export_sources, catalog=ctx.api.catalog
+                    ),
+                    # The current signed master, cached with the app's master data.
+                    fetch_master=True,
+                    master_cache_dir=config_dir(),
+                    module_arguments=inputs.module_arguments,
+                    group_object_trees=inputs.group_object_trees,
+                    binary_data_transform=binary_data_for_export,
+                )
             import_notes.extend(notes_data(result.import_notes))
             long_names.extend(
                 {
@@ -2575,12 +2588,14 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
     @tool("read")
     def project_info() -> dict[str, Any]:
         """Project metadata. Returns {id, name, path, untitled, group_address_style, guid,
-        created_by, last_modified, schema_version, tool_version, code_page, code_page_name}. ``path`` is the
+        created_by, last_modified, schema_version, tool_version, code_page, code_page_name,
+        import_notes}. ``path`` is the
         project's .xknx file on the editor host, ``untitled`` as in project_status.
         ``group_address_style`` (ThreeLevel/TwoLevel/Free)
         governs how group-address strings parse. ``code_page`` is the codepage the project texts
         are entered in (e.g. iso-8859-1; null: the system language), which some applications
-        encode their text parameters with; change it with project_set_code_page."""
+        encode their text parameters with; change it with project_set_code_page. ``import_notes``
+        lists what the import of the project could not take over, as in project_import_knxproj."""
         require_project(ctx)
         info, path, untitled = ctx.run_locked(
             lambda: (
@@ -2604,6 +2619,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             "tool_version": info.tool_version,
             "code_page": info.code_page,
             "code_page_name": code_page_text(info.code_page),
+            "import_notes": notes_data(info.import_notes),
         }
 
     # --- reads ------------------------------------------------------------

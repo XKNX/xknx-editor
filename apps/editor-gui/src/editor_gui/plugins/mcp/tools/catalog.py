@@ -21,7 +21,6 @@ from urllib.parse import quote_plus, urlparse
 
 from fastmcp.exceptions import ToolError
 
-from editor_gui.atomic_file import write_whole
 from editor_gui.cache import docs_cache_dir
 from editor_gui.doc_links import MANUFACTURER_DOC_DOMAINS as _MANUFACTURER_DOC_DOMAINS
 from editor_gui.doc_links import MANUFACTURER_DOMAINS as _MANUFACTURER_DOMAINS
@@ -29,6 +28,7 @@ from editor_gui.doc_links import domain_for as _domain_for
 from editor_gui.doc_links import resolve_manual_url as _resolve_manual_url
 from editor_gui.plugins.mcp.context import McpContext, make_tool
 from xknxeditor.prod.vd import is_vd_file
+from xknxeditor.proj.core.whole_file import write_whole
 
 if TYPE_CHECKING:
     from fastmcp import FastMCP

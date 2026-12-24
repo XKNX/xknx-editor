@@ -388,6 +388,18 @@ msgstr[0] "{count} dodatkowa instalacja z oryginalnego pliku nie została zaimpo
 msgstr[1] "{count} dodatkowe instalacje z oryginalnego pliku nie zostały zaimportowane ({files}). Ich urządzeń i adresów grupowych brakuje tutaj i w każdym eksporcie. Zachowaj oryginalny plik."
 msgstr[2] "{count} dodatkowych instalacji z oryginalnego pliku nie zostało zaimportowanych ({files}). Ich urządzeń i adresów grupowych brakuje tutaj i w każdym eksporcie. Zachowaj oryginalny plik."
 
+msgid "{count} device of the original file was not imported ({devices}). It is missing here and in every export. Keep the original file."
+msgid_plural "{count} devices of the original file were not imported ({devices}). They are missing here and in every export. Keep the original file."
+msgstr[0] "{count} urządzenie z oryginalnego pliku nie zostało zaimportowane ({devices}). Brakuje go tutaj i w każdym eksporcie. Zachowaj oryginalny plik."
+msgstr[1] "{count} urządzenia z oryginalnego pliku nie zostały zaimportowane ({devices}). Brakuje ich tutaj i w każdym eksporcie. Zachowaj oryginalny plik."
+msgstr[2] "{count} urządzeń z oryginalnego pliku nie zostało zaimportowanych ({devices}). Brakuje ich tutaj i w każdym eksporcie. Zachowaj oryginalny plik."
+
+msgid "{count} device was imported without some of its data, which could not be read ({devices}). Check it before you program it."
+msgid_plural "{count} devices were imported without some of their data, which could not be read ({devices}). Check them before you program them."
+msgstr[0] "{count} urządzenie zostało zaimportowane bez części danych, których nie udało się odczytać ({devices}). Sprawdź je przed zaprogramowaniem."
+msgstr[1] "{count} urządzenia zostały zaimportowane bez części danych, których nie udało się odczytać ({devices}). Sprawdź je przed zaprogramowaniem."
+msgstr[2] "{count} urządzeń zostało zaimportowanych bez części danych, których nie udało się odczytać ({devices}). Sprawdź je przed zaprogramowaniem."
+
 msgid "For example: {examples}"
 msgstr "Na przykład: {examples}"
 
