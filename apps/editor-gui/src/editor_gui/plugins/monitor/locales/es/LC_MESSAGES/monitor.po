@@ -504,3 +504,27 @@ msgstr "No enviado: entre ellas hay una dirección de grupo protegida (Ajustes >
 
 msgid "Protected group address: nothing is sent to it (Settings > Connection)"
 msgstr "Dirección de grupo protegida: no se le envía nada (Ajustes > Conexión)"
+
+msgid "Only Group Address {address}"
+msgstr "Solo la Dirección de Grupo {address}"
+
+msgid "Only Device {address}"
+msgstr "Solo el Dispositivo {address}"
+
+msgid "Hide Group Address {address}"
+msgstr "Ocultar la Dirección de Grupo {address}"
+
+msgid "Hide Device {address}"
+msgstr "Ocultar el Dispositivo {address}"
+
+msgid "Only: {address}"
+msgstr "Solo: {address}"
+
+msgid "Hidden: {address}"
+msgstr "Oculto: {address}"
+
+msgid "Click to remove this filter"
+msgstr "Haga clic para quitar este filtro"
+
+msgid "Remove Address Filters"
+msgstr "Quitar los Filtros de Direcciones"

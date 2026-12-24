@@ -246,7 +246,8 @@ false missing-source finding.
 ![Cockpit and health checks](docs/images/cockpit.png)
 
 **Bus monitors and logs** — record and inspect bus traffic in the Group Monitor, Bus Monitor and Bus
-Activity alongside a filterable application log;
+Activity alongside a filterable application log; a right click on a telegram shows only its group
+address or device, or hides it;
 with a project open, values are shown with the group address' name and decoded type, KNX Data Secure
 telegrams are decrypted, and a value written to or read from a secured group address is sent by a
 securely commissioned device that sends on it.

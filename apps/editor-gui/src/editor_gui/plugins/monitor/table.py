@@ -20,6 +20,12 @@ from imgui_bundle.imgui import internal
 from editor_gui import file_dialogs
 from editor_gui.os_open import open_path
 from editor_gui.plugins.connection.service import BusmonitorState
+from editor_gui.plugins.monitor.address_filter import (
+    AddressFilter,
+    AddressFilters,
+    AddressKind,
+    frame_address,
+)
 from editor_gui.plugins.monitor.formatting import (
     COLUMN_INDEX,
     COLUMNS,
@@ -31,6 +37,7 @@ from editor_gui.plugins.monitor.formatting import (
     record_cells,
     sample_text,
 )
+from editor_gui.plugins.monitor.frames import individual_address_text
 from editor_gui.plugins.monitor.pdf import table_pdf
 from editor_gui.plugins.monitor.records import LogState, MonitorRecord, RecordKind
 from editor_gui.plugins.monitor.service import MonitorKind
@@ -49,6 +56,7 @@ from editor_gui.widgets.tables import (
     data_table_headers,
     row_selectable,
 )
+from editor_gui.widgets.text_util import fit_text
 from editor_gui.word_search import Words, has_words, search_words
 from xknxeditor.proj.core.whole_file import write_whole
 
@@ -66,6 +74,7 @@ ICON_PRINT = ""
 ICON_REPLAY = ""
 ICON_STOP_REPLAY = ""
 ICON_COPY = ""
+ICON_REMOVE = "\uf00d"
 
 # Seconds of a frame spent filtering a large log before showing what is done.
 _FILTER_BUDGET = 0.008
@@ -165,12 +174,13 @@ class TelegramView:
         self._saved_with_project = saved_with_project
         self._channel = service.channel(kind)
         self.filter = ""
-        # The rows shown: the log's records that match the filter, oldest first.
+        # The rows shown: the log's records that match the filters, oldest first.
         self._source: list[MonitorRecord] = []
         self._view: list[MonitorRecord] = []
         self._pos = 0
         self._view_gen: int = -1
         self._view_filter: Words = ()
+        self._view_addresses = AddressFilters()
         self._view_key: object = None
         self._last_rows = 0
         # Selected rows by record number, and the row clicked last.
@@ -180,6 +190,9 @@ class TelegramView:
         # again then: the row a range (Shift) starts from is none of the new rows.
         self._log_count = 0
         self._forget_range_start = False
+        # The telegram the context menu is of.
+        self._menu_record: MonitorRecord | None = None
+        self._open_menu = False
         self._question: _Question | None = None
         self._scope_action: str | None = None
         self._scope_choice = 0
@@ -219,6 +232,15 @@ class TelegramView:
         return self._view
 
     @property
+    def address_filters(self) -> AddressFilters:
+        """The group addresses and devices shown or hidden, set with the context menu."""
+        return self._channel.address_filters
+
+    @address_filters.setter
+    def address_filters(self, value: AddressFilters) -> None:
+        self._channel.address_filters = value
+
+    @property
     def filtering(self) -> bool:
         return self._pos < len(self._source)
 
@@ -227,8 +249,10 @@ class TelegramView:
         log = self._channel.log
         key = (index.revision, get_locale())
         words = search_words(self.filter)
+        addresses = self.address_filters
         rebuild: bool = (
             words != self._view_filter
+            or addresses != self._view_addresses
             or log.generation != self._view_gen
             or (bool(words) and key != self._view_key)
         )
@@ -249,12 +273,13 @@ class TelegramView:
             self._view = []
             self._pos = 0
             self._view_filter = words
+            self._view_addresses = addresses
             self._view_key = key
             # By the records, not their numbers: a log that was replaced counts from 1 again, and
             # the selection would go over to other telegrams.
             known = {id(record) for record in self._source} if chosen else set[int]()
             self.selected = {r.number for r in chosen if id(r) in known}
-        if not words:
+        if not words and not addresses:
             self._view.extend(self._source[self._pos :])
             self._pos = len(self._source)
             return
@@ -262,12 +287,28 @@ class TelegramView:
         source = self._source
         while self._pos < len(source):
             record = source[self._pos]
-            record_cells(record, index, key)
-            if has_words(words, record.haystack):
+            if self._matches(record, words, addresses, index, key):
                 self._view.append(record)
             self._pos += 1
             if self._pos % 256 == 0 and time.perf_counter() > deadline:
                 break
+
+    @staticmethod
+    def _matches(
+        record: MonitorRecord,
+        words: Words,
+        addresses: AddressFilters,
+        index: ProjectIndex,
+        key: object,
+    ) -> bool:
+        if addresses and not addresses.passes(
+            record.frame if record.is_telegram else None
+        ):
+            return False
+        if not words:
+            return True
+        record_cells(record, index, key)
+        return has_words(words, record.haystack)
 
     def selected_records(self) -> list[MonitorRecord]:
         return [record for record in self._source if record.number in self.selected]
@@ -284,7 +325,9 @@ class TelegramView:
         if command_bar is not None:
             command_bar()
         self._render_filter_row()
+        self._render_address_filters(index)
         self._render_table(index)
+        self._render_menu(index)
         self._handle_copy_shortcut()
         self._render_question()
         self._render_scope()
@@ -317,6 +360,83 @@ class TelegramView:
                 imgui.same_line(0.0, px(4.0))
             if imgui.button(f"{label}###mon_extend_toggle"):
                 toggle()
+
+    def _render_address_filters(self, index: ProjectIndex) -> None:
+        """The address filters that are set, each a button that removes it, and one for all; they
+        go on in the next line where the panel is narrow."""
+        filters = self.address_filters
+        if not filters:
+            return
+        padding = imgui.get_style().frame_padding.x * 2
+        for i, entry in enumerate(filters):
+            text = S.FILTER_HIDDEN if entry.hide else S.FILTER_ONLY
+            address, name = self._address_and_name(entry, index)
+            full = text.format(address=f"{address} {name}".rstrip())
+            if i:
+                # A name longer than the line is shortened there.
+                same_line_if_fits(text_width(f"{ICON_REMOVE} {full}") + padding)
+            room = imgui.get_content_region_avail().x - padding
+            shown = fit_text(f"{ICON_REMOVE} {full}", room)
+            # A name may have "##", which would end the text of a button.
+            if imgui.button(f"{shown.replace('##', '# #')}##{self._filter_id(entry)}"):
+                self.address_filters = self.address_filters.removing(entry)
+            imgui.set_item_tooltip(f"{full}\n{S.FILTER_REMOVE_HINT}")
+        label = f"{S.FILTER_REMOVE_ALL}##mon_addresses_{self.kind.value}"
+        same_line_if_fits(button_width(label))
+        if imgui.button(label):
+            self.address_filters = AddressFilters()
+
+    def _filter_id(self, entry: AddressFilter) -> str:
+        action = "hide" if entry.hide else "only"
+        return f"mon_{action}_{entry.kind.value}_{entry.address}_{self.kind.value}"
+
+    @staticmethod
+    def _address_and_name(entry: AddressFilter, index: ProjectIndex) -> tuple[str, str]:
+        """The address as the table shows it, and its name in the project ("" without one)."""
+        if entry.kind is AddressKind.DEVICE:
+            device = index.devices.get(entry.address)
+            return individual_address_text(entry.address), device.name if device else ""
+        group = index.group_addresses.get(entry.address)
+        return index.group_address_text(entry.address), group.name if group else ""
+
+    def _render_menu(self, index: ProjectIndex) -> None:
+        """The context menu of a telegram. It is no part of its row, so it stays open when new
+        telegrams move the row out of view."""
+        popup = f"##mon_menu_{self.kind.value}"
+        if self._open_menu:
+            self._open_menu = False
+            imgui.open_popup(popup)
+        if self._menu_record is None or not imgui.begin_popup(popup):
+            self._menu_record = None
+            return
+        for entry in self._offered_filters(self._menu_record):
+            text = {
+                (AddressKind.GROUP_ADDRESS, False): S.FILTER_ONLY_GROUP_ADDRESS,
+                (AddressKind.DEVICE, False): S.FILTER_ONLY_DEVICE,
+                (AddressKind.GROUP_ADDRESS, True): S.FILTER_HIDE_GROUP_ADDRESS,
+                (AddressKind.DEVICE, True): S.FILTER_HIDE_DEVICE,
+            }[entry.kind, entry.hide]
+            address, _ = self._address_and_name(entry, index)
+            is_set = entry in self.address_filters
+            if imgui.menu_item(
+                f"{text.format(address=address)}##{self._filter_id(entry)}",
+                "",
+                is_set,
+                not is_set,
+            )[0]:
+                self.address_filters = self.address_filters.adding(entry)
+        imgui.end_popup()
+
+    @staticmethod
+    def _offered_filters(record: MonitorRecord) -> list[AddressFilter]:
+        """The filters by the addresses ``record`` has; none for a row that is no telegram."""
+        frame = record.frame if record.is_telegram else None
+        return [
+            AddressFilter(kind, address, hide)
+            for hide in (False, True)
+            for kind in AddressKind
+            if (address := frame_address(frame, kind)) is not None
+        ]
 
     def _icon_button(self, icon: str, name: str, hint: str, enabled: bool) -> bool:
         label = f"{icon}##{name}_{self.kind.value}"
@@ -629,6 +749,14 @@ class TelegramView:
             | imgui.SelectableFlags_.allow_overlap,
         )[0]:
             self.focused = record
+        # As imgui's own context menus: when the button is let go, also with a menu open.
+        if (
+            imgui.is_mouse_released(imgui.MouseButton_.right)
+            and imgui.is_item_hovered(imgui.HoveredFlags_.allow_when_blocked_by_popup)
+            and self._offered_filters(record)
+        ):
+            self._menu_record = record
+            self._open_menu = True
         if (
             self._on_select_device is not None
             and imgui.is_item_hovered()
@@ -931,7 +1059,7 @@ class TelegramView:
         ):
             self._scope_choice = 1
         imgui.end_disabled()
-        if self.filter.strip() and radio_button(
+        if (self.filter.strip() or self.address_filters) and radio_button(
             S.SCOPE_FILTERED.format(count=len(self._view)), self._scope_choice == 2
         ):
             self._scope_choice = 2

@@ -501,6 +501,10 @@ class WiringMixin(Declared):
         self._catalog_plugin = CatalogPlugin(self._plugin_api)
         self._connection_plugin = ConnectionPlugin(self._plugin_api)
         self._monitor_plugin = MonitorPlugin(self._plugin_api)
+        # The addresses filtered by are those of the project.
+        self._project_service.subscribe(
+            "closing", self._monitor_plugin.service.clear_address_filters
+        )
         self._keyring_plugin = KeyringPlugin(self._plugin_api)
 
         self._connection_service.keyring = self._keyring_plugin.service
