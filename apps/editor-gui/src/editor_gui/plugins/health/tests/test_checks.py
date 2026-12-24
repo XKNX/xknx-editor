@@ -81,6 +81,12 @@ def _every_kind() -> _Project:
             _link(20, 2, sending=True, transmit=True),
             _link(21, 2, sending=True, transmit=True),
         ],
+        # Two devices of the missing product, and one whose product data is damaged.
+        unloaded_devices=[
+            _Device(5, "Missing", [], "1.1.5", program_ref="M-1_A-1"),
+            _Device(6, "Missing too", [], "1.1.6", program_ref="M-1_A-1"),
+            _Device(7, "Damaged", [], "1.1.7", program_ref="M-1_A-2"),
+        ],
         pending={1: ("parameters",)},
         fixed_ips={
             1: {
@@ -115,6 +121,10 @@ def test_every_check_has_its_findings_and_a_name() -> None:
     assert by_check[CHECK_SIZE_MISMATCH].device_node_id == 1
     assert by_check[CHECK_DOWNLOAD_PENDING].category == "download-pending"
     assert by_check[CHECK_MISSING_APPLICATION].category == "catalog"
+    # The devices are counted, not their products.
+    assert by_check[CHECK_MISSING_APPLICATION].message == S.HEALTH_SKIPPED(2).format(
+        count=2
+    )
     assert by_check[CHECK_UNLINKED_OBJECTS].device_node_id == 1
     assert by_check[CHECK_NO_DATAPOINT_TYPE].ga_id == 2
     assert by_check[CHECK_NO_VALUE_SOURCE].ga_id == 1

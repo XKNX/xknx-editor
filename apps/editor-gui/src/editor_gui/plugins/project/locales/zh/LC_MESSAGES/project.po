@@ -1041,6 +1041,10 @@ msgid "Not changed in {count} channel: {channels}"
 msgid_plural "Not changed in {count} channels: {channels}"
 msgstr[0] "{count} 个通道未更改：{channels}"
 
+msgid "Not changed in {count} device: {devices}"
+msgid_plural "Not changed in {count} devices: {devices}"
+msgstr[0] "{count} 个设备未更改：{devices}"
+
 msgid "No matching parameter found in other channels"
 msgstr "在其他通道中未找到对应的参数"
 
@@ -1933,6 +1937,18 @@ msgstr "编程群组…"
 msgid "Scenes"
 msgstr "场景"
 
+msgid "Only ticked levels are programmed. The gateway keeps all others as they are."
+msgstr "仅写入勾选的值。网关中的其他值保持不变。"
+
+msgid "Levels of groups without a lamp are not programmed: {groups}"
+msgstr "没有灯具的群组的值不会被写入：{groups}"
+
+msgid "The scan found another lamp or none at these numbers. Their group changes were dropped: {changes}"
+msgstr "扫描在这些编号处发现了其他灯具或没有灯具。其群组更改已被丢弃：{changes}"
+
+msgid "The lamps may have new addresses now. Scan the bus before you program the groups."
+msgstr "灯具现在可能有新地址。请在写入群组之前扫描总线。"
+
 msgid "Assign the ECGs to groups above to define scenes."
 msgstr "请在上方将镇流器分配到群组以定义场景。"
 
@@ -2389,6 +2405,15 @@ msgstr "应用程序没有静态参数。"
 
 msgid "Program DCA State"
 msgstr "编程 DCA 状态"
+
+msgid "Program DCA State…"
+msgstr "编程 DCA 状态…"
+
+msgid "Program {device}? Its DALI configuration is replaced with the one saved in the project."
+msgstr "编程 {device}？设备的 DALI 配置将被项目中保存的配置替换。"
+
+msgid "The project changed while the question was open. Nothing was programmed. Please try again."
+msgstr "确认期间项目已更改。未编程任何内容。请重试。"
 
 msgid "Sends the DALI device settings to the gateway as property values."
 msgstr "将 DALI 设备设置作为属性值发送到网关。"
@@ -3146,6 +3171,9 @@ msgstr "设备没有响应 ({detail})。"
 msgid "The device at {address} refused the connection. Another program may be connected to it. Try again in a moment."
 msgstr "地址为 {address} 的设备拒绝了连接。可能有其他程序正在与其连接。请稍后重试。"
 
+msgid "A device at {address} acknowledges, but does not answer, so the address is not free. Check which device it is and restart it, or use another address. Then try again."
+msgstr "地址为 {address} 的设备确认了接收，但没有应答，因此该地址并未空闲。请检查是哪个设备并将其重启，或使用其他地址。然后重试。"
+
 msgid "A device already uses the address {address}, but it cannot be programmed ({detail}). Check which device it is."
 msgstr "已有设备使用地址 {address}，但无法对其编程（{detail}）。请检查是哪个设备。"
 
@@ -3282,6 +3310,13 @@ msgstr[0] "已向“{target}”添加 {count} 个中间组。"
 msgid "Added {count} group address to '{target}'."
 msgid_plural "Added {count} group addresses to '{target}'."
 msgstr[0] "已向“{target}”添加 {count} 个组地址。"
+
+msgid "Delete '{name}' and every device in it? This can be undone."
+msgstr "删除“{name}”及其中的所有设备？此操作可以撤消。"
+
+msgid "This also deletes the KNX Secure key of {count} device that was downloaded securely. Without its key, the device can only be used again after a reset by hand. Keep a copy of the project, or unload or reset the device first."
+msgid_plural "This also deletes the KNX Secure keys of {count} devices that were downloaded securely. Without its key, a device can only be used again after a reset by hand. Keep a copy of the project, or unload or reset these devices first."
+msgstr[0] "这还会删除 {count} 个已安全下载的设备的 KNX Secure 密钥。没有密钥，设备只有在手动复位后才能再次使用。请保留项目副本，或先卸载或复位设备。"
 
 msgid "Remove {count} device"
 msgid_plural "Remove {count} devices"
@@ -3625,6 +3660,18 @@ msgstr "颜色"
 
 msgid "Transparency"
 msgstr "透明度"
+
+msgid "Not saved yet: {pages}. These changes are lost when the project or the editor is closed."
+msgstr "尚未保存：{pages}。关闭项目或编辑器后，这些更改将丢失。"
+
+msgid "The stored page was changed meanwhile. Overwrite it with your changes, or discard them to see it."
+msgstr "已保存的页面在此期间已更改。请用您的更改覆盖它，或放弃更改以查看它。"
+
+msgid "Overwrite Stored Page"
+msgstr "覆盖已保存的页面"
+
+msgid "Discard Changes"
+msgstr "放弃更改"
 
 msgid "Program Symbols…"
 msgstr "编程符号…"
@@ -4580,6 +4627,12 @@ msgstr "当前处于集中寻址模式。分组和单设备分配已锁定。"
 msgid "Gateway commissioning is currently busy."
 msgstr "网关当前正忙于调试操作。"
 
+msgid "The DALI line may still be locked. Once the gateway can be reached, run the command again: it releases the lock when it ends."
+msgstr "DALI 线路可能仍处于锁定状态。网关可访问后，请再次执行该命令：命令结束时会释放锁定。"
+
+msgid "The search has ended, but the gateway did not tell how many devices it found. The scan shows what is there."
+msgstr "搜索已结束，但网关未告知找到了多少设备。扫描结果显示实际存在的设备。"
+
 msgid "Bus Project ID differs from the saved project. Confirm before overwriting."
 msgstr "总线上的项目 ID 与已保存的项目不一致。覆盖前请确认。"
 
@@ -5029,6 +5082,12 @@ msgstr "将面板的所有参数恢复为默认值？该设备的所有组地址
 msgid "The panel is repaired."
 msgstr "面板已修复。"
 
+msgid "The change removes these group address links. Undo brings them back."
+msgstr "此更改将移除以下组地址链接。可通过“撤消”恢复。"
+
+msgid "The panel has changed meanwhile. Please try again."
+msgstr "面板在此期间已更改。请重试。"
+
 msgid "There was nothing to repair."
 msgstr "没有需要修复的内容。"
 
@@ -5452,6 +5511,9 @@ msgstr "由于未能创建所有新区域，部分区域将丢失。"
 msgid "Some devices will get lost, because their group objects can not be associated with extended group addresses."
 msgstr "由于设备的组对象无法关联到扩展组地址，部分设备将丢失。"
 
+msgid "Some devices will get lost, because their product data is missing."
+msgstr "由于缺少产品数据，部分设备将丢失。"
+
 msgid "Some lines get lost, because not all new lines could be created."
 msgstr "由于未能创建所有新支线，部分支线将丢失。"
 
@@ -5736,3 +5798,9 @@ msgstr "无法将项目写入 {home}：{error}\n您的更改保留在编辑器�
 
 msgid "{home} was changed elsewhere while the project was open, so it was not overwritten. Your changes are kept in the editor's local copy. Open the project again to choose between the two versions."
 msgstr "项目打开期间，{home} 在别处被更改，因此未被覆盖。您的更改保留在编辑器的本地副本中。请重新打开项目，在两个版本之间进行选择。"
+
+msgid "Linked: {addresses}"
+msgstr "已链接：{addresses}"
+
+msgid "Pairs that already share a group address are left out, unless you enter a new one."
+msgstr "已共用组地址的对象对会被跳过，除非输入新的组地址。"
