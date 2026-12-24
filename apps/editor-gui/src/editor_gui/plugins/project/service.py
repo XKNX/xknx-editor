@@ -1467,10 +1467,6 @@ class ProjectService(
         # Whether the user works in the app just now (set by the app): the evaluation in the
         # background waits for a pause, its Python code would slow every frame down.
         self.ui_busy: Callable[[], bool] = lambda: False
-        # Loads the project's applications while the user pauses, and the project it did so for
-        # (its load generation).
-        self._applications_ahead = ApplicationsAhead(lambda: self.ui_busy())
-        self._ahead_generation = -1
         self._areas_cache: list[_Area] | None = None
         self._lines_cache: dict[int, list[_Line]] | None = None
         # All group addresses with what they were read at (see _grouped_addresses), and the list
@@ -1535,6 +1531,10 @@ class ProjectService(
         self._dynui_used: dict[int, Device] = {}
         self._dynui_idle: dict[int, Device] = {}
         self._navigation = _NavigationState()
+        # Loads the project's applications while the user pauses, and the project it did so for
+        # (its load generation).
+        self._applications_ahead = ApplicationsAhead(lambda: self.ui_busy())
+        self._ahead_generation = -1
         # Re-instantiate a device's persisted com-objects on a function/mode parameter change, scoped
         # to exactly the objects that parameter controls (its ChooseWhenNode branches). Only the
         # objects the parameter governs are added/removed; channels and globals stay as configured.
