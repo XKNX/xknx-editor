@@ -5842,3 +5842,9 @@ msgstr "Projekti nuk mund të shkruhej në {home}: {error}\nNdryshimet tuaja jan
 
 msgid "{home} was changed elsewhere while the project was open, so it was not overwritten. Your changes are kept in the editor's local copy. Open the project again to choose between the two versions."
 msgstr "{home} u ndryshua diku tjetër ndërsa projekti ishte i hapur, prandaj nuk u mbishkrua. Ndryshimet tuaja janë ruajtur në kopjen lokale të redaktuesit. Hapeni përsëri projektin për të zgjedhur mes dy versioneve."
+
+msgid "Linked: {addresses}"
+msgstr "Të lidhura: {addresses}"
+
+msgid "Pairs that already share a group address are left out, unless you enter a new one."
+msgstr "Çiftet që ndajnë tashmë një adresë grupi lihen jashtë, përveç nëse jepni një të re."

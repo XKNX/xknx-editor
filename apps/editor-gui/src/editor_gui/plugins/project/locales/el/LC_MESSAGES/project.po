@@ -5842,3 +5842,9 @@ msgstr "Δεν ήταν δυνατή η εγγραφή του έργου στο 
 
 msgid "{home} was changed elsewhere while the project was open, so it was not overwritten. Your changes are kept in the editor's local copy. Open the project again to choose between the two versions."
 msgstr "Το {home} άλλαξε αλλού όσο το έργο ήταν ανοιχτό και γι’ αυτό δεν αντικαταστάθηκε. Οι αλλαγές σας διατηρούνται στο τοπικό αντίγραφο του επεξεργαστή. Ανοίξτε ξανά το έργο για να επιλέξετε μία από τις δύο εκδόσεις."
+
+msgid "Linked: {addresses}"
+msgstr "Συνδεδεμένα: {addresses}"
+
+msgid "Pairs that already share a group address are left out, unless you enter a new one."
+msgstr "Τα ζεύγη που έχουν ήδη κοινή διεύθυνση ομάδας παραλείπονται, εκτός αν εισαγάγετε νέα."

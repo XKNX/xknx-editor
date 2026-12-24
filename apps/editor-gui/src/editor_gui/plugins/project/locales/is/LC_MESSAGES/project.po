@@ -5865,3 +5865,9 @@ msgstr "Ekki tókst að skrifa verkefnið í {home}: {error}\nBreytingarnar þí
 
 msgid "{home} was changed elsewhere while the project was open, so it was not overwritten. Your changes are kept in the editor's local copy. Open the project again to choose between the two versions."
 msgstr "{home} var breytt annars staðar á meðan verkefnið var opið og var því ekki skrifað yfir. Breytingarnar þínar eru geymdar í staðbundnu afriti ritilsins. Opnaðu verkefnið aftur til að velja á milli útgáfanna tveggja."
+
+msgid "Linked: {addresses}"
+msgstr "Tengt: {addresses}"
+
+msgid "Pairs that already share a group address are left out, unless you enter a new one."
+msgstr "Pörum sem deila þegar hópvistfangi er sleppt nema þú sláir inn nýtt."

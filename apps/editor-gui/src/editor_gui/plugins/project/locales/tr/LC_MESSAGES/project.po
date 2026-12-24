@@ -5839,3 +5839,9 @@ msgstr "Proje {home} konumuna yazılamadı: {error}\nDeğişiklikleriniz düzenl
 
 msgid "{home} was changed elsewhere while the project was open, so it was not overwritten. Your changes are kept in the editor's local copy. Open the project again to choose between the two versions."
 msgstr "{home} proje açıkken başka bir yerde değiştirildiği için üzerine yazılmadı. Değişiklikleriniz düzenleyicinin yerel kopyasında saklanıyor. İki sürüm arasında seçim yapmak için projeyi yeniden açın."
+
+msgid "Linked: {addresses}"
+msgstr "Bağlı: {addresses}"
+
+msgid "Pairs that already share a group address are left out, unless you enter a new one."
+msgstr "Zaten ortak bir grup adresi olan çiftler, yeni bir adres girmediğiniz sürece atlanır."

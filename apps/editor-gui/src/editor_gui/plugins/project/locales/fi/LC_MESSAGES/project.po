@@ -5839,3 +5839,9 @@ msgstr "Projektia ei voitu kirjoittaa kohteeseen {home}: {error}\nMuutoksesi sä
 
 msgid "{home} was changed elsewhere while the project was open, so it was not overwritten. Your changes are kept in the editor's local copy. Open the project again to choose between the two versions."
 msgstr "{home} muuttui muualla projektin ollessa auki, joten sitä ei korvattu. Muutoksesi säilyvät editorin paikallisessa kopiossa. Avaa projekti uudelleen ja valitse toinen versioista."
+
+msgid "Linked: {addresses}"
+msgstr "Linkitetty: {addresses}"
+
+msgid "Pairs that already share a group address are left out, unless you enter a new one."
+msgstr "Parit, joilla on jo yhteinen ryhmäosoite, ohitetaan, ellet anna uutta osoitetta."

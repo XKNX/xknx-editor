@@ -6,7 +6,8 @@ per row, so the order of rows never matters:
 - **Object <> GA**: rows are com-objects; each row picks an existing group address (inline combo).
   Helpers fill the targets fast: "assign sequential from <address>" and "match by name".
 - **Object <> Object**: rows are source com-objects; each row picks a target com-object. Every
-  pair gets a freshly created group address (name template + optional start address).
+  pair gets a freshly created group address (name template + optional start address). A pair that
+  shares a group address already is left out, unless another address is typed for it.
 - **Log**: chronological record of every mass operation.
 
 The panel is imgui-only glue: the assignment logic is the pure :func:`sequential_targets` /
@@ -28,6 +29,7 @@ from imgui_bundle import imgui
 
 from editor_gui.device import address_order, device_label, object_size_text
 from editor_gui.local_time import time_text
+from editor_gui.plugins.project.object_linking import shared_group_addresses
 from editor_gui.plugins.project.strings import S
 from editor_gui.theme import status_color
 from editor_gui.widgets.checkbox import checkbox
@@ -56,7 +58,7 @@ type _SuggestionInputs = tuple[
     GroupAddressStyle,
     str,
     str,
-    tuple[tuple[str, str, str, str | None], ...],
+    tuple[tuple[bool, str, str, str, str | None], ...],
     tuple[tuple[int, str], ...],
 ]
 
@@ -358,12 +360,31 @@ class _Row:
     node_id: int = 0  # the device of ``co``
     target_node: int = 0  # the device of ``target_co``
     by_hand: bool = False  # the user picked the group address of the row, or none
+    # object<->object: the target the shared group addresses were last read for, and their ids
+    shared: tuple[int | None, list[int]] = (None, [])
+    # object<->object: the typed address Link All linked it through
+    linked_addr: str = ""
+    # object<->object: why Link All refused the row, and what it asked for (see ``request``)
+    refused: tuple[tuple[int | None, str, str], str] | None = None
     # Stays when rows above go, so a text being typed stays in the field of its row.
     key: int = field(default_factory=_row_keys.__next__)
 
     @property
     def label(self) -> str:
         return f"{self.device_name}  {_co_text(self.co)}"
+
+    @property
+    def request(self) -> tuple[int | None, str, str]:
+        """What the user chose for the pair: the target object, the address and the name."""
+        target = self.target_co.db_id if self.target_co is not None else None
+        return target, self.ga_addr.strip(), self.ga_name.strip()
+
+    @property
+    def refusal(self) -> str:
+        """Why Link All refused the pair, until something about it is changed."""
+        if self.refused is None or self.refused[0] != self.request:
+            return ""
+        return self.refused[1]
 
 
 @dataclass
@@ -391,7 +412,11 @@ class MassLinkerPanel:
         is_open: Callable[[], bool],
         on_link_ga_co: Callable[[list[tuple[ComObject, int]]], LinkResult],
         on_link_co_co: Callable[
-            [list[tuple[ComObject, ComObject, str, str]]], LinkResult
+            [
+                list[tuple[ComObject, ComObject, str, str]],
+                Callable[[int, str], None],
+            ],
+            LinkResult,
         ],
         get_selected_node_id: Callable[[], int | None],
         group_style: Callable[[], GroupAddressStyle],
@@ -810,6 +835,7 @@ class MassLinkerPanel:
                 S.ML_GUIDE_CO_CO_1.format(**names),
                 S.ML_GUIDE_CO_CO_2.format(**names),
                 S.ML_GUIDE_CO_CO_3.format(**names),
+                S.ML_GUIDE_CO_CO_4,
             ],
         )
         self._row_toolbar(self._rows2)
@@ -838,45 +864,82 @@ class MassLinkerPanel:
         _continue_row(_field_width(px(140.0), S.ML_START_ADDRESS))
         imgui.set_next_item_width(px(140.0))
         _, self._co_start = imgui.input_text(S.ML_START_ADDRESS, self._co_start)
-        paired = self._linkable_pairs()
+        paired = self._linkable_rows()
         imgui.begin_disabled(not paired)
         if imgui.button(S.ML_LINK_ALL.format(count=len(paired)), imgui.ImVec2(-1, 0)):
             self._do_link_co_co()
         imgui.end_disabled()
 
-    def _linkable_pairs(self) -> list[tuple[ComObject, ComObject, str, str]]:
-        """Source, target, group address and name of each row that shows all of them. A row has no
-        address when none is free from the start address on."""
+    def _shared(self, row: _Row) -> list[int]:
+        """The ids of the group addresses both objects of the row are linked to. While the project
+        is busy it reads as one without links: what was read last for the pair counts then."""
+        if row.target_co is None or self._get_links_for_co is None:
+            return []
+        ids = shared_group_addresses(self._get_links_for_co, row.co, row.target_co)
+        target = row.target_co.db_id
+        busy = self._is_loading is not None and self._is_loading()
+        if not ids and busy and row.shared[0] == target:
+            return row.shared[1]
+        row.shared = (target, ids)
+        return ids
+
+    def _is_done(self, row: _Row) -> bool:
+        """Whether Link All leaves the row out: its objects share a group address, and the user
+        typed no other one to link them through as well."""
+        shared = self._shared(row)
+        if not shared:
+            return False
+        typed = row.ga_addr.strip()
+        if typed in ("", row.linked_addr):
+            return True
+
+        from xknxeditor.proj.core.addressing import parse_ga
+
+        try:
+            value = parse_ga(typed, self._group_style())
+        except (ValueError, IndexError):
+            return False
+        by_id = self._flat_gas()[1]
+        return any(ga_id in by_id and by_id[ga_id].value == value for ga_id in shared)
+
+    def _linkable_rows(
+        self,
+    ) -> list[tuple[_Row, tuple[ComObject, ComObject, str, str]]]:
+        """Each row to link that shows source, target, group address and name, with these. A row
+        has no address when none is free from the start address on."""
         # The table and footer can change rows or inputs after the frame's hints were built.
         suggestions = self._co_suggestions()
-        pairs: list[tuple[ComObject, ComObject, str, str]] = []
+        pairs: list[tuple[_Row, tuple[ComObject, ComObject, str, str]]] = []
         for i, row in enumerate(self._rows2):
-            if row.target_co is None:
+            if row.target_co is None or self._is_done(row):
                 continue
             sugg_addr, sugg_name = suggestions.get(i, ("", row.co.name))
             address = row.ga_addr.strip() or sugg_addr
             if address:
                 name = row.ga_name.strip() or sugg_name
-                pairs.append((row.co, row.target_co, address, name))
+                pairs.append((row, (row.co, row.target_co, address, name)))
         return pairs
 
     def _co_suggestions(self) -> dict[int, tuple[str, str]]:
         """Per-row suggested (group-address, name) for paired object<->object rows, keyed by row
-        index. Address = first free value from the (optional) start; name = the template. These are
-        shown as editable defaults; a non-empty per-row override wins over the suggestion."""
+        index, without the pairs that are linked already. Address = first free value from the
+        (optional) start; name = the template. These are shown as editable defaults; a non-empty
+        per-row override wins over the suggestion."""
         import contextlib
 
         from xknxeditor.proj.core.addressing import format_ga, parse_ga
 
         style = self._group_style()
+        done = [self._is_done(row) for row in self._rows2]
         rows = tuple(
             (
+                is_done,
                 row.ga_addr,
                 row.ga_name,
                 row.co.name,
                 row.target_co.name if row.target_co is not None else None,
             )
-            for row in self._rows2
+            for row, is_done in zip(self._rows2, done, strict=True)
         )
         # The tree read can temporarily return an empty list while the project is busy.
         # Compare the inputs actually read each frame, including in-place tree edits.
@@ -897,7 +960,9 @@ class MassLinkerPanel:
             if key:
                 name_counts[key] = name_counts.get(key, 0) + 1
         # Reserve manual overrides before suggesting values for any row.
-        for row in self._rows2:
+        for row, is_done in zip(self._rows2, done, strict=True):
+            if is_done:
+                continue
             if row.target_co is not None and (name := row.ga_name.strip()):
                 name_counts[name.lower()] = 1
             typed = row.ga_addr.strip()
@@ -913,7 +978,9 @@ class MassLinkerPanel:
         paired = [i for i, r in enumerate(self._rows2) if r.target_co is not None]
         # Only rows without a typed address need a suggested one; skipping the others means a
         # typed override never "wastes" a free value and leaves a gap for the remaining rows.
-        need_addr = [i for i in paired if not self._rows2[i].ga_addr.strip()]
+        need_addr = [
+            i for i in paired if not done[i] and not self._rows2[i].ga_addr.strip()
+        ]
         values = first_free_values(used, start, len(need_addr))
         addr_by_row = {
             i: format_ga(values[k], style)
@@ -922,6 +989,8 @@ class MassLinkerPanel:
         }
         out: dict[int, tuple[str, str]] = {}
         for slot, i in enumerate(paired):
+            if done[i]:
+                continue  # keeps its number, so the others keep theirs
             row = self._rows2[i]
             assert row.target_co is not None
             if row.ga_name.strip():
@@ -959,7 +1028,7 @@ class MassLinkerPanel:
             | imgui.TableFlags_.resizable
             | imgui.TableFlags_.reorderable
         )
-        if not begin_data_table("##ml2", 6, flags | imgui.TableFlags_.scroll_y):
+        if not begin_data_table("##ml2_status", 7, flags | imgui.TableFlags_.scroll_y):
             return
         imgui.table_setup_column(
             S.ML_COL_OBJECT, imgui.TableColumnFlags_.width_stretch, 0.34
@@ -976,6 +1045,9 @@ class MassLinkerPanel:
         imgui.table_setup_column(
             S.ML_COL_GA_NAME, imgui.TableColumnFlags_.width_stretch, 0.32
         )
+        imgui.table_setup_column(
+            S.ML_COL_STATUS, imgui.TableColumnFlags_.width_stretch, 0.24
+        )
         imgui.table_setup_column("##rm", imgui.TableColumnFlags_.width_fixed, px(28.0))
         data_table_headers()
         candidates = self._all_objects()
@@ -991,18 +1063,44 @@ class MassLinkerPanel:
             imgui.table_set_column_index(3)
             self._ga_field(f"##gaadr{row.key}", row, "ga_addr", sugg_addr)
             imgui.table_set_column_index(4)
-            self._ga_field(f"##ganame{row.key}", row, "ga_name", sugg_name)
+            self._ga_field(
+                f"##ganame{row.key}",
+                row,
+                "ga_name",
+                sugg_name,
+                enabled=not self._is_done(row),
+            )
             imgui.table_set_column_index(5)
+            self._pair_status(row)
+            imgui.table_set_column_index(6)
             if _remove_button(f"rm2{i}"):
                 self._pending_remove = (2, i)
         imgui.end_table()
 
+    def _pair_status(self, row: _Row) -> None:
+        """Why the last Link All refused the pair, else the group addresses its objects share."""
+        if row.refusal and not self._is_done(row):
+            text, kind = row.refusal, "error"
+        else:
+            by_id = self._flat_gas()[1]
+            shared = [by_id[ga].text for ga in self._shared(row) if ga in by_id]
+            if not shared:
+                return
+            text = S.ML_PAIR_LINKED.format(addresses=", ".join(shared))
+            kind = "success"
+        # Wrapped, as a touch screen has no tooltip for what is cut off.
+        imgui.push_style_color(imgui.Col_.text, status_color(kind))
+        imgui.text_wrapped(text)
+        imgui.pop_style_color()
+
     @staticmethod
-    def _ga_field(ident: str, row: _Row, attr: str, suggestion: str) -> None:
+    def _ga_field(
+        ident: str, row: _Row, attr: str, suggestion: str, *, enabled: bool = True
+    ) -> None:
         """Editable per-pair GA field: the suggestion is shown as a hint while empty, so the user
         sees the address/name that will be created and can override it. Disabled until paired."""
         imgui.set_next_item_width(-1)
-        imgui.begin_disabled(row.target_co is None)
+        imgui.begin_disabled(row.target_co is None or not enabled)
         changed, value = imgui.input_text_with_hint(
             ident, suggestion, getattr(row, attr)
         )
@@ -1283,7 +1381,21 @@ class MassLinkerPanel:
         self._record(S.ML_LINK_GA_CO_DONE(count).format(count=count), errors)
 
     def _do_link_co_co(self) -> None:
-        count, errors = self._on_link_co_co(self._linkable_pairs())
+        """Link the pairs and note in their rows what became of them."""
+        rows = self._linkable_rows()
+        before = [len(self._shared(row)) for row, _pair in rows]
+        reasons: dict[int, str] = {}
+        count, errors = self._on_link_co_co(
+            [pair for _row, pair in rows], reasons.__setitem__
+        )
+        for i, (row, _spec) in enumerate(rows):
+            reason = reasons.get(i, "")
+            if not reason and len(self._shared(row)) == before[i]:
+                # Not refused itself, but taken back with all the others.
+                reason = " ".join(errors)
+            row.refused = (row.request, reason) if reason else None
+            if not reason:
+                row.linked_addr = row.ga_addr.strip()
         self._record(S.ML_LINK_CO_CO_DONE(count).format(count=count), errors)
 
     def _record(self, summary: str, errors: list[str]) -> None:

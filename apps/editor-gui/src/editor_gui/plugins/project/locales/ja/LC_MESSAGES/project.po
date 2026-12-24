@@ -5774,3 +5774,9 @@ msgstr "プロジェクトを{home}に書き込めませんでした：{error}\n
 
 msgid "{home} was changed elsewhere while the project was open, so it was not overwritten. Your changes are kept in the editor's local copy. Open the project again to choose between the two versions."
 msgstr "プロジェクトを開いている間に{home}が別の場所で変更されたため、上書きしませんでした。変更はエディターのローカル・コピーに残されています。プロジェクトを開き直して、2つのバージョンのどちらかを選択してください。"
+
+msgid "Linked: {addresses}"
+msgstr "リンク済み: {addresses}"
+
+msgid "Pairs that already share a group address are left out, unless you enter a new one."
+msgstr "すでに共通のグループ・アドレスを持つペアは、新しいアドレスを入力しない限り除外されます。"

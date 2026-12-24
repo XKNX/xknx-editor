@@ -265,7 +265,7 @@ def _panel_with_target(ga_id: int) -> MassLinkerPanel:
         get_range_tree=list,
         is_open=lambda: True,
         on_link_ga_co=lambda pairs: (0, []),
-        on_link_co_co=lambda pairs: (0, []),
+        on_link_co_co=lambda pairs, on_refused: (0, []),
         get_selected_node_id=lambda: None,
         group_style=lambda: GroupAddressStyle.THREE_LEVEL,
     )
@@ -428,7 +428,7 @@ def test_an_edited_group_address_shows_as_a_target_at_once(tmp_path: Path) -> No
         get_range_tree=project.get_group_range_tree,
         is_open=lambda: True,
         on_link_ga_co=lambda pairs: (0, []),
-        on_link_co_co=lambda pairs: (0, []),
+        on_link_co_co=lambda pairs, on_refused: (0, []),
         get_selected_node_id=lambda: None,
         group_style=lambda: GroupAddressStyle.THREE_LEVEL,
     )

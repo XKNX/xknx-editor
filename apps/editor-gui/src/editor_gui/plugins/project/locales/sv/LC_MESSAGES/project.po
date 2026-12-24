@@ -5839,3 +5839,9 @@ msgstr "Projektet kunde inte skrivas till {home}: {error}\nDina ändringar finns
 
 msgid "{home} was changed elsewhere while the project was open, so it was not overwritten. Your changes are kept in the editor's local copy. Open the project again to choose between the two versions."
 msgstr "{home} ändrades på ett annat ställe medan projektet var öppet och skrevs därför inte över. Dina ändringar finns kvar i redigerarens lokala kopia. Öppna projektet igen för att välja mellan de två versionerna."
+
+msgid "Linked: {addresses}"
+msgstr "Förbundna: {addresses}"
+
+msgid "Pairs that already share a group address are left out, unless you enter a new one."
+msgstr "Par som redan delar en gruppadress utelämnas om du inte anger en ny."

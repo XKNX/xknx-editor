@@ -5773,3 +5773,9 @@ msgstr "无法将项目写入 {home}：{error}\n您的更改保留在编辑器�
 
 msgid "{home} was changed elsewhere while the project was open, so it was not overwritten. Your changes are kept in the editor's local copy. Open the project again to choose between the two versions."
 msgstr "项目打开期间，{home} 在别处被更改，因此未被覆盖。您的更改保留在编辑器的本地副本中。请重新打开项目，在两个版本之间进行选择。"
+
+msgid "Linked: {addresses}"
+msgstr "已链接：{addresses}"
+
+msgid "Pairs that already share a group address are left out, unless you enter a new one."
+msgstr "已共用组地址的对象对会被跳过，除非输入新的组地址。"

@@ -2283,12 +2283,14 @@ class ProjectPlugin:
     def mass_link_objects(
         self,
         specs: list[tuple[ComObject, ComObject, str, str]],
+        on_refused: Callable[[int, str], None] | None = None,
     ) -> tuple[int, list[str]]:
         """Mass Linker: for each (source, target, address, name) spec, create the group address and
         link both objects to it (source sending, target receiving). ``address`` (a group-address
         string, or empty for auto) and ``name`` are resolved per pair by the panel (first-free
-        suggestion + editable override), matching the bulk linker's object<->object tab."""
-        count, errors = link_object_pairs(self._api.project, specs)
+        suggestion + editable override), matching the bulk linker's object<->object tab.
+        ``on_refused`` gets the index of each pair that was left out and the reason."""
+        count, errors = link_object_pairs(self._api.project, specs, on_refused)
         self._api.log.info(
             "mass link object<->object",
             plugin="project",

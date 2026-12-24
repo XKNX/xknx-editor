@@ -634,6 +634,177 @@ def test_a_name_being_typed_stays_in_its_row_when_one_above_goes(
     assert [row[2] for row in _pairs(window)] == ["Landing", "", "", ""]
 
 
+# -- pairs that are linked already -------------------------------------------------------------
+
+
+def _linked(*addresses: str) -> str:
+    return S.ML_PAIR_LINKED.format(addresses=", ".join(addresses))
+
+
+def _states(window: MassLinkerWindow) -> list[str]:
+    """What the status column of each row of Object <> Object says."""
+    return [row[5] if len(row) > 5 else "" for row in window.rows()]
+
+
+def _two_pairs(proj: ProjectService, window: MassLinkerWindow) -> None:
+    window.click(S.ML_TAB_CO_CO)
+    window.add_device(_node(proj))
+    window.pick(0, _entry(proj, SWITCH_1))
+    window.pick(2, _entry(proj, SWITCH_2))
+
+
+def test_a_second_click_on_link_all_links_no_pair_again(
+    proj: ProjectService, window: MassLinkerWindow
+) -> None:
+    _two_pairs(proj, window)
+    window.link_all(2)
+    linked = window.links()
+    assert len(proj.group_addresses) == 2
+
+    calls = window.calls
+    window.click(S.ML_LINK_ALL.format(count=0))
+    assert window.calls == calls
+    assert len(proj.group_addresses) == 2 and window.links() == linked
+    assert _states(window) == [_linked("0/0/1"), "", _linked("0/0/2"), ""]
+    # Nothing is offered for them any more.
+    assert [row[1:] for row in _pairs(window)] == [("", "")] * 4
+
+    # A row chosen afterwards is the only one linked.
+    window.pick(1, _entry(proj, STATUS_2))
+    window.link_all(1)
+    assert [ga.address for ga in proj.group_addresses] == ["0/0/1", "0/0/2", "0/0/3"]
+
+
+def test_pairs_can_be_linked_again_after_undo(
+    proj: ProjectService, window: MassLinkerWindow
+) -> None:
+    _two_pairs(proj, window)
+    window.enter("2:4", "1/1/1")
+    shown = _pairs(window)
+    window.link_all(2)
+    linked = window.links()
+    assert _states(window) == [_linked("0/0/1"), "", _linked("1/1/1"), ""]
+
+    assert proj.undo()
+    assert _states(window) == [""] * 4 and _pairs(window) == shown
+    assert proj.redo()
+    assert _states(window) == [_linked("0/0/1"), "", _linked("1/1/1"), ""]
+    assert proj.undo()
+    window.link_all(2)
+    assert window.links() == linked
+
+
+def test_an_address_that_was_typed_does_not_link_its_pair_twice(
+    proj: ProjectService, window: MassLinkerWindow
+) -> None:
+    _two_pairs(proj, window)
+    window.pick(2, NONE)
+    window.enter("0:4", "1/1/1")
+    window.link_all(1)
+    # The typed address is free again, but it was used for this pair.
+    assert proj.set_group_address_address(proj.group_addresses[0].id, "1/1/9")
+    assert _states(window)[0] == _linked("1/1/9")
+    calls = window.calls
+    window.click(S.ML_LINK_ALL.format(count=0))
+    assert window.calls == calls
+
+
+def test_a_refused_pair_stays_with_the_reason_and_can_be_tried_again(
+    proj: ProjectService, window: MassLinkerWindow
+) -> None:
+    _addresses(proj, ("1/1/1", "Used", "1.001"))
+    _two_pairs(proj, window)
+    window.enter("2:4", "1/1/1")
+    window.link_all(2)
+    first, _, refused, _ = _states(window)
+    assert first == _linked("0/0/1")
+    assert refused.startswith("group address 1/1/1 is already in use")
+
+    # Tried again as it is, then with another address: the reason goes with the change.
+    window.link_all(1)
+    assert _states(window)[2] == refused
+    window.enter("2:4", "1/1/2")
+    assert _states(window)[2] == ""
+    window.link_all(1)
+    assert _states(window) == [_linked("0/0/1"), "", _linked("1/1/2"), ""]
+    assert len(proj.group_addresses) == 3
+
+
+def test_a_refused_pair_linked_elsewhere_is_shown_as_linked(
+    proj: ProjectService, window: MassLinkerWindow
+) -> None:
+    used = _addresses(proj, ("1/1/1", "Used", "1.001"))[0]
+    window.click(S.ML_TAB_CO_CO)
+    window.add_device(_node(proj))
+    window.pick(0, _entry(proj, SWITCH_1))
+    window.enter("0:4", "1/1/1")
+    window.link_all(1)
+    assert _states(window)[0].startswith("group address 1/1/1 is already in use")
+    for number in (STATUS_1, SWITCH_1):
+        proj.link_com_object_to_ga(
+            _object_id(proj, number), used, is_sending=number == STATUS_1
+        )
+    assert _states(window)[0] == _linked("1/1/1")
+    # It is done now, so there is nothing to try again.
+    calls = window.calls
+    window.click(S.ML_LINK_ALL.format(count=0))
+    assert window.calls == calls
+
+
+def test_a_refusal_of_everything_shows_in_every_row(
+    proj: ProjectService, window: MassLinkerWindow
+) -> None:
+    _two_pairs(proj, window)
+    window.panel._on_link_co_co = lambda _pairs, _refused: (0, ["all undone"])  # pyright: ignore[reportPrivateUsage]
+    window.link_all(2)
+    assert _states(window) == ["all undone", "", "all undone", ""]
+
+
+def test_a_pair_sharing_an_address_is_shown_and_linked_only_on_purpose(
+    proj: ProjectService, window: MassLinkerWindow
+) -> None:
+    ids = _addresses(proj, ("1/1/1", "A", "1.001"), ("1/1/2", "B", "1.001"))
+    for ga_id in ids:
+        # The target of the pair sends here: the direction does not matter.
+        for number in (SWITCH_1, STATUS_1):
+            proj.link_com_object_to_ga(
+                _object_id(proj, number), ga_id, is_sending=ga_id == ids[0]
+            )
+    # An address only one of the two has does not count.
+    proj.link_com_object_to_ga(_object_id(proj, STATUS_2), ids[0], is_sending=True)
+    _two_pairs(proj, window)
+    both = _linked("1/1/1", "1/1/2")
+    assert _states(window) == [both, "", "", ""]
+    assert [row[1] for row in _pairs(window)] == ["", "", "0/0/1", ""]
+
+    # An address they share is no new one.
+    window.enter("0:4", "1/1/2")
+    window.click(S.ML_LINK_ALL.format(count=1))
+    window.click(S.ML_OK)
+    assert len(proj.group_addresses) == 3
+
+    window.enter("0:4", "1/1/3")
+    # Now it gets a name like any other pair.
+    assert _pairs(window)[0][1:] == ("1/1/3", _object(proj, STATUS_1).name)
+    window.link_all(1)
+    assert _states(window)[0] == _linked("1/1/1", "1/1/2", "1/1/3")
+    assert len(proj.group_addresses) == 4
+
+
+def test_linked_pairs_stay_marked_while_the_project_is_busy(
+    proj: ProjectService, window: MassLinkerWindow, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _two_pairs(proj, window)
+    window.link_all(2)
+    marked = _states(window)
+    # As a project held by a background task reads.
+    window.panel._get_links_for_co = lambda _co: []  # pyright: ignore[reportPrivateUsage]
+    window.panel._is_loading = lambda: True  # pyright: ignore[reportPrivateUsage]
+    calls = window.calls
+    window.click(S.ML_LINK_ALL.format(count=0))
+    assert window.calls == calls and _states(window) == marked
+
+
 # -- rows --------------------------------------------------------------------------------------
 
 
