@@ -4629,6 +4629,8 @@ class CreateFunctionWithGroupAddresses(Event):
     order: int = 0
     function_id: int | None = None
     link_ids: list[int] | None = None
+    # The role of each group address, in their order; none in a step of an earlier version.
+    roles: list[str] = field(default_factory=list[str])
 
     def apply(self, session: Session) -> None:
         fn = Function(
@@ -4644,7 +4646,11 @@ class CreateFunctionWithGroupAddresses(Event):
         self.function_id = fn.id
         new_link_ids: list[int] = []
         for i, ga_id in enumerate(self.group_address_ids):
-            link = FunctionGroupAddress(function_id=fn.id, group_address_id=ga_id)
+            link = FunctionGroupAddress(
+                function_id=fn.id,
+                group_address_id=ga_id,
+                role=self.roles[i] if i < len(self.roles) else "",
+            )
             if self.link_ids is not None and i < len(self.link_ids):
                 link.id = self.link_ids[i]
             session.add(link)
@@ -4666,6 +4672,7 @@ class CreateFunctionWithGroupAddresses(Event):
             "order": self.order,
             "function_id": self.function_id,
             "link_ids": self.link_ids,
+            "roles": self.roles,
         }
 
     @classmethod

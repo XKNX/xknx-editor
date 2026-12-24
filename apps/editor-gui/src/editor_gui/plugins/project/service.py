@@ -113,6 +113,7 @@ from editor_gui.plugins.project.service_mixins.downloads import (
     DownloadsMixin,
 )
 from editor_gui.plugins.project.service_mixins.downloads import IpSettings as IpSettings
+from editor_gui.plugins.project.service_mixins.functions import FunctionsMixin
 from editor_gui.plugins.project.service_mixins.group_links import (
     Assignment as Assignment,
 )
@@ -1277,6 +1278,7 @@ class ProjectService(
     SecurityMixin,
     ProjectInfoMixin,
     GroupLinksMixin,
+    FunctionsMixin,
     TopologyMixin,
     NavigationMixin,
     Declared,
