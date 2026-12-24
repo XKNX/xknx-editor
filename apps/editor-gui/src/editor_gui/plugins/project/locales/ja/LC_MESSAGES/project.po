@@ -5948,3 +5948,42 @@ msgstr "作成予定：{count}/{total}"
 
 msgid "Without a room: {count}"
 msgstr "部屋なし：{count}"
+
+msgid "The device was not moved, because the segment no longer exists."
+msgstr "セグメントがもう存在しないため、デバイスは移動されませんでした。"
+
+msgid "The project has no plug-in settings for {device}."
+msgstr "プロジェクトに {device} のプラグイン設定がありません。"
+
+msgid "The change does not fit the plug-in settings stored for {device}. Nothing was changed."
+msgstr "この変更は {device} の保存済みプラグイン設定に適合しません。何も変更されませんでした。"
+
+msgid "The change was not accepted: {error}"
+msgstr "変更は受け入れられませんでした：{error}"
+
+msgid "The plug-in settings of {device} cannot be read and are not shown."
+msgstr "{device} のプラグイン設定を読み取れないため、表示されません。"
+
+msgid "This value is not allowed here. Nothing was changed."
+msgstr "この値はここでは使用できません。何も変更されませんでした。"
+
+msgid "The list is full. Remove an entry first."
+msgstr "リストがいっぱいです。先に項目を削除してください。"
+
+msgid "The devices on this DALI line would need more than 190 mA. Remove one first."
+msgstr "この DALI ラインのデバイスには 190 mA を超える電流が必要になります。先に 1 台取り外してください。"
+
+msgid "The sensors on this DALI line would need more than 64 addresses. Remove one first."
+msgstr "この DALI ラインのセンサーには 64 個を超えるアドレスが必要になります。先に 1 台取り外してください。"
+
+msgid "{address} is no valid group address. The next free addresses were used instead."
+msgstr "{address} は有効なグループアドレスではありません。代わりに次の空きアドレスが使用されました。"
+
+msgid "The help and pictures of {device} cannot be read from its product file. Import the product again."
+msgstr "{device} のヘルプと画像を製品ファイルから読み取れません。製品をもう一度インポートしてください。"
+
+msgid "The form for the bug report could not be opened in a browser."
+msgstr "バグ報告のフォームをブラウザーで開けませんでした。"
+
+msgid "The device was not moved, because the line has no free individual address."
+msgstr "ラインに空きの個別アドレスがないため、デバイスは移動されませんでした。"

@@ -6016,3 +6016,42 @@ msgstr "Oprettes: {count}/{total}"
 
 msgid "Without a room: {count}"
 msgstr "Uden rum: {count}"
+
+msgid "The device was not moved, because the segment no longer exists."
+msgstr "Enheden blev ikke flyttet, fordi segmentet ikke længere findes."
+
+msgid "The project has no plug-in settings for {device}."
+msgstr "Projektet har ingen plugin-indstillinger for {device}."
+
+msgid "The change does not fit the plug-in settings stored for {device}. Nothing was changed."
+msgstr "Ændringen passer ikke til de gemte plugin-indstillinger for {device}. Intet blev ændret."
+
+msgid "The change was not accepted: {error}"
+msgstr "Ændringen blev ikke accepteret: {error}"
+
+msgid "The plug-in settings of {device} cannot be read and are not shown."
+msgstr "Plugin-indstillingerne for {device} kan ikke læses og vises ikke."
+
+msgid "This value is not allowed here. Nothing was changed."
+msgstr "Denne værdi er ikke tilladt her. Intet blev ændret."
+
+msgid "The list is full. Remove an entry first."
+msgstr "Listen er fuld. Fjern først en post."
+
+msgid "The devices on this DALI line would need more than 190 mA. Remove one first."
+msgstr "Enhederne på denne DALI-linje ville kræve mere end 190 mA. Fjern først en."
+
+msgid "The sensors on this DALI line would need more than 64 addresses. Remove one first."
+msgstr "Sensorerne på denne DALI-linje ville kræve mere end 64 adresser. Fjern først en."
+
+msgid "{address} is no valid group address. The next free addresses were used instead."
+msgstr "{address} er ikke en gyldig gruppeadresse. De næste ledige adresser blev brugt i stedet."
+
+msgid "The help and pictures of {device} cannot be read from its product file. Import the product again."
+msgstr "Hjælpen og billederne for {device} kan ikke læses fra produktfilen. Importér produktet igen."
+
+msgid "The form for the bug report could not be opened in a browser."
+msgstr "Formularen til fejlrapporten kunne ikke åbnes i en browser."
+
+msgid "The device was not moved, because the line has no free individual address."
+msgstr "Enheden blev ikke flyttet, fordi linjen ikke har nogen ledig individuel adresse."

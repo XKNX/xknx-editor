@@ -5947,3 +5947,42 @@ msgstr "将创建：{count}/{total}"
 
 msgid "Without a room: {count}"
 msgstr "无房间：{count}"
+
+msgid "The device was not moved, because the segment no longer exists."
+msgstr "设备未移动，因为该网段已不存在。"
+
+msgid "The project has no plug-in settings for {device}."
+msgstr "项目中没有 {device} 的插件设置。"
+
+msgid "The change does not fit the plug-in settings stored for {device}. Nothing was changed."
+msgstr "该更改与为 {device} 存储的插件设置不符。未作任何更改。"
+
+msgid "The change was not accepted: {error}"
+msgstr "更改未被接受：{error}"
+
+msgid "The plug-in settings of {device} cannot be read and are not shown."
+msgstr "无法读取 {device} 的插件设置，因此不予显示。"
+
+msgid "This value is not allowed here. Nothing was changed."
+msgstr "此处不允许使用该值。未作任何更改。"
+
+msgid "The list is full. Remove an entry first."
+msgstr "列表已满。请先删除一个条目。"
+
+msgid "The devices on this DALI line would need more than 190 mA. Remove one first."
+msgstr "此 DALI 线路上的设备将需要超过 190 mA。请先移除一个。"
+
+msgid "The sensors on this DALI line would need more than 64 addresses. Remove one first."
+msgstr "此 DALI 线路上的传感器将需要超过 64 个地址。请先移除一个。"
+
+msgid "{address} is no valid group address. The next free addresses were used instead."
+msgstr "{address} 不是有效的组地址。已改用接下来的空闲地址。"
+
+msgid "The help and pictures of {device} cannot be read from its product file. Import the product again."
+msgstr "无法从产品文件中读取 {device} 的帮助和图片。请重新导入该产品。"
+
+msgid "The form for the bug report could not be opened in a browser."
+msgstr "无法在浏览器中打开错误报告表单。"
+
+msgid "The device was not moved, because the line has no free individual address."
+msgstr "设备未移动，因为该线路没有空闲的物理地址。"

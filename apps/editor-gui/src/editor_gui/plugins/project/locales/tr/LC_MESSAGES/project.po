@@ -6016,3 +6016,42 @@ msgstr "Oluşturulacak: {count}/{total}"
 
 msgid "Without a room: {count}"
 msgstr "Odasız: {count}"
+
+msgid "The device was not moved, because the segment no longer exists."
+msgstr "Segment artık bulunmadığı için cihaz taşınmadı."
+
+msgid "The project has no plug-in settings for {device}."
+msgstr "Projede {device} için eklenti ayarı yok."
+
+msgid "The change does not fit the plug-in settings stored for {device}. Nothing was changed."
+msgstr "Değişiklik, {device} için kayıtlı eklenti ayarlarına uymuyor. Hiçbir şey değiştirilmedi."
+
+msgid "The change was not accepted: {error}"
+msgstr "Değişiklik kabul edilmedi: {error}"
+
+msgid "The plug-in settings of {device} cannot be read and are not shown."
+msgstr "{device} cihazının eklenti ayarları okunamıyor ve gösterilmiyor."
+
+msgid "This value is not allowed here. Nothing was changed."
+msgstr "Bu değere burada izin verilmiyor. Hiçbir şey değiştirilmedi."
+
+msgid "The list is full. Remove an entry first."
+msgstr "Liste dolu. Önce bir girdiyi kaldırın."
+
+msgid "The devices on this DALI line would need more than 190 mA. Remove one first."
+msgstr "Bu DALI hattındaki cihazlar 190 mA'den fazlasına ihtiyaç duyar. Önce birini kaldırın."
+
+msgid "The sensors on this DALI line would need more than 64 addresses. Remove one first."
+msgstr "Bu DALI hattındaki sensörler 64'ten fazla adrese ihtiyaç duyar. Önce birini kaldırın."
+
+msgid "{address} is no valid group address. The next free addresses were used instead."
+msgstr "{address} geçerli bir grup adresi değil. Bunun yerine sonraki boş adresler kullanıldı."
+
+msgid "The help and pictures of {device} cannot be read from its product file. Import the product again."
+msgstr "{device} cihazının yardımı ve resimleri ürün dosyasından okunamıyor. Ürünü yeniden içe aktarın."
+
+msgid "The form for the bug report could not be opened in a browser."
+msgstr "Hata raporu formu tarayıcıda açılamadı."
+
+msgid "The device was not moved, because the line has no free individual address."
+msgstr "Hatta boş bireysel adres olmadığı için cihaz taşınmadı."

@@ -6171,3 +6171,42 @@ msgstr "Ustvarjeno bo: {count}/{total}"
 
 msgid "Without a room: {count}"
 msgstr "Brez prostora: {count}"
+
+msgid "The device was not moved, because the segment no longer exists."
+msgstr "Naprava ni bila premaknjena, ker segment ne obstaja več."
+
+msgid "The project has no plug-in settings for {device}."
+msgstr "Projekt nima nastavitev vtičnika za {device}."
+
+msgid "The change does not fit the plug-in settings stored for {device}. Nothing was changed."
+msgstr "Sprememba se ne ujema s shranjenimi nastavitvami vtičnika za {device}. Nič ni bilo spremenjeno."
+
+msgid "The change was not accepted: {error}"
+msgstr "Sprememba ni bila sprejeta: {error}"
+
+msgid "The plug-in settings of {device} cannot be read and are not shown."
+msgstr "Nastavitev vtičnika za {device} ni mogoče prebrati in niso prikazane."
+
+msgid "This value is not allowed here. Nothing was changed."
+msgstr "Ta vrednost tukaj ni dovoljena. Nič ni bilo spremenjeno."
+
+msgid "The list is full. Remove an entry first."
+msgstr "Seznam je poln. Najprej odstranite kakšen vnos."
+
+msgid "The devices on this DALI line would need more than 190 mA. Remove one first."
+msgstr "Naprave na tej liniji DALI bi potrebovale več kot 190 mA. Najprej eno odstranite."
+
+msgid "The sensors on this DALI line would need more than 64 addresses. Remove one first."
+msgstr "Senzorji na tej liniji DALI bi potrebovali več kot 64 naslovov. Najprej enega odstranite."
+
+msgid "{address} is no valid group address. The next free addresses were used instead."
+msgstr "{address} ni veljaven skupinski naslov. Namesto njega so bili uporabljeni naslednji prosti naslovi."
+
+msgid "The help and pictures of {device} cannot be read from its product file. Import the product again."
+msgstr "Pomoči in slik za {device} ni mogoče prebrati iz datoteke izdelka. Znova uvozite izdelek."
+
+msgid "The form for the bug report could not be opened in a browser."
+msgstr "Obrazca za poročilo o napaki ni bilo mogoče odpreti v brskalniku."
+
+msgid "The device was not moved, because the line has no free individual address."
+msgstr "Naprava ni bila premaknjena, ker linija nima prostega fizičnega naslova."

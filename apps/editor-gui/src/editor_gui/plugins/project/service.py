@@ -654,7 +654,7 @@ def _keep_file(path: Path, kept: Path) -> None:
     shutil.copy2(path, kept, follow_symlinks=False)
 
 
-def _rejection_text(exc: ValueError) -> str:
+def rejection_text(exc: ValueError) -> str:
     message = str(exc)
     return S.VALIDATION_FAILED if message == VALIDATION_FAILED else message
 
@@ -4438,7 +4438,7 @@ class ProjectService(
                 raise
             # One of several devices may not show the parameter: it has no field for the input.
             if self._shows_parameter(device, param_id):
-                device.param_errors[param_id] = _rejection_text(exc)
+                device.param_errors[param_id] = rejection_text(exc)
                 device.param_inputs[param_id] = value
             raise
         device.param_errors.pop(param_id, None)
@@ -4566,7 +4566,7 @@ class ProjectService(
             except NativeConfirmationRequired:
                 pass  # the field cannot ask: its value has to be entered again
             except ValueError as exc:
-                device.param_errors[ref_id] = _rejection_text(exc)
+                device.param_errors[ref_id] = rejection_text(exc)
                 continue
             # Accepted, or of a parameter that is no longer shown.
             device.param_errors.pop(ref_id, None)

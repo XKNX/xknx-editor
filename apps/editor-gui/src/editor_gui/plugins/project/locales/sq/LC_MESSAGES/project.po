@@ -6019,3 +6019,42 @@ msgstr "Do të krijohen: {count}/{total}"
 
 msgid "Without a room: {count}"
 msgstr "Pa dhomë: {count}"
+
+msgid "The device was not moved, because the segment no longer exists."
+msgstr "Pajisja nuk u zhvendos, sepse segmenti nuk ekziston më."
+
+msgid "The project has no plug-in settings for {device}."
+msgstr "Projekti nuk ka cilësime plugin-i për {device}."
+
+msgid "The change does not fit the plug-in settings stored for {device}. Nothing was changed."
+msgstr "Ndryshimi nuk përputhet me cilësimet e ruajtura të plugin-it për {device}. Nuk u ndryshua asgjë."
+
+msgid "The change was not accepted: {error}"
+msgstr "Ndryshimi nuk u pranua: {error}"
+
+msgid "The plug-in settings of {device} cannot be read and are not shown."
+msgstr "Cilësimet e plugin-it të {device} nuk mund të lexohen dhe nuk shfaqen."
+
+msgid "This value is not allowed here. Nothing was changed."
+msgstr "Kjo vlerë nuk lejohet këtu. Nuk u ndryshua asgjë."
+
+msgid "The list is full. Remove an entry first."
+msgstr "Lista është plot. Hiqni së pari një zë."
+
+msgid "The devices on this DALI line would need more than 190 mA. Remove one first."
+msgstr "Pajisjeve në këtë linjë DALI do t'u duheshin më shumë se 190 mA. Hiqni së pari një."
+
+msgid "The sensors on this DALI line would need more than 64 addresses. Remove one first."
+msgstr "Sensorëve në këtë linjë DALI do t'u duheshin më shumë se 64 adresa. Hiqni së pari një."
+
+msgid "{address} is no valid group address. The next free addresses were used instead."
+msgstr "{address} nuk është adresë e vlefshme grupi. Në vend të saj u përdorën adresat e lira pasuese."
+
+msgid "The help and pictures of {device} cannot be read from its product file. Import the product again."
+msgstr "Ndihma dhe figurat e {device} nuk mund të lexohen nga skedari i produktit. Importojeni përsëri produktin."
+
+msgid "The form for the bug report could not be opened in a browser."
+msgstr "Formulari për raportin e gabimit nuk mund të hapej në shfletues."
+
+msgid "The device was not moved, because the line has no free individual address."
+msgstr "Pajisja nuk u zhvendos, sepse linja nuk ka adresë individuale të lirë."

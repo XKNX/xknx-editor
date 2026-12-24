@@ -6107,3 +6107,42 @@ msgstr "Se vor crea: {count}/{total}"
 
 msgid "Without a room: {count}"
 msgstr "Fără cameră: {count}"
+
+msgid "The device was not moved, because the segment no longer exists."
+msgstr "Dispozitivul nu a fost mutat, deoarece segmentul nu mai există."
+
+msgid "The project has no plug-in settings for {device}."
+msgstr "Proiectul nu are setări de plugin pentru {device}."
+
+msgid "The change does not fit the plug-in settings stored for {device}. Nothing was changed."
+msgstr "Modificarea nu se potrivește cu setările de plugin salvate pentru {device}. Nu s-a modificat nimic."
+
+msgid "The change was not accepted: {error}"
+msgstr "Modificarea nu a fost acceptată: {error}"
+
+msgid "The plug-in settings of {device} cannot be read and are not shown."
+msgstr "Setările de plugin ale {device} nu pot fi citite și nu sunt afișate."
+
+msgid "This value is not allowed here. Nothing was changed."
+msgstr "Această valoare nu este permisă aici. Nu s-a modificat nimic."
+
+msgid "The list is full. Remove an entry first."
+msgstr "Lista este plină. Eliminați mai întâi o intrare."
+
+msgid "The devices on this DALI line would need more than 190 mA. Remove one first."
+msgstr "Dispozitivele de pe această linie DALI ar avea nevoie de peste 190 mA. Eliminați mai întâi unul."
+
+msgid "The sensors on this DALI line would need more than 64 addresses. Remove one first."
+msgstr "Senzorii de pe această linie DALI ar avea nevoie de peste 64 de adrese. Eliminați mai întâi unul."
+
+msgid "{address} is no valid group address. The next free addresses were used instead."
+msgstr "{address} nu este o adresă de grup validă. În schimb, au fost folosite următoarele adrese libere."
+
+msgid "The help and pictures of {device} cannot be read from its product file. Import the product again."
+msgstr "Ajutorul și imaginile pentru {device} nu pot fi citite din fișierul de produs. Importați din nou produsul."
+
+msgid "The form for the bug report could not be opened in a browser."
+msgstr "Formularul pentru raportul de eroare nu a putut fi deschis într-un browser."
+
+msgid "The device was not moved, because the line has no free individual address."
+msgstr "Dispozitivul nu a fost mutat, deoarece linia nu are nicio adresă fizică liberă."

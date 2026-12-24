@@ -6107,3 +6107,42 @@ msgstr "Vytvorí sa: {count}/{total}"
 
 msgid "Without a room: {count}"
 msgstr "Bez miestnosti: {count}"
+
+msgid "The device was not moved, because the segment no longer exists."
+msgstr "Zariadenie sa nepresunulo, pretože segment už neexistuje."
+
+msgid "The project has no plug-in settings for {device}."
+msgstr "Projekt neobsahuje nastavenia pluginu pre {device}."
+
+msgid "The change does not fit the plug-in settings stored for {device}. Nothing was changed."
+msgstr "Zmena nezodpovedá uloženým nastaveniam pluginu pre {device}. Nič sa nezmenilo."
+
+msgid "The change was not accepted: {error}"
+msgstr "Zmena nebola prijatá: {error}"
+
+msgid "The plug-in settings of {device} cannot be read and are not shown."
+msgstr "Nastavenia pluginu pre {device} sa nedajú prečítať a nezobrazujú sa."
+
+msgid "This value is not allowed here. Nothing was changed."
+msgstr "Táto hodnota tu nie je povolená. Nič sa nezmenilo."
+
+msgid "The list is full. Remove an entry first."
+msgstr "Zoznam je plný. Najprv odstráňte niektorú položku."
+
+msgid "The devices on this DALI line would need more than 190 mA. Remove one first."
+msgstr "Zariadenia na tejto linke DALI by potrebovali viac ako 190 mA. Najprv niektoré odstráňte."
+
+msgid "The sensors on this DALI line would need more than 64 addresses. Remove one first."
+msgstr "Senzory na tejto linke DALI by potrebovali viac ako 64 adries. Najprv niektorý odstráňte."
+
+msgid "{address} is no valid group address. The next free addresses were used instead."
+msgstr "{address} nie je platná skupinová adresa. Namiesto nej sa použili ďalšie voľné adresy."
+
+msgid "The help and pictures of {device} cannot be read from its product file. Import the product again."
+msgstr "Pomocníka a obrázky pre {device} nemožno načítať zo súboru produktu. Importujte produkt znova."
+
+msgid "The form for the bug report could not be opened in a browser."
+msgstr "Formulár na nahlásenie chyby sa nepodarilo otvoriť v prehliadači."
+
+msgid "The device was not moved, because the line has no free individual address."
+msgstr "Zariadenie sa nepresunulo, pretože línia nemá voľnú individuálnu adresu."

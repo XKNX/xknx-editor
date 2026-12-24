@@ -6080,3 +6080,42 @@ msgstr "Bude vytvořeno: {count}/{total}"
 
 msgid "Without a room: {count}"
 msgstr "Bez místnosti: {count}"
+
+msgid "The device was not moved, because the segment no longer exists."
+msgstr "Zařízení nebylo přesunuto, protože segment již neexistuje."
+
+msgid "The project has no plug-in settings for {device}."
+msgstr "Projekt neobsahuje nastavení pluginu pro {device}."
+
+msgid "The change does not fit the plug-in settings stored for {device}. Nothing was changed."
+msgstr "Změna neodpovídá uloženým nastavením pluginu pro {device}. Nic nebylo změněno."
+
+msgid "The change was not accepted: {error}"
+msgstr "Změna nebyla přijata: {error}"
+
+msgid "The plug-in settings of {device} cannot be read and are not shown."
+msgstr "Nastavení pluginu pro {device} nelze přečíst a nezobrazují se."
+
+msgid "This value is not allowed here. Nothing was changed."
+msgstr "Tato hodnota zde není povolena. Nic nebylo změněno."
+
+msgid "The list is full. Remove an entry first."
+msgstr "Seznam je plný. Nejprve odeberte některou položku."
+
+msgid "The devices on this DALI line would need more than 190 mA. Remove one first."
+msgstr "Zařízení na této lince DALI by potřebovala více než 190 mA. Nejprve některé odeberte."
+
+msgid "The sensors on this DALI line would need more than 64 addresses. Remove one first."
+msgstr "Senzory na této lince DALI by potřebovaly více než 64 adres. Nejprve některý odeberte."
+
+msgid "{address} is no valid group address. The next free addresses were used instead."
+msgstr "{address} není platná skupinová adresa. Místo ní byly použity další volné adresy."
+
+msgid "The help and pictures of {device} cannot be read from its product file. Import the product again."
+msgstr "Nápovědu a obrázky pro {device} nelze načíst ze souboru produktu. Importujte produkt znovu."
+
+msgid "The form for the bug report could not be opened in a browser."
+msgstr "Formulář pro hlášení chyby se nepodařilo otevřít v prohlížeči."
+
+msgid "The device was not moved, because the line has no free individual address."
+msgstr "Zařízení nebylo přesunuto, protože linka nemá volnou individuální adresu."

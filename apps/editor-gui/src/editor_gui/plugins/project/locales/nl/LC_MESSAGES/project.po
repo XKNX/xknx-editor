@@ -6050,3 +6050,42 @@ msgstr "Wordt aangemaakt: {count}/{total}"
 
 msgid "Without a room: {count}"
 msgstr "Zonder kamer: {count}"
+
+msgid "The device was not moved, because the segment no longer exists."
+msgstr "Het apparaat is niet verplaatst, omdat het segment niet meer bestaat."
+
+msgid "The project has no plug-in settings for {device}."
+msgstr "Het project heeft geen plug-in-instellingen voor {device}."
+
+msgid "The change does not fit the plug-in settings stored for {device}. Nothing was changed."
+msgstr "De wijziging past niet bij de opgeslagen plug-in-instellingen van {device}. Er is niets gewijzigd."
+
+msgid "The change was not accepted: {error}"
+msgstr "De wijziging is niet geaccepteerd: {error}"
+
+msgid "The plug-in settings of {device} cannot be read and are not shown."
+msgstr "De plug-in-instellingen van {device} kunnen niet worden gelezen en worden niet getoond."
+
+msgid "This value is not allowed here. Nothing was changed."
+msgstr "Deze waarde is hier niet toegestaan. Er is niets gewijzigd."
+
+msgid "The list is full. Remove an entry first."
+msgstr "De lijst is vol. Verwijder eerst een item."
+
+msgid "The devices on this DALI line would need more than 190 mA. Remove one first."
+msgstr "De apparaten op deze DALI-lijn zouden meer dan 190 mA nodig hebben. Verwijder er eerst een."
+
+msgid "The sensors on this DALI line would need more than 64 addresses. Remove one first."
+msgstr "De sensoren op deze DALI-lijn zouden meer dan 64 adressen nodig hebben. Verwijder er eerst een."
+
+msgid "{address} is no valid group address. The next free addresses were used instead."
+msgstr "{address} is geen geldig groepsadres. In plaats daarvan zijn de volgende vrije adressen gebruikt."
+
+msgid "The help and pictures of {device} cannot be read from its product file. Import the product again."
+msgstr "De hulp en afbeeldingen van {device} kunnen niet uit het productbestand worden gelezen. Importeer het product opnieuw."
+
+msgid "The form for the bug report could not be opened in a browser."
+msgstr "Het formulier voor het foutrapport kon niet in een browser worden geopend."
+
+msgid "The device was not moved, because the line has no free individual address."
+msgstr "Het apparaat is niet verplaatst, omdat de lijn geen vrij individueel adres heeft."

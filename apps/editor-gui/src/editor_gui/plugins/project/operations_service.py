@@ -17,6 +17,7 @@ from editor_gui.device_info import (
 )
 from editor_gui.memory_read import MemoryReadRequest, MemoryReadResult
 from editor_gui.plugins.base import Logger, PluginAPI
+from editor_gui.plugins.connection.service import refusals_shown
 from editor_gui.plugins.project.abb_ibus.strings import S as IBUS
 from editor_gui.plugins.project.compare_match import compare_mismatch, matching_devices
 from editor_gui.plugins.project.device_info_view import device_info_sections
@@ -1211,9 +1212,15 @@ class OperationsService:
         """Start one queued operation (see ``_start_queued``); one the connection refused
         before it started (e.g. a device it can't reach) gets the reason as its message."""
         connection = self._api.connection
-        connection.take_refusal()  # an older refusal is not this operation's
-        future = self._start_queued(item)
-        if future is None and (reason := connection.take_refusal()) is not None:
+        # An older refusal is not this operation's.
+        connection.take_refusal(common=True)
+        with refusals_shown():  # in the Operations panel
+            future = self._start_queued(item)
+        if (future is None and (reason := connection.take_refusal()) is not None) or (
+            future is None
+            and not item.message
+            and (reason := connection.take_refusal(common=True)) is not None
+        ):
             item.message = reason
         elif (
             future is None
@@ -1315,6 +1322,7 @@ class OperationsService:
             )
 
             if download_needs_plugin_confirmation(device) and not item.without_plugin:
+                self._api.connection.take_refusal()  # said in more detail
                 item.message = (
                     S.PLUGIN_DOWNLOAD_OVERWRITES
                     if download_overwrites_plugin_config(device)
