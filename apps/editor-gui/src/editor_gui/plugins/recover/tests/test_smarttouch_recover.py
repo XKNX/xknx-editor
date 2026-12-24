@@ -114,7 +114,7 @@ async def _read_back(
             dict(group_objects or {}),
         )
 
-    async def properties(*_args: Any) -> dict[Any, bytes]:
+    async def properties(*_args: Any, **_kwargs: Any) -> dict[Any, bytes]:
         return {}
 
     monkeypatch.setattr(recover_mod, "read_dossier", dossier)

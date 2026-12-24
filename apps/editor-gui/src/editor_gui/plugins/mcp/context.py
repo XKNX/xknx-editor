@@ -34,6 +34,7 @@ if TYPE_CHECKING:
     from editor_gui.plugins.backups.service import BackupService
     from editor_gui.plugins.base import Logger, PluginAPI
     from editor_gui.plugins.connection.plugin import ConnectionPlugin
+    from editor_gui.plugins.connection.service import ConnectionService
     from editor_gui.plugins.home_assistant.service import HomeAssistantService
     from editor_gui.plugins.keyring.service import KeyringService
     from editor_gui.plugins.monitor.service import MonitorService
@@ -276,6 +277,19 @@ def require_project(ctx: McpContext) -> None:
     """Raise a ToolError when no project is open (most project tools need one)."""
     if not ctx.api.project.is_open:
         raise ToolError("no project is open; call project_open or project_new first")
+
+
+def no_connection(
+    connection: ConnectionService, otherwise: str, prefix: str = ""
+) -> ToolError:
+    """Why nothing reaches the bus: the bus monitor that holds the interface (after ``prefix``),
+    or ``otherwise`` while there is just no connection."""
+    if connection.busmonitor_active:
+        return ToolError(
+            f"{prefix}the bus monitor is running, nothing can be sent or downloaded until it is "
+            "stopped (in the Bus Monitor, which connects again, or with connection_disconnect)"
+        )
+    return ToolError(otherwise)
 
 
 def send_progress(

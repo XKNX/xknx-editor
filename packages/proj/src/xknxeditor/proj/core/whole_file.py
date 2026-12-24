@@ -3,12 +3,17 @@
 from __future__ import annotations
 
 import contextlib
+import ctypes
 import os
 import secrets
 import shutil
 import stat
+import sys
 from collections.abc import Generator
 from pathlib import Path
+
+# ReplaceFileW: what cannot be taken over from the old file is no error.
+_REPLACEFILE_IGNORE_MERGE_ERRORS = 0x2
 
 
 @contextlib.contextmanager
@@ -40,9 +45,13 @@ def whole_file(path: str | Path) -> Generator[Path]:
         mode = 0o666 if existing is None else 0o600
         os.close(os.open(partial, os.O_CREAT | os.O_EXCL | os.O_WRONLY, mode))
         yield partial
-        if existing is not None:
+        if existing is None:
+            os.replace(partial, dest)
+        elif sys.platform == "win32":
+            _replace_on_windows(partial, dest)
+        else:
             _take_permissions(partial, dest, existing)
-        os.replace(partial, dest)
+            os.replace(partial, dest)
     except OSError as exc:
         if exc.errno is None or str(exc.filename) != str(partial):
             raise
@@ -53,11 +62,24 @@ def whole_file(path: str | Path) -> Generator[Path]:
             partial.unlink(missing_ok=True)
 
 
+def _replace_on_windows(partial: Path, dest: Path) -> None:
+    """Move ``partial`` to ``dest``, which keeps its access list: a file moved over it would get
+    the one of the folder."""
+    if sys.platform == "win32":
+        replaced = ctypes.windll.kernel32.ReplaceFileW(
+            str(dest), str(partial), None, _REPLACEFILE_IGNORE_MERGE_ERRORS, None, None
+        )
+        if replaced:
+            return
+    # Refused, e.g. by some network drives. The new file still has its own name then.
+    os.replace(partial, dest)
+
+
 def _take_permissions(partial: Path, dest: Path, existing: os.stat_result) -> None:
     """Give ``partial`` the permissions of ``dest``, and its owner and group where allowed. A file
     system without permissions refuses this, which leaves the file readable for this user."""
     mode = stat.S_IMODE(existing.st_mode)
-    if hasattr(os, "chown"):
+    if sys.platform != "win32":
         with contextlib.suppress(OSError):
             os.chown(partial, existing.st_uid, -1)
         try:

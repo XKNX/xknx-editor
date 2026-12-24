@@ -2233,6 +2233,10 @@ def test_export_batches_device_contents(tmp_path: Path) -> None:
         assert param is not None and param.get("Value") == str(i)
         assert obj is not None and obj.get("Links") == "GA-1"
 
+    # The names that are too long are looked for once, however many devices there are.
+    lengths = [sql for sql in reads if "length(" in sql]
+    assert sum("FROM com_objects WHERE" in sql for sql in lengths) == 1
+    reads = [sql for sql in reads if sql not in lengths]
     # At most one read per collection for two assigned batches and one unassigned.
     for table in (
         "parameters",

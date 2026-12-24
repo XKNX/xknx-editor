@@ -1,0 +1,124 @@
+"""An import over MCP that fails changes nothing and says why, and no edit gets lost while an import
+runs in the window."""
+
+from __future__ import annotations
+
+import threading
+from collections.abc import AsyncIterator
+from pathlib import Path
+from typing import Any
+
+import pytest
+from fastmcp import Client
+from fastmcp.exceptions import ToolError
+
+from editor_gui.plugins.mcp.context import McpContext
+from editor_gui.plugins.mcp.server import build_server
+from packages.proj.tests.project_model_fixture import knxproj_fixture, knxproj_variant
+from xknxeditor.proj.core import knxproj_import
+
+from .test_server import _build_ctx, _data
+
+
+@pytest.fixture
+def ctx(tmp_path: Path) -> McpContext:
+    return _build_ctx(tmp_path)
+
+
+@pytest.fixture
+async def client(ctx: McpContext, tmp_path: Path) -> AsyncIterator[Client[Any]]:
+    """A client with project A open, which has the group address 1/1/1."""
+    async with Client(build_server(ctx)) as made:
+        await _data(made, "project_new", path=str(tmp_path / "A.xknx"))
+        await _data(made, "project_create_group_address", address="1/1/1", name="mine")
+        yield made
+        ctx.api.project.close()
+
+
+async def _names(client: Client[Any]) -> list[str]:
+    found = await _data(client, "project_list_group_addresses")
+    return [item["name"] for item in found["items"]]
+
+
+@pytest.mark.parametrize(
+    ("kind", "password", "reason"),
+    [
+        ("damaged", None, "Not a readable .knxproj archive"),
+        ("missing", None, "is missing"),
+        ("protected", None, "Password required"),
+        ("protected", "wrong", "Invalid password"),
+        ("itself", None, "Choose another name"),
+    ],
+)
+async def test_a_failed_import_says_why_and_changes_nothing(
+    client: Client[Any], tmp_path: Path, kind: str, password: str | None, reason: str
+) -> None:
+    source, dest = tmp_path / "source.knxproj", tmp_path / "new.xknx"
+    if kind == "damaged":
+        source.write_bytes(b"This is a letter.")
+    elif kind == "protected":
+        knxproj_variant(source, password="secret")
+    elif kind == "itself":
+        dest = knxproj_variant(source)
+    before = source.read_bytes() if source.exists() else None
+    arguments = {"source": str(source), "dest": str(dest), "password": password}
+    with pytest.raises(ToolError, match=reason):
+        await client.call_tool("project_import_knxproj", arguments)
+    assert (source.read_bytes() if source.exists() else None) == before
+    assert not (tmp_path / "new.xknx").exists()
+    status = await _data(client, "project_status")
+    assert status["path"] == str(tmp_path / "A.xknx")
+    assert await _names(client) == ["mine"]
+
+
+async def test_edits_while_the_window_imports_are_refused(
+    ctx: McpContext,
+    client: Client[Any],
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    reached, go_on = threading.Event(), threading.Event()
+    build = knxproj_import._build  # pyright: ignore[reportPrivateUsage]
+
+    def held(*args: Any, **kwargs: Any) -> None:
+        reached.set()
+        assert go_on.wait(60)
+        build(*args, **kwargs)
+
+    monkeypatch.setattr(knxproj_import, "_build", held)
+    dest = tmp_path / "new.xknx"
+    worker = threading.Thread(
+        target=ctx.api.project.import_knxproj, args=(knxproj_fixture(), dest)
+    )
+    worker.start()
+    try:
+        assert reached.wait(60)
+        address = {"address": "1/1/2", "name": "late"}
+        for tool, arguments in (
+            ("project_create_group_address", address),
+            (
+                "project_batch",
+                {"operations": [{"op": "create_group_address", **address}]},
+            ),
+            ("project_undo", {}),
+            ("project_close", {}),
+            ("project_new", {"path": str(tmp_path / "other.xknx")}),
+            (
+                "project_import_knxproj",
+                {"source": str(knxproj_fixture()), "dest": str(tmp_path / "B.xknx")},
+            ),
+        ):
+            with pytest.raises(ToolError, match="project busy"):
+                await client.call_tool(tool, arguments)
+    finally:
+        go_on.set()
+        worker.join(60)
+    # None of them came through later, neither in the new project nor in the one before.
+    assert ctx.api.project.path == dest
+    imported = await _names(client)
+    assert len(imported) == 7
+    assert "late" not in imported
+    assert not (tmp_path / "other.xknx").exists()
+    assert not (tmp_path / "B.xknx").exists()
+    await _data(client, "project_open", path=str(tmp_path / "A.xknx"))
+    assert await _names(client) == ["mine"]

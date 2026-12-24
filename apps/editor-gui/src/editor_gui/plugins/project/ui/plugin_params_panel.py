@@ -7,8 +7,9 @@ Shows catalog parameters, blob fields or native provider sections selected by
 from __future__ import annotations
 
 from collections.abc import Callable, Mapping
+from contextlib import AbstractContextManager, nullcontext
 from dataclasses import dataclass, field, replace
-from functools import lru_cache
+from functools import lru_cache, partial
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -32,6 +33,7 @@ from editor_gui.plugins.project.ui.e64pro import EditHandler, Workspace
 from editor_gui.plugins.project.ui.e64pro_bus import BusView
 from editor_gui.plugins.project.ui.e64pro_report import ReportView
 from editor_gui.plugins.project.ui.insta_dgwd import Exchange as DgwdExchange
+from editor_gui.plugins.project.ui.plugin_changes import LinksQuestion, failure
 from editor_gui.theme import status_color
 from editor_gui.widgets.combo import combo
 from editor_gui.widgets.dpi import px
@@ -107,6 +109,8 @@ class PluginParamsPanel:
     _on_action: ActionHandler | None = None
     _generation: Callable[[], int] = lambda: 0
     _revision: Callable[[], int] = lambda: 0
+    # Inside it, a change that removes group address links raises ``RemovesLinks``.
+    _refuse_links: Callable[[], AbstractContextManager[None]] = nullcontext
     _mapping_for: Callable[[Device], PluginMapping | None] | None = None
     _sections_for: Callable[[Device, PluginMapping], list[PluginSectionView]] | None = (
         None
@@ -117,6 +121,10 @@ class PluginParamsPanel:
     _seen_sections: dict[int, set[str]] = field(default_factory=dict[int, set[str]])
     _edit_buffers: dict[tuple[int, str], tuple[str, str]] = field(
         default_factory=dict[tuple[int, str], tuple[str, str]]
+    )
+    # The stored value of a text field when it was entered.
+    _entered_values: dict[tuple[int, str], str] = field(
+        default_factory=dict[tuple[int, str], str]
     )
     _new_type_idx: dict[tuple[int, str], int] = field(
         default_factory=dict[tuple[int, str], int]
@@ -131,6 +139,7 @@ class PluginParamsPanel:
     _confirmations: dict[int, tuple[PluginConfirmation, int]] = field(
         default_factory=dict[int, tuple[PluginConfirmation, int]]
     )
+    _links_question: LinksQuestion = field(default_factory=LinksQuestion)
     _selected_section: dict[int, str] = field(default_factory=dict[int, str])
     # Expand All / Collapse All: the open state every tree node gets in the next frame, and
     # the tree's id generation (a new one forgets the open nodes below closed ones).
@@ -139,6 +148,8 @@ class PluginParamsPanel:
     # The file dialog of a section button that opens or saves a file.
     _action_open: tuple[Device, PluginAction, OpenFileDialog] | None = None
     _action_save: tuple[Device, bytes, SaveFileDialog] | None = None
+    # The project generation the file is saved from.
+    _save_generation: int | None = None
 
     _e64_write: EditHandler | None = None
     _e64_project: ProjectService | None = None
@@ -164,11 +175,13 @@ class PluginParamsPanel:
             self._closed_sections.clear()
             self._seen_sections.clear()
             self._edit_buffers.clear()
+            self._entered_values.clear()
             self._new_type_idx.clear()
             self._new_name.clear()
             self._setup_type_idx.clear()
             self._edit_errors.clear()
             self._confirmations.clear()
+            self._links_question = LinksQuestion()
             self._selected_section.clear()
             # A file chosen for the previous project is not imported into this one.
             self._action_open = None
@@ -583,8 +596,13 @@ class PluginParamsPanel:
             f"{S.PLUGIN_PARAMS_ADD}##add_{section.section}"
         ):
             final_name = (name or "").strip() or f"{binding.display_label} new"
-            self._on_add_item(device, binding, type_id, final_name)
-            self._new_name[key] = ""
+            add = self._on_add_item
+            if self._change(
+                device,
+                lambda: add(device, binding, type_id, final_name),
+                binding.display_label,
+            ):
+                self._new_name[key] = ""
         imgui.separator()
 
         if not rows:
@@ -620,7 +638,12 @@ class PluginParamsPanel:
                     f"{S.PLUGIN_PARAMS_REMOVE}##{section.section}_{row.label}"
                 )
             ):
-                self._on_remove_item(device, binding, item_id)
+                remove = self._on_remove_item
+                self._change(
+                    device,
+                    partial(remove, device, binding, item_id),
+                    binding.display_label,
+                )
         imgui.end_table()
 
     def _render_standard_table(
@@ -734,10 +757,7 @@ class PluginParamsPanel:
             imgui.text_disabled(_default_label(row))
             return
         # The edit buffer wins over the DOM value while the user is typing; the commit
-        # happens on Enter / focus-lost. For BLOB-backed rows we drop ``enter_returns_true``
-        # so each keystroke writes straight through — ``apply_edit`` is cheap and the user
-        # gets immediate feedback. ParameterRef rows keep the Enter-to-commit flow because
-        # ``set_param`` runs full validation + visibility recalculation on every call.
+        # happens on Enter / focus-lost, so what is typed is one undo step.
         key = (device.node_id, row.ref_id)
         buffered = self._edit_buffers.get(key)
         if buffered is not None and buffered[0] != row.value:
@@ -770,16 +790,7 @@ class PluginParamsPanel:
             imgui.table_next_column()
             imgui.text_disabled(_default_label(row))
             return
-        # BLOB-rows go through apply_edit which is cheap, so commit on every keystroke
-        # (``input_text`` without ``enter_returns_true`` returns ``changed=True`` whenever
-        # the buffer differs from the previous frame). Standard ParameterRef rows keep the
-        # ``enter_returns_true`` flow so a 20-char type does not fire 20 validations.
-        is_blob = row.ref_id.startswith("siemens_blob:")
-        flags = (
-            imgui.InputTextFlags_.none
-            if is_blob
-            else imgui.InputTextFlags_.enter_returns_true
-        )
+        flags = imgui.InputTextFlags_.enter_returns_true
         if "\n" in current:
             # A text of several lines (a panel's two-line name) keeps them; Enter still commits.
             style = imgui.get_style()
@@ -798,11 +809,14 @@ class PluginParamsPanel:
                 f"##val_{row.ref_id}", row.hint, current, flags
             )
         # A field that is left holds what was typed, so it is stored then as on Enter: text
-        # that stays on show without being stored is lost when the project is closed. Escape
-        # needs no branch of its own: imgui puts the text back, so an Enter row has nothing to
-        # store, and a row stored per keystroke sees ``changed`` and stores the original again.
+        # that stays on show without being stored is lost when the project is closed.
+        # Escape puts the text back the field had when it was entered: that is no edit, also when
+        # the value was changed elsewhere since.
+        if imgui.is_item_activated():
+            self._entered_values[key] = row.value
         left = imgui.is_item_deactivated_after_edit()
-        if changed or (left and new_value != row.value):
+        entered = self._entered_values.get(key, row.value)
+        if changed or (left and new_value not in (row.value, entered)):
             self._edit(device, row, new_value)
             self._edit_buffers.pop(key, None)
         elif new_value != current:
@@ -813,23 +827,51 @@ class PluginParamsPanel:
     def _edit(self, device: Device, row: _SectionRow, value: str) -> None:
         # A refused value is not stored and the field shows the stored one again, so the reason
         # stays on show under the title until the next edit of the device is stored.
-        self._confirmations.pop(device.node_id, None)
+        field_name = " ".join(part for part in (row.group, row.label) if part)
+        self._change(
+            device, lambda: self._on_edit(device, row.ref_id, value), field_name
+        )
+
+    def _change(
+        self,
+        device: Device,
+        call: Callable[[], object],
+        label: str = "",
+        *,
+        confirmed: bool = False,
+    ) -> bool:
+        """Make a change of the device; whether it was made. One the plug-in asks about, or one
+        that removes group address links, is made only once the user has ``confirmed`` it. The
+        reason of one refused is shown under the title, after ``label``."""
+        from editor_gui.plugins.project.service import RemovesLinks
+
+        node_id = device.node_id
+        self._confirmations.pop(node_id, None)
+        self._links_question.drop(node_id)
+        self._edit_errors.pop(node_id, None)
         try:
-            self._on_edit(device, row.ref_id, value)
+            with nullcontext() if confirmed else self._refuse_links():
+                call()
         except PluginConfirmation as question:
-            self._confirmations[device.node_id] = (question, self._revision())
-            self._edit_errors.pop(device.node_id, None)
-        except ValueError as exc:
-            field_name = " ".join(part for part in (row.group, row.label) if part)
-            self._edit_errors[device.node_id] = f"{field_name}: {exc}"
+            self._confirmations[node_id] = (question, self._revision())
+        except RemovesLinks as refused:
+            self._links_question.ask(node_id, self._stamp(), refused, call)
+        except Exception as exc:
+            text = failure(exc)
+            self._edit_errors[node_id] = f"{label}: {text}" if label else text
         else:
-            self._edit_errors.pop(device.node_id, None)
+            return True
+        return False
+
+    def _stamp(self) -> tuple[int, int]:
+        return self._generation(), self._revision()
 
     def _press(self, device: Device, action: PluginAction) -> None:
         if action.save is not None:
             name, data = action.save
             dialog = file_dialogs.save_file(action.label, name)
             self._action_save = (device, data, dialog)
+            self._save_generation = self._generation()
         elif action.open_filters:
             dialog = file_dialogs.open_file(
                 action.label, filters=[*action.open_filters]
@@ -864,25 +906,22 @@ class PluginParamsPanel:
                     write_whole(target, data)
                     self._edit_errors.pop(device.node_id, None)
                 except OSError as exc:
-                    self._edit_errors[device.node_id] = str(exc)
+                    # Another project opened meanwhile may have another device of this id.
+                    if self._save_generation == self._generation():
+                        self._edit_errors[device.node_id] = str(exc)
 
     def _run_action(
         self, device: Device, edit: Mapping[str, object], label: str = ""
     ) -> None:
-        assert self._on_action is not None
-        self._confirmations.pop(device.node_id, None)
-        try:
-            self._on_action(device, edit)
-        except PluginConfirmation as question:
-            self._confirmations[device.node_id] = (question, self._revision())
-            self._edit_errors.pop(device.node_id, None)
-        except ValueError as exc:
-            self._edit_errors[device.node_id] = f"{label}: {exc}" if label else str(exc)
-        else:
-            self._edit_errors.pop(device.node_id, None)
+        on_action = self._on_action
+        assert on_action is not None
+        self._change(device, lambda: on_action(device, edit), label)
 
     def _render_confirmation(self, device: Device) -> None:
-        """The plug-in's question before a change, with Yes and No."""
+        """The question before a change: of the links it removes, or the plug-in's with Yes
+        and No."""
+        if call := self._links_question.render(device.node_id, self._stamp()):
+            self._change(device, call, confirmed=True)
         pending = self._confirmations.get(device.node_id)
         if pending is None:
             return

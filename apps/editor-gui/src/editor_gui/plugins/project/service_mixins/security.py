@@ -527,6 +527,15 @@ class SecurityMixin(Declared):
             return frozenset()
         return frozenset(self._svc.secure_commissioned_devices(self._pid))
 
+    @io_guarded(frozenset)
+    @revision_cached
+    def loaded_key_ids(self) -> frozenset[int]:
+        """The devices that hold a Tool Key of the project (loaded by a secure download), by node
+        id: deleting one deletes the only key it can be reached with."""
+        if self._pid is None:
+            return frozenset()
+        return frozenset(self._svc.loaded_key_devices(self._pid))
+
     def secure_commissioning_of(self, node_id: int) -> bool:
         """Whether the device with ``node_id`` is commissioned securely."""
         return self._pid is not None and self._svc.secure_commissioning(
@@ -1155,18 +1164,20 @@ class SecurityMixin(Declared):
             **flags,
         )
 
-    def record_secure_download(self, device: Device, result: object) -> None:
+    def record_secure_download(
+        self, device: Device, result: object, tool_key: bytes | None
+    ) -> None:
         """Record what a secured download left in the device (its ``DownloadResult``): the Tool
-        Key it uses now and its next Sequence Number Sending, or the FDSK again after an
-        unload that reset it to its factory state. A reset the device did not confirm leaves the
-        Tool Key, as in :meth:`record_master_reset`."""
+        Key it uses now (``tool_key``, the one the download was given) and its next Sequence
+        Number Sending, or the FDSK again after an unload that reset it to its factory state. A
+        reset the device did not confirm leaves the Tool Key, as in :meth:`record_master_reset`."""
         if self._pid is None:
             return
         if getattr(result, "factory_reset", False):
             self.record_factory_reset(device)
             return
-        if getattr(result, "tool_key_loaded", False):
-            self.set_tool_key_loaded(device)
+        if tool_key is not None and getattr(result, "tool_key_loaded", False):
+            self.set_tool_key_loaded(device, tool_key)
         sequence = getattr(result, "sequence_number", None)
         if isinstance(sequence, int):
             with self._io_lock:
@@ -1175,12 +1186,13 @@ class SecurityMixin(Declared):
                 )
             self._bump(structural=False)
 
-    def set_tool_key_loaded(self, device: Device) -> None:
-        """Record that the device uses its Tool Key after a secure download."""
+    def set_tool_key_loaded(self, device: Device, tool_key: bytes) -> None:
+        """Record that the device uses ``tool_key`` after a secure download; see the core
+        method."""
         if self._pid is None:
             return
         with self._io_lock:
-            self._svc.set_tool_key_loaded(self._pid, device.node_id)
+            self._svc.set_tool_key_loaded(self._pid, device.node_id, tool_key)
         self._bump(structural=False)
 
     def add_device_certificate(self, code: str) -> "Fdsk":

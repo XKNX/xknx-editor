@@ -7,12 +7,13 @@ from collections.abc import Callable, Iterator
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
-from unittest.mock import MagicMock
+from unittest.mock import MagicMock, patch
 
 import pytest
 from fastmcp.exceptions import ToolError
 from imgui_bundle import imgui
 
+from editor_gui.plugins.catalog.export import ProductExport
 from editor_gui.plugins.connection.configured_ui import ConfiguredConnectionsDialog
 from editor_gui.plugins.health.ui import HealthPanel
 from editor_gui.plugins.keyring.service import KeyringService
@@ -184,14 +185,16 @@ def _native_config(path: Path) -> str:
 
 def _plugin_file(path: Path) -> str:
     panel = PluginFilesPanel()
+    panel._save_target = (GENERATION, NODE)
     panel._save, panel._data = _closed(path), b"new"
     panel.poll(_project())
-    return panel._error
+    return panel._errors.get((GENERATION, NODE), "")
 
 
 def _plugin_action(path: Path) -> str:
     panel = PluginParamsPanel(MagicMock())
     panel._action_save = (_DEVICE, b"new", _closed(path))
+    panel._save_generation = panel._generation()
     panel._poll_files()
     return panel._edit_errors.get(NODE, "")
 
@@ -207,8 +210,7 @@ def _memory(path: Path) -> str:
 def _preflight(path: Path) -> str:
     window: Any = SimpleNamespace(
         _save_dialog=_closed(path),
-        _save_report=object(),
-        _export_text=lambda _report: "new",
+        _save_text="new",
         _export_error="",
     )
     PreflightResultWindow._poll_export(window)
@@ -312,8 +314,12 @@ _PATH = object()
 def _product(path: Path) -> str:
     ctx = MagicMock()
     ctx.run_locked = lambda fn, **_kwargs: fn()  # pyright: ignore[reportUnknownLambdaType]
-    ctx.api.catalog.product_archive.return_value = b"new"
-    return _refusal(_tools(catalog, ctx)["catalog_export_knxprod"], "H2P-1", str(path))
+    export = ProductExport(b"new", frozenset())
+    with patch(
+        "editor_gui.plugins.catalog.export.export_products", return_value=export
+    ):
+        tool = _tools(catalog, ctx)["catalog_export_knxprod"]
+        return _refusal(tool, "H2P-1", str(path))
 
 
 def _keyring_file(path: Path) -> str:

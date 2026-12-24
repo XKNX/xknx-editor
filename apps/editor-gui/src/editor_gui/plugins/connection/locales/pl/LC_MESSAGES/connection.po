@@ -196,6 +196,18 @@ msgstr "Zatrzymaj monitor magistrali"
 msgid "The interface requires KNX IP Secure, but neither the project nor a loaded keyring has its passwords."
 msgstr "Interfejs wymaga KNX IP Secure, ale ani projekt, ani załadowany plik kluczy nie zawiera jego haseł."
 
+msgid "The interface cannot be reached or does not answer."
+msgstr "Interfejs jest nieosiągalny lub nie odpowiada."
+
+msgid "All tunnels of the interface are in use."
+msgstr "Wszystkie tunele interfejsu są zajęte."
+
+msgid "The interface refused the connection ({code})."
+msgstr "Interfejs odrzucił połączenie ({code})."
+
+msgid "The interface did not accept the passwords for KNX IP Secure."
+msgstr "Interfejs nie zaakceptował haseł KNX IP Secure."
+
 msgid "Error: {error}"
 msgstr "Błąd: {error}"
 
@@ -214,8 +226,17 @@ msgstr "Wersja rdzenia: {version}"
 msgid "Services: {services}"
 msgstr "Usługi: {services}"
 
-msgid "Retry"
-msgstr "Ponów"
+msgid "Retry: {target}"
+msgstr "Ponów: {target}"
+
+msgid "This configured connection was deleted or its address was changed."
+msgstr "To skonfigurowane połączenie zostało usunięte lub zmieniono jego adres."
+
+msgid "This connection of the project was changed or is no longer in use."
+msgstr "To połączenie projektu zostało zmienione lub nie jest już używane."
+
+msgid "The USB interface is no longer plugged in."
+msgstr "Interfejs USB nie jest już podłączony."
 
 msgid "Select Connection"
 msgstr "Wybierz połączenie"
@@ -561,6 +582,24 @@ msgstr "Użyj trybu NAT"
 
 msgid "No configured connections yet."
 msgstr "Brak skonfigurowanych połączeń."
+
+msgid "This is a multicast address. No interface can have it."
+msgstr "To jest adres multicast. Żaden interfejs nie może go mieć."
+
+msgid "The editor cannot connect to an IPv6 address. Enter an IPv4 address or a host name."
+msgstr "Edytor nie może połączyć się z adresem IPv6. Wprowadź adres IPv4 lub nazwę hosta."
+
+msgid "{mine} was also changed elsewhere, to {theirs}. OK keeps the entry as it is here."
+msgstr "Wpis {mine} zmieniono także w innym miejscu, na {theirs}. OK zachowuje wpis w tej postaci, w jakiej jest tutaj."
+
+msgid "{mine} was deleted elsewhere. OK adds it again."
+msgstr "Wpis {mine} usunięto w innym miejscu. OK doda go ponownie."
+
+msgid "{theirs} was deleted here but changed elsewhere, so it is listed again. OK keeps it."
+msgstr "Wpis {theirs} usunięto tutaj, ale zmieniono w innym miejscu, dlatego znów jest na liście. OK go zachowuje."
+
+msgid "The project is no longer open. The connection was not set as its connection."
+msgstr "Projekt nie jest już otwarty. Połączenie nie zostało ustawione jako jego połączenie."
 
 msgid "The address is neither an IP address nor a valid host name."
 msgstr "Adres nie jest ani adresem IP, ani prawidłową nazwą hosta."

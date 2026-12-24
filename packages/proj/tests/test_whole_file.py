@@ -6,6 +6,7 @@ from __future__ import annotations
 import errno
 import os
 import stat
+import subprocess
 import sys
 import zipfile
 from pathlib import Path
@@ -65,13 +66,14 @@ def test_the_error_names_the_file_chosen(tmp_path: Path) -> None:
 def test_a_file_another_program_has_locked_is_refused(
     old: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """As Windows does it for a file open in another program."""
+    """Windows refuses it for a file open in another program; elsewhere that is only made up."""
 
     def locked(source: Path, target: Path) -> None:
         raise PermissionError(errno.EACCES, "in use", str(source), None, str(target))
 
-    with monkeypatch.context() as patch:
-        patch.setattr(module.os, "replace", locked)
+    with monkeypatch.context() as patch, old.open("rb"):
+        if sys.platform != "win32":
+            patch.setattr(module.os, "replace", locked)
         with pytest.raises(PermissionError) as raised:
             write_whole(old, b"new")
     assert raised.value.filename == str(old)
@@ -211,3 +213,24 @@ def test_a_certificate_that_cannot_be_added_leaves_the_export(
     add_certificate_to_archive(export, b"certificate")
     with zipfile.ZipFile(export) as archive:
         assert archive.read("P-0001.certificate") == b"certificate"
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="access lists of Windows")
+def test_the_access_list_of_a_file_is_kept_on_windows(tmp_path: Path) -> None:
+    def access_list() -> str:
+        return subprocess.run(
+            ["icacls", str(target)], capture_output=True, check=True
+        ).stdout.decode(errors="replace")
+
+    target = tmp_path / "project.knxkeys"
+    target.write_bytes(b"old")
+    subprocess.run(
+        ["icacls", str(target), "/inheritance:r", "/grant:r", "*S-1-3-4:F"],
+        capture_output=True,
+        check=True,
+    )
+    before = access_list()
+    write_whole(target, b"new")
+    assert target.read_bytes() == b"new"
+    assert access_list() == before
+    assert list(tmp_path.iterdir()) == [target]

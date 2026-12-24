@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import copy
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from functools import lru_cache
@@ -47,6 +48,52 @@ class _SymbolState:
     comparison: dict[int, bool] = field(default_factory=dict[int, bool])
 
 
+@dataclass
+class _LayoutDraft:
+    """What the user changed on a page and has not saved."""
+
+    # The stored page the changes were made to. Another one stored now: a conflict.
+    base: dict[str, Any]
+    page: dict[str, Any]
+
+
+@dataclass
+class _LayoutState:
+    # The number of the page shown: its place in the list moves when others are enabled.
+    page: int | None = None
+    tile: int = 0
+    error: str = ""
+    # By page number, also of pages that are not enabled at the moment.
+    drafts: dict[int, _LayoutDraft] = field(default_factory=dict[int, _LayoutDraft])
+
+    def settle(self, pages: list[dict[str, Any]]) -> None:
+        """Forget the drafts that hold nothing to save: as stored now, or changed back."""
+        for stored in pages:
+            draft = self.drafts.get(stored["number"])
+            if draft is not None and _page_content(draft.page) in (
+                _page_content(stored),
+                _page_content(draft.base),
+            ):
+                del self.drafts[stored["number"]]
+
+    def conflict(self, stored: dict[str, Any]) -> bool:
+        """Whether the stored page was changed since the user began to change it."""
+        draft = self.drafts.get(stored["number"])
+        return draft is not None and (
+            draft.base["orientation"] != stored["orientation"]
+            or _page_content(draft.base) != _page_content(stored)
+        )
+
+
+def _page_content(page: dict[str, Any]) -> tuple[str, list[list[tuple[str, int]]]]:
+    """What is stored of a page: its tiles are stored by position, not in the order added."""
+    tiles = cast(list[dict[str, int]], page["tiles"])
+    return page["name"], sorted(
+        (sorted(tile.items()) for tile in tiles),
+        key=lambda tile: (dict(tile)["x"], dict(tile)["y"], tile),
+    )
+
+
 @lru_cache(maxsize=128)
 def _symbol_runs(grayscale_hex: str) -> tuple[tuple[int, int, int], ...]:
     pixels = bytes.fromhex(grayscale_hex)
@@ -64,6 +111,20 @@ def _symbol_runs(grayscale_hex: str) -> tuple[tuple[int, int, int], ...]:
     return tuple(runs)
 
 
+def _unsaved_pages(state: _LayoutState, pages: list[dict[str, Any]]) -> str:
+    """The pages with unsaved changes, as the page slider counts them. One that is not enabled
+    any more has only its name."""
+    places = {page["number"]: place for place, page in enumerate(pages, 1)}
+    names: list[str] = []
+    for number, draft in sorted(state.drafts.items()):
+        name = draft.page["name"] or str(number)
+        if draft.page["status"]:
+            name = S.MDT_STATUS_NIGHT if number == -1 else S.MDT_STATUS_DAY
+        place = places.get(number)
+        names.append(name if place is None else f"{place} ({name})")
+    return ", ".join(names)
+
+
 class MdtDcaPanel:
     def __init__(
         self,
@@ -79,7 +140,9 @@ class MdtDcaPanel:
         self._save: file_dialogs.SaveFileDialog | None = None
         self._target: tuple[int, int, int, str] | None = None
         self._export = b""
-        self._layouts: dict[int, dict[str, Any]] = {}
+        self._layouts: dict[int, _LayoutState] = {}
+        # The project session and revision the unsaved pages were last checked for.
+        self._layouts_at: tuple[int, int] | None = None
         self._import_kind = "symbol"
         self._import_revision: int | None = None
         self._import_invert = False
@@ -87,14 +150,33 @@ class MdtDcaPanel:
     def render(self, device: Device, project: ProjectService) -> None:
         if self._generation != project.generation:
             self._states.clear()
-            self._layouts.clear()
             self._generation = project.generation
+        self.tick(project)
         self._poll(project)
         imgui.begin_disabled(self._open is not None or self._save is not None)
         try:
             self._render_device(device, project)
         finally:
             imgui.end_disabled()
+
+    def tick(self, project: ProjectService) -> None:
+        """Once per frame, also while no MDT device is shown: forget the unsaved pages of another
+        project and of deleted devices, as a new device can get the id of a deleted one. Save As
+        goes on with the same project and keeps them."""
+        at = (project.download_generation, project.revision)
+        # While a project is opened in the background there are no devices to compare with.
+        if at == self._layouts_at or not project.io_lock.acquire(blocking=False):
+            return
+        try:
+            if self._layouts_at is None or self._layouts_at[0] != at[0]:
+                self._layouts.clear()
+            self._layouts_at = at
+            if self._layouts:
+                devices = (*project.devices, *project.unloaded_devices)
+                for node_id in self._layouts.keys() - {d.node_id for d in devices}:
+                    del self._layouts[node_id]
+        finally:
+            project.io_lock.release()
 
     def _render_device(self, device: Device, project: ProjectService) -> None:
         profile = project.mdt_dca_profile(device)
@@ -398,7 +480,10 @@ class MdtDcaPanel:
         _, state.ink = checkbox(S.MDT_DRAW_SYMBOL, state.ink)
         imgui.end_disabled()
         if item is not None or slot["editable"]:
+            # A stroke held while another device or project comes up must not go on in it.
+            imgui.push_id(f"{project.generation}_{device.node_id}")
             self._canvas(state, editable=slot["editable"])
+            imgui.pop_id()
         self._symbol_format_help()
         imgui.begin_disabled(not slot["editable"])
         if imgui.button(S.MDT_IMPORT_SYMBOL):
@@ -616,36 +701,105 @@ class MdtDcaPanel:
                 state.error = str(exc)
 
     def _layout(self, device: Device, project: ProjectService) -> None:
-        import copy
-
-        node_id = device.node_id
+        state = self._layouts.setdefault(device.node_id, _LayoutState())
+        # imgui keeps what is typed by the field's id: not the same one for another device.
+        imgui.push_id(f"{project.download_generation}_{device.node_id}")
         try:
-            view = project.mdt_layout(node_id)
-        except ValueError as exc:
-            imgui.text_wrapped(str(exc))
-            return
-        state = self._layouts.setdefault(
-            node_id, {"revision": -1, "page": 0, "tile": 0, "error": ""}
-        )
-        if not view["pages"]:
-            imgui.text_wrapped(S.MDT_NO_PAGES)
-            return
-        if state["revision"] != project.revision:
-            state["pages"] = copy.deepcopy(view["pages"])
-            state["page"] = min(state["page"], len(view["pages"]) - 1)
-            state["revision"] = project.revision
+            pages: list[dict[str, Any]] = []
+            try:
+                view = project.mdt_layout(device.node_id)
+            except ValueError as exc:
+                imgui.text_wrapped(str(exc))
+            else:
+                pages = view["pages"]
+                state.settle(pages)
+                if pages:
+                    self._layout_page(device.node_id, project, state, view)
+                else:
+                    imgui.text_wrapped(S.MDT_NO_PAGES)
+            if state.drafts:
+                imgui.text_wrapped(
+                    S.MDT_UNSAVED_PAGES.format(pages=_unsaved_pages(state, pages))
+                )
+        finally:
+            imgui.pop_id()
+
+    def _layout_page(
+        self,
+        node_id: int,
+        project: ProjectService,
+        state: _LayoutState,
+        view: dict[str, Any],
+    ) -> None:
+        pages = cast(list[dict[str, Any]], view["pages"])
         labels = S.MDT_LAYOUT_FIELDS
-        _, page_number = imgui.slider_int(
-            labels["page"], state["page"] + 1, 1, len(view["pages"])
-        )
-        state["page"] = page_number - 1
-        page = state["pages"][state["page"]]
+        index = next((i for i, p in enumerate(pages) if p["number"] == state.page), 0)
+        _, page_number = imgui.slider_int(labels["page"], index + 1, 1, len(pages))
+        stored = pages[page_number - 1]
+        if state.page != stored["number"]:
+            state.page = stored["number"]
+            state.error = ""
+        draft = state.drafts.get(stored["number"])
+        page = copy.deepcopy(stored if draft is None else draft.page)
+        page["orientation"] = stored["orientation"]
+        page["tiles"] = list(page["tiles"])
+        imgui.push_id(stored["number"])
+        try:
+            self._layout_fields(page, state, view)
+            self._layout_preview(page, state, view["height"])
+            # Kept before Save, which may refuse them.
+            state.drafts[stored["number"]] = _LayoutDraft(
+                copy.deepcopy(stored) if draft is None else draft.base, page
+            )
+            state.settle([stored])
+            self._save_layout(node_id, project, state, stored, page)
+        finally:
+            imgui.pop_id()
+        if state.error:
+            imgui.text_wrapped(state.error)
+
+    @staticmethod
+    def _save_layout(
+        node_id: int,
+        project: ProjectService,
+        state: _LayoutState,
+        stored: dict[str, Any],
+        page: dict[str, Any],
+    ) -> None:
+        conflict = state.conflict(stored)
+        if imgui.button(S.MDT_OVERWRITE_PAGE if conflict else S.BTN_SAVE):
+            # The changes stay unsaved when the project refuses them (and tells why); once they
+            # are stored, settle() forgets them.
+            try:
+                project.set_mdt_layout(
+                    node_id,
+                    page["number"],
+                    page["name"],
+                    page["orientation"],
+                    page["tiles"],
+                )
+                state.error = ""
+            except ValueError as exc:
+                state.error = str(exc)
+        same_line_if_fits(button_width(S.MDT_DISCARD_PAGE))
+        imgui.begin_disabled(stored["number"] not in state.drafts)
+        if imgui.button(S.MDT_DISCARD_PAGE):
+            del state.drafts[stored["number"]]
+            state.error = ""
+        imgui.end_disabled()
+        if conflict:
+            imgui.text_wrapped(S.MDT_PAGE_CHANGED)
+
+    @staticmethod
+    def _layout_fields(
+        page: dict[str, Any], state: _LayoutState, view: dict[str, Any]
+    ) -> None:
+        labels = S.MDT_LAYOUT_FIELDS
         if page["status"]:
             imgui.text(S.MDT_STATUS_NIGHT if page["number"] == -1 else S.MDT_STATUS_DAY)
         else:
             _, page["name"] = imgui.input_text(S.PLUGIN_PARAMS_NAME, page["name"])
-        tiles = cast(list[dict[str, int]], list(page["tiles"]))
-        page["tiles"] = tiles
+        tiles = cast(list[dict[str, int]], page["tiles"])
         if imgui.button(S.BTN_ADD) and len(tiles) < 12:
             tiles.append(
                 {
@@ -657,14 +811,14 @@ class MdtDcaPanel:
                     "color": 0,
                 }
             )
-            state["tile"] = len(tiles) - 1
+            state.tile = len(tiles) - 1
         if tiles:
-            state["tile"] = min(state["tile"], len(tiles) - 1)
+            state.tile = min(state.tile, len(tiles) - 1)
             _, selected = imgui.slider_int(
-                labels["tile"], state["tile"] + 1, 1, len(tiles)
+                labels["tile"], state.tile + 1, 1, len(tiles)
             )
-            state["tile"] = selected - 1
-            tile = tiles[state["tile"]]
+            state.tile = selected - 1
+            tile = tiles[state.tile]
             _, tile["kind"] = combo(
                 S.PREFLIGHT_COL_SIZE,
                 tile["kind"],
@@ -691,23 +845,10 @@ class MdtDcaPanel:
             if changed:
                 tile["function"] = int(choices[index]["number"])
             if imgui.button(S.PLUGIN_PARAMS_REMOVE):
-                tiles.pop(state["tile"])
-        self._layout_preview(page, state, view["height"])
-        if imgui.button(S.BTN_SAVE):
-            try:
-                project.set_mdt_layout(
-                    node_id, page["number"], page["name"], page["orientation"], tiles
-                )
-                state["error"] = ""
-            except ValueError as exc:
-                state["error"] = str(exc)
-        if state["error"]:
-            imgui.text_wrapped(state["error"])
+                tiles.pop(state.tile)
 
     @staticmethod
-    def _layout_preview(
-        page: dict[str, Any], state: dict[str, Any], height: int
-    ) -> None:
+    def _layout_preview(page: dict[str, Any], state: _LayoutState, height: int) -> None:
         width, height = (720, height) if page["orientation"] == "V" else (height, 720)
         scale = min(px(300), imgui.get_content_region_avail().x) / width
         origin = imgui.get_cursor_screen_pos()
@@ -728,14 +869,14 @@ class MdtDcaPanel:
             )
             a = imgui.ImVec2(origin.x + x * scale, origin.y + y * scale)
             b = imgui.ImVec2(a.x + w * scale, a.y + h * scale)
-            draw.add_rect_filled(a, b, 0xFF908050 if i == state["tile"] else 0xFF605040)
+            draw.add_rect_filled(a, b, 0xFF908050 if i == state.tile else 0xFF605040)
             draw.add_text(a, 0xFFFFFFFF, visual_order(str(tile["function"])))
             if (
                 imgui.is_item_clicked()
                 and a.x <= mouse.x <= b.x
                 and a.y <= mouse.y <= b.y
             ):
-                state["tile"] = i
+                state.tile = i
 
     @staticmethod
     def _canvas(state: _SymbolState, *, editable: bool) -> None:
@@ -766,6 +907,8 @@ class MdtDcaPanel:
         state: _SymbolState, node_id: int, project: ProjectService
     ) -> None:
         state.drawing = False
+        # Show what is stored, also when the project refuses the stroke (and tells why).
+        state.source = None
         try:
             project.set_mdt_symbol(node_id, state.slot, state.pixels.hex())
             state.error = ""
@@ -819,13 +962,12 @@ class MdtDcaPanel:
             result = self._save.result()
             self._save = None
             if result:
+                error = ""
                 try:
                     write_whole(result, self._export)
                 except OSError as exc:
-                    if (
-                        self._target is not None
-                        and self._target[0] == project.generation
-                    ):
-                        self._states.setdefault(
-                            self._target[1], _SymbolState()
-                        ).error = str(exc)
+                    error = str(exc)
+                if self._target is not None and self._target[0] == project.generation:
+                    self._states.setdefault(
+                        self._target[1], _SymbolState()
+                    ).error = error

@@ -14,9 +14,10 @@ from imgui_bundle import imgui
 
 from editor_gui import file_dialogs
 from editor_gui.concurrency import raise_on_refusal
-from editor_gui.device import Device
+from editor_gui.device import Device, device_label
 from editor_gui.plugin_blob_readers.dali_backup import COLOUR_FADE, EDITABLE_ENUMS
 from editor_gui.plugin_blob_readers.dali_backup import e64pro as dca
+from editor_gui.plugins.project.program_queue import OperationState, QueueItem
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui.e64pro_colour import (
     Colour,
@@ -29,7 +30,11 @@ from editor_gui.widgets.dialog import begin_dialog, dialog_buttons, end_dialog
 from editor_gui.widgets.dpi import px
 from editor_gui.widgets.filter_box import filter_box
 from editor_gui.widgets.flow import button_width, same_line_if_fits
-from editor_gui.widgets.tables import begin_data_table, data_table_headers
+from editor_gui.widgets.tables import (
+    begin_data_table,
+    columns_width,
+    data_table_headers,
+)
 from editor_gui.widgets.tabs import begin_tab_bar
 from editor_gui.widgets.tree import collapsing_header
 from editor_gui.widgets.x_button import x_button
@@ -51,7 +56,14 @@ def table(
     height: float = 260,
     min_width: float = 630,
     weights: list[float] | None = None,
+    needed_height: float = 0.0,
+    needed_width: float = 0.0,
+    actions_width: float = 0.0,
 ) -> Generator[bool]:
+    """A table ``height`` high (at 100 % scaling) with columns sharing its width by ``weights``.
+
+    In pixels: it is at least ``needed_height`` high, scrolls sideways where it has less than
+    ``needed_width``, and its last column starts ``actions_width`` wide if given."""
     flags = (
         imgui.TableFlags_.row_bg
         | imgui.TableFlags_.borders_inner
@@ -61,13 +73,19 @@ def table(
         name,
         len(columns),
         flags | imgui.TableFlags_.scroll_y,
-        imgui.ImVec2(0, px(height)),
+        imgui.ImVec2(0, max(px(height), needed_height)),
         min_width=min_width,
+        needed_width=needed_width,
     )
     try:
         if opened:
             imgui.table_setup_scroll_freeze(1, 1)
             for index, column in enumerate(columns):
+                if actions_width and index == len(columns) - 1:
+                    imgui.table_setup_column(
+                        column, imgui.TableColumnFlags_.width_fixed, actions_width
+                    )
+                    continue
                 imgui.table_setup_column(
                     column,
                     imgui.TableColumnFlags_.width_stretch,
@@ -85,6 +103,37 @@ def cells(values: list[str]) -> None:
     for value in values:
         imgui.table_next_column()
         imgui.text_unformatted(value)
+
+
+def row_buttons_width(section: str) -> float:
+    """The width of the buttons at the end of a row of ``section``, side by side."""
+    if section == "effects":
+        widths = [imgui.get_frame_height()] * 3  # two arrows and an "x"
+    elif section == "templates":
+        widths = [button_width(t) for t in (S.E64_INSERT, S.E64_COPY, S.E64_REMOVE)]
+    else:
+        widths = [button_width(S.E64_REMOVE)]
+    return sum(widths) + imgui.get_style().item_spacing.x * (len(widths) - 1)
+
+
+def colour_buttons_width(root: ET.Element, section: str, item: ET.Element) -> float:
+    """The width of the widest colour button in the rows of ``item``; 0 without one."""
+    widths = [0.0]
+    for entry in dca.rows(item, section):
+        if section == "templates":
+            mode = dca.TEMPLATE_COLOURS.get(entry.get("func", ""), "")
+            if not mode:
+                continue
+            value = entry.get("value", "")
+            if mode == "2":
+                value = value.removesuffix(dca.LEGACY_KELVIN_SUFFIX)
+        else:
+            mode, value = entry.get("color-type", ""), entry.get("color", "")
+            if not value and not dca.colour_modes(root, entry):
+                continue
+        colour = Colour.parse(mode, value)
+        widths.append(button_width(colour.summary if colour else S.E64_COLOR + "…"))
+    return max(widths)
 
 
 def pick(label: str, current: str, options: dict[str, str]) -> str:
@@ -125,6 +174,45 @@ def target_key(e: ET.Element) -> str:
     return prefix + ":" + e.get("itemindex", "?")
 
 
+def failure(operation: QueueItem | None) -> str:
+    """Why an operation that has ended did not finish, also when it never reached the gateway:
+    refused, canceled while it waited, or no connection. Empty when it finished."""
+    if operation is None:
+        return ""
+    if operation.state is OperationState.CANCELED:
+        return operation.message or S.OPERATION_CANCELED
+    if operation.state is OperationState.FAILED:
+        return operation.message or S.OPERATION_FAILED
+    return ""
+
+
+@contextmanager
+def refusals_raised() -> Generator[None]:
+    """An edit the project refuses (the device is being programmed) raises ``ValueError`` inside,
+    so that it is not taken for stored."""
+    token = raise_on_refusal.set(True)
+    try:
+        yield
+    finally:
+        raise_on_refusal.reset(token)
+
+
+def _xml_text(payload: bytes, parser: ET.XMLParser | None = None) -> str:
+    """The XML of a chosen file as text."""
+    try:
+        return ET.tostring(ET.fromstring(payload, parser=parser), encoding="unicode")
+    except (ValueError, LookupError, ET.ParseError) as exc:
+        # LookupError: an encoding Python does not know.
+        raise ValueError(S.E64_INVALID_CONFIGURATION) from exc
+
+
+def _plain_text(payload: bytes) -> str:
+    try:
+        return payload.decode("utf-8-sig")
+    except UnicodeDecodeError as exc:
+        raise ValueError(S.E64_INVALID_CONFIGURATION) from exc
+
+
 @dataclass
 class XmlExchange:
     descriptions: bool = False
@@ -137,6 +225,8 @@ class XmlExchange:
     message: str = ""
     selection: tuple[str, str] | None = None
     visible_selection: tuple[str, str] | None = None
+    # What the import replaces, as the user reads it: another slot can be chosen meanwhile.
+    target: str = ""
 
     def render(
         self,
@@ -144,7 +234,11 @@ class XmlExchange:
         data: bytes | None,
         project: ProjectService,
         selection: tuple[str, str] | None = None,
+        target: str = "",
+        locked: bool = False,
     ) -> None:
+        """``target`` names the ``selection``; ``locked`` disables the buttons, not a question
+        that is open already."""
         if self.visible_selection != selection:
             self.message = ""
             self.visible_selection = selection
@@ -176,7 +270,7 @@ class XmlExchange:
             self.export_data = b""
 
         imgui.begin_disabled(
-            self.open_dialog is not None or self.save_dialog is not None
+            locked or self.open_dialog is not None or self.save_dialog is not None
         )
         if self.descriptions:
             self.format = pick(
@@ -185,6 +279,7 @@ class XmlExchange:
         if imgui.button(import_label):
             self.expected = data
             self.selection = selection
+            self.target = target
             self.open_dialog = file_dialogs.open_file(import_label, filters=filters)
         same_line_if_fits(button_width(export_label))
         imgui.begin_disabled(data is None)
@@ -218,6 +313,8 @@ class XmlExchange:
         imgui.end_disabled()
 
         if begin_dialog(title):
+            if self.target:
+                imgui.text_unformatted(self.target)
             imgui.text_wrapped(
                 S.E64_IMPORT_DESCRIPTIONS_CONFIRM
                 if self.descriptions
@@ -228,46 +325,48 @@ class XmlExchange:
             clicked = dialog_buttons(S.DALI_CONTINUE, S.BTN_CANCEL)
             if clicked == 0 and self.pending is not None:
                 try:
-                    if self.selection is None:
-                        project.import_e64pro(
-                            device, self.expected, self.pending.read_bytes()
-                        )
-                    elif self.expected is not None and self.descriptions:
-                        payload = self.pending.read_bytes()
-                        format = (
-                            "txt" if self.pending.suffix.lower() == ".txt" else "xml"
-                        )
-                        text = (
-                            payload.decode("utf-8-sig")
-                            if format == "txt"
-                            else ET.tostring(ET.fromstring(payload), encoding="unicode")
-                        )
-                        project.edit_e64pro(
-                            device,
-                            self.expected,
-                            dca.Edit(
-                                self.selection[0],
-                                "",
-                                "import_descriptions",
-                                field=format,
-                                value=text,
-                            ),
-                        )
-                    elif self.expected is not None:
-                        parser = ET.XMLParser(
-                            target=ET.TreeBuilder(insert_comments=True, insert_pis=True)
-                        )
-                        xml = ET.tostring(
-                            ET.fromstring(self.pending.read_bytes(), parser=parser),
-                            encoding="unicode",
-                        )
-                        project.edit_e64pro(
-                            device,
-                            self.expected,
-                            dca.Edit(*self.selection, "import", value=xml),
-                        )
+                    with refusals_raised():
+                        if self.selection is None:
+                            project.import_e64pro(
+                                device, self.expected, self.pending.read_bytes()
+                            )
+                        elif self.expected is not None and self.descriptions:
+                            payload = self.pending.read_bytes()
+                            format = (
+                                "txt"
+                                if self.pending.suffix.lower() == ".txt"
+                                else "xml"
+                            )
+                            text = (
+                                _plain_text(payload)
+                                if format == "txt"
+                                else _xml_text(payload)
+                            )
+                            project.edit_e64pro(
+                                device,
+                                self.expected,
+                                dca.Edit(
+                                    self.selection[0],
+                                    "",
+                                    "import_descriptions",
+                                    field=format,
+                                    value=text,
+                                ),
+                            )
+                        elif self.expected is not None:
+                            parser = ET.XMLParser(
+                                target=ET.TreeBuilder(
+                                    insert_comments=True, insert_pis=True
+                                )
+                            )
+                            xml = _xml_text(self.pending.read_bytes(), parser)
+                            project.edit_e64pro(
+                                device,
+                                self.expected,
+                                dca.Edit(*self.selection, "import", value=xml),
+                            )
                     self.message = S.E64_IMPORTED if selection == self.selection else ""
-                except (ValueError, OSError, ET.ParseError) as exc:
+                except (ValueError, OSError) as exc:
                     self.message = str(exc)
             if clicked is not None:
                 self.pending = None
@@ -302,61 +401,102 @@ class Workspace:
     colour_modes: tuple[str, ...] = ()
     open_colour: bool = False
     programming: bool = False
+    # The queue's entry of the last programming, and why that did not succeed.
+    operation: QueueItem | None = None
+    program_error: str = ""
+    # The project the open question was asked for: which one, and its state.
+    asked_for: tuple[int, int] | None = None
 
     def program(self, device: Device, project: ProjectService, run: DaliRunner) -> None:
+        if not self.programming and (reason := failure(self.operation)):
+            # An error of the operation itself says more than the queue's.
+            self.program_error = self.program_error or reason
+            self.operation = None
         imgui.begin_disabled(self.programming)
-        if imgui.button(S.PLUGIN_PARAMS_PROGRAM_DCA):
-            from editor_gui.programming_dali import (
-                GuardedDaliOperation,
-                complete_dali_configuration,
-                prepare_dali_configuration,
-            )
+        title = f"{S.DALI_CONFIRM_TITLE}###e64_program_{device.node_id}"
+        if imgui.button(S.E64_PROGRAM):
+            from editor_gui.programming_dali import prepare_dali_configuration
 
+            self.program_error = ""
             try:
-                plan = prepare_dali_configuration(device)
-                generation = project.generation
-                self.programming = True
-                self.error = ""
-                completed = False
-
-                async def operation(commissioner: MdtDaliCommissioner) -> object:
-                    nonlocal completed
-                    try:
-                        result = await commissioner.write_configuration(
-                            plan.configuration
-                        )
-                        completed = True
-                        return result
-                    except Exception as exc:
-                        self.error = str(exc)
-                        raise
-
-                def ended() -> None:
-                    self.programming = False
-                    if completed:
-                        try:
-                            complete_dali_configuration(
-                                project, device, plan, generation
-                            )
-                        except Exception as exc:
-                            self.error = str(exc)
-                            if raise_on_refusal.get():
-                                raise
-
-                run(
-                    device,
-                    GuardedDaliOperation(
-                        project, device, plan.expected, generation, operation
-                    ),
-                    0,
-                    S.PLUGIN_PARAMS_PROGRAM_DCA,
-                    ended,
-                    True,
-                )
+                prepare_dali_configuration(device)
+                self.asked_for = (project.generation, project.revision)
+                imgui.open_popup(title)
             except Exception as exc:
-                self.programming = False
-                self.error = str(exc)
+                self.program_error = str(exc)
         imgui.end_disabled()
+        if begin_dialog(title, width=420.0):
+            imgui.text_wrapped(
+                S.E64_PROGRAM_CONFIRM.format(device=device_label(device))
+            )
+            clicked = dialog_buttons(S.DALI_CONTINUE, S.DALI_CANCEL)
+            changed = self.asked_for != (project.generation, project.revision)
+            if changed or clicked is not None:
+                self.asked_for = None
+                imgui.close_current_popup()
+            if changed:
+                self.program_error = S.E64_PROGRAM_CHANGED
+            elif clicked == 0:
+                self._start_program(device, project, run)
+            end_dialog()
+        if self.program_error:
+            imgui.text_wrapped(self.program_error)
+
+    def _start_program(
+        self, device: Device, project: ProjectService, run: DaliRunner
+    ) -> None:
+        from editor_gui.programming_dali import (
+            GuardedDaliOperation,
+            complete_dali_configuration,
+            prepare_dali_configuration,
+        )
+
+        try:
+            plan = prepare_dali_configuration(device)
+            generation = project.generation
+            self.programming = True
+            self.program_error = ""
+            self.operation = None
+            completed = False
+
+            async def operation(commissioner: MdtDaliCommissioner) -> object:
+                nonlocal completed
+                try:
+                    result = await commissioner.write_configuration(plan.configuration)
+                    completed = True
+                    return result
+                except Exception as exc:
+                    self.program_error = str(exc)
+                    raise
+
+            def ended() -> None:
+                self.programming = False
+                if completed:
+                    try:
+                        complete_dali_configuration(project, device, plan, generation)
+                    except Exception as exc:
+                        self.program_error = str(exc)
+                        if raise_on_refusal.get():
+                            raise
+
+            self.operation = run(
+                device,
+                GuardedDaliOperation(
+                    project,
+                    device,
+                    plan.expected,
+                    generation,
+                    # It also gives the lamps the ECG numbers the project has for them.
+                    project.dali_lamps.renumbering(device.node_id, 0, operation),
+                ),
+                0,
+                S.PLUGIN_PARAMS_PROGRAM_DCA,
+                ended,
+                True,
+            )
+        except Exception as exc:
+            self.programming = False
+            self.program_error = str(exc)
 
     def choice(self, key: str, label: str, options: dict[str, str]) -> str:
         current = self.selections.get(key, "")
@@ -491,7 +631,13 @@ class Workspace:
             imgui.push_id(section + idx)
             try:
                 if project is not None:
-                    self.slot_xml.render(device, data, project, (section, idx))
+                    self.slot_xml.render(
+                        device,
+                        data,
+                        project,
+                        (section, idx),
+                        f"{label}: {named('', idx, item)}",
+                    )
                 self._configuration(root, section, item, targets(root), submit)
             finally:
                 imgui.pop_id()
@@ -747,16 +893,17 @@ class Workspace:
         imgui.begin_disabled(not self.descriptions)
         if imgui.button(S.E64_APPLY):
             try:
-                write(
-                    device,
-                    self.description_origin
-                    if self.description_origin is not None
-                    else data,
-                    [
-                        dca.Edit(section, index, "description", value=value)
-                        for (section, index), value in self.descriptions.items()
-                    ],
-                )
+                with refusals_raised():
+                    write(
+                        device,
+                        self.description_origin
+                        if self.description_origin is not None
+                        else data,
+                        [
+                            dca.Edit(section, index, "description", value=value)
+                            for (section, index), value in self.descriptions.items()
+                        ],
+                    )
                 self.descriptions.clear()
                 self.description_origin = None
                 self.error = ""
@@ -767,6 +914,7 @@ class Workspace:
         if imgui.button(S.E64_CANCEL):
             self.descriptions.clear()
             self.description_origin = data
+            self.error = ""
         same_line_if_fits(button_width(S.E64_CLEAR_DESCRIPTIONS))
         if imgui.button(S.E64_CLEAR_DESCRIPTIONS):
             for index, item in objects(root, section).items():
@@ -775,9 +923,14 @@ class Workspace:
                 else:
                     self.descriptions.pop((section, index), None)
         if project is not None and section in ("groups", "ecgs", "mds", "pbs", "gis"):
-            imgui.begin_disabled(bool(self.descriptions))
-            self.description_xml.render(device, data, project, (section, ""))
-            imgui.end_disabled()
+            self.description_xml.render(
+                device,
+                data,
+                project,
+                (section, ""),
+                labels[section],
+                locked=bool(self.descriptions),
+            )
 
     def _configuration(
         self,
@@ -1120,12 +1273,31 @@ class Workspace:
                 *([1.0, 1.0] if section == "effects" else []),
                 1.45 if section == "effects" else 1.25,
             ]
+        min_width = {"scenes": 690, "effects": 835, "templates": 780}[section]
+        actions_width = row_buttons_width(section)
+        # The other columns share the rest: as wide as before, and wide enough for the colour.
+        shared = sum(weights[:-1])
+        colour_weight = weights[1 if section == "templates" else 2]
+        others_width = max(
+            px(min_width) * shared / sum(weights),
+            colour_buttons_width(root, section, item) * shared / colour_weight,
+        )
+        style = imgui.get_style()
+        row_height = imgui.get_frame_height() + 2 * style.cell_padding.y
         with table(
             "sequence",
             columns,
             height=min(450, 55 + 30 * len(sequence)),
-            min_width={"scenes": 690, "effects": 835, "templates": 780}[section],
+            min_width=min_width,
             weights=weights,
+            needed_height=min(
+                px(450), row_height * (len(sequence) + 1) + style.scrollbar_size
+            ),
+            needed_width=columns_width(
+                [others_width, *([0.0] * (len(columns) - 2)), actions_width]
+            )
+            + style.scrollbar_size,
+            actions_width=actions_width,
         ) as show:
             if show:
                 for n, e in enumerate(sequence):
@@ -1250,26 +1422,31 @@ class Workspace:
                                     EDITABLE_ENUMS[field_name],
                                 )
                     imgui.table_next_column()
+                    # The buttons wrap in a column made narrower than they are side by side.
+                    start = imgui.get_cursor_screen_pos()
+                    right = start.x + imgui.get_content_region_avail().x
+                    # Sizing the column to its content makes it wide enough for all of them.
+                    imgui.dummy(imgui.ImVec2(actions_width, 0))
+                    imgui.set_cursor_screen_pos(start)
                     if section == "templates":
                         if imgui.button(S.E64_INSERT):
                             submit("insert", n)
-                        imgui.same_line()
+                        same_line_if_fits(button_width(S.E64_COPY), right=right)
                         if imgui.button(S.E64_COPY):
                             submit("copy", n)
-                        imgui.same_line()
+                        same_line_if_fits(button_width(S.E64_REMOVE), right=right)
                     if section == "effects":
+                        size = imgui.get_frame_height()
                         imgui.begin_disabled(n == 0)
                         if imgui.arrow_button("##previous_step", imgui.Dir.up):
                             submit("up", n)
                         imgui.end_disabled()
-                        imgui.same_line()
+                        same_line_if_fits(size, right=right)
                         imgui.begin_disabled(n + 1 == len(sequence))
                         if imgui.arrow_button("##next_step", imgui.Dir.down):
                             submit("down", n)
                         imgui.end_disabled()
-                        imgui.same_line()
-                    if section == "effects":
-                        size = imgui.get_frame_height()
+                        same_line_if_fits(size, right=right)
                         removed = x_button("remove_step", imgui.ImVec2(size, size))
                         if imgui.is_item_hovered():
                             imgui.set_tooltip(S.E64_REMOVE)
