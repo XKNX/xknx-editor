@@ -2101,6 +2101,9 @@ msgstr "Lisää Segmentti"
 msgid "Create group address {address}"
 msgstr "Luo ryhmäosoite {address}"
 
+msgid "Create group address {address} and link {target}"
+msgstr "Luo ryhmäosoite {address} ja linkitä {target}"
+
 msgid "Import group addresses"
 msgstr "Tuo Ryhmäosoitteet"
 

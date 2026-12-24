@@ -2105,6 +2105,9 @@ msgstr "Přidat segment"
 msgid "Create group address {address}"
 msgstr "Vytvořit skupinovou adresu {address}"
 
+msgid "Create group address {address} and link {target}"
+msgstr "Vytvořit skupinovou adresu {address} a propojit {target}"
+
 msgid "Import group addresses"
 msgstr "Import skupinových adres"
 

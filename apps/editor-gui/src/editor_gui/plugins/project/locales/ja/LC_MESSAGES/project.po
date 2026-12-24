@@ -2095,6 +2095,9 @@ msgstr "セグメントを追加"
 msgid "Create group address {address}"
 msgstr "グループ・アドレス{address}を作成"
 
+msgid "Create group address {address} and link {target}"
+msgstr "グループ・アドレス{address}を作成して{target}にリンク"
+
 msgid "Import group addresses"
 msgstr "グループ・アドレスをインポート"
 

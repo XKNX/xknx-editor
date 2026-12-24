@@ -2101,6 +2101,9 @@ msgstr "Προσθήκη τμήματος"
 msgid "Create group address {address}"
 msgstr "Δημιουργία διεύθυνσης ομάδας {address}"
 
+msgid "Create group address {address} and link {target}"
+msgstr "Δημιουργία διεύθυνσης ομάδας {address} και σύνδεση με {target}"
+
 msgid "Import group addresses"
 msgstr "Εισαγωγή διευθύνσεων ομάδων"
 

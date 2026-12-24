@@ -800,7 +800,7 @@ def _renamed(
     return label
 
 
-def _object_history_target(device: Device, co: ComObject) -> str:
+def object_history_target(device: Device, co: ComObject) -> str:
     """A group object as the history names it: the device's individual address (its name
     without one), the object's number and name ("1.1.5 #1 Step")."""
     return " ".join(
@@ -4714,7 +4714,7 @@ class ProjectService(
             group = self.get_group_address(link["group_address_id"])
             links.append(
                 RemovedLink(
-                    _object_history_target(device, objects[link["com_object_ref_id"]]),
+                    object_history_target(device, objects[link["com_object_ref_id"]]),
                     f"{group.address} {group.name}".strip() if group else "?",
                 )
             )
@@ -4906,7 +4906,8 @@ class ProjectService(
         expected_name: str | None = None,
         expected_description: str | None = None,
     ) -> None:
-        """Check both fields before writing either so a conflict leaves no partial edit."""
+        """Set a device's name, its description or both, as one undo step. Both are checked
+        before either is written, so a conflict leaves no partial edit."""
         if self._pid is None:
             return
         current = self._svc.device(self._pid, node_id)
@@ -4932,16 +4933,17 @@ class ProjectService(
 
         # Both fields are metadata. Update the live device without rebuilding its UI.
         dev = self.find_device_by_node_id(node_id)
-        if name is not None:
-            self._svc.set_device_name(self._pid, node_id, name)
-            if dev is not None:
-                dev.name = name
-            self._bump(structural=False)
-        if description is not None:
-            self._svc.set_device_description(self._pid, node_id, description)
-            if dev is not None:
-                dev.description = description
-            self._bump(structural=False)
+        with self.one_undo_step(structural=False):
+            if name is not None:
+                self._svc.set_device_name(self._pid, node_id, name)
+                if dev is not None:
+                    dev.name = name
+                self._bump(structural=False)
+            if description is not None:
+                self._svc.set_device_description(self._pid, node_id, description)
+                if dev is not None:
+                    dev.description = description
+                self._bump(structural=False)
 
     def remove_device(self, node_id: int) -> None:
         """Delete a device (and its com-objects/links) from the project."""
@@ -5616,7 +5618,7 @@ class ProjectService(
             and getattr(row, column + "_override") == value
         ):
             return
-        target = _object_history_target(device, co)
+        target = object_history_target(device, co)
         if self._set_native_object_fields(
             device,
             co_id,
@@ -5673,7 +5675,7 @@ class ProjectService(
             return
         token = normalize_datapoint_type(value) if value else None
         if not self._svc.set_com_object_datapoint_type(
-            self._pid, co.db_id, token, target=_object_history_target(device, co)
+            self._pid, co.db_id, token, target=object_history_target(device, co)
         ):
             return
         # Reflect on the live com-object. With a value, update the override and the resolved display
@@ -5715,7 +5717,7 @@ class ProjectService(
             value is None or fixed_priority(device) in (None, value)
         ):
             return
-        target = _object_history_target(device, co)
+        target = object_history_target(device, co)
         if self._set_native_object_fields(
             device,
             co_id,
@@ -5796,7 +5798,7 @@ class ProjectService(
             return
         normalized = value or None
         if not self._svc.set_com_object_description(
-            self._pid, co.db_id, normalized, target=_object_history_target(device, co)
+            self._pid, co.db_id, normalized, target=object_history_target(device, co)
         ):
             return
         co.description = normalized or ""
@@ -6442,7 +6444,7 @@ class ProjectService(
         """The group object with the database id ``co_db_id`` as the history names it ("" when
         it is not shown)."""
         entry = self._objects_by_id().get(co_db_id)
-        return _object_history_target(*entry) if entry else ""
+        return object_history_target(*entry) if entry else ""
 
     def _com_object_dpt_token(self, co_db_id: int) -> str | None:
         """The ETS DPT token of a com-object (resolved via the cached device view-models)."""

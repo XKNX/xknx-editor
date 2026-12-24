@@ -2094,6 +2094,9 @@ msgstr "添加段"
 msgid "Create group address {address}"
 msgstr "创建组地址 {address}"
 
+msgid "Create group address {address} and link {target}"
+msgstr "创建组地址 {address} 并链接 {target}"
+
 msgid "Import group addresses"
 msgstr "导入组地址"
 

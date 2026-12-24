@@ -2101,6 +2101,9 @@ msgstr "Shto segment"
 msgid "Create group address {address}"
 msgstr "Krijo adresën e grupit {address}"
 
+msgid "Create group address {address} and link {target}"
+msgstr "Krijo adresën e grupit {address} dhe lidh {target}"
+
 msgid "Import group addresses"
 msgstr "Importo adresat e grupeve"
 

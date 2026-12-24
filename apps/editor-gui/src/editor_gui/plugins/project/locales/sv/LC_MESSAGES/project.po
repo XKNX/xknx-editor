@@ -2101,6 +2101,9 @@ msgstr "Lägg till segment"
 msgid "Create group address {address}"
 msgstr "Skapa gruppadress {address}"
 
+msgid "Create group address {address} and link {target}"
+msgstr "Skapa gruppadress {address} och förbind {target}"
+
 msgid "Import group addresses"
 msgstr "Importera gruppadresser"
 

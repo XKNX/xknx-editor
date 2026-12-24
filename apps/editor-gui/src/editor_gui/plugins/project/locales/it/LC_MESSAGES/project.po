@@ -2106,6 +2106,9 @@ msgstr "Aggiungi segmento"
 msgid "Create group address {address}"
 msgstr "Crea indirizzo di gruppo {address}"
 
+msgid "Create group address {address} and link {target}"
+msgstr "Crea indirizzo di gruppo {address} e collega {target}"
+
 msgid "Import group addresses"
 msgstr "Importa indirizzi di gruppo"
 

@@ -2142,6 +2142,9 @@ msgstr "Segment toevoegen"
 msgid "Create group address {address}"
 msgstr "Groepsadres {address} aanmaken"
 
+msgid "Create group address {address} and link {target}"
+msgstr "Groepsadres {address} aanmaken en {target} koppelen"
+
 msgid "Import group addresses"
 msgstr "Groepsadressen importeren"
 
