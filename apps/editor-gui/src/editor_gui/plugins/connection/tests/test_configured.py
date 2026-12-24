@@ -141,8 +141,9 @@ def test_what_only_looks_like_an_ipv6_address_is_no_valid_address(host: str) -> 
 @pytest.mark.parametrize("host", _IPV6)
 async def test_xknx_cannot_connect_to_an_ipv6_address(host: str) -> None:
     """Why it is refused. Once this fails, xknx can, and the check may go."""
-    with pytest.raises(XKNXException):
-        await validate_ip(host)
+    if not host.startswith("::ffff:"):  # Linux resolves these to the IPv4 address
+        with pytest.raises(XKNXException):
+            await validate_ip(host)
     with pytest.raises(ConversionError):
         HPAI(host, 3671).to_knx()
 
