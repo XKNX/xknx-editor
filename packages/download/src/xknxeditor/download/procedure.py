@@ -587,6 +587,14 @@ def _application_id(application: Application) -> bytes:
 SEQUENCE_NUMBER_WARNING = 0xFF0000000000
 
 
+# Adds what it reads from the device to a preview's report: gets a function that gives the
+# connection, opened again when the procedure ended it, and the report.
+type ReadMore = Callable[
+    [Callable[[], Awaitable[DeviceProgrammer]], PreflightReport],
+    Awaitable[PreflightReport],
+]
+
+
 class LoadProcedureRunner:
     """Execute an application's Load Procedure over a device connection."""
 
@@ -943,7 +951,10 @@ class LoadProcedureRunner:
         )
         return True
 
-    async def preflight(self) -> PreflightReport:
+    async def preflight(
+        self,
+        read_more: ReadMore | None = None,
+    ) -> PreflightReport:
         """Report what the download would change, without changing anything.
 
         Walks the same scoped Load Controls as :meth:`run` but performs no write
@@ -954,7 +965,8 @@ class LoadProcedureRunner:
         it checks the device's reaction to that write (e.g. the load state after an
         unload), not its configuration; likewise a compare that expects other data of a
         property than an earlier one (the device changes it in between). The connection is
-        opened read-only and closed again.
+        opened read-only and closed again. ``read_more`` gets the finished report before
+        the connection is closed, to add what it reads from the device itself.
         """
         segments: list[SegmentDiff] = []
         properties: list[PropertyDiff] = []
@@ -994,17 +1006,20 @@ class LoadProcedureRunner:
                 except (CompareMismatch, PropertyAccessRejected) as error:
                     if not self._handle_control_error(control, error):
                         raise
-            load_states = await self._read_load_states()
+            report = PreflightReport(
+                segments=tuple(_final_memory_steps(segments)),
+                properties=tuple(properties),
+                device_written=frozenset(self._device_written)
+                | self._load_status_addresses(),
+                load_states=await self._read_load_states(),
+                planned_tables=self.image.group_table_contents,
+            )
+            if read_more is not None:
+                report = await read_more(self._bus, report)
         finally:
             self._position = None
             await self._close()
-        return PreflightReport(
-            segments=tuple(_final_memory_steps(segments)),
-            properties=tuple(properties),
-            device_written=frozenset(self._device_written)
-            | self._load_status_addresses(),
-            load_states=load_states,
-        )
+        return report
 
     async def _read_load_states(self) -> tuple[PartLoadState, ...]:
         """The load states of the parts the full download loads, read where it checks them
@@ -3040,6 +3055,31 @@ class LoadProcedureRunner:
             for prop in self.image.properties
         )
 
+    def _parameter_place(
+        self, index: int, control: LdCtrlWriteProp
+    ) -> tuple[tuple[int | None, int | None, int, int], int] | None:
+        """Where the parameters have the value ``control`` writes (see
+        :attr:`PropertyDiff.parameter_place`): the image's property it takes the octets of (see
+        :meth:`_property_image_data`)."""
+        if control.start_element <= 0 or not self._writes_parameters():
+            return None
+        width = self._property_widths.get(
+            (index, control.prop_id), STANDARD_WRITE_WIDTHS.get(control.prop_id)
+        )
+        if width is None:
+            return None
+        for prop in self.image.properties:
+            if prop.property_id == control.prop_id and self._image_property_applies(
+                prop, index, control
+            ):
+                return (
+                    prop.object_index,
+                    prop.object_type,
+                    prop.property_id,
+                    prop.occurrence,
+                ), (control.start_element - 1) * width
+        return None
+
     def _image_property_applies(
         self,
         prop: PropertyValue,
@@ -4059,6 +4099,7 @@ class LoadProcedureRunner:
                 procedure_step=_property_key(control) in self._procedure_steps
                 or control.prop_id == _PID_MCB_TABLE,
                 fixed=self._fixed_property(index, control),
+                parameter_place=self._parameter_place(index, control),
             )
             self._preview_properties.add((index, control.prop_id))
             return
@@ -4373,10 +4414,8 @@ class LoadProcedureRunner:
         if not runs:
             return
         programmer = await self._bus()
-        table = (
-            target_object_type(control, self._object_types)
-            in GROUP_COMMUNICATION_OBJECTS
-        )
+        object_type = target_object_type(control, self._object_types)
+        table = object_type in GROUP_COMMUNICATION_OBJECTS
         for run_offset, planned in runs:
             if base is None:
                 address, current = run_offset, b""
@@ -4397,6 +4436,7 @@ class LoadProcedureRunner:
                     if table
                     else frozenset(),
                     relative_address=(index, run_offset),
+                    object_type=object_type,
                 )
             )
 
@@ -4412,11 +4452,14 @@ class LoadProcedureRunner:
         covered: bytes | None = None,
         procedure_step: bool = False,
         fixed: bool = False,
+        parameter_place: tuple[tuple[int | None, int | None, int, int], int]
+        | None = None,
     ) -> None:
         """Read the current property value and record a diff against ``planned``, of which
         only the ``covered`` bits are written (``None``: all); ``procedure_step`` marks it as a
         step of the procedure (see :attr:`PropertyDiff.procedure_step`), ``fixed`` as the
-        procedure's own fixed value (:attr:`PropertyDiff.fixed`)."""
+        procedure's own fixed value (:attr:`PropertyDiff.fixed`), ``parameter_place`` is where
+        the parameters have it (:attr:`PropertyDiff.parameter_place`)."""
         current = await self._read_property_elements(
             object_index, property_id, count, start_element, planned
         )
@@ -4443,6 +4486,7 @@ class LoadProcedureRunner:
                 object_type=target[0] if target is not None else None,
                 procedure_step=procedure_step,
                 fixed=fixed,
+                parameter_place=parameter_place,
             )
         )
 

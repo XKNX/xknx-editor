@@ -1829,6 +1829,60 @@ msgstr "Feld"
 msgid "Filter devices by address, name or description…"
 msgstr "Geräte nach Adresse, Name oder Beschreibung filtern…"
 
+msgid "Differences ({count})"
+msgstr "Unterschiede ({count})"
+
+msgid "Memory ({count})"
+msgstr "Speicher ({count})"
+
+msgid "Setting"
+msgstr "Einstellung"
+
+msgid "In the Device"
+msgstr "Im Gerät"
+
+msgid "In the Project"
+msgstr "Im Projekt"
+
+msgid "{name} (not shown in the parameters)"
+msgstr "{name} (in den Parametern nicht sichtbar)"
+
+msgid "{bytes} (not a valid value)"
+msgstr "{bytes} (kein gültiger Wert)"
+
+msgid "{bytes} (only part of the value)"
+msgstr "{bytes} (nur ein Teil des Werts)"
+
+msgid "Not read"
+msgstr "Nicht gelesen"
+
+msgid "Other settings use the same place in the device's memory. If the device is set up differently, the value shown belongs to one of them."
+msgstr "Andere Einstellungen belegen dieselbe Stelle im Speicher des Geräts. Ist das Gerät anders eingestellt, gehört der angezeigte Wert zu einer von ihnen."
+
+msgid "Group object {number}: {name}"
+msgstr "Kommunikationsobjekt {number}: {name}"
+
+msgid "Group object {number}"
+msgstr "Kommunikationsobjekt {number}"
+
+msgid "{object} (flags, priority, length)"
+msgstr "{object} (Flags, Priorität, Länge)"
+
+msgid "Group address {address}"
+msgstr "Gruppenadresse {address}"
+
+msgid "Only in the device"
+msgstr "Nur im Gerät"
+
+msgid "Sends on it"
+msgstr "Sendet darauf"
+
+msgid "Only receives"
+msgstr "Empfängt nur"
+
+msgid "Not assigned to a setting: {location}"
+msgstr "Keiner Einstellung zugeordnet: {location}"
+
 msgid "Group Objects"
 msgstr "Kommunikationsobjekte"
 

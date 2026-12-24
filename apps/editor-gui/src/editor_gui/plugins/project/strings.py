@@ -5469,6 +5469,102 @@ class ProjectStrings:
     def PREFLIGHT_PROP_LABEL(self) -> str:
         return _("Object {object} property {property}")
 
+    # The differences of a programming test by setting, link and group object.
+    @property
+    def PREFLIGHT_TAB_DIFFERENCES(self) -> str:
+        return _("Differences ({count})")
+
+    @property
+    def PREFLIGHT_TAB_MEMORY(self) -> str:
+        return _("Memory ({count})")
+
+    @property
+    def PREFLIGHT_COL_SETTING(self) -> str:
+        return _("Setting")
+
+    @property
+    def PREFLIGHT_COL_DEVICE(self) -> str:
+        return _("In the Device")
+
+    @property
+    def PREFLIGHT_COL_PROJECT(self) -> str:
+        return _("In the Project")
+
+    # {name}: a parameter the parameter view does not show.
+    @property
+    def PREFLIGHT_HIDDEN_SETTING(self) -> str:
+        return _("{name} (not shown in the parameters)")
+
+    @property
+    def PREFLIGHT_ON(self) -> str:
+        return _("On")
+
+    @property
+    def PREFLIGHT_OFF(self) -> str:
+        return _("Off")
+
+    # {bytes}: what the device holds, in hex (0x1f).
+    @property
+    def PREFLIGHT_NO_VALUE(self) -> str:
+        return _("{bytes} (not a valid value)")
+
+    # What the device holds there, which it did not return.
+    @property
+    def PREFLIGHT_NOT_READ(self) -> str:
+        return _("Not read")
+
+    # {bytes}: the part of the setting the download writes, as the device holds it, in hex.
+    @property
+    def PREFLIGHT_PARTLY(self) -> str:
+        return _("{bytes} (only part of the value)")
+
+    @property
+    def PREFLIGHT_SHARED_TOOLTIP(self) -> str:
+        return _(
+            "Other settings use the same place in the device's memory. If the device is set up "
+            "differently, the value shown belongs to one of them."
+        )
+
+    @property
+    def PREFLIGHT_OBJECT(self) -> str:
+        return _("Group object {number}: {name}")
+
+    @property
+    def PREFLIGHT_OBJECT_NUMBER(self) -> str:
+        return _("Group object {number}")
+
+    # {object}: PREFLIGHT_OBJECT or PREFLIGHT_OBJECT_NUMBER.
+    @property
+    def PREFLIGHT_OBJECT_FLAGS(self) -> str:
+        return _("{object} (flags, priority, length)")
+
+    # A group address of the device's table no group object is linked to.
+    @property
+    def PREFLIGHT_ADDRESS(self) -> str:
+        return _("Group address {address}")
+
+    @property
+    def PREFLIGHT_ONLY_DEVICE(self) -> str:
+        return _("Only in the device")
+
+    @property
+    def PREFLIGHT_ONLY_PROJECT(self) -> str:
+        return _("Only in the project")
+
+    # How a linked group object uses the group address.
+    @property
+    def PREFLIGHT_LINK_SENDING(self) -> str:
+        return _("Sends on it")
+
+    @property
+    def PREFLIGHT_LINK_RECEIVING(self) -> str:
+        return _("Only receives")
+
+    # {location}: PREFLIGHT_MEM_LABEL or another place.
+    @property
+    def PREFLIGHT_UNASSIGNED(self) -> str:
+        return _("Not assigned to a setting: {location}")
+
     @property
     def DEVICE_FILTER_HINT(self) -> str:
         return _("Filter devices (name, address)…")

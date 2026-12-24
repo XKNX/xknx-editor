@@ -1242,6 +1242,60 @@ msgstr "Ouvrez un projet comportant au moins deux participants à comparer."
 msgid "Filter devices by address, name or description…"
 msgstr "Filtrer les participants par adresse, nom ou description…"
 
+msgid "Differences ({count})"
+msgstr "Différences ({count})"
+
+msgid "Memory ({count})"
+msgstr "Mémoire ({count})"
+
+msgid "Setting"
+msgstr "Réglage"
+
+msgid "In the Device"
+msgstr "Dans le participant"
+
+msgid "In the Project"
+msgstr "Dans le projet"
+
+msgid "{name} (not shown in the parameters)"
+msgstr "{name} (non affiché dans les paramètres)"
+
+msgid "{bytes} (not a valid value)"
+msgstr "{bytes} (valeur non valide)"
+
+msgid "{bytes} (only part of the value)"
+msgstr "{bytes} (une partie de la valeur seulement)"
+
+msgid "Not read"
+msgstr "Non lu"
+
+msgid "Other settings use the same place in the device's memory. If the device is set up differently, the value shown belongs to one of them."
+msgstr "D'autres réglages utilisent le même emplacement de la mémoire du participant. Si le participant est configuré autrement, la valeur affichée appartient à l'un d'eux."
+
+msgid "Group object {number}: {name}"
+msgstr "Objet de groupe {number} : {name}"
+
+msgid "Group object {number}"
+msgstr "Objet de groupe {number}"
+
+msgid "{object} (flags, priority, length)"
+msgstr "{object} (indicateurs, priorité, longueur)"
+
+msgid "Group address {address}"
+msgstr "Adresse de groupe {address}"
+
+msgid "Only in the device"
+msgstr "Uniquement dans le participant"
+
+msgid "Sends on it"
+msgstr "Émet sur celle-ci"
+
+msgid "Only receives"
+msgstr "Reçoit seulement"
+
+msgid "Not assigned to a setting: {location}"
+msgstr "Attribué à aucun réglage : {location}"
+
 msgid "Parameters"
 msgstr "Paramètres"
 

@@ -19,6 +19,7 @@ from dataclasses import dataclass
 from enum import Enum
 
 from .load_state import LoadState
+from .tables import GroupTableContents
 
 
 @dataclass(frozen=True, slots=True)
@@ -117,6 +118,9 @@ class SegmentDiff:
     # object and the offset there. ``address`` is where the device keeps it (the offset when
     # it has no segment there yet).
     relative_address: tuple[int, int] | None = None
+    # The interface object type a relative segment belongs to (1, 2 and 9: the group address,
+    # association and group object table), ``None`` for an absolute one or when not known.
+    object_type: int | None = None
 
     @property
     def unread_bytes(self) -> int:
@@ -186,6 +190,10 @@ class PropertyDiff:
     # setting itself (e.g. among its parameters in memory, written after the property), so a
     # device can differ from it after a download as well.
     fixed: bool = False
+    # Where the application's parameters have this value: the property, as they address it
+    # (object index, object type, property id, occurrence), and the offset of the first octet
+    # there. ``None`` when no parameter is stored in the property.
+    parameter_place: tuple[tuple[int | None, int | None, int, int], int] | None = None
 
     @property
     def object_label(self) -> str:
@@ -255,6 +263,12 @@ class PreflightReport:
     # The parts the full download loads, with the load state the device tells. Empty for an
     # unload, and for a device without load states (BCU 1).
     load_states: tuple[PartLoadState, ...] = ()
+    # What the download writes to the group tables, whatever the scope; ``None`` when the image
+    # does not tell.
+    planned_tables: GroupTableContents | None = None
+    # What the device holds there, read as far as its tables count when the caller asked for it
+    # (see ``read_more`` of ``preflight``): the diffs leave out what the device has more.
+    device_tables: GroupTableContents | None = None
 
     @property
     def nothing_compared(self) -> bool:

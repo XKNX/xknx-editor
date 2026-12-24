@@ -1234,6 +1234,60 @@ msgstr "比較するには、2 台以上のデバイスがあるプロジェク�
 msgid "Filter devices by address, name or description…"
 msgstr "アドレス、名前、説明でデバイスをフィルター…"
 
+msgid "Differences ({count})"
+msgstr "相違点 ({count})"
+
+msgid "Memory ({count})"
+msgstr "メモリ ({count})"
+
+msgid "Setting"
+msgstr "設定"
+
+msgid "In the Device"
+msgstr "デバイス内"
+
+msgid "In the Project"
+msgstr "プロジェクト内"
+
+msgid "{name} (not shown in the parameters)"
+msgstr "{name}（パラメータには表示されません）"
+
+msgid "{bytes} (not a valid value)"
+msgstr "{bytes}（有効な値ではありません）"
+
+msgid "{bytes} (only part of the value)"
+msgstr "{bytes}（値の一部のみ）"
+
+msgid "Not read"
+msgstr "未読み取り"
+
+msgid "Other settings use the same place in the device's memory. If the device is set up differently, the value shown belongs to one of them."
+msgstr "デバイスのメモリの同じ場所をほかの設定も使用します。デバイスの設定が異なる場合、表示された値はそのいずれかのものです。"
+
+msgid "Group object {number}: {name}"
+msgstr "グループ・オブジェクト {number}：{name}"
+
+msgid "Group object {number}"
+msgstr "グループ・オブジェクト {number}"
+
+msgid "{object} (flags, priority, length)"
+msgstr "{object}（フラグ、優先度、長さ）"
+
+msgid "Group address {address}"
+msgstr "グループアドレス {address}"
+
+msgid "Only in the device"
+msgstr "デバイスのみ"
+
+msgid "Sends on it"
+msgstr "このアドレスに送信"
+
+msgid "Only receives"
+msgstr "受信のみ"
+
+msgid "Not assigned to a setting: {location}"
+msgstr "どの設定にも割り当てられていません：{location}"
+
 msgid "Parameters"
 msgstr "パラメータ"
 

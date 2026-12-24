@@ -1242,6 +1242,60 @@ msgstr "Для порівняння відкрийте проєкт щонайм
 msgid "Filter devices by address, name or description…"
 msgstr "Фільтрувати пристрої за адресою, ім'ям або описом…"
 
+msgid "Differences ({count})"
+msgstr "Відмінності ({count})"
+
+msgid "Memory ({count})"
+msgstr "Пам'ять ({count})"
+
+msgid "Setting"
+msgstr "Налаштування"
+
+msgid "In the Device"
+msgstr "У пристрої"
+
+msgid "In the Project"
+msgstr "У проєкті"
+
+msgid "{name} (not shown in the parameters)"
+msgstr "{name} (не показано в параметрах)"
+
+msgid "{bytes} (not a valid value)"
+msgstr "{bytes} (неприпустиме значення)"
+
+msgid "{bytes} (only part of the value)"
+msgstr "{bytes} (лише частина значення)"
+
+msgid "Not read"
+msgstr "Не прочитано"
+
+msgid "Other settings use the same place in the device's memory. If the device is set up differently, the value shown belongs to one of them."
+msgstr "Те саме місце в пам'яті пристрою використовують й інші налаштування. Якщо пристрій налаштовано інакше, показане значення належить одному з них."
+
+msgid "Group object {number}: {name}"
+msgstr "Груповий об'єкт {number}: {name}"
+
+msgid "Group object {number}"
+msgstr "Груповий об'єкт {number}"
+
+msgid "{object} (flags, priority, length)"
+msgstr "{object} (прапорці, пріоритет, довжина)"
+
+msgid "Group address {address}"
+msgstr "Групова адреса {address}"
+
+msgid "Only in the device"
+msgstr "Лише в пристрої"
+
+msgid "Sends on it"
+msgstr "Передає на неї"
+
+msgid "Only receives"
+msgstr "Лише приймає"
+
+msgid "Not assigned to a setting: {location}"
+msgstr "Не належить до жодного налаштування: {location}"
+
 msgid "Parameters"
 msgstr "Параметри"
 

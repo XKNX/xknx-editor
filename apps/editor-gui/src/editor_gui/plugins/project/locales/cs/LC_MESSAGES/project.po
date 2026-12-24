@@ -1242,6 +1242,60 @@ msgstr "Pro porovnání otevřete projekt s alespoň dvěma zařízeními."
 msgid "Filter devices by address, name or description…"
 msgstr "Filtrovat zařízení podle adresy, názvu nebo popisu…"
 
+msgid "Differences ({count})"
+msgstr "Rozdíly ({count})"
+
+msgid "Memory ({count})"
+msgstr "Paměť ({count})"
+
+msgid "Setting"
+msgstr "Nastavení"
+
+msgid "In the Device"
+msgstr "V zařízení"
+
+msgid "In the Project"
+msgstr "V projektu"
+
+msgid "{name} (not shown in the parameters)"
+msgstr "{name} (v parametrech se nezobrazuje)"
+
+msgid "{bytes} (not a valid value)"
+msgstr "{bytes} (neplatná hodnota)"
+
+msgid "{bytes} (only part of the value)"
+msgstr "{bytes} (jen část hodnoty)"
+
+msgid "Not read"
+msgstr "Nepřečteno"
+
+msgid "Other settings use the same place in the device's memory. If the device is set up differently, the value shown belongs to one of them."
+msgstr "Stejné místo v paměti zařízení používají i jiná nastavení. Pokud je zařízení nastaveno jinak, patří zobrazená hodnota některému z nich."
+
+msgid "Group object {number}: {name}"
+msgstr "Skupinový objekt {number}: {name}"
+
+msgid "Group object {number}"
+msgstr "Skupinový objekt {number}"
+
+msgid "{object} (flags, priority, length)"
+msgstr "{object} (příznaky, priorita, délka)"
+
+msgid "Group address {address}"
+msgstr "Skupinová adresa {address}"
+
+msgid "Only in the device"
+msgstr "Pouze v zařízení"
+
+msgid "Sends on it"
+msgstr "Vysílá na ni"
+
+msgid "Only receives"
+msgstr "Pouze přijímá"
+
+msgid "Not assigned to a setting: {location}"
+msgstr "Nepřiřazeno žádnému nastavení: {location}"
+
 msgid "Parameters"
 msgstr "Parametry"
 

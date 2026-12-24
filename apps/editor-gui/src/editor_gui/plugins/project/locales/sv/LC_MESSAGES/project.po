@@ -1239,6 +1239,60 @@ msgstr "Öppna ett projekt med minst två apparater för att jämföra."
 msgid "Filter devices by address, name or description…"
 msgstr "Filtrera apparater efter adress, namn eller beskrivning…"
 
+msgid "Differences ({count})"
+msgstr "Skillnader ({count})"
+
+msgid "Memory ({count})"
+msgstr "Minne ({count})"
+
+msgid "Setting"
+msgstr "Inställning"
+
+msgid "In the Device"
+msgstr "I enheten"
+
+msgid "In the Project"
+msgstr "I projektet"
+
+msgid "{name} (not shown in the parameters)"
+msgstr "{name} (visas inte bland parametrarna)"
+
+msgid "{bytes} (not a valid value)"
+msgstr "{bytes} (inget giltigt värde)"
+
+msgid "{bytes} (only part of the value)"
+msgstr "{bytes} (bara en del av värdet)"
+
+msgid "Not read"
+msgstr "Inte läst"
+
+msgid "Other settings use the same place in the device's memory. If the device is set up differently, the value shown belongs to one of them."
+msgstr "Andra inställningar använder samma plats i enhetens minne. Om enheten är inställd på ett annat sätt hör det visade värdet till en av dem."
+
+msgid "Group object {number}: {name}"
+msgstr "Gruppobjekt {number}: {name}"
+
+msgid "Group object {number}"
+msgstr "Gruppobjekt {number}"
+
+msgid "{object} (flags, priority, length)"
+msgstr "{object} (flaggor, prioritet, längd)"
+
+msgid "Group address {address}"
+msgstr "Gruppadress {address}"
+
+msgid "Only in the device"
+msgstr "Endast i enheten"
+
+msgid "Sends on it"
+msgstr "Sänder på den"
+
+msgid "Only receives"
+msgstr "Tar bara emot"
+
+msgid "Not assigned to a setting: {location}"
+msgstr "Hör inte till någon inställning: {location}"
+
 msgid "Parameters"
 msgstr "Parametrar"
 

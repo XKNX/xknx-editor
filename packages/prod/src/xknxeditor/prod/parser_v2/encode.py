@@ -96,10 +96,12 @@ from xknxeditor.namespaces.intermediate.segment_base_t import SegmentBase
 from xknxeditor.namespaces.intermediate.union_parameter_t import UnionParameter
 
 from ..errors import EncodingError
+from ._name import apply_text_args
 from .application_indexer import ApplicationIndexer
 from .ip_text import parse_ip_address
 from .state import GlobalState, ModuleState
 from .text_encoding import text_parameter_encoding
+from .ui import UiParameter, resolve_widget
 
 log = logging.getLogger(__name__)
 # Out-of-range values already reported, (value, id of its type), so a repeated encode stays quiet.
@@ -1513,11 +1515,13 @@ def collect_writes(
     state: GlobalState | None = None,
     *,
     inactive_ranges: bool = False,
+    modules: bool = True,
 ) -> Writes:
     """Gather every parameter write into a Writes bundle, split into mem and prop.
 
     With ``inactive_ranges``, an application downloading invisible parameters as
     ``Background`` also yields the ranges of inactive parameters, marked ``keep``.
+    Without ``modules`` those of the module instances are left out.
     """
     out = Writes()
     s = app.static
@@ -1598,7 +1602,7 @@ def collect_writes(
                         item, ApplicationProgramStaticParametersParameter
                     ):
                         collect(item, out)
-    if state is not None:
+    if state is not None and modules:
         for ms in state.module_children():
             _collect_module_writes(ms, idx, out, behavior, keep)
     return out
@@ -1873,6 +1877,175 @@ def build_memory_param_map(
         for b in range(start_bit // 8, end_bit // 8 + 1):
             seg_map[b] = (w.param_id, w.value)
     return maps
+
+
+class WrittenField(NamedTuple):
+    """The field a download writes a parameter's value to (see :class:`WrittenFields`)."""
+
+    write: MemWrite | PropWrite
+    # The param-refs of the parameter, those of a module instance qualified with it.
+    ref_ids: tuple[str, ...]
+    # What the placeholders in the parameter's texts stand for in its scope.
+    arguments: Mapping[str, str]
+    # The bits of the whole field, and the leading ones the value fills (fewer for RawData).
+    size_in_bit: int
+    written_bits: int
+
+    @property
+    def start_bit(self) -> int:
+        """The field's first bit, counted from the start of its segment or property."""
+        return self.write.offset * 8 + self.write.bit_offset
+
+    @property
+    def property_key(self) -> TypedPropertyKey | None:
+        """The property the field is in, keyed as by :func:`encode_to_typed_properties`;
+        ``None`` for one in memory."""
+        w = self.write
+        if isinstance(w, MemWrite):
+            return None
+        return (w.object_index, w.object_type, w.property_id, w.occurrence)
+
+
+class WrittenFields:
+    """Every field a download writes a parameter's value to, in the order it writes them (where
+    fields share bits, the later one holds them), and what tells the value of bits read from
+    one. It stays as the parameters were when it was made, whatever is edited later."""
+
+    def __init__(
+        self,
+        app: ApplicationProgram,
+        idx: ApplicationIndexer,
+        overrides: dict[str, str],
+        state: GlobalState,
+        text_encoding: str | None = None,
+    ) -> None:
+        self._idx = idx
+        self._little_endian = _program_little_endian(app)
+        self._text_encoding = text_encoding or text_parameter_encoding(app)
+        refs_of = _refs_of_parameters(idx)
+        ends = {sid: len(segment_seed(s)) * 8 for sid, s in idx.code_segments.items()}
+        fields: list[WrittenField] = []
+
+        def add(
+            writes: Iterable[MemWrite | PropWrite],
+            qualify: Callable[[str], str] | None,
+            arguments: Mapping[str, str],
+        ) -> None:
+            for w in writes:
+                pt = idx.parameter_types.get(w.parameter_type)
+                if pt is None or _no_value(pt.choice, w.value):
+                    continue
+                in_memory = isinstance(w, MemWrite)
+                size = type_size_in_bit(pt.choice, for_property=not in_memory)
+                if not size:
+                    continue
+                written = (
+                    _written_width_in_bit(pt.choice, w.value) if in_memory else size
+                )
+                written = written or size
+                if isinstance(w, MemWrite) and (
+                    w.offset * 8 + w.bit_offset + written > ends.get(w.seg_id, 0)
+                ):
+                    # Past its segment's end: left out by the download (see _write_param).
+                    continue
+                refs = refs_of.get(w.param_id, [])
+                fields.append(
+                    WrittenField(
+                        w,
+                        tuple(refs if qualify is None else map(qualify, refs)),
+                        arguments,
+                        size,
+                        written,
+                    )
+                )
+
+        own = collect_writes(app, idx, overrides, state, modules=False)
+        add((*own.mem, *own.prop), None, {})
+        behavior = download_behavior(app)
+
+        def visit(scope: ModuleState) -> None:
+            mem, prop = _collect_scope_writes(scope, idx, Writes(), behavior)
+            add((*mem, *prop), scope.qualify, dict(scope.get_arg_defaults()))
+            for child in scope.module_children():
+                visit(child)
+
+        for child in state.module_children():
+            visit(child)
+        self.fields = tuple(fields)
+
+    def encoded(self, field: WrittenField) -> int | None:
+        """The bits the download writes for ``field`` (its leading ``written_bits``), ``None``
+        for a value its type cannot hold."""
+        w = field.write
+        tc = self._idx.parameter_types[w.parameter_type].choice
+        try:
+            encoded = _encode_value(
+                w.value,
+                field.size_in_bit,
+                tc,
+                little_endian=self._little_endian,
+                for_property=isinstance(w, PropWrite),
+                text_encoding=self._text_encoding,
+            )
+        except (EncodingError, ValueError):
+            return None
+        if encoded is None:
+            return None
+        encoded &= (1 << field.size_in_bit) - 1
+        return encoded >> (field.size_in_bit - field.written_bits)
+
+    def decoded(self, field: WrittenField, raw: int) -> str | None:
+        """The value the bits ``raw`` of the whole ``field`` stand for, ``None`` when they are
+        no value of its type or the value cannot be told from them."""
+        w = field.write
+        try:
+            return _decode_value(
+                raw,
+                field.size_in_bit,
+                self._idx.parameter_types[w.parameter_type].choice,
+                little_endian=self._little_endian,
+                text_encoding=self._text_encoding,
+                for_property=isinstance(w, PropWrite),
+            )
+        except (EncodingError, ValueError):
+            return None
+
+    def fits(self, field: WrittenField, value: str) -> bool:
+        """Whether ``value`` fills no more bits of ``field`` than the ``written_bits``."""
+        tc = self._idx.parameter_types[field.write.parameter_type].choice
+        width = _written_width_in_bit(tc, value)
+        return width is not None and width <= field.written_bits
+
+    def shares_memory(self, field: WrittenField) -> bool:
+        """Whether other settings are stored at the same place (a union's member): a device set
+        up otherwise holds another setting's value there."""
+        return isinstance(
+            self._idx.parameters.get(field.write.param_id), UnionParameter
+        )
+
+    def ui_parameter(self, field: WrittenField) -> UiParameter:
+        """The parameter of ``field`` as the parameter view would show it, for one it does not
+        show: with its name where it has no text."""
+        parameter = self._idx.parameters[field.write.param_id]
+        refs = [
+            self._idx.parameter_refs[ref_id]
+            for ref_id in _refs_of_parameters(self._idx).get(parameter.id, [])
+        ]
+
+        def text(own: str | None, of_refs: Iterable[str | None]) -> str:
+            found = next(filter(None, (*of_refs, own)), "")
+            return apply_text_args(found, field.arguments).strip()
+
+        return UiParameter(
+            ref_id=field.ref_ids[0] if field.ref_ids else parameter.id,
+            label=text(parameter.text, (ref.text for ref in refs)) or parameter.name,
+            value=field.write.value,
+            widget=resolve_widget(
+                self._idx.parameter_types[field.write.parameter_type]
+            ),
+            suffix=text(parameter.suffix_text, (ref.suffix_text for ref in refs))
+            or None,
+        )
 
 
 def written_parameter_cells(

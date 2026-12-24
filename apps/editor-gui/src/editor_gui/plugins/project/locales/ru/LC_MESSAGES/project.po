@@ -1242,6 +1242,60 @@ msgstr "Откройте проект как минимум с двумя уст
 msgid "Filter devices by address, name or description…"
 msgstr "Фильтр устройств по адресу, имени или описанию…"
 
+msgid "Differences ({count})"
+msgstr "Различия ({count})"
+
+msgid "Memory ({count})"
+msgstr "Память ({count})"
+
+msgid "Setting"
+msgstr "Настройка"
+
+msgid "In the Device"
+msgstr "В устройстве"
+
+msgid "In the Project"
+msgstr "В проекте"
+
+msgid "{name} (not shown in the parameters)"
+msgstr "{name} (не отображается в параметрах)"
+
+msgid "{bytes} (not a valid value)"
+msgstr "{bytes} (недопустимое значение)"
+
+msgid "{bytes} (only part of the value)"
+msgstr "{bytes} (только часть значения)"
+
+msgid "Not read"
+msgstr "Не прочитано"
+
+msgid "Other settings use the same place in the device's memory. If the device is set up differently, the value shown belongs to one of them."
+msgstr "То же место в памяти устройства используют и другие настройки. Если устройство настроено иначе, показанное значение относится к одной из них."
+
+msgid "Group object {number}: {name}"
+msgstr "Групповой объект {number}: {name}"
+
+msgid "Group object {number}"
+msgstr "Групповой объект {number}"
+
+msgid "{object} (flags, priority, length)"
+msgstr "{object} (флаги, приоритет, длина)"
+
+msgid "Group address {address}"
+msgstr "Групповой адрес {address}"
+
+msgid "Only in the device"
+msgstr "Только в устройстве"
+
+msgid "Sends on it"
+msgstr "Передаёт на него"
+
+msgid "Only receives"
+msgstr "Только принимает"
+
+msgid "Not assigned to a setting: {location}"
+msgstr "Не относится ни к одной настройке: {location}"
+
 msgid "Parameters"
 msgstr "Параметры"
 

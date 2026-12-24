@@ -411,7 +411,7 @@ def test_a_result_is_outdated_by_a_later_change(change: str) -> None:
     device = project.find_device_by_node_id(1)
     plugin._eval_device(device, DownloadScope.FULL)  # pyright: ignore[reportPrivateUsage]
     evaluations[0].set_result("report")
-    changed: Any = shown[0][-1]
+    changed: Any = shown[0][-2]
     assert changed() is False
     queue = plugin.program_queue
 

@@ -1740,6 +1740,60 @@ msgstr "Câmp"
 msgid "Filter devices by address, name or description…"
 msgstr "Filtrare dispozitive după adresă, nume sau descriere…"
 
+msgid "Differences ({count})"
+msgstr "Diferențe ({count})"
+
+msgid "Memory ({count})"
+msgstr "Memorie ({count})"
+
+msgid "Setting"
+msgstr "Setare"
+
+msgid "In the Device"
+msgstr "În dispozitiv"
+
+msgid "In the Project"
+msgstr "În proiect"
+
+msgid "{name} (not shown in the parameters)"
+msgstr "{name} (nu apare în parametri)"
+
+msgid "{bytes} (not a valid value)"
+msgstr "{bytes} (valoare nevalidă)"
+
+msgid "{bytes} (only part of the value)"
+msgstr "{bytes} (doar o parte din valoare)"
+
+msgid "Not read"
+msgstr "Necitit"
+
+msgid "Other settings use the same place in the device's memory. If the device is set up differently, the value shown belongs to one of them."
+msgstr "Și alte setări folosesc același loc din memoria dispozitivului. Dacă dispozitivul este configurat altfel, valoarea afișată aparține uneia dintre ele."
+
+msgid "Group object {number}: {name}"
+msgstr "Obiect de comunicare {number}: {name}"
+
+msgid "Group object {number}"
+msgstr "Obiect de comunicare {number}"
+
+msgid "{object} (flags, priority, length)"
+msgstr "{object} (indicatori, prioritate, lungime)"
+
+msgid "Group address {address}"
+msgstr "Adresă de grup {address}"
+
+msgid "Only in the device"
+msgstr "Doar în dispozitiv"
+
+msgid "Sends on it"
+msgstr "Trimite pe aceasta"
+
+msgid "Only receives"
+msgstr "Doar primește"
+
+msgid "Not assigned to a setting: {location}"
+msgstr "Neatribuit niciunei setări: {location}"
+
 msgid "Group Objects"
 msgstr "Obiecte de comunicare"
 

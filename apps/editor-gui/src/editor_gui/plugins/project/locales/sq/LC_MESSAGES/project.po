@@ -1239,6 +1239,60 @@ msgstr "Hapni një projekt me të paktën dy pajisje për të krahasuar."
 msgid "Filter devices by address, name or description…"
 msgstr "Filtro pajisjet sipas adresës, emrit ose përshkrimit…"
 
+msgid "Differences ({count})"
+msgstr "Ndryshimet ({count})"
+
+msgid "Memory ({count})"
+msgstr "Memoria ({count})"
+
+msgid "Setting"
+msgstr "Cilësimi"
+
+msgid "In the Device"
+msgstr "Në pajisje"
+
+msgid "In the Project"
+msgstr "Në projekt"
+
+msgid "{name} (not shown in the parameters)"
+msgstr "{name} (nuk shfaqet te parametrat)"
+
+msgid "{bytes} (not a valid value)"
+msgstr "{bytes} (vlerë e pavlefshme)"
+
+msgid "{bytes} (only part of the value)"
+msgstr "{bytes} (vetëm një pjesë e vlerës)"
+
+msgid "Not read"
+msgstr "Nuk u lexua"
+
+msgid "Other settings use the same place in the device's memory. If the device is set up differently, the value shown belongs to one of them."
+msgstr "Edhe cilësime të tjera përdorin të njëjtin vend në memorien e pajisjes. Nëse pajisja është konfiguruar ndryshe, vlera e shfaqur i përket njërit prej tyre."
+
+msgid "Group object {number}: {name}"
+msgstr "Objekti i grupit {number}: {name}"
+
+msgid "Group object {number}"
+msgstr "Objekti i grupit {number}"
+
+msgid "{object} (flags, priority, length)"
+msgstr "{object} (flamujt, prioriteti, gjatësia)"
+
+msgid "Group address {address}"
+msgstr "Adresa e grupit {address}"
+
+msgid "Only in the device"
+msgstr "Vetëm në pajisje"
+
+msgid "Sends on it"
+msgstr "Dërgon në të"
+
+msgid "Only receives"
+msgstr "Vetëm merr"
+
+msgid "Not assigned to a setting: {location}"
+msgstr "Nuk i përket asnjë cilësimi: {location}"
+
 msgid "Parameters"
 msgstr "Parametrat"
 

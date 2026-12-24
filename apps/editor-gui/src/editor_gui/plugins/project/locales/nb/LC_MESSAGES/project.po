@@ -1239,6 +1239,60 @@ msgstr "Åpne et prosjekt med minst to enheter for å sammenligne."
 msgid "Filter devices by address, name or description…"
 msgstr "Filtrer enheter etter adresse, navn eller beskrivelse…"
 
+msgid "Differences ({count})"
+msgstr "Forskjeller ({count})"
+
+msgid "Memory ({count})"
+msgstr "Minne ({count})"
+
+msgid "Setting"
+msgstr "Innstilling"
+
+msgid "In the Device"
+msgstr "I enheten"
+
+msgid "In the Project"
+msgstr "I prosjektet"
+
+msgid "{name} (not shown in the parameters)"
+msgstr "{name} (vises ikke i parameterne)"
+
+msgid "{bytes} (not a valid value)"
+msgstr "{bytes} (ikke en gyldig verdi)"
+
+msgid "{bytes} (only part of the value)"
+msgstr "{bytes} (bare en del av verdien)"
+
+msgid "Not read"
+msgstr "Ikke lest"
+
+msgid "Other settings use the same place in the device's memory. If the device is set up differently, the value shown belongs to one of them."
+msgstr "Andre innstillinger bruker samme sted i enhetens minne. Hvis enheten er satt opp annerledes, hører verdien som vises, til en av dem."
+
+msgid "Group object {number}: {name}"
+msgstr "Gruppeobjekt {number}: {name}"
+
+msgid "Group object {number}"
+msgstr "Gruppeobjekt {number}"
+
+msgid "{object} (flags, priority, length)"
+msgstr "{object} (flagg, prioritet, lengde)"
+
+msgid "Group address {address}"
+msgstr "Gruppeadresse {address}"
+
+msgid "Only in the device"
+msgstr "Bare i enheten"
+
+msgid "Sends on it"
+msgstr "Sender på den"
+
+msgid "Only receives"
+msgstr "Mottar bare"
+
+msgid "Not assigned to a setting: {location}"
+msgstr "Ikke knyttet til en innstilling: {location}"
+
 msgid "Parameters"
 msgstr "Parametre"
 
