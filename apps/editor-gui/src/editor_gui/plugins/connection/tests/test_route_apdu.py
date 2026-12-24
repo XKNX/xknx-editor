@@ -166,13 +166,14 @@ async def test_a_secured_coupler_is_asked_with_its_key(
     ) -> int:
         for coupler in couplers:
             connect(coupler)
-        connect_plain(secured)
+        for coupler in couplers:
+            connect_plain(coupler)
         return 55
 
     monkeypatch.setattr("xknxeditor.download.session.management_session", session)
     monkeypatch.setattr(route, "route_max_apdu_length", limit)
     try:
-        # A coupler of no installation, or without a key, is asked in the clear.
+        # A coupler of no installation, or without a key, is asked in the clear at once.
         assert await programming._route_limited(xknx, [plain, secured], 210) == 55  # pyright: ignore[reportPrivateUsage]
         assert sessions == [(plain, None), (secured, security), (secured, None)]
     finally:

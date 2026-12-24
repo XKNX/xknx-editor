@@ -26,7 +26,15 @@ from xknxeditor.namespaces.intermediate.resource_location_t import ResourceLocat
 from xknxeditor.namespaces.intermediate.resource_name_t import ResourceName
 
 from .data_secure import KeysNotAccepted
-from .errors import DownloadError, LoadStateError, PropertyAccessRejected
+from .errors import (
+    ConnectionDisturbed,
+    ConnectionNotTaken,
+    DownloadError,
+    FrameNotSent,
+    LoadStateError,
+    ManagementAckTimeout,
+    PropertyAccessRejected,
+)
 from .programmer import (
     DEFAULT_MAX_APDU_LENGTH,
     MAX_NEGOTIATED_APDU_LENGTH,
@@ -95,21 +103,33 @@ def route_steps(
     return [step for step in route if step[0] not in (interface, device)]
 
 
+# How a secured session fails to open although the coupler may be there: it has none of the keys, or
+# the question, which needs a long frame, did not reach it.
+_SECURED_QUESTION_FAILED = (
+    KeysNotAccepted,
+    ManagementAckTimeout,
+    FrameNotSent,
+    ConnectionDisturbed,
+)
+
+
 async def route_max_apdu_length(
     couplers: Iterable[IndividualAddress],
     connect: Callable[[IndividualAddress], ConnectionManager],
-    connect_plain: Callable[[IndividualAddress], ConnectionManager] | None = None,
+    connect_plain: Callable[[IndividualAddress], ConnectionManager | None] = lambda _: (
+        None
+    ),
 ) -> int | None:
     """The largest APDU all ``couplers`` pass: the smallest of what each of them passes (see
     :func:`read_max_routing_apdu_length`).
 
-    ``connect`` gives the connection manager for a coupler, secured where its key is known. One
-    that accepts none of its keys (it was replaced, say) is asked in the clear with
-    ``connect_plain``, when given. A coupler that cannot be reached
-    (no connection, no device descriptor) does not limit the route (``None`` when none
-    does): the memory-service fallback of the download still finds the size such a line
-    takes. One that answers but fails to tell what it passes passes 15 octets. Once the
-    route is down to 15, the couplers after it are not asked.
+    ``connect`` gives the connection manager for a coupler, secured where its key is known. For
+    such a coupler ``connect_plain`` gives one in the clear (``None`` for the others), used when
+    it does not take the secured question: it was replaced, or passes standard frames only. A
+    coupler that cannot be reached (no connection, no device descriptor) does not limit the route
+    (``None`` when none does): the memory-service fallback of the download still finds the size
+    such a line takes. One that answers but fails to tell what it passes passes 15 octets. Once
+    the route is down to 15, the couplers after it are not asked.
     """
     limits: list[int] = []
     for coupler in couplers:
@@ -118,10 +138,17 @@ async def route_max_apdu_length(
         limit: int | None = None
         try:
             limit = await _coupler_limit(coupler, connect(coupler))
-        except KeysNotAccepted as err:
-            logger.info("route coupler %s: %s", coupler, err)
-            if connect_plain is not None:
-                limit = await _coupler_limit(coupler, connect_plain(coupler))
+        except (DownloadError, XKNXException) as err:
+            failed = isinstance(err, _SECURED_QUESTION_FAILED)
+            # Not when no device took the connection at all.
+            if failed and not isinstance(err, ConnectionNotTaken):
+                plain = connect_plain(coupler)
+                if plain is not None:
+                    logger.info(
+                        "route coupler %s, asking in the clear: %s", coupler, err
+                    )
+                    with contextlib.suppress(DownloadError, XKNXException):
+                        limit = await _coupler_limit(coupler, plain)
         if limit is not None:
             limits.append(limit)
         logger.debug(
@@ -132,20 +159,12 @@ async def route_max_apdu_length(
     return min(limits, default=None)
 
 
-async def _coupler_limit(
-    coupler: IndividualAddress, manager: ConnectionManager
-) -> int | None:
-    """The largest APDU ``coupler`` passes, asked over ``manager``: ``None`` when it cannot be
-    reached, 15 when it fails to tell. Raises :class:`~.data_secure.KeysNotAccepted` when it
-    accepts none of the keys."""
+async def _coupler_limit(coupler: IndividualAddress, manager: ConnectionManager) -> int:
+    """The largest APDU ``coupler`` passes, asked over ``manager``, 15 when it fails to tell.
+    Raises when it cannot be reached."""
     try:
-        try:
-            programmer = DeviceProgrammer(await manager.open())
-            mask = await programmer.read_device_descriptor()
-        except KeysNotAccepted:
-            raise
-        except (DownloadError, XKNXException):
-            return None
+        programmer = DeviceProgrammer(await manager.open())
+        mask = await programmer.read_device_descriptor()
         try:
             return await read_max_routing_apdu_length(programmer, mask)
         except (DownloadError, XKNXException) as err:

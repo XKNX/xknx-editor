@@ -8,6 +8,12 @@ from xknx.telegram import IndividualAddress
 from xknx.telegram.apci import PropertyValueRead, PropertyValueResponse
 
 from xknxeditor.download.data_secure import KeysNotAccepted
+from xknxeditor.download.errors import (
+    ConnectionDisturbed,
+    ConnectionNotTaken,
+    FrameNotSent,
+    ManagementAckTimeout,
+)
 from xknxeditor.download.programmer import DeviceProgrammer, negotiated_apdu_length
 from xknxeditor.download.route import (
     _read_routing_resource,  # pyright: ignore[reportPrivateUsage]
@@ -155,15 +161,31 @@ async def test_a_coupler_without_a_device_descriptor_does_not_limit_the_route() 
     assert managers["1.2.0"].closed
 
 
-class _OtherKey(_Manager):
-    """The coupler answers none of the keys."""
+class _Failing(_Manager):
+    """The session of a coupler does not open."""
+
+    def __init__(self, error: Exception) -> None:
+        super().__init__(None)
+        self.error = error
 
     async def open(self) -> FakeDevice:
-        raise KeysNotAccepted("no S-A_Sync response received")
+        raise self.error
 
 
-async def test_a_coupler_with_another_key_is_asked_in_the_clear() -> None:
-    secured, plain = _OtherKey(_coupler(210)), _Manager(_coupler(55))
+@pytest.mark.parametrize(
+    "error",
+    [
+        KeysNotAccepted("no S-A_Sync response received"),
+        # The secured question needs a long frame, which this coupler may not take.
+        ManagementAckTimeout("no ACK received"),
+        FrameNotSent("not confirmed"),
+        ConnectionDisturbed("repeated NAK"),
+    ],
+)
+async def test_a_coupler_the_secured_question_fails_with_is_asked_in_the_clear(
+    error: Exception,
+) -> None:
+    secured, plain = _Failing(error), _Manager(_coupler(55))
     limit = await route_max_apdu_length(
         _addresses("1.3.0"), lambda _: secured, lambda _: plain
     )
@@ -177,22 +199,33 @@ async def test_a_coupler_reached_with_its_key_is_not_asked_in_the_clear() -> Non
         raise AssertionError(f"{address} asked in the clear")
 
     # Nor is one that is not there, or that does not tell with its key either.
-    for device, expected in (
-        (_coupler(55), 55),
-        (None, None),
-        (_Silent(object_types={0: 0}), 15),
+    for manager, expected in (
+        (_Manager(_coupler(55)), 55),
+        (_Failing(ConnectionNotTaken("no device took the connection")), None),
+        (_Manager(_Silent(object_types={0: 0})), 15),
     ):
         limit = await route_max_apdu_length(
-            _addresses("1.3.0"), lambda _, d=device: _Manager(d), connect_plain
+            _addresses("1.3.0"), lambda _, m=manager: m, connect_plain
         )
         assert limit == expected
 
 
-async def test_a_coupler_with_another_key_and_no_other_way_does_not_limit() -> None:
-    limit = await route_max_apdu_length(
-        _addresses("1.3.0"), lambda _: _OtherKey(_coupler(55))
+async def test_a_coupler_asked_in_the_clear_is_not_asked_twice() -> None:
+    lost = ManagementAckTimeout("no ACK received")
+    # The first question went in the clear already.
+    assert (
+        await route_max_apdu_length(
+            _addresses("1.3.0"), lambda _: _Failing(lost), lambda _: None
+        )
+        is None
     )
-    assert limit is None
+    # The coupler answers neither.
+    assert (
+        await route_max_apdu_length(
+            _addresses("1.3.0"), lambda _: _Failing(lost), lambda _: _Failing(lost)
+        )
+        is None
+    )
 
 
 async def test_couplers_after_a_standard_frame_one_are_not_asked() -> None:

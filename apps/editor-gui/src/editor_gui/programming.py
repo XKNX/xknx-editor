@@ -606,7 +606,11 @@ async def _route_limited(
         lambda address: management_session(
             xknx, address, coupler_security(xknx, address)
         ),
-        lambda address: management_session(xknx, address, None),
+        lambda address: (
+            management_session(xknx, address, None)
+            if coupler_security(xknx, address) is not None
+            else None
+        ),
     )
     known = [value for value in (interface_max_apdu_length, limit) if value is not None]
     return min(known, default=None)
