@@ -15,7 +15,7 @@ class HealthPlugin:
         self._panel = HealthPanel(
             service=self._service,
             on_navigate=self._navigate,
-            on_navigate_ga=api.project.request_group_address,
+            on_navigate_ga=self._navigate_ga,
             is_open=lambda: api.project.is_open,
             on_mark_written=self._mark_written,
             get_session=lambda: api.project.download_generation,
@@ -34,6 +34,14 @@ class HealthPlugin:
         if device is not None:
             self._api.project.selected_device = device
             self._api.project.focus_editor()
+
+    def _navigate_ga(self, ga_id: int) -> None:
+        """Select the group address in the Group Addresses tab and bring that to the front: a tab
+        behind another one is not drawn, so the selection alone would not show."""
+        project = self._api.project
+        if any(ga.id == ga_id for ga in project.group_addresses):
+            project.request_group_address(ga_id)
+            project.focus_group_addresses()
 
     def _mark_written(self, ga_ids: list[int]) -> None:
         """Mark the group addresses as written by another program, in one undo step."""

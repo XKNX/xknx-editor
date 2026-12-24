@@ -9,6 +9,7 @@ shows as a CSV file.
 
 from __future__ import annotations
 
+from collections import Counter
 from collections.abc import Callable
 from pathlib import Path
 
@@ -79,6 +80,19 @@ def severity_icon(severity: Severity) -> None:
     imgui.set_cursor_pos_x(x + slot + px(_ICON_GAP))
 
 
+def _row_keys(findings: list[Finding]) -> list[str]:
+    """The id of each finding's row and context menu: from the element it is about, not from its
+    place in the list. A click or an open menu then never passes to the finding that moves up when
+    one above it goes. Several findings of a check about the same element are numbered."""
+    seen: Counter[str] = Counter()
+    keys: list[str] = []
+    for f in findings:
+        element = f"{f.check}_{f.device_node_id}_{f.ga_id}"
+        keys.append(f"{element}_{seen[element]}")
+        seen[element] += 1
+    return keys
+
+
 def _button_width(text: str) -> float:
     return imgui.calc_text_size(text).x + imgui.get_style().frame_padding.x * 2
 
@@ -115,6 +129,8 @@ class HealthPanel:
         self._groups: (
             tuple[list[Finding], tuple[object, ...], list[FindingGroup]] | None
         ) = None
+        # The ids of the rows of those groups, by check.
+        self._keys: dict[str, list[str]] = {}
         # The CSV text of the findings "Export…" was clicked for and how many they are, written
         # once a file is chosen.
         self._export: tuple[str, int] = ("", 0)
@@ -150,6 +166,7 @@ class HealthPanel:
         if kept is None or kept[0] is not findings or kept[1] != key:
             groups = group_findings(self.visible(findings))
             kept = self._groups = (findings, key, groups)
+            self._keys = {g.check: _row_keys(g.findings) for g in groups}
         return kept[2]
 
     def render(self) -> None:
@@ -279,20 +296,21 @@ class HealthPanel:
             imgui.end_popup()
         if not is_open:
             return
+        keys = self._keys[group.check]
         clipper = imgui.ListClipper()
         clipper.begin(count)
         while clipper.step():
             for i in range(clipper.display_start, clipper.display_end):
-                self._render_row(f"{group.check}_{i}", group.findings[i])
+                self._render_row(keys[i], group.findings[i])
 
     def _render_row(self, key: str, f: Finding) -> None:
         severity_icon(f.severity)
         # Clickable when it can navigate to a device or a group address; else a plain line.
         if f.device_node_id is not None:
-            if imgui.selectable(f"{f.message}##health{key}", False)[0]:
+            if imgui.selectable(f"{f.message}###health{key}", False)[0]:
                 self._on_navigate(f.device_node_id)
         elif f.ga_id is not None:
-            if imgui.selectable(f"{f.message}##health{key}", False)[0]:
+            if imgui.selectable(f"{f.message}###health{key}", False)[0]:
                 self._on_navigate_ga(f.ga_id)
         else:
             imgui.text_wrapped(f.message)

@@ -79,6 +79,13 @@ class _Project:
     couplers: list[CouplerWithoutFilterTable] = field(default_factory=list)
     routers: list[RouterWithoutSecuredRouting] = field(default_factory=list)
 
+    @property
+    def io_lock(self) -> Any:
+        """Taken by the background task while ``loading``."""
+        return SimpleNamespace(
+            acquire=lambda blocking=True: not self.loading, release=lambda: None
+        )
+
     def fixed_ip_configs(self) -> dict[int, dict[str, str]]:
         return self.fixed_ips
 

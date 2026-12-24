@@ -345,20 +345,26 @@ class HealthService:
         """Current health findings, recomputed only when the project or the language changed.
 
         While a background task holds the project (opening it, a language switch rebuilding the
-        devices) its reads are empty placeholders, so the last findings stay until it is done."""
-        if self._project.loading:
+        devices) its reads are empty placeholders, so the last findings stay until it is done. The
+        lock is held for all reads, so that no task starts between two of them: what is wrong
+        would be missing from the list until the next edit."""
+        lock = self._project.io_lock
+        if not lock.acquire(blocking=False):
             return self._cache or []
-        key = (
-            self._project.revision,
-            id(self._project.devices),
-            get_locale(),
-            self.external_senders(),
-            self.bus_writers()[0],
-        )
-        if self._cache is None or self._cache_key != key:
-            self._cache = self.snapshot().findings()
-            self._cache_key = key
-        return self._cache
+        try:
+            key = (
+                self._project.revision,
+                id(self._project.devices),
+                get_locale(),
+                self.external_senders(),
+                self.bus_writers()[0],
+            )
+            if self._cache is None or self._cache_key != key:
+                self._cache = self.snapshot().findings()
+                self._cache_key = key
+            return self._cache
+        finally:
+            lock.release()
 
     # --- hidden checks ----------------------------------------------------
 
