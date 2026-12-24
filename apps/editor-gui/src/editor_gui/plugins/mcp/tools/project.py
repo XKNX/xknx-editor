@@ -4041,7 +4041,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         being written, pass its value from project_get_device as ``expected_name`` or
         ``expected_description`` (including ""). A field already at the requested value is left alone.
         Otherwise, a mismatch rejects both changes. Omit an
-        expectation or pass null to skip that check. Undoable with
+        expectation or pass null to skip that check. One undo step for both, undoable with
         project_undo. Returns {node_id, name, individual_address, description}."""
         error = device_text_error(
             name, description, expected_name, expected_description

@@ -2084,6 +2084,9 @@ msgstr "Segment Ekle"
 msgid "Create group address {address}"
 msgstr "Grup adresi oluştur: {address}"
 
+msgid "Create group address {address} and link {target}"
+msgstr "Grup adresi oluştur ve bağla: {address} → {target}"
+
 msgid "Import group addresses"
 msgstr "Grup adreslerini içe aktar"
 

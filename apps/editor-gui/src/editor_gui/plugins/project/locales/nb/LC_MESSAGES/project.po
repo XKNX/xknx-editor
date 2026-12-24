@@ -2084,6 +2084,9 @@ msgstr "Legg til segment"
 msgid "Create group address {address}"
 msgstr "Opprett gruppeadresse {address}"
 
+msgid "Create group address {address} and link {target}"
+msgstr "Opprett gruppeadresse {address} og koble til {target}"
+
 msgid "Import group addresses"
 msgstr "Importer gruppeadresser"
 

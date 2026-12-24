@@ -7545,6 +7545,10 @@ class ProjectStrings:
         return _("Create group address {address}")
 
     @property
+    def HISTORY_EV_CREATE_AND_LINK_GA(self) -> str:
+        return _("Create group address {address} and link {target}")
+
+    @property
     def HISTORY_EV_IMPORT_GAS(self) -> str:
         return _("Import group addresses")
 

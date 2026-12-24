@@ -67,6 +67,7 @@ from editor_gui.plugins.project.service import (
     SecurityTablesFull,
     additional_address_error_text,
     interface_bus_access,
+    object_history_target,
 )
 from editor_gui.plugins.project.service_mixins.carry_over import matching_object
 from editor_gui.plugins.project.service_mixins.plugin_copy import not_copied_text
@@ -175,6 +176,10 @@ _REMOVED_LINKS_SHOWN = 5
 _SECURITY_SETTINGS = "security"
 # The key in ``app.json`` of the Extended Copy options used last.
 _EXTENDED_COPY_SETTING = "extended_copy"
+
+
+class _NotLinked(Exception):
+    """Abort "Create & Link", with the reason to tell the user."""
 
 
 class _BulkEditFailed(Exception):
@@ -1233,29 +1238,50 @@ class ProjectPlugin:
         self, device: "Device", com_object: Any, address: str, name: str
     ) -> str | None:
         """Create a single group address (given address or auto) with the object's DPT and link it
-        to ``com_object`` (sending when the object has no sending link yet). The reason the
-        address was refused, which the user was told, or None."""
+        to ``com_object`` (sending when the object has no sending link yet), as one undo step.
+        The reason the address or the link was refused, which the user was told, or None; when
+        refused, nothing is created."""
         if com_object.db_id is None:
             return None
-        try:
-            ga_id = self._api.project.create_group_address(
-                address.strip() or None,
-                (name.strip() or com_object.name)[:MAX_NAME],
+        project = self._api.project
+        ga_id: int | None = None
+
+        def label() -> str:
+            ga = project.get_group_address(ga_id) if ga_id is not None else None
+            return S.HISTORY_EV_CREATE_AND_LINK_GA.format(
+                address=ga.address if ga is not None else address,
+                target=object_history_target(device, com_object),
             )
+
+        # A device being programmed refuses the link: told below, like the other reasons.
+        token = raise_on_refusal.set(True)
+        try:
+            with project.one_undo_step(label, atomic=True, structural=False):
+                ga_id = project.create_group_address(
+                    address.strip() or None, (name.strip() or com_object.name)[:MAX_NAME]
+                )
+                if ga_id is None:
+                    raise _NotLinked(S.GA_RENUMBER_FAILED)
+                dpt = self._dpt_token(com_object.dpt)
+                if dpt is not None:
+                    project.set_group_address_dpt(ga_id, dpt)
+                existing = project.get_links_for_com_object(com_object.db_id)
+                reasons: list[str] = []
+                link_id = project.link_com_object_to_ga(
+                    com_object.db_id,
+                    ga_id,
+                    is_sending=not any(link.is_sending for link in existing),
+                    on_refused=reasons.append,
+                )
+                if link_id is None:
+                    raise _NotLinked(*reasons)
         except GroupAddressInUseError as error:
             return self._group_address_in_use(error)
-        if ga_id is None:
-            self._api.tell_refused(S.GA_RENUMBER_FAILED)
-            return S.GA_RENUMBER_FAILED
-        token = self._dpt_token(com_object.dpt)
-        if token is not None:
-            self._api.project.set_group_address_dpt(ga_id, token)
-        existing = self._api.project.get_links_for_com_object(com_object.db_id)
-        self._api.project.link_com_object_to_ga(
-            com_object.db_id,
-            ga_id,
-            is_sending=not any(link.is_sending for link in existing),
-        )
+        except (_NotLinked, ValueError) as error:
+            self._api.tell_refused(str(error))
+            return str(error)
+        finally:
+            raise_on_refusal.reset(token)
         self._api.log.info(
             "group address created and linked",
             plugin="project",
@@ -3611,13 +3637,14 @@ class ProjectPlugin:
                 serial=serial_text(fdsk.serial_number) or ""
             )
         try:
-            self._api.project.add_device_certificate(code)
+            with self._api.project.one_undo_step(structural=False):
+                self._api.project.add_device_certificate(code)
+                if serial is None:
+                    self.operations.set_serial_number(device, fdsk.serial_number)
         except ProjectPasswordRequired:
             return S.SECURE_DOWNLOAD_PASSWORD_REQUIRED
         except ValueError as exc:
             return str(exc)
-        if serial is None:
-            self.operations.set_serial_number(device, fdsk.serial_number)
         self._certificate_device = None
         return None
 

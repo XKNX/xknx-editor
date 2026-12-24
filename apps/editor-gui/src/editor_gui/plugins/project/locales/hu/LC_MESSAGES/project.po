@@ -2123,6 +2123,9 @@ msgstr "Szakasz hozzáadása"
 msgid "Create group address {address}"
 msgstr "Csoportcím létrehozása: {address}"
 
+msgid "Create group address {address} and link {target}"
+msgstr "Csoportcím létrehozása és összekapcsolása: {address} → {target}"
+
 msgid "Import group addresses"
 msgstr "Csoportcímek importálása"
 
