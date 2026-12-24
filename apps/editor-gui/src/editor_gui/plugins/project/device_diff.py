@@ -160,7 +160,7 @@ def snapshot_device(
         _strip_prefix(p.ref_id, app_prefix): ParamCell(
             label=" > ".join([*path, p.label]) if path else p.label, value=p.value
         )
-        for p, path in _walk_parameters(device.get_ui(), [])
+        for p, path in walk_parameters(device.get_ui(), [])
     }
     # Key com-objects by their object number (zero-padded so the sort is numeric), not the ref id:
     # the number is the stable per-device object identity, so the SAME object lines up across two
@@ -191,7 +191,7 @@ def _strip_prefix(ref_id: str, prefix: str) -> str:
     return ref_id[len(prefix) :] if prefix and ref_id.startswith(prefix) else ref_id
 
 
-def _walk_parameters(
+def walk_parameters(
     nodes: object, path: list[str]
 ) -> Iterator[tuple[UiParameter, list[str]]]:
     """Yield ``(UiParameter, section_path)`` for every parameter leaf, carrying the names of the
@@ -206,7 +206,7 @@ def _walk_parameters(
             name = (
                 getattr(node, "text", None) or getattr(node, "name", None) or ""
             ).strip()
-            yield from _walk_parameters(node.children, [*path, name] if name else path)
+            yield from walk_parameters(node.children, [*path, name] if name else path)
 
 
 _FLAG_LETTERS = (

@@ -47,7 +47,7 @@ class _Connection:
     # why the connection refused the last operation before it started (take_refusal)
     refusal: str | None = None
 
-    def take_refusal(self) -> str | None:
+    def take_refusal(self, *, common: bool = False) -> str | None:
         refusal, self.refusal = self.refusal, None
         return refusal
 

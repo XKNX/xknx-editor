@@ -108,19 +108,26 @@ _ROWS_AROUND = 3
 _rows_in_use: list[tuple[float, float]] = []
 
 
-def row_out_of_view(*, keep: bool = False) -> bool:
-    """Whether the next row without an arrow (as :func:`row_selectable` draws it) is far outside
-    the visible part of its window: it then takes its room empty, and the caller draws nothing
-    of it. A tree of a large project draws thousands of rows each frame otherwise. Not in a
-    :func:`begin_tree_area` when the keyboard looks for a row there or its context menu is open.
+def row_out_of_view(*, keep: bool = False, rows: int = 1) -> bool:
+    """Whether the next row without an arrow (as :func:`row_selectable` draws it), or all of the
+    next ``rows``, is far outside the visible part of its window: it then takes its room empty, and
+    the caller draws nothing of it. A tree of a large project draws thousands of rows each frame
+    otherwise. Not in a :func:`begin_tree_area` when the keyboard looks for a row there or its
+    context menu is open.
     ``keep``: never (the selected row, whose keyboard shortcuts work wherever it is, the one
     being dragged and the one to scroll to)."""
     if keep:
         return False
     height = imgui.get_text_line_height() + _row_room()
     top = imgui.get_cursor_screen_pos().y
+    if rows > 1:
+        # As high as the rows one by one: imgui puts each on a whole pixel.
+        bottom = top
+        for _ in range(rows - 1):
+            bottom = float(int(bottom + height))
+        height += bottom - top
     clip = internal.get_current_window().clip_rect
-    around = height * _ROWS_AROUND
+    around = (imgui.get_text_line_height() + _row_room()) * _ROWS_AROUND
     if clip.min.y - around <= top + height and top <= clip.max.y + around:
         return False
     for low, high in _rows_in_use:

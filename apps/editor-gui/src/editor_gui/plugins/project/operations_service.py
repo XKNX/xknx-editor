@@ -3,6 +3,7 @@
 import asyncio
 import functools
 from collections.abc import Callable, Coroutine, Iterable, Mapping
+from dataclasses import replace
 from typing import TYPE_CHECKING, Any
 
 from editor_gui.canceled_operation import gira_lock_hint
@@ -17,6 +18,7 @@ from editor_gui.device_info import (
 )
 from editor_gui.memory_read import MemoryReadRequest, MemoryReadResult
 from editor_gui.plugins.base import Logger, PluginAPI
+from editor_gui.plugins.connection.service import refusals_shown
 from editor_gui.plugins.project.abb_ibus.strings import S as IBUS
 from editor_gui.plugins.project.compare_match import compare_mismatch, matching_devices
 from editor_gui.plugins.project.device_info_view import device_info_sections
@@ -50,7 +52,9 @@ if TYPE_CHECKING:
     from editor_gui.device import Device, UnloadedDevice
     from editor_gui.device_info import DeviceInfo
     from editor_gui.identifying import Gateway, OnMainThread
+    from editor_gui.plugins.project.preflight_names import TestedProject
     from editor_gui.plugins.project.service import ProjectService
+    from editor_gui.programming_led import Led
     from xknxeditor.download.errors import SerialNumberTakenOver
     from xknxeditor.download.image import GroupCommunication
     from xknxeditor.download.ip_secure import IpSecureConfig
@@ -74,6 +78,8 @@ _QUEUED_OPERATIONS = frozenset(
         "test",
         "restart",
         "reset",
+        "programming_led_on",
+        "programming_led_off",
         "dali",
         "gira_dali",
         "siemens_dali",
@@ -83,6 +89,13 @@ _QUEUED_OPERATIONS = frozenset(
         "mdt_firmware",
     }
 )
+
+
+def _no_response_hint(item: QueueItem, hint: str | None) -> str | None:
+    """``hint``, and that a device addressed without a key may be secured."""
+    if not item.without_key:
+        return hint
+    return f"{hint} {S.NO_RESPONSE_SECURE_HINT}" if hint else S.NO_RESPONSE_SECURE_HINT
 
 
 def _unqueued(operation: tuple[str, str] | None) -> tuple[str, str] | None:
@@ -112,6 +125,10 @@ def _action_text(
     match kind:
         case "restart":
             return S.BTN_RESTART_DEVICE
+        case "programming_led_on":
+            return S.BTN_PROGRAMMING_LED_ON
+        case "programming_led_off":
+            return S.BTN_PROGRAMMING_LED_OFF
         case "reset":
             erase_code: int = options["erase_code"]
             reset = next(
@@ -161,6 +178,7 @@ class OperationsService:
                 "Future[Any]",
                 bool,
                 Callable[[], bool],
+                "TestedProject",
             ],
             None,
         ]
@@ -204,6 +222,15 @@ class OperationsService:
             ),
         )
         api.project.subscribe("closing", self._on_project_closing)
+        led = api.connection.programming_led
+        led.on_expired = lambda: self._on_main_thread(self._programming_led_due)
+        led.on_unconfirmed = self._programming_led_unconfirmed
+        api.connection.add_connected_listener(
+            lambda: self._on_main_thread(self._programming_led_connected)
+        )
+        api.connection.add_link_state_listener(
+            lambda up: self._programming_led_reachable() if up else None
+        )
         api.queue_program = self.enqueue_program
         api.queue_action = self.enqueue_action
         api.cancel_operation = self.cancel
@@ -340,6 +367,10 @@ class OperationsService:
 
         - ``"restart"``: a basic restart;
         - ``"reset"``: a master reset with ``erase_code``;
+        - ``"programming_led_on"``: its programming LED on, see :mod:`editor_gui.programming_led`;
+          raises ValueError when :meth:`programming_led_refusal` has a reason, or the device is not
+          at ``address`` (when given);
+        - ``"programming_led_off"``: that LED off again, whichever device has it on;
         - ``"dali"``: the DALI run ``op`` (a coroutine of the commissioner) on ``channel``, named
           ``text`` (what the user started, e.g. "Scan");
         - ``"siemens_dali"``: the Siemens DALI run ``op``, named ``text``;
@@ -354,9 +385,18 @@ class OperationsService:
         operation's), or None for a device not in the project."""
         from concurrent.futures import Future
 
+        if kind == "programming_led_off":
+            return self.queue_programming_led_off(origin=origin)
         device = self._api.project.find_device_by_node_id(node_id)
         if device is None:
             return None
+        if kind == "programming_led_on":
+            if device.individual_address != options.get(
+                "address", device.individual_address
+            ):
+                raise ValueError(S.DEVICE_CHANGED)
+            if (refusal := self.programming_led_refusal(device)) is not None:
+                raise ValueError(refusal)
         conn = self._api.connection
         start: Callable[[Device], Future[Any] | None]
         finish: Callable[[Any], Any] | None = None
@@ -369,6 +409,8 @@ class OperationsService:
                 start = functools.partial(
                     self._start_master_reset, erase_code=erase_code
                 )
+            case "programming_led_on":
+                start = conn.switch_programming_led_on
             case "dali":
                 channel: int = options.get("channel", 0)
                 op = options["op"]
@@ -454,6 +496,7 @@ class OperationsService:
                 "mdt_symbols",
                 "read_mdt_symbols",
                 "mdt_firmware",
+                "programming_led_on",
             ) and (
                 self._api.project.generation != generation
                 or current.individual_address != item.address
@@ -530,6 +573,111 @@ class OperationsService:
         )
         self.program_queue.enqueue(item)
         return item
+
+    def queue_programming_led_off(
+        self, *, origin: str | None = None
+    ) -> QueueItem | None:
+        """Queue switching the programming LED off that the editor switched on; None when none is
+        on. The device is the noted one, whatever became of it in the project since."""
+        from concurrent.futures import Future
+
+        conn = self._api.connection
+        led = conn.programming_led.led
+        if led is None:
+            return None
+        for item in self.program_queue.active:
+            if (
+                item.origin == origin
+                and item.action is not None
+                and item.action.kind == "programming_led_off"
+            ):
+                return item
+        text = S.BTN_PROGRAMMING_LED_OFF
+        with in_english():
+            english = S.BTN_PROGRAMMING_LED_OFF
+
+        def start() -> Future[Any] | None:
+            if conn.programming_led.led is None:
+                # A download that ran before has switched it off.
+                off: Future[Any] = Future()
+                off.set_result(None)
+                return off
+            return conn.switch_programming_led_off()
+
+        item = QueueItem(
+            node_id=led.node_id or 0,
+            address=led.address,
+            name=led.name,
+            scope=None,
+            origin=origin,
+            ended=Future(),
+        )
+        # Not ``writes``: a download of the device may be queued behind it.
+        item.action = BusAction(
+            "programming_led_off",
+            text,
+            start,
+            english=english,
+        )
+        self.program_queue.enqueue(item)
+        return item
+
+    def programming_led_refusal(self, device: "Device") -> str | None:
+        """Why the programming LED of ``device`` can't be switched on now, None when it can."""
+        from editor_gui.plugins.project.program_queue import operations_pending
+
+        if not device.individual_address:
+            return S.READOUT_NEEDS_ADDRESS
+        if self._api.connection.writes_blocked():
+            return S.PROGRAMMING_LED_WRITES_BLOCKED
+        if operations_pending(self.program_queue, self._api.connection):
+            return S.PROGRAMMING_LED_BUS_BUSY
+        return None
+
+    def _on_main_thread(self, fn: Callable[[], None]) -> None:
+        main_thread = self._api.main_thread
+        if main_thread is None:
+            fn()
+        else:
+            main_thread.submit(fn)
+
+    def _programming_led_unconfirmed(self, led: "Led") -> None:
+        """Tell the user, and the log at once: the editor may be about to end."""
+        self._api.log.warning(
+            "the programming LED could not be switched off, it may still be on",
+            plugin="project",
+            address=led.address,
+            device=led.name,
+            shown="message",
+        )
+        self._on_main_thread(
+            lambda: self._api.tell_refused(
+                S.PROGRAMMING_LED_UNCONFIRMED.format(device=led.label)
+            )
+        )
+
+    def _programming_led_due(self) -> None:
+        """The programming LED was on for its time, or its device can be reached again: switch it
+        off."""
+        conn = self._api.connection
+        led = conn.programming_led.led
+        if led is None:
+            return
+        if conn.can_switch_programming_led():
+            conn.expire_programming_led()
+        elif not led.unconfirmed:
+            conn.programming_led.give_up()
+
+    def _programming_led_connected(self) -> None:
+        # Not before the operation the connection was opened for: that would find the bus taken.
+        # A download switches the LED off itself.
+        if not self._api.connection.connected_for_operations():
+            self._programming_led_reachable()
+
+    def _programming_led_reachable(self) -> None:
+        led = self._api.connection.programming_led.led
+        if led is not None and led.unconfirmed:
+            self._on_main_thread(self._programming_led_due)
 
     def queue_memory_read(
         self, node_id: int, segment: str, *, origin: str | None = None
@@ -919,84 +1067,42 @@ class OperationsService:
 
     @staticmethod
     def program_error_text(error: BaseException) -> str | None:
-        """Translated text of the download errors the editor explains itself."""
-        from xknx.exceptions import ManagementConnectionTimeout
-
-        from editor_gui.plugins.connection.lost_connection import connection_lost
+        """Translated text of the errors the editor explains itself."""
         from editor_gui.plugins.connection.service import DeviceCertificateRequired
-        from xknxeditor.download.communication_path import (
-            CommunicationPathError,
-            SecureSystemBroadcastBlocked,
-        )
-        from xknxeditor.download.errors import (
-            AddressNotAnswering,
-            AddressUsedByOtherDevice,
-            DeviceBusyError,
-            MasterDataRequired,
-            MasterResetRefused,
-            PartialDownloadError,
-        )
-        from xknxeditor.download.partial import (
-            DifferentProgramLoaded,
-            IncompatibleMaskVersion,
-        )
-        from xknxeditor.download.timeouts import confirmation_timed_out
+        from editor_gui.plugins.project.download_error_text import download_error_text
+        from editor_gui.programming_led import ProgrammingLedStillOn
+        from xknxeditor.download.errors import ProgrammingModeNotSwitchable
         from xknxeditor.vendor.mdt.firmware import NotMdtDevice
 
         if isinstance(error, NotMdtDevice):
             return S.MDT_FIRMWARE_OTHER_MANUFACTURER
         if isinstance(error, DeviceCertificateRequired):
             return S.DEVICE_CERTIFICATE_REQUIRED
-        if isinstance(error, DifferentProgramLoaded):
-            return S.DIFFERENT_PROGRAM_LOADED
-        if isinstance(error, MasterDataRequired):
-            return S.MASTER_DATA_REQUIRED
-        if isinstance(error, IncompatibleMaskVersion):
-            return S.INCOMPATIBLE_MASK_VERSION.format(
-                found=error.found, expected=error.expected
-            )
-        if isinstance(error, DeviceBusyError):
-            return S.DEVICE_BUSY.format(address=error.address)
-        if isinstance(error, AddressNotAnswering):
-            return S.ADDRESS_NOT_ANSWERING.format(address=error.address)
-        if isinstance(error, AddressUsedByOtherDevice):
-            return S.ADDRESS_USED_BY_OTHER_DEVICE.format(
-                address=error.address, detail=error.reason
-            )
-        if isinstance(error, MasterResetRefused):
-            match error.error_code:
-                case 1:
-                    return S.RESET_REFUSED_ACCESS
-                case 2:
-                    return S.RESET_REFUSED_TYPE
-                case code:
-                    return S.RESET_REFUSED.format(code=code)
-        # A download that had begun writing also says what it left behind, below.
-        if connection_lost(error) and not isinstance(error, PartialDownloadError):
-            return S.CONNECTION_LOST
-        if isinstance(error, ManagementConnectionTimeout):
-            return S.DEVICE_NOT_RESPONDING.format(detail=str(error))
-        if isinstance(error, PartialDownloadError) and error.__cause__ is not None:
-            cause = error.__cause__
+        if isinstance(error, ProgrammingLedStillOn):
             text = (
-                S.PARTIAL_UNLOAD_FAILED if error.unload else S.PARTIAL_DOWNLOAD_FAILED
+                S.PROGRAMMING_LED_STILL_ON
+                if error.answers
+                else S.PROGRAMMING_LED_CHECK_FIRST
             )
-            return text.format(
-                cause=OperationsService.program_error_text(cause) or str(cause)
+            return text.format(device=error.label)
+        if isinstance(error, ProgrammingModeNotSwitchable):
+            return S.PROGRAMMING_LED_UNKNOWN_TYPE.format(
+                address=error.address, mask=error.mask_id
             )
-        if confirmation_timed_out(error):
-            return S.INTERFACE_NOT_CONFIRMING.format(detail=str(error))
-        if isinstance(error, SecureSystemBroadcastBlocked):
-            return S.SECURE_SYSTEM_BROADCAST_BLOCKED.format(coupler=str(error.coupler))
-        if isinstance(error, CommunicationPathError):
-            return S.COMMUNICATION_PATH_NOT_OPENED.format(
-                coupler=str(error.coupler), detail=error.reason
-            )
-        return None
+        return download_error_text(error)
 
     def _describe_error(self, item: QueueItem, error: BaseException) -> str | None:
         """What to add to the message of a failed operation: what to check, and what it may
         have left behind."""
+        if item.action is not None:
+            # Not each of them logs its error, and the message shown has no technical details.
+            self._api.log.info(
+                "operation failed",
+                plugin="project",
+                kind=item.action.kind,
+                address=item.address,
+                error=str(error) or type(error).__name__,
+            )
         hints = [self._describe_program_error(item, error)]
         if item.action is not None and item.action.kind == "gira_dali":
             hints.append(gira_lock_hint(error))
@@ -1041,11 +1147,14 @@ class OperationsService:
                 and not item.test
                 and item.device_info is None
             )
-            return S.NO_RESPONSE_NEW_DEVICE_HINT if new_device else S.NO_RESPONSE_HINT
-        if isinstance(error.__cause__, ManagementConnectionTimeout) and not isinstance(
-            error, AddressInUseError
-        ):
-            return S.NO_RESPONSE_HINT
+            return _no_response_hint(
+                item,
+                S.NO_RESPONSE_NEW_DEVICE_HINT if new_device else S.NO_RESPONSE_HINT,
+            )
+        if isinstance(error.__cause__, ManagementConnectionTimeout):
+            # One that uses the address is there: nothing to check on the way to it.
+            there = isinstance(error, AddressInUseError)
+            return _no_response_hint(item, None if there else S.NO_RESPONSE_HINT)
         mismatch = compare_mismatch(error)
         if mismatch is None:
             return None
@@ -1218,9 +1327,15 @@ class OperationsService:
         """Start one queued operation (see ``_start_queued``); one the connection refused
         before it started (e.g. a device it can't reach) gets the reason as its message."""
         connection = self._api.connection
-        connection.take_refusal()  # an older refusal is not this operation's
-        future = self._start_queued(item)
-        if future is None and (reason := connection.take_refusal()) is not None:
+        # An older refusal is not this operation's.
+        connection.take_refusal(common=True)
+        with refusals_shown():  # in the Operations panel
+            future = self._start_queued(item)
+        if (future is None and (reason := connection.take_refusal()) is not None) or (
+            future is None
+            and not item.message
+            and (reason := connection.take_refusal(common=True)) is not None
+        ):
             item.message = reason
         elif (
             future is None
@@ -1229,6 +1344,14 @@ class OperationsService:
         ):
             item.message = S.DEVICE_CHANGED
         return future
+
+    def _addressed_without_key(self, device: "Device") -> bool:
+        """Whether ``device`` supports KNX Secure, but no key is known that reaches it."""
+        return (
+            device.app is not None
+            and device.app.facts.is_secure_enabled
+            and not self._api.connection.has_key(device)
+        )
 
     def _start_queued(self, item: QueueItem) -> "Future[Any] | None":
         """Start one queued programming via the normal single-device path (slot, progress, notice,
@@ -1249,6 +1372,7 @@ class OperationsService:
         if not self._matches_download_target(item, device):
             item.message = S.DEVICE_CHANGED
             return None
+        item.without_key = self._addressed_without_key(device)
         if item.device_info is not None:
             return self._start_device_info(item, device)
         if item.scope is None:
@@ -1276,6 +1400,7 @@ class OperationsService:
         except ProjectPasswordRequired:
             item.message = S.SECURE_DOWNLOAD_PASSWORD_REQUIRED
             return None
+        item.without_key = item.without_key and tool_key is None
         parts = PartialDownload(item.scope, item.medium_config)
         ip_secure = self._api.project.download_ip_secure(
             device, parts, self._api.connection.keyring
@@ -1322,6 +1447,7 @@ class OperationsService:
             )
 
             if download_needs_plugin_confirmation(device) and not item.without_plugin:
+                self._api.connection.take_refusal()  # said in more detail
                 item.message = (
                     S.PLUGIN_DOWNLOAD_OVERWRITES
                     if download_overwrites_plugin_config(device)
@@ -1511,9 +1637,11 @@ class OperationsService:
         self.stop_identifying()
 
     def stop_identifying(self) -> None:
-        """Stop the lamps and sensors the editor made blink, before the project or the editor
-        closes. It never keeps them from closing, and waits only for a short time (see
-        :data:`editor_gui.identifying.STOP_TIMEOUT`)."""
+        """Stop the lamps and sensors the editor made blink, and switch the programming LED off,
+        before the project or the editor closes. It never keeps them from closing, and waits only
+        for a short time (see :data:`editor_gui.identifying.STOP_TIMEOUT`)."""
+        self.stop_programming_led()
+        self._api.connection.programming_led.project_closed()
         try:
             failed = self._api.connection.identifying.stop_all(
                 self._api.connection, self._api.project.find_device_by_node_id
@@ -1525,22 +1653,39 @@ class OperationsService:
             return
         self._warn_still_identifying(failed)
 
+    def stop_programming_led(self) -> str | None:
+        """Switch the programming LED off that the editor switched on, within a few seconds.
+        Returns the device whose LED may still be on."""
+        try:
+            led = self._api.connection.stop_programming_led()
+        except Exception as exc:
+            self._api.log.error(
+                "could not switch the programming LED off",
+                plugin="project",
+                error=str(exc),
+            )
+            led = self._api.connection.programming_led.led
+        return led.label if led is not None else None
+
     def stop_identifying_first(
         self, on_main_thread: "OnMainThread"
     ) -> Coroutine[Any, Any, None] | None:
         """What the bus loop awaits before it closes the open connection, so that nothing the
         editor made blink is left behind; None when there is nothing to stop on it. See
         :meth:`editor_gui.identifying.Identifying.stop_before_disconnect`."""
+        led = self._api.connection.stop_programming_led_first()
         stopping = self._api.connection.identifying.stop_before_disconnect(
             self._api.connection,
             self._api.project.find_device_by_node_id,
             on_main_thread,
         )
         if stopping is None:
-            return None
+            return led
 
         async def stop() -> None:
             try:
+                if led is not None:
+                    await led
                 failed = await stopping
             except Exception as exc:
                 self._api.log.error(
@@ -1620,6 +1765,10 @@ class OperationsService:
     def _start_test(self, item: QueueItem, device: "Device") -> "Future[Any] | None":
         """Start a queued test; one started in the editor shows its report in the result
         window."""
+        from editor_gui.plugins.project.preflight_names import (
+            TestedProject,
+            project_tested_with,
+        )
         from xknxeditor.download.scope import PartialDownload
 
         if item.scope is None:
@@ -1635,6 +1784,7 @@ class OperationsService:
             self._runtime_managed_addresses(device),
             self._parameter_driven_bits(device),
             self._api.project.state_key(),
+            project_tested_with(self._api.project, device),
         )
         future = self._api.connection.evaluate_device(
             device,
@@ -1654,6 +1804,8 @@ class OperationsService:
         item.address = device.individual_address or ""
         item.test_view = view
         if item.origin is None:
+            # The window gets it below: the list of operations does not hold on to it.
+            item.test_view = replace(view, project=TestedProject())
             from editor_gui.plugin_params import mapping_for_device
 
             mapping = mapping_for_device(device)
@@ -1671,9 +1823,18 @@ class OperationsService:
                         f,
                         powertool,
                         changed,
+                        view.project,
                     )
 
             future.add_done_callback(done)
+        else:
+
+            def failed(f: "Future[Any]") -> None:
+                # Without a result nobody asks for the names.
+                if f.cancelled() or f.exception() is not None:
+                    item.test_view = replace(view, project=TestedProject())
+
+            future.add_done_callback(failed)
         return future
 
     def _changed_since_test(self, item: QueueItem) -> Callable[[], bool]:

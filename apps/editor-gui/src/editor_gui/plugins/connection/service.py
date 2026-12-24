@@ -17,13 +17,18 @@ from collections.abc import (
 )
 from concurrent.futures import Future
 from contextlib import contextmanager
+from contextvars import ContextVar
 from dataclasses import dataclass
 from enum import Enum
 from typing import TYPE_CHECKING, Any, Literal, Protocol, cast
 
 from xknx.cemi.cemi_frame import CEMIFrame, CEMILData
 from xknx.cemi.const import CEMIMessageCode
-from xknx.exceptions import CouldNotParseAddress, ManagementConnectionError
+from xknx.exceptions import (
+    ConfirmationError,
+    CouldNotParseAddress,
+    ManagementConnectionError,
+)
 from xknx.io.connection import ConnectionType
 from xknx.management.procedures.device.dm_restart_r_co import dm_restart
 from xknx.management.procedures.network.nm_individual_address_read import (
@@ -36,9 +41,20 @@ from xknx.telegram import GroupAddress, IndividualAddress, Telegram
 from xknx.telegram.apci import GroupValueRead, GroupValueWrite
 
 from editor_gui.canceled_operation import CanceledWithHint
+from editor_gui.error_text import without_credentials
 from editor_gui.identifying import Gateway, Identifying, RunnerKind
 from editor_gui.plugins.connection.state import ConnectionState as ConnectionState
 from editor_gui.plugins.connection.state import ConnectionStateMonitor
+from editor_gui.plugins.connection.strings import S
+from editor_gui.programming_led import (
+    CANCEL_TIMEOUT,
+    STOP_TIMEOUT,
+    Led,
+    ProgrammingLed,
+    scans_with,
+    switches_with,
+)
+from xknxeditor.download.log_text import without_keys
 
 if TYPE_CHECKING:
     from xknx import XKNX
@@ -51,6 +67,7 @@ if TYPE_CHECKING:
     from editor_gui.plugins.base import Logger
     from editor_gui.plugins.keyring.service import KeyringService
     from editor_gui.plugins.project.service import RouteCoupler
+    from editor_gui.programming_led import Scan, Switch
     from editor_gui.programming_siemens_dali2 import IdentificationControl
     from xknxeditor.catalog.core.hardware import FactoryData
     from xknxeditor.download.communication_path import Installation, KnxMedium
@@ -126,6 +143,15 @@ class LinkInfo:
 # device info readout, a parameter script, a restart, a master reset, a DALI run): the user sees
 # its failure there, so it raises no toast (``widgets.toasts.log_toast``).
 SHOWN_IN_OPERATIONS = "operations"
+# Log records the user sees elsewhere, which raise no toast either: with a message of its own
+# (``ConnectionService.tell_user``), by the caller of the operation (``refusals_shown``), in the
+# status bar, or in the window it belongs to.
+TOLD = "message"
+SHOWN_BY_CALLER = "caller"
+SHOWN_IN_STATUS_BAR = "status bar"
+SHOWN_IN_WINDOW = "window"
+# Only in the log: nothing the user asked for failed.
+LOG_ONLY = "log only"
 # Logged when no device can send a group telegram the connection sends secured.
 NO_SECURE_SENDER_FOR_WRITE = (
     "No suitable device available for sending this secure group value write"
@@ -133,6 +159,47 @@ NO_SECURE_SENDER_FOR_WRITE = (
 NO_SECURE_SENDER_FOR_READ = (
     "No suitable device available for sending this secure group value read"
 )
+
+
+_refusals_shown: ContextVar[bool] = ContextVar("refusals_shown", default=False)
+
+
+@contextmanager
+def refusals_shown(shown: bool = True) -> Generator[None]:
+    """Within, the caller shows itself why an operation was refused (``take_refusal``, or the
+    error of its future), so no other message tells it. It also holds for an operation started
+    within that first waits for its connection."""
+    token = _refusals_shown.set(shown)
+    try:
+        yield
+    finally:
+        _refusals_shown.reset(token)
+
+
+def send_failure_text(error: BaseException) -> str:
+    """Why a telegram was not sent, for the user."""
+    from editor_gui.plugins.connection.write_guard import (
+        BusWritesBlocked,
+        ProtectedRefused,
+    )
+
+    if isinstance(error, ProtectedRefused):
+        return S.SEND_PROTECTED
+    if isinstance(error, BusWritesBlocked):
+        return S.REFUSED_WRITES_BLOCKED
+    if isinstance(error, ConfirmationError):
+        return S.SEND_NOT_CONFIRMED
+    return S.SEND_FAILED.format(error=str(error) or type(error).__name__)
+
+
+@dataclass(frozen=True, slots=True)
+class _Refusal:
+    """Why an operation was refused, and when. ``common``: for what every caller can find out
+    itself (no connection, a busy bus), and may say in more detail."""
+
+    text: str
+    at: float
+    common: bool
 
 
 class DeviceCertificateRequired(Exception):
@@ -272,11 +339,15 @@ def _connects[F: Callable[..., Any]](op: str) -> Callable[[F], F]:
 
                 def start() -> Any:
                     if (
-                        getattr(run_op, "identifies", None) is not None
-                        and closings != self.identifying.closings
-                    ):
+                        op == "switch_programming_led_on"
+                        or getattr(run_op, "identifies", None) is not None
+                    ) and closings != self.identifying.closings:
                         # Nobody would stop what it starts.
-                        self.refuse(op, f"{op} refused: the project was closed")
+                        self.refuse(
+                            op,
+                            S.REFUSED_PROJECT_CLOSED,
+                            event=f"{op} refused: the project was closed",
+                        )
                         return None
                     return self.start_operation(method, args, kwargs)
 
@@ -460,9 +531,13 @@ class ConnectionService(ConnectionStateMonitor):
         # own device of the KNX USB interface is reached, and the writer of that device's
         # individual address (the interface's own address, written on a new connect).
         self.local_device: LocalDevice | None = None
+        # What keeps the connection opened for operations open while a programming LED is on.
+        self._led_connection: OperationConnector | None = None
         self._local_address_writer: Callable[[str], Future[None]] | None = None
         # Why the last operation was refused before it started, and when (take_refusal).
-        self._refusal: tuple[str, float] | None = None
+        self._refusal: _Refusal | None = None
+        # Shows the user a message (callable from any thread); None without a UI.
+        self.tell: Callable[[str], None] | None = None
 
     @property
     def busy_operation(self) -> tuple[str, str] | None:
@@ -529,6 +604,13 @@ class ConnectionService(ConnectionStateMonitor):
         """What the editor's DALI operations left blinking, to stop it when the project or the
         connection closes."""
         return Identifying()
+
+    @functools.cached_property
+    def programming_led(self) -> ProgrammingLed:
+        """The programming LED the editor switched on, to switch it off again."""
+        led = ProgrammingLed()
+        led.on_change = self._release_led_connection
+        return led
 
     def run_dali_while_closing(
         self,
@@ -662,8 +744,9 @@ class ConnectionService(ConnectionStateMonitor):
             return False
         self.refuse(
             op,
-            f"{op} refused: Block Bus Writes is on (Settings > Connection), nothing is written "
-            "to the bus",
+            S.REFUSED_WRITES_BLOCKED,
+            event=f"{op} refused: Block Bus Writes is on (Settings > Connection), nothing is "
+            "written to the bus",
         )
         return True
 
@@ -677,19 +760,19 @@ class ConnectionService(ConnectionStateMonitor):
             return False
         self.refuse(
             "dali_commissioning",
-            "The editor only reads this DALI gateway so far, nothing is written to it",
+            S.REFUSED_READ_ONLY,
+            event="The editor only reads this DALI gateway so far, nothing is written to it",
         )
         return True
 
     def no_connection_reason(self) -> str | None:
         """Why nothing reaches the bus while no connection is open, when that is not just a
         missing connection: the bus monitor holds the interface."""
-        from editor_gui.plugins.connection.strings import S
-
         return S.STATUS_BUSMONITOR_BLOCKED if self.busmonitor_active else None
 
     def not_connected(self, op: str) -> bool:
         """Guard for every connection-requiring call: log + a status-bar notice if no KNX link.
+        The notice is the message the user gets, in their language.
 
         Returns ``True`` when there is no connection (the caller must abort)."""
         if self._xknx is not None:
@@ -697,10 +780,16 @@ class ConnectionService(ConnectionStateMonitor):
         if self.busmonitor_active:
             self._log.error(
                 f"{op} failed: the bus monitor is running, nothing can be sent until it is "
-                "stopped"
+                "stopped",
+                shown=SHOWN_IN_STATUS_BAR,
             )
         else:
-            self._log.error(f"{op} failed: no KNX connection")
+            self._log.error(
+                f"{op} failed: no KNX connection", shown=SHOWN_IN_STATUS_BAR
+            )
+        self._keep_refusal(
+            self.no_connection_reason() or S.REFUSED_NOT_CONNECTED, common=True
+        )
         with self._busy_lock:
             self._not_connected_notice = time.monotonic()
         return True
@@ -717,8 +806,6 @@ class ConnectionService(ConnectionStateMonitor):
         device access): why an operation on the devices at ``addresses``, or one that sends
         what ``reaches`` names, can't run. None when it can, and always for a connection to the
         bus."""
-        from editor_gui.plugins.connection.strings import S
-
         local = self.local_device
         if local is None or self._xknx is None:
             return None
@@ -741,8 +828,6 @@ class ConnectionService(ConnectionStateMonitor):
     def local_device_range_refusal(self, start: str, end: str) -> str | None:
         """While the connection reaches only the USB interface's own device: why the devices
         from ``start`` to ``end`` can't be scanned (any range but that device's address)."""
-        from editor_gui.plugins.connection.strings import S
-
         local = self.local_device
         if local is None or self._xknx is None:
             return None
@@ -764,20 +849,78 @@ class ConnectionService(ConnectionStateMonitor):
         self.refuse(op, reason)
         return True
 
-    def refuse(self, op: str, reason: str) -> None:
-        """Log why ``op`` does not start, kept for ``take_refusal``."""
-        self._log.error(reason, operation=op)
-        with self._busy_lock:
-            self._refusal = (reason, time.monotonic())
+    def tell_user(self, text: str) -> bool:
+        """Show the user ``text``, from any thread; False without a UI to show it in."""
+        if self.tell is None:
+            return False
+        self.tell(without_credentials(without_keys(text)))
+        return True
 
-    def take_refusal(self, max_age: float = 10.0) -> str | None:
-        """Why the last operation was refused before it started (``refuse``), once, when that
-        was within ``max_age`` seconds; None otherwise."""
+    def _tell(
+        self, log: Callable[..., None], event: str, text: str, **fields: Any
+    ) -> None:
+        """Log ``event`` and tell the user ``text`` instead of the technical entry."""
+        if self.tell_user(text):
+            fields["shown"] = TOLD
+        log(event, **fields)
+
+    def refuse(self, op: str, reason: str, *, event: str | None = None) -> None:
+        """Tell the user why ``op`` does not start, unless its caller does (``refusals_shown``),
+        and keep it for ``take_refusal``. The log gets ``event`` (default: ``reason``)."""
+        self._refused(self._log.error, event or reason, reason, operation=op)
+
+    def _refused(
+        self,
+        log: Callable[..., None],
+        event: str,
+        reason: str,
+        *,
+        common: bool = False,
+        **fields: Any,
+    ) -> None:
+        if _refusals_shown.get():
+            log(event, **fields, shown=SHOWN_BY_CALLER)
+        else:
+            self._tell(log, event, reason, **fields)
+        self._keep_refusal(reason, common=common)
+
+    def _keep_refusal(self, reason: str, *, common: bool) -> None:
         with self._busy_lock:
-            refusal, self._refusal = self._refusal, None
-        if refusal is None or time.monotonic() - refusal[1] > max_age:
+            self._refusal = _Refusal(reason, time.monotonic(), common)
+
+    def _refuse_busy(self, **fields: Any) -> None:
+        self._refused(
+            self._log.warning,
+            "A bus operation is already running",
+            S.REFUSED_BUSY,
+            common=True,
+            **fields,
+        )
+
+    def _refuse_no_address(
+        self, device: Device, event: str = "Device has no individual address"
+    ) -> None:
+        self._refused(
+            self._log.warning,
+            event,
+            S.REFUSED_NO_ADDRESS.format(device=device.name),
+            device=device.name,
+        )
+
+    def take_refusal(
+        self, max_age: float = 10.0, *, common: bool = False
+    ) -> str | None:
+        """Why the last operation was refused before it started (``refuse``), once, when that
+        was within ``max_age`` seconds; None otherwise. A missing connection and a busy bus are
+        only given with ``common``: else they are left for the caller to find out."""
+        with self._busy_lock:
+            refusal = self._refusal
+            if refusal is None or (refusal.common and not common):
+                return None
+            self._refusal = None
+        if time.monotonic() - refusal.at > max_age:
             return None
-        return refusal[0]
+        return refusal.text
 
     def can_reach_bus(self) -> bool:
         """Whether an online operation can run: a connection is open, or one can be opened for
@@ -807,37 +950,58 @@ class ConnectionService(ConnectionStateMonitor):
             self.not_connected(op)
             return None
         result: Future[Any] = Future()
+        shown = _refusals_shown.get()
         self._connected_operations[result] = None
-        result.add_done_callback(lambda f: self._connected_operations.pop(f, None))
+        # Whether it holds the connection (``open`` without its ``release``); main thread only.
+        holds = False
+
+        def release() -> None:
+            nonlocal holds
+            if holds:
+                holds = False
+                connector.release()
+
+        def forget(done: Future[Any]) -> None:
+            operation = self._connected_operations.pop(done, None)
+            if operation is None and done.cancelled():
+                # Canceled while it waited: nobody is asked for its connection any more.
+                connector.submit(release)
+
+        result.add_done_callback(forget)
 
         def begin() -> None:
             # On the main thread, where the connection is opened.
+            nonlocal holds
+            if result.done():  # canceled before its turn
+                return
+            holds = True
             opening = connector.open()
             opening.add_done_callback(lambda _f: connector.submit(lambda: run(opening)))
 
         def run(opening: Future[None]) -> None:
             if result.done():  # canceled while it connected
-                connector.release()
+                release()
                 return
             if opening.cancelled():
-                connector.release()
+                release()
                 result.cancel()
                 return
             error = opening.exception()
             if error is not None:
-                connector.release()
+                release()
                 self.not_connected(op)
                 result.set_exception(error)
                 return
             try:
-                operation = start()
+                with refusals_shown(shown):
+                    operation = start()
             except BaseException as exc:
-                connector.release()
+                release()
                 result.set_exception(exc)
                 return
             if operation is None:
-                connector.release()
-                reason = self.take_refusal()
+                release()
+                reason = self.take_refusal(common=True)
                 result.set_exception(
                     OperationNotStarted(reason or f"{op} could not start")
                 )
@@ -855,7 +1019,7 @@ class ConnectionService(ConnectionStateMonitor):
                     result.set_exception(failure)
                 else:
                     result.set_result(done.result())
-                connector.submit(connector.release)
+                connector.submit(release)
 
             operation.add_done_callback(ended)
 
@@ -1102,8 +1266,10 @@ class ConnectionService(ConnectionStateMonitor):
             cemi = CEMIFrame.from_knx(raw_cemi)
         except Exception as e:
             # Unparseable frame cannot be re-serialized by xknx; drop rather than crash.
-            self._log.error(
+            self._tell(
+                self._log.error,
                 "send_cemi: could not parse CEMI, not delivered",
+                S.SEND_DAMAGED,
                 error=str(e),
                 hex=raw_cemi.hex(" "),
             )
@@ -1120,6 +1286,7 @@ class ConnectionService(ConnectionStateMonitor):
                 "send_cemi: cemi round-trip mismatch, delivering reencoded form",
                 original=raw_cemi.hex(" "),
                 reencoded=reencoded.hex(" "),
+                shown=LOG_ONLY,  # it is sent all the same
             )
         future = self.run_async(self._connected_xknx.knxip_interface.send_cemi(cemi))
         if future is not None:
@@ -1189,8 +1356,11 @@ class ConnectionService(ConnectionStateMonitor):
         raw = GroupAddress(address).raw
         device = self._secure_sender(address, write)
         if device is None or not device.individual_address:
-            self._log.error(
+            text = S.NO_SECURE_SENDER_WRITE if write else S.NO_SECURE_SENDER_READ
+            self._refused(
+                self._log.error,
                 NO_SECURE_SENDER_FOR_WRITE if write else NO_SECURE_SENDER_FOR_READ,
+                text.format(address=address),
                 address=address,
             )
             return None
@@ -1224,8 +1394,14 @@ class ConnectionService(ConnectionStateMonitor):
             return
         exc = future.exception()
         if exc is not None:
-            self._log.error(
+            self._tell(
+                self._log.error,
                 "Secured group telegram not sent",
+                S.SECURE_SEND_FAILED.format(
+                    sender=sender,
+                    address=address,
+                    error=str(exc) or type(exc).__name__,
+                ),
                 address=address,
                 sender=sender,
                 error=str(exc),
@@ -1240,7 +1416,12 @@ class ConnectionService(ConnectionStateMonitor):
             return
         exc = future.exception()
         if exc is not None:
-            self._log.error("send_cemi failed", error=str(exc))
+            self._tell(
+                self._log.error,
+                "send_cemi failed",
+                send_failure_text(exc),
+                error=str(exc),
+            )
         else:
             self._log.debug("send_cemi ok")
 
@@ -1284,7 +1465,7 @@ class ConnectionService(ConnectionStateMonitor):
         from editor_gui.programming import scan_programming_mode_devices
 
         if not self.begin_operation("scan_progmode", "broadcast"):
-            self._log.warning("A bus operation is already running")
+            self._refuse_busy()
             return None
         self._log.info("Scanning for devices in programming mode")
         future = self.run_async(
@@ -1303,7 +1484,9 @@ class ConnectionService(ConnectionStateMonitor):
         exc = future.exception()
         if exc is not None:
             self.end_operation("failed", str(exc))
-            self._log.error("Programming-mode scan failed", error=str(exc))
+            self._log.error(
+                "Programming-mode scan failed", error=str(exc), shown=SHOWN_IN_WINDOW
+            )
             return
         self.end_operation()
         results = future.result()
@@ -1330,7 +1513,7 @@ class ConnectionService(ConnectionStateMonitor):
             address=address,
             serial=serial.hex(),
         )
-        return self.run_async(
+        return self._run_with_led_off(
             nm_individual_address_serial_number_write(
                 self._connected_xknx, serial, address
             )
@@ -1352,7 +1535,9 @@ class ConnectionService(ConnectionStateMonitor):
         # device running and in programming mode.
         from xknxeditor.download.commissioning import program_individual_address
 
-        return self.run_async(program_individual_address(self._connected_xknx, address))
+        return self._run_with_led_off(
+            program_individual_address(self._connected_xknx, address)
+        )
 
     def individual_address_occupied(self, address: str) -> Future[Any] | None:
         """Whether a device on the bus is at ``address`` (NM_IndividualAddress_Check: a
@@ -1376,9 +1561,7 @@ class ConnectionService(ConnectionStateMonitor):
         self, device: Device
     ) -> Future[Any] | None:
         if not device.individual_address:
-            self._log.warning(
-                "Device has no individual address assigned", device=device.name
-            )
+            self._refuse_no_address(device, "Device has no individual address assigned")
             return None
         return self.assign_individual_address(device.individual_address)
 
@@ -1390,12 +1573,12 @@ class ConnectionService(ConnectionStateMonitor):
         ):
             return None
         if not device.individual_address:
-            self._log.warning("Device has no individual address", device=device.name)
+            self._refuse_no_address(device)
             return None
         if self.local_device_refused("restart", device.individual_address):
             return None
         if not self.begin_operation("restart", device.individual_address):
-            self._log.warning("A bus operation is already running", device=device.name)
+            self._refuse_busy(device=device.name)
             return None
         self._log.info("Restarting device", device=device.name)
         security = self._security_for(device)
@@ -1437,6 +1620,212 @@ class ConnectionService(ConnectionStateMonitor):
             return
         self._log.info("Device restarted", address=address)
 
+    @_connects("switch_programming_led_on")
+    def switch_programming_led_on(self, device: Device) -> Future[Any] | None:
+        """Switch the programming LED of ``device`` on, to find it among others of its kind;
+        another one that is on goes off before. The future's result is the noted
+        :class:`~editor_gui.programming_led.Led`. See there for when it goes off again."""
+        op = "switch_programming_led_on"
+        if self.writes_refused(op) or self.not_connected(op):
+            return None
+        address = device.individual_address
+        if not address:
+            self._refuse_no_address(device)
+            return None
+        # The own device of a USB interface is where the interface is.
+        if self.local_device_refused(op, address, reaches="broadcast"):
+            return None
+        led = Led(
+            device.node_id,
+            device.display_name,
+            address,
+            self._security_for(device),
+            link=self._link,
+        )
+        if not self.begin_operation("programming_led_on", address):
+            self._refuse_busy(device=device.name)
+            return None
+        self._log.info("Switching the programming LED on", device=led.label)
+        self._keep_connection_for_led()
+        return self._run_led(
+            self.programming_led.switch_on(
+                led,
+                self._led_switch(),
+                scans_with(self._connected_xknx),
+                stops=self.programming_led.stops,
+            ),
+            led,
+            on=True,
+        )
+
+    @_connects("switch_programming_led_off")
+    def switch_programming_led_off(self) -> Future[Any] | None:
+        """Switch the programming LED off that the editor switched on. When this fails it stays
+        noted as one that may be on."""
+        op = "switch_programming_led_off"
+        led = self.programming_led.led
+        if led is None or self.writes_refused(op) or self.not_connected(op):
+            return None
+        if not self.begin_operation("programming_led_off", led.address):
+            self._refuse_busy(device=led.label)
+            return None
+        self._log.info("Switching the programming LED off", device=led.label)
+        return self._run_led(
+            self.programming_led.switch_off(self._led_switch()), led, on=False
+        )
+
+    def _run_led(
+        self, operation: Coroutine[Any, Any, Any], led: Led, *, on: bool
+    ) -> Future[Any] | None:
+        future = self.run_async(operation)
+        if future is None:
+            self._clear_busy()
+            self._release_led_connection()
+            return None
+
+        def ended(future: Future[Any]) -> None:
+            self._clear_busy()
+            self._release_led_connection()
+            if future.cancelled():
+                return
+            exc = future.exception()
+            if exc is None:
+                self._log.info("Programming LED switched", device=led.label, on=on)
+                return
+            self._log.error(
+                "Switching the programming LED failed",
+                device=led.label,
+                on=on,
+                error=str(exc),
+                shown=SHOWN_IN_OPERATIONS,
+            )
+
+        future.add_done_callback(ended)
+        return future
+
+    def _led_switch(self) -> Switch:
+        """How the LED is switched over the open connection, read here (not on the bus thread)."""
+
+        async def master() -> MasterData | None:
+            # Right after the start it may still load, as for a download.
+            if self.master is None and self.load_master is not None:
+                await asyncio.shield(asyncio.wrap_future(self.load_master(False)))
+            return self.master
+
+        return switches_with(self._connected_xknx, master, self._access_key())
+
+    @property
+    def _link(self) -> object:
+        """The interface connected to, to tell whether it is still the same one."""
+        return self.link_info.target if self.link_info is not None else None
+
+    async def _with_led_off[T](
+        self,
+        operation: Coroutine[Any, Any, T],
+        switch: Switch,
+        scan: Scan,
+        link: object,
+    ) -> T:
+        try:
+            async with self.programming_led.off_during(switch, scan, link):
+                return await operation
+        finally:
+            # Not started when the LED stayed on; else it has ended.
+            operation.close()
+
+    def _run_with_led_off(
+        self, operation: Coroutine[Any, Any, Any]
+    ) -> Future[Any] | None:
+        """:meth:`run_async` for an operation that may assign an individual address: a device
+        whose programming LED the editor left on would take it."""
+        future = self.run_async(
+            self._with_led_off(
+                operation,
+                self._led_switch(),
+                scans_with(self._connected_xknx),
+                self._link,
+            )
+        )
+        if future is None:
+            operation.close()
+        return future
+
+    def _keep_connection_for_led(self) -> None:
+        """A connection opened for operations stays open until the LED is off again."""
+        connector = self.operation_connector
+        if (
+            self._led_connection is None
+            and connector is not None
+            and connector.opened_for_operations()
+        ):
+            connector.open()
+            self._led_connection = connector
+
+    def _release_led_connection(self) -> None:
+        led = self.programming_led
+        if led.switching_on or (led.led is not None and not led.led.unconfirmed):
+            return
+        connector, self._led_connection = self._led_connection, None
+        if connector is not None:
+            connector.submit(connector.release)
+
+    def connected_for_operations(self) -> bool:
+        """Whether the connection is opened for operations, also while they still wait for it."""
+        connector = self.operation_connector
+        return bool(self._connected_operations) or (
+            connector is not None and connector.opened_for_operations()
+        )
+
+    def expire_programming_led(self) -> None:
+        """Switch the LED off that was on for its time, also while another operation runs or
+        waits."""
+        led = self.programming_led
+        if (
+            led.led is not None
+            and self.run_async(led.stop(self, self._led_switch())) is None
+        ):
+            led.give_up()
+
+    def can_switch_programming_led(self) -> bool:
+        """Whether the device whose LED is on can be reached by itself: over the open connection,
+        when that is the one it was switched on through. On another one the address may be
+        another device's."""
+        led = self.programming_led.led
+        return (
+            self._xknx is not None
+            and not self.interrupted
+            and not self.writes_blocked()
+            and (led is None or led.link == self._link)
+        )
+
+    def stop_programming_led_first(self) -> Coroutine[Any, Any, None] | None:
+        """What the bus loop awaits before it closes the open connection, so that no programming
+        LED stays on; None when none is. Called on the main thread."""
+        led = self.programming_led
+        if not led.begin_stop():
+            return None
+        if not self.can_switch_programming_led():
+            if led.led is not None and not led.led.unconfirmed:
+                led.give_up()
+            return None
+        return led.stop(self, self._led_switch())
+
+    def stop_programming_led(self) -> Led | None:
+        """:meth:`stop_programming_led_first` for the main thread, before the project or the editor
+        closes: waits a few seconds at most. Returns the device whose LED may still be on."""
+        stopping = self.stop_programming_led_first()
+        if stopping is not None:
+            future = self.run_async(stopping)
+            if future is not None:
+                try:
+                    future.result(STOP_TIMEOUT + 2 * CANCEL_TIMEOUT)
+                except TimeoutError:
+                    future.cancel()
+            led = self.programming_led.led
+            if led is not None and not led.unconfirmed:
+                self.programming_led.give_up()
+        return self.programming_led.led
+
     @_connects("master_reset_device")
     def master_reset_device(
         self, device: Device, erase_code: int
@@ -1453,12 +1842,12 @@ class ConnectionService(ConnectionStateMonitor):
         ):
             return None
         if not device.individual_address:
-            self._log.warning("Device has no individual address", device=device.name)
+            self._refuse_no_address(device)
             return None
         if self.local_device_refused("reset", device.individual_address):
             return None
         if not self.begin_operation("reset", device.individual_address):
-            self._log.warning("A bus operation is already running", device=device.name)
+            self._refuse_busy(device=device.name)
             return None
         self._log.warning(
             "Master reset (destructive)",
@@ -1529,6 +1918,8 @@ class ConnectionService(ConnectionStateMonitor):
             return
         result: MasterResetResult = future.result()
         if result.confirmed:
+            if address is not None:
+                self.programming_led.forget(address)
             self._log.info(
                 "Master reset confirmed by the device",
                 address=address,
@@ -1544,6 +1935,18 @@ class ConnectionService(ConnectionStateMonitor):
     def security_for(self, device: Device) -> DeviceSecurity | None:
         return self._security_for(device)
 
+    def has_key(self, device: Device) -> bool:
+        """Whether ``device`` is reached secured, with a key of the project or of the keyring."""
+        return self._known_security(device) is not None
+
+    def _known_security(self, device: Device) -> DeviceSecurity | None:
+        keys = self.project_keys(device) if self.project_keys is not None else None
+        if keys is not None:
+            return self._project_security(device, device.individual_address, keys)
+        if self.keyring is None:
+            return None
+        return self.keyring.device_security(device.individual_address)
+
     def _security_for(self, device: Device) -> DeviceSecurity | None:
         """KNX Data Secure tool key for ``device``, or ``None`` (program in the clear). A non-``None``
         result secures every management APDU of the download.
@@ -1552,20 +1955,22 @@ class ConnectionService(ConnectionStateMonitor):
         whose tool key was never loaded into it still has its factory key; loading the tool key
         (secure commissioning) is not supported, so it is programmed in the clear. Without project
         keys for the device, the tool key comes from the loaded keyring."""
-        keys = self.project_keys(device) if self.project_keys is not None else None
-        if keys is not None:
-            return self._project_security(device, device.individual_address, keys)
-        if self.keyring is None:
-            return None
-        security = self.keyring.device_security(device.individual_address)
+        security = self._known_security(device)
         # Fail loud, not open: if a keyring is loaded but has no tool key for this device, we are
         # about to program it in the CLEAR. That is correct for a non-secure device, but if the
         # device was commissioned secure it is a misconfiguration (wrong/incomplete keyring), so
         # warn rather than silently downgrade. (No keyring loaded at all = plaintext is expected.)
-        if security is None and self.keyring.is_loaded():
-            self._log.warning(
+        if (
+            security is None
+            and self.keyring is not None
+            and self.keyring.is_loaded()
+            and (self.project_keys is None or self.project_keys(device) is None)
+        ):
+            self._tell(
+                self._log.warning,
                 "programming in the clear: loaded keyring has no tool key for this device; "
                 "if it was commissioned secure, load the matching keyring first",
+                S.NO_KEY_IN_KEYRING.format(device=device.name),
                 device=device.name,
                 address=device.individual_address,
             )
@@ -1718,7 +2123,7 @@ class ConnectionService(ConnectionStateMonitor):
         ):
             return None
         if not device.individual_address:
-            self._log.warning("Device has no individual address", device=device.name)
+            self._refuse_no_address(device)
             return None
         if scope is not None and scope.individual_address_only:
             from xknxeditor.download.scope import DownloadScope
@@ -1746,14 +2151,17 @@ class ConnectionService(ConnectionStateMonitor):
         native_required = provider_for(device) is not None
         if not native_required and download_needs_plugin_confirmation(device):
             if not without_plugin:
-                self._log.error(
+                self._refused(
+                    self._log.error,
                     "Device must be programmed with the manufacturer's plugin",
+                    S.REFUSED_NEEDS_PLUGIN.format(device=device.name),
                     device=device.name,
                 )
                 return None
             self._log.warning(
                 "Programming without the manufacturer's plugin, as confirmed",
                 device=device.name,
+                shown=LOG_ONLY,  # the user has just confirmed it
             )
         from editor_gui.memory_cap_cache import learned_memory_cap
         from editor_gui.programming import download_device
@@ -1763,7 +2171,7 @@ class ConnectionService(ConnectionStateMonitor):
         if self.local_device_refused("program", device.individual_address):
             return None
         if not self.begin_operation("program", device.individual_address):
-            self._log.warning("A bus operation is already running", device=device.name)
+            self._refuse_busy(device=device.name)
             return None
         app_id = getattr(getattr(device, "app", None), "id", None)
         seed_cap = learned_memory_cap(app_id)
@@ -1781,7 +2189,7 @@ class ConnectionService(ConnectionStateMonitor):
             secure=security is not None,
         )
         ip_domain = self._ip_domain_address(device)
-        future = self.run_async(
+        future = self._run_with_led_off(
             self._with_master(download_device, _needs_master(device, scope))(
                 self._connected_xknx,
                 device,
@@ -1887,12 +2295,15 @@ class ConnectionService(ConnectionStateMonitor):
         from xknxeditor.download.mask_check import DeviceMaskCheck
 
         if overwrite and not current_address:
-            self._log.error(
-                "The current individual address is missing", device=device.name
+            self._refused(
+                self._log.error,
+                "The current individual address is missing",
+                S.REFUSED_NO_CURRENT_ADDRESS.format(device=device.name),
+                device=device.name,
             )
             return None
         if not self.begin_operation("program", device.individual_address):
-            self._log.warning("A bus operation is already running", device=device.name)
+            self._refuse_busy(device=device.name)
             return None
         security = self._security_for(device)
         current_security = (
@@ -1911,7 +2322,7 @@ class ConnectionService(ConnectionStateMonitor):
         domain_address = self._rf_domain_address(device)
         ip_domain_address, ip_system_broadcast = self._ip_domain_address(device)
         app = getattr(device, "app", None)
-        future = self.run_async(
+        future = self._run_with_led_off(
             _in_rf_domain(
                 self._connected_xknx,
                 self._interface_domain_address(device),
@@ -1951,7 +2362,7 @@ class ConnectionService(ConnectionStateMonitor):
         if writer is None:
             return None
         if not self.begin_operation("program", address):
-            self._log.warning("A bus operation is already running", device=name)
+            self._refuse_busy(device=name)
             return None
         self._log.info(
             "Downloading individual address to the USB interface's own device",
@@ -2325,21 +2736,24 @@ class ConnectionService(ConnectionStateMonitor):
         if self.not_connected("evaluate_device"):
             return None
         if not device.individual_address:
-            self._log.warning("Device has no individual address", device=device.name)
+            self._refuse_no_address(device)
             return None
         from editor_gui.programming import eval_device
         from xknxeditor.download.scope import DownloadScope
 
         scope = scope or DownloadScope.FULL
         if scope.individual_address_only:
-            self._log.warning(
-                "An address download cannot be tested", device=device.name
+            self._refused(
+                self._log.warning,
+                "An address download cannot be tested",
+                S.REFUSED_ADDRESS_TEST,
+                device=device.name,
             )
             return None
         if self.local_device_refused("test", device.individual_address):
             return None
         if not self.begin_operation("test", device.individual_address):
-            self._log.warning("A bus operation is already running", device=device.name)
+            self._refuse_busy(device=device.name)
             return None
         security = self._security_for(device)
         self._log.info(
@@ -2459,14 +2873,14 @@ class ConnectionService(ConnectionStateMonitor):
         if self.not_connected("device_info"):
             return None
         if not device.individual_address:
-            self._log.warning("Device has no individual address", device=device.name)
+            self._refuse_no_address(device)
             return None
         from editor_gui.device_info import read_device_info
 
         if self.local_device_refused("device_info", device.individual_address):
             return None
         if not self.begin_operation("device_info", device.individual_address):
-            self._log.warning("A bus operation is already running", device=device.name)
+            self._refuse_busy(device=device.name)
             return None
         self._log.info("Reading device info", device=device.name)
         future = self.run_async(
@@ -2529,6 +2943,7 @@ class ConnectionService(ConnectionStateMonitor):
         if self.local_device_refused("mdt_firmware", device.individual_address):
             return None
         if not self.begin_operation("mdt_firmware", device.individual_address):
+            self._refuse_busy(device=device.name)
             return None
         try:
             future = self.run_async(
@@ -2553,7 +2968,9 @@ class ConnectionService(ConnectionStateMonitor):
             return
         if (error := future.exception()) is not None:
             self._log.error(
-                "Firmware version read failed", error=str(error) or type(error).__name__
+                "Firmware version read failed",
+                error=str(error) or type(error).__name__,
+                shown=SHOWN_IN_OPERATIONS,
             )
         elif detail := future.result().identity_error:
             self._log.info("Firmware identity not read", error=detail)
@@ -2582,6 +2999,7 @@ class ConnectionService(ConnectionStateMonitor):
         if self.local_device_refused("mdt_symbols", device.individual_address):
             return None
         if not self.begin_operation("mdt_symbols", device.individual_address):
+            self._refuse_busy(device=device.name)
             return None
         try:
             future = self.run_async(
@@ -2648,6 +3066,7 @@ class ConnectionService(ConnectionStateMonitor):
         if self.local_device_refused("mdt_symbols", device.individual_address):
             return None
         if not self.begin_operation("mdt_symbols", device.individual_address):
+            self._refuse_busy(device=device.name)
             return None
         try:
             future = self.run_async(
@@ -2674,7 +3093,11 @@ class ConnectionService(ConnectionStateMonitor):
     def _mdt_symbols_done(self, future: Future[Any]) -> None:
         self._clear_busy()
         if not future.cancelled() and (error := future.exception()) is not None:
-            self._log.error("Symbol operation failed", error=str(error))
+            self._log.error(
+                "Symbol operation failed",
+                error=str(error),
+                shown=SHOWN_IN_OPERATIONS,
+            )
 
     @_connects("dali_commissioning")
     def run_dali(
@@ -2699,7 +3122,7 @@ class ConnectionService(ConnectionStateMonitor):
         ):
             return None
         if not device.individual_address:
-            self._log.warning("Device has no individual address", device=device.name)
+            self._refuse_no_address(device)
             return None
         from editor_gui.programming_dali import (
             dali_object_index_base,
@@ -2712,7 +3135,7 @@ class ConnectionService(ConnectionStateMonitor):
         if validate is not None:
             validate(device)
         if not self.begin_operation("dali", device.individual_address):
-            self._log.warning("A bus operation is already running", device=device.name)
+            self._refuse_busy(device=device.name)
             return None
         security = self._security_for(device)
         app_id = device.app.id if device.app is not None else None
@@ -2776,7 +3199,13 @@ class ConnectionService(ConnectionStateMonitor):
             self._log.error(f"{what} failed", address=address, error=str(e))
             return
         if result is False:
-            self._log.error(f"{what} failed", address=address, error="verify mismatch")
+            self._tell(
+                self._log.error,
+                f"{what} failed",
+                S.DALI_NOT_VERIFIED.format(address=address),
+                address=address,
+                error="verify mismatch",
+            )
             return
         self._log.info(f"{what} done", address=address)
 
@@ -2799,7 +3228,7 @@ class ConnectionService(ConnectionStateMonitor):
         if self.not_connected("siemens_dali_commissioning"):
             return None
         if not device.individual_address:
-            self._log.warning("Device has no individual address", device=device.name)
+            self._refuse_no_address(device)
             return None
         from editor_gui.programming_dali import run_siemens_dali_operation
 
@@ -2809,7 +3238,7 @@ class ConnectionService(ConnectionStateMonitor):
         if validate is not None:
             validate(device)
         if not self.begin_operation("siemens_dali", device.individual_address):
-            self._log.warning("A bus operation is already running", device=device.name)
+            self._refuse_busy(device=device.name)
             return None
         security = self._security_for(device)
         future = self.run_async(
@@ -2843,7 +3272,7 @@ class ConnectionService(ConnectionStateMonitor):
         ):
             return None
         if not device.individual_address:
-            self._log.warning("Device has no individual address", device=device.name)
+            self._refuse_no_address(device)
             return None
         if self.local_device_refused("siemens_dca", device.individual_address):
             return None
@@ -2853,7 +3282,7 @@ class ConnectionService(ConnectionStateMonitor):
 
         config = _siemens_dca_configuration(device, blob_xml)
         if not self.begin_operation("siemens_dca", device.individual_address):
-            self._log.warning("A bus operation is already running", device=device.name)
+            self._refuse_busy(device=device.name)
             return None
         security = self._security_for(device)
         from editor_gui.programming_dali import run_siemens_dali_operation
@@ -2892,14 +3321,14 @@ class ConnectionService(ConnectionStateMonitor):
         if self.not_connected("gira_dali_commissioning"):
             return None
         if not device.individual_address:
-            self._log.warning("Device has no individual address", device=device.name)
+            self._refuse_no_address(device)
             return None
         from editor_gui.programming_dali import run_gira_dali_operation
 
         if self.local_device_refused("gira_dali", device.individual_address):
             return None
         if not self.begin_operation("gira_dali", device.individual_address):
-            self._log.warning("A bus operation is already running", device=device.name)
+            self._refuse_busy(device=device.name)
             return None
         security = self._security_for(device)
         future = self.run_async(
@@ -2933,7 +3362,7 @@ class ConnectionService(ConnectionStateMonitor):
         if self.not_connected("abb_ibus"):
             return None
         if not device.individual_address:
-            self._log.warning("Device has no individual address", device=device.name)
+            self._refuse_no_address(device)
             return None
         from editor_gui.programming_dali import run_gira_dali_operation
 
@@ -2943,7 +3372,7 @@ class ConnectionService(ConnectionStateMonitor):
         if validate is not None:
             validate(device)
         if not self.begin_operation("abb_ibus", device.individual_address):
-            self._log.warning("A bus operation is already running", device=device.name)
+            self._refuse_busy(device=device.name)
             return None
         future = self.run_async(
             run_gira_dali_operation(
@@ -2975,8 +3404,10 @@ class ConnectionService(ConnectionStateMonitor):
         except Exception as exc:
             # Not started: the caller frees the bus as for a missing connection, and no
             # operation is left behind as running.
-            self._log.error(
+            self._refused(
+                self._log.error,
                 "Could not prepare the communication paths",
+                S.REFUSED_NO_PATH.format(error=str(exc) or type(exc).__name__),
                 error=str(exc) or type(exc).__name__,
             )
             coro.close()

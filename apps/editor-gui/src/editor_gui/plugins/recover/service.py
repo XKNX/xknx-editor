@@ -19,6 +19,7 @@ from typing import TYPE_CHECKING, Any, TypedDict, cast
 
 from xknx.exceptions import CouldNotParseAddress
 
+from editor_gui.plugins.connection.service import refusals_shown
 from editor_gui.plugins.recover.matching import (
     CatalogCandidate,
     OnlineVersion,
@@ -387,7 +388,8 @@ class RecoverService:
         if reason is None:
             return False
         self.error = reason
-        self._api.connection.refuse("recover", reason)
+        with refusals_shown():
+            self._api.connection.refuse("recover", reason)
         return True
 
     def _cancelled(self) -> bool:
@@ -413,7 +415,8 @@ class RecoverService:
         # Only the own device while the connection reaches a USB interface's own device.
         if reason := self._api.connection.local_device_range_refusal(start, end):
             self.error = reason
-            self._api.connection.refuse("recover", reason)
+            with refusals_shown():
+                self._api.connection.refuse("recover", reason)
             return
         # Take the single bus-operation slot so a program/test cannot run on the
         # same tunnel at the same time (and vice versa).

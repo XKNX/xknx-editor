@@ -58,14 +58,23 @@ from .communication_path import (
 from .errors import (
     AddressInUseError,
     AddressNotAnswering,
+    AddressTaken,
     DownloadError,
     ManagementAckTimeout,
+    NoAnswerAfterAddressWrite,
+    NoAnswerAfterRestart,
+    NoDeviceInProgrammingMode,
+    NoDeviceToAddress,
+    OtherDeviceInProgrammingMode,
     ProgrammingModeError,
     ProgrammingModeLeftOn,
     SerialNumberDeclined,
-    SerialNumberMismatchError,
+    SerialNumberDiffers,
+    SerialNumberNotCompared,
     SerialNumberNotFoundError,
+    SerialNumberNotReadable,
     SerialNumberTakenOver,
+    SeveralDevicesInProgrammingMode,
     UnsupportedProcedureError,
 )
 from .rf_commissioning import (
@@ -77,6 +86,7 @@ from .rf_commissioning import (
     serial_numbers_in_programming_mode,
 )
 from .serial_numbers import suspicious_serial_number
+from .xknx_errors import address_by_serial_number, one_device_to_address
 
 if TYPE_CHECKING:
     from collections.abc import Awaitable, Callable, Coroutine
@@ -216,9 +226,7 @@ async def program_individual_address(
                 )
                 if current is not None:
                     await _refuse_other_type(xknx, address, current, mask_check)
-            await nm_individual_address_serial_number_write(
-                xknx, serial_number, address
-            )
+            await _write_address_by_serial_number(xknx, serial_number, address)
         else:
             return await _write_address_via_programming_mode(
                 xknx, address, mask_check, restart=restart, security=security
@@ -244,9 +252,7 @@ async def address_in_use(
     except ManagementConnectionRefused:
         # It is there, but busy or without connections.
         pass
-    return AddressInUseError(
-        f"The individual address {address} is already in use by another device."
-    )
+    return AddressTaken(address)
 
 
 def _same_line(first: IndividualAddress, second: IndividualAddress) -> bool:
@@ -368,15 +374,16 @@ async def _serial_number_unless_programming_mode(
     if not devices:
         return serial_number
     if len(devices) > 1:
-        raise ProgrammingModeError("More than one device is in programming mode.")
+        raise SeveralDevicesInProgrammingMode
     (found,) = devices
     if security is not None:
         found_serial = await read_serial_number(found)
         stored = serial_number.hex().upper()
         if found_serial is None:
-            raise SerialNumberMismatchError(
+            raise SerialNumberNotCompared(
                 f"The serial number of the device {found} in programming mode could not be "
-                f"read, to compare it with {stored} of the device certificate."
+                f"read, to compare it with {stored} of the device certificate.",
+                serial_number,
             )
         if found_serial != serial_number:
             await _take_over(found_serial, serial_number, confirm)
@@ -397,9 +404,11 @@ async def _take_over(
     :func:`_serial_number_unless_programming_mode` says."""
     text = found.hex().upper()
     if confirm is None:
-        raise SerialNumberMismatchError(
+        raise SerialNumberDiffers(
             f"The device in programming mode has the serial number {text}, not "
-            f"{stored.hex().upper()} as the project's device."
+            f"{stored.hex().upper()} as the project's device.",
+            found,
+            stored,
         )
     if not await confirm(found, stored):
         raise SerialNumberDeclined(
@@ -496,6 +505,15 @@ async def _rf_serial_number_unless_programming_mode(
     )
 
 
+async def _write_address_by_serial_number(
+    xknx: XKNX, serial_number: bytes, address: IndividualAddress
+) -> None:
+    """Write ``address`` to the device with ``serial_number``, which has to confirm it
+    (:class:`.errors.AddressNotTaken`)."""
+    with address_by_serial_number(serial_number, address):
+        await nm_individual_address_serial_number_write(xknx, serial_number, address)
+
+
 async def devices_in_programming_mode(xknx: XKNX) -> list[IndividualAddress]:
     """The individual addresses of the devices in programming mode, asked once."""
     return await nm_individual_address_read(xknx, timeout=_PROGRAMMING_MODE_POLL_S)
@@ -539,7 +557,7 @@ async def _program_rf_addresses(
             await domain_address_serial_number_write(
                 xknx, serial, domain_address, system_broadcast=system_broadcast
             )
-            await nm_individual_address_serial_number_write(xknx, serial, address)
+            await _write_address_by_serial_number(xknx, serial, address)
 
         if security is None:
             await plain()
@@ -647,7 +665,7 @@ async def _ip_addresses(
     ``security`` when given (the domain address with the backbone key is never written in the
     clear), else in the clear. With ``in_use`` an address another device uses is refused, once
     the device has its domain address."""
-    from .data_secure import SecureProgrammingError
+    from .data_secure import BackboneKeyNotWritten
 
     async def plain() -> None:
         await ip_addresses_by_serial_number(
@@ -662,7 +680,7 @@ async def _ip_addresses(
 
     if security is None:
         if len(domain_address) == 21:
-            raise SecureProgrammingError(
+            raise BackboneKeyNotWritten(
                 "The backbone key is only written to a device secured with its Tool Key."
             )
         await plain()
@@ -703,9 +721,10 @@ async def _write_address_via_programming_mode(
     re-checked here: commissioning only runs when no device already answers at
     ``address``. ``mask_check`` refuses a device of another type before.
     """
-    devices = await nm_individual_address_read(xknx, raise_if_multiple=True)
+    with one_device_to_address():
+        devices = await nm_individual_address_read(xknx, raise_if_multiple=True)
     if not devices:
-        raise ManagementConnectionError("No device in programming mode detected.")
+        raise NoDeviceToAddress("No device in programming mode detected.")
     if mask_check is not None:
         await _refuse_other_type(xknx, address, devices[0], mask_check)
 
@@ -720,9 +739,7 @@ async def _write_address_via_programming_mode(
 
     async with xknx.management.connection(address=address) as connection:
         if not await nm_individual_address_check_conn(connection):
-            raise ManagementConnectionError(
-                f"No device answered at {address} after the address write."
-            )
+            raise NoAnswerAfterAddressWrite(address)
     if not restart:
         return await _plain_serial_number(xknx, address)
     serial_number, restarted = await _send_restart(xknx, address, None)
@@ -786,9 +803,7 @@ async def _send_restart(
             await programmer.restart()
     except (CommunicationError, ManagementConnectionError, DownloadError) as exc:
         if not restarted:
-            raise ManagementConnectionError(
-                f"No device answered at {address} after the address write."
-            ) from exc
+            raise NoAnswerAfterAddressWrite(address) from exc
         logger.debug("%s: the restart was not confirmed: %s", address, exc)
     finally:
         with contextlib.suppress(CommunicationError, ManagementConnectionError):
@@ -815,10 +830,7 @@ async def _wait_after_restart(
         if loop.time() >= until:
             if found is not None:
                 return
-            raise ManagementConnectionError(
-                f"The device at {address} did not answer any more after its restart. Nothing of "
-                "its application was written."
-            )
+            raise NoAnswerAfterRestart(address)
         await asyncio.sleep(_RESTART_POLL_S)
 
 
@@ -1131,9 +1143,7 @@ async def _overwrite_tp(
         )
         (found,) = await wait_for_programming_mode(xknx, None)
         if found != current:
-            raise ProgrammingModeError(
-                f"Device {found} is in programming mode instead of {current}."
-            )
+            raise OtherDeviceInProgrammingMode(found, current)
         switched[address] = security
         await _write_address(xknx, address, found)
         return await _verify_and_restart(xknx, address, security, restarting)
@@ -1311,14 +1321,15 @@ async def _read_serial_number(
         programmer = DeviceProgrammer(connection, apdu_overhead=apdu_overhead(security))
         serial = await programmer.read_property(0, _PID_SERIAL_NUMBER)
     except (ManagementConnectionError, DownloadError) as exc:
-        raise SerialNumberNotFoundError(
-            f"The serial number of the device at {address} could not be read: {exc}"
+        raise SerialNumberNotReadable(
+            f"The serial number of the device at {address} could not be read: {exc}",
+            address,
         ) from exc
     finally:
         await manager.close()
     if not serial:
-        raise SerialNumberNotFoundError(
-            f"The device at {address} has no serial number to address it by."
+        raise SerialNumberNotReadable(
+            f"The device at {address} has no serial number to address it by.", address
         )
     return serial
 
@@ -1342,9 +1353,7 @@ async def _download_rf_addresses(
 
     def check(found: IndividualAddress) -> None:
         if current is not None and found != current:
-            raise ProgrammingModeError(
-                f"Device {found} is in programming mode instead of {current}."
-            )
+            raise OtherDeviceInProgrammingMode(found, current)
         if occupied is not None and found != address:
             raise occupied
 
@@ -1377,7 +1386,8 @@ async def _write_by_serial_number(
     if found is None:
         raise SerialNumberNotFoundError(
             f"The device with the serial number {serial_number.hex().upper()} "
-            "could not be found."
+            "could not be found.",
+            serial_number,
         )
     if found == address:
         logger.debug(
@@ -1387,7 +1397,7 @@ async def _write_by_serial_number(
     occupied = await address_in_use(xknx, address)
     if occupied is not None:
         raise occupied
-    await nm_individual_address_serial_number_write(xknx, serial_number, address)
+    await _write_address_by_serial_number(xknx, serial_number, address)
 
 
 async def wait_for_programming_mode(
@@ -1400,11 +1410,11 @@ async def wait_for_programming_mode(
             xknx, timeout=_PROGRAMMING_MODE_POLL_S
         )
         if len(devices) > 1:
-            raise ProgrammingModeError("More than one device is in programming mode.")
+            raise SeveralDevicesInProgrammingMode
         if devices:
             return devices
         if waiting is None:
-            raise ProgrammingModeError("No device is in programming mode.")
+            raise NoDeviceInProgrammingMode
         if not notified:
             waiting()
             notified = True
@@ -1435,8 +1445,6 @@ async def _verify_and_restart(
         await programmer.restart()
         return serial
     except (ManagementConnectionError, DownloadError) as exc:
-        raise ManagementConnectionError(
-            f"No device answered at {address} after the address write."
-        ) from exc
+        raise NoAnswerAfterAddressWrite(address) from exc
     finally:
         await manager.close()

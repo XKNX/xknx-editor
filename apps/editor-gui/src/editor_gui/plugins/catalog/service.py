@@ -377,12 +377,22 @@ class CatalogService:
         return self._import_knxprod_bytes(data, cancel=cancel)
 
     def import_project_products(
-        self, path: Path, *, cancel: threading.Event | None = None
+        self,
+        path: Path,
+        *,
+        cancel: threading.Event | None = None,
+        progress: Callable[[int, int], None] | None = None,
+        parsed_share: Callable[[float], None] | None = None,
     ) -> list[ProductSummary]:
         """Ingest the product data embedded in a ``.knxproj`` (which omits ``Catalog.xml``), so the
-        imported project's devices resolve their applications. Returns the newly added product
-        versions."""
-        return self.import_project_archive(path.read_bytes(), cancel=cancel)
+        imported project's devices resolve their applications (see :meth:`import_project_archive`).
+        Returns the newly added product versions."""
+        return self.import_project_archive(
+            path.read_bytes(),
+            cancel=cancel,
+            progress=progress,
+            parsed_share=parsed_share,
+        )
 
     def import_project_archive(
         self,

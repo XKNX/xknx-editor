@@ -32,9 +32,16 @@ from xknx.telegram.address import IndividualAddress
 from xknxeditor.namespaces.intermediate.resource_name_t import ResourceName
 
 from .commissioning import set_programming_mode
-from .errors import DownloadError, LoadStateError, ProgrammingModeError
+from .errors import (
+    DownloadError,
+    LoadStateError,
+    NoDeviceInProgrammingMode,
+    OtherDeviceInProgrammingMode,
+    ProgrammingModeStillOn,
+)
 from .partial import read_resource
 from .serial_numbers import SERIAL_NUMBER_LENGTH, suspicious_serial_number
+from .xknx_errors import address_by_serial_number, one_device_to_address
 
 if TYPE_CHECKING:
     from xknx import XKNX
@@ -114,9 +121,10 @@ class ProgrammingModeGuard:
             and isinstance(error, Exception)
             and not isinstance(error, ManagementConnectionError)
         ):
-            raise ProgrammingModeError(
+            raise ProgrammingModeStillOn(
                 f"{str(error).rstrip('.')}. The device {self._address} may still be in "
-                "programming mode: switch its programming mode off."
+                "programming mode: switch its programming mode off.",
+                self._address,
             ) from error
 
 
@@ -271,16 +279,16 @@ async def write_unloaded_address(
             address,
             serial.hex().upper(),
         )
-        await nm_individual_address_serial_number_write(xknx, serial, address)
+        with address_by_serial_number(serial, address):
+            await nm_individual_address_serial_number_write(xknx, serial, address)
         return
-    devices = await nm_individual_address_read(xknx, raise_if_multiple=True)
+    with one_device_to_address():
+        devices = await nm_individual_address_read(xknx, raise_if_multiple=True)
     if not devices:
-        raise ProgrammingModeError("No device is in programming mode.")
+        raise NoDeviceInProgrammingMode
     # One that has the unloaded address already keeps it.
     if devices[0] not in (current, address):
-        raise ProgrammingModeError(
-            f"Device {devices[0]} is in programming mode instead of {current}."
-        )
+        raise OtherDeviceInProgrammingMode(devices[0], current)
     logger.info("unload: writing %s to the device in programming mode", address)
 
     async def restart() -> None:
@@ -308,6 +316,7 @@ async def write_unloaded_address(
     for _ in range(_PROGRAMMING_MODE_CHECKS):
         if address not in await nm_individual_address_read(xknx):
             return
-    raise ProgrammingModeError(
-        f"The device {address} is still in programming mode: switch its programming mode off."
+    raise ProgrammingModeStillOn(
+        f"The device {address} is still in programming mode: switch its programming mode off.",
+        address,
     )

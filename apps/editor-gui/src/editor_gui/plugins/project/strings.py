@@ -4271,6 +4271,22 @@ class ProjectStrings:
     def SIEMENS_DALI2_NO_SCAN(self) -> str:
         return _("Press 'Read from Device' or 'Scan Bus' to list the DALI devices.")
 
+    @property
+    def SIEMENS_DALI2_OUTDATED(self) -> str:
+        return _("The DALI devices may have other addresses now. Read them again.")
+
+    @property
+    def SIEMENS_DALI2_CONFIRM_SCAN(self) -> str:
+        return _(
+            "The scan may give short addresses to DALI devices that have none. This cannot be undone. Scan the bus?"
+        )
+
+    @property
+    def SIEMENS_DALI2_CONFIRM_ADDRESS(self) -> str:
+        return _(
+            "The DALI device with the short address {old} gets the short address {new}. The bus is scanned before and after, which may give short addresses to devices that have none. This cannot be undone. Change the address?"
+        )
+
     def SIEMENS_DALI_PRESENT_COUNT(self, count: int) -> str:
         return _.plural(
             "{count} ECG present on line {line}",
@@ -4946,6 +4962,70 @@ class ProjectStrings:
     @property
     def BTN_RESTART_DEVICE(self) -> str:
         return _("Restart")
+
+    @property
+    def BTN_PROGRAMMING_LED_ON(self) -> str:
+        return _("Switch Programming LED On")
+
+    @property
+    def BTN_PROGRAMMING_LED_OFF(self) -> str:
+        return _("Switch Programming LED Off")
+
+    @property
+    def PROGRAMMING_LED_HINT(self) -> str:
+        # The time is editor_gui.programming_led.ON_SECONDS.
+        return _(
+            "Shows which of several devices this one is. While its programming LED is on, the "
+            "device is in programming mode. The LED goes off by itself after 10 minutes, before a "
+            "download, and when you disconnect, close the project or exit."
+        )
+
+    @property
+    def PROGRAMMING_LED_OTHER_FIRST(self) -> str:
+        return _("The programming LED of {device} is switched off first.")
+
+    @property
+    def PROGRAMMING_LED_IS_ON(self) -> str:
+        return _("The programming LED is on and goes off in {time}.")
+
+    @property
+    def PROGRAMMING_LED_UNCONFIRMED(self) -> str:
+        return _(
+            "{device} did not confirm that its programming LED is off. If it is still on, the "
+            "device may take the next individual address that is assigned. Check the LED on the "
+            "device."
+        )
+
+    @property
+    def PROGRAMMING_LED_STILL_ON(self) -> str:
+        return _(
+            "The programming LED of {device} is on and could not be switched off. The device "
+            "would take the address meant for another one. Press its programming button, then "
+            "try again."
+        )
+
+    @property
+    def PROGRAMMING_LED_CHECK_FIRST(self) -> str:
+        return _(
+            "{device} did not confirm that its programming LED is off, and may take the address "
+            "meant for another device. Check the LED on the device, then try again."
+        )
+
+    @property
+    def PROGRAMMING_LED_UNKNOWN_TYPE(self) -> str:
+        return _(
+            "The programming LED of {address} can't be switched from here: the editor does not "
+            "know how for this type of device ({mask}). Press the programming button on the "
+            "device instead."
+        )
+
+    @property
+    def PROGRAMMING_LED_BUS_BUSY(self) -> str:
+        return _("Not possible while a bus operation is running or waiting")
+
+    @property
+    def PROGRAMMING_LED_WRITES_BLOCKED(self) -> str:
+        return _("Block Bus Writes is on (Settings > Connection)")
 
     @property
     def BTN_RESET_DEVICE(self) -> str:
@@ -5635,6 +5715,102 @@ class ProjectStrings:
     @property
     def PREFLIGHT_PROP_LABEL(self) -> str:
         return _("Object {object} property {property}")
+
+    # The differences of a programming test by setting, link and group object.
+    @property
+    def PREFLIGHT_TAB_DIFFERENCES(self) -> str:
+        return _("Differences ({count})")
+
+    @property
+    def PREFLIGHT_TAB_MEMORY(self) -> str:
+        return _("Memory ({count})")
+
+    @property
+    def PREFLIGHT_COL_SETTING(self) -> str:
+        return _("Setting")
+
+    @property
+    def PREFLIGHT_COL_DEVICE(self) -> str:
+        return _("In the Device")
+
+    @property
+    def PREFLIGHT_COL_PROJECT(self) -> str:
+        return _("In the Project")
+
+    # {name}: a parameter the parameter view does not show.
+    @property
+    def PREFLIGHT_HIDDEN_SETTING(self) -> str:
+        return _("{name} (not shown in the parameters)")
+
+    @property
+    def PREFLIGHT_ON(self) -> str:
+        return _("On")
+
+    @property
+    def PREFLIGHT_OFF(self) -> str:
+        return _("Off")
+
+    # {bytes}: what the device holds, in hex (0x1f).
+    @property
+    def PREFLIGHT_NO_VALUE(self) -> str:
+        return _("{bytes} (not a valid value)")
+
+    # What the device holds there, which it did not return.
+    @property
+    def PREFLIGHT_NOT_READ(self) -> str:
+        return _("Not read")
+
+    # {bytes}: the part of the setting the download writes, as the device holds it, in hex.
+    @property
+    def PREFLIGHT_PARTLY(self) -> str:
+        return _("{bytes} (only part of the value)")
+
+    @property
+    def PREFLIGHT_SHARED_TOOLTIP(self) -> str:
+        return _(
+            "Other settings use the same place in the device's memory. If the device is set up "
+            "differently, the value shown belongs to one of them."
+        )
+
+    @property
+    def PREFLIGHT_OBJECT(self) -> str:
+        return _("Group object {number}: {name}")
+
+    @property
+    def PREFLIGHT_OBJECT_NUMBER(self) -> str:
+        return _("Group object {number}")
+
+    # {object}: PREFLIGHT_OBJECT or PREFLIGHT_OBJECT_NUMBER.
+    @property
+    def PREFLIGHT_OBJECT_FLAGS(self) -> str:
+        return _("{object} (flags, priority, length)")
+
+    # A group address of the device's table no group object is linked to.
+    @property
+    def PREFLIGHT_ADDRESS(self) -> str:
+        return _("Group address {address}")
+
+    @property
+    def PREFLIGHT_ONLY_DEVICE(self) -> str:
+        return _("Only in the device")
+
+    @property
+    def PREFLIGHT_ONLY_PROJECT(self) -> str:
+        return _("Only in the project")
+
+    # How a linked group object uses the group address.
+    @property
+    def PREFLIGHT_LINK_SENDING(self) -> str:
+        return _("Sends on it")
+
+    @property
+    def PREFLIGHT_LINK_RECEIVING(self) -> str:
+        return _("Only receives")
+
+    # {location}: PREFLIGHT_MEM_LABEL or another place.
+    @property
+    def PREFLIGHT_UNASSIGNED(self) -> str:
+        return _("Not assigned to a setting: {location}")
 
     @property
     def DEVICE_FILTER_HINT(self) -> str:
@@ -6757,7 +6933,7 @@ class ProjectStrings:
 
     @property
     def DEVICE_NOT_RESPONDING(self) -> str:
-        return _("The device did not respond ({detail}).")
+        return _("The device did not respond.")
 
     @property
     def DEVICE_BUSY(self) -> str:
@@ -6777,13 +6953,13 @@ class ProjectStrings:
     @property
     def ADDRESS_USED_BY_OTHER_DEVICE(self) -> str:
         return _(
-            "A device already uses the address {address}, but it cannot be programmed "
-            "({detail}). Check which device it is."
+            "A device already uses the address {address}, but it cannot be programmed. "
+            "Check which device it is."
         )
 
     @property
     def INTERFACE_NOT_CONFIRMING(self) -> str:
-        return _("The interface did not confirm sending in time ({detail}).")
+        return _("The interface did not confirm sending in time.")
 
     @property
     def CONNECTION_LOST(self) -> str:
@@ -6799,10 +6975,228 @@ class ProjectStrings:
 
     @property
     def COMMUNICATION_PATH_NOT_OPENED(self) -> str:
-        # {coupler}: the individual address of a coupler on the way to the device; {detail}: why
+        # {coupler}: the individual address of a coupler on the way to the device
         return _(
-            "The communication path through the coupler {coupler} could not be opened "
-            "({detail}). Check the coupler and its security settings."
+            "The communication path through the coupler {coupler} could not be opened. "
+            "Check the coupler and its security settings."
+        )
+
+    @property
+    def NO_DEVICE_IN_PROGRAMMING_MODE(self) -> str:
+        return _(
+            "No device is in programming mode. Press the programming button of the device, "
+            "then start the operation again."
+        )
+
+    @property
+    def SEVERAL_IN_PROGRAMMING_MODE(self) -> str:
+        return _(
+            "More than one device is in programming mode. End the programming mode of the "
+            "others, then start the operation again."
+        )
+
+    @property
+    def OTHER_IN_PROGRAMMING_MODE(self) -> str:
+        return _(
+            "The device in programming mode has the address {found}, not {expected}. End "
+            "its programming mode, then start the operation again."
+        )
+
+    @property
+    def PROGRAMMING_MODE_LEFT_ON(self) -> str:
+        return _(
+            "The device at {address} may still be in programming mode. If its programming "
+            "LED is on, press its programming button. Otherwise it may take the next "
+            "address that is downloaded."
+        )
+
+    @property
+    def SERIAL_NUMBER_NOT_FOUND(self) -> str:
+        return _(
+            "No device with the serial number {serial} answers. Check the serial number in "
+            "the project, and that the device is powered and can be reached from this "
+            "interface (line, coupler)."
+        )
+
+    @property
+    def SERIAL_NUMBER_NOT_READABLE(self) -> str:
+        return _(
+            "The serial number of the device at {address} could not be read, but the device"
+            " gets its new address by it. Check that it is the right device, then start the"
+            " operation again."
+        )
+
+    @property
+    def ADDRESS_NOT_TAKEN(self) -> str:
+        return _(
+            "The device with the serial number {serial} did not confirm the address "
+            "{address}. Check that it is powered and can be reached, then start the "
+            "operation again."
+        )
+
+    @property
+    def SERIAL_NUMBER_DIFFERS(self) -> str:
+        return _(
+            "The device has the serial number {found}, the project has {stored} for it. "
+            "Check that it is the right device, or correct the serial number in the "
+            "project."
+        )
+
+    @property
+    def SERIAL_NUMBER_NOT_COMPARED(self) -> str:
+        return _(
+            "The device in programming mode did not tell its serial number, so it may not "
+            "be the device with the serial number {stored}. Check that it is the right "
+            "device, then start the operation again."
+        )
+
+    @property
+    def ADDRESS_TAKEN(self) -> str:
+        return _(
+            "Another device already uses the address {address}. Give one of the two another"
+            " address, then start the operation again."
+        )
+
+    @property
+    def KEYS_NOT_ACCEPTED(self) -> str:
+        return _(
+            "The device answered none of the keys known for it. Check that it is the right "
+            "device, and that its device certificate in the project or the loaded keyring "
+            "belongs to it."
+        )
+
+    @property
+    def BACKBONE_KEY_NOT_WRITTEN(self) -> str:
+        return _(
+            "The key of the secured IP backbone is only given to a secured device. Add the "
+            "device certificate of this device to the project, then download it completely."
+        )
+
+    @property
+    def ADDRESS_NOT_CONFIRMED(self) -> str:
+        return _(
+            "The address {address} was written, but no device can be reached there. Check "
+            "which address the device has now, then start the operation again."
+        )
+
+    @property
+    def NO_ANSWER_AFTER_RESTART(self) -> str:
+        return _(
+            "The device got the address {address}, but did not answer any more after its "
+            "restart. Nothing of its application was written. Start the download again once"
+            " the device is running."
+        )
+
+    @property
+    def DEVICE_STOPPED_ANSWERING(self) -> str:
+        return _(
+            "The device at {address} stopped responding. Start the operation again."
+        )
+
+    @property
+    def CONNECTION_DISTURBED(self) -> str:
+        return _(
+            "The connection to the device was disturbed. Start the operation again. If it "
+            "fails again, check the bus and the interface."
+        )
+
+    @property
+    def CONNECTION_ENDED(self) -> str:
+        return _(
+            "The device ended the connection. Another program may be connected to it. Try "
+            "again in a moment."
+        )
+
+    @property
+    def TELEGRAM_NOT_SENT(self) -> str:
+        return _(
+            "A telegram could not be sent. Check the connection to the interface, and that "
+            "the interface is connected to the bus."
+        )
+
+    @property
+    def DEVICE_TELEGRAMS_TOO_SHORT(self) -> str:
+        return _(
+            "The device only takes short telegrams, but this operation needs longer ones "
+            "(possible: {usable}, needed: {required}). Check that the application fits the "
+            "device."
+        )
+
+    @property
+    def CONNECTION_TELEGRAMS_TOO_SHORT(self) -> str:
+        return _(
+            "The connection only carries short telegrams, but this operation needs longer "
+            "ones (possible: {usable}, needed: {required}). Use an interface and couplers "
+            "that pass long telegrams."
+        )
+
+    @property
+    def UNEXPECTED_ANSWER(self) -> str:
+        return _(
+            "The device gave an unexpected answer. Start the operation again. If it fails "
+            "again, restart the device and check that the application fits it."
+        )
+
+    @property
+    def VALUE_DIFFERS(self) -> str:
+        return _(
+            "The device reports {read}, the application expects {expected} (object "
+            "{object}, property {property}). Check that the application fits the device."
+        )
+
+    @property
+    def CONTENT_DIFFERS(self) -> str:
+        return _(
+            "The device does not hold the data that is expected. Download it completely. If"
+            " that fails, check that the application fits the device."
+        )
+
+    @property
+    def ACCESS_REFUSED(self) -> str:
+        return _(
+            "The device refused access to a part of its data. Check that the application "
+            "fits the device."
+        )
+
+    @property
+    def MEMORY_NOT_ANSWERED(self) -> str:
+        return _(
+            "The device did not answer while its memory was read or written. Start the "
+            "operation again."
+        )
+
+    @property
+    def LOAD_STEP_FAILED(self) -> str:
+        return _(
+            "The device did not carry out a step of the operation. Restart it, then start "
+            "the operation again. If it fails again, check that the application fits the "
+            "device."
+        )
+
+    @property
+    def TOO_MANY_ENTRIES(self) -> str:
+        return _(
+            "The project has more group addresses, links or KNX Secure keys for this device"
+            " than it can hold. Remove some of them, then start the operation again."
+        )
+
+    @property
+    def TOOL_KEY_NOT_TAKEN(self) -> str:
+        return _(
+            "The device did not take its new Tool Key and still uses the one before. "
+            "Download it again."
+        )
+
+    @property
+    def PRODUCT_MESSAGE(self) -> str:
+        return _('Message of the manufacturer: "{text}".')
+
+    @property
+    def NO_RESPONSE_SECURE_HINT(self) -> str:
+        return _(
+            "It may also be secured with KNX Secure: then it only answers with its key. If "
+            "so, add its device certificate to the project, or load the keyring that has "
+            "its Tool Key."
         )
 
     @property
@@ -6895,6 +7289,70 @@ class ProjectStrings:
     @property
     def DEVICE_CHANGED(self) -> str:
         return _("Device changed while the operation was queued")
+
+    @property
+    def REFUSED_LINE_FULL(self) -> str:
+        return _(
+            "The device was not moved, because the line has no free individual address."
+        )
+
+    @property
+    def REFUSED_SEGMENT_GONE(self) -> str:
+        return _("The device was not moved, because the segment no longer exists.")
+
+    @property
+    def PLUGIN_CONFIG_MISSING(self) -> str:
+        return _("The project has no plug-in settings for {device}.")
+
+    @property
+    def PLUGIN_CONFIG_NOT_CHANGED(self) -> str:
+        return _(
+            "The change does not fit the plug-in settings stored for {device}. Nothing was changed."
+        )
+
+    @property
+    def PLUGIN_CHANGE_REFUSED(self) -> str:
+        return _("The change was not accepted: {error}")
+
+    @property
+    def PLUGIN_SETTINGS_UNREADABLE(self) -> str:
+        return _("The plug-in settings of {device} cannot be read and are not shown.")
+
+    @property
+    def SIEMENS_VALUE_INVALID(self) -> str:
+        return _("This value is not allowed here. Nothing was changed.")
+
+    @property
+    def SIEMENS_LIST_FULL(self) -> str:
+        return _("The list is full. Remove an entry first.")
+
+    @property
+    def SIEMENS_LINE_CURRENT(self) -> str:
+        return _(
+            "The devices on this DALI line would need more than 190 mA. Remove one first."
+        )
+
+    @property
+    def SIEMENS_LINE_ADDRESSES(self) -> str:
+        return _(
+            "The sensors on this DALI line would need more than 64 addresses. Remove one first."
+        )
+
+    @property
+    def GA_START_ADDRESS_INVALID(self) -> str:
+        return _(
+            "{address} is no valid group address. The next free addresses were used instead."
+        )
+
+    @property
+    def PRODUCT_HELP_UNAVAILABLE(self) -> str:
+        return _(
+            "The help and pictures of {device} cannot be read from its product file. Import the product again."
+        )
+
+    @property
+    def BUG_REPORT_NOT_OPENED(self) -> str:
+        return _("The form for the bug report could not be opened in a browser.")
 
     @property
     def DOWNLOAD_NOT_RECORDED(self) -> str:
@@ -7294,6 +7752,18 @@ class ProjectStrings:
     @property
     def SECURE_TABLES_NO_ROOM(self) -> str:
         return _("The security tables of {device} have no room for this change.")
+
+    @property
+    def SECURE_TABLES_TOO_SMALL(self) -> str:
+        return _("KNX Secure tables too small for the next download:")
+
+    @property
+    def SECURE_TABLES_KEYS_NEEDED(self) -> str:
+        return _("{device}: places for group keys: {places}, needed: {needed}")
+
+    @property
+    def SECURE_TABLES_SENDERS_NEEDED(self) -> str:
+        return _("{device}: places for senders: {places}, needed: {needed}")
 
     @property
     def SECURE_TABLES_COPY_NO_ROOM(self) -> str:

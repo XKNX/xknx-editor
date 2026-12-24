@@ -16,6 +16,7 @@ from typing import TYPE_CHECKING, Any, cast, get_args
 
 from editor_gui.device_plugins import parameters_in_plugin
 from editor_gui.plugins.mcp.context import McpContext, make_tool, require_project
+from editor_gui.plugins.mcp.full_tables import outgrown_tables
 from editor_gui.plugins.mcp.loaded_keys import removed_loaded_keys
 from editor_gui.plugins.mcp.tools import carel, smarttouch
 from editor_gui.plugins.mcp.tools.details import (
@@ -1063,6 +1064,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         atomic=true (default) stops on the first reported error, rolls back the applied project edits,
         and restores undo and redo history. Later operations are skipped.
         atomic=false continues, so applied=true can coexist with failures.
+        A result has security_tables_too_small, as for project_remove_device, when the operation
+        left a device too little room in its KNX Secure tables.
         ok counts successful handler returns even after rollback; inspect rolled_back and
         each result. An operation whose value is set already is "ok" too."""
         require_project(ctx)
@@ -1098,7 +1101,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                     continue
                 handler = handlers[op["op"]][1]
                 try:
-                    result = handler(op.get("params", {}) or {})
+                    with project.noticing_outgrown() as outgrown:
+                        result = handler(op.get("params", {}) or {})
+                    result = {**result, **outgrown_tables(outgrown)}
                     results.append(
                         {"index": i, "op": op["op"], "status": "ok", "result": result}
                     )

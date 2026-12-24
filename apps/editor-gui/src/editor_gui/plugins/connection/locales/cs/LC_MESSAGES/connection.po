@@ -645,3 +645,78 @@ msgstr "Soubor nelze zapsat: {error}"
 
 msgid "Device {device} is queued for programming or is being programmed. Wait for it to finish or cancel the operation."
 msgstr "Zařízení {device} čeká ve frontě na programování nebo se právě programuje. Počkejte na dokončení nebo operaci zrušte."
+
+msgid "Not connected to the bus. Connect in the Gateway menu first."
+msgstr "Žádné připojení ke sběrnici. Nejprve se připojte v nabídce Brána."
+
+msgid "Nothing was written to the bus, because Block Bus Writes is on (Settings > Connection)."
+msgstr "Na sběrnici nebylo nic zapsáno, protože je zapnuto „Blokovat zápisy na sběrnici“ (Nastavení > Připojení)."
+
+msgid "The editor can only read this DALI gateway so far. Nothing was written to it."
+msgstr "Editor zatím může tuto bránu DALI pouze číst. Nic do ní nebylo zapsáno."
+
+msgid "The operation was not started, because the project was closed."
+msgstr "Operace nebyla spuštěna, protože byl projekt zavřen."
+
+msgid "Another operation is running on the bus. Try again when it has ended."
+msgstr "Na sběrnici běží jiná operace. Zkuste to znovu, až skončí."
+
+msgid "{device} has no individual address. Give it one first."
+msgstr "{device} nemá individuální adresu. Nejprve ji přidělte."
+
+msgid "The individual address {device} has now is missing. Enter it first."
+msgstr "Chybí individuální adresa, kterou má {device} nyní. Nejprve ji zadejte."
+
+msgid "{device} can only be programmed with the manufacturer's plug-in."
+msgstr "{device} lze programovat jen pomocí pluginu výrobce."
+
+msgid "Programming only the individual address cannot be tested."
+msgstr "Programování samotné individuální adresy nelze otestovat."
+
+msgid "The operation was not started, because the way to the device could not be prepared: {error}"
+msgstr "Operace nebyla spuštěna, protože se nepodařilo připravit cestu k zařízení: {error}"
+
+msgid "The loaded keyring has no key for {device}, so the device is accessed without KNX Secure. If it was commissioned securely, load its keyring first."
+msgstr "Načtená klíčenka nemá klíč pro {device}, proto se k zařízení přistupuje bez KNX Secure. Pokud bylo uvedeno do provozu zabezpečeně, nejprve načtěte jeho klíčenku."
+
+msgid "The value was not sent to {address}: no securely commissioned device can send it. Commission a device that sends to this address first."
+msgstr "Hodnota nebyla odeslána na {address}: nemůže ji odeslat žádné zabezpečeně zprovozněné zařízení. Nejprve zprovozněte zařízení, které na tuto adresu vysílá."
+
+msgid "{address} was not read: no securely commissioned device can send the request. Commission a device that sends to this address first."
+msgstr "Adresa {address} nebyla přečtena: požadavek nemůže odeslat žádné zabezpečeně zprovozněné zařízení. Nejprve zprovozněte zařízení, které na tuto adresu vysílá."
+
+msgid "The device {sender} did not send the secured telegram to {address}: {error}"
+msgstr "Zařízení {sender} neodeslalo zabezpečený telegram na {address}: {error}"
+
+msgid "The telegram is damaged and was not sent."
+msgstr "Telegram je poškozený a nebyl odeslán."
+
+msgid "Nothing was sent, because the group address is protected (Settings > Connection)."
+msgstr "Nic nebylo odesláno, protože skupinová adresa je chráněná (Nastavení > Připojení)."
+
+msgid "The interface did not confirm the telegram. Check the connection to the bus."
+msgstr "Rozhraní telegram nepotvrdilo. Zkontrolujte připojení ke sběrnici."
+
+msgid "The telegram was not sent: {error}"
+msgstr "Telegram nebyl odeslán: {error}"
+
+msgid "The DALI gateway {address} did not keep everything that was written. Repeat the operation."
+msgstr "Brána DALI {address} neuchovala vše, co bylo zapsáno. Opakujte operaci."
+
+msgid "No gateway address is set. Enter one or choose an interface in the Gateway menu."
+msgstr "Není nastavena adresa brány. Zadejte ji nebo vyberte rozhraní v nabídce Brána."
+
+msgid "Could not connect to {target}: {error}"
+msgstr "Nepodařilo se připojit k {target}: {error}"
+
+msgid "No KNX interface was found on the network. Check that it is switched on, or enter its address in the Gateway menu."
+msgstr "V síti nebylo nalezeno žádné rozhraní KNX. Zkontrolujte, zda je zapnuté, nebo zadejte jeho adresu v nabídce Brána."
+
+msgid "The search for KNX interfaces failed: {error}"
+msgstr "Hledání rozhraní KNX selhalo: {error}"
+
+msgid "The USB interface {interface} is not plugged in. Plug it in or choose another connection."
+msgstr "Rozhraní USB {interface} není připojeno. Připojte je nebo vyberte jiné připojení."
+
+msgid "{entry} is no group address and is not protected. Correct the protected group addresses in Settings > Connection."
+msgstr "{entry} není skupinová adresa a není chráněna. Opravte chráněné skupinové adresy v Nastavení > Připojení."
