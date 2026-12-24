@@ -58,6 +58,7 @@ from editor_gui.widgets.description import (
     description_icon,
     description_icon_width,
     render_description,
+    row_details_wanted,
     secure_icon,
     secure_icon_width,
     shows_description_icon,
@@ -886,7 +887,7 @@ class GroupAddressesPanel:
             clicked = row_selectable(
                 f"{name}##ga{ga.id}", selected, imgui.SelectableFlags_.allow_overlap
             )[0]
-            hovered = imgui.is_item_hovered()
+            hovered = row_details_wanted()
             if imgui.is_item_active():
                 self._held_ga_id = ga.id
             if clicked or keyboard_moved_here():

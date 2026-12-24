@@ -351,3 +351,30 @@ msgstr "(nu este oferit pentru descărcare)"
 
 msgid "The online catalog offers this product for download in no market. Load the manufacturer's .knxprod file with {menu} > {command} instead."
 msgstr "Catalogul online nu oferă acest produs pentru descărcare pe nicio piață. Încărcați în schimb fișierul .knxprod al producătorului cu {menu} > {command}."
+
+msgid "Quantity"
+msgstr "Cantitate"
+
+msgid "Adding {count} device…"
+msgid_plural "Adding {count} devices…"
+msgstr[0] "Se adaugă {count} dispozitiv…"
+msgstr[1] "Se adaugă {count} dispozitive…"
+msgstr[2] "Se adaugă {count} de dispozitive…"
+
+msgid "Added {count} device: {name}"
+msgid_plural "Added {count} devices: {name}"
+msgstr[0] "{count} dispozitiv adăugat: {name}"
+msgstr[1] "{count} dispozitive adăugate: {name}"
+msgstr[2] "{count} de dispozitive adăugate: {name}"
+
+msgid "Added {added} of {count} device: {name}."
+msgid_plural "Added {added} of {count} devices: {name}."
+msgstr[0] "Adăugate {added} din {count} dispozitiv: {name}."
+msgstr[1] "Adăugate {added} din {count} dispozitive: {name}."
+msgstr[2] "Adăugate {added} din {count} de dispozitive: {name}."
+
+msgid "The line has no free individual address left."
+msgstr "Linia nu mai are nicio adresă fizică liberă."
+
+msgid "The certificate of each device is asked for when it is downloaded."
+msgstr "Certificatul fiecărui dispozitiv este cerut la programarea acestuia."

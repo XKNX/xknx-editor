@@ -62,7 +62,11 @@ from editor_gui.plugins.project.ui.tree_drag import (
     dragged_ids,
     drop_target,
 )
-from editor_gui.widgets.description import render_description, render_device_marks
+from editor_gui.widgets.description import (
+    render_description,
+    render_device_marks,
+    row_details_wanted,
+)
 from editor_gui.widgets.dialog import (
     begin_dialog,
     close_dialogs_here,
@@ -1067,7 +1071,7 @@ class SpacesPanel:
             self._clear_selection()
             self._device_place = place
             self._on_select_device_id(device.id)
-        hovered = imgui.is_item_hovered()  # capture before the context menu below
+        hovered = row_details_wanted()  # capture before the context menu below
         drag_source(Dragged("device", (device.id,)), leaf)
         has_menu = (
             bool(device.individual_address)

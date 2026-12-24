@@ -326,3 +326,30 @@ msgid "%(count)d device was added without the parts that could not be read; they
 msgid_plural "%(count)d devices were added without the parts that could not be read; they are named in the Result column."
 msgstr[0] "%(count)d laite lisättiin ilman osia, joita ei voitu lukea; ne näkyvät sarakkeessa ”Tulos”."
 msgstr[1] "%(count)d laitetta lisättiin ilman osia, joita ei voitu lukea; ne näkyvät sarakkeessa ”Tulos”."
+
+msgid "Name"
+msgstr "Nimi"
+
+msgid "Note"
+msgstr "Huomautus"
+
+msgid "Devices That Did Not Answer (%(count)d)"
+msgstr "Laitteet, jotka eivät vastanneet (%(count)d)"
+
+msgid "The project has these devices, but nothing answered at their addresses. Possible reasons: no power, not connected to the bus, another address than in the project, or a coupler in between that does not pass the telegrams on."
+msgstr "Projektissa on nämä laitteet, mutta mikään ei vastannut niiden osoitteissa. Mahdollisia syitä: ei virtaa, ei kytketty väylään, eri osoite kuin projektissa tai välissä oleva yhdistin, joka ei välitä sähkeitä eteenpäin."
+
+msgid "According to the project never programmed with this address: it cannot answer there yet"
+msgstr "Projektin mukaan laitetta ei ole koskaan ohjelmoitu tähän osoitteeseen: se ei voi vielä vastata siinä"
+
+msgid "Devices That Could Not Be Read (%(count)d)"
+msgstr "Laitteet, joita ei voitu lukea (%(count)d)"
+
+msgid "A device responded at these addresses, but its data could not be read."
+msgstr "Näissä osoitteissa laite reagoi, mutta sen tietoja ei voitu lukea."
+
+msgid "Only a part of the range was scanned. Nothing is known about the other addresses."
+msgstr "Vain osa alueesta käytiin läpi. Muista osoitteista ei tiedetä mitään."
+
+msgid "The connection to the interface was interrupted during the scan. Addresses that did not answer from then on are not listed."
+msgstr "Yhteys liitäntään katkesi haun aikana. Osoitteita, jotka eivät vastanneet sen jälkeen, ei näytetä."

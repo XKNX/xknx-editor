@@ -12,13 +12,22 @@ from __future__ import annotations
 import contextlib
 from collections.abc import Callable, Iterator
 from dataclasses import dataclass
+from enum import Enum
 from typing import TYPE_CHECKING
 
-from xknx.exceptions import ManagementConnectionError, XKNXException
+from xknx.exceptions import (
+    CommunicationError,
+    ManagementConnectionError,
+    XKNXException,
+)
 from xknx.telegram import IndividualAddress
 
 from xknxeditor.download import DeviceProgrammer
-from xknxeditor.download.errors import DownloadError
+from xknxeditor.download.errors import (
+    DownloadError,
+    FrameNotSent,
+    ManagementAckTimeout,
+)
 from xknxeditor.download.session import connect
 
 from .identify import AppId, read_application_id
@@ -39,6 +48,40 @@ class DiscoveredDevice:
 
     address: str
     mask_version: int
+
+
+class ProbeOutcome(Enum):
+    """What a probe of an address found."""
+
+    ANSWERED = "answered"
+    # Nobody took the connection, although everything was sent.
+    SILENT = "silent"
+    # A device took the connection, or ended it, but gave no usable answer.
+    UNREADABLE = "unreadable"
+    # The address was not asked, or not completely: the interface did not send a telegram.
+    NOT_ASKED = "not_asked"
+
+
+@dataclass(frozen=True, slots=True)
+class Probe:
+    """The result of :func:`probe_and_identify`: ``device`` is set when it answered, and its
+    ``app_id`` is ``None`` for an unprogrammed device."""
+
+    outcome: ProbeOutcome
+    device: DiscoveredDevice | None = None
+    app_id: AppId | None = None
+
+
+def _failed_outcome(error: Exception) -> ProbeOutcome:
+    """What the ``error`` of an exchange over an opened connection says about the address. Opening
+    one says nothing: a T_Connect is not acknowledged."""
+    if isinstance(error, ManagementAckTimeout):
+        return ProbeOutcome.SILENT
+    if isinstance(error, FrameNotSent | CommunicationError) or isinstance(
+        error.__cause__, CommunicationError
+    ):
+        return ProbeOutcome.NOT_ASKED
+    return ProbeOutcome.UNREADABLE
 
 
 def iter_addresses(
@@ -83,32 +126,31 @@ async def probe_device(
     return DiscoveredDevice(address=str(target), mask_version=mask_version)
 
 
-async def probe_and_identify(
-    xknx: XKNX, address: IndividualAddressableType
-) -> tuple[DiscoveredDevice | None, AppId | None]:
+async def probe_and_identify(xknx: XKNX, address: IndividualAddressableType) -> Probe:
     """Probe an address and read its application id over a single connection.
 
     Reading the descriptor and the application id on one connection (rather than
     reconnecting for each) avoids the reconnect race that makes rapid scans flaky:
     a fresh connect right after a disconnect can read stale or truncated data.
-    Returns ``(None, None)`` when nothing answers, or ``(device, app_id)`` where
-    ``app_id`` is ``None`` for an unprogrammed device.
+    Without a device, the outcome tells whether nobody was there, a device could not be read or
+    the address was not asked.
     """
     target = IndividualAddress(address)
     try:
         connection = await connect(xknx, target)
     except _PROBE_ERRORS:
-        return None, None
+        return Probe(ProbeOutcome.NOT_ASKED)
     try:
         programmer = DeviceProgrammer(connection)
         mask_version = await programmer.read_device_descriptor()
         app_id = await read_application_id(programmer, mask_version=mask_version)
-    except _PROBE_ERRORS:
-        return None, None
+    except _PROBE_ERRORS as exc:
+        return Probe(_failed_outcome(exc))
     finally:
         with contextlib.suppress(*_PROBE_ERRORS):
             await xknx.management.disconnect(target)
-    return DiscoveredDevice(address=str(target), mask_version=mask_version), app_id
+    device = DiscoveredDevice(address=str(target), mask_version=mask_version)
+    return Probe(ProbeOutcome.ANSWERED, device, app_id)
 
 
 async def scan_bus(

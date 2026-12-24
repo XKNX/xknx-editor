@@ -441,7 +441,6 @@ class ProjectPlugin:
             on_master_reset_device=self._master_reset_device,
             programming_led=ProgrammingLedActions(
                 current=lambda: api.connection.programming_led.led,
-                refusal=self.operations.programming_led_refusal,
                 switch=self._switch_programming_led,
             ),
             suggest_ga=self._suggest_ga_for_object,
@@ -452,6 +451,7 @@ class ProjectPlugin:
             group_style=lambda: api.project.group_address_style,
             next_free_sub=self._next_free_sub,
             get_ga_range_tree=api.project.get_group_range_tree,
+            dpt_names=lambda: cached_master_names(api.connection.master),
             render_dali=self._render_dali_tab,
             render_gira_dali=self._render_gira_dali_tab,
             render_siemens_dali=self._render_siemens_dali_tab,
@@ -1413,7 +1413,7 @@ class ProjectPlugin:
 
     def _switch_programming_led(self, device: "Device", on: bool) -> None:
         if on:
-            self.operations.enqueue_action(device.node_id, "programming_led_on")
+            self.operations.enqueue_action(device.node_id, "programming_mode_on")
         else:
             self.operations.queue_programming_led_off()
 

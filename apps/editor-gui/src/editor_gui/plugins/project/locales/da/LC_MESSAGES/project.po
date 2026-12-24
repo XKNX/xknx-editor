@@ -1608,6 +1608,9 @@ msgstr "Producenten konfigurerer denne enhed med sin egen plugin-dialog; indstil
 msgid "The manufacturer programs this device with its own plugin; the standard download is used here."
 msgstr "Producenten programmerer denne enhed med sit eget plugin; her bruges standarddownloaden."
 
+msgid "The manufacturer programs this device with its own plugin, which may write more to it than the standard download. The standard download is enough only if the device has already been programmed with the plugin and has not been unloaded since."
+msgstr "Producenten programmerer denne enhed med sit eget plugin, som kan skrive mere til den end standarddownloaden. Standarddownloaden er kun nok, hvis enheden allerede er blevet programmeret med pluginet, og programmet ikke er blevet fjernet siden."
+
 msgid "The manufacturer keeps part of this device's data with its own plugin, which is not available here."
 msgstr "Producenten håndterer en del af denne enheds data med sit eget plugin, som ikke er tilgængeligt her."
 
@@ -5984,6 +5987,15 @@ msgstr "Nulstillingen blev sendt, men enheden bekræftede den ikke. Nogle enhede
 msgid "The restart was sent, but the device did not confirm it. Some devices ignore this command, others restart without confirming it, so check the device. If it did not restart, use “{button}”."
 msgstr "Genstarten blev sendt, men enheden bekræftede den ikke. Nogle enheder ignorerer denne kommando, andre genstarter uden at bekræfte den, så kontrollér enheden. Hvis enheden ikke genstartede, så brug “{button}”."
 
+msgid "The restart was sent, but the connection was disturbed. Check whether the device restarted, and restart it again if it did not."
+msgstr "Genstarten blev sendt, men forbindelsen blev forstyrret. Kontrollér, om enheden er genstartet, og genstart den igen, hvis den ikke er."
+
+msgid "The operation is complete, but the connection was disturbed when the device was restarted. Check whether the device restarted. If it did not, use “{button}”."
+msgstr "Handlingen er færdig, men forbindelsen blev forstyrret, da enheden blev genstartet. Kontrollér, om enheden er genstartet. Hvis ikke, skal du bruge “{button}”."
+
+msgid "The operation is complete, but the device did not take the restart and is still running as before. Use “{button}”. If that does not help, disconnect the device from the bus for a moment."
+msgstr "Handlingen er færdig, men enheden udførte ikke genstarten og kører videre som før. Brug “{button}”. Hvis det ikke hjælper, skal du afbryde enheden fra bussen et øjeblik."
+
 msgid "The device refused the reset (error code {code})."
 msgstr "Enheden afviste nulstillingen (fejlkode {code})."
 
@@ -6008,6 +6020,9 @@ msgstr "Editorens lokale kopi af {home} er beskadiget, så filen på netværksdr
 msgid "{home} cannot be reached. The editor's local copy was opened instead."
 msgstr "{home} kan ikke nås. Editorens lokale kopi blev åbnet i stedet."
 
+msgid "The editor cannot write to the folder {path}, so it can only work on a local copy of the project. Your changes stay in this copy until the folder can be written to. To save the project somewhere else, use {save_as}."
+msgstr "Editoren kan ikke skrive til mappen {path} og kan derfor kun arbejde på en lokal kopi af projektet. Dine ændringer bliver i denne kopi, indtil der kan skrives til mappen. Brug {save_as} for at gemme projektet et andet sted."
+
 msgid "The project could not be written to {home}: {error}\nYour changes are kept in the editor's local copy. To try again, open the project and close it."
 msgstr "Projektet kunne ikke skrives til {home}: {error}\nDine ændringer er bevaret i editorens lokale kopi. Åbn projektet og luk det for at prøve igen."
 
@@ -6020,20 +6035,14 @@ msgstr "Sammenkædet: {addresses}"
 msgid "Pairs that already share a group address are left out, unless you enter a new one."
 msgstr "Par, der allerede deler en gruppeadresse, udelades, medmindre du angiver en ny."
 
-msgid "Switch Programming LED On"
-msgstr "Tænd programmerings-LED"
+msgid "Switch Programming Mode On"
+msgstr "Slå programmeringstilstand til"
 
-msgid "Switch Programming LED Off"
-msgstr "Sluk programmerings-LED"
+msgid "Switch Programming Mode Off"
+msgstr "Slå programmeringstilstand fra"
 
-msgid "Shows which of several devices this one is. While its programming LED is on, the device is in programming mode. The LED goes off by itself after 10 minutes, before a download, and when you disconnect, close the project or exit."
-msgstr "Viser, hvilken af flere enheder dette er. Mens programmerings-LED'en lyser, er enheden i programmeringstilstand. LED'en slukker af sig selv efter 10 minutter, før en download, og når du afbryder forbindelsen, lukker projektet eller afslutter."
-
-msgid "The programming LED of {device} is switched off first."
-msgstr "Programmerings-LED'en på {device} slukkes først."
-
-msgid "The programming LED is on and goes off in {time}."
-msgstr "Programmerings-LED'en lyser og slukker om {time}."
+msgid "The device is in programming mode, its programming LED is on. This ends in {time}."
+msgstr "Enheden er i programmeringstilstand, og dens programmerings-LED lyser. Det slutter om {time}."
 
 msgid "{device} did not confirm that its programming LED is off. If it is still on, the device may take the next individual address that is assigned. Check the LED on the device."
 msgstr "{device} bekræftede ikke, at dens programmerings-LED er slukket. Hvis den stadig lyser, kan enheden overtage den næste individuelle adresse, der tildeles. Kontrollér LED'en på enheden."
@@ -6043,12 +6052,6 @@ msgstr "Programmerings-LED'en på {device} lyser og kunne ikke slukkes. Enheden 
 
 msgid "The programming LED of {address} can't be switched from here: the editor does not know how for this type of device ({mask}). Press the programming button on the device instead."
 msgstr "Programmerings-LED'en på {address} kan ikke skiftes herfra: Editoren ved ikke, hvordan det gøres for denne enhedstype ({mask}). Tryk i stedet på programmeringsknappen på enheden."
-
-msgid "Not possible while a bus operation is running or waiting"
-msgstr "Ikke muligt, mens en bushandling kører eller venter"
-
-msgid "Block Bus Writes is on (Settings > Connection)"
-msgstr "“Bloker skrivning til bussen” er slået til (Indstillinger > Forbindelse)"
 
 msgid "{device} did not confirm that its programming LED is off, and may take the address meant for another device. Check the LED on the device, then try again."
 msgstr "{device} bekræftede ikke, at dens programmerings-LED er slukket, og kan overtage den adresse, der er beregnet til en anden enhed. Kontrollér LED'en på enheden, og prøv igen."
@@ -6248,6 +6251,9 @@ msgstr "Adressen {address} blev skrevet, men ingen enhed kan nås der. Kontroll�
 
 msgid "The device got the address {address}, but did not answer any more after its restart. Nothing of its application was written. Start the download again once the device is running."
 msgstr "Enheden fik adressen {address}, men svarede ikke mere efter genstarten. Intet af dens applikation blev skrevet. Start programmeringen igen, når enheden kører."
+
+msgid "The device at {address} did not take the restart and is still running as before. Start the operation again. If it fails again, disconnect the device from the bus for a moment."
+msgstr "Enheden med adressen {address} udførte ikke genstarten og kører videre som før. Start handlingen igen. Hvis den mislykkes igen, skal du afbryde enheden fra bussen et øjeblik."
 
 msgid "The device at {address} stopped responding. Start the operation again."
 msgstr "Enheden med adressen {address} svarer ikke længere. Start handlingen igen."

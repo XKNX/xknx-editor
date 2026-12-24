@@ -745,6 +745,12 @@ msgstr "Această locație se află pe o unitate de rețea:\n{home}\n\nFișierele
 msgid "Use a Local Copy"
 msgstr "Utilizare copie locală"
 
+msgid "Folder Not Writable"
+msgstr "Nu se poate scrie în folder"
+
+msgid "The editor cannot write to this folder:\n{folder}\n\nChoose another folder for the project."
+msgstr "Editorul nu poate scrie în acest folder:\n{folder}\n\nAlegeți alt folder pentru proiect."
+
 msgid "Two Versions of the Project"
 msgstr "Două versiuni ale proiectului"
 

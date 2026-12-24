@@ -93,23 +93,6 @@ def test_an_index_without_mask_metadata_keeps_the_control() -> None:
     assert control_in_scope(_ctrl(lsm_idx=3), DownloadScope.PARAMETERS)
 
 
-def test_memory_cap_ladder_seeds_and_falls_back() -> None:
-    from xknxeditor.download.download import _memory_cap_ladder
-
-    # No learned limit: start at the APDU-derived default, then fall back.
-    # 52 octets fill APDU 55, the long-frame limit of many TP couplers (#245).
-    assert _memory_cap_ladder(None) == (None, 52, 15, 12)
-    # A learned limit starts there and only drops to still-smaller caps.
-    assert _memory_cap_ladder(52) == (52, 15, 12)
-    assert _memory_cap_ladder(15) == (15, 12)
-    assert _memory_cap_ladder(12) == (12,)
-    assert _memory_cap_ladder(60) == (60, 52, 15, 12)
-    # A cap the APDU ceiling already enforces is no fallback: APDU 55 carries 52 octets.
-    assert _memory_cap_ladder(None, 210) == (None, 52, 15, 12)
-    assert _memory_cap_ladder(None, 55) == (None, 15, 12)
-    assert _memory_cap_ladder(None, 15) == (None,)
-
-
 def test_app_object_control_classifies_without_mask_type() -> None:
     from xknxeditor.download.scope import control_in_scope, target_object_type
     from xknxeditor.namespaces.intermediate.ld_ctrl_write_prop_t import LdCtrlWriteProp

@@ -1086,6 +1086,9 @@ msgstr "Výrobca konfiguruje toto zariadenie vlastným dialógom pluginu; nastav
 msgid "The manufacturer programs this device with its own plugin; the standard download is used here."
 msgstr "Výrobca programuje toto zariadenie vlastným pluginom; tu sa použije štandardné nahratie."
 
+msgid "The manufacturer programs this device with its own plugin, which may write more to it than the standard download. The standard download is enough only if the device has already been programmed with the plugin and has not been unloaded since."
+msgstr "Výrobca programuje toto zariadenie vlastným pluginom, ktorý doň môže zapísať viac než štandardné nahratie. Štandardné nahratie stačí len vtedy, ak už bolo zariadenie týmto pluginom naprogramované a odvtedy nebolo uvoľnené."
+
 msgid "The manufacturer keeps part of this device's data with its own plugin, which is not available here."
 msgstr "Výrobca spravuje časť údajov tohto zariadenia vlastným pluginom, ktorý tu nie je k dispozícii."
 
@@ -6075,6 +6078,15 @@ msgstr "Reset bol odoslaný, ale zariadenie ho nepotvrdilo. Niektoré zariadenia
 msgid "The restart was sent, but the device did not confirm it. Some devices ignore this command, others restart without confirming it, so check the device. If it did not restart, use “{button}”."
 msgstr "Reštart bol odoslaný, ale zariadenie ho nepotvrdilo. Niektoré zariadenia tento príkaz ignorujú, iné sa reštartujú bez potvrdenia, preto zariadenie skontrolujte. Ak sa zariadenie nereštartovalo, použite „{button}“."
 
+msgid "The restart was sent, but the connection was disturbed. Check whether the device restarted, and restart it again if it did not."
+msgstr "Reštart bol odoslaný, ale spojenie bolo narušené. Skontrolujte, či sa zariadenie reštartovalo, a ak nie, reštartujte ho znova."
+
+msgid "The operation is complete, but the connection was disturbed when the device was restarted. Check whether the device restarted. If it did not, use “{button}”."
+msgstr "Operácia je dokončená, ale spojenie bolo pri reštarte zariadenia narušené. Skontrolujte, či sa zariadenie reštartovalo. Ak nie, použite „{button}“."
+
+msgid "The operation is complete, but the device did not take the restart and is still running as before. Use “{button}”. If that does not help, disconnect the device from the bus for a moment."
+msgstr "Operácia je dokončená, ale zariadenie nevykonalo reštart a beží ďalej ako predtým. Použite „{button}“. Ak to nepomôže, odpojte zariadenie na chvíľu od zbernice."
+
 msgid "The device refused the reset (error code {code})."
 msgstr "Zariadenie reset odmietlo (kód chyby {code})."
 
@@ -6099,6 +6111,9 @@ msgstr "Lokálna kópia editora pre {home} je poškodená, preto bol otvorený s
 msgid "{home} cannot be reached. The editor's local copy was opened instead."
 msgstr "{home} nie je dostupný. Namiesto neho bola otvorená lokálna kópia editora."
 
+msgid "The editor cannot write to the folder {path}, so it can only work on a local copy of the project. Your changes stay in this copy until the folder can be written to. To save the project somewhere else, use {save_as}."
+msgstr "Editor nemôže zapisovať do priečinka {path}, preto môže pracovať iba s lokálnou kópiou projektu. Vaše zmeny zostanú v tejto kópii, kým sa do priečinka nebude dať zapisovať. Ak chcete projekt uložiť na iné miesto, použite {save_as}."
+
 msgid "The project could not be written to {home}: {error}\nYour changes are kept in the editor's local copy. To try again, open the project and close it."
 msgstr "Projekt sa nepodarilo zapísať do {home}: {error}\nVaše zmeny zostávajú v lokálnej kópii editora. Ak to chcete skúsiť znova, otvorte projekt a zatvorte ho."
 
@@ -6111,20 +6126,14 @@ msgstr "Prepojené: {addresses}"
 msgid "Pairs that already share a group address are left out, unless you enter a new one."
 msgstr "Páry, ktoré už majú spoločnú skupinovú adresu, sa vynechajú, ak nezadáte novú."
 
-msgid "Switch Programming LED On"
-msgstr "Zapnúť programovaciu LED"
+msgid "Switch Programming Mode On"
+msgstr "Zapnúť programovací režim"
 
-msgid "Switch Programming LED Off"
-msgstr "Vypnúť programovaciu LED"
+msgid "Switch Programming Mode Off"
+msgstr "Vypnúť programovací režim"
 
-msgid "Shows which of several devices this one is. While its programming LED is on, the device is in programming mode. The LED goes off by itself after 10 minutes, before a download, and when you disconnect, close the project or exit."
-msgstr "Ukáže, ktoré z viacerých zariadení je toto. Kým svieti programovacia LED, zariadenie je v programovacom režime. LED zhasne sama po 10 minútach, pred sťahovaním a keď sa odpojíte, zatvoríte projekt alebo program ukončíte."
-
-msgid "The programming LED of {device} is switched off first."
-msgstr "Najprv sa vypne programovacia LED zariadenia {device}."
-
-msgid "The programming LED is on and goes off in {time}."
-msgstr "Programovacia LED svieti a zhasne o {time}."
+msgid "The device is in programming mode, its programming LED is on. This ends in {time}."
+msgstr "Zariadenie je v programovacom režime, jeho programovacia LED svieti. Skončí sa o {time}."
 
 msgid "{device} did not confirm that its programming LED is off. If it is still on, the device may take the next individual address that is assigned. Check the LED on the device."
 msgstr "{device} nepotvrdilo, že je jeho programovacia LED vypnutá. Ak ešte svieti, zariadenie môže prevziať ďalšiu pridelenú individuálnu adresu. Skontrolujte LED na zariadení."
@@ -6134,12 +6143,6 @@ msgstr "Programovacia LED zariadenia {device} svieti a nepodarilo sa ju vypnúť
 
 msgid "The programming LED of {address} can't be switched from here: the editor does not know how for this type of device ({mask}). Press the programming button on the device instead."
 msgstr "Programovaciu LED zariadenia {address} odtiaľto nemožno prepnúť: editor nevie, ako to pri tomto type zariadenia urobiť ({mask}). Namiesto toho stlačte programovacie tlačidlo na zariadení."
-
-msgid "Not possible while a bus operation is running or waiting"
-msgstr "Nie je možné, kým na zbernici prebieha alebo čaká operácia"
-
-msgid "Block Bus Writes is on (Settings > Connection)"
-msgstr "Je zapnuté „Blokovať zápisy na zbernicu“ (Nastavenia > Pripojenie)"
 
 msgid "{device} did not confirm that its programming LED is off, and may take the address meant for another device. Check the LED on the device, then try again."
 msgstr "{device} nepotvrdilo, že je jeho programovacia LED vypnutá, a môže prevziať adresu určenú inému zariadeniu. Skontrolujte LED na zariadení a skúste to znova."
@@ -6347,6 +6350,9 @@ msgstr "Adresa {address} bola zapísaná, ale žiadne zariadenie na nej nie je d
 
 msgid "The device got the address {address}, but did not answer any more after its restart. Nothing of its application was written. Start the download again once the device is running."
 msgstr "Zariadenie dostalo adresu {address}, ale po reštarte už neodpovedalo. Z jeho aplikácie sa nič nezapísalo. Spustite programovanie znova, keď zariadenie pobeží."
+
+msgid "The device at {address} did not take the restart and is still running as before. Start the operation again. If it fails again, disconnect the device from the bus for a moment."
+msgstr "Zariadenie s adresou {address} nevykonalo reštart a beží ďalej ako predtým. Spustite operáciu znova. Ak opäť zlyhá, odpojte zariadenie na chvíľu od zbernice."
 
 msgid "The device at {address} stopped responding. Start the operation again."
 msgstr "Zariadenie s adresou {address} prestalo odpovedať. Spustite operáciu znova."

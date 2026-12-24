@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from xknxeditor.namespaces import load_xml
+from xknxeditor.namespaces import current_element_names, load_xml
 from xknxeditor.namespaces.adapters.convert import Context, convert
 
 if TYPE_CHECKING:
@@ -25,6 +25,9 @@ def to_ir(xml_bytes: bytes, version: str) -> Knx:
 
     # Non-conformant legacy products can omit attributes the binding requires; heal before binding.
     healed = heal_application_xml(xml_bytes)
+    # Product data lifted to a newer schema can still have an element under its old name: exports
+    # of this editor had that.
+    healed = current_element_names(healed, version)
     try:
         model = load_xml(healed, version)
     except ParserError as exc:

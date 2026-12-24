@@ -167,8 +167,8 @@ def test_a_product_without_catalog_entry_is_imported_and_listed(tmp_path: Path) 
     [product] = first.products
     assert first.is_new(product)
     assert product.application_id == "M-0008_A-7072-21-5CC3-O000A"
-    # Not in the catalog (no catalog item), but its application program is there.
-    assert cat.get_products() == []
+    # No catalog item, but its application program is there: in the catalog all the same.
+    assert cat.get_products() == [product]
     assert cat.get_program_application_id(product.hardware2program_ref_id) == (
         product.application_id
     )

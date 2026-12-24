@@ -76,12 +76,15 @@ class MonitorPlugin:
             "closing", self._on_project_closing
         )
         self._index = ProjectIndex()
+        # The project and the formats the index is of.
+        self._index_of: tuple[object, ...] | None = None
         self._formats: tuple[int, dict[str, DptFormat]] = (0, {})
         self._panel = MonitorPanel(
             service=self._service,
             connection=api.connection,
             get_group_addresses=lambda: api.project.group_addresses,
-            get_index=self._project_index,
+            get_index=lambda: self._project_index(late=True),
+            get_current_index=self._project_index,
             notify=api.tell_refused,
             on_select_device=self._select_device,
             saved_with_project=self._saved_with_project,
@@ -340,20 +343,25 @@ class MonitorPlugin:
             self._saver.start(persistence.group_file(guid, name), self._max_file_mb)
             self._last_autosave = now
 
-    def _project_index(self) -> ProjectIndex:
-        """Names, DPTs and building structure of the open project, rebuilt when it changes."""
+    def _project_index(self, *, late: bool = False) -> ProjectIndex:
+        """Names, DPTs and building structure of the open project, rebuilt when it changes;
+        with ``late`` after an edit only once it is its turn (see ``LateViews``)."""
         project = self._api.project
         master = self._api.connection.master
         decimal = regional_format().decimal
-        key = (
-            project.revision,
+        of = (
+            getattr(project, "generation", None),
             str(project.path),
             project.is_open,
             id(master),
             decimal,
         )
+        key = (project.revision, of)
         if self._index.revision == key or project.loading:
             return self._index
+        if late and self._index_of == of and not self._api.late_view("monitor"):
+            return self._index
+        self._index_of = of
         if self._formats[0] != id(master):
             self._formats = (id(master), master_formats(master))
         style: Any = None

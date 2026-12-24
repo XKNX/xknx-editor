@@ -1,5 +1,5 @@
 import threading
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from contextlib import nullcontext
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any
@@ -19,15 +19,17 @@ from editor_gui.device_info import (
     serial_text,
 )
 from editor_gui.device_plugins import (
+    PluginConfirmation,
     device_plugins,
     download_needs_plugin_confirmation,
-    download_overwrites_plugin_config,
     parameters_in_plugin,
+    plugin_confirmation,
 )
 from editor_gui.hardware_text import bus_current_text, rail_text
 from editor_gui.local_time import stamp_text
 from editor_gui.native_pages import native_pages
 from editor_gui.os_open import open_url
+from editor_gui.plugins.health.service import datapoint_type_size
 from editor_gui.plugins.project.abb_ibus.strings import S as IBUS
 from editor_gui.plugins.project.carel.strings import S as CAREL
 from editor_gui.plugins.project.operation_text import reset_presets
@@ -390,6 +392,7 @@ class ConfigurePanel:
         group_style: "Callable[[], GroupAddressStyle] | None" = None,
         next_free_sub: Callable[[int, int], int] | None = None,
         get_ga_range_tree: Callable[[], list[Any]] | None = None,
+        dpt_names: Callable[[], Mapping[str, str]] = dict,
         get_selected_node_ids: Callable[[], set[int]] | None = None,
         on_param_change_selected: Callable[[list[int], str, str], None] | None = None,
         on_param_change_channels: Callable[[Device, str, str], None] | None = None,
@@ -554,6 +557,8 @@ class ConfigurePanel:
             on_set_description=set_description,
             ga_menu=ga_menu,
             get_latest_value=get_latest_value,
+            dpt_names=dpt_names,
+            type_size=datapoint_type_size,
         )
         self._name_buffer: str = ""
         self._original_name = ""
@@ -567,11 +572,11 @@ class ConfigurePanel:
         self._confirm_program_open: bool = False
         # Confirmed to program a device whose hardware needs the manufacturer's plugin.
         self._program_without_plugin: bool = False
-        # Whether the device being confirmed needs the plugin at all, and (a subset) whether the
-        # standard download would overwrite plugin-owned config. Captured when the dialog opens so
+        # Whether the device being confirmed needs the plugin at all, and why, which decides the
+        # warning shown. Captured when the dialog opens so
         # the per-frame render does not re-resolve the application.
         self._program_plugin_required: bool = False
-        self._program_overwrites_plugin: bool = False
+        self._program_plugin_confirmation = PluginConfirmation.HARDWARE
         # Devices whose plugin-dialog warning the user chose to override and edit anyway.
         self._edit_plugin_params_override: set[int] = set()
         # The device whose Plugin Config tab is selected on the next frame.
@@ -795,6 +800,9 @@ class ConfigurePanel:
             self._render_ip_secure(device)
 
     def _ready(self, device: Device) -> bool:
+        if self._holding:
+            # Still shown for a field to store its edit: that field has to be drawn now.
+            return True
         return self._application_ready is None or self._application_ready(device)
 
     def _channel_menu(self, device: Device) -> Callable[[str], None] | None:
@@ -888,9 +896,7 @@ class ConfigurePanel:
                         device, read_capabilities=self._plugin_capabilities
                     )
                 )
-                self._program_overwrites_plugin = download_overwrites_plugin_config(
-                    device
-                )
+                self._program_plugin_confirmation = plugin_confirmation(device)
                 title, _confirm = self._program_dialog(device)
                 imgui.open_popup(f"{title}{_PROGRAM_DIALOG_ID}")
                 self._confirm_program_open = False
@@ -916,7 +922,7 @@ class ConfigurePanel:
     def _render_plugin_notices(self, device: Device) -> None:
         """Notes on the manufacturer plugins the product data asks for, which are not available."""
         plugins = device_plugins(device)
-        overwrites = download_overwrites_plugin_config(device)
+        overwrites = plugin_confirmation(device) is PluginConfirmation.CONFIGURATION
         # A provider that supports the device shows the plugin's configuration and keeps its
         # data; it programs the device unless it names a reason.
         try:
@@ -1271,7 +1277,7 @@ class ConfigurePanel:
             end_combo()
 
     def _render_device_actions(self, device: Device) -> None:
-        """The device's occasional actions (read-out, programming LED, restart, reset) in one row
+        """The device's occasional actions (read-out, restart, reset, programming mode) in one row
         that wraps when the panel is narrow."""
         enabled = bool(device.individual_address)
         placed = False
@@ -1287,9 +1293,6 @@ class ConfigurePanel:
             ):
                 imgui.set_tooltip(S.READOUT_NEEDS_ADDRESS)
             placed = True
-        if self._programming_led is not None:
-            programming_led_button(self._programming_led, device, first=not placed)
-            placed = True
         if self._on_restart_device is not None:
             if placed:
                 _same_line_if_fits(S.BTN_RESTART_DEVICE)
@@ -1302,7 +1305,9 @@ class ConfigurePanel:
             if placed:
                 _same_line_if_fits(S.BTN_RESET_DEVICE)
             self._render_master_reset(device, enabled)
+            placed = True
         if self._programming_led is not None:
+            programming_led_button(self._programming_led, device, first=not placed)
             programming_led_state(self._programming_led, device)
 
     def _render_application_program(self, device: Device) -> None:
@@ -1476,7 +1481,9 @@ class ConfigurePanel:
         joint = self._joint_devices(device)
         self._multi_targets = [d.node_id for d in joint] if len(joint) > 1 else []
         self._render_native_confirmation(device)
-        if not self._ready(device):
+        # Each is asked for: those selected together are compared, so all their parameters are
+        # needed.
+        if not all([self._ready(d) for d in joint]):
             _render_loading_application()
             return
 
@@ -2586,11 +2593,11 @@ class ConfigurePanel:
             imgui.spacing()
         if plugin_required:
             imgui.push_text_wrap_pos(px(420.0))
-            warning = (
-                S.PLUGIN_DOWNLOAD_OVERWRITES
-                if self._program_overwrites_plugin
-                else S.PLUGIN_DOWNLOAD_WARNING
-            )
+            warning = {
+                PluginConfirmation.HARDWARE: S.PLUGIN_DOWNLOAD_WARNING,
+                PluginConfirmation.CONFIGURATION: S.PLUGIN_DOWNLOAD_OVERWRITES,
+                PluginConfirmation.INCOMPLETE: S.PLUGIN_DOWNLOAD_INCOMPLETE,
+            }[self._program_plugin_confirmation]
             imgui.text_colored(status_color("warning"), warning)
             imgui.pop_text_wrap_pos()
             _, self._program_without_plugin = checkbox(
