@@ -24,8 +24,9 @@ import logging
 import multiprocessing
 import os
 import pickle
+import zlib
 from collections import Counter
-from collections.abc import Callable, Collection, Sequence
+from collections.abc import Callable, Collection, Iterable, Iterator, Sequence
 from concurrent.futures import FIRST_COMPLETED, Future, ProcessPoolExecutor, wait
 from dataclasses import dataclass, field
 from enum import Enum
@@ -93,9 +94,13 @@ def tree_code() -> str | None:
 # state dict of its slots, an object with a ``__dict__`` as its class and a copy of that dict; the
 # unpickler keeps every such state container until the end of the load (the pickler memoizes
 # them), and freeing them all at once leaves the heap fragmented: a loaded entry took about twice
-# its live size. :class:`_CompactPickler` writes the objects of this package's classes as a call
-# of :func:`_restore` with a :class:`_Layout` (written once per pickle) and the attribute values
-# instead. Reading such a pickle needs nothing but :func:`pickle.load`.
+# its live size. The same goes for the arguments of a call, one tuple per object.
+#
+# :class:`_CompactPickler` therefore writes the objects of this package's classes empty where they
+# occur, and their attribute values afterwards, as the items of a :class:`_Rows` per class: the
+# unpickler hands those over in batches and forgets them. An object that is hashed by its value,
+# or has a ``__dict__``, is written whole instead, as a call of :func:`_restore` with a
+# :class:`_Layout` (written once per entry) and the values. :func:`_read_entry` reads both.
 
 # The packages whose classes _CompactPickler writes compactly (see _compact_class).
 _PACKAGES = ("xknxeditor.",)
@@ -166,13 +171,17 @@ class _Layout:
         return (_layout, (self.cls, self.slots, self.names))
 
 
+def _changed(cls: type[Any]) -> pickle.UnpicklingError:
+    return pickle.UnpicklingError(
+        f"{cls.__qualname__} has changed since it was pickled"
+    )
+
+
 def _layout(cls: type[Any], slots: tuple[str, ...], names: tuple[str, ...]) -> _Layout:
     """The layout a compact pickle was written with, when ``cls`` still has the same slots
     (else the pickle is not read: a slot added since would be left without a value)."""
     if slots != _slot_names(cls):
-        raise pickle.UnpicklingError(
-            f"{cls.__qualname__} has changed since it was pickled"
-        )
+        raise _changed(cls)
     layout = _Layout(cls, slots, names)
     layout.make = _maker(cls, slots, names)
     return layout
@@ -183,6 +192,77 @@ def _restore(layout: _Layout, *values: object) -> object:
     of ``layout`` set to ``values`` (see _maker)."""
     assert layout.make is not None
     return layout.make(*values)
+
+
+def _filler(
+    cls: type[Any], names: tuple[str, ...]
+) -> Callable[[Iterable[Sequence[Any]]], None]:
+    """A function that sets the slots ``names`` of objects of ``cls`` from rows of an object and
+    its values. An assignment in a loop written for the class takes a fraction of a call per
+    object (a large application has over a million objects). ``names`` are slots of the class."""
+    fill = _fillers.get((cls, names))
+    if fill is None:
+        space: dict[str, Any] = {}
+        values = "".join(f" v{i}," for i in range(len(names)))
+        body = [f"  obj.{name} = v{i}" for i, name in enumerate(names)] or ["  pass"]
+        exec(
+            "\n".join(["def fill(rows):", f" for obj,{values} in rows:", *body]), space
+        )
+        # Taken out of its own globals: a reference cycle otherwise.
+        fill = _fillers[cls, names] = space.pop("fill")
+    return fill
+
+
+_fillers: dict[
+    tuple[type[Any], tuple[str, ...]], Callable[[Iterable[Sequence[Any]]], None]
+] = {}
+
+
+class _Rows:
+    """While an entry is read: sets the slots of objects of one class made empty before. The
+    unpickler extends it by the objects, each followed by its values, in batches that end
+    anywhere."""
+
+    __slots__ = ("_fill", "_rest", "_width")
+
+    def __init__(self, cls: type[Any], names: tuple[str, ...]) -> None:
+        self._fill = _filler(cls, names)
+        self._width = 1 + len(names)
+        self._rest: list[Any] = []
+
+    def extend(self, items: list[Any]) -> None:
+        if self._rest:
+            items = self._rest + items
+        width = self._width
+        end = len(items) - len(items) % width
+        self._rest = items[end:]
+        self._fill(zip(*(items[i:end:width] for i in range(width)), strict=True))
+
+
+def _rows(cls: type[Any], slots: tuple[str, ...], names: tuple[str, ...]) -> _Rows:
+    """The rows of ``cls`` in an entry, when it still has the slots it was written with (see
+    _layout)."""
+    if slots != _slot_names(cls) or not set(names) <= set(slots):
+        raise _changed(cls)
+    return _Rows(cls, names)
+
+
+class _Waiting:
+    """While an entry is written: objects of one class written empty, whose values follow."""
+
+    __slots__ = ("get", "layout", "objects")
+
+    def __init__(
+        self, cls: type[Any], slots: tuple[str, ...], names: tuple[str, ...]
+    ) -> None:
+        self.layout = (cls, slots, names)
+        self.get = _getter(names)
+        self.objects: list[object] = []
+
+    def items(self) -> Iterator[object]:
+        for obj in self.objects:
+            yield obj
+            yield from self.get(obj)
 
 
 type _Getter = Callable[[object], tuple[object, ...]]
@@ -230,17 +310,97 @@ def _compact_class(cls: type[Any]) -> tuple[tuple[str, ...], _Getter] | None:
     return found
 
 
+def _filled_later(cls: type[Any]) -> bool:
+    """Whether objects of ``cls`` (see _compact_class) can be made empty and get their values
+    later: they have slots only, set as any slot is, and nobody needs the values to hash one
+    meanwhile (as the key of a dict or in a set)."""
+    return (
+        not cls.__dictoffset__
+        and cls.__setattr__ is object.__setattr__
+        and cls.__hash__ in (None, object.__hash__)
+        and all(
+            isinstance(getattr(cls, name, None), MemberDescriptorType)
+            for name in _slot_names(cls)
+        )
+    )
+
+
+# Makes an empty object of a class: pickle has an operation of its own for it.
+_new_object = cast(
+    "Callable[..., object]",
+    copyreg.__newobj__,  # pyright: ignore[reportAttributeAccessIssue, reportUnknownMemberType]
+)
+# What an entry of :class:`_CompactPickler` starts with, before the checksum of what follows.
+# Others are one pickle of the whole entry.
+_MAGIC = b"XKNX rows\n"
+_CHECKSUM_SIZE = 4
+
+
+def _checksum(file: IO[bytes]) -> bytes:
+    """The checksum of ``file`` from its position to its end."""
+    value = 0
+    while chunk := file.read(1 << 20):
+        value = zlib.crc32(chunk, value)
+    return value.to_bytes(_CHECKSUM_SIZE)
+
+
+def _dump_entry(entry: object, file: IO[bytes]) -> None:
+    """Write ``entry`` for :func:`_read_entry` into the empty ``file``."""
+    file.write(_MAGIC + bytes(_CHECKSUM_SIZE))
+    start = file.tell()
+    _CompactPickler(file).write(entry)
+    file.seek(start)
+    checksum = _checksum(file)
+    file.seek(len(_MAGIC))
+    file.write(checksum)
+
+
+def _read_entry(file: IO[bytes]) -> Any:
+    """What :func:`_write_entry` wrote. A damaged file is refused before anything is made of it:
+    it could give another application, or even change the classes of this process."""
+    if file.read(len(_MAGIC)) != _MAGIC:
+        file.seek(0)
+        return pickle.load(file)
+    checksum = file.read(_CHECKSUM_SIZE)
+    start = file.tell()
+    if _checksum(file) != checksum:
+        raise pickle.UnpicklingError("damaged")
+    file.seek(start)
+    unpickler = pickle.Unpickler(file)
+    entry = unpickler.load()
+    while unpickler.load() is not None:  # the rows, None ends them
+        pass
+    return entry
+
+
 class _CompactPickler(pickle.Pickler):
-    """Writes the objects of this package's classes (see _compact_class) compactly (see
-    _restore), everything else as pickle does."""
+    """Writes the objects of this package's classes (see _compact_class) compactly (see _Rows
+    and _restore), everything else as pickle does."""
 
     def __init__(self, file: IO[bytes]) -> None:
         super().__init__(file, protocol=pickle.HIGHEST_PROTOCOL)
+        # How an empty object of a class is made, None for a class whose objects are written
+        # whole; and the objects written empty whose values are not written yet.
+        self._empty: dict[type[Any], tuple[Any, ...] | None] = {}
+        self._waiting: dict[tuple[type[Any], tuple[str, ...]], _Waiting] = {}
         # The layouts written, by class and attribute names.
         self._layouts: dict[tuple[type[Any], tuple[str, ...]], _Layout] = {}
 
+    def write(self, entry: object) -> None:
+        """Write ``entry`` as several pickles with a common memo. The values of the objects
+        written empty can hold further objects, which come after them."""
+        self.dump(entry)
+        while self._waiting:
+            waiting, self._waiting = self._waiting, {}
+            for rows in waiting.values():
+                self.dump(rows)
+        self.dump(None)
+
     def reducer_override(self, obj: object) -> Any:
         cls = type(obj)
+        if cls is _Waiting:
+            rows = cast("_Waiting", obj)
+            return (_rows, rows.layout, None, rows.items())
         compact = _compact_class(cls)
         if compact is None:
             return NotImplemented
@@ -251,6 +411,17 @@ class _CompactPickler(pickle.Pickler):
         except AttributeError:  # a slot without a value: left out
             names = tuple(name for name in slots if hasattr(obj, name))
             values = tuple(getattr(obj, name) for name in names)
+        try:
+            empty = self._empty[cls]
+        except KeyError:
+            empty = (_new_object, (cls,)) if _filled_later(cls) else None
+            self._empty[cls] = empty
+        if empty is not None:
+            waiting = self._waiting.get((cls, names))
+            if waiting is None:
+                waiting = self._waiting[cls, names] = _Waiting(cls, slots, names)
+            waiting.objects.append(obj)
+            return empty
         if cls.__dictoffset__:
             attributes: dict[str, object] = vars(obj)
             if attributes:
@@ -268,13 +439,13 @@ def _write_entry(path: Path, entry: object) -> None:
     never in memory beside the parse."""
     partial = path.with_name(f"{path.name}.{os.getpid()}.tmp")
     try:
-        with partial.open("wb") as file:
+        with partial.open("w+b") as file:
             try:
-                _CompactPickler(file).dump(entry)
+                _dump_entry(entry, file)
             except RecursionError:
-                # A reference cycle through objects written compactly: each object is made from
-                # its values, so one in a cycle would need itself first (the IR and the trees
-                # have none). Written as pickle does, which makes an object before its values.
+                # A reference cycle through objects written whole: each is made from its values,
+                # so one in a cycle would need itself first (the IR and the trees have none).
+                # Written as pickle does, which makes an object before its values.
                 file.seek(0)
                 file.truncate()
                 pickle.dump(entry, file, protocol=pickle.HIGHEST_PROTOCOL)
@@ -318,7 +489,7 @@ class CacheReference:
             if before_load is not None:
                 before_load(self.size)
             try:
-                entry = _entry(pickle.load(file))
+                entry = _entry(_read_entry(file))
             except Exception as exc:
                 logger.debug(
                     "parse cache miss (unreadable %s): %s", self.path.name, exc
