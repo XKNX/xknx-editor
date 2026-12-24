@@ -20,6 +20,7 @@ from editor_gui.plugins.connection.strings import S as _connection_strings
 from editor_gui.plugins.project.ui.program_queue import operation_status
 from editor_gui.strings import S
 from editor_gui.theme import status_color
+from editor_gui.widgets import limited_text
 from editor_gui.widgets.checkbox import checkbox
 from editor_gui.widgets.dialog import (
     closed_from_tab,
@@ -349,6 +350,7 @@ class FrameMixin(Declared):
         self._project_service.take_rechecked_devices()
         self._project_service.take_calculated_values()
         self._project_service.take_product_data()
+        self._restore_hidden_tabs()
         self._sync_device_section()
         self._sync_project_log()
         self._keep_selected_tab()
@@ -517,6 +519,8 @@ class FrameMixin(Declared):
             self._read_only_notice = None
         for level, text in self._project_service.take_notices():
             self._toasts.add(text, level, 15.0)
+        for text in limited_text.take_notices():
+            self._toasts.add(text, "warning", 8.0)
         for rec in self._log_service.get_records():
             if rec.timestamp <= self._toast_seen_ts:
                 continue

@@ -970,8 +970,14 @@ msgstr "Donanım"
 msgid "Registered"
 msgstr "Kayıtlı"
 
-msgid "{name} was already in the catalog, nothing new imported"
-msgstr "{name} zaten katalogdaydı, yeni bir şey içe aktarılmadı"
+msgid "No products found in {name}, nothing was imported"
+msgstr "{name} içinde ürün bulunamadı, hiçbir şey içe aktarılmadı"
+
+msgid "Import of {name} failed: {error}"
+msgstr "{name} içe aktarılamadı: {error}"
+
+msgid "Files not imported ({count}):"
+msgstr "İçe aktarılmayan dosyalar ({count}):"
 
 msgid "Product Catalog Import"
 msgstr "Ürün Kataloğu İçe Aktarma"
@@ -1809,6 +1815,9 @@ msgstr "{name} açık projeye ait olduğundan silinmez."
 
 msgid "{name} could not be deleted: {error}"
 msgstr "{name} silinemedi: {error}"
+
+msgid "{name} cannot be used here. Choose another name."
+msgstr "{name} burada kullanılamaz. Başka bir ad seçin."
 
 msgid "Delete File"
 msgstr "Dosyayı Sil"

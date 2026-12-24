@@ -29,6 +29,7 @@ from editor_gui.widgets.dialog import (
     focus_when_appearing,
 )
 from editor_gui.widgets.fonts import heading
+from editor_gui.widgets.limited_text import limited_input
 from xknxeditor.proj import (
     InvalidProjectPassword,
     ProjectPasswordRequired,
@@ -36,6 +37,7 @@ from xknxeditor.proj import (
     ProjectWriteError,
 )
 from xknxeditor.proj.core.addressing import GroupAddressStyle
+from xknxeditor.proj.core.text_limits import MAX_PROJECT_NAME
 
 
 def _file_digest(path: Path) -> bytes:
@@ -255,8 +257,8 @@ class ProjectFilesMixin(Declared):
         )
         imgui.text_disabled(S.NEW_PROJECT_NAME_LABEL)
         imgui.set_next_item_width(-1)
-        _, self._new_project_name = imgui.input_text(
-            "##new_project_name", self._new_project_name
+        _, self._new_project_name = limited_input(
+            "##new_project_name", self._new_project_name, MAX_PROJECT_NAME
         )
         imgui.spacing()
         imgui.text_disabled(S.NEW_PROJECT_STYLE_LABEL)

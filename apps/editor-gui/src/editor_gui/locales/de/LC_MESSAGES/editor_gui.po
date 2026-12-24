@@ -506,8 +506,14 @@ msgstr "Zum Beispiel: {examples}"
 msgid "Product catalog imported: {count} new product version(s) from {name}"
 msgstr "Produktkatalog importiert: {count} neue Produktversion(en) aus {name}"
 
-msgid "{name} was already in the catalog, nothing new imported"
-msgstr "{name} war bereits im Katalog, nichts Neues importiert"
+msgid "No products found in {name}, nothing was imported"
+msgstr "Keine Produkte in {name} gefunden, es wurde nichts importiert"
+
+msgid "Import of {name} failed: {error}"
+msgstr "Import von {name} fehlgeschlagen: {error}"
+
+msgid "Files not imported ({count}):"
+msgstr "Nicht importierte Dateien ({count}):"
 
 msgid "Product Catalog Import"
 msgstr "Produktkatalog-Import"
@@ -1963,6 +1969,9 @@ msgstr "{name} gehört zum geöffneten Projekt und wird nicht gelöscht."
 
 msgid "{name} could not be deleted: {error}"
 msgstr "{name} konnte nicht gelöscht werden: {error}"
+
+msgid "{name} cannot be used here. Choose another name."
+msgstr "{name} kann hier nicht verwendet werden. Bitte einen anderen Namen wählen."
 
 msgid "Delete File"
 msgstr "Datei löschen"

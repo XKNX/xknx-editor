@@ -973,8 +973,14 @@ msgstr "Hardware"
 msgid "Registered"
 msgstr "Зареєстровано"
 
-msgid "{name} was already in the catalog, nothing new imported"
-msgstr "{name} уже є в каталозі, нічого нового не імпортовано"
+msgid "No products found in {name}, nothing was imported"
+msgstr "У {name} не знайдено продуктів, нічого не імпортовано"
+
+msgid "Import of {name} failed: {error}"
+msgstr "Помилка імпорту {name}: {error}"
+
+msgid "Files not imported ({count}):"
+msgstr "Неімпортовані файли ({count}):"
 
 msgid "Product Catalog Import"
 msgstr "Імпорт каталогу продуктів"
@@ -1830,6 +1836,9 @@ msgstr "{name} належить до відкритого проєкту і не
 
 msgid "{name} could not be deleted: {error}"
 msgstr "Не вдалося видалити {name}: {error}"
+
+msgid "{name} cannot be used here. Choose another name."
+msgstr "Назву {name} тут не можна використати. Виберіть іншу назву."
 
 msgid "Delete File"
 msgstr "Видалення файлу"

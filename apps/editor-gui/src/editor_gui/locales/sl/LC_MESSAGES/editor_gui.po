@@ -448,8 +448,14 @@ msgstr "Na primer: {examples}"
 msgid "Product catalog imported: {count} new product version(s) from {name}"
 msgstr "Katalog izdelkov uvožen iz {name} – nove različice izdelkov: {count}"
 
-msgid "{name} was already in the catalog, nothing new imported"
-msgstr "{name} je bil že v katalogu, nič novega ni bilo uvoženo"
+msgid "No products found in {name}, nothing was imported"
+msgstr "V {name} ni bilo najdenih izdelkov, nič ni bilo uvoženo"
+
+msgid "Import of {name} failed: {error}"
+msgstr "Uvoz {name} ni uspel: {error}"
+
+msgid "Files not imported ({count}):"
+msgstr "Neuvožene datoteke ({count}):"
 
 msgid "Product Catalog Import"
 msgstr "Uvoz kataloga izdelkov"
@@ -1923,6 +1929,9 @@ msgstr "{name} pripada odprtemu projektu in se ne izbriše."
 
 msgid "{name} could not be deleted: {error}"
 msgstr "{name} ni bilo mogoče izbrisati: {error}"
+
+msgid "{name} cannot be used here. Choose another name."
+msgstr "{name} tukaj ni mogoče uporabiti. Izberite drugo ime."
 
 msgid "Delete File"
 msgstr "Izbriši datoteko"

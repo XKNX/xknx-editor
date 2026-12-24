@@ -159,3 +159,34 @@ def test_editor_imports() -> None:
 
     assert not errors, "\n" + "\n".join(sorted(errors))
     assert not unused, f"Remove obsolete import exceptions: {unused}"
+
+
+def test_runtime_edits_project_without_ui(tmp_path: Path) -> None:
+    code = """
+import sys
+from pathlib import Path
+
+sys.modules["imgui_bundle"] = None
+from editor_gui.runtime import RuntimeHooks, build_runtime
+from xknxeditor.prod import MasterData
+
+master = MasterData(None)
+runtime = build_runtime(Path("catalog.xknxcatalog"), RuntimeHooks(), master=master)
+try:
+    assert runtime.connection.master is master
+    assert runtime.connection.load_master is None
+    assert runtime.api.operations is runtime.operations
+    assert runtime.api.main_thread is runtime.executor
+    runtime.project.new(Path("home.xknx"))
+    assert runtime.project.create_group_address("1/1/1", "Kitchen") is not None
+    assert runtime.connection.project_device("1.1.1") is None
+    runtime.api.notify("Saved")
+    runtime.api.tell_refused("Busy")
+    assert [r.event for r in runtime.log.get_records()][-2:] == ["Saved", "Busy"]
+finally:
+    runtime.close()
+assert not runtime.project.is_open
+assert not [m for m in sys.modules if m.startswith("editor_gui.") and
+            (m.startswith("editor_gui.widgets") or "ui" in m.split("."))]
+"""
+    subprocess.run([sys.executable, "-c", code], cwd=tmp_path, check=True, timeout=30)

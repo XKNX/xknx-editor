@@ -38,7 +38,7 @@ from urllib.parse import quote, urlsplit
 
 import uvicorn
 from starlette.applications import Starlette
-from starlette.requests import HTTPConnection, Request
+from starlette.requests import ClientDisconnect, HTTPConnection, Request
 from starlette.responses import (
     FileResponse,
     HTMLResponse,
@@ -281,11 +281,6 @@ class WebHub:
         if self._dialogs.pop(dialog_id, None) is not None:
             self._post(event_message({"t": "dialog-close", "id": dialog_id}), all_=True)
 
-    def answer_dialog(self, event: dict[str, Any]) -> None:
-        dialog = self._dialogs.get(int(event.get("id", 0) or 0))
-        if dialog is not None:
-            dialog.answer(event)
-
     def request_pick(self, dialog: WebDialog) -> None:
         """Ask the page to open the browser's file picker for ``dialog``."""
         self._post(event_message({**dialog.event(), "t": "pick"}))
@@ -332,9 +327,15 @@ class WebHub:
 
     def upload_event(self, event: dict[str, Any]) -> None:
         """An upload's progress, from the page (GUI thread)."""
-        dialog = self._dialogs.get(int(event.get("id", 0) or 0))
+        dialog = self._upload_dialog(event.get("id"))
         if dialog is not None:
             dialog.upload_event(event)
+
+    def _upload_dialog(self, dialog_id: object) -> WebDialog | None:
+        """The open dialog of that id if it takes uploads. The id comes from the browser: it may
+        be of a dialog closed meanwhile, or anything else."""
+        dialog = self._dialogs.get(dialog_id) if isinstance(dialog_id, int) else None
+        return dialog if dialog is not None and dialog.kind == "open" else None
 
     def blocked(self, event: dict[str, Any]) -> None:
         """The browser did not open a link or report: offer it in a notice (GUI thread)."""
@@ -478,6 +479,9 @@ class WebHub:
             return
         self._controller = None
         self._controller_left = time.monotonic()
+        # Nothing stays pressed: the browser cannot tell any more that a button or finger lifted.
+        self._input.append({"t": "focus", "f": False})
+        self.wake.set()
         self._announce_control()
         if self._loop is not None:
             # Not back in a moment (a reload): the next browser gets control.
@@ -618,12 +622,13 @@ class WebHub:
     async def _upload(self, request: Request) -> Response:
         if not self._authorized(request) or not self._same_origin(request):
             return PlainTextResponse("Forbidden", status_code=403)
-        dialog_id = int(request.query_params.get("dialog", "0") or 0)
-        if dialog_id not in self._dialogs:
-            return PlainTextResponse("No open file dialog", status_code=409)
-        name = self.files.unique_name(request.query_params.get("name", "upload"))
-        target = self.files.root / name
-        partial = target.with_name(f".{name}.part")
+        given = request.query_params.get("dialog", "")
+        dialog_id = int(given) if given.isdecimal() and len(given) < 20 else 0
+        closed = PlainTextResponse("No open file dialog", status_code=409)
+        if self._upload_dialog(dialog_id) is None:
+            return closed
+        # A name of its own: two uploads of the same name may run at once.
+        partial = self.files.root / f".{secrets.token_hex(8)}.part"
         size = 0
         try:
             with partial.open("wb") as handle:
@@ -632,10 +637,19 @@ class WebHub:
                     if size > _MAX_UPLOAD:
                         raise ValueError("upload too large")
                     handle.write(chunk)
+            if self._upload_dialog(dialog_id) is None:  # canceled meanwhile
+                return closed
+            # Only now: a file of that name may have come while this one was sent.
+            name = self.files.unique_name(request.query_params.get("name", "upload"))
+            target = self.files.root / name
             partial.replace(target)
+        except ClientDisconnect:
+            return PlainTextResponse("Upload broken off", status_code=400)
         except (OSError, ValueError) as exc:
-            partial.unlink(missing_ok=True)
             return PlainTextResponse(str(exc), status_code=413)
+        finally:
+            with contextlib.suppress(OSError):
+                partial.unlink(missing_ok=True)
         logger.info("web upload stored: %s (%d bytes)", target, size)
         return JSONResponse({"name": name, "size": size})
 

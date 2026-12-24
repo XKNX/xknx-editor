@@ -280,11 +280,59 @@ msgstr "Încarcă datele produsului pentru versiunea %(version)s"
 msgid "Different application version: device %(installed)s, recovery %(used)s. Not added to the project automatically."
 msgstr "Versiune diferită a aplicației: dispozitiv %(installed)s, recuperare %(used)s. Nu este adăugat automat în proiect."
 
+msgid "Reading it again failed, the earlier result is kept: %(error)s"
+msgstr "Recitirea a eșuat, rezultatul anterior este păstrat: %(error)s"
+
+msgid "Reading it again gave an incomplete result, the complete earlier one is kept."
+msgstr "Recitirea a dat un rezultat incomplet, rezultatul anterior complet este păstrat."
+
 msgid "Not replaced in the project: the device added before was removed, or its address or product was changed. \"Add to Open Project\" adds the result as a new device."
 msgstr "Neînlocuit în proiect: dispozitivul adăugat anterior a fost eliminat sau i s-a schimbat adresa ori produsul. „Adăugare la proiectul deschis” adaugă rezultatul ca dispozitiv nou."
+
+msgid "Not replaced in the project: the device was downloaded securely, and its KNX Secure key would be deleted with it. The new result is kept here."
+msgstr "Neînlocuit în proiect: dispozitivul a fost descărcat securizat, iar cheia lui KNX Secure ar fi ștearsă odată cu el. Noul rezultat se păstrează aici."
 
 msgid "%(name)s is the open project and is not replaced. Choose another name."
 msgstr "%(name)s este proiectul deschis și nu este înlocuit. Alegeți alt nume."
 
 msgid "The project could not be created: %(error)s"
 msgstr "Proiectul nu a putut fi creat: %(error)s"
+
+msgid "Recovered (parts not read)"
+msgstr "Recuperat (părți necitite)"
+
+msgid "Could not be read: %(what)s"
+msgstr "Nu s-a putut citi: %(what)s"
+
+msgid "group addresses"
+msgstr "adrese de grup"
+
+msgid "links of the group objects"
+msgstr "legăturile obiectelor de comunicare"
+
+msgid "flags of the group objects"
+msgstr "indicatorii obiectelor de comunicare"
+
+msgid "settings in memory area %(name)s"
+msgstr "setări în zona de memorie %(name)s"
+
+msgid "settings in property %(property)s of object %(object)s"
+msgstr "setări în proprietatea %(property)s a obiectului %(object)s"
+
+msgid "settings in property %(property)s of object type %(type)s, no. %(number)d"
+msgstr "setări în proprietatea %(property)s a tipului de obiect %(type)s, nr. %(number)d"
+
+msgid "%(part)s (in part)"
+msgstr "%(part)s (parțial)"
+
+msgid "%(count)d more part"
+msgid_plural "%(count)d more parts"
+msgstr[0] "încă %(count)d parte"
+msgstr[1] "încă %(count)d părți"
+msgstr[2] "încă %(count)d de părți"
+
+msgid "%(count)d device was added without the parts that could not be read; they are named in the Result column."
+msgid_plural "%(count)d devices were added without the parts that could not be read; they are named in the Result column."
+msgstr[0] "S-a adăugat %(count)d dispozitiv fără părțile care nu au putut fi citite; ele sunt indicate în coloana „Rezultat”."
+msgstr[1] "S-au adăugat %(count)d dispozitive fără părțile care nu au putut fi citite; ele sunt indicate în coloana „Rezultat”."
+msgstr[2] "S-au adăugat %(count)d de dispozitive fără părțile care nu au putut fi citite; ele sunt indicate în coloana „Rezultat”."

@@ -7,11 +7,13 @@ code under test."""
 from __future__ import annotations
 
 from collections.abc import Callable, Iterator
-from typing import Any
+from typing import Any, get_type_hints
 
 import pytest
 from imgui_bundle import imgui
-from xknx.dpt.dpt import DPTBase, DPTNumeric
+from imgui_bundle.imgui import internal
+from xknx.dpt.dpt import DPTBase, DPTComplex, DPTNumeric
+from xknx.dpt.dpt_19 import KNXDateTime
 from xknx.dpt.payload import DPTArray, DPTBinary
 
 from editor_gui.dpt_formats import (
@@ -21,9 +23,11 @@ from editor_gui.dpt_formats import (
     EnumFormat,
     FieldFormat,
 )
+from editor_gui.plugins.project.strings import S as S_PROJECT
+from editor_gui.plugins.project.ui.group_value import GroupValueActions
 from editor_gui.regional import RegionalFormat
 from editor_gui.widgets import dpt_value
-from editor_gui.widgets.dpt_value import DptValueInput
+from editor_gui.widgets.dpt_value import DptValueInput, GroupValueBus
 from editor_gui.widgets.strings import S
 
 Payload = DPTBinary | DPTArray
@@ -225,7 +229,8 @@ def field(monkeypatch: pytest.MonkeyPatch) -> Iterator[Field]:
 
 
 def _xknx(token: str) -> type[DPTBase]:
-    transcoder = DPTBase.parse_transcoder(token.removeprefix("DPST-").replace("-", "."))
+    number = token.removeprefix("DPST-").removeprefix("DPT-").replace("-", ".")
+    transcoder = DPTBase.parse_transcoder(number)
     assert transcoder is not None
     return transcoder
 
@@ -297,8 +302,8 @@ _ENTRIES: list[tuple[str, Callable[[Field], None], Payload, Any]] = [
                 "minutes": "7",
                 "seconds": "8",
             },
-            {"day_of_week": "Wednesday"},
-            ("working_day", "dst"),
+            {"day_of_week": "Wednesday", "working_day": "On"},
+            ("dst",),
         ),
         DPTArray((126, 12, 23, 0x76, 7, 8, 0x41, 0)),
         None,
@@ -606,6 +611,245 @@ def test_another_type_starts_empty(field: Field) -> None:
     assert field.refused()
     field.show("DPST-9-1")
     assert field.value.error == ""
+
+
+# --- Switches that can be not valid ----------------------------------------------------------
+
+
+# 19.001, 247.600: bit 6 of octet 7 is the working day, bit 5 that it is not valid; the other
+# parts of the date and time are left out (0x1E). 27.001: 16 bits of what is valid, 16 states.
+_NOT_VALID: list[tuple[str, str, dict[str, str], dict[str, tuple[int, ...]]]] = [
+    (
+        "DPST-19-1",
+        "working_day",
+        {},
+        {
+            "-": (0, 0, 0, 0, 0, 0, 0x3E, 0),
+            "Off": (0, 0, 0, 0, 0, 0, 0x1E, 0),
+            "On": (0, 0, 0, 0, 0, 0, 0x5E, 0),
+        },
+    ),
+    (
+        "DPST-247-600",
+        "working_day",
+        {"automated_test_interval": "258", "test_execution_time": "3"},
+        {
+            "-": (0, 0, 0, 0, 0, 0, 0x3E, 0, 1, 2, 0, 3),
+            "Off": (0, 0, 0, 0, 0, 0, 0x1E, 0, 1, 2, 0, 3),
+            "On": (0, 0, 0, 0, 0, 0, 0x5E, 0, 1, 2, 0, 3),
+        },
+    ),
+    (
+        "DPST-27-1",
+        "output_2",
+        {},
+        {"-": (0, 0, 0, 0), "Off": (0, 2, 0, 0), "On": (0, 2, 0, 2)},
+    ),
+    (
+        "DPST-27-1",
+        "output_16",
+        {},
+        {"-": (0, 0, 0, 0), "Off": (0x80, 0, 0, 0), "On": (0x80, 0, 0x80, 0)},
+    ),
+]
+
+
+@pytest.mark.parametrize(("token", "name", "texts", "states"), _NOT_VALID)
+def test_a_switch_that_can_be_not_valid_has_three_states(
+    field: Field,
+    token: str,
+    name: str,
+    texts: dict[str, str],
+    states: dict[str, tuple[int, ...]],
+) -> None:
+    field.show(token)
+    _fill(texts)(field)
+    # Not chosen, it is sent as not valid.
+    assert field.sent() == DPTArray(states["-"])
+    for state in ("On", "Off", "-"):
+        field.choose(state, f"value_{name}")
+        entered = field.state()
+        payload = DPTArray(states[state])
+        assert field.sent() == payload
+        decoded: Any = _xknx(token).from_knx(payload)
+        assert decoded.as_dict()[name] is {"-": None, "Off": False, "On": True}[state]
+        field.reset()
+        field.from_bus(token, payload)
+        assert field.state() == entered
+        assert field.sent() == payload
+
+
+def test_the_drop_down_of_a_switch_offers_not_valid_off_and_on(field: Field) -> None:
+    field.show("DPST-19-1")
+    before = field.labels()
+    field.click("value_working_day")
+    assert [text for text in field.labels() if text not in before] == ["-", "Off", "On"]
+    field.click("On")
+    # The day of the week and the working day; the other switches stay a checkbox.
+    assert field.previews == ["-", "On"]
+
+
+def test_outputs_from_the_bus_are_shown_as_they_are(field: Field) -> None:
+    # Valid: 1, 2 and 16; on: 1 and 16.
+    payload = DPTArray((0x80, 0x03, 0x80, 0x01))
+    field.from_bus("DPST-27-1", payload)
+    assert field.previews == ["On", "Off", *["-"] * 13, "On"]
+    assert field.sent() == payload
+
+
+def _switches() -> dict[str, tuple[list[str], list[str]]]:
+    """The switches of every compound type of xknx: always valid, and possibly not valid (None
+    in a value whose fields are all left out)."""
+    switches: dict[str, tuple[list[str], list[str]]] = {}
+    for transcoder in DPTComplex.dpt_class_tree():
+        if not issubclass(transcoder, DPTComplex) or transcoder.dpt_main_number is None:
+            continue
+        booleans = [
+            spec for spec in transcoder.get_dict_schema() if spec["type"] == "boolean"
+        ]
+        if booleans:
+            main, sub = transcoder.dpt_main_number, transcoder.dpt_sub_number
+            token = f"DPT-{main}" if sub is None else f"DPST-{main}-{sub}"
+            hints = get_type_hints(
+                KNXDateTime if token == "DPST-247-600" else transcoder.data_type
+            )
+            names = [spec["name"] for spec in booleans]
+            switches[token] = (
+                [name for name in names if hints.get(name) != bool | None],
+                [name for name in names if hints.get(name) == bool | None],
+            )
+    return switches
+
+
+_SWITCHES = _switches()
+
+
+def test_only_these_types_have_switches_that_can_be_not_valid() -> None:
+    assert {token: names for token, (_, names) in _SWITCHES.items() if names} == {
+        "DPST-19-1": ["working_day"],
+        "DPST-27-1": [f"output_{number}" for number in range(1, 17)],
+        "DPST-247-600": ["working_day"],
+    }
+
+
+@pytest.mark.parametrize("token", [token for token in _SWITCHES if _SWITCHES[token][0]])
+def test_a_switch_that_is_always_valid_stays_a_checkbox(token: str) -> None:
+    value = DptValueInput("value")
+    assert value.can_write(token, {})
+    editor = value._editor
+    assert isinstance(editor, dpt_value._Fields)
+    kinds = {item.name: item.kind for item in editor.fields}
+    always, optional = _SWITCHES[token]
+    assert {kinds[name] for name in always} == {"boolean"}
+    assert {kinds[name] for name in optional} <= {"switch"}
+    for item in editor.fields:
+        if item.kind in ("integer", "float"):
+            item.text = str(item.minimum or 0) if item.required else ""
+    for checked in (False, True):
+        for item in editor.fields:
+            if item.kind == "boolean":
+                item.checked = checked
+        payload = value.payload()
+        if token == "DPST-21-1000" and not checked:
+            # xknx refuses it without its first switch (asynchronous).
+            assert value.error == S.DPT_VALUE_INVALID
+            continue
+        assert payload is not None, value.error
+        decoded: Any = _xknx(token).from_knx(payload)
+        assert {decoded.as_dict()[name] for name in always} == {checked}
+
+
+class _Screen:
+    """The Write Value dialog on a screen of this size."""
+
+    def __init__(self, field: Field, width: int, height: int) -> None:
+        self.field = field
+        self.size = (width, height)
+        self.written: list[tuple[str, Payload]] = []
+        self.window = (0.0, 0.0, 0.0, 0.0)
+        self.scroll = (0.0, 0.0)
+        self.actions = GroupValueActions(
+            GroupValueBus(
+                connected=lambda: True,
+                read=lambda _: None,
+                write=lambda address, value: self.written.append((address, value)),
+                formats=lambda: _NO_FORMATS,
+            ),
+            "value",
+        )
+        self.actions._address, self.actions._name = "1/2/3", "Outputs"
+        self.actions._dpt, self.actions._open = "DPST-27-1", True
+        io = imgui.get_io()
+        io.display_size = imgui.ImVec2(width, height)
+        self.frames(12)
+
+    def frames(self, count: int = 1) -> None:
+        for _ in range(count):
+            self.field.items.clear()
+            self.field.previews.clear()
+            imgui.get_io().delta_time = 1 / 60
+            imgui.new_frame()
+            imgui.set_next_window_pos(imgui.ImVec2(0, 0))
+            imgui.begin("Host")
+            self.actions.render()
+            imgui.end()
+            imgui.end_frame()
+            imgui.render()
+            window = internal.find_window_by_name(S_PROJECT.GA_WRITE_VALUE_TITLE)
+            self.window = (
+                window.inner_clip_rect.min.x,
+                window.inner_clip_rect.min.y,
+                window.inner_clip_rect.max.x,
+                window.inner_clip_rect.max.y,
+            )
+            self.scroll = (window.scroll_max.x, window.scroll_max.y)
+
+    def _place(self, label: str) -> tuple[float, float]:
+        return next(
+            pos
+            for name, pos in self.field.items
+            if label in (name, name.partition("##")[0], name.rpartition("##")[2])
+        )
+
+    def reach(self, label: str) -> tuple[float, float]:
+        """Scroll until this item is seen, as with a finger or the wheel."""
+        left, top, right, bottom = self.window
+        io = imgui.get_io()
+        for _ in range(80):
+            x, y = self._place(label)
+            if top + 8 <= y <= bottom - 8:
+                assert left <= x <= right
+                return x, y
+            io.add_mouse_pos_event(left + 4, (top + bottom) / 2)
+            io.add_mouse_wheel_event(0, 0.5 if y < top + 8 else -0.5)
+            self.frames(3)
+        raise AssertionError(f"{label} cannot be reached")
+
+    def click(self, label: str, *, listed: bool = False) -> None:
+        x, y = self._place(label) if listed else self.reach(label)
+        assert 0 <= x <= self.size[0] and 0 <= y <= self.size[1]
+        io = imgui.get_io()
+        io.add_mouse_pos_event(x, y)
+        self.frames(2)
+        for down in (True, False):
+            io.add_mouse_button_event(0, down)
+            self.frames()
+        self.frames(30)
+
+
+@pytest.mark.parametrize("size", [(360, 640), (640, 360)], ids=["upright", "across"])
+def test_the_outputs_are_set_on_a_small_screen(
+    field: Field, size: tuple[int, int]
+) -> None:
+    screen = _Screen(field, *size)
+    # Everything fits its width: only up and down is scrolled.
+    assert screen.scroll[0] == 0
+    for number in range(1, 17):
+        screen.click(f"value_output_{number}")
+        screen.click("On" if number % 2 else "Off", listed=True)
+    assert field.previews == ["On", "Off"] * 8
+    screen.click("Write")
+    assert screen.written == [("1/2/3", DPTArray((0xFF, 0xFF, 0x55, 0x55)))]
 
 
 # --- Decimal comma and point -----------------------------------------------------------------

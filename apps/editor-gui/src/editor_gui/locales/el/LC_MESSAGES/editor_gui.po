@@ -970,8 +970,14 @@ msgstr "Υλικό"
 msgid "Registered"
 msgstr "Καταχωρισμένη"
 
-msgid "{name} was already in the catalog, nothing new imported"
-msgstr "Το {name} υπήρχε ήδη στον κατάλογο, δεν εισήχθη τίποτα νέο"
+msgid "No products found in {name}, nothing was imported"
+msgstr "Δεν βρέθηκαν προϊόντα στο {name}, δεν εισήχθη τίποτα"
+
+msgid "Import of {name} failed: {error}"
+msgstr "Η εισαγωγή του {name} απέτυχε: {error}"
+
+msgid "Files not imported ({count}):"
+msgstr "Αρχεία που δεν εισήχθησαν ({count}):"
 
 msgid "Product Catalog Import"
 msgstr "Εισαγωγή Καταλόγου Προϊόντων"
@@ -1809,6 +1815,9 @@ msgstr "Το {name} ανήκει στο ανοιχτό έργο και δεν δ
 
 msgid "{name} could not be deleted: {error}"
 msgstr "Δεν ήταν δυνατή η διαγραφή του {name}: {error}"
+
+msgid "{name} cannot be used here. Choose another name."
+msgstr "Το {name} δεν μπορεί να χρησιμοποιηθεί εδώ. Επιλέξτε άλλο όνομα."
 
 msgid "Delete File"
 msgstr "Διαγραφή αρχείου"

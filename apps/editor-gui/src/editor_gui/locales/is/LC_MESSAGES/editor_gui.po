@@ -442,8 +442,14 @@ msgstr "Til dæmis: {examples}"
 msgid "Product catalog imported: {count} new product version(s) from {name}"
 msgstr "Vörulisti fluttur inn: nýjar vöruútgáfur úr {name}: {count}"
 
-msgid "{name} was already in the catalog, nothing new imported"
-msgstr "{name} var þegar í vörulistanum, ekkert nýtt flutt inn"
+msgid "No products found in {name}, nothing was imported"
+msgstr "Engar vörur fundust í {name}, ekkert var flutt inn"
+
+msgid "Import of {name} failed: {error}"
+msgstr "Innflutningur á {name} mistókst: {error}"
+
+msgid "Files not imported ({count}):"
+msgstr "Skrár sem voru ekki fluttar inn ({count}):"
 
 msgid "Product Catalog Import"
 msgstr "Innflutningur vörulista"
@@ -1881,6 +1887,9 @@ msgstr "{name} tilheyrir opna verkefninu og er ekki eytt."
 
 msgid "{name} could not be deleted: {error}"
 msgstr "Ekki tókst að eyða {name}: {error}"
+
+msgid "{name} cannot be used here. Choose another name."
+msgstr "Ekki er hægt að nota {name} hér. Veldu annað heiti."
 
 msgid "Delete File"
 msgstr "Eyða skrá"

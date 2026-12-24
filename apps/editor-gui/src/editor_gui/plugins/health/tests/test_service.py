@@ -54,6 +54,7 @@ class _Device:
     com_objects: list[_ComObject]
     individual_address: str = ""
     inactive: set[int] = field(default_factory=set)
+    program_ref: str | None = None
 
     @property
     def display_name(self) -> str:

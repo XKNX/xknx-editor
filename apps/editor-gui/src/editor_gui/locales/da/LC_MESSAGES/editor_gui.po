@@ -970,8 +970,14 @@ msgstr "Hardware"
 msgid "Registered"
 msgstr "Registreret"
 
-msgid "{name} was already in the catalog, nothing new imported"
-msgstr "{name} var allerede i kataloget, intet nyt importeret"
+msgid "No products found in {name}, nothing was imported"
+msgstr "Ingen produkter fundet i {name}, intet blev importeret"
+
+msgid "Import of {name} failed: {error}"
+msgstr "Import af {name} mislykkedes: {error}"
+
+msgid "Files not imported ({count}):"
+msgstr "Filer, der ikke blev importeret ({count}):"
 
 msgid "Product Catalog Import"
 msgstr "Import til produktkatalog"
@@ -1809,6 +1815,9 @@ msgstr "{name} hører til det åbne projekt og slettes ikke."
 
 msgid "{name} could not be deleted: {error}"
 msgstr "{name} kunne ikke slettes: {error}"
+
+msgid "{name} cannot be used here. Choose another name."
+msgstr "{name} kan ikke bruges her. Vælg et andet navn."
 
 msgid "Delete File"
 msgstr "Slet fil"

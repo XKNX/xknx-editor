@@ -973,8 +973,14 @@ msgstr "Аппаратные средства"
 msgid "Registered"
 msgstr "Зарегистрировано"
 
-msgid "{name} was already in the catalog, nothing new imported"
-msgstr "{name} уже был в каталоге, ничего нового не импортировано"
+msgid "No products found in {name}, nothing was imported"
+msgstr "В {name} не найдено продуктов, ничего не импортировано"
+
+msgid "Import of {name} failed: {error}"
+msgstr "Ошибка импорта {name}: {error}"
+
+msgid "Files not imported ({count}):"
+msgstr "Неимпортированные файлы ({count}):"
 
 msgid "Product Catalog Import"
 msgstr "Импорт каталога продуктов"
@@ -1830,6 +1836,9 @@ msgstr "{name} относится к открытому проекту и не �
 
 msgid "{name} could not be deleted: {error}"
 msgstr "Не удалось удалить {name}: {error}"
+
+msgid "{name} cannot be used here. Choose another name."
+msgstr "Имя {name} здесь использовать нельзя. Выберите другое имя."
 
 msgid "Delete File"
 msgstr "Удаление файла"

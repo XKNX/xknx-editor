@@ -569,7 +569,9 @@ def test_what_is_simply_done_again_is_not_asked_about(tmp_path: Path) -> None:
     app._maybe_consent_then = lambda _path, then: then()  # type: ignore[method-assign]
     app._progress_running = False
     app._update_scope = "user"
-    app._project_service = cast(Any, SimpleNamespace(download_generation=1))
+    app._project_service = cast(
+        Any, SimpleNamespace(download_generation=1, read_only_notice=None)
+    )
     for consented in (True, False):
         app._open_xknx(
             str(tmp_path / "House.xknx"), lambda *_: None, consented=consented

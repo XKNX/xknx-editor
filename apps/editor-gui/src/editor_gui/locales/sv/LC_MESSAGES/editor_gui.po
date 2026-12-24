@@ -970,8 +970,14 @@ msgstr "Hårdvara"
 msgid "Registered"
 msgstr "Registrerad"
 
-msgid "{name} was already in the catalog, nothing new imported"
-msgstr "{name} fanns redan i katalogen, inget nytt importerat"
+msgid "No products found in {name}, nothing was imported"
+msgstr "Inga produkter hittades i {name}, inget importerades"
+
+msgid "Import of {name} failed: {error}"
+msgstr "Import av {name} misslyckades: {error}"
+
+msgid "Files not imported ({count}):"
+msgstr "Filer som inte importerades ({count}):"
 
 msgid "Product Catalog Import"
 msgstr "Import av produktkatalog"
@@ -1809,6 +1815,9 @@ msgstr "{name} hör till det öppna projektet och tas inte bort."
 
 msgid "{name} could not be deleted: {error}"
 msgstr "{name} kunde inte tas bort: {error}"
+
+msgid "{name} cannot be used here. Choose another name."
+msgstr "{name} kan inte användas här. Välj ett annat namn."
 
 msgid "Delete File"
 msgstr "Ta bort fil"

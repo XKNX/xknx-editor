@@ -973,8 +973,14 @@ msgstr "Hardware"
 msgid "Registered"
 msgstr "Registrováno"
 
-msgid "{name} was already in the catalog, nothing new imported"
-msgstr "{name} už bylo v katalogu, nic nového nebylo importováno"
+msgid "No products found in {name}, nothing was imported"
+msgstr "V {name} nebyly nalezeny žádné produkty, nic nebylo importováno"
+
+msgid "Import of {name} failed: {error}"
+msgstr "Import {name} selhal: {error}"
+
+msgid "Files not imported ({count}):"
+msgstr "Neimportované soubory ({count}):"
 
 msgid "Product Catalog Import"
 msgstr "Import produktového katalogu"
@@ -1830,6 +1836,9 @@ msgstr "{name} patří k otevřenému projektu a nebude smazán."
 
 msgid "{name} could not be deleted: {error}"
 msgstr "{name} nelze smazat: {error}"
+
+msgid "{name} cannot be used here. Choose another name."
+msgstr "{name} zde nelze použít. Zvolte jiný název."
 
 msgid "Delete File"
 msgstr "Smazat soubor"

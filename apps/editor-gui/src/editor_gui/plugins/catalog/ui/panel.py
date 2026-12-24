@@ -17,6 +17,7 @@ from editor_gui.languages import product_text_languages
 from editor_gui.local_time import MISSING, date_text, parse_stamp, stamp_text
 from editor_gui.plugins.catalog.online_catalog import (
     BLOCKED_NO_MARKET,
+    OnlineCatalogError,
     OnlineCatalogHTTPError,
 )
 from editor_gui.plugins.catalog.strings import S
@@ -287,6 +288,19 @@ def updated_time(updated: str) -> str:
     return stamp_text(updated)
 
 
+def _download_failure(error: Exception) -> str:
+    """What kept a product from being downloaded, shown above the error's own text; empty when
+    only that says it (e.g. a file that cannot be read)."""
+    if isinstance(error, OnlineCatalogHTTPError):
+        if error.not_offered:
+            return S.ONLINE_NOT_OFFERED_HELP.format(
+                menu=APP_S.MENU_FILE, command=APP_S.MENU_LOAD_PRODUCT
+            )
+        # Refused by the server, which answers other errors with 5xx.
+        return S.ONLINE_NOT_DOWNLOADABLE if error.http_status < 500 else ""
+    return S.ONLINE_FAILED if isinstance(error, OnlineCatalogError) else ""
+
+
 class _Add(NamedTuple):
     """An online product to add to the project once it is downloaded, and where: as chosen at the
     click, whatever is chosen for other products meanwhile."""
@@ -401,8 +415,12 @@ class CatalogPanel:
         # The products downloading, each with where to add it then (see _pending_adds).
         self._online_downloading: dict[str, list[_Add]] = {}
         self._selected_product: ProductSummary | None = None
+        # The local products it was last looked up in (see _follow_products).
+        self._selected_from: list[ProductSummary] | None = None
         # The online product selected (its item id), highlighted and added by "Add Device".
         self._selected_online: str | None = None
+        # Whether its row was in the list last drawn: "Add Device" adds only what is shown.
+        self._online_selection_shown = False
         # Fetch missing project applications from the online catalog.
         self._get_missing_app_count = get_missing_app_count
         self._fetch_missing_apps = fetch_missing_apps
@@ -434,8 +452,8 @@ class CatalogPanel:
         # A failed online download: its error text (set by the worker under _online_lock), shown
         # in a modal window on the GUI thread instead of failing silently.
         self._download_error: str | None = None
-        # The server refused the failed download because no market offers the product.
-        self._download_not_offered = False
+        # What kept it from being downloaded (see _download_failure).
+        self._download_failure = ""
         self._open_download_error = False
         # Delete a local product: the planner returns the number of project devices that would
         # lose their product data (None when the product is gone); the delete runs on a worker.
@@ -494,12 +512,29 @@ class CatalogPanel:
         self._poll_export()
 
     def _render_local_catalog(self) -> None:
+        self._follow_products()
         self._search = filter_box("##catalog_search", S.LOCAL_SEARCH_HINT, self._search)
         self._render_add_row()
         # Only the tree scrolls; the search and the rows above it stay.
         begin_tree_area("##catalog_tree")
         self._render_local_tree()
         imgui.end_child()
+
+    def _follow_products(self) -> None:
+        """Keep the product selected as the catalog has it now: read again after an import, and
+        none once it is deleted (also by an MCP client), so its details and "Add Device" go."""
+        selected = self._selected_product
+        # The catalog looks empty while another thread holds it: the selection is kept.
+        if selected is None or not self._catalog_lock.acquire(blocking=False):
+            return
+        try:
+            products = self._get_products()
+        finally:
+            self._catalog_lock.release()
+        if products is self._selected_from:
+            return
+        self._selected_from = products
+        self._selected_product = next((p for p in products if _same(selected, p)), None)
 
     def _render_local_tree(self) -> None:
         """The local products below the search, by manufacturer, and the chosen one's
@@ -578,6 +613,8 @@ class CatalogPanel:
         try:
             assert self._fetch_missing_apps is not None
             self._fetch_missing_apps()
+        except Exception as exc:  # also logged by the plugin
+            self._tell_download_error(exc)
         finally:
             self._fetching_missing = False
 
@@ -588,8 +625,12 @@ class CatalogPanel:
         line_shown = self._render_line_picker()
         if self._render_space_picker() or line_shown:
             same_line_if_fits(button_width(S.CATALOG_DETAIL_ADD))
-        selected = self._selected_online if online else self._selected_product
-        imgui.begin_disabled(selected is None)
+        ready = (
+            self._selected_online is not None and self._online_selection_shown
+            if online
+            else self._selected_product is not None
+        )
+        imgui.begin_disabled(not ready)
         clicked = imgui.button(S.CATALOG_DETAIL_ADD)
         imgui.end_disabled()
         if not clicked:
@@ -740,20 +781,17 @@ class CatalogPanel:
                 imgui.open_popup(title)
                 self._open_download_error = False
             message = self._download_error
-            not_offered = self._download_not_offered
+            failure = self._download_failure
         if not begin_dialog(title):
             return
         imgui.dummy(px_vec2(440, 0))  # anchor the minimum content width
-        imgui.text_wrapped(
-            S.ONLINE_NOT_OFFERED_HELP.format(
-                menu=APP_S.MENU_FILE, command=APP_S.MENU_LOAD_PRODUCT
-            )
-            if not_offered
-            else S.ONLINE_NOT_DOWNLOADABLE
-        )
-        if message:
+        if failure:
+            imgui.text_wrapped(failure)
             imgui.spacing()
+        if message:
+            imgui.push_text_wrap_pos(0.0)
             imgui.text_disabled(message)
+            imgui.pop_text_wrap_pos()
         if dialog_buttons(WIDGET_S.OK) == 0:
             imgui.close_current_popup()
         end_dialog()
@@ -790,7 +828,9 @@ class CatalogPanel:
             )
             imgui.pop_style_color()
         clicked = dialog_buttons(S.CONTEXT_DELETE, S.BTN_CANCEL)
-        if clicked == 0:
+        if clicked == 0 and self._affects_more():
+            pass  # The question stays, with the devices it is about now.
+        elif clicked == 0:
             if product is not None:
                 self._start_delete(product)
             self._delete_target = None
@@ -799,6 +839,18 @@ class CatalogPanel:
             self._delete_target = None
             imgui.close_current_popup()
         end_dialog()
+
+    def _affects_more(self) -> bool:
+        """Whether deleting the product asked about affects other devices than the question says:
+        the project was edited or another one opened since. The question then says how many."""
+        if self._delete_target is None or self._plan_delete_product is None:
+            return False
+        affected = self._plan_delete_product(self._delete_target)
+        # None: gone meanwhile, or the catalog is in use; deleting it finds out.
+        if affected is None or affected == self._delete_affected:
+            return False
+        self._delete_affected = affected
+        return True
 
     def _start_delete(self, product: ProductSummary) -> None:
         if self._delete_product is None or self._deleting is not None:
@@ -859,14 +911,26 @@ class CatalogPanel:
         """The line a new device goes on, "Automatic" first (the room's Current Line, else the
         first TP line; told when hovered). Hidden when no line getter is wired or the project
         has no lines. Whether it was shown."""
-        lines = self._get_lines() if self._get_lines is not None else []
+        if self._get_lines is None:
+            return False
+        # There seem to be no lines while another thread holds the project: the one chosen is kept.
+        if not self._catalog_lock.acquire(blocking=False):
+            return False
+        try:
+            lines = self._get_lines()
+        finally:
+            self._catalog_lock.release()
+        chosen = self._get_line()
+        # A line that is gone is not chosen any more: a new one can get its id.
+        if chosen is not None and all(sid != chosen for sid, _ in lines):
+            chosen = None
+            self._set_line(None)
         if not lines:
             return False
         options: list[tuple[int | None, str]] = [
             (None, S.CATALOG_ADD_LINE_AUTO),
             *lines,
         ]
-        chosen = self._get_line()
         current = next((i for i, (sid, _) in enumerate(options) if sid == chosen), 0)
         imgui.align_text_to_frame_padding()
         imgui.text(S.CATALOG_ADD_LINE_LABEL)
@@ -956,6 +1020,7 @@ class CatalogPanel:
         query = self._online_search.lower().strip()
         # Only the tree scrolls; the search and the rows above it stay.
         begin_tree_area("##online_catalog_tree")
+        self._online_selection_shown = False
         self._render_online_tree(online, query, leaf_flags)
         imgui.end_child()
 
@@ -1094,6 +1159,7 @@ class CatalogPanel:
         label = _online_label(item, local, locale=product_text_languages())
         with leaf_rows(nodes=True):
             if item.id in downloading:
+                self._note_selection(item)
                 note = S.ONLINE_DOWNLOADING.format(
                     name=item.name_in(product_text_languages())
                 )
@@ -1107,13 +1173,19 @@ class CatalogPanel:
                 f"{label}{hint}##online_item_{item.id}", item, leaf_flags
             )
 
+    def _note_selection(self, item: OnlineCatalogItem) -> bool:
+        """Whether the row drawn now, of ``item``, is the selected one, which is shown then."""
+        selected = self._selected_online == item.id
+        self._online_selection_shown |= selected
+        return selected
+
     def _render_online_row(
         self, label: str, item: OnlineCatalogItem, flags: int
     ) -> None:
         """An online product's row: selected (highlighted) by a click, added by a double-click
         (downloaded first when it is not local yet; without a project only downloaded); its
         menu has "Add to" and "Download"."""
-        if self._selected_online == item.id:
+        if self._note_selection(item):
             flags |= imgui.TreeNodeFlags_.selected
         tree_node(label, flags)
         if keyboard_moved_here():
@@ -1212,24 +1284,24 @@ class CatalogPanel:
     def _download_item(self, item_id: str) -> None:
         assert self._download_online_item is not None
         ok = False
-        err: str | None = None
-        not_offered = False
         try:
             self._download_online_item(item_id)
             ok = True
         except Exception as exc:
-            err = str(exc)  # error also logged by the plugin
-            not_offered = isinstance(exc, OnlineCatalogHTTPError) and exc.not_offered
+            self._tell_download_error(exc)  # also logged by the plugin
         finally:
             with self._online_lock:
                 adds = self._online_downloading.pop(item_id, [])
                 # Added on the GUI thread (add_downloaded), only after a successful import.
                 if ok:
                     self._pending_adds.extend(adds)
-                if err is not None:
-                    self._download_error = err
-                    self._download_not_offered = not_offered
-                    self._open_download_error = True
+
+    def _tell_download_error(self, error: Exception) -> None:
+        """Have the next frame show why a download failed (called on its worker)."""
+        with self._online_lock:
+            self._download_error = str(error) or type(error).__name__
+            self._download_failure = _download_failure(error)
+            self._open_download_error = True
 
     def add_downloaded(self) -> None:
         """Add the online product downloaded first (to add it). Called every frame, also while the
@@ -1377,6 +1449,7 @@ class CatalogPanel:
         for item in self._flat_results:
             label = _online_label(item, local, with_manufacturer=True, locale=locale)
             if item.id in downloading:
+                self._note_selection(item)
                 note = S.ONLINE_DOWNLOADING.format(name=item.name_in(locale))
                 note_row(f"{note}##flat_{item.id}", leaf_flags)
                 continue

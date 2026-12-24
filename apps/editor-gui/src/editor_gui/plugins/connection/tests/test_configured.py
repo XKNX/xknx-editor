@@ -3,19 +3,28 @@ interface and the BusConnections XML import and export (#351)."""
 
 from __future__ import annotations
 
+from dataclasses import replace
+
 import pytest
+from xknx.exceptions import ConversionError, XKNXException
+from xknx.io.util import validate_ip
+from xknx.knxip import HPAI
 
 from editor_gui.plugins.connection.configured import (
     ConfiguredConnection,
+    Conflict,
     export_xml,
     find_same,
+    host_error,
     host_valid,
     import_xml,
+    merge_changes,
     merge_imported,
     parse_fields,
     parse_parameter,
     unique_name,
 )
+from editor_gui.plugins.connection.strings import S
 
 # As a configured connection file of the reference holds them.
 _TCP = (
@@ -101,6 +110,8 @@ def test_no_tunnelling_connection(text: str) -> None:
         ("gateway", True),
         ("0.0.0.0", False),
         ("255.255.255.255", False),
+        ("224.0.23.12", False),
+        ("239.255.255.255", False),
         ("192.168.0", False),
         ("192.168.0.300", False),
         ("-bad.example", False),
@@ -111,6 +122,38 @@ def test_no_tunnelling_connection(text: str) -> None:
 )
 def test_host_check(host: str, valid: bool) -> None:
     assert host_valid(host) is valid
+
+
+_IPV6 = ["fe80::1", "::1", "fe80::1%en0", "::ffff:192.0.2.1", "2001:db8::5", "ff02::1"]
+
+
+@pytest.mark.parametrize("host", [*_IPV6, " fe80::1 ", "[fe80::1]", "[fe80::1]:3700"])
+def test_an_ipv6_address_is_refused_with_its_own_reason(host: str) -> None:
+    assert not host_valid(host)
+    assert host_error(host) == S.CONFIGURED_HOST_IPV6
+
+
+@pytest.mark.parametrize("host", ["[gateway]", "fe80:::1", "[", "10.0.0.1:3700"])
+def test_what_only_looks_like_an_ipv6_address_is_no_valid_address(host: str) -> None:
+    assert host_error(host) == S.CONFIGURED_HOST_INVALID
+
+
+@pytest.mark.parametrize("host", _IPV6)
+async def test_xknx_cannot_connect_to_an_ipv6_address(host: str) -> None:
+    """Why it is refused. Once this fails, xknx can, and the check may go."""
+    if not host.startswith("::ffff:"):  # Linux resolves these to the IPv4 address
+        with pytest.raises(XKNXException):
+            await validate_ip(host)
+    with pytest.raises(ConversionError):
+        HPAI(host, 3671).to_knx()
+
+
+def test_a_stored_ipv6_address_keeps_its_port() -> None:
+    stored = "Type=IpTunneling;HostAddress=fe80::1;IpPort=3700;Name=Old"
+    connection = parse_parameter(stored)
+    assert connection == ConfiguredConnection("Old", "fe80::1", 3700)
+    assert connection.to_parameter() == stored
+    assert import_xml(export_xml([connection])) == [connection]
 
 
 def test_unique_names() -> None:
@@ -174,4 +217,70 @@ def test_imported_connections_are_merged() -> None:
 def test_unreadable_port_uses_the_default(port: str) -> None:
     assert parse_parameter(f"Type=IpTunneling;HostAddress=h;IpPort={port}") == (
         ConfiguredConnection("", "h")
+    )
+
+
+_A = ConfiguredConnection("A", "192.0.2.1")
+_B = ConfiguredConnection("B", "192.0.2.2")
+_C = ConfiguredConnection("C", "192.0.2.3")
+_MINE = replace(_A, name="Mine")
+_THEIRS = replace(_A, port=3700)
+
+
+def test_an_entry_keeps_its_key_when_it_is_changed() -> None:
+    assert _MINE.key == _A.key != _B.key
+    assert ConfiguredConnection("A", "192.0.2.1") == _A
+    assert ConfiguredConnection("A", "192.0.2.1").key != _A.key
+
+
+@pytest.mark.parametrize(
+    ("draft", "stored", "merged", "conflicts"),
+    [
+        ([_A, _B], [_A, _B], [_A, _B], []),
+        ([_A, _B, _C], [_A, _B], [_A, _B, _C], []),
+        ([_A, _B], [_A, _B, _C], [_A, _B, _C], []),
+        ([_MINE, _B], [_A, replace(_B, port=1)], [_MINE, replace(_B, port=1)], []),
+        ([_MINE, _B], [_A], [_MINE], []),
+        ([_B], [_A], [], []),
+        ([_B], [_B], [_B], []),
+        ([_MINE, _B], [_MINE, _B], [_MINE, _B], []),
+        ([_MINE, _B], [_THEIRS, _B], [_MINE, _B], [Conflict(_MINE, _THEIRS)]),
+        ([_B], [_THEIRS, _B], [_THEIRS, _B], [Conflict(None, _THEIRS)]),
+        ([_MINE, _B], [_B], [_B, _MINE], [Conflict(_MINE, None)]),
+        (
+            [_A, _B, replace(_C)],
+            [_A, _B, ConfiguredConnection("C", "192.0.2.3")],
+            [_A, _B, _C],
+            [],
+        ),
+    ],
+    ids=[
+        "nothing",
+        "added-here",
+        "added-elsewhere",
+        "different-entries-changed",
+        "changed-here-other-deleted-elsewhere",
+        "different-entries-deleted",
+        "same-entry-deleted",
+        "same-change",
+        "both-changed",
+        "deleted-here-changed-elsewhere",
+        "changed-here-deleted-elsewhere",
+        "same-added",
+    ],
+)
+def test_changes_made_elsewhere_are_merged(
+    draft: list[ConfiguredConnection],
+    stored: list[ConfiguredConnection],
+    merged: list[ConfiguredConnection],
+    conflicts: list[Conflict],
+) -> None:
+    assert merge_changes([_A, _B], draft, stored) == (merged, conflicts)
+
+
+def test_an_entry_in_use_here_is_not_dropped_when_deleted_elsewhere() -> None:
+    assert merge_changes([_A, _B], [_A, _B], [_B]) == ([_B], [])
+    assert merge_changes([_A, _B], [_A, _B], [_B], used=[_A.key]) == (
+        [_B, _A],
+        [Conflict(_A, None)],
     )

@@ -47,8 +47,9 @@ Value = int | str | bytes | None
 
 _CONTINUATION = b"\\\\"
 _SPACED_CONTINUATION = b"\\\\ \\\\"
-# A table starts after a separator line of dashes: "T <number> <name>", then its column lines.
-_TABLE_START = re.compile(rb"(?:^|\n)-{5,}[^\n]*\nT (\d+) (\S+)[^\n]*\n")
+# A table starts after a separator line of dashes: "T <number> <name>", then its column lines (the
+# line break before them is not matched: the separator of the next table may follow right away).
+_TABLE_START = re.compile(rb"(?:^|\n)-{5,}[^\n]*\nT (\d+) (\S+)[^\n]*(?=\n)")
 _ESCAPES = {"n": "\n", "r": "\r", "t": "\t", "'": "'", "\\": "\\"}
 
 # Column types of the dump: 1 = 32-bit integer, 2 = 16-bit integer, 6/8 = binary (hex), all others
@@ -56,6 +57,9 @@ _ESCAPES = {"n": "\n", "r": "\r", "t": "\t", "'": "'", "\\": "\\"}
 _INTEGER_TYPES = frozenset({1, 2})
 _BINARY_TYPES = frozenset({6, 8})
 _MEMO_SIZE = 32767
+# Signed or unsigned 32-bit numbers.
+_INTEGER_MIN = -(2**31)
+_INTEGER_MAX = 2**32 - 1
 
 
 @dataclass(frozen=True, slots=True)
@@ -71,9 +75,19 @@ class Column:
 class Table:
     """One table of the dump; its rows are read on first access."""
 
-    __slots__ = ("_dump", "_rows", "columns", "index", "name", "number", "region")
+    __slots__ = (
+        "_dump",
+        "_rows",
+        "columns",
+        "index",
+        "name",
+        "number",
+        "raw_name",
+        "region",
+    )
 
     name: str
+    raw_name: bytes  # as written in the dump
     number: int
     columns: tuple[Column, ...]
     index: dict[str, int]  # column name (upper case) -> position in a row
@@ -83,13 +97,14 @@ class Table:
     def __init__(
         self,
         dump: Dump,
-        name: str,
+        raw_name: bytes,
         number: int,
         columns: tuple[Column, ...],
         region: tuple[int, int],
     ) -> None:
         self._dump = dump
-        self.name = name
+        self.raw_name = raw_name
+        self.name = decode_1252(raw_name)
         self.number = number
         self.columns = columns
         self.index = {c.name.upper(): i for i, c in enumerate(columns)}
@@ -181,8 +196,13 @@ class Dump:
             if line.startswith(b"V EXIM A"):
                 self.version = 0x10000
             elif line.startswith(b"V "):
-                major, _, minor = line[2:].decode("ascii").partition(".")
-                self.version = (int(major) << 16) + int(minor)
+                major, _, minor = decode_1252(line[2:]).partition(".")
+                try:
+                    self.version = (int(major) << 16) + int(minor)
+                except ValueError as e:
+                    raise ArchiveError(
+                        f"The product database is damaged: {line!r} is no schema version"
+                    ) from e
             elif line.startswith(b"H "):
                 self.root_table = decode_1252(line[2:]).strip()
         if self.version == 0:
@@ -197,20 +217,29 @@ class Dump:
 
     def _add_table(self, match: re.Match[bytes], region_end: int) -> None:
         data = self._data
-        pos = match.end()
+        pos = match.end() + 1
         columns: list[Column] = []
         while data.startswith(b"C", pos):
             eol = data.index(b"\n", pos)
             parts = decode_1252(data[pos:eol]).split(" ")
-            columns.append(
-                Column(parts[5], int(parts[2]), int(parts[3]), parts[4] == "Y")
-            )
+            try:
+                columns.append(
+                    Column(parts[5], int(parts[2]), int(parts[3]), parts[4] == "Y")
+                )
+            except (IndexError, ValueError) as e:
+                raise ArchiveError(
+                    f"The product database is damaged: {data[pos:eol]!r} is no column of "
+                    f"table {decode_1252(match.group(2))}"
+                ) from e
             pos = eol + 1
-        name = decode_1252(match.group(2))
         table = Table(
-            self, name, int(match.group(1)), tuple(columns), (pos, region_end)
+            self,
+            match.group(2),
+            int(match.group(1)),
+            tuple(columns),
+            (pos, region_end),
         )
-        self.tables[name.lower()] = table
+        self.tables[table.name.lower()] = table
 
     def read_rows(self, table: Table) -> list[tuple[Value, ...]]:
         start, end = table.region
@@ -218,6 +247,11 @@ class Dump:
         columns = table.columns
         rows: list[tuple[Value, ...]] = []
         strings: dict[str, str] = {}
+        # A row with too few or too many lines moves the ones after it: the line that starts a row
+        # is then read as a value, or is still there after the last row that could be read.
+        row_start = re.compile(
+            rb"R \d+ T %d %s\s*" % (table.number, re.escape(table.raw_name))
+        )
         i = 0
         n = len(lines)
         while i < n and lines[i].startswith(b"R "):
@@ -225,6 +259,11 @@ class Dump:
             values: list[Value] = []
             for column in columns:
                 raw, i = _next_value(lines, i)
+                if raw.startswith(b"R ") and row_start.fullmatch(raw):
+                    raise ArchiveError(
+                        f"The product database is damaged: row {len(rows) + 1} of table "
+                        f"{table.name} ends before column {column.name}"
+                    )
                 try:
                     values.append(_convert(raw, column, strings))
                 except ValueError as e:
@@ -234,6 +273,11 @@ class Dump:
                         f"column {column.name} in table {table.name}"
                     ) from e
             rows.append(tuple(values))
+        if any(row_start.fullmatch(line) for line in lines[i:]):
+            raise ArchiveError(
+                f"The product database is damaged: row {len(rows)} of table {table.name} has "
+                f"more values than the table has columns"
+            )
         return rows
 
 
@@ -270,7 +314,10 @@ def _convert(raw: bytes, column: Column, strings: dict[str, str]) -> Value:
     if column.kind in _BINARY_TYPES:
         return bytes.fromhex(raw.decode("ascii"))
     if column.kind in _INTEGER_TYPES:
-        return int(raw)
+        value = int(raw)
+        if b"_" in raw or not _INTEGER_MIN <= value <= _INTEGER_MAX:
+            raise ValueError("no 32-bit number")
+        return value
     text = decode_1252(raw)
     # Memo columns (size 32767 and more) keep their backslashes as written; the others are
     # unescaped and cut to their size.

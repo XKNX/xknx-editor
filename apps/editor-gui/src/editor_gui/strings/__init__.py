@@ -2110,8 +2110,16 @@ class MenuStrings:
         return _("In catalog")
 
     @property
-    def KNXPROD_IMPORT_NOTHING_NEW(self) -> str:
-        return _("{name} was already in the catalog, nothing new imported")
+    def KNXPROD_IMPORT_NO_PRODUCTS(self) -> str:
+        return _("No products found in {name}, nothing was imported")
+
+    @property
+    def KNXPROD_IMPORT_FAILED(self) -> str:
+        return _("Import of {name} failed: {error}")
+
+    @property
+    def KNXPROD_IMPORT_SKIPPED(self) -> str:
+        return _("Files not imported ({count}):")
 
     @property
     def KNXPROD_IMPORT_TITLE(self) -> str:
@@ -2567,6 +2575,10 @@ class MenuStrings:
     @property
     def WEB_DELETE_FAILED(self) -> str:
         return _("{name} could not be deleted: {error}")
+
+    @property
+    def WEB_NAME_REFUSED(self) -> str:
+        return _("{name} cannot be used here. Choose another name.")
 
     @property
     def WEB_SHOW(self) -> str:

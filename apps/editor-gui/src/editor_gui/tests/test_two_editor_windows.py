@@ -442,6 +442,34 @@ def test_the_project_already_open_does_not_wait(
     assert app.opened == [] and app.warned == []
 
 
+def test_what_opens_nothing_does_not_wait_behind_a_sent_project(
+    app: _App, front: list[str], tmp_path: Path
+) -> None:
+    app._project_service.new(tmp_path / "Offen.xknx")
+    assert app._connection_service.begin_operation("recover", "1.1.1")
+    first, second = _project(tmp_path), _project(tmp_path, "Büro.xknx")
+    _send(app, first)
+    app.frames()
+    assert front == ["front"]
+    # "Switch to It" without a file, then with the one that is open.
+    app._editor_requests.append({"cmd": "activate"})
+    app.frames(1)
+    assert front == ["front"] * 2
+    _send(app, tmp_path / "Offen.xknx")
+    app.frames(1)
+    assert front == ["front"] * 3
+    # Another project waits as well, but the window shows.
+    _send(app, second)
+    app.frames()
+    assert front == ["front"] * 4
+    assert app.opened == []
+    assert app.warned == [S.FILE_WAITS_FOR_BUS.format(name="Haus.xknx")]
+    app._connection_service.end_operation()
+    app.frames(8)
+    assert app.opened == [(str(first), None), (str(second), None)]
+    assert front == ["front"] * 4
+
+
 def test_of_two_sent_projects_the_second_waits_for_the_question_of_the_first(
     app: _App, other: _Other, clicks: Clicks, tmp_path: Path
 ) -> None:

@@ -59,12 +59,15 @@ class _Bench:
 
     def downloaded(self, device: Fdsk) -> None:
         """Record a complete secure download into the device with this serial number."""
+        keys = self.project.device_keys(self.device)
+        assert keys is not None
         self.operations._record_commissioning(
             self.device.node_id,
             "full",
             device.serial_number,
             target=SimpleNamespace(matches=lambda project: True),
             result=DownloadResult(secured=True, tool_key_loaded=True),
+            tool_key=keys.tool_key,
         )
 
     def session_keys(self) -> tuple[bytes, ...]:

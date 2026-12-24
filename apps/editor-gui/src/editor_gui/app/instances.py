@@ -63,6 +63,14 @@ def writes_note(running: list[Instance], blocked_here: bool) -> str | None:
     return S.EDITOR_WRITES_NOT_BLOCKED
 
 
+def _file_to_open(command: dict[str, Any], opened: Path | None) -> str | None:
+    """The file ``command`` asks to open, unless it is the project already ``opened``."""
+    file = command.get("file")
+    if not isinstance(file, str) or not file:
+        return None
+    return None if opened is not None and same_file(str(opened), file) else file
+
+
 class InstancesMixin(Declared):
     # The sent file a toast said of that it waits for bus operations.
     _file_told_waiting: str | None = None
@@ -146,32 +154,33 @@ class InstancesMixin(Declared):
                 self._finder_file = None
             else:
                 self._tell_file_waits(self._finder_file)
-        while self._editor_requests:
-            command = self._editor_requests[0]
-            file = command.get("file")
-            if isinstance(file, str) and file:
-                current = self._project_service.path
-                if current is None or not same_file(str(current), file):
-                    if not self._can_open_sent_file():
-                        # The user sees at once what it waits for.
-                        if not command.get("in_front"):
-                            command["in_front"] = True
-                            if web.active_hub is None:
-                                bring_to_front()
-                        self._tell_file_waits(file)
-                        return
-                    # The file with the password, not the password, comes with the request.
-                    password_file = command.get("password_file")
-                    self._do_open_project(
-                        file,
-                        password_file=password_file
-                        if isinstance(password_file, str) and password_file
-                        else None,
-                    )
-                    # The next one waits for what this one asks.
-                    self._idle_frames = 0
-                    self._file_told_waiting = None
-            self._editor_requests.popleft()
+        file_waits = False
+        # One that opens nothing does not wait for a file sent before it.
+        for command in list(self._editor_requests):
+            file = _file_to_open(command, self._project_service.path)
+            if file is not None and not self._can_open_sent_file():
+                # The user sees at once what it waits for.
+                if not command.get("in_front"):
+                    command["in_front"] = True
+                    if web.active_hub is None:
+                        bring_to_front()
+                if not file_waits:
+                    self._tell_file_waits(file)
+                file_waits = True
+                continue
+            if file is not None:
+                # The file with the password, not the password, comes with the request.
+                password_file = command.get("password_file")
+                self._do_open_project(
+                    file,
+                    password_file=password_file
+                    if isinstance(password_file, str) and password_file
+                    else None,
+                )
+                # The next one waits for what this one asks.
+                self._idle_frames = 0
+                self._file_told_waiting = None
+            self._editor_requests.remove(command)
             if web.active_hub is None and not command.get("in_front"):
                 bring_to_front()
 

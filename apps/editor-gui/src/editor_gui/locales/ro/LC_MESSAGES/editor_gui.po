@@ -445,8 +445,14 @@ msgstr "De exemplu: {examples}"
 msgid "Product catalog imported: {count} new product version(s) from {name}"
 msgstr "Catalog de produse importat din {name}: versiuni noi de produs: {count}"
 
-msgid "{name} was already in the catalog, nothing new imported"
-msgstr "{name} era deja în catalog, nu s-a importat nimic nou"
+msgid "No products found in {name}, nothing was imported"
+msgstr "Nu s-au găsit produse în {name}, nu s-a importat nimic"
+
+msgid "Import of {name} failed: {error}"
+msgstr "Importul {name} a eșuat: {error}"
+
+msgid "Files not imported ({count}):"
+msgstr "Fișiere neimportate ({count}):"
 
 msgid "Product Catalog Import"
 msgstr "Import catalog de produse"
@@ -1902,6 +1908,9 @@ msgstr "{name} aparține proiectului deschis și nu este șters."
 
 msgid "{name} could not be deleted: {error}"
 msgstr "{name} nu a putut fi șters: {error}"
+
+msgid "{name} cannot be used here. Choose another name."
+msgstr "{name} nu poate fi folosit aici. Alegeți alt nume."
 
 msgid "Delete File"
 msgstr "Ștergere fișier"

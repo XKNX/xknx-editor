@@ -455,7 +455,9 @@ def test_the_online_item_becomes_the_local_product_it_was_imported_as() -> None:
         ProductSummary("P2", "M-1_H-1-2", "Long", None, None, "M-1", None),
     ]
     plugin = _plugin(SimpleNamespace(), [])
-    plugin._api.catalog = SimpleNamespace(get_products=lambda: products)  # pyright: ignore[reportPrivateUsage, reportAttributeAccessIssue]
+    plugin._api.catalog = SimpleNamespace(
+        get_products=lambda: products, online_order_number=lambda _id: ""
+    )  # pyright: ignore[reportPrivateUsage, reportAttributeAccessIssue]
     found = plugin._local_product_of("M-1_H-1-2_HP-9")  # pyright: ignore[reportPrivateUsage]
     assert found is not None and found.product_ref_id == "P2"
     assert plugin._local_product_of("M-2_H-1") is None  # pyright: ignore[reportPrivateUsage]
