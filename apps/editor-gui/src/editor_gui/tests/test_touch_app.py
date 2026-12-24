@@ -140,7 +140,10 @@ def _link_and_undo(phone: Phone) -> Steps:
     # One the project has, chosen in the list of all of them.
     yield from phone.tap("1  Main group 1")
     yield from phone.tap("1/1  Middle group 1/1")
-    yield from phone.tap("1/1/1  Light")
+    # Its texts are drawn over the row, so the row is found by its id.
+    (com_object,) = _device(phone, "Kitchen").com_objects
+    (light,) = phone.project.group_addresses
+    yield from phone.tap(f"##pick{com_object.db_id}_{light.id}")
     assert _links(phone) == ["1/1/1"]
     # And a new one.
     yield from phone.tap("Create & Link")

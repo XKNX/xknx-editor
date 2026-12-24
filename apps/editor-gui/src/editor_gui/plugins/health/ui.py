@@ -176,7 +176,7 @@ class HealthPanel:
         if not self._is_open():
             imgui.text_disabled(S.HEALTH_EMPTY)
             return
-        findings = self._service.findings()
+        findings = self._service.findings(late=True)
         hidden = self._service.hidden_checks()
         self._render_filters(self._count_kinds(findings, hidden))
         self._render_tools(findings, hidden)
@@ -227,7 +227,8 @@ class HealthPanel:
         """ "Export…", "Shown Checks" and, when checks are hidden, how many with "Show All"; the
         outcome of the last export below them."""
         if imgui.button(f"{S.HEALTH_EXPORT}##health_export"):
-            self.export(self.visible(findings))
+            # The list can be a few frames behind an edit, the file is not.
+            self.export(self.visible(self._service.findings()))
         same_line_if_fits(_button_width(S.HEALTH_SHOWN_CHECKS))
         if imgui.button(f"{S.HEALTH_SHOWN_CHECKS}##health_checks"):
             imgui.open_popup("##health_checks_menu")

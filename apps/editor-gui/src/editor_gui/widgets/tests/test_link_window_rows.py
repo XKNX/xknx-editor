@@ -1,9 +1,10 @@
 """The window for linking a group object draws only the rows in view: the others keep their room,
-the keyboard still reaches them, and a search leaves the open groups as they were."""
+the keyboard still reaches them, and a search leaves the open groups as they were. Each address
+shows its datapoint type, and is gray when its size is not that of the object."""
 
 from __future__ import annotations
 
-from collections.abc import Iterator
+from collections.abc import Iterator, Mapping
 from types import SimpleNamespace
 from typing import Any
 
@@ -13,7 +14,9 @@ from imgui_bundle.imgui import internal
 
 from editor_gui.device import ComObject, ComObjectFlags, Device
 from editor_gui.dpt import DPT_UNKNOWN
+from editor_gui.plugins.health.service import datapoint_type_size
 from editor_gui.widgets import group_objects_widgets as widgets
+from editor_gui.widgets.strings import S
 
 _WIDTH = 500
 _HEIGHT = 500
@@ -40,7 +43,9 @@ def _context() -> Iterator[None]:
 def _address(number: int) -> Any:
     main, middle, sub = number // 500, number % 500 // 50, number % 50
     name = _LONG if number % 9 == 4 else f"Light {number}"
-    return SimpleNamespace(id=number, text=f"{main}/{middle}/{sub}", name=name)
+    return SimpleNamespace(
+        id=number, text=f"{main}/{middle}/{sub}", name=name, datapoint_type=None
+    )
 
 
 def _tree(count: int) -> list[Any]:
@@ -77,7 +82,9 @@ class _Window:
         count: int,
         *,
         height: int = _HEIGHT,
+        width: int = _WIDTH,
         folders: bool = True,
+        size: str = "",
     ) -> None:
         self.tree = _tree(count)
         self.linked: list[tuple[int, int]] = []
@@ -86,7 +93,12 @@ class _Window:
         # The imgui id of every row drawn so far, and what is open.
         self.ids: dict[int, int] = {}
         self.open: dict[int, bool] = {}
-        self._height = height
+        self._height, self._width = height, width
+        # The names of the datapoint types, and per row its texts with their place and color.
+        self.names: Mapping[str, str] = {}
+        self.texts: dict[int, list[tuple[str, imgui.ImVec2, int]]] = {}
+        self.tooltip = ""
+        self.fitting_box = imgui.ImVec2(0, 0)
         self._places: dict[int, imgui.ImVec2] = {}
         flat = [(n, f"{a.text}  {a.name}") for n in range(count) for a in [_address(n)]]
         self.table = widgets.GroupObjectsTable(
@@ -94,19 +106,32 @@ class _Window:
             self._link,
             lambda *_: None,
             get_ga_range_tree=(lambda: self.tree) if folders else None,
+            dpt_names=lambda: self.names,
+            type_size=datapoint_type_size,
         )
         table: Any = self.table
-        table._add_open = True
-        table._add_device = Device(1, "Button", None, "1.1.1")
-        table._add_co = ComObject(
-            "o", "Switch", DPT_UNKNOWN, ComObjectFlags(), db_id=_OBJECT
-        )
+        self._record(monkeypatch)
+        self.add(size)
         self._render = lambda: table._render_add_window(
             lambda _object: [(0, ga, "", False) for ga in self.links], lambda: flat
         )
-        imgui.get_io().display_size = imgui.ImVec2(_WIDTH, height)
-        self._record(monkeypatch)
+        imgui.get_io().display_size = imgui.ImVec2(width, height)
         self.frames(3)
+
+    def add(self, size: str) -> None:
+        """Press the "+" of an object of this size."""
+        co = ComObject(
+            "o",
+            "Switch",
+            DPT_UNKNOWN,
+            ComObjectFlags(),
+            object_size=size,
+            db_id=_OBJECT,
+        )
+        table: Any = self.table
+        with pytest.MonkeyPatch.context() as patch:
+            patch.setattr(widgets, "_link_button", lambda *_: True)
+            table._render_add(Device(1, "Button", None, "1.1.1"), co, _OBJECT, [], list)
 
     def _link(self, com_object: int, address: int) -> None:
         self.linked.append((com_object, address))
@@ -127,6 +152,27 @@ class _Window:
             note(int(label.rsplit("_", 1)[1]), place)
             return result
 
+        draw_text, checkbox = widgets._draw_text, widgets.checkbox  # pyright: ignore[reportPrivateUsage]
+
+        def record_text(place: imgui.ImVec2, color: int, text: str) -> None:
+            row = self.ids[imgui.get_item_id()]
+            self.texts.setdefault(row, []).append((text, place, color))
+            draw_text(place, color, text)
+
+        def record_checkbox(label: str, value: bool) -> tuple[bool, bool]:
+            result = checkbox(label, value)
+            assert label == S.GA_LINK_FITTING_ONLY
+            low, high = imgui.get_item_rect_min(), imgui.get_item_rect_max()
+            self.fitting_box = imgui.ImVec2(low.x + 5, (low.y + high.y) / 2)
+            return result
+
+        def record_tooltip(text: str) -> None:
+            self.tooltip = text
+
+        monkeypatch.setattr(widgets, "_draw_text", record_text)
+        monkeypatch.setattr(widgets, "checkbox", record_checkbox)
+        monkeypatch.setattr(widgets, "wrapped_tooltip", record_tooltip)
+
         def record_node(label: str, *args: Any) -> bool:
             place = imgui.get_cursor_pos_x(), imgui.get_cursor_pos_y()
             opened = tree_node(label, *args)
@@ -142,13 +188,15 @@ class _Window:
         for _ in range(count):
             self.drawn.clear()
             self.open.clear()
+            self.texts.clear()
+            self.tooltip = ""
             imgui.get_io().delta_time = 1 / 60
             imgui.new_frame()
             imgui.set_next_window_pos(imgui.ImVec2(0, 0))
             # The window chooses its own size and place in its first frame.
             for window in imgui.get_current_context().windows:
                 if window.name.endswith("##addga_window"):
-                    size = imgui.ImVec2(_WIDTH, self._height)
+                    size = imgui.ImVec2(self._width, self._height)
                     imgui.set_window_size(window.name, size)
                     imgui.set_window_pos(window.name, imgui.ImVec2(0, 0))
             self._render()
@@ -173,10 +221,25 @@ class _Window:
         top = self.drawn[row][1] - self.list.scroll.y
         return top >= -2 and top + 10 <= self.list.inner_rect.get_height()
 
-    def click(self, row: int) -> None:
-        io, place = imgui.get_io(), self._places[row]
-        io.add_mouse_pos_event(place.x, place.y)
+    def hover(self, row: int) -> str:
+        """The tooltip with the mouse on a row."""
+        self._move(self._places[row])
         self.frames()
+        return self.tooltip
+
+    def click(self, row: int) -> None:
+        self._click(self._places[row])
+
+    def click_fitting(self) -> None:
+        self._click(self.fitting_box)
+
+    def _move(self, place: imgui.ImVec2) -> None:
+        imgui.get_io().add_mouse_pos_event(place.x, place.y)
+        self.frames()
+
+    def _click(self, place: imgui.ImVec2) -> None:
+        io = imgui.get_io()
+        self._move(place)
         for down in (True, False):
             io.add_mouse_button_event(0, down)
             self.frames()
@@ -201,6 +264,20 @@ class _Window:
     def search(self, text: str) -> None:
         self.table._picker_filter = text  # pyright: ignore[reportPrivateUsage]
         self.frames(3)
+
+    def set_types(self, *types: str | None) -> None:
+        """Give the first addresses these datapoint types."""
+        for address, token in zip(
+            self.tree[0].children[0].group_addresses, types, strict=False
+        ):
+            address.datapoint_type = token
+        # The service returns another tree after a change.
+        self.tree = list(self.tree)
+        self.frames()
+
+    def gray(self, row: int) -> bool:
+        """Whether the number and name of a drawn row are gray."""
+        return self.texts[row][0][2] == imgui.get_color_u32(imgui.Col_.text_disabled)
 
     def open_all(self) -> None:
         """Open every group, the last one first: those above it stay in place."""
@@ -479,3 +556,179 @@ def test_the_list_follows_the_project(monkeypatch: pytest.MonkeyPatch) -> None:
     assert window.drawn[2][1] - window.drawn[1][1] == pytest.approx(
         window.drawn[1][1] - window.drawn[0][1]
     )
+
+
+# A fitting type, another subtype and another main type of that size, two other sizes, no type, and
+# types of variable and of unknown size.
+_TYPES = (
+    "DPST-1-1",
+    "DPST-1-11",
+    "DPT-1",
+    "DPST-5-1",
+    "DPST-9-1",
+    None,
+    "DPST-28-1",
+    "DPT-9999",
+)
+_ALL_TYPES = set(range(len(_TYPES)))
+
+
+def _with_types(
+    monkeypatch: pytest.MonkeyPatch, size: str, *, width: int = _WIDTH
+) -> _Window:
+    window = _Window(monkeypatch, 50, size=size, height=1500, width=width)
+    window.set_types(*_TYPES)
+    window.open_all()
+    return window
+
+
+@pytest.mark.parametrize(
+    ("size", "gray"),
+    [
+        ("1 Bit", {3, 4}),
+        ("1 Byte", {0, 1, 2, 4}),
+        ("2 Bytes", {0, 1, 2, 3}),
+        # No type has this size.
+        ("10 Bytes", {0, 1, 2, 3, 4}),
+        # Not known, or variable.
+        ("", set[int]()),
+        ("LegacyVarData", set[int]()),
+    ],
+)
+def test_addresses_of_another_size_are_gray_and_can_be_hidden(
+    monkeypatch: pytest.MonkeyPatch, size: str, gray: set[int]
+) -> None:
+    window = _with_types(monkeypatch, size)
+    assert {row for row in range(50) if window.gray(row)} == gray
+    window.click_fitting()
+    assert set(range(50)) - window.drawn.keys() == gray
+    window.click_fitting()
+    assert set(range(50)) <= window.drawn.keys()
+
+
+def test_a_gray_address_says_why_and_can_be_linked(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    window = _with_types(monkeypatch, "1 Bit")
+    assert window.hover(3) == "1 Byte, the object has 1 Bit"
+    assert window.hover(0) == window.hover(5) == window.hover(6) == ""
+    window.click(3)
+    assert window.linked == [(_OBJECT, 3)]
+
+
+def test_the_type_is_dimmed_behind_the_name(monkeypatch: pytest.MonkeyPatch) -> None:
+    window = _with_types(monkeypatch, "1 Bit")
+    dimmed = imgui.get_color_u32(imgui.Col_.text_disabled)
+    (name, place, color), (type_text, behind, type_color) = window.texts[1]
+    assert (name, type_text) == ("0/0/1  Light 1", "1.011 State")
+    assert (color, type_color) == (imgui.get_color_u32(imgui.Col_.text), dimmed)
+    assert behind.y == place.y
+    assert behind.x > place.x + imgui.calc_text_size(name).x
+    # Without a type only number and name.
+    assert [text for text, *_ in window.texts[5]] == ["0/0/5  Light 5"]
+
+
+@pytest.mark.parametrize("width", [_WIDTH, 320], ids=["computer", "phone"])
+def test_a_long_name_leaves_room_for_the_type(
+    monkeypatch: pytest.MonkeyPatch, width: int
+) -> None:
+    window = _with_types(monkeypatch, "2 Bytes", width=width)
+    # Address 4 has the long name.
+    (name, _place, _), (type_text, behind, _) = window.texts[4]
+    assert name.startswith("0/0/4  Living") and name.endswith("…")
+    assert type_text.startswith("9.001 ")
+    right = behind.x + imgui.calc_text_size(type_text).x
+    assert right <= window.list.inner_rect.max.x
+    assert window.hover(4) == f"0/0/4  {_LONG}  9.001 Temperature"
+    # A name that fits keeps its type whole.
+    assert [text for text, *_ in window.texts[0]] == ["0/0/0  Light 0", "1.001 Switch"]
+
+
+def test_a_long_type_is_cut_and_told_with_the_reason(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    window = _with_types(monkeypatch, "1 Byte", width=320)
+    window.names = {"DPST-9-1": "temperature of the room " * 4}
+    window.frames()
+    (name, _place, _), (type_text, behind, _) = window.texts[4]
+    assert name.startswith("0/0/4  Living") and name.endswith("…")
+    assert type_text.startswith("9.001 T") and type_text.endswith("…")
+    right = behind.x + imgui.calc_text_size(type_text).x
+    assert right <= window.list.inner_rect.max.x
+    whole, reason = window.hover(4).split("\n")
+    assert whole.startswith("0/0/4  Living") and whole.endswith("Room")
+    assert reason == "2 Bytes, the object has 1 Byte"
+
+
+def test_the_checkbox_keeps_its_state_for_the_next_object(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    window = _with_types(monkeypatch, "1 Bit")
+    window.click_fitting()
+    assert _ALL_TYPES - window.drawn.keys() == {3, 4}
+    window.add("1 Byte")
+    window.frames(2)
+    assert _ALL_TYPES - window.drawn.keys() == {0, 1, 2, 4}
+
+
+def test_groups_without_a_fitting_address_are_hidden(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    window = _Window(monkeypatch, 100, size="1 Byte", height=3000)
+    for address in window.tree[0].children[1].group_addresses:
+        address.datapoint_type = "DPT-1"
+    window.tree = list(window.tree)
+    window.open_all()
+    assert {20_000, 20_001} <= window.drawn.keys()
+    window.click_fitting()
+    window.scroll(1e9)
+    assert 49 in window.drawn and 20_001 not in window.drawn
+    # The search looks through the fitting ones only.
+    window.search("0/1/")
+    assert not window.drawn
+
+
+def test_a_search_finds_the_type_by_number_and_name(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    window = _with_types(monkeypatch, "1 Bit")
+    path = {10_000, 20_000}
+    for text, found in (
+        ("5.001", {3}),
+        ("light temperature", {4}),
+        ("9.001 0/0/4", {4}),
+        ("middle STATE", {1}),
+        ("1.xxx", {2}),
+    ):
+        window.search(text)
+        assert window.drawn.keys() == path | found, text
+    # With the names of the master data, once they are loaded.
+    window.search("scaling")
+    assert not window.drawn.keys() & _ALL_TYPES
+    window.names = {"DPST-5-1": "scaling by percent"}
+    window.frames(2)
+    assert window.drawn.keys() == path | {3}
+    assert window.texts[3][1][0] == "5.001 Scaling by Percent"
+
+
+def test_the_texts_are_made_once_per_project_state(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    window = _Window(monkeypatch, 100)
+    asked: list[str | None] = []
+    label = widgets.dpt_label
+
+    def count(token: str | None, names: Mapping[str, str]) -> str:
+        asked.append(token)
+        return label(token, names)
+
+    monkeypatch.setattr(widgets, "dpt_label", count)
+    window.set_types("DPT-1", "DPT-1", "DPT-5")
+    assert sorted(asked, key=str) == ["DPT-1", "DPT-5", None]
+    # Neither another frame (without master data the names are another empty dict each time) nor
+    # a search or the checkbox makes them again.
+    for text in ("light", "light 1", ""):
+        window.names = {}
+        window.search(text)
+    window.click_fitting()
+    assert len(asked) == 3

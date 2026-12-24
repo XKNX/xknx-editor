@@ -348,3 +348,30 @@ msgstr "(non offerto per il download)"
 
 msgid "The online catalog offers this product for download in no market. Load the manufacturer's .knxprod file with {menu} > {command} instead."
 msgstr "Il catalogo online non offre questo prodotto per il download in nessun mercato. Carica invece il file .knxprod del produttore con {menu} > {command}."
+
+msgid "Quantity"
+msgstr "Quantità"
+
+msgid "Adding {count} device…"
+msgid_plural "Adding {count} devices…"
+msgstr[0] "Aggiunta di {count} dispositivo…"
+msgstr[1] "Aggiunta di {count} di dispositivi…"
+msgstr[2] "Aggiunta di {count} dispositivi…"
+
+msgid "Added {count} device: {name}"
+msgid_plural "Added {count} devices: {name}"
+msgstr[0] "{count} dispositivo aggiunto: {name}"
+msgstr[1] "{count} di dispositivi aggiunti: {name}"
+msgstr[2] "{count} dispositivi aggiunti: {name}"
+
+msgid "Added {added} of {count} device: {name}."
+msgid_plural "Added {added} of {count} devices: {name}."
+msgstr[0] "Aggiunti {added} di {count} dispositivo: {name}."
+msgstr[1] "Aggiunti {added} di {count} di dispositivi: {name}."
+msgstr[2] "Aggiunti {added} di {count} dispositivi: {name}."
+
+msgid "The line has no free individual address left."
+msgstr "La linea non ha più indirizzi individuali liberi."
+
+msgid "The certificate of each device is asked for when it is downloaded."
+msgstr "Il certificato di ogni dispositivo viene chiesto al suo scaricamento."

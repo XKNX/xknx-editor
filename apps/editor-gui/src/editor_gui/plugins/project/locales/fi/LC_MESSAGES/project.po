@@ -1608,6 +1608,9 @@ msgstr "Valmistaja konfiguroi tämän laitteen omalla laajennusikkunallaan; siel
 msgid "The manufacturer programs this device with its own plugin; the standard download is used here."
 msgstr "Valmistaja ohjelmoi tämän laitteen omalla laajennuksellaan; täällä käytetään vakiolatausta."
 
+msgid "The manufacturer programs this device with its own plugin, which may write more to it than the standard download. The standard download is enough only if the device has already been programmed with the plugin and has not been unloaded since."
+msgstr "Valmistaja ohjelmoi tämän laitteen omalla laajennuksellaan, joka voi kirjoittaa siihen enemmän kuin vakiolataus. Vakiolataus riittää vain, jos laite on jo ohjelmoitu laajennuksella eikä sitä ole purettu sen jälkeen."
+
 msgid "The manufacturer keeps part of this device's data with its own plugin, which is not available here."
 msgstr "Valmistaja hallitsee osaa tämän laitteen tiedoista omalla laajennuksellaan, joka ei ole käytettävissä täällä."
 
@@ -2999,6 +3002,11 @@ msgstr "Vapaita ryhmäosoitteita ei ole enää jäljellä."
 
 msgid "The project has no such group object."
 msgstr "Projektissa ei ole tätä ryhmäobjektia."
+
+msgid "{count} link was not made:"
+msgid_plural "{count} links were not made:"
+msgstr[0] "{count} linkkiä ei luotu:"
+msgstr[1] "{count} linkkiä ei luotu:"
 
 msgid "{count} object got no group address:"
 msgid_plural "{count} objects got no group address:"
@@ -5984,6 +5992,15 @@ msgstr "Nollaus lähetettiin, mutta laite ei vahvistanut sitä. Jotkin laitteet 
 msgid "The restart was sent, but the device did not confirm it. Some devices ignore this command, others restart without confirming it, so check the device. If it did not restart, use “{button}”."
 msgstr "Uudelleenkäynnistys lähetettiin, mutta laite ei vahvistanut sitä. Jotkin laitteet ohittavat tämän komennon, toiset käynnistyvät uudelleen vahvistamatta sitä, joten tarkista laite. Jos laite ei käynnistynyt uudelleen, käytä painiketta ”{button}”."
 
+msgid "The restart was sent, but the connection was disturbed. Check whether the device restarted, and restart it again if it did not."
+msgstr "Uudelleenkäynnistys lähetettiin, mutta yhteys häiriintyi. Tarkista, käynnistyikö laite uudelleen, ja käynnistä se tarvittaessa uudelleen."
+
+msgid "The operation is complete, but the connection was disturbed when the device was restarted. Check whether the device restarted. If it did not, use “{button}”."
+msgstr "Toiminto on valmis, mutta yhteys häiriintyi laitteen uudelleenkäynnistyksen aikana. Tarkista, käynnistyikö laite uudelleen. Jos ei, käytä toimintoa ”{button}”."
+
+msgid "The operation is complete, but the device did not take the restart and is still running as before. Use “{button}”. If that does not help, disconnect the device from the bus for a moment."
+msgstr "Toiminto on valmis, mutta laite ei käynnistynyt uudelleen, vaan toimii kuten ennenkin. Käytä toimintoa ”{button}”. Jos se ei auta, irrota laite hetkeksi väylästä."
+
 msgid "The device refused the reset (error code {code})."
 msgstr "Laite hylkäsi nollauksen (virhekoodi {code})."
 
@@ -6008,6 +6025,9 @@ msgstr "Editorin paikallinen kopio tiedostosta {home} on vioittunut, joten verkk
 msgid "{home} cannot be reached. The editor's local copy was opened instead."
 msgstr "{home} ei ole tavoitettavissa. Sen sijaan avattiin editorin paikallinen kopio."
 
+msgid "The editor cannot write to the folder {path}, so it can only work on a local copy of the project. Your changes stay in this copy until the folder can be written to. To save the project somewhere else, use {save_as}."
+msgstr "Editori ei voi kirjoittaa kansioon {path}, joten se voi työskennellä vain projektin paikallisella kopiolla. Muutoksesi pysyvät tässä kopiossa, kunnes kansioon voi kirjoittaa. Jos haluat tallentaa projektin muualle, käytä valintaa {save_as}."
+
 msgid "The project could not be written to {home}: {error}\nYour changes are kept in the editor's local copy. To try again, open the project and close it."
 msgstr "Projektia ei voitu kirjoittaa kohteeseen {home}: {error}\nMuutoksesi säilyvät editorin paikallisessa kopiossa. Yritä uudelleen avaamalla projekti ja sulkemalla se."
 
@@ -6020,20 +6040,14 @@ msgstr "Linkitetty: {addresses}"
 msgid "Pairs that already share a group address are left out, unless you enter a new one."
 msgstr "Parit, joilla on jo yhteinen ryhmäosoite, ohitetaan, ellet anna uutta osoitetta."
 
-msgid "Switch Programming LED On"
-msgstr "Sytytä ohjelmointi-LED"
+msgid "Switch Programming Mode On"
+msgstr "Kytke ohjelmointitila päälle"
 
-msgid "Switch Programming LED Off"
-msgstr "Sammuta ohjelmointi-LED"
+msgid "Switch Programming Mode Off"
+msgstr "Kytke ohjelmointitila pois"
 
-msgid "Shows which of several devices this one is. While its programming LED is on, the device is in programming mode. The LED goes off by itself after 10 minutes, before a download, and when you disconnect, close the project or exit."
-msgstr "Näyttää, mikä useista laitteista tämä on. Kun ohjelmointi-LED palaa, laite on ohjelmointitilassa. LED sammuu itsestään 10 minuutin kuluttua, ennen latausta ja kun katkaiset yhteyden, suljet projektin tai lopetat."
-
-msgid "The programming LED of {device} is switched off first."
-msgstr "Laitteen {device} ohjelmointi-LED sammutetaan ensin."
-
-msgid "The programming LED is on and goes off in {time}."
-msgstr "Ohjelmointi-LED palaa ja sammuu ajan {time} kuluttua."
+msgid "The device is in programming mode, its programming LED is on. This ends in {time}."
+msgstr "Laite on ohjelmointitilassa ja sen ohjelmointi-LED palaa. Tila päättyy ajan {time} kuluttua."
 
 msgid "{device} did not confirm that its programming LED is off. If it is still on, the device may take the next individual address that is assigned. Check the LED on the device."
 msgstr "{device} ei vahvistanut, että sen ohjelmointi-LED on sammunut. Jos se palaa yhä, laite voi ottaa seuraavan annettavan yksilöllisen osoitteen. Tarkista laitteen LED."
@@ -6043,12 +6057,6 @@ msgstr "Laitteen {device} ohjelmointi-LED palaa, eikä sitä voitu sammuttaa. La
 
 msgid "The programming LED of {address} can't be switched from here: the editor does not know how for this type of device ({mask}). Press the programming button on the device instead."
 msgstr "Laitteen {address} ohjelmointi-LEDiä ei voi ohjata täältä: editori ei tiedä, miten se tehdään tälle laitetyypille ({mask}). Paina sen sijaan laitteen ohjelmointipainiketta."
-
-msgid "Not possible while a bus operation is running or waiting"
-msgstr "Ei mahdollista, kun väylätoiminto on käynnissä tai odottaa"
-
-msgid "Block Bus Writes is on (Settings > Connection)"
-msgstr "”Estä kirjoitukset väylälle” on käytössä (Asetukset > Yhteys)"
 
 msgid "{device} did not confirm that its programming LED is off, and may take the address meant for another device. Check the LED on the device, then try again."
 msgstr "{device} ei vahvistanut, että sen ohjelmointi-LED on sammunut, ja se voi ottaa toiselle laitteelle tarkoitetun osoitteen. Tarkista laitteen LED ja yritä uudelleen."
@@ -6248,6 +6256,9 @@ msgstr "Osoite {address} kirjoitettiin, mutta siellä ei tavoiteta mitään lait
 
 msgid "The device got the address {address}, but did not answer any more after its restart. Nothing of its application was written. Start the download again once the device is running."
 msgstr "Laite sai osoitteen {address}, mutta ei enää vastannut uudelleenkäynnistyksen jälkeen. Sen sovelluksesta ei kirjoitettu mitään. Käynnistä ohjelmointi uudelleen, kun laite on käynnissä."
+
+msgid "The device at {address} did not take the restart and is still running as before. Start the operation again. If it fails again, disconnect the device from the bus for a moment."
+msgstr "Laite osoitteessa {address} ei käynnistynyt uudelleen, vaan toimii kuten ennenkin. Käynnistä toiminto uudelleen. Jos se epäonnistuu taas, irrota laite hetkeksi väylästä."
 
 msgid "The device at {address} stopped responding. Start the operation again."
 msgstr "Laite osoitteessa {address} ei enää vastaa. Käynnistä toiminto uudelleen."

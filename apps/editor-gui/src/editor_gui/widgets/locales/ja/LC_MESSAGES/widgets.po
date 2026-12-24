@@ -103,6 +103,12 @@ msgstr "以前"
 msgid "Link Group Address"
 msgstr "グループ・アドレスをリンクする"
 
+msgid "Only fitting group addresses"
+msgstr "適合するグループ・アドレスのみ"
+
+msgid "{size}, the object has {object_size}"
+msgstr "{size}（オブジェクトは {object_size}）"
+
 msgid "New Group Address"
 msgstr "新しいグループ・アドレス"
 

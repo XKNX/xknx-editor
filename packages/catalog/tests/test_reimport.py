@@ -212,8 +212,8 @@ def test_a_product_database_converted_without_catalog_entries_is_imported(
     stored = svc.import_knxprod(content)
     assert svc.get_program_source(_PROGRAM_2) == (str(stored), "M-0008")
     assert svc.get_program_application_id(_PROGRAM) == "M-0008_A-7072-21-5CC3-O000A"
-    # No catalog item, so not in the catalog's list; the import still lists what it brought.
-    assert svc.list_products() == []
+    # No catalog item, but the application program came with it: in the catalog's list too.
+    assert _versions(svc.list_products()) == provided.versions
     listed = svc.products_for_archive(content)
     assert _versions(listed) == provided.versions
     first = next(p for p in listed if p.hardware2program_ref_id == _PROGRAM)

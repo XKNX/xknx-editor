@@ -1175,6 +1175,9 @@ msgstr "Der Hersteller konfiguriert dieses Gerät mit einem eigenen Plugin-Dialo
 msgid "The manufacturer programs this device with its own plugin; the standard download is used here."
 msgstr "Der Hersteller programmiert dieses Gerät mit einem eigenen Plugin; hier wird der Standard-Download verwendet."
 
+msgid "The manufacturer programs this device with its own plugin, which may write more to it than the standard download. The standard download is enough only if the device has already been programmed with the plugin and has not been unloaded since."
+msgstr "Der Hersteller programmiert dieses Gerät mit einem eigenen Plugin, das mehr hineinschreiben kann als der Standard-Download. Der Standard-Download reicht nur, wenn das Gerät schon einmal mit dem Plugin programmiert und seitdem nicht entladen wurde."
+
 msgid "The manufacturer keeps part of this device's data with its own plugin, which is not available here."
 msgstr "Der Hersteller verwaltet einen Teil der Daten dieses Geräts mit einem eigenen Plugin, das hier nicht verfügbar ist."
 
@@ -3123,6 +3126,11 @@ msgstr "Es ist keine Gruppenadresse mehr frei."
 
 msgid "The project has no such group object."
 msgstr "Das Projekt enthält dieses Kommunikationsobjekt nicht."
+
+msgid "{count} link was not made:"
+msgid_plural "{count} links were not made:"
+msgstr[0] "{count} Verknüpfung wurde nicht erstellt:"
+msgstr[1] "{count} Verknüpfungen wurden nicht erstellt:"
 
 msgid "{count} object got no group address:"
 msgid_plural "{count} objects got no group address:"
@@ -6115,6 +6123,15 @@ msgstr "Der Reset wurde gesendet, aber das Gerät hat ihn nicht bestätigt. Manc
 msgid "The restart was sent, but the device did not confirm it. Some devices ignore this command, others restart without confirming it, so check the device. If it did not restart, use “{button}”."
 msgstr "Der Neustart wurde gesendet, aber das Gerät hat ihn nicht bestätigt. Manche Geräte ignorieren diesen Befehl, andere starten neu, ohne ihn zu bestätigen. Prüfen Sie deshalb das Gerät. Wenn das Gerät nicht neu gestartet ist, verwenden Sie „{button}“."
 
+msgid "The restart was sent, but the connection was disturbed. Check whether the device restarted, and restart it again if it did not."
+msgstr "Der Neustart wurde gesendet, aber die Verbindung war gestört. Prüfen Sie, ob das Gerät neu gestartet ist, und starten Sie es sonst noch einmal neu."
+
+msgid "The operation is complete, but the connection was disturbed when the device was restarted. Check whether the device restarted. If it did not, use “{button}”."
+msgstr "Der Vorgang ist abgeschlossen, aber beim Neustart des Geräts war die Verbindung gestört. Prüfen Sie, ob das Gerät neu gestartet ist. Falls nicht, verwenden Sie „{button}“."
+
+msgid "The operation is complete, but the device did not take the restart and is still running as before. Use “{button}”. If that does not help, disconnect the device from the bus for a moment."
+msgstr "Der Vorgang ist abgeschlossen, aber das Gerät hat den Neustart nicht ausgeführt und läuft weiter wie zuvor. Verwenden Sie „{button}“. Hilft das nicht, trennen Sie das Gerät kurz vom Bus."
+
 msgid "The device refused the reset (error code {code})."
 msgstr "Das Gerät hat den Reset abgelehnt (Fehlercode {code})."
 
@@ -6139,6 +6156,9 @@ msgstr "Die lokale Kopie des Editors von {home} ist beschädigt. Deshalb wurde d
 msgid "{home} cannot be reached. The editor's local copy was opened instead."
 msgstr "{home} ist nicht erreichbar. Stattdessen wurde die lokale Kopie des Editors geöffnet."
 
+msgid "The editor cannot write to the folder {path}, so it can only work on a local copy of the project. Your changes stay in this copy until the folder can be written to. To save the project somewhere else, use {save_as}."
+msgstr "Der Editor kann nicht in den Ordner {path} schreiben und kann deshalb nur mit einer lokalen Kopie des Projekts arbeiten. Ihre Änderungen bleiben in dieser Kopie, bis in den Ordner geschrieben werden kann. Um das Projekt an einem anderen Ort zu speichern, verwenden Sie {save_as}."
+
 msgid "The project could not be written to {home}: {error}\nYour changes are kept in the editor's local copy. To try again, open the project and close it."
 msgstr "Das Projekt konnte nicht nach {home} geschrieben werden: {error}\nIhre Änderungen bleiben in der lokalen Kopie des Editors erhalten. Für einen neuen Versuch öffnen Sie das Projekt und schließen es wieder."
 
@@ -6151,20 +6171,14 @@ msgstr "Verbunden: {addresses}"
 msgid "Pairs that already share a group address are left out, unless you enter a new one."
 msgstr "Paare mit einer gemeinsamen Gruppenadresse werden ausgelassen, außer Sie geben eine neue ein."
 
-msgid "Switch Programming LED On"
-msgstr "Programmier-LED einschalten"
+msgid "Switch Programming Mode On"
+msgstr "Programmiermodus einschalten"
 
-msgid "Switch Programming LED Off"
-msgstr "Programmier-LED ausschalten"
+msgid "Switch Programming Mode Off"
+msgstr "Programmiermodus ausschalten"
 
-msgid "Shows which of several devices this one is. While its programming LED is on, the device is in programming mode. The LED goes off by itself after 10 minutes, before a download, and when you disconnect, close the project or exit."
-msgstr "Zeigt, welches von mehreren Geräten dieses ist. Solange die Programmier-LED leuchtet, ist das Gerät im Programmiermodus. Die LED geht von selbst aus: nach 10 Minuten, vor einer Programmierung und wenn Sie trennen, das Projekt schließen oder beenden."
-
-msgid "The programming LED of {device} is switched off first."
-msgstr "Vorher wird die Programmier-LED von {device} ausgeschaltet."
-
-msgid "The programming LED is on and goes off in {time}."
-msgstr "Die Programmier-LED leuchtet und geht in {time} aus."
+msgid "The device is in programming mode, its programming LED is on. This ends in {time}."
+msgstr "Das Gerät ist im Programmiermodus, seine Programmier-LED leuchtet. Er endet in {time}."
 
 msgid "{device} did not confirm that its programming LED is off. If it is still on, the device may take the next individual address that is assigned. Check the LED on the device."
 msgstr "{device} hat nicht bestätigt, dass die Programmier-LED aus ist. Leuchtet sie noch, übernimmt das Gerät womöglich die nächste physikalische Adresse, die vergeben wird. Prüfen Sie die LED am Gerät."
@@ -6174,12 +6188,6 @@ msgstr "Die Programmier-LED von {device} leuchtet und ließ sich nicht ausschalt
 
 msgid "The programming LED of {address} can't be switched from here: the editor does not know how for this type of device ({mask}). Press the programming button on the device instead."
 msgstr "Die Programmier-LED von {address} lässt sich von hier aus nicht schalten: Der Editor weiß nicht, wie das bei diesem Gerätetyp geht ({mask}). Drücken Sie stattdessen die Programmiertaste am Gerät."
-
-msgid "Not possible while a bus operation is running or waiting"
-msgstr "Nicht möglich, solange ein Busvorgang läuft oder wartet"
-
-msgid "Block Bus Writes is on (Settings > Connection)"
-msgstr "„Schreiben auf den Bus sperren“ ist eingeschaltet (Einstellungen > Verbindung)"
 
 msgid "{device} did not confirm that its programming LED is off, and may take the address meant for another device. Check the LED on the device, then try again."
 msgstr "{device} hat nicht bestätigt, dass die Programmier-LED aus ist, und übernimmt womöglich die Adresse, die für ein anderes Gerät gedacht ist. Prüfen Sie die LED am Gerät und versuchen Sie es dann erneut."
@@ -6379,6 +6387,9 @@ msgstr "Die Adresse {address} wurde geschrieben, aber dort ist kein Gerät errei
 
 msgid "The device got the address {address}, but did not answer any more after its restart. Nothing of its application was written. Start the download again once the device is running."
 msgstr "Das Gerät hat die Adresse {address} erhalten, nach seinem Neustart aber nicht mehr geantwortet. Von seiner Applikation wurde nichts geschrieben. Starten Sie die Programmierung erneut, sobald das Gerät läuft."
+
+msgid "The device at {address} did not take the restart and is still running as before. Start the operation again. If it fails again, disconnect the device from the bus for a moment."
+msgstr "Das Gerät mit der Adresse {address} hat den Neustart nicht ausgeführt und läuft weiter wie zuvor. Starten Sie den Vorgang erneut. Schlägt er wieder fehl, trennen Sie das Gerät kurz vom Bus."
 
 msgid "The device at {address} stopped responding. Start the operation again."
 msgstr "Das Gerät mit der Adresse {address} antwortet nicht mehr. Starten Sie den Vorgang erneut."

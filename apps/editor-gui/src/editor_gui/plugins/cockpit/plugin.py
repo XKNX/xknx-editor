@@ -12,6 +12,7 @@ class CockpitPlugin:
     def __init__(self, api: PluginAPI) -> None:
         self._api = api
         self._service = CockpitService(api.project)
+        self._service.may_follow = lambda: api.late_view("cockpit")
         self._panel = CockpitPanel(
             service=self._service,
             on_select=self._select,

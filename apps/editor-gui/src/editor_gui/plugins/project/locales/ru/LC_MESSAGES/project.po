@@ -1611,6 +1611,9 @@ msgstr "Производитель настраивает это устройс�
 msgid "The manufacturer programs this device with its own plugin; the standard download is used here."
 msgstr "Производитель программирует это устройство собственным плагином; здесь используется стандартная загрузка."
 
+msgid "The manufacturer programs this device with its own plugin, which may write more to it than the standard download. The standard download is enough only if the device has already been programmed with the plugin and has not been unloaded since."
+msgstr "Производитель программирует это устройство собственным плагином, который может записать в него больше, чем стандартная загрузка. Стандартной загрузки достаточно, только если устройство уже было запрограммировано этим плагином и с тех пор не выгружалось."
+
 msgid "The manufacturer keeps part of this device's data with its own plugin, which is not available here."
 msgstr "Производитель хранит часть данных этого устройства в собственном плагине, который здесь недоступен."
 
@@ -3004,6 +3007,12 @@ msgstr "Свободных групповых адресов больше нет
 
 msgid "The project has no such group object."
 msgstr "В проекте нет этого группового объекта."
+
+msgid "{count} link was not made:"
+msgid_plural "{count} links were not made:"
+msgstr[0] "{count} связь не создана:"
+msgstr[1] "{count} связи не созданы:"
+msgstr[2] "{count} связей не создано:"
 
 msgid "{count} object got no group address:"
 msgid_plural "{count} objects got no group address:"
@@ -6049,6 +6058,15 @@ msgstr "Сброс отправлен, но устройство его не п�
 msgid "The restart was sent, but the device did not confirm it. Some devices ignore this command, others restart without confirming it, so check the device. If it did not restart, use “{button}”."
 msgstr "Команда перезапуска отправлена, но устройство её не подтвердило. Некоторые устройства игнорируют эту команду, другие перезапускаются без подтверждения, поэтому проверьте устройство. Если устройство не перезапустилось, используйте «{button}»."
 
+msgid "The restart was sent, but the connection was disturbed. Check whether the device restarted, and restart it again if it did not."
+msgstr "Перезапуск отправлен, но соединение было нарушено. Проверьте, перезапустилось ли устройство, и если нет, перезапустите его ещё раз."
+
+msgid "The operation is complete, but the connection was disturbed when the device was restarted. Check whether the device restarted. If it did not, use “{button}”."
+msgstr "Операция завершена, но при перезапуске устройства соединение было нарушено. Проверьте, перезапустилось ли устройство. Если нет, используйте «{button}»."
+
+msgid "The operation is complete, but the device did not take the restart and is still running as before. Use “{button}”. If that does not help, disconnect the device from the bus for a moment."
+msgstr "Операция завершена, но устройство не выполнило перезапуск и продолжает работать как прежде. Используйте «{button}». Если это не поможет, ненадолго отключите устройство от шины."
+
 msgid "The device refused the reset (error code {code})."
 msgstr "Устройство отклонило сброс (код ошибки {code})."
 
@@ -6073,6 +6091,9 @@ msgstr "Локальная копия редактора для {home} повр�
 msgid "{home} cannot be reached. The editor's local copy was opened instead."
 msgstr "Нет доступа к {home}. Вместо этого открыта локальная копия редактора."
 
+msgid "The editor cannot write to the folder {path}, so it can only work on a local copy of the project. Your changes stay in this copy until the folder can be written to. To save the project somewhere else, use {save_as}."
+msgstr "Редактор не может записывать в папку {path}, поэтому он может работать только с локальной копией проекта. Ваши изменения останутся в этой копии, пока папка не станет доступна для записи. Чтобы сохранить проект в другом месте, используйте {save_as}."
+
 msgid "The project could not be written to {home}: {error}\nYour changes are kept in the editor's local copy. To try again, open the project and close it."
 msgstr "Не удалось записать проект в {home}: {error}\nВаши изменения сохранены в локальной копии редактора. Чтобы повторить попытку, откройте проект и закройте его."
 
@@ -6085,20 +6106,14 @@ msgstr "Связаны: {addresses}"
 msgid "Pairs that already share a group address are left out, unless you enter a new one."
 msgstr "Пары, у которых уже есть общий групповой адрес, пропускаются, если не ввести новый."
 
-msgid "Switch Programming LED On"
-msgstr "Включить светодиод программирования"
+msgid "Switch Programming Mode On"
+msgstr "Включить режим программирования"
 
-msgid "Switch Programming LED Off"
-msgstr "Выключить светодиод программирования"
+msgid "Switch Programming Mode Off"
+msgstr "Выключить режим программирования"
 
-msgid "Shows which of several devices this one is. While its programming LED is on, the device is in programming mode. The LED goes off by itself after 10 minutes, before a download, and when you disconnect, close the project or exit."
-msgstr "Показывает, какое из нескольких устройств это. Пока светодиод программирования горит, устройство находится в режиме программирования. Светодиод гаснет сам через 10 минут, перед загрузкой, а также при отсоединении, закрытии проекта или выходе."
-
-msgid "The programming LED of {device} is switched off first."
-msgstr "Сначала будет выключен светодиод программирования устройства {device}."
-
-msgid "The programming LED is on and goes off in {time}."
-msgstr "Светодиод программирования горит и погаснет через {time}."
+msgid "The device is in programming mode, its programming LED is on. This ends in {time}."
+msgstr "Устройство в режиме программирования, его светодиод программирования горит. Режим завершится через {time}."
 
 msgid "{device} did not confirm that its programming LED is off. If it is still on, the device may take the next individual address that is assigned. Check the LED on the device."
 msgstr "{device} не подтвердило, что светодиод программирования погас. Если он ещё горит, устройство может принять следующий назначаемый индивидуальный адрес. Проверьте светодиод на устройстве."
@@ -6108,12 +6123,6 @@ msgstr "Светодиод программирования устройства
 
 msgid "The programming LED of {address} can't be switched from here: the editor does not know how for this type of device ({mask}). Press the programming button on the device instead."
 msgstr "Светодиод программирования устройства {address} нельзя переключить отсюда: редактор не знает, как это сделать для устройства такого типа ({mask}). Вместо этого нажмите кнопку программирования на устройстве."
-
-msgid "Not possible while a bus operation is running or waiting"
-msgstr "Невозможно, пока операция на шине выполняется или ожидает"
-
-msgid "Block Bus Writes is on (Settings > Connection)"
-msgstr "Включено «Блокировать запись на шину» (Настройки > Подключение)"
 
 msgid "{device} did not confirm that its programming LED is off, and may take the address meant for another device. Check the LED on the device, then try again."
 msgstr "{device} не подтвердило, что светодиод программирования погас, и может принять адрес, предназначенный для другого устройства. Проверьте светодиод на устройстве и повторите попытку."
@@ -6321,6 +6330,9 @@ msgstr "Адрес {address} записан, но ни одно устройст
 
 msgid "The device got the address {address}, but did not answer any more after its restart. Nothing of its application was written. Start the download again once the device is running."
 msgstr "Устройство получило адрес {address}, но после перезапуска больше не ответило. Из его приложения ничего не записано. Запустите программирование снова, когда устройство заработает."
+
+msgid "The device at {address} did not take the restart and is still running as before. Start the operation again. If it fails again, disconnect the device from the bus for a moment."
+msgstr "Устройство с адресом {address} не выполнило перезапуск и продолжает работать как прежде. Запустите операцию снова. Если она снова не удастся, ненадолго отключите устройство от шины."
 
 msgid "The device at {address} stopped responding. Start the operation again."
 msgstr "Устройство с адресом {address} перестало отвечать. Запустите операцию снова."

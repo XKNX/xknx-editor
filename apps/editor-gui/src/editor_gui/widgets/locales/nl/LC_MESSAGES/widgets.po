@@ -125,6 +125,12 @@ msgstr "Aanmaken & koppelen"
 msgid "Link Group Address"
 msgstr "Groepsadres koppelen"
 
+msgid "Only fitting group addresses"
+msgstr "Alleen passende groepsadressen"
+
+msgid "{size}, the object has {object_size}"
+msgstr "{size}, het object heeft {object_size}"
+
 msgid "<differs>"
 msgstr "<verschillend>"
 

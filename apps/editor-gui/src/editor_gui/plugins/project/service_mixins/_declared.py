@@ -32,6 +32,7 @@ if TYPE_CHECKING:
     from editor_gui.plugins.base import Logger
     from editor_gui.plugins.catalog.service import CatalogService
     from editor_gui.plugins.keyring.service import KeyringService
+    from editor_gui.plugins.project.device_loading import DeviceLoader
     from editor_gui.plugins.project.project_diff import (
         DetailRow,
         DeviceSnap,
@@ -110,6 +111,8 @@ class Declared:
         _dali_reports: dict[tuple[int, int], tuple[str, str, DiagnosticReport]]
         dali_lamps: LampNumbers
         _device_reads: dict[tuple[str, int], tuple[tuple[int, int], object]]
+        _device_loader: DeviceLoader
+        _devices_cache: list[Device] | None
         _dynui_idle: dict[int, Device]
         _dynui_keep: int
         _dynui_lru: list[int]
@@ -188,6 +191,7 @@ class Declared:
         def _emit(self, event: str, *args: Any) -> None: ...
         @property
         def generation(self) -> int: ...
+        def _load_ahead_anew(self, dropped: Iterable[Application]) -> None: ...
         def _bump(self, *, structural: bool = True) -> None: ...
         def _refresh_device(self, node_id: int) -> None: ...
         def _calculate_anew(
@@ -534,6 +538,7 @@ class Declared:
         def _place_full(self, step: Callable[[], object]) -> bool: ...
 
         _noticing_unsecured: bool
+        _secured_before_step: set[int] | None
         _unsecured: set[int]
 
         def noticing_unsecured(

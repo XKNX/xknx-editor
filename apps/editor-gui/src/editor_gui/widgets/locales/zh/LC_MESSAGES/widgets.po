@@ -103,6 +103,12 @@ msgstr "较早"
 msgid "Link Group Address"
 msgstr "链接组地址"
 
+msgid "Only fitting group addresses"
+msgstr "仅显示匹配的组地址"
+
+msgid "{size}, the object has {object_size}"
+msgstr "{size}，对象为 {object_size}"
+
 msgid "New Group Address"
 msgstr "新建组地址"
 

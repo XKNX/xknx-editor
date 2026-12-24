@@ -112,6 +112,12 @@ msgstr "Vytvoriť a prepojiť"
 msgid "Link Group Address"
 msgstr "Prepojiť skupinovú adresu"
 
+msgid "Only fitting group addresses"
+msgstr "Iba zodpovedajúce skupinové adresy"
+
+msgid "{size}, the object has {object_size}"
+msgstr "{size}, objekt má {object_size}"
+
 msgid "<differs>"
 msgstr "<líši sa>"
 

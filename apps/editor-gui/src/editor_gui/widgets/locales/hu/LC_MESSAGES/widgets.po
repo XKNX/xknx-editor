@@ -112,6 +112,12 @@ msgstr "Létrehozás és összekapcsolás"
 msgid "Link Group Address"
 msgstr "Csoportcím összekapcsolása"
 
+msgid "Only fitting group addresses"
+msgstr "Csak az illeszkedő csoportcímek"
+
+msgid "{size}, the object has {object_size}"
+msgstr "{size}, az objektum mérete {object_size}"
+
 msgid "<differs>"
 msgstr "<eltér>"
 

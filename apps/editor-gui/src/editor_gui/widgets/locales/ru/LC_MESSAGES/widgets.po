@@ -103,6 +103,12 @@ msgstr "старше"
 msgid "Link Group Address"
 msgstr "Связать с групповым адресом"
 
+msgid "Only fitting group addresses"
+msgstr "Только подходящие групповые адреса"
+
+msgid "{size}, the object has {object_size}"
+msgstr "{size}, размер объекта: {object_size}"
+
 msgid "New Group Address"
 msgstr "Новый групповой адрес"
 

@@ -132,6 +132,33 @@ def _entry(service: RecoverService, entry: RecoverEntry) -> dict[str, Any]:
     }
 
 
+def _scan_result(service: RecoverService) -> dict[str, Any]:
+    """What the last scan tells besides the devices it could read."""
+    report = service.scan_report()
+    lists = service.scan_lists()
+    return {
+        "scan_complete": report.complete if report is not None else None,
+        "scan_interrupted": report.interrupted if report is not None else None,
+        "not_answering": [
+            {
+                "address": device.address,
+                "node_id": device.node_id,
+                "name": device.name,
+                "programmed": device.programmed,
+            }
+            for device in lists.silent
+        ],
+        "not_readable": [
+            {
+                "address": device.address,
+                "node_id": device.node_id,
+                "name": device.name or None,
+            }
+            for device in lists.unreadable
+        ],
+    }
+
+
 def _state(
     service: RecoverService, connected: bool, interrupted: bool
 ) -> dict[str, Any]:
@@ -184,6 +211,7 @@ def _state(
             }
             for w in service.link_warnings()
         ],
+        **_scan_result(service),
         "entries": [_entry(service, entry) for entry in service.entries],
     }
 
@@ -265,7 +293,20 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         apply_warning (devices added, by auto_apply too, lack parts that could not be read; else
         null), added_partly_read (the addresses of these devices), totals
         {devices, group_addresses, links, unknown}, link_warnings [{group_address, kind
-        (no_sender | multiple_senders), senders, receivers}], entries}. Each entry has
+        (no_sender | multiple_senders), senders, receivers}], scan_complete (whether the last scan
+        tells something about every address of its range; false after a stop or while the
+        connection to the interface was lost: nothing is known about the other addresses; null
+        before a scan has ended), scan_interrupted (the connection to the interface was lost
+        during it: addresses that did not answer from then on are not listed), not_answering
+        [{address, node_id, name, programmed}] (the devices of the open project that did not
+        answer the last scan, as the project has them now; possible reasons: no power, not
+        connected to the bus, another address than in the project, or a coupler in between that
+        does not pass the telegrams on. programmed false: according to the project never
+        programmed with this address, so it cannot answer there yet. The address the editor
+        itself sends from, as that of a USB interface, is not listed. Empty when no project, or
+        another one, was open during the scan), not_readable [{address, node_id, name}] (a device
+        responded, but its data could not be read; node_id and name null when the project has no
+        device there), entries}. Each entry has
         {address, mask_version, manufacturer_id, application_number, application_version,
         application_version_text (major.minor, 0x2A is 2.10), product_ref_id, product_name (in
         the product language), status (found | ambiguous | no_application | unprogrammed

@@ -18,6 +18,7 @@ from typing import Any
 import pytest
 from imgui_bundle import imgui
 from xknx import XKNX
+from xknx.core.connection_state import XknxConnectionState
 
 from editor_gui.plugins.base import API_VERSION, Logger, PluginAPI
 from editor_gui.plugins.catalog.service import CatalogService
@@ -32,6 +33,8 @@ from editor_gui.plugins.recover.service import RecoverEntry
 from xknxeditor.recover import (
     AppId,
     DiscoveredDevice,
+    Probe,
+    ProbeOutcome,
     RecoveredDevice,
     RecoveredParameters,
 )
@@ -50,6 +53,8 @@ class Bus:
 
     def __init__(self) -> None:
         self.devices: dict[str, AppId | None] = {}
+        # Those that take the connection and then say nothing.
+        self.mute: set[str] = set()
         # Called with each address before it is probed or read: it can wait or raise.
         self.before_probe: Callable[[str], None] = lambda _address: None
         self.before_read: Callable[[str], None] = lambda _address: None
@@ -59,14 +64,20 @@ class Bus:
         # The parts each device does not give, by address.
         self.unread: dict[str, tuple[str, ...]] = {}
 
-    async def probe(
-        self, _xknx: XKNX, address: Any
-    ) -> tuple[DiscoveredDevice | None, AppId | None]:
+    async def probe(self, _xknx: XKNX, address: Any) -> Probe:
         await asyncio.to_thread(self.before_probe, str(address))
         self.probed.append(str(address))
         if str(address) not in self.devices:
-            return None, None
-        return DiscoveredDevice(str(address), _MASK), self.devices[str(address)]
+            return Probe(
+                ProbeOutcome.UNREADABLE
+                if str(address) in self.mute
+                else ProbeOutcome.SILENT
+            )
+        return Probe(
+            ProbeOutcome.ANSWERED,
+            DiscoveredDevice(str(address), _MASK),
+            self.devices[str(address)],
+        )
 
     async def recover(
         self, _xknx: XKNX, address: str, application: Any, **_kwargs: Any
@@ -169,12 +180,20 @@ class Window:
         for name in ("button", "checkbox", "selectable"):
             place(imgui, name)
         place(ui, "begin_combo")
-        for name in ("text", "text_disabled", "text_colored", "text_wrapped"):
+        for name in (
+            "text",
+            "text_disabled",
+            "text_colored",
+            "text_wrapped",
+            "separator_text",
+        ):
             text(imgui, name)
         text(ui, "text_clipped_tooltip")
 
     def connect(self) -> None:
-        self.connection.set_connection(XKNX(), self.loop)
+        xknx = XKNX()
+        xknx.connection_manager.connection_state_changed(XknxConnectionState.CONNECTED)
+        self.connection.set_connection(xknx, self.loop)
 
     def disconnect(self) -> None:
         self.connection.set_connection(None, None)

@@ -60,6 +60,8 @@ from .test_interrupted import _real_service_plugin
 CONNECTED = XknxConnectionState.CONNECTED
 DISCONNECTED = XknxConnectionState.DISCONNECTED
 GROUP_WRITE = bytes.fromhex("2900bce0102f0012030080346a")
+# EMI1: PC_Get_Value.req of the "system status"
+READ_SYSTEM_STATUS = bytes.fromhex("4c010060")
 
 
 @pytest.fixture(autouse=True)
@@ -559,6 +561,49 @@ class TestAnswers:
         await tunnel.connect()
         assert tunnel.info == info
         await tunnel.disconnect()
+
+    @pytest.mark.parametrize("busmonitor", [False, True])
+    async def test_an_old_answer_when_the_layer_is_read_back(
+        self, interface: FakeInterface, xknx: XKNX, busmonitor: bool
+    ) -> None:
+        """EMI1: the status of before the write is answered again when it is read back."""
+        _make(interface, "emi1")
+        handle = interface._handle_emi
+        reads = 0
+
+        def answer_the_first_again(emi_id: EMIID, raw: bytes) -> None:
+            nonlocal reads
+            if raw == READ_SYSTEM_STATUS:
+                reads += 1
+                if reads == 2:
+                    current = interface.memory[0x0060]
+                    interface.memory[0x0060] = b"\x1e"
+                    handle(emi_id, raw)
+                    interface.memory[0x0060] = current
+            handle(emi_id, raw)
+
+        interface._handle_emi = answer_the_first_again  # type: ignore[method-assign]
+        tunnel = _tunnel(xknx, busmonitor=busmonitor)
+        await tunnel.connect()
+        assert reads == 3
+        assert interface.memory[0x0060] == (b"\x90" if busmonitor else b"\x12")
+        assert tunnel.info is not None
+        assert tunnel.info.individual_address == IndividualAddress("1.1.5")
+        await tunnel.disconnect()
+        # the status of before
+        assert interface.memory[0x0060] == b"\x1e"
+
+    async def test_a_layer_that_is_not_taken(
+        self, interface: FakeInterface, xknx: XKNX
+    ) -> None:
+        """EMI1: read back once more, not again and again."""
+        _make(interface, "emi1")
+        interface.accepts_memory_writes = False
+        with pytest.raises(CommunicationError, match="did not switch"):
+            await _tunnel(xknx).connect()
+        # before the write, then read back twice
+        assert interface.written_cemi().count(READ_SYSTEM_STATUS) == 3
+        assert interface.handles == 0
 
     async def test_a_late_answer(
         self, interface: FakeInterface, xknx: XKNX, monkeypatch: pytest.MonkeyPatch

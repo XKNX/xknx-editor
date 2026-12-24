@@ -103,6 +103,12 @@ msgstr "më e vjetër"
 msgid "Link Group Address"
 msgstr "Lidh adresë grupi"
 
+msgid "Only fitting group addresses"
+msgstr "Vetëm adresat e grupit që përputhen"
+
+msgid "{size}, the object has {object_size}"
+msgstr "{size}, objekti ka {object_size}"
+
 msgid "New Group Address"
 msgstr "Adresë grupi e re"
 

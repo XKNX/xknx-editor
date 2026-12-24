@@ -103,6 +103,12 @@ msgstr "παλαιότερο"
 msgid "Link Group Address"
 msgstr "Σύνδεση Διεύθυνσης Ομάδας"
 
+msgid "Only fitting group addresses"
+msgstr "Μόνο διευθύνσεις ομάδων που ταιριάζουν"
+
+msgid "{size}, the object has {object_size}"
+msgstr "{size}, το αντικείμενο έχει {object_size}"
+
 msgid "New Group Address"
 msgstr "Νέα Διεύθυνση Ομάδας"
 

@@ -75,6 +75,17 @@ def render_device_marks(
     return render_description(description) or secure_hovered or pending_hovered
 
 
+def row_details_wanted() -> bool:
+    """Whether to show the details of the last item, a row of a tree, in a tooltip: only once the
+    mouse rests on it for a moment, on each row anew. One that follows the mouse over the tree
+    would cover the rows below."""
+    return imgui.is_item_hovered(
+        imgui.HoveredFlags_.delay_normal
+        | imgui.HoveredFlags_.no_shared_delay
+        | imgui.HoveredFlags_.stationary
+    )
+
+
 def secure_tooltip() -> str:
     """What the shield shows while hovered."""
     return _secure_tooltip()

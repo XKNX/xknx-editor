@@ -103,6 +103,12 @@ msgstr "ældre"
 msgid "Link Group Address"
 msgstr "Sammenkæd gruppeadresse"
 
+msgid "Only fitting group addresses"
+msgstr "Kun passende gruppeadresser"
+
+msgid "{size}, the object has {object_size}"
+msgstr "{size}, objektet har {object_size}"
+
 msgid "New Group Address"
 msgstr "Ny gruppeadresse"
 

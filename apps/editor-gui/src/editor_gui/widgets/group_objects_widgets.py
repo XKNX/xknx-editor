@@ -3,9 +3,10 @@ including the group-address assignment column with linking/unlinking.
 """
 
 import time
-from collections.abc import Callable, Iterable
+from bisect import bisect_right
+from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
-from typing import Any
+from typing import Any, NamedTuple, Protocol
 
 from imgui_bundle import imgui
 from imgui_bundle.imgui import internal
@@ -22,8 +23,10 @@ from editor_gui.device import (
     object_size_text,
     priority_text,
 )
+from editor_gui.dpt import dpt_from_token
 from editor_gui.widgets.checkbox import checkbox
 from editor_gui.widgets.combo import begin_combo, end_combo
+from editor_gui.widgets.description import wrapped_tooltip
 from editor_gui.widgets.dialog import (
     begin_dialog,
     begin_tool_window,
@@ -31,6 +34,7 @@ from editor_gui.widgets.dialog import (
     end_dialog,
 )
 from editor_gui.widgets.dpi import px
+from editor_gui.widgets.dpt_value import dpt_label
 from editor_gui.widgets.filter_box import filter_box
 from editor_gui.widgets.flow import button_width, checkbox_width, same_line_if_fits
 from editor_gui.widgets.limited_text import limited_input
@@ -45,7 +49,13 @@ from editor_gui.widgets.tables import (
     table_header,
     table_header_menu,
 )
-from editor_gui.widgets.tree import VisibleRows, row_height, tree_node
+from editor_gui.widgets.text_util import fit_text
+from editor_gui.widgets.tree import (
+    VisibleRows,
+    row_height,
+    scroll_while_dragging,
+    tree_node,
+)
 from editor_gui.word_search import (
     Words,
     has_words,
@@ -66,6 +76,23 @@ GroupAddressCatalog = Callable[[], list[tuple[int, str]]]
 PasteLinks = Callable[[int, list[tuple[int, bool]], bool], None]
 # Run a paste made of many edits as one: all of them or none.
 PasteWhole = Callable[[Callable[[], None]], None]
+# The size of a main datapoint type, spelled as a group object's size; None when unknown.
+TypeSize = Callable[[int], str | None]
+
+
+class RowDrop(Protocol):
+    """What can be dropped on the rows of the table."""
+
+    @property
+    def dragging(self) -> bool:
+        """Whether something is being dragged that a row may take."""
+        ...
+
+    def row(
+        self, area: internal.ImRect, item_id: int, com_objects: Sequence[ComObject]
+    ) -> None:
+        """The row at ``area`` on the screen as a place to drop on, for ``com_objects``."""
+        ...
 
 
 @dataclass
@@ -77,6 +104,21 @@ class _CopiedObject:
     flags: dict[str, bool] = field(default_factory=dict[str, bool])
 
 
+class _PickerAddress(NamedTuple):
+    """A group address in the window for linking: the texts shown, the text searched and the size
+    of its datapoint type (None without a type or when the size is unknown)."""
+
+    id: int
+    text: str
+    type: str
+    search: str
+    size: str | None
+
+    def fits(self, object_size: str | None) -> bool:
+        """Whether its size is that of an object, as far as both are known."""
+        return self.size is None or object_size is None or self.size == object_size
+
+
 @dataclass
 class _PickerGroup:
     """A group range in the window for linking, with what is shown in it."""
@@ -84,24 +126,26 @@ class _PickerGroup:
     id: int
     label: str
     groups: "list[_PickerGroup]"
-    addresses: list[tuple[int, str]]
+    addresses: list[_PickerAddress]
 
 
-# Of each group range by its id, its group addresses in the window for linking: the id, the text
-# shown and the text searched.
-_PickerTexts = dict[int, list[tuple[int, str, str]]]
+# Of each group range by its id, its group addresses in the window for linking.
+_PickerTexts = dict[int, list[_PickerAddress]]
 
 
 @dataclass
 class _PickerRows:
     """What the window for linking lists, worked out once for each ``source`` (the project's groups
-    or addresses: another list after each change), search and set of linked addresses."""
+    or addresses: another list after each change), names of the types, search, set of linked
+    addresses and size the addresses have to fit (None: any)."""
 
     source: list[Any]
+    names: Mapping[str, str]
     linked: set[int]
     words: Words
+    size: str | None
     groups: list[_PickerGroup]
-    addresses: list[tuple[int, str]]
+    addresses: list[_PickerAddress]
     texts: _PickerTexts
 
 
@@ -229,6 +273,9 @@ def _dim(color: imgui.ImVec4) -> imgui.ImVec4:
     return imgui.ImVec4(color.x, color.y, color.z, 0.5)
 
 
+# The share of a row in the link picker its datapoint type gets at least, when the name is too long
+# for both.
+_PICKER_TYPE_SHARE = 0.4
 # Width of the group-address link picker: wide enough for "address + full name" without clipping.
 _PICKER_WIDTH = 460.0
 # Valid per-instance ComObjectInstanceRef @Priority values (ComObjectPriority_t).
@@ -299,10 +346,17 @@ class GroupObjectsTable:
         | None = None,
         get_session: GetSession = one_session,
         tell: Callable[[str], None] | None = None,
+        dpt_names: Callable[[], Mapping[str, str]] = dict,
+        type_size: TypeSize = lambda _main: None,
+        row_drop: RowDrop | None = None,
         jump: ObjectJump | None = None,
     ) -> None:
         """What was copied in another ``get_session`` is not pasted: its links are ids of that
-        project. ``tell`` says so after Ctrl+V. ``jump`` gives the object to scroll to."""
+        project. ``tell`` says so after Ctrl+V. ``dpt_names`` are the names of the datapoint types
+        by token, from the master data. ``jump`` gives the object to scroll to."""
+        self._dpt_names = dpt_names
+        self._type_size = type_size
+        self._row_drop = row_drop
         self._jump = jump
         self._get_session = get_session
         self._session = SessionWatch(get_session)
@@ -346,6 +400,8 @@ class GroupObjectsTable:
         # Paste option: merge keeps the target's existing links (add-only) instead of replacing.
         self._paste_merge = False
         self._picker_filter = ""
+        # Whether the window for linking shows only addresses of the object's size.
+        self._picker_fitting = False
         self._module_ids: set[str] | None = None
         self._module_search = ""
         # The search above the table: only the objects with this text in a column show.
@@ -510,14 +566,55 @@ class GroupObjectsTable:
         else:
             data_table_headers()
 
+        drop = self._row_drop
+        if drop is not None and not drop.dragging:
+            drop = None
+        # Where on the screen each row starts, noted only while something is dragged.
+        tops: list[float] = []
         for com_obj in com_objects:
             self._render_row(device, com_obj, get_links, get_all_group_addresses)
+            if drop is not None:
+                tops.append(internal.get_current_table().row_pos_y1)
+        table = internal.get_current_table()
+        if drop is not None:
+            scroll_while_dragging(table.bg2_clip_rect_for_draw_cmd.min.y)
 
         imgui.end_table()
+        if drop is not None:
+            self._drop_on_row(drop, device, com_objects, table, tops)
         # The link/create dialog is drawn here (not as a per-row popup) so it survives clicks on
         # other left-hand tabs and can be docked.
         self._render_add_window(get_links, get_all_group_addresses)
         self._render_description_popup()
+
+    def _drop_on_row(
+        self,
+        drop: RowDrop,
+        device: Device,
+        com_objects: list[ComObject],
+        table: internal.Table,
+        tops: list[float],
+    ) -> None:
+        """Offer the row under the pointer, over the whole width of the ``table`` just drawn, to
+        what is dragged: for all checked objects when its own is checked, else only for its own."""
+        index = bisect_right(tops, imgui.get_io().mouse_pos.y) - 1
+        if index < 0:
+            return
+        bottoms = [*tops[1:], table.row_pos_y2]
+        com_object, top, bottom = com_objects[index], tops[index], bottoms[index]
+        targets = [com_object]
+        if com_object.id in self._selected and com_object.db_id is not None:
+            targets = self._checked_targets(com_objects)
+        # What is in view of it: a row scrolled up goes on behind the header.
+        shown = table.inner_clip_rect
+        area = internal.ImRect(
+            shown.min.x,
+            max(top, table.bg2_clip_rect_for_draw_cmd.min.y),
+            shown.max.x,
+            min(bottom, shown.max.y),
+        )
+        item_id = imgui.get_id(f"##drop_{device.node_id}_{com_object.id}")
+        drop.row(area, item_id, targets)
 
     def _show_requested(self, device: Device, get_links: GroupLinkResolver) -> None:
         """Clear the filters that hide the object the table is to scroll to."""
@@ -1219,15 +1316,24 @@ class GroupObjectsTable:
             self._picker_filter = filter_box(
                 "##ga_filter", S.SEARCH_HINT, self._picker_filter
             )
+            _, self._picker_fitting = checkbox(
+                S.GA_LINK_FITTING_ONLY, self._picker_fitting
+            )
+            size = _known_size(com_object)
             words = search_words(self._picker_filter)
             if imgui.begin_child("##ga_list", imgui.ImVec2(0.0, 0.0)):
                 # The group-address folder tree (ranges), collapsed by default; a filter shows
                 # the matching folders open. Without a tree, the addresses alone.
-                rows = self._rows_to_pick(get_all_group_addresses, already, words)
+                rows = self._rows_to_pick(
+                    get_all_group_addresses,
+                    already,
+                    words,
+                    size if self._picker_fitting else None,
+                )
                 self._picker_view.begin()
                 for group in rows.groups:
-                    self._render_picker_group(group, db_id, searching=bool(words))
-                self._render_picker_addresses(rows.addresses, db_id)
+                    self._render_picker_group(group, db_id, size, searching=bool(words))
+                self._render_picker_addresses(rows.addresses, db_id, size)
             imgui.end_child()
         imgui.end()
 
@@ -1236,31 +1342,38 @@ class GroupObjectsTable:
         get_all_group_addresses: GroupAddressCatalog,
         linked: set[int],
         words: Words,
+        size: str | None,
     ) -> _PickerRows:
         tree = self._get_ga_range_tree
+        names = self._dpt_names()
         source: list[Any] = get_all_group_addresses() if tree is None else tree()
         rows = self._picker_rows
+        known = rows is not None and _same_texts(rows, source, names)
         if (
             rows is None
-            or rows.source is not source
+            or not known
             or rows.linked != linked
             or rows.words != words
+            or rows.size != size
         ):
             groups: list[_PickerGroup] = []
-            addresses: list[tuple[int, str]] = []
+            addresses: list[_PickerAddress] = []
             texts: _PickerTexts = {}
             if tree is None:
                 addresses = _addresses_to_pick(source, linked, words)
             else:
                 # The texts stay the same until the project changes.
-                texts = rows.texts if rows and rows.source is source else {}
-                groups = _groups_to_pick(source, linked, words, texts)
-            rows = _PickerRows(source, linked, words, groups, addresses, texts)
+                texts = rows.texts if rows is not None and known else {}
+                read = _address_reader(names, self._type_size)
+                groups = _groups_to_pick(source, linked, words, texts, read, size)
+            rows = _PickerRows(
+                source, names, linked, words, size, groups, addresses, texts
+            )
             self._picker_rows = rows
         return rows
 
     def _render_picker_group(
-        self, group: _PickerGroup, db_id: int, *, searching: bool
+        self, group: _PickerGroup, db_id: int, size: str | None, *, searching: bool
     ) -> None:
         """One group-range folder in the link picker, with its folders and group addresses."""
         # Ids of their own while searching, when every group is open: the groups are open or
@@ -1282,57 +1395,134 @@ class GroupObjectsTable:
         if not opened:
             return
         for child in group.groups:
-            self._render_picker_group(child, db_id, searching=searching)
-        self._render_picker_addresses(group.addresses, db_id)
+            self._render_picker_group(child, db_id, size, searching=searching)
+        self._render_picker_addresses(group.addresses, db_id, size)
         imgui.tree_pop()
 
     def _render_picker_addresses(
-        self, addresses: list[tuple[int, str]], db_id: int
+        self, addresses: list[_PickerAddress], db_id: int, size: str | None
     ) -> None:
-        """The group addresses to link, one line each; a click links."""
+        """The group addresses to link, one line each with its datapoint type; a click links.
+        Those of another size than the object (``size``) are gray, and say why."""
         height = imgui.get_text_line_height() + imgui.get_style().item_spacing.y
         for index in self._picker_view.rows(len(addresses), float(int(height))):
-            ga_id, text = addresses[index]
-            clicked = imgui.selectable(f"{text}##pick{db_id}_{ga_id}", False)[0]
+            address = addresses[index]
+            start = imgui.get_cursor_screen_pos()
+            room = imgui.get_content_region_avail().x
+            clicked = imgui.selectable(f"##pick{db_id}_{address.id}", False)[0]
             self._picker_view.drawn()
+            fits = address.fits(size)
+            whole = _draw_picker_address(address, start, room, gray=not fits)
+            if imgui.is_item_hovered():
+                about = [] if whole else [f"{address.text}  {address.type}".rstrip()]
+                if not fits:
+                    about.append(
+                        S.GA_LINK_OTHER_SIZE.format(size=address.size, object_size=size)
+                    )
+                if about:
+                    wrapped_tooltip("\n".join(about))
             if clicked:
-                self._on_link(db_id, ga_id)
+                self._on_link(db_id, address.id)
+
+
+def _known_size(com_object: ComObject) -> str | None:
+    """The size of the object, None when it is unknown or variable."""
+    size = com_object.object_size
+    return size if size.endswith(("Bit", "Byte", "Bytes")) else None
+
+
+def _draw_picker_address(
+    address: _PickerAddress, start: imgui.ImVec2, room: float, *, gray: bool
+) -> bool:
+    """The texts of a row in the window for linking, ``room`` wide: the datapoint type dimmed
+    behind number and name, which are cut where both do not fit. Whether nothing was cut."""
+    gap = imgui.calc_text_size("  ").x
+    text, type_text = address.text, address.type
+    if type_text:
+        left = room - gap - imgui.calc_text_size(text).x
+        type_text = fit_text(type_text, max(left, room * _PICKER_TYPE_SHARE))
+        room -= gap + imgui.calc_text_size(type_text).x
+    text = fit_text(text, room)
+    dimmed = imgui.get_color_u32(imgui.Col_.text_disabled)
+    color = dimmed if gray else imgui.get_color_u32(imgui.Col_.text)
+    _draw_text(start, color, text)
+    if type_text:
+        x = start.x + imgui.calc_text_size(text).x + gap
+        _draw_text(imgui.ImVec2(x, start.y), dimmed, type_text)
+    return (text, type_text) == (address.text, address.type)
+
+
+def _draw_text(place: imgui.ImVec2, color: int, text: str) -> None:
+    imgui.get_window_draw_list().add_text(place, color, text)
+
+
+def _same_texts(rows: _PickerRows, source: list[Any], names: Mapping[str, str]) -> bool:
+    """Whether the texts of ``rows`` are still those of ``source`` with these ``names`` (without
+    master data another empty dict each time)."""
+    return rows.source is source and (rows.names is names or not (rows.names or names))
+
+
+def _address_reader(
+    names: Mapping[str, str], type_size: TypeSize
+) -> Callable[[Any], _PickerAddress]:
+    """What makes the row of a group address; it works out each datapoint type only once."""
+    types: dict[str | None, tuple[str, str | None]] = {}
+
+    def read(ga: Any) -> _PickerAddress:
+        token = ga.datapoint_type
+        if (found := types.get(token)) is None:
+            major = dpt_from_token(token).major
+            found = (
+                dpt_label(token, names).replace("\n", " "),
+                type_size(major) if major else None,
+            )
+            types[token] = found
+        label, size = found
+        text = f"{ga.text}  {ga.name}"
+        search = search_text((text, label))
+        return _PickerAddress(ga.id, text.replace("\n", " "), label, search, size)
+
+    return read
 
 
 def _addresses_to_pick(
     addresses: Iterable[tuple[int, str]], linked: set[int], words: Words
-) -> list[tuple[int, str]]:
+) -> list[_PickerAddress]:
     """The ``addresses`` not ``linked`` yet that match the search, each text on one line."""
     return [
-        (ga_id, text.replace("\n", " "))
+        _PickerAddress(ga_id, text.replace("\n", " "), "", "", None)
         for ga_id, text in addresses
         if ga_id not in linked and has_words(words, text.casefold())
     ]
 
 
 def _groups_to_pick(
-    nodes: Iterable[Any], linked: set[int], words: Words, texts: _PickerTexts
+    nodes: Iterable[Any],
+    linked: set[int],
+    words: Words,
+    texts: _PickerTexts,
+    read: Callable[[Any], _PickerAddress],
+    size: str | None,
 ) -> list[_PickerGroup]:
     """The group ranges ``nodes`` with what is shown in them; while searching only those in which
     a group address matches, also one that is linked already. The names of the ranges an address
-    is in count for it. ``texts`` keeps the texts of the addresses for the next search."""
+    is in count for it. With ``size`` (of an object) only addresses that fit it are shown, and the
+    groups they are in. ``texts`` keeps the texts of the addresses for the next search."""
     groups: list[_PickerGroup] = []
     for node in nodes:
         left = missing_words(words, (node.name or "").casefold())
-        inner = _groups_to_pick(node.children, linked, left, texts)
+        inner = _groups_to_pick(node.children, linked, left, texts, read, size)
         rows = texts.get(node.id)
         if rows is None:
-            shown = [(ga.id, f"{ga.text}  {ga.name}") for ga in node.group_addresses]
-            rows = [
-                (ga_id, text.replace("\n", " "), text.casefold())
-                for ga_id, text in shown
-            ]
+            rows = [read(ga) for ga in node.group_addresses]
             texts[node.id] = rows
         if left:
-            rows = [row for row in rows if has_words(left, row[2])]
-        if words and not inner and not rows:
+            rows = [row for row in rows if has_words(left, row.search)]
+        if size is not None:
+            rows = [row for row in rows if row.fits(size)]
+        if (words or size is not None) and not inner and not rows:
             continue
         label = ga_range_label(node).replace("\n", " ")
-        addresses = [(ga_id, text) for ga_id, text, _ in rows if ga_id not in linked]
+        addresses = [row for row in rows if row.id not in linked]
         groups.append(_PickerGroup(node.id, label, inner, addresses))
     return groups

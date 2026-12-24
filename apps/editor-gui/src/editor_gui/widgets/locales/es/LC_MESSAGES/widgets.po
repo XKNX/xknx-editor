@@ -103,6 +103,12 @@ msgstr "anterior"
 msgid "Link Group Address"
 msgstr "Enlazar Dirección de Grupo"
 
+msgid "Only fitting group addresses"
+msgstr "Solo direcciones de grupo que encajan"
+
+msgid "{size}, the object has {object_size}"
+msgstr "{size}, el objeto tiene {object_size}"
+
 msgid "New Group Address"
 msgstr "Nueva Dirección de Grupo"
 

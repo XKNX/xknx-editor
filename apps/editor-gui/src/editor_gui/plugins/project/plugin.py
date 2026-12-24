@@ -106,6 +106,7 @@ from editor_gui.plugins.project.ui.group_value import GroupValueActions
 from editor_gui.plugins.project.ui.linked_objects import LinkActions
 from editor_gui.plugins.project.ui.mdt_dca import MdtDcaPanel
 from editor_gui.plugins.project.ui.memory_preview import MemoryPreviewWindow
+from editor_gui.plugins.project.ui.object_drop import GroupObjectDrop
 from editor_gui.plugins.project.ui.paste_special import PasteSpecialDialog
 from editor_gui.plugins.project.ui.preflight_result import PreflightResultWindow
 from editor_gui.plugins.project.ui.problem_report import ProblemReportDialog
@@ -185,7 +186,8 @@ if TYPE_CHECKING:
 _TRITON_LCD_BLOB = "TritonLcd-Config"
 # How many removed links the notice after a parameter edit lists.
 _REMOVED_LINKS_SHOWN = 5
-# How many refused group objects the notice of Create Group Addresses lists.
+# How many refused group objects (or links) the notice of Create Group Addresses, or of group
+# addresses dropped on group objects, lists.
 _REFUSED_OBJECTS_SHOWN = 5
 
 # App settings of KNX Secure (whether adding a secure device asks for its certificate).
@@ -443,7 +445,6 @@ class ProjectPlugin:
             on_master_reset_device=self._master_reset_device,
             programming_led=ProgrammingLedActions(
                 current=lambda: api.connection.programming_led.led,
-                refusal=self.operations.programming_led_refusal,
                 switch=self._switch_programming_led,
             ),
             suggest_ga=self._suggest_ga_for_object,
@@ -454,6 +455,15 @@ class ProjectPlugin:
             group_style=lambda: api.project.group_address_style,
             next_free_sub=self._next_free_sub,
             get_ga_range_tree=api.project.get_group_range_tree,
+            dpt_names=lambda: cached_master_names(api.connection.master),
+            object_drop=GroupObjectDrop(
+                linked=lambda co_id: [
+                    link.group_address_id
+                    for link in api.project.get_links_for_com_object(co_id)
+                ],
+                exists=lambda ga_id: api.project.get_group_address(ga_id) is not None,
+                link=self._link_dropped,
+            ),
             render_dali=self._render_dali_tab,
             render_gira_dali=self._render_gira_dali_tab,
             render_siemens_dali=self._render_siemens_dali_tab,
@@ -1428,7 +1438,7 @@ class ProjectPlugin:
 
     def _switch_programming_led(self, device: "Device", on: bool) -> None:
         if on:
-            self.operations.enqueue_action(device.node_id, "programming_led_on")
+            self.operations.enqueue_action(device.node_id, "programming_mode_on")
         else:
             self.operations.queue_programming_led_off()
 
@@ -2277,6 +2287,54 @@ class ProjectPlugin:
         # project's rule for every link).
         self._api.project.link_com_object_to_ga(com_object_db_id, group_address_id)
 
+    def _link_dropped(
+        self, com_objects: Sequence["ComObject"], ga_ids: Sequence[int]
+    ) -> None:
+        """Link group addresses let go over the Group Objects table: one with each of the group
+        objects, or several with the one group object, as one undo step. Links that exist
+        already are left out. One link is told as with the "+"; of several, those that are
+        refused are named with the reason, and the others are made."""
+        pairs: list[tuple[ComObject, int]] = []
+        for co in com_objects:
+            if co.db_id is None:
+                continue
+            linked = {
+                link.group_address_id
+                for link in self._api.project.get_links_for_com_object(co.db_id)
+            }
+            new = [ga_id for ga_id in ga_ids if ga_id not in linked]
+            if len(com_objects) == len(ga_ids) == 1:
+                for ga_id in new:
+                    self._link_com_object(co.db_id, ga_id)
+                return
+            pairs += [(co, ga_id) for ga_id in new]
+        refused: list[tuple[int, str]] = []
+        link = self._ml_link_ga_co if len(ga_ids) == 1 else self._link_addresses
+        # A device being programmed refuses a link with an exception, so that its reason is
+        # told with the others.
+        token = raise_on_refusal.set(True)
+        try:
+            _, errors = link(pairs, lambda index, why: refused.append((index, why)))
+        finally:
+            raise_on_refusal.reset(token)
+        if not refused:
+            # An error without a refused link is about all of them: none was made.
+            self._api.tell_refused("\n".join(errors))
+            return
+        count = len(refused)
+        lines = [S.GA_DROP_NOT_LINKED(count).format(count=count)]
+        for index, why in refused[:_REFUSED_OBJECTS_SHOWN]:
+            co, ga_id = pairs[index]
+            if len(ga_ids) == 1:
+                what = f"#{co.number} {com_object_display_name(co)}"
+            else:
+                ga = self._api.project.get_group_address(ga_id)
+                what = f"{ga.address} {ga.name}".strip() if ga else str(ga_id)
+            lines.append(f"{what}: {why}")
+        if (more := count - _REFUSED_OBJECTS_SHOWN) > 0:
+            lines.append(S.PARAMETER_REMOVED_LINKS_MORE.format(count=more))
+        self._api.tell_refused("\n".join(lines))
+
     def _paste_whole(self, paste: Callable[[], None]) -> None:
         """Run ``paste``, which pastes copied group objects, as one undo step; none of them when
         the security tables of a device have no room for them, which is told."""
@@ -2482,15 +2540,37 @@ class ProjectPlugin:
     @_one_undo_step(
         lambda n: S.ML_LINK_GA_CO_DONE(n).format(count=n), structural=False, atomic=True
     )
-    def _ml_link_ga_co(self, pairs: list[tuple[Any, int]]) -> tuple[int, list[str]]:
-        """Mass Linker: link each (com-object, existing group-address id) pair. The first group
-        address a com-object links to becomes its sending address."""
+    def _ml_link_ga_co(
+        self,
+        pairs: list[tuple[Any, int]],
+        on_refused: Callable[[int, str], None] | None = None,
+    ) -> tuple[int, list[str]]:
+        """Mass Linker: :meth:`_link_pairs` as one undo step named after the objects."""
+        return self._link_pairs(pairs, on_refused)
+
+    @_one_undo_step(lambda _n: S.HISTORY_EV_LINK, structural=False, atomic=True)
+    def _link_addresses(
+        self,
+        pairs: list[tuple[Any, int]],
+        on_refused: Callable[[int, str], None] | None = None,
+    ) -> tuple[int, list[str]]:
+        """:meth:`_link_pairs` for several group addresses of one object, as one undo step."""
+        return self._link_pairs(pairs, on_refused)
+
+    def _link_pairs(
+        self,
+        pairs: list[tuple[Any, int]],
+        on_refused: Callable[[int, str], None] | None,
+    ) -> tuple[int, list[str]]:
+        """Link each (com-object, existing group-address id) pair. The first group address a
+        com-object links to becomes its sending address. ``on_refused`` gets the index of each
+        pair the project refused and the reason, also one it raises."""
         count = 0
         errors: list[str] = []
         link_state: dict[int, tuple[set[int], bool]] = {}
         # Asked once for all links, as it evaluates the whole project.
         with self._api.project.noticing_unsecured():
-            for co, ga_id in pairs:
+            for index, (co, ga_id) in enumerate(pairs):
                 if co.db_id is None:
                     errors.append(f"{co.name}: no persistent id")
                     continue
@@ -2506,14 +2586,23 @@ class ProjectPlugin:
                     continue
                 # First *sending* link only: keep an existing sender rather than adding a second.
                 reasons: list[str] = []
-                link_id = self._api.project.link_com_object_to_ga(
-                    co.db_id,
-                    ga_id,
-                    is_sending=not has_sender,
-                    on_refused=reasons.append,
-                )
+                try:
+                    link_id = self._api.project.link_com_object_to_ga(
+                        co.db_id,
+                        ga_id,
+                        is_sending=not has_sender,
+                        on_refused=reasons.append,
+                    )
+                except ValueError as error:
+                    if on_refused is None:
+                        raise
+                    link_id = None
+                    reasons.append(str(error))
                 if link_id is None:
-                    errors.append(f"{co.name}: {' '.join(reasons) or 'link failed'}")
+                    reason = " ".join(reasons) or "link failed"
+                    errors.append(f"{co.name}: {reason}")
+                    if on_refused is not None:
+                        on_refused(index, reason)
                     continue
                 linked_addresses.add(ga_id)
                 if not has_sender:

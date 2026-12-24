@@ -15,6 +15,7 @@ if TYPE_CHECKING:
     from editor_gui.dock_proportions import SectionProportions
     from editor_gui.instances import Instance, Registry
     from editor_gui.keep_awake import KeepAwake
+    from editor_gui.late_views import LateViews
     from editor_gui.master_data import MasterDataInfo, MasterDataLoader
     from editor_gui.plugins.backups import BackupsPlugin
     from editor_gui.plugins.base import Logger, PanelDefinition
@@ -182,8 +183,7 @@ class Declared:
         _myknx_selected_pid: str
         _myknx_thread: threading.Thread | None
         _myknx_username: str
-        _network_consent_action: Callable[[], None] | None
-        _network_consent_home: str | None
+        _network_consent: tuple[str, str, str, Callable[[], None]] | None
         _network_consent_requested: bool
         _new_password_action: Callable[[str], None] | None
         _new_password_cancel: Callable[[], None] | None
@@ -251,6 +251,8 @@ class Declared:
         _tab_order_from: int
         _tab_order_until: int
         _theme_window: ThemeWindow
+        _late_views: LateViews
+        _counts: tuple[tuple[int, int] | None, tuple[int, int]]
         _title_key: tuple[int, int] | None
         _title_name: str
         _toast_seen_ts: float
@@ -344,7 +346,10 @@ class Declared:
         def _last_project_to_reopen(self) -> str | None: ...
         def _load_product(self, path: str) -> None: ...
         def _maybe_consent_then(
-            self, home: str, action: Callable[[], None]
+            self,
+            home: str,
+            action: Callable[[], None],
+            choose_again: Callable[[], None] | None = None,
         ) -> None: ...
         def _maybe_overwrite_then(
             self,

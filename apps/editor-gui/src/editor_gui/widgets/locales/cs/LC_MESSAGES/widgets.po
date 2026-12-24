@@ -103,6 +103,12 @@ msgstr "starší"
 msgid "Link Group Address"
 msgstr "Propojit skupinovou adresu"
 
+msgid "Only fitting group addresses"
+msgstr "Jen odpovídající skupinové adresy"
+
+msgid "{size}, the object has {object_size}"
+msgstr "{size}, objekt má {object_size}"
+
 msgid "New Group Address"
 msgstr "Nová skupinová adresa"
 
