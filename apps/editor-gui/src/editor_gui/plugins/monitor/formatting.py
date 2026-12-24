@@ -30,6 +30,7 @@ from editor_gui.plugins.monitor.records import (
     RecordKind,
 )
 from editor_gui.plugins.monitor.strings import S
+from editor_gui.word_search import search_text
 
 if TYPE_CHECKING:
     from xknxeditor.proj.core.service import SpaceInfo
@@ -593,7 +594,7 @@ def record_cells(
         cells = format_cells(record, index)
         record.cells = cells
         record.cells_key = key
-        record.haystack = "\n".join(cells).lower()
+        record.haystack = search_text(cells)
     return cells
 
 

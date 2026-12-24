@@ -409,13 +409,54 @@ def test_a_search_leaves_the_groups_open_as_they_were(
 
 def test_a_search_shows_only_what_matches(monkeypatch: pytest.MonkeyPatch) -> None:
     window = _Window(monkeypatch, 1000)
-    window.search("LIGHT 77")
-    found = [n for n in range(770, 780) if n % 9 != 4]
-    assert list(window.drawn) == [10_000, 20_001, 77, 10_001, 20_015, *found]
+    window.search("LIGHT 0/1/2")
+    found = [52, *range(70, 80)]
+    assert list(window.drawn) == [10_000, 20_001, *found]
     window.click(77)
     assert window.linked == [(_OBJECT, 77)]
     # Its groups stay: what is linked already matches too, as before.
-    assert 77 not in window.drawn and 20_001 in window.drawn
+    window.links.extend(found)
+    window.frames()
+    assert list(window.drawn) == [10_000, 20_001]
+
+
+def test_a_search_finds_words_of_the_groups_above_in_any_order(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    window = _Window(monkeypatch, 1000)
+    window.tree[1].name = "Upstairs"
+    window.tree[1].children[2].name = "Kitchen\nand hall"
+    window.tree[1].children[2].group_addresses[5].name = "Spot"
+    window.tree[0].children[0].group_addresses[5].name = "Spot"
+    # The service returns another tree after a change.
+    window.tree = list(window.tree)
+    path = [10_001, 20_012]
+    for text in (
+        "spot kitchen",
+        "KITCHEN spot",
+        "upstairs spot",
+        "spot hall upstairs",
+    ):
+        window.search(text)
+        assert list(window.drawn) == [*path, 605], text
+    # A group that has every word shows what is in it.
+    window.search("kitchen upstairs")
+    assert list(window.drawn)[:4] == [*path, 600, 601]
+    assert not window.drawn.keys() & {10_000, 20_010}
+    window.search("kitchen garage")
+    assert not window.drawn
+
+
+def test_a_search_in_a_list_without_groups_finds_words_in_any_order(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    window = _Window(monkeypatch, 1000, folders=False)
+    window.search("0/7/28 light")
+    assert list(window.drawn) == [378]
+    window.search("light 0/7/28")
+    assert list(window.drawn) == [378]
+    window.search("light garage")
+    assert not window.drawn
 
 
 def test_the_list_follows_the_project(monkeypatch: pytest.MonkeyPatch) -> None:

@@ -76,10 +76,23 @@ def test_the_tree_leaves_it_out_and_keeps_the_sibling_paths() -> None:
 
 
 def test_search_and_subtree_reads_do_not_reach_it() -> None:
-    found = _search_node(_TAB, "brightness")
+    found = _search_node(_TAB, ("brightness",))
     assert found is not None
     assert [block["name"] for block in found["children"]] == ["Shown"]
-    assert _search_node(_TAB, "internal") is None
+    assert _search_node(_TAB, ("internal",)) is None
+
+
+def test_search_finds_words_of_the_headings_above_in_any_order() -> None:
+    for words in (("channel", "brightness"), ("brightness", "shown")):
+        found = _search_node(_TAB, words)
+        assert found is not None
+        assert [block["name"] for block in found["children"]] == ["Shown"]
+        assert [p["ref_id"] for p in found["children"][0]["children"]] == ["R-1"]
+    # A heading that has the last word brings all its content.
+    found = _search_node(_TAB, ("also", "channel"))
+    assert found is not None
+    assert [block["name"] for block in found["children"]] == ["Also shown"]
+    assert _search_node(_TAB, ("also", "brightness")) is None
     assert _find_subtree([_TAB], "0.1") is None
     assert _find_subtree([_TAB], "0.2") is _TAB.children[2]
 
