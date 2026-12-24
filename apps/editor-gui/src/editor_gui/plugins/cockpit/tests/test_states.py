@@ -263,6 +263,7 @@ def _start(site: _Site, scope: DownloadScope) -> _Bus:
     connection.busy_for_queue.return_value = False
     connection.take_refusal.return_value = None
     connection.take_ended_operations.return_value = []
+    connection.identifying.stop_all.return_value = []
     connection.connection_label.return_value = "USB"
     connection.keyring = None
     running: Future[Any] = Future()

@@ -196,6 +196,18 @@ msgstr "Διακοπή Παρακολούθησης Bus"
 msgid "The interface requires KNX IP Secure, but neither the project nor a loaded keyring has its passwords."
 msgstr "Η θύρα επικοινωνίας απαιτεί KNX IP Secure, αλλά ούτε το έργο ούτε κάποιο φορτωμένο keyring περιέχει τους κωδικούς της."
 
+msgid "The interface cannot be reached or does not answer."
+msgstr "Η θύρα επικοινωνίας δεν είναι προσβάσιμη ή δεν απαντά."
+
+msgid "All tunnels of the interface are in use."
+msgstr "Όλες οι σήραγγες της θύρας επικοινωνίας χρησιμοποιούνται."
+
+msgid "The interface refused the connection ({code})."
+msgstr "Η θύρα επικοινωνίας απέρριψε τη σύνδεση ({code})."
+
+msgid "The interface did not accept the passwords for KNX IP Secure."
+msgstr "Η θύρα επικοινωνίας δεν αποδέχτηκε τους κωδικούς για το KNX IP Secure."
+
 msgid "Error: {error}"
 msgstr "Σφάλμα: {error}"
 
@@ -559,6 +571,24 @@ msgstr "Χρήση λειτουργίας NAT"
 
 msgid "No configured connections yet."
 msgstr "Δεν υπάρχουν ακόμη διαμορφωμένες συνδέσεις."
+
+msgid "This is a multicast address. No interface can have it."
+msgstr "Αυτή είναι διεύθυνση multicast. Καμία διεπαφή δεν μπορεί να την έχει."
+
+msgid "The editor cannot connect to an IPv6 address. Enter an IPv4 address or a host name."
+msgstr "Ο επεξεργαστής δεν μπορεί να συνδεθεί σε διεύθυνση IPv6. Εισαγάγετε μια διεύθυνση IPv4 ή ένα όνομα κεντρικού υπολογιστή."
+
+msgid "{mine} was also changed elsewhere, to {theirs}. OK keeps the entry as it is here."
+msgstr "Η καταχώριση {mine} άλλαξε και αλλού, σε {theirs}. Το OK διατηρεί την καταχώριση όπως είναι εδώ."
+
+msgid "{mine} was deleted elsewhere. OK adds it again."
+msgstr "Η καταχώριση {mine} διαγράφηκε αλλού. Το OK την προσθέτει ξανά."
+
+msgid "{theirs} was deleted here but changed elsewhere, so it is listed again. OK keeps it."
+msgstr "Η καταχώριση {theirs} διαγράφηκε εδώ αλλά άλλαξε αλλού, γι' αυτό εμφανίζεται ξανά στη λίστα. Το OK τη διατηρεί."
+
+msgid "The project is no longer open. The connection was not set as its connection."
+msgstr "Το έργο δεν είναι πλέον ανοιχτό. Η σύνδεση δεν ορίστηκε ως σύνδεσή του."
 
 msgid "The address is neither an IP address nor a valid host name."
 msgstr "Η διεύθυνση δεν είναι ούτε διεύθυνση IP ούτε έγκυρο όνομα κεντρικού υπολογιστή."

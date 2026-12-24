@@ -260,8 +260,17 @@ msgstr "%(version)s Sürümünün Ürün Verilerini Yükle"
 msgid "Different application version: device %(installed)s, recovery %(used)s. Not added to the project automatically."
 msgstr "Farklı uygulama sürümü: cihaz %(installed)s, kurtarma %(used)s. Projeye otomatik olarak eklenmez."
 
+msgid "Reading it again failed, the earlier result is kept: %(error)s"
+msgstr "Yeniden okuma başarısız oldu, önceki sonuç korunuyor: %(error)s"
+
+msgid "Reading it again gave an incomplete result, the complete earlier one is kept."
+msgstr "Yeniden okuma eksik bir sonuç verdi, önceki tam sonuç korunuyor."
+
 msgid "Not replaced in the project: the device added before was removed, or its address or product was changed. \"Add to Open Project\" adds the result as a new device."
 msgstr "Projede değiştirilmedi: daha önce eklenen cihaz kaldırıldı ya da adresi veya ürünü değiştirildi. \"Açık Projeye Ekle\" sonucu yeni bir cihaz olarak ekler."
+
+msgid "Not replaced in the project: the device was downloaded securely, and its KNX Secure key would be deleted with it. The new result is kept here."
+msgstr "Projede değiştirilmedi: cihaz güvenli olarak yüklenmiş ve KNX Secure anahtarı da onunla birlikte silinirdi. Yeni sonuç burada saklanır."
 
 msgid "%(name)s is the open project and is not replaced. Choose another name."
 msgstr "%(name)s açık proje olduğundan değiştirilmez. Başka bir ad seçin."

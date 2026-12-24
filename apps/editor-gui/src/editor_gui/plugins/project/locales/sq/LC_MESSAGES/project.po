@@ -1043,6 +1043,11 @@ msgid_plural "Not changed in {count} channels: {channels}"
 msgstr[0] "Pa ndryshuar në {count} kanal: {channels}"
 msgstr[1] "Pa ndryshuar në {count} kanale: {channels}"
 
+msgid "Not changed in {count} device: {devices}"
+msgid_plural "Not changed in {count} devices: {devices}"
+msgstr[0] "Pa ndryshuar në {count} pajisje: {devices}"
+msgstr[1] "Pa ndryshuar në {count} pajisje: {devices}"
+
 msgid "No matching parameter found in other channels"
 msgstr "Nuk u gjet parametër përkatës në kanalet e tjera"
 
@@ -1938,6 +1943,18 @@ msgstr "Programo grupet…"
 msgid "Scenes"
 msgstr "Skenat"
 
+msgid "Only ticked levels are programmed. The gateway keeps all others as they are."
+msgstr "Programohen vetëm vlerat e shënuara. Porta i ruan të gjitha të tjerat siç janë."
+
+msgid "Levels of groups without a lamp are not programmed: {groups}"
+msgstr "Vlerat e grupeve pa llambë nuk programohen: {groups}"
+
+msgid "The scan found another lamp or none at these numbers. Their group changes were dropped: {changes}"
+msgstr "Skanimi gjeti një llambë tjetër ose asnjë te këta numra. Ndryshimet e grupeve të tyre u hodhën poshtë: {changes}"
+
+msgid "The lamps may have new addresses now. Scan the bus before you program the groups."
+msgstr "Llambat mund të kenë tani adresa të reja. Skanoni busin para se të programoni grupet."
+
 msgid "Assign the ECGs to groups above to define scenes."
 msgstr "Caktoni ECG-të në grupet më sipër për të përcaktuar skena."
 
@@ -2392,6 +2409,15 @@ msgstr "Programi aplikativ nuk ka parametra statikë."
 
 msgid "Program DCA State"
 msgstr "Programo gjendjen DCA"
+
+msgid "Program DCA State…"
+msgstr "Programo gjendjen DCA…"
+
+msgid "Program {device}? Its DALI configuration is replaced with the one saved in the project."
+msgstr "Të programohet {device}? Konfigurimi DALI i pajisjes zëvendësohet me atë të ruajtur në projekt."
+
+msgid "The project changed while the question was open. Nothing was programmed. Please try again."
+msgstr "Projekti ndryshoi ndërsa pyetja ishte e hapur. Asgjë nuk u programua. Provoni përsëri."
 
 msgid "Sends the DALI device settings to the gateway as property values."
 msgstr "Dërgon cilësimet e pajisjes DALI te gateway-i në formën e vlerave të vetive."
@@ -3306,6 +3332,14 @@ msgid_plural "Added {count} group addresses to '{target}'."
 msgstr[0] "U shtua {count} adresë grupi në '{target}'."
 msgstr[1] "U shtuan {count} adresa grupi në '{target}'."
 
+msgid "Delete '{name}' and every device in it? This can be undone."
+msgstr "Të fshihet '{name}' dhe çdo pajisje brenda? Ky veprim mund të zhbëhet."
+
+msgid "This also deletes the KNX Secure key of {count} device that was downloaded securely. Without its key, the device can only be used again after a reset by hand. Keep a copy of the project, or unload or reset the device first."
+msgid_plural "This also deletes the KNX Secure keys of {count} devices that were downloaded securely. Without its key, a device can only be used again after a reset by hand. Keep a copy of the project, or unload or reset these devices first."
+msgstr[0] "Kjo fshin edhe çelësin KNX Secure të {count} pajisjeje që është programuar në mënyrë të sigurt. Pa çelësin e saj, pajisja mund të përdoret sërish vetëm pas një rivendosjeje me dorë. Ruani një kopje të projektit, ose më parë çngarkoni ose rivendosni pajisjen."
+msgstr[1] "Kjo fshin edhe çelësat KNX Secure të {count} pajisjeve që janë programuar në mënyrë të sigurt. Pa çelësin e saj, një pajisje mund të përdoret sërish vetëm pas një rivendosjeje me dorë. Ruani një kopje të projektit, ose më parë çngarkoni ose rivendosni këto pajisje."
+
 msgid "Remove {count} device"
 msgid_plural "Remove {count} devices"
 msgstr[0] "Hiq {count} pajisje"
@@ -3682,6 +3716,18 @@ msgstr "Ngjyrë"
 
 msgid "Transparency"
 msgstr "Tejdukshmëri"
+
+msgid "Not saved yet: {pages}. These changes are lost when the project or the editor is closed."
+msgstr "Ende pa u ruajtur: {pages}. Këto ndryshime humbasin kur mbyllet projekti ose redaktori."
+
+msgid "The stored page was changed meanwhile. Overwrite it with your changes, or discard them to see it."
+msgstr "Faqja e ruajtur ndryshoi ndërkohë. Mbishkruajeni me ndryshimet tuaja ose hidhini poshtë ato për ta parë."
+
+msgid "Overwrite Stored Page"
+msgstr "Mbishkruaj faqen e ruajtur"
+
+msgid "Discard Changes"
+msgstr "Hidh poshtë ndryshimet"
 
 msgid "Program Symbols…"
 msgstr "Programo simbolet…"
@@ -5090,6 +5136,12 @@ msgstr "Të rivendosen të gjithë parametrat e panelit në vlerat e parazgjedhu
 msgid "The panel is repaired."
 msgstr "Paneli u riparua."
 
+msgid "The change removes these group address links. Undo brings them back."
+msgstr "Ndryshimi heq këto lidhje të adresave të grupeve. Zhbëj i rikthen."
+
+msgid "The panel has changed meanwhile. Please try again."
+msgstr "Paneli ka ndryshuar ndërkohë. Provoni përsëri."
+
 msgid "There was nothing to repair."
 msgstr "Nuk kishte asgjë për të riparuar."
 
@@ -5517,6 +5569,9 @@ msgstr "Disa zona humbasin, sepse jo të gjitha zonat e reja mund të krijoheshi
 msgid "Some devices will get lost, because their group objects can not be associated with extended group addresses."
 msgstr "Disa pajisje do të humbasin, sepse objektet e tyre të grupit nuk mund të lidhen me adresa grupi të zgjeruara."
 
+msgid "Some devices will get lost, because their product data is missing."
+msgstr "Disa pajisje do të humbasin, sepse mungojnë të dhënat e tyre të produktit."
+
 msgid "Some lines get lost, because not all new lines could be created."
 msgstr "Disa linja humbasin, sepse jo të gjitha linjat e reja mund të krijoheshin."
 
@@ -5801,3 +5856,9 @@ msgstr "Projekti nuk mund të shkruhej në {home}: {error}\nNdryshimet tuaja jan
 
 msgid "{home} was changed elsewhere while the project was open, so it was not overwritten. Your changes are kept in the editor's local copy. Open the project again to choose between the two versions."
 msgstr "{home} u ndryshua diku tjetër ndërsa projekti ishte i hapur, prandaj nuk u mbishkrua. Ndryshimet tuaja janë ruajtur në kopjen lokale të redaktuesit. Hapeni përsëri projektin për të zgjedhur mes dy versioneve."
+
+msgid "Linked: {addresses}"
+msgstr "Të lidhura: {addresses}"
+
+msgid "Pairs that already share a group address are left out, unless you enter a new one."
+msgstr "Çiftet që ndajnë tashmë një adresë grupi lihen jashtë, përveç nëse jepni një të re."

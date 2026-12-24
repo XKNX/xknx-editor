@@ -3,7 +3,7 @@ from collections.abc import (
     Mapping,
 )
 from dataclasses import dataclass, field
-from typing import TYPE_CHECKING, Any, cast
+from typing import TYPE_CHECKING, cast
 
 from editor_gui.concurrency import (
     io_guarded,
@@ -191,29 +191,17 @@ class ProjectInfoMixin(Declared):
             DiffCanceled,
             diff_projects,
         )
-        from editor_gui.plugins.project.project_snapshot import read_project_snapshot
+        from editor_gui.plugins.project.project_snapshot import read_project
 
         resolve = resolve_app or self._resolve_app
-        base = read_project_snapshot(mine, mine_pid, "current")
-        theirs = read_project_snapshot(other, other_pid, name)
-        rows: dict[tuple[int, int], Any] = {}
-
-        def row(side: int, svc: _ProjectService, pid: str, device_id: int) -> Any:
-            if not any(key[0] == side for key in rows):
-                rows.update(
-                    ((side, r.id), r) for r in svc.devices(pid, with_contents=True)
-                )
-            return rows.get((side, device_id))
+        base = read_project(mine, mine_pid, "current")
+        theirs = read_project(other, other_pid, name)
 
         def details(a: "DeviceSnap", b: "DeviceSnap") -> "list[DetailRow]":
             if canceled():
                 raise DiffCanceled
             try:
-                return self._device_differences(
-                    (mine, mine_pid, row(0, mine, mine_pid, a.id)),
-                    (other, other_pid, row(1, other, other_pid, b.id)),
-                    resolve,
-                )
+                return self._device_differences((base, a), (theirs, b), resolve)
             except Exception as e:
                 self._log.warning(
                     "device not compared",
@@ -222,7 +210,7 @@ class ProjectInfoMixin(Declared):
                 )
                 return []
 
-        return diff_projects(base, theirs, details, progress)
+        return diff_projects(base.snapshot, theirs.snapshot, details, progress)
 
     def resolve_application(
         self, program_ref: str | None, application_ref: str | None = None
