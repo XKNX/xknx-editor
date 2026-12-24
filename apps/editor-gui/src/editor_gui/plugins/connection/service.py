@@ -26,6 +26,7 @@ from xknx.management.procedures.network.nm_individual_address_serial_number_writ
 from xknx.telegram import GroupAddress, IndividualAddress, Telegram
 from xknx.telegram.apci import GroupValueRead, GroupValueWrite
 
+from editor_gui.canceled_operation import CanceledWithHint
 from editor_gui.plugins.connection.state import ConnectionState as ConnectionState
 from editor_gui.plugins.connection.state import ConnectionStateMonitor
 
@@ -2625,6 +2626,14 @@ class ConnectionService(ConnectionStateMonitor):
         if future.cancelled():
             return
         exc = future.exception()
+        if isinstance(exc, CanceledWithHint):
+            self._log.warning(
+                f"{what} canceled",
+                address=address,
+                error=str(exc),
+                shown=SHOWN_IN_OPERATIONS,
+            )
+            return
         if exc is not None:
             self._log.error(
                 f"{what} failed",

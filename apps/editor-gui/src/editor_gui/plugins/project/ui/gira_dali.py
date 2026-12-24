@@ -10,6 +10,7 @@ from typing import TYPE_CHECKING
 
 from imgui_bundle import imgui
 
+from editor_gui.canceled_operation import gira_lock_hint
 from editor_gui.device import Device
 from editor_gui.gira_dali import (
     GiraConfiguredGroup,
@@ -67,6 +68,7 @@ from xknxeditor.dali.gira import (
     GiraEvgColour,
     GiraEvgColourTemp,
     GiraEvgLiveState,
+    GiraSearchResult,
     activate_scene,
     blink_selected_evgs,
     compare_bus_with_project,
@@ -162,6 +164,8 @@ class _DeviceUi:
     # The queue's entry of the last operation, until its outcome was taken over.
     operation: QueueItem | None = None
     error: str = ""
+    # The line whose last search ended without the gateway telling how much it found.
+    uncounted_search: int | None = None
     selected_sa: int = 0
     target_sa: int = 0
     name_input: str = ""
@@ -393,6 +397,7 @@ class GiraDaliPanel:
                 return
             state.busy = label
             state.error = ""
+            state.uncounted_search = None
             state.operation = None
             state.run += 1
             run = state.run
@@ -431,8 +436,11 @@ class GiraDaliPanel:
             try:
                 return await op(programmer)
             except Exception as exc:
+                text = str(exc) or type(exc).__name__
+                if hint := gira_lock_hint(exc):
+                    text = f"{text} {hint}"
                 with self._lock:
-                    state.error = str(exc) or type(exc).__name__
+                    state.error = text
                 raise
 
         return _guarded
@@ -1035,7 +1043,9 @@ class GiraDaliPanel:
         state: _DeviceUi,
         line: int,
         label: str,
-        action_op: Callable[[DeviceProgrammer], Awaitable[GiraDaliBusLine | None]],
+        action_op: Callable[
+            [DeviceProgrammer], Awaitable[GiraDaliBusLine | GiraSearchResult | None]
+        ],
         *,
         include_sensors: bool,
         auto_sync: bool = False,
@@ -1043,12 +1053,18 @@ class GiraDaliPanel:
         clean_label = label.removesuffix("…")
 
         async def _op(programmer: DeviceProgrammer) -> GiraDaliBusLine:
-            scan = await action_op(programmer)
-            if scan is None:
-                scan = await scan_gira_dali(
+            result = await action_op(programmer)
+            scan = (
+                result
+                if isinstance(result, GiraDaliBusLine)
+                else await scan_gira_dali(
                     programmer, line=line, include_sensors=include_sensors
                 )
+            )
             self._store_scan(state, line, scan)
+            if isinstance(result, GiraSearchResult) and result.total_found is None:
+                with self._lock:
+                    state.uncounted_search = line
             if auto_sync:
                 with self._lock:
                     state.pending_auto_sync = scan
@@ -1079,14 +1095,12 @@ class GiraDaliPanel:
                 state,
                 line,
                 S.GIRA_DALI_SEARCH_NEW,
-                lambda p: _void(
-                    search_evgs(
-                        p,
-                        line=line,
-                        partial=True,
-                        compatibility=compat,
-                        adapt_brightness=adapt,
-                    )
+                lambda p: search_evgs(
+                    p,
+                    line=line,
+                    partial=True,
+                    compatibility=compat,
+                    adapt_brightness=adapt,
                 ),
                 include_sensors=sensors,
             )
@@ -1098,14 +1112,12 @@ class GiraDaliPanel:
                 state,
                 line,
                 S.GIRA_DALI_SEARCH_FULL,
-                lambda p: _void(
-                    search_evgs(
-                        p,
-                        line=line,
-                        partial=False,
-                        compatibility=compat,
-                        adapt_brightness=adapt,
-                    )
+                lambda p: search_evgs(
+                    p,
+                    line=line,
+                    partial=False,
+                    compatibility=compat,
+                    adapt_brightness=adapt,
                 ),
                 include_sensors=sensors,
             )
@@ -1180,7 +1192,7 @@ class GiraDaliPanel:
                 state,
                 line,
                 S.GIRA_DALI_SEARCH_SENSORS_NEW,
-                lambda p: _void(search_control_devices(p, line=line, partial=True)),
+                lambda p: search_control_devices(p, line=line, partial=True),
                 include_sensors=True,
             )
             return
@@ -1191,7 +1203,7 @@ class GiraDaliPanel:
                 state,
                 line,
                 S.GIRA_DALI_SEARCH_SENSORS_FULL,
-                lambda p: _void(search_control_devices(p, line=line, partial=False)),
+                lambda p: search_control_devices(p, line=line, partial=False),
                 include_sensors=True,
             )
             return
@@ -1293,6 +1305,7 @@ class GiraDaliPanel:
             channel_states = dict(state.channel_states)
             busy = state.busy
             state_error = state.error
+            uncounted_search = state.uncounted_search
             needs_download = state.needs_download
 
         meta = self._load_line_meta(device, state, line)
@@ -1459,6 +1472,8 @@ class GiraDaliPanel:
                 imgui.push_style_color(imgui.Col_.text, status_color("error"))
                 imgui.text_wrapped(error)
                 imgui.pop_style_color()
+            if uncounted_search == line:
+                imgui.text_wrapped(S.GIRA_DALI_SEARCH_WITHOUT_NUMBERS)
 
             self._render_summary(
                 line,

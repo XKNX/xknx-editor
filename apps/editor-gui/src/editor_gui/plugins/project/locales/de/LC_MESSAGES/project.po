@@ -4767,6 +4767,12 @@ msgstr "Zentrale Adressierung ist aktiv. Gruppen- und Einzelgerätezuordnungen s
 msgid "Gateway commissioning is currently busy."
 msgstr "Die Inbetriebnahme des Gateways ist derzeit beschäftigt."
 
+msgid "The DALI line may still be locked. Once the gateway can be reached, run the command again: it releases the lock when it ends. If that fails, restart the gateway."
+msgstr "Die DALI-Linie ist möglicherweise noch gesperrt. Führen Sie den Befehl erneut aus, sobald das Gateway erreichbar ist: Er gibt die Sperre am Ende frei. Falls das fehlschlägt, starten Sie das Gateway neu."
+
+msgid "The search has ended, but the gateway did not tell how many devices it found. The scan shows what is there."
+msgstr "Die Suche ist beendet, aber das Gateway hat nicht mitgeteilt, wie viele Geräte es gefunden hat. Der Scan zeigt, was vorhanden ist."
+
 msgid "Bus Project ID differs from the saved project. Confirm before overwriting."
 msgstr "Die Bus-Projekt-ID weicht vom gespeicherten Projekt ab. Vor dem Überschreiben bestätigen."
 

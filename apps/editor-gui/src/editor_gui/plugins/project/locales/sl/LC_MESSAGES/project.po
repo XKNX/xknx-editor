@@ -4778,6 +4778,12 @@ msgstr "Aktiviran je način centralnega naslavljanja. Dodelitve skupin in posame
 msgid "Gateway commissioning is currently busy."
 msgstr "Zagon prehoda je trenutno zaseden."
 
+msgid "The DALI line may still be locked. Once the gateway can be reached, run the command again: it releases the lock when it ends. If that fails, restart the gateway."
+msgstr "Linija DALI je morda še vedno zaklenjena. Ko bo prehod dosegljiv, znova zaženite ukaz: ob koncu sprosti zaklep. Če to ne uspe, znova zaženite prehod."
+
+msgid "The search has ended, but the gateway did not tell how many devices it found. The scan shows what is there."
+msgstr "Iskanje je končano, vendar prehod ni sporočil, koliko naprav je našel. Pregled pokaže, kaj je na liniji."
+
 msgid "Bus Project ID differs from the saved project. Confirm before overwriting."
 msgstr "ID projekta na vodilu se razlikuje od shranjenega projekta. Potrdite pred prepisom."
 

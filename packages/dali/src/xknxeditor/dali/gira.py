@@ -19,6 +19,7 @@ from xknxeditor.dali.gira_codecs import (
 )
 from xknxeditor.dali.gira_commissioning import (
     delete_group_assignments,
+    line_may_be_locked,
     program_group_assignments,
     program_short_addresses,
     reset_control_devices,
@@ -111,6 +112,7 @@ __all__ = [
     "is_gira_dali",
     "learn_scene",
     "line_count",
+    "line_may_be_locked",
     "move_or_swap_ecg",
     "object_index_for_line",
     "program_group_assignments",

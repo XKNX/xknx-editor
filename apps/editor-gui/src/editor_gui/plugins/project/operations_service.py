@@ -5,6 +5,7 @@ import functools
 from collections.abc import Callable
 from typing import TYPE_CHECKING, Any
 
+from editor_gui.canceled_operation import gira_lock_hint
 from editor_gui.device import device_label
 from editor_gui.device_info import (
     application_of_id,
@@ -179,7 +180,7 @@ class OperationsService:
             submit=api.main_thread.submit if api.main_thread is not None else None,
             connection=self._connection_label,
             on_finished=self._on_operation_finished,
-            describe_error=self._describe_program_error,
+            describe_error=self._describe_error,
             error_text=self.program_error_text,
         )
         api.project.set_programming_guard(
@@ -958,6 +959,14 @@ class OperationsService:
                 coupler=str(error.coupler), detail=error.reason
             )
         return None
+
+    def _describe_error(self, item: QueueItem, error: BaseException) -> str | None:
+        """What to add to the message of a failed operation: what to check, and what it may
+        have left behind."""
+        hints = [self._describe_program_error(item, error)]
+        if item.action is not None and item.action.kind == "gira_dali":
+            hints.append(gira_lock_hint(error))
+        return " ".join(hint for hint in hints if hint) or None
 
     def _describe_program_error(
         self, item: QueueItem, error: BaseException

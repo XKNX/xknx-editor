@@ -4663,6 +4663,12 @@ msgstr "Miðlæg vistfangastilling er virk. Hópa- og einstaklingstækjaúthluta
 msgid "Gateway commissioning is currently busy."
 msgstr "Gangsetning gáttarinnar er upptekin eins og er."
 
+msgid "The DALI line may still be locked. Once the gateway can be reached, run the command again: it releases the lock when it ends. If that fails, restart the gateway."
+msgstr "DALI-línan gæti enn verið læst. Keyrðu skipunina aftur þegar næst í gáttina: hún losar lásinn þegar henni lýkur. Ef það mistekst skaltu endurræsa gáttina."
+
+msgid "The search has ended, but the gateway did not tell how many devices it found. The scan shows what is there."
+msgstr "Leitinni er lokið en gáttin gaf ekki upp hversu mörg tæki hún fann. Skönnunin sýnir hvað er til staðar."
+
 msgid "Bus Project ID differs from the saved project. Confirm before overwriting."
 msgstr "Verkefnisauðkenni kerfisins er frábrugðið vistuðu verkefni. Staðfestu áður en skrifað er yfir."
 

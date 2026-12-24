@@ -4694,6 +4694,12 @@ msgstr "Je aktivní režim centrálního adresování. Přiřazení skupin a jed
 msgid "Gateway commissioning is currently busy."
 msgstr "Uvádění brány do provozu je právě zaneprázdněno."
 
+msgid "The DALI line may still be locked. Once the gateway can be reached, run the command again: it releases the lock when it ends. If that fails, restart the gateway."
+msgstr "Linka DALI může být stále zamčená. Až bude brána dostupná, spusťte příkaz znovu: po skončení zámek uvolní. Pokud se to nepodaří, restartujte bránu."
+
+msgid "The search has ended, but the gateway did not tell how many devices it found. The scan shows what is there."
+msgstr "Vyhledávání skončilo, ale brána nesdělila, kolik zařízení našla. Sken ukazuje, co na lince je."
+
 msgid "Bus Project ID differs from the saved project. Confirm before overwriting."
 msgstr "ID projektu na sběrnici se liší od uloženého projektu. Před přepsáním potvrďte."
 

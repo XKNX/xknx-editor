@@ -886,13 +886,15 @@ async def test_a_failed_command_is_shown_and_the_window_works_again(
         patch.setattr(window.gateway, "write_property", fail)
         with pytest.raises(TimeoutError):
             await window.execute(writes=True)
+    # The release of the lock failed as well.
+    text = f"No answer {S.GIRA_DALI_MAY_BE_LOCKED}"
     for _ in range(2):
         window.frame()
-        assert "No answer" in window.messages
+        assert text in window.messages
     window.frame(S.SIEMENS_DALI_SCAN_BUS)
     await window.execute(writes=False)
     window.frame()
-    assert "No answer" not in window.messages
+    assert text not in window.messages
     assert S.GIRA_DALI_IN_SYNC in window.messages
 
 
