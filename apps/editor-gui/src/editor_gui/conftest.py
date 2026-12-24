@@ -72,7 +72,7 @@ def _no_field_edited_before(monkeypatch: pytest.MonkeyPatch) -> None:
 def _no_settings_problem_before(monkeypatch: pytest.MonkeyPatch) -> None:
     """A settings file an earlier test damaged would be told in the next one that shows toasts."""
     monkeypatch.setattr(settings, "_problems", [])
-    monkeypatch.setattr(settings, "_told", set())
+    monkeypatch.setattr(settings, "_told", set[object]())
 
 
 @pytest.fixture(autouse=True)

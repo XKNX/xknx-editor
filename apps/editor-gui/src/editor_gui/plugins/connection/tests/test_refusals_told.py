@@ -18,6 +18,7 @@ from editor_gui import settings as app_settings
 from editor_gui.error_text import without_credentials
 from editor_gui.plugins.base import Logger
 from editor_gui.plugins.connection import plugin as plugin_module
+from editor_gui.plugins.connection import service as service_module
 from editor_gui.plugins.connection.plugin import ConnectionPlugin
 from editor_gui.plugins.connection.service import (
     BusmonitorState,
@@ -129,6 +130,62 @@ def test_reading_an_mdt_device_tells_that_the_bus_is_busy(
     _busy(editor.service)
     assert getattr(editor.service, name)(device) is None
     assert editor.take()[0] == [S.REFUSED_BUSY]
+
+
+def test_writing_the_symbols_of_an_mdt_device_tells_that_the_bus_is_busy(
+    editor: _Editor,
+) -> None:
+    device: Any = SimpleNamespace(
+        individual_address="1.1.5", name="Push-button", app=SimpleNamespace(id="M-0083")
+    )
+    _busy(editor.service)
+    assert editor.service._run_mdt_symbols(device, {}, writes=True) is None
+    assert editor.take()[0] == [S.REFUSED_BUSY]
+
+
+def test_programming_a_siemens_gateway_tells_what_is_in_the_way(
+    editor: _Editor, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(
+        service_module, "_siemens_dca_configuration", lambda *_a: object()
+    )
+    assert editor.service.run_siemens_dca_program(_NO_ADDRESS, b"x") is None
+    assert editor.take()[0] == [S.REFUSED_NO_ADDRESS.format(device="Dimmer")]
+    _busy(editor.service)
+    assert editor.service.run_siemens_dca_program(_DEVICE, b"x") is None
+    assert editor.take()[0] == [S.REFUSED_BUSY]
+
+
+@pytest.mark.parametrize("closed", [False, True])
+def test_what_changed_while_the_connection_opened_is_told(
+    editor: _Editor, closed: bool, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    opening: Future[None] = Future()
+    editor.service.operation_connector = cast(
+        Any,
+        SimpleNamespace(
+            open=lambda: opening,
+            release=lambda: None,
+            submit=lambda fn: fn(),
+            opened_for_operations=lambda: True,
+        ),
+    )
+
+    def operation(_commissioner: Any) -> Any: ...
+
+    cast(Any, operation).identifies = "lamp"
+    waiting = editor.service.run_siemens_dali(_DEVICE, operation)
+    assert waiting is not None
+    if closed:
+        monkeypatch.setattr(type(editor.service.identifying), "closings", 99)
+    else:
+        _busy(editor.service)
+    opening.set_result(None)
+    reason = S.REFUSED_PROJECT_CLOSED if closed else S.REFUSED_BUSY
+    with pytest.raises(OperationNotStarted) as refused:
+        waiting.result()
+    assert str(refused.value) == reason
+    assert editor.take()[0] == [reason]
 
 
 def test_mcp_still_names_what_holds_the_bus(editor: _Editor) -> None:

@@ -391,6 +391,7 @@ def _queue(address: str) -> tuple[OperationsService, ConnectionService, list[str
     project.path = project.working_path = None
     project.get_project_metadata.return_value = None
     project.get_device_info.return_value = None
+    project.download_tool_key.return_value = None
     project.find_device_by_node_id.return_value = device
     project.download_parts.return_value = PartialDownload(DownloadScope.FULL)
     connection = ConnectionService()
@@ -413,6 +414,26 @@ def test_the_operations_panel_alone_tells_why_an_operation_did_not_start() -> No
     assert all(
         log_toast(r.level, r.plugin, r.event, r.payload) is None for r in log.take_new()
     )
+
+
+def test_the_operations_panel_tells_that_the_bus_became_busy() -> None:
+    service, connection, told, _log = _queue("1.1.7")
+    with pytest.MonkeyPatch.context() as patch:
+        # Taken by something else between the queue's look and the start.
+        patch.setattr(connection, "begin_operation", lambda *_a: False)
+        item = service.enqueue_program(7, DownloadScope.FULL, origin=None)
+    assert item is not None and item.message == CONNECTION.REFUSED_BUSY
+    assert told == []
+
+
+def test_the_operations_panel_does_not_tell_an_older_reason() -> None:
+    service, connection, _told, _log = _queue("1.1.7")
+    connection._refuse_busy()
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(connection, "program_device", lambda *_a, **_k: None)
+        item = service.enqueue_program(7, DownloadScope.FULL, origin=None)
+    assert item is not None and item.state is OperationState.FAILED
+    assert item.message != CONNECTION.REFUSED_BUSY
 
 
 def test_a_reason_the_panel_says_in_more_detail_stays() -> None:

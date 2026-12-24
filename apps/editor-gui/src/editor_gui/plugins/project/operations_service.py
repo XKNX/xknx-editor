@@ -1322,7 +1322,7 @@ class OperationsService:
             )
 
             if download_needs_plugin_confirmation(device) and not item.without_plugin:
-                self._api.connection.take_refusal(common=True)  # said in more detail
+                self._api.connection.take_refusal()  # said in more detail
                 item.message = (
                     S.PLUGIN_DOWNLOAD_OVERWRITES
                     if download_overwrites_plugin_config(device)
