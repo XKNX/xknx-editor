@@ -622,10 +622,15 @@ class TestUSBTunnel:
         await tunnel.connect()
         interface = fake_hid.interface
         interface.answers = False
+        self.states.clear()
         interface.reset()
-        # Both wait until requests without an answer are given up.
+        # Both wait until requests without an answer are given up. The next attempt follows at
+        # once, so DISCONNECTED may not be the last state any more.
         await until(
-            lambda: self.states[-1][0] is XknxConnectionState.DISCONNECTED, timeout=10
+            lambda: any(
+                state is XknxConnectionState.DISCONNECTED for state, *_ in self.states
+            ),
+            timeout=10,
         )
         interface.answers = True
         await until(
