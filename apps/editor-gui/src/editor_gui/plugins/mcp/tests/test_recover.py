@@ -176,6 +176,15 @@ async def test_devices_read_back_are_added_to_the_project(tmp_path: Path) -> Non
         ]
         service.phase = "recovered"
 
+        # Why the earlier result is still there after another read-back.
+        entry = (await _data(client, "recover_status"))["entries"][0]
+        assert entry["kept_reason"] is None
+        service.entries[0].kept_reason = "kept: no answer"
+        entry = (await _data(client, "recover_status"))["entries"][0]
+        assert entry["kept_reason"] == "kept: no answer"
+        assert "kept: no answer" in entry["details"]
+        assert (entry["error"], entry["recovered"] is None) == (None, False)
+
         with pytest.raises(Exception, match="no project is open"):
             await client.call_tool("recover_add_to_project", {})
         snapshot = await _data(client, "recover_snapshot")
@@ -546,3 +555,85 @@ async def test_the_verify_result_by_kind_of_byte(tmp_path: Path) -> None:
     ) == (None, None, None)
     assert verified["verify_not_loaded"] == ["address_table"]
     assert unverified["verify_not_loaded"] == []
+
+
+@pytest.mark.skipif(not _FIXTURE.exists(), reason="knxprod fixture missing")
+async def test_only_devices_tried_and_not_added_count_as_failed(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    mcp, service = _server(tmp_path)
+    async with Client(mcp) as client:
+        await _data(client, "catalog_import_product", path=str(_FIXTURE))
+        product = (await _data(client, "catalog_list_products"))["items"][0]
+        application = service._api.catalog.get_application(product["application_id"])
+        assert application is not None
+
+        def entry(address: str) -> RecoverEntry:
+            return RecoverEntry(
+                address=address,
+                mask_version=0x07B0,
+                product_ref_id=product["product_ref_id"],
+                hardware2program_ref_id=product["hardware2program_ref_id"],
+                product_name=product["name"],
+                application=application,
+                recovered=RecoveredDevice(
+                    address=address,
+                    application_id=application.id,
+                    device_address=None,
+                    group_addresses=[],
+                    links=[],
+                    group_objects={},
+                    parameters=RecoveredParameters(values={}, unknown=[]),
+                ),
+            )
+
+        unread = entry("1.1.4")
+        unread.recovered, unread.error = None, "no answer"
+        # Failed in an earlier add, and left out of this one.
+        left_out = entry("1.1.5")
+        left_out.selected, left_out.error = False, "was refused"
+        service.entries = [entry("1.1.3"), unread, left_out, entry("1.1.6")]
+        await _data(client, "project_new", path=str(tmp_path / "p.xknx"))
+        real = service._api.project.add_device
+
+        def add(*args: Any, **kwargs: Any) -> Any:
+            if kwargs["address"] == 6:
+                raise ValueError("refused")
+            return real(*args, **kwargs)
+
+        monkeypatch.setattr(service._api.project, "add_device", add)
+        result = await _data(client, "recover_add_to_project")
+        assert (result["added"], result["failed"]) == (1, 1)
+        assert result["not_read"] == ["1.1.4"]
+        result = await _data(
+            client, "recover_add_to_new_project", path=str(tmp_path / "new.xknx")
+        )
+        assert (result["added"], result["failed"]) == (1, 1)
+        assert result["not_read"] == ["1.1.4"]
+
+
+async def test_the_product_of_a_device_read_can_be_chosen(
+    tmp_path: Path,
+) -> None:
+    from editor_gui.plugins.recover.tests.test_choose_product import (
+        _image,
+        _imported,
+        _Products,
+    )
+
+    ctx = _build_ctx(tmp_path)
+    ctx.recover, _entry = _imported(_Products(a=_image(9), b=_image(7)))
+    async with Client(build_server(ctx)) as client:
+        before = (await _data(client, "recover_status"))["entries"][0]
+        assert (before["product_ref_id"], before["status"]) == ("P-a", "incomplete")
+        result = await _data(
+            client,
+            "recover_choose_candidate",
+            device_address="1.1.5",
+            candidate_index=1,
+        )
+        # Waited for: worked out for this product.
+        assert (result["busy"], result["phase"]) == (False, "recovered")
+        after = result["entries"][0]
+        assert (after["product_ref_id"], after["status"]) == ("P-b", "recovered")
+        assert after["recovered"]["complete"] is True
