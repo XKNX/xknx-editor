@@ -28,6 +28,7 @@ from editor_gui.plugins.bus_diagram.flow import (
 from editor_gui.plugins.mcp.context import McpContext, make_tool, require_project
 from editor_gui.plugins.mcp.tools.project import (
     Name,
+    check_com_objects,
     check_datapoint_type,
     com_object_dict,
     require_device,
@@ -704,6 +705,34 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 com_object_ref_id
             )
             return com_object_dict(updated if updated is not None else co)
+
+        return ctx.run_locked(_set)
+
+    @tool("write")
+    def project_set_com_objects_priority(
+        com_object_ref_ids: list[str],
+        priority: Priority | Literal[""],
+        node_id: int | None = None,
+        device_address: str | None = None,
+    ) -> dict[str, int]:
+        """Set the priority of several group objects of a device in one undo step, as choosing it
+        in one of the checked rows of the Group Objects tab does. Identify the device by
+        ``node_id`` OR ``device_address``; pass ref_ids from project_list_com_objects (each must be
+        linkable). "" clears it (it then follows the application again). Objects that have it
+        already are left out. Either all others are changed or none: when one is refused (the
+        device is being programmed, or its plug-in decides on the priority), the error tells why.
+        Undoable with project_undo. Returns {node_id, changed}: how many were changed."""
+        require_project(ctx)
+
+        def _set() -> dict[str, int]:
+            device = require_device(project, node_id, device_address)
+            check_com_objects(device, com_object_ref_ids)
+            result = project.set_com_object_priorities(
+                device, com_object_ref_ids, priority or None
+            )
+            if result.refused:
+                raise ToolError(result.refused)
+            return {"node_id": device.node_id, "changed": result.changed}
 
         return ctx.run_locked(_set)
 

@@ -28,6 +28,7 @@ from editor_gui.widgets.checkbox import checkbox
 from editor_gui.widgets.combo import begin_combo, end_combo
 from editor_gui.widgets.description import wrapped_tooltip
 from editor_gui.widgets.dialog import (
+    QUESTION_WIDTH,
     begin_dialog,
     begin_tool_window,
     dialog_buttons,
@@ -93,6 +94,15 @@ class RowDrop(Protocol):
     ) -> None:
         """The row at ``area`` on the screen as a place to drop on, for ``com_objects``."""
         ...
+
+
+class CheckedEdits(NamedTuple):
+    """What changes several group objects of a device (by their references) at once, each one
+    undo step: a flag, the priority (None: the application's), and links by their ids."""
+
+    set_flag: Callable[[Device, Sequence[str], str, bool], None]
+    set_priority: Callable[[Device, Sequence[str], str | None], None]
+    remove_links: Callable[[Sequence[int]], None]
 
 
 @dataclass
@@ -354,6 +364,7 @@ class GroupObjectsTable:
         dpt_names: Callable[[], Mapping[str, str]] = dict,
         type_size: TypeSize = lambda _main: None,
         row_drop: RowDrop | None = None,
+        checked_edits: CheckedEdits | None = None,
         jump: ObjectJump | None = None,
         get_keep_link_window: Callable[[], bool] = lambda: False,
         set_keep_link_window: Callable[[bool], None] = lambda _keep: None,
@@ -369,6 +380,10 @@ class GroupObjectsTable:
         self._type_size = type_size
         self._row_drop = row_drop
         self._jump = jump
+        self._checked_edits = checked_edits
+        # The checked objects as the table is drawn, in its order.
+        self._checked: list[ComObject] = []
+        self._remove_links_open = False
         self._get_session = get_session
         self._session = SessionWatch(get_session)
         self._tell = tell
@@ -483,7 +498,7 @@ class GroupObjectsTable:
             self._module_search = ""
             self._object_search = ""
             self._selected.clear()
-            self._batch_open = False
+            self._batch_open = self._remove_links_open = False
         self._show_requested(device, get_links)
         self._render_module_filter(device)
         if self._module_ids is not None and device.modules_known:
@@ -497,6 +512,7 @@ class GroupObjectsTable:
                 co for co in com_objects if _object_matches(co, get_links, words)
             ]
         self._selected.intersection_update(co.id for co in com_objects)
+        self._checked = self._checked_targets(com_objects)
         # Bulk action: create + link a group address for every selected com-object.
         if self._on_auto_create_gas is not None:
             selected = [c for c in com_objects if c.id in self._selected]
@@ -538,10 +554,14 @@ class GroupObjectsTable:
                 )
                 if imgui.is_item_hovered():
                     imgui.set_tooltip(S.GROUP_OBJECTS_PASTE_MERGE_HINT)
+            if self._checked_edits is not None:
+                self._render_remove_links(self._checked_edits, get_links)
             self._render_batch_popup(device, selected)
         self._object_search = filter_box(
             "##object_search", S.SEARCH_HINT, self._object_search
         )
+        if self._checked_edits is not None and self._on_auto_create_gas is not None:
+            self._render_checked_hint()
 
         flags = (
             imgui.TableFlags_.borders_inner
@@ -616,6 +636,66 @@ class GroupObjectsTable:
         # other left-hand tabs and can be docked.
         self._render_add_window(get_links, get_all_group_addresses)
         self._render_description_popup()
+
+    def _render_checked_hint(self) -> None:
+        """Say before the click that a flag or priority goes to all checked objects, and to how
+        many. The line is always there, so that the rows stay in place while checking them."""
+        count = len(self._checked)
+        together = S.GROUP_OBJECTS_CHANGE_TOGETHER(count).format(count=count)
+        hint = S.GROUP_OBJECTS_CHECK_SEVERAL
+        room = imgui.get_content_region_avail().x
+        height = max(
+            imgui.calc_text_size(text, wrap_width=room).y for text in (together, hint)
+        )
+        top = imgui.get_cursor_pos_y()
+        if count > 1:
+            imgui.text_wrapped(together)
+        else:
+            imgui.push_style_color(
+                imgui.Col_.text, imgui.get_style_color_vec4(imgui.Col_.text_disabled)
+            )
+            imgui.text_wrapped(hint)
+            imgui.pop_style_color()
+        imgui.set_cursor_pos_y(top + height + imgui.get_style().item_spacing.y)
+
+    def _changed_with(self, com_object: ComObject) -> list[str]:
+        """The checked objects that a change of ``com_object`` goes to; none when it changes only
+        itself, as it is not checked."""
+        ids = [co.id for co in self._checked]
+        return ids if com_object.id in ids else []
+
+    def _render_remove_links(
+        self, edits: CheckedEdits, get_links: GroupLinkResolver
+    ) -> None:
+        """The button that removes all links of the checked objects, and the question it asks."""
+        linked = [
+            links
+            for co in self._checked
+            if co.db_id is not None and (links := get_links(co.db_id))
+        ]
+        link_ids = [link[0] for links in linked for link in links]
+        label = S.GROUP_OBJECTS_REMOVE_LINKS.format(count=len(link_ids))
+        same_line_if_fits(button_width(label))
+        imgui.begin_disabled(not link_ids)
+        if imgui.button(f"{label}###remove_links"):
+            self._remove_links_open = True
+        imgui.end_disabled()
+        title = S.GROUP_OBJECTS_REMOVE_LINKS_TITLE
+        if self._remove_links_open:
+            imgui.open_popup(title)
+            self._remove_links_open = False
+        if not begin_dialog(title, width=QUESTION_WIDTH):
+            return
+        imgui.text_wrapped(S.GROUP_OBJECTS_REMOVE_LINKS_CONFIRM)
+        imgui.text(S.GROUP_OBJECTS_REMOVE_LINKS_COUNT.format(count=len(link_ids)))
+        imgui.text(S.GROUP_OBJECTS_REMOVE_LINKS_OBJECTS.format(count=len(linked)))
+        clicked = dialog_buttons(title, S.GROUP_OBJECTS_BATCH_CANCEL)
+        if clicked == 0 and link_ids:
+            edits.remove_links(link_ids)
+        # Without links another device is shown now, or they were removed elsewhere.
+        if clicked is not None or not link_ids:
+            imgui.close_current_popup()
+        end_dialog()
 
     def _drop_on_row(
         self,
@@ -1042,7 +1122,11 @@ class GroupObjectsTable:
                 imgui.begin_disabled()
             changed, new_value = checkbox(f"##{row_id}_{attr}", current)
             if changed and not is_locked:
-                self._set_flag(device, com_object.id, attr, new_value)
+                together = self._changed_with(com_object)
+                if together and self._checked_edits is not None:
+                    self._checked_edits.set_flag(device, together, attr, new_value)
+                else:
+                    self._set_flag(device, com_object.id, attr, new_value)
             if is_locked:
                 imgui.end_disabled()
             if imgui.is_item_hovered(imgui.HoveredFlags_.allow_when_disabled):
@@ -1092,6 +1176,16 @@ class GroupObjectsTable:
             priority_text(current) if current else S.GROUP_OBJECTS_DPT_DEFAULT,
         ):
             return
+        set_priority = self._on_set_priority
+        together = self._changed_with(com_object)
+
+        def choose(value: str | None, chosen: bool) -> None:
+            if together and self._checked_edits is not None:
+                # Also the value this object has: the others may have another one.
+                self._checked_edits.set_priority(device, together, value)
+            elif not chosen:
+                set_priority(device, com_object.id, value)
+
         override = next(
             (
                 ref.priority.value if ref.priority is not None else None
@@ -1100,18 +1194,12 @@ class GroupObjectsTable:
             ),
             None,
         )
-        if (
-            imgui.selectable(S.GROUP_OBJECTS_DPT_DEFAULT, override is None)[0]
-            and override is not None
-        ):
-            self._on_set_priority(device, com_object.id, None)
+        if imgui.selectable(S.GROUP_OBJECTS_DPT_DEFAULT, override is None)[0]:
+            choose(None, override is None)
         for priority in _PRIORITIES:
             selected = priority == override
-            if (
-                imgui.selectable(f"{priority_text(priority)}##{priority}", selected)[0]
-                and not selected
-            ):
-                self._on_set_priority(device, com_object.id, priority)
+            if imgui.selectable(f"{priority_text(priority)}##{priority}", selected)[0]:
+                choose(priority, selected)
         end_combo()
 
     def _render_description_popup(self) -> None:

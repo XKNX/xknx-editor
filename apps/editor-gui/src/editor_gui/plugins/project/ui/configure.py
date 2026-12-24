@@ -119,6 +119,7 @@ from editor_gui.widgets.dialog import (
     end_dialog,
 )
 from editor_gui.widgets.group_objects_widgets import (
+    CheckedEdits,
     GroupAddressCatalog,
     GroupLinkResolver,
     RowDrop,
@@ -406,6 +407,7 @@ class ConfigurePanel:
         object_drop: RowDrop | None = None,
         get_keep_link_window: Callable[[], bool] = lambda: False,
         set_keep_link_window: Callable[[bool], None] = lambda _keep: None,
+        checked_object_edits: CheckedEdits | None = None,
         get_selected_node_ids: Callable[[], set[int]] | None = None,
         on_param_change_selected: Callable[[list[int], str, str], None] | None = None,
         on_param_change_channels: Callable[[Device, str, str], None] | None = None,
@@ -574,6 +576,7 @@ class ConfigurePanel:
             dpt_names=dpt_names,
             type_size=datapoint_type_size,
             row_drop=object_drop,
+            checked_edits=checked_object_edits,
             jump=object_jump,
             get_keep_link_window=get_keep_link_window,
             set_keep_link_window=set_keep_link_window,

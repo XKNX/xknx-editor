@@ -8680,6 +8680,42 @@ class ProjectStrings:
     def HISTORY_EV_FLAG_RESET_OF(self) -> str:
         return _("Reset flag {flag} of {target}")
 
+    def HISTORY_EV_FLAG_ON_SEVERAL(self, count: int) -> str:
+        return _.plural(
+            "Turn on flag {flag} of {count} group object",
+            "Turn on flag {flag} of {count} group objects",
+            count,
+        )
+
+    def HISTORY_EV_FLAG_OFF_SEVERAL(self, count: int) -> str:
+        return _.plural(
+            "Turn off flag {flag} of {count} group object",
+            "Turn off flag {flag} of {count} group objects",
+            count,
+        )
+
+    def HISTORY_EV_SET_PRIORITY_SEVERAL(self, count: int) -> str:
+        return _.plural(
+            "Set priority of {count} group object to {value}",
+            "Set priority of {count} group objects to {value}",
+            count,
+        )
+
+    def HISTORY_EV_RESET_PRIORITY_SEVERAL(self, count: int) -> str:
+        return _.plural(
+            "Reset priority of {count} group object",
+            "Reset priority of {count} group objects",
+            count,
+        )
+
+    def FLAGS_LOCKED_SKIPPED(self, count: int) -> str:
+        # After a flag was set for several group objects at once.
+        return _.plural(
+            "{count} group object was left out, as its flag is locked.",
+            "{count} group objects were left out, as their flag is locked.",
+            count,
+        )
+
     @property
     def HISTORY_EV_SET_SENDING_OF(self) -> str:
         return _("Set sending group address of {target} to {address}")

@@ -6400,3 +6400,28 @@ msgstr "De verbinding met de interface is verbroken. Herstel deze en probeer het
 
 msgid "The editor only knows what is in the project. Another program, for example a visualization, may still use one of these addresses."
 msgstr "De editor kent alleen wat in het project staat. Een ander programma, bijvoorbeeld een visualisatie, kan een van deze adressen nog gebruiken."
+
+msgid "Turn on flag {flag} of {count} group object"
+msgid_plural "Turn on flag {flag} of {count} group objects"
+msgstr[0] "Vlag {flag} van {count} groepsobject inschakelen"
+msgstr[1] "Vlag {flag} van {count} groepsobjecten inschakelen"
+
+msgid "Turn off flag {flag} of {count} group object"
+msgid_plural "Turn off flag {flag} of {count} group objects"
+msgstr[0] "Vlag {flag} van {count} groepsobject uitschakelen"
+msgstr[1] "Vlag {flag} van {count} groepsobjecten uitschakelen"
+
+msgid "Set priority of {count} group object to {value}"
+msgid_plural "Set priority of {count} group objects to {value}"
+msgstr[0] "Prioriteit van {count} groepsobject instellen op {value}"
+msgstr[1] "Prioriteit van {count} groepsobjecten instellen op {value}"
+
+msgid "Reset priority of {count} group object"
+msgid_plural "Reset priority of {count} group objects"
+msgstr[0] "Prioriteit van {count} groepsobject terugzetten"
+msgstr[1] "Prioriteit van {count} groepsobjecten terugzetten"
+
+msgid "{count} group object was left out, as its flag is locked."
+msgid_plural "{count} group objects were left out, as their flag is locked."
+msgstr[0] "{count} groepsobject is overgeslagen, omdat de vlag vergrendeld is."
+msgstr[1] "{count} groepsobjecten zijn overgeslagen, omdat hun vlag vergrendeld is."

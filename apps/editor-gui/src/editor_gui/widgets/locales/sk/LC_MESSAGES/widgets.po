@@ -409,5 +409,29 @@ msgstr "Príliš dlhé: {length}/{limit}. Aby sa text uložil, skráťte ho."
 msgid "Not changed, the text was still too long: {length}/{limit}."
 msgstr "Nezmenené, text bol stále príliš dlhý: {length}/{limit}."
 
+msgid "Check several group objects to change their flags or priority together."
+msgstr "Začiarknite viac skupinových objektov, ak chcete naraz zmeniť ich príznaky alebo prioritu."
+
+msgid "A flag or priority changed in a checked row changes for {count} checked object."
+msgid_plural "A flag or priority changed in a checked row changes for all {count} checked objects."
+msgstr[0] "Príznak alebo priorita zmenená v začiarknutom riadku sa zmení pri {count} začiarknutom objekte."
+msgstr[1] "Príznak alebo priorita zmenená v začiarknutom riadku sa zmení pri všetkých {count} začiarknutých objektoch."
+msgstr[2] "Príznak alebo priorita zmenená v začiarknutom riadku sa zmení pri všetkých {count} začiarknutých objektoch."
+
+msgid "Remove Links ({count})…"
+msgstr "Odstrániť prepojenia ({count})…"
+
+msgid "Remove Links"
+msgstr "Odstrániť prepojenia"
+
+msgid "Remove all links of the checked group objects with group addresses? This can be undone."
+msgstr "Odstrániť všetky prepojenia začiarknutých skupinových objektov so skupinovými adresami? Túto akciu možno vrátiť späť."
+
+msgid "Links: {count}"
+msgstr "Prepojenia: {count}"
+
+msgid "Group objects: {count}"
+msgstr "Skupinové objekty: {count}"
+
 msgid "The parameters of the device hide this group object at the moment."
 msgstr "Parametre zariadenia momentálne skrývajú tento skupinový objekt."

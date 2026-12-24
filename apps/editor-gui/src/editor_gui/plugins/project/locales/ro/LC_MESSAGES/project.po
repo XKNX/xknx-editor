@@ -6470,3 +6470,33 @@ msgstr "Conexiunea cu interfața s-a întrerupt. Restabiliți-o și încercați 
 
 msgid "The editor only knows what is in the project. Another program, for example a visualization, may still use one of these addresses."
 msgstr "Editorul cunoaște doar ce se află în proiect. Un alt program, de exemplu o vizualizare, poate folosi în continuare una dintre aceste adrese."
+
+msgid "Turn on flag {flag} of {count} group object"
+msgid_plural "Turn on flag {flag} of {count} group objects"
+msgstr[0] "Activare indicator {flag}: {count} obiect de comunicare"
+msgstr[1] "Activare indicator {flag}: {count} obiecte de comunicare"
+msgstr[2] "Activare indicator {flag}: {count} de obiecte de comunicare"
+
+msgid "Turn off flag {flag} of {count} group object"
+msgid_plural "Turn off flag {flag} of {count} group objects"
+msgstr[0] "Dezactivare indicator {flag}: {count} obiect de comunicare"
+msgstr[1] "Dezactivare indicator {flag}: {count} obiecte de comunicare"
+msgstr[2] "Dezactivare indicator {flag}: {count} de obiecte de comunicare"
+
+msgid "Set priority of {count} group object to {value}"
+msgid_plural "Set priority of {count} group objects to {value}"
+msgstr[0] "Setare prioritate: {count} obiect de comunicare → {value}"
+msgstr[1] "Setare prioritate: {count} obiecte de comunicare → {value}"
+msgstr[2] "Setare prioritate: {count} de obiecte de comunicare → {value}"
+
+msgid "Reset priority of {count} group object"
+msgid_plural "Reset priority of {count} group objects"
+msgstr[0] "Resetare prioritate: {count} obiect de comunicare"
+msgstr[1] "Resetare prioritate: {count} obiecte de comunicare"
+msgstr[2] "Resetare prioritate: {count} de obiecte de comunicare"
+
+msgid "{count} group object was left out, as its flag is locked."
+msgid_plural "{count} group objects were left out, as their flag is locked."
+msgstr[0] "{count} obiect de comunicare a fost omis, deoarece indicatorul său este blocat."
+msgstr[1] "{count} obiecte de comunicare au fost omise, deoarece indicatorul lor este blocat."
+msgstr[2] "{count} de obiecte de comunicare au fost omise, deoarece indicatorul lor este blocat."

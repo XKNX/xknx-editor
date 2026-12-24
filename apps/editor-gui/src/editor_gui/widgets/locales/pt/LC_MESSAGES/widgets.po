@@ -400,5 +400,29 @@ msgstr "Demasiado longo: {length}/{limit}. Encurte o texto para o guardar."
 msgid "Not changed, the text was still too long: {length}/{limit}."
 msgstr "Não alterado, o texto ainda era demasiado longo: {length}/{limit}."
 
+msgid "Check several group objects to change their flags or priority together."
+msgstr "Marque vários objetos de grupo para alterar em conjunto os seus sinalizadores ou a prioridade."
+
+msgid "A flag or priority changed in a checked row changes for {count} checked object."
+msgid_plural "A flag or priority changed in a checked row changes for all {count} checked objects."
+msgstr[0] "Um sinalizador ou uma prioridade alterada numa linha marcada muda em {count} objeto marcado."
+msgstr[1] "Um sinalizador ou uma prioridade alterada numa linha marcada muda em todos os {count} de objetos marcados."
+msgstr[2] "Um sinalizador ou uma prioridade alterada numa linha marcada muda em todos os {count} objetos marcados."
+
+msgid "Remove Links ({count})…"
+msgstr "Remover Vinculações ({count})…"
+
+msgid "Remove Links"
+msgstr "Remover Vinculações"
+
+msgid "Remove all links of the checked group objects with group addresses? This can be undone."
+msgstr "Remover todas as vinculações dos objetos de grupo marcados com endereços de grupo? Esta ação pode ser anulada."
+
+msgid "Links: {count}"
+msgstr "Vinculações: {count}"
+
+msgid "Group objects: {count}"
+msgstr "Objetos de grupo: {count}"
+
 msgid "The parameters of the device hide this group object at the moment."
 msgstr "Os parâmetros do dispositivo ocultam este objeto de grupo neste momento."
