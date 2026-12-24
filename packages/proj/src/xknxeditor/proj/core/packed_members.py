@@ -37,6 +37,10 @@ class PackedMember:
     def read(self) -> bytes:
         return zlib.decompress(self.data, -zlib.MAX_WBITS, max(self.size, 1))
 
+    def head(self, size: int) -> bytes:
+        """The first ``size`` bytes, without unpacking the rest."""
+        return zlib.decompressobj(-zlib.MAX_WBITS).decompress(self.data, size)
+
     def chunks(self) -> Iterator[bytes]:
         """The file in pieces, for reading only its head."""
         unpacker = zlib.decompressobj(-zlib.MAX_WBITS)
@@ -204,6 +208,11 @@ def held(members: Mapping[str, bytes], name: str) -> bytes | PackedMember:
 def size_of(member: bytes | PackedMember) -> int:
     """The unpacked size."""
     return member.size if isinstance(member, PackedMember) else len(member)
+
+
+def head_of(member: bytes | PackedMember, size: int) -> bytes:
+    """The first ``size`` bytes of the unpacked file."""
+    return member.head(size) if isinstance(member, PackedMember) else member[:size]
 
 
 def sha1_of(member: bytes | PackedMember) -> bytes:

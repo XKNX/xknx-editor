@@ -32,6 +32,7 @@ from dataclasses import dataclass, field, replace
 
 from xknxeditor.proj.core.packed_members import (
     PackedMembers,
+    head_of,
     held,
     read_packed,
     size_of,
@@ -321,6 +322,7 @@ class _Folder:
         plan: _Plan,
         *,
         read_removed_baggage_refs: Callable[[str], set[str]] | None = None,
+        read_head: Callable[[str], bytes] | None = None,
     ) -> None:
         self.mid = mid
         self.names = names
@@ -330,6 +332,7 @@ class _Folder:
         self.applications = applications
         self.plan = plan
         self.read_removed_baggage_refs = read_removed_baggage_refs
+        self.read_head = read_head or read
 
     def _app_files(self) -> dict[str, str]:
         prefix = f"{self.mid}/{self.mid}_A-"
@@ -424,7 +427,7 @@ class _Folder:
                 removed_files.add(name)
                 report.application_programs.append(app_id)
                 if self.read_removed_baggage_refs is None:
-                    data = self.read(name)
+                    data = self.read(name) if has_baggages else self.read_head(name)
                     _application_name(report, app_id, data)
                     note_removed(data)
 
@@ -513,7 +516,7 @@ class _Folder:
         report.application_programs += sorted(apps)
         if self.read_removed_baggage_refs is None:
             for app_id, name in apps.items():
-                _application_name(report, app_id, self.read(name))
+                _application_name(report, app_id, self.read_head(name))
             cat_name = f"{mid}/Catalog.xml"
             if cat_name in self.names:
                 cat_root = _parse(self.read(cat_name))
@@ -545,13 +548,15 @@ def _name(report: ProductPruneReport, element: _Element, attribute: str) -> None
         report.names[element_id] = text
 
 
+# How much of an application program is searched for its name.
+_APPLICATION_HEAD = 65536
 _APPLICATION_TAG = re.compile(rb"<ApplicationProgram\s[^>]*>")
 _ATTRIBUTE = re.compile(rb'\s(Name|ApplicationVersion)="([^"]*)"')
 
 
 def _application_name(report: ProductPruneReport, app_id: str, data: bytes) -> None:
     """Record ``Name`` and version of the application program in ``data``."""
-    tag = _APPLICATION_TAG.search(data, 0, 65536)
+    tag = _APPLICATION_TAG.search(data, 0, _APPLICATION_HEAD)
     if tag is None:
         return
     attrs = {
@@ -577,6 +582,7 @@ def _plan(
     progress: ProgressCallback | None,
     *,
     read_removed_baggage_refs: Callable[[str], set[str]] | None = None,
+    read_head: Callable[[str], bytes] | None = None,
 ) -> _Plan:
     products = frozenset(i for i in product_ids if i)
     programs = frozenset(i for i in hardware2program_ids if i)
@@ -600,6 +606,7 @@ def _plan(
             applications,
             plan,
             read_removed_baggage_refs=read_removed_baggage_refs,
+            read_head=read_head,
         ).run()
         if mid in plan.report.manufacturers and f"{mid}.signature" in names:
             plan.removed.add(f"{mid}.signature")
@@ -631,6 +638,7 @@ def prune_product_members(
         hardware2program_ids,
         application_ids,
         progress,
+        read_head=lambda name: head_of(held(members, name), _APPLICATION_HEAD),
     )
     out = PackedMembers()
     for name in names:

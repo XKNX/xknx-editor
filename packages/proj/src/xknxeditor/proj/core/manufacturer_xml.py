@@ -316,7 +316,10 @@ def add_product_members(
         or manufacturer_id(d.hardware2program or d.product) not in own_catalogs
     ]
     data_subset = _subset(sources, missing)
-    catalog_subset = _subset(sources, listed) if listed else PackedMembers()
+    if len(listed) == len(missing):
+        catalog_subset = data_subset
+    else:
+        catalog_subset = _subset(sources, listed) if listed else PackedMembers()
     for name in data_subset:
         subset = data_subset
         if name.endswith("/Catalog.xml"):

@@ -12,6 +12,7 @@ from sqlalchemy.orm import Session
 from editor_gui import export_snapshot, main, running_tasks
 from editor_gui.concurrency import MainThreadExecutor
 from editor_gui.tests.app_patch import NoDevices, patch_app_global
+from xknxeditor.proj.core.packed_members import PackedMembers
 from xknxeditor.proj.core.project_store import StoreFormat
 from xknxeditor.proj.db import make_engine, url_for
 from xknxeditor.proj.models import (
@@ -108,7 +109,7 @@ def test_store_export_uses_snapshot_during_live_edit(
     patch_app_global(
         monkeypatch,
         "collect_manufacturer_bundle",
-        lambda *_: SimpleNamespace(extra_files={}),
+        lambda *_: SimpleNamespace(extra_files=PackedMembers()),
     )
     snapshot_paths = []
     snapshot = export_snapshot.snapshot_project
@@ -288,7 +289,10 @@ def test_export_keeps_tree_and_blob_when_edit_precedes_worker(
         monkeypatch,
         "collect_manufacturer_bundle",
         lambda *_: SimpleNamespace(
-            extra_files={}, master_xml=None, resolved_manufacturers=(), skipped_refs=()
+            extra_files=PackedMembers(),
+            master_xml=None,
+            resolved_manufacturers=(),
+            skipped_refs=(),
         ),
     )
     output = []
@@ -514,7 +518,7 @@ def test_protected_store_uses_captured_password_and_cleans_snapshot(
     patch_app_global(
         monkeypatch,
         "collect_manufacturer_bundle",
-        lambda *_: SimpleNamespace(extra_files={}),
+        lambda *_: SimpleNamespace(extra_files=PackedMembers()),
     )
     write = Mock(wraps=main.write_project_store)
     patch_app_global(monkeypatch, "write_project_store", write)

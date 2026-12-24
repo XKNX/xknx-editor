@@ -14,6 +14,7 @@ import pytest
 from xknxeditor.proj.core.packed_members import (
     PackedMember,
     PackedMembers,
+    head_of,
     pack,
     read_packed,
     sha1_of,
@@ -53,6 +54,7 @@ def test_members_are_read_back_and_written_deflated(method: int) -> None:
             assert isinstance(member, PackedMember)
             assert b"".join(member.chunks()) == data
             assert size_of(member) == size_of(data)
+            assert head_of(member, 100) == head_of(data, 100) == data[:100]
             assert sha1_of(member) == sha1_of(data) == hashlib.sha1(data).digest()
             write_packed(archive, name, member)
         archive.writestr("last", b"after them")
