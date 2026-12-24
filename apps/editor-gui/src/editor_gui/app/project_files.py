@@ -770,10 +770,32 @@ class ProjectFilesMixin(Declared):
         end_dialog()
 
     def _undo(self) -> None:
-        self._project_service.undo()
+        self._after_tasks(self._project_service.undo)
 
     def _redo(self) -> None:
-        self._project_service.redo()
+        self._after_tasks(self._project_service.redo)
+
+    def _after_tasks(self, step: "Callable[[], object]") -> None:
+        """Run ``step`` of the history after the tasks that run or wait, in the order the user
+        asked for them. In the middle of a paste on the worker it would write to the project from
+        two threads, and take back a part of the paste."""
+        session = self._project_service.download_generation
+
+        def run() -> None:
+            # Not in a project opened meanwhile.
+            if self._project_service.download_generation == session:
+                step()
+
+        if self._short_tasks:
+            self._short_tasks.append((self._short_tasks[-1][0], run))
+        elif (
+            self._bg_thread is not None
+            or self._import_thread is not None
+            or self._bg_followups
+        ):
+            self._after_bg(run)
+        else:
+            step()
 
     def _can_undo(self) -> bool:
         return self._project_service.is_open and self._project_service.can_undo()

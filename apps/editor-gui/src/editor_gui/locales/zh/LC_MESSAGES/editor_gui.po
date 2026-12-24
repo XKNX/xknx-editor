@@ -1039,6 +1039,9 @@ msgstr "重复密码"
 msgid "The passwords do not match."
 msgstr "密码不匹配。"
 
+msgid "Saving the project…"
+msgstr "正在保存项目…"
+
 msgid "Protecting the project with the password…"
 msgstr "正在使用密码保护项目…"
 

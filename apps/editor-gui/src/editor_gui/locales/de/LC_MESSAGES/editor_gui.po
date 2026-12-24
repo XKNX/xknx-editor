@@ -1000,6 +1000,9 @@ msgstr "Passwort wiederholen"
 msgid "The passwords do not match."
 msgstr "Die Passwörter stimmen nicht überein."
 
+msgid "Saving the project…"
+msgstr "Projekt wird gespeichert…"
+
 msgid "Protecting the project with the password…"
 msgstr "Projekt wird mit dem Passwort geschützt…"
 

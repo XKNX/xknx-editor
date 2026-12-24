@@ -78,6 +78,15 @@ def start(
     return thread
 
 
+def expect(label: str) -> Callable[[], None]:
+    """The task ``label`` starts soon: known from now on, until the returned function is called
+    (once :func:`start` knows it)."""
+    task = RunningTask(label)
+    with _lock:
+        _running.append(task)
+    return lambda: _end(task)
+
+
 def tasks() -> list[RunningTask]:
     """The tasks running now, the oldest first."""
     with _lock:

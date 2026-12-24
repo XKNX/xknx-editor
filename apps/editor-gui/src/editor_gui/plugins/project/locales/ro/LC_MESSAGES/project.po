@@ -1206,6 +1206,12 @@ msgstr "Numele canalelor ({count})"
 msgid "Updating the application program failed"
 msgstr "Actualizarea programului de aplicație a eșuat"
 
+msgid "Pasting…"
+msgstr "Se lipește…"
+
+msgid "Duplicating the device…"
+msgstr "Se duplică dispozitivul…"
+
 msgid "Updating the application program…"
 msgstr "Se actualizează programul de aplicație…"
 

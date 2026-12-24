@@ -236,6 +236,7 @@ class ProjectInfoMixin(Declared):
         editor writes none); None while that cannot be read (an import is running)."""
         return bool(self.get_project_traces())
 
+    @io_guarded(list)
     def get_project_traces(self) -> list[ProjectTrace]:
         """The project log (ProjectInformation/ProjectTraces), in document order.
 

@@ -1003,6 +1003,12 @@ msgstr "アプリケーションプログラムのバージョンを更新"
 msgid "Update"
 msgstr "更新"
 
+msgid "Pasting…"
+msgstr "貼り付け中…"
+
+msgid "Duplicating the device…"
+msgstr "デバイスを複製中…"
+
 msgid "Updating the application program…"
 msgstr "アプリケーションプログラムを更新中…"
 

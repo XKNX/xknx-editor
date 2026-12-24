@@ -32,6 +32,9 @@ class PluginAPI:
     main_thread: "MainThreadExecutor | None" = None
     # Runs a callable on a worker thread behind the app's progress modal, labelled with the text.
     run_background: Callable[[str, Callable[[], None]], None] | None = None
+    # The same for an edit that is mostly over at once: a toast shows the text, and the progress
+    # modal comes only when it takes longer.
+    run_short: Callable[[str, Callable[[], None]], None] | None = None
     # Runs a callable on the UI thread once the work given to ``run_background`` is over. That work
     # uses it, not ``main_thread``, for what starts background work again: only one runs at a time.
     after_background: Callable[[Callable[[], None]], None] | None = None

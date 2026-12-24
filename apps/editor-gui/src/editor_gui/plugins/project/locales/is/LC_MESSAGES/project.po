@@ -1202,6 +1202,12 @@ msgstr "Heiti rása ({count})"
 msgid "Updating the application program failed"
 msgstr "Ekki tókst að uppfæra verkforritið"
 
+msgid "Pasting…"
+msgstr "Lími…"
+
+msgid "Duplicating the device…"
+msgstr "Tvöfalda tækið…"
+
 msgid "Updating the application program…"
 msgstr "Uppfærir verkforritið…"
 

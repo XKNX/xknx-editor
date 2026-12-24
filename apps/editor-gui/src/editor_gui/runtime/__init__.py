@@ -28,6 +28,7 @@ class RuntimeHooks:
     notify: Callable[[str], None] | None = None
     warn: Callable[[str], None] | None = None
     run_background: Callable[[str, Callable[[], None]], None] | None = None
+    run_short: Callable[[str, Callable[[], None]], None] | None = None
     after_background: Callable[[Callable[[], None]], None] | None = None
     can_run_background: Callable[[], bool] | None = None
     master_reloaded: Callable[[MasterData, MasterDataInfo], None] | None = None
@@ -78,6 +79,7 @@ def build_runtime(
         warn=hooks.warn or logger.warning,
         main_thread=executor,
         run_background=hooks.run_background,
+        run_short=hooks.run_short,
         after_background=hooks.after_background,
         can_run_background=hooks.can_run_background,
         request_project_password=hooks.request_project_password,

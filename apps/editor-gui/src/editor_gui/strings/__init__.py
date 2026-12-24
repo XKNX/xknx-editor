@@ -2290,6 +2290,10 @@ class MenuStrings:
         return _("The passwords do not match.")
 
     @property
+    def PROGRESS_SAVE_AS(self) -> str:
+        return _("Saving the project…")
+
+    @property
     def PROGRESS_PROTECT_PROJECT(self) -> str:
         return _("Protecting the project with the password…")
 

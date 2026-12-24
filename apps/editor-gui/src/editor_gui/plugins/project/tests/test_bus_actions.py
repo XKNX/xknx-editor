@@ -3,6 +3,7 @@ behind the others, are named there and end in its history."""
 
 from __future__ import annotations
 
+import threading
 from collections.abc import Callable
 from concurrent.futures import Future
 from types import SimpleNamespace
@@ -111,6 +112,7 @@ def _plugin(
         main_thread=None,
         project=SimpleNamespace(
             generation=0,
+            io_lock=threading.RLock(),
             require_unchanged=lambda: None,
             find_device_by_node_id=lambda node_id: device if node_id == 1 else None,
             get_device_info=lambda node_id: SimpleNamespace(order_number=order_number),

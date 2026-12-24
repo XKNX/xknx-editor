@@ -1003,6 +1003,12 @@ msgstr "Päivitä sovellusohjelman versio"
 msgid "Update"
 msgstr "Päivitä"
 
+msgid "Pasting…"
+msgstr "Liitetään…"
+
+msgid "Duplicating the device…"
+msgstr "Luodaan laitteesta kopio…"
+
 msgid "Updating the application program…"
 msgstr "Päivitetään sovellusohjelmaa…"
 

@@ -1042,6 +1042,9 @@ msgstr "Parolayı Tekrarla"
 msgid "The passwords do not match."
 msgstr "Parola uyuşmuyor."
 
+msgid "Saving the project…"
+msgstr "Proje kaydediliyor…"
+
 msgid "Protecting the project with the password…"
 msgstr "Proje parolayla korunuyor…"
 

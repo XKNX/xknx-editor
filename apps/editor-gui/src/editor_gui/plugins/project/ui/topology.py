@@ -414,7 +414,7 @@ class TopologyPanel:
             "##device_filter", S.TOPOLOGY_FILTER_HINT, self._filter_text
         )
         words = search_words(self._filter_text)
-        begin_tree_area("##topology_tree")
+        begin_tree_area("##topology_tree", real=real)
         self._shortcut_row = None
         rows: dict[int, list[_LineRows]] = {}
         ordered_ids: list[int] = []

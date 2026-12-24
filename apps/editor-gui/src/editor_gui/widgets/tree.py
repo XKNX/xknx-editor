@@ -363,10 +363,12 @@ def leaf_shift(*, nodes: bool = False) -> float:
     return shift if nodes else shift + label_offset()
 
 
-def begin_tree_area(str_id: str, height: float = 0.0) -> bool:
+def begin_tree_area(str_id: str, height: float = 0.0, *, real: bool = True) -> bool:
     """The area a panel's tree scrolls in below its filter box: the rest of the panel (or
     ``height``), scrolling sideways too when names are wider than the panel (a phone). End it
-    with ``imgui.end_child()`` whatever this returns."""
+    with ``imgui.end_child()`` whatever this returns. ``real`` False: what is drawn is the
+    placeholder of a busy project, so the area stays as large as it was and where it is
+    scrolled to."""
     with child_background(content_background()):
         opened = imgui.begin_child(
             str_id,
@@ -374,6 +376,10 @@ def begin_tree_area(str_id: str, height: float = 0.0) -> bool:
             0,
             imgui.WindowFlags_.horizontal_scrollbar,
         )
+    if opened and not real:
+        start = imgui.get_cursor_pos()
+        imgui.dummy(internal.get_current_window().content_size)
+        imgui.set_cursor_pos(start)
     if opened:
         scroll_while_dragging()
         _find_rows_in_use()

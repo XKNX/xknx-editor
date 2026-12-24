@@ -925,6 +925,9 @@ msgstr "Zopakovať heslo"
 msgid "The passwords do not match."
 msgstr "Heslá sa nezhodujú."
 
+msgid "Saving the project…"
+msgstr "Projekt sa ukladá…"
+
 msgid "Protecting the project with the password…"
 msgstr "Projekt sa chráni heslom…"
 

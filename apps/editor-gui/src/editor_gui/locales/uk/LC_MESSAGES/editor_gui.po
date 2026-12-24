@@ -1045,6 +1045,9 @@ msgstr "Повторити пароль"
 msgid "The passwords do not match."
 msgstr "Паролі не збігаються."
 
+msgid "Saving the project…"
+msgstr "Збереження проєкту…"
+
 msgid "Protecting the project with the password…"
 msgstr "Захист проєкту паролем…"
 

@@ -925,6 +925,9 @@ msgstr "Repetare parolă"
 msgid "The passwords do not match."
 msgstr "Parolele nu coincid."
 
+msgid "Saving the project…"
+msgstr "Se salvează proiectul…"
+
 msgid "Protecting the project with the password…"
 msgstr "Se protejează proiectul cu parola…"
 

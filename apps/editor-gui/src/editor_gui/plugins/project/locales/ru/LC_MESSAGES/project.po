@@ -1003,6 +1003,12 @@ msgstr "Обновление версии прикладной программ�
 msgid "Update"
 msgstr "Обновить"
 
+msgid "Pasting…"
+msgstr "Вставка…"
+
+msgid "Duplicating the device…"
+msgstr "Дублирование устройства…"
+
 msgid "Updating the application program…"
 msgstr "Обновление прикладной программы…"
 

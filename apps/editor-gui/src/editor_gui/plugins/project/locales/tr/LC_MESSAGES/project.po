@@ -1003,6 +1003,12 @@ msgstr "Uygulama Program Sürümünü Güncelle"
 msgid "Update"
 msgstr "Güncelle"
 
+msgid "Pasting…"
+msgstr "Yapıştırılıyor…"
+
+msgid "Duplicating the device…"
+msgstr "Cihazın kopyası oluşturuluyor…"
+
 msgid "Updating the application program…"
 msgstr "Uygulama programı güncelleniyor…"
 

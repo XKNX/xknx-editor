@@ -27,6 +27,9 @@ class CommentPanel:
         project.subscribe("storing", self._store)
 
     def render(self) -> None:
+        if self._project.loading:
+            # Without the comments. What is being typed stays in the fields until they are back.
+            return
         target = self._project.comment_target if self._project.is_open else None
         comment = None if target is None else self._project.comment(*target)
         if target is None or comment is None:
@@ -71,6 +74,8 @@ class CommentPanel:
 
     def tick(self) -> None:
         """Every frame: store an edit whose tab was left."""
+        if self._project.loading:
+            return
         self._apply(self._hints.tick())
         self._apply(self._comment.tick())
 

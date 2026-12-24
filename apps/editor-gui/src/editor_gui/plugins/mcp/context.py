@@ -183,7 +183,8 @@ class McpContext:
         def _guarded() -> T:
             if not lock.acquire(blocking=False):
                 raise ProjectBusyError(
-                    "project busy: an import or open is in progress; retry shortly"
+                    "project busy: an import, an open or a longer edit is in progress; retry "
+                    "shortly"
                 )
             token = raise_on_refusal.set(True)
             try:

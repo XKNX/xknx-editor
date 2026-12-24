@@ -1003,6 +1003,12 @@ msgstr "Uppdatera applikationsprogramversion"
 msgid "Update"
 msgstr "Uppdatera"
 
+msgid "Pasting…"
+msgstr "Klistrar in…"
+
+msgid "Duplicating the device…"
+msgstr "Duplicerar enheten…"
+
 msgid "Updating the application program…"
 msgstr "Uppdaterar applikationsprogrammet…"
 

@@ -1373,6 +1373,9 @@ class ProjectService(
         # project from whatever is open when its deferred writes finally run (see persist_script_changes).
         self._generation = 0
         self._download_generation = 0
+        # The session Save As is going on with: it closes and opens the project meanwhile, which
+        # the window sees while Save As runs on a worker.
+        self._saved_session: int | None = None
         self._dali_reports: dict[
             tuple[int, int], tuple[str, str, DiagnosticReport]
         ] = {}
@@ -1981,7 +1984,8 @@ class ProjectService(
         database ids mean the same while it lasts. Save As continues that session, even though
         the file and the device views are reopened; opening the same file again does not, as
         the file may have been changed meanwhile."""
-        return self._download_generation
+        saved = self._saved_session
+        return self._download_generation if saved is None else saved
 
     @property
     def path(self) -> Path | None:
@@ -2527,12 +2531,16 @@ class ProjectService(
             session = self._download_generation
             navigation = self._navigation
             old = self.mirror_home
-            if old and self._told_unwritable and self.unwritable_notice(old):
-                # The user knows that the old file stays as it is. The new one has the changes.
-                self._teardown_current(write_back=False)
-            self.open(new_path, password, placed=True)
-            self._download_generation = session
-            self._navigation = navigation
+            self._saved_session = session
+            try:
+                if old and self._told_unwritable and self.unwritable_notice(old):
+                    # The user knows that the old file stays as it is. The new one has the changes.
+                    self._teardown_current(write_back=False)
+                self.open(new_path, password, placed=True)
+                self._download_generation = session
+                self._navigation = navigation
+            finally:
+                self._saved_session = None
         self._log.info("project saved as", path=str(new_path))
         return new_path
 

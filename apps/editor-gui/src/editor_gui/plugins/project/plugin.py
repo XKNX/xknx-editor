@@ -986,11 +986,12 @@ class ProjectPlugin:
         include_objects: bool = True,
     ) -> None:
         """Paste the copied configuration to the devices :meth:`_paste_config_targets` names."""
-        self._paste_config_into(
-            self._paste_config_targets(node_id),
-            include_params,
-            include_links,
-            include_objects,
+        targets = self._paste_config_targets(node_id)
+        self._edit_shortly(
+            S.PASTING,
+            lambda: self._paste_config_into(
+                targets, include_params, include_links, include_objects
+            ),
         )
 
     def _on_paste_config_alone(
@@ -1001,8 +1002,11 @@ class ProjectPlugin:
         include_objects: bool = True,
     ) -> None:
         """Paste the copied configuration to the device ``node_id`` only."""
-        self._paste_config_into(
-            [node_id], include_params, include_links, include_objects
+        self._edit_shortly(
+            S.PASTING,
+            lambda: self._paste_config_into(
+                [node_id], include_params, include_links, include_objects
+            ),
         )
 
     def _paste_config_into(
@@ -1057,22 +1061,25 @@ class ProjectPlugin:
         include_links: bool,
         include_objects: bool = True,
     ) -> None:
-        lost: list[tuple[str, str]] = []
-        created: list[int] = []
-        before = self._node_ids()
-        try:
-            created = self._api.project.clone_device(
-                node_id,
-                1,
-                include_params=include_params,
-                include_links=include_links,
-                include_objects=include_objects,
-                on_lost=lambda device, what: lost.append((device, what)),
-            )
-        except MediumError as error:
-            self._medium_error(error)
-        if created:
-            self._report_copies(lost, before)
+        def duplicate() -> None:
+            lost: list[tuple[str, str]] = []
+            created: list[int] = []
+            before = self._node_ids()
+            try:
+                created = self._api.project.clone_device(
+                    node_id,
+                    1,
+                    include_params=include_params,
+                    include_links=include_links,
+                    include_objects=include_objects,
+                    on_lost=lambda device, what: lost.append((device, what)),
+                )
+            except MediumError as error:
+                self._medium_error(error)
+            if created:
+                self._report_copies(lost, before)
+
+        self._edit_shortly(S.DUPLICATING_DEVICE, duplicate)
 
     def _node_ids(self) -> set[int]:
         return {device.node_id for device in self._api.project.devices}
@@ -1410,6 +1417,24 @@ class ProjectPlugin:
             self._api.run_background(text, work)
         else:
             work()
+
+    def _edit_shortly(self, text: str, edit: Callable[[], None]) -> None:
+        """Make ``edit`` on a worker, which shows its progress when it takes a while (directly
+        without one). It holds the project, and what the views show is read there too. Nothing
+        when another project is open by then: the ids mean other elements there."""
+        project = self._api.project
+        session = project.download_generation
+
+        def work() -> None:
+            with project.io_lock:
+                if project.download_generation == session:
+                    edit()
+                    project.prepare_views()
+
+        if self._api.run_short is not None:
+            self._api.run_short(text, work)
+        else:
+            edit()
 
     def _update_application(self, device: "Device") -> None:
         """Update the device to the local application version that replaces its own ("Update
@@ -3638,11 +3663,24 @@ class ProjectPlugin:
             group_style=lambda: project.group_address_style,
             group_ranges=project.get_group_range_tree,
             names=project.paste_names,
-            on_paste=self._paste,
+            on_paste=self._start_paste,
             notify=self._report,
             on_move=project.move_pasted,
             get_session=lambda: project.download_generation,
             exists=lambda kind, ids: project.paste_exists(kind, tuple(ids)),
+        )
+
+    def _start_paste(
+        self,
+        kind: PasteKind,
+        ids: list[int],
+        target: PasteTarget,
+        options: PasteOptions,
+    ) -> None:
+        """Paste the copies the Paste Special dialog asked for on a worker, telling the reason
+        when it cannot."""
+        self._edit_shortly(
+            S.PASTING, lambda: self._report(self._paste(kind, ids, target, options))
         )
 
     def _paste(

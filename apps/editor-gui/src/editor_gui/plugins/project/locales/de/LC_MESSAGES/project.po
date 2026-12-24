@@ -1295,6 +1295,12 @@ msgstr "Namen von Kanälen ({count})"
 msgid "Updating the application program failed"
 msgstr "Aktualisieren des Applikationsprogramms fehlgeschlagen"
 
+msgid "Pasting…"
+msgstr "Wird eingefügt…"
+
+msgid "Duplicating the device…"
+msgstr "Gerät wird dupliziert…"
+
 msgid "Updating the application program…"
 msgstr "Applikationsprogramm wird aktualisiert…"
 

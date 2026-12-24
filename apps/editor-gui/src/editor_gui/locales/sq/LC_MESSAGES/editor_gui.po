@@ -1042,6 +1042,9 @@ msgstr "Përsërit fjalëkalimin"
 msgid "The passwords do not match."
 msgstr "Fjalëkalimet nuk përputhen."
 
+msgid "Saving the project…"
+msgstr "Po ruhet projekti…"
+
 msgid "Protecting the project with the password…"
 msgstr "Po mbrohet projekti me fjalëkalimin…"
 

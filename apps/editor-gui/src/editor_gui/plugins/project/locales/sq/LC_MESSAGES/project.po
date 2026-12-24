@@ -1003,6 +1003,12 @@ msgstr "Përditëso versionin e programit aplikativ"
 msgid "Update"
 msgstr "Përditëso"
 
+msgid "Pasting…"
+msgstr "Po ngjitet…"
+
+msgid "Duplicating the device…"
+msgstr "Po dyfishohet pajisja…"
+
 msgid "Updating the application program…"
 msgstr "Po përditësohet programi aplikativ…"
 

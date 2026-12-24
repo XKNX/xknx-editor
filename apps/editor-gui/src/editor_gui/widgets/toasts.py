@@ -1,6 +1,6 @@
 """Short messages at the bottom right of the app: a confirmation ("Copied") in green for a moment,
-a warning (an edit refused, and why) in an orange box for longer, an error in a red box. A click
-(or tap) on one closes it at once."""
+a warning (an edit refused, and why) in an orange box for longer, an error in a red box, and what
+the app is doing in a grey box until it is done. A click (or tap) on one closes it at once."""
 
 from __future__ import annotations
 
@@ -24,7 +24,7 @@ _keys = count()
 @dataclass
 class Toast:
     text: str
-    # "success", "warning", "error" or "critical".
+    # "success", "working", "warning", "error" or "critical".
     level: str
     expires: float
     key: int = field(default_factory=lambda: next(_keys))
@@ -48,6 +48,8 @@ def _boxed(level: str) -> tuple[imgui.ImVec4, imgui.ImVec4] | None:
         return imgui.ImVec4(0.8, 0.2, 0.2, 1.0), imgui.ImVec4(1.0, 1.0, 1.0, 1.0)
     if level == "success":
         return None
+    if level == "working":
+        return imgui.ImVec4(0.3, 0.33, 0.38, 1.0), imgui.ImVec4(1.0, 1.0, 1.0, 1.0)
     return imgui.ImVec4(0.96, 0.6, 0.12, 1.0), imgui.ImVec4(0.08, 0.06, 0.02, 1.0)
 
 
@@ -56,9 +58,15 @@ class Toasts:
         self._clock = clock
         self._items: list[Toast] = []
 
-    def add(self, text: str, level: str, seconds: float) -> None:
+    def add(self, text: str, level: str, seconds: float) -> Toast:
         """Show ``text`` for ``seconds``."""
-        self._items.append(Toast(text, level, self._clock() + seconds))
+        toast = Toast(text, level, self._clock() + seconds)
+        self._items.append(toast)
+        return toast
+
+    def remove(self, toast: Toast) -> None:
+        """Take ``toast`` away before its time."""
+        toast.expires = 0.0
 
     @property
     def items(self) -> list[Toast]:

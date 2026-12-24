@@ -1045,6 +1045,9 @@ msgstr "Repita a Senha"
 msgid "The passwords do not match."
 msgstr "As senhas não coincidem."
 
+msgid "Saving the project…"
+msgstr "A guardar o projeto…"
+
 msgid "Protecting the project with the password…"
 msgstr "A proteger o projeto com a senha…"
 

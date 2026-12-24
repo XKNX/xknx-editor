@@ -61,7 +61,7 @@ def proj(tmp_path: Path) -> Iterator[ProjectService]:
 def _plugin(proj: ProjectService) -> ProjectPlugin:
     plugin = ProjectPlugin.__new__(ProjectPlugin)
     log = SimpleNamespace(info=lambda *_a, **_k: None, warning=lambda *_a, **_k: None)
-    plugin._api = SimpleNamespace(project=proj, log=log)  # type: ignore[attr-defined]  # pyright: ignore[reportPrivateUsage, reportAttributeAccessIssue]
+    plugin._api = SimpleNamespace(project=proj, log=log, run_short=None)  # type: ignore[attr-defined]  # pyright: ignore[reportPrivateUsage, reportAttributeAccessIssue]
     return plugin
 
 

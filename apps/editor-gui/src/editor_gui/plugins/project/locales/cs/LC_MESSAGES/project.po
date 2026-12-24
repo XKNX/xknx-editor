@@ -1003,6 +1003,12 @@ msgstr "Aktualizovat verzi aplikačního programu"
 msgid "Update"
 msgstr "Aktualizovat"
 
+msgid "Pasting…"
+msgstr "Vkládání…"
+
+msgid "Duplicating the device…"
+msgstr "Zařízení se duplikuje…"
+
 msgid "Updating the application program…"
 msgstr "Aktualizace aplikačního programu…"
 

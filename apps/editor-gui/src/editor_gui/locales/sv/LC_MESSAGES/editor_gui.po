@@ -1042,6 +1042,9 @@ msgstr "Upprepa lösenord"
 msgid "The passwords do not match."
 msgstr "Lösenorden överensstämmer inte."
 
+msgid "Saving the project…"
+msgstr "Sparar projektet…"
+
 msgid "Protecting the project with the password…"
 msgstr "Skyddar projektet med lösenordet…"
 
