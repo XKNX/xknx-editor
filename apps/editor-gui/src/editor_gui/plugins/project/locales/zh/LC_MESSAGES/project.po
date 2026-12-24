@@ -5869,3 +5869,57 @@ msgstr "已链接：{addresses}"
 
 msgid "Pairs that already share a group address are left out, unless you enter a new one."
 msgstr "已共用组地址的对象对会被跳过，除非输入新的组地址。"
+
+msgid "Suggest Functions…"
+msgstr "建议功能…"
+
+msgid "Suggest Functions"
+msgstr "建议功能"
+
+msgid "Lights and blinds found in the group addresses linked to the actuators. A socket looks like a light here: change its type."
+msgstr "根据与执行器关联的组地址找到的灯光和百叶窗。插座在这里看起来像灯光：请更改其类型。"
+
+msgid "No light or blind was found that is not in a function yet."
+msgstr "未找到尚未归入功能的灯光或百叶窗。"
+
+msgid "Add the rooms of the building first: every function is in one."
+msgstr "请先添加建筑物的房间：每个功能都属于一个房间。"
+
+msgid "Searching for lights and blinds…"
+msgstr "正在搜索灯光和百叶窗…"
+
+msgid "The search failed: {error}"
+msgstr "搜索失败：{error}"
+
+msgid "Filter suggestions…"
+msgstr "过滤建议…"
+
+msgid "Choose a room"
+msgstr "选择房间"
+
+msgid "Choose a room: {rooms}"
+msgstr "选择房间：{rooms}"
+
+msgid "Possible Rooms"
+msgstr "可能的房间"
+
+msgid "Whole Building"
+msgstr "整栋建筑"
+
+msgid "Selected Suggestions"
+msgstr "选中的建议"
+
+msgid "Click a suggestion to change it. With {key} or Shift you select several and change them together."
+msgstr "单击某条建议即可更改。按住 {key} 或 Shift 可选择多条并一起更改。"
+
+msgid "Tap the suggestions you want to change. Several are changed together."
+msgstr "点按要更改的建议。多条建议会一起更改。"
+
+msgid "(different)"
+msgstr "（不同）"
+
+msgid "To be created: {count}/{total}"
+msgstr "将创建：{count}/{total}"
+
+msgid "Without a room: {count}"
+msgstr "无房间：{count}"

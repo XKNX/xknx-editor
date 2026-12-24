@@ -6093,3 +6093,57 @@ msgstr "Povezano: {addresses}"
 
 msgid "Pairs that already share a group address are left out, unless you enter a new one."
 msgstr "Pari, ki že imajo skupen skupinski naslov, se izpustijo, razen če vnesete novega."
+
+msgid "Suggest Functions…"
+msgstr "Predlagaj funkcije…"
+
+msgid "Suggest Functions"
+msgstr "Predlagaj funkcije"
+
+msgid "Lights and blinds found in the group addresses linked to the actuators. A socket looks like a light here: change its type."
+msgstr "Luči in žaluzije, najdene v skupinskih naslovih, povezanih z aktuatorji. Vtičnica je tu videti kot luč: spremenite njeno vrsto."
+
+msgid "No light or blind was found that is not in a function yet."
+msgstr "Ni bilo najdene luči ali žaluzije, ki še ni v funkciji."
+
+msgid "Add the rooms of the building first: every function is in one."
+msgstr "Najprej dodajte prostore stavbe: vsaka funkcija je v enem od njih."
+
+msgid "Searching for lights and blinds…"
+msgstr "Iskanje luči in žaluzij…"
+
+msgid "The search failed: {error}"
+msgstr "Iskanje ni uspelo: {error}"
+
+msgid "Filter suggestions…"
+msgstr "Filtriraj predloge…"
+
+msgid "Choose a room"
+msgstr "Izberite prostor"
+
+msgid "Choose a room: {rooms}"
+msgstr "Izberite prostor: {rooms}"
+
+msgid "Possible Rooms"
+msgstr "Možni prostori"
+
+msgid "Whole Building"
+msgstr "Celotna stavba"
+
+msgid "Selected Suggestions"
+msgstr "Izbrani predlogi"
+
+msgid "Click a suggestion to change it. With {key} or Shift you select several and change them together."
+msgstr "Kliknite predlog, da ga spremenite. S tipko {key} ali Shift jih izberete več in jih spremenite skupaj."
+
+msgid "Tap the suggestions you want to change. Several are changed together."
+msgstr "Tapnite predloge, ki jih želite spremeniti. Več predlogov se spremeni skupaj."
+
+msgid "(different)"
+msgstr "(različno)"
+
+msgid "To be created: {count}/{total}"
+msgstr "Ustvarjeno bo: {count}/{total}"
+
+msgid "Without a room: {count}"
+msgstr "Brez prostora: {count}"

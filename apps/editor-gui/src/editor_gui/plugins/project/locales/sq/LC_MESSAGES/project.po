@@ -5941,3 +5941,57 @@ msgstr "Të lidhura: {addresses}"
 
 msgid "Pairs that already share a group address are left out, unless you enter a new one."
 msgstr "Çiftet që ndajnë tashmë një adresë grupi lihen jashtë, përveç nëse jepni një të re."
+
+msgid "Suggest Functions…"
+msgstr "Sugjero funksione…"
+
+msgid "Suggest Functions"
+msgstr "Sugjero funksione"
+
+msgid "Lights and blinds found in the group addresses linked to the actuators. A socket looks like a light here: change its type."
+msgstr "Drita dhe grila të gjetura në adresat e grupeve të lidhura me aktuatorët. Një prizë duket këtu si dritë: ndryshoni llojin e saj."
+
+msgid "No light or blind was found that is not in a function yet."
+msgstr "Nuk u gjet asnjë dritë ose grilë që nuk është ende në një funksion."
+
+msgid "Add the rooms of the building first: every function is in one."
+msgstr "Shtoni së pari dhomat e ndërtesës: çdo funksion është në njërën prej tyre."
+
+msgid "Searching for lights and blinds…"
+msgstr "Po kërkohen drita dhe grila…"
+
+msgid "The search failed: {error}"
+msgstr "Kërkimi dështoi: {error}"
+
+msgid "Filter suggestions…"
+msgstr "Filtro sugjerimet…"
+
+msgid "Choose a room"
+msgstr "Zgjidhni një dhomë"
+
+msgid "Choose a room: {rooms}"
+msgstr "Zgjidhni një dhomë: {rooms}"
+
+msgid "Possible Rooms"
+msgstr "Dhoma të mundshme"
+
+msgid "Whole Building"
+msgstr "E gjithë ndërtesa"
+
+msgid "Selected Suggestions"
+msgstr "Sugjerimet e zgjedhura"
+
+msgid "Click a suggestion to change it. With {key} or Shift you select several and change them together."
+msgstr "Klikoni një sugjerim për ta ndryshuar. Me {key} ose Shift zgjidhni disa dhe i ndryshoni bashkë."
+
+msgid "Tap the suggestions you want to change. Several are changed together."
+msgstr "Prekni sugjerimet që doni të ndryshoni. Disa ndryshohen bashkë."
+
+msgid "(different)"
+msgstr "(të ndryshme)"
+
+msgid "To be created: {count}/{total}"
+msgstr "Do të krijohen: {count}/{total}"
+
+msgid "Without a room: {count}"
+msgstr "Pa dhomë: {count}"

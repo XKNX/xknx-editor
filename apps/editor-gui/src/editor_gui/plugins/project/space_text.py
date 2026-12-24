@@ -4,6 +4,8 @@ cannot go somewhere."""
 
 from __future__ import annotations
 
+from typing import TYPE_CHECKING
+
 from editor_gui.plugins.project.strings import S
 from xknxeditor.proj.core.space_rules import (
     BUILDING,
@@ -15,6 +17,9 @@ from xknxeditor.proj.core.space_rules import (
     STAIRWAY,
     SpaceRuleError,
 )
+
+if TYPE_CHECKING:
+    from xknxeditor.proj.core.service import SpaceInfo
 
 
 def space_type_name(space_type: str) -> str:
@@ -29,6 +34,14 @@ def space_type_name(space_type: str) -> str:
         CABINET: S.SPACES_TYPE_DISTRIBUTION,
     }
     return names.get(space_type, space_type)
+
+
+def space_label(space: SpaceInfo) -> str:
+    """A space as the tree lists it: its name, then its number in brackets."""
+    label = space.name or space_type_name(space.space_type) or "?"
+    if space.number:
+        label = f"{label} ({space.number})"
+    return label
 
 
 def add_item_text(space_type: str) -> str:

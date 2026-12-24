@@ -6008,3 +6008,57 @@ msgstr "Vinculados: {addresses}"
 
 msgid "Pairs that already share a group address are left out, unless you enter a new one."
 msgstr "Os pares que já partilham um endereço de grupo são omitidos, a menos que introduza um novo."
+
+msgid "Suggest Functions…"
+msgstr "Sugerir funções…"
+
+msgid "Suggest Functions"
+msgstr "Sugerir funções"
+
+msgid "Lights and blinds found in the group addresses linked to the actuators. A socket looks like a light here: change its type."
+msgstr "Luzes e persianas encontradas nos endereços de grupo ligados aos atuadores. Uma tomada parece aqui uma luz: altere o seu tipo."
+
+msgid "No light or blind was found that is not in a function yet."
+msgstr "Não foi encontrada nenhuma luz ou persiana que ainda não esteja numa função."
+
+msgid "Add the rooms of the building first: every function is in one."
+msgstr "Adicione primeiro os compartimentos do edifício: cada função está num deles."
+
+msgid "Searching for lights and blinds…"
+msgstr "A procurar luzes e persianas…"
+
+msgid "The search failed: {error}"
+msgstr "A procura falhou: {error}"
+
+msgid "Filter suggestions…"
+msgstr "Filtrar sugestões…"
+
+msgid "Choose a room"
+msgstr "Escolha um compartimento"
+
+msgid "Choose a room: {rooms}"
+msgstr "Escolha um compartimento: {rooms}"
+
+msgid "Possible Rooms"
+msgstr "Compartimentos possíveis"
+
+msgid "Whole Building"
+msgstr "Todo o edifício"
+
+msgid "Selected Suggestions"
+msgstr "Sugestões selecionadas"
+
+msgid "Click a suggestion to change it. With {key} or Shift you select several and change them together."
+msgstr "Clique numa sugestão para a alterar. Com {key} ou Shift seleciona várias e altera-as em conjunto."
+
+msgid "Tap the suggestions you want to change. Several are changed together."
+msgstr "Toque nas sugestões que pretende alterar. Várias são alteradas em conjunto."
+
+msgid "(different)"
+msgstr "(diferentes)"
+
+msgid "To be created: {count}/{total}"
+msgstr "A criar: {count}/{total}"
+
+msgid "Without a room: {count}"
+msgstr "Sem compartimento: {count}"

@@ -5938,3 +5938,57 @@ msgstr "Linkitetty: {addresses}"
 
 msgid "Pairs that already share a group address are left out, unless you enter a new one."
 msgstr "Parit, joilla on jo yhteinen ryhmäosoite, ohitetaan, ellet anna uutta osoitetta."
+
+msgid "Suggest Functions…"
+msgstr "Ehdota toimintoja…"
+
+msgid "Suggest Functions"
+msgstr "Ehdota toimintoja"
+
+msgid "Lights and blinds found in the group addresses linked to the actuators. A socket looks like a light here: change its type."
+msgstr "Valot ja kaihtimet, jotka löytyivät toimilaitteisiin linkitetyistä ryhmäosoitteista. Pistorasia näyttää tässä valolta: vaihda sen tyyppi."
+
+msgid "No light or blind was found that is not in a function yet."
+msgstr "Yhtään valoa tai kaihdinta, joka ei ole jo toiminnossa, ei löytynyt."
+
+msgid "Add the rooms of the building first: every function is in one."
+msgstr "Lisää ensin rakennuksen huoneet: jokainen toiminto on jossakin huoneessa."
+
+msgid "Searching for lights and blinds…"
+msgstr "Etsitään valoja ja kaihtimia…"
+
+msgid "The search failed: {error}"
+msgstr "Haku epäonnistui: {error}"
+
+msgid "Filter suggestions…"
+msgstr "Suodata ehdotuksia…"
+
+msgid "Choose a room"
+msgstr "Valitse huone"
+
+msgid "Choose a room: {rooms}"
+msgstr "Valitse huone: {rooms}"
+
+msgid "Possible Rooms"
+msgstr "Mahdolliset huoneet"
+
+msgid "Whole Building"
+msgstr "Koko rakennus"
+
+msgid "Selected Suggestions"
+msgstr "Valitut ehdotukset"
+
+msgid "Click a suggestion to change it. With {key} or Shift you select several and change them together."
+msgstr "Muuta ehdotusta napsauttamalla sitä. {key}- tai Shift-näppäimellä valitset useita ja muutat ne yhdessä."
+
+msgid "Tap the suggestions you want to change. Several are changed together."
+msgstr "Napauta ehdotuksia, joita haluat muuttaa. Useat muutetaan yhdessä."
+
+msgid "(different)"
+msgstr "(eri arvoja)"
+
+msgid "To be created: {count}/{total}"
+msgstr "Luodaan: {count}/{total}"
+
+msgid "Without a room: {count}"
+msgstr "Ilman huonetta: {count}"

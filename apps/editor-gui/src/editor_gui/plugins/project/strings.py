@@ -3405,6 +3405,100 @@ class ProjectStrings:
         return _("Functions…")
 
     @property
+    def SUGGEST_FUNCTIONS(self) -> str:
+        # In the menu of "Buildings": opens the dialog of the same name.
+        return _("Suggest Functions…")
+
+    @property
+    def SUGGEST_FUNCTIONS_TITLE(self) -> str:
+        return _("Suggest Functions")
+
+    @property
+    def SUGGEST_FUNCTIONS_INTRO(self) -> str:
+        return _(
+            "Lights and blinds found in the group addresses linked to the actuators. A socket "
+            "looks like a light here: change its type."
+        )
+
+    @property
+    def SUGGEST_FUNCTIONS_NONE(self) -> str:
+        return _("No light or blind was found that is not in a function yet.")
+
+    @property
+    def SUGGEST_FUNCTIONS_NO_ROOMS(self) -> str:
+        return _("Add the rooms of the building first: every function is in one.")
+
+    @property
+    def SUGGEST_FUNCTIONS_SEARCHING(self) -> str:
+        return _("Searching for lights and blinds…")
+
+    @property
+    def SUGGEST_FUNCTIONS_FAILED(self) -> str:
+        return _("The search failed: {error}")
+
+    @property
+    def SUGGEST_FUNCTIONS_FILTER_HINT(self) -> str:
+        return _("Filter suggestions…")
+
+    @property
+    def SUGGEST_FUNCTIONS_CREATE(self) -> str:
+        # Column with a checkbox per suggestion, and the checkbox of the selected ones.
+        return _("Create")
+
+    @property
+    def SUGGEST_FUNCTIONS_CHOOSE_ROOM(self) -> str:
+        # In place of the room of a suggestion whose room is not known.
+        return _("Choose a room")
+
+    @property
+    def SUGGEST_FUNCTIONS_CHOOSE_ROOM_OF(self) -> str:
+        # The same when it is one of a few: their names, separated by commas.
+        return _("Choose a room: {rooms}")
+
+    @property
+    def SUGGEST_FUNCTIONS_POSSIBLE_ROOMS(self) -> str:
+        # Heading of the first entries in the drop-down of the room.
+        return _("Possible Rooms")
+
+    @property
+    def SUGGEST_FUNCTIONS_WHOLE_BUILDING(self) -> str:
+        # Heading of the entries after them.
+        return _("Whole Building")
+
+    @property
+    def SUGGEST_FUNCTIONS_SELECTED(self) -> str:
+        # Heading above the fields that change the selected suggestions, with their count beside
+        # it.
+        return _("Selected Suggestions")
+
+    @property
+    def SUGGEST_FUNCTIONS_SELECT_HINT(self) -> str:
+        # {key}: Ctrl, on a Mac Cmd.
+        return _(
+            "Click a suggestion to change it. With {key} or Shift you select several and change "
+            "them together."
+        )
+
+    @property
+    def SUGGEST_FUNCTIONS_SELECT_HINT_TOUCH(self) -> str:
+        return _(
+            "Tap the suggestions you want to change. Several are changed together."
+        )
+
+    @property
+    def SUGGEST_FUNCTIONS_DIFFERENT(self) -> str:
+        # In a field, when the selected suggestions have different values.
+        return _("(different)")
+
+    @property
+    def SUGGEST_FUNCTIONS_COUNT(self) -> str:
+        return _("To be created: {count}/{total}")
+
+    @property
+    def SUGGEST_FUNCTIONS_WITHOUT_ROOM(self) -> str:
+        return _("Without a room: {count}")
+
+    @property
     def SPACES_TITLE_BUILDINGS(self) -> str:
         return _("Add Buildings")
 

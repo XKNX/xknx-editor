@@ -5972,3 +5972,57 @@ msgstr "Gekoppeld: {addresses}"
 
 msgid "Pairs that already share a group address are left out, unless you enter a new one."
 msgstr "Paren die al een groepsadres delen, worden overgeslagen, tenzij u een nieuw adres invoert."
+
+msgid "Suggest Functions…"
+msgstr "Functies voorstellen…"
+
+msgid "Suggest Functions"
+msgstr "Functies voorstellen"
+
+msgid "Lights and blinds found in the group addresses linked to the actuators. A socket looks like a light here: change its type."
+msgstr "Lampen en jaloezieën gevonden in de groepsadressen die aan de actoren zijn gekoppeld. Een stopcontact lijkt hier op een lamp: wijzig het type."
+
+msgid "No light or blind was found that is not in a function yet."
+msgstr "Er is geen lamp of jaloezie gevonden die nog niet in een functie zit."
+
+msgid "Add the rooms of the building first: every function is in one."
+msgstr "Voeg eerst de kamers van het gebouw toe: elke functie zit in een kamer."
+
+msgid "Searching for lights and blinds…"
+msgstr "Lampen en jaloezieën zoeken…"
+
+msgid "The search failed: {error}"
+msgstr "Het zoeken is mislukt: {error}"
+
+msgid "Filter suggestions…"
+msgstr "Voorstellen filteren…"
+
+msgid "Choose a room"
+msgstr "Kies een kamer"
+
+msgid "Choose a room: {rooms}"
+msgstr "Kies een kamer: {rooms}"
+
+msgid "Possible Rooms"
+msgstr "Mogelijke kamers"
+
+msgid "Whole Building"
+msgstr "Hele gebouw"
+
+msgid "Selected Suggestions"
+msgstr "Geselecteerde voorstellen"
+
+msgid "Click a suggestion to change it. With {key} or Shift you select several and change them together."
+msgstr "Klik op een voorstel om het te wijzigen. Met {key} of Shift selecteert u er meerdere en wijzigt u ze samen."
+
+msgid "Tap the suggestions you want to change. Several are changed together."
+msgstr "Tik op de voorstellen die u wilt wijzigen. Meerdere worden samen gewijzigd."
+
+msgid "(different)"
+msgstr "(verschillend)"
+
+msgid "To be created: {count}/{total}"
+msgstr "Wordt aangemaakt: {count}/{total}"
+
+msgid "Without a room: {count}"
+msgstr "Zonder kamer: {count}"

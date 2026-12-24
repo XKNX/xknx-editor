@@ -5938,3 +5938,57 @@ msgstr "Bağlı: {addresses}"
 
 msgid "Pairs that already share a group address are left out, unless you enter a new one."
 msgstr "Zaten ortak bir grup adresi olan çiftler, yeni bir adres girmediğiniz sürece atlanır."
+
+msgid "Suggest Functions…"
+msgstr "Fonksiyon Öner…"
+
+msgid "Suggest Functions"
+msgstr "Fonksiyon Öner"
+
+msgid "Lights and blinds found in the group addresses linked to the actuators. A socket looks like a light here: change its type."
+msgstr "Aktüatörlere bağlı grup adreslerinde bulunan ışıklar ve panjurlar. Priz burada ışık gibi görünür: türünü değiştirin."
+
+msgid "No light or blind was found that is not in a function yet."
+msgstr "Henüz bir fonksiyonda olmayan ışık veya panjur bulunamadı."
+
+msgid "Add the rooms of the building first: every function is in one."
+msgstr "Önce binanın odalarını ekleyin: her fonksiyon bir odadadır."
+
+msgid "Searching for lights and blinds…"
+msgstr "Işıklar ve panjurlar aranıyor…"
+
+msgid "The search failed: {error}"
+msgstr "Arama başarısız oldu: {error}"
+
+msgid "Filter suggestions…"
+msgstr "Önerileri filtrele…"
+
+msgid "Choose a room"
+msgstr "Oda seçin"
+
+msgid "Choose a room: {rooms}"
+msgstr "Oda seçin: {rooms}"
+
+msgid "Possible Rooms"
+msgstr "Olası Odalar"
+
+msgid "Whole Building"
+msgstr "Tüm Bina"
+
+msgid "Selected Suggestions"
+msgstr "Seçilen Öneriler"
+
+msgid "Click a suggestion to change it. With {key} or Shift you select several and change them together."
+msgstr "Değiştirmek için bir öneriye tıklayın. {key} veya Shift ile birkaçını seçip birlikte değiştirirsiniz."
+
+msgid "Tap the suggestions you want to change. Several are changed together."
+msgstr "Değiştirmek istediğiniz önerilere dokunun. Birden fazlası birlikte değiştirilir."
+
+msgid "(different)"
+msgstr "(farklı)"
+
+msgid "To be created: {count}/{total}"
+msgstr "Oluşturulacak: {count}/{total}"
+
+msgid "Without a room: {count}"
+msgstr "Odasız: {count}"

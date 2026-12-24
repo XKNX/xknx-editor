@@ -10,9 +10,16 @@ from editor_gui.concurrency import MainThreadExecutor
 from editor_gui.tests.app_patch import patch_app_global
 
 
+def _drain_once_requested(executor: MainThreadExecutor) -> None:
+    """A main thread whose next frame comes after the request."""
+    while not executor.pending:
+        time.sleep(0.001)
+    executor.drain()
+
+
 def test_a_request_returns_the_result_the_main_thread_produced():
     executor = MainThreadExecutor()
-    thread = threading.Thread(target=lambda: (time.sleep(0.05), executor.drain()))
+    thread = threading.Thread(target=_drain_once_requested, args=(executor,))
     thread.start()
     assert executor.run(lambda: 7, timeout=5) == 7
     thread.join()
@@ -20,7 +27,7 @@ def test_a_request_returns_the_result_the_main_thread_produced():
 
 def test_a_timeout_the_request_raised_itself_is_passed_on():
     executor = MainThreadExecutor()
-    thread = threading.Thread(target=lambda: (time.sleep(0.05), executor.drain()))
+    thread = threading.Thread(target=_drain_once_requested, args=(executor,))
     thread.start()
 
     def work() -> None:

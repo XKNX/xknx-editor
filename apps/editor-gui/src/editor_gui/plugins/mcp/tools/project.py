@@ -2516,7 +2516,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         Restoration needs network access. If sign-in or 2FA is needed, the export stops and asks
         you to sign in in ETS. A locked cloud licence can be recovered at my.knx.org under
         Account > Products > Cloud License: deactivate the active session, then press Refresh
-        in ETS's licence screen. Fails if no validated certificate can be produced.
+        in ETS's licence screen. Fails if no validated certificate can be produced. Also fails,
+        before ETS is started and without writing ``dest``, if the project refers to product data
+        that is not in the catalog; the error lists the missing references. Add these products to
+        the catalog and export again.
 
         Only works on this same machine when it runs on Windows with an ETS installation; otherwise
         it returns an error. Set ``accept_untested=True`` to allow an ETS version that is not the
@@ -2570,6 +2573,13 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                         group_object_trees=inputs.group_object_trees,
                         outdated_couplers=inputs.outdated_couplers,
                         binary_data_transform=binary_data_for_export,
+                    )
+                if staged_export.missing_references:
+                    raise ToolError(
+                        "nothing was exported: the project refers to product data that is not in "
+                        "the catalog, so ETS would reject it: "
+                        + ", ".join(staged_export.missing_references)
+                        + ". Add these products to the catalog and export again."
                     )
                 unsigned_files.extend(staged_export.unverifiable_files)
                 sign = sign_local(

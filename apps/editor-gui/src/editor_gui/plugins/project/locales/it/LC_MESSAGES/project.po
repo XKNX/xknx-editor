@@ -6010,3 +6010,57 @@ msgstr "Collegati: {addresses}"
 
 msgid "Pairs that already share a group address are left out, unless you enter a new one."
 msgstr "Le coppie che condividono già un indirizzo di gruppo vengono saltate, a meno che non ne inserisca uno nuovo."
+
+msgid "Suggest Functions…"
+msgstr "Suggerisci funzioni…"
+
+msgid "Suggest Functions"
+msgstr "Suggerisci funzioni"
+
+msgid "Lights and blinds found in the group addresses linked to the actuators. A socket looks like a light here: change its type."
+msgstr "Luci e veneziane trovate negli indirizzi di gruppo collegati agli attuatori. Una presa qui sembra una luce: cambiarne il tipo."
+
+msgid "No light or blind was found that is not in a function yet."
+msgstr "Non è stata trovata alcuna luce o veneziana che non sia già in una funzione."
+
+msgid "Add the rooms of the building first: every function is in one."
+msgstr "Aggiungere prima le stanze dell'edificio: ogni funzione si trova in una di esse."
+
+msgid "Searching for lights and blinds…"
+msgstr "Ricerca di luci e veneziane…"
+
+msgid "The search failed: {error}"
+msgstr "La ricerca non è riuscita: {error}"
+
+msgid "Filter suggestions…"
+msgstr "Filtra suggerimenti…"
+
+msgid "Choose a room"
+msgstr "Scegliere una stanza"
+
+msgid "Choose a room: {rooms}"
+msgstr "Scegliere una stanza: {rooms}"
+
+msgid "Possible Rooms"
+msgstr "Stanze possibili"
+
+msgid "Whole Building"
+msgstr "Intero edificio"
+
+msgid "Selected Suggestions"
+msgstr "Suggerimenti selezionati"
+
+msgid "Click a suggestion to change it. With {key} or Shift you select several and change them together."
+msgstr "Fare clic su un suggerimento per modificarlo. Con {key} o Maiusc se ne selezionano diversi e si modificano insieme."
+
+msgid "Tap the suggestions you want to change. Several are changed together."
+msgstr "Toccare i suggerimenti da modificare. Se sono più di uno, vengono modificati insieme."
+
+msgid "(different)"
+msgstr "(diversi)"
+
+msgid "To be created: {count}/{total}"
+msgstr "Da creare: {count}/{total}"
+
+msgid "Without a room: {count}"
+msgstr "Senza stanza: {count}"

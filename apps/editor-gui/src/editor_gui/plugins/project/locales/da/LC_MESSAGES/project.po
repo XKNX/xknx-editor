@@ -5938,3 +5938,57 @@ msgstr "Sammenkædet: {addresses}"
 
 msgid "Pairs that already share a group address are left out, unless you enter a new one."
 msgstr "Par, der allerede deler en gruppeadresse, udelades, medmindre du angiver en ny."
+
+msgid "Suggest Functions…"
+msgstr "Foreslå funktioner…"
+
+msgid "Suggest Functions"
+msgstr "Foreslå funktioner"
+
+msgid "Lights and blinds found in the group addresses linked to the actuators. A socket looks like a light here: change its type."
+msgstr "Lys og persienner fundet i de gruppeadresser, der er forbundet med aktuatorerne. En stikkontakt ligner et lys her: skift dens type."
+
+msgid "No light or blind was found that is not in a function yet."
+msgstr "Der blev ikke fundet lys eller persienner, som ikke allerede er i en funktion."
+
+msgid "Add the rooms of the building first: every function is in one."
+msgstr "Tilføj først bygningens rum: hver funktion ligger i et rum."
+
+msgid "Searching for lights and blinds…"
+msgstr "Søger efter lys og persienner…"
+
+msgid "The search failed: {error}"
+msgstr "Søgningen mislykkedes: {error}"
+
+msgid "Filter suggestions…"
+msgstr "Filtrer forslag…"
+
+msgid "Choose a room"
+msgstr "Vælg et rum"
+
+msgid "Choose a room: {rooms}"
+msgstr "Vælg et rum: {rooms}"
+
+msgid "Possible Rooms"
+msgstr "Mulige rum"
+
+msgid "Whole Building"
+msgstr "Hele bygningen"
+
+msgid "Selected Suggestions"
+msgstr "Valgte forslag"
+
+msgid "Click a suggestion to change it. With {key} or Shift you select several and change them together."
+msgstr "Klik på et forslag for at ændre det. Med {key} eller Shift vælger du flere og ændrer dem samlet."
+
+msgid "Tap the suggestions you want to change. Several are changed together."
+msgstr "Tryk på de forslag, du vil ændre. Flere ændres samlet."
+
+msgid "(different)"
+msgstr "(forskellige)"
+
+msgid "To be created: {count}/{total}"
+msgstr "Oprettes: {count}/{total}"
+
+msgid "Without a room: {count}"
+msgstr "Uden rum: {count}"

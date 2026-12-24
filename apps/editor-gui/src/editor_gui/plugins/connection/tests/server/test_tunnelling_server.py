@@ -540,13 +540,14 @@ class TestConnect:
             port=0,
             discovery=False,
             tcp=False,
-            heartbeat_timeout=0.3,
+            heartbeat_timeout=1.0,
         )
         await server.start()
         client = await RawClient.open(server)
         try:
             response = await _connected(client)
-            for _ in range(3):
+            # Longer than the timeout in all, but each heartbeat well before it.
+            for _ in range(8):
                 await asyncio.sleep(0.15)
                 client.send(
                     ConnectionStateRequest(

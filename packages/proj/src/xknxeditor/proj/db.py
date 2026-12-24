@@ -24,7 +24,7 @@ from pathlib import Path
 from typing import Any, cast
 
 from sqlalchemy import JSON, create_engine, event, inspect, text
-from sqlalchemy.engine import Engine, ExceptionContext
+from sqlalchemy.engine import Connection, Engine, ExceptionContext
 from sqlalchemy.exc import OperationalError
 from sqlalchemy.schema import Column
 
@@ -131,6 +131,30 @@ def _sqlite_file(url: str) -> str:
     return url[len("sqlite:///") :] if url.startswith("sqlite:///") else url
 
 
+def _begin_write(conn: Connection) -> None:
+    """Begin the transaction of ``conn`` in SQLite as well, before a ``CREATE TABLE``. Python's
+    sqlite3 module only begins one before an INSERT, UPDATE or DELETE, so every table would be a
+    commit of its own. Each commit waits for the disk several times, which adds up to seconds on an
+    SD card. ``IMMEDIATE`` waits for another program that writes to the file."""
+    conn.exec_driver_sql("BEGIN IMMEDIATE")
+
+
+def _create_missing_tables(engine: Engine) -> None:
+    """Create the tables the file lacks, all or none. A file that has them all is only read (see
+    :func:`_migrate`)."""
+    tables = [
+        table
+        for table in Base.metadata.sorted_tables
+        if not table.info.get("created_on_write")
+    ]
+    present = set(inspect(engine).get_table_names())
+    if all(table.name in present for table in tables):
+        return
+    with engine.begin() as conn:
+        _begin_write(conn)
+        Base.metadata.create_all(conn, tables=tables)
+
+
 def ensure_sqlite_writable(path: Path) -> None:
     """Fail fast (with a clear :class:`ProjectStorageError`) if a SQLite DB can't live at ``path``.
 
@@ -146,6 +170,7 @@ def ensure_sqlite_writable(path: Path) -> None:
         directory.mkdir(parents=True, exist_ok=True)
         engine = create_engine(url_for(probe))
         with engine.begin() as conn:
+            _begin_write(conn)
             conn.execute(text("CREATE TABLE _probe (x INTEGER)"))
             conn.execute(text("INSERT INTO _probe VALUES (1)"))
     except (OperationalError, OSError) as e:
@@ -599,18 +624,11 @@ def make_engine(url: str) -> Engine:
         ) -> None:
             frame_db_profiler.note(statement)
 
-    # create_all/_migrate are the first DB writes; on a network share (SMB/NFS) or a read-only dir
+    # These are the first DB writes; on a network share (SMB/NFS) or a read-only dir
     # SQLite fails here with "unable to open database file". Translate that into a clear, typed
     # error for every caller (create/open/import) instead of a raw OperationalError stacktrace.
     try:
-        Base.metadata.create_all(
-            engine,
-            tables=[
-                table
-                for table in Base.metadata.sorted_tables
-                if not table.info.get("created_on_write")
-            ],
-        )
+        _create_missing_tables(engine)
         _migrate(engine)
     except OperationalError as e:
         engine.dispose()
