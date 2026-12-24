@@ -6050,6 +6050,15 @@ msgstr "El restablecimiento se envió, pero el dispositivo no lo confirmó. Algu
 msgid "The restart was sent, but the device did not confirm it. Some devices ignore this command, others restart without confirming it, so check the device. If it did not restart, use “{button}”."
 msgstr "El reinicio se envió, pero el dispositivo no lo confirmó. Algunos dispositivos ignoran este comando y otros se reinician sin confirmarlo, así que compruebe el dispositivo. Si el dispositivo no se reinició, use “{button}”."
 
+msgid "The restart was sent, but the connection was disturbed. Check whether the device restarted, and restart it again if it did not."
+msgstr "El reinicio se envió, pero la conexión sufrió una perturbación. Compruebe si el dispositivo se ha reiniciado y, si no, reinícielo de nuevo."
+
+msgid "The operation is complete, but the connection was disturbed when the device was restarted. Check whether the device restarted. If it did not, use “{button}”."
+msgstr "La operación ha finalizado, pero la conexión sufrió una perturbación al reiniciar el dispositivo. Compruebe si el dispositivo se ha reiniciado. Si no, use “{button}”."
+
+msgid "The operation is complete, but the device did not take the restart and is still running as before. Use “{button}”. If that does not help, disconnect the device from the bus for a moment."
+msgstr "La operación ha finalizado, pero el dispositivo no ejecutó el reinicio y sigue funcionando como antes. Use “{button}”. Si no sirve de ayuda, desconecte el dispositivo del bus un momento."
+
 msgid "The device refused the reset (error code {code})."
 msgstr "El dispositivo rechazó el restablecimiento (código de error {code})."
 

@@ -40,7 +40,7 @@ from .errors import (
 from .log_text import payload_text, without_keys
 
 if TYPE_CHECKING:
-    from collections.abc import Generator
+    from collections.abc import Callable, Generator
 
     from xknx import XKNX
     from xknx.telegram.address import IndividualAddress
@@ -68,18 +68,38 @@ _UNCONFIRMED: dict[int, P2PConnection] = {}
 # A_Restart (see ``send_restart``). In ETS 6 recordings at bus speed about 10 ms pass between the
 # tool's last T_ACK and the restart; a device may miss a frame that follows at once.
 _RESTART_PAUSE = 0.01
-# How long the T_ACK of a restart is waited for. A push-button (mask 0705) on a real bus
-# acknowledged other frames 30 to 105 ms after they were sent.
-_RESTART_ACK_WAIT = 0.1
-# How long the answer to the question whether the device is still connected is waited for: that
-# push-button answered within 80 to 300 ms. Longer once the question is acknowledged. All waits
-# begin when the interface confirmed the frame, so a slow way to the interface is not in them.
-_RESTART_ANSWER_WAIT = 0.5
-_RESTART_ACKNOWLEDGED_ANSWER_WAIT = 1.0
+# The waits for the device begin when the interface confirmed the frame, so a slow way to the
+# interface is not in them. A push-button (mask 0705) on a real bus, behind one coupler,
+# acknowledged frames within 30 to 105 ms and answered within 80 to 300 ms. This is the wait for
+# the T_ACK of the restart, with room for more couplers.
+_RESTART_ACK_WAIT = 0.2
+# The question whether the device is still connected is sent twice when nothing comes back, as it
+# may get lost like the restart. The wait after each:
+_RESTART_QUESTIONS = 2
+_RESTART_QUESTION_WAIT = 0.25
+# The wait for the answer once the question is acknowledged.
+_RESTART_ANSWER_WAIT = 1.0
 # How often a restart is sent that the device demonstrably did not get.
 _RESTART_TRANSMISSIONS = 3
-# The answer to that question, by id of the connection it was sent over.
-_STILL_CONNECTED: dict[int, asyncio.Future[None]] = {}
+# A device ends a connection it hears nothing on after 6 s (03.03.04 §5.2). When sending took
+# about that long (a tunnel that was opened again meanwhile), its silence tells nothing.
+_RESTART_CONNECTION_LIFETIME = 4.0
+
+
+@dataclass(slots=True)
+class _RestartCheck:
+    """What is heard of a device that is asked whether it is still connected."""
+
+    answer: asyncio.Future[None]
+    # It refused a frame (T_NAK), so it is still there.
+    refused: bool = False
+
+
+# The checks that run, by id of their connection.
+_RESTART_CHECKS: dict[int, _RestartCheck] = {}
+# Connections whose device took a restart, by id until they are closed: the device, and the
+# interface it may be, goes away, so closing them does not fail.
+_RESTARTED: dict[int, P2PConnection] = {}
 
 
 def _expire_failure(key: tuple[XKNX, int], failed_at: float) -> None:
@@ -146,41 +166,65 @@ async def _pause_before_restart(connection: P2PConnection) -> None:
         await asyncio.sleep(_RESTART_PAUSE)
 
 
-async def _still_connected(
-    connection: P2PConnection, sequence: int, ack: asyncio.Future[TAck | TNak]
+async def _restart_taken(
+    connection: P2PConnection,
+    sequence: int,
+    ack: asyncio.Future[TAck | TNak],
+    in_doubt: Callable[[], bool],
 ) -> bool:
-    """Whether the device did not get the A_Restart sent with ``sequence``, ``ack`` waiting for
-    its T_ACK.
+    """Whether the device got the A_Restart sent with ``sequence``, ``ack`` waiting for its T_ACK.
 
     One that acknowledges it or ends the connection got it. Many do neither, so it is asked for
     its descriptor, with the sequence number of the restart: only a device that waits for that
     number, as it never got the restart, answers. One that restarted has no connection any more,
     and one that still has it takes the question for a repetition (KNX v01.02.03 - Transport
-    Layer 03.03.04 - §5.4: E05, A3) and answers nothing."""
+    Layer 03.03.04 - §5.4: E05, A3) and answers nothing.
+
+    Raises :class:`.RestartUnconfirmed` when that can't be told: the question could not be sent,
+    the device is still there but does not answer, or it is silent and ``in_doubt`` tells that
+    this may have another reason than the restart."""
+
+    def connected() -> bool:
+        return connection._connected  # pyright: ignore[reportPrivateUsage]
+
     await asyncio.wait({ack}, timeout=_RESTART_ACK_WAIT)
-    if _acknowledged(ack) or not connection._connected:  # pyright: ignore[reportPrivateUsage]
-        return False
+    if _acknowledged(ack):
+        return True
     loop = asyncio.get_running_loop()
-    ack = connection._ack_waiter = loop.create_future()  # pyright: ignore[reportPrivateUsage]
-    answer = _STILL_CONNECTED[id(connection)] = loop.create_future()
+    check = _RestartCheck(loop.create_future(), refused=connected() and ack.done())
+    _RESTART_CHECKS[id(connection)] = check
+    acknowledged = False
     try:
-        try:
-            await connection.xknx.cemi_handler.send_telegram(
-                _numbered(connection, DeviceDescriptorRead(descriptor=0), sequence)
+        for _ in range(_RESTART_QUESTIONS):
+            if not connected():
+                break
+            ack = connection._ack_waiter = loop.create_future()  # pyright: ignore[reportPrivateUsage]
+            question = _numbered(
+                connection, DeviceDescriptorRead(descriptor=0), sequence
             )
-        except (ConfirmationError, CommunicationError) as exc:
-            if not ack.done() and not answer.done():
-                raise RestartUnconfirmed(connection.address) from exc
-        await asyncio.wait(
-            {ack, answer},
-            timeout=_RESTART_ANSWER_WAIT,
-            return_when=asyncio.FIRST_COMPLETED,
-        )
-        if _acknowledged(ack):
-            await asyncio.wait({answer}, timeout=_RESTART_ACKNOWLEDGED_ANSWER_WAIT)
-        return answer.done() and not answer.cancelled()
+            try:
+                await connection.xknx.cemi_handler.send_telegram(question)
+            except (ConfirmationError, CommunicationError) as exc:
+                if not ack.done() and not check.answer.done():
+                    raise RestartUnconfirmed(connection.address) from exc
+            await asyncio.wait(
+                {ack, check.answer},
+                timeout=_RESTART_QUESTION_WAIT,
+                return_when=asyncio.FIRST_COMPLETED,
+            )
+            acknowledged = _acknowledged(ack)
+            if acknowledged:
+                await asyncio.wait({check.answer}, timeout=_RESTART_ANSWER_WAIT)
+            if acknowledged or check.answer.done():
+                break
     finally:
-        del _STILL_CONNECTED[id(connection)]
+        del _RESTART_CHECKS[id(connection)]
+    if check.answer.done() and not check.answer.cancelled():
+        return False
+    still_there = connected() and (acknowledged or check.refused)
+    if still_there or in_doubt():
+        raise RestartUnconfirmed(connection.address)
+    return True
 
 
 class _TransportP2PConnection(P2PConnection):
@@ -204,14 +248,10 @@ class _TransportP2PConnection(P2PConnection):
                 await asyncio.sleep(delay)
             _expire_failure(key, failed_at)
         handler = self.xknx.cemi_handler
-        watch = _ConnectWatch(self.address.raw)
-        _CONNECT_WATCHES[id(handler)] = watch
-        try:
+        watch = _ConfirmationWatch(self.address.raw, TConnect)
+        with _watched(handler, watch):
             await _TransportP2PConnection.xknx_connect(self)
-        finally:
-            if _CONNECT_WATCHES.get(id(handler)) is watch:
-                del _CONNECT_WATCHES[id(handler)]
-        if watch.negative and not _ACCEPTING.get((id(self.xknx), self.address.raw)):
+        if watch.negative and not _accepting(self):
             logger.info(
                 "%s: no device on the bus took the connection (negative L_Data.con)",
                 self.address,
@@ -240,15 +280,15 @@ class _TransportP2PConnection(P2PConnection):
                     )
                     # A send without a response has no task awaiting the response future.
                     waiter.exception()
-            answer = _STILL_CONNECTED.get(id(self))
-            if answer is not None:
-                answer.cancel()
+            check = _RESTART_CHECKS.get(id(self))
+            if check is not None:
+                check.answer.cancel()
             return
         if not self._connected:
             return
         if (
-            (answer := _STILL_CONNECTED.get(id(self))) is not None
-            and not answer.done()
+            (check := _RESTART_CHECKS.get(id(self))) is not None
+            and not check.answer.done()
             and isinstance(telegram.tpci, TDataConnected)
             and isinstance(telegram.payload, DeviceDescriptorResponse)
             and telegram.tpci.sequence_number == self._expected_sequence_number
@@ -256,7 +296,7 @@ class _TransportP2PConnection(P2PConnection):
             self._send_control(TAck(telegram.tpci.sequence_number))
             self._expected_sequence_number = self._expected_sequence_number + 1 & 0xF
             self._last_response_time = time.time()
-            answer.set_result(None)
+            check.answer.set_result(None)
             return
         # An ACK/NAK of another frame is ignored, not taken as an error that closes the
         # connection: a device acknowledges a repeated frame again, and that late duplicate
@@ -273,6 +313,10 @@ class _TransportP2PConnection(P2PConnection):
                 telegram.tpci.sequence_number,
                 sequence,
             )
+            return
+        if check is not None and isinstance(telegram.tpci, TNak):
+            # The answer may follow all the same.
+            check.refused = True
             return
         if (
             isinstance(telegram.tpci, TAck | TNak)
@@ -308,9 +352,13 @@ class _TransportP2PConnection(P2PConnection):
                 # device got the frame where the interface does not confirm it. A restart of
                 # the interface the connection runs through (#390) acknowledges the A_Restart
                 # and restarts before the interface sends its L_Data.con.
-                ack = self._ack_waiter = asyncio.get_running_loop().create_future()
+                loop = asyncio.get_running_loop()
+                ack = self._ack_waiter = loop.create_future()
+                begun, tool = loop.time(), self.xknx.current_address
+                watch = _ConfirmationWatch(self.address.raw, TDataConnected)
                 try:
-                    await self.xknx.cemi_handler.send_telegram(telegram)
+                    with _watched(self.xknx.cemi_handler, watch):
+                        await self.xknx.cemi_handler.send_telegram(telegram)
                 except ConfirmationError:
                     if not _acknowledged(ack):
                         raise
@@ -320,8 +368,15 @@ class _TransportP2PConnection(P2PConnection):
                         self.address,
                         sequence,
                     )
-                if isinstance(payload, Restart) and await _still_connected(
-                    self, sequence, ack
+                if isinstance(payload, Restart) and not await _restart_taken(
+                    self,
+                    sequence,
+                    ack,
+                    in_doubt=lambda: (
+                        (watch.negative and not _accepting(self))
+                        or self.xknx.current_address != tool
+                        or loop.time() - begun > _RESTART_CONNECTION_LIFETIME
+                    ),
                 ):
                     raise RestartNotTaken(self.address)
                 return
@@ -415,16 +470,17 @@ class _TransportP2PConnection(P2PConnection):
         """Send an A_Restart, and again when the device demonstrably did not get it.
 
         A device does not have to acknowledge it, so its loss has to be found out (see
-        :func:`_still_connected`). No device restarts twice: the restart is only sent again over
+        :func:`_restart_taken`). No device restarts twice: the restart is only sent again over
         the same connection, and only after the device answered on it, which it cannot do once it
         restarted. Raises :class:`.RestartNotTaken` when the device goes on answering, and
-        :class:`.RestartUnconfirmed` when the connection is lost before that is known."""
+        :class:`.RestartUnconfirmed` when that can't be told."""
         for transmission in range(1, _RESTART_TRANSMISSIONS + 1):
             await _pause_before_restart(self)
             try:
                 await _TransportP2PConnection.checked_send_data(
                     self, payload, wait_for_ack=False
                 )
+                _RESTARTED[id(self)] = self
                 return
             except RestartNotTaken:
                 logger.warning(
@@ -467,27 +523,50 @@ class _TransportP2PConnection(P2PConnection):
 
     async def guarded_disconnect(self: P2PConnection) -> None:
         """End a connection closed here after a failed exchange without another T_Disconnect
-        and without raising (see ``_CLOSED_HERE``); otherwise as xknx does."""
+        and without raising (see ``_CLOSED_HERE``), one whose device restarted without raising
+        (see ``_RESTARTED``); otherwise as xknx does."""
         if _UNCONFIRMED.get(id(self)) is self:
             del _UNCONFIRMED[id(self)]
         if _CLOSED_HERE.get(id(self)) is self:
             del _CLOSED_HERE[id(self)]
             self.disconnect_hook()
             return
+        if _RESTARTED.pop(id(self), None) is self:
+            with contextlib.suppress(ManagementConnectionError):
+                await _TransportP2PConnection.xknx_disconnect(self)
+            return
         await _TransportP2PConnection.xknx_disconnect(self)
 
 
 @dataclass(slots=True)
-class _ConnectWatch:
-    """The link layer confirmation of a T_Connect to ``destination`` being sent."""
+class _ConfirmationWatch:
+    """The link layer confirmation of a frame being sent to ``destination``: a T_Connect, or the
+    numbered frame of an A_Restart (``control``)."""
 
     destination: int
+    control: type[TConnect | TDataConnected]
     negative: bool = False
 
 
-# The T_Connect being sent, by id of the cEMI handler sending it (one at a time: its send lock
+# The watched frame being sent, by id of the cEMI handler sending it (one at a time: its send lock
 # keeps the confirmation of each frame apart from the next).
-_CONNECT_WATCHES: dict[int, _ConnectWatch] = {}
+_CONFIRMATION_WATCHES: dict[int, _ConfirmationWatch] = {}
+
+
+@contextlib.contextmanager
+def _watched(handler: CEMIHandler, watch: _ConfirmationWatch) -> Generator[None]:
+    _CONFIRMATION_WATCHES[id(handler)] = watch
+    try:
+        yield
+    finally:
+        if _CONFIRMATION_WATCHES.get(id(handler)) is watch:
+            del _CONFIRMATION_WATCHES[id(handler)]
+
+
+def _accepting(connection: P2PConnection) -> bool:
+    return bool(_ACCEPTING.get((id(connection.xknx), connection.address.raw)))
+
+
 # Devices whose negative confirmation of a connection is ignored, by id of their xknx and
 # address: the number of operations that asked for it.
 _ACCEPTING: dict[tuple[int, int], int] = {}
@@ -496,10 +575,10 @@ _NEGATIVE_CONNECT_CONFIRMATIONS = ("M-0009_A-2077", "M-0009_A-2078")
 
 
 def _watched_handle_cemi_frame(self: CEMIHandler, cemi: CEMIFrame) -> None:
-    """Note the link layer confirmation of a T_Connect being sent, then handle the frame as
+    """Note the link layer confirmation of a frame being watched, then handle the frame as
     xknx does - but a T_Connect from a device a connection is open to, which xknx 4.1.1
     answers with a T_Disconnect while it keeps the connection, is ignored."""
-    watch = _CONNECT_WATCHES.get(id(self))
+    watch = _CONFIRMATION_WATCHES.get(id(self))
     data = cemi.data
     if (
         cemi.code is CEMIMessageCode.L_DATA_IND
@@ -519,7 +598,7 @@ def _watched_handle_cemi_frame(self: CEMIHandler, cemi: CEMIFrame) -> None:
         watch is not None
         and cemi.code is CEMIMessageCode.L_DATA_CON
         and isinstance(data, CEMILData)
-        and isinstance(data.tpci, TConnect)
+        and isinstance(data.tpci, watch.control)
         and data.dst_addr.raw == watch.destination
     ):
         watch.negative = data.flags.confirm_error

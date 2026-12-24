@@ -13,6 +13,7 @@ from typing import Any, cast
 
 import pytest
 from xknx import XKNX
+from xknx.cemi import cemi_handler
 from xknx.cemi.cemi_frame import CEMIFrame, CEMILData
 from xknx.cemi.const import CEMIMessageCode
 from xknx.cemi.flags import CEMIFlags, CEMIPriority
@@ -21,22 +22,33 @@ from xknx.management.procedures.device.dm_restart_r_co import dm_restart
 from xknx.telegram import IndividualAddress, apci, tpci
 
 from xknxeditor.download import commissioning, management_transport, response_matching
-from xknxeditor.download.commissioning import restart_in_programming_mode
+from xknxeditor.download.commissioning import (
+    download_individual_address,
+    restart_in_programming_mode,
+)
 from xknxeditor.download.data_secure import DeviceSecurity
 from xknxeditor.download.download import DownloadResult
 from xknxeditor.download.errors import (
-    PartialDownloadError,
+    ProgrammingModeLeftOn,
     ProgrammingModeStillOn,
+    RestartDoubt,
     RestartNotTaken,
     RestartUnconfirmed,
 )
+from xknxeditor.download.image import DownloadImage
+from xknxeditor.download.procedure import LoadProcedureRunner
 from xknxeditor.download.programmer import DeviceProgrammer
 from xknxeditor.download.scope import DownloadScope
 from xknxeditor.download.session import XknxConnectionManager
 from xknxeditor.download.unload import ProgrammingModeGuard, write_unloaded_address
+from xknxeditor.namespaces.intermediate.ld_ctrl_disconnect_t import LdCtrlDisconnect
+from xknxeditor.namespaces.intermediate.ld_ctrl_master_reset_t import LdCtrlMasterReset
+from xknxeditor.namespaces.intermediate.ld_ctrl_restart_t import LdCtrlRestart
+from xknxeditor.namespaces.intermediate.ld_ctrl_unload_t import LdCtrlUnload
 from xknxeditor.prod import MasterData
 
 from .address_bus import FACTORY, AddressBus, Device, jump_to_the_next_timer
+from .test_procedure import _application  # pyright: ignore[reportPrivateUsage]
 from .test_wire_audit import CaptureDevice, capture_application, capture_master
 
 dl = importlib.import_module("xknxeditor.download.download")
@@ -76,6 +88,7 @@ class _Line:
         self.gaps: list[float] = []
         self.restarts = 0
         self.connected = False
+        self.heard_at = 0.0
         self.expected = 0
         self.number = 0
         # What goes wrong, or how the device behaves.
@@ -85,26 +98,54 @@ class _Line:
         self.disconnects = False
         self.keeps_running = 0.0
         self.refuses_without_connection = False
+        self.lost_questions = 0
+        # What it refuses with a T_NAK, by the name of the service.
+        self.refuses: set[str] = set()
         self.interface_gone: Callable[[], bool] = lambda: False
+        # The interface takes frames, but confirms none any more.
+        self.interface_silent: Callable[[], bool] = lambda: False
+        # Frames the link layer confirms as not acknowledged, by the name of the service.
+        self.unacknowledged: set[str] = set()
+        # Seconds the next restart or question waits in the interface (a tunnel that is opened
+        # again), by the name of the service.
+        self.held: dict[str, float] = {}
+        self.ack_after = 0.0
         self.answer_after = _FRAME
+        # The numbers of the answers the tool acknowledged.
+        self.acknowledged: list[int] = []
 
     async def _send(self, cemi: CEMIFrame) -> None:
         if self.interface_gone():
             raise CommunicationError("The connection is lost")
         data = CEMIFrame.from_knx(cemi.to_knx()).data
         assert isinstance(data, CEMILData)
-        begins = max(self.clock(), self.free_at)
+        name = type(data.payload).__name__
+        held = self.held.pop(name, 0.0) if self.restarts_wanted(name) else 0.0
+        begins = max(self.clock() + held, self.free_at)
         self.free_at = begins + _FRAME
         asyncio.get_running_loop().call_at(self.free_at, self._sent, data, begins)
 
+    def restarts_wanted(self, name: str) -> bool:
+        """Whether the frame ``name`` is the restart, or a question after it."""
+        return name == "Restart" or "Restart" in [sent for sent, _ in self.sent]
+
     def _sent(self, data: CEMILData, begins: float) -> None:
-        self.xknx.cemi_handler.handle_cemi_frame(
-            CEMIFrame(code=CEMIMessageCode.L_DATA_CON, data=data)
-        )
         control, payload = data.tpci, data.payload
+        name = type(payload).__name__
+        if self.restarts_wanted(name) and name in self.unacknowledged:
+            data.flags.confirm_error = True
+        if not self.interface_silent():
+            self.xknx.cemi_handler.handle_cemi_frame(
+                CEMIFrame(code=CEMIMessageCode.L_DATA_CON, data=data)
+            )
+        # It ends a connection it hears nothing on.
+        if self.clock() - self.heard_at > 6:
+            self.connected = False
+        self.heard_at = self.clock()
         since_ack = begins - self.tool_acknowledged_at
         if isinstance(control, tpci.TAck):
             self.tool_acknowledged_at = self.clock()
+            self.acknowledged.append(control.sequence_number)
         elif isinstance(control, tpci.TConnect):
             self.connected, self.expected, self.number = True, 0, 0
         elif isinstance(control, tpci.TDisconnect):
@@ -117,6 +158,12 @@ class _Line:
                 if self.lost_restarts:
                     self.lost_restarts -= 1
                     return
+            elif self.restarts_wanted(name) and self.lost_questions:
+                self.lost_questions -= 1
+                return
+            if self.restarts_wanted(name) and name in self.refuses:
+                self._answer(tpci.TNak(control.sequence_number), None, self.ack_after)
+                return
             if not self.connected and self.refuses_without_connection:
                 self._answer(tpci.TDisconnect())
             if since_ack < self.deaf_after_ack or not self.connected:
@@ -125,19 +172,19 @@ class _Line:
 
     def _take(self, number: int, payload: object) -> None:
         if number == self.expected - 1 & 0xF:
-            self._answer(tpci.TAck(number))
+            self._answer(tpci.TAck(number), None, self.ack_after)
             return
         assert number == self.expected
         self.expected = self.expected + 1 & 0xF
         if isinstance(payload, apci.Restart):
             self.restarts += 1
             if self.acknowledges_restart:
-                self._answer(tpci.TAck(number))
+                self._answer(tpci.TAck(number), None, self.ack_after)
             if self.disconnects:
                 self._answer(tpci.TDisconnect())
             asyncio.get_running_loop().call_later(self.keeps_running, self._off)
             return
-        self._answer(tpci.TAck(number))
+        self._answer(tpci.TAck(number), None, self.ack_after)
         if isinstance(payload, apci.DeviceDescriptorRead):
             answer = apci.DeviceDescriptorResponse(descriptor=0, value=0x0705)
             self._answer(tpci.TDataConnected(self.number), answer, self.answer_after)
@@ -172,10 +219,12 @@ class _Line:
         assert await programmer.read_device_descriptor() == 0x0705
         begin = self.clock()
         try:
-            return await programmer.restart(), self.clock() - begin
+            return await programmer.restart() is None, self.clock() - begin
         finally:
             await manager.close()
-            assert management_transport._STILL_CONNECTED == {}
+            assert management_transport._RESTART_CHECKS == {}
+            assert management_transport._RESTARTED == {}
+            assert management_transport._CONFIRMATION_WATCHES == {}
             assert cast(Any, self.xknx.management)._connections == {}
 
 
@@ -202,12 +251,22 @@ async def test_a_device_that_disconnects_at_once_restarted(line: _Line) -> None:
     assert seconds < 0.15
 
 
-@pytest.mark.parametrize("keeps_running", [0.0, 0.3, 2.0])
-async def test_a_device_that_says_nothing_restarted_and_is_not_restarted_again(
-    line: _Line, keeps_running: float
+@pytest.mark.parametrize("ack_after", [0.03, 0.105])
+async def test_the_acknowledgement_of_a_real_device_is_waited_for(
+    line: _Line, ack_after: float
 ) -> None:
-    """As a real push-button. Also one that goes on for a moment, still connected."""
-    line.keeps_running = keeps_running
+    line.acknowledges_restart = True
+    line.ack_after = ack_after
+    confirmed, seconds = await line.restart()
+    assert confirmed
+    assert line.sent == [("DeviceDescriptorRead", 0), ("Restart", 1)]
+    assert seconds < 0.3
+
+
+async def test_a_device_that_says_nothing_restarted_and_is_not_restarted_again(
+    line: _Line,
+) -> None:
+    """As a real push-button."""
     confirmed, seconds = await line.restart()
     assert confirmed
     assert line.restarts == 1
@@ -216,8 +275,39 @@ async def test_a_device_that_says_nothing_restarted_and_is_not_restarted_again(
         ("DeviceDescriptorRead", 0),
         ("Restart", 1),
         ("DeviceDescriptorRead", 1),
+        ("DeviceDescriptorRead", 1),
     ]
-    assert seconds < (0.8 if keeps_running == 0 else 1.4)
+    assert seconds < 0.9
+
+
+@pytest.mark.parametrize("keeps_running", [0.5, 2.0])
+async def test_a_device_that_goes_on_for_a_moment_is_not_restarted_again(
+    line: _Line, keeps_running: float
+) -> None:
+    """Still connected, it acknowledges the question and does not answer it. It may as well have
+    lost its answer: that is not a failure, but not known either."""
+    line.keeps_running = keeps_running
+    confirmed, seconds = await line.restart()
+    assert not confirmed
+    assert line.restarts == 1
+    assert [name for name, _ in line.sent].count("Restart") == 1
+    assert seconds < 1.6
+
+
+async def test_an_old_answer_is_not_taken_for_one_to_the_question(line: _Line) -> None:
+    """The device repeats its last answer after it took the restart."""
+    line.keeps_running = 1.0
+    task = asyncio.create_task(line.restart())
+    while not line.restarts and not task.done():
+        await asyncio.sleep(0.01)
+    line._answer(
+        tpci.TDataConnected(0),
+        apci.DeviceDescriptorResponse(descriptor=0, value=0x0705),
+        0.25,
+    )
+    await task
+    assert line.restarts == 1
+    assert [name for name, _ in line.sent].count("Restart") == 1
 
 
 async def test_a_device_back_already_ends_the_connection_it_does_not_know(
@@ -255,11 +345,18 @@ async def test_without_a_pace_a_pause_is_kept_after_the_frame_before(
     await line.xknx.management.disconnect(_ADDRESS)
 
 
-@pytest.mark.parametrize("answer_after", [0.02, 0.3, 0.9])
+@pytest.mark.parametrize(
+    ("ack_after", "answer_after"),
+    [(0.0, 0.02), (0.03, 0.3), (0.105, 0.3), (0.2, 0.3), (0.03, 0.9)],
+)
 async def test_a_lost_restart_is_sent_again(
-    line: _Line, answer_after: float, caplog: pytest.LogCaptureFixture
+    line: _Line,
+    ack_after: float,
+    answer_after: float,
+    caplog: pytest.LogCaptureFixture,
 ) -> None:
     line.lost_restarts = 1
+    line.ack_after = ack_after
     line.answer_after = answer_after
     with caplog.at_level(logging.WARNING):
         confirmed, _ = await line.restart()
@@ -271,11 +368,126 @@ async def test_a_lost_restart_is_sent_again(
         ("DeviceDescriptorRead", 1),
         ("Restart", 2),
         ("DeviceDescriptorRead", 2),
+        ("DeviceDescriptorRead", 2),
     ]
+    # Unacknowledged, the device would end the connection.
+    assert line.acknowledged == [0, 1]
     assert all(gap >= 0.01 for gap in line.gaps)
     assert [r.message for r in caplog.records] == [
         "1.1.5 did not get the restart (1/3)"
     ]
+
+
+async def test_a_lost_restart_is_noticed_when_the_question_gets_lost_too(
+    line: _Line,
+) -> None:
+    line.lost_restarts = line.lost_questions = 1
+    confirmed, _ = await line.restart()
+    assert confirmed
+    assert line.restarts == 1
+
+
+async def test_an_answer_that_never_comes_leaves_it_open(line: _Line) -> None:
+    line.lost_restarts = 1
+    line.answer_after = 3
+    confirmed, _ = await line.restart()
+    assert not confirmed
+    assert line.restarts == 0
+
+
+async def test_a_refused_restart_is_sent_again(line: _Line) -> None:
+    """A T_NAK may come while the answer to the question is on its way still."""
+    line.refuses = {"Restart"}
+    line.ack_after = 0.21
+    line.answer_after = 0.03
+    task = asyncio.create_task(line.restart())
+    while len(line.restarts_sent_at) < 2 and not task.done():
+        await asyncio.sleep(0.01)
+    assert len(line.restarts_sent_at) == 2
+    line.refuses = set()
+    line.ack_after = 0.0
+    confirmed, _ = await task
+    assert confirmed
+    assert line.restarts == 1
+
+
+@pytest.mark.parametrize(
+    ("refused", "lost_restarts", "lost_questions"),
+    [
+        ({"Restart", "DeviceDescriptorRead"}, 0, 0),
+        ({"Restart"}, 0, 2),
+        ({"DeviceDescriptorRead"}, 1, 0),
+    ],
+)
+async def test_a_device_that_refuses_a_frame_did_not_restart_for_sure(
+    line: _Line, refused: set[str], lost_restarts: int, lost_questions: int
+) -> None:
+    line.refuses = refused
+    line.lost_restarts, line.lost_questions = lost_restarts, lost_questions
+    confirmed, _ = await line.restart()
+    assert not confirmed
+    assert line.restarts == 0
+
+
+async def test_a_device_that_ends_the_connection_before_it_restarts(
+    line: _Line,
+) -> None:
+    line.keeps_running = 0.5
+    task = asyncio.create_task(line.restart())
+    # It has acknowledged the question.
+    while len(line.sent) < 3 and not task.done():
+        await asyncio.sleep(0.01)
+    await asyncio.sleep(0.1)
+    line._answer(tpci.TDisconnect())
+    confirmed, seconds = await task
+    assert confirmed
+    assert line.restarts == 1
+    assert seconds < 0.7
+
+
+async def test_a_restart_nobody_acknowledged_on_the_link_layer(line: _Line) -> None:
+    line.unacknowledged = {"Restart", "DeviceDescriptorRead"}
+    line.lost_restarts, line.lost_questions = 1, 2
+    confirmed, _ = await line.restart()
+    assert not confirmed
+    # A device that is gone does not take the question: that is as expected.
+    line.unacknowledged = {"DeviceDescriptorRead"}
+    line.sent.clear()
+    confirmed, _ = await line.restart()
+    assert confirmed
+    assert line.restarts == 1
+
+
+async def test_a_device_that_never_confirms_on_the_link_layer(line: _Line) -> None:
+    line.unacknowledged = {"Restart", "DeviceDescriptorRead"}
+    with management_transport.negative_connect_confirmations(
+        line.xknx, _ADDRESS, "M-0009_A-2077-10-0000"
+    ):
+        confirmed, _ = await line.restart()
+    assert confirmed
+
+
+@pytest.mark.parametrize("frame", ["Restart", "DeviceDescriptorRead"])
+async def test_a_tunnel_opened_again_meanwhile(
+    line: _Line, frame: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The device has ended the connection by then, so its silence tells nothing."""
+    monkeypatch.setattr(cemi_handler, "REQUEST_TO_CONFIRMATION_TIMEOUT", 20)
+    line.lost_restarts = int(frame != "Restart")
+    line.held = {frame: 8.0}
+    confirmed, _ = await line.restart()
+    assert not confirmed
+    assert line.restarts == 0
+
+
+async def test_a_tunnel_with_another_address(line: _Line) -> None:
+    line.lost_restarts, line.lost_questions = 1, 2
+    task = asyncio.create_task(line.restart())
+    while not line.restarts_sent_at and not task.done():
+        await asyncio.sleep(0.01)
+    line.xknx.current_address = IndividualAddress("1.1.251")
+    confirmed, _ = await task
+    assert not confirmed
 
 
 async def test_a_device_that_never_takes_the_restart_is_reported(line: _Line) -> None:
@@ -305,7 +517,52 @@ async def test_an_interface_that_goes_away_without_a_word_leaves_it_open(
     with caplog.at_level(logging.WARNING):
         confirmed, _ = await line.restart()
     assert not confirmed
-    assert "before it was known whether the device restarted" in caplog.text
+    assert "it is not known whether the device restarted" in caplog.text
+
+
+async def test_an_interface_that_confirms_nothing_any_more_leaves_it_open(
+    line: _Line,
+) -> None:
+    line.interface_silent = lambda: len(line.sent) >= 2
+    confirmed, _ = await line.restart()
+    assert not confirmed
+    assert line.restarts == 1
+
+
+async def test_a_device_heard_without_the_confirmation_of_the_interface(
+    line: _Line,
+) -> None:
+    line.interface_silent = lambda: len(line.sent) == 2
+    line.lost_restarts = 1
+    confirmed, _ = await line.restart()
+    assert confirmed
+    assert line.restarts == 1
+
+
+@pytest.mark.parametrize(
+    "behaviour", ["disconnects", "refuses_without_connection", "acknowledges_restart"]
+)
+async def test_closing_after_a_restart_does_not_fail(
+    line: _Line, behaviour: str
+) -> None:
+    """xknx raises for a connection the device ended: for a restart that is as it should be."""
+    setattr(line, behaviour, True)
+    await dm_restart(line.xknx, _ADDRESS)
+    assert line.restarts == 1
+    assert management_transport._RESTARTED == {}
+    assert cast(Any, line.xknx.management)._connections == {}
+
+
+async def test_an_interface_that_goes_away_a_moment_after_its_restart(
+    line: _Line, clock: Callable[[], float]
+) -> None:
+    line.acknowledges_restart = True
+    line.ack_after = 0.1
+    line.interface_gone = lambda: (
+        line.restarts > 0 and clock() > line.restarts_sent_at[0] + 0.05
+    )
+    await dm_restart(line.xknx, _ADDRESS)
+    assert line.restarts == 1
 
 
 async def test_the_restart_of_xknx_is_checked_as_well(line: _Line) -> None:
@@ -324,28 +581,34 @@ async def test_the_restart_of_xknx_is_checked_as_well(line: _Line) -> None:
 
 async def test_canceled_while_the_restart_is_checked(line: _Line) -> None:
     task = asyncio.create_task(line.restart())
-    while not line.restarts:
+    # The question is out.
+    while len(line.sent) < 3 and not task.done():
         await asyncio.sleep(0.01)
+    assert management_transport._RESTART_CHECKS
     task.cancel()
     with pytest.raises(asyncio.CancelledError):
         await task
     assert line.restarts == 1
 
 
+class _Restarting(CaptureDevice):
+    """A device whose restart ends with ``error``."""
+
+    def __init__(self, error: Exception | None) -> None:
+        super().__init__()
+        self.error = error
+
+    async def send_data(self, payload: apci.APCI, wait_for_ack: bool = True) -> None:
+        await super().send_data(payload, wait_for_ack)
+        if isinstance(payload, apci.Restart) and self.error is not None:
+            raise self.error
+
+
 async def _download(
     monkeypatch: pytest.MonkeyPatch, error: Exception | None
 ) -> tuple[DownloadResult, CaptureDevice]:
     """A full download of a device whose restart ends with ``error``."""
-
-    class _Restarting(CaptureDevice):
-        async def send_data(
-            self, payload: apci.APCI, wait_for_ack: bool = True
-        ) -> None:
-            await super().send_data(payload, wait_for_ack)
-            if isinstance(payload, apci.Restart) and error is not None:
-                raise error
-
-    device = _Restarting()
+    device = _Restarting(error)
 
     async def open_() -> CaptureDevice:
         return device
@@ -369,23 +632,40 @@ async def _download(
     return result, device
 
 
-@pytest.mark.parametrize("error", [None, RestartUnconfirmed(_ADDRESS)])
-async def test_the_result_tells_whether_the_restart_is_known(
+@pytest.mark.parametrize(
+    "error", [None, RestartUnconfirmed(_ADDRESS), RestartNotTaken(_ADDRESS)]
+)
+async def test_a_complete_download_tells_that_the_device_may_need_a_restart(
     monkeypatch: pytest.MonkeyPatch, error: Exception | None
 ) -> None:
+    """Everything is written: it did not fail."""
     result, device = await _download(monkeypatch, error)
     assert device.restarted
-    assert result.restart_unconfirmed is (error is not None)
+    assert result.restart_doubt is error
 
 
-async def test_a_download_whose_restart_was_not_taken_fails(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    with pytest.raises(
-        PartialDownloadError, match="did not take the restart"
-    ) as raised:
-        await _download(monkeypatch, RestartNotTaken(_ADDRESS))
-    assert isinstance(raised.value.__cause__, RestartNotTaken)
+async def _run(error: Exception, *behind: object) -> LoadProcedureRunner:
+    device = _Restarting(error)
+    runner = LoadProcedureRunner(
+        _application(),
+        DownloadImage(segments=(), properties=()),
+        DeviceProgrammer(device),
+        controls=[LdCtrlRestart(), *behind],
+    )
+    await runner.run()
+    return runner
+
+
+async def test_a_restart_in_the_middle_that_was_not_taken_fails() -> None:
+    """What comes behind it relies on it."""
+    error = RestartNotTaken(_ADDRESS)
+    with pytest.raises(RestartNotTaken):
+        await _run(error, LdCtrlUnload(lsm_idx=1))
+    with pytest.raises(RestartNotTaken):
+        await _run(error, LdCtrlMasterReset(erase_code=1, channel_number=0))
+    runner = await _run(error, LdCtrlDisconnect())
+    assert runner.restart_doubt is error
+    assert not runner.restarted
 
 
 @pytest.mark.parametrize("lost", [1, 100])
@@ -413,13 +693,89 @@ async def test_the_restart_after_the_address(secured: bool, lost: int) -> None:
     assert len(restarts) == (2 if lost == 1 else 3)
 
 
-async def test_an_assigned_address_whose_restart_was_not_taken() -> None:
-    device = Device(_ADDRESS, _SERIAL, lost_restarts=100)
+def _lose_the_connection_at_the_restart(bus: AddressBus, frames: int) -> None:
+    """The restart gets lost, and the ``frames`` behind it can't be sent."""
+    lost_from: list[int] = []
+
+    def before(number: int) -> None:
+        bus.lost = bool(lost_from) and number <= lost_from[0] + frames
+
+    def after(number: int) -> None:
+        if not lost_from and bus.sent and isinstance(bus.sent[-1][1], apci.Restart):
+            lost_from.append(number)
+
+    bus.before, bus.after = before, after
+
+
+async def test_the_button_was_pressed_and_the_restart_is_not_taken() -> None:
+    """The device has its address, but would take the next one too."""
+    device = Device(FACTORY, _SERIAL, programming_mode=True, lost_restarts=100)
     bus = AddressBus(device)
-    with pytest.raises(RestartNotTaken):
-        await commissioning._verify_and_restart(bus.xknx, _ADDRESS, None)
+    with pytest.raises(ProgrammingModeLeftOn) as raised:
+        await download_individual_address(bus.xknx, _ADDRESS)
+    assert raised.value.addresses == (_ADDRESS,)
+    assert isinstance(raised.value.__cause__, RestartNotTaken)
     await bus.assert_closed()
+    assert device.state == ("1.1.5", True)
+
+
+async def test_the_button_was_pressed_and_the_restart_is_not_known() -> None:
+    device = Device(FACTORY, _SERIAL, programming_mode=True, lost_restarts=100)
+    bus = AddressBus(device)
+    _lose_the_connection_at_the_restart(bus, 100)
+    doubts: list[RestartDoubt] = []
+    serial = await download_individual_address(
+        bus.xknx, _ADDRESS, restart_doubt=doubts.append
+    )
+    assert serial == _SERIAL
+    assert [type(doubt) for doubt in doubts] == [RestartUnconfirmed]
+    assert device.state == ("1.1.5", True)
+
+
+@pytest.mark.parametrize("connection_lost", [False, True])
+async def test_an_overwritten_device_is_switched_off_without_its_restart(
+    connection_lost: bool,
+) -> None:
+    """It has its address, and the restart was only to end the programming mode: doing it all
+    again would find the address in use, by this very device."""
+    device = Device(IndividualAddress("1.1.9"), _SERIAL, lost_restarts=100)
+    bus = AddressBus(device)
+    if connection_lost:
+        _lose_the_connection_at_the_restart(bus, 1)
+    doubts: list[RestartDoubt] = []
+    serial = await download_individual_address(
+        bus.xknx, _ADDRESS, current_address="1.1.9", restart_doubt=doubts.append
+    )
+    assert serial == _SERIAL
+    assert doubts == []
+    await bus.assert_closed()
+    assert device.state == ("1.1.5", False)
     assert device.restarts == 0
+
+
+async def test_an_overwritten_device_out_of_reach_after_its_restart() -> None:
+    device = Device(IndividualAddress("1.1.9"), _SERIAL, lost_restarts=100)
+    bus = AddressBus(device)
+    _lose_the_connection_at_the_restart(bus, 10_000)
+    doubts: list[RestartDoubt] = []
+    await download_individual_address(
+        bus.xknx, _ADDRESS, current_address="1.1.9", restart_doubt=doubts.append
+    )
+    assert [type(doubt) for doubt in doubts] == [RestartUnconfirmed]
+
+
+async def test_an_overwritten_device_that_stays_in_programming_mode(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    async def not_switched_off(*_args: object) -> bool:
+        return False
+
+    monkeypatch.setattr(commissioning, "_switched_off", not_switched_off)
+    device = Device(IndividualAddress("1.1.9"), _SERIAL, lost_restarts=100)
+    bus = AddressBus(device)
+    with pytest.raises(ProgrammingModeLeftOn) as raised:
+        await download_individual_address(bus.xknx, _ADDRESS, current_address="1.1.9")
+    assert isinstance(raised.value.__cause__, RestartNotTaken)
 
 
 async def test_an_unloaded_device_that_does_not_restart_is_still_in_programming_mode() -> (

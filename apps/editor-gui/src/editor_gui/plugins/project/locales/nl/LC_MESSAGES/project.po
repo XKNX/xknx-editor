@@ -6015,6 +6015,15 @@ msgstr "De reset is verzonden, maar het apparaat heeft deze niet bevestigd. Somm
 msgid "The restart was sent, but the device did not confirm it. Some devices ignore this command, others restart without confirming it, so check the device. If it did not restart, use “{button}”."
 msgstr "De herstart is verzonden, maar het apparaat heeft deze niet bevestigd. Sommige apparaten negeren deze opdracht, andere starten opnieuw zonder deze te bevestigen. Controleer daarom het apparaat. Als het apparaat niet opnieuw is gestart, gebruik dan “{button}”."
 
+msgid "The restart was sent, but the connection was disturbed. Check whether the device restarted, and restart it again if it did not."
+msgstr "De herstart is verzonden, maar de verbinding werd verstoord. Controleer of het apparaat is herstart en herstart het anders opnieuw."
+
+msgid "The operation is complete, but the connection was disturbed when the device was restarted. Check whether the device restarted. If it did not, use “{button}”."
+msgstr "De bewerking is voltooid, maar de verbinding werd verstoord toen het apparaat werd herstart. Controleer of het apparaat is herstart. Zo niet, gebruik dan “{button}”."
+
+msgid "The operation is complete, but the device did not take the restart and is still running as before. Use “{button}”. If that does not help, disconnect the device from the bus for a moment."
+msgstr "De bewerking is voltooid, maar het apparaat heeft de herstart niet uitgevoerd en werkt verder zoals voorheen. Gebruik “{button}”. Als dat niet helpt, koppel het apparaat dan even los van de bus."
+
 msgid "The device refused the reset (error code {code})."
 msgstr "Het apparaat heeft de reset geweigerd (foutcode {code})."
 

@@ -70,7 +70,7 @@ async def _run(
 
         restarted = False
         reset_unconfirmed = False
-        restart_unconfirmed = False
+        restart_doubt = None
         reset_sent = False
         state_mutated = False
         tool_key_loaded = False

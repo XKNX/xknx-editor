@@ -6052,6 +6052,15 @@ msgstr "La réinitialisation a été envoyée, mais l'appareil ne l'a pas confir
 msgid "The restart was sent, but the device did not confirm it. Some devices ignore this command, others restart without confirming it, so check the device. If it did not restart, use “{button}”."
 msgstr "Le redémarrage a été envoyé, mais l'appareil ne l'a pas confirmé. Certains appareils ignorent cette commande, d'autres redémarrent sans la confirmer ; vérifiez donc l'appareil. Si l'appareil n'a pas redémarré, utilisez « {button} »."
 
+msgid "The restart was sent, but the connection was disturbed. Check whether the device restarted, and restart it again if it did not."
+msgstr "Le redémarrage a été envoyé, mais la connexion a été perturbée. Vérifiez si l'appareil a redémarré, sinon redémarrez-le à nouveau."
+
+msgid "The operation is complete, but the connection was disturbed when the device was restarted. Check whether the device restarted. If it did not, use “{button}”."
+msgstr "L'opération est terminée, mais la connexion a été perturbée lors du redémarrage de l'appareil. Vérifiez si l'appareil a redémarré. Sinon, utilisez « {button} »."
+
+msgid "The operation is complete, but the device did not take the restart and is still running as before. Use “{button}”. If that does not help, disconnect the device from the bus for a moment."
+msgstr "L'opération est terminée, mais l'appareil n'a pas exécuté le redémarrage et continue de fonctionner comme avant. Utilisez « {button} ». Si cela n'aide pas, débranchez un instant l'appareil du bus."
+
 msgid "The device refused the reset (error code {code})."
 msgstr "L'appareil a refusé la réinitialisation (code d'erreur {code})."
 

@@ -22,7 +22,11 @@ from editor_gui.plugins.logger.service import LogService
 from editor_gui.widgets import toasts as toasts_module
 from editor_gui.widgets.toasts import Toasts, log_toast
 from xknxeditor.download.download import DownloadResult
-from xknxeditor.download.errors import PartialDownloadError, ProgrammingModeLeftOn
+from xknxeditor.download.errors import (
+    PartialDownloadError,
+    ProgrammingModeLeftOn,
+    RestartNotTaken,
+)
 
 
 def test_warnings_and_errors_of_the_log_get_a_toast() -> None:
@@ -113,8 +117,8 @@ def test_a_download_canceled_while_writing_is_logged_as_canceled(
             "Master reset sent, but not confirmed by the device",
         ),
         (
-            DownloadResult(restart_unconfirmed=True),
-            "Programmed, but the connection was lost before the device's restart was known",
+            DownloadResult(restart_doubt=RestartNotTaken(IndividualAddress("1.1.5"))),
+            "Programming complete, but the device may still need a restart",
         ),
         (DownloadResult(), None),
     ],

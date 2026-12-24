@@ -6045,6 +6045,15 @@ msgstr "Reset został wysłany, ale urządzenie go nie potwierdziło. Niektóre 
 msgid "The restart was sent, but the device did not confirm it. Some devices ignore this command, others restart without confirming it, so check the device. If it did not restart, use “{button}”."
 msgstr "Polecenie ponownego uruchomienia zostało wysłane, ale urządzenie go nie potwierdziło. Niektóre urządzenia ignorują to polecenie, inne uruchamiają się ponownie bez potwierdzenia, dlatego sprawdź urządzenie. Jeśli urządzenie nie uruchomiło się ponownie, użyj „{button}”."
 
+msgid "The restart was sent, but the connection was disturbed. Check whether the device restarted, and restart it again if it did not."
+msgstr "Polecenie ponownego uruchomienia zostało wysłane, ale połączenie zostało zakłócone. Sprawdź, czy urządzenie uruchomiło się ponownie, a jeśli nie, uruchom je ponownie jeszcze raz."
+
+msgid "The operation is complete, but the connection was disturbed when the device was restarted. Check whether the device restarted. If it did not, use “{button}”."
+msgstr "Operacja jest zakończona, ale połączenie zostało zakłócone podczas ponownego uruchamiania urządzenia. Sprawdź, czy urządzenie uruchomiło się ponownie. Jeśli nie, użyj „{button}”."
+
+msgid "The operation is complete, but the device did not take the restart and is still running as before. Use “{button}”. If that does not help, disconnect the device from the bus for a moment."
+msgstr "Operacja jest zakończona, ale urządzenie nie wykonało ponownego uruchomienia i działa dalej jak wcześniej. Użyj „{button}”. Jeśli to nie pomoże, odłącz na chwilę urządzenie od magistrali."
+
 msgid "The device refused the reset (error code {code})."
 msgstr "Urządzenie odrzuciło reset (kod błędu {code})."
 

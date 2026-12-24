@@ -6051,6 +6051,15 @@ msgstr "A reposição foi enviada, mas o dispositivo não a confirmou. Alguns di
 msgid "The restart was sent, but the device did not confirm it. Some devices ignore this command, others restart without confirming it, so check the device. If it did not restart, use “{button}”."
 msgstr "O reinício foi enviado, mas o dispositivo não o confirmou. Alguns dispositivos ignoram este comando, outros reiniciam sem o confirmar, por isso verifique o dispositivo. Se o dispositivo não reiniciou, utilize “{button}”."
 
+msgid "The restart was sent, but the connection was disturbed. Check whether the device restarted, and restart it again if it did not."
+msgstr "O reinício foi enviado, mas a ligação foi perturbada. Verifique se o dispositivo reiniciou e, caso contrário, reinicie-o novamente."
+
+msgid "The operation is complete, but the connection was disturbed when the device was restarted. Check whether the device restarted. If it did not, use “{button}”."
+msgstr "A operação está concluída, mas a ligação foi perturbada durante o reinício do dispositivo. Verifique se o dispositivo reiniciou. Caso contrário, use “{button}”."
+
+msgid "The operation is complete, but the device did not take the restart and is still running as before. Use “{button}”. If that does not help, disconnect the device from the bus for a moment."
+msgstr "A operação está concluída, mas o dispositivo não executou o reinício e continua a funcionar como antes. Use “{button}”. Se isso não ajudar, desligue o dispositivo do bus por um momento."
+
 msgid "The device refused the reset (error code {code})."
 msgstr "O dispositivo recusou a reposição (código de erro {code})."
 

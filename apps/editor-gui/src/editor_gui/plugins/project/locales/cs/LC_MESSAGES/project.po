@@ -6045,6 +6045,15 @@ msgstr "Reset byl odeslán, ale zařízení ho nepotvrdilo. Některá zařízen�
 msgid "The restart was sent, but the device did not confirm it. Some devices ignore this command, others restart without confirming it, so check the device. If it did not restart, use “{button}”."
 msgstr "Restart byl odeslán, ale zařízení ho nepotvrdilo. Některá zařízení tento příkaz ignorují, jiná se restartují bez potvrzení, proto zařízení zkontrolujte. Pokud se zařízení nerestartovalo, použijte „{button}“."
 
+msgid "The restart was sent, but the connection was disturbed. Check whether the device restarted, and restart it again if it did not."
+msgstr "Restart byl odeslán, ale spojení bylo narušeno. Zkontrolujte, zda se zařízení restartovalo, a pokud ne, restartujte ho znovu."
+
+msgid "The operation is complete, but the connection was disturbed when the device was restarted. Check whether the device restarted. If it did not, use “{button}”."
+msgstr "Operace je dokončena, ale spojení bylo při restartu zařízení narušeno. Zkontrolujte, zda se zařízení restartovalo. Pokud ne, použijte „{button}“."
+
+msgid "The operation is complete, but the device did not take the restart and is still running as before. Use “{button}”. If that does not help, disconnect the device from the bus for a moment."
+msgstr "Operace je dokončena, ale zařízení neprovedlo restart a běží dál jako předtím. Použijte „{button}“. Pokud to nepomůže, odpojte zařízení na chvíli od sběrnice."
+
 msgid "The device refused the reset (error code {code})."
 msgstr "Zařízení reset odmítlo (kód chyby {code})."
 

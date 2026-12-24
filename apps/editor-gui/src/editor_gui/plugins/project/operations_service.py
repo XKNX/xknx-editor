@@ -1167,6 +1167,7 @@ class OperationsService:
     def _on_operation_finished(self, item: QueueItem, result: Any) -> None:
         from editor_gui.device_info import DeviceInfo
         from xknxeditor.download.download import DownloadResult
+        from xknxeditor.download.errors import RestartNotTaken, RestartUnconfirmed
         from xknxeditor.download.master_reset import MasterResetResult
 
         if (isinstance(result, MasterResetResult) and not result.confirmed) or (
@@ -1180,9 +1181,18 @@ class OperationsService:
                 else S.RESET_NOT_CONFIRMED
             )
             return
-        if isinstance(result, DownloadResult) and result.restart_unconfirmed:
+        if isinstance(result, RestartUnconfirmed):
             item.unconfirmed = True
-            item.message = S.RESTART_NOT_CONFIRMED.format(button=S.BTN_RESTART_DEVICE)
+            item.message = S.RESTART_NOT_KNOWN
+            return
+        if isinstance(result, DownloadResult) and result.restart_doubt is not None:
+            item.unconfirmed = True
+            text = (
+                S.DONE_RESTART_NOT_TAKEN
+                if isinstance(result.restart_doubt, RestartNotTaken)
+                else S.DONE_RESTART_NOT_KNOWN
+            )
+            item.message = text.format(button=S.BTN_RESTART_DEVICE)
             return
         if item.device_info is None or not isinstance(result, DeviceInfo):
             return

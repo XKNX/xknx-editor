@@ -6046,6 +6046,15 @@ msgstr "Сброс отправлен, но устройство его не п�
 msgid "The restart was sent, but the device did not confirm it. Some devices ignore this command, others restart without confirming it, so check the device. If it did not restart, use “{button}”."
 msgstr "Команда перезапуска отправлена, но устройство её не подтвердило. Некоторые устройства игнорируют эту команду, другие перезапускаются без подтверждения, поэтому проверьте устройство. Если устройство не перезапустилось, используйте «{button}»."
 
+msgid "The restart was sent, but the connection was disturbed. Check whether the device restarted, and restart it again if it did not."
+msgstr "Перезапуск отправлен, но соединение было нарушено. Проверьте, перезапустилось ли устройство, и если нет, перезапустите его ещё раз."
+
+msgid "The operation is complete, but the connection was disturbed when the device was restarted. Check whether the device restarted. If it did not, use “{button}”."
+msgstr "Операция завершена, но при перезапуске устройства соединение было нарушено. Проверьте, перезапустилось ли устройство. Если нет, используйте «{button}»."
+
+msgid "The operation is complete, but the device did not take the restart and is still running as before. Use “{button}”. If that does not help, disconnect the device from the bus for a moment."
+msgstr "Операция завершена, но устройство не выполнило перезапуск и продолжает работать как прежде. Используйте «{button}». Если это не поможет, ненадолго отключите устройство от шины."
+
 msgid "The device refused the reset (error code {code})."
 msgstr "Устройство отклонило сброс (код ошибки {code})."
 

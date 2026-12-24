@@ -68,6 +68,7 @@ from .errors import (
     OtherDeviceInProgrammingMode,
     ProgrammingModeError,
     ProgrammingModeLeftOn,
+    RestartDoubt,
     RestartNotTaken,
     SerialNumberDeclined,
     SerialNumberDiffers,
@@ -939,6 +940,7 @@ async def download_individual_address(
     serial_number_known: bool = False,
     confirm_serial_number: ConfirmSerialNumber | None = None,
     mask_check: DeviceMaskCheck | None = None,
+    restart_doubt: Callable[[RestartDoubt], None] | None = None,
 ) -> bytes | None:
     """Download ``individual_address`` to the single device in programming mode.
 
@@ -971,8 +973,12 @@ async def download_individual_address(
     When an overwrite ends early, a device that is not a KNX RF one is switched off again;
     ``ProgrammingModeLeftOn`` when it cannot be, also instead of a cancellation.
 
+    ``restart_doubt`` is called when the device has its address, but may still need a restart.
+    One that is known to be in programming mode still is ``ProgrammingModeLeftOn``.
+
     Returns the device's serial number when it could be read, else ``None``.
     """
+    restart_doubt = restart_doubt or _ignored
     address = IndividualAddress(individual_address)
     current = IndividualAddress(current_address) if current_address else None
     if current == address:
@@ -1019,6 +1025,7 @@ async def download_individual_address(
                 current_security=current_security,
                 serial_number=serial_number,
                 path=path,
+                restart_doubt=restart_doubt,
             )
         if medium is KnxMedium.RF and domain_address is not None:
             if current is None:
@@ -1041,6 +1048,7 @@ async def download_individual_address(
                 waiting=waiting,
                 serial_number=serial_number,
                 path=path,
+                restart_doubt=restart_doubt,
             )
         return await _download_tp(
             xknx,
@@ -1051,7 +1059,12 @@ async def download_individual_address(
             master=master,
             waiting=waiting,
             serial_number=serial_number,
+            restart_doubt=restart_doubt,
         )
+
+
+def _ignored(_doubt: RestartDoubt) -> None:
+    """Nobody asked for it: the log has it."""
 
 
 async def _download_tp(
@@ -1064,6 +1077,7 @@ async def _download_tp(
     master: MasterData | None,
     waiting: Callable[[], None] | None,
     serial_number: bytes | None,
+    restart_doubt: Callable[[RestartDoubt], None],
 ) -> bytes | None:
     """The address download of any other device: by serial number, else through programming
     mode (see :func:`download_individual_address`)."""
@@ -1081,13 +1095,19 @@ async def _download_tp(
             security=security,
             current_security=current_security,
             master=master,
+            restart_doubt=restart_doubt,
         )
     devices = await wait_for_programming_mode(xknx, waiting)
     if occupied is not None and devices[0] != address:
         raise occupied
     if devices[0] != address:
         await _write_address(xknx, address, devices[0])
-    return await _verify_and_restart(xknx, address, security)
+    serial, doubt = await _verify_and_restart(xknx, address, security)
+    if isinstance(doubt, RestartNotTaken):
+        raise ProgrammingModeLeftOn(str(doubt), address) from doubt
+    if doubt is not None:
+        restart_doubt(doubt)
+    return serial
 
 
 async def _write_address(
@@ -1109,6 +1129,7 @@ async def _overwrite_tp(
     security: DeviceSecurity | None,
     current_security: DeviceSecurity | None,
     master: MasterData | None,
+    restart_doubt: Callable[[RestartDoubt], None],
 ) -> bytes | None:
     """Switch the device at ``current`` to programming mode and give it ``address``. When that
     ends early (an error, a cancellation), the device is switched off again: left in programming
@@ -1151,7 +1172,7 @@ async def _overwrite_tp(
             raise OtherDeviceInProgrammingMode(found, current)
         switched[address] = security
         await _write_address(xknx, address, found)
-        return await _verify_and_restart(xknx, address, security, restarting)
+        serial, doubt = await _verify_and_restart(xknx, address, security, restarting)
     except (Exception, asyncio.CancelledError) as exc:
         canceled = isinstance(exc, asyncio.CancelledError)
         # After an error the restart was not confirmed as sent.
@@ -1162,6 +1183,13 @@ async def _overwrite_tp(
                 *switched,
             ) from exc
         raise
+    # The restart was only to end the programming mode.
+    if doubt is None or await _switched_off(xknx, {address: security}, False, master):
+        return serial
+    if isinstance(doubt, RestartNotTaken):
+        raise ProgrammingModeLeftOn(str(doubt), address) from doubt
+    restart_doubt(doubt)
+    return serial
 
 
 async def _switched_off(
@@ -1207,6 +1235,7 @@ async def _download_rf(
     waiting: Callable[[], None] | None,
     serial_number: bytes | None,
     path: BroadcastPath,
+    restart_doubt: Callable[[RestartDoubt], None],
 ) -> bytes | None:
     """The address download of a KNX RF device: by serial number (secured with ``security``
     when given), as a secured overwrite of a device that uses ``current_security`` (a device in
@@ -1261,7 +1290,12 @@ async def _download_rf(
             ),
             plain(serial),
         )
-        return await _verify_and_restart(xknx, address, security or current_security)
+        verified, doubt = await _verify_and_restart(
+            xknx, address, security or current_security
+        )
+        if doubt is not None:
+            restart_doubt(doubt)
+        return verified
     occupied = await in_use()
     if occupied is not None and current is not None:
         raise occupied
@@ -1293,6 +1327,7 @@ async def _download_ip(
     current_security: DeviceSecurity | None,
     serial_number: bytes | None,
     path: BroadcastPath,
+    restart_doubt: Callable[[RestartDoubt], None],
 ) -> bytes | None:
     """The address download of a KNX IP device by serial number: the given one, or for the
     overwrite of a device that uses ``current_security`` the one read from it; it is then
@@ -1310,7 +1345,12 @@ async def _download_ip(
     await _ip_addresses(
         xknx, address, domain_address, serial, current_security, path, in_use
     )
-    return await _verify_and_restart(xknx, address, security or current_security)
+    verified, doubt = await _verify_and_restart(
+        xknx, address, security or current_security
+    )
+    if doubt is not None:
+        restart_doubt(doubt)
+    return verified
 
 
 async def _read_serial_number(
@@ -1430,27 +1470,27 @@ async def _verify_and_restart(
     address: IndividualAddress,
     security: DeviceSecurity | None,
     restarting: Callable[[], None] | None = None,
-) -> bytes | None:
+) -> tuple[bytes | None, RestartDoubt | None]:
     """Read the device descriptor at ``address``, then its serial number, and restart it.
-    ``restarting`` is called right before the restart is sent."""
+    ``restarting`` is called right before the restart is sent. Returns the serial number, and why
+    the device may still need the restart (None when it restarted)."""
     from .programmer import DeviceProgrammer
     from .session import apdu_overhead, management_session
 
     manager = management_session(xknx, address, security)
+    serial: bytes | None = None
     try:
         connection = await manager.open()
         programmer = DeviceProgrammer(connection, apdu_overhead=apdu_overhead(security))
         mask = await programmer.read_device_descriptor()
-        serial: bytes | None = None
         if mask & 0xFFF0 != _BCU1_MASK:
             with contextlib.suppress(ManagementConnectionError, DownloadError):
                 serial = await programmer.read_property(0, _PID_SERIAL_NUMBER) or None
         if restarting is not None:
             restarting()
-        await programmer.restart()
-        return serial
-    except RestartNotTaken:
-        raise
+        return serial, await programmer.restart()
+    except RestartNotTaken as exc:
+        return serial, exc
     except (ManagementConnectionError, DownloadError) as exc:
         raise NoAnswerAfterAddressWrite(address) from exc
     finally:

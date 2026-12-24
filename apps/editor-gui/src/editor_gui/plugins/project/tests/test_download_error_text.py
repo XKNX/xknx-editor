@@ -122,7 +122,7 @@ _KINDS: list[tuple[BaseException, Callable[[], str], tuple[str, ...]]] = [
     ),
     (
         e.RestartUnconfirmed(_ADDRESS),
-        lambda: S.RESTART_NOT_CONFIRMED.format(button=S.BTN_RESTART_DEVICE),
+        lambda: S.RESTART_NOT_KNOWN,
         (),
     ),
     (KeysNotAccepted(_DETAIL), lambda: S.KEYS_NOT_ACCEPTED, ()),

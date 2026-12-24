@@ -6112,6 +6112,15 @@ msgstr "Der Reset wurde gesendet, aber das Gerät hat ihn nicht bestätigt. Manc
 msgid "The restart was sent, but the device did not confirm it. Some devices ignore this command, others restart without confirming it, so check the device. If it did not restart, use “{button}”."
 msgstr "Der Neustart wurde gesendet, aber das Gerät hat ihn nicht bestätigt. Manche Geräte ignorieren diesen Befehl, andere starten neu, ohne ihn zu bestätigen. Prüfen Sie deshalb das Gerät. Wenn das Gerät nicht neu gestartet ist, verwenden Sie „{button}“."
 
+msgid "The restart was sent, but the connection was disturbed. Check whether the device restarted, and restart it again if it did not."
+msgstr "Der Neustart wurde gesendet, aber die Verbindung war gestört. Prüfen Sie, ob das Gerät neu gestartet ist, und starten Sie es sonst noch einmal neu."
+
+msgid "The operation is complete, but the connection was disturbed when the device was restarted. Check whether the device restarted. If it did not, use “{button}”."
+msgstr "Der Vorgang ist abgeschlossen, aber beim Neustart des Geräts war die Verbindung gestört. Prüfen Sie, ob das Gerät neu gestartet ist. Falls nicht, verwenden Sie „{button}“."
+
+msgid "The operation is complete, but the device did not take the restart and is still running as before. Use “{button}”. If that does not help, disconnect the device from the bus for a moment."
+msgstr "Der Vorgang ist abgeschlossen, aber das Gerät hat den Neustart nicht ausgeführt und läuft weiter wie zuvor. Verwenden Sie „{button}“. Hilft das nicht, trennen Sie das Gerät kurz vom Bus."
+
 msgid "The device refused the reset (error code {code})."
 msgstr "Das Gerät hat den Reset abgelehnt (Fehlercode {code})."
 

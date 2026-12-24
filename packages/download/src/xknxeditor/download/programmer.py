@@ -2255,10 +2255,9 @@ class DeviceProgrammer:
             read_at_once=False,
         )
 
-    async def restart(self) -> bool:
-        """Restart the device (also closes the transport connection). Returns whether it
-        restarted as far as known: False when the connection was lost right after the restart
-        was sent.
+    async def restart(self) -> RestartUnconfirmed | None:
+        """Restart the device (also closes the transport connection). Returns None when it
+        restarted, else why that is not known.
 
         Sent without requiring a transport ACK on purpose: a Basic Restart has
         no application-layer response and the device tears the connection down
@@ -2271,16 +2270,16 @@ class DeviceProgrammer:
         confirmed, uses the response path.
         """
         logger.debug("restart: sending Basic Restart (no ACK)")
-        confirmed = True
+        unconfirmed: RestartUnconfirmed | None = None
         try:
             await self.connection.send_data(Restart(), wait_for_ack=False)
         except RestartUnconfirmed as exc:
             logger.warning("%s", exc)
-            confirmed = False
+            unconfirmed = exc
         self.memory_auto_verify = False
         self._memory_verify_known = False
         self._verify_mode_absent = False
-        return confirmed
+        return unconfirmed
 
     async def master_reset(
         self, erase_code: int, channel_number: int, *, must_be_sent: bool = False

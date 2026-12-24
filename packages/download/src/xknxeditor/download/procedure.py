@@ -121,6 +121,8 @@ from .errors import (
     LoadStateError,
     LoadStateMachineInError,
     PropertyAccessRejected,
+    RestartDoubt,
+    RestartNotTaken,
     SegmentNotAllocated,
     ToolKeyNotTaken,
     TooManyEntries,
@@ -699,9 +701,10 @@ class LoadProcedureRunner:
         # Object type of each object a control addressed by type.
         self._index_types: dict[int, int] = {}
         self.restarted = False
-        # Whether the connection was lost before it was known that the device took its last
-        # restart.
-        self.restart_unconfirmed = False
+        # Why the device may still need the restart at the end of the procedure, when it does.
+        self.restart_doubt: RestartDoubt | None = None
+        # The controls behind the one being executed.
+        self._following: Sequence[object] = ()
         # A Master Reset the device did not confirm: it may have been reset or not.
         self.reset_unconfirmed = False
         # A Master Reset is on its way to the device or was answered: it can't be called back.
@@ -829,6 +832,7 @@ class LoadProcedureRunner:
         )
         for done, control in enumerate(in_scope, start=1):
             self._position = (done, total)
+            self._following = in_scope[done:]
             self._active_control = control
             if type(control).__name__ in _STATE_MUTATING_CONTROLS:
                 self.state_mutated = True
@@ -1907,8 +1911,18 @@ class LoadProcedureRunner:
             return
         if isinstance(control, LdCtrlRestart):
             programmer = await self._bus()
-            self.restart_unconfirmed = not await programmer.restart()
-            self.restarted = True
+            try:
+                self.restart_doubt = await programmer.restart()
+                self.restarted = True
+            except RestartNotTaken as exc:
+                # What comes behind it relies on the restart; at the end everything is written.
+                if any(
+                    type(control).__name__ in _STATE_MUTATING_CONTROLS
+                    or isinstance(control, LdCtrlMasterReset)
+                    for control in self._following
+                ):
+                    raise
+                self.restart_doubt = exc
             # A Restart tears down the connection device-side; drop it and
             # arm the cooldown so the next control reconnects after a pause.
             await self._close()
@@ -1929,6 +1943,7 @@ class LoadProcedureRunner:
             # One that was refused or could not be sent changed nothing.
             self.reset_sent = self.state_mutated = True
             self.reset_unconfirmed = process_time is None
+            self.restart_doubt = None
             self.restarted = True
             # Like a Restart, the device drops the connection; additionally it
             # reports how long it stays unreachable, so honour that as the

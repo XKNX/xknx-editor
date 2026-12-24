@@ -72,7 +72,7 @@ def download_error_text(error: BaseException) -> str | None:
         return S.DEVICE_NOT_RESPONDING
     # Before what ended it: the restart is on its way all the same.
     if isinstance(error, RestartUnconfirmed):
-        return S.RESTART_NOT_CONFIRMED.format(button=S.BTN_RESTART_DEVICE)
+        return S.RESTART_NOT_KNOWN
     if confirmation_timed_out(error):
         return S.INTERFACE_NOT_CONFIRMING
     return (

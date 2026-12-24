@@ -5098,6 +5098,28 @@ class ProjectStrings:
         )
 
     @property
+    def RESTART_NOT_KNOWN(self) -> str:
+        return _(
+            "The restart was sent, but the connection was disturbed. Check whether the device "
+            "restarted, and restart it again if it did not."
+        )
+
+    @property
+    def DONE_RESTART_NOT_KNOWN(self) -> str:
+        return _(
+            "The operation is complete, but the connection was disturbed when the device was "
+            "restarted. Check whether the device restarted. If it did not, use “{button}”."
+        )
+
+    @property
+    def DONE_RESTART_NOT_TAKEN(self) -> str:
+        return _(
+            "The operation is complete, but the device did not take the restart and is still "
+            "running as before. Use “{button}”. If that does not help, disconnect the device "
+            "from the bus for a moment."
+        )
+
+    @property
     def RESET_REFUSED(self) -> str:
         return _("The device refused the reset (error code {code}).")
 

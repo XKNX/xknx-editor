@@ -5981,6 +5981,15 @@ msgstr "Nollaus lähetettiin, mutta laite ei vahvistanut sitä. Jotkin laitteet 
 msgid "The restart was sent, but the device did not confirm it. Some devices ignore this command, others restart without confirming it, so check the device. If it did not restart, use “{button}”."
 msgstr "Uudelleenkäynnistys lähetettiin, mutta laite ei vahvistanut sitä. Jotkin laitteet ohittavat tämän komennon, toiset käynnistyvät uudelleen vahvistamatta sitä, joten tarkista laite. Jos laite ei käynnistynyt uudelleen, käytä painiketta ”{button}”."
 
+msgid "The restart was sent, but the connection was disturbed. Check whether the device restarted, and restart it again if it did not."
+msgstr "Uudelleenkäynnistys lähetettiin, mutta yhteys häiriintyi. Tarkista, käynnistyikö laite uudelleen, ja käynnistä se tarvittaessa uudelleen."
+
+msgid "The operation is complete, but the connection was disturbed when the device was restarted. Check whether the device restarted. If it did not, use “{button}”."
+msgstr "Toiminto on valmis, mutta yhteys häiriintyi laitteen uudelleenkäynnistyksen aikana. Tarkista, käynnistyikö laite uudelleen. Jos ei, käytä toimintoa ”{button}”."
+
+msgid "The operation is complete, but the device did not take the restart and is still running as before. Use “{button}”. If that does not help, disconnect the device from the bus for a moment."
+msgstr "Toiminto on valmis, mutta laite ei käynnistynyt uudelleen, vaan toimii kuten ennenkin. Käytä toimintoa ”{button}”. Jos se ei auta, irrota laite hetkeksi väylästä."
+
 msgid "The device refused the reset (error code {code})."
 msgstr "Laite hylkäsi nollauksen (virhekoodi {code})."
 

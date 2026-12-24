@@ -5981,6 +5981,15 @@ msgstr "Tilbakestillingen ble sendt, men enheten bekreftet den ikke. Noen enhete
 msgid "The restart was sent, but the device did not confirm it. Some devices ignore this command, others restart without confirming it, so check the device. If it did not restart, use “{button}”."
 msgstr "Omstarten ble sendt, men enheten bekreftet den ikke. Noen enheter ignorerer denne kommandoen, andre starter på nytt uten å bekrefte den, så kontroller enheten. Hvis enheten ikke startet på nytt, bruk «{button}»."
 
+msgid "The restart was sent, but the connection was disturbed. Check whether the device restarted, and restart it again if it did not."
+msgstr "Omstarten ble sendt, men forbindelsen ble forstyrret. Kontroller om enheten har startet på nytt, og start den på nytt igjen hvis ikke."
+
+msgid "The operation is complete, but the connection was disturbed when the device was restarted. Check whether the device restarted. If it did not, use “{button}”."
+msgstr "Operasjonen er fullført, men forbindelsen ble forstyrret da enheten ble startet på nytt. Kontroller om enheten har startet på nytt. Hvis ikke, bruk «{button}»."
+
+msgid "The operation is complete, but the device did not take the restart and is still running as before. Use “{button}”. If that does not help, disconnect the device from the bus for a moment."
+msgstr "Operasjonen er fullført, men enheten utførte ikke omstarten og kjører videre som før. Bruk «{button}». Hvis det ikke hjelper, kobler du enheten fra bussen et øyeblikk."
+
 msgid "The device refused the reset (error code {code})."
 msgstr "Enheten avviste tilbakestillingen (feilkode {code})."
 
