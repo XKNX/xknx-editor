@@ -249,9 +249,8 @@ from xknxeditor.proj.core.product_data import (
     missing_programs,
     product_rows,
     store_rows,
-    stored_members,
+    stored_archive,
     stored_products,
-    zip_members,
 )
 from xknxeditor.proj.core.product_prune import ProgressCallback
 from xknxeditor.proj.core.project_secrets import (
@@ -6992,9 +6991,9 @@ class ProjectService:
         archives: list[bytes] = []
         if project.imported_product_members:
             archives.append(_with_master(project.imported_product_members, master))
-        stored = stored_members(self._state(project_id).session)
-        if stored:
-            archives.append(zip_members({"knx_master.xml": master, **stored}))
+        stored = stored_archive(self._state(project_id).session, master)
+        if stored is not None:
+            archives.append(stored)
         return archives
 
     # --- reads ------------------------------------------------------------
