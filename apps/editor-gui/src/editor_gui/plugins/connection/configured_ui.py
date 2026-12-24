@@ -17,6 +17,7 @@ from editor_gui.plugins.connection.configured import (
     Protocol,
     export_xml,
     find_same,
+    host_error,
     host_valid,
     import_xml,
     merge_imported,
@@ -62,6 +63,12 @@ def connection_label(connection: ConfiguredConnection) -> str:
     return f"{name} ({where}{protocol})" if connection.name else f"{name}{protocol}"
 
 
+def _error_text(text: str) -> None:
+    imgui.push_text_wrap_pos(0.0)
+    imgui.text_colored(status_color("error"), text)
+    imgui.pop_text_wrap_pos()
+
+
 class ConfiguredConnectionsDialog:
     """The dialog's draft and its drawing. ``on_apply`` takes the result over (OK); ``notify``
     and ``warn`` show a toast."""
@@ -82,6 +89,9 @@ class ConfiguredConnectionsDialog:
         self._open = False
         self._shown = False
         self._import_dialog: file_dialogs.OpenFileDialog | None = None
+        # Counts the times it was opened; the one the import was started in.
+        self._opened = 0
+        self._import_opened = 0
         self._export_dialog: file_dialogs.SaveFileDialog | None = None
 
     # --- the draft --------------------------------------------------------------------------
@@ -123,6 +133,7 @@ class ConfiguredConnectionsDialog:
                 self._entries[index].project = True
         self._initial_project = self.project_connection
         self._selected = 0 if self._entries else None
+        self._opened += 1
         self._open = True
 
     def select(self, index: int | None) -> None:
@@ -194,7 +205,13 @@ class ConfiguredConnectionsDialog:
         project = self.project_connection
         changed = project != self._initial_project
         self._on_apply(
-            [replace(c, host=c.host.strip()) for c in self.connections],
+            [
+                # NAT is of UDP only: a choice hidden with TCP is not kept.
+                replace(
+                    c, host=c.host.strip(), use_nat=c.use_nat and c.protocol != "Tcp"
+                )
+                for c in self.connections
+            ],
             project,
             changed,
         )
@@ -223,6 +240,7 @@ class ConfiguredConnectionsDialog:
             end_dialog()
             return
         self._render_list()
+        self._render_problem()
         self._render_actions()
         if self._selected is not None:
             imgui.separator()
@@ -253,6 +271,20 @@ class ConfiguredConnectionsDialog:
                     self._selected = index
         imgui.end_child()
 
+    def _render_problem(self) -> None:
+        """Why OK is off, when it is for a connection other than the selected one (whose fields
+        say it)."""
+        if (
+            self._selected is not None
+            and host_error(self._entries[self._selected].connection.host) is not None
+        ):
+            return
+        for connection in self.connections:
+            error = host_error(connection.host)
+            if error is not None:
+                _error_text(f"{connection_label(connection)}: {error}")
+                return
+
     def _render_actions(self) -> None:
         if imgui.button(f"{S.CONFIGURED_NEW}##configured_new"):
             self.new()
@@ -263,6 +295,7 @@ class ConfiguredConnectionsDialog:
         imgui.end_disabled()
         same_line_if_fits(button_width(S.CONFIGURED_IMPORT))
         if imgui.button(f"{S.CONFIGURED_IMPORT}##configured_import"):
+            self._import_opened = self._opened
             self._import_dialog = file_dialogs.open_file(
                 S.CONFIGURED_IMPORT_TITLE, "", [S.CONFIGURED_FILE_FILTER, "*.xml"]
             )
@@ -290,10 +323,9 @@ class ConfiguredConnectionsDialog:
         changed, host = imgui.input_text("##configured_host", connection.host)
         if changed:
             self.update(host=host.strip())
-        if not host_valid(connection.host):
-            imgui.push_text_wrap_pos(0.0)
-            imgui.text_colored(status_color("error"), S.CONFIGURED_HOST_INVALID)
-            imgui.pop_text_wrap_pos()
+        error = host_error(connection.host)
+        if error is not None:
+            _error_text(error)
         imgui.text(S.CONFIGURED_PORT)
         imgui.set_next_item_width(px(140))
         changed, port = imgui.input_int("##configured_port", connection.port)
@@ -330,6 +362,8 @@ class ConfiguredConnectionsDialog:
         if self._import_dialog is not None and self._import_dialog.ready():
             chosen = self._import_dialog.result()
             self._import_dialog = None
+            if not self._open or self._import_opened != self._opened:
+                chosen = []  # closed since: the draft it was for is gone
             for path in chosen[:1]:
                 try:
                     added = self.import_data(Path(path).read_bytes())

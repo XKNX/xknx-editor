@@ -2388,6 +2388,15 @@ msgstr "このアプリケーションには静的パラメーターがありま
 msgid "Program DCA State"
 msgstr "DCA状態をプログラム"
 
+msgid "Program DCA State…"
+msgstr "DCA状態をプログラム…"
+
+msgid "Program {device}? Its DALI configuration is replaced with the one saved in the project."
+msgstr "{device} をプログラムしますか？デバイスの DALI 設定は、プロジェクトに保存されている設定に置き換えられます。"
+
+msgid "The project changed while the question was open. Nothing was programmed. Please try again."
+msgstr "確認の表示中にプロジェクトが変更されました。何もプログラムされていません。もう一度お試しください。"
+
 msgid "Sends the DALI device settings to the gateway as property values."
 msgstr "DALIデバイスの設定をプロパティ値としてゲートウェイに送信します。"
 
@@ -3280,6 +3289,13 @@ msgstr[0] "{count} 個のミドルグループを '{target}' に追加しまし�
 msgid "Added {count} group address to '{target}'."
 msgid_plural "Added {count} group addresses to '{target}'."
 msgstr[0] "{count} 個のグループアドレスを '{target}' に追加しました。"
+
+msgid "Delete '{name}' and every device in it? This can be undone."
+msgstr "「{name}」とその中のすべてのデバイスを削除しますか？この操作は元に戻せます。"
+
+msgid "This also deletes the KNX Secure key of {count} device that was downloaded securely. Without its key, the device can only be used again after a reset by hand. Keep a copy of the project, or unload or reset the device first."
+msgid_plural "This also deletes the KNX Secure keys of {count} devices that were downloaded securely. Without its key, a device can only be used again after a reset by hand. Keep a copy of the project, or unload or reset these devices first."
+msgstr[0] "セキュアにダウンロードされた {count} 台のデバイスの KNX Secure キーも削除されます。キーがないと、デバイスは手動でリセットするまで再び使用できません。プロジェクトのコピーを保管するか、先にデバイスをアンロードまたはリセットしてください。"
 
 msgid "Remove {count} device"
 msgid_plural "Remove {count} devices"

@@ -16,10 +16,11 @@ plugin over ``ProjectService``), so the logic is testable without a UI.
 
 from __future__ import annotations
 
+import itertools
 import re
 import time
 from collections.abc import Callable, Iterator
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import datetime
 from typing import TYPE_CHECKING
 
@@ -197,6 +198,11 @@ def _named_addresses(
     return [(gid, words, gmaj) for gid, name, gmaj in gas if (words := _words(name))]
 
 
+def _named_in(name: str, text: str) -> bool:
+    """Whether the words ``text`` hold the address name ``name``, a short one as whole words."""
+    return name in text if len(name) >= 3 else f" {name} " in f" {text} "
+
+
 def autopair(
     obj_name: str,
     obj_major: int | None,
@@ -232,9 +238,9 @@ def _pair(
         return None, "unmatched"
     exact = [(gid, gmaj) for gid, low, gmaj in named if low == key]
     # Substring matching only for names long enough to be meaningful (avoids "on"/"1" matching
-    # half the project); a blank GA name is already excluded above.
+    # half the project); a shorter address name ("WC") has to be a word of the object's.
     contains = (
-        [(gid, gmaj) for gid, low, gmaj in named if key in low or low in key]
+        [(gid, gmaj) for gid, low, gmaj in named if key in low or _named_in(low, key)]
         if len(key) >= 3
         else []
     )
@@ -328,6 +334,10 @@ def _hint(text: str) -> None:
     imgui.pop_style_color()
 
 
+# Numbers the rows, for the ids of their fields.
+_row_keys = itertools.count()
+
+
 @dataclass
 class _Row:
     """One source com-object with its chosen target (a group-address id or a target com-object)."""
@@ -345,6 +355,11 @@ class _Row:
     target_device: str = (
         ""  # object<->object: the target object's device (address and name)
     )
+    node_id: int = 0  # the device of ``co``
+    target_node: int = 0  # the device of ``target_co``
+    by_hand: bool = False  # the user picked the group address of the row, or none
+    # Stays when rows above go, so a text being typed stays in the field of its row.
+    key: int = field(default_factory=_row_keys.__next__)
 
     @property
     def label(self) -> str:
@@ -382,6 +397,7 @@ class MassLinkerPanel:
         group_style: Callable[[], GroupAddressStyle],
         get_links_for_co: Callable[[int], list[Assignment]] | None = None,
         get_session: GetSession = one_session,
+        is_loading: Callable[[], bool] | None = None,
     ) -> None:
         self._session = SessionWatch(get_session)
         self._get_devices = get_devices
@@ -394,6 +410,8 @@ class MassLinkerPanel:
         # Resolves a com-object's existing links (id, group_address_id, is_sending) so a freshly
         # added object shows the group address it is ALREADY linked to instead of "no target".
         self._get_links_for_co = get_links_for_co
+        # Whether a background task holds the project: it reads as empty meanwhile.
+        self._is_loading = is_loading
 
         self._rows1: list[_Row] = []  # Object <> GA rows
         self._rows2: list[_Row] = []  # Object <> Object rows
@@ -407,6 +425,11 @@ class MassLinkerPanel:
         self._flat_cache: (
             tuple[list[GroupRangeInfo], list[_FlatGa], dict[int, _FlatGa]] | None
         ) = None
+
+        # The objects of a row's device by their database id, with the list they come from.
+        self._object_cache: dict[
+            int, tuple[list[ComObject], dict[int | None, ComObject]]
+        ] = {}
 
         self._log_entries: list[_LogEntry] = []
         self._result: _LogEntry | None = None
@@ -437,6 +460,7 @@ class MassLinkerPanel:
         if not self._is_open():
             _hint(S.ML_NO_PROJECT)
             return
+        self._refresh_objects()
         if begin_tab_bar("##mass_linker_tabs"):
             if imgui.begin_tab_item(S.ML_TAB_GA_CO)[0]:
                 self._render_ga_co_tab()
@@ -467,6 +491,61 @@ class MassLinkerPanel:
         self._open_result_pending = False
         self._suggestion_cache = None
         self._flat_cache = None
+        self._object_cache.clear()
+
+    def _really_empty(self) -> bool:
+        """Whether a read that gave nothing can be trusted when made again: a project held by a
+        background task (e.g. rebuilding its devices after a language switch) reads as empty."""
+        return self._is_loading is not None and not self._is_loading()
+
+    def _refresh_objects(self) -> None:
+        """Take the objects of the rows from the current devices, as the project may have changed
+        since they were added: a renamed one shows its new name, and one that is gone (its device
+        deleted, or hidden by a parameter) goes from the table, or as a target from its row.
+        SQLite gives the ids of deleted objects to new ones, so the object must be the same one of
+        the application too."""
+        if not self._rows1 and not self._rows2:
+            self._object_cache.clear()
+            return
+        devices = self._get_devices()
+        if not devices:
+            if not self._really_empty():
+                return
+            devices = self._get_devices()
+        by_node = {device.node_id: device for device in devices}
+        labels: dict[int, str] = {}
+
+        def current(node_id: int, old: ComObject) -> ComObject | None:
+            device = by_node.get(node_id)
+            if device is None:
+                return None
+            if node_id not in labels:
+                labels[node_id] = device_label(device)
+                visible = device.get_visible_com_objects()
+                cached = self._object_cache.get(node_id)
+                if cached is None or cached[0] is not visible:
+                    self._object_cache[node_id] = (
+                        visible,
+                        {co.db_id: co for co in visible},
+                    )
+            co = self._object_cache[node_id][1].get(old.db_id)
+            return co if co is not None and co.id == old.id else None
+
+        for rows in (self._rows1, self._rows2):
+            kept: list[_Row] = []
+            for row in rows:
+                co = current(row.node_id, row.co)
+                if co is None:
+                    continue
+                row.co = co
+                row.device_name = labels[row.node_id]
+                if row.target_co is not None:
+                    row.target_co = current(row.target_node, row.target_co)
+                    row.target_device = (
+                        labels[row.target_node] if row.target_co is not None else ""
+                    )
+                kept.append(row)
+            rows[:] = kept
 
     # -- Object <> GA tab --------------------------------------------------
 
@@ -527,8 +606,12 @@ class MassLinkerPanel:
         imgui.set_next_item_width(px(120.0))
         _, self._seq_start = imgui.input_text(S.ML_SEQ_FROM, self._seq_start)
         _continue_row(_button_width(S.ML_ASSIGN_SEQ))
-        if imgui.button(S.ML_ASSIGN_SEQ):
-            self._assign_sequential(flat, by_id)
+        # Not from the first address because of a typing error.
+        start = self._sequential_start()
+        imgui.begin_disabled(start is None)
+        if imgui.button(S.ML_ASSIGN_SEQ) and start is not None:
+            self._assign_sequential(flat, by_id, start)
+        imgui.end_disabled()
         # Link everything with a target that isn't blocked by a DPT conflict.
         linkable = [
             r
@@ -582,28 +665,28 @@ class MassLinkerPanel:
             imgui.table_set_column_index(3)
             imgui.text_disabled(_dpt_label(row.co))
             imgui.table_set_column_index(4)
-            self._target_ga_combo(i, row, flat, by_id)
+            self._target_ga_combo(row, flat, by_id)
             imgui.table_set_column_index(5)
             if _remove_button(f"rm1{i}"):
                 self._pending_remove = (1, i)
         imgui.end_table()
 
     def _target_ga_combo(
-        self, i: int, row: _Row, flat: list[_FlatGa], by_id: dict[int, _FlatGa]
+        self, row: _Row, flat: list[_FlatGa], by_id: dict[int, _FlatGa]
     ) -> None:
         cur = by_id.get(row.target_ga) if row.target_ga is not None else None
         label = f"{cur.text}  {cur.name}" if cur else S.ML_TARGET_NONE
         imgui.set_next_item_width(-1)
-        if begin_combo(f"##tga{i}", label, imgui.ComboFlags_.height_large):
+        if begin_combo(f"##tga{row.key}", label, imgui.ComboFlags_.height_large):
             self._tgt_filter = filter_box(
-                f"##tgaflt{i}", S.ML_FILTER_HINT, self._tgt_filter
+                f"##tgaflt{row.key}", S.ML_FILTER_HINT, self._tgt_filter
             )
             _, self._dpt_only = checkbox(S.ML_MATCHING_DPT_ONLY, self._dpt_only)
             if imgui.is_item_hovered():
                 imgui.set_tooltip(S.ML_MATCHING_DPT_TIP)
             flt = self._tgt_filter.strip().lower()
             if imgui.selectable(S.ML_TARGET_NONE, row.target_ga is None)[0]:
-                self._set_target(row, None, by_id)
+                self._set_target(row, None, by_id, by_hand=True)
             obj_major = _obj_major(row.co)
             for g in flat:
                 if self._dpt_only:
@@ -616,12 +699,19 @@ class MassLinkerPanel:
                 if flt and flt not in text.lower():
                     continue
                 if imgui.selectable(f"{text}##g{g.ga_id}", g.ga_id == row.target_ga)[0]:
-                    self._set_target(row, g.ga_id, by_id)
+                    self._set_target(row, g.ga_id, by_id, by_hand=True)
             end_combo()
 
     @staticmethod
-    def _set_target(row: _Row, ga_id: int | None, by_id: dict[int, _FlatGa]) -> None:
+    def _set_target(
+        row: _Row,
+        ga_id: int | None,
+        by_id: dict[int, _FlatGa],
+        *,
+        by_hand: bool = False,
+    ) -> None:
         row.target_ga = ga_id
+        row.by_hand = by_hand
         row.multiple_matches = False
         MassLinkerPanel._refresh_target(row, by_id)
 
@@ -645,28 +735,30 @@ class MassLinkerPanel:
         meanwhile is cleared so it can't be linked to a dead id. Unassigned rows keep their status
         (unmatched/incompatible) from the last pairing until the user re-pairs.
 
-        No group addresses at all means the project is busy (e.g. rebuilding its devices after a
-        language switch) and cannot be read right now: the targets stay until it can."""
+        While the project is busy (e.g. rebuilding its devices after a language switch) it reads
+        as one without group addresses: the targets stay until it can be read."""
         if not by_id:
-            return
+            if not self._really_empty():
+                return
+            by_id = self._flat_gas()[1]
         for row in self._rows1:
             if row.target_ga is None:
                 continue
             if row.target_ga not in by_id:
-                row.target_ga = None
-                row.status = "unmatched"
+                self._set_target(row, None, by_id)
             else:
                 self._refresh_target(row, by_id)
 
     def _autopair_rows(self, flat: list[_FlatGa], *, only_empty: bool) -> None:
         """Fill row targets by DPT-constrained name matching. Recomputes status for every row;
-        only rows without a target are (re)assigned unless ``only_empty`` is False."""
+        only rows without a target are (re)assigned unless ``only_empty`` is False, and of these not
+        the ones the user chose no address for."""
         # Split into words once for all rows, and only when a row is matched by name.
         named: list[tuple[int, str, int | None]] | None = None
         minors = {g.ga_id: g.minor for g in flat}
         by_id = {g.ga_id: g for g in flat}
         for row in self._rows1:
-            if only_empty and row.target_ga is not None:
+            if only_empty and (row.target_ga is not None or row.by_hand):
                 self._refresh_target(row, by_id)  # refresh status only
                 continue
             if named is None:
@@ -686,15 +778,22 @@ class MassLinkerPanel:
     def _match_all(self, flat: list[_FlatGa]) -> None:
         self._autopair_rows(flat, only_empty=False)
 
-    def _assign_sequential(
-        self, flat: list[_FlatGa], by_id: dict[int, _FlatGa]
-    ) -> None:
+    def _sequential_start(self) -> int | None:
+        """The address Assign Sequential starts from (0, before all, when none is given), or None
+        while the text is no group address."""
         from xknxeditor.proj.core.addressing import parse_ga
 
+        text = self._seq_start.strip()
+        if not text:
+            return 0
         try:
-            start = parse_ga(self._seq_start.strip(), self._group_style())
+            return parse_ga(text, self._group_style())
         except (ValueError, IndexError):
-            start = 0
+            return None
+
+    def _assign_sequential(
+        self, flat: list[_FlatGa], by_id: dict[int, _FlatGa], start: int
+    ) -> None:
         targets = sequential_targets(
             [(g.value, g.ga_id) for g in flat], start, len(self._rows1)
         )
@@ -739,11 +838,27 @@ class MassLinkerPanel:
         _continue_row(_field_width(px(140.0), S.ML_START_ADDRESS))
         imgui.set_next_item_width(px(140.0))
         _, self._co_start = imgui.input_text(S.ML_START_ADDRESS, self._co_start)
-        paired = [r for r in self._rows2 if r.target_co is not None]
+        paired = self._linkable_pairs()
         imgui.begin_disabled(not paired)
         if imgui.button(S.ML_LINK_ALL.format(count=len(paired)), imgui.ImVec2(-1, 0)):
             self._do_link_co_co()
         imgui.end_disabled()
+
+    def _linkable_pairs(self) -> list[tuple[ComObject, ComObject, str, str]]:
+        """Source, target, group address and name of each row that shows all of them. A row has no
+        address when none is free from the start address on."""
+        # The table and footer can change rows or inputs after the frame's hints were built.
+        suggestions = self._co_suggestions()
+        pairs: list[tuple[ComObject, ComObject, str, str]] = []
+        for i, row in enumerate(self._rows2):
+            if row.target_co is None:
+                continue
+            sugg_addr, sugg_name = suggestions.get(i, ("", row.co.name))
+            address = row.ga_addr.strip() or sugg_addr
+            if address:
+                name = row.ga_name.strip() or sugg_name
+                pairs.append((row.co, row.target_co, address, name))
+        return pairs
 
     def _co_suggestions(self) -> dict[int, tuple[str, str]]:
         """Per-row suggested (group-address, name) for paired object<->object rows, keyed by row
@@ -871,12 +986,12 @@ class MassLinkerPanel:
             imgui.table_set_column_index(1)
             imgui.text_disabled(_dpt_label(row.co))
             imgui.table_set_column_index(2)
-            self._target_co_combo(i, row, candidates)
+            self._target_co_combo(row, candidates)
             sugg_addr, sugg_name = suggestions.get(i, ("", ""))
             imgui.table_set_column_index(3)
-            self._ga_field(f"##gaadr{i}", row, "ga_addr", sugg_addr)
+            self._ga_field(f"##gaadr{row.key}", row, "ga_addr", sugg_addr)
             imgui.table_set_column_index(4)
-            self._ga_field(f"##ganame{i}", row, "ga_name", sugg_name)
+            self._ga_field(f"##ganame{row.key}", row, "ga_name", sugg_name)
             imgui.table_set_column_index(5)
             if _remove_button(f"rm2{i}"):
                 self._pending_remove = (2, i)
@@ -896,7 +1011,7 @@ class MassLinkerPanel:
         imgui.end_disabled()
 
     def _target_co_combo(
-        self, i: int, row: _Row, candidates: list[tuple[str, ComObject]]
+        self, row: _Row, candidates: list[tuple[str, int, ComObject]]
     ) -> None:
         """The partner object: every device's objects under a header with the device's address and
         name, devices in address order. The filter matches the device or the object."""
@@ -906,23 +1021,24 @@ class MassLinkerPanel:
             else S.ML_TARGET_NONE
         )
         imgui.set_next_item_width(-1)
-        opened = begin_combo(f"##tco{i}", label, imgui.ComboFlags_.height_large)
+        opened = begin_combo(f"##tco{row.key}", label, imgui.ComboFlags_.height_large)
         if row.target_co is not None and imgui.is_item_hovered():
             imgui.set_tooltip(label)  # device and object, cut off in a narrow column
         if not opened:
             return
         self._tgt_filter = filter_box(
-            f"##tcoflt{i}", S.ML_FILTER_HINT, self._tgt_filter
+            f"##tcoflt{row.key}", S.ML_FILTER_HINT, self._tgt_filter
         )
         _, self._dpt_only = checkbox(S.ML_MATCHING_DPT_ONLY, self._dpt_only)
         if imgui.is_item_hovered():
             imgui.set_tooltip(S.ML_MATCHING_DPT_OBJECT_TIP)
         flt = self._tgt_filter.strip().lower()
         obj_major = _obj_major(row.co)
-        # One entry per line: a device header (no object) or an object under the last header.
-        entries: list[tuple[str, ComObject | None]] = []
+        # One entry per line: a device header (no object) or an object under the last header, with
+        # the device's name and id.
+        entries: list[tuple[str, ComObject | None, str, int]] = []
         header = ""
-        for dev_label, co in candidates:
+        for dev_label, node_id, co in candidates:
             if co.db_id == row.co.db_id:
                 continue  # can't link an object to itself
             co_major = _obj_major(co)
@@ -937,8 +1053,8 @@ class MassLinkerPanel:
                 continue
             if dev_label != header:
                 header = dev_label
-                entries.append((dev_label, None))
-            entries.append((text, co))
+                entries.append((dev_label, None, dev_label, node_id))
+            entries.append((text, co, dev_label, node_id))
         if imgui.selectable(S.ML_TARGET_NONE, row.target_co is None)[0]:
             row.target_co = None
             row.target_device = ""
@@ -946,7 +1062,7 @@ class MassLinkerPanel:
         clipper.begin(len(entries))
         while clipper.step():
             for k in range(clipper.display_start, clipper.display_end):
-                text, co = entries[k]
+                text, co, dev_label, node_id = entries[k]
                 if co is None:
                     imgui.text_disabled(text)
                     continue
@@ -954,7 +1070,8 @@ class MassLinkerPanel:
                 imgui.indent()
                 if imgui.selectable(f"{text}##c{co.db_id}", selected)[0]:
                     row.target_co = co
-                    row.target_device = _device_of(entries, k)
+                    row.target_device = dev_label
+                    row.target_node = node_id
                 imgui.unindent()
         end_combo()
 
@@ -1006,26 +1123,37 @@ class MassLinkerPanel:
             self._note(S.ML_NOTE_NO_OBJECTS.format(device=device_label(dev)))
         elif not self._append_objects(rows, dev):
             self._note(S.ML_NOTE_ALL_LISTED.format(device=device_label(dev)))
+        self._fill_new_rows(rows)
 
     def _note(self, text: str) -> None:
         self._notice = (text, time.monotonic() + _NOTE_SECONDS)
 
-    def _append_objects(self, rows: list[_Row], device: Device) -> int:
-        """Add the device's objects not in ``rows`` yet; returns how many were added."""
+    def _append_objects(
+        self, rows: list[_Row], device: Device, only: set[int] | None = None
+    ) -> int:
+        """Add the device's objects (``only`` those with these ids) not in ``rows`` yet; returns
+        how many were added."""
         existing = {r.co.db_id for r in rows}
         added = 0
         for co in device.get_visible_com_objects():
-            if co.db_id is not None and co.db_id not in existing:
+            if (
+                co.db_id is not None
+                and co.db_id not in existing
+                and (only is None or co.db_id in only)
+            ):
                 added += 1
-                row = _Row(device_label(device), co)
+                row = _Row(device_label(device), co, node_id=device.node_id)
                 # Pre-fill the target from the object's existing link so an already-linked object
                 # shows its group address instead of "no target" (autopair only fills the rest).
                 row.target_ga = self._existing_target_ga(co.db_id)
                 rows.append(row)
                 existing.add(co.db_id)
+        return added
+
+    def _fill_new_rows(self, rows: list[_Row]) -> None:
+        """Match the rows just added that have no group address yet by name."""
         if rows is self._rows1:
             self._autopair_rows(self._flat_gas()[0], only_empty=True)
-        return added
 
     def _existing_target_ga(self, co_db_id: int) -> int | None:
         """The group address this com-object is already linked to (sending link preferred), or None."""
@@ -1037,10 +1165,10 @@ class MassLinkerPanel:
         sending = next((a for a in links if a.is_sending), None)
         return (sending or links[0]).group_address_id
 
-    def _all_objects(self) -> list[tuple[str, ComObject]]:
-        """Every device's objects with the device's address and name, devices in address order
-        and objects by number."""
-        out: list[tuple[str, ComObject]] = []
+    def _all_objects(self) -> list[tuple[str, int, ComObject]]:
+        """Every device's objects with the device's address and name and its id, devices in
+        address order and objects by number."""
+        out: list[tuple[str, int, ComObject]] = []
         devices = sorted(
             self._get_devices(), key=lambda d: address_order(d.individual_address)
         )
@@ -1048,7 +1176,7 @@ class MassLinkerPanel:
             label = device_label(device)
             for co in sorted(device.get_visible_com_objects(), key=lambda c: c.number):
                 if co.db_id is not None:
-                    out.append((label, co))
+                    out.append((label, device.node_id, co))
         return out
 
     def _flat_gas(self) -> tuple[list[_FlatGa], dict[int, _FlatGa]]:
@@ -1135,16 +1263,10 @@ class MassLinkerPanel:
     def _add_selected_objects(self) -> None:
         if self._pick_into is None:
             return
-        existing = {r.co.db_id for r in self._pick_into}
         for device in self._get_devices():
-            for co in device.get_visible_com_objects():
-                if co.db_id in self._pick_obj_selected and co.db_id not in existing:
-                    self._pick_into.append(_Row(device_label(device), co))
-                    existing.add(co.db_id)
-        into = self._pick_into
+            self._append_objects(self._pick_into, device, self._pick_obj_selected)
+        self._fill_new_rows(self._pick_into)
         self._pick_into = None
-        if into is self._rows1:
-            self._autopair_rows(self._flat_gas()[0], only_empty=True)
 
     @staticmethod
     def _toggle(target: set[int], value: int, on: bool) -> None:
@@ -1161,17 +1283,7 @@ class MassLinkerPanel:
         self._record(S.ML_LINK_GA_CO_DONE(count).format(count=count), errors)
 
     def _do_link_co_co(self) -> None:
-        # The table and footer can change rows or inputs after the frame's hints were built.
-        suggestions = self._co_suggestions()
-        request: list[tuple[ComObject, ComObject, str, str]] = []
-        for i, r in enumerate(self._rows2):
-            if r.target_co is None:
-                continue
-            sugg_addr, sugg_name = suggestions.get(i, ("", r.co.name))
-            addr = r.ga_addr.strip() or sugg_addr
-            name = r.ga_name.strip() or sugg_name
-            request.append((r.co, r.target_co, addr, name))
-        count, errors = self._on_link_co_co(request)
+        count, errors = self._on_link_co_co(self._linkable_pairs())
         self._record(S.ML_LINK_CO_CO_DONE(count).format(count=count), errors)
 
     def _record(self, summary: str, errors: list[str]) -> None:
@@ -1303,12 +1415,3 @@ def _button_names() -> dict[str, str]:
         "sequential": S.ML_ASSIGN_SEQ,
         "link_all": S.ML_LINK_ALL_NAME,
     }
-
-
-def _device_of(entries: list[tuple[str, ComObject | None]], index: int) -> str:
-    """The device header above the object entry at ``index``."""
-    for k in range(index, -1, -1):
-        text, co = entries[k]
-        if co is None:
-            return text
-    return ""

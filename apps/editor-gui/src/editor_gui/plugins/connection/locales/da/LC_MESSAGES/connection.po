@@ -560,6 +560,12 @@ msgstr "Brug NAT-tilstand"
 msgid "No configured connections yet."
 msgstr "Ingen konfigurerede forbindelser endnu."
 
+msgid "This is a multicast address. No interface can have it."
+msgstr "Dette er en multicast-adresse. Ingen grænseflade kan have den."
+
+msgid "The project is no longer open. The connection was not set as its connection."
+msgstr "Projektet er ikke længere åbent. Forbindelsen blev ikke angivet som dets forbindelse."
+
 msgid "The address is neither an IP address nor a valid host name."
 msgstr "Adressen er hverken en IP-adresse eller et gyldigt værtsnavn."
 

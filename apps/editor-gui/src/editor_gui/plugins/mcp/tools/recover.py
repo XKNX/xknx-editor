@@ -113,6 +113,7 @@ def _entry(service: RecoverService, entry: RecoverEntry) -> dict[str, Any]:
         "verify_not_loaded": list(entry.verify_not_loaded),
         "applied": service.is_applied(entry),
         "error": entry.error,
+        "kept_reason": entry.kept_reason,
         "details": service.entry_detail(entry),
     }
 
@@ -169,6 +170,15 @@ def _state(
         ],
         "entries": [_entry(service, entry) for entry in service.entries],
     }
+
+
+def _not_read(state: dict[str, Any]) -> list[str]:
+    """The addresses of the devices whose read-back failed."""
+    return [
+        entry["address"]
+        for entry in state["entries"]
+        if entry["recovered"] is None and entry["error"]
+    ]
 
 
 def register(mcp: FastMCP, ctx: McpContext) -> None:
@@ -259,7 +269,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         (bytes only reset to a default, and bytes the device manages itself, as
         connection_evaluate_device classifies them), verify_not_loaded (parts the device tells
         are not loaded, as not_loaded of connection_evaluate_device), applied (in the open project), error (why
-        adding it failed, or why a search again did not replace it), details}."""
+        reading or adding it failed, or why a search again did not replace it), kept_reason (after another
+        read-back that failed, or was incomplete where the earlier one was complete: why
+        recovered is still the earlier result; else null), details}."""
         return state()
 
     @tool("read", open_world=True)
@@ -287,15 +299,25 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
     @tool("write")
     def recover_choose_candidate(
-        device_address: str, candidate_index: int
+        device_address: str, candidate_index: int, timeout: float = 3600.0
     ) -> dict[str, Any]:
-        """Choose a catalog layout for a scanned device before read-back, as in the product
-        dropdown. candidate_index is the zero-based index in recover_status.catalog_candidates.
-        Different versions and ambiguous matches remain deselected; recover_select confirms the choice.
-        Refused while busy or after read-back. Returns recover_status; no bus or project edit."""
-        ctx.run_on_ui(
-            lambda: service().choose_candidate(device_address, candidate_index)
-        )
+        """Choose the product of a device, as in the product dropdown. candidate_index is the
+        zero-based index in recover_status.catalog_candidates. Before read-back, different
+        versions and ambiguous matches remain deselected; recover_select confirms the choice.
+        A device already read (from the bus or a snapshot) can get another product with the
+        application_id it was read with, and stays selected or not. Where its parameters depend
+        on the product, they are searched again in what was read, with the search effort of the
+        earlier result: waits up to ``timeout`` s for it; the product changes when that ends
+        (busy true: still running), and stays as it was when it fails (the entry's error says
+        why). Refused while busy, for a device in the open project, and after read-back for
+        a product of another application_id (scan again). Returns recover_status; no bus or
+        project edit."""
+        recover = service()
+        ctx.run_on_ui(lambda: recover.choose_candidate(device_address, candidate_index))
+        # A search that has ended already still has its result to be taken.
+        if recover.phase == "searching":
+            wait(timeout)
+            ctx.run_locked(recover.poll, timeout=_SLOW)
         return state()
 
     @tool("write", open_world=True)
@@ -342,7 +364,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         all pixels and validates their checksums; unreadable pixels fail that device.
         Siemens classic gateways include their stored DCA property images; supported
         DALI-2 gateways include cached discovery data alongside KNX parameters. No fresh
-        DALI discovery is started. GTS layouts and VisuControl data come from parameter memory. Only reads from the devices. With auto_apply on and
+        DALI discovery is started. GTS layouts and VisuControl data come from parameter memory. Only reads from the devices.
+        A device read before keeps its earlier result when reading it again fails, or gives an
+        incomplete result where the earlier one is complete (kept_reason says so). With auto_apply on and
         a project open, each device read with the same application version is added to it when
         recover_status or this tool sees it. Waits up to ``timeout`` s; returns the state as
         recover_status does."""
@@ -458,17 +482,24 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         Open Project), trying again the ones an earlier add could not add; each device is one
         undoable step, on the line of its address (a line or segment it needs is created). A
         device whose add fails changes nothing; its entry's error says why. Returns {added,
-        failed, ...the state as recover_status does}."""
+        failed (how many devices this call tried and could not add; one whose address the
+        project already has is left out, its status is exists), not_read (the addresses of the
+        devices that could not be read, so there was nothing to add), ...the state as
+        recover_status does}."""
         recover = service()
         require_project(ctx)
 
-        def _apply() -> int:
-            return recover.apply_to_open_project()
+        def _apply() -> tuple[int, int]:
+            return recover.apply_to_open_project(), recover.apply_failed
 
-        added = ctx.run_locked(_apply, timeout=_SLOW)
+        added, failed = ctx.run_locked(_apply, timeout=_SLOW)
         current = state()
-        failed = sum(1 for e in current["entries"] if e["error"] and not e["applied"])
-        return {"added": added, "failed": failed, **current}
+        return {
+            "added": added,
+            "failed": failed,
+            "not_read": _not_read(current),
+            **current,
+        }
 
     @tool("destructive")
     def recover_add_to_new_project(
@@ -479,7 +510,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         (Create New Project…). When the file already exists, the call fails and changes nothing.
         With ``overwrite`` true it is replaced and its content is lost (project_undo does not
         bring it back), so ask the user first. The file of the open project is never replaced.
-        Returns {added, failed, path, ...the state as recover_status does}."""
+        Returns {added, failed (how many devices this call tried and could not add), not_read
+        (the addresses of the devices that could not be read, so there was nothing to add), path,
+        ...the state as recover_status does}."""
         recover = service()
         if not recover.chosen():
             raise ToolError(
@@ -489,7 +522,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         target = project_file(path)
 
-        def _apply() -> int:
+        def _apply() -> tuple[int, int]:
             if recover.is_open_project(target):
                 raise ToolError(
                     f"{target} is the open project and is never replaced, choose another path"
@@ -499,12 +532,18 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                     f"{target} already exists, choose another path or pass overwrite=true "
                     "to replace it"
                 )
-            return recover.create_project_and_apply(target, replace=overwrite)
+            added = recover.create_project_and_apply(target, replace=overwrite)
+            return added, recover.apply_failed
 
-        added = ctx.run_locked(_apply, timeout=_SLOW)
+        added, failed = ctx.run_locked(_apply, timeout=_SLOW)
         current = state()
-        failed = sum(1 for e in current["entries"] if e["error"] and not e["applied"])
-        return {"added": added, "failed": failed, "path": str(target), **current}
+        return {
+            "added": added,
+            "failed": failed,
+            "not_read": _not_read(current),
+            "path": str(target),
+            **current,
+        }
 
     @tool("read")
     def recover_snapshot() -> dict[str, Any]:
@@ -521,7 +560,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         Export Snapshot… writes it) as read back (Import Snapshot…): each is matched against the
         catalog like a scanned device and replaces an entry of the same address; needs no bus.
         Then recover_search_again and the adds work on them as on devices read from the bus;
-        with auto_apply on and a project open they are added to it. Returns {imported, ...the
+        with auto_apply on and a project open the selected ones are added to it (one with several
+        matching products is not selected). Returns {imported, ...the
         state as recover_status does}."""
         recover = service()
         source = Path(path)

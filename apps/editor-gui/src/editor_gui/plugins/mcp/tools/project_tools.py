@@ -14,12 +14,15 @@ from typing import TYPE_CHECKING, Any
 from fastmcp.exceptions import ToolError
 
 from editor_gui.plugins.mcp.context import McpContext, make_tool, require_project
+from editor_gui.plugins.mcp.loaded_keys import removed_loaded_keys
 from editor_gui.plugins.mcp.tools.project import (
+    Name,
     require_device,
     require_group_address_id,
 )
 from editor_gui.plugins.mcp.tools.structure import new_ip_addresses
 from editor_gui.plugins.project.extended_copy import (
+    MAX_NAME,
     CopyOptionsError,
     ExtendedCopyOptions,
     General,
@@ -1004,7 +1007,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         object that is the same one in the configuration of both devices, else errors names the
         object, unless the new one has the same values. The serial
         number, the MAC address and what was downloaded are not taken over: the new device has to
-        be programmed. Undoable with project_undo (one step). Returns {replaced, mapped, errors}:
+        be programmed. Undoable with project_undo (one step). Returns {replaced, mapped, errors,
+        devices_with_loaded_key}:
         replaced is false when nothing was changed, e.g. because KNX Secure does not allow one
         of the links (errors then names the group object, the group address and the reason) or a
         KNX Secure table of a device would outgrow what its application allows (errors then names
@@ -1012,7 +1016,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         mapped counts the objects whose links moved. When it was replaced, errors lists what was
         not taken over: linked or changed objects without a match, and e.g. channel names,
         additional addresses the new device does not have, or the plug-in data of the template
-        that is not copied (e.g. the DALI devices found on the template's line)."""
+        that is not copied (e.g. the DALI devices found on the template's line).
+        devices_with_loaded_key is [{node_id, name, individual_address}] of the replaced device
+        when it was downloaded with KNX Secure: its key was deleted with it, and without the key
+        it can only be used again after a reset by hand (see project_remove_device)."""
         require_project(ctx)
         plugin = _plugin()
         if (template_node_id is None) == (template_device_address is None):
@@ -1027,9 +1034,20 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             ).node_id
             if nid == template:
                 raise ToolError("a device cannot replace itself")
-            result = _result(*plugin.tools_replace_device(nid, template), key="mapped")
+            result: dict[str, Any] = {}
+
+            def run() -> None:
+                result.update(
+                    _result(*plugin.tools_replace_device(nid, template), key="mapped")
+                )
+
+            keys = removed_loaded_keys(project, run)
             # Refused or taken back: the device is still there, as it was.
-            return {"replaced": project.find_device_by_node_id(nid) is None, **result}
+            return {
+                "replaced": project.find_device_by_node_id(nid) is None,
+                **result,
+                "devices_with_loaded_key": keys,
+            }
 
         return ctx.run_locked(_replace, timeout=300.0)
 
@@ -1051,7 +1069,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         def _shift() -> dict[str, Any]:
             nids = [
-                *(node_ids or ()),
+                *(require_device(project, n).node_id for n in node_ids or ()),
                 *(
                     require_device(project, device_address=a).node_id
                     for a in device_addresses or ()
@@ -1080,7 +1098,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         def _shift() -> dict[str, Any]:
             ids = [
-                *(group_address_ids or ()),
+                *(
+                    require_group_address_id(project, i)
+                    for i in group_address_ids or ()
+                ),
                 *(
                     require_group_address_id(project, group_address=a)
                     for a in group_addresses or ()
@@ -1179,7 +1200,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         node_id: int | None = None,
         device_address: str | None = None,
         start_address: str = "",
-        name_template: str | None = None,
+        name_template: Name | None = None,
     ) -> dict[str, Any]:
         """Create a group address for each of a device's group objects and link it (as the
         sending address when the object has none yet), like Create Group Addresses in the Group
@@ -1270,12 +1291,15 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 address = str(pair.get("address") or "").strip()
                 if address:
                     _group_address_value(address)
+                name = str(pair.get("name") or "")
+                if len(name) > MAX_NAME:
+                    raise ToolError(f"a name has at most {MAX_NAME} characters")
                 specs.append(
                     (
                         objects[0],
                         objects[1],
                         address,
-                        str(pair.get("name") or ""),
+                        name,
                     )
                 )
             return _result(*plugin.mass_link_objects(specs), key="linked")
