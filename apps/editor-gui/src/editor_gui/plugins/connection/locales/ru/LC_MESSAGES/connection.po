@@ -196,6 +196,18 @@ msgstr "Остановить мониторинг шин"
 msgid "The interface requires KNX IP Secure, but neither the project nor a loaded keyring has its passwords."
 msgstr "Интерфейс требует KNX IP Secure, но ни проект, ни загруженная связка ключей не содержат его паролей."
 
+msgid "The interface cannot be reached or does not answer."
+msgstr "Интерфейс недоступен или не отвечает."
+
+msgid "All tunnels of the interface are in use."
+msgstr "Все туннели интерфейса заняты."
+
+msgid "The interface refused the connection ({code})."
+msgstr "Интерфейс отклонил соединение ({code})."
+
+msgid "The interface did not accept the passwords for KNX IP Secure."
+msgstr "Интерфейс не принял пароли для KNX IP Secure."
+
 msgid "Error: {error}"
 msgstr "Ошибка: {error}"
 
@@ -561,6 +573,24 @@ msgstr "Использовать режим NAT"
 
 msgid "No configured connections yet."
 msgstr "Настроенных соединений пока нет."
+
+msgid "This is a multicast address. No interface can have it."
+msgstr "Это multicast-адрес. Ни один интерфейс не может его иметь."
+
+msgid "The editor cannot connect to an IPv6 address. Enter an IPv4 address or a host name."
+msgstr "Редактор не может подключиться к адресу IPv6. Введите адрес IPv4 или имя хоста."
+
+msgid "{mine} was also changed elsewhere, to {theirs}. OK keeps the entry as it is here."
+msgstr "Запись {mine} была изменена и в другом месте, на {theirs}. OK сохранит запись такой, какая она здесь."
+
+msgid "{mine} was deleted elsewhere. OK adds it again."
+msgstr "Запись {mine} была удалена в другом месте. OK добавит её снова."
+
+msgid "{theirs} was deleted here but changed elsewhere, so it is listed again. OK keeps it."
+msgstr "Запись {theirs} была удалена здесь, но изменена в другом месте, поэтому она снова в списке. OK сохранит её."
+
+msgid "The project is no longer open. The connection was not set as its connection."
+msgstr "Проект больше не открыт. Подключение не было задано как его подключение."
 
 msgid "The address is neither an IP address nor a valid host name."
 msgstr "Адрес не является ни IP-адресом, ни допустимым именем хоста."

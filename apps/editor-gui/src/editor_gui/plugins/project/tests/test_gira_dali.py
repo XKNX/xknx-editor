@@ -9,6 +9,7 @@ from typing import Any, cast
 
 import pytest
 
+from editor_gui.dali_lamps import LampNumbers
 from editor_gui.gira_dali import (
     build_line_edits,
     device_type_label,
@@ -174,6 +175,7 @@ def _project_svc(
     svc = SimpleNamespace(
         generation=1,
         revision=1,
+        dali_lamps=LampNumbers(),
         find_device_by_node_id=lambda nid: device if nid == 30 else None,
         edit_params=edit_params,
     )
@@ -596,6 +598,7 @@ def test_configure_panel_shows_gira_dali_tab_for_supported_apps(
         _begin_details=lambda: None,
         _follow_project=lambda _window: None,
         _render_title_row=lambda _device: None,
+        _joint_devices=lambda device: [device],
         _render_native_confirmation=lambda _device: None,
         _ready=lambda _device: True,
         _ui_derived_tables=lambda _ui: (0, []),

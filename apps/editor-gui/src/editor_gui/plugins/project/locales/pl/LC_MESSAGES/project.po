@@ -1045,6 +1045,12 @@ msgstr[0] "Nie zmieniono w {count} kanale: {channels}"
 msgstr[1] "Nie zmieniono w {count} kanałach: {channels}"
 msgstr[2] "Nie zmieniono w {count} kanałach: {channels}"
 
+msgid "Not changed in {count} device: {devices}"
+msgid_plural "Not changed in {count} devices: {devices}"
+msgstr[0] "Nie zmieniono w {count} urządzeniu: {devices}"
+msgstr[1] "Nie zmieniono w {count} urządzeniach: {devices}"
+msgstr[2] "Nie zmieniono w {count} urządzeniach: {devices}"
+
 msgid "No matching parameter found in other channels"
 msgstr "Nie znaleziono odpowiadającego parametru w innych kanałach"
 
@@ -1940,6 +1946,18 @@ msgstr "Programuj grupy…"
 msgid "Scenes"
 msgstr "Sceny"
 
+msgid "Only ticked levels are programmed. The gateway keeps all others as they are."
+msgstr "Programowane są tylko zaznaczone wartości. Wszystkie pozostałe pozostają w bramce bez zmian."
+
+msgid "Levels of groups without a lamp are not programmed: {groups}"
+msgstr "Wartości grup bez lampy nie są programowane: {groups}"
+
+msgid "The scan found another lamp or none at these numbers. Their group changes were dropped: {changes}"
+msgstr "Skanowanie znalazło pod tymi numerami inną lampę lub żadnej. Ich zmiany grup odrzucono: {changes}"
+
+msgid "The lamps may have new addresses now. Scan the bus before you program the groups."
+msgstr "Lampy mogą mieć teraz nowe adresy. Przed programowaniem grup przeskanuj magistralę."
+
 msgid "Assign the ECGs to groups above to define scenes."
 msgstr "Aby zdefiniować sceny, należy przypisać powyższe stateczniki do grup."
 
@@ -2395,6 +2413,15 @@ msgstr "Aplikacja nie ma parametrów statycznych."
 
 msgid "Program DCA State"
 msgstr "Programuj stan DCA"
+
+msgid "Program DCA State…"
+msgstr "Programuj stan DCA…"
+
+msgid "Program {device}? Its DALI configuration is replaced with the one saved in the project."
+msgstr "Zaprogramować {device}? Konfiguracja DALI urządzenia zostanie zastąpiona konfiguracją zapisaną w projekcie."
+
+msgid "The project changed while the question was open. Nothing was programmed. Please try again."
+msgstr "Projekt zmienił się, gdy pytanie było otwarte. Nic nie zaprogramowano. Spróbuj ponownie."
 
 msgid "Sends the DALI device settings to the gateway as property values."
 msgstr "Wysyła ustawienia urządzeń DALI do bramy jako wartości właściwości."
@@ -3152,6 +3179,9 @@ msgstr "Urządzenie nie odpowiedziało ({detail})."
 msgid "The device at {address} refused the connection. Another program may be connected to it. Try again in a moment."
 msgstr "Urządzenie o adresie {address} odrzuciło połączenie. Być może jest z nim połączony inny program. Spróbuj ponownie za chwilę."
 
+msgid "A device at {address} acknowledges, but does not answer, so the address is not free. Check which device it is and restart it, or use another address. Then try again."
+msgstr "Urządzenie o adresie {address} potwierdza odbiór, ale nie odpowiada, więc adres nie jest wolny. Sprawdź, które to urządzenie, i uruchom je ponownie albo użyj innego adresu. Następnie spróbuj ponownie."
+
 msgid "A device already uses the address {address}, but it cannot be programmed ({detail}). Check which device it is."
 msgstr "Adresu {address} używa już urządzenie, którego nie można zaprogramować ({detail}). Sprawdź, które to urządzenie."
 
@@ -3328,6 +3358,15 @@ msgid_plural "Added {count} group addresses to '{target}'."
 msgstr[0] "Dodano {count} adres grupowy do '{target}'."
 msgstr[1] "Dodano {count} adresy grupowe do '{target}'."
 msgstr[2] "Dodano {count} adresów grupowych do '{target}'."
+
+msgid "Delete '{name}' and every device in it? This can be undone."
+msgstr "Usunąć '{name}' i wszystkie zawarte w nim urządzenia? Tę operację można cofnąć."
+
+msgid "This also deletes the KNX Secure key of {count} device that was downloaded securely. Without its key, the device can only be used again after a reset by hand. Keep a copy of the project, or unload or reset the device first."
+msgid_plural "This also deletes the KNX Secure keys of {count} devices that were downloaded securely. Without its key, a device can only be used again after a reset by hand. Keep a copy of the project, or unload or reset these devices first."
+msgstr[0] "Spowoduje to też usunięcie klucza KNX Secure {count} urządzenia zaprogramowanego w sposób zabezpieczony. Bez swojego klucza urządzenie będzie można znów używać dopiero po ręcznym zresetowaniu. Zachowaj kopię projektu albo najpierw rozprogramuj lub zresetuj urządzenie."
+msgstr[1] "Spowoduje to też usunięcie kluczy KNX Secure {count} urządzeń zaprogramowanych w sposób zabezpieczony. Bez swojego klucza urządzenie będzie można znów używać dopiero po ręcznym zresetowaniu. Zachowaj kopię projektu albo najpierw rozprogramuj lub zresetuj te urządzenia."
+msgstr[2] "Spowoduje to też usunięcie kluczy KNX Secure {count} urządzeń zaprogramowanych w sposób zabezpieczony. Bez swojego klucza urządzenie będzie można znów używać dopiero po ręcznym zresetowaniu. Zachowaj kopię projektu albo najpierw rozprogramuj lub zresetuj te urządzenia."
 
 msgid "Remove {count} device"
 msgid_plural "Remove {count} devices"
@@ -3739,6 +3778,18 @@ msgstr "Kolor"
 
 msgid "Transparency"
 msgstr "Przezroczystość"
+
+msgid "Not saved yet: {pages}. These changes are lost when the project or the editor is closed."
+msgstr "Jeszcze niezapisane: {pages}. Te zmiany przepadną po zamknięciu projektu lub edytora."
+
+msgid "The stored page was changed meanwhile. Overwrite it with your changes, or discard them to see it."
+msgstr "Zapisana strona zmieniła się w międzyczasie. Zastąp ją swoimi zmianami albo odrzuć je, aby ją zobaczyć."
+
+msgid "Overwrite Stored Page"
+msgstr "Zastąp zapisaną stronę"
+
+msgid "Discard Changes"
+msgstr "Odrzuć zmiany"
 
 msgid "Program Symbols…"
 msgstr "Zaprogramuj symbole…"
@@ -5153,6 +5204,12 @@ msgstr "Przywrócić domyślne wartości wszystkich parametrów panelu? Wszystki
 msgid "The panel is repaired."
 msgstr "Panel został naprawiony."
 
+msgid "The change removes these group address links. Undo brings them back."
+msgstr "Zmiana usunie te powiązania adresów grupowych. Polecenie Cofnij je przywraca."
+
+msgid "The panel has changed meanwhile. Please try again."
+msgstr "Panel zmienił się w międzyczasie. Spróbuj ponownie."
+
 msgid "There was nothing to repair."
 msgstr "Nie było nic do naprawienia."
 
@@ -5580,6 +5637,9 @@ msgstr "Niektóre obszary zostaną utracone, ponieważ nie udało się utworzyć
 msgid "Some devices will get lost, because their group objects can not be associated with extended group addresses."
 msgstr "Niektóre urządzenia zostaną utracone, ponieważ ich obiektów grupy nie można powiązać z rozszerzonymi adresami grupowymi."
 
+msgid "Some devices will get lost, because their product data is missing."
+msgstr "Niektóre urządzenia zostaną utracone, ponieważ brakuje ich danych produktu."
+
 msgid "Some lines get lost, because not all new lines could be created."
 msgstr "Niektóre linie zostaną utracone, ponieważ nie udało się utworzyć wszystkich nowych linii."
 
@@ -5864,3 +5924,9 @@ msgstr "Nie udało się zapisać projektu w {home}: {error}\nTwoje zmiany pozost
 
 msgid "{home} was changed elsewhere while the project was open, so it was not overwritten. Your changes are kept in the editor's local copy. Open the project again to choose between the two versions."
 msgstr "Plik {home} został zmieniony gdzie indziej, gdy projekt był otwarty, dlatego nie został nadpisany. Twoje zmiany pozostają w kopii lokalnej edytora. Otwórz projekt ponownie, aby wybrać jedną z dwóch wersji."
+
+msgid "Linked: {addresses}"
+msgstr "Połączone: {addresses}"
+
+msgid "Pairs that already share a group address are left out, unless you enter a new one."
+msgstr "Pary, które mają już wspólny adres grupowy, są pomijane, chyba że podasz nowy."
