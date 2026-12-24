@@ -3683,6 +3683,18 @@ msgstr "Väri"
 msgid "Transparency"
 msgstr "Läpinäkyvyys"
 
+msgid "Not saved yet: {pages}. These changes are lost when the project or the editor is closed."
+msgstr "Ei vielä tallennettu: {pages}. Nämä muutokset menetetään, kun projekti tai editori suljetaan."
+
+msgid "The stored page was changed meanwhile. Overwrite it with your changes, or discard them to see it."
+msgstr "Tallennettu sivu muuttui sillä välin. Korvaa se omilla muutoksillasi tai hylkää ne nähdäksesi sen."
+
+msgid "Overwrite Stored Page"
+msgstr "Korvaa tallennettu sivu"
+
+msgid "Discard Changes"
+msgstr "Hylkää muutokset"
+
 msgid "Program Symbols…"
 msgstr "Ohjelmoi symbolit…"
 

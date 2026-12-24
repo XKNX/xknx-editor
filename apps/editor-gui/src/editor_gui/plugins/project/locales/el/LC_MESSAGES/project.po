@@ -3683,6 +3683,18 @@ msgstr "Χρώμα"
 msgid "Transparency"
 msgstr "Διαφάνεια"
 
+msgid "Not saved yet: {pages}. These changes are lost when the project or the editor is closed."
+msgstr "Δεν έχουν αποθηκευτεί ακόμη: {pages}. Αυτές οι αλλαγές χάνονται όταν κλείσει το έργο ή το πρόγραμμα."
+
+msgid "The stored page was changed meanwhile. Overwrite it with your changes, or discard them to see it."
+msgstr "Η αποθηκευμένη σελίδα άλλαξε στο μεταξύ. Αντικαταστήστε την με τις αλλαγές σας ή απορρίψτε τις για να τη δείτε."
+
+msgid "Overwrite Stored Page"
+msgstr "Αντικατάσταση αποθηκευμένης σελίδας"
+
+msgid "Discard Changes"
+msgstr "Απόρριψη αλλαγών"
+
 msgid "Program Symbols…"
 msgstr "Προγραμματισμός συμβόλων…"
 

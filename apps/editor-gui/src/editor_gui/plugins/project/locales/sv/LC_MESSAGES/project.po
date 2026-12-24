@@ -3683,6 +3683,18 @@ msgstr "Färg"
 msgid "Transparency"
 msgstr "Genomskinlighet"
 
+msgid "Not saved yet: {pages}. These changes are lost when the project or the editor is closed."
+msgstr "Inte sparat ännu: {pages}. Ändringarna går förlorade när projektet eller redigeraren stängs."
+
+msgid "The stored page was changed meanwhile. Overwrite it with your changes, or discard them to see it."
+msgstr "Den sparade sidan ändrades under tiden. Skriv över den med dina ändringar eller ignorera dem för att se den."
+
+msgid "Overwrite Stored Page"
+msgstr "Skriv över sparad sida"
+
+msgid "Discard Changes"
+msgstr "Ignorera ändringar"
+
 msgid "Program Symbols…"
 msgstr "Programmera symboler…"
 

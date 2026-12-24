@@ -51,6 +51,7 @@ def add_device(
     *,
     group_object: bool = False,
     address: int = 5,
+    pages: int = 1,
 ) -> int:
     # DCA profiles are selected by application ID. Reuse a small application
     # for the device and keep all symbol data in the real project store.
@@ -79,6 +80,11 @@ def add_device(
             </ModuleDef>"""
         xml = xml.replace("</ModuleDefs>", definition + "</ModuleDefs>")
         instance = f'<Module Id="{mid}_M-{module}" RefId="{mid}" Name="M{module}" />'
+        if module == 3 and pages > 1:
+            instance = (
+                f'<Repeat Id="{app_id}_X-1" Name="Pages" Count="{pages}">'
+                f"{instance}</Repeat>"
+            )
         xml = xml.replace(
             "</ChannelIndependentBlock>", instance + "</ChannelIndependentBlock>"
         )

@@ -3683,6 +3683,18 @@ msgstr "Ngjyrë"
 msgid "Transparency"
 msgstr "Tejdukshmëri"
 
+msgid "Not saved yet: {pages}. These changes are lost when the project or the editor is closed."
+msgstr "Ende pa u ruajtur: {pages}. Këto ndryshime humbasin kur mbyllet projekti ose redaktori."
+
+msgid "The stored page was changed meanwhile. Overwrite it with your changes, or discard them to see it."
+msgstr "Faqja e ruajtur ndryshoi ndërkohë. Mbishkruajeni me ndryshimet tuaja ose hidhini poshtë ato për ta parë."
+
+msgid "Overwrite Stored Page"
+msgstr "Mbishkruaj faqen e ruajtur"
+
+msgid "Discard Changes"
+msgstr "Hidh poshtë ndryshimet"
+
 msgid "Program Symbols…"
 msgstr "Programo simbolet…"
 

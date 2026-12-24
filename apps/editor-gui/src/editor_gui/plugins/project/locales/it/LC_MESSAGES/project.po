@@ -3745,6 +3745,18 @@ msgstr "Colore"
 msgid "Transparency"
 msgstr "Trasparenza"
 
+msgid "Not saved yet: {pages}. These changes are lost when the project or the editor is closed."
+msgstr "Non ancora salvato: {pages}. Queste modifiche vanno perse alla chiusura del progetto o dell’editor."
+
+msgid "The stored page was changed meanwhile. Overwrite it with your changes, or discard them to see it."
+msgstr "La pagina salvata è stata modificata nel frattempo. Sovrascrivila con le tue modifiche oppure scartale per vederla."
+
+msgid "Overwrite Stored Page"
+msgstr "Sovrascrivi pagina salvata"
+
+msgid "Discard Changes"
+msgstr "Scarta modifiche"
+
 msgid "Program Symbols…"
 msgstr "Programma simboli…"
 

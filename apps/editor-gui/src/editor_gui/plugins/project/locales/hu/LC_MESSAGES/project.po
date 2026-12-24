@@ -3710,6 +3710,18 @@ msgstr "Szín"
 msgid "Transparency"
 msgstr "Átlátszóság"
 
+msgid "Not saved yet: {pages}. These changes are lost when the project or the editor is closed."
+msgstr "Még nincs mentve: {pages}. Ezek a módosítások elvesznek a projekt vagy a szerkesztő bezárásakor."
+
+msgid "The stored page was changed meanwhile. Overwrite it with your changes, or discard them to see it."
+msgstr "A mentett oldal időközben megváltozott. Írd felül a módosításaiddal, vagy vesd el őket a megtekintéséhez."
+
+msgid "Overwrite Stored Page"
+msgstr "Mentett oldal felülírása"
+
+msgid "Discard Changes"
+msgstr "Módosítások elvetése"
+
 msgid "Program Symbols…"
 msgstr "Szimbólumok programozása…"
 

@@ -3624,6 +3624,18 @@ msgstr "色"
 msgid "Transparency"
 msgstr "透明度"
 
+msgid "Not saved yet: {pages}. These changes are lost when the project or the editor is closed."
+msgstr "未保存: {pages}。プロジェクトまたはエディターを閉じると、これらの変更は失われます。"
+
+msgid "The stored page was changed meanwhile. Overwrite it with your changes, or discard them to see it."
+msgstr "保存済みのページがその間に変更されました。自分の変更で上書きするか、変更を破棄して保存済みのページを表示してください。"
+
+msgid "Overwrite Stored Page"
+msgstr "保存済みページを上書き"
+
+msgid "Discard Changes"
+msgstr "変更を破棄"
+
 msgid "Program Symbols…"
 msgstr "シンボルを書き込む…"
 

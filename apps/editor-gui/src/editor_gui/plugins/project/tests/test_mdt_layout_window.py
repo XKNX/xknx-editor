@@ -14,21 +14,30 @@ from .test_mdt_service import add_device
 from .test_mdt_service import project as project
 
 
-@pytest.fixture
-def node(project: ProjectService) -> int:
-    """A made-up device with one page and the function "Light"."""
+def add_display(project: ProjectService, *, pages: int = 1, address: int = 5) -> int:
+    """A made-up device with the function "Light"."""
     fields = {}
     for (param, ref), (field, _, orientation) in parameter_map().items():
         if orientation != "H":
             value = "Home" if field == "PageName" else "0"
             fields[f"P-{param}_R-{max(1, ref)}"] = value
     return add_device(
-        project, "M-0083_A-018C-10-0000", {2: {"P-1_R-1": "Light"}, 3: fields}
+        project,
+        "M-0083_A-018C-10-0000",
+        {2: {"P-1_R-1": "Light"}, 3: fields},
+        pages=pages,
+        address=address,
     )
 
 
-def page(project: ProjectService, node: int) -> dict[str, Any]:
-    return project.mdt_layout(node)["pages"][0]
+@pytest.fixture
+def node(project: ProjectService) -> int:
+    return add_display(project)
+
+
+def page(project: ProjectService, node: int, number: int = 1) -> dict[str, Any]:
+    pages = project.mdt_layout(node)["pages"]
+    return next(p for p in pages if p["number"] == number)
 
 
 def previewed(window: Window) -> list[Rect]:
@@ -127,18 +136,6 @@ def test_a_tile_outside_the_display_is_not_stored(
     assert "Tile coordinates are outside the display" in window.click(S.BTN_SAVE)
     assert project.cursor == cursor
     assert page(project, node)["tiles"] == ()
-
-
-def test_the_page_is_read_again_after_another_change_of_the_project(
-    project: ProjectService, node: int, window: Window
-) -> None:
-    """What was not saved is lost then: the preview shows the stored page."""
-    window.click(S.BTN_ADD)
-    tile = dict(x=30, y=40, kind=2, function=1, transparency=255, color=0)
-    project.set_mdt_layout(node, page(project, node)["number"], "Room", "V", [tile])
-    window.frame()
-    assert window.values[S.PLUGIN_PARAMS_NAME] == "Room"
-    assert previewed(window) == expected([tile])
 
 
 def test_a_page_takes_twelve_tiles(

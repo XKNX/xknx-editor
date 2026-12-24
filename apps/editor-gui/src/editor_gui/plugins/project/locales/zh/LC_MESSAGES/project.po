@@ -3623,6 +3623,18 @@ msgstr "颜色"
 msgid "Transparency"
 msgstr "透明度"
 
+msgid "Not saved yet: {pages}. These changes are lost when the project or the editor is closed."
+msgstr "尚未保存：{pages}。关闭项目或编辑器后，这些更改将丢失。"
+
+msgid "The stored page was changed meanwhile. Overwrite it with your changes, or discard them to see it."
+msgstr "已保存的页面在此期间已更改。请用您的更改覆盖它，或放弃更改以查看它。"
+
+msgid "Overwrite Stored Page"
+msgstr "覆盖已保存的页面"
+
+msgid "Discard Changes"
+msgstr "放弃更改"
+
 msgid "Program Symbols…"
 msgstr "编程符号…"
 

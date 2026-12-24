@@ -551,7 +551,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         status, tiles), functions and status_functions (number, name). Page 0 is standby day,
         -1 standby night, positive numbers regular pages. Tile fields: positive x/y device
         coordinates, kind 0..6, function number, transparency from
-        [255,32,29,26,23,20,16,13,10,6,3,0] (255 default), color 0 default, 1/2 individual colors."""
+        [255,32,29,26,23,20,16,13,10,6,3,0] (255 default), color 0 default, 1/2 individual colors.
+        These are the stored pages: changes not saved yet in the editor's window are not included."""
         require_project(ctx)
         return ctx.run_locked(
             lambda: project.mdt_layout(
