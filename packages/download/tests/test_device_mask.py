@@ -106,6 +106,7 @@ def _descriptor_reads(device: CaptureDevice) -> int:
     return sum(isinstance(p, DeviceDescriptorRead) for p in device.sent)
 
 
+@pytest.mark.usefixtures("no_programming_mode")
 @pytest.mark.parametrize("scope", [DownloadScope.FULL, DownloadScope.APPLICATION])
 async def test_the_right_device_is_asked_for_its_mask_once(
     monkeypatch: pytest.MonkeyPatch, scope: DownloadScope
@@ -116,6 +117,7 @@ async def test_the_right_device_is_asked_for_its_mask_once(
     assert _descriptor_reads(device) == 1
 
 
+@pytest.mark.usefixtures("no_programming_mode")
 async def test_a_device_that_does_not_tell_its_mask_is_downloaded_as_before(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:

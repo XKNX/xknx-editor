@@ -55,9 +55,10 @@ def test_group_address_import(
     cancel = threading.Event()
     build = project_service._import_ga_export  # pyright: ignore[reportPrivateUsage]
 
-    def build_then_cancel(*args: object, **kwargs: object) -> None:
-        build(*args, **kwargs)  # pyright: ignore[reportArgumentType]
+    def build_then_cancel(*args: object, **kwargs: object) -> object:
+        made = build(*args, **kwargs)  # pyright: ignore[reportArgumentType]
         cancel.set()
+        return made
 
     # Cancelled while building: no project, no temp file, committing never announced.
     monkeypatch.setattr(project_service, "_import_ga_export", build_then_cancel)

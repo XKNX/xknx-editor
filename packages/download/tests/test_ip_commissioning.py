@@ -339,7 +339,12 @@ async def test_an_ip_device_through_programming_mode(
     written: list[IndividualAddress] = []
 
     async def via_programming_mode(
-        xknx: XKNX, address: IndividualAddress, mask_check: object
+        xknx: XKNX,
+        address: IndividualAddress,
+        mask_check: object,
+        *,
+        restart: bool,
+        security: object,
     ) -> None:
         written.append(address)
 

@@ -98,6 +98,9 @@ _OPERATION_NAMES: dict[str, str] = {
 }
 # How long a timed-out operation may take to unwind after it was canceled.
 _UNWIND_TIMEOUT = 10.0
+# The same for an overwrite of an individual address: a device that does not acknowledge any more
+# is given up after 12 s (four times the 3 s of an acknowledgement).
+_OVERWRITE_UNWIND_TIMEOUT = 15.0
 # A Gira DALI command first releases the lock of its line, for up to 10 s.
 GIRA_UNWIND_TIMEOUT = 15.0
 _RECORD_TIMEOUT = 30.0
@@ -209,7 +212,11 @@ def await_operation(
         except CanceledWithHint as canceled:
             hint = f". {canceled}"
         except Exception as own:
-            if left := gira_lock_hint(own):
+            from xknxeditor.download.errors import ProgrammingModeLeftOn
+
+            if isinstance(own, ProgrammingModeLeftOn):
+                hint = f". {own}"
+            elif left := gira_lock_hint(own):
                 hint = f". {left}"
         raise ToolError(
             f"{what} did not finish within {timeout} s and was canceled{hint}"
@@ -632,11 +639,14 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         if item is None or item.ended is None:
             raise ToolError(f"no device with node_id {node_id}")
         on_tick = _download_progress(service, mcp_ctx, address)
-        # An unload can be a master reset, which goes on when it was sent already.
-        unload = scope.name in ("UNLOAD", "UNLOAD_ALL")
-        ended = wait_for_operation(
-            ctx, item, timeout, on_tick, unwind=_UNWIND_TIMEOUT if unload else 0.0
-        )
+        unwind = 0.0
+        if scope.name in ("UNLOAD", "UNLOAD_ALL"):
+            # It can be a master reset, which goes on when it was sent already.
+            unwind = _UNWIND_TIMEOUT
+        elif scope.name == "OVERWRITE_INDIVIDUAL_ADDRESS":
+            # It ends the device's programming mode, and tells when it cannot.
+            unwind = _OVERWRITE_UNWIND_TIMEOUT
+        ended = wait_for_operation(ctx, item, timeout, on_tick, unwind=unwind)
         if ended.message == S.DEVICE_CERTIFICATE_REQUIRED:
             raise _certificate_error(node_id)
         return finished(ended)

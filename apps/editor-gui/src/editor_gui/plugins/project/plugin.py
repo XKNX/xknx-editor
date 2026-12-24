@@ -3,7 +3,7 @@ import secrets
 import tempfile
 import threading
 import zipfile
-from collections.abc import Callable, Collection, Mapping
+from collections.abc import Callable, Collection, Mapping, Sequence
 from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, Concatenate, cast
@@ -4078,6 +4078,12 @@ class ProjectPlugin:
     def import_group_addresses(self) -> None:
         """Ask for a group address file and import it into the open project."""
         self._group_addresses_panel.start_import()
+
+    def show_group_address_project_result(
+        self, added: int, invalid: Sequence[str], repeated: Sequence[str]
+    ) -> None:
+        """Tell what a group address file opened as a new project gave."""
+        self._group_addresses_panel.show_new_project_result(added, invalid, repeated)
 
     def render_overlays(self) -> None:
         self._end_gira_dali_frame()
