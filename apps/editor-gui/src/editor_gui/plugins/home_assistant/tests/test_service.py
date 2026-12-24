@@ -70,7 +70,8 @@ class _Link:
     inbox: list[dict[str, Any]] = field(default_factory=list[dict[str, Any]])
     sent: list[dict[str, Any]] = field(default_factory=list[dict[str, Any]])
 
-    def receive(self) -> list[dict[str, Any]]:
+    def receive(self, generation: int) -> list[dict[str, Any]]:
+        assert generation == self.generation
         messages, self.inbox = self.inbox, []
         return messages
 

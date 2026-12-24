@@ -202,6 +202,18 @@ msgstr[0] "%(count)d 個のグループ・オブジェクト"
 msgid "Verify: tables not loaded in the device, needs a full download"
 msgstr "確認: テーブルがデバイスにロードされていません。完全ダウンロードが必要です"
 
+msgid "Verified, only harmless differences"
+msgstr "確認済み（問題のない違いのみ）"
+
+msgid "Verify: no difference found, but not everything could be compared"
+msgstr "確認: 違いは見つかりませんでしたが、一部は比較できませんでした"
+
+msgid "Verify: nothing was compared"
+msgstr "確認: 何も比較されませんでした"
+
+msgid "Verify failed: %(error)s"
+msgstr "確認に失敗しました: %(error)s"
+
 msgid "Verify: %(count)d byte differs"
 msgid_plural "Verify: %(count)d bytes differ"
 msgstr[0] "確認: %(count)d バイトが異なります"
@@ -263,3 +275,38 @@ msgstr "%(name)s は開いているプロジェクトのため置き換えられ
 
 msgid "The project could not be created: %(error)s"
 msgstr "プロジェクトを作成できませんでした: %(error)s"
+
+msgid "Recovered (parts not read)"
+msgstr "復元済み（一部未読み取り）"
+
+msgid "Could not be read: %(what)s"
+msgstr "読み取れませんでした：%(what)s"
+
+msgid "group addresses"
+msgstr "グループ・アドレス"
+
+msgid "links of the group objects"
+msgstr "グループ・オブジェクトのリンク"
+
+msgid "flags of the group objects"
+msgstr "グループ・オブジェクトのフラグ"
+
+msgid "settings in memory area %(name)s"
+msgstr "メモリ領域%(name)sの設定"
+
+msgid "settings in property %(property)s of object %(object)s"
+msgstr "オブジェクト%(object)sのプロパティ%(property)sの設定"
+
+msgid "settings in property %(property)s of object type %(type)s, no. %(number)d"
+msgstr "オブジェクトタイプ%(type)s（%(number)d番目）のプロパティ%(property)sの設定"
+
+msgid "%(part)s (in part)"
+msgstr "%(part)s（一部）"
+
+msgid "%(count)d more part"
+msgid_plural "%(count)d more parts"
+msgstr[0] "ほか%(count)d件"
+
+msgid "%(count)d device was added without the parts that could not be read; they are named in the Result column."
+msgid_plural "%(count)d devices were added without the parts that could not be read; they are named in the Result column."
+msgstr[0] "%(count)d台のデバイスを、読み取れなかった部分を除いて追加しました。該当する部分は「結果」列に表示されます。"

@@ -309,6 +309,15 @@ msgstr "Szűrőtábla: {address}"
 msgid "Object {object} property {property}"
 msgstr "Objektum: {object}, tulajdonság: {property}"
 
+msgid "Not compared"
+msgstr "Nincs összehasonlítva"
+
+msgid "Object {object} function property {property}"
+msgstr "Objektum: {object}, függvénytulajdonság: {property}"
+
+msgid "The download calls this function of the device. The test does not call it, as that can change the device."
+msgstr "A programozás meghívja az eszköznek ezt a függvényét. A teszt nem hívja meg, mert az megváltoztathatja az eszközt."
+
 msgid "Filter devices (name, address)…"
 msgstr "Készülékek szűrése (név, cím)…"
 
@@ -1650,6 +1659,11 @@ msgstr "Biztonságos csoportcím csak biztonságosan üzembe helyezett készül�
 msgid "Not every device linked to this group address is commissioned securely, so it cannot be secured."
 msgstr "Nem minden, ehhez a csoportcímhez kapcsolt készülék van biztonságosan üzembe helyezve, ezért a csoportcím nem tehető biztonságossá."
 
+msgid "{count} group address now communicates in the clear:"
+msgid_plural "{count} group addresses now communicate in the clear:"
+msgstr[0] "{count} csoportcím mostantól titkosítás nélkül kommunikál:"
+msgstr[1] "{count} csoportcím mostantól titkosítás nélkül kommunikál:"
+
 msgid "A group object that requires secure communication would end up on a group address in the clear."
 msgstr "Egy biztonságos kommunikációt igénylő kommunikációs objektum titkosítatlan csoportcímre kerülne."
 
@@ -2929,6 +2943,17 @@ msgstr "Középcsoport áthelyezése"
 msgid "The group has no free group address."
 msgstr "A csoportban nincs szabad csoportcím."
 
+msgid "There is no free group address left."
+msgstr "Nincs több szabad csoportcím."
+
+msgid "The project has no such group object."
+msgstr "A projektben nincs ilyen kommunikációs objektum."
+
+msgid "{count} object got no group address:"
+msgid_plural "{count} objects got no group address:"
+msgstr[0] "{count} objektum nem kapott csoportcímet:"
+msgstr[1] "{count} objektum nem kapott csoportcímet:"
+
 msgid "The main group has no free middle group."
 msgstr "A főcsoportban nincs szabad középcsoport."
 
@@ -3075,6 +3100,9 @@ msgstr "Új csoportcím"
 
 msgid "Cut"
 msgstr "Kivágás"
+
+msgid "The element was deleted in the meantime."
+msgstr "Az elemet időközben törölték."
 
 msgid "What was cut cannot be moved there."
 msgstr "A kivágott elem nem helyezhető át oda."

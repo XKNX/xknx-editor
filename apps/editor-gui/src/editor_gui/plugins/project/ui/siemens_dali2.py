@@ -12,6 +12,8 @@ from typing import TYPE_CHECKING
 from imgui_bundle import imgui
 
 from editor_gui.device import Device
+from editor_gui.plugins.project.operation_text import not_done
+from editor_gui.plugins.project.program_queue import QueueItem
 from editor_gui.plugins.project.strings import S
 from editor_gui.programming_siemens_dali2 import (
     Action,
@@ -38,9 +40,11 @@ from xknxeditor.dali.siemens_dali2 import (
     uses_legacy_identification,
 )
 
+# Device, operation, its name, called once it has ended, whether it writes. Returns its entry in
+# the queue, which tells how it ended, None when the device is gone.
 Runner = Callable[
     [Device, Callable[[Programmer], Awaitable[object]], str, Callable[[], None], bool],
-    None,
+    QueueItem | None,
 ]
 
 if TYPE_CHECKING:
@@ -56,6 +60,8 @@ class _State:
     busy: bool = False
     error: str = ""
     run: int = 0
+    # The queue's entry of the last operation, until how it ended was looked at.
+    operation: QueueItem | None = None
     duration: float = 15
     level: int = 0
     kelvin: int = 4000
@@ -163,6 +169,7 @@ class SiemensDali2Panel:
                 return
             state.busy = True
             state.error = ""
+            state.operation = None
             if not state.sensors and action not in ("read", "discover"):
                 state.gear_states.pop((operation.line, operation.address), None)
                 state.colors = {
@@ -197,7 +204,7 @@ class SiemensDali2Panel:
                     self._identification.finish(*state.session, error)
 
         try:
-            self._run(
+            state.operation = self._run(
                 device,
                 GuardedOperation(self._project, target, execute, operation.identifies)
                 if self._project
@@ -231,7 +238,8 @@ class SiemensDali2Panel:
                     for key, row in state.colors.items()
                     if key[0] != operation.line
                 }
-            if operation.action == "address":
+            if operation.action == "address" and state.address == operation.address:
+                # Follow the device, unless another one was selected meanwhile.
                 state.address = operation.new_address
         elif isinstance(result, GearState):
             state.gear_states[(operation.line, operation.address)] = result
@@ -244,7 +252,11 @@ class SiemensDali2Panel:
             return
         with self._lock:
             state = self._state(device)
+            if state.operation is not None and state.operation.ended_at is not None:
+                state.error = not_done(state.operation, state.error)
+                state.operation = None
             busy, error = state.busy, state.error
+        shown = (state.line, state.sensors)
         imgui.push_id(f"siemens_dali2_{self._project_generation}_{device.node_id}")
         try:
             imgui.begin_disabled(busy)
@@ -258,6 +270,8 @@ class SiemensDali2Panel:
                 S.E64_DEVICE, int(state.sensors), [S.E64_ECG, S.E64_INPUT_DEVICES]
             )
             state.sensors = bool(kind)
+            if (state.line, state.sensors) != shown:
+                state.error = error = ""
             imgui.begin_disabled(not connected)
             scan_actions: tuple[tuple[Action, str], ...] = (
                 ("read", S.E64_BUS_ACTIONS["read"]),

@@ -10,6 +10,7 @@ import math
 import re
 import threading
 import time
+import zlib
 from collections.abc import Generator
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
@@ -21,6 +22,7 @@ from urllib.parse import urlsplit
 from editor_gui.device_info import application_version_text
 from editor_gui.plugins.catalog.online_catalog import OnlineCatalogError
 from editor_gui.settings import load_settings, save_settings
+from xknxeditor.proj.core.whole_file import write_whole
 
 if TYPE_CHECKING:
     import httpx
@@ -126,7 +128,12 @@ class AlternativeSettings:
             base = server_url(str(raw.get("base_url", DEFAULT_URL)))
         except ValueError:
             return cls()
-        return cls(base, str(raw.get("user", "")), str(raw.get("password", "")))
+        user, password = raw.get("user"), raw.get("password")
+        return cls(
+            base,
+            user if isinstance(user, str) else "",
+            password if isinstance(password, str) else "",
+        )
 
 
 @dataclass(frozen=True)
@@ -183,6 +190,15 @@ def _is_object(value: object) -> TypeGuard[dict[str, Any]]:
 
 def _is_list(value: object) -> TypeGuard[list[Any]]:
     return isinstance(value, list)
+
+
+def _json_object(response: httpx.Response) -> dict[str, Any] | None:
+    """The JSON object ``response`` holds; None for anything else, such as a web page."""
+    try:
+        raw: object = response.json()
+    except ValueError:
+        return None
+    return raw if _is_object(raw) else None
 
 
 def parse_index(raw: object) -> tuple[AlternativeEntry, ...]:
@@ -504,7 +520,7 @@ class AlternativeCatalogClient:
                 self._etag = str(cached.get("etag", ""))
                 self.generated_at = str(cached["index"].get("generatedAt", ""))
                 self._publish(entries)
-            except (OSError, EOFError, ValueError, KeyError, TypeError):
+            except (OSError, EOFError, zlib.error, ValueError, KeyError, TypeError):
                 pass
 
     def _publish(self, entries: tuple[AlternativeEntry, ...]) -> None:
@@ -538,21 +554,12 @@ class AlternativeCatalogClient:
                     path = self._cache_path()
                     try:
                         path.parent.mkdir(parents=True, exist_ok=True)
-                        import tempfile
-
-                        with tempfile.NamedTemporaryFile(
-                            dir=path.parent, delete=False
-                        ) as handle:
-                            temporary = Path(handle.name)
-                            try:
-                                with gzip.GzipFile(fileobj=handle, mode="wb") as zipped:
-                                    zipped.write(
-                                        json.dumps(cached, ensure_ascii=False).encode()
-                                    )
-                                handle.close()
-                                temporary.replace(path)
-                            finally:
-                                temporary.unlink(missing_ok=True)
+                        write_whole(
+                            path,
+                            gzip.compress(
+                                json.dumps(cached, ensure_ascii=False).encode()
+                            ),
+                        )
                     except OSError:
                         pass
                     self._etag = etag
@@ -754,9 +761,9 @@ class AlternativeCatalogClient:
             return data
 
     def _session(self) -> dict[str, Any]:
-        raw = self._request("GET", "/api/me").json()
+        raw = _json_object(self._request("GET", "/api/me"))
         if (
-            not _is_object(raw)
+            raw is None
             or not isinstance(raw.get("csrfToken"), str)
             or not raw["csrfToken"]
         ):
@@ -769,8 +776,8 @@ class AlternativeCatalogClient:
         response = self._request(
             "POST", path, body=body, headers={"X-CSRF-Token": self._csrf}
         )
-        raw = response.json()
-        if not _is_object(raw):
+        raw = _json_object(response)
+        if raw is None:
             raise AlternativeCatalogError("invalid registration response")
         return raw
 

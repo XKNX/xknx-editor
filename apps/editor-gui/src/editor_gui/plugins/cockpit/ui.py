@@ -93,7 +93,7 @@ class CockpitPanel:
             return True
         return (
             needle in r.name.lower()
-            or needle in r.individual_address.lower()
+            or needle in r.address_text.lower()
             or needle in r.product_name.lower()
             or needle in r.order_number.lower()
             or needle in r.commissioning.lower()
@@ -150,7 +150,7 @@ class CockpitPanel:
         # Named by the device, not by its place: a click ends on the device it began on, also when
         # the rows changed under the mouse meanwhile.
         if row_selectable(
-            f"{r.individual_address or '-'}##cockpit{r.node_id}",
+            f"{r.address_text or '-'}##cockpit{r.node_id}",
             False,
             imgui.SelectableFlags_.span_all_columns,
         )[0]:

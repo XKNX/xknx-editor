@@ -45,7 +45,7 @@ class OnlineFilters:
 
     def set_market(self, market: str | None) -> None:
         self._market = market or ""
-        self._save()
+        self._save("market", self._market)
 
     @property
     def only_product_language(self) -> bool:
@@ -54,7 +54,7 @@ class OnlineFilters:
 
     def set_only_product_language(self, only: bool) -> None:
         self._only_language = only
-        self._save()
+        self._save("only_product_language", only)
 
     def product_language_name(self) -> str:
         """The preferred product language's name in the current language."""
@@ -85,8 +85,9 @@ class OnlineFilters:
             self._counts = (cache_key, (shown, len(items)))
         return self._counts[1]
 
-    def _save(self) -> None:
+    @staticmethod
+    def _save(key: str, value: str | bool) -> None:
+        """Only the filter changed: another editor may have changed the other one."""
         data = load_settings(_SETTINGS)
-        data["market"] = self._market
-        data["only_product_language"] = self._only_language
+        data[key] = value
         save_settings(_SETTINGS, data)

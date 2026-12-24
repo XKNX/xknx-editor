@@ -1203,6 +1203,15 @@ msgstr "Таблиця фільтрації {address}"
 msgid "Object {object} property {property}"
 msgstr "Об'єкт {object} властивість {property}"
 
+msgid "Not compared"
+msgstr "Не порівнювалося"
+
+msgid "Object {object} function property {property}"
+msgstr "Об'єкт {object} функціональна властивість {property}"
+
+msgid "The download calls this function of the device. The test does not call it, as that can change the device."
+msgstr "Завантаження викликає цю функцію пристрою. Тест її не викликає, оскільки це може змінити пристрій."
+
 msgid "Filter devices (name, address)…"
 msgstr "Фільтрувати пристрої (ім'я, адреса)…"
 
@@ -1763,6 +1772,12 @@ msgstr "Активовано"
 
 msgid "Deactivated"
 msgstr "Деактивовано"
+
+msgid "{count} group address now communicates in the clear:"
+msgid_plural "{count} group addresses now communicate in the clear:"
+msgstr[0] "{count} групова адреса тепер обмінюється даними без шифрування:"
+msgstr[1] "{count} групові адреси тепер обмінюються даними без шифрування:"
+msgstr[2] "{count} групових адрес тепер обмінюються даними без шифрування:"
 
 msgid "A group object that requires secure communication would end up on a group address in the clear."
 msgstr "Груповий об'єкт, який вимагає захищеного обміну, опинився б на незахищеній груповій адресі."
@@ -2906,6 +2921,18 @@ msgstr "Перемістити середню групу"
 msgid "The group has no free group address."
 msgstr "У групі немає вільної групової адреси."
 
+msgid "There is no free group address left."
+msgstr "Вільних групових адрес більше немає."
+
+msgid "The project has no such group object."
+msgstr "У проєкті немає цього групового об'єкта."
+
+msgid "{count} object got no group address:"
+msgid_plural "{count} objects got no group address:"
+msgstr[0] "{count} об'єкт не отримав групової адреси:"
+msgstr[1] "{count} об'єкти не отримали групової адреси:"
+msgstr[2] "{count} об'єктів не отримали групової адреси:"
+
 msgid "The main group has no free middle group."
 msgstr "У головній групі немає вільної середньої групи."
 
@@ -3052,6 +3079,9 @@ msgstr "Нова групова адреса"
 
 msgid "Cut"
 msgstr "Вирізати"
+
+msgid "The element was deleted in the meantime."
+msgstr "Елемент тим часом було видалено."
 
 msgid "What was cut cannot be moved there."
 msgstr "Вирізане не можна перемістити туди."

@@ -106,8 +106,9 @@ def test_mcp_token_of_another_launcher(monkeypatch: pytest.MonkeyPatch) -> None:
 
 def test_managed_mcp_settings_are_not_stored(monkeypatch: pytest.MonkeyPatch) -> None:
     saved: list[tuple[str, dict[str, Any]]] = []
-    patch_app_global(
-        monkeypatch, "save_settings", lambda name, value: saved.append((name, value))
+    monkeypatch.setattr(
+        "editor_gui.app.settings_pages.save_changed_settings",
+        lambda name, value, _defaults: saved.append((name, value)),
     )
     stub = _app()
     KnxGuiApp._save_mcp_settings(stub, running=True)  # type: ignore[arg-type]

@@ -97,6 +97,17 @@ def operation_text(item: QueueItem) -> str:
     return f"{S.OPERATION_DOWNLOAD} ({scope_label(item.scope)})"
 
 
+def not_done(item: QueueItem, error: str = "") -> str:
+    """Why an ended operation did not do what was asked, "" when it did. ``error`` is what the
+    device answered; one refused before (Block Bus Writes, no connection) has only the queue's
+    reason."""
+    if item.state is OperationState.CANCELED:
+        return item.message or S.OPERATION_CANCELED
+    if item.state is OperationState.FAILED:
+        return error or item.message or S.OPERATION_FAILED
+    return error
+
+
 def state_text(item: QueueItem, connecting: bool = False) -> str:
     """How far an operation of the queue is, as its entry shows it ("Waiting", "Downloading" …);
     ``connecting`` while it waits for the connection opened for it."""
