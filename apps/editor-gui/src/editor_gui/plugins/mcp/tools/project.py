@@ -3,7 +3,8 @@
 """Project editing tools: lifecycle, reads, mutations, undo/redo, export.
 
 Every tool body runs on the imgui main thread via ``ctx.run_on_ui`` because the project/catalog
-services are not thread-safe (see :mod:`editor_gui.plugins.mcp.context`).
+services are not thread-safe (see :mod:`editor_gui.plugins.mcp.context`). The .knxproj exports only
+copy the project there and work on the copy.
 
 ID conventions: ``node_id`` (int, from project_list_devices) identifies a device; a com-object is
 addressed by ``(node_id, com_object_ref_id)`` where ``com_object_ref_id`` is the ``ref_id`` from
@@ -15,9 +16,10 @@ List tools return a ``{items, count}`` envelope; single-entity mutations return 
 
 from __future__ import annotations
 
-from collections.abc import Callable, Collection
+import threading
+from collections.abc import Callable, Collection, Generator
+from contextlib import contextmanager
 from dataclasses import asdict, dataclass
-from functools import partial
 from pathlib import Path
 from typing import TYPE_CHECKING, Annotated, Any, Literal, overload
 
@@ -37,11 +39,18 @@ from editor_gui.device import (
 )
 from editor_gui.device_plugins import parameters_in_plugin
 from editor_gui.dpt_formats import cached_master_names
+from editor_gui.export_snapshot import (
+    ExportSnapshot,
+    OtherProjectOpen,
+    capture_export,
+)
 from editor_gui.import_note_texts import notes_data
 from editor_gui.instances import others, with_project
 from editor_gui.parameter_search import parameter_matches
+from editor_gui.plugins.backups.store import BackupError
 from editor_gui.plugins.mcp.context import (
     McpContext,
+    ProjectBusyError,
     change_project,
     make_tool,
     require_project,
@@ -88,7 +97,7 @@ if TYPE_CHECKING:
     from editor_gui.plugins.project.service import BusInterfaceInfo, ProjectService
     from xknxeditor.prod.parser_v2.activation import ActivationPlan, PlanStep
     from xknxeditor.prod.parser_v2.ui import UiParameter
-    from xknxeditor.proj import CompactResult
+    from xknxeditor.proj import CompactResult, ExportInputs
 
 # Slow, file/parse-heavy operations get a generous main-thread budget (they briefly hold the frame).
 _SLOW = 300.0
@@ -2349,6 +2358,41 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             )
         return out
 
+    exporting = threading.Lock()
+
+    @contextmanager
+    def _exported_copy() -> Generator[ExportSnapshot]:
+        """The open project as it is now, for an export on this thread: only copying it holds the
+        window. One export at a time: of two to the same file, the one called later has to win."""
+        session = ctx.run_locked(lambda: project.download_generation, timeout=_SLOW)
+        if not exporting.acquire(timeout=_SLOW):
+            raise ProjectBusyError(
+                "project busy: another export is running; retry shortly"
+            )
+        try:
+            prepared = ctx.run_locked(
+                lambda: capture_export(project, ctx.api.catalog, session),
+                timeout=_SLOW,
+            )
+            try:
+                yield prepared
+            finally:
+                if ctx.api.main_thread is None:
+                    prepared.cleanup()
+                else:
+                    prepared.finish(ctx.api.main_thread)
+        except OtherProjectOpen as exc:
+            raise ToolError(
+                "nothing was exported: the project was closed or another one opened meanwhile"
+            ) from exc
+        except BackupError as exc:
+            raise ToolError(f"the project could not be copied: {exc}") from exc
+        finally:
+            exporting.release()
+
+    def _evaluated(prepared: ExportSnapshot) -> ExportInputs:
+        return prepared.evaluate(threading.Event(), lambda _done, _text: None)
+
     @tool("destructive")
     def project_export_knxproj(dest: str) -> dict[str, Any]:
         """Export the open project to a .knxproj archive at ``dest`` (with manufacturer bundle), in
@@ -2377,27 +2421,22 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         import_notes: list[dict[str, Any]] = []
         long_names: list[dict[str, Any]] = []
 
-        def _export() -> None:
-            from editor_gui.plugins.project.knxproj_manufacturer import (
-                catalog_export_sources,
-            )
-            from xknxeditor.proj import export_knxproj
+        from xknxeditor.proj import export_knxproj
 
-            # Export READS the SQLite file, so use the working copy (a network project's home file
-            # is only current after a write-back).
-            source = project.working_path
-            if source is None:
-                raise ToolError("no project is open")
-            inputs = project.export_inputs()
+        with (
+            running_tasks.running(
+                APP_S.EXPORT_PROGRESS_TEXT.format(name=Path(dest).name)
+            ),
+            _exported_copy() as prepared,
+        ):
+            inputs = _evaluated(prepared)
             with writing(dest):
                 result = export_knxproj(
-                    source,
+                    prepared.source,
                     Path(dest),
                     schema=export_schema(),
-                    password=project.project_password,
-                    catalog_sources=partial(
-                        catalog_export_sources, catalog=ctx.api.catalog
-                    ),
+                    password=prepared.password,
+                    catalog_sources=prepared.catalog_sources,
                     # The current signed master, cached with the app's master data.
                     fetch_master=True,
                     master_cache_dir=config_dir(),
@@ -2437,7 +2476,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 incompatible_devices.extend(
                     {"node_id": node_id, "name": name}
                     for node_id, name in devices_of_manufacturers(
-                        source, result.schema_incompatible_products
+                        prepared.source, result.schema_incompatible_products
                     )
                 )
                 warnings.append(
@@ -2447,8 +2486,6 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                     + ", ".join(result.schema_incompatible_products)
                     + " (remove the incompatible_devices or export for the newer ETS)"
                 )
-
-        ctx.run_locked(_export, timeout=_SLOW)
         # Missing references mean ETS aborts the import ("key not present"), so the archive is not a
         # usable export: report it as incomplete rather than a success.
         out: dict[str, Any] = {
@@ -2490,9 +2527,6 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         import shutil
         import tempfile
 
-        from editor_gui.plugins.project.knxproj_manufacturer import (
-            catalog_export_sources,
-        )
         from xknxeditor.proj import (
             EtsExportError,
             ets5_local_available,
@@ -2517,40 +2551,31 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         unsigned_files: list[str] = []
 
-        def _stage() -> str | None:
-            # Reads project state, so it runs on the UI thread under the lock. The slow ETS run
-            # happens afterwards, off the lock, so the GUI is not blocked for minutes.
-            source = project.working_path
-            if source is None:
-                raise ToolError("no project is open")
-            inputs = project.export_inputs()
-            staged_export = export_knxproj(
-                source,
-                staged,
-                schema=schema,
-                password=project.project_password,
-                catalog_sources=partial(
-                    catalog_export_sources, catalog=ctx.api.catalog
-                ),
-                fetch_master=True,
-                master_cache_dir=config_dir(),
-                module_arguments=inputs.module_arguments,
-                group_object_trees=inputs.group_object_trees,
-                outdated_couplers=inputs.outdated_couplers,
-                binary_data_transform=binary_data_for_export,
-            )
-            unsigned_files.extend(staged_export.unverifiable_files)
-            return project.project_password
-
         try:
-            password = ctx.run_locked(_stage, timeout=_SLOW)
             with running_tasks.running(
                 APP_S.EXPORT_PROGRESS_TEXT.format(name=Path(dest).name)
             ):
+                # The slow ETS run happens after this, when the next export can start.
+                with _exported_copy() as prepared:
+                    inputs = _evaluated(prepared)
+                    staged_export = export_knxproj(
+                        prepared.source,
+                        staged,
+                        schema=schema,
+                        password=prepared.password,
+                        catalog_sources=prepared.catalog_sources,
+                        fetch_master=True,
+                        master_cache_dir=config_dir(),
+                        module_arguments=inputs.module_arguments,
+                        group_object_trees=inputs.group_object_trees,
+                        outdated_couplers=inputs.outdated_couplers,
+                        binary_data_transform=binary_data_for_export,
+                    )
+                unsigned_files.extend(staged_export.unverifiable_files)
                 sign = sign_local(
                     staged,
                     dest,
-                    password=password or None,
+                    password=prepared.password or None,
                     accept_untested=accept_untested,
                 )
         except EtsExportError as exc:

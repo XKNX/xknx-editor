@@ -10,6 +10,7 @@ import zipfile
 from collections.abc import Callable
 from pathlib import Path
 from threading import Event
+from types import SimpleNamespace
 from typing import Any
 
 import pytest
@@ -312,7 +313,10 @@ def test_an_exported_coupler_needs_a_download_exactly_as_in_the_project(
         _load(project, lines.coupler)
     assert _outdated(project, lines.coupler) is outdated
     archive = tmp_path / "p.knxproj"
-    snapshot = capture_export(project, project.io_lock, project.download_generation)
+    catalog: Any = SimpleNamespace(
+        io_lock=project.io_lock, get_program_source=lambda _: None
+    )
+    snapshot = capture_export(project, catalog, project.download_generation)
     try:
         inputs = snapshot.evaluate(Event(), lambda _fraction, _text: None)
         export_knxproj(
