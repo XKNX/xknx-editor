@@ -39,9 +39,11 @@ def drop_damaged_layout(ini_path: Path) -> bool:
 
 
 def _usable(docking: str, text: str) -> bool:
-    """Whether the sections ``docking`` make up one dock space, each split into two, and some
-    window of the file is in one of them."""
+    """Whether the sections ``docking`` make up one dock space and any number of windows with
+    tabs beside it, each split into two or not at all, and some window of the file is in one of
+    them."""
     children: dict[str, int] = {}
+    dock_spaces = 0
     splits: set[str] = set()
     for line in docking.splitlines()[1:]:
         if not line.strip():
@@ -52,16 +54,16 @@ def _usable(docking: str, text: str) -> bool:
         if not all(0 < int(node[side]) <= _LARGEST for side in ("width", "height")):
             return False
         # imgui writes a section before those it is split into.
-        if node["kind"] == "DockSpace":
-            if children:
+        if node["parent"] is not None:
+            if node["parent"] not in splits:
                 return False
-        elif node["parent"] not in splits:
-            return False
-        else:
             children[node["parent"]] += 1
+        # A section without a parent is a window of its own with several tabs, which imgui may
+        # write before the dock space.
+        dock_spaces += node["kind"] == "DockSpace"
         children[node["id"]] = 0
         if node["split"]:
             splits.add(node["id"])
-    if not children or any(children[split] != 2 for split in splits):
+    if dock_spaces != 1 or any(children[split] != 2 for split in splits):
         return False
     return any(dock in children for dock in _DOCK_ID.findall(text))

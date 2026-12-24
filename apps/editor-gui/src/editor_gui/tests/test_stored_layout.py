@@ -138,6 +138,49 @@ def test_restarts_keep_moved_tabs_and_section_heights(
         assert share == pytest.approx(200 / 700, abs=0.01)
 
 
+def _tabs_in_windows_of_their_own() -> None:
+    """As the user does: Device and Comment dragged out into one window, and three more tabs
+    into another, which is split."""
+    internal = imgui.internal
+    for names, split in (
+        (("device", "comment"), False),
+        (("editor", "operations"), True),
+    ):
+        window = internal.dock_builder_add_node(0)
+        internal.dock_builder_set_node_pos(window, imgui.ImVec2(200, 150))
+        internal.dock_builder_set_node_size(window, imgui.ImVec2(400, 300))
+        sections = [window, window]
+        if split:
+            halves = internal.dock_builder_split_node(window, imgui.Dir.left, 0.5)
+            sections = [halves.id_at_dir, halves.id_at_opposite_dir]
+        for name, section in zip(names, sections, strict=True):
+            internal.dock_builder_dock_window(f"{name.title()}###{name}", section)
+        internal.dock_builder_finish(window)
+
+
+def test_tabs_dragged_out_into_windows_of_their_own_stay_there(
+    process: ProcessPoolExecutor, tmp_path: Path
+) -> None:
+    ini = tmp_path / "layout.ini"
+    process.submit(_start, ini, _PANELS, _tabs_in_windows_of_their_own).result()
+    for _ in range(2):
+        stored = ini.read_text(encoding="utf-8")
+        nodes = [
+            line for line in stored.splitlines() if line.lstrip().startswith("Dock")
+        ]
+        nodes = [line for line in nodes if " ID=" in line]
+        without_parent = [line for line in nodes if " Parent=" not in line]
+        # The dock space and the two windows, one of them before it.
+        assert len(without_parent) == 3
+        assert without_parent[0].lstrip().startswith("DockNode")
+        assert not drop_damaged_layout(ini)
+        assert ini.read_text(encoding="utf-8") == stored
+        beside, _, _ = process.submit(_start, ini, _PANELS).result()
+        assert beside["comment"] == "device"
+        assert beside["editor"] == "editor"
+        assert beside["operations"] == "operations"
+
+
 def test_a_new_panel_gets_its_section(
     process: ProcessPoolExecutor, tmp_path: Path
 ) -> None:
@@ -320,6 +363,7 @@ def test_a_usable_layout_file_is_left_as_it_is(
     ("old", "new"),
     [
         ("DockSpace ", "DockNode  "),  # no dock space
+        ("  DockNode    ID=0x00000002 Parent=0xAFC85805", "DockSpace ID=0x00000002"),
         ("Parent=0x00000001 SizeRef=447,554", "Parent=0x00000009 SizeRef=447,554"),
         ("ID=0x00000001 Parent=0xAFC85805", "ID=0x00000001 Parent=0x00000003"),
         ("ID=0x00000004", "ID=0x00000003"),  # two with one id
