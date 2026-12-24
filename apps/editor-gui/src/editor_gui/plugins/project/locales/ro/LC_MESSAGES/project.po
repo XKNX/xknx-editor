@@ -5649,6 +5649,9 @@ msgstr "Unele zone se pierd, deoarece nu toate zonele noi au putut fi create."
 msgid "Some devices will get lost, because their group objects can not be associated with extended group addresses."
 msgstr "Unele dispozitive se pierd, deoarece obiectele lor de comunicare nu pot fi asociate cu adrese de grup extinse."
 
+msgid "Some devices will get lost, because their product data is missing."
+msgstr "Unele dispozitive se pierd, deoarece datele lor de produs lipsesc."
+
 msgid "Some lines get lost, because not all new lines could be created."
 msgstr "Unele linii se pierd, deoarece nu toate liniile noi au putut fi create."
 

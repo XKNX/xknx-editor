@@ -5630,6 +5630,9 @@ msgstr "Alcune aree vanno perse, perché non è stato possibile creare tutte le 
 msgid "Some devices will get lost, because their group objects can not be associated with extended group addresses."
 msgstr "Alcuni dispositivi andranno persi, perché i loro oggetti di comunicazione non possono essere associati a indirizzi di gruppo estesi."
 
+msgid "Some devices will get lost, because their product data is missing."
+msgstr "Alcuni dispositivi andranno persi, perché mancano i loro dati di prodotto."
+
 msgid "Some lines get lost, because not all new lines could be created."
 msgstr "Alcune linee vanno perse, perché non è stato possibile creare tutte le nuove linee."
 

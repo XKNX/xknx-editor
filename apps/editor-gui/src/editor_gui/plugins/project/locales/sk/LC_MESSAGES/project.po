@@ -5649,6 +5649,9 @@ msgstr "Niektoré oblasti sa stratia, pretože nebolo možné vytvoriť všetky 
 msgid "Some devices will get lost, because their group objects can not be associated with extended group addresses."
 msgstr "Niektoré zariadenia sa stratia, pretože ich skupinové objekty nemožno priradiť k rozšíreným skupinovým adresám."
 
+msgid "Some devices will get lost, because their product data is missing."
+msgstr "Niektoré zariadenia sa stratia, pretože chýbajú ich produktové údaje."
+
 msgid "Some lines get lost, because not all new lines could be created."
 msgstr "Niektoré línie sa stratia, pretože nebolo možné vytvoriť všetky nové línie."
 

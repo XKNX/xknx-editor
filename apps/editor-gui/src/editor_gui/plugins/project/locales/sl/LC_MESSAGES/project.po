@@ -5710,6 +5710,9 @@ msgstr "Nekatera področja se izgubijo, ker vseh novih področij ni bilo mogoče
 msgid "Some devices will get lost, because their group objects can not be associated with extended group addresses."
 msgstr "Nekatere naprave se izgubijo, ker njihovih komunikacijskih objektov ni mogoče povezati z razširjenimi skupinskimi naslovi."
 
+msgid "Some devices will get lost, because their product data is missing."
+msgstr "Nekatere naprave se izgubijo, ker ni njihovih podatkov izdelka."
+
 msgid "Some lines get lost, because not all new lines could be created."
 msgstr "Nekatere linije se izgubijo, ker vseh novih linij ni bilo mogoče ustvariti."
 

@@ -5589,6 +5589,9 @@ msgstr "Egyes területek elvesznek, mert nem minden új területet sikerült lé
 msgid "Some devices will get lost, because their group objects can not be associated with extended group addresses."
 msgstr "Egyes készülékek elvesznek, mert a kommunikációs objektumaikat nem lehet bővített csoportcímekhez rendelni."
 
+msgid "Some devices will get lost, because their product data is missing."
+msgstr "Egyes készülékek elvesznek, mert hiányoznak a termékadataik."
+
 msgid "Some lines get lost, because not all new lines could be created."
 msgstr "Egyes vonalak elvesznek, mert nem minden új vonalat sikerült létrehozni."
 

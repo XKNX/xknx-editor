@@ -5623,6 +5623,9 @@ msgstr "Некоторые области теряются, так как не �
 msgid "Some devices will get lost, because their group objects can not be associated with extended group addresses."
 msgstr "Некоторые устройства будут потеряны, так как их групповые объекты нельзя связать с расширенными групповыми адресами."
 
+msgid "Some devices will get lost, because their product data is missing."
+msgstr "Некоторые устройства будут потеряны, так как отсутствуют данные их продуктов."
+
 msgid "Some lines get lost, because not all new lines could be created."
 msgstr "Некоторые линии теряются, так как не все новые линии удалось создать."
 

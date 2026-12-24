@@ -5496,6 +5496,9 @@ msgstr "新しいエリアをすべて作成できなかったため、一部の
 msgid "Some devices will get lost, because their group objects can not be associated with extended group addresses."
 msgstr "グループ・オブジェクトを拡張グループ・アドレスに割り当てられないため、一部のデバイスが失われます。"
 
+msgid "Some devices will get lost, because their product data is missing."
+msgstr "製品データがないため、一部のデバイスが失われます。"
+
 msgid "Some lines get lost, because not all new lines could be created."
 msgstr "新しいラインをすべて作成できなかったため、一部のラインが失われます。"
 

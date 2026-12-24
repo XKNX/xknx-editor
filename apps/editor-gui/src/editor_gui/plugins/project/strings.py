@@ -2823,6 +2823,10 @@ class ProjectStrings:
         )
 
     @property
+    def COPY_LOST_PRODUCT_DATA(self) -> str:
+        return _("Some devices will get lost, because their product data is missing.")
+
+    @property
     def COPY_CONTINUE(self) -> str:
         return _("Do you want to continue?")
 

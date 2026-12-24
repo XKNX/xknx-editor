@@ -5587,6 +5587,9 @@ msgstr "Sum svæði glatast, því ekki var hægt að búa til öll ný svæði.
 msgid "Some devices will get lost, because their group objects can not be associated with extended group addresses."
 msgstr "Sum tæki glatast, því ekki er hægt að tengja samskiptahluti þeirra við útvíkkuð hópvistföng."
 
+msgid "Some devices will get lost, because their product data is missing."
+msgstr "Sum tæki glatast, því vörugögn þeirra vantar."
+
 msgid "Some lines get lost, because not all new lines could be created."
 msgstr "Sumar línur glatast, því ekki var hægt að búa til allar nýjar línur."
 

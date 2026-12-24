@@ -5692,6 +5692,9 @@ msgstr "Einige Bereiche gehen verloren, weil nicht alle neuen Bereiche angelegt 
 msgid "Some devices will get lost, because their group objects can not be associated with extended group addresses."
 msgstr "Einige Geräte gehen verloren, weil ihre Kommunikationsobjekte nicht erweiterten Gruppenadressen zugeordnet werden können."
 
+msgid "Some devices will get lost, because their product data is missing."
+msgstr "Einige Geräte gehen verloren, weil ihre Produktdaten fehlen."
+
 msgid "Some lines get lost, because not all new lines could be created."
 msgstr "Einige Linien gehen verloren, weil nicht alle neuen Linien angelegt werden konnten."
 

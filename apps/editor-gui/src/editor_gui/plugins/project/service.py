@@ -7475,6 +7475,8 @@ class ProjectService(
             lambda source, node_id, targets: self.copy_plugin_groups(
                 node_id, targets, plugin_data(source.id), on_lost
             ),
+            self._has_product_data,
+            self._copy_fits,
         )
 
     def paste(
@@ -7532,9 +7534,9 @@ class ProjectService(
         ``options.source`` (devices by node id) with what is in them and their group addresses
         as ``options`` say (see :mod:`.extended_copy`). One undo step; the ids of the copies.
         Raises ``PasteError`` ("lost_group_addresses", "lost_devices", "lost_segments",
-        "lost_lines", "lost_areas") when not everything can be created and ``accept_losses``
-        is not set (nothing is changed then), ``CopyOptionsError`` for options that cannot be
-        used, ``KeyError`` for an unknown element or target, ``MediumError`` when the medium
+        "lost_lines", "lost_areas", "lost_product_data", "group_ranges") when not everything can
+        be created and ``accept_losses`` is not set (nothing is changed then),
+        ``CopyOptionsError`` for options that cannot be used, ``KeyError`` for an unknown element or target, ``MediumError`` when the medium
         rules refuse a copy and ``SecurityTablesFull`` when the security tables of a device
         have no room for it (nothing is changed then). ``on_lost`` is told what the copied
         devices do not get (see :meth:`copy_plugin_data`)."""
@@ -7549,7 +7551,9 @@ class ProjectService(
                 ("lost_lines", plan.lost_lines),
                 ("lost_segments", plan.lost_segments),
                 ("lost_devices", plan.lost_devices),
+                ("lost_product_data", plan.lost_product_data),
                 ("lost_group_addresses", plan.lost_group_addresses),
+                ("group_ranges", plan.lost_group_ranges),
             ):
                 if lost:
                     raise PasteError(reason)
@@ -7734,6 +7738,29 @@ class ProjectService(
         paster = self._paster()
         return paster.target_name(target) if paster is not None else ""
 
+    def _has_product_data(self, source: "DeviceRow") -> bool:
+        """Whether :meth:`_paste_device` can copy ``source``: its application is loaded, or its
+        product has none."""
+        return all(source.id != device.node_id for device in self.unloaded_devices)
+
+    def _copy_fits(
+        self, source: "DeviceRow", segment_id: int | None, medium: str
+    ) -> bool:
+        """Whether a copy of ``source`` can go to the segment (None: a new one) of ``medium``. A
+        coupler is taken to fit a new one, which is made like that of its source."""
+        program = source.hardware2program_ref_id
+        if segment_id is not None:
+            try:
+                self.check_device_medium(program, segment_id, source.name)
+            except MediumError:
+                return False
+            return True
+        profile = self._catalog.program_media(program) if program else None
+        if profile is None:
+            return True
+        media, coupler = profile
+        return coupler or not media or device_fits(medium, media)
+
     def _paste_device(
         self,
         source: "DeviceRow",
@@ -7752,7 +7779,9 @@ class ProjectService(
         app = self._resolve_app(
             source.hardware2program_ref_id, source.application_program_ref_id
         )
-        if app is None:
+        if app is None and not self._without_application(
+            source.hardware2program_ref_id
+        ):
             self._log.warning("cannot copy: application not resolved", device=source.id)
             return None
         copied = self.copied_data(source, include_active=True)

@@ -5495,6 +5495,9 @@ msgstr "由于未能创建所有新区域，部分区域将丢失。"
 msgid "Some devices will get lost, because their group objects can not be associated with extended group addresses."
 msgstr "由于设备的组对象无法关联到扩展组地址，部分设备将丢失。"
 
+msgid "Some devices will get lost, because their product data is missing."
+msgstr "由于缺少产品数据，部分设备将丢失。"
+
 msgid "Some lines get lost, because not all new lines could be created."
 msgstr "由于未能创建所有新支线，部分支线将丢失。"
 

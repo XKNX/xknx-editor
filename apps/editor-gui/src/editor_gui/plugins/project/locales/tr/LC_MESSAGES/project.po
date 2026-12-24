@@ -5561,6 +5561,9 @@ msgstr "Tüm yeni alanlar oluşturulamadığı için bazı alanlar kaybolur."
 msgid "Some devices will get lost, because their group objects can not be associated with extended group addresses."
 msgstr "Grup nesneleri genişletilmiş grup adresleriyle ilişkilendirilemediği için bazı cihazlar kaybolur."
 
+msgid "Some devices will get lost, because their product data is missing."
+msgstr "Ürün verileri eksik olduğu için bazı cihazlar kaybolur."
+
 msgid "Some lines get lost, because not all new lines could be created."
 msgstr "Tüm yeni linyeler oluşturulamadığı için bazı linyeler kaybolur."
 

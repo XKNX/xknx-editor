@@ -5622,6 +5622,9 @@ msgstr "Některé oblasti se ztratí, protože nebylo možné vytvořit všechny
 msgid "Some devices will get lost, because their group objects can not be associated with extended group addresses."
 msgstr "Některá zařízení se ztratí, protože jejich skupinové objekty nelze přiřadit k rozšířeným skupinovým adresám."
 
+msgid "Some devices will get lost, because their product data is missing."
+msgstr "Některá zařízení se ztratí, protože chybí jejich produktová data."
+
 msgid "Some lines get lost, because not all new lines could be created."
 msgstr "Některé linie se ztratí, protože nebylo možné vytvořit všechny nové linie."
 

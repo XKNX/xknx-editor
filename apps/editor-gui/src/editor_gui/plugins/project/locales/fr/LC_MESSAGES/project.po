@@ -5629,6 +5629,9 @@ msgstr "Certaines zones sont perdues, car toutes les nouvelles zones n'ont pas p
 msgid "Some devices will get lost, because their group objects can not be associated with extended group addresses."
 msgstr "Certains participants seront perdus, car leurs objets de groupe ne peuvent pas être associés à des adresses de groupe étendues."
 
+msgid "Some devices will get lost, because their product data is missing."
+msgstr "Certains participants seront perdus, car leurs données produit sont manquantes."
+
 msgid "Some lines get lost, because not all new lines could be created."
 msgstr "Certaines lignes sont perdues, car toutes les nouvelles lignes n'ont pas pu être créées."
 
