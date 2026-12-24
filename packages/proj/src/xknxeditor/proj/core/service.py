@@ -21,6 +21,7 @@ import secrets
 import sqlite3
 import unicodedata
 import zipfile
+from bisect import bisect_left
 from collections.abc import Callable, Collection, Generator, Iterable, Mapping, Sequence
 from copy import deepcopy
 from dataclasses import dataclass, field, replace
@@ -204,6 +205,7 @@ from xknxeditor.proj.core.ga_security import (
     linked_devices,
     loaded_key_devices,
     modes_changed_by_move,
+    portions,
     project_security,
     secure_commissioned,
     secured_group_addresses,
@@ -318,6 +320,16 @@ _BACKBONE_KEY_NEEDS_PASSWORD = "a backbone key is stored with the project passwo
 DEFAULT_MULTICAST_ADDRESS = "224.0.23.12"
 
 
+@dataclass(frozen=True)
+class _ListedAddresses:
+    """The group addresses as :meth:`ProjectService.grouped_addresses` gave them last, with what
+    was read for them: the group objects linked to each, and which are secured."""
+
+    infos: list[tuple[int, GroupAddressInfo]]
+    links: dict[int, list[int]]
+    secured: set[int]
+
+
 @dataclass
 class _Open:
     engine: Engine
@@ -331,6 +343,8 @@ class _Open:
     password: str | None = None
     # Tells the open file from another one at its path (see :func:`_file_id`).
     file_id: tuple[int, int] | None = None
+    # None when nothing is known of what changed since: then all of them are read.
+    listed: _ListedAddresses | None = None
 
 
 def _file_id(path: Path) -> tuple[int, int] | None:
@@ -7518,7 +7532,9 @@ class ProjectService:
 
     def grouped_addresses(self, project_id: str) -> list[tuple[int, GroupAddressInfo]]:
         """Every group address as :meth:`group_addresses` gives it, with the id of its group:
-        :meth:`group_ranges` can build the tree from it without reading the addresses again."""
+        :meth:`group_ranges` can build the tree from it without reading the addresses again.
+        The entries an edit left as they are stay the same objects, and with all of them so does
+        the list: neither is to be changed."""
         return self._ga_infos(self._state(project_id))
 
     def address_writes(self, project_id: str) -> int:
@@ -7876,9 +7892,9 @@ class ProjectService:
         ga = state.session.get(GroupAddress, group_address_id)
         if ga is None:
             raise KeyError(f"No group address with id {group_address_id}")
-        return self._ga_info(
-            ga, self._style(state), secured_group_addresses(state.session)
-        )
+        # As much as the list needs, which is mostly read after the same edit.
+        security = project_security(state.session, for_tables=True)
+        return self._ga_info(ga, self._style(state), security.secured_anywhere)
 
     def next_free_group_address(
         self, project_id: str, installation: int, *, start: int = 1
@@ -8000,6 +8016,9 @@ class ProjectService:
     def _ga_info(
         self, ga: GroupAddress, style: GroupAddressStyle, secured: set[int]
     ) -> GroupAddressInfo:
+        """The group address, ``secured`` being those a security table can hold that are
+        secured (see :class:`.ga_security.ProjectSecurity`): any other is with ``On`` only."""
+        mode = effective_mode(ga)
         return GroupAddressInfo(
             id=ga.id,
             address=ga.address,
@@ -8009,9 +8028,9 @@ class ProjectService:
             links=[link.com_object_id for link in ga.links],
             description=ga.description,
             comment=ga.comment,
-            data_secure=ga.id in secured,
+            data_secure=mode == "On" or ga.id in secured,
             security_mode=ga.security_mode,
-            effective_security_mode=effective_mode(ga),
+            effective_security_mode=mode,
             forced_by=_forced_by(ga.group_range),
             central=ga.central,
             unfiltered=ga.unfiltered,
@@ -8021,20 +8040,90 @@ class ProjectService:
 
     def _ga_infos(self, state: _Open) -> list[tuple[int, GroupAddressInfo]]:
         """Every group address as :meth:`_ga_info` gives it, with the id of its group, in the
-        order of the ids. Only the groups are read as database objects, there are few of them:
-        one per address and link would take several times as long, and this runs after every
-        edit."""
+        order of the ids. This runs after every edit, and few of them change with it: only those
+        are read again that were written, are linked to other group objects or are secured now
+        and were not (or the other way round)."""
         session = state.session
-        style = self._style(state)
-        secured = secured_group_addresses(session)
-        ranges = session.query(GroupRange).all()
-        forced = {row.id: _forced_by(row) for row in ranges}
-        written = {row.id: _written_from(row) for row in ranges}
+        # Those left out of it are secured with Security ``On`` only, see _ga_info.
+        secured = project_security(session, for_tables=True).secured_anywhere
         links: dict[int, list[int]] = {}
         for ga_id, com_object_id in session.query(
             ComObjectLink.group_address_id, ComObjectLink.com_object_id
         ).order_by(ComObjectLink.id):
             links.setdefault(ga_id, []).append(com_object_id)
+        # What was waiting to be written has been by now. Should a read below fail, all are read
+        # the next time.
+        listed, state.listed = state.listed, None
+        writes = state.address_writes
+        changed, writes.changed = writes.changed, set()
+        infos: list[tuple[int, GroupAddressInfo]] | None = None
+        if listed is not None and changed is not None:
+            changed |= secured ^ listed.secured
+            changed |= {
+                ga_id
+                for ga_id in links.keys() | listed.links.keys()
+                if links.get(ga_id) != listed.links.get(ga_id)
+            }
+            infos = self._renewed_ga_infos(state, listed.infos, changed, links, secured)
+        if infos is None:
+            infos = self._read_ga_infos(state, links, secured)
+        state.listed = _ListedAddresses(infos, links, secured)
+        return infos
+
+    def _renewed_ga_infos(
+        self,
+        state: _Open,
+        infos: list[tuple[int, GroupAddressInfo]],
+        changed: Collection[int],
+        links: Mapping[int, list[int]],
+        secured: Collection[int],
+    ) -> list[tuple[int, GroupAddressInfo]] | None:
+        """``infos`` with the ``changed`` group addresses read again; None when one of them is
+        not among them."""
+        if not changed:
+            return infos
+        renewed = infos.copy()
+        for entry in self._read_ga_infos(state, links, secured, changed):
+            ga_id = entry[1].id
+            place = bisect_left(infos, ga_id, key=lambda known: known[1].id)
+            if place == len(infos) or infos[place][1].id != ga_id:
+                return None
+            renewed[place] = entry
+        return renewed
+
+    def _read_ga_infos(
+        self,
+        state: _Open,
+        links: Mapping[int, list[int]],
+        secured: Collection[int],
+        ga_ids: Collection[int] | None = None,
+    ) -> list[tuple[int, GroupAddressInfo]]:
+        """The group addresses, or those with the ids, for :meth:`_ga_infos`. Only the groups are
+        read as database objects, there are few of them: one per address and link would take
+        several times as long."""
+        session = state.session
+        style = self._style(state)
+        ranges = session.query(GroupRange).all()
+        forced = {row.id: _forced_by(row) for row in ranges}
+        written = {row.id: _written_from(row) for row in ranges}
+        rows = session.query(
+            GroupAddress.id,
+            GroupAddress.group_range_id,
+            GroupAddress.address,
+            GroupAddress.name,
+            GroupAddress.datapoint_type,
+            GroupAddress.description,
+            GroupAddress.comment,
+            GroupAddress.security_mode,
+            GroupAddress.central,
+            GroupAddress.unfiltered,
+            GroupAddress.written_by_another_program,
+        ).order_by(GroupAddress.id)
+        found = (
+            [rows]
+            if ga_ids is None
+            else [rows.filter(GroupAddress.id.in_(ids)) for ids in portions(ga_ids)]
+        )
         infos: list[tuple[int, GroupAddressInfo]] = []
         for (
             ga_id,
@@ -8048,20 +8137,9 @@ class ProjectService:
             central,
             unfiltered,
             written_by_another_program,
-        ) in session.query(
-            GroupAddress.id,
-            GroupAddress.group_range_id,
-            GroupAddress.address,
-            GroupAddress.name,
-            GroupAddress.datapoint_type,
-            GroupAddress.description,
-            GroupAddress.comment,
-            GroupAddress.security_mode,
-            GroupAddress.central,
-            GroupAddress.unfiltered,
-            GroupAddress.written_by_another_program,
-        ).order_by(GroupAddress.id):
+        ) in itertools.chain.from_iterable(found):
             forced_by = forced[range_id]
+            mode = forced_by.mode if forced_by is not None else security_mode
             info = GroupAddressInfo(
                 id=ga_id,
                 address=address,
@@ -8071,11 +8149,9 @@ class ProjectService:
                 links=links.get(ga_id, []),
                 description=description,
                 comment=comment,
-                data_secure=ga_id in secured,
+                data_secure=mode == "On" or ga_id in secured,
                 security_mode=security_mode,
-                effective_security_mode=(
-                    forced_by.mode if forced_by is not None else security_mode
-                ),
+                effective_security_mode=mode,
                 forced_by=forced_by,
                 central=central,
                 unfiltered=unfiltered,

@@ -134,17 +134,22 @@ class _Project:
     def fresh(self) -> Any:
         """The list and the trees, with nothing used that was read before."""
         svc, pid = self.svc, self.pid
-        svc._state(pid).session.expire_all()  # pyright: ignore[reportPrivateUsage]
+        state = svc._state(pid)  # pyright: ignore[reportPrivateUsage]
+        state.session.expire_all()
+        state.listed = None
         svc.set_security_context(pid, _Couplers())
         return svc.grouped_addresses(pid), [
             svc.group_ranges(pid, inst.index) for inst in svc.installations(pid)
         ]
 
     def check(self, step: str) -> None:
-        """Compare what the view shows with a new read, and note whether it was kept."""
+        """Compare what the view shows with a new read, and note whether it was kept. The
+        changed addresses alone read again give the same as well."""
         count = self.svc.address_writes(self.pid)
         kept = count == self.at
+        listed = self.svc.grouped_addresses(self.pid)
         fresh = self.fresh()
+        assert listed == fresh[0], step
         if kept:
             assert self.shown == fresh, step
         self.keeps[step] = kept
