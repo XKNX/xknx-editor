@@ -6,6 +6,7 @@ from __future__ import annotations
 import threading
 from collections.abc import Callable, Iterator
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any
 
 import pytest
@@ -18,6 +19,7 @@ from editor_gui.plugins.home_assistant.service import (
     GroupAddressUsage,
     HomeAssistantService,
 )
+from editor_gui.plugins.mcp.context import ProjectBusyError
 from editor_gui.plugins.mcp.server import build_server
 from editor_gui.plugins.mcp.tools import home_assistant as tools
 from editor_gui.plugins.project.project_model import BuiltProjectModel
@@ -43,7 +45,8 @@ class _Link:
         self.refuse: str | None = None
         self.projects: list[dict[str, Any]] = []
 
-    def receive(self) -> list[dict[str, Any]]:
+    def receive(self, generation: int) -> list[dict[str, Any]]:
+        assert generation == self.generation
         messages, self.inbox = self.inbox, []
         return messages
 
@@ -1029,3 +1032,254 @@ async def test_the_group_addresses_a_tunnel_lacks(
         with pytest.raises(Exception, match="not run inside Home Assistant"):
             await client.call_tool(tool, tunnel)
     project.close()
+
+
+def _reconnects(link: _Link, kind: str) -> Callable[[dict[str, Any]], bool]:
+    """The integration connects again when it gets a ``kind`` request, which is lost."""
+
+    def send(message: dict[str, Any]) -> bool:
+        if message["type"] != kind:
+            return _Link.send(link, message)
+        link.generation += 1
+        link.inbox = [{"type": "knx", "loaded": True, "project": None}]
+        return True
+
+    return send
+
+
+async def _room_with_a_socket(client: Client) -> dict[str, int]:
+    """A room with a socket, which becomes a switch."""
+    (house,) = (await _data(client, "project_spaces"))["items"]
+    room = await _data(
+        client,
+        "project_create_space",
+        space_type="Room",
+        name="Hall",
+        parent_id=house["id"],
+    )
+    ga = await _data(
+        client, "project_create_group_address", address="1/1/1", name="S", dpt="1.001"
+    )
+    function = await _data(
+        client,
+        "project_create_function",
+        space_id=room["space_id"],
+        name="Socket",
+        function_type="FT-10",
+    )
+    await _data(
+        client,
+        "project_add_function_group_address",
+        function_id=function["function_id"],
+        group_address_id=ga["group_address_id"],
+        role="SwitchOnOff",
+    )
+    return {"space_id": room["space_id"], "function_id": function["function_id"]}
+
+
+@pytest.mark.parametrize(
+    ("tool", "kind"),
+    [
+        ("home_assistant_use_project", "set_project"),
+        ("home_assistant_load_telegrams", "telegram_history"),
+        ("home_assistant_apply_areas", "apply_areas"),
+        ("home_assistant_entities", "check_entities"),
+        ("home_assistant_create_entities", "create_entities"),
+        ("home_assistant_set_time_server", "set_time_server"),
+        ("home_assistant_send_keys", "set_keyring"),
+    ],
+)
+async def test_a_request_lost_with_the_connection_is_no_success(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, tool: str, kind: str
+) -> None:
+    mcp, service, link = _server(tmp_path, monkeypatch)
+    lose = _reconnects(link, kind)
+
+    def send(message: dict[str, Any]) -> bool:
+        if message["type"] == "check_entities" and kind != "check_entities":
+            checks = {e["key"]: None for e in message["entities"]}
+            link.inbox.append({"type": "result", "id": message["id"], "checks": checks})
+            return True
+        return lose(message)
+
+    monkeypatch.setattr(link, "send", send)
+
+    def window(_value: object) -> None:
+        pass
+
+    service.on_history = service.on_areas_applied = window
+    service.on_entities_created = window
+    async with Client(mcp) as client:
+        await _data(client, "project_new", path=str(tmp_path / "p.xknx"))
+        await _room_with_a_socket(client)
+        with pytest.raises(Exception, match="connection to Home Assistant was lost"):
+            await client.call_tool(tool, {})
+    # The window listens again.
+    assert service.on_history is window
+    assert service.on_areas_applied is window
+    assert service.on_entities_created is window
+
+
+async def test_a_busy_project_only_delays_the_answer(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    ctx_holder: list[Any] = []
+    build = _build_ctx
+
+    def kept(path: Path) -> Any:
+        ctx_holder.append(build(path))
+        return ctx_holder[-1]
+
+    monkeypatch.setattr(f"{__name__}._build_ctx", kept)
+    mcp, service, link = _server(tmp_path, monkeypatch)
+    (ctx,) = ctx_holder
+    run_locked, asked = ctx.run_locked, 0
+
+    def busy_once(fn: Callable[[], Any], **options: Any) -> Any:
+        nonlocal asked
+        asked += 1
+        # The request is the first call, the first look for its answer the second one.
+        if asked == 2:
+            raise ProjectBusyError("project busy")
+        return run_locked(fn, **options)
+
+    monkeypatch.setattr(tools.time, "sleep", lambda _s: run_locked(service.poll))
+    async with Client(mcp) as client:
+        monkeypatch.setattr(ctx, "run_locked", busy_once)
+        assert await _data(client, "home_assistant_load_telegrams") == {"loaded": 2}
+    assert asked == 3
+    assert link.inbox == []
+
+
+async def test_home_assistant_that_does_not_answer(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    mcp, service, link = _server(tmp_path, monkeypatch)
+    monkeypatch.setattr(link, "send", lambda _message: True)
+    now = iter(range(0, 10_000, 50))
+    clock = SimpleNamespace(
+        monotonic=lambda: float(next(now)), sleep=lambda _seconds: service.poll()
+    )
+    monkeypatch.setattr(tools, "time", clock)
+    async with Client(mcp) as client:
+        with pytest.raises(Exception, match="did not answer in time"):
+            await client.call_tool("home_assistant_load_telegrams", {})
+        # The first request is open still.
+        with pytest.raises(Exception, match="cannot be asked now"):
+            await client.call_tool("home_assistant_load_telegrams", {})
+    assert service.on_history is None
+
+
+async def test_what_home_assistant_refuses_is_told(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    mcp, service, link = _server(tmp_path, monkeypatch)
+    refused: dict[str, Any] = {}
+
+    def send(message: dict[str, Any]) -> bool:
+        answer = {"type": "result", "id": message["id"], "error": None}
+        if message["type"] == "check_entities":
+            answer["checks"] = {e["key"]: None for e in message["entities"]}
+        elif message["type"] == "create_entities" and "errors" in refused:
+            answer["errors"] = {e["key"]: "taken" for e in message["entities"]}
+        else:
+            answer["error"] = "not allowed"
+        link.inbox.append(answer)
+        return True
+
+    monkeypatch.setattr(link, "send", send)
+    async with Client(mcp) as client:
+        await _data(client, "project_new", path=str(tmp_path / "p.xknx"))
+        await _room_with_a_socket(client)
+        for tool in (
+            "home_assistant_apply_areas",
+            "home_assistant_create_entities",
+            "home_assistant_set_time_server",
+            "home_assistant_send_keys",
+        ):
+            with pytest.raises(Exception, match="not allowed"):
+                await client.call_tool(tool, {})
+        refused["errors"] = True
+        result = await _data(client, "home_assistant_create_entities")
+        assert result["created"] == 0
+        assert [(i["state"], i["reason"]) for i in result["items"]] == [
+            ("new", "taken")
+        ]
+        # Not connected: not the error of the request before.
+        link.connected = False
+        link.generation += 1
+        service.poll()
+        for tool in ("home_assistant_set_time_server", "home_assistant_send_keys"):
+            with pytest.raises(Exception, match="cannot be asked now"):
+                await client.call_tool(tool, {})
+        with pytest.raises(Exception, match="is not connected"):
+            await client.call_tool("home_assistant_entities", {})
+        with pytest.raises(Exception, match="not set up or not connected"):
+            await client.call_tool("home_assistant_time_server", {})
+    assert service.request_error is None
+
+
+async def test_what_is_not_offered_is_refused_and_nothing_is_done(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    mcp, service, link = _server(tmp_path, monkeypatch)
+    sent: list[str] = []
+
+    def send(message: dict[str, Any]) -> bool:
+        if message["type"] == "check_entities":
+            checks = {e["key"]: None for e in message["entities"]}
+            link.inbox.append({"type": "result", "id": message["id"], "checks": checks})
+        else:
+            sent.append(message["type"])
+        return True
+
+    monkeypatch.setattr(link, "send", send)
+    async with Client(mcp) as client:
+        await _data(client, "project_new", path=str(tmp_path / "p.xknx"))
+        ids = await _room_with_a_socket(client)
+        guid = service.project_guid()
+        link.inbox += [
+            {
+                "type": "areas",
+                "floors": [],
+                "areas": [{"area_id": "bath", "name": "Bad", "floor_id": None}],
+                "links": {},
+            },
+            {
+                "type": "entity_links",
+                "links": {f"{guid}:function:999": "light.gone"},
+                "configs": {},
+            },
+        ]
+        service.poll()
+        service.usage = {0x0A03: GroupAddressUsage(sends=True)}
+        project = service._project  # pyright: ignore[reportPrivateUsage]
+        before = project.history()
+        for tool, args, match in (
+            ("apply_areas", {"space_ids": [ids["space_id"], 999]}, "space_id: 999"),
+            ("add_spaces", {"ha_ids": ["bath", "attic"]}, "attic"),
+            ("add_group_addresses", {"group_addresses": ["1/2/3", "9/9/9"]}, "9/9/9"),
+            (
+                "create_entities",
+                {"function_ids": [ids["function_id"], 999]},
+                "function_id: 999",
+            ),
+            ("update_entities", {"function_ids": [999]}, "function_id: 999"),
+            ("update_entities", {}, "nothing to update"),
+            (
+                "remove_entities",
+                {"entity_ids": ["light.gone", "light.mine"]},
+                "removed function: light.mine$",
+            ),
+            ("remove_entities", {"entity_ids": []}, "at least one"),
+        ):
+            with pytest.raises(Exception, match=match):
+                await client.call_tool(f"home_assistant_{tool}", args)
+        assert sent == []
+        assert project.history() == before
+        # What is offered is taken, in one undo step.
+        added = await _data(
+            client, "home_assistant_add_group_addresses", group_addresses=["1/2/3"]
+        )
+        assert (added["added"], added["items"]) == (1, [])
+        assert len(project.history()) == len(before) + 1

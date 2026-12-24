@@ -252,6 +252,38 @@ async def test_repeated_nak_exhausts_the_same_transport_budget() -> None:
     await _assert_closed(peer, connection)
 
 
+async def test_a_key_that_did_not_arrive_is_not_in_the_error() -> None:
+    """The errors reach the window and the log."""
+    key = bytes(range(16))
+    write = apci.PropertyValueWrite(object_index=5, property_id=56, data=key)
+    texts: list[str] = []
+
+    async def fails(answer: Callable[[Telegram], None]) -> None:
+        peer = _Peer()
+        connection = await peer.connect()
+        peer.on_data = answer.__get__(peer)
+        with pytest.raises(ManagementConnectionError) as caught:
+            await connection.send_data(write)
+        texts.append(str(caught.value))
+
+    def refuse(peer: _Peer, _telegram: Telegram) -> None:
+        peer.receive(tpci.TNak(0))
+
+    def ignore(_peer: _Peer, _telegram: Telegram) -> None: ...
+
+    def lose(_peer: _Peer, telegram: Telegram) -> None:
+        raise ConfirmationError(f"timed out for {telegram}")
+
+    def break_off(_peer: _Peer, telegram: Telegram) -> None:
+        raise CommunicationError(f"could not send {telegram}")
+
+    for answer in (refuse, ignore, lose, break_off):
+        await fails(answer)
+    for text in texts:
+        assert 'property_id="56"' in text
+        assert key.hex() not in text
+
+
 @pytest.mark.parametrize("before_disconnect", ["nothing", "ack", "response", "both"])
 async def test_peer_disconnect_stops_pending_send_even_with_completed_waiters(
     before_disconnect: str,

@@ -191,3 +191,171 @@ def test_empty_log_and_unavailable_backend(
     _draw_log(ProjectLogPanel(list))
     assert S.PROJECT_LOG_EMPTY in log_text
     assert S.PROJECT_LOG_NO_BACKEND in log_text
+
+
+def test_entries_of_one_second_are_in_their_order() -> None:
+    """The fraction of a second is written without trailing zeros."""
+    dates = [f"2026-01-01T10:00:0{end}" for end in ("0Z", "0.25Z", "0.5Z", "1Z")]
+    traces = [_trace(date, "anna", "") for date in (dates[i] for i in (2, 0, 3, 1))]
+    panel = ProjectLogPanel(lambda: traces)
+    panel._sort_desc = False
+    assert [t.date for t in panel._rows(traces, "")] == dates
+
+
+def test_encrypted_comments_are_named_sorted_and_filtered_as_shown(
+    log_text: list[str], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    traces = [
+        ProjectTrace("2026-01-01", "anna", "c2VjcmV0", encrypted=True),
+        ProjectTrace("2026-01-02", "ben", "zzz", comment_plain="Zone added"),
+        ProjectTrace("2026-01-03", "carl", "Added by hand"),
+    ]
+    disabled: list[str] = []
+    draw = imgui.text_disabled
+
+    def record(text: str) -> None:
+        disabled.append(text)
+        draw(text)
+
+    monkeypatch.setattr(imgui, "text_disabled", record)
+    panel = ProjectLogPanel(lambda: traces)
+    _draw_log(panel)
+    assert disabled == [S.PROJECT_LOG_ENCRYPTED_COMMENT]
+    assert "c2VjcmV0" not in log_text
+    panel._sort_key, panel._sort_desc = 2, False
+    shown = [panel._display(t) for t in panel._rows(traces, "")]
+    assert shown == sorted(shown, key=str.lower)
+    needle = S.PROJECT_LOG_ENCRYPTED_COMMENT.lower()
+    assert panel._rows(traces, needle) == traces[:1]
+    # Not what is stored: nobody sees that.
+    assert panel._rows(traces, "c2vj") == []
+    assert panel._rows(traces, "zzz") == []
+
+
+def test_a_comment_with_line_breaks_is_one_line_and_whole_in_the_tooltip(
+    log_text: list[str], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """All rows have the same height: the table works out from one row where the others are."""
+    comment = "Kitchen:\r\n  new sensor\nHall: " + "x" * 5000
+    traces = [_trace(f"2026-01-0{day}", "anna", comment) for day in (1, 2, 3)]
+    tops: list[float] = []
+    draw = imgui.text_unformatted
+
+    def record(text: str) -> None:
+        draw(text)
+        if imgui.table_get_column_index() == 2:
+            tops.append(imgui.get_item_rect_min().y)
+
+    monkeypatch.setattr(imgui, "text_unformatted", record)
+    tooltips: list[str] = []
+    monkeypatch.setattr(project_log, "wrapped_tooltip", tooltips.append)
+    monkeypatch.setattr(imgui, "is_item_hovered", lambda *_: True)
+    _draw_log(ProjectLogPanel(lambda: traces))
+    row = log_text[2]
+    assert row.startswith("Kitchen: new sensor Hall: xxx") and row.endswith("…")
+    assert len(row) < 1100
+    assert tops[2] - tops[1] == tops[1] - tops[0]
+    assert tooltips == [comment] * 3
+
+
+def test_only_the_entries_in_view_are_drawn(log_text: list[str]) -> None:
+    traces = [_trace(f"2026-01-01T{i:06}", "anna", f"c{i}") for i in range(100_000)]
+    panel = ProjectLogPanel(lambda: traces)
+    for _ in range(2):
+        log_text.clear()
+        _draw_log(panel)
+    assert 5 < len(log_text) // 3 < 60
+    assert log_text[2] == "c99999"
+
+
+@pytest.fixture
+def extraction(monkeypatch: pytest.MonkeyPatch) -> SimpleNamespace:
+    """The key extraction without the tools and the files it needs; ``answer`` is what comes out,
+    ``saved`` the keys stored, ``asked`` the assemblies read."""
+    state = SimpleNamespace(answer=None, saved=[], asked=[], chosen=["/x/common.dll"])
+
+    def extract(path: str) -> tuple[bytes, bytes, str]:
+        state.asked.append(path)
+        if isinstance(state.answer, Exception):
+            raise state.answer
+        return state.answer
+
+    def dialog(*_args: object) -> SimpleNamespace:
+        return SimpleNamespace(ready=lambda: True, result=lambda: state.chosen)
+
+    monkeypatch.setattr(project_log, "trace_key_available", lambda: bool(state.saved))
+    monkeypatch.setattr(project_log, "extraction_backend", lambda: "tool")
+    monkeypatch.setattr(project_log, "default_trace_dll_path", lambda: "")
+    monkeypatch.setattr(project_log.file_dialogs, "open_file", dialog)
+    monkeypatch.setattr(project_log, "extract_trace_key", extract)
+    monkeypatch.setattr(project_log.threading, "Thread", _Inline)
+    monkeypatch.setattr(
+        project_log.trace_key, "save_key", lambda *key: state.saved.append(key)
+    )
+    return state
+
+
+def test_an_extracted_key_is_stored_and_its_button_goes(
+    log_text: list[str], extraction: SimpleNamespace, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(project_log, "trace_key_available", lambda: False)
+    extraction.answer = (b"key", b"iv", "marker")
+    pressed = [True]
+    buttons: list[str] = []
+
+    def button(label: str, *_size: object) -> bool:
+        if label.startswith("#"):
+            return False  # the "x" of the filter
+        buttons.append(label)
+        return bool(pressed) and pressed.pop()
+
+    monkeypatch.setattr(imgui, "button", button)
+    panel = ProjectLogPanel(_traces)
+    _draw_log(panel)
+    assert buttons == [S.PROJECT_LOG_EXTRACT]
+    _draw_log(panel)
+    assert extraction.asked == ["/x/common.dll"]
+    assert extraction.saved == [(b"key", b"iv", "marker")]
+    assert not panel._extracting
+    monkeypatch.setattr(project_log, "trace_key_available", lambda: True)
+    buttons.clear()
+    _draw_log(panel)
+    assert buttons == []
+
+
+@pytest.mark.parametrize(
+    ("error", "text"),
+    [
+        (KeyExtractionError("no key inside"), "KeyExtractionError: no key inside"),
+        (TimeoutError(), "TimeoutError"),
+    ],
+    ids=["text", "no text"],
+)
+def test_a_failed_extraction_is_told_and_can_be_repeated(
+    log_text: list[str],
+    extraction: SimpleNamespace,
+    error: Exception,
+    text: str,
+) -> None:
+    extraction.answer = error
+    panel = ProjectLogPanel(_traces)
+    panel._begin_extract()
+    _draw_log(panel)
+    assert panel._error == text
+    assert not panel._extracting
+    extraction.answer = (b"key", b"iv", "marker")
+    panel._begin_extract()
+    _draw_log(panel)
+    assert panel._error is None
+    assert len(extraction.saved) == 1
+
+
+def test_a_canceled_file_dialog_starts_nothing(
+    log_text: list[str], extraction: SimpleNamespace
+) -> None:
+    extraction.chosen = []
+    panel = ProjectLogPanel(_traces)
+    panel._begin_extract()
+    _draw_log(panel)
+    assert extraction.asked == []
+    assert panel._dialog is None

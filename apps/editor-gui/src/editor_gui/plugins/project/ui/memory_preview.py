@@ -6,6 +6,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING
 
+from xknxeditor.proj.core.whole_file import write_whole
+
 if TYPE_CHECKING:
     from editor_gui.memory_read import PreviewSegment
     from xknxeditor.download.prepared import PreparedDownload
@@ -332,7 +334,7 @@ class MemoryPreviewWindow:
                 if not path.suffix:
                     path = Path(file_dialogs.with_extension(result, ".bin"))
                 try:
-                    path.write_bytes(self._save_data)
+                    write_whole(path, self._save_data)
                 except OSError as exc:
                     self._file_error = S.MEMORY_FILE_FAILED.format(error=exc)
         if self._ref_dialog is not None and self._ref_dialog.ready():

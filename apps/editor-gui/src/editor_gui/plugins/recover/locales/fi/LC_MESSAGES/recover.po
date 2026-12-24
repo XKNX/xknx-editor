@@ -260,11 +260,57 @@ msgstr "Lataa tuotetiedot versiolle %(version)s"
 msgid "Different application version: device %(installed)s, recovery %(used)s. Not added to the project automatically."
 msgstr "Poikkeava sovellusversio: laite %(installed)s, palautus %(used)s. Ei lisätä projektiin automaattisesti."
 
+msgid "Reading it again failed, the earlier result is kept: %(error)s"
+msgstr "Uudelleenluku epäonnistui, aiempi tulos säilytetään: %(error)s"
+
+msgid "Reading it again gave an incomplete result, the complete earlier one is kept."
+msgstr "Uudelleenluku antoi puutteellisen tuloksen, aiempi täydellinen tulos säilytetään."
+
 msgid "Not replaced in the project: the device added before was removed, or its address or product was changed. \"Add to Open Project\" adds the result as a new device."
 msgstr "Ei korvattu projektissa: aiemmin lisätty laite on poistettu tai sen osoitetta tai tuotetta on muutettu. ”Lisää avoimeen projektiin” lisää tuloksen uutena laitteena."
+
+msgid "Not replaced in the project: the device was downloaded securely, and its KNX Secure key would be deleted with it. The new result is kept here."
+msgstr "Ei korvattu projektissa: laite on ladattu suojatusti, ja sen KNX Secure -avain poistettaisiin sen mukana. Uusi tulos säilyy täällä."
 
 msgid "%(name)s is the open project and is not replaced. Choose another name."
 msgstr "%(name)s on avoin projekti, eikä sitä korvata. Valitse toinen nimi."
 
 msgid "The project could not be created: %(error)s"
 msgstr "Projektia ei voitu luoda: %(error)s"
+
+msgid "Recovered (parts not read)"
+msgstr "Palautettu (osia lukematta)"
+
+msgid "Could not be read: %(what)s"
+msgstr "Ei voitu lukea: %(what)s"
+
+msgid "group addresses"
+msgstr "ryhmäosoitteet"
+
+msgid "links of the group objects"
+msgstr "ryhmäobjektien linkit"
+
+msgid "flags of the group objects"
+msgstr "ryhmäobjektien liput"
+
+msgid "settings in memory area %(name)s"
+msgstr "asetukset muistialueella %(name)s"
+
+msgid "settings in property %(property)s of object %(object)s"
+msgstr "asetukset objektin %(object)s ominaisuudessa %(property)s"
+
+msgid "settings in property %(property)s of object type %(type)s, no. %(number)d"
+msgstr "asetukset objektityypin %(type)s (nro %(number)d) ominaisuudessa %(property)s"
+
+msgid "%(part)s (in part)"
+msgstr "%(part)s (osittain)"
+
+msgid "%(count)d more part"
+msgid_plural "%(count)d more parts"
+msgstr[0] "%(count)d muu osa"
+msgstr[1] "%(count)d muuta osaa"
+
+msgid "%(count)d device was added without the parts that could not be read; they are named in the Result column."
+msgid_plural "%(count)d devices were added without the parts that could not be read; they are named in the Result column."
+msgstr[0] "%(count)d laite lisättiin ilman osia, joita ei voitu lukea; ne näkyvät sarakkeessa ”Tulos”."
+msgstr[1] "%(count)d laitetta lisättiin ilman osia, joita ei voitu lukea; ne näkyvät sarakkeessa ”Tulos”."

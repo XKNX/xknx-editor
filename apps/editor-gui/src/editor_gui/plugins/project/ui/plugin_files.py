@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from concurrent.futures import Future, ThreadPoolExecutor
+from contextlib import nullcontext
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, cast
 
@@ -16,6 +17,9 @@ from editor_gui.strings import S as AppS
 from editor_gui.theme import status_color
 from editor_gui.widgets.dpi import px
 from editor_gui.widgets.flow import button_width, right_edge, same_line_if_fits
+from xknxeditor.proj.core.whole_file import write_whole
+
+from .plugin_changes import LinksQuestion, failure
 
 if TYPE_CHECKING:
     from editor_gui.device import Device
@@ -75,7 +79,12 @@ class PluginFilesPanel:
         self._target: tuple[int, int] | None = None
         self._operation = ""
         self._data = b""
-        self._error = ""
+        # What went wrong with the product data, which all devices share, and with a file of a
+        # device: by (project generation, node id).
+        self._product_error = ""
+        self._errors: dict[tuple[int, int], str] = {}
+        self._save_target: tuple[int, int] | None = None
+        self._question = LinksQuestion()
         self._imported = False
         self._future: Future[list[dict[str, Any]]] | None = None
         # (products read, products) of the running import, set by its thread.
@@ -125,11 +134,12 @@ class PluginFilesPanel:
         rows: ButtonRows,
     ) -> None:
         """The rows of the provider's project file and of the compiled image."""
+        key = (project.generation, device.node_id)
         imgui.push_id("provider_files")
         try:
             if extension := capabilities.project_file_extension:
                 if rows.button(S.SMARTTOUCH_BTN_IMPORT_PROJECT):
-                    self._target = (project.generation, device.node_id)
+                    self._target = key
                     self._missing = None
                     self._operation = "project"
                     extensions = [extension]
@@ -147,6 +157,7 @@ class PluginFilesPanel:
                     and capabilities.project_file_export
                     and rows.button(S.SMARTTOUCH_BTN_EXPORT_PROJECT)
                 ):
+                    self._save_target = key
                     try:
                         self._data = project.export_plugin_project(device)
                         self._save = file_dialogs.save_file(
@@ -154,8 +165,8 @@ class PluginFilesPanel:
                             default_path="panel" + extension,
                             filters=[extension, "*" + extension],
                         )
-                    except ValueError as exc:
-                        self._error = str(exc)
+                    except Exception as exc:
+                        self._errors[key] = failure(exc)
                 rows.explain(
                     S.PLUGIN_FILES_PROJECT_IMAGE_HINT.format(
                         extension=extension,
@@ -168,6 +179,7 @@ class PluginFilesPanel:
                 extension := capabilities.compiled_file_extension
             ):
                 if rows.button(S.PLUGIN_EXPORT_IMAGE):
+                    self._save_target = key
                     try:
                         self._data = project.export_plugin_image(device)
                         self._save = file_dialogs.save_file(
@@ -175,18 +187,23 @@ class PluginFilesPanel:
                             default_path="panel" + extension,
                             filters=[extension, "*" + extension],
                         )
-                    except ValueError as exc:
-                        self._error = str(exc)
+                    except Exception as exc:
+                        self._errors[key] = failure(exc)
                 rows.explain(S.PLUGIN_FILES_IMAGE_HINT.format(extension=extension))
         finally:
             imgui.pop_id()
 
     def render_status(
-        self, provider: PluginProvider, capabilities: PluginCapabilities
+        self,
+        device: Device,
+        project: ProjectService,
+        provider: PluginProvider,
+        capabilities: PluginCapabilities,
     ) -> None:
         """A running product import, its result, the imported product data and the last
-        error."""
+        error of them and of the device's files."""
         if capabilities.product_data_import:
+            error = self._product_error
             if self._future is not None:
                 progress = self._progress
                 imgui.text_unformatted(
@@ -200,8 +217,8 @@ class PluginFilesPanel:
                 imgui.text_colored(status_color("success"), S.PLUGIN_PRODUCT_IMPORTED)
             try:
                 entries = cast(ProjectFileProvider, provider).product_data_status()
-            except ValueError as exc:
-                self._error = str(exc)
+            except Exception as exc:
+                error = failure(exc)
                 entries = []
             supported = [_product(e) for e in entries if e.get("supported", True)]
             unsupported = [_product(e) for e in entries if not e.get("supported", True)]
@@ -213,8 +230,16 @@ class PluginFilesPanel:
                 imgui.text_wrapped(
                     S.PLUGIN_PRODUCT_UNSUPPORTED.format(products=", ".join(unsupported))
                 )
-        if self._error:
-            imgui.text_colored(status_color("error"), self._error)
+            if error:
+                imgui.text_colored(status_color("error"), error)
+        if error := self._errors.get((project.generation, device.node_id)):
+            imgui.text_colored(status_color("error"), error)
+
+    def render_question(self, device: Device, project: ProjectService) -> None:
+        """The question before an imported project file removes group address links."""
+        stamp = (project.generation, project.revision)
+        if call := self._question.render(device.node_id, stamp):
+            call()
 
     def render_missing_group_addresses(
         self,
@@ -261,22 +286,41 @@ class PluginFilesPanel:
         target: tuple[int, int],
         data: bytes,
         group_addresses: str = "link",
+        *,
+        confirmed: bool = False,
     ) -> None:
-        from editor_gui.plugins.project.service import MissingGroupAddresses
+        """Import a project file; one that removes group address links only once the user has
+        ``confirmed`` it."""
+        from editor_gui.plugins.project.service import (
+            MissingGroupAddresses,
+            RemovesLinks,
+        )
 
         if target[0] != project.generation:
             return
         device = project.find_device_by_node_id(target[1])
         if device is None:
             return
+        self._errors.pop(target, None)
+        self._question.drop(target[1])
         try:
-            project.import_plugin_project(device, data, group_addresses=group_addresses)
-            self._error = ""
+            with nullcontext() if confirmed else project.refuse_removed_links():
+                project.import_plugin_project(
+                    device, data, group_addresses=group_addresses
+                )
         except MissingGroupAddresses as missing:
-            self._error = ""
             self._missing = (target, data, str(missing))
-        except ValueError as exc:
-            self._error = str(exc)
+        except RemovesLinks as refused:
+            self._question.ask(
+                target[1],
+                (project.generation, project.revision),
+                refused,
+                lambda: self._import_project(
+                    project, target, data, group_addresses, confirmed=True
+                ),
+            )
+        except Exception as exc:
+            self._errors[target] = failure(exc)
 
     def _report(self, done: int, total: int) -> None:
         self._progress = (done, total)
@@ -285,7 +329,7 @@ class PluginFilesPanel:
         assert self._provider is not None
         self._progress = None
         self._imported = False
-        self._error = ""
+        self._product_error = ""
         self._future = _WORKER.submit(
             self._provider.import_product_data, paths, self._report
         )
@@ -298,14 +342,13 @@ class PluginFilesPanel:
             if path and self._provider is not None:
                 self._import_products((path,))
         if self._future is not None and self._future.done():
+            future, self._future = self._future, None
             try:
-                self._future.result()
+                future.result()
                 project.refresh_plugin_product_data()
                 self._imported = True
-                self._error = ""
-            except (ValueError, OSError) as exc:
-                self._error = str(exc)
-            self._future = None
+            except Exception as exc:
+                self._product_error = failure(exc)
         if self._open is not None and self._open.ready():
             paths = self._open.result()
             self._open = None
@@ -317,18 +360,18 @@ class PluginFilesPanel:
                         with Path(paths[0]).open("rb") as source:
                             data = source.read((64 << 20) + 1)
                     except OSError as exc:
-                        self._error = str(exc)
+                        self._errors[self._target] = str(exc)
                     else:
                         self._import_project(project, self._target, data)
         if self._save is not None and self._save.ready():
             target = self._save.result()
             self._save = None
-            if target:
+            if target and self._save_target is not None:
                 try:
-                    Path(target).write_bytes(self._data)
-                    self._error = ""
+                    write_whole(target, self._data)
+                    self._errors.pop(self._save_target, None)
                 except OSError as exc:
-                    self._error = str(exc)
+                    self._errors[self._save_target] = str(exc)
 
 
 def _product(entry: dict[str, Any]) -> str:

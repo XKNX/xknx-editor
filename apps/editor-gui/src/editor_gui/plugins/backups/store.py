@@ -29,6 +29,7 @@ from pathlib import Path
 from typing import Any, cast
 
 from editor_gui.plugins.backups.strings import S
+from xknxeditor.proj.core.whole_file import whole_file
 
 # The layout of ``backup.json``, counted up when it changes; a reader skips backups of a later
 # one.
@@ -362,26 +363,26 @@ def backups_of_file(root: Path, source: Path) -> list[Backup]:
 
 
 def extract_project(backup: Path, dest: Path, progress: Progress | None = None) -> None:
-    """Write the project file of the backup ``backup`` to ``dest``, through a temporary file
-    beside it; a damaged backup raises :class:`BackupError` (its CRC is checked while reading)."""
-    tmp = dest.with_name(f".{dest.name}.{os.getpid()}.tmp")
+    """Write the project file of the backup ``backup`` to ``dest`` as a whole; a damaged
+    backup raises :class:`BackupError` (its CRC is checked while reading)."""
     try:
         with zipfile.ZipFile(backup) as z:
             member = _project_member(z)
             if member is None:
                 raise BackupError("no project file in the backup")
-            with z.open(member) as src, tmp.open("wb") as out:
+            with (
+                z.open(member) as src,
+                whole_file(dest) as partial,
+                partial.open("wb") as out,
+            ):
                 done = 0
                 while chunk := src.read(_CHUNK):
                     out.write(chunk)
                     done += len(chunk)
                     if progress is not None:
                         progress(done, member.file_size)
-        os.replace(tmp, dest)
     except _ZIP_ERRORS as e:
         raise BackupError(str(e)) from e
-    finally:
-        tmp.unlink(missing_ok=True)
 
 
 def check_backup(backup: Path) -> str | None:

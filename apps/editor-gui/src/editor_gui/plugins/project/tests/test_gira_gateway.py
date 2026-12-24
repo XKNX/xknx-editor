@@ -100,7 +100,11 @@ def synthetic_application(
     if dummy_page:
         defaults[700] = ""
     text_ids = {
-        n for n in defaults if 400 < n <= 464 or (n > 1000 and n % 1000 in (101, 601))
+        n
+        for n in defaults
+        if 400 < n <= 464
+        or 15700 < n <= 15716
+        or (n > 1000 and n % 1000 in (101, 141, 601))
     }
     params, refs = [], []
     for n, value in defaults.items():

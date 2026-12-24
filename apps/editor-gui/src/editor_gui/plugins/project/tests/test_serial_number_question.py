@@ -251,7 +251,7 @@ def _secured(project: Any) -> Any:
     project.set_project_password("test")
     project.set_secure_commissioning(device, True)
     project.record_download(device.node_id, "full", _STORED)
-    project.set_tool_key_loaded(device)
+    project.set_tool_key_loaded(device, project.device_keys(device).tool_key)
     return device
 
 
@@ -339,7 +339,7 @@ def test_another_secured_device_of_the_project_is_not_taken_over(
     project.record_download(node, "full", _FOUND)
     if other_secured:
         project.set_secure_commissioning(second, True)
-        project.set_tool_key_loaded(second)
+        project.set_tool_key_loaded(second, project.device_keys(second).tool_key)
     plugin: Any = OperationsService.__new__(OperationsService)
     plugin._api = SimpleNamespace(project=project)
     item = _item()

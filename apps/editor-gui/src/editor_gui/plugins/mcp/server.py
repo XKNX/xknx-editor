@@ -169,7 +169,8 @@ INSTRUCTIONS = (
     "set the new one in the project, then connection_program_device with scope "
     "OVERWRITE_INDIVIDUAL_ADDRESS and its current_address.\n"
     "OPERATIONS: programmings run in the editor's Operations panel; connection_operations shows "
-    "what runs, waits and has ended, connection_cancel_operations cancels, and a download that "
+    "what runs, waits and has ended, each with an operation_id that names exactly this one, "
+    "connection_cancel_operations cancels, and a download that "
     "finds another application in the device waits for connection_answer_overwrite. "
     "project_press_button presses a button of the parameter view; an online one runs there as a "
     '"Parameter Script" operation.\n'

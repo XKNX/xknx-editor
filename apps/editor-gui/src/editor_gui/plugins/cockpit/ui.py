@@ -93,7 +93,7 @@ class CockpitPanel:
             return True
         return (
             needle in r.name.lower()
-            or needle in r.individual_address.lower()
+            or needle in r.address_text.lower()
             or needle in r.product_name.lower()
             or needle in r.order_number.lower()
             or needle in r.commissioning.lower()
@@ -141,14 +141,16 @@ class CockpitPanel:
         clipper.begin(len(rows))
         while clipper.step():
             for i in range(clipper.display_start, clipper.display_end):
-                self._render_row(i, rows[i])
+                self._render_row(rows[i])
         imgui.end_table()
 
-    def _render_row(self, i: int, r: CockpitRow) -> None:
+    def _render_row(self, r: CockpitRow) -> None:
         imgui.table_next_row()
         imgui.table_set_column_index(0)
+        # Named by the device, not by its place: a click ends on the device it began on, also when
+        # the rows changed under the mouse meanwhile.
         if row_selectable(
-            f"{r.individual_address or '-'}##cockpit{i}",
+            f"{r.address_text or '-'}##cockpit{r.node_id}",
             False,
             imgui.SelectableFlags_.span_all_columns,
         )[0]:

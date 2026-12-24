@@ -79,12 +79,8 @@ msgstr "{address} {name}: ni tipa podatkovne točke"
 msgid "{address} {name}: no known value source in the project"
 msgstr "{address} {name}: v projektu ni znanega vira vrednosti"
 
-msgid "{count} device skipped: application not in catalog"
-msgid_plural "{count} devices skipped: application not in catalog"
-msgstr[0] "{count} naprava preskočena (aplikacije ni v katalogu)"
-msgstr[1] "{count} napravi preskočeni (aplikacije ni v katalogu)"
-msgstr[2] "{count} naprave preskočene (aplikacije ni v katalogu)"
-msgstr[3] "{count} naprav preskočenih (aplikacije ni v katalogu)"
+msgid "{device}: product data missing"
+msgstr "{device}: ni podatkov izdelka"
 
 msgid "{device}: {count} unlinked group object"
 msgid_plural "{device}: {count} unlinked group objects"
@@ -151,8 +147,8 @@ msgstr "Usmerjevalnik brez varnega usmerjanja"
 msgid "Group Object Size Mismatch"
 msgstr "Neujemanje velikosti komunikacijskega objekta"
 
-msgid "Application Not in Catalog"
-msgstr "Aplikacije ni v katalogu"
+msgid "Product Data Missing"
+msgstr "Ni podatkov izdelka"
 
 msgid "Programming Pending"
 msgstr "Čaka na programiranje"
@@ -169,7 +165,8 @@ msgstr "Ni znanega vira vrednosti"
 msgid "Several Transmit-Capable Group Objects"
 msgstr "Več komunikacijskih objektov, ki lahko oddajajo"
 
-msgid "Group addresses no device of the project sends to.\nAlso counted as a source:\n- Home Assistant\n- the mark \"Written by Another Program\"\n- Group Monitor telegrams from outside the project"
+msgid "Group addresses no device of the project sends to.\nAlso counted as a source:\n- Home Assistant\n- the mark \"Written by Another Program\"\n- Group Monitor telegrams from outside the project"
+
 msgstr "Skupinski naslovi, na katere ne pošilja nobena naprava projekta.\nKot vir se štejejo tudi:\n- Home Assistant\n- oznaka „Zapisuje drug program“\n- telegrami Skupinskega monitorja izven projekta"
 
 msgid "Shown Checks"

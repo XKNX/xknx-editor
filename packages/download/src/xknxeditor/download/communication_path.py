@@ -295,6 +295,16 @@ class _Applied:
     white_list: frozenset[IndividualAddress]
 
 
+def _no_longer(old: _Applied, new: _Applied) -> _Applied | None:
+    """What a coupler set to ``old`` has to be set back from when only ``new`` is needed; None
+    for nothing. Setting ``new`` replaces the mode of an RF side by itself."""
+    actions = old.actions & ~new.actions
+    routing = CouplerAction.BROADCAST | CouplerAction.SYSTEM_BROADCAST
+    if new.actions & routing and old.coupler.secondary is KnxMedium.RF:
+        actions &= ~routing
+    return _Applied(old.coupler, actions, old.white_list) if actions else None
+
+
 class CommunicationPaths:
     """The communication paths open on one connection (see the module docstring)."""
 
@@ -447,7 +457,9 @@ class CommunicationPaths:
                         close_system_broadcast=True,
                     )
                 except CommunicationPathError as exc:
+                    # Still noted as it was, so that the end of the path sets it back.
                     logger.warning("%s", exc)
+                    continue
                 self._applied[address] = _Applied(
                     applied.coupler, need.actions, applied.white_list
                 )
@@ -624,7 +636,9 @@ class CommunicationPaths:
             # Noted before it is set, so that it is set back when this is canceled meanwhile.
             self._applied[address] = applied
             try:
-                await self._set(applied, enable=True)
+                if old is not None and (unneeded := _no_longer(old, applied)):
+                    await self._set(unneeded, enable=False)
+                await self._set(applied, enable=True, old=old)
             except CommunicationPathError:
                 # What it did is undone already.
                 if old is None:
@@ -652,6 +666,8 @@ class CommunicationPaths:
                         await self._set(applied, enable=True, retrigger=True)
                     except CommunicationPathError as exc:
                         logger.warning("%s", exc)
+                        # The white list may end before the next time: add its partners again.
+                        self._added.pop(applied.coupler.address, None)
 
     async def _set(
         self,
@@ -660,83 +676,41 @@ class CommunicationPaths:
         enable: bool,
         retrigger: bool = False,
         close_system_broadcast: bool = False,
+        old: _Applied | None = None,
     ) -> None:
-        """Enable (or retrigger, or disable) a coupler's actions over a connection of its own;
-        when enabling fails, the actions already set are set back. With
-        ``close_system_broadcast`` an IP router's system broadcast routing is disabled."""
+        """Enable (or retrigger, or disable) a coupler's actions over a connection of its own.
+        When enabling fails, the coupler is set back to ``old``, which other operations still
+        need (None: nothing); a coupler that is only retriggered keeps what it has, as its path
+        is in use. With ``close_system_broadcast`` an IP router's system broadcast routing is
+        disabled, and the rest retriggered."""
         from .programmer import FREE_ACCESS_KEY, DeviceProgrammer
         from .session import management_session
 
-        coupler, actions = applied.coupler, applied.actions
+        coupler = applied.coupler
         manager = management_session(
             self._xknx, coupler.address, coupler.security, routed=False
         )
+        # What sets back each action, noted before the action is sent: a coupler can have
+        # carried out a command whose answer is lost.
         undo: list[Callable[[], Awaitable[object]]] = []
+        programmer: DeviceProgrammer | None = None
         try:
             programmer = DeviceProgrammer(await manager.open())
             if coupler.access_key != FREE_ACCESS_KEY:
                 await programmer.authorize_best(coupler.access_key)
-            if (
-                actions & (CouplerAction.BROADCAST | CouplerAction.SYSTEM_BROADCAST)
-                and coupler.secondary is KnxMedium.RF
-            ):
-                mode = RFSBCMode.DISABLED
-                if enable:
-                    mode = (
-                        RFSBCMode.SYSTEM_BROADCAST
-                        if actions & CouplerAction.SYSTEM_BROADCAST
-                        else RFSBCMode.BROADCAST
-                    )
-                index = await programmer.locate_object(_ROUTER_OBJECT, _SECONDARY - 1)
-                await _command(programmer, coupler, index, PID_RF_SBC_CONTROL, (mode,))
-                undo.append(
-                    functools.partial(
-                        _command,
-                        programmer,
-                        coupler,
-                        index,
-                        PID_RF_SBC_CONTROL,
-                        (RFSBCMode.DISABLED,),
-                    )
-                )
-            elif coupler.primary is KnxMedium.IP and (
-                actions & CouplerAction.SYSTEM_BROADCAST or close_system_broadcast
-            ):
-                # KNX v01.10.01 - Resources 03.05.01 - §4.5.16.1: the IP System Broadcast
-                # Routing Mode in the first Router Object, [00h, 00h, mode]
-                on = enable and bool(actions & CouplerAction.SYSTEM_BROADCAST)
-                index = await programmer.locate_object(_ROUTER_OBJECT, _PRIMARY - 1)
-                await _command(
-                    programmer, coupler, index, PID_IP_SBC_CONTROL, (0, 0, int(on))
-                )
-                undo.append(
-                    functools.partial(
-                        _command,
-                        programmer,
-                        coupler,
-                        index,
-                        PID_IP_SBC_CONTROL,
-                        (0, 0, 0),
-                    )
-                )
-            if actions & CouplerAction.UNICAST_WHITE_LIST:
-                await self._white_list(
-                    programmer, applied, enable=enable, retrigger=retrigger
-                )
-                undo.append(
-                    functools.partial(
-                        self._white_list, programmer, applied, enable=False
-                    )
-                )
-            if actions & CouplerAction.BROADCAST_CONTROL:
-                await _broadcast_control(programmer, coupler, actions, enable)
-                undo.append(
-                    functools.partial(
-                        _broadcast_control, programmer, coupler, actions, False
-                    )
-                )
+            await self._send(
+                programmer,
+                applied,
+                undo,
+                enable=enable,
+                retrigger=retrigger,
+                close_system_broadcast=close_system_broadcast,
+            )
         except (XKNXException, DownloadError, TimeoutError) as exc:
-            if enable:
+            in_use = retrigger or close_system_broadcast
+            if enable and not in_use and undo and programmer is not None:
+                if old is not None:
+                    undo = self._back_to(programmer, applied, old)
                 for step in reversed(undo):
                     with contextlib.suppress(
                         XKNXException, DownloadError, TimeoutError
@@ -749,6 +723,89 @@ class CommunicationPaths:
             with contextlib.suppress(XKNXException, DownloadError, TimeoutError):
                 await manager.close()
 
+    def _back_to(
+        self, programmer: DeviceProgrammer, applied: _Applied, old: _Applied
+    ) -> list[Callable[[], Awaitable[object]]]:
+        """The steps, last one first, from ``applied`` back to ``old``."""
+        steps: list[Callable[[], Awaitable[object]]] = [
+            functools.partial(self._send, programmer, old, [], enable=True)
+        ]
+        if unneeded := _no_longer(applied, old):
+            steps.append(
+                functools.partial(self._send, programmer, unneeded, [], enable=False)
+            )
+        return steps
+
+    async def _send(
+        self,
+        programmer: DeviceProgrammer,
+        applied: _Applied,
+        undo: list[Callable[[], Awaitable[object]]],
+        *,
+        enable: bool,
+        retrigger: bool = False,
+        close_system_broadcast: bool = False,
+    ) -> None:
+        """Send the commands of :meth:`_set`; ``undo`` gets what sets back each of them."""
+        coupler, actions = applied.coupler, applied.actions
+        if (
+            actions & (CouplerAction.BROADCAST | CouplerAction.SYSTEM_BROADCAST)
+            and coupler.secondary is KnxMedium.RF
+        ):
+            mode = RFSBCMode.DISABLED
+            if enable:
+                mode = (
+                    RFSBCMode.SYSTEM_BROADCAST
+                    if actions & CouplerAction.SYSTEM_BROADCAST
+                    else RFSBCMode.BROADCAST
+                )
+            index = await programmer.locate_object(_ROUTER_OBJECT, _SECONDARY - 1)
+            undo.append(
+                functools.partial(
+                    _command,
+                    programmer,
+                    coupler,
+                    index,
+                    PID_RF_SBC_CONTROL,
+                    (RFSBCMode.DISABLED,),
+                )
+            )
+            await _command(programmer, coupler, index, PID_RF_SBC_CONTROL, (mode,))
+        elif coupler.primary is KnxMedium.IP and (
+            actions & CouplerAction.SYSTEM_BROADCAST or close_system_broadcast
+        ):
+            # KNX v01.10.01 - Resources 03.05.01 - §4.5.16.1: the IP System Broadcast
+            # Routing Mode in the first Router Object, [00h, 00h, mode]
+            on = enable and bool(actions & CouplerAction.SYSTEM_BROADCAST)
+            index = await programmer.locate_object(_ROUTER_OBJECT, _PRIMARY - 1)
+            undo.append(
+                functools.partial(
+                    _command,
+                    programmer,
+                    coupler,
+                    index,
+                    PID_IP_SBC_CONTROL,
+                    (0, 0, 0),
+                )
+            )
+            await _command(
+                programmer, coupler, index, PID_IP_SBC_CONTROL, (0, 0, int(on))
+            )
+        if actions & CouplerAction.UNICAST_WHITE_LIST:
+            undo.append(
+                functools.partial(self._white_list, programmer, applied, enable=False)
+            )
+            await self._white_list(
+                programmer, applied, enable=enable, retrigger=retrigger
+            )
+        if actions & CouplerAction.BROADCAST_CONTROL:
+            undo.append(
+                functools.partial(
+                    _broadcast_control, programmer, coupler, actions, False
+                )
+            )
+            await _broadcast_control(programmer, coupler, actions, enable)
+
     async def _white_list(
         self,
         programmer: DeviceProgrammer,
@@ -758,7 +815,8 @@ class CommunicationPaths:
         retrigger: bool = False,
     ) -> None:
         """The coupler's Temporary Unicast White List for the connection's address: partners
-        added that it doesn't have yet (else retriggered), retriggered, or revoked."""
+        added that it doesn't have yet (else retriggered), retriggered (and those added that it
+        doesn't have), or revoked."""
         from .programmer import extended_object_index
 
         coupler = applied.coupler
@@ -766,21 +824,20 @@ class CommunicationPaths:
         index = extended_object_index(_ROUTER_OBJECT, _PRIMARY)
         added = self._added.setdefault(coupler.address, set())
         if not enable:
+            added.clear()
             await _command(
                 programmer, coupler, index, PID_PTP_ROUTING_TEMP, (0, _REVOKE), user
             )
-            added.clear()
             return
         new = [
             address.raw
             for address in applied.white_list
             if address not in added and address != coupler.address
         ]
-        if retrigger or not new:
+        if not new or (retrigger and added):
             await _command(
                 programmer, coupler, index, PID_PTP_ROUTING_TEMP, (0, _RETRIGGER), user
             )
-            return
         for start, count in _ranges(new):
             data = user + start.to_bytes(2, "big") + count.to_bytes(2, "big")
             if await _command(

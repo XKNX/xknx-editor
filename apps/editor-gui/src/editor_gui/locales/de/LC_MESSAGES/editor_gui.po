@@ -198,6 +198,12 @@ msgstr "Vorgänge nicht abgeschlossen"
 msgid "Operations on the bus are still running or waiting. If you exit now, a running download stops partway and can leave its device partially loaded, and waiting operations are dropped."
 msgstr "Auf dem Bus laufen oder warten noch Vorgänge. Wenn Sie jetzt beenden, bricht eine laufende Programmierung mittendrin ab und das Gerät ist danach möglicherweise nur teilweise geladen. Wartende Vorgänge werden verworfen."
 
+msgid "Tasks are still running. If you exit now, they are canceled, or finished first if they cannot be canceled:"
+msgstr "Es laufen noch Aufgaben. Wenn Sie jetzt beenden, werden sie abgebrochen oder, wenn das nicht möglich ist, erst fertiggestellt:"
+
+msgid "The editor exits once these tasks have ended. A task that does not end is cut off after a while."
+msgstr "Der Editor wird beendet, sobald diese Aufgaben zu Ende sind. Eine Aufgabe, die nicht endet, wird nach einer Weile abgebrochen."
+
 msgid "Exit Anyway"
 msgstr "Trotzdem beenden"
 
@@ -481,6 +487,16 @@ msgid_plural "{count} more installations of the original file were not imported 
 msgstr[0] "{count} weitere Anlage der Originaldatei wurde nicht importiert ({files}). Ihre Geräte und Gruppenadressen fehlen hier und in jedem Export. Bewahren Sie die Originaldatei auf."
 msgstr[1] "{count} weitere Anlagen der Originaldatei wurden nicht importiert ({files}). Ihre Geräte und Gruppenadressen fehlen hier und in jedem Export. Bewahren Sie die Originaldatei auf."
 
+msgid "{count} device of the original file was not imported ({devices}). It is missing here and in every export. Keep the original file."
+msgid_plural "{count} devices of the original file were not imported ({devices}). They are missing here and in every export. Keep the original file."
+msgstr[0] "{count} Gerät der Originaldatei wurde nicht importiert ({devices}). Es fehlt hier und in jedem Export. Bewahren Sie die Originaldatei auf."
+msgstr[1] "{count} Geräte der Originaldatei wurden nicht importiert ({devices}). Sie fehlen hier und in jedem Export. Bewahren Sie die Originaldatei auf."
+
+msgid "{count} device was imported without some of its data, which could not be read ({devices}). Check it before you program it."
+msgid_plural "{count} devices were imported without some of their data, which could not be read ({devices}). Check them before you program them."
+msgstr[0] "{count} Gerät wurde ohne einen Teil seiner Daten importiert, der nicht gelesen werden konnte ({devices}). Prüfen Sie es, bevor Sie es programmieren."
+msgstr[1] "{count} Geräte wurden ohne einen Teil ihrer Daten importiert, der nicht gelesen werden konnte ({devices}). Prüfen Sie sie, bevor Sie sie programmieren."
+
 msgid "{count} device(s) had no place in the original file, so they were left out."
 msgstr "{count} Gerät(e) hatten in der Originaldatei keinen Platz und wurden weggelassen."
 
@@ -490,8 +506,14 @@ msgstr "Zum Beispiel: {examples}"
 msgid "Product catalog imported: {count} new product version(s) from {name}"
 msgstr "Produktkatalog importiert: {count} neue Produktversion(en) aus {name}"
 
-msgid "{name} was already in the catalog, nothing new imported"
-msgstr "{name} war bereits im Katalog, nichts Neues importiert"
+msgid "No products found in {name}, nothing was imported"
+msgstr "Keine Produkte in {name} gefunden, es wurde nichts importiert"
+
+msgid "Import of {name} failed: {error}"
+msgstr "Import von {name} fehlgeschlagen: {error}"
+
+msgid "Files not imported ({count}):"
+msgstr "Nicht importierte Dateien ({count}):"
 
 msgid "Product Catalog Import"
 msgstr "Produktkatalog-Import"
@@ -1465,6 +1487,15 @@ msgstr "Weiteren starten"
 msgid "That XKNX Editor has ended in the meantime."
 msgstr "Dieser XKNX Editor wurde inzwischen beendet."
 
+msgid "That XKNX Editor does not answer."
+msgstr "Dieser XKNX Editor antwortet nicht."
+
+msgid "{name} opens once the operations on the bus have ended."
+msgstr "{name} wird geöffnet, sobald die Vorgänge auf dem Bus beendet sind."
+
+msgid "Not opened, as only one project can be open at a time: {names}"
+msgstr "Nicht geöffnet, da nur ein Projekt gleichzeitig geöffnet sein kann: {names}"
+
 msgid "Project Already Open"
 msgstr "Projekt bereits geöffnet"
 
@@ -1702,6 +1733,24 @@ msgstr "Einstellungen durchsuchen"
 msgid "No setting matches the search."
 msgstr "Keine Einstellung passt zur Suche."
 
+msgid "This value cannot be used and is not saved."
+msgstr "Dieser Wert ist nicht verwendbar und wird nicht gespeichert."
+
+msgid "The settings file {file} is damaged. Its settings are back to the defaults."
+msgstr "Die Einstellungsdatei {file} ist beschädigt. Ihre Einstellungen haben wieder die Standardwerte."
+
+msgid "The damaged file was kept as {file}."
+msgstr "Die beschädigte Datei wurde als {file} aufbewahrt."
+
+msgid "The settings file {file} cannot be read. Its settings are back to the defaults."
+msgstr "Die Einstellungsdatei {file} kann nicht gelesen werden. Ihre Einstellungen haben wieder die Standardwerte."
+
+msgid "Settings cannot be saved in {folder}. Changes are lost when the editor ends."
+msgstr "Einstellungen können in {folder} nicht gespeichert werden. Änderungen gehen beim Beenden des Editors verloren."
+
+msgid "The settings that protect the bus cannot be read, so Block Bus Writes is on. Check it and the Protected Group Addresses in Settings > Connection."
+msgstr "Die Einstellungen, die den Bus schützen, können nicht gelesen werden. Deshalb ist „Schreiben auf den Bus sperren“ eingeschaltet. Bitte dies und die „Geschützten Gruppenadressen“ unter Einstellungen > Verbindung prüfen."
+
 msgid "General"
 msgstr "Allgemein"
 
@@ -1938,6 +1987,9 @@ msgstr "{name} gehört zum geöffneten Projekt und wird nicht gelöscht."
 
 msgid "{name} could not be deleted: {error}"
 msgstr "{name} konnte nicht gelöscht werden: {error}"
+
+msgid "{name} cannot be used here. Choose another name."
+msgstr "{name} kann hier nicht verwendet werden. Bitte einen anderen Namen wählen."
 
 msgid "Delete File"
 msgstr "Datei löschen"

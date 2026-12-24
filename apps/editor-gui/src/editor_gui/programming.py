@@ -9,6 +9,7 @@ editor shows.
 from __future__ import annotations
 
 import contextlib
+from collections.abc import Iterator, Mapping
 from dataclasses import dataclass, replace
 from typing import TYPE_CHECKING
 
@@ -29,7 +30,7 @@ from xknxeditor.download.preflight import ByteRange, memory_key
 from xknxeditor.download.scope import DownloadScope
 
 if TYPE_CHECKING:
-    from collections.abc import Awaitable, Callable, Mapping, Sequence
+    from collections.abc import Awaitable, Callable, Sequence
     from collections.abc import Set as AbstractSet
 
     from xknx import XKNX
@@ -363,6 +364,33 @@ def parameter_driven_bits(device: Device) -> dict[int, int]:
 PREFLIGHT_CONFIG = "config"  # a changed bit carries a real configured parameter value
 PREFLIGHT_DEFAULT = "default"  # changed bits only reset to the application default
 PREFLIGHT_RUNTIME = "runtime"  # device-managed byte the firmware sets itself
+# Memory without a difference the device did not return all octets of: no match.
+PREFLIGHT_NOT_READ = "not_read"
+
+# What a pre-flight as a whole found (see ``preflight_verdict``): one word for the window, its
+# exported text and MCP.
+VERDICT_DIFFERENT = "different"  # a configured value differs
+VERDICT_NOT_LOADED = "not_loaded"  # the device does not run what it holds
+VERDICT_NOTHING_COMPARED = "nothing_compared"
+VERDICT_INCOMPLETE = (
+    "incomplete"  # no difference found, but not everything was compared
+)
+VERDICT_BENIGN = "only_benign"  # only differences without a meaning
+VERDICT_MATCH = "match"
+
+
+class EveryBit(Mapping[int, int]):
+    """Stands in for ``parameter_driven_bits`` when they cannot be worked out: every bit counts
+    as one a parameter sets, so no difference is taken for a mere default."""
+
+    def __getitem__(self, key: int) -> int:
+        return 0xFF
+
+    def __iter__(self) -> Iterator[int]:
+        return iter(())
+
+    def __len__(self) -> int:
+        return 0
 
 
 def preflight_byte_category(
@@ -532,6 +560,22 @@ def classify_preflight(
             config += prop.changed_bytes
             config_locations += 1
     return PreflightClassification(config, default, runtime, config_locations)
+
+
+def preflight_verdict(report: PreflightReport, classes: PreflightClassification) -> str:
+    """What the pre-flight found as a whole, the most important first (``VERDICT_...``). Only
+    ``VERDICT_MATCH`` and ``VERDICT_BENIGN`` say that the device carries the configuration."""
+    if classes.config_locations:
+        return VERDICT_DIFFERENT
+    if report.not_loaded:
+        return VERDICT_NOT_LOADED
+    if report.nothing_compared:
+        return VERDICT_NOTHING_COMPARED
+    if report.incomplete:
+        return VERDICT_INCOMPLETE
+    if classes.default_bytes or classes.runtime_bytes:
+        return VERDICT_BENIGN
+    return VERDICT_MATCH
 
 
 async def _route_limited(

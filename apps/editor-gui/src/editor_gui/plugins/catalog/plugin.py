@@ -1,10 +1,10 @@
 from __future__ import annotations
 
 from collections.abc import Callable
-from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 from editor_gui.plugins.base import Logger, PanelDefinition, PluginAPI
+from editor_gui.plugins.catalog.export import ExportRefused, export_products
 from editor_gui.plugins.catalog.online_catalog import (
     OnlineCatalogError,
 )
@@ -17,6 +17,7 @@ from editor_gui.settings_model import Setting
 from xknxeditor.prod.errors import ParseError
 from xknxeditor.proj.core.medium import MediumError
 from xknxeditor.proj.core.space_rules import holds_devices
+from xknxeditor.proj.core.whole_file import write_whole
 
 if TYPE_CHECKING:
     from editor_gui.plugins.catalog.online_catalog import OnlineCatalogItem
@@ -27,6 +28,17 @@ if TYPE_CHECKING:
 def _still_there(chosen: int | None, choices: list[tuple[int, str]]) -> int | None:
     """``chosen``, or None when it is not one of the ``choices`` (id, text) any more."""
     return chosen if any(chosen == one for one, _text in choices) else None
+
+
+def _of_program(item_id: str, program: str) -> bool:
+    """Whether the online product ``item_id`` is one of the hardware program ``program``: a
+    longer program id that starts the same is another one."""
+    return bool(program) and (item_id == program or item_id.startswith(f"{program}_"))
+
+
+def _plain(order_number: str | None) -> str:
+    """An order number without its spaces, in one case."""
+    return "".join((order_number or "").split()).casefold()
 
 
 class CatalogPlugin:
@@ -311,20 +323,18 @@ class CatalogPlugin:
         self._notify(S.DELETE_OK.format(name=product.name or ref))
 
     def _export_product(self, product: ProductSummary, dest: str) -> None:
-        """Write the product data of a local product to ``dest`` as a ``.knxprod``: the archive the
-        catalog reads it from, with only the manufacturer of the product and that of its
-        application program, never a project it came with."""
-        from xknxeditor.catalog.core.product_members import NoCatalogError
+        """Write the product data of a local product to ``dest`` as a ``.knxprod``."""
         from xknxeditor.prod.errors import ArchiveError
 
         name = product.name or product.product_ref_id
         try:
-            data = self._api.catalog.product_archive(product.hardware2program_ref_id)
-            if data is not None:
-                Path(dest).write_bytes(data)
-        except NoCatalogError as exc:
+            export = export_products(
+                self._api.catalog, product.hardware2program_ref_id, [product]
+            )
+            write_whole(dest, export.data)
+        except ExportRefused as exc:
             self._log.warning("knxprod export refused", product=name, error=str(exc))
-            self._api.tell_refused(S.EXPORT_KNXPROD_NO_CATALOG.format(name=name))
+            self._api.tell_refused(str(exc))
             return
         except (OSError, ArchiveError) as exc:
             self._log.error(
@@ -335,10 +345,6 @@ class CatalogPlugin:
             self._api.tell_refused(
                 S.EXPORT_KNXPROD_FAILED.format(name=name, error=str(exc))
             )
-            return
-        if data is None:
-            self._log.warning("no stored archive for product", product=name)
-            self._api.tell_refused(S.EXPORT_KNXPROD_UNAVAILABLE.format(name=name))
             return
         self._log.info("exported knxprod", product=name, dest=dest)
         self._notify(S.EXPORT_KNXPROD_OK.format(name=name))
@@ -392,7 +398,7 @@ class CatalogPlugin:
         """Download a single product's ``.knxprod`` and import it (called on a worker thread)."""
         try:
             added = self._api.catalog.download_online_products([item_id])
-        except OnlineCatalogError as exc:
+        except Exception as exc:  # also a file that cannot be read
             self._log.error(
                 "online product download failed", item=item_id, error=str(exc)
             )
@@ -401,18 +407,31 @@ class CatalogPlugin:
 
     def _local_product_of(self, item_id: str) -> ProductSummary | None:
         """The local product the online product ``item_id`` was imported as; None while it is
-        not in the local catalog. The online item id carries the product's
-        ``hardware2program_ref_id`` as a prefix, so it is the longest such prefix match; it is
-        added by the normal local path (``_on_select``)."""
+        not in the local catalog. It is added by the normal local path (``_on_select``).
+
+        The online item id is the product's ``hardware2program_ref_id`` and its catalog item
+        ("..._HP-..._CI-<product>-<number>"). Products that share a program, such as the colours
+        of a push button, are told apart by that and by their order number."""
         matches = [
             p
             for p in self._api.catalog.get_products()
-            if p.hardware2program_ref_id
-            and item_id.startswith(p.hardware2program_ref_id)
+            if _of_program(item_id, p.hardware2program_ref_id)
         ]
         if not matches:
             return None
-        return max(matches, key=lambda p: len(p.hardware2program_ref_id))
+        longest = max(len(p.hardware2program_ref_id) for p in matches)
+        matches = [p for p in matches if len(p.hardware2program_ref_id) == longest]
+        for product in matches:
+            own = product.product_ref_id.rpartition("_P-")[2]
+            if item_id.startswith(f"{product.hardware2program_ref_id}_CI-{own}-"):
+                return product
+        order = self._api.catalog.online_order_number(item_id)
+        if order:
+            return next(
+                (p for p in matches if _plain(p.order_number) == _plain(order)), None
+            )
+        # Nothing tells which one it is.
+        return matches[0] if len(matches) == 1 else None
 
     def _build_online_index(
         self,
@@ -432,6 +451,11 @@ class CatalogPlugin:
             manufacturers=status.manufacturers,
             products=status.products,
         )
+        if status.failed:
+            self._log.warning(
+                "online product index incomplete: manufacturers not fetched",
+                manufacturers=status.failed,
+            )
 
     def _missing_app_count(self) -> int:
         return len(self._api.project.missing_program_refs())
@@ -458,14 +482,16 @@ class CatalogPlugin:
             manufacturers=len(by_mfr),
         )
         item_ids: list[str] = []
+        unreachable: OnlineCatalogError | None = None
         for mid, mrefs in by_mfr.items():
             try:
                 items = self._api.catalog.online_catalog_items(mid)
             except OnlineCatalogError as exc:
                 self._log.error("online index failed", manufacturer=mid, error=str(exc))
+                unreachable = exc
                 continue
             for ref in mrefs:
-                matches = [it for it in items if it.id.startswith(ref)]
+                matches = [it for it in items if _of_program(it.id, ref)]
                 # Never block a download client-side: prefer a freely-downloadable match, else
                 # attempt the first match anyway (gated by plugin/market). The server decides; a
                 # refusal surfaces as a normal download error rather than a hidden product.
@@ -507,6 +533,8 @@ class CatalogPlugin:
         # rebuild=True: rebuild the device views here on this worker thread (behind the shared lock),
         # not lazily on the next UI frame — otherwise the full DynamicUI re-parse freezes the UI.
         self._api.project.refresh_catalog_resolution(rebuild=True)
+        if unreachable is not None and not item_ids:
+            raise unreachable
 
     @property
     def panels(self) -> list[PanelDefinition]:

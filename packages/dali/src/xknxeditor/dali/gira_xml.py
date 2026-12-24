@@ -41,6 +41,7 @@ from .gira_gateway_model import (
     MAX_SCENES,
     SCENE_ENABLED,
     SCENE_OBJECT_DISABLED,
+    bounded,
     channel_parameter,
     read_effect,
 )
@@ -172,7 +173,15 @@ def for_profile(
         source = document.parameters
         mode = int(source.get(ERROR_FEEDBACK, "0"))
         common[ERROR_OBJECT] = str(
-            (3, 1, 5)[int(source.get(ERROR_FEEDBACK_MODE, "1"))] + (mode == 2)
+            (3, 1, 5)[
+                bounded(
+                    int(source.get(ERROR_FEEDBACK_MODE, "1")),
+                    0,
+                    2,
+                    "Error feedback mode",
+                )
+            ]
+            + (mode == 2)
             if mode
             else 0
         )

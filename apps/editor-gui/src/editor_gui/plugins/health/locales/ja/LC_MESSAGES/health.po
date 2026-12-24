@@ -79,9 +79,8 @@ msgstr "{address} {name}：データポイントタイプがありません"
 msgid "{address} {name}: no known value source in the project"
 msgstr "{address} {name}：プロジェクト内に既知の値の供給元がありません"
 
-msgid "{count} device skipped: application not in catalog"
-msgid_plural "{count} devices skipped: application not in catalog"
-msgstr[0] "{count} 台のデバイスをスキップしました：アプリケーションがカタログにありません"
+msgid "{device}: product data missing"
+msgstr "{device}：製品データがありません"
 
 msgid "{device}: {count} unlinked group object"
 msgid_plural "{device}: {count} unlinked group objects"
@@ -142,8 +141,8 @@ msgstr "安全なルーティングのないルーター"
 msgid "Group Object Size Mismatch"
 msgstr "グループ・オブジェクトのサイズ不一致"
 
-msgid "Application Not in Catalog"
-msgstr "カタログにないアプリケーション"
+msgid "Product Data Missing"
+msgstr "製品データなし"
 
 msgid "Programming Pending"
 msgstr "書き込み待ち"
@@ -160,7 +159,8 @@ msgstr "既知の値の供給元なし"
 msgid "Several Transmit-Capable Group Objects"
 msgstr "送信可能な複数のグループ・オブジェクト"
 
-msgid "Group addresses no device of the project sends to.\nAlso counted as a source:\n- Home Assistant\n- the mark \"Written by Another Program\"\n- Group Monitor telegrams from outside the project"
+msgid "Group addresses no device of the project sends to.\nAlso counted as a source:\n- Home Assistant\n- the mark \"Written by Another Program\"\n- Group Monitor telegrams from outside the project"
+
 msgstr "プロジェクトのどのデバイスも送信しないグループ・アドレス。\n次も供給元として数えられます：\n- Home Assistant\n- 「別のプログラムによる書き込み」マーク\n- プロジェクト外からのグループ・モニターのテレグラム"
 
 msgid "Shown Checks"

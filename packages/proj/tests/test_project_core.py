@@ -488,6 +488,46 @@ def test_link_sending_first_then_reassign(tmp_path: Path):
     )
 
 
+def test_links_of_a_com_object_come_with_those_of_its_device_when_asked_for(
+    tmp_path: Path,
+):
+    svc, pid = _new(tmp_path)
+    seg = _backbone_segment(svc, pid)
+    for address in (1, 2):
+        svc.add_device(
+            pid,
+            seg,
+            PRODUCT,
+            address=address,
+            name=f"D{address}",
+            com_objects=[(f"O-{n}_R-{n}", None) for n in (1, 2, 3)],
+        )
+    device, other = svc.devices(pid)
+    a, b, unlinked = (co.id for co in device.com_objects)
+    elsewhere = other.com_objects[0].id
+    g1 = svc.create_group_address(pid, 0, 1, "G1")
+    g2 = svc.create_group_address(pid, 0, 2, "G2")
+    svc.link_com_object(pid, b, g2)
+    svc.link_com_object(pid, a, g2)
+    svc.link_com_object(pid, elsewhere, g1)
+    svc.link_com_object(pid, a, g1, sending=True)
+    alone = {i: svc.com_object_links(pid, i) for i in (a, b, unlinked)}
+    assert [len(links) for links in alone.values()] == [2, 1, 0]
+
+    for com_object, links in alone.items():
+        for not_this in ((), (other.id,)):
+            assert svc.com_object_links_with_device(pid, com_object, not_this) == (
+                device.id,
+                {com_object: links},
+            )
+        assert svc.com_object_links_with_device(
+            pid, com_object, (device.id, other.id)
+        ) == (device.id, alone)
+
+    missing = max(co.id for d in (device, other) for co in d.com_objects) + 1
+    assert svc.com_object_links_with_device(pid, missing, (device.id,)) == (None, {})
+
+
 def _sending(svc: ProjectService, pid: str, co_id: int) -> dict[int, bool]:
     return {ln.id: ln.is_sending for ln in svc.com_object_links(pid, co_id)}
 

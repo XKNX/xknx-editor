@@ -1,5 +1,6 @@
 """The Configured Connections dialog: the KNXnet/IP tunnelling interfaces entered by their address
-(see :mod:`.configured`), edited as a draft and taken over with OK; one of them can be the open
+(see :mod:`.configured`), edited as a draft and taken over with OK, together with what was changed
+elsewhere (over MCP) meanwhile; one of them can be the open
 project's connection (its backbone's Bus Connection), set with OK too."""
 
 from __future__ import annotations
@@ -14,11 +15,14 @@ from editor_gui import file_dialogs
 from editor_gui.plugins.connection.configured import (
     PROTOCOLS,
     ConfiguredConnection,
+    Conflict,
     Protocol,
     export_xml,
     find_same,
+    host_error,
     host_valid,
     import_xml,
+    merge_changes,
     merge_imported,
     unique_name,
 )
@@ -30,12 +34,16 @@ from editor_gui.widgets.combo import begin_combo, end_combo
 from editor_gui.widgets.dialog import begin_dialog, dialog_buttons, end_dialog
 from editor_gui.widgets.dpi import px
 from editor_gui.widgets.flow import button_width, same_line_if_fits
+from xknxeditor.proj.core.whole_file import write_whole
 
 # Applied with OK: the connections, the one marked as the project's connection (None: none), and
 # whether that marking changed.
 OnApply = Callable[
     [list[ConfiguredConnection], ConfiguredConnection | None, bool], None
 ]
+
+# What is stored now: the connections, and the project's connection.
+Stored = tuple[Sequence[ConfiguredConnection], ConfiguredConnection | None]
 
 _TITLE_ID = "###configured_connections"
 _LIST_ROWS = 6
@@ -62,26 +70,54 @@ def connection_label(connection: ConfiguredConnection) -> str:
     return f"{name} ({where}{protocol})" if connection.name else f"{name}{protocol}"
 
 
+def _conflict_text(conflict: Conflict) -> str:
+    """What the window says about an entry changed both in it and elsewhere."""
+    mine = connection_label(conflict.mine) if conflict.mine is not None else ""
+    theirs = connection_label(conflict.theirs) if conflict.theirs is not None else ""
+    if not mine:
+        return S.CONFIGURED_LISTED_AGAIN.format(theirs=theirs)
+    if not theirs:
+        return S.CONFIGURED_DELETED_ELSEWHERE.format(mine=mine)
+    return S.CONFIGURED_CHANGED_ELSEWHERE.format(mine=mine, theirs=theirs)
+
+
+def _status_text(text: str, kind: str = "error") -> None:
+    imgui.push_text_wrap_pos(0.0)
+    imgui.text_colored(status_color(kind), text)
+    imgui.pop_text_wrap_pos()
+
+
 class ConfiguredConnectionsDialog:
     """The dialog's draft and its drawing. ``on_apply`` takes the result over (OK); ``notify``
-    and ``warn`` show a toast."""
+    and ``warn`` show a toast; ``stored`` is what is stored now, to keep what was changed
+    elsewhere while the window was open (None: nothing else changes it)."""
 
     def __init__(
         self,
         on_apply: OnApply,
         notify: Callable[[str], None] = lambda _t: None,
         warn: Callable[[str], None] = lambda _t: None,
+        stored: Callable[[], Stored] | None = None,
     ) -> None:
         self._on_apply = on_apply
         self._notify = notify
         self._warn = warn
+        self._stored = stored
         self._entries: list[_Entry] = []
         self._selected: int | None = None
         self._project_open = False
         self._initial_project: ConfiguredConnection | None = None
+        # What was stored when the draft was made from it or last brought up to date.
+        self._before: tuple[ConfiguredConnection, ...] = ()
+        self._project_before: ConfiguredConnection | None = None
+        # The entries changed here and elsewhere, by their keys, and what the window says.
+        self._conflicts: dict[int, str] = {}
         self._open = False
         self._shown = False
         self._import_dialog: file_dialogs.OpenFileDialog | None = None
+        # Counts the times it was opened; the one the import was started in.
+        self._opened = 0
+        self._import_opened = 0
         self._export_dialog: file_dialogs.SaveFileDialog | None = None
 
     # --- the draft --------------------------------------------------------------------------
@@ -103,6 +139,11 @@ class ConfiguredConnectionsDialog:
         """The connection marked as the project's connection, None for none."""
         return next((e.connection for e in self._entries if e.project), None)
 
+    @property
+    def project_before(self) -> ConfiguredConnection | None:
+        """The project's connection the draft was made from or last brought up to date with."""
+        return self._project_before
+
     def open(
         self,
         connections: Sequence[ConfiguredConnection],
@@ -122,7 +163,11 @@ class ConfiguredConnectionsDialog:
             else:
                 self._entries[index].project = True
         self._initial_project = self.project_connection
+        self._before = tuple(connections)
+        self._project_before = project_connection
+        self._conflicts = {}
         self._selected = 0 if self._entries else None
+        self._opened += 1
         self._open = True
 
     def select(self, index: int | None) -> None:
@@ -189,12 +234,92 @@ class ConfiguredConnectionsDialog:
     def export_data(self) -> bytes:
         return export_xml(self.connections)
 
+    def _take_in_stored(self) -> bool:
+        """Bring the draft up to date with what was changed elsewhere since it was opened;
+        whether an entry was changed in both, which the window then says."""
+        self._conflicts = {}
+        if self._stored is None:
+            return False
+        stored, stored_project = self._stored()
+        initial, marked = self._initial_project, self.project_connection
+        toggled = (marked.key if marked is not None else None) != (
+            initial.key if initial is not None else None
+        )
+        project_changed = stored_project != self._project_before
+        if tuple(stored) == self._before and not project_changed:
+            return False
+        selected = (
+            self._entries[self._selected].connection.key
+            if self._selected is not None
+            else None
+        )
+        merged, conflicts = merge_changes(
+            self._before,
+            self.connections,
+            stored,
+            used=[marked.key] if toggled and marked is not None else [],
+        )
+        # The project's connection as it is now, among the stored ones.
+        if project_changed:
+            index = (
+                find_same(stored, stored_project)
+                if stored_project is not None
+                else None
+            )
+            initial = stored[index] if index is not None else None
+        if not toggled:
+            marked = initial
+        elif marked is None and any(
+            c.mine is None
+            and c.theirs is not None
+            and initial is not None
+            and c.theirs.key == initial.key
+            for c in conflicts
+        ):
+            marked = initial  # deleted here, and listed again
+        self._entries = [_Entry(c) for c in merged]
+        if marked is not None:
+            for entry in self._entries:
+                if entry.connection.key == marked.key:
+                    entry.project = True
+                    break
+            else:
+                # The same connection was added elsewhere too, or it is gone.
+                same = next((e for e in self._entries if e.connection == marked), None)
+                if same is not None:
+                    same.project = True
+        if not toggled and self.project_connection is None:
+            initial = None  # deleted elsewhere: the project keeps its connection
+        self._initial_project = initial
+        self._before = tuple(stored)
+        self._project_before = stored_project
+        keys = [entry.connection.key for entry in self._entries]
+        for conflict in conflicts:
+            entry = conflict.mine or conflict.theirs
+            assert entry is not None
+            self._conflicts[entry.key] = _conflict_text(conflict)
+        if self._conflicts:
+            selected = next(iter(self._conflicts))
+        self._selected = (
+            keys.index(selected) if selected in keys else 0 if keys else None
+        )
+        return bool(conflicts)
+
     def apply(self) -> None:
-        """Take the draft over (OK)."""
+        """Take the draft over (OK), with what was changed elsewhere meanwhile. When an entry
+        was changed in both, the window stays open and says so; OK again takes it over."""
+        if self._take_in_stored():
+            return
         project = self.project_connection
         changed = project != self._initial_project
         self._on_apply(
-            [replace(c, host=c.host.strip()) for c in self.connections],
+            [
+                # NAT is of UDP only: a choice hidden with TCP is not kept.
+                replace(
+                    c, host=c.host.strip(), use_nat=c.use_nat and c.protocol != "Tcp"
+                )
+                for c in self.connections
+            ],
             project,
             changed,
         )
@@ -223,6 +348,8 @@ class ConfiguredConnectionsDialog:
             end_dialog()
             return
         self._render_list()
+        self._render_problem()
+        self._render_conflicts()
         self._render_actions()
         if self._selected is not None:
             imgui.separator()
@@ -253,6 +380,28 @@ class ConfiguredConnectionsDialog:
                     self._selected = index
         imgui.end_child()
 
+    def _render_problem(self) -> None:
+        """Why OK is off, when it is for a connection other than the selected one (whose fields
+        say it)."""
+        if (
+            self._selected is not None
+            and host_error(self._entries[self._selected].connection.host) is not None
+        ):
+            return
+        for connection in self.connections:
+            error = host_error(connection.host)
+            if error is not None:
+                _status_text(f"{connection_label(connection)}: {error}")
+                return
+
+    def _render_conflicts(self) -> None:
+        """The entries that were changed both here and elsewhere, until they are deleted or OK
+        is chosen."""
+        keys = {connection.key for connection in self.connections}
+        for key, text in self._conflicts.items():
+            if key in keys:
+                _status_text(text, "warning")
+
     def _render_actions(self) -> None:
         if imgui.button(f"{S.CONFIGURED_NEW}##configured_new"):
             self.new()
@@ -263,6 +412,7 @@ class ConfiguredConnectionsDialog:
         imgui.end_disabled()
         same_line_if_fits(button_width(S.CONFIGURED_IMPORT))
         if imgui.button(f"{S.CONFIGURED_IMPORT}##configured_import"):
+            self._import_opened = self._opened
             self._import_dialog = file_dialogs.open_file(
                 S.CONFIGURED_IMPORT_TITLE, "", [S.CONFIGURED_FILE_FILTER, "*.xml"]
             )
@@ -290,10 +440,9 @@ class ConfiguredConnectionsDialog:
         changed, host = imgui.input_text("##configured_host", connection.host)
         if changed:
             self.update(host=host.strip())
-        if not host_valid(connection.host):
-            imgui.push_text_wrap_pos(0.0)
-            imgui.text_colored(status_color("error"), S.CONFIGURED_HOST_INVALID)
-            imgui.pop_text_wrap_pos()
+        error = host_error(connection.host)
+        if error is not None:
+            _status_text(error)
         imgui.text(S.CONFIGURED_PORT)
         imgui.set_next_item_width(px(140))
         changed, port = imgui.input_int("##configured_port", connection.port)
@@ -330,6 +479,8 @@ class ConfiguredConnectionsDialog:
         if self._import_dialog is not None and self._import_dialog.ready():
             chosen = self._import_dialog.result()
             self._import_dialog = None
+            if not self._open or self._import_opened != self._opened:
+                chosen = []  # closed since: the draft it was for is gone
             for path in chosen[:1]:
                 try:
                     added = self.import_data(Path(path).read_bytes())
@@ -345,7 +496,7 @@ class ConfiguredConnectionsDialog:
                 if not path.suffix:
                     path = Path(file_dialogs.with_extension(dest, ".xml"))
                 try:
-                    path.write_bytes(self.export_data())
+                    write_whole(path, self.export_data())
                 except OSError as error:
                     self._warn(S.CONFIGURED_EXPORT_FAILED.format(error=error))
                 else:

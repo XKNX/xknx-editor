@@ -37,7 +37,9 @@ from .parameters import (
     recover_parameters,
 )
 from .read_config import (
+    PropertyTarget,
     SegmentReader,
+    absent_properties,
     read_group_communication,
     read_object_indices,
     read_parameter_memory,
@@ -105,6 +107,10 @@ class RecoveredDevice:
     object_indices: dict[tuple[int, int], int] = field(
         default_factory=dict[tuple[int, int], int]
     )
+    # The parts of the configuration that could not be read (see read_config): nothing above
+    # tells their values, and ``parameters.complete`` does not count them. A property the
+    # device tells it does not have is none of them.
+    unread: tuple[str, ...] = ()
 
 
 def seed_dynamic_ui(
@@ -294,6 +300,7 @@ async def recover_device(
         progress(STAGE_GROUP_COMMUNICATION)
     native_image = await native_read(programmer) if native_read is not None else None
     native_data: bytes | None = None
+    unread: list[str] = []
     if isinstance(native_image, NativeReadResult):
         group_communication = native_image.communication
         parameters = RecoveredParameters(
@@ -313,9 +320,12 @@ async def recover_device(
         if progress is not None:
             progress(STAGE_PARAMETERS)
         parameter_segments = await read_parameter_memory(
-            programmer, application, read_segment=segment_read
+            programmer, application, read_segment=segment_read, unread=unread
         )
-        property_values = await read_property_values(programmer, application)
+        refused: dict[str, PropertyTarget] = {}
+        property_values = await read_property_values(
+            programmer, application, unread=unread, refused=refused
+        )
         if isinstance(native_image, ParameterReadResult):
             property_values.update(native_image.properties)
             native_image = None
@@ -326,6 +336,8 @@ async def recover_device(
             else {}
         )
         addin_data = await addin_read(programmer) if addin_read is not None else {}
+        absent = await absent_properties(programmer, refused)
+        unread = [name for name in unread if name not in absent]
         if reads_done is not None:
             await reads_done()
         # Decoding takes seconds for a large application: off the event loop, which keeps the
@@ -367,6 +379,7 @@ async def recover_device(
         native_image=native_image,
         native_data=native_data,
         addin_data=addin_data,
+        unread=(*group_communication.unread, *unread),
     )
 
 

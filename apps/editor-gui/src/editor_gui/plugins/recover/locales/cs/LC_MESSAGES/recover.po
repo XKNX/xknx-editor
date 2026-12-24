@@ -274,11 +274,59 @@ msgstr "Načíst produktová data pro verzi %(version)s"
 msgid "Different application version: device %(installed)s, recovery %(used)s. Not added to the project automatically."
 msgstr "Odlišná verze aplikace: zařízení %(installed)s, obnova %(used)s. Nebude automaticky přidáno do projektu."
 
+msgid "Reading it again failed, the earlier result is kept: %(error)s"
+msgstr "Opětovné čtení se nezdařilo, dřívější výsledek zůstává: %(error)s"
+
+msgid "Reading it again gave an incomplete result, the complete earlier one is kept."
+msgstr "Opětovné čtení dalo neúplný výsledek, dřívější úplný výsledek zůstává."
+
 msgid "Not replaced in the project: the device added before was removed, or its address or product was changed. \"Add to Open Project\" adds the result as a new device."
 msgstr "V projektu nenahrazeno: dříve přidané zařízení bylo odstraněno nebo byla změněna jeho adresa nebo produkt. „Přidat do otevřeného projektu“ přidá výsledek jako nové zařízení."
+
+msgid "Not replaced in the project: the device was downloaded securely, and its KNX Secure key would be deleted with it. The new result is kept here."
+msgstr "V projektu nenahrazeno: zařízení bylo nahráno zabezpečeně a s ním by se odstranil i jeho klíč KNX Secure. Nový výsledek zůstává zde."
 
 msgid "%(name)s is the open project and is not replaced. Choose another name."
 msgstr "%(name)s je otevřený projekt a nebude nahrazen. Zvolte jiný název."
 
 msgid "The project could not be created: %(error)s"
 msgstr "Projekt nelze vytvořit: %(error)s"
+
+msgid "Recovered (parts not read)"
+msgstr "Obnoveno (části nepřečteny)"
+
+msgid "Could not be read: %(what)s"
+msgstr "Nebylo možné přečíst: %(what)s"
+
+msgid "group addresses"
+msgstr "skupinové adresy"
+
+msgid "links of the group objects"
+msgstr "propojení skupinových objektů"
+
+msgid "flags of the group objects"
+msgstr "příznaky skupinových objektů"
+
+msgid "settings in memory area %(name)s"
+msgstr "nastavení v oblasti paměti %(name)s"
+
+msgid "settings in property %(property)s of object %(object)s"
+msgstr "nastavení ve vlastnosti %(property)s objektu %(object)s"
+
+msgid "settings in property %(property)s of object type %(type)s, no. %(number)d"
+msgstr "nastavení ve vlastnosti %(property)s typu objektu %(type)s, č. %(number)d"
+
+msgid "%(part)s (in part)"
+msgstr "%(part)s (částečně)"
+
+msgid "%(count)d more part"
+msgid_plural "%(count)d more parts"
+msgstr[0] "%(count)d další část"
+msgstr[1] "%(count)d další části"
+msgstr[2] "%(count)d dalších částí"
+
+msgid "%(count)d device was added without the parts that could not be read; they are named in the Result column."
+msgid_plural "%(count)d devices were added without the parts that could not be read; they are named in the Result column."
+msgstr[0] "Přidáno %(count)d zařízení bez částí, které nebylo možné přečíst; jsou uvedeny ve sloupci „Výsledek“."
+msgstr[1] "Přidána %(count)d zařízení bez částí, které nebylo možné přečíst; jsou uvedeny ve sloupci „Výsledek“."
+msgstr[2] "Přidáno %(count)d zařízení bez částí, které nebylo možné přečíst; jsou uvedeny ve sloupci „Výsledek“."

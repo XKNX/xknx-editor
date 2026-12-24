@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import threading
 from collections.abc import Iterator
+from contextlib import nullcontext
 from types import SimpleNamespace
 from typing import Any
 
@@ -14,6 +15,8 @@ from imgui_bundle import imgui
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui.plugin_files import ButtonRows, PluginFilesPanel
 
+_DEVICE: Any = SimpleNamespace(node_id=4)
+_PROJECT: Any = SimpleNamespace(generation=2)
 ROWS = (
     (("Download Product Data", "Import Product Data…"), "first"),
     (("Folder…",), "second"),
@@ -115,7 +118,7 @@ def test_import_shows_progress_then_success_and_the_products(
     panel._provider = provider
     panel._import_products(("tool.zip",))
     assert reported.wait(10)
-    panel.render_status(provider, capabilities)
+    panel.render_status(_DEVICE, _PROJECT, provider, capabilities)
     assert lines == [S.PLUGIN_PRODUCT_IMPORTING_PROGRESS.format(done=1, total=2)]
     release.set()
     future = panel._future
@@ -123,7 +126,7 @@ def test_import_shows_progress_then_success_and_the_products(
     future.result(10)
     panel.poll(project)
     lines.clear()
-    panel.render_status(provider, capabilities)
+    panel.render_status(_DEVICE, _PROJECT, provider, capabilities)
     assert lines == [
         S.PLUGIN_PRODUCT_IMPORTED,
         S.PLUGIN_PRODUCT_LIST.format(products="6136/30M-101 (1.0.1.0)"),
@@ -150,7 +153,9 @@ def test_a_failed_import_shows_its_error(
     with pytest.raises(ValueError):
         future.result(10)
     panel.poll(SimpleNamespace())
-    panel.render_status(provider, SimpleNamespace(product_data_import=True))
+    panel.render_status(
+        _DEVICE, _PROJECT, provider, SimpleNamespace(product_data_import=True)
+    )
     assert lines == ["Import at least one main RCP product database"]
 
 
@@ -176,13 +181,15 @@ def test_missing_group_addresses_ask_how_to_import(
 
     project = SimpleNamespace(
         generation=2,
+        revision=1,
+        refuse_removed_links=nullcontext,
         find_device_by_node_id=lambda node_id: device if node_id == 4 else None,
         import_plugin_project=import_plugin_project,
     )
     panel = PluginFilesPanel()
     panel._import_project(project, (2, 4), b"file")  # type: ignore[arg-type]
     assert calls == ["link"]
-    assert panel._missing is not None and not panel._error
+    assert panel._missing is not None and not panel._errors
     label = {
         "create": S.PLUGIN_IMPORT_CREATE_GROUP_ADDRESSES,
         "none": S.PLUGIN_IMPORT_WITHOUT_GROUP_ADDRESSES,

@@ -29,6 +29,7 @@ from editor_gui.widgets.dialog import (
     focus_when_appearing,
 )
 from editor_gui.widgets.fonts import heading
+from editor_gui.widgets.limited_text import limited_input
 from xknxeditor.proj import (
     InvalidProjectPassword,
     ProjectPasswordRequired,
@@ -36,6 +37,7 @@ from xknxeditor.proj import (
     ProjectWriteError,
 )
 from xknxeditor.proj.core.addressing import GroupAddressStyle
+from xknxeditor.proj.core.text_limits import MAX_PROJECT_NAME
 
 
 def _file_digest(path: Path) -> bytes:
@@ -255,8 +257,8 @@ class ProjectFilesMixin(Declared):
         )
         imgui.text_disabled(S.NEW_PROJECT_NAME_LABEL)
         imgui.set_next_item_width(-1)
-        _, self._new_project_name = imgui.input_text(
-            "##new_project_name", self._new_project_name
+        _, self._new_project_name = limited_input(
+            "##new_project_name", self._new_project_name, MAX_PROJECT_NAME
         )
         imgui.spacing()
         imgui.text_disabled(S.NEW_PROJECT_STYLE_LABEL)
@@ -567,10 +569,11 @@ class ProjectFilesMixin(Declared):
         # Open on a worker thread behind the spinner: building a large project's device view is slow.
         # A network location asks for consent first (work on a local copy), then runs the worker.
         if consented if consented is not None else password is not None:
-            self._run_bg(S.PROGRESS_OPEN_PROJECT, worker)
+            self._run_bg(S.PROGRESS_OPEN_PROJECT, worker, ask_on_exit=False)
             return
         self._maybe_consent_then(
-            path, lambda: self._run_bg(S.PROGRESS_OPEN_PROJECT, worker)
+            path,
+            lambda: self._run_bg(S.PROGRESS_OPEN_PROJECT, worker, ask_on_exit=False),
         )
 
     def _render_copy_conflict_modal(self) -> None:

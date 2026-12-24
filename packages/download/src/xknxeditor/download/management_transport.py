@@ -24,6 +24,7 @@ from xknx.telegram import Telegram
 from xknx.telegram.tpci import TAck, TConnect, TDataConnected, TDisconnect, TNak
 
 from .errors import ConnectionNotTaken, FrameNotSent, ManagementAckTimeout
+from .log_text import payload_text, without_keys
 
 if TYPE_CHECKING:
     from collections.abc import Generator
@@ -270,27 +271,29 @@ class _TransportP2PConnection(P2PConnection):
                     raise ManagementConnectionError(
                         f"{self.address}: received {type(ack).__name__} sequence "
                         f"{ack.sequence_number}, expected ACK sequence {sequence} "
-                        f"for {payload}"
+                        f"for {payload_text(payload)}"
                     )
                 if isinstance(ack, TNak):
                     if repetition < management.MANAGEMENT_MAX_REPETITIONS:
                         continue
                     raise ManagementConnectionError(
-                        f"{self.address}: repeated NAK for sequence {sequence} for {payload}"
+                        f"{self.address}: repeated NAK for sequence {sequence} for {payload_text(payload)}"
                     )
                 return
             if unconfirmed is not None:
                 raise (ManagementConnectionError if sent else FrameNotSent)(
-                    f"{self.address}: error sending sequence {sequence} for {payload}: "
-                    f"{unconfirmed}"
+                    f"{self.address}: error sending sequence {sequence} for {payload_text(payload)}: "
+                    f"{without_keys(str(unconfirmed))}"
                 ) from unconfirmed
             raise ManagementAckTimeout(
                 f"{self.address}: no ACK received for sequence {sequence} "
-                f"after {management.MANAGEMENT_MAX_REPETITIONS + 1} transmissions of {payload}"
+                f"after {management.MANAGEMENT_MAX_REPETITIONS + 1} transmissions of "
+                f"{payload_text(payload)}"
             )
         except (ConfirmationError, CommunicationError) as exc:
             raise (ManagementConnectionError if sent else FrameNotSent)(
-                f"{self.address}: error sending sequence {sequence} for {payload}: {exc}"
+                f"{self.address}: error sending sequence {sequence} for {payload_text(payload)}: "
+                f"{without_keys(str(exc))}"
             ) from exc
         finally:
             _PENDING_SEQUENCE.pop(id(self), None)

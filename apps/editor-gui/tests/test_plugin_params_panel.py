@@ -661,17 +661,17 @@ def _type_and_leave(
 
 
 def test_a_text_row_is_stored_when_left_with_tab(context: None) -> None:
-    # An Enter row stores nothing while typing; leaving it with Tab stores what was typed, as
-    # Enter would. A row stored per keystroke has stored it already and stores nothing more.
+    # A row stores nothing while typing; leaving it with Tab stores what was typed once, as
+    # Enter would. The same for a row of the plug-in's own data.
     assert _type_and_leave("p", imgui.Key.tab) == ["x"]
     assert _type_and_leave("siemens_blob:a", imgui.Key.tab) == ["x"]
 
 
 def test_escape_gives_up_the_typing_in_a_text_row(context: None) -> None:
-    # Escape puts the text back: an Enter row stores nothing, and a row stored per keystroke
-    # stores the original again over what was typed.
+    # Escape puts the text back, and nothing is stored: neither what was typed nor the
+    # original again.
     assert _type_and_leave("p", imgui.Key.escape) == []
-    assert _type_and_leave("siemens_blob:a", imgui.Key.escape) == ["x", "v"]
+    assert _type_and_leave("siemens_blob:a", imgui.Key.escape) == []
 
 
 def test_a_refused_text_left_with_tab_shows_its_reason(context: None) -> None:
