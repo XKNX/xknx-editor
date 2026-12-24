@@ -384,6 +384,40 @@ def test_an_edited_device_stays_shown(proj: ProjectService, gate: _Gate) -> None
     assert _device(proj, shown).get_param_value(ENABLED) == "1"
 
 
+@pytest.mark.parametrize("shown", [True, False])
+def test_many_edits_in_one_frame_keep_one_evaluation(
+    proj: ProjectService, shown: bool
+) -> None:
+    """An MCP batch edits a device again and again before the next frame comes."""
+    node_id, other = _add(proj, "A"), _add(proj, "B")
+    selected = node_id if shown else other
+    proj.set_multi_selection(selected, [selected])
+    replaced: list[Device] = []
+    for n in range(6):
+        device = _device(proj, node_id)
+        proj.set_param(device, ENABLED, str((n + 1) % 2))
+        if _device(proj, node_id) is not device:
+            replaced.append(device)
+    assert len(replaced) > 3
+    noted = {**proj._dynui_used, **proj._dynui_idle}
+    assert not any(id(device) in noted for device in replaced)
+    # Used once more by whoever still has it, it is not kept for that either.
+    replaced[0].get_ui()
+    assert id(replaced[0]) not in proj._dynui_used
+    assert _device(proj, node_id).get_param_value(ENABLED) in (None, "0")
+
+
+def test_devices_built_again_together_leave_no_evaluation(proj: ProjectService) -> None:
+    node_id = _add(proj)
+    device = _device(proj, node_id)
+    device.get_ui()
+    proj.refresh_catalog_resolution()
+    proj._app_cache["HP-1"] = _app()
+    assert _device(proj, node_id) is not device
+    assert not device.evaluated
+    assert id(device) not in proj._dynui_used
+
+
 def test_only_the_devices_shown_stay_evaluated(proj: ProjectService) -> None:
     """Those selected with another application are not shown, and none is once another device is
     selected."""

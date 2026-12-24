@@ -515,8 +515,9 @@ class Device:
             self._take_calculated(*_calculate_anew(self._dynamic_ui))
         # Read once: the UI thread may release it at any time (release_unused_dynamic_ui).
         dynamic_ui = self._dynamic_ui
-        if dynamic_ui is not None and self.dynamic_ui_used is not None:
-            self.dynamic_ui_used(self)
+        used = self.dynamic_ui_used
+        if dynamic_ui is not None and used is not None:
+            used(self)
         return dynamic_ui
 
     def _take_calculated(self, changes: ChangeSet, before: set[str]) -> None:
@@ -582,9 +583,10 @@ class Device:
             if evaluation.calculated is not None:
                 self.calculate_anew = False
                 self._take_calculated(*evaluation.calculated)
-            if self._dynamic_ui is not None and self.dynamic_ui_used is not None:
+            used = self.dynamic_ui_used
+            if self._dynamic_ui is not None and used is not None:
                 # Released again when nobody comes to show it.
-                self.dynamic_ui_used(self)
+                used(self)
             return True
 
         return evaluate, take
