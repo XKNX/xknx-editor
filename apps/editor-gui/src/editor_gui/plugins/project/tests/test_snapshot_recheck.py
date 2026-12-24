@@ -5,11 +5,13 @@ of this version either way."""
 from __future__ import annotations
 
 import json
+import threading
 import time
 from collections.abc import Callable
 from typing import Any
 
 import pytest
+from sqlalchemy import event
 
 from editor_gui.device_snapshot import code_fingerprint
 from editor_gui.plugins.project import service as service_module
@@ -328,4 +330,65 @@ def test_a_replaced_device_keeps_an_edit_made_meanwhile(
     assert shown() == expected
     assert proj.undo()
     assert shown() == ("A", "", "1.1.1")
+    proj.close()
+
+
+def test_the_evaluation_reads_nothing_from_the_open_project(
+    tmp_path: Any, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The main thread may be storing an edit at that moment, and its session is not made for two
+    threads."""
+
+    def fewer_visible(data: str) -> str:
+        value = json.loads(data)
+        value["visible"] = value["visible"][:-1]
+        return json.dumps(value, separators=(",", ":"))
+
+    cat, path, (a, b) = _project(tmp_path)
+    proj = _service(cat)
+    proj.open(path)
+    device = proj.find_device_by_node_id(a)
+    assert device is not None
+    proj.persist_device_blob(device, "BLOB_STRING", b"unrelated configuration")
+    evaluated = proj.find_device_by_node_id(a)
+    assert evaluated is not None
+    expected = _state(evaluated)
+    _from_other_code(proj, fewer_visible)
+    proj.close()
+
+    monkeypatch.setattr(service_module, "_RECHECK_IDLE_POLL", 0.01)
+    busy = [True]
+    proj = _service(cat)
+    proj.ui_busy = lambda: busy[0]
+    proj.open(path)
+    opened = proj.find_device_by_node_id(a)
+    assert opened is not None
+    # Stored before the evaluation: every row read at open would be read again when used.
+    proj.set_device_name(b, "B", "Renamed")
+    pid = proj._pid
+    assert pid is not None
+    main = threading.current_thread()
+    elsewhere: list[str] = []
+
+    def executed(_conn: Any, _cursor: Any, statement: str, *_: Any) -> None:
+        if threading.current_thread() is not main:
+            elsewhere.append(statement)
+
+    event.listen(proj._svc._state(pid).engine, "before_cursor_execute", executed)
+    busy[0] = False
+    _rechecked(proj)
+    assert elsewhere == []
+
+    replaced = proj.find_device_by_node_id(a)
+    assert replaced is not None and replaced is not opened
+    assert _state(replaced) == expected
+    assert proj.device_binary_data(replaced, "BLOB_STRING") == (
+        b"unrelated configuration"
+    )
+    # It holds the project's own entries, so a later change elsewhere keeps the device.
+    row = proj._svc.device_row(pid, a)
+    assert row is not None
+    assert replaced.binary_data == list(row.binary_data)
+    proj._bump()
+    assert proj.find_device_by_node_id(a) is replaced
     proj.close()

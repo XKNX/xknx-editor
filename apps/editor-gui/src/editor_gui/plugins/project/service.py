@@ -277,7 +277,7 @@ from xknxeditor.proj.core.medium import (
 from xknxeditor.proj.core.paste import GroupAddressCopy, PasteOptions
 from xknxeditor.proj.core.product_data import Row
 from xknxeditor.proj.core.project_secrets import check_project_password
-from xknxeditor.proj.core.service import DEFAULT_MULTICAST_ADDRESS
+from xknxeditor.proj.core.service import DEFAULT_MULTICAST_ADDRESS, BinaryDataEntry
 from xknxeditor.proj.core.space_rules import SpaceRuleError
 
 if TYPE_CHECKING:
@@ -500,7 +500,8 @@ class _DeviceInputs:
     com_objects: tuple[_ComObjectOverrides, ...]
     # Raw plug-in blobs attached to the device row (e.g. the Siemens N141/03 DCA
     # ``BLOB_PARA``). Carried through so :func:`_compute_device` can hand the live
-    # SQLAlchemy-mapped rows to the ``Device`` without re-querying.
+    # SQLAlchemy-mapped rows to the ``Device`` without re-querying; copies of them
+    # (``BinaryDataEntry``) for an evaluation on another thread.
     binary_data: tuple[Any, ...] = ()
     # Gives the product's factory image (see Device.factory_image).
     factory_image: Callable[[], FactoryData | None] | None = None
@@ -3511,7 +3512,14 @@ class ProjectService(
             with self._recheck_lock:
                 self._recheck_queue[row.id] = _Recheck(
                     device=device,
-                    inputs=self._device_inputs(row, app.id),
+                    # Copies of the rows, which a commit expires: using them on the other thread
+                    # would read them again in the main thread's session.
+                    inputs=replace(
+                        self._device_inputs(row, app.id),
+                        binary_data=tuple(
+                            BinaryDataEntry.of(entry) for entry in row.binary_data
+                        ),
+                    ),
                     content=content,
                     source=source,
                     data=stored[1],
@@ -3623,6 +3631,8 @@ class ProjectService(
                 device.product_name = job.device.product_name
                 device.description = job.device.description
                 device.individual_address = job.device.individual_address
+                # The project's rows in place of their copies.
+                device.binary_data = job.device.binary_data
                 self._log.info(
                     "device group objects changed by the new version",
                     device_id=node_id,
