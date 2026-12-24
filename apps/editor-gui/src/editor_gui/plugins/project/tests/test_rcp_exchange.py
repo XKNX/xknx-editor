@@ -213,8 +213,9 @@ def test_file_dialogs_use_the_service_and_preserve_bytes(tmp_path, monkeypatch):
     panel._operation = "project"
     panel._open = SimpleNamespace(ready=lambda: True, result=lambda: [str(source)])
     panel.poll(project)
-    assert not panel._error
+    assert not panel._errors
     target = tmp_path / "target.rcp"
+    panel._save_target = project.generation, nid
     panel._data = project.export_plugin_project(current(project, nid))
     panel._save = SimpleNamespace(ready=lambda: True, result=lambda: str(target))
     panel.poll(project)
@@ -233,7 +234,7 @@ def test_file_dialog_ignores_another_project_generation(tmp_path, monkeypatch):
     )
     before = len(project.history())
     panel.poll(project)
-    assert not panel._error
+    assert not panel._errors
     assert len(project.history()) == before
     project.close()
     project._catalog._service.close()
