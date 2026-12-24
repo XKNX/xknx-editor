@@ -15,7 +15,7 @@ import functools
 from collections.abc import Callable, Generator
 from dataclasses import dataclass
 from pathlib import Path
-from typing import TYPE_CHECKING, Any, Literal, Protocol, TypeVar
+from typing import TYPE_CHECKING, Any, Literal, Protocol, TypeVar, cast
 
 import anyio
 from fastmcp import Context
@@ -99,8 +99,21 @@ def _redact_args(tool: str, kwargs: dict[str, Any]) -> dict[str, Any]:
         elif name in _BULK_ARGS and isinstance(value, str):
             redacted[name] = f"<{len(value)} chars>"
         else:
-            redacted[name] = value
+            redacted[name] = _without_nested_secrets(value)
     return redacted
+
+
+def _without_nested_secrets(value: Any) -> Any:
+    """``value`` with the secrets in it masked: the operations of ``project_batch`` and other
+    arguments are lists and dicts with arguments of their own."""
+    if isinstance(value, dict):
+        return {
+            key: "***" if _is_secret_arg(str(key)) else _without_nested_secrets(item)
+            for key, item in cast("dict[Any, Any]", value).items()
+        }
+    if isinstance(value, list):
+        return [_without_nested_secrets(item) for item in cast("list[Any]", value)]
+    return value
 
 
 # Exceptions the services raise for ordinary bad input / expected failures: surfaced to the MCP

@@ -8,6 +8,7 @@ from imgui_bundle import hello_imgui, imgui
 from editor_gui import file_dialogs, running_tasks, web
 from editor_gui.app._declared import Declared
 from editor_gui.app.lifecycle import _any_popup_open  # pyright: ignore[reportPrivateUsage]
+from editor_gui.error_text import error_text
 from editor_gui.strings import S
 from editor_gui.widgets.dialog import (
     begin_dialog,
@@ -171,9 +172,7 @@ class BackgroundMixin(Declared):
             try:
                 fn()
             except Exception as e:
-                self._log.error(
-                    "background task failed", error=f"{type(e).__name__}: {e}"
-                )
+                self._log.error("background task failed", error=error_text(e))
 
         self._bg_thread = running_tasks.start(
             text, worker, name="background-task", asks=ask_on_exit
