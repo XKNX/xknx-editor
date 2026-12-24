@@ -5,6 +5,7 @@ from typing import TYPE_CHECKING, Any
 
 from editor_gui.atomic_file import write_whole
 from editor_gui.plugins.base import Logger, PanelDefinition, PluginAPI
+from editor_gui.plugins.catalog.export import ExportRefused, export_products
 from editor_gui.plugins.catalog.online_catalog import (
     OnlineCatalogError,
 )
@@ -33,14 +34,6 @@ def _of_program(item_id: str, program: str) -> bool:
     """Whether the online product ``item_id`` is one of the hardware program ``program``: a
     longer program id that starts the same is another one."""
     return bool(program) and (item_id == program or item_id.startswith(f"{program}_"))
-
-
-def _holds(archive: bytes, product: ProductSummary) -> bool:
-    """Whether the product file ``archive`` has this version of ``product``."""
-    from xknxeditor.catalog.core.archive_versions import archive_versions
-
-    version = (product.product_ref_id, product.hardware2program_ref_id)
-    return version in archive_versions(archive).versions
 
 
 def _plain(order_number: str | None) -> str:
@@ -330,23 +323,18 @@ class CatalogPlugin:
         self._notify(S.DELETE_OK.format(name=product.name or ref))
 
     def _export_product(self, product: ProductSummary, dest: str) -> None:
-        """Write the product data of a local product to ``dest`` as a ``.knxprod``: the archive the
-        catalog reads it from, with only the manufacturer of the product and that of its
-        application program, never a project it came with. Refused when that archive does not hold
-        the product: products that share a program are read from the file of the first one."""
-        from xknxeditor.catalog.core.product_members import NoCatalogError
+        """Write the product data of a local product to ``dest`` as a ``.knxprod``."""
         from xknxeditor.prod.errors import ArchiveError
 
         name = product.name or product.product_ref_id
         try:
-            data = self._api.catalog.product_archive(product.hardware2program_ref_id)
-            if data is not None and not _holds(data, product):
-                data = None
-            if data is not None:
-                write_whole(dest, data)
-        except NoCatalogError as exc:
+            export = export_products(
+                self._api.catalog, product.hardware2program_ref_id, [product]
+            )
+            write_whole(dest, export.data)
+        except ExportRefused as exc:
             self._log.warning("knxprod export refused", product=name, error=str(exc))
-            self._api.tell_refused(S.EXPORT_KNXPROD_NO_CATALOG.format(name=name))
+            self._api.tell_refused(str(exc))
             return
         except (OSError, ArchiveError) as exc:
             self._log.error(
@@ -357,10 +345,6 @@ class CatalogPlugin:
             self._api.tell_refused(
                 S.EXPORT_KNXPROD_FAILED.format(name=name, error=str(exc))
             )
-            return
-        if data is None:
-            self._log.warning("no stored archive for product", product=name)
-            self._api.tell_refused(S.EXPORT_KNXPROD_UNAVAILABLE.format(name=name))
             return
         self._log.info("exported knxprod", product=name, dest=dest)
         self._notify(S.EXPORT_KNXPROD_OK.format(name=name))

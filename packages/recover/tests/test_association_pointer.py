@@ -6,10 +6,13 @@ from __future__ import annotations
 from types import SimpleNamespace
 from typing import Any, cast
 
+import pytest
+
 from xknxeditor.download.errors import PropertyAccessRejected
 from xknxeditor.recover.read_config import (
     _association_table_address,  # pyright: ignore[reportPrivateUsage]
     _read_memory_mapped,  # pyright: ignore[reportPrivateUsage]
+    _TableRefused,  # pyright: ignore[reportPrivateUsage]
 )
 
 
@@ -45,13 +48,12 @@ async def test_bim_m112_reports_it_as_the_table_reference_of_object_2() -> None:
     assert (
         await _association_table_address(programmer, _application("MV-0705")) == 0x4013
     )
-    # No answer, or 0: the declared place.
-    assert (
+    # Refused: the table may be anywhere.
+    with pytest.raises(_TableRefused):
         await _association_table_address(
             cast(Any, _Programmer()), _application("MV-0705")
         )
-        is None
-    )
+    # 0: the declared place.
     zero = cast(Any, _Programmer(properties={(2, 7): b"\x00\x00"}))
     assert await _association_table_address(zero, _application("MV-0705")) is None
 

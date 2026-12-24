@@ -799,7 +799,7 @@ def test_the_state_key_is_the_same_after_undoing_secure_commissioning(
     secure: SecureEnv,
 ) -> None:
     svc, pid = secure.core()
-    svc.set_tool_key_loaded(pid, secure.device_id)
+    svc.set_tool_key_loaded(pid, secure.device_id, bytes(range(16)))
     secure.project._bump()
     before = secure.project.state_key()
     svc.set_secure_commissioning(pid, secure.device_id, False)

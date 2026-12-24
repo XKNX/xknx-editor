@@ -260,8 +260,17 @@ msgstr "Indlæs produktdata for version %(version)s"
 msgid "Different application version: device %(installed)s, recovery %(used)s. Not added to the project automatically."
 msgstr "Afvigende applikationsversion: enhed %(installed)s, gendannelse %(used)s. Føjes ikke automatisk til projektet."
 
+msgid "Reading it again failed, the earlier result is kept: %(error)s"
+msgstr "Ny læsning mislykkedes, det tidligere resultat beholdes: %(error)s"
+
+msgid "Reading it again gave an incomplete result, the complete earlier one is kept."
+msgstr "Ny læsning gav et ufuldstændigt resultat, det tidligere fuldstændige beholdes."
+
 msgid "Not replaced in the project: the device added before was removed, or its address or product was changed. \"Add to Open Project\" adds the result as a new device."
 msgstr "Ikke erstattet i projektet: Enheden, der blev tilføjet før, er fjernet, eller dens adresse eller produkt er ændret. \"Tilføj til åbent projekt\" tilføjer resultatet som en ny enhed."
+
+msgid "Not replaced in the project: the device was downloaded securely, and its KNX Secure key would be deleted with it. The new result is kept here."
+msgstr "Ikke erstattet i projektet: Enheden er downloadet sikkert, og dens KNX Secure-nøgle ville blive slettet sammen med den. Det nye resultat beholdes her."
 
 msgid "%(name)s is the open project and is not replaced. Choose another name."
 msgstr "%(name)s er det åbne projekt og erstattes ikke. Vælg et andet navn."

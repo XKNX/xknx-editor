@@ -31,6 +31,8 @@ from .test_server import _FIXTURE, _build_ctx, _data
 class _Service:
     """The parts of the connection service the waits read."""
 
+    busmonitor_active = False
+
     def __init__(self, busy: tuple[str, str] | None = None, xknx: Any = None) -> None:
         self.busy = busy
         self.xknx = xknx
@@ -68,6 +70,11 @@ def test_another_operation_on_the_bus_is_named() -> None:
 def test_a_missing_connection_and_other_reasons() -> None:
     assert str(not_started(_Service(), "the reset")) == (
         "the reset could not start (no KNX connection)"
+    )
+    service = _Service()
+    service.busmonitor_active = True
+    assert str(not_started(cast(Any, service), "the reset")).startswith(
+        "the reset could not start: the bus monitor is running"
     )
     assert "see the editor log" in str(
         not_started(_Service(xknx=object()), "the reset")

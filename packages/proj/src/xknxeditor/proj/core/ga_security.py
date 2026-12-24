@@ -19,12 +19,13 @@ while none does. The own modes stay stored, so they count again once the group i
 
 from __future__ import annotations
 
+import itertools
 import xml.etree.ElementTree as ET
 from collections import defaultdict
-from collections.abc import Callable, Collection, Iterable
+from collections.abc import Callable, Collection, Hashable, Iterable, Iterator
 from typing import Any
 
-from sqlalchemy import String, cast, event
+from sqlalchemy import String, cast, event, func, or_
 from sqlalchemy.orm import Session
 
 from ..models import (
@@ -100,8 +101,19 @@ def modes_changed_by_move(
     }
 
 
-def effective_modes(session: Session) -> dict[int, str | None]:
-    """The Security mode that counts for every group address (see :func:`effective_mode`)."""
+# SQLite takes a limited number of values in a statement.
+_IN_ONE_STATEMENT = 10_000
+
+
+def _portions(ids: Collection[int]) -> Iterator[tuple[int, ...]]:
+    return itertools.batched(ids, _IN_ONE_STATEMENT, strict=False)
+
+
+def effective_modes(
+    session: Session, group_address_ids: Collection[int] | None = None
+) -> dict[int, str | None]:
+    """The Security mode that counts for every group address, or for those with the ids (see
+    :func:`effective_mode`)."""
     ranges = {
         range_id: (parent_id, mode)
         for range_id, parent_id, mode in session.query(
@@ -118,11 +130,17 @@ def effective_modes(session: Session) -> dict[int, str | None]:
             forced[range_id] = mode if mode in FORCED_MODES else forced_by(parent_id)
         return forced[range_id]
 
+    rows = session.query(
+        GroupAddress.id, GroupAddress.group_range_id, GroupAddress.security_mode
+    )
+    found = (
+        [rows]
+        if group_address_ids is None
+        else [rows.filter(GroupAddress.id.in_(p)) for p in _portions(group_address_ids)]
+    )
     return {
         ga_id: forced_by(range_id) or mode
-        for ga_id, range_id, mode in session.query(
-            GroupAddress.id, GroupAddress.group_range_id, GroupAddress.security_mode
-        )
+        for ga_id, range_id, mode in itertools.chain.from_iterable(found)
     }
 
 
@@ -164,6 +182,15 @@ def commissioned_devices(session: Session) -> set[int]:
     }
 
 
+def loaded_key_devices(session: Session) -> set[int]:
+    """The ids of the devices that hold a Tool Key of the project (``@LoadedToolKey``)."""
+    return {
+        device_id
+        for device_id, subtrees in session.query(Device.id, Device.extra_subtrees)
+        if subtrees and _has_key(subtrees.get("Security"), "LoadedToolKey")
+    }
+
+
 def linked_devices(session: Session) -> dict[int, set[int]]:
     """Each linked group address's id -> the ids of the devices linked to it."""
     linked: dict[int, set[int]] = defaultdict(set)
@@ -199,6 +226,11 @@ class SecurityContext:
         that can be used as a Security Proxy."""
         return False, False
 
+    def product(self, device: Device) -> Hashable:
+        """What stands for the device's product: of two devices with the same, only one is asked
+        about by :meth:`coupler`, :meth:`interface_index` and :meth:`is_tunnel`."""
+        return device.id
+
     def interface_index(self, device: Device, ref_id: str) -> int:
         """The address index of the device's bus interface (0: the device's own address)."""
         return 0
@@ -221,15 +253,46 @@ class SecurityContext:
         return True
 
 
-class ProjectSecurity:
-    """The security domains of a project and where its group addresses are secured in them."""
+def _by_source(session: Session, ends: Collection[str]) -> dict[str, int]:
+    """The ids of the group addresses whose ``source_id`` ends with one of ``ends`` after its last
+    ``_`` (what a ``@GroupAddressRefId`` names them by), by that end."""
+    rows = session.query(GroupAddress.id, GroupAddress.source_id)
+    # SQLite's substr has no last 0 characters: an empty end is looked for in all ids.
+    if "" not in ends and len(ends) <= _IN_ONE_STATEMENT:
+        by_length: dict[int, list[str]] = defaultdict(list)
+        for end in ends:
+            by_length[len(end)].append(end)
+        rows = rows.filter(
+            or_(
+                False,
+                *(
+                    func.substr(GroupAddress.source_id, -length).in_(same)
+                    for length, same in by_length.items()
+                ),
+            )
+        )
+    return {
+        end: ga_id
+        for ga_id, source in rows
+        if source and (end := source.rsplit("_", 1)[-1]) in ends
+    }
 
-    def __init__(self, session: Session) -> None:
+
+class ProjectSecurity:
+    """The security domains of a project and where its group addresses are secured in them.
+
+    ``for_tables``: only of the group addresses a security table can hold, which is much faster.
+    Those are the ones linked to a device commissioned securely or assigned to a bus interface.
+    Any other is in the clear everywhere or, with Security ``On``, secured on both sides of every
+    Security Proxy, and decides nothing about these: only the links of securely commissioned
+    devices connect group addresses. The others are not known here then, as if not there."""
+
+    def __init__(self, session: Session, *, for_tables: bool = False) -> None:
+        self.for_tables = for_tables
         context = session.info.get(CONTEXT_KEY)
         self.context = (
             context if isinstance(context, SecurityContext) else SecurityContext()
         )
-        self.modes = effective_modes(session)
         self.commissioned = commissioned_devices(session)
         devices = session.query(Device).all()
         self.devices = {d.id: d for d in devices}
@@ -247,6 +310,20 @@ class ProjectSecurity:
                 ComObjectLink.is_sending,
             ).join(ComObject, ComObject.id == ComObjectLink.com_object_id)
         ]
+        # The addresses (raw) of the tunnels among those interfaces, each with its device (id).
+        self.tunnels: dict[int, list[tuple[int, int]]] = defaultdict(list)
+        self.interfaces = self._interface_links(session, devices)
+        if for_tables:
+            used = {
+                ga_id
+                for _com_object_id, device_id, ga_id, _sending in self.links
+                if device_id in self.commissioned
+            }
+            used |= self.interfaces.keys()
+            self.links = [link for link in self.links if link[2] in used]
+            self.modes = effective_modes(session, used)
+        else:
+            self.modes = effective_modes(session)
         by_object: dict[int, list[int]] = defaultdict(list)
         # The sending ones by group address: (com object id, device id).
         self._sending: dict[int, list[tuple[int, int]]] = defaultdict(list)
@@ -266,9 +343,6 @@ class ProjectSecurity:
                     others=tuple(g for g in by_object[com_object_id] if g != ga_id),
                 )
             )
-        # The addresses (raw) of the tunnels among those interfaces, each with its device (id).
-        self.tunnels: dict[int, list[tuple[int, int]]] = defaultdict(list)
-        self.interfaces = self._interface_links(session, devices)
         # The lookups hold the dicts, not self: every edit replaces this evaluation, and without
         # a reference cycle it is freed at once.
         objects, interfaces = self._objects, self.interfaces
@@ -288,6 +362,15 @@ class ProjectSecurity:
         for device in sorted(devices, key=lambda d: d.id):
             if device.segment_id is not None:
                 on_segment[device.segment_id].append(device)
+        # Asked once per product: the catalog is slow compared with all else here.
+        known: dict[Hashable, tuple[bool, bool]] = {}
+
+        def coupler_of(device: Device) -> tuple[bool, bool]:
+            product = self.context.product(device)
+            if product not in known:
+                known[product] = self.context.coupler(device)
+            return known[product]
+
         infos: list[SegmentInfo] = []
         rows = (
             session.query(Segment, Line.address, Area.address)
@@ -302,26 +385,18 @@ class ProjectSecurity:
                 # The device numbered 0 feeds a line's main segment, whatever it is.
                 feeding = next((d for d in members if d.address == 0), None)
                 coupler = (
-                    feeding
-                    if feeding is not None and self.context.coupler(feeding)[0]
-                    else None
+                    feeding if feeding is not None and coupler_of(feeding)[0] else None
                 )
             else:
                 feeding = next(
-                    (
-                        d
-                        for d in members
-                        if d.address is not None and self.context.coupler(d)[0]
-                    ),
+                    (d for d in members if d.address is not None and coupler_of(d)[0]),
                     None,
                 )
                 coupler = feeding
             if feeding is None:
                 proxied = not ip
             else:
-                proxied = feeding.id in self.commissioned and all(
-                    self.context.coupler(feeding)
-                )
+                proxied = feeding.id in self.commissioned and all(coupler_of(feeding))
             infos.append(
                 SegmentInfo(
                     id=segment.id,
@@ -343,39 +418,56 @@ class ProjectSecurity:
         """The bus interfaces in use each group address is assigned to: those of addressed
         devices, on the device's own address or on an additional address that is set. The
         tunnels among them are noted in ``tunnels`` too."""
-        by_source = {
-            source.rsplit("_", 1)[-1]: ga_id
-            for ga_id, source in session.query(GroupAddress.id, GroupAddress.source_id)
-            if source
-        }
         links: dict[int, list[tuple[InterfaceLink, Device]]] = defaultdict(list)
+        assigned: list[tuple[Device, ET.Element]] = []
         for device in devices:
             raw = (device.extra_subtrees or {}).get("BusInterfaces")
             if not raw or device.address is None or device.segment_id is None:
                 continue
+            if "GroupAddressRefId" in raw:
+                assigned.append((device, ip_secure.bus_interfaces(raw)))
+        if not assigned:
+            return links
+        by_source = _by_source(
+            session,
+            {
+                ref.rsplit("_", 1)[-1]
+                for _device, root in assigned
+                for connector in root.iter("Connector")
+                if (ref := connector.get("GroupAddressRefId"))
+            },
+        )
+        # Asked once per product and bus interface, as in _segments.
+        indexes: dict[Hashable, int] = {}
+        tunnels: dict[Hashable, bool] = {}
+        for device, root in assigned:
+            product = self.context.product(device)
             addressed = {
                 index: extra.address
                 for index, extra in enumerate(device.additional_addresses, start=1)
                 if extra.address is not None
             }
-            segment = self.segments.get(device.segment_id)
-            for element in ip_secure.bus_interfaces(raw).iter("BusInterface"):
-                index = self.context.interface_index(device, element.get("RefId", ""))
+            segment = self.segments.get(device.segment_id or -1)
+            for element in root.iter("BusInterface"):
+                if element.find(".//Connector") is None:
+                    continue
+                ref_id = element.get("RefId", "")
+                key = product, ref_id
+                if key not in indexes:
+                    indexes[key] = self.context.interface_index(device, ref_id)
+                index = indexes[key]
                 if index != 0 and index not in addressed:
                     continue
                 secure = self.context.interface_secure(
-                    device,
-                    element.get("RefId", ""),
-                    ip_secure.stored_secure(element),
+                    device, ref_id, ip_secure.stored_secure(element)
                 )
                 tunnel = None
-                if (
-                    index != 0
-                    and segment is not None
-                    and self.context.is_tunnel(device, element.get("RefId", ""))
-                ):
-                    line = (segment.area << 12) | (segment.line << 8)
-                    tunnel = line | addressed[index]
+                if index != 0 and segment is not None:
+                    if key not in tunnels:
+                        tunnels[key] = self.context.is_tunnel(device, ref_id)
+                    if tunnels[key]:
+                        line = (segment.area << 12) | (segment.line << 8)
+                        tunnel = line | addressed[index]
                 for connector in element.iter("Connector"):
                     ref = connector.get("GroupAddressRefId")
                     ga_id = by_source.get(ref.rsplit("_", 1)[-1]) if ref else None
@@ -550,19 +642,22 @@ class ProjectSecurity:
         return devices, interfaces, proxies
 
 
-def project_security(session: Session) -> ProjectSecurity:
+def project_security(session: Session, *, for_tables: bool = False) -> ProjectSecurity:
     """The project's security domains and group address security (see :class:`ProjectSecurity`),
-    computed once until the session's next flush or rollback."""
+    computed once until the session's next flush or rollback. ``for_tables``: one of only the
+    group addresses a security table can hold is enough."""
     cached = session.info.get(_CACHE_KEY)
-    if isinstance(cached, ProjectSecurity) and not (
-        session.new or session.dirty or session.deleted
+    if (
+        isinstance(cached, ProjectSecurity)
+        and (for_tables or not cached.for_tables)
+        and not (session.new or session.dirty or session.deleted)
     ):
         return cached
     if not session.info.get(_LISTENS_KEY):
         session.info[_LISTENS_KEY] = True
         for name in ("after_flush", "after_rollback", "after_soft_rollback"):
             event.listen(session, name, _forget)
-    result = ProjectSecurity(session)
+    result = ProjectSecurity(session, for_tables=for_tables)
     session.info[_CACHE_KEY] = result
     return result
 
@@ -686,22 +781,28 @@ def device_security_tables(session: Session) -> dict[int, frozenset[Any]]:
         is None
     ):
         return {}
-    security = project_security(session)
+    security = project_security(session, for_tables=True)
     if not security.secured_anywhere:
         return {}
+    # The group objects :meth:`ProjectSecurity.senders` asks about.
+    sending = {
+        com_object_id
+        for com_object_id, device_id, ga_id, sends in security.links
+        if sends
+        and device_id in security.commissioned
+        and ga_id in security.secured_anywhere
+    }
     objects = {
         com_object.id: com_object
-        for com_object in session.query(ComObject).filter(
-            ComObject.id.in_(
-                session.query(ComObjectLink.com_object_id)
-                .filter(ComObjectLink.is_sending)
-                .scalar_subquery()
-            )
-        )
+        for ids in _portions(sending)
+        for com_object in session.query(ComObject).filter(ComObject.id.in_(ids))
     }
+    sends_now: dict[int, bool] = {}
 
     def can_send(com_object_id: int) -> bool:
-        return security.context.can_send(objects[com_object_id])
+        if com_object_id not in sends_now:
+            sends_now[com_object_id] = security.context.can_send(objects[com_object_id])
+        return sends_now[com_object_id]
 
     def address(device_id: int) -> tuple[int | None, ...]:
         device = security.devices[device_id]
@@ -757,14 +858,13 @@ def device_security_tables(session: Session) -> dict[int, frozenset[Any]]:
         for domain in security.domains.domains
         if domain.proxy is not None and security.sides(domain.proxy) is not None
     }
-    addresses = (
-        {
-            ga_id: address
-            for ga_id, address in session.query(GroupAddress.id, GroupAddress.address)
-        }
-        if proxies
-        else {}
-    )
+    addresses = {
+        ga_id: address
+        for ids in _portions(security.secured_anywhere if proxies else ())
+        for ga_id, address in session.query(
+            GroupAddress.id, GroupAddress.address
+        ).filter(GroupAddress.id.in_(ids))
+    }
     for proxy in proxies:
         sides = security.sides(proxy)
         if sides is None:
@@ -902,9 +1002,14 @@ def exports_key(group_address: GroupAddress, secured: bool) -> bool:
 
 
 def _has_tool_key(raw: str | None) -> bool:
+    return _has_key(raw, "ToolKey")
+
+
+def _has_key(raw: str | None, name: str) -> bool:
+    """Whether the stored ``<Security>`` ``raw`` has the key attribute ``name``."""
     if not raw:
         return False
     try:
-        return bool(ET.fromstring(raw).get("ToolKey"))
+        return bool(ET.fromstring(raw).get(name))
     except ET.ParseError:
         return False
