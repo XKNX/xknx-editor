@@ -153,23 +153,28 @@ class ProjectImportMixin(Declared):
         self._project_service.build_progress = report
         self._import_notes = []
         try:
-            with self._showing_product_import(cancel):
-                self._project_service.import_knxproj(
-                    Path(source),
-                    Path(dest),
-                    password=password,
-                    project_password=project_password,
-                    cancel=cancel,
-                    committing=self._cancel_no_longer_possible,
-                )
-            self._prepare_views()
+            # Held until all is read: closing the project (at the exit) meanwhile would take the
+            # database away from under these reads, which can crash the process. The lock is
+            # re-entrant, and nothing in here waits for another thread that needs it.
+            with self._project_service.io_lock:
+                with self._showing_product_import(cancel):
+                    self._project_service.import_knxproj(
+                        Path(source),
+                        Path(dest),
+                        password=password,
+                        project_password=project_password,
+                        cancel=cancel,
+                        committing=self._cancel_no_longer_possible,
+                    )
+                self._prepare_views()
+                # Lossy-import notes detected during the build; _poll_import raises the readable
+                # modal on the UI thread when this is non-empty (setting state here is thread-safe;
+                # imgui is not).
+                self._import_notes = self._project_service.get_import_notes()
+                if self._project_service.mirroring_active:
+                    self._mirror_notice = str(self._project_service.mirror_home)
             # Import opens the freshly built .xknx; record it in Open Recent like a normal open.
             self._add_recent(dest)
-            # Lossy-import notes detected during the build; _poll_import raises the readable modal on
-            # the UI thread when this is non-empty (setting state here is thread-safe; imgui is not).
-            self._import_notes = self._project_service.get_import_notes()
-            if self._project_service.mirroring_active:
-                self._mirror_notice = str(self._project_service.mirror_home)
         except ImportCancelled:
             self._log.info("knxproj import cancelled", source=source)
             self._knxprod_result = S.IMPORT_CANCELLED

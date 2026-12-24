@@ -207,7 +207,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         state_text (e.g. "Connecting" while a running one waits for the connection opened for
         it through the backbone's Bus Connection), origin ("MCP" when an MCP client started it), message (the error, or
         the note of an unconfirmed one), unconfirmed (true for a finished master reset, or unload by
-        one, the device did not confirm: it may have been reset or not), details
+        one, the device did not confirm: it may have been reset or not; also for a restart, or a
+        complete download, whose device may not have restarted: ``message`` tells which), details
         (the result sections of a device info: [{section, rows: [{label, value, tone?}]}], tone
         "ok" or "differs" where the value is compared with the project), connection, started_at, ended_at,
         canceled_by_user, awaiting_overwrite_answer (a download asks whether to overwrite the

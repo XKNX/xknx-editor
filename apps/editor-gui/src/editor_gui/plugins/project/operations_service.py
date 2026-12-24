@@ -1154,6 +1154,7 @@ class OperationsService:
     def _on_operation_finished(self, item: QueueItem, result: Any) -> None:
         from editor_gui.device_info import DeviceInfo
         from xknxeditor.download.download import DownloadResult
+        from xknxeditor.download.errors import RestartNotTaken, RestartUnconfirmed
         from xknxeditor.download.master_reset import MasterResetResult
 
         if (isinstance(result, MasterResetResult) and not result.confirmed) or (
@@ -1166,6 +1167,19 @@ class OperationsService:
                 and item.action.erase_code == CONFIRMED_RESTART
                 else S.RESET_NOT_CONFIRMED
             )
+            return
+        if isinstance(result, RestartUnconfirmed):
+            item.unconfirmed = True
+            item.message = S.RESTART_NOT_KNOWN
+            return
+        if isinstance(result, DownloadResult) and result.restart_doubt is not None:
+            item.unconfirmed = True
+            text = (
+                S.DONE_RESTART_NOT_TAKEN
+                if isinstance(result.restart_doubt, RestartNotTaken)
+                else S.DONE_RESTART_NOT_KNOWN
+            )
+            item.message = text.format(button=S.BTN_RESTART_DEVICE)
             return
         if item.device_info is None or not isinstance(result, DeviceInfo):
             return
@@ -1426,17 +1440,18 @@ class OperationsService:
             return None
         if future is None:
             from editor_gui.device_plugins import (
+                PluginConfirmation,
                 download_needs_plugin_confirmation,
-                download_overwrites_plugin_config,
+                plugin_confirmation,
             )
 
             if download_needs_plugin_confirmation(device) and not item.without_plugin:
                 self._api.connection.take_refusal()  # said in more detail
-                item.message = (
-                    S.PLUGIN_DOWNLOAD_OVERWRITES
-                    if download_overwrites_plugin_config(device)
-                    else S.PLUGIN_DOWNLOAD_REQUIRED
-                )
+                item.message = {
+                    PluginConfirmation.HARDWARE: S.PLUGIN_DOWNLOAD_REQUIRED,
+                    PluginConfirmation.CONFIGURATION: S.PLUGIN_DOWNLOAD_OVERWRITES,
+                    PluginConfirmation.INCOMPLETE: S.PLUGIN_DOWNLOAD_INCOMPLETE,
+                }[plugin_confirmation(device)]
             elif self._api.connection.xknx is None:
                 item.message = (
                     self._api.connection.no_connection_reason()

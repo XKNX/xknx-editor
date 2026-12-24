@@ -150,7 +150,7 @@ async def test_a_new_device_gets_an_address_the_interface_reaches_nobody_at() ->
 
     def not_taken(bus: _Bus, telegram: Telegram) -> None:
         if isinstance(telegram.tpci, tpci.TConnect):
-            connect = management_transport._CONNECT_WATCHES[  # pyright: ignore[reportPrivateUsage]
+            connect = management_transport._CONFIRMATION_WATCHES[  # pyright: ignore[reportPrivateUsage]
                 id(bus.xknx.cemi_handler)
             ]
             connect.negative = True
@@ -199,7 +199,7 @@ async def test_a_device_that_took_the_keys_and_then_says_nothing_keeps_its_addre
         nonlocal tries
         if tries == 3:
             if not_taken and isinstance(telegram.tpci, tpci.TConnect):
-                management_transport._CONNECT_WATCHES[  # pyright: ignore[reportPrivateUsage]
+                management_transport._CONFIRMATION_WATCHES[  # pyright: ignore[reportPrivateUsage]
                     id(bus.xknx.cemi_handler)
                 ].negative = True
         elif _acknowledge(bus, telegram):

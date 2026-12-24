@@ -10,6 +10,7 @@ import functools
 import importlib
 from collections.abc import Callable
 from enum import StrEnum
+from pathlib import Path
 from types import SimpleNamespace
 from typing import Any, cast
 
@@ -23,11 +24,15 @@ from xknxeditor.download.crc import segment_crc
 from xknxeditor.download.data_secure import DeviceSecurity, SecureProgrammingError
 from xknxeditor.download.download import DownloadResult
 from xknxeditor.download.errors import ManagementAckTimeout, PartialDownloadError
+from xknxeditor.download.load_state import LoadState
 from xknxeditor.download.scope import DownloadScope
-from xknxeditor.prod import MasterData
+from xknxeditor.prod import MasterData, load
+from xknxeditor.prod.application import parse_application_xml
 
 from .conftest import FakeDevice
 from .test_extended_properties import ExtendedDevice
+from .test_parameters_download_tables import _XML as _BCU2_XML
+from .test_parameters_download_tables import _image as _bcu2_image
 from .test_wire_audit import (
     WIRE,
     CaptureDevice,
@@ -214,7 +219,6 @@ def _connect(monkeypatch: pytest.MonkeyPatch) -> None:
         "_connection_manager",
         lambda device, _address, security: _Connection(device, security),
     )
-    monkeypatch.setattr(_download, "_memory_cap_ladder", lambda *_: (None, 12))
     monkeypatch.setattr("xknxeditor.download.programmer._TRANSIENT_RETRY_DELAY", 0.0)
 
 
@@ -273,6 +277,75 @@ async def test_a_disturbed_download_is_told_and_can_be_repeated(
         await _run(device, DownloadScope.FULL)
         if device.state() != full.state():
             wrong.append(f"step {step} ({device.disturbed}): not restored afterwards")
+    assert wrong == []
+
+
+class _Bcu2Device(_Disturbed):
+    """It holds the product's parameters and group addresses, except for one parameter."""
+
+    ADDRESS_TABLE_LENGTH = 0x0116
+    PARAMETER = 0x0168
+
+    def __init__(
+        self, step: int | None = None, disturbance: _Disturbance | None = None
+    ) -> None:
+        super().__init__(descriptor=0x0020)
+        self.load_states[3] = LoadState.LOADED
+        self.properties[3, 13] = bytes.fromhex("00FA200010")
+        self.memory.update(dict.fromkeys(range(0x00C8, 0x0500), 0))
+        # The device's address and two group addresses.
+        for offset, octet in enumerate(bytes.fromhex("03110508010802")):
+            self.memory[self.ADDRESS_TABLE_LENGTH + offset] = octet
+        self.disturb(step, disturbance)
+
+
+_PRODUCT = (
+    Path(__file__).parents[2]
+    / "prod/tests/fixtures/gira_2gang_button_interface.knxprod"
+)
+
+
+@pytest.mark.parametrize(
+    "disturbance", [_Disturbance.ANSWER_LOST, _Disturbance.TELEGRAM_LOST]
+)
+async def test_a_repeated_parameter_download_keeps_the_group_addresses(
+    disturbance: _Disturbance,
+) -> None:
+    """The procedure of the mask sets the length of the address table to 1 while it loads: the
+    repetition after a lost answer must not take that for the length to write back."""
+    master = load(_PRODUCT).master
+    xml = _BCU2_XML.replace("ProductProcedure", "DefaultProcedure")
+    app = parse_application_xml(xml.encode(), "M-00FA")[0]
+    image = _bcu2_image(app)
+
+    async def run(device: _Bcu2Device) -> DownloadResult:
+        return await _download.download(
+            cast(XKNX, device),
+            _ADDRESS,
+            app,
+            image=image,
+            master=master,
+            scope=DownloadScope.PARAMETERS,
+            max_apdu_length=15,
+        )
+
+    undisturbed = _Bcu2Device()
+    await run(undisturbed)
+    assert undisturbed.memory[undisturbed.PARAMETER] == 42
+    assert undisturbed.memory[undisturbed.ADDRESS_TABLE_LENGTH] == 3
+    repeated = 0
+    wrong: list[str] = []
+    for step in range(1, undisturbed.count + 1):
+        device = _Bcu2Device(step, disturbance)
+        try:
+            await run(device)
+        except (PartialDownloadError, ManagementConnectionError):
+            continue
+        repeated += device.count > undisturbed.count
+        if device.memory != undisturbed.memory:
+            length = device.memory[device.ADDRESS_TABLE_LENGTH]
+            wrong.append(f"step {step} ({device.disturbed}): length {length}")
+    assert repeated > 1
     assert wrong == []
 
 

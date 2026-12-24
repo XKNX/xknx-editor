@@ -1611,6 +1611,9 @@ msgstr "Производитель настраивает это устройс�
 msgid "The manufacturer programs this device with its own plugin; the standard download is used here."
 msgstr "Производитель программирует это устройство собственным плагином; здесь используется стандартная загрузка."
 
+msgid "The manufacturer programs this device with its own plugin, which may write more to it than the standard download. The standard download is enough only if the device has already been programmed with the plugin and has not been unloaded since."
+msgstr "Производитель программирует это устройство собственным плагином, который может записать в него больше, чем стандартная загрузка. Стандартной загрузки достаточно, только если устройство уже было запрограммировано этим плагином и с тех пор не выгружалось."
+
 msgid "The manufacturer keeps part of this device's data with its own plugin, which is not available here."
 msgstr "Производитель хранит часть данных этого устройства в собственном плагине, который здесь недоступен."
 
@@ -6049,6 +6052,15 @@ msgstr "Сброс отправлен, но устройство его не п�
 msgid "The restart was sent, but the device did not confirm it. Some devices ignore this command, others restart without confirming it, so check the device. If it did not restart, use “{button}”."
 msgstr "Команда перезапуска отправлена, но устройство её не подтвердило. Некоторые устройства игнорируют эту команду, другие перезапускаются без подтверждения, поэтому проверьте устройство. Если устройство не перезапустилось, используйте «{button}»."
 
+msgid "The restart was sent, but the connection was disturbed. Check whether the device restarted, and restart it again if it did not."
+msgstr "Перезапуск отправлен, но соединение было нарушено. Проверьте, перезапустилось ли устройство, и если нет, перезапустите его ещё раз."
+
+msgid "The operation is complete, but the connection was disturbed when the device was restarted. Check whether the device restarted. If it did not, use “{button}”."
+msgstr "Операция завершена, но при перезапуске устройства соединение было нарушено. Проверьте, перезапустилось ли устройство. Если нет, используйте «{button}»."
+
+msgid "The operation is complete, but the device did not take the restart and is still running as before. Use “{button}”. If that does not help, disconnect the device from the bus for a moment."
+msgstr "Операция завершена, но устройство не выполнило перезапуск и продолжает работать как прежде. Используйте «{button}». Если это не поможет, ненадолго отключите устройство от шины."
+
 msgid "The device refused the reset (error code {code})."
 msgstr "Устройство отклонило сброс (код ошибки {code})."
 
@@ -6243,6 +6255,9 @@ msgstr "Адрес {address} записан, но ни одно устройст
 
 msgid "The device got the address {address}, but did not answer any more after its restart. Nothing of its application was written. Start the download again once the device is running."
 msgstr "Устройство получило адрес {address}, но после перезапуска больше не ответило. Из его приложения ничего не записано. Запустите программирование снова, когда устройство заработает."
+
+msgid "The device at {address} did not take the restart and is still running as before. Start the operation again. If it fails again, disconnect the device from the bus for a moment."
+msgstr "Устройство с адресом {address} не выполнило перезапуск и продолжает работать как прежде. Запустите операцию снова. Если она снова не удастся, ненадолго отключите устройство от шины."
 
 msgid "The device at {address} stopped responding. Start the operation again."
 msgstr "Устройство с адресом {address} перестало отвечать. Запустите операцию снова."

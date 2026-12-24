@@ -15,6 +15,7 @@ if TYPE_CHECKING:
     from editor_gui.dock_proportions import SectionProportions
     from editor_gui.instances import Instance, Registry
     from editor_gui.keep_awake import KeepAwake
+    from editor_gui.late_views import LateViews
     from editor_gui.master_data import MasterDataInfo, MasterDataLoader
     from editor_gui.plugins.backups import BackupsPlugin
     from editor_gui.plugins.base import Logger, PanelDefinition
@@ -250,6 +251,8 @@ class Declared:
         _tab_order_from: int
         _tab_order_until: int
         _theme_window: ThemeWindow
+        _late_views: LateViews
+        _counts: tuple[tuple[int, int] | None, tuple[int, int]]
         _title_key: tuple[int, int] | None
         _title_name: str
         _toast_seen_ts: float

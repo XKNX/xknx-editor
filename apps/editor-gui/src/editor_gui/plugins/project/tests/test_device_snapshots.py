@@ -16,6 +16,7 @@ from editor_gui.device import Device
 from editor_gui.plugins.base import Logger
 from editor_gui.plugins.catalog.service import CatalogService
 from editor_gui.plugins.logger.service import LogService
+from editor_gui.plugins.project import device_loading
 from editor_gui.plugins.project.service import ProjectService
 from xknxeditor.prod.parser_v2.ui import UiNode, UiParameter, UiParameterBlock, UiTab
 from xknxeditor.proj import export_knxproj
@@ -221,7 +222,10 @@ def test_snapshot_of_other_content_is_not_used(tmp_path: Path) -> None:
     proj.close()
 
 
-def test_application_loads_in_the_background(tmp_path: Path) -> None:
+def test_application_loads_in_the_background(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(device_loading, "_FIRST_WAIT", 0.0)
     cat, path, (a, _b) = _project(tmp_path)
     proj = _service(cat)
     proj.open(path)
@@ -250,6 +254,37 @@ def test_application_that_fails_to_load_leaves_its_devices_unloaded(
     assert not proj.application_ready(device)
     assert proj.devices == []
     assert sorted(d.node_id for d in proj.unloaded_devices) == sorted(ids)
+    proj.close()
+
+
+def test_an_application_that_failed_to_load_once_is_shown_later(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    cat, path, ids = _project(tmp_path)
+    load = cat._service.load_application
+    failures = [OSError("not readable just now")]
+
+    def once(*args: Any) -> Any:
+        if failures:
+            raise failures.pop()
+        return load(*args)
+
+    monkeypatch.setattr(cat._service, "load_application", once)
+    proj = _service(cat)
+    proj.open(path)
+
+    def ready(node_id: int) -> bool:
+        device = proj.find_device_by_node_id(node_id)
+        return device is not None and proj.application_ready(device)
+
+    for node_id in ids:
+        _wait(lambda n=node_id: ready(n))
+        device = proj.find_device_by_node_id(node_id)
+        assert device is not None
+        # Evaluated anew the next time it is shown.
+        device.release_dynamic_ui()
+        _wait(lambda n=node_id: ready(n))
+    assert failures == []
     proj.close()
 
 

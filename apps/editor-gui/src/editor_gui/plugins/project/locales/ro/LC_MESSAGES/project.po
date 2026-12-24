@@ -1086,6 +1086,9 @@ msgstr "Producătorul configurează acest dispozitiv cu propriul dialog de plugi
 msgid "The manufacturer programs this device with its own plugin; the standard download is used here."
 msgstr "Producătorul programează acest dispozitiv cu propriul plugin; aici se folosește programarea standard."
 
+msgid "The manufacturer programs this device with its own plugin, which may write more to it than the standard download. The standard download is enough only if the device has already been programmed with the plugin and has not been unloaded since."
+msgstr "Producătorul programează acest dispozitiv cu propriul plugin, care poate scrie în el mai mult decât programarea standard. Programarea standard este suficientă numai dacă dispozitivul a fost deja programat cu plugin-ul și nu a mai fost dezinstalat de atunci."
+
 msgid "The manufacturer keeps part of this device's data with its own plugin, which is not available here."
 msgstr "Producătorul gestionează o parte din datele acestui dispozitiv cu propriul plugin, care nu este disponibil aici."
 
@@ -6075,6 +6078,15 @@ msgstr "Resetarea a fost trimisă, dar dispozitivul nu a confirmat-o. Unele disp
 msgid "The restart was sent, but the device did not confirm it. Some devices ignore this command, others restart without confirming it, so check the device. If it did not restart, use “{button}”."
 msgstr "Repornirea a fost trimisă, dar dispozitivul nu a confirmat-o. Unele dispozitive ignoră această comandă, altele repornesc fără să o confirme, așa că verificați dispozitivul. Dacă dispozitivul nu a repornit, folosiți „{button}”."
 
+msgid "The restart was sent, but the connection was disturbed. Check whether the device restarted, and restart it again if it did not."
+msgstr "Repornirea a fost trimisă, dar conexiunea a fost perturbată. Verificați dacă dispozitivul a repornit și, dacă nu, reporniți-l din nou."
+
+msgid "The operation is complete, but the connection was disturbed when the device was restarted. Check whether the device restarted. If it did not, use “{button}”."
+msgstr "Operația este finalizată, dar conexiunea a fost perturbată la repornirea dispozitivului. Verificați dacă dispozitivul a repornit. Dacă nu, folosiți „{button}”."
+
+msgid "The operation is complete, but the device did not take the restart and is still running as before. Use “{button}”. If that does not help, disconnect the device from the bus for a moment."
+msgstr "Operația este finalizată, dar dispozitivul nu a executat repornirea și funcționează în continuare ca înainte. Folosiți „{button}”. Dacă nu ajută, deconectați dispozitivul de la magistrală pentru un moment."
+
 msgid "The device refused the reset (error code {code})."
 msgstr "Dispozitivul a refuzat resetarea (cod de eroare {code})."
 
@@ -6269,6 +6281,9 @@ msgstr "Adresa {address} a fost scrisă, dar acolo nu este accesibil niciun disp
 
 msgid "The device got the address {address}, but did not answer any more after its restart. Nothing of its application was written. Start the download again once the device is running."
 msgstr "Dispozitivul a primit adresa {address}, dar nu a mai răspuns după repornire. Nimic din aplicația sa nu a fost scris. Porniți din nou programarea când dispozitivul funcționează."
+
+msgid "The device at {address} did not take the restart and is still running as before. Start the operation again. If it fails again, disconnect the device from the bus for a moment."
+msgstr "Dispozitivul cu adresa {address} nu a executat repornirea și funcționează în continuare ca înainte. Porniți din nou operația. Dacă eșuează iar, deconectați dispozitivul de la magistrală pentru un moment."
 
 msgid "The device at {address} stopped responding. Start the operation again."
 msgstr "Dispozitivul cu adresa {address} nu mai răspunde. Porniți din nou operația."

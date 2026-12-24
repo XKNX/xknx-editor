@@ -629,6 +629,7 @@ class TestUSBTunnel:
         await tunnel.connect()
         interface = fake_hid.interface
         interface.answers = False
+        self.states.clear()
         interface.reset()
         # Both wait until requests without an answer are given up.
         await until(self.was_disconnected, timeout=10)

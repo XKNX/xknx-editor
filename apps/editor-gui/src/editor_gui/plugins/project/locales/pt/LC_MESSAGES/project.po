@@ -1612,6 +1612,9 @@ msgstr "O fabricante configura este dispositivo com o seu próprio diálogo de p
 msgid "The manufacturer programs this device with its own plugin; the standard download is used here."
 msgstr "O fabricante programa este dispositivo com o seu próprio plugin; aqui é utilizado o download padrão."
 
+msgid "The manufacturer programs this device with its own plugin, which may write more to it than the standard download. The standard download is enough only if the device has already been programmed with the plugin and has not been unloaded since."
+msgstr "O fabricante programa este dispositivo com o seu próprio plugin, que pode escrever nele mais do que o download padrão. O download padrão só é suficiente se o dispositivo já tiver sido programado com o plugin e não tiver sido desprogramado desde então."
+
 msgid "The manufacturer keeps part of this device's data with its own plugin, which is not available here."
 msgstr "O fabricante gere parte dos dados deste dispositivo com o seu próprio plugin, que não está disponível aqui."
 
@@ -6054,6 +6057,15 @@ msgstr "A reposição foi enviada, mas o dispositivo não a confirmou. Alguns di
 msgid "The restart was sent, but the device did not confirm it. Some devices ignore this command, others restart without confirming it, so check the device. If it did not restart, use “{button}”."
 msgstr "O reinício foi enviado, mas o dispositivo não o confirmou. Alguns dispositivos ignoram este comando, outros reiniciam sem o confirmar, por isso verifique o dispositivo. Se o dispositivo não reiniciou, utilize “{button}”."
 
+msgid "The restart was sent, but the connection was disturbed. Check whether the device restarted, and restart it again if it did not."
+msgstr "O reinício foi enviado, mas a ligação foi perturbada. Verifique se o dispositivo reiniciou e, caso contrário, reinicie-o novamente."
+
+msgid "The operation is complete, but the connection was disturbed when the device was restarted. Check whether the device restarted. If it did not, use “{button}”."
+msgstr "A operação está concluída, mas a ligação foi perturbada durante o reinício do dispositivo. Verifique se o dispositivo reiniciou. Caso contrário, use “{button}”."
+
+msgid "The operation is complete, but the device did not take the restart and is still running as before. Use “{button}”. If that does not help, disconnect the device from the bus for a moment."
+msgstr "A operação está concluída, mas o dispositivo não executou o reinício e continua a funcionar como antes. Use “{button}”. Se isso não ajudar, desligue o dispositivo do bus por um momento."
+
 msgid "The device refused the reset (error code {code})."
 msgstr "O dispositivo recusou a reposição (código de erro {code})."
 
@@ -6248,6 +6260,9 @@ msgstr "O endereço {address} foi escrito, mas não há nenhum dispositivo acess
 
 msgid "The device got the address {address}, but did not answer any more after its restart. Nothing of its application was written. Start the download again once the device is running."
 msgstr "O dispositivo recebeu o endereço {address}, mas deixou de responder após o reinício. Nada da sua aplicação foi escrito. Inicie novamente a programação quando o dispositivo estiver a funcionar."
+
+msgid "The device at {address} did not take the restart and is still running as before. Start the operation again. If it fails again, disconnect the device from the bus for a moment."
+msgstr "O dispositivo com o endereço {address} não executou o reinício e continua a funcionar como antes. Inicie novamente a operação. Se voltar a falhar, desligue o dispositivo do bus por um momento."
 
 msgid "The device at {address} stopped responding. Start the operation again."
 msgstr "O dispositivo com o endereço {address} deixou de responder. Inicie novamente a operação."

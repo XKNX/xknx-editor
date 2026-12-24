@@ -1608,6 +1608,9 @@ msgstr "Valmistaja konfiguroi tämän laitteen omalla laajennusikkunallaan; siel
 msgid "The manufacturer programs this device with its own plugin; the standard download is used here."
 msgstr "Valmistaja ohjelmoi tämän laitteen omalla laajennuksellaan; täällä käytetään vakiolatausta."
 
+msgid "The manufacturer programs this device with its own plugin, which may write more to it than the standard download. The standard download is enough only if the device has already been programmed with the plugin and has not been unloaded since."
+msgstr "Valmistaja ohjelmoi tämän laitteen omalla laajennuksellaan, joka voi kirjoittaa siihen enemmän kuin vakiolataus. Vakiolataus riittää vain, jos laite on jo ohjelmoitu laajennuksella eikä sitä ole purettu sen jälkeen."
+
 msgid "The manufacturer keeps part of this device's data with its own plugin, which is not available here."
 msgstr "Valmistaja hallitsee osaa tämän laitteen tiedoista omalla laajennuksellaan, joka ei ole käytettävissä täällä."
 
@@ -5984,6 +5987,15 @@ msgstr "Nollaus lähetettiin, mutta laite ei vahvistanut sitä. Jotkin laitteet 
 msgid "The restart was sent, but the device did not confirm it. Some devices ignore this command, others restart without confirming it, so check the device. If it did not restart, use “{button}”."
 msgstr "Uudelleenkäynnistys lähetettiin, mutta laite ei vahvistanut sitä. Jotkin laitteet ohittavat tämän komennon, toiset käynnistyvät uudelleen vahvistamatta sitä, joten tarkista laite. Jos laite ei käynnistynyt uudelleen, käytä painiketta ”{button}”."
 
+msgid "The restart was sent, but the connection was disturbed. Check whether the device restarted, and restart it again if it did not."
+msgstr "Uudelleenkäynnistys lähetettiin, mutta yhteys häiriintyi. Tarkista, käynnistyikö laite uudelleen, ja käynnistä se tarvittaessa uudelleen."
+
+msgid "The operation is complete, but the connection was disturbed when the device was restarted. Check whether the device restarted. If it did not, use “{button}”."
+msgstr "Toiminto on valmis, mutta yhteys häiriintyi laitteen uudelleenkäynnistyksen aikana. Tarkista, käynnistyikö laite uudelleen. Jos ei, käytä toimintoa ”{button}”."
+
+msgid "The operation is complete, but the device did not take the restart and is still running as before. Use “{button}”. If that does not help, disconnect the device from the bus for a moment."
+msgstr "Toiminto on valmis, mutta laite ei käynnistynyt uudelleen, vaan toimii kuten ennenkin. Käytä toimintoa ”{button}”. Jos se ei auta, irrota laite hetkeksi väylästä."
+
 msgid "The device refused the reset (error code {code})."
 msgstr "Laite hylkäsi nollauksen (virhekoodi {code})."
 
@@ -6178,6 +6190,9 @@ msgstr "Osoite {address} kirjoitettiin, mutta siellä ei tavoiteta mitään lait
 
 msgid "The device got the address {address}, but did not answer any more after its restart. Nothing of its application was written. Start the download again once the device is running."
 msgstr "Laite sai osoitteen {address}, mutta ei enää vastannut uudelleenkäynnistyksen jälkeen. Sen sovelluksesta ei kirjoitettu mitään. Käynnistä ohjelmointi uudelleen, kun laite on käynnissä."
+
+msgid "The device at {address} did not take the restart and is still running as before. Start the operation again. If it fails again, disconnect the device from the bus for a moment."
+msgstr "Laite osoitteessa {address} ei käynnistynyt uudelleen, vaan toimii kuten ennenkin. Käynnistä toiminto uudelleen. Jos se epäonnistuu taas, irrota laite hetkeksi väylästä."
 
 msgid "The device at {address} stopped responding. Start the operation again."
 msgstr "Laite osoitteessa {address} ei enää vastaa. Käynnistä toiminto uudelleen."

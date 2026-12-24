@@ -10,6 +10,7 @@ from typing import Any
 
 import pytest
 from fastmcp import Client
+from xknx.telegram import IndividualAddress
 
 from editor_gui.plugins.mcp.server import build_server
 from editor_gui.plugins.project.strings import S as PROJECT_S
@@ -24,7 +25,7 @@ from xknxeditor.dali.model import (
     Template,
     TemplateCommand,
 )
-from xknxeditor.download.errors import MasterResetRefused
+from xknxeditor.download.errors import MasterResetRefused, RestartUnconfirmed
 from xknxeditor.download.master_reset import MasterResetResult
 from xknxeditor.proj.core.medium import MEDIUM_RF
 
@@ -298,6 +299,13 @@ async def test_restart_and_master_reset_go_to_the_connection(
         assert (await _data(client, "connection_restart_device", node_id=node_id))[
             "status"
         ] == "restarted"
+        unknown = RestartUnconfirmed(IndividualAddress("1.1.7"))
+        with monkeypatch.context() as patch:
+            patch.setattr(service, "restart_device", lambda device: _done(unknown))
+            restarted = await _data(
+                client, "connection_restart_device", node_id=node_id
+            )
+        assert restarted["status"] == "restart_not_confirmed"
         await _data(
             client,
             "connection_master_reset_device",
@@ -828,6 +836,8 @@ async def test_restart_reset_and_dali_run_in_the_operations_queue(
             item.result = 4
         elif kind == "reset":
             item.result = MasterResetResult(confirmed=False)
+        elif kind == "restart":
+            item.result = outcome.get("restart")
         item.state = outcome["state"]
         item.message = outcome["message"]
         assert item.ended is not None
@@ -839,6 +849,10 @@ async def test_restart_reset_and_dali_run_in_the_operations_queue(
         restarted = await _data(client, "connection_restart_device", node_id=7)
         first = restarted.pop("operation_id")
         assert restarted == {"status": "restarted", "node_id": 7}
+        outcome["restart"] = RestartUnconfirmed(IndividualAddress("1.1.7"))
+        restarted = await _data(client, "connection_restart_device", node_id=7)
+        assert restarted["status"] == "restart_not_confirmed"
+        queued.pop()
         reset = await _data(
             client,
             "connection_master_reset_device",
@@ -856,8 +870,8 @@ async def test_restart_reset_and_dali_run_in_the_operations_queue(
             client, "connection_dali_installation", node_id=7, installation="new"
         )
         programmed = await _data(client, "connection_siemens_dali_program", node_id=9)
-        # Five operations were queued in between.
-        assert programmed == {"node_id": 9, "writes": 4, "operation_id": first + 6}
+        # Six operations were queued in between.
+        assert programmed == {"node_id": 9, "writes": 4, "operation_id": first + 7}
         outcome.update(
             state=OperationState.FAILED, message="The device did not respond"
         )

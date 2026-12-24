@@ -745,6 +745,9 @@ msgstr "De fabrikant configureert dit apparaat met een eigen plug-in-dialoog; in
 msgid "The manufacturer programs this device with its own plugin; the standard download is used here."
 msgstr "De fabrikant programmeert dit apparaat met een eigen plug-in; hier wordt de standaarddownload gebruikt."
 
+msgid "The manufacturer programs this device with its own plugin, which may write more to it than the standard download. The standard download is enough only if the device has already been programmed with the plugin and has not been unloaded since."
+msgstr "De fabrikant programmeert dit apparaat met een eigen plug-in, die er meer in kan schrijven dan de standaarddownload. De standaarddownload is alleen voldoende als het apparaat al eens met de plug-in is geprogrammeerd en sindsdien niet is ontladen."
+
 msgid "The manufacturer keeps part of this device's data with its own plugin, which is not available here."
 msgstr "De fabrikant beheert een deel van de gegevens van dit apparaat met een eigen plug-in, die hier niet beschikbaar is."
 
@@ -6018,6 +6021,15 @@ msgstr "De reset is verzonden, maar het apparaat heeft deze niet bevestigd. Somm
 msgid "The restart was sent, but the device did not confirm it. Some devices ignore this command, others restart without confirming it, so check the device. If it did not restart, use “{button}”."
 msgstr "De herstart is verzonden, maar het apparaat heeft deze niet bevestigd. Sommige apparaten negeren deze opdracht, andere starten opnieuw zonder deze te bevestigen. Controleer daarom het apparaat. Als het apparaat niet opnieuw is gestart, gebruik dan “{button}”."
 
+msgid "The restart was sent, but the connection was disturbed. Check whether the device restarted, and restart it again if it did not."
+msgstr "De herstart is verzonden, maar de verbinding werd verstoord. Controleer of het apparaat is herstart en herstart het anders opnieuw."
+
+msgid "The operation is complete, but the connection was disturbed when the device was restarted. Check whether the device restarted. If it did not, use “{button}”."
+msgstr "De bewerking is voltooid, maar de verbinding werd verstoord toen het apparaat werd herstart. Controleer of het apparaat is herstart. Zo niet, gebruik dan “{button}”."
+
+msgid "The operation is complete, but the device did not take the restart and is still running as before. Use “{button}”. If that does not help, disconnect the device from the bus for a moment."
+msgstr "De bewerking is voltooid, maar het apparaat heeft de herstart niet uitgevoerd en werkt verder zoals voorheen. Gebruik “{button}”. Als dat niet helpt, koppel het apparaat dan even los van de bus."
+
 msgid "The device refused the reset (error code {code})."
 msgstr "Het apparaat heeft de reset geweigerd (foutcode {code})."
 
@@ -6212,6 +6224,9 @@ msgstr "Het adres {address} is geschreven, maar daar is geen apparaat bereikbaar
 
 msgid "The device got the address {address}, but did not answer any more after its restart. Nothing of its application was written. Start the download again once the device is running."
 msgstr "Het apparaat heeft het adres {address} gekregen, maar antwoordde na de herstart niet meer. Van de applicatie is niets geschreven. Start het programmeren opnieuw zodra het apparaat werkt."
+
+msgid "The device at {address} did not take the restart and is still running as before. Start the operation again. If it fails again, disconnect the device from the bus for a moment."
+msgstr "Het apparaat met het adres {address} heeft de herstart niet uitgevoerd en werkt verder zoals voorheen. Start de bewerking opnieuw. Als ze weer mislukt, koppel het apparaat dan even los van de bus."
 
 msgid "The device at {address} stopped responding. Start the operation again."
 msgstr "Het apparaat met adres {address} antwoordt niet meer. Start de bewerking opnieuw."

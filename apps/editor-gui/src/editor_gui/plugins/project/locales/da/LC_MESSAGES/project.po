@@ -1608,6 +1608,9 @@ msgstr "Producenten konfigurerer denne enhed med sin egen plugin-dialog; indstil
 msgid "The manufacturer programs this device with its own plugin; the standard download is used here."
 msgstr "Producenten programmerer denne enhed med sit eget plugin; her bruges standarddownloaden."
 
+msgid "The manufacturer programs this device with its own plugin, which may write more to it than the standard download. The standard download is enough only if the device has already been programmed with the plugin and has not been unloaded since."
+msgstr "Producenten programmerer denne enhed med sit eget plugin, som kan skrive mere til den end standarddownloaden. Standarddownloaden er kun nok, hvis enheden allerede er blevet programmeret med pluginet, og programmet ikke er blevet fjernet siden."
+
 msgid "The manufacturer keeps part of this device's data with its own plugin, which is not available here."
 msgstr "Producenten håndterer en del af denne enheds data med sit eget plugin, som ikke er tilgængeligt her."
 
@@ -5984,6 +5987,15 @@ msgstr "Nulstillingen blev sendt, men enheden bekræftede den ikke. Nogle enhede
 msgid "The restart was sent, but the device did not confirm it. Some devices ignore this command, others restart without confirming it, so check the device. If it did not restart, use “{button}”."
 msgstr "Genstarten blev sendt, men enheden bekræftede den ikke. Nogle enheder ignorerer denne kommando, andre genstarter uden at bekræfte den, så kontrollér enheden. Hvis enheden ikke genstartede, så brug “{button}”."
 
+msgid "The restart was sent, but the connection was disturbed. Check whether the device restarted, and restart it again if it did not."
+msgstr "Genstarten blev sendt, men forbindelsen blev forstyrret. Kontrollér, om enheden er genstartet, og genstart den igen, hvis den ikke er."
+
+msgid "The operation is complete, but the connection was disturbed when the device was restarted. Check whether the device restarted. If it did not, use “{button}”."
+msgstr "Handlingen er færdig, men forbindelsen blev forstyrret, da enheden blev genstartet. Kontrollér, om enheden er genstartet. Hvis ikke, skal du bruge “{button}”."
+
+msgid "The operation is complete, but the device did not take the restart and is still running as before. Use “{button}”. If that does not help, disconnect the device from the bus for a moment."
+msgstr "Handlingen er færdig, men enheden udførte ikke genstarten og kører videre som før. Brug “{button}”. Hvis det ikke hjælper, skal du afbryde enheden fra bussen et øjeblik."
+
 msgid "The device refused the reset (error code {code})."
 msgstr "Enheden afviste nulstillingen (fejlkode {code})."
 
@@ -6178,6 +6190,9 @@ msgstr "Adressen {address} blev skrevet, men ingen enhed kan nås der. Kontroll�
 
 msgid "The device got the address {address}, but did not answer any more after its restart. Nothing of its application was written. Start the download again once the device is running."
 msgstr "Enheden fik adressen {address}, men svarede ikke mere efter genstarten. Intet af dens applikation blev skrevet. Start programmeringen igen, når enheden kører."
+
+msgid "The device at {address} did not take the restart and is still running as before. Start the operation again. If it fails again, disconnect the device from the bus for a moment."
+msgstr "Enheden med adressen {address} udførte ikke genstarten og kører videre som før. Start handlingen igen. Hvis den mislykkes igen, skal du afbryde enheden fra bussen et øjeblik."
 
 msgid "The device at {address} stopped responding. Start the operation again."
 msgstr "Enheden med adressen {address} svarer ikke længere. Start handlingen igen."

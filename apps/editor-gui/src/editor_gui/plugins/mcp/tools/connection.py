@@ -30,6 +30,7 @@ from editor_gui.plugins.mcp.context import (
     send_progress,
 )
 from editor_gui.plugins.mcp.tools.project import require_device
+from xknxeditor.download.errors import RestartNotTaken, RestartUnconfirmed
 from xknxeditor.download.preflight import PropertyDiff
 
 if TYPE_CHECKING:
@@ -354,6 +355,14 @@ def run_queued_action(
     if kind == "gira_dali" and options.get("writes"):
         unwind = GIRA_UNWIND_TIMEOUT
     return finished(wait_for_operation(ctx, item, timeout, unwind=unwind))
+
+
+def _restart_status(result: object) -> str | None:
+    """The status of a complete download whose device may still need a restart."""
+    doubt = getattr(result, "restart_doubt", None)
+    if isinstance(doubt, RestartNotTaken):
+        return "restart_not_taken"
+    return "restart_not_confirmed" if isinstance(doubt, RestartUnconfirmed) else None
 
 
 def _resolve_scope(scope: str | None) -> Any:
@@ -1470,8 +1479,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         the way are opened for that time: a TP/RF media coupler passes the commissioning on (in
         KNX RF Multi towards RF Multi devices), a KNXnet/IP router routes its system broadcasts,
         and a coupler that blocks traffic as Security Proxy lets it through (a coupler that can't
-        be reached fails it). A device whose hardware is
-        NoDownloadWithoutPlugin is refused unless ``without_plugin=true``, set only after the user
+        be reached fails it). A device that needs the manufacturer's plugin for its download (its
+        hardware is NoDownloadWithoutPlugin, or the plugin keeps the configuration or may write
+        more than the standard download) is refused unless ``without_plugin=true``, set only after the user
         explicitly confirmed programming it without the manufacturer's plugin.
 
         The programming runs in the editor's operations queue, labelled MCP: the user sees it there
@@ -1485,7 +1495,11 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         scope that ran (for PARTIAL the one it resolved to). ``status`` is "programmed", or
         "not_confirmed" for an UNLOAD or UNLOAD_ALL whose reset the device did not confirm (some
         devices ignore it, others restart without confirming), also because ``timeout`` or the user
-        ended the wait for its answer: check the device, e.g. with connection_read_device_info."""
+        ended the wait for its answer: check the device, e.g. with connection_read_device_info.
+        "restart_not_confirmed" and "restart_not_taken": everything was written, but the
+        connection was disturbed when the device was restarted, so it may not have restarted, or
+        it did not take the restart and is still running as before. Check the device, and use
+        connection_restart_device if it did not restart; do not program it again."""
 
         def read_capabilities(device: Device) -> PluginCapabilities | None:
             return ctx.run_locked(lambda: ctx.api.project.plugin_capabilities(device))
@@ -1518,8 +1532,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                     "project_set_serial_number"
                 )
         from editor_gui.device_plugins import (
+            PluginConfirmation,
             download_needs_plugin_confirmation,
-            download_overwrites_plugin_config,
+            plugin_confirmation,
         )
 
         if (
@@ -1529,13 +1544,18 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 device, read_capabilities=read_capabilities
             )
         ):
-            reason = (
-                "the standard download would overwrite the configuration this device keeps only "
-                "in the manufacturer's plugin (its application was converted from pre-ETS4 data), "
-                "so the device would lose its settings"
-                if download_overwrites_plugin_config(device)
-                else "its hardware is marked NoDownloadWithoutPlugin"
-            )
+            reason = {
+                PluginConfirmation.HARDWARE: "its hardware is marked NoDownloadWithoutPlugin",
+                PluginConfirmation.CONFIGURATION: (
+                    "the standard download would overwrite the configuration this device keeps "
+                    "only in the manufacturer's plugin, so the device would lose its settings"
+                ),
+                PluginConfirmation.INCOMPLETE: (
+                    "the plugin may write more to the device than the standard download, which is "
+                    "enough only for a device already programmed with the plugin and not unloaded "
+                    "since"
+                ),
+            }[plugin_confirmation(device)]
             raise ToolError(
                 f"device {nid} must be programmed with the manufacturer's plugin ({reason}); "
                 "pass without_plugin=true only if the user explicitly confirmed programming it anyway"
@@ -1555,7 +1575,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         def programmed(result: object) -> dict[str, Any]:
             unconfirmed = getattr(result, "reset_unconfirmed", False)
             return {
-                "status": "not_confirmed" if unconfirmed else "programmed",
+                "status": "not_confirmed"
+                if unconfirmed
+                else _restart_status(result) or "programmed",
                 "node_id": nid,
                 "scope": resolved.name,
             }
@@ -1633,7 +1655,12 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                         completed=True,
                     )
             raise
-        serial = result if isinstance(result, bytes) else None
+        # Of an address download; see OperationsService.
+        serial = (
+            result
+            if isinstance(result, bytes)
+            else getattr(result, "serial_number", None)
+        )
         mac = getattr(result, "mac_address", None)
 
         def record() -> None:
@@ -1866,7 +1893,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         If the target changes after the write, the status is not saved. If waiting for a busy
         project times out after the write, only recording the result is pending. In both cases
         the address WAS programmed. Check the project or Operations. Do not retry the assignment.
-        Another call writes to the bus again. Returns {status, node_id, address}."""
+        Another call writes to the bus again. Returns {status, node_id, address}: ``status`` is
+        "assigned", or "restart_not_confirmed" when the device has the address, but may not have
+        restarted, so it may still be in programming mode: check it before another device gets an
+        address."""
         _ensure_connected()
         device, target, _ = _program_target(node_id, device_address)
         nid = device.node_id
@@ -1877,9 +1907,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             )
         from xknxeditor.download.scope import DownloadScope
 
-        if _run_queued(target, DownloadScope.INDIVIDUAL_ADDRESS, timeout) is not None:
+        item = _run_queued(target, DownloadScope.INDIVIDUAL_ADDRESS, timeout)
+        if item is not None:
             return {
-                "status": "assigned",
+                "status": _restart_status(item.result) or "assigned",
                 "node_id": nid,
                 "address": device.individual_address,
             }
@@ -1926,17 +1957,28 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         pass exactly one. Needs an open connection and the device's individual address; a
         securely commissioned device is restarted with its Tool Key. It runs in the editor's
         Operations queue (after the operations already waiting there) and shows in its history.
-        Returns {status: "restarted", node_id}."""
+        Returns {status, node_id}. ``status`` is "restarted", or "restart_not_confirmed" when the
+        restart was sent, but the connection was disturbed, so the device may not have restarted
+        (also when it is the interface of the connection): check it before another restart. A
+        device that does not take the restart is an error."""
         _ensure_connected()
         device = _device(node_id, device_address)
         if not device.individual_address:
             raise ToolError(f"device {device.node_id} has no individual address")
-        if run_queued_action(ctx, device.node_id, "restart", timeout) is None:
+        item = run_queued_action(ctx, device.node_id, "restart", timeout)
+        if item is not None:
+            unconfirmed = item.result
+        else:
             future = ctx.run_locked(lambda: service.restart_device(device))
             if future is None:
                 raise _not_started("the restart")
-            _await(future, timeout, "the restart")
-        return {"status": "restarted", "node_id": device.node_id}
+            unconfirmed = _await(future, timeout, "the restart")
+        return {
+            "status": "restart_not_confirmed"
+            if isinstance(unconfirmed, RestartUnconfirmed)
+            else "restarted",
+            "node_id": device.node_id,
+        }
 
     @tool("destructive", open_world=True, queued=True)
     def connection_switch_programming_mode(

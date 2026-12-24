@@ -6,9 +6,10 @@ long in a project with many group addresses, although most edits do not touch it
 counts as a change of it, except for one that only writes the tables or columns named here: none
 of them is read for the list. So a write that nobody thought of has the list read again.
 
-Most of those that count change few group addresses: a link one, a new number one. Which entries
-of the list a write can change is told by :func:`changed_addresses`, only these are read again.
-Here too every write that is not known has all of them read.
+Most of those that count change few group addresses: a link one, a new number one, and one is
+created or deleted. Which entries of the list a write can change is told by
+:func:`changed_addresses`, only these are read again. Here too every write that is not known has
+all of them read.
 
 Only writes of the open project itself are seen. What another program writes to the file (a second
 editor that opened the project anyway) shows once all of them are read again, as after the next
@@ -86,7 +87,7 @@ UNRELATED_COLUMNS: dict[str, frozenset[str]] = {
     ),
 }
 
-#: Tables the list depends on only by the links and by what is secured, both of which it reads
+#: Tables the list depends on at most by the links and by what is secured, both of which it reads
 #: each time.
 READ_EACH_TIME = frozenset(
     {
@@ -97,6 +98,10 @@ READ_EACH_TIME = frozenset(
         "device_additional_addresses",
         "com_objects",
         "com_object_links",
+        # Written with a new, deleted or restored device.
+        "module_instances",
+        "device_addin_data",
+        "product_data",
     }
 )
 
@@ -113,12 +118,23 @@ _UPDATE = re.compile(
 _WRITTEN = re.compile(
     r'\s*(?:INSERT\s+INTO|DELETE\s+FROM|UPDATE)\s+"?(\w+)"?', re.IGNORECASE
 )
-# The write of one group address, whose id is the last parameter.
+# The write or removal of one group address, whose id is the last parameter.
 _ONE_ADDRESS = re.compile(
-    r"\s*UPDATE\s+group_addresses\s+SET\s+[^()]*\s"
+    r"\s*(?:UPDATE\s+group_addresses\s+SET\s+[^()]*\s|DELETE\s+FROM\s+group_addresses\s+)"
     r"WHERE\s+group_addresses\.id\s*=\s*\?\s*",
     re.IGNORECASE,
 )
+# New group addresses, and a group that is new or gone: its addresses are written themselves when
+# they come into it or leave it.
+_NEW_OR_GONE = re.compile(
+    r"\s*(?:INSERT\s+INTO\s+(?:group_addresses|group_ranges)\s*\([^()]*\)\s*VALUES\b(?:(?!\bCONFLICT\b).)*"
+    r"|DELETE\s+FROM\s+group_ranges\s+WHERE\s+group_ranges\.id\s*=\s*\?\s*)",
+    re.IGNORECASE | re.DOTALL,
+)
+
+#: Among the ids :func:`changed_addresses` gives: group addresses may be new or gone, whose ids
+#: the write does not tell. No group address has this id.
+NEW_OR_GONE = 0
 _VALUE = re.compile(r'\s*"?(\w+)"?\s*=\s*\?\s*')
 
 
@@ -144,9 +160,11 @@ def changed_addresses(
 ) -> set[int] | None:
     """The ids of the group addresses whose entries in the list a write that
     :func:`changes_addresses` can change, besides their links and whether they are secured
-    (see :data:`READ_EACH_TIME`); None when it can be any."""
+    (see :data:`READ_EACH_TIME`), with :data:`NEW_OR_GONE`; None when it can be any."""
     if (table := _WRITTEN.match(statement)) is not None and table[1] in READ_EACH_TIME:
         return set()
+    if _NEW_OR_GONE.fullmatch(statement) is not None:
+        return {NEW_OR_GONE}
     if _ONE_ADDRESS.fullmatch(statement) is None:
         return None
     return {row[-1] for row in (parameters if executemany else [parameters])}

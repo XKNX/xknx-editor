@@ -6,6 +6,7 @@ import errno
 import json
 import os
 import threading
+import time
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Any, cast
@@ -412,8 +413,17 @@ def test_the_user_reads_what_happened(
 
 @pytest.mark.parametrize("value", [None, "x", True, 0, -5, [], 1.5])
 def test_a_broken_memory_cap_is_no_cap(value: object) -> None:
-    settings.save_settings("memory_caps", {"app": value})
-    assert memory_cap_cache.learned_memory_cap("app") is None
+    now = int(time.time())
+    for stored in (
+        value,
+        {"path": value},
+        {"path": {"cap": value, "since": now}},
+        {"path": {"cap": 15, "since": value}},
+        # An earlier version kept one cap for every path.
+        15,
+    ):
+        settings.save_settings("memory_caps", {"app": stored})
+        assert memory_cap_cache.learned_memory_cap("app", "path") is None
 
 
 @pytest.mark.parametrize(
