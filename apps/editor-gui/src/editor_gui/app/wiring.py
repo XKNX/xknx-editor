@@ -28,6 +28,7 @@ from editor_gui.app.settings_pages import (
     _MCP_DISCOVERY,  # pyright: ignore[reportPrivateUsage]
     _MCP_TOOLS_SETTINGS,  # pyright: ignore[reportPrivateUsage]
 )
+from editor_gui.cache import repeat_index_dir
 from editor_gui.dock_proportions import SectionProportions
 from editor_gui.instances import (
     Instance,
@@ -88,6 +89,7 @@ from xknxeditor.proj import (
 from xknxeditor.proj.core import project_store
 from xknxeditor.proj.core.addressing import GroupAddressStyle
 from xknxeditor.proj.core.import_notes import ImportLoss
+from xknxeditor.proj.core.repeat_index_cache import repeat_index_cache
 
 if TYPE_CHECKING:
     from editor_gui.main import KnxGuiApp
@@ -661,6 +663,8 @@ class WiringMixin(Declared):
         from editor_gui.device_snapshot import code_fingerprint
 
         set_tree_code(code_fingerprint())
+        # The first .knxproj export of a session uses what earlier ones computed.
+        repeat_index_cache.folder = repeat_index_dir()
         self._can_launch_file_dialog(show_error=False)
         # In the browser UI, notes about downloads show as this app's toasts.
         if web.active_hub is not None:

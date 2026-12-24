@@ -1,7 +1,11 @@
 """An export keeps the repeat indexes of a program for the next one, by the program's content."""
 
+import hashlib
+import inspect
+import os
 import threading
 import zipfile
+import zlib
 from collections.abc import Iterator, Mapping
 from pathlib import Path
 
@@ -10,7 +14,7 @@ import pytest
 from xknxeditor.proj import ProjectService, export_knxproj
 from xknxeditor.proj.core import knxproj_export
 from xknxeditor.proj.core.knxproj_export import ExportCancelled, module_repeat_indexes
-from xknxeditor.proj.core.repeat_index_cache import RepeatIndexCache
+from xknxeditor.proj.core.repeat_index_cache import CALCULATION, RepeatIndexCache
 
 APPS = ("M-0083_A-0001-10-AAAA", "M-0083_A-0002-10-BBBB", "M-00FA_A-0003-10-CCCC")
 
@@ -75,8 +79,10 @@ def project(tmp_path: Path) -> Path:
 def kept() -> Iterator[RepeatIndexCache]:
     cache = knxproj_export.repeat_index_cache
     cache.clear()
+    folder, cache.folder = cache.folder, None
     yield cache
     cache.clear()
+    cache.folder = folder
 
 
 @pytest.fixture
@@ -305,3 +311,152 @@ def test_two_exports_at_the_same_time_keep_a_program_once() -> None:
     alone = RepeatIndexCache()
     alone.get(b"program", lambda _: {"MD-1_M-1_MI-1": "1x1"})
     assert (len(cache), cache.size) == (1, alone.size)
+
+
+def test_the_first_export_after_a_start_reads_no_program_again(
+    project: Path,
+    kept: RepeatIndexCache,
+    reads: list[bytes],
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    kept.folder = tmp_path / "cache" / "repeat-indexes"
+    first = _export(project, _members(), monkeypatch)
+    assert len(reads) == len(APPS)
+    reads.clear()
+
+    kept.clear()  # as after a start
+    assert _export(project, _members(), monkeypatch) == first
+    assert reads == []
+
+
+def _files(folder: Path) -> list[Path]:
+    return sorted(folder.iterdir())
+
+
+def _one(app_xml: bytes) -> dict[str, str]:
+    return {f"MD-1_M-{app_xml.decode()}_MI-1": "1x1"}
+
+
+@pytest.mark.parametrize(
+    "content",
+    [
+        b"",
+        b"no zlib",
+        zlib.compress(b"no json"),
+        zlib.compress(b'["a list"]'),
+        zlib.compress(b'{"MD-1_M-1_MI-1": 1}'),
+        zlib.compress(b"\xff\xfe"),
+    ],
+)
+def test_a_damaged_file_is_computed_and_written_again(
+    tmp_path: Path, content: bytes
+) -> None:
+    RepeatIndexCache(folder=tmp_path).get(b"a", _one)
+    (file,) = _files(tmp_path)
+    written = file.read_bytes()
+    file.write_bytes(content)
+
+    assert RepeatIndexCache(folder=tmp_path).get(b"a", _one) == _one(b"a")
+    assert _files(tmp_path) == [file]
+    assert file.read_bytes() == written
+
+
+def test_a_cut_off_file_is_computed_again(tmp_path: Path) -> None:
+    RepeatIndexCache(folder=tmp_path).get(b"a", _one)
+    (file,) = _files(tmp_path)
+    file.write_bytes(file.read_bytes()[:-3])
+    assert RepeatIndexCache(folder=tmp_path).get(b"a", _one) == _one(b"a")
+
+
+def test_a_program_that_fails_leaves_no_file(tmp_path: Path) -> None:
+    def fails(app_xml: bytes) -> dict[str, str]:
+        raise MemoryError
+
+    with pytest.raises(MemoryError):
+        RepeatIndexCache(folder=tmp_path / "new").get(b"a", fails)
+    assert not (tmp_path / "new").exists()
+
+
+def test_an_export_goes_on_when_the_folder_cannot_be_written(tmp_path: Path) -> None:
+    in_the_way = tmp_path / "file"
+    in_the_way.write_bytes(b"no folder")
+    cache = RepeatIndexCache(folder=in_the_way)
+    assert cache.get(b"a", _one) == _one(b"a")
+    assert cache.get(b"a", _not_read) == _one(b"a")
+    assert in_the_way.read_bytes() == b"no folder"
+
+
+def test_a_file_that_cannot_be_replaced_leaves_nothing_behind(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def refuse(self: Path, target: Path) -> Path:
+        raise PermissionError
+
+    monkeypatch.setattr(Path, "replace", refuse)
+    assert RepeatIndexCache(folder=tmp_path).get(b"a", _one) == _one(b"a")
+    assert _files(tmp_path) == []
+
+
+def test_the_files_used_longest_ago_are_removed_first(tmp_path: Path) -> None:
+    RepeatIndexCache(folder=tmp_path).get(b"a", _one)
+    one = _files(tmp_path)[0].stat().st_size
+    RepeatIndexCache(folder=tmp_path).get(b"b", _one)
+    for file in _files(tmp_path):
+        os.utime(file, (1, 1))
+    # Read again after a start, it counts as used.
+    RepeatIndexCache(folder=tmp_path).get(b"a", _not_read)
+
+    RepeatIndexCache(max_bytes=2 * one, folder=tmp_path).get(b"c", _one)
+
+    assert len(_files(tmp_path)) == 2
+    after = RepeatIndexCache(folder=tmp_path)
+    assert after.get(b"a", _not_read) == _one(b"a")
+    assert after.get(b"c", _not_read) == _one(b"c")
+    with pytest.raises(AssertionError):
+        after.get(b"b", _not_read)
+
+
+def test_files_of_another_calculation_are_not_read_but_removed(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(
+        "xknxeditor.proj.core.repeat_index_cache.CALCULATION", CALCULATION + 1
+    )
+    RepeatIndexCache(folder=tmp_path).get(b"a", lambda _: {"wrong": "1x1"})
+    old = _files(tmp_path)
+    monkeypatch.undo()
+
+    assert RepeatIndexCache(folder=tmp_path).get(b"a", _one) == _one(b"a")
+    assert len(_files(tmp_path)) == 1
+    assert _files(tmp_path) != old
+
+
+def test_two_editors_write_the_same_program(tmp_path: Path) -> None:
+    first, second = RepeatIndexCache(folder=tmp_path), RepeatIndexCache(folder=tmp_path)
+
+    def meanwhile(app_xml: bytes) -> dict[str, str]:
+        second.get(app_xml, _one)
+        return _one(app_xml)
+
+    assert first.get(b"a", meanwhile) == _one(b"a")
+    assert len(_files(tmp_path)) == 1
+    assert RepeatIndexCache(folder=tmp_path).get(b"a", _not_read) == _one(b"a")
+
+
+def test_a_changed_calculation_needs_a_new_number() -> None:
+    """The files of an earlier editor version are used as long as ``CALCULATION`` is the same.
+    When this fails: does the changed code give other indexes for some program? Then raise
+    ``CALCULATION``. Put the new hash here either way."""
+    sources = [
+        inspect.getsource(function)
+        for function in (
+            knxproj_export.module_repeat_indexes,
+            knxproj_export._repeat_index_program,  # pyright: ignore[reportPrivateUsage]
+            knxproj_export._tag,  # pyright: ignore[reportPrivateUsage]
+            knxproj_export._relidref,  # pyright: ignore[reportPrivateUsage]
+        )
+    ]
+    sources.append(str(knxproj_export._MAX_REPEAT_COUNT))  # pyright: ignore[reportPrivateUsage]
+    digest = hashlib.sha256("".join(sources).encode()).hexdigest()[:16]
+    assert (CALCULATION, digest) == (1, "fc42f6279868fd85")
