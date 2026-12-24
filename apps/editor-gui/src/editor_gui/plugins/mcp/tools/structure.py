@@ -153,7 +153,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         include_links: bool = False,
         include_object_settings: bool = True,
     ) -> dict[str, Any]:
-        """Add ``count`` copies (1-100) of a device, with the same product and application.
+        """Add ``count`` copies (1-100) of a device, with the same product and application (or
+        none, such as a power supply). Refused when its product data is missing.
         A copy of a coupler gets x.y.0 on a line's main segment when that is free.
         Identify the device by ``node_id`` OR ``device_address`` (an individual address like
         "1.0.30"); pass exactly one. ``include_parameters`` carries the parameter values and the
@@ -185,7 +186,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             raise ToolError(f"count must be 1 to {_MAX_COPIES}")
 
         def _copy() -> dict[str, Any]:
-            nid = require_device(project, node_id, device_address).node_id
+            nid = require_device(
+                project, node_id, device_address, include_unloaded=True
+            ).node_id
             lost, on_lost = _lost()
             before = {d.node_id for d in project.devices}
             try:
@@ -200,9 +203,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             except MediumError as error:
                 raise ToolError(str(error)) from error
             if not new_ids:
-                raise ToolError(
-                    f"device {nid} cannot be copied (its application is not loaded)"
-                )
+                raise ToolError(f"device {nid} cannot be copied")
             return {
                 "node_ids": new_ids,
                 "new_ip_addresses": new_ip_addresses(project, before),

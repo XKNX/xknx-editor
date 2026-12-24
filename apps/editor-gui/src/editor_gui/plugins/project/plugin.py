@@ -2341,6 +2341,8 @@ class ProjectPlugin:
         :func:`.extended_copy.plan_summary`), or None and why it cannot be made."""
         try:
             return self._api.project.extended_copy_preview(ids, options), []
+        except MediumError as exc:
+            return None, [medium_error_text(exc)]
         except (CopyOptionsError, KeyError) as exc:
             return None, [copy_options_error_text(exc)]
 

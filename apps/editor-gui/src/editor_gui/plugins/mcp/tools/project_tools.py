@@ -855,7 +855,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         new area, line, segment, device or group address a place is refused (errors says so);
         with it those are dropped (with what is in them) and the copies do not link them. So is a
         device whose product data is missing ("lost": "product_data"). A device that does not
-        support the medium of the line or segment is created on no line (no_address).
+        support the medium of the line or segment, or a coupler that may not go there, is created
+        on no line (no_address). A line whose medium the area does not allow refuses the whole
+        copy, also the preview.
         Nothing is copied when a KNX Secure table of a device would outgrow what its application
         allows (errors names the device).
         Returns {copied, ids, node_ids, new_ip_addresses, errors}: ids of the copies of the

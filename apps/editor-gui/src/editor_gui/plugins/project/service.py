@@ -4929,7 +4929,8 @@ class ProjectService(
         one; with ``unassigned`` on no line. ``require_additional_addresses``: see :meth:`add_device`. Raises ``MediumError``
         when the device may not go there, ``IndividualAddressInUseError`` for a taken
         ``address``. Refused, with nothing changed, when the security tables of a device have
-        no room for the copies. Returns the new device node ids."""
+        no room for the copies or the device's product data is missing (not when its product has
+        no application, such as a power supply). Returns the new device node ids."""
         if self._pid is None:
             return []
         row = next((r for r in self._svc.devices(self._pid) if r.id == node_id), None)
@@ -4938,8 +4939,9 @@ class ProjectService(
         app = self._resolve_app(
             row.hardware2program_ref_id, row.application_program_ref_id
         )
-        if app is None:
+        if app is None and not self._without_application(row.hardware2program_ref_id):
             self._log.warning("cannot clone: application not resolved", device=node_id)
+            self._refuse_edit(S.DEVICE_PRODUCT_DATA_MISSING)
             return []
         params = (
             [(p.ref_id, p.value) for p in row.parameters] if include_params else None
@@ -4956,7 +4958,7 @@ class ProjectService(
         carel_objects = self.carel_object_settings(source) if source is not None else ()
         plugin_data = self.plugin_data(node_id) if include_params else PluginData()
         secure = self._svc.secure_commissioning(self._pid, node_id)
-        label = row.name or row.product_name or app.name or ""
+        label = row.name or row.product_name or (app.name if app is not None else "")
         program = row.hardware2program_ref_id
         if unassigned:
             target = None
@@ -7426,7 +7428,8 @@ class ProjectService(
                 node_id, targets, plugin_data(source.id), on_lost
             ),
             self._has_product_data,
-            self._copy_fits,
+            self.placement_rules,
+            lambda: self._device_roles()[1],
         )
 
     def paste(
@@ -7465,7 +7468,8 @@ class ProjectService(
     ) -> dict[str, Any]:
         """What :meth:`extended_copy` would create, changing nothing (see
         :func:`.extended_copy.plan_summary`). Raises ``CopyOptionsError`` for options that
-        cannot be used, ``KeyError`` for an unknown element or target."""
+        cannot be used, ``KeyError`` for an unknown element or target, ``MediumError`` when the
+        medium rules refuse the copy."""
         paster = self._paster()
         if paster is None or not ids:
             options.validated()
@@ -7692,24 +7696,6 @@ class ProjectService(
         """Whether :meth:`_paste_device` can copy ``source``: its application is loaded, or its
         product has none."""
         return all(source.id != device.node_id for device in self.unloaded_devices)
-
-    def _copy_fits(
-        self, source: "DeviceRow", segment_id: int | None, medium: str
-    ) -> bool:
-        """Whether a copy of ``source`` can go to the segment (None: a new one) of ``medium``. A
-        coupler is taken to fit a new one, which is made like that of its source."""
-        program = source.hardware2program_ref_id
-        if segment_id is not None:
-            try:
-                self.check_device_medium(program, segment_id, source.name)
-            except MediumError:
-                return False
-            return True
-        profile = self._catalog.program_media(program) if program else None
-        if profile is None:
-            return True
-        media, coupler = profile
-        return coupler or not media or device_fits(medium, media)
 
     def _paste_device(
         self,

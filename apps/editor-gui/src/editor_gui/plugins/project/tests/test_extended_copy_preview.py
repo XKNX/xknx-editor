@@ -616,15 +616,12 @@ def test_a_line_takes_no_more_segments_than_it_can_have(three: _Site) -> None:
     _refused(three, ids, options, S.COPY_LOST_SEGMENTS)
 
 
-def test_a_product_without_an_application_is_copied(
-    three: _Site, tmp_path: Path
-) -> None:
-    """As a power supply: it has no parameters and no group objects."""
-    proj = three.proj
-    first = _first(three)
+def add_supply(proj: ProjectService, first: Device, catalog: Path) -> int:
+    """A device without an application, as a power supply: it has no parameters and no group
+    objects. Its product is that of ``first``, in the ``catalog`` file."""
     program = first.hardware2program_ref_id
     supply_program = f"{program}-supply"
-    with contextlib.closing(sqlite3.connect(tmp_path / "c.xknxcatalog")) as db, db:
+    with contextlib.closing(sqlite3.connect(catalog)) as db, db:
         db.execute(
             "INSERT INTO hardware_programs"
             " (id, hardware_id, application_id, knxprod_path, registration_status)"
@@ -635,6 +632,14 @@ def test_a_product_without_an_application_is_copied(
     proj._catalog.refresh()  # pyright: ignore[reportPrivateUsage]
     supply = proj.add_device(first.product_ref_id, supply_program, "Supply", None)
     assert supply is not None
+    return supply
+
+
+def test_a_product_without_an_application_is_copied(
+    three: _Site, tmp_path: Path
+) -> None:
+    proj = three.proj
+    supply = add_supply(proj, _first(three), tmp_path / "c.xknxcatalog")
     preview = _check(
         three,
         three.sources[SourceKind.LINES][0],
