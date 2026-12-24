@@ -39,11 +39,17 @@ class _Job:
 
 
 class DeviceLoader:
-    """``selected`` gives the node id of the selected device. Every method is called on the UI
-    thread."""
+    """``selected`` gives the node id of the selected device, ``wake`` starts the next frame
+    (any thread; the window draws few of them while the user does nothing). Every method is
+    called on the UI thread."""
 
-    def __init__(self, selected: Callable[[], int | None]) -> None:
+    def __init__(
+        self,
+        selected: Callable[[], int | None],
+        wake: Callable[[], None] = lambda: None,
+    ) -> None:
         self._selected = selected
+        self._wake = wake
         self._lock = threading.Lock()
         # The devices asked for, by the identity of their object: a device built again is
         # another one. In the order they were asked for first.
@@ -131,3 +137,4 @@ class DeviceLoader:
                 job.failed = True
             finally:
                 job.done.set()
+            self._wake()

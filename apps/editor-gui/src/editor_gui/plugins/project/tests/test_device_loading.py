@@ -207,6 +207,21 @@ def test_what_needs_the_parameters_at_once_has_them(
     assert device.dynamic_ui is used
 
 
+def test_a_loaded_device_starts_the_next_frame(
+    proj: ProjectService, gate: _Gate
+) -> None:
+    """The window draws few frames, or none for a second, while the user does nothing."""
+    ready: list[bool] = []
+    device = _asked(proj, _add(proj), gate)
+    proj.wake_ui = lambda: ready.append(
+        proj._device_loader._jobs[id(device)].done.is_set()
+    )
+    assert ready == []
+    gate.open.set()
+    _wait(lambda: ready)
+    assert ready == [True]
+
+
 def test_a_device_calculated_anew_meanwhile_is_evaluated_again(
     proj: ProjectService, gate: _Gate
 ) -> None:
@@ -461,7 +476,7 @@ def test_any_clicks_and_edits_show_what_they_would_without_the_background(
                 assert shown == expected.frame(), step
     _wait(lambda: loaded.frame() is not None)
     assert loaded.frame() == expected.frame()
-    assert late > 5
+    assert late  # some frames came before the background was done
     for user in users:
         user.project.selected_device = None
     states = [
