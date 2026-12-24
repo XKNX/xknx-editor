@@ -349,11 +349,22 @@ def test_the_log_is_not_flooded(
 ) -> None:
     monkeypatch.setattr(vd_package, "_MAX_LOGGED", 2)
     tables = device_tables()
-    tables["baggage"] = [_bag(k, "..", "a.txt") for k in range(1, 6)]
+    # Catalog items without a number, which cannot be converted.
+    item = tables["virtual_device"][0]
+    tables["virtual_device"] += [
+        {**item, "VIRTUAL_DEVICE_ID": k, "VIRTUAL_DEVICE_NUMBER": None}
+        for k in range(71, 76)
+    ]
+    # What is missing in the package is named all the same.
+    tables["baggage"] = [_bag(k, "..", f"{k}.txt") for k in range(1, 6)]
     with caplog.at_level(logging.WARNING, "xknxeditor.prod.vd"):
         _convert(tables, master)
-    assert len(caplog.messages) == 3
-    assert caplog.messages[-1].endswith("3 more messages")
+    *messages, last = caplog.messages
+    assert [f"LocalFileName: {k}.txt" in messages[k - 1] for k in range(1, 6)] == (
+        [True] * 5
+    )
+    assert len(messages) == 5 + 2
+    assert last.endswith("3 more messages")
 
 
 def test_old_schema_without_a_column_it_needs_is_refused() -> None:

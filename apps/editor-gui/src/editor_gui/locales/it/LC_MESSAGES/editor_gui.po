@@ -973,6 +973,24 @@ msgstr "Hardware"
 msgid "Registered"
 msgstr "Registrato"
 
+msgid "Not imported"
+msgstr "Non importato"
+
+msgid "Program missing"
+msgstr "Programma mancante"
+
+msgid "Left out, as it could not be converted ({count}):"
+msgstr "Omesso perché non è stato possibile convertirlo ({count}):"
+
+msgid "Application program {name}: {reason}"
+msgstr "Programma applicativo {name}: {reason}"
+
+msgid "Additional file {name}: {reason}"
+msgstr "File aggiuntivo {name}: {reason}"
+
+msgid "More, all of them in the log: {count}"
+msgstr "Altri, tutti presenti nel registro: {count}"
+
 msgid "No products found in {name}, nothing was imported"
 msgstr "Nessun prodotto trovato in {name}, non è stato importato nulla"
 

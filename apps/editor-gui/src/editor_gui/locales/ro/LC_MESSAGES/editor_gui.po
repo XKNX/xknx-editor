@@ -445,6 +445,24 @@ msgstr "De exemplu: {examples}"
 msgid "Product catalog imported: {count} new product version(s) from {name}"
 msgstr "Catalog de produse importat din {name}: versiuni noi de produs: {count}"
 
+msgid "Not imported"
+msgstr "Neimportat"
+
+msgid "Program missing"
+msgstr "Lipsește programul"
+
+msgid "Left out, as it could not be converted ({count}):"
+msgstr "Omis, deoarece nu a putut fi convertit ({count}):"
+
+msgid "Application program {name}: {reason}"
+msgstr "Program de aplicație {name}: {reason}"
+
+msgid "Additional file {name}: {reason}"
+msgstr "Fișier suplimentar {name}: {reason}"
+
+msgid "More, all of them in the log: {count}"
+msgstr "Altele, toate se află în jurnal: {count}"
+
 msgid "No products found in {name}, nothing was imported"
 msgstr "Nu s-au găsit produse în {name}, nu s-a importat nimic"
 

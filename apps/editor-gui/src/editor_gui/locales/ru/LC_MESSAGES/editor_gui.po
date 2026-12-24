@@ -973,6 +973,24 @@ msgstr "Аппаратные средства"
 msgid "Registered"
 msgstr "Зарегистрировано"
 
+msgid "Not imported"
+msgstr "Не импортировано"
+
+msgid "Program missing"
+msgstr "Нет программы"
+
+msgid "Left out, as it could not be converted ({count}):"
+msgstr "Пропущено, так как не удалось преобразовать ({count}):"
+
+msgid "Application program {name}: {reason}"
+msgstr "Прикладная программа {name}: {reason}"
+
+msgid "Additional file {name}: {reason}"
+msgstr "Дополнительный файл {name}: {reason}"
+
+msgid "More, all of them in the log: {count}"
+msgstr "Остальные, все указаны в журнале: {count}"
+
 msgid "No products found in {name}, nothing was imported"
 msgstr "В {name} не найдено продуктов, ничего не импортировано"
 

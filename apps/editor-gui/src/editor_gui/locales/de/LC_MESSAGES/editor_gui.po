@@ -506,6 +506,24 @@ msgstr "Zum Beispiel: {examples}"
 msgid "Product catalog imported: {count} new product version(s) from {name}"
 msgstr "Produktkatalog importiert: {count} neue Produktversion(en) aus {name}"
 
+msgid "Not imported"
+msgstr "Nicht importiert"
+
+msgid "Program missing"
+msgstr "Programm fehlt"
+
+msgid "Left out, as it could not be converted ({count}):"
+msgstr "Ausgelassen, da nicht konvertierbar ({count}):"
+
+msgid "Application program {name}: {reason}"
+msgstr "Applikationsprogramm {name}: {reason}"
+
+msgid "Additional file {name}: {reason}"
+msgstr "Zusatzdatei {name}: {reason}"
+
+msgid "More, all of them in the log: {count}"
+msgstr "Weitere, alle stehen im Protokoll: {count}"
+
 msgid "No products found in {name}, nothing was imported"
 msgstr "Keine Produkte in {name} gefunden, es wurde nichts importiert"
 

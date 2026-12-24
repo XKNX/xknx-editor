@@ -970,6 +970,24 @@ msgstr "Hardueri"
 msgid "Registered"
 msgstr "Regjistrimi"
 
+msgid "Not imported"
+msgstr "Nuk u importua"
+
+msgid "Program missing"
+msgstr "Mungon programi"
+
+msgid "Left out, as it could not be converted ({count}):"
+msgstr "Lënë jashtë, pasi nuk mund të konvertohej ({count}):"
+
+msgid "Application program {name}: {reason}"
+msgstr "Programi i aplikacionit {name}: {reason}"
+
+msgid "Additional file {name}: {reason}"
+msgstr "Skedari shtesë {name}: {reason}"
+
+msgid "More, all of them in the log: {count}"
+msgstr "Të tjera, të gjitha gjenden në regjistër: {count}"
+
 msgid "No products found in {name}, nothing was imported"
 msgstr "Nuk u gjet asnjë produkt në {name}, nuk u importua asgjë"
 

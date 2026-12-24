@@ -970,6 +970,24 @@ msgstr "Maskinvare"
 msgid "Registered"
 msgstr "Registrert"
 
+msgid "Not imported"
+msgstr "Ikke importert"
+
+msgid "Program missing"
+msgstr "Program mangler"
+
+msgid "Left out, as it could not be converted ({count}):"
+msgstr "Utelatt fordi det ikke kunne konverteres ({count}):"
+
+msgid "Application program {name}: {reason}"
+msgstr "Applikasjonsprogram {name}: {reason}"
+
+msgid "Additional file {name}: {reason}"
+msgstr "Tilleggsfil {name}: {reason}"
+
+msgid "More, all of them in the log: {count}"
+msgstr "Flere, alle finnes i loggen: {count}"
+
 msgid "No products found in {name}, nothing was imported"
 msgstr "Fant ingen produkter i {name}, ingenting ble importert"
 

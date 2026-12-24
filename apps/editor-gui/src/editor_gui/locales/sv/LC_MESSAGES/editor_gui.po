@@ -970,6 +970,24 @@ msgstr "Hårdvara"
 msgid "Registered"
 msgstr "Registrerad"
 
+msgid "Not imported"
+msgstr "Inte importerad"
+
+msgid "Program missing"
+msgstr "Program saknas"
+
+msgid "Left out, as it could not be converted ({count}):"
+msgstr "Utelämnat eftersom det inte kunde konverteras ({count}):"
+
+msgid "Application program {name}: {reason}"
+msgstr "Applikationsprogram {name}: {reason}"
+
+msgid "Additional file {name}: {reason}"
+msgstr "Extra fil {name}: {reason}"
+
+msgid "More, all of them in the log: {count}"
+msgstr "Fler, alla finns i loggen: {count}"
+
 msgid "No products found in {name}, nothing was imported"
 msgstr "Inga produkter hittades i {name}, inget importerades"
 

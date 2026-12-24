@@ -2143,6 +2143,30 @@ class MenuStrings:
         return _("In catalog")
 
     @property
+    def KNXPROD_STATUS_NOT_IMPORTED(self) -> str:
+        return _("Not imported")
+
+    @property
+    def KNXPROD_STATUS_NO_PROGRAM(self) -> str:
+        return _("Program missing")
+
+    @property
+    def LEFT_OUT_HEADING(self) -> str:
+        return _("Left out, as it could not be converted ({count}):")
+
+    @property
+    def LEFT_OUT_PROGRAM(self) -> str:
+        return _("Application program {name}: {reason}")
+
+    @property
+    def LEFT_OUT_FILE(self) -> str:
+        return _("Additional file {name}: {reason}")
+
+    @property
+    def LEFT_OUT_MORE(self) -> str:
+        return _("More, all of them in the log: {count}")
+
+    @property
     def KNXPROD_IMPORT_NO_PRODUCTS(self) -> str:
         return _("No products found in {name}, nothing was imported")
 

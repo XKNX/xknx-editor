@@ -442,6 +442,24 @@ msgstr "Til dæmis: {examples}"
 msgid "Product catalog imported: {count} new product version(s) from {name}"
 msgstr "Vörulisti fluttur inn: nýjar vöruútgáfur úr {name}: {count}"
 
+msgid "Not imported"
+msgstr "Ekki flutt inn"
+
+msgid "Program missing"
+msgstr "Forrit vantar"
+
+msgid "Left out, as it could not be converted ({count}):"
+msgstr "Sleppt þar sem ekki var hægt að umbreyta ({count}):"
+
+msgid "Application program {name}: {reason}"
+msgstr "Notkunarforrit {name}: {reason}"
+
+msgid "Additional file {name}: {reason}"
+msgstr "Viðbótarskrá {name}: {reason}"
+
+msgid "More, all of them in the log: {count}"
+msgstr "Fleiri, allt er í annálnum: {count}"
+
 msgid "No products found in {name}, nothing was imported"
 msgstr "Engar vörur fundust í {name}, ekkert var flutt inn"
 

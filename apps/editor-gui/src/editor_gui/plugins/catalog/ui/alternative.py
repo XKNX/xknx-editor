@@ -7,11 +7,12 @@ import json
 import threading
 from collections.abc import Callable
 from concurrent.futures import Future
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from imgui_bundle import imgui
 
 from editor_gui import running_tasks
+from editor_gui.left_out import left_out_text
 from editor_gui.local_time import WIDEST, date_time_text
 from editor_gui.os_open import open_url
 from editor_gui.plugins.catalog.alternative import (
@@ -37,6 +38,9 @@ from editor_gui.widgets.tables import (
 from editor_gui.widgets.text_util import human_size
 from editor_gui.widgets.tree import collapsing_header, tree_node
 from xknxeditor.prod.errors import PasswordRequired
+
+if TYPE_CHECKING:
+    from xknxeditor.prod.vd import LeftOut
 
 
 def error_text(exc: Exception) -> str:
@@ -90,6 +94,8 @@ class AlternativeCatalogPanel:
         # Asks for a product database's password; the callable given runs once it is stored.
         self._request_password = request_password
         self._downloaded: bytes | None = None
+        # What of the product database converted last could not be converted.
+        self._left_out: list[LeftOut] = []
         self._base_url = client.settings.base_url
         self._user = client.settings.user
         self._password = ""
@@ -147,7 +153,12 @@ class AlternativeCatalogPanel:
 
         # Kept for converting it again once a password it needs is given.
         self._downloaded = data
-        return CatalogService.knxprod_bytes(data, cancel=self._stop)
+        left_out: list[LeftOut] = []
+        converted = CatalogService.knxprod_bytes(
+            data, cancel=self._stop, left_out=left_out.append
+        )
+        self._left_out = left_out
+        return converted
 
     def _ask_password(self) -> bool:
         """After a download that needs a password: ask for it, then convert the file again."""
@@ -196,6 +207,9 @@ class AlternativeCatalogPanel:
                     if count
                     else AppS.URL_IMPORT_EMPTY
                 )
+                if self._left_out:
+                    named = left_out_text([("", part) for part in self._left_out])
+                    self._message = f"{self._message}\n\n{named}"
             elif self._action == "registration":
                 self._registration = result["status"]
                 # The server's message is in its own language; a known state has a text of

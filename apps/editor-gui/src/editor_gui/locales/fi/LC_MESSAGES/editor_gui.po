@@ -970,6 +970,24 @@ msgstr "Laitteisto"
 msgid "Registered"
 msgstr "Rekisteröity"
 
+msgid "Not imported"
+msgstr "Ei tuotu"
+
+msgid "Program missing"
+msgstr "Ohjelma puuttuu"
+
+msgid "Left out, as it could not be converted ({count}):"
+msgstr "Jätetty pois, koska muuntaminen ei onnistunut ({count}):"
+
+msgid "Application program {name}: {reason}"
+msgstr "Sovellusohjelma {name}: {reason}"
+
+msgid "Additional file {name}: {reason}"
+msgstr "Lisätiedosto {name}: {reason}"
+
+msgid "More, all of them in the log: {count}"
+msgstr "Lisää, kaikki ovat lokissa: {count}"
+
 msgid "No products found in {name}, nothing was imported"
 msgstr "Kohteesta {name} ei löytynyt tuotteita, mitään ei tuotu"
 

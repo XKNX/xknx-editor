@@ -7,7 +7,7 @@ import logging
 import os
 import threading
 from collections.abc import Generator
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from functools import cached_property, partial
 from pathlib import Path
 from typing import TYPE_CHECKING
@@ -41,6 +41,7 @@ if TYPE_CHECKING:
     )
     from xknxeditor.catalog.core.hardware import FactoryData
     from xknxeditor.prod.registry import ApplicationFacts
+    from xknxeditor.prod.vd import LeftOut
 
 
 def _version_key(product: ProductSummary) -> tuple[str, str]:
@@ -55,6 +56,8 @@ class ImportedProducts:
     products: list[ProductSummary]
     # the version keys (product, hardware program) the catalog didn't have before
     new: frozenset[tuple[str, str]]
+    # what the conversion of a product database could not convert
+    left_out: tuple[LeftOut, ...] = ()
 
     def is_new(self, product: ProductSummary) -> bool:
         """Whether ``product`` was added by the import."""
@@ -141,10 +144,11 @@ def _as_knxprod(
     passwords: list[bytes] | None = None,
     cancel: threading.Event | None = None,
     progress: Callable[[int, int], None] | None = None,
+    left_out: Callable[[LeftOut], None] | None = None,
 ) -> bytes:
     """``data`` as ``.knxprod`` bytes: a ``.vd1``-``.vd5`` product database is converted with the
-    app's master data (``cancel`` and ``progress`` go to the conversion), anything else is returned
-    as is."""
+    app's master data (``cancel``, ``progress`` and ``left_out`` go to the conversion), anything
+    else is returned as is."""
     import zipfile
 
     from xknxeditor.prod.errors import ArchiveError
@@ -177,6 +181,7 @@ def _as_knxprod(
             opened=_store_entered_vd_password,
             cancel=cancel,
             progress=progress,
+            left_out=left_out,
         )
 
 
@@ -357,11 +362,13 @@ class CatalogService:
         *,
         cancel: threading.Event | None = None,
         progress: Callable[[int, int], None] | None = None,
+        left_out: Callable[[LeftOut], None] | None = None,
     ) -> bytes:
         """``data`` as ``.knxprod`` bytes: a ``.vd1``-``.vd5`` product database is converted with
         the app's master data, a ``.knxprod`` is returned as is. Converting a big database takes
-        minutes: call it on a worker thread, without the IO lock."""
-        return _as_knxprod(data, cancel=cancel, progress=progress)
+        minutes: call it on a worker thread, without the IO lock. ``left_out`` is called with each
+        part that could not be converted."""
+        return _as_knxprod(data, cancel=cancel, progress=progress, left_out=left_out)
 
     def import_knxprod_data(
         self, data: bytes, *, cancel: threading.Event | None = None
@@ -431,8 +438,15 @@ class CatalogService:
         instead of dead-ending at "nothing new". ``progress`` hears the conversion of a product
         database, ``parsed_share`` the share (0 to 1) of the application XML parsed."""
         # A product database is converted before the lock is taken: that takes long for a big one.
-        data = _as_knxprod(path.read_bytes(), cancel=cancel, progress=progress)
-        return self._import_contents(data, cancel=cancel, parsed_share=parsed_share)
+        left_out: list[LeftOut] = []
+        data = _as_knxprod(
+            path.read_bytes(),
+            cancel=cancel,
+            progress=progress,
+            left_out=left_out.append,
+        )
+        imported = self._import_contents(data, cancel=cancel, parsed_share=parsed_share)
+        return replace(imported, left_out=tuple(left_out))
 
     def import_product_source_contents(
         self,
@@ -448,6 +462,7 @@ class CatalogService:
         hears the conversion, ``parsed_share`` the share (0 to 1) of the application XML parsed."""
         from xknxeditor.prod import knxprod_from_source
 
+        left_out: list[LeftOut] = []
         # Converted outside the lock (a product database takes long), stored under it.
         with _asking_again_after_a_wrong_vd_password():
             knxprod = knxprod_from_source(
@@ -457,8 +472,12 @@ class CatalogService:
                 opened=_store_entered_vd_password,
                 cancel=cancel,
                 progress=progress,
+                left_out=left_out.append,
             )
-        return self._import_contents(knxprod, cancel=cancel, parsed_share=parsed_share)
+        imported = self._import_contents(
+            knxprod, cancel=cancel, parsed_share=parsed_share
+        )
+        return replace(imported, left_out=tuple(left_out))
 
     def _import_contents(
         self,

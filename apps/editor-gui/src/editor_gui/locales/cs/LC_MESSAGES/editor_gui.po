@@ -973,6 +973,24 @@ msgstr "Hardware"
 msgid "Registered"
 msgstr "Registrováno"
 
+msgid "Not imported"
+msgstr "Neimportováno"
+
+msgid "Program missing"
+msgstr "Chybí program"
+
+msgid "Left out, as it could not be converted ({count}):"
+msgstr "Vynecháno, protože převod nebyl možný ({count}):"
+
+msgid "Application program {name}: {reason}"
+msgstr "Aplikační program {name}: {reason}"
+
+msgid "Additional file {name}: {reason}"
+msgstr "Doplňkový soubor {name}: {reason}"
+
+msgid "More, all of them in the log: {count}"
+msgstr "Další, všechny jsou v protokolu: {count}"
+
 msgid "No products found in {name}, nothing was imported"
 msgstr "V {name} nebyly nalezeny žádné produkty, nic nebylo importováno"
 
