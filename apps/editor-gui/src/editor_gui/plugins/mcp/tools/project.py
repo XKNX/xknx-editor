@@ -3344,6 +3344,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         group_range: str | None = None,
         dpt: str | None = None,
         compact: bool = False,
+        without_link: bool = False,
     ) -> dict[str, Any]:
         """List project group addresses, optionally filtering names by a case-insensitive substring.
         Returns {items, count}; each item has {id, address, name, datapoint_type, description,
@@ -3364,7 +3365,14 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         or middle group, its middle groups included. ``dpt`` keeps the addresses of that datapoint
         type, as a dotted code ("16.001") or a token ("DPST-16-1"); a main type alone ("16" or
         "DPT-16") also matches its subtypes, and "none" keeps the addresses without a type.
-        Filters combine. ``compact`` gives each item only id, address, name and datapoint_type."""
+        ``without_link`` keeps only the addresses no group object is linked with, and gives each
+        item ``used_by``: what else uses it, [{kind, name}] (empty for nothing known). kind is
+        "home_assistant" (told only inside Home Assistant), "tunnel" (a tunnel or USB port of the
+        device ``name``), "function" (a building function, ``name`` with its room) or
+        "another_program" (marked as written by another program, ``name`` the group marked, "" for
+        the address itself). Ask the user before you remove one that has any.
+        Filters combine. ``compact`` gives each item only id, address, name and datapoint_type
+        (and used_by with without_link)."""
 
         if group_range_id is not None and group_range is not None:
             raise ToolError("pass group_range_id or group_range, not both")
@@ -3411,6 +3419,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 rows = [g for g in rows if g.id in in_range]
             if wanted_dpt is not None:
                 rows = [g for g in rows if _dpt_matches(g.datapoint_type, wanted_dpt)]
+            if without_link:
+                unlinked = project.group_addresses_without_link()
+                rows = [g for g in rows if g.id in unlinked]
             not_found: list[int | str] = []
             if listed:
                 ids = set(group_address_ids or ())
@@ -3426,6 +3437,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             if compact:
                 keys = ("id", "address", "name", "datapoint_type")
                 items = [{k: d[k] for k in keys} for d in items]
+            if without_link:
+                uses = project.group_address_uses()
+                for item, g in zip(items, rows, strict=True):
+                    item["used_by"] = [use._asdict() for use in uses.get(g.id, ())]
             result = _items(items)
             if listed:
                 result["not_found"] = not_found
@@ -5585,7 +5600,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         on the selected ones in the Group Addresses tree does. Either all are removed or none
         (when a linked device is being programmed). Pass ``group_address_ids`` (ids from
         project_list_group_addresses) and/or ``group_addresses`` (printed addresses like
-        "10/1/2"). Undoable with project_undo; program affected devices to remove links on the
+        "10/1/2"). project_list_group_addresses with without_link tells what else uses an address.
+        Undoable with project_undo; program affected devices to remove links on the
         bus. Returns {removed_group_address_ids, removed_links}, the latter the number of group
         object links removed with them."""
 

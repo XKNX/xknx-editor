@@ -594,6 +594,8 @@ class ProjectPlugin:
                 can_send=api.project.sending_can_be_chosen,
                 show=api.project.request_group_object,
             ),
+            get_without_link=api.project.group_addresses_without_link,
+            get_uses=api.project.group_address_uses,
         )
 
         # Drawn below a group address's details with its raw address (e.g. what uses it in Home

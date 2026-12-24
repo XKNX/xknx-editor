@@ -6323,3 +6323,23 @@ msgid "Remove {count} link of a group object"
 msgid_plural "Remove {count} links of group objects"
 msgstr[0] "Hiq {count} lidhje të një objekti grupi"
 msgstr[1] "Hiq {count} lidhje të objekteve të grupit"
+
+msgid "Only without a link"
+msgstr "Vetëm pa lidhje"
+
+msgid "Every group address is linked with a group object."
+msgstr "Çdo adresë grupi është e lidhur me një objekt grupi."
+
+msgid "Used elsewhere"
+msgstr "Përdoret diku tjetër"
+
+msgid "Tunnel or USB port of {device}"
+msgstr "Tuneli ose porta USB e {device}"
+
+msgid "Building function {name}"
+msgstr "Funksioni i ndërtesës {name}"
+
+msgid "{count} of them is used elsewhere, for example by Home Assistant, a tunnel or a building function."
+msgid_plural "{count} of them are used elsewhere, for example by Home Assistant, a tunnel or a building function."
+msgstr[0] "{count} prej tyre përdoret diku tjetër, për shembull nga Home Assistant, një tunel ose një funksion ndërtese."
+msgstr[1] "{count} prej tyre përdoren diku tjetër, për shembull nga Home Assistant, një tunel ose një funksion ndërtese."

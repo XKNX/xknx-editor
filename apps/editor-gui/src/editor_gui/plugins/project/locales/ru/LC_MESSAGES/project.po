@@ -6396,3 +6396,24 @@ msgid_plural "Remove {count} links of group objects"
 msgstr[0] "Удалить {count} связь группового объекта"
 msgstr[1] "Удалить {count} связи групповых объектов"
 msgstr[2] "Удалить {count} связей групповых объектов"
+
+msgid "Only without a link"
+msgstr "Только без связи"
+
+msgid "Every group address is linked with a group object."
+msgstr "Каждый групповой адрес связан с групповым объектом."
+
+msgid "Used elsewhere"
+msgstr "Используется в другом месте"
+
+msgid "Tunnel or USB port of {device}"
+msgstr "Туннель или USB-порт устройства {device}"
+
+msgid "Building function {name}"
+msgstr "Функция здания {name}"
+
+msgid "{count} of them is used elsewhere, for example by Home Assistant, a tunnel or a building function."
+msgid_plural "{count} of them are used elsewhere, for example by Home Assistant, a tunnel or a building function."
+msgstr[0] "{count} из них используется в другом месте, например в Home Assistant, туннеле или функции здания."
+msgstr[1] "{count} из них используются в другом месте, например в Home Assistant, туннеле или функции здания."
+msgstr[2] "{count} из них используются в другом месте, например в Home Assistant, туннеле или функции здания."

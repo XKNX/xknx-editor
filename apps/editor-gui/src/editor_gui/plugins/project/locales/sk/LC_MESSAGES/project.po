@@ -6422,3 +6422,24 @@ msgid_plural "Remove {count} links of group objects"
 msgstr[0] "Odstrániť {count} prepojenie skupinového objektu"
 msgstr[1] "Odstrániť {count} prepojenia skupinových objektov"
 msgstr[2] "Odstrániť {count} prepojení skupinových objektov"
+
+msgid "Only without a link"
+msgstr "Iba bez prepojenia"
+
+msgid "Every group address is linked with a group object."
+msgstr "Každá skupinová adresa je prepojená so skupinovým objektom."
+
+msgid "Used elsewhere"
+msgstr "Použité inde"
+
+msgid "Tunnel or USB port of {device}"
+msgstr "Tunel alebo port USB zariadenia {device}"
+
+msgid "Building function {name}"
+msgstr "Funkcia budovy {name}"
+
+msgid "{count} of them is used elsewhere, for example by Home Assistant, a tunnel or a building function."
+msgid_plural "{count} of them are used elsewhere, for example by Home Assistant, a tunnel or a building function."
+msgstr[0] "{count} z nich sa používa inde, napríklad v Home Assistant, tuneli alebo funkcii budovy."
+msgstr[1] "{count} z nich sa používajú inde, napríklad v Home Assistant, tuneli alebo funkcii budovy."
+msgstr[2] "{count} z nich sa používa inde, napríklad v Home Assistant, tuneli alebo funkcii budovy."

@@ -6354,3 +6354,23 @@ msgid "Remove {count} link of a group object"
 msgid_plural "Remove {count} links of group objects"
 msgstr[0] "{count} koppeling van een groepsobject verwijderen"
 msgstr[1] "{count} koppelingen van groepsobjecten verwijderen"
+
+msgid "Only without a link"
+msgstr "Alleen zonder koppeling"
+
+msgid "Every group address is linked with a group object."
+msgstr "Elk groepsadres is gekoppeld aan een groepsobject."
+
+msgid "Used elsewhere"
+msgstr "Elders gebruikt"
+
+msgid "Tunnel or USB port of {device}"
+msgstr "Tunnel of USB-poort van {device}"
+
+msgid "Building function {name}"
+msgstr "Gebouwfunctie {name}"
+
+msgid "{count} of them is used elsewhere, for example by Home Assistant, a tunnel or a building function."
+msgid_plural "{count} of them are used elsewhere, for example by Home Assistant, a tunnel or a building function."
+msgstr[0] "{count} ervan wordt elders gebruikt, bijvoorbeeld door Home Assistant, een tunnel of een gebouwfunctie."
+msgstr[1] "{count} ervan worden elders gebruikt, bijvoorbeeld door Home Assistant, een tunnel of een gebouwfunctie."

@@ -6240,3 +6240,22 @@ msgstr[0] "未删除任何内容，因为有 {count} 个关联无法删除："
 msgid "Remove {count} link of a group object"
 msgid_plural "Remove {count} links of group objects"
 msgstr[0] "删除 {count} 个组对象关联"
+
+msgid "Only without a link"
+msgstr "仅显示无关联的"
+
+msgid "Every group address is linked with a group object."
+msgstr "每个组地址都已与组对象关联。"
+
+msgid "Used elsewhere"
+msgstr "在别处使用"
+
+msgid "Tunnel or USB port of {device}"
+msgstr "{device} 的隧道或 USB 端口"
+
+msgid "Building function {name}"
+msgstr "建筑功能 {name}"
+
+msgid "{count} of them is used elsewhere, for example by Home Assistant, a tunnel or a building function."
+msgid_plural "{count} of them are used elsewhere, for example by Home Assistant, a tunnel or a building function."
+msgstr[0] "其中 {count} 个在别处使用，例如被 Home Assistant、隧道或建筑功能使用。"

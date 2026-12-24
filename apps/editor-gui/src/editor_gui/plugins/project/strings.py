@@ -4797,6 +4797,37 @@ class ProjectStrings:
         )
 
     @property
+    def GA_ONLY_WITHOUT_LINK(self) -> str:
+        # A switch: only the group addresses no group object is linked with are listed.
+        return _("Only without a link")
+
+    @property
+    def GA_ALL_LINKED(self) -> str:
+        return _("Every group address is linked with a group object.")
+
+    @property
+    def GA_USED_ELSEWHERE(self) -> str:
+        # A mark: no group object uses the group address, but something else does.
+        return _("Used elsewhere")
+
+    @property
+    def GA_USE_TUNNEL(self) -> str:
+        return _("Tunnel or USB port of {device}")
+
+    @property
+    def GA_USE_FUNCTION(self) -> str:
+        return _("Building function {name}")
+
+    def GA_DELETE_SEVERAL_USED(self, count: int) -> str:
+        return _.plural(
+            "{count} of them is used elsewhere, for example by Home Assistant, a tunnel or a "
+            "building function.",
+            "{count} of them are used elsewhere, for example by Home Assistant, a tunnel or a "
+            "building function.",
+            count,
+        )
+
+    @property
     def GA_OBJECT_OPEN_TOOLTIP(self) -> str:
         return _("Click to open this device in the editor")
 

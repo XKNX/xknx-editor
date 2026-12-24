@@ -6497,3 +6497,25 @@ msgstr[0] "Odstranitev {count} povezave komunikacijskega objekta"
 msgstr[1] "Odstranitev {count} povezav komunikacijskih objektov"
 msgstr[2] "Odstranitev {count} povezav komunikacijskih objektov"
 msgstr[3] "Odstranitev {count} povezav komunikacijskih objektov"
+
+msgid "Only without a link"
+msgstr "Samo brez povezave"
+
+msgid "Every group address is linked with a group object."
+msgstr "Vsak skupinski naslov je povezan s komunikacijskim objektom."
+
+msgid "Used elsewhere"
+msgstr "Uporabljeno drugje"
+
+msgid "Tunnel or USB port of {device}"
+msgstr "Tunel ali vrata USB naprave {device}"
+
+msgid "Building function {name}"
+msgstr "Funkcija stavbe {name}"
+
+msgid "{count} of them is used elsewhere, for example by Home Assistant, a tunnel or a building function."
+msgid_plural "{count} of them are used elsewhere, for example by Home Assistant, a tunnel or a building function."
+msgstr[0] "{count} od njih se uporablja drugje, na primer v Home Assistant, tunelu ali funkciji stavbe."
+msgstr[1] "{count} od njih se uporabljata drugje, na primer v Home Assistant, tunelu ali funkciji stavbe."
+msgstr[2] "{count} od njih se uporabljajo drugje, na primer v Home Assistant, tunelu ali funkciji stavbe."
+msgstr[3] "{count} od njih se uporablja drugje, na primer v Home Assistant, tunelu ali funkciji stavbe."

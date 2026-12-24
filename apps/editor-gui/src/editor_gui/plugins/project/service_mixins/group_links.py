@@ -4,11 +4,12 @@ from collections.abc import (
     Callable,
     Collection,
     Iterable,
+    Iterator,
     Mapping,
     Sequence,
 )
 from dataclasses import dataclass, field, replace
-from typing import TYPE_CHECKING, NamedTuple
+from typing import TYPE_CHECKING, Literal, NamedTuple
 
 from editor_gui.concurrency import (
     io_guarded,
@@ -50,6 +51,7 @@ if TYPE_CHECKING:
         DeviceLinkInfo,
         ForcedSecurity,
         LinkInfo,
+        SpaceInfo,
         WrittenByAnotherProgramFrom,
     )
     from xknxeditor.proj.core.service import (
@@ -64,6 +66,7 @@ __all__ = [
     "CouplerWithoutFilterTable",
     "FilterTableEntry",
     "GroupAddressInfo",
+    "GroupAddressUse",
     "GroupLinksMixin",
     "SuggestedGroupAddresses",
     "_effective_flags",
@@ -270,6 +273,16 @@ class Assignment:
     is_sending: bool
 
 
+class GroupAddressUse(NamedTuple):
+    """What uses a group address other than a group object: Home Assistant, a bus interface of a
+    device (``name``: the device), a building function (``name``: its room and name), or another
+    program, as it is marked "Written by Another Program" (``name``: the group marked, "" for the
+    address itself)."""
+
+    kind: Literal["home_assistant", "tunnel", "function", "another_program"]
+    name: str = ""
+
+
 # By a coupler's raw individual address and the segment it feeds (for a segment coupler): the
 # ``(unfiltered, additional)`` group addresses it lets through whatever is linked.
 type PassThrough = dict[tuple[int, int | None], tuple[list[int], list[int]]]
@@ -307,7 +320,22 @@ def is_powerline(device: Device) -> bool:
     )
 
 
+def _used_by_functions(
+    spaces: "Iterable[SpaceInfo]",
+) -> Iterator[tuple[int, GroupAddressUse]]:
+    """The group addresses (ids) of the building functions in ``spaces``, each with its use."""
+    for space in spaces:
+        for function in space.functions:
+            name = " / ".join(filter(None, (space.name, function.name)))
+            for ga in function.group_addresses:
+                yield ga.group_address_id, GroupAddressUse("function", name)
+        yield from _used_by_functions(space.children)
+
+
 class GroupLinksMixin(Declared):
+    # The group addresses (raw) Home Assistant uses; set by the app.
+    home_assistant_uses: Callable[[], frozenset[int]] = staticmethod(frozenset[int])
+
     def _ensure_topology_cache(self) -> None:
         if (
             self._areas_cache is not None
@@ -573,6 +601,52 @@ class GroupLinksMixin(Declared):
         return com_object_id in self._objects_by_id() and not (
             self._plugin_decides_sending(com_object_id)
         )
+
+    @io_guarded(frozenset)
+    @revision_cached
+    def group_addresses_without_link(self) -> frozenset[int]:
+        """The ids of the group addresses no group object is linked with."""
+        linked = {link.group_address_id for link in self.device_links()}
+        return frozenset(ga.id for ga in self.group_addresses if ga.id not in linked)
+
+    def group_address_uses(self) -> Mapping[int, tuple[GroupAddressUse, ...]]:
+        """What uses each group address (by id) other than group objects; those without such a
+        use are left out."""
+        return self._uses_with(self.home_assistant_uses())
+
+    @io_guarded(dict)
+    @revision_cached_by_args
+    def _uses_with(
+        self, home_assistant: frozenset[int]
+    ) -> dict[int, tuple[GroupAddressUse, ...]]:
+        if self._pid is None:
+            return {}
+        # By raw address: a dict keeps each use once, in this order.
+        tunnels: dict[int, dict[GroupAddressUse, None]] = {}
+        interfaces = self._svc.all_bus_interface_group_addresses(self._pid)
+        if interfaces:
+            for device in (*self.devices, *self.unloaded_devices):
+                name = f"{device.individual_address} {device.display_name}".strip()
+                for assigned in interfaces.get(device.node_id, {}).values():
+                    for raw in assigned:
+                        use = GroupAddressUse("tunnel", name)
+                        tunnels.setdefault(raw, {})[use] = None
+        functions: dict[int, dict[GroupAddressUse, None]] = {}
+        for ga_id, use in _used_by_functions(self.get_space_tree()):
+            functions.setdefault(ga_id, {})[use] = None
+        uses: dict[int, tuple[GroupAddressUse, ...]] = {}
+        for ga in self.group_addresses:
+            found = [*tunnels.get(ga.raw, ()), *functions.get(ga.id, ())]
+            if ga.raw in home_assistant:
+                found.insert(0, GroupAddressUse("home_assistant"))
+            if ga.has_another_program_sender:
+                group = ga.written_by_another_program_from
+                own = ga.written_by_another_program
+                name = "" if group is None or own else group.name
+                found.append(GroupAddressUse("another_program", name))
+            if found:
+                uses[ga.id] = tuple(found)
+        return uses
 
     @io_guarded(lambda: False)
     def has_link(self, link_id: int) -> bool:

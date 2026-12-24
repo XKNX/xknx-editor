@@ -59,6 +59,8 @@ from editor_gui.plugins.project.ui.tree_drag import (
     dragged_ids,
     drop_target,
 )
+from editor_gui.theme import status_color
+from editor_gui.widgets.checkbox import checkbox
 from editor_gui.widgets.description import (
     description_icon,
     description_icon_width,
@@ -73,9 +75,10 @@ from editor_gui.widgets.dialog import (
     dialog_buttons,
     end_dialog,
 )
+from editor_gui.widgets.dpi import px
 from editor_gui.widgets.dpt_value import GroupValueBus, dpt_label
 from editor_gui.widgets.filter_box import filter_box
-from editor_gui.widgets.flow import button_width, same_line_if_fits
+from editor_gui.widgets.flow import button_width, checkbox_width, same_line_if_fits
 from editor_gui.widgets.project_session import (
     GetSession,
     Reading,
@@ -108,6 +111,7 @@ from xknxeditor.proj.core.rich_text import parse_rich_text, plain_text
 if TYPE_CHECKING:
     from editor_gui.device import Device
     from editor_gui.plugins.project.service import Assignment
+    from editor_gui.plugins.project.service_mixins.group_links import GroupAddressUse
     from xknxeditor.proj.core.service import GroupAddressInfo, GroupRangeInfo
 
 
@@ -125,6 +129,8 @@ _IMPORT_ADDRESS_LIMIT = 10
 # Accent colour for the last value a group address was seen carrying on the bus, as (on dark
 # themes, on light themes).
 _LIVE_COLOR = (imgui.ImVec4(0.45, 0.7, 0.9, 1.0), imgui.ImVec4(0.1, 0.38, 0.7, 1.0))
+# The filter is at least this wide with the switch beside it, at 100 % scaling.
+_FILTER_MIN_WIDTH = 160.0
 # Most linked objects a group address's hover tooltip lists before trailing off with an ellipsis.
 _HOVER_OBJECT_LIMIT = 20
 
@@ -294,6 +300,8 @@ class GroupAddressesPanel:
         on_set_dpt: Callable[[Sequence[int], str], str | None] | None = None,
         dpt_names: Callable[[], Mapping[str, str]] = dict,
         link_actions: LinkActions | None = None,
+        get_without_link: Callable[[], frozenset[int]] = frozenset[int],
+        get_uses: "Callable[[], Mapping[int, tuple[GroupAddressUse, ...]]]" = dict,
     ) -> None:
         """``on_create_range`` adds a main group (parent None) or a middle group below a main
         group, with a name and a number (None: the next free one), giving its id or None;
@@ -310,7 +318,9 @@ class GroupAddressesPanel:
         ``on_move_ga`` and ``on_remove_ga`` do for one, ``on_set_dpt`` sets the data type
         (one of ``dpt_names``, or "") of one or several; each gives the reason it cannot, and
         changes none of them then. ``count_links`` is how many links several have.
-        ``link_actions``: the menu of the linked objects listed below the tree."""
+        ``link_actions``: the menu of the linked objects listed below the tree.
+        ``get_without_link`` gives the ids of the group addresses no group object is linked
+        with, and ``get_uses`` what else uses one."""
         self._session = SessionWatch(get_session)
         self._reading = reading
         self._is_open = is_open
@@ -361,6 +371,13 @@ class GroupAddressesPanel:
         self._filter_text: str = ""
         self._filtered_tree: list[GroupRangeInfo] | None = None
         self._filtered_words: Words = ()
+        # "Only without a link": whether it is on, and the group addresses it shows. The set is
+        # another object after each change of the project.
+        self._get_without_link = get_without_link
+        self._get_uses = get_uses
+        self._only_without_link = False
+        self._without_link: frozenset[int] = frozenset()
+        self._filtered_without_link: frozenset[int] | None = None
         # Of each range in the filtered tree, the search texts of its group addresses: with
         # thousands of them, typing on only looks through these.
         self._ga_texts: dict[int, list[str]] = {}
@@ -399,7 +416,9 @@ class GroupAddressesPanel:
         self._open_delete_range = False
         self._on_move_gas = on_move_gas
         self._delete_question = DeleteQuestion(
-            count_links, lambda ga_ids: self._report(on_remove_gas(ga_ids))
+            count_links,
+            lambda ga_ids: self._report(on_remove_gas(ga_ids)),
+            lambda ga_ids: len(get_uses().keys() & set(ga_ids)),
         )
         self._data_type_question = (
             DataTypeQuestion(
@@ -423,6 +442,8 @@ class GroupAddressesPanel:
         self._selected_range_id = None
         self._selection = GroupAddressSelection()
         self._linked_objects.forget_project()
+        self._only_without_link = False
+        self._without_link = frozenset()
         self._detailed_ga_id = None
         self._selected_ga_named = None
         self._selected_ga_text = ""
@@ -444,6 +465,9 @@ class GroupAddressesPanel:
         if self._take_requested_ga is not None:
             requested = self._take_requested_ga()
             if requested is not None:
+                if requested not in self._without_link:
+                    # It would stay hidden.
+                    self._only_without_link = False
                 self._selection.choose(requested)
                 self._detailed_ga_id = requested
                 self._selected_range_id = None
@@ -506,9 +530,7 @@ class GroupAddressesPanel:
             )
             return
 
-        self._filter_text = filter_box(
-            "##ga_filter", S.GA_TREE_FILTER_HINT, self._filter_text
-        )
+        self._render_filter()
         words = search_words(self._filter_text)
 
         avail = imgui.get_content_region_avail()
@@ -523,8 +545,10 @@ class GroupAddressesPanel:
                 imgui.end_popup()
             self._shortcut_row = None
             self._update_matches(tree, words)
+            if self._only_without_link and not self._without_link:
+                imgui.text_wrapped(S.GA_ALL_LINKED)
             for node in tree:
-                self._render_range(node, words, is_root=True)
+                self._render_range(node, is_root=True)
             if self._paste_dialog is not None:
                 self._paste_dialog.handle_shortcuts(self._shortcut_row)
             else:
@@ -536,11 +560,41 @@ class GroupAddressesPanel:
         imgui.separator()
         self._render_assignments()
 
+    @property
+    def _filtering(self) -> bool:
+        """Whether the tree shows only what is in ``_matches``."""
+        return self._filtered_tree is not None
+
+    def _render_filter(self) -> None:
+        """The filter, and beside it (below it in a narrow panel) the switch that leaves only the
+        group addresses without a link, with their number while it is on."""
+        label = S.GA_ONLY_WITHOUT_LINK
+        if self._only_without_link:
+            label += f" ({len(self._without_link)})"
+        label += "###ga_only_without_link"
+        room = checkbox_width(label) + imgui.get_style().item_spacing.x
+        beside = imgui.get_content_region_avail().x - room >= px(_FILTER_MIN_WIDTH)
+        self._filter_text = filter_box(
+            "##ga_filter",
+            S.GA_TREE_FILTER_HINT,
+            self._filter_text,
+            reserve=room if beside else 0.0,
+        )
+        if beside:
+            imgui.same_line()
+        changed, self._only_without_link = checkbox(
+            label, self._only_without_link, centred=beside
+        )
+        if changed and self._only_without_link:
+            self._read_tree()
+
     def _read_tree(self) -> "tuple[list[GroupRangeInfo], bool]":
         """The tree, and whether it is the project's: another thread may hold that. What is gone
         from it is no longer selected."""
         with self._reading() as real:
             tree = self._get_range_tree()
+            if real and self._only_without_link:
+                self._without_link = self._get_without_link()
         self._selection.update(tree, real=real)
         return tree, real
 
@@ -701,10 +755,8 @@ class GroupAddressesPanel:
             imgui.close_current_popup()
         end_dialog()
 
-    def _render_range(
-        self, node: "GroupRangeInfo", words: Words = (), is_root: bool = False
-    ) -> None:
-        if words and node.id not in self._matches:
+    def _render_range(self, node: "GroupRangeInfo", is_root: bool = False) -> None:
+        if self._filtering and node.id not in self._matches:
             return  # while filtering, hide ranges with no match in them
         # Show the folder's main/middle-group number before its name (like the leaf GA rows),
         # e.g. "0  Safety" and "0/1  Alarm". Free style has no number, so this stays the name only.
@@ -712,7 +764,7 @@ class GroupAddressesPanel:
         number = getattr(node, "address", "")
         shown = f"{number}  {base}" if number else base
         label = f"{shown}##gr{node.id}"
-        if words:
+        if self._filtering:
             imgui.set_next_item_open(True, imgui.Cond_.always)
         elif self._reveal_ga_id is not None and self._range_contains_ga(
             node, self._reveal_ga_id
@@ -759,9 +811,9 @@ class GroupAddressesPanel:
         if not open_node:
             return
         for child in node.children:
-            self._render_range(child, words)
+            self._render_range(child)
         with leaf_rows():
-            self._render_group_addresses(node, words)
+            self._render_group_addresses(node)
         imgui.tree_pop()
 
     def _drag_and_drop_range(
@@ -859,7 +911,7 @@ class GroupAddressesPanel:
             return PasteTarget("group_range", node.id)
         return None
 
-    def _render_group_addresses(self, node: "GroupRangeInfo", words: Words) -> None:
+    def _render_group_addresses(self, node: "GroupRangeInfo") -> None:
         spacing = imgui.get_style().item_spacing.x
         lead = self._selection.lead
         # Drawn wherever they are.
@@ -869,7 +921,19 @@ class GroupAddressesPanel:
         marked: frozenset[int] = frozenset()
         if self._selected_range_id is None:
             marked = self._selection.shown_set
-        for ga in self._matches[node.id] if words else node.group_addresses:
+        uses: Mapping[int, tuple[GroupAddressUse, ...]] = (
+            self._get_uses() if self._only_without_link else {}
+        )
+        rows = self._matches[node.id] if self._filtering else node.group_addresses
+        needed = {*always, *marked} - {None}
+        if (
+            rows
+            and not (needed and any(ga.id in needed for ga in rows))
+            and row_out_of_view(rows=len(rows))
+        ):
+            # Asked for each row, a tree with thousands of them takes longer than a frame.
+            return
+        for ga in rows:
             selected = ga.id in marked
             # Also when no selected row is in view. What is pasted goes to the group of the one
             # chosen last.
@@ -938,6 +1002,14 @@ class GroupAddressesPanel:
                     imgui.set_cursor_pos_x(end + spacing)
                     imgui.text_disabled(description)
                 end += spacing + imgui.calc_text_size(description).x
+            if ga.id in uses:
+                with same_row():
+                    imgui.set_cursor_pos_x(end + spacing)
+                    imgui.text_colored(status_color("warning"), S.GA_USED_ELSEWHERE)
+                if imgui.is_item_hovered():
+                    hovered = False
+                    imgui.set_tooltip(_uses_text(uses[ga.id]))
+                end += spacing + imgui.calc_text_size(S.GA_USED_ELSEWHERE).x
             live = (
                 self._get_latest_value(ga.text, ga.datapoint_type)
                 if self._get_latest_value is not None
@@ -970,13 +1042,18 @@ class GroupAddressesPanel:
     def _update_matches(self, tree: "list[GroupRangeInfo]", words: Words) -> None:
         # ProjectService returns a fresh tree when it can have changed. Keep the original nodes
         # for actions (e.g. moving a range must include its hidden addresses).
-        if not words:
+        without_link = self._without_link if self._only_without_link else None
+        if not words and without_link is None:
             self._filtered_tree = None
             self._matches.clear()
             self._ga_texts.clear()
             self._selection.filter(None)
             return
-        if tree is self._filtered_tree and words == self._filtered_words:
+        if (
+            tree is self._filtered_tree
+            and words == self._filtered_words
+            and without_link is self._filtered_without_link
+        ):
             return
 
         if tree is not self._filtered_tree:
@@ -985,15 +1062,23 @@ class GroupAddressesPanel:
         matches: dict[int, list[GroupAddressInfo]] = {}
 
         def matching(node: "GroupRangeInfo", left: Words) -> "list[GroupAddressInfo]":
+            addresses = node.group_addresses
             if not left:
-                return node.group_addresses
+                if without_link is None:
+                    return addresses
+                return [ga for ga in addresses if ga.id in without_link]
             if node.id not in texts:
                 texts[node.id] = [
                     search_text((ga.text, ga.name, ga.description))
                     for ga in node.group_addresses
                 ]
             rows = zip(node.group_addresses, texts[node.id], strict=True)
-            return [ga for ga, text in rows if has_words(left, text)]
+            return [
+                ga
+                for ga, text in rows
+                if (without_link is None or ga.id in without_link)
+                and has_words(left, text)
+            ]
 
         def visit(node: "GroupRangeInfo", words: Words) -> None:
             # What the name and description of a range have counts for everything in it.
@@ -1001,7 +1086,11 @@ class GroupAddressesPanel:
             for child in node.children:
                 visit(child, left)
             rows = matching(node, left)
-            if not left or rows or any(child.id in matches for child in node.children):
+            if (
+                (not left and without_link is None)
+                or rows
+                or any(child.id in matches for child in node.children)
+            ):
                 matches[node.id] = rows
 
         for node in tree:
@@ -1010,6 +1099,7 @@ class GroupAddressesPanel:
         self._selection.filter(matches)
         self._filtered_tree = tree
         self._filtered_words = words
+        self._filtered_without_link = without_link
 
     def _range_contains_ga(self, node: "GroupRangeInfo", ga_id: int) -> bool:
         if any(ga.id == ga_id for ga in node.group_addresses):
@@ -1052,6 +1142,10 @@ class GroupAddressesPanel:
         # Copy / Cut / Paste and "Delete".
         self._render_move_ga_menu(taken)
         if not several:
+            if self._only_without_link and (used := self._get_uses().get(ga.id)):
+                # On touch nothing can be hovered.
+                imgui.text_disabled(_uses_text(used))
+                imgui.separator()
             render_copy_group_address_item(ga.text)
             render_copy_name_path_items(ga.name, self._name_path(ga_id=ga.id))
         if (
@@ -1725,6 +1819,24 @@ class GroupAddressesPanel:
         self._com_names_cache = names
         self._com_names_key = key
         return names
+
+
+def _uses_text(uses: "Iterable[GroupAddressUse]") -> str:
+    """What uses a group address other than group objects, a line each."""
+    return "\n".join(map(_use_text, uses))
+
+
+def _use_text(use: "GroupAddressUse") -> str:
+    match use.kind:
+        case "home_assistant":
+            return "Home Assistant"
+        case "tunnel":
+            return S.GA_USE_TUNNEL.format(device=use.name)
+        case "function":
+            return S.GA_USE_FUNCTION.format(name=use.name)
+        case "another_program":
+            marked = S.GA_WRITTEN_BY_ANOTHER_PROGRAM
+            return f"{marked} ({use.name})" if use.name else marked
 
 
 def _contains_range(node: "GroupRangeInfo", range_id: int) -> bool:

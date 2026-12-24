@@ -6346,3 +6346,23 @@ msgid "Remove {count} link of a group object"
 msgid_plural "Remove {count} links of group objects"
 msgstr[0] "Fjarlægja {count} tengingu samskiptahlutar"
 msgstr[1] "Fjarlægja {count} tengingar samskiptahluta"
+
+msgid "Only without a link"
+msgstr "Aðeins án tengingar"
+
+msgid "Every group address is linked with a group object."
+msgstr "Hvert hópvistfang er tengt við samskiptahlut."
+
+msgid "Used elsewhere"
+msgstr "Notað annars staðar"
+
+msgid "Tunnel or USB port of {device}"
+msgstr "Göng eða USB-tengi á {device}"
+
+msgid "Building function {name}"
+msgstr "Byggingaraðgerð {name}"
+
+msgid "{count} of them is used elsewhere, for example by Home Assistant, a tunnel or a building function."
+msgid_plural "{count} of them are used elsewhere, for example by Home Assistant, a tunnel or a building function."
+msgstr[0] "{count} þeirra er notað annars staðar, til dæmis af Home Assistant, göngum eða byggingaraðgerð."
+msgstr[1] "{count} þeirra eru notuð annars staðar, til dæmis af Home Assistant, göngum eða byggingaraðgerð."

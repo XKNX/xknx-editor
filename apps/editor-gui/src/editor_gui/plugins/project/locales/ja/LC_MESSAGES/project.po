@@ -6241,3 +6241,22 @@ msgstr[0] "{count}件のリンクを削除できないため、何も削除し�
 msgid "Remove {count} link of a group object"
 msgid_plural "Remove {count} links of group objects"
 msgstr[0] "グループオブジェクトのリンク{count}件を削除"
+
+msgid "Only without a link"
+msgstr "リンクなしのみ"
+
+msgid "Every group address is linked with a group object."
+msgstr "すべてのグループ・アドレスがグループオブジェクトにリンクされています。"
+
+msgid "Used elsewhere"
+msgstr "他で使用中"
+
+msgid "Tunnel or USB port of {device}"
+msgstr "{device} のトンネルまたはUSBポート"
+
+msgid "Building function {name}"
+msgstr "建物の機能 {name}"
+
+msgid "{count} of them is used elsewhere, for example by Home Assistant, a tunnel or a building function."
+msgid_plural "{count} of them are used elsewhere, for example by Home Assistant, a tunnel or a building function."
+msgstr[0] "そのうち{count}件は、Home Assistant、トンネル、建物の機能などで使用されています。"
