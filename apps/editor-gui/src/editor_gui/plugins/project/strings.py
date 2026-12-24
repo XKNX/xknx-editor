@@ -6540,6 +6540,14 @@ class ProjectStrings:
         )
 
     @property
+    def ADDRESS_NOT_ANSWERING(self) -> str:
+        return _(
+            "A device at {address} acknowledges, but does not answer, so the address is "
+            "not free. Check which device it is and restart it, or use another address. "
+            "Then try again."
+        )
+
+    @property
     def ADDRESS_USED_BY_OTHER_DEVICE(self) -> str:
         return _(
             "A device already uses the address {address}, but it cannot be programmed "

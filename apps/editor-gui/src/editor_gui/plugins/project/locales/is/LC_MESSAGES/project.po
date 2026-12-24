@@ -3201,6 +3201,9 @@ msgstr "Tækið svaraði ekki ({detail})."
 msgid "The device at {address} refused the connection. Another program may be connected to it. Try again in a moment."
 msgstr "Tækið á vistfanginu {address} hafnaði tengingunni. Annað forrit gæti verið tengt við það. Reyndu aftur eftir smástund."
 
+msgid "A device at {address} acknowledges, but does not answer, so the address is not free. Check which device it is and restart it, or use another address. Then try again."
+msgstr "Tæki á vistfanginu {address} staðfestir móttöku en svarar ekki, svo vistfangið er ekki laust. Athugaðu hvaða tæki þetta er og endurræstu það, eða notaðu annað vistfang. Reyndu svo aftur."
+
 msgid "A device already uses the address {address}, but it cannot be programmed ({detail}). Check which device it is."
 msgstr "Tæki notar nú þegar vistfangið {address} en ekki er hægt að forrita það ({detail}). Athugaðu hvaða tæki þetta er."
 

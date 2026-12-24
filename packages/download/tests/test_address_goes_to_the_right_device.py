@@ -25,6 +25,7 @@ from xknxeditor.download.communication_path import KnxMedium
 from xknxeditor.download.data_secure import DeviceSecurity, SecureProgrammingError
 from xknxeditor.download.errors import (
     AddressInUseError,
+    AddressNotAnswering,
     DownloadError,
     ProgrammingModeError,
     SerialNumberDeclined,
@@ -689,6 +690,18 @@ _OCCUPANTS: dict[str, dict[str, Any]] = {
 _ASKING = [name for name in _WAYS if name != "IP, serial number"]
 
 
+def _sent_until_refused(name: str) -> list[Sent]:
+    """What the download ``name`` of ``_WAYS`` sends when a device at the address acknowledges:
+    the same as when nobody is there, up to the address. The acknowledged read goes out once."""
+    sent = _WAYS[name].download
+    start = sent.index(_NOBODY_THERE[0])
+    end = start + len(_NOBODY_THERE)
+    assert sent[start:end] == _NOBODY_THERE
+    # The device in programming mode is asked for as well: it may be the one at the address.
+    button = sent[end : end + 1] if name in ("button", "RF, button") else []
+    return [*sent[:start], *_IN_USE, *button]
+
+
 @pytest.mark.parametrize("occupant", _OCCUPANTS)
 @pytest.mark.parametrize("name", _ASKING)
 async def test_an_address_another_device_uses(name: str, occupant: str) -> None:
@@ -700,6 +713,8 @@ async def test_an_address_another_device_uses(name: str, occupant: str) -> None:
         await download_individual_address(bus.xknx, _ADDRESS, **way.options)
     await bus.assert_closed()
     assert _addresses_sent(bus) == []
+    if occupant != "busy":
+        assert bus.sent == _sent_until_refused(name)
     assert device.state == old
     assert other.state == ("1.1.5", False)
     assert other.restarts == 0
@@ -747,17 +762,65 @@ async def test_a_device_that_answers_too_late_is_taken_for_nobody() -> None:
     assert device.state == other.state == ("1.1.5", False)
 
 
-@pytest.mark.xfail(
-    strict=True, reason="taken for nobody, see #1116", raises=pytest.fail.Exception
-)
-@pytest.mark.parametrize("name", ["button", "serial number", "RF, serial number"])
+@pytest.mark.parametrize("name", _ASKING)
 async def test_a_device_that_only_acknowledges_uses_the_address(name: str) -> None:
     """As a full download takes it (``AddressUsedByOtherDevice``)."""
     way = _WAYS[name]
     other = Device(_ADDRESS, _OTHER_SERIAL, answers=False, domain=way.domain)
-    bus, _device = way.bus(other)
-    with pytest.raises(AddressInUseError):
+    bus, device = way.bus(other)
+    old = device.state
+    with pytest.raises(AddressNotAnswering, match="does not answer") as error:
         await download_individual_address(bus.xknx, _ADDRESS, **way.options)
+    await bus.assert_closed()
+    assert error.value.address == _ADDRESS
+    assert device.state == old
+    assert other.state == ("1.1.5", False)
+    assert other.restarts == 0
+    assert bus.sent == _sent_until_refused(name)
+
+
+@pytest.mark.parametrize("name", ["button", "RF, button"])
+@pytest.mark.parametrize("delay", [0, 2.5])
+async def test_the_slow_device_in_programming_mode_keeps_its_address(
+    name: str, delay: float
+) -> None:
+    """It acknowledges the question whether the address is in use, but answers only later."""
+    way = _WAYS[name]
+    bus, device = way.bus()
+    device.address = _ADDRESS
+    device.domain = way.domain
+    device.delay = delay
+    device.answers = False
+
+    def ready(_number: int) -> None:
+        if bus.sent[-1][1] == _READ_BUTTON:
+            device.answers = True
+
+    bus.after = ready
+    assert (
+        await download_individual_address(bus.xknx, _ADDRESS, **way.options) == _SERIAL
+    )
+    await bus.assert_closed()
+    assert _addresses_sent(bus) == []
+    assert device.state == ("1.1.5", False)
+    assert device.restarts == 1
+
+
+@pytest.mark.parametrize(
+    "name", [name for name in _ASKING if "serial_number" in _WAYS[name].options]
+)
+async def test_the_silent_device_with_the_serial_number_keeps_its_address(
+    name: str,
+) -> None:
+    way = _WAYS[name]
+    bus, device = way.bus()
+    device.address = _ADDRESS
+    device.domain = way.domain
+    device.answers = False
+    await download_individual_address(bus.xknx, _ADDRESS, **way.options)
+    await bus.assert_closed()
+    assert _addresses_sent(bus) == []
+    assert device.state == ("1.1.5", False)
 
 
 @pytest.mark.xfail(

@@ -3179,6 +3179,9 @@ msgstr "L'appareil n'a pas répondu ({detail})."
 msgid "The device at {address} refused the connection. Another program may be connected to it. Try again in a moment."
 msgstr "L'appareil à l'adresse {address} a refusé la connexion. Un autre programme y est peut-être connecté. Réessayez dans un instant."
 
+msgid "A device at {address} acknowledges, but does not answer, so the address is not free. Check which device it is and restart it, or use another address. Then try again."
+msgstr "Un appareil à l'adresse {address} accuse réception, mais ne répond pas ; l'adresse n'est donc pas libre. Vérifiez de quel appareil il s'agit et redémarrez-le, ou utilisez une autre adresse. Réessayez ensuite."
+
 msgid "A device already uses the address {address}, but it cannot be programmed ({detail}). Check which device it is."
 msgstr "Un appareil utilise déjà l'adresse {address}, mais il ne peut pas être programmé ({detail}). Vérifiez de quel appareil il s'agit."
 

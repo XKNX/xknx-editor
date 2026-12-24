@@ -1354,21 +1354,22 @@ class ConnectionService(ConnectionStateMonitor):
         return self.run_async(program_individual_address(self._connected_xknx, address))
 
     def individual_address_occupied(self, address: str) -> Future[Any] | None:
-        """Whether a device on the bus answers at ``address`` (NM_IndividualAddress_Check: a
-        connection and a device descriptor read), over the open connection; the future's result
-        is a bool. ``None`` when no connection is open."""
+        """Whether a device on the bus is at ``address`` (NM_IndividualAddress_Check: a
+        connection and a device descriptor read), also one that only acknowledges, over the open
+        connection; the future's result is a bool. ``None`` when no connection is open."""
         if self.not_connected(
             "individual_address_occupied"
         ) or self.local_device_refused("individual_address_occupied", address):
             return None
-        from xknx.management.procedures.network.nm_individual_address_check import (
-            nm_individual_address_check,
-        )
+        from xknxeditor.download.commissioning import address_in_use
+
+        xknx = self._connected_xknx
+
+        async def occupied() -> bool:
+            return await address_in_use(xknx, IndividualAddress(address)) is not None
 
         self._log.debug("Checking individual address", address=address)
-        return self.run_async(
-            nm_individual_address_check(self._connected_xknx, address)
-        )
+        return self.run_async(occupied())
 
     def assign_individual_address_for_device(
         self, device: Device

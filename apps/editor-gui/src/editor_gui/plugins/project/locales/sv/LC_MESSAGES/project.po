@@ -3175,6 +3175,9 @@ msgstr "Enheten svarade inte ({detail})."
 msgid "The device at {address} refused the connection. Another program may be connected to it. Try again in a moment."
 msgstr "Enheten på adressen {address} avvisade anslutningen. Ett annat program kan vara anslutet till den. Försök igen om en stund."
 
+msgid "A device at {address} acknowledges, but does not answer, so the address is not free. Check which device it is and restart it, or use another address. Then try again."
+msgstr "En enhet på adressen {address} kvitterar men svarar inte, så adressen är inte ledig. Kontrollera vilken enhet det är och starta om den, eller använd en annan adress. Försök sedan igen."
+
 msgid "A device already uses the address {address}, but it cannot be programmed ({detail}). Check which device it is."
 msgstr "En enhet använder redan adressen {address}, men den kan inte programmeras ({detail}). Kontrollera vilken enhet det är."
 

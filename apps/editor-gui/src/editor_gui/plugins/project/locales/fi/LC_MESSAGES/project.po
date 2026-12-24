@@ -3175,6 +3175,9 @@ msgstr "Laite ei vastannut ({detail})."
 msgid "The device at {address} refused the connection. Another program may be connected to it. Try again in a moment."
 msgstr "Osoitteessa {address} oleva laite hylkäsi yhteyden. Toinen ohjelma saattaa olla yhteydessä siihen. Yritä hetken kuluttua uudelleen."
 
+msgid "A device at {address} acknowledges, but does not answer, so the address is not free. Check which device it is and restart it, or use another address. Then try again."
+msgstr "Osoitteessa {address} oleva laite kuittaa mutta ei vastaa, joten osoite ei ole vapaa. Tarkista, mikä laite se on, ja käynnistä se uudelleen tai käytä toista osoitetta. Yritä sitten uudelleen."
+
 msgid "A device already uses the address {address}, but it cannot be programmed ({detail}). Check which device it is."
 msgstr "Jokin laite käyttää jo osoitetta {address}, mutta sitä ei voi ohjelmoida ({detail}). Tarkista, mikä laite se on."
 
