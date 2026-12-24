@@ -388,6 +388,18 @@ msgstr[0] "{count} outra instalação do ficheiro original não foi importada ({
 msgstr[1] "{count} de outras instalações do ficheiro original não foram importadas ({files}). Os seus dispositivos e endereços de grupo faltam aqui e em todas as exportações. Guarde o ficheiro original."
 msgstr[2] "{count} outras instalações do ficheiro original não foram importadas ({files}). Os seus dispositivos e endereços de grupo faltam aqui e em todas as exportações. Guarde o ficheiro original."
 
+msgid "{count} device of the original file was not imported ({devices}). It is missing here and in every export. Keep the original file."
+msgid_plural "{count} devices of the original file were not imported ({devices}). They are missing here and in every export. Keep the original file."
+msgstr[0] "{count} dispositivo do ficheiro original não foi importado ({devices}). Falta aqui e em todas as exportações. Guarde o ficheiro original."
+msgstr[1] "{count} de dispositivos do ficheiro original não foram importados ({devices}). Faltam aqui e em todas as exportações. Guarde o ficheiro original."
+msgstr[2] "{count} dispositivos do ficheiro original não foram importados ({devices}). Faltam aqui e em todas as exportações. Guarde o ficheiro original."
+
+msgid "{count} device was imported without some of its data, which could not be read ({devices}). Check it before you program it."
+msgid_plural "{count} devices were imported without some of their data, which could not be read ({devices}). Check them before you program them."
+msgstr[0] "{count} dispositivo foi importado sem uma parte dos seus dados, que não pôde ser lida ({devices}). Verifique-o antes de o programar."
+msgstr[1] "{count} de dispositivos foram importados sem uma parte dos seus dados, que não pôde ser lida ({devices}). Verifique-os antes de os programar."
+msgstr[2] "{count} dispositivos foram importados sem uma parte dos seus dados, que não pôde ser lida ({devices}). Verifique-os antes de os programar."
+
 msgid "For example: {examples}"
 msgstr "Por exemplo: {examples}"
 
@@ -955,8 +967,14 @@ msgstr "Hardware"
 msgid "Registered"
 msgstr "Registado"
 
-msgid "{name} was already in the catalog, nothing new imported"
-msgstr "{name} já estava no catálogo, nada de novo importado"
+msgid "No products found in {name}, nothing was imported"
+msgstr "Nenhum produto encontrado em {name}, nada foi importado"
+
+msgid "Import of {name} failed: {error}"
+msgstr "Falha na importação de {name}: {error}"
+
+msgid "Files not imported ({count}):"
+msgstr "Ficheiros não importados ({count}):"
 
 msgid "Product Catalog Import"
 msgstr "Importação do Catálogo de Produtos"
@@ -1311,6 +1329,15 @@ msgstr "Iniciar Outro"
 
 msgid "That XKNX Editor has ended in the meantime."
 msgstr "Esse XKNX Editor entretanto terminou."
+
+msgid "That XKNX Editor does not answer."
+msgstr "Esse XKNX Editor não responde."
+
+msgid "{name} opens once the operations on the bus have ended."
+msgstr "{name} abre assim que as operações no barramento terminarem."
+
+msgid "Not opened, as only one project can be open at a time: {names}"
+msgstr "Não aberto, pois só pode estar aberto um projeto de cada vez: {names}"
 
 msgid "Project Already Open"
 msgstr "Projeto Já Aberto"

@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING
 
 from imgui_bundle import imgui
 
+from editor_gui.import_note_texts import note_text, notes_intro, notes_title
 from editor_gui.local_time import stamp_text
 from editor_gui.plugins.project.code_page import PROJECT_CODE_PAGES, code_page_text
 from editor_gui.plugins.project.strings import S
@@ -165,8 +166,21 @@ class ProjectInfoPanel:
             imgui.align_text_to_frame_padding()
             imgui.text_wrapped(value or "-")
         imgui.end_table()
+        self._render_import_notes(info)
         self._render_password_dialog()
         self._render_certificates_dialog()
+
+    @staticmethod
+    def _render_import_notes(info: "ProjectInfo") -> None:
+        """What the window after the import said, to read it again."""
+        if not info.import_notes:
+            return
+        imgui.spacing()
+        imgui.separator_text(notes_title(info.import_notes))
+        imgui.text_wrapped(notes_intro(info.import_notes, exported=False))
+        for note in info.import_notes:
+            imgui.bullet()
+            imgui.text_wrapped(note_text(note))
 
     def _render_name(self, info: "ProjectInfo") -> None:
         imgui.table_next_row()

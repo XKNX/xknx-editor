@@ -387,6 +387,16 @@ msgid_plural "{count} more installations of the original file were not imported 
 msgstr[0] "{count} installasjon til i originalfilen ble ikke importert ({files}). Enhetene og gruppeadressene i den mangler her og i hver eksport. Ta vare på originalfilen."
 msgstr[1] "{count} installasjoner til i originalfilen ble ikke importert ({files}). Enhetene og gruppeadressene i dem mangler her og i hver eksport. Ta vare på originalfilen."
 
+msgid "{count} device of the original file was not imported ({devices}). It is missing here and in every export. Keep the original file."
+msgid_plural "{count} devices of the original file were not imported ({devices}). They are missing here and in every export. Keep the original file."
+msgstr[0] "{count} enhet i originalfilen ble ikke importert ({devices}). Den mangler her og i hver eksport. Ta vare på originalfilen."
+msgstr[1] "{count} enheter i originalfilen ble ikke importert ({devices}). De mangler her og i hver eksport. Ta vare på originalfilen."
+
+msgid "{count} device was imported without some of its data, which could not be read ({devices}). Check it before you program it."
+msgid_plural "{count} devices were imported without some of their data, which could not be read ({devices}). Check them before you program them."
+msgstr[0] "{count} enhet ble importert uten noen av dataene sine, som ikke kunne leses ({devices}). Kontroller den før du programmerer den."
+msgstr[1] "{count} enheter ble importert uten noen av dataene sine, som ikke kunne leses ({devices}). Kontroller dem før du programmerer dem."
+
 msgid "For example: {examples}"
 msgstr "For eksempel: {examples}"
 
@@ -954,8 +964,14 @@ msgstr "Maskinvare"
 msgid "Registered"
 msgstr "Registrert"
 
-msgid "{name} was already in the catalog, nothing new imported"
-msgstr "{name} var allerede i katalogen, ingenting nytt importert"
+msgid "No products found in {name}, nothing was imported"
+msgstr "Fant ingen produkter i {name}, ingenting ble importert"
+
+msgid "Import of {name} failed: {error}"
+msgstr "Import av {name} mislyktes: {error}"
+
+msgid "Files not imported ({count}):"
+msgstr "Filer som ikke ble importert ({count}):"
 
 msgid "Product Catalog Import"
 msgstr "Import av produktkatalog"
@@ -1310,6 +1326,15 @@ msgstr "Start en til"
 
 msgid "That XKNX Editor has ended in the meantime."
 msgstr "Den XKNX Editor-instansen er avsluttet i mellomtiden."
+
+msgid "That XKNX Editor does not answer."
+msgstr "Den XKNX Editor-instansen svarer ikke."
+
+msgid "{name} opens once the operations on the bus have ended."
+msgstr "{name} åpnes når operasjonene på bussen er avsluttet."
+
+msgid "Not opened, as only one project can be open at a time: {names}"
+msgstr "Ikke åpnet, siden bare ett prosjekt kan være åpent om gangen: {names}"
 
 msgid "Project Already Open"
 msgstr "Prosjektet er allerede åpent"

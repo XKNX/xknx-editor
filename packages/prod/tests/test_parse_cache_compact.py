@@ -386,3 +386,9 @@ def _programs(knx: Any) -> Iterator[Any]:
     for manufacturer in knx.manufacturer_data.manufacturer:
         if manufacturer.application_programs is not None:
             yield from manufacturer.application_programs.application_program
+
+
+def test_an_entry_that_cannot_be_written_leaves_no_file(tmp_path: Path) -> None:
+    with pytest.raises(TypeError):
+        parse_cache._write_entry(tmp_path / "entry.pkl", (i for i in "a"))  # pyright: ignore[reportPrivateUsage]
+    assert not list(tmp_path.iterdir())

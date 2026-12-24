@@ -81,6 +81,8 @@ class ProjectInfo:
     password_protected: bool = False
     # The project's CodePage (None: the system language), see ProjectService.project_code_page.
     code_page: str | None = None
+    # What the import of the project could not take over (see get_import_notes).
+    import_notes: "tuple[ImportLoss, ...]" = ()
 
 
 @dataclass
@@ -166,6 +168,7 @@ class ProjectInfoMixin(Declared):
             certificate_size=len(p.knx_certificate),
             password_protected=self._svc.is_password_protected(self._pid),
             code_page=self._code_page,
+            import_notes=tuple(self.get_import_notes()),
         )
 
     def compare_projects(

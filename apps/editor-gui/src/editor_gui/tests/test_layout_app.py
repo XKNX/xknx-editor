@@ -21,7 +21,7 @@ from editor_gui.tests._touch_app import SCREEN, Phone, Steps, run_app
 # pyright: reportPrivateUsage=false
 
 _WIDE = (1440, 900)
-_INI = "xknx-editor/XKNX_Editor.ini"
+_INI = "XKNX_Editor.ini"
 
 
 def _run(folder: Path, *scripts: Any, screen: tuple[int, int] = _WIDE) -> None:
@@ -455,11 +455,12 @@ def test_a_damaged_layout_file_gives_the_default_layout(
 ) -> None:
     folder = tmp_path / "data"
     shutil.copytree(ended_once, folder)
-    ini = folder / _INI
+    # Windows has a folder more above it.
+    (ini,) = folder.rglob(_INI)
     ini.write_text(damage(ini.read_text(encoding="utf-8")), encoding="utf-8")
     _run(folder, partial(_write_places, "damaged.json"))
     default, places = (
-        json.loads((folder / "xknx-editor" / name).read_text(encoding="utf-8"))
+        json.loads((ini.parent / name).read_text(encoding="utf-8"))
         for name in ("default.json", "damaged.json")
     )
     assert len(default) == 20

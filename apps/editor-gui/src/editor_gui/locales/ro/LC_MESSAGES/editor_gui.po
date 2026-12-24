@@ -418,6 +418,18 @@ msgstr[0] "{count} altă instalație din fișierul original nu a fost importată
 msgstr[1] "{count} alte instalații din fișierul original nu au fost importate ({files}). Dispozitivele și adresele lor de grup lipsesc aici și din orice export. Păstrați fișierul original."
 msgstr[2] "{count} de alte instalații din fișierul original nu au fost importate ({files}). Dispozitivele și adresele lor de grup lipsesc aici și din orice export. Păstrați fișierul original."
 
+msgid "{count} device of the original file was not imported ({devices}). It is missing here and in every export. Keep the original file."
+msgid_plural "{count} devices of the original file were not imported ({devices}). They are missing here and in every export. Keep the original file."
+msgstr[0] "{count} dispozitiv din fișierul original nu a fost importat ({devices}). Lipsește aici și din orice export. Păstrați fișierul original."
+msgstr[1] "{count} dispozitive din fișierul original nu au fost importate ({devices}). Lipsesc aici și din orice export. Păstrați fișierul original."
+msgstr[2] "{count} de dispozitive din fișierul original nu au fost importate ({devices}). Lipsesc aici și din orice export. Păstrați fișierul original."
+
+msgid "{count} device was imported without some of its data, which could not be read ({devices}). Check it before you program it."
+msgid_plural "{count} devices were imported without some of their data, which could not be read ({devices}). Check them before you program them."
+msgstr[0] "{count} dispozitiv a fost importat fără o parte din datele sale, care nu a putut fi citită ({devices}). Verificați-l înainte de a-l programa."
+msgstr[1] "{count} dispozitive au fost importate fără o parte din datele lor, care nu a putut fi citită ({devices}). Verificați-le înainte de a le programa."
+msgstr[2] "{count} de dispozitive au fost importate fără o parte din datele lor, care nu a putut fi citită ({devices}). Verificați-le înainte de a le programa."
+
 msgid "{count} device(s) had no place in the original file, so they were left out."
 msgstr "Dispozitive fără loc în fișierul original, care au fost omise: {count}."
 
@@ -427,8 +439,14 @@ msgstr "De exemplu: {examples}"
 msgid "Product catalog imported: {count} new product version(s) from {name}"
 msgstr "Catalog de produse importat din {name}: versiuni noi de produs: {count}"
 
-msgid "{name} was already in the catalog, nothing new imported"
-msgstr "{name} era deja în catalog, nu s-a importat nimic nou"
+msgid "No products found in {name}, nothing was imported"
+msgstr "Nu s-au găsit produse în {name}, nu s-a importat nimic"
+
+msgid "Import of {name} failed: {error}"
+msgstr "Importul {name} a eșuat: {error}"
+
+msgid "Files not imported ({count}):"
+msgstr "Fișiere neimportate ({count}):"
 
 msgid "Product Catalog Import"
 msgstr "Import catalog de produse"
@@ -1383,6 +1401,15 @@ msgstr "Pornire încă unul"
 
 msgid "That XKNX Editor has ended in the meantime."
 msgstr "Acel XKNX Editor s-a închis între timp."
+
+msgid "That XKNX Editor does not answer."
+msgstr "Acel XKNX Editor nu răspunde."
+
+msgid "{name} opens once the operations on the bus have ended."
+msgstr "{name} se va deschide după încheierea operațiilor de pe magistrală."
+
+msgid "Not opened, as only one project can be open at a time: {names}"
+msgstr "Nu s-a deschis, deoarece un singur proiect poate fi deschis la un moment dat: {names}"
 
 msgid "Project Already Open"
 msgstr "Proiect deja deschis"
