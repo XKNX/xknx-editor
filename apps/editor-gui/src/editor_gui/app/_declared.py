@@ -108,8 +108,8 @@ class Declared:
         _file_dialog_install_command: str
         _file_dialog_missing: list[str]
         _file_dialogs_available: bool | None
-        _file_told_waiting: str | None
         _finder_file: str | None
+        _finder_file_waits: int
         _focus_after_dialog: list[str]
         _form: str
         _form_since: float | None

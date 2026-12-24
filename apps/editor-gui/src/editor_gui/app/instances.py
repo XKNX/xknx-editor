@@ -52,6 +52,9 @@ def writes_note(running: list[Instance], blocked_here: bool) -> str | None:
 
 
 class InstancesMixin(Declared):
+    # The sent file a toast said of that it waits for bus operations.
+    _file_told_waiting: str | None = None
+
     def open_files(self, files: list[str]) -> None:
         """The Finder opens ``files`` with this app (see mac_open.py): the first one, as one project
         is open at a time. Until the session starts it is the project given at the start, later it
