@@ -1744,6 +1744,11 @@ msgstr "Aktivizuar"
 msgid "Deactivated"
 msgstr "Çaktivizuar"
 
+msgid "{count} group address now communicates in the clear:"
+msgid_plural "{count} group addresses now communicate in the clear:"
+msgstr[0] "{count} adresë grupi komunikon tani pa enkriptim:"
+msgstr[1] "{count} adresa grupi komunikojnë tani pa enkriptim:"
+
 msgid "A group object that requires secure communication would end up on a group address in the clear."
 msgstr "Një objekt grupi që kërkon komunikim të sigurt do të përfundonte në një adresë grupi pa enkriptim."
 

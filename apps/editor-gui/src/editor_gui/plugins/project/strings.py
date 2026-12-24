@@ -6858,6 +6858,13 @@ class ProjectStrings:
     def SECURE_COMMISSIONING_OFF(self) -> str:
         return _("Deactivated")
 
+    def GA_NO_LONGER_SECURED(self, count: int) -> str:
+        return _.plural(
+            "{count} group address now communicates in the clear:",
+            "{count} group addresses now communicate in the clear:",
+            count,
+        )
+
     @property
     def GA_SECURE_REQUIRED(self) -> str:
         return _(

@@ -17,6 +17,7 @@ from editor_gui.plugins.mcp.context import McpContext, make_tool, require_projec
 from editor_gui.plugins.mcp.tools.project import (
     require_device,
     require_group_address_id,
+    unsecured_ids,
 )
 from editor_gui.plugins.mcp.tools.structure import new_ip_addresses
 from editor_gui.plugins.project.extended_copy import (
@@ -1237,7 +1238,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         empty for the next free one, name or empty for the source object's name. An address that
         is no group address refuses the whole call; a pair whose address is in use is left out, and
         its error names the group address that has it, with its id. Each step is undoable with
-        project_undo. Returns {linked, errors}."""
+        project_undo. Returns {linked, errors}, and unsecured_group_address_ids when links put
+        group addresses in the clear that were secured automatically."""
         require_project(ctx)
         plugin = _plugin()
 
@@ -1277,7 +1279,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                         str(pair.get("name") or ""),
                     )
                 )
-            return _result(*plugin.mass_link_objects(specs), key="linked")
+            with project.noticing_unsecured() as unsecured:
+                result = _result(*plugin.mass_link_objects(specs), key="linked")
+            return result | unsecured_ids(unsecured)
 
         return ctx.run_locked(_link, timeout=300.0)
 

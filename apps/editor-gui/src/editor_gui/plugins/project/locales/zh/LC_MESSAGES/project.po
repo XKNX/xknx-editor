@@ -1739,6 +1739,10 @@ msgstr "已激活"
 msgid "Deactivated"
 msgstr "已停用"
 
+msgid "{count} group address now communicates in the clear:"
+msgid_plural "{count} group addresses now communicate in the clear:"
+msgstr[0] "{count} 个组地址现在以明文通信："
+
 msgid "A group object that requires secure communication would end up on a group address in the clear."
 msgstr "需要安全通信的组对象将被放到明文组地址上。"
 

@@ -3603,14 +3603,20 @@ class ProjectPlugin:
             return S.DEVICE_CERTIFICATE_OTHER_DEVICE.format(
                 serial=serial_text(fdsk.serial_number) or ""
             )
+        # A serial number is that of one device: the code is from another label.
+        if serial is None and (owner := self._serial_owner(device, fdsk.serial_number)):
+            return S.SERIAL_NUMBER_ALREADY_USED.format(device=owner)
         try:
-            self._api.project.add_device_certificate(code)
+            with self._api.project.one_undo_step(
+                S.HISTORY_EV_SET_CERTIFICATES, structural=False
+            ):
+                self._api.project.add_device_certificate(code)
+                if serial is None:
+                    self.operations.set_serial_number(device, fdsk.serial_number)
         except ProjectPasswordRequired:
             return S.SECURE_DOWNLOAD_PASSWORD_REQUIRED
         except ValueError as exc:
             return str(exc)
-        if serial is None:
-            self.operations.set_serial_number(device, fdsk.serial_number)
         self._certificate_device = None
         return None
 

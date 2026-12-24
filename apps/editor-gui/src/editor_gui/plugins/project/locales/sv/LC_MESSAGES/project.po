@@ -1744,6 +1744,11 @@ msgstr "Aktiverad"
 msgid "Deactivated"
 msgstr "Inaktiverad"
 
+msgid "{count} group address now communicates in the clear:"
+msgid_plural "{count} group addresses now communicate in the clear:"
+msgstr[0] "{count} gruppadress kommunicerar nu okrypterat:"
+msgstr[1] "{count} gruppadresser kommunicerar nu okrypterat:"
+
 msgid "A group object that requires secure communication would end up on a group address in the clear."
 msgstr "Ett gruppobjekt som kräver säker kommunikation skulle hamna på en okrypterad gruppadress."
 

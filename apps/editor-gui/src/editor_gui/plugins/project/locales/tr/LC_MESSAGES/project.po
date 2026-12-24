@@ -1744,6 +1744,11 @@ msgstr "Etkinleştirildi"
 msgid "Deactivated"
 msgstr "Devre dışı bırakıldı"
 
+msgid "{count} group address now communicates in the clear:"
+msgid_plural "{count} group addresses now communicate in the clear:"
+msgstr[0] "{count} grup adresi artık şifrelenmeden iletişim kuruyor:"
+msgstr[1] "{count} grup adresi artık şifrelenmeden iletişim kuruyor:"
+
 msgid "A group object that requires secure communication would end up on a group address in the clear."
 msgstr "Güvenli iletişim gerektiren bir grup nesnesi şifrelenmemiş bir grup adresine düşerdi."
 

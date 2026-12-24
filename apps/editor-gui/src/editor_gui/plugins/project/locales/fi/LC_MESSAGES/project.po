@@ -1744,6 +1744,11 @@ msgstr "Aktivoitu"
 msgid "Deactivated"
 msgstr "Deaktivoitu"
 
+msgid "{count} group address now communicates in the clear:"
+msgid_plural "{count} group addresses now communicate in the clear:"
+msgstr[0] "{count} ryhmäosoite viestii nyt salaamattomana:"
+msgstr[1] "{count} ryhmäosoitetta viestii nyt salaamattomina:"
+
 msgid "A group object that requires secure communication would end up on a group address in the clear."
 msgstr "Suojattua viestintää vaativa ryhmäobjekti päätyisi salaamattomaan ryhmäosoitteeseen."
 
