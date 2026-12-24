@@ -335,7 +335,8 @@ def hex_text(data: bytes) -> str:
 def format_number(value: float, digits: int | None, decimal: str) -> str:
     if not math.isfinite(value):
         return str(value)
-    text = f"{value:.{digits}f}" if digits is not None else general_float(value)
+    # "z": no "-0.00" for a value rounded to zero.
+    text = f"{value:z.{digits}f}" if digits is not None else general_float(value)
     return text.replace(".", decimal)
 
 
@@ -370,7 +371,13 @@ def decoded_value_text(
         and fmt.coefficient is not None
         and raw_int is not None
     ):
-        return with_unit(format_number(raw_int * fmt.coefficient, 1, decimal), fmt.unit)
+        if fmt.signed and isinstance(raw, tuple):
+            bits = 8 * len(cast("tuple[int, ...]", raw))
+            raw_int -= (raw_int >> (bits - 1)) << bits
+        digits = 2 if fmt.coefficient < 0.1 else 1
+        return with_unit(
+            format_number(raw_int * fmt.coefficient, digits, decimal), fmt.unit
+        )
     transcoder = transcoder_for(
         token if token and token.startswith("DP") else None
     ) or (transcoder_for(f"DPST-{main}-{sub}") if sub is not None else None)

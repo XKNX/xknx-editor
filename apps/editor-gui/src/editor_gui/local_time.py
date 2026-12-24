@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import datetime
 import re
+from functools import cache
 
 from editor_gui.regional import RegionalFormat, regional_format
 
@@ -26,6 +27,22 @@ def local(moment: datetime.datetime) -> datetime.datetime:
     return moment if moment.tzinfo is None else moment.astimezone()
 
 
+@cache
+def month_abbreviations(months: tuple[str, ...]) -> tuple[str, ...]:
+    """The first three letters of each month, or as many as tell it from the others: "juin" and
+    "juil" in French, the whole name of "tháng 1" in Vietnamese."""
+
+    def shortest(name: str) -> str:
+        others = [other.casefold() for other in months if other != name]
+        for length in range(3, len(name)):
+            start = name[:length].casefold()
+            if not any(other.startswith(start) for other in others):
+                return name[:length]
+        return name
+
+    return tuple(shortest(name) for name in months)
+
+
 def format_date(stored: str, year_shown: bool, regional: RegionalFormat) -> str:
     """The stored date in the short date pattern, or in the day-and-month pattern when the
     type does not show the year; text that is not a date is returned unchanged."""
@@ -38,7 +55,7 @@ def format_date(stored: str, year_shown: bool, regional: RegionalFormat) -> str:
         "yyyy": f"{date.year:04d}",
         "yy": f"{date.year % 100:02d}",
         "MMMM": month_name,
-        "MMM": month_name[:3],
+        "MMM": month_abbreviations(regional.months)[date.month - 1],
         "MM": f"{date.month:02d}",
         "M": str(date.month),
         "dd": f"{date.day:02d}",
