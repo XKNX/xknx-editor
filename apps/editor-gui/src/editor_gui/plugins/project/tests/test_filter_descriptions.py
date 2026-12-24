@@ -260,6 +260,21 @@ def test_an_empty_line_or_segment_is_found(
         assert rows[:2] == ["1.0 House", "1.1 Office"] and "Garden" in rows[2]
 
 
+def test_an_empty_group_is_found(
+    project: ProjectService, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    light = project.create_group_address("1/1/1", "Light")
+    assert light is not None
+    main = project.get_group_range_tree()[0]
+    project.rename_group_range(main.id, "Upstairs")
+    project.rename_group_range(main.children[0].id, "Lamps")
+    project.remove_group_address(light)
+    shown = _shown(monkeypatch, group_addresses, _group_addresses(project))
+    for text in ("lamps", "lamps upstairs", "UPSTAIRS lamps"):
+        assert shown(text) == ["1  Upstairs", "1/1  Lamps"], text
+    assert shown("lamps cellar") == []
+
+
 def test_building_parts_devices_functions_and_trades_are_found_by_description(
     project: ProjectService, monkeypatch: pytest.MonkeyPatch
 ) -> None:

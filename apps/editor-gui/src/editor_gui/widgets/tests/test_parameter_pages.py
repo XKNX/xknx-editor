@@ -370,3 +370,42 @@ def test_a_parameter_edited_while_searching_stays_on_its_page() -> None:
             assert frame("5") == 1
         finally:
             imgui.destroy_context(context)
+
+
+def test_a_word_of_an_inline_block_counts_for_its_parameters(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    block = _block(
+        "B-2", "Extras", _param("P-1", "Delay"), _param("P-2", "Level"), inline=True
+    )
+    nodes: list[UiNode] = [_block("B-1", "Times", _param("P-3", "Delay"), block)]
+    drawn: list[str] = []
+    real = parameter_widgets._render_param_table  # pyright: ignore[reportPrivateUsage]
+
+    def record(device: Device, params: list[UiParameter], *args: object) -> object:
+        drawn.extend(p.ref_id for p in params)
+        return real(device, params, *args)  # pyright: ignore[reportArgumentType]
+
+    monkeypatch.setattr(parameter_widgets, "_render_param_table", record)
+    device = Device(77, "Device", None, "1.1.1")
+    context = imgui.create_context()
+    io = imgui.get_io()
+    io.display_size = imgui.ImVec2(1000, 700)
+    io.backend_flags |= imgui.BackendFlags_.renderer_has_textures
+    try:
+        for text, expected in (
+            ("extras delay", ["P-1"]),
+            ("DELAY extras times", ["P-1"]),
+            ("extras", ["P-1", "P-2"]),
+            ("extras cellar", []),
+        ):
+            drawn.clear()
+            imgui.new_frame()
+            imgui.set_next_window_size(imgui.ImVec2(900, 600))
+            imgui.begin("Parameters")
+            render_ui_tree(device, nodes, lambda *_: None, filter_text=text)
+            imgui.end()
+            imgui.end_frame()
+            assert drawn == expected, text
+    finally:
+        imgui.destroy_context(context)

@@ -274,10 +274,23 @@ def test_the_search_in_the_channels_shows_the_matching_rows(
     window.enter("##module_filter", "kitchen")
     rows = [n for n in (1, 2, 3) if window.cell(a, n) in window.rects]
     assert rows == [2]
-    for text, expected in (("2 kitchen", [2]), ("KITCHEN 2", [2]), ("kitchen 3", [])):
+    # Several words in any order, also with the title of the table.
+    for text, expected in (
+        ("2 kitchen", [2]),
+        ("KITCHEN 2", [2]),
+        ("kitchen 3", []),
+        ("kitchen lamp", [2]),
+        ("lamp", [1, 2, 3]),
+    ):
         window.enter("##module_filter", text)
         rows = [n for n in (1, 2, 3) if window.cell(a, n) in window.rects]
         assert rows == expected, text
+    # A row edited while searching stays, also once it matches no more.
+    window.enter("##module_filter", "kitchen")
+    window.enter(window.cell(a, 2, 2), "Hall")
+    window.frames(2)
+    rows = [n for n in (1, 2, 3) if window.cell(a, n) in window.rects]
+    assert rows == [2]
 
 
 # --- Several at once ---------------------------------------------------------
