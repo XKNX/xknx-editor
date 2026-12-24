@@ -1480,8 +1480,11 @@ class ConnectionPlugin:
 
     def _keep_usb_address(self) -> None:
         """Keep the individual address of a connected USB interface that forgets it when
-        unplugged, to set it again on the next connect."""
+        unplugged, to set it again on the next connect, and where any is plugged in, to find
+        that one again among identical ones."""
         usb, info = self._usb_target, self.usb_info
+        if usb is not None and info is not None and usb.matches(info.device):
+            self._usb_target = replace(usb, path=info.device.path)
         if (
             usb is None
             or usb.keeps_address

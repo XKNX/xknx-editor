@@ -6,7 +6,7 @@ import asyncio
 import sys
 import weakref
 from collections.abc import Awaitable, Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any, cast
 
 from xknx import XKNX
@@ -148,6 +148,9 @@ class UsbTarget:
     product_id: int
     serial_number: str
     name: str
+    # Where it was plugged in when it was chosen or last connected, to tell identical interfaces
+    # without a serial number apart. Not stored: the system may give it out anew at any start.
+    path: bytes | None = field(default=None, compare=False)
 
     @classmethod
     def of(cls, device: USBDeviceInfo) -> UsbTarget:
@@ -156,6 +159,7 @@ class UsbTarget:
             product_id=device.product_id,
             serial_number=device.serial_number,
             name=usb_device_name(device),
+            path=device.path,
         )
 
     @property
@@ -296,6 +300,7 @@ class ObservableUSBInterfaceThreaded(ObservableKNXIPInterfaceThreaded):
             vendor_id=self._target.vendor_id,
             product_id=self._target.product_id,
             serial_number=self._target.serial_number or None,
+            preferred_path=self._target.path,
             auto_reconnect=True,
             auto_reconnect_wait=_RECONNECT_SECONDS,
             individual_address=self._individual_address,
@@ -422,6 +427,7 @@ class UsbBusmonitorConnection:
             vendor_id=self.target.vendor_id,
             product_id=self.target.product_id,
             serial_number=self.target.serial_number or None,
+            preferred_path=self.target.path,
             auto_reconnect=True,
             auto_reconnect_wait=_RECONNECT_SECONDS,
             busmonitor=True,
