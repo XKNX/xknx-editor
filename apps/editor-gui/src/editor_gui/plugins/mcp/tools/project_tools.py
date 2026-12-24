@@ -163,6 +163,11 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         (installed_version is newer than latest_compatible_version: the catalog may be
         outdated), installed_version_unknown, no_compatible_release or
         hardware_identity_not_read. Versions compare numerically (4.10 > 4.9).
+        other_product is true when the device clearly names another product than the
+        project's (product): the address or the project may be wrong. reported_product is
+        what it names, the middle part of an order number ("0424R" for AKD-0424R.02), or
+        null when its order information names none clearly; then nothing is claimed and
+        other_product is false.
         Missing readouts are null; identity_error
         describes a failed identity read. Comparison uses this catalog snapshot,
         not a live update server. hardware_compatibility_verified describes catalog

@@ -3956,6 +3956,9 @@ msgstr "Ekki ákvarðað"
 msgid "Compares the device's hardware/software identity with this catalog. Does not install firmware. Catalog import: MDT Firmware Update .etsapp or Firmware.zip."
 msgstr "Ber auðkenni vélbúnaðar/hugbúnaðar tækisins saman við þessa skrá. Setur ekki upp fastbúnað. Innflutningur skrár: MDT Firmware Update .etsapp eða Firmware.zip."
 
+msgid "Another product answered: the device reports {reported}, the project has {product}. Check the individual address and the product."
+msgstr "Önnur vara svaraði: tækið tilkynnir {reported}, í verkefninu er {product}. Athugaðu einstaklingsvistfangið og vöruna."
+
 msgid "Hardware/software identity could not be determined. Read the device to check compatibility."
 msgstr "Ekki tókst að ákvarða auðkenni vélbúnaðar/hugbúnaðar. Lestu tækið til að athuga samhæfni."
 

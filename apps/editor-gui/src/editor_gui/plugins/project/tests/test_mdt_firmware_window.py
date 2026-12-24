@@ -7,6 +7,7 @@ import json
 from collections.abc import Callable, Iterator
 from pathlib import Path
 from types import SimpleNamespace
+from typing import Any
 
 import pytest
 
@@ -483,3 +484,91 @@ def test_the_check_for_writes_notices_one(editor: FirmwareEditor) -> None:
         assert not_a_read(
             SimpleNamespace(tpci=tpci.TDataConnected(0), payload=payload)
         ), payload
+
+
+# What an AKD-0424R.02 with firmware 4.10 gives as its order information.
+_LED = bytes.fromhex("213034323452ff020f4a")
+
+
+def _other_product(product: str) -> str:
+    return S.MDT_FIRMWARE_OTHER_PRODUCT.format(reported="0424R", product=product)
+
+
+def test_another_product_at_the_address_is_shown_with_both_names(
+    editor: FirmwareEditor, window: FirmwareWindow
+) -> None:
+    editor.device.properties[15] = _LED
+    window.node = editor.node = editor.add_device(
+        OTHER_ADDRESS, order_number="AKH-0800.03"
+    )
+    editor.move_device(OTHER_ADDRESS)
+    editor.device.properties[15] = _LED
+    warning = _other_product("AKH-0800.03")
+    assert warning not in window.draw()
+    shown = _read(window)
+    assert "0424R" in warning and "AKH-0800.03" in warning
+    assert warning in shown
+    # The version is still shown.
+    assert INSTALLED + "4.10" in shown
+    view = editor.project.mdt_firmware(editor.node)
+    assert (view["reported_product"], view["other_product"]) == ("0424R", True)
+    # The right device is connected there: the next read drops the warning.
+    editor.device.properties[15] = b'"0800\xff\xff\x02\x0f\x31'
+    editor.device.identity = None
+    assert warning not in _read(window)
+    view = editor.project.mdt_firmware(editor.node)
+    assert (view["reported_product"], view["other_product"]) == ("0800", False)
+
+
+@pytest.mark.parametrize(
+    ("order", "reported"),
+    [(_LED, "0424R"), (b"", None), (bytes(8) + b"\x00\x4a", None)],
+    ids=["same product", "missing", "unclear"],
+)
+def test_nothing_is_claimed_about_the_right_or_an_unknown_product(
+    editor: FirmwareEditor,
+    window: FirmwareWindow,
+    order: bytes,
+    reported: str | None,
+) -> None:
+    before = editor.project.mdt_firmware(editor.node)
+    assert (before["reported_product"], before["other_product"]) == (None, False)
+    editor.device.properties[15] = order
+    shown = _read(window)
+    assert not any(line.startswith("Another product") for line in shown)
+    view = editor.project.mdt_firmware(editor.node)
+    assert (view["reported_product"], view["other_product"]) == (reported, False)
+
+
+def test_the_other_order_numbers_of_a_hardware_are_taken_from_the_catalog(
+    editor: FirmwareEditor, window: FirmwareWindow, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    window.node = editor.node = editor.add_device(
+        OTHER_ADDRESS, order_number="AKH-0800.03", product_ref="M-0083_H-1-1_P-A"
+    )
+    editor.move_device(OTHER_ADDRESS)
+    editor.device.properties[15] = _LED
+    products: list[Any] = [
+        SimpleNamespace(product_ref_id="M-0083_H-1-1_P-B", order_number=None),
+        SimpleNamespace(product_ref_id="M-0083_H-2-1_P-A", order_number="AKD-0424R.02"),
+    ]
+    monkeypatch.setattr(editor.catalog, "get_products", lambda: products)
+    warning = _other_product("AKH-0800.03")
+    assert warning in _read(window)
+    # An import adds the product data that has it as a second one of the same hardware.
+    products[0].order_number = "AKD-0424R.02"
+    assert warning in window.draw()
+    editor.catalog.generation += 1
+    assert warning not in window.draw()
+
+
+def test_the_product_is_told_without_another_telegram(
+    editor: FirmwareEditor, window: FirmwareWindow
+) -> None:
+    _read(window)
+    usual = len(editor.device.frames)
+    editor.device.frames.clear()
+    editor.device.properties[15] = _LED
+    _read(window)
+    assert editor.project.mdt_firmware(editor.node)["reported_product"] == "0424R"
+    assert len(editor.device.frames) == usual

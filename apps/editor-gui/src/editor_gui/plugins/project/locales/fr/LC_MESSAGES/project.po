@@ -3993,6 +3993,9 @@ msgstr "Non déterminée"
 msgid "Compares the device's hardware/software identity with this catalog. Does not install firmware. Catalog import: MDT Firmware Update .etsapp or Firmware.zip."
 msgstr "Compare l’identité matérielle/logicielle de l’appareil avec ce catalogue. N’installe aucun firmware. Import du catalogue : MDT Firmware Update .etsapp ou Firmware.zip."
 
+msgid "Another product answered: the device reports {reported}, the project has {product}. Check the individual address and the product."
+msgstr "Un autre produit a répondu : le participant indique {reported}, le projet contient {product}. Vérifiez l'adresse individuelle et le produit."
+
 msgid "Hardware/software identity could not be determined. Read the device to check compatibility."
 msgstr "L’identité matérielle/logicielle n’a pas pu être déterminée. Lisez l’appareil pour vérifier la compatibilité."
 

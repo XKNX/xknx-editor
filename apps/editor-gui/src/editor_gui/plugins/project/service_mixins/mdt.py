@@ -138,9 +138,32 @@ class MdtMixin(Declared):
             "hardware_compatibility_verified": bool(releases),
         }
 
+    @revision_cached_by_args
+    def _mdt_names_other_product(
+        self, node_id: int, product: str, info: "FirmwareInfo", _catalog: int
+    ) -> bool:
+        """``_catalog`` is the generation of the product catalog, for the cache."""
+        catalog = self.mdt_firmware_catalog()
+        if self._pid is None or not catalog.names_other_product(info, product):
+            return False
+        # Order numbers of the same hardware are the same product.
+        ref = next(
+            (r.product_ref_id for r in self._svc.devices(self._pid) if r.id == node_id),
+            None,
+        )
+        hardware, found, _ = (ref or "").partition("_P-")
+        same_hardware = [
+            p.order_number
+            for p in (self._catalog.get_products() if found else ())
+            if p.order_number and p.product_ref_id.partition("_P-")[0] == hardware
+        ]
+        return catalog.names_other_product(info, product, same_hardware)
+
     def mdt_firmware(self, node_id: int) -> dict[str, Any]:
         """Compare read device identity and version with the project's firmware catalog."""
         from dataclasses import asdict
+
+        from xknxeditor.vendor.mdt.firmware import reported_product
 
         target = self.prepare_mdt_firmware_read(node_id)
         stored = self._mdt_firmware_reads.get(node_id)
@@ -150,6 +173,11 @@ class MdtMixin(Declared):
             "node_id": node_id,
             "address": target.address,
             "product": target.product,
+            "reported_product": reported_product(info.order_info) if info else None,
+            "other_product": info is not None
+            and self._mdt_names_other_product(
+                node_id, target.product, info, self._catalog.generation
+            ),
             "installed_version": info.version if info else None,
             "read_at": stored[2] if info is not None and stored else None,
             "order_info_hex": info.order_info.hex()

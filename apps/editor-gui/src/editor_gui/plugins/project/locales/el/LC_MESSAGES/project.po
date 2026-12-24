@@ -3930,6 +3930,9 @@ msgstr "Δεν προσδιορίστηκε"
 msgid "Compares the device's hardware/software identity with this catalog. Does not install firmware. Catalog import: MDT Firmware Update .etsapp or Firmware.zip."
 msgstr "Συγκρίνει την ταυτότητα υλικού/λογισμικού της συσκευής με αυτόν τον κατάλογο. Δεν εγκαθιστά υλικολογισμικό. Εισαγωγή καταλόγου: MDT Firmware Update .etsapp ή Firmware.zip."
 
+msgid "Another product answered: the device reports {reported}, the project has {product}. Check the individual address and the product."
+msgstr "Απάντησε άλλο προϊόν: η συσκευή αναφέρει {reported}, το έργο έχει {product}. Ελέγξτε την ατομική διεύθυνση και το προϊόν."
+
 msgid "Hardware/software identity could not be determined. Read the device to check compatibility."
 msgstr "Δεν ήταν δυνατός ο προσδιορισμός της ταυτότητας υλικού/λογισμικού. Διαβάστε τη συσκευή για έλεγχο συμβατότητας."
 

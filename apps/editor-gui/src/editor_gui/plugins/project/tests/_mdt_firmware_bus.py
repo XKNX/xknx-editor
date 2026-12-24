@@ -234,20 +234,29 @@ class FirmwareEditor:
         self.device = MdtDevice(self.connection.xknx, address)
         self.devices.append(self.device)
 
-    def add_device(self, address: str, app: Application | None = None) -> int:
+    def add_device(
+        self,
+        address: str,
+        app: Application | None = None,
+        order_number: str = PRODUCT,
+        product_ref: str = "P-1",
+    ) -> int:
         node = self.project.add_device(
-            "P-1",
+            product_ref,
             "HP-1",
             "LED Controller",
             app or application(),
             address=int(address.rpartition(".")[2]),
-            product=DeviceProduct(order_number=PRODUCT),
+            product=DeviceProduct(order_number=order_number),
         )
         assert node is not None
         self.give_address(node, address)
         device = self.project.find_device_by_node_id(node)
         assert device is not None
-        assert (device.individual_address, device.order_number) == (address, PRODUCT)
+        assert (device.individual_address, device.order_number) == (
+            address,
+            order_number,
+        )
         return node
 
     def give_address(self, node: int, address: str) -> None:

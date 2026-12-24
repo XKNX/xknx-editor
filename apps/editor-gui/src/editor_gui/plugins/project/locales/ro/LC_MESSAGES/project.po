@@ -4016,6 +4016,9 @@ msgstr "Nedeterminată"
 msgid "Compares the device's hardware/software identity with this catalog. Does not install firmware. Catalog import: MDT Firmware Update .etsapp or Firmware.zip."
 msgstr "Compară identitatea hardware/software a dispozitivului cu acest catalog. Nu instalează firmware. Import catalog: MDT Firmware Update .etsapp sau Firmware.zip."
 
+msgid "Another product answered: the device reports {reported}, the project has {product}. Check the individual address and the product."
+msgstr "A răspuns alt produs: dispozitivul raportează {reported}, proiectul are {product}. Verificați adresa fizică și produsul."
+
 msgid "Hardware/software identity could not be determined. Read the device to check compatibility."
 msgstr "Identitatea hardware/software nu a putut fi determinată. Citiți dispozitivul pentru a verifica compatibilitatea."
 

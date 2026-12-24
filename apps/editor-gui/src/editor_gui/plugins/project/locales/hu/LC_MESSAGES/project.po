@@ -3957,6 +3957,9 @@ msgstr "Nincs meghatározva"
 msgid "Compares the device's hardware/software identity with this catalog. Does not install firmware. Catalog import: MDT Firmware Update .etsapp or Firmware.zip."
 msgstr "Összehasonlítja az eszköz hardver-/szoftverazonosítóját ezzel a katalógussal. Nem telepít firmware-t. Katalógusimport: MDT Firmware Update .etsapp vagy Firmware.zip."
 
+msgid "Another product answered: the device reports {reported}, the project has {product}. Check the individual address and the product."
+msgstr "Másik termék válaszolt: az eszköz ezt jelenti: {reported}, a projektben ez szerepel: {product}. Ellenőrizze a fizikai címet és a terméket."
+
 msgid "Hardware/software identity could not be determined. Read the device to check compatibility."
 msgstr "A hardver-/szoftverazonosító nem határozható meg. Olvassa be az eszközt a kompatibilitás ellenőrzéséhez."
 

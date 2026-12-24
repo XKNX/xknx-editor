@@ -3930,6 +3930,9 @@ msgstr "Belirlenmedi"
 msgid "Compares the device's hardware/software identity with this catalog. Does not install firmware. Catalog import: MDT Firmware Update .etsapp or Firmware.zip."
 msgstr "Cihazın donanım/yazılım kimliğini bu katalogla karşılaştırır. Donanım yazılımı yüklemez. Katalog içe aktarımı: MDT Firmware Update .etsapp veya Firmware.zip."
 
+msgid "Another product answered: the device reports {reported}, the project has {product}. Check the individual address and the product."
+msgstr "Başka bir ürün yanıt verdi: cihaz {reported} bildiriyor, projede {product} var. Bireysel adresi ve ürünü kontrol edin."
+
 msgid "Hardware/software identity could not be determined. Read the device to check compatibility."
 msgstr "Donanım/yazılım kimliği belirlenemedi. Uyumluluğu kontrol etmek için cihazı okuyun."
 

@@ -3868,6 +3868,9 @@ msgstr "尚未确定"
 msgid "Compares the device's hardware/software identity with this catalog. Does not install firmware. Catalog import: MDT Firmware Update .etsapp or Firmware.zip."
 msgstr "将设备的硬件/软件标识与此目录进行比较。不安装固件。目录导入：MDT Firmware Update .etsapp 或 Firmware.zip。"
 
+msgid "Another product answered: the device reports {reported}, the project has {product}. Check the individual address and the product."
+msgstr "应答的是另一个产品：设备报告 {reported}，项目中为 {product}。请检查物理地址和产品。"
+
 msgid "Hardware/software identity could not be determined. Read the device to check compatibility."
 msgstr "无法确定硬件/软件标识。请读取设备以检查兼容性。"
 

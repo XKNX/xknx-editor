@@ -3989,6 +3989,9 @@ msgstr "Neurčeno"
 msgid "Compares the device's hardware/software identity with this catalog. Does not install firmware. Catalog import: MDT Firmware Update .etsapp or Firmware.zip."
 msgstr "Porovná identitu hardwaru/softwaru zařízení s tímto katalogem. Neinstaluje firmware. Import katalogu: MDT Firmware Update .etsapp nebo Firmware.zip."
 
+msgid "Another product answered: the device reports {reported}, the project has {product}. Check the individual address and the product."
+msgstr "Odpověděl jiný produkt: zařízení hlásí {reported}, v projektu je {product}. Zkontrolujte individuální adresu a produkt."
+
 msgid "Hardware/software identity could not be determined. Read the device to check compatibility."
 msgstr "Identitu hardwaru/softwaru se nepodařilo určit. Načtěte zařízení pro ověření kompatibility."
 
