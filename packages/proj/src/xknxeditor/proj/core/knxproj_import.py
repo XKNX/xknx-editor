@@ -253,6 +253,19 @@ def import_knxproj(
     return pid
 
 
+def is_readable(source: Path | str, password: str | None) -> bool:
+    """Whether ``source`` is a ``.knxproj`` whose project can be read with ``password`` (``None``:
+    without one). A quick look at its smallest file: :func:`import_knxproj` tells what is wrong."""
+    try:
+        with (
+            extract(Path(source), password) as contents,
+            contents.open_project_meta() as file,
+        ):
+            return bool(file.read(1))
+    except Exception:
+        return False
+
+
 def _parse_checked(
     source: Path | str, password: str | None, language: str | None
 ) -> tuple[XMLParser, _RawExtras]:

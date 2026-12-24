@@ -2733,13 +2733,18 @@ class ProjectService(
 
                 # The import creates many objects that stay until its end; the garbage collector
                 # would go through them over and over.
-                with gc_paused():
+                with (
+                    self._parsing_products_ahead(source, password, cancel) as products,
+                    gc_paused(),
+                ):
                     _import_knxproj(
                         source,
                         tmp,
                         password=password,
                         project_password=project_password,
                     )
+                    check_cancelled(cancel)
+                    parsed = products()
                 check_cancelled(cancel)
                 self._log.debug(
                     "knxproj parsed",
@@ -2756,6 +2761,7 @@ class ProjectService(
                         cancel=cancel,
                         progress=self.product_import_progress,
                         parsed_share=self.product_import_share,
+                        parsed=parsed,
                     )
                     self._log.info("catalog updated from knxproj", added=len(added))
                 except ImportCancelled:
