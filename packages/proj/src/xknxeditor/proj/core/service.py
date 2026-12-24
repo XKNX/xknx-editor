@@ -30,7 +30,7 @@ from typing import Any, NamedTuple, cast
 from uuid import uuid4
 from xml.etree import ElementTree as ET
 
-from sqlalchemy import String, func, inspect, or_, select, text
+from sqlalchemy import ColumnElement, String, func, inspect, or_, select, text
 from sqlalchemy.dialects.sqlite import insert as sqlite_insert
 from sqlalchemy.engine import Engine
 from sqlalchemy.orm import (
@@ -1061,25 +1061,25 @@ _SPACE_SORT_TRANSLATION = str.maketrans(
 )
 
 
-def _space_order(space: Space) -> tuple[tuple[str | int, ...], int, int]:
+def _space_order(
+    name: str, order: int, space_id: int
+) -> tuple[tuple[str | int, ...], int, int]:
     name = (
-        unicodedata.normalize("NFC", space.name)
-        .translate(_SPACE_SORT_TRANSLATION)
-        .casefold()
+        unicodedata.normalize("NFC", name).translate(_SPACE_SORT_TRANSLATION).casefold()
     )
     parts = tuple(
         int(part) if part.isdecimal() else part for part in re.split(r"(\d+)", name)
     )
-    return parts, space.order, space.id
+    return parts, order, space_id
 
 
-def _address_order(device: Device) -> tuple[int, int, int, int, int]:
-    """Numeric individual-address order; devices without an address (or on no line) come last
-    by id."""
-    if device.address is None or device.segment is None:
-        return (1, 0, 0, 0, device.id)
-    line = device.segment.line
-    return (0, line.area.address, line.address, device.address, device.id)
+class _PlacedDevice(NamedTuple):
+    """A device as the Buildings view lists it."""
+
+    space_id: int | None
+    # In the order of the individual addresses, devices without one (or on no line) last by id.
+    order: tuple[int, int, int, int, int]
+    info: SpaceDeviceInfo
 
 
 def _take_legacy_password(session: Session) -> str | None:
@@ -3368,33 +3368,47 @@ class ProjectService:
         """The installation's trades (top level first, each with its sub-trades and devices)."""
         state = self._state(project_id)
         inst = self._installation(state, installation)
-        trades = (
-            state.session.query(Trade)
-            .filter(Trade.installation_id == inst.id)
-            .options(
-                selectinload(Trade.children),
-                selectinload(Trade.devices).joinedload(TradeDevice.device),
+        session = state.session
+        # As plain values, see space_tree.
+        in_trades = Device.id.in_(select(TradeDevice.device_id))
+        devices = {d.info.id: d.info for d in self._placed_devices(state, in_trades)}
+        members: dict[int, list[TradeDeviceInfo]] = {}
+        for trade_id, link_id, device_id in session.query(
+            TradeDevice.trade_id, TradeDevice.id, TradeDevice.device_id
+        ).order_by(TradeDevice.order, TradeDevice.id):
+            members.setdefault(trade_id, []).append(
+                TradeDeviceInfo(link_id, devices[device_id])
             )
-            .order_by(Trade.order, Trade.id)
-            .all()
-        )
-        return [self._trade_info(trade) for trade in trades if trade.parent_id is None]
-
-    def _trade_info(self, trade: Trade) -> TradeInfo:
-        return TradeInfo(
-            id=trade.id,
-            name=trade.name,
-            number=trade.number,
-            description=trade.description,
-            children=[
-                self._trade_info(child)
-                for child in sorted(trade.children, key=lambda t: (t.order, t.id))
-            ],
-            devices=[
-                TradeDeviceInfo(link.id, self._space_device_info(link.device))
-                for link in sorted(trade.devices, key=lambda d: (d.order, d.id))
-            ],
-        )
+        top: list[TradeInfo] = []
+        below: dict[int, list[TradeInfo]] = {}
+        for (
+            trade_id,
+            parent_id,
+            installation_id,
+            name,
+            number,
+            description,
+        ) in session.query(
+            Trade.id,
+            Trade.parent_id,
+            Trade.installation_id,
+            Trade.name,
+            Trade.number,
+            Trade.description,
+        ).order_by(Trade.order, Trade.id):
+            info = TradeInfo(
+                id=trade_id,
+                name=name,
+                number=number,
+                description=description,
+                children=below.setdefault(trade_id, []),
+                devices=members.get(trade_id, []),
+            )
+            if parent_id is not None:
+                below.setdefault(parent_id, []).append(info)
+            elif installation_id == inst.id:
+                top.append(info)
+        return top
 
     def create_trade(
         self,
@@ -7750,21 +7764,96 @@ class ProjectService:
         state = self._state(project_id)
         style = self._style(state)
         inst = self._installation(state, installation)
-        # Load the relationships for every level in batches before walking the tree.
-        spaces = (
-            state.session.query(Space)
-            .filter(Space.installation_id == inst.id)
-            .options(
-                selectinload(Space.children),
-                selectinload(Space.devices),
-                selectinload(Space.functions)
-                .selectinload(Function.group_addresses)
-                .joinedload(FunctionGroupAddress.group_address),
+        session = state.session
+        # As plain values: the Buildings view reads the tree after every edit, and a database
+        # object per space, device, function and group address takes several times as long.
+        devices: dict[int | None, list[_PlacedDevice]] = {}
+        for device in self._placed_devices(state, Device.space_id.is_not(None)):
+            devices.setdefault(device.space_id, []).append(device)
+        linked: dict[int, list[FunctionGroupAddressInfo]] = {}
+        for function_id, link_id, role, ga_id, address, name in (
+            session.query(
+                FunctionGroupAddress.function_id,
+                FunctionGroupAddress.id,
+                FunctionGroupAddress.role,
+                GroupAddress.id,
+                GroupAddress.address,
+                GroupAddress.name,
             )
-            .all()
-        )
-        roots = [space for space in spaces if space.parent_id is None]
-        return [self._space_info(s, style) for s in sorted(roots, key=_space_order)]
+            .join(
+                GroupAddress, FunctionGroupAddress.group_address_id == GroupAddress.id
+            )
+            .order_by(FunctionGroupAddress.id)
+        ):
+            linked.setdefault(function_id, []).append(
+                FunctionGroupAddressInfo(
+                    id=link_id,
+                    group_address_id=ga_id,
+                    text=format_ga(address, style),
+                    role=role,
+                    name=name or "",
+                )
+            )
+        functions: dict[int, list[FunctionInfo]] = {}
+        for row in session.query(
+            Function.space_id,
+            Function.id,
+            Function.name,
+            Function.function_type,
+            Function.usage_text,
+            Function.description,
+            Function.source_id,
+        ).order_by(Function.order, Function.id):
+            functions.setdefault(row.space_id, []).append(
+                FunctionInfo(
+                    id=row.id,
+                    name=row.name,
+                    function_type=row.function_type,
+                    usage_text=row.usage_text,
+                    group_addresses=linked.get(row.id, []),
+                    description=row.description,
+                    source_id=row.source_id,
+                )
+            )
+        spaces = session.query(
+            Space.id,
+            Space.parent_id,
+            Space.installation_id,
+            Space.name,
+            Space.space_type,
+            Space.number,
+            Space.usage_text,
+            Space.description,
+            Space.usage,
+            Space.default_line_id,
+            Space.order,
+        ).all()
+        roots: list[SpaceInfo] = []
+        below: dict[int, list[SpaceInfo]] = {}
+        for space in sorted(spaces, key=lambda s: _space_order(s.name, s.order, s.id)):
+            info = SpaceInfo(
+                id=space.id,
+                name=space.name,
+                space_type=space.space_type,
+                number=space.number,
+                usage_text=space.usage_text,
+                description=space.description,
+                children=below.setdefault(space.id, []),
+                devices=[
+                    device.info
+                    for device in sorted(
+                        devices.get(space.id, []), key=lambda d: d.order
+                    )
+                ],
+                functions=functions.get(space.id, []),
+                usage=space.usage,
+                default_line_id=space.default_line_id,
+            )
+            if space.parent_id is not None:
+                below.setdefault(space.parent_id, []).append(info)
+            elif space.installation_id == inst.id:
+                roots.append(info)
+        return roots
 
     def unassigned_devices(
         self, project_id: str, installation: int
@@ -7779,18 +7868,71 @@ class ProjectService:
         only those placed in no space with ``unassigned_only``."""
         state = self._state(project_id)
         inst = self._installation(state, installation)
-        query = (
-            state.session.query(Device)
-            .join(Segment, Device.segment_id == Segment.id)
-            .join(Line, Segment.line_id == Line.id)
-            .join(Area, Line.area_id == Area.id)
-            .filter(Area.installation_id == inst.id)
+        # Not those on no line, which have no area.
+        placed = self._placed_devices(
+            state,
+            Area.installation_id == inst.id,
+            *([Device.space_id.is_(None)] if unassigned_only else []),
         )
-        if unassigned_only:
-            query = query.filter(Device.space_id.is_(None))
-        return [
-            self._space_device_info(d) for d in sorted(query.all(), key=_address_order)
-        ]
+        return [device.info for device in sorted(placed, key=lambda d: d.order)]
+
+    @staticmethod
+    def _placed_devices(
+        state: _Open, *where: ColumnElement[bool]
+    ) -> list[_PlacedDevice]:
+        """The devices (those ``where`` picks) for the Buildings view, in no order."""
+        placed: list[_PlacedDevice] = []
+        for (
+            device_id,
+            space_id,
+            octet,
+            line,
+            area,
+            name,
+            description,
+            product_name,
+            hardware_name,
+            manufacturer_name,
+        ) in (
+            state.session.query(
+                Device.id,
+                Device.space_id,
+                Device.address,
+                Line.address,
+                Area.address,
+                Device.name,
+                Device.description,
+                Device.product_name,
+                Device.hardware_name,
+                Device.manufacturer_name,
+            )
+            .outerjoin(Segment, Device.segment_id == Segment.id)
+            .outerjoin(Line, Segment.line_id == Line.id)
+            .outerjoin(Area, Line.area_id == Area.id)
+            .filter(*where)
+        ):
+            # No area: on no line, or its segment is missing in a damaged file.
+            if octet is None or cast("int | None", area) is None:
+                order, individual_address = (1, 0, 0, 0, device_id), None
+            else:
+                order = (0, area, line, octet, device_id)
+                individual_address = format_ia(area, line, octet)
+            placed.append(
+                _PlacedDevice(
+                    space_id,
+                    order,
+                    SpaceDeviceInfo(
+                        id=device_id,
+                        name=name,
+                        individual_address=individual_address,
+                        description=description,
+                        product_name=product_name,
+                        hardware_name=hardware_name,
+                        manufacturer_name=manufacturer_name,
+                    ),
+                )
+            )
+        return placed
 
     def coupler_pass_through(
         self, project_id: str, coupler_address: int, segment_id: int | None = None
@@ -8270,63 +8412,6 @@ class ProjectService:
             forced_by=_forced_by(group_range.parent),
             written_by_another_program=group_range.written_by_another_program,
             written_by_another_program_from=_written_from(group_range.parent),
-        )
-
-    def _space_info(self, space: Space, style: GroupAddressStyle) -> SpaceInfo:
-        return SpaceInfo(
-            id=space.id,
-            name=space.name,
-            space_type=space.space_type,
-            number=space.number,
-            usage_text=space.usage_text,
-            description=space.description,
-            children=[
-                self._space_info(child, style)
-                for child in sorted(space.children, key=_space_order)
-            ],
-            devices=[
-                self._space_device_info(device)
-                for device in sorted(space.devices, key=_address_order)
-            ],
-            functions=[
-                self._function_info(fn, style)
-                for fn in sorted(space.functions, key=lambda f: (f.order, f.id))
-            ],
-            usage=space.usage,
-            default_line_id=space.default_line_id,
-        )
-
-    def _space_device_info(self, device: Device) -> SpaceDeviceInfo:
-        return SpaceDeviceInfo(
-            id=device.id,
-            name=device.name,
-            individual_address=self._compose_ia(device),
-            description=device.description,
-            product_name=device.product_name,
-            hardware_name=device.hardware_name,
-            manufacturer_name=device.manufacturer_name,
-        )
-
-    def _function_info(
-        self, function: Function, style: GroupAddressStyle
-    ) -> FunctionInfo:
-        return FunctionInfo(
-            id=function.id,
-            name=function.name,
-            function_type=function.function_type,
-            usage_text=function.usage_text,
-            group_addresses=[
-                FunctionGroupAddressInfo(
-                    id=link.id,
-                    group_address_id=link.group_address_id,
-                    text=format_ga(link.group_address.address, style),
-                    role=link.role,
-                    name=link.group_address.name or "",
-                )
-                for link in function.group_addresses
-            ],
-            description=function.description,
-            source_id=function.source_id,
         )
 
     def _register(
