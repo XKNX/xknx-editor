@@ -68,6 +68,9 @@ class ExportSnapshot:
 
     # The devices the open project could not load either.
     unloaded: frozenset[int] = frozenset()
+    # The couplers with an outdated filter table, as the open project tells them: the copy is
+    # opened anew.
+    outdated_couplers: frozenset[int] = frozenset()
     evaluated: EvaluatedExport | None = field(default=None, init=False, repr=False)
 
     def evaluate(
@@ -92,7 +95,7 @@ class ExportSnapshot:
             # The copy reads the catalog later than the open project did.
             raise ValueError(DELETED_MEANWHILE)
         self.evaluated = evaluated
-        return evaluated.inputs
+        return replace(evaluated.inputs, outdated_couplers=self.outdated_couplers)
 
     @property
     def catalog(self) -> CatalogService:
@@ -166,6 +169,7 @@ def capture_export(
             if model is None:
                 raise ValueError("No project open")
             unloaded = frozenset(d.node_id for d in project.unloaded_devices)
+            outdated_couplers = project.couplers_needing_download()
             password = project.project_password
             database = Path(directory.name) / "project.xknx"
             snapshot_project(source, database)
@@ -179,6 +183,7 @@ def capture_export(
             project,
             session,
             unloaded,
+            outdated_couplers,
         )
     except BaseException:
         directory.cleanup()

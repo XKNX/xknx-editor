@@ -364,8 +364,8 @@ def test_a_devices_menu_stays_open_when_scrolled_away(device: int) -> None:
     assert tree.input.open_menus == 1
 
 
-# Pressed, a device is selected; several selected before a line keep their selection, which does not
-# show then.
+# Pressed, a device is selected; of several selected before a line, which do not show as selected
+# then, only the one pressed is dragged.
 @pytest.mark.parametrize("line", [None, 1], ids=["one", "several, a line selected"])
 def test_devices_are_dragged_past_the_visible_part(
     rows: _Rows, line: int | None
@@ -387,4 +387,4 @@ def test_devices_are_dragged_past_the_visible_part(
     tree.input.frames()
     assert any(label.endswith("##dev1005") for label in rows.drawn)
     tree.input.button(False)
-    assert tree.moved == ([(1005, 2)] if line is None else [(1005, 2), (1007, 2)])
+    assert tree.moved == [(1005, 2)]

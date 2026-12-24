@@ -13,11 +13,14 @@ from .archive import (
     read_dump,
 )
 from .dump import Column, Dump, Record, Table, Value
+from .left_out import LeftOut, ProductWithoutProgram
 from .package import vd_to_knxprod
 
 __all__ = [
     "Column",
     "Dump",
+    "LeftOut",
+    "ProductWithoutProgram",
     "Record",
     "Table",
     "Value",

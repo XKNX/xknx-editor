@@ -13,6 +13,7 @@ from fastmcp.exceptions import ToolError
 from editor_gui.gira_gateway import configuration
 from editor_gui.plugins.mcp.server import build_server
 from editor_gui.plugins.mcp.tests.test_server import _build_ctx
+from editor_gui.plugins.project.program_queue import QueueItem
 from editor_gui.plugins.project.tests.test_gira_gateway import add_device
 
 
@@ -158,6 +159,31 @@ async def test_session_update_and_stop_reach_the_shared_session(tmp_path: Path) 
         )
         with pytest.raises(ValueError, match="ended"):
             session.select([1], function=1, data=1)
+
+
+async def test_starting_a_session_returns_its_operation(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The tool returns at once, so its id is what the client can cancel the session with."""
+    ctx = _build_ctx(tmp_path)
+    ctx.api.project.new(tmp_path / "p.xknx")
+    device = add_device(ctx.api.project)
+    item = QueueItem(device.node_id, "", "", None)
+    ctx.api.queue_action = lambda *_args, **_options: item
+    monkeypatch.setattr(type(ctx.api.connection), "can_reach_bus", lambda _: True)
+    async with Client(build_server(ctx)) as client:
+        started, stopped = [
+            await data(
+                client,
+                "connection_gira_gateway_test_session",
+                node_id=device.node_id,
+                action=action,
+                numbers=[1],
+            )
+            for action in ("start", "stop")
+        ]
+    assert started["operation_id"] == item.operation_id
+    assert "operation_id" not in stopped
 
 
 async def test_tools_edit_by_address_and_undo(tmp_path: Path) -> None:

@@ -1,8 +1,11 @@
+from __future__ import annotations
+
 import re
 import threading
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 from imgui_bundle import imgui
 from imgui_bundle import portable_file_dialogs as pfd
@@ -10,6 +13,8 @@ from imgui_bundle import portable_file_dialogs as pfd
 from editor_gui import file_dialogs, web
 from editor_gui.app._declared import Declared
 from editor_gui.app.updates import _link  # pyright: ignore[reportPrivateUsage]
+from editor_gui.error_text import error_text
+from editor_gui.left_out import left_out_text
 from editor_gui.local_time import date_text
 from editor_gui.master_data import master_xml_bytes
 from editor_gui.strings import S
@@ -32,9 +37,13 @@ from xknxeditor.prod.app_id import parse_app_id
 from xknxeditor.prod.errors import (
     ArchiveError,
     ImportCancelled,
+    NotAProductFile,
     PasswordRequired,
     check_cancelled,
 )
+
+if TYPE_CHECKING:
+    from xknxeditor.prod.vd import LeftOut
 
 
 def _github_release_api_url(url: str) -> str | None:
@@ -87,6 +96,37 @@ def _import_summary(count: int, new: int, name: str) -> str:
     )
 
 
+def _reason(error: Exception) -> str:
+    """Why an import failed, for the result window: the error's text, with its type where the
+    text alone says too little (a ``KeyError`` is only its key)."""
+    if isinstance(error, OSError):
+        return error.strerror or str(error) or type(error).__name__
+    if isinstance(error, ArchiveError | ValueError | RuntimeError) and str(error):
+        return str(error)
+    return f"{type(error).__name__}: {error}"
+
+
+def _is_unrelated(path: Path, error: Exception) -> bool:
+    """Whether ``path``, whose import failed with ``error``, is an intact .zip or .xml file that
+    simply holds no product, as a folder may have many."""
+    import zipfile
+    from xml.etree import ElementTree
+
+    if not isinstance(error, NotAProductFile):
+        return False
+    suffix = path.suffix.lower()
+    if suffix == ".zip":
+        return zipfile.is_zipfile(path)
+    if suffix != ".xml":
+        return False
+    try:
+        for _, element in ElementTree.iterparse(path):
+            element.clear()
+    except (OSError, ElementTree.ParseError):
+        return False
+    return True
+
+
 def _resolve_download_url(url: str, *, timeout: float = 30.0) -> str:
     """Resolve a GitHub release *page* URL to its asset download URL; pass any other URL through."""
     api_url = _github_release_api_url(url)
@@ -106,6 +146,31 @@ def _resolve_download_url(url: str, *, timeout: float = 30.0) -> str:
 
 # Bytes a product download reads at a time, between looks whether it was cancelled.
 _DOWNLOAD_CHUNK = 256 * 1024
+_DOWNLOAD_INCOMPLETE = "the connection ended before the whole file was downloaded"
+
+
+def _log_url(url: str) -> str:
+    """``url`` for the log: without a user name and password, and without its query, where links to
+    private files carry a token."""
+    head, sep, rest = url.partition("://")
+    if not sep:  # "https://" was forgotten
+        head, rest = "", url
+    path, query, _ = rest.partition("?")
+    server, slash, path = path.partition("/")
+    server = server.rpartition("@")[2]
+    return f"{head}{sep}{server}{slash}{path}" + ("?<redacted>" if query else "")
+
+
+def _without_credentials(text: str, url: str) -> str:
+    """``text`` (of an error) without the password or the query of ``url``: Python names a part of
+    ``user:password@server`` as an invalid port."""
+    rest = url.partition("://")[2] or url
+    path, _, query = rest.partition("?")
+    credentials = path.partition("/")[0].rpartition("@")[0]
+    for secret in (query, credentials, credentials.partition(":")[2]):
+        if secret:
+            text = text.replace(secret, "<redacted>")
+    return text
 
 
 def _download_bytes(
@@ -117,8 +182,10 @@ def _download_bytes(
 ) -> bytes:
     """Download ``url`` to bytes. Only http(s) is allowed; the response is capped at ``max_bytes``
     (OpenKNX release ZIPs are a few MB). Follows redirects (GitHub release assets redirect to a CDN).
-    Setting ``cancel`` stops the download with ``ImportCancelled``."""
+    A connection that ends before the whole file arrived is a ``ValueError``. Setting ``cancel``
+    stops the download with ``ImportCancelled``."""
     import urllib.request
+    from http.client import IncompleteRead
     from urllib.parse import urlparse
 
     if urlparse(url).scheme not in ("http", "https"):
@@ -128,12 +195,19 @@ def _download_bytes(
     with urllib.request.urlopen(req, timeout=timeout) as resp:
         while len(data) <= max_bytes:
             check_cancelled(cancel)
-            chunk = resp.read(min(_DOWNLOAD_CHUNK, max_bytes + 1 - len(data)))
+            try:
+                chunk = resp.read(min(_DOWNLOAD_CHUNK, max_bytes + 1 - len(data)))
+            except IncompleteRead as e:
+                raise ValueError(_DOWNLOAD_INCOMPLETE) from e
             if not chunk:
                 break
             data += chunk
+        # What the server announced and did not send: reading in parts ends without an error.
+        missing = getattr(resp, "length", None)
     if len(data) > max_bytes:
         raise ValueError("download exceeds the size limit")
+    if missing:
+        raise ValueError(_DOWNLOAD_INCOMPLETE)
     return bytes(data)
 
 
@@ -141,7 +215,12 @@ def _download_bytes(
 _VD_PASSWORD_HINT_URL = "https://github.com/christoph2/knx/blob/72b6732322cc2f46df0379719148fb45210e23da/knxReTk/catalogue/vd_exporter.py#L439"
 
 
-@dataclass
+def _version_key(product: ProductSummary) -> tuple[str, str]:
+    """What tells a product version apart: its product and its hardware program."""
+    return (product.product_ref_id, product.hardware2program_ref_id)
+
+
+@dataclass(frozen=True)
 class _ProductRow:
     """One row of the product-import result table: pre-formatted cells for one product version."""
 
@@ -155,11 +234,30 @@ class _ProductRow:
     registered: str
     # Whether the import added it (else it was in the catalog already).
     new: bool = False
+    # Whether its application program could not be converted, and whether the catalog has the
+    # product at all then.
+    no_program: bool = False
+    imported: bool = True
 
 
 def _product_status(row: _ProductRow) -> str:
-    """Whether the import added ``row`` or it was in the catalog already."""
-    return S.KNXPROD_STATUS_NEW if row.new else S.KNXPROD_STATUS_EXISTING
+    """Whether the import added ``row`` or it was in the catalog already, and whether its program
+    is missing."""
+    if not row.imported:
+        status = S.KNXPROD_STATUS_NOT_IMPORTED
+    else:
+        status = S.KNXPROD_STATUS_NEW if row.new else S.KNXPROD_STATUS_EXISTING
+    return f"{status}  ·  {S.KNXPROD_STATUS_NO_PROGRAM}" if row.no_program else status
+
+
+def _left_out_message(parts: Sequence[LeftOut]) -> str | None:
+    """What one imported file lacks, for the result window."""
+    return left_out_text([("", part) for part in parts]) if parts else None
+
+
+def _joined(*messages: str | None) -> str | None:
+    """The messages there are, below each other."""
+    return "\n\n".join(m for m in messages if m) or None
 
 
 def _product_columns() -> tuple[
@@ -259,32 +357,41 @@ class ProductImportMixin(Declared):
                 )
                 self._project_service.refresh_catalog_resolution(rebuild=True)
             except ImportCancelled:
-                self._log.info("load from url cancelled", url=url)
+                self._log.info("load from url cancelled", url=_log_url(url))
                 self._knxprod_result = S.IMPORT_CANCELLED
                 return
             except Exception as e:
                 self._log.error(
-                    "load from url failed", url=url, error=f"{type(e).__name__}: {e}"
+                    "load from url failed",
+                    url=_log_url(url),
+                    error=_without_credentials(error_text(e), url),
                 )
-                self._knxprod_result = S.URL_IMPORT_FAILED.format(error=str(e))
+                self._knxprod_result = S.URL_IMPORT_FAILED.format(error=_reason(e))
                 return
             added = imported.products
             new = sum(imported.is_new(product) for product in added)
-            self._log.info("loaded from url", url=url, versions=len(added), new=new)
+            self._log.info(
+                "loaded from url", url=_log_url(url), versions=len(added), new=new
+            )
+            left_out = _left_out_message(imported.left_out)
             if added:
+                self._knxprod_result = left_out
                 self._import_rows_result = (
                     _import_summary(len(added), new, url),
-                    self._product_import_rows(added, imported.new),
+                    self._product_import_rows(added, imported.new, imported.left_out),
                 )
             else:
-                self._knxprod_result = S.URL_IMPORT_EMPTY
+                self._knxprod_result = _joined(
+                    S.KNXPROD_IMPORT_NO_PRODUCTS.format(name=url), left_out
+                )
 
         self._run_bg(S.URL_DOWNLOADING, worker, cancel=cancel)
 
     def _start_folder_import(self, folder: str) -> None:
         """Import every supported product source found under ``folder`` on a worker thread: a
         .knxprod, a .vd1-.vd5 product database, an OpenKNX release ZIP, or a raw KNX product XML.
-        Files that are not a product source are skipped."""
+        A file that cannot be imported is skipped and named with the reason, except an intact
+        .zip or .xml file that is no product file."""
 
         def candidates() -> list[Path]:
             from xknxeditor.prod.vd import is_vd_file
@@ -303,6 +410,8 @@ class ProductImportMixin(Declared):
             folder,
             candidates,
             (S.FOLDER_IMPORTING, S.FOLDER_IMPORT_EMPTY, S.FOLDER_IMPORT_FAILED),
+            lambda path: str(path.relative_to(folder)),
+            unrelated=_is_unrelated,
         )
 
     def _start_files_import(self, paths: list[str]) -> None:
@@ -319,11 +428,15 @@ class ProductImportMixin(Declared):
         source: str,
         candidates: Callable[[], list[Path]],
         texts: tuple[str, str, str],
+        shown: Callable[[Path], str] = lambda path: path.name,
+        unrelated: Callable[[Path, Exception], bool] = lambda path, error: False,
     ) -> None:
-        """Import each product source ``candidates()`` lists on a worker thread; files that are not
-        a product source are skipped. The imported versions are listed afterwards under ``source``.
-        ``texts``: progress, nothing new, failed. Cancel stops before the next file (and within a
-        file's import, which then stores nothing); the files imported before are kept and listed."""
+        """Import each product source ``candidates()`` lists on a worker thread; files that cannot
+        be imported are skipped. The imported versions are listed afterwards under ``source``, the
+        skipped files (named by ``shown``) with the reason below them, without the ones ``unrelated``
+        tells from their path and error. ``texts``: progress, nothing
+        new, failed. Cancel stops before the next file (and within a file's import, which then stores
+        nothing); the files imported before are kept and listed."""
         importing, empty, failed = texts
         cancel = threading.Event()
 
@@ -337,6 +450,8 @@ class ProductImportMixin(Declared):
                     )
                 added_all: list[ProductSummary] = []
                 new_keys: set[tuple[str, str]] = set()
+                skipped: list[str] = []
+                left_out: dict[tuple[str, LeftOut], None] = {}
                 for path in candidates():
                     if cancel.is_set():
                         break
@@ -353,7 +468,11 @@ class ProductImportMixin(Declared):
                     except ImportCancelled:
                         break
                     except Exception as e:
-                        self._log.debug(
+                        if unrelated(path, e):
+                            self._log.debug("no product file", path=str(path))
+                            continue
+                        skipped.append(f"{shown(path)}: {_reason(e)}")
+                        self._log.warning(
                             "skipped file in product import",
                             path=str(path),
                             error=f"{type(e).__name__}: {e}",
@@ -361,12 +480,15 @@ class ProductImportMixin(Declared):
                         continue
                     added_all.extend(imported.products)
                     new_keys |= imported.new
+                    left_out |= dict.fromkeys(
+                        (shown(path), part) for part in imported.left_out
+                    )
                 # Two identical files map to the same stored archive, so drop repeats while keeping
                 # first-seen order.
                 seen: set[tuple[str, str]] = set()
                 deduped: list[ProductSummary] = []
                 for product in added_all:
-                    key = (product.product_ref_id, product.hardware2program_ref_id)
+                    key = _version_key(product)
                     if key not in seen:
                         seen.add(key)
                         deduped.append(product)
@@ -379,23 +501,43 @@ class ProductImportMixin(Declared):
                     source=source,
                     error=f"{type(e).__name__}: {e}",
                 )
-                self._knxprod_result = failed.format(error=str(e))
+                self._knxprod_result = failed.format(error=_reason(e))
                 return
             self._log.info(
-                "imported products", source=source, versions=len(added_all), new=new
+                "imported products",
+                source=source,
+                versions=len(added_all),
+                new=new,
+                skipped=len(skipped),
+            )
+            not_imported = (
+                "\n".join(
+                    [S.KNXPROD_IMPORT_SKIPPED.format(count=len(skipped)), *skipped]
+                )
+                if skipped
+                else None
+            )
+            messages = _joined(
+                not_imported, left_out_text([*left_out]) if left_out else None
             )
             if added_all:
+                self._knxprod_result = messages
                 self._import_rows_result = (
                     _import_summary(len(added_all), new, source),
-                    self._product_import_rows(added_all, new_keys),
+                    self._product_import_rows(
+                        added_all, new_keys, [part for _source, part in left_out]
+                    ),
                 )
             else:
-                self._knxprod_result = S.IMPORT_CANCELLED if cancel.is_set() else empty
+                if cancel.is_set():
+                    self._knxprod_result = S.IMPORT_CANCELLED
+                else:
+                    self._knxprod_result = messages or empty
 
         self._run_bg(importing, worker, cancel=cancel)
 
     def _ask_vd_password(self, retry: Callable[[], None]) -> None:
-        """Ask for a product database's password; ``retry`` runs once it is stored."""
+        """Ask for a product database's password; ``retry`` runs once it is entered."""
         self._vd_password_retry = retry
         self._vd_password_requested = True
 
@@ -415,6 +557,14 @@ class ProductImportMixin(Declared):
             self._vd_password,
             imgui.InputTextFlags_.password | imgui.InputTextFlags_.enter_returns_true,
         )
+        from editor_gui.plugins.catalog.service import (
+            use_vd_password,
+            wrong_vd_password_entered,
+        )
+
+        # A password entered before was tried: asked again, it was not the right one.
+        if wrong_vd_password_entered():
+            imgui.text_colored(status_color("error"), S.IMPORT_PASSWORD_WRONG)
         imgui.spacing()
         imgui.push_text_wrap_pos(0.0)
         imgui.text_disabled(S.VD_PASSWORD_HINT)
@@ -423,9 +573,7 @@ class ProductImportMixin(Declared):
         clicked = dialog_buttons(S.BTN_OK, S.BTN_CANCEL)
         retry = self._vd_password_retry
         if (clicked == 0 or submitted) and self._vd_password:
-            from editor_gui.plugins.catalog.service import store_vd_password
-
-            store_vd_password(self._vd_password)
+            use_vd_password(self._vd_password)
             self._vd_password = ""
             self._vd_password_retry = None
             imgui.close_current_popup()
@@ -441,19 +589,46 @@ class ProductImportMixin(Declared):
         self,
         added: list[ProductSummary],
         new: frozenset[tuple[str, str]] | set[tuple[str, str]],
+        left_out: Sequence[LeftOut] = (),
     ) -> list[_ProductRow]:
         """One pre-formatted table row per imported product version, with its technical facts
         (order number, application + real version, mask, KNX Secure, size, bus current, media,
         registration) and whether it is new (its product and hardware program in ``new``);
-        the new ones first, each part sorted for reading."""
+        the new ones first, each part sorted for reading. Before them the products whose program
+        is among ``left_out``, also the ones that were not imported because of it."""
 
         def is_new(p: ProductSummary) -> bool:
-            return (p.product_ref_id, p.hardware2program_ref_id) in new
+            return _version_key(p) in new
 
-        rows: list[_ProductRow] = []
+        listed = {_version_key(p) for p in added}
+        # The versions without their program: in the catalog, or not imported at all.
+        no_program: set[tuple[str, str | None]] = set()
+        absent: dict[_ProductRow, None] = {}
+        for part in left_out:
+            for lacking in part.products:
+                key = (lacking.product_ref_id, lacking.hardware2program_ref_id)
+                no_program.add(key)
+                if key not in listed:
+                    row = _ProductRow(
+                        manufacturer=lacking.manufacturer_name,
+                        product=lacking.name or lacking.product_ref_id,
+                        order=lacking.order_number,
+                        application=part.name,
+                        version="",
+                        mask="",
+                        hardware="",
+                        registered="",
+                        no_program=True,
+                        imported=False,
+                    )
+                    absent[row] = None
+        rows = sorted(
+            absent, key=lambda r: (r.manufacturer.lower(), r.product.lower(), r.order)
+        )
         for product in sorted(
             added,
             key=lambda p: (
+                _version_key(p) not in no_program,
                 not is_new(p),
                 (p.manufacturer_name or "").lower(),
                 (p.name or "").lower(),
@@ -514,6 +689,7 @@ class ProductImportMixin(Declared):
                     hardware="  ·  ".join(hardware),
                     registered="  ·  ".join(registered),
                     new=is_new(product),
+                    no_program=_version_key(product) in no_program,
                 )
             )
         return rows
@@ -544,40 +720,38 @@ class ProductImportMixin(Declared):
                 # Devices of the open project that lacked this product load now.
                 self._project_service.refresh_catalog_resolution(rebuild=True)
                 name = Path(path).name
+                left_out = _left_out_message(imported.left_out)
                 if added := imported.products:
+                    self._knxprod_result = left_out
                     new = sum(imported.is_new(product) for product in added)
                     self._log.info(
                         "added applications to catalog", count=len(added), new=new
                     )
                     self._import_rows_result = (
                         _import_summary(len(added), new, name),
-                        self._product_import_rows(added, imported.new),
+                        self._product_import_rows(
+                            added, imported.new, imported.left_out
+                        ),
                     )
                 else:
                     self._log.info("knxprod held no products", path=path)
-                    self._knxprod_result = S.KNXPROD_IMPORT_NOTHING_NEW.format(
-                        name=name
+                    self._knxprod_result = _joined(
+                        S.KNXPROD_IMPORT_NO_PRODUCTS.format(name=name), left_out
                     )
             except ImportCancelled:
                 self._log.info("knxprod import cancelled", path=path)
                 self._knxprod_result = S.IMPORT_CANCELLED
             except PasswordRequired:
-                # A locally built app with no bundled or stored password: ask, store, retry.
+                # No password at hand, or none that fits: ask, retry.
                 self._log.info("product database needs a password", path=path)
                 self._ask_vd_password(lambda: self._load_product(path))
-            except ArchiveError as e:
-                self._log.error("archive error", path=path, error=str(e))
-            except (OSError, ValueError) as e:
-                self._log.error(
-                    "import error", path=path, error=f"{type(e).__name__}: {e}"
-                )
             except Exception as e:
-                # A product-parser bug on an odd .knxprod (e.g. AssertionError/KeyError, not an
-                # OSError/ValueError) must be reported in the log, not crash the editor.
+                # Also a product-parser bug on an odd .knxprod (e.g. AssertionError/KeyError).
                 self._log.error(
-                    "knxprod load failed (unsupported product data?)",
-                    path=path,
-                    error=f"{type(e).__name__}: {e}",
+                    "knxprod load failed", path=path, error=f"{type(e).__name__}: {e}"
+                )
+                self._knxprod_result = S.KNXPROD_IMPORT_FAILED.format(
+                    name=Path(path).name, error=_reason(e)
                 )
 
         # A .vd1-.vd5 product database is converted first, which takes a while for a big one.
@@ -619,15 +793,15 @@ class ProductImportMixin(Declared):
         )
 
     def _render_knxprod_result_modal(self) -> None:
-        # A finished catalog import shows a modal: a detailed product table on success, else a short
-        # message ("nothing new" / error). The worker hands the result over via _knxprod_result /
-        # _import_rows_result; latch into _knxprod_msg / _import_rows, which stay set until OK.
-        if self._knxprod_result is not None:
-            self._knxprod_msg = self._knxprod_result
-            self._knxprod_result = None
-        if self._import_rows_result is not None:
-            self._import_rows = self._import_rows_result
-            self._import_rows_result = None
+        # A finished catalog import shows a modal: a detailed product table on success (and below it
+        # the files that could not be imported), else a short message ("nothing new" / error). The
+        # worker hands the result over via _knxprod_result / _import_rows_result; latch both into
+        # _knxprod_msg / _import_rows once it ended, which stay set until OK.
+        if self._bg_thread is None and (
+            self._knxprod_result is not None or self._import_rows_result is not None
+        ):
+            self._knxprod_msg, self._knxprod_result = self._knxprod_result, None
+            self._import_rows, self._import_rows_result = self._import_rows_result, None
         if self._knxprod_msg is None and self._import_rows is None:
             return
         if not imgui.is_popup_open(S.KNXPROD_IMPORT_TITLE):
@@ -655,11 +829,13 @@ class ProductImportMixin(Declared):
             imgui.text_wrapped(header)
             imgui.spacing()
             self._render_product_table(product_rows)
-        else:
-            assert self._knxprod_msg is not None
+        if self._knxprod_msg is not None:
+            if self._import_rows is not None:
+                imgui.spacing()
             line_h = imgui.get_text_line_height_with_spacing()
             lines = self._knxprod_msg.count("\n") + 1
-            height = min(px(380.0), lines * line_h + px(8.0))
+            most = px(380.0 if self._import_rows is None else 140.0)
+            height = min(most, lines * line_h + px(8.0))
             if imgui.begin_child("##knxprod_result_body", imgui.ImVec2(0.0, height)):
                 imgui.push_text_wrap_pos(0.0)
                 imgui.text_unformatted(self._knxprod_msg)
@@ -714,7 +890,9 @@ class ProductImportMixin(Declared):
         for row in rows:
             imgui.table_next_row()
             imgui.table_set_column_index(0)
-            if row.new:
+            if row.no_program:
+                imgui.text_colored(status_color("warning"), _product_status(row))
+            elif row.new:
                 imgui.text_colored(new_color, _product_status(row))
             else:
                 imgui.text_disabled(_product_status(row))

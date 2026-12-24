@@ -96,13 +96,13 @@ def _popup_open() -> bool:
 
 
 def _open_menu(editor: Editor, popup: str, monkeypatch: pytest.MonkeyPatch) -> None:
-    """Open the context menu ``popup``, as a right click does."""
+    """Open the first context menu whose id starts with ``popup``, as a right click does."""
     real = imgui.begin_popup_context_item
     asked = [popup]
 
     def begin_popup_context_item(str_id: str, *args: int) -> bool:
-        if str_id in asked:
-            asked.remove(str_id)
+        if asked and str_id.startswith(popup):
+            asked.clear()
             imgui.open_popup(str_id)
         return real(str_id, *args)
 
@@ -135,7 +135,7 @@ _MENUS = pytest.mark.parametrize(
     ("popup", "item"),
     [
         (f"##health_group_menu_{CHECK_NO_VALUE_SOURCE}", "HEALTH_MARK_ALL_WRITTEN"),
-        (f"##health_row_menu{CHECK_NO_VALUE_SOURCE}_0", "HEALTH_MARK_WRITTEN"),
+        (f"##health_row_menu{CHECK_NO_VALUE_SOURCE}_", "HEALTH_MARK_WRITTEN"),
     ],
     ids=["group", "row"],
 )

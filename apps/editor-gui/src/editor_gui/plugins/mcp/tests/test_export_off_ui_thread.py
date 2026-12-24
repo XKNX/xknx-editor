@@ -19,7 +19,7 @@ import pytest
 from fastmcp import Client
 from fastmcp.exceptions import ToolError
 
-from editor_gui import export_snapshot
+from editor_gui import export_snapshot, running_tasks
 from editor_gui.concurrency import MainThreadExecutor
 from editor_gui.plugins.backups.store import BackupError
 from editor_gui.plugins.home_assistant.tests.test_project_model_integration import (
@@ -219,9 +219,13 @@ async def test_the_window_is_free_during_an_export(
         assert info["path"] == str(editor.folder / "p.xknx")
         assert not call.done()
         assert not editor.file("out").exists()
+        # Exiting would end the export, so it asks first.
+        (task,) = running_tasks.tasks()
+        assert task.asks and "out.knxproj" in task.label
 
         held.go.set()
         assert (await call)["status"] == "exported"
+        assert running_tasks.tasks() == []
     assert not any(s.on_ui_thread for s in editor.steps.values())
     assert editor.file("out").exists()
     assert editor.copies() == []

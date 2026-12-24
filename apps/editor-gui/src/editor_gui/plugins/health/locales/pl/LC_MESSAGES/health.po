@@ -79,11 +79,8 @@ msgstr "{address} {name}: brak typu punktu danych"
 msgid "{address} {name}: no known value source in the project"
 msgstr "{address} {name}: brak znanego źródła wartości w projekcie"
 
-msgid "{count} device skipped: application not in catalog"
-msgid_plural "{count} devices skipped: application not in catalog"
-msgstr[0] "Pominięto {count} urządzenie: brak aplikacji w katalogu"
-msgstr[1] "Pominięto {count} urządzenia: brak aplikacji w katalogu"
-msgstr[2] "Pominięto {count} urządzeń: brak aplikacji w katalogu"
+msgid "{device}: product data missing"
+msgstr "{device}: brak danych produktu"
 
 msgid "{device}: {count} unlinked group object"
 msgid_plural "{device}: {count} unlinked group objects"
@@ -148,8 +145,8 @@ msgstr "Router bez bezpiecznego routingu"
 msgid "Group Object Size Mismatch"
 msgstr "Niezgodny rozmiar obiektu grupy"
 
-msgid "Application Not in Catalog"
-msgstr "Brak aplikacji w katalogu"
+msgid "Product Data Missing"
+msgstr "Brak danych produktu"
 
 msgid "Programming Pending"
 msgstr "Oczekuje na programowanie"
@@ -166,7 +163,8 @@ msgstr "Brak znanego źródła wartości"
 msgid "Several Transmit-Capable Group Objects"
 msgstr "Kilka obiektów grupy zdolnych do nadawania"
 
-msgid "Group addresses no device of the project sends to.\nAlso counted as a source:\n- Home Assistant\n- the mark \"Written by Another Program\"\n- Group Monitor telegrams from outside the project"
+msgid "Group addresses no device of the project sends to.\nAlso counted as a source:\n- Home Assistant\n- the mark \"Written by Another Program\"\n- Group Monitor telegrams from outside the project"
+
 msgstr "Adresy grupowe, na które nie wysyła żadne urządzenie projektu.\nZa źródło uznawane są także:\n- Home Assistant\n- oznaczenie „Zapisywany przez inny program”\n- telegramy Monitora grup spoza projektu"
 
 msgid "Shown Checks"
