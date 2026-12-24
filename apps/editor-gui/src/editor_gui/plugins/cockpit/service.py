@@ -163,13 +163,19 @@ class CockpitService:
         self._health = HealthService(project)
         self._cache: list[CockpitRow] | None = None
         self._cache_key: tuple[int, int, str] | None = None
+        # Whether the rows may follow an edit now; until they may, the last ones stay (see
+        # LateViews). Set by the plugin.
+        self.may_follow: Callable[[], bool] = lambda: True
+        # The project and the language the last rows are of.
+        self._cache_of: tuple[object, str] | None = None
 
     def skipped_count(self) -> int:
         """Devices whose application could not be loaded: they have a row, but no parameters."""
         return len(self._project.unloaded_devices)
 
     def rows(self) -> list[CockpitRow]:
-        """One row per device, built again only when the project or the language changed.
+        """One row per device, built again only when the project or the language changed (after
+        an edit once ``may_follow`` says so).
 
         While a background task holds the project (opening it, rebuilding the devices) its reads
         are empty placeholders, so the last rows stay until it is done: built from them, the
@@ -181,8 +187,15 @@ class CockpitService:
         try:
             key = (self._project.revision, id(self._project.devices), get_locale())
             if self._cache is None or self._cache_key != key:
+                of = (getattr(self._project, "generation", None), get_locale())
+                if (
+                    self._cache is not None
+                    and self._cache_of == of
+                    and not self.may_follow()
+                ):
+                    return self._cache
                 self._cache = self._build()
-                self._cache_key = key
+                self._cache_key, self._cache_of = key, of
             return self._cache
         finally:
             lock.release()

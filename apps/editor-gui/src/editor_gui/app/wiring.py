@@ -34,6 +34,7 @@ from editor_gui.instances import (
     Registry,
 )
 from editor_gui.keep_awake import KeepAwake
+from editor_gui.late_views import LateViews
 from editor_gui.master_data import MasterDataInfo
 from editor_gui.myknx_oauth import (
     load_cached_credentials as load_myknx_oauth_credentials,
@@ -195,6 +196,8 @@ class WiringMixin(Declared):
         # frame path, not post_init, so the GL context is guaranteed current (a context-less
         # glGetString segfaults at the C level and would be uncatchable).
         self._gl_logged = False
+        # The project state the numbers in the status bar are of, and the numbers.
+        self._counts: tuple[tuple[int, int] | None, tuple[int, int]] = (None, (0, 0))
         self._title_key: tuple[int, int] | None = None
         self._title_name = ""
         self._theme_window = ThemeWindow()
@@ -497,6 +500,11 @@ class WiringMixin(Declared):
         # When the user last moved the mouse, clicked or typed (see note_input).
         self._last_input = 0.0
         self._project_service.ui_busy = self._ui_busy
+        project = self._project_service
+        self._late_views = LateViews(
+            lambda: (project.generation, project.revision), wake_frame
+        )
+        self._plugin_api.late_view = self._late_views.turn
 
         self._catalog_plugin = CatalogPlugin(self._plugin_api)
         self._connection_plugin = ConnectionPlugin(self._plugin_api)
