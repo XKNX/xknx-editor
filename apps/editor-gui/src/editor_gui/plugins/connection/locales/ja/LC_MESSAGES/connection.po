@@ -226,8 +226,17 @@ msgstr "コア・バージョン：{version}"
 msgid "Services: {services}"
 msgstr "サービス：{services}"
 
-msgid "Retry"
-msgstr "再試行"
+msgid "Retry: {target}"
+msgstr "再試行：{target}"
+
+msgid "This configured connection was deleted or its address was changed."
+msgstr "この構成済みの接続は削除されたか、アドレスが変更されました。"
+
+msgid "This connection of the project was changed or is no longer in use."
+msgstr "プロジェクトのこの接続は変更されたか、使用されなくなりました。"
+
+msgid "The USB interface is no longer plugged in."
+msgstr "USB インターフェイスはもう接続されていません。"
 
 msgid "Select Connection"
 msgstr "接続を選択する"

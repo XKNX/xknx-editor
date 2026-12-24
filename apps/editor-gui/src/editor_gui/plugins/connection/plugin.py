@@ -30,6 +30,7 @@ from editor_gui.color import color_u32
 from editor_gui.device_info import application_version_text
 from editor_gui.plugins.base import Logger, PanelDefinition, PluginAPI
 from editor_gui.plugins.connection import settings_store
+from editor_gui.plugins.connection.attempt import ConnectAttempt
 from editor_gui.plugins.connection.busmonitor import (
     DEFAULT_GATEWAY_PORT,
     BusmonitorConnection,
@@ -315,6 +316,14 @@ _KeptSettings = tuple[
 ]
 
 
+# The connection types as the Gateway menu names them.
+_TYPE_LABELS: dict[ConnectionType, Callable[[], str]] = {
+    ConnectionType.TUNNELING: lambda: S.CONN_TYPE_TUNNELING,
+    ConnectionType.TUNNELING_TCP: lambda: S.CONN_TYPE_TCP_TUNNELING,
+    ConnectionType.ROUTING: lambda: S.CONN_TYPE_ROUTING,
+}
+
+
 class _OperationConnector:
     """The connection plugin as the connection service's ``OperationConnector``."""
 
@@ -352,6 +361,9 @@ class ConnectionPlugin:
     _configured_in_settings = False
     _ip_after_usb = False
     _opening: asyncio.Task[None] | None = None
+    _attempt: ConnectAttempt | None = None
+    _chosen_configured: ConfiguredConnection | None = None
+    _project_configured: ConfiguredConnection | None = None
 
     def __init__(self, api: PluginAPI) -> None:
         self._api = api
@@ -443,6 +455,11 @@ class ConnectionPlugin:
         self._link_up = False
         # The connection being opened, until it is open or has failed; closing cancels it.
         self._opening = None
+        # The last attempt to connect, for Retry when it failed; and the configured connection
+        # the user chose, and the project's connection in use, to tell what it was made from.
+        self._attempt = None
+        self._chosen_configured = None
+        self._project_configured = None
         self._watching_lost = False
         # When the link first went down in the current outage (reset on reconnect), so the grace
         # before a forced reconnect is measured per outage, not from the first ever loss.
@@ -773,7 +790,9 @@ class ConnectionPlugin:
         if not self._state.can_connect:
             return
         self._controller_ip = connection.endpoint
-        self.connect(connection_type=self.tunnel_type_of(connection))
+        self.connect(
+            connection_type=self.tunnel_type_of(connection), configured=connection
+        )
 
     def _uses_nat(self, host: str, port: int) -> bool:
         """Whether the tunnel to ``host``:``port`` goes through NAT: a configured connection or
@@ -896,10 +915,12 @@ class ConnectionPlugin:
         *,
         connection_type: ConnectionType | None = None,
         startup: bool = False,
+        configured: ConfiguredConnection | None = None,
     ) -> None:
         """Connect over ``connection_type`` (UDP or TCP tunnelling); without one, over the type
         set, routing included. ``startup``: the connection made at startup, always a tunnel:
-        routing opens without any router there, so the search would not be repeated."""
+        routing opens without any router there, so the search would not be repeated.
+        ``configured``: the configured connection the address set is from."""
         if not self._state.can_connect:
             return
         if self._busmonitor_blocks("connect"):
@@ -913,6 +934,7 @@ class ConnectionPlugin:
             self._log.warning("connect refused: no gateway address is set")
             return
         self._chosen_connection(startup)
+        self._chosen_configured = configured
         if connection_type in _TUNNEL_TYPES:
             self._connection_type = connection_type
         elif self._connection_type not in _TUNNEL_TYPES and (
@@ -995,6 +1017,165 @@ class ConnectionPlugin:
         self._error_message = None
         self._save_current_settings()
         self._run_async(self._connect_async())
+
+    # --- trying again what failed ---------------------------------------------------------
+
+    def _current_attempt(self) -> ConnectAttempt:
+        """The connection the settings stand for now."""
+        of_project = self._project_restore is not None
+        configured = self._project_configured if of_project else self._chosen_configured
+        if configured is not None and (
+            self._usb_target is not None
+            or self._connection_type not in _TUNNEL_TYPES
+            or configured.endpoint != self._controller_ip
+        ):
+            # The settings were changed since to something else.
+            configured = None
+        return ConnectAttempt(
+            controller_ip=self._controller_ip,
+            connection_type=self._connection_type,
+            gateway=self._selected_gateway,
+            multicast_group=self._multicast_group,
+            usb_target=self._usb_target,
+            configured=configured,
+            of_project=of_project and configured is not None,
+        )
+
+    @property
+    def _failed_attempt(self) -> ConnectAttempt | None:
+        """The attempt Retry repeats: the last one, while the connection is failed."""
+        return self._attempt if self._state == ConnectionState.ERROR else None
+
+    def _configured_now(self, attempt: ConnectAttempt) -> ConfiguredConnection | None:
+        """The configured connection (or the project's) ``attempt`` was made from as it is now;
+        None when it is gone or leads to another interface."""
+        before = attempt.configured
+        if before is None:
+            return None
+        if attempt.of_project:
+            project = self.project_connection() if self._use_project_bus else None
+            known = [project] if project is not None else []
+        else:
+            known = [c for c in self._configured if c.same_interface(before)]
+            # Several may lead to the same interface.
+            known.sort(key=lambda c: (c != before, c.name != before.name))
+        return next((c for c in known if c.same_interface(before)), None)
+
+    @property
+    def retry_target(self) -> str | None:
+        """What Retry connects to, as the Gateway menu names it; None while nothing failed."""
+        attempt = self._failed_attempt
+        if attempt is None:
+            return None
+        if attempt.usb_target is not None:
+            return _usb_target_label(attempt.usb_target)
+        connection_type = attempt.connection_type
+        if attempt.configured is not None:
+            configured = self._configured_now(attempt) or attempt.configured
+            connection_type = self._retry_type(attempt)
+            where = connection_label(configured)
+            if configured.protocol != "Auto":
+                return where  # which names the protocol
+        elif attempt.gateway is not None:
+            where = gateway_label(attempt.gateway)
+        elif connection_type == ConnectionType.ROUTING:
+            where = attempt.multicast_group
+        else:
+            where = attempt.controller_ip
+        return f"{where}, {_TYPE_LABELS[connection_type]()}"
+
+    def _retry_type(self, attempt: ConnectAttempt) -> ConnectionType:
+        """The connection type Retry uses: the one that failed, unless the protocol of the
+        configured connection was changed since."""
+        now = self._configured_now(attempt)
+        if (
+            now is None
+            or attempt.configured is None
+            or now.protocol == attempt.configured.protocol
+        ):
+            return attempt.connection_type
+        return self.tunnel_type_of(now)
+
+    @property
+    def retry_refusal(self) -> str | None:
+        """Why Retry cannot try again what failed; None when it can."""
+        attempt = self._failed_attempt
+        if (
+            attempt is None
+            or attempt.configured is None
+            or self._configured_now(attempt) is not None
+        ):
+            return None
+        return S.RETRY_PROJECT_GONE if attempt.of_project else S.RETRY_CONFIGURED_GONE
+
+    def retry(self) -> None:
+        """Try again what failed: the same interface over the same connection type, with its
+        settings and passwords as they are now. Nothing else is connected when it is gone (see
+        ``retry_refusal``)."""
+        attempt = self._failed_attempt
+        if attempt is None or self._busmonitor_blocks("connect"):
+            return
+        refusal = self.retry_refusal
+        if refusal is not None:
+            self._log.warning("not connected again", reason=refusal)
+            return
+        connection_type = self._retry_type(attempt)
+        configured = self._configured_now(attempt)
+        if attempt.of_project:
+            # In place already, unless the project was opened again just now. It stays the
+            # project's connection and does not become the one set here.
+            self._follow_project_bus_connection()
+            if self._project_restore is None:
+                return  # not now: something else holds the connection
+            self._project_configured = configured
+        else:
+            self._chosen_connection(startup=False)
+            self._chosen_configured = configured
+        self._controller_ip = attempt.controller_ip
+        self._connection_type = connection_type
+        self._multicast_group = attempt.multicast_group
+        self._usb_target = attempt.usb_target
+        self._selected_gateway = self._found_again(attempt.gateway)
+        self._session += 1
+        self._retry_on_credentials = False
+        self._startup_connect = False
+        self._credentials_error = None
+        self._state = ConnectionState.CONNECTING
+        self._error_message = None
+        self._save_current_settings()
+        self._run_async(
+            self._connect_async()
+            if attempt.usb_target is None
+            else self._retry_usb(attempt.usb_target, self._session)
+        )
+
+    def _found_again(
+        self, gateway: GatewayDescriptor | None
+    ) -> GatewayDescriptor | None:
+        """``gateway`` as the last search described it (its download may have secured it), else
+        as it was."""
+        if gateway is None:
+            return None
+        endpoint = (gateway.ip_addr, gateway.port)
+        return next(
+            (g for g in self._gateways if (g.ip_addr, g.port) == endpoint), gateway
+        )
+
+    async def _retry_usb(self, target: UsbTarget, session: int) -> None:
+        """Connect the USB interface again when it is plugged in, else say that it is not."""
+        errors: list[BaseException] = []
+        devices = await search_usb_interfaces(errors.append)
+        if session != self._session:
+            return
+        # When they cannot be listed, the connect says why.
+        if not errors:
+            self._usb_devices = devices
+            if not any(target.matches(device) for device in devices):
+                self._error_message = S.RETRY_USB_GONE
+                self._log_failure(S.RETRY_USB_GONE)
+                self._state = ConnectionState.ERROR
+                return
+        await self._connect_async()
 
     def connect_to_usb_by_serial(
         self, serial_number: str, *, local_device: bool | None = None
@@ -1542,6 +1723,7 @@ class ConnectionPlugin:
             return
         session = self._session
         usb = self._usb_target
+        self._attempt = self._current_attempt()
         self._log.info(
             "connecting",
             target=self._connection_target,
@@ -3658,10 +3840,11 @@ class ConnectionPlugin:
             imgui.text_colored(status_color("error"), S.STATUS_CONNECTION_FAILED)
             if self._error_message:
                 imgui.text_wrapped(self._error_message)
+            self._render_retry()
             imgui.separator()
-            self._render_gateway_picker(retry_label=S.MENU_RETRY)
+            self._render_gateway_picker()
         elif self._state.can_connect:
-            self._render_gateway_picker(retry_label=S.MENU_CONNECT)
+            self._render_gateway_picker()
         imgui.separator()
         if imgui.menu_item(S.MENU_CONFIGURED_CONNECTIONS, "", False)[0]:
             self.open_configured_connections()
@@ -3670,6 +3853,18 @@ class ConnectionPlugin:
             and imgui.menu_item(app_strings.MENU_SETTINGS, "", False)[0]
         ):
             self.open_settings(SETTINGS_PAGE)
+
+    def _render_retry(self) -> None:
+        """Retry, with what it connects to; when that is gone, why it cannot."""
+        target = self.retry_target
+        if target is None:
+            return
+        refusal = self.retry_refusal
+        label = S.MENU_RETRY.format(target=target)
+        if imgui.menu_item(label, "", False, refusal is None)[0]:
+            self.retry()
+        if refusal is not None:
+            imgui.text_wrapped(refusal)
 
     def _render_gateway_details(self) -> None:
         """The connected gateway's name, individual address, KNXnet/IP version and services; for
@@ -4065,6 +4260,7 @@ class ConnectionPlugin:
             self._connection_type = connection_type
             self._selected_gateway = None
             self._usb_target = None
+            self._project_configured = self.project_connection()
             self._log.info("connecting through the project's Bus Connection", host=host)
         else:
             restore, self._project_restore = self._project_restore, None
@@ -4091,6 +4287,7 @@ class ConnectionPlugin:
         Bus Connection (what it chose is kept as set here) until the project changes; at startup
         the project's Bus Connection, if any, takes over again once connected."""
         self._ip_after_usb = False
+        self._chosen_configured = None
         if startup:
             self._project_bus_seen = None
             self._project_bus = None
@@ -4170,7 +4367,7 @@ class ConnectionPlugin:
         self._api.connection.use_serial_number = bool(value)
         self._save_current_settings()
 
-    def _render_gateway_picker(self, retry_label: str) -> None:
+    def _render_gateway_picker(self) -> None:
         if imgui.is_window_appearing() and not self._scanning:
             self.scan()
 
@@ -4228,7 +4425,7 @@ class ConnectionPlugin:
         ):
             self._connection_type = ConnectionType.TUNNELING
         has_address = bool(self._controller_ip.strip())
-        if imgui.menu_item(retry_label, "", False, has_address)[0]:
+        if imgui.menu_item(S.MENU_CONNECT, "", False, has_address)[0]:
             self.connect(connection_type=manual_type)
 
     def _usb_option_label(self, device: USBDeviceInfo) -> str:

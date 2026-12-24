@@ -1231,7 +1231,7 @@ def test_manual_connection_offers_tcp_first(
     try:
         imgui.new_frame()
         imgui.begin("Gateway")
-        plugin._render_gateway_picker(retry_label="Connect")
+        plugin._render_gateway_picker()
         imgui.end()
         imgui.end_frame()
     finally:
@@ -1268,7 +1268,7 @@ async def test_closing_connection_offers_no_picker_or_restore(
     plugin = _plugin()
     plugin._state = ConnectionState.DISCONNECTING
     plugin.open_settings = None
-    plugin._render_gateway_picker = lambda **kwargs: pytest.fail(
+    plugin._render_gateway_picker = lambda: pytest.fail(
         "offered a connection while closing"
     )
     monkeypatch.setattr(plugin_module.imgui, "separator", lambda: None)

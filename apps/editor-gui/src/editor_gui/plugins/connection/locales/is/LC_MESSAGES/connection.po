@@ -226,8 +226,17 @@ msgstr "Kjarnaútgáfa: {version}"
 msgid "Services: {services}"
 msgstr "Þjónustur: {services}"
 
-msgid "Retry"
-msgstr "Reyna aftur"
+msgid "Retry: {target}"
+msgstr "Reyna aftur: {target}"
+
+msgid "This configured connection was deleted or its address was changed."
+msgstr "Þessari stilltu tengingu var eytt eða vistfangi hennar breytt."
+
+msgid "This connection of the project was changed or is no longer in use."
+msgstr "Þessari tengingu verkefnisins var breytt eða hún er ekki lengur í notkun."
+
+msgid "The USB interface is no longer plugged in."
+msgstr "USB-viðmótið er ekki lengur í sambandi."
 
 msgid "Select Connection"
 msgstr "Velja tengingu"

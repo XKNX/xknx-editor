@@ -226,8 +226,17 @@ msgstr "Core-version: {version}"
 msgid "Services: {services}"
 msgstr "Tjenester: {services}"
 
-msgid "Retry"
-msgstr "Prøv igen"
+msgid "Retry: {target}"
+msgstr "Prøv igen: {target}"
+
+msgid "This configured connection was deleted or its address was changed."
+msgstr "Denne konfigurerede forbindelse er slettet, eller dens adresse er ændret."
+
+msgid "This connection of the project was changed or is no longer in use."
+msgstr "Denne forbindelse i projektet er ændret eller bruges ikke længere."
+
+msgid "The USB interface is no longer plugged in."
+msgstr "USB-interfacet er ikke længere tilsluttet."
 
 msgid "Select Connection"
 msgstr "Vælg forbindelse"

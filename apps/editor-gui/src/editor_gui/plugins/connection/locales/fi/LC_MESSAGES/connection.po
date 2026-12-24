@@ -226,8 +226,17 @@ msgstr "Core-versio: {version}"
 msgid "Services: {services}"
 msgstr "Palvelut: {services}"
 
-msgid "Retry"
-msgstr "Yritä uudelleen"
+msgid "Retry: {target}"
+msgstr "Yritä uudelleen: {target}"
+
+msgid "This configured connection was deleted or its address was changed."
+msgstr "Tämä määritetty yhteys on poistettu tai sen osoitetta on muutettu."
+
+msgid "This connection of the project was changed or is no longer in use."
+msgstr "Tätä projektin yhteyttä on muutettu tai se ei ole enää käytössä."
+
+msgid "The USB interface is no longer plugged in."
+msgstr "USB-liitäntä ei ole enää kytkettynä tietokoneeseen."
 
 msgid "Select Connection"
 msgstr "Valitse yhteys"

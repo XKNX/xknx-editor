@@ -226,8 +226,17 @@ msgstr "Versioni i bërthamës: {version}"
 msgid "Services: {services}"
 msgstr "Shërbimet: {services}"
 
-msgid "Retry"
-msgstr "Provo përsëri"
+msgid "Retry: {target}"
+msgstr "Provo përsëri: {target}"
+
+msgid "This configured connection was deleted or its address was changed."
+msgstr "Kjo lidhje e konfiguruar u fshi ose adresa e saj u ndryshua."
+
+msgid "This connection of the project was changed or is no longer in use."
+msgstr "Kjo lidhje e projektit u ndryshua ose nuk përdoret më."
+
+msgid "The USB interface is no longer plugged in."
+msgstr "Ndërfaqja USB nuk është më e lidhur me kompjuterin."
 
 msgid "Select Connection"
 msgstr "Zgjidh lidhjen"

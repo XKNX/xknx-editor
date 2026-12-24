@@ -226,8 +226,17 @@ msgstr "Версия ядра: {version}"
 msgid "Services: {services}"
 msgstr "Службы: {services}"
 
-msgid "Retry"
-msgstr "Повтор"
+msgid "Retry: {target}"
+msgstr "Повтор: {target}"
+
+msgid "This configured connection was deleted or its address was changed."
+msgstr "Это настроенное соединение удалено, или его адрес изменён."
+
+msgid "This connection of the project was changed or is no longer in use."
+msgstr "Это соединение проекта изменено или больше не используется."
+
+msgid "The USB interface is no longer plugged in."
+msgstr "USB-интерфейс больше не подключён к компьютеру."
 
 msgid "Select Connection"
 msgstr "Выберите соединение"

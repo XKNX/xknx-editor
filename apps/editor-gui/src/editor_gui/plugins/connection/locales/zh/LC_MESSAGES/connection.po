@@ -226,8 +226,17 @@ msgstr "核心版本：{version}"
 msgid "Services: {services}"
 msgstr "服务：{services}"
 
-msgid "Retry"
-msgstr "重试"
+msgid "Retry: {target}"
+msgstr "重试：{target}"
+
+msgid "This configured connection was deleted or its address was changed."
+msgstr "此已配置的连接已被删除或其地址已更改。"
+
+msgid "This connection of the project was changed or is no longer in use."
+msgstr "项目的此连接已更改或不再使用。"
+
+msgid "The USB interface is no longer plugged in."
+msgstr "USB 接口已不再插入计算机。"
 
 msgid "Select Connection"
 msgstr "选择连接"

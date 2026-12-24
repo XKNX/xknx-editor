@@ -226,8 +226,17 @@ msgstr "Core sürümü: {version}"
 msgid "Services: {services}"
 msgstr "Hizmetler: {services}"
 
-msgid "Retry"
-msgstr "Yeniden Dene"
+msgid "Retry: {target}"
+msgstr "Yeniden Dene: {target}"
+
+msgid "This configured connection was deleted or its address was changed."
+msgstr "Bu yapılandırılmış bağlantı silindi veya adresi değiştirildi."
+
+msgid "This connection of the project was changed or is no longer in use."
+msgstr "Projenin bu bağlantısı değiştirildi veya artık kullanılmıyor."
+
+msgid "The USB interface is no longer plugged in."
+msgstr "USB arayüzü artık takılı değil."
 
 msgid "Select Connection"
 msgstr "Bağlantı Seçin"
