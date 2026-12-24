@@ -8,6 +8,7 @@ from typing import Any
 
 from editor_gui.plugins.project.medium_text import medium_error_text
 from editor_gui.plugins.project.plugin import ProjectPlugin
+from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui.topology import Line, Segment
 from xknxeditor.proj.core.medium import MediumError
 
@@ -104,10 +105,11 @@ def test_what_the_media_do_not_allow_is_told() -> None:
     assert _DEVICE.individual_address == "1.1.5"
 
 
-def test_a_full_line_is_logged() -> None:
+def test_a_full_line_is_told() -> None:
     plugin, _project, notices, warnings = _plugin(ValueError("line full"))
     plugin._on_move_device_to_segment(_DEVICE, _SEGMENT)  # pyright: ignore[reportPrivateUsage]
-    assert (notices, warnings) == ([], ["could not move the device"])
+    assert notices == [S.REFUSED_LINE_FULL]
+    assert warnings == ["could not move the device (shown)"]
 
 
 def test_an_accepted_address_goes_onto_the_device() -> None:

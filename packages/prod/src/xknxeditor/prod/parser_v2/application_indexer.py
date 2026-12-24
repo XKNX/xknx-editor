@@ -31,7 +31,7 @@ from xknxeditor.namespaces.intermediate.segment_base_t import SegmentBase
 from .allocator import Allocator
 
 if TYPE_CHECKING:
-    from .encode import MemWrite, PropWrite, TypedPropertyKey
+    from .encode import MemWrite, PropWrite, SharedPlaces, TypedPropertyKey
     from .ui.channel_parameters import ChannelLayout
 
 
@@ -75,6 +75,7 @@ class ApplicationIndexer:
         "scope_places",
         "scope_writes",
         "script",
+        "shared_places",
         "stored_bits",
         "stored_cells",
     )
@@ -106,6 +107,8 @@ class ApplicationIndexer:
         # writes of module scopes by what they depend on; and what module instances decoded,
         # by the identity of their writes and of the bytes they read (all held).
         self.stored_cells: dict[tuple[str, int], frozenset[str]] | None = None
+        # Which places several parameters can use (see encode.SharedPlaces).
+        self.shared_places: SharedPlaces | None = None
         # The bits of the bytes in ``stored_cells`` the parameters are stored at (stored_bit_mask).
         self.stored_bits: dict[str, bytes] | None = None
         self.own_properties: (

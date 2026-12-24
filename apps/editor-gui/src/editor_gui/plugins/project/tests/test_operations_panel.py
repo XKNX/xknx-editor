@@ -272,7 +272,7 @@ def _test_plugin(
             can_reach_bus=lambda: True,
             evaluate_device=evaluate_device,
             xknx=object(),
-            take_refusal=lambda: None,
+            take_refusal=lambda **_: None,
         ),
         project=SimpleNamespace(
             edits=frozenset,
@@ -314,10 +314,13 @@ def test_a_failed_test_shows_the_error_as_the_operations_list() -> None:
     device: Any = plugin._api.project.find_device_by_node_id(1)  # pyright: ignore[reportPrivateUsage]
     plugin._eval_device(device, DownloadScope.FULL)  # pyright: ignore[reportPrivateUsage]
     plugin.program_queue.tick()
-    message = product_message("Firmware passt nicht")
-    evaluations[0].set_exception(CompareMismatch(message))
-    # Its text without the exception's class name in front.
-    assert shown == [("error", "1.1.5  Dimmer", S.SCOPE_FULL, message)]
+    message = "Firmware passt nicht."
+    evaluations[0].set_exception(
+        CompareMismatch(product_message(message), product_text=message)
+    )
+    # The manufacturer's text, marked as such in the editor's language.
+    text = S.PRODUCT_MESSAGE.format(text="Firmware passt nicht")
+    assert shown == [("error", "1.1.5  Dimmer", S.SCOPE_FULL, text)]
 
 
 def test_test_programming_waits_in_the_queue_while_the_bus_is_busy() -> None:
@@ -449,7 +452,7 @@ def test_a_result_of_an_edited_project_is_outdated_by_the_next_edit() -> None:
     device = project.find_device_by_node_id(1)
     plugin._eval_device(device, DownloadScope.FULL)  # pyright: ignore[reportPrivateUsage]
     evaluations[0].set_result("report")
-    changed: Any = shown[0][-1]
+    changed: Any = shown[0][-2]
     assert changed() is False
     project.revision += 1
     assert changed() is False
@@ -471,7 +474,7 @@ def test_a_result_is_outdated_by_a_later_change(change: str) -> None:
     device = project.find_device_by_node_id(1)
     plugin._eval_device(device, DownloadScope.FULL)  # pyright: ignore[reportPrivateUsage]
     evaluations[0].set_result("report")
-    changed: Any = shown[0][-1]
+    changed: Any = shown[0][-2]
     assert changed() is False
     queue = plugin.program_queue
 
@@ -850,7 +853,9 @@ def test_waiting_download_rejects_retargeting(change: str, test: bool) -> None:
     elif change == "address":
         device.individual_address = "1.1.6"
     else:
-        device.app = SimpleNamespace(id="other")
+        device.app = SimpleNamespace(
+            id="other", facts=SimpleNamespace(is_secure_enabled=False)
+        )
     following = plugin.operations.enqueue_program(
         1, DownloadScope.FULL, origin="MCP", test=True
     )
@@ -1006,7 +1011,11 @@ def test_device_info_does_not_follow_a_project_switch(switch: str) -> None:
     plugin: Any = _test_plugin(busy, [], [])
     project = plugin._api.project
     device = project.find_device_by_node_id(1)
-    device.app = SimpleNamespace(id="M-00FA_A-A012-51-9712", name="Dimmer")
+    device.app = SimpleNamespace(
+        id="M-00FA_A-A012-51-9712",
+        name="Dimmer",
+        facts=SimpleNamespace(is_secure_enabled=False),
+    )
     recorded: list[int] = []
     project.set_device_commissioning = lambda n, **kw: recorded.append(n)
     project.group_address_style = "ThreeLevel"

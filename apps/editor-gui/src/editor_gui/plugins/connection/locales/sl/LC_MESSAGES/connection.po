@@ -649,3 +649,78 @@ msgstr "Datoteke ni bilo mogoče zapisati: {error}"
 
 msgid "Device {device} is queued for programming or is being programmed. Wait for it to finish or cancel the operation."
 msgstr "Naprava {device} čaka v vrsti za programiranje ali se že programira. Počakajte, da se programiranje konča, ali prekličite postopek."
+
+msgid "Not connected to the bus. Connect in the Gateway menu first."
+msgstr "Ni povezave z vodilom. Najprej se povežite v meniju Prehod."
+
+msgid "Nothing was written to the bus, because Block Bus Writes is on (Settings > Connection)."
+msgstr "Na vodilo ni bilo nič zapisano, ker je vklopljeno »Blokiraj pisanje na vodilo« (Nastavitve > Povezava)."
+
+msgid "The editor can only read this DALI gateway so far. Nothing was written to it."
+msgstr "Urejevalnik lahko ta prehod DALI zaenkrat samo bere. Vanj ni bilo nič zapisano."
+
+msgid "The operation was not started, because the project was closed."
+msgstr "Postopek ni bil zagnan, ker je bil projekt zaprt."
+
+msgid "Another operation is running on the bus. Try again when it has ended."
+msgstr "Na vodilu poteka drug postopek. Poskusite znova, ko se konča."
+
+msgid "{device} has no individual address. Give it one first."
+msgstr "{device} nima fizičnega naslova. Najprej ga dodelite."
+
+msgid "The individual address {device} has now is missing. Enter it first."
+msgstr "Manjka fizični naslov, ki ga ima {device} zdaj. Najprej ga vnesite."
+
+msgid "{device} can only be programmed with the manufacturer's plug-in."
+msgstr "{device} je mogoče programirati samo z vtičnikom proizvajalca."
+
+msgid "Programming only the individual address cannot be tested."
+msgstr "Programiranja samo fizičnega naslova ni mogoče preizkusiti."
+
+msgid "The operation was not started, because the way to the device could not be prepared: {error}"
+msgstr "Postopek ni bil zagnan, ker poti do naprave ni bilo mogoče pripraviti: {error}"
+
+msgid "The loaded keyring has no key for {device}, so the device is accessed without KNX Secure. If it was commissioned securely, load its keyring first."
+msgstr "Naložena zbirka ključev nima ključa za {device}, zato dostop do naprave poteka brez KNX Secure. Če je bila v obratovanje dana varno, najprej naložite njeno zbirko ključev."
+
+msgid "The value was not sent to {address}: no securely commissioned device can send it. Commission a device that sends to this address first."
+msgstr "Vrednost ni bila poslana na {address}: ne more je poslati nobena naprava, varno dana v obratovanje. Najprej dajte v obratovanje napravo, ki pošilja na ta naslov."
+
+msgid "{address} was not read: no securely commissioned device can send the request. Commission a device that sends to this address first."
+msgstr "Naslov {address} ni bil prebran: zahteve ne more poslati nobena naprava, varno dana v obratovanje. Najprej dajte v obratovanje napravo, ki pošilja na ta naslov."
+
+msgid "The device {sender} did not send the secured telegram to {address}: {error}"
+msgstr "Naprava {sender} ni poslala zaščitenega telegrama na {address}: {error}"
+
+msgid "The telegram is damaged and was not sent."
+msgstr "Telegram je poškodovan in ni bil poslan."
+
+msgid "Nothing was sent, because the group address is protected (Settings > Connection)."
+msgstr "Nič ni bilo poslano, ker je skupinski naslov zaščiten (Nastavitve > Povezava)."
+
+msgid "The interface did not confirm the telegram. Check the connection to the bus."
+msgstr "Vmesnik ni potrdil telegrama. Preverite povezavo z vodilom."
+
+msgid "The telegram was not sent: {error}"
+msgstr "Telegram ni bil poslan: {error}"
+
+msgid "The DALI gateway {address} did not keep everything that was written. Repeat the operation."
+msgstr "Prehod DALI {address} ni ohranil vsega, kar je bilo zapisano. Ponovite postopek."
+
+msgid "No gateway address is set. Enter one or choose an interface in the Gateway menu."
+msgstr "Naslov prehoda ni nastavljen. Vnesite ga ali izberite vmesnik v meniju Prehod."
+
+msgid "Could not connect to {target}: {error}"
+msgstr "Povezava z {target} ni uspela: {error}"
+
+msgid "No KNX interface was found on the network. Check that it is switched on, or enter its address in the Gateway menu."
+msgstr "V omrežju ni bilo mogoče najti vmesnika KNX. Preverite, ali je vklopljen, ali vnesite njegov naslov v meniju Prehod."
+
+msgid "The search for KNX interfaces failed: {error}"
+msgstr "Iskanje vmesnikov KNX ni uspelo: {error}"
+
+msgid "The USB interface {interface} is not plugged in. Plug it in or choose another connection."
+msgstr "Vmesnik USB {interface} ni priključen. Priključite ga ali izberite drugo povezavo."
+
+msgid "{entry} is no group address and is not protected. Correct the protected group addresses in Settings > Connection."
+msgstr "{entry} ni skupinski naslov in ni zaščiten. Popravite zaščitene skupinske naslove v Nastavitve > Povezava."

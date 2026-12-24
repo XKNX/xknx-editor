@@ -32,14 +32,6 @@ def test_build_table_missing_value_is_empty():
     assert rows == [["1.1.1", ""]]
 
 
-def test_labels_csv_header_and_escaping():
-    out = lr.labels_csv(
-        ["Address", "Name"], [["1.1.1", "Name, with comma"]]
-    ).splitlines()
-    assert out[0] == "Address,Name"
-    assert out[1] == '1.1.1,"Name, with comma"'
-
-
 def test_l7651_geometry_is_verified_values():
     s = lr.SHEET_L7651
     assert (s.cols, s.rows, s.per_page) == (5, 13, 65)

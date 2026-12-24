@@ -65,7 +65,7 @@ def _service(monkeypatch: pytest.MonkeyPatch) -> Any:
         all_bus_interface_group_addresses=lambda pid: {
             2: {"BI-0": [_OWN], "BI-1": [_TUNNEL], "BI-2": [_SPARE]}
         },
-        additional_addresses_in_use=lambda pid: {2: {1}},
+        additional_addresses_in_use=lambda pid: {2: {1: "1.1.200"}},
     )
     return service
 
