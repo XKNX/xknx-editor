@@ -4,7 +4,7 @@ from collections.abc import (
     Iterable,
     Mapping,
 )
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 from typing import TYPE_CHECKING, NamedTuple
 
 from editor_gui.concurrency import (
@@ -43,6 +43,7 @@ if TYPE_CHECKING:
     from xknxeditor.proj.core.service import (
         DeviceLinkInfo,
         ForcedSecurity,
+        LinkInfo,
         WrittenByAnotherProgramFrom,
     )
 
@@ -103,6 +104,19 @@ def _effective_flags(
         write=pick(link.write, default.write),
         transmit=pick(link.transmit, default.transmit),
         update=pick(link.update, default.update),
+    )
+
+
+@dataclass
+class _LinkReads:
+    """The links read since the project changed last (see ``_stored_links``)."""
+
+    # The last step of the project they were read at.
+    cursor: int
+    # The devices one com-object was read of already.
+    devices: set[int] = field(default_factory=set[int])
+    links: "dict[int, list[LinkInfo]]" = field(
+        default_factory=dict[int, "list[LinkInfo]"]
     )
 
 
@@ -409,8 +423,32 @@ class GroupLinksMixin(Declared):
                 group_address_id=link.group_address_id,
                 is_sending=link.is_sending,
             )
-            for link in self._svc.com_object_links(self._pid, com_object_db_id)
+            for link in self._stored_links(self._pid, com_object_db_id)
         ]
+
+    def _stored_links(self, pid: str, com_object_db_id: int) -> "list[LinkInfo]":
+        """The links of a com-object. The second one asked for of a device reads those of the
+        whole device, for the others: a view shows them all, while an edit asks for one object
+        and changes the project, which outdates what was read."""
+        # Also by the last step: some edits make several before the revision moves.
+        cursor = self._svc.cursor(pid)
+        revision, reads = self._revision_cache.get("link_reads", (None, None))
+        if (
+            not isinstance(reads, _LinkReads)
+            or revision != self.revision
+            or reads.cursor != cursor
+        ):
+            reads = _LinkReads(cursor)
+            self._revision_cache["link_reads"] = (self.revision, reads)
+        if com_object_db_id not in reads.links:
+            device_id, links = self._svc.com_object_links_with_device(
+                pid, com_object_db_id, reads.devices
+            )
+            if device_id is None:
+                return []
+            reads.devices.add(device_id)
+            reads.links.update(links)
+        return reads.links[com_object_db_id]
 
     def group_address_names(self) -> dict[int, str]:
         """Map of group-address value (16-bit int) -> name, for labelling read-out addresses."""
