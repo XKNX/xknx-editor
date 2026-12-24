@@ -259,6 +259,23 @@ def edit_being_stored() -> bool:
     )
 
 
+def leave_text_field() -> bool:
+    """End the typing in a text field of the window being drawn, as clicking elsewhere does: the
+    field reports its edit when it is drawn next, also in this frame. Whether there was one."""
+    context = imgui.get_current_context()
+    window = context.active_id_window
+    # The bindings type both as non-optional, but they are None without an active text field.
+    if (
+        context.active_id == 0
+        or window is None  # pyright: ignore[reportUnnecessaryComparison]
+        or window.root_window.id_ != imgui.internal.get_current_window().root_window.id_
+        or imgui.internal.get_input_text_state(context.active_id) is None  # pyright: ignore[reportUnnecessaryComparison]
+    ):
+        return False
+    imgui.internal.clear_active_id()
+    return True
+
+
 # The dialog of a Program press keeps its identity while its title follows the case.
 _PROGRAM_DIALOG_ID = "###program_device"
 # The memory preview's button: FontAwesome 4 "eye" (the icon font the app loads).

@@ -11,6 +11,7 @@ from imgui_bundle import imgui
 
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui import name_focus
+from editor_gui.plugins.project.ui.finished_edit import finished_edit
 from editor_gui.plugins.project.ui.status_field import (
     line_combo,
     status_combo,
@@ -38,7 +39,10 @@ class SpaceDetailsPanel:
             None
         ),
         on_set_current_line: Callable[[int, int | None], None] = lambda _i, _l: None,
+        get_session: Callable[[], int] = lambda: 0,
     ) -> None:
+        """``get_session`` is the project session the space ids belong to."""
+        self._get_session = get_session
         self._on_rename = on_rename
         self._on_set_description = on_set_description
         self._on_set_number = on_set_number
@@ -48,17 +52,25 @@ class SpaceDetailsPanel:
         self._line_choices = line_choices
         self._get_current_line = get_current_line
         self._on_set_current_line = on_set_current_line
-        self._space_id: int | None = None
+        self._key: tuple[int, int] | None = None
         self._name = ""
         self._description = ""
         self._number = ""
 
     def render(self, space: SpaceInfo) -> None:
-        if self._space_id != space.id:
-            self._space_id = space.id
+        key = (self._get_session(), space.id)
+        if self._key != key:
+            self._key = key
             self._name = space.name
             self._description = space.description
             self._number = space.number
+        # The fields of each space are items of their own: a text being typed does not go on in the
+        # field of the space shown next.
+        imgui.push_id(str(key))
+        self._fields(space)
+        imgui.pop_id()
+
+    def _fields(self, space: SpaceInfo) -> None:
         label_width = label_column_width(
             S.CONFIGURE_NAME,
             S.SPACE_USE,
@@ -129,9 +141,10 @@ class SpaceDetailsPanel:
     def _name_field(self, space: SpaceInfo) -> None:
         imgui.set_next_item_width(-1)
         name_focus.focus_name_field()
-        _, self._name = limited_input("##space_name", self._name, MAX_NAME)
+        before = self._name
+        _, self._name = limited_input("##space_name", before, MAX_NAME)
         name_focus.select_name()
-        if imgui.is_item_deactivated_after_edit():
+        if finished_edit(before, self._name):
             name = self._name.strip()
             # A space keeps a name: an emptied field goes back to the current one.
             if name and name != space.name:
@@ -144,11 +157,12 @@ class SpaceDetailsPanel:
         height = (
             imgui.get_text_line_height() * 2 + imgui.get_style().frame_padding.y * 2
         )
+        before = self._description
         _, self._description = imgui.input_text_multiline(
-            "##space_description", self._description, imgui.ImVec2(-1, height)
+            "##space_description", before, imgui.ImVec2(-1, height)
         )
         if (
-            imgui.is_item_deactivated_after_edit()
+            finished_edit(before, self._description)
             and self._description != space.description
         ):
             self._on_set_description(space.id, self._description)
@@ -157,8 +171,11 @@ class SpaceDetailsPanel:
 
     def _number_field(self, space: SpaceInfo) -> None:
         imgui.set_next_item_width(-1)
-        _, self._number = limited_input("##space_number", self._number, MAX_NAME)
-        if imgui.is_item_deactivated_after_edit() and self._number != space.number:
-            self._on_set_number(space.id, self._number.strip())
+        before = self._number
+        _, self._number = limited_input("##space_number", before, MAX_NAME)
+        if finished_edit(before, self._number):
+            number = self._number.strip()
+            if number != space.number:
+                self._on_set_number(space.id, number)
         if not imgui.is_item_active() and self._number != space.number:
             self._number = space.number
