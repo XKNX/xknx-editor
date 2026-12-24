@@ -464,7 +464,7 @@ class FrameMixin(Declared):
         self._keyring_plugin.render_window()
         self._backups_plugin.render_window()
         self._home_assistant_plugin.render_window()
-        # The Signing Key dialog asked for from the Signing menu.
+        # The Signing Key dialog asked for from Settings or the command palette.
         if self._signing_plugin.take_open_request():
             imgui.open_popup(S.SIGNING_KEY_TITLE)
         self._render_signing_key_modal()

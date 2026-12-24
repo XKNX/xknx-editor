@@ -1915,8 +1915,11 @@ msgstr "Dialóg na výber súboru sa nedá otvoriť. Nenašli sa požadované pr
 msgid "No Signing Key"
 msgstr "Žiadny podpisový kľúč"
 
-msgid "No valid signing key is set, so the exported .knxproj will not have a valid signature and ETS will reject it on import. Set a signing key under the Signing menu, or export without a valid signature."
-msgstr "Nie je nastavený platný podpisový kľúč, takže exportovaný .knxproj nebude mať platný podpis a ETS ho pri importe odmietne. Nastavte podpisový kľúč v ponuke Podpis alebo exportujte bez platného podpisu."
+msgid "No signing key is set, so ETS will reject the exported file. ETS checks project files with this key; the editor can read it from your own ETS installation. Set it now, or later under {place}. Without it, the editor can still open the file."
+msgstr "Nie je nastavený podpisový kľúč, takže ETS exportovaný súbor odmietne. ETS týmto kľúčom kontroluje súbory projektov; editor ho vie načítať z vašej vlastnej inštalácie ETS. Nastavte ho teraz alebo neskôr v {place}. Aj bez neho môže súbor otvoriť editor."
+
+msgid "ETS will reject this file: it has to be signed with a signing key, and none was set for the export. The editor can still open it. For ETS, set the key under {place} and export the project again."
+msgstr "ETS tento súbor odmietne: musí byť podpísaný podpisovým kľúčom a pri exporte žiadny nebol nastavený. Editor ho otvoriť môže. Pre ETS nastavte kľúč v {place} a exportujte projekt znova."
 
 msgid "Export Anyway"
 msgstr "Napriek tomu exportovať"

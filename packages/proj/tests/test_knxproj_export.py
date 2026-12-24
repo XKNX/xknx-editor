@@ -23,7 +23,12 @@ from xknxeditor.proj import (
     export_knxproj,
     import_knxproj,
 )
-from xknxeditor.proj.core.knxproj_signing import verify_directory_signature
+from xknxeditor.proj.core.knxproj_signing import (
+    current_signing_key,
+    reset_signing_key,
+    set_signing_key,
+    verify_directory_signature,
+)
 from xknxeditor.proj.db import make_engine, url_for
 from xknxeditor.proj.models import (
     Device,
@@ -1343,6 +1348,24 @@ def test_export_summary_marks_certificate(tmp_path: Path) -> None:
 
     assert result.certificate is True
     assert result.signed is True
+
+
+def test_export_result_tells_of_a_missing_signing_key(tmp_path: Path) -> None:
+    """The archive looks signed with the built-in placeholder key too, but ETS rejects it."""
+    src = tmp_path / "src.xknx"
+    svc = ProjectService()
+    svc.close(svc.create(src, "P-KEY"))
+    reset_signing_key()
+
+    assert export_knxproj(src, tmp_path / "without.knxproj").placeholder_key is True
+
+    modulus, private_exponent, _public = current_signing_key()
+    set_signing_key(modulus, private_exponent, 3)
+    try:
+        result = export_knxproj(src, tmp_path / "with.knxproj")
+    finally:
+        reset_signing_key()
+    assert result.placeholder_key is False
 
 
 def test_certificate_export_writes_validation_and_info(tmp_path: Path) -> None:

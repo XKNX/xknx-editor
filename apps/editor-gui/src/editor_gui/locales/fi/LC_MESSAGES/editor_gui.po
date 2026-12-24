@@ -1822,8 +1822,11 @@ msgstr "Tiedostovalintaa ei voi avata. Tarvittavia ohjelmia ei löytynyt:\n{prog
 msgid "No Signing Key"
 msgstr "Ei allekirjoitusavainta"
 
-msgid "No valid signing key is set, so the exported .knxproj will not have a valid signature and ETS will reject it on import. Set a signing key under the Signing menu, or export without a valid signature."
-msgstr "Kelvollista allekirjoitusavainta ei ole asetettu, joten viedyllä .knxproj-tiedostolla ei ole kelvollista allekirjoitusta ja ETS hylkää sen tuonnissa. Aseta allekirjoitusavain Allekirjoitus-valikosta tai vie ilman kelvollista allekirjoitusta."
+msgid "No signing key is set, so ETS will reject the exported file. ETS checks project files with this key; the editor can read it from your own ETS installation. Set it now, or later under {place}. Without it, the editor can still open the file."
+msgstr "Allekirjoitusavainta ei ole asetettu, joten ETS hylkää viedyn tiedoston. ETS tarkistaa projektitiedostot tällä avaimella; editori voi lukea sen omasta ETS-asennuksestasi. Aseta se nyt tai myöhemmin kohdassa {place}. Editori voi avata tiedoston myös ilman sitä."
+
+msgid "ETS will reject this file: it has to be signed with a signing key, and none was set for the export. The editor can still open it. For ETS, set the key under {place} and export the project again."
+msgstr "ETS hylkää tämän tiedoston: se on allekirjoitettava allekirjoitusavaimella, eikä sellaista ollut asetettu viennin aikana. Editori voi silti avata sen. Aseta avain ETS:ää varten kohdassa {place} ja vie projekti uudelleen."
 
 msgid "Export Anyway"
 msgstr "Vie silti"

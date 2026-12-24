@@ -1801,8 +1801,11 @@ msgstr "ファイルダイアログを開けません。必要なプログラム
 msgid "No Signing Key"
 msgstr "署名キーがありません"
 
-msgid "No valid signing key is set, so the exported .knxproj will not have a valid signature and ETS will reject it on import. Set a signing key under the Signing menu, or export without a valid signature."
-msgstr "有効な署名キーが設定されていないため、エクスポートした .knxproj には有効な署名が付かず、ETS はインポート時に拒否します。署名メニューで署名キーを設定するか、有効な署名なしでエクスポートしてください。"
+msgid "No signing key is set, so ETS will reject the exported file. ETS checks project files with this key; the editor can read it from your own ETS installation. Set it now, or later under {place}. Without it, the editor can still open the file."
+msgstr "署名キーが設定されていないため、ETS はエクスポートしたファイルを拒否します。ETS はこのキーでプロジェクトファイルを確認します。エディターは、お使いの ETS のインストールからキーを読み取れます。今すぐ設定するか、後で {place} で設定してください。キーがなくても、エディターではファイルを開けます。"
+
+msgid "ETS will reject this file: it has to be signed with a signing key, and none was set for the export. The editor can still open it. For ETS, set the key under {place} and export the project again."
+msgstr "ETS はこのファイルを拒否します。署名キーによる署名が必要ですが、エクスポート時に設定されていませんでした。エディターでは開けます。ETS で使うには、{place} でキーを設定し、プロジェクトをもう一度エクスポートしてください。"
 
 msgid "Export Anyway"
 msgstr "それでもエクスポート"

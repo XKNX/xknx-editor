@@ -641,7 +641,8 @@ class ExportSigningMixin(Declared):
 
     def _render_signing_warning_modal(self) -> None:
         """One-time warning before an export whose folder signature would use a placeholder key:
-        ETS rejects such a file on import. Shown once per session; confirming re-runs the export."""
+        ETS rejects such a file on import. Shown once per session; confirming re-runs the export,
+        and so does closing the Signing Key dialog opened from here once a key is set."""
         pending = self._signing_warning_pending
         if (
             pending is not None
@@ -659,17 +660,30 @@ class ExportSigningMixin(Declared):
             end_dialog()
             return
         imgui.push_style_color(imgui.Col_.text, imgui.ImVec4(0.85, 0.7, 0.3, 1.0))
-        imgui.text_wrapped(S.SIGNING_WARNING_TEXT)
+        imgui.text_wrapped(S.SIGNING_WARNING_TEXT.format(place=S.SIGNING_KEY_PLACE))
         imgui.pop_style_color()
-        clicked = dialog_buttons(S.SIGNING_WARNING_EXPORT_ANYWAY, S.BTN_CANCEL)
+        clicked = dialog_buttons(
+            S.SIGNING_KEY_BUTTON, S.SIGNING_WARNING_EXPORT_ANYWAY, S.BTN_CANCEL
+        )
         if clicked == 0:
-            self._signing_warning_acknowledged = True
+            imgui.open_popup(S.SIGNING_KEY_TITLE)
+        # Child modal: closing it returns to this warning.
+        setting_key = imgui.is_popup_open(S.SIGNING_KEY_TITLE)
+        self._render_signing_key_modal()
+        key_set = (
+            setting_key
+            and not imgui.is_popup_open(S.SIGNING_KEY_TITLE)
+            and not signing_key_is_placeholder()
+        )
+        if clicked == 1 or key_set:
+            if not key_set:
+                self._signing_warning_acknowledged = True
             self._signing_warning_pending = None
             imgui.close_current_popup()
             end_dialog()
             self._do_export_knxproj(*pending)
             return
-        if clicked == 1:
+        if clicked == 2:
             self._signing_warning_pending = None
             imgui.close_current_popup()
         end_dialog()
@@ -792,11 +806,11 @@ class ExportSigningMixin(Declared):
             )
 
     def _render_signing_key_modal(self) -> None:
-        """Signing-key manager (view/edit/save/extract) as a dialog, opened from the Signing menu
-        or from the export dialog.
+        """Signing-key manager (view/edit/save/extract) as a dialog, opened from Settings,
+        the command palette, the export dialog or the warning about a missing key.
 
-        From the export dialog it is rendered inside that modal's scope so it stacks on top;
-        closing it returns to the export dialog without cancelling the export."""
+        From the last two it is rendered inside that modal's scope so it stacks on top;
+        closing it returns to that dialog without cancelling the export."""
         if not begin_dialog(S.SIGNING_KEY_TITLE, width=40.0 * 16.0):
             return
         self._signing_plugin.render_contents()

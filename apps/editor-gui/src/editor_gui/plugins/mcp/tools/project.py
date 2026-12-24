@@ -2403,8 +2403,11 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         """Export the open project to a .knxproj archive at ``dest`` (with manufacturer bundle), in
         the format of the ``export_format`` setting (project/23 by default, or project/20).
         The current PowerTool plugin blob is included after consistency validation.
-        Returns {status, dest} plus an optional
-        ``warning``. ``status="incomplete"`` means
+        Returns {status, dest, signed} plus an optional
+        ``warning``. ``signed`` is false when ETS will reject the file because no signing key is
+        set (see keys_status; set one with signing_key_extract and export again) or may reject it
+        because of the unsigned_files; the editor can still open it.
+        ``status="incomplete"`` means
         manufacturer references are missing — ETS may reject the archive, so inspect the warning.
         ``unsigned_files`` (only when not empty) lists files of the archive whose names have
         characters (e.g. Cyrillic or Japanese) the file order, and so the folder signature, could
@@ -2496,6 +2499,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         out: dict[str, Any] = {
             "status": "incomplete" if missing_refs else "exported",
             "dest": dest,
+            "signed": result.signed and not result.placeholder_key,
         }
         if unsigned_files:
             out["unsigned_files"] = unsigned_files

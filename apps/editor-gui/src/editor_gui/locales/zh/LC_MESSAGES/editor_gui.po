@@ -1801,8 +1801,11 @@ msgstr "无法打开文件对话框。未找到所需程序：\n{programs}\n\n�
 msgid "No Signing Key"
 msgstr "没有签名密钥"
 
-msgid "No valid signing key is set, so the exported .knxproj will not have a valid signature and ETS will reject it on import. Set a signing key under the Signing menu, or export without a valid signature."
-msgstr "未设置有效的签名密钥，因此导出的 .knxproj 将没有有效签名，ETS 在导入时会拒绝它。请在“签名”菜单中设置签名密钥，或在没有有效签名的情况下导出。"
+msgid "No signing key is set, so ETS will reject the exported file. ETS checks project files with this key; the editor can read it from your own ETS installation. Set it now, or later under {place}. Without it, the editor can still open the file."
+msgstr "未设置签名密钥，因此 ETS 会拒绝导出的文件。ETS 使用此密钥检查项目文件；编辑器可以从您自己的 ETS 安装中读取它。请现在设置，或稍后在 {place} 中设置。没有密钥时，编辑器仍可打开该文件。"
+
+msgid "ETS will reject this file: it has to be signed with a signing key, and none was set for the export. The editor can still open it. For ETS, set the key under {place} and export the project again."
+msgstr "ETS 会拒绝此文件：它必须用签名密钥签名，而导出时未设置密钥。编辑器仍可打开它。如需用于 ETS，请在 {place} 中设置密钥，然后重新导出项目。"
 
 msgid "Export Anyway"
 msgstr "仍然导出"
