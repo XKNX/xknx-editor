@@ -256,7 +256,7 @@ async def test_library_tools_batch_and_bus_payloads(tmp_path):
                 ("project_program_mdt_symbols", {"include_defaults": True}),
             ):
                 result = await _data(client, tool, device_address="1.1.3", **kw)
-                assert result == 36 or len(result) == 36
+                assert result.get("written") == 36 or len(result["equal"]) == 36
             assert (
                 ctx.api.connection.run_mdt_symbols.call_args_list[1].kwargs[
                     "synchronize"
