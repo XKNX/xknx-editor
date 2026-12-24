@@ -2902,6 +2902,17 @@ msgstr "Zhvendos grupin e mesëm"
 msgid "The group has no free group address."
 msgstr "Grupi nuk ka asnjë adresë grupi të lirë."
 
+msgid "There is no free group address left."
+msgstr "Nuk ka mbetur asnjë adresë grupi e lirë."
+
+msgid "The project has no such group object."
+msgstr "Projekti nuk e ka këtë objekt grupi."
+
+msgid "{count} object got no group address:"
+msgid_plural "{count} objects got no group address:"
+msgstr[0] "{count} objekt nuk mori adresë grupi:"
+msgstr[1] "{count} objekte nuk morën adresë grupi:"
+
 msgid "The main group has no free middle group."
 msgstr "Grupi kryesor nuk ka asnjë grup të mesëm të lirë."
 

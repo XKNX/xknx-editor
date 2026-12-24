@@ -2937,6 +2937,19 @@ msgstr "Premik srednje skupine"
 msgid "The group has no free group address."
 msgstr "Skupina nima prostega skupinskega naslova."
 
+msgid "There is no free group address left."
+msgstr "Ni več prostega skupinskega naslova."
+
+msgid "The project has no such group object."
+msgstr "Projekt nima tega komunikacijskega objekta."
+
+msgid "{count} object got no group address:"
+msgid_plural "{count} objects got no group address:"
+msgstr[0] "{count} objekt ni dobil skupinskega naslova:"
+msgstr[1] "{count} objekta nista dobila skupinskega naslova:"
+msgstr[2] "{count} objekti niso dobili skupinskega naslova:"
+msgstr[3] "{count} objektov ni dobilo skupinskega naslova:"
+
 msgid "The main group has no free middle group."
 msgstr "Glavna skupina nima proste srednje skupine."
 

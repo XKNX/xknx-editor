@@ -2906,6 +2906,18 @@ msgstr "Mover grupo intermedio"
 msgid "The group has no free group address."
 msgstr "El grupo no tiene ninguna dirección de grupo libre."
 
+msgid "There is no free group address left."
+msgstr "No queda ninguna dirección de grupo libre."
+
+msgid "The project has no such group object."
+msgstr "El proyecto no tiene este objeto de grupo."
+
+msgid "{count} object got no group address:"
+msgid_plural "{count} objects got no group address:"
+msgstr[0] "{count} objeto no recibió dirección de grupo:"
+msgstr[1] "{count} de objetos no recibieron dirección de grupo:"
+msgstr[2] "{count} objetos no recibieron dirección de grupo:"
+
 msgid "The main group has no free middle group."
 msgstr "El grupo principal no tiene ningún grupo intermedio libre."
 
