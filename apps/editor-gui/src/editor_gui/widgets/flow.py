@@ -39,15 +39,20 @@ def right_edge() -> float:
     return right
 
 
-def fits_beside(width: float, spacing: float | None = None) -> bool:
+def fits_beside(
+    width: float, spacing: float | None = None, right: float | None = None
+) -> bool:
     """Whether an item ``width`` wide fits right of the previous item before the window's
-    edge."""
+    edge, or before ``right`` (screen x), e.g. the edge of a table cell."""
     gap = imgui.get_style().item_spacing.x if spacing is None else spacing
-    return imgui.get_item_rect_max().x + gap + width <= right_edge()
+    edge = right_edge() if right is None else right
+    return imgui.get_item_rect_max().x + gap + width <= edge
 
 
-def same_line_if_fits(width: float, spacing: float | None = None) -> None:
-    """Put the next item, ``width`` wide, beside the previous one if it fits there, else at the
-    start of the next line."""
-    if fits_beside(width, spacing):
+def same_line_if_fits(
+    width: float, spacing: float | None = None, right: float | None = None
+) -> None:
+    """Put the next item, ``width`` wide, beside the previous one if it fits there (see
+    :func:`fits_beside`), else at the start of the next line."""
+    if fits_beside(width, spacing, right):
         imgui.same_line(0.0, -1.0 if spacing is None else spacing)
