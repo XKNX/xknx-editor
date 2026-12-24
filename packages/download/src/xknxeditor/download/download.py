@@ -1327,7 +1327,10 @@ async def download(
     try:
         for attempt, memory_cap in enumerate(memory_caps):
             manager = _connection_manager(xknx, address, security)
+            failed = runner
             runner = new_runner(image, manager, memory_cap, application_loaded)
+            if failed is not None:
+                runner.repeats(failed)
             try:
                 await runner.run(progress, memory_progress)
                 used_memory_cap = memory_cap
