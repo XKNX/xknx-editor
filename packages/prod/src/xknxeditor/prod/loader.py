@@ -169,7 +169,8 @@ def parse_ahead(
     """Parse the application XMLs of ``source`` into the cache in helper processes, before
     :func:`load` gets the result as ``parsed``: the caller does something else meanwhile. Nothing
     is parsed when they do not need helper processes, as it would only take turns with the caller
-    then. The other arguments are those of :func:`load`."""
+    then. A helper process that fails is no warning yet: :func:`load` parses what it left, and tells
+    when that fails too. The other arguments are those of :func:`load`."""
     with Archive(source, require_catalog=False) as archive:
         sizes, readers = _application_members(archive)
         share = _ParsedShare(parsed_share, sum(sizes.values()))
@@ -179,6 +180,7 @@ def parse_ahead(
             cancel=cancel,
             progress=progress,
             parsed_bytes=share if parsed_share is not None else None,
+            failure_level=logging.DEBUG,
         )
         return _parsed_by_workers(readers, prepared)
 

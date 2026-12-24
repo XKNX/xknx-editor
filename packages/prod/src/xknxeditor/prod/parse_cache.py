@@ -632,12 +632,14 @@ def fill_cache(
     cancel: threading.Event | None = None,
     progress: Callable[[int, int], None] | None = None,
     parsed_bytes: Callable[[int], None] | None = None,
+    failure_level: int = logging.WARNING,
 ) -> PreparedApplications:
     """Find cache entries and parse sufficiently many uncached XMLs in workers.
 
     Keep the largest misses up to a fixed byte budget so hashing and parsing can reuse their
     XML. An archive read error is reported to the caller. Progress reports worker results;
-    existing cache hits count when the caller loads them in-process.
+    existing cache hits count when the caller loads them in-process. A worker that fails is logged
+    with ``failure_level``; what it left is not in the result.
     """
     prepared = PreparedApplications()
     if not worker_processes([size for size, _read in xmls]):
@@ -679,7 +681,7 @@ def fill_cache(
             initargs=(counter, _tree_code[0]),
         )
     except (OSError, RuntimeError, ValueError) as exc:
-        logger.warning("parallel application parsing failed: %s", exc)
+        logger.log(failure_level, "parallel application parsing failed: %s", exc)
         return prepared
 
     def tick() -> None:
@@ -692,7 +694,7 @@ def fill_cache(
         try:
             headers = finished.result()
         except Exception as exc:
-            logger.warning("parallel application parsing failed: %s", exc)
+            logger.log(failure_level, "parallel application parsing failed: %s", exc)
             return False
         path = running.pop(finished)
         prepared.worker_parsed[path] = headers
@@ -715,7 +717,9 @@ def fill_cache(
             try:
                 running[pool.submit(_parse_into_cache, xml, cache_dir)] = path
             except (OSError, RuntimeError, ValueError) as exc:
-                logger.warning("parallel application parsing failed: %s", exc)
+                logger.log(
+                    failure_level, "parallel application parsing failed: %s", exc
+                )
                 return prepared
             del xml
         while running and finish_one():

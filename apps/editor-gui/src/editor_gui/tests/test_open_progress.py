@@ -71,3 +71,23 @@ def test_an_import_shows_how_far_the_product_data_is() -> None:
     ]
     assert service.product_import_share is None
     assert service.product_import_progress is None
+
+
+def test_cancel_is_still_shown_when_progress_was_just_being_told() -> None:
+    shown: list[str] = []
+    cancel = threading.Event()
+
+    def set_progress(_fraction: float | None, stage: str = "", **_: Any) -> None:
+        shown.append(stage)
+        if (
+            not cancel.is_set()
+        ):  # Cancel is pressed at this very moment, on the UI thread
+            cancel.set()
+            shown[-1:] = [S.PROGRESS_CANCELLING, stage]
+
+    service = _Importing()
+    app = SimpleNamespace(set_progress=set_progress, _project_service=service)
+    with KnxGuiApp._showing_product_import(cast(Any, app), cancel):
+        assert service.product_import_share is not None
+        service.product_import_share(0.5)
+    assert shown[-1] == S.PROGRESS_CANCELLING

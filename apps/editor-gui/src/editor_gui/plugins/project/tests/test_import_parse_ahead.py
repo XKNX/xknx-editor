@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import threading
 import time
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
@@ -145,3 +146,43 @@ def test_cancel_stops_the_parsing_while_the_project_is_still_read(
     _while_reading(monkeypatch, still_reading)
     with pytest.raises(ImportCancelled):
         service.import_knxproj(knxproj_fixture(), tmp_path / "p.xknx", cancel=cancel)
+
+
+@pytest.mark.parametrize("ends", ["cancelled", "failed"])
+def test_no_progress_is_told_once_the_import_has_ended(
+    service: ProjectService, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, ends: str
+) -> None:
+    """A helper that is done just then would write into the window of what follows."""
+    heard: list[object] = []
+    ended, told = threading.Event(), threading.Event()
+
+    def parse(
+        *_args: Any,
+        progress: Callable[[int, int], None],
+        parsed_share: Callable[[float], None],
+        **_kwargs: Any,
+    ) -> Any:
+        parsed_share(0.5)
+        begun.set()
+        assert ended.wait(60)
+        progress(1, 1)
+        parsed_share(1.0)
+        told.set()
+        raise ImportCancelled
+
+    def end() -> None:
+        assert begun.wait(60)
+        if ends == "failed":
+            raise OSError("disk full")
+        cancel.set()
+
+    begun, cancel = threading.Event(), threading.Event()
+    _parsing(service, monkeypatch, parse)
+    _while_reading(monkeypatch, end)
+    service.product_import_progress = lambda done, total: heard.append((done, total))
+    service.product_import_share = heard.append
+    with pytest.raises(OSError if ends == "failed" else ImportCancelled):
+        service.import_knxproj(knxproj_fixture(), tmp_path / "p.xknx", cancel=cancel)
+    ended.set()
+    assert told.wait(10)
+    assert heard == [0.5]

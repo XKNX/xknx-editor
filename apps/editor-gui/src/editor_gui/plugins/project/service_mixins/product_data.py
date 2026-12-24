@@ -346,9 +346,27 @@ class ProductDataMixin(Declared):
         import takes as ``parsed``, ``None`` when that has to parse them itself.
 
         Nothing is parsed before ``password`` has proved right. When the block ends early, the
-        parsing stops, without being waited for; what it had parsed stays in the parse cache."""
+        parsing stops, without being waited for; what it had parsed stays in the parse cache. From
+        then on it tells no progress either: the listener may show something else by now."""
         stop = _Stop(cancel)
+        telling = threading.Lock()
         parsed: list[ParsedMembers] = []
+
+        def until_stopped[*Ts](
+            report: Callable[[*Ts], None] | None,
+        ) -> Callable[[*Ts], None] | None:
+            if report is None:
+                return None
+
+            def tell(*args: *Ts) -> None:
+                with telling:
+                    if not stop.is_set():
+                        report(*args)
+
+            return tell
+
+        progress = until_stopped(self.product_import_progress)
+        parsed_share = until_stopped(self.product_import_share)
 
         def parse() -> None:
             from xknxeditor.proj.core.knxproj_import import is_readable
@@ -359,15 +377,16 @@ class ProductDataMixin(Declared):
                         self._catalog.parse_project_products(
                             source,
                             cancel=stop,
-                            progress=self.product_import_progress,
-                            parsed_share=self.product_import_share,
+                            progress=progress,
+                            parsed_share=parsed_share,
                         )
                     )
             except ImportCancelled:
                 pass
             except Exception as e:
-                # The import parses them itself, and tells what is wrong with them.
-                self._log.warning(
+                # Not told to the user: the import parses them itself then, and tells what is
+                # wrong with them.
+                self._log.debug(
                     "could not parse the product data ahead",
                     error=f"{type(e).__name__}: {e}",
                 )
@@ -383,7 +402,8 @@ class ProductDataMixin(Declared):
         try:
             yield wait
         finally:
-            stop.set()
+            with telling:
+                stop.set()
 
     def _import_product_data(self) -> None:
         """Import the project's product data into the catalog when its devices use hardware programs
