@@ -40,6 +40,7 @@ Target = tuple[int, int, str, str, int, bool]
 Result = Scan | GearState | ColorTemperatureState | RgbwState | None
 
 if TYPE_CHECKING:
+    from editor_gui.dali_lamps import LampNumbers
     from editor_gui.device import Device
     from editor_gui.plugins.project.service import ProjectService
 
@@ -148,6 +149,21 @@ class Operation:
         return self.action != "read"
 
     @property
+    def renumbers(self) -> bool:
+        """Whether DALI devices may have other short addresses after it."""
+        return self.action in ("discover", "address")
+
+    @property
+    def addressed(self) -> bool:
+        """Whether it is meant for the device that had ``address`` when it was planned."""
+        return self.action not in ("read", "discover")
+
+    @property
+    def inventory(self) -> int:
+        """Which list of the gateway it is about, see :func:`inventory_number`."""
+        return inventory_number(self.line, self.sensors)
+
+    @property
     def identifies(self) -> Identifies | None:
         """What the operation leaves blinking. The older gateways only blink while it runs."""
         what = (self.line, self.sensors, self.address)
@@ -213,6 +229,36 @@ class Operation:
             timeout=self.timeout,
         )
         return None
+
+
+def inventory_number(line: int, sensors: bool) -> int:
+    """What ``LampNumbers`` counts as a line: the control gear and the input devices of a DALI
+    line have short addresses of their own, and a discovery finds only one of the two."""
+    return line * 2 + sensors
+
+
+def with_lamp_numbers(
+    lamps: LampNumbers,
+    node_id: int,
+    operation: Operation,
+    version: int,
+) -> Callable[[Programmer], Awaitable[tuple[Result, int]]]:
+    """``operation``, planned for the short addresses of ``version``: refused when the DALI
+    devices may have got other ones while it waited in the queue. One that may give them other
+    ones makes every list read before old, also when it fails or is canceled midway. Returns its
+    result with the version that result is for."""
+
+    async def run(programmer: Programmer) -> tuple[Result, int]:
+        from editor_gui.plugins.project.strings import S
+
+        current = lamps.version(node_id, operation.inventory)
+        if operation.addressed and current != version:
+            raise ValueError(S.SIEMENS_DALI2_OUTDATED)
+        if operation.renumbers:
+            current = lamps.changed(node_id, operation.inventory)
+        return await operation(programmer), current
+
+    return run
 
 
 def prepare_operation(

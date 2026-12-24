@@ -2412,6 +2412,15 @@ msgstr "Konfigurimi i plugin-it"
 msgid "Press 'Read DALI Bus' to list the ECGs on the gateway."
 msgstr "Shtypni “Lexo busin DALI” për të listuar ECG-të në gateway."
 
+msgid "The DALI devices may have other addresses now. Read them again."
+msgstr "Pajisjet DALI mund të kenë tani adresa të tjera. Lexojini përsëri."
+
+msgid "The scan may give short addresses to DALI devices that have none. This cannot be undone. Scan the bus?"
+msgstr "Skanimi mund t'u japë adresa të shkurtra pajisjeve DALI që nuk kanë. Ky veprim nuk mund të zhbëhet. Të skanohet busi?"
+
+msgid "The DALI device with the short address {old} gets the short address {new}. The bus is scanned before and after, which may give short addresses to devices that have none. This cannot be undone. Change the address?"
+msgstr "Pajisja DALI me adresën e shkurtër {old} merr adresën e shkurtër {new}. Busi skanohet para dhe pas, gjë që mund t'u japë adresa të shkurtra pajisjeve që nuk kanë. Ky veprim nuk mund të zhbëhet. Të ndryshohet adresa?"
+
 msgid "Press 'Read from Device' or 'Scan Bus' to list the DALI devices."
 msgstr "Shtypni “Lexo nga pajisja” ose “Skano busin” për të listuar pajisjet DALI."
 

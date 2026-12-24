@@ -2412,6 +2412,15 @@ msgstr "Plugin-konfiguration"
 msgid "Press 'Read DALI Bus' to list the ECGs on the gateway."
 msgstr "Tryck på ”Läs DALI-buss” för att visa ECG:er på gatewayen."
 
+msgid "The DALI devices may have other addresses now. Read them again."
+msgstr "DALI-enheterna kan ha andra adresser nu. Läs dem igen."
+
+msgid "The scan may give short addresses to DALI devices that have none. This cannot be undone. Scan the bus?"
+msgstr "Avsökningen kan ge korta adresser till DALI-enheter som saknar en sådan. Detta kan inte ångras. Söka av bussen?"
+
+msgid "The DALI device with the short address {old} gets the short address {new}. The bus is scanned before and after, which may give short addresses to devices that have none. This cannot be undone. Change the address?"
+msgstr "DALI-enheten med den korta adressen {old} får den korta adressen {new}. Bussen avsöks före och efter, vilket kan ge korta adresser till enheter som saknar en sådan. Detta kan inte ångras. Ändra adressen?"
+
 msgid "Press 'Read from Device' or 'Scan Bus' to list the DALI devices."
 msgstr "Tryck på ”Läs från apparat” eller ”Avsök bussen” för att visa DALI-enheterna."
 
