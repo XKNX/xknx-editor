@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+import zlib
 from collections.abc import Mapping
 from dataclasses import dataclass
 from io import BytesIO
+from lzma import LZMAError
 from zipfile import BadZipFile, ZipFile, ZipInfo
 
 from PIL import Image
@@ -14,6 +16,16 @@ from .profiles import DcaProfile
 PIXELS = 64 * 64
 PAYLOAD_SIZE = 514
 MAX_LIBRARY_IMAGE_SIZE = 1024 * 1024
+# What reading a damaged, encrypted or unsupported ZIP archive raises.
+ARCHIVE_ERRORS = (
+    BadZipFile,
+    EOFError,
+    LZMAError,
+    NotImplementedError,
+    OSError,
+    RuntimeError,
+    zlib.error,
+)
 
 
 def import_symbol_library(
@@ -58,7 +70,7 @@ def import_symbol_library(
                     pixels = bytes(value ^ 255 for value in pixels)
                 result.append(Symbol(slot, pixels))
             return tuple(result)
-    except (BadZipFile, OSError, RuntimeError, NotImplementedError) as exc:
+    except ARCHIVE_ERRORS as exc:
         raise ValueError(f"Invalid symbol library: {exc}") from exc
 
 
@@ -227,7 +239,7 @@ def read_symbol_library(
                     raise ValueError("Invalid symbol resource size")
                 result.append(Symbol(slot, decode_symbol(source.read(member))))
             return tuple(result)
-    except (BadZipFile, KeyError) as exc:
+    except (KeyError, *ARCHIVE_ERRORS) as exc:
         raise ValueError(
             "The app archive does not contain this symbol library"
         ) from exc

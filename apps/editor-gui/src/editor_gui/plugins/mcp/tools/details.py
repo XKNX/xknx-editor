@@ -11,9 +11,10 @@ as RTF. The tools read and write them as plain ``text`` (one paragraph per line)
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Any, Literal
+from typing import TYPE_CHECKING, Annotated, Any, Literal
 
 from fastmcp.exceptions import ToolError
+from pydantic import Field
 
 from editor_gui.plugins.bus_diagram.flow import (
     GroupObject,
@@ -26,6 +27,8 @@ from editor_gui.plugins.bus_diagram.flow import (
 )
 from editor_gui.plugins.mcp.context import McpContext, make_tool, require_project
 from editor_gui.plugins.mcp.tools.project import (
+    Name,
+    check_datapoint_type,
     com_object_dict,
     require_device,
     require_group_address_id,
@@ -40,6 +43,7 @@ from xknxeditor.proj.core.rich_text import (
     plain_text,
     rich_text_rtf_like,
 )
+from xknxeditor.proj.core.text_limits import MAX_PROJECT_NAME
 
 if TYPE_CHECKING:
     from fastmcp import FastMCP
@@ -89,6 +93,8 @@ Status = Literal[
 ]
 Priority = Literal["Low", "High", "Alert"]
 BackboneMedium = Literal["IP", "TP"]
+# The project's name; the KNX project schema allows it fewer characters than the others.
+ProjectName = Annotated[str, Field(max_length=MAX_PROJECT_NAME)]
 # The network latencies of the backbone's IP routing, in milliseconds.
 Latency = Literal[400, 1000, 2000, 4000, 8000]
 _MEDIA: dict[str, str] = {name: medium for medium, name in MEDIUM_NAMES.items()}
@@ -556,7 +562,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
     @tool("write")
     def project_set_number(
-        kind: NumberKind, element_id: int, number: str
+        kind: NumberKind, element_id: int, number: Name
     ) -> dict[str, Any]:
         """Give an element another number. area: its area number (0-15, its lines and devices
         move with it); line: its line number in the area (0-15), both refused when a KNX Secure
@@ -632,7 +638,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         as com_object_ref_id (it must be linkable). An omitted field stays as it is; "" clears it
         (priority and datapoint type then follow the application again). A device whose plug-in
         has no priorities (Gira SmartSensor) refuses any but "Low". datapoint_type is a dotted
-        code ("5.001") or a DPST token ("DPST-5-1"). Each change is one undo step (project_undo).
+        code ("5.001") or a DPST token ("DPST-5-1") of the KNX master data. Each change is one undo step (project_undo).
         Returns {ref_id, db_id, linkable, name, number, dpt, dpt_name, object_size, flags,
         description, priority}."""
         require_project(ctx)
@@ -651,6 +657,11 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                     f"com-object {com_object_ref_id!r} is not instantiated in the project "
                     "(not linkable/editable)"
                 )
+            check_datapoint_type(
+                ctx,
+                datapoint_type,
+                [supported.token for supported in co.supported_dpts],
+            )
             # First, as a plug-in may refuse it: nothing is changed then.
             if priority is not None:
                 project.set_com_object_priority(
@@ -672,7 +683,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         return ctx.run_locked(_set)
 
     @tool("write")
-    def project_set_name(name: str) -> dict[str, Any]:
+    def project_set_name(name: ProjectName) -> dict[str, Any]:
         """Rename the open project (an empty name keeps the current one). Undoable with
         project_undo. Returns {name}."""
         require_project(ctx)

@@ -508,6 +508,9 @@ def format_cells(record: MonitorRecord, index: ProjectIndex) -> tuple[str, ...]:
         cells[idx["service"]] = S.ROW_COMMENT
         cells[idx["info"]] = record.text
         return tuple(cells)
+    if not record.raw:
+        cells[idx["service"]] = S.ROW_INVALID_FRAME
+        return tuple(cells)
     cells[idx["service"]] = S.ROW_FROM_BUS if record.from_bus else S.ROW_TO_BUS
     cells[idx["interface"]] = record.connection_name
     cells[idx["medium_info"]] = medium_info_text(record.raw)
@@ -519,6 +522,8 @@ def format_cells(record: MonitorRecord, index: ProjectIndex) -> tuple[str, ...]:
         cells[idx["iack"]] = ack_name(record.iack)
     frame = record.frame
     if frame is None:
+        # Not a frame the editor sends, so it was received; the message code tells which.
+        cells[idx["service"]] = S.ROW_FROM_BUS
         return tuple(cells)
     if frame.rf is not None and not cells[idx["medium_info"]]:
         # A KNX RF frame of the bus monitor: its RF fields, as an RF medium information

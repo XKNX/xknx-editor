@@ -20,6 +20,7 @@ from typing import TYPE_CHECKING, Any, cast
 
 from imgui_bundle import imgui
 
+from editor_gui import web
 from editor_gui.local_time import date_time_text
 from editor_gui.settings import load_settings, save_settings
 from editor_gui.strings import S
@@ -132,6 +133,14 @@ def _item_rect() -> tuple[float, float, float, float] | None:
     return (low.x, low.y, high.x - low.x, high.y - low.y)
 
 
+def _enter_key() -> bool:
+    """Whether Enter is pressed: on a row of the list it does what a double click does, as the
+    keyboard does not get from the list to the buttons below."""
+    return imgui.is_key_pressed(imgui.Key.enter) or imgui.is_key_pressed(
+        imgui.Key.keypad_enter
+    )
+
+
 def _entries_table(
     table_id: str,
     entries: list[Entry],
@@ -143,8 +152,8 @@ def _entries_table(
     on_delete: Callable[[Entry], None] | None = None,
 ) -> tuple[Entry | None, bool, Entry | None]:
     """The files (or folders) of the file folder as a table: the clicked entry, whether it was a
-    double click, and the entry whose Download button was clicked. With ``on_delete``, each file
-    has a button that asks to delete it."""
+    double click (or Enter), and the entry whose Download button was clicked. With ``on_delete``,
+    each file has a button that asks to delete it."""
     clicked: Entry | None = None
     double = False
     fetch: Entry | None = None
@@ -203,7 +212,9 @@ def _entries_table(
         shown = fit_text(full, imgui.get_content_region_avail().x)
         if imgui.selectable(f"{shown}##{entry.name}", chosen, row_flags)[0]:
             clicked = entry
-            double = imgui.is_mouse_double_clicked(imgui.MouseButton_.left)
+            double = imgui.is_mouse_double_clicked(imgui.MouseButton_.left) or (
+                _enter_key()
+            )
         if shown != full and imgui.is_item_hovered():
             imgui.set_tooltip(full)
         if sizes:
@@ -299,8 +310,8 @@ class WebDialog(_Item):
         """The user's answer (from this dialog, or an upload from the page)."""
         if self._done.is_set():
             return
-        if event.get("ok"):
-            self._accept(event)
+        if event.get("ok") and not self._accept(event):
+            return
         self._finish()
 
     def _finish(self) -> None:
@@ -308,11 +319,19 @@ class WebDialog(_Item):
         self.closing = True
         self._hub.close_dialog(self.id)
 
-    def _accept(self, event: dict[str, Any]) -> None:
+    def _accept(self, event: dict[str, Any]) -> bool:
+        """Take the answer; False when it names nothing usable (the dialog stays open)."""
         raise NotImplementedError
 
+    def _refuse(self, name: str) -> None:
+        """Tell that ``name`` cannot be used, in the dialog."""
+        self._status = S.WEB_NAME_REFUSED.format(name=name)
+
     def upload_event(self, event: dict[str, Any]) -> None:
-        """Progress of an upload into this dialog, reported by the page."""
+        """Progress of an upload into this dialog, reported by the page (only *Open* takes
+        uploads)."""
+        if self.kind != "open":
+            return
         state = event.get("state")
         if state == "start":
             self._status = S.WEB_UPLOADING.format(name=str(event.get("name", "")))
@@ -422,16 +441,17 @@ class WebOpenFile(WebDialog):
         self._paths: list[str] = []
         super().__init__(*args, **kwargs)
 
-    def _accept(self, event: dict[str, Any]) -> None:
+    def _accept(self, event: dict[str, Any]) -> bool:
         names = event.get("names")
         if not isinstance(names, list):
-            return
+            return False
         for name in cast("list[object]", names):
-            path = self._hub.files.path(str(name))
-            if path.is_file():
+            path = self._hub.files.file(str(name))
+            if path is not None:
                 self._paths.append(str(path))
         if not self.multiselect:
             self._paths = self._paths[:1]
+        return bool(self._paths)
 
     def result(self) -> list[str]:
         return list(self._paths)
@@ -452,19 +472,27 @@ class WebOpenFile(WebDialog):
         imgui.spacing()
         self._file_type()
         imgui.text_disabled(S.WEB_SERVER_FILES)
+        entries = self._listed()
+        # Not a file the list no longer shows (another file type, deleted meanwhile).
+        self._selected &= {entry.name for entry in entries}
         clicked, double, _ = _entries_table(
             "##web_open",
-            self._listed(),
+            entries,
             selected=self._selected,
             on_delete=self._ask_delete,
         )
         self._delete_confirmation()
         if clicked is not None:
-            if not (self.multiselect and imgui.get_io().key_ctrl):
+            before = set(self._selected)
+            # A finger has no Ctrl key: each tap adds a file or takes it away.
+            add = imgui.get_io().key_ctrl or web.touch_used()
+            if not (self.multiselect and add):
                 self._selected = set()
             self._selected ^= {clicked.name}
             if double:
-                self._selected = {clicked.name}
+                # Enter opens what was chosen with Ctrl+Space too.
+                kept = before if self.multiselect and _enter_key() else set[str]()
+                self._selected = kept | {clicked.name}
         chosen = dialog_buttons(
             S.WEB_OPEN, S.BTN_CANCEL, enabled=[bool(self._selected), True]
         )
@@ -497,11 +525,15 @@ class WebSaveFile(WebDialog):
             name += suffix
         return self._hub.files.path(name)
 
-    def _accept(self, event: dict[str, Any]) -> None:
+    def _accept(self, event: dict[str, Any]) -> bool:
         path = self._target(event)
+        if not self._hub.files.usable(path):
+            self._refuse(path.name)
+            return False
         self._path = str(path)
         if event.get("download"):
             self._hub.download_when_written(path)
+        return True
 
     def result(self) -> str:
         return self._path
@@ -529,7 +561,8 @@ class WebSaveFile(WebDialog):
                 "filter": self._filter,
                 "download": self._download,
             }
-            if self._ask_replace and self._target(event).exists():
+            target = self._target(event)
+            if self._ask_replace and self._hub.files.usable(target) and target.exists():
                 self._replacing = event
                 imgui.open_popup(self._replace_title())
             else:
@@ -538,8 +571,9 @@ class WebSaveFile(WebDialog):
             self.answer({"ok": False})
 
     def _save(self, event: dict[str, Any]) -> None:
-        _remember_download(self.title, self._download, self._download_default)
         self.answer(event)
+        if self.ready():
+            _remember_download(self.title, self._download, self._download_default)
 
     def _replace_title(self) -> str:
         return f"{S.OVERWRITE_TITLE}###web-replace-{self.id}"
@@ -571,12 +605,19 @@ class WebSelectFolder(WebDialog):
         self._path = ""
         super().__init__(*args, **kwargs)
 
-    def _accept(self, event: dict[str, Any]) -> None:
+    def _accept(self, event: dict[str, Any]) -> bool:
         path = self._hub.files.path(str(event.get("name", "")))
-        path.mkdir(parents=True, exist_ok=True)
+        try:
+            if not self._hub.files.usable(path, folder=True):
+                raise FileExistsError(path)
+            path.mkdir(parents=True, exist_ok=True)
+        except OSError:
+            self._refuse(path.name)
+            return False
         self._path = str(path)
         if event.get("download"):
             self._hub.download_when_written(path)
+        return True
 
     def result(self) -> str:
         return self._path
@@ -587,16 +628,19 @@ class WebSelectFolder(WebDialog):
         clicked, double, _ = _entries_table(
             "##web_folder", self._listed(folders=True), sizes=False
         )
+        if self._status:
+            imgui.text_wrapped(self._status)
         if clicked is not None:
             self._name = clicked.name
         self._download_box()
         named = bool(self._name.strip())
         chosen = dialog_buttons(S.WEB_SELECT, S.BTN_CANCEL, enabled=[named, True])
         if named and (chosen == 0 or entered or double):
-            _remember_download(self.title, self._download, self._download_default)
             self.answer(
                 {"ok": True, "name": self._name.strip(), "download": self._download}
             )
+            if self.ready():
+                _remember_download(self.title, self._download, self._download_default)
         elif chosen == 1:
             self.answer({"ok": False})
 

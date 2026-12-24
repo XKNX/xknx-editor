@@ -71,6 +71,7 @@ from xknxeditor.proj.core.addressing import GroupAddressStyle, format_ga
 from xknxeditor.proj.core.medium import MAX_SEGMENTS, MEDIUM_PL
 from xknxeditor.proj.core.paste import Allocation, place_range
 from xknxeditor.proj.core.space_rules import SpaceRuleError, check_child
+from xknxeditor.proj.core.text_limits import MAX_NAME
 from xknxeditor.proj.models import (
     Area,
     Base,
@@ -90,8 +91,6 @@ if TYPE_CHECKING:
 
 # At most this many copies in one run.
 MAX_COPIES = 999
-# Names are cut to this length.
-MAX_NAME = 255
 _MAIN_SPAN = 0x800
 _MIDDLE_SPAN = 0x100
 # The highest group address Powerline carries.

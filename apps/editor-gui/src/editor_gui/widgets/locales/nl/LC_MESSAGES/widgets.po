@@ -384,3 +384,12 @@ msgstr "Breder dan het veld: het display knipt de tekst aan beide kanten af."
 
 msgid "More characters than the display shows in this field: it cuts the rest off."
 msgstr "Meer tekens dan het display in dit veld toont: de rest wordt afgeknipt."
+
+msgid "Maximum length: {limit}. The text was shortened to fit."
+msgstr "Maximale lengte: {limit}. De tekst is ingekort."
+
+msgid "Too long: {length}/{limit}. Shorten the text to store it."
+msgstr "Te lang: {length}/{limit}. Kort de tekst in om deze op te slaan."
+
+msgid "Not changed, the text was still too long: {length}/{limit}."
+msgstr "Niet gewijzigd, de tekst was nog te lang: {length}/{limit}."

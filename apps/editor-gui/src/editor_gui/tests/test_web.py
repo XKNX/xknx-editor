@@ -1046,7 +1046,7 @@ def test_dialog_goes_to_the_controlling_browser(hub: WebHub) -> None:
         dialog = WebSaveFile(hub, "Save", "p.xknx", ["XKNX", "*.xknx"])
         request = _event(_receive_until(socket, _is_event("dialog"))[-1])
         assert request["id"] == dialog.id and request["upload"] is False
-        hub.answer_dialog({"t": "dialog", "id": dialog.id, "ok": False})
+        dialog.answer({"ok": False})
         closed = _event(_receive_until(socket, _is_event("dialog-close"))[-1])
         assert closed["id"] == dialog.id
         assert dialog.ready()
