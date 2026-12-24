@@ -1487,14 +1487,14 @@ class ConfigurePanel:
         # For every tab with parameters, whichever is open.
         joint = self._joint_devices(device)
         self._multi_targets = [d.node_id for d in joint] if len(joint) > 1 else []
+        if self._render_while_loading(device, joint):
+            return
         self._render_native_confirmation(device)
         # Each is asked for: those selected together are compared, so all their parameters are
         # needed. A device held for a field to store its edit has to show that field now.
         if not self._holding and not all([self._ready(d) for d in joint]):
-            self._render_while_loading(device)
+            _render_loading_application()
             return
-        self._loading_since = None
-        self._tab = ""
 
         if begin_tab_bar("##editor_tabs"):
             ui_nodes = device.get_ui()
@@ -1653,22 +1653,27 @@ class ConfigurePanel:
 
             imgui.end_tab_bar()
 
-    def _render_while_loading(self, device: Device) -> None:
-        """What is known of a device without its application: its group objects with their links.
-        Its parameters follow once they are loaded and evaluated, in the same tabs. With another
-        tab open (which the device may have, too) only the notice that it loads."""
+    def _render_while_loading(self, device: Device, joint: list[Device]) -> bool:
+        """What is known of a device without its application, while it or one selected with it
+        loads: its group objects with their links. Its parameters follow once they are loaded and
+        evaluated, in the same tabs. Returns whether that is all to show now: not once they are,
+        and with another tab open (which the device may have, too) only for the moment in which
+        the notice that it loads would only flash."""
+        if self._holding or all([self._ready(d) for d in joint]):
+            self._loading_since = None
+            # Set again by the tab that is open.
+            self._tab = ""
+            return False
+        self._render_native_confirmation(device)
         now = time.monotonic()
         if self._loading_since is None or self._loading_since[0] != device.node_id:
             self._loading_since = (device.node_id, now)
-        # At once it would only flash for most devices.
         slow = now - self._loading_since[1] >= _LOADING_NOTICE_AFTER
         objects = device.known_com_objects
         if objects is None or self._tab not in (_PARAMETERS_TAB, _GROUP_OBJECTS_TAB):
-            if slow:
-                _render_loading_application()
-            return
+            return not slow
         if not begin_tab_bar("##editor_tabs"):
-            return
+            return True
         if imgui.begin_tab_item(
             f"{S.EDITOR_TAB_PARAMETERS.format(count='…')}{_PARAMETERS_TAB}"
         )[0]:
@@ -1685,6 +1690,7 @@ class ConfigurePanel:
             )
             imgui.end_tab_item()
         imgui.end_tab_bar()
+        return True
 
     def _has_plugin_tab(self, device: Device) -> bool:
         return (
