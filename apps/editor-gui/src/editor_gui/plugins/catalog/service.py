@@ -767,13 +767,13 @@ class CatalogService:
     @io_guarded(lambda: False)
     def is_program_without_application(self, program_id: str) -> bool:
         """Whether a known hardware program loads no application (e.g. a power supply's)."""
-
-        def read(program_id: str) -> bool | None:
-            if self._service.get_program_application_id(program_id) is not None:
-                return False
-            return self._service.is_program_without_application(program_id) or None
-
-        return self._fact("without_application", program_id, read) or False
+        known = self._fact(
+            "application", program_id, self._service.get_program_application_id
+        )
+        # Not kept without one: another editor can add it to the same catalog.
+        return known is None and self._service.is_program_without_application(
+            program_id
+        )
 
     @io_guarded(lambda: "")
     def program_resolution_hint(self, program_ref: str) -> str:
@@ -1016,7 +1016,11 @@ class CatalogService:
         """Per hardware program the catalog has: whether its hardware is a coupler, and the
         mask version of its application."""
         return self._facts_of(
-            "roles", hardware2program_ids, self._service.program_roles
+            "roles",
+            hardware2program_ids,
+            self._service.program_roles,
+            # Without a mask version: another editor can add the application.
+            complete=lambda role: bool(role[1]),
         )
 
     @io_guarded(dict)
@@ -1072,16 +1076,21 @@ class CatalogService:
         self.generation += 1
 
     def _fact[T](
-        self, kind: str, key: str, read: Callable[[str], T | None]
+        self,
+        kind: str,
+        key: str,
+        read: Callable[[str], T | None],
+        complete: Callable[[T], bool] = lambda _fact: True,
     ) -> T | None:
         """What ``read`` gives for ``key`` (a hardware program), read once until the catalog
         changes: the views ask after every edit of the project, for every product in it. None,
-        for one the catalog lacks, is not kept: another editor can add it to the same catalog."""
+        for one the catalog lacks, and what is not ``complete`` is not kept: another editor can
+        add the rest to the same catalog."""
         # The import of a download, which runs without the lock, puts a new dict in its place:
         # an answer from before it ends in the old one.
         facts = self._facts
         fact = facts.get((kind, key))
-        if fact is None and (fact := read(key)) is not None:
+        if fact is None and (fact := read(key)) is not None and complete(fact):
             facts[kind, key] = fact
         return cast("T | None", fact)
 
@@ -1105,10 +1114,13 @@ class CatalogService:
         kind: str,
         program_ids: list[str],
         read: Callable[[list[str]], dict[str, T]],
+        complete: Callable[[T], bool] = lambda _fact: True,
     ) -> dict[str, T]:
         """:meth:`_fact` of several programs, without those the catalog lacks."""
         facts = {
-            program_id: self._fact(kind, program_id, lambda p: read([p]).get(p))
+            program_id: self._fact(
+                kind, program_id, lambda p: read([p]).get(p), complete
+            )
             for program_id in program_ids
         }
         return {

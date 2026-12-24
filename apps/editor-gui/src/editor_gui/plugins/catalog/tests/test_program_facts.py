@@ -3,6 +3,8 @@ every edit of the project, for every product in it."""
 
 from __future__ import annotations
 
+import io
+import zipfile
 from collections.abc import Callable, Generator
 from contextlib import contextmanager
 from pathlib import Path
@@ -11,7 +13,10 @@ from typing import Any, cast
 import pytest
 from sqlalchemy import event
 
+from editor_gui.plugins.base import Logger
 from editor_gui.plugins.catalog.service import CatalogService
+from editor_gui.plugins.logger.service import LogService
+from editor_gui.plugins.project.service import ProjectService
 
 from .test_delete_product import _fixture, _project_with_device
 
@@ -79,6 +84,46 @@ def test_a_program_another_editor_adds_is_known(tmp_path: Path) -> None:
     CatalogService(tmp_path / "c.xknxcatalog").import_knxprod(_fixture())
     for name, fact in _FACTS.items():
         assert fact(catalog, program) == fact(source, program), name
+
+
+def _without_applications(archive: Path) -> bytes:
+    """``archive`` as a project brings it that was exported without its application programs."""
+    out = io.BytesIO()
+    with zipfile.ZipFile(archive) as full, zipfile.ZipFile(out, "w") as lean:
+        for name in full.namelist():
+            if not name.endswith("Catalog.xml") and "_A-" not in name:
+                lean.writestr(name, full.read(name))
+    return out.getvalue()
+
+
+def test_an_application_another_editor_adds_is_known(tmp_path: Path) -> None:
+    """The device has something to load then: taken for one without an application, one that was
+    never programmed would count as done."""
+    (tmp_path / "source").mkdir()
+    source, project, _product = _project_with_device(tmp_path / "source")
+    program = source.get_products()[0].hardware2program_ref_id
+    project.close()
+    shared = tmp_path / "c.xknxcatalog"
+    catalog = CatalogService(shared)
+    catalog._import_knxprod_bytes(  # pyright: ignore[reportPrivateUsage]
+        _without_applications(_fixture()), require_catalog=False
+    )
+    project = ProjectService(catalog)
+    project.set_logger(Logger(LogService(), "project"))
+    file = tmp_path / "source" / "p.xknx"
+    project.open(file)
+    for fact in _FACTS.values():
+        fact(catalog, program)
+    assert catalog.is_program_without_application(program)
+    assert project.pending_downloads() == {}
+
+    CatalogService(shared).import_knxprod(_fixture())
+    project.close()
+    project.open(file)
+    for name, fact in _FACTS.items():
+        assert fact(catalog, program) == fact(source, program), name
+    assert list(project.pending_downloads()) == [project.devices[0].node_id]
+    project.close()
 
 
 def test_an_error_after_the_import_forgets_too(
