@@ -11,6 +11,7 @@ import time
 import zipfile
 from typing import TYPE_CHECKING
 
+from .archive import UNREADABLE_ENTRY, read_entry
 from .ids import fragment
 from .xmlout import El
 
@@ -23,6 +24,12 @@ _TIME = re.compile(
     r"(?:[ T](\d{1,2}):(\d{2})(?::(\d{2})(?:\.(\d{1,7}))?)?)?"
 )
 _EPOCH = dt.datetime(1970, 1, 1)
+
+
+MAX_FILE_SIZE = 256 << 20
+"""The largest baggage file unpacked, in bytes."""
+MAX_TOTAL_SIZE = 1 << 30
+"""How much all baggage files of a database may have together, in bytes."""
 
 
 class BaggageFailed(Exception):
@@ -302,20 +309,17 @@ def _unzip(ctx: Context, data: bytes) -> tuple[bytes, tuple[dt.datetime, int]] |
     try:
         with zipfile.ZipFile(io.BytesIO(data)) as zf:
             entries = zf.infolist()
+            size = sum(info.file_size for info in entries)
+            if size > MAX_FILE_SIZE or size > MAX_TOTAL_SIZE - ctx.baggage_size:
+                raise BaggageFailed(f"The file is too large ({size} bytes)")
             # every entry is extracted (and checked) first
             extracted: list[tuple[zipfile.ZipInfo, bytes, tuple[dt.datetime, int]]] = []
             for info in entries:
-                content = b"" if info.is_dir() else zf.read(info)
+                content = b"" if info.is_dir() else read_entry(zf, info)
                 extracted.append((info, content, entry_time(data, info)))
     except BaggageFailed:
         raise
-    except (
-        zipfile.BadZipFile,
-        NotImplementedError,
-        RuntimeError,
-        ValueError,
-        EOFError,
-    ) as e:
+    except UNREADABLE_ENTRY as e:
         raise BaggageFailed(str(e)) from e
     if len(entries) != 1:
         # (reported without id: the baggage has none yet)
@@ -333,7 +337,13 @@ def _unzip(ctx: Context, data: bytes) -> tuple[bytes, tuple[dt.datetime, int]] |
 def append_baggage(ctx: Context, doc: BaggageDoc, row: Row) -> None:
     try:
         _append_baggage(ctx, doc, row)
-    except BaggageFailed as error:
+    except (
+        BaggageFailed,
+        # a number, time or text of the row that is none
+        ArithmeticError,
+        TypeError,
+        ValueError,
+    ) as error:
         ctx.errors.append(
             f"CreatingBaggageFailed: Creating Baggage failed! TargetPath:"
             f" {row['LOCALFILEDIR']}, LocalFileName: {row['LOCALFILENAME']}, {error}"
@@ -352,6 +362,10 @@ def _append_baggage(ctx: Context, doc: BaggageDoc, row: Row) -> None:
     if _rooted(path):
         path = ""
     path = path.rstrip("\\")
+    if any(
+        part.rstrip(". ") == "" and ".." in part for part in (name, *path.split("\\"))
+    ):
+        raise BaggageFailed("The path leads out of the folder")
     if not _TARGET_PATH.fullmatch(path):
         raise BaggageFailed("Value does not match pattern (TargetPath)")
     baggage = El("Baggage", {"TargetPath": path, "Name": name})
@@ -437,6 +451,7 @@ def _append_baggage(ctx: Context, doc: BaggageDoc, row: Row) -> None:
     doc.baggages.append(baggage)
     ctx.add_refid(dbid, baggage["Id"])
     doc.files[file_path] = content
+    ctx.baggage_size += len(content)
     doc.on_disk[file_path.lower()] = (file_path, file_time or info["TimeInfo"])
     doc.paths[baggage["Id"]] = file_path
 

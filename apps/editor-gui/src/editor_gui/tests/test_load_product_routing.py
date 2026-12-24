@@ -123,7 +123,7 @@ def test_devices_of_the_open_project_load_after_the_import() -> None:
     ((_label, worker, _cancel),) = stub._calls["run_bg"]
     worker()
     assert steps == ["import product.knxprod", "refresh rebuild=True"]
-    assert stub._knxprod_result == S.KNXPROD_IMPORT_NOTHING_NEW.format(
+    assert stub._knxprod_result == S.KNXPROD_IMPORT_NO_PRODUCTS.format(
         name="product.knxprod"
     )
 

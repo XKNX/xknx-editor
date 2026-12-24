@@ -2989,9 +2989,6 @@ msgstr "Vista senu"
 msgid "Store the current position of the output as the selected position?"
 msgstr "Vista núverandi stöðu úttaksins sem valda stöðu?"
 
-msgid "Store the current position of the output in the scene?"
-msgstr "Vista núverandi stöðu úttaksins í senunni?"
-
 msgid "Subline"
 msgstr "Undirlína"
 
@@ -3127,6 +3124,12 @@ msgstr "Prófa staðsetningu sendis"
 msgid "Text (*.txt)"
 msgstr "Texti (*.txt)"
 
+msgid "The DALI devices may have other addresses now. Read the page again."
+msgstr "DALI-tækin gætu nú verið með önnur vistföng. Lestu síðuna aftur."
+
+msgid "The ECG gets the chosen address. An ECG that has this address already gets the old address of the selected one. Swap the addresses?"
+msgstr "Straumfestan fær valda vistfangið. Straumfesta sem er þegar með þetta vistfang fær gamla vistfang þeirrar völdu. Víxla vistföngunum?"
+
 msgid "The ECG is not on the output"
 msgstr "Straumfestirinn er ekki á úttakinu"
 
@@ -3147,6 +3150,9 @@ msgstr "Rásin er ekki notuð"
 
 msgid "The channels are merged for a double pump: channel A shows both pumps"
 msgstr "Rásirnar eru sameinaðar fyrir tvöfalda dælu: rás A sýnir báðar dælurnar"
+
+msgid "The current state replaces what is stored for the scene. Store the scene?"
+msgstr "Núverandi staða kemur í stað þess sem er vistað fyrir senuna. Vista senuna?"
 
 msgid "The device changed in the project while the operation was waiting. Try again."
 msgstr "Tækinu var breytt í verkefninu meðan aðgerðin beið. Reyndu aftur."
@@ -3198,6 +3204,12 @@ msgstr "Hópurinn vaktar enga orku"
 
 msgid "The input is not used"
 msgstr "Inntakið er ekki notað"
+
+msgid "The output is calibrated for artificial light, which replaces the stored calibration. Continue?"
+msgstr "Úttakið er kvarðað fyrir gervilýsingu og það kemur í stað vistuðu kvörðunarinnar. Halda áfram?"
+
+msgid "The output is calibrated for daylight, which replaces the stored calibration. Continue?"
+msgstr "Úttakið er kvarðað fyrir dagsbirtu og það kemur í stað vistuðu kvörðunarinnar. Halda áfram?"
 
 msgid "The output is no blind or roller shutter output"
 msgstr "Úttakið er hvorki úttak fyrir rimlatjald né rúlluhlera"

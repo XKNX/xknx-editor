@@ -181,6 +181,12 @@ msgstr "Operacije niso končane"
 msgid "Operations on the bus are still running or waiting. If you exit now, a running download stops partway and can leave its device partially loaded, and waiting operations are dropped."
 msgstr "Na vodilu se operacije še izvajajo ali čakajo. Če zdaj zaprete program, se prenos, ki poteka, prekine na sredi in naprava lahko ostane naložena le delno, čakajoče operacije pa se zavržejo."
 
+msgid "Tasks are still running. If you exit now, they are canceled, or finished first if they cannot be canceled:"
+msgstr "Opravila se še izvajajo. Če zdaj zaprete program, se prekličejo ali pa se najprej dokončajo, če jih ni mogoče preklicati:"
+
+msgid "The editor exits once these tasks have ended. A task that does not end is cut off after a while."
+msgstr "Urejevalnik se zapre, ko se ta opravila končajo. Opravilo, ki se ne konča, se čez nekaj časa prekine."
+
 msgid "Exit Anyway"
 msgstr "Vseeno zapri"
 
@@ -442,8 +448,14 @@ msgstr "Na primer: {examples}"
 msgid "Product catalog imported: {count} new product version(s) from {name}"
 msgstr "Katalog izdelkov uvožen iz {name} – nove različice izdelkov: {count}"
 
-msgid "{name} was already in the catalog, nothing new imported"
-msgstr "{name} je bil že v katalogu, nič novega ni bilo uvoženo"
+msgid "No products found in {name}, nothing was imported"
+msgstr "V {name} ni bilo najdenih izdelkov, nič ni bilo uvoženo"
+
+msgid "Import of {name} failed: {error}"
+msgstr "Uvoz {name} ni uspel: {error}"
+
+msgid "Files not imported ({count}):"
+msgstr "Neuvožene datoteke ({count}):"
 
 msgid "Product Catalog Import"
 msgstr "Uvoz kataloga izdelkov"
@@ -1399,6 +1411,15 @@ msgstr "Zaženi še enega"
 msgid "That XKNX Editor has ended in the meantime."
 msgstr "Ta XKNX Editor se je medtem končal."
 
+msgid "That XKNX Editor does not answer."
+msgstr "Ta XKNX Editor se ne odziva."
+
+msgid "{name} opens once the operations on the bus have ended."
+msgstr "{name} se odpre, ko se operacije na vodilu končajo."
+
+msgid "Not opened, as only one project can be open at a time: {names}"
+msgstr "Ni odprto, ker je hkrati lahko odprt le en projekt: {names}"
+
 msgid "Project Already Open"
 msgstr "Projekt je že odprt"
 
@@ -1635,6 +1656,24 @@ msgstr "Iskanje po nastavitvah"
 
 msgid "No setting matches the search."
 msgstr "Iskanju ne ustreza nobena nastavitev."
+
+msgid "This value cannot be used and is not saved."
+msgstr "Te vrednosti ni mogoče uporabiti in ni shranjena."
+
+msgid "The settings file {file} is damaged. Its settings are back to the defaults."
+msgstr "Datoteka z nastavitvami {file} je poškodovana. Njene nastavitve imajo spet privzete vrednosti."
+
+msgid "The damaged file was kept as {file}."
+msgstr "Poškodovana datoteka je bila ohranjena kot {file}."
+
+msgid "The settings file {file} cannot be read. Its settings are back to the defaults."
+msgstr "Datoteke z nastavitvami {file} ni mogoče prebrati. Njene nastavitve imajo spet privzete vrednosti."
+
+msgid "Settings cannot be saved in {folder}. Changes are lost when the editor ends."
+msgstr "Nastavitev ni mogoče shraniti v {folder}. Spremembe se ob zaprtju urejevalnika izgubijo."
+
+msgid "The settings that protect the bus cannot be read, so Block Bus Writes is on. Check it and the Protected Group Addresses in Settings > Connection."
+msgstr "Nastavitev, ki varujejo vodilo, ni mogoče prebrati, zato je »Blokiraj pisanje na vodilo« vklopljeno. Preverite to in »Zaščiteni Skupinski Naslovi« v Nastavitve > Povezava."
 
 msgid "General"
 msgstr "Splošno"

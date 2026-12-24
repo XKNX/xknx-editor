@@ -652,6 +652,12 @@ msgstr "Οι εργασίες δεν ολοκληρώθηκαν"
 msgid "Operations on the bus are still running or waiting. If you exit now, a running download stops partway and can leave its device partially loaded, and waiting operations are dropped."
 msgstr "Εκτελούνται ή αναμένουν ακόμη εργασίες στο bus. Αν κάνετε έξοδο τώρα, μια λήψη που εκτελείται διακόπτεται στη μέση και η συσκευή μπορεί να μείνει μερικώς φορτωμένη, ενώ οι εργασίες που αναμένουν απορρίπτονται."
 
+msgid "Tasks are still running. If you exit now, they are canceled, or finished first if they cannot be canceled:"
+msgstr "Εκτελούνται ακόμη εργασίες. Αν κάνετε έξοδο τώρα, ακυρώνονται ή, αν δεν μπορούν να ακυρωθούν, ολοκληρώνονται πρώτα:"
+
+msgid "The editor exits once these tasks have ended. A task that does not end is cut off after a while."
+msgstr "Ο επεξεργαστής κλείνει μόλις τελειώσουν αυτές οι εργασίες. Μια εργασία που δεν τελειώνει διακόπτεται μετά από λίγο."
+
 msgid "Exit Anyway"
 msgstr "Έξοδος ούτως ή άλλως"
 
@@ -964,8 +970,14 @@ msgstr "Υλικό"
 msgid "Registered"
 msgstr "Καταχωρισμένη"
 
-msgid "{name} was already in the catalog, nothing new imported"
-msgstr "Το {name} υπήρχε ήδη στον κατάλογο, δεν εισήχθη τίποτα νέο"
+msgid "No products found in {name}, nothing was imported"
+msgstr "Δεν βρέθηκαν προϊόντα στο {name}, δεν εισήχθη τίποτα"
+
+msgid "Import of {name} failed: {error}"
+msgstr "Η εισαγωγή του {name} απέτυχε: {error}"
+
+msgid "Files not imported ({count}):"
+msgstr "Αρχεία που δεν εισήχθησαν ({count}):"
 
 msgid "Product Catalog Import"
 msgstr "Εισαγωγή Καταλόγου Προϊόντων"
@@ -1321,6 +1333,15 @@ msgstr "Εκκίνηση Άλλου"
 msgid "That XKNX Editor has ended in the meantime."
 msgstr "Αυτό το XKNX Editor έχει τερματιστεί στο μεταξύ."
 
+msgid "That XKNX Editor does not answer."
+msgstr "Αυτό το XKNX Editor δεν απαντά."
+
+msgid "{name} opens once the operations on the bus have ended."
+msgstr "Το {name} θα ανοίξει μόλις ολοκληρωθούν οι λειτουργίες στον δίαυλο."
+
+msgid "Not opened, as only one project can be open at a time: {names}"
+msgstr "Δεν άνοιξε, επειδή μόνο ένα έργο μπορεί να είναι ανοιχτό κάθε φορά: {names}"
+
 msgid "Project Already Open"
 msgstr "Το Έργο Είναι Ήδη Ανοιχτό"
 
@@ -1557,6 +1578,24 @@ msgstr "Αναζήτηση ρυθμίσεων"
 
 msgid "No setting matches the search."
 msgstr "Καμία ρύθμιση δεν ταιριάζει με την αναζήτηση."
+
+msgid "This value cannot be used and is not saved."
+msgstr "Αυτή η τιμή δεν μπορεί να χρησιμοποιηθεί και δεν αποθηκεύεται."
+
+msgid "The settings file {file} is damaged. Its settings are back to the defaults."
+msgstr "Το αρχείο ρυθμίσεων {file} είναι κατεστραμμένο. Οι ρυθμίσεις του επανήλθαν στις προεπιλογές."
+
+msgid "The damaged file was kept as {file}."
+msgstr "Το κατεστραμμένο αρχείο διατηρήθηκε ως {file}."
+
+msgid "The settings file {file} cannot be read. Its settings are back to the defaults."
+msgstr "Δεν είναι δυνατή η ανάγνωση του αρχείου ρυθμίσεων {file}. Οι ρυθμίσεις του επανήλθαν στις προεπιλογές."
+
+msgid "Settings cannot be saved in {folder}. Changes are lost when the editor ends."
+msgstr "Δεν είναι δυνατή η αποθήκευση ρυθμίσεων στο {folder}. Οι αλλαγές χάνονται όταν κλείσει ο επεξεργαστής."
+
+msgid "The settings that protect the bus cannot be read, so Block Bus Writes is on. Check it and the Protected Group Addresses in Settings > Connection."
+msgstr "Δεν είναι δυνατή η ανάγνωση των ρυθμίσεων που προστατεύουν το bus, γι' αυτό ο «Αποκλεισμός Εγγραφών στο Bus» είναι ενεργός. Ελέγξτε τον και τις «Προστατευμένες Διευθύνσεις Ομάδας» στις Ρυθμίσεις > Σύνδεση."
 
 msgid "General"
 msgstr "Γενικά"

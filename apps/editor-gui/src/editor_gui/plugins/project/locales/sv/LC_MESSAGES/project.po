@@ -2911,6 +2911,17 @@ msgstr "Flytta mellangrupp"
 msgid "The group has no free group address."
 msgstr "Gruppen har ingen ledig gruppadress."
 
+msgid "There is no free group address left."
+msgstr "Det finns ingen ledig gruppadress kvar."
+
+msgid "The project has no such group object."
+msgstr "Projektet har inte detta gruppobjekt."
+
+msgid "{count} object got no group address:"
+msgid_plural "{count} objects got no group address:"
+msgstr[0] "{count} objekt fick ingen gruppadress:"
+msgstr[1] "{count} objekt fick ingen gruppadress:"
+
 msgid "The main group has no free middle group."
 msgstr "Huvudgruppen har ingen ledig mellangrupp."
 

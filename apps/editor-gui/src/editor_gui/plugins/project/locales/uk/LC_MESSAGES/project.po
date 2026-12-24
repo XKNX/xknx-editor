@@ -2915,6 +2915,18 @@ msgstr "Перемістити середню групу"
 msgid "The group has no free group address."
 msgstr "У групі немає вільної групової адреси."
 
+msgid "There is no free group address left."
+msgstr "Вільних групових адрес більше немає."
+
+msgid "The project has no such group object."
+msgstr "У проєкті немає цього групового об'єкта."
+
+msgid "{count} object got no group address:"
+msgid_plural "{count} objects got no group address:"
+msgstr[0] "{count} об'єкт не отримав групової адреси:"
+msgstr[1] "{count} об'єкти не отримали групової адреси:"
+msgstr[2] "{count} об'єктів не отримали групової адреси:"
+
 msgid "The main group has no free middle group."
 msgstr "У головній групі немає вільної середньої групи."
 

@@ -2915,6 +2915,18 @@ msgstr "Przenieś grupę środkową"
 msgid "The group has no free group address."
 msgstr "Grupa nie ma wolnego adresu grupowego."
 
+msgid "There is no free group address left."
+msgstr "Nie ma już wolnego adresu grupowego."
+
+msgid "The project has no such group object."
+msgstr "Projekt nie ma tego obiektu grupy."
+
+msgid "{count} object got no group address:"
+msgid_plural "{count} objects got no group address:"
+msgstr[0] "{count} obiekt nie otrzymał adresu grupowego:"
+msgstr[1] "{count} obiekty nie otrzymały adresu grupowego:"
+msgstr[2] "{count} obiektów nie otrzymało adresu grupowego:"
+
 msgid "The main group has no free middle group."
 msgstr "Grupa główna nie ma wolnej grupy środkowej."
 

@@ -2989,9 +2989,6 @@ msgstr "Memorizza scena"
 msgid "Store the current position of the output as the selected position?"
 msgstr "Memorizzare la posizione attuale dell'uscita come posizione selezionata?"
 
-msgid "Store the current position of the output in the scene?"
-msgstr "Memorizzare la posizione attuale dell'uscita nella scena?"
-
 msgid "Subline"
 msgstr "Linea secondaria"
 
@@ -3127,6 +3124,12 @@ msgstr "Testa la posizione del trasmettitore"
 msgid "Text (*.txt)"
 msgstr "Testo (*.txt)"
 
+msgid "The DALI devices may have other addresses now. Read the page again."
+msgstr "I dispositivi DALI potrebbero ora avere altri indirizzi. Leggere di nuovo la pagina."
+
+msgid "The ECG gets the chosen address. An ECG that has this address already gets the old address of the selected one. Swap the addresses?"
+msgstr "L'alimentatore riceve l'indirizzo scelto. Un alimentatore che ha già questo indirizzo riceve il vecchio indirizzo di quello selezionato. Scambiare gli indirizzi?"
+
 msgid "The ECG is not on the output"
 msgstr "L'alimentatore non è sull'uscita"
 
@@ -3147,6 +3150,9 @@ msgstr "Il canale non è utilizzato"
 
 msgid "The channels are merged for a double pump: channel A shows both pumps"
 msgstr "I canali sono uniti per una pompa doppia: il canale A mostra entrambe le pompe"
+
+msgid "The current state replaces what is stored for the scene. Store the scene?"
+msgstr "Lo stato attuale sostituisce quanto memorizzato per la scena. Memorizzare la scena?"
 
 msgid "The device changed in the project while the operation was waiting. Try again."
 msgstr "Il dispositivo è stato modificato nel progetto mentre l'operazione era in attesa. Riprova."
@@ -3198,6 +3204,12 @@ msgstr "Il gruppo non monitora energia"
 
 msgid "The input is not used"
 msgstr "L'ingresso non è utilizzato"
+
+msgid "The output is calibrated for artificial light, which replaces the stored calibration. Continue?"
+msgstr "L'uscita viene calibrata per la luce artificiale, sostituendo la calibrazione memorizzata. Continuare?"
+
+msgid "The output is calibrated for daylight, which replaces the stored calibration. Continue?"
+msgstr "L'uscita viene calibrata per la luce diurna, sostituendo la calibrazione memorizzata. Continuare?"
 
 msgid "The output is no blind or roller shutter output"
 msgstr "L'uscita non è un'uscita per veneziane o tapparelle"

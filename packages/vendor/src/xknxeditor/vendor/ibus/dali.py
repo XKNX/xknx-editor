@@ -957,6 +957,7 @@ _START_ADDRESSING_ACTION = Action(
         "only while automatic DALI addressing is off in the parameters, and it can "
         "take up to 5 minutes. Continue?"
     ),
+    renumbers=True,
 )
 _ASSIGN = Action(
     "assign",
@@ -1242,7 +1243,17 @@ class DaliDevice(Device):
         columns: list[Column] = []
         ecg_actions = [
             Action("identify_ecg", "Identify", self._selection_params()),
-            Action("swap", "Swap Address", (_TARGET_PARAM,), renumbers=True),
+            Action(
+                "swap",
+                "Swap Address",
+                (_TARGET_PARAM,),
+                confirm=(
+                    "The ECG gets the chosen address. An ECG that has this address "
+                    "already gets the old address of the selected one. Swap the "
+                    "addresses?"
+                ),
+                renumbers=True,
+            ),
         ]
         apply: Action | None = None
         if f.groups and f.overlapping:

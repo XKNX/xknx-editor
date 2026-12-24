@@ -92,6 +92,7 @@ from .errors import (
     VerificationError,
 )
 from .function_property import EmptyFunctionPropertyStateResponse
+from .log_text import data_text, payload_text
 from .master_reset import MasterResetResult, request_master_reset
 
 logger = logging.getLogger(__name__)
@@ -411,6 +412,15 @@ class DeviceProgrammer:
             else _MAX_EXT_PROPERTY_ELEMENTS
         )
 
+    def check_property_fits(self, element_size: int) -> None:
+        """Raise :class:`InsufficientApduLength` when one element of a property of
+        ``element_size`` does not fit a frame of this connection, before one is sent."""
+        required = element_size + _PROPERTY_OVERHEAD + self.apdu_overhead
+        if self.max_apdu_length < required:
+            raise InsufficientApduLength(
+                self.max_apdu_length, self.apdu_restricted_by, required
+            )
+
     def fits_extended_property(self, element_size: int) -> bool:
         """Whether one element fits an extended property value frame."""
         return self._plain_apdu_length > element_size + _EXT_PROPERTY_OVERHEAD
@@ -534,7 +544,7 @@ class DeviceProgrammer:
                 target,
                 frame_count,
                 start_index + element,
-                frame.hex(),
+                data_text(property_id, frame),
             )
             if not verify:
                 await self.connection.send_data(
@@ -1475,7 +1485,7 @@ class DeviceProgrammer:
             property_id,
             count,
             start_index,
-            data.hex(),
+            data_text(property_id, data),
         )
         request = PropertyValueWrite(
             object_index=object_index,
@@ -1520,8 +1530,9 @@ class DeviceProgrammer:
             )
             raise error_type(
                 f"property verification failed for object {object_index} property "
-                f"{property_id}: write echo mismatch, wrote {data.hex()} "
-                f"read {response.data.hex()} [{self.diagnostic_context}]"
+                f"{property_id}: write echo mismatch, wrote "
+                f"{data_text(property_id, data)} "
+                f"read {data_text(property_id, response.data)} [{self.diagnostic_context}]"
             )
         if (
             object_index == 0
@@ -1553,14 +1564,14 @@ class DeviceProgrammer:
                 payload.property_id,
                 payload.count,
                 payload.start_index,
-                payload.data.hex(),
+                data_text(payload.property_id, payload.data),
             )
         else:
             logger.debug(
-                "property %s response: %s unexpected=%r",
+                "property %s response: %s unexpected=%s",
                 operation,
                 self.diagnostic_context,
-                payload,
+                payload_text(payload),
             )
 
     async def invoke_function_property(
@@ -2324,7 +2335,7 @@ def _validate_property_response(
     if not isinstance(payload, PropertyValueResponse):
         raise VerificationError(
             f"no property {operation} response for object {object_index} "
-            f"property {property_id}, got {payload!r}"
+            f"property {property_id}, got {payload_text(payload)}"
         )
     if payload.object_index != object_index or payload.property_id != property_id:
         raise VerificationError(
