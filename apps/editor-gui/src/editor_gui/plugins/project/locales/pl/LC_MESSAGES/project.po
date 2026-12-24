@@ -4694,8 +4694,8 @@ msgstr "Aktywny jest tryb adresowania centralnego. Przypisania grup i pojedynczy
 msgid "Gateway commissioning is currently busy."
 msgstr "Uruchamianie bramki jest obecnie zajęte."
 
-msgid "The DALI line may still be locked. Once the gateway can be reached, run the command again: it releases the lock when it ends. If that fails, restart the gateway."
-msgstr "Linia DALI może być nadal zablokowana. Gdy bramka będzie osiągalna, uruchom polecenie ponownie: po zakończeniu zwalnia ono blokadę. Jeśli to się nie uda, uruchom bramkę ponownie."
+msgid "The DALI line may still be locked. Once the gateway can be reached, run the command again: it releases the lock when it ends."
+msgstr "Linia DALI może być nadal zablokowana. Gdy bramka będzie osiągalna, uruchom polecenie ponownie: po zakończeniu zwalnia ono blokadę."
 
 msgid "The search has ended, but the gateway did not tell how many devices it found. The scan shows what is there."
 msgstr "Wyszukiwanie zostało zakończone, ale bramka nie podała, ile urządzeń znalazła. Skan pokazuje, co jest na linii."

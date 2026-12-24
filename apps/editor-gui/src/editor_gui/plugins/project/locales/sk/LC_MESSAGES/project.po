@@ -4721,8 +4721,8 @@ msgstr "Je aktívny režim centrálneho adresovania. Priradenia skupín a jednot
 msgid "Gateway commissioning is currently busy."
 msgstr "Uvádzanie brány do prevádzky je momentálne zaneprázdnené."
 
-msgid "The DALI line may still be locked. Once the gateway can be reached, run the command again: it releases the lock when it ends. If that fails, restart the gateway."
-msgstr "Linka DALI môže byť stále uzamknutá. Keď bude brána dostupná, spustite príkaz znova: po skončení zámok uvoľní. Ak sa to nepodarí, reštartujte bránu."
+msgid "The DALI line may still be locked. Once the gateway can be reached, run the command again: it releases the lock when it ends."
+msgstr "Linka DALI môže byť stále uzamknutá. Keď bude brána dostupná, spustite príkaz znova: po skončení zámok uvoľní."
 
 msgid "The search has ended, but the gateway did not tell how many devices it found. The scan shows what is there."
 msgstr "Vyhľadávanie sa skončilo, ale brána neoznámila, koľko zariadení našla. Sken ukazuje, čo na linke je."

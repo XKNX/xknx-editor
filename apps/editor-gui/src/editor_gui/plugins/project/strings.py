@@ -4282,7 +4282,7 @@ class ProjectStrings:
     @property
     def GIRA_DALI_MAY_BE_LOCKED(self) -> str:
         return _(
-            "The DALI line may still be locked. Once the gateway can be reached, run the command again: it releases the lock when it ends. If that fails, restart the gateway."
+            "The DALI line may still be locked. Once the gateway can be reached, run the command again: it releases the lock when it ends."
         )
 
     @property

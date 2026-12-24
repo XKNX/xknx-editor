@@ -4639,8 +4639,8 @@ msgstr "Η λειτουργία κεντρικής διευθυνσιοδότη�
 msgid "Gateway commissioning is currently busy."
 msgstr "Η θέση σε λειτουργία της πύλης είναι απασχολημένη."
 
-msgid "The DALI line may still be locked. Once the gateway can be reached, run the command again: it releases the lock when it ends. If that fails, restart the gateway."
-msgstr "Η γραμμή DALI μπορεί να είναι ακόμη κλειδωμένη. Μόλις η πύλη είναι προσβάσιμη, εκτελέστε ξανά την εντολή: απελευθερώνει το κλείδωμα όταν τελειώσει. Αν αυτό αποτύχει, επανεκκινήστε την πύλη."
+msgid "The DALI line may still be locked. Once the gateway can be reached, run the command again: it releases the lock when it ends."
+msgstr "Η γραμμή DALI μπορεί να είναι ακόμη κλειδωμένη. Μόλις η πύλη είναι προσβάσιμη, εκτελέστε ξανά την εντολή: απελευθερώνει το κλείδωμα όταν τελειώσει."
 
 msgid "The search has ended, but the gateway did not tell how many devices it found. The scan shows what is there."
 msgstr "Η αναζήτηση ολοκληρώθηκε, αλλά η πύλη δεν ανέφερε πόσες συσκευές βρήκε. Η σάρωση δείχνει τι υπάρχει."

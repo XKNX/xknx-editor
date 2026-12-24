@@ -4694,8 +4694,8 @@ msgstr "Активний режим центральної адресації. �
 msgid "Gateway commissioning is currently busy."
 msgstr "Шлюз наразі зайнятий введенням в експлуатацію."
 
-msgid "The DALI line may still be locked. Once the gateway can be reached, run the command again: it releases the lock when it ends. If that fails, restart the gateway."
-msgstr "Лінія DALI може бути все ще заблокована. Коли шлюз стане доступним, виконайте команду ще раз: після завершення вона знімає блокування. Якщо це не вдасться, перезапустіть шлюз."
+msgid "The DALI line may still be locked. Once the gateway can be reached, run the command again: it releases the lock when it ends."
+msgstr "Лінія DALI може бути все ще заблокована. Коли шлюз стане доступним, виконайте команду ще раз: після завершення вона знімає блокування."
 
 msgid "The search has ended, but the gateway did not tell how many devices it found. The scan shows what is there."
 msgstr "Пошук завершено, але шлюз не повідомив, скільки пристроїв він знайшов. Сканування показує, що є на лінії."

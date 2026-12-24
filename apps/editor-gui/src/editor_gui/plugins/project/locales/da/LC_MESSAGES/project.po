@@ -4637,8 +4637,8 @@ msgstr "Central adresseringstilstand er aktiv. Gruppe- og enkeltenhedstildelinge
 msgid "Gateway commissioning is currently busy."
 msgstr "Gatewayens idriftsættelse er i øjeblikket optaget."
 
-msgid "The DALI line may still be locked. Once the gateway can be reached, run the command again: it releases the lock when it ends. If that fails, restart the gateway."
-msgstr "DALI-linjen kan stadig være låst. Kør kommandoen igen, når gatewayen kan nås: Den frigiver låsen, når den slutter. Hvis det mislykkes, skal du genstarte gatewayen."
+msgid "The DALI line may still be locked. Once the gateway can be reached, run the command again: it releases the lock when it ends."
+msgstr "DALI-linjen kan stadig være låst. Kør kommandoen igen, når gatewayen kan nås: Den frigiver låsen, når den slutter."
 
 msgid "The search has ended, but the gateway did not tell how many devices it found. The scan shows what is there."
 msgstr "Søgningen er afsluttet, men gatewayen oplyste ikke, hvor mange enheder den fandt. Scanningen viser, hvad der findes."

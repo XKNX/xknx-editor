@@ -4639,8 +4639,8 @@ msgstr "Modaliteti i adresimit qendror është aktiv. Caktimet e grupeve dhe paj
 msgid "Gateway commissioning is currently busy."
 msgstr "Gateway-i është aktualisht i zënë me procesin e vënies në punë."
 
-msgid "The DALI line may still be locked. Once the gateway can be reached, run the command again: it releases the lock when it ends. If that fails, restart the gateway."
-msgstr "Linja DALI mund të jetë ende e kyçur. Sapo gateway-i të jetë i arritshëm, ekzekutoni përsëri komandën: ajo e liron kyçjen kur përfundon. Nëse kjo dështon, rinisni gateway-in."
+msgid "The DALI line may still be locked. Once the gateway can be reached, run the command again: it releases the lock when it ends."
+msgstr "Linja DALI mund të jetë ende e kyçur. Sapo gateway-i të jetë i arritshëm, ekzekutoni përsëri komandën: ajo e liron kyçjen kur përfundon."
 
 msgid "The search has ended, but the gateway did not tell how many devices it found. The scan shows what is there."
 msgstr "Kërkimi përfundoi, por gateway-i nuk tregoi sa pajisje gjeti. Skanimi tregon se çfarë ka."

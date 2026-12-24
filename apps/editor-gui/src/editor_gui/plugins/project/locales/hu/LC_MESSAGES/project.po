@@ -4664,8 +4664,8 @@ msgstr "A központi címzési mód aktív. A csoport- és egyedi eszköz-hozzár
 msgid "Gateway commissioning is currently busy."
 msgstr "Az átjáró üzembe helyezése jelenleg foglalt."
 
-msgid "The DALI line may still be locked. Once the gateway can be reached, run the command again: it releases the lock when it ends. If that fails, restart the gateway."
-msgstr "Lehet, hogy a DALI-vonal még zárolva van. Amint az átjáró elérhető, futtassa újra a parancsot: a végén feloldja a zárolást. Ha ez nem sikerül, indítsa újra az átjárót."
+msgid "The DALI line may still be locked. Once the gateway can be reached, run the command again: it releases the lock when it ends."
+msgstr "Lehet, hogy a DALI-vonal még zárolva van. Amint az átjáró elérhető, futtassa újra a parancsot: a végén feloldja a zárolást."
 
 msgid "The search has ended, but the gateway did not tell how many devices it found. The scan shows what is there."
 msgstr "A keresés befejeződött, de az átjáró nem közölte, hány eszközt talált. A beolvasás mutatja, mi található a vonalon."
