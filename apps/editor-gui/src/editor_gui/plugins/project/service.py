@@ -59,6 +59,7 @@ from editor_gui.parameter_search import value_display
 from editor_gui.plugin_providers import fixed_priority, native_blob_names
 from editor_gui.plugins.connection.strings import S as CONNECTION_S
 from editor_gui.plugins.project.code_page import code_page_text
+from editor_gui.plugins.project.device_loading import DeviceLoader
 from editor_gui.plugins.project.element_status import status_label, usage_label
 from editor_gui.plugins.project.extended_copy import (
     ExtendedCopyOptions,
@@ -1435,10 +1436,10 @@ class ProjectService(
         self._product_running = False
         self._product_again = False
         self._product_results: list[tuple[_ProductJob, dict[str, Row]]] = []
-        # Applications loading in the background, and those that failed to load (their devices
-        # are then built without a snapshot, which shows them as not loadable).
+        # Loads and evaluates the devices shown, and the applications that failed to load (their
+        # devices are then built without a snapshot, which shows them as not loadable).
+        self._device_loader = DeviceLoader(lambda: self._selected_node_id)
         self._loading_lock = threading.Lock()
-        self._loading: set[str] = set()
         self._failed_loads: set[str] = set()
         self._handled_failures: set[str] = set()
         # Bumped whenever the project changes (_reset); a background load started for an earlier
@@ -3067,8 +3068,8 @@ class ProjectService(
         self._source_cache.clear()
         self._imported_programs = None
         self._unavailable_products.clear()
+        self._device_loader.clear()
         with self._loading_lock:
-            self._loading.clear()
             self._failed_loads.clear()
             self._load_generation += 1
         with self._recheck_lock:
@@ -3734,7 +3735,12 @@ class ProjectService(
                     device_id=row.id,
                     app=app.id,
                 )
-            device = _compute_device(self._device_inputs(row, app.id), app)
+            # A device that is shown would be evaluated again at once.
+            device = _compute_device(
+                self._device_inputs(row, app.id),
+                app,
+                release=row.id not in {*self._dynui_lru, *self._selected_node_ids},
+            )
             self._build_keys[row.id] = _device_source_key(row)
             return device
         except Exception as e:
@@ -3949,24 +3955,21 @@ class ProjectService(
         return self._unloaded_devices
 
     def application_ready(self, device: Device) -> bool:
-        """Whether ``device``'s application is loaded. If not, it is loaded in the background and
-        this answers ``False`` until it is; a device restored from its snapshot loads it only
+        """Whether the parameters of ``device`` can be shown. If not, its application is loaded
+        and its parameters are evaluated in the background and this answers ``False`` until they
+        are (see DeviceLoader); a device restored from its snapshot loads its application only
         when it is used."""
         app = device.app
-        if app is None or app.loaded or device.evaluated:
+        if app is None or device.parameters_ready:
             return True
         with self._loading_lock:
             failed = app.id in self._failed_loads
-            if not failed and app.id not in self._loading:
-                self._loading.add(app.id)
-                generation = self._load_generation
-                threading.Thread(
-                    target=self._load_application,
-                    args=(app, generation),
-                    name="application-load",
-                    daemon=True,
-                ).start()
-        if failed and app.id not in self._handled_failures:
+            generation = self._load_generation
+        if not failed:
+            return self._device_loader.ready(
+                device, lambda: self._load_application(app, generation)
+            )
+        if app.id not in self._handled_failures:
             # Build its devices again from their application, which reports them as not
             # loadable, as a project open without snapshots does. Drop every cached wrapper for
             # this application id, not just this instance: two hardware programs can resolve to the
@@ -3979,7 +3982,8 @@ class ProjectService(
             self._bump()
         return False
 
-    def _load_application(self, app: Application, generation: int) -> None:
+    def _load_application(self, app: Application, generation: int) -> bool:
+        """Load ``app`` (any thread); whether it could be loaded."""
         try:
             app.resolved()
         except Exception as e:
@@ -3992,10 +3996,8 @@ class ProjectService(
                 # A load started for an earlier project must not write into the current one.
                 if generation == self._load_generation:
                     self._failed_loads.add(app.id)
-        finally:
-            with self._loading_lock:
-                if generation == self._load_generation:
-                    self._loading.discard(app.id)
+            return False
+        return True
 
     def find_device_by_node_id(self, node_id: int) -> Device | None:
         return next((d for d in self.devices if d.node_id == node_id), None)

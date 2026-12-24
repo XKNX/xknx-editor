@@ -489,6 +489,24 @@ def test_a_device_whose_application_loads_shows_no_fields(
     assert window.shown_fields(nodes[0]) == {MODE, TIME, OTHER}
 
 
+def test_devices_selected_together_are_shown_once_all_are_ready(
+    window: ParameterWindow, nodes: list[int], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Their values are compared: none is evaluated where they are shown."""
+    a, b, _c = nodes
+    ready = {a}
+    monkeypatch.setattr(
+        window.panel, "_application_ready", lambda d: d.node_id in ready
+    )
+    window.device(b).release_dynamic_ui()
+    window.select(a, b)
+    assert "editor_tab_params" not in window.rects
+    assert not window.device(b).evaluated
+    ready.add(b)
+    window.frames(2)
+    assert window.shown_fields(a) == {MODE, TIME, OTHER}
+
+
 def test_without_a_device_the_window_says_so(window: ParameterWindow) -> None:
     window.frames(2)
     assert window.texts == [S.CONFIGURE_NO_DEVICES]

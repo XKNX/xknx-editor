@@ -32,6 +32,7 @@ if TYPE_CHECKING:
     from editor_gui.plugins.base import Logger
     from editor_gui.plugins.catalog.service import CatalogService
     from editor_gui.plugins.keyring.service import KeyringService
+    from editor_gui.plugins.project.device_loading import DeviceLoader
     from editor_gui.plugins.project.project_diff import (
         DetailRow,
         DeviceSnap,
@@ -110,6 +111,7 @@ class Declared:
         _dali_reports: dict[tuple[int, int], tuple[str, str, DiagnosticReport]]
         dali_lamps: LampNumbers
         _device_reads: dict[tuple[str, int], tuple[tuple[int, int], object]]
+        _device_loader: DeviceLoader
         _dynui_idle: dict[int, Device]
         _dynui_keep: int
         _dynui_lru: list[int]

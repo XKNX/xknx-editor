@@ -97,7 +97,9 @@ class NavigationMixin(Declared):
         viewed devices that nothing used in a whole frame (call once per frame, on the UI thread).
         Whatever reads a device's parameters outside the selection (MCP, a check, another panel)
         keeps them as long as it uses them every frame, like a panel showing the device; after
-        that the next use evaluates them again (see Device.release_dynamic_ui)."""
+        that the next use evaluates them again (see Device.release_dynamic_ui). A device nobody
+        asks to show any more is not loaded in the background any more either."""
+        self._device_loader.end_frame()
         used, self._dynui_used = self._dynui_used, {}
         # A background job (a download evaluating a device) may still note a use in the dict
         # just taken: work on a copy, so it never changes size while it is iterated.

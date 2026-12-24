@@ -108,3 +108,12 @@ def _no_separator_twice_in_menus(monkeypatch: pytest.MonkeyPatch) -> Iterator[No
 
     monkeypatch.setattr(imgui, "separator", separator)
     yield
+
+
+@pytest.fixture(autouse=True)
+def _devices_are_ready_at_once(monkeypatch: pytest.MonkeyPatch) -> None:
+    """A panel shows a device in the first frame, however slow the computer is: its parameters
+    are loaded in the background, which the window waits for only shortly."""
+    from editor_gui.plugins.project import device_loading
+
+    monkeypatch.setattr(device_loading, "_FIRST_WAIT", 20.0)

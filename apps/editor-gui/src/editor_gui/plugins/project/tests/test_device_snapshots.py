@@ -16,6 +16,7 @@ from editor_gui.device import Device
 from editor_gui.plugins.base import Logger
 from editor_gui.plugins.catalog.service import CatalogService
 from editor_gui.plugins.logger.service import LogService
+from editor_gui.plugins.project import device_loading
 from editor_gui.plugins.project.service import ProjectService
 from xknxeditor.prod.parser_v2.ui import UiNode, UiParameter, UiParameterBlock, UiTab
 from xknxeditor.proj import export_knxproj
@@ -221,7 +222,10 @@ def test_snapshot_of_other_content_is_not_used(tmp_path: Path) -> None:
     proj.close()
 
 
-def test_application_loads_in_the_background(tmp_path: Path) -> None:
+def test_application_loads_in_the_background(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(device_loading, "_FIRST_WAIT", 0.0)
     cat, path, (a, _b) = _project(tmp_path)
     proj = _service(cat)
     proj.open(path)
