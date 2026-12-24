@@ -110,3 +110,44 @@ async def test_group_addresses_are_copied_by_their_printed_address(
             target_kind="group_range",
             target_id=group.id,
         )
+
+
+@pytest.mark.parametrize(
+    ("kind", "target_kind", "place"),
+    [
+        ("function", "space", "space"),
+        ("group_address", "group_range", "group range"),
+        ("line", "area", "area"),
+        ("segment", "line", "line"),
+    ],
+)
+async def test_a_missing_target_is_named(
+    tmp_path: Path, kind: str, target_kind: str, place: str
+) -> None:
+    mcp, project = _build(tmp_path)
+    async with Client(mcp) as client:
+        await _data(client, "project_new", path=str(tmp_path / "p.xknx"))
+        # Something of each kind with the id 1.
+        await _data(client, "project_create_group_address", address="1/0/1")
+        building = project.get_space_tree()[0].id
+        room = await _data(
+            client,
+            "project_create_space",
+            space_type="Room",
+            name="Hall",
+            parent_id=building,
+        )
+        await _data(
+            client, "project_create_function", space_id=room["space_id"], name="Light"
+        )
+        steps = len(project.history())
+
+        await _error(
+            client,
+            f"no {place} to paste into: pass its id",
+            kind=kind,
+            ids=[1],
+            target_kind=target_kind,
+        )
+
+        assert len(project.history()) == steps
