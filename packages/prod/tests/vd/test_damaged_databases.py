@@ -358,7 +358,7 @@ def test_the_log_is_not_flooded(
 
 def test_old_schema_without_a_column_it_needs_is_refused() -> None:
     dump = ex_im({"product_to_program": [{"PRODUCT_ID": 1}]})
-    with pytest.raises(ArchiveError, match="cannot be converted: .*PROD2PROG_ID"):
+    with pytest.raises(ArchiveError, match=r"cannot be converted: .*PROD2PROG_ID"):
         vd_to_knxprod(_vd(dump.replace(b"V 6.3", b"V 2.7")), MASTER)
 
 
