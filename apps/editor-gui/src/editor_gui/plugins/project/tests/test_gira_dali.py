@@ -1383,15 +1383,8 @@ async def test_merged_ecgs_meta_cache_and_end_frame(
     assert programmer.funcs[1][0] == 80  # sensor identify stop
 
 
-def test_real_project_service_persistence_and_undo(tmp_path: Path) -> None:
-    from editor_gui.gira_dali import (
-        assign_single_device_sa,
-        read_line_config,
-    )
-    from editor_gui.plugins.base import Logger
-    from editor_gui.plugins.catalog.service import CatalogService
-    from editor_gui.plugins.logger.service import LogService
-    from editor_gui.plugins.project.service import ProjectService
+def _gateway_app() -> Any:
+    """A one-ECG gateway application with real parameters, to be edited in a real project."""
     from xknxeditor.prod.application import parse_application_xml
 
     app_id = "M-0008_A-C030-22-0000"
@@ -1493,7 +1486,21 @@ def test_real_project_service_persistence_and_undo(tmp_path: Path) -> None:
   </ManufacturerData>
 </KNX>""".encode()
 
-    app = parse_application_xml(xml, "M-0008")[0]
+    return parse_application_xml(xml, "M-0008")[0]
+
+
+def test_real_project_service_persistence_and_undo(tmp_path: Path) -> None:
+    from editor_gui.gira_dali import (
+        assign_single_device_sa,
+        read_line_config,
+    )
+    from editor_gui.plugins.base import Logger
+    from editor_gui.plugins.catalog.service import CatalogService
+    from editor_gui.plugins.logger.service import LogService
+    from editor_gui.plugins.project.service import ProjectService
+
+    app = _gateway_app()
+    app_id = app.id
     cat_path = tmp_path / "catalog.xknxcatalog"
     proj_path = tmp_path / "gira.xknx"
     cat = CatalogService(cat_path)
