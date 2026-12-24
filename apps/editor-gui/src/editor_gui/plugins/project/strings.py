@@ -3876,6 +3876,13 @@ class ProjectStrings:
         )
 
     @property
+    def PROJECT_PASSWORD_REQUIRED_BY_HISTORY(self) -> str:
+        return _(
+            "The history of this project still holds keys of KNX Secure devices. Without a "
+            "password they would be readable in the project file."
+        )
+
+    @property
     def PROJECT_LOG_EMPTY(self) -> str:
         return _("No project log entries")
 

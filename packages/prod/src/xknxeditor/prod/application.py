@@ -50,16 +50,18 @@ logger = logging.getLogger(__name__)
 # memory may take together, estimated (see set_resident_budget): the least recently used
 # beyond it are parsed again when used. The one used last and those being evaluated stay.
 _DEFAULT_BUDGET = 600_000_000
-# Approximate RSS cost per octet of XML for a parsed program and its tree. A fresh-process
-# load from the compact cache used about 3.5 to 5.1 times the XML size for 50 to 73 MB programs.
-_MEMORY_PER_XML_OCTET = 5
 _UNKNOWN_MEMORY = 20_000_000
 
 _resident_lock = threading.RLock()
 _resident: OrderedDict[int, Application] = OrderedDict()
 _loading: dict[int, str] = {}
 _budget = [_DEFAULT_BUDGET]
-# Application id -> its estimated memory, from the size of its XML.
+# What gives the budget now from the most the applications have taken together so far, that
+# most, and what it gave at the last load (see set_resident_budget).
+_budget_now: list[Callable[[int], int] | None] = [None]
+_most = [0]
+_given: list[int | None] = [None]
+# Application id -> its estimated memory (see parse_cache.CacheReference.memory).
 _memory: dict[str, int] = {}
 
 
@@ -77,12 +79,20 @@ def pin_program(program: ApplicationProgram) -> EvaluationPin:
         return _evaluated.setdefault(id(program), EvaluationPin())
 
 
-def set_resident_budget(octets: int) -> None:
+def set_resident_budget(
+    octets: int, *, now: Callable[[int], int] | None = None
+) -> None:
     """Let the applications kept in memory take about ``octets`` together (a host with little
     memory keeps few, one with much keeps all of a project's); those beyond it are dropped
-    now."""
+    now.
+
+    ``now`` is asked before each load, with the most they have taken together so far, and can
+    give less than ``octets`` while the host is short of memory. An application dropped among
+    others returns little memory to the system, but makes room for the next: with at least that
+    most, the applications stop growing and none is dropped only because memory became short."""
     with _resident_lock:
         _budget[0] = max(0, octets)
+        _budget_now[0], _given[0] = now, None
         _evict()
 
 
@@ -97,6 +107,17 @@ def unload_idle_applications() -> None:
     with _resident_lock:
         for app in tuple(_resident.values()):
             app.unload()
+        # Dropping all of them does return memory: the next project starts anew.
+        _most[0] = 0
+
+
+def _make_room() -> None:
+    """Before a load that has its reservation (with the lock held): drop what the budget, as it
+    is now, has no room for."""
+    now = _budget_now[0]
+    if now is not None:
+        _given[0] = now(_most[0])
+    _evict(keep_last=False)
 
 
 def _evict(*, keep_last: bool = True) -> None:
@@ -106,16 +127,19 @@ def _evict(*, keep_last: bool = True) -> None:
     the last one, which stays even when its estimate alone exceeds the budget.
     """
     total = sum(_memory.get(app.id, _UNKNOWN_MEMORY) for app in _resident.values())
+    _most[0] = max(_most[0], total)
     total += sum(
         _memory.get(app_id, _UNKNOWN_MEMORY)
         for key, app_id in _loading.items()
         if key not in _resident
     )
-    if total <= _budget[0]:
+    given = _given[0]
+    budget = _budget[0] if given is None else min(given, _budget[0])
+    if total <= budget:
         return
     last = next(reversed(_resident), None) if keep_last else None
     for key, app in tuple(_resident.items()):
-        if total <= _budget[0] or key == last:
+        if total <= budget or key == last:
             break
         app.unload()
         if key not in _resident:
@@ -123,30 +147,27 @@ def _evict(*, keep_last: bool = True) -> None:
 
 
 @contextmanager
-def reserve_application_memory(
-    application_id: str, *, xml_size: int
-) -> Generator[None]:
+def reserve_application_memory(application_id: str, *, memory: int) -> Generator[None]:
     """Make room for an application loaded directly from the catalog."""
     load = object()
     key = id(load)
     try:
         with _resident_lock:
-            _memory[application_id] = xml_size * _MEMORY_PER_XML_OCTET
+            _memory[application_id] = memory
             _loading[key] = application_id
-            _evict(keep_last=False)
+            _make_room()
         yield
     finally:
         with _resident_lock:
             _loading.pop(key, None)
 
 
-def note_application_size(application_id: str, xml_size: int) -> None:
-    """Update the XML-based estimate before decoding and resize any existing reservations."""
-    estimate = xml_size * _MEMORY_PER_XML_OCTET
+def note_application_memory(application_id: str, memory: int) -> None:
+    """Update the estimate before decoding and resize any existing reservations."""
     with _resident_lock:
-        if _memory.get(application_id) == estimate:
+        if _memory.get(application_id) == memory:
             return
-        _memory[application_id] = estimate
+        _memory[application_id] = memory
         if application_id in _loading.values():
             _evict(keep_last=False)
 
@@ -308,7 +329,7 @@ class Application:
                     if reloader is not None:
                         reserved = True
                         _loading[id(self)] = self.id
-                        _evict(keep_last=False)
+                        _make_room()
                 # Decode and build outside the resident lock. Other callers can use their
                 # applications, and eviction accounts for all concurrent loads.
                 if program is None:
@@ -502,7 +523,7 @@ def cached_applications(
     and an application in it, named so that another content has another name), from the parse
     cache, without reading the XML: opening a large product file and unpacking its XML take
     longer than the cached parse. None when the cache has no entry for it. If given,
-    ``before_load`` receives the XML size before decoding a cache entry."""
+    ``before_load`` receives the memory it will take, estimated, before decoding a cache entry."""
     from .parse_cache import cached_for_source
 
     if cache_dir is None:
@@ -520,22 +541,24 @@ def applications_from_ir(
     from .parse_cache import store_trees, tree_code
 
     knx = hit.knx
-    memory = hit.size * _MEMORY_PER_XML_OCTET
     programs = list(_programs(knx))
     trees = hit.trees
     if trees is None and hit.path is not None and tree_code() is not None:
         # Before the translations: the cache keeps the program as its XML has it, and a tree
         # is the same in every language.
         trees = build_trees(knx)
-        store_trees(hit.path, knx, trees)
+        store_trees(hit, trees)
     if language:
         from .translate import apply_translations
 
-        apply_translations(knx, language)
+        for translations in hit.translations:
+            translations.apply(language)
+        if not hit.translations:
+            apply_translations(knx, language)
     with _resident_lock:
         for program in programs:
             # The programs of one XML share it (rare): each counts all of it.
-            _memory[program.id] = memory
+            _memory[program.id] = hit.memory
     return [
         Application(
             program=p,

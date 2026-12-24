@@ -9,6 +9,10 @@ they know an uploaded project.
 A project is *linked* when the KNX integration holds it (same GUID, sent by this editor). A linked
 project is sent again a little after each change when automatic updates are on (the default).
 Linking is the user's choice: an unlinked project is only sent when the user asks.
+
+So is replacing a newer version by an older copy of the same project. The age of a project is its
+"Last Modified": every edit, undo and redo sets it anew in the project's file, and nothing sets it
+back. The project is sent with it, and the KNX integration reports it with the project it holds.
 """
 
 from __future__ import annotations
@@ -22,13 +26,13 @@ import time
 from collections.abc import Callable, Mapping, Sequence
 from concurrent.futures import Future
 from dataclasses import dataclass
-from datetime import UTC, datetime
 from enum import StrEnum
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, cast
 
 from xknx.telegram.apci import GroupValueRead, GroupValueWrite
 
+from editor_gui.local_time import parse_stamp
 from editor_gui.plugins.home_assistant.areas import (
     AreaRow,
     by_id,
@@ -105,6 +109,9 @@ class LinkState(StrEnum):
     NO_PROJECT = "no_project"
     # The KNX integration holds no project, or another one.
     NOT_LINKED = "not_linked"
+    # The KNX integration holds the open project as it was changed later (or it cannot be told):
+    # the user decides whether this copy replaces it.
+    OLDER_COPY = "older_copy"
     UP_TO_DATE = "up_to_date"
     # Changes not sent yet (waiting, or automatic updates are off).
     PENDING = "pending"
@@ -159,6 +166,24 @@ def _texts(value: object) -> dict[str, str]:
         str(k): "" if v is None else str(v)
         for k, v in cast("dict[object, object]", value).items()
     }
+
+
+def _is_change_time(stamp: str) -> bool:
+    """Whether the time a project was sent with is that of its last change. Earlier versions of
+    the editor sent the time of sending ("+00:00" at the end; the project's times end with "Z")."""
+    return stamp.endswith("Z")
+
+
+def _is_older(opened: str, held: str) -> bool:
+    """Whether a project last changed at ``opened`` ("": never) is older than the one held with
+    the time ``held``, or may be, as the time does not tell."""
+    if held in ("", opened):
+        return False
+    own, theirs = parse_stamp(opened), parse_stamp(held)
+    if own is None or theirs is None:
+        return True
+    # A project changed after it was sent is no older copy; before, it can be the same one.
+    return own < theirs if _is_change_time(held) else own <= theirs
 
 
 def _count(value: object) -> int:
@@ -252,8 +277,13 @@ class HomeAssistantService:
         self._seen: tuple[int, int] | None = None
         self._changed_at = 0.0
         self.error: str | None = None
-        # The projects whose question the user answered with Not Now (this session), by GUID.
-        self._declined: set[str] = set()
+        # The questions the user answered with Not Now (this session), see question.
+        self._declined: set[tuple[str, ...]] = set()
+        # The open project (its generation) and when it was last changed before it was opened.
+        self._opened: tuple[int, str] | None = None
+        # Whether the open project (its generation) is an older copy of the one held with a time.
+        # Kept: an edit makes an older copy no newer version, and the user's yes stays one.
+        self._older: dict[tuple[int, str], bool] = {}
         # The KNX integration's connection to the bus: {type, host, port}, None when unknown.
         self.connection: dict[str, Any] | None = None
         # What Home Assistant does with each group address (raw): who uses it ("users": entities,
@@ -372,6 +402,49 @@ class HomeAssistantService:
             and held.get("created_by") == CREATED_BY
         )
 
+    @property
+    def opened_last_modified(self) -> str | None:
+        """When the open project was last changed before it was opened ("": never); None while
+        no project is open, or it is busy and not read yet."""
+        generation = self._project.generation
+        if self._opened is None or self._opened[0] != generation:
+            if not self._project.is_open:
+                return None
+            meta = self._project.get_project_metadata()
+            if meta is None:
+                return None
+            self._opened = (generation, meta.last_modified)
+        return self._opened[1]
+
+    @property
+    def held_last_modified(self) -> str:
+        """The time the KNX integration's project came with ("": none)."""
+        value = (self.knx_project or {}).get("last_modified")
+        return "" if value is None else str(value)
+
+    @property
+    def older_copy(self) -> bool:
+        """Whether the KNX integration holds a newer version of the open project, or may hold
+        one (see older_for_certain), and the user has not chosen to replace it."""
+        if not self.linked:
+            return False
+        opened, held = self.opened_last_modified, self.held_last_modified
+        if opened is None:
+            return True  # not sent before it is known
+        key = (self._project.generation, held)
+        if key not in self._older:
+            self._older[key] = _is_older(opened, held)
+        return self._older[key]
+
+    @property
+    def older_for_certain(self) -> bool:
+        """Whether both times tell the last change; False for a project an earlier version of
+        the editor sent."""
+        return (
+            _is_change_time(self.held_last_modified)
+            and parse_stamp(self.held_last_modified) is not None
+        )
+
     def _key(self) -> tuple[int, int]:
         return (self._project.generation, self._project.revision)
 
@@ -421,23 +494,34 @@ class HomeAssistantService:
         if not self.linked:
             return LinkState.NOT_LINKED
         if self._sent != self._key():
-            return LinkState.PENDING
+            return LinkState.OLDER_COPY if self.older_copy else LinkState.PENDING
         return LinkState.UP_TO_DATE
 
-    def wants_question(self) -> bool:
-        """Whether to ask the user to use the open project in Home Assistant: the KNX integration
-        does not hold it, and the user did not decline it in this session."""
+    @property
+    def question(self) -> tuple[str, ...] | None:
+        """What the user has to decide about the open project, answered or not: whether to use it
+        in Home Assistant, as the KNX integration does not hold it, or whether it replaces a
+        newer version. None: nothing. Another project or version is another question."""
         guid = self.project_guid()
-        return (
-            self.state is LinkState.NOT_LINKED
-            and guid is not None
-            and guid not in self._declined
-        )
+        state = self.state
+        if guid is None:
+            return None
+        if state is LinkState.NOT_LINKED:
+            return (guid,)
+        opened = self.opened_last_modified
+        if state is LinkState.OLDER_COPY and opened is not None:
+            return (guid, self.held_last_modified, opened)
+        return None
+
+    def wants_question(self) -> bool:
+        """Whether to ask the user the question there is: it was not declined in this session."""
+        question = self.question
+        return question is not None and question not in self._declined
 
     def decline(self) -> None:
-        """Not now: do not ask again for the open project in this session."""
-        if (guid := self.project_guid()) is not None:
-            self._declined.add(guid)
+        """Not now: do not ask the question again in this session."""
+        if (question := self.question) is not None:
+            self._declined.add(question)
 
     # --- actions ---
 
@@ -451,7 +535,8 @@ class HomeAssistantService:
         )
 
     def send_now(self) -> bool:
-        """Queue the open project for building and sending to the linked integration."""
+        """Queue the open project for building and sending to the linked integration. This is the
+        user's decision: an older copy replaces the version the integration holds now."""
         if (
             not self._can_send()
             or self._sending is not None
@@ -459,6 +544,7 @@ class HomeAssistantService:
         ):
             return False
         self._wanted = self._project.generation
+        self._older[self._wanted, self.held_last_modified] = False
         return self._send()
 
     def cancel_build(self) -> None:
@@ -546,6 +632,9 @@ class HomeAssistantService:
         ):
             return False
         self._wanted = None
+        if self.older_copy:
+            # The integration got a newer version meanwhile: the user decides.
+            return False
         try:
             built = job.future.result()
         except BaseException as exc:
@@ -555,18 +644,15 @@ class HomeAssistantService:
         model = built.data
         key = job.key[0]
         started = job.started
-        # The KNX integration's panel loads the project again when its info changes: the time of
-        # this state of the project.
-        model["info"] = {
-            **model["info"],
-            "last_modified": datetime.now(UTC).isoformat(timespec="seconds"),
-        }
         self._next_id += 1
         if not link.send(
             {"type": "set_project", "id": self._next_id, "project": model}
         ):
             return False
         self._sending = (self._next_id, key)
+        # What the integration holds then is this version, whatever the clock said.
+        last_modified = model["info"].get("last_modified")
+        self._older[key[0], last_modified or ""] = False
         self.error = None
         if self._log is not None:
             self._log.info(
@@ -742,8 +828,8 @@ class HomeAssistantService:
     # --- the KNX integration's suggestions for building functions ---
 
     def _held(self) -> tuple[str, str] | None:
-        """The state of the open project the KNX integration holds (its GUID and when the
-        editor sent it), None when it holds another or none."""
+        """The state of the open project the KNX integration holds (its GUID and when it was
+        last changed), None when it holds another or none."""
         if not self.linked or self.knx_project is None:
             return None
         return (
@@ -1096,6 +1182,8 @@ class HomeAssistantService:
 
     def poll(self) -> None:
         """Handle the integration's messages and send a changed, linked project (each frame)."""
+        # Noted before the first edit.
+        _ = self.opened_last_modified
         link = self._link()
         if link is None:
             self.cancel_build()

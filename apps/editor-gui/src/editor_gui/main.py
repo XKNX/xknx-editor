@@ -547,6 +547,9 @@ from xknxeditor.proj.core.project_store_serialize import (
 from xknxeditor.proj.core.project_store_serialize import (
     write_project_store as write_project_store,
 )
+from xknxeditor.proj.core.repeat_index_cache import (
+    repeat_index_cache as repeat_index_cache,
+)
 from xknxeditor.proj.db import frame_db_profiler
 from xknxeditor.proj.db import make_engine as make_engine
 from xknxeditor.proj.db import url_for as url_for
