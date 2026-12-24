@@ -5979,3 +5979,57 @@ msgstr "Связаны: {addresses}"
 
 msgid "Pairs that already share a group address are left out, unless you enter a new one."
 msgstr "Пары, у которых уже есть общий групповой адрес, пропускаются, если не ввести новый."
+
+msgid "Suggest Functions…"
+msgstr "Предложить функции…"
+
+msgid "Suggest Functions"
+msgstr "Предложить функции"
+
+msgid "Lights and blinds found in the group addresses linked to the actuators. A socket looks like a light here: change its type."
+msgstr "Светильники и жалюзи, найденные по групповым адресам, связанным с актуаторами. Розетка выглядит здесь как светильник: измените её тип."
+
+msgid "No light or blind was found that is not in a function yet."
+msgstr "Не найдено светильников или жалюзи, которые ещё не входят в функцию."
+
+msgid "Add the rooms of the building first: every function is in one."
+msgstr "Сначала добавьте комнаты здания: каждая функция находится в одной из них."
+
+msgid "Searching for lights and blinds…"
+msgstr "Поиск светильников и жалюзи…"
+
+msgid "The search failed: {error}"
+msgstr "Поиск не удался: {error}"
+
+msgid "Filter suggestions…"
+msgstr "Фильтр предложений…"
+
+msgid "Choose a room"
+msgstr "Выберите комнату"
+
+msgid "Choose a room: {rooms}"
+msgstr "Выберите комнату: {rooms}"
+
+msgid "Possible Rooms"
+msgstr "Возможные комнаты"
+
+msgid "Whole Building"
+msgstr "Всё здание"
+
+msgid "Selected Suggestions"
+msgstr "Выбранные предложения"
+
+msgid "Click a suggestion to change it. With {key} or Shift you select several and change them together."
+msgstr "Щёлкните предложение, чтобы изменить его. С клавишей {key} или Shift можно выбрать несколько и изменить их вместе."
+
+msgid "Tap the suggestions you want to change. Several are changed together."
+msgstr "Коснитесь предложений, которые хотите изменить. Несколько предложений изменяются вместе."
+
+msgid "(different)"
+msgstr "(разные)"
+
+msgid "To be created: {count}/{total}"
+msgstr "Будет создано: {count}/{total}"
+
+msgid "Without a room: {count}"
+msgstr "Без комнаты: {count}"

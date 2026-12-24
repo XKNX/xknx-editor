@@ -5978,3 +5978,57 @@ msgstr "Propojeno: {addresses}"
 
 msgid "Pairs that already share a group address are left out, unless you enter a new one."
 msgstr "Páry, které už sdílejí skupinovou adresu, se vynechají, pokud nezadáte novou."
+
+msgid "Suggest Functions…"
+msgstr "Navrhnout funkce…"
+
+msgid "Suggest Functions"
+msgstr "Navrhnout funkce"
+
+msgid "Lights and blinds found in the group addresses linked to the actuators. A socket looks like a light here: change its type."
+msgstr "Světla a žaluzie nalezené ve skupinových adresách propojených s akčními členy. Zásuvka zde vypadá jako světlo: změňte její typ."
+
+msgid "No light or blind was found that is not in a function yet."
+msgstr "Nebylo nalezeno žádné světlo ani žaluzie, které by ještě nebyly ve funkci."
+
+msgid "Add the rooms of the building first: every function is in one."
+msgstr "Nejprve přidejte místnosti budovy: každá funkce je v některé z nich."
+
+msgid "Searching for lights and blinds…"
+msgstr "Hledají se světla a žaluzie…"
+
+msgid "The search failed: {error}"
+msgstr "Hledání se nezdařilo: {error}"
+
+msgid "Filter suggestions…"
+msgstr "Filtrovat návrhy…"
+
+msgid "Choose a room"
+msgstr "Vyberte místnost"
+
+msgid "Choose a room: {rooms}"
+msgstr "Vyberte místnost: {rooms}"
+
+msgid "Possible Rooms"
+msgstr "Možné místnosti"
+
+msgid "Whole Building"
+msgstr "Celá budova"
+
+msgid "Selected Suggestions"
+msgstr "Vybrané návrhy"
+
+msgid "Click a suggestion to change it. With {key} or Shift you select several and change them together."
+msgstr "Kliknutím na návrh jej změníte. S klávesou {key} nebo Shift vyberete více návrhů a změníte je společně."
+
+msgid "Tap the suggestions you want to change. Several are changed together."
+msgstr "Klepněte na návrhy, které chcete změnit. Více návrhů se změní společně."
+
+msgid "(different)"
+msgstr "(různé)"
+
+msgid "To be created: {count}/{total}"
+msgstr "Bude vytvořeno: {count}/{total}"
+
+msgid "Without a room: {count}"
+msgstr "Bez místnosti: {count}"

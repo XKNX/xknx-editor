@@ -35,6 +35,7 @@ from editor_gui.plugins.project.extended_copy import (
     SourceKind,
     copy_options_error_text,
 )
+from editor_gui.plugins.project.function_search import FunctionSearcher
 from editor_gui.plugins.project.ga_name_template import (
     DEFAULT_GA_NAME_TEMPLATE,
     render_name_template,
@@ -97,6 +98,7 @@ from editor_gui.plugins.project.ui.device_certificate import (
 )
 from editor_gui.plugins.project.ui.device_compare import DeviceComparePanel
 from editor_gui.plugins.project.ui.element_details import ElementDetailsPanel
+from editor_gui.plugins.project.ui.function_suggestions import FunctionSuggestions
 from editor_gui.plugins.project.ui.generic_plugin_panel import GenericPluginPanel
 from editor_gui.plugins.project.ui.group_value import GroupValueActions
 from editor_gui.plugins.project.ui.mdt_dca import MdtDcaPanel
@@ -670,6 +672,11 @@ class ProjectPlugin:
             why_no_pasted_links=self._why_no_pasted_links,
             reading=api.project.reading,
             get_session=lambda: api.project.download_generation,
+            suggestions=FunctionSuggestions(
+                FunctionSearcher(api.project),
+                api.project.accept_function_candidates,
+                self._device_text,
+            ),
         )
 
         self._project_info_panel = ProjectInfoPanel(
@@ -886,6 +893,11 @@ class ProjectPlugin:
         clip = self._api.project.copy_device_config(node_id)
         if clip is not None:
             self._device_config_clipboard = clip
+
+    def _device_text(self, node_id: int) -> str:
+        """The device as the device lists show it; empty when it is not loaded."""
+        device = self._api.project.find_device_by_node_id(node_id)
+        return device_label(device) if device is not None else ""
 
     def _can_paste_config(self, node_id: int) -> bool:
         clip = self._device_config_clipboard

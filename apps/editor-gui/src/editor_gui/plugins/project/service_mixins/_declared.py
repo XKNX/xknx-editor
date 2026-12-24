@@ -36,6 +36,7 @@ if TYPE_CHECKING:
         DetailRow,
         DeviceSnap,
     )
+    from editor_gui.plugins.project.project_model import ProjectModelSnapshot
     from editor_gui.plugins.project.project_snapshot import ProjectRead
     from editor_gui.plugins.project.service import Assignment, GroupAddressInfo
     from editor_gui.plugins.project.service_mixins import ParamMode
@@ -187,6 +188,10 @@ class Declared:
         ) -> None: ...
         @property
         def revision(self) -> int: ...
+        @property
+        def model_catalog_stamp(self) -> tuple[int, str]: ...
+        @io_guarded(lambda: None)
+        def capture_model_snapshot(self) -> ProjectModelSnapshot | None: ...
         def _resolve_app(
             self, program_ref: str | None, application_ref: str | None = None
         ) -> Application | None: ...

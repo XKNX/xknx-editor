@@ -5985,3 +5985,57 @@ msgstr "Liés : {addresses}"
 
 msgid "Pairs that already share a group address are left out, unless you enter a new one."
 msgstr "Les paires qui partagent déjà une adresse de groupe sont ignorées, sauf si vous en saisissez une nouvelle."
+
+msgid "Suggest Functions…"
+msgstr "Suggérer des fonctions…"
+
+msgid "Suggest Functions"
+msgstr "Suggérer des fonctions"
+
+msgid "Lights and blinds found in the group addresses linked to the actuators. A socket looks like a light here: change its type."
+msgstr "Lampes et stores trouvés dans les adresses de groupe liées aux actionneurs. Une prise ressemble ici à une lampe : changez son type."
+
+msgid "No light or blind was found that is not in a function yet."
+msgstr "Aucune lampe ni aucun store qui ne soit pas déjà dans une fonction n'a été trouvé."
+
+msgid "Add the rooms of the building first: every function is in one."
+msgstr "Ajoutez d'abord les pièces du bâtiment : chaque fonction se trouve dans l'une d'elles."
+
+msgid "Searching for lights and blinds…"
+msgstr "Recherche des lampes et des stores…"
+
+msgid "The search failed: {error}"
+msgstr "La recherche a échoué : {error}"
+
+msgid "Filter suggestions…"
+msgstr "Filtrer les suggestions…"
+
+msgid "Choose a room"
+msgstr "Choisir une pièce"
+
+msgid "Choose a room: {rooms}"
+msgstr "Choisir une pièce : {rooms}"
+
+msgid "Possible Rooms"
+msgstr "Pièces possibles"
+
+msgid "Whole Building"
+msgstr "Bâtiment entier"
+
+msgid "Selected Suggestions"
+msgstr "Suggestions sélectionnées"
+
+msgid "Click a suggestion to change it. With {key} or Shift you select several and change them together."
+msgstr "Cliquez sur une suggestion pour la modifier. Avec {key} ou Maj, vous en sélectionnez plusieurs et les modifiez ensemble."
+
+msgid "Tap the suggestions you want to change. Several are changed together."
+msgstr "Touchez les suggestions à modifier. Si vous en choisissez plusieurs, elles sont modifiées ensemble."
+
+msgid "(different)"
+msgstr "(différents)"
+
+msgid "To be created: {count}/{total}"
+msgstr "À créer : {count}/{total}"
+
+msgid "Without a room: {count}"
+msgstr "Sans pièce : {count}"
