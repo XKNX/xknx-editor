@@ -21,7 +21,11 @@ from xknx.management.management import P2PConnection
 from xknx.telegram import IndividualAddress, Telegram, TelegramDirection, apci, tpci
 
 from xknxeditor.download import management_transport
-from xknxeditor.download.errors import ManagementAckTimeout, MemoryWriteNotAcknowledged
+from xknxeditor.download.errors import (
+    ConnectionEndedUnanswered,
+    ManagementAckTimeout,
+    MemoryWriteNotAcknowledged,
+)
 from xknxeditor.download.programmer import DeviceProgrammer
 from xknxeditor.download.session import XknxBusConnection, XknxConnectionManager
 
@@ -163,6 +167,45 @@ async def test_wrong_ack_sequence_alone_is_no_acknowledgement() -> None:
     assert peer.sequences == [0, 0, 0, 0]
     assert isinstance(peer.sent[-1].tpci, tpci.TDisconnect)
     await _assert_closed(peer, connection)
+
+
+@pytest.mark.parametrize("later", [False, True])
+@pytest.mark.parametrize("acknowledged", [False, True])
+async def test_a_disconnect_tells_whether_the_frame_was_acknowledged(
+    acknowledged: bool, later: bool
+) -> None:
+    """Without the acknowledgement the device is busy, with it it has no answer."""
+    peer = _Peer()
+    connection = await peer.connect()
+
+    def respond(telegram: Telegram) -> None:
+        if acknowledged:
+            peer.ack(telegram)
+        if later:
+            asyncio.get_running_loop().call_later(
+                0.002, peer.receive, tpci.TDisconnect()
+            )
+        else:
+            peer.receive(tpci.TDisconnect())
+
+    peer.on_data = respond
+    with pytest.raises(ManagementConnectionRefused) as error:
+        await connection.request(apci.DeviceDescriptorRead(descriptor=0))
+    assert isinstance(error.value, ConnectionEndedUnanswered) is acknowledged
+
+
+async def test_a_disconnect_right_after_a_nak_is_no_acknowledgement() -> None:
+    peer = _Peer()
+    connection = await peer.connect()
+
+    def respond(_telegram: Telegram) -> None:
+        peer.receive(tpci.TNak(0))
+        peer.receive(tpci.TDisconnect())
+
+    peer.on_data = respond
+    with pytest.raises(ManagementConnectionRefused) as error:
+        await connection.request(apci.DeviceDescriptorRead(descriptor=0))
+    assert not isinstance(error.value, ConnectionEndedUnanswered)
 
 
 async def test_repeated_ack_of_the_previous_frame_is_ignored() -> None:

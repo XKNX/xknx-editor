@@ -23,7 +23,12 @@ from xknx.management.management import P2PConnection
 from xknx.telegram import Telegram
 from xknx.telegram.tpci import TAck, TConnect, TDataConnected, TDisconnect, TNak
 
-from .errors import ConnectionNotTaken, FrameNotSent, ManagementAckTimeout
+from .errors import (
+    ConnectionEndedUnanswered,
+    ConnectionNotTaken,
+    FrameNotSent,
+    ManagementAckTimeout,
+)
 
 if TYPE_CHECKING:
     from collections.abc import Generator
@@ -138,10 +143,16 @@ class _TransportP2PConnection(P2PConnection):
             if self._connected:
                 _mark_failed(self)
                 self._connected = False
+            # Once a frame is acknowledged only its answer is waited for.
+            refused = (
+                ConnectionEndedUnanswered
+                if self._ack_waiter is None or _acknowledged(self._ack_waiter)
+                else ManagementConnectionRefused
+            )
             for waiter in (self._ack_waiter, self._response_waiter):
                 if waiter is not None and not waiter.done():
                     waiter.set_exception(
-                        ManagementConnectionRefused(
+                        refused(
                             f"Management connection to {self.address} disconnected by the peer."
                         )
                     )
@@ -263,7 +274,11 @@ class _TransportP2PConnection(P2PConnection):
                     except TimeoutError:
                         continue
                 if not self._connected:
-                    raise ManagementConnectionRefused(
+                    raise (
+                        ConnectionEndedUnanswered
+                        if isinstance(ack, TAck)
+                        else ManagementConnectionRefused
+                    )(
                         f"Management connection to {self.address} disconnected by the peer."
                     )
                 if ack.sequence_number != sequence:
