@@ -84,6 +84,7 @@ from .programmer import (
 from .resources import property_group_tables
 from .scope import DownloadScope, mask_configuration, mask_object_types
 from .secure_config import (
+    SecurityTables,
     commissioning_controls,
     plain_controls,
     routing_control_controls,
@@ -233,7 +234,8 @@ def _resolve_controls(
 
     A secured download of a device with secured group addresses writes its security tables
     before the final restart; with ``tool_key`` it starts with the Security Mode and the Tool
-    Key, with ``disable_security`` it ends with emptied tables and the Security Mode off (see
+    Key, and empties the tables of a device without secured group addresses; with
+    ``disable_security`` it ends with emptied tables and the Security Mode off (see
     :mod:`.secure_config`). ``application2`` is the product's second application program.
     ``ip_config`` is written by a full or application download and by a partial one it is
     passed to (the medium configuration changed since the device was loaded)."""
@@ -278,6 +280,22 @@ def _resolve_controls(
             and application.program.max_security_proxy_group_key_table_entries
         ):
             controls = with_security_proxy(controls, proxy)
+    elif (
+        tool_key is not None
+        and scope not in _UNLOAD_SCOPES
+        and application.program.max_security_group_key_table_entries
+    ):
+        # None of its group addresses is secured (any more): without this the device would keep
+        # the keys of a former one, and secure the group objects that used it.
+        position = insert_position(application, controls)
+        controls = [
+            *controls[:position],
+            *table_controls(
+                SecurityTables((), (), b""),
+                clear_p2p=bool(application.program.max_security_p2_pkey_table_entries),
+            ),
+            *controls[position:],
+        ]
     if ip_secure is not None:
         extra = ip_secure_controls(ip_secure)
         if extra:
