@@ -7,8 +7,16 @@ import inspect
 import threading
 import time
 import traceback
-from collections.abc import Awaitable, Callable, Collection, Coroutine, Sequence
+from collections.abc import (
+    Awaitable,
+    Callable,
+    Collection,
+    Coroutine,
+    Generator,
+    Sequence,
+)
 from concurrent.futures import Future
+from contextlib import contextmanager
 from dataclasses import dataclass
 from enum import Enum
 from typing import TYPE_CHECKING, Any, Literal, Protocol, cast
@@ -431,6 +439,7 @@ class ConnectionService(ConnectionStateMonitor):
         self._busy_lock = threading.Lock()
         self._busy: tuple[str, str] | None = None
         self._resume_queue: Callable[[], None] | None = None
+        self._queue_holds = 0
         self._busy_progress: tuple[int, int] | None = None
         # (done, total) octets the running load control wrote of its memory.
         self._busy_memory_progress: tuple[int, int] | None = None
@@ -467,10 +476,27 @@ class ConnectionService(ConnectionStateMonitor):
         slot in between. Repeated checks while waiting share one wake-up.
         """
         with self._busy_lock:
-            if self._busy is None:
+            if self._busy is None and not self._queue_holds:
                 return False
             self._resume_queue = resume
             return True
+
+    @contextmanager
+    def queue_held(self) -> Generator[None]:
+        """Keep the programming queue from starting its next operation on a connection that is
+        about to close. It goes on afterwards."""
+        with self._busy_lock:
+            self._queue_holds += 1
+        try:
+            yield
+        finally:
+            resume: Callable[[], None] | None = None
+            with self._busy_lock:
+                self._queue_holds -= 1
+                if not self._queue_holds and self._busy is None:
+                    resume, self._resume_queue = self._resume_queue, None
+            if resume is not None:
+                resume()
 
     def busy_progress_detail_for(self, address: str) -> DownloadProgress | None:
         """Load controls and optional octets of the current control, each (done, total).
@@ -499,7 +525,8 @@ class ConnectionService(ConnectionStateMonitor):
 
     @functools.cached_property
     def identifying(self) -> Identifying:
-        """What the editor's DALI operations left blinking, to stop it when the project closes."""
+        """What the editor's DALI operations left blinking, to stop it when the project or the
+        connection closes."""
         return Identifying()
 
     def run_dali_while_closing(
@@ -510,8 +537,8 @@ class ConnectionService(ConnectionStateMonitor):
         *,
         channel: int = 0,
     ) -> Future[Any] | None:
-        """Run ``op`` at a DALI gateway on the open connection while the caller waits for it on
-        the main thread. So it never opens a connection for the operation, nor waits for one
+        """Run ``op`` at a DALI gateway on the open connection before that or the project closes;
+        the caller may wait for it on the main thread. So it never opens a connection for the operation, nor waits for one
         opened for others, which both need that thread."""
         options: dict[str, Any] = {"op": op, "writes": True}
         match kind:
