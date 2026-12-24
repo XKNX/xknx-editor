@@ -186,7 +186,9 @@ def _native_app(tmp_path, monkeypatch):
     project.setup_plugin(current(project, nid))
     return SimpleNamespace(
         _project_service=project,
-        _catalog_service=SimpleNamespace(io_lock=project._io_lock),
+        _catalog_service=SimpleNamespace(
+            io_lock=project._io_lock, get_program_source=lambda _ref: None
+        ),
         _projectstore_format=StoreFormat.ETS6,
         _progress_running=False,
         _myknx_thread=None,
@@ -420,7 +422,7 @@ def test_snapshot_preparation_failure_cleans_partial_copy(tmp_path, monkeypatch)
         with pytest.raises(OSError, match="Snapshot failed"):
             export_snapshot.capture_export(
                 app._project_service,
-                app._catalog_service.io_lock,
+                app._catalog_service,
                 app._project_service.download_generation,
             )
         assert len(paths) == 1
