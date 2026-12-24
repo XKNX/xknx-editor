@@ -17,6 +17,8 @@ from collections.abc import Iterable, Sequence
 from dataclasses import dataclass, replace
 from typing import Literal
 
+from editor_gui.plugins.connection.strings import S
+
 DEFAULT_PORT = 3671
 Protocol = Literal["Auto", "Udp", "Tcp"]
 PROTOCOLS: tuple[Protocol, ...] = ("Auto", "Udp", "Tcp")
@@ -141,9 +143,27 @@ def parse_parameter(text: str) -> ConfiguredConnection | None:
     )
 
 
+def host_error(host: str) -> str | None:
+    """Why no interface can have ``host`` as its address; None when one can."""
+    if host_valid(host):
+        return None
+    return (
+        S.CONFIGURED_HOST_MULTICAST
+        if _is_multicast(host)
+        else S.CONFIGURED_HOST_INVALID
+    )
+
+
+def _is_multicast(host: str) -> bool:
+    try:
+        return ipaddress.ip_address(host.strip()).is_multicast
+    except ValueError:
+        return False
+
+
 def host_valid(host: str) -> bool:
     """Whether ``host`` is an IPv4 address an interface can have (not 0.0.0.0, not
-    255.255.255.255) or a valid host name."""
+    255.255.255.255, no multicast address) or a valid host name."""
     text = host.strip()
     if not text or len(text) > _MAX_HOST:
         return False
@@ -152,7 +172,10 @@ def host_valid(host: str) -> bool:
     except ValueError:
         pass
     else:
-        return str(address) not in ("0.0.0.0", "255.255.255.255")
+        return not address.is_multicast and str(address) not in (
+            "0.0.0.0",
+            "255.255.255.255",
+        )
     if re.fullmatch(r"[0-9.]+", text):
         return False  # a broken IPv4 address, no host name
     labels = text.rstrip(".").split(".")
@@ -198,7 +221,7 @@ def import_xml(data: bytes) -> list[ConfiguredConnection]:
     left out). Raises ``ValueError`` for a file that is no XML."""
     try:
         root = ET.fromstring(data)
-    except ET.ParseError as error:
+    except (ET.ParseError, LookupError) as error:  # LookupError: an unknown encoding
         raise ValueError(str(error)) from error
     found: list[ConfiguredConnection] = []
     for element in root.iter():

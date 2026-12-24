@@ -2393,6 +2393,15 @@ msgstr "Sovelluksella ei ole staattisia parametreja."
 msgid "Program DCA State"
 msgstr "Ohjelmoi DCA-tila"
 
+msgid "Program DCA State…"
+msgstr "Ohjelmoi DCA-tila…"
+
+msgid "Program {device}? Its DALI configuration is replaced with the one saved in the project."
+msgstr "Ohjelmoidaanko {device}? Laitteen DALI-määritys korvataan projektiin tallennetulla."
+
+msgid "The project changed while the question was open. Nothing was programmed. Please try again."
+msgstr "Projekti muuttui kysymyksen ollessa avoinna. Mitään ei ohjelmoitu. Yritä uudelleen."
+
 msgid "Sends the DALI device settings to the gateway as property values."
 msgstr "Lähettää DALI-laitteiden asetukset yhdyskäytävälle ominaisuusarvoina."
 
@@ -3305,6 +3314,14 @@ msgid "Added {count} group address to '{target}'."
 msgid_plural "Added {count} group addresses to '{target}'."
 msgstr[0] "{count} ryhmäosoite lisätty kohteeseen '{target}'."
 msgstr[1] "{count} ryhmäosoitetta lisätty kohteeseen '{target}'."
+
+msgid "Delete '{name}' and every device in it? This can be undone."
+msgstr "Poistetaanko '{name}' ja kaikki siinä olevat laitteet? Tämän voi kumota."
+
+msgid "This also deletes the KNX Secure key of {count} device that was downloaded securely. Without its key, the device can only be used again after a reset by hand. Keep a copy of the project, or unload or reset the device first."
+msgid_plural "This also deletes the KNX Secure keys of {count} devices that were downloaded securely. Without its key, a device can only be used again after a reset by hand. Keep a copy of the project, or unload or reset these devices first."
+msgstr[0] "Tämä poistaa myös {count} suojatusti ladatun laitteen KNX Secure -avaimen. Ilman avaintaan laitetta voi käyttää uudelleen vasta käsin tehdyn palautuksen jälkeen. Säilytä projektin kopio tai pura tai palauta laite ensin."
+msgstr[1] "Tämä poistaa myös {count} suojatusti ladatun laitteen KNX Secure -avaimet. Ilman avaintaan laitetta voi käyttää uudelleen vasta käsin tehdyn palautuksen jälkeen. Säilytä projektin kopio tai pura tai palauta nämä laitteet ensin."
 
 msgid "Remove {count} device"
 msgid_plural "Remove {count} devices"

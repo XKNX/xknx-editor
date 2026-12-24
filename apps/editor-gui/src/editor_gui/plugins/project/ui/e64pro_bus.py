@@ -8,8 +8,9 @@ from typing import TYPE_CHECKING, Any
 from imgui_bundle import imgui
 
 from editor_gui.concurrency import raise_on_refusal
+from editor_gui.plugins.project.program_queue import QueueItem
 from editor_gui.plugins.project.strings import S
-from editor_gui.plugins.project.ui.e64pro import cells, pick, table
+from editor_gui.plugins.project.ui.e64pro import cells, failure, pick, table
 from editor_gui.programming_dali import (
     GuardedDaliOperation,
     finish_workspace_operation,
@@ -41,6 +42,8 @@ class BusView:
     lock: bool = False
     confirmation: str = ""
     result: dict[str, Any] = field(default_factory=dict[str, Any])
+    # The queue's entry of the last operation, until its outcome was shown.
+    operation: QueueItem | None = None
 
     def start(
         self, device: Device, project: ProjectService, run: DaliRunner, action: str
@@ -65,6 +68,7 @@ class BusView:
             errors: list[str] = []
             self.error = ""
             self.busy = True
+            self.operation = None
 
             async def operation(commissioner: MdtDaliCommissioner) -> object:
                 try:
@@ -89,7 +93,7 @@ class BusView:
                         if raise_on_refusal.get():
                             raise
 
-            run(
+            self.operation = run(
                 device,
                 GuardedDaliOperation(
                     project, device, plan.expected, generation, operation
@@ -113,6 +117,9 @@ class BusView:
             "groups": S.E64_GROUPS,
             "mds": S.E64_MOTION_BRIGHTNESS,
         }
+        if not self.busy and (reason := failure(self.operation)):
+            self.error = self.error or reason
+            self.operation = None
         imgui.begin_disabled(self.busy)
         self.section = pick(S.E64_TARGET, self.section, sections)
         maximum = (
