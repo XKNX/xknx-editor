@@ -26,7 +26,7 @@ _POLL = 0.1
 # After each application it rests this many times as long as the application took: it takes at
 # most half of the time.
 _REST = 1.0
-# The share of the memory the applications may take that is filled ahead: the rest is for what the
+# The share of the memory the applications may take now that is filled ahead: the rest is for what the
 # user opens next, so that seldom drops anything.
 _SHARE = 0.5
 
@@ -82,19 +82,21 @@ class ApplicationsAhead:
     def _work(self, applications: list[Application], stopped: threading.Event) -> None:
         loaded = 0
         for app in applications:
-            # As Automatic decides at the start, whatever is chosen: other programs may have
-            # taken the memory.
-            if not keeps_several(memory_use("automatic", available_memory())):
-                break
             while self._busy():
                 if stopped.wait(_POLL):
                     return
             if stopped.is_set():
                 return
+            # As Automatic decides at the start, whatever is chosen: other programs may have
+            # taken the memory since.
+            now = memory_use("automatic", available_memory())
+            if not keeps_several(now):
+                break
+            most = min(resident_budget(), now.applications)
             started = time.monotonic()
             try:
                 # Others that are smaller may still fit when one does not.
-                loaded += load_ahead(app, most=int(resident_budget() * _SHARE))
+                loaded += load_ahead(app, most=int(most * _SHARE))
             except Exception as e:
                 # Told to the user where a device of it is shown.
                 _log.debug("application not loaded ahead", app=app.id, error=repr(e))

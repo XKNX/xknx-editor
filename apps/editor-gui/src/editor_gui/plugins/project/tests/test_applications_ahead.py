@@ -100,6 +100,18 @@ def test_none_is_loaded_while_little_memory_is_free(
     assert loads.apps == []
 
 
+def test_less_is_loaded_when_memory_became_short(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The budget is that of the start: a quarter of what is free now counts when it is less."""
+    loads = _Loads(monkeypatch)
+    monkeypatch.setattr(applications_ahead, "resident_budget", lambda: 4_000_000_000)
+    loads.free = 4_000_000_000
+    ApplicationsAhead(lambda: False).start(_apps("A"))
+    _wait(lambda: not _running())
+    assert loads.most == {500_000_000}
+
+
 def test_the_user_goes_first(monkeypatch: pytest.MonkeyPatch) -> None:
     loads = _Loads(monkeypatch)
     busy = [True]
