@@ -1,5 +1,4 @@
 from collections.abc import (
-    Iterable,
     Mapping,
     Sequence,
 )
@@ -16,7 +15,7 @@ from xknxeditor.proj.core.ga_security import SecurityContext
 if TYPE_CHECKING:
     from editor_gui.plugins.keyring.service import KeyringIpSecrets
     from editor_gui.plugins.project.service import ProjectService
-    from xknxeditor.proj.core.application_digest import BusInterfaceDef, SecurityDigest
+    from xknxeditor.proj.core.application_digest import SecurityDigest
     from xknxeditor.proj.core.service import (
         IpSecrets,
     )
@@ -336,11 +335,12 @@ def _bus_interfaces(device: Device) -> list[tuple[str, str, int]]:
     app = device.app
     if app is None:
         return []
-    if not app.loaded:
-        return _app_bus_interfaces(app)
-    # Asked for every device shown: a digest not kept yet takes half a second for a large
-    # program.
-    return _as_tuples(program_bus_interfaces(app.program))
+    # Asked for every device shown, and most have none: a digest not kept yet takes half a second
+    # for a large program. With interfaces it is made: the next opening of the project reads them
+    # from it, without the program.
+    if app.loaded and not program_bus_interfaces(app.program):
+        return []
+    return _app_bus_interfaces(app)
 
 
 def _app_bus_interfaces(app: Application) -> list[tuple[str, str, int]]:
@@ -350,11 +350,10 @@ def _app_bus_interfaces(app: Application) -> list[tuple[str, str, int]]:
 
     source = app.source
     digest = application_digest(app, (source.language or "") if source else "")
-    return _as_tuples(digest.bus_interfaces)
-
-
-def _as_tuples(interfaces: "Iterable[BusInterfaceDef]") -> list[tuple[str, str, int]]:
-    return [(i.id, i.access_type, i.address_index) for i in interfaces]
+    return [
+        (bus_interface.id, bus_interface.access_type, bus_interface.address_index)
+        for bus_interface in digest.bus_interfaces
+    ]
 
 
 def _tunnelling_interfaces(device: Device) -> dict[str, int]:
