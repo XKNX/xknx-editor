@@ -617,6 +617,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         always false there.
 
         ``error`` is why the last connect failed, while ``state`` is "error", else null.
+        ``retry`` {target, refused} is then what connection_retry connects to, as the Gateway
+        menu names it (``refused``: why it cannot, e.g. a configured connection deleted since,
+        else null); null while nothing failed.
 
         ``startup_question`` tells whether the first start's question whether to connect to the
         KNX bus at startup still waits for an answer; the editor searches and connects nothing by
@@ -655,6 +658,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             "local_device": None,
             "startup_question": conn.startup_question_open,
             "error": conn.connect_error,
+            "retry": {"target": conn.retry_target, "refused": conn.retry_refusal}
+            if conn.retry_target is not None
+            else None,
         }
         gateway = conn.gateway_info if connected else None
         if gateway is not None:
@@ -805,6 +811,27 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             conn.connect()
 
         return start_connect(ctx, timeout, start, conn.matches_settings)
+
+    @tool("write", open_world=True)
+    def connection_retry(timeout: float = 15.0) -> dict[str, Any]:
+        """Try the connection that failed again, as Retry in the Gateway menu does: the same
+        interface over the same connection type, with its settings and passwords as they are now
+        (``retry`` of connection_status names it). Only while ``state`` is "error". Fails without
+        connecting to anything else when the interface is not plugged in any more, or when the
+        configured connection or the project's connection it came from is gone or leads to another
+        address. Waits for the result."""
+
+        def start() -> None:
+            state = ctx.api.connection.state
+            if conn.retry_target is None:
+                raise ToolError(f"no connect has failed; state: {state.value}")
+            refusal = conn.retry_refusal
+            if refusal is not None:
+                raise ToolError(refusal)
+            conn.retry()
+
+        ctx.run_on_ui(start)
+        return _await_connect(ctx, timeout)
 
     @tool("write", open_world=True)
     def connection_connect_gateway(

@@ -226,8 +226,17 @@ msgstr "Versión del núcleo: {version}"
 msgid "Services: {services}"
 msgstr "Servicios: {services}"
 
-msgid "Retry"
-msgstr "Reintentar"
+msgid "Retry: {target}"
+msgstr "Reintentar: {target}"
+
+msgid "This configured connection was deleted or its address was changed."
+msgstr "Esta conexión configurada se ha eliminado o se ha cambiado su dirección."
+
+msgid "This connection of the project was changed or is no longer in use."
+msgstr "Esta conexión del proyecto se ha cambiado o ya no se utiliza."
+
+msgid "The USB interface is no longer plugged in."
+msgstr "La interfaz USB ya no está enchufada."
 
 msgid "Select Connection"
 msgstr "Seleccione Conexión"

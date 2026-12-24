@@ -208,7 +208,10 @@ def test_connect_through_a_configured_connection() -> None:
     plugin.connect = lambda **kwargs: chosen.append((plugin._controller_ip, kwargs))
     plugin.connect_to_configured(_OTHER)
     assert chosen == [
-        ("192.168.97.24:3700", {"connection_type": ConnectionType.TUNNELING})
+        (
+            "192.168.97.24:3700",
+            {"connection_type": ConnectionType.TUNNELING, "configured": _OTHER},
+        )
     ]
     plugin._state = ConnectionState.CONNECTED
     plugin.connect_to_configured(_HOME)

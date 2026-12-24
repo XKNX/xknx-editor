@@ -226,8 +226,17 @@ msgstr "Versiune core: {version}"
 msgid "Services: {services}"
 msgstr "Servicii: {services}"
 
-msgid "Retry"
-msgstr "Reîncercare"
+msgid "Retry: {target}"
+msgstr "Reîncercare: {target}"
+
+msgid "This configured connection was deleted or its address was changed."
+msgstr "Această conexiune configurată a fost ștearsă sau adresa ei a fost modificată."
+
+msgid "This connection of the project was changed or is no longer in use."
+msgstr "Această conexiune a proiectului a fost modificată sau nu mai este utilizată."
+
+msgid "The USB interface is no longer plugged in."
+msgstr "Interfața USB nu mai este conectată la calculator."
 
 msgid "Select Connection"
 msgstr "Selectare conexiune"

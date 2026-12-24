@@ -8,6 +8,7 @@ import asyncio
 import logging
 import threading
 from collections.abc import AsyncIterator, Awaitable, Callable, Coroutine, Iterator
+from dataclasses import replace
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Any, cast
@@ -232,6 +233,9 @@ class _Window:
         """Click a connection type of a discovered gateway."""
         self.radios.add(f"##gw_{ip}_{connection_type.name}")
         self.draw(1)
+
+    def retry(self) -> None:
+        self.click(S.MENU_RETRY.format(target=self.conn.retry_target))
 
     async def settled(self) -> None:
         await until(
@@ -592,9 +596,8 @@ async def test_a_failed_connect_says_why_and_can_be_tried_again(
         with pytest.raises(ToolError) as failed:
             await client.call_tool("connection_connect_gateway", {"ip": _A})
         assert reason() in str(failed.value)
-        # Retry connects to the address in the field, the one that failed.
         window.network.steps.clear()
-        window.click(S.MENU_RETRY)
+        window.retry()
         await window.settled()
         assert (await _data(client, "connection_status"))["error"] is None
     assert window.network.open == [_A]
@@ -655,6 +658,444 @@ async def test_a_connection_lost_for_good_says_why_until_it_is_canceled(
     await window.connect(_A)
     assert window.conn.state is ConnectionState.CONNECTED
     assert window.network.open == [_A]
+
+
+# --- trying again what failed ----------------------------------------------------------------
+
+_ROUTING = "224.0.23.12"
+_OFFICE = ConfiguredConnection("Office", _A, 3700, "Udp", use_nat=True)
+
+
+async def _fail(window: _Window, kind: str) -> str:
+    """Connect to one kind of interface, which fails; the interface's address. Every
+    setting is then changed to something else."""
+    network, conn = window.network, window.conn
+    network.usb = [_DEVICE]
+    network.gateways = [_gateway(_A)]
+    for target in (_A, _ROUTING, _USB_NAME):
+        network.fail(target, _refused(OSError()))
+    conn.set_configured_connections([_OFFICE])
+    if kind == "typed":
+        conn._controller_ip = f"{_A}:3700"
+    await window.open_menu()
+    if kind == "usb":
+        window.click(_USB)
+    elif kind == "configured":
+        window.click(f"{plugin_module.connection_label(_OFFICE)}##configured_0")
+    elif kind == "typed":
+        window.radios.add("##manual_udp")
+        window.draw(1)
+        window.click(S.MENU_CONNECT)
+    else:
+        window.pick(_A, ConnectionType[kind])
+    await window.settled()
+    assert conn.state is ConnectionState.ERROR
+    other = {"TUNNELING_TCP": ConnectionType.ROUTING}.get(
+        kind, ConnectionType.TUNNELING_TCP
+    )
+    conn.configure(_B, "224.0.23.99", False, connection_type=other)
+    network.steps.clear()
+    return {"usb": _USB_NAME, "ROUTING": _ROUTING}.get(kind, _A)
+
+
+@pytest.mark.parametrize(
+    ("kind", "named"),
+    [
+        ("TUNNELING", f"Interface {_A}  ({_A}), UDP tunneling"),
+        ("TUNNELING_TCP", f"Interface {_A}  ({_A}), TCP tunneling"),
+        ("ROUTING", f"Interface {_A}  ({_A}), Routing"),
+        ("usb", f"{_USB_NAME} ({_DEVICE.serial_number})"),
+        ("configured", f"Office ({_A}:3700 UDP)"),
+        ("typed", f"{_A}:3700, UDP tunneling"),
+    ],
+)
+async def test_retry_names_and_connects_what_failed(
+    window: _Window, kind: str, named: str
+) -> None:
+    target = await _fail(window, kind)
+    failed = window.network.links[-1].config
+    window.click(f"Retry: {named}")
+    await window.settled()
+    link = window.network.links[-1]
+    assert window.network.starting == [target, target]
+    assert window.network.open == [target]
+    assert window.conn.state is ConnectionState.CONNECTED
+    assert window.conn.is_usb == (kind == "usb")
+    if kind != "usb":
+        assert plugin_module._config_key(link.config) == plugin_module._config_key(
+            failed
+        )
+        assert link.config.route_back == (kind in ("configured", "typed"))
+    # The next start takes it too.
+    saved = window.start()
+    assert saved.connection_type == window.conn.connection_type
+    assert saved.usb_target == window.conn.usb_target
+    if target == _A:
+        assert saved.controller_ip == window.conn.controller_ip
+
+
+async def test_routing_without_a_router_is_tried_again(window: _Window) -> None:
+    window.conn.configure(_B, "224.0.23.99", True)
+    window.network.fail("224.0.23.99", CommunicationError("no network"))
+    window.conn.connect()
+    await window.settled()
+    window.network.steps.clear()
+    window.click("Retry: 224.0.23.99, Routing")
+    await window.settled()
+    assert window.network.open == ["224.0.23.99"]
+    assert window.conn.is_routing
+
+
+async def test_after_a_failure_connect_takes_the_address_typed(window: _Window) -> None:
+    window.network.usb = [_DEVICE]
+    window.network.fail(_USB_NAME, CommunicationError("not plugged in"))
+    window.conn._controller_ip = _B
+    await window.open_menu()
+    window.click(_USB)
+    await window.settled()
+    window.click(S.MENU_CONNECT)
+    await window.settled()
+    assert window.network.open == [_B]
+    assert not window.conn.is_usb
+
+
+async def test_nothing_is_tried_again_unless_a_connect_failed(window: _Window) -> None:
+    window.network.gateways = [_gateway(_A)]
+    await window.open_menu()
+    assert window.conn.retry_target is None
+    await window.connect(_A)
+    window.conn.retry()
+    window.click(S.MENU_DISCONNECT)
+    await window.settled()
+    window.conn.retry()
+    await asyncio.sleep(0.01)
+    assert window.conn.retry_target is None
+    assert window.network.starting == [_A]
+
+
+@pytest.mark.parametrize(
+    "now",
+    [
+        [],
+        [ConfiguredConnection("Office", _B, 3700, "Udp")],
+        [ConfiguredConnection("Office", _A, 3701, "Udp")],
+    ],
+    ids=["deleted", "another address", "another port"],
+)
+async def test_retry_says_when_the_configured_connection_is_gone(
+    window: _Window, now: list[ConfiguredConnection]
+) -> None:
+    await _fail(window, "configured")
+    window.conn.set_configured_connections(now)
+    assert S.RETRY_CONFIGURED_GONE in window.draw()
+    window.retry()  # clicked in the frame it was deleted in
+    async with Client(build_server(window.ctx)) as client:
+        status = await _data(client, "connection_status")
+        assert status["retry"] == {
+            "target": f"Office ({_A}:3700 UDP)",
+            "refused": S.RETRY_CONFIGURED_GONE,
+        }
+        with pytest.raises(ToolError, match="was deleted or its address"):
+            await client.call_tool("connection_retry", {})
+    assert window.conn.state is ConnectionState.ERROR
+    assert len(window.network.links) == 1
+    assert window.network.open == []
+
+
+@pytest.mark.parametrize(
+    ("now", "named", "connection_type", "nat"),
+    [
+        (
+            ConfiguredConnection("Office", _A, 3700, "Tcp"),
+            f"Office ({_A}:3700 TCP)",
+            ConnectionType.TUNNELING_TCP,
+            False,
+        ),
+        (
+            ConfiguredConnection("Attic", _A, 3700, "Udp"),
+            f"Attic ({_A}:3700 UDP)",
+            ConnectionType.TUNNELING,
+            False,
+        ),
+        (
+            ConfiguredConnection("Office", _A, 3700, "Auto", use_nat=True),
+            f"Office ({_A}:3700), UDP tunneling",
+            ConnectionType.TUNNELING,
+            True,
+        ),
+    ],
+    ids=["protocol", "name and NAT", "automatic"],
+)
+async def test_retry_uses_the_configured_connection_as_it_is_now(
+    window: _Window,
+    now: ConfiguredConnection,
+    named: str,
+    connection_type: ConnectionType,
+    nat: bool,
+) -> None:
+    await _fail(window, "configured")
+    # Another one to the same interface is not mistaken for it.
+    window.conn.set_configured_connections(
+        [ConfiguredConnection("First", _B, 3700, "Tcp"), now]
+    )
+    window.click(f"Retry: {named}")
+    await window.settled()
+    config = window.network.links[-1].config
+    assert (config.gateway_ip, config.gateway_port) == (_A, 3700)
+    assert config.connection_type is connection_type
+    assert bool(config.route_back) == nat
+
+
+async def test_a_retry_that_fails_can_be_tried_again_as_before(window: _Window) -> None:
+    await _fail(window, "configured")
+    window.network.fail(_A, _refused(OSError()))
+    window.retry()
+    await window.settled()
+    assert window.conn.retry_target == f"Office ({_A}:3700 UDP)"
+    window.conn.set_configured_connections([])
+    assert window.conn.retry_refusal == S.RETRY_CONFIGURED_GONE
+
+
+async def test_retry_keeps_to_its_own_of_two_connections_to_one_interface(
+    window: _Window,
+) -> None:
+    await _fail(window, "configured")
+    window.conn.set_configured_connections(
+        [ConfiguredConnection("Other", _A, 3700, "Tcp"), _OFFICE]
+    )
+    assert window.conn.retry_target == f"Office ({_A}:3700 UDP)"
+    window.retry()
+    await window.settled()
+    config = window.network.links[-1].config
+    assert config.connection_type is ConnectionType.TUNNELING
+
+
+async def test_an_address_set_since_makes_it_no_configured_connection(
+    window: _Window,
+) -> None:
+    await _fail(window, "configured")
+    window.conn._controller_ip = _A
+    settings = {s.key: s for s in window.conn.settings()}
+    settings["gateway_ip"].set(_B)
+    window.network.fail(_B, _refused(OSError()))
+    window.conn._run_async(window.conn._restore_connection())
+    await until(lambda: window.network.starting[-1] == _B)
+    await window.settled()
+    window.conn.set_configured_connections([])
+    assert window.conn.retry_refusal is None
+    assert window.conn.retry_target == f"{_B}, TCP tunneling"
+
+
+async def test_retry_says_when_the_usb_interface_is_unplugged(window: _Window) -> None:
+    await _fail(window, "usb")
+    # Another one of the same kind is no replacement.
+    other = replace(_DEVICE, serial_number="other", path=b"other")
+    window.network.usb = [other]
+    window.retry()
+    await window.settled()
+    assert window.conn.connect_error == S.RETRY_USB_GONE
+    assert S.RETRY_USB_GONE in window.draw()
+    assert S.RETRY_USB_GONE in window.logged("error")
+    assert len(window.network.links) == 1
+    # Plugged in again it connects.
+    window.network.usb = [other, _DEVICE]
+    window.retry()
+    await window.settled()
+    assert window.network.open == [_USB_NAME]
+
+
+async def test_retry_connects_when_the_usb_interfaces_cannot_be_listed(
+    window: _Window, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    await _fail(window, "usb")
+    window.network.fail(_USB_NAME, CommunicationError("no access to USB"))
+
+    async def search(on_error: Callable[[BaseException], None]) -> list[Any]:
+        on_error(CommunicationError("no access"))
+        return []
+
+    monkeypatch.setattr(plugin_module, "search_usb_interfaces", search)
+    window.retry()
+    await window.settled()
+    # The reason of the connect, not that the interface is gone.
+    assert window.conn.connect_error == "no access to USB"
+
+
+async def test_retry_canceled_while_it_looks_for_the_usb_interface(
+    window: _Window, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    await _fail(window, "usb")
+    gate, ended = asyncio.Event(), asyncio.Event()
+
+    async def search(_on_error: Any) -> list[Any]:
+        await gate.wait()
+        ended.set()
+        return [_DEVICE]
+
+    monkeypatch.setattr(plugin_module, "search_usb_interfaces", search)
+    window.retry()
+    window.click(S.SELECT_CONNECTION_CANCEL)
+    await window.settled()
+    gate.set()
+    await ended.wait()
+    await asyncio.gather(*window.tasks)
+    assert window.conn.state is ConnectionState.DISCONNECTED
+    assert len(window.network.links) == 1
+
+
+async def test_retry_uses_the_corrected_password(
+    window: _Window, caplog: pytest.LogCaptureFixture
+) -> None:
+    caplog.set_level(logging.DEBUG)
+    _check_password(window)
+    window.service.project_tunnels = _tunnels(_WRONG)
+    await window.open_menu()
+    await window.connect(_A)
+    window.conn._controller_ip = _B
+    window.service.project_tunnels = _tunnels(_PASSWORD)
+    window.retry()
+    await window.settled()
+    assert window.network.open == [_A]
+    config = window.network.links[-1].config
+    assert config.connection_type is ConnectionType.TUNNELING_TCP_SECURE
+    _assert_no_secret(window, caplog)
+
+
+async def test_retry_knows_when_a_router_was_secured_meanwhile(window: _Window) -> None:
+    await _fail(window, "ROUTING")
+    secured = _gateway(_A)
+    secured.routing_requires_secure = True
+    window.network.gateways = [secured]
+    await window.open_menu()
+    window.conn.scan()
+    await until(lambda: not window.conn.scanning)
+    window.retry()
+    await window.settled()
+    # Not opened in the clear.
+    assert window.conn.connect_error == S.CONNECT_SECURE_NO_CREDENTIALS
+    assert len(window.network.links) == 1
+
+
+async def _fail_with_the_projects_connection(window: _Window, tmp_path: Path) -> Any:
+    """The connection of the open project is used and fails; it is not tried again by itself
+    during the test."""
+    project = window.ctx.api.project
+    project.new(tmp_path / "own.xknx")
+    window.conn.set_project_connection(ConfiguredConnection("Site", _A, 3700, "Tcp"))
+    window.network.gateways = [_gateway(_B)]
+    await window.open_menu()
+    await window.connect(_B)
+    window.network.fail(_A, _refused(OSError()))
+    settings = {s.key: s for s in window.conn.settings()}
+    settings["use_project_bus_connection"].set(True)
+    window.conn.tick()
+    await until(lambda: window.network.starting == [_B, _A])
+    await window.settled()
+    assert window.conn.state is ConnectionState.ERROR
+    window.network.steps.clear()
+    return project
+
+
+async def test_retry_with_the_projects_connection_keeps_it_the_projects(
+    window: _Window, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(plugin_module, "_REOPEN_SECONDS", 3600)
+    project = await _fail_with_the_projects_connection(window, tmp_path)
+    window.click(f"Retry: Site ({_A}:3700 TCP)")
+    await window.settled()
+    assert window.network.open == [_A]
+    # The gateway set here is still the own one, and connected again without the project.
+    assert app_settings.load_settings("connection")["controller_ip"] == _B
+    project.close()
+    window.conn.tick()
+    await until(lambda: window.network.open == [_B])
+
+
+@pytest.mark.parametrize("change", ["address", "automatic", "setting off", "closed"])
+async def test_retry_says_when_the_projects_connection_is_gone(
+    window: _Window, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, change: str
+) -> None:
+    monkeypatch.setattr(plugin_module, "_REOPEN_SECONDS", 3600)
+    project = await _fail_with_the_projects_connection(window, tmp_path)
+    if change == "address":
+        window.conn.set_project_connection(ConfiguredConnection("Site", _B, 3700))
+    elif change == "automatic":
+        window.conn.set_project_connection(None)
+    elif change == "setting off":
+        window.conn._set_use_project_bus(False)
+    else:
+        project.close()
+    for _ in range(2):  # before and after the editor notices the change
+        assert S.RETRY_PROJECT_GONE in window.draw()
+        window.retry()
+        window.conn.tick()
+    assert window.conn.state is ConnectionState.ERROR
+    assert window.network.starting == [_B, _A]
+
+
+async def test_retry_of_the_own_connection_ends_the_projects(
+    window: _Window, tmp_path: Path
+) -> None:
+    """The own gateway failed, then a project with another connection was opened."""
+    project = window.ctx.api.project
+    project.new(tmp_path / "own.xknx")
+    window.conn.set_project_connection(ConfiguredConnection("Site", _B, 3700, "Tcp"))
+    project.close()
+    window.conn.tick()
+    window.conn._set_use_project_bus(True)
+    window.network.gateways = [_gateway(_A)]
+    window.network.fail(_A, _refused(OSError()))
+    await window.open_menu()
+    await window.connect(_A)
+    project.open(tmp_path / "own.xknx")
+    window.conn.tick()
+    assert window.conn.controller_ip == f"{_B}:3700"
+    window.network.steps.clear()
+    window.retry()
+    await window.settled()
+    assert window.network.open == [_A]
+    # It is the user's choice now: a changed gateway address applies to it at once.
+    settings = {s.key: s for s in window.conn.settings()}
+    settings["gateway_ip"].set(_B)
+    await until(lambda: window.network.open == [_B])
+
+
+async def test_retry_replaces_the_editors_own_attempts(
+    window: _Window, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """While a lost connection is opened again and again, Retry ends that: one connection."""
+    monkeypatch.setattr(plugin_module, "_RECONNECT_GRACE_SECONDS", 0)
+    window.network.gateways = [_gateway(_A)]
+    await window.open_menu()
+    await window.connect(_A)
+    window.network.fail(_A, _refused(OSError()))
+    window.network.links[0].set_link(False)
+    await until(lambda: len(window.network.links) >= 3)
+    await until(lambda: window.conn.state is ConnectionState.ERROR)
+    window.network.steps.clear()
+    window.retry()
+    await window.settled()
+    await asyncio.sleep(0.05)
+    assert window.network.open == [_A]
+    assert window.conn.state is ConnectionState.CONNECTED
+
+
+async def test_retry_over_mcp(window: _Window) -> None:
+    await _fail(window, "usb")
+    window.network.fail(_USB_NAME, CommunicationError("still broken"))
+    async with Client(build_server(window.ctx)) as client:
+        assert (await _data(client, "connection_status"))["retry"] == {
+            "target": f"{_USB_NAME} ({_DEVICE.serial_number})",
+            "refused": None,
+        }
+        with pytest.raises(ToolError, match="still broken"):
+            await client.call_tool("connection_retry", {})
+        window.network.steps.clear()
+        assert (await _data(client, "connection_retry"))["connected"]
+        assert (await _data(client, "connection_status"))["retry"] is None
+        with pytest.raises(ToolError, match="no connect has failed; state: connected"):
+            await client.call_tool("connection_retry", {})
+    assert window.network.open == [_USB_NAME]
 
 
 # --- canceling and choosing again ------------------------------------------------------------

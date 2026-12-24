@@ -226,8 +226,17 @@ msgstr "Verzia jadra: {version}"
 msgid "Services: {services}"
 msgstr "Služby: {services}"
 
-msgid "Retry"
-msgstr "Skúsiť znova"
+msgid "Retry: {target}"
+msgstr "Skúsiť znova: {target}"
+
+msgid "This configured connection was deleted or its address was changed."
+msgstr "Toto nakonfigurované pripojenie bolo odstránené alebo bola zmenená jeho adresa."
+
+msgid "This connection of the project was changed or is no longer in use."
+msgstr "Toto pripojenie projektu bolo zmenené alebo sa už nepoužíva."
+
+msgid "The USB interface is no longer plugged in."
+msgstr "Rozhranie USB už nie je pripojené k počítaču."
 
 msgid "Select Connection"
 msgstr "Výber pripojenia"

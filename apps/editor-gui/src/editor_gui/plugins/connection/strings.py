@@ -844,7 +844,19 @@ class ConnectionStrings:
 
     @property
     def MENU_RETRY(self) -> str:
-        return _("Retry")
+        return _("Retry: {target}")
+
+    @property
+    def RETRY_CONFIGURED_GONE(self) -> str:
+        return _("This configured connection was deleted or its address was changed.")
+
+    @property
+    def RETRY_PROJECT_GONE(self) -> str:
+        return _("This connection of the project was changed or is no longer in use.")
+
+    @property
+    def RETRY_USB_GONE(self) -> str:
+        return _("The USB interface is no longer plugged in.")
 
     @property
     def SELECT_CONNECTION_TITLE(self) -> str:

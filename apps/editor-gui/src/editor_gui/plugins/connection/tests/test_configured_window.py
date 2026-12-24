@@ -978,7 +978,7 @@ async def test_the_next_connection_goes_to_the_one_chosen_in_the_menu(
     def menu() -> None:
         imgui.set_next_window_size(imgui.ImVec2(500, 600))
         imgui.begin("Gateway")
-        plugin._render_gateway_picker(retry_label=S.MENU_CONNECT)
+        plugin._render_gateway_picker()
         imgui.end()
 
     window.render = menu
