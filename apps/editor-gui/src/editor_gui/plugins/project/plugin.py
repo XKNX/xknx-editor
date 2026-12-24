@@ -3,7 +3,7 @@ import secrets
 import tempfile
 import threading
 import zipfile
-from collections.abc import Callable, Collection, Mapping
+from collections.abc import Callable, Collection, Mapping, Sequence
 from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, Concatenate, cast
@@ -35,6 +35,7 @@ from editor_gui.plugins.project.extended_copy import (
     SourceKind,
     copy_options_error_text,
 )
+from editor_gui.plugins.project.function_search import FunctionSearcher
 from editor_gui.plugins.project.ga_name_template import (
     DEFAULT_GA_NAME_TEMPLATE,
     render_name_template,
@@ -97,6 +98,7 @@ from editor_gui.plugins.project.ui.device_certificate import (
 )
 from editor_gui.plugins.project.ui.device_compare import DeviceComparePanel
 from editor_gui.plugins.project.ui.element_details import ElementDetailsPanel
+from editor_gui.plugins.project.ui.function_suggestions import FunctionSuggestions
 from editor_gui.plugins.project.ui.generic_plugin_panel import GenericPluginPanel
 from editor_gui.plugins.project.ui.group_value import GroupValueActions
 from editor_gui.plugins.project.ui.mdt_dca import MdtDcaPanel
@@ -676,6 +678,11 @@ class ProjectPlugin:
             why_no_pasted_links=self._why_no_pasted_links,
             reading=api.project.reading,
             get_session=lambda: api.project.download_generation,
+            suggestions=FunctionSuggestions(
+                FunctionSearcher(api.project),
+                api.project.accept_function_candidates,
+                self._device_text,
+            ),
         )
 
         self._project_info_panel = ProjectInfoPanel(
@@ -892,6 +899,11 @@ class ProjectPlugin:
         clip = self._api.project.copy_device_config(node_id)
         if clip is not None:
             self._device_config_clipboard = clip
+
+    def _device_text(self, node_id: int) -> str:
+        """The device as the device lists show it; empty when it is not loaded."""
+        device = self._api.project.find_device_by_node_id(node_id)
+        return device_label(device) if device is not None else ""
 
     def _can_paste_config(self, node_id: int) -> bool:
         clip = self._device_config_clipboard
@@ -3904,13 +3916,10 @@ class ProjectPlugin:
                 or S.PREFLIGHT_NO_CONNECTION.format(menu=CONNECTION_S.MENU_GATEWAY),
             )
             return
-        # The test validates our image generation against the device's programmed state, which
-        # matches the project only as long as it is unedited since it was opened. Opening a
-        # previously-edited (saved) project is fine; only edits made in this session block the test.
-        if self._api.project.edited_since_open():
-            self._preflight_result.submit_error(
-                label, scope_label(scope), S.PREFLIGHT_PROJECT_MODIFIED
-            )
+        # The test compares the device with what the project would program: an edit the device
+        # does not hold yet would show as a difference. Asked again when the test starts.
+        if refusal := self._api.project.test_programming_refusal(device.node_id):
+            self._preflight_result.submit_error(label, scope_label(scope), refusal)
             return
         # Like a programming it waits in the operations queue while the bus is busy.
         parts = self._api.project.download_parts(device.node_id, scope)
@@ -4090,6 +4099,12 @@ class ProjectPlugin:
     def import_group_addresses(self) -> None:
         """Ask for a group address file and import it into the open project."""
         self._group_addresses_panel.start_import()
+
+    def show_group_address_project_result(
+        self, added: int, invalid: Sequence[str], repeated: Sequence[str]
+    ) -> None:
+        """Tell what a group address file opened as a new project gave."""
+        self._group_addresses_panel.show_new_project_result(added, invalid, repeated)
 
     def render_overlays(self) -> None:
         self._end_gira_dali_frame()

@@ -1105,8 +1105,11 @@ msgstr "Η αξιολόγηση απέτυχε"
 msgid "Read-only test: compares what a download would write with what is on the device. Nothing is written to the device."
 msgstr "Δοκιμή μόνο ανάγνωσης: συγκρίνει ό,τι θα έγραφε μια λήψη με ό,τι υπάρχει στη συσκευή. Δεν γράφεται τίποτα στη συσκευή."
 
-msgid "Cannot run: the project was changed since it was opened and may no longer match the device. Undo the changes of this session, or reopen the project."
-msgstr "Δεν είναι δυνατή η εκτέλεση: το έργο άλλαξε από τότε που ανοίχτηκε και ενδέχεται να μην αντιστοιχεί πλέον στη συσκευή. Αναιρέστε τις αλλαγές αυτής της συνεδρίας ή ανοίξτε ξανά το έργο."
+msgid "Cannot run: the project was changed since it was opened, and something is still to be downloaded for this device. Download it, undo the changes of this session, or reopen the project."
+msgstr "Δεν είναι δυνατή η εκτέλεση: το έργο άλλαξε από τότε που ανοίχτηκε και εκκρεμεί ακόμη προγραμματισμός για αυτήν τη συσκευή. Προγραμματίστε την, αναιρέστε τις αλλαγές αυτής της συνεδρίας ή ανοίξτε ξανά το έργο."
+
+msgid "Cannot run: a change since the project was opened can concern this device, although it is not marked as to be downloaded. Run a full download, undo the changes of this session, or reopen the project."
+msgstr "Δεν είναι δυνατή η εκτέλεση: μια αλλαγή μετά το άνοιγμα του έργου μπορεί να αφορά αυτήν τη συσκευή, αν και δεν εμφανίζεται εκκρεμής προγραμματισμός. Εκτελέστε πλήρη φόρτιση, αναιρέστε τις αλλαγές αυτής της συνεδρίας ή ανοίξτε ξανά το έργο."
 
 msgid "Cannot run: no KNX connection. Connect to a gateway ({menu} menu) and make sure the device is reachable at its individual address."
 msgstr "Δεν είναι δυνατή η εκτέλεση: δεν υπάρχει σύνδεση KNX. Συνδεθείτε σε ένα gateway (μενού {menu}) και βεβαιωθείτε ότι η συσκευή είναι προσβάσιμη στην ατομική της διεύθυνση."
@@ -3901,6 +3904,30 @@ msgstr "Η πλήρης προεπιλεγμένη βιβλιοθήκη δεν �
 msgid "The project changed while choosing the library. Please import it again."
 msgstr "Το έργο άλλαξε κατά την επιλογή βιβλιοθήκης. Εισαγάγετέ την ξανά."
 
+msgid "This is not an MDT device."
+msgstr "Αυτή δεν είναι συσκευή MDT."
+
+msgid "The device at this address is not from MDT."
+msgstr "Η συσκευή σε αυτήν τη διεύθυνση δεν είναι της MDT."
+
+msgid "The device was changed while it was read. Please read it again."
+msgstr "Η συσκευή άλλαξε κατά την ανάγνωση. Διαβάστε την ξανά."
+
+msgid "This device does not provide its hardware/software identity."
+msgstr "Αυτή η συσκευή δεν παρέχει την ταυτότητα υλικού/λογισμικού της."
+
+msgid "The device answered with an invalid hardware/software identity."
+msgstr "Η συσκευή απάντησε με μη έγκυρη ταυτότητα υλικού/λογισμικού."
+
+msgid "The device stopped answering before its hardware/software identity was read. Please read it again."
+msgstr "Η συσκευή σταμάτησε να απαντά πριν διαβαστεί η ταυτότητα υλικού/λογισμικού της. Διαβάστε την ξανά."
+
+msgid "The firmware catalog stored in the project is damaged. The editor's own is used until one is imported again."
+msgstr "Ο κατάλογος υλικολογισμικού που είναι αποθηκευμένος στο έργο έχει καταστραφεί. Χρησιμοποιείται ο κατάλογος του επεξεργαστή μέχρι να εισαχθεί ξανά κάποιος."
+
+msgid "This file contains no valid firmware catalog. Choose the MDT Firmware Update .etsapp or Firmware.zip."
+msgstr "Αυτό το αρχείο δεν περιέχει έγκυρο κατάλογο υλικολογισμικού. Επιλέξτε το MDT Firmware Update .etsapp ή το Firmware.zip."
+
 msgid "Read Symbols from Device"
 msgstr "Ανάγνωση συμβόλων από συσκευή"
 
@@ -3957,6 +3984,9 @@ msgstr "Δεν προσδιορίστηκε"
 
 msgid "Compares the device's hardware/software identity with this catalog. Does not install firmware. Catalog import: MDT Firmware Update .etsapp or Firmware.zip."
 msgstr "Συγκρίνει την ταυτότητα υλικού/λογισμικού της συσκευής με αυτόν τον κατάλογο. Δεν εγκαθιστά υλικολογισμικό. Εισαγωγή καταλόγου: MDT Firmware Update .etsapp ή Firmware.zip."
+
+msgid "Another product answered: the device reports {reported}, the project has {product}. Check the individual address and the product."
+msgstr "Απάντησε άλλο προϊόν: η συσκευή αναφέρει {reported}, το έργο έχει {product}. Ελέγξτε την ατομική διεύθυνση και το προϊόν."
 
 msgid "Hardware/software identity could not be determined. Read the device to check compatibility."
 msgstr "Δεν ήταν δυνατός ο προσδιορισμός της ταυτότητας υλικού/λογισμικού. Διαβάστε τη συσκευή για έλεγχο συμβατότητας."
@@ -5953,3 +5983,57 @@ msgstr "Η επιλογή «Αποκλεισμός Εγγραφών στο Bus»
 
 msgid "{device} did not confirm that its programming LED is off, and may take the address meant for another device. Check the LED on the device, then try again."
 msgstr "Η συσκευή {device} δεν επιβεβαίωσε ότι το LED προγραμματισμού της έσβησε και μπορεί να πάρει τη διεύθυνση που προορίζεται για άλλη συσκευή. Ελέγξτε το LED στη συσκευή και δοκιμάστε ξανά."
+
+msgid "Suggest Functions…"
+msgstr "Πρόταση λειτουργιών…"
+
+msgid "Suggest Functions"
+msgstr "Πρόταση λειτουργιών"
+
+msgid "Lights and blinds found in the group addresses linked to the actuators. A socket looks like a light here: change its type."
+msgstr "Φώτα και περσίδες που βρέθηκαν στις διευθύνσεις ομάδων που συνδέονται με τους ενεργοποιητές. Μια πρίζα μοιάζει εδώ με φως: αλλάξτε τον τύπο της."
+
+msgid "No light or blind was found that is not in a function yet."
+msgstr "Δεν βρέθηκε φως ή περσίδα που να μην ανήκει ήδη σε λειτουργία."
+
+msgid "Add the rooms of the building first: every function is in one."
+msgstr "Προσθέστε πρώτα τα δωμάτια του κτιρίου: κάθε λειτουργία βρίσκεται σε ένα από αυτά."
+
+msgid "Searching for lights and blinds…"
+msgstr "Αναζήτηση για φώτα και περσίδες…"
+
+msgid "The search failed: {error}"
+msgstr "Η αναζήτηση απέτυχε: {error}"
+
+msgid "Filter suggestions…"
+msgstr "Φιλτράρισμα προτάσεων…"
+
+msgid "Choose a room"
+msgstr "Επιλέξτε δωμάτιο"
+
+msgid "Choose a room: {rooms}"
+msgstr "Επιλέξτε δωμάτιο: {rooms}"
+
+msgid "Possible Rooms"
+msgstr "Πιθανά δωμάτια"
+
+msgid "Whole Building"
+msgstr "Ολόκληρο το κτίριο"
+
+msgid "Selected Suggestions"
+msgstr "Επιλεγμένες προτάσεις"
+
+msgid "Click a suggestion to change it. With {key} or Shift you select several and change them together."
+msgstr "Κάντε κλικ σε μια πρόταση για να την αλλάξετε. Με {key} ή Shift επιλέγετε πολλές και τις αλλάζετε μαζί."
+
+msgid "Tap the suggestions you want to change. Several are changed together."
+msgstr "Πατήστε τις προτάσεις που θέλετε να αλλάξετε. Πολλές αλλάζουν μαζί."
+
+msgid "(different)"
+msgstr "(διαφορετικά)"
+
+msgid "To be created: {count}/{total}"
+msgstr "Θα δημιουργηθούν: {count}/{total}"
+
+msgid "Without a room: {count}"
+msgstr "Χωρίς δωμάτιο: {count}"

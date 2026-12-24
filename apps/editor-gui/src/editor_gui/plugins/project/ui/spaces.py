@@ -17,7 +17,7 @@ from editor_gui.plugins.project.space_text import (
     default_name,
     function_type_label,
     function_type_presets,
-    space_type_name,
+    space_label,
 )
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui.add_dialog import (
@@ -32,6 +32,7 @@ from editor_gui.plugins.project.ui.add_dialog import (
     start_add,
 )
 from editor_gui.plugins.project.ui.config_dialog import DeviceConfigDialog
+from editor_gui.plugins.project.ui.function_suggestions import FunctionSuggestions
 from editor_gui.plugins.project.ui.group_addresses import (
     add_group_addresses,
     address_groups,
@@ -95,14 +96,6 @@ if TYPE_CHECKING:
         SpaceInfo,
         TradeInfo,
     )
-
-
-def space_label(space: "SpaceInfo") -> str:
-    """A space as the tree lists it: its name, then its number in brackets."""
-    label = space.name or space_type_name(space.space_type) or "?"
-    if space.number:
-        label = f"{label} ({space.number})"
-    return label
 
 
 def _join_path(*parts: str) -> str:
@@ -217,6 +210,7 @@ class SpacesPanel:
         get_session: GetSession = one_session,
         reading: Reading = never_busy,
         get_loaded_key_ids: Callable[[], Collection[int]] = tuple,
+        suggestions: FunctionSuggestions | None = None,
     ) -> None:
         """``on_add_devices`` opens the catalog to add new devices into a space (by id);
         ``notify`` shows the reason an edit was refused; ``one_undo_step`` makes the edits of
@@ -229,7 +223,9 @@ class SpacesPanel:
         selected in any tree (kind, id). ``why_no_pasted_links`` tells why a configuration is
         pasted without its links ("": with them). In another ``get_session`` nothing of the
         project before stays selected. ``get_loaded_key_ids`` gives the devices (ids) that hold a
-        KNX Secure key of the project, which the question before deleting one mentions."""
+        KNX Secure key of the project, which the question before deleting one mentions.
+        ``suggestions`` is the dialog of "Suggest Functions…"."""
+        self._suggestions = suggestions
         self._session = SessionWatch(get_session)
         self._reading = reading
         # Whether ``_frame`` is the project's data, not the placeholder of a busy project.
@@ -325,6 +321,8 @@ class SpacesPanel:
         close_dialogs_here()
         self._adder.cancel()
         self._config_dialog.cancel()
+        if self._suggestions is not None:
+            self._suggestions.forget_project()
         if self._paste_dialog is not None:
             self._paste_dialog.cancel()
         self._pending_popup_id = None
@@ -360,6 +358,8 @@ class SpacesPanel:
         imgui.end_child()
         self._config_dialog.render()
         self._adder.render()
+        if self._suggestions is not None:
+            self._suggestions.render(self._all_spaces(), self._frame_is_real)
         self._render_delete_device_confirm()
         if self._paste_dialog is not None:
             self._paste_dialog.render()
@@ -413,6 +413,10 @@ class SpacesPanel:
         if self._on_create_space is not None and context_menu("##spaces_root_ctx"):
             if imgui.menu_item(S.SPACES_ADD_BUILDINGS, "", False)[0]:
                 self._start_add(child_types(None)[0], None, S.SPACES_ROOT_BUILDINGS)
+            if self._suggestions is not None and add_menu_item(
+                S.SUGGEST_FUNCTIONS, "" if tree else S.SUGGEST_FUNCTIONS_NO_ROOMS
+            ):
+                self._suggestions.open()
             self._render_paste_items(lambda c: self._space_copy_target(None, c))
             imgui.end_popup()
         self._drop_on_space(None)

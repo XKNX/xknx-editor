@@ -13,6 +13,7 @@ from typing import Any, cast
 import pytest
 from imgui_bundle import imgui
 from xknx.exceptions import ManagementConnectionTimeout
+from xknx.telegram import IndividualAddress
 
 from editor_gui.plugins.base import Logger
 from editor_gui.plugins.base.api import PluginAPI
@@ -21,7 +22,7 @@ from editor_gui.plugins.logger.service import LogService
 from editor_gui.widgets import toasts as toasts_module
 from editor_gui.widgets.toasts import Toasts, log_toast
 from xknxeditor.download.download import DownloadResult
-from xknxeditor.download.errors import PartialDownloadError
+from xknxeditor.download.errors import PartialDownloadError, ProgrammingModeLeftOn
 
 
 def test_warnings_and_errors_of_the_log_get_a_toast() -> None:
@@ -74,7 +75,16 @@ def test_a_failed_operation_raises_no_toast() -> None:
     ] * 11
 
 
-def test_a_download_canceled_while_writing_is_logged_as_canceled() -> None:
+@pytest.mark.parametrize(
+    "canceled",
+    [
+        PartialDownloadError("canceled after writing"),
+        ProgrammingModeLeftOn("Canceled", IndividualAddress("1.1.9")),
+    ],
+)
+def test_a_download_canceled_while_writing_is_logged_as_canceled(
+    canceled: Exception,
+) -> None:
     logs = LogService()
     notices: list[bool] = []
     service = cast(
@@ -85,7 +95,6 @@ def test_a_download_canceled_while_writing_is_logged_as_canceled() -> None:
             _set_program_notice=notices.append,
         ),
     )
-    canceled = PartialDownloadError("canceled after writing")
     canceled.__cause__ = asyncio.CancelledError()
     ConnectionService._log_program_result(service, _failed(canceled))  # pyright: ignore[reportPrivateUsage]
     (record,) = [r for r in logs.get_records() if r.plugin == "connection"]

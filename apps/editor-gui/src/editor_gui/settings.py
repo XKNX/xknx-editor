@@ -21,8 +21,9 @@ from typing import Any, Literal, cast
 import platformdirs
 
 _APP_NAME = "xknx-editor"
-# How often a file another editor is replacing right now is tried again (Windows), and the pause.
-_ATTEMPTS = 5
+# How often a file another program has open right now is tried again (Windows), and the pause:
+# another editor replaces it at once, but a virus scanner can hold it for some tenths of a second.
+_ATTEMPTS = 25
 _PAUSE = 0.02
 # Without it, Windows changes the line ends of what is written.
 _O_BINARY: int = getattr(os, "O_BINARY", 0)

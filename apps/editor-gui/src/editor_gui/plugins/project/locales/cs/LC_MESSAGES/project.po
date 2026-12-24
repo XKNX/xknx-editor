@@ -1108,8 +1108,11 @@ msgstr "Vyhodnocení selhalo"
 msgid "Read-only test: compares what a download would write with what is on the device. Nothing is written to the device."
 msgstr "Test pouze pro čtení: porovná, co by stahování zapsalo, s tím, co je v zařízení. Do zařízení se nic nezapíše."
 
-msgid "Cannot run: the project was changed since it was opened and may no longer match the device. Undo the changes of this session, or reopen the project."
-msgstr "Nelze spustit: projekt byl od otevření změněn a nemusí již odpovídat zařízení. Vraťte změny této relace nebo projekt znovu otevřete."
+msgid "Cannot run: the project was changed since it was opened, and something is still to be downloaded for this device. Download it, undo the changes of this session, or reopen the project."
+msgstr "Nelze spustit: projekt byl od otevření změněn a toto zařízení ještě čeká na naprogramování. Naprogramujte jej, vraťte zpět změny této relace nebo projekt znovu otevřete."
+
+msgid "Cannot run: a change since the project was opened can concern this device, although it is not marked as to be downloaded. Run a full download, undo the changes of this session, or reopen the project."
+msgstr "Nelze spustit: některá změna od otevření projektu se může týkat tohoto zařízení, i když není označeno jako čekající na naprogramování. Proveďte úplné nahrání, vraťte zpět změny této relace nebo projekt znovu otevřete."
 
 msgid "Cannot run: no KNX connection. Connect to a gateway ({menu} menu) and make sure the device is reachable at its individual address."
 msgstr "Nelze spustit: žádné připojení KNX. Připojte se k bráně (nabídka {menu}) a ujistěte se, že je zařízení dosažitelné na své individuální adrese."
@@ -3962,6 +3965,30 @@ msgstr "K tomuto projektu není připojena úplná výchozí knihovna."
 msgid "The project changed while choosing the library. Please import it again."
 msgstr "Projekt se během výběru knihovny změnil. Importujte ji znovu."
 
+msgid "This is not an MDT device."
+msgstr "Toto není zařízení MDT."
+
+msgid "The device at this address is not from MDT."
+msgstr "Zařízení na této adrese není od společnosti MDT."
+
+msgid "The device was changed while it was read. Please read it again."
+msgstr "Zařízení bylo během čtení změněno. Načtěte jej znovu."
+
+msgid "This device does not provide its hardware/software identity."
+msgstr "Toto zařízení neposkytuje svou identitu hardwaru/softwaru."
+
+msgid "The device answered with an invalid hardware/software identity."
+msgstr "Zařízení odpovědělo neplatnou identitou hardwaru/softwaru."
+
+msgid "The device stopped answering before its hardware/software identity was read. Please read it again."
+msgstr "Zařízení přestalo odpovídat dříve, než byla načtena jeho identita hardwaru/softwaru. Načtěte jej znovu."
+
+msgid "The firmware catalog stored in the project is damaged. The editor's own is used until one is imported again."
+msgstr "Katalog firmwaru uložený v projektu je poškozený. Dokud nebude znovu importován, použije se katalog editoru."
+
+msgid "This file contains no valid firmware catalog. Choose the MDT Firmware Update .etsapp or Firmware.zip."
+msgstr "Tento soubor neobsahuje platný katalog firmwaru. Vyberte MDT Firmware Update .etsapp nebo Firmware.zip."
+
 msgid "Read Symbols from Device"
 msgstr "Načíst symboly ze zařízení"
 
@@ -4018,6 +4045,9 @@ msgstr "Neurčeno"
 
 msgid "Compares the device's hardware/software identity with this catalog. Does not install firmware. Catalog import: MDT Firmware Update .etsapp or Firmware.zip."
 msgstr "Porovná identitu hardwaru/softwaru zařízení s tímto katalogem. Neinstaluje firmware. Import katalogu: MDT Firmware Update .etsapp nebo Firmware.zip."
+
+msgid "Another product answered: the device reports {reported}, the project has {product}. Check the individual address and the product."
+msgstr "Odpověděl jiný produkt: zařízení hlásí {reported}, v projektu je {product}. Zkontrolujte individuální adresu a produkt."
 
 msgid "Hardware/software identity could not be determined. Read the device to check compatibility."
 msgstr "Identitu hardwaru/softwaru se nepodařilo určit. Načtěte zařízení pro ověření kompatibility."
@@ -6014,3 +6044,57 @@ msgstr "Je zapnuto „Blokovat zápisy na sběrnici“ (Nastavení > Připojení
 
 msgid "{device} did not confirm that its programming LED is off, and may take the address meant for another device. Check the LED on the device, then try again."
 msgstr "{device} nepotvrdilo, že je jeho programovací LED vypnutá, a může převzít adresu určenou jinému zařízení. Zkontrolujte LED na zařízení a zkuste to znovu."
+
+msgid "Suggest Functions…"
+msgstr "Navrhnout funkce…"
+
+msgid "Suggest Functions"
+msgstr "Navrhnout funkce"
+
+msgid "Lights and blinds found in the group addresses linked to the actuators. A socket looks like a light here: change its type."
+msgstr "Světla a žaluzie nalezené ve skupinových adresách propojených s akčními členy. Zásuvka zde vypadá jako světlo: změňte její typ."
+
+msgid "No light or blind was found that is not in a function yet."
+msgstr "Nebylo nalezeno žádné světlo ani žaluzie, které by ještě nebyly ve funkci."
+
+msgid "Add the rooms of the building first: every function is in one."
+msgstr "Nejprve přidejte místnosti budovy: každá funkce je v některé z nich."
+
+msgid "Searching for lights and blinds…"
+msgstr "Hledají se světla a žaluzie…"
+
+msgid "The search failed: {error}"
+msgstr "Hledání se nezdařilo: {error}"
+
+msgid "Filter suggestions…"
+msgstr "Filtrovat návrhy…"
+
+msgid "Choose a room"
+msgstr "Vyberte místnost"
+
+msgid "Choose a room: {rooms}"
+msgstr "Vyberte místnost: {rooms}"
+
+msgid "Possible Rooms"
+msgstr "Možné místnosti"
+
+msgid "Whole Building"
+msgstr "Celá budova"
+
+msgid "Selected Suggestions"
+msgstr "Vybrané návrhy"
+
+msgid "Click a suggestion to change it. With {key} or Shift you select several and change them together."
+msgstr "Kliknutím na návrh jej změníte. S klávesou {key} nebo Shift vyberete více návrhů a změníte je společně."
+
+msgid "Tap the suggestions you want to change. Several are changed together."
+msgstr "Klepněte na návrhy, které chcete změnit. Více návrhů se změní společně."
+
+msgid "(different)"
+msgstr "(různé)"
+
+msgid "To be created: {count}/{total}"
+msgstr "Bude vytvořeno: {count}/{total}"
+
+msgid "Without a room: {count}"
+msgstr "Bez místnosti: {count}"

@@ -46,6 +46,9 @@ if TYPE_CHECKING:
         LinkInfo,
         WrittenByAnotherProgramFrom,
     )
+    from xknxeditor.proj.core.service import (
+        GroupAddressInfo as CoreGroupAddressInfo,
+    )
 
 __all__ = [
     "Assignment",
@@ -147,6 +150,25 @@ class GroupAddressInfo:
             self.written_by_another_program
             or self.written_by_another_program_from is not None
         )
+
+
+def _shown_group_address(g: "CoreGroupAddressInfo") -> GroupAddressInfo:
+    """A group address of the project as the editor lists it."""
+    return GroupAddressInfo(
+        id=g.id,
+        address=g.text,
+        name=g.name,
+        datapoint_type=g.datapoint_type,
+        description=g.description,
+        comment=plain_text(parse_rich_text(g.comment)),
+        data_secure=g.data_secure,
+        raw=g.address,
+        security_mode=g.security_mode,
+        forced_by=g.forced_by,
+        central=g.central,
+        written_by_another_program=g.written_by_another_program,
+        written_by_another_program_from=g.written_by_another_program_from,
+    )
 
 
 @dataclass(frozen=True)
@@ -252,6 +274,14 @@ def _bus_interface_group_addresses(
     }
 
 
+def is_powerline(device: Device) -> bool:
+    """Whether the device is one for powerline."""
+    return (
+        device.app is not None
+        and str(device.app.facts.mask_version).upper().removeprefix("MV-") == "17B0"
+    )
+
+
 class GroupLinksMixin(Declared):
     def _ensure_topology_cache(self) -> None:
         if (
@@ -296,24 +326,15 @@ class GroupLinksMixin(Declared):
             return []
         grouped = self._grouped_addresses()
         if self._ga_cache is None or self._ga_cache[0] is not grouped:
-            listed = [
-                GroupAddressInfo(
-                    id=g.id,
-                    address=g.text,
-                    name=g.name,
-                    datapoint_type=g.datapoint_type,
-                    description=g.description,
-                    comment=plain_text(parse_rich_text(g.comment)),
-                    data_secure=g.data_secure,
-                    raw=g.address,
-                    security_mode=g.security_mode,
-                    forced_by=g.forced_by,
-                    central=g.central,
-                    written_by_another_program=g.written_by_another_program,
-                    written_by_another_program_from=g.written_by_another_program_from,
-                )
-                for _range_id, g in grouped
-            ]
+            before, shown = self._ga_cache or ([], [])
+            if len(before) == len(grouped):
+                # An edit leaves the entries it does not change the same objects.
+                listed = [
+                    known if entry is old else _shown_group_address(entry[1])
+                    for entry, old, known in zip(grouped, before, shown, strict=True)
+                ]
+            else:
+                listed = [_shown_group_address(g) for _range_id, g in grouped]
             self._ga_cache = (grouped, listed)
         return self._ga_cache[1]
 
@@ -326,21 +347,7 @@ class GroupLinksMixin(Declared):
             g = self._svc.group_address(self._pid, ga_id)
         except KeyError:
             return None
-        return GroupAddressInfo(
-            id=g.id,
-            address=g.text,
-            name=g.name,
-            datapoint_type=g.datapoint_type,
-            description=g.description,
-            comment=plain_text(parse_rich_text(g.comment)),
-            data_secure=g.data_secure,
-            raw=g.address,
-            security_mode=g.security_mode,
-            forced_by=g.forced_by,
-            central=g.central,
-            written_by_another_program=g.written_by_another_program,
-            written_by_another_program_from=g.written_by_another_program_from,
-        )
+        return _shown_group_address(g)
 
     @io_guarded(list)
     def group_address_ids(self, address: str) -> list[int]:
@@ -778,11 +785,7 @@ class GroupLinksMixin(Declared):
     def _powerline_communication(
         self, device: Device
     ) -> tuple[int | None, bool, set[tuple[str, int]]]:
-        if (
-            self._pid is None
-            or device.app is None
-            or str(device.app.facts.mask_version).upper().removeprefix("MV-") != "17B0"
-        ):
+        if self._pid is None or device.app is None or not is_powerline(device):
             return None, False, set()
         rows = self._svc.devices(self._pid)
         row = next((r for r in rows if r.id == device.node_id), None)

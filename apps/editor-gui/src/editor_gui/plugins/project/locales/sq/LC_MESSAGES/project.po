@@ -1105,8 +1105,11 @@ msgstr "Testi dështoi"
 msgid "Read-only test: compares what a download would write with what is on the device. Nothing is written to the device."
 msgstr "Test vetëm për lexim: krahason të dhënat që do të shkruheshin në pajisje gjatë programimit me të dhënat që ndodhen aktualisht në të. Asgjë nuk shkruhet në pajisje."
 
-msgid "Cannot run: the project was changed since it was opened and may no longer match the device. Undo the changes of this session, or reopen the project."
-msgstr "Nuk mund të ekzekutohet: projekti është ndryshuar që kur u hap dhe mund të mos përputhet më me pajisjen. Zhbëni ndryshimet e kësaj seance ose rihapeni projektin."
+msgid "Cannot run: the project was changed since it was opened, and something is still to be downloaded for this device. Download it, undo the changes of this session, or reopen the project."
+msgstr "Nuk mund të ekzekutohet: projekti është ndryshuar që kur u hap dhe programimi i kësaj pajisjeje është ende në pritje. Programojeni, zhbëni ndryshimet e këtij sesioni ose rihapni projektin."
+
+msgid "Cannot run: a change since the project was opened can concern this device, although it is not marked as to be downloaded. Run a full download, undo the changes of this session, or reopen the project."
+msgstr "Nuk mund të ekzekutohet: një ndryshim që nga hapja e projektit mund të ketë të bëjë me këtë pajisje, edhe pse programimi i saj nuk është shënuar në pritje. Kryeni një programim të plotë, zhbëni ndryshimet e këtij sesioni ose rihapni projektin."
 
 msgid "Cannot run: no KNX connection. Connect to a gateway ({menu} menu) and make sure the device is reachable at its individual address."
 msgstr "Nuk mund të ekzekutohet: pa lidhje KNX. Lidhuni me një gateway (menyja {menu}) dhe sigurohuni që pajisja arrihet në adresën e saj individuale."
@@ -3901,6 +3904,30 @@ msgstr "Biblioteka e plotë e parazgjedhur nuk është bashkëngjitur këtij pro
 msgid "The project changed while choosing the library. Please import it again."
 msgstr "Projekti ndryshoi gjatë zgjedhjes së bibliotekës. Importojeni përsëri."
 
+msgid "This is not an MDT device."
+msgstr "Kjo nuk është pajisje MDT."
+
+msgid "The device at this address is not from MDT."
+msgstr "Pajisja në këtë adresë nuk është nga MDT."
+
+msgid "The device was changed while it was read. Please read it again."
+msgstr "Pajisja ndryshoi gjatë leximit. Lexojeni përsëri."
+
+msgid "This device does not provide its hardware/software identity."
+msgstr "Kjo pajisje nuk e jep identitetin e saj të harduerit/softuerit."
+
+msgid "The device answered with an invalid hardware/software identity."
+msgstr "Pajisja u përgjigj me një identitet të pavlefshëm të harduerit/softuerit."
+
+msgid "The device stopped answering before its hardware/software identity was read. Please read it again."
+msgstr "Pajisja pushoi së përgjigjuri para se të lexohej identiteti i saj i harduerit/softuerit. Lexojeni përsëri."
+
+msgid "The firmware catalog stored in the project is damaged. The editor's own is used until one is imported again."
+msgstr "Katalogu i firmuerit i ruajtur në projekt është i dëmtuar. Përdoret ai i vetë redaktuesit derisa të importohet përsëri një."
+
+msgid "This file contains no valid firmware catalog. Choose the MDT Firmware Update .etsapp or Firmware.zip."
+msgstr "Ky skedar nuk përmban katalog të vlefshëm firmueri. Zgjidhni skedarin .etsapp të MDT Firmware Update ose Firmware.zip."
+
 msgid "Read Symbols from Device"
 msgstr "Lexo simbolet nga pajisja"
 
@@ -3957,6 +3984,9 @@ msgstr "I papërcaktuar"
 
 msgid "Compares the device's hardware/software identity with this catalog. Does not install firmware. Catalog import: MDT Firmware Update .etsapp or Firmware.zip."
 msgstr "Krahason identitetin e harduerit/softuerit të pajisjes me këtë katalog. Nuk instalon firmuer. Importi i katalogut: MDT Firmware Update .etsapp ose Firmware.zip."
+
+msgid "Another product answered: the device reports {reported}, the project has {product}. Check the individual address and the product."
+msgstr "U përgjigj një produkt tjetër: pajisja raporton {reported}, projekti ka {product}. Kontrolloni adresën individuale dhe produktin."
 
 msgid "Hardware/software identity could not be determined. Read the device to check compatibility."
 msgstr "Identiteti i harduerit/softuerit nuk mund të përcaktohej. Lexoni pajisjen për të kontrolluar përputhshmërinë."
@@ -5953,3 +5983,57 @@ msgstr "“Blloko shkrimet në bus” është aktiv (Cilësimet > Lidhja)"
 
 msgid "{device} did not confirm that its programming LED is off, and may take the address meant for another device. Check the LED on the device, then try again."
 msgstr "{device} nuk konfirmoi se LED-i i saj i programimit është fikur dhe mund të marrë adresën e caktuar për një pajisje tjetër. Kontrolloni LED-in në pajisje dhe provoni sërish."
+
+msgid "Suggest Functions…"
+msgstr "Sugjero funksione…"
+
+msgid "Suggest Functions"
+msgstr "Sugjero funksione"
+
+msgid "Lights and blinds found in the group addresses linked to the actuators. A socket looks like a light here: change its type."
+msgstr "Drita dhe grila të gjetura në adresat e grupeve të lidhura me aktuatorët. Një prizë duket këtu si dritë: ndryshoni llojin e saj."
+
+msgid "No light or blind was found that is not in a function yet."
+msgstr "Nuk u gjet asnjë dritë ose grilë që nuk është ende në një funksion."
+
+msgid "Add the rooms of the building first: every function is in one."
+msgstr "Shtoni së pari dhomat e ndërtesës: çdo funksion është në njërën prej tyre."
+
+msgid "Searching for lights and blinds…"
+msgstr "Po kërkohen drita dhe grila…"
+
+msgid "The search failed: {error}"
+msgstr "Kërkimi dështoi: {error}"
+
+msgid "Filter suggestions…"
+msgstr "Filtro sugjerimet…"
+
+msgid "Choose a room"
+msgstr "Zgjidhni një dhomë"
+
+msgid "Choose a room: {rooms}"
+msgstr "Zgjidhni një dhomë: {rooms}"
+
+msgid "Possible Rooms"
+msgstr "Dhoma të mundshme"
+
+msgid "Whole Building"
+msgstr "E gjithë ndërtesa"
+
+msgid "Selected Suggestions"
+msgstr "Sugjerimet e zgjedhura"
+
+msgid "Click a suggestion to change it. With {key} or Shift you select several and change them together."
+msgstr "Klikoni një sugjerim për ta ndryshuar. Me {key} ose Shift zgjidhni disa dhe i ndryshoni bashkë."
+
+msgid "Tap the suggestions you want to change. Several are changed together."
+msgstr "Prekni sugjerimet që doni të ndryshoni. Disa ndryshohen bashkë."
+
+msgid "(different)"
+msgstr "(të ndryshme)"
+
+msgid "To be created: {count}/{total}"
+msgstr "Do të krijohen: {count}/{total}"
+
+msgid "Without a room: {count}"
+msgstr "Pa dhomë: {count}"

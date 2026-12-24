@@ -12,7 +12,7 @@ from __future__ import annotations
 
 import xml.etree.ElementTree as ET
 import zipfile
-from collections.abc import Callable, Iterable
+from collections.abc import Callable, Collection, Iterable
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING
 
@@ -24,6 +24,7 @@ from xknxeditor.proj.core.manufacturer_xml import (
     merge_members,
     sort_manufacturer_xml,
 )
+from xknxeditor.proj.core.packed_members import PackedMembers, read_packed
 from xknxeditor.proj.core.product_prune import read_product_subset
 
 if TYPE_CHECKING:
@@ -35,7 +36,7 @@ if TYPE_CHECKING:
 class ManufacturerBundle:
     """Result of :func:`collect_manufacturer_bundle`."""
 
-    extra_files: dict[str, bytes] = field(default_factory=dict[str, bytes])
+    extra_files: PackedMembers = field(default_factory=PackedMembers)
     master_xml: bytes | None = None
     resolved_manufacturers: set[str] = field(default_factory=set[str])
     skipped_refs: set[str] = field(default_factory=set[str])
@@ -123,7 +124,7 @@ def read_manufacturer_bundle(
     """
     bundle = ManufacturerBundle()
     # Most sources carry the same master: each is kept, and read by _merge_masters, only once.
-    masters: dict[bytes, None] = {}
+    masters = PackedMembers()
     merged: set[str] = set()
     for knxprod_path in sorted(needed, key=_content_key):
         manufacturer_ids = needed[knxprod_path]
@@ -131,7 +132,8 @@ def read_manufacturer_bundle(
             with zipfile.ZipFile(knxprod_path) as zf:
                 names = zf.namelist()
                 if "knx_master.xml" in names:
-                    masters.setdefault(zf.read("knx_master.xml"))
+                    master = read_packed(zf, "knx_master.xml")
+                    masters.put(master.sha1.hex(), master)
                 members = [
                     name
                     for mid in sorted(manufacturer_ids)
@@ -140,15 +142,16 @@ def read_manufacturer_bundle(
                     and (name == f"{mid}.signature" or name.startswith(f"{mid}/"))
                 ]
                 bundle.has_product_members |= bool(members)
-                before = dict(bundle.extra_files)
+                before = PackedMembers(bundle.extra_files)
                 if selected is None:
                     for name in members:
                         if name not in bundle.extra_files:
-                            bundle.extra_files[name] = zf.read(name)
+                            bundle.extra_files.put(name, read_packed(zf, name))
                         elif name.endswith(".xml") and name.count("/") == 1:
-                            bundle.extra_files[name] = merge_manufacturer_xml(
-                                bundle.extra_files[name], zf.read(name)
-                            )
+                            data = bundle.extra_files[name]
+                            both = merge_manufacturer_xml(data, zf.read(name))
+                            if both is not data:
+                                bundle.extra_files[name] = both
                 elif manufacturers := selected.get(knxprod_path):
                     products = [
                         d for devices in manufacturers.values() for d in devices
@@ -176,8 +179,8 @@ def read_manufacturer_bundle(
                     continue
                 merged.update(
                     name
-                    for name, data in before.items()
-                    if bundle.extra_files[name] is not data
+                    for name in before
+                    if bundle.extra_files.held(name) is not before.held(name)
                 )
                 bundle.resolved_manufacturers.update(manufacturer_ids)
         except (OSError, zipfile.BadZipFile):
@@ -185,13 +188,10 @@ def read_manufacturer_bundle(
             bundle.skipped_refs.update(manufacturer_ids)
 
     if len(needed) > 1:
-        bundle.extra_files = {
-            name: sort_manufacturer_xml(data)
-            if name in merged and is_manufacturer_file(name)
-            else data
-            for name, data in sorted(bundle.extra_files.items())
-        }
-    bundle.master_xml = _merge_masters(list(masters))
+        bundle.extra_files = bundle.extra_files.select(sorted(bundle.extra_files))
+        for name in filter(is_manufacturer_file, merged):
+            bundle.extra_files[name] = sort_manufacturer_xml(bundle.extra_files[name])
+    bundle.master_xml = _merge_masters(masters.values())
     return bundle
 
 
@@ -202,7 +202,7 @@ def catalog_export_sources(
     catalog: CatalogService,
     log: Logger | None = None,
     on_collected: Callable[[], None] | None = None,
-) -> tuple[dict[str, bytes], bytes | None, bool]:
+) -> tuple[PackedMembers, bytes | None, bool]:
     """Supply the missing product members and the catalog master to the project exporter."""
     refs = {d.hardware2program or d.product for d in devices} - {""}
     try:
@@ -211,7 +211,7 @@ def catalog_export_sources(
         if log is None:
             raise
         log.warning("manufacturer bundle failed", error=f"{type(e).__name__}: {e}")
-        return {}, None, False
+        return PackedMembers(), None, False
     finally:
         if on_collected is not None:
             on_collected()
@@ -236,7 +236,7 @@ def _find_manufacturers(root: ET.Element) -> ET.Element | None:
     return None
 
 
-def _merge_masters(masters: list[bytes]) -> bytes | None:
+def _merge_masters(masters: Collection[bytes]) -> bytes | None:
     """Merge several ``knx_master.xml`` blobs into one, unioning their ``<Manufacturer>`` entries.
 
     The blob with the most manufacturers is the base (it carries the full MasterData the importer needs);
@@ -250,39 +250,28 @@ def _merge_masters(masters: list[bytes]) -> bytes | None:
     other master's manufacturers are already in the base) we return the base blob **verbatim**,
     keeping its signature valid.
     """
-    if not masters:
-        return None
-
-    parsed = [ET.fromstring(blob) for blob in masters]
-
-    def manufacturer_count(root: ET.Element) -> int:
+    # Read one after the other: only the base and the first entry of each manufacturer are kept.
+    base_blob: bytes | None = None
+    base = base_container = None
+    most = -1
+    entries: dict[str | None, ET.Element] = {}
+    for blob in masters:
+        root = ET.fromstring(blob)
         container = _find_manufacturers(root)
-        return len(list(container)) if container is not None else 0
-
-    base_index = max(range(len(parsed)), key=lambda i: manufacturer_count(parsed[i]))
-    base = parsed[base_index]
-    base_container = _find_manufacturers(base)
-    if base_container is None:
-        return masters[base_index]
+        for manufacturer in container if container is not None else ():
+            entries.setdefault(manufacturer.get("Id"), manufacturer)
+        count = len(container) if container is not None else 0
+        if count > most:
+            base_blob, base, base_container, most = blob, root, container, count
+    if base is None or base_container is None:
+        return base_blob
 
     known = {m.get("Id") for m in base_container}
-    appended = False
-    for i, root in enumerate(parsed):
-        if i == base_index:
-            continue
-        container = _find_manufacturers(root)
-        if container is None:
-            continue
-        for manufacturer in container:
-            mid = manufacturer.get("Id")
-            if mid not in known:
-                base_container.append(manufacturer)
-                known.add(mid)
-                appended = True
-
+    added = [entry for mid, entry in entries.items() if mid not in known]
     # Nothing added: keep the base's original bytes so its MasterData signature stays valid.
-    if not appended:
-        return masters[base_index]
+    if not added:
+        return base_blob
+    base_container.extend(added)
 
     # A real merge changed the content: the signature can no longer be valid, so blank it out
     # rather than shipping a mismatched one (a signed master can be supplied separately if needed).

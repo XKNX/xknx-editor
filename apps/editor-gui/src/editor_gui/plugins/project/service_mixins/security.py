@@ -1238,7 +1238,8 @@ class SecurityMixin(Declared):
         self, device: Device, result: object, tool_key: bytes | None
     ) -> None:
         """Record what a secured download left in the device (its ``DownloadResult``): the Tool
-        Key it uses now (``tool_key``, the one the download was given) and its next Sequence
+        Key it uses now (``tool_key``, the one the download was given, else the one of those it
+        may have that it answered to) and its next Sequence
         Number Sending, or the FDSK again after an unload that reset it to its factory state. A
         reset the device did not confirm leaves the Tool Key, as in :meth:`record_master_reset`."""
         if self._pid is None:
@@ -1248,6 +1249,10 @@ class SecurityMixin(Declared):
             return
         if tool_key is not None and getattr(result, "tool_key_loaded", False):
             self.set_tool_key_loaded(device, tool_key)
+        elif answered := getattr(result, "answered_key", None):
+            with self._io_lock:
+                self._svc.set_tool_key_answered(self._pid, device.node_id, answered)
+            self._bump(structural=False)
         sequence = getattr(result, "sequence_number", None)
         if isinstance(sequence, int):
             with self._io_lock:
@@ -1263,6 +1268,15 @@ class SecurityMixin(Declared):
             return
         with self._io_lock:
             self._svc.set_tool_key_loaded(self._pid, device.node_id, tool_key)
+        self._bump(structural=False)
+
+    def set_tool_key_unconfirmed(self, device: Device, tool_key: bytes) -> None:
+        """Record that the device may use ``tool_key``, which a download sent it without its
+        answer arriving; see the core method."""
+        if self._pid is None:
+            return
+        with self._io_lock:
+            self._svc.set_tool_key_unconfirmed(self._pid, device.node_id, tool_key)
         self._bump(structural=False)
 
     def add_device_certificate(self, code: str) -> "Fdsk":

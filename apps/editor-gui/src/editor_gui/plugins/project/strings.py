@@ -856,6 +856,12 @@ class ProjectStrings:
         )
 
     @property
+    def MDT_FIRMWARE_OTHER_PRODUCT(self) -> str:
+        return _(
+            "Another product answered: the device reports {reported}, the project has {product}. Check the individual address and the product."
+        )
+
+    @property
     def MDT_FIRMWARE_STATUS(self) -> dict[str, str]:
         return {
             "hardware_identity_not_read": _(
@@ -873,6 +879,44 @@ class ProjectStrings:
                 "Newer than this catalog (installed {installed}, catalog {catalog}); the catalog may be outdated."
             ),
         }
+
+    @property
+    def MDT_FIRMWARE_NOT_MDT(self) -> str:
+        return _("This is not an MDT device.")
+
+    @property
+    def MDT_FIRMWARE_OTHER_MANUFACTURER(self) -> str:
+        return _("The device at this address is not from MDT.")
+
+    @property
+    def MDT_FIRMWARE_DEVICE_CHANGED(self) -> str:
+        return _("The device was changed while it was read. Please read it again.")
+
+    @property
+    def MDT_FIRMWARE_IDENTITY_PROBLEMS(self) -> dict[str, str]:
+        return {
+            "unavailable": _(
+                "This device does not provide its hardware/software identity."
+            ),
+            "invalid": _(
+                "The device answered with an invalid hardware/software identity."
+            ),
+            "unanswered": _(
+                "The device stopped answering before its hardware/software identity was read. Please read it again."
+            ),
+        }
+
+    @property
+    def MDT_FIRMWARE_CATALOG_DAMAGED(self) -> str:
+        return _(
+            "The firmware catalog stored in the project is damaged. The editor's own is used until one is imported again."
+        )
+
+    @property
+    def MDT_FIRMWARE_CATALOG_INVALID(self) -> str:
+        return _(
+            "This file contains no valid firmware catalog. Choose the MDT Firmware Update .etsapp or Firmware.zip."
+        )
 
     @property
     def MDT_READ_SYMBOLS(self) -> str:
@@ -3367,6 +3411,100 @@ class ProjectStrings:
         return _("Functions…")
 
     @property
+    def SUGGEST_FUNCTIONS(self) -> str:
+        # In the menu of "Buildings": opens the dialog of the same name.
+        return _("Suggest Functions…")
+
+    @property
+    def SUGGEST_FUNCTIONS_TITLE(self) -> str:
+        return _("Suggest Functions")
+
+    @property
+    def SUGGEST_FUNCTIONS_INTRO(self) -> str:
+        return _(
+            "Lights and blinds found in the group addresses linked to the actuators. A socket "
+            "looks like a light here: change its type."
+        )
+
+    @property
+    def SUGGEST_FUNCTIONS_NONE(self) -> str:
+        return _("No light or blind was found that is not in a function yet.")
+
+    @property
+    def SUGGEST_FUNCTIONS_NO_ROOMS(self) -> str:
+        return _("Add the rooms of the building first: every function is in one.")
+
+    @property
+    def SUGGEST_FUNCTIONS_SEARCHING(self) -> str:
+        return _("Searching for lights and blinds…")
+
+    @property
+    def SUGGEST_FUNCTIONS_FAILED(self) -> str:
+        return _("The search failed: {error}")
+
+    @property
+    def SUGGEST_FUNCTIONS_FILTER_HINT(self) -> str:
+        return _("Filter suggestions…")
+
+    @property
+    def SUGGEST_FUNCTIONS_CREATE(self) -> str:
+        # Column with a checkbox per suggestion, and the checkbox of the selected ones.
+        return _("Create")
+
+    @property
+    def SUGGEST_FUNCTIONS_CHOOSE_ROOM(self) -> str:
+        # In place of the room of a suggestion whose room is not known.
+        return _("Choose a room")
+
+    @property
+    def SUGGEST_FUNCTIONS_CHOOSE_ROOM_OF(self) -> str:
+        # The same when it is one of a few: their names, separated by commas.
+        return _("Choose a room: {rooms}")
+
+    @property
+    def SUGGEST_FUNCTIONS_POSSIBLE_ROOMS(self) -> str:
+        # Heading of the first entries in the drop-down of the room.
+        return _("Possible Rooms")
+
+    @property
+    def SUGGEST_FUNCTIONS_WHOLE_BUILDING(self) -> str:
+        # Heading of the entries after them.
+        return _("Whole Building")
+
+    @property
+    def SUGGEST_FUNCTIONS_SELECTED(self) -> str:
+        # Heading above the fields that change the selected suggestions, with their count beside
+        # it.
+        return _("Selected Suggestions")
+
+    @property
+    def SUGGEST_FUNCTIONS_SELECT_HINT(self) -> str:
+        # {key}: Ctrl, on a Mac Cmd.
+        return _(
+            "Click a suggestion to change it. With {key} or Shift you select several and change "
+            "them together."
+        )
+
+    @property
+    def SUGGEST_FUNCTIONS_SELECT_HINT_TOUCH(self) -> str:
+        return _(
+            "Tap the suggestions you want to change. Several are changed together."
+        )
+
+    @property
+    def SUGGEST_FUNCTIONS_DIFFERENT(self) -> str:
+        # In a field, when the selected suggestions have different values.
+        return _("(different)")
+
+    @property
+    def SUGGEST_FUNCTIONS_COUNT(self) -> str:
+        return _("To be created: {count}/{total}")
+
+    @property
+    def SUGGEST_FUNCTIONS_WITHOUT_ROOM(self) -> str:
+        return _("Without a room: {count}")
+
+    @property
     def SPACES_TITLE_BUILDINGS(self) -> str:
         return _("Add Buildings")
 
@@ -5335,11 +5473,19 @@ class ProjectStrings:
         )
 
     @property
-    def PREFLIGHT_PROJECT_MODIFIED(self) -> str:
+    def PREFLIGHT_NOT_DOWNLOADED(self) -> str:
         return _(
-            "Cannot run: the project was changed since it was opened and may no "
-            "longer match the device. Undo the changes of this session, or "
-            "reopen the project."
+            "Cannot run: the project was changed since it was opened, and something "
+            "is still to be downloaded for this device. Download it, undo the changes "
+            "of this session, or reopen the project."
+        )
+
+    @property
+    def PREFLIGHT_EDIT_NOT_LISTED(self) -> str:
+        return _(
+            "Cannot run: a change since the project was opened can concern this "
+            "device, although it is not marked as to be downloaded. Run a full "
+            "download, undo the changes of this session, or reopen the project."
         )
 
     @property

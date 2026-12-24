@@ -505,10 +505,16 @@ async def test_firmware_wire_requests_with_bus_writes_blocked(
         assert info.version == "4.10"
         if failure:
             assert info.hardware_key is None and info.identity_error
+            assert info.identity_problem == {
+                "descriptor": "unavailable",
+                "wrong_property": "invalid",
+                "device_error": "invalid",
+                "missing": "unanswered",
+            }.get(failure)
         else:
             assert info.hardware_key.hex() == "83000440"
             assert info.bsl_info == bsl_info()
-            assert info.identity_error is None
+            assert info.identity_error is info.identity_problem is None
             assert [
                 p.data
                 for p in transport.calls

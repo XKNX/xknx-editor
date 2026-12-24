@@ -2325,14 +2325,15 @@ class ConnectionService(ConnectionStateMonitor):
     ) -> DeviceSecurity | None:
         """The security of a download that gives the device its Tool Key ``tool_key``: the
         session starts with the key the device uses (its loaded Tool Key, else its FDSK, else a
-        loaded keyring's key for it) and falls back to the others. Raises
+        loaded keyring's key for it) and falls back to the others, first to those it may have
+        taken. Raises
         :class:`DeviceCertificateRequired` when none is known."""
         if tool_key is None:
             return self._security_for(device)
         if not device.individual_address:
             return None
         keys = self.project_keys(device) if self.project_keys is not None else None
-        loaded = keys.loaded_tool_key if keys is not None else None
+        held = keys.held if keys is not None else ()
         fdsk = keys.fdsk if keys is not None else None
         ring = (
             self.keyring.device_security(device.individual_address)
@@ -2340,7 +2341,7 @@ class ConnectionService(ConnectionStateMonitor):
             else None
         )
         keyring_key = ring.tool_key if ring is not None else None
-        current = loaded or fdsk or keyring_key
+        current = held[0] if held else fdsk or keyring_key
         if current is None:
             raise DeviceCertificateRequired(device.individual_address)
         from xknx.telegram import IndividualAddress
@@ -2348,7 +2349,7 @@ class ConnectionService(ConnectionStateMonitor):
         from xknxeditor.download.data_secure import DeviceSecurity
 
         alternatives = [
-            key for key in (tool_key, fdsk, loaded, keyring_key) if key is not None
+            key for key in (*held, tool_key, fdsk, keyring_key) if key is not None
         ]
         return DeviceSecurity(
             IndividualAddress(device.individual_address), current, alternatives
@@ -2358,17 +2359,26 @@ class ConnectionService(ConnectionStateMonitor):
         self, device: Device, address: str, keys: DeviceKeys
     ) -> DeviceSecurity | None:
         """The project's tool key of ``device`` for a connection to ``address``: the key the
-        device holds (``LoadedToolKey``), with its FDSK as the alternative (after a master reset).
+        device holds (``LoadedToolKey``), with those it may have taken instead, its FDSK (after a
+        master reset) and a loaded keyring's key for it as the alternatives.
         A device that never got a Tool Key is reached in the clear."""
-        key = keys.loaded_tool_key
-        if key is None or not address:
+        if not keys.held or not address:
             return None
         from xknx.exceptions import CouldNotParseAddress
         from xknx.telegram import IndividualAddress
 
         from xknxeditor.download.data_secure import DeviceSecurity
 
-        alternatives = [keys.fdsk] if keys.fdsk is not None else []
+        key, *alternatives = keys.held
+        if keys.fdsk is not None:
+            alternatives.append(keys.fdsk)
+        ring = (
+            self.keyring.device_security(device.individual_address)
+            if self.keyring is not None
+            else None
+        )
+        if ring is not None:
+            alternatives.append(ring.tool_key)
         try:
             return DeviceSecurity(IndividualAddress(address), key, alternatives)
         except CouldNotParseAddress:
@@ -2404,7 +2414,10 @@ class ConnectionService(ConnectionStateMonitor):
             return
         exc = future.exception()
         if exc is not None:
-            from xknxeditor.download.errors import PartialDownloadError
+            from xknxeditor.download.errors import (
+                PartialDownloadError,
+                ProgrammingModeLeftOn,
+            )
             from xknxeditor.download.timeouts import confirmation_timed_out
 
             # The operations history shows the failure (with what to do), so these records
@@ -2416,6 +2429,15 @@ class ConnectionService(ConnectionStateMonitor):
                 self._log.warning(
                     "Programming canceled after it had begun to write the device, which may "
                     "now be partially loaded. Program it again to restore a working state.",
+                    shown=SHOWN_IN_OPERATIONS,
+                )
+                return
+            if isinstance(exc, ProgrammingModeLeftOn) and isinstance(
+                exc.__cause__, asyncio.CancelledError
+            ):
+                self._log.warning(
+                    "Programming canceled",
+                    error=str(exc),
                     shown=SHOWN_IN_OPERATIONS,
                 )
                 return
@@ -2717,8 +2739,14 @@ class ConnectionService(ConnectionStateMonitor):
 
     def _mdt_firmware_done(self, future: Future[Any]) -> None:
         self._clear_busy()
-        if not future.cancelled() and (error := future.exception()) is not None:
-            self._log.error("Firmware version read failed", error=str(error))
+        if future.cancelled():
+            return
+        if (error := future.exception()) is not None:
+            self._log.error(
+                "Firmware version read failed", error=str(error) or type(error).__name__
+            )
+        elif detail := future.result().identity_error:
+            self._log.info("Firmware identity not read", error=detail)
 
     def read_mdt_symbols(self, device: Device) -> Future[Any] | None:
         """Read symbol pixels without requiring existing project pixels."""
