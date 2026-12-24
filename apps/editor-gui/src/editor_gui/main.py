@@ -911,7 +911,8 @@ class KnxGuiApp(
         self._session_started = False
         # A file opened from the Finder while the app runs, and the frames it still waits.
         self._finder_file: str | None = None
-        self._finder_file_waits = 0
+        # The sent file a toast said of that it waits for bus operations.
+        self._file_told_waiting: str | None = None
         # Frames in a row without a task or a dialog (see _can_run_bg).
         self._idle_frames = 0
         # --no-connect: this start connects to no KNX interface, whatever the setting says.

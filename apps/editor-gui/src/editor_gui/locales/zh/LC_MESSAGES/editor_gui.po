@@ -1310,6 +1310,15 @@ msgstr "再启动一个"
 msgid "That XKNX Editor has ended in the meantime."
 msgstr "该 XKNX Editor 已在此期间结束。"
 
+msgid "That XKNX Editor does not answer."
+msgstr "该 XKNX Editor 没有响应。"
+
+msgid "{name} opens once the operations on the bus have ended."
+msgstr "总线上的操作结束后将打开 {name}。"
+
+msgid "Not opened, as only one project can be open at a time: {names}"
+msgstr "未打开，因为同一时间只能打开一个项目：{names}"
+
 msgid "Project Already Open"
 msgstr "项目已打开"
 

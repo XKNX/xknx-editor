@@ -3,7 +3,7 @@ from typing import Any
 
 from imgui_bundle import hello_imgui, imgui
 
-from editor_gui import file_dialogs, web
+from editor_gui import web
 from editor_gui.app._declared import Declared
 from editor_gui.app.lifecycle import _any_popup_open  # pyright: ignore[reportPrivateUsage]
 from editor_gui.instances import (
@@ -14,6 +14,7 @@ from editor_gui.instances import (
     allow_foreground,
     request,
     same_file,
+    still_runs,
 )
 from editor_gui.os_open import open_url
 from editor_gui.plugins.project.program_queue import operations_pending
@@ -54,30 +55,39 @@ class InstancesMixin(Declared):
     def open_files(self, files: list[str]) -> None:
         """The Finder opens ``files`` with this app (see mac_open.py): the first one, as one project
         is open at a time. Until the session starts it is the project given at the start, later it
-        is opened like another editor's request, once nothing else is in progress."""
+        is opened like another editor's request, once nothing else is in progress. The others, and
+        one still waiting that this one replaces, are named in a toast."""
         if not files:
             return
+        skipped = files[1:]
         if self._session_started:
-            self._finder_file, self._finder_file_waits = files[0], 2
+            if self._finder_file is not None:
+                skipped = [self._finder_file, *skipped]
+            self._finder_file = files[0]
         else:
             self.startup_file = files[0]
+        names = [Path(file).name for file in skipped if not same_file(file, files[0])]
+        if names:
+            self._warn_toast(S.FILES_NOT_OPENED.format(names=", ".join(names)))
 
-    def _finder_file_can_open(self) -> bool:
-        """Whether no task runs, no dialog waits for the user and no other editor's request is left:
-        another project would take the dialog's place, or be the one saved or exported by its
-        answer. Nor in the two frames before: a closed file dialog is taken in the next frame, and
-        what is asked then (a password, to overwrite a file) is a popup only at its end."""
-        if (
-            self._bg_thread is not None
-            or self._import_thread is not None
-            or self._editor_requests
-            or _any_popup_open()
-            or file_dialogs.any_open()
-        ):
-            self._finder_file_waits = 2
-            return False
-        self._finder_file_waits -= 1
-        return self._finder_file_waits < 0
+    def _can_open_sent_file(self) -> bool:
+        """Whether no task runs, no bus operation is left (the waiting ones are for the open
+        project) and no dialog waits for the user: another project would take the dialog's place,
+        or be the one saved or exported by its answer. Nor in the two frames before: a closed file
+        dialog is taken in the next frame, and what is asked then (a password, to overwrite a
+        file) is a popup only at its end."""
+        return (
+            self._bg_thread is None
+            and self._import_thread is None
+            and self._idle_frames > 2
+            and not self._operations_pending()
+        )
+
+    def _tell_file_waits(self, file: str) -> None:
+        """Say once that ``file`` waits for bus operations: a task or a dialog is seen anyway."""
+        if self._file_told_waiting != file and self._operations_pending():
+            self._file_told_waiting = file
+            self._warn_toast(S.FILE_WAITS_FOR_BUS.format(name=Path(file).name))
 
     # --- other running editors (instances.py) -----------------------------
 
@@ -105,21 +115,33 @@ class InstancesMixin(Declared):
             self._log.warning("not registered for other editors", error=str(e))
 
     def _handle_editor_requests(self) -> None:
-        """Another editor asked this one to come to the front, and maybe to open a project."""
+        """Another editor asked this one to come to the front, and maybe to open a project: that
+        waits until nothing else is in progress here (see ``_can_open_sent_file``)."""
         if self._registry is not None:
             path = self._project_service.path
             self._registry.set_project(str(path) if path is not None else "")
-        if self._finder_file is not None and self._finder_file_can_open():
-            self._editor_requests.append({"cmd": "activate", "file": self._finder_file})
-            self._finder_file = None
+        if self._finder_file is not None and not self._editor_requests:
+            if self._can_open_sent_file():
+                self._editor_requests.append(
+                    {"cmd": "activate", "file": self._finder_file}
+                )
+                self._finder_file = None
+            else:
+                self._tell_file_waits(self._finder_file)
         while self._editor_requests:
             command = self._editor_requests[0]
             file = command.get("file")
             if isinstance(file, str) and file:
                 current = self._project_service.path
                 if current is None or not same_file(str(current), file):
-                    if self._bg_thread is not None or self._import_thread is not None:
-                        return  # opened once the running task is done
+                    if not self._can_open_sent_file():
+                        # The user sees at once what it waits for.
+                        if not command.get("in_front"):
+                            command["in_front"] = True
+                            if web.active_hub is None:
+                                bring_to_front()
+                        self._tell_file_waits(file)
+                        return
                     # The file with the password, not the password, comes with the request.
                     password_file = command.get("password_file")
                     self._do_open_project(
@@ -128,8 +150,11 @@ class InstancesMixin(Declared):
                         if isinstance(password_file, str) and password_file
                         else None,
                     )
+                    # The next one waits for what this one asks.
+                    self._idle_frames = 0
+                    self._file_told_waiting = None
             self._editor_requests.popleft()
-            if web.active_hub is None:
+            if web.active_hub is None and not command.get("in_front"):
                 bring_to_front()
 
     def _switch_to(
@@ -143,8 +168,9 @@ class InstancesMixin(Declared):
             command["file"] = file
             if password_file:
                 command["password_file"] = password_file
-        if request(other, command) is None:
-            self._flash_toast(S.EDITOR_GONE)
+        answer = request(other, command)
+        if answer is None or answer.get("ok") is not True:
+            self._warn_toast(S.EDITOR_NO_ANSWER if still_runs(other) else S.EDITOR_GONE)
             return False
         if other.mode == BROWSER:
             if web.active_hub is not None:

@@ -1311,6 +1311,15 @@ msgstr "Start en til"
 msgid "That XKNX Editor has ended in the meantime."
 msgstr "Den XKNX Editor er afsluttet i mellemtiden."
 
+msgid "That XKNX Editor does not answer."
+msgstr "Den XKNX Editor svarer ikke."
+
+msgid "{name} opens once the operations on the bus have ended."
+msgstr "{name} åbnes, når handlingerne på bussen er afsluttet."
+
+msgid "Not opened, as only one project can be open at a time: {names}"
+msgstr "Ikke åbnet, da kun ét projekt kan være åbent ad gangen: {names}"
+
 msgid "Project Already Open"
 msgstr "Projektet er allerede åbent"
 

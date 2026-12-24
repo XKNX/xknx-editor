@@ -1384,6 +1384,15 @@ msgstr "Spustiť ďalší"
 msgid "That XKNX Editor has ended in the meantime."
 msgstr "Tento XKNX Editor bol medzitým ukončený."
 
+msgid "That XKNX Editor does not answer."
+msgstr "Tento XKNX Editor neodpovedá."
+
+msgid "{name} opens once the operations on the bus have ended."
+msgstr "{name} sa otvorí, keď sa skončia operácie na zbernici."
+
+msgid "Not opened, as only one project can be open at a time: {names}"
+msgstr "Neotvorené, pretože naraz môže byť otvorený len jeden projekt: {names}"
+
 msgid "Project Already Open"
 msgstr "Projekt už je otvorený"
 

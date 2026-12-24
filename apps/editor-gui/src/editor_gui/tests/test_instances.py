@@ -116,7 +116,7 @@ def test_the_entry_of_an_editor_no_longer_running_is_dropped_without_asking(
         def ask(*_: object) -> None:
             raise AssertionError("asked an editor that no longer runs")
 
-        monkeypatch.setattr("editor_gui.instances.request", ask)
+        monkeypatch.setattr("editor_gui.instances._exchange", ask)
         assert others(tmp_path) == []
         assert not (tmp_path / f"{other.pid}.json").exists()
     finally:
