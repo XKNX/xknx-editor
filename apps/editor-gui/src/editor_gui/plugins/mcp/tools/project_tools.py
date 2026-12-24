@@ -1066,7 +1066,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         def _shift() -> dict[str, Any]:
             nids = [
-                *(node_ids or ()),
+                *(require_device(project, n).node_id for n in node_ids or ()),
                 *(
                     require_device(project, device_address=a).node_id
                     for a in device_addresses or ()
@@ -1095,7 +1095,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         def _shift() -> dict[str, Any]:
             ids = [
-                *(group_address_ids or ()),
+                *(
+                    require_group_address_id(project, i)
+                    for i in group_address_ids or ()
+                ),
                 *(
                     require_group_address_id(project, group_address=a)
                     for a in group_addresses or ()

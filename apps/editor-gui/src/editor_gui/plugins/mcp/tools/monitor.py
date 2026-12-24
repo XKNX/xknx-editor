@@ -9,12 +9,27 @@ from datetime import datetime
 from typing import TYPE_CHECKING, Any
 
 from fastmcp.exceptions import ToolError
+from xknx.exceptions import CouldNotParseAddress
+from xknx.telegram import GroupAddress
 
+from editor_gui.dpt_fields import CompoundType, compound_type
+from editor_gui.dpt_formats import cached_master_formats
 from editor_gui.plugins.connection.write_guard import protected_reason
-from editor_gui.plugins.mcp.context import McpContext, make_tool
+from editor_gui.plugins.mcp.compound_values import decode_value, encode_value
+from editor_gui.plugins.mcp.context import McpContext, ProjectBusyError, make_tool
 
 if TYPE_CHECKING:
     from fastmcp import FastMCP
+
+    from editor_gui.plugins.monitor.service import LiveValue
+
+
+def _raw(address: str) -> int | None:
+    """The 16 bits of a group address in any spelling, None for anything else."""
+    try:
+        return GroupAddress(address).raw
+    except CouldNotParseAddress:
+        return None
 
 
 def register(mcp: FastMCP, ctx: McpContext) -> None:
@@ -33,29 +48,62 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         if not monitor.can_send():
             raise ToolError("no KNX connection")
 
-    @tool("read")
-    def monitor_latest(address: str) -> dict[str, Any]:
-        """Read the cached value last seen on a group-address string such as "1/2/3"; no bus request
-        is sent. Returns {address, service, timestamp, payload}; service is "Write" or "Response",
-        timestamp is ISO-formatted, and payload is a raw payload string. Raises if no value was seen;
-        a cached value may be stale."""
-        value = monitor.latest(address)
-        if value is None:
-            raise ToolError(f"no value seen for {address!r}")
+    def _project_dpts() -> dict[int, str | None]:
+        """The datapoint type of each group address of the project; empty while an import or
+        open is running, as the monitor can be read then too."""
+        try:
+            return ctx.run_locked(
+                lambda: {
+                    g.raw: g.datapoint_type for g in ctx.api.project.group_addresses
+                }
+            )
+        except ProjectBusyError:
+            return {}
+
+    def _compound(dpt: str | None) -> CompoundType | None:
+        return ctx.run_on_ui(
+            lambda: compound_type(dpt, cached_master_formats(ctx.api.connection.master))
+        )
+
+    def _seen(address: str, value: LiveValue, dpt: str | None) -> dict[str, Any]:
+        if dpt is None and (raw := _raw(address)) is not None:
+            dpt = _project_dpts().get(raw)
         return {
             "address": address,
             "service": value.service,
             "timestamp": value.timestamp.isoformat(),
             "payload": str(value.payload),
+            "fields": decode_value(_compound(dpt), value.payload),
         }
+
+    @tool("read")
+    def monitor_latest(address: str, dpt: str | None = None) -> dict[str, Any]:
+        """Read the cached value last seen on a group-address string such as "1/2/3"; no bus request
+        is sent. Returns {address, service, timestamp, payload, fields}; service is "Write" or
+        "Response", timestamp is ISO-formatted, and payload is a raw payload string. fields is the
+        value of a compound type (a time, a colour, ...) as an object of its fields, which
+        monitor_send_write takes as its value; a field that is not valid is null. It is decoded
+        with dpt, or the address's project DPT when omitted, and null for other types. Raises if
+        no value was seen; a cached value may be stale."""
+        value = monitor.latest(address)
+        if value is None:
+            raise ToolError(f"no value seen for {address!r}")
+        return _seen(address, value, dpt)
 
     @tool("read")
     def monitor_telegrams(limit: int = 100) -> dict[str, Any]:
         """Read the Group Monitor's recorded group telegrams, oldest first. limit selects the most
         recent entries (<=0 means all). Returns {items, count}; each item has {timestamp, source,
-        destination, service, payload}. timestamp is ISO-formatted; service is "Read", "Write" or
-        "Response"; payload is a raw payload string or null for reads. count is the returned count."""
+        destination, service, payload, fields}. timestamp is ISO-formatted; service is "Read",
+        "Write" or "Response"; payload is a raw payload string or null for reads. fields is the
+        value as an object when the destination has a compound DPT in the project (see
+        monitor_latest), else null. count is the returned count."""
         records = monitor.telegrams(limit=limit)
+        dpts = _project_dpts() if records else {}
+        compounds = {
+            dpt: _compound(dpt)
+            for dpt in {dpts.get(r.destination_raw) for r in records}
+        }
         items = [
             {
                 "timestamp": r.timestamp.isoformat(),
@@ -63,19 +111,25 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 "destination": r.destination,
                 "service": r.service,
                 "payload": None if r.payload is None else str(r.payload),
+                "fields": decode_value(
+                    compounds[dpts.get(r.destination_raw)], r.payload
+                ),
             }
             for r in records
         ]
         return {"items": items, "count": len(items)}
 
     @tool("read", open_world=True)
-    def monitor_read_value(address: str, timeout: float = 3.0) -> dict[str, Any]:
+    def monitor_read_value(
+        address: str, timeout: float = 3.0, dpt: str | None = None
+    ) -> dict[str, Any]:
         """Send a GroupValueRead to a group-address string (e.g. "1/2/3") and wait up to timeout
         seconds for a fresh value. Requires an open connection; raises on timeout. Any Write or
         Response seen on that address since the request can satisfy the wait, including unrelated
-        traffic. Returns {address, service, timestamp, payload}; timestamp is ISO-formatted and payload
-        is a raw payload string. This sends a bus read without editing the project. A protected
-        group address (Settings > Connection) is refused at once, in any spelling. On a group
+        traffic. Returns {address, service, timestamp, payload, fields}; timestamp is
+        ISO-formatted, payload is a raw payload string, and fields is the value of a compound type
+        as an object, decoded with dpt or the address's project DPT (see monitor_latest). This
+        sends a bus read without editing the project. A protected group address (Settings > Connection) is refused at once, in any spelling. On a group
         address secured where the connection is, a device commissioned securely that sends on it
         sends the read; refused when none can."""
         _require_connection()
@@ -87,12 +141,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         while time.monotonic() < deadline:
             value = monitor.latest(address)
             if value is not None and value.timestamp >= sent_at:
-                return {
-                    "address": address,
-                    "service": value.service,
-                    "timestamp": value.timestamp.isoformat(),
-                    "payload": str(value.payload),
-                }
+                return _seen(address, value, dpt)
             time.sleep(0.1)
         raise ToolError(
             f"no response on {address!r} within {timeout}s (device may not answer reads)"
@@ -141,11 +190,17 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
     @tool("destructive", open_world=True)
     def monitor_send_write(
-        address: str, value: str, dpt: str | None = None
+        address: str, value: str | dict[str, Any], dpt: str | None = None
     ) -> dict[str, str]:
         """Queue a GroupValueWrite to a group-address string such as "1/2/3". Requires an open
         connection. value is encoded using dpt, or the address's project DPT when omitted; missing
         or unsupported DPTs and values that cannot be encoded raise an error.
+        value is a text for a simple type: "on" or "off", a number, or the text to send. A compound
+        type (3.007, 10.001, 11.001, 19.001, 232.600, ...) takes an object of its fields by name,
+        e.g. {"red": 255, "green": 0, "blue": 0}. A field that is left out or null is sent as not
+        valid; it is refused where the type has no such state. The error of a refused value lists
+        all fields of the type with their ranges and texts, and monitor_latest and
+        monitor_read_value return a value as such an object (fields).
         Returns {status: "queued", address}; this does not confirm delivery or device action.
         This can actuate hardware and is not reversible with project_undo; it does not edit the
         project. Inspect fresh bus feedback to verify the effect. A protected group address
@@ -167,7 +222,23 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             )
         _refuse_protected(address)
         _refuse_without_secure_sender(address, write=True)
-        if not monitor.send_write(address, resolved, value):
+        compound = _compound(resolved)
+        if compound is not None:
+            sent = monitor.send_payload(
+                address, encode_value(compound, resolved, value)
+            )
+        elif isinstance(value, str):
+            sent = monitor.send_write(address, resolved, value)
+        else:
+            raise ToolError(
+                f"could not encode value {value!r} for DPT {resolved!r}: this type takes "
+                "a text, not an object of fields"
+            )
+        if not sent:
+            if ctx.api.connection.block_bus_writes:
+                raise ToolError(
+                    "not sent: Block Bus Writes is on (Settings > Connection)"
+                )
             raise ToolError(f"could not encode value {value!r} for DPT {resolved!r}")
         # Fire-and-forget: the value was encoded and queued onto the bus loop; actual delivery is not
         # awaited here. Read it back with monitor_latest to confirm the effect.

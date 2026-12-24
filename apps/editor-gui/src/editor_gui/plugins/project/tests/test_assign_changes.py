@@ -259,6 +259,39 @@ def test_an_undo_or_redo_calculates_the_device_anew(
     assert _row_values(proj, node_id)[MODE] == "2"
 
 
+def test_a_step_is_redone_when_a_calculated_value_took_its_row_id(
+    proj: ProjectService,
+) -> None:
+    # Mode is assigned 2, and while Lock is 0 then 0. Calculated anew after the redo of Lock, it
+    # gets a row, as no undo step, under the id that Enabled had before the undo.
+    lock = f"{APP}_P-6_R-6"
+    shown = f'<ParameterRefRef RefId="{lock}" />'
+    assigns = (
+        f'<Assign TargetParamRefRef="{MODE}" Value="2" />'
+        f'<choose ParamRefId="{lock}"><when test="0">'
+        f'<Assign TargetParamRefRef="{MODE}" Value="0" /></when></choose>'
+    )
+    xml = _fixture().read_text(encoding="utf-8")
+    assert xml.count(shown) == 1
+    xml = xml.replace(shown, shown + assigns)
+    app = parse_application_xml(xml.encode(), "M-00FA")[0]
+    node_id = proj.add_device("P-1", "HP-1", "Fan Coil", app)
+    assert node_id is not None
+    _set(proj, node_id, lock, "1")
+    _set(proj, node_id, ENABLED, "1")
+    assert _row_values(proj, node_id) == {lock: "1", ENABLED: "1"}
+    assert proj.undo() and proj.undo()
+
+    assert proj.redo()
+    assert _row_values(proj, node_id) == {lock: "1", MODE: "2"}
+    for _ in range(2):
+        assert proj.redo()
+        assert _row_values(proj, node_id) == {lock: "1", MODE: "2", ENABLED: "1"}
+        assert not proj.can_redo()
+        assert proj.undo()
+        assert _row_values(proj, node_id) == {lock: "1", MODE: "2"}
+
+
 def test_a_cached_export_follows_the_calculation_after_opening(
     proj: ProjectService, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

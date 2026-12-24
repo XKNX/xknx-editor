@@ -1443,9 +1443,10 @@ class ProjectPlugin:
         text: str,
         ended: Callable[[], None],
         writes: bool = False,
-    ) -> None:
-        """Queue a Gira DALI operation; call ``ended`` once it has ended."""
-        self.operations.enqueue_action(
+    ) -> "QueueItem | None":
+        """Queue a Gira DALI operation; call ``ended`` once it has ended. Returns its entry in
+        the queue, ``None`` when the device is not in the project any more."""
+        item = self.operations.enqueue_action(
             device.node_id,
             "gira_dali",
             op=op,
@@ -1453,6 +1454,9 @@ class ProjectPlugin:
             ended=ended,
             writes=writes,
         )
+        if item is None:
+            ended()
+        return item
 
     def _render_siemens_dali_tab(self, device: "Device") -> None:
         """Render the commissioning panel matching the Siemens application."""

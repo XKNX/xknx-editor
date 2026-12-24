@@ -562,6 +562,12 @@ msgstr "Usa modalità NAT"
 msgid "No configured connections yet."
 msgstr "Ancora nessuna connessione configurata."
 
+msgid "This is a multicast address. No interface can have it."
+msgstr "Questo è un indirizzo multicast. Nessuna interfaccia può averlo."
+
+msgid "The project is no longer open. The connection was not set as its connection."
+msgstr "Il progetto non è più aperto. La connessione non è stata impostata come sua connessione."
+
 msgid "The address is neither an IP address nor a valid host name."
 msgstr "L'indirizzo non è né un indirizzo IP né un nome host valido."
 
