@@ -911,6 +911,16 @@ class ConnectionStrings:
         return _("The address is neither an IP address nor a valid host name.")
 
     @property
+    def CONFIGURED_HOST_MULTICAST(self) -> str:
+        return _("This is a multicast address. No interface can have it.")
+
+    @property
+    def CONFIGURED_PROJECT_CHANGED(self) -> str:
+        return _(
+            "The project is no longer open. The connection was not set as its connection."
+        )
+
+    @property
     def CONFIGURED_DEFAULT_NAME(self) -> str:
         return _("IP Tunneling")
 

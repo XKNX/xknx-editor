@@ -298,6 +298,7 @@ class ProjectPlugin:
             on_select_devices=self._on_select_devices,
             get_selected_node_ids=lambda: api.project.selected_node_ids,
             on_delete_device=self._on_delete_device,
+            get_loaded_key_ids=api.project.loaded_key_ids,
             on_copy_config=self._on_copy_config,
             on_paste_config=self._on_paste_config,
             on_duplicate_config=self._on_duplicate_config,
@@ -630,6 +631,7 @@ class ProjectPlugin:
             one_undo_step=api.project.one_undo_step,
             paste_dialog=self._paste_dialog("buildings"),
             on_delete_device=self._delete_device,
+            get_loaded_key_ids=api.project.loaded_key_ids,
             group_style=lambda: api.project.group_address_style,
             on_create_ga_in=api.project.create_group_address_in,
             get_selected_element=lambda: api.project.selected_element,
@@ -698,6 +700,7 @@ class ProjectPlugin:
             get_copy_sources=api.project.extended_copy_sources,
             get_copy_targets=api.project.extended_copy_targets,
             get_copy_level=api.project.extended_copy_level,
+            get_loaded_key_ids=api.project.loaded_key_ids,
             load_copy_options=self.extended_copy_options,
             save_copy_options=self.remember_extended_copy_options,
         )
@@ -1440,9 +1443,10 @@ class ProjectPlugin:
         text: str,
         ended: Callable[[], None],
         writes: bool = False,
-    ) -> None:
-        """Queue a Gira DALI operation; call ``ended`` once it has ended."""
-        self.operations.enqueue_action(
+    ) -> "QueueItem | None":
+        """Queue a Gira DALI operation; call ``ended`` once it has ended. Returns its entry in
+        the queue, ``None`` when the device is not in the project any more."""
+        item = self.operations.enqueue_action(
             device.node_id,
             "gira_dali",
             op=op,
@@ -1450,6 +1454,9 @@ class ProjectPlugin:
             ended=ended,
             writes=writes,
         )
+        if item is None:
+            ended()
+        return item
 
     def _render_siemens_dali_tab(self, device: "Device") -> None:
         """Render the commissioning panel matching the Siemens application."""

@@ -175,6 +175,15 @@ async def test_devices_read_back_are_added_to_the_project(tmp_path: Path) -> Non
         ]
         service.phase = "recovered"
 
+        # Why the earlier result is still there after another read-back.
+        entry = (await _data(client, "recover_status"))["entries"][0]
+        assert entry["kept_reason"] is None
+        service.entries[0].kept_reason = "kept: no answer"
+        entry = (await _data(client, "recover_status"))["entries"][0]
+        assert entry["kept_reason"] == "kept: no answer"
+        assert "kept: no answer" in entry["details"]
+        assert (entry["error"], entry["recovered"] is None) == (None, False)
+
         with pytest.raises(Exception, match="no project is open"):
             await client.call_tool("recover_add_to_project", {})
         snapshot = await _data(client, "recover_snapshot")
