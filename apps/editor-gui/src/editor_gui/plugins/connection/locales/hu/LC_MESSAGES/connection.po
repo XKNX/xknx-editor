@@ -563,6 +563,18 @@ msgstr "Még nincsenek konfigurált kapcsolatok."
 msgid "This is a multicast address. No interface can have it."
 msgstr "Ez egy multicast cím. Egyetlen interfésznek sem lehet ilyen címe."
 
+msgid "The editor cannot connect to an IPv6 address. Enter an IPv4 address or a host name."
+msgstr "A szerkesztő nem tud IPv6-címhez csatlakozni. Adjon meg egy IPv4-címet vagy gépnevet."
+
+msgid "{mine} was also changed elsewhere, to {theirs}. OK keeps the entry as it is here."
+msgstr "A(z) {mine} máshol is módosult, erre: {theirs}. Az OK az itteni állapotában tartja meg a bejegyzést."
+
+msgid "{mine} was deleted elsewhere. OK adds it again."
+msgstr "A(z) {mine} máshol törölve lett. Az OK újra hozzáadja."
+
+msgid "{theirs} was deleted here but changed elsewhere, so it is listed again. OK keeps it."
+msgstr "A(z) {theirs} itt törölve lett, de máshol módosult, ezért ismét szerepel a listában. Az OK megtartja."
+
 msgid "The project is no longer open. The connection was not set as its connection."
 msgstr "A projekt már nincs megnyitva. A kapcsolat nem lett beállítva a projekt kapcsolataként."
 
