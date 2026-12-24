@@ -219,7 +219,6 @@ def _connect(monkeypatch: pytest.MonkeyPatch) -> None:
         "_connection_manager",
         lambda device, _address, security: _Connection(device, security),
     )
-    monkeypatch.setattr(_download, "_memory_cap_ladder", lambda *_: (None, 12))
     monkeypatch.setattr("xknxeditor.download.programmer._TRANSIENT_RETRY_DELAY", 0.0)
 
 

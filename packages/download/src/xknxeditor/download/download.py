@@ -12,6 +12,7 @@ import asyncio
 import contextlib
 import functools
 import inspect
+import itertools
 import logging
 from collections.abc import Awaitable, Callable, Mapping
 from dataclasses import dataclass, field, replace
@@ -76,7 +77,6 @@ from .programmer import (
     DEFAULT_MAX_APDU_LENGTH,
     FREE_ACCESS_KEY,
     MAX_COMMUNICATION_APDU_LENGTH,
-    MEMORY_OVERHEAD,
     MEMORY_SERVICE_FALLBACKS,
     DeviceProgrammer,
 )
@@ -147,10 +147,12 @@ class DownloadResult:
     # Whether the download ran over a secured connection.
     secured: bool = False
     # The memory-service cap the successful run used: None when the default
-    # APDU-derived size worked, or the lowered value a no-ACK fallback settled on. A
-    # caller can remember this per application to seed the next download and skip
-    # the discovery retry.
+    # APDU-derived size worked, or the lowered value a fallback settled on. One lost
+    # exchange is enough for that, so a caller should see it again before it starts the
+    # next download over the same path with it.
     memory_service_count: int | None = None
+    # The longest APDU that got through in the successful run, in either direction.
+    longest_frame: int = 0
     # Whether an unload reset the device to its factory state with its individual address
     # (a secure device then uses its FDSK again), confirmed by the device.
     factory_reset: bool = False
@@ -187,23 +189,27 @@ _PID_MANAGEMENT_DESCRIPTOR = 72
 _PID_SERIAL_NUMBER = 11
 
 
-def _memory_cap_ladder(
-    seed: int | None, apdu_ceiling: int | None = None
-) -> tuple[int | None, ...]:
-    """Memory-service caps to try in order.
+# A memory write that got no answer, long or short, or a long standard memory read.
+_MEMORY_FAILURES = (MemoryWriteNotAcknowledged, MemoryReadNotAnswered)
 
-    Without a seed, start from the APDU-derived default (``None``) and fall back to
-    progressively smaller caps, skipping those ``apdu_ceiling`` already enforces. With a
-    seed (a previously learned limit), start there and only fall back to still-smaller
-    caps, so a known device skips the discovery.
-    """
-    if seed is not None:
-        limit: int | None = seed
-    elif apdu_ceiling is not None:
-        limit = apdu_ceiling - MEMORY_OVERHEAD
-    else:
-        limit = None
-    return (seed, *(c for c in MEMORY_SERVICE_FALLBACKS if limit is None or c < limit))
+
+def _next_memory_cap(
+    runner: LoadProcedureRunner,
+    error: Exception,
+    memory_cap: int | None,
+    *,
+    repeat: bool,
+) -> tuple[int | None] | None:
+    """The memory-service cap to repeat ``runner``'s failed procedure with, in a tuple (``None``
+    in it: no cap), or ``None`` when repeating does not help.
+
+    A long frame that got no answer may be longer than the path passes, or than the device takes:
+    the next attempt keeps to the next length shorter than it. A memory service that no shorter
+    one replaces was disturbed: with ``repeat`` the procedure is repeated as it was."""
+    shorter = runner.shorter_memory_service_count(runner.lost_frame)
+    if shorter is not None:
+        return (shorter,)
+    return (memory_cap,) if repeat and isinstance(error, _MEMORY_FAILURES) else None
 
 
 def _resolve_controls(
@@ -1303,12 +1309,10 @@ async def download(
         security is not None,
     )
 
-    # Size memory writes from the negotiated APDU first; if a device leaves a classic
-    # memory write unacknowledged (some firmwares advertise more than they accept),
-    # retry the whole download with progressively smaller memory-service caps. A caller
-    # that already learned a device's limit passes it as ``memory_service_count`` to
-    # start there and skip the discovery retry.
-    memory_caps = _memory_cap_ladder(memory_service_count, apdu_ceiling)
+    # Size the frames from the negotiated APDU first; when a long one gets no answer (the
+    # path passes less, or some firmwares advertise more than they accept), retry the whole
+    # download with progressively shorter ones. A caller that already learned the limit
+    # passes it as ``memory_service_count`` to start there and skip the discovery retry.
     if memory_service_count is not None:
         logger.info(
             "download: %s starting at a learned %d-octet memory-service cap",
@@ -1325,7 +1329,8 @@ async def download(
     key_sent = False
     canceled = False
     try:
-        for attempt, memory_cap in enumerate(memory_caps):
+        memory_cap = memory_service_count
+        for attempt in itertools.count():
             manager = _connection_manager(xknx, address, security)
             failed = runner
             runner = new_runner(image, manager, memory_cap, application_loaded)
@@ -1333,37 +1338,40 @@ async def download(
                 runner.repeats(failed)
             try:
                 await runner.run(progress, memory_progress)
-                used_memory_cap = memory_cap
+                used_memory_cap = memory_cap if runner.shortened else None
                 break
-            except (MemoryWriteNotAcknowledged, MemoryReadNotAnswered) as exc:
-                next_cap = (
-                    memory_caps[attempt + 1] if attempt + 1 < len(memory_caps) else None
-                )
-                if next_cap is not None:
-                    logger.warning(
-                        "download: %s memory service failed; retrying on a fresh connection with a "
-                        "%d-octet memory-service cap. Cause: %s",
-                        address,
-                        next_cap,
-                        exc,
-                    )
-                    continue
-                raise _interrupted(
-                    address,
-                    scope,
-                    exc,
-                    tool_key_loaded=key_loaded or runner.tool_key_loaded,
-                    tool_key_sent=key_sent or runner.tool_key_sent,
-                ) from exc
             except IncompatibleMaskVersion:
                 # Found on the first connection, before anything was written.
                 raise
             except Exception as exc:
+                # Four attempts at most when none of them can be shorter.
+                again = _next_memory_cap(
+                    runner,
+                    exc,
+                    memory_cap,
+                    repeat=attempt < len(MEMORY_SERVICE_FALLBACKS),
+                )
+                if again is not None:
+                    (memory_cap,) = again
+                    logger.warning(
+                        "download: %s left a frame unanswered; retrying on a fresh connection "
+                        "with %s. Cause: %s",
+                        address,
+                        "the same frame length"
+                        if memory_cap is None
+                        else f"a {memory_cap}-octet memory-service cap",
+                        exc,
+                    )
+                    continue
                 # A failure after the procedure began writing the device may leave it in a
                 # partially loaded, inconsistent state. Flag that so the caller can warn the
                 # user. The original failure is kept both as the cause and inside the message
                 # so it is never lost from any log sink.
-                if writes_begun or runner.state_mutated:
+                if (
+                    writes_begun
+                    or runner.state_mutated
+                    or isinstance(exc, _MEMORY_FAILURES)
+                ):
                     raise _interrupted(
                         address,
                         scope,
@@ -1402,7 +1410,7 @@ async def download(
     if used_memory_cap is not None:
         logger.info(
             "download: %s completed with a %d-octet memory-service cap "
-            "(device rejected larger classic memory writes)",
+            "(the device or the path to it lost longer frames)",
             address,
             used_memory_cap,
         )
@@ -1449,6 +1457,7 @@ async def download(
         sequence_number=getattr(manager, "device_sequence_number", None),
         secured=security is not None,
         memory_service_count=used_memory_cap,
+        longest_frame=runner.longest_frame,
         factory_reset=factory_reset,
         reset_unconfirmed=reset_unconfirmed,
         property_reads=dict(runner.property_reads),
@@ -1488,8 +1497,8 @@ async def preflight(
     confirm the change set (and to catch a mismatched application via the
     procedure's compare controls). Pass a pre-built ``image`` to skip assembly.
     ``interface_max_apdu_length`` limits the negotiated APDU length as for
-    :func:`download`; a long memory read that gets no response is repeated with
-    smaller blocks. ``xknx`` has to be started. ``application2`` is the product's second
+    :func:`download`; when a long frame gets no response, the preview is repeated with
+    shorter ones. ``xknx`` has to be started. ``application2`` is the product's second
     application program and ``access_key`` the project's access key, as for :func:`download`.
     ``read_more`` gets the finished report and the connection, to read more of the device and
     add it (only to read: a preview writes nothing).
@@ -1545,8 +1554,8 @@ async def preflight(
     apdu_ceiling, negotiate_apdu = _apdu_settings(
         max_apdu_length, interface_max_apdu_length
     )
-    memory_caps = _memory_cap_ladder(None, apdu_ceiling)
-    for attempt, memory_cap in enumerate(memory_caps):
+    memory_cap: int | None = None
+    while True:
         manager = _connection_manager(xknx, address, security)
         runner = LoadProcedureRunner(
             application,
@@ -1577,16 +1586,17 @@ async def preflight(
                     ),
                 )
             return report
-        except MemoryReadNotAnswered as exc:
-            if attempt + 1 >= len(memory_caps):
+        except (DownloadError, ManagementConnectionError) as exc:
+            again = _next_memory_cap(runner, exc, memory_cap, repeat=False)
+            if again is None:
                 raise
+            (memory_cap,) = again
             logger.warning(
-                "preflight: %s left a long memory read unanswered; retrying with a "
+                "preflight: %s left a long frame unanswered; retrying with a "
                 "%d-octet memory-service cap. Cause: %s",
                 address,
-                memory_caps[attempt + 1],
+                memory_cap,
                 exc,
             )
         finally:
             await manager.close()
-    raise AssertionError("unreachable")
