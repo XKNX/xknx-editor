@@ -57,6 +57,7 @@ class FunctionsMixin(Declared):
                         channel_id=channels.get(co.id),
                         datapoint_type=co.dpt.token,
                         communication=co.flags.communication,
+                        read=co.flags.read,
                         write=co.flags.write,
                         transmit=co.flags.transmit,
                     )

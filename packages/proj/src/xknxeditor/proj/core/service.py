@@ -505,6 +505,7 @@ class GroupObjectFacts:
     channel_id: str | None
     datapoint_type: str | None
     communication: bool
+    read: bool
     write: bool
     transmit: bool
 
@@ -831,6 +832,7 @@ def _linked_object(
         datapoint_type=row.datapoint_type_override
         or (known.datapoint_type if known else None),
         communication=flag(row.communication_flag, "communication"),
+        read=flag(row.read_flag, "read"),
         write=flag(row.write_flag, "write"),
         transmit=flag(row.transmit_flag, "transmit"),
         links=links,

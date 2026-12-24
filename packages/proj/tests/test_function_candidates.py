@@ -65,7 +65,7 @@ def _object(
 ) -> LinkedObject:
     """A group object linked with ``ga`` (several: it sends on the first; None: with none)."""
     gas = ga if isinstance(ga, tuple) else () if ga is None else (ga,)
-    known = [None if flags is None else flag in flags for flag in "CWT"]
+    known = [None if flags is None else flag in flags for flag in "CRWT"]
     return LinkedObject(
         device,
         channel,
@@ -114,6 +114,32 @@ def test_a_dimmed_light() -> None:
     ]
 
 
+def test_a_light_with_a_colour_temperature() -> None:
+    """Its objects come after those of the brightness."""
+    assert _found(
+        _object(1, SWITCH, COMMAND, order=0),
+        _object(2, DIM, COMMAND, order=1),
+        _object(3, PERCENT, COMMAND, order=2),
+        _object(4, SWITCH, TELLS, order=5),
+        _object(5, PERCENT, TELLS, order=6),
+        _object(6, "DPST-7-600", COMMAND, order=10),
+        _object(7, PERCENT, COMMAND, order=11),
+        _object(8, DIM, COMMAND, order=15),
+        _object(9, PERCENT, TELLS, order=20),
+    ) == [
+        (
+            FT_DIM,
+            {
+                1: "SwitchOnOff",
+                2: "DimmingControl",
+                3: "DimmingValue",
+                4: "InfoOnOff",
+                5: "InfoDimmingValue",
+            },
+        )
+    ]
+
+
 def test_a_blind() -> None:
     assert _found(
         _object(1, MOVE, COMMAND),
@@ -148,6 +174,18 @@ def test_a_blind() -> None:
         pytest.param(
             [_object(1, SWITCH, TELLS), _object(2, SWITCH, COMMAND)],
             id="window contact with a lock typed as a switch",
+        ),
+        pytest.param(
+            [_object(1, SWITCH, COMMAND), _object(2, SWITCH, BUTTON, order=1)],
+            id="presence detector with its lock first",
+        ),
+        pytest.param(
+            [_object(1, SWITCH, COMMAND), _object(2, STATE, "CRWT", order=1)],
+            id="presence detector with its output typed as a state",
+        ),
+        pytest.param(
+            [_object(1, SWITCH, COMMAND), _object(None, SWITCH, BUTTON, order=1)],
+            id="presence detector linked with its lock only",
         ),
         pytest.param([_object(1, SWITCH, BUTTON)], id="push button"),
         pytest.param([_object(1, SWITCH, TOGGLE)], id="push button that toggles"),
@@ -437,7 +475,7 @@ def test_facts_of_the_application_fill_what_the_project_lacks(
     session = project.svc._state(project.pid).session
     com_object = session.query(ComObject).filter_by(device_id=actuator).one()
     facts = GroupObjectFacts(
-        "CH-7", SWITCH, communication=True, write=True, transmit=False
+        "CH-7", SWITCH, communication=True, read=False, write=True, transmit=False
     )
     (found,) = project.candidates(facts={com_object.id: facts})
     assert found.channel_id == "CH-7"

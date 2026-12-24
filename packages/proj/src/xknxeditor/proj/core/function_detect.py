@@ -1,12 +1,13 @@
 """Find the lights and blinds of a project from the links of its actuator channels.
 
-An actuator's channel is recognised by its first group object for a command (switching, dimming,
-up/down): the actuator's only listens, that of a push button or a window contact sends. The flags
-of all objects together do not tell them apart: a push button that shows the state sends one
-address and listens to another, as an actuator that tells its state does. Products have the object
-a channel is for first, and those for the state after it. The datapoint type says which command it
-is, and with the direction it gives the role of each group address in the function (see
-:mod:`.function_roles`).
+An actuator's channel is recognised by two things about its group objects for commands (switching,
+dimming, up/down). The first of them only listens, that of a push button or a window contact
+sends. And one that sends tells the state: it can be read and does not listen. Neither is enough
+alone: a push button that can be read and shows the state has the flags of an actuator, and a
+presence detector may have the object that locks it before its output. That a channel has the
+object it is for first, and those for the state after it, is how products are made and not a rule
+of KNX. The datapoint type says which command it is, and with the direction it gives the role of
+each group address in the function (see :mod:`.function_roles`).
 
 Lights and blinds only, and in doubt nothing: a flag or a datapoint type that is not known, or a
 channel that could also be something else, gives no function.
@@ -65,6 +66,7 @@ class LinkedObject:
     order: tuple[int, ...]
     datapoint_type: str | None
     communication: bool | None
+    read: bool | None
     write: bool | None
     transmit: bool | None
     links: tuple[tuple[int, str | None, bool], ...]
@@ -127,11 +129,18 @@ def _channel(
     device_id: int, channel_id: str, objects: list[LinkedObject]
 ) -> _Channel | None:
     """The channel as an actuator's, None when it is not one or could be something else."""
-    first = next(
-        (o for o in objects if (o.sends or o.only_receives) and o.has_type(_COMMANDS)),
-        None,
-    )
-    if first is None or first.sends:
+    commands = [
+        o for o in objects if (o.sends or o.only_receives) and o.has_type(_COMMANDS)
+    ]
+    if not commands or commands[0].sends:
+        return None
+    # Not a state: the output of a presence detector whose lock comes first.
+    if any(
+        o.sends
+        and (o.write or o.read is False)
+        and (o.has_type(_COMMANDS) or o.has_type(_SWITCH_STATE))
+        for o in objects
+    ):
         return None
 
     linked = [o for o in objects if o.links]
@@ -171,7 +180,7 @@ def _channel(
                 )
             ),
         )
-    if len(switched) > 1 or len(percent) > 1 or len(dim) > 1:
+    if len(switched) > 1:
         return None
     if dim or (switch and value):
         return _Channel(
@@ -180,12 +189,13 @@ def _channel(
             FT_DIM,
             [
                 *(("SwitchOnOff", o) for o in switch[:1]),
-                *(("DimmingControl", o) for o in dim),
+                # The next ones dim the colour temperature or a colour.
+                *(("DimmingControl", o) for o in dim[:1]),
                 *(("DimmingValue", o) for o in value[:1]),
             ],
             [
                 *(("InfoOnOff", ga) for ga in switched),
-                *(("InfoDimmingValue", ga) for ga in percent),
+                *(("InfoDimmingValue", ga) for ga in percent[:1]),
             ],
         )
     # Switched with a state in percent: a heating valve.
