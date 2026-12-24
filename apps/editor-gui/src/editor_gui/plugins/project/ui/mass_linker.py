@@ -35,6 +35,7 @@ from editor_gui.theme import status_color
 from editor_gui.widgets.checkbox import checkbox
 from editor_gui.widgets.combo import begin_combo, end_combo
 from editor_gui.widgets.dialog import (
+    QUESTION_WIDTH,
     begin_dialog,
     close_dialogs_here,
     dialog_buttons,
@@ -1429,7 +1430,7 @@ class MassLinkerPanel:
         imgui.end_child()
 
     def _render_result_popup(self) -> None:
-        if not begin_dialog(S.ML_RESULT_TITLE, width=420.0):
+        if not begin_dialog(S.ML_RESULT_TITLE, width=QUESTION_WIDTH):
             return
         if self._result is not None:
             imgui.text_wrapped(self._result.text)

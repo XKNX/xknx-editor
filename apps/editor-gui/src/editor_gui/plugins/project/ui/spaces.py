@@ -68,6 +68,7 @@ from editor_gui.widgets.description import (
     row_details_wanted,
 )
 from editor_gui.widgets.dialog import (
+    QUESTION_WIDTH,
     begin_dialog,
     close_dialogs_here,
     dialog_buttons,
@@ -1002,7 +1003,7 @@ class SpacesPanel:
         if self._open_delete_device:
             imgui.open_popup(S.DEVICE_DELETE_TITLE)
             self._open_delete_device = False
-        if not begin_dialog(S.DEVICE_DELETE_TITLE, width=420.0):
+        if not begin_dialog(S.DEVICE_DELETE_TITLE, width=QUESTION_WIDTH):
             return
         device = self._delete_device
         if device is None or not self._device_exists(device[0]):
@@ -1028,7 +1029,7 @@ class SpacesPanel:
 
     def _render_space_delete_confirm(self, space_id: int) -> None:
         if self._on_remove_space is None or not begin_dialog(
-            _delete_space_dialog(space_id), width=420.0
+            _delete_space_dialog(space_id), width=QUESTION_WIDTH
         ):
             return
         imgui.text_wrapped(S.SPACES_DELETE_CONFIRM)

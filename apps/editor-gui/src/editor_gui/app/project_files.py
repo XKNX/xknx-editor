@@ -23,6 +23,7 @@ from editor_gui.strings import S
 from editor_gui.theme import status_color
 from editor_gui.widgets.combo import begin_combo, end_combo
 from editor_gui.widgets.dialog import (
+    QUESTION_WIDTH,
     begin_dialog,
     dialog_buttons,
     end_dialog,
@@ -218,7 +219,7 @@ class ProjectFilesMixin(Declared):
         # opened one (e.g. Export opens the MyKnx sign prompt).
         if not _keep_popup_open(S.OVERWRITE_TITLE):
             return
-        if not begin_dialog(S.OVERWRITE_TITLE, width=460.0):
+        if not begin_dialog(S.OVERWRITE_TITLE, width=QUESTION_WIDTH):
             return
         path, action = self._overwrite_queue[0]
         target = Path(path)
@@ -244,7 +245,7 @@ class ProjectFilesMixin(Declared):
         if self._network_consent_requested:
             imgui.open_popup(title)
             self._network_consent_requested = False
-        if not begin_dialog(title, width=460.0):
+        if not begin_dialog(title, width=QUESTION_WIDTH):
             return
         imgui.text_wrapped(text)
         clicked = dialog_buttons(button, S.BTN_CANCEL)

@@ -21,7 +21,12 @@ from editor_gui.update_check import (
     UpdateInfo,
     fetch_update,
 )
-from editor_gui.widgets.dialog import begin_dialog, dialog_buttons, end_dialog
+from editor_gui.widgets.dialog import (
+    QUESTION_WIDTH,
+    begin_dialog,
+    dialog_buttons,
+    end_dialog,
+)
 from editor_gui.widgets.dpi import px_vec2
 from editor_gui.widgets.markdown import COMPACT as COMPACT_MARKDOWN
 from editor_gui.widgets.markdown import render_markdown
@@ -106,7 +111,7 @@ class UpdatesMixin(Declared):
         if self._update_check_open_requested:
             imgui.open_popup(S.MENU_CHECK_UPDATES)
             self._update_check_open_requested = False
-        if not begin_dialog(S.MENU_CHECK_UPDATES, width=420.0):
+        if not begin_dialog(S.MENU_CHECK_UPDATES, width=QUESTION_WIDTH):
             return
         state = self._update_check_state
         if state is None:

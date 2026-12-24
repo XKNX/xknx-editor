@@ -29,6 +29,7 @@ from editor_gui.settings import config_dir, load_settings, save_settings
 from editor_gui.strings import S
 from editor_gui.theme import status_color
 from editor_gui.widgets.dialog import (
+    QUESTION_WIDTH,
     begin_dialog,
     dialog_buttons,
     dialog_room,
@@ -798,7 +799,7 @@ class KnxprojExportMixin(Declared):
             self._projectstore_confirm = pending = None
         if pending is not None and not _keep_popup_open(S.MYKNX_DONGLE_EXISTS_TITLE):
             return
-        if not begin_dialog(S.MYKNX_DONGLE_EXISTS_TITLE, width=480.0):
+        if not begin_dialog(S.MYKNX_DONGLE_EXISTS_TITLE, width=QUESTION_WIDTH):
             return
         if pending is None:
             imgui.close_current_popup()

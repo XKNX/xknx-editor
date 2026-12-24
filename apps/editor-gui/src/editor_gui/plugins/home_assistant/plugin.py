@@ -29,7 +29,12 @@ from editor_gui.strings import S as app_strings
 from editor_gui.theme import status_color
 from editor_gui.widgets.checkbox import checkbox
 from editor_gui.widgets.combo import combo
-from editor_gui.widgets.dialog import begin_dialog, dialog_buttons, end_dialog
+from editor_gui.widgets.dialog import (
+    QUESTION_WIDTH,
+    begin_dialog,
+    dialog_buttons,
+    end_dialog,
+)
 from editor_gui.widgets.dpi import px
 from editor_gui.widgets.tables import begin_data_table, data_table_headers
 from xknxeditor.proj.core.addressing import format_ga
@@ -475,7 +480,7 @@ class HomeAssistantPlugin:
         end_dialog()
 
     def _render_keys(self) -> None:
-        if not begin_dialog(_keys_title(), width=480.0):
+        if not begin_dialog(_keys_title(), width=QUESTION_WIDTH):
             return
         service = self._service
         imgui.text_wrapped(S.KEYS_INTRO)
@@ -801,7 +806,7 @@ class HomeAssistantPlugin:
         self._question_requested = True
 
     def _render_question(self) -> None:
-        if not begin_dialog(_question_title(), width=460.0):
+        if not begin_dialog(_question_title(), width=QUESTION_WIDTH):
             return
         service = self._service
         if self._question_answered():

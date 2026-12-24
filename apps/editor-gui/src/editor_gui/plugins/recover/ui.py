@@ -17,7 +17,12 @@ from editor_gui.strings import S as AppS
 from editor_gui.theme import status_color
 from editor_gui.widgets.checkbox import checkbox
 from editor_gui.widgets.combo import begin_combo, combo, end_combo
-from editor_gui.widgets.dialog import begin_dialog, dialog_buttons, end_dialog
+from editor_gui.widgets.dialog import (
+    QUESTION_WIDTH,
+    begin_dialog,
+    dialog_buttons,
+    end_dialog,
+)
 from editor_gui.widgets.dpi import px
 from editor_gui.widgets.flow import button_width, same_line_if_fits, text_width
 from editor_gui.widgets.replace_file import replace_file_question
@@ -559,7 +564,7 @@ class RecoverPanel:
         if self._replace_requested:
             imgui.open_popup(title)
             self._replace_requested = False
-        if not begin_dialog(title, width=460.0):
+        if not begin_dialog(title, width=QUESTION_WIDTH):
             return
         target = self._replace_target
         answer = replace_file_question(target) if target is not None else False

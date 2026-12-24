@@ -90,7 +90,7 @@ def test_the_failed_download_explains_a_product_no_market_offers(
 
     shown: list[str] = []
     monkeypatch.setattr(panel_module.imgui, "text_wrapped", shown.append)
-    monkeypatch.setattr(panel_module, "begin_dialog", lambda _title: True)
+    monkeypatch.setattr(panel_module, "begin_dialog", lambda _title, **_: True)
     monkeypatch.setattr(panel_module, "dialog_buttons", lambda *_a: None)
     monkeypatch.setattr(panel_module, "end_dialog", lambda: None)
     imgui.new_frame()

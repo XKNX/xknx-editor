@@ -51,6 +51,7 @@ from editor_gui.widgets.description import (
     row_details_wanted,
 )
 from editor_gui.widgets.dialog import (
+    QUESTION_WIDTH,
     begin_dialog,
     close_dialogs_here,
     dialog_buttons,
@@ -1055,7 +1056,7 @@ class TopologyPanel:
         return f"{title}###topology_delete_devices"
 
     def _render_delete_device_popup(self) -> None:
-        if begin_dialog(self._delete_dialog_title(), width=420.0):
+        if begin_dialog(self._delete_dialog_title(), width=QUESTION_WIDTH):
             devices = self._delete_targets
             if not devices:
                 imgui.close_current_popup()
@@ -1143,7 +1144,7 @@ class TopologyPanel:
         return f"{S.CONTEXT_DELETE}###topology_delete_element"
 
     def _render_delete_element_popup(self) -> None:
-        if not begin_dialog(self._delete_element_title(), width=420.0):
+        if not begin_dialog(self._delete_element_title(), width=QUESTION_WIDTH):
             return
         element = self._delete_element
         if element is not None:
