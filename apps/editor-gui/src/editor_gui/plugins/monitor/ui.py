@@ -26,6 +26,7 @@ from editor_gui.widgets.tables import (
 )
 from editor_gui.widgets.tabs import begin_tab_bar
 from editor_gui.widgets.text_util import text_clipped_tooltip
+from editor_gui.word_search import has_words, search_text, search_words
 
 if TYPE_CHECKING:
     from editor_gui.plugins.connection.service import ConnectionService
@@ -220,11 +221,9 @@ class MonitorPanel:
 
         self._render_command_bar()
         self._filter = filter_box("##mon_filter", S.MONITOR_FILTER_HINT, self._filter)
-        needle = self._filter.lower()
+        words = search_words(self._filter)
         shown = [
-            ga
-            for ga in gas
-            if not needle or needle in ga.address.lower() or needle in ga.name.lower()
+            ga for ga in gas if has_words(words, search_text((ga.address, ga.name)))
         ]
         imgui.separator()
         self._render_table(shown)

@@ -264,6 +264,18 @@ def test_devices_the_filter_hides_are_left_alone(user: TreeUser) -> None:
     assert _changed(user, before) == {"Alpha": "1.2.4"}
 
 
+def test_devices_hidden_by_a_word_of_their_line_are_left_alone(user: TreeUser) -> None:
+    user.mark("Beta", "Delta", "Echo")
+    # Echo is on the line Garage too, Beta is not.
+    user.filter("topology", "garage delta")
+    assert user.shows("Delta") and not user.shows("Echo") and not user.shows("Beta")
+    before = user.devices()
+    user.hit(KEY.delete)
+    assert S.DEVICE_DELETE_CONFIRM.format(name="1.2.1  Delta") in user.texts
+    user.press(S.CONTEXT_DELETE)
+    assert before.keys() - user.devices().keys() == {"Delta"}
+
+
 def test_marking_goes_on_after_filtering(user: TreeUser) -> None:
     user.press("Alpha")
     user.filter("topology", "Delta")

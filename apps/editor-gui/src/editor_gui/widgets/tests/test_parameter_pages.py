@@ -8,11 +8,13 @@ from imgui_bundle import imgui
 from editor_gui.device import Device
 from editor_gui.widgets import parameter_widgets
 from editor_gui.widgets.parameter_widgets import (
+    ParameterPage,
     build_pages,
     com_object_channels,
     filter_pages,
     render_ui_tree,
 )
+from editor_gui.word_search import search_words
 from xknxeditor.namespaces.intermediate.parameter_block_layout_t import (
     ParameterBlockLayout,
 )
@@ -172,13 +174,37 @@ def test_duplicate_keys_are_made_unique() -> None:
 
 
 def test_filter_keeps_matching_pages_and_their_parents() -> None:
-    pages = filter_pages(build_pages(_tree(), "1"), "input a")
+    pages = filter_pages(build_pages(_tree(), "1"), ("input", "a"))
     assert [p.label for p in pages] == ["Presence"]
     (pm,) = pages[0].children
     assert pm.label == "PM 1"
     assert not pm.selectable
     assert [p.label for p in pm.children] == ["Inputs"]
     assert pm.children[0].selectable
+
+
+def test_filter_finds_words_of_the_pages_and_blocks_above_in_any_order() -> None:
+    def found(text: str) -> list[str]:
+        """The selectable pages left, below the pages leading to them."""
+
+        def walk(pages: tuple[ParameterPage, ...], path: str) -> list[str]:
+            return [
+                name
+                for page in pages
+                for name in (
+                    *([f"{path}{page.label}"] if page.selectable else []),
+                    *walk(page.children, f"{path}{page.label}/"),
+                )
+            ]
+
+        return walk(filter_pages(build_pages(_tree(), "1"), search_words(text)), "")
+
+    for text in ("presence lux", "LUX presence", "threshold settings"):
+        assert found(text) == ["Presence/Settings"], text
+    assert found("mode 1 pm") == ["Presence/PM 1"]
+    # A page that has every word with those above it stays with all in it.
+    assert found("inputs presence") == ["Presence/PM 1/Inputs"]
+    assert found("lux mode") == []
 
 
 def test_a_channel_whose_pages_sit_in_an_inline_list_opens_its_first_page() -> None:
@@ -282,7 +308,7 @@ def test_filter_finds_a_page_by_the_value_of_a_parameter() -> None:
         ],
         "1",
     )
-    assert [p.label for p in filter_pages(pages, "kitchen")] == ["Names"]
+    assert [p.label for p in filter_pages(pages, ("kitchen",))] == ["Names"]
 
 
 def test_filter_leaves_out_what_only_a_hidden_block_holds() -> None:
@@ -290,7 +316,7 @@ def test_filter_leaves_out_what_only_a_hidden_block_holds() -> None:
         "B-3", "Calculation", replace(_param("P-1", "x"), value="42"), hidden=True
     )
     pages = build_pages([_block("B-1", "First", _param("P-2", "Delay"), hidden)], "1")
-    assert filter_pages(pages, "42") == ()
+    assert filter_pages(pages, ("42",)) == ()
 
 
 def test_a_parameter_edited_while_searching_stays_on_its_page() -> None:

@@ -5,6 +5,7 @@ import pytest
 from editor_gui import parameter_search
 from editor_gui.parameter_search import parameter_matches
 from editor_gui.regional import RegionalFormat
+from editor_gui.word_search import search_words
 from xknxeditor.namespaces.intermediate import (
     ParameterTypeTypeDateEncoding,
     ParameterTypeTypeFloatEncoding,
@@ -82,8 +83,17 @@ def test_the_shown_value_is_found(
     widget: Widget, value: str, needle: str, found: bool
 ) -> None:
     parameter = UiParameter(ref_id="P-1", label="Label", value=value, widget=widget)
-    assert parameter_matches(parameter, needle) is found
-    assert parameter_matches(parameter, "LABEL")
+    assert parameter_matches(parameter, search_words(needle)) is found
+    assert parameter_matches(parameter, search_words("LABEL"))
+
+
+def test_every_word_is_in_the_label_or_the_value_in_any_order() -> None:
+    parameter = UiParameter(
+        ref_id="P-1", label="Room Name", value="Large Kitchen", widget=TextWidget()
+    )
+    for text in ("kitchen name", "NAME kitchen", "kitchen large", ""):
+        assert parameter_matches(parameter, search_words(text)), text
+    assert not parameter_matches(parameter, search_words("name cellar"))
 
 
 @pytest.mark.parametrize("widget", [RawDataWidget(max_size=4), None])
@@ -91,4 +101,4 @@ def test_a_read_only_value_shown_as_text_is_found(widget: Widget) -> None:
     parameter = UiParameter(
         ref_id="P-1", label="Label", value="0A1B", widget=widget, access=Access.READ
     )
-    assert parameter_matches(parameter, "0a1b")
+    assert parameter_matches(parameter, search_words("0a1b"))

@@ -211,6 +211,21 @@ def test_with_a_filter_only_the_rows_shown_are_marked(monitor: Table) -> None:
     assert monitor.marked == kitchen
 
 
+def test_the_filter_finds_every_word_in_any_order(monitor: Table) -> None:
+    rows = recorded(monitor)
+    kitchen = rows[::2]
+    for text, expected in (
+        ("kitchen 1/2/3", kitchen),
+        ("1/2/3 KITCHEN", kitchen),
+        ("kitchen 1/2/101", []),
+        ("1/2/101", [rows[1]]),
+        ("  ", rows),
+    ):
+        monitor.view.filter = text
+        monitor.frame()
+        assert monitor.view.view == expected, text
+
+
 def test_the_marked_telegrams_stay_marked(monitor: Table) -> None:
     rows = recorded(monitor)
     monitor.click(rows[4])
