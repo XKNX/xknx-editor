@@ -13,11 +13,13 @@ from importlib.resources import files
 from io import BytesIO
 from typing import Protocol
 from xml.etree import ElementTree as ET
-from zipfile import BadZipFile, ZipFile
+from zipfile import ZipFile
 
 from xknx.exceptions import XKNXException
 
 from xknxeditor.download.errors import DownloadError
+
+from .symbols import ARCHIVE_ERRORS
 
 MAX_ARCHIVE_SIZE = 128 * 1024 * 1024
 MAX_CATALOG_SIZE = 2 * 1024 * 1024
@@ -372,12 +374,5 @@ def import_catalog(data: bytes, source: str) -> FirmwareCatalog:
         if len(catalog.dump()) > MAX_CATALOG_SIZE:
             raise ValueError("Firmware catalog is too large")
         return catalog
-    except (
-        ET.ParseError,
-        BadZipFile,
-        binascii.Error,
-        OSError,
-        RuntimeError,
-        NotImplementedError,
-    ) as exc:
+    except (ET.ParseError, binascii.Error, *ARCHIVE_ERRORS) as exc:
         raise ValueError(f"Invalid firmware metadata: {exc}") from exc
