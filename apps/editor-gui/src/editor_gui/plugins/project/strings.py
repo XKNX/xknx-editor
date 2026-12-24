@@ -7240,6 +7240,18 @@ class ProjectStrings:
         return _("The security tables of {device} have no room for this change.")
 
     @property
+    def SECURE_TABLES_TOO_SMALL(self) -> str:
+        return _("KNX Secure tables too small for the next download:")
+
+    @property
+    def SECURE_TABLES_KEYS_NEEDED(self) -> str:
+        return _("{device}: places for group keys: {places}, needed: {needed}")
+
+    @property
+    def SECURE_TABLES_SENDERS_NEEDED(self) -> str:
+        return _("{device}: places for senders: {places}, needed: {needed}")
+
+    @property
     def SECURE_TABLES_COPY_NO_ROOM(self) -> str:
         return _(
             "The copy “{device}” needs larger security tables than its application allows."

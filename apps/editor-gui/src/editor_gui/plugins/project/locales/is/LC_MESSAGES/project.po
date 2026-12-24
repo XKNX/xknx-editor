@@ -1717,6 +1717,15 @@ msgstr "Öryggistöflur {device} rúma ekki þessa tengingu."
 msgid "The security tables of {device} have no room for this change."
 msgstr "Öryggistöflur {device} hafa ekki pláss fyrir þessa breytingu."
 
+msgid "KNX Secure tables too small for the next download:"
+msgstr "KNX Secure-töflur of litlar fyrir næstu niðurhleðslu:"
+
+msgid "{device}: places for group keys: {places}, needed: {needed}"
+msgstr "{device}: pláss fyrir hóplykla: {places}, þarf: {needed}"
+
+msgid "{device}: places for senders: {places}, needed: {needed}"
+msgstr "{device}: pláss fyrir sendendur: {places}, þarf: {needed}"
+
 msgid "The copy “{device}” needs larger security tables than its application allows."
 msgstr "Afritið „{device}“ þarf stærri öryggistöflur en forrit þess leyfir."
 

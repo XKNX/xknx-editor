@@ -1829,6 +1829,15 @@ msgstr "Οι πίνακες ασφαλείας της συσκευής {device} 
 msgid "The security tables of {device} have no room for this change."
 msgstr "Οι πίνακες ασφαλείας της συσκευής {device} δεν έχουν χώρο για αυτή την αλλαγή."
 
+msgid "KNX Secure tables too small for the next download:"
+msgstr "Πίνακες KNX Secure πολύ μικροί για την επόμενη φόρτιση:"
+
+msgid "{device}: places for group keys: {places}, needed: {needed}"
+msgstr "{device}: θέσεις για κλειδιά ομάδας: {places}, απαιτούνται: {needed}"
+
+msgid "{device}: places for senders: {places}, needed: {needed}"
+msgstr "{device}: θέσεις για αποστολείς: {places}, απαιτούνται: {needed}"
+
 msgid "The copy “{device}” needs larger security tables than its application allows."
 msgstr "Το αντίγραφο «{device}» χρειάζεται μεγαλύτερους πίνακες ασφαλείας από όσους επιτρέπει η εφαρμογή του."
 

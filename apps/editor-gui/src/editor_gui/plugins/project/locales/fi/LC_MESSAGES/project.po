@@ -1829,6 +1829,15 @@ msgstr "Laitteen {device} suojaustaulukoihin ei mahdu tätä linkkiä."
 msgid "The security tables of {device} have no room for this change."
 msgstr "Laitteen {device} suojaustaulukoissa ei ole tilaa tälle muutokselle."
 
+msgid "KNX Secure tables too small for the next download:"
+msgstr "KNX Secure -taulukot ovat liian pieniä seuraavaan lataukseen:"
+
+msgid "{device}: places for group keys: {places}, needed: {needed}"
+msgstr "{device}: paikkoja ryhmäavaimille: {places}, tarvitaan: {needed}"
+
+msgid "{device}: places for senders: {places}, needed: {needed}"
+msgstr "{device}: paikkoja lähettäjille: {places}, tarvitaan: {needed}"
+
 msgid "The copy “{device}” needs larger security tables than its application allows."
 msgstr "Kopio ”{device}” tarvitsee suuremmat suojaustaulukot kuin sen sovellus sallii."
 

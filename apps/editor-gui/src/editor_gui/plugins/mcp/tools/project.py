@@ -56,6 +56,7 @@ from editor_gui.plugins.mcp.context import (
     require_project,
     writing,
 )
+from editor_gui.plugins.mcp.full_tables import outgrown_tables
 from editor_gui.plugins.mcp.loaded_keys import removed_loaded_keys
 from editor_gui.plugins.project.code_page import code_page_text
 from editor_gui.plugins.project.element_status import usage_label, usage_options
@@ -383,7 +384,10 @@ def change_bus_interface(
     addresses, as for :func:`_bus_interface_change`."""
     found, ids = _bus_interface_change(project, device, interface, action, **named)
     ref_id = found.ref_id
-    with project.noticing_unsecured() as unsecured:
+    with (
+        project.noticing_unsecured() as unsecured,
+        project.noticing_outgrown() as outgrown,
+    ):
         marked = project.change_bus_interface_group_addresses(
             device.node_id, ref_id, **{action: ids}
         )
@@ -396,6 +400,7 @@ def change_bus_interface(
         "needs_download": sorted(marked or ()),
         "bus_interface": bus_interface_dict(updated),
         **unsecured_ids(unsecured),
+        **outgrown_tables(outgrown),
     }
 
 
@@ -4353,7 +4358,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         secured by its own setting (unsecured_group_address_ids lists those that were secured
         until now); that is refused when a group object on it requires security.
         Refused too when a linked device has no room for the tunnel in its KNX Secure tables; the
-        error names it. A refused address fails the call without a change. This does not write
+        error names it. A refused address fails the call without a change. Removing is not refused
+        for that: security_tables_too_small is as for project_remove_device. This does not write
         the bus."""
         require_project(ctx)
         return ctx.run_locked(
@@ -4703,18 +4709,22 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         devices_with_loaded_key is
         [{node_id, name, individual_address}] of the deleted devices that were downloaded with KNX
         Secure: their keys were deleted with them, and without its key a device can only be used
-        again after a reset by hand (see project_remove_device)."""
+        again after a reset by hand (see project_remove_device); security_tables_too_small as for project_remove_device."""
         require_project(ctx)
 
-        def _remove() -> list[dict[str, Any]]:
+        def _remove() -> dict[str, Any]:
             _topology_name("area", area_id)
-            return removed_loaded_keys(project, lambda: project.remove_area(area_id))
+            with project.noticing_outgrown() as outgrown:
+                keys = removed_loaded_keys(
+                    project, lambda: project.remove_area(area_id)
+                )
+            return {"devices_with_loaded_key": keys, **outgrown_tables(outgrown)}
 
-        keys = ctx.run_locked(_remove)
+        lost = ctx.run_locked(_remove)
         return {
             "status": "removed",
             "area_id": str(area_id),
-            "devices_with_loaded_key": keys,
+            **lost,
         }
 
     @tool("write")
@@ -4793,18 +4803,22 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         devices_with_loaded_key}, with line_id as a string. devices_with_loaded_key is
         [{node_id, name, individual_address}] of the deleted devices that were downloaded with KNX
         Secure: their keys were deleted with them, and without its key a device can only be used
-        again after a reset by hand (see project_remove_device)."""
+        again after a reset by hand (see project_remove_device); security_tables_too_small as for project_remove_device."""
         require_project(ctx)
 
-        def _remove() -> list[dict[str, Any]]:
+        def _remove() -> dict[str, Any]:
             _topology_name("line", line_id)
-            return removed_loaded_keys(project, lambda: project.remove_line(line_id))
+            with project.noticing_outgrown() as outgrown:
+                keys = removed_loaded_keys(
+                    project, lambda: project.remove_line(line_id)
+                )
+            return {"devices_with_loaded_key": keys, **outgrown_tables(outgrown)}
 
-        keys = ctx.run_locked(_remove)
+        lost = ctx.run_locked(_remove)
         return {
             "status": "removed",
             "line_id": str(line_id),
-            "devices_with_loaded_key": keys,
+            **lost,
         }
 
     def _segment_dict(segment_id: int) -> dict[str, Any]:
@@ -4883,22 +4897,24 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         {status: "removed", segment_id, devices_with_loaded_key}. devices_with_loaded_key is
         [{node_id, name, individual_address}] of the deleted devices that were downloaded with KNX
         Secure: their keys were deleted with them, and without its key a device can only be used
-        again after a reset by hand (see project_remove_device)."""
+        again after a reset by hand (see project_remove_device); security_tables_too_small as for project_remove_device."""
         require_project(ctx)
 
         def _remove() -> dict[str, Any]:
             if project.segment_medium(segment_id) is None:
                 raise ToolError(f"no segment with id {segment_id}")
             try:
-                keys = removed_loaded_keys(
-                    project, lambda: project.remove_segment(segment_id)
-                )
+                with project.noticing_outgrown() as outgrown:
+                    keys = removed_loaded_keys(
+                        project, lambda: project.remove_segment(segment_id)
+                    )
             except MediumError as error:
                 raise ToolError(str(error)) from error
             return {
                 "status": "removed",
                 "segment_id": segment_id,
                 "devices_with_loaded_key": keys,
+                **outgrown_tables(outgrown),
             }
 
         return ctx.run_locked(_remove)
@@ -5024,13 +5040,15 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         address like "1.0.30"). A device already on no line stays as it is. To put it on a line
         again, use project_move_device_to_segment or project_set_individual_address. Undoable
         with project_undo (one step). Returns {node_id, name, individual_address, description,
-        segment_id}."""
+        segment_id}; security_tables_too_small as for project_remove_device."""
         require_project(ctx)
 
         def _unlink() -> dict[str, Any]:
             device = _require_device(node_id, device_address)
-            project.unlink_device(device.node_id)
+            with project.noticing_outgrown() as outgrown:
+                project.unlink_device(device.node_id)
             data = _device_dict(_require_device(device.node_id))
+            data.update(outgrown_tables(outgrown))
             data["segment_id"] = project.device_segments().get(device.node_id)
             return data
 
@@ -5047,13 +5065,15 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         without a device number, or on no line, stays as it is. To give it a number again, use
         project_set_individual_address. Undoable with project_undo (one step). Returns
         {node_id, name, individual_address, description, segment_id, line}: ``line`` is its
-        line's address ("1.5")."""
+        line's address ("1.5"); security_tables_too_small as for project_remove_device."""
         require_project(ctx)
 
         def _park() -> dict[str, Any]:
             device = _require_device(node_id, device_address)
-            project.park_device(device.node_id)
+            with project.noticing_outgrown() as outgrown:
+                project.park_device(device.node_id)
             data = _device_dict(_require_device(device.node_id))
+            data.update(outgrown_tables(outgrown))
             data["segment_id"] = project.device_segments().get(device.node_id)
             data["line"] = project.device_lines().get(device.node_id)
             return data
@@ -5481,20 +5501,24 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
     @tool("destructive")
     def project_remove_group_address(
         group_address_id: int | None = None, group_address: str | None = None
-    ) -> dict[str, str]:
+    ) -> dict[str, Any]:
         """Remove a project group address and its links. Identify it by ``group_address_id`` (id
         from project_list_group_addresses) OR ``group_address`` (a printed address like "10/1/2" in
         the project's style); pass exactly one. Undoable with project_undo; program affected devices
         to remove links on the bus. Returns {status: "removed", group_address_id}, with
-        group_address_id as a string."""
+        group_address_id as a string; security_tables_too_small as for project_remove_device."""
 
-        def _remove() -> int:
+        def _remove() -> dict[str, Any]:
             ga_id = _require_group_address_id(group_address_id, group_address)
-            project.remove_group_address(ga_id)
-            return ga_id
+            with project.noticing_outgrown() as outgrown:
+                project.remove_group_address(ga_id)
+            return {
+                "status": "removed",
+                "group_address_id": str(ga_id),
+                **outgrown_tables(outgrown),
+            }
 
-        ga_id = ctx.run_locked(_remove)
-        return {"status": "removed", "group_address_id": str(ga_id)}
+        return ctx.run_locked(_remove)
 
     @tool("write")
     def project_link_com_object(
@@ -5614,14 +5638,14 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         device_address: str | None = None,
         group_address_id: int | None = None,
         group_address: str | None = None,
-    ) -> dict[str, str]:
+    ) -> dict[str, Any]:
         """Remove an undoable project link, either by ``assignment_id`` — an ``id`` from
         project_get_ga_assignments, an ``assignment_id`` from project_get_com_object_links, or a
         ``link_id`` from project_link_com_object — OR by the linked pair: ``com_object_ref_id``
         (ref_id from project_list_com_objects) of the device ``node_id`` OR ``device_address``, and
         the group address ``group_address_id`` OR ``group_address`` (a printed address like
         "10/1/2"), one of each pair. Program the device to apply the removal on the bus.
-        Returns {status, assignment_id}."""
+        Returns {status, assignment_id}; security_tables_too_small as for project_remove_device."""
         require_project(ctx)
         by_pair = (
             com_object_ref_id,
@@ -5635,7 +5659,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 "pass assignment_id, or com_object_ref_id with its device and group address"
             )
 
-        def _unlink() -> int:
+        def _unlink() -> dict[str, Any]:
             link_id = assignment_id
             if link_id is None:
                 if com_object_ref_id is None:
@@ -5645,11 +5669,15 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 device = _require_device(node_id, device_address)
                 ga_id = _require_group_address_id(group_address_id, group_address)
                 link_id = link_id_between(project, device, com_object_ref_id, ga_id)
-            perform_unlink(project, link_id)
-            return link_id
+            with project.noticing_outgrown() as outgrown:
+                perform_unlink(project, link_id)
+            return {
+                "status": "unlinked",
+                "assignment_id": str(link_id),
+                **outgrown_tables(outgrown),
+            }
 
-        link_id = ctx.run_locked(_unlink)
-        return {"status": "unlinked", "assignment_id": str(link_id)}
+        return ctx.run_locked(_unlink)
 
     # --- undo / redo / history --------------------------------------------
 

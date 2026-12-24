@@ -608,7 +608,8 @@ class PluginConfigMixin(Declared):
         )
         if self._step_blocked(step) or (sends and self._tables_full(step)):
             return []
-        step()
+        with self.noticing_outgrown():
+            step()
         self._refresh_device(current.node_id)
         self._bump(structural=False)
         updated = self.find_device_by_node_id(current.node_id)

@@ -1834,6 +1834,15 @@ msgstr "Le tabelle di sicurezza di {device} non possono contenere questo collega
 msgid "The security tables of {device} have no room for this change."
 msgstr "Le tabelle di sicurezza di {device} non hanno spazio per questa modifica."
 
+msgid "KNX Secure tables too small for the next download:"
+msgstr "Tabelle KNX Secure troppo piccole per il prossimo scaricamento:"
+
+msgid "{device}: places for group keys: {places}, needed: {needed}"
+msgstr "{device}: posti per chiavi di gruppo: {places}, necessari: {needed}"
+
+msgid "{device}: places for senders: {places}, needed: {needed}"
+msgstr "{device}: posti per mittenti: {places}, necessari: {needed}"
+
 msgid "The copy “{device}” needs larger security tables than its application allows."
 msgstr "La copia “{device}” richiede tabelle di sicurezza più grandi di quanto consenta la sua applicazione."
 

@@ -1833,6 +1833,15 @@ msgstr "Таблиці захисту {device} не можуть вмістит�
 msgid "The security tables of {device} have no room for this change."
 msgstr "У таблицях захисту {device} немає місця для цієї зміни."
 
+msgid "KNX Secure tables too small for the next download:"
+msgstr "Таблиці KNX Secure замалі для наступного завантаження:"
+
+msgid "{device}: places for group keys: {places}, needed: {needed}"
+msgstr "{device}: місць для групових ключів: {places}, потрібно: {needed}"
+
+msgid "{device}: places for senders: {places}, needed: {needed}"
+msgstr "{device}: місць для відправників: {places}, потрібно: {needed}"
+
 msgid "The copy “{device}” needs larger security tables than its application allows."
 msgstr "Копії «{device}» потрібні більші таблиці захисту, ніж дозволяє її застосунок."
 
