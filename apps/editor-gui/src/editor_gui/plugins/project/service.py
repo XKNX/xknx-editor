@@ -58,6 +58,10 @@ from editor_gui.dpt import dpt_from_token
 from editor_gui.parameter_search import value_display
 from editor_gui.plugin_providers import fixed_priority, native_blob_names
 from editor_gui.plugins.connection.strings import S as CONNECTION_S
+from editor_gui.plugins.project.applications_ahead import (
+    ApplicationsAhead,
+    applications_by_use,
+)
 from editor_gui.plugins.project.code_page import code_page_text
 from editor_gui.plugins.project.element_status import status_label, usage_label
 from editor_gui.plugins.project.extended_copy import (
@@ -1463,6 +1467,10 @@ class ProjectService(
         # Whether the user works in the app just now (set by the app): the evaluation in the
         # background waits for a pause, its Python code would slow every frame down.
         self.ui_busy: Callable[[], bool] = lambda: False
+        # Loads the project's applications while the user pauses, and the project it did so for
+        # (its load generation).
+        self._applications_ahead = ApplicationsAhead(lambda: self.ui_busy())
+        self._ahead_generation = -1
         self._areas_cache: list[_Area] | None = None
         self._lines_cache: dict[int, list[_Line]] | None = None
         # All group addresses with what they were read at (see _grouped_addresses), and the list
@@ -3090,6 +3098,7 @@ class ProjectService(
             self._calculated_anew.clear()
             self._calculated_pending.clear()
         self._calculated_stored = 0
+        self._applications_ahead.stop()
         self._handled_failures.clear()
         self._read_code_page()
 
@@ -3305,6 +3314,24 @@ class ProjectService(
         frame)."""
         if self._calculated_pending:
             self._store_calculated()
+
+    def load_applications_ahead(self) -> None:
+        """Begin to load the open project's applications ahead, once it is open and the user
+        pauses (main thread, every frame; see ApplicationsAhead). Not where so little memory is
+        free that only one device stays evaluated (see set_resident_devices)."""
+        if (
+            self._ahead_generation == self._load_generation
+            or not self.is_open
+            or self.loading
+            or self._devices_cache is None
+            or self._dynui_keep <= 1
+            or self.ui_busy()
+            # Being evaluated again after an update, which loads them.
+            or self._recheck_queue
+        ):
+            return
+        self._ahead_generation = self._load_generation
+        self._applications_ahead.start(applications_by_use(self._devices_cache))
 
     @property
     def revision(self) -> int:
