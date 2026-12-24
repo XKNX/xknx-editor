@@ -411,6 +411,15 @@ class DeviceProgrammer:
             else _MAX_EXT_PROPERTY_ELEMENTS
         )
 
+    def check_property_fits(self, element_size: int) -> None:
+        """Raise :class:`InsufficientApduLength` when one element of a property of
+        ``element_size`` does not fit a frame of this connection, before one is sent."""
+        required = element_size + _PROPERTY_OVERHEAD + self.apdu_overhead
+        if self.max_apdu_length < required:
+            raise InsufficientApduLength(
+                self.max_apdu_length, self.apdu_restricted_by, required
+            )
+
     def fits_extended_property(self, element_size: int) -> bool:
         """Whether one element fits an extended property value frame."""
         return self._plain_apdu_length > element_size + _EXT_PROPERTY_OVERHEAD

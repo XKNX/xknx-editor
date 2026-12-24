@@ -801,6 +801,7 @@ class LoadProcedureRunner:
         self._unloaded.clear()
         self._executed.clear()
         await self._check_property_capacities(in_scope)
+        await self._check_tool_key_fits(in_scope)
         total = len(in_scope)
         logger.info(
             "download run start: %s, %d of %d load controls in scope",
@@ -864,6 +865,28 @@ class LoadProcedureRunner:
                     f"{self._target()} holds at most {capacity} elements in "
                     f"object {key[0]} property {key[1]}, the download writes {last}"
                 )
+
+    async def _check_tool_key_fits(self, controls: Sequence[object]) -> None:
+        """Refuse, before the run writes anything, to give a device a Tool Key that does not fit a
+        frame of the connection. The Security Mode is switched on before the key is written, and a
+        device that got the one without the other takes no plain access any more, but still has
+        its factory key."""
+        key = next(
+            (
+                control.inline_data
+                for control in controls
+                if isinstance(control, LdCtrlWriteProp)
+                and control.obj_type == SECURITY_OBJECT
+                and control.prop_id == PID_TOOL_KEY
+            ),
+            None,
+        )
+        if key is None:
+            return
+        programmer = await self._bus()
+        # One that has the key already does not get it again.
+        if getattr(self._manager, "active_key", None) != key:
+            programmer.check_property_fits(SECURITY_PROPERTY_WIDTHS[PID_TOOL_KEY])
 
     def _handle_control_error(
         self, control: object, error: CompareMismatch | PropertyAccessRejected

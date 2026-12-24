@@ -17,6 +17,8 @@ from xknx.telegram.apci import (
     Restart,
 )
 
+from xknxeditor.download.data_secure import SECURE_APDU_OVERHEAD
+from xknxeditor.download.errors import InsufficientApduLength
 from xknxeditor.download.image import DownloadImage
 from xknxeditor.download.procedure import LoadProcedureRunner
 from xknxeditor.download.secure_config import (
@@ -284,6 +286,42 @@ async def test_the_runner_knows_whether_the_device_took_the_tool_key(
     with contextlib.suppress(ManagementConnectionError):
         await runner.run()
     assert (runner.tool_key_sent, runner.tool_key_loaded) == (sent, loaded)
+
+
+@pytest.mark.parametrize(
+    ("apdu", "active_key", "fits"),
+    [
+        (33, _FDSK, False),
+        (34, _FDSK, True),
+        # It has the key already: none is written.
+        (33, _TOOL_KEY, True),
+    ],
+)
+async def test_the_security_mode_stays_off_when_the_tool_key_does_not_fit(
+    apdu: int, active_key: bytes, fits: bool
+) -> None:
+    """A device with the mode but without the key takes no plain access any more. The key needs
+    34 octets: its 16, 5 of the service and 13 of the secured frame."""
+    device = _SecurityDevice()
+    runner = LoadProcedureRunner(
+        _application(),
+        DownloadImage(segments=(), properties=()),
+        connection_manager=_Manager(device, active_key),
+        max_apdu_length=apdu,
+        apdu_overhead=SECURE_APDU_OVERHEAD,
+        controls=[*commissioning_controls(_TOOL_KEY), LdCtrlRestart()],
+        object_types=device.object_types,
+    )
+    if fits:
+        await runner.run()
+        assert runner.tool_key_loaded
+        return
+    with pytest.raises(InsufficientApduLength, match="required: 34"):
+        await runner.run()
+    assert device.commands == []
+    assert device.writes == []
+    # Nothing to tell the user to repair.
+    assert not runner.state_mutated
 
 
 def test_p2p_partners_join_the_address_table() -> None:
