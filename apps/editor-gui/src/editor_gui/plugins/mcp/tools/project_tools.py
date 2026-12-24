@@ -13,6 +13,7 @@ from typing import TYPE_CHECKING, Any
 
 from fastmcp.exceptions import ToolError
 
+from editor_gui.device import com_object_display_name
 from editor_gui.plugins.mcp.context import McpContext, make_tool, require_project
 from editor_gui.plugins.mcp.tools.project import (
     Name,
@@ -28,7 +29,7 @@ from editor_gui.plugins.project.extended_copy import (
     copy_options_error_text,
 )
 from editor_gui.plugins.project.extended_copy import pages as copy_pages
-from xknxeditor.proj.core.addressing import is_group_address, parse_ga
+from xknxeditor.proj.core.addressing import parse_ga
 from xknxeditor.proj.core.text_limits import MAX_NAME
 from xknxeditor.vendor.mdt.display_text import (
     DISPLAYS,
@@ -1187,11 +1188,14 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         Objects tab. Identify the device by node_id OR device_address; com_object_ref_ids (ref_id
         from project_list_com_objects) limits it to those objects, else every visible one.
         ``start_address`` numbers them from that address on, else each gets the next free one; one
-        that is no group address, has too few after it, or runs into one in use is refused and
-        creates nothing; the message names the group address in use, with its id.
+        that is no group address or runs into one in use is refused and creates nothing; the
+        message names the group address in use, with its id. An object that cannot be linked
+        (KNX Secure required, security table full, device being programmed, no free group address
+        left) gets no group address and takes no number; the others are still created.
         ``name_template`` names them (placeholders as in the GUI, e.g. {object}, {room}, {device},
-        {n}); omitted, the program-wide template is used. Each step is undoable with project_undo.
-        Returns {created, group_address_ids}."""
+        {n}); omitted, the program-wide template is used. One undo step (project_undo), none when
+        all are refused. Returns {created, group_address_ids, refused}; refused lists the
+        objects without a group address: {com_object_ref_id, number, name, reason}."""
         require_project(ctx)
         plugin = _plugin()
 
@@ -1208,13 +1212,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                         f"{device.node_id}"
                     )
             if start_address.strip():
-                last = _group_address_value(start_address) + len(objects) - 1
-                if objects and not is_group_address(last):
-                    raise ToolError(
-                        f"no room for {len(objects)} group addresses from {start_address!r}"
-                    )
+                _group_address_value(start_address)
             before = {g.id for g in project.group_addresses}
-            plugin.auto_create_gas(
+            result = plugin.auto_create_gas(
                 device,
                 objects,
                 start_address.strip(),
@@ -1225,7 +1225,19 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             created = sorted(
                 g.id for g in project.group_addresses if g.id not in before
             )
-            return {"created": len(created), "group_address_ids": created}
+            return {
+                "created": len(created),
+                "group_address_ids": created,
+                "refused": [
+                    {
+                        "com_object_ref_id": co.id,
+                        "number": co.number,
+                        "name": com_object_display_name(co),
+                        "reason": reason,
+                    }
+                    for co, reason in result.refused
+                ],
+            }
 
         return ctx.run_locked(_create, timeout=300.0)
 

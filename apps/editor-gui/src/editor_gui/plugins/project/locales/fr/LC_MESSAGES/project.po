@@ -2867,6 +2867,18 @@ msgstr "Déplacer le groupe intermédiaire"
 msgid "The group has no free group address."
 msgstr "Le groupe n'a pas d'adresse de groupe libre."
 
+msgid "There is no free group address left."
+msgstr "Il ne reste plus d'adresse de groupe libre."
+
+msgid "The project has no such group object."
+msgstr "Le projet n'a pas cet objet de groupe."
+
+msgid "{count} object got no group address:"
+msgid_plural "{count} objects got no group address:"
+msgstr[0] "{count} objet n'a pas reçu d'adresse de groupe :"
+msgstr[1] "{count} d'objets n'ont pas reçu d'adresse de groupe :"
+msgstr[2] "{count} objets n'ont pas reçu d'adresse de groupe :"
+
 msgid "The main group has no free middle group."
 msgstr "Le groupe principal n'a pas de groupe intermédiaire libre."
 

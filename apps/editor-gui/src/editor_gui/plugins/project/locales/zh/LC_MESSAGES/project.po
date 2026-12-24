@@ -2858,6 +2858,16 @@ msgstr "移动中间组"
 msgid "The group has no free group address."
 msgstr "该组没有空闲的组地址。"
 
+msgid "There is no free group address left."
+msgstr "已没有空闲的组地址。"
+
+msgid "The project has no such group object."
+msgstr "项目中没有此组对象。"
+
+msgid "{count} object got no group address:"
+msgid_plural "{count} objects got no group address:"
+msgstr[0] "{count} 个对象未获得组地址："
+
 msgid "The main group has no free middle group."
 msgstr "该主组没有空闲的中间组。"
 

@@ -2867,6 +2867,18 @@ msgstr "Přesunout střední skupinu"
 msgid "The group has no free group address."
 msgstr "Skupina nemá volnou skupinovou adresu."
 
+msgid "There is no free group address left."
+msgstr "Není už žádná volná skupinová adresa."
+
+msgid "The project has no such group object."
+msgstr "Projekt takový skupinový objekt nemá."
+
+msgid "{count} object got no group address:"
+msgid_plural "{count} objects got no group address:"
+msgstr[0] "{count} objekt nedostal skupinovou adresu:"
+msgstr[1] "{count} objekty nedostaly skupinovou adresu:"
+msgstr[2] "{count} objektů nedostalo skupinovou adresu:"
+
 msgid "The main group has no free middle group."
 msgstr "Hlavní skupina nemá volnou střední skupinu."
 

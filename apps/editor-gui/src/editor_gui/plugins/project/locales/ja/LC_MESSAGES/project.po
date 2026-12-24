@@ -2859,6 +2859,16 @@ msgstr "中間グループを移動"
 msgid "The group has no free group address."
 msgstr "このグループには空いているグループアドレスがありません。"
 
+msgid "There is no free group address left."
+msgstr "空いているグループアドレスはもうありません。"
+
+msgid "The project has no such group object."
+msgstr "プロジェクトにこのグループ・オブジェクトはありません。"
+
+msgid "{count} object got no group address:"
+msgid_plural "{count} objects got no group address:"
+msgstr[0] "{count} 個のオブジェクトにグループ・アドレスが割り当てられませんでした:"
+
 msgid "The main group has no free middle group."
 msgstr "このメイングループには空いている中間グループがありません。"
 

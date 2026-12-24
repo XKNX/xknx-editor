@@ -5842,6 +5842,21 @@ class ProjectStrings:
     def GA_RENUMBER_FAILED(self) -> str:
         return _("Invalid address or already in use.")
 
+    def GA_CREATE_NOT_LINKED(self, count: int) -> str:
+        return _.plural(
+            "{count} object got no group address:",
+            "{count} objects got no group address:",
+            count,
+        )
+
+    @property
+    def GA_CREATE_NONE_FREE(self) -> str:
+        return _("There is no free group address left.")
+
+    @property
+    def GA_CREATE_NOT_IN_PROJECT(self) -> str:
+        return _("The project has no such group object.")
+
     @property
     def GA_SECURITY(self) -> str:
         return _("Security")

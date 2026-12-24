@@ -2891,6 +2891,17 @@ msgstr "Középcsoport áthelyezése"
 msgid "The group has no free group address."
 msgstr "A csoportban nincs szabad csoportcím."
 
+msgid "There is no free group address left."
+msgstr "Nincs több szabad csoportcím."
+
+msgid "The project has no such group object."
+msgstr "A projektben nincs ilyen kommunikációs objektum."
+
+msgid "{count} object got no group address:"
+msgid_plural "{count} objects got no group address:"
+msgstr[0] "{count} objektum nem kapott csoportcímet:"
+msgstr[1] "{count} objektum nem kapott csoportcímet:"
+
 msgid "The main group has no free middle group."
 msgstr "A főcsoportban nincs szabad középcsoport."
 
