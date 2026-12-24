@@ -436,6 +436,12 @@ msgstr[0] "{count} zariadenie bolo importované bez časti svojich údajov, ktor
 msgstr[1] "{count} zariadenia boli importované bez časti svojich údajov, ktorú sa nepodarilo prečítať ({devices}). Pred programovaním ich skontrolujte."
 msgstr[2] "{count} zariadení bolo importovaných bez časti svojich údajov, ktorú sa nepodarilo prečítať ({devices}). Pred programovaním ich skontrolujte."
 
+msgid "{count} device cannot be edited, as the data of its product could not be read: {products}. Get the product from the online catalog, or load its .knxprod file. The device is complete then."
+msgid_plural "{count} devices cannot be edited, as the data of their products could not be read: {products}. Get the products from the online catalog, or load their .knxprod files. The devices are complete then."
+msgstr[0] "{count} zariadenie sa nedá upravovať, pretože údaje jeho produktu sa nepodarilo prečítať: {products}. Získajte produkt z online katalógu alebo načítajte jeho súbor .knxprod. Zariadenie potom bude úplné."
+msgstr[1] "{count} zariadenia sa nedajú upravovať, pretože údaje ich produktov sa nepodarilo prečítať: {products}. Získajte produkty z online katalógu alebo načítajte ich súbory .knxprod. Zariadenia potom budú úplné."
+msgstr[2] "{count} zariadení sa nedá upravovať, pretože údaje ich produktov sa nepodarilo prečítať: {products}. Získajte produkty z online katalógu alebo načítajte ich súbory .knxprod. Zariadenia potom budú úplné."
+
 msgid "{count} device(s) had no place in the original file, so they were left out."
 msgstr "Zariadenia bez miesta v pôvodnom súbore, ktoré boli preto vynechané: {count}."
 

@@ -397,6 +397,11 @@ msgid_plural "{count} devices were imported without some of their data, which co
 msgstr[0] "{count} συσκευή εισήχθη χωρίς ορισμένα από τα δεδομένα της, που δεν ήταν δυνατό να διαβαστούν ({devices}). Ελέγξτε την πριν την προγραμματίσετε."
 msgstr[1] "{count} συσκευές εισήχθησαν χωρίς ορισμένα από τα δεδομένα τους, που δεν ήταν δυνατό να διαβαστούν ({devices}). Ελέγξτε τις πριν τις προγραμματίσετε."
 
+msgid "{count} device cannot be edited, as the data of its product could not be read: {products}. Get the product from the online catalog, or load its .knxprod file. The device is complete then."
+msgid_plural "{count} devices cannot be edited, as the data of their products could not be read: {products}. Get the products from the online catalog, or load their .knxprod files. The devices are complete then."
+msgstr[0] "Δεν είναι δυνατή η επεξεργασία {count} συσκευής, επειδή δεν ήταν δυνατή η ανάγνωση των δεδομένων του προϊόντος της: {products}. Λάβετε το προϊόν από τον online κατάλογο ή φορτώστε το αρχείο .knxprod του. Τότε η συσκευή θα είναι πλήρης."
+msgstr[1] "Δεν είναι δυνατή η επεξεργασία {count} συσκευών, επειδή δεν ήταν δυνατή η ανάγνωση των δεδομένων των προϊόντων τους: {products}. Λάβετε τα προϊόντα από τον online κατάλογο ή φορτώστε τα αρχεία .knxprod τους. Τότε οι συσκευές θα είναι πλήρεις."
+
 msgid "For example: {examples}"
 msgstr "Για παράδειγμα: {examples}"
 

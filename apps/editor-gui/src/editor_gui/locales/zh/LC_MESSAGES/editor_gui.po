@@ -394,6 +394,10 @@ msgid "{count} device was imported without some of its data, which could not be 
 msgid_plural "{count} devices were imported without some of their data, which could not be read ({devices}). Check them before you program them."
 msgstr[0] "有 {count} 个设备导入时缺少部分无法读取的数据（{devices}）。请在编程前检查。"
 
+msgid "{count} device cannot be edited, as the data of its product could not be read: {products}. Get the product from the online catalog, or load its .knxprod file. The device is complete then."
+msgid_plural "{count} devices cannot be edited, as the data of their products could not be read: {products}. Get the products from the online catalog, or load their .knxprod files. The devices are complete then."
+msgstr[0] "有 {count} 个设备无法编辑，因为无法读取其产品的数据：{products}。请从在线产品目录获取这些产品，或加载其 .knxprod 文件。之后设备即完整。"
+
 msgid "For example: {examples}"
 msgstr "例如：{examples}"
 

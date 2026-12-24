@@ -400,6 +400,12 @@ msgstr[0] "{count} zařízení bylo importováno bez části svých dat, kterou 
 msgstr[1] "{count} zařízení byla importována bez části svých dat, kterou nebylo možné přečíst ({devices}). Před programováním je zkontrolujte."
 msgstr[2] "{count} zařízení bylo importováno bez části svých dat, kterou nebylo možné přečíst ({devices}). Před programováním je zkontrolujte."
 
+msgid "{count} device cannot be edited, as the data of its product could not be read: {products}. Get the product from the online catalog, or load its .knxprod file. The device is complete then."
+msgid_plural "{count} devices cannot be edited, as the data of their products could not be read: {products}. Get the products from the online catalog, or load their .knxprod files. The devices are complete then."
+msgstr[0] "{count} zařízení nelze upravovat, protože data jeho produktu nebylo možné přečíst: {products}. Získejte produkt z online katalogu nebo načtěte jeho soubor .knxprod. Zařízení pak bude úplné."
+msgstr[1] "{count} zařízení nelze upravovat, protože data jejich produktů nebylo možné přečíst: {products}. Získejte produkty z online katalogu nebo načtěte jejich soubory .knxprod. Zařízení pak budou úplná."
+msgstr[2] "{count} zařízení nelze upravovat, protože data jejich produktů nebylo možné přečíst: {products}. Získejte produkty z online katalogu nebo načtěte jejich soubory .knxprod. Zařízení pak budou úplná."
+
 msgid "For example: {examples}"
 msgstr "Například: {examples}"
 

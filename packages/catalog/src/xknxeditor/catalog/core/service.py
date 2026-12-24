@@ -109,6 +109,7 @@ class CatalogService:
         progress: Callable[[int, int], None] | None = None,
         parsed_share: Callable[[float], None] | None = None,
         parsed: ParsedMembers | None = None,
+        unreadable: Callable[[str], None] | None = None,
     ) -> Path:
         """Store and ingest .knxprod bytes (content-hash dedup). Returns the stored path.
 
@@ -117,7 +118,9 @@ class CatalogService:
         import before it stores anything (:class:`~xknxeditor.prod.errors.ImportCancelled`);
         ``progress`` hears the application programs parsed, out of how many, ``parsed_share``
         the share (0 to 1) of their XML parsed. ``parsed`` is what :meth:`parse_ahead` returned
-        for the same content."""
+        for the same content. An application program of a ``.knxproj`` that cannot be read is left
+        out, and ``unreadable`` hears the hardware programs missing for it; one of a ``.knxprod``
+        ends the import."""
         with self._import_lock:
             return upload_knxprod(
                 content,
@@ -129,6 +132,7 @@ class CatalogService:
                 progress=progress,
                 parsed_share=parsed_share,
                 parsed=parsed,
+                unreadable=unreadable,
             )
 
     def parse_ahead(

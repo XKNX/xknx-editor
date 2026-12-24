@@ -1,6 +1,7 @@
 import threading
 from collections.abc import (
     Callable,
+    Collection,
     Generator,
 )
 from contextlib import contextmanager
@@ -36,6 +37,7 @@ from xknxeditor.proj.core.export_inputs import (
 from xknxeditor.proj.core.export_inputs import (
     module_arguments as evaluate_module_arguments,
 )
+from xknxeditor.proj.core.import_notes import UNREADABLE_PRODUCTS, ImportLoss
 from xknxeditor.proj.core.manufacturer_xml import DeviceProduct as ProductRefs
 from xknxeditor.proj.core.product_data import Row, missing_programs, product_rows
 
@@ -404,6 +406,39 @@ class ProductDataMixin(Declared):
         finally:
             with telling:
                 stop.set()
+
+    def _note_unreadable_products(self, programs: Collection[str]) -> None:
+        """Note in the project just imported which of its devices cannot be edited, and their
+        products: those of the hardware ``programs`` whose application could not be read."""
+        if self._pid is None or not programs:
+            return
+        concerned = {
+            device.node_id: device
+            for device in self.unloaded_devices
+            if device.program_ref in programs
+        }
+        products: dict[str, list[str]] = {}
+        for row in self._svc.devices(self._pid):
+            device = concerned.get(row.id)
+            if device is None:
+                continue
+            product = " ".join(filter(None, (row.product_name, row.order_number)))
+            label = " ".join(filter(None, (device.individual_address, device.name)))
+            products.setdefault(product or row.product_ref_id, []).append(label or "?")
+        if not products:
+            return
+        detail = "; ".join(
+            f"{product} ({', '.join(devices)})"
+            for product, devices in sorted(products.items())
+        )
+        self._svc.add_import_note(
+            self._pid, ImportLoss(UNREADABLE_PRODUCTS, len(concerned), detail)
+        )
+        self._log.warning(
+            "devices without their product data, as it could not be read",
+            devices=detail,
+            shown=True,
+        )
 
     def _import_product_data(self) -> None:
         """Import the project's product data into the catalog when its devices use hardware programs

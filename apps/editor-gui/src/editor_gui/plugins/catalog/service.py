@@ -385,17 +385,20 @@ class CatalogService:
         progress: Callable[[int, int], None] | None = None,
         parsed_share: Callable[[float], None] | None = None,
         parsed: ParsedMembers | None = None,
+        unreadable: Callable[[str], None] | None = None,
     ) -> list[ProductSummary]:
         """Ingest the product data embedded in a ``.knxproj`` (which omits ``Catalog.xml``), so the
         imported project's devices resolve their applications (see :meth:`import_project_archive`).
-        ``parsed`` is what :meth:`parse_project_products` returned for it. Returns the newly added
-        product versions."""
+        ``parsed`` is what :meth:`parse_project_products` returned for it. An application
+        program that cannot be read is left out: ``unreadable`` hears the hardware programs missing
+        for it. Returns the newly added product versions."""
         return self.import_project_archive(
             path.read_bytes(),
             cancel=cancel,
             progress=progress,
             parsed_share=parsed_share,
             parsed=parsed,
+            unreadable=unreadable,
         )
 
     def parse_project_products(
@@ -424,12 +427,14 @@ class CatalogService:
         progress: Callable[[int, int], None] | None = None,
         parsed_share: Callable[[float], None] | None = None,
         parsed: ParsedMembers | None = None,
+        unreadable: Callable[[str], None] | None = None,
     ) -> list[ProductSummary]:
         """Ingest product data a project carries (a ``.knxproj``, or the archive of an ``.xknx``
         project's product data): only programs the catalog lacks, or whose product file is gone,
         are added, and ``Catalog.xml`` may be missing. ``progress`` hears the application programs
-        parsed, out of how many, ``parsed_share`` the share (0 to 1) of their XML parsed. Returns
-        the newly added product versions."""
+        parsed, out of how many, ``parsed_share`` the share (0 to 1) of their XML parsed.
+        ``unreadable`` hears the hardware programs missing because their application program cannot
+        be read. Returns the newly added product versions."""
         return self._import_knxprod_bytes(
             data,
             require_catalog=False,
@@ -437,6 +442,7 @@ class CatalogService:
             progress=progress,
             parsed_share=parsed_share,
             parsed=parsed,
+            unreadable=unreadable,
         )
 
     def import_product_source(
@@ -546,6 +552,7 @@ class CatalogService:
         progress: Callable[[int, int], None] | None = None,
         parsed_share: Callable[[float], None] | None = None,
         parsed: ParsedMembers | None = None,
+        unreadable: Callable[[str], None] | None = None,
     ) -> list[ProductSummary]:
         """Each product version (product and hardware program) new in the catalog."""
         before = {_version_key(p) for p in self.get_products()}
@@ -568,6 +575,7 @@ class CatalogService:
                 progress=progress,
                 parsed_share=parsed_share,
                 parsed=parsed,
+                unreadable=unreadable,
             )
         self._forget_products()
         added: dict[tuple[str, str], ProductSummary] = {}

@@ -604,6 +604,11 @@ msgid_plural "{count} devices were imported without some of their data, which co
 msgstr[0] "{count} apparaat is geïmporteerd zonder een deel van zijn gegevens, dat niet kon worden gelezen ({devices}). Controleer het voordat u het programmeert."
 msgstr[1] "{count} apparaten zijn geïmporteerd zonder een deel van hun gegevens, dat niet kon worden gelezen ({devices}). Controleer ze voordat u ze programmeert."
 
+msgid "{count} device cannot be edited, as the data of its product could not be read: {products}. Get the product from the online catalog, or load its .knxprod file. The device is complete then."
+msgid_plural "{count} devices cannot be edited, as the data of their products could not be read: {products}. Get the products from the online catalog, or load their .knxprod files. The devices are complete then."
+msgstr[0] "{count} apparaat kan niet worden bewerkt, omdat de gegevens van het product niet konden worden gelezen: {products}. Haal het product uit de onlinecatalogus of laad het .knxprod-bestand ervan. Daarna is het apparaat compleet."
+msgstr[1] "{count} apparaten kunnen niet worden bewerkt, omdat de gegevens van hun producten niet konden worden gelezen: {products}. Haal de producten uit de onlinecatalogus of laad de .knxprod-bestanden ervan. Daarna zijn de apparaten compleet."
+
 msgid "For example: {examples}"
 msgstr "Bijvoorbeeld: {examples}"
 
