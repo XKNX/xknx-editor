@@ -40,6 +40,7 @@ from editor_gui.plugins.connection.service import (
 from editor_gui.plugins.project.strings import S
 from xknxeditor.download.errors import (
     PartialDownloadError,
+    ProgrammingModeLeftOn,
     SerialNumberDeclined,
     SerialNumberTakenOver,
 )
@@ -891,7 +892,7 @@ def _outcome(
     if stopped and error is not None:
         # Stopped while it ran: whatever the interrupted exchange raised is the cancellation.
         hint = ""
-        if isinstance(error, CanceledWithHint):
+        if isinstance(error, CanceledWithHint | ProgrammingModeLeftOn):
             hint = str(error)
         elif item.action is not None and item.action.kind == "gira_dali":
             hint = gira_lock_hint(error)
