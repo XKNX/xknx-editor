@@ -81,7 +81,7 @@ from .errors import (
     UnsupportedProcedureError,
     VerificationError,
 )
-from .mask_check import NO_MASK
+from .mask_check import NO_MASK, IncompatibleMaskVersion
 from .rf_commissioning import (
     domain_address_serial_number_write,
     domain_and_individual_address_write2,
@@ -115,6 +115,8 @@ logger = logging.getLogger(__name__)
 
 # Individual address of a factory-fresh / unprogrammed device.
 DEFAULT_INDIVIDUAL_ADDRESS = IndividualAddress("15.15.255")
+# The addresses new devices share: the one above, and that of a coupler.
+_SHARED_ADDRESSES = (DEFAULT_INDIVIDUAL_ADDRESS, IndividualAddress("15.15.0"))
 
 # Wait after writing the address before verifying it, so the device has adopted it.
 _ADDRESS_ADOPTION_DELAY_S = 1.0
@@ -158,8 +160,8 @@ async def program_individual_address(
     restart: bool = False,
 ) -> bytes | None:
     """Program ``individual_address`` into a device. Returns the serial number read from the
-    device in programming mode (to record it, also over another one stored for the device),
-    else None.
+    device in programming mode (to record it, also over another one stored for the device), when
+    it got the address for that, else None.
 
     With ``serial_number`` the device is addressed by serial number; otherwise
     the single device currently in programming mode is addressed. A KNX RF device
@@ -177,21 +179,36 @@ async def program_individual_address(
     is written, where the device can be asked (see :func:`_refuse_other_type`); a KNX RF or
     KNX IP device is only reached once it has its domain address.
 
-    With ``restart`` a device that got the address through programming mode is restarted, which
-    ends that mode, and answers again when this returns; a KNX RF device is left running.
+    With ``restart`` a device that got the address through programming mode, or by its serial
+    number while its button was pressed as well, is restarted, which ends that mode, and answers
+    again when this returns; a KNX RF device is left running.
     """
     address = IndividualAddress(individual_address)
     serial_number = distinct_serial_number(serial_number)
+    ip = domain_address is not None
+    pressed: list[IndividualAddress] = []
+
+    async def in_programming_mode() -> list[IndividualAddress]:
+        pressed.extend(await devices_in_programming_mode(xknx))
+        return pressed
+
     if not _rf_domain(domain_address):
         serial_number = await _serial_number_unless_programming_mode(
             serial_number,
             security,
-            in_programming_mode=functools.partial(devices_in_programming_mode, xknx),
-            read_serial_number=functools.partial(_plain_serial_number, xknx),
+            in_programming_mode=in_programming_mode,
+            read_serial_number=functools.partial(
+                _plain_serial_number if ip else _serial_number_in_programming_mode, xknx
+            ),
+            find=None
+            if ip
+            else functools.partial(nm_individual_address_serial_number_read, xknx),
             known=serial_number_known,
             confirm=confirm_serial_number,
             project_serial_number=project_serial_number,
-            may_replace=functools.partial(_may_replace, xknx, mask_check),
+            may_replace=functools.partial(
+                _may_replace, xknx, mask_check, target=None if ip else address
+            ),
         )
     medium = _domain_medium(domain_address, serial_number)
     async with broadcast_path(
@@ -230,6 +247,8 @@ async def program_individual_address(
                 if current is not None:
                     await _refuse_other_type(xknx, address, current, mask_check)
             await _write_address_by_serial_number(xknx, serial_number, address)
+            if restart and pressed:
+                await _restart_in_programming_mode(xknx, address, security)
         else:
             return await _write_address_via_programming_mode(
                 xknx, address, mask_check, restart=restart, security=security
@@ -332,6 +351,7 @@ async def _serial_number_unless_programming_mode(
     *,
     in_programming_mode: Callable[[], Awaitable[list[IndividualAddress]]],
     read_serial_number: Callable[[IndividualAddress], Awaitable[bytes | None]],
+    find: Callable[[bytes], Awaitable[IndividualAddress | None]] | None,
     known: bool = False,
     confirm: ConfirmSerialNumber | None = None,
     project_serial_number: bytes | None = None,
@@ -355,47 +375,75 @@ async def _serial_number_unless_programming_mode(
     ``SerialNumberDeclined``; without ``confirm``, or when its serial number cannot be read,
     ``SerialNumberMismatchError``. Nothing is written to the device before.
 
-    Without ``serial_number`` the address goes to the device in programming mode anyway. When a
-    secured one tells another number than ``project_serial_number`` it is asked about as well,
-    unless it cannot be the device's replacement (``may_replace``)."""
+    Without ``serial_number`` the address goes to the device in programming mode. A secured one is
+    compared with ``project_serial_number`` as well, but gets the address when its number cannot
+    be read or when it cannot be the device's replacement (``may_replace``).
+
+    New devices share an address, so that one says nothing about which of them was pressed. When
+    the pressed one is new, the address goes to the serial number of the project's device, not to
+    whatever is in programming mode. When it does not tell its number, the project's device has to
+    be a new one as well (``find`` gives its address), else ``SerialNumberMismatchError``. KNX RF
+    and KNX IP devices are not told apart like this (no ``find``): they may only be reached through
+    programming mode."""
     if known and serial_number is not None:
         return serial_number
-    if serial_number is None:
-        if security is not None and project_serial_number is not None:
-            devices = set(await in_programming_mode())
-            if len(devices) == 1:
-                (found,) = devices
-                await _ask_about_replacement(
-                    await read_serial_number(found)
-                    if may_replace is None or await may_replace(found)
-                    else None,
-                    project_serial_number,
-                    confirm,
-                )
-        return None
+    expected = serial_number
+    if expected is None:
+        if (
+            security is None
+            or project_serial_number is None
+            or suspicious_serial_number(project_serial_number)
+        ):
+            return None
+        expected = project_serial_number
     devices = await in_programming_mode()
+    if serial_number is None:
+        devices = list(set(devices))
     if not devices:
         return serial_number
     if len(devices) > 1:
+        if serial_number is None:
+            return None
         raise SeveralDevicesInProgrammingMode
     (found,) = devices
     if security is not None:
-        found_serial = await read_serial_number(found)
-        stored = serial_number.hex().upper()
-        if found_serial is None:
+        number = await read_serial_number(found)
+        if find is not None and found in _SHARED_ADDRESSES:
+            if number is None:
+                if await find(expected) != found:
+                    raise SerialNumberNotCompared(
+                        "The new device in programming mode does not tell its serial number, "
+                        f"and the project's device {expected.hex().upper()} is not among the "
+                        "new ones. If it was replaced, add the device certificate of the new "
+                        "device and program it again.",
+                        expected,
+                    )
+                number = expected
+            if number == expected:
+                logger.info(
+                    "a new device is in programming mode: the address goes to the project's "
+                    "device with the serial number %s",
+                    expected.hex().upper(),
+                )
+                return expected
+        if number is None and serial_number is not None:
             raise SerialNumberNotCompared(
                 f"The serial number of the device {found} in programming mode could not be "
-                f"read, to compare it with {stored} of the device certificate.",
+                f"read, to compare it with {expected.hex().upper()} of the device certificate.",
                 serial_number,
             )
-        if found_serial != serial_number:
-            await _take_over(found_serial, serial_number, confirm)
-    logger.info(
-        "device %s is in programming mode: the address goes to it, not to the device with "
-        "the serial number %s",
-        found,
-        serial_number.hex().upper(),
-    )
+        if serial_number is not None:
+            if number is not None and number != serial_number:
+                await _take_over(number, serial_number, confirm)
+        elif may_replace is None or await may_replace(found):
+            await _ask_about_replacement(number, expected, confirm)
+    if serial_number is not None:
+        logger.info(
+            "device %s is in programming mode: the address goes to it, not to the device "
+            "with the serial number %s",
+            found,
+            serial_number.hex().upper(),
+        )
     return None
 
 
@@ -459,11 +507,22 @@ async def _ask_about_replaced_ip_device(
 
 
 async def _may_replace(
-    xknx: XKNX, mask_check: DeviceMaskCheck | None, address: IndividualAddress
+    xknx: XKNX,
+    mask_check: DeviceMaskCheck | None,
+    address: IndividualAddress,
+    *,
+    target: IndividualAddress | None = None,
 ) -> bool:
     """Whether the device at ``address`` is of the type the application is for, as far as it can
-    be asked."""
+    be asked. With the ``target`` address it is to get, all new devices are asked that share
+    ``address``."""
     if mask_check is None or mask_check.any_device:
+        return True
+    if target is not None and address in _SHARED_ADDRESSES:
+        try:
+            await _refuse_other_type(xknx, target, address, mask_check)
+        except IncompatibleMaskVersion:
+            return False
         return True
     descriptor = await _plain_descriptor(xknx, address)
     return descriptor is None or not mask_check.refuses(descriptor)
@@ -502,6 +561,7 @@ async def _rf_serial_number_unless_programming_mode(
         read_serial_number=functools.partial(
             _plain_serial_number, xknx, connectionless=True
         ),
+        find=None,
         known=known,
         confirm=confirm,
         project_serial_number=project_serial_number,
@@ -520,6 +580,21 @@ async def _write_address_by_serial_number(
 async def devices_in_programming_mode(xknx: XKNX) -> list[IndividualAddress]:
     """The individual addresses of the devices in programming mode, asked once."""
     return await nm_individual_address_read(xknx, timeout=_PROGRAMMING_MODE_POLL_S)
+
+
+async def _serial_number_in_programming_mode(
+    xknx: XKNX, address: IndividualAddress
+) -> bytes | None:
+    """The serial number of the one device in programming mode, which has ``address``; None when
+    it is not known. All new devices answer at the address they share, pressed or not: there only a
+    broadcast that just the devices in programming mode answer tells it, a service not every
+    device has."""
+    if address not in _SHARED_ADDRESSES:
+        return await _plain_serial_number(xknx, address)
+    numbers = await serial_numbers_in_programming_mode(xknx, system_broadcast=False)
+    if len(numbers) > 1:
+        raise SeveralDevicesInProgrammingMode
+    return next(iter(numbers), None)
 
 
 async def _plain_serial_number(
@@ -762,10 +837,17 @@ async def restart_in_programming_mode(
     async with broadcast_path(
         xknx, address, system_broadcast=False, medium=KnxMedium.TP
     ):
-        if address in await devices_in_programming_mode(xknx) and await _restarted(
-            xknx, address, security
-        ):
-            await _wait_after_restart(xknx, address, security)
+        await _restart_in_programming_mode(xknx, address, security)
+
+
+async def _restart_in_programming_mode(
+    xknx: XKNX, address: IndividualAddress, security: DeviceSecurity | None
+) -> None:
+    """:func:`restart_in_programming_mode` on a path that is open already."""
+    if address in await devices_in_programming_mode(xknx) and await _restarted(
+        xknx, address, security
+    ):
+        await _wait_after_restart(xknx, address, security)
 
 
 async def _restarted(
@@ -984,10 +1066,12 @@ async def download_individual_address(
     verification at the new address.
 
     With ``serial_number`` the device is addressed by its KNX serial number
-    instead, without programming mode and without a restart; not with one that cannot tell the
-    device apart (see :func:`distinct_serial_number`), nor while a device is in programming mode,
-    which then gets the address (see :func:`_serial_number_unless_programming_mode`, with
-    ``serial_number_known`` and ``confirm_serial_number``). A device in programming mode that
+    instead, without programming mode; not with one that cannot tell the device apart (see
+    :func:`distinct_serial_number`), nor while a device is in programming mode, which then gets the
+    address unless it is a new one reached with ``security`` that is not the project's (see
+    :func:`_serial_number_unless_programming_mode`, with ``serial_number_known`` and
+    ``confirm_serial_number``). With ``security`` it is restarted only when it is in programming
+    mode as well. A device in programming mode that
     ``mask_check`` finds to be of another type is not taken for the replacement of a device whose
     serial number is known.
 
@@ -1016,12 +1100,24 @@ async def download_individual_address(
     if serial_number is not None and current is not None:
         raise ValueError("an overwrite addresses the device by its current address")
     serial_number = distinct_serial_number(serial_number)
+    ip = domain_address is not None
+    pressed: list[IndividualAddress] = []
+
+    async def in_programming_mode() -> list[IndividualAddress]:
+        pressed.extend(await devices_in_programming_mode(xknx))
+        return pressed
+
     if current is None and not _rf_domain(domain_address):
         serial_number = await _serial_number_unless_programming_mode(
             serial_number,
             security,
-            in_programming_mode=functools.partial(devices_in_programming_mode, xknx),
-            read_serial_number=functools.partial(_plain_serial_number, xknx),
+            in_programming_mode=in_programming_mode,
+            read_serial_number=functools.partial(
+                _plain_serial_number if ip else _serial_number_in_programming_mode, xknx
+            ),
+            find=None
+            if ip
+            else functools.partial(nm_individual_address_serial_number_read, xknx),
             known=serial_number_known,
             confirm=confirm_serial_number,
         )
@@ -1046,7 +1142,7 @@ async def download_individual_address(
                 await _ask_about_replaced_ip_device(
                     xknx, serial_number, path, confirm_serial_number, mask_check
                 )
-            return await _download_ip(
+            number = await _download_ip(
                 xknx,
                 address,
                 domain_address,
@@ -1057,7 +1153,7 @@ async def download_individual_address(
                 path=path,
                 restart_doubt=restart_doubt,
             )
-        if medium is KnxMedium.RF and domain_address is not None:
+        elif medium is KnxMedium.RF and domain_address is not None:
             if current is None:
                 serial_number = await _rf_serial_number_unless_programming_mode(
                     xknx,
@@ -1067,7 +1163,7 @@ async def download_individual_address(
                     known=serial_number_known,
                     confirm=confirm_serial_number,
                 )
-            return await _download_rf(
+            number = await _download_rf(
                 xknx,
                 address,
                 domain_address,
@@ -1080,17 +1176,33 @@ async def download_individual_address(
                 path=path,
                 restart_doubt=restart_doubt,
             )
-        return await _download_tp(
-            xknx,
-            address,
-            current=current,
-            security=security,
-            current_security=current_security,
-            master=master,
-            waiting=waiting,
-            serial_number=serial_number,
-            restart_doubt=restart_doubt,
-        )
+        else:
+            number = await _download_tp(
+                xknx,
+                address,
+                current=current,
+                security=security,
+                current_security=current_security,
+                master=master,
+                waiting=waiting,
+                serial_number=serial_number,
+                restart_doubt=restart_doubt,
+            )
+        if serial_number is not None and security is not None and pressed:
+            await _end_programming_mode(xknx, address, security, restart_doubt)
+        return number
+
+
+async def _end_programming_mode(
+    xknx: XKNX,
+    address: IndividualAddress,
+    security: DeviceSecurity,
+    restart_doubt: Callable[[RestartDoubt], None],
+) -> None:
+    """Restart the device that got ``address`` by its serial number when its programming button was
+    pressed as well: the next address would go to it, too."""
+    if address in await devices_in_programming_mode(xknx):
+        await _verify_and_leave_programming_mode(xknx, address, security, restart_doubt)
 
 
 def _ignored(_doubt: RestartDoubt) -> None:
@@ -1132,6 +1244,19 @@ async def _download_tp(
         raise occupied
     if devices[0] != address:
         await _write_address(xknx, address, devices[0])
+    return await _verify_and_leave_programming_mode(
+        xknx, address, security, restart_doubt
+    )
+
+
+async def _verify_and_leave_programming_mode(
+    xknx: XKNX,
+    address: IndividualAddress,
+    security: DeviceSecurity | None,
+    restart_doubt: Callable[[RestartDoubt], None],
+) -> bytes | None:
+    """:func:`_verify_and_restart` for a device that is in programming mode, which the restart
+    ends: ``ProgrammingModeLeftOn`` when it did not restart."""
     serial, doubt = await _verify_and_restart(xknx, address, security)
     if isinstance(doubt, RestartNotTaken):
         raise ProgrammingModeLeftOn(str(doubt), address) from doubt
