@@ -6185,6 +6185,9 @@ msgstr "Osoite {address} kirjoitettiin, mutta siellä ei tavoiteta mitään lait
 msgid "The device got the address {address}, but did not answer any more after its restart. Nothing of its application was written. Start the download again once the device is running."
 msgstr "Laite sai osoitteen {address}, mutta ei enää vastannut uudelleenkäynnistyksen jälkeen. Sen sovelluksesta ei kirjoitettu mitään. Käynnistä ohjelmointi uudelleen, kun laite on käynnissä."
 
+msgid "The device at {address} did not take the restart and is still running as before. Start the operation again. If it fails again, disconnect the device from the bus for a moment."
+msgstr "Laite osoitteessa {address} ei käynnistynyt uudelleen, vaan toimii kuten ennenkin. Käynnistä toiminto uudelleen. Jos se epäonnistuu taas, irrota laite hetkeksi väylästä."
+
 msgid "The device at {address} stopped responding. Start the operation again."
 msgstr "Laite osoitteessa {address} ei enää vastaa. Käynnistä toiminto uudelleen."
 

@@ -105,9 +105,22 @@ def test_a_download_canceled_while_writing_is_logged_as_canceled(
     assert notices == []
 
 
-@pytest.mark.parametrize("unconfirmed", [True, False])
-def test_an_unload_the_device_did_not_confirm_is_not_logged_as_complete(
-    unconfirmed: bool,
+@pytest.mark.parametrize(
+    ("result", "warning"),
+    [
+        (
+            DownloadResult(reset_unconfirmed=True),
+            "Master reset sent, but not confirmed by the device",
+        ),
+        (
+            DownloadResult(restart_unconfirmed=True),
+            "Programmed, but the connection was lost before the device's restart was known",
+        ),
+        (DownloadResult(), None),
+    ],
+)
+def test_what_the_device_did_not_confirm_is_not_logged_as_complete(
+    result: DownloadResult, warning: str | None
 ) -> None:
     logs = LogService()
     notices: list[bool | None] = []
@@ -120,14 +133,11 @@ def test_an_unload_the_device_did_not_confirm_is_not_logged_as_complete(
         ),
     )
     future: Future[Any] = Future()
-    future.set_result(DownloadResult(reset_unconfirmed=unconfirmed))
+    future.set_result(result)
     ConnectionService._log_program_result(service, future)  # pyright: ignore[reportPrivateUsage]
     (record,) = [r for r in logs.get_records() if r.plugin == "connection"]
-    if unconfirmed:
-        assert (record.level, record.event) == (
-            "warning",
-            "Master reset sent, but not confirmed by the device",
-        )
+    if warning is not None:
+        assert (record.level, record.event) == ("warning", warning)
         # The operations history shows it: no toast, and no "programming complete" notice,
         # neither its own nor that of the device before.
         assert (

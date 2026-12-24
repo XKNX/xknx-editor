@@ -6185,6 +6185,9 @@ msgstr "Adressen {address} skrevs, men ingen enhet kan nås där. Kontrollera vi
 msgid "The device got the address {address}, but did not answer any more after its restart. Nothing of its application was written. Start the download again once the device is running."
 msgstr "Enheten fick adressen {address} men svarade inte längre efter omstarten. Inget av dess applikation skrevs. Starta programmeringen igen när enheten är igång."
 
+msgid "The device at {address} did not take the restart and is still running as before. Start the operation again. If it fails again, disconnect the device from the bus for a moment."
+msgstr "Enheten med adressen {address} utförde inte omstarten och kör vidare som förut. Starta åtgärden igen. Om den misslyckas igen kopplar du bort enheten från bussen en stund."
+
 msgid "The device at {address} stopped responding. Start the operation again."
 msgstr "Enheten med adressen {address} svarar inte längre. Starta åtgärden igen."
 

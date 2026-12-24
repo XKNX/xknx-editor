@@ -6117,6 +6117,9 @@ msgstr "アドレス {address} を書き込みましたが、そのアドレス�
 msgid "The device got the address {address}, but did not answer any more after its restart. Nothing of its application was written. Start the download again once the device is running."
 msgstr "デバイスはアドレス {address} を取得しましたが、再起動後に応答しなくなりました。アプリケーションは何も書き込まれていません。デバイスが動作したら、ダウンロードをもう一度開始してください。"
 
+msgid "The device at {address} did not take the restart and is still running as before. Start the operation again. If it fails again, disconnect the device from the bus for a moment."
+msgstr "アドレス {address} のデバイスは再起動を実行せず、以前のまま動作しています。操作をもう一度開始してください。再び失敗する場合は、デバイスをバスから少しの間切り離してください。"
+
 msgid "The device at {address} stopped responding. Start the operation again."
 msgstr "アドレス {address} のデバイスが応答しなくなりました。操作をもう一度開始してください。"
 

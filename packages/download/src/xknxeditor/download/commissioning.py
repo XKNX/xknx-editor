@@ -68,6 +68,7 @@ from .errors import (
     OtherDeviceInProgrammingMode,
     ProgrammingModeError,
     ProgrammingModeLeftOn,
+    RestartNotTaken,
     SerialNumberDeclined,
     SerialNumberDiffers,
     SerialNumberNotCompared,
@@ -801,6 +802,10 @@ async def _send_restart(
         if mask != _NO_MASK:
             restarted = True
             await programmer.restart()
+    except RestartNotTaken as exc:
+        # It stays in programming mode, as one that cannot be restarted.
+        logger.warning("%s could not be restarted: %s", address, exc)
+        restarted = False
     except (CommunicationError, ManagementConnectionError, DownloadError) as exc:
         if not restarted:
             raise NoAnswerAfterAddressWrite(address) from exc
@@ -1444,6 +1449,8 @@ async def _verify_and_restart(
             restarting()
         await programmer.restart()
         return serial
+    except RestartNotTaken:
+        raise
     except (ManagementConnectionError, DownloadError) as exc:
         raise NoAnswerAfterAddressWrite(address) from exc
     finally:

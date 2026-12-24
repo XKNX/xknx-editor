@@ -6213,6 +6213,9 @@ msgstr "A(z) {address} cím beírása megtörtént, de ott egyetlen eszköz sem 
 msgid "The device got the address {address}, but did not answer any more after its restart. Nothing of its application was written. Start the download again once the device is running."
 msgstr "Az eszköz megkapta a(z) {address} címet, de az újraindulása után már nem válaszolt. Az alkalmazásából semmi sem lett beírva. Indítsa újra a programozást, amint az eszköz működik."
 
+msgid "The device at {address} did not take the restart and is still running as before. Start the operation again. If it fails again, disconnect the device from the bus for a moment."
+msgstr "A(z) {address} című eszköz nem hajtotta végre az újraindítást, és ugyanúgy fut tovább, mint korábban. Indítsa el újra a műveletet. Ha ismét sikertelen, válassza le egy pillanatra az eszközt a buszról."
+
 msgid "The device at {address} stopped responding. Start the operation again."
 msgstr "A(z) {address} című eszköz már nem válaszol. Indítsa újra a műveletet."
 

@@ -2672,6 +2672,12 @@ class ConnectionService(ConnectionStateMonitor):
                 shown=SHOWN_IN_OPERATIONS,
             )
             self._set_program_notice(None)
+        elif getattr(future.result(), "restart_unconfirmed", False):
+            self._log.warning(
+                "Programmed, but the connection was lost before the device's restart was known",
+                shown=SHOWN_IN_OPERATIONS,
+            )
+            self._set_program_notice(None)
         else:
             self._log.info("Programming complete")
             self._set_program_notice(True)

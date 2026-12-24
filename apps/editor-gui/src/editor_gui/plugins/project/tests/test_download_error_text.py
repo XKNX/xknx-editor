@@ -115,6 +115,16 @@ _KINDS: list[tuple[BaseException, Callable[[], str], tuple[str, ...]]] = [
         lambda: S.NO_ANSWER_AFTER_RESTART.format(address="1.1.5"),
         ("1.1.5",),
     ),
+    (
+        e.RestartNotTaken(_ADDRESS),
+        lambda: S.RESTART_NOT_TAKEN.format(address="1.1.5"),
+        ("1.1.5",),
+    ),
+    (
+        e.RestartUnconfirmed(_ADDRESS),
+        lambda: S.RESTART_NOT_CONFIRMED.format(button=S.BTN_RESTART_DEVICE),
+        (),
+    ),
     (KeysNotAccepted(_DETAIL), lambda: S.KEYS_NOT_ACCEPTED, ()),
     (BackboneKeyNotWritten(_DETAIL), lambda: S.BACKBONE_KEY_NOT_WRITTEN, ()),
     (e.ToolKeyNotTaken(_DETAIL), lambda: S.TOOL_KEY_NOT_TAKEN, ()),

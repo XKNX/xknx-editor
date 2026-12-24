@@ -6250,6 +6250,9 @@ msgstr "Адрес {address} записан, но ни одно устройст
 msgid "The device got the address {address}, but did not answer any more after its restart. Nothing of its application was written. Start the download again once the device is running."
 msgstr "Устройство получило адрес {address}, но после перезапуска больше не ответило. Из его приложения ничего не записано. Запустите программирование снова, когда устройство заработает."
 
+msgid "The device at {address} did not take the restart and is still running as before. Start the operation again. If it fails again, disconnect the device from the bus for a moment."
+msgstr "Устройство с адресом {address} не выполнило перезапуск и продолжает работать как прежде. Запустите операцию снова. Если она снова не удастся, ненадолго отключите устройство от шины."
+
 msgid "The device at {address} stopped responding. Start the operation again."
 msgstr "Устройство с адресом {address} перестало отвечать. Запустите операцию снова."
 

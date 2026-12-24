@@ -6249,6 +6249,9 @@ msgstr "Adres {address} został zapisany, ale żadne urządzenie nie jest pod ni
 msgid "The device got the address {address}, but did not answer any more after its restart. Nothing of its application was written. Start the download again once the device is running."
 msgstr "Urządzenie otrzymało adres {address}, ale po ponownym uruchomieniu już nie odpowiedziało. Nic z jego aplikacji nie zostało zapisane. Uruchom programowanie ponownie, gdy urządzenie będzie działać."
 
+msgid "The device at {address} did not take the restart and is still running as before. Start the operation again. If it fails again, disconnect the device from the bus for a moment."
+msgstr "Urządzenie o adresie {address} nie wykonało ponownego uruchomienia i działa dalej jak wcześniej. Uruchom operację ponownie. Jeśli znów się nie powiedzie, odłącz na chwilę urządzenie od magistrali."
+
 msgid "The device at {address} stopped responding. Start the operation again."
 msgstr "Urządzenie o adresie {address} przestało odpowiadać. Uruchom operację ponownie."
 

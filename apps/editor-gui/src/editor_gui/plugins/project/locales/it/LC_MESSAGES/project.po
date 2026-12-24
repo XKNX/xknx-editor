@@ -6257,6 +6257,9 @@ msgstr "L'indirizzo {address} è stato scritto, ma lì non è raggiungibile alcu
 msgid "The device got the address {address}, but did not answer any more after its restart. Nothing of its application was written. Start the download again once the device is running."
 msgstr "Il dispositivo ha ricevuto l'indirizzo {address}, ma non ha più risposto dopo il riavvio. Nulla della sua applicazione è stato scritto. Avviare di nuovo la programmazione quando il dispositivo è in funzione."
 
+msgid "The device at {address} did not take the restart and is still running as before. Start the operation again. If it fails again, disconnect the device from the bus for a moment."
+msgstr "Il dispositivo con l'indirizzo {address} non ha eseguito il riavvio e continua a funzionare come prima. Avviare di nuovo l'operazione. Se fallisce ancora, scollegare per un momento il dispositivo dal bus."
+
 msgid "The device at {address} stopped responding. Start the operation again."
 msgstr "Il dispositivo con l'indirizzo {address} non risponde più. Avviare di nuovo l'operazione."
 

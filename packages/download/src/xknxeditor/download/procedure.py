@@ -699,6 +699,9 @@ class LoadProcedureRunner:
         # Object type of each object a control addressed by type.
         self._index_types: dict[int, int] = {}
         self.restarted = False
+        # Whether the connection was lost before it was known that the device took its last
+        # restart.
+        self.restart_unconfirmed = False
         # A Master Reset the device did not confirm: it may have been reset or not.
         self.reset_unconfirmed = False
         # A Master Reset is on its way to the device or was answered: it can't be called back.
@@ -1904,7 +1907,7 @@ class LoadProcedureRunner:
             return
         if isinstance(control, LdCtrlRestart):
             programmer = await self._bus()
-            await programmer.restart()
+            self.restart_unconfirmed = not await programmer.restart()
             self.restarted = True
             # A Restart tears down the connection device-side; drop it and
             # arm the cooldown so the next control reconnects after a pause.

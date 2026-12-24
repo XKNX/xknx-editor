@@ -6276,6 +6276,9 @@ msgstr "Adresa {address} bola zapísaná, ale žiadne zariadenie na nej nie je d
 msgid "The device got the address {address}, but did not answer any more after its restart. Nothing of its application was written. Start the download again once the device is running."
 msgstr "Zariadenie dostalo adresu {address}, ale po reštarte už neodpovedalo. Z jeho aplikácie sa nič nezapísalo. Spustite programovanie znova, keď zariadenie pobeží."
 
+msgid "The device at {address} did not take the restart and is still running as before. Start the operation again. If it fails again, disconnect the device from the bus for a moment."
+msgstr "Zariadenie s adresou {address} nevykonalo reštart a beží ďalej ako predtým. Spustite operáciu znova. Ak opäť zlyhá, odpojte zariadenie na chvíľu od zbernice."
+
 msgid "The device at {address} stopped responding. Start the operation again."
 msgstr "Zariadenie s adresou {address} prestalo odpovedať. Spustite operáciu znova."
 

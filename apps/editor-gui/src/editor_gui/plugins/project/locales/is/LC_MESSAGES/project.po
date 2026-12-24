@@ -6211,6 +6211,9 @@ msgstr "Vistfangið {address} var skrifað en ekkert tæki næst þar. Athugaðu
 msgid "The device got the address {address}, but did not answer any more after its restart. Nothing of its application was written. Start the download again once the device is running."
 msgstr "Tækið fékk vistfangið {address} en svaraði ekki lengur eftir endurræsinguna. Ekkert af forriti þess var skrifað. Byrjaðu forritunina aftur þegar tækið er komið í gang."
 
+msgid "The device at {address} did not take the restart and is still running as before. Start the operation again. If it fails again, disconnect the device from the bus for a moment."
+msgstr "Tækið með vistfangið {address} endurræsti sig ekki og keyrir áfram eins og áður. Byrjaðu aðgerðina aftur. Ef hún mistekst aftur skaltu aftengja tækið frá bussinum í smástund."
+
 msgid "The device at {address} stopped responding. Start the operation again."
 msgstr "Tækið með vistfangið {address} svarar ekki lengur. Byrjaðu aðgerðina aftur."
 

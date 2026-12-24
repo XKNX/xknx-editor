@@ -6116,6 +6116,9 @@ msgstr "地址 {address} 已写入，但在该地址无法访问任何设备。�
 msgid "The device got the address {address}, but did not answer any more after its restart. Nothing of its application was written. Start the download again once the device is running."
 msgstr "设备已获得地址 {address}，但重新启动后不再应答。其应用程序未写入任何内容。请在设备运行后重新开始下载。"
 
+msgid "The device at {address} did not take the restart and is still running as before. Start the operation again. If it fails again, disconnect the device from the bus for a moment."
+msgstr "地址为 {address} 的设备未执行重新启动，仍像之前一样运行。请重新开始该操作。如果再次失败，请将设备短暂地从总线上断开。"
+
 msgid "The device at {address} stopped responding. Start the operation again."
 msgstr "地址为 {address} 的设备不再应答。请重新开始操作。"
 

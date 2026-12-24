@@ -6219,6 +6219,9 @@ msgstr "Het adres {address} is geschreven, maar daar is geen apparaat bereikbaar
 msgid "The device got the address {address}, but did not answer any more after its restart. Nothing of its application was written. Start the download again once the device is running."
 msgstr "Het apparaat heeft het adres {address} gekregen, maar antwoordde na de herstart niet meer. Van de applicatie is niets geschreven. Start het programmeren opnieuw zodra het apparaat werkt."
 
+msgid "The device at {address} did not take the restart and is still running as before. Start the operation again. If it fails again, disconnect the device from the bus for a moment."
+msgstr "Het apparaat met het adres {address} heeft de herstart niet uitgevoerd en werkt verder zoals voorheen. Start de bewerking opnieuw. Als ze weer mislukt, koppel het apparaat dan even los van de bus."
+
 msgid "The device at {address} stopped responding. Start the operation again."
 msgstr "Het apparaat met adres {address} antwoordt niet meer. Start de bewerking opnieuw."
 

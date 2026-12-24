@@ -1485,7 +1485,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         scope that ran (for PARTIAL the one it resolved to). ``status`` is "programmed", or
         "not_confirmed" for an UNLOAD or UNLOAD_ALL whose reset the device did not confirm (some
         devices ignore it, others restart without confirming), also because ``timeout`` or the user
-        ended the wait for its answer: check the device, e.g. with connection_read_device_info."""
+        ended the wait for its answer: check the device, e.g. with connection_read_device_info.
+        "restart_not_confirmed": everything was written, but the connection was lost right after
+        the device's restart was sent. Check the device; if it did not restart, use
+        connection_restart_device. A device that demonstrably did not restart is an error."""
 
         def read_capabilities(device: Device) -> PluginCapabilities | None:
             return ctx.run_locked(lambda: ctx.api.project.plugin_capabilities(device))
@@ -1553,9 +1556,13 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             ) from exc
 
         def programmed(result: object) -> dict[str, Any]:
-            unconfirmed = getattr(result, "reset_unconfirmed", False)
+            status = "programmed"
+            if getattr(result, "reset_unconfirmed", False):
+                status = "not_confirmed"
+            elif getattr(result, "restart_unconfirmed", False):
+                status = "restart_not_confirmed"
             return {
-                "status": "not_confirmed" if unconfirmed else "programmed",
+                "status": status,
                 "node_id": nid,
                 "scope": resolved.name,
             }

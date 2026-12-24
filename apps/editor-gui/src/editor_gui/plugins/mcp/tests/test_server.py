@@ -2401,6 +2401,12 @@ async def test_programming_runs_in_the_operations_queue(
             "operation_id": queued[-1].operation_id,
         }
         assert queued.pop().scope is DownloadScope.UNLOAD_ALL
+        outcome.update(result=DownloadResult(restart_unconfirmed=True))
+        restarted = await _data(
+            client, "connection_program_device", node_id=node_id, scope="PARAMETERS"
+        )
+        assert restarted["status"] == "restart_not_confirmed"
+        queued.pop()
         outcome.update(result=None)
         assigned = await _data(
             client, "connection_assign_individual_address", node_id=node_id

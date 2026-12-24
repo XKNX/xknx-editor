@@ -6188,6 +6188,9 @@ msgstr "Adresa {address} u shkrua, por atje nuk arrihet asnjë pajisje. Kontroll
 msgid "The device got the address {address}, but did not answer any more after its restart. Nothing of its application was written. Start the download again once the device is running."
 msgstr "Pajisja mori adresën {address}, por nuk u përgjigj më pas rinisjes. Asgjë nga aplikacioni i saj nuk u shkrua. Nisni përsëri programimin sapo pajisja të punojë."
 
+msgid "The device at {address} did not take the restart and is still running as before. Start the operation again. If it fails again, disconnect the device from the bus for a moment."
+msgstr "Pajisja me adresën {address} nuk e kreu rinisjen dhe vazhdon të punojë si më parë. Nisni përsëri veprimin. Nëse dështon sërish, shkëputeni pajisjen për pak nga busi."
+
 msgid "The device at {address} stopped responding. Start the operation again."
 msgstr "Pajisja me adresën {address} nuk përgjigjet më. Nisni përsëri veprimin."
 

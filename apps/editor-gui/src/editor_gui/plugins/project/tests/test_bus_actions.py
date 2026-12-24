@@ -254,6 +254,28 @@ def test_an_unload_by_an_unconfirmed_reset_says_so(
     )
 
 
+@pytest.mark.parametrize("unconfirmed", [True, False])
+def test_a_download_whose_restart_is_not_known_says_so(unconfirmed: bool) -> None:
+    plugin, _, _ = _plugin()
+    queue = ProgramQueue(
+        is_busy=lambda: False,
+        start=lambda item: _done(DownloadResult(restart_unconfirmed=unconfirmed)),
+        on_finished=plugin.operations._on_operation_finished,
+    )
+    queue.enqueue(QueueItem(1, "1.1.5", "Interface", DownloadScope.PARAMETERS))
+    (item,) = queue.history
+    assert item.state is OperationState.FINISHED
+    assert item.unconfirmed is unconfirmed
+    assert (state_text(item), item.message) == (
+        (
+            S.OPERATION_NOT_CONFIRMED,
+            S.RESTART_NOT_CONFIRMED.format(button=S.BTN_RESTART_DEVICE),
+        )
+        if unconfirmed
+        else (S.OPERATION_FINISHED, None)
+    )
+
+
 def test_operations_wait_behind_the_running_one() -> None:
     plugin, connection, _ = _plugin()
     connection.busy = True

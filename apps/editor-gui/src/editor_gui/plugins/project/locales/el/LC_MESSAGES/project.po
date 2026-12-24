@@ -6188,6 +6188,9 @@ msgstr "Η διεύθυνση {address} γράφτηκε, αλλά καμία σ
 msgid "The device got the address {address}, but did not answer any more after its restart. Nothing of its application was written. Start the download again once the device is running."
 msgstr "Η συσκευή πήρε τη διεύθυνση {address}, αλλά δεν απάντησε πλέον μετά την επανεκκίνησή της. Τίποτα από την εφαρμογή της δεν γράφτηκε. Ξεκινήστε ξανά τον προγραμματισμό μόλις λειτουργεί η συσκευή."
 
+msgid "The device at {address} did not take the restart and is still running as before. Start the operation again. If it fails again, disconnect the device from the bus for a moment."
+msgstr "Η συσκευή με τη διεύθυνση {address} δεν εκτέλεσε την επανεκκίνηση και συνεχίζει να λειτουργεί όπως πριν. Ξεκινήστε ξανά τη λειτουργία. Αν αποτύχει πάλι, αποσυνδέστε για λίγο τη συσκευή από τον δίαυλο."
+
 msgid "The device at {address} stopped responding. Start the operation again."
 msgstr "Η συσκευή με τη διεύθυνση {address} σταμάτησε να απαντά. Ξεκινήστε ξανά τη λειτουργία."
 

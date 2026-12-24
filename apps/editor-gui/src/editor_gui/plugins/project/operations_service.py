@@ -1180,6 +1180,10 @@ class OperationsService:
                 else S.RESET_NOT_CONFIRMED
             )
             return
+        if isinstance(result, DownloadResult) and result.restart_unconfirmed:
+            item.unconfirmed = True
+            item.message = S.RESTART_NOT_CONFIRMED.format(button=S.BTN_RESTART_DEVICE)
+            return
         if item.device_info is None or not isinstance(result, DeviceInfo):
             return
         if item.download_target is None or not item.download_target.matches(

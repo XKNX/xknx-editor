@@ -7084,6 +7084,14 @@ class ProjectStrings:
         )
 
     @property
+    def RESTART_NOT_TAKEN(self) -> str:
+        return _(
+            "The device at {address} did not take the restart and is still running as "
+            "before. Start the operation again. If it fails again, disconnect the device "
+            "from the bus for a moment."
+        )
+
+    @property
     def DEVICE_STOPPED_ANSWERING(self) -> str:
         return _(
             "The device at {address} stopped responding. Start the operation again."

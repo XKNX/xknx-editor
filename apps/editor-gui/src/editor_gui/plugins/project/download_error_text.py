@@ -43,6 +43,8 @@ from xknxeditor.download.errors import (
     ProgrammingModeLeftOn,
     ProgrammingModeStillOn,
     PropertyAccessRejected,
+    RestartNotTaken,
+    RestartUnconfirmed,
     SerialNumberDiffers,
     SerialNumberNotCompared,
     SerialNumberNotFoundError,
@@ -68,6 +70,9 @@ def download_error_text(error: BaseException) -> str | None:
         return _left_in_programming_mode(error)
     if isinstance(error, ManagementConnectionTimeout):
         return S.DEVICE_NOT_RESPONDING
+    # Before what ended it: the restart is on its way all the same.
+    if isinstance(error, RestartUnconfirmed):
+        return S.RESTART_NOT_CONFIRMED.format(button=S.BTN_RESTART_DEVICE)
     if confirmation_timed_out(error):
         return S.INTERFACE_NOT_CONFIRMING
     return (
@@ -168,6 +173,8 @@ def _device_error_text(error: BaseException) -> str | None:
                 return S.RESET_REFUSED_TYPE
             case code:
                 return S.RESET_REFUSED.format(code=code)
+    if isinstance(error, RestartNotTaken):
+        return S.RESTART_NOT_TAKEN.format(address=error.address)
     if isinstance(error, KeysNotAccepted):
         return S.KEYS_NOT_ACCEPTED
     if isinstance(error, BackboneKeyNotWritten):
