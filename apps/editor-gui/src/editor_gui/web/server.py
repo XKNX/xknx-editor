@@ -474,6 +474,9 @@ class WebHub:
             return
         self._controller = None
         self._controller_left = time.monotonic()
+        # Nothing stays pressed: the browser cannot tell any more that a button or finger lifted.
+        self._input.append({"t": "focus", "f": False})
+        self.wake.set()
         self._announce_control()
         if self._loop is not None:
             # Not back in a moment (a reload): the next browser gets control.
