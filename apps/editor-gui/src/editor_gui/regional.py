@@ -36,8 +36,11 @@ _STRFTIME_TIME = {
     "%H": "HH", "%k": "H", "%I": "hh", "%l": "h", "%M": "mm", "%S": "ss", "%p": "tt",
     "%T": "HH:mm:ss", "%R": "HH:mm", "%r": "hh:mm:ss tt",
 }  # fmt: skip
-# The seconds of a time pattern with the separator before them.
-_SECONDS = re.compile(r"[^Hhmst']?s{1,2}")
+# The seconds of a time pattern: with their unit after them (``ss秒``, ``ss 's'``), else with the
+# separator before them. Quoted texts are matched too, to be skipped.
+_SECONDS = re.compile(
+    r"[^\w']*s{1,2}\s*(?:[秒초]|'\s*[s秒초][^']*')|[^\w']?s{1,2}|(?P<text>'[^']*')"
+)
 
 
 @dataclass(frozen=True, slots=True)
@@ -57,7 +60,7 @@ class RegionalFormat:
 
 def without_seconds(pattern: str) -> str:
     """A time pattern without its seconds: ``h:mm:ss tt`` -> ``h:mm tt``."""
-    return _SECONDS.sub("", pattern, count=1)
+    return _SECONDS.sub(lambda m: m["text"] or "", pattern)
 
 
 def regional_format() -> RegionalFormat:
@@ -257,7 +260,11 @@ def os_region() -> str:
         return buffer.value.upper() if found else ""
     import locale
 
-    name = locale.getlocale(locale.LC_TIME)[0] or os.environ.get("LANG", "")
+    try:
+        name = locale.getlocale(locale.LC_TIME)[0]
+    except ValueError:  # a locale Python does not know
+        name = None
+    name = name or os.environ.get("LANG", "")
     parts = name.split(".")[0].replace("-", "_").split("_")
     return parts[1].upper() if len(parts) > 1 and len(parts[1]) == 2 else ""
 
@@ -316,14 +323,30 @@ def _windows_format() -> dict[str, object] | None:
     }
 
 
+def _from_strftime(text: str, tokens: dict[str, str]) -> str:
+    """The strftime format ``text`` as a pattern of ours, its words quoted (``%H h`` ->
+    ``HH' h'``); "" when a directive has no token, so that the table's pattern is kept."""
+    pattern = ""
+    for part in re.findall(r"%.?|[^%]+", text):
+        if part.startswith("%"):
+            if part not in tokens:
+                return ""
+            pattern += tokens[part]
+        elif re.search("[A-Za-z]", part):
+            pattern += "'" + part.replace("'", "") + "'"
+        else:
+            pattern += part
+    return pattern
+
+
 def _posix_format() -> dict[str, object] | None:
     if sys.platform == "win32":
         return None
     import locale
 
-    if locale.getlocale(locale.LC_TIME)[0] is None:
-        return None
     try:
+        if locale.getlocale(locale.LC_TIME)[0] is None:
+            return None
         conventions = locale.localeconv()
         date_format = locale.nl_langinfo(locale.D_FMT)
         time_format = locale.nl_langinfo(locale.T_FMT)
@@ -333,16 +356,11 @@ def _posix_format() -> dict[str, object] | None:
         )
     except (AttributeError, ValueError, locale.Error):
         return None
-    short_date = re.sub(r"%[deMmYyB]", lambda m: _STRFTIME.get(m[0], m[0]), date_format)
-    long_time = re.sub(
-        r"%[HkIlMSpTRr]", lambda m: _STRFTIME_TIME.get(m[0], m[0]), time_format
-    )
-    if "%" in long_time:  # a directive without a token: the table's pattern is kept
-        long_time = ""
+    long_time = _from_strftime(time_format, _STRFTIME_TIME)
     return {
-        "decimal": str(conventions["decimal_point"]),
-        "group": str(conventions["thousands_sep"]),
-        "short_date": short_date if "%" not in short_date else None,
+        "decimal": _latin_separator(str(conventions["decimal_point"])),
+        "group": _latin_separator(str(conventions["thousands_sep"])),
+        "short_date": _from_strftime(date_format, _STRFTIME),
         "long_time": long_time,
         "short_time": without_seconds(long_time),
         # A 24-hour locale has no AM/PM texts; the table's are kept for a 12-hour pattern.

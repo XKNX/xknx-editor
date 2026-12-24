@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING
 
 from imgui_bundle import imgui
 
+from editor_gui.import_note_texts import note_text, notes_intro, notes_title
 from editor_gui.local_time import stamp_text
 from editor_gui.plugins.project.code_page import PROJECT_CODE_PAGES, code_page_text
 from editor_gui.plugins.project.strings import S
@@ -19,6 +20,7 @@ from editor_gui.widgets.dialog import (
 )
 from editor_gui.widgets.dpi import px
 from editor_gui.widgets.flow import button_width, same_line_if_fits
+from editor_gui.widgets.limited_text import limited_input
 from editor_gui.widgets.password_form import NewPasswordForm
 from editor_gui.widgets.project_session import (
     GetSession,
@@ -28,6 +30,7 @@ from editor_gui.widgets.project_session import (
 )
 from editor_gui.widgets.tables import begin_data_table, data_table_headers
 from xknxeditor.proj.core.addressing import GroupAddressStyle
+from xknxeditor.proj.core.text_limits import MAX_PROJECT_NAME
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -141,8 +144,21 @@ class ProjectInfoPanel:
             imgui.align_text_to_frame_padding()
             imgui.text_wrapped(value or "-")
         imgui.end_table()
+        self._render_import_notes(info)
         self._render_password_dialog()
         self._render_certificates_dialog()
+
+    @staticmethod
+    def _render_import_notes(info: "ProjectInfo") -> None:
+        """What the window after the import said, to read it again."""
+        if not info.import_notes:
+            return
+        imgui.spacing()
+        imgui.separator_text(notes_title(info.import_notes))
+        imgui.text_wrapped(notes_intro(info.import_notes, exported=False))
+        for note in info.import_notes:
+            imgui.bullet()
+            imgui.text_wrapped(note_text(note))
 
     def _render_name(self, info: "ProjectInfo") -> None:
         imgui.table_next_row()
@@ -157,7 +173,9 @@ class ProjectInfoPanel:
         if not self._name_editing:
             self._name_buffer = info.name
         imgui.set_next_item_width(-1)
-        _, self._name_buffer = imgui.input_text("##project_name", self._name_buffer)
+        _, self._name_buffer = limited_input(
+            "##project_name", self._name_buffer, MAX_PROJECT_NAME
+        )
         self._name_editing = imgui.is_item_active()
         # Renamed when the field is left; an empty name keeps the current one.
         if imgui.is_item_deactivated_after_edit():

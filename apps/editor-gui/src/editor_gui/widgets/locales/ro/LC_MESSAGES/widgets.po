@@ -375,3 +375,12 @@ msgstr "Mai lat decât câmpul: afișajul taie textul pe ambele părți."
 
 msgid "More characters than the display shows in this field: it cuts the rest off."
 msgstr "Mai multe caractere decât arată afișajul în acest câmp: restul este tăiat."
+
+msgid "Maximum length: {limit}. The text was shortened to fit."
+msgstr "Lungime maximă: {limit}. Textul a fost scurtat."
+
+msgid "Too long: {length}/{limit}. Shorten the text to store it."
+msgstr "Prea lung: {length}/{limit}. Scurtați textul pentru a-l salva."
+
+msgid "Not changed, the text was still too long: {length}/{limit}."
+msgstr "Nemodificat, textul era încă prea lung: {length}/{limit}."

@@ -283,6 +283,19 @@ class AddressUsedByOtherDevice(AddressInUseError):
         self.reason = reason
 
 
+class AddressNotAnswering(AddressInUseError):
+    """A device acknowledged at the address to download, but did not answer in time: the address
+    is not free."""
+
+    def __init__(self, address: IndividualAddress) -> None:
+        super().__init__(
+            f"A device at {address} acknowledges, but does not answer, so the address is not "
+            "free. Check which device it is and restart it, or use another address. Then try "
+            "again."
+        )
+        self.address = address
+
+
 class SerialNumberNotFoundError(DownloadError):
     """No device answers to the serial number an address download is addressed to."""
 

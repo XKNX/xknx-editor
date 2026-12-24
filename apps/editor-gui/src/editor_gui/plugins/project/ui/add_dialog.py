@@ -25,7 +25,9 @@ from editor_gui.widgets.checkbox import radio_beside_field, radio_button
 from editor_gui.widgets.combo import combo
 from editor_gui.widgets.dialog import begin_dialog, dialog_buttons, end_dialog
 from editor_gui.widgets.dpi import px
+from editor_gui.widgets.limited_text import limited_input
 from xknxeditor.proj.core.paste import Allocation
+from xknxeditor.proj.core.text_limits import MAX_NAME
 
 # The most rows, and the most elements one row adds.
 MAX_ROWS = 20
@@ -305,8 +307,8 @@ class AddDialog:
                 - remove_width
                 - style.item_spacing.x
             )
-            _, row.name = imgui.input_text_with_hint(
-                "##name", self._default_name(row), row.name
+            _, row.name = limited_input(
+                "##name", row.name, MAX_NAME, self._default_name(row)
             )
             if self._choice is not None:
                 imgui.same_line()
