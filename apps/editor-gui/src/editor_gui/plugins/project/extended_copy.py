@@ -45,7 +45,8 @@ number the same source got in the previous copy (the source's own for the first)
 A number that is taken or outside the group falls back to the first free one (``fallback`` in
 the plan); with no number left the element is not created (``lost``), nor what is in it, and the
 copies do not link it. A device copy whose line has no number left is created without an
-individual address, one whose line or segment has a medium it does not support on no line; a
+individual address, one whose line or segment has a medium it does not support, or takes no such
+coupler, on no line; a line whose medium its new area does not allow refuses the whole copy; a
 device whose product data is missing is not copied; a coupler (device number 0) keeps 0 on the
 main segment of a line that has no other one. Fixed on areas and lines gives each copy the value, or the first free number from
 it: copies are never put together into one area or line (their devices' numbers would clash).
@@ -69,13 +70,19 @@ from typing import TYPE_CHECKING, Any, Literal
 
 from editor_gui.plugins.project.strings import S
 from xknxeditor.proj.core.addressing import GroupAddressStyle, format_ga
+from xknxeditor.proj.core.coupler_rules import CouplerDevice, check_coupler
 from xknxeditor.proj.core.medium import (
     MAX_SEGMENTS,
     MEDIUM_PL,
+    MEDIUM_TP,
+    LineView,
     MediumError,
+    SegmentView,
+    check_medium_change,
     check_new_sub_segment,
 )
 from xknxeditor.proj.core.paste import Allocation, place_range
+from xknxeditor.proj.core.service import line_views
 from xknxeditor.proj.core.space_rules import SpaceRuleError, check_child
 from xknxeditor.proj.core.text_limits import MAX_NAME
 from xknxeditor.proj.models import (
@@ -1095,6 +1102,111 @@ def _free_place(
 _KEEP_PLACE = PageOptions(General.CREATE, AddressOption.OFFSET, 0)
 
 
+class _PlannedTopology:
+    """The topology as it is while the devices of ``plan`` are made: the project's with the
+    plan's new areas, lines and segments, and the copies placed so far. Tells beforehand where
+    the coupler rules let a copy go. What is new has negative ids."""
+
+    def __init__(self, paster: Paster, plan: ExtendedCopyPlan) -> None:
+        self._plan = plan
+        self._lines: list[LineView] = []
+        # Where each segment is in ``_lines``.
+        self._line_of: dict[int, int] = {}
+        self._ip_routers = paster.ip_routers()
+        added: dict[Ref, list[SegmentView]] = {}
+        for index, segment in enumerate(plan.segments):
+            if segment.lost or segment.line is None:
+                continue
+            medium = paster.row(Segment, segment.source_id).medium_type
+            added.setdefault(segment.line, []).append(
+                SegmentView(_new_id(index), 0, medium)
+            )
+        for line in line_views(paster.installation()):
+            self._add_line(line, added.get(("existing", line.id), []))
+        for index, planned in enumerate(plan.lines):
+            if planned.lost or planned.area is None or planned.number is None:
+                continue
+            self._add_line(
+                LineView(
+                    _new_id(index),
+                    _area_number(paster, plan, planned.area),
+                    planned.number,
+                    "",
+                    (),
+                ),
+                added.get(("planned", index), []),
+            )
+
+    def _add_line(self, line: LineView, added: Sequence[SegmentView]) -> None:
+        first = line.segments[-1].number + 1 if line.segments else 0
+        new = (replace(s, number=n) for n, s in enumerate(added, first))
+        line = replace(line, segments=(*line.segments, *new))
+        for segment in line.segments:
+            self._line_of[segment.id] = len(self._lines)
+        self._lines.append(line)
+
+    def takes(self, coupler: CouplerDevice, segment: Ref) -> bool:
+        """Whether the copy of a ``coupler`` can go to the segment."""
+        try:
+            check_coupler(
+                self._lines,
+                self._segment_id(segment),
+                coupler,
+                "",
+                ip_routers=self._ip_routers,
+            )
+        except MediumError:
+            return False
+        return True
+
+    def add(self, source: Device, segment: Ref, number: int | None, index: int) -> None:
+        """The copy ``index`` (from 1) of a device, of ``source``, is on the segment."""
+        segment_id = self._segment_id(segment)
+        at = self._line_of[segment_id]
+        line = self._lines[at]
+        self._lines[at] = replace(
+            line,
+            segments=tuple(
+                replace(s, devices=(*s.devices, (-index, number)))
+                if s.id == segment_id
+                else s
+                for s in line.segments
+            ),
+        )
+        if source.id in self._ip_routers:
+            self._ip_routers.add(-index)
+
+    @staticmethod
+    def _segment_id(segment: Ref) -> int:
+        return segment[1] if segment[0] == "existing" else _new_id(segment[1])
+
+
+def _area_number(paster: Paster, plan: ExtendedCopyPlan, area: Ref) -> int:
+    if area[0] == "planned":
+        return plan.areas[area[1]].number or 0
+    return paster.row(Area, area[1]).address
+
+
+def _check_new_lines(paster: Paster, plan: ExtendedCopyPlan) -> None:
+    """Raise the ``MediumError`` that refuses one of the plan's new lines, made one after the
+    other as ``create_line`` of the project service does."""
+    lines = line_views(paster.installation())
+    for index, planned in enumerate(plan.lines):
+        if planned.lost or planned.area is None or planned.number is None:
+            continue
+        area = _area_number(paster, plan, planned.area)
+        medium = _segments(paster.row(Line, planned.source_id))[0].medium_type
+        segment = SegmentView(_new_id(index), 0, MEDIUM_TP)
+        line = LineView(_new_id(index), area, planned.number, planned.name, (segment,))
+        check_medium_change([*lines, line], segment.id, medium)
+        lines.append(replace(line, segments=(replace(segment, medium=medium),)))
+
+
+def _new_id(index: int) -> int:
+    """The id of the planned element ``index`` in a :class:`_PlannedTopology`."""
+    return -index - 1
+
+
 class _Planner:
     def __init__(
         self, paster: Paster, ids: Sequence[int], options: ExtendedCopyOptions
@@ -1121,8 +1233,6 @@ class _Planner:
         # The devices and functions copied.
         self._devices: list[Device] = []
         self._functions: list[Function] = []
-        # Whether a copy of a device can go to an existing segment (None: a new one) of a medium.
-        self._fitting: dict[tuple[int, int | None, str], bool] = {}
 
     def plan(self) -> ExtendedCopyPlan:
         if self._kind is SourceKind.GROUP_RANGES:
@@ -1137,6 +1247,7 @@ class _Planner:
                 self._lose_powerline_devices()
             self._plan_function_links()
             self._name_containers()
+            _check_new_lines(self._paster, self._plan)
         return self._plan
 
     # -- what is copied --------------------------------------------------------------------
@@ -1311,9 +1422,7 @@ class _Planner:
         return ref
 
     def _area_number(self, area: Ref) -> int:
-        if area[0] == "planned":
-            return self._plan.areas[area[1]].number or 0
-        return self._paster.row(Area, area[1]).address
+        return _area_number(self._paster, self._plan, area)
 
     def _line_copy(self, copy: int, line: Line, area: Ref | None) -> Ref | None:
         """The new line of copy ``copy`` for ``line`` in ``area``; None when it is lost. The
@@ -1359,7 +1468,11 @@ class _Planner:
         key = (copy, segment.id)
         if key in self._segment_copies:
             return self._segment_copies[key]
-        main = new_line and _segments(segment.line)[0].id == segment.id
+        first = _segments(segment.line)[0]
+        main = new_line and first.id == segment.id
+        if new_line and not main:
+            # A new line has a main segment, also when nothing copied is on it.
+            self._segment_copy(copy, first, line, True)
         planned = PlannedSegment(copy, segment.id, line, main, segment.name, lost=True)
         ref: Ref | None = None
         if line is not None and (
@@ -1457,6 +1570,7 @@ class _Planner:
         renamer = Renamer(page.rename)
         strategies: dict[Ref, AddressStrategy] = {}
         used: dict[Ref, set[int]] = {}
+        placed: list[tuple[PlannedDevice, Device]] = []
         for copy in range(1, self._options.count + 1):
             for source in self._devices:
                 if not self._paster.has_product_data(source):
@@ -1486,50 +1600,68 @@ class _Planner:
                     trade=self._device_trade(copy, source),
                 )
                 self._plan.devices.append(planned)
-                if segment is None:
-                    # Its area, line or segment is not created: nor is the device.
-                    if source.segment is not None:
-                        planned.lost = "place"
-                    continue
-                line = self._segment_line(segment)
-                if line is None:
+                placed.append((planned, source))
+        rules = {
+            program: self._paster.placement_rules(program)
+            for program in {source.hardware2program_ref_id for _, source in placed}
+        }
+        # The lines around a coupler count too. All areas, lines and segments are planned here,
+        # as they are made before the first device.
+        topology = (
+            _PlannedTopology(self._paster, self._plan)
+            if any(rule.coupler is not None for rule in rules.values())
+            else None
+        )
+        for index, (planned, source) in enumerate(placed, 1):
+            segment = planned.segment
+            if segment is None:
+                # Its area, line or segment is not created: nor is the device.
+                if source.segment is not None:
                     planned.lost = "place"
-                    continue
-                if not self._fits(source, segment):
-                    planned.segment = None
-                    planned.no_address = True
-                    continue
-                planned.line = line
-                strategy = strategies.get(line)
-                if strategy is None:
-                    # A new line starts with no numbers taken.
-                    used[line] = (
-                        self._paster.line_numbers_in_use(line[1])
-                        if line[0] == "existing"
-                        else set()
-                    )
-                    strategy = AddressStrategy(
-                        page.address, page.value, 1, 255, used[line]
-                    )
-                    strategies[line] = strategy
-                if (
-                    source.address == 0
-                    and 0 not in used[line]
-                    and self._is_main_segment(segment)
-                ):
-                    # A coupler keeps the number 0 in its line while no other has it.
-                    used[line].add(0)
-                    planned.number = 0
-                    planned.address = f"{self._line_text(line)}.0"
-                    continue
+                continue
+            line = self._segment_line(segment)
+            if line is None:
+                planned.lost = "place"
+                continue
+            rule = rules[source.hardware2program_ref_id]
+            if not rule.fits(self._segment_medium(segment)) or (
+                topology is not None
+                and rule.coupler is not None
+                and not topology.takes(rule.coupler, segment)
+            ):
+                planned.segment = None
+                planned.no_address = True
+                continue
+            planned.line = line
+            strategy = strategies.get(line)
+            if strategy is None:
+                # A new line starts with no numbers taken.
+                used[line] = (
+                    self._paster.line_numbers_in_use(line[1])
+                    if line[0] == "existing"
+                    else set()
+                )
+                strategy = AddressStrategy(page.address, page.value, 1, 255, used[line])
+                strategies[line] = strategy
+            if (
+                source.address == 0
+                and 0 not in used[line]
+                and self._is_main_segment(segment)
+            ):
+                # A coupler keeps the number 0 in its line while no other has it.
+                used[line].add(0)
+                taken = Taken(0)
+            else:
                 taken = strategy.take(source.id, source.address or 0)
-                if taken is None:
-                    # No number left in the line: the copy has no individual address.
-                    planned.no_address = True
-                else:
-                    planned.number = taken.number
-                    planned.fallback = taken.fallback
-                    planned.address = f"{self._line_text(line)}.{taken.number}"
+            if taken is None:
+                # No number left in the line: the copy has no individual address.
+                planned.no_address = True
+            else:
+                planned.number = taken.number
+                planned.fallback = taken.fallback
+                planned.address = f"{self._line_text(line)}.{taken.number}"
+            if topology is not None:
+                topology.add(source, segment, planned.number, index)
         # Renamed in the order of their new addresses, the counter starting over per line.
         renamed = [d for d in self._plan.devices if not d.lost]
 
@@ -1546,17 +1678,6 @@ class _Planner:
             renamer=renamer,
             apply=self._rename_device(renamer),
         )
-
-    def _fits(self, source: Device, segment: Ref) -> bool:
-        """Whether a copy of ``source`` can go to the segment, by its medium."""
-        medium = self._segment_medium(segment)
-        existing = segment[1] if segment[0] == "existing" else None
-        key = (source.id, existing, medium)
-        fits = self._fitting.get(key)
-        if fits is None:
-            fits = self._paster.fits(source, existing, medium)
-            self._fitting[key] = fits
-        return fits
 
     @staticmethod
     def _rename_device(
@@ -2272,7 +2393,8 @@ def plan_extended_copy(
 ) -> ExtendedCopyPlan:
     """What copying the elements ``ids`` of ``options.source`` with ``options`` creates
     (nothing is changed). Raises ``CopyOptionsError`` for options that cannot be used,
-    ``KeyError`` for an unknown element or target."""
+    ``KeyError`` for an unknown element or target, ``MediumError`` when an area does not allow
+    the medium of a new line."""
     return _Planner(paster, ids, options.validated().effective()).plan()
 
 

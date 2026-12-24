@@ -823,7 +823,7 @@ def _listed_group_addresses(listed: str) -> list[int]:
     return sorted(addresses)
 
 
-def _line_views(
+def line_views(
     installation: Installation, line_names: Mapping[int, str] | None = None
 ) -> list[LineView]:
     """The installation's lines as the medium rules see them; a line without a name of its own
@@ -1602,7 +1602,7 @@ class ProjectService:
         state = self._state(project_id)
         lines = [
             view
-            for view in _line_views(self._installation(state, installation))
+            for view in line_views(self._installation(state, installation))
             if (view.area, view.address) != (area_address, line_address)
         ]
         trial = LineView(
@@ -1669,7 +1669,7 @@ class ProjectService:
         segment = self._state(project_id).session.get(Segment, segment_id)
         if segment is None:
             raise KeyError(f"No segment with id {segment_id}")
-        lines = _line_views(segment.line.area.installation, line_names)
+        lines = line_views(segment.line.area.installation, line_names)
         check_coupler(
             lines,
             segment_id,
@@ -1788,7 +1788,7 @@ class ProjectService:
         segment = state.session.get(Segment, segment_id)
         if segment is None:
             raise KeyError(f"No segment with id {segment_id}")
-        lines = _line_views(segment.line.area.installation)
+        lines = line_views(segment.line.area.installation)
         if address is None:
             used = {
                 s.domain_address
@@ -1837,7 +1837,7 @@ class ProjectService:
         if segment.medium_type == medium_type:
             return
         installation = segment.line.area.installation
-        lines = _line_views(installation, line_names)
+        lines = line_views(installation, line_names)
         check_medium_change(lines, segment_id, medium_type, couplers, ip_routers)
         domains = domain_addresses(lines, segment_id, medium_type)
         events: list[Event] = [
@@ -6760,7 +6760,7 @@ class ProjectService:
         area = state.session.get(Area, area_id)
         if line is None or area is None:
             raise KeyError(f"No line {line_id} or area {area_id}")
-        lines = _line_views(area.installation, line_names)
+        lines = line_views(area.installation, line_names)
         view = next(v for v in lines if v.id == line_id)
         target_lines = [v for v in lines if v.area == area.address]
         check_line_move(view, target_lines, area.address)
@@ -6831,7 +6831,7 @@ class ProjectService:
         line = state.session.get(Line, line_id)
         if segment is None or line is None:
             raise KeyError(f"No segment {segment_id} or line {line_id}")
-        lines = _line_views(line.area.installation, line_names)
+        lines = line_views(line.area.installation, line_names)
         source = next(v for v in lines if v.id == segment.line_id)
         target = next(v for v in lines if v.id == line_id)
         view = next(s for s in source.segments if s.id == segment_id)

@@ -23,6 +23,7 @@ from editor_gui.plugins.project.space_text import space_error_text
 from editor_gui.plugins.project.strings import S
 from xknxeditor.proj import ProjectService as CoreService
 from xknxeditor.proj.core.addressing import GroupAddressStyle, format_ga
+from xknxeditor.proj.core.coupler_rules import PlacementRules
 from xknxeditor.proj.core.identity import qualified_com_object_ref
 from xknxeditor.proj.core.medium import MAX_LINES, MediumError
 from xknxeditor.proj.core.paste import (
@@ -77,8 +78,8 @@ CopyDevice = Callable[[Device, int | None, int | None, int | None], int | None]
 CopyGroups = Callable[[Device, int, Mapping[int, int]], None]
 # Whether the product data a copy of the device is made with is there.
 HasProductData = Callable[[Device], bool]
-# Whether a copy of the device can go to the segment (by its id; None: a new one) of the medium.
-Fits = Callable[[Device, int | None, str], bool]
+# What decides where a device of the hardware program (its ref id) may go.
+RulesOf = Callable[[str | None], PlacementRules]
 
 # The fields a copy takes over from its source, per kind.
 _DEVICE_FIELDS = (
@@ -224,8 +225,9 @@ class Paster:
     """Makes the copies of one paste (see the module) through the project service ``core``.
     ``pid`` is the open project, ``installation`` its installation, ``style`` its group
     address style; ``copy_device`` makes a device (see :data:`CopyDevice`), ``copy_groups``
-    completes it once it is linked (see :data:`CopyGroups`); ``has_product_data`` and ``fits``
-    tell beforehand what becomes of a copy."""
+    completes it once it is linked (see :data:`CopyGroups`); ``has_product_data`` and
+    ``placement_rules`` tell beforehand what becomes of a copy, ``ip_routers`` which devices are
+    KNXnet/IP routers."""
 
     def __init__(
         self,
@@ -237,7 +239,8 @@ class Paster:
         copy_device: CopyDevice,
         copy_groups: CopyGroups,
         has_product_data: HasProductData,
-        fits: Fits,
+        placement_rules: RulesOf,
+        ip_routers: Callable[[], set[int]],
     ) -> None:
         self._core = core
         self._pid = pid
@@ -248,7 +251,8 @@ class Paster:
         self._copy_device = copy_device
         self._copy_groups = copy_groups
         self.has_product_data = has_product_data
-        self.fits = fits
+        self.placement_rules = placement_rules
+        self.ip_routers = ip_routers
 
     @functools.cached_property
     def _early_flags(self) -> dict[int, set[str]]:
