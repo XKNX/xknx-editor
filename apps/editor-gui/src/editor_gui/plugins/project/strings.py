@@ -769,6 +769,22 @@ class ProjectStrings:
         )
 
     @property
+    def E64_PROGRAM(self) -> str:
+        return _("Program DCA State…")
+
+    @property
+    def E64_PROGRAM_CONFIRM(self) -> str:
+        return _(
+            "Program {device}? Its DALI configuration is replaced with the one saved in the project."
+        )
+
+    @property
+    def E64_PROGRAM_CHANGED(self) -> str:
+        return _(
+            "The project changed while the question was open. Nothing was programmed. Please try again."
+        )
+
+    @property
     def E64_IMPORTED(self) -> str:
         return _("DCA configuration imported.")
 
@@ -1040,6 +1056,26 @@ class ProjectStrings:
         return _(
             "Select the device type and enable a page in Parameters to edit its layout."
         )
+
+    @property
+    def MDT_UNSAVED_PAGES(self) -> str:
+        return _(
+            "Not saved yet: {pages}. These changes are lost when the project or the editor is closed."
+        )
+
+    @property
+    def MDT_PAGE_CHANGED(self) -> str:
+        return _(
+            "The stored page was changed meanwhile. Overwrite it with your changes, or discard them to see it."
+        )
+
+    @property
+    def MDT_OVERWRITE_PAGE(self) -> str:
+        return _("Overwrite Stored Page")
+
+    @property
+    def MDT_DISCARD_PAGE(self) -> str:
+        return _("Discard Changes")
 
     @property
     def MDT_PROGRAM_SYMBOLS(self) -> str:
@@ -1961,6 +1997,13 @@ class ProjectStrings:
         return _('"{link_all}" creates the group addresses and links them.')
 
     @property
+    def ML_GUIDE_CO_CO_4(self) -> str:
+        return _(
+            "Pairs that already share a group address are left out, unless you enter a new "
+            "one."
+        )
+
+    @property
     def ML_LINK_ALL_NAME(self) -> str:
         return _("Link All")
 
@@ -2122,6 +2165,15 @@ class ProjectStrings:
     @property
     def ML_COL_GA_NAME(self) -> str:
         return _("Group Address Name")
+
+    @property
+    def ML_COL_STATUS(self) -> str:
+        return _("Status")
+
+    @property
+    def ML_PAIR_LINKED(self) -> str:
+        """The state of a pair of objects, with the group addresses both are linked to."""
+        return _("Linked: {addresses}")
 
     @property
     def ML_TARGET_NONE(self) -> str:
@@ -5726,6 +5778,21 @@ class ProjectStrings:
             count,
         )
 
+    @property
+    def TOPOLOGY_DELETE_CONFIRM(self) -> str:
+        return _("Delete '{name}' and every device in it? This can be undone.")
+
+    def DELETE_LOADED_KEYS(self, count: int) -> str:
+        return _.plural(
+            "This also deletes the KNX Secure key of {count} device that was downloaded "
+            "securely. Without its key, the device can only be used again after a reset by "
+            "hand. Keep a copy of the project, or unload or reset the device first.",
+            "This also deletes the KNX Secure keys of {count} devices that were downloaded "
+            "securely. Without its key, a device can only be used again after a reset by "
+            "hand. Keep a copy of the project, or unload or reset these devices first.",
+            count,
+        )
+
     def HISTORY_EV_REMOVE_DEVICES(self, count: int) -> str:
         return _.plural(
             "Remove {count} device",
@@ -7217,6 +7284,28 @@ class ProjectStrings:
         return _("Assign the ECGs to groups above to define scenes.")
 
     @property
+    def DALI_SCENE_LEVELS_HINT(self) -> str:
+        return _(
+            "Only ticked levels are programmed. The gateway keeps all others as they are."
+        )
+
+    @property
+    def DALI_SCENE_LEVELS_HIDDEN(self) -> str:
+        return _("Levels of groups without a lamp are not programmed: {groups}")
+
+    @property
+    def DALI_GROUP_EDITS_LOST(self) -> str:
+        return _(
+            "The scan found another lamp or none at these numbers. Their group changes were dropped: {changes}"
+        )
+
+    @property
+    def DALI_SCAN_OUTDATED(self) -> str:
+        return _(
+            "The lamps may have new addresses now. Scan the bus before you program the groups."
+        )
+
+    @property
     def DALI_SCENE(self) -> str:
         return _("Scene")
 
@@ -8476,6 +8565,14 @@ class ProjectStrings:
     @property
     def SMARTTOUCH_REPAIRED(self) -> str:
         return _("The panel is repaired.")
+
+    @property
+    def SMARTTOUCH_REMOVES_LINKS(self) -> str:
+        return _("The change removes these group address links. Undo brings them back.")
+
+    @property
+    def SMARTTOUCH_CHANGED_MEANWHILE(self) -> str:
+        return _("The panel has changed meanwhile. Please try again.")
 
     @property
     def SMARTTOUCH_NOTHING_TO_REPAIR(self) -> str:

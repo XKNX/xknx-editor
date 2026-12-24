@@ -283,8 +283,10 @@ if TYPE_CHECKING:
     from editor_gui.plugins.keyring.service import KeyringService
     from editor_gui.plugins.project.project_diff import (
         DetailRow,
+        DeviceSnap,
     )
     from editor_gui.plugins.project.project_model import ProjectModelSnapshot
+    from editor_gui.plugins.project.project_snapshot import ProjectRead
     from editor_gui.programming_mdt import FirmwareReadTarget
     from xknxeditor.catalog import ProductSummary
     from xknxeditor.dali.report import DiagnosticReport
@@ -439,6 +441,17 @@ class RemovedLink:
     group_address: str  # e.g. "0/0/1 Light"
 
 
+class RemovesLinks(ValueError):
+    """A parameter change was refused, as it would remove ``links`` (see
+    :meth:`ProjectService.refuse_removed_links`)."""
+
+    def __init__(self, links: list[RemovedLink]) -> None:
+        super().__init__(
+            ", ".join(f"{link.group_object}: {link.group_address}" for link in links)
+        )
+        self.links = links
+
+
 @dataclass(frozen=True)
 class ChannelEdit[PrimaryResult]:
     """What "Apply Changes to All Channels" did, besides the edit of the parameter itself."""
@@ -496,9 +509,12 @@ class _DeviceInputs:
     project_code_page: Callable[[], str | None] | None = None
 
 
-def _compute_device(inputs: _DeviceInputs, app: Application) -> Device:
+def _compute_device(
+    inputs: _DeviceInputs, app: Application, *, release: bool = True
+) -> Device:
     """The device evaluated from ``app``; reads nothing from the project, so it runs on any
-    thread."""
+    thread. ``release``: drop its evaluator, else the caller does that once it has read what it
+    needs."""
     device = Device(
         node_id=inputs.node_id,
         name=inputs.name,
@@ -542,7 +558,8 @@ def _compute_device(inputs: _DeviceInputs, app: Application) -> Device:
     # per-device DynamicUI evaluator (~15 MB each) — it is rebuilt lazily only when a device
     # is inspected or edited. This keeps memory bounded to the active device.
     device.get_visible_com_objects()
-    device.release_dynamic_ui()
+    if release:
+        device.release_dynamic_ui()
     return device
 
 
@@ -1289,6 +1306,7 @@ class ProjectService(
         self._notices: list[tuple[str, str]] = []
         # Where the running edit collects the links it removes (see collect_removed_links).
         self._removed_links_seen: list[RemovedLink] | None = None
+        self._refuse_removed_links = False
         # What became of the local copy of the project closed last; None without one.
         self.last_write_back: WriteBack | None = None
         self._app_cache: dict[str, Application] = {}
@@ -2551,6 +2569,19 @@ class ProjectService(
             except Exception as exc:
                 self._log.debug("export inputs not cached", error=str(exc))
 
+    def calculated_devices(self) -> frozenset[int]:
+        """The devices whose calculation anew changed values that are not stored yet."""
+        with self._calculated_lock:
+            return frozenset(self._calculated_pending)
+
+    @io_guarded(lambda: None)
+    def calculate_first(self, node_id: int) -> None:
+        """Evaluate a device that was not evaluated since the project opened, whose calculation
+        anew changes values: they are then stored (see ``take_calculated_values``)."""
+        device = self.find_device_by_node_id(node_id)
+        if device is not None and device.calculate_anew:
+            _ = device.dynamic_ui
+
     def prepare_views(self) -> None:
         """Read what the views show right after a project opened, on the worker that opened it
         (behind its progress dialog): the first frame then finds it in the caches instead of
@@ -3078,6 +3109,9 @@ class ProjectService(
                     ),
                 )
             except Exception as e:
+                # A copy or a rebuild starts from the values before the calculation.
+                with self._calculated_lock:
+                    self._calculated_anew.discard(node_id)
                 self._log.warning(
                     "calculated values not stored",
                     device_id=node_id,
@@ -3838,13 +3872,13 @@ class ProjectService(
 
     def _device_differences(
         self,
-        mine: tuple[_ProjectService, str, Any],
-        theirs: tuple[_ProjectService, str, Any],
+        mine: "tuple[ProjectRead, DeviceSnap]",
+        theirs: "tuple[ProjectRead, DeviceSnap]",
         resolve_app: "Callable[[str | None, str | None], Application | None]",
     ) -> "list[DetailRow]":
         """The parameters and group objects in which a device differs between two projects,
-        each given as (service, project id, device row), as Compare Devices shows them; none
-        when either device cannot be built from its application."""
+        each given as (project, device), as Compare Devices shows them; none when either device
+        cannot be built from its application."""
         from editor_gui.plugins.project.device_diff import (
             DeviceSnapshot,
             diff_devices,
@@ -3852,37 +3886,25 @@ class ProjectService(
         )
         from editor_gui.plugins.project.project_diff import DetailRow
 
-        def snapshot(svc: _ProjectService, pid: str, row: Any) -> DeviceSnapshot | None:
-            if row is None:
-                return None
+        def snapshot(read: "ProjectRead", snap: "DeviceSnap") -> DeviceSnapshot | None:
+            row = read.rows[snap.id]
             app = resolve_app(
                 row.hardware2program_ref_id,
                 getattr(row, "application_program_ref_id", None),
             )
             if app is None:
                 return None
+            # Its evaluator is kept for reading the parameters: released, it would be built and
+            # evaluated a second time.
             device = _compute_device(
-                self._device_inputs(
-                    row,
-                    app.id,
-                    individual_address=svc.individual_address(pid, row.id) or "",
-                ),
+                self._device_inputs(row, app.id, individual_address=snap.ia),
                 app,
+                release=False,
             )
-
-            def links(db_id: int) -> list[tuple[int, bool]]:
-                return [
-                    (link.group_address_id, link.is_sending)
-                    for link in svc.com_object_links(pid, db_id)
-                ]
-
-            def address(ga_id: int) -> str:
-                try:
-                    return svc.group_address(pid, ga_id).text
-                except KeyError:
-                    return ""
-
-            return snapshot_device(device, links, address)
+            try:
+                return snapshot_device(device, read.links_of, read.address)
+            finally:
+                device.release_dynamic_ui()
 
         a = snapshot(*mine)
         b = snapshot(*theirs)
@@ -4619,6 +4641,8 @@ class ProjectService(
             raise ValueError(reason)
         if target is not None:
             device.last_lost_links = self._removed_links(device, target)
+            if self._refuse_removed_links and device.last_lost_links:
+                raise RemovesLinks(self._links_as_shown(device))
         step()
         self._report_removed_links(device)
         self._forget_replaced_inputs(device, changes)
@@ -4668,20 +4692,35 @@ class ProjectService(
         finally:
             self._removed_links_seen = outer
 
-    def _report_removed_links(self, device: Device) -> None:
-        """Log the links the change just stored removed, and add them to those collected."""
-        if not device.last_lost_links:
-            return
+    @contextlib.contextmanager
+    def refuse_removed_links(self) -> Generator[None]:
+        """Refuse a parameter change made inside that would remove group address links: it raises
+        :class:`RemovesLinks` and changes nothing, so that the user can be asked first."""
+        outer, self._refuse_removed_links = self._refuse_removed_links, True
+        try:
+            yield
+        finally:
+            self._refuse_removed_links = outer
+
+    def _links_as_shown(self, device: Device) -> list[RemovedLink]:
+        """The device's ``last_lost_links`` as the user reads them."""
         objects = {co.id: co for co in device.com_objects}
-        removed: list[RemovedLink] = []
+        links: list[RemovedLink] = []
         for link in device.last_lost_links:
             group = self.get_group_address(link["group_address_id"])
-            removed.append(
+            links.append(
                 RemovedLink(
                     _object_history_target(device, objects[link["com_object_ref_id"]]),
                     f"{group.address} {group.name}".strip() if group else "?",
                 )
             )
+        return links
+
+    def _report_removed_links(self, device: Device) -> None:
+        """Log the links the change just stored removed, and add them to those collected."""
+        if not device.last_lost_links:
+            return
+        removed = self._links_as_shown(device)
         self._log.info(
             "parameter change removed links",
             device=device.node_id,
@@ -7323,6 +7362,16 @@ class ProjectService(
             self._svc.require_unchanged(self._pid)
 
     @contextlib.contextmanager
+    def keep_used_addresses(self) -> Generator[None]:
+        """For many edits in a row that are not :meth:`one_undo_step`: finding the next free group
+        address reads those in use only once."""
+        if self._pid is None:
+            yield
+            return
+        with self._svc.keep_used_addresses(self._pid):
+            yield
+
+    @contextlib.contextmanager
     def rollback_on_error(
         self, *, enabled: bool = True, group: bool = False
     ) -> Generator[None]:
@@ -7400,6 +7449,7 @@ class ProjectService(
         try:
             with (
                 self._svc.keep_security_tables(pid),
+                self._svc.keep_used_addresses(pid),
                 self.rollback_on_error(enabled=atomic, group=True),
             ):
                 yield

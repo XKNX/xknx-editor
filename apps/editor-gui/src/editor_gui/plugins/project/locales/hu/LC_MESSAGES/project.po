@@ -1878,6 +1878,18 @@ msgstr "Csoportok programozása…"
 msgid "Scenes"
 msgstr "Jelenetek"
 
+msgid "Only ticked levels are programmed. The gateway keeps all others as they are."
+msgstr "Csak a bejelölt értékek kerülnek programozásra. Az összes többi változatlan marad az átjáróban."
+
+msgid "Levels of groups without a lamp are not programmed: {groups}"
+msgstr "A lámpa nélküli csoportok értékei nem kerülnek programozásra: {groups}"
+
+msgid "The scan found another lamp or none at these numbers. Their group changes were dropped: {changes}"
+msgstr "Az átvizsgálás ezeknél a számoknál másik lámpát talált, vagy egyet sem. A csoportmódosításaik elvesztek: {changes}"
+
+msgid "The lamps may have new addresses now. Scan the bus before you program the groups."
+msgstr "A lámpáknak most új címük lehet. A csoportok programozása előtt vizsgálja át a buszt."
+
 msgid "Assign the ECGs to groups above to define scenes."
 msgstr "A jelenetek megadásához rendelje fent csoportokhoz az előtéteket."
 
@@ -2419,6 +2431,15 @@ msgstr "Csatorna {n}"
 
 msgid "Program DCA State"
 msgstr "DCA-állapot programozása"
+
+msgid "Program DCA State…"
+msgstr "DCA-állapot programozása…"
+
+msgid "Program {device}? Its DALI configuration is replaced with the one saved in the project."
+msgstr "Programozza a következőt: {device}? Az eszköz DALI-konfigurációját a projektben mentett konfiguráció váltja fel."
+
+msgid "The project changed while the question was open. Nothing was programmed. Please try again."
+msgstr "A projekt megváltozott, amíg a kérdés nyitva volt. Semmi sem lett beprogramozva. Próbálja újra."
 
 msgid "Sends the DALI device settings to the gateway as property values."
 msgstr "A DALI-készülékbeállításokat tulajdonságértékekként küldi az átjárónak."
@@ -3333,6 +3354,14 @@ msgid_plural "Added {count} group addresses to '{target}'."
 msgstr[0] "{count} csoportcím hozzáadva ide: „{target}”."
 msgstr[1] "{count} csoportcím hozzáadva ide: „{target}”."
 
+msgid "Delete '{name}' and every device in it? This can be undone."
+msgstr "Törli ezt: „{name}”, a benne lévő összes készülékkel együtt? Ez visszavonható."
+
+msgid "This also deletes the KNX Secure key of {count} device that was downloaded securely. Without its key, the device can only be used again after a reset by hand. Keep a copy of the project, or unload or reset the device first."
+msgid_plural "This also deletes the KNX Secure keys of {count} devices that were downloaded securely. Without its key, a device can only be used again after a reset by hand. Keep a copy of the project, or unload or reset these devices first."
+msgstr[0] "Ez {count} biztonságosan letöltött készülék KNX Secure kulcsát is törli. A kulcsa nélkül egy készülék csak kézi alaphelyzetbe állítás után használható újra. Őrizze meg a projekt egy másolatát, vagy előbb ürítse ki vagy állítsa alaphelyzetbe a készüléket."
+msgstr[1] "Ez {count} biztonságosan letöltött készülék KNX Secure kulcsát is törli. A kulcsa nélkül egy készülék csak kézi alaphelyzetbe állítás után használható újra. Őrizze meg a projekt egy másolatát, vagy előbb ürítse ki vagy állítsa alaphelyzetbe a készüléket."
+
 msgid "Remove {count} device"
 msgid_plural "Remove {count} devices"
 msgstr[0] "{count} készülék eltávolítása"
@@ -3709,6 +3738,18 @@ msgstr "Szín"
 
 msgid "Transparency"
 msgstr "Átlátszóság"
+
+msgid "Not saved yet: {pages}. These changes are lost when the project or the editor is closed."
+msgstr "Még nincs mentve: {pages}. Ezek a módosítások elvesznek a projekt vagy a szerkesztő bezárásakor."
+
+msgid "The stored page was changed meanwhile. Overwrite it with your changes, or discard them to see it."
+msgstr "A mentett oldal időközben megváltozott. Írd felül a módosításaiddal, vagy vesd el őket a megtekintéséhez."
+
+msgid "Overwrite Stored Page"
+msgstr "Mentett oldal felülírása"
+
+msgid "Discard Changes"
+msgstr "Módosítások elvetése"
 
 msgid "Program Symbols…"
 msgstr "Szimbólumok programozása…"
@@ -5115,6 +5156,12 @@ msgstr "Visszaállítja a panel összes paraméterét az alapértékére? Az esz
 msgid "The panel is repaired."
 msgstr "A panel kijavítva."
 
+msgid "The change removes these group address links. Undo brings them back."
+msgstr "A módosítás eltávolítja ezeket a csoportcím-kapcsolatokat. A Visszavonás visszaállítja őket."
+
+msgid "The panel has changed meanwhile. Please try again."
+msgstr "A panel időközben megváltozott. Próbálja újra."
+
 msgid "There was nothing to repair."
 msgstr "Nem volt mit javítani."
 
@@ -5829,3 +5876,9 @@ msgstr "A projektet nem sikerült ide írni: {home}: {error}\nA módosításai m
 
 msgid "{home} was changed elsewhere while the project was open, so it was not overwritten. Your changes are kept in the editor's local copy. Open the project again to choose between the two versions."
 msgstr "Ez a fájl máshol módosult, miközben a projekt nyitva volt, ezért nem lett felülírva: {home}. A módosításai megmaradnak a szerkesztő helyi másolatában. Nyissa meg újra a projektet, és válasszon a két változat közül."
+
+msgid "Linked: {addresses}"
+msgstr "Összekapcsolva: {addresses}"
+
+msgid "Pairs that already share a group address are left out, unless you enter a new one."
+msgstr "A már közös csoportcímmel rendelkező párok kimaradnak, hacsak nem ad meg új címet."

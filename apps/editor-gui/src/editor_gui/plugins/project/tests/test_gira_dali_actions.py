@@ -73,7 +73,7 @@ async def test_programming_requires_confirmation_and_syncs_readback(
         else S.GIRA_DALI_CONFIRM_PROGRAM_GROUPS
     )
     choice = 1
-    monkeypatch.setattr(ui, "dialog_buttons", lambda *_: choice)
+    monkeypatch.setattr(ui, "dialog_buttons", lambda *_, **__: choice)
     window.frame(button)
     assert prompt in window.messages
     assert not window.pending and not window.edits
@@ -176,7 +176,7 @@ async def test_window_search_new_warns_on_project_id_mismatch(
     window.frame(S.SIEMENS_DALI_SCAN_BUS)
     await window.execute(writes=False)
     choice = 1
-    monkeypatch.setattr(ui, "dialog_buttons", lambda *_: choice)
+    monkeypatch.setattr(ui, "dialog_buttons", lambda *_, **__: choice)
     window.frame(S.GIRA_DALI_SEARCH_NEW)
     assert S.GIRA_DALI_PROJECT_ID_MISMATCH in window.messages
     assert S.GIRA_DALI_CONFIRM_SEARCH_NEW in window.messages

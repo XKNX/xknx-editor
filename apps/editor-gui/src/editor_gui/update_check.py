@@ -144,7 +144,8 @@ def fetch_update(current: str, *, timeout: float = 10.0) -> UpdateInfo | None:
         with urllib.request.urlopen(req, timeout=timeout) as resp:
             payload = json.loads(resp.read())
     except Exception as e:
-        raise UpdateCheckError(str(e)) from e
+        # Some errors have no text; without one the check would count as successful.
+        raise UpdateCheckError(str(e) or type(e).__name__) from e
     if not isinstance(payload, list):
         raise UpdateCheckError("unexpected answer from GitHub")
     typed = cast("list[Any]", payload)

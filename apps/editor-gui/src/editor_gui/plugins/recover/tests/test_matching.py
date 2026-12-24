@@ -89,7 +89,11 @@ def identify(
     catalog: Any, mask: int = 0x0013, master: MasterData | None = None
 ) -> tuple[RecoverService, RecoverEntry]:
     service = RecoverService(
-        SimpleNamespace(catalog=catalog, connection=SimpleNamespace(master=master))
+        SimpleNamespace(
+            catalog=catalog,
+            connection=SimpleNamespace(master=master),
+            project=SimpleNamespace(download_generation=0),
+        )
     )
     entry = RecoverEntry("1.1.5", mask, app_id=AppId("M-0002", 0x6322, 0x23))
     service.entries = [entry]
@@ -213,9 +217,14 @@ def test_candidate_change_guards() -> None:
     service, entry = identify(Catalog(product()), master=master_data())
     with pytest.raises(ValueError, match="out of range"):
         service.choose_candidate(entry.address, -1)
-    entry.applied = True
-    with pytest.raises(ValueError, match="scan again"):
+    project = SimpleNamespace(download_generation=1)
+    service._api.project = project  # type: ignore[assignment]
+    entry.applied, entry.session = True, 1
+    with pytest.raises(ValueError, match="in the open project"):
         service.choose_candidate(entry.address, 0)
+    # Added to another project than the one open now.
+    project.download_generation = 2
+    service.choose_candidate(entry.address, 0)
 
 
 def test_candidates_are_named_in_the_product_language_in_an_order_of_their_own() -> (

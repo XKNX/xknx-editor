@@ -1940,6 +1940,18 @@ msgstr "Програмувати групи…"
 msgid "Scenes"
 msgstr "Сцени"
 
+msgid "Only ticked levels are programmed. The gateway keeps all others as they are."
+msgstr "Програмуються лише позначені значення. Усі інші залишаються в шлюзі без змін."
+
+msgid "Levels of groups without a lamp are not programmed: {groups}"
+msgstr "Значення груп без світильників не програмуються: {groups}"
+
+msgid "The scan found another lamp or none at these numbers. Their group changes were dropped: {changes}"
+msgstr "Під час сканування за цими номерами знайдено інший світильник або жодного. Їхні зміни груп відкинуто: {changes}"
+
+msgid "The lamps may have new addresses now. Scan the bus before you program the groups."
+msgstr "Тепер світильники можуть мати нові адреси. Проскануйте шину перед програмуванням груп."
+
 msgid "Assign the ECGs to groups above to define scenes."
 msgstr "Щоб визначити сцени, призначте ЕПРА групам вище."
 
@@ -2395,6 +2407,15 @@ msgstr "У застосунку немає статичних параметрі
 
 msgid "Program DCA State"
 msgstr "Запрограмувати стан DCA"
+
+msgid "Program DCA State…"
+msgstr "Запрограмувати стан DCA…"
+
+msgid "Program {device}? Its DALI configuration is replaced with the one saved in the project."
+msgstr "Запрограмувати {device}? Конфігурацію DALI пристрою буде замінено збереженою в проєкті."
+
+msgid "The project changed while the question was open. Nothing was programmed. Please try again."
+msgstr "Проєкт змінився, поки запитання було відкрите. Нічого не запрограмовано. Спробуйте ще раз."
 
 msgid "Sends the DALI device settings to the gateway as property values."
 msgstr "Надсилає налаштування пристроїв DALI до шлюзу як значення властивостей."
@@ -3329,6 +3350,15 @@ msgstr[0] "Додано {count} групову адресу до '{target}'."
 msgstr[1] "Додано {count} групові адреси до '{target}'."
 msgstr[2] "Додано {count} групових адрес до '{target}'."
 
+msgid "Delete '{name}' and every device in it? This can be undone."
+msgstr "Видалити «{name}» і всі пристрої всередині? Цю дію можна скасувати."
+
+msgid "This also deletes the KNX Secure key of {count} device that was downloaded securely. Without its key, the device can only be used again after a reset by hand. Keep a copy of the project, or unload or reset the device first."
+msgid_plural "This also deletes the KNX Secure keys of {count} devices that were downloaded securely. Without its key, a device can only be used again after a reset by hand. Keep a copy of the project, or unload or reset these devices first."
+msgstr[0] "При цьому буде видалено й ключ KNX Secure {count} пристрою, завантаженого захищено. Без свого ключа пристрій можна знову використовувати лише після скидання вручну. Збережіть копію проєкту або спершу вивантажте чи скиньте пристрій."
+msgstr[1] "При цьому буде видалено й ключі KNX Secure {count} пристроїв, завантажених захищено. Без свого ключа пристрій можна знову використовувати лише після скидання вручну. Збережіть копію проєкту або спершу вивантажте чи скиньте ці пристрої."
+msgstr[2] "При цьому буде видалено й ключі KNX Secure {count} пристроїв, завантажених захищено. Без свого ключа пристрій можна знову використовувати лише після скидання вручну. Збережіть копію проєкту або спершу вивантажте чи скиньте ці пристрої."
+
 msgid "Remove {count} device"
 msgid_plural "Remove {count} devices"
 msgstr[0] "Видалити {count} пристрій"
@@ -3739,6 +3769,18 @@ msgstr "Колір"
 
 msgid "Transparency"
 msgstr "Прозорість"
+
+msgid "Not saved yet: {pages}. These changes are lost when the project or the editor is closed."
+msgstr "Ще не збережено: {pages}. Ці зміни буде втрачено після закриття проєкту або редактора."
+
+msgid "The stored page was changed meanwhile. Overwrite it with your changes, or discard them to see it."
+msgstr "Збережена сторінка тим часом змінилася. Перезапишіть її своїми змінами або скасуйте їх, щоб побачити її."
+
+msgid "Overwrite Stored Page"
+msgstr "Перезаписати збережену сторінку"
+
+msgid "Discard Changes"
+msgstr "Скасувати зміни"
 
 msgid "Program Symbols…"
 msgstr "Запрограмувати символи…"
@@ -5147,6 +5189,12 @@ msgstr "Скинути всі параметри панелі до значен�
 msgid "The panel is repaired."
 msgstr "Панель виправлено."
 
+msgid "The change removes these group address links. Undo brings them back."
+msgstr "Зміна видалить ці зв’язки групових адрес. Команда «Відмінити» відновить їх."
+
+msgid "The panel has changed meanwhile. Please try again."
+msgstr "Панель тим часом змінилася. Спробуйте ще раз."
+
 msgid "There was nothing to repair."
 msgstr "Не було чого виправляти."
 
@@ -5862,3 +5910,9 @@ msgstr "Не вдалося записати проєкт у {home}: {error}\nВ
 
 msgid "{home} was changed elsewhere while the project was open, so it was not overwritten. Your changes are kept in the editor's local copy. Open the project again to choose between the two versions."
 msgstr "Файл {home} було змінено в іншому місці, поки проєкт був відкритий, тому його не перезаписано. Ваші зміни збережено в локальній копії редактора. Відкрийте проєкт знову, щоб вибрати одну з двох версій."
+
+msgid "Linked: {addresses}"
+msgstr "Зв'язані: {addresses}"
+
+msgid "Pairs that already share a group address are left out, unless you enter a new one."
+msgstr "Пари, які вже мають спільну групову адресу, пропускаються, якщо не ввести нову."
