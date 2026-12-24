@@ -257,6 +257,37 @@ def test_application_that_fails_to_load_leaves_its_devices_unloaded(
     proj.close()
 
 
+def test_an_application_that_failed_to_load_once_is_shown_later(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    cat, path, ids = _project(tmp_path)
+    load = cat._service.load_application
+    failures = [OSError("not readable just now")]
+
+    def once(*args: Any) -> Any:
+        if failures:
+            raise failures.pop()
+        return load(*args)
+
+    monkeypatch.setattr(cat._service, "load_application", once)
+    proj = _service(cat)
+    proj.open(path)
+
+    def ready(node_id: int) -> bool:
+        device = proj.find_device_by_node_id(node_id)
+        return device is not None and proj.application_ready(device)
+
+    for node_id in ids:
+        _wait(lambda n=node_id: ready(n))
+        device = proj.find_device_by_node_id(node_id)
+        assert device is not None
+        # Evaluated anew the next time it is shown.
+        device.release_dynamic_ui()
+        _wait(lambda n=node_id: ready(n))
+    assert failures == []
+    proj.close()
+
+
 def test_failed_application_drops_every_cached_wrapper_of_that_id(
     tmp_path: Path,
 ) -> None:

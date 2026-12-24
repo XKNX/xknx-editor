@@ -384,6 +384,48 @@ def test_an_edited_device_stays_shown(proj: ProjectService, gate: _Gate) -> None
     assert _device(proj, shown).get_param_value(ENABLED) == "1"
 
 
+def test_only_the_devices_shown_stay_evaluated(proj: ProjectService) -> None:
+    """Those selected with another application are not shown, and none is once another device is
+    selected."""
+    nodes = [_add(proj, str(n)) for n in range(3)]
+    other = _add(proj, "Other")
+    proj.set_resident_devices(1)
+    proj.set_multi_selection(nodes[0], nodes)
+    for node_id in nodes:
+        proj.set_param(_device(proj, node_id), ENABLED, "1")
+    assert all(_device(proj, n).evaluated for n in nodes)
+    proj.release_unused_dynamic_ui()
+    proj.release_unused_dynamic_ui()
+    assert all(_device(proj, n).evaluated for n in nodes)
+    proj.set_multi_selection(other, [other])
+    for _frame in range(3):
+        proj.release_unused_dynamic_ui()
+    assert not any(_device(proj, n).evaluated for n in nodes)
+
+
+def test_a_refused_edit_leaves_the_device_shown(
+    proj: ProjectService, gate: _Gate
+) -> None:
+    """The device is then built again from its snapshot, which has no evaluation."""
+    node_id = _add(proj)
+    proj.set_multi_selection(node_id, [node_id])
+    _device(proj, node_id).get_ui()
+    restored = _device(proj, node_id)
+    evaluate = proj._build_device
+
+    def from_snapshot(row: object) -> Device | None:
+        device = evaluate(row)
+        assert device is not None
+        device.release_dynamic_ui()
+        return device
+
+    proj._build_device = from_snapshot  # type: ignore[method-assign]
+    proj._refresh_device(node_id)
+    device = _device(proj, node_id)
+    assert device is not restored and device.evaluated
+    assert "device-load" not in gate.threads
+
+
 class _Loads:
     """Loads that wait, by the name of the device, in the order they began."""
 

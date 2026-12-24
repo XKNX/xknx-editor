@@ -1526,8 +1526,8 @@ class ProjectService(
         # between a few devices is instant instead of re-parsing each time. Older ones are released.
         self._dynui_lru: list[int] = []
         self._dynui_keep = 3
-        # Devices whose evaluated parameters were used since the last frame ended, and those
-        # outside the selection that were used in the frame before (see release_unused_dynamic_ui).
+        # Devices whose evaluated parameters were used since the last frame ended, and those used
+        # before and not released yet (see release_unused_dynamic_ui), by their object's identity.
         self._dynui_used: dict[int, Device] = {}
         self._dynui_idle: dict[int, Device] = {}
         self._navigation = _NavigationState()
@@ -3146,9 +3146,26 @@ class ProjectService(
         for i, d in enumerate(self._devices_cache):
             if d.node_id == node_id:
                 self._keep_rejected_inputs(d, rebuilt)
+                if d.evaluated and self._shown_in_editor(node_id, rebuilt.app):
+                    # Restored from its snapshot, as after a refused edit: its pages stay.
+                    rebuilt.dynamic_ui  # noqa: B018 - evaluates it
                 self._devices_cache[i] = rebuilt
                 self._object_index = None
                 return
+
+    def _shown_in_editor(self, node_id: int, app: Application | None) -> bool:
+        """Whether the editor shows the device, or did last: the selected one and those edited
+        together with it."""
+        if node_id in self._dynui_lru:
+            return True
+        if app is None or node_id not in self._selected_node_ids:
+            return False
+        return any(
+            d.node_id == self._selected_node_id
+            and d.app is not None
+            and d.app.id == app.id
+            for d in self._devices_cache or ()
+        )
 
     @staticmethod
     def _keep_rejected_inputs(replaced: Device, device: Device) -> None:
@@ -3740,11 +3757,12 @@ class ProjectService(
                     app=app.id,
                 )
             # A device that is shown would be evaluated again at once.
+            shown = self._shown_in_editor(row.id, app)
             device = _compute_device(
-                self._device_inputs(row, app.id),
-                app,
-                release=row.id not in {*self._dynui_lru, *self._selected_node_ids},
+                self._device_inputs(row, app.id), app, release=not shown
             )
+            if shown and device.evaluated:
+                self._note_dynamic_ui_use(device)
             self._build_keys[row.id] = _device_source_key(row)
             return device
         except Exception as e:
@@ -3967,7 +3985,8 @@ class ProjectService(
         if app is None or device.parameters_ready:
             return True
         with self._loading_lock:
-            failed = app.id in self._failed_loads
+            # Not once another load of it worked: its devices are then shown as any other.
+            failed = app.id in self._failed_loads and not app.loaded
             generation = self._load_generation
         if not failed:
             return self._device_loader.ready(
