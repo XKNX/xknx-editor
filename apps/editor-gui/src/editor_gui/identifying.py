@@ -1,36 +1,50 @@
 """What the editor started at a DALI gateway to find a device: a lamp that blinks, a sensor that
-identifies itself. It is stopped before the project closes, as nobody else would stop it.
+identifies itself. It is stopped before the project or the connection closes, as nobody else would
+stop it.
 
 An operation that starts or stops something is an :class:`IdentifyingOperation`. The connection
 service notes what such an operation started (:class:`Identifying`) and stops what is left when
-the project closes or the editor ends."""
+the project closes, the user disconnects or the editor ends."""
 
 from __future__ import annotations
 
 import asyncio
 import threading
 import time
-from collections.abc import Awaitable, Callable, Collection, Hashable, Mapping
+from collections.abc import (
+    Awaitable,
+    Callable,
+    Collection,
+    Coroutine,
+    Hashable,
+    Mapping,
+)
 from concurrent.futures import Future, wait
 from dataclasses import dataclass, field
-from typing import TYPE_CHECKING, Any, Literal
+from typing import TYPE_CHECKING, Any, Literal, Protocol
 
 if TYPE_CHECKING:
     from editor_gui.device import Device
     from editor_gui.plugins.connection.service import ConnectionService
 
-# How long closing waits for the gateways altogether. A gateway that is there answers in well
+# How long closing (the project or the connection) waits for the gateways altogether. A gateway that is there answers in well
 # under a second, also with KNX Data Secure or behind couplers. One that is not would take four
-# attempts of three seconds until it counts as unreachable, too long for closing a project.
+# attempts of three seconds until it counts as unreachable, too long for closing.
 STOP_TIMEOUT = 3.0
 # How long an operation that was given up may take on top to end its connection to the device, so
-# that nothing of it is sent once the project is closed.
+# that nothing of it is sent once the project or the connection is closed.
 _CANCEL_TIMEOUT = 0.5
 _POLL = 0.01
 
 # Sends the stop, on what the operation itself gets (a programmer or a commissioner).
 Stop = Callable[[Any], Awaitable[object]]
 RunnerKind = Literal["dali", "gira_dali", "siemens_dali"]
+
+
+class OnMainThread(Protocol):
+    """Runs a callable on the main thread and awaits its result."""
+
+    async def __call__[T](self, fn: Callable[[], T], /) -> T: ...
 
 
 @dataclass(frozen=True)
@@ -92,6 +106,9 @@ class Identifying:
             asyncio.Task[Any], tuple[asyncio.AbstractEventLoop, Gateway]
         ] = {}
         self._closings = 0
+        # How often everything was stopped, also before a disconnect: an operation that has not
+        # sent its start by then sends it no more.
+        self._stops = 0
 
     @property
     def closings(self) -> int:
@@ -105,13 +122,16 @@ class Identifying:
         identifies: Identifies | None = getattr(op, "identifies", None)
         if identifies is None:
             return op
-        closings = self._closings
+        stops = self._stops
+        begins = bool(identifies.starts) or identifies.until_canceled
 
         async def run(programmer: Any) -> Any:
             task = asyncio.current_task()
             with self._lock:
-                if closings != self._closings:
-                    raise asyncio.CancelledError("the project was closed")
+                if begins and stops != self._stops:
+                    raise asyncio.CancelledError(
+                        "the project or the connection was closed"
+                    )
                 # Noted before it is sent: it may have arrived also when no answer comes.
                 if identifies.starts:
                     self._active.setdefault(gateway, {}).update(identifies.starts)
@@ -143,6 +163,7 @@ class Identifying:
         an operation that uses the bus. Returns the gateways where it did not succeed."""
         with self._lock:
             self._closings += 1
+            self._stops += 1
             running = dict(self._until_canceled)
             if not self._active and not running:
                 return []
@@ -181,6 +202,115 @@ class Identifying:
             free = False
         return failed
 
+    def stop_before_disconnect(
+        self,
+        connection: ConnectionService,
+        find: Callable[[int], Device | None],
+        on_main_thread: OnMainThread,
+    ) -> Coroutine[Any, Any, list[Gateway]] | None:
+        """What to await on the bus loop before the open connection is closed: it stops everything
+        on that connection, as :meth:`stop_all` does and within the same time, but without holding
+        up the main thread, where the operations are started. It returns the gateways where that
+        did not succeed. None when nothing is to be stopped, or the connection sends nothing.
+
+        Called on the main thread while the connection still counts as connected. What could not
+        be stopped stays noted: the project is still open, so closing it tries again."""
+        with self._lock:
+            self._stops += 1
+            if not self._active and not self._until_canceled:
+                return None
+        if (
+            connection.xknx is None
+            or connection.interrupted
+            or connection.writes_blocked()
+        ):
+            return None
+        return self._stop_before_disconnect(connection, find, on_main_thread)
+
+    async def _stop_before_disconnect(
+        self,
+        connection: ConnectionService,
+        find: Callable[[int], Device | None],
+        on_main_thread: OnMainThread,
+    ) -> list[Gateway]:
+        deadline = time.monotonic() + STOP_TIMEOUT
+        with self._lock:
+            running = dict(self._until_canceled)
+        for task, (loop, _gateway) in running.items():
+            loop.call_soon_threadsafe(task.cancel)
+        # What the running operation starts or stops counts too.
+        await _until_free(connection, deadline)
+        with self._lock:
+            gateways = list(self._active)
+            failed = [
+                gateway
+                for task, (_loop, gateway) in running.items()
+                if task in self._until_canceled
+            ]
+        for left, gateway in zip(range(len(gateways), 0, -1), gateways, strict=True):
+            # A gateway that does not answer leaves the others their share of the time.
+            now = time.monotonic()
+            until = now + max(0.0, deadline - now) / left
+            if not await self._stop_gateway(
+                connection, gateway, find, on_main_thread, until
+            ):
+                failed.append(gateway)
+        return failed
+
+    async def _stop_gateway(
+        self,
+        connection: ConnectionService,
+        gateway: Gateway,
+        find: Callable[[int], Device | None],
+        on_main_thread: OnMainThread,
+        until: float,
+    ) -> bool:
+        """Whether nothing blinks at ``gateway`` any more, or it is not this gateway any more."""
+
+        def start() -> Future[Any] | None:
+            with self._lock:
+                stops = dict(self._active.get(gateway, {}))
+            device = find(gateway.node_id)
+            if not stops or device is None or not gateway.is_still(device):
+                # Stopped meanwhile, also by the project that closed.
+                done: Future[Any] = Future()
+                done.set_result(None)
+                return done
+            # Noted as stopped when it succeeds, as when the user stops it.
+            return _start_stop(
+                connection,
+                gateway,
+                device,
+                IdentifyingOperation(_sends(stops), Identifies(stops=tuple(stops))),
+            )
+
+        if not await _until_free(connection, until):
+            return False
+        try:
+            future = await asyncio.wait_for(
+                on_main_thread(start), max(0.0, until - time.monotonic())
+            )
+        except Exception:
+            return False
+        if future is None:
+            return False
+        waiting = asyncio.wrap_future(future)
+        await asyncio.wait([waiting], timeout=max(0.0, until - time.monotonic()))
+        if not waiting.done():
+            connection.cancel_operation(future)
+            await asyncio.wait([waiting], timeout=_CANCEL_TIMEOUT)
+            return False
+        return not waiting.cancelled() and waiting.exception() is None
+
+
+async def _until_free(connection: ConnectionService, until: float) -> bool:
+    """:func:`_wait_until_free` on the bus loop."""
+    while connection.busy_operation is not None:
+        if time.monotonic() >= until:
+            return False
+        await asyncio.sleep(_POLL)
+    return True
+
 
 def _wait_until_free(connection: ConnectionService, until: float) -> bool:
     """Whether no operation uses the bus, by ``until`` at the latest."""
@@ -191,13 +321,11 @@ def _wait_until_free(connection: ConnectionService, until: float) -> bool:
     return True
 
 
-def _stop(
-    connection: ConnectionService,
-    gateway: Gateway,
-    device: Device,
+def _sends(
     stops: Mapping[Hashable, Stop],
-    until: float,
-) -> bool:
+) -> Callable[[Any], Coroutine[Any, Any, None]]:
+    """The operation that sends all of ``stops``."""
+
     async def stop(programmer: Any) -> None:
         failed: Exception | None = None
         for send in stops.values():
@@ -209,9 +337,28 @@ def _stop(
         if failed is not None:
             raise failed
 
-    future: Future[Any] | None = connection.run_dali_while_closing(
-        gateway.kind, device, stop, channel=gateway.channel
+    return stop
+
+
+def _start_stop(
+    connection: ConnectionService,
+    gateway: Gateway,
+    device: Device,
+    op: Callable[[Any], Coroutine[Any, Any, Any]],
+) -> Future[Any] | None:
+    return connection.run_dali_while_closing(
+        gateway.kind, device, op, channel=gateway.channel
     )
+
+
+def _stop(
+    connection: ConnectionService,
+    gateway: Gateway,
+    device: Device,
+    stops: Mapping[Hashable, Stop],
+    until: float,
+) -> bool:
+    future = _start_stop(connection, gateway, device, _sends(stops))
     if future is None:
         return False
     if not wait([future], max(0.0, until - time.monotonic())).done:
