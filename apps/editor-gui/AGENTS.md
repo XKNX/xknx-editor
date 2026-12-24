@@ -61,7 +61,7 @@ Features live under `src/editor_gui/plugins/<name>/`, one directory per plugin. 
 - `strings.py` — user-facing strings for this plugin's i18n domain (see below)
 - `ui.py` — panel rendering, when the plugin owns a dockable panel
 
-Plugins are instantiated and wired directly in `main.py::KnxGuiApp.__init__` (menus, panels, shutdown order) — `base/registry.PluginRegistry` exists but isn't used for dynamic discovery yet.
+Plugins are instantiated and wired directly in `app/wiring.py::WiringMixin.__init__` (menus, panels, shutdown order) — `base/registry.PluginRegistry` exists but isn't used for dynamic discovery yet.
 
 Plugins that need to interact (e.g. the Monitor listening to the CEMI frames of the KNX connection) only do so through a shared service on `PluginAPI`, never by holding a reference to another plugin instance directly.
 
