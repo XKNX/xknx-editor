@@ -220,6 +220,9 @@ async def _restart_taken(
                 break
             # Of the question, or late of the restart, whose number it has. No answer: a device
             # that is still there acknowledges the question again, about as late as this time.
+            # Asked only once more: a lost restart stays unnoticed when its answer and this
+            # question (or its T_ACK) are lost as well, three losses in a row, as many as when
+            # both questions get lost. Another one would delay each device that is late.
             acknowledged = True
             waits = [loop.time() - begun + _RESTART_QUESTION_WAIT]
             await asyncio.wait({check.answer}, timeout=_RESTART_ANSWER_WAIT)
