@@ -5998,3 +5998,6 @@ msgstr "Oluşturulacak: {count}/{total}"
 
 msgid "Without a room: {count}"
 msgstr "Odasız: {count}"
+
+msgid "The connection to the interface was lost. Restore it and try again."
+msgstr "Arabirimle bağlantı kesildi. Bağlantıyı yeniden kurup tekrar deneyin."

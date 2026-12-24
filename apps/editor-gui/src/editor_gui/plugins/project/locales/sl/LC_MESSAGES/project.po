@@ -6153,3 +6153,6 @@ msgstr "Ustvarjeno bo: {count}/{total}"
 
 msgid "Without a room: {count}"
 msgstr "Brez prostora: {count}"
+
+msgid "The connection to the interface was lost. Restore it and try again."
+msgstr "Povezava z vmesnikom je bila prekinjena. Obnovite jo in poskusite znova."

@@ -6089,3 +6089,6 @@ msgstr "Vytvorí sa: {count}/{total}"
 
 msgid "Without a room: {count}"
 msgstr "Bez miestnosti: {count}"
+
+msgid "The connection to the interface was lost. Restore it and try again."
+msgstr "Spojenie s rozhraním bolo prerušené. Obnovte ho a skúste to znova."

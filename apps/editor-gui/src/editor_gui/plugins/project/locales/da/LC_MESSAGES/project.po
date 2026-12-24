@@ -5998,3 +5998,6 @@ msgstr "Oprettes: {count}/{total}"
 
 msgid "Without a room: {count}"
 msgstr "Uden rum: {count}"
+
+msgid "The connection to the interface was lost. Restore it and try again."
+msgstr "Forbindelsen til interfacet blev afbrudt. Genopret den, og prøv igen."

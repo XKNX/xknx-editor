@@ -922,6 +922,7 @@ class OperationsService:
         """Translated text of the download errors the editor explains itself."""
         from xknx.exceptions import ManagementConnectionTimeout
 
+        from editor_gui.plugins.connection.lost_connection import connection_lost
         from editor_gui.plugins.connection.service import DeviceCertificateRequired
         from xknxeditor.download.communication_path import (
             CommunicationPathError,
@@ -970,6 +971,9 @@ class OperationsService:
                     return S.RESET_REFUSED_TYPE
                 case code:
                     return S.RESET_REFUSED.format(code=code)
+        # A download that had begun writing also says what it left behind, below.
+        if connection_lost(error) and not isinstance(error, PartialDownloadError):
+            return S.CONNECTION_LOST
         if isinstance(error, ManagementConnectionTimeout):
             return S.DEVICE_NOT_RESPONDING.format(detail=str(error))
         if isinstance(error, PartialDownloadError) and error.__cause__ is not None:
@@ -1007,6 +1011,7 @@ class OperationsService:
         that found it before."""
         from xknx.exceptions import ManagementConnectionTimeout
 
+        from editor_gui.plugins.connection.lost_connection import connection_lost
         from editor_gui.plugins.connection.service import DeviceCertificateRequired
         from xknxeditor.download.errors import AddressInUseError
         from xknxeditor.download.mask_check import IncompatibleMaskVersion
@@ -1024,6 +1029,8 @@ class OperationsService:
             return None
         if isinstance(error, IncompatibleMaskVersion):
             return S.OTHER_DEVICE_TYPE_HINT
+        if connection_lost(error):
+            return None
         if confirmation_timed_out(error):
             return S.SLOW_CONNECTION_HINT
         if isinstance(error, ManagementConnectionTimeout):

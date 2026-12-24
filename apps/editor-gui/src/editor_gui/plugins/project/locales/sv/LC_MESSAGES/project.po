@@ -5998,3 +5998,6 @@ msgstr "Skapas: {count}/{total}"
 
 msgid "Without a room: {count}"
 msgstr "Utan rum: {count}"
+
+msgid "The connection to the interface was lost. Restore it and try again."
+msgstr "Anslutningen till gränssnittet bröts. Återställ den och försök igen."

@@ -5998,3 +5998,6 @@ msgstr "Luodaan: {count}/{total}"
 
 msgid "Without a room: {count}"
 msgstr "Ilman huonetta: {count}"
+
+msgid "The connection to the interface was lost. Restore it and try again."
+msgstr "Yhteys liitäntään katkesi. Palauta yhteys ja yritä uudelleen."

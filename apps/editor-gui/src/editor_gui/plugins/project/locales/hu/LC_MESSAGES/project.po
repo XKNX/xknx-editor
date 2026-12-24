@@ -6026,3 +6026,6 @@ msgstr "Létrejön: {count}/{total}"
 
 msgid "Without a room: {count}"
 msgstr "Helyiség nélkül: {count}"
+
+msgid "The connection to the interface was lost. Restore it and try again."
+msgstr "Megszakadt a kapcsolat az interfésszel. Állítsa helyre, majd próbálja újra."

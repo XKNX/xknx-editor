@@ -6067,3 +6067,6 @@ msgstr "Se crearán: {count}/{total}"
 
 msgid "Without a room: {count}"
 msgstr "Sin estancia: {count}"
+
+msgid "The connection to the interface was lost. Restore it and try again."
+msgstr "Se perdió la conexión con la interfaz. Restablézcala e inténtelo de nuevo."

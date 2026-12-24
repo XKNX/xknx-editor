@@ -5998,3 +5998,6 @@ msgstr "Opprettes: {count}/{total}"
 
 msgid "Without a room: {count}"
 msgstr "Uten rom: {count}"
+
+msgid "The connection to the interface was lost. Restore it and try again."
+msgstr "Forbindelsen til grensesnittet ble brutt. Gjenopprett den og prøv igjen."

@@ -6001,3 +6001,6 @@ msgstr "Θα δημιουργηθούν: {count}/{total}"
 
 msgid "Without a room: {count}"
 msgstr "Χωρίς δωμάτιο: {count}"
+
+msgid "The connection to the interface was lost. Restore it and try again."
+msgstr "Η σύνδεση με τη διεπαφή διακόπηκε. Αποκαταστήστε την και δοκιμάστε ξανά."

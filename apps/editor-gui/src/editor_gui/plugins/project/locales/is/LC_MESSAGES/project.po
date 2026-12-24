@@ -6024,3 +6024,6 @@ msgstr "Verður búið til: {count}/{total}"
 
 msgid "Without a room: {count}"
 msgstr "Án herbergis: {count}"
+
+msgid "The connection to the interface was lost. Restore it and try again."
+msgstr "Tengingin við viðmótið rofnaði. Komdu henni aftur á og reyndu aftur."

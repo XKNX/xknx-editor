@@ -6089,3 +6089,6 @@ msgstr "Se vor crea: {count}/{total}"
 
 msgid "Without a room: {count}"
 msgstr "Fără cameră: {count}"
+
+msgid "The connection to the interface was lost. Restore it and try again."
+msgstr "Conexiunea cu interfața s-a întrerupt. Restabiliți-o și încercați din nou."

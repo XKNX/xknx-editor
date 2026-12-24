@@ -6129,3 +6129,6 @@ msgstr "Werden erstellt: {count}/{total}"
 
 msgid "Without a room: {count}"
 msgstr "Ohne Raum: {count}"
+
+msgid "The connection to the interface was lost. Restore it and try again."
+msgstr "Die Verbindung zur Schnittstelle ist abgebrochen. Stellen Sie sie wieder her und versuchen Sie es erneut."

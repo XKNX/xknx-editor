@@ -5930,3 +5930,6 @@ msgstr "作成予定：{count}/{total}"
 
 msgid "Without a room: {count}"
 msgstr "部屋なし：{count}"
+
+msgid "The connection to the interface was lost. Restore it and try again."
+msgstr "インターフェースとの接続が切断されました。接続を復旧してから、もう一度お試しください。"

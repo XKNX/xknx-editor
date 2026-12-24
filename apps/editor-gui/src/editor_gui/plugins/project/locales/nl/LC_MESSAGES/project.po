@@ -6032,3 +6032,6 @@ msgstr "Wordt aangemaakt: {count}/{total}"
 
 msgid "Without a room: {count}"
 msgstr "Zonder kamer: {count}"
+
+msgid "The connection to the interface was lost. Restore it and try again."
+msgstr "De verbinding met de interface is verbroken. Herstel deze en probeer het opnieuw."

@@ -2255,7 +2255,9 @@ class ConnectionService(ConnectionStateMonitor):
                     traceback=_exc_traceback(exc),
                     shown=SHOWN_IN_OPERATIONS,
                 )
-                if confirmation_timed_out(exc):
+                if self._log_connection_lost(exc):
+                    pass
+                elif confirmation_timed_out(exc):
                     self._log.error(
                         "The interface did not confirm the frames in time; a slow "
                         "connection (a remote tunnel, a VPN) needs a longer Confirmation "
@@ -2283,6 +2285,20 @@ class ConnectionService(ConnectionStateMonitor):
         else:
             self._log.info("Programming complete")
             self._set_program_notice(True)
+
+    def _log_connection_lost(self, error: BaseException, **payload: Any) -> bool:
+        """Log that ``error`` comes from the lost connection to the interface; False when it
+        does not."""
+        from editor_gui.plugins.connection.lost_connection import connection_lost
+
+        if not connection_lost(error):
+            return False
+        self._log.error(
+            "The connection to the KNX interface was lost or closed during the operation",
+            shown=SHOWN_IN_OPERATIONS,
+            **payload,
+        )
+        return True
 
     def _set_program_notice(self, ok: bool | None) -> None:
         """``None`` takes back the notice of the operation before."""
@@ -2372,7 +2388,9 @@ class ConnectionService(ConnectionStateMonitor):
                 traceback=_exc_traceback(exc),
                 shown=SHOWN_IN_OPERATIONS,
             )
-            if isinstance(exc, ManagementConnectionError):
+            if not self._log_connection_lost(exc, address=address) and isinstance(
+                exc, ManagementConnectionError
+            ):
                 # A dry run still reads the live device over a point-to-point connection.
                 # No ACK means nothing answered at that individual address on the bus.
                 self._log.error(
@@ -2482,7 +2500,9 @@ class ConnectionService(ConnectionStateMonitor):
             error=str(exc),
             shown=SHOWN_IN_OPERATIONS,
         )
-        if isinstance(exc, ManagementConnectionError):
+        if not self._log_connection_lost(exc, address=address) and isinstance(
+            exc, ManagementConnectionError
+        ):
             self._log.error(
                 "Device did not respond on the bus — check it is powered and "
                 "reachable from this interface (line/coupler) at the address",

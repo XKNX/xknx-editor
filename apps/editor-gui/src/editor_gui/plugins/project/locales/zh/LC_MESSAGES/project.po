@@ -5929,3 +5929,6 @@ msgstr "将创建：{count}/{total}"
 
 msgid "Without a room: {count}"
 msgstr "无房间：{count}"
+
+msgid "The connection to the interface was lost. Restore it and try again."
+msgstr "与接口的连接已中断。请恢复连接后重试。"

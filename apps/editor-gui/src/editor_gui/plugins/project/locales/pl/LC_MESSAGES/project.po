@@ -6062,3 +6062,6 @@ msgstr "Do utworzenia: {count}/{total}"
 
 msgid "Without a room: {count}"
 msgstr "Bez pokoju: {count}"
+
+msgid "The connection to the interface was lost. Restore it and try again."
+msgstr "Połączenie z interfejsem zostało przerwane. Przywróć je i spróbuj ponownie."
