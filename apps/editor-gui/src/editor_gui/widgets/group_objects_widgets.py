@@ -406,7 +406,7 @@ class GroupObjectsTable:
         self._module_search = ""
         # The search above the table: only the objects with this text in a column show.
         self._object_search = ""
-        self._filter_device: Device | None = None
+        self._filter_node: int | None = None
         self._selected: set[str] = set()
         self._batch_template = "{object}"
         self._batch_start = ""
@@ -447,8 +447,11 @@ class GroupObjectsTable:
             self._picker_rows = None
             self._open_desc_popup = False
             self._desc_popup_device = self._desc_popup_co_id = None
-        if self._filter_device is not device:
-            self._filter_device = device
+            self._filter_node = None
+        # Its number, not its object: the device can be built again when its parameters are
+        # loaded, while its group objects are already searched.
+        if self._filter_node != device.node_id:
+            self._filter_node = device.node_id
             self._module_ids = None
             self._module_search = ""
             self._object_search = ""
@@ -456,7 +459,7 @@ class GroupObjectsTable:
             self._batch_open = False
         self._show_requested(device, get_links)
         self._render_module_filter(device)
-        if self._module_ids is not None:
+        if self._module_ids is not None and device.modules_known:
             visible = {
                 co.id for co in device.get_filtered_com_objects(list(self._module_ids))
             }
@@ -652,6 +655,14 @@ class GroupObjectsTable:
         table_header_menu()
 
     def _render_module_filter(self, device: Device) -> None:
+        if not device.modules_known:
+            # The device still loads: the filter's place, so the table does not move when it does.
+            imgui.set_next_item_width(max(px(80), imgui.get_content_region_avail().x))
+            imgui.begin_disabled()
+            if begin_combo("##module_filter", S.GROUP_OBJECTS_ALL_MODULES):
+                end_combo()
+            imgui.end_disabled()
+            return
         groups = device.get_com_object_modules()
         if not any(groups) and self._module_ids is None:
             return

@@ -568,7 +568,6 @@ def test_a_device_whose_application_loads_shows_no_fields(
     monkeypatch.setattr(window.panel, "_application_ready", lambda _d: ready[0])
     window.frames(2)
     assert window.shown_fields(nodes[0]) == set()
-    assert "editor_tab_params" not in window.rects
     ready[0] = True
     window.frames(2)
     assert window.shown_fields(nodes[0]) == {MODE, TIME, OTHER}

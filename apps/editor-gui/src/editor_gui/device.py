@@ -727,6 +727,23 @@ class Device:
         self._cached_visible_cos = result
         return result
 
+    @property
+    def known_com_objects(self) -> list[ComObject] | None:
+        """The visible group objects as far as they are known without evaluating the
+        parameters (from the device's snapshot, or an evaluation released since)."""
+        if self.native_objects is not None:
+            return self.native_objects
+        return self._cached_visible_cos
+
+    @property
+    def modules_known(self) -> bool:
+        """Whether the filter groups are known without evaluating the parameters."""
+        return (
+            self.native_objects is not None
+            or self._cached_modules is not None
+            or self.parameters_ready
+        )
+
     def get_com_object_modules(self) -> dict[str, str]:
         """Available KO filter groups as stable id -> label; empty id means no module."""
         groups = {group.id: group.name for group in self._com_object_modules()}
