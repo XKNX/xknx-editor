@@ -191,6 +191,8 @@ class RecoverPanel:
             imgui.text_wrapped(service.fetch_error)
         if service.apply_status:
             imgui.text_colored(status_color("success"), service.apply_status)
+        if warning := service.apply_warning():
+            imgui.text_colored(status_color("warning"), warning)
         if service.apply_error:
             imgui.text_colored(status_color("error"), service.apply_error)
 
@@ -247,15 +249,19 @@ class RecoverPanel:
                     ),
                     0,
                 )
+                # A device read already takes the products of the program it was read with.
+                possible = [service.can_choose(entry, item) for item in candidates]
                 imgui.begin_disabled(
-                    busy or entry.recovered is not None or entry.applied
+                    busy or service.is_applied(entry) or sum(possible) < 2
                 )
                 if begin_combo(f"##product{index}", candidates[current].label):
                     for candidate_index, candidate in enumerate(candidates):
+                        imgui.begin_disabled(not possible[candidate_index])
                         clicked, _ = imgui.selectable(
                             f"{candidate.label}##{candidate_index}",
                             current == candidate_index,
                         )
+                        imgui.end_disabled()
                         if clicked:
                             service.choose_candidate(entry.address, candidate_index)
                     end_combo()

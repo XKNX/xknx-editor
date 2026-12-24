@@ -16,6 +16,7 @@ from typing import TYPE_CHECKING, Any, cast, get_args
 
 from editor_gui.device_plugins import parameters_in_plugin
 from editor_gui.plugins.mcp.context import McpContext, make_tool, require_project
+from editor_gui.plugins.mcp.loaded_keys import removed_loaded_keys
 from editor_gui.plugins.mcp.tools import carel, smarttouch
 from editor_gui.plugins.mcp.tools.details import (
     CommentKind,
@@ -343,10 +344,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
     def _op_remove_device(p: dict[str, Any]) -> dict[str, Any]:
         node_id = _device(p).node_id
-        project.remove_device(node_id)
+        keys = removed_loaded_keys(project, lambda: project.remove_device(node_id))
         if node_id in project.selected_node_ids:
             project.set_multi_selection(None, [])
-        return {"node_id": node_id}
+        return {"node_id": node_id, "devices_with_loaded_key": keys}
 
     def _op_set_comment(p: dict[str, Any]) -> dict[str, Any]:
         kind = p["kind"]
@@ -851,8 +852,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         - move_device_to_segment: device, segment_id -> {node_id}; as
           project_move_device_to_segment (several devices, also from different lines, as one
           "Move to" of a multi-selection does).
-        - remove_device: device -> {node_id}; as project_remove_device (several devices in one
-          batch, as "Delete" of a multi-selection does).
+        - remove_device: device -> {node_id, devices_with_loaded_key}; as project_remove_device
+          (several devices in one batch, as "Delete" of a multi-selection does).
+          devices_with_loaded_key names the device when its KNX Secure key was deleted with it.
         - set_individual_address: device, address -> {node_id, address (as stored)}.
         - setup_plugin: device. Initialize the mapped native provider; returns lost_links.
         - import_stored_plugin_config: device. Convert a verified stored plugin blob; returns lost_links.

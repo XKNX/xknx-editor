@@ -3341,6 +3341,15 @@ msgstr[0] "{count} adresse de groupe ajoutée à '{target}'."
 msgstr[1] "{count} d'adresses de groupe ajoutées à '{target}'."
 msgstr[2] "{count} adresses de groupe ajoutées à '{target}'."
 
+msgid "Delete '{name}' and every device in it? This can be undone."
+msgstr "Supprimer '{name}' et tous les participants qu'il contient ? Cette action peut être annulée."
+
+msgid "This also deletes the KNX Secure key of {count} device that was downloaded securely. Without its key, the device can only be used again after a reset by hand. Keep a copy of the project, or unload or reset the device first."
+msgid_plural "This also deletes the KNX Secure keys of {count} devices that were downloaded securely. Without its key, a device can only be used again after a reset by hand. Keep a copy of the project, or unload or reset these devices first."
+msgstr[0] "Cette action supprime aussi la clé KNX Secure de {count} participant téléchargé de manière sécurisée. Sans sa clé, le participant n'est réutilisable qu'après une réinitialisation manuelle. Conservez une copie du projet, ou déchargez ou réinitialisez d'abord le participant."
+msgstr[1] "Cette action supprime aussi les clés KNX Secure de {count} de participants téléchargés de manière sécurisée. Sans sa clé, un participant n'est réutilisable qu'après une réinitialisation manuelle. Conservez une copie du projet, ou déchargez ou réinitialisez d'abord ces participants."
+msgstr[2] "Cette action supprime aussi les clés KNX Secure de {count} participants téléchargés de manière sécurisée. Sans sa clé, un participant n'est réutilisable qu'après une réinitialisation manuelle. Conservez une copie du projet, ou déchargez ou réinitialisez d'abord ces participants."
+
 msgid "Remove {count} device"
 msgid_plural "Remove {count} devices"
 msgstr[0] "Enlever {count} participant"

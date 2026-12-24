@@ -3318,6 +3318,14 @@ msgid_plural "Added {count} group addresses to '{target}'."
 msgstr[0] "{count} gruppeadresse lagt til i '{target}'."
 msgstr[1] "{count} gruppeadresser lagt til i '{target}'."
 
+msgid "Delete '{name}' and every device in it? This can be undone."
+msgstr "Slette «{name}» og alle enhetene i den? Dette kan angres."
+
+msgid "This also deletes the KNX Secure key of {count} device that was downloaded securely. Without its key, the device can only be used again after a reset by hand. Keep a copy of the project, or unload or reset the device first."
+msgid_plural "This also deletes the KNX Secure keys of {count} devices that were downloaded securely. Without its key, a device can only be used again after a reset by hand. Keep a copy of the project, or unload or reset these devices first."
+msgstr[0] "Dette sletter også KNX Secure-nøkkelen til {count} enhet som er lastet ned sikkert. Uten nøkkelen kan enheten bare brukes igjen etter en manuell tilbakestilling. Ta vare på en kopi av prosjektet, eller avinstaller eller tilbakestill enheten først."
+msgstr[1] "Dette sletter også KNX Secure-nøklene til {count} enheter som er lastet ned sikkert. Uten nøkkelen sin kan en enhet bare brukes igjen etter en manuell tilbakestilling. Ta vare på en kopi av prosjektet, eller avinstaller eller tilbakestill disse enhetene først."
+
 msgid "Remove {count} device"
 msgid_plural "Remove {count} devices"
 msgstr[0] "Fjern {count} enhet"

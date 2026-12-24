@@ -3341,6 +3341,15 @@ msgstr[0] "{count} dirección de grupo añadida a '{target}'."
 msgstr[1] "{count} de direcciones de grupo añadidas a '{target}'."
 msgstr[2] "{count} direcciones de grupo añadidas a '{target}'."
 
+msgid "Delete '{name}' and every device in it? This can be undone."
+msgstr "¿Eliminar '{name}' y todos los dispositivos que contiene? Esto se puede deshacer."
+
+msgid "This also deletes the KNX Secure key of {count} device that was downloaded securely. Without its key, the device can only be used again after a reset by hand. Keep a copy of the project, or unload or reset the device first."
+msgid_plural "This also deletes the KNX Secure keys of {count} devices that were downloaded securely. Without its key, a device can only be used again after a reset by hand. Keep a copy of the project, or unload or reset these devices first."
+msgstr[0] "Esto también elimina la clave KNX Secure de {count} dispositivo que se programó de forma segura. Sin su clave, el dispositivo solo puede volver a usarse tras un restablecimiento manual. Conserve una copia del proyecto, o desprograme o restablezca antes el dispositivo."
+msgstr[1] "Esto también elimina las claves KNX Secure de {count} de dispositivos que se programaron de forma segura. Sin su clave, un dispositivo solo puede volver a usarse tras un restablecimiento manual. Conserve una copia del proyecto, o desprograme o restablezca antes estos dispositivos."
+msgstr[2] "Esto también elimina las claves KNX Secure de {count} dispositivos que se programaron de forma segura. Sin su clave, un dispositivo solo puede volver a usarse tras un restablecimiento manual. Conserve una copia del proyecto, o desprograme o restablezca antes estos dispositivos."
+
 msgid "Remove {count} device"
 msgid_plural "Remove {count} devices"
 msgstr[0] "Quitar {count} dispositivo"

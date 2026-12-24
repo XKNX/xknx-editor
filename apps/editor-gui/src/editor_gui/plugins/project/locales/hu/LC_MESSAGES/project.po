@@ -3345,6 +3345,14 @@ msgid_plural "Added {count} group addresses to '{target}'."
 msgstr[0] "{count} csoportcím hozzáadva ide: „{target}”."
 msgstr[1] "{count} csoportcím hozzáadva ide: „{target}”."
 
+msgid "Delete '{name}' and every device in it? This can be undone."
+msgstr "Törli ezt: „{name}”, a benne lévő összes készülékkel együtt? Ez visszavonható."
+
+msgid "This also deletes the KNX Secure key of {count} device that was downloaded securely. Without its key, the device can only be used again after a reset by hand. Keep a copy of the project, or unload or reset the device first."
+msgid_plural "This also deletes the KNX Secure keys of {count} devices that were downloaded securely. Without its key, a device can only be used again after a reset by hand. Keep a copy of the project, or unload or reset these devices first."
+msgstr[0] "Ez {count} biztonságosan letöltött készülék KNX Secure kulcsát is törli. A kulcsa nélkül egy készülék csak kézi alaphelyzetbe állítás után használható újra. Őrizze meg a projekt egy másolatát, vagy előbb ürítse ki vagy állítsa alaphelyzetbe a készüléket."
+msgstr[1] "Ez {count} biztonságosan letöltött készülék KNX Secure kulcsát is törli. A kulcsa nélkül egy készülék csak kézi alaphelyzetbe állítás után használható újra. Őrizze meg a projekt egy másolatát, vagy előbb ürítse ki vagy állítsa alaphelyzetbe a készüléket."
+
 msgid "Remove {count} device"
 msgid_plural "Remove {count} devices"
 msgstr[0] "{count} készülék eltávolítása"

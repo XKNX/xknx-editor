@@ -42,6 +42,7 @@ from editor_gui.plugins.mcp.context import (
     make_tool,
     require_project,
 )
+from editor_gui.plugins.mcp.loaded_keys import removed_loaded_keys
 from editor_gui.plugins.project.code_page import code_page_text
 from editor_gui.plugins.project.element_status import usage_label, usage_options
 from editor_gui.plugins.project.local_copy import Choice, LocalCopyConflict
@@ -4517,12 +4518,22 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         return {"area_id": area_id, "name": name}
 
     @tool("destructive")
-    def project_remove_area(area_id: int) -> dict[str, str]:
+    def project_remove_area(area_id: int) -> dict[str, Any]:
         """Remove a project topology area and its lines/devices. Use an area's id from
         project_topology as area_id. Undoable with project_undo; hardware is unchanged.
-        Returns {status: "removed", area_id}, with area_id as a string."""
-        ctx.run_locked(lambda: project.remove_area(area_id))
-        return {"status": "removed", "area_id": str(area_id)}
+        Returns {status: "removed", area_id, devices_with_loaded_key}, with area_id as a string.
+        devices_with_loaded_key is
+        [{node_id, name, individual_address}] of the deleted devices that were downloaded with KNX
+        Secure: their keys were deleted with them, and without its key a device can only be used
+        again after a reset by hand (see project_remove_device)."""
+        keys = ctx.run_locked(
+            lambda: removed_loaded_keys(project, lambda: project.remove_area(area_id))
+        )
+        return {
+            "status": "removed",
+            "area_id": str(area_id),
+            "devices_with_loaded_key": keys,
+        }
 
     @tool("write")
     def project_create_line(
@@ -4589,12 +4600,21 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         return {"line_id": line_id, "name": name}
 
     @tool("destructive")
-    def project_remove_line(line_id: int) -> dict[str, str]:
+    def project_remove_line(line_id: int) -> dict[str, Any]:
         """Remove a project topology line and its devices. Use a line's id from project_topology as
-        line_id. Undoable with project_undo; hardware is unchanged. Returns {status: "removed", line_id},
-        with line_id as a string."""
-        ctx.run_locked(lambda: project.remove_line(line_id))
-        return {"status": "removed", "line_id": str(line_id)}
+        line_id. Undoable with project_undo; hardware is unchanged. Returns {status: "removed", line_id,
+        devices_with_loaded_key}, with line_id as a string. devices_with_loaded_key is
+        [{node_id, name, individual_address}] of the deleted devices that were downloaded with KNX
+        Secure: their keys were deleted with them, and without its key a device can only be used
+        again after a reset by hand (see project_remove_device)."""
+        keys = ctx.run_locked(
+            lambda: removed_loaded_keys(project, lambda: project.remove_line(line_id))
+        )
+        return {
+            "status": "removed",
+            "line_id": str(line_id),
+            "devices_with_loaded_key": keys,
+        }
 
     def _segment_dict(segment_id: int) -> dict[str, Any]:
         segment = project.find_segment(segment_id)
@@ -4669,17 +4689,26 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
     def project_remove_segment(segment_id: int) -> dict[str, Any]:
         """Remove a sub-segment and its devices (``id`` from project_topology); a line's main
         segment cannot be removed. Undoable with project_undo; hardware is unchanged. Returns
-        {status: "removed", segment_id}."""
+        {status: "removed", segment_id, devices_with_loaded_key}. devices_with_loaded_key is
+        [{node_id, name, individual_address}] of the deleted devices that were downloaded with KNX
+        Secure: their keys were deleted with them, and without its key a device can only be used
+        again after a reset by hand (see project_remove_device)."""
         require_project(ctx)
 
         def _remove() -> dict[str, Any]:
             if project.segment_medium(segment_id) is None:
                 raise ToolError(f"no segment with id {segment_id}")
             try:
-                project.remove_segment(segment_id)
+                keys = removed_loaded_keys(
+                    project, lambda: project.remove_segment(segment_id)
+                )
             except MediumError as error:
                 raise ToolError(str(error)) from error
-            return {"status": "removed", "segment_id": segment_id}
+            return {
+                "status": "removed",
+                "segment_id": segment_id,
+                "devices_with_loaded_key": keys,
+            }
 
         return ctx.run_locked(_remove)
 
