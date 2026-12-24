@@ -5942,3 +5942,57 @@ msgstr "Összekapcsolva: {addresses}"
 
 msgid "Pairs that already share a group address are left out, unless you enter a new one."
 msgstr "A már közös csoportcímmel rendelkező párok kimaradnak, hacsak nem ad meg új címet."
+
+msgid "Suggest Functions…"
+msgstr "Funkciók javaslata…"
+
+msgid "Suggest Functions"
+msgstr "Funkciók javaslata"
+
+msgid "Lights and blinds found in the group addresses linked to the actuators. A socket looks like a light here: change its type."
+msgstr "Az aktorokhoz kapcsolt csoportcímek alapján talált lámpák és redőnyök. A dugaszolóaljzat itt lámpának látszik: módosítsa a típusát."
+
+msgid "No light or blind was found that is not in a function yet."
+msgstr "Nem található olyan lámpa vagy redőny, amely még nincs funkcióban."
+
+msgid "Add the rooms of the building first: every function is in one."
+msgstr "Először adja hozzá az épület helyiségeit: minden funkció egy helyiségben van."
+
+msgid "Searching for lights and blinds…"
+msgstr "Lámpák és redőnyök keresése…"
+
+msgid "The search failed: {error}"
+msgstr "A keresés sikertelen: {error}"
+
+msgid "Filter suggestions…"
+msgstr "Javaslatok szűrése…"
+
+msgid "Choose a room"
+msgstr "Válasszon helyiséget"
+
+msgid "Choose a room: {rooms}"
+msgstr "Válasszon helyiséget: {rooms}"
+
+msgid "Possible Rooms"
+msgstr "Lehetséges helyiségek"
+
+msgid "Whole Building"
+msgstr "Teljes épület"
+
+msgid "Selected Suggestions"
+msgstr "Kijelölt javaslatok"
+
+msgid "Click a suggestion to change it. With {key} or Shift you select several and change them together."
+msgstr "Kattintson egy javaslatra a módosításához. A {key} vagy a Shift billentyűvel többet is kijelölhet, és együtt módosíthatja őket."
+
+msgid "Tap the suggestions you want to change. Several are changed together."
+msgstr "Koppintson a módosítani kívánt javaslatokra. Több javaslat együtt módosul."
+
+msgid "(different)"
+msgstr "(eltérő)"
+
+msgid "To be created: {count}/{total}"
+msgstr "Létrejön: {count}/{total}"
+
+msgid "Without a room: {count}"
+msgstr "Helyiség nélkül: {count}"

@@ -5917,3 +5917,57 @@ msgstr "Συνδεδεμένα: {addresses}"
 
 msgid "Pairs that already share a group address are left out, unless you enter a new one."
 msgstr "Τα ζεύγη που έχουν ήδη κοινή διεύθυνση ομάδας παραλείπονται, εκτός αν εισαγάγετε νέα."
+
+msgid "Suggest Functions…"
+msgstr "Πρόταση λειτουργιών…"
+
+msgid "Suggest Functions"
+msgstr "Πρόταση λειτουργιών"
+
+msgid "Lights and blinds found in the group addresses linked to the actuators. A socket looks like a light here: change its type."
+msgstr "Φώτα και περσίδες που βρέθηκαν στις διευθύνσεις ομάδων που συνδέονται με τους ενεργοποιητές. Μια πρίζα μοιάζει εδώ με φως: αλλάξτε τον τύπο της."
+
+msgid "No light or blind was found that is not in a function yet."
+msgstr "Δεν βρέθηκε φως ή περσίδα που να μην ανήκει ήδη σε λειτουργία."
+
+msgid "Add the rooms of the building first: every function is in one."
+msgstr "Προσθέστε πρώτα τα δωμάτια του κτιρίου: κάθε λειτουργία βρίσκεται σε ένα από αυτά."
+
+msgid "Searching for lights and blinds…"
+msgstr "Αναζήτηση για φώτα και περσίδες…"
+
+msgid "The search failed: {error}"
+msgstr "Η αναζήτηση απέτυχε: {error}"
+
+msgid "Filter suggestions…"
+msgstr "Φιλτράρισμα προτάσεων…"
+
+msgid "Choose a room"
+msgstr "Επιλέξτε δωμάτιο"
+
+msgid "Choose a room: {rooms}"
+msgstr "Επιλέξτε δωμάτιο: {rooms}"
+
+msgid "Possible Rooms"
+msgstr "Πιθανά δωμάτια"
+
+msgid "Whole Building"
+msgstr "Ολόκληρο το κτίριο"
+
+msgid "Selected Suggestions"
+msgstr "Επιλεγμένες προτάσεις"
+
+msgid "Click a suggestion to change it. With {key} or Shift you select several and change them together."
+msgstr "Κάντε κλικ σε μια πρόταση για να την αλλάξετε. Με {key} ή Shift επιλέγετε πολλές και τις αλλάζετε μαζί."
+
+msgid "Tap the suggestions you want to change. Several are changed together."
+msgstr "Πατήστε τις προτάσεις που θέλετε να αλλάξετε. Πολλές αλλάζουν μαζί."
+
+msgid "(different)"
+msgstr "(διαφορετικά)"
+
+msgid "To be created: {count}/{total}"
+msgstr "Θα δημιουργηθούν: {count}/{total}"
+
+msgid "Without a room: {count}"
+msgstr "Χωρίς δωμάτιο: {count}"

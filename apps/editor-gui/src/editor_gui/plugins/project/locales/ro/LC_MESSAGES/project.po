@@ -6005,3 +6005,57 @@ msgstr "Legate: {addresses}"
 
 msgid "Pairs that already share a group address are left out, unless you enter a new one."
 msgstr "Perechile care au deja o adresă de grup comună sunt omise, dacă nu introduceți una nouă."
+
+msgid "Suggest Functions…"
+msgstr "Sugerare funcții…"
+
+msgid "Suggest Functions"
+msgstr "Sugerare funcții"
+
+msgid "Lights and blinds found in the group addresses linked to the actuators. A socket looks like a light here: change its type."
+msgstr "Lumini și jaluzele găsite în adresele de grup legate de actuatoare. O priză arată aici ca o lumină: schimbați-i tipul."
+
+msgid "No light or blind was found that is not in a function yet."
+msgstr "Nu s-a găsit nicio lumină sau jaluzea care să nu fie deja într-o funcție."
+
+msgid "Add the rooms of the building first: every function is in one."
+msgstr "Adăugați mai întâi camerele clădirii: fiecare funcție se află într-una dintre ele."
+
+msgid "Searching for lights and blinds…"
+msgstr "Se caută lumini și jaluzele…"
+
+msgid "The search failed: {error}"
+msgstr "Căutarea a eșuat: {error}"
+
+msgid "Filter suggestions…"
+msgstr "Filtrare sugestii…"
+
+msgid "Choose a room"
+msgstr "Alegeți o cameră"
+
+msgid "Choose a room: {rooms}"
+msgstr "Alegeți o cameră: {rooms}"
+
+msgid "Possible Rooms"
+msgstr "Camere posibile"
+
+msgid "Whole Building"
+msgstr "Toată clădirea"
+
+msgid "Selected Suggestions"
+msgstr "Sugestii selectate"
+
+msgid "Click a suggestion to change it. With {key} or Shift you select several and change them together."
+msgstr "Faceți clic pe o sugestie pentru a o modifica. Cu {key} sau Shift selectați mai multe și le modificați împreună."
+
+msgid "Tap the suggestions you want to change. Several are changed together."
+msgstr "Atingeți sugestiile pe care doriți să le modificați. Mai multe se modifică împreună."
+
+msgid "(different)"
+msgstr "(diferite)"
+
+msgid "To be created: {count}/{total}"
+msgstr "Se vor crea: {count}/{total}"
+
+msgid "Without a room: {count}"
+msgstr "Fără cameră: {count}"
