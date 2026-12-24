@@ -7107,6 +7107,13 @@ class ProjectService:
         with self._state(project_id).store.check_steps(refusal):
             yield
 
+    @contextlib.contextmanager
+    def grown_security_tables(self, project_id: str) -> Generator[set[int]]:
+        """Collect the devices whose security tables can be larger after the edits made inside
+        (see :meth:`.EventStore.grown_tables`)."""
+        with self._state(project_id).store.grown_tables() as grown:
+            yield grown
+
     def checks_steps(self, project_id: str) -> bool:
         """Whether :meth:`check_steps` runs."""
         return self._state(project_id).store.checks_steps

@@ -50,6 +50,7 @@ if TYPE_CHECKING:
     from editor_gui.plugins.project.service_mixins.project_info import (
         ProjectInfo,
     )
+    from editor_gui.plugins.project.service_mixins.security import OutgrownTables
     from editor_gui.plugins.project.service_mixins.security_rules import (
         IpSecureSettings,
     )
@@ -529,6 +530,13 @@ class Declared:
         def noticing_unsecured(
             self,
         ) -> contextlib.AbstractContextManager[set[int]]: ...
+
+        _noticing_outgrown: bool
+        _outgrown_before: dict[int, tuple[int, int]]
+
+        def noticing_outgrown(
+            self,
+        ) -> contextlib.AbstractContextManager[list[OutgrownTables]]: ...
         def _tables_full(self, step: Callable[[], object]) -> bool: ...
         def _tables_full_reason(self, step: Callable[[], object]) -> str | None: ...
 

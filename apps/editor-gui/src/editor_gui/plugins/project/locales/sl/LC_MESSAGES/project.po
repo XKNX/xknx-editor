@@ -1729,6 +1729,15 @@ msgstr "Varnostne tabele naprave {device} ne morejo sprejeti te povezave."
 msgid "The security tables of {device} have no room for this change."
 msgstr "Varnostne tabele naprave {device} nimajo prostora za to spremembo."
 
+msgid "KNX Secure tables too small for the next download:"
+msgstr "Tabele KNX Secure so premajhne za naslednje programiranje:"
+
+msgid "{device}: places for group keys: {places}, needed: {needed}"
+msgstr "{device}: mesta za skupinske ključe: {places}, potrebno: {needed}"
+
+msgid "{device}: places for senders: {places}, needed: {needed}"
+msgstr "{device}: mesta za pošiljatelje: {places}, potrebno: {needed}"
+
 msgid "The copy “{device}” needs larger security tables than its application allows."
 msgstr "Kopija »{device}« potrebuje večje varnostne tabele, kot jih dovoljuje njena aplikacija."
 

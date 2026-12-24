@@ -1825,6 +1825,15 @@ msgstr "{device} 的安全表无法容纳此链接。"
 msgid "The security tables of {device} have no room for this change."
 msgstr "{device} 的安全表没有空间容纳此更改。"
 
+msgid "KNX Secure tables too small for the next download:"
+msgstr "KNX Secure 表对于下次下载来说太小："
+
+msgid "{device}: places for group keys: {places}, needed: {needed}"
+msgstr "{device}：组密钥位置：{places}，需要：{needed}"
+
+msgid "{device}: places for senders: {places}, needed: {needed}"
+msgstr "{device}：发送方位置：{places}，需要：{needed}"
+
 msgid "The copy “{device}” needs larger security tables than its application allows."
 msgstr "副本“{device}”需要的安全表大于其应用程序所允许的大小。"
 

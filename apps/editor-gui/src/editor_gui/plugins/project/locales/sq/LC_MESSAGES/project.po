@@ -1832,6 +1832,15 @@ msgstr "Tabelat e sigurisë së {device} nuk mund ta mbajnë këtë lidhje."
 msgid "The security tables of {device} have no room for this change."
 msgstr "Tabelat e sigurisë së {device} nuk kanë vend për këtë ndryshim."
 
+msgid "KNX Secure tables too small for the next download:"
+msgstr "Tabelat KNX Secure janë shumë të vogla për programimin e ardhshëm:"
+
+msgid "{device}: places for group keys: {places}, needed: {needed}"
+msgstr "{device}: vende për çelësa grupi: {places}, nevojiten: {needed}"
+
+msgid "{device}: places for senders: {places}, needed: {needed}"
+msgstr "{device}: vende për dërgues: {places}, nevojiten: {needed}"
+
 msgid "The copy “{device}” needs larger security tables than its application allows."
 msgstr "Kopja “{device}” ka nevojë për tabela sigurie më të mëdha sesa lejon aplikacioni i saj."
 

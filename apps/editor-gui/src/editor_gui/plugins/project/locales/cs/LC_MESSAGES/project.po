@@ -1836,6 +1836,15 @@ msgstr "Tabulky zabezpečení zařízení {device} toto propojení nepojmou."
 msgid "The security tables of {device} have no room for this change."
 msgstr "Tabulky zabezpečení zařízení {device} nemají pro tuto změnu místo."
 
+msgid "KNX Secure tables too small for the next download:"
+msgstr "Tabulky KNX Secure jsou pro příští nahrání příliš malé:"
+
+msgid "{device}: places for group keys: {places}, needed: {needed}"
+msgstr "{device}: místa pro skupinové klíče: {places}, potřeba: {needed}"
+
+msgid "{device}: places for senders: {places}, needed: {needed}"
+msgstr "{device}: místa pro odesílatele: {places}, potřeba: {needed}"
+
 msgid "The copy “{device}” needs larger security tables than its application allows."
 msgstr "Kopie „{device}“ potřebuje větší tabulky zabezpečení, než její aplikace dovoluje."
 

@@ -189,6 +189,17 @@ def _keeps_links(session: Session, event: Event, *, undo: bool) -> bool:
     return isinstance(event, _PARAMETER_EDIT)
 
 
+def _has_more(before: Iterable[Any] | None, after: Iterable[Any] | None) -> bool:
+    """Whether a device's security table ``after`` a step (see :func:`.device_security_tables`)
+    has a group address, or a sender on one, that it had not ``before``."""
+    old = {tuple(entry[:-1]): entry[-1] for entry in before or ()}
+    return any(
+        key not in old or not senders <= old[key]
+        for *rest, senders in after or ()
+        for key in [tuple(rest)]
+    )
+
+
 def _single(event: Event) -> list[Event]:
     """The events of a composite, those of composites in it included; else the event."""
     if isinstance(event, CompositeEvent):
@@ -277,6 +288,8 @@ class EventStore:
         # ``keep_security_tables`` run.
         self._tables: dict[int, frozenset[Any]] | None = None
         self._keeping = 0
+        # Where the devices with a grown security table are collected (see grown_tables).
+        self._grown: set[int] | None = None
         # Whether the devices a step affects may change (see check_steps).
         self._refusal: Callable[[Collection[int]], str | None] | None = None
         # The highest id of a row of _NUMBERED that is or was there, or that a step remembers.
@@ -363,6 +376,20 @@ class EventStore:
                 self._tables = None
                 for name, listener in listeners:
                     sa_event.remove(self._session, name, listener)
+
+    @contextmanager
+    def grown_tables(self) -> Generator[set[int]]:
+        """Collect the devices (ids) in whose security tables a step made inside puts something:
+        all whose table can be larger afterwards. It costs nothing, as each step compares the
+        tables anyway. The partners of point-to-point links are not looked at."""
+        outer, self._grown = self._grown, set[int]()
+        grown = self._grown
+        try:
+            yield grown
+        finally:
+            self._grown = outer
+            if outer is not None:
+                outer |= grown
 
     @contextmanager
     def taken_back(self) -> Generator[None]:
@@ -568,6 +595,10 @@ class EventStore:
         for device_id in sorted(before.keys() | after.keys()):
             if before.get(device_id) == after.get(device_id):
                 continue
+            if self._grown is not None and _has_more(
+                before.get(device_id), after.get(device_id)
+            ):
+                self._grown.add(device_id)
             if device_id in loaded:
                 changed[device_id] = loaded[device_id]
             if mark and (device := session.get(Device, device_id)) is not None:

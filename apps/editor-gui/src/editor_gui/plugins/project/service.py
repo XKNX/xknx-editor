@@ -1380,6 +1380,10 @@ class ProjectService(
         # whether the running edit looks for them.
         self._unsecured: set[int] = set()
         self._noticing_unsecured = False
+        # The devices whose security tables edits have made too large, not told yet, with the
+        # sizes from before (see noticing_outgrown), and whether the running edit looks for them.
+        self._outgrown_before: dict[int, tuple[int, int]] = {}
+        self._noticing_outgrown = False
         # Where the running edit collects the links it removes (see collect_removed_links).
         self._removed_links_seen: list[RemovedLink] | None = None
         self._refuse_removed_links = False
@@ -2234,12 +2238,14 @@ class ProjectService(
         return list(self._notices)
 
     def take_notices(self) -> list[tuple[str, str]]:
-        """The messages since the last call, as (level, text): about local copies, and about group
-        addresses edits put in the clear."""
+        """The messages since the last call, as (level, text): about local copies, about group
+        addresses edits put in the clear, and about devices whose security tables are too small
+        after an edit."""
         taken = self.notices
         del self._notices[: len(taken)]
-        if (unsecured := self._unsecured_notice()) is not None:
-            taken.append(("warning", unsecured))
+        for text in (self._unsecured_notice(), self._outgrown_notice()):
+            if text is not None:
+                taken.append(("warning", text))
         return taken
 
     def _write_back(self, home: Path, working: Path) -> WriteBack:
@@ -3027,6 +3033,7 @@ class ProjectService(
         self._devices_cache = None
         self._object_index = None
         self._unsecured.clear()
+        self._outgrown_before.clear()
         self._build_keys.clear()
         self._areas_cache = None
         self._lines_cache = None
@@ -4815,7 +4822,8 @@ class ProjectService(
             device.last_lost_links = self._removed_links(device, target)
             if self._refuse_removed_links and device.last_lost_links:
                 raise RemovesLinks(self._links_as_shown(device))
-        step()
+        with self.noticing_outgrown():
+            step()
         self._report_removed_links(device)
         self._forget_replaced_inputs(device, changes)
         # Rebuild the device so that subsequent reads of ``parameter_instance_refs`` and
@@ -5120,7 +5128,8 @@ class ProjectService(
         step = functools.partial(self._svc.remove_device, self._pid, node_id)
         if self._step_blocked(step):
             return
-        step()
+        with self.noticing_outgrown():
+            step()
         self._bump()
 
     def clone_device(
@@ -6338,7 +6347,7 @@ class ProjectService(
         step = functools.partial(self._svc.remove_group_address, self._pid, ga_id)
         if self._step_blocked(step):
             return
-        with self._native_group_edit():
+        with self.noticing_outgrown(), self._native_group_edit():
             step()
         self._bump(structural=False)
 
@@ -6466,7 +6475,7 @@ class ProjectService(
         step = functools.partial(self._svc.remove_group_range, self._pid, range_id)
         if self._step_blocked(step):
             return
-        with self._native_group_edit():
+        with self.noticing_outgrown(), self._native_group_edit():
             step()
         self._bump(structural=False)
 
@@ -6683,7 +6692,8 @@ class ProjectService(
         )
         if self._step_blocked(step):
             return
-        step()
+        with self.noticing_outgrown():
+            step()
         self._bump(structural=False)
 
     def create_function(
@@ -7653,17 +7663,21 @@ class ProjectService(
             yield
             return
         pid, start = self._pid, self._svc.cursor(self._pid)
-        try:
-            with (
-                self._svc.keep_security_tables(pid),
-                self._svc.keep_used_addresses(pid),
-                self.rollback_on_error(enabled=atomic, group=True),
-            ):
-                yield
-        finally:
-            if self._pid == pid and self._svc.cursor(pid) > start:
-                self._svc.group_since(pid, start, label() if callable(label) else label)
-                self._bump(structural=structural)
+        # Once for all edits: one can fill a table that a later one empties.
+        with self.noticing_outgrown():
+            try:
+                with (
+                    self._svc.keep_security_tables(pid),
+                    self._svc.keep_used_addresses(pid),
+                    self.rollback_on_error(enabled=atomic, group=True),
+                ):
+                    yield
+            finally:
+                if self._pid == pid and self._svc.cursor(pid) > start:
+                    self._svc.group_since(
+                        pid, start, label() if callable(label) else label
+                    )
+                    self._bump(structural=structural)
 
     def _paster(self, on_lost: OnLost | None = None) -> Paster | None:
         if self._pid is None:

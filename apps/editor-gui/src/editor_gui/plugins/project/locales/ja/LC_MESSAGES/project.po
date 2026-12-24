@@ -1826,6 +1826,15 @@ msgstr "{device}のセキュリティ・テーブルにはこのリンクを格�
 msgid "The security tables of {device} have no room for this change."
 msgstr "{device}のセキュリティ・テーブルには、この変更のための空きがありません。"
 
+msgid "KNX Secure tables too small for the next download:"
+msgstr "次回のダウンロードには小さすぎる KNX Secure テーブル："
+
+msgid "{device}: places for group keys: {places}, needed: {needed}"
+msgstr "{device}：グループ・キーの枠：{places}、必要数：{needed}"
+
+msgid "{device}: places for senders: {places}, needed: {needed}"
+msgstr "{device}：送信元の枠：{places}、必要数：{needed}"
+
 msgid "The copy “{device}” needs larger security tables than its application allows."
 msgstr "コピー「{device}」には、アプリケーションで許可されているよりも大きいセキュリティ・テーブルが必要です。"
 
