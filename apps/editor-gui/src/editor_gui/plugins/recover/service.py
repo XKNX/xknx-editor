@@ -182,18 +182,22 @@ def _incomplete(entry: RecoverEntry) -> bool:
     )
 
 
-def _whole(recovered: RecoveredDevice) -> bool:
-    """Whether everything was read off a device and its parameters fit that."""
-    return recovered.parameters.complete and not recovered.unread
+def _less_complete(recovered: RecoveredDevice, earlier: RecoveredDevice) -> bool:
+    """Whether ``earlier`` is to be kept: its parameters fit what was read, and those of
+    ``recovered`` do not, or ``recovered`` lacks further parts of the device. A device with a
+    protected part is never read whole, so its parameters count on their own."""
+    return earlier.parameters.complete and (
+        not recovered.parameters.complete or set(earlier.unread) < set(recovered.unread)
+    )
 
 
 def _take_result(entry: RecoverEntry, recovered: RecoveredDevice) -> None:
-    """Give ``entry`` what was read off its device. A complete earlier result is not replaced by
-    one that is not."""
+    """Give ``entry`` what was read off its device. An earlier result is not replaced
+    by a less complete one."""
     from editor_gui.plugins.recover.strings import S
 
     earlier = entry.recovered
-    if earlier is not None and _whole(earlier) and not _whole(recovered):
+    if earlier is not None and _less_complete(recovered, earlier):
         entry.kept_reason = S.KEPT_COMPLETE
         return
     entry.recovered = recovered
