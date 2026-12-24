@@ -1773,6 +1773,12 @@ msgstr "Активовано"
 msgid "Deactivated"
 msgstr "Деактивовано"
 
+msgid "{count} group address now communicates in the clear:"
+msgid_plural "{count} group addresses now communicate in the clear:"
+msgstr[0] "{count} групова адреса тепер обмінюється даними без шифрування:"
+msgstr[1] "{count} групові адреси тепер обмінюються даними без шифрування:"
+msgstr[2] "{count} групових адрес тепер обмінюються даними без шифрування:"
+
 msgid "A group object that requires secure communication would end up on a group address in the clear."
 msgstr "Груповий об'єкт, який вимагає захищеного обміну, опинився б на незахищеній груповій адресі."
 

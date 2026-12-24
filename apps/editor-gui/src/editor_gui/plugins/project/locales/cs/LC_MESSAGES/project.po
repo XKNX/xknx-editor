@@ -1773,6 +1773,12 @@ msgstr "Aktivováno"
 msgid "Deactivated"
 msgstr "Deaktivováno"
 
+msgid "{count} group address now communicates in the clear:"
+msgid_plural "{count} group addresses now communicate in the clear:"
+msgstr[0] "{count} skupinová adresa nyní komunikuje nešifrovaně:"
+msgstr[1] "{count} skupinové adresy nyní komunikují nešifrovaně:"
+msgstr[2] "{count} skupinových adres nyní komunikuje nešifrovaně:"
+
 msgid "A group object that requires secure communication would end up on a group address in the clear."
 msgstr "Skupinový objekt, který vyžaduje zabezpečenou komunikaci, by se ocitl na nešifrované skupinové adrese."
 

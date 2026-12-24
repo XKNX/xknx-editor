@@ -130,6 +130,10 @@ class _FakeProject:
         yield
         self.undo_steps.append(len(self.links) + len(self.flags))
 
+    @contextlib.contextmanager
+    def noticing_unsecured(self) -> Iterator[None]:
+        yield
+
     def find_or_create_segment_for_address(
         self, address: str, hardware2program_ref_id: str | None = None
     ) -> int:

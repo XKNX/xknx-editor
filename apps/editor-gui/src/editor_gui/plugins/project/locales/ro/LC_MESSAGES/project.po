@@ -1662,6 +1662,12 @@ msgstr "O adresă de grup securizată poate fi atribuită numai unui tunel secur
 msgid "Not every device linked to this group address is commissioned securely, so it cannot be secured."
 msgstr "Nu toate dispozitivele legate de această adresă de grup sunt puse în funcțiune securizat, așa că ea nu poate fi securizată."
 
+msgid "{count} group address now communicates in the clear:"
+msgid_plural "{count} group addresses now communicate in the clear:"
+msgstr[0] "{count} adresă de grup comunică acum necriptat:"
+msgstr[1] "{count} adrese de grup comunică acum necriptat:"
+msgstr[2] "{count} de adrese de grup comunică acum necriptat:"
+
 msgid "A group object that requires secure communication would end up on a group address in the clear."
 msgstr "Un obiect de comunicare care necesită comunicare securizată ar ajunge pe o adresă de grup necriptată."
 

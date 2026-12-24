@@ -1808,7 +1808,8 @@ class RecoverService:
                     # Before the links: a group address takes its type from the object.
                     carel.apply_recovered(project, device_id)
                     device = project.find_device_by_node_id(device_id) or device
-                self._apply_links(device, recovered, number_to_ref)
+                with project.noticing_unsecured():
+                    self._apply_links(device, recovered, number_to_ref)
                 project.recalculate_params(
                     device_id, list(recovered.parameters.values), stored=True
                 )

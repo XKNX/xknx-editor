@@ -1658,6 +1658,11 @@ msgstr "Aðeins er hægt að úthluta öruggu hópvistfangi á örugg göng tæk
 msgid "Not every device linked to this group address is commissioned securely, so it cannot be secured."
 msgstr "Ekki eru öll tæki sem tengd eru þessu hópvistfangi gangsett á öruggan hátt, svo ekki er hægt að gera það öruggt."
 
+msgid "{count} group address now communicates in the clear:"
+msgid_plural "{count} group addresses now communicate in the clear:"
+msgstr[0] "{count} hópvistfang á nú ódulrituð samskipti:"
+msgstr[1] "{count} hópvistföng eiga nú ódulrituð samskipti:"
+
 msgid "A group object that requires secure communication would end up on a group address in the clear."
 msgstr "Samskiptahlutur sem krefst öruggra samskipta myndi lenda á ódulrituðu hópvistfangi."
 

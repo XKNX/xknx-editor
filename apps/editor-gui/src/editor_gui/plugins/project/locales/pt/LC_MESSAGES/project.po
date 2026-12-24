@@ -1774,6 +1774,12 @@ msgstr "Ativado"
 msgid "Deactivated"
 msgstr "Desativado"
 
+msgid "{count} group address now communicates in the clear:"
+msgid_plural "{count} group addresses now communicate in the clear:"
+msgstr[0] "{count} endereço de grupo comunica agora sem encriptação:"
+msgstr[1] "{count} de endereços de grupo comunicam agora sem encriptação:"
+msgstr[2] "{count} endereços de grupo comunicam agora sem encriptação:"
+
 msgid "A group object that requires secure communication would end up on a group address in the clear."
 msgstr "Um objeto de grupo que requer comunicação segura ficaria num endereço de grupo sem encriptação."
 

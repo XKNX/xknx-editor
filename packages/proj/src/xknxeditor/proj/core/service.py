@@ -5056,6 +5056,19 @@ class ProjectService:
         device = self._state(project_id).session.get(Device, device_id)
         return device is not None and secure_commissioned(device)
 
+    def secured_group_addresses(self, project_id: str) -> set[int]:
+        """The ids of the group addresses that are secured now, in at least one security domain
+        (see :mod:`.ga_security`)."""
+        return secured_group_addresses(self._state(project_id).session)
+
+    def groups_force_security(self, project_id: str) -> bool:
+        """Whether a group forces the Security of the group addresses in it (``On`` or ``Off``),
+        so that another place can change which ones are secured."""
+        rows = self._state(project_id).session.query(GroupRange.id)
+        return (
+            rows.filter(GroupRange.security_mode.in_(FORCED_MODES)).first() is not None
+        )
+
     def set_security_context(
         self, project_id: str, context: SecurityContext | None
     ) -> None:

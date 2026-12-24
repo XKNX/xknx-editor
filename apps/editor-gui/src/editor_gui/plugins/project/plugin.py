@@ -2224,7 +2224,11 @@ class ProjectPlugin:
         def label() -> str:
             return S.ML_LINK_GA_CO_DONE(result.linked).format(count=result.linked)
 
-        with self._api.project.one_undo_step(label, atomic=True, structural=False):
+        project = self._api.project
+        with (
+            project.one_undo_step(label, atomic=True, structural=False),
+            project.noticing_unsecured(),
+        ):
             self._create_gas(device, com_objects, start_address, name_template, result)
         return result
 
@@ -2375,32 +2379,37 @@ class ProjectPlugin:
         count = 0
         errors: list[str] = []
         link_state: dict[int, tuple[set[int], bool]] = {}
-        for co, ga_id in pairs:
-            if co.db_id is None:
-                errors.append(f"{co.name}: no persistent id")
-                continue
-            if co.db_id not in link_state:
-                existing = self._api.project.get_links_for_com_object(co.db_id)
-                link_state[co.db_id] = (
-                    {link.group_address_id for link in existing},
-                    any(link.is_sending for link in existing),
+        # Asked once for all links, as it evaluates the whole project.
+        with self._api.project.noticing_unsecured():
+            for co, ga_id in pairs:
+                if co.db_id is None:
+                    errors.append(f"{co.name}: no persistent id")
+                    continue
+                if co.db_id not in link_state:
+                    existing = self._api.project.get_links_for_com_object(co.db_id)
+                    link_state[co.db_id] = (
+                        {link.group_address_id for link in existing},
+                        any(link.is_sending for link in existing),
+                    )
+                linked_addresses, has_sender = link_state[co.db_id]
+                if ga_id in linked_addresses:
+                    errors.append(f"{co.name}: already linked")
+                    continue
+                # First *sending* link only: keep an existing sender rather than adding a second.
+                reasons: list[str] = []
+                link_id = self._api.project.link_com_object_to_ga(
+                    co.db_id,
+                    ga_id,
+                    is_sending=not has_sender,
+                    on_refused=reasons.append,
                 )
-            linked_addresses, has_sender = link_state[co.db_id]
-            if ga_id in linked_addresses:
-                errors.append(f"{co.name}: already linked")
-                continue
-            # First *sending* link only: keep an existing sender rather than adding a second.
-            reasons: list[str] = []
-            link_id = self._api.project.link_com_object_to_ga(
-                co.db_id, ga_id, is_sending=not has_sender, on_refused=reasons.append
-            )
-            if link_id is None:
-                errors.append(f"{co.name}: {' '.join(reasons) or 'link failed'}")
-                continue
-            linked_addresses.add(ga_id)
-            if not has_sender:
-                link_state[co.db_id] = (linked_addresses, True)
-            count += 1
+                if link_id is None:
+                    errors.append(f"{co.name}: {' '.join(reasons) or 'link failed'}")
+                    continue
+                linked_addresses.add(ga_id)
+                if not has_sender:
+                    link_state[co.db_id] = (linked_addresses, True)
+                count += 1
         self._api.log.info(
             "mass link object->GA", plugin="project", linked=count, errors=len(errors)
         )
@@ -2419,7 +2428,8 @@ class ProjectPlugin:
         string, or empty for auto) and ``name`` are resolved per pair by the panel (first-free
         suggestion + editable override), matching the bulk linker's object<->object tab.
         ``on_refused`` gets the index of each pair that was left out and the reason."""
-        count, errors = link_object_pairs(self._api.project, specs, on_refused)
+        with self._api.project.noticing_unsecured():
+            count, errors = link_object_pairs(self._api.project, specs, on_refused)
         self._api.log.info(
             "mass link object<->object",
             plugin="project",
@@ -3786,8 +3796,13 @@ class ProjectPlugin:
             return S.DEVICE_CERTIFICATE_OTHER_DEVICE.format(
                 serial=serial_text(fdsk.serial_number) or ""
             )
+        # A serial number is that of one device: the code is from another label.
+        if serial is None and (owner := self._serial_owner(device, fdsk.serial_number)):
+            return S.SERIAL_NUMBER_ALREADY_USED.format(device=owner)
         try:
-            with self._api.project.one_undo_step(structural=False):
+            with self._api.project.one_undo_step(
+                S.HISTORY_EV_SET_CERTIFICATES, structural=False
+            ):
                 self._api.project.add_device_certificate(code)
                 if serial is None:
                     self.operations.set_serial_number(device, fdsk.serial_number)

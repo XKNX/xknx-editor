@@ -1,7 +1,8 @@
+import contextlib
 import datetime
 import functools
 from collections import defaultdict
-from collections.abc import Callable, Collection, Iterable, Mapping
+from collections.abc import Callable, Collection, Generator, Iterable, Mapping
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, cast
 
@@ -46,6 +47,9 @@ if TYPE_CHECKING:
         LinkAddress,
         SecureCommissioningImpact,
     )
+
+# How many group addresses the message about those now in the clear names.
+_UNSECURED_SHOWN = 5
 
 __all__ = ["FACTORY_RESET", "SecurityMixin", "SecurityTablesFull"]
 
@@ -281,6 +285,57 @@ class SecurityMixin(Declared):
                 after = table_sizes(sending_link=sending_link)
             return _outgrown(devices, before, after)
 
+    @contextlib.contextmanager
+    def noticing_unsecured(self) -> Generator[set[int]]:
+        """Tell the user which group addresses the edits made inside put in the clear (see
+        :meth:`_unsecured_notice`), as a link to a device in the clear does with those that are
+        secured automatically. Filled at the end: their ids; empty within another one, which
+        tells them."""
+        unsecured: set[int] = set()
+        pid = self._pid
+        # The keys are stored with the project password: without one nothing is secured.
+        if pid is None or self._noticing_unsecured or self.project_password is None:
+            yield unsecured
+            return
+        with self._io_lock:
+            before = self._svc.secured_group_addresses(pid)
+        if not before:
+            yield unsecured
+            return
+        self._noticing_unsecured = True
+        try:
+            yield unsecured
+        finally:
+            self._noticing_unsecured = False
+            if self._pid == pid:
+                with self._io_lock:
+                    unsecured |= before - self._svc.secured_group_addresses(pid)
+                self._unsecured.update(unsecured)
+
+    def _unsecured_notice(self) -> str | None:
+        """The message about the group addresses edits put in the clear since the last call;
+        None without one. Those secured again by now, as after an undo, are left out."""
+        # Not while another thread has the project: the next frame tells it.
+        if not self._unsecured or not self._io_lock.acquire(blocking=False):
+            return None
+        try:
+            unsecured = [
+                f"{ga.address} {ga.name}".strip()
+                for ga in self.group_addresses
+                if ga.id in self._unsecured and not ga.data_secure
+            ]
+            self._unsecured.clear()
+        finally:
+            self._io_lock.release()
+        if not unsecured:
+            return None
+        count = len(unsecured)
+        lines = [S.GA_NO_LONGER_SECURED(count).format(count=count)]
+        lines += unsecured[:_UNSECURED_SHOWN]
+        if (more := count - _UNSECURED_SHOWN) > 0:
+            lines.append(S.PARAMETER_REMOVED_LINKS_MORE.format(count=more))
+        return "\n".join(lines)
+
     def _tables_full(self, step: Callable[[], object]) -> bool:
         """Whether ``step`` (an edit in the core service) is refused because it would make the
         security tables of a device larger than its application allows; the user is told."""
@@ -297,6 +352,19 @@ class SecurityMixin(Declared):
             ):
                 return False
         return self._tables_full(step)
+
+    def _group_place_full(self, step: Callable[[], object]) -> str | None:
+        """Why the security tables of a device have no room for ``step``, which gives group
+        addresses another number or group, or None. Only a group that forces its Security makes
+        a difference: without one nothing is counted."""
+        with self._io_lock:
+            if (
+                self._pid is None
+                or not self._svc.groups_force_security(self._pid)
+                or not self._svc.secure_commissioned_devices(self._pid)
+            ):
+                return None
+        return self._tables_full_reason(step)
 
     def _tables_full_reason(self, step: Callable[[], object]) -> str | None:
         """Why the security tables of the project's devices have no room for ``step``, or
@@ -889,7 +957,8 @@ class SecurityMixin(Declared):
     ) -> None:
         """Change one of the device's KNX IP Secure settings (see the core ``set_ip_secrets``);
         ``ValueError`` for a password the device cannot take. Tunnels no longer secured lose the
-        group addresses of :meth:`secure_tunnelling_impact`, as one undo step with the switch."""
+        group addresses of :meth:`secure_tunnelling_impact`, as one undo step with the switch.
+        Securing them is refused when the security tables of a device have no room for it."""
         if self._pid is None or self._edit_blocked(device.node_id):
             return
         step = functools.partial(
@@ -904,7 +973,8 @@ class SecurityMixin(Declared):
             secure_tunnelling=secure_tunnelling,
             requires_security=self.com_object_requires_security,
         )
-        if self._step_blocked(step):
+        # Once secured, the tunnels secure the group addresses assigned to them.
+        if self._step_blocked(step) or (secure_tunnelling and self._tables_full(step)):
             return
         with self._io_lock:
             step()
@@ -1244,7 +1314,7 @@ class SecurityMixin(Declared):
         project password."""
         return self._pid is not None and self._svc.has_secure_data(self._pid)
 
-    def device_keys(self, device: Device) -> "DeviceKeys | None":
+    def device_keys(self, device: Device | UnloadedDevice) -> "DeviceKeys | None":
         """The device's KNX Data Secure tool keys from the project, or ``None`` when it has none."""
         if self._pid is None:
             return None

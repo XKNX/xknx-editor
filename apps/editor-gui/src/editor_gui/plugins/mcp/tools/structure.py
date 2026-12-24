@@ -17,6 +17,7 @@ from editor_gui.plugins.mcp.tools.project import (
     NumberAllocation,
     require_device,
     require_group_address_id,
+    unsecured_ids,
 )
 from editor_gui.plugins.project.paste import (
     PasteError,
@@ -251,12 +252,14 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         source replaces that of the target (entries only the target has are removed, unless the
         source has none at all), and not_copied names what the target did not get
         ({device, what}): a DALI gateway that has such data keeps its own, which names the DALI
-        devices on its line, and so does an RCP panel without ``include_links``."""
+        devices on its line, and so does an RCP panel without ``include_links``. With
+        unsecured_group_address_ids when links put group addresses in the clear that were
+        secured automatically."""
         require_project(ctx)
         if not target_node_ids and not target_device_addresses:
             raise ToolError("pass at least one target node id or device address")
 
-        def _paste() -> list[dict[str, Any]]:
+        def _paste() -> dict[str, Any]:
             if (source_node_id is None) == (source_device_address is None):
                 raise ToolError(
                     "pass exactly one of source_node_id or source_device_address"
@@ -277,7 +280,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             results: list[dict[str, Any]] = []
             # A target can be given by its id and by its address.
             targets = list(dict.fromkeys(targets))
-            with project.one_undo_step(PROJECT_S.HISTORY_EV_PASTED_CONFIG, atomic=True):
+            with (
+                project.noticing_unsecured() as unsecured,
+                project.one_undo_step(PROJECT_S.HISTORY_EV_PASTED_CONFIG, atomic=True),
+            ):
                 for target in targets:
                     refused: list[str] = []
                     lost, on_lost = _lost()
@@ -300,10 +306,13 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                             "not_copied": lost,
                         }
                     )
-            return results
+            return {
+                "items": results,
+                "count": len(results),
+                **unsecured_ids(unsecured),
+            }
 
-        rows = ctx.run_locked(_paste)
-        return {"items": rows, "count": len(rows)}
+        return ctx.run_locked(_paste)
 
     @tool("write")
     def project_paste_special(

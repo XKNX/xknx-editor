@@ -1656,6 +1656,11 @@ msgstr "Een beveiligd groepsadres kan alleen worden toegewezen aan een beveiligd
 msgid "Not every device linked to this group address is commissioned securely, so it cannot be secured."
 msgstr "Niet alle apparaten die aan dit groepsadres zijn gekoppeld worden beveiligd in bedrijf gesteld, daarom kan het niet worden beveiligd."
 
+msgid "{count} group address now communicates in the clear:"
+msgid_plural "{count} group addresses now communicate in the clear:"
+msgstr[0] "{count} groepsadres communiceert nu onversleuteld:"
+msgstr[1] "{count} groepsadressen communiceren nu onversleuteld:"
+
 msgid "A group object that requires secure communication would end up on a group address in the clear."
 msgstr "Een groepsobject dat beveiligde communicatie vereist, zou op een onversleuteld groepsadres terechtkomen."
 

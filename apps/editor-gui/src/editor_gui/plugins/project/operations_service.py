@@ -48,7 +48,7 @@ if TYPE_CHECKING:
     from concurrent.futures import Future
     from pathlib import Path
 
-    from editor_gui.device import Device
+    from editor_gui.device import Device, UnloadedDevice
     from editor_gui.device_info import DeviceInfo
     from editor_gui.identifying import Gateway, OnMainThread
     from editor_gui.plugins.project.service import ProjectService
@@ -706,9 +706,13 @@ class OperationsService:
         info = self._api.project.get_device_info(node_id)
         return serial_from_project(info.serial_number) if info is not None else None
 
-    def _device_with_serial(self, node_id: int, serial: bytes) -> "Device | None":
-        """Another project device than ``node_id`` that already has ``serial``."""
-        for other in self._api.project.devices:
+    def _device_with_serial(
+        self, node_id: int, serial: bytes
+    ) -> "Device | UnloadedDevice | None":
+        """Another project device than ``node_id`` that already has ``serial``, also one without
+        product data."""
+        project = self._api.project
+        for other in (*project.devices, *project.unloaded_devices):
             if (
                 other.node_id != node_id
                 and self.project_serial(other.node_id) == serial

@@ -1765,6 +1765,10 @@ msgstr "有効"
 msgid "Deactivated"
 msgstr "無効"
 
+msgid "{count} group address now communicates in the clear:"
+msgid_plural "{count} group addresses now communicate in the clear:"
+msgstr[0] "{count} 件のグループ・アドレスが暗号化されずに通信するようになりました："
+
 msgid "A group object that requires secure communication would end up on a group address in the clear."
 msgstr "セキュア通信が必要なグループ・オブジェクトが、暗号化されていないグループ・アドレスに割り当てられることになります。"
 

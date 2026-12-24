@@ -1773,6 +1773,12 @@ msgstr "Activé"
 msgid "Deactivated"
 msgstr "Désactivé"
 
+msgid "{count} group address now communicates in the clear:"
+msgid_plural "{count} group addresses now communicate in the clear:"
+msgstr[0] "{count} adresse de groupe communique maintenant sans chiffrement :"
+msgstr[1] "{count} d’adresses de groupe communiquent maintenant sans chiffrement :"
+msgstr[2] "{count} adresses de groupe communiquent maintenant sans chiffrement :"
+
 msgid "A group object that requires secure communication would end up on a group address in the clear."
 msgstr "Un objet de groupe qui exige une communication sécurisée se retrouverait sur une adresse de groupe non chiffrée."
 

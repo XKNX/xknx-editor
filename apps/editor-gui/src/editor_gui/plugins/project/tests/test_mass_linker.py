@@ -97,6 +97,11 @@ class FakeProject:
         assert group
         return nullcontext()
 
+    def noticing_unsecured(self):
+        from contextlib import nullcontext
+
+        return nullcontext()
+
     @property
     def group_address_style(self) -> GroupAddressStyle:
         return GroupAddressStyle.THREE_LEVEL

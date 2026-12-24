@@ -25,6 +25,7 @@ from editor_gui.plugins.mcp.tools.project import (
     Name,
     require_device,
     require_group_address_id,
+    unsecured_ids,
 )
 from editor_gui.plugins.mcp.tools.structure import new_ip_addresses
 from editor_gui.plugins.project.extended_copy import (
@@ -1287,7 +1288,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         already_linked: its index in ``pairs`` and the group_address_ids both were linked to,
         whichever of them sends. To leave such pairs out, check project_list_links first. The
         call is one undo step for project_undo.
-        Returns {linked, errors, already_linked: [{index, group_address_ids}]}."""
+        Returns {linked, errors, already_linked: [{index, group_address_ids}]}, and
+        unsecured_group_address_ids when links put group addresses in the clear that were
+        secured automatically."""
         require_project(ctx)
         plugin = _plugin()
 
@@ -1339,8 +1342,13 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                     )
                 )
             ]
-            result = _result(*plugin.mass_link_objects(specs), key="linked")
-            return {**result, "already_linked": already_linked}
+            with project.noticing_unsecured() as unsecured:
+                result = _result(*plugin.mass_link_objects(specs), key="linked")
+            return {
+                **result,
+                "already_linked": already_linked,
+                **unsecured_ids(unsecured),
+            }
 
         return ctx.run_locked(_link, timeout=300.0)
 
