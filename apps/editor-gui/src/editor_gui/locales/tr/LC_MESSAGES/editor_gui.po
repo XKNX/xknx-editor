@@ -652,6 +652,12 @@ msgstr "İşlemler tamamlanmadı"
 msgid "Operations on the bus are still running or waiting. If you exit now, a running download stops partway and can leave its device partially loaded, and waiting operations are dropped."
 msgstr "Bus üzerinde hâlâ çalışan veya bekleyen işlemler var. Şimdi çıkarsanız süren indirme yarıda kesilir ve cihaz yalnızca kısmen yüklenmiş kalabilir; bekleyen işlemler ise silinir."
 
+msgid "Tasks are still running. If you exit now, they are canceled, or finished first if they cannot be canceled:"
+msgstr "Hâlâ çalışan görevler var. Şimdi çıkarsanız iptal edilirler; iptal edilemeyenler önce tamamlanır:"
+
+msgid "The editor exits once these tasks have ended. A task that does not end is cut off after a while."
+msgstr "Bu görevler bitince düzenleyici kapanır. Bitmeyen bir görev bir süre sonra kesilir."
+
 msgid "Exit Anyway"
 msgstr "Yine de çık"
 
@@ -964,8 +970,14 @@ msgstr "Donanım"
 msgid "Registered"
 msgstr "Kayıtlı"
 
-msgid "{name} was already in the catalog, nothing new imported"
-msgstr "{name} zaten katalogdaydı, yeni bir şey içe aktarılmadı"
+msgid "No products found in {name}, nothing was imported"
+msgstr "{name} içinde ürün bulunamadı, hiçbir şey içe aktarılmadı"
+
+msgid "Import of {name} failed: {error}"
+msgstr "{name} içe aktarılamadı: {error}"
+
+msgid "Files not imported ({count}):"
+msgstr "İçe aktarılmayan dosyalar ({count}):"
 
 msgid "Product Catalog Import"
 msgstr "Ürün Kataloğu İçe Aktarma"
@@ -1131,6 +1143,9 @@ msgstr "Önceki boyut"
 
 msgid "Size after"
 msgstr "Sonraki boyut"
+
+msgid "The project was changed meanwhile and more would be removed now. Nothing was removed yet, please check the list again."
+msgstr "Proje bu arada değiştirildi ve şimdi daha fazla veri kaldırılacaktı. Henüz hiçbir şey kaldırılmadı, lütfen listeyi yeniden kontrol edin."
 
 msgid "Compacting cancelled, the project was not changed"
 msgstr "Sıkıştırma iptal edildi, proje değiştirilmedi"
@@ -1320,6 +1335,15 @@ msgstr "Başka Birini Başlat"
 
 msgid "That XKNX Editor has ended in the meantime."
 msgstr "O XKNX Editor bu arada kapandı."
+
+msgid "That XKNX Editor does not answer."
+msgstr "O XKNX Editor yanıt vermiyor."
+
+msgid "{name} opens once the operations on the bus have ended."
+msgstr "{name}, hattaki işlemler bittiğinde açılacak."
+
+msgid "Not opened, as only one project can be open at a time: {names}"
+msgstr "Aynı anda yalnızca bir proje açık olabileceği için açılmadı: {names}"
 
 msgid "Project Already Open"
 msgstr "Proje Zaten Açık"
@@ -1557,6 +1581,24 @@ msgstr "Ayarlarda ara"
 
 msgid "No setting matches the search."
 msgstr "Aramayla eşleşen ayar yok."
+
+msgid "This value cannot be used and is not saved."
+msgstr "Bu değer kullanılamaz ve kaydedilmez."
+
+msgid "The settings file {file} is damaged. Its settings are back to the defaults."
+msgstr "{file} ayar dosyası bozuk. İçindeki ayarlar varsayılan değerlere döndü."
+
+msgid "The damaged file was kept as {file}."
+msgstr "Bozuk dosya {file} adıyla saklandı."
+
+msgid "The settings file {file} cannot be read. Its settings are back to the defaults."
+msgstr "{file} ayar dosyası okunamıyor. İçindeki ayarlar varsayılan değerlere döndü."
+
+msgid "Settings cannot be saved in {folder}. Changes are lost when the editor ends."
+msgstr "Ayarlar {folder} klasörüne kaydedilemiyor. Düzenleyici kapatıldığında değişiklikler kaybolur."
+
+msgid "The settings that protect the bus cannot be read, so Block Bus Writes is on. Check it and the Protected Group Addresses in Settings > Connection."
+msgstr "Hattı koruyan ayarlar okunamıyor, bu nedenle “Hatta Yazmayı Engelle” açık. Bunu ve “Korumalı Grup Adresleri” ayarını Ayarlar > Bağlantı bölümünde kontrol edin."
 
 msgid "General"
 msgstr "Genel"

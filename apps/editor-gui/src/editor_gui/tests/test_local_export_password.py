@@ -30,6 +30,7 @@ def test_local_export_forwards_password(
         program_refs=lambda: {},
         capture_model_snapshot=NoDevices,
         unloaded_devices=[],
+        couplers_needing_download=frozenset,
     )
     app = SimpleNamespace(
         _project_service=service,
@@ -99,6 +100,7 @@ def test_a_failed_local_export_names_the_files_without_a_reliable_signature(
             program_refs=lambda: {},
             capture_model_snapshot=NoDevices,
             unloaded_devices=[],
+            couplers_needing_download=frozenset,
         ),
         _catalog_service=SimpleNamespace(io_lock=threading.RLock()),
         _myknx_thread=None,

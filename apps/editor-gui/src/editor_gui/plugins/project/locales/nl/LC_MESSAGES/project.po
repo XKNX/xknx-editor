@@ -1482,6 +1482,15 @@ msgstr "geen"
 msgid "Object {object} property {property}"
 msgstr "Object {object} eigenschap {property}"
 
+msgid "Not compared"
+msgstr "Niet vergeleken"
+
+msgid "Object {object} function property {property}"
+msgstr "Object {object} functie-eigenschap {property}"
+
+msgid "The download calls this function of the device. The test does not call it, as that can change the device."
+msgstr "De download roept deze functie van het apparaat aan. De test roept haar niet aan, omdat dat het apparaat kan wijzigen."
+
 msgid "removed"
 msgstr "verwijderd"
 
@@ -2935,6 +2944,17 @@ msgstr "Middengroep verplaatsen"
 
 msgid "The group has no free group address."
 msgstr "De groep heeft geen vrij groepsadres."
+
+msgid "There is no free group address left."
+msgstr "Er is geen vrij groepsadres meer."
+
+msgid "The project has no such group object."
+msgstr "Het project heeft dit groepsobject niet."
+
+msgid "{count} object got no group address:"
+msgid_plural "{count} objects got no group address:"
+msgstr[0] "{count} object heeft geen groepsadres gekregen:"
+msgstr[1] "{count} objecten hebben geen groepsadres gekregen:"
 
 msgid "The main group has no free middle group."
 msgstr "De hoofdgroep heeft geen vrije middengroep."

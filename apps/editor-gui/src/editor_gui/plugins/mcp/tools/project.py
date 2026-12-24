@@ -25,13 +25,15 @@ from fastmcp.exceptions import ToolError
 from pydantic import Field
 from sqlalchemy.exc import SQLAlchemyError
 
+from editor_gui import running_tasks
 from editor_gui.device import (
-    collect_ui_parameters as _collect_ui_parameters,
-)
-from editor_gui.device import (
+    UnloadedDevice,
     com_object_display_name,
     com_object_search_texts,
     object_size_text,
+)
+from editor_gui.device import (
+    collect_ui_parameters as _collect_ui_parameters,
 )
 from editor_gui.device_plugins import parameters_in_plugin
 from editor_gui.dpt_formats import cached_master_names
@@ -82,7 +84,7 @@ PLUGIN_PARAMETERS_ERROR = (
 if TYPE_CHECKING:
     from fastmcp import FastMCP
 
-    from editor_gui.device import ComObject, Device, UnloadedDevice
+    from editor_gui.device import ComObject, Device
     from editor_gui.plugins.project.service import BusInterfaceInfo, ProjectService
     from xknxeditor.prod.parser_v2.activation import ActivationPlan, PlanStep
     from xknxeditor.prod.parser_v2.ui import UiParameter
@@ -2401,6 +2403,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                     master_cache_dir=config_dir(),
                     module_arguments=inputs.module_arguments,
                     group_object_trees=inputs.group_object_trees,
+                    outdated_couplers=inputs.outdated_couplers,
                     binary_data_transform=binary_data_for_export,
                 )
             import_notes.extend(notes_data(result.import_notes))
@@ -2533,6 +2536,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 master_cache_dir=config_dir(),
                 module_arguments=inputs.module_arguments,
                 group_object_trees=inputs.group_object_trees,
+                outdated_couplers=inputs.outdated_couplers,
                 binary_data_transform=binary_data_for_export,
             )
             unsigned_files.extend(staged_export.unverifiable_files)
@@ -2540,12 +2544,15 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         try:
             password = ctx.run_locked(_stage, timeout=_SLOW)
-            sign = sign_local(
-                staged,
-                dest,
-                password=password or None,
-                accept_untested=accept_untested,
-            )
+            with running_tasks.running(
+                APP_S.EXPORT_PROGRESS_TEXT.format(name=Path(dest).name)
+            ):
+                sign = sign_local(
+                    staged,
+                    dest,
+                    password=password or None,
+                    accept_untested=accept_untested,
+                )
         except EtsExportError as exc:
             if not unsigned_files:
                 raise
@@ -2655,7 +2662,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         """List project devices, including those whose product data is missing, optionally
         filtering names by a case-insensitive substring.
         Returns {items, count}; each item has {node_id, name, individual_address, description,
-        pending_download_parts}. The parts are individual_address, application_program,
+        product_data_missing, pending_download_parts}. product_data_missing is true when the
+        application of the device could not be loaded, as its product is not in the catalog or
+        damaged. The parts are individual_address, application_program,
         parameters, group_communication and medium_config; an empty list means nothing pending.
         A coupler has group_communication pending too while it holds an outdated filter table
         (see coupler_filter_table).
@@ -2671,6 +2680,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             return [
                 {
                     **_device_dict(d),
+                    "product_data_missing": isinstance(d, UnloadedDevice),
                     "pending_download_parts": list(pending.get(d.node_id, ())),
                 }
                 for d in devices
@@ -2686,7 +2696,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
     ) -> dict[str, Any]:
         """Read a project device. Identify it by ``node_id`` OR ``device_address`` (an individual
         address like "1.0.30"); pass exactly one. Returns {node_id, name, individual_address,
-        description, pending_download_parts}, plus {product_ref_id, hardware2program_ref_id, order_number, hardware_name,
+        description, product_data_missing, pending_download_parts}, plus {product_ref_id, hardware2program_ref_id, order_number, hardware_name,
         product_name, manufacturer_name, additional_addresses, last_modified, last_downloaded} when
         catalog metadata is available. individual_address is null when unset. last_modified (its
         configuration last changed) and last_downloaded are UTC times as the project stores them
@@ -2709,6 +2719,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             )
             info = project.get_device_info(device.node_id)
             data = _device_dict(device)
+            data["product_data_missing"] = isinstance(device, UnloadedDevice)
             data["pending_download_parts"] = list(
                 project.pending_downloads().get(device.node_id, ())
             )

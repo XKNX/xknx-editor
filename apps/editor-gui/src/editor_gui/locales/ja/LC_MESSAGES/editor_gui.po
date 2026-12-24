@@ -649,6 +649,12 @@ msgstr "操作が完了していません"
 msgid "Operations on the bus are still running or waiting. If you exit now, a running download stops partway and can leave its device partially loaded, and waiting operations are dropped."
 msgstr "バス上で実行中または待機中の操作があります。今終了すると、実行中のダウンロードは途中で止まり、デバイスが一部しかロードされていない状態になる可能性があります。待機中の操作は破棄されます。"
 
+msgid "Tasks are still running. If you exit now, they are canceled, or finished first if they cannot be canceled:"
+msgstr "実行中のタスクがあります。今終了すると、タスクはキャンセルされます。キャンセルできないものは完了してから終了します:"
+
+msgid "The editor exits once these tasks have ended. A task that does not end is cut off after a while."
+msgstr "これらのタスクが終わるとエディターは終了します。終わらないタスクはしばらくすると打ち切られます。"
+
 msgid "Exit Anyway"
 msgstr "それでも終了"
 
@@ -961,8 +967,14 @@ msgstr "ハードウェア"
 msgid "Registered"
 msgstr "登録済み"
 
-msgid "{name} was already in the catalog, nothing new imported"
-msgstr "{name}はすでにカタログにあるため、新たにインポートされたものはありません"
+msgid "No products found in {name}, nothing was imported"
+msgstr "{name}に製品が見つからないため、何もインポートされませんでした"
+
+msgid "Import of {name} failed: {error}"
+msgstr "{name}のインポートに失敗しました：{error}"
+
+msgid "Files not imported ({count}):"
+msgstr "インポートされなかったファイル（{count}）："
 
 msgid "Product Catalog Import"
 msgstr "製品カタログのインポート"
@@ -1128,6 +1140,9 @@ msgstr "最適化前のサイズ"
 
 msgid "Size after"
 msgstr "最適化後のサイズ"
+
+msgid "The project was changed meanwhile and more would be removed now. Nothing was removed yet, please check the list again."
+msgstr "その間にプロジェクトが変更されたため、削除される対象が増えています。まだ何も削除されていません。一覧をもう一度確認してください。"
 
 msgid "Compacting cancelled, the project was not changed"
 msgstr "最適化はキャンセルされ、プロジェクトは変更されませんでした"
@@ -1317,6 +1332,15 @@ msgstr "別のインスタンスを起動"
 
 msgid "That XKNX Editor has ended in the meantime."
 msgstr "そのXKNX Editorはすでに終了しています。"
+
+msgid "That XKNX Editor does not answer."
+msgstr "そのXKNX Editorは応答しません。"
+
+msgid "{name} opens once the operations on the bus have ended."
+msgstr "バス上の操作が終了すると、{name}が開きます。"
+
+msgid "Not opened, as only one project can be open at a time: {names}"
+msgstr "同時に開けるプロジェクトは1つだけのため、開きませんでした: {names}"
 
 msgid "Project Already Open"
 msgstr "プロジェクトはすでに開かれています"
@@ -1554,6 +1578,24 @@ msgstr "設定を検索"
 
 msgid "No setting matches the search."
 msgstr "検索に一致する設定はありません。"
+
+msgid "This value cannot be used and is not saved."
+msgstr "この値は使用できないため、保存されません。"
+
+msgid "The settings file {file} is damaged. Its settings are back to the defaults."
+msgstr "設定ファイル {file} は破損しています。その設定は既定値に戻りました。"
+
+msgid "The damaged file was kept as {file}."
+msgstr "破損したファイルは {file} として保存されています。"
+
+msgid "The settings file {file} cannot be read. Its settings are back to the defaults."
+msgstr "設定ファイル {file} を読み取れません。その設定は既定値に戻りました。"
+
+msgid "Settings cannot be saved in {folder}. Changes are lost when the editor ends."
+msgstr "{folder} に設定を保存できません。エディターを終了すると変更は失われます。"
+
+msgid "The settings that protect the bus cannot be read, so Block Bus Writes is on. Check it and the Protected Group Addresses in Settings > Connection."
+msgstr "バスを保護する設定を読み取れないため、「バスへの書き込みをブロック」がオンになっています。「設定 > 接続」で、この設定と「保護されたグループアドレス」を確認してください。"
 
 msgid "General"
 msgstr "全般"

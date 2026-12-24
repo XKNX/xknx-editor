@@ -13,6 +13,7 @@ from typing import TYPE_CHECKING, Any
 
 from fastmcp.exceptions import ToolError
 
+from editor_gui.device import com_object_display_name
 from editor_gui.plugins.mcp.context import (
     McpContext,
     make_tool,
@@ -36,7 +37,7 @@ from editor_gui.plugins.project.extended_copy import (
 )
 from editor_gui.plugins.project.extended_copy import pages as copy_pages
 from editor_gui.plugins.project.object_linking import shared_group_addresses
-from xknxeditor.proj.core.addressing import is_group_address, parse_ga
+from xknxeditor.proj.core.addressing import parse_ga
 from xknxeditor.proj.core.text_limits import MAX_NAME
 from xknxeditor.vendor.mdt.display_text import (
     DISPLAYS,
@@ -83,20 +84,21 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
     def _result(count: int, errors: list[str], key: str) -> dict[str, Any]:
         return {key: count, "errors": errors}
 
-    @tool("read", open_world=True)
+    @tool("read", open_world=True, queued=True)
     def project_compare_mdt_symbols(
         node_id: int | None = None,
         device_address: str | None = None,
         timeout: float = 120,
-    ) -> dict[int, bool]:
+    ) -> dict[str, Any]:
         """Read device CRCs and compare all symbols including defaults, without writing or restarting.
         Address by node_id OR device_address. Missing default pixels must be available in
         the attached app library; otherwise the operation fails before bus access.
-        Returns zero-based slot -> equal.
+        Returns {equal: {zero-based slot: whether it is}}.
         """
-        return _run_symbols(
+        equal = _run_symbols(
             node_id, device_address, timeout, False, include_defaults=True
         )
+        return {"equal": equal}
 
     @tool("read")
     def mdt_display_text_width(
@@ -180,7 +182,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             )
         )
 
-    @tool("read", open_world=True)
+    @tool("read", open_world=True, queued=True)
     def project_read_mdt_firmware(
         node_id: int | None = None,
         device_address: str | None = None,
@@ -256,7 +258,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         return ctx.run_locked(apply)
 
-    @tool("write", open_world=True)
+    @tool("write", open_world=True, queued=True)
     def project_read_mdt_symbols(
         node_id: int | None = None,
         device_address: str | None = None,
@@ -313,36 +315,38 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             ctx.run_locked(lambda: project.apply_mdt_symbol_read(target, symbols))
         return ctx.run_locked(lambda: project.mdt_symbols(target.node_id))
 
-    @tool("destructive", open_world=True)
+    @tool("destructive", open_world=True, queued=True)
     def project_program_mdt_symbols(
         node_id: int | None = None,
         device_address: str | None = None,
         timeout: float | None = None,
         include_defaults: bool = False,
-    ) -> int:
+    ) -> dict[str, Any]:
         """Write every stored custom MDT symbol, verify CRCs, then restart the device.
-        Address by node_id OR device_address. Honors Block Bus Writes; returns symbols written.
+        Address by node_id OR device_address. Honors Block Bus Writes. Returns {written}: the number of symbols.
         Set include_defaults=true for the entire library, including protected original defaults.
         Requires the attached library for missing slots. Does not program firmware.
         timeout: seconds before the transfer is canceled (the device then keeps what was
         written so far); by default 180 s plus 10 s per symbol written.
         """
-        return _run_symbols(
+        written = _run_symbols(
             node_id, device_address, timeout, True, include_defaults=include_defaults
         )
+        return {"written": written}
 
-    @tool("write", open_world=True)
+    @tool("write", open_world=True, queued=True)
     def project_synchronize_mdt_symbols(
         node_id: int | None = None,
         device_address: str | None = None,
         timeout: float = 120,
-    ) -> dict[int, bool]:
+    ) -> dict[str, Any]:
         """Refresh Smart device CRCs, then compare all custom and default symbols.
         Address by node_id OR device_address. Requires the complete attached library.
         Writes checksum control on Smart, only reads on Central. Honors Block Bus Writes.
-        Does not write pixels, restart, or change the project. Returns zero-based slot -> equal.
+        Does not write pixels, restart, or change the project.
+        Returns {equal: {zero-based slot: whether it is}}.
         """
-        return _run_symbols(
+        equal = _run_symbols(
             node_id,
             device_address,
             timeout,
@@ -350,6 +354,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             include_defaults=True,
             synchronize=True,
         )
+        return {"equal": equal}
 
     def _run_symbols(
         node_id: int | None,
@@ -1216,11 +1221,14 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         Objects tab. Identify the device by node_id OR device_address; com_object_ref_ids (ref_id
         from project_list_com_objects) limits it to those objects, else every visible one.
         ``start_address`` numbers them from that address on, else each gets the next free one; one
-        that is no group address, has too few after it, or runs into one in use is refused and
-        creates nothing; the message names the group address in use, with its id.
+        that is no group address or runs into one in use is refused and creates nothing; the
+        message names the group address in use, with its id. An object that cannot be linked
+        (KNX Secure required, security table full, device being programmed, no free group address
+        left) gets no group address and takes no number; the others are still created.
         ``name_template`` names them (placeholders as in the GUI, e.g. {object}, {room}, {device},
-        {n}); omitted, the program-wide template is used. Each step is undoable with project_undo.
-        Returns {created, group_address_ids}."""
+        {n}); omitted, the program-wide template is used. One undo step (project_undo), none when
+        all are refused. Returns {created, group_address_ids, refused}; refused lists the
+        objects without a group address: {com_object_ref_id, number, name, reason}."""
         require_project(ctx)
         plugin = _plugin()
 
@@ -1237,13 +1245,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                         f"{device.node_id}"
                     )
             if start_address.strip():
-                last = _group_address_value(start_address) + len(objects) - 1
-                if objects and not is_group_address(last):
-                    raise ToolError(
-                        f"no room for {len(objects)} group addresses from {start_address!r}"
-                    )
+                _group_address_value(start_address)
             before = {g.id for g in project.group_addresses}
-            plugin.auto_create_gas(
+            result = plugin.auto_create_gas(
                 device,
                 objects,
                 start_address.strip(),
@@ -1254,7 +1258,19 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             created = sorted(
                 g.id for g in project.group_addresses if g.id not in before
             )
-            return {"created": len(created), "group_address_ids": created}
+            return {
+                "created": len(created),
+                "group_address_ids": created,
+                "refused": [
+                    {
+                        "com_object_ref_id": co.id,
+                        "number": co.number,
+                        "name": com_object_display_name(co),
+                        "reason": reason,
+                    }
+                    for co, reason in result.refused
+                ],
+            }
 
         return ctx.run_locked(_create, timeout=300.0)
 

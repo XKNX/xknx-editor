@@ -72,7 +72,9 @@ def _plugin(
 
     plugin._run_async = run_async
     monkeypatch.setattr(
-        settings_store, "save_settings", lambda name, data: plugin.saved.append(data)
+        settings_store,
+        "save_changed_settings",
+        lambda name, data, _defaults: plugin.saved.append(data),
     )
     return plugin
 

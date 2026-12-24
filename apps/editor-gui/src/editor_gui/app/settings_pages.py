@@ -3,6 +3,7 @@ import subprocess
 import sys
 from collections.abc import Callable
 from pathlib import Path
+from typing import Any
 
 from imgui_bundle import hello_imgui, imgui
 
@@ -25,7 +26,12 @@ from editor_gui.plugins.home_assistant.plugin import (
 )
 from editor_gui.plugins.home_assistant.strings import S as _home_assistant_strings
 from editor_gui.plugins.mcp.plugin import advertise_url as _mcp_advertise_url
-from editor_gui.settings import config_dir, load_settings, save_settings
+from editor_gui.settings import (
+    config_dir,
+    load_settings,
+    save_changed_settings,
+    save_settings,
+)
 from editor_gui.settings_model import Setting, SettingsPage
 from editor_gui.strings import S, get_locale
 from editor_gui.theme import (
@@ -41,6 +47,10 @@ from editor_gui.widgets.parameter_widgets import set_highlight_changes
 
 # The page of the Settings window with the MCP server.
 _MCP_SETTINGS_PAGE = "mcp"
+
+
+# What the MCP server's settings are until they are stored.
+_MCP_DEFAULTS = {"host": "127.0.0.1", "port": "8765", "token": "", "running": False}
 
 
 # The settings file of the MCP server's Tool Discovery, and its choices.
@@ -154,27 +164,26 @@ class SettingsPagesMixin(Declared):
         data[self._context_help_setting()[0]] = shown
         save_settings("app", data)
 
-    def _save_mcp_settings(self, running: bool) -> None:
-        """Host, port, token and whether the server runs, restored on the next start; nothing
-        when the program that started the editor set up the server (--mcp)."""
+    def _save_mcp_settings(self, running: bool | None) -> None:
+        """Host, port, token and whether the server runs (None: as it is stored), restored on the
+        next start; nothing when the program that started the editor set up the server (--mcp)."""
         if host.current().mcp_managed:
             return
-        save_settings(
-            "mcp",
-            {
-                "host": self._mcp_host,
-                "port": self._mcp_port,
-                "token": self._mcp_token,
-                "running": running,
-            },
-        )
+        data: dict[str, Any] = {
+            "host": self._mcp_host,
+            "port": self._mcp_port,
+            "token": self._mcp_token,
+        }
+        if running is not None:
+            data["running"] = running
+        save_changed_settings("mcp", data, _MCP_DEFAULTS)
 
     def _persist_mcp_fields(self) -> None:
         """Store the current host/port/token without changing the stored running flag.
 
         The main save path only fires on start/stop; typing a new host without restarting would
         otherwise be lost on the next app launch. Call after every edit of these fields."""
-        self._save_mcp_settings(running=self._mcp_plugin.is_running)
+        self._save_mcp_settings(running=None)
 
     def _render_mcp_error(self) -> None:
         """Why the last start failed, while the server is stopped."""

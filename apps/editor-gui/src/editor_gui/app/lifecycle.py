@@ -64,8 +64,17 @@ class LifecycleMixin(Declared):
         self._connection_plugin.autostart()
         # The MCP server set up by the program that started the editor, else the one that was
         # running at the last exit.
-        if host.current().mcp_managed or load_settings("mcp").get("running"):
+        stored = load_settings("mcp")
+        if host.current().mcp_managed:
             self._start_mcp(save=False)
+        elif stored.get("running") is True:
+            if isinstance(stored.get("token", ""), str):
+                self._start_mcp(save=False)
+            else:
+                # Started without it, the server would let in every client.
+                self._log.warning(
+                    "MCP server not started: its bearer token in the settings cannot be read"
+                )
         self._session_started = True
         startup = self.startup_file or self._last_project_to_reopen()
         if startup is not None:

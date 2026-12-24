@@ -254,7 +254,7 @@ from xknxeditor.proj.core.product_data import (
     stored_archive,
     stored_products,
 )
-from xknxeditor.proj.core.product_prune import ProgressCallback
+from xknxeditor.proj.core.product_prune import ProductPruneReport, ProgressCallback
 from xknxeditor.proj.core.project_secrets import (
     InvalidProjectPassword,
     ProjectCipher,
@@ -7086,11 +7086,18 @@ class ProjectService:
         project_id: str,
         progress: ProgressCallback | None = None,
         cancelled: Callable[[], bool] | None = None,
+        expected: ProductPruneReport | None = None,
     ) -> CompactResult:
-        """Remove stored product data no device uses and ``VACUUM`` the file (not undoable)."""
+        """Remove stored product data no device uses and ``VACUUM`` the file (not undoable). With
+        ``expected`` (the report of :meth:`analyse_compaction`), only what that names."""
         state = self._state(project_id)
         return compact_project(
-            state.session, state.engine, self._path(state), progress, cancelled
+            state.session,
+            state.engine,
+            self._path(state),
+            progress,
+            cancelled,
+            expected,
         )
 
     # --- product data -------------------------------------------------------

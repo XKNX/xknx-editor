@@ -655,6 +655,12 @@ msgstr "Opérations non terminées"
 msgid "Operations on the bus are still running or waiting. If you exit now, a running download stops partway and can leave its device partially loaded, and waiting operations are dropped."
 msgstr "Des opérations sont encore en cours ou en attente sur le bus. Si vous quittez maintenant, un téléchargement en cours s'interrompt et peut laisser l'appareil chargé partiellement, et les opérations en attente sont abandonnées."
 
+msgid "Tasks are still running. If you exit now, they are canceled, or finished first if they cannot be canceled:"
+msgstr "Des tâches sont encore en cours. Si vous quittez maintenant, elles sont annulées ou, si c'est impossible, terminées d'abord :"
+
+msgid "The editor exits once these tasks have ended. A task that does not end is cut off after a while."
+msgstr "L'éditeur se ferme dès que ces tâches sont terminées. Une tâche qui ne se termine pas est interrompue après un certain temps."
+
 msgid "Exit Anyway"
 msgstr "Quitter quand même"
 
@@ -967,8 +973,14 @@ msgstr "Matériel"
 msgid "Registered"
 msgstr "Enregistré"
 
-msgid "{name} was already in the catalog, nothing new imported"
-msgstr "{name} était déjà dans le catalogue, rien de nouveau importé"
+msgid "No products found in {name}, nothing was imported"
+msgstr "Aucun produit trouvé dans {name}, rien n'a été importé"
+
+msgid "Import of {name} failed: {error}"
+msgstr "Échec de l'importation de {name} : {error}"
+
+msgid "Files not imported ({count}):"
+msgstr "Fichiers non importés ({count}) :"
 
 msgid "Product Catalog Import"
 msgstr "Importation du catalogue de produits"
@@ -1134,6 +1146,9 @@ msgstr "Taille avant"
 
 msgid "Size after"
 msgstr "Taille après"
+
+msgid "The project was changed meanwhile and more would be removed now. Nothing was removed yet, please check the list again."
+msgstr "Le projet a été modifié entre-temps et davantage de données seraient maintenant supprimées. Rien n'a encore été supprimé, veuillez vérifier à nouveau la liste."
 
 msgid "Compacting cancelled, the project was not changed"
 msgstr "Compactage annulé, le projet n'a pas été modifié"
@@ -1323,6 +1338,15 @@ msgstr "En démarrer un autre"
 
 msgid "That XKNX Editor has ended in the meantime."
 msgstr "Cet XKNX Editor s'est terminé entre-temps."
+
+msgid "That XKNX Editor does not answer."
+msgstr "Cet XKNX Editor ne répond pas."
+
+msgid "{name} opens once the operations on the bus have ended."
+msgstr "{name} s'ouvrira dès que les opérations sur le bus seront terminées."
+
+msgid "Not opened, as only one project can be open at a time: {names}"
+msgstr "Non ouvert, car un seul projet peut être ouvert à la fois : {names}"
 
 msgid "Project Already Open"
 msgstr "Projet déjà ouvert"
@@ -1560,6 +1584,24 @@ msgstr "Rechercher dans les réglages"
 
 msgid "No setting matches the search."
 msgstr "Aucun réglage ne correspond à la recherche."
+
+msgid "This value cannot be used and is not saved."
+msgstr "Cette valeur n'est pas utilisable et n'est pas enregistrée."
+
+msgid "The settings file {file} is damaged. Its settings are back to the defaults."
+msgstr "Le fichier de réglages {file} est endommagé. Ses réglages ont repris leurs valeurs par défaut."
+
+msgid "The damaged file was kept as {file}."
+msgstr "Le fichier endommagé a été conservé sous le nom {file}."
+
+msgid "The settings file {file} cannot be read. Its settings are back to the defaults."
+msgstr "Le fichier de réglages {file} ne peut pas être lu. Ses réglages ont repris leurs valeurs par défaut."
+
+msgid "Settings cannot be saved in {folder}. Changes are lost when the editor ends."
+msgstr "Les réglages ne peuvent pas être enregistrés dans {folder}. Les modifications sont perdues à la fermeture de l'éditeur."
+
+msgid "The settings that protect the bus cannot be read, so Block Bus Writes is on. Check it and the Protected Group Addresses in Settings > Connection."
+msgstr "Les réglages qui protègent le bus ne peuvent pas être lus ; « Bloquer les écritures sur le bus » est donc activé. Vérifiez-le, ainsi que les « Adresses de Groupe Protégées », dans Réglages > Connexion."
 
 msgid "General"
 msgstr "Généralités"

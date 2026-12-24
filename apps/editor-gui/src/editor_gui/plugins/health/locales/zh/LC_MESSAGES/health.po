@@ -79,9 +79,8 @@ msgstr "{address} {name}：没有数据点类型"
 msgid "{address} {name}: no known value source in the project"
 msgstr "{address} {name}：项目中没有已知的值来源"
 
-msgid "{count} device skipped: application not in catalog"
-msgid_plural "{count} devices skipped: application not in catalog"
-msgstr[0] "已跳过 {count} 个设备：应用不在产品目录中"
+msgid "{device}: product data missing"
+msgstr "{device}：产品数据缺失"
 
 msgid "{device}: {count} unlinked group object"
 msgid_plural "{device}: {count} unlinked group objects"
@@ -142,8 +141,8 @@ msgstr "没有安全路由的路由器"
 msgid "Group Object Size Mismatch"
 msgstr "组对象大小不匹配"
 
-msgid "Application Not in Catalog"
-msgstr "应用不在产品目录中"
+msgid "Product Data Missing"
+msgstr "产品数据缺失"
 
 msgid "Programming Pending"
 msgstr "等待编程"
@@ -160,7 +159,8 @@ msgstr "没有已知的值来源"
 msgid "Several Transmit-Capable Group Objects"
 msgstr "多个可发送的组对象"
 
-msgid "Group addresses no device of the project sends to.\nAlso counted as a source:\n- Home Assistant\n- the mark \"Written by Another Program\"\n- Group Monitor telegrams from outside the project"
+msgid "Group addresses no device of the project sends to.\nAlso counted as a source:\n- Home Assistant\n- the mark \"Written by Another Program\"\n- Group Monitor telegrams from outside the project"
+
 msgstr "没有任何项目设备向其发送的组地址。\n以下情况也算作来源：\n- Home Assistant\n- 标记“由其他程序写入”\n- 来自项目外部的组监视器电报"
 
 msgid "Shown Checks"

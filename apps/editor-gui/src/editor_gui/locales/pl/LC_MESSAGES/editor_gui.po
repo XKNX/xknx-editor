@@ -655,6 +655,12 @@ msgstr "Operacje niezakończone"
 msgid "Operations on the bus are still running or waiting. If you exit now, a running download stops partway and can leave its device partially loaded, and waiting operations are dropped."
 msgstr "Na magistrali nadal trwają lub oczekują operacje. Jeśli teraz zakończysz program, trwające pobieranie zostanie przerwane w połowie i urządzenie może pozostać załadowane tylko częściowo, a oczekujące operacje przepadną."
 
+msgid "Tasks are still running. If you exit now, they are canceled, or finished first if they cannot be canceled:"
+msgstr "Nadal trwają zadania. Jeśli teraz zakończysz program, zostaną anulowane lub najpierw dokończone, jeśli nie można ich anulować:"
+
+msgid "The editor exits once these tasks have ended. A task that does not end is cut off after a while."
+msgstr "Edytor zakończy działanie, gdy te zadania się skończą. Zadanie, które się nie kończy, zostanie po pewnym czasie przerwane."
+
 msgid "Exit Anyway"
 msgstr "Zakończ mimo to"
 
@@ -967,8 +973,14 @@ msgstr "Sprzęt"
 msgid "Registered"
 msgstr "Zarejestrowany"
 
-msgid "{name} was already in the catalog, nothing new imported"
-msgstr "{name} był już w katalogu, nic nowego nie zaimportowano"
+msgid "No products found in {name}, nothing was imported"
+msgstr "Nie znaleziono produktów w {name}, nic nie zaimportowano"
+
+msgid "Import of {name} failed: {error}"
+msgstr "Import {name} nie powiódł się: {error}"
+
+msgid "Files not imported ({count}):"
+msgstr "Niezaimportowane pliki ({count}):"
 
 msgid "Product Catalog Import"
 msgstr "Import katalogu produktów"
@@ -1134,6 +1146,9 @@ msgstr "Rozmiar przed"
 
 msgid "Size after"
 msgstr "Rozmiar po"
+
+msgid "The project was changed meanwhile and more would be removed now. Nothing was removed yet, please check the list again."
+msgstr "Projekt został w międzyczasie zmieniony i teraz usunięto by więcej danych. Nic jeszcze nie usunięto, sprawdź listę ponownie."
 
 msgid "Compacting cancelled, the project was not changed"
 msgstr "Kompaktowanie anulowane, projekt nie został zmieniony"
@@ -1323,6 +1338,15 @@ msgstr "Uruchom kolejny"
 
 msgid "That XKNX Editor has ended in the meantime."
 msgstr "Ten XKNX Editor został w międzyczasie zamknięty."
+
+msgid "That XKNX Editor does not answer."
+msgstr "Ten XKNX Editor nie odpowiada."
+
+msgid "{name} opens once the operations on the bus have ended."
+msgstr "{name} zostanie otwarty po zakończeniu operacji na magistrali."
+
+msgid "Not opened, as only one project can be open at a time: {names}"
+msgstr "Nie otwarto, ponieważ jednocześnie może być otwarty tylko jeden projekt: {names}"
 
 msgid "Project Already Open"
 msgstr "Projekt jest już otwarty"
@@ -1560,6 +1584,24 @@ msgstr "Szukaj w ustawieniach"
 
 msgid "No setting matches the search."
 msgstr "Żadne ustawienie nie pasuje do wyszukiwania."
+
+msgid "This value cannot be used and is not saved."
+msgstr "Tej wartości nie można użyć i nie zostanie zapisana."
+
+msgid "The settings file {file} is damaged. Its settings are back to the defaults."
+msgstr "Plik ustawień {file} jest uszkodzony. Jego ustawienia mają znów wartości domyślne."
+
+msgid "The damaged file was kept as {file}."
+msgstr "Uszkodzony plik zachowano jako {file}."
+
+msgid "The settings file {file} cannot be read. Its settings are back to the defaults."
+msgstr "Nie można odczytać pliku ustawień {file}. Jego ustawienia mają znów wartości domyślne."
+
+msgid "Settings cannot be saved in {folder}. Changes are lost when the editor ends."
+msgstr "Nie można zapisać ustawień w {folder}. Zmiany zostaną utracone po zamknięciu edytora."
+
+msgid "The settings that protect the bus cannot be read, so Block Bus Writes is on. Check it and the Protected Group Addresses in Settings > Connection."
+msgstr "Nie można odczytać ustawień chroniących magistralę, dlatego opcja „Blokuj zapisy na magistralę” jest włączona. Sprawdź ją oraz „Chronione Adresy Grupowe” w Ustawienia > Połączenie."
 
 msgid "General"
 msgstr "Ogólne"

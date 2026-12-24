@@ -309,6 +309,15 @@ msgstr "Filtrovacia tabuľka {address}"
 msgid "Object {object} property {property}"
 msgstr "Objekt {object} vlastnosť {property}"
 
+msgid "Not compared"
+msgstr "Neporovnané"
+
+msgid "Object {object} function property {property}"
+msgstr "Objekt {object} funkčná vlastnosť {property}"
+
+msgid "The download calls this function of the device. The test does not call it, as that can change the device."
+msgstr "Nahratie volá túto funkciu zariadenia. Test ju nevolá, pretože by to mohlo zariadenie zmeniť."
+
 msgid "Filter devices (name, address)…"
 msgstr "Filtrovať zariadenia (názov, adresa)…"
 
@@ -2938,6 +2947,18 @@ msgstr "Presunúť strednú skupinu"
 
 msgid "The group has no free group address."
 msgstr "Skupina nemá voľnú skupinovú adresu."
+
+msgid "There is no free group address left."
+msgstr "Nie je už žiadna voľná skupinová adresa."
+
+msgid "The project has no such group object."
+msgstr "Projekt taký skupinový objekt nemá."
+
+msgid "{count} object got no group address:"
+msgid_plural "{count} objects got no group address:"
+msgstr[0] "{count} objekt nedostal skupinovú adresu:"
+msgstr[1] "{count} objekty nedostali skupinovú adresu:"
+msgstr[2] "{count} objektov nedostalo skupinovú adresu:"
 
 msgid "The main group has no free middle group."
 msgstr "Hlavná skupina nemá voľnú strednú skupinu."

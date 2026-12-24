@@ -642,9 +642,9 @@ def test_a_certificate_removed_while_in_use_leaves_the_loaded_key(
     assert certificates._add_certificate(_FDSK.label) is None
     device = proj.devices[0]
     proj.set_secure_commissioning(device, True)
-    keys = proj.device_keys(device)
-    assert keys is not None and keys.tool_key is not None
-    proj.set_tool_key_loaded(device, keys.tool_key)
+    stored = proj.device_keys(device)
+    assert stored is not None and stored.tool_key is not None
+    proj.set_tool_key_loaded(device, stored.tool_key)
     before = proj.device_keys(device)
     assert before is not None and before.fdsk == _FDSK.key
     assert before.loaded_tool_key is not None
@@ -691,9 +691,9 @@ def test_a_deleted_interface_comes_back_with_its_passwords(
 ) -> None:
     project = interface.project
     project.assign_additional_addresses(interface.device)
-    keys = project.device_keys(interface.device)
-    assert keys is not None and keys.tool_key is not None
-    project.set_tool_key_loaded(interface.device, keys.tool_key)
+    stored = project.device_keys(interface.device)
+    assert stored is not None and stored.tool_key is not None
+    project.set_tool_key_loaded(interface.device, stored.tool_key)
     address, before = interface.device.individual_address, _hosts(interface)
     settings = project.ip_secure_settings(interface.device)
     keys = project.device_keys(interface.device)

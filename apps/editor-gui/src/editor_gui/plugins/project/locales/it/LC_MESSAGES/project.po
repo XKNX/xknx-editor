@@ -1204,6 +1204,15 @@ msgstr "Tabella di filtro {address}"
 msgid "Object {object} property {property}"
 msgstr "Oggetto {object} proprietà {property}"
 
+msgid "Not compared"
+msgstr "Non confrontato"
+
+msgid "Object {object} function property {property}"
+msgstr "Oggetto {object} proprietà di funzione {property}"
+
+msgid "The download calls this function of the device. The test does not call it, as that can change the device."
+msgstr "Lo scaricamento chiama questa funzione del dispositivo. Il test non la chiama, perché ciò può modificare il dispositivo."
+
 msgid "Filter devices (name, address)…"
 msgstr "Filtra dispositivi (nome, indirizzo)…"
 
@@ -2912,6 +2921,18 @@ msgstr "Sposta gruppo intermedio"
 
 msgid "The group has no free group address."
 msgstr "Il gruppo non ha indirizzi di gruppo liberi."
+
+msgid "There is no free group address left."
+msgstr "Non ci sono più indirizzi di gruppo liberi."
+
+msgid "The project has no such group object."
+msgstr "Il progetto non ha questo oggetto di comunicazione."
+
+msgid "{count} object got no group address:"
+msgid_plural "{count} objects got no group address:"
+msgstr[0] "{count} oggetto non ha ricevuto un indirizzo di gruppo:"
+msgstr[1] "{count} di oggetti non hanno ricevuto un indirizzo di gruppo:"
+msgstr[2] "{count} oggetti non hanno ricevuto un indirizzo di gruppo:"
 
 msgid "The main group has no free middle group."
 msgstr "Il gruppo principale non ha gruppi intermedi liberi."

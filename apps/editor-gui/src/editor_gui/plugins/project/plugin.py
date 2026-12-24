@@ -4,7 +4,7 @@ import tempfile
 import threading
 import zipfile
 from collections.abc import Callable, Collection, Mapping
-from dataclasses import replace
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, Concatenate, cast
 
@@ -15,6 +15,7 @@ from editor_gui.concurrency import raise_on_refusal
 from editor_gui.device import (
     ComObject,
     address_order,
+    com_object_display_name,
     device_label,
 )
 from editor_gui.device_info import (
@@ -176,6 +177,8 @@ if TYPE_CHECKING:
 _TRITON_LCD_BLOB = "TritonLcd-Config"
 # How many removed links the notice after a parameter edit lists.
 _REMOVED_LINKS_SHOWN = 5
+# How many refused group objects the notice of Create Group Addresses lists.
+_REFUSED_OBJECTS_SHOWN = 5
 
 # App settings of KNX Secure (whether adding a secure device asks for its certificate).
 _SECURITY_SETTINGS = "security"
@@ -184,7 +187,18 @@ _EXTENDED_COPY_SETTING = "extended_copy"
 
 
 class _NotLinked(Exception):
-    """Abort "Create & Link", with the reason to tell the user."""
+    """Abort creating and linking a group address, with the reason to tell the user."""
+
+
+@dataclass
+class CreatedGroupAddresses:
+    """What became of the group objects group addresses were to be created for."""
+
+    linked: int = 0
+    # Those that got no group address, with the reason.
+    refused: list[tuple[ComObject, str]] = field(
+        default_factory=list[tuple[ComObject, str]]
+    )
 
 
 class _BulkEditFailed(Exception):
@@ -1553,22 +1567,22 @@ class ProjectPlugin:
         ended: Callable[[], None],
         writes: bool = False,
         background: bool = False,
-    ) -> None:
+    ) -> "QueueItem | None":
         """Queue an operation of an ABB i-bus Tool device; call ``ended`` once it has ended, or now when
-        the device is gone. A ``background`` one is a periodic refresh."""
-        if (
-            self.operations.enqueue_action(
-                device.node_id,
-                "abb_ibus",
-                op=op,
-                text=text,
-                ended=ended,
-                writes=writes,
-                background=background,
-            )
-            is None
-        ):
+        the device is gone. A ``background`` one is a periodic refresh. Returns its entry in the
+        queue, ``None`` when the device is gone."""
+        item = self.operations.enqueue_action(
+            device.node_id,
+            "abb_ibus",
+            op=op,
+            text=text,
+            ended=ended,
+            writes=writes,
+            background=background,
+        )
+        if item is None:
             ended()
+        return item
 
     def _run_siemens_dali(
         self,
@@ -1577,9 +1591,10 @@ class ProjectPlugin:
         text: str,
         ended: Callable[[], None],
         writes: bool = False,
-    ) -> None:
-        """Queue a Siemens DALI operation; call ``ended`` once it has ended."""
-        self.operations.enqueue_action(
+    ) -> "QueueItem | None":
+        """Queue a Siemens DALI operation; call ``ended`` once it has ended, or now when the device
+        is gone. Returns its entry in the queue, ``None`` when the device is gone."""
+        item = self.operations.enqueue_action(
             device.node_id,
             "siemens_dali",
             op=op,
@@ -1587,6 +1602,9 @@ class ProjectPlugin:
             ended=ended,
             writes=writes,
         )
+        if item is None:
+            ended()
+        return item
 
     def _render_plugin_params_tab(self, device: "Device") -> None:
         """Render configuration actions, optional comparison and editable parameters."""
@@ -2193,22 +2211,26 @@ class ProjectPlugin:
         com_objects: list[Any],
         start_address: str = "",
         name_template: str = "{object}",
-    ) -> None:
+    ) -> CreatedGroupAddresses:
         """Create a group address for each selected com-object and link it as the sending address —
         the bulk 'create group addresses' flow. ``name_template`` supports every placeholder of the
         single-link name template (see :mod:`ga_name_template`) plus ``{n}`` (batch index, 1-based;
         ``{n:02}`` zero-pads); ``start_address`` (optional) seeds sequential addressing, else each
-        gets the next free address. One undo step; an address in use raises
-        ``GroupAddressInUseError`` and none is created."""
-        created = 0
+        gets the next free address. An object that cannot be linked gets no group address and takes
+        no number; the result names it with the reason. One undo step, none when all are refused;
+        an address in use raises ``GroupAddressInUseError`` and none is created."""
+        result = CreatedGroupAddresses()
 
         def label() -> str:
-            return S.ML_LINK_GA_CO_DONE(created).format(count=created)
+            return S.ML_LINK_GA_CO_DONE(result.linked).format(count=result.linked)
 
-        with self._api.project.one_undo_step(label, atomic=True, structural=False):
-            created = self._create_gas(
-                device, com_objects, start_address, name_template
-            )
+        project = self._api.project
+        with (
+            project.one_undo_step(label, atomic=True, structural=False),
+            project.noticing_unsecured(),
+        ):
+            self._create_gas(device, com_objects, start_address, name_template, result)
+        return result
 
     def _create_gas_or_tell(
         self,
@@ -2217,23 +2239,42 @@ class ProjectPlugin:
         start_address: str,
         name_template: str,
     ) -> str | None:
-        """:meth:`auto_create_gas` for the Group Objects tab: the reason it was refused, which
-        the user was told, or None."""
+        """:meth:`auto_create_gas` for the Group Objects tab, telling the user which objects were
+        not linked and why. The text when nothing was created, else None."""
         try:
-            self.auto_create_gas(device, com_objects, start_address, name_template)
+            result = self.auto_create_gas(
+                device, com_objects, start_address, name_template
+            )
         except GroupAddressInUseError as error:
             return self._group_address_in_use(error)
-        return None
+        if not result.refused:
+            return None
+        count = len(result.refused)
+        lines = [S.GA_CREATE_NOT_LINKED(count).format(count=count)]
+        if result.linked:
+            done = S.ML_LINK_GA_CO_DONE(result.linked).format(count=result.linked)
+            lines.insert(0, done)
+        lines += [
+            f"#{co.number} {com_object_display_name(co)}: {reason}"
+            for co, reason in result.refused[:_REFUSED_OBJECTS_SHOWN]
+        ]
+        if (more := count - _REFUSED_OBJECTS_SHOWN) > 0:
+            lines.append(S.PARAMETER_REMOVED_LINKS_MORE.format(count=more))
+        text = "\n".join(lines)
+        self._api.tell_refused(text)
+        return None if result.linked else text
 
     def _create_gas(
         self,
         device: "Device",
         com_objects: list[Any],
-        start_address: str = "",
-        name_template: str = "{object}",
-    ) -> int:
-        """:meth:`auto_create_gas` within the caller's undo step; how many it created."""
-        from xknxeditor.proj.core.addressing import format_ga, parse_ga
+        start_address: str,
+        name_template: str,
+        result: CreatedGroupAddresses,
+    ) -> None:
+        """:meth:`auto_create_gas` within the caller's undo step, noting in ``result`` what became
+        of each object."""
+        from xknxeditor.proj.core.addressing import parse_ga
 
         style = self._api.project.group_address_style
         base: int | None = None
@@ -2246,28 +2287,20 @@ class ProjectPlugin:
                     plugin="project",
                     address=start_address,
                 )
-        created = 0
         cut = False
-        for i, co in enumerate(com_objects):
-            if co.db_id is None:
-                continue
+        for co in com_objects:
             values = self._ga_name_values(device, co)
-            values["n"] = i + 1
+            values["n"] = result.linked + 1
             name = render_name_template(name_template or "{object}", values) or (
                 co.name or f"{device.name} {co.number}"
             )
-            address = format_ga(base + i, style) if base is not None else None
-            ga_id = self._api.project.create_group_address(address, name[:MAX_NAME])
-            if ga_id is None:
+            address = base + result.linked if base is not None else None
+            try:
+                self._create_linked_ga(co, address, name[:MAX_NAME])
+            except _NotLinked as error:
+                result.refused.append((co, str(error)))
                 continue
-            token = self._dpt_token(co.dpt)
-            if token is not None:
-                self._api.project.set_group_address_dpt(ga_id, token)
-            existing = self._api.project.get_links_for_com_object(co.db_id)
-            self._api.project.link_com_object_to_ga(
-                co.db_id, ga_id, is_sending=not existing
-            )
-            created += 1
+            result.linked += 1
             cut = cut or len(name) > MAX_NAME
         if cut:
             self._api.tell_refused(WIDGET_S.TEXT_CUT.format(limit=MAX_NAME))
@@ -2275,9 +2308,57 @@ class ProjectPlugin:
             "auto-created group addresses",
             plugin="project",
             device=device.name,
-            count=created,
+            count=result.linked,
+            refused=[f"#{co.number}: {reason}" for co, reason in result.refused],
         )
-        return created
+
+    def _create_linked_ga(self, co: Any, address: int | None, name: str) -> None:
+        """Create the group address ``address`` (None: the next free one) with the object's data
+        point type and link the object to it. When that is refused, nothing is created and
+        ``_NotLinked`` has the reason; an address in use raises ``GroupAddressInUseError``."""
+        from xknxeditor.proj.core.addressing import format_ga, is_group_address
+
+        if co.db_id is None:
+            raise _NotLinked(S.GA_CREATE_NOT_IN_PROJECT)
+        if address is not None and not is_group_address(address):
+            raise _NotLinked(S.GA_CREATE_NONE_FREE)
+        project = self._api.project
+        text = (
+            format_ga(address, project.group_address_style)
+            if address is not None
+            else None
+        )
+        # A device being programmed refuses the link with an exception, so that its reason is
+        # told with the others.
+        token = raise_on_refusal.set(True)
+        try:
+            with project.rollback_on_error(group=True):
+                try:
+                    ga_id = project.create_group_address(text, name)
+                except GroupAddressInUseError:
+                    raise
+                except ValueError as error:
+                    raise _NotLinked(S.GA_CREATE_NONE_FREE) from error
+                if ga_id is None:
+                    raise _NotLinked(S.GA_RENUMBER_FAILED)
+                dpt = self._dpt_token(co.dpt)
+                if dpt is not None:
+                    project.set_group_address_dpt(ga_id, dpt)
+                reasons: list[str] = []
+                link_id = project.link_com_object_to_ga(
+                    co.db_id,
+                    ga_id,
+                    is_sending=not project.get_links_for_com_object(co.db_id),
+                    on_refused=reasons.append,
+                )
+                if link_id is None:
+                    raise _NotLinked(*reasons)
+        except GroupAddressInUseError:
+            raise
+        except ValueError as error:
+            raise _NotLinked(str(error)) from error
+        finally:
+            raise_on_refusal.reset(token)
 
     @staticmethod
     def _dpt_token(dpt: Any) -> str | None:
@@ -2298,32 +2379,37 @@ class ProjectPlugin:
         count = 0
         errors: list[str] = []
         link_state: dict[int, tuple[set[int], bool]] = {}
-        for co, ga_id in pairs:
-            if co.db_id is None:
-                errors.append(f"{co.name}: no persistent id")
-                continue
-            if co.db_id not in link_state:
-                existing = self._api.project.get_links_for_com_object(co.db_id)
-                link_state[co.db_id] = (
-                    {link.group_address_id for link in existing},
-                    any(link.is_sending for link in existing),
+        # Asked once for all links, as it evaluates the whole project.
+        with self._api.project.noticing_unsecured():
+            for co, ga_id in pairs:
+                if co.db_id is None:
+                    errors.append(f"{co.name}: no persistent id")
+                    continue
+                if co.db_id not in link_state:
+                    existing = self._api.project.get_links_for_com_object(co.db_id)
+                    link_state[co.db_id] = (
+                        {link.group_address_id for link in existing},
+                        any(link.is_sending for link in existing),
+                    )
+                linked_addresses, has_sender = link_state[co.db_id]
+                if ga_id in linked_addresses:
+                    errors.append(f"{co.name}: already linked")
+                    continue
+                # First *sending* link only: keep an existing sender rather than adding a second.
+                reasons: list[str] = []
+                link_id = self._api.project.link_com_object_to_ga(
+                    co.db_id,
+                    ga_id,
+                    is_sending=not has_sender,
+                    on_refused=reasons.append,
                 )
-            linked_addresses, has_sender = link_state[co.db_id]
-            if ga_id in linked_addresses:
-                errors.append(f"{co.name}: already linked")
-                continue
-            # First *sending* link only: keep an existing sender rather than adding a second.
-            reasons: list[str] = []
-            link_id = self._api.project.link_com_object_to_ga(
-                co.db_id, ga_id, is_sending=not has_sender, on_refused=reasons.append
-            )
-            if link_id is None:
-                errors.append(f"{co.name}: {' '.join(reasons) or 'link failed'}")
-                continue
-            linked_addresses.add(ga_id)
-            if not has_sender:
-                link_state[co.db_id] = (linked_addresses, True)
-            count += 1
+                if link_id is None:
+                    errors.append(f"{co.name}: {' '.join(reasons) or 'link failed'}")
+                    continue
+                linked_addresses.add(ga_id)
+                if not has_sender:
+                    link_state[co.db_id] = (linked_addresses, True)
+                count += 1
         self._api.log.info(
             "mass link object->GA", plugin="project", linked=count, errors=len(errors)
         )
@@ -2342,7 +2428,8 @@ class ProjectPlugin:
         string, or empty for auto) and ``name`` are resolved per pair by the panel (first-free
         suggestion + editable override), matching the bulk linker's object<->object tab.
         ``on_refused`` gets the index of each pair that was left out and the reason."""
-        count, errors = link_object_pairs(self._api.project, specs, on_refused)
+        with self._api.project.noticing_unsecured():
+            count, errors = link_object_pairs(self._api.project, specs, on_refused)
         self._api.log.info(
             "mass link object<->object",
             plugin="project",

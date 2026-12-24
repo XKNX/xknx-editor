@@ -167,7 +167,7 @@ async def test_verification_does_not_remove_the_version_warning_or_auto_apply(
     monkeypatch.setattr("editor_gui.plugins.recover.service._SETTLE_SECONDS", 0)
     await service._verify([entry])
     service._auto_apply()
-    assert entry.verify_changed == 0 and entry.version_mismatch
+    assert entry.verification is not None and entry.version_mismatch
     assert not entry.applied and not entry.auto_tried
     assert "device 2.3, recovery 2.4" in service.entry_detail(entry)
 

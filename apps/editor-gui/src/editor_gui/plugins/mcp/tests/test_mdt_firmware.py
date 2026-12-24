@@ -63,6 +63,7 @@ async def test_firmware_read_and_catalog_share_gui_service(
             )
             cursor = project.cursor
             view = await _data(client, "project_read_mdt_firmware", node_id=1)
+            assert (view.pop("operation_id", None) is not None) is queued
             assert view == project.mdt_firmware(1)
             assert view["installed_version"] == "4.10"
             assert view["latest_compatible_version"] == "4.10"
