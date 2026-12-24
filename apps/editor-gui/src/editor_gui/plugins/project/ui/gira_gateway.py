@@ -37,6 +37,7 @@ from editor_gui.gira_gateway import (
     tree_actions,
     tree_candidates,
 )
+from editor_gui.identifying import IdentifyingOperation
 from editor_gui.native_pages import NativeConfirmationRequired, confirmed_native_changes
 from editor_gui.plugins.project.program_queue import OperationState, QueueItem
 from editor_gui.plugins.project.strings import S
@@ -332,7 +333,11 @@ class GiraGatewayPanel:
             )
 
         state.operation = self.run(
-            device, execute, S.GIRA_DALI_COMMISSIONING, ended, action != "scan"
+            device,
+            IdentifyingOperation(execute, operation.identifies),
+            S.GIRA_DALI_COMMISSIONING,
+            ended,
+            action != "scan",
         )
 
     def _take_outcome(self, device: Device, state: _State) -> None:

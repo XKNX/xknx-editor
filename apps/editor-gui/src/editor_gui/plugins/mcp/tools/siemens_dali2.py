@@ -163,7 +163,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         wait = timeout + 15 + (duration if session is not None else 0)
         guarded = GuardedOperation(
-            ctx.api.project, target, execute if session is not None else operation
+            ctx.api.project,
+            target,
+            execute if session is not None else operation,
+            operation.identifies,
         )
         try:
             ended = run_queued_action(

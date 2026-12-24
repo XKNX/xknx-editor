@@ -1445,7 +1445,31 @@ class OperationsService:
     def _on_project_closing(self) -> None:
         """The project closes while a download to one of its devices runs (the editor ends, or
         another project is opened): how it ends can't be recorded any more, and the device may
-        be left partially loaded."""
+        be left partially loaded. What was started to find a device is stopped."""
+        self._record_cut_download()
+        self.stop_identifying()
+
+    def stop_identifying(self) -> None:
+        """Stop the lamps and sensors the editor made blink, before the project or the editor
+        closes. It never keeps them from closing, and waits only for a short time (see
+        :data:`editor_gui.identifying.STOP_TIMEOUT`)."""
+        try:
+            failed = self._api.connection.identifying.stop_all(
+                self._api.connection, self._api.project.find_device_by_node_id
+            )
+        except Exception as exc:
+            self._api.log.error(
+                "could not stop the identification", plugin="project", error=str(exc)
+            )
+            return
+        for gateway in failed:
+            self._api.log.warning(
+                "could not stop the identification, a lamp or sensor may go on blinking",
+                plugin="project",
+                address=gateway.address,
+            )
+
+    def _record_cut_download(self) -> None:
         item = self.program_queue.current
         if item is not None and item.finish_download is not None and not item.test:
             try:

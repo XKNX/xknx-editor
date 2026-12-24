@@ -2397,6 +2397,15 @@ msgstr "L'applicazione non ha parametri statici."
 msgid "Program DCA State"
 msgstr "Programma stato DCA"
 
+msgid "Program DCA State…"
+msgstr "Programma stato DCA…"
+
+msgid "Program {device}? Its DALI configuration is replaced with the one saved in the project."
+msgstr "Programmare {device}? La sua configurazione DALI viene sostituita con quella salvata nel progetto."
+
+msgid "The project changed while the question was open. Nothing was programmed. Please try again."
+msgstr "Il progetto è cambiato mentre la domanda era aperta. Non è stato programmato nulla. Riprovare."
+
 msgid "Sends the DALI device settings to the gateway as property values."
 msgstr "Invia le impostazioni dei dispositivi DALI al gateway come valori di proprietà."
 
@@ -3330,6 +3339,15 @@ msgstr[0] "{count} indirizzo di gruppo aggiunto a '{target}'."
 msgstr[1] "{count} di indirizzi di gruppo aggiunti a '{target}'."
 msgstr[2] "{count} indirizzi di gruppo aggiunti a '{target}'."
 
+msgid "Delete '{name}' and every device in it? This can be undone."
+msgstr "Eliminare '{name}' e tutti i dispositivi che contiene? L'operazione può essere annullata."
+
+msgid "This also deletes the KNX Secure key of {count} device that was downloaded securely. Without its key, the device can only be used again after a reset by hand. Keep a copy of the project, or unload or reset the device first."
+msgid_plural "This also deletes the KNX Secure keys of {count} devices that were downloaded securely. Without its key, a device can only be used again after a reset by hand. Keep a copy of the project, or unload or reset these devices first."
+msgstr[0] "Viene eliminata anche la chiave KNX Secure di {count} dispositivo scaricato in modo sicuro. Senza la sua chiave, il dispositivo può essere riutilizzato solo dopo un ripristino manuale. Conservare una copia del progetto, oppure prima ripulire o ripristinare il dispositivo."
+msgstr[1] "Vengono eliminate anche le chiavi KNX Secure di {count} di dispositivi scaricati in modo sicuro. Senza la sua chiave, un dispositivo può essere riutilizzato solo dopo un ripristino manuale. Conservare una copia del progetto, oppure prima ripulire o ripristinare questi dispositivi."
+msgstr[2] "Vengono eliminate anche le chiavi KNX Secure di {count} dispositivi scaricati in modo sicuro. Senza la sua chiave, un dispositivo può essere riutilizzato solo dopo un ripristino manuale. Conservare una copia del progetto, oppure prima ripulire o ripristinare questi dispositivi."
+
 msgid "Remove {count} device"
 msgid_plural "Remove {count} devices"
 msgstr[0] "Rimuovi {count} dispositivo"
@@ -3744,6 +3762,18 @@ msgstr "Colore"
 
 msgid "Transparency"
 msgstr "Trasparenza"
+
+msgid "Not saved yet: {pages}. These changes are lost when the project or the editor is closed."
+msgstr "Non ancora salvato: {pages}. Queste modifiche vanno perse alla chiusura del progetto o dell’editor."
+
+msgid "The stored page was changed meanwhile. Overwrite it with your changes, or discard them to see it."
+msgstr "La pagina salvata è stata modificata nel frattempo. Sovrascrivila con le tue modifiche oppure scartale per vederla."
+
+msgid "Overwrite Stored Page"
+msgstr "Sovrascrivi pagina salvata"
+
+msgid "Discard Changes"
+msgstr "Scarta modifiche"
 
 msgid "Program Symbols…"
 msgstr "Programma simboli…"

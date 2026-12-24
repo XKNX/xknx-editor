@@ -911,6 +911,41 @@ class ConnectionStrings:
         return _("The address is neither an IP address nor a valid host name.")
 
     @property
+    def CONFIGURED_HOST_MULTICAST(self) -> str:
+        return _("This is a multicast address. No interface can have it.")
+
+    @property
+    def CONFIGURED_HOST_IPV6(self) -> str:
+        return _(
+            "The editor cannot connect to an IPv6 address. Enter an IPv4 address or a host "
+            "name."
+        )
+
+    @property
+    def CONFIGURED_CHANGED_ELSEWHERE(self) -> str:
+        return _(
+            "{mine} was also changed elsewhere, to {theirs}. OK keeps the entry as it is "
+            "here."
+        )
+
+    @property
+    def CONFIGURED_DELETED_ELSEWHERE(self) -> str:
+        return _("{mine} was deleted elsewhere. OK adds it again.")
+
+    @property
+    def CONFIGURED_LISTED_AGAIN(self) -> str:
+        return _(
+            "{theirs} was deleted here but changed elsewhere, so it is listed again. OK "
+            "keeps it."
+        )
+
+    @property
+    def CONFIGURED_PROJECT_CHANGED(self) -> str:
+        return _(
+            "The project is no longer open. The connection was not set as its connection."
+        )
+
+    @property
     def CONFIGURED_DEFAULT_NAME(self) -> str:
         return _("IP Tunneling")
 

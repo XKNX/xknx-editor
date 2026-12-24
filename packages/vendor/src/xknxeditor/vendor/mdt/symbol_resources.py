@@ -2,10 +2,10 @@
 
 from io import BytesIO
 from xml.etree import ElementTree as ET
-from zipfile import ZIP_DEFLATED, BadZipFile, ZipFile, ZipInfo
+from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 from .profiles import profile_for_application
-from .symbols import PAYLOAD_SIZE, decode_symbol
+from .symbols import ARCHIVE_ERRORS, PAYLOAD_SIZE, decode_symbol
 
 MAX_APP_SIZE = 32 * 1024 * 1024
 
@@ -66,11 +66,5 @@ def prepare_default_library(archive: bytes, application_id: str) -> bytes:
                         decode_symbol(data)
                         target.writestr(ZipInfo(name), data, compress_type=ZIP_DEFLATED)
             return output.getvalue()
-    except (
-        BadZipFile,
-        ET.ParseError,
-        OSError,
-        RuntimeError,
-        NotImplementedError,
-    ) as exc:
+    except (ET.ParseError, *ARCHIVE_ERRORS) as exc:
         raise ValueError(f"Invalid symbol app archive: {exc}") from exc

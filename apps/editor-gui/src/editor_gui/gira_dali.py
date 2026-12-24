@@ -11,8 +11,9 @@ import weakref
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, field
 from enum import IntEnum
-from typing import TYPE_CHECKING, Any, cast
+from typing import TYPE_CHECKING, Any, Literal, cast
 
+from editor_gui.identifying import Identifies, Stop
 from xknxeditor.dali.gira import (
     MAX_CONTROL_DEVICES_PER_LINE,
     MAX_ECG_PER_LINE,
@@ -33,6 +34,11 @@ from xknxeditor.dali.gira import (
     with_group_members,
     with_project_id,
 )
+from xknxeditor.dali.gira_test import (
+    blink_selected_evgs,
+    emergency_ident_selected_evgs,
+    identify_control_devices,
+)
 
 if TYPE_CHECKING:
     from editor_gui.device import Device
@@ -44,6 +50,35 @@ def _strings() -> ProjectStrings:
     from editor_gui.plugins.project.strings import S
 
     return S
+
+
+GiraIdentification = Literal["ecg", "sensor", "emergency"]
+# What blinks or identifies itself: how, on which line, and its short address.
+GiraIdentified = tuple[GiraIdentification, int, int]
+
+
+async def set_identifying(programmer: Any, what: GiraIdentified, active: bool) -> None:
+    """Start or stop the identification of one ECG or sensor."""
+    kind, line, short_address = what
+    match kind:
+        case "ecg":
+            send = blink_selected_evgs
+        case "sensor":
+            send = identify_control_devices
+        case "emergency":
+            send = emergency_ident_selected_evgs
+    await send(programmer, (short_address,), active, line=line)
+
+
+def gira_identifies(
+    *, start: Iterable[GiraIdentified] = (), stop: Iterable[GiraIdentified] = ()
+) -> Identifies:
+    """What an operation that starts and stops these identifications leaves at the gateway."""
+
+    def stopping(what: GiraIdentified) -> Stop:
+        return lambda programmer: set_identifying(programmer, what, False)
+
+    return Identifies({what: stopping(what) for what in start}, tuple(stop))
 
 
 class GiraAddressingMode(IntEnum):

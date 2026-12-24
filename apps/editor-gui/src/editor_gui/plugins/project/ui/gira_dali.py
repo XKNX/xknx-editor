@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import functools
 import threading
-from collections.abc import Awaitable, Callable
+from collections.abc import Awaitable, Callable, Sequence
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING
 
@@ -15,6 +15,8 @@ from editor_gui.gira_dali import (
     GiraConfiguredGroup,
     GiraConfiguredSingleDevice,
     GiraGroupScope,
+    GiraIdentification,
+    GiraIdentified,
     GiraLineConfig,
     assign_single_device_sa,
     device_type_label,
@@ -22,6 +24,7 @@ from editor_gui.gira_dali import (
     edit_ecg_groups,
     edit_group_members,
     format_group_labels,
+    gira_identifies,
     group_scope_label,
     instance_type_label,
     move_or_swap_project_ecg,
@@ -36,8 +39,10 @@ from editor_gui.gira_dali import (
     save_ecg_name,
     save_project_line,
     save_sensor_name,
+    set_identifying,
     single_device_type_label,
 )
+from editor_gui.identifying import IdentifyingOperation
 from editor_gui.plugins.project.program_queue import OperationState, QueueItem
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.ui.gira_gateway import GiraGatewayPanel
@@ -68,13 +73,10 @@ from xknxeditor.dali.gira import (
     GiraEvgColourTemp,
     GiraEvgLiveState,
     activate_scene,
-    blink_selected_evgs,
     compare_bus_with_project,
     delete_group_assignments,
     dimm_channel,
-    emergency_ident_selected_evgs,
     generate_project_id,
-    identify_control_devices,
     learn_scene,
     line_count,
     program_group_assignments,
@@ -266,6 +268,17 @@ def _confirm_message(action: str) -> str:
     }.get(action, "")
 
 
+def _identifying(
+    kind: GiraIdentification, line: int, short_address: int, start: bool
+) -> IdentifyingOperation[DeviceProgrammer, None]:
+    """What a button to start or stop an identification sends."""
+    what: GiraIdentified = (kind, line, short_address)
+    return IdentifyingOperation(
+        lambda programmer: set_identifying(programmer, what, start),
+        gira_identifies(start=(what,)) if start else gira_identifies(stop=(what,)),
+    )
+
+
 def _clamp(value: int, low: int, high: int) -> int:
     return max(low, min(high, value))
 
@@ -361,22 +374,37 @@ class GiraDaliPanel:
                     to_stop.append((dev, blink, ident))
 
         for dev, blink, ident in to_stop:
+            stop: list[GiraIdentified] = []
+            if blink is not None:
+                stop.append(("ecg", *blink))
+            if ident is not None:
+                stop.append(("sensor", *ident))
+            self._identify(dev, S.DALI_STOP, stop=stop)
 
-            async def _stop_op(
-                programmer: DeviceProgrammer,
-                _blink: tuple[int, int] | None = blink,
-                _ident: tuple[int, int] | None = ident,
-            ) -> None:
-                if _blink is not None:
-                    await blink_selected_evgs(
-                        programmer, (_blink[1],), False, line=_blink[0]
-                    )
-                if _ident is not None:
-                    await identify_control_devices(
-                        programmer, (_ident[1],), False, line=_ident[0]
-                    )
+    def _identify(
+        self,
+        device: Device,
+        label: str,
+        *,
+        stop: Sequence[GiraIdentified] = (),
+        start: GiraIdentified | None = None,
+    ) -> None:
+        """Stop the identifications ``stop``, then begin ``start``."""
 
-            self._start(dev, S.DALI_STOP, S.DALI_STOP, _stop_op, writes=True)
+        async def _op(programmer: DeviceProgrammer) -> None:
+            for what in stop:
+                await set_identifying(programmer, what, False)
+            if start is not None:
+                await set_identifying(programmer, start, True)
+
+        identifies = gira_identifies(start=() if start is None else (start,), stop=stop)
+        self._start(
+            device,
+            label,
+            label,
+            IdentifyingOperation(_op, identifies),
+            writes=True,
+        )
 
     def _start(
         self,
@@ -397,6 +425,8 @@ class GiraDaliPanel:
             state.run += 1
             run = state.run
         wrapped = self._wrap(state, op)
+        if isinstance(op, IdentifyingOperation):
+            wrapped = IdentifyingOperation(wrapped, op.identifies)
         operation = self._run(
             device, wrapped, text, functools.partial(self._ended, state, run), writes
         )
@@ -731,18 +761,12 @@ class GiraDaliPanel:
         with self._lock:
             state.blinking_sa = desired
 
-        async def _op(programmer: DeviceProgrammer) -> None:
-            if current is not None:
-                await blink_selected_evgs(
-                    programmer, (current[1],), False, line=current[0]
-                )
-            if desired is not None:
-                await blink_selected_evgs(
-                    programmer, (desired[1],), True, line=desired[0]
-                )
-
-        label = S.DALI_BLINK if desired is not None else S.DALI_STOP
-        self._start(device, label, label, _op, writes=True)
+        self._identify(
+            device,
+            S.DALI_BLINK if desired is not None else S.DALI_STOP,
+            stop=() if current is None else (("ecg", *current),),
+            start=None if desired is None else ("ecg", *desired),
+        )
 
     def _sync_auto_identify_sensor(
         self,
@@ -772,18 +796,12 @@ class GiraDaliPanel:
         with self._lock:
             state.identifying_sensor_sa = desired
 
-        async def _op(programmer: DeviceProgrammer) -> None:
-            if current is not None:
-                await identify_control_devices(
-                    programmer, (current[1],), False, line=current[0]
-                )
-            if desired is not None:
-                await identify_control_devices(
-                    programmer, (desired[1],), True, line=desired[0]
-                )
-
-        label = S.GIRA_DALI_IDENTIFY if desired is not None else S.DALI_STOP
-        self._start(device, label, label, _op, writes=True)
+        self._identify(
+            device,
+            S.GIRA_DALI_IDENTIFY if desired is not None else S.DALI_STOP,
+            stop=() if current is None else (("sensor", *current),),
+            start=None if desired is None else ("sensor", *desired),
+        )
 
     def _sync_line(
         self, device: Device, line_data: GiraDaliLineData, label: str
@@ -2126,11 +2144,11 @@ class GiraDaliPanel:
         ] = (
             (
                 S.DALI_BLINK,
-                lambda prog: blink_selected_evgs(prog, (sa_val,), True, line=line),
+                _identifying("ecg", line, sa_val, True),
             ),
             (
                 S.DALI_STOP,
-                lambda prog: blink_selected_evgs(prog, (sa_val,), False, line=line),
+                _identifying("ecg", line, sa_val, False),
             ),
             (
                 S.DALI_SWITCH_ON,
@@ -2142,15 +2160,11 @@ class GiraDaliPanel:
             ),
             (
                 S.GIRA_DALI_EMERGENCY_IDENT,
-                lambda prog: emergency_ident_selected_evgs(
-                    prog, (sa_val,), True, line=line
-                ),
+                _identifying("emergency", line, sa_val, True),
             ),
             (
                 f"{S.DALI_STOP}##em_stop",
-                lambda prog: emergency_ident_selected_evgs(
-                    prog, (sa_val,), False, line=line
-                ),
+                _identifying("emergency", line, sa_val, False),
             ),
         )
         for idx, (label, op) in enumerate(test_buttons):
@@ -2857,9 +2871,7 @@ class GiraDaliPanel:
                         device,
                         S.GIRA_DALI_IDENTIFY,
                         S.GIRA_DALI_IDENTIFY,
-                        lambda prog: identify_control_devices(
-                            prog, (sensor_sa,), True, line=line
-                        ),
+                        _identifying("sensor", line, sensor_sa, True),
                         writes=True,
                     )
                 same_line_if_fits(button_width(S.DALI_STOP))
@@ -2868,9 +2880,7 @@ class GiraDaliPanel:
                         device,
                         S.DALI_STOP,
                         S.DALI_STOP,
-                        lambda prog: identify_control_devices(
-                            prog, (sensor_sa,), False, line=line
-                        ),
+                        _identifying("sensor", line, sensor_sa, False),
                         writes=True,
                     )
                 same_line_if_fits(button_width(S.GIRA_DALI_SEARCH_SENSORS_NEW))

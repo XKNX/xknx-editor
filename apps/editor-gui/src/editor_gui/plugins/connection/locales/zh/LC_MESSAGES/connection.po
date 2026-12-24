@@ -558,6 +558,24 @@ msgstr "使用 NAT 模式"
 msgid "No configured connections yet."
 msgstr "尚无已配置的连接。"
 
+msgid "This is a multicast address. No interface can have it."
+msgstr "这是组播地址。任何接口都不能使用该地址。"
+
+msgid "The editor cannot connect to an IPv6 address. Enter an IPv4 address or a host name."
+msgstr "编辑器无法连接到 IPv6 地址。请输入 IPv4 地址或主机名。"
+
+msgid "{mine} was also changed elsewhere, to {theirs}. OK keeps the entry as it is here."
+msgstr "{mine} 在别处也被更改为 {theirs}。点击“确定”将保留此处的内容。"
+
+msgid "{mine} was deleted elsewhere. OK adds it again."
+msgstr "{mine} 已在别处被删除。点击“确定”将重新添加。"
+
+msgid "{theirs} was deleted here but changed elsewhere, so it is listed again. OK keeps it."
+msgstr "{theirs} 在此处被删除，但在别处被更改，因此重新列出。点击“确定”将保留它。"
+
+msgid "The project is no longer open. The connection was not set as its connection."
+msgstr "该项目已不再打开。未将该连接设为其连接。"
+
 msgid "The address is neither an IP address nor a valid host name."
 msgstr "该地址既不是 IP 地址，也不是有效的主机名。"
 
