@@ -41,6 +41,8 @@ def context() -> Iterator[None]:
 class Hover:
     def __init__(self, monkeypatch: pytest.MonkeyPatch) -> None:
         self.tips: list[str] = []
+        # What was shown as soon as the mouse was there.
+        self.at_once: list[str] = []
         self.positions: dict[str, tuple[float, float]] = {}
         real_colored = imgui.text_colored
         real_tip = imgui.set_tooltip
@@ -65,6 +67,8 @@ class Hover:
         monkeypatch.setattr(imgui, "text_unformatted", text)
 
     def at(self, render: Callable[[], None], spot: str) -> list[str]:
+        """What is shown once the mouse has rested on ``spot`` for a moment."""
+
         def frame() -> None:
             self.tips.clear()
             imgui.new_frame()
@@ -82,6 +86,9 @@ class Hover:
         imgui.get_io().add_mouse_pos_event(*self.positions[spot])
         frame()
         frame()
+        self.at_once = self.tips.copy()
+        for _ in range(60):
+            frame()
         return self.tips
 
 
@@ -105,7 +112,7 @@ def test_group_address_tooltips(
         get_latest_value=lambda *_a: ("On", "12:34:56", 0.0),
     )
     hover = Hover(monkeypatch)
-    tips = hover.at(lambda: panel._render_group_addresses(group, ""), spot)
+    tips = hover.at(lambda: panel._render_group_addresses(group), spot)
     expected = {
         "row": [dpt_label(dpt)] if dpt else [],
         description.ICON_DESCRIPTION: [_NOTE],
@@ -113,6 +120,8 @@ def test_group_address_tooltips(
         "On": ["On\n12:34:56"],
     }
     assert tips == expected[spot]
+    # The details of a row wait, so they do not follow the mouse over the tree.
+    assert hover.at_once == ([] if spot == "row" else tips)
 
 
 @pytest.mark.usefixtures("context")
@@ -138,7 +147,7 @@ def test_group_address_hover_lists_linked_objects(
         get_latest_value=lambda *_a: None,
     )
     hover = Hover(monkeypatch)
-    tips = hover.at(lambda: panel._render_group_addresses(group, ""), "row")
+    tips = hover.at(lambda: panel._render_group_addresses(group), "row")
     # One tooltip: the data point type, then the linked object (sending marked).
     assert tips == [f"{dpt_label('DPST-1-1')}\n» 1.1.5  Taster  —  Switch"]
 

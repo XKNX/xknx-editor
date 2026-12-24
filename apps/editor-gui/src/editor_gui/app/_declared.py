@@ -9,12 +9,13 @@ if TYPE_CHECKING:
     from typing import Any
 
     from editor_gui import file_dialogs
-    from editor_gui.app.palette import PaletteItem
+    from editor_gui.app.palette_search import PaletteItem, PaletteSearch
     from editor_gui.app.product_import import _ProductRow  # pyright: ignore[reportPrivateUsage]
     from editor_gui.concurrency import MainThreadExecutor
     from editor_gui.dock_proportions import SectionProportions
     from editor_gui.instances import Instance, Registry
     from editor_gui.keep_awake import KeepAwake
+    from editor_gui.late_views import LateViews
     from editor_gui.master_data import MasterDataInfo, MasterDataLoader
     from editor_gui.plugins.backups import BackupsPlugin
     from editor_gui.plugins.base import Logger, PanelDefinition
@@ -57,6 +58,7 @@ class Declared:
         _about_requested: bool
         _backups_plugin: BackupsPlugin
         _bg_followups: collections.deque[Callable[[], None]]
+        _short_tasks: collections.deque[tuple[int, Callable[[], None]]]
         _bg_thread: threading.Thread | None
         _cache_checked: float
         _cache_has_files: bool
@@ -182,8 +184,7 @@ class Declared:
         _myknx_selected_pid: str
         _myknx_thread: threading.Thread | None
         _myknx_username: str
-        _network_consent_action: Callable[[], None] | None
-        _network_consent_home: str | None
+        _network_consent: tuple[str, str, str, Callable[[], None]] | None
         _network_consent_requested: bool
         _new_password_action: Callable[[str], None] | None
         _new_password_cancel: Callable[[], None] | None
@@ -206,7 +207,8 @@ class Declared:
         _palette_focus: bool
         _palette_index: int
         _palette_open: bool
-        _palette_project_items: tuple[tuple[int, int], list[PaletteItem]]
+        _palette_project_items: tuple[tuple[int, int, str], list[PaletteItem]]
+        _palette_search: PaletteSearch
         _palette_query: str
         _password_prompt_requested: bool
         _pending_store: tuple[Path, int] | None
@@ -251,6 +253,8 @@ class Declared:
         _tab_order_from: int
         _tab_order_until: int
         _theme_window: ThemeWindow
+        _late_views: LateViews
+        _counts: tuple[tuple[int, int] | None, tuple[int, int]]
         _title_key: tuple[int, int] | None
         _title_name: str
         _toast_seen_ts: float
@@ -344,7 +348,10 @@ class Declared:
         def _last_project_to_reopen(self) -> str | None: ...
         def _load_product(self, path: str) -> None: ...
         def _maybe_consent_then(
-            self, home: str, action: Callable[[], None]
+            self,
+            home: str,
+            action: Callable[[], None],
+            choose_again: Callable[[], None] | None = None,
         ) -> None: ...
         def _maybe_overwrite_then(
             self,
@@ -439,6 +446,7 @@ class Declared:
             cancel: threading.Event | None = None,
             ask_on_exit: bool = True,
         ) -> None: ...
+        def _run_short(self, text: str, fn: Callable[[], None]) -> None: ...
         def _save_as(self) -> None: ...
         def _save_layout_state(self) -> None: ...
         def _save_mcp_settings(self, running: bool | None) -> None: ...

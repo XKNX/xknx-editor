@@ -742,6 +742,12 @@ msgstr "Þessi staðsetning er á netdrifi:\n{home}\n\nKNX-verkefnisskrár nota 
 msgid "Use a Local Copy"
 msgstr "Nota staðbundið afrit"
 
+msgid "Folder Not Writable"
+msgstr "Ekki hægt að skrifa í möppuna"
+
+msgid "The editor cannot write to this folder:\n{folder}\n\nChoose another folder for the project."
+msgstr "Ritillinn getur ekki skrifað í þessa möppu:\n{folder}\n\nVeldu aðra möppu fyrir verkefnið."
+
 msgid "Two Versions of the Project"
 msgstr "Tvær útgáfur af verkefninu"
 
@@ -915,6 +921,9 @@ msgstr "Endurtaka aðgangsorð"
 
 msgid "The passwords do not match."
 msgstr "Aðgangsorðin passa ekki saman."
+
+msgid "Saving the project…"
+msgstr "Vista verkefnið…"
 
 msgid "Protecting the project with the password…"
 msgstr "Ver verkefnið með aðgangsorðinu…"
@@ -1729,8 +1738,13 @@ msgstr "Fleiri þemu…"
 msgid "Panels"
 msgstr "Spjöld"
 
-msgid "Search commands, settings, panels, devices and group addresses"
-msgstr "Leita í skipunum, stillingum, spjöldum, tækjum og hópvistföngum"
+msgid "Search commands, settings, panels and the project"
+msgstr "Leita í skipunum, stillingum, spjöldum og verkefninu"
+
+msgid "{count} more match"
+msgid_plural "{count} more matches"
+msgstr[0] "{count} niðurstaða í viðbót"
+msgstr[1] "{count} niðurstöður í viðbót"
 
 msgid "Also show the texts of product data (parameters, group objects) in {language}?"
 msgstr "Sýna einnig texta vörugagna (færibreytur, hópahluti) á {language}?"

@@ -4473,8 +4473,11 @@ class ConnectionPlugin:
         Connection" on, and through the gateway set here again once the project has none (closed,
         another project, set to Automatic, the setting off). Looked at again when the project
         changed (every frame); an open connection opens anew, not while a bus operation, the bus
-        monitor or a connection opened for operations holds it."""
+        monitor or a connection opened for operations holds it, nor while another thread holds the
+        project, which then seems to have none."""
         project = self._api.project
+        if project.loading:
+            return
         seen = (project.generation, project.revision) if project.is_open else (-1, -1)
         if seen == self._project_bus_seen:
             return

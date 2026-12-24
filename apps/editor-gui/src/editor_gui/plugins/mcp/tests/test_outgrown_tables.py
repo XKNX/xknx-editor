@@ -65,6 +65,7 @@ async def test_each_tool_names_the_devices(tmp_path: Path, site: Site) -> None:
         ("project_unlink_device", plain),
         ("project_park_device", plain),
         ("project_unlink_com_object", link),
+        ("project_unlink_com_objects", {"assignment_ids": [*link.values()]}),
     ]
     async with Client(_server(tmp_path, proj)) as client:
         for tool, args in calls:

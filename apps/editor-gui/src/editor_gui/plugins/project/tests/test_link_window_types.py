@@ -1,0 +1,62 @@
+"""The window for linking a group object of a real project shows the datapoint types of its group
+addresses, named as in the master data, and which of them have the size of the object."""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+import pytest
+from imgui_bundle import imgui
+
+from editor_gui.plugins.project import plugin
+from editor_gui.widgets import group_objects_widgets as widgets
+from editor_gui.widgets.strings import S
+
+from .test_device_config_copy_paste import _com_object
+from .test_project_switch import _OBJECT, _SECOND, Editor
+from .test_project_switch import editor as editor
+from .test_project_switch import files as files
+
+
+def test_the_types_of_a_projects_addresses_are_shown(
+    editor: Editor, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    names = {"DPST-5-1": "scaling by percent"}
+    monkeypatch.setattr(plugin, "cached_master_names", lambda _master: names)
+    drawn: list[str] = []
+    monkeypatch.setattr(
+        widgets, "_draw_text", lambda _at, _color, text: drawn.append(text)
+    )
+    monkeypatch.setattr(widgets, "_link_button", lambda *_: True)
+    com_object = _com_object(editor.project, _SECOND, _OBJECT)
+    size = com_object.object_size
+    fitting, other = (
+        ("DPST-5-1", "DPST-1-1") if size == "1 Byte" else ("DPST-1-1", "DPST-5-1")
+    )
+    assert size in ("1 Bit", "1 Byte")
+    for address, token in ((1, fitting), (2, other)):
+        editor.project.set_group_address_dpt(address, token)
+    table = editor.table
+    device = editor.project.find_device_by_node_id(_SECOND)
+    table._render_add(device, com_object, com_object.db_id, [], list)
+    # Every group is open while searching; the word is in both names.
+    table._picker_filter = "address"
+
+    def shown() -> list[str]:
+        for _ in range(3):
+            drawn.clear()
+            imgui.new_frame()
+            table._render_add_window(lambda _db_id: [], list)
+            imgui.end_frame()
+        return list(drawn)
+
+    label = {"DPST-5-1": "5.001 Scaling by Percent", "DPST-1-1": "1.001 Switch"}
+    first = ["1/1/1  A address 1", label[fitting]]
+    assert shown() == [*first, "1/1/2  A address 2", label[other]]
+
+    def tick(text: str, _value: bool) -> tuple[bool, bool]:
+        assert text == S.GA_LINK_FITTING_ONLY
+        return True, True
+
+    monkeypatch.setattr(widgets, "checkbox", tick)
+    assert shown() == first

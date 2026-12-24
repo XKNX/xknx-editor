@@ -1003,6 +1003,12 @@ msgstr "Uppdatera applikationsprogramversion"
 msgid "Update"
 msgstr "Uppdatera"
 
+msgid "Pasting…"
+msgstr "Klistrar in…"
+
+msgid "Duplicating the device…"
+msgstr "Duplicerar enheten…"
+
 msgid "Updating the application program…"
 msgstr "Uppdaterar applikationsprogrammet…"
 
@@ -1607,6 +1613,9 @@ msgstr "Tillverkaren konfigurerar den här apparaten med sin egen plugin-dialog;
 
 msgid "The manufacturer programs this device with its own plugin; the standard download is used here."
 msgstr "Tillverkaren programmerar den här apparaten med sitt eget plugin; här används standardprogrammeringen."
+
+msgid "The manufacturer programs this device with its own plugin, which may write more to it than the standard download. The standard download is enough only if the device has already been programmed with the plugin and has not been unloaded since."
+msgstr "Tillverkaren programmerar den här apparaten med sitt eget plugin, som kan skriva mer till den än standardprogrammeringen. Standardprogrammeringen räcker bara om apparaten redan har programmerats med pluginet och inte har avprogrammerats sedan dess."
 
 msgid "The manufacturer keeps part of this device's data with its own plugin, which is not available here."
 msgstr "Tillverkaren hanterar en del av den här apparatens data med sitt eget plugin, som inte är tillgängligt här."
@@ -2999,6 +3008,11 @@ msgstr "Det finns ingen ledig gruppadress kvar."
 
 msgid "The project has no such group object."
 msgstr "Projektet har inte detta gruppobjekt."
+
+msgid "{count} link was not made:"
+msgid_plural "{count} links were not made:"
+msgstr[0] "{count} koppling skapades inte:"
+msgstr[1] "{count} kopplingar skapades inte:"
 
 msgid "{count} object got no group address:"
 msgid_plural "{count} objects got no group address:"
@@ -5984,6 +5998,15 @@ msgstr "Återställningen skickades, men enheten bekräftade den inte. Vissa enh
 msgid "The restart was sent, but the device did not confirm it. Some devices ignore this command, others restart without confirming it, so check the device. If it did not restart, use “{button}”."
 msgstr "Omstarten skickades, men enheten bekräftade den inte. Vissa enheter ignorerar det här kommandot, andra startar om utan att bekräfta det, så kontrollera enheten. Om enheten inte startade om, använd ”{button}”."
 
+msgid "The restart was sent, but the connection was disturbed. Check whether the device restarted, and restart it again if it did not."
+msgstr "Omstarten skickades, men anslutningen stördes. Kontrollera om enheten har startat om och starta om den igen om den inte har det."
+
+msgid "The operation is complete, but the connection was disturbed when the device was restarted. Check whether the device restarted. If it did not, use “{button}”."
+msgstr "Åtgärden är klar, men anslutningen stördes när enheten startades om. Kontrollera om enheten har startat om. Om inte, använd ”{button}”."
+
+msgid "The operation is complete, but the device did not take the restart and is still running as before. Use “{button}”. If that does not help, disconnect the device from the bus for a moment."
+msgstr "Åtgärden är klar, men enheten utförde inte omstarten och kör vidare som förut. Använd ”{button}”. Om det inte hjälper kopplar du bort enheten från bussen en stund."
+
 msgid "The device refused the reset (error code {code})."
 msgstr "Enheten avvisade återställningen (felkod {code})."
 
@@ -6008,6 +6031,9 @@ msgstr "Redigerarens lokala kopia av {home} är skadad, så filen på nätverkse
 msgid "{home} cannot be reached. The editor's local copy was opened instead."
 msgstr "{home} kan inte nås. Redigerarens lokala kopia öppnades i stället."
 
+msgid "The editor cannot write to the folder {path}, so it can only work on a local copy of the project. Your changes stay in this copy until the folder can be written to. To save the project somewhere else, use {save_as}."
+msgstr "Redigeraren kan inte skriva till mappen {path} och kan därför bara arbeta med en lokal kopia av projektet. Dina ändringar stannar i den här kopian tills det går att skriva till mappen. Använd {save_as} för att spara projektet på en annan plats."
+
 msgid "The project could not be written to {home}: {error}\nYour changes are kept in the editor's local copy. To try again, open the project and close it."
 msgstr "Projektet kunde inte skrivas till {home}: {error}\nDina ändringar finns kvar i redigerarens lokala kopia. Öppna projektet och stäng det för att försöka igen."
 
@@ -6020,20 +6046,14 @@ msgstr "Förbundna: {addresses}"
 msgid "Pairs that already share a group address are left out, unless you enter a new one."
 msgstr "Par som redan delar en gruppadress utelämnas om du inte anger en ny."
 
-msgid "Switch Programming LED On"
-msgstr "Tänd programmerings-LED"
+msgid "Switch Programming Mode On"
+msgstr "Slå på programmeringsläge"
 
-msgid "Switch Programming LED Off"
-msgstr "Släck programmerings-LED"
+msgid "Switch Programming Mode Off"
+msgstr "Slå av programmeringsläge"
 
-msgid "Shows which of several devices this one is. While its programming LED is on, the device is in programming mode. The LED goes off by itself after 10 minutes, before a download, and when you disconnect, close the project or exit."
-msgstr "Visar vilken av flera apparater detta är. Medan programmerings-LED:n lyser är apparaten i programmeringsläge. LED:n släcks av sig själv efter 10 minuter, före en nedladdning och när du kopplar ifrån, stänger projektet eller avslutar."
-
-msgid "The programming LED of {device} is switched off first."
-msgstr "Programmerings-LED:n på {device} släcks först."
-
-msgid "The programming LED is on and goes off in {time}."
-msgstr "Programmerings-LED:n lyser och släcks om {time}."
+msgid "The device is in programming mode, its programming LED is on. This ends in {time}."
+msgstr "Enheten är i programmeringsläge och dess programmerings-LED lyser. Det avslutas om {time}."
 
 msgid "{device} did not confirm that its programming LED is off. If it is still on, the device may take the next individual address that is assigned. Check the LED on the device."
 msgstr "{device} bekräftade inte att dess programmerings-LED är släckt. Om den fortfarande lyser kan apparaten ta nästa individuella adress som tilldelas. Kontrollera LED:n på apparaten."
@@ -6043,12 +6063,6 @@ msgstr "Programmerings-LED:n på {device} lyser och kunde inte släckas. Apparat
 
 msgid "The programming LED of {address} can't be switched from here: the editor does not know how for this type of device ({mask}). Press the programming button on the device instead."
 msgstr "Programmerings-LED:n på {address} kan inte styras härifrån: editorn vet inte hur det görs för den här apparattypen ({mask}). Tryck i stället på programmeringsknappen på apparaten."
-
-msgid "Not possible while a bus operation is running or waiting"
-msgstr "Inte möjligt medan en bussåtgärd körs eller väntar"
-
-msgid "Block Bus Writes is on (Settings > Connection)"
-msgstr "”Blockera skrivning till bussen” är på (Inställningar > Anslutning)"
 
 msgid "{device} did not confirm that its programming LED is off, and may take the address meant for another device. Check the LED on the device, then try again."
 msgstr "{device} bekräftade inte att dess programmerings-LED är släckt och kan ta adressen som är avsedd för en annan apparat. Kontrollera LED:n på apparaten och försök igen."
@@ -6106,6 +6120,67 @@ msgstr "Skapas: {count}/{total}"
 
 msgid "Without a room: {count}"
 msgstr "Utan rum: {count}"
+
+msgid "Move {count} group address"
+msgid_plural "Move {count} group addresses"
+msgstr[0] "Flytta {count} gruppadress"
+msgstr[1] "Flytta {count} gruppadresser"
+
+msgid "Remove {count} group address"
+msgid_plural "Remove {count} group addresses"
+msgstr[0] "Ta bort {count} gruppadress"
+msgstr[1] "Ta bort {count} gruppadresser"
+
+msgid "Set the data type of {count} group address"
+msgid_plural "Set the data type of {count} group addresses"
+msgstr[0] "Ange datatypen för {count} gruppadress"
+msgstr[1] "Ange datatypen för {count} gruppadresser"
+
+msgid "Nothing was moved, as {count} group address cannot be moved there:"
+msgid_plural "Nothing was moved, as {count} group addresses cannot be moved there:"
+msgstr[0] "Inget flyttades, eftersom {count} gruppadress inte kan flyttas dit:"
+msgstr[1] "Inget flyttades, eftersom {count} gruppadresser inte kan flyttas dit:"
+
+msgid "{count} group address"
+msgid_plural "{count} group addresses"
+msgstr[0] "{count} gruppadress"
+msgstr[1] "{count} gruppadresser"
+
+msgid "{count} group address selected"
+msgid_plural "{count} group addresses selected"
+msgstr[0] "{count} gruppadress vald"
+msgstr[1] "{count} gruppadresser valda"
+
+msgid "Delete the {count} selected group address? This can be undone."
+msgid_plural "Delete the {count} selected group addresses? This can be undone."
+msgstr[0] "Ta bort {count} vald gruppadress? Detta kan ångras."
+msgstr[1] "Ta bort de {count} valda gruppadresserna? Detta kan ångras."
+
+msgid "{count} link with a group object is removed too."
+msgid_plural "{count} links with group objects are removed too."
+msgstr[0] "{count} koppling till ett gruppobjekt tas också bort."
+msgstr[1] "{count} kopplingar till gruppobjekt tas också bort."
+
+msgid "Add to Selection"
+msgstr "Lägg till i markeringen"
+
+msgid "Remove from Selection"
+msgstr "Ta bort från markeringen"
+
+msgid "Select Up to Here"
+msgstr "Markera hit"
+
+msgid "Set Data Type"
+msgstr "Ange datatyp"
+
+msgid "Set Data Type…"
+msgstr "Ange datatyp…"
+
+msgid "Delete Group Addresses"
+msgstr "Ta bort gruppadresser"
+
+msgid "None of them is linked with a group object."
+msgstr "Ingen av dem är kopplad till ett gruppobjekt."
 
 msgid "The device was not moved, because the segment no longer exists."
 msgstr "Enheten flyttades inte, eftersom segmentet inte längre finns."
@@ -6188,6 +6263,9 @@ msgstr "Adressen {address} skrevs, men ingen enhet kan nås där. Kontrollera vi
 msgid "The device got the address {address}, but did not answer any more after its restart. Nothing of its application was written. Start the download again once the device is running."
 msgstr "Enheten fick adressen {address} men svarade inte längre efter omstarten. Inget av dess applikation skrevs. Starta programmeringen igen när enheten är igång."
 
+msgid "The device at {address} did not take the restart and is still running as before. Start the operation again. If it fails again, disconnect the device from the bus for a moment."
+msgstr "Enheten med adressen {address} utförde inte omstarten och kör vidare som förut. Starta åtgärden igen. Om den misslyckas igen kopplar du bort enheten från bussen en stund."
+
 msgid "The device at {address} stopped responding. Start the operation again."
 msgstr "Enheten med adressen {address} svarar inte längre. Starta åtgärden igen."
 
@@ -6236,5 +6314,55 @@ msgstr "Meddelande från tillverkaren: ”{text}”."
 msgid "It may also be secured with KNX Secure: then it only answers with its key. If so, add its device certificate to the project, or load the keyring that has its Tool Key."
 msgstr "Den kan också vara säkrad med KNX Secure: då svarar den bara med sin nyckel. Lägg i så fall till dess enhetscertifikat i projektet eller läs in nyckelringen som har dess Tool Key."
 
+msgid "Show Group Object"
+msgstr "Visa gruppobjekt"
+
+msgid "Remove Link"
+msgstr "Ta bort koppling"
+
+msgid "Remove Links…"
+msgstr "Ta bort kopplingar…"
+
+msgid "Remove Links"
+msgstr "Ta bort kopplingar"
+
+msgid "Remove the {count} selected link with a group object? This can be undone."
+msgid_plural "Remove the {count} selected links with group objects? This can be undone."
+msgstr[0] "Ta bort {count} vald koppling till ett gruppobjekt? Detta kan ångras."
+msgstr[1] "Ta bort de {count} valda kopplingarna till gruppobjekt? Detta kan ångras."
+
+msgid "Nothing was removed, as {count} link cannot be removed:"
+msgid_plural "Nothing was removed, as {count} links cannot be removed:"
+msgstr[0] "Inget togs bort, eftersom {count} koppling inte kan tas bort:"
+msgstr[1] "Inget togs bort, eftersom {count} kopplingar inte kan tas bort:"
+
+msgid "Remove {count} link of a group object"
+msgid_plural "Remove {count} links of group objects"
+msgstr[0] "Ta bort {count} koppling till ett gruppobjekt"
+msgstr[1] "Ta bort {count} kopplingar till gruppobjekt"
+
+msgid "Only without a link"
+msgstr "Endast utan koppling"
+
+msgid "Every group address is linked with a group object."
+msgstr "Varje gruppadress är kopplad till ett gruppobjekt."
+
+msgid "Used elsewhere"
+msgstr "Används på annat håll"
+
+msgid "Tunnel or USB port of {device}"
+msgstr "Tunnel eller USB-port på {device}"
+
+msgid "Building function {name}"
+msgstr "Byggnadsfunktion {name}"
+
+msgid "{count} of them is used elsewhere, for example by Home Assistant, a tunnel or a building function."
+msgid_plural "{count} of them are used elsewhere, for example by Home Assistant, a tunnel or a building function."
+msgstr[0] "{count} av dem används på annat håll, till exempel av Home Assistant, en tunnel eller en byggnadsfunktion."
+msgstr[1] "{count} av dem används på annat håll, till exempel av Home Assistant, en tunnel eller en byggnadsfunktion."
+
 msgid "The connection to the interface was lost. Restore it and try again."
 msgstr "Anslutningen till gränssnittet bröts. Återställ den och försök igen."
+
+msgid "The editor only knows what is in the project. Another program, for example a visualization, may still use one of these addresses."
+msgstr "Redigeraren känner bara till det som finns i projektet. Ett annat program, till exempel en visualisering, kan fortfarande använda någon av dessa adresser."

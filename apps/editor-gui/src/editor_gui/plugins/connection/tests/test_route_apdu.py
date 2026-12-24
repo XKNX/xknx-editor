@@ -10,11 +10,19 @@ from typing import Any, cast
 from unittest.mock import MagicMock
 
 import pytest
+from xknx import XKNX
 from xknx.telegram import IndividualAddress
 
 import editor_gui.programming as programming
 from editor_gui.plugins.connection.service import ConnectionService
 from xknxeditor.download import route
+from xknxeditor.download.communication_path import (
+    Coupler,
+    Installation,
+    release_installation,
+    set_installation,
+)
+from xknxeditor.download.data_secure import DeviceSecurity
 from xknxeditor.download.scope import DownloadScope
 
 # Issue #245: tunnel 1.0.100 on the main line, device 1.3.39 behind line coupler 1.3.0.
@@ -97,7 +105,9 @@ async def test_the_route_limits_the_interfaces_apdu_length(
     async def capture(*args: Any, **kwargs: Any) -> None:
         calls.append(kwargs)
 
-    async def limit(couplers: list[IndividualAddress], connect: Any) -> int | None:
+    async def limit(
+        couplers: list[IndividualAddress], connect: Any, connect_plain: Any
+    ) -> int | None:
         asked.append(list(couplers))
         return route_limit
 
@@ -120,7 +130,7 @@ async def test_no_coupler_reads_nothing(monkeypatch: pytest.MonkeyPatch) -> None
     async def capture(*args: Any, **kwargs: Any) -> None:
         pass
 
-    async def limit(couplers: Any, connect: Any) -> int | None:
+    async def limit(*_args: Any) -> int | None:
         raise AssertionError("no coupler to ask")
 
     monkeypatch.setattr(programming, "download", capture)
@@ -128,3 +138,43 @@ async def test_no_coupler_reads_nothing(monkeypatch: pytest.MonkeyPatch) -> None
     monkeypatch.setattr(programming, "_application", lambda *a: None)
     monkeypatch.setattr(route, "route_max_apdu_length", limit)
     await programming.download_device(cast(Any, None), cast(Any, _DEVICE))
+    # Nothing a coupler tells changes an interface that takes standard frames only.
+    await programming.download_device(
+        cast(Any, None),
+        cast(Any, _DEVICE),
+        interface_max_apdu_length=15,
+        route_couplers=[IndividualAddress("1.3.0")],
+    )
+
+
+async def test_a_secured_coupler_is_asked_with_its_key(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    secured, plain = IndividualAddress("1.3.0"), IndividualAddress("1.0.0")
+    security = DeviceSecurity(secured, bytes(range(16)))
+    xknx = XKNX()
+    set_installation(xknx, Installation({secured: Coupler(secured, security=security)}))
+    sessions: list[tuple[IndividualAddress, DeviceSecurity | None]] = []
+
+    def session(
+        _xknx: XKNX, address: IndividualAddress, security: DeviceSecurity | None
+    ) -> None:
+        sessions.append((address, security))
+
+    async def limit(
+        couplers: list[IndividualAddress], connect: Any, connect_plain: Any
+    ) -> int:
+        for coupler in couplers:
+            connect(coupler)
+        for coupler in couplers:
+            connect_plain(coupler)
+        return 55
+
+    monkeypatch.setattr("xknxeditor.download.session.management_session", session)
+    monkeypatch.setattr(route, "route_max_apdu_length", limit)
+    try:
+        # A coupler of no installation, or without a key, is asked in the clear at once.
+        assert await programming._route_limited(xknx, [plain, secured], 210) == 55  # pyright: ignore[reportPrivateUsage]
+        assert sessions == [(plain, None), (secured, security), (secured, None)]
+    finally:
+        release_installation(xknx)

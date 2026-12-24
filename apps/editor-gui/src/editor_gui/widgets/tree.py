@@ -363,10 +363,12 @@ def leaf_shift(*, nodes: bool = False) -> float:
     return shift if nodes else shift + label_offset()
 
 
-def begin_tree_area(str_id: str, height: float = 0.0) -> bool:
+def begin_tree_area(str_id: str, height: float = 0.0, *, real: bool = True) -> bool:
     """The area a panel's tree scrolls in below its filter box: the rest of the panel (or
     ``height``), scrolling sideways too when names are wider than the panel (a phone). End it
-    with ``imgui.end_child()`` whatever this returns."""
+    with ``imgui.end_child()`` whatever this returns. ``real`` False: what is drawn is the
+    placeholder of a busy project, so the area stays as large as it was and where it is
+    scrolled to."""
     with child_background(content_background()):
         opened = imgui.begin_child(
             str_id,
@@ -374,8 +376,12 @@ def begin_tree_area(str_id: str, height: float = 0.0) -> bool:
             0,
             imgui.WindowFlags_.horizontal_scrollbar,
         )
+    if opened and not real:
+        start = imgui.get_cursor_pos()
+        imgui.dummy(internal.get_current_window().content_size)
+        imgui.set_cursor_pos(start)
     if opened:
-        _scroll_while_dragging()
+        scroll_while_dragging()
         _find_rows_in_use()
         _highlight_menu_row()
     return opened
@@ -435,22 +441,25 @@ _DRAG_EDGE_ROWS = 1.5
 _DRAG_SCROLL_ROWS = 20.0
 
 
-def _scroll_while_dragging() -> None:
-    """Scroll the tree area being drawn while a drag nears its top or bottom, so that every row
-    can be reached as a place to drop on."""
+def scroll_while_dragging(top: float | None = None) -> None:
+    """Scroll the tree area (or table) being drawn while a drag nears its top or bottom, so that
+    every row can be reached as a place to drop on. ``top``: where on the screen its rows start,
+    below a header that stays."""
     if imgui.get_drag_drop_payload_py_id() is None:  # pyright: ignore[reportUnnecessaryComparison]
         return
     window = internal.get_current_window()
     low, high = window.inner_rect.min, window.inner_rect.max
+    start = low.y if top is None else top
     mouse = imgui.get_io().mouse_pos
     if not low.x <= mouse.x <= high.x or not low.y <= mouse.y <= high.y:
         return
     row = imgui.get_frame_height_with_spacing()
-    edge = min(row * _DRAG_EDGE_ROWS, (high.y - low.y) / 3)
+    edge = min(row * _DRAG_EDGE_ROWS, (high.y - start) / 3)
     if edge <= 0:
         return
-    if mouse.y < low.y + edge:
-        closeness = (low.y + edge - mouse.y) / edge
+    if mouse.y < start + edge:
+        # Over the header as at the first row in view.
+        closeness = min((start + edge - mouse.y) / edge, 1.0)
     elif mouse.y > high.y - edge:
         closeness = -(mouse.y - (high.y - edge)) / edge
     else:

@@ -330,3 +330,24 @@ msgstr "（ダウンロード提供なし）"
 
 msgid "The online catalog offers this product for download in no market. Load the manufacturer's .knxprod file with {menu} > {command} instead."
 msgstr "オンラインカタログは、どの市場でもこの製品をダウンロード提供していません。代わりに、{menu} > {command} でメーカーの .knxprod ファイルを読み込んでください。"
+
+msgid "Quantity"
+msgstr "数量"
+
+msgid "Adding {count} device…"
+msgid_plural "Adding {count} devices…"
+msgstr[0] "{count} 台のデバイスを追加中…"
+
+msgid "Added {count} device: {name}"
+msgid_plural "Added {count} devices: {name}"
+msgstr[0] "{count} 台のデバイスを追加しました：{name}"
+
+msgid "Added {added} of {count} device: {name}."
+msgid_plural "Added {added} of {count} devices: {name}."
+msgstr[0] "{count} 台中 {added} 台のデバイスを追加しました：{name}。"
+
+msgid "The line has no free individual address left."
+msgstr "このラインには空いている個別アドレスがもうありません。"
+
+msgid "The certificate of each device is asked for when it is downloaded."
+msgstr "各デバイスの証明書は、そのデバイスのダウンロード時に入力を求められます。"

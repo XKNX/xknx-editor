@@ -21,6 +21,7 @@ from editor import Recorder
 from editor_gui.device import Device
 from editor_gui.plugins.project.ui import topology
 from editor_gui.plugins.project.ui.topology import Area, Line, TopologyPanel
+from editor_gui.word_search import Words
 from imgui_bundle import imgui
 from sqlalchemy import event
 
@@ -112,10 +113,10 @@ def measure(size: int, frames: int, source: Path, folder: Path) -> dict[str, flo
             original_matches = panel_type._device_matches  # pyright: ignore[reportPrivateUsage]
 
             def counted_match(
-                renderer: TopologyPanel, device: topology.TreeDevice, filter_text: str
+                renderer: TopologyPanel, device: topology.TreeDevice, words: Words
             ) -> bool:
                 counts["device_matches"] += 1
-                return original_matches(renderer, device, filter_text)
+                return original_matches(renderer, device, words)
 
             pid_file = folder / "pid"
             pid_file.write_text(str(os.getpid()), encoding="ascii")

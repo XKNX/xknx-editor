@@ -496,3 +496,27 @@ msgstr "Δεν στάλθηκε: ανάμεσά τους υπάρχει προσ
 
 msgid "Protected group address: nothing is sent to it (Settings > Connection)"
 msgstr "Προστατευμένη διεύθυνση ομάδας: δεν στέλνεται τίποτα σε αυτήν (Ρυθμίσεις > Σύνδεση)"
+
+msgid "Only Group Address {address}"
+msgstr "Μόνο η Διεύθυνση Ομάδας {address}"
+
+msgid "Only Device {address}"
+msgstr "Μόνο η Συσκευή {address}"
+
+msgid "Hide Group Address {address}"
+msgstr "Απόκρυψη Διεύθυνσης Ομάδας {address}"
+
+msgid "Hide Device {address}"
+msgstr "Απόκρυψη Συσκευής {address}"
+
+msgid "Only: {address}"
+msgstr "Μόνο: {address}"
+
+msgid "Hidden: {address}"
+msgstr "Κρυφό: {address}"
+
+msgid "Click to remove this filter"
+msgstr "Κάντε κλικ για να αφαιρέσετε αυτό το φίλτρο"
+
+msgid "Remove Address Filters"
+msgstr "Αφαίρεση Φίλτρων Διευθύνσεων"

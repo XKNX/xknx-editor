@@ -28,6 +28,7 @@ class _Project:
         self.is_open = True
         self.generation = 1
         self.revision = 1
+        self.loading = False
         self.bus = bus
 
     def backbone_bus_connection(self) -> tuple[str, str] | None:
@@ -180,6 +181,25 @@ def test_the_projects_bus_connection_replaces_the_gateway_while_it_is_open(
     assert plugin._connection_type is ConnectionType.TUNNELING
     assert plugin._project_restore is None
     assert plugin.started == ["_reopen", "_reopen"]
+
+
+def test_a_project_another_thread_holds_does_not_change_the_gateway(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """While something is pasted it seems to have no Bus Connection: the editor would stay on the
+    gateway of the settings afterwards."""
+    project = _Project(_BUS)
+    plugin = _plugin(monkeypatch, project=project)
+    plugin._set_use_project_bus(True)
+    plugin._follow_project_bus_connection()
+    assert plugin._controller_ip == "192.168.16.88"
+    project.bus, project.loading = None, True
+    project.revision += 1
+    plugin._follow_project_bus_connection()
+    project.bus, project.loading = _BUS, False
+    plugin._follow_project_bus_connection()
+    assert plugin._controller_ip == "192.168.16.88"
+    assert plugin.started == ["_reopen"]
 
 
 def test_a_project_without_a_bus_connection_keeps_the_gateway(

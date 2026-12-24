@@ -178,6 +178,9 @@ def test_an_edit_in_the_details_stays_with_its_element(
     plugin._api = cast(Any, SimpleNamespace(project=project))  # pyright: ignore[reportPrivateUsage]
     plugin._space_details = cast(Any, _Details("space", log))  # pyright: ignore[reportPrivateUsage]
     plugin._element_details = cast(Any, _Details("element", log))  # pyright: ignore[reportPrivateUsage]
+    plugin._group_addresses_panel = cast(  # pyright: ignore[reportPrivateUsage]
+        Any, SimpleNamespace(render_several=lambda _ident: False)
+    )
     plugin._configure_panel = cast(  # pyright: ignore[reportPrivateUsage]
         Any, SimpleNamespace(render_device=lambda: log.append("device"))
     )
@@ -241,6 +244,9 @@ def test_a_group_address_shows_the_extras_below_its_details(
     plugin = ProjectPlugin.__new__(ProjectPlugin)
     plugin._api = cast(Any, SimpleNamespace(project=project))  # pyright: ignore[reportPrivateUsage]
     plugin._element_details = cast(Any, _Details("element", log))  # pyright: ignore[reportPrivateUsage]
+    plugin._group_addresses_panel = cast(  # pyright: ignore[reportPrivateUsage]
+        Any, SimpleNamespace(render_several=lambda _ident: False)
+    )
     plugin._get_selected_node_ids = None  # pyright: ignore[reportPrivateUsage]
     plugin._details_shown = None  # pyright: ignore[reportPrivateUsage]
     plugin._details_session = 1  # pyright: ignore[reportPrivateUsage]

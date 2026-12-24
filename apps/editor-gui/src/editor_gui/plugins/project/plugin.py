@@ -103,8 +103,10 @@ from editor_gui.plugins.project.ui.element_details import ElementDetailsPanel
 from editor_gui.plugins.project.ui.function_suggestions import FunctionSuggestions
 from editor_gui.plugins.project.ui.generic_plugin_panel import GenericPluginPanel
 from editor_gui.plugins.project.ui.group_value import GroupValueActions
+from editor_gui.plugins.project.ui.linked_objects import LinkActions
 from editor_gui.plugins.project.ui.mdt_dca import MdtDcaPanel
 from editor_gui.plugins.project.ui.memory_preview import MemoryPreviewWindow
+from editor_gui.plugins.project.ui.object_drop import GroupObjectDrop
 from editor_gui.plugins.project.ui.paste_special import PasteSpecialDialog
 from editor_gui.plugins.project.ui.preflight_result import PreflightResultWindow
 from editor_gui.plugins.project.ui.problem_report import ProblemReportDialog
@@ -128,6 +130,7 @@ from editor_gui.widgets.icons import (
     load_icon,
     load_picture,
 )
+from editor_gui.widgets.object_jump import ObjectJump
 from editor_gui.widgets.project_session import SessionWatch
 from editor_gui.widgets.strings import S as WIDGET_S
 from xknxeditor.prod.baggage import Baggages
@@ -183,7 +186,8 @@ if TYPE_CHECKING:
 _TRITON_LCD_BLOB = "TritonLcd-Config"
 # How many removed links the notice after a parameter edit lists.
 _REMOVED_LINKS_SHOWN = 5
-# How many refused group objects the notice of Create Group Addresses lists.
+# How many refused group objects (or links) the notice of Create Group Addresses, or of group
+# addresses dropped on group objects, lists.
 _REFUSED_OBJECTS_SHOWN = 5
 
 # App settings of KNX Secure (whether adding a secure device asks for its certificate).
@@ -441,7 +445,6 @@ class ProjectPlugin:
             on_master_reset_device=self._master_reset_device,
             programming_led=ProgrammingLedActions(
                 current=lambda: api.connection.programming_led.led,
-                refusal=self.operations.programming_led_refusal,
                 switch=self._switch_programming_led,
             ),
             suggest_ga=self._suggest_ga_for_object,
@@ -452,6 +455,15 @@ class ProjectPlugin:
             group_style=lambda: api.project.group_address_style,
             next_free_sub=self._next_free_sub,
             get_ga_range_tree=api.project.get_group_range_tree,
+            dpt_names=lambda: cached_master_names(api.connection.master),
+            object_drop=GroupObjectDrop(
+                linked=lambda co_id: [
+                    link.group_address_id
+                    for link in api.project.get_links_for_com_object(co_id)
+                ],
+                exists=lambda ga_id: api.project.get_group_address(ga_id) is not None,
+                link=self._link_dropped,
+            ),
             render_dali=self._render_dali_tab,
             render_gira_dali=self._render_gira_dali_tab,
             render_siemens_dali=self._render_siemens_dali_tab,
@@ -513,6 +525,11 @@ class ProjectPlugin:
             find_serial_owner=self._serial_owner,
             find_product=api.catalog.find_product,
             get_session=lambda: api.project.download_generation,
+            object_jump=ObjectJump(
+                lambda: api.project.requested_group_object,
+                api.project.group_object_shown,
+                api.tell_refused,
+            ),
         )
         from editor_gui.plugins.project.ui.mdt_firmware import MdtFirmwarePanel
         from editor_gui.plugins.project.ui.native_plugin import NativePluginPanel
@@ -577,6 +594,19 @@ class ProjectPlugin:
             reading=api.project.reading,
             get_session=lambda: api.project.download_generation,
             is_open=lambda: api.project.is_open,
+            on_move_gas=api.project.move_group_addresses,
+            on_remove_gas=api.project.remove_group_addresses,
+            count_links=api.project.group_address_link_count,
+            on_set_dpt=api.project.set_group_addresses_dpt,
+            dpt_names=lambda: cached_master_names(api.connection.master),
+            link_actions=LinkActions(
+                remove=api.project.remove_links,
+                send=api.project.set_com_object_sending,
+                can_send=api.project.sending_can_be_chosen,
+                show=api.project.request_group_object,
+            ),
+            get_without_link=api.project.group_addresses_without_link,
+            get_uses=api.project.group_address_uses,
         )
 
         # Drawn below a group address's details with its raw address (e.g. what uses it in Home
@@ -637,6 +667,7 @@ class ProjectPlugin:
         self._spaces_panel = SpacesPanel(
             get_buildings_view=api.project.buildings_view,
             on_select_device_id=self._select_device_by_id,
+            take_requested=api.project.take_requested_building_element,
             on_create_function=api.project.create_function,
             on_remove_function=api.project.remove_function,
             on_move_function=api.project.move_function,
@@ -955,11 +986,12 @@ class ProjectPlugin:
         include_objects: bool = True,
     ) -> None:
         """Paste the copied configuration to the devices :meth:`_paste_config_targets` names."""
-        self._paste_config_into(
-            self._paste_config_targets(node_id),
-            include_params,
-            include_links,
-            include_objects,
+        targets = self._paste_config_targets(node_id)
+        self._edit_shortly(
+            S.PASTING,
+            lambda: self._paste_config_into(
+                targets, include_params, include_links, include_objects
+            ),
         )
 
     def _on_paste_config_alone(
@@ -970,8 +1002,11 @@ class ProjectPlugin:
         include_objects: bool = True,
     ) -> None:
         """Paste the copied configuration to the device ``node_id`` only."""
-        self._paste_config_into(
-            [node_id], include_params, include_links, include_objects
+        self._edit_shortly(
+            S.PASTING,
+            lambda: self._paste_config_into(
+                [node_id], include_params, include_links, include_objects
+            ),
         )
 
     def _paste_config_into(
@@ -1026,22 +1061,25 @@ class ProjectPlugin:
         include_links: bool,
         include_objects: bool = True,
     ) -> None:
-        lost: list[tuple[str, str]] = []
-        created: list[int] = []
-        before = self._node_ids()
-        try:
-            created = self._api.project.clone_device(
-                node_id,
-                1,
-                include_params=include_params,
-                include_links=include_links,
-                include_objects=include_objects,
-                on_lost=lambda device, what: lost.append((device, what)),
-            )
-        except MediumError as error:
-            self._medium_error(error)
-        if created:
-            self._report_copies(lost, before)
+        def duplicate() -> None:
+            lost: list[tuple[str, str]] = []
+            created: list[int] = []
+            before = self._node_ids()
+            try:
+                created = self._api.project.clone_device(
+                    node_id,
+                    1,
+                    include_params=include_params,
+                    include_links=include_links,
+                    include_objects=include_objects,
+                    on_lost=lambda device, what: lost.append((device, what)),
+                )
+            except MediumError as error:
+                self._medium_error(error)
+            if created:
+                self._report_copies(lost, before)
+
+        self._edit_shortly(S.DUPLICATING_DEVICE, duplicate)
 
     def _node_ids(self) -> set[int]:
         return {device.node_id for device in self._api.project.devices}
@@ -1380,6 +1418,24 @@ class ProjectPlugin:
         else:
             work()
 
+    def _edit_shortly(self, text: str, edit: Callable[[], None]) -> None:
+        """Make ``edit`` on a worker, which shows its progress when it takes a while (directly
+        without one). It holds the project, and what the views show is read there too. Nothing
+        when another project is open by then: the ids mean other elements there."""
+        project = self._api.project
+        session = project.download_generation
+
+        def work() -> None:
+            with project.io_lock:
+                if project.download_generation == session:
+                    edit()
+                    project.prepare_views()
+
+        if self._api.run_short is not None:
+            self._api.run_short(text, work)
+        else:
+            edit()
+
     def _update_application(self, device: "Device") -> None:
         """Update the device to the local application version that replaces its own ("Update
         Application Program Version")."""
@@ -1408,7 +1464,7 @@ class ProjectPlugin:
 
     def _switch_programming_led(self, device: "Device", on: bool) -> None:
         if on:
-            self.operations.enqueue_action(device.node_id, "programming_led_on")
+            self.operations.enqueue_action(device.node_id, "programming_mode_on")
         else:
             self.operations.queue_programming_led_off()
 
@@ -2257,6 +2313,54 @@ class ProjectPlugin:
         # project's rule for every link).
         self._api.project.link_com_object_to_ga(com_object_db_id, group_address_id)
 
+    def _link_dropped(
+        self, com_objects: Sequence["ComObject"], ga_ids: Sequence[int]
+    ) -> None:
+        """Link group addresses let go over the Group Objects table: one with each of the group
+        objects, or several with the one group object, as one undo step. Links that exist
+        already are left out. One link is told as with the "+"; of several, those that are
+        refused are named with the reason, and the others are made."""
+        pairs: list[tuple[ComObject, int]] = []
+        for co in com_objects:
+            if co.db_id is None:
+                continue
+            linked = {
+                link.group_address_id
+                for link in self._api.project.get_links_for_com_object(co.db_id)
+            }
+            new = [ga_id for ga_id in ga_ids if ga_id not in linked]
+            if len(com_objects) == len(ga_ids) == 1:
+                for ga_id in new:
+                    self._link_com_object(co.db_id, ga_id)
+                return
+            pairs += [(co, ga_id) for ga_id in new]
+        refused: list[tuple[int, str]] = []
+        link = self._ml_link_ga_co if len(ga_ids) == 1 else self._link_addresses
+        # A device being programmed refuses a link with an exception, so that its reason is
+        # told with the others.
+        token = raise_on_refusal.set(True)
+        try:
+            _, errors = link(pairs, lambda index, why: refused.append((index, why)))
+        finally:
+            raise_on_refusal.reset(token)
+        if not refused:
+            # An error without a refused link is about all of them: none was made.
+            self._api.tell_refused("\n".join(errors))
+            return
+        count = len(refused)
+        lines = [S.GA_DROP_NOT_LINKED(count).format(count=count)]
+        for index, why in refused[:_REFUSED_OBJECTS_SHOWN]:
+            co, ga_id = pairs[index]
+            if len(ga_ids) == 1:
+                what = f"#{co.number} {com_object_display_name(co)}"
+            else:
+                ga = self._api.project.get_group_address(ga_id)
+                what = f"{ga.address} {ga.name}".strip() if ga else str(ga_id)
+            lines.append(f"{what}: {why}")
+        if (more := count - _REFUSED_OBJECTS_SHOWN) > 0:
+            lines.append(S.PARAMETER_REMOVED_LINKS_MORE.format(count=more))
+        self._api.tell_refused("\n".join(lines))
+
     def _paste_whole(self, paste: Callable[[], None]) -> None:
         """Run ``paste``, which pastes copied group objects, as one undo step; none of them when
         the security tables of a device have no room for them, which is told."""
@@ -2462,15 +2566,37 @@ class ProjectPlugin:
     @_one_undo_step(
         lambda n: S.ML_LINK_GA_CO_DONE(n).format(count=n), structural=False, atomic=True
     )
-    def _ml_link_ga_co(self, pairs: list[tuple[Any, int]]) -> tuple[int, list[str]]:
-        """Mass Linker: link each (com-object, existing group-address id) pair. The first group
-        address a com-object links to becomes its sending address."""
+    def _ml_link_ga_co(
+        self,
+        pairs: list[tuple[Any, int]],
+        on_refused: Callable[[int, str], None] | None = None,
+    ) -> tuple[int, list[str]]:
+        """Mass Linker: :meth:`_link_pairs` as one undo step named after the objects."""
+        return self._link_pairs(pairs, on_refused)
+
+    @_one_undo_step(lambda _n: S.HISTORY_EV_LINK, structural=False, atomic=True)
+    def _link_addresses(
+        self,
+        pairs: list[tuple[Any, int]],
+        on_refused: Callable[[int, str], None] | None = None,
+    ) -> tuple[int, list[str]]:
+        """:meth:`_link_pairs` for several group addresses of one object, as one undo step."""
+        return self._link_pairs(pairs, on_refused)
+
+    def _link_pairs(
+        self,
+        pairs: list[tuple[Any, int]],
+        on_refused: Callable[[int, str], None] | None,
+    ) -> tuple[int, list[str]]:
+        """Link each (com-object, existing group-address id) pair. The first group address a
+        com-object links to becomes its sending address. ``on_refused`` gets the index of each
+        pair the project refused and the reason, also one it raises."""
         count = 0
         errors: list[str] = []
         link_state: dict[int, tuple[set[int], bool]] = {}
         # Asked once for all links, as it evaluates the whole project.
         with self._api.project.noticing_unsecured():
-            for co, ga_id in pairs:
+            for index, (co, ga_id) in enumerate(pairs):
                 if co.db_id is None:
                     errors.append(f"{co.name}: no persistent id")
                     continue
@@ -2486,14 +2612,23 @@ class ProjectPlugin:
                     continue
                 # First *sending* link only: keep an existing sender rather than adding a second.
                 reasons: list[str] = []
-                link_id = self._api.project.link_com_object_to_ga(
-                    co.db_id,
-                    ga_id,
-                    is_sending=not has_sender,
-                    on_refused=reasons.append,
-                )
+                try:
+                    link_id = self._api.project.link_com_object_to_ga(
+                        co.db_id,
+                        ga_id,
+                        is_sending=not has_sender,
+                        on_refused=reasons.append,
+                    )
+                except ValueError as error:
+                    if on_refused is None:
+                        raise
+                    link_id = None
+                    reasons.append(str(error))
                 if link_id is None:
-                    errors.append(f"{co.name}: {' '.join(reasons) or 'link failed'}")
+                    reason = " ".join(reasons) or "link failed"
+                    errors.append(f"{co.name}: {reason}")
+                    if on_refused is not None:
+                        on_refused(index, reason)
                     continue
                 linked_addresses.add(ga_id)
                 if not has_sender:
@@ -3528,11 +3663,24 @@ class ProjectPlugin:
             group_style=lambda: project.group_address_style,
             group_ranges=project.get_group_range_tree,
             names=project.paste_names,
-            on_paste=self._paste,
+            on_paste=self._start_paste,
             notify=self._report,
             on_move=project.move_pasted,
             get_session=lambda: project.download_generation,
             exists=lambda kind, ids: project.paste_exists(kind, tuple(ids)),
+        )
+
+    def _start_paste(
+        self,
+        kind: PasteKind,
+        ids: list[int],
+        target: PasteTarget,
+        options: PasteOptions,
+    ) -> None:
+        """Paste the copies the Paste Special dialog asked for on a worker, telling the reason
+        when it cannot."""
+        self._edit_shortly(
+            S.PASTING, lambda: self._report(self._paste(kind, ids, target, options))
         )
 
     def _paste(
@@ -4121,6 +4269,11 @@ class ProjectPlugin:
             return True
         if kind == "element":
             element_kind, element_id = cast(tuple[str, int], key)
+            if (
+                element_kind == "group_address"
+                and self._group_addresses_panel.render_several(element_id)
+            ):
+                return True
             element = self._api.project.element_details(element_kind, element_id)
             if element is None:
                 return False

@@ -149,3 +149,25 @@ def test_extended_shows_in_every_monitor(panel: Panel) -> None:
     assert all(view.extended for view in views.values())
     panel.screen.click(S.MONITOR_HIDE_EXTENDED)
     assert not panel.panel.monitor_extended
+
+
+def test_the_group_objects_tab_finds_every_word_in_any_order(panel: Panel) -> None:
+    panel.objects = True
+    listed: list[list[str]] = []
+    draw = panel.panel._render_table  # pyright: ignore[reportPrivateUsage]
+
+    def record(shown: list[Any]) -> None:
+        listed.append([ga.address for ga in shown])
+        draw(shown)
+
+    panel.panel._render_table = record  # pyright: ignore[reportPrivateUsage]
+    for text, expected in (
+        ("kitchen 3/0", ["3/0/32"]),
+        ("3/0 KITCHEN", ["3/0/32"]),
+        ("garage", ["1/2/4"]),
+        ("garage 3/0", []),
+        (" ", ["3/0/32", "1/2/4"]),
+    ):
+        panel.panel._filter = text  # pyright: ignore[reportPrivateUsage]
+        panel.screen.frame()
+        assert listed[-1] == expected, text

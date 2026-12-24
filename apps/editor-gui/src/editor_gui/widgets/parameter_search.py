@@ -6,6 +6,7 @@ from collections.abc import Callable
 
 from editor_gui.device import Device
 from editor_gui.parameter_search import parameter_matches
+from editor_gui.word_search import Words
 from xknxeditor.prod.parser_v2.ui import UiParameter
 
 
@@ -15,14 +16,14 @@ class SearchHits:
     under the mouse (a second click on a spin arrow would change that one)."""
 
     def __init__(self) -> None:
-        self._search: tuple[int, str] | None = None
+        self._search: tuple[int, Words] | None = None
         self._edited: set[str] = set()
 
-    def start(self, node_id: int, needle: str) -> bool:
-        """Call before drawing; whether the device or the search text is another one."""
-        if self._search == (node_id, needle):
+    def start(self, node_id: int, words: Words) -> bool:
+        """Call before drawing; whether the device or the searched words are others."""
+        if self._search == (node_id, words):
             return False
-        self._search = (node_id, needle)
+        self._search = (node_id, words)
         self._edited.clear()
         return True
 
@@ -37,5 +38,8 @@ class SearchHits:
 
         return changed
 
-    def matches(self, param: UiParameter, needle: str) -> bool:
-        return param.ref_id in self._edited or parameter_matches(param, needle)
+    def edited(self, param: UiParameter) -> bool:
+        return param.ref_id in self._edited
+
+    def matches(self, param: UiParameter, words: Words) -> bool:
+        return self.edited(param) or parameter_matches(param, words)

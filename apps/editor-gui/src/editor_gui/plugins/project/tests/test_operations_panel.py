@@ -4,6 +4,7 @@ scan …), with what they do, where, and how far they are."""
 from __future__ import annotations
 
 import datetime
+from collections import deque
 from collections.abc import Iterator
 from concurrent.futures import Future
 from pathlib import Path
@@ -804,6 +805,7 @@ def test_an_ended_bus_operation_goes_to_the_history() -> None:
     connection = ConnectionService()
     plugin = OperationsService.__new__(OperationsService)
     plugin._api = SimpleNamespace(connection=connection)  # pyright: ignore[reportPrivateUsage, reportAttributeAccessIssue]
+    plugin._waiting = deque()  # pyright: ignore[reportPrivateUsage]
     queue = ProgramQueue(is_busy=lambda: False, start=lambda _item: None)
     plugin.program_queue = queue  # pyright: ignore[reportPrivateUsage]
 

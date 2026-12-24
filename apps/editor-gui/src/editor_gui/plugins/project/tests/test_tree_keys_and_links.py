@@ -99,9 +99,9 @@ def _focus_tree(monkeypatch: pytest.MonkeyPatch, module: Any) -> None:
     """The tree area of ``module``'s panel takes the keyboard, as after a click into it."""
     real = module.begin_tree_area
 
-    def begin_tree_area(*args: Any) -> bool:
+    def begin_tree_area(*args: Any, **kwargs: Any) -> bool:
         imgui.set_next_window_focus()
-        return real(*args)
+        return real(*args, **kwargs)
 
     monkeypatch.setattr(module, "begin_tree_area", begin_tree_area)
 
@@ -620,9 +620,7 @@ def test_group_filter_scans_once_per_query_and_tree(
             return [call.args[0].split("##")[0] for call in draw.call_args_list]
 
     with patch.object(
-        panel,
-        "_ga_matches",
-        wraps=panel._ga_matches,  # pyright: ignore[reportPrivateUsage]
+        group_addresses, "has_words", wraps=group_addresses.has_words
     ) as match:
         assert rows("LIGHT") == ["1/1/1  Light", "2/1/1  Light"]
         assert rows(" light ") == ["1/1/1  Light", "2/1/1  Light"]
@@ -631,6 +629,10 @@ def test_group_filter_scans_once_per_query_and_tree(
         assert rows("lamp") == []
         assert rows("lamp") == []
         assert match.call_count == 9
+        # The same words in another order are looked for again, spaces alone are not.
+        assert rows("light 2/1") == ["2/1/1  Light"]
+        assert rows("light 2/1  ") == ["2/1/1  Light"]
+        assert match.call_count == 12
 
     project.create_group_address("1/1/3", "Lamp")
     assert rows("lamp") == ["1/1/3  Lamp"]

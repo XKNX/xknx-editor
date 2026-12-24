@@ -342,3 +342,30 @@ msgid_plural "%(count)d devices were added without the parts that could not be r
 msgstr[0] "Dodano %(count)d urządzenie bez części, których nie udało się odczytać; są one podane w kolumnie „Wynik”."
 msgstr[1] "Dodano %(count)d urządzenia bez części, których nie udało się odczytać; są one podane w kolumnie „Wynik”."
 msgstr[2] "Dodano %(count)d urządzeń bez części, których nie udało się odczytać; są one podane w kolumnie „Wynik”."
+
+msgid "Name"
+msgstr "Nazwa"
+
+msgid "Note"
+msgstr "Uwaga"
+
+msgid "Devices That Did Not Answer (%(count)d)"
+msgstr "Urządzenia, które nie odpowiedziały (%(count)d)"
+
+msgid "The project has these devices, but nothing answered at their addresses. Possible reasons: no power, not connected to the bus, another address than in the project, or a coupler in between that does not pass the telegrams on."
+msgstr "Projekt zawiera te urządzenia, ale pod ich adresami nic nie odpowiedziało. Możliwe przyczyny: brak zasilania, brak podłączenia do magistrali, inny adres niż w projekcie lub sprzęgacz po drodze, który nie przekazuje telegramów."
+
+msgid "According to the project never programmed with this address: it cannot answer there yet"
+msgstr "Według projektu nigdy nie zaprogramowano go z tym adresem: nie może jeszcze pod nim odpowiedzieć"
+
+msgid "Devices That Could Not Be Read (%(count)d)"
+msgstr "Urządzenia, których nie udało się odczytać (%(count)d)"
+
+msgid "A device responded at these addresses, but its data could not be read."
+msgstr "Pod tymi adresami urządzenie zareagowało, ale nie udało się odczytać jego danych."
+
+msgid "Only a part of the range was scanned. Nothing is known about the other addresses."
+msgstr "Przeskanowano tylko część zakresu. O pozostałych adresach nic nie wiadomo."
+
+msgid "The connection to the interface was interrupted during the scan. Addresses that did not answer from then on are not listed."
+msgstr "Połączenie z interfejsem zostało przerwane podczas skanowania. Adresy, które od tego momentu nie odpowiedziały, nie są wymienione."

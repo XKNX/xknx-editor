@@ -515,3 +515,27 @@ msgstr "Ni poslano: med njimi je zaščiten skupinski naslov (Nastavitve > Povez
 
 msgid "Protected group address: nothing is sent to it (Settings > Connection)"
 msgstr "Zaščiten skupinski naslov: nanj se nič ne pošlje (Nastavitve > Povezava)"
+
+msgid "Only Group Address {address}"
+msgstr "Samo skupinski naslov {address}"
+
+msgid "Only Device {address}"
+msgstr "Samo naprava {address}"
+
+msgid "Hide Group Address {address}"
+msgstr "Skrij skupinski naslov {address}"
+
+msgid "Hide Device {address}"
+msgstr "Skrij napravo {address}"
+
+msgid "Only: {address}"
+msgstr "Samo: {address}"
+
+msgid "Hidden: {address}"
+msgstr "Skrito: {address}"
+
+msgid "Click to remove this filter"
+msgstr "Kliknite za odstranitev tega filtra"
+
+msgid "Remove Address Filters"
+msgstr "Odstrani filtre naslovov"

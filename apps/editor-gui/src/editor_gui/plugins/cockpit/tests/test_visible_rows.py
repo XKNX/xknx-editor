@@ -100,8 +100,8 @@ def test_the_filters_find_rows_out_of_view(monkeypatch: pytest.MonkeyPatch) -> N
     rows = [_row(i) for i in range(_COUNT)]
     rows[400].issues = [(Severity.ERROR, "No address")]
     table = _Table(rows, monkeypatch)
-    table.panel._filter = "Device 49"  # pyright: ignore[reportPrivateUsage]
-    assert table.frame() == [rows[i].individual_address for i in (49, *range(490, 500))]
+    table.panel._filter = "Device 499"  # pyright: ignore[reportPrivateUsage]
+    assert table.frame() == [rows[499].individual_address]
     table.panel._filter = ""  # pyright: ignore[reportPrivateUsage]
     table.panel._attention_only = True  # pyright: ignore[reportPrivateUsage]
     assert table.frame() == [rows[400].individual_address]
@@ -109,6 +109,32 @@ def test_the_filters_find_rows_out_of_view(monkeypatch: pytest.MonkeyPatch) -> N
     table.panel._attention_only = False  # pyright: ignore[reportPrivateUsage]
     table.service.rows.return_value = [_row(7)]
     assert table.frame() == [_row(7).individual_address]
+
+
+@pytest.mark.usefixtures("context")
+def test_the_filter_finds_every_word_in_any_column(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    rows = [
+        _row(1, name="Light Kitchen", product_name="Dimmer", order_number="AB-7"),
+        _row(2, name="Light Hall", product_name="Dimmer", commissioning="Loaded"),
+        _row(3, name="Blind Kitchen", product_name="Actuator"),
+    ]
+    table = _Table(rows, monkeypatch)
+
+    def found(text: str) -> list[str]:
+        table.panel._filter = text  # pyright: ignore[reportPrivateUsage]
+        return table.frame()
+
+    one, two, three = (row.individual_address for row in rows)
+    for text in ("kitchen dimmer", "DIMMER kitchen", " ab-7  light ", f"kitchen {one}"):
+        assert found(text) == [one], text
+    assert found("loaded light") == found("light loaded") == [two]
+    assert found("kitchen") == [one, three]
+    assert found("kitchen garage") == []
+    assert found("  ") == [one, two, three]
+    # No word is found across two columns.
+    assert found("kitchendimmer") == []
 
 
 @pytest.mark.usefixtures("context")
