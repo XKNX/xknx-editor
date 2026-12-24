@@ -187,3 +187,136 @@ async def test_the_tab_waits_for_a_tool(shown: Window, tmp_path: Path) -> None:
     shown.finish()
     assert shown.device.requests[-2:] == ["read status 0 None", "read the rest"]
     assert "3" in shown.texts
+
+
+def _with_changes(shown: Window) -> None:
+    """The page Items read, its first row selected and one of its cells changed."""
+    shown.allow_changes()
+    shown.open("Items")
+    shown.read()
+    shown.click("1", "0")
+    shown.type("55", "##level", "0", "level")
+
+
+@pytest.mark.parametrize("fails", [False, True])
+async def test_the_tab_drops_its_rows_when_a_tool_gave_the_lamps_other_addresses(
+    shown: Window, tmp_path: Path, fails: bool
+) -> None:
+    _with_changes(shown)
+    async with _client(shown, tmp_path) as client:
+        if fails:
+            shown.device.fail[len(shown.device.requests) + 2] = IbusError("No answer")
+            with pytest.raises(ToolError, match="No answer"):
+                await _data(
+                    client, _RUN, page="items", action="swap", row="0", node_id=3
+                )
+        else:
+            await _data(client, _RUN, page="items", action="swap", row="0", node_id=3)
+    shown.finish()
+    assert shown.shows(S.ADDRESSES_CHANGED) and shown.shows(S.READ_FIRST)
+    assert not shown.shows("Lamp") and not shown.rects("Write Levels")
+    shown.read()
+    assert shown.shows("Lamp") and not shown.shows(S.ADDRESSES_CHANGED)
+    # Neither the change nor the selection came back.
+    assert shown.shows(S.SELECT_ROW)
+    shown.click("Write Levels")
+    shown.finish()
+    assert [call[1] for call in shown.device.ran] == ["swap"]
+
+
+@pytest.mark.parametrize("other", [{"node_id": 4}, {"node_id": 3, "channel": 1}])
+async def test_other_addresses_elsewhere_leave_the_tab_as_it_is(
+    shown: Window, tmp_path: Path, other: dict[str, int]
+) -> None:
+    _with_changes(shown)
+    async with _client(shown, tmp_path) as client:
+        await _data(client, _RUN, page="items", action="swap", row="0", **other)
+        await _data(client, _RUN, page="items", action="identify", row="0", node_id=3)
+    shown.finish()
+    assert shown.shows("Lamp") and not shown.shows(S.ADDRESSES_CHANGED)
+    shown.click("Write Levels")
+    shown.finish()
+    assert shown.device.ran[-1][5] == {"0": {"level": 55}}
+
+
+async def test_a_question_about_a_row_closes_when_a_tool_changed_the_addresses(
+    shown: Window, tmp_path: Path
+) -> None:
+    _with_changes(shown)
+    shown.click("Forget…")
+    assert shown.shows("Forget the lamp?")
+    async with _client(shown, tmp_path) as client:
+        await _data(client, _RUN, page="items", action="swap", row="0", node_id=3)
+    shown.finish()
+    assert not shown.shows("Forget the lamp?") and not shown.rects(S.CONTINUE)
+    assert shown.shows(S.ADDRESSES_CHANGED)
+    # The tab can be used again.
+    shown.read()
+    assert shown.shows("Lamp")
+    assert [call[1] for call in shown.device.ran] == ["swap"]
+
+
+@pytest.mark.parametrize("button", ["Write Levels", "Identify"])
+async def test_an_action_of_the_tab_waiting_for_a_swap_of_a_tool_is_refused(
+    shown: Window, tmp_path: Path, button: str
+) -> None:
+    _with_changes(shown)
+    requests = len(shown.device.requests)
+    async with _client(shown, tmp_path) as client:
+        # Another device keeps the bus busy until the swap and the action both wait.
+        shown.device.hold = True
+        first = asyncio.create_task(_data(client, _READ, page="status", node_id=4))
+        await _until(lambda: len(shown.device.requests) > requests)
+        swap = asyncio.create_task(
+            _data(client, _RUN, page="items", action="swap", row="0", node_id=3)
+        )
+        await _until(lambda: shown.operations.program_queue.waiting_count == 1)
+        shown.click(button)
+        assert shown.operations.program_queue.waiting_count == 2
+        shown.device.hold = False
+        await asyncio.gather(first, swap)
+        await _until(lambda: not shown.operations.program_queue.active)
+    shown.finish()
+    assert [call[1] for call in shown.device.ran] == ["swap"]
+    assert shown.last.state is OperationState.FAILED
+    assert shown.texts.count(S.ADDRESSES_CHANGED) == 1 and not shown.shows("Lamp")
+
+
+@pytest.mark.parametrize(
+    ("args", "refused"),
+    [
+        ({"page": "items", "action": "identify", "row": "0"}, True),
+        ({"page": "items", "action": "write", "edits": {"0": {"level": 5}}}, True),
+        ({"page": "detail", "action": "set", "item": 1}, True),
+        ({"page": "status", "action": "reset"}, False),
+    ],
+)
+async def test_a_tool_waiting_for_a_swap_does_not_reach_another_lamp(
+    shown: Window, tmp_path: Path, args: dict[str, Any], refused: bool
+) -> None:
+    async with _client(shown, tmp_path) as client:
+        shown.device.hold = True
+        first = asyncio.create_task(_data(client, _READ, page="status", node_id=4))
+        await _until(lambda: bool(shown.device.requests))
+        waiting = [
+            asyncio.create_task(
+                _data(client, _RUN, page="items", action="swap", row="0", node_id=3)
+            )
+        ]
+        await _until(lambda: shown.operations.program_queue.waiting_count == 1)
+        waiting.append(asyncio.create_task(_data(client, _RUN, node_id=3, **args)))
+        await _until(lambda: shown.operations.program_queue.waiting_count == 2)
+        shown.device.hold = False
+        await first
+        await waiting[0]
+        if refused:
+            with pytest.raises(ToolError, match="other addresses now"):
+                await waiting[1]
+        else:
+            await waiting[1]
+        # Asked again, it runs.
+        await _data(client, _RUN, node_id=3, **args)
+    assert [call[1] for call in shown.device.ran] == [
+        "swap",
+        *[args["action"]] * (1 if refused else 2),
+    ]

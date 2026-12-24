@@ -2989,9 +2989,6 @@ msgstr "存储场景"
 msgid "Store the current position of the output as the selected position?"
 msgstr "要将输出的当前位置存储为所选位置吗？"
 
-msgid "Store the current position of the output in the scene?"
-msgstr "要将输出的当前位置存储到场景中吗？"
-
 msgid "Subline"
 msgstr "支线"
 
@@ -3127,6 +3124,12 @@ msgstr "测试发射器位置"
 msgid "Text (*.txt)"
 msgstr "文本 (*.txt)"
 
+msgid "The DALI devices may have other addresses now. Read the page again."
+msgstr "DALI 设备现在可能有其他地址。请重新读取页面。"
+
+msgid "The ECG gets the chosen address. An ECG that has this address already gets the old address of the selected one. Swap the addresses?"
+msgstr "该镇流器将获得所选地址。已使用此地址的镇流器将获得所选镇流器的原地址。要交换地址吗？"
+
 msgid "The ECG is not on the output"
 msgstr "该镇流器不在此输出上"
 
@@ -3147,6 +3150,9 @@ msgstr "该通道未使用"
 
 msgid "The channels are merged for a double pump: channel A shows both pumps"
 msgstr "这些通道已合并用于双泵：通道 A 显示两个泵"
+
+msgid "The current state replaces what is stored for the scene. Store the scene?"
+msgstr "当前状态将替换为该场景存储的内容。要存储场景吗？"
 
 msgid "The device changed in the project while the operation was waiting. Try again."
 msgstr "操作等待期间，项目中的设备已更改。请重试。"
@@ -3198,6 +3204,12 @@ msgstr "该组不监控任何电能"
 
 msgid "The input is not used"
 msgstr "该输入未使用"
+
+msgid "The output is calibrated for artificial light, which replaces the stored calibration. Continue?"
+msgstr "将针对人工照明校准该输出，并替换已存储的校准。要继续吗？"
+
+msgid "The output is calibrated for daylight, which replaces the stored calibration. Continue?"
+msgstr "将针对日光校准该输出，并替换已存储的校准。要继续吗？"
 
 msgid "The output is no blind or roller shutter output"
 msgstr "该输出不是百叶窗或卷帘输出"

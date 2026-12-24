@@ -131,6 +131,10 @@ class IbusStrings:
         )
 
     @property
+    def ADDRESSES_CHANGED(self) -> str:
+        return _("The DALI devices may have other addresses now. Read the page again.")
+
+    @property
     def SAVE_REPORT(self) -> str:
         return _("Save Report")
 
