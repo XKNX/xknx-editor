@@ -47,9 +47,12 @@ def _int(element: ET.Element, name: str) -> int:
     if text is None:
         return 0
     try:
-        return int(text.strip())
+        value = int(text.strip())
     except ValueError as exc:
         raise ValueError(f"{name}={text!r} is not a whole number") from exc
+    if not -(2**31) <= value < 2**31:  # what the device's binary data can hold
+        raise ValueError(f"{name}={text!r} is too large")
+    return value
 
 
 def parse_2cf(data: bytes) -> VariableFile:

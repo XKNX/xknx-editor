@@ -1940,6 +1940,18 @@ msgstr "Programuj grupy…"
 msgid "Scenes"
 msgstr "Sceny"
 
+msgid "Only ticked levels are programmed. The gateway keeps all others as they are."
+msgstr "Programowane są tylko zaznaczone wartości. Wszystkie pozostałe pozostają w bramce bez zmian."
+
+msgid "Levels of groups without a lamp are not programmed: {groups}"
+msgstr "Wartości grup bez lampy nie są programowane: {groups}"
+
+msgid "The scan found another lamp or none at these numbers. Their group changes were dropped: {changes}"
+msgstr "Skanowanie znalazło pod tymi numerami inną lampę lub żadnej. Ich zmiany grup odrzucono: {changes}"
+
+msgid "The lamps may have new addresses now. Scan the bus before you program the groups."
+msgstr "Lampy mogą mieć teraz nowe adresy. Przed programowaniem grup przeskanuj magistralę."
+
 msgid "Assign the ECGs to groups above to define scenes."
 msgstr "Aby zdefiniować sceny, należy przypisać powyższe stateczniki do grup."
 
@@ -2395,6 +2407,15 @@ msgstr "Aplikacja nie ma parametrów statycznych."
 
 msgid "Program DCA State"
 msgstr "Programuj stan DCA"
+
+msgid "Program DCA State…"
+msgstr "Programuj stan DCA…"
+
+msgid "Program {device}? Its DALI configuration is replaced with the one saved in the project."
+msgstr "Zaprogramować {device}? Konfiguracja DALI urządzenia zostanie zastąpiona konfiguracją zapisaną w projekcie."
+
+msgid "The project changed while the question was open. Nothing was programmed. Please try again."
+msgstr "Projekt zmienił się, gdy pytanie było otwarte. Nic nie zaprogramowano. Spróbuj ponownie."
 
 msgid "Sends the DALI device settings to the gateway as property values."
 msgstr "Wysyła ustawienia urządzeń DALI do bramy jako wartości właściwości."
@@ -3329,6 +3350,15 @@ msgstr[0] "Dodano {count} adres grupowy do '{target}'."
 msgstr[1] "Dodano {count} adresy grupowe do '{target}'."
 msgstr[2] "Dodano {count} adresów grupowych do '{target}'."
 
+msgid "Delete '{name}' and every device in it? This can be undone."
+msgstr "Usunąć '{name}' i wszystkie zawarte w nim urządzenia? Tę operację można cofnąć."
+
+msgid "This also deletes the KNX Secure key of {count} device that was downloaded securely. Without its key, the device can only be used again after a reset by hand. Keep a copy of the project, or unload or reset the device first."
+msgid_plural "This also deletes the KNX Secure keys of {count} devices that were downloaded securely. Without its key, a device can only be used again after a reset by hand. Keep a copy of the project, or unload or reset these devices first."
+msgstr[0] "Spowoduje to też usunięcie klucza KNX Secure {count} urządzenia zaprogramowanego w sposób zabezpieczony. Bez swojego klucza urządzenie będzie można znów używać dopiero po ręcznym zresetowaniu. Zachowaj kopię projektu albo najpierw rozprogramuj lub zresetuj urządzenie."
+msgstr[1] "Spowoduje to też usunięcie kluczy KNX Secure {count} urządzeń zaprogramowanych w sposób zabezpieczony. Bez swojego klucza urządzenie będzie można znów używać dopiero po ręcznym zresetowaniu. Zachowaj kopię projektu albo najpierw rozprogramuj lub zresetuj te urządzenia."
+msgstr[2] "Spowoduje to też usunięcie kluczy KNX Secure {count} urządzeń zaprogramowanych w sposób zabezpieczony. Bez swojego klucza urządzenie będzie można znów używać dopiero po ręcznym zresetowaniu. Zachowaj kopię projektu albo najpierw rozprogramuj lub zresetuj te urządzenia."
+
 msgid "Remove {count} device"
 msgid_plural "Remove {count} devices"
 msgstr[0] "Usuń {count} urządzenie"
@@ -3739,6 +3769,18 @@ msgstr "Kolor"
 
 msgid "Transparency"
 msgstr "Przezroczystość"
+
+msgid "Not saved yet: {pages}. These changes are lost when the project or the editor is closed."
+msgstr "Jeszcze niezapisane: {pages}. Te zmiany przepadną po zamknięciu projektu lub edytora."
+
+msgid "The stored page was changed meanwhile. Overwrite it with your changes, or discard them to see it."
+msgstr "Zapisana strona zmieniła się w międzyczasie. Zastąp ją swoimi zmianami albo odrzuć je, aby ją zobaczyć."
+
+msgid "Overwrite Stored Page"
+msgstr "Zastąp zapisaną stronę"
+
+msgid "Discard Changes"
+msgstr "Odrzuć zmiany"
 
 msgid "Program Symbols…"
 msgstr "Zaprogramuj symbole…"

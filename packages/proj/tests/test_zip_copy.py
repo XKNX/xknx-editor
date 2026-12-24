@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-from xknxeditor.proj.core.zip_copy import copy_members
+from xknxeditor.proj.core.zip_copy import copy_members, join_members
 
 _MEMBERS = {
     "M-0083/M-0083_A-0001-01-0000.xml": b"<KNX>" + b"application " * 5000 + b"</KNX>",
@@ -44,6 +44,33 @@ def test_the_copied_members_read_back_the_same(tmp_path: Path) -> None:
             assert info.compress_type == stored[name].compress_type
             assert info.compress_size == stored[name].compress_size
             assert info.date_time == stored[name].date_time
+
+
+def test_members_of_several_archives_are_joined(tmp_path: Path) -> None:
+    """In the order they are given, and usable without a file behind them."""
+    other = io.BytesIO()
+    with zipfile.ZipFile(other, "w", zipfile.ZIP_DEFLATED) as out:
+        out.writestr("M-0001/Catalog.xml", b"<Catalog/>" * 100)
+    with (
+        zipfile.ZipFile(_source(tmp_path / "source.zip")) as source,
+        zipfile.ZipFile(other) as second,
+    ):
+        joined = join_members(
+            [
+                (source, "M-0083/Hardware.xml"),
+                (second, "M-0001/Catalog.xml"),
+                (source, "knx_master.xml"),
+            ]
+        )
+    assert joined is not None
+    with zipfile.ZipFile(io.BytesIO(joined)) as result:
+        assert result.testzip() is None
+        assert {n: result.read(n) for n in result.namelist()} == {
+            "M-0083/Hardware.xml": b"<Hardware/>",
+            "M-0001/Catalog.xml": b"<Catalog/>" * 100,
+            "knx_master.xml": b"<Master/>",
+        }
+        assert result.namelist()[1] == "M-0001/Catalog.xml"
 
 
 class _Unseekable(io.RawIOBase):

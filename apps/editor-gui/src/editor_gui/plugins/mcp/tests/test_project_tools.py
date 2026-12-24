@@ -88,7 +88,12 @@ async def test_extended_copy_replace_and_shift(tmp_path: Path) -> None:
             node_id=node_id,
             template_node_id=template,
         )
-        assert replaced == {"replaced": True, "mapped": 0, "errors": []}
+        assert replaced == {
+            "replaced": True,
+            "mapped": 0,
+            "errors": [],
+            "devices_with_loaded_key": [],
+        }
         assert project.find_device_by_node_id(node_id) is None
         await _error(
             client,
@@ -152,7 +157,12 @@ async def test_the_newest_device_can_be_replaced(tmp_path: Path) -> None:
             node_id=newest,
             template_node_id=template,
         )
-        assert result == {"replaced": True, "mapped": 0, "errors": []}
+        assert result == {
+            "replaced": True,
+            "mapped": 0,
+            "errors": [],
+            "devices_with_loaded_key": [],
+        }
         assert project.find_device_by_node_id(newest) is None
         assert {d.individual_address for d in project.devices} == {"1.1.10", "1.1.20"}
 
@@ -1818,6 +1828,7 @@ async def test_a_replacement_and_copies_keep_the_object_settings(
             "replaced": True,
             "mapped": 1,
             "errors": [S.TOOLS_REPLACE_CHANNEL_NAMES],
+            "devices_with_loaded_key": [],
         }
         (new,) = (d.node_id for d in project.devices if d.node_id != template)
         assert priority(new) == "High"

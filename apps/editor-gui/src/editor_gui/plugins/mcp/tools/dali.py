@@ -15,8 +15,9 @@ the commissioner reads the other assignments immediately before writing.
 
 from __future__ import annotations
 
+from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
-from typing import TYPE_CHECKING, Any, Literal
+from typing import TYPE_CHECKING, Any, Literal, cast
 
 from fastmcp.exceptions import ToolError
 
@@ -43,9 +44,10 @@ GroupChoice = int | Literal["single", "unassigned"]
 
 @dataclass
 class _Channel:
-    """The last scan of one DALI channel."""
+    """The last scan of one DALI channel, and the application the gateway had then."""
 
     scan: DaliBusState | None = None
+    app_id: str | None = None
 
 
 def _group_value(group_index: int) -> int | str | None:
@@ -474,6 +476,29 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             ).decode("utf-8"),
         }
 
+    def _keep_scan(device: Device, channel: int, scan: DaliBusState) -> None:
+        channels[device.node_id, channel] = _Channel(
+            scan, device.app.id if device.app is not None else None
+        )
+
+    def _last_scan(device: Device, channel: int) -> DaliBusState | None:
+        """The channel's scan, unless the gateway got another application since."""
+        state = channels.get((device.node_id, channel))
+        app_id = device.app.id if device.app is not None else None
+        return state.scan if state is not None and state.app_id == app_id else None
+
+    def _readdressing(
+        device: Device, channel: int, op: Callable[[Any], Awaitable[Any]]
+    ) -> Callable[[Any], Awaitable[Any]]:
+        """``op``, which may give the lamps new addresses: the scan before it no longer counts,
+        also when ``op`` fails or is canceled midway."""
+
+        async def run(commissioner: Any) -> Any:
+            channels.pop((device.node_id, channel), None)
+            return await op(commissioner)
+
+        return run
+
     def _ensure_connected() -> None:
         # Without an open connection the editor connects for the operation (see connection.py).
         if not service.can_reach_bus():
@@ -600,7 +625,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 ctx.api.project, device, plan, generation, channel
             )
         )
-        channels[device.node_id, channel] = _Channel(scan=result)
+        _keep_scan(device, channel, result)
         return scan_dict(device.node_id, channel, result)
 
     def _workspace_operation(
@@ -643,8 +668,18 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         )
         if backup_revision(plan.expected) != revision:
             raise ToolError("DALI revision changed")
+        execute = (
+            _readdressing(device, 0, plan.execute)
+            if action == "restore"
+            else plan.execute
+        )
         operation = GuardedDaliOperation(
-            ctx.api.project, device, plan.expected, generation, plan.execute
+            ctx.api.project,
+            device,
+            plan.expected,
+            generation,
+            execute,
+            identifies=plan.identifies,
         )
         result = _run(
             device, operation, 0, timeout, S.EDITOR_TAB_DALI, writes=plan.writes
@@ -772,7 +807,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 device,
                 plan.expected,
                 generation,
-                plan.execute,
+                _readdressing(device, channel, plan.execute),
                 channel,
             ),
             channel,
@@ -784,7 +819,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 ctx.api.project, device, plan, generation, data
             )
         )
-        channels[device.node_id, channel] = _Channel(scan=scan)
+        _keep_scan(device, channel, scan)
         return scan_dict(device.node_id, channel, scan)
 
     @tool("destructive", open_world=True)
@@ -819,10 +854,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         :func:`_reading_gateway_scenes` when the project has no blob yet."""
         from editor_gui.programming_dali import persist_dali_backup
 
-        state = channels.get((device.node_id, channel))
-        if state is None or state.scan is None:
+        scan = _last_scan(device, channel)
+        if scan is None:
             return False
-        scan = state.scan
 
         def _save() -> bool:
             if ctx.api.project.generation != channel_generation:
@@ -847,8 +881,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         no backup data for the channel yet and a scan to save (as the tab does)."""
         from editor_gui.programming_dali import reading_gateway_scenes
 
-        state = channels.get((device.node_id, channel))
-        if state is None or state.scan is None:
+        if _last_scan(device, channel) is None:
             return op
         return ctx.run_locked(
             lambda: reading_gateway_scenes(ctx.api.project, device, channel, op, sink)
@@ -887,8 +920,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             return c.scan()
 
         scan = _run(device, op, channel, timeout, S.DALI_SCAN, writes=False)
-        state = channels.setdefault((device.node_id, channel), _Channel())
-        state.scan = scan
+        _keep_scan(device, channel, scan)
         return scan_dict(device.node_id, channel, scan)
 
     @tool("read", open_world=True)
@@ -1047,6 +1079,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             raise ToolError("slot must be 0-63")
         if group is not None and not 0 <= group < 16:
             raise ToolError("group must be 0-15")
+        from editor_gui.identifying import IdentifyingOperation
+        from editor_gui.programming_dali import blink_identifies
+
         device = _gateway(node_id, device_address, channel)
         start = action in ("blink", "on")
         if slot is not None:
@@ -1074,13 +1109,20 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             def op(c: Any) -> Any:
                 return c.broadcast(start)
 
+        run: Any = op
         if action in ("blink", "stop_blink"):
+            run = IdentifyingOperation(
+                op,
+                blink_identifies("ecg", slot, start)
+                if slot is not None
+                else blink_identifies("group", cast(int, group), start),
+            )
             text = S.DALI_BLINK if start else S.DALI_STOP
         elif slot is None and group is None:
             text = S.DALI_ALL_ON if start else S.DALI_ALL_OFF
         else:
             text = S.DALI_SWITCH_ON if start else S.DALI_SWITCH_OFF
-        _run(device, op, channel, timeout, text)
+        _run(device, run, channel, timeout, text)
         return {
             "node_id": device.node_id,
             "channel": channel,
@@ -1101,7 +1143,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         the channel gets a new short address) or a post installation ("post": only ECGs without
         one are added) on an MDT or Theben gateway (by ``node_id`` OR ``device_address``), then
         read the channel. Run it only when the user asked for it. Returns what
-        connection_dali_scan returns."""
+        connection_dali_scan returns. When it fails or is canceled midway, the lamps may have
+        other addresses: scan the channel again before programming groups."""
         device = _gateway(node_id, device_address, channel)
         if installation == "new":
 
@@ -1117,9 +1160,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             if installation == "new"
             else S.DALI_POST_INSTALLATION
         )
-        scan = _run(device, op, channel, timeout, text)
-        state = channels.setdefault((device.node_id, channel), _Channel())
-        state.scan = scan
+        scan = _run(device, _readdressing(device, channel, op), channel, timeout, text)
+        _keep_scan(device, channel, scan)
         return scan_dict(device.node_id, channel, scan)
 
     @tool("destructive", open_world=True)
@@ -1139,17 +1181,19 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         gateway's scenes are read after the write and saved with it. Returns {node_id,
         channel, programmed, saved}."""
         device = _gateway(node_id, device_address, channel)
-        state = channels.get((device.node_id, channel))
-        if state is None or state.scan is None:
+        scan = _last_scan(device, channel)
+        if scan is None:
             raise ToolError("scan the channel first with connection_dali_scan")
-        present = {e.slot for e in state.scan.present_ecgs}
+        present = {e.slot for e in scan.present_ecgs}
         changes: dict[int, int] = {}
         for entry in groups:
             slot = entry.get("slot")
             if not isinstance(slot, int) or slot not in present:
                 raise ToolError(f"no ECG at slot {slot!r} in the last scan")
+            if slot in changes:
+                raise ToolError(f"slot {slot} is listed twice")
             changes[slot] = _group_index(entry.get("group"))
-        assignments = _assignments(state.scan, changes)
+        assignments = _assignments(scan, changes)
         if not assignments:
             raise ToolError("no group changes to program")
 
@@ -1164,7 +1208,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             timeout,
             S.DALI_PROGRAM_GROUPS,
         )
-        for e in state.scan.present_ecgs:
+        for e in scan.present_ecgs:
             if e.slot in changes:
                 e.group_index = changes[e.slot]
         saved = _persist(device, channel, assignments, [], gateway_scenes)
@@ -1198,6 +1242,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             index = entry.get("scene")
             if not isinstance(index, int) or not 0 <= index < MAX_SCENES:
                 raise ToolError(f"scene must be 0-{MAX_SCENES - 1}, not {index!r}")
+            if any(s.index == index for s in planned):
+                raise ToolError(f"scene {index} is listed twice")
             values: list[SceneValue] = []
             levels: list[dict[str, Any]] = entry.get("levels") or []
             for level_entry in levels:
@@ -1207,6 +1253,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                     raise ToolError(f"group must be 0-{MAX_GROUP - 1}, not {group!r}")
                 if not isinstance(level, int) or not 0 <= level <= 255:
                     raise ToolError(f"level must be 0-255, not {level!r}")
+                if any(v.target_index == group for v in values):
+                    raise ToolError(f"group {group} is listed twice in scene {index}")
                 values.append(SceneValue(scene=index, target_index=group, level=level))
             if values:
                 planned.append(

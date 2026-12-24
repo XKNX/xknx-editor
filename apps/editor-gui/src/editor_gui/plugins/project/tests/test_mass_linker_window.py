@@ -353,15 +353,14 @@ def test_a_renamed_device_and_object_show_their_new_names(
 def test_an_object_hidden_by_a_parameter_leaves_the_table(
     proj: ProjectService, window: MassLinkerWindow
 ) -> None:
-    """The objects of the new function get the database ids of the old ones: Link All linked
-    another object than the row said."""
+    """Link All links none of the objects of the new function instead of those the rows named."""
     _addresses(proj, ("1/1/1", "Light", "1.001"))
     window.add_device(_node(proj))
     window.pick(1, "1/1/1  Light")
     window.pick(3, "1/1/1  Light")
     old = _object_id(proj, STATUS_2)
     proj.set_param(_device(proj), _FUNCTION_SECOND, "1")
-    assert _object_id(proj, 323) == old
+    assert _object_id(proj, 323) != old
     assert [row[2].split()[0] for row in window.rows()] == ["#254", "#253"]
     window.link_all(1)
     assert window.links() == {("Kitchen", SWITCH_1): ["1/1/1*"]}

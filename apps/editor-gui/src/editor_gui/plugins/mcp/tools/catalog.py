@@ -21,6 +21,7 @@ from urllib.parse import quote_plus, urlparse
 
 from fastmcp.exceptions import ToolError
 
+from editor_gui.atomic_file import write_whole
 from editor_gui.cache import docs_cache_dir
 from editor_gui.doc_links import MANUFACTURER_DOC_DOMAINS as _MANUFACTURER_DOC_DOMAINS
 from editor_gui.doc_links import MANUFACTURER_DOMAINS as _MANUFACTURER_DOMAINS
@@ -726,7 +727,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 f"no stored .knxprod archive for product version {hardware2program_ref_id!r}"
             )
         try:
-            Path(dest).write_bytes(data)
+            write_whole(dest, data)
         except OSError as exc:
             raise ToolError(f"cannot save {dest!r}: {exc}") from exc
         return {"hardware2program_ref_id": hardware2program_ref_id, "dest": dest}
