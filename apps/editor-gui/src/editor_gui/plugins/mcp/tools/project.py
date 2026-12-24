@@ -4759,7 +4759,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 else None
             )
             ids: list[int] = []
-            with project.one_undo_step(label):
+            with project.one_undo_step(label, atomic=True):
                 for _ in range(count):
                     try:
                         segment_id = project.add_segment(
