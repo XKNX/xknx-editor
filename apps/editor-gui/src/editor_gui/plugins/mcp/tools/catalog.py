@@ -27,6 +27,10 @@ from editor_gui.doc_links import MANUFACTURER_DOC_DOMAINS as _MANUFACTURER_DOC_D
 from editor_gui.doc_links import MANUFACTURER_DOMAINS as _MANUFACTURER_DOMAINS
 from editor_gui.doc_links import domain_for as _domain_for
 from editor_gui.doc_links import resolve_manual_url as _resolve_manual_url
+from editor_gui.plugins.catalog.search_words import (
+    having_words,
+    product_search_text,
+)
 from editor_gui.plugins.mcp.context import McpContext, make_tool
 from xknxeditor.prod.vd import is_vd_file
 from xknxeditor.proj.core.whole_file import write_whole
@@ -328,21 +332,25 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
     def catalog_list_products(
         name_contains: str | None = None, manufacturer_contains: str | None = None
     ) -> dict[str, Any]:
-        """List local catalog product versions. name_contains matches product names/order numbers;
-        manufacturer_contains matches manufacturer names. Both filters are case-insensitive.
+        """List local catalog product versions. name_contains searches as the catalog window does:
+        each of its words, in any order, has to be in the name, order number, version (as "V1.2")
+        or manufacturer of a product, whatever the spaces in those; "mdt akd" finds MDT's AKD
+        devices. manufacturer_contains matches a part of the manufacturer name. Both filters are
+        case-insensitive.
         Returns {items, count}; each item has {product_ref_id, hardware2program_ref_id, name,
         order_number, application_id, application_version, manufacturer_id, manufacturer_name}.
         Pass product_ref_id and optional hardware2program_ref_id to project_add_device; pass
         application_id to catalog_get_application. Filter large catalogs to limit the response."""
 
-        def _matches(p: Any) -> bool:
-            name = (name_contains or "").lower()
-            mfr = (manufacturer_contains or "").lower()
-            name_ok = not name or (
-                name in (p.name or "").lower() or name in (p.order_number or "").lower()
-            )
-            mfr_ok = not mfr or mfr in (p.manufacturer_name or "").lower()
-            return name_ok and mfr_ok
+        mfr = (manufacturer_contains or "").lower()
+
+        def _found() -> list[ProductSummary]:
+            listed = catalog.get_products()
+            if name_contains:
+                listed = having_words(
+                    ((product_search_text(p), p) for p in listed), name_contains
+                )
+            return [p for p in listed if mfr in (p.manufacturer_name or "").lower()]
 
         products = ctx.run_locked(
             lambda: [
@@ -356,8 +364,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                     "manufacturer_id": p.manufacturer_id,
                     "manufacturer_name": p.manufacturer_name,
                 }
-                for p in catalog.get_products()
-                if _matches(p)
+                for p in _found()
             ]
         )
         return {"items": products, "count": len(products)}
