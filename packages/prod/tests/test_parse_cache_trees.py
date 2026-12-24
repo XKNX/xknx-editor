@@ -3,7 +3,6 @@ program loaded from it comes with its tree, which another code builds and stores
 
 from __future__ import annotations
 
-import pickle
 import re
 from collections.abc import Iterator
 from pathlib import Path
@@ -47,7 +46,7 @@ def _load(cache: Path, language: str | None = None) -> Application:
 def _entry(cache: Path) -> object:
     (path,) = cache.glob("ir_*.pkl")
     with path.open("rb") as file:
-        return pickle.load(file)
+        return parse_cache._read_entry(file)  # pyright: ignore[reportPrivateUsage]
 
 
 def test_a_program_comes_with_its_tree_from_the_cache(
