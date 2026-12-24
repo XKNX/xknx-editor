@@ -244,6 +244,35 @@ def test_a_device_read_in_part_is_shown_and_searched_again(
     assert S.STATE_INCOMPLETE not in window.texts
 
 
+def test_a_device_that_holds_a_loaded_key_stays_and_the_row_says_why(
+    window: Window, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    window.open("A")
+    window.bus.parameters = RecoveredParameters({}, [], differing_bytes=3, limited=True)
+    window.read(d3=KNOWN)
+    window.click(S.BTN_ADD_MERGE)
+    (device,) = window.project.devices
+    window.project.set_project_password("test")
+    assert window.project.set_secure_commissioning(device, True)
+    window.project.set_tool_key_loaded(device)
+
+    def search(device: RecoveredDevice, *_args: Any, **_kwargs: Any) -> RecoveredDevice:
+        return dataclasses.replace(device, parameters=RecoveredParameters({}, []))
+
+    monkeypatch.setattr(recover_service, "search_again", search)
+    cursor = window.project.cursor
+    window.click(S.BTN_SEARCH_AGAIN)
+    window.finish()
+    assert window.project.cursor == cursor
+    assert window.project.loaded_key_ids() == {device.node_id}
+    # The new result is shown, with the reason next to it.
+    assert S.STATE_RECOVERED in window.texts
+    assert any(S.NOT_REPLACED_LOADED_KEY in shown for shown in window.texts)
+    window.click(S.BTN_ADD_MERGE)
+    assert window.project.cursor == cursor
+    assert any(S.NOT_REPLACED_LOADED_KEY in shown for shown in window.texts)
+
+
 def test_reading_again_keeps_the_earlier_result_when_the_device_does_not_answer(
     window: Window,
 ) -> None:

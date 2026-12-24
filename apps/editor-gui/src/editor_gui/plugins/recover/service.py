@@ -107,7 +107,8 @@ class RecoverEntry:
     # Why ``recovered`` is still the earlier result after the device was read again, shown in
     # its details.
     kept_reason: str | None = None
-    # The device this recovery added to the project, which a search again replaces.
+    # The device this recovery added to the project, which a search again replaces (unless it
+    # holds a loaded KNX Secure key).
     device_id: int | None = None
     # The project session ``applied`` and ``device_id`` belong to: in another project, that id
     # is another device's.
@@ -864,7 +865,8 @@ class RecoverService:
 
     def _replace_searched(self) -> None:
         """Replace the devices this recovery added to the project open now by their new results
-        (one undo step each). One that was removed or changed since is left alone."""
+        (one undo step each). One that was removed or changed since, or that holds a loaded KNX
+        Secure key, is left alone."""
         from editor_gui.plugins.recover.strings import S
 
         entries, self._searched = self._searched, []
@@ -875,17 +877,25 @@ class RecoverService:
                 or not self.is_applied(entry)
             ):
                 continue
-            if self._is_added_device(entry, entry.device_id):
+            if not self._is_added_device(entry, entry.device_id):
+                entry.device_id = None
+                entry.error = S.NOT_REPLACED
+            elif self._holds_loaded_key(entry.device_id):
+                entry.error = S.NOT_REPLACED_LOADED_KEY
+            else:
                 self._add_recovered(entry, replace=entry.device_id)
                 continue
             # The new result is not in the project: it can be added when asked for, but is not
             # added by itself next to what the user made of the device.
             entry.applied = False
             entry.auto_tried = True
-            entry.device_id = None
-            entry.error = S.NOT_REPLACED
             if self._log is not None:
                 self._log.warning("device not replaced", address=entry.address)
+
+    def _holds_loaded_key(self, device_id: int) -> bool:
+        """Whether the device ``device_id`` was downloaded securely: the key it holds, the only
+        one it can be reached with, is deleted with it."""
+        return device_id in self._api.project.loaded_key_ids()
 
     def _is_added_device(self, entry: RecoverEntry, device_id: int) -> bool:
         """Whether the device ``device_id`` is still the one ``entry`` was added as. The database
@@ -1485,10 +1495,19 @@ class RecoverService:
         # A device already sits at this address (project already had it, or a
         # previous apply): skip rather than crash on the unique-address check. Mark
         # it applied so live auto-apply does not retry it every frame.
+        existing = (
+            project.find_device_by_address(entry.address) if replace is None else None
+        )
         if (
-            replace is None
-            and project.find_device_by_address(entry.address) is not None
+            existing is not None
+            and existing.node_id == entry.device_id
+            and entry.session == project.download_generation
+            and self._holds_loaded_key(existing.node_id)
         ):
+            # The device this recovery added and a search again did not replace: say why again.
+            entry.error = S.NOT_REPLACED_LOADED_KEY
+            return False
+        if existing is not None:
             entry.applied = True
             entry.session = project.download_generation
             # Not the device an earlier add may have made, in another project.

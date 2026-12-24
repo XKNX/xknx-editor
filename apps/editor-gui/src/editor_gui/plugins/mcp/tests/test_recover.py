@@ -4,6 +4,7 @@ to a project, and the snapshot (the bus itself replaced by a finished operation)
 from __future__ import annotations
 
 import dataclasses
+import json
 from concurrent.futures import Future
 from pathlib import Path
 from typing import Any
@@ -13,6 +14,7 @@ from fastmcp import Client
 
 from editor_gui.plugins.mcp.server import build_server
 from editor_gui.plugins.recover.service import RecoverEntry, RecoverService
+from editor_gui.plugins.recover.strings import S
 from xknxeditor.recover import (
     AppId,
     RecoveredDevice,
@@ -239,9 +241,10 @@ async def test_devices_read_back_are_added_to_the_project(tmp_path: Path) -> Non
         assert replaced["added"] == 1 and replaced["path"].endswith("p.xknx")
 
 
+@pytest.mark.parametrize("loaded_key", [False, True])
 @pytest.mark.skipif(not _FIXTURE.exists(), reason="knxprod fixture missing")
 async def test_an_incomplete_device_is_searched_again(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, loaded_key: bool
 ) -> None:
     mcp, service = _server(tmp_path)
     async with Client(mcp) as client:
@@ -277,6 +280,13 @@ async def test_an_incomplete_device_is_searched_again(
         entry = added["entries"][0]["recovered"]
         assert (entry["complete"], entry["differing_bytes"]) == (False, 4)
         assert entry["more_effort_may_help"] is True
+        project = service._api.project
+        (device,) = project.devices
+        if loaded_key:
+            project.set_project_password("test")
+            assert project.set_secure_commissioning(device, True)
+            project.set_tool_key_loaded(device)
+        cursor = project.cursor
 
         def search(
             device: RecoveredDevice,
@@ -304,9 +314,23 @@ async def test_an_incomplete_device_is_searched_again(
         assert again["status"] == "recovered"
         assert again["recovered"]["complete"] is True
         assert again["recovered"]["search_effort"] == "medium"
-        # The device added before is replaced, not added a second time.
+        # The device added before is not added a second time.
         devices = (await _data(client, "project_list_devices"))["items"]
         assert [d["individual_address"] for d in devices] == ["1.1.3"]
+        assert (project.cursor == cursor) is loaded_key
+        assert again["applied"] is not loaded_key
+        assert again["error"] == (S.NOT_REPLACED_LOADED_KEY if loaded_key else None)
+        if not loaded_key:
+            return
+        # Its key would be deleted with it, so it stays; the client gets the reason, not the key.
+        assert project.loaded_key_ids() == {device.node_id}
+        added = await _data(client, "recover_add_to_project")
+        assert (added["added"], added["failed"]) == (0, 1)
+        assert added["entries"][0]["error"] == S.NOT_REPLACED_LOADED_KEY
+        assert project.cursor == cursor
+        keys = project.device_keys(project.devices[0])
+        assert keys is not None and keys.loaded_tool_key is not None
+        assert keys.loaded_tool_key.hex() not in json.dumps([result, added]).lower()
 
 
 @pytest.mark.skipif(not _FIXTURE.exists(), reason="knxprod fixture missing")

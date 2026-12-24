@@ -303,6 +303,9 @@ msgstr "Ponovno branje je dalo nepopoln rezultat, prejšnji popolni se ohrani."
 msgid "Not replaced in the project: the device added before was removed, or its address or product was changed. \"Add to Open Project\" adds the result as a new device."
 msgstr "V projektu ni zamenjano: prej dodana naprava je bila odstranjena ali pa je bil spremenjen njen naslov ali izdelek. »Dodaj v odprti projekt« doda rezultat kot novo napravo."
 
+msgid "Not replaced in the project: the device was downloaded securely, and its KNX Secure key would be deleted with it. The new result is kept here."
+msgstr "V projektu ni zamenjano: naprava je bila naložena varno in z njo bi se izbrisal tudi njen ključ KNX Secure. Novi rezultat ostane tukaj."
+
 msgid "%(name)s is the open project and is not replaced. Choose another name."
 msgstr "%(name)s je odprti projekt in se ne zamenja. Izberite drugo ime."
 
