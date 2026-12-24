@@ -371,3 +371,12 @@ msgstr "Szélesebb a mezőnél: a kijelző mindkét oldalon levágja a szöveget
 
 msgid "More characters than the display shows in this field: it cuts the rest off."
 msgstr "Több karakter, mint amennyit a kijelző ebben a mezőben mutat: a többit levágja."
+
+msgid "Maximum length: {limit}. The text was shortened to fit."
+msgstr "Maximális hossz: {limit}. A szöveg le lett rövidítve."
+
+msgid "Too long: {length}/{limit}. Shorten the text to store it."
+msgstr "Túl hosszú: {length}/{limit}. A mentéshez rövidítse le a szöveget."
+
+msgid "Not changed, the text was still too long: {length}/{limit}."
+msgstr "Nem változott, a szöveg még mindig túl hosszú volt: {length}/{limit}."

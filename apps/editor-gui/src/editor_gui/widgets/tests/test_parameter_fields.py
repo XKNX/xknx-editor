@@ -589,7 +589,74 @@ def test_a_color_popup_closed_without_a_choice(fields: Fields, advanced: bool) -
     assert fields.stored == []
 
 
+@pytest.mark.parametrize(
+    ("value", "red"),
+    [
+        ("#FF0000", True),
+        ("FF0000", True),  # without the "#"
+        (" #ff0000 ", True),
+        ("", False),
+        ("red", False),
+        ("#12345", False),
+        ("#1234567", False),
+    ],
+)
+def test_a_stored_color_is_shown_as_it_is(
+    fields: Fields, monkeypatch: pytest.MonkeyPatch, value: str, red: bool
+) -> None:
+    fills: list[tuple[float, float, float]] = []
+    real = imgui.push_style_color
+
+    def push(index: int, color: Any) -> None:
+        if index == imgui.Col_.frame_bg:
+            fills.append((color.x, color.y, color.z))
+        real(index, color)
+
+    monkeypatch.setattr(imgui, "push_style_color", push)
+    fields.show(_COLOR, value)
+    assert set(fills) == ({(1.0, 0.0, 0.0)} if red else set())
+    # Its picker opens and closes, and the value is kept.
+    _open_colors(fields)
+    assert "#00B050##swatch" in fields.rects
+    fields.key(imgui.Key.escape)
+    fields.edit()
+    fields.key(imgui.Key.enter)
+    assert fields.stored == []
+    assert fields.params[0].value == value
+
+
 # --- Calendar --------------------------------------------------------------
+
+
+@pytest.mark.parametrize("widget", [_DATE, _DAY])
+@pytest.mark.parametrize("value", ["", "2026-02-29", "0000-00-00", "soon"])
+def test_a_stored_text_that_is_no_date_is_kept(
+    fields: Fields, widget: DateWidget, value: str
+) -> None:
+    fields.show(widget, value)
+    fields.edit()
+    fields.key(imgui.Key.enter)
+    fields.click("…##date_p0")
+    assert "##next_month" in fields.rects
+    fields.key(imgui.Key.escape)
+    assert "##next_month" not in fields.rects
+    assert fields.stored == []
+    assert fields.params[0].value == value
+    # It can be replaced.
+    if widget is _DATE:
+        fields.enter("24.12.2026")
+        assert fields.stored == ["2026-12-24"]
+
+
+def test_a_date_is_chosen_with_the_keyboard(fields: Fields) -> None:
+    fields.show(_DATE, "2026-01-15")
+    fields.click("…##date_p0")
+    fields.click("##next_month")
+    for _ in range(3):
+        fields.key(imgui.Key.down_arrow)
+    fields.key(imgui.Key.enter)
+    assert len(fields.stored) == 1
+    assert fields.stored[0].startswith("2026-02-")
 
 
 @pytest.mark.parametrize("widget", [_DATE, _DAY])

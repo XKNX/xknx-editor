@@ -59,6 +59,7 @@ from xknxproject.zip.extractor import extract
 from xknxeditor.namespaces import VersionError, detect_version
 from xknxeditor.proj.core import schema_attributes
 from xknxeditor.proj.core.addressing import GroupAddressStyle
+from xknxeditor.proj.core.group_range_search import GroupRangeSearch
 from xknxeditor.proj.core.import_notes import (
     DROPPED_DUPLICATE_LINES,
     INCOMPLETE_DEVICES,
@@ -2284,8 +2285,9 @@ def _build_group_addresses(
     ranges: list[GroupRange] = []
     _build_ranges(installation, parser.group_ranges, None, ranges, state)
 
+    search = GroupRangeSearch(ranges)
     for xga in parser.group_addresses:
-        group_range = _range_for(ranges, xga.raw_address)
+        group_range = search.find(xga.raw_address)
         if group_range is None:
             continue  # a group address outside every range would violate the schema; skip it
         ga = GroupAddress(
@@ -2352,18 +2354,6 @@ def _build_ranges(
         installation.group_ranges.append(gr)
         collected.append(gr)
         _build_ranges(installation, xr.group_ranges, gr, collected, state)
-
-
-def _range_for(ranges: list[GroupRange], address: int) -> GroupRange | None:
-    """The smallest (leaf) range that contains ``address``."""
-    best: GroupRange | None = None
-    for gr in ranges:
-        if gr.range_start <= address <= gr.range_end and (
-            best is None
-            or (gr.range_end - gr.range_start) < (best.range_end - best.range_start)
-        ):
-            best = gr
-    return best
 
 
 def _insert_links(session: Session, state: _ImportState) -> None:

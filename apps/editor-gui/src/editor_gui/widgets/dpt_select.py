@@ -58,7 +58,8 @@ def dpt_choice_label(token: str | None, names: Mapping[str, str]) -> str:
 
 
 _filters: dict[str, str] = {}
-_cached: dict[frozenset[int] | None, tuple[int, list[DptChoice]]] = {}
+# With the names themselves: the id of a dict that is gone may be given to the next.
+_cached: dict[frozenset[int] | None, tuple[Mapping[str, str], list[DptChoice]]] = {}
 
 
 def _main_of(token: str) -> int:
@@ -70,11 +71,11 @@ def _cached_choices(
     names: Mapping[str, str], mains: frozenset[int] | None = None
 ) -> list[DptChoice]:
     found = _cached.get(mains)
-    if found is None or found[0] != id(names):
+    if found is None or found[0] is not names:
         choices = dpt_choices(names)
         if mains is not None:
             choices = [c for c in choices if _main_of(c.token) in mains]
-        found = (id(names), choices)
+        found = (names, choices)
         _cached[mains] = found
     return found[1]
 

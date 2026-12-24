@@ -1816,6 +1816,9 @@ msgstr "{name} appartient au projet ouvert et n'est pas supprimé."
 msgid "{name} could not be deleted: {error}"
 msgstr "Impossible de supprimer {name} : {error}"
 
+msgid "{name} cannot be used here. Choose another name."
+msgstr "{name} ne peut pas être utilisé ici. Choisissez un autre nom."
+
 msgid "Delete File"
 msgstr "Supprimer le fichier"
 
