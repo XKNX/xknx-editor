@@ -1200,6 +1200,15 @@ msgstr "Filtre tablosu {address}"
 msgid "Object {object} property {property}"
 msgstr "Nesne {object} özellik {property}"
 
+msgid "Not compared"
+msgstr "Karşılaştırılmadı"
+
+msgid "Object {object} function property {property}"
+msgstr "Nesne {object} işlev özelliği {property}"
+
+msgid "The download calls this function of the device. The test does not call it, as that can change the device."
+msgstr "Yükleme, cihazın bu işlevini çağırır. Test bunu çağırmaz, çünkü bu cihazı değiştirebilir."
+
 msgid "Filter devices (name, address)…"
 msgstr "Cihazları filtrele (ad, adres)…"
 

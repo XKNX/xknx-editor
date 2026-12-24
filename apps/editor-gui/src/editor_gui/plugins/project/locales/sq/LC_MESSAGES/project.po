@@ -1200,6 +1200,15 @@ msgstr "Tabela e filtrit {address}"
 msgid "Object {object} property {property}"
 msgstr "Objekti {object} vetia {property}"
 
+msgid "Not compared"
+msgstr "Nuk u krahasua"
+
+msgid "Object {object} function property {property}"
+msgstr "Objekti {object} vetia e funksionit {property}"
+
+msgid "The download calls this function of the device. The test does not call it, as that can change the device."
+msgstr "Programimi thërret këtë funksion të pajisjes. Testi nuk e thërret, sepse kjo mund ta ndryshojë pajisjen."
+
 msgid "Filter devices (name, address)…"
 msgstr "Filtro pajisjet (emri, adresa)…"
 

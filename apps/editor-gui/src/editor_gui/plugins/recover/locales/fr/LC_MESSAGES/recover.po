@@ -226,6 +226,18 @@ msgstr[2] "%(count)d objets de groupe"
 msgid "Verify: tables not loaded in the device, needs a full download"
 msgstr "Vérification : tables non chargées dans l’appareil, un téléchargement complet est nécessaire"
 
+msgid "Verified, only harmless differences"
+msgstr "Vérifié, uniquement des différences sans conséquence"
+
+msgid "Verify: no difference found, but not everything could be compared"
+msgstr "Vérification : aucune différence trouvée, mais tout n’a pas pu être comparé"
+
+msgid "Verify: nothing was compared"
+msgstr "Vérification : rien n’a été comparé"
+
+msgid "Verify failed: %(error)s"
+msgstr "Échec de la vérification : %(error)s"
+
 msgid "Verify: %(count)d byte differs"
 msgid_plural "Verify: %(count)d bytes differ"
 msgstr[0] "Vérification : %(count)d octet diffère"

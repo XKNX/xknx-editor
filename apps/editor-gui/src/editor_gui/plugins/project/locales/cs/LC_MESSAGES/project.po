@@ -1203,6 +1203,15 @@ msgstr "Filtrovací tabulka {address}"
 msgid "Object {object} property {property}"
 msgstr "Objekt {object} vlastnost {property}"
 
+msgid "Not compared"
+msgstr "Neporovnáno"
+
+msgid "Object {object} function property {property}"
+msgstr "Objekt {object} funkční vlastnost {property}"
+
+msgid "The download calls this function of the device. The test does not call it, as that can change the device."
+msgstr "Nahrání volá tuto funkci zařízení. Test ji nevolá, protože by to mohlo zařízení změnit."
+
 msgid "Filter devices (name, address)…"
 msgstr "Filtrovat zařízení (název, adresa)…"
 

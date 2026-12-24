@@ -309,6 +309,15 @@ msgstr "Filtrirna tabela {address}"
 msgid "Object {object} property {property}"
 msgstr "Objekt {object} lastnost {property}"
 
+msgid "Not compared"
+msgstr "Ni primerjano"
+
+msgid "Object {object} function property {property}"
+msgstr "Objekt {object} funkcijska lastnost {property}"
+
+msgid "The download calls this function of the device. The test does not call it, as that can change the device."
+msgstr "Programiranje pokliče to funkcijo naprave. Preizkus je ne pokliče, ker lahko to spremeni napravo."
+
 msgid "Filter devices (name, address)…"
 msgstr "Filtriraj naprave (ime, naslov)…"
 

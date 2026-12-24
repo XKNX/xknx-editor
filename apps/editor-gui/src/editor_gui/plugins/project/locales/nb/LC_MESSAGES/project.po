@@ -1200,6 +1200,15 @@ msgstr "Filtertabell {address}"
 msgid "Object {object} property {property}"
 msgstr "Objekt {object} egenskap {property}"
 
+msgid "Not compared"
+msgstr "Ikke sammenlignet"
+
+msgid "Object {object} function property {property}"
+msgstr "Objekt {object} funksjonsegenskap {property}"
+
+msgid "The download calls this function of the device. The test does not call it, as that can change the device."
+msgstr "Nedlastingen kaller denne funksjonen i enheten. Testen kaller den ikke, fordi det kan endre enheten."
+
 msgid "Filter devices (name, address)…"
 msgstr "Filtrer enheter (navn, adresse)…"
 

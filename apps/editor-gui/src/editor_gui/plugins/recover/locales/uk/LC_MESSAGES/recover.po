@@ -226,6 +226,18 @@ msgstr[2] "%(count)d групових об'єктів"
 msgid "Verify: tables not loaded in the device, needs a full download"
 msgstr "Перевірка: таблиці не завантажені в пристрій, потрібне повне завантаження"
 
+msgid "Verified, only harmless differences"
+msgstr "Перевірено, лише нешкідливі відмінності"
+
+msgid "Verify: no difference found, but not everything could be compared"
+msgstr "Перевірка: відмінностей не знайдено, але не все вдалося порівняти"
+
+msgid "Verify: nothing was compared"
+msgstr "Перевірка: нічого не порівнювалося"
+
+msgid "Verify failed: %(error)s"
+msgstr "Помилка перевірки: %(error)s"
+
 msgid "Verify: %(count)d byte differs"
 msgid_plural "Verify: %(count)d bytes differ"
 msgstr[0] "Перевірка: відрізняється %(count)d байт"

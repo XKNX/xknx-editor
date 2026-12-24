@@ -1200,6 +1200,15 @@ msgstr "Filtertabell {address}"
 msgid "Object {object} property {property}"
 msgstr "Objekt {object} egenskap {property}"
 
+msgid "Not compared"
+msgstr "Inte jämförd"
+
+msgid "Object {object} function property {property}"
+msgstr "Objekt {object} funktionsegenskap {property}"
+
+msgid "The download calls this function of the device. The test does not call it, as that can change the device."
+msgstr "Programmeringen anropar den här funktionen i enheten. Testet anropar den inte, eftersom det kan ändra enheten."
+
 msgid "Filter devices (name, address)…"
 msgstr "Filtrera apparater (namn, adress)…"
 

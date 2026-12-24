@@ -309,6 +309,15 @@ msgstr "Filtrovacia tabuľka {address}"
 msgid "Object {object} property {property}"
 msgstr "Objekt {object} vlastnosť {property}"
 
+msgid "Not compared"
+msgstr "Neporovnané"
+
+msgid "Object {object} function property {property}"
+msgstr "Objekt {object} funkčná vlastnosť {property}"
+
+msgid "The download calls this function of the device. The test does not call it, as that can change the device."
+msgstr "Nahratie volá túto funkciu zariadenia. Test ju nevolá, pretože by to mohlo zariadenie zmeniť."
+
 msgid "Filter devices (name, address)…"
 msgstr "Filtrovať zariadenia (názov, adresa)…"
 

@@ -20,7 +20,10 @@ from typing import TYPE_CHECKING, Any
 from fastmcp.exceptions import ToolError
 
 from editor_gui.plugins.mcp.context import McpContext, make_tool, require_project
-from editor_gui.plugins.mcp.tools.connection import not_started
+from editor_gui.plugins.mcp.tools.connection import (
+    not_started,
+    preflight_not_compared,
+)
 
 if TYPE_CHECKING:
     from fastmcp import FastMCP
@@ -55,6 +58,8 @@ def _entry(service: RecoverService, entry: RecoverEntry) -> dict[str, Any]:
 
     app_id = entry.app_id
     recovered = entry.recovered
+    verification = entry.verification
+    classes = verification.classes if verification is not None else None
     return {
         "address": entry.address,
         "mask_version": f"{entry.mask_version:#06x}",
@@ -109,10 +114,17 @@ def _entry(service: RecoverService, entry: RecoverEntry) -> dict[str, Any]:
             if recovered is not None
             else None
         ),
-        "verify_changed_bytes": entry.verify_changed,
-        "verify_default_bytes": entry.verify_default,
-        "verify_runtime_bytes": entry.verify_runtime,
-        "verify_not_loaded": list(entry.verify_not_loaded),
+        "verify_result": verification.result if verification is not None else None,
+        "verify_changed_bytes": classes.config_bytes if classes is not None else None,
+        "verify_default_bytes": classes.default_bytes if classes is not None else None,
+        "verify_runtime_bytes": classes.runtime_bytes if classes is not None else None,
+        "verify_not_loaded": [p.part.value for p in verification.report.not_loaded]
+        if verification is not None
+        else [],
+        "verify_not_compared": preflight_not_compared(verification.report)
+        if verification is not None
+        else [],
+        "verify_error": entry.verify_error,
         "applied": service.is_applied(entry),
         "error": entry.error,
         "kept_reason": entry.kept_reason,
@@ -275,8 +287,12 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         nothing of, e.g. "group object table" or "memory segment ...": what they hold is
         missing, also when complete is true; a property the device says it does not have is not
         listed],
-        order_info} once read back, else null), verify_changed_bytes (configured bytes that
-        differ, 0 = verified when verify_not_loaded is empty; null before Verify),
+        order_info} once read back, else null), verify_result (what Verify found of the group
+        communication, as result of connection_evaluate_device: "match", "only_benign",
+        "different", "not_loaded", "incomplete" or "nothing_compared"; only the first two say that
+        it matches; null before Verify), verify_not_compared (what could not be compared, as
+        not_compared there), verify_error (why Verify failed, else null), verify_changed_bytes
+        (configured bytes that differ; 0 alone does not say that the device matches),
         verify_default_bytes and verify_runtime_bytes
         (bytes only reset to a default, and bytes the device manages itself, as
         connection_evaluate_device classifies them), verify_not_loaded (parts the device tells
@@ -397,10 +413,11 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
     def recover_verify(timeout: float = 1800.0) -> dict[str, Any]:
         """Check each selected read-back device against the bus: encode its group communication
         as read and compare with the device's memory (Verify); only reads. Sets each entry's
+        verify_result, verify_not_compared, verify_error,
         verify_changed_bytes (configured bytes that differ), verify_default_bytes and
         verify_runtime_bytes, classified as connection_evaluate_device classifies a preview, and
         verify_not_loaded (parts not loaded in the device, which need a full download). A device
-        is verified with verify_changed_bytes 0 and verify_not_loaded empty.
+        is verified with verify_result "match" or "only_benign" (see recover_status).
         Waits up to ``timeout`` s; returns the state as recover_status does."""
         recover = service()
         if not recover.chosen():

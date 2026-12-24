@@ -420,8 +420,9 @@ def preflight_locations(
 
 def preflight_not_compared(report: PreflightReport) -> list[dict[str, Any]]:
     """What a download would write and the pre-flight could not compare: memory the device did
-    not return all octets of, and properties it returned no value for."""
-    return [
+    not return all octets of, properties it returned no value for, and function properties,
+    which only the download calls."""
+    not_compared: list[dict[str, Any]] = [
         {
             "memory": f"{segment.address:#06x}",
             "size": len(segment.planned),
@@ -439,6 +440,15 @@ def preflight_not_compared(report: PreflightReport) -> list[dict[str, Any]]:
         }
         for prop in report.unread_properties
     ]
+    not_compared += [
+        {
+            "object": call.object_label,
+            "property": call.property_id,
+            "function_property": True,
+        }
+        for call in report.function_calls
+    ]
+    return not_compared
 
 
 def start_connect(
@@ -1562,7 +1572,11 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         the device carries the configuration. ``project_changed`` is true when the project was
         changed while the test ran: the result may be outdated, run it again. ``not_compared``
         lists the memory {memory, size, unread_bytes} the device did not return all bytes of and
-        the properties {object, property, size, unread_bytes} it returned no value for.
+        the properties {object, property, size, unread_bytes} it returned no value for, and the
+        function properties {object, property, function_property: true} the download calls (object
+        as in ``locations``, "type 11 #2" is the second object of type 11). The test never calls
+        them, as a call can change the device, so for such a device "incomplete" is the best
+        possible result, also right after a download.
         ``changed_bytes`` is the raw total; it is split
         into three classes, and ONLY ``config_bytes`` is a real configuration change you would push:
         - config_bytes: bytes carrying a configured parameter value / a property write (flags, tables).

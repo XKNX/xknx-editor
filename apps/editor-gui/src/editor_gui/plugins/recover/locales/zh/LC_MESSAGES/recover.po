@@ -202,6 +202,18 @@ msgstr[0] "%(count)d 个组对象"
 msgid "Verify: tables not loaded in the device, needs a full download"
 msgstr "验证：设备中的表未加载，需要完整下载"
 
+msgid "Verified, only harmless differences"
+msgstr "已验证，仅有无害差异"
+
+msgid "Verify: no difference found, but not everything could be compared"
+msgstr "验证：未发现差异，但并非所有内容都能比较"
+
+msgid "Verify: nothing was compared"
+msgstr "验证：未进行任何比较"
+
+msgid "Verify failed: %(error)s"
+msgstr "验证失败：%(error)s"
+
 msgid "Verify: %(count)d byte differs"
 msgid_plural "Verify: %(count)d bytes differ"
 msgstr[0] "验证：%(count)d 个字节不同"

@@ -1200,6 +1200,15 @@ msgstr "Πίνακας φίλτρου {address}"
 msgid "Object {object} property {property}"
 msgstr "Αντικείμενο {object} ιδιότητα {property}"
 
+msgid "Not compared"
+msgstr "Δεν συγκρίθηκε"
+
+msgid "Object {object} function property {property}"
+msgstr "Αντικείμενο {object} ιδιότητα λειτουργίας {property}"
+
+msgid "The download calls this function of the device. The test does not call it, as that can change the device."
+msgstr "Η φόρτιση καλεί αυτή τη λειτουργία της συσκευής. Η δοκιμή δεν την καλεί, επειδή αυτό μπορεί να αλλάξει τη συσκευή."
+
 msgid "Filter devices (name, address)…"
 msgstr "Φιλτράρισμα συσκευών (όνομα, διεύθυνση)…"
 
