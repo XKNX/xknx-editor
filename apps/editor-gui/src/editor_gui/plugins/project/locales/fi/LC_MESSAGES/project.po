@@ -1114,6 +1114,18 @@ msgstr "Ei voi suorittaa: ei KNX-yhteyttä. Yhdistä yhdyskäytävään ({menu}-
 msgid "Not loaded: the device does not run this configuration, even if its memory matches. A full download loads these parts:"
 msgstr "Ei ladattu: laite ei suorita tätä kokoonpanoa, vaikka sen muisti täsmäisi. Täysi lataus lataa nämä osat:"
 
+msgid "Nothing was compared, so the test cannot tell whether the device matches."
+msgstr "Mitään ei verrattu, joten testi ei voi kertoa, vastaako laite projektia."
+
+msgid "Not everything could be compared. What was compared shows no configured difference."
+msgstr "Kaikkea ei voitu verrata. Verratuissa tiedoissa ei ole määritettyjä eroja."
+
+msgid "The project or the device was changed since this test started. Run the test again for a current result."
+msgstr "Projektia tai laitetta on muutettu tämän testin aloittamisen jälkeen. Suorita testi uudelleen saadaksesi ajantasaisen tuloksen."
+
+msgid "Not fully read"
+msgstr "Ei luettu kokonaan"
+
 msgid "Match: all compared memory bytes and properties match the device."
 msgstr "Täsmää: kaikki verratut muistitavut ja ominaisuudet vastaavat laitetta."
 
@@ -1187,6 +1199,15 @@ msgstr "Suodatustaulukko {address}"
 
 msgid "Object {object} property {property}"
 msgstr "Objekti {object} ominaisuus {property}"
+
+msgid "Not compared"
+msgstr "Ei verrattu"
+
+msgid "Object {object} function property {property}"
+msgstr "Objekti {object} funktio-ominaisuus {property}"
+
+msgid "The download calls this function of the device. The test does not call it, as that can change the device."
+msgstr "Lataus kutsuu tätä laitteen toimintoa. Testi ei kutsu sitä, koska se voi muuttaa laitetta."
 
 msgid "Filter devices (name, address)…"
 msgstr "Suodata laitteita (nimi, osoite)…"
@@ -1749,6 +1770,11 @@ msgstr "Aktivoitu"
 msgid "Deactivated"
 msgstr "Deaktivoitu"
 
+msgid "{count} group address now communicates in the clear:"
+msgid_plural "{count} group addresses now communicate in the clear:"
+msgstr[0] "{count} ryhmäosoite viestii nyt salaamattomana:"
+msgstr[1] "{count} ryhmäosoitetta viestii nyt salaamattomina:"
+
 msgid "A group object that requires secure communication would end up on a group address in the clear."
 msgstr "Suojattua viestintää vaativa ryhmäobjekti päätyisi salaamattomaan ryhmäosoitteeseen."
 
@@ -2100,6 +2126,9 @@ msgstr "Lisää Segmentti"
 
 msgid "Create group address {address}"
 msgstr "Luo ryhmäosoite {address}"
+
+msgid "Create group address {address} and link {target}"
+msgstr "Luo ryhmäosoite {address} ja linkitä {target}"
 
 msgid "Import group addresses"
 msgstr "Tuo Ryhmäosoitteet"
@@ -2886,6 +2915,17 @@ msgstr "Siirrä keskiryhmä"
 
 msgid "The group has no free group address."
 msgstr "Ryhmässä ei ole vapaata ryhmäosoitetta."
+
+msgid "There is no free group address left."
+msgstr "Vapaita ryhmäosoitteita ei ole enää jäljellä."
+
+msgid "The project has no such group object."
+msgstr "Projektissa ei ole tätä ryhmäobjektia."
+
+msgid "{count} object got no group address:"
+msgid_plural "{count} objects got no group address:"
+msgstr[0] "{count} objekti ei saanut ryhmäosoitetta:"
+msgstr[1] "{count} objektia ei saanut ryhmäosoitetta:"
 
 msgid "The main group has no free middle group."
 msgstr "Pääryhmässä ei ole vapaata keskiryhmää."
@@ -5823,6 +5863,9 @@ msgstr "Muutosta ei tallennettu: projektitiedostoon {path} ei voitu kirjoittaa. 
 
 msgid "The change was not saved: another editor has changed the project {path} since it was opened here. Open the project again to go on with its current state."
 msgstr "Muutosta ei tallennettu: toinen editori on muuttanut projektia {path} sen jälkeen, kun se avattiin tässä. Avaa projekti uudelleen, niin voit jatkaa sen nykyisestä tilasta."
+
+msgid "The Tool Key the device has now could not be stored in the project {path}: during the download, another editor has removed the device, or changed its key and the project password. Undo this there. Otherwise the device can only be reached after a factory reset."
+msgstr "Laitteen nykyistä Tool Key -avainta ei voitu tallentaa projektiin {path}: latauksen aikana toinen editori poisti laitteen tai muutti sen avaimen ja projektin salasanan. Kumoa tämä siellä. Muuten laitteeseen saa yhteyden vasta tehdasasetusten palautuksen jälkeen."
 
 msgid "The project file {path} is write-protected, so changes cannot be saved. To edit the project, save it somewhere else with {save_as}."
 msgstr "Projektitiedosto {path} on kirjoitussuojattu, joten muutoksia ei voi tallentaa. Jos haluat muokata projektia, tallenna se muualle valinnalla {save_as}."

@@ -1114,6 +1114,18 @@ msgstr "Nuk mund të ekzekutohet: pa lidhje KNX. Lidhuni me një gateway (menyja
 msgid "Not loaded: the device does not run this configuration, even if its memory matches. A full download loads these parts:"
 msgstr "E pangarkuar: pajisja nuk e ekzekuton këtë konfigurim, edhe nëse memoria e saj përputhet. Një programim i plotë i ngarkon këto pjesë:"
 
+msgid "Nothing was compared, so the test cannot tell whether the device matches."
+msgstr "Asgjë nuk u krahasua, prandaj testi nuk mund të tregojë nëse pajisja përputhet."
+
+msgid "Not everything could be compared. What was compared shows no configured difference."
+msgstr "Nuk mund të krahasohej gjithçka. Ajo që u krahasua nuk tregon asnjë ndryshim të konfiguruar."
+
+msgid "The project or the device was changed since this test started. Run the test again for a current result."
+msgstr "Projekti ose pajisja ka ndryshuar që nga fillimi i këtij testi. Ekzekutojeni përsëri testin për një rezultat aktual."
+
+msgid "Not fully read"
+msgstr "Lexim jo i plotë"
+
 msgid "Match: all compared memory bytes and properties match the device."
 msgstr "Përputhje: të gjithë bajtet e memories dhe vetitë e krahasuara përputhen me pajisjen."
 
@@ -1187,6 +1199,15 @@ msgstr "Tabela e filtrit {address}"
 
 msgid "Object {object} property {property}"
 msgstr "Objekti {object} vetia {property}"
+
+msgid "Not compared"
+msgstr "Nuk u krahasua"
+
+msgid "Object {object} function property {property}"
+msgstr "Objekti {object} vetia e funksionit {property}"
+
+msgid "The download calls this function of the device. The test does not call it, as that can change the device."
+msgstr "Programimi thërret këtë funksion të pajisjes. Testi nuk e thërret, sepse kjo mund ta ndryshojë pajisjen."
 
 msgid "Filter devices (name, address)…"
 msgstr "Filtro pajisjet (emri, adresa)…"
@@ -1749,6 +1770,11 @@ msgstr "Aktivizuar"
 msgid "Deactivated"
 msgstr "Çaktivizuar"
 
+msgid "{count} group address now communicates in the clear:"
+msgid_plural "{count} group addresses now communicate in the clear:"
+msgstr[0] "{count} adresë grupi komunikon tani pa enkriptim:"
+msgstr[1] "{count} adresa grupi komunikojnë tani pa enkriptim:"
+
 msgid "A group object that requires secure communication would end up on a group address in the clear."
 msgstr "Një objekt grupi që kërkon komunikim të sigurt do të përfundonte në një adresë grupi pa enkriptim."
 
@@ -2100,6 +2126,9 @@ msgstr "Shto segment"
 
 msgid "Create group address {address}"
 msgstr "Krijo adresën e grupit {address}"
+
+msgid "Create group address {address} and link {target}"
+msgstr "Krijo adresën e grupit {address} dhe lidh {target}"
 
 msgid "Import group addresses"
 msgstr "Importo adresat e grupeve"
@@ -2886,6 +2915,17 @@ msgstr "Zhvendos grupin e mesëm"
 
 msgid "The group has no free group address."
 msgstr "Grupi nuk ka asnjë adresë grupi të lirë."
+
+msgid "There is no free group address left."
+msgstr "Nuk ka mbetur asnjë adresë grupi e lirë."
+
+msgid "The project has no such group object."
+msgstr "Projekti nuk e ka këtë objekt grupi."
+
+msgid "{count} object got no group address:"
+msgid_plural "{count} objects got no group address:"
+msgstr[0] "{count} objekt nuk mori adresë grupi:"
+msgstr[1] "{count} objekte nuk morën adresë grupi:"
 
 msgid "The main group has no free middle group."
 msgstr "Grupi kryesor nuk ka asnjë grup të mesëm të lirë."
@@ -5826,6 +5866,9 @@ msgstr "Ndryshimi nuk u ruajt: nuk mund të shkruhej në skedarin e projektit {p
 
 msgid "The change was not saved: another editor has changed the project {path} since it was opened here. Open the project again to go on with its current state."
 msgstr "Ndryshimi nuk u ruajt: një editor tjetër e ka ndryshuar projektin {path} që kur u hap këtu. Hapeni përsëri projektin për të vazhduar me gjendjen e tij aktuale."
+
+msgid "The Tool Key the device has now could not be stored in the project {path}: during the download, another editor has removed the device, or changed its key and the project password. Undo this there. Otherwise the device can only be reached after a factory reset."
+msgstr "Tool Key që pajisja ka tani nuk mund të ruhej në projektin {path}: gjatë shkarkimit, një editor tjetër e hoqi pajisjen, ose ndryshoi çelësin e saj dhe fjalëkalimin e projektit. Zhbëjeni këtë atje. Përndryshe pajisja mund të arrihet vetëm pas një rivendosjeje në gjendjen e fabrikës."
 
 msgid "The project file {path} is write-protected, so changes cannot be saved. To edit the project, save it somewhere else with {save_as}."
 msgstr "Skedari i projektit {path} është i mbrojtur nga shkrimi, prandaj ndryshimet nuk mund të ruhen. Për ta redaktuar projektin, ruajeni diku tjetër me {save_as}."

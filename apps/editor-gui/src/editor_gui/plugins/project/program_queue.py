@@ -19,14 +19,15 @@ from __future__ import annotations
 
 import asyncio
 import datetime
+import itertools
 import math
 import time
-from collections.abc import Callable, Collection, Sequence
+from collections.abc import Callable, Collection, Mapping, Sequence
 from concurrent.futures import Future, InvalidStateError
 from dataclasses import dataclass, field
 from enum import Enum
 from threading import Lock
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, ClassVar
 
 from editor_gui.canceled_operation import CanceledWithHint, gira_lock_hint
 from editor_gui.concurrency import raise_on_refusal
@@ -135,12 +136,29 @@ class BusAction:
     erase_code: int | None = None
 
 
+@dataclass(frozen=True, slots=True)
+class TestView:
+    """The project as a test was started with it: what tells the classes of the differences
+    found (``runtime_managed_addresses``, ``parameter_driven_bits``), and its state's key."""
+
+    # Not a test case, whatever pytest makes of the name.
+    __test__: ClassVar[bool] = False
+
+    runtime: set[int]
+    driven: Mapping[int, int]
+    state_key: str
+
+
 class OperationState(Enum):
     WAITING = "waiting"
     RUNNING = "running"
     FINISHED = "finished"
     CANCELED = "canceled"
     FAILED = "failed"
+
+
+# Counts on while the editor runs, also over a change of the project: no id is given twice.
+_operation_ids = itertools.count(1)
 
 
 # Compared by identity: two operations can have the same fields, and canceling one must not take
@@ -184,6 +202,8 @@ class QueueItem:
     # Only an explicitly confirmed retry may take over a running request's reservation.
     reservation: object = field(default_factory=object, repr=False, compare=False)
     generation: int = field(default=0, init=False)
+    # Names it for an MCP client from waiting to the history.
+    operation_id: int = field(default_factory=lambda: next(_operation_ids), init=False)
     # An address download waits for the programming button.
     waiting_for_button: bool = False
     # Answered by the user: overwrite the application a download found in the device.
@@ -223,6 +243,13 @@ class QueueItem:
     # device's latest one.
     background: bool = False
     download_target: DownloadTarget | None = None
+    # Called once the operation has ended in any way, also when it never started. Unlike
+    # ``ended`` it does not keep a second request for the same operation separate.
+    on_ended: Callable[[QueueItem], None] | None = field(
+        default=None, repr=False, compare=False
+    )
+    # What a test was started with; None until it runs.
+    test_view: TestView | None = field(default=None, repr=False)
     # Project I/O prevented reading the serial at enqueue. Resolve it under the start lock.
     read_serial: Literal["required", "preferred"] | None = None
     finish_download: Callable[[Future[Any]], None] | None = field(
@@ -479,6 +506,14 @@ class ProgramQueue:
         current = [self._current] if self._current is not None else []
         return current + self._queued
 
+    def find(self, operation_id: int) -> QueueItem | None:
+        """The running, waiting or ended operation with this id; None when there is none, or none
+        any more (Clear History)."""
+        for item in (*self.active, *self._history):
+            if item.operation_id == operation_id:
+                return item
+        return None
+
     def programming(self, node_id: int | None) -> str | None:
         """Why a project edit must wait. A cancel request does not yet free the device."""
         if self._current is None and not self._queued:
@@ -670,6 +705,8 @@ class ProgramQueue:
                 if not (h.background and h.node_id == item.node_id)
             ]
         self._history.insert(0, item)
+        if item.on_ended is not None:
+            item.on_ended(item)
         if item.ended is not None and not item.ended.done():
             item.ended.set_result(item)
 

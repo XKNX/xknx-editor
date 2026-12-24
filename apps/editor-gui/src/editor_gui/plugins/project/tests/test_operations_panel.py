@@ -3,6 +3,7 @@ scan …), with what they do, where, and how far they are."""
 
 from __future__ import annotations
 
+import datetime
 from collections.abc import Iterator
 from concurrent.futures import Future
 from pathlib import Path
@@ -276,6 +277,9 @@ def _test_plugin(
         project=SimpleNamespace(
             edited_since_open=lambda: False,
             download_generation=1,
+            is_open=True,
+            revision=1,
+            state_key=lambda: "opened",
             require_unchanged=lambda: None,
             get_device_info=lambda n: None,
             find_device_by_node_id=lambda _n: device,
@@ -287,6 +291,7 @@ def _test_plugin(
     plugin._preflight_result = SimpleNamespace(  # pyright: ignore[reportPrivateUsage, reportAttributeAccessIssue]
         submit_result=lambda *args: shown.append(("result", *args)),
         submit_error=lambda *args: shown.append(("error", *args)),
+        submit_canceled=lambda *args: shown.append(("canceled", *args)),
     )
     plugin.operations._api = plugin._api  # pyright: ignore[reportPrivateUsage]
     plugin.operations.on_eval_done = plugin._on_eval_done  # pyright: ignore[reportPrivateUsage]
@@ -333,13 +338,16 @@ def test_test_programming_waits_in_the_queue_while_the_bus_is_busy() -> None:
     assert len(evaluations) == 1
     evaluations[0].set_result("report")
     # The report shows in the result window, and the entry ends as finished.
-    assert shown == [
-        ("result", "1.1.5  Dimmer", S.SCOPE_PARAMETERS, "report", set(), {}, False)
+    assert [entry[:5] for entry in shown] == [
+        ("result", "1.1.5  Dimmer", S.SCOPE_PARAMETERS, "report", set())
     ]
+    # This device's parameters cannot be told: no difference may pass for a mere default.
+    driven: Any = shown[0][5]
+    assert driven.get(0x4000, 0) == 0xFF
     assert queue.history[0].state is OperationState.FINISHED
 
 
-def test_a_canceled_test_shows_no_result_window() -> None:
+def test_a_canceled_test_is_told_as_canceled() -> None:
     from xknxeditor.download.scope import DownloadScope
 
     busy, evaluations, shown = [False], [], []
@@ -349,7 +357,104 @@ def test_a_canceled_test_shows_no_result_window() -> None:
     plugin.program_queue.cancel_current()
     # The interrupted read raises; that is the cancellation, not an error to show.
     evaluations[0].set_exception(RuntimeError("interrupted"))
-    assert shown == []
+    assert shown == [("canceled", "1.1.5  Dimmer", S.SCOPE_FULL)]
+
+
+def test_a_test_canceled_while_it_waits_is_told_as_canceled() -> None:
+    from xknxeditor.download.scope import DownloadScope
+
+    busy, evaluations, shown = [True], [], []
+    plugin = _test_plugin(busy, evaluations, shown)
+    device: Any = plugin._api.project.find_device_by_node_id(1)  # pyright: ignore[reportPrivateUsage]
+    plugin._eval_device(device, DownloadScope.PARAMETERS)  # pyright: ignore[reportPrivateUsage]
+    plugin.program_queue.cancel(1)
+    assert evaluations == []
+    assert shown == [("canceled", "1.1.5  Dimmer", S.SCOPE_PARAMETERS)]
+
+
+def test_a_test_refused_at_its_start_shows_why() -> None:
+    from xknxeditor.download.scope import DownloadScope
+
+    busy, evaluations, shown = [True], [], []
+    plugin = _test_plugin(busy, evaluations, shown)
+    device: Any = plugin._api.project.find_device_by_node_id(1)  # pyright: ignore[reportPrivateUsage]
+    plugin._eval_device(device, DownloadScope.FULL)  # pyright: ignore[reportPrivateUsage]
+    # Its address changes while it waits: another device answers there.
+    device.individual_address = "1.1.6"
+    busy[0] = False
+    plugin.program_queue.tick()
+    assert evaluations == []
+    assert shown == [("error", "1.1.5  Dimmer", S.SCOPE_FULL, S.DEVICE_CHANGED)]
+
+
+def test_two_requests_for_the_same_test_stay_one() -> None:
+    from xknxeditor.download.scope import DownloadScope
+
+    busy, evaluations, shown = [True], [], []
+    plugin = _test_plugin(busy, evaluations, shown)
+    device: Any = plugin._api.project.find_device_by_node_id(1)  # pyright: ignore[reportPrivateUsage]
+    for scope in (DownloadScope.FULL, DownloadScope.PARAMETERS):
+        plugin._eval_device(device, scope)  # pyright: ignore[reportPrivateUsage]
+    assert [i.scope for i in plugin.program_queue.queued] == [DownloadScope.PARAMETERS]
+
+
+@pytest.mark.parametrize(
+    "change", ["edit", "undo", "save", "other project", "closed", "download", "restart"]
+)
+def test_a_result_is_outdated_by_a_later_change(change: str) -> None:
+    from editor_gui.plugins.project.program_queue import BusAction, QueueItem
+    from xknxeditor.download.scope import DownloadScope
+
+    busy, evaluations, shown = [False], [], []
+    plugin = _test_plugin(busy, evaluations, shown)
+    project: Any = plugin._api.project  # pyright: ignore[reportPrivateUsage]
+    device = project.find_device_by_node_id(1)
+    plugin._eval_device(device, DownloadScope.FULL)  # pyright: ignore[reportPrivateUsage]
+    evaluations[0].set_result("report")
+    changed: Any = shown[0][-1]
+    assert changed() is False
+    queue = plugin.program_queue
+
+    def edit(edited: bool, key: str = "edited") -> None:
+        project.revision += 1
+        project.edited_since_open = lambda: edited
+        project.state_key = lambda: key
+
+    match change:
+        case "edit":
+            edit(True)
+        case "undo":
+            edit(True)
+            assert changed() is True
+            edit(False)
+        case "save":
+            # While a save holds the project it tells neither its state nor its edits.
+            edit(False, key="")
+            assert changed() is False
+            project.state_key = lambda: "edited"
+            project.edited_since_open = lambda: True
+        case "other project":
+            project.download_generation += 1
+        case "closed":
+            project.is_open = False
+        case "restart":
+            queue._start = lambda _item: Future()  # pyright: ignore[reportPrivateUsage]
+            action = BusAction("restart", "Restart", lambda: None)
+            queue.enqueue(QueueItem(1, "1.1.5", "Dimmer", None, action=action))
+        case _:
+            # A download to another device is none, one to this device is, from its start on.
+            queue._start = lambda _item: Future()  # pyright: ignore[reportPrivateUsage]
+            queue._current = QueueItem(  # pyright: ignore[reportPrivateUsage]
+                2, "1.1.6", "", DownloadScope.FULL, started_at=datetime.datetime.now()
+            )
+            assert changed() is False
+            queue._current = None  # pyright: ignore[reportPrivateUsage]
+            queue.enqueue(QueueItem(1, "1.1.5", "Dimmer", DownloadScope.FULL))
+            assert changed() is True
+            # Still so once the list of ended operations is cleared.
+            queue._current = None  # pyright: ignore[reportPrivateUsage]
+            queue.clear_history()
+    assert changed() is (change not in ("undo", "restart"))
 
 
 def test_test_programming_without_a_bus_connection_is_not_queued() -> None:

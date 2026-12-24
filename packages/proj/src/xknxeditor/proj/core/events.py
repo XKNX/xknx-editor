@@ -1282,6 +1282,10 @@ class SyncDeviceComObjects(Event):
     added_ids: list[int] = field(default_factory=list[int])
     removed: list[dict[str, Any]] = field(default_factory=list[dict[str, Any]])
     cleared: dict[str, Any] = field(default_factory=dict[str, Any])
+    # The id of each group object the step has added, by its ref in ``target``. Later steps name
+    # the objects by these. Stored as a third element of the ``target`` rows: earlier versions
+    # read only two, but fail on a field they do not know.
+    object_ids: dict[str, int] = field(default_factory=dict[str, int])
 
     def apply(self, session: Session) -> None:
         device = session.get(Device, self.device_id)
@@ -1314,17 +1318,34 @@ class SyncDeviceComObjects(Event):
             session.delete(co)
         session.flush()
 
+        # A calculation since the undo can have changed which objects are missing, so their
+        # position does not tell the ids. A step of an earlier version may know no more than that.
+        ids = self.object_ids or {
+            str(row[0]): row_id
+            for row, row_id in zip(to_add, self.added_ids, strict=False)
+        }
+        kept = {q: co for q, co in existing_by_qual.items() if q in target_refs}
+        renumbered = self._take_misnumbered(session, ids, kept)
+        for snap in renumbered:
+            if snap["id"] is not None:
+                _restore_com_object(session, self.device_id, snap)
+        # First the objects with an id, so that a new one does not get it.
+        to_add.sort(key=lambda row: row[0] not in ids)
         new_cos: list[ComObject] = []
-        for i, row in enumerate(to_add):
+        for row in to_add:
             ref_id, channel_id = row[0], (row[1] if len(row) > 1 else None)
             co = ComObject(
                 device_id=self.device_id, ref_id=ref_id, channel_id=channel_id
             )
-            if i < len(self.added_ids):
-                co.id = self.added_ids[i]
+            if ref_id in ids:
+                co.id = ids[ref_id]
             session.add(co)
             new_cos.append(co)
         session.flush()
+        for snap in renumbered:
+            if snap["id"] is None:
+                _restore_com_object(session, self.device_id, snap)
+        self.object_ids = {**ids, **{co.ref_id: co.id for co in new_cos}}
         session.expire(device, ["com_objects"])
         self.added_ids = [co.id for co in new_cos]
 
@@ -1332,10 +1353,19 @@ class SyncDeviceComObjects(Event):
         device = session.get(Device, self.device_id)
         if device is None:
             return
+        found: dict[str, int] = {}
         for cid in self.added_ids:
             co = session.get(ComObject, cid)
             if co is not None:
+                ref = qualified_com_object_ref(
+                    co.ref_id, co.instance_ref_id, self.app_program_id
+                )
+                found[ref] = cid
                 session.delete(co)  # links cascade
+        # A step of an earlier version does not tell yet which id is whose. Learned only when all
+        # its objects are still there; else their position has to tell it.
+        if not self.object_ids and len(found) == len(self.added_ids):
+            self.object_ids = found
         session.flush()
         for snap in self.removed:
             _restore_com_object(session, self.device_id, snap)
@@ -1346,6 +1376,33 @@ class SyncDeviceComObjects(Event):
             self.cleared,
             also=(self.device_id,) if self.added_ids or self.removed else (),
         )
+
+    def _take_misnumbered(
+        self, session: Session, ids: dict[str, int], kept: dict[str, ComObject]
+    ) -> list[dict[str, Any]]:
+        """Remove the group objects a calculation since the undo has shown with another id than
+        later steps name them by (``ids``), or with the id of another one. Returns them as
+        :func:`_restore_com_object` adds them again, with the right id or ``None`` for a new one.
+        An id that another device has is not freed: the redo fails, or a later step would
+        change that device."""
+        by_id = {co.id: co for co in kept.values()}
+        new_ids: dict[int, int | None] = {}
+        for ref, row_id in ids.items():
+            shown = kept.get(ref)
+            if shown is not None and shown.id == row_id:
+                continue
+            if row_id in by_id:
+                new_ids.setdefault(row_id, None)
+            if shown is not None:
+                new_ids[shown.id] = row_id
+        taken = [
+            {**_snapshot_com_object(by_id[old]), "id": new}
+            for old, new in new_ids.items()
+        ]
+        for old in new_ids:
+            session.delete(by_id[old])
+        session.flush()
+        return taken
 
     def changes_links(self, session: Session, *, undo: bool) -> bool:
         """Whether applying (or undoing) the event now changes a link: it removes a linked
@@ -1369,7 +1426,12 @@ class SyncDeviceComObjects(Event):
     def to_dict(self) -> dict[str, Any]:
         return {
             "device_id": self.device_id,
-            "target": self.target,
+            "target": [
+                [*[*row, None][:2], self.object_ids[row[0]]]
+                if row[0] in self.object_ids
+                else row
+                for row in self.target
+            ],
             "app_program_id": self.app_program_id,
             "added_ids": self.added_ids,
             "removed": self.removed,
@@ -1378,7 +1440,10 @@ class SyncDeviceComObjects(Event):
 
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> SyncDeviceComObjects:
-        return cls(**data)
+        rows: list[list[Any]] = data.get("target", [])
+        fields: dict[str, Any] = {**data, "target": [row[:2] for row in rows]}
+        ids = {row[0]: row[2] for row in rows if len(row) > 2}
+        return cls(**fields, object_ids=ids)
 
 
 @_register

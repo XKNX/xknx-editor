@@ -350,6 +350,8 @@ class ConnectionPlugin:
     # Set in __init__ (see there); the class has them for a plugin made without it (tests).
     _discovery_session = 0
     _reopen_when_idle = False
+    # While a lost connection is opened anew: the session and, by target, the failures logged.
+    _reopen_failures: tuple[int, dict[str, set[str]]] | None = None
     _disconnect_asked = False
     _operation_open = False
     _operation_pending: Future[None] | None = None
@@ -485,6 +487,7 @@ class ConnectionPlugin:
         self._credentials_error: str | None = None
         # Counts the connects and disconnects the user asked for; a reopen of an older one stops.
         self._session = 0
+        self._reopen_failures = None
         # A search or gateway change cancels startup discovery without ending a reopen
         # between attempts, when the connection also reports ERROR.
         self._discovery_session = 0
@@ -1768,11 +1771,12 @@ class ConnectionPlugin:
         session = self._session
         usb = self._usb_target
         self._attempt = self._current_attempt()
-        self._log.info(
-            "connecting",
-            target=self._connection_target,
-            mode=self._mode_name,
-        )
+        if not self._told_failures:
+            self._log.info(
+                "connecting",
+                target=self._connection_target,
+                mode=self._mode_name,
+            )
         try:
             self._xknx = XKNX()
             gateway: GatewayDescriptor | None = None
@@ -2103,7 +2107,23 @@ class ConnectionPlugin:
                 target=self._connection_target,
             )
             return
+        told = self._told_failures
+        if told is not None:
+            if text in told:
+                return
+            told.add(text)
         self._log_failure(text)
+
+    @property
+    def _told_failures(self) -> set[str] | None:
+        """The failures logged since the lost connection is opened anew (to the interface chosen
+        now), None while it is not.
+        It is tried every few seconds for as long as it takes: each failure is logged (and shown
+        as a toast) once, not with every attempt."""
+        failures = self._reopen_failures
+        if failures is None or failures[0] != self._session:
+            return None
+        return failures[1].setdefault(self._connection_target, set())
 
     def _log_failure(self, error: str) -> None:
         self._log.error(
@@ -2140,11 +2160,12 @@ class ConnectionPlugin:
         try:
             return await request_description(host, port)
         except Exception as err:
-            self._log.debug(
-                "gateway description unavailable",
-                ip=self._controller_ip,
-                error=f"{type(err).__name__}: {err}",
-            )
+            if not self._told_failures:
+                self._log.debug(
+                    "gateway description unavailable",
+                    ip=self._controller_ip,
+                    error=f"{type(err).__name__}: {err}",
+                )
             return None
 
     def _connection_config(
@@ -2765,15 +2786,20 @@ class ConnectionPlugin:
             return
         await self._disconnect_async(reopen=True)
         self._api.connection.dispatch_link_state(False)
-        while session == self._session:
-            self._state = ConnectionState.CONNECTING
-            self._error_message = None
-            await self._connect_async(reopen=True)
-            if self.connected:
-                return
-            if not retry or not self._has_target:
-                break
-            await asyncio.sleep(_REOPEN_SECONDS)
+        failures = self._reopen_failures = (session, dict[str, set[str]]())
+        try:
+            while session == self._session:
+                self._state = ConnectionState.CONNECTING
+                self._error_message = None
+                await self._connect_async(reopen=True)
+                if self.connected:
+                    return
+                if not retry or not self._has_target:
+                    break
+                await asyncio.sleep(_REOPEN_SECONDS)
+        finally:
+            if self._reopen_failures is failures:
+                self._reopen_failures = None
         if not self.connected:
             # Not reopened: the recordings of the connection end.
             self._api.connection.dispatch_disconnected()

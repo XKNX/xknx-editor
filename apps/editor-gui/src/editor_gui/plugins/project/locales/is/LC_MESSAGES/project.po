@@ -229,6 +229,18 @@ msgstr "Ekki hægt að keyra: engin KNX-tenging. Tengstu við gátt (valmyndin {
 msgid "Not loaded: the device does not run this configuration, even if its memory matches. A full download loads these parts:"
 msgstr "Ekki hlaðið: tækið keyrir ekki þessa stillingu, jafnvel þótt minni þess passi. Full niðurhleðsla hleður þessum hlutum:"
 
+msgid "Nothing was compared, so the test cannot tell whether the device matches."
+msgstr "Ekkert var borið saman og því getur prófunin ekki sagt til um hvort tækið passar."
+
+msgid "Not everything could be compared. What was compared shows no configured difference."
+msgstr "Ekki var hægt að bera allt saman. Það sem var borið saman sýnir engan stilltan mun."
+
+msgid "The project or the device was changed since this test started. Run the test again for a current result."
+msgstr "Verkefninu eða tækinu var breytt eftir að þessi prófun hófst. Keyrðu prófunina aftur til að fá núgildandi niðurstöðu."
+
+msgid "Not fully read"
+msgstr "Ekki lesið að fullu"
+
 msgid "Match: all compared memory bytes and properties match the device."
 msgstr "Samsvörun: öll samanborin minnisbæti og eiginleikar passa við tækið."
 
@@ -295,6 +307,15 @@ msgstr "Síutafla {address}"
 
 msgid "Object {object} property {property}"
 msgstr "Hlutur {object} eiginleiki {property}"
+
+msgid "Not compared"
+msgstr "Ekki borið saman"
+
+msgid "Object {object} function property {property}"
+msgstr "Hlutur {object} fallseiginleiki {property}"
+
+msgid "The download calls this function of the device. The test does not call it, as that can change the device."
+msgstr "Niðurhleðslan kallar á þetta fall tækisins. Prófunin kallar ekki á það, því það getur breytt tækinu."
 
 msgid "Filter devices (name, address)…"
 msgstr "Sía tæki (heiti, vistfang)…"
@@ -1637,6 +1658,11 @@ msgstr "Aðeins er hægt að úthluta öruggu hópvistfangi á örugg göng tæk
 msgid "Not every device linked to this group address is commissioned securely, so it cannot be secured."
 msgstr "Ekki eru öll tæki sem tengd eru þessu hópvistfangi gangsett á öruggan hátt, svo ekki er hægt að gera það öruggt."
 
+msgid "{count} group address now communicates in the clear:"
+msgid_plural "{count} group addresses now communicate in the clear:"
+msgstr[0] "{count} hópvistfang á nú ódulrituð samskipti:"
+msgstr[1] "{count} hópvistföng eiga nú ódulrituð samskipti:"
+
 msgid "A group object that requires secure communication would end up on a group address in the clear."
 msgstr "Samskiptahlutur sem krefst öruggra samskipta myndi lenda á ódulrituðu hópvistfangi."
 
@@ -2138,6 +2164,9 @@ msgstr "Bæta við bút"
 
 msgid "Create group address {address}"
 msgstr "Búa til hópvistfang {address}"
+
+msgid "Create group address {address} and link {target}"
+msgstr "Búa til hópvistfang {address} og tengja {target}"
 
 msgid "Import group addresses"
 msgstr "Flytja inn hópvistföng"
@@ -2912,6 +2941,17 @@ msgstr "Færa miðhóp"
 
 msgid "The group has no free group address."
 msgstr "Hópurinn hefur ekkert laust hópvistfang."
+
+msgid "There is no free group address left."
+msgstr "Ekkert laust hópvistfang er eftir."
+
+msgid "The project has no such group object."
+msgstr "Verkefnið hefur ekki þennan samskiptahlut."
+
+msgid "{count} object got no group address:"
+msgid_plural "{count} objects got no group address:"
+msgstr[0] "{count} hlutur fékk ekkert hópvistfang:"
+msgstr[1] "{count} hlutir fengu ekkert hópvistfang:"
 
 msgid "The main group has no free middle group."
 msgstr "Aðalhópurinn hefur engan lausan miðhóp."
@@ -5849,6 +5889,9 @@ msgstr "Breytingin var ekki vistuð: ekki tókst að skrifa í verkefnisskrána 
 
 msgid "The change was not saved: another editor has changed the project {path} since it was opened here. Open the project again to go on with its current state."
 msgstr "Breytingin var ekki vistuð: annar ritill hefur breytt verkefninu {path} síðan það var opnað hér. Opnaðu verkefnið aftur til að halda áfram með núverandi stöðu þess."
+
+msgid "The Tool Key the device has now could not be stored in the project {path}: during the download, another editor has removed the device, or changed its key and the project password. Undo this there. Otherwise the device can only be reached after a factory reset."
+msgstr "Ekki tókst að vista Tool Key sem tækið hefur núna í verkefninu {path}: meðan á niðurhalinu stóð fjarlægði annar ritill tækið, eða breytti lykli þess og aðgangsorði verkefnisins. Afturkallaðu þetta þar. Annars næst aðeins samband við tækið eftir endurstillingu á verksmiðjustillingar."
 
 msgid "The project file {path} is write-protected, so changes cannot be saved. To edit the project, save it somewhere else with {save_as}."
 msgstr "Verkefnisskráin {path} er ritvarin og því er ekki hægt að vista breytingar. Til að breyta verkefninu skaltu vista það annars staðar með {save_as}."

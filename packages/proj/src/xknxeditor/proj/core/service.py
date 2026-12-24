@@ -257,7 +257,7 @@ from xknxeditor.proj.core.product_data import (
     stored_archive,
     stored_products,
 )
-from xknxeditor.proj.core.product_prune import ProgressCallback
+from xknxeditor.proj.core.product_prune import ProductPruneReport, ProgressCallback
 from xknxeditor.proj.core.project_secrets import (
     InvalidProjectPassword,
     ProjectCipher,
@@ -878,7 +878,7 @@ def _listed_group_addresses(listed: str) -> list[int]:
     return sorted(addresses)
 
 
-def _line_views(
+def line_views(
     installation: Installation, line_names: Mapping[int, str] | None = None
 ) -> list[LineView]:
     """The installation's lines as the medium rules see them; a line without a name of its own
@@ -1657,7 +1657,7 @@ class ProjectService:
         state = self._state(project_id)
         lines = [
             view
-            for view in _line_views(self._installation(state, installation))
+            for view in line_views(self._installation(state, installation))
             if (view.area, view.address) != (area_address, line_address)
         ]
         trial = LineView(
@@ -1724,7 +1724,7 @@ class ProjectService:
         segment = self._state(project_id).session.get(Segment, segment_id)
         if segment is None:
             raise KeyError(f"No segment with id {segment_id}")
-        lines = _line_views(segment.line.area.installation, line_names)
+        lines = line_views(segment.line.area.installation, line_names)
         check_coupler(
             lines,
             segment_id,
@@ -1843,7 +1843,7 @@ class ProjectService:
         segment = state.session.get(Segment, segment_id)
         if segment is None:
             raise KeyError(f"No segment with id {segment_id}")
-        lines = _line_views(segment.line.area.installation)
+        lines = line_views(segment.line.area.installation)
         if address is None:
             used = {
                 s.domain_address
@@ -1892,7 +1892,7 @@ class ProjectService:
         if segment.medium_type == medium_type:
             return
         installation = segment.line.area.installation
-        lines = _line_views(installation, line_names)
+        lines = line_views(installation, line_names)
         check_medium_change(lines, segment_id, medium_type, couplers, ip_routers)
         domains = domain_addresses(lines, segment_id, medium_type)
         events: list[Event] = [
@@ -5168,6 +5168,19 @@ class ProjectService:
         device = self._state(project_id).session.get(Device, device_id)
         return device is not None and secure_commissioned(device)
 
+    def secured_group_addresses(self, project_id: str) -> set[int]:
+        """The ids of the group addresses that are secured now, in at least one security domain
+        (see :mod:`.ga_security`)."""
+        return secured_group_addresses(self._state(project_id).session)
+
+    def groups_force_security(self, project_id: str) -> bool:
+        """Whether a group forces the Security of the group addresses in it (``On`` or ``Off``),
+        so that another place can change which ones are secured."""
+        rows = self._state(project_id).session.query(GroupRange.id)
+        return (
+            rows.filter(GroupRange.security_mode.in_(FORCED_MODES)).first() is not None
+        )
+
     def set_security_context(
         self, project_id: str, context: SecurityContext | None
     ) -> None:
@@ -5290,15 +5303,59 @@ class ProjectService:
             events[0] if len(events) == 1 else CompositeEvent(events=events)
         )
 
-    def set_tool_key_loaded(self, project_id: str, device_id: int) -> None:
-        """Record that the device uses its Tool Key now (``LoadedToolKey`` = ``ToolKey``)."""
+    def set_tool_key_loaded(
+        self, project_id: str, device_id: int, tool_key: bytes
+    ) -> None:
+        """Record that the device uses ``tool_key`` now (``LoadedToolKey``): the one a download
+        wrote, which is not the project's any more when another editor gave the device a new one
+        or turned its secure commissioning off meanwhile. Raises a :class:`ProjectWriteError`
+        (``KEY_NOT_STORED``) when it cannot be stored."""
         state = self._state(project_id)
+        # The number of a removed device goes to the next one, which does not have the key.
+        if self._stored_device(state, device_id) is None or any(
+            isinstance(step, AddDevice) and step.device_id == device_id
+            for step in state.store.steps_elsewhere()
+        ):
+            raise self._key_not_stored(state)
         security = self._security_element(state, device_id)
-        tool_key = security.get("ToolKey")
-        if not tool_key or security.get("LoadedToolKey") == tool_key:
+        if state.store.same_password():
+            stored = self._stored_tool_key(state, security, tool_key)
+        else:
+            # Neither can the keys be read, nor could one encrypted here. The project's own is
+            # the one written unless it was changed too.
+            stored = security.get("ToolKey")
+            if not stored or any(
+                isinstance(step, SetDeviceSecureCommissioning)
+                and step.device_id == device_id
+                for step in state.store.steps_elsewhere()
+            ):
+                raise self._key_not_stored(state)
+        if security.get("LoadedToolKey") == stored:
             return
-        security.set("LoadedToolKey", tool_key)
+        security.set("LoadedToolKey", stored)
         self._store_security(state, device_id, security)
+
+    @staticmethod
+    def _stored_tool_key(state: _Open, security: ET.Element, tool_key: bytes) -> str:
+        """``tool_key`` as ``<Security>`` stores it: as it is there already, else encrypted."""
+        for name in ("LoadedToolKey", "ToolKey"):
+            stored = security.get(name)
+            if stored and (
+                _key(state.cipher.value(stored) if state.cipher is not None else stored)
+                == tool_key
+            ):
+                return stored
+        if state.cipher is None:
+            raise ProjectPasswordRequired(
+                "a Tool Key is stored with the project password"
+            )
+        return state.cipher.seal(base64.b64encode(tool_key).decode("ascii"))
+
+    def _key_not_stored(self, state: _Open) -> ProjectWriteError:
+        problem = WriteProblem.KEY_NOT_STORED
+        return ProjectWriteError(
+            problem, self.write_error_text(problem, self._path(state))
+        )
 
     def unicast_broadcast_blocking(self, project_id: str, device_id: int) -> str | None:
         """A coupler's blocking of point-to-point and broadcast messages
@@ -5351,8 +5408,15 @@ class ProjectService:
         state.store.commit()
 
     @staticmethod
-    def _security_element(state: _Open, device_id: int) -> ET.Element:
-        device = state.session.get(Device, device_id)
+    def _stored_device(state: _Open, device_id: int) -> Device | None:
+        """The device as the file has it now: another editor may have changed it since it was
+        read, and storing what was read then would take that back."""
+        state.session.flush()
+        return state.session.get(Device, device_id, populate_existing=True)
+
+    @classmethod
+    def _security_element(cls, state: _Open, device_id: int) -> ET.Element:
+        device = cls._stored_device(state, device_id)
         if device is None:
             raise KeyError(f"No device with id {device_id}")
         raw = (device.extra_subtrees or {}).get("Security")
@@ -6872,7 +6936,7 @@ class ProjectService:
         area = state.session.get(Area, area_id)
         if line is None or area is None:
             raise KeyError(f"No line {line_id} or area {area_id}")
-        lines = _line_views(area.installation, line_names)
+        lines = line_views(area.installation, line_names)
         view = next(v for v in lines if v.id == line_id)
         target_lines = [v for v in lines if v.area == area.address]
         check_line_move(view, target_lines, area.address)
@@ -6943,7 +7007,7 @@ class ProjectService:
         line = state.session.get(Line, line_id)
         if segment is None or line is None:
             raise KeyError(f"No segment {segment_id} or line {line_id}")
-        lines = _line_views(line.area.installation, line_names)
+        lines = line_views(line.area.installation, line_names)
         source = next(v for v in lines if v.id == segment.line_id)
         target = next(v for v in lines if v.id == line_id)
         view = next(s for s in source.segments if s.id == segment_id)
@@ -7134,11 +7198,18 @@ class ProjectService:
         project_id: str,
         progress: ProgressCallback | None = None,
         cancelled: Callable[[], bool] | None = None,
+        expected: ProductPruneReport | None = None,
     ) -> CompactResult:
-        """Remove stored product data no device uses and ``VACUUM`` the file (not undoable)."""
+        """Remove stored product data no device uses and ``VACUUM`` the file (not undoable). With
+        ``expected`` (the report of :meth:`analyse_compaction`), only what that names."""
         state = self._state(project_id)
         return compact_project(
-            state.session, state.engine, self._path(state), progress, cancelled
+            state.session,
+            state.engine,
+            self._path(state),
+            progress,
+            cancelled,
+            expected,
         )
 
     # --- product data -------------------------------------------------------

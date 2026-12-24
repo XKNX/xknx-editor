@@ -1114,6 +1114,18 @@ msgstr "Kan inte köras: ingen KNX-anslutning. Anslut till en gateway (menyn {me
 msgid "Not loaded: the device does not run this configuration, even if its memory matches. A full download loads these parts:"
 msgstr "Inte inläst: enheten kör inte den här konfigurationen, även om dess minne matchar. En fullständig programmering läser in dessa delar:"
 
+msgid "Nothing was compared, so the test cannot tell whether the device matches."
+msgstr "Inget jämfördes, så testet kan inte avgöra om enheten överensstämmer."
+
+msgid "Not everything could be compared. What was compared shows no configured difference."
+msgstr "Allt kunde inte jämföras. Det som jämfördes visar ingen konfigurerad skillnad."
+
+msgid "The project or the device was changed since this test started. Run the test again for a current result."
+msgstr "Projektet eller enheten har ändrats sedan testet startade. Kör testet igen för ett aktuellt resultat."
+
+msgid "Not fully read"
+msgstr "Inte helt läst"
+
 msgid "Match: all compared memory bytes and properties match the device."
 msgstr "Matchning: alla jämförda minnesbyte och egenskaper matchar enheten."
 
@@ -1187,6 +1199,15 @@ msgstr "Filtertabell {address}"
 
 msgid "Object {object} property {property}"
 msgstr "Objekt {object} egenskap {property}"
+
+msgid "Not compared"
+msgstr "Inte jämförd"
+
+msgid "Object {object} function property {property}"
+msgstr "Objekt {object} funktionsegenskap {property}"
+
+msgid "The download calls this function of the device. The test does not call it, as that can change the device."
+msgstr "Programmeringen anropar den här funktionen i enheten. Testet anropar den inte, eftersom det kan ändra enheten."
 
 msgid "Filter devices (name, address)…"
 msgstr "Filtrera apparater (namn, adress)…"
@@ -1749,6 +1770,11 @@ msgstr "Aktiverad"
 msgid "Deactivated"
 msgstr "Inaktiverad"
 
+msgid "{count} group address now communicates in the clear:"
+msgid_plural "{count} group addresses now communicate in the clear:"
+msgstr[0] "{count} gruppadress kommunicerar nu okrypterat:"
+msgstr[1] "{count} gruppadresser kommunicerar nu okrypterat:"
+
 msgid "A group object that requires secure communication would end up on a group address in the clear."
 msgstr "Ett gruppobjekt som kräver säker kommunikation skulle hamna på en okrypterad gruppadress."
 
@@ -2100,6 +2126,9 @@ msgstr "Lägg till segment"
 
 msgid "Create group address {address}"
 msgstr "Skapa gruppadress {address}"
+
+msgid "Create group address {address} and link {target}"
+msgstr "Skapa gruppadress {address} och förbind {target}"
 
 msgid "Import group addresses"
 msgstr "Importera gruppadresser"
@@ -2886,6 +2915,17 @@ msgstr "Flytta mellangrupp"
 
 msgid "The group has no free group address."
 msgstr "Gruppen har ingen ledig gruppadress."
+
+msgid "There is no free group address left."
+msgstr "Det finns ingen ledig gruppadress kvar."
+
+msgid "The project has no such group object."
+msgstr "Projektet har inte detta gruppobjekt."
+
+msgid "{count} object got no group address:"
+msgid_plural "{count} objects got no group address:"
+msgstr[0] "{count} objekt fick ingen gruppadress:"
+msgstr[1] "{count} objekt fick ingen gruppadress:"
 
 msgid "The main group has no free middle group."
 msgstr "Huvudgruppen har ingen ledig mellangrupp."
@@ -5823,6 +5863,9 @@ msgstr "Ändringen sparades inte: det gick inte att skriva till projektfilen {pa
 
 msgid "The change was not saved: another editor has changed the project {path} since it was opened here. Open the project again to go on with its current state."
 msgstr "Ändringen sparades inte: en annan redigerare har ändrat projektet {path} sedan det öppnades här. Öppna projektet igen för att fortsätta med dess aktuella tillstånd."
+
+msgid "The Tool Key the device has now could not be stored in the project {path}: during the download, another editor has removed the device, or changed its key and the project password. Undo this there. Otherwise the device can only be reached after a factory reset."
+msgstr "Den Tool Key som enheten har nu kunde inte sparas i projektet {path}: under nedladdningen har en annan redigerare tagit bort enheten, eller ändrat dess nyckel och projektlösenordet. Ångra detta där. Annars kan enheten bara nås efter en fabriksåterställning."
 
 msgid "The project file {path} is write-protected, so changes cannot be saved. To edit the project, save it somewhere else with {save_as}."
 msgstr "Projektfilen {path} är skrivskyddad, så ändringar kan inte sparas. Spara projektet på en annan plats med {save_as} för att redigera det."

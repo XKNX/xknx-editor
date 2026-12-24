@@ -229,6 +229,18 @@ msgstr "Nedá sa spustiť: žiadne pripojenie KNX. Pripojte sa k bráne (ponuka 
 msgid "Not loaded: the device does not run this configuration, even if its memory matches. A full download loads these parts:"
 msgstr "Nenačítané: zariadenie túto konfiguráciu nevykonáva, aj keď jeho pamäť zodpovedá. Tieto časti načíta úplné nahratie:"
 
+msgid "Nothing was compared, so the test cannot tell whether the device matches."
+msgstr "Nič nebolo porovnané, test preto nemôže povedať, či zariadenie zodpovedá."
+
+msgid "Not everything could be compared. What was compared shows no configured difference."
+msgstr "Nebolo možné porovnať všetko. V tom, čo bolo porovnané, nie je žiadny nakonfigurovaný rozdiel."
+
+msgid "The project or the device was changed since this test started. Run the test again for a current result."
+msgstr "Projekt alebo zariadenie sa od spustenia tohto testu zmenili. Pre aktuálny výsledok spustite test znova."
+
+msgid "Not fully read"
+msgstr "Neprečítané celé"
+
 msgid "Match: all compared memory bytes and properties match the device."
 msgstr "Zhoda: všetky porovnané bajty pamäte a vlastnosti zodpovedajú zariadeniu."
 
@@ -296,6 +308,15 @@ msgstr "Filtrovacia tabuľka {address}"
 
 msgid "Object {object} property {property}"
 msgstr "Objekt {object} vlastnosť {property}"
+
+msgid "Not compared"
+msgstr "Neporovnané"
+
+msgid "Object {object} function property {property}"
+msgstr "Objekt {object} funkčná vlastnosť {property}"
+
+msgid "The download calls this function of the device. The test does not call it, as that can change the device."
+msgstr "Nahratie volá túto funkciu zariadenia. Test ju nevolá, pretože by to mohlo zariadenie zmeniť."
 
 msgid "Filter devices (name, address)…"
 msgstr "Filtrovať zariadenia (názov, adresa)…"
@@ -1641,6 +1662,12 @@ msgstr "Zabezpečenú skupinovú adresu je možné priradiť len zabezpečenému
 msgid "Not every device linked to this group address is commissioned securely, so it cannot be secured."
 msgstr "Nie všetky zariadenia prepojené s touto skupinovou adresou sa uvádzajú do prevádzky zabezpečene, preto ju nemožno zabezpečiť."
 
+msgid "{count} group address now communicates in the clear:"
+msgid_plural "{count} group addresses now communicate in the clear:"
+msgstr[0] "{count} skupinová adresa teraz komunikuje nešifrovane:"
+msgstr[1] "{count} skupinové adresy teraz komunikujú nešifrovane:"
+msgstr[2] "{count} skupinových adries teraz komunikuje nešifrovane:"
+
 msgid "A group object that requires secure communication would end up on a group address in the clear."
 msgstr "Skupinový objekt, ktorý vyžaduje zabezpečenú komunikáciu, by sa ocitol na nešifrovanej skupinovej adrese."
 
@@ -2143,6 +2170,9 @@ msgstr "Pridať segment"
 
 msgid "Create group address {address}"
 msgstr "Vytvoriť skupinovú adresu {address}"
+
+msgid "Create group address {address} and link {target}"
+msgstr "Vytvoriť skupinovú adresu {address} a prepojiť {target}"
 
 msgid "Import group addresses"
 msgstr "Importovať skupinové adresy"
@@ -2917,6 +2947,18 @@ msgstr "Presunúť strednú skupinu"
 
 msgid "The group has no free group address."
 msgstr "Skupina nemá voľnú skupinovú adresu."
+
+msgid "There is no free group address left."
+msgstr "Nie je už žiadna voľná skupinová adresa."
+
+msgid "The project has no such group object."
+msgstr "Projekt taký skupinový objekt nemá."
+
+msgid "{count} object got no group address:"
+msgid_plural "{count} objects got no group address:"
+msgstr[0] "{count} objekt nedostal skupinovú adresu:"
+msgstr[1] "{count} objekty nedostali skupinovú adresu:"
+msgstr[2] "{count} objektov nedostalo skupinovú adresu:"
 
 msgid "The main group has no free middle group."
 msgstr "Hlavná skupina nemá voľnú strednú skupinu."
@@ -5912,6 +5954,9 @@ msgstr "Zmena nebola uložená: do súboru projektu {path} sa nedá zapisovať. 
 
 msgid "The change was not saved: another editor has changed the project {path} since it was opened here. Open the project again to go on with its current state."
 msgstr "Zmena nebola uložená: iný editor zmenil projekt {path} od chvíle, keď tu bol otvorený. Otvorte projekt znova a pokračujte s jeho aktuálnym stavom."
+
+msgid "The Tool Key the device has now could not be stored in the project {path}: during the download, another editor has removed the device, or changed its key and the project password. Undo this there. Otherwise the device can only be reached after a factory reset."
+msgstr "Tool Key, ktorý má zariadenie teraz, sa nepodarilo uložiť do projektu {path}: počas sťahovania iný editor zariadenie odstránil alebo zmenil jeho kľúč a heslo projektu. Vráťte to tam späť. Inak bude zariadenie dostupné až po obnovení výrobných nastavení."
 
 msgid "The project file {path} is write-protected, so changes cannot be saved. To edit the project, save it somewhere else with {save_as}."
 msgstr "Súbor projektu {path} je chránený proti zápisu, preto sa zmeny nedajú uložiť. Ak chcete projekt upravovať, uložte ho na iné miesto pomocou {save_as}."

@@ -92,6 +92,7 @@ class _Editor:
             ),
             module_arguments=inputs.module_arguments,
             group_object_trees=inputs.group_object_trees,
+            outdated_couplers=inputs.outdated_couplers,
         )
         return dest
 

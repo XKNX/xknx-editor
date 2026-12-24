@@ -229,6 +229,18 @@ msgstr "Nu se poate executa: nicio conexiune KNX. Conectați-vă la un gateway (
 msgid "Not loaded: the device does not run this configuration, even if its memory matches. A full download loads these parts:"
 msgstr "Neîncărcat: dispozitivul nu rulează această configurație, chiar dacă memoria lui corespunde. O programare completă încarcă aceste părți:"
 
+msgid "Nothing was compared, so the test cannot tell whether the device matches."
+msgstr "Nu s-a comparat nimic, deci testul nu poate spune dacă dispozitivul corespunde."
+
+msgid "Not everything could be compared. What was compared shows no configured difference."
+msgstr "Nu s-a putut compara totul. Ce s-a comparat nu arată nicio diferență configurată."
+
+msgid "The project or the device was changed since this test started. Run the test again for a current result."
+msgstr "Proiectul sau dispozitivul a fost modificat de la începerea acestui test. Rulați din nou testul pentru un rezultat actual."
+
+msgid "Not fully read"
+msgstr "Citire incompletă"
+
 msgid "Match: all compared memory bytes and properties match the device."
 msgstr "Potrivire: toți octeții de memorie și toate proprietățile comparate corespund dispozitivului."
 
@@ -296,6 +308,15 @@ msgstr "Tabel de filtrare {address}"
 
 msgid "Object {object} property {property}"
 msgstr "Obiect {object} proprietate {property}"
+
+msgid "Not compared"
+msgstr "Necomparat"
+
+msgid "Object {object} function property {property}"
+msgstr "Obiect {object} proprietate de funcție {property}"
+
+msgid "The download calls this function of the device. The test does not call it, as that can change the device."
+msgstr "Programarea apelează această funcție a dispozitivului. Testul nu o apelează, deoarece acest lucru poate modifica dispozitivul."
 
 msgid "Filter devices (name, address)…"
 msgstr "Filtrare dispozitive (nume, adresă)…"
@@ -1641,6 +1662,12 @@ msgstr "O adresă de grup securizată poate fi atribuită numai unui tunel secur
 msgid "Not every device linked to this group address is commissioned securely, so it cannot be secured."
 msgstr "Nu toate dispozitivele legate de această adresă de grup sunt puse în funcțiune securizat, așa că ea nu poate fi securizată."
 
+msgid "{count} group address now communicates in the clear:"
+msgid_plural "{count} group addresses now communicate in the clear:"
+msgstr[0] "{count} adresă de grup comunică acum necriptat:"
+msgstr[1] "{count} adrese de grup comunică acum necriptat:"
+msgstr[2] "{count} de adrese de grup comunică acum necriptat:"
+
 msgid "A group object that requires secure communication would end up on a group address in the clear."
 msgstr "Un obiect de comunicare care necesită comunicare securizată ar ajunge pe o adresă de grup necriptată."
 
@@ -2143,6 +2170,9 @@ msgstr "Adăugare segment"
 
 msgid "Create group address {address}"
 msgstr "Creare adresa de grup {address}"
+
+msgid "Create group address {address} and link {target}"
+msgstr "Creare adresa de grup {address} și legare {target}"
 
 msgid "Import group addresses"
 msgstr "Import adrese de grup"
@@ -2917,6 +2947,18 @@ msgstr "Mutare grupă mediană"
 
 msgid "The group has no free group address."
 msgstr "Grupul nu are nicio adresă de grup liberă."
+
+msgid "There is no free group address left."
+msgstr "Nu mai există nicio adresă de grup liberă."
+
+msgid "The project has no such group object."
+msgstr "Proiectul nu are acest obiect de comunicare."
+
+msgid "{count} object got no group address:"
+msgid_plural "{count} objects got no group address:"
+msgstr[0] "{count} obiect nu a primit o adresă de grup:"
+msgstr[1] "{count} obiecte nu au primit o adresă de grup:"
+msgstr[2] "{count} de obiecte nu au primit o adresă de grup:"
 
 msgid "The main group has no free middle group."
 msgstr "Grupa principală nu are nicio grupă mediană liberă."
@@ -5912,6 +5954,9 @@ msgstr "Modificarea nu a fost salvată: nu s-a putut scrie în fișierul de proi
 
 msgid "The change was not saved: another editor has changed the project {path} since it was opened here. Open the project again to go on with its current state."
 msgstr "Modificarea nu a fost salvată: alt editor a modificat proiectul {path} de când a fost deschis aici. Deschideți din nou proiectul pentru a continua cu starea lui actuală."
+
+msgid "The Tool Key the device has now could not be stored in the project {path}: during the download, another editor has removed the device, or changed its key and the project password. Undo this there. Otherwise the device can only be reached after a factory reset."
+msgstr "Tool Key pe care dispozitivul o are acum nu a putut fi salvată în proiectul {path}: în timpul descărcării, alt editor a eliminat dispozitivul sau i-a modificat cheia și a schimbat parola proiectului. Anulați acest lucru acolo. Altfel, dispozitivul va putea fi accesat numai după o resetare la setările din fabrică."
 
 msgid "The project file {path} is write-protected, so changes cannot be saved. To edit the project, save it somewhere else with {save_as}."
 msgstr "Fișierul de proiect {path} este protejat la scriere, deci modificările nu pot fi salvate. Pentru a edita proiectul, salvați-l în altă parte cu {save_as}."

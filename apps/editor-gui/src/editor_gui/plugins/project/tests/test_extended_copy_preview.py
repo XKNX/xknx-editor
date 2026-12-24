@@ -616,15 +616,12 @@ def test_a_line_takes_no_more_segments_than_it_can_have(three: _Site) -> None:
     _refused(three, ids, options, S.COPY_LOST_SEGMENTS)
 
 
-def test_a_product_without_an_application_is_copied(
-    three: _Site, tmp_path: Path
-) -> None:
-    """As a power supply: it has no parameters and no group objects."""
-    proj = three.proj
-    first = _first(three)
+def add_supply(proj: ProjectService, first: Device, catalog: Path) -> int:
+    """A device without an application, as a power supply: it has no parameters and no group
+    objects. Its product is that of ``first``, in the ``catalog`` file."""
     program = first.hardware2program_ref_id
     supply_program = f"{program}-supply"
-    with contextlib.closing(sqlite3.connect(tmp_path / "c.xknxcatalog")) as db, db:
+    with contextlib.closing(sqlite3.connect(catalog)) as db, db:
         db.execute(
             "INSERT INTO hardware_programs"
             " (id, hardware_id, application_id, knxprod_path, registration_status)"
@@ -635,6 +632,14 @@ def test_a_product_without_an_application_is_copied(
     proj._catalog.refresh()  # pyright: ignore[reportPrivateUsage]
     supply = proj.add_device(first.product_ref_id, supply_program, "Supply", None)
     assert supply is not None
+    return supply
+
+
+def test_a_product_without_an_application_is_copied(
+    three: _Site, tmp_path: Path
+) -> None:
+    proj = three.proj
+    supply = add_supply(proj, _first(three), tmp_path / "c.xknxcatalog")
     preview = _check(
         three,
         three.sources[SourceKind.LINES][0],
@@ -811,7 +816,9 @@ def test_a_copy_has_no_key_serial_number_or_mark_of_the_original(
         device = proj.find_device_by_node_id(node)
         assert device is not None
         assert proj.set_secure_commissioning(device, True)
-        proj.set_tool_key_loaded(device)
+        stored = proj.device_keys(device)
+        assert stored is not None and stored.tool_key is not None
+        proj.set_tool_key_loaded(device, stored.tool_key)
         row = _row(proj, Device, node)
         security = ET.fromstring(row.extra_subtrees["Security"])
         security.set("SequenceNumber", f"12345{number}")

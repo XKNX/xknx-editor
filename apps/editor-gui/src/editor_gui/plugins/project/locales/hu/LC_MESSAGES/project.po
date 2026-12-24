@@ -229,6 +229,18 @@ msgstr "Nem futtatható: nincs KNX-kapcsolat. Csatlakozzon egy átjáróhoz ({me
 msgid "Not loaded: the device does not run this configuration, even if its memory matches. A full download loads these parts:"
 msgstr "Nincs betöltve: az eszköz nem futtatja ezt a konfigurációt, még ha a memóriája egyezik is. A teljes programozás betölti ezeket a részeket:"
 
+msgid "Nothing was compared, so the test cannot tell whether the device matches."
+msgstr "Semmi sem lett összehasonlítva, ezért a teszt nem tudja megmondani, hogy az eszköz egyezik-e."
+
+msgid "Not everything could be compared. What was compared shows no configured difference."
+msgstr "Nem lehetett mindent összehasonlítani. Az összehasonlított adatokban nincs konfigurált eltérés."
+
+msgid "The project or the device was changed since this test started. Run the test again for a current result."
+msgstr "A projekt vagy az eszköz megváltozott a teszt indítása óta. Az aktuális eredményhez futtassa újra a tesztet."
+
+msgid "Not fully read"
+msgstr "Nem teljesen beolvasva"
+
 msgid "Match: all compared memory bytes and properties match the device."
 msgstr "Egyezés: minden összehasonlított memóriabájt és tulajdonság egyezik az eszközzel."
 
@@ -296,6 +308,15 @@ msgstr "Szűrőtábla: {address}"
 
 msgid "Object {object} property {property}"
 msgstr "Objektum: {object}, tulajdonság: {property}"
+
+msgid "Not compared"
+msgstr "Nincs összehasonlítva"
+
+msgid "Object {object} function property {property}"
+msgstr "Objektum: {object}, függvénytulajdonság: {property}"
+
+msgid "The download calls this function of the device. The test does not call it, as that can change the device."
+msgstr "A programozás meghívja az eszköznek ezt a függvényét. A teszt nem hívja meg, mert az megváltoztathatja az eszközt."
 
 msgid "Filter devices (name, address)…"
 msgstr "Készülékek szűrése (név, cím)…"
@@ -1638,6 +1659,11 @@ msgstr "Biztonságos csoportcím csak biztonságosan üzembe helyezett készül�
 msgid "Not every device linked to this group address is commissioned securely, so it cannot be secured."
 msgstr "Nem minden, ehhez a csoportcímhez kapcsolt készülék van biztonságosan üzembe helyezve, ezért a csoportcím nem tehető biztonságossá."
 
+msgid "{count} group address now communicates in the clear:"
+msgid_plural "{count} group addresses now communicate in the clear:"
+msgstr[0] "{count} csoportcím mostantól titkosítás nélkül kommunikál:"
+msgstr[1] "{count} csoportcím mostantól titkosítás nélkül kommunikál:"
+
 msgid "A group object that requires secure communication would end up on a group address in the clear."
 msgstr "Egy biztonságos kommunikációt igénylő kommunikációs objektum titkosítatlan csoportcímre kerülne."
 
@@ -2139,6 +2165,9 @@ msgstr "Szakasz hozzáadása"
 
 msgid "Create group address {address}"
 msgstr "Csoportcím létrehozása: {address}"
+
+msgid "Create group address {address} and link {target}"
+msgstr "Csoportcím létrehozása és összekapcsolása: {address} → {target}"
 
 msgid "Import group addresses"
 msgstr "Csoportcímek importálása"
@@ -2913,6 +2942,17 @@ msgstr "Középcsoport áthelyezése"
 
 msgid "The group has no free group address."
 msgstr "A csoportban nincs szabad csoportcím."
+
+msgid "There is no free group address left."
+msgstr "Nincs több szabad csoportcím."
+
+msgid "The project has no such group object."
+msgstr "A projektben nincs ilyen kommunikációs objektum."
+
+msgid "{count} object got no group address:"
+msgid_plural "{count} objects got no group address:"
+msgstr[0] "{count} objektum nem kapott csoportcímet:"
+msgstr[1] "{count} objektum nem kapott csoportcímet:"
 
 msgid "The main group has no free middle group."
 msgstr "A főcsoportban nincs szabad középcsoport."
@@ -5851,6 +5891,9 @@ msgstr "A módosítás nem lett mentve: a(z) {path} projektfájl nem írható. E
 
 msgid "The change was not saved: another editor has changed the project {path} since it was opened here. Open the project again to go on with its current state."
 msgstr "A módosítás nem lett mentve: egy másik szerkesztő módosította a(z) {path} projektet, mióta itt megnyitották. Nyissa meg újra a projektet, hogy az aktuális állapotával folytathassa."
+
+msgid "The Tool Key the device has now could not be stored in the project {path}: during the download, another editor has removed the device, or changed its key and the project password. Undo this there. Otherwise the device can only be reached after a factory reset."
+msgstr "Az eszköz mostani Tool Key kulcsát nem sikerült menteni a(z) {path} projektbe: a letöltés közben egy másik szerkesztő eltávolította az eszközt, vagy megváltoztatta a kulcsát és a projekt jelszavát. Vonja vissza ezt ott. Különben az eszköz csak a gyári beállítások visszaállítása után érhető el."
 
 msgid "The project file {path} is write-protected, so changes cannot be saved. To edit the project, save it somewhere else with {save_as}."
 msgstr "A(z) {path} projektfájl írásvédett, ezért a módosítások nem menthetők. A projekt szerkesztéséhez mentse máshová a {save_as} paranccsal."

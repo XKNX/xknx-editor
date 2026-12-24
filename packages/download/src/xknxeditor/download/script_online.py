@@ -2,8 +2,9 @@
 
 from __future__ import annotations
 
+import asyncio
 from collections.abc import Callable, Coroutine
-from concurrent.futures import Future
+from concurrent.futures import CancelledError, Future
 from concurrent.futures import TimeoutError as FutureTimeout
 from typing import TYPE_CHECKING, Any, cast
 
@@ -16,7 +17,12 @@ from xknxeditor.prod.script.errors import (
     AbortRequested,
     HostError,
 )
-from xknxeditor.prod.script.texts import COAP_NOT_SUPPORTED, NOT_CONNECTED, dotnet_text
+from xknxeditor.prod.script.texts import (
+    CANCELED,
+    COAP_NOT_SUPPORTED,
+    NOT_CONNECTED,
+    dotnet_text,
+)
 
 from .programmer import (
     DEFAULT_MAX_APDU_LENGTH,
@@ -73,6 +79,9 @@ class OnlineSession:
         self._descriptor: int | None = None
         self._manager: ConnectionManager | None = None
         self._programmer: DeviceProgrammer | None = None
+        # A canceled connect() still closes its connection when the run ends: disconnect()
+        # waits for that, so the next operation does not start before.
+        self._changing = asyncio.Lock()
 
     @property
     def connected(self) -> bool:
@@ -93,6 +102,10 @@ class OnlineSession:
         return self._descriptor
 
     async def connect(self) -> None:
+        async with self._changing:
+            await self._connect()
+
+    async def _connect(self) -> None:
         if self._programmer is not None:
             return
         manager = management_session(
@@ -120,12 +133,16 @@ class OnlineSession:
                 DEFAULT_MAX_APDU_LENGTH, min(device_max, limit)
             )
         except BaseException:
-            await self.disconnect()
+            await self._disconnect()
             raise
         self._programmer = programmer
         self._descriptor = descriptor
 
     async def disconnect(self) -> None:
+        async with self._changing:
+            await self._disconnect()
+
+    async def _disconnect(self) -> None:
         manager, self._manager, self._programmer = self._manager, None, None
         self._descriptor = None
         if manager is not None:
@@ -202,6 +219,9 @@ class OnlineHost:
         while True:
             try:
                 return future.result(timeout=0.1)
+            except CancelledError:
+                # It has no text of its own, and the script's error is shown to the user.
+                raise HostError(CANCELED) from None
             except FutureTimeout:
                 if future.done():
                     return future.result()

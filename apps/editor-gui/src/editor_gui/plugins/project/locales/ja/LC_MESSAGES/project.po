@@ -1111,6 +1111,18 @@ msgstr "実行できません：KNX 接続がありません。ゲートウェ�
 msgid "Not loaded: the device does not run this configuration, even if its memory matches. A full download loads these parts:"
 msgstr "未ロード：メモリが一致していても、デバイスはこの設定を実行していません。完全ダウンロードで次の部分がロードされます："
 
+msgid "Nothing was compared, so the test cannot tell whether the device matches."
+msgstr "何も比較されなかったため、デバイスが一致するかどうかはこのテストでは判断できません。"
+
+msgid "Not everything could be compared. What was compared shows no configured difference."
+msgstr "一部は比較できませんでした。比較した範囲には、設定による違いはありません。"
+
+msgid "The project or the device was changed since this test started. Run the test again for a current result."
+msgstr "このテストの開始後に、プロジェクトまたはデバイスが変更されました。最新の結果を得るには、テストを再実行してください。"
+
+msgid "Not fully read"
+msgstr "読み取り不完全"
+
 msgid "Match: all compared memory bytes and properties match the device."
 msgstr "一致：比較したすべてのメモリバイトとプロパティがデバイスと一致します。"
 
@@ -1182,6 +1194,15 @@ msgstr "フィルターテーブル {address}"
 
 msgid "Object {object} property {property}"
 msgstr "オブジェクト {object} プロパティ {property}"
+
+msgid "Not compared"
+msgstr "未比較"
+
+msgid "Object {object} function property {property}"
+msgstr "オブジェクト {object} ファンクションプロパティ {property}"
+
+msgid "The download calls this function of the device. The test does not call it, as that can change the device."
+msgstr "ダウンロードはデバイスのこの機能を呼び出します。デバイスが変更される可能性があるため、テストでは呼び出しません。"
 
 msgid "Filter devices (name, address)…"
 msgstr "デバイスをフィルター（名前、アドレス）…"
@@ -1744,6 +1765,10 @@ msgstr "有効"
 msgid "Deactivated"
 msgstr "無効"
 
+msgid "{count} group address now communicates in the clear:"
+msgid_plural "{count} group addresses now communicate in the clear:"
+msgstr[0] "{count} 件のグループ・アドレスが暗号化されずに通信するようになりました："
+
 msgid "A group object that requires secure communication would end up on a group address in the clear."
 msgstr "セキュア通信が必要なグループ・オブジェクトが、暗号化されていないグループ・アドレスに割り当てられることになります。"
 
@@ -2094,6 +2119,9 @@ msgstr "セグメントを追加"
 
 msgid "Create group address {address}"
 msgstr "グループ・アドレス{address}を作成"
+
+msgid "Create group address {address} and link {target}"
+msgstr "グループ・アドレス{address}を作成して{target}にリンク"
 
 msgid "Import group addresses"
 msgstr "グループ・アドレスをインポート"
@@ -2880,6 +2908,16 @@ msgstr "中間グループを移動"
 
 msgid "The group has no free group address."
 msgstr "このグループには空いているグループアドレスがありません。"
+
+msgid "There is no free group address left."
+msgstr "空いているグループアドレスはもうありません。"
+
+msgid "The project has no such group object."
+msgstr "プロジェクトにこのグループ・オブジェクトはありません。"
+
+msgid "{count} object got no group address:"
+msgid_plural "{count} objects got no group address:"
+msgstr[0] "{count} 個のオブジェクトにグループ・アドレスが割り当てられませんでした:"
 
 msgid "The main group has no free middle group."
 msgstr "このメイングループには空いている中間グループがありません。"
@@ -5757,6 +5795,9 @@ msgstr "変更は保存されませんでした。プロジェクトファイル
 
 msgid "The change was not saved: another editor has changed the project {path} since it was opened here. Open the project again to go on with its current state."
 msgstr "変更は保存されませんでした。プロジェクト {path} は、ここで開いた後に別のエディターによって変更されています。現在の状態で作業を続けるには、プロジェクトを開き直してください。"
+
+msgid "The Tool Key the device has now could not be stored in the project {path}: during the download, another editor has removed the device, or changed its key and the project password. Undo this there. Otherwise the device can only be reached after a factory reset."
+msgstr "デバイスが現在使用している Tool Key をプロジェクト {path} に保存できませんでした。ダウンロード中に別のエディターがデバイスを削除したか、そのキーとプロジェクトのパスワードを変更しました。そのエディターで元に戻してください。戻さない場合、デバイスには工場出荷時リセット後にしかアクセスできません。"
 
 msgid "The project file {path} is write-protected, so changes cannot be saved. To edit the project, save it somewhere else with {save_as}."
 msgstr "プロジェクトファイル {path} は書き込み禁止のため、変更を保存できません。プロジェクトを編集するには、{save_as} で別の場所に保存してください。"

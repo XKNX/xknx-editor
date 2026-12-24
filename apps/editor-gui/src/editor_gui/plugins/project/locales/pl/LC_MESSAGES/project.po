@@ -1117,6 +1117,18 @@ msgstr "Nie można uruchomić: brak połączenia KNX. Należy połączyć się z
 msgid "Not loaded: the device does not run this configuration, even if its memory matches. A full download loads these parts:"
 msgstr "Niezaładowane: urządzenie nie wykonuje tej konfiguracji, nawet jeśli jego pamięć jest zgodna. Pełne programowanie załaduje te części:"
 
+msgid "Nothing was compared, so the test cannot tell whether the device matches."
+msgstr "Niczego nie porównano, więc test nie może stwierdzić, czy urządzenie jest zgodne."
+
+msgid "Not everything could be compared. What was compared shows no configured difference."
+msgstr "Nie wszystko udało się porównać. W porównanych danych nie ma skonfigurowanych różnic."
+
+msgid "The project or the device was changed since this test started. Run the test again for a current result."
+msgstr "Projekt lub urządzenie zmieniono od rozpoczęcia tego testu. Uruchom test ponownie, aby uzyskać aktualny wynik."
+
+msgid "Not fully read"
+msgstr "Odczyt niepełny"
+
 msgid "Match: all compared memory bytes and properties match the device."
 msgstr "Zgodność: wszystkie porównane bajty pamięci i właściwości są zgodne z urządzeniem."
 
@@ -1190,6 +1202,15 @@ msgstr "Tablica filtrów {address}"
 
 msgid "Object {object} property {property}"
 msgstr "Obiekt {object} właściwość {property}"
+
+msgid "Not compared"
+msgstr "Nie porównano"
+
+msgid "Object {object} function property {property}"
+msgstr "Obiekt {object} właściwość funkcyjna {property}"
+
+msgid "The download calls this function of the device. The test does not call it, as that can change the device."
+msgstr "Programowanie wywołuje tę funkcję urządzenia. Test jej nie wywołuje, ponieważ może to zmienić urządzenie."
 
 msgid "Filter devices (name, address)…"
 msgstr "Filtruj urządzenia (nazwa, adres)…"
@@ -1752,6 +1773,12 @@ msgstr "Aktywowane"
 msgid "Deactivated"
 msgstr "Dezaktywowane"
 
+msgid "{count} group address now communicates in the clear:"
+msgid_plural "{count} group addresses now communicate in the clear:"
+msgstr[0] "{count} adres grupowy komunikuje się teraz bez szyfrowania:"
+msgstr[1] "{count} adresy grupowe komunikują się teraz bez szyfrowania:"
+msgstr[2] "{count} adresów grupowych komunikuje się teraz bez szyfrowania:"
+
 msgid "A group object that requires secure communication would end up on a group address in the clear."
 msgstr "Obiekt grupy wymagający bezpiecznej komunikacji trafiłby na niezaszyfrowany adres grupowy."
 
@@ -2104,6 +2131,9 @@ msgstr "Dodaj segment"
 
 msgid "Create group address {address}"
 msgstr "Utwórz adres grupowy {address}"
+
+msgid "Create group address {address} and link {target}"
+msgstr "Utwórz adres grupowy {address} i połącz {target}"
 
 msgid "Import group addresses"
 msgstr "Importuj adresy grupowe"
@@ -2890,6 +2920,18 @@ msgstr "Przenieś grupę środkową"
 
 msgid "The group has no free group address."
 msgstr "Grupa nie ma wolnego adresu grupowego."
+
+msgid "There is no free group address left."
+msgstr "Nie ma już wolnego adresu grupowego."
+
+msgid "The project has no such group object."
+msgstr "Projekt nie ma tego obiektu grupy."
+
+msgid "{count} object got no group address:"
+msgid_plural "{count} objects got no group address:"
+msgstr[0] "{count} obiekt nie otrzymał adresu grupowego:"
+msgstr[1] "{count} obiekty nie otrzymały adresu grupowego:"
+msgstr[2] "{count} obiektów nie otrzymało adresu grupowego:"
 
 msgid "The main group has no free middle group."
 msgstr "Grupa główna nie ma wolnej grupy środkowej."
@@ -5885,6 +5927,9 @@ msgstr "Zmiana nie została zapisana: nie można zapisać pliku projektu {path}.
 
 msgid "The change was not saved: another editor has changed the project {path} since it was opened here. Open the project again to go on with its current state."
 msgstr "Zmiana nie została zapisana: inny edytor zmienił projekt {path} od czasu otwarcia go tutaj. Otwórz projekt ponownie, aby kontynuować pracę z jego aktualnym stanem."
+
+msgid "The Tool Key the device has now could not be stored in the project {path}: during the download, another editor has removed the device, or changed its key and the project password. Undo this there. Otherwise the device can only be reached after a factory reset."
+msgstr "Nie można było zapisać w projekcie {path} klucza Tool Key, który urządzenie ma teraz: podczas pobierania inny edytor usunął urządzenie albo zmienił jego klucz i hasło projektu. Cofnij to w tamtym edytorze. W przeciwnym razie urządzenie będzie dostępne dopiero po przywróceniu ustawień fabrycznych."
 
 msgid "The project file {path} is write-protected, so changes cannot be saved. To edit the project, save it somewhere else with {save_as}."
 msgstr "Plik projektu {path} jest chroniony przed zapisem, więc zmian nie można zapisać. Aby edytować projekt, zapisz go w innym miejscu za pomocą {save_as}."

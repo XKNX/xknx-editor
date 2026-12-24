@@ -69,6 +69,7 @@ Plugins that need to interact (e.g. the Monitor listening to the CEMI frames of 
 
 - Add new `KnxGuiApp` members to the matching module in `editor_gui/app/`. Declare the attributes and methods they use from other app modules in `Declared` under `TYPE_CHECKING`.
 - All user-facing strings must be defined in each plugin's `strings.py` (or the `src/editor_gui/strings/` package for app-wide strings, `widgets/strings.py` for shared widgets) for i18n support
+- Start a worker thread the user would miss when the app exits (an import, an export, a backup) with `editor_gui.running_tasks.start` (or `running` around the work, `run_background` does it): exiting asks about it first and then cancels it or waits for it.
 - Panels hold their own internal state; shared state is accessed via dependency-injected callbacks
 - Catalog stores immutable templates; project stores device instances with overrides
 - Catalog search results must distinguish file and application variants directly in the table: show filename, program number/version, mask version, size and update date alongside name, manufacturer and order numbers. Expose all remaining metadata in selectable details.

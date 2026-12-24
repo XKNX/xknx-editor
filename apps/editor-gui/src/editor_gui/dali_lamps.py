@@ -43,16 +43,21 @@ class LampNumbers:
         return run
 
     def expecting[P, T](
-        self, node_id: int, line: int, version: int, op: Callable[[P], Awaitable[T]]
+        self,
+        node_id: int,
+        line: int,
+        version: int,
+        op: Callable[[P], Awaitable[T]],
+        outdated: str = "",
     ) -> Callable[[P], Coroutine[Any, Any, T]]:
         """``op``, planned for the lamps' numbers of ``version``: refused when they may have
-        changed while it waited in the queue."""
+        changed while it waited in the queue, with the reason ``outdated``."""
 
         async def run(programmer: P) -> T:
             from editor_gui.plugins.project.strings import S
 
             if self.version(node_id, line) != version:
-                raise ValueError(S.DALI_SCAN_OUTDATED)
+                raise ValueError(outdated or S.DALI_SCAN_OUTDATED)
             return await op(programmer)
 
         return run

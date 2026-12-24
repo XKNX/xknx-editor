@@ -102,7 +102,12 @@ def build_project_model(
     Digests are keyed by device ID and evaluated object numbers by project object ID.
     """
     return _Builder(
-        source, digests, numbers, inputs.group_object_trees, inputs.module_arguments
+        source,
+        digests,
+        numbers,
+        inputs.group_object_trees,
+        inputs.module_arguments,
+        inputs.outdated_couplers,
     ).build(tool_version=tool_version, language_code=language_code)
 
 
@@ -290,15 +295,18 @@ class _Builder:
         trees: Mapping[int, str] | None = None,
         module_arguments: Mapping[int, Mapping[str, Sequence[tuple[str, str]]]]
         | None = None,
+        outdated_couplers: frozenset[int] = frozenset(),
     ) -> None:
         """``trees`` and ``module_arguments`` (by device id) are the evaluated group object
         trees and module instance arguments the export writes for a device instead of what it
-        stored (see :class:`.export_inputs.ExportInputs`)."""
+        stored, ``outdated_couplers`` those it writes as not loaded with their group
+        communication (see :class:`.export_inputs.ExportInputs`)."""
         self.source = source
         self.digests = digests
         self.numbers = numbers
         self.trees = trees or {}
         self.module_arguments = module_arguments or {}
+        self.outdated_couplers = outdated_couplers
         self.com_objects: dict[int, list[ComObjectRow]] = defaultdict(list)
         for co in source.com_objects:
             self.com_objects[co.device_id].append(co)
@@ -504,7 +512,8 @@ class _Builder:
             last_download=row.last_download,
             individual_address_loaded=row.individual_address_loaded,
             application_program_loaded=row.application_program_loaded,
-            communication_part_loaded=row.communication_part_loaded,
+            communication_part_loaded=row.communication_part_loaded
+            and row.id not in self.outdated_couplers,
             medium_config_loaded=row.medium_config_loaded,
             parameters_loaded=row.parameters_loaded,
         )

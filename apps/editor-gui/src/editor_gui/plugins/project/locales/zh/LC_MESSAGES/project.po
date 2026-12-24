@@ -1111,6 +1111,18 @@ msgstr "无法运行：没有 KNX 连接。请连接到网关（“{menu}”菜�
 msgid "Not loaded: the device does not run this configuration, even if its memory matches. A full download loads these parts:"
 msgstr "未加载：即使内存一致，设备也未运行此配置。完整下载会加载以下部分："
 
+msgid "Nothing was compared, so the test cannot tell whether the device matches."
+msgstr "未进行任何比较，因此测试无法判断设备是否匹配。"
+
+msgid "Not everything could be compared. What was compared shows no configured difference."
+msgstr "并非所有内容都能比较。已比较的内容没有配置差异。"
+
+msgid "The project or the device was changed since this test started. Run the test again for a current result."
+msgstr "此测试开始后，项目或设备已更改。请重新运行测试以获得最新结果。"
+
+msgid "Not fully read"
+msgstr "未完全读取"
+
 msgid "Match: all compared memory bytes and properties match the device."
 msgstr "匹配：所有比较的内存字节和属性均与设备一致。"
 
@@ -1181,6 +1193,15 @@ msgstr "过滤表 {address}"
 
 msgid "Object {object} property {property}"
 msgstr "对象 {object} 属性 {property}"
+
+msgid "Not compared"
+msgstr "未比较"
+
+msgid "Object {object} function property {property}"
+msgstr "对象 {object} 功能属性 {property}"
+
+msgid "The download calls this function of the device. The test does not call it, as that can change the device."
+msgstr "下载会调用设备的此功能。测试不会调用它，因为这可能会更改设备。"
 
 msgid "Filter devices (name, address)…"
 msgstr "过滤设备（名称、地址）…"
@@ -1743,6 +1764,10 @@ msgstr "已激活"
 msgid "Deactivated"
 msgstr "已停用"
 
+msgid "{count} group address now communicates in the clear:"
+msgid_plural "{count} group addresses now communicate in the clear:"
+msgstr[0] "{count} 个组地址现在以明文通信："
+
 msgid "A group object that requires secure communication would end up on a group address in the clear."
 msgstr "需要安全通信的组对象将被放到明文组地址上。"
 
@@ -2093,6 +2118,9 @@ msgstr "添加段"
 
 msgid "Create group address {address}"
 msgstr "创建组地址 {address}"
+
+msgid "Create group address {address} and link {target}"
+msgstr "创建组地址 {address} 并链接 {target}"
 
 msgid "Import group addresses"
 msgstr "导入组地址"
@@ -2879,6 +2907,16 @@ msgstr "移动中间组"
 
 msgid "The group has no free group address."
 msgstr "该组没有空闲的组地址。"
+
+msgid "There is no free group address left."
+msgstr "已没有空闲的组地址。"
+
+msgid "The project has no such group object."
+msgstr "项目中没有此组对象。"
+
+msgid "{count} object got no group address:"
+msgid_plural "{count} objects got no group address:"
+msgstr[0] "{count} 个对象未获得组地址："
 
 msgid "The main group has no free middle group."
 msgstr "该主组没有空闲的中间组。"
@@ -5756,6 +5794,9 @@ msgstr "更改未保存：无法写入项目文件 {path}。请检查磁盘后�
 
 msgid "The change was not saved: another editor has changed the project {path} since it was opened here. Open the project again to go on with its current state."
 msgstr "更改未保存：项目 {path} 在此处打开后已被另一个编辑器更改。请重新打开项目，以便从其当前状态继续。"
+
+msgid "The Tool Key the device has now could not be stored in the project {path}: during the download, another editor has removed the device, or changed its key and the project password. Undo this there. Otherwise the device can only be reached after a factory reset."
+msgstr "无法将设备当前使用的 Tool Key 保存到项目 {path}：下载期间，另一个编辑器删除了该设备，或更改了其密钥和项目密码。请在那个编辑器中撤消此操作。否则，只有在恢复出厂设置后才能访问该设备。"
 
 msgid "The project file {path} is write-protected, so changes cannot be saved. To edit the project, save it somewhere else with {save_as}."
 msgstr "项目文件 {path} 受写保护，因此无法保存更改。要编辑项目，请使用 {save_as} 将其保存到其他位置。"

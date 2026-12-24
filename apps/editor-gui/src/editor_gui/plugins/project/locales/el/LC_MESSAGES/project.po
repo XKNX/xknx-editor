@@ -1114,6 +1114,18 @@ msgstr "Δεν είναι δυνατή η εκτέλεση: δεν υπάρχε�
 msgid "Not loaded: the device does not run this configuration, even if its memory matches. A full download loads these parts:"
 msgstr "Μη φορτισμένο: η συσκευή δεν εκτελεί αυτή τη διαμόρφωση, ακόμη κι αν η μνήμη της συμφωνεί. Μια πλήρης φόρτιση φορτίζει αυτά τα μέρη:"
 
+msgid "Nothing was compared, so the test cannot tell whether the device matches."
+msgstr "Δεν συγκρίθηκε τίποτα, επομένως η δοκιμή δεν μπορεί να δείξει αν η συσκευή συμφωνεί."
+
+msgid "Not everything could be compared. What was compared shows no configured difference."
+msgstr "Δεν ήταν δυνατή η σύγκριση όλων. Όσα συγκρίθηκαν δεν δείχνουν καμία διαμορφωμένη διαφορά."
+
+msgid "The project or the device was changed since this test started. Run the test again for a current result."
+msgstr "Το έργο ή η συσκευή άλλαξε από την έναρξη αυτής της δοκιμής. Εκτελέστε ξανά τη δοκιμή για ένα τρέχον αποτέλεσμα."
+
+msgid "Not fully read"
+msgstr "Μη πλήρης ανάγνωση"
+
 msgid "Match: all compared memory bytes and properties match the device."
 msgstr "Συμφωνία: όλα τα συγκρινόμενα byte μνήμης και οι ιδιότητες συμφωνούν με τη συσκευή."
 
@@ -1187,6 +1199,15 @@ msgstr "Πίνακας φίλτρου {address}"
 
 msgid "Object {object} property {property}"
 msgstr "Αντικείμενο {object} ιδιότητα {property}"
+
+msgid "Not compared"
+msgstr "Δεν συγκρίθηκε"
+
+msgid "Object {object} function property {property}"
+msgstr "Αντικείμενο {object} ιδιότητα λειτουργίας {property}"
+
+msgid "The download calls this function of the device. The test does not call it, as that can change the device."
+msgstr "Η φόρτιση καλεί αυτή τη λειτουργία της συσκευής. Η δοκιμή δεν την καλεί, επειδή αυτό μπορεί να αλλάξει τη συσκευή."
 
 msgid "Filter devices (name, address)…"
 msgstr "Φιλτράρισμα συσκευών (όνομα, διεύθυνση)…"
@@ -1749,6 +1770,11 @@ msgstr "Ενεργοποιημένη"
 msgid "Deactivated"
 msgstr "Απενεργοποιημένη"
 
+msgid "{count} group address now communicates in the clear:"
+msgid_plural "{count} group addresses now communicate in the clear:"
+msgstr[0] "{count} διεύθυνση ομάδας επικοινωνεί πλέον χωρίς κρυπτογράφηση:"
+msgstr[1] "{count} διευθύνσεις ομάδων επικοινωνούν πλέον χωρίς κρυπτογράφηση:"
+
 msgid "A group object that requires secure communication would end up on a group address in the clear."
 msgstr "Ένα αντικείμενο επικοινωνίας που απαιτεί ασφαλή επικοινωνία θα κατέληγε σε μη κρυπτογραφημένη διεύθυνση ομάδας."
 
@@ -2100,6 +2126,9 @@ msgstr "Προσθήκη τμήματος"
 
 msgid "Create group address {address}"
 msgstr "Δημιουργία διεύθυνσης ομάδας {address}"
+
+msgid "Create group address {address} and link {target}"
+msgstr "Δημιουργία διεύθυνσης ομάδας {address} και σύνδεση με {target}"
 
 msgid "Import group addresses"
 msgstr "Εισαγωγή διευθύνσεων ομάδων"
@@ -2886,6 +2915,17 @@ msgstr "Μετακίνηση μεσαίας ομάδας"
 
 msgid "The group has no free group address."
 msgstr "Η ομάδα δεν έχει ελεύθερη διεύθυνση ομάδας."
+
+msgid "There is no free group address left."
+msgstr "Δεν υπάρχει πλέον ελεύθερη διεύθυνση ομάδας."
+
+msgid "The project has no such group object."
+msgstr "Το έργο δεν έχει αυτό το αντικείμενο επικοινωνίας."
+
+msgid "{count} object got no group address:"
+msgid_plural "{count} objects got no group address:"
+msgstr[0] "{count} αντικείμενο δεν πήρε διεύθυνση ομάδας:"
+msgstr[1] "{count} αντικείμενα δεν πήραν διεύθυνση ομάδας:"
 
 msgid "The main group has no free middle group."
 msgstr "Η κύρια ομάδα δεν έχει ελεύθερη μεσαία ομάδα."
@@ -5826,6 +5866,9 @@ msgstr "Η αλλαγή δεν αποθηκεύτηκε: δεν ήταν δυν�
 
 msgid "The change was not saved: another editor has changed the project {path} since it was opened here. Open the project again to go on with its current state."
 msgstr "Η αλλαγή δεν αποθηκεύτηκε: ένας άλλος επεξεργαστής έχει αλλάξει το έργο {path} από τότε που ανοίχτηκε εδώ. Ανοίξτε ξανά το έργο για να συνεχίσετε με την τρέχουσα κατάστασή του."
+
+msgid "The Tool Key the device has now could not be stored in the project {path}: during the download, another editor has removed the device, or changed its key and the project password. Undo this there. Otherwise the device can only be reached after a factory reset."
+msgstr "Το Tool Key που έχει τώρα η συσκευή δεν ήταν δυνατό να αποθηκευτεί στο έργο {path}: κατά τη λήψη, ένας άλλος επεξεργαστής αφαίρεσε τη συσκευή ή άλλαξε το κλειδί της και τον κωδικό πρόσβασης του έργου. Αναιρέστε το εκεί. Διαφορετικά, η συσκευή θα είναι προσβάσιμη μόνο μετά από επαναφορά εργοστασιακών ρυθμίσεων."
 
 msgid "The project file {path} is write-protected, so changes cannot be saved. To edit the project, save it somewhere else with {save_as}."
 msgstr "Το αρχείο έργου {path} έχει προστασία εγγραφής, επομένως οι αλλαγές δεν μπορούν να αποθηκευτούν. Για να επεξεργαστείτε το έργο, αποθηκεύστε το σε άλλη θέση με {save_as}."

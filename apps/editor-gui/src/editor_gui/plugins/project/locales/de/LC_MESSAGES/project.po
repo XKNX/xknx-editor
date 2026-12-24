@@ -238,6 +238,18 @@ msgstr ""
 msgid "Not loaded: the device does not run this configuration, even if its memory matches. A full download loads these parts:"
 msgstr "Nicht geladen: Das Gerät führt diese Konfiguration nicht aus, auch wenn sein Speicher übereinstimmt. Eine vollständige Programmierung lädt diese Teile:"
 
+msgid "Nothing was compared, so the test cannot tell whether the device matches."
+msgstr "Es wurde nichts verglichen. Der Test kann daher nicht sagen, ob das Gerät übereinstimmt."
+
+msgid "Not everything could be compared. What was compared shows no configured difference."
+msgstr "Nicht alles konnte verglichen werden. Was verglichen wurde, zeigt keinen konfigurierten Unterschied."
+
+msgid "The project or the device was changed since this test started. Run the test again for a current result."
+msgstr "Das Projekt oder das Gerät wurde seit dem Start dieses Tests geändert. Für ein aktuelles Ergebnis den Test erneut ausführen."
+
+msgid "Not fully read"
+msgstr "Unvollständig gelesen"
+
 msgid "Match: all compared memory bytes and properties match the device."
 msgstr "Übereinstimmung: Alle verglichenen Speicherbytes und Eigenschaften stimmen mit dem Gerät überein."
 
@@ -325,6 +337,15 @@ msgstr "Filtertabelle {address}"
 
 msgid "Object {object} property {property}"
 msgstr "Objekt {object} Eigenschaft {property}"
+
+msgid "Not compared"
+msgstr "Nicht verglichen"
+
+msgid "Object {object} function property {property}"
+msgstr "Objekt {object} Funktionseigenschaft {property}"
+
+msgid "The download calls this function of the device. The test does not call it, as that can change the device."
+msgstr "Die Programmierung ruft diese Funktion des Geräts auf. Der Test ruft sie nicht auf, da das das Gerät verändern kann."
 
 msgid "Filter devices (name, address)…"
 msgstr "Geräte filtern (Name, Adresse)…"
@@ -1730,6 +1751,11 @@ msgstr "Eine gesicherte Gruppenadresse kann nur einem gesicherten Tunnel eines G
 msgid "Not every device linked to this group address is commissioned securely, so it cannot be secured."
 msgstr "Nicht alle mit dieser Gruppenadresse verbundenen Geräte werden sicher in Betrieb genommen, daher kann sie nicht gesichert werden."
 
+msgid "{count} group address now communicates in the clear:"
+msgid_plural "{count} group addresses now communicate in the clear:"
+msgstr[0] "{count} Gruppenadresse kommuniziert jetzt unverschlüsselt:"
+msgstr[1] "{count} Gruppenadressen kommunizieren jetzt unverschlüsselt:"
+
 msgid "A group object that requires secure communication would end up on a group address in the clear."
 msgstr "Ein Kommunikationsobjekt, das sichere Kommunikation erfordert, käme auf eine unverschlüsselte Gruppenadresse."
 
@@ -2236,6 +2262,9 @@ msgstr "Segment hinzufügen"
 
 msgid "Create group address {address}"
 msgstr "Gruppenadresse {address} anlegen"
+
+msgid "Create group address {address} and link {target}"
+msgstr "Gruppenadresse {address} anlegen und mit {target} verbinden"
 
 msgid "Import group addresses"
 msgstr "Gruppenadressen importieren"
@@ -3010,6 +3039,17 @@ msgstr "Mittelgruppe verschieben"
 
 msgid "The group has no free group address."
 msgstr "Die Gruppe hat keine freie Gruppenadresse."
+
+msgid "There is no free group address left."
+msgstr "Es ist keine Gruppenadresse mehr frei."
+
+msgid "The project has no such group object."
+msgstr "Das Projekt enthält dieses Kommunikationsobjekt nicht."
+
+msgid "{count} object got no group address:"
+msgid_plural "{count} objects got no group address:"
+msgstr[0] "{count} Objekt hat keine Gruppenadresse bekommen:"
+msgstr[1] "{count} Objekte haben keine Gruppenadresse bekommen:"
 
 msgid "The main group has no free middle group."
 msgstr "Die Hauptgruppe hat keine freie Mittelgruppe."
@@ -5954,6 +5994,9 @@ msgstr "Die Änderung wurde nicht gespeichert: Die Projektdatei {path} konnte ni
 
 msgid "The change was not saved: another editor has changed the project {path} since it was opened here. Open the project again to go on with its current state."
 msgstr "Die Änderung wurde nicht gespeichert: Ein anderer Editor hat das Projekt {path} geändert, seit es hier geöffnet wurde. Öffnen Sie das Projekt erneut, um mit dem aktuellen Stand weiterzuarbeiten."
+
+msgid "The Tool Key the device has now could not be stored in the project {path}: during the download, another editor has removed the device, or changed its key and the project password. Undo this there. Otherwise the device can only be reached after a factory reset."
+msgstr "Der Tool Key, den das Gerät jetzt hat, konnte nicht im Projekt {path} gespeichert werden: Während des Downloads hat ein anderer Editor das Gerät entfernt oder dessen Schlüssel und das Projektpasswort geändert. Machen Sie das dort rückgängig. Sonst ist das Gerät erst nach einem Zurücksetzen auf Werkseinstellungen wieder erreichbar."
 
 msgid "The project file {path} is write-protected, so changes cannot be saved. To edit the project, save it somewhere else with {save_as}."
 msgstr "Die Projektdatei {path} ist schreibgeschützt, Änderungen können deshalb nicht gespeichert werden. Um das Projekt zu bearbeiten, speichern Sie es mit {save_as} an einem anderen Ort."

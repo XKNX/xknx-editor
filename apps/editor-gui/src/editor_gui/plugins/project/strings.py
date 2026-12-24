@@ -57,6 +57,15 @@ class ProjectStrings:
         )
 
     @property
+    def WRITE_ERROR_KEY_NOT_STORED(self) -> str:
+        return _(
+            "The Tool Key the device has now could not be stored in the project {path}: during "
+            "the download, another editor has removed the device, or changed its key and the "
+            "project password. Undo this there. Otherwise the device can only be reached after "
+            "a factory reset."
+        )
+
+    @property
     def PROJECT_READ_ONLY(self) -> str:
         return _(
             "The project file {path} is write-protected, so changes cannot be saved. "
@@ -5269,6 +5278,45 @@ class ProjectStrings:
         return _("Match: all compared memory bytes and properties match the device.")
 
     @property
+    def PREFLIGHT_NOTHING_COMPARED(self) -> str:
+        return _(
+            "Nothing was compared, so the test cannot tell whether the device matches."
+        )
+
+    @property
+    def PREFLIGHT_INCOMPLETE(self) -> str:
+        return _(
+            "Not everything could be compared. What was compared shows no configured "
+            "difference."
+        )
+
+    @property
+    def PREFLIGHT_OUTDATED(self) -> str:
+        return _(
+            "The project or the device was changed since this test started. Run the test "
+            "again for a current result."
+        )
+
+    @property
+    def PREFLIGHT_STATUS_NOT_READ(self) -> str:
+        return _("Not fully read")
+
+    @property
+    def PREFLIGHT_STATUS_NOT_COMPARED(self) -> str:
+        return _("Not compared")
+
+    @property
+    def PREFLIGHT_FUNCTION_LABEL(self) -> str:
+        return _("Object {object} function property {property}")
+
+    @property
+    def PREFLIGHT_FUNCTION_TOOLTIP(self) -> str:
+        return _(
+            "The download calls this function of the device. The test does not call it, "
+            "as that can change the device."
+        )
+
+    @property
     def PREFLIGHT_NOT_LOADED(self) -> str:
         # The parts with their load states follow in the next lines.
         return _(
@@ -5937,6 +5985,21 @@ class ProjectStrings:
     @property
     def GA_RENUMBER_FAILED(self) -> str:
         return _("Invalid address or already in use.")
+
+    def GA_CREATE_NOT_LINKED(self, count: int) -> str:
+        return _.plural(
+            "{count} object got no group address:",
+            "{count} objects got no group address:",
+            count,
+        )
+
+    @property
+    def GA_CREATE_NONE_FREE(self) -> str:
+        return _("There is no free group address left.")
+
+    @property
+    def GA_CREATE_NOT_IN_PROJECT(self) -> str:
+        return _("The project has no such group object.")
 
     @property
     def GA_SECURITY(self) -> str:
@@ -6962,6 +7025,13 @@ class ProjectStrings:
     def SECURE_COMMISSIONING_OFF(self) -> str:
         return _("Deactivated")
 
+    def GA_NO_LONGER_SECURED(self, count: int) -> str:
+        return _.plural(
+            "{count} group address now communicates in the clear:",
+            "{count} group addresses now communicate in the clear:",
+            count,
+        )
+
     @property
     def GA_SECURE_REQUIRED(self) -> str:
         return _(
@@ -7669,6 +7739,10 @@ class ProjectStrings:
     @property
     def HISTORY_EV_CREATE_GA(self) -> str:
         return _("Create group address {address}")
+
+    @property
+    def HISTORY_EV_CREATE_AND_LINK_GA(self) -> str:
+        return _("Create group address {address} and link {target}")
 
     @property
     def HISTORY_EV_IMPORT_GAS(self) -> str:

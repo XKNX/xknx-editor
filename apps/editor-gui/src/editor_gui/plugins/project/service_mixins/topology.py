@@ -32,6 +32,7 @@ from xknxeditor.proj.core.bus_load import BusLoad, Hardware
 from xknxeditor.proj.core.coupler_rules import (
     COUPLER_MASKS,
     CouplerDevice,
+    PlacementRules,
     couples_line,
     has_medium_on_both_sides,
 )
@@ -40,7 +41,6 @@ from xknxeditor.proj.core.medium import (
     MEDIUM_RF,
     MEDIUM_TP,
     MediumError,
-    device_fits,
     medium_name,
 )
 
@@ -891,15 +891,12 @@ class TopologyMixin(Declared):
         lacks or lists without media is not checked."""
         if not hardware2program_ref_id:
             return
-        profile = self._catalog.program_media(hardware2program_ref_id)
         target = self.segment_medium(segment_id)
-        if profile is None or target is None:
+        if target is None:
             return
-        media, coupler = profile
         medium, main = target
-        device = (
-            self._coupler_device(hardware2program_ref_id) if check_couplers else None
-        )
+        rules = self.placement_rules(hardware2program_ref_id)
+        device = rules.coupler if check_couplers else None
         if device is not None and self._pid is not None:
             _couplers, ip_routers = self._device_roles()
             self._svc.check_coupler(
@@ -911,10 +908,18 @@ class TopologyMixin(Declared):
                 moving=moving,
                 line_names=self._line_names(),
             )
-        if coupler or not media or device_fits(medium, media):
+        if rules.fits(medium):
             return
         raise MediumError(
             "device_line_medium" if main else "device_segment_medium", device=label
+        )
+
+    def placement_rules(self, hardware2program_ref_id: str | None) -> PlacementRules:
+        """What :meth:`check_device_medium` goes by for a device of the program, also to check
+        it in a topology that is only planned."""
+        return PlacementRules(
+            frozenset(self._device_media(hardware2program_ref_id)),
+            self._coupler_device(hardware2program_ref_id),
         )
 
     def _check_line_medium(self, node_id: int, address: str) -> None:

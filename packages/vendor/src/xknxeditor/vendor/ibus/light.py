@@ -144,8 +144,22 @@ _OUTPUT_ACTIONS = (
     _DEACTIVATE,
     Action("enable_calibration", "Enable Calibration"),
     Action("disable_calibration", "Disable Calibration"),
-    Action("artificial_light_calibration", "Start Artificial Light Calibration"),
-    Action("daylight_calibration", "Start Daylight Calibration"),
+    Action(
+        "artificial_light_calibration",
+        "Start Artificial Light Calibration",
+        confirm=(
+            "The output is calibrated for artificial light, which replaces the stored "
+            "calibration. Continue?"
+        ),
+    ),
+    Action(
+        "daylight_calibration",
+        "Start Daylight Calibration",
+        confirm=(
+            "The output is calibrated for daylight, which replaces the stored "
+            "calibration. Continue?"
+        ),
+    ),
     Action(
         "write_setpoint", "Write Setpoint", (_percent_param("setpoint", "Setpoint"),)
     ),

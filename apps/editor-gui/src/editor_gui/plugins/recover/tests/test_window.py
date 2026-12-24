@@ -10,6 +10,7 @@ from typing import Any
 import pytest
 
 from editor_gui.plugins.recover import service as recover_service
+from editor_gui.plugins.recover.service import Verification
 from editor_gui.plugins.recover.strings import S
 from editor_gui.strings import S as APP_S
 from xknxeditor.download.preflight import PreflightReport, SegmentDiff
@@ -254,7 +255,9 @@ def test_a_device_that_holds_a_loaded_key_stays_and_the_row_says_why(
     (device,) = window.project.devices
     window.project.set_project_password("test")
     assert window.project.set_secure_commissioning(device, True)
-    window.project.set_tool_key_loaded(device)
+    stored = window.project.device_keys(device)
+    assert stored is not None and stored.tool_key is not None
+    window.project.set_tool_key_loaded(device, stored.tool_key)
 
     def search(device: RecoveredDevice, *_args: Any, **_kwargs: Any) -> RecoveredDevice:
         return dataclasses.replace(device, parameters=RecoveredParameters({}, []))
@@ -278,7 +281,8 @@ def test_reading_again_keeps_the_earlier_result_when_the_device_does_not_answer(
 ) -> None:
     window.read(d3=KNOWN, d4=KNOWN)
     earlier = window.entry("1.1.3").recovered
-    window.entry("1.1.3").verify_changed = window.entry("1.1.4").verify_changed = 0
+    checked = Verification.of(PreflightReport((), ()))
+    window.entry("1.1.3").verification = window.entry("1.1.4").verification = checked
     window.bus.before_read = _raise("1.1.3", TimeoutError("no answer"))
     window.click(S.BTN_RECOVER_SELECTED)
     window.finish()
@@ -288,8 +292,8 @@ def test_reading_again_keeps_the_earlier_result_when_the_device_does_not_answer(
     assert any(why in shown for shown in window.texts)
     assert window.entry("1.1.4").kept_reason is None
     # What Verify found belongs to the result it checked.
-    assert window.entry("1.1.3").verify_changed == 0
-    assert window.entry("1.1.4").verify_changed is None
+    assert window.entry("1.1.3").verification is checked
+    assert window.entry("1.1.4").verification is None
     # It is a result like before, and adding it does not hide the reason.
     window.open("A")
     window.click(S.BTN_ADD_MERGE)
@@ -329,6 +333,149 @@ def test_an_incomplete_result_does_not_replace_a_complete_one(window: Window) ->
     assert any(S.KEPT_COMPLETE in shown for shown in window.texts)
 
 
+_UNREAD = ("association table", "memory segment M-0008_A-7072-21-0000_AS-4400")
+_UNREAD_TEXT = S.DETAIL_UNREAD % {
+    "what": f"{S.UNREAD_LINKS}, {S.UNREAD_MEMORY % {'name': 'AS-4400'}}"
+}
+
+
+def _row(window: Window, address: str) -> tuple[str, str]:
+    """The state and the details the window shows for a device."""
+    window.frame()
+    entry = window.entry(address)
+    state, detail = (
+        window.service.entry_state(entry),
+        window.service.entry_detail(entry),
+    )
+    assert {state, detail} <= set(window.texts)
+    return state, detail
+
+
+def test_the_row_names_what_could_not_be_read(window: Window) -> None:
+    window.bus.unread["1.1.4"] = _UNREAD
+    window.read(d3=KNOWN, d4=KNOWN)
+    state, detail = _row(window, "1.1.3")
+    assert state == S.STATE_RECOVERED and "Could not be read" not in detail
+    state, detail = _row(window, "1.1.4")
+    assert state == S.STATE_UNREAD and detail.startswith(f"{_UNREAD_TEXT} | ")
+    # Nothing more can be found in what was read.
+    assert not window.service.can_search_again()
+
+
+def test_a_device_not_read_whole_does_not_replace_one_that_is(window: Window) -> None:
+    window.read(d3=KNOWN)
+    whole = window.entry("1.1.3").recovered
+    window.bus.unread["1.1.3"] = _UNREAD
+    window.click(S.BTN_RECOVER_SELECTED)
+    window.finish()
+    assert window.entry("1.1.3").recovered is whole
+    state, detail = _row(window, "1.1.3")
+    assert state == S.STATE_RECOVERED and S.KEPT_COMPLETE in detail
+
+
+def test_a_device_read_whole_replaces_one_that_is_not(window: Window) -> None:
+    window.bus.unread["1.1.3"] = _UNREAD
+    window.read(d3=KNOWN)
+    del window.bus.unread["1.1.3"]
+    window.click(S.BTN_RECOVER_SELECTED)
+    window.finish()
+    state, detail = _row(window, "1.1.3")
+    assert state == S.STATE_RECOVERED and _UNREAD_TEXT not in detail
+
+
+@pytest.mark.parametrize("read_now", [_UNREAD[:1], ()])
+def test_complete_parameters_of_a_device_with_a_protected_part_are_kept(
+    window: Window, read_now: tuple[str, ...]
+) -> None:
+    window.bus.unread["1.1.3"] = _UNREAD[:1]
+    window.read(d3=KNOWN)
+    earlier = window.entry("1.1.3").recovered
+    assert earlier is not None and earlier.parameters.complete
+    # The search is canceled or finds less.
+    window.bus.parameters = RecoveredParameters({}, [], differing_bytes=3, limited=True)
+    window.bus.unread["1.1.3"] = read_now
+    window.click(S.BTN_RECOVER_SELECTED)
+    window.finish()
+    assert window.entry("1.1.3").recovered is earlier
+    state, detail = _row(window, "1.1.3")
+    assert state == S.STATE_UNREAD and S.KEPT_COMPLETE in detail
+
+
+@pytest.mark.parametrize(
+    ("before", "now", "kept"),
+    [
+        (_UNREAD[:1], _UNREAD, True),
+        (_UNREAD, _UNREAD, False),
+        (_UNREAD, _UNREAD[:1], False),
+        (_UNREAD[:1], _UNREAD[1:], False),
+    ],
+)
+def test_a_result_that_lacks_further_parts_does_not_replace_the_earlier_one(
+    window: Window, before: tuple[str, ...], now: tuple[str, ...], kept: bool
+) -> None:
+    window.bus.unread["1.1.3"] = before
+    window.read(d3=KNOWN)
+    earlier = window.entry("1.1.3").recovered
+    window.bus.unread["1.1.3"] = now
+    window.click(S.BTN_RECOVER_SELECTED)
+    window.finish()
+    assert (window.entry("1.1.3").recovered is earlier) is kept
+    assert (S.KEPT_COMPLETE in _row(window, "1.1.3")[1]) is kept
+
+
+@pytest.mark.parametrize("way", ["open project", "new project", "by itself"])
+def test_adding_a_device_not_read_whole_says_so(window: Window, way: str) -> None:
+    window.bus.unread["1.1.4"] = window.bus.unread["1.1.5"] = _UNREAD
+    if way != "new project":
+        window.open("A")
+    if way == "by itself":
+        window.click(S.AUTO_APPLY)
+    window.scan(d3=KNOWN, d4=KNOWN, d5=KNOWN)
+    window.click("##sel2")
+    window.click(S.BTN_RECOVER_SELECTED)
+    window.finish()
+    warning = S.ADDED_UNREAD(1) % {"count": 1}
+    if way == "open project":
+        assert warning not in window.texts
+        window.click(S.BTN_ADD_MERGE)
+    elif way == "new project":
+        assert warning not in window.texts
+        window.answer(S.BTN_ADD_NEW, window.folder / "House")
+    window.frame()
+    assert window.in_project() == ["1.1.3", "1.1.4"]
+    assert warning in window.texts
+    # The row still tells what is missing.
+    state, detail = _row(window, "1.1.4")
+    assert state == S.STATE_UNREAD and _UNREAD_TEXT in detail
+    # It is about the devices in the project open now.
+    window.open("B")
+    window.frame()
+    assert warning not in window.texts
+
+
+def test_a_device_found_in_the_project_was_not_added(window: Window) -> None:
+    window.open("A")
+    window.read(d3=KNOWN)
+    window.click(S.BTN_ADD_MERGE)
+    window.bus.unread["1.1.3"] = _UNREAD
+    window.read(d3=KNOWN)
+    window.click(S.BTN_ADD_MERGE)
+    state, detail = _row(window, "1.1.3")
+    assert state == S.STATE_EXISTS and _UNREAD_TEXT in detail
+    assert window.service.apply_warning() == ""
+
+
+def test_a_snapshot_keeps_what_could_not_be_read(window: Window) -> None:
+    window.bus.unread["1.1.3"] = _UNREAD
+    window.read(d3=KNOWN)
+    before = _row(window, "1.1.3")
+    path = window.folder / "site.json"
+    window.answer(S.BTN_EXPORT_SNAPSHOT, path)
+    window.scan(d5=KNOWN)
+    window.answer(S.BTN_IMPORT_SNAPSHOT, [str(path)])
+    assert _row(window, "1.1.3") == before
+
+
 def test_verify_checks_the_selected_devices(
     window: Window, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -357,13 +504,22 @@ def test_verify_checks_the_selected_devices(
 
     # A later check that fails does not leave the earlier result standing.
     async def fail(*_args: Any, **_kwargs: Any) -> PreflightReport:
-        raise TimeoutError
+        raise TimeoutError("no answer")
 
     monkeypatch.setattr(recover_service, "verify_recovered", fail)
     window.click(S.BTN_VERIFY)
     window.finish()
     assert window.recovered() == ["1.1.3", "1.1.4", "1.1.5"]
-    assert window.entry("1.1.3").verify_changed is None
+    assert window.entry("1.1.3").verification is None
+    # The window says why, for the devices checked only, until a check succeeds.
+    failed = S.DETAIL_VERIFY_FAILED % {"error": "no answer"}
+    details = [window.service.entry_detail(e) for e in window.service.entries]
+    assert [failed in detail for detail in details] == [True, True, False]
+    assert set(details) <= set(window.texts)
+    monkeypatch.setattr(recover_service, "verify_recovered", verify)
+    window.click(S.BTN_VERIFY)
+    window.finish()
+    assert failed not in window.service.entry_detail(window.entry("1.1.3"))
 
 
 def test_group_addresses_without_one_sender_are_counted(

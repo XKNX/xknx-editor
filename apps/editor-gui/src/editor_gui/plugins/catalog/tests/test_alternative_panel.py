@@ -180,6 +180,42 @@ def test_a_downloaded_product_database_is_converted_on_the_worker(
     c.close()
 
 
+def test_what_a_product_database_lacks_is_told(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from editor_gui.plugins.catalog.service import CatalogService
+    from xknxeditor.prod.vd import LeftOut
+
+    lost = [LeftOut("program", "Dimmer v1", "Broken")]
+
+    def convert(data: bytes, **options: Any) -> bytes:
+        for part in lost:
+            options["left_out"](part)
+        return data
+
+    monkeypatch.setattr(CatalogService, "knxprod_bytes", staticmethod(convert))
+    c = AlternativeCatalogClient(
+        tmp_path,
+        settings=AlternativeSettings("https://catalog.example"),
+        transport=httpx.MockTransport(lambda r: httpx.Response(200)),
+    )
+    panel = AlternativeCatalogPanel(c, lambda _data: 1)
+
+    def message() -> str:
+        panel._submit("download", lambda: panel._convert(b"db"))
+        assert panel._future is not None
+        panel._future.result(timeout=2)
+        panel.poll()
+        return panel._message
+
+    imported, _, named = message().partition("\n\n")
+    assert "Dimmer v1: Broken" in named
+    # The next file lacks nothing.
+    lost.clear()
+    assert message() == imported
+    c.close()
+
+
 def test_a_product_database_password_is_asked_for_and_the_download_kept(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

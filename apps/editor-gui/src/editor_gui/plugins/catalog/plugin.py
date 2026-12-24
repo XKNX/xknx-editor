@@ -3,7 +3,6 @@ from __future__ import annotations
 from collections.abc import Callable
 from typing import TYPE_CHECKING, Any
 
-from editor_gui.atomic_file import write_whole
 from editor_gui.plugins.base import Logger, PanelDefinition, PluginAPI
 from editor_gui.plugins.catalog.export import ExportRefused, export_products
 from editor_gui.plugins.catalog.online_catalog import (
@@ -18,6 +17,7 @@ from editor_gui.settings_model import Setting
 from xknxeditor.prod.errors import ParseError
 from xknxeditor.proj.core.medium import MediumError
 from xknxeditor.proj.core.space_rules import holds_devices
+from xknxeditor.proj.core.whole_file import write_whole
 
 if TYPE_CHECKING:
     from editor_gui.plugins.catalog.online_catalog import OnlineCatalogItem
@@ -398,7 +398,7 @@ class CatalogPlugin:
         """Download a single product's ``.knxprod`` and import it (called on a worker thread)."""
         try:
             added = self._api.catalog.download_online_products([item_id])
-        except OnlineCatalogError as exc:
+        except Exception as exc:  # also a file that cannot be read
             self._log.error(
                 "online product download failed", item=item_id, error=str(exc)
             )
@@ -451,6 +451,11 @@ class CatalogPlugin:
             manufacturers=status.manufacturers,
             products=status.products,
         )
+        if status.failed:
+            self._log.warning(
+                "online product index incomplete: manufacturers not fetched",
+                manufacturers=status.failed,
+            )
 
     def _missing_app_count(self) -> int:
         return len(self._api.project.missing_program_refs())

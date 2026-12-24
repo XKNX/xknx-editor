@@ -2989,9 +2989,6 @@ msgstr "Αποθήκευση σκηνής"
 msgid "Store the current position of the output as the selected position?"
 msgstr "Να αποθηκευτεί η τρέχουσα θέση της εξόδου ως η επιλεγμένη θέση;"
 
-msgid "Store the current position of the output in the scene?"
-msgstr "Να αποθηκευτεί η τρέχουσα θέση της εξόδου στη σκηνή;"
-
 msgid "Subline"
 msgstr "Υπογραμμή"
 
@@ -3127,6 +3124,12 @@ msgstr "Έλεγχος θέσης πομπού"
 msgid "Text (*.txt)"
 msgstr "Κείμενο (*.txt)"
 
+msgid "The DALI devices may have other addresses now. Read the page again."
+msgstr "Οι συσκευές DALI μπορεί να έχουν τώρα άλλες διευθύνσεις. Διαβάστε ξανά τη σελίδα."
+
+msgid "The ECG gets the chosen address. An ECG that has this address already gets the old address of the selected one. Swap the addresses?"
+msgstr "Το στραγγαλιστικό παίρνει την επιλεγμένη διεύθυνση. Ένα στραγγαλιστικό που έχει ήδη αυτή τη διεύθυνση παίρνει την παλιά διεύθυνση του επιλεγμένου. Να εναλλαχθούν οι διευθύνσεις;"
+
 msgid "The ECG is not on the output"
 msgstr "Το στραγγαλιστικό δεν βρίσκεται στην έξοδο"
 
@@ -3147,6 +3150,9 @@ msgstr "Το κανάλι δεν χρησιμοποιείται"
 
 msgid "The channels are merged for a double pump: channel A shows both pumps"
 msgstr "Τα κανάλια έχουν συγχωνευθεί για διπλή αντλία: το κανάλι A εμφανίζει και τις δύο αντλίες"
+
+msgid "The current state replaces what is stored for the scene. Store the scene?"
+msgstr "Η τρέχουσα κατάσταση αντικαθιστά ό,τι είναι αποθηκευμένο για τη σκηνή. Να αποθηκευτεί η σκηνή;"
 
 msgid "The device changed in the project while the operation was waiting. Try again."
 msgstr "Η συσκευή άλλαξε στο έργο ενώ η λειτουργία ήταν σε αναμονή. Δοκιμάστε ξανά."
@@ -3198,6 +3204,12 @@ msgstr "Η ομάδα δεν επιτηρεί ενέργεια"
 
 msgid "The input is not used"
 msgstr "Η είσοδος δεν χρησιμοποιείται"
+
+msgid "The output is calibrated for artificial light, which replaces the stored calibration. Continue?"
+msgstr "Η έξοδος βαθμονομείται για τεχνητό φως και αυτό αντικαθιστά την αποθηκευμένη βαθμονόμηση. Συνέχεια;"
+
+msgid "The output is calibrated for daylight, which replaces the stored calibration. Continue?"
+msgstr "Η έξοδος βαθμονομείται για φως ημέρας και αυτό αντικαθιστά την αποθηκευμένη βαθμονόμηση. Συνέχεια;"
 
 msgid "The output is no blind or roller shutter output"
 msgstr "Η έξοδος δεν είναι έξοδος περσίδας ή ρολού"

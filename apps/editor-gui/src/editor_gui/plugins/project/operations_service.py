@@ -2,7 +2,7 @@
 
 import asyncio
 import functools
-from collections.abc import Callable, Coroutine, Iterable
+from collections.abc import Callable, Coroutine, Iterable, Mapping
 from typing import TYPE_CHECKING, Any
 
 from editor_gui.canceled_operation import gira_lock_hint
@@ -38,6 +38,7 @@ from editor_gui.plugins.project.program_queue import (
     ProgramQueue,
     QueueItem,
     ScriptRun,
+    TestView,
 )
 from editor_gui.plugins.project.strings import S
 from editor_gui.strings import in_english
@@ -47,7 +48,7 @@ if TYPE_CHECKING:
     from concurrent.futures import Future
     from pathlib import Path
 
-    from editor_gui.device import Device
+    from editor_gui.device import Device, UnloadedDevice
     from editor_gui.device_info import DeviceInfo
     from editor_gui.identifying import Gateway, OnMainThread
     from editor_gui.plugins.project.service import ProjectService
@@ -152,7 +153,19 @@ class OperationsService:
     comparison_view: Callable[["Device"], "GenericView | None"] | None = None
     ask_certificate: Callable[["Device", QueueItem], None] | None = None
     on_eval_done: (
-        Callable[[str, str, set[int], dict[int, int], "Future[Any]", bool], None] | None
+        Callable[
+            [
+                str,
+                str,
+                set[int],
+                Mapping[int, int],
+                "Future[Any]",
+                bool,
+                Callable[[], bool],
+            ],
+            None,
+        ]
+        | None
     ) = None
 
     def __init__(self, api: PluginAPI) -> None:
@@ -294,6 +307,7 @@ class OperationsService:
             name=device.name,
             scope=None,
             script=ScriptRun(button),
+            download_target=DownloadTarget.capture(self._api.project, device),
             origin=origin,
             ended=Future() if origin is not None else None,
         )
@@ -692,9 +706,13 @@ class OperationsService:
         info = self._api.project.get_device_info(node_id)
         return serial_from_project(info.serial_number) if info is not None else None
 
-    def _device_with_serial(self, node_id: int, serial: bytes) -> "Device | None":
-        """Another project device than ``node_id`` that already has ``serial``."""
-        for other in self._api.project.devices:
+    def _device_with_serial(
+        self, node_id: int, serial: bytes
+    ) -> "Device | UnloadedDevice | None":
+        """Another project device than ``node_id`` that already has ``serial``, also one without
+        product data."""
+        project = self._api.project
+        for other in (*project.devices, *project.unloaded_devices):
             if (
                 other.node_id != node_id
                 and self.project_serial(other.node_id) == serial
@@ -878,8 +896,8 @@ class OperationsService:
             # device with the number before.
             same_device=keys is not None and keys.loaded_tool_key == key,
         )
-        if keys is not None and keys.tool_key == key:
-            self._api.project.set_tool_key_loaded(device)
+        if key is not None and keys is not None and keys.tool_key == key:
+            self._api.project.set_tool_key_loaded(device, key)
         self.program_queue.enqueue(
             QueueItem(
                 node_id=item.node_id,
@@ -1269,7 +1287,7 @@ class OperationsService:
                 routing_blocking=self._api.project.download_routing_blocking(device),
                 # An unload of everything from the editor waits for the user's programming
                 # mode; over MCP it writes the address by serial number or switches it on.
-                in_programming_mode=True,
+                in_programming_mode=item.origin is None,
                 confirm_serial_number=functools.partial(
                     self._confirm_serial_number, item
                 ),
@@ -1348,6 +1366,7 @@ class OperationsService:
                 self._record_interrupted(
                     item,
                     scope_value,
+                    tool_key=tool_key,
                     tool_key_loaded=error.tool_key_loaded,
                     tool_key_sent=error.tool_key_sent,
                 )
@@ -1375,6 +1394,7 @@ class OperationsService:
                 getattr(result, "mac_address", None),
                 target=item.download_target,
                 result=result,
+                tool_key=tool_key,
                 ip_secure=ip_secure,
                 medium_config=parts.medium_config,
                 # The one written: links may have changed during the download.
@@ -1413,6 +1433,7 @@ class OperationsService:
         *,
         target: DownloadTarget | None,
         result: object = None,
+        tool_key: bytes | None = None,
         ip_secure: "IpSecureConfig | None" = None,
         medium_config: bool = False,
         filter_table: bytes | None = None,
@@ -1435,7 +1456,7 @@ class OperationsService:
             # because another editor has changed the project: without the Tool Key it uses, the
             # device could not be reached any more.
             if result is not None and device is not None:
-                self._api.project.record_secure_download(device, result)
+                self._api.project.record_secure_download(device, result, tool_key)
         # IP Secure settings are only written over a secured connection.
         if (
             device is not None
@@ -1451,6 +1472,7 @@ class OperationsService:
         item: QueueItem,
         scope_value: str,
         *,
+        tool_key: bytes | None = None,
         tool_key_loaded: bool = False,
         tool_key_sent: bool = False,
     ) -> None:
@@ -1463,6 +1485,7 @@ class OperationsService:
             item.node_id,
             scope_value,
             medium_config=item.medium_config,
+            tool_key=tool_key,
             tool_key_loaded=tool_key_loaded,
             tool_key_sent=tool_key_sent,
         )
@@ -1574,8 +1597,11 @@ class OperationsService:
         if item.scope is None:
             return None
         label = device_label(device)
-        runtime = self._runtime_managed_addresses(device)
-        driven = self._parameter_driven_bits(device)
+        view = TestView(
+            self._runtime_managed_addresses(device),
+            self._parameter_driven_bits(device),
+            self._api.project.state_key(),
+        )
         future = self._api.connection.evaluate_device(
             device,
             item.scope,
@@ -1592,19 +1618,64 @@ class OperationsService:
                 )
             return None
         item.address = device.individual_address or ""
+        item.test_view = view
         if item.origin is None:
             from editor_gui.plugin_params import mapping_for_device
 
             mapping = mapping_for_device(device)
             powertool = mapping is not None and mapping.provider == "powertool"
             scope_name = scope_label(item.scope)
+            changed = self._changed_since_test(item)
 
             def done(f: "Future[Any]") -> None:
                 if not item.canceled_by_user and self.on_eval_done is not None:
-                    self.on_eval_done(label, scope_name, runtime, driven, f, powertool)
+                    self.on_eval_done(
+                        label,
+                        scope_name,
+                        view.runtime,
+                        view.driven,
+                        f,
+                        powertool,
+                        changed,
+                    )
 
             future.add_done_callback(done)
         return future
+
+    def _changed_since_test(self, item: QueueItem) -> Callable[[], bool]:
+        """Whether the result of the test ``item`` may be outdated, asked in every frame its
+        window is open: the project was edited or closed, or the device written to. A test only
+        starts in a project without edits."""
+        project = self._api.project
+        generation = project.download_generation
+        revision: int | None = None
+        edited = written = False
+
+        def changed() -> bool:
+            nonlocal revision, edited, written
+            if not project.is_open or project.download_generation != generation:
+                return True
+            # Compares the whole history: only after a change, and not while a save holds the
+            # project (it has no state key then, and would tell no edits).
+            if project.revision != revision and project.state_key():
+                revision, edited = project.revision, project.edited_since_open()
+            queue = self.program_queue
+            # Kept: the history can be cleared.
+            written = written or any(
+                other is not item
+                and other.node_id == item.node_id
+                and other.writes_device
+                and other.started_at is not None
+                and item.started_at is not None
+                and other.started_at >= item.started_at
+                for other in (
+                    *queue.history,
+                    *([queue.current] if queue.current is not None else []),
+                )
+            )
+            return edited or written
+
+        return changed
 
     @staticmethod
     def _runtime_managed_addresses(device: "Device") -> set[int]:
@@ -1617,14 +1688,15 @@ class OperationsService:
             return set()
 
     @staticmethod
-    def _parameter_driven_bits(device: "Device") -> dict[int, int]:
-        """Best-effort {address: parameter-driven bitmask}; empty on error."""
-        from editor_gui.programming import parameter_driven_bits
+    def _parameter_driven_bits(device: "Device") -> Mapping[int, int]:
+        """{address: parameter-driven bitmask}; on an error every bit, as a difference must not
+        pass for a mere default then."""
+        from editor_gui.programming import EveryBit, parameter_driven_bits
 
         try:
             return parameter_driven_bits(device)
         except Exception:
-            return {}
+            return EveryBit()
 
     def _group_communication_for(self, device: "Device") -> "GroupCommunication | None":
         """Collect the device's group address links into a GroupCommunication."""

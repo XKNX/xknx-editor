@@ -1117,6 +1117,18 @@ msgstr "Неможливо виконати: немає з'єднання KNX. �
 msgid "Not loaded: the device does not run this configuration, even if its memory matches. A full download loads these parts:"
 msgstr "Не завантажено: пристрій не виконує цю конфігурацію, навіть якщо його пам’ять збігається. Повне завантаження завантажить ці частини:"
 
+msgid "Nothing was compared, so the test cannot tell whether the device matches."
+msgstr "Нічого не порівнювалося, тому тест не може показати, чи збігається пристрій."
+
+msgid "Not everything could be compared. What was compared shows no configured difference."
+msgstr "Не все вдалося порівняти. У тому, що порівнювалося, немає налаштованих відмінностей."
+
+msgid "The project or the device was changed since this test started. Run the test again for a current result."
+msgstr "Проєкт або пристрій змінилися після початку цього тесту. Запустіть тест знову, щоб отримати актуальний результат."
+
+msgid "Not fully read"
+msgstr "Прочитано не повністю"
+
 msgid "Match: all compared memory bytes and properties match the device."
 msgstr "Збіг: усі порівняні байти пам’яті та властивості збігаються з пристроєм."
 
@@ -1190,6 +1202,15 @@ msgstr "Таблиця фільтрації {address}"
 
 msgid "Object {object} property {property}"
 msgstr "Об'єкт {object} властивість {property}"
+
+msgid "Not compared"
+msgstr "Не порівнювалося"
+
+msgid "Object {object} function property {property}"
+msgstr "Об'єкт {object} функціональна властивість {property}"
+
+msgid "The download calls this function of the device. The test does not call it, as that can change the device."
+msgstr "Завантаження викликає цю функцію пристрою. Тест її не викликає, оскільки це може змінити пристрій."
 
 msgid "Filter devices (name, address)…"
 msgstr "Фільтрувати пристрої (ім'я, адреса)…"
@@ -1752,6 +1773,12 @@ msgstr "Активовано"
 msgid "Deactivated"
 msgstr "Деактивовано"
 
+msgid "{count} group address now communicates in the clear:"
+msgid_plural "{count} group addresses now communicate in the clear:"
+msgstr[0] "{count} групова адреса тепер обмінюється даними без шифрування:"
+msgstr[1] "{count} групові адреси тепер обмінюються даними без шифрування:"
+msgstr[2] "{count} групових адрес тепер обмінюються даними без шифрування:"
+
 msgid "A group object that requires secure communication would end up on a group address in the clear."
 msgstr "Груповий об'єкт, який вимагає захищеного обміну, опинився б на незахищеній груповій адресі."
 
@@ -2104,6 +2131,9 @@ msgstr "Додати сегмент"
 
 msgid "Create group address {address}"
 msgstr "Створити групову адресу {address}"
+
+msgid "Create group address {address} and link {target}"
+msgstr "Створити групову адресу {address} і зв'язати {target}"
 
 msgid "Import group addresses"
 msgstr "Імпорт групових адрес"
@@ -2890,6 +2920,18 @@ msgstr "Перемістити середню групу"
 
 msgid "The group has no free group address."
 msgstr "У групі немає вільної групової адреси."
+
+msgid "There is no free group address left."
+msgstr "Вільних групових адрес більше немає."
+
+msgid "The project has no such group object."
+msgstr "У проєкті немає цього групового об'єкта."
+
+msgid "{count} object got no group address:"
+msgid_plural "{count} objects got no group address:"
+msgstr[0] "{count} об'єкт не отримав групової адреси:"
+msgstr[1] "{count} об'єкти не отримали групової адреси:"
+msgstr[2] "{count} об'єктів не отримали групової адреси:"
 
 msgid "The main group has no free middle group."
 msgstr "У головній групі немає вільної середньої групи."
@@ -5886,6 +5928,9 @@ msgstr "Зміну не збережено: не вдалося записати
 
 msgid "The change was not saved: another editor has changed the project {path} since it was opened here. Open the project again to go on with its current state."
 msgstr "Зміну не збережено: інший редактор змінив проєкт {path} після того, як його було відкрито тут. Відкрийте проєкт знову, щоб продовжити роботу з його поточним станом."
+
+msgid "The Tool Key the device has now could not be stored in the project {path}: during the download, another editor has removed the device, or changed its key and the project password. Undo this there. Otherwise the device can only be reached after a factory reset."
+msgstr "Не вдалося зберегти в проєкті {path} ключ Tool Key, який пристрій має тепер: під час завантаження інший редактор видалив пристрій або змінив його ключ і пароль проєкту. Скасуйте це в тому редакторі. Інакше пристрій буде доступний лише після скидання до заводських налаштувань."
 
 msgid "The project file {path} is write-protected, so changes cannot be saved. To edit the project, save it somewhere else with {save_as}."
 msgstr "Файл проєкту {path} захищений від запису, тому зміни не можна зберегти. Щоб редагувати проєкт, збережіть його в іншому місці за допомогою {save_as}."

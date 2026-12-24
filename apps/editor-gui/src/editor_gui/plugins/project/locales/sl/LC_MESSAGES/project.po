@@ -229,6 +229,18 @@ msgstr "Ni mogoče zagnati: ni povezave KNX. Povežite se s prehodom (meni {menu
 msgid "Not loaded: the device does not run this configuration, even if its memory matches. A full download loads these parts:"
 msgstr "Ni naloženo: naprava ne izvaja te konfiguracije, tudi če se njen pomnilnik ujema. Popolno programiranje naloži te dele:"
 
+msgid "Nothing was compared, so the test cannot tell whether the device matches."
+msgstr "Nič ni bilo primerjano, zato preizkus ne more povedati, ali se naprava ujema."
+
+msgid "Not everything could be compared. What was compared shows no configured difference."
+msgstr "Vsega ni bilo mogoče primerjati. Primerjani podatki ne kažejo nobene nastavljene razlike."
+
+msgid "The project or the device was changed since this test started. Run the test again for a current result."
+msgstr "Projekt ali naprava se je po začetku tega preizkusa spremenila. Za trenutni rezultat znova zaženite preizkus."
+
+msgid "Not fully read"
+msgstr "Ni v celoti prebrano"
+
 msgid "Match: all compared memory bytes and properties match the device."
 msgstr "Ujemanje: vsi primerjani pomnilniški bajti in lastnosti se ujemajo z napravo."
 
@@ -296,6 +308,15 @@ msgstr "Filtrirna tabela {address}"
 
 msgid "Object {object} property {property}"
 msgstr "Objekt {object} lastnost {property}"
+
+msgid "Not compared"
+msgstr "Ni primerjano"
+
+msgid "Object {object} function property {property}"
+msgstr "Objekt {object} funkcijska lastnost {property}"
+
+msgid "The download calls this function of the device. The test does not call it, as that can change the device."
+msgstr "Programiranje pokliče to funkcijo naprave. Preizkus je ne pokliče, ker lahko to spremeni napravo."
 
 msgid "Filter devices (name, address)…"
 msgstr "Filtriraj naprave (ime, naslov)…"
@@ -1644,6 +1665,13 @@ msgstr "Zaščiten skupinski naslov je mogoče dodeliti samo zaščitenemu tunel
 msgid "Not every device linked to this group address is commissioned securely, so it cannot be secured."
 msgstr "Vse naprave, povezane s tem skupinskim naslovom, niso zagnane varno, zato ga ni mogoče zaščititi."
 
+msgid "{count} group address now communicates in the clear:"
+msgid_plural "{count} group addresses now communicate in the clear:"
+msgstr[0] "{count} skupinski naslov zdaj komunicira nešifrirano:"
+msgstr[1] "{count} skupinska naslova zdaj komunicirata nešifrirano:"
+msgstr[2] "{count} skupinski naslovi zdaj komunicirajo nešifrirano:"
+msgstr[3] "{count} skupinskih naslovov zdaj komunicira nešifrirano:"
+
 msgid "A group object that requires secure communication would end up on a group address in the clear."
 msgstr "Komunikacijski objekt, ki zahteva varno komunikacijo, bi pristal na nešifriranem skupinskem naslovu."
 
@@ -2147,6 +2175,9 @@ msgstr "Dodajanje segmenta"
 
 msgid "Create group address {address}"
 msgstr "Ustvarjanje skupinskega naslova {address}"
+
+msgid "Create group address {address} and link {target}"
+msgstr "Ustvarjanje skupinskega naslova {address} in povezava z {target}"
 
 msgid "Import group addresses"
 msgstr "Uvoz skupinskih naslovov"
@@ -2921,6 +2952,19 @@ msgstr "Premik srednje skupine"
 
 msgid "The group has no free group address."
 msgstr "Skupina nima prostega skupinskega naslova."
+
+msgid "There is no free group address left."
+msgstr "Ni več prostega skupinskega naslova."
+
+msgid "The project has no such group object."
+msgstr "Projekt nima tega komunikacijskega objekta."
+
+msgid "{count} object got no group address:"
+msgid_plural "{count} objects got no group address:"
+msgstr[0] "{count} objekt ni dobil skupinskega naslova:"
+msgstr[1] "{count} objekta nista dobila skupinskega naslova:"
+msgstr[2] "{count} objekti niso dobili skupinskega naslova:"
+msgstr[3] "{count} objektov ni dobilo skupinskega naslova:"
 
 msgid "The main group has no free middle group."
 msgstr "Glavna skupina nima proste srednje skupine."
@@ -5974,6 +6018,9 @@ msgstr "Sprememba ni bila shranjena: v projektno datoteko {path} ni bilo mogoče
 
 msgid "The change was not saved: another editor has changed the project {path} since it was opened here. Open the project again to go on with its current state."
 msgstr "Sprememba ni bila shranjena: drug urejevalnik je spremenil projekt {path}, odkar je bil odprt tukaj. Znova odprite projekt, da nadaljujete z njegovim trenutnim stanjem."
+
+msgid "The Tool Key the device has now could not be stored in the project {path}: during the download, another editor has removed the device, or changed its key and the project password. Undo this there. Otherwise the device can only be reached after a factory reset."
+msgstr "Ključa Tool Key, ki ga ima naprava zdaj, ni bilo mogoče shraniti v projekt {path}: med prenosom je drug urejevalnik odstranil napravo ali spremenil njen ključ in geslo projekta. Razveljavite to tam. Sicer bo naprava dosegljiva šele po ponastavitvi na tovarniške nastavitve."
 
 msgid "The project file {path} is write-protected, so changes cannot be saved. To edit the project, save it somewhere else with {save_as}."
 msgstr "Projektna datoteka {path} je zaščitena pred pisanjem, zato sprememb ni mogoče shraniti. Če želite urejati projekt, ga shranite drugam z ukazom {save_as}."
