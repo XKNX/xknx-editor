@@ -1108,8 +1108,11 @@ msgstr "Error en la evaluación"
 msgid "Read-only test: compares what a download would write with what is on the device. Nothing is written to the device."
 msgstr "Prueba de solo lectura: compara lo que escribiría una descarga con lo que hay en el dispositivo. No se escribe nada en el dispositivo."
 
-msgid "Cannot run: the project was changed since it was opened and may no longer match the device. Undo the changes of this session, or reopen the project."
-msgstr "No se puede ejecutar: el proyecto ha cambiado desde que se abrió y puede no coincidir con el dispositivo. Deshaga los cambios de esta sesión o vuelva a abrir el proyecto."
+msgid "Cannot run: the project was changed since it was opened, and something is still to be downloaded for this device. Download it, undo the changes of this session, or reopen the project."
+msgstr "No se puede ejecutar: el proyecto se ha modificado desde que se abrió y este dispositivo aún tiene una programación pendiente. Prográmelo, deshaga los cambios de esta sesión o vuelva a abrir el proyecto."
+
+msgid "Cannot run: a change since the project was opened can concern this device, although it is not marked as to be downloaded. Run a full download, undo the changes of this session, or reopen the project."
+msgstr "No se puede ejecutar: un cambio realizado desde que se abrió el proyecto puede afectar a este dispositivo, aunque no figure con una programación pendiente. Realice una programación completa, deshaga los cambios de esta sesión o vuelva a abrir el proyecto."
 
 msgid "Cannot run: no KNX connection. Connect to a gateway ({menu} menu) and make sure the device is reachable at its individual address."
 msgstr "No se puede ejecutar: no hay conexión KNX. Conéctese a una pasarela (menú {menu}) y asegúrese de que el dispositivo es accesible en su dirección individual."
@@ -3964,6 +3967,30 @@ msgstr "La biblioteca predeterminada completa no está adjunta a este proyecto."
 msgid "The project changed while choosing the library. Please import it again."
 msgstr "El proyecto cambió al elegir la biblioteca. Impórtala de nuevo."
 
+msgid "This is not an MDT device."
+msgstr "Este no es un dispositivo MDT."
+
+msgid "The device at this address is not from MDT."
+msgstr "El dispositivo de esta dirección no es de MDT."
+
+msgid "The device was changed while it was read. Please read it again."
+msgstr "El dispositivo cambió durante la lectura. Léalo de nuevo."
+
+msgid "This device does not provide its hardware/software identity."
+msgstr "Este dispositivo no proporciona su identificación de hardware/software."
+
+msgid "The device answered with an invalid hardware/software identity."
+msgstr "El dispositivo respondió con una identificación de hardware/software no válida."
+
+msgid "The device stopped answering before its hardware/software identity was read. Please read it again."
+msgstr "El dispositivo dejó de responder antes de que se leyera su identificación de hardware/software. Léalo de nuevo."
+
+msgid "The firmware catalog stored in the project is damaged. The editor's own is used until one is imported again."
+msgstr "El catálogo de firmware guardado en el proyecto está dañado. Se usa el del editor hasta que se importe uno de nuevo."
+
+msgid "This file contains no valid firmware catalog. Choose the MDT Firmware Update .etsapp or Firmware.zip."
+msgstr "Este archivo no contiene un catálogo de firmware válido. Elija el archivo .etsapp de MDT Firmware Update o Firmware.zip."
+
 msgid "Read Symbols from Device"
 msgstr "Leer símbolos del dispositivo"
 
@@ -4020,6 +4047,9 @@ msgstr "No determinada"
 
 msgid "Compares the device's hardware/software identity with this catalog. Does not install firmware. Catalog import: MDT Firmware Update .etsapp or Firmware.zip."
 msgstr "Compara la identificación de hardware/software del dispositivo con este catálogo. No instala firmware. Importar catálogo: MDT Firmware Update .etsapp o Firmware.zip."
+
+msgid "Another product answered: the device reports {reported}, the project has {product}. Check the individual address and the product."
+msgstr "Respondió otro producto: el dispositivo indica {reported}, el proyecto tiene {product}. Compruebe la dirección individual y el producto."
 
 msgid "Hardware/software identity could not be determined. Read the device to check compatibility."
 msgstr "No se pudo determinar la identificación de hardware/software. Lea el dispositivo para comprobar la compatibilidad."

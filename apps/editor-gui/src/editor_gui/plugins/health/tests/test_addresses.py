@@ -66,6 +66,15 @@ def test_every_device_of_a_duplicate_address_is_reported() -> None:
     )
 
 
+def test_of_many_devices_at_one_address_only_the_first_are_named() -> None:
+    project = _Project(devices=[_Device(n, f"D{n}", [], "1.1.1") for n in range(1, 10)])
+    found = _found(project, CHECK_DUPLICATE_ADDRESS)
+    assert len(found) == 9
+    assert found[8].message == S.HEALTH_DUPLICATE_ADDRESS.format(
+        address="1.1.1", devices="D9, D1, D2, D3, D4, …"
+    )
+
+
 def test_an_additional_address_is_named_as_one() -> None:
     project = _Project(
         devices=[

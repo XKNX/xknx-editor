@@ -278,6 +278,10 @@ def _is_individual_address(text: str) -> bool:
     return True
 
 
+# How many devices a finding about a shared address names: an import can leave hundreds at one.
+_NAMED_USERS = 5
+
+
 def _address_user(device: Device | UnloadedDevice, index: int) -> str:
     """A device that uses an individual address, with the ``index`` of its additional address
     when it is one (0 for the device's own address)."""
@@ -615,7 +619,8 @@ class HealthService:
                         S.HEALTH_DUPLICATE_ADDRESS.format(
                             address=address,
                             devices=", ".join(
-                                _address_user(user, index) for user, index in users
+                                [_address_user(*user) for user in users[:_NAMED_USERS]]
+                                + ["…"] * (len(users) > _NAMED_USERS)
                             ),
                         ),
                         d.node_id,

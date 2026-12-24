@@ -25,7 +25,7 @@ from collections.abc import (
 )
 from dataclasses import dataclass, field, replace
 from pathlib import Path
-from typing import TYPE_CHECKING, Any, cast
+from typing import TYPE_CHECKING, Any, NamedTuple, cast
 
 from editor_gui.concurrency import (
     io_guarded,
@@ -131,7 +131,10 @@ from editor_gui.plugins.project.service_mixins.group_links import (
 from editor_gui.plugins.project.service_mixins.group_links import (
     GroupAddressInfo as GroupAddressInfo,
 )
-from editor_gui.plugins.project.service_mixins.group_links import GroupLinksMixin
+from editor_gui.plugins.project.service_mixins.group_links import (
+    GroupLinksMixin,
+    is_powerline,
+)
 from editor_gui.plugins.project.service_mixins.group_links import (
     SuggestedGroupAddresses as SuggestedGroupAddresses,
 )
@@ -216,6 +219,11 @@ from editor_gui.plugins.project.service_mixins.topology import (
 )
 from editor_gui.plugins.project.space_text import space_error_text
 from editor_gui.plugins.project.strings import S
+from editor_gui.plugins.project.unlisted_edits import (
+    UnlistedEdit,
+    loaded_devices,
+    unlisted_edits,
+)
 from editor_gui.settings import config_dir
 from editor_gui.strings import S as APP_S
 from xknxeditor.catalog.core.hardware import FactoryData
@@ -1264,6 +1272,43 @@ class DeviceProduct:
         )
 
 
+type _StepKey = tuple[int, str, str]
+
+
+class _History(NamedTuple):
+    """The effective steps of the history, by their key (see ``ProjectService._read_history``)."""
+
+    # The edits, each with what it changes without marking the devices as to be downloaded.
+    edits: dict[_StepKey, tuple[UnlistedEdit, ...]]
+    # The downloads of a whole application, each with its devices.
+    downloads: dict[_StepKey, frozenset[int]]
+
+
+def _uses_project_code_page(device: Device) -> bool:
+    """Whether the device's application has texts it encodes with the project's codepage."""
+    from xknxeditor.namespaces.intermediate.application_program_static_t_options_text_parameter_encoding_selector import (
+        TextEncodingSelector,
+    )
+    from xknxeditor.namespaces.intermediate.parameter_type_t_type_text import (
+        ParameterTypeTypeText,
+    )
+
+    if device.app is None:
+        return False
+    options = device.app.program.static.options
+    if (
+        options is None
+        or options.text_parameter_encoding_selector
+        is not TextEncodingSelector.USE_PROJECT_CODE_PAGE
+    ):
+        return False
+    idx = device.app.tree_builder().idx
+    return any(
+        isinstance(idx.type_of(ref), ParameterTypeTypeText)
+        for ref in idx.parameter_refs
+    )
+
+
 class ProjectService(
     CarelMixin,
     DaliMixin,
@@ -1348,9 +1393,9 @@ class ProjectService(
         self._missing_refs: tuple[int, list[str]] | None = None
         self._plugin_cache: dict[str, bool] = {}
         self._configuration_app_cache: tuple[str, list[ConfigurationApp]] | None = None
-        # Signature of the non-reverted events at open — the baseline the read-only pre-flight
-        # compares against, so opening a previously-edited project is not itself "modified".
-        self._history_baseline: frozenset[tuple[int, str, str]] = frozenset()
+        # The effective steps of the history at open — the baseline for the read-only pre-flight,
+        # so opening a previously-edited project is not itself "modified".
+        self._opened_history = _History({}, {})
         # The last state key (see state_key) and the (generation, revision) it was taken at.
         self._state_key: tuple[tuple[int, int], str] = ((-1, -1), "")
         # Optional (i_done, total) callback invoked while (re)building the device views — lets the
@@ -1689,31 +1734,11 @@ class ProjectService(
         return None
 
     def _code_page_conflict(self) -> str | None:
-        from xknxeditor.namespaces.intermediate.application_program_static_t_options_text_parameter_encoding_selector import (
-            TextEncodingSelector,
-        )
-        from xknxeditor.namespaces.intermediate.parameter_type_t_type_text import (
-            ParameterTypeTypeText,
-        )
-
         if self.programming_conflict(None) is None:
             return None
         for device in self.devices:
             reason = self.programming_conflict(device.node_id)
-            if reason is None or device.app is None:
-                continue
-            options = device.app.program.static.options
-            if (
-                options is None
-                or options.text_parameter_encoding_selector
-                is not TextEncodingSelector.USE_PROJECT_CODE_PAGE
-            ):
-                continue
-            idx = device.app.tree_builder().idx
-            if any(
-                isinstance(idx.type_of(ref), ParameterTypeTypeText)
-                for ref in idx.parameter_refs
-            ):
+            if reason is not None and _uses_project_code_page(device):
                 return reason
         return None
 
@@ -2531,7 +2556,7 @@ class ProjectService(
                 self._read_only = not os.access(working, os.W_OK)
                 self._reset()
                 self._svc.set_security_context(new_pid, _ProductSecurity(self))
-                self._history_baseline = self._history_key()
+                self._opened_history = self._read_history()
                 if self.mirroring_active:
                     self._log.info(
                         "network location: working on a local copy",
@@ -2932,7 +2957,7 @@ class ProjectService(
             with self._io_lock:
                 # Teardown writes the local working file back to a network home (if mirroring).
                 self._teardown_current(write_back=write_back)
-                self._history_baseline = frozenset()
+                self._opened_history = _History({}, {})
                 self._log.info("project closed")
 
     @io_guarded(lambda: "")
@@ -4252,8 +4277,9 @@ class ProjectService(
         space's Current Line when no ``segment_id`` is given, in the same undo step. Without
         ``address`` it gets the next free one of the line (a coupler x.y.0 when that is free, see
         :meth:`_starts_at_zero`), none with ``no_address``;
-        ``unassigned`` adds it on no line. Raises ``MediumError`` when the device's hardware
-        does not support the medium of the segment (not with ``check_medium`` off).
+        ``unassigned`` adds it on no line, as does a project without lines. Raises
+        ``MediumError`` when the device's hardware does not support the medium of the segment
+        (not with ``check_medium`` off).
         ``copied`` is what a copy has from its source. ``app`` is ``None`` for a product without an
         application program (e.g. a power supply): the device has its name and address only.
         Refused (``None``) when the device is a coupler that would make the security tables of
@@ -4273,7 +4299,10 @@ class ProjectService(
                 segment_id = self._svc.current_line_segment(self._pid, space_id)
             if segment_id is None:
                 segment_id = self._default_device_segment_id()
-            if check_medium:
+            if segment_id is None:
+                # The project has no line: the device goes on none, as an unassigned one.
+                address = None
+            elif check_medium:
                 self.check_device_medium(
                     hardware2program_ref_id,
                     segment_id,
@@ -5252,9 +5281,12 @@ class ProjectService(
         self, node_id: int, hardware2program_ref_id: str | None, label: str
     ) -> int | None:
         """Where a copy of a device goes: where any new device does, or when it may not go there
-        (an RF device next to a TP line) beside the device itself; None for on no line. Raises
-        ``MediumError`` (naming the device ``label``) when it may not go there either."""
+        (an RF device next to a TP line) beside the device itself; None for on no line, also when
+        the project has none. Raises ``MediumError`` (naming the device ``label``) when it may not
+        go there either."""
         segment_id = self._default_device_segment_id()
+        if segment_id is None:
+            return None
         try:
             self.check_device_medium(hardware2program_ref_id, segment_id, label)
         except MediumError:
@@ -8039,27 +8071,101 @@ class ProjectService(
             for entry in self._svc.history(self._pid)
         ]
 
-    def _history_key(self) -> frozenset[tuple[int, str, str]]:
-        """Signature of the currently-effective (non-reverted) events.
+    def _read_history(self) -> _History:
+        """The currently-effective (non-reverted) steps.
 
-        Includes the event type and a repr of its data, not just the id: a store that deletes
-        events on branch (undo + new command) can reuse an id, which an id-only set would miss.
+        Their key includes the event type and a repr of its data, not just the id: a store that
+        deletes events on branch (undo + new command) can reuse an id, which an id-only set would
+        miss.
 
-        Commissioning bookkeeping (recorded right after a successful program) is excluded: it
+        Commissioning bookkeeping (recorded right after a successful program) is no edit: it
         never affects the generated image, so it must not count as "edited" and lock out the
         read-only pre-flight self-test on a device that was only re-programmed."""
+        history = _History({}, {})
         if self._pid is None:
-            return frozenset()
-        return frozenset(
-            (entry.id, entry.event_type, repr(entry.data))
-            for entry in self._svc.history(self._pid)
-            if not entry.reverted and entry.event_type != "SetDeviceCommissioning"
-        )
+            return history
+        for entry in self._svc.history(self._pid):
+            if entry.reverted:
+                continue
+            key = (entry.id, entry.event_type, repr(entry.data))
+            if entry.event_type != "SetDeviceCommissioning":
+                history.edits[key] = unlisted_edits(entry.event_type, entry.data)
+            if loaded := loaded_devices(entry.event_type, entry.data):
+                history.downloads[key] = loaded
+        return history
+
+    @io_guarded(frozenset)
+    def edits(self) -> frozenset[_StepKey]:
+        """The edits in effect, to compare with those of another time: an undone one is none."""
+        return frozenset(self._read_history().edits)
 
     @io_guarded(lambda: False)
     def edited_since_open(self) -> bool:
         """Whether the effective edit set changed since the project was opened.
 
         Opening a previously-edited project is not "modified"; only edits (or undo/redo) made in
-        this session since the open count. Used to gate the read-only pre-flight self-test."""
-        return self._history_key() != self._history_baseline
+        this session since the open count."""
+        return self._read_history().edits.keys() != self._opened_history.edits.keys()
+
+    @io_guarded(lambda: None)
+    def test_programming_refusal(self, node_id: int) -> str | None:
+        """Why "Test Programming" would mislead for the device: it compares the device with what
+        the project would program, so an edit the device does not hold yet shows as a difference.
+        None when it can run: in a project not edited since it was opened (also a saved one with
+        edits of before), or when nothing is to be downloaded for this device. An edit
+        :meth:`pending_downloads` does not know (see :mod:`.unlisted_edits`) counts until the
+        application is downloaded after it."""
+        history, opened = self._read_history(), self._opened_history
+        if history.edits.keys() == opened.edits.keys():
+            return None
+        if node_id in self.pending_downloads():
+            return S.PREFLIGHT_NOT_DOWNLOADED
+        downloads = [k for k, nodes in history.downloads.items() if node_id in nodes]
+        last = max((step for step, _kind, _data in downloads), default=0)
+        open_edits = {
+            edit
+            for key, found in history.edits.items()
+            if key not in opened.edits and key[0] > last
+            for edit in found
+        }
+        # An undone step is not in the history any more. A download of this session that still
+        # is was made after it: to undo a step, those after it are undone first.
+        if all(key in opened.downloads for key in downloads):
+            open_edits |= {
+                edit
+                for key, found in opened.edits.items()
+                if key not in history.edits
+                for edit in found
+            }
+        if any(self._concerns(edit, node_id) for edit in open_edits):
+            return S.PREFLIGHT_EDIT_NOT_LISTED
+        return None
+
+    def _concerns(self, edit: UnlistedEdit, node_id: int) -> bool:
+        """Whether the edit can change what the device would be programmed with."""
+        from editor_gui.plugin_providers import provider_for
+
+        device = self.find_device_by_node_id(node_id)
+        row = self._svc.device_row(self._pid, node_id) if self._pid else None
+        if device is None or row is None:
+            return False
+        if edit.device_id not in (None, node_id):
+            return False
+        if edit.com_object_id is not None and all(
+            co.id != edit.com_object_id for co in row.com_objects
+        ):
+            return False
+        match edit.concern:
+            case "name":
+                return self._is_ip_device_on_line(row)
+            case "code_page":
+                return _uses_project_code_page(device)
+            case "plugin":
+                try:
+                    return provider_for(device) is not None
+                except ValueError:
+                    return True
+            case "powerline":
+                return is_powerline(device)
+            case "any":
+                return True

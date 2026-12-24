@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Callable
+from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
@@ -10,7 +11,9 @@ from imgui_bundle import imgui
 
 from editor_gui import file_dialogs
 from editor_gui.local_time import stamp_text
+from editor_gui.plugins.project.program_queue import OperationState
 from editor_gui.plugins.project.strings import S
+from editor_gui.theme import status_color
 from editor_gui.widgets.flow import button_width, same_line_if_fits
 from editor_gui.widgets.tree import collapsing_header
 from xknxeditor.vendor.mdt.firmware import MAX_ARCHIVE_SIZE
@@ -19,13 +22,40 @@ if TYPE_CHECKING:
     from editor_gui.device import Device
     from editor_gui.plugins.project.program_queue import QueueItem
     from editor_gui.plugins.project.service import ProjectService
+    from editor_gui.programming_mdt import FirmwareReadTarget
+
+
+@dataclass
+class _Read:
+    """A read started here, for the device as it was then, and once it has ended the message
+    to show with the device and the readout that message is about."""
+
+    item: QueueItem
+    target: FirmwareReadTarget
+    message: str | None = None
+    about: tuple[FirmwareReadTarget, str | None] | None = None
+
+    @property
+    def pending(self) -> bool:
+        return self.item.ended is not None and not self.item.ended.done()
+
+
+def _shown_state(
+    project: ProjectService, node_id: int
+) -> tuple[FirmwareReadTarget, str | None] | None:
+    """The device as it is now and when it was read last; None once it is deleted."""
+    try:
+        target = project.prepare_mdt_firmware_read(node_id)
+        return target, project.mdt_firmware(node_id)["read_at"]
+    except ValueError:
+        return None
 
 
 class MdtFirmwarePanel:
     def __init__(self, queue: Callable[..., Any]) -> None:
         self._queue = queue
         self._generation = -1
-        self._operations: dict[int, QueueItem] = {}
+        self._operations: dict[int, _Read] = {}
         self._open: file_dialogs.OpenFileDialog | None = None
         self._import_target: tuple[int, int] | None = None
         self._error = ""
@@ -66,18 +96,44 @@ class MdtFirmwarePanel:
         finally:
             imgui.pop_id()
 
+    def _start(self, device: Device, project: ProjectService) -> None:
+        state = _shown_state(project, device.node_id)
+        item = self._queue(device.node_id, "mdt_firmware")
+        if state is None or item is None:
+            return
+        target = state[0]
+        read = self._operations[device.node_id] = _Read(item, target)
+
+        def ended(_: object) -> None:
+            # On the main thread, as the queue ends its operations.
+            read.about = _shown_state(project, target.node_id)
+            changed = read.about is None or read.about[0] != target
+            read.message = (
+                S.DEVICE_CHANGED
+                if changed and item.state is OperationState.FAILED
+                else item.message
+            )
+
+        if item.ended is not None:
+            item.ended.add_done_callback(ended)
+
+    def _message(self, node_id: int, project: ProjectService) -> str | None:
+        """How the last read started here ended, as long as it is about the device as shown:
+        not after its address changed, and not beside a version read since."""
+        read = self._operations.get(node_id)
+        if read is None or read.pending:
+            return None
+        if read.about is None or read.about != _shown_state(project, node_id):
+            del self._operations[node_id]
+            return None
+        return read.message
+
     def _render(self, device: Device, project: ProjectService) -> None:
-        operation = self._operations.get(device.node_id)
-        pending = (
-            operation is not None
-            and operation.ended is not None
-            and not operation.ended.done()
-        )
+        read = self._operations.get(device.node_id)
+        pending = read is not None and read.pending
         imgui.begin_disabled(pending or not device.individual_address)
         if imgui.button(S.MDT_FIRMWARE_READ):
-            item = self._queue(device.node_id, "mdt_firmware")
-            if item is not None:
-                self._operations[device.node_id] = item
+            self._start(device, project)
         imgui.end_disabled()
         same_line_if_fits(button_width(S.MDT_FIRMWARE_IMPORT))
         imgui.begin_disabled(self._open is not None)
@@ -88,10 +144,18 @@ class MdtFirmwarePanel:
                 filters=[S.CONFIGURE_FIRMWARE, "*.etsapp *.zip"],
             )
         imgui.end_disabled()
-        if operation is not None and not pending and operation.message:
-            imgui.text_wrapped(operation.message)
+        if message := self._message(device.node_id, project):
+            imgui.text_wrapped(message)
         try:
             view = project.mdt_firmware(device.node_id)
+            if view["other_product"]:
+                imgui.push_style_color(imgui.Col_.text, status_color("warning"))
+                imgui.text_wrapped(
+                    S.MDT_FIRMWARE_OTHER_PRODUCT.format(
+                        reported=view["reported_product"], product=view["product"]
+                    )
+                )
+                imgui.pop_style_color()
             for label, value in (
                 (S.CONFIGURE_ORDER_NUMBER, view["product"]),
                 (S.MDT_FIRMWARE_INSTALLED, view["installed_version"]),
@@ -115,6 +179,8 @@ class MdtFirmwarePanel:
                     date=stamp_text(view["catalog_latest_modified"]),
                 )
             )
+            if view["catalog_error"]:
+                imgui.text_wrapped(view["catalog_error"])
             if view["identity_error"]:
                 imgui.text_wrapped(view["identity_error"])
         except ValueError as exc:

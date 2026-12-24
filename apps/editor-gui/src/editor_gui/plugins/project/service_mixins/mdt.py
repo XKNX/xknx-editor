@@ -16,6 +16,7 @@ from editor_gui.device import (
 from editor_gui.plugins.project.service_mixins._declared import Declared
 from editor_gui.plugins.project.strings import S
 from editor_gui.settings import config_dir
+from editor_gui.strings import S as APP_S
 
 if TYPE_CHECKING:
     from editor_gui.programming_mdt import FirmwareReadTarget, SymbolReadTarget
@@ -34,7 +35,7 @@ class MdtMixin(Declared):
 
         device = self.find_device_by_node_id(node_id)
         if self._pid is None or device is None or not self.has_mdt_firmware(device):
-            raise ValueError("Device is not an MDT device")
+            raise ValueError(S.MDT_FIRMWARE_NOT_MDT)
         assert device.app is not None
         target = FirmwareReadTarget(
             self.generation,
@@ -53,7 +54,7 @@ class MdtMixin(Declared):
     ) -> dict[str, Any]:
         """Keep a session readout without changing configuration or history."""
         if self.prepare_mdt_firmware_read(target.node_id) != target:
-            raise ValueError("Device changed while reading; read it again")
+            raise ValueError(S.MDT_FIRMWARE_DEVICE_CHANGED)
         self._mdt_firmware_reads[target.node_id] = (
             target,
             info,
@@ -61,8 +62,12 @@ class MdtMixin(Declared):
         )
         return self.mdt_firmware(target.node_id)
 
-    @revision_cached
     def mdt_firmware_catalog(self) -> "FirmwareCatalog":
+        return self._mdt_firmware_catalog()[0]
+
+    @revision_cached
+    def _mdt_firmware_catalog(self) -> "tuple[FirmwareCatalog, bool]":
+        """The project's catalog, else the editor's own; and whether the project's is damaged."""
         from xknxeditor.vendor.mdt.firmware import bundled_catalog, load_catalog
 
         data = (
@@ -70,15 +75,26 @@ class MdtMixin(Declared):
             if self._pid
             else None
         )
-        return load_catalog(data) if data is not None else bundled_catalog()
+        if data is None:
+            return bundled_catalog(), False
+        try:
+            return load_catalog(data), False
+        except ValueError:
+            return bundled_catalog(), True
 
     def import_mdt_firmware_catalog(self, data: bytes, source: str) -> None:
         """Store release metadata once for the project; never store firmware payloads."""
-        from xknxeditor.vendor.mdt.firmware import import_catalog
+        from xknxeditor.vendor.mdt.firmware import MAX_ARCHIVE_SIZE, import_catalog
 
         if self._pid is None:
-            raise ValueError("No project open")
-        catalog = import_catalog(data, source)
+            raise ValueError(APP_S.STATUS_NO_PROJECT)
+        if len(data) > MAX_ARCHIVE_SIZE:
+            raise ValueError(S.PLUGIN_ACTION_FILE_TOO_LARGE)
+        try:
+            catalog = import_catalog(data, source)
+        except ValueError as exc:
+            self._log.info("firmware catalog not imported", error=str(exc))
+            raise ValueError(S.MDT_FIRMWARE_CATALOG_INVALID) from exc
         with self._io_lock:
             self._svc.set_project_user_file(
                 self._pid,
@@ -96,7 +112,7 @@ class MdtMixin(Declared):
 
         from xknxeditor.vendor.mdt.firmware import version_key
 
-        catalog = self.mdt_firmware_catalog()
+        catalog, _ = self._mdt_firmware_catalog()
         releases = catalog.compatible_releases(product, info) if info else ()
         latest = releases[-1].version if releases else None
         if info is None or info.hardware_key is None:
@@ -125,9 +141,32 @@ class MdtMixin(Declared):
             "hardware_compatibility_verified": bool(releases),
         }
 
+    @revision_cached_by_args
+    def _mdt_names_other_product(
+        self, node_id: int, product: str, info: "FirmwareInfo", _catalog: int
+    ) -> bool:
+        """``_catalog`` is the generation of the product catalog, for the cache."""
+        catalog = self.mdt_firmware_catalog()
+        if self._pid is None or not catalog.names_other_product(info, product):
+            return False
+        # Order numbers of the same hardware are the same product.
+        ref = next(
+            (r.product_ref_id for r in self._svc.devices(self._pid) if r.id == node_id),
+            None,
+        )
+        hardware, found, _ = (ref or "").partition("_P-")
+        same_hardware = [
+            p.order_number
+            for p in (self._catalog.get_products() if found else ())
+            if p.order_number and p.product_ref_id.partition("_P-")[0] == hardware
+        ]
+        return catalog.names_other_product(info, product, same_hardware)
+
     def mdt_firmware(self, node_id: int) -> dict[str, Any]:
         """Compare read device identity and version with the project's firmware catalog."""
         from dataclasses import asdict
+
+        from xknxeditor.vendor.mdt.firmware import reported_product
 
         target = self.prepare_mdt_firmware_read(node_id)
         stored = self._mdt_firmware_reads.get(node_id)
@@ -137,6 +176,11 @@ class MdtMixin(Declared):
             "node_id": node_id,
             "address": target.address,
             "product": target.product,
+            "reported_product": reported_product(info.order_info) if info else None,
+            "other_product": info is not None
+            and self._mdt_names_other_product(
+                node_id, target.product, info, self._catalog.generation
+            ),
             "installed_version": info.version if info else None,
             "read_at": stored[2] if info is not None and stored else None,
             "order_info_hex": info.order_info.hex()
@@ -153,7 +197,13 @@ class MdtMixin(Declared):
             else None,
             "bsl_info_hex": info.bsl_info.hex() if info and info.bsl_info else None,
             "bootloader": asdict(bootloader) if bootloader is not None else None,
-            "identity_error": info.identity_error if info else None,
+            # Put into words here: what is cached outlives a change of the language.
+            "identity_error": S.MDT_FIRMWARE_IDENTITY_PROBLEMS[info.identity_problem]
+            if info and info.identity_problem
+            else None,
+            "catalog_error": S.MDT_FIRMWARE_CATALOG_DAMAGED
+            if self._mdt_firmware_catalog()[1]
+            else None,
             **self._mdt_firmware_releases(target.product, info),
         }
 
