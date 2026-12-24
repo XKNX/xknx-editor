@@ -677,6 +677,8 @@ class WebHub:
 
         if (
             not host.home_assistant()
+            # Without a password (or with a proxy that signs users in) nobody can sign in here.
+            or not self.sign_in
             or not self._authorized(socket)
             or socket.headers.get("origin") is not None
         ):
