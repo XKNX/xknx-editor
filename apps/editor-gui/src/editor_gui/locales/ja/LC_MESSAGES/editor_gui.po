@@ -1121,6 +1121,9 @@ msgstr "最適化前のサイズ"
 msgid "Size after"
 msgstr "最適化後のサイズ"
 
+msgid "The project was changed meanwhile and more would be removed now. Nothing was removed yet, please check the list again."
+msgstr "その間にプロジェクトが変更されたため、削除される対象が増えています。まだ何も削除されていません。一覧をもう一度確認してください。"
+
 msgid "Compacting cancelled, the project was not changed"
 msgstr "最適化はキャンセルされ、プロジェクトは変更されませんでした"
 

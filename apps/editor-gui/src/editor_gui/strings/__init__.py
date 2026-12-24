@@ -2409,6 +2409,13 @@ class MenuStrings:
         return _("Compacting cancelled, the project was not changed")
 
     @property
+    def COMPACT_CHANGED(self) -> str:
+        return _(
+            "The project was changed meanwhile and more would be removed now. Nothing was "
+            "removed yet, please check the list again."
+        )
+
+    @property
     def COMPACT_CLOSE(self) -> str:
         return _("Close")
 

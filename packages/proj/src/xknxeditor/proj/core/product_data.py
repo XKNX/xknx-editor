@@ -22,7 +22,12 @@ from xknxeditor.proj.core.manufacturer_xml import (
     defined_programs,
     merge_members,
 )
-from xknxeditor.proj.core.product_prune import ProductPruneReport
+from xknxeditor.proj.core.product_prune import (
+    ProductPruneReport,
+    combine_reports,
+    describe_product_blob,
+    product_blob_ids,
+)
 from xknxeditor.proj.models import ProductData
 
 # A row: the products of the program's hardware it has, and its members as a ZIP.
@@ -121,21 +126,22 @@ def store_rows(session: Session, rows: Mapping[str, Row]) -> None:
 
 def prune_rows(
     session: Session, used_programs: Collection[str], *, apply: bool
-) -> ProductPruneReport:
-    """Report what the rows of programs no device uses hold (their application programs and
-    members), and delete those rows with ``apply`` (the caller commits)."""
+) -> tuple[ProductPruneReport, set[str]]:
+    """Report what the rows of programs no device uses hold, and delete those rows with ``apply``
+    (the caller commits). Also returns what the other rows hold (see :func:`product_blob_ids`):
+    two rows can have the same product or application program."""
     report = ProductPruneReport()
+    kept: set[str] = set()
     for row in session.query(ProductData):
         size = len(row.data)
-        report.size_before += size
         if row.hardware2program_ref_id in used_programs:
+            report.size_before += size
             report.size_after += size
+            kept |= product_blob_ids(row.data)
             continue
-        for name in unzip_members(row.data):
-            report.removed_members.append(name)
-            file = name.rsplit("/", 1)[-1]
-            if "_A-" in file and file.endswith(".xml"):
-                report.application_programs.append(file.removesuffix(".xml"))
+        removed = describe_product_blob(row.data)
+        removed.size_before = size
+        report = combine_reports(report, removed)
         if apply:
             session.delete(row)
-    return report
+    return report, kept

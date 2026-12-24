@@ -1123,6 +1123,9 @@ msgstr "Velikost předtím"
 msgid "Size after"
 msgstr "Velikost poté"
 
+msgid "The project was changed meanwhile and more would be removed now. Nothing was removed yet, please check the list again."
+msgstr "Projekt byl mezitím změněn a nyní by se odstranilo více dat. Zatím nebylo nic odstraněno, zkontrolujte prosím seznam znovu."
+
 msgid "Compacting cancelled, the project was not changed"
 msgstr "Komprimace zrušena, projekt nebyl změněn"
 

@@ -615,6 +615,9 @@ msgstr "Stærð fyrir"
 msgid "Size after"
 msgstr "Stærð eftir"
 
+msgid "The project was changed meanwhile and more would be removed now. Nothing was removed yet, please check the list again."
+msgstr "Verkefninu var breytt í millitíðinni og nú yrði meira fjarlægt. Ekkert hefur verið fjarlægt enn, vinsamlegast farðu aftur yfir listann."
+
 msgid "Compacting cancelled, the project was not changed"
 msgstr "Hætt við þjöppun, verkefninu var ekki breytt"
 

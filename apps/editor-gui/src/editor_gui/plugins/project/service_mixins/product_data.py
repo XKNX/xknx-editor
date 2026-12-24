@@ -38,7 +38,7 @@ from xknxeditor.proj.core.product_data import Row, missing_programs, product_row
 if TYPE_CHECKING:
     from xknxeditor.catalog import ProductDeletion
     from xknxeditor.proj.core.compact import CompactResult
-    from xknxeditor.proj.core.product_prune import ProgressCallback
+    from xknxeditor.proj.core.product_prune import ProductPruneReport, ProgressCallback
 
 __all__ = ["BuildCancelled", "ProductDataMixin", "_ProductJob", "_device_source_key"]
 
@@ -520,15 +520,18 @@ class ProductDataMixin(Declared):
         self,
         progress: "ProgressCallback | None" = None,
         cancelled: Callable[[], bool] | None = None,
+        expected: "ProductPruneReport | None" = None,
     ) -> "CompactResult | None":
         """Remove stored product data no device uses and compact the project file.
 
         Not undoable. Holds the shared lock for the whole operation; raises
-        :class:`~xknxeditor.proj.CompactCancelled` when ``cancelled`` is set before the write."""
+        :class:`~xknxeditor.proj.CompactCancelled` when ``cancelled`` is set before the write, and
+        :class:`~xknxeditor.proj.CompactChanged` when more would be removed than ``expected``
+        (the report of :meth:`analyse_compaction`) names."""
         if self._pid is None:
             return None
         with self._io_lock:
-            result = self._svc.compact(self._pid, progress, cancelled)
+            result = self._svc.compact(self._pid, progress, cancelled, expected)
             self._revision_cache.clear()
             self._imported_programs = None
             self._bump(structural=False)

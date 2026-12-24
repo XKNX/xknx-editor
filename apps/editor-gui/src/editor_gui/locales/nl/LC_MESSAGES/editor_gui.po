@@ -266,6 +266,9 @@ msgstr "Grootte vooraf"
 msgid "Size after"
 msgstr "Grootte achteraf"
 
+msgid "The project was changed meanwhile and more would be removed now. Nothing was removed yet, please check the list again."
+msgstr "Het project is intussen gewijzigd en er zou nu meer worden verwijderd. Er is nog niets verwijderd, controleer de lijst opnieuw."
+
 msgid "Compacting cancelled, the project was not changed"
 msgstr "Comprimeren geannuleerd, het project is niet gewijzigd"
 

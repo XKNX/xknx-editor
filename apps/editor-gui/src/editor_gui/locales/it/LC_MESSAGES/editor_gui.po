@@ -1123,6 +1123,9 @@ msgstr "Dimensione prima"
 msgid "Size after"
 msgstr "Dimensione dopo"
 
+msgid "The project was changed meanwhile and more would be removed now. Nothing was removed yet, please check the list again."
+msgstr "Nel frattempo il progetto è stato modificato e ora verrebbero rimossi più dati. Non è stato ancora rimosso nulla, controllare di nuovo l'elenco."
+
 msgid "Compacting cancelled, the project was not changed"
 msgstr "Compattazione annullata, il progetto non è stato modificato"
 

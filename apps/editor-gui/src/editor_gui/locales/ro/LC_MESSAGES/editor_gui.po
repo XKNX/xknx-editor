@@ -616,6 +616,9 @@ msgstr "Dimensiune înainte"
 msgid "Size after"
 msgstr "Dimensiune după"
 
+msgid "The project was changed meanwhile and more would be removed now. Nothing was removed yet, please check the list again."
+msgstr "Între timp proiectul a fost modificat și acum s-ar elimina mai multe date. Încă nu s-a eliminat nimic, verificați din nou lista."
+
 msgid "Compacting cancelled, the project was not changed"
 msgstr "Compactare întreruptă, proiectul nu a fost modificat"
 

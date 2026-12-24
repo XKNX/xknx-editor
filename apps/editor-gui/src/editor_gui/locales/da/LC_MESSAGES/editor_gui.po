@@ -1122,6 +1122,9 @@ msgstr "Størrelse før"
 msgid "Size after"
 msgstr "Størrelse efter"
 
+msgid "The project was changed meanwhile and more would be removed now. Nothing was removed yet, please check the list again."
+msgstr "Projektet er blevet ændret i mellemtiden, og nu ville mere blive fjernet. Der er endnu ikke fjernet noget, kontrollér listen igen."
+
 msgid "Compacting cancelled, the project was not changed"
 msgstr "Komprimering annulleret, projektet blev ikke ændret"
 
