@@ -293,6 +293,29 @@ def decode_association_table_b(
     return _apply_sending(pairs)
 
 
+def association_width_certain(data: bytes, address_count: int, *, wide: bool) -> bool:
+    """Whether a System B association table read with a computed width (``data``, as for
+    :func:`decode_association_table_b`) has that width for certain.
+
+    Every entry refers to one of the ``address_count`` group addresses then, and the same
+    octets do not do so with the other width. ``data`` read as narrow holds too few octets
+    for wide entries, which is no gap: with at most 255 addresses, the most a narrow entry
+    refers to, the first octet of a wide entry is 0, which refers to none.
+    """
+    count = _u16(data, 0)
+
+    def fits(step: int) -> bool:
+        field = step // 2
+        return all(
+            1 <= int.from_bytes(data[at : at + field], "big") <= address_count
+            for at in range(2, 2 + count * step, step)
+        )
+
+    if not count:
+        return True
+    return fits(4) and not fits(2) if wide else address_count <= 0xFF and fits(2)
+
+
 def decode_group_object_table_b(data: bytes) -> dict[int, DecodedGroupObject]:
     """Decode a System B group object table into ``{number: group object}``.
 

@@ -9,7 +9,11 @@ import zlib
 
 import pytest
 
-from xknxeditor.prod.errors import ArchiveError, PasswordRequired
+from xknxeditor.prod.errors import (
+    ArchiveError,
+    DamagedOrWrongPassword,
+    PasswordRequired,
+)
 from xknxeditor.prod.vd import Dump, is_vd_file, read_dump
 from xknxeditor.prod.vd import archive as vd_archive
 
@@ -332,7 +336,9 @@ def test_wrong_password_that_passes_the_check_byte() -> None:
     opened: list[bytes] = []
     dump = read_dump(data, passwords=(wrong, _PW), opened=opened.append)
     assert dump.version == 0x60003
-    with pytest.raises(ArchiveError, match="damaged"):
+    with pytest.raises(
+        DamagedOrWrongPassword, match=r"damaged.* or the password is wrong"
+    ):
         read_dump(data, passwords=(wrong,), opened=opened.append)
     assert opened == [_PW]
 

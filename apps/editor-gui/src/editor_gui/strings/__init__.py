@@ -988,6 +988,24 @@ class MenuStrings:
             count,
         )
 
+    def IMPORT_NOTE_SKIPPED_DEVICES(self, count: int) -> str:
+        return _.plural(
+            "{count} device of the original file was not imported ({devices}). It is missing "
+            "here and in every export. Keep the original file.",
+            "{count} devices of the original file were not imported ({devices}). They are "
+            "missing here and in every export. Keep the original file.",
+            count,
+        )
+
+    def IMPORT_NOTE_INCOMPLETE_DEVICES(self, count: int) -> str:
+        return _.plural(
+            "{count} device was imported without some of its data, which could not be read "
+            "({devices}). Check it before you program it.",
+            "{count} devices were imported without some of their data, which could not be "
+            "read ({devices}). Check them before you program them.",
+            count,
+        )
+
     @property
     def IMPORT_NOTES_CLOSE(self) -> str:
         return _("Close")
@@ -2545,6 +2563,10 @@ class MenuStrings:
         return _("{name} could not be deleted: {error}")
 
     @property
+    def WEB_NAME_REFUSED(self) -> str:
+        return _("{name} cannot be used here. Choose another name.")
+
+    @property
     def WEB_SHOW(self) -> str:
         return _("Show")
 
@@ -2734,6 +2756,18 @@ class _CombinedStrings(BaseStrings, MenuStrings):
     @property
     def EDITOR_GONE(self) -> str:
         return _("That XKNX Editor has ended in the meantime.")
+
+    @property
+    def EDITOR_NO_ANSWER(self) -> str:
+        return _("That XKNX Editor does not answer.")
+
+    @property
+    def FILE_WAITS_FOR_BUS(self) -> str:
+        return _("{name} opens once the operations on the bus have ended.")
+
+    @property
+    def FILES_NOT_OPENED(self) -> str:
+        return _("Not opened, as only one project can be open at a time: {names}")
 
     @property
     def PROJECT_ELSEWHERE_TITLE(self) -> str:

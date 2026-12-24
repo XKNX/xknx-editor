@@ -186,6 +186,8 @@ _MISSING_HIDAPI: Final = (
 )
 
 
+_CLOSED_WHILE_OPENING: Final = "KNX USB interface closed while it was opened"
+
 # Serializes the first import of a hidapi backend on macOS (see _import).
 _IMPORT_LOCK: Final = threading.Lock()
 
@@ -371,8 +373,10 @@ def _open_device(info: USBDeviceInfo) -> Any:
     try:
         device.open_path(info.path)
     except (OSError, ValueError) as err:
+        # hidapi doesn't tell why
         raise CommunicationError(
-            f"Could not open KNX USB interface {info}: {err}"
+            f"Could not open KNX USB interface {info}: {err} (it may be in use by "
+            "another program, or there is no permission to use it)"
         ) from err
     return device
 
@@ -391,6 +395,7 @@ class HIDDevice:
         "_closing",
         "_control_pipe",
         "_device",
+        "_lock",
         "_loop",
         "_reader",
         "_writer",
@@ -413,6 +418,8 @@ class HIDDevice:
         self._device: Any = None
         # set when the interface takes reports over its control pipe only
         self._control_pipe: ControlPipe | None = None
+        # `close()` while the interface is being opened: whoever comes second closes it
+        self._lock = threading.Lock()
         self._loop: asyncio.AbstractEventLoop | None = None
         self._reader: threading.Thread | None = None
         self._writer: ThreadPoolExecutor | None = None
@@ -426,17 +433,15 @@ class HIDDevice:
         the next backend (libusb); `info` is then the one opened.
         """
         self._loop = asyncio.get_running_loop()
+        self._closing.clear()
         try:
-            device = await self._loop.run_in_executor(None, _open_device, self.info)
+            await self._loop.run_in_executor(None, self._open, self.info)
         except CommunicationError as err:
-            device = None
             for alternative in await self._loop.run_in_executor(
                 None, _in_other_backends, self.info
             ):
                 try:
-                    device = await self._loop.run_in_executor(
-                        None, _open_device, alternative
-                    )
+                    await self._loop.run_in_executor(None, self._open, alternative)
                 except CommunicationError as alternative_err:
                     logger.debug("%s", alternative_err)
                     continue
@@ -448,10 +453,10 @@ class HIDDevice:
                 )
                 self.info = alternative
                 break
-            if device is None:
+            else:
                 raise
-        self._device = device
-        self._closing.clear()
+        if self._closing.is_set():
+            raise CommunicationError(_CLOSED_WHILE_OPENING)
         self._writer = ThreadPoolExecutor(
             max_workers=1, thread_name_prefix="xknx-usb-write"
         )
@@ -459,6 +464,24 @@ class HIDDevice:
             target=self._read_reports, name="xknx-usb-read", daemon=True
         )
         self._reader.start()
+
+    def _open(self, info: USBDeviceInfo) -> None:
+        """
+        Open the device, unless `close()` is called meanwhile. Runs in a worker thread.
+
+        The thread goes on when who waits for it is cancelled: the handle is kept here for
+        `close()`, or closed when that has run already.
+        """
+        if self._closing.is_set():
+            raise CommunicationError(_CLOSED_WHILE_OPENING)
+        device = _open_device(info)
+        with self._lock:
+            if not self._closing.is_set():
+                self._device = device
+                return
+        with contextlib.suppress(OSError, ValueError):
+            device.close()
+        raise CommunicationError(_CLOSED_WHILE_OPENING)
 
     def _read_reports(self) -> None:
         """Read HID reports until closed. Runs in the reader thread."""
@@ -567,8 +590,9 @@ class HIDDevice:
             ) from err
 
     async def close(self) -> None:
-        """Stop reading and close the device."""
-        self._closing.set()
+        """Stop reading and close the device, also one that is just being opened."""
+        with self._lock:
+            self._closing.set()
         loop = asyncio.get_running_loop()
         if self._reader is not None:
             await loop.run_in_executor(None, self._reader.join, 1.0)

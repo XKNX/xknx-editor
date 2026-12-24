@@ -388,6 +388,18 @@ msgstr[0] "No se ha importado {count} instalación más del archivo original ({f
 msgstr[1] "No se han importado {count} de instalaciones más del archivo original ({files}). Sus dispositivos y direcciones de grupo faltan aquí y en todas las exportaciones. Conserve el archivo original."
 msgstr[2] "No se han importado {count} instalaciones más del archivo original ({files}). Sus dispositivos y direcciones de grupo faltan aquí y en todas las exportaciones. Conserve el archivo original."
 
+msgid "{count} device of the original file was not imported ({devices}). It is missing here and in every export. Keep the original file."
+msgid_plural "{count} devices of the original file were not imported ({devices}). They are missing here and in every export. Keep the original file."
+msgstr[0] "No se ha importado {count} dispositivo del archivo original ({devices}). Falta aquí y en todas las exportaciones. Conserve el archivo original."
+msgstr[1] "No se han importado {count} de dispositivos del archivo original ({devices}). Faltan aquí y en todas las exportaciones. Conserve el archivo original."
+msgstr[2] "No se han importado {count} dispositivos del archivo original ({devices}). Faltan aquí y en todas las exportaciones. Conserve el archivo original."
+
+msgid "{count} device was imported without some of its data, which could not be read ({devices}). Check it before you program it."
+msgid_plural "{count} devices were imported without some of their data, which could not be read ({devices}). Check them before you program them."
+msgstr[0] "Se ha importado {count} dispositivo sin una parte de sus datos, que no se pudo leer ({devices}). Compruébelo antes de programarlo."
+msgstr[1] "Se han importado {count} de dispositivos sin una parte de sus datos, que no se pudo leer ({devices}). Compruébelos antes de programarlos."
+msgstr[2] "Se han importado {count} dispositivos sin una parte de sus datos, que no se pudo leer ({devices}). Compruébelos antes de programarlos."
+
 msgid "For example: {examples}"
 msgstr "Por ejemplo: {examples}"
 
@@ -1318,6 +1330,15 @@ msgstr "Iniciar Otra"
 msgid "That XKNX Editor has ended in the meantime."
 msgstr "Ese XKNX Editor se ha cerrado entretanto."
 
+msgid "That XKNX Editor does not answer."
+msgstr "Ese XKNX Editor no responde."
+
+msgid "{name} opens once the operations on the bus have ended."
+msgstr "{name} se abrirá cuando terminen las operaciones en el bus."
+
+msgid "Not opened, as only one project can be open at a time: {names}"
+msgstr "No abierto, ya que solo puede haber un proyecto abierto a la vez: {names}"
+
 msgid "Project Already Open"
 msgstr "Proyecto ya Abierto"
 
@@ -1809,6 +1830,9 @@ msgstr "{name} pertenece al proyecto abierto y no se elimina."
 
 msgid "{name} could not be deleted: {error}"
 msgstr "No se pudo eliminar {name}: {error}"
+
+msgid "{name} cannot be used here. Choose another name."
+msgstr "{name} no se puede usar aquí. Elija otro nombre."
 
 msgid "Delete File"
 msgstr "Eliminar archivo"

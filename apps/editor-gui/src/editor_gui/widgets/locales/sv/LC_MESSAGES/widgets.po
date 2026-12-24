@@ -362,3 +362,12 @@ msgstr "Bredare än fältet: displayen klipper texten på båda sidor."
 
 msgid "More characters than the display shows in this field: it cuts the rest off."
 msgstr "Fler tecken än displayen visar i det här fältet: resten klipps bort."
+
+msgid "Maximum length: {limit}. The text was shortened to fit."
+msgstr "Maximal längd: {limit}. Texten kortades av."
+
+msgid "Too long: {length}/{limit}. Shorten the text to store it."
+msgstr "För lång: {length}/{limit}. Korta texten för att spara den."
+
+msgid "Not changed, the text was still too long: {length}/{limit}."
+msgstr "Inte ändrad, texten var fortfarande för lång: {length}/{limit}."

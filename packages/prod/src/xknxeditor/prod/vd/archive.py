@@ -17,7 +17,12 @@ import zlib
 from pathlib import Path
 from typing import TYPE_CHECKING, cast
 
-from xknxeditor.prod.errors import ArchiveError, PasswordRequired, check_cancelled
+from xknxeditor.prod.errors import (
+    ArchiveError,
+    DamagedOrWrongPassword,
+    PasswordRequired,
+    check_cancelled,
+)
 
 from .dump import Dump
 
@@ -97,8 +102,10 @@ def read_dump(
     """Read the table dump of a ``.vd*`` file (path or raw bytes).
 
     ``passwords`` are tried together with :func:`configured_passwords`; when none are available or
-    none of them fits, a :class:`~xknxeditor.prod.errors.PasswordRequired` is raised. ``opened``
-    is called with the password that opened the file, if it needed one. Setting ``cancel`` stops the decryption with :class:`ImportCancelled`."""
+    none of them fits, a :class:`~xknxeditor.prod.errors.PasswordRequired` is raised (a
+    :class:`~xknxeditor.prod.errors.DamagedOrWrongPassword` when one seemed to fit). ``opened``
+    is called with the password that opened the file, if it needed one. Setting ``cancel`` stops
+    the decryption with :class:`ImportCancelled`."""
     data = source if isinstance(source, bytes) else Path(source).read_bytes()
     try:
         # the entries keep their offsets in ``data`` also where the central directory is moved
@@ -253,7 +260,9 @@ def _read_entry(
         # One wrong password in 256 passes the check byte: another one may be the right one.
         damaged = True
     if damaged:
-        raise ArchiveError("The product database is damaged (CRC error)")
+        raise DamagedOrWrongPassword(
+            "The product database is damaged (CRC error), or the password is wrong"
+        )
     raise PasswordRequired("The product database is protected with an unknown password")
 
 

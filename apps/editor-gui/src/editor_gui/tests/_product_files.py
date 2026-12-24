@@ -76,11 +76,13 @@ def release_zip(number: int) -> bytes:
     return buffer.getvalue()
 
 
-def vd_file(content: bytes, password: str) -> bytes:
+def vd_file(content: bytes, password: str | bytes) -> bytes:
     """A product database whose table dump is ``content``, encrypted with ``password`` (which
     zipfile cannot write: the encrypted bytes are stored, then marked as such)."""
     crc = zlib.crc32(content)
-    keys = archive._keys(password.encode())  # pyright: ignore[reportPrivateUsage]
+    if isinstance(password, str):
+        password = password.encode()
+    keys = archive._keys(password)  # pyright: ignore[reportPrivateUsage]
     stream = archive._STREAM  # pyright: ignore[reportPrivateUsage]
     encrypted = bytearray()
     for byte in bytes(11) + bytes([crc >> 24]) + content:

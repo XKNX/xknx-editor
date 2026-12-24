@@ -573,6 +573,16 @@ msgid_plural "{count} more installations of the original file were not imported 
 msgstr[0] "{count} andere installatie uit het originele bestand is niet geïmporteerd ({files}). De apparaten en groepsadressen ervan ontbreken hier en in elke export. Bewaar het originele bestand."
 msgstr[1] "{count} andere installaties uit het originele bestand zijn niet geïmporteerd ({files}). De apparaten en groepsadressen ervan ontbreken hier en in elke export. Bewaar het originele bestand."
 
+msgid "{count} device of the original file was not imported ({devices}). It is missing here and in every export. Keep the original file."
+msgid_plural "{count} devices of the original file were not imported ({devices}). They are missing here and in every export. Keep the original file."
+msgstr[0] "{count} apparaat uit het originele bestand is niet geïmporteerd ({devices}). Het ontbreekt hier en in elke export. Bewaar het originele bestand."
+msgstr[1] "{count} apparaten uit het originele bestand zijn niet geïmporteerd ({devices}). Ze ontbreken hier en in elke export. Bewaar het originele bestand."
+
+msgid "{count} device was imported without some of its data, which could not be read ({devices}). Check it before you program it."
+msgid_plural "{count} devices were imported without some of their data, which could not be read ({devices}). Check them before you program them."
+msgstr[0] "{count} apparaat is geïmporteerd zonder een deel van zijn gegevens, dat niet kon worden gelezen ({devices}). Controleer het voordat u het programmeert."
+msgstr[1] "{count} apparaten zijn geïmporteerd zonder een deel van hun gegevens, dat niet kon worden gelezen ({devices}). Controleer ze voordat u ze programmeert."
+
 msgid "For example: {examples}"
 msgstr "Bijvoorbeeld: {examples}"
 
@@ -1377,6 +1387,15 @@ msgstr "Nog een starten"
 msgid "That XKNX Editor has ended in the meantime."
 msgstr "Die XKNX Editor is inmiddels gestopt."
 
+msgid "That XKNX Editor does not answer."
+msgstr "Die XKNX Editor antwoordt niet."
+
+msgid "{name} opens once the operations on the bus have ended."
+msgstr "{name} wordt geopend zodra de bewerkingen op de bus zijn beëindigd."
+
+msgid "Not opened, as only one project can be open at a time: {names}"
+msgstr "Niet geopend, omdat er maar één project tegelijk open kan zijn: {names}"
+
 msgid "Project Already Open"
 msgstr "Project al geopend"
 
@@ -1847,6 +1866,9 @@ msgstr "{name} hoort bij het geopende project en wordt niet verwijderd."
 
 msgid "{name} could not be deleted: {error}"
 msgstr "{name} kon niet worden verwijderd: {error}"
+
+msgid "{name} cannot be used here. Choose another name."
+msgstr "{name} kan hier niet worden gebruikt. Kies een andere naam."
 
 msgid "Delete File"
 msgstr "Bestand verwijderen"

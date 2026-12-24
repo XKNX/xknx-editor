@@ -5,21 +5,26 @@ from __future__ import annotations
 
 from collections.abc import Callable
 from pathlib import Path
+from typing import Any
 
 import pytest
 from sqlalchemy.orm import Session
 from xknxproject.zip.extractor import extract
 
-from packages.proj.tests.project_model_fixture import knxproj_variant
+from packages.proj.tests.project_model_fixture import (
+    knxproj_variant,
+    with_trades_and_tree,
+)
 from xknxeditor.namespaces import SUPPORTED_VERSIONS
 from xknxeditor.proj import export_knxproj, import_knxproj
-from xknxeditor.proj.core import import_notes
+from xknxeditor.proj.core import import_notes, knxproj_import
 from xknxeditor.proj.core.import_notes import (
-    MISSING_DATA,
+    INCOMPLETE_DEVICES,
     MULTIPLE_INSTALLATIONS,
     NEWER_PRODUCT_SCHEMA,
     NEWER_PROJECT_SCHEMA,
     NEWEST_SCHEMA,
+    SKIPPED_DEVICES,
     SKIPPED_INSTALLATIONS,
     ImportLoss,
 )
@@ -108,8 +113,69 @@ def test_the_export_repeats_what_was_missing(tmp_path: Path) -> None:
         tmp_path / "p.knxproj", schema=_NEWER, installations=["1.xml"]
     )
     notes = _imported(source)
-    assert {note.code for note in notes} == MISSING_DATA
+    assert {note.code for note in notes} == {
+        NEWER_PROJECT_SCHEMA,
+        NEWER_PRODUCT_SCHEMA,
+        SKIPPED_INSTALLATIONS,
+    }
     result = export_knxproj(
         source.with_suffix(".xknx"), tmp_path / "out.knxproj", schema="23"
     )
     assert result.import_notes == notes
+
+
+def _device_notes(source: Path) -> tuple[list[int | None], list[ImportLoss]]:
+    """The addresses of the devices in the project ``source`` is imported into, and its notes."""
+    dest = source.with_suffix(".xknx")
+    import_knxproj(source, dest)
+    engine = make_engine(url_for(dest))
+    try:
+        with Session(engine) as session:
+            devices = [device.address for device in session.query(Device)]
+            return devices, import_notes.loads(
+                session.query(Project).one().import_notes
+            )
+    finally:
+        engine.dispose()
+
+
+def test_a_device_that_cannot_be_read_is_named(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    source = with_trades_and_tree(tmp_path)
+    build = knxproj_import._build_device  # pyright: ignore[reportPrivateUsage]
+
+    def fail(device: Any, state: Any) -> Device:
+        if device.identifier.endswith("DI-2"):
+            raise ValueError("odd")
+        return build(device, state)
+
+    monkeypatch.setattr(knxproj_import, "_build_device", fail)
+    devices, notes = _device_notes(source)
+    assert devices == [1]
+    assert notes == [ImportLoss(SKIPPED_DEVICES, 1, "1.1.2")]
+
+
+def test_every_device_without_some_of_its_data_is_named(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def fail(*_args: object) -> None:
+        raise ValueError("odd")
+
+    monkeypatch.setattr(knxproj_import, "_read_one_device_extras", fail)
+    devices, notes = _device_notes(with_trades_and_tree(tmp_path))
+    assert devices == [1, 2]
+    assert notes == [ImportLoss(INCOMPLETE_DEVICES, 2, "1.1.1, 1.1.2")]
+
+
+def test_a_device_that_is_missing_is_not_called_incomplete_too(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def fail(*_args: object) -> None:
+        raise ValueError("odd")
+
+    monkeypatch.setattr(knxproj_import, "_read_one_device_extras", fail)
+    monkeypatch.setattr(knxproj_import, "_build_device", fail)
+    devices, notes = _device_notes(with_trades_and_tree(tmp_path))
+    assert devices == []
+    assert notes == [ImportLoss(SKIPPED_DEVICES, 2, "1.1.1, 1.1.2")]

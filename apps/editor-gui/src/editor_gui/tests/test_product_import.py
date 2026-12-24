@@ -10,6 +10,7 @@ import sqlite3
 import threading
 import time
 import urllib.request
+import zipfile
 from collections import deque
 from collections.abc import Callable, Iterator
 from functools import partial
@@ -531,6 +532,71 @@ def test_wrong_password_is_told_and_asked_again(
     app.finish()
     assert app.listed == [("demo1", True)]
     _assert_kept_secret(app, surroundings, stored=True)
+
+
+def _seems_to_fit(path: str) -> str:
+    """A wrong password the check byte of the product database at ``path`` does not notice, as
+    one in 256."""
+    with zipfile.ZipFile(path) as zf:
+        (entry,) = zf.infolist()
+    data = Path(path).read_bytes()
+    start = data.index(entry.filename.encode()) + len(entry.filename)
+    for number in range(100_000):
+        password = f"seems-to-fit-{number}"
+        keys = archive._keys(password.encode())  # pyright: ignore[reportPrivateUsage]
+        header = archive._decrypt(data[start : start + 12], keys)  # pyright: ignore[reportPrivateUsage]
+        if header[11] == entry.CRC >> 24:
+            return password
+    raise AssertionError("no such password")
+
+
+def test_wrong_password_that_seems_to_fit_is_asked_for_again(
+    app: _App, old_file: str, surroundings: Path
+) -> None:
+    app._load_product(old_file)
+    app.finish()
+    app.enter_password(_seems_to_fit(old_file))
+    app.finish()
+    # The file may be damaged as well.
+    assert not app.asks_password
+    assert "or the password is wrong" in (app._knxprod_msg or "")
+    assert settings.load_settings("catalog") == {}
+    app._load_product(old_file)
+    app.finish()
+    assert app.asks_password
+    app.enter_password(_PASSWORD)
+    app.finish()
+    assert app.listed == [("demo1", True)]
+    _assert_kept_secret(app, surroundings, stored=True)
+
+
+@pytest.mark.parametrize("known", ["stored", "built in"])
+def test_known_password_that_only_seems_to_fit_does_not_keep_from_asking(
+    app: _App, old_file: str, monkeypatch: pytest.MonkeyPatch, known: str
+) -> None:
+    other = _seems_to_fit(old_file)
+    if known == "stored":
+        settings.save_settings("catalog", {"vd_passwords": [other]})
+    else:
+        monkeypatch.setattr(archive, "configured_passwords", lambda: (other.encode(),))
+    app._load_product(old_file)
+    app.finish()
+    assert app.asks_password
+    app.enter_password(_PASSWORD)
+    app.finish()
+    assert app.listed == [("demo1", True)]
+
+
+def test_built_in_password_that_is_no_text(
+    app: _App, tmp_path: Path, old_file: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    password = b"\xff\xfe"
+    monkeypatch.setattr(archive, "configured_passwords", lambda: (password,))
+    Path(old_file).write_bytes(vd_file(product_xml(1), password))
+    app._load_product(old_file)
+    app.finish()
+    assert app.listed == [("demo1", True)]
+    assert settings.load_settings("catalog") == {}
 
 
 def test_empty_password_is_not_tried(app: _App, old_file: str) -> None:

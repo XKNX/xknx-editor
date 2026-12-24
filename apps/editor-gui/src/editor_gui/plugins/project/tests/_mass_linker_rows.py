@@ -26,7 +26,7 @@ def recording_panel(
         lambda: tree,
         lambda: True,
         link,
-        lambda _: (0, []),
+        lambda _pairs, _refused: (0, []),
         lambda: None,
         lambda: GroupAddressStyle.THREE_LEVEL,
     ), linked

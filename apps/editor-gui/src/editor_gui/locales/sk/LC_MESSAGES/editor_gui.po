@@ -418,6 +418,18 @@ msgstr[0] "{count} ďalšia inštalácia z pôvodného súboru nebola importovan
 msgstr[1] "{count} ďalšie inštalácie z pôvodného súboru neboli importované ({files}). Ich zariadenia a skupinové adresy chýbajú tu aj v každom exporte. Pôvodný súbor si ponechajte."
 msgstr[2] "{count} ďalších inštalácií z pôvodného súboru nebolo importovaných ({files}). Ich zariadenia a skupinové adresy chýbajú tu aj v každom exporte. Pôvodný súbor si ponechajte."
 
+msgid "{count} device of the original file was not imported ({devices}). It is missing here and in every export. Keep the original file."
+msgid_plural "{count} devices of the original file were not imported ({devices}). They are missing here and in every export. Keep the original file."
+msgstr[0] "{count} zariadenie z pôvodného súboru nebolo importované ({devices}). Chýba tu aj v každom exporte. Pôvodný súbor si ponechajte."
+msgstr[1] "{count} zariadenia z pôvodného súboru neboli importované ({devices}). Chýbajú tu aj v každom exporte. Pôvodný súbor si ponechajte."
+msgstr[2] "{count} zariadení z pôvodného súboru nebolo importovaných ({devices}). Chýbajú tu aj v každom exporte. Pôvodný súbor si ponechajte."
+
+msgid "{count} device was imported without some of its data, which could not be read ({devices}). Check it before you program it."
+msgid_plural "{count} devices were imported without some of their data, which could not be read ({devices}). Check them before you program them."
+msgstr[0] "{count} zariadenie bolo importované bez časti svojich údajov, ktorú sa nepodarilo prečítať ({devices}). Pred programovaním ho skontrolujte."
+msgstr[1] "{count} zariadenia boli importované bez časti svojich údajov, ktorú sa nepodarilo prečítať ({devices}). Pred programovaním ich skontrolujte."
+msgstr[2] "{count} zariadení bolo importovaných bez časti svojich údajov, ktorú sa nepodarilo prečítať ({devices}). Pred programovaním ich skontrolujte."
+
 msgid "{count} device(s) had no place in the original file, so they were left out."
 msgstr "Zariadenia bez miesta v pôvodnom súbore, ktoré boli preto vynechané: {count}."
 
@@ -1390,6 +1402,15 @@ msgstr "Spustiť ďalší"
 msgid "That XKNX Editor has ended in the meantime."
 msgstr "Tento XKNX Editor bol medzitým ukončený."
 
+msgid "That XKNX Editor does not answer."
+msgstr "Tento XKNX Editor neodpovedá."
+
+msgid "{name} opens once the operations on the bus have ended."
+msgstr "{name} sa otvorí, keď sa skončia operácie na zbernici."
+
+msgid "Not opened, as only one project can be open at a time: {names}"
+msgstr "Neotvorené, pretože naraz môže byť otvorený len jeden projekt: {names}"
+
 msgid "Project Already Open"
 msgstr "Projekt už je otvorený"
 
@@ -1881,6 +1902,9 @@ msgstr "{name} patrí k otvorenému projektu a neodstráni sa."
 
 msgid "{name} could not be deleted: {error}"
 msgstr "{name} sa nepodarilo odstrániť: {error}"
+
+msgid "{name} cannot be used here. Choose another name."
+msgstr "{name} tu nemožno použiť. Zvoľte iný názov."
 
 msgid "Delete File"
 msgstr "Odstrániť súbor"

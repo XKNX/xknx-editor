@@ -222,7 +222,7 @@ def test_reader_is_selected_only_for_registered_symbol_applications():
     assert addin_reader("M-0007_A-018B-31-369F") is None
 
 
-async def test_read_failure_is_visible_and_cannot_apply_a_previous_capture(monkeypatch):
+async def test_read_failure_is_visible_and_never_a_result(monkeypatch):
     import editor_gui.plugins.recover.service as module
 
     async def fail(*args, **kwargs):
@@ -239,15 +239,15 @@ async def test_read_failure_is_visible_and_cannot_apply_a_previous_capture(monke
     service = RecoverService(api)
     monkeypatch.setattr(service, "_factory_image", lambda entry: None)
     device = SimpleNamespace(app=SimpleNamespace(id="M-0083_A-018B-31-369F"))
-    entry = RecoverEntry(
-        address="1.1.1",
-        mask_version=0x07B0,
-        application=device.app,
-        recovered=_recovered(device),
-    )
+    entry = RecoverEntry(address="1.1.1", mask_version=0x07B0, application=device.app)
     await service._recover([entry])
     assert entry.recovered is None
     assert entry.error == "MDT symbol 1 pixels are not readable"
+    # A device read before keeps that result, and tells that it is the earlier one.
+    entry.recovered = earlier = _recovered(device)
+    await service._recover([entry])
+    assert entry.recovered is earlier
+    assert "MDT symbol 1 pixels are not readable" in (entry.kept_reason or "")
 
 
 def test_visucontrol_recovers_blobs_and_objects_from_full_image(tmp_path):

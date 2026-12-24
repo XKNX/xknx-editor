@@ -387,6 +387,16 @@ msgid_plural "{count} more installations of the original file were not imported 
 msgstr[0] "{count} yderligere installation i den oprindelige fil blev ikke importeret ({files}). Dens enheder og gruppeadresser mangler her og i enhver eksport. Behold den oprindelige fil."
 msgstr[1] "{count} yderligere installationer i den oprindelige fil blev ikke importeret ({files}). Deres enheder og gruppeadresser mangler her og i enhver eksport. Behold den oprindelige fil."
 
+msgid "{count} device of the original file was not imported ({devices}). It is missing here and in every export. Keep the original file."
+msgid_plural "{count} devices of the original file were not imported ({devices}). They are missing here and in every export. Keep the original file."
+msgstr[0] "{count} enhed i den oprindelige fil blev ikke importeret ({devices}). Den mangler her og i enhver eksport. Behold den oprindelige fil."
+msgstr[1] "{count} enheder i den oprindelige fil blev ikke importeret ({devices}). De mangler her og i enhver eksport. Behold den oprindelige fil."
+
+msgid "{count} device was imported without some of its data, which could not be read ({devices}). Check it before you program it."
+msgid_plural "{count} devices were imported without some of their data, which could not be read ({devices}). Check them before you program them."
+msgstr[0] "{count} enhed blev importeret uden nogle af sine data, som ikke kunne læses ({devices}). Kontrollér den, før du programmerer den."
+msgstr[1] "{count} enheder blev importeret uden nogle af deres data, som ikke kunne læses ({devices}). Kontrollér dem, før du programmerer dem."
+
 msgid "For example: {examples}"
 msgstr "For eksempel: {examples}"
 
@@ -1317,6 +1327,15 @@ msgstr "Start en til"
 msgid "That XKNX Editor has ended in the meantime."
 msgstr "Den XKNX Editor er afsluttet i mellemtiden."
 
+msgid "That XKNX Editor does not answer."
+msgstr "Den XKNX Editor svarer ikke."
+
+msgid "{name} opens once the operations on the bus have ended."
+msgstr "{name} åbnes, når handlingerne på bussen er afsluttet."
+
+msgid "Not opened, as only one project can be open at a time: {names}"
+msgstr "Ikke åbnet, da kun ét projekt kan være åbent ad gangen: {names}"
+
 msgid "Project Already Open"
 msgstr "Projektet er allerede åbent"
 
@@ -1790,6 +1809,9 @@ msgstr "{name} hører til det åbne projekt og slettes ikke."
 
 msgid "{name} could not be deleted: {error}"
 msgstr "{name} kunne ikke slettes: {error}"
+
+msgid "{name} cannot be used here. Choose another name."
+msgstr "{name} kan ikke bruges her. Vælg et andet navn."
 
 msgid "Delete File"
 msgstr "Slet fil"
