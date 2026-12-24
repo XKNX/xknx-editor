@@ -1880,6 +1880,18 @@ msgstr "Groepen programmeren…"
 msgid "Scenes"
 msgstr "Scènes"
 
+msgid "Only ticked levels are programmed. The gateway keeps all others as they are."
+msgstr "Alleen aangevinkte waarden worden geprogrammeerd. De gateway behoudt alle andere zoals ze zijn."
+
+msgid "Levels of groups without a lamp are not programmed: {groups}"
+msgstr "Waarden van groepen zonder lamp worden niet geprogrammeerd: {groups}"
+
+msgid "The scan found another lamp or none at these numbers. Their group changes were dropped: {changes}"
+msgstr "De scan vond bij deze nummers een andere lamp of geen. De groepswijzigingen ervan zijn verworpen: {changes}"
+
+msgid "The lamps may have new addresses now. Scan the bus before you program the groups."
+msgstr "De lampen hebben nu mogelijk nieuwe adressen. Scan de bus voordat u de groepen programmeert."
+
 msgid "Assign the ECGs to groups above to define scenes."
 msgstr "Wijs de ECG's hierboven aan groepen toe om scènes te definiëren."
 
@@ -3344,6 +3356,14 @@ msgid_plural "Added {count} group addresses to '{target}'."
 msgstr[0] "{count} groepsadres toegevoegd aan '{target}'."
 msgstr[1] "{count} groepsadressen toegevoegd aan '{target}'."
 
+msgid "Delete '{name}' and every device in it? This can be undone."
+msgstr "'{name}' en alle apparaten erin verwijderen? Dit kan ongedaan worden gemaakt."
+
+msgid "This also deletes the KNX Secure key of {count} device that was downloaded securely. Without its key, the device can only be used again after a reset by hand. Keep a copy of the project, or unload or reset the device first."
+msgid_plural "This also deletes the KNX Secure keys of {count} devices that were downloaded securely. Without its key, a device can only be used again after a reset by hand. Keep a copy of the project, or unload or reset these devices first."
+msgstr[0] "Hiermee wordt ook de KNX Secure-sleutel verwijderd van {count} apparaat dat beveiligd is geladen. Zonder zijn sleutel is het apparaat pas na een handmatige reset weer te gebruiken. Bewaar een kopie van het project, of ontlaad of reset het apparaat eerst."
+msgstr[1] "Hiermee worden ook de KNX Secure-sleutels verwijderd van {count} apparaten die beveiligd zijn geladen. Zonder zijn sleutel is een apparaat pas na een handmatige reset weer te gebruiken. Bewaar een kopie van het project, of ontlaad of reset deze apparaten eerst."
+
 msgid "Remove {count} device"
 msgid_plural "Remove {count} devices"
 msgstr[0] "{count} apparaat verwijderen"
@@ -3722,6 +3742,18 @@ msgstr "Kleur"
 
 msgid "Transparency"
 msgstr "Transparantie"
+
+msgid "Not saved yet: {pages}. These changes are lost when the project or the editor is closed."
+msgstr "Nog niet opgeslagen: {pages}. Deze wijzigingen gaan verloren wanneer het project of de editor wordt gesloten."
+
+msgid "The stored page was changed meanwhile. Overwrite it with your changes, or discard them to see it."
+msgstr "De opgeslagen pagina is intussen gewijzigd. Overschrijf deze met uw wijzigingen of verwerp ze om de pagina te zien."
+
+msgid "Overwrite Stored Page"
+msgstr "Opgeslagen pagina overschrijven"
+
+msgid "Discard Changes"
+msgstr "Wijzigingen verwerpen"
 
 msgid "Program Symbols…"
 msgstr "Symbolen programmeren…"

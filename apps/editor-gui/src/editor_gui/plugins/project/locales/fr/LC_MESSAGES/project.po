@@ -1940,6 +1940,18 @@ msgstr "Programmer les groupes…"
 msgid "Scenes"
 msgstr "Scènes"
 
+msgid "Only ticked levels are programmed. The gateway keeps all others as they are."
+msgstr "Seules les valeurs cochées sont programmées. La passerelle conserve toutes les autres telles quelles."
+
+msgid "Levels of groups without a lamp are not programmed: {groups}"
+msgstr "Les valeurs des groupes sans luminaire ne sont pas programmées : {groups}"
+
+msgid "The scan found another lamp or none at these numbers. Their group changes were dropped: {changes}"
+msgstr "Le scan a trouvé un autre luminaire ou aucun à ces numéros. Leurs changements de groupe ont été abandonnés : {changes}"
+
+msgid "The lamps may have new addresses now. Scan the bus before you program the groups."
+msgstr "Les luminaires ont peut-être de nouvelles adresses. Scannez le bus avant de programmer les groupes."
+
 msgid "Assign the ECGs to groups above to define scenes."
 msgstr "Affectez les ballasts aux groupes ci-dessus pour définir des scènes."
 
@@ -3338,6 +3350,15 @@ msgstr[0] "{count} adresse de groupe ajoutée à '{target}'."
 msgstr[1] "{count} d'adresses de groupe ajoutées à '{target}'."
 msgstr[2] "{count} adresses de groupe ajoutées à '{target}'."
 
+msgid "Delete '{name}' and every device in it? This can be undone."
+msgstr "Supprimer '{name}' et tous les participants qu'il contient ? Cette action peut être annulée."
+
+msgid "This also deletes the KNX Secure key of {count} device that was downloaded securely. Without its key, the device can only be used again after a reset by hand. Keep a copy of the project, or unload or reset the device first."
+msgid_plural "This also deletes the KNX Secure keys of {count} devices that were downloaded securely. Without its key, a device can only be used again after a reset by hand. Keep a copy of the project, or unload or reset these devices first."
+msgstr[0] "Cette action supprime aussi la clé KNX Secure de {count} participant téléchargé de manière sécurisée. Sans sa clé, le participant n'est réutilisable qu'après une réinitialisation manuelle. Conservez une copie du projet, ou déchargez ou réinitialisez d'abord le participant."
+msgstr[1] "Cette action supprime aussi les clés KNX Secure de {count} de participants téléchargés de manière sécurisée. Sans sa clé, un participant n'est réutilisable qu'après une réinitialisation manuelle. Conservez une copie du projet, ou déchargez ou réinitialisez d'abord ces participants."
+msgstr[2] "Cette action supprime aussi les clés KNX Secure de {count} participants téléchargés de manière sécurisée. Sans sa clé, un participant n'est réutilisable qu'après une réinitialisation manuelle. Conservez une copie du projet, ou déchargez ou réinitialisez d'abord ces participants."
+
 msgid "Remove {count} device"
 msgid_plural "Remove {count} devices"
 msgstr[0] "Enlever {count} participant"
@@ -3752,6 +3773,18 @@ msgstr "Couleur"
 
 msgid "Transparency"
 msgstr "Transparence"
+
+msgid "Not saved yet: {pages}. These changes are lost when the project or the editor is closed."
+msgstr "Pas encore enregistré : {pages}. Ces modifications sont perdues à la fermeture du projet ou de l’éditeur."
+
+msgid "The stored page was changed meanwhile. Overwrite it with your changes, or discard them to see it."
+msgstr "La page enregistrée a été modifiée entre-temps. Écrasez-la avec vos modifications ou annulez-les pour la voir."
+
+msgid "Overwrite Stored Page"
+msgstr "Écraser la page enregistrée"
+
+msgid "Discard Changes"
+msgstr "Annuler les modifications"
 
 msgid "Program Symbols…"
 msgstr "Programmer les symboles…"

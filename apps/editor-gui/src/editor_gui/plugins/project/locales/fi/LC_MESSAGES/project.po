@@ -1938,6 +1938,18 @@ msgstr "Ohjelmoi ryhmät…"
 msgid "Scenes"
 msgstr "Tilanteet"
 
+msgid "Only ticked levels are programmed. The gateway keeps all others as they are."
+msgstr "Vain valitut arvot ohjelmoidaan. Kaikki muut säilyvät yhdyskäytävässä ennallaan."
+
+msgid "Levels of groups without a lamp are not programmed: {groups}"
+msgstr "Ilman valaisinta olevien ryhmien arvoja ei ohjelmoida: {groups}"
+
+msgid "The scan found another lamp or none at these numbers. Their group changes were dropped: {changes}"
+msgstr "Skannaus löysi näistä numeroista toisen valaisimen tai ei yhtään. Niiden ryhmämuutokset hylättiin: {changes}"
+
+msgid "The lamps may have new addresses now. Scan the bus before you program the groups."
+msgstr "Valaisimilla voi nyt olla uudet osoitteet. Skannaa väylä ennen ryhmien ohjelmointia."
+
 msgid "Assign the ECGs to groups above to define scenes."
 msgstr "Kohdista liitäntälaitteet yllä ryhmiin tilanteiden määrittämiseksi."
 
@@ -3315,6 +3327,14 @@ msgid_plural "Added {count} group addresses to '{target}'."
 msgstr[0] "{count} ryhmäosoite lisätty kohteeseen '{target}'."
 msgstr[1] "{count} ryhmäosoitetta lisätty kohteeseen '{target}'."
 
+msgid "Delete '{name}' and every device in it? This can be undone."
+msgstr "Poistetaanko '{name}' ja kaikki siinä olevat laitteet? Tämän voi kumota."
+
+msgid "This also deletes the KNX Secure key of {count} device that was downloaded securely. Without its key, the device can only be used again after a reset by hand. Keep a copy of the project, or unload or reset the device first."
+msgid_plural "This also deletes the KNX Secure keys of {count} devices that were downloaded securely. Without its key, a device can only be used again after a reset by hand. Keep a copy of the project, or unload or reset these devices first."
+msgstr[0] "Tämä poistaa myös {count} suojatusti ladatun laitteen KNX Secure -avaimen. Ilman avaintaan laitetta voi käyttää uudelleen vasta käsin tehdyn palautuksen jälkeen. Säilytä projektin kopio tai pura tai palauta laite ensin."
+msgstr[1] "Tämä poistaa myös {count} suojatusti ladatun laitteen KNX Secure -avaimet. Ilman avaintaan laitetta voi käyttää uudelleen vasta käsin tehdyn palautuksen jälkeen. Säilytä projektin kopio tai pura tai palauta nämä laitteet ensin."
+
 msgid "Remove {count} device"
 msgid_plural "Remove {count} devices"
 msgstr[0] "Poista {count} laite"
@@ -3691,6 +3711,18 @@ msgstr "Väri"
 
 msgid "Transparency"
 msgstr "Läpinäkyvyys"
+
+msgid "Not saved yet: {pages}. These changes are lost when the project or the editor is closed."
+msgstr "Ei vielä tallennettu: {pages}. Nämä muutokset menetetään, kun projekti tai editori suljetaan."
+
+msgid "The stored page was changed meanwhile. Overwrite it with your changes, or discard them to see it."
+msgstr "Tallennettu sivu muuttui sillä välin. Korvaa se omilla muutoksillasi tai hylkää ne nähdäksesi sen."
+
+msgid "Overwrite Stored Page"
+msgstr "Korvaa tallennettu sivu"
+
+msgid "Discard Changes"
+msgstr "Hylkää muutokset"
 
 msgid "Program Symbols…"
 msgstr "Ohjelmoi symbolit…"

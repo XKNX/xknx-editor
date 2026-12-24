@@ -1934,6 +1934,18 @@ msgstr "グループをプログラム…"
 msgid "Scenes"
 msgstr "シーン"
 
+msgid "Only ticked levels are programmed. The gateway keeps all others as they are."
+msgstr "チェックした値だけが書き込まれます。その他の値はゲートウェイ内でそのまま保持されます。"
+
+msgid "Levels of groups without a lamp are not programmed: {groups}"
+msgstr "照明のないグループの値は書き込まれません: {groups}"
+
+msgid "The scan found another lamp or none at these numbers. Their group changes were dropped: {changes}"
+msgstr "スキャンの結果、これらの番号には別の照明があるか、照明がありませんでした。グループの変更は破棄されました: {changes}"
+
+msgid "The lamps may have new addresses now. Scan the bus before you program the groups."
+msgstr "照明のアドレスが変わった可能性があります。グループを書き込む前にバスをスキャンしてください。"
+
 msgid "Assign the ECGs to groups above to define scenes."
 msgstr "シーンを定義するには、上でECGをグループに割り当ててください。"
 
@@ -3290,6 +3302,13 @@ msgid "Added {count} group address to '{target}'."
 msgid_plural "Added {count} group addresses to '{target}'."
 msgstr[0] "{count} 個のグループアドレスを '{target}' に追加しました。"
 
+msgid "Delete '{name}' and every device in it? This can be undone."
+msgstr "「{name}」とその中のすべてのデバイスを削除しますか？この操作は元に戻せます。"
+
+msgid "This also deletes the KNX Secure key of {count} device that was downloaded securely. Without its key, the device can only be used again after a reset by hand. Keep a copy of the project, or unload or reset the device first."
+msgid_plural "This also deletes the KNX Secure keys of {count} devices that were downloaded securely. Without its key, a device can only be used again after a reset by hand. Keep a copy of the project, or unload or reset these devices first."
+msgstr[0] "セキュアにダウンロードされた {count} 台のデバイスの KNX Secure キーも削除されます。キーがないと、デバイスは手動でリセットするまで再び使用できません。プロジェクトのコピーを保管するか、先にデバイスをアンロードまたはリセットしてください。"
+
 msgid "Remove {count} device"
 msgid_plural "Remove {count} devices"
 msgstr[0] "{count} 台のデバイスを削除"
@@ -3632,6 +3651,18 @@ msgstr "色"
 
 msgid "Transparency"
 msgstr "透明度"
+
+msgid "Not saved yet: {pages}. These changes are lost when the project or the editor is closed."
+msgstr "未保存: {pages}。プロジェクトまたはエディターを閉じると、これらの変更は失われます。"
+
+msgid "The stored page was changed meanwhile. Overwrite it with your changes, or discard them to see it."
+msgstr "保存済みのページがその間に変更されました。自分の変更で上書きするか、変更を破棄して保存済みのページを表示してください。"
+
+msgid "Overwrite Stored Page"
+msgstr "保存済みページを上書き"
+
+msgid "Discard Changes"
+msgstr "変更を破棄"
 
 msgid "Program Symbols…"
 msgstr "シンボルを書き込む…"

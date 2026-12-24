@@ -29,6 +29,7 @@ from editor_gui.plugins.base import Logger, PanelDefinition, PluginAPI
 from editor_gui.plugins.connection.strings import S as CONNECTION_S
 from editor_gui.plugins.project.button_runner import ButtonOutcome, ButtonRunner
 from editor_gui.plugins.project.extended_copy import (
+    MAX_NAME,
     CopyOptionsError,
     ExtendedCopyOptions,
     SourceKind,
@@ -298,6 +299,7 @@ class ProjectPlugin:
             on_select_devices=self._on_select_devices,
             get_selected_node_ids=lambda: api.project.selected_node_ids,
             on_delete_device=self._on_delete_device,
+            get_loaded_key_ids=api.project.loaded_key_ids,
             on_copy_config=self._on_copy_config,
             on_paste_config=self._on_paste_config,
             on_duplicate_config=self._on_duplicate_config,
@@ -630,6 +632,7 @@ class ProjectPlugin:
             one_undo_step=api.project.one_undo_step,
             paste_dialog=self._paste_dialog("buildings"),
             on_delete_device=self._delete_device,
+            get_loaded_key_ids=api.project.loaded_key_ids,
             group_style=lambda: api.project.group_address_style,
             on_create_ga_in=api.project.create_group_address_in,
             get_selected_element=lambda: api.project.selected_element,
@@ -675,6 +678,7 @@ class ProjectPlugin:
             group_style=lambda: api.project.group_address_style,
             get_links_for_co=api.project.get_links_for_com_object,
             get_session=lambda: api.project.download_generation,
+            is_loading=lambda: api.project.loading,
         )
 
         self._tools_panel = ToolsPanel(
@@ -698,6 +702,7 @@ class ProjectPlugin:
             get_copy_sources=api.project.extended_copy_sources,
             get_copy_targets=api.project.extended_copy_targets,
             get_copy_level=api.project.extended_copy_level,
+            get_loaded_key_ids=api.project.loaded_key_ids,
             load_copy_options=self.extended_copy_options,
             save_copy_options=self.remember_extended_copy_options,
         )
@@ -1444,9 +1449,10 @@ class ProjectPlugin:
         text: str,
         ended: Callable[[], None],
         writes: bool = False,
-    ) -> None:
-        """Queue a Gira DALI operation; call ``ended`` once it has ended."""
-        self.operations.enqueue_action(
+    ) -> "QueueItem | None":
+        """Queue a Gira DALI operation; call ``ended`` once it has ended. Returns its entry in
+        the queue, ``None`` when the device is not in the project any more."""
+        item = self.operations.enqueue_action(
             device.node_id,
             "gira_dali",
             op=op,
@@ -1454,6 +1460,9 @@ class ProjectPlugin:
             ended=ended,
             writes=writes,
         )
+        if item is None:
+            ended()
+        return item
 
     def _render_siemens_dali_tab(self, device: "Device") -> None:
         """Render the commissioning panel matching the Siemens application."""
@@ -2199,7 +2208,7 @@ class ProjectPlugin:
                 co.name or f"{device.name} {co.number}"
             )
             address = format_ga(base + i, style) if base is not None else None
-            ga_id = self._api.project.create_group_address(address, name)
+            ga_id = self._api.project.create_group_address(address, name[:MAX_NAME])
             if ga_id is None:
                 continue
             token = self._dpt_token(co.dpt)
@@ -2252,11 +2261,12 @@ class ProjectPlugin:
                 errors.append(f"{co.name}: already linked")
                 continue
             # First *sending* link only: keep an existing sender rather than adding a second.
+            reasons: list[str] = []
             link_id = self._api.project.link_com_object_to_ga(
-                co.db_id, ga_id, is_sending=not has_sender
+                co.db_id, ga_id, is_sending=not has_sender, on_refused=reasons.append
             )
             if link_id is None:
-                errors.append(f"{co.name}: link failed")
+                errors.append(f"{co.name}: {' '.join(reasons) or 'link failed'}")
                 continue
             linked_addresses.add(ga_id)
             if not has_sender:
@@ -3838,6 +3848,7 @@ class ProjectPlugin:
     def render_overlays(self) -> None:
         self._end_gira_dali_frame()
         self._comment_panel.tick()
+        self._mdt_dca_panel.tick(self._api.project)
         if self._overlay_session.switched():
             self._object_group_value.cancel()
         self._group_addresses_panel.render_import()
