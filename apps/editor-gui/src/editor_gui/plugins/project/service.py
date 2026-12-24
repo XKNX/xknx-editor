@@ -4277,8 +4277,9 @@ class ProjectService(
         space's Current Line when no ``segment_id`` is given, in the same undo step. Without
         ``address`` it gets the next free one of the line (a coupler x.y.0 when that is free, see
         :meth:`_starts_at_zero`), none with ``no_address``;
-        ``unassigned`` adds it on no line. Raises ``MediumError`` when the device's hardware
-        does not support the medium of the segment (not with ``check_medium`` off).
+        ``unassigned`` adds it on no line, as does a project without lines. Raises
+        ``MediumError`` when the device's hardware does not support the medium of the segment
+        (not with ``check_medium`` off).
         ``copied`` is what a copy has from its source. ``app`` is ``None`` for a product without an
         application program (e.g. a power supply): the device has its name and address only.
         Refused (``None``) when the device is a coupler that would make the security tables of
@@ -4298,7 +4299,10 @@ class ProjectService(
                 segment_id = self._svc.current_line_segment(self._pid, space_id)
             if segment_id is None:
                 segment_id = self._default_device_segment_id()
-            if check_medium:
+            if segment_id is None:
+                # The project has no line: the device goes on none, as an unassigned one.
+                address = None
+            elif check_medium:
                 self.check_device_medium(
                     hardware2program_ref_id,
                     segment_id,
@@ -5277,9 +5281,12 @@ class ProjectService(
         self, node_id: int, hardware2program_ref_id: str | None, label: str
     ) -> int | None:
         """Where a copy of a device goes: where any new device does, or when it may not go there
-        (an RF device next to a TP line) beside the device itself; None for on no line. Raises
-        ``MediumError`` (naming the device ``label``) when it may not go there either."""
+        (an RF device next to a TP line) beside the device itself; None for on no line, also when
+        the project has none. Raises ``MediumError`` (naming the device ``label``) when it may not
+        go there either."""
         segment_id = self._default_device_segment_id()
+        if segment_id is None:
+            return None
         try:
             self.check_device_medium(hardware2program_ref_id, segment_id, label)
         except MediumError:

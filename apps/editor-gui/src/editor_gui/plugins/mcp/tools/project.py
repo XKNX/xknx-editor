@@ -4089,7 +4089,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         device whose hardware is a coupler gets x.y.0 on a main segment when that is free. With
         ``space_id`` (an ``id`` from project_spaces) the device is added to that space and,
         without ``segment_id``, placed on its Current Line (see project_get_current_line);
-        otherwise, and when the space has no Current Line, it goes on the first TP line.
+        otherwise, and when the space has no Current Line, it goes on the first TP line. In a
+        project without lines it goes on none and has no individual address.
         A product without an application program (e.g. a power supply) is added as a device with
         a name and an address only. A coupler is refused when a KNX Secure table of another
         device would outgrow what its application allows, because it sends as Security Proxy (the
