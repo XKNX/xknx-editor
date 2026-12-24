@@ -5659,6 +5659,14 @@ class ProjectService(
             return {}
         return self._svc.device_infos(self._pid)
 
+    @io_guarded(dict)
+    def additional_addresses_in_use(self) -> dict[int, dict[int, str]]:
+        """The additional individual addresses of every device that are set, by node id and by
+        their index, read together. Not cached."""
+        if self._pid is None:
+            return {}
+        return self._svc.additional_addresses_in_use(self._pid)
+
     def additional_addresses(self, node_id: int) -> "list[AdditionalAddressInfo]":
         """The device's additional individual addresses, every entry in order."""
         info = self.get_device_info(node_id)

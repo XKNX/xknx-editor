@@ -256,16 +256,17 @@ def test_the_bus_interfaces_of_all_devices_are_read_together(tmp_path: Path) -> 
             event.remove(state.engine, "after_cursor_execute", record)
         # The first device's is to an unknown group address.
         assert assigned == {second: {"BI-1": [0x0802]}, third: {"BI-1": [0x0801]}}
-        assert in_use == {second: {1, 3}}
+        assert set(in_use) == {second}
+        assert set(in_use[second]) == {1, 3}
         assert len(queries) == 3
         for device in (first_id, second, third, unplaced):
             assert svc.bus_interface_group_addresses(pid, device) == assigned.get(
                 device, {}
             )
             assert {
-                entry.index
+                entry.index: entry.address
                 for entry in svc.additional_addresses(pid, device)
                 if entry.address is not None
-            } == in_use.get(device, set())
+            } == in_use.get(device, {})
     finally:
         svc.close(pid)

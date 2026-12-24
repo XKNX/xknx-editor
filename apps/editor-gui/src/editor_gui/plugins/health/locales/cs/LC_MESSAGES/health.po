@@ -19,8 +19,11 @@ msgstr "Nenalezeny žádné problémy"
 msgid "{device}: no individual address"
 msgstr "{device}: bez individuální adresy"
 
-msgid "Duplicate individual address {address} ({device})"
-msgstr "Duplicitní individuální adresa {address} ({device})"
+msgid "Duplicate individual address {address}: {devices}"
+msgstr "Duplicitní individuální adresa {address}: {devices}"
+
+msgid "{device} (additional address {index})"
+msgstr "{device} (přídavná adresa {index})"
 
 msgid "Invalid individual address {address} ({device})"
 msgstr "Neplatná individuální adresa {address} ({device})"

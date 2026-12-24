@@ -19,8 +19,11 @@ msgstr "Engin vandamál fundust"
 msgid "{device}: no individual address"
 msgstr "{device}: ekkert einstaklingsvistfang"
 
-msgid "Duplicate individual address {address} ({device})"
-msgstr "Tvítekið einstaklingsvistfang {address} ({device})"
+msgid "Duplicate individual address {address}: {devices}"
+msgstr "Tvítekið einstaklingsvistfang {address}: {devices}"
+
+msgid "{device} (additional address {index})"
+msgstr "{device} (viðbótarvistfang {index})"
 
 msgid "Invalid individual address {address} ({device})"
 msgstr "Ógilt einstaklingsvistfang {address} ({device})"

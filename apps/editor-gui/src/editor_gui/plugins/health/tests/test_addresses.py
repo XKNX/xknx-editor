@@ -10,6 +10,7 @@ import pytest
 from xknx.dpt.dpt import DPTBase
 from xknx.dpt.payload import DPTBinary
 
+from editor_gui.device import UnloadedDevice
 from editor_gui.plugins.base import Logger
 from editor_gui.plugins.catalog.service import CatalogService
 from editor_gui.plugins.health.service import (
@@ -57,12 +58,78 @@ def test_every_device_of_a_duplicate_address_is_reported() -> None:
         (4, Severity.ERROR),
     ]
     assert found[0].message == S.HEALTH_DUPLICATE_ADDRESS.format(
-        address="1.1.1", device="Actuator"
+        address="1.1.1", devices="Actuator, Copy"
+    )
+    # The device the finding leads to comes first.
+    assert found[2].message == S.HEALTH_DUPLICATE_ADDRESS.format(
+        address="1.1.1", devices="Copy, Actuator"
     )
 
 
-def test_a_device_without_an_application_needs_an_address_too() -> None:
-    project = _Project(unloaded_devices=[_Device(4, "Missing product", [], "")])
+def test_an_additional_address_is_named_as_one() -> None:
+    project = _Project(
+        devices=[
+            _Device(1, "Button", [], "1.1.5"),
+            _Device(2, "Interface", [], "1.1.10"),
+        ],
+        unloaded_devices=[_Device(3, "Router", [], "1.1.0")],
+        additional={2: {1: "1.1.200", 2: "1.1.5"}, 3: {4: "1.1.5"}},
+    )
+    found = _found(project, CHECK_DUPLICATE_ADDRESS)
+    assert [(f.device_node_id, f.message) for f in found] == [
+        (
+            node,
+            f"Duplicate individual address 1.1.5: {devices}",
+        )
+        for node, devices in (
+            (
+                1,
+                "Button, Interface (additional address 2), Router (additional address 4)",
+            ),
+            (
+                2,
+                "Interface (additional address 2), Button, Router (additional address 4)",
+            ),
+            (
+                3,
+                "Router (additional address 4), Button, Interface (additional address 2)",
+            ),
+        )
+    ]
+
+
+def test_a_device_that_uses_an_address_twice_has_one_finding() -> None:
+    project = _Project(
+        devices=[_Device(1, "Interface", [], "1.1.10")],
+        additional={1: {1: "1.1.10", 2: "1.1.201", 3: "1.1.201"}},
+    )
+    found = _found(project, CHECK_DUPLICATE_ADDRESS)
+    assert [f.message for f in found] == [
+        "Duplicate individual address 1.1.10: Interface, Interface (additional address 1)",
+        "Duplicate individual address 1.1.201: Interface (additional address 2), "
+        "Interface (additional address 3)",
+    ]
+
+
+def test_an_additional_address_counts_for_a_device_without_one_of_its_own() -> None:
+    project = _Project(
+        devices=[_Device(1, "Interface", []), _Device(2, "Button", [], "1.1.5")],
+        additional={1: {1: "1.1.5"}},
+    )
+    found = _found(project, CHECK_DUPLICATE_ADDRESS)
+    assert [f.device_node_id for f in found] == [1, 2]
+
+
+def test_a_product_without_an_application_program_needs_no_address() -> None:
+    power_supply = _Device(1, "Power supply", [], has_application=False)
+    project = _Project(devices=[power_supply, _Device(2, "Button", [])])
+    found = _found(project, CHECK_NO_ADDRESS)
+    assert [f.device_node_id for f in found] == [2]
+
+
+def test_a_device_whose_product_data_is_missing_needs_an_address_too() -> None:
+    missing = UnloadedDevice(4, "Missing product", "", "", None)
+    project = _Project(unloaded_devices=[missing])
     (found,) = _found(project, CHECK_NO_ADDRESS)
     assert found.device_node_id == 4
 
