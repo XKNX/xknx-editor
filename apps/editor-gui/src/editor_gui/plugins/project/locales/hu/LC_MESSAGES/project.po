@@ -5115,6 +5115,12 @@ msgstr "Visszaállítja a panel összes paraméterét az alapértékére? Az esz
 msgid "The panel is repaired."
 msgstr "A panel kijavítva."
 
+msgid "The change removes these group address links. Undo brings them back."
+msgstr "A módosítás eltávolítja ezeket a csoportcím-kapcsolatokat. A Visszavonás visszaállítja őket."
+
+msgid "The panel has changed meanwhile. Please try again."
+msgstr "A panel időközben megváltozott. Próbálja újra."
+
 msgid "There was nothing to repair."
 msgstr "Nem volt mit javítani."
 

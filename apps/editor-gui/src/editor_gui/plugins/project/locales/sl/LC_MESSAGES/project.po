@@ -5233,6 +5233,12 @@ msgstr "Ali želite vse parametre plošče ponastaviti na privzete vrednosti? Vs
 msgid "The panel is repaired."
 msgstr "Plošča je popravljena."
 
+msgid "The change removes these group address links. Undo brings them back."
+msgstr "Sprememba odstrani te povezave skupinskih naslovov. Razveljavi jih obnovi."
+
+msgid "The panel has changed meanwhile. Please try again."
+msgstr "Plošča se je medtem spremenila. Poskusite znova."
+
 msgid "There was nothing to repair."
 msgstr "Ničesar ni bilo treba popraviti."
 

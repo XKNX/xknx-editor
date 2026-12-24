@@ -5147,6 +5147,12 @@ msgstr "Przywrócić domyślne wartości wszystkich parametrów panelu? Wszystki
 msgid "The panel is repaired."
 msgstr "Panel został naprawiony."
 
+msgid "The change removes these group address links. Undo brings them back."
+msgstr "Zmiana usunie te powiązania adresów grupowych. Polecenie Cofnij je przywraca."
+
+msgid "The panel has changed meanwhile. Please try again."
+msgstr "Panel zmienił się w międzyczasie. Spróbuj ponownie."
+
 msgid "There was nothing to repair."
 msgstr "Nie było nic do naprawienia."
 

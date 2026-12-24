@@ -5027,6 +5027,12 @@ msgstr "パネルのすべてのパラメータをデフォルトに戻します
 msgid "The panel is repaired."
 msgstr "パネルを修復しました。"
 
+msgid "The change removes these group address links. Undo brings them back."
+msgstr "変更により次のグループアドレスリンクが削除されます。「取り消し」で元に戻せます。"
+
+msgid "The panel has changed meanwhile. Please try again."
+msgstr "その間にパネルが変更されました。もう一度お試しください。"
+
 msgid "There was nothing to repair."
 msgstr "修復するものはありませんでした。"
 

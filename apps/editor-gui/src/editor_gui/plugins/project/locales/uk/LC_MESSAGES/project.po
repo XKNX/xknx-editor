@@ -5147,6 +5147,12 @@ msgstr "Скинути всі параметри панелі до значен�
 msgid "The panel is repaired."
 msgstr "Панель виправлено."
 
+msgid "The change removes these group address links. Undo brings them back."
+msgstr "Зміна видалить ці зв’язки групових адрес. Команда «Відмінити» відновить їх."
+
+msgid "The panel has changed meanwhile. Please try again."
+msgstr "Панель тим часом змінилася. Спробуйте ще раз."
+
 msgid "There was nothing to repair."
 msgstr "Не було чого виправляти."
 

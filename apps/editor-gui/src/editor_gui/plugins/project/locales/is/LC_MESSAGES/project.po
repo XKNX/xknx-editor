@@ -5114,6 +5114,12 @@ msgstr "Setja allar færibreytur spjaldsins á sjálfgefin gildi? Allar tenginga
 msgid "The panel is repaired."
 msgstr "Gert hefur verið við spjaldið."
 
+msgid "The change removes these group address links. Undo brings them back."
+msgstr "Breytingin fjarlægir þessar tengingar hópvistfanga. Afturkalla endurheimtir þær."
+
+msgid "The panel has changed meanwhile. Please try again."
+msgstr "Spjaldið hefur breyst í millitíðinni. Reyndu aftur."
+
 msgid "There was nothing to repair."
 msgstr "Það var ekkert til að gera við."
 

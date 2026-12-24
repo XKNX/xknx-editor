@@ -5026,6 +5026,12 @@ msgstr "将面板的所有参数恢复为默认值？该设备的所有组地址
 msgid "The panel is repaired."
 msgstr "面板已修复。"
 
+msgid "The change removes these group address links. Undo brings them back."
+msgstr "此更改将移除以下组地址链接。可通过“撤消”恢复。"
+
+msgid "The panel has changed meanwhile. Please try again."
+msgstr "面板在此期间已更改。请重试。"
+
 msgid "There was nothing to repair."
 msgstr "没有需要修复的内容。"
 

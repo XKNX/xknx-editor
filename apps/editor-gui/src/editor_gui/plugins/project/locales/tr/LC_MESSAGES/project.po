@@ -5088,6 +5088,12 @@ msgstr "Panelin tüm parametreleri varsayılan değerlerine sıfırlansın mı? 
 msgid "The panel is repaired."
 msgstr "Panel onarıldı."
 
+msgid "The change removes these group address links. Undo brings them back."
+msgstr "Değişiklik şu grup adresi bağlantılarını kaldırır. Geri al onları geri getirir."
+
+msgid "The panel has changed meanwhile. Please try again."
+msgstr "Panel bu arada değişti. Lütfen yeniden deneyin."
+
 msgid "There was nothing to repair."
 msgstr "Onarılacak bir şey yoktu."
 

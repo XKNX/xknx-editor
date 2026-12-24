@@ -5088,6 +5088,12 @@ msgstr "Vil du sette alle panelets parametre til standardverdiene? Alle enhetens
 msgid "The panel is repaired."
 msgstr "Panelet er reparert."
 
+msgid "The change removes these group address links. Undo brings them back."
+msgstr "Endringen fjerner disse gruppeadressekoblingene. Angre gjenoppretter dem."
+
+msgid "The panel has changed meanwhile. Please try again."
+msgstr "Panelet er endret i mellomtiden. Prøv igjen."
+
 msgid "There was nothing to repair."
 msgstr "Det var ingenting å reparere."
 

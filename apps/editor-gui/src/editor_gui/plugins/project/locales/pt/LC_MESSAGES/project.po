@@ -5152,6 +5152,12 @@ msgstr "Repor todos os parâmetros do painel nos valores predefinidos? Todas as 
 msgid "The panel is repaired."
 msgstr "O painel foi reparado."
 
+msgid "The change removes these group address links. Undo brings them back."
+msgstr "A alteração remove estas ligações de endereços de grupo. Anular restaura-as."
+
+msgid "The panel has changed meanwhile. Please try again."
+msgstr "O painel foi alterado entretanto. Tente novamente."
+
 msgid "There was nothing to repair."
 msgstr "Não havia nada para reparar."
 

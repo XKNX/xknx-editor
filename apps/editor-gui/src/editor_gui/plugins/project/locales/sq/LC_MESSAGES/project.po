@@ -5090,6 +5090,12 @@ msgstr "Të rivendosen të gjithë parametrat e panelit në vlerat e parazgjedhu
 msgid "The panel is repaired."
 msgstr "Paneli u riparua."
 
+msgid "The change removes these group address links. Undo brings them back."
+msgstr "Ndryshimi heq këto lidhje të adresave të grupeve. Zhbëj i rikthen."
+
+msgid "The panel has changed meanwhile. Please try again."
+msgstr "Paneli ka ndryshuar ndërkohë. Provoni përsëri."
+
 msgid "There was nothing to repair."
 msgstr "Nuk kishte asgjë për të riparuar."
 

@@ -5174,6 +5174,12 @@ msgstr "Setați toți parametrii panoului la valorile implicite? Toate legături
 msgid "The panel is repaired."
 msgstr "Panoul a fost reparat."
 
+msgid "The change removes these group address links. Undo brings them back."
+msgstr "Modificarea elimină aceste legături de adrese de grup. Anulare le restabilește."
+
+msgid "The panel has changed meanwhile. Please try again."
+msgstr "Panoul s-a modificat între timp. Încercați din nou."
+
 msgid "There was nothing to repair."
 msgstr "Nu a fost nimic de reparat."
 
