@@ -3,14 +3,19 @@ it now, whatever is loaded into the other devices."""
 
 from __future__ import annotations
 
+import re
 import sqlite3
+import xml.etree.ElementTree as ET
+import zipfile
 from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
 import pytest
 
+from editor_gui.export_snapshot import capture_export
 from editor_gui.plugins.health.service import HealthService
+from editor_gui.plugins.project.project_model import build_project_model
 from editor_gui.plugins.project.service import ProjectService
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.tests.test_filter_table_unloaded_devices import (
@@ -279,6 +284,60 @@ def test_an_imported_coupler_marked_as_loaded_holds_the_table_of_now(
     _load(project, imported.outside)
     _load(project, imported.inside)
     assert _outdated(project, imported.coupler)
+
+
+def _loaded_flags(archive: Path) -> dict[str, str | None]:
+    """By address in the line: whether the archive has the group communication as loaded."""
+    with zipfile.ZipFile(archive) as file:
+        (name,) = [n for n in file.namelist() if re.fullmatch(r"P-[^/]+/0\.xml", n)]
+        root = ET.fromstring(file.read(name))
+    return {
+        element.get("Address", ""): element.get("CommunicationPartLoaded")
+        for element in root.iter()
+        if element.tag.endswith("}DeviceInstance")
+    }
+
+
+@pytest.mark.parametrize("outdated", [True, False])
+def test_an_exported_coupler_needs_a_download_exactly_as_in_the_project(
+    lines: _TwoLines, tmp_path: Path, project: ProjectService, outdated: bool
+) -> None:
+    """The archive has no other mark for a table that changed, and an importer takes a coupler
+    marked as loaded to hold the table of now."""
+    _link_both(project, lines, "1/0/9")
+    _load(project, lines.inside)
+    _load(project, lines.outside)
+    if not outdated:
+        _load(project, lines.coupler)
+    assert _outdated(project, lines.coupler) is outdated
+    archive = tmp_path / "p.knxproj"
+    snapshot = capture_export(project, project.io_lock, project.download_generation)
+    try:
+        export_knxproj(
+            snapshot.source,
+            archive,
+            module_arguments=snapshot.module_arguments,
+            group_object_trees=snapshot.group_object_trees,
+            outdated_couplers=snapshot.outdated_couplers,
+        )
+    finally:
+        snapshot.cleanup()
+    flags = _loaded_flags(archive)
+    assert flags == {"0": None if outdated else "true", "5": "true", "7": "true"}
+    # The project model tells what an archive of now would.
+    model = build_project_model(project, tool_version="Test")
+    assert model["devices"]["1.1.0"]["communication_part_loaded"] is not outdated
+    # The export changes nothing in the project.
+    assert _outdated(project, lines.coupler) is outdated
+    project.close()
+    project.import_knxproj(archive, tmp_path / "imported.xknx")
+    coupler = next(d for d in project.devices if d.individual_address == "1.1.0")
+    pending = project.pending_downloads()
+    assert pending == ({coupler.node_id: ("group_communication",)} if outdated else {})
+    parts = project.download_parts(coupler.node_id, DownloadScope.PARTIAL)
+    assert parts.scope is (
+        DownloadScope.GROUP_COMMUNICATION if outdated else DownloadScope.PARAMETERS
+    )
 
 
 def test_opening_a_project_that_cannot_be_written_says_nothing_wrong(

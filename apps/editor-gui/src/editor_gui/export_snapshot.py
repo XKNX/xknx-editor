@@ -24,6 +24,7 @@ class ExportSnapshot:
     program_refs: set[str]
     module_arguments: dict[int, dict[str, list[tuple[str, str]]]]
     group_object_trees: dict[int, str]
+    outdated_couplers: frozenset[int]
     password: str | None = field(repr=False)
     directory: tempfile.TemporaryDirectory[str] = field(repr=False)
 
@@ -55,6 +56,7 @@ def capture_export(
             refs,
             inputs.module_arguments,
             inputs.group_object_trees,
+            inputs.outdated_couplers,
             password,
             directory,
         )

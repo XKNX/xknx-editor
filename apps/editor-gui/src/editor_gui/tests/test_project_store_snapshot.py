@@ -231,6 +231,8 @@ def test_export_keeps_tree_and_blob_when_edit_precedes_worker(
     app, nid = _native_app(tmp_path, monkeypatch)
     project = app._project_service
     before = project.export_plugin_config(current(project, nid))
+    # As if the device were a coupler with an outdated filter table.
+    monkeypatch.setattr(project, "couplers_needing_download", lambda: frozenset({nid}))
     tree = project.group_object_trees()[nid]
     wanted_refs = group_object_tree_instances(tree)
     worker_thread = threading.Thread
@@ -305,6 +307,7 @@ def test_export_keeps_tree_and_blob_when_edit_precedes_worker(
                 with Session(engine) as session:
                     row = session.query(Device).one()
                     check_row(row, kwargs["group_object_trees"])
+                    assert kwargs["outdated_couplers"] == {nid}
                     output.append(
                         build_store_streams(
                             session.query(Project).one(),
