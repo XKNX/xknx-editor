@@ -69,7 +69,8 @@ class GroupAddressStyleMismatch(ValueError):
 class GaRange:
     """A ``<GroupRange>`` folder: its name, address window and nested child ranges, its
     Security (``On``/``Off``; ``None`` for the default ``Auto`` or when not given) and its
-    description."""
+    description. ``in_file`` is ``False`` for a main group a CSV has no row for, only for a
+    middle group of it."""
 
     name: str
     range_start: int
@@ -77,6 +78,7 @@ class GaRange:
     children: tuple["GaRange", ...] = ()
     security: str | None = None
     description: str = ""
+    in_file: bool = True
 
 
 @dataclass
@@ -185,21 +187,25 @@ def read_ga_csv(path: Path | str) -> GaExport:
     )
 
     # Main group -> its row (name, security, description) and its middle groups' rows.
-    mains: dict[int, tuple[_CsvGroup, dict[int, _CsvGroup]]] = {}
+    mains: dict[int, tuple[_CsvGroup | None, dict[int, _CsvGroup]]] = {}
     addresses: list[GaAddress] = []
     for cells in rows:
         text = cells[3]
         parts = text.split("/")
         if parts[-1] == "-":
             main = int(parts[0])
-            own, middles = mains.setdefault(main, (_CsvGroup(""), {}))
+            own, middles = mains.setdefault(main, (None, {}))
             if len(parts) == 3 and parts[1] != "-":
                 middles[int(parts[1])] = _CsvGroup(
                     cells[1] or cells[0], _security(cells[8]), cells[6]
                 )
             else:
                 mains[main] = (
-                    _CsvGroup(cells[0] or own.name, _security(cells[8]), cells[6]),
+                    _CsvGroup(
+                        cells[0] or (own.name if own else ""),
+                        _security(cells[8]),
+                        cells[6],
+                    ),
                     middles,
                 )
             continue
@@ -223,7 +229,8 @@ def read_ga_csv(path: Path | str) -> GaExport:
     ranges: list[GaRange] = []
     if style is not GroupAddressStyle.FREE:
         for main in sorted(mains):
-            own, middles = mains[main]
+            row, middles = mains[main]
+            own = row or _CsvGroup("")
             base = main << 11
             children: tuple[GaRange, ...] = ()
             if style is GroupAddressStyle.THREE_LEVEL:
@@ -245,6 +252,7 @@ def read_ga_csv(path: Path | str) -> GaExport:
                     children=children,
                     security=own.security,
                     description=own.description,
+                    in_file=row is not None,
                 )
             )
     return GaExport(

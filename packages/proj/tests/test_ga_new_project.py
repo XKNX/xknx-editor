@@ -169,6 +169,62 @@ def test_the_groups_made_get_the_given_names(tmp_path: Path) -> None:
         assert {g[2] for g in _content(dest)[0]} == expected
 
 
+_NAMES = RangeNames("Haupt {main}", "Mittel {main}/{middle}", "Alle")
+_MAIN_1 = (1 << 11, (1 << 11) + 0x7FF)
+
+
+def _main_group_names(path: Path) -> list[object]:
+    return [g[2] for g in _content(path)[0] if g[:2] == _MAIN_1]
+
+
+def test_a_new_project_names_a_main_group_the_file_has_no_row_for(
+    tmp_path: Path,
+) -> None:
+    source = _csv(tmp_path, ["1/2/3"], [("Middle", "1/2/-")])
+    dest = tmp_path / "p.xknx"
+    import_ga_export(source, dest, range_names=_NAMES)
+    assert [g[2] for g in _content(dest)[0]] == ["Haupt 1", "Middle"]
+
+
+def test_an_open_project_names_a_main_group_the_file_has_no_row_for(
+    tmp_path: Path,
+) -> None:
+    source = _csv(tmp_path, ["1/2/3"], [("Middle", "1/2/-")])
+    path = tmp_path / "open.xknx"
+    svc = ProjectService()
+    svc.range_names = lambda: _NAMES
+    pid = svc.create(path, group_address_style=THREE)
+    svc.import_group_addresses(pid, 0, read_group_address_file(source))
+    svc.close(pid)
+    assert [g[2] for g in _content(path)[0]] == ["Haupt 1", "Middle"]
+
+
+def test_an_open_project_keeps_the_name_of_a_main_group_the_file_has_no_row_for(
+    tmp_path: Path,
+) -> None:
+    path = tmp_path / "open.xknx"
+    svc = ProjectService()
+    svc.range_names = lambda: _NAMES
+    pid = svc.create(path, group_address_style=THREE)
+    for groups in ([("Lights", "1/-/-")], [("Middle", "1/2/-")]):
+        source = _csv(tmp_path, ["1/2/3"], groups)
+        svc.import_group_addresses(pid, 0, read_group_address_file(source))
+    svc.close(pid)
+    assert _main_group_names(path) == ["Lights"]
+
+
+@pytest.mark.parametrize("main_first", [True, False])
+def test_a_main_group_with_a_row_keeps_its_name_also_an_empty_one(
+    tmp_path: Path, main_first: bool
+) -> None:
+    for name in ("Lights", ""):
+        groups = [(name, "1/-/-"), ("Middle", "1/2/-")]
+        source = _csv(tmp_path, ["1/2/3"], groups if main_first else groups[::-1])
+        dest = tmp_path / "p.xknx"
+        import_ga_export(source, dest, range_names=_NAMES)
+        assert _main_group_names(dest) == [name]
+
+
 def test_an_address_twice_in_the_file_is_there_once_with_the_later_values(
     tmp_path: Path,
 ) -> None:

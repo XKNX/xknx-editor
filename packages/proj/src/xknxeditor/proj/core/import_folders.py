@@ -46,7 +46,13 @@ class ImportFolders:
                 or self._row(None, start, end) is None
             ):
                 parent = self._add_default(main, None)
-        position = self._add(start, end, group_range.name, parent, group_range.security)
+        if group_range.in_file:
+            position = self._add(
+                start, end, group_range.name, parent, group_range.security
+            )
+        else:
+            level = ranges_for(max(1, start), self._style, self._names)[0]
+            position = self._add_default(level, parent)
         if group_range.description:
             self.descriptions[position] = group_range.description
         for child in group_range.children:
