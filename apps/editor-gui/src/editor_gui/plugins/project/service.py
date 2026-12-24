@@ -58,6 +58,10 @@ from editor_gui.dpt import dpt_from_token
 from editor_gui.parameter_search import value_display
 from editor_gui.plugin_providers import fixed_priority, native_blob_names
 from editor_gui.plugins.connection.strings import S as CONNECTION_S
+from editor_gui.plugins.project.applications_ahead import (
+    ApplicationsAhead,
+    applications_by_use,
+)
 from editor_gui.plugins.project.code_page import code_page_text
 from editor_gui.plugins.project.device_loading import DeviceLoader
 from editor_gui.plugins.project.element_status import status_label, usage_label
@@ -1534,6 +1538,10 @@ class ProjectService(
         self._dynui_used: dict[int, Device] = {}
         self._dynui_idle: dict[int, Device] = {}
         self._navigation = _NavigationState()
+        # Loads the project's applications while the user pauses, and the project it did so for
+        # (its load generation).
+        self._applications_ahead = ApplicationsAhead(lambda: self.ui_busy())
+        self._ahead_generation = -1
         # Re-instantiate a device's persisted com-objects on a function/mode parameter change, scoped
         # to exactly the objects that parameter controls (its ChooseWhenNode branches). Only the
         # objects the parameter governs are added/removed; channels and globals stay as configured.
@@ -3097,6 +3105,7 @@ class ProjectService(
             self._calculated_anew.clear()
             self._calculated_pending.clear()
         self._calculated_stored = 0
+        self._applications_ahead.stop()
         self._handled_failures.clear()
         self._read_code_page()
 
@@ -3330,6 +3339,37 @@ class ProjectService(
         frame)."""
         if self._calculated_pending:
             self._store_calculated()
+
+    def _load_ahead_anew(self, dropped: Iterable[Application]) -> None:
+        """The devices get other applications (any thread, with the lock held): stop loading the
+        ones before ahead, begin again once the devices are built, and no longer keep those in
+        ``dropped`` in memory that none uses any more."""
+        self._applications_ahead.stop()
+        self._ahead_generation = -1
+        used = {id(app) for app in self._app_cache.values()}
+        for app in dropped:
+            if id(app) not in used:
+                app.discard()
+
+    @io_guarded(lambda: None)
+    def load_applications_ahead(self) -> None:
+        """Begin to load the open project's applications ahead, once it is open and the user
+        pauses (main thread, every frame; see ApplicationsAhead). Not where so little memory is
+        free that only one device stays evaluated (see set_resident_devices)."""
+        if (
+            self._ahead_generation == self._load_generation
+            or not self.is_open
+            or self.loading
+            or self._devices_cache is None
+            or self._devices_cache_version != self._version
+            or self._dynui_keep <= 1
+            or self.ui_busy()
+            # Being evaluated again after an update, which loads them.
+            or self._recheck_queue
+        ):
+            return
+        self._ahead_generation = self._load_generation
+        self._applications_ahead.start(applications_by_use(self._devices_cache))
 
     @property
     def revision(self) -> int:
