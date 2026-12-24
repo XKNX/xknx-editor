@@ -45,7 +45,7 @@ def _application(object_mask: str = "") -> Application:
     <ApplicationProgram Id="{_APP}" ApplicationNumber="250" ApplicationVersion="1"
         ProgramType="ApplicationProgram" MaskVersion="MV-0021" Name="Settings by the objects"
         LoadProcedureStyle="ProductProcedure" PeiType="0" DefaultLanguage="en-US"
-        DynamicTableManagement="false" Linkable="true" MinEtsVersion="4.0">
+        DynamicTableManagement="false" Linkable="true" MinEtsVersion="5.0">
       <Static>
         <Code>
           <AbsoluteSegment Id="{_ADDRESSES}" Address="278" Size="8"><Data>{_data("0100000000000000")}</Data></AbsoluteSegment>
