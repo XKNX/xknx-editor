@@ -1642,7 +1642,7 @@ class ConnectionService(ConnectionStateMonitor):
             self._security_for(device),
             link=self._link,
         )
-        if not self.begin_operation("programming_led_on", address):
+        if not self.begin_operation("programming_mode_on", address):
             self._refuse_busy(device=device.name)
             return None
         self._log.info("Switching the programming LED on", device=led.label)
@@ -1666,7 +1666,7 @@ class ConnectionService(ConnectionStateMonitor):
         led = self.programming_led.led
         if led is None or self.writes_refused(op) or self.not_connected(op):
             return None
-        if not self.begin_operation("programming_led_off", led.address):
+        if not self.begin_operation("programming_mode_off", led.address):
             self._refuse_busy(device=led.label)
             return None
         self._log.info("Switching the programming LED off", device=led.label)

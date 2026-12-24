@@ -6023,20 +6023,14 @@ msgstr "Συνδεδεμένα: {addresses}"
 msgid "Pairs that already share a group address are left out, unless you enter a new one."
 msgstr "Τα ζεύγη που έχουν ήδη κοινή διεύθυνση ομάδας παραλείπονται, εκτός αν εισαγάγετε νέα."
 
-msgid "Switch Programming LED On"
-msgstr "Ενεργοποίηση LED Προγραμματισμού"
+msgid "Switch Programming Mode On"
+msgstr "Ενεργοποίηση Λειτουργίας Προγραμματισμού"
 
-msgid "Switch Programming LED Off"
-msgstr "Απενεργοποίηση LED Προγραμματισμού"
+msgid "Switch Programming Mode Off"
+msgstr "Απενεργοποίηση Λειτουργίας Προγραμματισμού"
 
-msgid "Shows which of several devices this one is. While its programming LED is on, the device is in programming mode. The LED goes off by itself after 10 minutes, before a download, and when you disconnect, close the project or exit."
-msgstr "Δείχνει ποια από πολλές συσκευές είναι αυτή. Όσο το LED προγραμματισμού είναι αναμμένο, η συσκευή βρίσκεται σε κατάσταση προγραμματισμού. Το LED σβήνει μόνο του μετά από 10 λεπτά, πριν από μια λήψη και όταν αποσυνδεθείτε, κλείσετε το έργο ή κάνετε έξοδο."
-
-msgid "The programming LED of {device} is switched off first."
-msgstr "Πρώτα απενεργοποιείται το LED προγραμματισμού της συσκευής {device}."
-
-msgid "The programming LED is on and goes off in {time}."
-msgstr "Το LED προγραμματισμού είναι αναμμένο και σβήνει σε {time}."
+msgid "The device is in programming mode, its programming LED is on. This ends in {time}."
+msgstr "Η συσκευή είναι σε λειτουργία προγραμματισμού και το LED προγραμματισμού της είναι αναμμένο. Αυτό τελειώνει σε {time}."
 
 msgid "{device} did not confirm that its programming LED is off. If it is still on, the device may take the next individual address that is assigned. Check the LED on the device."
 msgstr "Η συσκευή {device} δεν επιβεβαίωσε ότι το LED προγραμματισμού της έσβησε. Αν είναι ακόμη αναμμένο, η συσκευή μπορεί να πάρει την επόμενη ατομική διεύθυνση που θα εκχωρηθεί. Ελέγξτε το LED στη συσκευή."
@@ -6046,12 +6040,6 @@ msgstr "Το LED προγραμματισμού της συσκευής {device}
 
 msgid "The programming LED of {address} can't be switched from here: the editor does not know how for this type of device ({mask}). Press the programming button on the device instead."
 msgstr "Το LED προγραμματισμού της συσκευής {address} δεν μπορεί να ελεγχθεί από εδώ: ο επεξεργαστής δεν γνωρίζει πώς γίνεται σε αυτόν τον τύπο συσκευής ({mask}). Πατήστε το πλήκτρο προγραμματισμού στη συσκευή."
-
-msgid "Not possible while a bus operation is running or waiting"
-msgstr "Δεν είναι δυνατό όσο εκτελείται ή αναμένει μια εργασία στο bus"
-
-msgid "Block Bus Writes is on (Settings > Connection)"
-msgstr "Η επιλογή «Αποκλεισμός Εγγραφών στο Bus» είναι ενεργή (Ρυθμίσεις > Σύνδεση)"
 
 msgid "{device} did not confirm that its programming LED is off, and may take the address meant for another device. Check the LED on the device, then try again."
 msgstr "Η συσκευή {device} δεν επιβεβαίωσε ότι το LED προγραμματισμού της έσβησε και μπορεί να πάρει τη διεύθυνση που προορίζεται για άλλη συσκευή. Ελέγξτε το LED στη συσκευή και δοκιμάστε ξανά."

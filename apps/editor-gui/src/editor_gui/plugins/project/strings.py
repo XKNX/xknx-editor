@@ -4971,29 +4971,22 @@ class ProjectStrings:
         return _("Restart")
 
     @property
+    def BTN_PROGRAMMING_MODE(self) -> str:
+        return _("Programming Mode")
+
+    @property
     def BTN_PROGRAMMING_LED_ON(self) -> str:
-        return _("Switch Programming LED On")
+        return _("Switch Programming Mode On")
 
     @property
     def BTN_PROGRAMMING_LED_OFF(self) -> str:
-        return _("Switch Programming LED Off")
-
-    @property
-    def PROGRAMMING_LED_HINT(self) -> str:
-        # The time is editor_gui.programming_led.ON_SECONDS.
-        return _(
-            "Shows which of several devices this one is. While its programming LED is on, the "
-            "device is in programming mode. The LED goes off by itself after 10 minutes, before a "
-            "download, and when you disconnect, close the project or exit."
-        )
-
-    @property
-    def PROGRAMMING_LED_OTHER_FIRST(self) -> str:
-        return _("The programming LED of {device} is switched off first.")
+        return _("Switch Programming Mode Off")
 
     @property
     def PROGRAMMING_LED_IS_ON(self) -> str:
-        return _("The programming LED is on and goes off in {time}.")
+        return _(
+            "The device is in programming mode, its programming LED is on. This ends in {time}."
+        )
 
     @property
     def PROGRAMMING_LED_UNCONFIRMED(self) -> str:
@@ -5025,14 +5018,6 @@ class ProjectStrings:
             "know how for this type of device ({mask}). Press the programming button on the "
             "device instead."
         )
-
-    @property
-    def PROGRAMMING_LED_BUS_BUSY(self) -> str:
-        return _("Not possible while a bus operation is running or waiting")
-
-    @property
-    def PROGRAMMING_LED_WRITES_BLOCKED(self) -> str:
-        return _("Block Bus Writes is on (Settings > Connection)")
 
     @property
     def BTN_RESET_DEVICE(self) -> str:
