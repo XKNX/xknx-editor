@@ -18,9 +18,11 @@ from typing import TYPE_CHECKING
 
 from xknxeditor.proj.core.manufacturer_xml import (
     DeviceProduct,
+    is_manufacturer_file,
     manufacturer_id,
     merge_manufacturer_xml,
     merge_members,
+    sort_manufacturer_xml,
 )
 from xknxeditor.proj.core.product_prune import read_product_subset
 
@@ -94,6 +96,18 @@ def program_sources(
     return needed, skipped
 
 
+def _content_key(knxprod_path: str) -> list[tuple[str, int, int]]:
+    """The names, checksums and sizes of the archive's files: the same wherever the archive is and
+    whatever it is called. Read from its directory only; empty for an unreadable one."""
+    try:
+        with zipfile.ZipFile(knxprod_path) as zf:
+            return sorted(
+                (info.filename, info.CRC, info.file_size) for info in zf.infolist()
+            )
+    except (OSError, zipfile.BadZipFile):
+        return []
+
+
 def read_manufacturer_bundle(
     needed: dict[str, set[str]],
     selected: dict[str, dict[str, list[DeviceProduct]]] | None = None,
@@ -102,10 +116,16 @@ def read_manufacturer_bundle(
 
     Without a selection, read the manufacturers in ``needed`` in full. No catalog access
     is needed here, so the reader can also run outside the shared project lock.
+
+    The same archives always give the same bundle: neither their paths nor the order of ``needed``
+    make a difference. The files of a single archive stay as they are, in their order; what is merged
+    from several is sorted.
     """
     bundle = ManufacturerBundle()
     masters: list[bytes] = []
-    for knxprod_path, manufacturer_ids in needed.items():
+    merged: set[str] = set()
+    for knxprod_path in sorted(needed, key=_content_key):
+        manufacturer_ids = needed[knxprod_path]
         try:
             with zipfile.ZipFile(knxprod_path) as zf:
                 names = zf.namelist()
@@ -113,12 +133,13 @@ def read_manufacturer_bundle(
                     masters.append(zf.read("knx_master.xml"))
                 members = [
                     name
-                    for mid in manufacturer_ids
+                    for mid in sorted(manufacturer_ids)
                     for name in names
                     if not name.endswith("/")
                     and (name == f"{mid}.signature" or name.startswith(f"{mid}/"))
                 ]
                 bundle.has_product_members |= bool(members)
+                before = dict(bundle.extra_files)
                 if selected is None:
                     for name in members:
                         if name not in bundle.extra_files:
@@ -152,11 +173,23 @@ def read_manufacturer_bundle(
                     bundle.extra_files = merge_members(bundle.extra_files, files)
                 else:
                     continue
+                merged.update(
+                    name
+                    for name, data in before.items()
+                    if bundle.extra_files[name] is not data
+                )
                 bundle.resolved_manufacturers.update(manufacturer_ids)
         except (OSError, zipfile.BadZipFile):
             # Source archive gone or unreadable: skip every ref that pointed at it.
             bundle.skipped_refs.update(manufacturer_ids)
 
+    if len(needed) > 1:
+        bundle.extra_files = {
+            name: sort_manufacturer_xml(data)
+            if name in merged and is_manufacturer_file(name)
+            else data
+            for name, data in sorted(bundle.extra_files.items())
+        }
     bundle.master_xml = _merge_masters(masters)
     return bundle
 
