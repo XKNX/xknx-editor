@@ -196,6 +196,18 @@ msgstr "Lopeta väylän seuranta"
 msgid "The interface requires KNX IP Secure, but neither the project nor a loaded keyring has its passwords."
 msgstr "Rajapinta vaatii KNX IP Secure -suojauksen, mutta sen salasanoja ei ole projektissa eikä ladatussa avainnipussa."
 
+msgid "The interface cannot be reached or does not answer."
+msgstr "Rajapintaan ei saada yhteyttä tai se ei vastaa."
+
+msgid "All tunnels of the interface are in use."
+msgstr "Kaikki rajapinnan tunnelit ovat käytössä."
+
+msgid "The interface refused the connection ({code})."
+msgstr "Rajapinta hylkäsi yhteyden ({code})."
+
+msgid "The interface did not accept the passwords for KNX IP Secure."
+msgstr "Rajapinta ei hyväksynyt KNX IP Secure -salasanoja."
+
 msgid "Error: {error}"
 msgstr "Virhe: {error}"
 
@@ -214,8 +226,17 @@ msgstr "Core-versio: {version}"
 msgid "Services: {services}"
 msgstr "Palvelut: {services}"
 
-msgid "Retry"
-msgstr "Yritä uudelleen"
+msgid "Retry: {target}"
+msgstr "Yritä uudelleen: {target}"
+
+msgid "This configured connection was deleted or its address was changed."
+msgstr "Tämä määritetty yhteys on poistettu tai sen osoitetta on muutettu."
+
+msgid "This connection of the project was changed or is no longer in use."
+msgstr "Tätä projektin yhteyttä on muutettu tai se ei ole enää käytössä."
+
+msgid "The USB interface is no longer plugged in."
+msgstr "USB-liitäntä ei ole enää kytkettynä tietokoneeseen."
 
 msgid "Select Connection"
 msgstr "Valitse yhteys"
@@ -559,6 +580,24 @@ msgstr "Käytä NAT-tilaa"
 
 msgid "No configured connections yet."
 msgstr "Ei vielä määritettyjä yhteyksiä."
+
+msgid "This is a multicast address. No interface can have it."
+msgstr "Tämä on multicast-osoite. Millään liitännällä ei voi olla sitä."
+
+msgid "The editor cannot connect to an IPv6 address. Enter an IPv4 address or a host name."
+msgstr "Editori ei voi muodostaa yhteyttä IPv6-osoitteeseen. Anna IPv4-osoite tai isäntänimi."
+
+msgid "{mine} was also changed elsewhere, to {theirs}. OK keeps the entry as it is here."
+msgstr "{mine} muutettiin myös muualla, uusi arvo on {theirs}. OK säilyttää merkinnän sellaisena kuin se on tässä."
+
+msgid "{mine} was deleted elsewhere. OK adds it again."
+msgstr "{mine} poistettiin muualla. OK lisää sen uudelleen."
+
+msgid "{theirs} was deleted here but changed elsewhere, so it is listed again. OK keeps it."
+msgstr "{theirs} poistettiin tässä mutta muutettiin muualla, joten se on taas luettelossa. OK säilyttää sen."
+
+msgid "The project is no longer open. The connection was not set as its connection."
+msgstr "Projekti ei ole enää auki. Yhteyttä ei asetettu sen yhteydeksi."
 
 msgid "The address is neither an IP address nor a valid host name."
 msgstr "Osoite ei ole IP-osoite eikä kelvollinen isäntänimi."

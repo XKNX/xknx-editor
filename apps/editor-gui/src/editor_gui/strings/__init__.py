@@ -2570,6 +2570,10 @@ class MenuStrings:
         return _("{name} could not be deleted: {error}")
 
     @property
+    def WEB_NAME_REFUSED(self) -> str:
+        return _("{name} cannot be used here. Choose another name.")
+
+    @property
     def WEB_SHOW(self) -> str:
         return _("Show")
 

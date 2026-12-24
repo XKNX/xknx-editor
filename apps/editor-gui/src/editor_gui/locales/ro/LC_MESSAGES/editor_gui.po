@@ -1894,6 +1894,9 @@ msgstr "{name} aparține proiectului deschis și nu este șters."
 msgid "{name} could not be deleted: {error}"
 msgstr "{name} nu a putut fi șters: {error}"
 
+msgid "{name} cannot be used here. Choose another name."
+msgstr "{name} nu poate fi folosit aici. Alegeți alt nume."
+
 msgid "Delete File"
 msgstr "Ștergere fișier"
 

@@ -11,6 +11,7 @@ from fastmcp.exceptions import ToolError
 
 from editor_gui.plugins.mcp.context import McpContext, make_tool
 from editor_gui.plugins.mcp.tools.project import require_device
+from editor_gui.plugins.project.program_queue import answer_question
 
 if TYPE_CHECKING:
     from fastmcp import FastMCP
@@ -46,7 +47,6 @@ def item_dict(item: QueueItem, connection: ConnectionService) -> dict[str, Any]:
 
     progress = operation_progress(connection, item)
     run = item.script
-    question = item.full_download_question
     entry: dict[str, Any] = {
         "node_id": item.node_id,
         "device_address": item.address,
@@ -65,12 +65,10 @@ def item_dict(item: QueueItem, connection: ConnectionService) -> dict[str, Any]:
         "started_at": item.started_at.isoformat() if item.started_at else None,
         "ended_at": item.ended_at.isoformat() if item.ended_at else None,
         "canceled_by_user": item.canceled_by_user,
-        "awaiting_overwrite_answer": question is not None and not question.done(),
+        "awaiting_overwrite_answer": item.open_overwrite_question is not None,
     }
-    serial_question = item.serial_number_question
     if (
-        serial_question is not None
-        and not serial_question.done()
+        item.open_serial_number_question is not None
         and item.serial_number_asked is not None
     ):
         found, stored = item.serial_number_asked
@@ -105,8 +103,19 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
     def _active_of(
         service: OperationsService, node_id: int | None, device_address: str | None
     ) -> list[QueueItem]:
+        """The operations shown for the device: by the id and address their entries have, as
+        the device may have been deleted or have another address since; else the device's."""
+        active = service.program_queue.active
+        if device_address is None:
+            shown = [i for i in active if i.node_id == node_id]
+        elif node_id is None:
+            shown = [i for i in active if i.address == device_address]
+        else:
+            shown = []  # require_device refuses both
+        if shown:
+            return shown
         nid = require_device(ctx.api.project, node_id, device_address).node_id
-        return [i for i in service.program_queue.active if i.node_id == nid]
+        return [i for i in active if i.node_id == nid]
 
     def _snapshot(history: bool) -> dict[str, Any]:
         service = _operations()
@@ -127,7 +136,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 }
                 progress = operation_progress(connection, address)
                 if progress.download is not None:
-                    bus["progress"] = list(progress.download[0])
+                    steps, memory = progress.download
+                    bus["progress"] = list(steps)
+                    if memory is not None and memory[1] > 0:
+                        bus["progress_bytes"] = list(memory)
             queue = service.program_queue
             result: dict[str, Any] = {
                 "bus_operation": bus,
@@ -151,7 +163,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
     def connection_operations(history: bool = True) -> dict[str, Any]:
         """What the Operations panel shows. Returns {bus_operation, active, history}:
         ``bus_operation`` is the running bus operation without a queue entry (a restart, reset, DALI or DCA commissioning, the programming mode scan, the project
-        recovery) as {kind, address, text, progress?: [done, total]}, or null; ``active`` the
+        recovery) as {kind, address, text, progress?: [done, total], progress_bytes?: [done, total]}, or null; ``active`` the
         running operation followed by the waiting ones, ``history`` the ended ones, newest first
         (left out with history=false). Each entry: {node_id, device_address, name, operation (e.g.
         "Download (Parameters)"), state (waiting, running, finished, canceled, failed),
@@ -350,16 +362,18 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
     ) -> dict[str, Any]:
         """Cancel operations in the Operations panel as its cancel buttons do: those of the
         devices given by ``node_ids`` and/or ``device_addresses`` (individual addresses like
-        "1.0.30"), or all of them as Cancel All does when neither is given. A waiting operation
+        "1.0.30", as the device has it or as its operation shows it), or all of them as Cancel All
+        does when neither is given (an empty list cancels nothing). A waiting operation
         ends at once; a running download stops at its next bus exchange (the device then needs a
         new download); a parameter script is asked to stop. ``force`` is the panel's Force stop:
-        it aborts a parameter script that has ignored its cancel for 10 s. Returns {canceled}:
+        it aborts a parameter script that has ignored its cancel for 10 s, and leaves the other
+        operations as they are. Returns {canceled}:
         how many operations were canceled (or force-stopped)."""
         service = _operations()
 
         def _cancel() -> dict[str, Any]:
             queue = service.program_queue
-            if not node_ids and not device_addresses:
+            if node_ids is None and device_addresses is None:
                 items = queue.active
             else:
                 items = [
@@ -371,18 +385,22 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                     for address in device_addresses or ()
                     for item in _active_of(service, None, address)
                 ]
-            count = 0
-            for item in {id(i): i for i in items}.values():
-                if force:
+            items = list(dict.fromkeys(items))
+            if force:
+                # Beside a script that can be stopped, the others are left as they are.
+                items = [i for i in items if i.can_force_stop] or items
+                for item in items:
                     try:
                         item.force_stop()
                     except ValueError as exc:
                         raise ToolError(str(exc)) from exc
-                    count += 1
-                elif not item.cancel_requested:
-                    queue.cancel_item(item)
-                    count += 1
-            return {"canceled": count}
+                return {"canceled": len(items)}
+            items = [i for i in items if not i.cancel_requested]
+            # The waiting ones first, as Cancel All does: none starts when the running one ends.
+            for item in sorted(items, key=lambda i: i is queue.current):
+                queue.cancel_item(item)
+            # One that had just ended was not canceled.
+            return {"canceled": sum(not i.ended_before_cancel for i in items)}
 
         return ctx.run_locked(_cancel)
 
@@ -401,9 +419,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         def _answer() -> dict[str, Any]:
             for item in _active_of(service, node_id, device_address):
-                question = item.full_download_question
-                if question is not None and not question.done():
-                    question.set_result(overwrite)
+                question = item.open_overwrite_question
+                if question is not None and answer_question(question, overwrite):
                     return {"answered": True}
             raise ToolError("no download of this device is waiting for an answer")
 
@@ -432,9 +449,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
         def _answer() -> dict[str, Any]:
             for item in _active_of(service, node_id, device_address):
-                question = item.serial_number_question
-                if question is not None and not question.done():
-                    question.set_result(take_over)
+                question = item.open_serial_number_question
+                if question is not None and answer_question(question, take_over):
                     return {"answered": True}
             raise ToolError("no download of this device is waiting for an answer")
 

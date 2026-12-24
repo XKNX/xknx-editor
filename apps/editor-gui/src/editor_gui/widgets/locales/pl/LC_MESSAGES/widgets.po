@@ -366,3 +366,12 @@ msgstr "Szerszy niż pole: wyświetlacz ucina tekst z obu stron."
 
 msgid "More characters than the display shows in this field: it cuts the rest off."
 msgstr "Więcej znaków, niż wyświetlacz pokazuje w tym polu: resztę ucina."
+
+msgid "Maximum length: {limit}. The text was shortened to fit."
+msgstr "Maksymalna długość: {limit}. Tekst został skrócony."
+
+msgid "Too long: {length}/{limit}. Shorten the text to store it."
+msgstr "Za długi: {length}/{limit}. Aby zapisać tekst, należy go skrócić."
+
+msgid "Not changed, the text was still too long: {length}/{limit}."
+msgstr "Nie zmieniono, tekst był nadal za długi: {length}/{limit}."

@@ -1803,6 +1803,9 @@ msgstr "{name} hører til det åbne projekt og slettes ikke."
 msgid "{name} could not be deleted: {error}"
 msgstr "{name} kunne ikke slettes: {error}"
 
+msgid "{name} cannot be used here. Choose another name."
+msgstr "{name} kan ikke bruges her. Vælg et andet navn."
+
 msgid "Delete File"
 msgstr "Slet fil"
 

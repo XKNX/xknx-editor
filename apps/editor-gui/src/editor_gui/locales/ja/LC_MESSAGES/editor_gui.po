@@ -1784,6 +1784,9 @@ msgstr "{name} は開いているプロジェクトのファイルのため削�
 msgid "{name} could not be deleted: {error}"
 msgstr "{name} を削除できませんでした: {error}"
 
+msgid "{name} cannot be used here. Choose another name."
+msgstr "{name} はここでは使用できません。別の名前を選択してください。"
+
 msgid "Delete File"
 msgstr "ファイルの削除"
 

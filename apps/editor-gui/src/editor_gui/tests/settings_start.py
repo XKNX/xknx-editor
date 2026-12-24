@@ -105,7 +105,7 @@ class Editor:
     """An editor that has started, as far as it goes without a window."""
 
     def __init__(self) -> None:
-        with patch("editor_gui.main.load_master", side_effect=OSError):
+        with patch("editor_gui.runtime.load_master", side_effect=OSError):
             self.app: Any = main.KnxGuiApp(Path("catalog.xknxcatalog"))
         # Read by the running editor.
         trace_key.apply_cached_key()

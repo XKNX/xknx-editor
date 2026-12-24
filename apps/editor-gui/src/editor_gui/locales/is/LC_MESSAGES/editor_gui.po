@@ -1875,6 +1875,9 @@ msgstr "{name} tilheyrir opna verkefninu og er ekki eytt."
 msgid "{name} could not be deleted: {error}"
 msgstr "Ekki tókst að eyða {name}: {error}"
 
+msgid "{name} cannot be used here. Choose another name."
+msgstr "Ekki er hægt að nota {name} hér. Veldu annað heiti."
+
 msgid "Delete File"
 msgstr "Eyða skrá"
 

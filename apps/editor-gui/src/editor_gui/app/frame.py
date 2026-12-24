@@ -21,6 +21,7 @@ from editor_gui.plugins.project.ui.program_queue import operation_status
 from editor_gui.settings import SettingsProblem, take_problems
 from editor_gui.strings import S
 from editor_gui.theme import status_color
+from editor_gui.widgets import limited_text
 from editor_gui.widgets.checkbox import checkbox
 from editor_gui.widgets.dialog import (
     closed_from_tab,
@@ -544,6 +545,8 @@ class FrameMixin(Declared):
             self._toasts.add(_settings_problem_text(problem), "warning", 30.0)
         for level, text in self._project_service.take_notices():
             self._toasts.add(text, level, 15.0)
+        for text in limited_text.take_notices():
+            self._toasts.add(text, "warning", 8.0)
         for rec in self._log_service.get_records():
             if rec.timestamp <= self._toast_seen_ts:
                 continue
