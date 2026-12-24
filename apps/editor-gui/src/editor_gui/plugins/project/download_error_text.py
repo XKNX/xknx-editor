@@ -13,6 +13,7 @@ from xknx.exceptions import (
 )
 
 from editor_gui.device_info import serial_text
+from editor_gui.plugins.connection.lost_connection import connection_lost
 from editor_gui.plugins.project.strings import S
 from xknxeditor.download.communication_path import (
     CommunicationPathError,
@@ -66,6 +67,9 @@ def download_error_text(error: BaseException) -> str | None:
         return text.format(cause=_cause(error.__cause__))
     if isinstance(error, ProgrammingModeLeftOn | ProgrammingModeStillOn):
         return _left_in_programming_mode(error)
+    # Whatever it kept from working: not the device is to blame.
+    if connection_lost(error):
+        return S.CONNECTION_LOST
     if isinstance(error, ManagementConnectionTimeout):
         return S.DEVICE_NOT_RESPONDING
     if confirmation_timed_out(error):

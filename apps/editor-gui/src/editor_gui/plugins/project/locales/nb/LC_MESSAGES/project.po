@@ -6232,3 +6232,6 @@ msgstr "Melding fra produsenten: «{text}»."
 
 msgid "It may also be secured with KNX Secure: then it only answers with its key. If so, add its device certificate to the project, or load the keyring that has its Tool Key."
 msgstr "Den kan også være sikret med KNX Secure: Da svarer den bare med nøkkelen sin. Legg i så fall til enhetssertifikatet i prosjektet, eller last inn nøkkelringen som har Tool Key for enheten."
+
+msgid "The connection to the interface was lost. Restore it and try again."
+msgstr "Forbindelsen til grensesnittet ble brutt. Gjenopprett den og prøv igjen."
