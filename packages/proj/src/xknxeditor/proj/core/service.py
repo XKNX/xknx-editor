@@ -29,7 +29,7 @@ from typing import Any, NamedTuple, cast
 from uuid import uuid4
 from xml.etree import ElementTree as ET
 
-from sqlalchemy import String, func, inspect, or_, text
+from sqlalchemy import String, func, inspect, or_, select, text
 from sqlalchemy.dialects.sqlite import insert as sqlite_insert
 from sqlalchemy.engine import Engine
 from sqlalchemy.orm import (
@@ -7236,6 +7236,47 @@ class ProjectService:
             .order_by(ComObjectLink.id)
             .all()
         )
+
+    def com_object_links_with_device(
+        self, project_id: str, com_object_id: int, whole_devices: Collection[int]
+    ) -> tuple[int | None, dict[int, list[LinkInfo]]]:
+        """The device of a com-object and, by com-object, the links as :meth:`com_object_links`
+        gives them, read in one query: those of all com-objects of the device when it is one of
+        ``whole_devices``, else only those of this one. ``None`` and nothing for an unknown id."""
+        whole = (
+            select(ComObject.device_id)
+            .where(ComObject.id == com_object_id)
+            .where(ComObject.device_id.in_(whole_devices))
+            .scalar_subquery()
+        )
+        rows = (
+            self._state(project_id)
+            .session.query(
+                ComObject.device_id,
+                ComObject.id,
+                ComObjectLink.id,
+                ComObjectLink.group_address_id,
+                ComObjectLink.is_sending,
+            )
+            .outerjoin(ComObjectLink, ComObjectLink.com_object_id == ComObject.id)
+            .filter(or_(ComObject.id == com_object_id, ComObject.device_id == whole))
+            .order_by(ComObjectLink.id)
+            .all()
+        )
+        links: dict[int, list[LinkInfo]] = {}
+        for _device_id, object_id, link_id, ga_id, sending in rows:
+            of_object = links.setdefault(object_id, [])
+            # A com-object without links has one row without a link.
+            if cast(int | None, link_id) is not None:
+                of_object.append(
+                    LinkInfo(
+                        id=link_id,
+                        com_object_id=object_id,
+                        group_address_id=ga_id,
+                        is_sending=sending,
+                    )
+                )
+        return (rows[0][0] if rows else None), links
 
     def group_address_links(
         self, project_id: str, group_address_id: int
