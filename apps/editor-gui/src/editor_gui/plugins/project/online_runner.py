@@ -265,7 +265,7 @@ class OnlineButtonRunner:
         if stored is not None:
             keys.update(
                 key
-                for key in (stored.tool_key, stored.loaded_tool_key, stored.fdsk)
+                for key in (stored.tool_key, stored.fdsk, *stored.held)
                 if key is not None
             )
         if (backbone := self._project.secure_backbone()) is not None:
