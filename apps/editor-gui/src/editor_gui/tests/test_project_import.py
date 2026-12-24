@@ -113,6 +113,10 @@ class _ImportApp(_App):
         assert imgui.is_popup_open("", imgui.PopupFlags_.any_popup)
         self.type(password)
         assert self._import_password == password
+        # A real click on OK takes the focus from the field first. Without that, the field keeps its
+        # text when the question is asked again in the very next frame.
+        imgui.internal.clear_active_id()
+        self.frames(1)
         assert self.press(S.BTN_OK)
         self.wait()
 

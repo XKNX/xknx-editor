@@ -5940,3 +5940,57 @@ msgstr "Tengt: {addresses}"
 
 msgid "Pairs that already share a group address are left out, unless you enter a new one."
 msgstr "Pörum sem deila þegar hópvistfangi er sleppt nema þú sláir inn nýtt."
+
+msgid "Suggest Functions…"
+msgstr "Stinga upp á aðgerðum…"
+
+msgid "Suggest Functions"
+msgstr "Stinga upp á aðgerðum"
+
+msgid "Lights and blinds found in the group addresses linked to the actuators. A socket looks like a light here: change its type."
+msgstr "Ljós og gluggatjöld sem fundust í hópvistföngum tengdum stýribúnaði. Innstunga lítur hér út eins og ljós: breyttu gerð hennar."
+
+msgid "No light or blind was found that is not in a function yet."
+msgstr "Ekkert ljós eða gluggatjald fannst sem er ekki þegar í aðgerð."
+
+msgid "Add the rooms of the building first: every function is in one."
+msgstr "Bættu fyrst við herbergjum byggingarinnar: hver aðgerð er í einu þeirra."
+
+msgid "Searching for lights and blinds…"
+msgstr "Leitar að ljósum og gluggatjöldum…"
+
+msgid "The search failed: {error}"
+msgstr "Leitin mistókst: {error}"
+
+msgid "Filter suggestions…"
+msgstr "Sía tillögur…"
+
+msgid "Choose a room"
+msgstr "Veldu herbergi"
+
+msgid "Choose a room: {rooms}"
+msgstr "Veldu herbergi: {rooms}"
+
+msgid "Possible Rooms"
+msgstr "Möguleg herbergi"
+
+msgid "Whole Building"
+msgstr "Öll byggingin"
+
+msgid "Selected Suggestions"
+msgstr "Valdar tillögur"
+
+msgid "Click a suggestion to change it. With {key} or Shift you select several and change them together."
+msgstr "Smelltu á tillögu til að breyta henni. Með {key} eða Shift velurðu nokkrar og breytir þeim saman."
+
+msgid "Tap the suggestions you want to change. Several are changed together."
+msgstr "Ýttu á tillögurnar sem þú vilt breyta. Nokkrum er breytt saman."
+
+msgid "(different)"
+msgstr "(mismunandi)"
+
+msgid "To be created: {count}/{total}"
+msgstr "Verður búið til: {count}/{total}"
+
+msgid "Without a room: {count}"
+msgstr "Án herbergis: {count}"

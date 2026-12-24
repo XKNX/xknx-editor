@@ -5914,3 +5914,57 @@ msgstr "Förbundna: {addresses}"
 
 msgid "Pairs that already share a group address are left out, unless you enter a new one."
 msgstr "Par som redan delar en gruppadress utelämnas om du inte anger en ny."
+
+msgid "Suggest Functions…"
+msgstr "Föreslå funktioner…"
+
+msgid "Suggest Functions"
+msgstr "Föreslå funktioner"
+
+msgid "Lights and blinds found in the group addresses linked to the actuators. A socket looks like a light here: change its type."
+msgstr "Lampor och persienner som hittats i gruppadresserna som är länkade till aktorerna. Ett uttag ser här ut som en lampa: ändra dess typ."
+
+msgid "No light or blind was found that is not in a function yet."
+msgstr "Ingen lampa eller persienn hittades som inte redan finns i en funktion."
+
+msgid "Add the rooms of the building first: every function is in one."
+msgstr "Lägg först till byggnadens rum: varje funktion finns i ett rum."
+
+msgid "Searching for lights and blinds…"
+msgstr "Söker efter lampor och persienner…"
+
+msgid "The search failed: {error}"
+msgstr "Sökningen misslyckades: {error}"
+
+msgid "Filter suggestions…"
+msgstr "Filtrera förslag…"
+
+msgid "Choose a room"
+msgstr "Välj ett rum"
+
+msgid "Choose a room: {rooms}"
+msgstr "Välj ett rum: {rooms}"
+
+msgid "Possible Rooms"
+msgstr "Möjliga rum"
+
+msgid "Whole Building"
+msgstr "Hela byggnaden"
+
+msgid "Selected Suggestions"
+msgstr "Valda förslag"
+
+msgid "Click a suggestion to change it. With {key} or Shift you select several and change them together."
+msgstr "Klicka på ett förslag för att ändra det. Med {key} eller Skift väljer du flera och ändrar dem tillsammans."
+
+msgid "Tap the suggestions you want to change. Several are changed together."
+msgstr "Tryck på de förslag du vill ändra. Flera ändras tillsammans."
+
+msgid "(different)"
+msgstr "(olika)"
+
+msgid "To be created: {count}/{total}"
+msgstr "Skapas: {count}/{total}"
+
+msgid "Without a room: {count}"
+msgstr "Utan rum: {count}"

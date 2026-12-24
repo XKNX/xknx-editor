@@ -866,17 +866,14 @@ class DownloadsMixin(Declared):
         the device runs again only after a complete download. The next partial download then loads
         it completely. The individual address stays as it was. ``tool_key``: the Tool Key the
         download was given. ``tool_key_loaded``: the device took it first, so it is reached with
-        that one. ``tool_key_sent``: it may have taken it. A device that held no Tool Key counts as having it then: its FDSK is tried too.
-        Else the key it held stays noted, as the project would lose that one."""
+        that one. ``tool_key_sent``: it may have taken it, and is reached with that one or one it
+        could have before (see :meth:`set_tool_key_unconfirmed`)."""
         device = self.find_device_by_node_id(node_id)
         if device is not None and tool_key is not None:
-            if tool_key_sent and not tool_key_loaded:
-                # No keys at all: another editor turned the secure commissioning off, or removed
-                # the device, meanwhile.
-                keys = self.device_keys(device)
-                tool_key_loaded = keys is None or keys.loaded_tool_key is None
             if tool_key_loaded:
                 self.set_tool_key_loaded(device, tool_key)
+            elif tool_key_sent:
+                self.set_tool_key_unconfirmed(device, tool_key)
         parts = {
             part
             for part in _COMMISSIONING_BY_SCOPE.get(scope_value, {})

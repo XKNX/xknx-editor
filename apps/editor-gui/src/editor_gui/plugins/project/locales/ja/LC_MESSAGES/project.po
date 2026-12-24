@@ -5846,3 +5846,57 @@ msgstr "リンク済み: {addresses}"
 
 msgid "Pairs that already share a group address are left out, unless you enter a new one."
 msgstr "すでに共通のグループ・アドレスを持つペアは、新しいアドレスを入力しない限り除外されます。"
+
+msgid "Suggest Functions…"
+msgstr "機能を提案…"
+
+msgid "Suggest Functions"
+msgstr "機能を提案"
+
+msgid "Lights and blinds found in the group addresses linked to the actuators. A socket looks like a light here: change its type."
+msgstr "アクチュエーターにリンクされたグループ・アドレスから見つかったライトとブラインドです。コンセントはここではライトのように見えるため、タイプを変更してください。"
+
+msgid "No light or blind was found that is not in a function yet."
+msgstr "まだ機能に含まれていないライトやブラインドは見つかりませんでした。"
+
+msgid "Add the rooms of the building first: every function is in one."
+msgstr "先に建物の部屋を追加してください。機能は必ずいずれかの部屋に属します。"
+
+msgid "Searching for lights and blinds…"
+msgstr "ライトとブラインドを検索しています…"
+
+msgid "The search failed: {error}"
+msgstr "検索に失敗しました：{error}"
+
+msgid "Filter suggestions…"
+msgstr "提案をフィルター…"
+
+msgid "Choose a room"
+msgstr "部屋を選択"
+
+msgid "Choose a room: {rooms}"
+msgstr "部屋を選択：{rooms}"
+
+msgid "Possible Rooms"
+msgstr "候補の部屋"
+
+msgid "Whole Building"
+msgstr "建物全体"
+
+msgid "Selected Suggestions"
+msgstr "選択した提案"
+
+msgid "Click a suggestion to change it. With {key} or Shift you select several and change them together."
+msgstr "提案をクリックすると変更できます。{key} または Shift を押しながら複数を選択し、まとめて変更できます。"
+
+msgid "Tap the suggestions you want to change. Several are changed together."
+msgstr "変更する提案をタップしてください。複数の提案はまとめて変更されます。"
+
+msgid "(different)"
+msgstr "（異なる値）"
+
+msgid "To be created: {count}/{total}"
+msgstr "作成予定：{count}/{total}"
+
+msgid "Without a room: {count}"
+msgstr "部屋なし：{count}"

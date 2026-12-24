@@ -708,6 +708,10 @@ def _detect_locale() -> str:
     return "en"
 
 
+# Read at the import: started with ``-m``, the module has no __file__ later (see the end).
+_ASSETS = Path(__file__).parent / "assets"
+
+
 def main() -> None:
     import sys
 
@@ -763,7 +767,7 @@ def _main() -> None:
     set_product_language(product if isinstance(product, str) else None)
 
     # App icon: hello_imgui loads assets/app_settings/icon.png as the window/app icon.
-    hello_imgui.set_assets_folder(str(Path(__file__).parent / "assets"))
+    hello_imgui.set_assets_folder(str(_ASSETS))
 
     # The catalog (and its .knxprod store next to it) lives in the local config/ folder with the
     # other runtime data, rather than cluttering the source tree.
@@ -961,4 +965,9 @@ def _show_graphics_error(detail: str) -> None:
 
 
 if __name__ == "__main__":
+    # Started with ``python -m editor_gui.main`` (Docker, Home Assistant). Every helper process that
+    # parses product data would import the program's start module again, found by these two names:
+    # the whole user interface, 3 s and 175 MB for each. They need nothing of it.
+    __spec__ = None
+    __file__ = None  # pyright: ignore[reportAssignmentType]
     main()

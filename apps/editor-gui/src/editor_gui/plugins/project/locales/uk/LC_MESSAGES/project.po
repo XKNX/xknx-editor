@@ -5979,3 +5979,57 @@ msgstr "Зв'язані: {addresses}"
 
 msgid "Pairs that already share a group address are left out, unless you enter a new one."
 msgstr "Пари, які вже мають спільну групову адресу, пропускаються, якщо не ввести нову."
+
+msgid "Suggest Functions…"
+msgstr "Запропонувати функції…"
+
+msgid "Suggest Functions"
+msgstr "Запропонувати функції"
+
+msgid "Lights and blinds found in the group addresses linked to the actuators. A socket looks like a light here: change its type."
+msgstr "Світильники й жалюзі, знайдені за груповими адресами, пов'язаними з актуаторами. Розетка тут схожа на світильник: змініть її тип."
+
+msgid "No light or blind was found that is not in a function yet."
+msgstr "Не знайдено світильників або жалюзі, які ще не входять до функції."
+
+msgid "Add the rooms of the building first: every function is in one."
+msgstr "Спершу додайте кімнати будівлі: кожна функція розташована в одній із них."
+
+msgid "Searching for lights and blinds…"
+msgstr "Пошук світильників і жалюзі…"
+
+msgid "The search failed: {error}"
+msgstr "Пошук не вдався: {error}"
+
+msgid "Filter suggestions…"
+msgstr "Фільтр пропозицій…"
+
+msgid "Choose a room"
+msgstr "Виберіть кімнату"
+
+msgid "Choose a room: {rooms}"
+msgstr "Виберіть кімнату: {rooms}"
+
+msgid "Possible Rooms"
+msgstr "Можливі кімнати"
+
+msgid "Whole Building"
+msgstr "Уся будівля"
+
+msgid "Selected Suggestions"
+msgstr "Вибрані пропозиції"
+
+msgid "Click a suggestion to change it. With {key} or Shift you select several and change them together."
+msgstr "Клацніть пропозицію, щоб змінити її. З клавішею {key} або Shift можна вибрати кілька й змінити їх разом."
+
+msgid "Tap the suggestions you want to change. Several are changed together."
+msgstr "Торкніться пропозицій, які хочете змінити. Кілька пропозицій змінюються разом."
+
+msgid "(different)"
+msgstr "(різні)"
+
+msgid "To be created: {count}/{total}"
+msgstr "Буде створено: {count}/{total}"
+
+msgid "Without a room: {count}"
+msgstr "Без кімнати: {count}"

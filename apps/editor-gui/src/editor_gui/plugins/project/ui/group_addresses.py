@@ -6,7 +6,7 @@ Topology panel); a secured group address, and a group whose Security is on, show
 Secure shield. Address, data type and security are changed in the details."""
 
 import time
-from collections.abc import Callable, Iterable
+from collections.abc import Callable, Iterable, Sequence
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -514,9 +514,12 @@ class GroupAddressesPanel:
     def render_import(self) -> None:
         """The import's file dialog and result; drawn every frame, also while the panel is hidden."""
         self._poll_import()
-        if self._open_import_result:
+        # Another dialog, such as the progress window of a new project's import, stays, and one
+        # opened in place of the result only delays it: it is shown until it is closed with OK.
+        if self._open_import_result and not imgui.is_popup_open(
+            "", imgui.PopupFlags_.any_popup
+        ):
             imgui.open_popup(S.GA_IMPORT_TITLE)
-            self._open_import_result = False
         self._render_import_result()
 
     def _poll_import(self) -> None:
@@ -546,14 +549,16 @@ class GroupAddressesPanel:
                 self._import_message += "\n" + S.GA_IMPORT_SKIPPED(skipped).format(
                     count=skipped
                 )
-            if invalid:
-                self._import_message += "\n" + S.GA_IMPORT_INVALID(len(invalid)).format(
-                    count=len(invalid), addresses=_address_list(invalid)
-                )
-            if repeated:
-                self._import_message += "\n" + S.GA_IMPORT_REPEATED.format(
-                    addresses=_address_list(repeated)
-                )
+            self._import_message += _left_out_text(invalid, repeated)
+        self._open_import_result = True
+
+    def show_new_project_result(
+        self, added: int, invalid: Sequence[str], repeated: Sequence[str]
+    ) -> None:
+        """Tell what a group address file opened as a new project gave: the number of addresses
+        ``added``, those left out as they are not valid, and those in it more than once."""
+        added_text = S.GA_IMPORT_ADDED(added).format(count=added)
+        self._import_message = f"{added_text}." + _left_out_text(invalid, repeated)
         self._open_import_result = True
 
     def _render_import_result(self) -> None:
@@ -561,6 +566,7 @@ class GroupAddressesPanel:
             return
         imgui.text_wrapped(self._import_message)
         if dialog_buttons(S.BTN_OK) == 0:
+            self._open_import_result = False
             imgui.close_current_popup()
         end_dialog()
 
@@ -1628,7 +1634,19 @@ def _style_text(style: "GroupAddressStyle") -> str:
     }[style]
 
 
-def _address_list(addresses: list[str]) -> str:
+def _left_out_text(invalid: Sequence[str], repeated: Sequence[str]) -> str:
+    """The lines of an import's result on the addresses that are not valid or repeated."""
+    text = ""
+    if invalid:
+        text += "\n" + S.GA_IMPORT_INVALID(len(invalid)).format(
+            count=len(invalid), addresses=_address_list(invalid)
+        )
+    if repeated:
+        text += "\n" + S.GA_IMPORT_REPEATED.format(addresses=_address_list(repeated))
+    return text
+
+
+def _address_list(addresses: Sequence[str]) -> str:
     """The first of ``addresses`` and how many more there are."""
     text = ", ".join(addresses[:_IMPORT_ADDRESS_LIMIT])
     more = len(addresses) - _IMPORT_ADDRESS_LIMIT

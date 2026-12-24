@@ -2,16 +2,24 @@
 
 from __future__ import annotations
 
+import asyncio
+import threading
 from pathlib import Path
 from typing import Any
 
 import pytest
 from fastmcp import Client
 
+from editor_gui.concurrency import MainThreadExecutor
 from editor_gui.device import Device as EditorDevice
+from editor_gui.plugins.backups.store import BackupError
+from editor_gui.plugins.mcp.context import McpContext
+from editor_gui.plugins.mcp.server import build_server
+from editor_gui.plugins.project.project_model import ProjectModelSnapshot
 from editor_gui.plugins.project.service import ProjectService
 from editor_gui.plugins.project.space_text import default_function_name
 from editor_gui.plugins.project.strings import S as PROJECT_S
+from xknxeditor.proj.core.service import FunctionCandidate
 from xknxeditor.proj.models import (
     ComObject,
     ComObjectLink,
@@ -20,7 +28,7 @@ from xknxeditor.proj.models import (
     Segment,
 )
 
-from .test_server import _FIXTURE, _build, _data
+from .test_server import _FIXTURE, _build, _build_ctx, _data
 
 pytestmark = pytest.mark.skipif(not _FIXTURE.exists(), reason="knxprod fixture missing")
 
@@ -433,3 +441,84 @@ async def test_a_function_without_any_name_is_named_after_its_type(
             suggestions=[{"suggestion_id": key, "function_type": "FT-10"}],
         )
         assert created["items"][0]["name"] == default_function_name("FT-10")
+
+
+class _Window:
+    """The thread of the window: it draws frames, and tells whether the project was searched on
+    it."""
+
+    def __init__(self, ctx: McpContext, monkeypatch: pytest.MonkeyPatch) -> None:
+        self.executor = MainThreadExecutor()
+        ctx.run_on_ui = self.executor.run
+        self.project = ctx.api.project
+        self.searches = 0
+        self.searched = threading.Event()
+        self.go = threading.Event()
+        self.go.set()
+        self.fail: Exception | None = None
+        window = threading.current_thread()
+        real = ProjectModelSnapshot.function_candidates
+
+        def function_candidates(
+            snapshot: ProjectModelSnapshot, cancel: threading.Event
+        ) -> list[FunctionCandidate]:
+            assert threading.current_thread() is not window
+            self.searches += 1
+            self.searched.set()
+            assert self.go.wait(20)
+            if self.fail is not None:
+                raise self.fail
+            return real(snapshot, cancel)
+
+        monkeypatch.setattr(
+            ProjectModelSnapshot, "function_candidates", function_candidates
+        )
+
+    async def frames(self) -> None:
+        while True:
+            self.executor.drain()
+            await asyncio.sleep(0.005)
+
+
+async def test_the_window_goes_on_while_the_project_is_searched(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    ctx = _build_ctx(tmp_path)
+    project = ctx.api.project
+    async with Client(build_server(ctx)) as client:
+        house = _House(client, project)
+        await house.build(tmp_path)
+        window = _Window(ctx, monkeypatch)
+        frames = asyncio.create_task(window.frames())
+        try:
+            # The project changes during the search: the answer is that of the project now.
+            window.go.clear()
+            asked = asyncio.create_task(_data(client, _SUGGEST))
+            assert await asyncio.to_thread(window.searched.wait, 20)
+            assert not asked.done()
+            project.rename_space(house.kitchen, "Galley")
+            window.go.set()
+            assert (await asked)["items"][0]["space_name"] == "Galley"
+            assert window.searches == 2
+
+            # Accepting them needs no search of its own.
+            kitchen = f"{house.actuator}:CH-1"
+            accepted = [{"suggestion_id": kitchen}]
+            await _data(client, _ACCEPT, suggestions=accepted)
+            assert window.searches == 2
+            assert list(await house.suggested()) == [f"{house.actuator}:CH-2"]
+
+            # One that changes all the time, or cannot be copied, is told.
+            take = ProjectService.take_function_candidates
+            monkeypatch.setattr(
+                ProjectService, "take_function_candidates", lambda *_args: False
+            )
+            await _data(client, "project_undo")
+            await _error(client, "changed while it was searched", accepted[0])
+            monkeypatch.setattr(ProjectService, "take_function_candidates", take)
+            window.fail = BackupError("disk full")
+            await _error(client, "could not be copied: disk full", accepted[0])
+        finally:
+            window.go.set()
+            frames.cancel()
+    project.close()

@@ -89,6 +89,9 @@ class Device:
     # It answers a read of any serial number, with its own.
     answers_any_serial: bool = False
     restarts: int = 0
+    # Seconds it is off the bus after a restart.
+    restart_time: float = 0.0
+    off_until: float = 0.0
     memory: dict[int, int] = field(default_factory=dict[int, int])
     sequence: int = 0x1000
     answer_number: int = 0
@@ -308,7 +311,9 @@ class AddressBus:
         there = [
             device
             for device in self.devices
-            if device.address == data.dst_addr and self._reached(device)
+            if device.address == data.dst_addr
+            and self._reached(device)
+            and asyncio.get_running_loop().time() >= device.off_until
         ]
         control = data.tpci
         if isinstance(control, tpci.TConnect):
@@ -416,6 +421,7 @@ class AddressBus:
             return None
         if isinstance(payload, apci.Restart):
             device.restarts += 1
+            device.off_until = asyncio.get_running_loop().time() + device.restart_time
             device.release_the_button()
             return None
         if isinstance(payload, apci.PropertyValueWrite):

@@ -5978,3 +5978,57 @@ msgstr "Połączone: {addresses}"
 
 msgid "Pairs that already share a group address are left out, unless you enter a new one."
 msgstr "Pary, które mają już wspólny adres grupowy, są pomijane, chyba że podasz nowy."
+
+msgid "Suggest Functions…"
+msgstr "Zaproponuj funkcje…"
+
+msgid "Suggest Functions"
+msgstr "Zaproponuj funkcje"
+
+msgid "Lights and blinds found in the group addresses linked to the actuators. A socket looks like a light here: change its type."
+msgstr "Światła i żaluzje znalezione w adresach grupowych połączonych z aktuatorami. Gniazdo wygląda tu jak światło: zmień jego typ."
+
+msgid "No light or blind was found that is not in a function yet."
+msgstr "Nie znaleziono światła ani żaluzji, które nie należą jeszcze do funkcji."
+
+msgid "Add the rooms of the building first: every function is in one."
+msgstr "Najpierw dodaj pokoje budynku: każda funkcja znajduje się w jednym z nich."
+
+msgid "Searching for lights and blinds…"
+msgstr "Wyszukiwanie świateł i żaluzji…"
+
+msgid "The search failed: {error}"
+msgstr "Wyszukiwanie nie powiodło się: {error}"
+
+msgid "Filter suggestions…"
+msgstr "Filtruj propozycje…"
+
+msgid "Choose a room"
+msgstr "Wybierz pokój"
+
+msgid "Choose a room: {rooms}"
+msgstr "Wybierz pokój: {rooms}"
+
+msgid "Possible Rooms"
+msgstr "Możliwe pokoje"
+
+msgid "Whole Building"
+msgstr "Cały budynek"
+
+msgid "Selected Suggestions"
+msgstr "Zaznaczone propozycje"
+
+msgid "Click a suggestion to change it. With {key} or Shift you select several and change them together."
+msgstr "Kliknij propozycję, aby ją zmienić. Z klawiszem {key} lub Shift zaznaczysz kilka i zmienisz je razem."
+
+msgid "Tap the suggestions you want to change. Several are changed together."
+msgstr "Dotknij propozycji, które chcesz zmienić. Kilka propozycji zmienia się razem."
+
+msgid "(different)"
+msgstr "(różne)"
+
+msgid "To be created: {count}/{total}"
+msgstr "Do utworzenia: {count}/{total}"
+
+msgid "Without a room: {count}"
+msgstr "Bez pokoju: {count}"
