@@ -265,6 +265,7 @@ from xknxeditor.proj.core.project_secrets import (
 )
 from xknxeditor.proj.core.skeleton import seed_new_project
 from xknxeditor.proj.core.space_rules import SpaceRuleError, check_child, holds_devices
+from xknxeditor.proj.core.used_addresses import UsedAddresses
 from xknxeditor.proj.db import (
     ProjectWriteError,
     WriteProblem,
@@ -319,6 +320,7 @@ class _Open:
     session: Session
     store: EventStore
     address_writes: AddressWrites
+    used_addresses: UsedAddresses
     # The key of a password-protected project and its password (needed by the export), held only
     # while the project is open; ``None`` for an unprotected project.
     cipher: ProjectCipher | None = None
@@ -2069,7 +2071,8 @@ class ProjectService:
                 state, self._installation(state, installation).id, levels
             ),
         )
-        state.store.append(event)
+        with state.used_addresses.adding(installation_id, address):
+            state.store.append(event)
         assert event.ga_id is not None
         return event.ga_id
 
@@ -2241,7 +2244,8 @@ class ProjectService:
             name=name,
             levels=[[r.range_start, r.range_end, r.name] for r in chain],
         )
-        state.store.append(event)
+        with state.used_addresses.adding(group_range.installation_id, address):
+            state.store.append(event)
         assert event.ga_id is not None
         return event.ga_id
 
@@ -6892,6 +6896,13 @@ class ProjectService:
         with self._state(project_id).store.keep_security_tables():
             yield
 
+    @contextlib.contextmanager
+    def keep_used_addresses(self, project_id: str) -> Generator[None]:
+        """For many edits in a row: :meth:`next_free_group_address` reads the group addresses in
+        use only once, unless an edit other than the creation of one changes them."""
+        with self._state(project_id).used_addresses.keep():
+            yield
+
     def redo_branch(self, project_id: str) -> list[HistoryEntry]:
         """The undone steps ``redo`` would make again (see :meth:`restore_redo`)."""
         return self._state(project_id).store.redo_branch()
@@ -7682,13 +7693,10 @@ class ProjectService:
         """Lowest free group-address value (>= ``start``) in the installation. Since address 0 is
         reserved, allocation starts at 1."""
         state = self._state(project_id)
-        inst = self._installation(state, installation)
-        used = {
-            address
-            for (address,) in state.session.query(GroupAddress.address)
-            .join(GroupRange, GroupAddress.group_range_id == GroupRange.id)
-            .filter(GroupRange.installation_id == inst.id)
-        }
+        installation_id = self._installation(state, installation).id
+        used = state.used_addresses.get(
+            installation_id, lambda: self.used_group_addresses(project_id, installation)
+        )
         address = max(1, start)
         while address in used:
             address += 1
@@ -7995,6 +8003,7 @@ class ProjectService:
                 ),
             ),
             AddressWrites(engine),
+            UsedAddresses(engine),
             cipher,
             password,
         )
