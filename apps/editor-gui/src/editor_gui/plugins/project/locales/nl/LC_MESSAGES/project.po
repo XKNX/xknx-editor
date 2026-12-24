@@ -509,6 +509,11 @@ msgid_plural "Not changed in {count} channels: {channels}"
 msgstr[0] "Niet gewijzigd in {count} kanaal: {channels}"
 msgstr[1] "Niet gewijzigd in {count} kanalen: {channels}"
 
+msgid "Not changed in {count} device: {devices}"
+msgid_plural "Not changed in {count} devices: {devices}"
+msgstr[0] "Niet gewijzigd in {count} apparaat: {devices}"
+msgstr[1] "Niet gewijzigd in {count} apparaten: {devices}"
+
 msgid "No matching parameter found in other channels"
 msgstr "Geen overeenkomstige parameter gevonden in andere kanalen"
 
@@ -1901,6 +1906,18 @@ msgstr "Groepen programmeren…"
 msgid "Scenes"
 msgstr "Scènes"
 
+msgid "Only ticked levels are programmed. The gateway keeps all others as they are."
+msgstr "Alleen aangevinkte waarden worden geprogrammeerd. De gateway behoudt alle andere zoals ze zijn."
+
+msgid "Levels of groups without a lamp are not programmed: {groups}"
+msgstr "Waarden van groepen zonder lamp worden niet geprogrammeerd: {groups}"
+
+msgid "The scan found another lamp or none at these numbers. Their group changes were dropped: {changes}"
+msgstr "De scan vond bij deze nummers een andere lamp of geen. De groepswijzigingen ervan zijn verworpen: {changes}"
+
+msgid "The lamps may have new addresses now. Scan the bus before you program the groups."
+msgstr "De lampen hebben nu mogelijk nieuwe adressen. Scan de bus voordat u de groepen programmeert."
+
 msgid "Assign the ECGs to groups above to define scenes."
 msgstr "Wijs de ECG's hierboven aan groepen toe om scènes te definiëren."
 
@@ -2145,6 +2162,9 @@ msgstr "Segment toevoegen"
 
 msgid "Create group address {address}"
 msgstr "Groepsadres {address} aanmaken"
+
+msgid "Create group address {address} and link {target}"
+msgstr "Groepsadres {address} aanmaken en {target} koppelen"
 
 msgid "Import group addresses"
 msgstr "Groepsadressen importeren"
@@ -2442,6 +2462,15 @@ msgstr "Kanaal {n}"
 
 msgid "Program DCA State"
 msgstr "DCA-status programmeren"
+
+msgid "Program DCA State…"
+msgstr "DCA-status programmeren…"
+
+msgid "Program {device}? Its DALI configuration is replaced with the one saved in the project."
+msgstr "{device} programmeren? De DALI-configuratie van het apparaat wordt vervangen door de configuratie die in het project is opgeslagen."
+
+msgid "The project changed while the question was open. Nothing was programmed. Please try again."
+msgstr "Het project is gewijzigd terwijl de vraag openstond. Er is niets geprogrammeerd. Probeer het opnieuw."
 
 msgid "Sends the DALI device settings to the gateway as property values."
 msgstr "Verstuurt de DALI-apparaatinstellingen als eigenschapswaarden naar de gateway."
@@ -3199,6 +3228,9 @@ msgstr "Het apparaat heeft niet geantwoord ({detail})."
 msgid "The device at {address} refused the connection. Another program may be connected to it. Try again in a moment."
 msgstr "Het apparaat met adres {address} heeft de verbinding geweigerd. Mogelijk is er een ander programma mee verbonden. Probeer het zo dadelijk opnieuw."
 
+msgid "A device at {address} acknowledges, but does not answer, so the address is not free. Check which device it is and restart it, or use another address. Then try again."
+msgstr "Een apparaat met adres {address} bevestigt de ontvangst, maar antwoordt niet. Het adres is dus niet vrij. Controleer welk apparaat het is en start het opnieuw, of gebruik een ander adres. Probeer het daarna opnieuw."
+
 msgid "A device already uses the address {address}, but it cannot be programmed ({detail}). Check which device it is."
 msgstr "Een apparaat gebruikt het adres {address} al, maar kan niet worden geprogrammeerd ({detail}). Controleer welk apparaat het is."
 
@@ -3742,6 +3774,18 @@ msgstr "Kleur"
 
 msgid "Transparency"
 msgstr "Transparantie"
+
+msgid "Not saved yet: {pages}. These changes are lost when the project or the editor is closed."
+msgstr "Nog niet opgeslagen: {pages}. Deze wijzigingen gaan verloren wanneer het project of de editor wordt gesloten."
+
+msgid "The stored page was changed meanwhile. Overwrite it with your changes, or discard them to see it."
+msgstr "De opgeslagen pagina is intussen gewijzigd. Overschrijf deze met uw wijzigingen of verwerp ze om de pagina te zien."
+
+msgid "Overwrite Stored Page"
+msgstr "Opgeslagen pagina overschrijven"
+
+msgid "Discard Changes"
+msgstr "Wijzigingen verwerpen"
 
 msgid "Program Symbols…"
 msgstr "Symbolen programmeren…"
@@ -4699,6 +4743,12 @@ msgstr "Centrale adresseringsmodus is actief. Groeps- en enkelapparaattoewijzing
 msgid "Gateway commissioning is currently busy."
 msgstr "De inbedrijfstelling van de gateway is momenteel bezig."
 
+msgid "The DALI line may still be locked. Once the gateway can be reached, run the command again: it releases the lock when it ends."
+msgstr "De DALI-lijn is mogelijk nog vergrendeld. Voer de opdracht opnieuw uit zodra de gateway bereikbaar is: die geeft de vergrendeling aan het einde vrij."
+
+msgid "The search has ended, but the gateway did not tell how many devices it found. The scan shows what is there."
+msgstr "Het zoeken is beëindigd, maar de gateway heeft niet gemeld hoeveel apparaten er zijn gevonden. De scan toont wat er aanwezig is."
+
 msgid "Bus Project ID differs from the saved project. Confirm before overwriting."
 msgstr "De bus-project-ID wijkt af van het opgeslagen project. Bevestig voordat u overschrijft."
 
@@ -5150,6 +5200,12 @@ msgstr "Alle parameters van het paneel terugzetten naar hun standaardwaarden? Al
 msgid "The panel is repaired."
 msgstr "Het paneel is gerepareerd."
 
+msgid "The change removes these group address links. Undo brings them back."
+msgstr "De wijziging verwijdert deze groepsadreskoppelingen. Ongedaan maken herstelt ze."
+
+msgid "The panel has changed meanwhile. Please try again."
+msgstr "Het paneel is intussen gewijzigd. Probeer het opnieuw."
+
 msgid "There was nothing to repair."
 msgstr "Er was niets te repareren."
 
@@ -5577,6 +5633,9 @@ msgstr "Sommige gebieden gaan verloren, omdat niet alle nieuwe gebieden aangemaa
 msgid "Some devices will get lost, because their group objects can not be associated with extended group addresses."
 msgstr "Sommige apparaten gaan verloren, omdat hun groepsobjecten niet gekoppeld kunnen worden aan uitgebreide groepsadressen."
 
+msgid "Some devices will get lost, because their product data is missing."
+msgstr "Sommige apparaten gaan verloren, omdat hun productgegevens ontbreken."
+
 msgid "Some lines get lost, because not all new lines could be created."
 msgstr "Sommige lijnen gaan verloren, omdat niet alle nieuwe lijnen aangemaakt konden worden."
 
@@ -5823,6 +5882,9 @@ msgstr "De wijziging is niet opgeslagen: er kon niet naar het projectbestand {pa
 msgid "The change was not saved: another editor has changed the project {path} since it was opened here. Open the project again to go on with its current state."
 msgstr "De wijziging is niet opgeslagen: een andere editor heeft het project {path} gewijzigd sinds het hier is geopend. Open het project opnieuw om met de huidige stand verder te gaan."
 
+msgid "The Tool Key the device has now could not be stored in the project {path}: during the download, another editor has removed the device, or changed its key and the project password. Undo this there. Otherwise the device can only be reached after a factory reset."
+msgstr "De Tool Key die het apparaat nu heeft, kon niet in het project {path} worden opgeslagen: tijdens de download heeft een andere editor het apparaat verwijderd, of de sleutel ervan en het projectwachtwoord gewijzigd. Maak dit daar ongedaan. Anders is het apparaat pas na een fabrieksreset weer bereikbaar."
+
 msgid "The project file {path} is write-protected, so changes cannot be saved. To edit the project, save it somewhere else with {save_as}."
 msgstr "Het projectbestand {path} is tegen schrijven beveiligd, dus wijzigingen kunnen niet worden opgeslagen. Sla het project ergens anders op met {save_as} om het te bewerken."
 
@@ -5861,3 +5923,9 @@ msgstr "Het project kon niet naar {home} worden geschreven: {error}\nUw wijzigin
 
 msgid "{home} was changed elsewhere while the project was open, so it was not overwritten. Your changes are kept in the editor's local copy. Open the project again to choose between the two versions."
 msgstr "{home} is elders gewijzigd terwijl het project geopend was en is daarom niet overschreven. Uw wijzigingen blijven bewaard in de lokale kopie van de editor. Open het project opnieuw om tussen de twee versies te kiezen."
+
+msgid "Linked: {addresses}"
+msgstr "Gekoppeld: {addresses}"
+
+msgid "Pairs that already share a group address are left out, unless you enter a new one."
+msgstr "Paren die al een groepsadres delen, worden overgeslagen, tenzij u een nieuw adres invoert."

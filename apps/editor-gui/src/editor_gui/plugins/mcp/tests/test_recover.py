@@ -305,7 +305,9 @@ async def test_an_incomplete_device_is_searched_again(
         if loaded_key:
             project.set_project_password("test")
             assert project.set_secure_commissioning(device, True)
-            project.set_tool_key_loaded(device)
+            stored = project.device_keys(device)
+            assert stored is not None and stored.tool_key is not None
+            project.set_tool_key_loaded(device, stored.tool_key)
         cursor = project.cursor
 
         def search(

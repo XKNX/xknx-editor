@@ -1045,6 +1045,12 @@ msgstr[0] "Não alterado em {count} canal: {channels}"
 msgstr[1] "Não alterado em {count} de canais: {channels}"
 msgstr[2] "Não alterado em {count} canais: {channels}"
 
+msgid "Not changed in {count} device: {devices}"
+msgid_plural "Not changed in {count} devices: {devices}"
+msgstr[0] "Não alterado em {count} dispositivo: {devices}"
+msgstr[1] "Não alterado em {count} de dispositivos: {devices}"
+msgstr[2] "Não alterado em {count} dispositivos: {devices}"
+
 msgid "No matching parameter found in other channels"
 msgstr "Nenhum parâmetro correspondente encontrado noutros canais"
 
@@ -1962,6 +1968,18 @@ msgstr "Programar Grupos…"
 msgid "Scenes"
 msgstr "Cenas"
 
+msgid "Only ticked levels are programmed. The gateway keeps all others as they are."
+msgstr "Só são programados os valores assinalados. O gateway mantém todos os outros como estão."
+
+msgid "Levels of groups without a lamp are not programmed: {groups}"
+msgstr "Os valores de grupos sem luminária não são programados: {groups}"
+
+msgid "The scan found another lamp or none at these numbers. Their group changes were dropped: {changes}"
+msgstr "A pesquisa encontrou outra luminária ou nenhuma nestes números. As respetivas alterações de grupo foram descartadas: {changes}"
+
+msgid "The lamps may have new addresses now. Scan the bus before you program the groups."
+msgstr "As luminárias podem ter agora novos endereços. Pesquise o barramento antes de programar os grupos."
+
 msgid "Assign the ECGs to groups above to define scenes."
 msgstr "Atribua os ECG acima a grupos para definir cenas."
 
@@ -2108,6 +2126,9 @@ msgstr "Adicionar segmento"
 
 msgid "Create group address {address}"
 msgstr "Criar endereço de grupo {address}"
+
+msgid "Create group address {address} and link {target}"
+msgstr "Criar endereço de grupo {address} e vincular {target}"
 
 msgid "Import group addresses"
 msgstr "Importar endereços de grupo"
@@ -2417,6 +2438,15 @@ msgstr "A aplicação não tem parâmetros estáticos."
 
 msgid "Program DCA State"
 msgstr "Programar estado DCA"
+
+msgid "Program DCA State…"
+msgstr "Programar estado DCA…"
+
+msgid "Program {device}? Its DALI configuration is replaced with the one saved in the project."
+msgstr "Programar {device}? A sua configuração DALI é substituída pela guardada no projeto."
+
+msgid "The project changed while the question was open. Nothing was programmed. Please try again."
+msgstr "O projeto foi alterado enquanto a pergunta estava aberta. Nada foi programado. Tente novamente."
 
 msgid "Sends the DALI device settings to the gateway as property values."
 msgstr "Envia as definições dos dispositivos DALI para o gateway como valores de propriedades."
@@ -3174,6 +3204,9 @@ msgstr "O dispositivo não respondeu ({detail})."
 msgid "The device at {address} refused the connection. Another program may be connected to it. Try again in a moment."
 msgstr "O dispositivo com o endereço {address} recusou a ligação. Outro programa pode estar ligado a ele. Tente novamente daqui a pouco."
 
+msgid "A device at {address} acknowledges, but does not answer, so the address is not free. Check which device it is and restart it, or use another address. Then try again."
+msgstr "Um dispositivo com o endereço {address} confirma a receção, mas não responde, pelo que o endereço não está livre. Verifique qual é o dispositivo e reinicie-o, ou utilize outro endereço. Depois, tente novamente."
+
 msgid "A device already uses the address {address}, but it cannot be programmed ({detail}). Check which device it is."
 msgstr "Um dispositivo já utiliza o endereço {address}, mas não pode ser programado ({detail}). Verifique qual é o dispositivo."
 
@@ -3774,6 +3807,18 @@ msgstr "Cor"
 
 msgid "Transparency"
 msgstr "Transparência"
+
+msgid "Not saved yet: {pages}. These changes are lost when the project or the editor is closed."
+msgstr "Ainda não guardado: {pages}. Estas alterações perdem-se ao fechar o projeto ou o editor."
+
+msgid "The stored page was changed meanwhile. Overwrite it with your changes, or discard them to see it."
+msgstr "A página guardada foi alterada entretanto. Substitua-a pelas suas alterações ou descarte-as para a ver."
+
+msgid "Overwrite Stored Page"
+msgstr "Substituir página guardada"
+
+msgid "Discard Changes"
+msgstr "Descartar alterações"
 
 msgid "Program Symbols…"
 msgstr "Programar símbolos…"
@@ -4729,6 +4774,12 @@ msgstr "O modo de endereçamento central está ativo. As atribuições de grupos
 msgid "Gateway commissioning is currently busy."
 msgstr "O comissionamento do gateway está atualmente ocupado."
 
+msgid "The DALI line may still be locked. Once the gateway can be reached, run the command again: it releases the lock when it ends."
+msgstr "A linha DALI pode ainda estar bloqueada. Quando o gateway estiver acessível, execute o comando novamente: liberta o bloqueio ao terminar."
+
+msgid "The search has ended, but the gateway did not tell how many devices it found. The scan shows what is there."
+msgstr "A pesquisa terminou, mas o gateway não indicou quantos dispositivos encontrou. A leitura mostra o que existe."
+
 msgid "Bus Project ID differs from the saved project. Confirm before overwriting."
 msgstr "O ID do projeto no barramento difere do projeto guardado. Confirme antes de substituir."
 
@@ -5182,6 +5233,12 @@ msgstr "Repor todos os parâmetros do painel nos valores predefinidos? Todas as 
 msgid "The panel is repaired."
 msgstr "O painel foi reparado."
 
+msgid "The change removes these group address links. Undo brings them back."
+msgstr "A alteração remove estas ligações de endereços de grupo. Anular restaura-as."
+
+msgid "The panel has changed meanwhile. Please try again."
+msgstr "O painel foi alterado entretanto. Tente novamente."
+
 msgid "There was nothing to repair."
 msgstr "Não havia nada para reparar."
 
@@ -5610,6 +5667,9 @@ msgstr "Algumas áreas perdem-se, porque não foi possível criar todas as novas
 msgid "Some devices will get lost, because their group objects can not be associated with extended group addresses."
 msgstr "Alguns dispositivos perdem-se, porque os seus objetos de grupo não podem ser associados a endereços de grupo alargados."
 
+msgid "Some devices will get lost, because their product data is missing."
+msgstr "Alguns dispositivos perdem-se, porque faltam os seus dados de produto."
+
 msgid "Some lines get lost, because not all new lines could be created."
 msgstr "Algumas linhas perdem-se, porque não foi possível criar todas as novas linhas."
 
@@ -5856,6 +5916,9 @@ msgstr "A alteração não foi guardada: não foi possível escrever no ficheiro
 msgid "The change was not saved: another editor has changed the project {path} since it was opened here. Open the project again to go on with its current state."
 msgstr "A alteração não foi guardada: outro editor alterou o projeto {path} desde que foi aberto aqui. Abra novamente o projeto para continuar com o estado atual."
 
+msgid "The Tool Key the device has now could not be stored in the project {path}: during the download, another editor has removed the device, or changed its key and the project password. Undo this there. Otherwise the device can only be reached after a factory reset."
+msgstr "Não foi possível guardar no projeto {path} a Tool Key que o dispositivo tem agora: durante a transferência, outro editor removeu o dispositivo, ou alterou a chave dele e a palavra-passe do projeto. Anule isso nesse editor. Caso contrário, o dispositivo só ficará acessível após uma reposição de fábrica."
+
 msgid "The project file {path} is write-protected, so changes cannot be saved. To edit the project, save it somewhere else with {save_as}."
 msgstr "O ficheiro do projeto {path} está protegido contra escrita, pelo que não é possível guardar alterações. Para editar o projeto, guarde-o noutro local com {save_as}."
 
@@ -5894,3 +5957,9 @@ msgstr "Não foi possível escrever o projeto em {home}: {error}\nAs suas altera
 
 msgid "{home} was changed elsewhere while the project was open, so it was not overwritten. Your changes are kept in the editor's local copy. Open the project again to choose between the two versions."
 msgstr "{home} foi alterado noutro local enquanto o projeto estava aberto, por isso não foi substituído. As suas alterações são mantidas na cópia local do editor. Abra o projeto novamente para escolher entre as duas versões."
+
+msgid "Linked: {addresses}"
+msgstr "Vinculados: {addresses}"
+
+msgid "Pairs that already share a group address are left out, unless you enter a new one."
+msgstr "Os pares que já partilham um endereço de grupo são omitidos, a menos que introduza um novo."

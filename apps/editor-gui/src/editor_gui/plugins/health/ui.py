@@ -10,7 +10,6 @@ shows as a CSV file.
 from __future__ import annotations
 
 from collections.abc import Callable
-from pathlib import Path
 
 from imgui_bundle import imgui
 
@@ -38,6 +37,7 @@ from editor_gui.widgets.flow import same_line_if_fits
 from editor_gui.widgets.icon_button import ICON_ERROR, ICON_INFO, ICON_WARNING
 from editor_gui.widgets.project_session import GetSession, SessionWatch, one_session
 from editor_gui.widgets.tree import collapsing_header
+from xknxeditor.proj.core.whole_file import write_whole_text
 
 # The status color (see ``status_color``) of each severity.
 SEVERITY_KIND: dict[Severity, str] = {
@@ -339,7 +339,7 @@ class HealthPanel:
         text, count = self._export
         try:
             # utf-8-sig: the byte order mark makes spreadsheets read the umlauts right.
-            Path(path).write_text(text, encoding="utf-8-sig", newline="")
+            write_whole_text(path, text, encoding="utf-8-sig", newline="")
         except OSError as exc:
             self.status, self.status_error = str(exc), True
             return

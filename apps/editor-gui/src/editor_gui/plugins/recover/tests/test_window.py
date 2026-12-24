@@ -255,7 +255,9 @@ def test_a_device_that_holds_a_loaded_key_stays_and_the_row_says_why(
     (device,) = window.project.devices
     window.project.set_project_password("test")
     assert window.project.set_secure_commissioning(device, True)
-    window.project.set_tool_key_loaded(device)
+    stored = window.project.device_keys(device)
+    assert stored is not None and stored.tool_key is not None
+    window.project.set_tool_key_loaded(device, stored.tool_key)
 
     def search(device: RecoveredDevice, *_args: Any, **_kwargs: Any) -> RecoveredDevice:
         return dataclasses.replace(device, parameters=RecoveredParameters({}, []))
@@ -379,6 +381,46 @@ def test_a_device_read_whole_replaces_one_that_is_not(window: Window) -> None:
     window.finish()
     state, detail = _row(window, "1.1.3")
     assert state == S.STATE_RECOVERED and _UNREAD_TEXT not in detail
+
+
+@pytest.mark.parametrize("read_now", [_UNREAD[:1], ()])
+def test_complete_parameters_of_a_device_with_a_protected_part_are_kept(
+    window: Window, read_now: tuple[str, ...]
+) -> None:
+    window.bus.unread["1.1.3"] = _UNREAD[:1]
+    window.read(d3=KNOWN)
+    earlier = window.entry("1.1.3").recovered
+    assert earlier is not None and earlier.parameters.complete
+    # The search is canceled or finds less.
+    window.bus.parameters = RecoveredParameters({}, [], differing_bytes=3, limited=True)
+    window.bus.unread["1.1.3"] = read_now
+    window.click(S.BTN_RECOVER_SELECTED)
+    window.finish()
+    assert window.entry("1.1.3").recovered is earlier
+    state, detail = _row(window, "1.1.3")
+    assert state == S.STATE_UNREAD and S.KEPT_COMPLETE in detail
+
+
+@pytest.mark.parametrize(
+    ("before", "now", "kept"),
+    [
+        (_UNREAD[:1], _UNREAD, True),
+        (_UNREAD, _UNREAD, False),
+        (_UNREAD, _UNREAD[:1], False),
+        (_UNREAD[:1], _UNREAD[1:], False),
+    ],
+)
+def test_a_result_that_lacks_further_parts_does_not_replace_the_earlier_one(
+    window: Window, before: tuple[str, ...], now: tuple[str, ...], kept: bool
+) -> None:
+    window.bus.unread["1.1.3"] = before
+    window.read(d3=KNOWN)
+    earlier = window.entry("1.1.3").recovered
+    window.bus.unread["1.1.3"] = now
+    window.click(S.BTN_RECOVER_SELECTED)
+    window.finish()
+    assert (window.entry("1.1.3").recovered is earlier) is kept
+    assert (S.KEPT_COMPLETE in _row(window, "1.1.3")[1]) is kept
 
 
 @pytest.mark.parametrize("way", ["open project", "new project", "by itself"])

@@ -60,7 +60,7 @@ def main() -> None:
         lambda: tree,
         lambda: True,
         lambda _: (0, []),
-        lambda _: (0, []),
+        lambda _pairs, _refused: (0, []),
         lambda: None,
         lambda: style,
     )

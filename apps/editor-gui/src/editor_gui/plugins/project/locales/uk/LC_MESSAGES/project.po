@@ -1045,6 +1045,12 @@ msgstr[0] "Не змінено в {count} каналі: {channels}"
 msgstr[1] "Не змінено в {count} каналах: {channels}"
 msgstr[2] "Не змінено в {count} каналах: {channels}"
 
+msgid "Not changed in {count} device: {devices}"
+msgid_plural "Not changed in {count} devices: {devices}"
+msgstr[0] "Не змінено в {count} пристрої: {devices}"
+msgstr[1] "Не змінено в {count} пристроях: {devices}"
+msgstr[2] "Не змінено в {count} пристроях: {devices}"
+
 msgid "No matching parameter found in other channels"
 msgstr "В інших каналах відповідний параметр не знайдено"
 
@@ -1961,6 +1967,18 @@ msgstr "Програмувати групи…"
 msgid "Scenes"
 msgstr "Сцени"
 
+msgid "Only ticked levels are programmed. The gateway keeps all others as they are."
+msgstr "Програмуються лише позначені значення. Усі інші залишаються в шлюзі без змін."
+
+msgid "Levels of groups without a lamp are not programmed: {groups}"
+msgstr "Значення груп без світильників не програмуються: {groups}"
+
+msgid "The scan found another lamp or none at these numbers. Their group changes were dropped: {changes}"
+msgstr "Під час сканування за цими номерами знайдено інший світильник або жодного. Їхні зміни груп відкинуто: {changes}"
+
+msgid "The lamps may have new addresses now. Scan the bus before you program the groups."
+msgstr "Тепер світильники можуть мати нові адреси. Проскануйте шину перед програмуванням груп."
+
 msgid "Assign the ECGs to groups above to define scenes."
 msgstr "Щоб визначити сцени, призначте ЕПРА групам вище."
 
@@ -2107,6 +2125,9 @@ msgstr "Додати сегмент"
 
 msgid "Create group address {address}"
 msgstr "Створити групову адресу {address}"
+
+msgid "Create group address {address} and link {target}"
+msgstr "Створити групову адресу {address} і зв'язати {target}"
 
 msgid "Import group addresses"
 msgstr "Імпорт групових адрес"
@@ -2416,6 +2437,15 @@ msgstr "У застосунку немає статичних параметрі
 
 msgid "Program DCA State"
 msgstr "Запрограмувати стан DCA"
+
+msgid "Program DCA State…"
+msgstr "Запрограмувати стан DCA…"
+
+msgid "Program {device}? Its DALI configuration is replaced with the one saved in the project."
+msgstr "Запрограмувати {device}? Конфігурацію DALI пристрою буде замінено збереженою в проєкті."
+
+msgid "The project changed while the question was open. Nothing was programmed. Please try again."
+msgstr "Проєкт змінився, поки запитання було відкрите. Нічого не запрограмовано. Спробуйте ще раз."
 
 msgid "Sends the DALI device settings to the gateway as property values."
 msgstr "Надсилає налаштування пристроїв DALI до шлюзу як значення властивостей."
@@ -3173,6 +3203,9 @@ msgstr "Пристрій не відповів ({detail})."
 msgid "The device at {address} refused the connection. Another program may be connected to it. Try again in a moment."
 msgstr "Пристрій з адресою {address} відхилив з'єднання. Можливо, до нього підключена інша програма. Спробуйте ще раз трохи згодом."
 
+msgid "A device at {address} acknowledges, but does not answer, so the address is not free. Check which device it is and restart it, or use another address. Then try again."
+msgstr "Пристрій з адресою {address} підтверджує отримання, але не відповідає, тому адреса не вільна. Перевірте, який це пристрій, і перезапустіть його або використайте іншу адресу. Потім спробуйте ще раз."
+
 msgid "A device already uses the address {address}, but it cannot be programmed ({detail}). Check which device it is."
 msgstr "Адресу {address} вже використовує пристрій, який неможливо запрограмувати ({detail}). Перевірте, який це пристрій."
 
@@ -3769,6 +3802,18 @@ msgstr "Колір"
 
 msgid "Transparency"
 msgstr "Прозорість"
+
+msgid "Not saved yet: {pages}. These changes are lost when the project or the editor is closed."
+msgstr "Ще не збережено: {pages}. Ці зміни буде втрачено після закриття проєкту або редактора."
+
+msgid "The stored page was changed meanwhile. Overwrite it with your changes, or discard them to see it."
+msgstr "Збережена сторінка тим часом змінилася. Перезапишіть її своїми змінами або скасуйте їх, щоб побачити її."
+
+msgid "Overwrite Stored Page"
+msgstr "Перезаписати збережену сторінку"
+
+msgid "Discard Changes"
+msgstr "Скасувати зміни"
 
 msgid "Program Symbols…"
 msgstr "Запрограмувати символи…"
@@ -4724,6 +4769,12 @@ msgstr "Активний режим центральної адресації. �
 msgid "Gateway commissioning is currently busy."
 msgstr "Шлюз наразі зайнятий введенням в експлуатацію."
 
+msgid "The DALI line may still be locked. Once the gateway can be reached, run the command again: it releases the lock when it ends."
+msgstr "Лінія DALI може бути все ще заблокована. Коли шлюз стане доступним, виконайте команду ще раз: після завершення вона знімає блокування."
+
+msgid "The search has ended, but the gateway did not tell how many devices it found. The scan shows what is there."
+msgstr "Пошук завершено, але шлюз не повідомив, скільки пристроїв він знайшов. Сканування показує, що є на лінії."
+
 msgid "Bus Project ID differs from the saved project. Confirm before overwriting."
 msgstr "Ідентифікатор проєкту на шині відрізняється від збереженого проєкту. Підтвердьте перед перезаписом."
 
@@ -5177,6 +5228,12 @@ msgstr "Скинути всі параметри панелі до значен�
 msgid "The panel is repaired."
 msgstr "Панель виправлено."
 
+msgid "The change removes these group address links. Undo brings them back."
+msgstr "Зміна видалить ці зв’язки групових адрес. Команда «Відмінити» відновить їх."
+
+msgid "The panel has changed meanwhile. Please try again."
+msgstr "Панель тим часом змінилася. Спробуйте ще раз."
+
 msgid "There was nothing to repair."
 msgstr "Не було чого виправляти."
 
@@ -5605,6 +5662,9 @@ msgstr "Деякі області втрачаються, оскільки не 
 msgid "Some devices will get lost, because their group objects can not be associated with extended group addresses."
 msgstr "Деякі пристрої буде втрачено, оскільки їхні групові об'єкти не можна пов'язати з розширеними груповими адресами."
 
+msgid "Some devices will get lost, because their product data is missing."
+msgstr "Деякі пристрої буде втрачено, оскільки відсутні дані їхніх продуктів."
+
 msgid "Some lines get lost, because not all new lines could be created."
 msgstr "Деякі лінії втрачаються, оскільки не всі нові лінії вдалося створити."
 
@@ -5851,6 +5911,9 @@ msgstr "Зміну не збережено: не вдалося записати
 msgid "The change was not saved: another editor has changed the project {path} since it was opened here. Open the project again to go on with its current state."
 msgstr "Зміну не збережено: інший редактор змінив проєкт {path} після того, як його було відкрито тут. Відкрийте проєкт знову, щоб продовжити роботу з його поточним станом."
 
+msgid "The Tool Key the device has now could not be stored in the project {path}: during the download, another editor has removed the device, or changed its key and the project password. Undo this there. Otherwise the device can only be reached after a factory reset."
+msgstr "Не вдалося зберегти в проєкті {path} ключ Tool Key, який пристрій має тепер: під час завантаження інший редактор видалив пристрій або змінив його ключ і пароль проєкту. Скасуйте це в тому редакторі. Інакше пристрій буде доступний лише після скидання до заводських налаштувань."
+
 msgid "The project file {path} is write-protected, so changes cannot be saved. To edit the project, save it somewhere else with {save_as}."
 msgstr "Файл проєкту {path} захищений від запису, тому зміни не можна зберегти. Щоб редагувати проєкт, збережіть його в іншому місці за допомогою {save_as}."
 
@@ -5889,3 +5952,9 @@ msgstr "Не вдалося записати проєкт у {home}: {error}\nВ
 
 msgid "{home} was changed elsewhere while the project was open, so it was not overwritten. Your changes are kept in the editor's local copy. Open the project again to choose between the two versions."
 msgstr "Файл {home} було змінено в іншому місці, поки проєкт був відкритий, тому його не перезаписано. Ваші зміни збережено в локальній копії редактора. Відкрийте проєкт знову, щоб вибрати одну з двох версій."
+
+msgid "Linked: {addresses}"
+msgstr "Зв'язані: {addresses}"
+
+msgid "Pairs that already share a group address are left out, unless you enter a new one."
+msgstr "Пари, які вже мають спільну групову адресу, пропускаються, якщо не ввести нову."

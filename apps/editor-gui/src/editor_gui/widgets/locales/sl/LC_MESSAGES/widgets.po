@@ -379,3 +379,12 @@ msgstr "Širše od polja: zaslon besedilo odreže na obeh straneh."
 
 msgid "More characters than the display shows in this field: it cuts the rest off."
 msgstr "Več znakov, kot jih zaslon prikaže v tem polju: preostanek odreže."
+
+msgid "Maximum length: {limit}. The text was shortened to fit."
+msgstr "Največja dolžina: {limit}. Besedilo je bilo skrajšano."
+
+msgid "Too long: {length}/{limit}. Shorten the text to store it."
+msgstr "Predolgo: {length}/{limit}. Skrajšajte besedilo, da se shrani."
+
+msgid "Not changed, the text was still too long: {length}/{limit}."
+msgstr "Ni spremenjeno, besedilo je bilo še vedno predolgo: {length}/{limit}."

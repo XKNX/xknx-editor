@@ -22,12 +22,13 @@ import datetime
 import math
 import time
 from collections.abc import Callable, Collection, Mapping, Sequence
-from concurrent.futures import Future
+from concurrent.futures import Future, InvalidStateError
 from dataclasses import dataclass, field
 from enum import Enum
 from threading import Lock
 from typing import TYPE_CHECKING, Any, ClassVar
 
+from editor_gui.canceled_operation import CanceledWithHint, gira_lock_hint
 from editor_gui.concurrency import raise_on_refusal
 from editor_gui.plugins.connection.service import (
     ConnectionService,
@@ -155,7 +156,9 @@ class OperationState(Enum):
     FAILED = "failed"
 
 
-@dataclass
+# Compared by identity: two operations can have the same fields, and canceling one must not take
+# the other out of the queue.
+@dataclass(eq=False)
 class QueueItem:
     node_id: int
     address: str
@@ -210,6 +213,9 @@ class QueueItem:
     future: Future[Any] | None = field(default=None, repr=False)
     # The user canceled it; a running operation shows Canceling until it has ended.
     canceled_by_user: bool = False
+    # It had ended already when the user canceled it, only the queue did not know yet: it ends
+    # the way it did, but starts nothing further.
+    ended_before_cancel: bool = False
     # Who started it when not the editor's own UI: ORIGIN_MCP for an MCP client.
     origin: str | None = None
     # Resolved with the item once it has ended (finished, failed or canceled), for a caller that
@@ -269,6 +275,24 @@ class QueueItem:
         )
 
     @property
+    def open_overwrite_question(self) -> Future[bool] | None:
+        """``full_download_question`` while it waits for an answer."""
+        return self._open(self.full_download_question)
+
+    @property
+    def open_serial_number_question(self) -> Future[bool] | None:
+        """``serial_number_question`` while it waits for an answer."""
+        if self.serial_number_asked is None:
+            return None
+        return self._open(self.serial_number_question)
+
+    def _open(self, question: Future[bool] | None) -> Future[bool] | None:
+        # A canceled operation asks nothing any more, also while it still unwinds.
+        if question is None or question.done() or self.cancel_requested:
+            return None
+        return question
+
+    @property
     def can_force_stop(self) -> bool:
         return (
             self.script is not None
@@ -288,6 +312,16 @@ class QueueItem:
                 f"{FORCE_STOP_AFTER:.0f} s; it has for {run.ignored_cancel_for():.0f} s"
             )
         run.abort.request()
+
+
+def answer_question(question: Future[bool], answer: bool) -> bool:
+    """Answer a question of a running operation; False when the operation has ended meanwhile
+    (on the bus loop, so also between drawing the question and the click)."""
+    try:
+        question.set_result(answer)
+    except InvalidStateError:
+        return False
+    return True
 
 
 @dataclass(frozen=True, slots=True)
@@ -700,12 +734,17 @@ class ProgramQueue:
         the next one does not start on a bus still in use. A device whose download was canceled
         needs a new download."""
         current = self._current
-        if current is None:
+        if current is None or current.cancel_requested:
             return
+        current.ended_before_cancel = (
+            current.future is not None and current.future.done()
+        )
         if current.script is not None:
             current.script.cancel()
-        elif current.future is not None and not current.canceled_by_user:
+        elif current.future is not None:
             current.canceled_by_user = True
+            if current.ended_before_cancel:
+                return
             if self._cancel is not None:
                 self._cancel(current.future)
             else:
@@ -786,7 +825,8 @@ class ProgramQueue:
         if message is not None:
             item.message = message
         if (
-            item.canceled_by_user
+            state is OperationState.FINISHED
+            and item.canceled_by_user
             and item.action is not None
             and item.action.finish is not None
         ):
@@ -823,15 +863,27 @@ def _outcome(
     if future.cancelled():
         return OperationState.CANCELED, None
     error = future.exception()
+    # What had ended before the user canceled it was not stopped: its error is its own.
+    stopped = item.canceled_by_user and not item.ended_before_cancel
     if isinstance(error, PartialDownloadError) and (
-        item.canceled_by_user or isinstance(error.__cause__, asyncio.CancelledError)
+        stopped or isinstance(error.__cause__, asyncio.CancelledError)
     ):
         if error.unload:
             return OperationState.CANCELED, S.UNLOAD_CANCELED_PARTIALLY_UNLOADED
         return OperationState.CANCELED, S.DOWNLOAD_CANCELED_PARTIALLY_LOADED
-    if item.canceled_by_user and error is not None:
+    if isinstance(error, CanceledWithHint) and not stopped:
+        return OperationState.CANCELED, str(error)
+    if stopped and error is not None:
         # Stopped while it ran: whatever the interrupted exchange raised is the cancellation.
-        return OperationState.CANCELED, None
+        hint = ""
+        if isinstance(error, CanceledWithHint):
+            hint = str(error)
+        elif item.action is not None and item.action.kind == "gira_dali":
+            hint = gira_lock_hint(error)
+        return (
+            OperationState.CANCELED,
+            f"{S.OPERATION_CANCELED_BY_USER} {hint}" if hint else None,
+        )
     if isinstance(
         error,
         ScriptAborted
@@ -851,6 +903,10 @@ def _outcome(
         )
         extra = describe(item, error) if describe is not None else None
         return OperationState.FAILED, f"{text} {extra}" if extra else text
-    if item.script is not None and item.script.canceled:
+    if (
+        item.script is not None
+        and item.script.canceled
+        and not item.ended_before_cancel
+    ):
         return OperationState.CANCELED, None
     return OperationState.FINISHED, None

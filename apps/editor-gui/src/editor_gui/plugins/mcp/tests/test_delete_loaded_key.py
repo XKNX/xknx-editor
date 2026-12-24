@@ -32,7 +32,9 @@ async def _secured(client: Client, project: ProjectService, tmp_path: Path) -> A
         assert project.set_secure_commissioning(device, True)
     device = project.find_device_by_node_id(first)
     assert device is not None
-    project.set_tool_key_loaded(device)
+    stored = project.device_keys(device)
+    assert stored is not None and stored.tool_key is not None
+    project.set_tool_key_loaded(device, stored.tool_key)
     keys = project.device_keys(device)
     assert keys is not None and keys.loaded_tool_key is not None
     named = {

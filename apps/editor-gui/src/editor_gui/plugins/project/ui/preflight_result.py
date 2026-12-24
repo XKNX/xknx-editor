@@ -42,6 +42,7 @@ from editor_gui.widgets.dpi import px
 from editor_gui.widgets.icon_button import ICON_COPY, icon_button
 from editor_gui.widgets.tables import begin_data_table, data_table_headers
 from xknxeditor.download.preflight import LoadablePart
+from xknxeditor.proj.core.whole_file import write_whole_text
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Mapping
@@ -536,7 +537,7 @@ class PreflightResultWindow:
         if not path.suffix:
             path = Path(file_dialogs.with_extension(result, ".txt"))
         try:
-            path.write_text(text, encoding="utf-8")
+            write_whole_text(path, text)
         except OSError as exc:
             self._export_error = S.MEMORY_FILE_FAILED.format(error=exc)
 

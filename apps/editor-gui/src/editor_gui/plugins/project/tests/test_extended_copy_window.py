@@ -1,0 +1,465 @@
+"""The Extended Copy tab of the Tools window, wired as in the editor, over a real project and with
+real mouse and keyboard input: what is chosen there is what the preview shows, what a click on the
+button copies and what the MCP tool copies with the same options; the preview goes when the project
+changes, and a question about losses is asked again when they are others by then."""
+
+from __future__ import annotations
+
+from collections.abc import Callable, Iterator
+from pathlib import Path
+from typing import Any
+
+import pytest
+from fastmcp import Client
+from imgui_bundle import imgui
+
+from editor_gui.plugins.mcp.context import McpContext
+from editor_gui.plugins.mcp.server import build_server
+from editor_gui.plugins.mcp.tests.test_server import (
+    _FIXTURE,
+    _build_ctx,
+    _build_project_plugin,
+    _data,
+)
+from editor_gui.plugins.project.extended_copy import (
+    AddressOption,
+    ExtendedCopyOptions,
+    General,
+    PageOptions,
+    SourceKind,
+)
+from editor_gui.plugins.project.service import ProjectService
+from editor_gui.plugins.project.strings import S
+from editor_gui.plugins.project.ui import extended_copy as tab_module
+from editor_gui.plugins.project.ui import tools
+from editor_gui.widgets import dialog
+
+_WIDTH, _HEIGHT = 700, 2600
+
+
+class _Recorder:
+    """``imgui`` for one module, remembering where the items ``names`` were drawn last."""
+
+    def __init__(self, places: dict[str, imgui.ImVec2], *names: str) -> None:
+        self._places = places
+        self._names = names
+
+    def __getattr__(self, name: str) -> Any:
+        real = getattr(imgui, name)
+        return _recorded(real, self._places) if name in self._names else real
+
+
+def _recorded(
+    real: Callable[..., Any], places: dict[str, imgui.ImVec2]
+) -> Callable[..., Any]:
+    """``real``, an item with its label first, remembering its left end by its label."""
+
+    def item(label: str, *args: Any, **kwargs: Any) -> Any:
+        result = real(label, *args, **kwargs)
+        low, high = imgui.get_item_rect_min(), imgui.get_item_rect_max()
+        places[label] = imgui.ImVec2(low.x + 6, (low.y + high.y) / 2)
+        return result
+
+    return item
+
+
+class _Window:
+    def __init__(self, ctx: McpContext, monkeypatch: pytest.MonkeyPatch) -> None:
+        self.ctx = ctx
+        self.proj: ProjectService = ctx.api.project
+        assert ctx.project_plugin is not None
+        self.plugin = ctx.project_plugin
+        self.panel = self.plugin._tools_panel  # pyright: ignore[reportPrivateUsage]
+        self.tab = self.panel._copy_tab  # pyright: ignore[reportPrivateUsage]
+        self._places: dict[str, imgui.ImVec2] = {}
+        for module, name in (
+            (tab_module, "combo"),
+            (tab_module, "checkbox"),
+            (tab_module, "collapsing_header"),
+            (tab_module, "radio_beside_field"),
+            (tools, "checkbox"),
+        ):
+            monkeypatch.setattr(
+                module, name, _recorded(getattr(module, name), self._places)
+            )
+        monkeypatch.setattr(
+            tab_module,
+            "imgui",
+            _Recorder(
+                self._places,
+                "button",
+                "input_int",
+                "input_text",
+                "input_text_with_hint",
+                "text_colored",
+            ),
+        )
+        monkeypatch.setattr(dialog, "imgui", _Recorder(self._places, "button"))
+        self.texts: list[str] = []
+        real_text = imgui.text_colored
+
+        def text_colored(color: imgui.ImVec4, text: str) -> None:
+            self.texts.append(text)
+            real_text(color, text)
+
+        tab_module.imgui.text_colored = text_colored  # type: ignore[attr-defined]
+
+    def frames(self, count: int = 1) -> None:
+        for _ in range(count):
+            self._places.clear()
+            self.texts.clear()
+            imgui.get_io().delta_time = 1 / 60
+            imgui.new_frame()
+            imgui.set_next_window_pos(imgui.ImVec2(0, 0))
+            imgui.set_next_window_size(imgui.ImVec2(_WIDTH, _HEIGHT))
+            imgui.begin("Tools")
+            self.panel.render()
+            imgui.end()
+            imgui.end_frame()
+
+    def shows(self, label: str) -> bool:
+        self.frames(2)
+        return label in self._places
+
+    def click(self, label: str) -> None:
+        self.frames(2)
+        place = self._places[label]
+        io = imgui.get_io()
+        io.add_mouse_pos_event(place.x, place.y)
+        self.frames()
+        for down in (True, False):
+            io.add_mouse_button_event(0, down)
+            self.frames()
+        self.frames(2)
+
+    def key(self, key: imgui.Key, *, ctrl: bool = False) -> None:
+        io = imgui.get_io()
+        if ctrl:
+            io.add_key_event(imgui.Key.mod_ctrl, True)
+        for down in (True, False):
+            io.add_key_event(key, down)
+            self.frames()
+        if ctrl:
+            io.add_key_event(imgui.Key.mod_ctrl, False)
+        self.frames(2)
+
+    def choose(self, label: str, steps: int) -> None:
+        """Open the drop-down ``label`` with a click and choose the entry ``steps`` below the
+        chosen one with the keyboard."""
+        self.click(label)
+        for _ in range(abs(steps)):
+            self.key(imgui.Key.down_arrow if steps > 0 else imgui.Key.up_arrow)
+        self.key(imgui.Key.enter)
+
+    def type(self, label: str, text: str) -> None:
+        self.click(label)
+        self.key(imgui.Key.a, ctrl=True)
+        imgui.get_io().add_input_characters_utf8(text)
+        self.frames()
+        self.key(imgui.Key.enter)
+
+    @property
+    def status(self) -> str:
+        return self.panel._status  # pyright: ignore[reportPrivateUsage]
+
+
+@pytest.fixture
+def window(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[_Window]:
+    stored: dict[str, Any] = {}
+    monkeypatch.setattr("editor_gui.settings.load_settings", lambda _n: dict(stored))
+    monkeypatch.setattr(
+        "editor_gui.settings.save_settings", lambda _n, data: stored.update(data)
+    )
+    ctx = _build_ctx(tmp_path)
+    ctx.api.catalog.import_knxprod(_FIXTURE)
+    (product,) = ctx.api.catalog.get_products()
+    project = ctx.api.project
+    project.new(tmp_path / "p.xknx")
+    app = ctx.api.catalog.get_application(product.application_id)
+    node = project.add_device(
+        product.product_ref_id, product.hardware2program_ref_id, "Button", app
+    )
+    assert node is not None
+    device = project.find_device_by_node_id(node)
+    objects = [c for c in device.get_visible_com_objects() if c.db_id is not None]
+    for co, address in zip(objects, ("1/1/10", "1/2/20"), strict=False):
+        ga = project.create_group_address(address, f"Light {address}")
+        project.link_com_object_to_ga(co.db_id, ga, is_sending=True)
+    ctx.project_plugin = _build_project_plugin(ctx.api)
+    context = imgui.create_context()
+    io = imgui.get_io()
+    io.set_ini_filename("")
+    io.display_size = imgui.ImVec2(_WIDTH, _HEIGHT)
+    io.backend_flags |= imgui.BackendFlags_.renderer_has_textures
+    io.config_flags |= imgui.ConfigFlags_.nav_enable_keyboard
+    io.config_input_trickle_event_queue = False
+    yield _Window(ctx, monkeypatch)
+    imgui.destroy_context(context)
+    project.close()
+
+
+def _project(proj: ProjectService) -> tuple[Any, ...]:
+    """The devices with what they link, and the group addresses."""
+    names = {g.id: f"{g.address} {g.name}" for g in proj.group_addresses}
+    return (
+        sorted(
+            (
+                d.individual_address,
+                d.name,
+                d.description,
+                tuple(
+                    (co.number, names[link.group_address_id], link.is_sending)
+                    for co in d.get_visible_com_objects()
+                    if co.db_id is not None
+                    for link in proj.get_links_for_com_object(co.db_id)
+                ),
+            )
+            for d in proj.devices
+        ),
+        sorted(names.values()),
+    )
+
+
+def _choose_device(window: _Window) -> int:
+    node = window.proj.devices[0].node_id
+    window.click(f"##cp{node}")
+    assert window.tab.selected == {node}
+    return node
+
+
+async def test_what_is_chosen_is_previewed_copied_and_the_same_over_mcp(
+    window: _Window,
+) -> None:
+    proj = window.proj
+    node = _choose_device(window)
+    window.type("##copy_count", "2")
+    window.click(S.COPY_DEVICES)
+    window.choose("##address", -1)  # from Offset up to Start With
+    window.type(f"{S.COPY_VALUE}##value", "20")
+    window.choose("##renaming", 1)
+    window.type("##from", "Button")
+    window.type("##to", "Switch")
+    window.choose("##extension", 2)
+    window.click(f"{S.COPY_AUTOMATIC}##auto_choice")
+    window.type("##start", "5")
+    window.click(S.COPY_DEVICES)  # closed again: every label is there once
+    window.click(S.COPY_ASSOCIATIONS)
+    window.choose("##associations", 1)
+    window.click(S.COPY_ASSOCIATIONS)
+    window.click(S.COPY_GROUP_ADDRESSES)
+    window.choose("##address", -3)  # Fill Up
+    window.click(S.COPY_GROUP_ADDRESSES)
+
+    options = window.tab.options
+    assert (options.count, options.associations) == (2, General.CREATE)
+    assert (options.devices.address, options.devices.value) == (
+        AddressOption.START_WITH,
+        20,
+    )
+    assert options.group_addresses.address is AddressOption.FILL_UP
+
+    before = _project(proj)
+    window.click(S.COPY_PREVIEW)
+    preview = window.tab.preview
+    assert preview is not None
+    assert [(d["individual_address"], d["name"]) for d in preview["devices"]] == [
+        ("1.1.20", "Switch5"),
+        ("1.1.21", "Switch6"),
+    ]
+    assert [g["address"] for g in preview["group_addresses"]] == [
+        "1/1/0",
+        "1/2/0",
+        "1/1/1",
+        "1/2/1",
+    ]
+    assert _project(proj) == before
+    steps = len(proj.history())
+
+    window.click(S.TOOLS_COPY_RUN)
+    assert window.status == "Created 2 copies"
+    # Its preview is gone, the options are kept for the next time.
+    assert window.tab.preview is None
+    assert window.plugin.extended_copy_options().devices == options.devices
+    devices, addresses = copied = _project(proj)
+    assert [d[:2] for d in devices] == [
+        ("1.1.1", "Button"),
+        ("1.1.20", "Switch5"),
+        ("1.1.21", "Switch6"),
+    ]
+    assert [[link[1] for link in d[3]] for d in devices[1:]] == [
+        ["1/1/0 Light 1/1/10", "1/2/0 Light 1/2/20"],
+        ["1/1/1 Light 1/1/10", "1/2/1 Light 1/2/20"],
+    ]
+    assert len(addresses) == 6
+    assert len(proj.history()) == steps + 1
+    assert proj.undo()
+    assert _project(proj) == before
+
+    # The same options over MCP.
+    given = {
+        name: value
+        for name, value in options.to_dict().items()
+        if name not in ("source", "target_id")
+    }
+    async with Client(build_server(window.ctx)) as client:
+        shown = await _data(
+            client, "project_extended_copy", node_ids=[node], preview=True, **given
+        )
+        del preview["is_current"]
+        assert shown == {"preview": preview}
+        result = await _data(client, "project_extended_copy", node_ids=[node], **given)
+    assert (result["copied"], result["errors"]) == (2, [])
+    assert _project(proj) == copied
+    assert len(proj.history()) == steps + 1
+
+
+def test_the_source_type_and_the_target_are_chosen_with_the_keyboard(
+    window: _Window,
+) -> None:
+    proj = window.proj
+    window.choose("##copy_kind", 7)
+    assert window.tab.kind is SourceKind.GROUP_ADDRESSES
+    ga = next(g for g in proj.group_addresses if g.address == "1/1/10")
+    window.click(f"1/1/10 {ga.name}##cp{ga.id}")
+    # Own group, 1/1, 1/2.
+    window.choose("##copy_target", 2)
+    window.click(S.TOOLS_COPY_RUN)
+    assert window.status == "Created 1 copy"
+    assert "1/2/10" in {g.address for g in proj.group_addresses}
+
+
+@pytest.mark.parametrize("change", ["edit", "undo"])
+def test_the_preview_goes_when_the_project_changes(
+    window: _Window, change: str
+) -> None:
+    _choose_device(window)
+    window.proj.create_group_address("5/5/5", "Before")
+    window.click(S.COPY_PREVIEW)
+    window.frames(3)
+    assert window.tab.preview is not None  # it stays while nothing changes
+    if change == "edit":
+        window.proj.create_group_address("5/5/6", "Meanwhile")
+    else:
+        assert window.proj.undo()
+    window.frames()
+    assert window.tab.preview is None
+
+
+def test_why_there_is_no_preview_is_shown(window: _Window) -> None:
+    proj = window.proj
+    house = proj.create_space(None, "Building", "House")
+    assert house is not None
+    window.tab.set_kind(SourceKind.BUILDING_PARTS)
+    window.click(f"House##cp{house}")
+    window.choose("##copy_target", 1)  # below itself
+    window.click(S.COPY_PREVIEW)
+    window.frames(3)
+    assert window.tab.preview is None
+    assert window.texts == [S.COPY_BAD_TARGET]
+    # Until something else is chosen, which can be previewed.
+    window.choose("##copy_target", -1)
+    assert window.texts == []
+    window.click(S.COPY_PREVIEW)
+    assert window.tab.preview is not None
+
+
+def _fill(proj: ProjectService, middle: int) -> None:
+    """Take every free address of the middle group 1/``middle``."""
+    used = {g.address for g in proj.group_addresses}
+    with proj.one_undo_step():
+        for sub in range(256):
+            if (address := f"1/{middle}/{sub}") not in used:
+                proj.create_group_address(address, f"Taken {sub}")
+
+
+def _full_group(window: _Window) -> None:
+    """New group addresses for both objects of the device, with no room for that of 1/1."""
+    _fill(window.proj, 1)
+    _choose_device(window)
+    window.tab.options = ExtendedCopyOptions(associations=General.CREATE)
+
+
+def test_losses_are_asked_about_and_refused_or_accepted(window: _Window) -> None:
+    proj = window.proj
+    _full_group(window)
+    before = _project(proj)
+    window.click(S.TOOLS_COPY_RUN)
+    assert window.shows(S.BTN_YES) and S.COPY_LOST_ASSOCIATIONS in (
+        window.tab._confirm_text  # pyright: ignore[reportPrivateUsage]
+    )
+    window.key(imgui.Key.escape)
+    assert not window.shows(S.BTN_YES)
+    assert _project(proj) == before
+
+    window.click(S.TOOLS_COPY_RUN)
+    window.click(S.BTN_YES)
+    assert window.status == "Created 1 copy"
+    copy = max(proj.devices, key=lambda d: d.node_id)
+    (links,) = (d[3] for d in _project(proj)[0] if d[0] == copy.individual_address)
+    assert [link[1] for link in links] == ["1/2/0 Light 1/2/20"]
+
+
+def test_other_losses_than_those_accepted_are_asked_about_again(
+    window: _Window,
+) -> None:
+    proj = window.proj
+    _full_group(window)
+    window.click(S.TOOLS_COPY_RUN)
+    assert window.shows(S.BTN_YES)
+    # Another program changes the project while the question is open.
+    _fill(proj, 2)
+    before = _project(proj)
+    window.click(S.BTN_YES)
+    assert _project(proj) == before
+    assert window.shows(S.BTN_YES)
+    window.click(S.BTN_YES)
+    assert window.status == "Created 1 copy"
+
+
+def test_a_source_deleted_while_the_question_is_open_is_not_copied(
+    window: _Window,
+) -> None:
+    proj = window.proj
+    _full_group(window)
+    proj.clone_device(proj.devices[0].node_id)
+    window.click(S.TOOLS_COPY_RUN)
+    assert window.shows(S.BTN_YES)
+    (chosen,) = window.tab.selected
+    before = [d.node_id for d in proj.devices]
+    proj.remove_device(chosen)
+    window.click(S.BTN_YES)
+    assert window.status == "Created 0 copies"
+    assert [d.node_id for d in proj.devices] == [n for n in before if n != chosen]
+
+
+def test_a_broken_regular_expression_turns_both_buttons_off(window: _Window) -> None:
+    _choose_device(window)
+    window.click(S.COPY_DEVICES)
+    window.choose("##renaming", 2)
+    window.type("##from", "(")
+    window.frames()
+    assert any(t.startswith("Invalid regular expression") for t in window.texts)
+    before = _project(window.proj)
+    window.click(S.TOOLS_COPY_RUN)
+    window.click(S.COPY_PREVIEW)
+    assert _project(window.proj) == before and window.tab.preview is None
+
+
+@pytest.mark.parametrize(
+    ("option", "typed", "kept"),
+    [
+        (AddressOption.OFFSET, "-999", -255),
+        (AddressOption.START_WITH, "-3", 0),
+        (AddressOption.START_WITH, "999", 255),
+    ],
+)
+def test_a_value_out_of_range_becomes_the_nearest_one(
+    window: _Window, option: AddressOption, typed: str, kept: int
+) -> None:
+    window.frames(2)
+    window.tab.options = ExtendedCopyOptions(
+        devices=PageOptions(General.CREATE, option, 1)
+    )
+    window.click(S.COPY_DEVICES)
+    window.type(f"{S.COPY_VALUE}##value", typed)
+    assert window.tab.options.devices.value == kept

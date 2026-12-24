@@ -31,11 +31,13 @@ from editor_gui.plugins.mcp.tools.project import (
     PLUGIN_PARAMETERS_ERROR,
     apply_parameter,
     change_bus_interface,
+    check_datapoint_type,
     com_object_hidden,
     device_text_error,
     link_id_between,
     perform_link,
     perform_set_sending,
+    perform_unlink,
     resolve_in_scope,
     resolve_parameter_id,
 )
@@ -43,10 +45,12 @@ from editor_gui.plugins.project.service import DeviceProduct
 from xknxeditor.proj import GroupAddressInUseError
 from xknxeditor.proj.core.addressing import (
     GroupAddressStyle,
+    check_topology_number,
     format_ga,
     parse_ga,
     parse_ia,
 )
+from xknxeditor.proj.core.text_limits import MAX_NAME
 
 if TYPE_CHECKING:
     from fastmcp import FastMCP
@@ -56,6 +60,28 @@ _FLAGS = ("communication", "read", "write", "transmit", "update", "read_on_init"
 _COMMENT_KINDS: tuple[str, ...] = get_args(CommentKind)
 _STATUS_KINDS: tuple[str, ...] = get_args(StatusKind)
 _STATUSES: tuple[str, ...] = get_args(Status)
+# The ops that give an element of the project a name.
+_NAMING = frozenset(
+    {
+        "add_device",
+        "rename_device",
+        "create_area",
+        "create_line",
+        "create_group_address",
+        "rename_group_address",
+        "rename_group_range",
+        "rename_function",
+    }
+)
+# The params that are true or false, by op; the ones in the second set may be null.
+_BOOLEANS = {
+    "set_com_object_flag": "value",
+    "set_group_address_central": "central",
+    "set_group_address_written_by_another_program": "written",
+    "link_com_object": "is_sending",
+    "set_parameter": "confirm",
+}
+_NULL_BOOLEANS = frozenset({"is_sending", "confirm"})
 
 
 class _BatchFailed(Exception):
@@ -89,6 +115,44 @@ def _address_issue(op: str, address: object, style: GroupAddressStyle) -> str | 
             parse_ga(address, style)
         except ValueError as exc:
             return f"could not create group address: {exc}"
+    return None
+
+
+def _value_issue(op: str, params: dict[str, Any]) -> str | None:
+    """Why a number, a name or a true/false param is none the op ``op`` can store, or None. The
+    schema of a tool of its own checks these before the tool runs."""
+    if op in ("create_area", "create_line"):
+        kind = op.removeprefix("create_")
+        try:
+            check_topology_number(kind, params.get(f"{kind}_number"))
+        except ValueError as exc:
+            return str(exc)
+    if op in _NAMING:
+        name = params.get("name")
+        # Null is no name, except where it is the op's only param to set.
+        if name is not None and not isinstance(name, str):
+            return "name must be a text"
+        if name is None and op.startswith("rename_") and op != "rename_device":
+            return "name must be a text"
+        if name is not None and len(name) > MAX_NAME:
+            return f"name must have at most {MAX_NAME} characters"
+    if op in ("rename_device", "set_description"):
+        description = params.get("description")
+        if not isinstance(description, str) and (
+            description is not None or op == "set_description"
+        ):
+            return "description must be a text"
+    if op in ("create_group_address", "set_group_address_dpt") and not isinstance(
+        params.get("dpt"), str | None
+    ):
+        return "dpt must be a text"
+    flag = _BOOLEANS.get(op)
+    if flag is not None:
+        value = params.get(flag)
+        if not isinstance(value, bool) and (
+            value is not None or flag not in _NULL_BOOLEANS
+        ):
+            return f"{flag} must be true or false"
     return None
 
 
@@ -311,7 +375,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             link_id = link_id_between(
                 project, _device(p), p["com_object_ref_id"], _group_address_id(p)
             )
-        project.unlink_com_object_from_ga(link_id)
+        perform_unlink(project, link_id)
         return {"assignment_id": link_id}
 
     def _op_change_bus_interface(p: dict[str, Any]) -> dict[str, Any]:
@@ -379,8 +443,28 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
     def _op_set_com_object_flag(p: dict[str, Any]) -> dict[str, Any]:
         device = _device(p)
-        project.set_flag(device, p["com_object_ref_id"], p["flag"], p["value"])
-        return {"node_id": device.node_id, "com_object_ref_id": p["com_object_ref_id"]}
+        ref = p["com_object_ref_id"]
+        co = device.find_com_object(ref)
+        if co is None:
+            raise ValueError(f"no com-object {ref!r} on device {device.node_id}")
+        if co.db_id is None:
+            raise ValueError(f"com-object {ref!r} is not editable (not instantiated)")
+        project.set_flag(device, ref, p["flag"], p["value"])
+        return {"node_id": device.node_id, "com_object_ref_id": ref}
+
+    def _op_rename_group_range(p: dict[str, Any]) -> dict[str, Any]:
+        range_id = int(p["group_range_id"])
+        if project.element_details("group_range", range_id) is None:
+            raise ValueError(f"no group range with id {range_id}")
+        project.rename_group_range(range_id, p["name"].strip())
+        return {"group_range_id": range_id}
+
+    def _op_rename_function(p: dict[str, Any]) -> dict[str, Any]:
+        function_id = int(p["function_id"])
+        if project.find_function(function_id) is None:
+            raise ValueError(f"no function with id {function_id}")
+        project.rename_function(function_id, p["name"].strip())
+        return {"function_id": function_id}
 
     def _op_set_com_object_acknowledgement(p: dict[str, Any]) -> dict[str, Any]:
         device = _device(p)
@@ -397,12 +481,30 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
 
     def _op_create_group_address(p: dict[str, Any]) -> dict[str, Any]:
         address = p.get("address")
-        ga_id = project.create_group_address(address, p.get("name", ""), p.get("dpt"))
+        check_datapoint_type(ctx, p.get("dpt"))
+        ga_id = project.create_group_address(address, p.get("name") or "", p.get("dpt"))
         if ga_id is None:
             raise ValueError(
                 f"could not create group address {address!r} (invalid for the project's style)"
             )
         return {"group_address_id": ga_id}
+
+    def _op_create_area(p: dict[str, Any]) -> dict[str, Any]:
+        return {"area_id": project.create_area(p["area_number"], p.get("name") or "")}
+
+    def _op_create_line(p: dict[str, Any]) -> dict[str, Any]:
+        area_id = int(p["area_id"])
+        if all(area.id != area_id for area in project.get_areas()):
+            raise ValueError(f"no area with id {area_id}")
+        return {
+            "line_id": project.create_line(
+                area_id, p["line_number"], p.get("name") or ""
+            )
+        }
+
+    def _set_group_address_dpt(ga_id: int, p: dict[str, Any]) -> None:
+        check_datapoint_type(ctx, p.get("dpt"))
+        project.set_group_address_dpt(ga_id, p.get("dpt"))
 
     # op name -> (required params, handler). Handlers raise ValueError on bad input. The device
     # identifier (node_id | device_address) is NOT in `required` because the op itself picks the
@@ -674,25 +776,11 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 )
             ),
         ),
-        "rename_group_range": (
-            ("group_range_id", "name"),
-            lambda p: (
-                project.rename_group_range(int(p["group_range_id"]), p["name"].strip()),
-                {"group_range_id": int(p["group_range_id"])},
-            )[1],
-        ),
-        "rename_function": (
-            ("function_id", "name"),
-            lambda p: (
-                project.rename_function(int(p["function_id"]), p["name"].strip()),
-                {"function_id": int(p["function_id"])},
-            )[1],
-        ),
+        "rename_group_range": (("group_range_id", "name"), _op_rename_group_range),
+        "rename_function": (("function_id", "name"), _op_rename_function),
         "set_group_address_dpt": (
             (),
-            _on_group_address(
-                lambda ga_id, p: project.set_group_address_dpt(ga_id, p.get("dpt"))
-            ),
+            _on_group_address(_set_group_address_dpt),
         ),
         "remove_group_address": (
             (),
@@ -711,20 +799,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             ("interface", "action"),
             _op_change_bus_interface,
         ),
-        "create_area": (
-            ("area_number",),
-            lambda p: {
-                "area_id": project.create_area(p["area_number"], p.get("name", ""))
-            },
-        ),
-        "create_line": (
-            ("area_id", "line_number"),
-            lambda p: {
-                "line_id": project.create_line(
-                    p["area_id"], p["line_number"], p.get("name", "")
-                )
-            },
-        ),
+        "create_area": (("area_number",), _op_create_area),
+        "create_line": (("area_id", "line_number"), _op_create_line),
         "set_comment": (("kind",), _op_set_comment),
         "set_status": (("kind", "status"), _op_set_status),
         "set_description": (
@@ -786,7 +862,9 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 "valid": False,
                 "issue": f"flag must be one of: {', '.join(_FLAGS)}",
             }
-        issue = _address_issue(name, params.get("address"), style)
+        issue = _address_issue(name, params.get("address"), style) or _value_issue(
+            name, params
+        )
         if issue is not None:
             return {"index": index, "op": name, "valid": False, "issue": issue}
         return {"index": index, "op": name, "valid": True}
@@ -948,8 +1026,8 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
           group_address_ids | group_addresses | group_range_ids | group_ranges (one or more) ->
           {node_id, changed, needs_download, bus_interface}; the group addresses of a tunnel, as
           project_change_bus_interface_group_addresses.
-        - create_area: area_number [name] -> {area_id}.
-        - create_line: area_id, line_number [name] -> {line_id}.
+        - create_area: area_number (0-15) [name] -> {area_id}.
+        - create_line: area_id, line_number (0-15) [name] -> {line_id}.
         - set_comment: kind [element_id] [field="comment"], text | paragraphs -> {kind, element_id,
           field}; kind, field, text and paragraphs as for project_set_comment.
         - set_description: kind, element_id, description -> {kind, element_id}; kind is area, line,
@@ -967,7 +1045,10 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         link_id. Linkable objects are required for linking; is_sending as for project_link_com_object
         (left out: the object's first link sends). flag is communication/read/write/transmit/update/read_on_init.
 
-        dry_run=true checks only operation names, required params, flag names and whether the address
+        A name has at most 255 characters.
+
+        dry_run=true checks only operation names, required params, flag names, the numbers of new
+        areas and lines, the length of names, true/false values and whether the address
         of create_group_address (in the project's group_address_style) and set_individual_address
         exists (0/0/1 to 31/7/255, 0.0.0 to 15.15.255), and whether the address of a
         create_group_address is in use at its turn: by a group address of the project, or by one an
@@ -983,7 +1064,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         and restores undo and redo history. Later operations are skipped.
         atomic=false continues, so applied=true can coexist with failures.
         ok counts successful handler returns even after rollback; inspect rolled_back and
-        each result. Handlers can return without changing anything, so re-read critical edits."""
+        each result. An operation whose value is set already is "ok" too."""
         require_project(ctx)
 
         if dry_run:
@@ -1037,7 +1118,11 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         def _apply() -> dict[str, Any]:
             results: list[dict[str, Any]] = []
             rolled_back = False
-            with suppress(_BatchFailed), project.rollback_on_error(enabled=atomic):
+            with (
+                suppress(_BatchFailed),
+                project.keep_used_addresses(),
+                project.rollback_on_error(enabled=atomic),
+            ):
                 rolled_back = _apply_operations(results) and atomic
                 if rolled_back:
                     raise _BatchFailed

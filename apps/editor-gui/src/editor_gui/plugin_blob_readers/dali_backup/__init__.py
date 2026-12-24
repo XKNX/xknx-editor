@@ -309,7 +309,7 @@ def parse_device(data: bytes) -> ET.Element | None:
             target=ET.TreeBuilder(insert_comments=True, insert_pis=True)
         )
         root = ET.fromstring(data, parser=parser)
-    except (ValueError, ET.ParseError):
+    except (ValueError, LookupError, ET.ParseError):  # LookupError: unknown encoding
         return None
     if root.tag != "device" or root.get("type") not in ("gc16", "e64pro"):
         return None

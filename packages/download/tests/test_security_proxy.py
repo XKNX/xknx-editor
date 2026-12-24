@@ -26,6 +26,7 @@ from xknxeditor.namespaces.intermediate import (
     LdCtrlDisconnect,
     LdCtrlLoad,
     LdCtrlLoadCompleted,
+    LdCtrlMasterReset,
     LdCtrlRestart,
     LdCtrlUnload,
     LdCtrlWriteProp,
@@ -117,6 +118,31 @@ def test_router_objects_unloaded_by_the_procedure_are_not_unloaded_again() -> No
     # Without a LoadCompleted: before the disconnect; an empty table is cleared only.
     assert isinstance(result[-1], LdCtrlDisconnect)
     assert cast(LdCtrlWriteProp, result[-2]).start_element == 0
+
+
+@pytest.mark.parametrize(
+    ("controls", "after"),
+    [
+        # before the last restart, else the master reset to the factory state, else at the end
+        ([LdCtrlRestart(), LdCtrlDisconnect(), LdCtrlRestart()], 1),
+        ([LdCtrlMasterReset(erase_code=1, channel_number=0), LdCtrlDisconnect()], 2),
+        ([LdCtrlMasterReset(erase_code=2, channel_number=0)], 0),
+        ([], 0),
+    ],
+)
+def test_the_table_goes_before_the_end_of_a_procedure_without_load_completed(
+    controls: list[object], after: int
+) -> None:
+    result = with_security_proxy(controls, _ENTRIES)
+    table = [
+        i
+        for i, c in enumerate(result)
+        if isinstance(c, LdCtrlWriteProp)
+        and c.prop_id == PID_SECURITY_PROXY_GRP_KEY_TABLE
+    ]
+    # emptied, then one write for each entry, without anything between them
+    assert table == list(range(table[0], table[0] + 3))
+    assert len(result) - table[-1] - 1 == after
 
 
 def test_the_configuration_memory_is_kept() -> None:

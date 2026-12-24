@@ -861,6 +861,12 @@ msgstr[0] "Nezmenené v {count} kanáli: {channels}"
 msgstr[1] "Nezmenené v {count} kanáloch: {channels}"
 msgstr[2] "Nezmenené v {count} kanáloch: {channels}"
 
+msgid "Not changed in {count} device: {devices}"
+msgid_plural "Not changed in {count} devices: {devices}"
+msgstr[0] "Nezmenené v {count} zariadení: {devices}"
+msgstr[1] "Nezmenené v {count} zariadeniach: {devices}"
+msgstr[2] "Nezmenené v {count} zariadeniach: {devices}"
+
 msgid "No matching parameter found in other channels"
 msgstr "V iných kanáloch sa nenašiel zodpovedajúci parameter"
 
@@ -1901,6 +1907,18 @@ msgstr "Programovať skupiny…"
 msgid "Scenes"
 msgstr "Scény"
 
+msgid "Only ticked levels are programmed. The gateway keeps all others as they are."
+msgstr "Programujú sa len zaškrtnuté hodnoty. Všetky ostatné zostanú v bráne bez zmeny."
+
+msgid "Levels of groups without a lamp are not programmed: {groups}"
+msgstr "Hodnoty skupín bez svietidla sa neprogramujú: {groups}"
+
+msgid "The scan found another lamp or none at these numbers. Their group changes were dropped: {changes}"
+msgstr "Prehľadanie našlo pri týchto číslach iné svietidlo alebo žiadne. Ich zmeny skupín boli zahodené: {changes}"
+
+msgid "The lamps may have new addresses now. Scan the bus before you program the groups."
+msgstr "Svietidlá teraz môžu mať nové adresy. Pred programovaním skupín prehľadajte zbernicu."
+
 msgid "Assign the ECGs to groups above to define scenes."
 msgstr "Na definovanie scén priraďte predradníky vyššie do skupín."
 
@@ -2146,6 +2164,9 @@ msgstr "Pridať segment"
 
 msgid "Create group address {address}"
 msgstr "Vytvoriť skupinovú adresu {address}"
+
+msgid "Create group address {address} and link {target}"
+msgstr "Vytvoriť skupinovú adresu {address} a prepojiť {target}"
 
 msgid "Import group addresses"
 msgstr "Importovať skupinové adresy"
@@ -2443,6 +2464,15 @@ msgstr "Kanál {n}"
 
 msgid "Program DCA State"
 msgstr "Naprogramovať stav DCA"
+
+msgid "Program DCA State…"
+msgstr "Naprogramovať stav DCA…"
+
+msgid "Program {device}? Its DALI configuration is replaced with the one saved in the project."
+msgstr "Naprogramovať {device}? Konfigurácia DALI v zariadení sa nahradí konfiguráciou uloženou v projekte."
+
+msgid "The project changed while the question was open. Nothing was programmed. Please try again."
+msgstr "Projekt sa zmenil, kým bola otázka otvorená. Nič nebolo naprogramované. Skúste to znova."
 
 msgid "Sends the DALI device settings to the gateway as property values."
 msgstr "Odošle nastavenia zariadení DALI do brány ako hodnoty vlastností."
@@ -3200,6 +3230,9 @@ msgstr "Zariadenie neodpovedalo ({detail})."
 msgid "The device at {address} refused the connection. Another program may be connected to it. Try again in a moment."
 msgstr "Zariadenie na adrese {address} odmietlo spojenie. Možno je k nemu pripojený iný program. Skúste to o chvíľu znova."
 
+msgid "A device at {address} acknowledges, but does not answer, so the address is not free. Check which device it is and restart it, or use another address. Then try again."
+msgstr "Zariadenie na adrese {address} potvrdzuje príjem, ale neodpovedá, adresa teda nie je voľná. Skontrolujte, o ktoré zariadenie ide, a reštartujte ho, alebo použite inú adresu. Potom to skúste znova."
+
 msgid "A device already uses the address {address}, but it cannot be programmed ({detail}). Check which device it is."
 msgstr "Adresu {address} už používa zariadenie, ktoré sa nedá naprogramovať ({detail}). Skontrolujte, o ktoré zariadenie ide."
 
@@ -3796,6 +3829,18 @@ msgstr "Farba"
 
 msgid "Transparency"
 msgstr "Priehľadnosť"
+
+msgid "Not saved yet: {pages}. These changes are lost when the project or the editor is closed."
+msgstr "Zatiaľ neuložené: {pages}. Tieto zmeny sa po zatvorení projektu alebo editora stratia."
+
+msgid "The stored page was changed meanwhile. Overwrite it with your changes, or discard them to see it."
+msgstr "Uložená stránka sa medzitým zmenila. Prepíšte ju svojimi zmenami alebo ich zahoďte a zobrazí sa."
+
+msgid "Overwrite Stored Page"
+msgstr "Prepísať uloženú stránku"
+
+msgid "Discard Changes"
+msgstr "Zahodiť zmeny"
 
 msgid "Program Symbols…"
 msgstr "Naprogramovať symboly…"
@@ -4751,6 +4796,12 @@ msgstr "Je aktívny režim centrálneho adresovania. Priradenia skupín a jednot
 msgid "Gateway commissioning is currently busy."
 msgstr "Uvádzanie brány do prevádzky je momentálne zaneprázdnené."
 
+msgid "The DALI line may still be locked. Once the gateway can be reached, run the command again: it releases the lock when it ends."
+msgstr "Linka DALI môže byť stále uzamknutá. Keď bude brána dostupná, spustite príkaz znova: po skončení zámok uvoľní."
+
+msgid "The search has ended, but the gateway did not tell how many devices it found. The scan shows what is there."
+msgstr "Vyhľadávanie sa skončilo, ale brána neoznámila, koľko zariadení našla. Sken ukazuje, čo na linke je."
+
 msgid "Bus Project ID differs from the saved project. Confirm before overwriting."
 msgstr "ID projektu na zbernici sa líši od uloženého projektu. Pred prepísaním potvrďte."
 
@@ -5204,6 +5255,12 @@ msgstr "Nastaviť všetky parametre panela na predvolené hodnoty? Všetky prepo
 msgid "The panel is repaired."
 msgstr "Panel je opravený."
 
+msgid "The change removes these group address links. Undo brings them back."
+msgstr "Zmena odstráni tieto prepojenia skupinových adries. Funkcia Späť ich obnoví."
+
+msgid "The panel has changed meanwhile. Please try again."
+msgstr "Panel sa medzitým zmenil. Skúste to znova."
+
 msgid "There was nothing to repair."
 msgstr "Nebolo čo opravovať."
 
@@ -5631,6 +5688,9 @@ msgstr "Niektoré oblasti sa stratia, pretože nebolo možné vytvoriť všetky 
 msgid "Some devices will get lost, because their group objects can not be associated with extended group addresses."
 msgstr "Niektoré zariadenia sa stratia, pretože ich skupinové objekty nemožno priradiť k rozšíreným skupinovým adresám."
 
+msgid "Some devices will get lost, because their product data is missing."
+msgstr "Niektoré zariadenia sa stratia, pretože chýbajú ich produktové údaje."
+
 msgid "Some lines get lost, because not all new lines could be created."
 msgstr "Niektoré línie sa stratia, pretože nebolo možné vytvoriť všetky nové línie."
 
@@ -5877,6 +5937,9 @@ msgstr "Zmena nebola uložená: do súboru projektu {path} sa nedá zapisovať. 
 msgid "The change was not saved: another editor has changed the project {path} since it was opened here. Open the project again to go on with its current state."
 msgstr "Zmena nebola uložená: iný editor zmenil projekt {path} od chvíle, keď tu bol otvorený. Otvorte projekt znova a pokračujte s jeho aktuálnym stavom."
 
+msgid "The Tool Key the device has now could not be stored in the project {path}: during the download, another editor has removed the device, or changed its key and the project password. Undo this there. Otherwise the device can only be reached after a factory reset."
+msgstr "Tool Key, ktorý má zariadenie teraz, sa nepodarilo uložiť do projektu {path}: počas sťahovania iný editor zariadenie odstránil alebo zmenil jeho kľúč a heslo projektu. Vráťte to tam späť. Inak bude zariadenie dostupné až po obnovení výrobných nastavení."
+
 msgid "The project file {path} is write-protected, so changes cannot be saved. To edit the project, save it somewhere else with {save_as}."
 msgstr "Súbor projektu {path} je chránený proti zápisu, preto sa zmeny nedajú uložiť. Ak chcete projekt upravovať, uložte ho na iné miesto pomocou {save_as}."
 
@@ -5915,3 +5978,9 @@ msgstr "Projekt sa nepodarilo zapísať do {home}: {error}\nVaše zmeny zostáva
 
 msgid "{home} was changed elsewhere while the project was open, so it was not overwritten. Your changes are kept in the editor's local copy. Open the project again to choose between the two versions."
 msgstr "{home} bol počas otvorenia projektu zmenený inde, preto nebol prepísaný. Vaše zmeny zostávajú v lokálnej kópii editora. Otvorte projekt znova a vyberte jednu z oboch verzií."
+
+msgid "Linked: {addresses}"
+msgstr "Prepojené: {addresses}"
+
+msgid "Pairs that already share a group address are left out, unless you enter a new one."
+msgstr "Páry, ktoré už majú spoločnú skupinovú adresu, sa vynechajú, ak nezadáte novú."

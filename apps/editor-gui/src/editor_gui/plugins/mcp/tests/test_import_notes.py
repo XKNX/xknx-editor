@@ -45,6 +45,12 @@ async def test_what_is_missing_is_in_the_results(
             exported = await _data(
                 client, "project_export_knxproj", dest=str(tmp_path / "out.knxproj")
             )
+            # Also later, when the project is opened again.
+            await _data(client, "project_close")
+            await _data(
+                client, "project_open", path=str(tmp_path / "p.xknx"), password="secret"
+            )
+            info = await _data(client, "project_info")
     finally:
         project.close()
 
@@ -57,6 +63,7 @@ async def test_what_is_missing_is_in_the_results(
     assert f"project format {newer}" in notes[0]["message"]
     assert "(1.xml)" in notes[2]["message"]
     assert exported["import_notes"] == notes
+    assert info["import_notes"] == notes
 
 
 async def test_nothing_to_say_about_a_known_format(tmp_path: Path) -> None:

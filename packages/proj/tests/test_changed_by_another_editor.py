@@ -4,6 +4,7 @@ project has to be opened again."""
 
 from __future__ import annotations
 
+import base64
 import sqlite3
 from collections.abc import Callable, Iterator
 from contextlib import closing
@@ -14,6 +15,7 @@ import pytest
 
 from xknxeditor.proj import ProjectService, ProjectWriteError, WriteProblem
 from xknxeditor.proj.core.event_store import EventStore
+from xknxeditor.proj.models import Device
 
 _Step = Callable[[ProjectService, str], object]
 _DEVICE = 1
@@ -210,6 +212,11 @@ def test_the_own_steps_are_no_foreign_ones(tmp_path: Path) -> None:
     svc.close(pid)
 
 
+def _tool_key(svc: ProjectService, pid: str) -> bytes | None:
+    keys = svc.device_keys(pid, _DEVICE)
+    return keys.tool_key if keys is not None else None
+
+
 def _loaded_key(svc: ProjectService, pid: str) -> bytes | None:
     keys = svc.device_keys(pid, _DEVICE)
     return keys.loaded_tool_key if keys is not None else None
@@ -221,7 +228,9 @@ def test_what_a_device_holds_is_noted_all_the_same(
     """After a download: without its Tool Key the device could not be reached any more."""
     ours, theirs, pid = editors
     _create("theirs")(theirs, pid)
-    ours.set_tool_key_loaded(pid, _DEVICE)
+    written = _tool_key(ours, pid)
+    assert written is not None
+    ours.set_tool_key_loaded(pid, _DEVICE, written)
     ours.set_device_sequence_number(pid, _DEVICE, 7)
     keys = theirs.device_keys(pid, _DEVICE)
     assert keys is not None and _loaded_key(theirs, pid) == keys.tool_key is not None
@@ -340,3 +349,126 @@ def test_a_locked_file_is_told_as_one(
         assert caught.value.problem is WriteProblem.IN_USE
         other.execute("ROLLBACK")
     step(ours, pid)
+
+
+def _keys_now(svc: ProjectService, pid: str) -> tuple[bytes | None, bytes | None]:
+    """The Tool Key and the loaded one, as the file has them."""
+    svc._state(pid).session.expire_all()  # pyright: ignore[reportPrivateUsage]
+    return _tool_key(svc, pid), _loaded_key(svc, pid)
+
+
+def _deactivate(svc: ProjectService, pid: str) -> object:
+    return svc.set_secure_commissioning(pid, _DEVICE, False)
+
+
+def _new_key(svc: ProjectService, pid: str) -> object:
+    _deactivate(svc, pid)
+    return svc.set_secure_commissioning(pid, _DEVICE, True)
+
+
+def _new_key_undone(svc: ProjectService, pid: str) -> object:
+    _new_key(svc, pid)
+    return svc.undo(pid) and svc.undo(pid)
+
+
+def _remove(svc: ProjectService, pid: str) -> object:
+    return svc.remove_device(pid, _DEVICE)
+
+
+def _add(svc: ProjectService, pid: str) -> object:
+    """The same product at the same place, secured too."""
+    segment = svc.topology(pid, 0).areas[0].lines[0].segments[0].id
+    added = svc.add_device(
+        pid,
+        segment,
+        "M-0001_H-1_P-1",
+        parameters=[("P-1_R-1", "1")],
+        secure_commissioning=True,
+    )
+    # SQLite gives it the number of the removed one.
+    assert added == _DEVICE
+    return added
+
+
+@pytest.mark.parametrize("held", [False, True])
+@pytest.mark.parametrize("change", [_new_key, _deactivate, _new_key_undone, _create])
+def test_the_key_a_download_wrote_is_noted_not_the_one_of_the_project(
+    editors: tuple[ProjectService, ProjectService, str], change: Any, held: bool
+) -> None:
+    ours, theirs, pid = editors
+    if held:
+        ours.set_tool_key_loaded(pid, _DEVICE, bytes(range(16)))
+    # Read before the other editor changes it, and still in use.
+    session = ours._state(pid).session  # pyright: ignore[reportPrivateUsage]
+    shown = session.get(Device, _DEVICE)
+    assert shown is not None and shown.extra_subtrees
+    written = _tool_key(ours, pid)
+    assert written is not None
+    (change("theirs") if change is _create else change)(theirs, pid)
+    new = _keys_now(theirs, pid)[0]
+    ours.set_tool_key_loaded(pid, _DEVICE, written)
+    ours.set_device_sequence_number(pid, _DEVICE, 7)
+    # The key the other editor gave the device, or that it has none, is not taken back.
+    assert _keys_now(theirs, pid) == (new, written)
+    assert (new == written) == (change in (_new_key_undone, _create))
+    # A step undone later leaves it too.
+    assert theirs.undo(pid)
+    assert _loaded_key(theirs, pid) == written
+    # Encrypted like the others.
+    text = "".join(_file(theirs, pid))
+    assert base64.b64encode(written).decode() not in text
+
+
+@pytest.mark.parametrize(
+    ("changes", "stored"),
+    [
+        ([_password], True),
+        ([_password, _create("theirs")], True),
+        ([_new_key, _password], False),
+        ([_password, _new_key], False),
+        ([_deactivate, _password], False),
+        ([_remove], False),
+        ([_remove, _add], False),
+        # The new device is a step with the number of one known here.
+        ([_undo, _remove, _add], False),
+        ([_remove, _add, _password], False),
+        # The device is back, with the key.
+        ([_remove, _undo], True),
+    ],
+)
+def test_a_key_that_cannot_be_noted_is_told(
+    editors: tuple[ProjectService, ProjectService, str],
+    changes: list[_Step],
+    stored: bool,
+) -> None:
+    ours, theirs, pid = editors
+    written = _tool_key(ours, pid)
+    assert written is not None
+    for change in changes:
+        change(theirs, pid)
+    left = _file(theirs, pid)
+    if stored:
+        ours.set_tool_key_loaded(pid, _DEVICE, written)
+        assert _keys_now(theirs, pid) == (written, written)
+        return
+    with pytest.raises(ProjectWriteError, match="could not be stored") as caught:
+        ours.set_tool_key_loaded(pid, _DEVICE, written)
+    assert caught.value.problem is WriteProblem.KEY_NOT_STORED
+    for text in (written.hex(), base64.b64encode(written).decode(), repr(written)):
+        assert text not in str(caught.value)
+    # Least of all is it noted for another device.
+    assert _file(theirs, pid) == left
+
+
+def test_undoing_what_prevented_it_gives_the_key_back(
+    editors: tuple[ProjectService, ProjectService, str],
+) -> None:
+    """As the message says: the removed device still has the key the download wrote."""
+    ours, theirs, pid = editors
+    written = _tool_key(ours, pid)
+    assert written is not None
+    _remove(theirs, pid)
+    with pytest.raises(ProjectWriteError):
+        ours.set_tool_key_loaded(pid, _DEVICE, written)
+    assert theirs.undo(pid)
+    assert _keys_now(theirs, pid)[0] == written
