@@ -22,6 +22,15 @@ from pathlib import Path
 logger = logging.getLogger(__name__)
 
 _FORBIDDEN = set('<>:"/\\|?*')
+# Names Windows keeps for devices, with any extension.
+_DEVICES = frozenset(
+    {"CON", "PRN", "AUX", "NUL", "CONIN$", "CONOUT$"}
+    | {f"{port}{n}" for port in ("COM", "LPT") for n in "123456789¹²³"}
+)
+# The longest file name most file systems take, in bytes, and the longest extension kept when a
+# name is cut.
+_LONGEST_NAME = 255
+_LONGEST_SUFFIX = 32
 # The files SQLite keeps beside an open database.
 _DATABASE_SIDE_FILES = ("-wal", "-shm", "-journal")
 # A written file counts as complete once its size and time stayed the same for this long.
@@ -36,7 +45,23 @@ def safe_name(name: str) -> str:
         "_" if ch in _FORBIDDEN or ord(ch) < 32 else ch for ch in base
     ).strip()
     cleaned = cleaned.strip(". ")
-    return cleaned or "file"
+    if cleaned.split(".", 1)[0].rstrip().upper() in _DEVICES:
+        cleaned = f"_{cleaned}"
+    return _numbered(cleaned) if cleaned else "file"
+
+
+def _numbered(name: str, number: str = "") -> str:
+    """``name`` with ``number`` before its extension, its stem cut where it would be too long."""
+    stem, dot, suffix = name.rpartition(".")
+    if not dot or not stem or len(suffix.encode("utf-8", "replace")) > _LONGEST_SUFFIX:
+        stem, end = name, number
+    else:
+        end = f"{number}.{suffix}"
+    room = _LONGEST_NAME - len(end.encode("utf-8", "replace"))
+    encoded = stem.encode("utf-8", "replace")
+    if len(encoded) > room:
+        stem = encoded[:room].decode("utf-8", "ignore").rstrip(". ")
+    return f"{stem}{end}"
 
 
 def held_open(path: Path, open_files: Iterable[Path | None]) -> bool:
@@ -91,6 +116,27 @@ class FileFolder:
     def path(self, name: str) -> Path:
         return self.root / safe_name(name)
 
+    def _inside(self, path: Path) -> bool:
+        """Whether ``path`` is in the folder also when links are followed."""
+        try:
+            return path.resolve().is_relative_to(self.root.resolve())
+        except (OSError, RuntimeError):  # not to be read, or links in a circle
+            return False
+
+    def usable(self, path: Path, *, folder: bool = False) -> bool:
+        """Whether a file (or ``folder``) can be written at ``path``: it stays in the file folder,
+        and nothing of the other kind has the name."""
+        if not self._inside(path):
+            return False
+        if not path.exists():
+            return not path.is_symlink()  # a link that leads nowhere
+        return path.is_dir() == folder
+
+    def file(self, name: str) -> Path | None:
+        """The file listed as exactly ``name``; None for anything else."""
+        listed = {entry.name for entry in self.files()}
+        return self.root / name if name in listed else None
+
     def files(self) -> list[Entry]:
         """The files in the folder, newest first."""
         return self._entries(lambda p: p.is_file())
@@ -105,9 +151,11 @@ class FileFolder:
         except OSError:
             return out
         for child in children:
-            if child.name.startswith(".") or not keep(child):
+            if child.name.startswith("."):
                 continue
             try:
+                if not keep(child) or not self._inside(child):
+                    continue
                 stat = child.stat()
             except OSError:
                 continue
@@ -116,11 +164,11 @@ class FileFolder:
         return out
 
     def delete(self, name: str, in_use: Callable[[Path], bool] | None = None) -> None:
-        """Delete the file ``name``: only a file of the folder, by its plain name
+        """Delete the file ``name``: only a file of the folder, by its name as listed
         (:class:`FileNotFoundError` for anything else), never one ``in_use`` says the app holds
         open (:class:`FileInUseError`)."""
-        path = self.root / name
-        if safe_name(name) != name or not path.is_file():
+        path = self.file(name)
+        if path is None:
             raise FileNotFoundError(name)
         if in_use is not None and in_use(path):
             raise FileInUseError(name)
@@ -130,14 +178,12 @@ class FileFolder:
     def unique_name(self, name: str) -> str:
         """``name``, or ``name (2)`` etc. when a file of that name exists."""
         name = safe_name(name)
-        if not (self.root / name).exists():
+        # (A link that leads nowhere counts too.)
+        if not os.path.lexists(self.root / name):
             return name
-        stem, dot, suffix = name.rpartition(".")
-        if not dot or not stem:
-            stem, suffix = name, ""
         for n in itertools.count(2):
-            candidate = f"{stem} ({n}).{suffix}" if suffix else f"{stem} ({n})"
-            if not (self.root / candidate).exists():
+            candidate = _numbered(name, f" ({n})")
+            if not os.path.lexists(self.root / candidate):
                 return candidate
         raise AssertionError("unreachable")
 
@@ -213,8 +259,10 @@ def watch_written(
 def zip_folder(folder: Path) -> Path:
     """A ZIP archive of ``folder`` in a temporary location."""
     target = Path(tempfile.mkdtemp(prefix="xknx-web-")) / f"{folder.name}.zip"
+    root = folder.resolve()
     with zipfile.ZipFile(target, "w", zipfile.ZIP_DEFLATED) as archive:
         for child in sorted(folder.rglob("*")):
-            if child.is_file():
+            # Not what a link takes from elsewhere.
+            if child.is_file() and child.resolve().is_relative_to(root):
                 archive.write(child, child.relative_to(folder.parent).as_posix())
     return target

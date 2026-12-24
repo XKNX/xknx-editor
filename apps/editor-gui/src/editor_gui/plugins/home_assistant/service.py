@@ -332,6 +332,12 @@ class HomeAssistantService:
         link = self._link()
         return link is not None and link.connected and self._knx_known
 
+    @property
+    def link_generation(self) -> int:
+        """Another number once the integration's connection was lost or replaced: a request
+        sent before is never answered then."""
+        return self._link_generation
+
     def project_guid(self) -> str | None:
         """The identity of the open project in the KNX integration (its GUID, else its id)."""
         meta = self._project.get_project_metadata()

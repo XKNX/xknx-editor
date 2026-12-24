@@ -19,6 +19,7 @@ from editor_gui.widgets.dialog import (
 )
 from editor_gui.widgets.dpi import px
 from editor_gui.widgets.flow import button_width, same_line_if_fits
+from editor_gui.widgets.limited_text import limited_input
 from editor_gui.widgets.password_form import NewPasswordForm
 from editor_gui.widgets.project_session import (
     GetSession,
@@ -28,6 +29,7 @@ from editor_gui.widgets.project_session import (
 )
 from editor_gui.widgets.tables import begin_data_table, data_table_headers
 from xknxeditor.proj.core.addressing import GroupAddressStyle
+from xknxeditor.proj.core.text_limits import MAX_PROJECT_NAME
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -157,7 +159,9 @@ class ProjectInfoPanel:
         if not self._name_editing:
             self._name_buffer = info.name
         imgui.set_next_item_width(-1)
-        _, self._name_buffer = imgui.input_text("##project_name", self._name_buffer)
+        _, self._name_buffer = limited_input(
+            "##project_name", self._name_buffer, MAX_PROJECT_NAME
+        )
         self._name_editing = imgui.is_item_active()
         # Renamed when the field is left; an empty name keeps the current one.
         if imgui.is_item_deactivated_after_edit():

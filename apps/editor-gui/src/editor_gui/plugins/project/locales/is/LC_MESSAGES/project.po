@@ -849,6 +849,11 @@ msgid_plural "Not changed in {count} channels: {channels}"
 msgstr[0] "Ekki breytt í {count} rás: {channels}"
 msgstr[1] "Ekki breytt í {count} rásum: {channels}"
 
+msgid "Not changed in {count} device: {devices}"
+msgid_plural "Not changed in {count} devices: {devices}"
+msgstr[0] "Ekki breytt í {count} tæki: {devices}"
+msgstr[1] "Ekki breytt í {count} tækjum: {devices}"
+
 msgid "No matching parameter found in other channels"
 msgstr "Engin samsvarandi færibreyta fannst í öðrum rásum"
 
@@ -1889,6 +1894,18 @@ msgstr "Forrita hópa…"
 msgid "Scenes"
 msgstr "Senur"
 
+msgid "Only ticked levels are programmed. The gateway keeps all others as they are."
+msgstr "Aðeins merkt gildi eru forrituð. Gáttin heldur öllum öðrum óbreyttum."
+
+msgid "Levels of groups without a lamp are not programmed: {groups}"
+msgstr "Gildi hópa án lampa eru ekki forrituð: {groups}"
+
+msgid "The scan found another lamp or none at these numbers. Their group changes were dropped: {changes}"
+msgstr "Leitin fann annan lampa eða engan við þessi númer. Hópabreytingum þeirra var hent: {changes}"
+
+msgid "The lamps may have new addresses now. Scan the bus before you program the groups."
+msgstr "Lamparnir gætu nú verið með ný vistföng. Leitaðu á brautinni áður en þú forritar hópana."
+
 msgid "Assign the ECGs to groups above to define scenes."
 msgstr "Úthlutaðu straumfestunum á hópa hér fyrir ofan til að skilgreina senur."
 
@@ -2133,6 +2150,9 @@ msgstr "Bæta við bút"
 
 msgid "Create group address {address}"
 msgstr "Búa til hópvistfang {address}"
+
+msgid "Create group address {address} and link {target}"
+msgstr "Búa til hópvistfang {address} og tengja {target}"
 
 msgid "Import group addresses"
 msgstr "Flytja inn hópvistföng"
@@ -2430,6 +2450,15 @@ msgstr "Rás {n}"
 
 msgid "Program DCA State"
 msgstr "Forrita DCA-stöðu"
+
+msgid "Program DCA State…"
+msgstr "Forrita DCA-stöðu…"
+
+msgid "Program {device}? Its DALI configuration is replaced with the one saved in the project."
+msgstr "Forrita {device}? DALI-stillingum tækisins er skipt út fyrir þær sem vistaðar eru í verkefninu."
+
+msgid "The project changed while the question was open. Nothing was programmed. Please try again."
+msgstr "Verkefnið breyttist á meðan spurningin var opin. Ekkert var forritað. Reyndu aftur."
 
 msgid "Sends the DALI device settings to the gateway as property values."
 msgstr "Sendir stillingar DALI-tækjanna í gáttina sem eiginleikagildi."
@@ -3187,6 +3216,9 @@ msgstr "Tækið svaraði ekki ({detail})."
 msgid "The device at {address} refused the connection. Another program may be connected to it. Try again in a moment."
 msgstr "Tækið á vistfanginu {address} hafnaði tengingunni. Annað forrit gæti verið tengt við það. Reyndu aftur eftir smástund."
 
+msgid "A device at {address} acknowledges, but does not answer, so the address is not free. Check which device it is and restart it, or use another address. Then try again."
+msgstr "Tæki á vistfanginu {address} staðfestir móttöku en svarar ekki, svo vistfangið er ekki laust. Athugaðu hvaða tæki þetta er og endurræstu það, eða notaðu annað vistfang. Reyndu svo aftur."
+
 msgid "A device already uses the address {address}, but it cannot be programmed ({detail}). Check which device it is."
 msgstr "Tæki notar nú þegar vistfangið {address} en ekki er hægt að forrita það ({detail}). Athugaðu hvaða tæki þetta er."
 
@@ -3343,6 +3375,14 @@ msgid "Added {count} group address to '{target}'."
 msgid_plural "Added {count} group addresses to '{target}'."
 msgstr[0] "{count} hópvistfangi bætt við '{target}'."
 msgstr[1] "{count} hópvistföngum bætt við '{target}'."
+
+msgid "Delete '{name}' and every device in it? This can be undone."
+msgstr "Eyða '{name}' og öllum tækjum þar? Hægt er að afturkalla þetta."
+
+msgid "This also deletes the KNX Secure key of {count} device that was downloaded securely. Without its key, the device can only be used again after a reset by hand. Keep a copy of the project, or unload or reset the device first."
+msgid_plural "This also deletes the KNX Secure keys of {count} devices that were downloaded securely. Without its key, a device can only be used again after a reset by hand. Keep a copy of the project, or unload or reset these devices first."
+msgstr[0] "Þetta eyðir einnig KNX Secure-lykli {count} tækis sem var hlaðið á öruggan hátt. Án lykilsins er aðeins hægt að nota tækið aftur eftir handvirka endurstillingu. Geymdu afrit af verkefninu, eða afhlaðu eða endurstilltu tækið fyrst."
+msgstr[1] "Þetta eyðir einnig KNX Secure-lyklum {count} tækja sem var hlaðið á öruggan hátt. Án lykils síns er aðeins hægt að nota tæki aftur eftir handvirka endurstillingu. Geymdu afrit af verkefninu, eða afhlaðu eða endurstilltu þessi tæki fyrst."
 
 msgid "Remove {count} device"
 msgid_plural "Remove {count} devices"
@@ -3720,6 +3760,18 @@ msgstr "Litur"
 
 msgid "Transparency"
 msgstr "Gagnsæi"
+
+msgid "Not saved yet: {pages}. These changes are lost when the project or the editor is closed."
+msgstr "Ekki enn vistað: {pages}. Þessar breytingar glatast þegar verkefninu eða ritlinum er lokað."
+
+msgid "The stored page was changed meanwhile. Overwrite it with your changes, or discard them to see it."
+msgstr "Vistaða síðan breyttist í millitíðinni. Skrifaðu yfir hana með breytingunum þínum eða fleygðu þeim til að sjá hana."
+
+msgid "Overwrite Stored Page"
+msgstr "Skrifa yfir vistaða síðu"
+
+msgid "Discard Changes"
+msgstr "Fleygja breytingum"
 
 msgid "Program Symbols…"
 msgstr "Forrita tákn…"
@@ -4675,6 +4727,12 @@ msgstr "Miðlæg vistfangastilling er virk. Hópa- og einstaklingstækjaúthluta
 msgid "Gateway commissioning is currently busy."
 msgstr "Gangsetning gáttarinnar er upptekin eins og er."
 
+msgid "The DALI line may still be locked. Once the gateway can be reached, run the command again: it releases the lock when it ends."
+msgstr "DALI-línan gæti enn verið læst. Keyrðu skipunina aftur þegar næst í gáttina: hún losar lásinn þegar henni lýkur."
+
+msgid "The search has ended, but the gateway did not tell how many devices it found. The scan shows what is there."
+msgstr "Leitinni er lokið en gáttin gaf ekki upp hversu mörg tæki hún fann. Skönnunin sýnir hvað er til staðar."
+
 msgid "Bus Project ID differs from the saved project. Confirm before overwriting."
 msgstr "Verkefnisauðkenni kerfisins er frábrugðið vistuðu verkefni. Staðfestu áður en skrifað er yfir."
 
@@ -5126,6 +5184,12 @@ msgstr "Setja allar færibreytur spjaldsins á sjálfgefin gildi? Allar tenginga
 msgid "The panel is repaired."
 msgstr "Gert hefur verið við spjaldið."
 
+msgid "The change removes these group address links. Undo brings them back."
+msgstr "Breytingin fjarlægir þessar tengingar hópvistfanga. Afturkalla endurheimtir þær."
+
+msgid "The panel has changed meanwhile. Please try again."
+msgstr "Spjaldið hefur breyst í millitíðinni. Reyndu aftur."
+
 msgid "There was nothing to repair."
 msgstr "Það var ekkert til að gera við."
 
@@ -5552,6 +5616,9 @@ msgstr "Sum svæði glatast, því ekki var hægt að búa til öll ný svæði.
 msgid "Some devices will get lost, because their group objects can not be associated with extended group addresses."
 msgstr "Sum tæki glatast, því ekki er hægt að tengja samskiptahluti þeirra við útvíkkuð hópvistföng."
 
+msgid "Some devices will get lost, because their product data is missing."
+msgstr "Sum tæki glatast, því vörugögn þeirra vantar."
+
 msgid "Some lines get lost, because not all new lines could be created."
 msgstr "Sumar línur glatast, því ekki var hægt að búa til allar nýjar línur."
 
@@ -5836,3 +5903,9 @@ msgstr "Ekki tókst að skrifa verkefnið í {home}: {error}\nBreytingarnar þí
 
 msgid "{home} was changed elsewhere while the project was open, so it was not overwritten. Your changes are kept in the editor's local copy. Open the project again to choose between the two versions."
 msgstr "{home} var breytt annars staðar á meðan verkefnið var opið og var því ekki skrifað yfir. Breytingarnar þínar eru geymdar í staðbundnu afriti ritilsins. Opnaðu verkefnið aftur til að velja á milli útgáfanna tveggja."
+
+msgid "Linked: {addresses}"
+msgstr "Tengt: {addresses}"
+
+msgid "Pairs that already share a group address are left out, unless you enter a new one."
+msgstr "Pörum sem deila þegar hópvistfangi er sleppt nema þú sláir inn nýtt."

@@ -269,7 +269,8 @@ range and reading each device back read-only, then adding it to the project.
 Missing applications are also searched for in the alternative catalog. Uncertain values are
 marked, and a read-only verify diffs the result against the device. Settings
 a device keeps no copy of are searched for; a device whose result still differs from what was read
-is marked incomplete and can be searched again with more effort, without the bus. Still maturing —
+is marked incomplete and can be searched again with more effort, without the bus. A new scan
+replaces the results of the last one (export a snapshot to keep them). Still maturing —
 review a recovered project before relying on it.
 
 <img src="docs/images/recover.png" alt="Recover from the bus" width="696">

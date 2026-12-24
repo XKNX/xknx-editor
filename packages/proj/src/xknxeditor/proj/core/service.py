@@ -29,7 +29,7 @@ from typing import Any, NamedTuple, cast
 from uuid import uuid4
 from xml.etree import ElementTree as ET
 
-from sqlalchemy import String, func, inspect, or_, text
+from sqlalchemy import String, func, inspect, or_, select, text
 from sqlalchemy.dialects.sqlite import insert as sqlite_insert
 from sqlalchemy.engine import Engine
 from sqlalchemy.orm import (
@@ -47,6 +47,7 @@ from xknxeditor.proj.core.address_writes import AddressWrites
 from xknxeditor.proj.core.addressing import (
     GroupAddressStyle,
     RangeNames,
+    check_topology_number,
     format_ga,
     format_group_range,
     format_ia,
@@ -201,6 +202,7 @@ from xknxeditor.proj.core.ga_security import (
     group_address_security,
     is_secured,
     linked_devices,
+    loaded_key_devices,
     modes_changed_by_move,
     project_security,
     secure_commissioned,
@@ -249,9 +251,8 @@ from xknxeditor.proj.core.product_data import (
     missing_programs,
     product_rows,
     store_rows,
-    stored_members,
+    stored_archive,
     stored_products,
-    zip_members,
 )
 from xknxeditor.proj.core.product_prune import ProgressCallback
 from xknxeditor.proj.core.project_secrets import (
@@ -264,6 +265,7 @@ from xknxeditor.proj.core.project_secrets import (
 )
 from xknxeditor.proj.core.skeleton import seed_new_project
 from xknxeditor.proj.core.space_rules import SpaceRuleError, check_child, holds_devices
+from xknxeditor.proj.core.used_addresses import UsedAddresses
 from xknxeditor.proj.db import (
     ProjectWriteError,
     WriteProblem,
@@ -318,6 +320,7 @@ class _Open:
     session: Session
     store: EventStore
     address_writes: AddressWrites
+    used_addresses: UsedAddresses
     # The key of a password-protected project and its password (needed by the export), held only
     # while the project is open; ``None`` for an unprotected project.
     cipher: ProjectCipher | None = None
@@ -807,7 +810,20 @@ def _written_from(group_range: GroupRange | None) -> WrittenByAnotherProgramFrom
     return WrittenByAnotherProgramFrom(found.id, found.name)
 
 
-def _line_views(
+def _listed_group_addresses(listed: str) -> list[int]:
+    """The raw group addresses in an ``AdditionalGroupAddresses`` list, in address order."""
+    addresses: set[int] = set()
+    for raw in listed.split(","):
+        try:
+            value = int(raw)
+        except ValueError:  # hand-edited project data must not break a download
+            continue
+        if 0 <= value <= 0xFFFF:
+            addresses.add(value)
+    return sorted(addresses)
+
+
+def line_views(
     installation: Installation, line_names: Mapping[int, str] | None = None
 ) -> list[LineView]:
     """The installation's lines as the medium rules see them; a line without a name of its own
@@ -908,6 +924,11 @@ def _moved_line_domain(
     if target_main is not None and target_main.medium == medium:
         return target_main.domain_address
     return new_domain_address(medium, used)
+
+
+def _check_group_address(address: int) -> None:
+    if not is_group_address(address):
+        raise ValueError(f"group address {address} is not between 1 and 65535")
 
 
 def _free_number(used: set[int], count: int, wanted: int | None) -> int | None:
@@ -1473,8 +1494,9 @@ class ProjectService:
         medium_type: str | None = None,
     ) -> int:
         """Add the area ``address``; with ``medium_type`` also its main line (``x.0``) of that
-        medium, in the same undo step. Raises ``ValueError`` for an address in use,
-        ``MediumError`` for a medium the rules refuse (nothing is added then)."""
+        medium, in the same undo step. Raises ``ValueError`` for an address in use or not from
+        0 to 15, ``MediumError`` for a medium the rules refuse (nothing is added then)."""
+        check_topology_number("area", address)
         state = self._state(project_id)
         inst = self._installation(state, installation)
         clash = (
@@ -1512,8 +1534,13 @@ class ProjectService:
     ) -> int:
         """Add the line ``address`` to an area, of ``medium_type`` (by default the medium a new
         line there gets, see :func:`_new_line_medium`), in one undo step. Raises ``ValueError``
-        for an address in use, ``MediumError`` for a medium the rules refuse."""
+        for an address in use or not from 0 to 15, ``MediumError`` for a medium the rules
+        refuse, ``KeyError`` for an unknown area."""
+        check_topology_number("line", address)
         state = self._state(project_id)
+        area = state.session.get(Area, area_id)
+        if area is None:
+            raise KeyError(f"No area with id {area_id}")
         clash = (
             state.session.query(Line)
             .filter_by(area_id=area_id, address=address)
@@ -1525,9 +1552,6 @@ class ProjectService:
             )
         medium, domain_address = _new_line_medium(state.session, area_id, address)
         if medium_type is not None and medium_type != medium:
-            area = state.session.get(Area, area_id)
-            if area is None:
-                raise KeyError(f"No area with id {area_id}")
             self.check_new_line(
                 project_id, area.installation.index, area.address, address, medium_type
             )
@@ -1551,8 +1575,10 @@ class ProjectService:
     ) -> list[str]:
         """The media an empty new line ``line_address`` of the area ``area_address`` can have
         as the medium rules allow them (line 0 of an area not there yet: the main line of a new
-        area), in the order lines offer them."""
+        area), in the order lines offer them; none for a number that is not from 0 to 15."""
         allowed: list[str] = []
+        if not (0 <= area_address <= 15 and 0 <= line_address <= 15):
+            return allowed
         for medium in MEDIUM_NAMES:
             try:
                 self.check_new_line(
@@ -1576,7 +1602,7 @@ class ProjectService:
         state = self._state(project_id)
         lines = [
             view
-            for view in _line_views(self._installation(state, installation))
+            for view in line_views(self._installation(state, installation))
             if (view.area, view.address) != (area_address, line_address)
         ]
         trial = LineView(
@@ -1643,7 +1669,7 @@ class ProjectService:
         segment = self._state(project_id).session.get(Segment, segment_id)
         if segment is None:
             raise KeyError(f"No segment with id {segment_id}")
-        lines = _line_views(segment.line.area.installation, line_names)
+        lines = line_views(segment.line.area.installation, line_names)
         check_coupler(
             lines,
             segment_id,
@@ -1762,7 +1788,7 @@ class ProjectService:
         segment = state.session.get(Segment, segment_id)
         if segment is None:
             raise KeyError(f"No segment with id {segment_id}")
-        lines = _line_views(segment.line.area.installation)
+        lines = line_views(segment.line.area.installation)
         if address is None:
             used = {
                 s.domain_address
@@ -1811,7 +1837,7 @@ class ProjectService:
         if segment.medium_type == medium_type:
             return
         installation = segment.line.area.installation
-        lines = _line_views(installation, line_names)
+        lines = line_views(installation, line_names)
         check_medium_change(lines, segment_id, medium_type, couplers, ip_routers)
         domains = domain_addresses(lines, segment_id, medium_type)
         events: list[Event] = [
@@ -2043,7 +2069,9 @@ class ProjectService:
         self, project_id: str, installation: int, address: int, name: str
     ) -> int:
         """Create the group address ``address`` with the groups it belongs in and return its id.
-        Raises :class:`GroupAddressInUseError` when the installation has it."""
+        Raises ``ValueError`` for a number no group address has (1 to 65535),
+        :class:`GroupAddressInUseError` when the installation has it."""
+        _check_group_address(address)
         state = self._state(project_id)
         installation_id = self._installation(state, installation).id
         self._require_unused_group_address(state, installation_id, address)
@@ -2056,7 +2084,8 @@ class ProjectService:
                 state, self._installation(state, installation).id, levels
             ),
         )
-        state.store.append(event)
+        with state.used_addresses.adding(installation_id, address):
+            state.store.append(event)
         assert event.ga_id is not None
         return event.ga_id
 
@@ -2207,7 +2236,9 @@ class ProjectService:
     ) -> int:
         """Create the group address ``address`` in the group range ``range_id`` (which must hold
         it) and return its id. Raises ``KeyError`` for an unknown range, ``ValueError`` when the
-        address is outside it, :class:`GroupAddressInUseError` when the installation has it."""
+        address is outside it or none a group address can have (1 to 65535; an imported range
+        may start at 0), :class:`GroupAddressInUseError` when the installation has it."""
+        _check_group_address(address)
         state = self._state(project_id)
         group_range = state.session.get(GroupRange, range_id)
         if group_range is None:
@@ -2226,7 +2257,8 @@ class ProjectService:
             name=name,
             levels=[[r.range_start, r.range_end, r.name] for r in chain],
         )
-        state.store.append(event)
+        with state.used_addresses.adding(group_range.installation_id, address):
+            state.store.append(event)
         assert event.ga_id is not None
         return event.ga_id
 
@@ -4287,40 +4319,65 @@ class ProjectService:
         device = self._require_device(state, device_id)
         return bus_interface_secured(state.session, device, ref_id)
 
+    def all_bus_interface_group_addresses(
+        self, project_id: str
+    ) -> dict[int, dict[str, list[int]]]:
+        """:meth:`bus_interface_group_addresses` of every device that has any, by device id: read
+        together, in as many queries for many devices as for one."""
+        session = self._state(project_id).session
+        roots = {
+            device_id: ip_secure.bus_interfaces(subtrees.get("BusInterfaces"))
+            for device_id, subtrees in session.query(Device.id, Device.extra_subtrees)
+            if subtrees
+        }
+        return self._connected(session, roots, GroupAddress.address)
+
     def _bus_interface_links(
         self, project_id: str, device_id: int, column: InstrumentedAttribute[int]
     ) -> dict[str, list[int]]:
         """``column`` of the group addresses assigned to each of the device's bus interfaces."""
-        state = self._state(project_id)
-        device = state.session.get(Device, device_id)
+        session = self._state(project_id).session
+        device = session.get(Device, device_id)
         if device is None:
             return {}
         root = ip_secure.bus_interfaces(
             (device.extra_subtrees or {}).get("BusInterfaces")
         )
+        return self._connected(session, {device_id: root}, column).get(device_id, {})
+
+    @staticmethod
+    def _connected(
+        session: Session,
+        roots: Mapping[int, ET.Element],
+        column: InstrumentedAttribute[int],
+    ) -> dict[int, dict[str, list[int]]]:
+        """``column`` of the group addresses assigned to each bus interface in ``roots`` (the
+        ``<BusInterfaces>`` by device id); devices and interfaces without any are left out."""
         wanted = {
             ref.rsplit("_", 1)[-1]
+            for root in roots.values()
             for connector in root.iter("Connector")
             if (ref := connector.get("GroupAddressRefId"))
         }
         if not wanted:
-            # Most devices: a coupler's filter table asks this of every device of the project.
+            # Most devices, and most projects.
             return {}
         by_source = {
             token: value
-            for source_id, value in state.session.query(GroupAddress.source_id, column)
+            for source_id, value in session.query(GroupAddress.source_id, column)
             if source_id and (token := source_id.rsplit("_", 1)[-1]) in wanted
         }
-        result: dict[str, list[int]] = {}
-        for element in root.iter("BusInterface"):
-            ref_id = element.get("RefId", "")
-            values = [
-                by_source[token]
-                for ref in ip_secure.connected_refs(root, ref_id)
-                if (token := ref.rsplit("_", 1)[-1]) in by_source
-            ]
-            if values:
-                result[ref_id] = values
+        result: dict[int, dict[str, list[int]]] = {}
+        for device_id, root in roots.items():
+            for element in root.iter("BusInterface"):
+                ref_id = element.get("RefId", "")
+                values = [
+                    by_source[token]
+                    for ref in ip_secure.connected_refs(root, ref_id)
+                    if (token := ref.rsplit("_", 1)[-1]) in by_source
+                ]
+                if values:
+                    result.setdefault(device_id, {})[ref_id] = values
         return result
 
     def change_bus_interface_group_addresses(
@@ -4456,6 +4513,28 @@ class ProjectService:
         address) in order."""
         state = self._state(project_id)
         return self._additional_infos(self._require_device(state, device_id))
+
+    def additional_addresses_in_use(self, project_id: str) -> dict[int, set[int]]:
+        """By device id: the indices (see :meth:`additional_addresses`) of its additional
+        individual addresses that are set, of all devices in one query. A device on no line has
+        none."""
+        rows = (
+            self._state(project_id)
+            .session.query(
+                DeviceAdditionalAddress.device_id,
+                DeviceAdditionalAddress.address,
+                Device.segment_id,
+            )
+            .join(Device, Device.id == DeviceAdditionalAddress.device_id)
+            .order_by(DeviceAdditionalAddress.id)
+        )
+        entries: dict[int, int] = {}
+        result: dict[int, set[int]] = {}
+        for device_id, address, segment_id in rows:
+            index = entries[device_id] = entries.get(device_id, 0) + 1
+            if address is not None and segment_id is not None:
+                result.setdefault(device_id, set()).add(index)
+        return result
 
     def assign_additional_addresses(
         self,
@@ -4988,6 +5067,10 @@ class ProjectService:
         """The ids of the devices commissioned securely (KNX Data Secure)."""
         return commissioned_devices(self._state(project_id).session)
 
+    def loaded_key_devices(self, project_id: str) -> set[int]:
+        """The ids of the devices that hold a Tool Key of the project (``@LoadedToolKey``)."""
+        return loaded_key_devices(self._state(project_id).session)
+
     def secure_commissioning_impact(
         self,
         project_id: str,
@@ -5417,9 +5500,11 @@ class ProjectService:
                     or self._sends_nowhere(session, com_object_id),
                 ).apply(session)
                 session.flush()
-            security = project_security(session)
+            security = project_security(session, for_tables=True)
             if device_ids is None:
                 device_ids = sorted(security.commissioned)
+            elif not security.commissioned.issuperset(device_ids):
+                security = project_security(session)
             linked: dict[int, dict[int, int]] = {}
             for device_id, ga_id, address in (
                 session.query(
@@ -6675,7 +6760,7 @@ class ProjectService:
         area = state.session.get(Area, area_id)
         if line is None or area is None:
             raise KeyError(f"No line {line_id} or area {area_id}")
-        lines = _line_views(area.installation, line_names)
+        lines = line_views(area.installation, line_names)
         view = next(v for v in lines if v.id == line_id)
         target_lines = [v for v in lines if v.area == area.address]
         check_line_move(view, target_lines, area.address)
@@ -6746,7 +6831,7 @@ class ProjectService:
         line = state.session.get(Line, line_id)
         if segment is None or line is None:
             raise KeyError(f"No segment {segment_id} or line {line_id}")
-        lines = _line_views(line.area.installation, line_names)
+        lines = line_views(line.area.installation, line_names)
         source = next(v for v in lines if v.id == segment.line_id)
         target = next(v for v in lines if v.id == line_id)
         view = next(s for s in source.segments if s.id == segment_id)
@@ -6877,6 +6962,13 @@ class ProjectService:
         with self._state(project_id).store.keep_security_tables():
             yield
 
+    @contextlib.contextmanager
+    def keep_used_addresses(self, project_id: str) -> Generator[None]:
+        """For many edits in a row: :meth:`next_free_group_address` reads the group addresses in
+        use only once, unless an edit other than the creation of one changes them."""
+        with self._state(project_id).used_addresses.keep():
+            yield
+
     def redo_branch(self, project_id: str) -> list[HistoryEntry]:
         """The undone steps ``redo`` would make again (see :meth:`restore_redo`)."""
         return self._state(project_id).store.redo_branch()
@@ -6992,9 +7084,9 @@ class ProjectService:
         archives: list[bytes] = []
         if project.imported_product_members:
             archives.append(_with_master(project.imported_product_members, master))
-        stored = stored_members(self._state(project_id).session)
-        if stored:
-            archives.append(zip_members({"knx_master.xml": master, **stored}))
+        stored = stored_archive(self._state(project_id).session, master)
+        if stored is not None:
+            archives.append(stored)
         return archives
 
     # --- reads ------------------------------------------------------------
@@ -7236,6 +7328,47 @@ class ProjectService:
             .order_by(ComObjectLink.id)
             .all()
         )
+
+    def com_object_links_with_device(
+        self, project_id: str, com_object_id: int, whole_devices: Collection[int]
+    ) -> tuple[int | None, dict[int, list[LinkInfo]]]:
+        """The device of a com-object and, by com-object, the links as :meth:`com_object_links`
+        gives them, read in one query: those of all com-objects of the device when it is one of
+        ``whole_devices``, else only those of this one. ``None`` and nothing for an unknown id."""
+        whole = (
+            select(ComObject.device_id)
+            .where(ComObject.id == com_object_id)
+            .where(ComObject.device_id.in_(whole_devices))
+            .scalar_subquery()
+        )
+        rows = (
+            self._state(project_id)
+            .session.query(
+                ComObject.device_id,
+                ComObject.id,
+                ComObjectLink.id,
+                ComObjectLink.group_address_id,
+                ComObjectLink.is_sending,
+            )
+            .outerjoin(ComObjectLink, ComObjectLink.com_object_id == ComObject.id)
+            .filter(or_(ComObject.id == com_object_id, ComObject.device_id == whole))
+            .order_by(ComObjectLink.id)
+            .all()
+        )
+        links: dict[int, list[LinkInfo]] = {}
+        for _device_id, object_id, link_id, ga_id, sending in rows:
+            of_object = links.setdefault(object_id, [])
+            # A com-object without links has one row without a link.
+            if cast(int | None, link_id) is not None:
+                of_object.append(
+                    LinkInfo(
+                        id=link_id,
+                        com_object_id=object_id,
+                        group_address_id=ga_id,
+                        is_sending=sending,
+                    )
+                )
+        return (rows[0][0] if rows else None), links
 
     def group_address_links(
         self, project_id: str, group_address_id: int
@@ -7507,8 +7640,15 @@ class ProjectService:
           segment. A project whose segments carry none of their own (project/14+20, where the list
           sits on the line) has them on the line. A segment coupler: those of its own segment.
         """
-        state = self._state(project_id)
-        session = state.session
+        key = (coupler_address, segment_id)
+        return self.coupler_pass_throughs(project_id, [key])[key]
+
+    def coupler_pass_throughs(
+        self, project_id: str, couplers: Iterable[tuple[int, int | None]]
+    ) -> dict[tuple[int, int | None], tuple[list[int], list[int]]]:
+        """:meth:`coupler_pass_through` of several couplers, each given and returned by its
+        ``(coupler_address, segment_id)``: in as many queries for many couplers as for one."""
+        session = self._state(project_id).session
 
         parents: dict[int, int | None] = {}
         flagged: set[int] = set()
@@ -7548,41 +7688,45 @@ class ProjectService:
             }
         )
 
-        listed = ""
-        if segment_id is not None:
-            segment = session.get(Segment, segment_id)
-            listed = segment.additional_group_addresses if segment is not None else ""
-        else:
-            area_address = (coupler_address >> 12) & 0xF
-            line_address = (coupler_address >> 8) & 0xF
-            # Deterministic + defensive: even though import now de-duplicates topology, never let
-            # a stray duplicate area/line make this raise (MultipleResultsFound) mid-download;
-            # take the lowest-id match.
-            line = (
-                session.query(Line)
-                .join(Area, Line.area_id == Area.id)
-                .filter(Area.address == area_address, Line.address == line_address)
-                .order_by(Line.id)
-                .first()
+        # Those of each segment, and the ones each line's coupler has to let through.
+        of_segment: dict[int, str] = {}
+        segments: dict[int, list[tuple[int, str]]] = {}
+        for segment_id, line_id, number, listed in session.query(
+            Segment.id,
+            Segment.line_id,
+            Segment.number,
+            Segment.additional_group_addresses,
+        ).order_by(Segment.id):
+            of_segment[segment_id] = listed
+            segments.setdefault(line_id, []).append((number, listed))
+        of_line: dict[tuple[int, int], str] = {}
+        for line_id, area_address, line_address, listed in (
+            session.query(
+                Line.id, Area.address, Line.address, Line.additional_group_addresses
             )
-            if line is not None:
-                listed = line.additional_group_addresses
-                if any(s.additional_group_addresses.strip() for s in line.segments):
-                    main = min(line.segments, key=lambda s: s.number)
-                    listed = main.additional_group_addresses
-        additional: set[int] = set()
-        if listed:
-            for raw in listed.split(","):
-                raw = raw.strip()
-                if not raw:
-                    continue
-                try:
-                    value = int(raw)
-                except ValueError:  # hand-edited project data must not break a download
-                    continue
-                if 0 <= value <= 0xFFFF:
-                    additional.add(value)
-        return unfiltered, sorted(additional)
+            .join(Area, Line.area_id == Area.id)
+            .order_by(Line.id)
+        ):
+            own = segments.get(line_id, [])
+            if any(text.strip() for _number, text in own):
+                listed = min(own, key=lambda segment: segment[0])[1]
+            # Even though the import de-duplicates the topology: of a stray duplicate area or
+            # line, the one with the lowest id counts.
+            of_line.setdefault((area_address, line_address), listed)
+
+        result: dict[tuple[int, int | None], tuple[list[int], list[int]]] = {}
+        for coupler_address, segment_id in couplers:
+            if segment_id is not None:
+                listed = of_segment.get(segment_id, "")
+            else:
+                listed = of_line.get(
+                    ((coupler_address >> 12) & 0xF, (coupler_address >> 8) & 0xF), ""
+                )
+            result[coupler_address, segment_id] = (
+                unfiltered,
+                _listed_group_addresses(listed),
+            )
+        return result
 
     def find_group_address(self, project_id: str, address: int) -> int | None:
         """The id of the first group address with the raw value ``address``, or None."""
@@ -7667,13 +7811,10 @@ class ProjectService:
         """Lowest free group-address value (>= ``start``) in the installation. Since address 0 is
         reserved, allocation starts at 1."""
         state = self._state(project_id)
-        inst = self._installation(state, installation)
-        used = {
-            address
-            for (address,) in state.session.query(GroupAddress.address)
-            .join(GroupRange, GroupAddress.group_range_id == GroupRange.id)
-            .filter(GroupRange.installation_id == inst.id)
-        }
+        installation_id = self._installation(state, installation).id
+        used = state.used_addresses.get(
+            installation_id, lambda: self.used_group_addresses(project_id, installation)
+        )
         address = max(1, start)
         while address in used:
             address += 1
@@ -7980,6 +8121,7 @@ class ProjectService:
                 ),
             ),
             AddressWrites(engine),
+            UsedAddresses(engine),
             cipher,
             password,
         )
@@ -8090,6 +8232,8 @@ class ProjectService:
         address: int,
         exclude: int | None = None,
     ) -> None:
+        if not 0 <= address <= 255:
+            raise ValueError(f"device number {address} is not between 0 and 255")
         segment = state.session.get(Segment, segment_id)
         if segment is None:
             raise KeyError(f"No segment with id {segment_id}")

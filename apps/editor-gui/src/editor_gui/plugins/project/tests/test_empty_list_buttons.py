@@ -59,7 +59,7 @@ def _mass_linker() -> MassLinkerPanel:
         get_range_tree=list,
         is_open=lambda: True,
         on_link_ga_co=lambda _pairs: (0, []),
-        on_link_co_co=lambda _pairs: (0, []),
+        on_link_co_co=lambda _pairs, _refused: (0, []),
         get_selected_node_id=lambda: None,
         group_style=lambda: GroupAddressStyle.THREE_LEVEL,
     )

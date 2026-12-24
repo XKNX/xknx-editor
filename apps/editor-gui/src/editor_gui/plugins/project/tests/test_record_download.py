@@ -544,3 +544,60 @@ def test_the_tool_key_of_a_replacement_stays_with_its_serial_number(
     )
     after = service.device_keys(device)
     assert after is not None and after.loaded_tool_key == keys.tool_key is not None
+
+
+@pytest.mark.parametrize(
+    ("end", "state", "pending"),
+    [
+        ("failed", "failed", True),
+        ("canceled", "canceled", True),
+        ("failed before the cancel", "failed", True),
+        ("canceled before writing", "canceled", False),
+        ("finished", "finished", False),
+    ],
+)
+def test_a_download_that_did_not_end_well_never_shows_as_loaded(
+    loaded: tuple[ProjectService, Any], end: str, state: str, pending: bool
+) -> None:
+    """Through the queue, with a device loaded before: it stays so only if nothing was written."""
+    from concurrent.futures import Future
+    from unittest.mock import Mock
+
+    from editor_gui.plugins.base import PluginAPI
+    from editor_gui.plugins.project.operations_service import OperationsService
+    from xknxeditor.download.errors import PartialDownloadError
+    from xknxeditor.download.scope import DownloadScope
+
+    service, device = loaded
+    service.set_device_individual_address(
+        device.node_id, device.individual_address or "", "1.1.7"
+    )
+    service.record_download(device.node_id, "full", _SERIAL)
+    assert service.pending_downloads() == {}
+    connection = Mock(keyring=None)
+    connection.busy_for_queue.return_value = False
+    connection.take_refusal.return_value = None
+    connection.connection_label.return_value = "USB"
+    connection.identifying.stop_all.return_value = []
+    future: Future[Any] = Future()
+    connection.program_device.return_value = future
+    operations = OperationsService(PluginAPI(1, service, Mock(), connection, Mock()))
+    submitted: list[Any] = []
+    operations.program_queue._submit = submitted.append  # pyright: ignore[reportPrivateUsage]
+    item = operations.enqueue_program(device.node_id, DownloadScope.FULL, origin="MCP")
+    assert item is not None and item.future is future
+    if end.startswith("canceled"):
+        operations.cancel(item)
+    if end == "canceled before writing":
+        future.cancel()
+    elif end == "finished":
+        future.set_result(DownloadResult(serial_number=_SERIAL))
+    else:
+        future.set_exception(PartialDownloadError("failed after writing"))
+    if end == "failed before the cancel":
+        operations.cancel(item)
+    submitted.pop()()
+    assert item.state.value == state
+    assert bool(service.pending_downloads()) is pending
+    info = service.get_device_info(device.node_id)
+    assert info is not None and info.application_program_loaded is not pending

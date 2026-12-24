@@ -12,6 +12,7 @@ from fastmcp import Client
 from editor_gui.plugins.project.strings import S
 from editor_gui.plugins.project.tests.test_duplicate_group_addresses import (
     make_duplicate,
+    make_group_address,
 )
 from xknxeditor.proj.core.addressing import GroupAddressStyle
 
@@ -305,7 +306,7 @@ async def test_health_names_duplicates_invalid_addresses_and_wrong_sizes(
             )
             ids[name] = created["group_address_id"]
         # What an earlier version of the editor, or another program, may have written.
-        ids["Beyond"] = project.create_group_address_value(65537, "Beyond")
+        ids["Beyond"] = make_group_address(project, 65537, "Beyond")
         make_duplicate(project, ids["Second"], ids["First"])
         for name in ("Switch", "Dim"):
             await _data(
