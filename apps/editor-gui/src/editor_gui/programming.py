@@ -589,13 +589,24 @@ async def _route_limited(
     couplers: Sequence[IndividualAddress],
     interface_max_apdu_length: int | None,
 ) -> int | None:
-    """The interface's maximum APDU length, lowered to what the couplers pass (#245)."""
-    if not couplers:
-        return interface_max_apdu_length
+    """The interface's maximum APDU length, lowered to what the couplers pass (#245). A coupler
+    commissioned securely is asked with its key: it may not answer in the clear."""
+    from xknxeditor.download.communication_path import coupler_security
+    from xknxeditor.download.programmer import DEFAULT_MAX_APDU_LENGTH
     from xknxeditor.download.session import management_session
 
+    if not couplers or (
+        interface_max_apdu_length is not None
+        and interface_max_apdu_length <= DEFAULT_MAX_APDU_LENGTH
+    ):
+        # Standard frames pass every coupler, and a secured question does not fit in them.
+        return interface_max_apdu_length
     limit = await route.route_max_apdu_length(
-        couplers, lambda address: management_session(xknx, address, None)
+        couplers,
+        lambda address: management_session(
+            xknx, address, coupler_security(xknx, address)
+        ),
+        lambda address: management_session(xknx, address, None),
     )
     known = [value for value in (interface_max_apdu_length, limit) if value is not None]
     return min(known, default=None)
