@@ -1625,6 +1625,13 @@ class MenuStrings:
         )
 
     @property
+    def EXIT_PROGRAMMING_LED_ON(self) -> str:
+        return _(
+            "{device} did not confirm that its programming LED is off. If you exit now, it may "
+            "stay on, and the device may take the next individual address that is assigned."
+        )
+
+    @property
     def EXIT_ANYWAY(self) -> str:
         return _("Exit Anyway")
 

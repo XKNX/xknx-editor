@@ -5886,3 +5886,39 @@ msgstr "Linkitetty: {addresses}"
 
 msgid "Pairs that already share a group address are left out, unless you enter a new one."
 msgstr "Parit, joilla on jo yhteinen ryhmäosoite, ohitetaan, ellet anna uutta osoitetta."
+
+msgid "Switch Programming LED On"
+msgstr "Sytytä ohjelmointi-LED"
+
+msgid "Switch Programming LED Off"
+msgstr "Sammuta ohjelmointi-LED"
+
+msgid "Shows which of several devices this one is. While its programming LED is on, the device is in programming mode. The LED goes off by itself after 10 minutes, before a download, and when you disconnect, close the project or exit."
+msgstr "Näyttää, mikä useista laitteista tämä on. Kun ohjelmointi-LED palaa, laite on ohjelmointitilassa. LED sammuu itsestään 10 minuutin kuluttua, ennen latausta ja kun katkaiset yhteyden, suljet projektin tai lopetat."
+
+msgid "The programming LED of {device} is switched off first."
+msgstr "Laitteen {device} ohjelmointi-LED sammutetaan ensin."
+
+msgid "The programming LED is on and goes off in {time}."
+msgstr "Ohjelmointi-LED palaa ja sammuu ajan {time} kuluttua."
+
+msgid "{device} did not confirm that its programming LED is off. If it is still on, the device may take the next individual address that is assigned. Check the LED on the device."
+msgstr "{device} ei vahvistanut, että sen ohjelmointi-LED on sammunut. Jos se palaa yhä, laite voi ottaa seuraavan annettavan yksilöllisen osoitteen. Tarkista laitteen LED."
+
+msgid "The programming LED of {device} is on and could not be switched off. The device would take the address meant for another one. Press its programming button, then try again."
+msgstr "Laitteen {device} ohjelmointi-LED palaa, eikä sitä voitu sammuttaa. Laite ottaisi toiselle tarkoitetun osoitteen. Paina sen ohjelmointipainiketta ja yritä uudelleen."
+
+msgid "The programming LED of {address} can't be switched from here yet, as the device is secured with KNX Data Secure. Press the programming button on the device instead."
+msgstr "Laitteen {address} ohjelmointi-LEDiä ei voi vielä ohjata täältä, koska laite on suojattu KNX Data Securella. Paina sen sijaan laitteen ohjelmointipainiketta."
+
+msgid "The programming LED of {address} can't be switched from here: the editor does not know how for this type of device ({mask}). Press the programming button on the device instead."
+msgstr "Laitteen {address} ohjelmointi-LEDiä ei voi ohjata täältä: editori ei tiedä, miten se tehdään tälle laitetyypille ({mask}). Paina sen sijaan laitteen ohjelmointipainiketta."
+
+msgid "Not possible while a bus operation is running or waiting"
+msgstr "Ei mahdollista, kun väylätoiminto on käynnissä tai odottaa"
+
+msgid "Block Bus Writes is on (Settings > Connection)"
+msgstr "”Estä kirjoitukset väylälle” on käytössä (Asetukset > Yhteys)"
+
+msgid "{device} did not confirm that its programming LED is off, and may take the address meant for another device. Check the LED on the device, then try again."
+msgstr "{device} ei vahvistanut, että sen ohjelmointi-LED on sammunut, ja se voi ottaa toiselle laitteelle tarkoitetun osoitteen. Tarkista laitteen LED ja yritä uudelleen."

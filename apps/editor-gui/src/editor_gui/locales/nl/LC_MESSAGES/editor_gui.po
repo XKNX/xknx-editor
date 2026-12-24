@@ -1901,3 +1901,6 @@ msgstr "Niet opgeslagen als {path}: het project is intussen gesloten of er is ee
 
 msgid "Not exported to {path}: the project was closed, or another one was opened meanwhile."
 msgstr "Niet geëxporteerd naar {path}: het project is intussen gesloten of er is een ander geopend."
+
+msgid "{device} did not confirm that its programming LED is off. If you exit now, it may stay on, and the device may take the next individual address that is assigned."
+msgstr "{device} heeft niet bevestigd dat de programmeer-LED uit is. Als u nu afsluit, kan die blijven branden en kan het apparaat het volgende individuele adres overnemen dat wordt toegewezen."

@@ -5819,3 +5819,39 @@ msgstr "已链接：{addresses}"
 
 msgid "Pairs that already share a group address are left out, unless you enter a new one."
 msgstr "已共用组地址的对象对会被跳过，除非输入新的组地址。"
+
+msgid "Switch Programming LED On"
+msgstr "打开编程 LED"
+
+msgid "Switch Programming LED Off"
+msgstr "关闭编程 LED"
+
+msgid "Shows which of several devices this one is. While its programming LED is on, the device is in programming mode. The LED goes off by itself after 10 minutes, before a download, and when you disconnect, close the project or exit."
+msgstr "显示多个设备中哪一个是此设备。编程 LED 亮起时，设备处于编程模式。LED 会在 10 分钟后、下载之前，以及断开连接、关闭项目或退出时自动熄灭。"
+
+msgid "The programming LED of {device} is switched off first."
+msgstr "将先关闭 {device} 的编程 LED。"
+
+msgid "The programming LED is on and goes off in {time}."
+msgstr "编程 LED 已亮起，将在 {time} 后熄灭。"
+
+msgid "{device} did not confirm that its programming LED is off. If it is still on, the device may take the next individual address that is assigned. Check the LED on the device."
+msgstr "{device} 未确认其编程 LED 已熄灭。如果它仍然亮着，该设备可能会接收下一个分配的物理地址。请检查设备上的 LED。"
+
+msgid "The programming LED of {device} is on and could not be switched off. The device would take the address meant for another one. Press its programming button, then try again."
+msgstr "{device} 的编程 LED 亮着，无法关闭。该设备会接收本应分配给其他设备的地址。请按下其编程按钮，然后重试。"
+
+msgid "The programming LED of {address} can't be switched from here yet, as the device is secured with KNX Data Secure. Press the programming button on the device instead."
+msgstr "由于设备受 KNX Data Secure 保护，目前还无法从此处切换 {address} 的编程 LED。请改为按下设备上的编程按钮。"
+
+msgid "The programming LED of {address} can't be switched from here: the editor does not know how for this type of device ({mask}). Press the programming button on the device instead."
+msgstr "无法从此处切换 {address} 的编程 LED：编辑器不知道如何对此类设备 ({mask}) 执行该操作。请改为按下设备上的编程按钮。"
+
+msgid "Not possible while a bus operation is running or waiting"
+msgstr "总线操作正在运行或等待时无法执行"
+
+msgid "Block Bus Writes is on (Settings > Connection)"
+msgstr "“阻止写入总线”已开启（设置 > 连接）"
+
+msgid "{device} did not confirm that its programming LED is off, and may take the address meant for another device. Check the LED on the device, then try again."
+msgstr "{device} 未确认其编程 LED 已熄灭，可能会接收本应分配给其他设备的地址。请检查设备上的 LED，然后重试。"

@@ -1937,3 +1937,6 @@ msgstr "Nu a fost salvat ca {path}: între timp proiectul a fost închis sau a f
 
 msgid "Not exported to {path}: the project was closed, or another one was opened meanwhile."
 msgstr "Nu a fost exportat în {path}: între timp proiectul a fost închis sau a fost deschis altul."
+
+msgid "{device} did not confirm that its programming LED is off. If you exit now, it may stay on, and the device may take the next individual address that is assigned."
+msgstr "{device} nu a confirmat că LED-ul său de programare este stins. Dacă ieșiți acum, poate rămâne aprins, iar dispozitivul poate prelua următoarea adresă fizică atribuită."

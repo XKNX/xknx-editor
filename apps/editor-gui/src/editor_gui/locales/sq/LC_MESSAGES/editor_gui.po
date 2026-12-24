@@ -1844,3 +1844,6 @@ msgstr "Nuk u ruajt si {path}: ndërkohë projekti u mbyll ose u hap një tjetë
 
 msgid "Not exported to {path}: the project was closed, or another one was opened meanwhile."
 msgstr "Nuk u eksportua te {path}: ndërkohë projekti u mbyll ose u hap një tjetër."
+
+msgid "{device} did not confirm that its programming LED is off. If you exit now, it may stay on, and the device may take the next individual address that is assigned."
+msgstr "{device} nuk konfirmoi se LED-i i saj i programimit është fikur. Nëse dilni tani, ai mund të mbetet i ndezur dhe pajisja mund të marrë adresën tjetër individuale që caktohet."

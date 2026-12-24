@@ -5948,3 +5948,39 @@ msgstr "Połączone: {addresses}"
 
 msgid "Pairs that already share a group address are left out, unless you enter a new one."
 msgstr "Pary, które mają już wspólny adres grupowy, są pomijane, chyba że podasz nowy."
+
+msgid "Switch Programming LED On"
+msgstr "Włącz diodę programowania"
+
+msgid "Switch Programming LED Off"
+msgstr "Wyłącz diodę programowania"
+
+msgid "Shows which of several devices this one is. While its programming LED is on, the device is in programming mode. The LED goes off by itself after 10 minutes, before a download, and when you disconnect, close the project or exit."
+msgstr "Pokazuje, które z kilku urządzeń to jest. Dopóki świeci dioda programowania, urządzenie jest w trybie programowania. Dioda gaśnie sama po 10 minutach, przed pobieraniem oraz przy rozłączeniu, zamknięciu projektu lub zakończeniu programu."
+
+msgid "The programming LED of {device} is switched off first."
+msgstr "Najpierw zostanie wyłączona dioda programowania urządzenia {device}."
+
+msgid "The programming LED is on and goes off in {time}."
+msgstr "Dioda programowania świeci i zgaśnie za {time}."
+
+msgid "{device} did not confirm that its programming LED is off. If it is still on, the device may take the next individual address that is assigned. Check the LED on the device."
+msgstr "{device} nie potwierdziło, że jego dioda programowania zgasła. Jeśli nadal świeci, urządzenie może przejąć następny przydzielany adres indywidualny. Sprawdź diodę na urządzeniu."
+
+msgid "The programming LED of {device} is on and could not be switched off. The device would take the address meant for another one. Press its programming button, then try again."
+msgstr "Dioda programowania urządzenia {device} świeci i nie udało się jej wyłączyć. Urządzenie przejęłoby adres przeznaczony dla innego. Naciśnij jego przycisk programowania i spróbuj ponownie."
+
+msgid "The programming LED of {address} can't be switched from here yet, as the device is secured with KNX Data Secure. Press the programming button on the device instead."
+msgstr "Diody programowania urządzenia {address} nie można jeszcze stąd przełączyć, ponieważ urządzenie jest zabezpieczone przez KNX Data Secure. Naciśnij zamiast tego przycisk programowania na urządzeniu."
+
+msgid "The programming LED of {address} can't be switched from here: the editor does not know how for this type of device ({mask}). Press the programming button on the device instead."
+msgstr "Diody programowania urządzenia {address} nie można stąd przełączyć: edytor nie wie, jak to zrobić w tym typie urządzenia ({mask}). Naciśnij zamiast tego przycisk programowania na urządzeniu."
+
+msgid "Not possible while a bus operation is running or waiting"
+msgstr "Niemożliwe, gdy operacja na magistrali trwa lub oczekuje"
+
+msgid "Block Bus Writes is on (Settings > Connection)"
+msgstr "Włączono „Blokuj zapisy na magistralę” (Ustawienia > Połączenie)"
+
+msgid "{device} did not confirm that its programming LED is off, and may take the address meant for another device. Check the LED on the device, then try again."
+msgstr "{device} nie potwierdziło, że jego dioda programowania zgasła, i może przejąć adres przeznaczony dla innego urządzenia. Sprawdź diodę na urządzeniu i spróbuj ponownie."

@@ -1958,3 +1958,6 @@ msgstr "Ni shranjeno kot {path}: projekt je bil medtem zaprt ali pa je bil odprt
 
 msgid "Not exported to {path}: the project was closed, or another one was opened meanwhile."
 msgstr "Ni izvoženo v {path}: projekt je bil medtem zaprt ali pa je bil odprt drug."
+
+msgid "{device} did not confirm that its programming LED is off. If you exit now, it may stay on, and the device may take the next individual address that is assigned."
+msgstr "{device} ni potrdila, da je njena LED za programiranje ugasnjena. Če zdaj zaprete program, lahko ostane prižgana, naprava pa lahko prevzame naslednji dodeljeni fizični naslov."

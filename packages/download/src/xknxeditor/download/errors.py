@@ -256,6 +256,25 @@ class ProgrammingModeError(DownloadError):
     """No device, or more than one, is in programming mode for an address download."""
 
 
+class ProgrammingModeNotSwitchable(ProgrammingModeError):
+    """The programming mode of this device can't be switched over the bus: it is ``secured``, or
+    the editor does not know how for its type (``mask_id``). Nothing was written."""
+
+    def __init__(self, address: str, mask_id: str, *, secured: bool) -> None:
+        super().__init__(
+            f"The programming LED of {address} can't be switched over the bus yet: "
+            + (
+                "the device is secured, and the editor does not send the longer telegram that takes"
+                if secured
+                else f"the editor does not know how for its type ({mask_id})"
+            )
+            + ". Press the programming button on the device instead."
+        )
+        self.address = address
+        self.mask_id = mask_id
+        self.secured = secured
+
+
 class AddressInUseError(DownloadError):
     """The individual address to download is already used by another device."""
 

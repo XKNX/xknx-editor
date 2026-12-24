@@ -1844,3 +1844,6 @@ msgstr "Inte sparat som {path}: projektet stängdes eller ett annat öppnades un
 
 msgid "Not exported to {path}: the project was closed, or another one was opened meanwhile."
 msgstr "Inte exporterat till {path}: projektet stängdes eller ett annat öppnades under tiden."
+
+msgid "{device} did not confirm that its programming LED is off. If you exit now, it may stay on, and the device may take the next individual address that is assigned."
+msgstr "{device} bekräftade inte att dess programmerings-LED är släckt. Om du avslutar nu kan den fortsätta lysa och apparaten kan ta nästa individuella adress som tilldelas."

@@ -87,6 +87,8 @@ _OPERATION_NAMES: dict[str, str] = {
     "scan_progmode": "a programming mode scan",
     "restart": "a restart",
     "reset": "a Master Reset",
+    "programming_led_on": "switching a programming LED",
+    "programming_led_off": "switching a programming LED",
     "device_info": "a device info read",
     "dali": "a DALI operation",
     "siemens_dali": "a DALI operation",
@@ -649,8 +651,25 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
         itself until then. Ask the user, then answer it with settings_set: ``block_bus_writes``
         true first if only reads may be sent, then ``connect_at_startup`` true or false. That
         applies from the next start on; to connect now, use connection_scan and
-        connection_connect_gateway or connection_connect_usb."""
+        connection_connect_gateway or connection_connect_usb.
+
+        ``programming_led`` {node_id, address, name, seconds_left, unconfirmed} is the device whose
+        programming LED the editor has switched on (connection_switch_programming_led), else null.
+        ``unconfirmed`` true: the device did not confirm that its LED went off, so it may still be
+        in programming mode; tell the user which device it is."""
         return ctx.run_on_ui(_status)
+
+    def _programming_led() -> dict[str, Any] | None:
+        led = service.programming_led.led
+        if led is None:
+            return None
+        return {
+            "node_id": led.node_id,
+            "address": led.address,
+            "name": led.name,
+            "seconds_left": led.seconds_left,
+            "unconfirmed": led.unconfirmed,
+        }
 
     def _status() -> dict[str, Any]:
         from xknx.knxip.knxip_enum import KNXMedium
@@ -680,6 +699,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
             "busmonitor": ctx.api.connection.busmonitor_state.value,
             "local_device": None,
             "startup_question": conn.startup_question_open,
+            "programming_led": _programming_led(),
             "error": conn.connect_error,
             "retry": {"target": conn.retry_target, "refused": conn.retry_refusal}
             if conn.retry_target is not None
@@ -1737,6 +1757,64 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 raise _not_started("the restart")
             _await(future, timeout, "the restart")
         return {"status": "restarted", "node_id": device.node_id}
+
+    @tool("destructive", open_world=True)
+    def connection_switch_programming_led(
+        on: bool,
+        node_id: int | None = None,
+        device_address: str | None = None,
+        timeout: float = 30.0,
+    ) -> dict[str, Any]:
+        """Switch the programming LED of a device on or off over the bus, so the user can see which
+        of several devices it is. Identify it by ``node_id`` OR ``device_address`` (its individual
+        address like "1.0.30"); pass exactly one. Needs an open connection and the device's
+        individual address.
+
+        While the LED is on, the device is in programming mode. So only one is on at a time
+        (switching one on switches the one before off first), and the editor switches it off by
+        itself: after 10 minutes, before every download and address assignment, and when the user
+        disconnects, closes the project or exits. This is therefore NOT a way to put a device into
+        programming mode for connection_assign_individual_address; to change the address of a
+        device that has one, use connection_program_device with scope OVERWRITE_INDIVIDUAL_ADDRESS.
+        Switch it off yourself once the user has found the device.
+
+        ``on`` true is refused while a bus operation runs or waits (connection_operations) and with
+        Block Bus Writes. A device secured with KNX Data Secure can't be switched yet and gives an
+        error. ``on`` false switches off what this tool or the user in the editor switched on, not
+        a device whose programming button was pressed. When the device does not confirm it, this is
+        an error and the LED may still be on: connection_status tells it as ``programming_led``.
+
+        It runs in the editor's Operations queue and shows in its history. Returns {status: "on" or
+        "off", node_id, programming_led} with ``programming_led`` as in connection_status."""
+        _ensure_connected()
+        device = _device(node_id, device_address)
+
+        def noted() -> bool:
+            led = service.programming_led.led
+            return led is not None and led.node_id == device.node_id
+
+        if on or noted():
+            kind = "programming_led_on" if on else "programming_led_off"
+            address = device.individual_address
+            if (
+                run_queued_action(ctx, device.node_id, kind, timeout, address=address)
+                is None
+            ):
+                future = ctx.run_locked(
+                    lambda: (
+                        service.switch_programming_led_on(device)
+                        if on
+                        else service.switch_programming_led_off()
+                    )
+                )
+                if future is None:
+                    raise _not_started("switching the programming LED")
+                _await(future, timeout, "switching the programming LED")
+        return {
+            "status": "on" if on else "off",
+            "node_id": device.node_id,
+            "programming_led": _programming_led(),
+        }
 
     @tool("destructive", open_world=True)
     def connection_master_reset_device(

@@ -106,6 +106,7 @@ from editor_gui.plugins.project.ui.problem_report import ProblemReportDialog
 from editor_gui.plugins.project.ui.program_queue import (
     ProgramQueuePanel,
 )
+from editor_gui.plugins.project.ui.programming_led import ProgrammingLedActions
 from editor_gui.plugins.project.ui.read_device_dialog import ReadDeviceDialog
 from editor_gui.plugins.project.ui.secure_commissioning import SecureCommissioningDialog
 from editor_gui.plugins.project.ui.smarttouch import SmartTouchPanel
@@ -418,6 +419,11 @@ class ProjectPlugin:
             on_read_device_info=self._read_device_info,
             on_restart_device=self._restart_device,
             on_master_reset_device=self._master_reset_device,
+            programming_led=ProgrammingLedActions(
+                current=lambda: api.connection.programming_led.led,
+                refusal=self.operations.programming_led_refusal,
+                switch=self._switch_programming_led,
+            ),
             suggest_ga=self._suggest_ga_for_object,
             get_name_template=self.ga_name_template,
             set_name_template=self._set_ga_name_template,
@@ -1337,6 +1343,12 @@ class ProjectPlugin:
     def _restart_device(self, device: "Device") -> None:
         """Restart (reboot) the device over the bus (non-destructive)."""
         self.operations.enqueue_action(device.node_id, "restart")
+
+    def _switch_programming_led(self, device: "Device", on: bool) -> None:
+        if on:
+            self.operations.enqueue_action(device.node_id, "programming_led_on")
+        else:
+            self.operations.queue_programming_led_off()
 
     def _master_reset_device(self, device: "Device", erase_code: int) -> None:
         """DESTRUCTIVE: master-reset the device (factory reset etc.) over the bus."""

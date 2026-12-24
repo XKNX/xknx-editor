@@ -274,11 +274,19 @@ class InstancesMixin(Declared):
             self._operations.program_queue, self._connection_service
         )
 
+    def _programming_led_left_on(self) -> str | None:
+        """The device that did not confirm that its programming LED went off."""
+        led = self._connection_service.programming_led.led
+        return led.label if led is not None and led.unconfirmed else None
+
     def confirm_exit(self) -> bool:
-        """Whether the app may exit now; while bus operations run or wait, the user is asked
-        first. Also hello_imgui's callback for a closed window and Cmd+Q, called outside a frame:
+        """Whether the app may exit now; while bus operations run or wait, or when the programming
+        LED that is on can't be switched off, the user is asked first. Also hello_imgui's callback for a closed window and Cmd+Q, called outside a frame:
         no imgui here, the question opens in the next frame."""
-        if not self._operations_pending():
+        if (
+            not self._operations_pending()
+            and self._connection_service.stop_programming_led() is None
+        ):
             return True
         self._exit_requested = True
         # Asked from the Dock or the taskbar, the window may be minimized.
@@ -286,12 +294,14 @@ class InstancesMixin(Declared):
         return False
 
     def render_exit_modal(self) -> None:
-        """The question before an exit that would cut bus operations off, until it is answered or
-        the last operation has ended. Called after the app's windows and at the end of every
+        """The question before an exit that would cut bus operations off or leave a programming LED
+        on, until it is answered or neither is so any more. Called after the app's windows and at the end of every
         dialog (``dialog.nested_content``): it opens inside the topmost one, which stays open
         below it."""
         title = f"{S.EXIT_PENDING_TITLE}{_EXIT_QUESTION}"
-        pending = self._operations_pending()
+        operations = self._operations_pending()
+        led = self._programming_led_left_on()
+        pending = operations or led is not None
         if self._exit_requested and not pending:
             self._exit_requested = False
             update = self._take_finish_update()
@@ -304,14 +314,26 @@ class InstancesMixin(Declared):
             imgui.open_popup(title)
         if not begin_dialog(title, width=480.0):
             return
-        imgui.text_wrapped(S.EXIT_PENDING_TEXT)
-        imgui.spacing()
-        imgui.text_wrapped(
-            operation_status(self._operations.program_queue, self._connection_service)
-        )
+        if led is not None:
+            imgui.text_wrapped(S.EXIT_PROGRAMMING_LED_ON.format(device=led))
+        if operations:
+            imgui.text_wrapped(S.EXIT_PENDING_TEXT)
+            imgui.spacing()
+            imgui.text_wrapped(
+                operation_status(
+                    self._operations.program_queue, self._connection_service
+                )
+            )
         clicked = dialog_buttons(S.EXIT_ANYWAY, S.EXIT_KEEP_WORKING)
         if imgui.is_window_appearing():
             # The Enter that chose File > Exit in this frame does not answer the question.
+            clicked = None
+        if (
+            clicked == 0
+            and led is None
+            and self._connection_service.stop_programming_led() is not None
+        ):
+            # Asked again, now about the LED.
             clicked = None
         if clicked is not None or not pending:
             self._exit_requested = False

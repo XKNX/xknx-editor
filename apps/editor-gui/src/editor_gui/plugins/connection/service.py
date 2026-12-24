@@ -39,6 +39,14 @@ from editor_gui.canceled_operation import CanceledWithHint
 from editor_gui.identifying import Gateway, Identifying, RunnerKind
 from editor_gui.plugins.connection.state import ConnectionState as ConnectionState
 from editor_gui.plugins.connection.state import ConnectionStateMonitor
+from editor_gui.programming_led import (
+    CANCEL_TIMEOUT,
+    STOP_TIMEOUT,
+    Led,
+    ProgrammingLed,
+    scans_with,
+    switches_with,
+)
 
 if TYPE_CHECKING:
     from xknx import XKNX
@@ -51,6 +59,7 @@ if TYPE_CHECKING:
     from editor_gui.plugins.base import Logger
     from editor_gui.plugins.keyring.service import KeyringService
     from editor_gui.plugins.project.service import RouteCoupler
+    from editor_gui.programming_led import Scan, Switch
     from editor_gui.programming_siemens_dali2 import IdentificationControl
     from xknxeditor.catalog.core.hardware import FactoryData
     from xknxeditor.download.communication_path import Installation, KnxMedium
@@ -272,9 +281,9 @@ def _connects[F: Callable[..., Any]](op: str) -> Callable[[F], F]:
 
                 def start() -> Any:
                     if (
-                        getattr(run_op, "identifies", None) is not None
-                        and closings != self.identifying.closings
-                    ):
+                        op == "switch_programming_led_on"
+                        or getattr(run_op, "identifies", None) is not None
+                    ) and closings != self.identifying.closings:
                         # Nobody would stop what it starts.
                         self.refuse(op, f"{op} refused: the project was closed")
                         return None
@@ -460,6 +469,8 @@ class ConnectionService(ConnectionStateMonitor):
         # own device of the KNX USB interface is reached, and the writer of that device's
         # individual address (the interface's own address, written on a new connect).
         self.local_device: LocalDevice | None = None
+        # What keeps the connection opened for operations open while a programming LED is on.
+        self._led_connection: OperationConnector | None = None
         self._local_address_writer: Callable[[str], Future[None]] | None = None
         # Why the last operation was refused before it started, and when (take_refusal).
         self._refusal: tuple[str, float] | None = None
@@ -529,6 +540,13 @@ class ConnectionService(ConnectionStateMonitor):
         """What the editor's DALI operations left blinking, to stop it when the project or the
         connection closes."""
         return Identifying()
+
+    @functools.cached_property
+    def programming_led(self) -> ProgrammingLed:
+        """The programming LED the editor switched on, to switch it off again."""
+        led = ProgrammingLed()
+        led.on_change = self._release_led_connection
+        return led
 
     def run_dali_while_closing(
         self,
@@ -1330,7 +1348,7 @@ class ConnectionService(ConnectionStateMonitor):
             address=address,
             serial=serial.hex(),
         )
-        return self.run_async(
+        return self._run_with_led_off(
             nm_individual_address_serial_number_write(
                 self._connected_xknx, serial, address
             )
@@ -1352,7 +1370,9 @@ class ConnectionService(ConnectionStateMonitor):
         # device running and in programming mode.
         from xknxeditor.download.commissioning import program_individual_address
 
-        return self.run_async(program_individual_address(self._connected_xknx, address))
+        return self._run_with_led_off(
+            program_individual_address(self._connected_xknx, address)
+        )
 
     def individual_address_occupied(self, address: str) -> Future[Any] | None:
         """Whether a device on the bus is at ``address`` (NM_IndividualAddress_Check: a
@@ -1436,6 +1456,194 @@ class ConnectionService(ConnectionStateMonitor):
             )
             return
         self._log.info("Device restarted", address=address)
+
+    @_connects("switch_programming_led_on")
+    def switch_programming_led_on(self, device: Device) -> Future[Any] | None:
+        """Switch the programming LED of ``device`` on, to find it among others of its kind;
+        another one that is on goes off before. The future's result is the noted
+        :class:`~editor_gui.programming_led.Led`. See there for when it goes off again."""
+        op = "switch_programming_led_on"
+        if self.writes_refused(op) or self.not_connected(op):
+            return None
+        address = device.individual_address
+        if not address:
+            self._log.warning("Device has no individual address", device=device.name)
+            return None
+        # The own device of a USB interface is where the interface is.
+        if self.local_device_refused(op, address, reaches="broadcast"):
+            return None
+        led = Led(
+            device.node_id,
+            device.display_name,
+            address,
+            self._security_for(device),
+            link=self.link_info.target if self.link_info is not None else None,
+        )
+        if not self.begin_operation("programming_led_on", address):
+            self._log.warning("A bus operation is already running", device=device.name)
+            return None
+        self._log.info("Switching the programming LED on", device=led.label)
+        self._keep_connection_for_led()
+        return self._run_led(
+            self.programming_led.switch_on(
+                led,
+                self._led_switch(),
+                scans_with(self._connected_xknx),
+                stops=self.programming_led.stops,
+            ),
+            led,
+            on=True,
+        )
+
+    @_connects("switch_programming_led_off")
+    def switch_programming_led_off(self) -> Future[Any] | None:
+        """Switch the programming LED off that the editor switched on. When this fails it stays
+        noted as one that may be on."""
+        op = "switch_programming_led_off"
+        led = self.programming_led.led
+        if led is None or self.writes_refused(op) or self.not_connected(op):
+            return None
+        if not self.begin_operation("programming_led_off", led.address):
+            self._log.warning("A bus operation is already running", device=led.label)
+            return None
+        self._log.info("Switching the programming LED off", device=led.label)
+        return self._run_led(
+            self.programming_led.switch_off(self._led_switch()), led, on=False
+        )
+
+    def _run_led(
+        self, operation: Coroutine[Any, Any, Any], led: Led, *, on: bool
+    ) -> Future[Any] | None:
+        future = self.run_async(operation)
+        if future is None:
+            self._clear_busy()
+            self._release_led_connection()
+            return None
+
+        def ended(future: Future[Any]) -> None:
+            self._clear_busy()
+            self._release_led_connection()
+            if future.cancelled():
+                return
+            exc = future.exception()
+            if exc is None:
+                self._log.info("Programming LED switched", device=led.label, on=on)
+                return
+            self._log.error(
+                "Switching the programming LED failed",
+                device=led.label,
+                on=on,
+                error=str(exc),
+                shown=SHOWN_IN_OPERATIONS,
+            )
+
+        future.add_done_callback(ended)
+        return future
+
+    def _led_switch(self) -> Switch:
+        """How the LED is switched over the open connection, read here (not on the bus thread)."""
+
+        async def master() -> MasterData | None:
+            # Right after the start it may still load, as for a download.
+            if self.master is None and self.load_master is not None:
+                await asyncio.shield(asyncio.wrap_future(self.load_master(False)))
+            return self.master
+
+        return switches_with(self._connected_xknx, master, self._access_key())
+
+    async def _with_led_off[T](
+        self, operation: Coroutine[Any, Any, T], switch: Switch, scan: Scan
+    ) -> T:
+        try:
+            async with self.programming_led.off_during(switch, scan):
+                return await operation
+        finally:
+            # Not started when the LED stayed on; else it has ended.
+            operation.close()
+
+    def _run_with_led_off(
+        self, operation: Coroutine[Any, Any, Any]
+    ) -> Future[Any] | None:
+        """:meth:`run_async` for an operation that may assign an individual address: a device
+        whose programming LED the editor left on would take it."""
+        future = self.run_async(
+            self._with_led_off(
+                operation, self._led_switch(), scans_with(self._connected_xknx)
+            )
+        )
+        if future is None:
+            operation.close()
+        return future
+
+    def _keep_connection_for_led(self) -> None:
+        """A connection opened for operations stays open until the LED is off again."""
+        connector = self.operation_connector
+        if (
+            self._led_connection is None
+            and connector is not None
+            and connector.opened_for_operations()
+        ):
+            connector.open()
+            self._led_connection = connector
+
+    def _release_led_connection(self) -> None:
+        led = self.programming_led
+        if led.switching_on or (led.led is not None and not led.led.unconfirmed):
+            return
+        connector, self._led_connection = self._led_connection, None
+        if connector is not None:
+            connector.submit(connector.release)
+
+    def expire_programming_led(self) -> None:
+        """Switch the LED off that was on for its time, also while another operation runs or
+        waits."""
+        led = self.programming_led
+        if (
+            led.led is not None
+            and self.run_async(led.stop(self, self._led_switch())) is None
+        ):
+            led.give_up()
+
+    def can_switch_programming_led(self) -> bool:
+        """Whether the device whose LED is on can be reached by itself: over the open connection,
+        when that is the one it was switched on through. On another one the address may be
+        another device's."""
+        led = self.programming_led.led
+        link = self.link_info.target if self.link_info is not None else None
+        return (
+            self._xknx is not None
+            and not self.interrupted
+            and not self.writes_blocked()
+            and (led is None or led.link == link)
+        )
+
+    def stop_programming_led_first(self) -> Coroutine[Any, Any, None] | None:
+        """What the bus loop awaits before it closes the open connection, so that no programming
+        LED stays on; None when none is. Called on the main thread."""
+        led = self.programming_led
+        if not led.begin_stop():
+            return None
+        if not self.can_switch_programming_led():
+            if led.led is not None and not led.led.unconfirmed:
+                led.give_up()
+            return None
+        return led.stop(self, self._led_switch())
+
+    def stop_programming_led(self) -> Led | None:
+        """:meth:`stop_programming_led_first` for the main thread, before the project or the editor
+        closes: waits a few seconds at most. Returns the device whose LED may still be on."""
+        stopping = self.stop_programming_led_first()
+        if stopping is not None:
+            future = self.run_async(stopping)
+            if future is not None:
+                try:
+                    future.result(STOP_TIMEOUT + 2 * CANCEL_TIMEOUT)
+                except TimeoutError:
+                    future.cancel()
+            led = self.programming_led.led
+            if led is not None and not led.unconfirmed:
+                self.programming_led.give_up()
+        return self.programming_led.led
 
     @_connects("master_reset_device")
     def master_reset_device(
@@ -1529,6 +1737,8 @@ class ConnectionService(ConnectionStateMonitor):
             return
         result: MasterResetResult = future.result()
         if result.confirmed:
+            if address is not None:
+                self.programming_led.forget(address)
             self._log.info(
                 "Master reset confirmed by the device",
                 address=address,
@@ -1781,7 +1991,7 @@ class ConnectionService(ConnectionStateMonitor):
             secure=security is not None,
         )
         ip_domain = self._ip_domain_address(device)
-        future = self.run_async(
+        future = self._run_with_led_off(
             self._with_master(download_device, _needs_master(device, scope))(
                 self._connected_xknx,
                 device,
@@ -1911,7 +2121,7 @@ class ConnectionService(ConnectionStateMonitor):
         domain_address = self._rf_domain_address(device)
         ip_domain_address, ip_system_broadcast = self._ip_domain_address(device)
         app = getattr(device, "app", None)
-        future = self.run_async(
+        future = self._run_with_led_off(
             _in_rf_domain(
                 self._connected_xknx,
                 self._interface_domain_address(device),

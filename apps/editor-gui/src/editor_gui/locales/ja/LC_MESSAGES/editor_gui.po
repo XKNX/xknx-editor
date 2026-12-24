@@ -1823,3 +1823,6 @@ msgstr "{path} として保存しませんでした: その間にプロジェク
 
 msgid "Not exported to {path}: the project was closed, or another one was opened meanwhile."
 msgstr "{path} にエクスポートしませんでした: その間にプロジェクトが閉じられたか、別のプロジェクトが開かれました。"
+
+msgid "{device} did not confirm that its programming LED is off. If you exit now, it may stay on, and the device may take the next individual address that is assigned."
+msgstr "{device} はプログラミング LED の消灯を確認しませんでした。今終了すると点灯したままになり、次に割り当てる個別アドレスをこのデバイスが受け取る可能性があります。"

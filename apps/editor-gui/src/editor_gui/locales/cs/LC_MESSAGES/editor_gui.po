@@ -1865,3 +1865,6 @@ msgstr "Neuloženo jako {path}: projekt byl mezitím zavřen nebo byl otevřen j
 
 msgid "Not exported to {path}: the project was closed, or another one was opened meanwhile."
 msgstr "Neexportováno do {path}: projekt byl mezitím zavřen nebo byl otevřen jiný."
+
+msgid "{device} did not confirm that its programming LED is off. If you exit now, it may stay on, and the device may take the next individual address that is assigned."
+msgstr "{device} nepotvrdilo, že je jeho programovací LED vypnutá. Pokud nyní program ukončíte, může zůstat svítit a zařízení může převzít příští přidělenou individuální adresu."
