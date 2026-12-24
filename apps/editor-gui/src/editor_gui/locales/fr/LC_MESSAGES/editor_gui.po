@@ -388,6 +388,18 @@ msgstr[0] "{count} autre installation du fichier d'origine n'a pas été import�
 msgstr[1] "{count} d'autres installations du fichier d'origine n'ont pas été importées ({files}). Leurs participants et adresses de groupe manquent ici et dans chaque exportation. Conservez le fichier d'origine."
 msgstr[2] "{count} autres installations du fichier d'origine n'ont pas été importées ({files}). Leurs participants et adresses de groupe manquent ici et dans chaque exportation. Conservez le fichier d'origine."
 
+msgid "{count} device of the original file was not imported ({devices}). It is missing here and in every export. Keep the original file."
+msgid_plural "{count} devices of the original file were not imported ({devices}). They are missing here and in every export. Keep the original file."
+msgstr[0] "{count} participant du fichier d'origine n'a pas été importé ({devices}). Il manque ici et dans chaque exportation. Conservez le fichier d'origine."
+msgstr[1] "{count} de participants du fichier d'origine n'ont pas été importés ({devices}). Ils manquent ici et dans chaque exportation. Conservez le fichier d'origine."
+msgstr[2] "{count} participants du fichier d'origine n'ont pas été importés ({devices}). Ils manquent ici et dans chaque exportation. Conservez le fichier d'origine."
+
+msgid "{count} device was imported without some of its data, which could not be read ({devices}). Check it before you program it."
+msgid_plural "{count} devices were imported without some of their data, which could not be read ({devices}). Check them before you program them."
+msgstr[0] "{count} participant a été importé sans une partie de ses données, qui n'a pas pu être lue ({devices}). Vérifiez-le avant de le programmer."
+msgstr[1] "{count} de participants ont été importés sans une partie de leurs données, qui n'a pas pu être lue ({devices}). Vérifiez-les avant de les programmer."
+msgstr[2] "{count} participants ont été importés sans une partie de leurs données, qui n'a pas pu être lue ({devices}). Vérifiez-les avant de les programmer."
+
 msgid "For example: {examples}"
 msgstr "Par exemple : {examples}"
 

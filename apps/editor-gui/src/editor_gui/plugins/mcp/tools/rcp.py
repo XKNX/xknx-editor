@@ -10,7 +10,12 @@ from fastmcp.exceptions import ToolError
 
 from editor_gui.plugin_providers import provider_for
 from editor_gui.plugin_providers.busch_jaeger_rcp import PROVIDER
-from editor_gui.plugins.mcp.context import McpContext, make_tool, require_project
+from editor_gui.plugins.mcp.context import (
+    McpContext,
+    make_tool,
+    require_project,
+    write_file,
+)
 from editor_gui.plugins.mcp.tools.project import require_device
 from editor_gui.plugins.project.strings import S
 
@@ -173,7 +178,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 return project.export_plugin_image(rcp_device(node_id, device_address))
 
             data = ctx.run_locked(compile_image)
-            Path(path).write_bytes(data)
+            write_file(path, data)
             return {
                 "path": path,
                 "bytes": len(data),
@@ -221,7 +226,7 @@ def register(mcp: FastMCP, ctx: McpContext) -> None:
                 )
 
             data = ctx.run_locked(export)
-            Path(path).write_bytes(data)
+            write_file(path, data)
             return {
                 "path": path,
                 "bytes": len(data),

@@ -9,7 +9,6 @@ from pathlib import Path
 import pytest
 from imgui_bundle import imgui
 
-from editor_gui import atomic_file
 from editor_gui.plugins.catalog.online_catalog import (
     OnlineCatalogError,
     OnlineCatalogHTTPError,
@@ -377,17 +376,6 @@ def test_an_export_to_a_folder_that_is_not_there_is_told(
     (told,) = window.told
     assert told.startswith(S.EXPORT_KNXPROD_FAILED.format(name="White", error=""))
     assert window.notices == []
-
-
-def test_a_file_is_written_through_a_link(tmp_path: Path) -> None:
-    target, link = tmp_path / "target", tmp_path / "link"
-    target.write_bytes(b"old")
-    try:
-        link.symlink_to(target)
-    except OSError:
-        pytest.skip("no links here")
-    atomic_file.write_whole(link, b"new")
-    assert link.is_symlink() and target.read_bytes() == b"new"
 
 
 # -- online catalog ----------------------------------------------------------

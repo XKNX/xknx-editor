@@ -12,6 +12,7 @@ from editor_gui import file_dialogs
 from editor_gui.plugin_providers import provider_named
 from editor_gui.plugins.project.strings import S
 from editor_gui.theme import status_color
+from xknxeditor.proj.core.whole_file import write_whole
 
 from .plugin_changes import LinksQuestion, failure
 from .plugin_files import ButtonRows, PluginFilesPanel
@@ -174,7 +175,7 @@ class NativePluginPanel:
             if result and self._save_target is not None:
                 key = self._save_target
                 try:
-                    Path(result).write_bytes(self._data)
+                    write_whole(result, self._data)
                     self._errors.pop(key, None)
                 except OSError as exc:
                     self._errors[key] = str(exc)

@@ -31,6 +31,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import cast
 
+from xknxeditor.proj.core.whole_file import write_whole
+
 logger = logging.getLogger(__name__)
 
 API_BASE = "https://openapi.knx.org/v1"
@@ -719,7 +721,7 @@ def add_certificate_to_archive(knxproj: Path | str, certificate: bytes) -> None:
     with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as zf:
         for n, data in members.items():
             zf.writestr(n, data)
-    knxproj.write_bytes(buf.getvalue())
+    write_whole(knxproj, buf.getvalue())
 
 
 def sign_exported_knxproj(
