@@ -527,11 +527,14 @@ def applications_from_ir(
         # Before the translations: the cache keeps the program as its XML has it, and a tree
         # is the same in every language.
         trees = build_trees(knx)
-        store_trees(hit.path, knx, trees)
+        store_trees(hit, trees)
     if language:
         from .translate import apply_translations
 
-        apply_translations(knx, language)
+        for translations in hit.translations:
+            translations.apply(language)
+        if not hit.translations:
+            apply_translations(knx, language)
     with _resident_lock:
         for program in programs:
             # The programs of one XML share it (rare): each counts all of it.
