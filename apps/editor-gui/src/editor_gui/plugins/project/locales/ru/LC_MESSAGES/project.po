@@ -3011,6 +3011,9 @@ msgstr "Новый групповой адрес"
 msgid "Cut"
 msgstr "Вырезать"
 
+msgid "The element was deleted in the meantime."
+msgstr "Элемент тем временем был удалён."
+
 msgid "What was cut cannot be moved there."
 msgstr "Вырезанное нельзя переместить туда."
 

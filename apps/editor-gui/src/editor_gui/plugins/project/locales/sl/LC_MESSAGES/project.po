@@ -3041,6 +3041,9 @@ msgstr "Nov skupinski naslov"
 msgid "Cut"
 msgstr "Izreži"
 
+msgid "The element was deleted in the meantime."
+msgstr "Element je bil medtem izbrisan."
+
 msgid "What was cut cannot be moved there."
 msgstr "Izrezanega tja ni mogoče premakniti."
 

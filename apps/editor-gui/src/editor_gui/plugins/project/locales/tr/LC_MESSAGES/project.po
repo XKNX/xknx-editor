@@ -3008,6 +3008,9 @@ msgstr "Yeni grup adresi"
 msgid "Cut"
 msgstr "Kes"
 
+msgid "The element was deleted in the meantime."
+msgstr "Öğe bu arada silindi."
+
 msgid "What was cut cannot be moved there."
 msgstr "Kesilen öğe oraya taşınamaz."
 

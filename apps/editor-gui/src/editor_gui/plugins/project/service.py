@@ -7578,6 +7578,8 @@ class ProjectService(
         before stays moved), or None."""
         if self._pid is None:
             return None
+        if not self.paste_exists(kind, tuple(ids)):
+            return S.ELEMENT_DELETED
         # What is refused is a reason here too, not told on its own.
         token = raise_on_refusal.set(True)
         try:
@@ -7622,6 +7624,8 @@ class ProjectService(
                 return self.move_group_range(ident, place)
         except MediumError as error:
             return medium_error_text(error)
+        except KeyError:
+            return S.ELEMENT_DELETED
         except ValueError as error:
             return str(error)
         return S.PASTE_CANNOT_MOVE
@@ -7673,6 +7677,20 @@ class ProjectService(
             self.add_trade_device(place, node_id)
             return None
         return S.PASTE_CANNOT_MOVE
+
+    @io_guarded(lambda: True)
+    @revision_cached_by_args
+    def paste_exists(self, kind: PasteKind, ids: tuple[int, ...]) -> bool:
+        """Whether all the elements ``ids`` of ``kind`` are (still) in the project. Asked in every
+        frame while something is on the trees' clipboard."""
+        paster = self._paster()
+        if paster is None:
+            return False
+        try:
+            paster.names(kind, ids)
+        except KeyError:
+            return False
+        return True
 
     def paste_names(self, kind: PasteKind, ids: list[int]) -> list[str]:
         """The names of the elements a paste copies, as the Paste Special dialog lists them."""

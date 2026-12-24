@@ -3008,6 +3008,9 @@ msgstr "Adresë grupi e re"
 msgid "Cut"
 msgstr "Prit"
 
+msgid "The element was deleted in the meantime."
+msgstr "Elementi u fshi ndërkohë."
+
 msgid "What was cut cannot be moved there."
 msgstr "Ajo që u pre nuk mund të zhvendoset atje."
 

@@ -3034,6 +3034,9 @@ msgstr "Nýtt hópvistfang"
 msgid "Cut"
 msgstr "Klippa"
 
+msgid "The element was deleted in the meantime."
+msgstr "Einingunni var eytt í millitíðinni."
+
 msgid "What was cut cannot be moved there."
 msgstr "Ekki er hægt að færa það sem var klippt þangað."
 

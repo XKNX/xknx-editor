@@ -3037,6 +3037,9 @@ msgstr "Nieuw groepsadres"
 msgid "Cut"
 msgstr "Knippen"
 
+msgid "The element was deleted in the meantime."
+msgstr "Het element is intussen verwijderd."
+
 msgid "What was cut cannot be moved there."
 msgstr "Wat geknipt is, kan daar niet naartoe worden verplaatst."
 

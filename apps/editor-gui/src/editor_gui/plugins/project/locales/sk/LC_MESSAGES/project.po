@@ -3038,6 +3038,9 @@ msgstr "Nová skupinová adresa"
 msgid "Cut"
 msgstr "Vystrihnúť"
 
+msgid "The element was deleted in the meantime."
+msgstr "Prvok bol medzitým odstránený."
+
 msgid "What was cut cannot be moved there."
 msgstr "Vystrihnutý prvok sem nemožno presunúť."
 

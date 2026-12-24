@@ -3011,6 +3011,9 @@ msgstr "Nová skupinová adresa"
 msgid "Cut"
 msgstr "Vyjmout"
 
+msgid "The element was deleted in the meantime."
+msgstr "Prvek byl mezitím smazán."
+
 msgid "What was cut cannot be moved there."
 msgstr "Vyjmutý prvek sem nelze přesunout."
 

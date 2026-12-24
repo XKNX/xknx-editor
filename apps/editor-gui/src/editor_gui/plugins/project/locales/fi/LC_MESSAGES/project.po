@@ -3008,6 +3008,9 @@ msgstr "Uusi ryhmäosoite"
 msgid "Cut"
 msgstr "Leikkaa"
 
+msgid "The element was deleted in the meantime."
+msgstr "Elementti on sillä välin poistettu."
+
 msgid "What was cut cannot be moved there."
 msgstr "Leikattua ei voi siirtää sinne."
 
