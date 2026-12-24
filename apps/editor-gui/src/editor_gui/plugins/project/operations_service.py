@@ -1101,6 +1101,7 @@ class OperationsService:
         that found it before."""
         from xknx.exceptions import ManagementConnectionTimeout
 
+        from editor_gui.plugins.connection.lost_connection import connection_lost
         from editor_gui.plugins.connection.service import DeviceCertificateRequired
         from xknxeditor.download.errors import AddressInUseError
         from xknxeditor.download.mask_check import IncompatibleMaskVersion
@@ -1118,6 +1119,8 @@ class OperationsService:
             return None
         if isinstance(error, IncompatibleMaskVersion):
             return S.OTHER_DEVICE_TYPE_HINT
+        if connection_lost(error):
+            return None
         if confirmation_timed_out(error):
             return S.SLOW_CONNECTION_HINT
         if isinstance(error, ManagementConnectionTimeout):
