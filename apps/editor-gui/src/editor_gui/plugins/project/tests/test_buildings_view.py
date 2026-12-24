@@ -3,6 +3,7 @@ and where it can be moved, the trades with their devices, and the texts of the t
 
 from __future__ import annotations
 
+import gc
 from collections.abc import Iterator
 from pathlib import Path
 
@@ -12,6 +13,7 @@ from imgui_bundle import imgui
 from editor_gui.plugins.base import Logger
 from editor_gui.plugins.catalog.service import CatalogService
 from editor_gui.plugins.logger.service import LogService
+from editor_gui.plugins.project.function_search import FunctionSearcher
 from editor_gui.plugins.project.service import ProjectService
 from editor_gui.plugins.project.space_text import (
     add_item_text,
@@ -20,6 +22,7 @@ from editor_gui.plugins.project.space_text import (
     space_error_text,
     space_type_name,
 )
+from editor_gui.plugins.project.ui.function_suggestions import FunctionSuggestions
 from editor_gui.plugins.project.ui.spaces import SpacesPanel
 from xknxeditor.proj.core.space_rules import SPACE_TYPES, SpaceRuleError
 
@@ -110,6 +113,38 @@ def test_the_view_shows_buildings_and_trades(project: ProjectService) -> None:
     assert [t.name for t, _depth in panel._trade_targets(inside)] == ["Lighting"]
     panel._report(project.move_space(cabinet, floor))
     assert notes and notes[0].startswith("A building part of this type")
+
+
+@pytest.mark.usefixtures("context")
+def test_drawing_the_view_leaves_no_reference_cycles(project: ProjectService) -> None:
+    """The spaces an edit replaced are freed without the garbage collector, which may have been
+    told to leave them alone (see xknxeditor.prod.gc_pause)."""
+    building = project.get_space_tree()[0].id
+    floor = project.create_space(building, "Floor", "EG")
+    assert floor is not None
+    project.create_space(floor, "Room", "Küche")
+    panel = _panel(project, [])
+    # Its dialog is given every building part in each frame, also while it is closed.
+    panel._suggestions = FunctionSuggestions(
+        FunctionSearcher(project), lambda _chosen: None, str
+    )
+
+    def draw() -> None:
+        imgui.new_frame()
+        imgui.begin("Buildings")
+        panel.render()
+        imgui.end()
+        imgui.end_frame()
+
+    draw()
+    draw()
+    gc.collect()
+    gc.disable()
+    try:
+        draw()
+        assert gc.collect() == 0
+    finally:
+        gc.enable()
 
 
 def test_a_trade_shows_its_details(project: ProjectService) -> None:
